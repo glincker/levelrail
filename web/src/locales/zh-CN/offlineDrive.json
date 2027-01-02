@@ -1,11 +1,11 @@
 {
-  "title": "备份硬盘",
-  "unset": "尚未设置文件夹。请挂载 USB 硬盘,并在设置中指定备份硬盘文件夹。",
-  "ready": "硬盘已连接,共有 {{count}} 份备份。",
-  "unapproved": "检测到硬盘,但尚未批准。",
-  "absent": "没有挂载硬盘。",
-  "lastSeen": "上次检测到:{{when}}",
-  "sync": "立即复制",
-  "requested": "已请求复制",
-  "approve": "使用此硬盘"
+  "title": "Backup drive",
+  "unset": "No folder is set. Mount a USB drive and set the backup drive folder in settings.",
+  "ready": "Drive is there with {{count}} backups.",
+  "unapproved": "A drive is there but not approved yet.",
+  "absent": "No drive is mounted.",
+  "lastSeen": "Last seen {{when}}",
+  "sync": "Copy now",
+  "requested": "Copy requested",
+  "approve": "Use this drive"
 }

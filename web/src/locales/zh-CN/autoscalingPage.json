@@ -1,15 +1,13 @@
 {
-  "title": "自动扩缩容",
-  "description": "启用自动扩缩容的应用，已达上限的排在前面。",
-  "retry": "重试",
-  "checking_one": "仍在检查 {{count}} 个应用。",
-  "checking_other": "仍在检查 {{count}} 个应用。",
-  "failedApps_one": "无法读取 {{count}} 个应用。",
-  "failedApps_other": "无法读取 {{count}} 个应用。",
-  "atMaximum": "已达上限",
-  "replicas": "{{current}} 个副本（{{min}} 到 {{max}}）",
-  "lastScale": "上次扩缩容：{{time}}",
-  "neverScaled": "尚未扩缩容",
-  "emptyTitle": "没有应用启用自动扩缩容",
-  "emptyDescription": "请在应用的资源页面开启。"
+  "title": "Autoscaling",
+  "description": "Apps that autoscale, those at maximum first.",
+  "retry": "Retry",
+  "atMaximum": "At maximum",
+  "replicas": "{{current}} replicas ({{min}} to {{max}})",
+  "lastScale": "Last scaled {{time}}",
+  "neverScaled": "Never scaled",
+  "emptyTitle": "No app autoscales",
+  "emptyDescription": "Turn it on from the resources page of an app.",
+  "checking_other": "Still checking {{count}} apps.",
+  "failedApps_other": "Could not read {{count}} apps."
 }

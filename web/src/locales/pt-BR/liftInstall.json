@@ -1,11 +1,11 @@
 {
-  "stillStarting": "Ainda iniciando: aguardando o endereço responder",
-  "open": "Abrir",
-  "noGpu": "Este app pede uma GPU ou dispositivos do host, e o servidor escolhido não tem GPU.",
-  "noGpuAnywhere": "Este app pede uma GPU ou dispositivos do host, e nenhum servidor tem uma GPU utilizável.",
-  "useNode": "Usar {{name}}",
-  "openNodes": "Abrir nós",
-  "diagnose": "Diagnosticar",
-  "restart": "Reiniciar",
-  "restarted": "Reinício solicitado"
+  "stillStarting": "Still starting: waiting for the address to answer",
+  "open": "Open",
+  "noGpu": "This app asks for a GPU or host devices, and the picked server has no GPU.",
+  "noGpuAnywhere": "This app asks for a GPU or host devices, and no server has a free-to-use GPU.",
+  "useNode": "Use {{name}}",
+  "openNodes": "Open Nodes",
+  "diagnose": "Diagnose",
+  "restart": "Restart",
+  "restarted": "Restart requested"
 }

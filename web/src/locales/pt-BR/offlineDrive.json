@@ -1,11 +1,11 @@
 {
-  "title": "Unidade de backup",
-  "unset": "Nenhuma pasta definida. Monte um pendrive ou disco USB e defina a pasta da unidade de backup nas configurações.",
-  "ready": "A unidade está presente com {{count}} backups.",
-  "unapproved": "Há uma unidade, mas ainda não aprovada.",
-  "absent": "Nenhuma unidade montada.",
-  "lastSeen": "Vista pela última vez em {{when}}",
-  "sync": "Copiar agora",
-  "requested": "Cópia solicitada",
-  "approve": "Usar esta unidade"
+  "title": "Backup drive",
+  "unset": "No folder is set. Mount a USB drive and set the backup drive folder in settings.",
+  "ready": "Drive is there with {{count}} backups.",
+  "unapproved": "A drive is there but not approved yet.",
+  "absent": "No drive is mounted.",
+  "lastSeen": "Last seen {{when}}",
+  "sync": "Copy now",
+  "requested": "Copy requested",
+  "approve": "Use this drive"
 }

@@ -1,10 +1,10 @@
 {
-  "all": "Tout réessayer ({{count}})",
-  "result": "{{sent}} envoyés, {{failed}} en échec",
-  "discardAll": "Tout ignorer ({{count}})",
-  "discardTitle": "Ignorer tous les appels en échec ({{count}}) ?",
-  "discardConsequence": "Ils sont retirés de cette liste et ne pourront pas être réessayés.",
-  "discardConfirm": "Tout ignorer",
-  "discardPending": "Suppression...",
-  "discardResult": "{{discarded}} ignorés, {{failed}} en échec"
+  "all": "Retry all ({{count}})",
+  "result": "{{sent}} sent, {{failed}} failed",
+  "discardAll": "Discard all ({{count}})",
+  "discardTitle": "Discard all dead letters ({{count}})?",
+  "discardConsequence": "They are removed from this list and cannot be retried.",
+  "discardConfirm": "Discard all",
+  "discardPending": "Discarding...",
+  "discardResult": "{{discarded}} discarded, {{failed}} failed"
 }

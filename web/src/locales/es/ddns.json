@@ -1,79 +1,79 @@
 {
-  "title": "DNS dinámico",
-  "description": "Mantiene un registro DNS apuntando a este servidor cuando cambia su IP pública. Los cambios se aplican de inmediato.",
+  "title": "Dynamic DNS",
+  "description": "Keeps a DNS record pointed at this server when its public IP changes. Changes apply immediately.",
   "status": {
-    "running": "En ejecución",
-    "failing": "Con fallos",
-    "off": "Desactivado",
-    "label": "Estado del actualizador"
+    "running": "Running",
+    "failing": "Failing",
+    "off": "Off",
+    "label": "Updater status"
   },
   "source": {
-    "stored": "Guardado",
-    "default": "Usando valores por defecto"
+    "stored": "Saved",
+    "default": "Using defaults"
   },
-  "enabled": "Activado",
+  "enabled": "Enabled",
   "provider": {
-    "label": "Proveedor",
-    "generic": "URL genérica",
+    "label": "Provider",
+    "generic": "Generic URL",
     "duckdns": "DuckDNS",
-    "godaddy": "GoDaddy",
     "porkbun": "Porkbun",
-    "desec": "deSEC"
+    "desec": "deSEC",
+    "godaddy": "GoDaddy"
   },
   "domains": {
-    "label": "Dominios de DuckDNS",
-    "placeholder": "micasa,oficina",
-    "placeholderGodaddy": "home.example.com",
-    "labelHosts": "Nombres de host a actualizar",
+    "label": "DuckDNS domains",
+    "placeholder": "myhome,office",
+    "labelHosts": "Hostnames to update",
     "placeholderPorkbun": "home.example.com",
-    "placeholderDesec": "home.example.dedyn.io"
+    "placeholderDesec": "home.example.dedyn.io",
+    "placeholderGodaddy": "home.example.com"
   },
   "target": {
-    "labelGeneric": "URL de actualización",
-    "labelDuckdns": "Token de DuckDNS",
-    "placeholder": "Pega para definir o reemplazar",
-    "configured": "Configurado ({{host}})",
-    "configuredNoHost": "Configurado",
-    "notConfigured": "Sin configurar",
-    "clear": "Borrar",
-    "cleared": "Credencial borrada.",
-    "labelGodaddy": "GoDaddy clave:secreto",
+    "labelGeneric": "Update URL",
+    "labelDuckdns": "DuckDNS token",
     "labelPorkbun": "Porkbun apikey:secretapikey",
-    "labelDesec": "Token de API de deSEC"
+    "labelDesec": "deSEC API token",
+    "placeholder": "Paste to set or replace",
+    "configured": "Configured ({{host}})",
+    "configuredNoHost": "Configured",
+    "notConfigured": "Not configured",
+    "clear": "Clear",
+    "cleared": "Credential cleared.",
+    "labelGodaddy": "GoDaddy key:secret"
   },
   "advanced": {
-    "toggle": "Ajustes avanzados (9)",
-    "interval": "Comprobar cada (s)",
-    "timeout": "Tiempo de espera (s)",
-    "minGap": "Intervalo mínimo entre actualizaciones (s)",
-    "reassert": "Reenviar cada (s)",
-    "failAlertAfter": "Alertar tras fallos",
-    "quorum": "Quórum de sondas",
-    "probeUrls": "URLs de sonda (una por línea)",
-    "allowPrivate": "Permitir direcciones privadas",
-    "summary": "Cada {{interval}} s, tiempo de espera {{timeout}} s, quórum {{quorum}}, alerta tras {{failAlertAfter}} fallos",
-    "allowInsecureHttp": "Permitir HTTP sin cifrar"
+    "toggle": "Advanced settings (9)",
+    "interval": "Check every (s)",
+    "timeout": "Timeout (s)",
+    "minGap": "Min gap between updates (s)",
+    "reassert": "Re-send every (s)",
+    "failAlertAfter": "Alert after failures",
+    "quorum": "Probe quorum",
+    "probeUrls": "Probe URLs (one per line)",
+    "allowPrivate": "Allow private addresses",
+    "summary": "Every {{interval}}s, timeout {{timeout}}s, quorum {{quorum}}, alert after {{failAlertAfter}} failures",
+    "allowInsecureHttp": "Allow plain HTTP"
   },
   "last": {
-    "title": "Última comprobación",
-    "never": "Aún no hay comprobaciones",
+    "title": "Last check",
+    "never": "No check yet",
     "ip": "IP {{ip}}",
-    "result": "Resultado: {{result}}",
-    "check": "comprobado {{when}}",
-    "change": "cambiado {{when}}",
-    "failures": "{{count}} fallos seguidos",
-    "alert": "Alerta activa"
+    "result": "Result: {{result}}",
+    "check": "checked {{when}}",
+    "change": "changed {{when}}",
+    "failures": "{{count}} failures in a row",
+    "alert": "Alert active"
   },
   "result": {
-    "ok": "correcto",
-    "failing": "con fallos",
-    "pending": "pendiente",
-    "not running": "detenido"
+    "ok": "ok",
+    "failing": "failing",
+    "pending": "pending",
+    "not running": "not running"
   },
-  "save": "Guardar",
-  "saving": "Guardando...",
-  "saved": "DNS dinámico guardado.",
+  "save": "Save",
+  "saving": "Saving...",
+  "saved": "Dynamic DNS saved.",
   "error": {
-    "number": "Usa números enteros de 1 o más."
+    "number": "Use whole numbers of 1 or more."
   }
 }

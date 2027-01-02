@@ -1,24 +1,24 @@
 {
-  "title": "自上次正常运行以来的变更",
+  "title": "What changed since it last worked",
   "basis": {
-    "health_record": "自上次健康时间 {{at}} 以来的变更。",
-    "last_successful_deploy": "未记录健康状态，因此从最近一次成功部署 {{at}} 开始。",
-    "not_recorded": "没有记录健康时间或成功部署，因此显示所有已记录的变更。"
+    "health_record": "Changes since it was last healthy, {{at}}.",
+    "last_successful_deploy": "Health is not recorded, so this starts at the last successful deploy, {{at}}.",
+    "not_recorded": "No healthy time or successful deploy is recorded, so all recorded changes are shown."
   },
-  "empty": "没有记录到变更。",
-  "times_other": "{{count}} 次",
+  "empty": "No changes recorded.",
   "note": {
-    "not_recorded": "{{source}}：未记录。",
-    "trimmed": "{{source}}：历史记录没有这么久远。",
-    "not_permitted": "{{source}}：因权限限制，部分或全部已隐藏。"
+    "not_recorded": "{{source}}: not recorded.",
+    "trimmed": "{{source}}: history does not reach back that far.",
+    "not_permitted": "{{source}}: some or all hidden by your permissions."
   },
   "source": {
-    "deploys": "部署",
-    "app_events": "应用事件",
-    "env_changes": "环境变量变更",
-    "restarts": "重启",
-    "database_changes": "数据库变更",
-    "domain_audit": "域名变更",
-    "entries": "条目"
-  }
+    "deploys": "Deploys",
+    "app_events": "App events",
+    "env_changes": "Env changes",
+    "restarts": "Restarts",
+    "database_changes": "Database changes",
+    "domain_audit": "Domain changes",
+    "entries": "Entries"
+  },
+  "times_other": "{{count}} times"
 }

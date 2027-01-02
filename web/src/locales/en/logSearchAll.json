@@ -38,8 +38,6 @@
   "alertNeedsFilter": "Add search text or a level to create an alert.",
   "alertApps": "Apps to watch",
   "alertAppsHint": "The same rule is created on each app picked. Only apps in the shown results are listed.",
-  "alertCreatedAcross_one": "Alert rule created on {{count}} app",
-  "alertCreatedAcross_other": "Alert rule created on {{count}} apps",
   "alertPartial": "Created {{created}}, failed {{failed}}. Retry creates the rule on the failed apps only.",
   "format": {
     "csv": "CSV",
@@ -76,5 +74,7 @@
     "delete": "Delete",
     "deleteRule": "Delete rule {{name}}",
     "created": "Alert rule created"
-  }
+  },
+  "alertCreatedAcross_one": "Alert rule created on {{count}} app",
+  "alertCreatedAcross_other": "Alert rule created on {{count}} apps"
 }

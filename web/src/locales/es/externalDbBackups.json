@@ -1,26 +1,26 @@
 {
-  "title": "Copias de seguridad",
-  "description": "Los volcados se toman desde el servidor y se guardan en un destino de copias. Una prueba de restauración carga uno en una base de datos desechable. No se escribe nada en el origen.",
-  "noTargets": "Añade primero un destino de copias.",
-  "target": "Destino de copias",
-  "schedule": "Programación (cron)",
-  "keep": "Conservar (0 conserva todas)",
-  "save": "Guardar programación",
-  "saved": "Programación de copias guardada.",
-  "runNow": "Hacer copia ahora",
-  "started": "Copia iniciada.",
-  "remove": "Quitar programación",
-  "testRestore": "Probar restauración",
-  "noRuns": "Todavía no hay copias.",
+  "title": "Backups",
+  "description": "Dumps are taken from the server and stored on a backup target. A restore test loads one into a throwaway database. Nothing is written back to the source.",
+  "noTargets": "Add a backup target first.",
+  "target": "Backup target",
+  "schedule": "Schedule (cron)",
+  "keep": "Keep (0 keeps all)",
+  "save": "Save schedule",
+  "saved": "Backup schedule saved.",
+  "runNow": "Back up now",
+  "started": "Backup started.",
+  "remove": "Remove schedule",
+  "testRestore": "Test restore",
+  "noRuns": "No backups yet.",
+  "paused": "Paused",
   "status": {
-    "running": "En curso",
-    "succeeded": "Correcta",
-    "failed": "Fallida"
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed"
   },
   "test": {
-    "running": "Prueba de restauración en curso",
-    "passed": "Prueba de restauración superada",
-    "failed": "Prueba de restauración fallida"
-  },
-  "paused": "En pausa"
+    "running": "Restore test running",
+    "passed": "Restore test passed",
+    "failed": "Restore test failed"
+  }
 }

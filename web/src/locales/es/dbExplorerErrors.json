@@ -1,21 +1,21 @@
 {
   "stuck": {
-    "title": "Aún esperando a la base de datos",
-    "body": "Puede que la base de datos no esté en marcha o se reinicie sin parar. Revisa sus registros para ver el último error y vuelve a intentarlo."
+    "title": "Still waiting for the database",
+    "body": "The database may not be running, or it keeps restarting. Check its logs for the last error, then try again."
   },
-  "retry": "Reintentar",
-  "logs": "Abrir registros",
-  "overview": "Abrir resumen",
-  "clearFilters": "Quitar filtros y orden",
+  "retry": "Retry",
+  "logs": "Open logs",
+  "overview": "Open overview",
+  "clearFilters": "Clear filters and sort",
   "deleteSaved": {
-    "title": "¿Eliminar la sentencia guardada {{name}}?",
-    "body": "La sentencia guardada se elimina y no se puede recuperar.",
-    "watch": "Su vigilancia también se elimina, así que sus alertas cesan.",
-    "confirm": "Eliminar sentencia"
+    "title": "Delete saved statement {{name}}?",
+    "body": "The saved statement is removed and cannot be restored.",
+    "watch": "Its watch is deleted too, so its alerts stop.",
+    "confirm": "Delete statement"
   },
   "clearHistory": {
-    "title": "¿Borrar el historial de consultas?",
-    "body": "Se eliminan todas las sentencias recientes de esta base de datos.",
-    "confirm": "Borrar historial"
+    "title": "Clear query history?",
+    "body": "All recent statements for this database are removed.",
+    "confirm": "Clear history"
   }
 }

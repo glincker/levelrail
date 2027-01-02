@@ -1,0 +1,98 @@
+{
+  "action": {
+    "start": "Use a free certificate and keep it renewed",
+    "manage": "Change renewal"
+  },
+  "title": "Free certificate for {{host}}",
+  "subtitle": "Nothing changes until you confirm.",
+  "reading": "Checking what is needed",
+  "needTitle": "What must be true",
+  "needDns": "The name {{host}} points to this server, without a web proxy in between.",
+  "needPort": "Port 80 of this server can be reached from the internet, or your DNS provider is connected.",
+  "needMail": "The mail server is running. It restarts once.",
+  "checksTitle": "Checks",
+  "changesTitle": "What changes",
+  "nothing": "Nothing changes.",
+  "none": "none",
+  "autoRenew": "Renew it by itself from now on",
+  "autoRenewHint": "Each new certificate is tested first. The old one stays until the new one works.",
+  "offNote": "Automatic renewal is switched off. The current certificate stays in use until it ends.",
+  "restartNow": "Restart the mail server now, not only in the restart window",
+  "window": "Restart window: {{window}}",
+  "portOpen": "Port 80 is open, I checked it myself",
+  "email": "Contact address",
+  "emailHint": "The certificate authority writes to this address.",
+  "admin": "An administrator has to start this, because it changes a setting of the whole server.",
+  "start": "Get and install it",
+  "turnOff": "Switch renewal off",
+  "checkAgain": "Check again",
+  "close": "Close",
+  "running": {
+    "ordering": "Waiting for the certificate. This can take a few minutes.",
+    "installing": "Installing it and restarting the mail server."
+  },
+  "leave": "You can close this window, the work goes on.",
+  "done": "{{host}} now serves a trusted certificate until {{date}}.",
+  "doneAuto": "It is renewed by itself.",
+  "doneOnce": "It is not renewed by itself.",
+  "offDone": "Automatic renewal is off.",
+  "scheduled": "The certificate is here. It is installed when the restart window opens: {{date}}.",
+  "replaced": "Another change replaced this one. Look at the certificate card.",
+  "state": {
+    "on": "Renewed by itself",
+    "off": "Not renewed by itself",
+    "next": "Next renewal: {{date}}",
+    "nextTry": "Next try: {{date}}",
+    "waiting": "A new certificate waits for the restart window: {{date}}"
+  },
+  "source": {
+    "self-signed": "Made by the mail server itself",
+    "provided": "Your own files",
+    "uploaded": "Uploaded",
+    "automatic": "Free, from this server"
+  },
+  "check": {
+    "pass": "OK",
+    "warn": "Note",
+    "fail": "Needed",
+    "skipped": "Not needed"
+  },
+  "change": {
+    "certificate": "Certificate",
+    "web_address": "Web address of the mail app, which opens webmail there",
+    "public_certs": "Free certificates for every domain on this server",
+    "stored_certificate": "Stored certificate for this name",
+    "auto_renew": "Automatic renewal",
+    "system_mail": "Certificate that system mail trusts",
+    "restart": "Restart of the mail server"
+  },
+  "value": {
+    "enabled": "on",
+    "disabled": "off",
+    "old": "old",
+    "new": "new",
+    "now": "now",
+    "window": "in the restart window",
+    "trusted": "trusted",
+    "untrusted": "not trusted"
+  },
+  "fail": {
+    "own_files": "The mail app uses certificate files you placed yourself. They are never replaced. Clear both file settings on the mail app first.",
+    "host_changed": "The host name of the mail server changed. Start this again for the new name.",
+    "locked": "The mail app is locked. Unlock it, then try again.",
+    "protected": "The mail app has saved changes that wait for approval. Have them approved first.",
+    "web_address_removed": "The mail host name is no longer a web address of the mail app. Start this again to add it.",
+    "access_lost": "The person who started this may no longer change the mail app. Someone with access has to start it again.",
+    "order_failed": "The certificate authority issued no certificate.",
+    "certificate_missing": "The certificate is gone from this server. Start this again.",
+    "not_answering": "The mail server does not answer. Start the mail app.",
+    "volume": "The server that runs the mail app cannot be reached or cannot store a private file.",
+    "rolled_back": "The mail server did not start with the new certificate, so the old one is back. With automatic renewal on it is tried again by itself, otherwise start it again.",
+    "rollback_failed": "The new certificate failed and the old one could not be put back. Check the mail app now.",
+    "install_failed": "The certificate could not be written. The old one is still used. Check free disk space."
+  },
+  "left": {
+    "web_address": "{{host}} stays a web address of the mail app and opens webmail. To remove it, delete it under the domains of the mail app, or run:",
+    "public_certs": "Free certificates stay on for every domain on this server. An administrator can switch them off in the domain and HTTPS settings, or run:"
+  }
+}

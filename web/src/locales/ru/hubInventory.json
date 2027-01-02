@@ -1,46 +1,46 @@
 {
-  "title": "Инвентарь хабов",
-  "description": "Что и где работает во всех подключенных хабах. Только чтение.",
+  "title": "Hub inventory",
+  "description": "What you run where, across every connected hub. Read only.",
   "filters": {
-    "label": "Фильтры",
-    "allHubs": "Все хабы",
-    "unlinked": "Без привязки",
-    "region": "Регион",
-    "search": "Поиск"
+    "label": "Filters",
+    "allHubs": "All hubs",
+    "unlinked": "Not linked",
+    "region": "Region",
+    "search": "Search"
   },
   "summary": {
-    "label": "Сводка",
-    "total": "Объектов: {{count}}",
-    "cost": "Около {{amount}} в месяц",
-    "costUnknown": "Месячная стоимость не сообщается"
+    "label": "Summary",
+    "total": "{{count}} objects",
+    "cost": "About {{amount}} per month",
+    "costUnknown": "Monthly cost not reported"
   },
-  "partial": "Некоторые хабы не удалось прочитать",
+  "partial": "Some hubs could not be read",
   "partialItem": "{{hub}}: {{error}}",
-  "error": "Не удалось загрузить инвентарь",
-  "empty": "Нет подходящих объектов. Подключите хаб или сбросьте фильтры.",
+  "error": "Inventory could not be loaded",
+  "empty": "No objects match. Connect a hub or clear the filters.",
   "col": {
-    "hub": "Хаб",
-    "kind": "Тип",
-    "name": "Имя",
-    "region": "Регион",
-    "state": "Состояние",
-    "address": "Адрес",
-    "labels": "Метки",
-    "cost": "Стоимость в месяц",
-    "linked": "Привязка"
+    "hub": "Hub",
+    "kind": "Kind",
+    "name": "Name",
+    "region": "Region",
+    "state": "State",
+    "address": "Address",
+    "labels": "Labels",
+    "cost": "Monthly cost",
+    "linked": "Linked"
   },
   "kind": {
-    "server": "Сервер",
-    "firewall": "Брандмауэр",
-    "network": "Сеть",
-    "volume": "Том",
-    "dns_zone": "DNS-зона",
-    "load_balancer": "Балансировщик нагрузки"
+    "server": "Server",
+    "firewall": "Firewall",
+    "network": "Network",
+    "volume": "Volume",
+    "dns_zone": "DNS zone",
+    "load_balancer": "Load balancer"
   },
   "linked": {
-    "add": "Добавить как сервер",
-    "node": "Узел {{name}}",
-    "app": "Приложение {{name}}",
-    "none": "Без привязки"
+    "add": "Add as server",
+    "node": "Node {{name}}",
+    "app": "App {{name}}",
+    "none": "Not linked"
   }
 }

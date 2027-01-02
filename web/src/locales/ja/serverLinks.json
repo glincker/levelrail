@@ -1,145 +1,145 @@
 {
   "peer": {
-    "title": "相手側のアプリ",
-    "reported": "相手サーバーからの報告",
-    "serverVersion": "バージョン {{version}}",
-    "unreachable": "到達できません: 相手サーバーは現在接続されていません。",
-    "stale": "{{at}} 時点の古い応答です。状況が変わっている可能性があります。",
-    "none": "共有されているアプリはありません。",
-    "truncated": "一部のアプリは表示されていません。",
+    "title": "Their apps",
+    "reported": "reported by the other server",
+    "serverVersion": "version {{version}}",
+    "unreachable": "Unreachable: the other server is not connected right now.",
+    "stale": "Old answer from {{at}}. It may have changed.",
+    "none": "No apps are shared with you.",
+    "truncated": "Not all apps are listed.",
     "health": {
-      "down": "停止(異常)",
-      "degraded": "低下",
-      "unknown": "不明",
-      "stopped": "停止中",
-      "healthy": "正常"
+      "down": "Down",
+      "degraded": "Degraded",
+      "unknown": "Unknown",
+      "stopped": "Stopped",
+      "healthy": "Healthy"
     },
     "deploy": {
-      "running": "デプロイ実行中",
-      "succeeded": "前回のデプロイは成功",
-      "failed": "前回のデプロイは失敗"
+      "running": "Deploy running",
+      "succeeded": "Last deploy succeeded",
+      "failed": "Last deploy failed"
     }
   },
-  "title": "サーバー連携",
-  "description": "このサーバーを別の Levelrail サーバーに接続し、閲覧できる内容を選びます。",
-  "loading": "読み込み中",
-  "cancel": "キャンセル",
-  "close": "閉じる",
-  "compare": "フレーズを照合",
-  "unknownPeer": "相手サーバー",
-  "lastSeen": "最終確認 {{at}}",
-  "stepUp": "連携サーバーの権限を変更するには本人確認が必要です。",
+  "title": "Server links",
+  "description": "Connect this server to another Levelrail server and choose what it may see.",
+  "loading": "Loading",
+  "cancel": "Cancel",
+  "close": "Close",
+  "compare": "Compare phrase",
+  "unknownPeer": "the other server",
+  "lastSeen": "Last seen {{at}}",
+  "stepUp": "Confirm it is you to change what a linked server can do.",
   "field": {
-    "name": "このサーバーでの名前"
+    "name": "Name on this server"
   },
   "state": {
-    "pending": "確認待ち",
-    "active": "連携中",
-    "suspended": "一時停止中",
-    "revoked": "取り消し済み"
+    "pending": "Waiting for confirmation",
+    "active": "Linked",
+    "suspended": "Suspended",
+    "revoked": "Revoked"
   },
   "role": {
-    "dial": "{{peer}} に接続します",
-    "listen": "{{peer}} がこちらに接続します"
+    "dial": "You connect to {{peer}}",
+    "listen": "{{peer}} connects to you"
   },
   "confirmed": {
     "here": {
-      "yes": "こちらは確認済み",
-      "no": "こちらは未確認"
+      "yes": "You confirmed",
+      "no": "You have not confirmed"
     },
     "there": {
-      "yes": "相手は確認済み",
-      "no": "相手は未確認"
+      "yes": "Other server confirmed",
+      "no": "Other server has not confirmed"
     }
   },
   "action": {
-    "compare": "フレーズを照合",
-    "access": "アクセス",
-    "suspend": "一時停止",
-    "resume": "再開",
-    "revoke": "取り消す",
-    "cancelInvite": "招待をキャンセル"
+    "compare": "Compare phrase",
+    "access": "Access",
+    "suspend": "Suspend",
+    "resume": "Resume",
+    "revoke": "Revoke",
+    "cancelInvite": "Cancel invitation"
   },
   "actionFor": {
-    "compare": "{{name}} のフレーズを照合",
-    "access": "{{name}} のアクセスを変更",
-    "suspend": "{{name}} を一時停止",
-    "resume": "{{name}} を再開",
-    "revoke": "{{name}} を取り消す"
+    "compare": "Compare phrase for {{name}}",
+    "access": "Change access for {{name}}",
+    "suspend": "Suspend {{name}}",
+    "resume": "Resume {{name}}",
+    "revoke": "Revoke {{name}}"
   },
   "grants": {
-    "legend": "閲覧できるプロジェクト",
-    "hint": "読み取り専用です。プロジェクトを選ぶまで何も共有されません。",
-    "none": "プロジェクトはまだありません。",
-    "loadError": "プロジェクトを読み込めませんでした。",
-    "nothing": "共有中のプロジェクトはありません",
-    "chip": "{{project}}: 読み取り専用"
+    "legend": "Projects it can see",
+    "hint": "Read only. Nothing is shared until you pick a project.",
+    "none": "No projects yet.",
+    "loadError": "Projects could not be loaded.",
+    "nothing": "No projects shared",
+    "chip": "{{project}}: read only"
   },
   "invite": {
-    "open": "招待を作成",
-    "title": "招待を作成",
-    "subtitle": "相手サーバー用の一回限りのコードを作成します。",
-    "copyNow": "今すぐコピーしてください。表示は一度だけです。",
-    "defaultName": "2 台目のサーバー",
-    "address": "相手がこのサーバーに接続するアドレス",
-    "addressHint": "ホストとポート。例: home.example.com:7443",
-    "submit": "作成",
-    "code": "一回限りの招待",
-    "expires": "{{at}} まで有効。"
+    "open": "Create invitation",
+    "title": "Create invitation",
+    "subtitle": "Make a one-time code for the other server.",
+    "copyNow": "Copy it now. It is shown only once.",
+    "defaultName": "Second server",
+    "address": "Address the other server uses to reach this one",
+    "addressHint": "Host and port, for example home.example.com:7443.",
+    "submit": "Create",
+    "code": "One-time invitation",
+    "expires": "Valid until {{at}}."
   },
   "accept": {
-    "open": "招待を承認",
-    "title": "招待を承認",
-    "subtitle": "相手サーバーで作成したコードを貼り付けます。",
-    "defaultName": "相手サーバー",
-    "code": "招待コード",
-    "submit": "承認"
+    "open": "Accept invitation",
+    "title": "Accept invitation",
+    "subtitle": "Paste the code made on the other server.",
+    "defaultName": "Other server",
+    "code": "Invitation code",
+    "submit": "Accept"
   },
   "pairing": {
-    "title": "フレーズを照合",
-    "subtitle": "両方のサーバーに同じ単語が表示される必要があります。",
-    "phrase": "ペアリングフレーズ",
-    "peer": "相手の名称 {{name}}、鍵",
-    "matches": "相手サーバーにも同じ単語が表示されている",
-    "mismatch": "単語が違う場合は閉じて取り消してください。",
-    "waiting": "相手サーバーが招待を使うのを待っています。",
-    "confirm": "確認"
+    "title": "Compare the phrase",
+    "subtitle": "Both servers must show the same words.",
+    "phrase": "Pairing phrase",
+    "peer": "Calls itself {{name}}, key",
+    "matches": "The other server shows the same words",
+    "mismatch": "If the words differ, close and revoke.",
+    "waiting": "Waiting for the other server to use the invitation.",
+    "confirm": "Confirm"
   },
   "access": {
-    "title": "{{name}} が閲覧できる内容",
-    "save": "アクセスを保存"
+    "title": "What {{name}} can see",
+    "save": "Save access"
   },
   "revoke": {
-    "title": "{{name}} を取り消しますか?",
-    "body": "接続は完全に切断されます。再び連携するには新しい招待を作成してください。"
+    "title": "Revoke {{name}}?",
+    "body": "The connection closes for good. To link again, create a new invitation."
   },
   "withdraw": {
-    "title": "{{name}} への招待をキャンセルしますか?",
-    "body": "招待コードは使えなくなります。再度リンクするには新しい招待を作成してください。",
-    "keep": "そのままにする"
+    "title": "Cancel the invitation for {{name}}?",
+    "body": "The invitation code stops working. Create a new one to link again.",
+    "keep": "Keep it"
   },
   "blocked": {
     "locked": {
-      "title": "緊急ロックが有効です",
-      "body": "連携の縮小、一時停止、取り消しはできます。追加はできません。"
+      "title": "Emergency lock is on",
+      "body": "Links can still be reduced, suspended and revoked. Nothing new can be added."
     },
     "off": {
-      "title": "連携はオフです",
-      "body": "招待を作成または承認するにはオンにしてください。",
-      "action": "設定を開く"
+      "title": "Linking is turned off",
+      "body": "Turn it on to create or accept invitations.",
+      "action": "Open the setting"
     },
     "missing": {
-      "title": "連携は利用できません",
-      "body": "このサーバーでは連携コンポーネントがオフか未インストールです。"
+      "title": "Linking is not available",
+      "body": "The linking component is off or not installed on this server."
     },
     "other": {
-      "title": "連携を利用できません"
+      "title": "Linking is unavailable"
     }
   },
   "empty": {
-    "title": "3 ステップで 2 台のサーバーを連携",
-    "one": "一方のサーバーで招待を作成します。",
-    "two": "もう一方で承認します。",
-    "three": "フレーズの一致を確かめて両方で確認します。"
+    "title": "Link two servers in three steps",
+    "one": "Create an invitation on one server.",
+    "two": "Accept it on the other.",
+    "three": "Check the phrase matches and confirm on both."
   }
 }

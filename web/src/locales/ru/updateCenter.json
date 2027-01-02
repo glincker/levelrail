@@ -1,118 +1,118 @@
 {
-  "title": "Центр обновлений",
-  "subtitle": "Безопасные обновления применяются здесь. Крупные изменения сначала открывают предпросмотр.",
-  "source": "Открыть страницу источника",
-  "counts": "Ожидают: {{pending}}, неизвестно: {{unknown}}, проверено: {{checked}}",
-  "checkedAt": "Самые старые данные: {{when}}",
+  "title": "Update center",
+  "subtitle": "Apply safe updates here. Larger changes open a preview first.",
+  "source": "Open source page",
+  "counts": "{{pending}} pending, {{unknown}} unknown, {{checked}} checked",
+  "checkedAt": "Oldest data: {{when}}",
   "total": {
-    "pending_one": "{{count}} ожидающее обновление",
-    "pending_other": "{{count}} ожидающих обновлений",
-    "unknown_one": "{{count}} не удалось проверить",
-    "unknown_other": "{{count}} не удалось проверить",
-    "pending_few": "{{count}} ожидающих обновления",
-    "pending_many": "{{count}} ожидающих обновлений",
-    "unknown_few": "{{count}} не удалось проверить",
-    "unknown_many": "{{count}} не удалось проверить"
+    "pending_one": "{{count}} pending update",
+    "pending_few": "{{count}} pending updates",
+    "pending_many": "{{count}} pending updates",
+    "pending_other": "{{count}} pending updates",
+    "unknown_one": "{{count}} could not be checked",
+    "unknown_few": "{{count}} could not be checked",
+    "unknown_many": "{{count}} could not be checked",
+    "unknown_other": "{{count}} could not be checked"
   },
   "class": {
-    "platform": "Панель управления",
-    "agents": "Агенты узлов",
-    "os": "Пакеты ОС",
-    "databases": "Базы данных",
-    "images": "Образы приложений",
-    "templates": "Шаблоны"
+    "platform": "Control plane",
+    "agents": "Node agents",
+    "os": "OS packages",
+    "databases": "Databases",
+    "images": "App images",
+    "templates": "Templates"
   },
   "status": {
-    "pending": "Ожидает",
-    "up_to_date": "Актуально",
-    "unknown": "Неизвестно",
-    "none": "Нечего проверять",
-    "no_access": "Нет доступа"
+    "pending": "Pending",
+    "up_to_date": "Up to date",
+    "unknown": "Unknown",
+    "none": "Nothing to check",
+    "no_access": "No access"
   },
   "risk": {
-    "high": "Высокий риск",
-    "medium": "Средний риск",
-    "unknown": "Риск неизвестен",
-    "low": "Низкий риск"
+    "high": "High risk",
+    "medium": "Medium risk",
+    "unknown": "Unknown risk",
+    "low": "Low risk"
   },
   "undo": {
-    "restore_point": "Откат: точка восстановления",
-    "backup": "Откат: резервная копия",
-    "redeploy_previous": "Откат: развернуть предыдущую версию",
-    "none": "Отменить нельзя",
-    "unknown": "Откат неизвестен"
+    "restore_point": "Undo: restore point",
+    "backup": "Undo: backup",
+    "redeploy_previous": "Undo: redeploy previous",
+    "none": "No way to undo",
+    "unknown": "Undo unknown"
   },
   "filter": {
-    "class": "Класс",
-    "allClasses_one": "Все классы ({{count}})",
-    "allClasses_other": "Все классы ({{count}})",
-    "risk": "Риск",
-    "allRisks": "Все риски",
-    "allClasses_few": "Все классы ({{count}})",
-    "allClasses_many": "Все классы ({{count}})"
+    "class": "Class",
+    "risk": "Risk",
+    "allRisks": "All risks",
+    "allClasses_one": "All classes ({{count}})",
+    "allClasses_few": "All classes ({{count}})",
+    "allClasses_many": "All classes ({{count}})",
+    "allClasses_other": "All classes ({{count}})"
   },
   "empty": {
-    "title": "Нет подходящих ожидающих элементов",
-    "description": "По этим фильтрам ничего не ожидает.",
-    "unchecked": "Часть данных не удалось проверить, поэтому это не значит, что всё актуально.",
-    "clear": "Сбросить фильтры"
+    "title": "No pending items match",
+    "description": "Nothing pending matches these filters.",
+    "unchecked": "Some things could not be checked, so this does not mean everything is up to date.",
+    "clear": "Clear filters"
   },
   "error": {
-    "title": "Не удалось загрузить обновления",
-    "retry": "Повторить"
+    "title": "Could not load updates",
+    "retry": "Retry"
   },
-  "checkNow": "Обновить",
-  "checking": "Обновление",
-  "learnMore": "Подробнее",
+  "checkNow": "Refresh",
+  "checking": "Refreshing",
+  "learnMore": "Learn more",
   "upToDate": {
-    "title": "Все обновлено",
-    "description": "Нет ожидающих обновлений.",
-    "checked": "Все обновлено. Последняя проверка {{when}}."
+    "title": "All up to date",
+    "description": "Nothing is waiting to be updated.",
+    "checked": "All up to date. Last checked {{when}}."
   },
   "action": {
-    "apply": "Применить",
-    "applying": "Применяется",
-    "preview": "Предпросмотр",
-    "confirmTitle": "Обновить {{name}}?",
-    "confirmBody": "Приложение будет развернуто заново с новым образом. При откате данные томов не восстанавливаются.",
-    "planFailed": "Не удалось загрузить предпросмотр обновления: {{message}}"
+    "apply": "Apply",
+    "applying": "Applying",
+    "preview": "Preview",
+    "confirmTitle": "Update {{name}}?",
+    "confirmBody": "This redeploys the app with the newer image. Volume data is not restored if you roll back.",
+    "planFailed": "Could not load the upgrade preview: {{message}}"
   },
   "backup": {
-    "yes": "Есть резервная копия",
-    "no": "Нет резервной копии",
-    "no_data": "Нет данных для копирования",
-    "unknown": "Копия неизвестна"
+    "yes": "Backup exists",
+    "no": "No backup",
+    "no_data": "No data to back up",
+    "unknown": "Backup unknown"
   },
   "to": {
-    "newerImage": "новый образ",
-    "inPreview": "выбрать в предпросмотре"
+    "newerImage": "newer image",
+    "inPreview": "pick in preview"
   },
   "bulk": {
-    "button": "Применить все с низким риском ({{total}})",
-    "title": "Применить обновления с низким риском",
-    "subtitle": "Обновления выполняются по одному. Базы данных перезапускаются, приложения развертываются заново.",
-    "restartsDatabase": "Перезапускает базу данных",
-    "redeploysApp": "Заново развертывает приложение",
-    "skipped": "Не включены",
-    "checking": "Проверка плана",
-    "confirm": "Применить ({{total}})",
-    "stop": "Остановить после текущего",
-    "close": "Закрыть",
-    "changed": "Изменилось после показа этого плана.",
+    "button": "Apply all low risk ({{total}})",
+    "title": "Apply low risk updates",
+    "subtitle": "Updates run one at a time. Databases restart and apps redeploy.",
+    "restartsDatabase": "Restarts the database",
+    "redeploysApp": "Redeploys the app",
+    "skipped": "Not included",
+    "checking": "Checking the plan",
+    "confirm": "Apply ({{total}})",
+    "stop": "Stop after this one",
+    "close": "Close",
+    "changed": "It changed since this plan was shown.",
     "status": {
-      "waiting": "Ожидает",
-      "running": "Обновляется",
-      "done": "Обновлено",
-      "failed": "Ошибка",
-      "skipped": "Не применено",
-      "pending": "Еще выполняется",
-      "unknown": "Запущено, результат неизвестен",
-      "notAttempted": "Не выполнялось"
+      "waiting": "Waiting",
+      "running": "Updating",
+      "done": "Updated",
+      "failed": "Failed",
+      "skipped": "Not applied",
+      "pending": "Still running",
+      "unknown": "Started, result unknown",
+      "notAttempted": "Not attempted"
     }
   },
   "agent": {
-    "title": "Обновить агент на {{name}}?",
-    "body": "{{current}} -> {{target}}. Окно обслуживания и удержание игнорируются. Агент перезапустится и откатится, если обновление не удастся.",
-    "queued": "В очереди. Узел обновится при следующей проверке."
+    "title": "Update the agent on {{name}}?",
+    "body": "{{current}} -> {{target}}. This skips the maintenance window and any hold. The agent restarts, and rolls back if the update fails.",
+    "queued": "Queued. The node updates on its next check."
   }
 }

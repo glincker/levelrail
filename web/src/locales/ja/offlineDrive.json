@@ -1,11 +1,11 @@
 {
-  "title": "バックアップドライブ",
-  "unset": "フォルダが未設定です。USB ドライブをマウントし、設定でバックアップドライブのフォルダを指定してください。",
-  "ready": "ドライブは接続中です(バックアップ {{count}} 件)。",
-  "unapproved": "ドライブはありますが、まだ承認されていません。",
-  "absent": "ドライブはマウントされていません。",
-  "lastSeen": "最終確認 {{when}}",
-  "sync": "今すぐコピー",
-  "requested": "コピーを依頼しました",
-  "approve": "このドライブを使う"
+  "title": "Backup drive",
+  "unset": "No folder is set. Mount a USB drive and set the backup drive folder in settings.",
+  "ready": "Drive is there with {{count}} backups.",
+  "unapproved": "A drive is there but not approved yet.",
+  "absent": "No drive is mounted.",
+  "lastSeen": "Last seen {{when}}",
+  "sync": "Copy now",
+  "requested": "Copy requested",
+  "approve": "Use this drive"
 }

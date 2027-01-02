@@ -1,222 +1,222 @@
 {
   "status": {
-    "loading": "Загрузка статуса",
+    "loading": "Loading status",
     "label": {
-      "live": "Работает",
-      "going_live": "Запускается",
-      "propagating": "Распространяется",
-      "waiting_for_dns": "Ожидание DNS",
-      "handled_by_proxy": "Обрабатывается вашим прокси",
-      "needs_attention": "Требует внимания",
-      "expiring_soon": "Скоро истекает",
-      "paused": "Приостановлен",
-      "not_set_up": "Не настроен"
+      "live": "Live",
+      "going_live": "Going live",
+      "propagating": "Propagating",
+      "waiting_for_dns": "Waiting for DNS",
+      "handled_by_proxy": "Handled by your proxy",
+      "needs_attention": "Needs attention",
+      "expiring_soon": "Expiring soon",
+      "paused": "Paused",
+      "not_set_up": "Not set up"
     },
     "reason": {
-      "runInProgress": "Levelrail сейчас настраивает этот домен.",
-      "maintenance": "Режим обслуживания включён, посетители видят страницу обслуживания.",
-      "certExpired": "Срок действия сертификата истёк.",
-      "renewalStalled": "Сертификат не продлевается.",
-      "acmeFailure": "Центр сертификации не смог выпустить сертификат.",
-      "resolvesElsewhere": "Этот домен указывает на другой сервер.",
-      "routeError": "Не удалось записать маршрут для этого домена.",
-      "externalProxy": "Этот домен обслуживает ваш собственный прокси, поэтому Levelrail не проверяет его сертификат.",
-      "routeMissing": "Ни один маршрут пока не направляет трафик этого домена в приложение.",
-      "unconfigured": "Для этого домена пока ничего не настроено.",
-      "noCheck": "Этот домен ещё не проверялся.",
-      "notResolving": "Добавьте запись ниже у вашего DNS-провайдера. Эта страница проверит снова сама.",
-      "propagating": "Запись существует. Некоторые резолверы её ещё не видят, это может занять до нескольких часов.",
-      "gettingCertificate": "Получение сертификата.",
-      "certExpiring": "Сертификат скоро истекает и продлевается с проблемами.",
-      "live": "Этот домен открывает ваше приложение по HTTPS.",
-      "livePrivate": "Этот домен открывает ваше приложение с приватным сертификатом."
+      "runInProgress": "Levelrail is setting this domain up now.",
+      "maintenance": "Maintenance mode is on, visitors see the maintenance page.",
+      "certExpired": "The certificate has expired.",
+      "renewalStalled": "The certificate is not renewing.",
+      "acmeFailure": "The certificate authority could not issue a certificate.",
+      "resolvesElsewhere": "This domain points at a different server.",
+      "routeError": "The route for this domain could not be written.",
+      "externalProxy": "Your own proxy serves this domain, so Levelrail does not check its certificate.",
+      "routeMissing": "No route sends traffic for this domain to an app yet.",
+      "unconfigured": "Nothing is set up for this domain yet.",
+      "noCheck": "This domain has not been checked yet.",
+      "notResolving": "Add the record below at your DNS provider. This page checks again by itself.",
+      "propagating": "The record exists. Some resolvers have not seen it yet, which can take up to a few hours.",
+      "gettingCertificate": "Getting your certificate.",
+      "certExpiring": "The certificate expires soon and is not renewing healthily.",
+      "live": "This domain reaches your app over HTTPS.",
+      "livePrivate": "This domain reaches your app with a private certificate."
     },
     "action": {
-      "open_site": "Открыть сайт",
-      "view_progress": "Смотреть ход",
-      "check_again": "Проверить снова",
-      "show_record": "Показать запись",
-      "show_proxy_setup": "Показать настройку прокси",
-      "fix": "Исправить",
-      "renew": "Продлить сейчас",
-      "turn_off": "Выключить",
-      "set_up": "Настроить"
+      "open_site": "Open site",
+      "view_progress": "View progress",
+      "check_again": "Check again",
+      "show_record": "Show record",
+      "show_proxy_setup": "Show proxy setup",
+      "fix": "Fix it",
+      "renew": "Renew now",
+      "turn_off": "Turn off",
+      "set_up": "Set up"
     }
   },
   "age": {
-    "seconds": "{{count}} с",
-    "minutes": "{{count}} мин",
-    "hours": "{{count}} ч",
-    "days": "{{count}} д"
+    "seconds": "{{count}} s",
+    "minutes": "{{count}} min",
+    "hours": "{{count}} h",
+    "days": "{{count}} d"
   },
   "steps": {
     "state": {
-      "todo": "Предстоит",
-      "active": "Выполняется",
-      "done": "Готово",
-      "failed": "Ошибка",
-      "skipped": "Пропущено"
+      "todo": "To do",
+      "active": "In progress",
+      "done": "Done",
+      "failed": "Failed",
+      "skipped": "Skipped"
     },
-    "position": "Шаг {{current}} из {{total}}, {{state}}"
+    "position": "Step {{current}} of {{total}}, {{state}}"
   },
   "copy": {
-    "copy": "Копировать",
-    "copied": "Скопировано",
-    "copyLabel": "Копировать: {{label}}",
-    "fallback": "Нажмите Ctrl+C, чтобы скопировать выделенный текст."
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyLabel": "Copy {{label}}",
+    "fallback": "Press Ctrl+C to copy the selected text."
   },
   "help": {
-    "why": "Почему?",
-    "learnMore": "Подробнее"
+    "why": "Why?",
+    "learnMore": "Learn more"
   },
   "confirm": {
-    "intro": "Будет выполнено:",
-    "cancel": "Отмена",
-    "typeToConfirm": "Введите {{name}} для подтверждения",
+    "intro": "This will:",
+    "cancel": "Cancel",
+    "typeToConfirm": "Type {{name}} to confirm",
     "kind": {
-      "create": "Создать",
-      "update": "Обновить",
-      "delete": "Удалить"
+      "create": "Create",
+      "update": "Update",
+      "delete": "Remove"
     }
   },
   "diff": {
-    "setting": "Настройка",
-    "before": "До",
-    "after": "После",
-    "changed": "Изменено",
-    "showUnchanged_one": "Показать {{count}} без изменений",
-    "showUnchanged_few": "Показать {{count}} без изменений",
-    "showUnchanged_many": "Показать {{count}} без изменений",
-    "showUnchanged_other": "Показать {{count}} без изменений",
-    "hideUnchanged": "Скрыть без изменений",
-    "empty": "Ничего не меняется.",
-    "none": "нет"
+    "setting": "Setting",
+    "before": "Before",
+    "after": "After",
+    "changed": "Changed",
+    "hideUnchanged": "Hide unchanged",
+    "empty": "Nothing changes.",
+    "none": "none",
+    "showUnchanged_one": "Show {{count}} unchanged",
+    "showUnchanged_few": "Show {{count}} unchanged",
+    "showUnchanged_many": "Show {{count}} unchanged",
+    "showUnchanged_other": "Show {{count}} unchanged"
   },
   "resolvers": {
-    "caption": "Что ответил каждый резолвер",
-    "resolver": "Резолвер",
-    "answer": "Ответ",
-    "match": "Совпадение",
-    "matches": "Совпадает",
-    "different": "Отличается",
-    "noAnswer": "Нет ответа",
-    "lastChecked": "Проверено {{age}} назад",
-    "checkedJustNow": "Только что проверено",
-    "recheck": "Проверить снова",
-    "checking": "Проверка...",
-    "empty": "Ни один резолвер пока не ответил.",
-    "emptyHint": "Нажмите «Проверить снова», чтобы опросить резолверы сейчас."
+    "caption": "What each resolver answered",
+    "resolver": "Resolver",
+    "answer": "Answer",
+    "match": "Match",
+    "matches": "Matches",
+    "different": "Different",
+    "noAnswer": "No answer",
+    "lastChecked": "Last checked {{age}} ago",
+    "checkedJustNow": "Checked just now",
+    "recheck": "Check again",
+    "checking": "Checking...",
+    "empty": "No resolver has answered yet.",
+    "emptyHint": "Select \"Check again\" to ask the resolvers now."
   },
   "cert": {
-    "label": "Сертификат",
-    "none": "Выпускается автоматически, когда DNS указывает сюда.",
-    "issuing": "Получение сертификата.",
-    "healthy_one": "Let's Encrypt, истекает {{date}} (через {{count}} день). Продлевается автоматически.",
-    "healthy_few": "Let's Encrypt, истекает {{date}} (через {{count}} дня). Продлевается автоматически.",
-    "healthy_many": "Let's Encrypt, истекает {{date}} (через {{count}} дней). Продлевается автоматически.",
-    "healthy_other": "Let's Encrypt, истекает {{date}} (через {{count}} дня). Продлевается автоматически.",
-    "expiring_one": "Истекает {{date}} (через {{count}} день), продлевается с проблемами.",
-    "expiring_few": "Истекает {{date}} (через {{count}} дня), продлевается с проблемами.",
-    "expiring_many": "Истекает {{date}} (через {{count}} дней), продлевается с проблемами.",
-    "expiring_other": "Истекает {{date}} (через {{count}} дня), продлевается с проблемами.",
-    "expired": "Истёк {{date}}.",
-    "stalled": "Продление остановилось.",
-    "internal": "Приватный сертификат, он будет доверенным после включения HTTPS.",
-    "custom_one": "Ваш собственный сертификат, истекает {{date}} (через {{count}} день).",
-    "custom_few": "Ваш собственный сертификат, истекает {{date}} (через {{count}} дня).",
-    "custom_many": "Ваш собственный сертификат, истекает {{date}} (через {{count}} дней).",
-    "custom_other": "Ваш собственный сертификат, истекает {{date}} (через {{count}} дня).",
-    "customExpired": "Ваш собственный сертификат, истёк {{date}}.",
-    "renew": "Продлить сейчас",
-    "useOwn": "Использовать мой сертификат",
-    "replace": "Заменить",
+    "label": "Certificate",
+    "none": "Issued automatically once DNS points here.",
+    "issuing": "Getting your certificate.",
+    "expired": "Expired {{date}}.",
+    "stalled": "Renewal stalled.",
+    "internal": "Private certificate, trusted after you enable HTTPS.",
+    "customExpired": "Your own certificate, expired {{date}}.",
+    "renew": "Renew now",
+    "useOwn": "Use my own certificate",
+    "replace": "Replace",
     "acme": {
-      "open_port_80": "Let's Encrypt не смог достучаться до порта 80 на этом сервере. Откройте порт 80 на этом сервере.",
-      "fix_dns": "Let's Encrypt не нашёл этот домен. Направьте его DNS на этот сервер.",
-      "wait_rate_limit": "Let's Encrypt приостановил выпуск для этого домена. Мы попробуем позже.",
-      "fix_caa": "Запись CAA блокирует Let's Encrypt. Добавьте запись CAA, разрешающую letsencrypt.org.",
-      "other_proxy": "Проверку сертификата обработал другой прокси на этом сервере. Пусть этот прокси терминирует TLS, или отдайте этому серверу порты 80 и 443.",
-      "check_logs": "Let's Encrypt не смог выпустить сертификат. Проверьте логи ingress."
-    }
+      "open_port_80": "Let's Encrypt could not reach port 80 on this server. Open port 80 on this server.",
+      "fix_dns": "Let's Encrypt could not find this domain. Point its DNS at this server.",
+      "wait_rate_limit": "Let's Encrypt paused issuing for this domain. We try again later.",
+      "fix_caa": "A CAA record blocks Let's Encrypt. Add a CAA record that allows letsencrypt.org.",
+      "other_proxy": "Another proxy on this server answered the certificate check. Let that proxy terminate TLS, or give this server ports 80 and 443.",
+      "check_logs": "Let's Encrypt could not issue a certificate. Check the ingress logs."
+    },
+    "healthy_one": "Let's Encrypt, expires {{date}} (in {{count}} day). Renews by itself.",
+    "healthy_few": "Let's Encrypt, expires {{date}} (in {{count}} days). Renews by itself.",
+    "healthy_many": "Let's Encrypt, expires {{date}} (in {{count}} days). Renews by itself.",
+    "healthy_other": "Let's Encrypt, expires {{date}} (in {{count}} days). Renews by itself.",
+    "expiring_one": "Expires {{date}} (in {{count}} day) and is not renewing healthily.",
+    "expiring_few": "Expires {{date}} (in {{count}} days) and is not renewing healthily.",
+    "expiring_many": "Expires {{date}} (in {{count}} days) and is not renewing healthily.",
+    "expiring_other": "Expires {{date}} (in {{count}} days) and is not renewing healthily.",
+    "custom_one": "Your own certificate, expires {{date}} (in {{count}} day).",
+    "custom_few": "Your own certificate, expires {{date}} (in {{count}} days).",
+    "custom_many": "Your own certificate, expires {{date}} (in {{count}} days).",
+    "custom_other": "Your own certificate, expires {{date}} (in {{count}} days)."
   },
   "progress": {
-    "title": "Настройка {{domain}}",
-    "done": "{{domain}} работает",
-    "failed": "Настройка {{domain}} не завершена",
-    "elapsed": "Прошло {{age}}",
-    "updated": "Обновлено {{age}} назад",
-    "undo": "Отменить запуск",
-    "openSite": "Открыть сайт",
-    "openDoctor": "Открыть диагностику",
-    "retry": "Повторить",
-    "dismiss": "Закрыть"
+    "title": "Setting up {{domain}}",
+    "done": "{{domain}} is live",
+    "failed": "Setting up {{domain}} did not finish",
+    "elapsed": "Elapsed {{age}}",
+    "updated": "Updated {{age}} ago",
+    "undo": "Undo go live",
+    "openSite": "Open site",
+    "openDoctor": "Open doctor",
+    "retry": "Retry",
+    "dismiss": "Dismiss"
   },
   "empty": {
     "domains": {
-      "title": "Добавьте первый домен",
-      "description": "Направьте домен на приложение, и Levelrail настроит DNS, HTTPS и маршрут.",
-      "action": "Добавить домен"
+      "title": "Add your first domain",
+      "description": "Point a domain at an app and Levelrail sets up DNS, HTTPS and the route.",
+      "action": "Add domain"
     },
     "noApps": {
-      "title": "Сначала разверните приложение",
-      "description": "Домен направляет трафик в приложение."
+      "title": "Deploy an app first",
+      "description": "A domain sends traffic to an app."
     },
     "search": {
-      "title": "Нет доменов по запросу \"{{query}}\"",
-      "action": "Очистить поиск"
+      "title": "No domains match \"{{query}}\"",
+      "action": "Clear search"
     },
     "zones": {
-      "title": "Добавьте зону",
-      "description": "Зоны позволяют Levelrail создавать и исправлять DNS-записи за вас."
+      "title": "Add a zone",
+      "description": "Zones let Levelrail create and fix DNS records for you."
     },
     "soon": {
-      "title": "Скоро появится",
-      "description": "Эта страница в разработке и появится в одном из следующих релизов."
+      "title": "Arriving soon",
+      "description": "This page is being built and will show up in a later release."
     }
   },
   "nav": {
-    "traffic": "Трафик",
-    "domains": "Домены",
+    "traffic": "Traffic",
+    "domains": "Domains",
     "dns": "DNS",
-    "proxy": "Прокси",
-    "apps": "Приложения",
-    "domainsAttention_one": "{{count}} домен требует внимания",
-    "domainsAttention_few": "{{count}} домена требуют внимания",
-    "domainsAttention_many": "{{count}} доменов требуют внимания",
-    "domainsAttention_other": "{{count}} домена требуют внимания",
-    "dnsAttention_one": "{{count}} зона не делегирована",
-    "dnsAttention_few": "{{count}} зоны не делегированы",
-    "dnsAttention_many": "{{count}} зон не делегированы",
-    "dnsAttention_other": "{{count}} зоны не делегированы",
-    "proxyAttention_one": "{{count}} маршрут с ошибками",
-    "proxyAttention_few": "{{count}} маршрута с ошибками",
-    "proxyAttention_many": "{{count}} маршрутов с ошибками",
-    "proxyAttention_other": "{{count}} маршрута с ошибками"
+    "proxy": "Proxy",
+    "apps": "Apps",
+    "domainsAttention_one": "{{count}} domain needs attention",
+    "domainsAttention_few": "{{count}} domains need attention",
+    "domainsAttention_many": "{{count}} domains need attention",
+    "domainsAttention_other": "{{count}} domains need attention",
+    "dnsAttention_one": "{{count}} zone not delegated",
+    "dnsAttention_few": "{{count}} zones not delegated",
+    "dnsAttention_many": "{{count}} zones not delegated",
+    "dnsAttention_other": "{{count}} zones not delegated",
+    "proxyAttention_one": "{{count}} route with errors",
+    "proxyAttention_few": "{{count}} routes with errors",
+    "proxyAttention_many": "{{count}} routes with errors",
+    "proxyAttention_other": "{{count}} routes with errors"
   },
   "palette": {
-    "addDomain": "Добавить домен",
-    "verify": "Проверить {{domain}}",
-    "doctor": "Открыть диагностику для {{domain}}",
-    "dnsRecordsFor": "DNS-записи для {{domain}}",
-    "domainSettings": "Настройки доменов",
-    "checked": "{{domain}} проверен: {{result}}",
+    "addDomain": "Add domain",
+    "verify": "Verify {{domain}}",
+    "doctor": "Open doctor for {{domain}}",
+    "dnsRecordsFor": "DNS records for {{domain}}",
+    "domainSettings": "Domains settings",
+    "checked": "{{domain}} checked: {{result}}",
     "checkResult": {
-      "connected": "DNS указывает сюда",
-      "propagating": "распространяется",
-      "not_resolving": "ожидание DNS",
-      "resolves_elsewhere": "указывает на другой сервер",
-      "unconfigured": "не настроен"
+      "connected": "DNS points here",
+      "propagating": "propagating",
+      "not_resolving": "waiting for DNS",
+      "resolves_elsewhere": "points at another server",
+      "unconfigured": "not set up"
     }
   },
   "tab": {
-    "headers": "Заголовки",
-    "forwarding": "Переадресация",
-    "access": "Доступ",
-    "cache": "Кеш",
-    "ports": "Порты",
-    "redirects": "Редиректы",
-    "activity": "Активность",
-    "settings": "Настройки",
-    "add": "Добавить зону"
+    "headers": "Headers",
+    "forwarding": "Forwarding",
+    "access": "Access",
+    "cache": "Cache",
+    "ports": "Ports",
+    "redirects": "Redirects",
+    "activity": "Activity",
+    "settings": "Settings",
+    "add": "Add zone"
   }
 }

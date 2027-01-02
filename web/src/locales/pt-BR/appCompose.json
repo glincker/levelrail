@@ -1,6 +1,6 @@
 {
-  "menu": "Baixar arquivos Compose",
-  "done": "Arquivos Compose baixados",
-  "hint": "Os valores secretos não são incluídos.",
-  "failed": "Não foi possível exportar o app"
+  "menu": "Download Compose files",
+  "done": "Compose files downloaded",
+  "hint": "Secret values are not included.",
+  "failed": "Could not export the app"
 }

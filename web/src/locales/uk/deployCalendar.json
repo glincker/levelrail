@@ -1,0 +1,35 @@
+{
+  "title": "Deploy calendar",
+  "link": "Calendar",
+  "previous": "Previous",
+  "today": "Today",
+  "next": "Next",
+  "month": "Month",
+  "week": "Week",
+  "subscribe": "New iCal link",
+  "feedOnce": "Add this address to your calendar. It is shown once and replaces any earlier link:",
+  "truncated": "Too many releases in this range, only the newest are shown.",
+  "scheduleOn": "Schedule a deploy on {{date}}",
+  "freeze": "Freeze: {{name}}",
+  "kind": {
+    "release": "Release",
+    "scheduled": "Scheduled"
+  },
+  "schedule": {
+    "title": "Schedule a deploy",
+    "app": "App",
+    "pickApp": "Pick an app",
+    "when": "When",
+    "what": "What to deploy",
+    "image": "Image",
+    "ref": "Git ref",
+    "past": "Pick a time in the future.",
+    "cancel": "Cancel",
+    "submit": "Schedule",
+    "done": "Deploy scheduled"
+  },
+  "more_one": "{{count}} more",
+  "more_few": "{{count}} more",
+  "more_many": "{{count}} more",
+  "more_other": "{{count}} more"
+}

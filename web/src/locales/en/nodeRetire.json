@@ -58,13 +58,13 @@
     "drain": "The drain ended as: {{status}}.",
     "unchecked": "The server could not be checked after the drain.",
     "reopened": "The node was opened for new apps again.",
-    "placed_one": "{{count}} item is still placed on the server.",
-    "placed_other": "{{count}} items are still placed on the server.",
     "otherServer": "The cloud server is not the one that was shown.",
     "status": "Its status is \"{{status}}\".",
     "stillListed": "The control plane still lists the node.",
     "timeout": "The control plane did not answer in time.",
-    "drainTime": "The drain did not finish in time and may still be running."
+    "drainTime": "The drain did not finish in time and may still be running.",
+    "placed_one": "{{count}} item is still placed on the server.",
+    "placed_other": "{{count}} items are still placed on the server."
   },
   "outcome": {
     "changed": "The server changed since this was shown, so nothing was done. Read it again and confirm.",

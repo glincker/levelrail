@@ -1,81 +1,81 @@
 {
   "email": {
-    "title": "E-Mail",
-    "description": "Über dieses Backend werden Benachrichtigungen und E-Mails zum Zurücksetzen des Passworts versendet. Standardmäßig deaktiviert. Eine Steuerungsebene, die mit APP_SMTP_*-Umgebungsvariablen gestartet wurde, funktioniert weiter, bis diese Einstellung gespeichert wird.",
-    "helpLabel": "Hilfe zu E-Mail-Benachrichtigungen",
+    "title": "Email",
+    "description": "The backend alert notifications and password-reset emails are sent through. Off by default; a control plane started with APP_SMTP_* env vars still works until this is saved.",
+    "helpLabel": "Email notifications help",
     "backendLabel": "Backend",
-    "backendNotConfigured": "Nicht konfiguriert",
+    "backendNotConfigured": "Not configured",
     "smtp": {
       "label": "SMTP",
-      "presetsLabel": "Schnellauswahl für einen bekannten Anbieter",
+      "presetsLabel": "Quick fill for a known provider",
       "host": "Host",
       "port": "Port",
-      "username": "Benutzername",
-      "from": "Absenderadresse",
-      "password": "Passwort",
-      "passwordSet": "Ein Passwort ist bereits konfiguriert. Lassen Sie das Feld leer, um es beizubehalten."
+      "username": "Username",
+      "from": "From address",
+      "password": "Password",
+      "passwordSet": "A password is already configured. Leave blank to keep it."
     },
     "ses": {
       "label": "AWS SES",
       "region": "Region",
-      "accessKeyId": "Zugriffsschlüssel-ID",
-      "from": "Absenderadresse",
-      "secretAccessKey": "Geheimer Zugriffsschlüssel",
-      "secretSet": "Ein geheimer Schlüssel ist bereits konfiguriert. Lassen Sie das Feld leer, um ihn beizubehalten.",
-      "secretUnset": "Noch kein geheimer Schlüssel festgelegt."
+      "accessKeyId": "Access key ID",
+      "from": "From address",
+      "secretAccessKey": "Secret access key",
+      "secretSet": "A secret key is already configured. Leave blank to keep it.",
+      "secretUnset": "No secret key set yet."
     },
     "resend": {
       "label": "Resend",
-      "from": "Absenderadresse",
-      "apiKey": "API-Schlüssel"
+      "from": "From address",
+      "apiKey": "API key"
     },
-    "save": "Speichern",
-    "saving": "Wird gespeichert...",
-    "saveSuccess": "E-Mail-Einstellungen gespeichert.",
+    "save": "Save",
+    "saving": "Saving...",
+    "saveSuccess": "Email settings saved.",
     "test": {
-      "title": "Test-E-Mail senden",
-      "description": "Sendet eine echte E-Mail über das oben gespeicherte Backend, denselben Weg, den Benachrichtigungen und das Zurücksetzen von Passwörtern nutzen.",
-      "placeholder": "sie@ihredomain.de",
-      "send": "Test-E-Mail senden",
-      "sending": "Wird gesendet...",
-      "success": "Test-E-Mail an {{to}} gesendet."
+      "title": "Send a test email",
+      "description": "Sends one real email through the saved backend above, the same path alert notifications and password resets use.",
+      "placeholder": "you@yourdomain.com",
+      "send": "Send test email",
+      "sending": "Sending...",
+      "success": "Test email sent to {{to}}."
     },
-    "comingSoon": "Hier kommen weitere Benachrichtigungsoptionen: eigene E-Mail-Vorlagen, Begrenzung der Senderate und Häufigkeitssteuerung pro Alarm.",
-    "channelsCta": "Suchen Sie stattdessen Benachrichtigungen für Slack, Discord oder Webhooks?",
-    "channelsLink": "Benachrichtigungskanäle",
+    "comingSoon": "More notification options are coming here: custom email templates, send-rate limiting, and per-alert frequency controls.",
+    "channelsCta": "Looking for Slack, Discord, or webhook notifications instead?",
+    "channelsLink": "Notification channels",
     "wizard": {
-      "intro": "Passwort-Zurücksetzungen und Alarm-E-Mails werden über einen SMTP-Server versendet. Geben Sie Ihren Server ein, speichern Sie und senden Sie eine Test-E-Mail an ein echtes Postfach, bevor Sie fortfahren.",
-      "configured": "Gespeichertes Backend: {{backend}}.",
-      "others": "Nutzen Sie stattdessen AWS SES oder Resend?"
+      "intro": "Password resets and alert emails go out through an SMTP server. Enter yours, save, then send a test to a real inbox before moving on.",
+      "configured": "Saved backend: {{backend}}.",
+      "others": "Using AWS SES or Resend instead?"
     }
   },
   "emailPage": {
-    "eyebrow": "Benachrichtigungen",
-    "title": "E-Mail",
-    "description": "Die Anbieter, die Alarm-Benachrichtigungen, Einladungen und Links zum Zurücksetzen des Passworts versenden.",
-    "help": "Anleitung zu E-Mail-Benachrichtigungen",
+    "eyebrow": "Notifications",
+    "title": "Email",
+    "description": "The providers that send alert notifications, invites and password-reset links.",
+    "help": "Email notifications guide",
     "status": {
-      "none": "Nicht konfiguriert"
+      "none": "Not configured"
     }
   },
   "emailDelivery": {
-    "title": "E-Mail-Zustellung",
+    "title": "Email delivery",
     "validation": {
-      "fromRequired": "Eine Absenderadresse ist erforderlich",
-      "hostRequired": "Host ist erforderlich",
-      "portRequired": "Port ist erforderlich",
-      "regionRequired": "Wählen Sie eine AWS-Region",
-      "accessKeyRequired": "Zugriffsschlüssel-ID ist erforderlich",
-      "smtpUsernameRequired": "SMTP-Benutzername ist erforderlich",
-      "domainRequired": "Versanddomain ist erforderlich",
-      "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein",
-      "hostBare": "Nur Hostname oder IP eingeben, ohne Schema, Port oder Leerzeichen"
+      "fromRequired": "A from address is required",
+      "hostRequired": "Host is required",
+      "portRequired": "Port is required",
+      "regionRequired": "Pick an AWS region",
+      "accessKeyRequired": "Access key ID is required",
+      "smtpUsernameRequired": "SMTP username is required",
+      "domainRequired": "Sending domain is required",
+      "emailInvalid": "Enter a valid email address",
+      "hostBare": "Enter only a host name or IP, without scheme, port or spaces"
     },
-    "secretSet": "Bereits konfiguriert. Lassen Sie das Feld leer, um es beizubehalten.",
-    "secretUnset": "Noch nicht festgelegt.",
-    "username": "Benutzername",
-    "password": "Passwort",
-    "apiKey": "API-Schlüssel",
+    "secretSet": "Already configured. Leave blank to keep it.",
+    "secretUnset": "Not set yet.",
+    "username": "Username",
+    "password": "Password",
+    "apiKey": "API key",
     "providers": {
       "smtp": "SMTP",
       "ses": "AWS SES (API)",
@@ -86,419 +86,419 @@
       "mailgun": "Mailgun"
     },
     "sender": {
-      "title": "Absender",
-      "description": "Von wem die E-Mail stammt. Alle Anbieter verwenden diese Angaben.",
-      "fromName": "Absendername",
-      "fromAddress": "Absenderadresse",
-      "replyTo": "Antwortadresse",
-      "envelopeFrom": "Envelope-Absender",
-      "envelopeHelp": "Wohin unzustellbare Nachrichten gehen. Leer lassen, um die Absenderadresse zu verwenden.",
+      "title": "Sender",
+      "description": "Who the mail comes from. Every provider uses these.",
+      "fromName": "From name",
+      "fromAddress": "From address",
+      "replyTo": "Reply-to address",
+      "envelopeFrom": "Envelope sender",
+      "envelopeHelp": "Where bounces go. Leave blank to use the from address.",
       "optional": "Optional."
     },
     "provider": {
-      "title": "Anbieter",
-      "description": "Wie E-Mails zugestellt werden. Wählen Sie einen aus und füllen Sie seine Angaben aus."
+      "title": "Provider",
+      "description": "How mail is delivered. Pick one and fill in its details."
     },
     "smtp": {
-      "presets": "Schnellauswahl für einen bekannten Relay",
+      "presets": "Quick fill for a known relay",
       "host": "Host",
       "hostPlaceholder": "smtp.example.com",
       "port": "Port"
     },
     "ses": {
       "region": "Region",
-      "regionHelp": "Die AWS-Region, in der Ihre Absenderidentität verifiziert ist.",
-      "regionPlaceholder": "Region wählen",
-      "accessKeyId": "Zugriffsschlüssel-ID",
-      "secretAccessKey": "Geheimer Zugriffsschlüssel"
+      "regionHelp": "The AWS region where your sender identity is verified.",
+      "regionPlaceholder": "Choose a region",
+      "accessKeyId": "Access key ID",
+      "secretAccessKey": "Secret access key"
     },
     "sesSmtp": {
-      "credentialsTitle": "SES-SMTP-Zugangsdaten sind nicht Ihre IAM-Schlüssel",
-      "credentialsBody": "Erstellen Sie SMTP-Zugangsdaten in der SES-Konsole (SMTP-Einstellungen) und geben Sie hier diesen Benutzernamen und das Passwort ein. IAM-Zugriffsschlüssel werden abgelehnt.",
-      "derivedHost": "Verbindet sich mit email-smtp.{{region}}.amazonaws.com.",
+      "credentialsTitle": "SES SMTP credentials are not your IAM keys",
+      "credentialsBody": "Create SMTP credentials in the SES console (SMTP settings) and enter that username and password here. IAM access keys will be rejected.",
+      "derivedHost": "Connects to email-smtp.{{region}}.amazonaws.com.",
       "port587": "587 (STARTTLS)",
       "port465": "465 (TLS)"
     },
     "mailgun": {
-      "domain": "Versanddomain",
+      "domain": "Sending domain",
       "domainPlaceholder": "mg.example.com",
       "region": "Region",
-      "us": "Vereinigte Staaten",
-      "eu": "Europa"
+      "us": "United States",
+      "eu": "Europe"
     },
     "postmark": {
-      "token": "Server-Token"
+      "token": "Server token"
     },
     "limits": {
-      "title": "Versandlimits",
-      "description": "Obergrenzen, die Ihr Anbieterkonto vor einer außer Kontrolle geratenen Schleife schützen. Sendungen über der Grenze schlagen sofort fehl und erscheinen im Log.",
-      "perMinute": "Sendungen pro Minute",
-      "perDay": "Sendungen pro Tag",
-      "zeroHelp": "0 verwendet den Serverstandard, der ohne Festlegung unbegrenzt ist."
+      "title": "Delivery limits",
+      "description": "Caps that protect your provider account from a runaway loop. Sends over the cap fail fast and show in the log.",
+      "perMinute": "Sends per minute",
+      "perDay": "Sends per day",
+      "zeroHelp": "0 uses the server default, which is unlimited unless set."
     },
     "security": {
-      "title": "Sicherheit",
-      "description": "Wie die Verbindung zum Mailserver geschützt wird.",
-      "tlsMode": "TLS-Modus",
+      "title": "Security",
+      "description": "How the connection to the mail server is protected.",
+      "tlsMode": "TLS mode",
       "modes": {
-        "auto": "Automatisch (STARTTLS, wenn angeboten)",
-        "starttls": "STARTTLS erforderlich",
-        "tls": "TLS von Beginn an (Port 465)",
-        "none": "Keine Verschlüsselung"
+        "auto": "Automatic (STARTTLS when offered)",
+        "starttls": "Require STARTTLS",
+        "tls": "TLS from the start (port 465)",
+        "none": "No encryption"
       },
-      "verify": "Serverzertifikat prüfen",
-      "verifyOff": "Zertifikatsprüfungen sind aus. Jeder zwischen diesem Server und dem Mailserver könnte Ihre E-Mails lesen oder ändern. Tun Sie dies nur in einem vertrauenswürdigen privaten Netzwerk.",
-      "apiNote": "Dieser Anbieter wird über HTTPS mit einem geprüften Zertifikat angesprochen. Hier gibt es nichts zu konfigurieren."
+      "verify": "Verify the server certificate",
+      "verifyOff": "Certificate checks are off. Anyone between this server and the mail server could read or change your mail. Only do this for a trusted private network.",
+      "apiNote": "This provider is reached over HTTPS with a verified certificate. There is nothing to configure here."
     },
     "status": {
-      "configured": "Konfiguriert",
-      "fromEnv": "SMTP aus der Serverumgebung",
-      "openLog": "Zustellprotokoll",
-      "lastSuccess": "Letzter erfolgreicher Versand",
-      "lastFailure": "Letzter Fehler",
-      "never": "Nie",
-      "sent24h": "Gesendet in 24 Stunden",
-      "failed24h": "Fehlgeschlagen in 24 Stunden",
-      "viewFailed": "Fehlgeschlagene E-Mails anzeigen"
+      "configured": "Configured",
+      "fromEnv": "SMTP from server environment",
+      "openLog": "Delivery log",
+      "lastSuccess": "Last successful send",
+      "lastFailure": "Last failure",
+      "never": "Never",
+      "sent24h": "Sent in 24 hours",
+      "failed24h": "Failed in 24 hours",
+      "viewFailed": "Show failed emails"
     },
     "test": {
-      "title": "Test-E-Mail senden",
-      "description": "Sendet eine echte Nachricht über den gespeicherten Anbieter, denselben Weg, den Alarme und das Zurücksetzen von Passwörtern nutzen. Lassen Sie die Adresse leer, um an sich selbst zu senden.",
-      "placeholder": "Ihre eigene Adresse",
-      "send": "Test-E-Mail senden",
-      "sending": "Wird gesendet...",
-      "success": "Test-E-Mail an {{to}} gesendet.",
-      "response": "Anbieter: {{provider}}. Nachrichten-ID: {{id}}.",
-      "noId": "keine zurückgegeben",
-      "fix": "Abhilfe:"
+      "title": "Send a test email",
+      "description": "Sends one real message through the saved provider, the same path alerts and password resets use. Leave the address blank to send to yourself.",
+      "placeholder": "Your own address",
+      "send": "Send test email",
+      "sending": "Sending...",
+      "success": "Test email sent to {{to}}.",
+      "response": "Provider: {{provider}}. Message id: {{id}}.",
+      "noId": "none returned",
+      "fix": "Fix:"
     },
     "failure": {
       "auth_failed": {
-        "title": "Der Anbieter hat die Zugangsdaten abgelehnt",
-        "fix": "Geben Sie das Passwort oder den API-Schlüssel erneut ein und speichern Sie. Prüfen Sie, ob der Benutzername zum selben Konto gehört.",
-        "fixSesSmtp": "SES-SMTP-Zugangsdaten werden in der SES-Konsole erzeugt und sind nicht dasselbe wie IAM-Zugriffsschlüssel. Erstellen Sie dort SMTP-Zugangsdaten und fügen Sie Benutzername und Passwort hier ein."
+        "title": "The provider rejected the credentials",
+        "fix": "Re-enter the password or API key and save again. Check that the username belongs to the same account.",
+        "fixSesSmtp": "SES SMTP credentials are generated in the SES console and are not the same as IAM access keys. Create SMTP credentials there and paste the username and password here."
       },
       "sender_not_verified": {
-        "title": "Die Absenderadresse ist nicht verifiziert",
-        "fix": "Verifizieren Sie die Absenderadresse oder ihre gesamte Domain in der Konsole des Anbieters und senden Sie dann den Test erneut."
+        "title": "The sender address is not verified",
+        "fix": "Verify the from address or its whole domain in the provider console, then send the test again."
       },
       "region_mismatch": {
-        "title": "Absender in einer anderen Region verifiziert",
-        "fix": "Wählen Sie die Region, in der die Absenderidentität verifiziert ist, oder verifizieren Sie sie in der ausgewählten Region."
+        "title": "Sender verified in a different region",
+        "fix": "Pick the region where the sender identity is verified, or verify it in the selected region."
       },
       "port_blocked": {
-        "title": "Der Mailserver ist nicht erreichbar",
-        "fix": "Prüfen Sie Host und Port. Viele Clouds blockieren Port 25, versuchen Sie daher 587 oder 465 und prüfen Sie eine Firewall vor diesem Server."
+        "title": "Could not reach the mail server",
+        "fix": "Check the host and port. Many clouds block port 25, so try 587 or 465, and check any firewall in front of this server."
       },
       "tls_error": {
-        "title": "Die sichere Verbindung ist fehlgeschlagen",
-        "fix": "Passen Sie den TLS-Modus an den Port an (STARTTLS bei 587, TLS bei 465). Bei einem privaten Server mit eigenem Zertifikat schalten Sie die Zertifikatsprüfung unter Sicherheit aus."
+        "title": "The secure connection failed",
+        "fix": "Match the TLS mode to the port (STARTTLS on 587, TLS on 465). For a private server with its own certificate, turn off certificate verification under Security."
       },
       "rate_limited": {
-        "title": "Der Versand ist ratenbegrenzt",
-        "fix": "Der Anbieter oder die hier festgelegte Versandobergrenze drosselt. Warten Sie eine Minute und versuchen Sie es erneut, oder erhöhen Sie die Obergrenze unter Versandlimits."
+        "title": "Sending is rate limited",
+        "fix": "The provider or the send cap set here is throttling. Wait a minute and retry, or raise the cap under Delivery limits."
       },
       "not_configured": {
-        "title": "Kein Anbieter eingerichtet",
-        "fix": "Wählen Sie einen Anbieter, füllen Sie seine Angaben aus und speichern Sie, bevor Sie einen Test senden."
+        "title": "No provider is set up",
+        "fix": "Choose a provider, fill in its details and save before sending a test."
       },
       "other": {
-        "title": "Der Versand ist fehlgeschlagen",
-        "fix": "Lesen Sie die Antwort des Anbieters unten. Ist sie unklar, prüfen Sie das Dashboard des Anbieters auf die abgelehnte Nachricht."
+        "title": "The send failed",
+        "fix": "Read the provider response below. If it is unclear, check the provider dashboard for the rejected message."
       }
     },
     "domain": {
-      "title": "Prüfung der Absenderdomain",
-      "description": "Prüft SPF, DKIM und DMARC für die Domain Ihrer Absenderadresse, damit E-Mails im Posteingang landen statt im Spam.",
-      "run": "Domain prüfen",
-      "recheck": "Erneut prüfen",
-      "checking": "Wird geprüft...",
-      "checked": "Einträge für {{domain}} gefunden.",
-      "pass": "Bestanden",
-      "warn": "Braucht Aufmerksamkeit",
+      "title": "Sender domain check",
+      "description": "Looks up SPF, DKIM and DMARC for your from address domain, so mail lands in the inbox instead of spam.",
+      "run": "Check domain",
+      "recheck": "Check again",
+      "checking": "Checking...",
+      "checked": "Records found for {{domain}}.",
+      "pass": "Pass",
+      "warn": "Needs attention",
       "types": {
         "spf": "SPF",
         "dkim": "DKIM",
         "dmarc": "DMARC"
       },
       "codes": {
-        "spf_ok": "Ein SPF-Eintrag ist veröffentlicht.",
-        "spf_missing": "Kein SPF-Eintrag. Veröffentlichen Sie einen TXT-Eintrag, der mit v=spf1 beginnt und Ihren Anbieter autorisiert.",
-        "spf_multiple": "Es gibt mehr als einen SPF-Eintrag. Führen Sie sie zu einem zusammen, Empfänger lehnen Duplikate ab.",
-        "spf_permissive": "SPF endet mit +all und autorisiert damit jeden Absender. Verwenden Sie ~all oder -all.",
-        "spf_no_include": "SPF enthält {{include}} nicht. Ergänzen Sie include:{{include}}, sofern Ihr Anbieter nicht seine eigene Return-Path-Domain nutzt.",
-        "dkim_found": "Ein DKIM-Schlüssel ist veröffentlicht.",
-        "dkim_not_found": "Kein DKIM-Schlüssel unter den üblichen Selektoren gefunden. Ergänzen Sie die DKIM-Einträge, die Ihr Anbieter auf seiner Seite zur Domainverifizierung anzeigt.",
-        "dmarc_ok": "Eine DMARC-Richtlinie, die in Quarantäne verschiebt oder ablehnt, ist veröffentlicht.",
-        "dmarc_monitor_only": "DMARC ist im Überwachungsmodus (p=none). Wechseln Sie zu quarantine oder reject, sobald SPF und DKIM bestehen.",
-        "dmarc_missing": "Kein DMARC-Eintrag. Veröffentlichen Sie einen TXT-Eintrag unter _dmarc mit v=DMARC1; p=none, um die Überwachung zu starten."
+        "spf_ok": "An SPF record is published.",
+        "spf_missing": "No SPF record. Publish a TXT record starting with v=spf1 that authorizes your provider.",
+        "spf_multiple": "More than one SPF record exists. Merge them into one, receivers reject duplicates.",
+        "spf_permissive": "SPF ends in +all, which authorizes any sender. Use ~all or -all.",
+        "spf_no_include": "SPF does not include {{include}}. Add include:{{include}} unless your provider uses its own return-path domain.",
+        "dkim_found": "A DKIM key is published.",
+        "dkim_not_found": "No DKIM key found at common selectors. Add the DKIM records your provider shows on its domain verification page.",
+        "dmarc_ok": "A DMARC policy that quarantines or rejects is published.",
+        "dmarc_monitor_only": "DMARC is in monitor mode (p=none). Move to quarantine or reject once SPF and DKIM pass.",
+        "dmarc_missing": "No DMARC record. Publish a TXT record at _dmarc with v=DMARC1; p=none to start monitoring."
       },
       "providerHints": {
-        "ses": "SES: Verifizieren Sie die Domain unter Verifizierte Identitäten und veröffentlichen Sie die drei DKIM-CNAME-Einträge, die SES Ihnen gibt.",
-        "ses_smtp": "SES: Verifizieren Sie die Domain unter Verifizierte Identitäten und veröffentlichen Sie die drei DKIM-CNAME-Einträge, die SES Ihnen gibt.",
-        "resend": "Resend: Fügen Sie die Domain unter Domains hinzu, veröffentlichen Sie die dort aufgeführten SPF- und DKIM-Einträge und warten Sie, bis sie Verifiziert anzeigt.",
-        "postmark": "Postmark: Fügen Sie die Domain unter Sender Signatures hinzu und veröffentlichen Sie die dort aufgeführten DKIM- und Return-Path-Einträge.",
-        "sendgrid": "SendGrid: Führen Sie Domain Authentication aus und veröffentlichen Sie die erzeugten CNAME-Einträge.",
-        "mailgun": "Mailgun: Fügen Sie die Versanddomain hinzu und veröffentlichen Sie die SPF-, DKIM- und Tracking-Einträge von der DNS-Seite."
+        "ses": "SES: verify the domain under Verified identities and publish the three DKIM CNAME records it gives you.",
+        "ses_smtp": "SES: verify the domain under Verified identities and publish the three DKIM CNAME records it gives you.",
+        "resend": "Resend: add the domain under Domains and publish the SPF and DKIM records it lists, then wait for it to show Verified.",
+        "postmark": "Postmark: add the domain under Sender Signatures and publish the DKIM and Return-Path records it lists.",
+        "sendgrid": "SendGrid: run Domain Authentication and publish the CNAME records it generates.",
+        "mailgun": "Mailgun: add the sending domain and publish the SPF, DKIM and tracking records from its DNS page."
       }
     },
     "log": {
-      "title": "E-Mail-Zustellprotokoll",
-      "description": "Jeder ausgehende E-Mail-Versuch mit seinem Ergebnis. Empfänger werden gekürzt, sofern der Server nicht so eingestellt ist, dass vollständige Adressen gespeichert werden.",
-      "back": "E-Mail-Einstellungen",
-      "searchPlaceholder": "Empfänger, Nachrichten-ID oder Fehler suchen",
-      "allStatuses": "Alle Status",
-      "allProviders": "Alle Anbieter",
+      "title": "Email delivery log",
+      "description": "Every outbound email attempt with its outcome. Recipients are shortened unless the server is set to keep full addresses.",
+      "back": "Email settings",
+      "searchPlaceholder": "Search recipient, message id or error",
+      "allStatuses": "All statuses",
+      "allProviders": "All providers",
       "columns": {
-        "time": "Zeit",
+        "time": "Time",
         "status": "Status",
-        "to": "An",
-        "provider": "Anbieter",
-        "kind": "Art"
+        "to": "To",
+        "provider": "Provider",
+        "kind": "Kind"
       },
       "statuses": {
-        "sent": "Gesendet",
-        "failed": "Fehlgeschlagen",
-        "bounced": "Zurückgewiesen"
+        "sent": "Sent",
+        "failed": "Failed",
+        "bounced": "Bounced"
       },
-      "noKind": "Allgemein",
-      "emptyTitle": "Noch keine Zustellungen",
-      "emptyBody": "Versendungen erscheinen hier, sobald Alarme, Passwort-Zurücksetzungen und Test-E-Mails versendet werden. Senden Sie auf der Einstellungsseite eine Test-E-Mail, um die erste Zeile zu sehen.",
-      "retry": "Erneut versuchen",
-      "detailTitle": "Details zur Zustellung",
-      "attempts": "Versuche",
-      "messageId": "Nachrichten-ID des Anbieters",
-      "failureKind": "Grund des Fehlers",
-      "error": "Antwort des Anbieters"
+      "noKind": "General",
+      "emptyTitle": "No deliveries yet",
+      "emptyBody": "Sends appear here as alerts, password resets and test emails go out. Send a test email from the settings page to see the first row.",
+      "retry": "Retry",
+      "detailTitle": "Delivery detail",
+      "attempts": "Attempts",
+      "messageId": "Provider message id",
+      "failureKind": "Why it failed",
+      "error": "Provider response"
     },
     "reveal": {
-      "show": "Anzeigen",
-      "hide": "Verbergen",
-      "copy": "Kopieren",
-      "copied": "Kopiert",
-      "autoHide": "Wird nach 30 Sekunden automatisch wieder verborgen. Jede Anzeige wird im Audit-Log erfasst.",
-      "stepUp": "Bestätigen Sie mit Ihrem Passwort und Ihrem Authenticator-Code, dass Sie es sind, um diese Zugangsdaten anzuzeigen.",
-      "needsTwoFactor": "Zum Anzeigen von Zugangsdaten ist Zwei-Faktor-Authentifizierung erforderlich. Richten Sie sie zuerst unter der Kontosicherheit ein.",
-      "failed": "Die Zugangsdaten konnten nicht angezeigt werden."
+      "show": "Reveal",
+      "hide": "Hide",
+      "copy": "Copy",
+      "copied": "Copied",
+      "autoHide": "Hides itself after 30 seconds. Every reveal is recorded in the audit log.",
+      "stepUp": "Confirm it is you with your password and authenticator code to reveal this credential.",
+      "needsTwoFactor": "Revealing a credential needs two-factor authentication. Set it up under account security first.",
+      "failed": "Could not reveal the credential."
     }
   },
   "emailBranding": {
     "title": "Branding",
-    "description": "Logo, Akzentfarbe und Fußzeile, die jede gestaltete E-Mail teilt: Passwort-Zurücksetzungen, Einladungen, Alarme und Ankündigungen.",
-    "logo": "Logo-URL",
-    "logoHint": "Eine https-Bild-URL. Der Server ruft sie nie ab, ein entferntes Logo teilt seinem Host daher mit, wann eine Nachricht geöffnet wird.",
-    "color": "Akzentfarbe",
-    "colorHint": "Ein sechsstelliger Hex-Wert wie #107292. Leer lassen, um die Markenfarbe zu verwenden.",
-    "footerText": "Fußzeilentext",
-    "footerHint": "Nur Klartext. Variablen: {{variables}}.",
-    "address": "Postanschrift",
-    "links": "Links in der Fußzeile",
-    "linkLabel": "Bezeichnung",
-    "linkUrl": "https-Link",
-    "addLink": "Link hinzufügen",
-    "removeLink": "Link entfernen",
-    "poweredBy": "Die Zeile Powered by anzeigen",
-    "save": "Branding speichern",
-    "saving": "Wird gespeichert...",
-    "saved": "E-Mail-Branding gespeichert.",
-    "preview": "Vorschau",
-    "previewTitle": "Vorschau des E-Mail-Brandings",
-    "invalidHttps": "Verwenden Sie eine vollständige https://-Adresse. Einfaches http und andere Schemata werden abgelehnt.",
-    "invalidColor": "Verwenden Sie einen sechsstelligen Hex-Farbwert wie #107292.",
+    "description": "The logo, accent color and footer every rich email shares: password resets, invites, alerts and announcements.",
+    "logo": "Logo URL",
+    "logoHint": "An https image URL. The server never fetches it, so a remote logo tells its host when a message is opened.",
+    "color": "Accent color",
+    "colorHint": "A six digit hex value such as #107292. Leave empty to use the brand color.",
+    "footerText": "Footer text",
+    "footerHint": "Plain text only. Variables: {{variables}}.",
+    "address": "Postal address",
+    "links": "Footer links",
+    "linkLabel": "Label",
+    "linkUrl": "https link",
+    "addLink": "Add link",
+    "removeLink": "Remove link",
+    "poweredBy": "Show the Powered by line",
+    "save": "Save branding",
+    "saving": "Saving...",
+    "saved": "Email branding saved.",
+    "preview": "Preview",
+    "previewTitle": "Email branding preview",
+    "invalidHttps": "Use a full https:// address. Plain http and other schemes are refused.",
+    "invalidColor": "Use a six digit hex color such as #107292.",
     "templates": {
-      "label": "Mit einer Vorlage beginnen",
-      "dashboardLink": "Dashboard öffnen",
+      "label": "Start from a template",
+      "dashboardLink": "Open the dashboard",
       "minimal": {
         "name": "Minimal",
-        "text": "Gesendet von {{brand_name}}."
+        "text": "Sent by {{brand_name}}."
       },
       "standard": {
         "name": "Standard",
-        "text": "Gesendet von {{brand_name}} über {{instance_name}}. Fragen? Schreiben Sie an {{support_email}}. {{year}}"
+        "text": "Sent by {{brand_name}} from {{instance_name}}. Questions? Write to {{support_email}}. {{year}}"
       },
       "compliance": {
         "name": "Compliance",
-        "text": "Sie erhalten diese Nachricht wegen Aktivität auf {{instance_name}}. Fragen? Schreiben Sie an {{support_email}}. {{year}} {{brand_name}}",
-        "address": "{{brand_name}}, ersetzen Sie diese Zeile durch Ihre Postanschrift"
+        "text": "You get this message because of activity on {{instance_name}}. Questions? Write to {{support_email}}. {{year}} {{brand_name}}",
+        "address": "{{brand_name}}, replace this line with your postal address"
       }
     }
   },
   "emailProviders": {
-    "title": "Anbieter",
-    "description": "Der primäre Anbieter versendet alle E-Mails. Schlägt er fehl, übernimmt ein Backup, bis der primäre Anbieter wieder funktioniert.",
-    "loadError": "Die Anbieter konnten nicht geladen werden: {{message}}",
-    "retry": "Erneut versuchen",
+    "title": "Providers",
+    "description": "The primary sends all mail. If it fails, a backup takes over until the primary recovers.",
+    "loadError": "Could not load the providers: {{message}}",
+    "retry": "Try again",
     "roles": {
-      "primary": "Primär",
+      "primary": "Primary",
       "backup": "Backup"
     },
     "health": {
-      "healthy": "In Ordnung",
-      "failing": "Fehlerhaft",
-      "paused": "Pausiert",
-      "untested": "Noch nicht getestet",
-      "none": "Nicht eingerichtet"
+      "healthy": "Healthy",
+      "failing": "Failing",
+      "paused": "Paused",
+      "untested": "Not tested yet",
+      "none": "Not set up"
     },
-    "runningOnBackup": "Läuft über das Backup",
+    "runningOnBackup": "Running on backup",
     "status": {
-      "lastError": "Letzter Fehler",
-      "noError": "Keiner"
+      "lastError": "Last error",
+      "noError": "None"
     },
     "row": {
-      "noFrom": "Noch keine Absenderadresse",
-      "lastOk": "Gesendet {{when}}",
-      "neverOk": "Noch nichts gesendet",
-      "enabledLabel": "{{name}} aktivieren",
-      "edit": "Bearbeiten",
-      "editLabel": "{{name}} bearbeiten",
-      "test": "Testen",
-      "testLabel": "Test-E-Mail über {{name}} senden",
-      "promote": "Als primär festlegen",
-      "promoteLabel": "{{name}} als primären Anbieter festlegen",
-      "promoted": "{{name}} ist jetzt der primäre Anbieter",
-      "remove": "Entfernen",
-      "removeLabel": "{{name}} entfernen",
-      "lastError": "Letzter Fehler: {{kind}}. Starten Sie Testen, um die Lösung zu sehen."
+      "noFrom": "No sender address yet",
+      "lastOk": "Sent {{when}}",
+      "neverOk": "No send yet",
+      "enabledLabel": "Enable {{name}}",
+      "edit": "Edit",
+      "editLabel": "Edit {{name}}",
+      "test": "Test",
+      "testLabel": "Send a test through {{name}}",
+      "promote": "Make primary",
+      "promoteLabel": "Make {{name}} the primary",
+      "promoted": "{{name}} is now the primary",
+      "remove": "Remove",
+      "removeLabel": "Remove {{name}}",
+      "lastError": "Last error: {{kind}}. Run Test to see the fix."
     },
     "secret": {
-      "set": "Gesetzt",
-      "replace": "Ersetzen",
-      "replaceLabel": "{{label}} ersetzen",
-      "replaceHint": "Geben Sie den neuen Wert ein. Der gespeicherte wird beim Speichern überschrieben.",
-      "keep": "Gespeicherten Wert behalten"
+      "set": "Set",
+      "replace": "Replace",
+      "replaceLabel": "Replace {{label}}",
+      "replaceHint": "Type the new value. The stored one is overwritten on save.",
+      "keep": "Keep the stored value"
     },
     "panel": {
-      "editTitle": "Den {{role}}-Anbieter bearbeiten",
-      "addTitle": "Den {{role}}-Anbieter hinzufügen",
-      "backend": "Anbieter",
-      "name": "Bezeichnung",
-      "fromOverride": "Absenderadresse für diesen Anbieter",
-      "fromOverrideHelp": "Optional. Leer sendet als {{from}}.",
-      "fromOverrideNoShared": "Nötig, sofern Sie unten keine Absenderadresse festlegen.",
-      "sesSmtpNote": "SES-SMTP-Zugangsdaten stammen aus der SES-Konsole (SMTP-Einstellungen). Sie sind nicht Ihre IAM-Schlüssel.",
-      "needsSender": "Dieser Anbieter hat noch keine Absenderadresse. Legen Sie vor dem Speichern eine fest.",
-      "needsSenderLink": "Zu Absenderidentität",
-      "save": "Anbieter speichern",
-      "add": "Anbieter hinzufügen",
-      "cancel": "Abbrechen"
+      "editTitle": "Edit the {{role}} provider",
+      "addTitle": "Add the {{role}} provider",
+      "backend": "Provider",
+      "name": "Label",
+      "fromOverride": "From address for this provider",
+      "fromOverrideHelp": "Optional. Blank sends as {{from}}.",
+      "fromOverrideNoShared": "Needed unless you set a sender address below.",
+      "sesSmtpNote": "SES SMTP credentials come from the SES console (SMTP settings). They are not your IAM keys.",
+      "needsSender": "This provider has no sender address yet. Set one before saving.",
+      "needsSenderLink": "Go to Sender identity",
+      "save": "Save provider",
+      "add": "Add provider",
+      "cancel": "Cancel"
     },
     "remove": {
-      "title": "{{name}} entfernen?",
-      "description": "Der Anbieter und seine gespeicherten Zugangsdaten werden gelöscht.",
-      "primaryWithBackup": "Der primäre Anbieter kann nicht entfernt werden, solange ein Backup existiert. Machen Sie zuerst das Backup zum primären oder entfernen Sie das Backup.",
-      "consequenceCredentials": "Seine Zugangsdaten werden gelöscht und lassen sich nicht wiederherstellen.",
-      "consequenceNoFailover": "E-Mails haben keinen Ausweichweg mehr, falls der primäre Anbieter ausfällt.",
-      "consequenceNoMail": "Alarme, Einladungen und Passwort-Zurücksetzungen werden nicht mehr versendet, bis Sie einen Anbieter hinzufügen.",
-      "confirm": "Anbieter entfernen",
-      "removing": "Wird entfernt...",
-      "done": "{{name}} entfernt"
+      "title": "Remove {{name}}?",
+      "description": "The provider and its stored credentials are deleted.",
+      "primaryWithBackup": "The primary cannot be removed while a backup exists. Make the backup primary first, or remove the backup.",
+      "consequenceCredentials": "Its credentials are deleted and cannot be recovered.",
+      "consequenceNoFailover": "Mail no longer has a fallback if the primary fails.",
+      "consequenceNoMail": "Alerts, invites and password resets stop sending until you add a provider.",
+      "confirm": "Remove provider",
+      "removing": "Removing...",
+      "done": "{{name}} removed"
     },
     "add": {
       "primary": {
-        "title": "Einen Anbieter hinzufügen",
-        "body": "Wählen Sie, von wo Alarme, Einladungen und Passwort-Zurücksetzungen versendet werden.",
-        "action": "Anbieter hinzufügen"
+        "title": "Add a provider",
+        "body": "Pick where alerts, invites and password resets are sent from.",
+        "action": "Add provider"
       },
       "backup": {
-        "title": "Einen Backup-Anbieter hinzufügen",
-        "body": "E-Mails wechseln automatisch dorthin, wenn der primäre Anbieter zu scheitern beginnt.",
-        "action": "Backup hinzufügen"
+        "title": "Add a backup provider",
+        "body": "Mail switches to it automatically if the primary starts failing.",
+        "action": "Add backup"
       }
     }
   },
   "emailSender": {
-    "title": "Absenderidentität und Limits",
+    "title": "Sender identity and limits",
     "optional": "Optional",
-    "fromPlaceholder": "noreply@ihre-domain.de",
-    "envelopePlaceholder": "Optional, Standard ist die Absenderadresse",
-    "capsHelp": "Versandobergrenzen: 0 verwendet den Serverstandard, der ohne Festlegung unbegrenzt ist.",
-    "useSuggestion": "Vorschlag: {{value}}",
-    "useSuggestionLabel": "Den vorgeschlagenen Wert {{value}} verwenden",
-    "domainHint": "Stellen Sie sicher, dass {{domain}} bei Ihrem Anbieter verifiziert ist.",
-    "mailgunMismatch": "{{domain}} liegt nicht unter Ihrer Mailgun-Domain {{mailgun}}, daher wird Mailgun es wahrscheinlich ablehnen.",
-    "domainHintLink": "SPF, DKIM und DMARC prüfen"
+    "fromPlaceholder": "noreply@your-domain.com",
+    "envelopePlaceholder": "Optional, defaults to the from address",
+    "capsHelp": "Send caps: 0 uses the server default, which is unlimited unless set.",
+    "useSuggestion": "Suggested: {{value}}",
+    "useSuggestionLabel": "Use the suggested value {{value}}",
+    "domainHint": "Make sure {{domain}} is verified with your provider.",
+    "mailgunMismatch": "{{domain}} is not under your Mailgun domain {{mailgun}}, so Mailgun will likely refuse it.",
+    "domainHintLink": "Check SPF, DKIM and DMARC"
   },
   "emailTest": {
-    "title": "Zustellungsprüfung",
-    "description": "Senden Sie eine echte Nachricht über nur einen Anbieter (ohne Ausweichweg) und prüfen Sie dann, ob die Absenderdomain SPF, DKIM und DMARC veröffentlicht.",
-    "provider": "Senden über",
-    "to": "Senden an",
-    "domainFor": "Domain für {{name}}"
+    "title": "Delivery check",
+    "description": "Send a real message through one provider alone (no failover), then confirm its sender domain publishes SPF, DKIM and DMARC.",
+    "provider": "Send through",
+    "to": "Send to",
+    "domainFor": "Domain for {{name}}"
   },
   "emailPresets": {
-    "intro": "Wählen Sie Ihren Anbieter. Seine Verbindungsdaten werden ausgefüllt, Sie ergänzen nur noch Zugangsdaten und Absender.",
-    "docs": "Dokumentation des Anbieters",
+    "intro": "Pick your provider. Its connection details are filled in, you only add the credential and sender.",
+    "docs": "Provider docs",
     "items": {
       "resend": {
         "name": "Resend",
-        "bestFor": "Einfacher API-Versand mit einer verifizierten Domain.",
-        "credentialHint": "Erstellen Sie unter API Keys im Resend-Dashboard einen API-Schlüssel."
+        "bestFor": "Simple API sending with a verified domain.",
+        "credentialHint": "Create an API key under API Keys in the Resend dashboard."
       },
       "ses": {
         "name": "Amazon SES (API)",
-        "bestFor": "AWS-Konten, die die SES-API mit einem IAM-Schlüssel nutzen möchten.",
-        "credentialHint": "Verwenden Sie das Secret eines IAM-Zugriffsschlüssels, der mit SES senden darf."
+        "bestFor": "AWS accounts that want the SES API with an IAM key.",
+        "credentialHint": "Use the secret of an IAM access key allowed to send with SES."
       },
       "ses_smtp": {
         "name": "Amazon SES (SMTP)",
-        "bestFor": "AWS-Konten, die SMTP-Zugangsdaten bevorzugen.",
-        "credentialHint": "Erstellen Sie in der SES-Konsole unter SMTP-Einstellungen SMTP-Zugangsdaten. Es sind nicht Ihre IAM-Schlüssel."
+        "bestFor": "AWS accounts that prefer SMTP credentials.",
+        "credentialHint": "Create SMTP credentials in the SES console under SMTP settings. They are not your IAM keys."
       },
       "postmark": {
         "name": "Postmark",
-        "bestFor": "Transaktions-E-Mails mit einer verifizierten Absenderkennung.",
-        "credentialHint": "Kopieren Sie das Server-API-Token aus Ihrem Postmark-Server."
+        "bestFor": "Transactional mail with a verified sender signature.",
+        "credentialHint": "Copy the Server API token from your Postmark server."
       },
       "sendgrid": {
         "name": "SendGrid",
-        "bestFor": "Bestehende SendGrid-Konten mit Domain-Authentifizierung.",
-        "credentialHint": "Erstellen Sie unter Einstellungen, API Keys einen API-Schlüssel mit Mail-Send-Zugriff."
+        "bestFor": "Existing SendGrid accounts with domain authentication.",
+        "credentialHint": "Create an API key with Mail Send access under Settings, API Keys."
       },
       "mailgun": {
         "name": "Mailgun",
-        "bestFor": "Versand von einer Domain, die Sie bei Mailgun verifiziert haben.",
-        "credentialHint": "Kopieren Sie einen Sende-API-Schlüssel aus dem Mailgun-Dashboard und geben Sie dann Ihre Versanddomain ein."
+        "bestFor": "Sending from a domain you verified with Mailgun.",
+        "credentialHint": "Copy a sending API key from the Mailgun dashboard, then enter your sending domain."
       },
       "gmail": {
-        "name": "Google Workspace oder Gmail",
-        "bestFor": "E-Mails in geringem Umfang von einem Google-Konto.",
-        "credentialHint": "Verwenden Sie ein App-Passwort für das Konto. Setzen Sie den Benutzernamen auf die vollständige Kontoadresse."
+        "name": "Google Workspace or Gmail",
+        "bestFor": "Low volume mail from a Google account.",
+        "credentialHint": "Use an app password for the account. Set the username to the full account address."
       },
       "microsoft365": {
         "name": "Microsoft 365",
-        "bestFor": "E-Mails in geringem Umfang aus einem Microsoft-365-Postfach.",
-        "credentialHint": "Verwenden Sie das Passwort des Postfachs oder ein App-Passwort. Setzen Sie den Benutzernamen auf die vollständige Postfachadresse."
+        "bestFor": "Low volume mail from a Microsoft 365 mailbox.",
+        "credentialHint": "Use the mailbox password or app password. Set the username to the full mailbox address."
       },
       "brevo": {
         "name": "Brevo",
-        "bestFor": "Brevo-Konten, die über den SMTP-Relay senden.",
-        "credentialHint": "Erstellen Sie in Ihrem Brevo-Konto einen SMTP-Schlüssel. Der Benutzername ist Ihr Brevo-Login."
+        "bestFor": "Brevo accounts that send through the SMTP relay.",
+        "credentialHint": "Create an SMTP key in your Brevo account. The username is your Brevo login."
       },
       "smtp": {
-        "name": "Anderer SMTP-Server",
-        "bestFor": "Jeder Mailserver oder Relay, der SMTP spricht.",
-        "credentialHint": "Verwenden Sie das Passwort, das Ihnen Ihr Mailserver gibt."
+        "name": "Other SMTP server",
+        "bestFor": "Any mail server or relay that speaks SMTP.",
+        "credentialHint": "Use the password your mail server gives you."
       }
     },
     "ownMailServer": {
-      "name": "Meinen Mailserver verwenden",
-      "bestFor": "Als noreply von Ihrer eigenen Domain über die Seite Mail senden."
+      "name": "Use my mail server",
+      "bestFor": "Send as noreply from your own domain through the Mail page."
     }
   },
   "senderAdvice": {
-    "domain": "{{service}} sendet nur von einer Domain, die Sie dort verifizieren, und {{domain}} gehört Ihnen.",
-    "noDomain": "{{service}} sendet nur von einer Domain, die Sie dort verifizieren. Dieser Server hat noch keine eigene Domain, geben Sie daher eine Adresse auf Ihrer ein.",
-    "mailbox": "{{service}} sendet nur als das angemeldete Postfach oder einer seiner Aliasse.",
-    "smtp": "Die meisten Mailserver erwarten die Adresse, mit der Sie sich anmelden.",
-    "subdomain": "Eine Mail-Subdomain wie {{subdomain}} hält die Reputation von {{domain}} getrennt.",
-    "rejected": "{{service}} wird E-Mails von {{domain}} ablehnen: Diese Domain lässt sich dort nicht verifizieren.",
-    "verify": "Domain bei {{service}} verifizieren",
-    "preview": "So zeigt es der Posteingang an"
+    "domain": "{{service}} only sends from a domain you verify there, and {{domain}} is yours.",
+    "noDomain": "{{service}} only sends from a domain you verify there. This server has no domain of its own yet, so type an address on yours.",
+    "mailbox": "{{service}} sends only as the signed in mailbox or one of its aliases.",
+    "smtp": "Most mail servers expect the address you sign in with.",
+    "subdomain": "A mail subdomain such as {{subdomain}} keeps the reputation of {{domain}} separate.",
+    "rejected": "{{service}} will reject mail from {{domain}}: you cannot verify that domain there.",
+    "verify": "Verify your domain at {{service}}",
+    "preview": "How the inbox shows it"
   },
   "paste": {
-    "label": "SMTP-Einstellungen einfügen",
-    "accepts": "Zeilen wie SMTP_HOST oder eine smtp://- bzw. smtps://-URL",
-    "what": "SMTP-Einstellungen",
-    "fromLater": "Die Absenderadresse wird im nächsten Schritt abgefragt."
+    "label": "Paste SMTP settings",
+    "accepts": "SMTP_HOST style lines or an smtp:// or smtps:// URL",
+    "what": "SMTP settings",
+    "fromLater": "The From address is asked on the next step."
   }
 }

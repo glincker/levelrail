@@ -1,256 +1,256 @@
 {
   "removeScoped": {
-    "title": "{{key}} を削除しますか?",
-    "previewBody": "{{key}} はプレビュー用の上書きから削除されます。新しいプレビューは継承された値を使います。",
-    "branchBody": "{{branch}} に一致するブランチの {{key}} が削除されます。そこから作成されるプレビューは継承された値を使います。シークレットの値は復元できません。",
-    "prBody": "PR #{{number}} のプレビューから {{key}} が削除され、次回のデプロイで反映されます。シークレットの値は復元できません。",
-    "confirm": "変数を削除"
+    "title": "Remove {{key}}?",
+    "previewBody": "{{key}} is removed from preview overrides. New previews use the inherited value.",
+    "branchBody": "{{key}} is removed for branches matching {{branch}}. Previews created from them use the inherited value. A secret value cannot be recovered.",
+    "prBody": "{{key}} is removed from the preview of PR #{{number}} and applies on the next deploy. A secret value cannot be recovered.",
+    "confirm": "Remove variable"
   },
-  "title": "環境変数",
-  "description": "アプリが起動時に読み取る変数です。機密性の高い値はどこでもマスクされます。値を表示するには本人確認が必要で、監査ログに記録されます。",
-  "guide": "シークレットのガイド",
+  "title": "Environment",
+  "description": "Variables your app reads at start. Sensitive values stay masked everywhere; revealing one asks you to confirm it's you and is recorded in the audit log.",
+  "guide": "Secrets guide",
   "columns": {
-    "key": "キー",
-    "value": "値",
-    "type": "種類",
-    "scope": "スコープ",
-    "actions": "操作"
+    "key": "Key",
+    "value": "Value",
+    "type": "Type",
+    "scope": "Scope",
+    "actions": "Actions"
   },
   "types": {
-    "plain": "プレーン",
-    "secret": "シークレット",
+    "plain": "Plain",
+    "secret": "Secret",
     "vault": "Vault"
   },
   "scope": {
-    "own": "独自の値",
-    "inherited": "{{tier}}から継承",
-    "overrides": "{{tier}}を上書き",
+    "own": "Own value",
+    "inherited": "From {{tier}}",
+    "overrides": "Overrides {{tier}}",
     "tiers": {
-      "organization": "組織",
-      "project": "プロジェクト",
-      "environment": "環境"
+      "organization": "organization",
+      "project": "project",
+      "environment": "environment"
     }
   },
   "value": {
-    "masked": "非表示の値",
-    "secretStored": "暗号化して保存済み",
-    "secretNew": "新しい値",
-    "empty": "空",
-    "vaultPath": "Vaultのパス",
-    "vaultKey": "フィールド",
-    "hidesIn": "{{seconds}}秒後に非表示",
-    "replacePlaceholder": "新しい値",
-    "valuePlaceholder": "値",
-    "retype": "値をもう一度入力してください",
-    "retypeBlocked": "確認の前に値を再入力するか、削除してください: {{keys}}。"
+    "masked": "Hidden value",
+    "secretStored": "Encrypted, stored",
+    "secretNew": "New value",
+    "empty": "Empty",
+    "vaultPath": "Vault path",
+    "vaultKey": "Field",
+    "hidesIn": "Hides in {{seconds}}s",
+    "replacePlaceholder": "New value",
+    "valuePlaceholder": "Value",
+    "retype": "Type the value again",
+    "retypeBlocked": "Before review, type the value again or remove it: {{keys}}."
   },
   "sensitive": {
-    "badge": "機密",
-    "convertHint": "認証情報がプレーンテキストで保存されているようです"
+    "badge": "Sensitive",
+    "convertHint": "Looks like a credential stored as plain text"
   },
   "actions": {
-    "reveal": "表示",
-    "hide": "隠す",
-    "copy": "コピー",
-    "copied": "クリップボードにコピーしました",
-    "replace": "置き換え",
-    "cancelReplace": "現在の値を維持",
-    "remove": "削除",
-    "undoRemove": "削除を取り消し",
-    "override": "上書き",
-    "rowMenu": "{{key}}の操作",
-    "markSensitive": "機密としてマークする",
-    "markPlain": "閲覧者に値を表示する",
-    "useAutomatic": "自動検出を使う",
-    "convert": "シークレットに変換",
-    "rename": "名前を変更"
+    "reveal": "Reveal",
+    "hide": "Hide",
+    "copy": "Copy",
+    "copied": "Copied to clipboard",
+    "replace": "Replace",
+    "cancelReplace": "Keep current",
+    "remove": "Remove",
+    "undoRemove": "Undo remove",
+    "override": "Override",
+    "rowMenu": "Actions for {{key}}",
+    "markSensitive": "Mark as sensitive",
+    "markPlain": "Show value to readers",
+    "useAutomatic": "Use automatic detection",
+    "convert": "Convert to secret",
+    "rename": "Rename"
   },
   "drop": {
-    "hint": "環境ファイルをこのカードにドラッグすると、保存前に変数を確認できます。",
-    "release": "ファイル内の変数を確認するには、ここでドロップしてください。",
-    "tooLarge": "そのファイルは大きすぎてインポートできません。",
-    "noVariables": "そのファイルには変数が見つかりませんでした。"
+    "hint": "Drag an env file onto this card to review its variables before saving.",
+    "release": "Release to review the variables in this file.",
+    "tooLarge": "That file is too large to import.",
+    "noVariables": "No variables found in that file."
   },
   "toolbar": {
-    "add": "変数を追加",
-    "bulk": ".env形式で編集",
-    "table": "テーブルで編集",
-    "import": ".envファイルをインポート",
-    "export": "エクスポート",
-    "exportMasked": "値をマスクしてエクスポート",
-    "exportFull": "すべての値をエクスポート(.env)",
-    "exportFullJson": "すべての値をエクスポート(JSON)",
-    "review": "変更を確認",
-    "discard": "破棄",
-    "protection": "保護"
+    "add": "Add variable",
+    "bulk": "Edit as .env",
+    "table": "Edit as table",
+    "import": "Import .env file",
+    "export": "Export",
+    "exportMasked": "Export with values masked",
+    "exportFull": "Export all values (.env)",
+    "exportFullJson": "Export all values (JSON)",
+    "review": "Review changes",
+    "discard": "Discard",
+    "protection": "Protection"
   },
   "add": {
-    "keyLabel": "新しい変数の名前",
-    "valueLabel": "新しい変数の値",
-    "typeLabel": "変数の種類",
-    "suggestSecret": "この名前は機密性が高そうです。シークレットとして保存すると、値が保存時に暗号化されます。",
-    "add": "追加",
-    "cancel": "キャンセル",
-    "duplicate": "{{key}}はすでに存在します",
-    "invalidKey": "英字、数字、アンダースコアを使い、数字で始めないでください",
-    "secretsOff": "シークレットを使うには、コントロールプレーンにマスターキーが必要です"
+    "keyLabel": "New variable name",
+    "valueLabel": "New variable value",
+    "typeLabel": "Variable type",
+    "suggestSecret": "This name looks sensitive. Store it as a Secret so the value is encrypted at rest.",
+    "add": "Add",
+    "cancel": "Cancel",
+    "duplicate": "{{key}} already exists",
+    "invalidKey": "Use letters, digits and underscores, not starting with a digit",
+    "secretsOff": "Secrets need a master key on the control plane"
   },
   "bulk": {
-    "label": ".envテキスト形式の変数(1行に1件、KEY=value)",
-    "hint": "マスクされた値(••••••••)は、保存済みの値を維持します。行を削除すると、その変数を削除します。Vaultの変数は、テーブルで編集してください。",
-    "apply": "テーブルに反映"
+    "label": "Variables as .env text, one KEY=value per line",
+    "hint": "Masked values (••••••••) keep what is stored. Delete a line to remove a variable. Vault variables are edited in the table.",
+    "apply": "Apply to table"
   },
   "review": {
-    "title": "変更を確認",
-    "description": "確認するまで何も保存されません。機密性の高い値は、ここには表示されません。",
-    "added": "追加",
-    "changed": "変更",
-    "removed": "削除",
-    "hiddenValue": "値は非表示",
-    "none": "保存する変更はありません。",
-    "save": "変更を保存",
-    "saving": "保存中...",
-    "back": "編集に戻る",
-    "rebuildNeeded": "次のキーは再起動だけでは反映されず、再ビルドが必要です: {{keys}}",
+    "title": "Review changes",
+    "description": "Nothing is saved until you confirm. Sensitive values are never shown here.",
+    "added": "Added",
+    "changed": "Changed",
+    "removed": "Removed",
+    "hiddenValue": "value hidden",
+    "none": "No changes to save.",
+    "save": "Save changes",
+    "saving": "Saving...",
+    "back": "Back to editing",
+    "rebuildNeeded": "These keys need a rebuild, not only a restart: {{keys}}",
     "scan": {
-      "title": "これらの値は認証情報のようです",
-      "description": "プレーンな変数は、このアプリを閲覧できる全員に見えます。シークレットとして保存し、暗号化された状態を保ってください。",
+      "title": "These values look like credentials",
+      "description": "Plain variables are visible to anyone who can read this app. Store them as Secrets so they stay encrypted.",
       "finding": "{{key}}: {{rule}}",
-      "makeSecret": "シークレットとして保存"
+      "makeSecret": "Store as secrets"
     }
   },
-  "saved": "環境変数を保存しました。",
+  "saved": "Environment saved.",
   "redeploy": {
-    "title": "再デプロイが必要です",
-    "description": "実行中のコンテナは、まだ古い値を使っています。適用するには、アプリを再起動してください。",
-    "restart": "今すぐ再起動",
-    "restarting": "{{name}}を再起動しています。"
+    "title": "Redeploy needed",
+    "description": "The running container still has the old values. Restart the app to apply them.",
+    "restart": "Restart now",
+    "restarting": "Restarting {{name}}."
   },
   "inherited": {
-    "title": "継承された変数",
-    "description": "組織、プロジェクト、環境に設定された変数です。上書きすると、このアプリ専用の値を設定できます。"
+    "title": "Inherited variables",
+    "description": "Set on the organization, project or environment. Override one to give this app its own value."
   },
   "empty": {
-    "title": "変数はまだありません",
-    "description": "変数を追加するか、.envファイルをインポートしてください。認証情報のような値は、自動的にマスクされます。"
+    "title": "No variables yet",
+    "description": "Add a variable or import a .env file. Values that look like credentials are masked automatically."
   },
   "stepUp": {
-    "title": "本人確認",
-    "descriptionReveal": "{{app}}の{{key}}を表示すると、監査ログに記録されます。{{minutes}}分間は、再度確認を求められません。",
-    "descriptionExport": "{{app}}のすべての値をエクスポートすると、監査ログに記録されます。",
-    "descriptionManage": "{{app}}で値を表示可能にしたり、シークレットを表示したりするには、あらためて確認が必要です。",
-    "password": "パスワード",
-    "code": "認証アプリのコード",
-    "codeHint": "アカウントで2要素認証を使っているため、6桁のコードも入力してください。",
-    "confirm": "確認",
-    "confirming": "確認中...",
-    "passkey": "パスキーを使う",
-    "or": "または",
-    "invalid": "パスワードまたはコードが正しくありません。",
-    "locked": "試行回数が多すぎます。数分待ってから、もう一度お試しください。",
-    "noMethods": "このアカウントには、確認に使えるパスワードもパスキーもありません。先にアカウント設定でパスワードを設定してください。"
+    "title": "Confirm it's you",
+    "descriptionReveal": "Revealing {{key}} on {{app}} is recorded in the audit log. You won't be asked again for {{minutes}} minutes.",
+    "descriptionExport": "Exporting every value of {{app}} is recorded in the audit log.",
+    "descriptionManage": "Making values visible or revealing secrets on {{app}} needs a fresh confirmation.",
+    "password": "Password",
+    "code": "Authenticator code",
+    "codeHint": "Your account uses two-factor authentication, so enter the 6 digit code too.",
+    "confirm": "Confirm",
+    "confirming": "Checking...",
+    "passkey": "Use a passkey",
+    "or": "or",
+    "invalid": "That password or code is not correct.",
+    "locked": "Too many attempts. Wait a few minutes and try again.",
+    "noMethods": "This account has no password or passkey to confirm with. Set a password in your account settings first."
   },
   "policy": {
-    "disabledTitle": "このサーバーでは、シークレットの値は書き込み専用です",
-    "disabledBody": "サーバーはAPP_SECRET_REVEAL=disabledで動作しているため、保存された値を読み戻すことはできません。管理者がstep_upに設定すると、確認を伴う表示が許可されます。",
-    "allowTitle": "確認なしでの表示がオンです",
-    "allowBody": "APP_SECRET_REVEAL=allowでは、read:sensitiveを持つ人が、パスワードなしで値を見られます。管理者1人だけの検証環境以外では、step_upを使ってください。",
-    "writeOnlyTitle": "このアプリのシークレットは書き込み専用です",
-    "writeOnlyBody": "アプリのオーナーが、表示と全件エクスポートをロックしました。値の置き換えは引き続き可能です。",
-    "writeOnlyToggle": "このアプリのシークレットは書き込み専用",
-    "writeOnlyToggleHint": "このアプリの値の表示と全件エクスポートをすべてブロックします。オフにするには、本人確認が必要です。",
-    "invalidTitle": "表示ポリシーが認識されません",
-    "invalidBody": "APP_SECRET_REVEALに不明な値が設定されているため、修正されるまで表示はオフのままです。"
+    "disabledTitle": "Secret values are write-only on this server",
+    "disabledBody": "The server runs with APP_SECRET_REVEAL=disabled, so no one can read a stored value back. An administrator can set it to step_up to allow confirmed reveals.",
+    "allowTitle": "Reveal without confirmation is on",
+    "allowBody": "APP_SECRET_REVEAL=allow lets anyone with read:sensitive see values without a password. Use step_up outside a single admin lab.",
+    "writeOnlyTitle": "Secrets are write-only for this app",
+    "writeOnlyBody": "The app owner locked reveals and full exports. You can still replace values.",
+    "writeOnlyToggle": "Secrets are write-only for this app",
+    "writeOnlyToggleHint": "Blocks every reveal and full export of this app's values. Turning it off asks you to confirm it's you.",
+    "invalidTitle": "Reveal policy is not recognized",
+    "invalidBody": "APP_SECRET_REVEAL has an unknown value, so reveals stay off until it is fixed."
   },
   "convert": {
-    "title": "{{key}}をシークレットに変換しますか?",
-    "description": "値はサーバー上の暗号化ストレージに移動され、プレーンな変数から削除されます。ブラウザーを経由することはありません。",
-    "consequence": "実行中のアプリは、再起動または再デプロイするまで、古い変数を使い続けます。",
-    "confirm": "変換",
-    "pending": "変換中...",
-    "done": "{{key}}をシークレットにしました。"
+    "title": "Convert {{key}} to a secret?",
+    "description": "The value moves into encrypted storage on the server and is removed from plain variables. It never passes through your browser.",
+    "consequence": "The running app keeps the old variable until you restart or redeploy.",
+    "confirm": "Convert",
+    "pending": "Converting...",
+    "done": "{{key}} is now a secret."
   },
   "rename": {
-    "title": "{{key}}の名前を変更",
-    "description": "値はそのままサーバー上で移動されます。表示されることはありません。",
-    "label": "新しい名前",
-    "consequence": "実行中のアプリは、再起動または再デプロイするまで古い名前を使い続けます。この変数を読み取るコードを更新してください。",
-    "cancel": "キャンセル",
-    "confirm": "名前を変更",
-    "pending": "変更中...",
-    "done": "{{from}}は{{to}}になりました。",
-    "locked": "このシークレットはロックされています。それでも名前を変更しますか? 値とロックは維持されます。",
-    "confirmLocked": "ロックされたシークレットの名前を変更"
+    "title": "Rename {{key}}",
+    "description": "The value stays as it is and is moved on the server. It is never shown.",
+    "label": "New name",
+    "consequence": "The running app keeps the old name until you restart or redeploy. Update the code that reads it.",
+    "cancel": "Cancel",
+    "confirm": "Rename",
+    "pending": "Renaming...",
+    "done": "{{from}} is now {{to}}.",
+    "locked": "This secret is locked. Rename it anyway? It keeps its value and stays locked.",
+    "confirmLocked": "Rename locked secret"
   },
   "errors": {
-    "revealDisabled": "このサーバーでは、値の表示がオフになっています。",
-    "writeOnly": "このアプリのシークレットは書き込み専用です。",
-    "importFailed": "そのファイルを読み取れませんでした。"
+    "revealDisabled": "Reveal is turned off on this server.",
+    "writeOnly": "This app's secrets are write-only.",
+    "importFailed": "Could not read that file."
   },
   "advanced": {
-    "title": "プレビュー、ブランチ、環境の比較",
-    "description": "プレビューデプロイとブランチごとのビルドでのみ使われる値と、ほかの環境との比較です。",
-    "counts": "プレビューの上書き: {{preview}}。ブランチの上書き: {{branch}}。",
-    "show": "上書きを表示",
-    "hide": "上書きを隠す"
+    "title": "Preview, branch and environment comparison",
+    "description": "Values used only by preview deployments and per-branch builds, plus a comparison with other environments.",
+    "counts": "Preview overrides: {{preview}}. Branch overrides: {{branch}}.",
+    "show": "Show overrides",
+    "hide": "Hide overrides"
   },
   "runLocally": {
-    "title": "ローカルで実行",
-    "description": "このアプリの変数を使って、お使いのコンピューターでコマンドを実行します。npm run dev は自分のコマンドに置き換えてください。",
-    "withDatabases": "このアプリの変数を使ってお使いのコンピューターでコマンドを実行し、終了するまでリンク済みの各データベースへのローカルポートを開きます。npm run dev は自分のコマンドに置き換えてください。",
-    "secrets": "シークレットの値は含まれません。levelrail-cli env run --enable-secrets で一度有効にしてから --include-secrets を追加してください。パスワードの入力を求められ、ディスクには何も書き込まれません。"
+    "title": "Run locally",
+    "description": "Runs a command on your computer with this app's variables. Replace npm run dev with your own command.",
+    "withDatabases": "Runs a command on your computer with this app's variables and opens a local port to each linked database until it ends. Replace npm run dev with your own command.",
+    "secrets": "Secret values are left out. Turn them on once with levelrail-cli env run --enable-secrets, then add --include-secrets. You are asked for your password and nothing is written to disk."
   },
   "bound": {
-    "title": "接続されたリソース",
-    "description": "データベースのリンクとバケットのバインドから、コンテナの起動時に注入される変数です。ここでは読み取り専用です。変更はデータベースまたはバケットで行ってください。",
-    "key": "キー",
-    "source": "ソース",
-    "value": "値",
-    "database": "データベース {{name}}({{field}})",
-    "bucket": "バケット {{name}}",
-    "masked": "マスク済み",
-    "loadFailed": "接続されたリソースを読み込めませんでした。",
-    "retry": "再試行"
+    "title": "Connected resources",
+    "description": "Variables injected at container start from database links and bucket bindings. Read only here; change them on the database or bucket.",
+    "key": "Key",
+    "source": "Source",
+    "value": "Value",
+    "database": "Database {{name}} ({{field}})",
+    "bucket": "Bucket {{name}}",
+    "masked": "Masked",
+    "loadFailed": "Could not load connected resources.",
+    "retry": "Retry"
   },
   "health": {
-    "title": "変数の健全性",
-    "description": "このアプリの変数で見つかった問題と、追加、変更、削除された変数です。値が記録されることはありません。",
-    "recheck": "再確認",
-    "loading": "変数を確認中...",
-    "clean": "問題は見つかりませんでした。",
-    "loadFailed": "変数を確認できませんでした。再確認して、もう一度お試しください。",
-    "fixed": "{{key}}を修正しました",
-    "historyTitle": "最近の変更",
-    "historyEmpty": "変更はまだ記録されていません。今後の編集がここに表示されます。",
-    "byActor": "{{actor}}による",
+    "title": "Variable health",
+    "description": "Problems found in this app's variables, and which variables were added, changed or removed. Values are never recorded.",
+    "recheck": "Re-check",
+    "loading": "Checking variables...",
+    "clean": "No problems found.",
+    "loadFailed": "Could not check the variables. Re-check to try again.",
+    "fixed": "Fixed {{key}}",
+    "historyTitle": "Recent changes",
+    "historyEmpty": "No changes recorded yet. Edits from now on appear here.",
+    "byActor": "by {{actor}}",
     "kinds": {
-      "empty_value": "値が空です。削除するか、値を設定してください。",
-      "shadowed": "同じ名前のシークレットまたはデータベースのバインドが優先されるため、このプレーンな値は使われません。",
-      "case_duplicate": "大文字と小文字だけが異なる名前があります: {{detail}}。多くのプログラムは、これらを別の変数として扱います。",
-      "missing_secret": "必須のシークレットに、まだ値がありません。シークレットのセクションで設定してください。",
-      "dangling_database": "データベース{{detail}}にバインドされていますが、そのデータベースはもう存在しません。"
+      "empty_value": "Empty value. Remove it or give it a value.",
+      "shadowed": "A secret or database binding with the same name wins, so this plain value is never used.",
+      "case_duplicate": "Names that differ only by case: {{detail}}. Most programs treat these as different variables.",
+      "missing_secret": "A required secret has no value yet. Set it in the secrets section.",
+      "dangling_database": "Bound to database {{detail}}, which no longer exists."
     },
     "fixes": {
-      "remove_key": "変数を削除",
-      "remove_database_ref": "バインドを削除",
-      "set_secret": "上で値を設定",
-      "rename": "どちらかの名前を変更"
+      "remove_key": "Remove variable",
+      "remove_database_ref": "Remove binding",
+      "set_secret": "Set a value above",
+      "rename": "Rename one of them"
     },
     "actions": {
-      "added": "追加",
-      "changed": "変更",
-      "removed": "削除"
+      "added": "Added",
+      "changed": "Changed",
+      "removed": "Removed"
     }
   },
   "buildTime": {
-    "badge": "ビルド時",
-    "tooltip": "ビルドに組み込まれます。変更するには再ビルドが必要です。",
-    "noticeTitle": "再ビルドが必要です",
-    "noticeDescription": "{{keys}}はビルドに組み込まれています。変更を適用するには、アプリを再ビルドしてください。",
-    "rebuild": "今すぐ再ビルド",
-    "started": "「{{name}}」をソースから再ビルドしています。",
-    "view": "ビルドを見る",
-    "noGitSource": "Gitソースが接続されていません。この変更を適用するには、プロジェクトフォルダーから {{cliName}} deploy を実行するか、イメージをビルドしている場所で再ビルドしてください。値はイメージに組み込まれているためです。"
+    "badge": "Build time",
+    "tooltip": "Baked into the build. Changing it needs a rebuild.",
+    "noticeTitle": "Rebuild needed",
+    "noticeDescription": "{{keys}} is baked into the build. Rebuild the app to apply the change.",
+    "rebuild": "Rebuild now",
+    "started": "Rebuilding \"{{name}}\" from source.",
+    "view": "View build",
+    "noGitSource": "No git source is connected. Run {{cliName}} deploy from your project folder to apply this change, or rebuild the image where it is built, because the value is baked into the image."
   },
   "conflict": {
     "title": "The environment changed while you were editing",
@@ -265,186 +265,186 @@
     "restartNeeded": "Restart needed for the running app to pick this up."
   },
   "revisions": {
-    "title": "以前のバージョン",
-    "version": "バージョン {{rev}}",
-    "count_other": "{{count}} 個の変数",
-    "restore": "復元",
-    "restoreVersion": "バージョン {{rev}} を復元",
-    "restoring": "復元しています...",
-    "restored": "バージョン {{rev}} を復元しました",
-    "confirmTitle": "バージョン {{rev}} を復元しますか？",
-    "confirmBody": "通常の変数はこの保存済みセットに置き換えられ、アプリに反映されます。履歴は保持されます。",
-    "comparing": "比較しています...",
-    "same": "最新バージョンと同じ変数です。",
-    "hidden": "変更された値は、本人であることを確認するまで非表示です。",
-    "showChanged": "変更された名前を表示",
-    "unreadable": "保存された値を読み取れなかったため、変更された名前は表示されません。",
-    "stepUp": "{{app}} の保存済みの値を比較するには、本人確認をしてください。",
+    "title": "Earlier versions",
+    "version": "Version {{rev}}",
+    "restore": "Restore",
+    "restoreVersion": "Restore version {{rev}}",
+    "restoring": "Restoring...",
+    "restored": "Restored version {{rev}}",
+    "confirmTitle": "Restore version {{rev}}?",
+    "confirmBody": "The plain variables are replaced with this saved set and the app picks them up. History is kept.",
+    "comparing": "Comparing...",
+    "same": "Same variables as the latest version.",
+    "hidden": "Changed values are hidden until you confirm it is you.",
+    "showChanged": "Show changed names",
+    "unreadable": "Saved values could not be read, so changed names are not listed.",
+    "stepUp": "Confirm it is you to compare saved values of {{app}}.",
     "diff": {
-      "added": "追加",
-      "removed": "削除",
-      "changed": "変更"
-    }
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Changed"
+    },
+    "count_other": "{{count}} variables"
   },
   "previewExclude": {
-    "label": "プレビューから除外",
-    "exclude": "除外",
-    "excluded": "{{key}} は新しいプレビューから除外されます",
-    "included": "{{key}} は新しいプレビューにコピーされます",
-    "hint": "今後作成されるプレビューに適用されます。再びコピーするには名前を削除してください。",
-    "current": "現在除外中:",
-    "none": "すべての変数が新しいプレビューにコピーされます。"
+    "label": "Keep out of previews",
+    "exclude": "Keep out",
+    "excluded": "{{key}} stays out of new previews",
+    "included": "{{key}} is copied to new previews",
+    "hint": "Applies to previews created from now on. Remove a name to copy it again.",
+    "current": "Kept out now:",
+    "none": "Every variable is copied to new previews."
   },
   "quickAdd": {
-    "label": "クイック追加",
-    "chip": "キー {{key}} を追加"
+    "label": "Quick add",
+    "chip": "Add key {{key}}"
   },
   "filter": {
-    "label": "名前で絞り込み",
-    "none": "「{{query}}」を含む変数名はありません。"
+    "label": "Filter by name",
+    "none": "No variable name contains \"{{query}}\"."
   },
   "note": {
-    "add": "メモを追加",
-    "edit": "メモを編集",
-    "title": "{{key}} のメモ",
-    "label": "メモ",
-    "placeholder": "用途と入手先",
-    "hint": "このアプリを閲覧できる人は全員メモを読めます。値は書かないでください。テキストを空にするとメモは削除されます。",
-    "save": "メモを保存",
-    "saving": "保存中...",
-    "cancel": "キャンセル"
+    "add": "Add note",
+    "edit": "Edit note",
+    "title": "Note on {{key}}",
+    "label": "Note",
+    "placeholder": "What it is and where to get it",
+    "hint": "Everyone who can see this app can read the note. Do not put the value here. Clear the text to remove the note.",
+    "save": "Save note",
+    "saving": "Saving...",
+    "cancel": "Cancel"
   },
   "requireRef": {
-    "title": "この環境ではシークレット参照が必須です",
-    "make": "シークレット化",
-    "makeFor": "{{key}} をシークレット化"
+    "title": "This environment requires secret references",
+    "make": "Make secret",
+    "makeFor": "Make {{key}} a secret"
   },
   "codeScan": {
-    "title": "コードが読み込む変数",
-    "description": "リポジトリと、このアプリの設定内容を比較します。",
-    "scan": "コードをスキャン",
-    "scanning": "スキャン中...",
-    "clean": "コードとアプリは一致しています。",
-    "truncated": "リポジトリが大きすぎて全体をスキャンできないため、未使用の変数は表示されません。",
-    "missing": "未設定",
-    "unused": "未使用",
-    "value": "{{key}}の値",
-    "add": "追加",
-    "remove": "削除"
+    "title": "Variables your code reads",
+    "description": "Compare the repository with what this app has.",
+    "scan": "Scan the code",
+    "scanning": "Scanning...",
+    "clean": "The code and the app agree.",
+    "truncated": "The repository is too large to scan fully, unused variables are not listed.",
+    "missing": "not set",
+    "unused": "not used",
+    "value": "Value for {{key}}",
+    "add": "Add",
+    "remove": "Remove"
   },
   "appRefs": {
-    "title": "別のアプリを参照",
-    "name": "変数名",
-    "target": "アプリのアドレスを選択",
-    "add": "追加"
+    "title": "Point at another app",
+    "name": "Variable name",
+    "target": "Pick an app address",
+    "add": "Add"
   },
   "cli": {
-    "title": "変数のCLIコマンド",
-    "export": "ファイルにエクスポート",
-    "import": "ファイルをインポート",
-    "edit": "エディターで編集",
-    "history": "変更履歴を表示"
+    "title": "CLI commands for variables",
+    "export": "Export to a file",
+    "import": "Import a file",
+    "edit": "Edit in your editor",
+    "history": "See change history"
   },
   "check": {
-    "quotes": "引用符も値の一部になります。",
-    "whitespace": "前後の空白や改行も値の一部になります。",
-    "localhost": "コンテナ内ではこれはアプリ自身を指します。相手サービスのアドレスを使うか、マネージドデータベースをリンクしてください。",
-    "port": "アプリはポート {{port}} に設定されています。この PORT は一致しません。",
-    "placeholder": "未入力のプレースホルダーのようです。",
-    "clean": "整える",
-    "url_unencoded": "この URL のパスワードはパーセントエンコードが必要です。",
-    "encode": "URL をエンコード"
+    "quotes": "Quotes are part of the value.",
+    "whitespace": "Leading or trailing spaces or newlines are part of the value.",
+    "localhost": "Inside the container this is the app itself. Use the other service's address, or link a managed database.",
+    "port": "The app is configured for port {{port}}, so this PORT does not match.",
+    "placeholder": "This looks like a placeholder that was not filled in.",
+    "clean": "Clean up",
+    "url_unencoded": "The password in this URL needs percent-encoding.",
+    "encode": "Encode URL"
   },
   "delivery": {
-    "label": "渡し方",
-    "env": "環境変数",
-    "file": "ファイル",
-    "path": "ファイルパス:",
-    "variable": "自分で設定しない限り、{{variable}} にこのパスが入ります。",
-    "nextDeployFile": "次回のデプロイまたは再起動から、{{key}} は環境変数に含まれなくなります。アプリはファイルを読み取る必要があります。",
-    "nextDeployEnv": "次回のデプロイまたは再起動から、{{key}} は環境変数に戻ります。",
-    "requirements": "サーバーにシークレットファイル用の書き込み可能な tmpfs がない場合、アプリがリモートサーバーで動く場合、Docker がルートレスまたはユーザー名前空間を使う場合は、デプロイが失敗します。原因はデプロイのエラーに表示されます。",
-    "docs": "ファイルとして渡すシークレットについて"
+    "label": "Deliver as",
+    "env": "Environment variable",
+    "file": "File",
+    "path": "File path:",
+    "variable": "{{variable}} holds this path, unless you set it yourself.",
+    "nextDeployFile": "From the next deploy or restart, {{key}} is no longer in the environment. The app must read the file.",
+    "nextDeployEnv": "From the next deploy or restart, {{key}} is an environment variable again.",
+    "requirements": "The deploy fails if the server has no writable tmpfs for secret files, the app runs on a remote server, or Docker is rootless or uses user namespaces. The deploy error names the cause.",
+    "docs": "About secrets delivered as files"
   },
   "warning": {
-    "title": "警告付きで保存しました",
-    "loopback_host": "ループバックアドレスです。{{message}}",
-    "placeholder": "プレースホルダーのようです。そのまま保存されます。",
-    "quoted": "引用符で囲まれています。引用符も値の一部として保存されます。",
-    "url_unencoded": "この URL のパスワードはパーセントエンコードが必要です。"
+    "title": "Saved with warnings",
+    "loopback_host": "Loopback address. {{message}}",
+    "placeholder": "This looks like a placeholder. It is stored as is.",
+    "quoted": "Wrapped in quotes. They are stored as part of the value.",
+    "url_unencoded": "The password in this URL needs percent-encoding."
   },
   "lock": {
-    "badge": "ロック中",
-    "lock": "ロック",
-    "unlock": "ロック解除",
-    "confirmTitle": "{{key}} のロックを解除しますか?",
-    "confirmDescription": "解除すると、追加の確認なしで置き換えや削除ができます。",
-    "confirm": "シークレットのロックを解除",
-    "pending": "解除しています..."
+    "badge": "Locked",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "confirmTitle": "Unlock {{key}}?",
+    "confirmDescription": "It can then be replaced or deleted without an extra confirmation.",
+    "confirm": "Unlock secret",
+    "pending": "Unlocking..."
   },
   "vaultRef": {
-    "open": "Vault から",
-    "saveFirst": "先に変更を保存するか破棄してください",
-    "title": "Vault の変数",
-    "description": "値はアプリの起動時に Vault から読み込まれます。ここに保存されるのはパスとフィールドだけです。",
-    "name": "変数名",
-    "checking": "Vault の接続を確認しています...",
-    "notConnected": "Vault は接続されていません。",
-    "connect": "Vault を接続",
-    "saving": "追加しています...",
-    "done": "{{key}} は Vault から読み込まれます。",
-    "removeTitle": "{{key}} の Vault 参照を削除しますか?",
-    "removeDescription": "再起動または再デプロイ後、アプリはこの変数を受け取らなくなります。Vault 側は変わりません。",
-    "removeConfirm": "参照を削除",
-    "removing": "削除しています..."
+    "open": "From Vault",
+    "saveFirst": "Save or discard your changes first",
+    "title": "Variable from Vault",
+    "description": "The value is read from Vault when the app starts. Only the path and field are stored here.",
+    "name": "Variable name",
+    "checking": "Checking the Vault connection...",
+    "notConnected": "Vault is not connected.",
+    "connect": "Connect Vault",
+    "saving": "Adding...",
+    "done": "{{key}} now reads from Vault.",
+    "removeTitle": "Remove the Vault reference for {{key}}?",
+    "removeDescription": "The app no longer gets this variable after a restart or redeploy. Nothing changes in Vault.",
+    "removeConfirm": "Remove reference",
+    "removing": "Removing..."
   },
   "overrideForm": {
-    "envVar": "環境変数",
-    "value": "値",
-    "save": "保存",
-    "saving": "保存中...",
-    "keyRequired": "キーは必須です",
-    "valueRequired": "値は必須です"
+    "envVar": "Env var",
+    "value": "Value",
+    "save": "Save",
+    "saving": "Saving...",
+    "keyRequired": "Key is required",
+    "valueRequired": "Value is required"
   },
   "branchOverrides": {
-    "title": "ブランチ別の環境変数の上書き",
-    "description": "下のパターン（ブランチ名そのもの、または <code>release/*</code> のようなシェルのグロブ）に一致するブランチからプレビューを作るときだけ、環境変数の値を置き換えます。アプリ本体の環境変数や対象指定のないプレビュー用の上書きより優先されます。稼働中のデプロイには影響せず、一致しないブランチは通常どおり継承します。",
-    "hidden": "非表示",
-    "removeAria": "{{branch}} の {{key}} を削除",
-    "pattern": "ブランチまたはパターン",
-    "patternRequired": "ブランチパターンは必須です",
-    "valuePlaceholder": "ブランチ固有の値",
-    "secret": "暗号化して保存（シークレット）。保存後は二度と表示されません",
-    "saved": "ブランチの上書きを保存しました。"
+    "title": "Branch env overrides",
+    "description": "Replaces one env var's value only when a preview is created from a branch matching a pattern below (an exact branch name, or a shell glob like <code>release/*</code>), winning over both this app's own env and any unscoped preview env override. Never touches this app's own running deploy, and a non-matching branch inherits normally.",
+    "hidden": "hidden",
+    "removeAria": "Remove {{key}} for {{branch}}",
+    "pattern": "Branch or pattern",
+    "patternRequired": "Branch pattern is required",
+    "valuePlaceholder": "branch-specific value",
+    "secret": "Store encrypted (secret); never shown again once saved",
+    "saved": "Branch env override saved."
   },
   "previewOverrides": {
-    "title": "プレビューの環境変数の上書き",
-    "description": "プルリクエストのプレビュー環境を作るときだけ環境変数の値を置き換え、稼働中のデプロイには影響しません。他の環境変数は通常どおり継承します。",
-    "removeAria": "{{key}} を削除",
-    "value": "プレビュー専用の値",
-    "saved": "プレビューの上書きを保存しました。"
+    "title": "Preview env overrides",
+    "description": "Replaces one env var's value only when a preview environment is created for a pull request, never touching this app's own running deploy. Every other env var still inherits normally.",
+    "removeAria": "Remove {{key}}",
+    "value": "Preview-only value",
+    "saved": "Preview env override saved."
   },
   "sharedChanged": {
-    "message": "開いた後にこれらの変数が変更されました。再読み込みしてから保存し直してください。",
-    "reload": "再読み込み"
+    "message": "These variables changed since you opened them. Reload, then save again.",
+    "reload": "Reload"
   },
   "form": {
-    "variableName": "変数名",
-    "variableValue": "変数の値",
-    "valuePlaceholder": "値",
-    "removeVariable": "変数を削除",
-    "inherited": "共有階層から継承されたもので、このアプリ固有の変数ではありません",
-    "addVariable": "変数を追加",
-    "sharedAria": "共有変数を参照",
-    "sharedPlaceholder": "共有変数を参照...",
-    "sharedSecret": "、シークレット",
-    "save": "変数を保存"
+    "variableName": "Variable name",
+    "variableValue": "Variable value",
+    "valuePlaceholder": "value",
+    "removeVariable": "Remove variable",
+    "inherited": "Inherited from a shared tier, not part of this app's own variables",
+    "addVariable": "Add variable",
+    "sharedAria": "Reference a shared variable",
+    "sharedPlaceholder": "Reference shared variable...",
+    "sharedSecret": ", secret",
+    "save": "Save variables"
   },
   "shared": {
-    "title": "共有環境変数",
-    "empty": "共有環境変数は設定されていません。",
-    "organization": "この組織のすべてのプロジェクト、ひいてはそのすべてのアプリに継承されます。同じキーを宣言したプロジェクトやアプリは、ここの値を上書きします。",
-    "project": "このプロジェクトのすべてのアプリに継承され、組織の共有環境変数を上書きします。同じキーを宣言した環境やアプリは、ここの値を上書きします。",
-    "environment": "この環境が設定されたすべてのアプリに継承され、プロジェクトの共有環境変数を上書きします。同じキーを宣言したアプリは、ここの値を上書きします。"
+    "title": "Shared env vars",
+    "empty": "No shared env vars set.",
+    "organization": "Inherited by every project filed under this organization, and by extension every app in those projects. A project or app declaring the same key overrides the value set here.",
+    "project": "Inherited by every app filed under this project, overriding the owning organization's own shared env vars. An environment or app declaring the same key overrides the value set here.",
+    "environment": "Inherited by every app tagged with this environment, overriding the owning project's own shared env vars. An app declaring the same key overrides the value set here."
   }
 }

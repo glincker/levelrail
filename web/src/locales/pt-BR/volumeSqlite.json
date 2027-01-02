@@ -1,11 +1,11 @@
 {
-  "scan": "Procurar bancos SQLite",
-  "scanning": "Procurando...",
-  "none": "Nenhum banco SQLite neste volume.",
-  "safe": "{{path}} é copiado com o backup próprio do SQLite.",
-  "unsafe": "Este volume contém {{path}}. Uma cópia simples do arquivo pode ficar corrompida.",
-  "use": "Fazer backup com segurança",
-  "needSchedule": "Salve primeiro um agendamento de backup e depois escolha este banco.",
-  "truncated": "A busca parou antes do fim, pode haver mais.",
-  "failed": "Não foi possível verificar este volume."
+  "scan": "Look for SQLite databases",
+  "scanning": "Looking...",
+  "none": "No SQLite database found in this volume.",
+  "safe": "{{path}} is copied with SQLite's own backup.",
+  "unsafe": "This volume holds {{path}}. A plain file copy can be corrupt.",
+  "use": "Back it up safely",
+  "needSchedule": "Save a backup schedule first, then choose this database.",
+  "truncated": "The scan stopped early, there may be more.",
+  "failed": "Could not check this volume."
 }

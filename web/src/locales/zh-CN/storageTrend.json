@@ -1,42 +1,42 @@
 {
-  "title": "磁盘用量趋势",
+  "title": "Disk use over time",
   "range": {
-    "label": "范围",
-    "days": "{{count}} 天"
+    "label": "Range",
+    "days": "{{count}}d"
   },
   "chart": {
-    "label": "过去 {{days}} 天的已用磁盘空间。使用方向键查看每一天。"
+    "label": "Used disk space over the last {{days}} days. Use the arrow keys to read each day."
   },
   "tooltip": {
-    "used": "已用",
-    "free": "可用",
-    "images": "镜像",
-    "containers": "容器",
-    "volumes": "卷",
-    "buildCache": "构建缓存"
+    "used": "Used",
+    "free": "Free",
+    "images": "Images",
+    "containers": "Containers",
+    "volumes": "Volumes",
+    "buildCache": "Build cache"
   },
   "forecast": {
-    "record_other": "过去 {{count}} 次 {{days}} 天预测中有 {{within}} 次准确。",
-    "range_other": "按当前速度约 {{soonest}} 到 {{count}} 天后写满",
-    "atLeast_other": "按当前速度至少 {{count}} 天后写满",
-    "full_other": "按当前速度约 {{count}} 天后写满",
-    "needsDays": "积累 {{count}} 天数据后会显示写满日期。",
-    "flat": "用量持平或在减少，因此没有写满日期。",
-    "legend": "预测"
+    "needsDays": "The fill date appears after {{count}} days of data.",
+    "flat": "Usage is flat or shrinking, so there is no fill date.",
+    "legend": "Projected",
+    "record_other": "{{within}} of {{count}} past {{days}}-day forecasts held.",
+    "range_other": "Full in {{soonest}} to {{count}} days at the current rate",
+    "atLeast_other": "Full in {{count}} days or later at the current rate",
+    "full_other": "Full in about {{count}} days at the current rate"
   },
   "legend": {
-    "used": "已用"
+    "used": "Used"
   },
   "grew": {
-    "line": "增长最多:{{category}},自 {{date}} 起增加 {{amount}}。",
-    "cleanup": "查看清理",
-    "volumes": "卷中保存应用数据,请检查应用写入的内容。"
+    "line": "Grew most: {{category}}, up {{amount}} since {{date}}.",
+    "cleanup": "Review cleanup",
+    "volumes": "Volumes hold app data, so check what your apps write."
   },
   "states": {
-    "loading": "正在加载磁盘历史",
-    "collecting": "正在收集数据，两天后会出现首个趋势。",
-    "unavailable": "此服务器未保存磁盘历史，因此没有可显示的趋势。",
-    "error": "无法加载磁盘历史。",
-    "retry": "重试"
+    "loading": "Loading disk history",
+    "collecting": "Collecting data, the first trend appears after two days.",
+    "unavailable": "Disk history is not stored on this server, so there is no trend to show.",
+    "error": "Disk history could not be loaded.",
+    "retry": "Try again"
   }
 }

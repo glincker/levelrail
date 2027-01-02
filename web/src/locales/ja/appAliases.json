@@ -1,18 +1,18 @@
 {
-  "title": "ネットワークエイリアス",
-  "description": "このアプリが応答する追加の内部 DNS 名です。",
-  "empty": "エイリアスはありません。",
+  "title": "Network aliases",
+  "description": "Extra internal DNS names this app answers to.",
+  "empty": "No aliases yet.",
   "placeholder": "alias-name",
-  "add": "追加",
-  "adding": "保存中...",
-  "remove": "削除",
-  "removing": "削除中...",
-  "removeTitle": "エイリアス {{name}} を削除しますか?",
-  "removeConsequence": "共有ネットワーク上の他のアプリがこの名前を解決できなくなります。",
+  "add": "Add",
+  "adding": "Saving...",
+  "remove": "Remove",
+  "removing": "Removing...",
+  "removeTitle": "Remove alias {{name}}?",
+  "removeConsequence": "Other apps on shared networks stop resolving this name.",
   "problems": {
-    "empty": "名前は必須です。",
-    "wildcard": "ワイルドカードは使えません。",
-    "label": "小文字、数字、ハイフンのみ。先頭と末尾のハイフンは不可です。",
-    "duplicate": "このエイリアスはすでにあります。"
+    "empty": "A name is required.",
+    "wildcard": "Wildcards are not allowed.",
+    "label": "Use lowercase letters, digits and hyphens, not starting or ending with a hyphen.",
+    "duplicate": "This alias is already listed."
   }
 }

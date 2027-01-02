@@ -1,10 +1,10 @@
 {
-  "title": "Новое после последнего развёртывания",
-  "count_one": "{{count}} строка",
-  "count_other": "{{count}} строки",
-  "alert": "Создать оповещение",
-  "mute": "Заглушить",
-  "failed": "Не удалось заглушить",
-  "count_few": "{{count}} строки",
-  "count_many": "{{count}} строк"
+  "title": "New since the last deploy",
+  "alert": "Alert me",
+  "mute": "Mute",
+  "failed": "Could not mute",
+  "count_one": "{{count}} line",
+  "count_few": "{{count}} lines",
+  "count_many": "{{count}} lines",
+  "count_other": "{{count}} lines"
 }

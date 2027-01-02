@@ -1,0 +1,340 @@
+{
+  "title": "Uptime monitors",
+  "add": "Add monitor",
+  "cancel": "Cancel",
+  "empty": "No monitors yet. Add one to watch a URL, a TCP port, a cron job or a certificate.",
+  "loadError": "Monitors could not be loaded: {{message}}",
+  "alertNotice": {
+    "body": "Nobody is told when a monitor goes down. Pick a channel to be alerted.",
+    "channel": "Alert channel",
+    "action": "Alert me",
+    "ruleName": "Monitor down",
+    "done": "You will be alerted when a monitor goes down",
+    "addChannel": "Add a notification channel",
+    "openAlerts": "Set up alerts"
+  },
+  "uptimeCard": {
+    "title": "Outside check",
+    "watch": "Watch from outside"
+  },
+  "columns": {
+    "name": "Name",
+    "target": "Target",
+    "state": "State",
+    "lastCheck": "Last check",
+    "uptime": "Uptime (24h)"
+  },
+  "state": {
+    "up": "Up",
+    "suspect": "Suspect",
+    "down": "Down",
+    "recovering": "Recovering",
+    "degraded": "Degraded",
+    "paused": "Paused",
+    "unknown": "No data",
+    "app_stopped": "App stopped",
+    "app_asleep": "App asleep"
+  },
+  "notAvailable": "n/a",
+  "never": "never",
+  "form": {
+    "kind": "Type",
+    "http": "HTTP",
+    "tcp": "TCP",
+    "heartbeat": "Cron heartbeat",
+    "tls": "TLS certificate",
+    "dns": "DNS lookup",
+    "ping": "Ping (ICMP)",
+    "grace": "Grace (s)",
+    "graceHint": "Extra wait after the interval before the job counts as late. Blank uses the server default.",
+    "warnDays": "Warn (days)",
+    "critDays": "Critical (days)",
+    "daysHint": "Degraded under the warning days, down under the critical days. Blank uses the server default.",
+    "serverDefault": "default",
+    "pingTitle": "Add this to your job",
+    "pingHint": "Shown once. Append /start before the job and /fail on error. Rotate it from the row or the CLI if it leaks.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "done": "Done",
+    "url": "URL",
+    "host": "Host",
+    "port": "Port",
+    "name": "Name",
+    "interval": "Every (s)",
+    "timeout": "Timeout (ms)",
+    "statusLink": "Open status page incidents",
+    "statusLinkHint": "Opens an incident on the linked status component while this monitor is down and resolves it after recovery. Off by default.",
+    "sdkCheckIns": "Accept Sentry SDK check-ins",
+    "sdkCheckInsHint": "Lets cron check-ins sent with the app's DSN key update this monitor. Check-ins are ignored while this is off.",
+    "save": "Create",
+    "saving": "Creating...",
+    "created": "Monitor {{name}} created",
+    "error": "Could not create the monitor: {{message}}",
+    "urlPlaceholder": "https://example.com/health",
+    "controlPlane": "Control plane",
+    "locations": "Check from",
+    "locationsHint": "Down only when most locations that answer fail. Unknown when half or fewer answer.",
+    "locationsRequired": "Pick at least one location.",
+    "api": "API steps",
+    "steps": {
+      "name": "Step name",
+      "method": "Method",
+      "headers": "Headers, one \"Name: value\" per line",
+      "body": "Request body",
+      "expect": "Expected status, for example 200-299, 404",
+      "contains": "Body contains",
+      "json": "JSON checks, one \"path = value\" per line",
+      "capture": "Capture, one \"name = json|header|cookie:key\" per line",
+      "stored": "Stored, leave empty to keep",
+      "headerNames": "Stored headers: {{names}}. New lines replace all of them.",
+      "clearHeaders": "Remove stored headers",
+      "clearBody": "Remove stored body",
+      "step": "Step {{n}}",
+      "add": "Add step",
+      "remove": "Remove step {{n}}",
+      "hint": "Steps run in order. Use {{example}} to reuse a captured value in the URL path or query, headers, body or JSON value. Renaming a step drops its stored headers and body.",
+      "error": {
+        "header": "Step {{n}}: write each header as Name: value.",
+        "expect": "Step {{n}}: write statuses like 200-299, 404.",
+        "json": "Step {{n}}: every JSON check needs a path.",
+        "capture": "Step {{n}}: write captures as name = json:path, header:key or cookie:key."
+      }
+    },
+    "websocket": "WebSocket",
+    "websocketHeadersError": "Write each header as Name: value.",
+    "checks": {
+      "match": "Match",
+      "present": "Is present",
+      "equals": "Equals",
+      "value": "Expected value",
+      "remove": "Remove {{list}} row {{n}}",
+      "jsonTitle": "JSON field checks",
+      "path": "Field path",
+      "addJson": "Add JSON check",
+      "headerTitle": "Response header checks",
+      "headerName": "Header name",
+      "addHeader": "Add header check",
+      "noSecrets": "Expected values are readable by anyone who can view the monitor. Do not enter secrets."
+    },
+    "test": "Test now",
+    "testing": "Testing...",
+    "testOk": "Check passed in {{ms}} ms.",
+    "testFailed": "Check failed after {{ms}} ms.",
+    "testCode": "Code {{code}}.",
+    "testError": "Could not test: {{message}}"
+  },
+  "delete": {
+    "action": "Delete {{name}}",
+    "title": "Delete monitor {{name}}?",
+    "description": "Its results and rollups are deleted with it.",
+    "confirm": "Delete",
+    "pending": "Deleting...",
+    "done": "Monitor {{name}} deleted"
+  },
+  "edit": {
+    "action": "Edit {{name}}",
+    "title": "Edit monitor {{name}}",
+    "description": "History and the ping URL are kept. The next check uses the new settings.",
+    "kindHint": "The type cannot change. Create a new monitor instead.",
+    "save": "Save",
+    "saving": "Saving...",
+    "done": "Monitor {{name}} updated",
+    "error": "Could not update the monitor: {{message}}"
+  },
+  "pause": {
+    "action": "Pause {{name}}"
+  },
+  "resume": {
+    "action": "Resume {{name}}"
+  },
+  "rotate": {
+    "action": "Rotate token for {{name}}",
+    "title": "Rotate the ping URL of {{name}}?",
+    "description": "The old URL stops working at once. The new one is shown once, so update your job right after.",
+    "confirm": "Rotate",
+    "pending": "Rotating..."
+  },
+  "incidents": {
+    "changes": {
+      "title": "Changes before impact",
+      "note": "Ordered by time only. None of these is shown to be a cause.",
+      "loading": "Loading changes...",
+      "error": "Could not load changes: {{message}}",
+      "before": "Before impact",
+      "during": "During the incident",
+      "emptyPhase": "Nothing recorded.",
+      "truncated": "List truncated, some entries are not shown: {{sources}}.",
+      "auditMissing": "Audit entries are not included for your access.",
+      "alertsMissing": "Alert entries are not included.",
+      "kind": {
+        "deploy": "Deploy",
+        "restart": "Restart",
+        "alert": "Alert",
+        "audit": "Audit"
+      }
+    },
+    "title": "Incidents",
+    "empty": "No incidents. Confirmed monitor outages and promoted alerts show up here.",
+    "loadError": "Incidents could not be loaded: {{message}}",
+    "refresh": "Refresh",
+    "published": "Public",
+    "detailHint": "Internal timeline and public draft",
+    "timeline": "Internal timeline",
+    "ack": "Acknowledge",
+    "resolve": "Resolve",
+    "state": {
+      "triggered": "Triggered",
+      "acknowledged": "Acknowledged",
+      "resolved": "Resolved"
+    },
+    "status": {
+      "investigating": "Investigating",
+      "identified": "Identified",
+      "monitoring": "Monitoring",
+      "resolved": "Resolved"
+    },
+    "note": {
+      "label": "Add a note (internal)",
+      "add": "Add note"
+    },
+    "draft": {
+      "title": "Public update draft",
+      "name": "Title",
+      "status": "Status",
+      "body": "Message",
+      "save": "Save draft",
+      "saved": "Draft saved",
+      "prefillBody": "We are investigating: {{title}}. Affected: {{monitor}}.",
+      "unknownMonitor": "service"
+    },
+    "publish": {
+      "action": "Publish",
+      "confirmTitle": "Publish to the public status page?",
+      "confirmBody": "This becomes public immediately and cannot be unpublished. Check the text below.",
+      "confirm": "Publish publicly",
+      "pending": "Publishing...",
+      "done": "Incident published",
+      "already": "Published. Post further public updates from the status page settings.",
+      "stale": "This incident changed since you loaded it. Refresh and review the draft again.",
+      "changed": "The draft changed while you were publishing. Nothing was published; review it again."
+    },
+    "postmortem": {
+      "title": "Postmortem",
+      "none": "No postmortem yet. Drafting fills the impact window and alerts from this incident.",
+      "start": "Draft postmortem",
+      "refresh": "Refresh window and alerts",
+      "save": "Save",
+      "publish": "Publish postmortem",
+      "pending": "Publishing...",
+      "confirmTitle": "Publish this postmortem?",
+      "confirmBody": "Publishing locks the postmortem. No one can edit it afterwards.",
+      "window": "Impact {{start}} to {{end}}",
+      "ongoing": "not recorded",
+      "alerts": "Alerts",
+      "noAlerts": "No alerts were recorded for this incident.",
+      "itemsHint": "One action item per line",
+      "publishedBy": "Published {{at}} by {{by}}",
+      "state": {
+        "draft": "Draft",
+        "published": "Published"
+      },
+      "fields": {
+        "summary": "Summary",
+        "impact": "Impact",
+        "root_cause": "Root cause",
+        "resolution": "Resolution",
+        "action_items": "Action items"
+      },
+      "downloadCase": "Download as test case",
+      "copyMarkdown": "Copy as Markdown",
+      "copied": "Incident copied"
+    },
+    "page": {
+      "allStates": "All states",
+      "allSources": "All sources",
+      "stateFilter": "State",
+      "sourceFilter": "Source",
+      "search": "Search by title",
+      "back": "Back to incidents",
+      "unavailable": "Incidents are not available to your account.",
+      "source": {
+        "alert": "Alert",
+        "monitor": "Monitor"
+      }
+    }
+  },
+  "location": {
+    "ok": "OK",
+    "fail": "Failing",
+    "unsupported": "Agent too old",
+    "unreachable": "No answer",
+    "refused": "Target refused"
+  },
+  "cause": {
+    "label": "Cause: {{cause}}",
+    "code": "status {{code}}"
+  },
+  "history": {
+    "action": "Recent checks for {{name}}",
+    "title": "Recent checks of {{name}}",
+    "description": "The newest checks from the last 24 hours.",
+    "loading": "Loading checks...",
+    "error": "Checks could not be loaded: {{message}}",
+    "empty": "No checks in the last 24 hours.",
+    "summary": "{{total}} checks, {{failed}} failed, {{avg}} ms average",
+    "chart": "Latency of recent checks, up to {{max}} ms",
+    "list": "Recent checks",
+    "ok": "OK",
+    "failed": "Failed"
+  },
+  "import": {
+    "button": "Import",
+    "title": "Import monitors",
+    "description": "Upload an Uptime Kuma backup or an UptimeRobot getMonitors response (JSON).",
+    "file": "Export file",
+    "unreadable": "This file is not an Uptime Kuma or UptimeRobot export.",
+    "ready": "{{count}} monitors ready to create",
+    "stripped": "Headers and logins are not imported. Add them to: {{names}}",
+    "skipped": "{{count}} skipped",
+    "done": "Created {{count}} monitors",
+    "close": "Close",
+    "create": "Create monitors",
+    "creating": "Creating...",
+    "reason": {
+      "type": "Type is not supported",
+      "inverted": "Inverted check is not supported",
+      "target": "No usable target",
+      "method": "Method is not supported",
+      "credentials": "URL carries a login",
+      "duplicate": "Name already in use"
+    }
+  },
+  "protectedFix": {
+    "body": "This page asks for a password, so the check gets 401 and counts it as down.",
+    "user": "Username",
+    "password": "Password",
+    "save": "Save to check",
+    "addPassword": "Add the password to the check",
+    "accept401": "Count 401 as up",
+    "accept401Note": "Counting 401 as up proves only that the server answers, not that the app works."
+  },
+  "duplicate": {
+    "action": "Duplicate {{name}}",
+    "name": "{{name}} (copy)",
+    "title": "Duplicate of {{name}}",
+    "secretsLost": "Header values and request bodies are never shown again, so this copy starts without them. Add them again (API and WebSocket here, HTTP with the CLI: monitors edit --header).",
+    "newPingUrl": "The copy gets its own ping URL, shown once when you save. The original URL keeps working."
+  },
+  "bulk": {
+    "pauseAll": "Pause all",
+    "resumeAll": "Resume all",
+    "pauseDescription": "Monitors to pause: {{count}}. Checks and alerts stop until you resume them.",
+    "resumeRemembered": "Monitors to resume: {{count}}. Only those paused by Pause all; the others stay paused.",
+    "resumeEvery": "Monitors to resume: {{count}}. There is no record of a Pause all, so every paused monitor resumes.",
+    "pending": "Working...",
+    "paused": "Monitors paused: {{count}}",
+    "resumed": "Monitors resumed: {{count}}",
+    "failed": "Monitors that failed: {{count}}",
+    "failure": "{{name}}: {{message}}"
+  }
+}

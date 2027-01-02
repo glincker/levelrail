@@ -1,162 +1,162 @@
 {
-  "title": "Как открывается этот сервер",
-  "choose": "Использовать этот способ",
-  "readOnly": "Изменить может только администратор.",
-  "records": "DNS-записи, которые нужно создать",
+  "title": "How this server is reached",
+  "choose": "Use this way",
+  "readOnly": "Only an administrator can change this.",
+  "records": "DNS records to create",
   "mode": {
     "ip": {
-      "name": "IP сервера",
-      "none": "Публичный адрес не обнаружен",
-      "help": "Доступ по публичному адресу. Подходит для пробы, но не для браузеров и входа.",
-      "check": "Проверить адрес"
+      "name": "Server IP",
+      "none": "No public address detected",
+      "help": "Reach the server by its public address. Good for a first try, not for browsers or sign-in.",
+      "check": "Check address"
     },
     "domain": {
-      "name": "Ваш домен с DNS",
-      "none": "Домен не выбран",
-      "help": "Направьте DNS-записи на этот сервер, и он выпустит сертификаты."
+      "name": "Your domain with DNS",
+      "none": "No domain chosen",
+      "help": "Point DNS records at this server and let it issue certificates."
     },
     "tunnel": {
-      "name": "Туннель Cloudflare",
-      "none": "Не настроен",
-      "help": "Открытые порты не нужны: Cloudflare передаёт трафик через коннектор на этом сервере."
+      "name": "Cloudflare tunnel",
+      "none": "Not configured",
+      "help": "No open ports needed: Cloudflare forwards traffic through a connector on this server."
     }
   },
   "state": {
-    "ready": "Готово",
-    "incomplete": "Нужна настройка",
-    "not_set_up": "Не настроено"
+    "ready": "Ready",
+    "incomplete": "Needs setup",
+    "not_set_up": "Not set up"
   },
   "inUse": {
-    "chosen": "Используется",
-    "detected": "Используется (определено)"
+    "chosen": "In use",
+    "detected": "In use (detected)"
   },
   "checkState": {
-    "ok": "Выполнено",
-    "missing": "Не выполнено",
-    "warn": "Предупреждение"
+    "ok": "Passed",
+    "missing": "Not done",
+    "warn": "Warning"
   },
   "check": {
     "public_ip": {
-      "label": "Публичный адрес",
-      "missing": "Публичный IP-адрес не обнаружен. Укажите его выше."
+      "label": "Public address",
+      "missing": "No public IP address was detected. Set it above."
     },
     "encryption": {
-      "label": "Шифрованный вход",
-      "warn": "Для IP-адреса нельзя получить публичный сертификат, поэтому браузеры не доверяют панели.",
-      "domain": "Использовать домен",
-      "tunnel": "Использовать туннель"
+      "label": "Encrypted sign-in",
+      "warn": "An IP address cannot get a public certificate, so browsers do not trust the dashboard.",
+      "domain": "Use a domain",
+      "tunnel": "Use a tunnel"
     },
     "domain": {
-      "label": "Домен",
-      "missing": "Домен не выбран. Введите домен, на котором должен отвечать сервер.",
-      "save": "Сохранить домен",
+      "label": "Domain",
+      "missing": "No domain is chosen. Enter the one this server should answer on.",
+      "save": "Save domain",
       "placeholder": "apps.example.com"
     },
     "dns": {
-      "label": "DNS-записи",
-      "ok": "{{domain}} указывает на этот сервер",
-      "missing": "{{domain}} пока не указывает на этот сервер. Создайте записи ниже.",
-      "recheck": "Проверить снова"
+      "label": "DNS records",
+      "ok": "{{domain}} points at this server",
+      "missing": "{{domain}} does not point at this server yet. Create the records below.",
+      "recheck": "Check again"
     },
     "primary_domain": {
-      "label": "Основной домен",
-      "missing": "Не установлен {{domain}}",
-      "fix": "Сделать основным"
+      "label": "Primary domain",
+      "missing": "Not set to {{domain}}",
+      "fix": "Set as primary"
     },
     "dashboard_url": {
-      "label": "URL панели",
-      "fix": "Использовать этот адрес",
-      "open": "Открыть {{host}}, чтобы задать"
+      "label": "Dashboard URL",
+      "fix": "Use this address",
+      "open": "Open {{host}} to set it"
     },
     "tunnel_enabled": {
-      "label": "Туннель Cloudflare",
-      "ok": "Настроен",
-      "missing": "Не настроен. Добавьте токен коннектора.",
-      "fix": "Настроить туннель"
+      "label": "Cloudflare tunnel",
+      "ok": "Configured",
+      "missing": "Not configured. Add the connector token.",
+      "fix": "Set up tunnel"
     },
     "connector": {
-      "label": "Коннектор",
-      "ok": "Работает",
-      "missing": "Коннектор не готов.",
-      "fix": "Журнал коннектора"
+      "label": "Connector",
+      "ok": "Running",
+      "missing": "The connector is not ready.",
+      "fix": "Read connector log"
     },
     "public_hostname": {
-      "label": "Публичное имя хоста",
-      "warn": "Публичное имя хоста пока не найдено. Добавьте в Cloudflare имя, указывающее на host.docker.internal.",
-      "hidden": "Видно только администраторам.",
-      "fix": "Настройки туннеля"
+      "label": "Public hostname",
+      "warn": "No public hostname seen yet. In Cloudflare, add one that points at host.docker.internal.",
+      "hidden": "Visible to administrators only.",
+      "fix": "Tunnel settings"
     }
   },
   "field": {
-    "dashboard_url": "URL панели",
-    "primary_domain": "Основной домен",
-    "apps_base_domain": "Домен для новых приложений"
+    "dashboard_url": "Dashboard URL",
+    "primary_domain": "Primary domain",
+    "apps_base_domain": "Domain for new apps"
   },
   "suggestion": {
-    "title": "Найдены лучшие настройки домена",
-    "noted": "О настройках домена",
-    "apply": "Применить",
-    "dismiss": "Скрыть",
-    "unset": "не задано",
-    "to": "меняется на"
+    "title": "Better domain settings detected",
+    "noted": "About your domain settings",
+    "apply": "Apply",
+    "dismiss": "Dismiss",
+    "unset": "not set",
+    "to": "changes to"
   },
   "why": {
-    "signedInTunnel": "Вы вошли в панель по этому имени через туннель Cloudflare.",
-    "signedIn": "Вы вошли в панель по этому имени.",
-    "tunnelRoute": "Туннель Cloudflare направляет это имя на этот сервер, и ни одно приложение его не использует.",
-    "appsShare_one": "Приложений с именами в этом домене: {{count}}. Новые приложения тоже получат такое имя.",
-    "appsShare_few": "Приложений с именами в этом домене: {{count}}. Новые приложения тоже получат такое имя.",
-    "appsShare_many": "Приложений с именами в этом домене: {{count}}. Новые приложения тоже получат такое имя.",
-    "appsShare_other": "Приложений с именами в этом домене: {{count}}. Новые приложения тоже получат такое имя."
+    "signedInTunnel": "You are signed in to the dashboard at this host through the Cloudflare tunnel.",
+    "signedIn": "You are signed in to the dashboard at this host.",
+    "tunnelRoute": "The Cloudflare tunnel routes this hostname to this server and no app uses it.",
+    "appsShare_one": "{{count}} apps already use hostnames under this domain, so new apps would get one too.",
+    "appsShare_few": "{{count}} apps already use hostnames under this domain, so new apps would get one too.",
+    "appsShare_many": "{{count}} apps already use hostnames under this domain, so new apps would get one too.",
+    "appsShare_other": "{{count}} apps already use hostnames under this domain, so new apps would get one too."
   },
   "note": {
-    "signInFirst": "Чтобы задать URL панели, откройте панель по https на найденном имени: так сначала проверяется вход.",
-    "passkeys": "Passkey, созданные для старого адреса панели, не будут работать на новом."
+    "signInFirst": "Open the dashboard over https at the detected host to set the dashboard URL, so sign-in there is proven first.",
+    "passkeys": "Passkeys registered on the old dashboard address will not work on the new one."
   },
   "apply": {
-    "title": "Применить настройки домена?",
-    "description": "Имена хостов существующих приложений не изменятся.",
-    "confirm": "Применить",
-    "pending": "Применение...",
-    "changed": "Предложение изменилось. Проверьте новые значения и примените снова."
+    "title": "Apply domain settings?",
+    "description": "Existing apps keep their hostnames.",
+    "confirm": "Apply",
+    "pending": "Applying...",
+    "changed": "The suggestion changed. Review the new values, then apply again."
   },
   "cloudflareSource": {
-    "filterLabel": "Источник",
-    "all": "Все",
+    "filterLabel": "Source",
+    "all": "All",
     "levelrail": "Levelrail",
     "cloudflare": "Cloudflare",
     "badge": "Cloudflare",
-    "badgeTip": "Управляется через ваш токен Cloudflare",
-    "hubLink": "Управляется в хабе Cloudflare",
-    "loading": "Загрузка данных Cloudflare",
-    "stale": "Показаны сохранённые данные Cloudflare",
-    "attachApp": "Привязать к приложению",
-    "openHub": "Открыть в хабе Cloudflare",
-    "nudge": "Подключите Cloudflare, чтобы управлять зонами и записями здесь.",
-    "connect": "Подключить Cloudflare",
-    "dismiss": "Скрыть",
+    "badgeTip": "Managed through your Cloudflare token",
+    "hubLink": "Managed in Cloudflare hub",
+    "loading": "Loading Cloudflare data",
+    "stale": "Showing saved Cloudflare data",
+    "attachApp": "Attach to app",
+    "openHub": "Open in Cloudflare hub",
+    "nudge": "Connect Cloudflare to manage zones and records here.",
+    "connect": "Connect Cloudflare",
+    "dismiss": "Dismiss",
     "reach": {
-      "zones_one": "Доступна {{count}} зона Cloudflare",
-      "zones_few": "Доступно зоны Cloudflare: {{count}}",
-      "zones_many": "Доступно зон Cloudflare: {{count}}",
-      "zones_other": "Доступно зон Cloudflare: {{count}}",
-      "openDns": "Открыть DNS в хабе",
-      "openTunnels": "Открыть туннели в хабе",
-      "tunnelOk": "Туннель в порядке",
-      "tunnelAttention": "Туннель требует внимания"
+      "openDns": "Open DNS in the hub",
+      "openTunnels": "Open tunnels in the hub",
+      "tunnelOk": "Tunnel healthy",
+      "tunnelAttention": "Tunnel needs attention",
+      "zones_one": "{{count}} Cloudflare zone available",
+      "zones_few": "{{count}} Cloudflare zones available",
+      "zones_many": "{{count}} Cloudflare zones available",
+      "zones_other": "{{count}} Cloudflare zones available"
     }
   },
   "strip": {
-    "label": "Пути к этому серверу",
-    "connectTunnel": "Подключить туннель",
-    "addDomain": "Добавить домен",
-    "pathLabel": "Путь трафика",
+    "label": "Routes into this server",
+    "connectTunnel": "Connect tunnel",
+    "addDomain": "Add domain",
+    "pathLabel": "Traffic path",
     "path": {
-      "internet": "Интернет",
+      "internet": "Internet",
       "edge": "Edge",
-      "server": "Сервер",
-      "app": "Приложение"
+      "server": "Server",
+      "app": "App"
     }
   },
-  "localNamesHint": "Локальные имена вроде levelrail.corp или app.lan тоже подходят: они получают ваш сертификат или внутренний CA, но не публичный."
+  "localNamesHint": "Local names such as levelrail.corp or app.lan work too: they get your own certificate or the internal CA, never a public one."
 }

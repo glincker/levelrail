@@ -1,9 +1,9 @@
 {
-  "title": "Dashboard-URL",
-  "description": "Unter dieser Adresse erreichen Betreiber das Dashboard. Eine https-Adresse (zum Beispiel die Hauptdomain oben) verhindert die Anmeldung über unverschlüsseltes HTTP.",
-  "label": "Öffentliche Dashboard-URL",
-  "help": "Speichern Sie eine https-URL aus einem Browser-Tab, der bereits unter dieser URL geöffnet ist, damit sie nachweislich funktioniert. Zur Wiederherstellung APP_ALLOW_INSECURE_LOGIN=true auf der Control Plane setzen und neu starten.",
-  "save": "Speichern",
-  "saving": "Wird gespeichert...",
-  "saved": "Dashboard-URL gespeichert."
+  "title": "Dashboard URL",
+  "description": "Where operators reach this dashboard. Set it to an https address (for example the primary domain above) to stop sign-in over plain HTTP.",
+  "label": "Public dashboard URL",
+  "help": "Save an https URL from a browser tab already open on that URL, so it is proven to work. Recovery if it breaks: set APP_ALLOW_INSECURE_LOGIN=true on the control plane and restart it.",
+  "save": "Save",
+  "saving": "Saving...",
+  "saved": "Dashboard URL saved."
 }

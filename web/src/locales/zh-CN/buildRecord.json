@@ -1,9 +1,9 @@
 {
-  "builtOnSigned": "在 {{runner}} 上构建，已签名",
-  "digest": "摘要",
-  "source": "来源",
-  "trust": "构建器信任级别",
-  "key": "密钥",
-  "signature": "签名",
-  "signedAt": "签名时间"
+  "builtOnSigned": "Built on {{runner}}, signed",
+  "digest": "Digest",
+  "source": "Source",
+  "trust": "Builder trust",
+  "key": "Key",
+  "signature": "Signature",
+  "signedAt": "Signed"
 }

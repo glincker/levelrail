@@ -1,13 +1,13 @@
 {
-  "title": "ストレージ予測",
-  "show": "表示",
-  "hide": "非表示",
-  "target": "バックアップ先",
-  "keep": "N件だけ保持した場合",
-  "now": "現在 {{size}}、月額約{{price}}",
-  "collecting": "予測には1週間分のサンプルが必要です。現在{{days}}日分です。",
-  "inDays": "{{days}}日後: {{size}}、月額約{{price}}",
-  "whatIf": "{{keep}}件を保持すると、{{number}}件のバックアップが削除され、{{size}}が解放されます。",
-  "capacity": "容量 (GB)",
-  "untilFull": "このペースでは約 {{days}} 日で満杯になります。"
+  "title": "Storage forecast",
+  "show": "Show",
+  "hide": "Hide",
+  "target": "Backup target",
+  "keep": "What if I keep only N",
+  "capacity": "Capacity in GB",
+  "untilFull": "Full in about {{days}} days at this rate.",
+  "now": "Now {{size}}, about {{price}} per month",
+  "collecting": "A forecast needs a week of samples. {{days}} days so far.",
+  "inDays": "In {{days}} days: {{size}}, about {{price}} per month",
+  "whatIf": "Keeping {{keep}} would delete {{number}} backups and free {{size}}."
 }

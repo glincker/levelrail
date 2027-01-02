@@ -1,86 +1,86 @@
 {
-  "tab": "Feinabstimmung",
-  "loading": "Alarmregeln werden geprüft",
-  "retry": "Erneut versuchen",
-  "intro": "Geprüfte Regeln der letzten {{days}} Tage: {{checked}}. Ohne deine Bestätigung ändert sich nichts.",
-  "applySelected": "Auswahl prüfen ({{total}})",
-  "limitFor": "{{limit}} für {{wait}}",
+  "tab": "Tuning",
+  "loading": "Checking your alert rules",
+  "retry": "Try again",
+  "intro": "Rules checked over the last {{days}} days: {{checked}}. Nothing changes until you confirm.",
+  "applySelected": "Review selected ({{total}})",
+  "limitFor": "{{limit}} for {{wait}}",
   "empty": {
-    "title": "Keine Regel braucht eine Anpassung",
-    "body": "Hier erscheinen Regeln, die zu oft auslösen, keine Daten bekommen oder immer stummgeschaltet sind."
+    "title": "No rule needs tuning",
+    "body": "Rules that fire too often, get no data or are always muted show up here."
   },
   "finding": {
-    "target_gone": "Ziel existiert nicht mehr",
-    "always_muted": "Immer stumm",
-    "no_data": "Keine Daten",
-    "no_channel": "Benachrichtigt niemanden",
-    "flapping": "Wechselhaft",
-    "noisy": "Zu laut"
+    "target_gone": "Target is gone",
+    "always_muted": "Always muted",
+    "no_data": "No data",
+    "no_channel": "Tells nobody",
+    "flapping": "Flapping",
+    "noisy": "Noisy"
   },
   "reason": {
-    "target_gone": "Die App oder der Server dieser Regel existiert nicht mehr, sie kann also nie auslösen.",
-    "always_muted": "In den letzten {{days}} Tagen war sie bei jedem Auslösen stummgeschaltet: {{total}} Alarme, von denen niemand erfuhr.",
-    "no_data": "Die überwachte Metrik hat zuletzt keine Daten geliefert, daher kann die Regel nicht auslösen.",
-    "no_channel": "Diese Regel hat weder Kanal noch Route, daher erfährt niemand davon.",
-    "flapping": "In den letzten {{days}} Tagen wechselte sie oft zwischen ausgelöst und behoben. Auslösungen: {{total}}.",
-    "noisy": "In den letzten {{days}} Tagen löste sie öfter aus als deine Lärmgrenze erlaubt. Auslösungen: {{total}}."
+    "target_gone": "The app or server this rule watches no longer exists, so it can never fire.",
+    "always_muted": "It fired while muted every time in the last {{days}} days: {{total}} firings nobody was told about.",
+    "no_data": "The metric this rule watches has not sent data lately, so the rule cannot fire.",
+    "no_channel": "This rule has no channel or route, so nobody is told when it fires.",
+    "flapping": "It switched between firing and resolved many times in the last {{days}} days. Firings: {{total}}.",
+    "noisy": "It fired more often than your noise limit in the last {{days}} days. Firings: {{total}}."
   },
   "row": {
-    "select": "{{name}} auswählen",
-    "suggest": "{{old}} auf {{new}} ändern. Auslösungen: vorher {{now}}, danach {{then}}.",
-    "suggestAtLeast": "{{old}} auf {{new}} ändern. Auslösungen: vorher mindestens {{now}}, danach mindestens {{then}}.",
-    "lastFired": "Zuletzt ausgelöst {{date}}",
-    "apply": "Änderung prüfen",
-    "endMute": "Stummschaltung beenden",
-    "remove": "Regel entfernen",
-    "showChart": "Frühere Auslösungen zeigen",
-    "hideChart": "Frühere Auslösungen ausblenden",
-    "setChannel": "Kanal festlegen",
-    "look": "Ursache ansehen"
+    "select": "Select {{name}}",
+    "suggest": "Change {{old}} to {{new}}. Firings: {{now}} before, {{then}} after.",
+    "suggestAtLeast": "Change {{old}} to {{new}}. Firings: at least {{now}} before, at least {{then}} after.",
+    "lastFired": "Last fired {{date}}",
+    "apply": "Review change",
+    "endMute": "End the mute",
+    "remove": "Remove rule",
+    "showChart": "Show past firings",
+    "hideChart": "Hide past firings",
+    "setChannel": "Set a channel",
+    "look": "Look at the cause"
   },
   "chart": {
-    "now": "Grenze jetzt: {{limit}}",
-    "then": "Neue Grenze: {{limit}}",
-    "summary": "Auslösungen in den letzten {{days}} Tagen: {{now}} mit der jetzigen Grenze, {{then}} mit der neuen.",
-    "summaryAtLeast": "Auslösungen in den letzten {{days}} Tagen: mindestens {{now}} mit der jetzigen Grenze, mindestens {{then}} mit der neuen. Ältere Messwerte sind Durchschnitte."
+    "now": "Limit now: {{limit}}",
+    "then": "New limit: {{limit}}",
+    "summary": "Firings in the last {{days}} days: {{now}} with the limit now, {{then}} with the new one.",
+    "summaryAtLeast": "Firings in the last {{days}} days: at least {{now}} with the limit now, at least {{then}} with the new one. Older readings are averages."
   },
   "rule": {
-    "testing": "Test mit vergangenen Daten läuft",
-    "would": "Hätte in den letzten {{days}} Tagen ausgelöst: {{total}} Mal",
-    "wouldAtLeast": "Hätte in den letzten {{days}} Tagen ausgelöst: mindestens {{total}} Mal",
-    "cannotTest": "Das lässt sich nicht testen, es gibt keine gespeicherten Messwerte."
+    "testing": "Testing on past data",
+    "would": "Would have fired in the last {{days}} days: {{total}} times",
+    "wouldAtLeast": "Would have fired in the last {{days}} days: at least {{total}} times",
+    "cannotTest": "This cannot be tested, there are no stored readings for it."
   },
   "confirm": {
     "set_limit": {
-      "title": "Diese Grenzen ändern?",
-      "body": "Die Regeln nutzen die neuen Grenzen ab der nächsten Prüfung. Du kannst das rückgängig machen.",
-      "button": "Grenzen ändern"
+      "title": "Change these limits?",
+      "body": "The rules use the new limits from their next check. You can undo this.",
+      "button": "Change limits"
     },
     "end_mute": {
-      "title": "Stummschaltung von {{name}} beenden?",
-      "body": "Die Alarme benachrichtigen sofort wieder.",
-      "button": "Stummschaltung beenden"
+      "title": "End the mute on {{name}}?",
+      "body": "Its alerts notify again right away.",
+      "button": "End the mute"
     },
     "remove": {
-      "title": "{{name}} entfernen?",
-      "body": "Die Regel wird gelöscht und prüft nicht mehr. Frühere Alarme bleiben im Verlauf. Das lässt sich nicht rückgängig machen.",
-      "button": "Regel entfernen"
+      "title": "Remove {{name}}?",
+      "body": "The rule is deleted and stops checking. Its past alerts stay in the history. This cannot be undone.",
+      "button": "Remove rule"
     },
-    "broad": "Diese Stummschaltung deckt auch andere Alarme ab. Auch sie benachrichtigen wieder.",
+    "broad": "This mute also covers other alerts. They notify again too.",
     "oldNew": "{{old}} → {{new}}"
   },
   "result": {
-    "applied": "{{applied}} von {{total}} geändert",
-    "undone": "Rückgängig gemacht: {{applied}} von {{total}}",
-    "undo": "Rückgängig"
+    "applied": "Changed {{applied}} of {{total}}",
+    "undone": "Undone: {{applied}} of {{total}}",
+    "undo": "Undo"
   },
   "status": {
-    "changed": "Wurde inzwischen geändert. Bitte erneut prüfen.",
-    "refused": "Dir fehlen die Rechte für diese Änderung.",
-    "not_found": "Existiert nicht mehr.",
-    "invalid": "Diese Änderung ist für diese Regel nicht möglich.",
-    "failed": "Konnte nicht gespeichert werden. Versuche es erneut.",
-    "would_apply": "Bereit zur Änderung.",
-    "applied": "Geändert."
+    "changed": "Changed since you looked. Check it again.",
+    "refused": "You do not have the rights for this change.",
+    "not_found": "It no longer exists.",
+    "invalid": "This change is not possible for this rule.",
+    "failed": "Could not be saved. Try again.",
+    "would_apply": "Ready to change.",
+    "applied": "Changed."
   }
 }

@@ -1,12 +1,12 @@
 {
   "items": {
     "email-log": {
-      "title": "E-Mail-Zustellprotokoll",
-      "description": "Jeder ausgehende E-Mail-Versuch mit seinem Ergebnis."
+      "title": "Email delivery log",
+      "description": "Every outbound email attempt with its outcome."
     },
     "network-shares": {
-      "title": "Netzwerkfreigaben",
-      "description": "Remote-Volume-Quellen, die jeder App-Dienst einbinden kann."
+      "title": "Network shares",
+      "description": "Remote volume sources any app service can attach."
     }
   }
 }

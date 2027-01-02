@@ -1,180 +1,180 @@
 {
   "confirmRemove": {
-    "title": "Удалить этот лимит расходов?",
-    "description": "Его оповещения прекратятся, и он больше не будет блокировать деплои."
+    "title": "Remove this spend cap?",
+    "description": "Its alerts stop, and it no longer blocks deploys."
   },
-  "title": "Бюджет",
-  "description": "Ограничьте ежемесячный исходящий трафик и расходы этого приложения. По мере роста потребления вы получаете оповещения, а при достижении лимита приложение можно замедлить или приостановить. Счётчики сбрасываются первого числа каждого месяца (UTC).",
-  "loading": "Загружаем бюджет",
-  "loadError": "Не удалось загрузить бюджет этого приложения.",
-  "retry": "Повторить",
+  "title": "Budget",
+  "description": "Cap this app's monthly egress and cost. You are alerted as usage climbs, and the app can be throttled or paused when the limit is reached. Counters reset on the first of each month (UTC).",
+  "loading": "Loading budget",
+  "loadError": "Could not load this app's budget.",
+  "retry": "Try again",
   "empty": {
-    "title": "Бюджет не задан",
-    "body": "Без бюджета интенсивный трафик может незаметно раздуть исходящий трафик и расходы. Задайте лимит, чтобы получать оповещения на 50, 80 и 100 процентах.",
-    "action": "Задать бюджет"
+    "title": "No budget set",
+    "body": "Without a budget, heavy traffic can run up egress and cost with no warning. Set a limit to get alerts at 50, 80 and 100 percent.",
+    "action": "Set a budget"
   },
   "status": {
-    "resets": "Сброс {{date}}",
-    "month": "Месяц {{period}}"
+    "resets": "Resets {{date}}",
+    "month": "Month {{period}}"
   },
   "reason": {
-    "WithinBudget": "В пределах бюджета",
-    "ThresholdReached": "Достигнут порог оповещения",
-    "LimitReachedAlertOnly": "Лимит достигнут, только оповещение",
-    "Throttled": "Замедлено",
-    "Paused": "Приостановлено",
-    "EnforcementPending": "Применяется",
-    "DeploysBlocked": "Новые деплои заблокированы"
+    "WithinBudget": "Within budget",
+    "ThresholdReached": "Alert level reached",
+    "LimitReachedAlertOnly": "Limit reached, alert only",
+    "Throttled": "Throttled",
+    "Paused": "Paused",
+    "EnforcementPending": "Applying",
+    "DeploysBlocked": "New deploys blocked"
   },
   "usage": {
-    "egress": "Исходящий трафик",
-    "cost": "Расходы",
-    "ofLimit": "{{used}} из {{limit}}",
-    "costOfLimit": "{{used}} из {{limit}}",
-    "notPriced": "Цены не настроены, поэтому расходы равны нулю и потолок не сработает. Задайте цены на странице использования и расходов."
+    "egress": "Egress",
+    "cost": "Cost",
+    "ofLimit": "{{used}} of {{limit}}",
+    "costOfLimit": "{{used}} of {{limit}}",
+    "notPriced": "No prices are configured, so cost reads zero and its ceiling cannot fire. Set prices on the Usage and cost page."
   },
   "summary": {
-    "alerts": "Оповещения на {{levels}}",
+    "alerts": "Alerts at {{levels}}",
     "action": {
-      "none": "На 100 процентах: только оповещение, приложение продолжает работать",
-      "throttle": "На 100 процентах: каждый клиент ограничен {{rps}} запросами в секунду",
-      "pause": "На 100 процентах: приложение приостанавливается, отдаётся ответ о техработах"
+      "none": "At 100 percent: alert only, the app keeps serving",
+      "throttle": "At 100 percent: each client is limited to {{rps}} requests per second",
+      "pause": "At 100 percent: the app is paused with a maintenance response"
     },
     "guard": {
-      "alert": "Этот бюджет никогда не блокирует деплои",
-      "block_deploys": "На 100 процентах: новые деплои отклоняются до следующего месяца, повышения лимита или root-переопределения"
+      "alert": "Deploys are never blocked by this budget",
+      "block_deploys": "At 100 percent: new deploys are refused until next month, a higher limit or a root override"
     }
   },
   "actions": {
-    "edit": "Изменить бюджет",
-    "remove": "Удалить бюджет",
-    "preview": "Превью приостановки"
+    "edit": "Edit budget",
+    "remove": "Remove budget",
+    "preview": "Preview a pause"
   },
   "form": {
-    "egress": "Месячный лимит исходящего трафика (ГиБ)",
-    "egressHelp": "Байты HTTP-ответов, отданных через ingress. Оставьте пустым, чтобы не ограничивать трафик.",
-    "cost": "Месячный потолок расходов",
-    "costHelp": "Используются цены со страницы использования и расходов. Оставьте пустым, чтобы не ограничивать расходы.",
-    "thresholds": "Уровни оповещений (проценты)",
-    "thresholdsHelp": "Через запятую, от 1 до 100. По умолчанию 50, 80, 100.",
-    "action": "При достижении лимита",
-    "actionNone": "Только оповещение",
-    "actionNoneHelp": "Приложение продолжает работать.",
-    "actionThrottle": "Замедлить",
-    "actionThrottleHelp": "Ограничить каждого клиента числом запросов в секунду. Это замедляет активных клиентов, но не ограничивает полосу.",
-    "actionPause": "Приостановить",
-    "actionPauseHelp": "Отдавать ответ о техработах до следующего месяца или пока вы не повысите лимит.",
-    "rps": "Запросов в секунду на клиента",
-    "save": "Сохранить бюджет",
-    "saving": "Сохраняем",
-    "cancel": "Отмена",
-    "needLimit": "Задайте лимит исходящего трафика, потолок расходов или оба.",
-    "badNumber": "Введите число, равное нулю или больше.",
-    "badThresholds": "Используйте целые проценты от 1 до 100 через запятую."
+    "egress": "Monthly egress limit (GiB)",
+    "egressHelp": "HTTP response bytes served by ingress. Leave empty for no egress limit.",
+    "cost": "Monthly cost ceiling",
+    "costHelp": "Uses the prices on the Usage and cost page. Leave empty for no cost ceiling.",
+    "thresholds": "Alert levels (percent)",
+    "thresholdsHelp": "Comma separated, 1 to 100. Default 50, 80, 100.",
+    "action": "When the limit is reached",
+    "actionNone": "Alert only",
+    "actionNoneHelp": "The app keeps serving.",
+    "actionThrottle": "Throttle",
+    "actionThrottleHelp": "Limit each client to a number of requests per second. This slows heavy callers but is not a bandwidth cap.",
+    "actionPause": "Pause",
+    "actionPauseHelp": "Serve a maintenance response until next month or until you raise the limit.",
+    "rps": "Requests per second per client",
+    "save": "Save budget",
+    "saving": "Saving",
+    "cancel": "Cancel",
+    "needLimit": "Set an egress limit, a cost ceiling, or both.",
+    "badNumber": "Enter a number of zero or more.",
+    "badThresholds": "Use whole percents from 1 to 100, separated by commas."
   },
   "remove": {
-    "title": "Удалить этот бюджет?",
-    "description": "Приложение больше не будет ограничиваться, оповещения прекратятся.",
+    "title": "Remove this budget?",
+    "description": "The app is no longer limited or alerted on.",
     "consequences": {
-      "lift": "Действующие замедление или приостановка будут сняты.",
-      "history": "История событий сохранится."
+      "lift": "Any throttle or pause in force is lifted.",
+      "history": "The history of what happened is kept."
     },
-    "confirm": "Удалить бюджет",
-    "pending": "Удаляем"
+    "confirm": "Remove budget",
+    "pending": "Removing"
   },
   "history": {
-    "title": "История",
-    "empty": "Пока ничего не происходило. Здесь будут оповещения, замедления, приостановки и ежемесячные сбросы.",
-    "loadError": "Не удалось загрузить историю.",
+    "title": "History",
+    "empty": "Nothing has happened yet. Alerts, throttles, pauses and monthly resets are listed here.",
+    "loadError": "Could not load the history.",
     "kind": {
-      "threshold": "Достигнут порог оповещения",
-      "enforced": "Действие применено",
-      "released": "Действие снято",
-      "rollover": "Сброс месяца",
-      "configured": "Бюджет изменён",
-      "cleared": "Бюджет удалён"
+      "threshold": "Alert level reached",
+      "enforced": "Action applied",
+      "released": "Action lifted",
+      "rollover": "Month reset",
+      "configured": "Budget changed",
+      "cleared": "Budget removed"
     }
   },
   "toast": {
-    "saved": "Бюджет сохранён",
-    "removed": "Бюджет удалён",
-    "errorTitle": "Запрос бюджета не выполнен",
-    "overridden": "Деплои разрешены на короткое время"
+    "saved": "Budget saved",
+    "removed": "Budget removed",
+    "errorTitle": "Budget request failed",
+    "overridden": "Deploys allowed for a short time"
   },
   "forecast": {
-    "projected": "Прогноз к концу месяца: {{value}}",
-    "overLimit": "(выше лимита)"
+    "projected": "Projected {{value}} by month end",
+    "overLimit": "(over the limit)"
   },
   "guard": {
-    "legend": "Деплои при достижении лимита",
+    "legend": "Deploys at the limit",
     "alert": {
-      "label": "Продолжать деплоить",
-      "help": "При достижении лимита отправляется только оповещение и применяется действие выше."
+      "label": "Keep deploying",
+      "help": "Reaching the limit only alerts and applies the action above."
     },
     "block_deploys": {
-      "label": "Блокировать новые деплои",
-      "help": "Отклонять новые деплои на 100 процентах. Работающий релиз продолжает обслуживать запросы. Root-пользователь может переопределить."
+      "label": "Block new deploys",
+      "help": "Refuse new deploys at 100 percent. The running release keeps serving. A root user can override."
     },
-    "blocked": "Новые деплои этого приложения отклоняются до следующего месяца, пока не будет повышен лимит или root-пользователь не разрешит их.",
-    "overridden": "Деплои разрешены до {{time}} по переопределению: {{reason}}",
-    "override": "Разрешить деплои"
+    "blocked": "New deploys of this app are refused until next month, until the limit is raised or until a root user allows them.",
+    "overridden": "Deploys are allowed until {{time}} by an override: {{reason}}",
+    "override": "Allow deploys"
   },
   "override": {
-    "title": "Разрешить деплои на короткое время?",
-    "description": "Root-переопределение пропускает новые деплои, пока лимит остаётся достигнутым. Оно истекает само.",
-    "audited": "Ваше имя и причина записываются в историю бюджета.",
-    "expires": "Переопределение действует короткое время, затем защита снова включается.",
-    "reason": "Причина",
-    "reasonPlaceholder": "Почему этот деплой нельзя отложить",
-    "confirm": "Разрешить деплои",
-    "pending": "Разрешаем"
+    "title": "Allow deploys for a short time?",
+    "description": "A root override lets new deploys through while the limit stays reached. It expires on its own.",
+    "audited": "Your name and reason are recorded in the budget history.",
+    "expires": "The override ends after a short window, then the guard applies again.",
+    "reason": "Reason",
+    "reasonPlaceholder": "Why this deploy cannot wait",
+    "confirm": "Allow deploys",
+    "pending": "Allowing"
   },
   "preview": {
-    "title": "Что сделает приостановка",
-    "description": "Превью остановки всех приложений в области до конца месяца. Ничего не меняется.",
-    "noApps": "В области нет приложений.",
-    "replicas_one": "{{count}} реплика",
-    "replicas_few": "{{count}} реплики",
-    "replicas_many": "{{count}} реплик",
-    "replicas_other": "{{count}} реплики",
-    "saves": "экономия около {{value}}",
-    "total": "Будет остановлено реплик: {{replicas}}, экономия около {{value}} за оставшиеся дни: {{days}}.",
-    "noChanges": "Приостановленное приложение отвечает страницей обслуживания. Его контейнеры останавливаются, только если включена настройка \"Spend cap pause stops containers\" (spend.pause_stops_apps, по умолчанию выключена). Это превью ничего не меняет.",
-    "close": "Закрыть"
+    "title": "What a pause would do",
+    "description": "A preview of stopping every app in scope until the month ends. Nothing is changed.",
+    "noApps": "No apps are in scope.",
+    "saves": "saves about {{value}}",
+    "total": "{{replicas}} replicas would stop, saving about {{value}} over the remaining {{days}} days.",
+    "noChanges": "A paused app answers with a maintenance page. Its containers stop only when the \"Spend cap pause stops containers\" setting (spend.pause_stops_apps, off by default) is on. This preview changes nothing.",
+    "close": "Close",
+    "replicas_one": "{{count}} replica",
+    "replicas_few": "{{count}} replicas",
+    "replicas_many": "{{count}} replicas",
+    "replicas_other": "{{count}} replicas"
   },
   "alertRule": {
-    "name": "Оповещения о лимите расходов",
-    "create": "Оповестить меня",
-    "creating": "Создаём",
-    "created": "Правило оповещения создано. Подключите канал уведомлений, чтобы получать их."
+    "name": "Spend cap alerts",
+    "create": "Alert me",
+    "creating": "Creating",
+    "created": "Alert rule created. Attach a notification channel to receive it."
   },
   "project": {
-    "title": "Расходы",
-    "description": "Месячный потолок расходов для всех приложений проекта с прогнозом и необязательной защитой деплоев.",
+    "title": "Spend",
+    "description": "A monthly cost cap for every app in this project, with a projection and an optional deploy guard.",
     "empty": {
-      "title": "У этого проекта нет потолка расходов",
-      "body": "Задайте месячную сумму, чтобы получать оповещения по мере трат проекта и, если нужно, блокировать новые деплои при достижении лимита.",
-      "action": "Задать потолок расходов"
+      "title": "No spend cap on this project",
+      "body": "Set a monthly amount to get alerts as the project spends and, if you choose, block new deploys at the limit.",
+      "action": "Set a spend cap"
     },
     "form": {
-      "amount": "Месячная сумма ({{currency}})",
-      "save": "Сохранить потолок расходов",
-      "saving": "Сохраняем",
-      "cancel": "Отмена",
-      "badAmount": "Введите сумму больше нуля."
+      "amount": "Monthly amount ({{currency}})",
+      "save": "Save spend cap",
+      "saving": "Saving",
+      "cancel": "Cancel",
+      "badAmount": "Enter an amount above zero."
     },
-    "summary": "{{spent}} из {{limit}} в этом месяце",
+    "summary": "{{spent}} of {{limit}} this month",
     "level": {
-      "over": "Выше лимита",
-      "warn": "Достигнут порог оповещения",
-      "forecast": "Идёт к превышению",
-      "ok": "В пределах бюджета"
+      "over": "Over the limit",
+      "warn": "Alert level reached",
+      "forecast": "Heading over",
+      "ok": "Within budget"
     },
-    "edit": "Изменить",
-    "remove": "Удалить",
-    "saved": "Потолок расходов сохранён",
-    "removed": "Потолок расходов удалён",
-    "loadError": "Не удалось загрузить потолок расходов проекта.",
-    "resets": "Сброс {{date}}"
+    "edit": "Edit",
+    "remove": "Remove",
+    "saved": "Spend cap saved",
+    "removed": "Spend cap removed",
+    "loadError": "Could not load the project spend cap.",
+    "resets": "Resets {{date}}"
   }
 }

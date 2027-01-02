@@ -1,29 +1,29 @@
 {
   "skippedBackup": {
-    "title": "计划备份未执行",
-    "now": "立即备份",
-    "started": "备份已开始"
+    "title": "Scheduled backup was not attempted",
+    "now": "Back up now",
+    "started": "Backup started"
   },
   "reveal": {
-    "show": "显示密码",
-    "hide": "隐藏密码",
-    "hint": "密码显示期间，复制的内容会包含密码。30 秒后自动隐藏。",
-    "failed": "无法显示密码"
+    "show": "Show password",
+    "hide": "Hide password",
+    "hint": "The copied strings include the password while it is shown. It hides after 30 seconds.",
+    "failed": "Could not show the password"
   },
   "row": {
-    "logs": "日志",
-    "backups": "备份与恢复",
-    "connectApp": "连接到应用"
+    "logs": "Logs",
+    "backups": "Backups and restore",
+    "connectApp": "Connect to an app"
   },
   "backup": {
-    "failed": "上次备份失败",
-    "done": "已备份",
-    "none": "尚无备份"
+    "failed": "Last backup failed",
+    "done": "Backed up",
+    "none": "No backup yet"
   },
   "header": {
-    "dataSize": "数据大小",
-    "logs": "日志",
-    "lastFailed": "上次尝试失败",
-    "openBackups": "打开备份"
+    "dataSize": "Data size",
+    "logs": "Logs",
+    "lastFailed": "Last attempt failed",
+    "openBackups": "Open backups"
   }
 }

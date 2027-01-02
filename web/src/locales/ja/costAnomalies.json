@@ -1,13 +1,13 @@
 {
-  "title": "コストの異常",
-  "rule": "1 日のコストが通常の {{multiplier}} 倍以上で、かつ {{amount}} を超えると検出されます。通常とは直前 {{days}} 日間の中央値です。",
-  "chart": "通常のコストと比べた異常な日次コスト",
-  "error": "コストの異常を読み込めませんでした: {{message}}",
-  "total": "すべてのアプリ",
-  "app": "アプリ",
-  "day": "日付",
-  "amount": "コスト",
-  "baseline": "通常",
-  "driver": "主な要因",
-  "self": "そのアプリ自身"
+  "title": "Cost anomalies",
+  "rule": "Flagged when a day costs at least {{multiplier}} times its usual and more than {{amount}}. Usual is the median of the previous {{days}} days.",
+  "chart": "Anomalous daily cost against the usual cost",
+  "error": "Could not load cost anomalies: {{message}}",
+  "total": "All apps",
+  "app": "App",
+  "day": "Day",
+  "amount": "Cost",
+  "baseline": "Usual",
+  "driver": "Top driver",
+  "self": "Itself"
 }

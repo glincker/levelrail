@@ -1,11 +1,11 @@
 {
-  "title": "启动顺序",
-  "description": "重启后，此应用会等待这些依赖就绪，最多等待 {{seconds}} 秒，然后照常启动。",
-  "empty": "还没有其他应用或数据库。",
+  "title": "Start after",
+  "description": "After a reboot or restart this app waits until these are ready, for up to {{seconds}} seconds, then starts anyway.",
+  "empty": "No other apps or databases yet.",
   "state": {
-    "stopped": "已停止",
-    "missing": "缺失"
+    "stopped": "stopped",
+    "missing": "missing"
   },
-  "saved": "启动顺序已保存",
-  "failed": "更改启动顺序失败"
+  "saved": "Start order saved",
+  "failed": "Start order change failed"
 }

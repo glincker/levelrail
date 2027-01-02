@@ -1,34 +1,34 @@
 {
   "start": {
-    "button": "Запустить",
-    "label": "Запустить {{name}}",
-    "started": "Запуск запрошен"
+    "button": "Start",
+    "label": "Start {{name}}",
+    "started": "Start requested"
   },
   "deploy": {
-    "button": "Развернуть сейчас",
-    "label": "Развернуть {{name}} сейчас",
-    "started": "Развертывание запущено",
-    "confirmTitle": "Развернуть {{name}} сейчас?",
-    "confirmBody": "Будет выпущен {{image}}, образ из пропущенного расписания."
+    "button": "Deploy now",
+    "label": "Deploy {{name}} now",
+    "started": "Deploy started",
+    "confirmTitle": "Deploy {{name}} now?",
+    "confirmBody": "Ships {{image}}, the image the schedule missed."
   },
   "open": {
-    "restore": "Открыть восстановление",
-    "move": "Открыть приложение",
-    "drive": "Открыть копии",
-    "address": "Открыть homelab",
-    "approval": "Открыть проекты",
-    "tokens": "Открыть токены",
+    "restore": "Open restore",
+    "move": "Open app",
+    "drive": "Open backups",
+    "address": "Open homelab",
+    "approval": "Open projects",
+    "tokens": "Open tokens",
     "label": "{{action}}: {{name}}",
-    "smoke": "Открыть проверки",
-    "stack": "Открыть ревизию",
-    "publishLock": "Проверить блокировку публикации",
-    "reboot": "Открыть сервер",
-    "security": "Открыть безопасность",
-    "repo": "Открыть источник",
-    "target": "Открыть хранилища копий",
-    "disk": "Расширить диск",
-    "scale": "Открыть масштабирование",
-    "promote": "Открыть приложение",
-    "mail": "Открыть почту"
+    "smoke": "Read checks",
+    "stack": "Open revision",
+    "publishLock": "Review publish lock",
+    "reboot": "Open server",
+    "security": "Open security",
+    "repo": "Open source",
+    "target": "Open backup targets",
+    "disk": "Grow disk",
+    "scale": "Open scaling",
+    "promote": "Open app",
+    "mail": "Open mail"
   }
 }

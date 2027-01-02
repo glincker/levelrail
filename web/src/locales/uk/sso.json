@@ -1,0 +1,433 @@
+{
+  "page": {
+    "eyebrow": "Security",
+    "title": "Single sign-on",
+    "description": "Let people sign in through your identity provider with SAML 2.0, map directory groups to roles, and decide whether local passwords still work.",
+    "addConnection": "Add SAML connection",
+    "setupBanner": {
+      "title": "Finish setup first",
+      "masterKey": "SAML needs the control plane master key to keep its signing key. Configure the master key, then come back.",
+      "baseUrl": "SAML needs an https dashboard URL, because identity providers post sign-in responses to it. Set one under Settings, General."
+    },
+    "connectedCount_one": "{{count}} connection on",
+    "connectedCount_few": "{{count}} connections on",
+    "connectedCount_many": "{{count}} connections on",
+    "connectedCount_other": "{{count}} connections on"
+  },
+  "list": {
+    "title": "SAML connections",
+    "description": "Each connection trusts one identity provider. Enabled connections show a button on the sign-in page.",
+    "emptyTitle": "No SAML connection yet",
+    "emptyBody": "Add one for Okta, Entra ID, Keycloak or any SAML 2.0 identity provider.",
+    "configure": "Configure",
+    "state": {
+      "enabled": "Enabled",
+      "disabled": "Off",
+      "incomplete": "Needs IdP details"
+    },
+    "jit": "Creates accounts",
+    "certExpires": "Certificate expires {{date}}"
+  },
+  "form": {
+    "newTitle": "New SAML connection",
+    "editTitle": "Configure {{name}}",
+    "sheetDescription": "Give these service provider values to your identity provider, then import its metadata.",
+    "name": "Display name",
+    "nameHelp": "Shown on the sign-in button, for example the company or IdP name.",
+    "enabled": "Show on the sign-in page",
+    "sp": {
+      "title": "Service provider details",
+      "description": "Copy these into the SAML app you create at your identity provider.",
+      "entityId": "Entity ID (audience)",
+      "acsUrl": "Assertion consumer service URL",
+      "metadataUrl": "Metadata URL",
+      "saveFirst": "Save the connection to get its URLs.",
+      "copy": "Copy {{label}}"
+    },
+    "import": {
+      "title": "Import IdP metadata",
+      "description": "Paste the metadata URL or XML from your identity provider. This fills the entity ID, sign-in URL and signing certificate, taking the newest one valid today when the metadata lists several.",
+      "url": "Metadata URL",
+      "xml": "Metadata XML",
+      "button": "Import metadata",
+      "done": "Metadata imported. Review and enable the connection."
+    },
+    "idp": {
+      "title": "Identity provider",
+      "description": "Filled by the import, or enter them by hand. Responses must be signed by this certificate.",
+      "entityId": "IdP entity ID (issuer)",
+      "ssoUrl": "IdP sign-in URL",
+      "certificates": "Signing certificate (PEM)",
+      "certificatesHelp": "One certificate. When the identity provider rotates its key, paste or import the new certificate at the switch."
+    },
+    "access": {
+      "title": "Accounts and roles",
+      "description": "Decide who may sign in and which role they get.",
+      "jit": "Create accounts on first sign-in",
+      "jitHelp": "Off: only people who already have an account here can sign in.",
+      "syncRoles": "Apply the mapped role on every sign-in",
+      "syncRolesHelp": "Group changes at the identity provider take effect at the next sign-in. People in no mapped group get the default role, or are refused without one.",
+      "defaultRole": "Default role",
+      "defaultRoleNone": "None: refuse people in no mapped group",
+      "domains": "Allowed email domains",
+      "domainsHelp": "Required. Comma separated, for example example.com. Only these domains can sign in, which keeps outside accounts from matching yours."
+    },
+    "attributes": {
+      "title": "Attribute names",
+      "description": "Leave empty to use the common Okta, Entra ID and Keycloak names.",
+      "email": "Email attribute",
+      "name": "Display name attribute",
+      "groups": "Groups attribute"
+    },
+    "save": "Save connection",
+    "saved": "Connection saved",
+    "delete": "Delete connection",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "People linked through this connection keep their accounts but can no longer sign in with it.",
+    "deleted": "Connection deleted"
+  },
+  "mappings": {
+    "team": "Teams",
+    "teamAdd": "Add team",
+    "teamNone": "No teams",
+    "title": "Group to role mappings",
+    "description": "When someone signs in, or a directory group changes, the highest priority matching group decides their role. Group names match case-insensitively.",
+    "group": "Group name",
+    "role": "Role",
+    "priority": "Priority",
+    "add": "Add mapping",
+    "remove": "Remove mapping for {{group}}",
+    "empty": "No mappings. Everyone gets the connection's default role.",
+    "save": "Save mappings",
+    "saved": "Mappings saved"
+  },
+  "enforce": {
+    "locked": {
+      "title": "Single sign-on was not turned on",
+      "next": "These accounts have no linked identity and would be locked out. Each one signs in and links a provider under Account settings, or, if it has no other way to sign in, you bind its NameID here. You can also disable it.",
+      "done": "Every listed account is now bound. Turn the switch on again.",
+      "bind": "Bind NameID",
+      "bindLabel": "Bind NameID for {{email}}",
+      "bound": "NameID bound for {{email}}",
+      "modalTitle": "Bind SAML NameID",
+      "connection": "SAML connection",
+      "nameId": "NameID",
+      "nameIdHelp": "Exactly as your identity provider sends it. Only accounts with no other way to sign in can be bound.",
+      "cancel": "Cancel"
+    },
+    "title": "Require single sign-on",
+    "description": "Refuse password, passkey and email code sign-in for everyone except root users.",
+    "label": "Require SSO for non-root users",
+    "breakGlass": "Root users keep their password as the break-glass path, and recover-admin on the host still resets it. See the emergency access docs.",
+    "on": "Single sign-on is now required",
+    "off": "Local sign-in is allowed again"
+  },
+  "spCert": {
+    "title": "Service provider certificate",
+    "description": "Generated on first use. Some identity providers ask for it to verify signed requests or encrypt assertions.",
+    "none": "Not available until the control plane master key is configured."
+  },
+  "scim": {
+    "title": "Directory sync (SCIM)",
+    "description": "Let your identity provider create, update and deactivate accounts and groups. Deactivating someone there ends their sessions here at once.",
+    "baseUrl": "SCIM base URL",
+    "defaultRole": "Role for new directory users",
+    "defaultRoleHelp": "Used when no group mapping matches. With group mappings, directory group changes update roles right away.",
+    "roleSaved": "Directory default role saved",
+    "tokens": "Tokens",
+    "tokenName": "Token name",
+    "tokenNamePlaceholder": "okta-provisioning",
+    "create": "Create token",
+    "empty": "No SCIM token yet. Create one and paste it into your identity provider.",
+    "rotate": "Rotate",
+    "revoke": "Revoke",
+    "revoked": "Revoked",
+    "neverUsed": "Never used",
+    "lastUsed": "Last used {{date}}",
+    "revokeTitle": "Revoke {{name}}?",
+    "revokeBody": "Provisioning with this token stops immediately.",
+    "revokedToast": "Token revoked",
+    "shownOnceTitle": "Copy the token now",
+    "shownOnceBody": "It is shown once and stored only as a hash. Paste it into the SCIM settings of your identity provider.",
+    "done": "Done"
+  },
+  "policy": {
+    "form": {
+      "start": "Start from a profile",
+      "about": "About {{name}}",
+      "custom": "Custom",
+      "amount": "{{name}}: amount",
+      "unit": "{{name}}: unit",
+      "units": {
+        "minutes": "minutes",
+        "hours": "hours",
+        "days": "days"
+      },
+      "off": "Off",
+      "range": "Choose between {{min}} and {{max}}.",
+      "rangeOrOff": "Choose between {{min}} and {{max}}, or {{off}}.",
+      "idleInfo": "Signs someone out when they stop using the dashboard for this long.",
+      "lifetimeInfo": "Ends every session this long after sign-in, even while it is in use.",
+      "sessionsInfo": "How many browsers and devices one person can be signed in on at once.",
+      "noLimit": "No limit",
+      "limit": "Limit",
+      "evict": "Oldest signs out",
+      "reject": "Refuse new",
+      "networksInfo": "Only these addresses can use the dashboard and API tokens. Remove all of them to allow any address.",
+      "anyNetwork": "Any address can connect.",
+      "addMine": "Add my address ({{address}})",
+      "addPrivate": "Add private network {{network}}",
+      "add": "Add",
+      "networkInvalid": "Enter one IP address or a range such as 203.0.113.0/24.",
+      "lockout": "Your address {{address}} is not in this list. If you are in this team, saving would lock you out, so add it first.",
+      "mfaImpact": "{{missing}} of {{total}} members would be asked to set up a second factor.",
+      "mfaAllReady": "Every member already has a second factor.",
+      "fixFirst": "Fix the marked value to save.",
+      "instanceWins": "The limits for everyone are shorter, so they apply."
+    },
+    "profile": {
+      "relaxed": "Relaxed",
+      "balanced": "Balanced",
+      "strict": "Strict",
+      "recommended": "Recommended",
+      "teamRelaxed": "Sign in about once a month.",
+      "teamBalanced": "Sign in once a week, up to 5 devices.",
+      "teamStrict": "Sign in every workday, with a second factor.",
+      "instanceRelaxed": "A week at a time, or 90 days when kept signed in.",
+      "instanceBalanced": "A day at a time, or 30 days when kept signed in.",
+      "instanceStrict": "One workday, ends after 30 minutes idle, 3 devices at most."
+    },
+    "sentence": {
+      "you": {
+        "both": "You will be signed out after {{idle}} without activity, or {{lifetime}} after sign-in.",
+        "idle": "You will be signed out after {{idle}} without activity.",
+        "lifetime": "You will be signed out {{lifetime}} after sign-in.",
+        "none": "No session rule applies to you."
+      },
+      "people": {
+        "both": "People are signed out after {{idle}} without activity, or {{lifetime}} after sign-in.",
+        "idle": "People are signed out after {{idle}} without activity.",
+        "lifetime": "People are signed out {{lifetime}} after sign-in.",
+        "none": "This policy sets no time limit."
+      },
+      "sessions": "Sessions per person: {{max}}.",
+      "mfa": "A second factor is required.",
+      "networks": "Only from {{list}}.",
+      "remember": "Keep me signed in lasts {{days}}.",
+      "rememberIdle": "A kept session ends after {{idle}} without use."
+    },
+    "instance": {
+      "title": "Limits for everyone",
+      "lifetime": "Stay signed in for",
+      "lifetimeInfo": "The longest a session lasts after sign-in, however active. A shorter value also ends sessions that are already older. Team policies can only make it shorter.",
+      "idleInfo": "Signs someone out when they stop using the dashboard for this long. Team policies can only make it shorter.",
+      "remember": "Remember this device",
+      "rememberInfo": "Adds a Keep me signed in checkbox to the sign-in page. A session signed in with it lasts this long and uses its own idle limit.",
+      "rememberShort": "This must be longer than Stay signed in for.",
+      "notice": "Warn before sign-out",
+      "noticeInfo": "How early the dashboard shows a warning, so people can stay signed in or save their work.",
+      "save": "Save limits",
+      "saved": "Session limits saved",
+      "unavailable": "This server cannot change these limits yet. Update it to use them.",
+      "confirmTitle": "Save these limits?",
+      "confirm": "Save anyway",
+      "reasonWeakens": "Sessions can last longer than now, so a lost device stays signed in for longer.",
+      "reasonEnds": "Live sessions that end right away: {{sessions}}.",
+      "reasonOwn": "Your own session is one of them: you will have to sign in again.",
+      "question": "How long should people stay signed in?",
+      "details": "Details",
+      "rememberIdle": "Idle limit when kept signed in",
+      "rememberIdleInfo": "Signs a kept session out after this long without use. Team policies can only make it shorter."
+    },
+    "signOut": {
+      "title": "Sign out now",
+      "summary": "End your other sessions, or everyone's",
+      "others": "Your other sessions",
+      "othersHint": "Signs you out everywhere except in this browser.",
+      "othersAction": "Sign out others",
+      "othersTitle": "Sign out your other sessions?",
+      "everyone": "Everyone",
+      "everyoneHint": "Live now: {{sessions}} sessions, people: {{people}}.",
+      "everyoneAction": "Sign out everyone",
+      "everyoneTitle": "Sign out everyone?",
+      "everyoneKeeps": "API tokens and CI keep working. People sign in again as usual.",
+      "includeMe": "Sign me out too",
+      "done": "Sessions ended: {{sessions}}",
+      "partial": "Some sessions could not be ended ({{failed}}). Try again."
+    },
+    "hero": {
+      "yours": "Your session",
+      "stats": "Session facts",
+      "live": "Live sessions",
+      "address": "Your address",
+      "remembered": "This device is remembered."
+    },
+    "expiry": {
+      "idle": "You will be signed out at {{at}} because of inactivity.",
+      "final": "Your session reaches its maximum length at {{at}}. Save your work, then sign in again.",
+      "stay": "Stay signed in",
+      "again": "Sign in again"
+    },
+    "eyebrow": "Security",
+    "title": "Session policy",
+    "description": "How long a session stays on for everyone, and stricter rules per team. People in several teams get the strictest combination.",
+    "recoveryTitle": "Locked out?",
+    "recoveryBody": "On the host, run levelrail access-policy-reset --yes to remove every session policy, then sign in again. Saving a policy that would block your own address is refused.",
+    "noPolicy": "No policy",
+    "edit": "Edit policy",
+    "idle": "Idle timeout",
+    "maxAge": "Maximum session age",
+    "maxSessions": "Concurrent sessions per person",
+    "onLimit": "When the cap is reached",
+    "allowlist": "Allowed networks",
+    "requireMfa": "Require two-factor sign-in",
+    "requireMfaHelp": "People without an authenticator app or passkey can only enroll one until they do. SAML sign-ins count, since the identity provider handles MFA.",
+    "save": "Save policy",
+    "saved": "Session policy saved",
+    "clear": "Remove policy",
+    "clearTitle": "Remove this team’s session policy?",
+    "clearBody": "Its members fall back to the limits for everyone.",
+    "cleared": "Session policy removed",
+    "sheetTitle": "Session policy for {{team}}",
+    "summaryIdle": "idle {{value}}",
+    "summaryMaxAge": "max {{value}}",
+    "summaryMfa": "MFA required",
+    "summarySessionsEvict_one": "{{count}} session, oldest ends",
+    "summarySessionsEvict_few": "{{count}} sessions, oldest end",
+    "summarySessionsEvict_many": "{{count}} sessions, oldest end",
+    "summarySessionsEvict_other": "{{count}} sessions, oldest end",
+    "summarySessionsReject_one": "{{count}} session, then refuse",
+    "summarySessionsReject_few": "{{count}} sessions, then refuse",
+    "summarySessionsReject_many": "{{count}} sessions, then refuse",
+    "summarySessionsReject_other": "{{count}} sessions, then refuse",
+    "summaryAllow_one": "{{count}} network",
+    "summaryAllow_few": "{{count}} networks",
+    "summaryAllow_many": "{{count}} networks",
+    "summaryAllow_other": "{{count}} networks"
+  },
+  "oidc": {
+    "title": "OAuth and OIDC sign-in",
+    "description": "The same controls as SAML for the providers you enabled under Settings, OAuth sign-in: which groups earn which role, whether a first sign-in creates an account, and which email domains may sign in.",
+    "emptyTitle": "No OAuth or OIDC provider yet",
+    "emptyBody": "Enable a provider under Settings, OAuth sign-in. It shows up here with its sign-in policy.",
+    "syncBadge": "Syncs roles",
+    "state": {
+      "enabled": "Enabled",
+      "off": "Off"
+    },
+    "form": {
+      "title": "Sign-in policy for {{name}}",
+      "sheetDescription": "Group to role mappings are shared with SAML and directory sync: edit them in the mappings card on this page.",
+      "access": {
+        "title": "Access",
+        "description": "Least privilege by default: unknown people are refused, and nobody gets more than the role you pick here."
+      },
+      "jit": "Create an account on first sign-in",
+      "jitHelp": "Off: someone with no account here is refused unless you invited them first. On: the first sign-in creates an account with the mapped role, or the default role.",
+      "syncRoles": "Reapply the mapped role on every sign-in",
+      "syncRolesHelp": "Off: a role is only set when the account is created. On: it follows the groups at each sign-in, and downgrades are written to the audit log. Root users are never changed.",
+      "defaultRole": "Default role",
+      "defaultRoleHelp": "For people none of the mappings match. A role that holds root is never offered: a sign-in claim cannot grant it.",
+      "domains": "Allowed email domains",
+      "domainsHelp": "Comma separated, for example example.com. Only these domains can sign in, and the sign-in page sends them to this provider. Empty allows any domain and turns routing off.",
+      "groups": {
+        "title": "Groups",
+        "description": "Where this provider says which groups a person is in.",
+        "unsupported": "This provider sends no verified ID token to read groups from, so everyone gets the default role. Use the generic OpenID Connect provider with your identity provider to map groups."
+      },
+      "groupsClaim": "Groups claim",
+      "groupsClaimHelp": "The ID token claim that lists group names, for example groups, roles or realm_access.roles. Only the signed ID token is read.",
+      "save": "Save policy",
+      "saved": "Sign-in policy saved"
+    },
+    "test": {
+      "button": "Test login",
+      "hint": "A test login signs you in at the provider and shows what a sign-in would do. It creates no account, role or session. Save your changes first.",
+      "allowed": "This sign-in would be allowed",
+      "refused": "This sign-in would be refused",
+      "groups": "Groups",
+      "noGroups": "none",
+      "role": "Role",
+      "source": {
+        "mapping": "from a group mapping",
+        "default": "the default role"
+      },
+      "account": "Account",
+      "accountState": {
+        "linked": "already linked",
+        "existing_by_email": "existing account matched by email",
+        "new_account": "a new account would be created",
+        "not_provisioned": "none, and account creation is off"
+      },
+      "issue": {
+        "email_in_use": "An account with this email already exists. Sign-in never connects to it by email: the person signs in the usual way and links this provider in their account settings.",
+        "no_groups_claim": "The ID token has no \"{{claim}}\" claim, so everyone gets the default role. Add a groups claim to the ID token at your identity provider.",
+        "wrong_claim_name": "The ID token has no \"{{claim}}\" claim, but it carries a list called \"{{value}}\".",
+        "email_unverified": "The provider did not mark this email as verified, so sign-in is refused. Verify the address at the provider.",
+        "domain_not_allowed": "This email domain is not in the allowed list.",
+        "not_provisioned": "No account exists for this person and account creation is off.",
+        "role_grants_root": "The role this sign-in would get holds root, or no longer exists. A claim can never grant root.",
+        "no_email": "The provider sent no email address."
+      },
+      "fix": {
+        "set_groups_claim": "Use {{value}} as the groups claim",
+        "add_domain": "Allow {{value}}",
+        "enable_jit": "Turn on account creation"
+      },
+      "fixManual": "Fix at the identity provider",
+      "fixed": "Policy updated. Run the test again.",
+      "failedTitle": "The test login did not finish",
+      "failedBody": "The provider or the redirect failed (code {{code}}). Check the client ID, client secret and redirect URL, then try again.",
+      "nothingCreated": "Nothing was created: no account, role or session."
+    }
+  },
+  "saml": {
+    "test": {
+      "button": "Test sign-in",
+      "hint": "Opens the real sign-in at your identity provider and shows what it sent and what a sign-in would do. It creates no account, role or session. Save your changes first.",
+      "allowed": "This sign-in would be allowed",
+      "refused": "This sign-in would be refused",
+      "email": "Email",
+      "none": "none",
+      "fixed": "Connection updated. Run the test again.",
+      "fixManual": "Fix at the identity provider",
+      "failureCode": "Code: {{code}}",
+      "issue": {
+        "email_in_use": "An account with this email already exists. SAML sign-in never connects to it by email: the person links it in their account settings, or an administrator binds the NameID for an account with no other way to sign in.",
+        "no_groups_claim": "The response carries no \"{{attribute}}\" attribute, so everyone gets the default role. Add a group attribute statement at your identity provider and set its name as the groups attribute.",
+        "domain_not_allowed": "This email domain is not claimed by the connection.",
+        "not_provisioned": "No account exists for this person and account creation is off.",
+        "role_grants_root": "The role this sign-in would get holds root, or no longer exists. A claim can never grant root.",
+        "no_email": "The response carried no email address. Check the email attribute name and the NameID format.",
+        "wrong_claim_name": "The response carries no \"{{attribute}}\" attribute. Check the groups attribute name against what the identity provider sends.",
+        "email_unverified": "The identity provider did not vouch for this email address."
+      },
+      "failure": {
+        "clock_skew": {
+          "title": "Clock skew",
+          "step": "The assertion was outside its validity window. Check that the clocks of this server and the identity provider agree within three minutes (NTP), then try again."
+        },
+        "audience_mismatch": {
+          "title": "Audience mismatch",
+          "step": "The identity provider addressed another service provider. Set its audience (entity ID) to {{entityId}} and its ACS URL to {{acs}}."
+        },
+        "signature_invalid": {
+          "title": "Signature invalid",
+          "step": "The assertion is not signed by the certificate on file. Import the identity provider metadata again, and make sure it signs the assertion, not only the response."
+        },
+        "request_mismatch": {
+          "title": "Response does not match the request",
+          "step": "The response answered another request or destination. Start the test again from this page, and check the ACS URL {{acs}} at the identity provider."
+        },
+        "response_invalid": {
+          "title": "Response refused",
+          "step": "The response could not be verified. Check the identity provider logs, then import its metadata again."
+        },
+        "saml_unavailable": {
+          "title": "Sign-in is not available",
+          "step": "SAML needs an https dashboard URL and the control plane master key. Fix both under Settings, General, then try again."
+        }
+      }
+    }
+  }
+}

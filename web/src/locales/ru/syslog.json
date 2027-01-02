@@ -1,10 +1,10 @@
 {
-  "title": "Приём syslog",
-  "description": "Журналы маршрутизаторов, NAS и других устройств локальной сети.",
-  "keywords": "syslog роутер nas журналы",
-  "on": "Принимает",
-  "off": "Выключено",
-  "counts": "Получено строк: {{received}}, от запрещённых источников: {{refused}}, сверх лимита: {{limited}}",
-  "search": "Поиск по журналам устройств",
-  "show": "Показать последний час"
+  "title": "Syslog receiver",
+  "description": "Logs from routers, NAS boxes and other LAN devices.",
+  "keywords": "syslog router nas logs",
+  "on": "Listening",
+  "off": "Off",
+  "counts": "{{received}} lines received, {{refused}} from sources not allowed, {{limited}} over the rate limit",
+  "search": "Search device logs",
+  "show": "Show last hour"
 }

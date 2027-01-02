@@ -1,79 +1,79 @@
 {
-  "service": "サービス",
-  "title": "{{service}}のランタイムオプション",
-  "description": "このサービスで設定できるコンテナのオプションです。追加のケーパビリティやデバイスなど、それ以外はすべて対象外です。",
+  "service": "Service",
+  "title": "Runtime options for {{service}}",
+  "description": "Container options this service may set. Everything else, such as extra capabilities or devices, stays out of reach.",
   "tmpfs": {
-    "label": "Tmpfsマウント",
-    "hint": "1行に1つ、/path:size=64m の形式。最大{{max}}個。"
+    "label": "Tmpfs mounts",
+    "hint": "One per line, /path:size=64m. Up to {{max}}."
   },
   "ulimits": {
-    "label": "Ulimit",
-    "hint": "1行に1つ、name=soft:hard の形式。{{names}}のうち最大{{max}}個。"
+    "label": "Ulimits",
+    "hint": "One per line, name=soft:hard. Up to {{max}} of {{names}}."
   },
   "extraHosts": {
-    "label": "追加ホスト",
-    "hint": "1行に1つ、hostname:ip の形式。最大{{max}}個。"
+    "label": "Extra hosts",
+    "hint": "One per line, hostname:ip. Up to {{max}}."
   },
   "dns": {
-    "label": "DNSサーバー",
-    "hint": "1行に1つのIP。最大{{max}}個。"
+    "label": "DNS servers",
+    "hint": "One IP per line. Up to {{max}}."
   },
   "sysctls": {
-    "label": "Sysctl",
-    "hint": "1行に1つ、key=value の形式。許可: {{names}}。"
+    "label": "Sysctls",
+    "hint": "One per line, key=value. Allowed: {{names}}."
   },
   "stopTimeout": {
-    "label": "停止タイムアウト (秒)",
-    "hint": "最大{{max}}。"
+    "label": "Stop timeout (s)",
+    "hint": "Up to {{max}}."
   },
   "pids": {
-    "label": "プロセス数の上限",
-    "hint": "最大{{max}}。"
+    "label": "Process limit",
+    "hint": "Up to {{max}}."
   },
   "init": {
-    "label": "Initプロセス",
-    "hint": "PID 1として最小限のinitを実行します。"
-  },
-  "badUlimit": "各行は name=soft または name=soft:hard の形式にしてください。",
-  "badSysctl": "各行は key=value の形式にしてください。",
-  "save": "保存",
-  "saving": "保存中",
-  "saved": "ランタイムオプションを保存しました",
-  "recreates": "保存するとコンテナが再作成されます。",
-  "readOnly": "ランタイムオプションを変更するには、機密情報の書き込み権限が必要です。",
-  "overlap": {
-    "label": "再デプロイ中",
-    "default": "インスタンスの既定に従う",
-    "stop": "古いコンテナを先に停止する(データベースでも安全、短い停止あり)",
-    "keep": "新しいものが準備できるまで古いものを動かし続ける(停止なし)",
-    "instanceDefault": "インスタンスの既定: {{value}}",
-    "stopShort": "先に停止",
-    "keepShort": "動かし続ける",
-    "hint": "次のデプロイから適用されます。書き込み可能なボリュームを持つ単一コピーにのみ影響します。",
-    "warning": "データを共有できるアプリ専用です。データベースやメッセージブローカーには使わないでください。1つのボリュームに2つのコピーが書き込むと破損することがあります。"
-  },
-  "cpuShares": {
-    "hint": "相対的な重み (2 から 1024)。",
-    "label": "CPU シェア"
-  },
-  "localOnly": "停止シグナル、TTY、ログ、メモリ予約、CPU シェアはコントロールプレーンのサーバーにのみ適用されます。",
-  "logging": {
-    "defaultDriver": "デフォルトのドライバー",
-    "hint": "ログドライバーのローテーション。",
-    "label": "コンテナーログ",
-    "maxFiles": "最大ファイル数",
-    "maxSize": "最大サイズ"
-  },
-  "memory": {
-    "hint": "128m などのソフトな最小値。",
-    "label": "メモリ予約"
+    "label": "Init process",
+    "hint": "Run a minimal init as PID 1."
   },
   "stopSignal": {
-    "hint": "SIGINT など。空欄の場合はイメージのデフォルトを使用します。",
-    "label": "停止シグナル"
+    "label": "Stop signal",
+    "hint": "Such as SIGINT. Empty uses the image default."
+  },
+  "memory": {
+    "label": "Memory reservation",
+    "hint": "A soft minimum such as 128m."
+  },
+  "cpuShares": {
+    "label": "CPU shares",
+    "hint": "Relative weight, 2 to 1024."
+  },
+  "logging": {
+    "label": "Container logs",
+    "hint": "Rotation for the log driver.",
+    "defaultDriver": "Default driver",
+    "maxSize": "Max size",
+    "maxFiles": "Max files"
   },
   "tty": {
-    "label": "ターミナルを割り当てる (TTY)"
+    "label": "Allocate a terminal (TTY)"
   },
-  "notApplied": "このアプリは別のサーバーで動作しており、次のオプションはまだ送られません: {{keys}}。"
+  "localOnly": "Stop signal, TTY, logs, memory reservation and CPU shares apply on the control plane server only.",
+  "badUlimit": "Use name=soft or name=soft:hard on each line.",
+  "badSysctl": "Use key=value on each line.",
+  "save": "Save",
+  "saving": "Saving",
+  "saved": "Runtime options saved",
+  "recreates": "Saving recreates the container.",
+  "readOnly": "You need the sensitive write ability to change runtime options.",
+  "overlap": {
+    "label": "During a redeploy",
+    "default": "Follow the instance default",
+    "stop": "Stop the old container first (safe for databases, short gap)",
+    "keep": "Keep the old one running until the new one is ready (no gap)",
+    "instanceDefault": "instance default: {{value}}",
+    "stopShort": "stop first",
+    "keepShort": "keep running",
+    "hint": "Applies from the next deploy. It only matters for a single copy with a writable volume.",
+    "warning": "Only for apps that can share their data. Never use this for a database or message broker: two copies writing to one volume can corrupt it."
+  },
+  "notApplied": "This app runs on another server, which does not receive these options yet: {{keys}}."
 }

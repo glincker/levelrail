@@ -1,134 +1,134 @@
 {
   "title": "Hetzner",
-  "description": "Conecte um projeto Hetzner Cloud para ver servidores, firewalls, volumes e IPs e alterá-los com um plano mostrado antes.",
-  "rootOnly": "Só o proprietário pode usar este hub.",
-  "unavailableTitle": "O Hetzner não está configurado neste servidor",
-  "unavailableBody": "O hub do Hetzner não está configurado aqui, não há nada para conectar.",
-  "error": "Não foi possível carregar o Hetzner",
-  "checked": "Verificado {{when}}",
-  "recheck": "Verificar de novo",
-  "rechecking": "Verificando",
-  "limited": "Este token não consegue ler: {{kinds}}.",
-  "kinds": "Tipos de recurso",
+  "description": "Connect a Hetzner Cloud project to see its servers, firewalls, volumes and IPs, and change them with a plan shown first.",
+  "rootOnly": "Only the owner can use this hub.",
+  "unavailableTitle": "Hetzner is not set up on this server",
+  "unavailableBody": "The Hetzner hub is not configured here, so there is nothing to connect.",
+  "error": "Hetzner could not be loaded",
+  "checked": "Checked {{when}}",
+  "recheck": "Recheck",
+  "rechecking": "Checking",
+  "limited": "This token cannot read: {{kinds}}.",
+  "kinds": "Resource kinds",
   "status": {
-    "active": "Ativo",
-    "limited": "Limitado",
-    "invalid": "Inválido",
-    "notConnected": "Não conectado"
+    "active": "Active",
+    "limited": "Limited",
+    "invalid": "Invalid",
+    "notConnected": "Not connected"
   },
   "disconnect": {
-    "action": "Desconectar",
-    "title": "Desconectar o Hetzner",
-    "body": "O token guardado é removido. Seus servidores e firewalls na Hetzner não são alterados.",
-    "confirm": "Desconectar"
+    "action": "Disconnect",
+    "title": "Disconnect Hetzner",
+    "body": "The stored token is removed. Your servers and firewalls at Hetzner are not touched.",
+    "confirm": "Disconnect"
   },
   "connect": {
-    "tokenLabel": "Token de API",
-    "tokenPlaceholder": "Cole um token de API do projeto",
-    "submit": "Conectar",
-    "connecting": "Conectando",
-    "scopeHint": "A permissão {{scope}} basta para navegar. Alterações precisam de leitura e escrita.",
-    "createToken": "Criar um token",
-    "narrowerConfirm": "Substituir mesmo assim"
+    "tokenLabel": "API token",
+    "tokenPlaceholder": "Paste a project API token",
+    "submit": "Connect",
+    "connecting": "Connecting",
+    "scopeHint": "The {{scope}} permission is enough to browse. Writes need Read and Write.",
+    "createToken": "Create a token",
+    "narrowerConfirm": "Replace anyway"
   },
   "kind": {
-    "servers": "Servidores",
+    "servers": "Servers",
     "firewalls": "Firewalls",
     "volumes": "Volumes",
-    "floating_ips": "IPs flutuantes",
-    "primary_ips": "IPs primários"
+    "floating_ips": "Floating IPs",
+    "primary_ips": "Primary IPs"
   },
   "col": {
-    "name": "Nome",
+    "name": "Name",
     "status": "Status",
-    "location": "Local",
-    "details": "Detalhes",
-    "labels": "Rótulos",
-    "created": "Criado"
+    "location": "Location",
+    "details": "Details",
+    "labels": "Labels",
+    "created": "Created"
   },
   "attr": {
-    "server_type": "Tipo",
+    "server_type": "Type",
     "ipv4": "IPv4",
     "ipv6": "IPv6",
-    "image": "Imagem",
-    "private_ip": "IP privado",
+    "image": "Image",
+    "private_ip": "Private IP",
     "volumes": "Volumes",
     "firewalls": "Firewalls",
-    "rules_in": "Regras de entrada",
-    "rules_out": "Regras de saída",
-    "applied_to": "Aplicado a",
-    "size_gb": "Tamanho (GB)",
-    "server_id": "Servidor",
+    "rules_in": "In rules",
+    "rules_out": "Out rules",
+    "applied_to": "Applied to",
+    "size_gb": "Size (GB)",
+    "server_id": "Server",
     "ip": "IP",
-    "type": "Tipo",
-    "assignee_type": "Atribuído a"
+    "type": "Type",
+    "assignee_type": "Assigned to"
   },
   "inventory": {
-    "empty": "Nada aqui ainda.",
-    "error": "Não foi possível carregar esta lista"
+    "empty": "Nothing here yet.",
+    "error": "This list could not be loaded"
   },
   "server": {
-    "description": "Toda alteração mostra o plano primeiro. Nada acontece até você aplicar.",
-    "actions": "Ações do servidor"
+    "description": "Every change shows its plan first. Nothing happens until you apply it.",
+    "actions": "Server actions"
   },
   "verb": {
-    "poweron": "Ligar",
-    "reboot": "Reiniciar",
-    "shutdown": "Desligar",
-    "delete": "Excluir"
+    "poweron": "Power on",
+    "reboot": "Reboot",
+    "shutdown": "Shut down",
+    "delete": "Delete"
   },
   "expect": {
-    "poweron": "em execução",
-    "reboot": "reiniciando",
-    "shutdown": "desligado"
+    "poweron": "running",
+    "reboot": "restarting",
+    "shutdown": "off"
   },
   "labels": {
-    "title": "Rótulos (uma chave=valor por linha)",
+    "title": "Labels (one key=value per line)",
     "placeholder": "env=prod",
-    "invalid": "Cada linha precisa de uma chave antes do sinal de igual.",
-    "preview": "Ver rótulos",
-    "apply": "Aplicar rótulos"
+    "invalid": "Every line needs a key before the equals sign.",
+    "preview": "Preview labels",
+    "apply": "Apply labels"
   },
   "plan": {
-    "title": "Plano",
-    "checking": "Verificando a alteração com o Hetzner",
-    "critical": "Crítico",
-    "stepUp": "Esta alteração precisa de uma nova confirmação antes de rodar.",
-    "stepUpReason": "Esta alteração precisa de uma nova confirmação: {{reason}}.",
-    "typeName": "Digite {{name}} para confirmar",
-    "cancel": "Cancelar",
-    "applying": "Aplicando",
-    "done": "Concluir",
-    "started": "Iniciado. O Hetzner informa o progresso abaixo.",
-    "saved": "Salvo.",
-    "action": "Ação",
-    "server": "Servidor",
-    "deleted": "excluído",
-    "gone": "removido",
-    "removed": "removido",
-    "added": "adicionado",
-    "noChange": "Nada mudaria.",
-    "rulesDiff": "Mudanças de regras"
+    "title": "Plan",
+    "checking": "Checking the change with Hetzner",
+    "critical": "Critical",
+    "stepUp": "This change needs a fresh confirmation before it runs.",
+    "stepUpReason": "This change needs a fresh confirmation: {{reason}}.",
+    "typeName": "Type {{name}} to confirm",
+    "cancel": "Cancel",
+    "applying": "Applying",
+    "done": "Done",
+    "started": "Started. Hetzner reports progress below.",
+    "saved": "Saved.",
+    "action": "Action",
+    "server": "Server",
+    "deleted": "deleted",
+    "gone": "gone",
+    "removed": "removed",
+    "added": "added",
+    "noChange": "Nothing would change.",
+    "rulesDiff": "Rule changes"
   },
   "progress": {
-    "label": "Progresso da ação",
-    "running": "Em andamento",
-    "success": "Concluído",
-    "error": "Falhou"
+    "label": "Action progress",
+    "running": "Running",
+    "success": "Done",
+    "error": "Failed"
   },
   "firewall": {
-    "description": "Remova regras para ver a mudança. O plano aparece antes de aplicar qualquer coisa.",
-    "empty": "Este firewall não tem regras.",
-    "rules": "Regras do firewall",
-    "remove": "Remover",
-    "keep": "Manter",
-    "pending": "Regras a remover: {{count}}",
-    "preview": "Ver mudança",
-    "apply": "Aplicar regras"
+    "description": "Remove rules to preview the change. The plan is shown before anything is applied.",
+    "empty": "This firewall has no rules.",
+    "rules": "Firewall rules",
+    "remove": "Remove",
+    "keep": "Keep",
+    "pending": "Rules to remove: {{count}}",
+    "preview": "Preview change",
+    "apply": "Apply rules"
   },
   "rules": {
-    "in": "entrada",
-    "out": "saída",
-    "anyone": "qualquer um"
+    "in": "in",
+    "out": "out",
+    "anyone": "anyone"
   }
 }

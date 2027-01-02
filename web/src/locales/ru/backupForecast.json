@@ -1,13 +1,13 @@
 {
-  "title": "Прогноз хранилища",
-  "show": "Показать",
-  "hide": "Скрыть",
-  "target": "Хранилище резервных копий",
-  "keep": "Что будет, если хранить только N",
-  "now": "Сейчас {{size}}, около {{price}} в месяц",
-  "collecting": "Для прогноза нужны данные за неделю. Пока собрано дней: {{days}}.",
-  "inDays": "Через {{days}} дн.: {{size}}, около {{price}} в месяц",
-  "whatIf": "Если хранить {{keep}}, будет удалено копий: {{number}}, освободится {{size}}.",
-  "capacity": "Ёмкость в ГБ",
-  "untilFull": "При таком темпе заполнится примерно через {{days}} дн."
+  "title": "Storage forecast",
+  "show": "Show",
+  "hide": "Hide",
+  "target": "Backup target",
+  "keep": "What if I keep only N",
+  "capacity": "Capacity in GB",
+  "untilFull": "Full in about {{days}} days at this rate.",
+  "now": "Now {{size}}, about {{price}} per month",
+  "collecting": "A forecast needs a week of samples. {{days}} days so far.",
+  "inDays": "In {{days}} days: {{size}}, about {{price}} per month",
+  "whatIf": "Keeping {{keep}} would delete {{number}} backups and free {{size}}."
 }

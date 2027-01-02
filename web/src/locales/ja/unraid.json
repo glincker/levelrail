@@ -1,15 +1,15 @@
 {
   "title": "Unraid",
-  "connect": "Unraid に接続",
-  "url": "サーバー URL（https）",
-  "apiKey": "API キー",
-  "fingerprint": "証明書のフィンガープリント（任意）",
-  "fingerprintHint": "自己署名証明書の場合は、サーバーで確認してからエラーに表示されたフィンガープリントを貼り付けてください。",
-  "disconnect": "接続解除",
-  "disconnectConfirm": "この Unraid 接続とキーを削除しますか？",
-  "array": "アレイ {{state}}",
-  "parity": "パリティチェック: {{status}}",
-  "healthy": "問題はありません",
-  "shares": "共有",
-  "useShare": "共有をネットワーク共有として使う"
+  "connect": "Connect Unraid",
+  "url": "Server URL (https)",
+  "apiKey": "API key",
+  "fingerprint": "Certificate fingerprint (optional)",
+  "fingerprintHint": "For a self-signed certificate, paste the fingerprint shown in the error after checking it on the server.",
+  "disconnect": "Disconnect",
+  "disconnectConfirm": "Forget this Unraid connection and its key?",
+  "array": "Array {{state}}",
+  "parity": "Parity check: {{status}}",
+  "healthy": "No problems found",
+  "shares": "Shares",
+  "useShare": "Use a share as a network share"
 }

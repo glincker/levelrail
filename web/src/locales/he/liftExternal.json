@@ -1,0 +1,18 @@
+{
+  "backUpAll": "Back up all volumes",
+  "started": "{{name}}: backup started.",
+  "failed": "{{name}}: not started. {{error}}",
+  "backUp": "Back up",
+  "backUpApp": "Back up {{name}}",
+  "unknown": "Backup state unknown",
+  "never": "Never backed up",
+  "today": "Backed up today",
+  "newer": "Newer image available",
+  "composeHint": "Run this in the folder of the compose file.",
+  "pullHint": "Pull it, then recreate the container the way you started it.",
+  "start": "Start",
+  "startApp": "Start {{name}}",
+  "daysAgo_one": "Backed up {{count}} day ago",
+  "daysAgo_two": "Backed up {{count}} days ago",
+  "daysAgo_other": "Backed up {{count}} days ago"
+}

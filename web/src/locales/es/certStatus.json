@@ -1,14 +1,14 @@
 {
-  "healthy": "Correcto",
-  "expiringSoon": "Caduca pronto",
-  "expired": "Caducado",
-  "renewalStalled": "Renovación atascada",
-  "stalledHint": "La renovación parece atascada: este certificado ha caducado o lleva horas a punto de caducar sin renovarse. Comprueba que el dominio resuelve a este servidor y que los puertos 80 y 443 son accesibles, y revisa los registros del ingress.",
-  "stalledHintCa": "{{hint}} La autoridad certificadora respondió: {{reason}}",
-  "expiredToday": "caducó hoy",
-  "expiresToday": "caduca hoy",
-  "expiredAgo_one": "caducó hace {{count}} día",
-  "expiredAgo_other": "caducó hace {{count}} días",
-  "expiresIn_one": "caduca en {{count}} día",
-  "expiresIn_other": "caduca en {{count}} días"
+  "healthy": "Healthy",
+  "expiringSoon": "Expiring soon",
+  "expired": "Expired",
+  "renewalStalled": "Renewal stalled",
+  "stalledHint": "Renewal appears stalled: this certificate is expired, or has been expiring with no renewal for hours. Check that the domain resolves to this server and that ports 80 and 443 are reachable, then look at the ingress logs.",
+  "stalledHintCa": "{{hint}} The certificate authority said: {{reason}}",
+  "expiredToday": "expired today",
+  "expiresToday": "expires today",
+  "expiredAgo_one": "expired {{count}} day ago",
+  "expiredAgo_other": "expired {{count}} days ago",
+  "expiresIn_one": "expires in {{count}} day",
+  "expiresIn_other": "expires in {{count}} days"
 }

@@ -1,19 +1,19 @@
 {
-  "nothingYet": "Bis zum Anwenden ändert sich nichts.",
-  "choiceFor": "Was passiert mit {{name}}",
-  "containers_one": "{{count}} Container",
-  "containers_other": "{{count}} Container",
+  "nothingYet": "Nothing changes until you apply.",
+  "choiceFor": "What happens to {{name}}",
   "changes": {
-    "manage": "Wird über die Migrationsschritte in Levelrail übernommen.",
-    "watch": "Wird als externe App mit Status, Logs, Start und Stopp erfasst. Nichts wird neu gestartet oder kopiert.",
-    "ignore": "Bleibt wie es ist. Nichts wird erfasst."
+    "manage": "Moves into Levelrail through the migration steps.",
+    "watch": "Recorded as an external app with state, logs, start and stop. Nothing is restarted or copied.",
+    "ignore": "Left as it is. Nothing is recorded."
   },
-  "record_one": "{{count}} beobachtete erfassen",
-  "record_other": "{{count}} beobachtete erfassen",
-  "recording": "Wird erfasst...",
-  "recorded": "{{name}}: erfasst.",
-  "failed": "{{name}}: nicht erfasst. {{error}}",
-  "manageNext": "Zum Umziehen: {{names}}.",
-  "openMigrate": "Migration öffnen",
-  "review": "Prüfen, was hier läuft"
+  "recording": "Recording...",
+  "recorded": "{{name}}: recorded.",
+  "failed": "{{name}}: not recorded. {{error}}",
+  "manageNext": "To move in: {{names}}.",
+  "openMigrate": "Open migration",
+  "review": "Review what runs here",
+  "containers_one": "{{count}} container",
+  "containers_other": "{{count}} containers",
+  "record_one": "Record {{count}} watched",
+  "record_other": "Record {{count}} watched"
 }

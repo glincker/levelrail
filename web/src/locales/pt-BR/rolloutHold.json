@@ -1,9 +1,9 @@
 {
-  "pause": "Pausar rollout",
-  "resume": "Retomar rollout",
-  "pausedHint": "Retido antes da onda {{wave}}. Retome para continuar ou aborte para reverter.",
-  "pauseHint": "Pausa antes da próxima onda; as ondas já iniciadas terminam primeiro.",
-  "failed": "Não foi possível alterar o rollout",
-  "abort": "Abortar e reverter",
-  "abortHint": "Volta ao deploy anterior bem-sucedido e libera a pausa."
+  "pause": "Pause rollout",
+  "resume": "Resume rollout",
+  "pausedHint": "Held before wave {{wave}}. Resume to continue, or abort to roll back.",
+  "pauseHint": "Pauses before the next wave; waves already started finish first.",
+  "failed": "Could not change the rollout",
+  "abort": "Abort and roll back",
+  "abortHint": "Rolls back to the previous succeeded deploy and releases the hold."
 }

@@ -1,24 +1,24 @@
 {
-  "button": "演示",
+  "button": "Present",
   "setup": {
-    "title": "演示仪表板",
-    "description": "全屏显示并轮换所选标签页。按 Escape 退出。",
-    "tabs": "要显示的标签页",
-    "interval": "切换间隔",
-    "seconds": "{{seconds}} 秒",
-    "pickOne": "请至少选择一个标签页。",
-    "cancel": "取消",
-    "start": "开始演示"
+    "title": "Present dashboards",
+    "description": "Full screen, rotating through the tabs you pick. Press Escape to leave.",
+    "tabs": "Tabs to show",
+    "interval": "Change every",
+    "seconds": "{{seconds}} seconds",
+    "pickOne": "Pick at least one tab.",
+    "cancel": "Cancel",
+    "start": "Start presenting"
   },
   "stage": {
-    "position": "{{current}}/{{total}}",
-    "rotating": "每 {{seconds}} 秒切换",
-    "paused": "已暂停",
-    "reducedMotion": "已关闭轮换（减弱动态效果）",
-    "pause": "暂停",
-    "previous": "上一个标签页",
-    "next": "下一个标签页",
-    "exit": "退出",
-    "empty": "此仪表板没有组件。"
+    "position": "{{current}} of {{total}}",
+    "rotating": "changes every {{seconds}} seconds",
+    "paused": "paused",
+    "reducedMotion": "rotation off (reduced motion)",
+    "pause": "Pause",
+    "previous": "Previous tab",
+    "next": "Next tab",
+    "exit": "Exit",
+    "empty": "This dashboard has no widgets."
   }
 }

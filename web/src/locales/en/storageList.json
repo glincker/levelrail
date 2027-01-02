@@ -10,7 +10,10 @@
     "unknownStep": "Build step not recorded"
   },
   "viewLabel": "Group the list",
-  "view": { "type": "By type", "app": "By app" },
+  "view": {
+    "type": "By type",
+    "app": "By app"
+  },
   "search": "Search by name or id",
   "searchLabel": "Search items",
   "clearFilter": "Show all categories",
@@ -46,9 +49,9 @@
   "sizeUnknown": "Not measured",
   "group": {
     "total": "{{size}} in total",
+    "lastDeployed": "Last deployed",
     "count_one": "{{count}} {{kind}}",
-    "count_other": "{{count}} {{kind}}",
-    "lastDeployed": "Last deployed"
+    "count_other": "{{count}} {{kind}}"
   },
   "reason": {
     "none": "None",

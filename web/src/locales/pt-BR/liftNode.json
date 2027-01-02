@@ -1,18 +1,18 @@
 {
-  "failed": "Verificações com falha: {{total}}",
-  "noFailures": "Nenhuma verificação com falha",
-  "checkAgain": "Verificar novamente",
-  "copyFixes": "Copiar todos os comandos de correção",
-  "doneSummary": "Verificação prévia: {{pass}} aprovadas, {{warn}} avisos, {{fail}} com falha",
-  "fixProblems": "Corrigir problemas",
-  "moveHere": "Mover um app para cá",
+  "failed": "Failed checks: {{total}}",
+  "noFailures": "No failed checks",
+  "checkAgain": "Check again",
+  "copyFixes": "Copy all fix commands",
+  "doneSummary": "Preflight: {{pass}} passed, {{warn}} warnings, {{fail}} failed",
+  "fixProblems": "Fix problems",
+  "moveHere": "Move an app here",
   "ssh": {
-    "sudo": "Conecte como root ou dê a este usuário sudo sem senha.",
-    "unreachable": "Verifique o endereço, a porta SSH e os firewalls no caminho.",
-    "hostKey": "Execute a verificação novamente e confirme a impressão digital que o servidor mostra agora.",
-    "auth": "Verifique o usuário e se o servidor aceita a chave ou a senha.",
-    "docker": "Instale o Docker no servidor ou permita o acesso a get.docker.com.",
-    "other": "Corrija o erro abaixo e tente novamente.",
-    "retry": "Tentar novamente"
+    "sudo": "Connect as root, or give this user passwordless sudo.",
+    "unreachable": "Check the address, the SSH port and any firewall in between.",
+    "hostKey": "Run the check again and confirm the fingerprint the server shows now.",
+    "auth": "Check the user name and that the key or password is accepted by the server.",
+    "docker": "Install Docker on the server, or allow it to reach get.docker.com.",
+    "other": "Fix the error below, then try again.",
+    "retry": "Try again"
   }
 }

@@ -1,14 +1,14 @@
 {
-  "closeBody": "このポートへのトラフィックは破棄されます。拒否されるのは、管理 API、エージェントの接続、またはイングレスを閉じるルールのみです。SSH は保護されません。",
-  "restrictBody": "この CIDR の外からのトラフィックは、このポートに届かなくなります。拒否されるのは、管理 API、エージェントの接続、またはイングレスを閉じるルールのみです。SSH は保護されません。",
-  "confirm": "このルールは SSH (TCP {{port}}) を遮断し、サーバーに接続できなくなる可能性があります。それでも追加します。",
-  "kept": "サーバーはSSH、ダッシュボード、アプリのトラフィックのためにポート{{port}}を開いています。これを閉じるルールは締め出しの原因になります。ダッシュボードとトラフィックのポートでは拒否されます。",
-  "confirmKept": "このルールはサーバーが開いているポート{{port}}を閉じ、締め出される可能性があります。それでも追加します。",
+  "closeBody": "Traffic to this port will be dropped. Only rules that would close the management API, agent connections, or ingress are refused. SSH is not protected.",
+  "restrictBody": "Traffic from outside this CIDR will no longer reach this port. Only rules that would close the management API, agent connections, or ingress are refused. SSH is not protected.",
+  "confirm": "This rule can block SSH (TCP {{port}}) and lock me out of the server. Add it anyway.",
+  "kept": "The server keeps port {{port}} open for SSH, the dashboard or app traffic. A rule that closes it can lock you out, and for dashboard and traffic ports it is refused.",
+  "confirmKept": "This rule can close port {{port}}, which the server keeps open, and lock me out. Add it anyway.",
   "outcome": {
-    "unmanaged": "このサーバーのファイアウォールはここで管理されていないため、ルールは適用されません。",
-    "off": "このサーバーのufwは無効なので、有効にするまで何も変わりません。",
-    "defaultAllow": "ufwは受信を既定で許可しているため、他のアドレスもポート{{port}}に接続できます。",
-    "stillOpen": "保存済みのルールがすでに誰にでもポート{{port}}を許可しているため、このルールは制限になりません。",
-    "only": "保存済みのルールでは、このサーバーのポート{{port}}に接続できるのは{{sources}}だけです。ダッシュボード外で追加したルールは含まれません。"
+    "unmanaged": "This server's firewall is not managed here, so the rule will not be applied.",
+    "off": "ufw is off on this server, so nothing changes until it is turned on.",
+    "defaultAllow": "ufw lets incoming traffic in by default, so other addresses can still reach port {{port}}.",
+    "stillOpen": "A saved rule already allows anyone to reach port {{port}}, so this does not narrow it.",
+    "only": "Going by the saved rules, only {{sources}} can reach port {{port}} on this server. Rules added outside the dashboard are not counted."
   }
 }

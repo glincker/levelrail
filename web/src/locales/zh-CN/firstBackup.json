@@ -1,9 +1,9 @@
 {
-  "intro": "已设置计划。首次备份将按计划运行，也可以现在开始。",
-  "runNow": "立即备份",
-  "starting": "正在启动...",
-  "started": "备份已开始",
-  "waiting": "尚未开始",
-  "retry": "重试失败项",
-  "close": "完成"
+  "intro": "Scheduled. The first backup runs on the schedule, or start it now.",
+  "runNow": "Back up now",
+  "starting": "Starting...",
+  "started": "Backup started",
+  "waiting": "Not started yet",
+  "retry": "Retry failed",
+  "close": "Done"
 }

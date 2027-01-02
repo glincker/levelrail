@@ -1,65 +1,65 @@
 {
   "useSavedKey": {
-    "action": "保存済みキーを使う",
-    "title": "「{{name}}」の保存済みキー",
-    "description": "このターゲットはバケット {{bucket}} に保存済みキーを使用し、専用キーは削除されます。",
-    "loading": "保存済みキーを読み込み中...",
-    "none": "このターゲットで使える他の保存済みキーはありません。",
-    "save": "このキーを使う",
-    "saved": "「{{name}}」は保存済みキーを使用するようになりました。"
+    "action": "Use saved key",
+    "title": "Saved key for \"{{name}}\"",
+    "description": "This target will use the saved key for bucket {{bucket}} and drop its own.",
+    "loading": "Loading saved keys...",
+    "none": "No other saved key works with this target.",
+    "save": "Use this key",
+    "saved": "\"{{name}}\" now uses the saved key."
   },
   "ownKeys": {
-    "action": "専用キーを設定",
-    "title": "「{{name}}」の専用キー",
-    "description": "このターゲットは、保存済みの接続の代わりに、このキーペアをバケット {{bucket}} に使用します。",
-    "accessKeyId": "アクセスキー ID",
-    "secretAccessKey": "シークレットアクセスキー",
-    "writeOnly": "キーは暗号化して保存され、再表示されることはありません。",
-    "cancel": "キャンセル",
-    "save": "キーを保存",
-    "saving": "保存中...",
-    "saved": "「{{name}}」は専用キーを使用するようになりました。",
+    "action": "Set own keys",
+    "title": "Own keys for \"{{name}}\"",
+    "description": "This target will use this key pair for bucket {{bucket}} instead of the saved connection.",
+    "accessKeyId": "Access key ID",
+    "secretAccessKey": "Secret access key",
+    "writeOnly": "Keys are stored encrypted and never shown again.",
+    "cancel": "Cancel",
+    "save": "Save keys",
+    "saving": "Saving...",
+    "saved": "\"{{name}}\" now uses its own keys.",
     "source": {
-      "cloudAccount": "クラウドアカウント {{name}} のキー",
-      "nodeProvider": "ノードプロバイダー {{name}} のキー",
-      "backupTarget": "バックアップ先 {{name}} のキー",
-      "saved": "保存済みのキーを借用"
+      "cloudAccount": "Key from cloud account {{name}}",
+      "nodeProvider": "Key from node provider {{name}}",
+      "backupTarget": "Key from backup target {{name}}",
+      "saved": "Borrows a saved key"
     }
   },
   "recover": {
-    "label": "\"{{name}}\" で失敗したバックアップ",
-    "checking": "\"{{name}}\" で失敗したバックアップを確認しています...",
-    "testFailed": "保存先のテストがまだ失敗するため、何も開始していません: {{detail}}",
-    "checkFailed": "失敗したバックアップを確認できませんでした: {{detail}}",
-    "failed_other": "{{count}} 件の直近のバックアップがこの保存先で失敗しました。",
-    "run": "今すぐバックアップ",
-    "retry": "失敗分を再試行",
-    "progress": "{{total}} 件中 {{done}} 件完了。",
-    "keepOpen": "このページを開いたままにしてください。",
+    "label": "Failed backups on \"{{name}}\"",
+    "checking": "Checking for failed backups on \"{{name}}\"...",
+    "testFailed": "The target still fails its test, so nothing was started: {{detail}}",
+    "checkFailed": "Could not check for failed backups: {{detail}}",
+    "run": "Back them up now",
+    "retry": "Try the failed ones again",
+    "progress": "{{done}} of {{total}} done.",
+    "keepOpen": "Keep this page open.",
     "kind": {
-      "database": "データベース",
-      "volume": "ボリューム",
-      "compose": "Compose データベース"
+      "database": "database",
+      "volume": "volume",
+      "compose": "compose database"
     },
     "state": {
-      "waiting": "待機中",
-      "backingUp": "バックアップ中",
-      "succeeded": "バックアップ完了",
-      "failed": "失敗",
-      "stillRunning": "まだ実行中",
-      "alreadyRunning": "すでに実行中のため開始していません",
-      "notNeeded": "不要になりました",
-      "notChecked": "未確認"
+      "waiting": "waiting",
+      "backingUp": "backing up",
+      "succeeded": "backed up",
+      "failed": "failed",
+      "stillRunning": "still running",
+      "alreadyRunning": "already running, not started again",
+      "notNeeded": "no longer needed",
+      "notChecked": "not checked"
     },
     "unchecked": {
-      "item": "未確認: {{label}}: {{detail}}",
-      "compose": "未確認: {{label}} の Compose データベース: {{detail}}",
-      "composeApps": "未確認: Compose データベース: {{detail}}"
+      "item": "Not checked: {{label}}: {{detail}}",
+      "compose": "Not checked: compose databases of {{label}}: {{detail}}",
+      "composeApps": "Not checked: compose databases: {{detail}}"
     },
-    "everything": "障害からの復旧",
-    "leaveTitle": "ページを離れてバックアップを停止しますか？",
-    "leaveBody": "これ以上のバックアップは開始されません。実行中のものは継続します。",
-    "stay": "このまま",
-    "leave": "離れる"
+    "everything": "Recover from an outage",
+    "leaveTitle": "Leave and stop backing up?",
+    "leaveBody": "No more backups will be started. One already running keeps going.",
+    "stay": "Stay",
+    "leave": "Leave",
+    "failed_other": "The last backup of {{count}} items failed on this target."
   }
 }

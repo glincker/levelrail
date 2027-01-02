@@ -1,16 +1,16 @@
 {
-  "title": "开发者上手设置",
-  "loadError": "无法加载你的设置进度。",
-  "done": "已完成",
-  "todo": "待完成",
-  "install": "安装命令行工具",
-  "run": "运行以下命令",
-  "noApps": "还没有应用与你共享。请联系管理员。",
-  "dashboard": "前往控制台",
+  "title": "Get set up as a developer",
+  "loadError": "Could not load your setup.",
+  "done": "Done",
+  "todo": "To do",
+  "install": "Install the command line tool",
+  "run": "Run this",
+  "noApps": "No apps are shared with you yet. Ask your administrator.",
+  "dashboard": "Go to the dashboard",
   "steps": {
-    "cli": "在终端登录",
-    "apps": "查看你的应用",
-    "preview": "部署第一个预览",
-    "agent": "连接你的编码智能体"
+    "cli": "Sign in from your terminal",
+    "apps": "Find your apps",
+    "preview": "Deploy your first preview",
+    "agent": "Connect your coding agent"
   }
 }

@@ -1,0 +1,48 @@
+{
+  "find": "Find leftover records",
+  "destroyed": {
+    "find": "Check all zones for destroyed servers",
+    "title": "Records pointing at destroyed servers",
+    "checking": "Reading every zone.",
+    "none": "No record points at a destroyed server.",
+    "zoneFailed": "{{zone}} could not be checked: {{error}}"
+  },
+  "checking": "Reading the zone and your domains.",
+  "failed": "Could not check: {{error}}",
+  "title": "Leftover records",
+  "addressUnknown": "No public address is known for this server, so no record is reported as pointing here.",
+  "select": "Select {{name}} {{type}}",
+  "inUse": "In use: {{count}}.",
+  "elsewhere": "Pointing elsewhere: {{count}}.",
+  "delete": "Delete selected ({{count}})",
+  "reason": {
+    "nothing_serves": "Points to this server, but Levelrail does not serve this name. Another program here may still use it.",
+    "released_address": "Points to a server you deleted here. Whoever gets that address next can serve this name.",
+    "target_missing": "Its target is not in this zone. Not offered, because providers may serve such names outside their records."
+  },
+  "dialog": {
+    "lead": "These records and values are removed at your DNS provider. Records that changed or are in use by then are skipped.",
+    "backup": "A copy of the zone (JSON) is saved first. If that fails, nothing is deleted.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Delete records",
+    "title_one": "Delete {{count}} record",
+    "title_few": "Delete {{count}} records",
+    "title_other": "Delete {{count}} records"
+  },
+  "result": {
+    "deleted": "Deleted",
+    "changed": "Skipped, the value changed",
+    "not_leftover": "Skipped, no longer a leftover",
+    "not_found": "Already gone",
+    "failed": "Failed",
+    "not_attempted": "Not attempted"
+  },
+  "notChecked": "Not checked: not every DNS account can be read, so nothing is offered.",
+  "zoneIsBase": "Automatic host names are made under this whole zone, so every name counts as in use.",
+  "releasedReused": "The provider may already have given a deleted server's address to another machine of yours that is not registered here. Check before deleting.",
+  "releasedNotChecked": "Deleted servers could not be read, so their records are not offered.",
+  "summary_one": "{{count}} of {{total}} address records points here, at a deleted server or nowhere, and serves nothing.",
+  "summary_few": "{{count}} of {{total}} address records point here, at a deleted server or nowhere, and serve nothing.",
+  "summary_other": "{{count}} of {{total}} address records point here, at a deleted server or nowhere, and serve nothing."
+}

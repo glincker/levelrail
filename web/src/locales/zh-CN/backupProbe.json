@@ -1,4 +1,4 @@
 {
-  "latency": "{{ms}} 毫秒",
-  "latencyFree": "{{ms}} 毫秒，可用 {{free}}"
+  "latency": "{{ms}} ms",
+  "latencyFree": "{{ms}} ms, {{free}} free"
 }

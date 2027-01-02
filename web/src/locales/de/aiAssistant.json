@@ -1,49 +1,49 @@
 {
   "toolCall": {
-    "noArguments": "Keine Argumente.",
-    "rejected": "Abgelehnt",
-    "checked": "Geprüft",
-    "approved": "Genehmigt",
-    "confirmationRequired": "Bestätigung erforderlich",
-    "approve": "Genehmigen",
-    "reject": "Ablehnen",
-    "actingAs": "Handelt als {{user}}",
-    "actingAsWithAbility": "Handelt als {{user}} mit {{abilities}}"
+    "noArguments": "No arguments.",
+    "rejected": "Rejected",
+    "checked": "Checked",
+    "approved": "Approved",
+    "confirmationRequired": "Confirmation required",
+    "approve": "Approve",
+    "reject": "Reject",
+    "actingAs": "Acting as {{user}}",
+    "actingAsWithAbility": "Acting as {{user}} with {{abilities}}"
   },
   "page": {
-    "title": "KI-Assistent",
-    "description": "Liest Logs, Metriken und den Deployment-Verlauf. Fragt immer nach, bevor etwas bereitgestellt, zurückgesetzt oder neu gestartet wird.",
-    "noProvider": "Kein KI-Anbieter eingerichtet",
-    "noProviderBody": "Fügen Sie in den Einstellungen Ihren eigenen API-Schlüssel hinzu, um zu chatten.",
-    "configure": "KI-Assistent einrichten"
+    "title": "AI assistant",
+    "description": "Reads logs, metrics and deploy history. Always asks before deploying, rolling back or restarting anything.",
+    "noProvider": "No AI provider configured",
+    "noProviderBody": "Add your own API key in Settings to start chatting.",
+    "configure": "Configure AI assistant"
   },
   "off": {
-    "title": "Der KI-Assistent ist ausgeschaltet",
+    "title": "The AI assistant is off",
     "points": {
-      "reads": "Er liest Apps, Logs, Metriken und den Deployment-Verlauf und erklärt, was schiefging.",
-      "confirms": "Er fragt nach Ihrer Bestätigung, bevor sich etwas ändert.",
-      "key": "Sie verwenden Ihren eigenen Schlüssel eines Modellanbieters."
+      "reads": "It reads your apps, logs, metrics and deploy history to explain what went wrong.",
+      "confirms": "It asks for your confirmation before anything changes.",
+      "key": "You bring your own model provider key."
     },
-    "askAdmin": "Bitten Sie einen Administrator, ihn einzuschalten.",
-    "enable": "Assistenten einschalten",
-    "enabling": "Wird eingeschaltet",
-    "enabled": "KI-Assistent eingeschaltet",
-    "error": "Einschalten fehlgeschlagen: {{message}}",
-    "agents": "Stattdessen eigenes KI-Werkzeug verbinden"
+    "askAdmin": "Ask an administrator to turn it on.",
+    "enable": "Turn on the assistant",
+    "enabling": "Turning on",
+    "enabled": "AI assistant turned on",
+    "error": "Could not turn it on: {{message}}",
+    "agents": "Connect your own AI tool instead"
   },
   "sandboxEnv": {
-    "label": "Umgebungsvariablen überschreiben",
-    "hint": "Ein KEY=VALUE pro Zeile. Wird über die kopierten Einstellungen gelegt und nie wieder angezeigt.",
-    "invalid": "Zeile {{line}} muss KEY=VALUE sein."
+    "label": "Environment overrides",
+    "hint": "One KEY=VALUE per line. Applied on top of the copied settings, and never shown again.",
+    "invalid": "Line {{line}} must be KEY=VALUE."
   },
   "modelGpu": {
-    "legend": "Bestimmte GPUs",
-    "hint": "Nichts ankreuzen, um nach Anzahl zu wählen.",
-    "option": "GPU {{index}}, {{name}}, {{free}} frei"
+    "legend": "Specific GPUs",
+    "hint": "Leave all unchecked to choose by count.",
+    "option": "GPU {{index}}, {{name}}, {{free}} free"
   },
   "composer": {
-    "placeholder": "Frag nach Logs, Metriken, Deploy-Verlauf...",
-    "label": "Nachricht",
-    "send": "Senden"
+    "placeholder": "Ask about logs, metrics, deploy history...",
+    "label": "Message",
+    "send": "Send"
   }
 }

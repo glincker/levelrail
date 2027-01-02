@@ -1,7 +1,7 @@
 {
-  "outsideLoadFailed": "Impossible de vérifier les images externes : {{message}}",
-  "cacheLoadFailed": "Impossible de lire le cache du builder : {{message}}",
-  "retry": "Réessayer",
-  "localNode": "Revenir au nœud par défaut",
-  "imageFrees": "La suppression libère environ {{size}}."
+  "outsideLoadFailed": "Could not check outside images: {{message}}",
+  "cacheLoadFailed": "Could not read the builder cache: {{message}}",
+  "retry": "Retry",
+  "localNode": "Back to the default node",
+  "imageFrees": "Removing it frees about {{size}}."
 }

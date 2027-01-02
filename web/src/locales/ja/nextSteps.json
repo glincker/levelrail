@@ -1,11 +1,11 @@
 {
-  "title": "インストール後: {{name}}",
-  "dismiss": "閉じる",
+  "title": "After install: {{name}}",
+  "dismiss": "Dismiss",
   "steps": {
-    "open_admin": "管理ページを開く",
-    "create_login": "初回アクセス時に管理者ログインを作成",
-    "change_default_login": "初期ログイン（admin / umami）でログインし、パスワードを変更",
-    "point_domain": "ドメインをこのアプリに向ける"
+    "open_admin": "Open the admin page",
+    "create_login": "Create your admin login on first visit",
+    "change_default_login": "Sign in with the default login (admin / umami), then change the password",
+    "point_domain": "Point your domain at this app"
   },
-  "domainsLink": "ドメインを追加"
+  "domainsLink": "Add a domain"
 }

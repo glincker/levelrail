@@ -1,0 +1,18 @@
+{
+  "title": "Process user",
+  "tip": "Overrides the USER and WORKDIR of the image.",
+  "imageDefault": "Image default",
+  "absolutePath": "Enter an absolute path that starts with /.",
+  "rootWarning": "The process runs as root and has full rights inside the container.",
+  "save": "Save",
+  "saving": "Saving",
+  "saved": "Process user saved.",
+  "user": {
+    "title": "User",
+    "help": "Name or uid, optionally followed by :group."
+  },
+  "workingDir": {
+    "title": "Working directory",
+    "help": "Absolute path the process starts in."
+  }
+}

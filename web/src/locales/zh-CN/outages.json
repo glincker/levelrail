@@ -1,27 +1,27 @@
 {
-  "runAll": "运行所有错过的任务",
-  "runAllHint": "将立即依次运行 {{number}} 个任务。",
-  "someFailed": "{{number}} 个任务无法启动",
-  "logs": "{{name}} 的日志",
-  "when": "自 {{from}} 起,约 {{minutes}} 分钟。",
-  "allBack": "全部已恢复,没有遗漏任务。",
-  "notBack": "{{name}} 尚未恢复",
-  "task": "{{app}} 遗漏的任务 ({{schedule}})",
-  "backup": "{{name}} 遗漏的备份",
-  "run": "立即运行",
-  "started": "已开始",
-  "failed": "无法启动",
+  "runAll": "Run all missed",
+  "runAllHint": "{{number}} jobs will run now, one after another.",
+  "someFailed": "{{number}} jobs could not be started",
+  "logs": "Logs of {{name}}",
+  "when": "Since {{from}}, for about {{minutes}} minutes.",
+  "allBack": "Everything is back and nothing was missed.",
+  "notBack": "{{name}} is not back",
+  "task": "Missed job of {{app}} ({{schedule}})",
+  "backup": "Missed backup of {{name}}",
+  "run": "Run now",
+  "started": "Started",
+  "failed": "Could not start it",
   "kind": {
-    "reboot": "服务器重启过",
-    "restart": "Levelrail 曾停止运行",
-    "uplink": "互联网连接曾中断"
+    "reboot": "The server rebooted",
+    "restart": "Levelrail was down",
+    "uplink": "The internet uplink was down"
   },
-  "restart": "重启",
-  "restartApp": "重启 {{name}}",
-  "appsUnknown": "无法读取应用列表，因此无法确认是否全部恢复。",
+  "restart": "Restart",
+  "restartApp": "Restart {{name}}",
+  "appsUnknown": "The list of apps could not be read, so it is unknown whether all are back.",
   "notify": {
-    "title": "重启后通知",
-    "description": "发送一条消息，包含停机时长和未恢复的应用。",
-    "noChannels": "还没有服务器级通知渠道。"
+    "title": "Notify after a reboot or restart",
+    "description": "Send one message with the downtime and any apps that did not come back.",
+    "noChannels": "No server wide notification channels yet."
   }
 }

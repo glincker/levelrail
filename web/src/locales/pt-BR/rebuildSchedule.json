@@ -1,4 +1,4 @@
 {
-  "label": "Reconstruir toda semana (sem cache)",
-  "next": "Próxima reconstrução {{when}}"
+    "label": "Rebuild every week (no cache)",
+    "next": "Next rebuild {{when}}"
 }

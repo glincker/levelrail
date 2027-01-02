@@ -1,0 +1,90 @@
+{
+  "envHints": {
+    "title": "Environment variables",
+    "help": "This repository documents variables it needs. Fill each one before the first deploy.",
+    "scanning": "Reading the repository's example env file...",
+    "secretHint": "Stored encrypted",
+    "valueLabel": "Value for {{name}}",
+    "missing_zero": "{{count}} required variables are empty.",
+    "missing_one": "{{count}} required variable is empty.",
+    "missing_two": "{{count}} required variables are empty.",
+    "missing_few": "{{count}} required variables are empty.",
+    "missing_many": "{{count}} required variables are empty.",
+    "missing_other": "{{count}} required variables are empty."
+  },
+  "nextStep": {
+    "dismiss": "Dismiss this suggestion",
+    "app_domain": {
+      "title": "Your app is live. Add your own domain.",
+      "body": "Point a hostname you own at this app so people reach it by name.",
+      "cta": "Add a domain"
+    },
+    "first_backup": {
+      "title": "Turn on backups",
+      "body": "Take a first backup so a lost disk does not take your apps with it.",
+      "cta": "Set up backups"
+    },
+    "notifications": {
+      "title": "Add a monitor and an alert",
+      "body": "Get told about a crash or a failing check before your users are.",
+      "cta": "Set up alerts"
+    },
+    "teammate": {
+      "title": "Invite a teammate",
+      "body": "Give a second person access so you are not the only login.",
+      "cta": "Invite someone"
+    }
+  },
+  "launch": {
+    "title": "Your app is live",
+    "body": "Open it, or scan the code to try it on your phone.",
+    "copy": "Copy URL",
+    "copied": "Copied",
+    "share": "Copy share link",
+    "shareText": "Try {{name}}:",
+    "dismiss": "Dismiss",
+    "qrLabel": "QR code for the live URL",
+    "qrLoading": "Loading QR code"
+  },
+  "nextSteps": {
+    "title": "Next steps",
+    "openUrl": "Open URL",
+    "addDomain": "Add domain",
+    "turnOnAlert": "Turn on alert",
+    "setBackup": "Set backup",
+    "dismiss": "Dismiss next steps",
+    "alertName": "{{name}} restarts"
+  },
+  "envRows": {
+    "help": "Set what the app needs before its first start. Secret values are stored encrypted.",
+    "add": "Add variable",
+    "paste": "Paste .env",
+    "pasteLabel": "Paste .env lines",
+    "pasteAdd": "Add lines",
+    "cancel": "Cancel",
+    "unnamed": "variable {{row}}",
+    "nameLabel": "Name of variable {{row}}",
+    "secret": "Secret",
+    "secretLabel": "Store {{name}} as a secret",
+    "remove": "Remove {{name}}",
+    "invalidName": "Use letters, numbers, underscores, dots or hyphens, not starting with a number.",
+    "duplicate": "This name is already used.",
+    "secretsOff": "This server cannot store secrets because no master key is set. Set one, or turn Secret off.",
+    "skipped_zero": "{{count}} lines skipped, not KEY=value (lines {{lines}}).",
+    "skipped_one": "{{count}} line skipped, not KEY=value (line {{lines}}).",
+    "skipped_two": "{{count}} lines skipped, not KEY=value (lines {{lines}}).",
+    "skipped_few": "{{count}} lines skipped, not KEY=value (lines {{lines}}).",
+    "skipped_many": "{{count}} lines skipped, not KEY=value (lines {{lines}}).",
+    "skipped_other": "{{count}} lines skipped, not KEY=value (lines {{lines}}).",
+    "repeated_zero": "{{count}} names are set more than once, the last value wins: {{keys}}.",
+    "repeated_one": "{{count}} name is set more than once, the last value wins: {{keys}}.",
+    "repeated_two": "{{count}} names are set more than once, the last value wins: {{keys}}.",
+    "repeated_few": "{{count}} names are set more than once, the last value wins: {{keys}}.",
+    "repeated_many": "{{count}} names are set more than once, the last value wins: {{keys}}.",
+    "repeated_other": "{{count}} names are set more than once, the last value wins: {{keys}}."
+  },
+  "nameCheck": {
+    "taken": "{{name}} is already installed. Pick another name.",
+    "installsAs": "Installs as {{name}}."
+  }
+}

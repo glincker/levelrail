@@ -1,217 +1,217 @@
 {
-  "loading": "ドメインを読み込み中",
-  "loadFailed": "このドメインを読み込めませんでした。",
-  "pendingChip": "Cloudflareのデータを読み込み中",
+  "loading": "Loading domain",
+  "loadFailed": "Could not load this domain.",
+  "pendingChip": "Loading Cloudflare data",
   "notFound": {
-    "title": "{{hostname}} が見つかりません",
-    "back": "ドメイン一覧に戻る"
+    "title": "{{hostname}} was not found",
+    "back": "Back to domains"
   },
   "source": {
     "levelrail": "Levelrail"
   },
   "overall": {
-    "ok": "正常",
-    "warn": "要確認",
-    "fail": "問題あり",
-    "checking": "確認中"
+    "ok": "Healthy",
+    "warn": "Needs attention",
+    "fail": "Issues found",
+    "checking": "Checking"
   },
   "state": {
     "ok": "OK",
-    "warn": "警告",
-    "fail": "失敗",
-    "checking": "確認中"
+    "warn": "Warning",
+    "fail": "Failing",
+    "checking": "Checking"
   },
-  "on": "オン",
-  "off": "オフ",
+  "on": "On",
+  "off": "Off",
   "actions": {
-    "open": "サイトを開く",
-    "attach": "アプリを割り当て",
-    "sync": "同期",
-    "hub": "Cloudflareハブで管理",
-    "more": "その他の操作",
-    "detach": "切り離す"
+    "open": "Open site",
+    "attach": "Attach app",
+    "sync": "Sync",
+    "hub": "Manage in Cloudflare hub",
+    "more": "More actions",
+    "detach": "Detach"
   },
   "health": {
-    "title": "ヘルスチェック",
-    "dns": "DNS解決",
+    "title": "Health checks",
+    "dns": "DNS resolves",
     "https": "HTTPS",
-    "cert": "証明書",
-    "reachable": "到達性",
-    "tunnel": "トンネル",
-    "drift": "DNSのずれ",
-    "proxy": "プロキシ",
-    "days": "残り{{n}}日",
+    "cert": "Certificate",
+    "reachable": "Reachable",
+    "tunnel": "Tunnel",
+    "drift": "DNS drift",
+    "proxy": "Proxy",
+    "days": "{{n}} days left",
     "latency": "{{ms}} ms",
-    "checking": "確認中"
+    "checking": "Checking"
   },
   "fix": {
-    "cert_expired": "証明書を更新",
-    "cert_expiring": "証明書を更新",
-    "dns_drift": "ずれを確認",
-    "dns_not_proxied": "プロキシを有効化",
-    "tunnel_unhealthy": "トンネルを開く",
-    "no_always_https": "Always HTTPSを有効化",
-    "dns_not_resolving": "DNSレコードを修正",
-    "unreachable": "アプリを開く"
+    "cert_expired": "Renew certificate",
+    "cert_expiring": "Renew certificate",
+    "dns_drift": "Review drift",
+    "dns_not_proxied": "Turn on proxy",
+    "tunnel_unhealthy": "Open tunnels",
+    "no_always_https": "Enable Always HTTPS",
+    "dns_not_resolving": "Fix DNS records",
+    "unreachable": "Open app"
   },
   "routing": {
-    "title": "ルーティング",
-    "app": "アプリ",
-    "target": "ターゲット",
-    "proxied": "プロキシ",
-    "none": "未割り当て",
-    "detach": "割り当て解除",
-    "editDns": "DNSエディタで編集"
+    "title": "Routing",
+    "app": "App",
+    "target": "Target",
+    "proxied": "Proxied",
+    "none": "Not attached",
+    "detach": "Detach",
+    "editDns": "Edit in DNS editor"
   },
   "dns": {
-    "title": "DNSレコード",
-    "empty": "このドメインにDNSレコードはありません。",
-    "type": "タイプ",
-    "name": "名前",
-    "content": "内容",
-    "flags": "フラグ",
-    "proxied": "プロキシ",
-    "drift": "ずれ",
-    "managedBy": "管理元 {{by}}",
-    "search": "名前または内容を検索",
-    "filter": "レコードの種類",
-    "all": "すべて",
-    "other": "その他",
-    "noMatch": "条件に一致するレコードはありません。",
+    "title": "DNS records",
+    "empty": "No DNS records for this domain.",
+    "type": "Type",
+    "name": "Name",
+    "content": "Content",
+    "flags": "Flags",
+    "proxied": "Proxied",
+    "drift": "Drift",
+    "managedBy": "Managed by {{by}}",
+    "search": "Search name or content",
+    "filter": "Record type",
+    "all": "All",
+    "other": "Other",
+    "noMatch": "No record matches this filter.",
     "ttl": "TTL",
-    "auto": "自動",
-    "proxy": "プロキシ",
-    "dnsOnly": "DNS のみ",
-    "records": "{{count}} 件",
-    "expand": "{{name}} のレコードを表示",
-    "collapse": "{{name}} のレコードを隠す",
-    "copy": "{{value}} をコピー",
-    "copied": "コピーしました",
-    "editRow": "{{name}} を編集",
-    "deleteRow": "{{name}} を削除",
-    "actions": "操作",
+    "auto": "Auto",
+    "proxy": "Proxy",
+    "dnsOnly": "DNS only",
+    "records": "{{count}} records",
+    "expand": "Show records for {{name}}",
+    "collapse": "Hide records for {{name}}",
+    "copy": "Copy {{value}}",
+    "copied": "Copied",
+    "editRow": "Edit {{name}}",
+    "deleteRow": "Delete {{name}}",
+    "actions": "Actions",
     "inline": {
-      "review": "変更を確認",
-      "apply": "適用",
-      "fullEditor": "フルエディタを開く",
-      "noGrant": "このゾーンの DNS 書き込み権限がありません。",
-      "notEditable": "このレコードはここでは編集できません。",
-      "form": "{{name}} をその場で編集"
+      "review": "Review change",
+      "apply": "Apply",
+      "fullEditor": "Open full editor",
+      "noGrant": "You lack the DNS write grant for this zone.",
+      "notEditable": "This record is not editable here.",
+      "form": "Edit {{name}} inline"
     }
   },
   "cert": {
-    "title": "証明書",
-    "issuer": "発行者",
-    "kind": "種類",
-    "expires": "有効期限",
-    "autoRenew": "自動更新",
-    "validity": "証明書の有効期間"
+    "title": "Certificate",
+    "issuer": "Issuer",
+    "kind": "Kind",
+    "expires": "Expires",
+    "autoRenew": "Auto renew",
+    "validity": "Certificate validity"
   },
   "security": {
-    "title": "セキュリティ",
-    "change": "Cloudflareハブで変更",
-    "ssl": "SSLモード",
+    "title": "Security",
+    "change": "Change in Cloudflare hub",
+    "ssl": "SSL mode",
     "alwaysHttps": "Always HTTPS",
-    "minTls": "最小TLS",
+    "minTls": "Minimum TLS",
     "hsts": "HSTS"
   },
   "traffic": {
-    "title": "ゾーンのトラフィック",
-    "requests": "リクエスト (24時間)",
-    "cached": "キャッシュ率",
-    "errors": "5xxエラー (24時間)",
-    "chart": "ゾーン全体の1時間あたりのリクエスト"
+    "title": "Zone traffic",
+    "requests": "Requests (24h)",
+    "cached": "Cached",
+    "errors": "5xx errors (24h)",
+    "chart": "Requests per hour for the whole zone"
   },
   "activity": {
-    "title": "最近のアクティビティ",
-    "all": "すべてのアクティビティ",
-    "empty": "このドメインの最近のアクティビティはありません。"
+    "title": "Recent activity",
+    "all": "All activity",
+    "empty": "No recent activity for this domain."
   },
   "connect": {
-    "title": "このドメインをCloudflareに接続",
-    "cta": "Cloudflareハブを開く",
-    "step1": "Cloudflareでサイトを追加し、表示される2つのネームサーバーをコピーします。",
-    "step2": "レジストラでそのネームサーバーを設定します。",
-    "step3": "ハブでトークンを接続すると、Levelrailがゾーンを同期できます。"
+    "title": "Connect this domain to Cloudflare",
+    "cta": "Open Cloudflare hub",
+    "step1": "Add the site in Cloudflare and copy the two nameservers it shows.",
+    "step2": "Set those nameservers at your registrar.",
+    "step3": "Connect a token in the hub so Levelrail can sync the zone."
   },
   "tabs": {
-    "label": "ドメインのセクション",
-    "overview": "概要",
-    "dns": "DNS レコード",
-    "activity": "アクティビティ",
-    "settings": "設定"
+    "label": "Domain sections",
+    "overview": "Overview",
+    "dns": "DNS records",
+    "activity": "Activity",
+    "settings": "Settings"
   },
   "attention": {
-    "title": "要対応 ({{count}})"
+    "title": "Needs attention ({{count}})"
   },
   "tunnel": {
-    "title": "トンネル",
-    "name": "名前",
-    "status": "状態",
-    "route": "ルート",
-    "healthy": "正常",
-    "unhealthy": "異常",
-    "open": "トンネルを開く"
+    "title": "Tunnel",
+    "name": "Name",
+    "status": "Status",
+    "route": "Route",
+    "healthy": "Healthy",
+    "unhealthy": "Unhealthy",
+    "open": "Open tunnels"
   },
   "zone": {
-    "title": "ネームサーバーとプラン",
-    "status": "ゾーンの状態",
-    "plan": "プラン",
-    "nameserver": "ネームサーバー"
+    "title": "Nameservers and plan",
+    "status": "Zone status",
+    "plan": "Plan",
+    "nameserver": "Nameserver"
   },
   "settings": {
-    "title": "アタッチ",
-    "attachBody": "このドメインをアプリにアタッチすると、Levelrail がトラフィックを振り分け、証明書を発行します。",
-    "detachBody": "切り離すとアプリへのルーティングが止まります。DNS レコードはそのまま残ります。"
+    "title": "Attachment",
+    "attachBody": "Attach this domain to an app so Levelrail routes traffic and issues its certificate.",
+    "detachBody": "Detaching stops routing traffic to the app. DNS records stay in place."
   },
   "urlSource": {
-    "label": "アプリの URL",
-    "base": "ベースドメイン *.{{base}}",
-    "own": "独自ドメイン",
-    "keep": "ベースドメインを変更しても、既存のアプリの名前は変わりません。",
-    "change": "ベースドメインを変更"
+    "label": "App URL",
+    "base": "Base domain *.{{base}}",
+    "own": "Own domain",
+    "keep": "Changing the base domain does not rename existing apps.",
+    "change": "Change base domain"
   },
-  "pendingFailed": "Cloudflare のデータを読み込めませんでした",
-  "retry": "再試行",
+  "pendingFailed": "Cloudflare data did not load",
+  "retry": "Retry",
   "authority": {
-    "title": "DNS の応答元",
-    "loading": "ネームサーバーを調べています...",
-    "failed": "DNS を確認できませんでした: {{message}}",
-    "noRisks": "この確認ではフェイルオーバーのリスクは見つかりませんでした。動作を保証するものではありません。",
-    "ttlUnknown": "レコードの TTL は不明です。"
+    "title": "Who answers DNS",
+    "loading": "Looking up name servers...",
+    "failed": "Could not check DNS: {{message}}",
+    "noRisks": "This check found no failover risks. It does not prove failover works.",
+    "ttlUnknown": "The record TTL is not known."
   },
   "issue": {
     "dns_not_resolving": {
-      "title": "{{host}} はまだ名前解決できません",
-      "hint": "DNS レコードがこのサーバーを指すまで、訪問者はアクセスできません。"
+      "title": "{{host}} does not resolve yet",
+      "hint": "Visitors cannot reach it until a DNS record points to this server."
     },
     "unreachable": {
-      "title": "{{host}} が応答しません",
-      "hint": "名前解決はできますが、HTTPS で応答がありませんでした。"
+      "title": "{{host}} is not answering",
+      "hint": "The name resolves, but nothing answered over HTTPS."
     },
     "dns_drift": {
-      "title": "DNS レコードが変更されています",
-      "hint": "公開内容が Levelrail の想定と異なります。"
+      "title": "DNS records have changed",
+      "hint": "What is published differs from what Levelrail expects."
     },
     "dns_not_proxied": {
-      "title": "通信がプロキシを経由していません",
-      "hint": "リクエストはサーバーに直接届きます。"
+      "title": "Traffic is not proxied",
+      "hint": "Requests reach your server directly."
     },
     "tunnel_unhealthy": {
-      "title": "トンネルに異常があります",
-      "hint": "トンネル経由の通信が失敗する可能性があります。"
+      "title": "The tunnel is unhealthy",
+      "hint": "Traffic through the tunnel may fail."
     },
     "no_always_https": {
-      "title": "HTTP が HTTPS にリダイレクトされません",
-      "hint": "訪問者は暗号化なしでもサイトを開けます。"
+      "title": "HTTP is not redirected to HTTPS",
+      "hint": "Visitors can still load the site without encryption."
     },
     "cert_expired": {
-      "title": "証明書の有効期限が切れています",
-      "hint": "更新するまでブラウザーが警告を表示します。"
+      "title": "The certificate has expired",
+      "hint": "Browsers will warn visitors until it is renewed."
     },
     "cert_expiring": {
-      "title": "証明書の有効期限が近づいています",
-      "hint": "ブラウザーが警告する前に更新してください。"
+      "title": "The certificate expires soon",
+      "hint": "Renew it before browsers start warning visitors."
     }
   }
 }

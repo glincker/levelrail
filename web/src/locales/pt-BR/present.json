@@ -1,24 +1,24 @@
 {
-  "button": "Apresentar",
+  "button": "Present",
   "setup": {
-    "title": "Apresentar painéis",
-    "description": "Tela cheia, alternando entre as abas escolhidas. Pressione Escape para sair.",
-    "tabs": "Abas a mostrar",
-    "interval": "Trocar a cada",
-    "seconds": "{{seconds}} segundos",
-    "pickOne": "Escolha pelo menos uma aba.",
-    "cancel": "Cancelar",
-    "start": "Iniciar apresentação"
+    "title": "Present dashboards",
+    "description": "Full screen, rotating through the tabs you pick. Press Escape to leave.",
+    "tabs": "Tabs to show",
+    "interval": "Change every",
+    "seconds": "{{seconds}} seconds",
+    "pickOne": "Pick at least one tab.",
+    "cancel": "Cancel",
+    "start": "Start presenting"
   },
   "stage": {
-    "position": "{{current}} de {{total}}",
-    "rotating": "troca a cada {{seconds}} segundos",
-    "paused": "pausado",
-    "reducedMotion": "rotação desligada (movimento reduzido)",
-    "pause": "Pausar",
-    "previous": "Aba anterior",
-    "next": "Próxima aba",
-    "exit": "Sair",
-    "empty": "Este painel não tem widgets."
+    "position": "{{current}} of {{total}}",
+    "rotating": "changes every {{seconds}} seconds",
+    "paused": "paused",
+    "reducedMotion": "rotation off (reduced motion)",
+    "pause": "Pause",
+    "previous": "Previous tab",
+    "next": "Next tab",
+    "exit": "Exit",
+    "empty": "This dashboard has no widgets."
   }
 }

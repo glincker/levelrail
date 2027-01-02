@@ -92,11 +92,7 @@
       "select": "Select submission {{id}} from {{time}}",
       "selected": "{{selected}} of {{shown}} shown selected.",
       "moreNotLoaded": "Older submissions are not loaded and not included.",
-      "deleteTitle_one": "Delete {{count}} submission from {{form}}?",
-      "deleteTitle_other": "Delete {{count}} submissions from {{form}}?",
       "deleteBody": "This cannot be undone.",
-      "deleteConfirm_one": "Delete {{count}} submission",
-      "deleteConfirm_other": "Delete {{count}} submissions",
       "exportFirst": "Export CSV of this search first",
       "title": {
         "spam": "Marking as spam in {{form}}",
@@ -113,10 +109,6 @@
         "delete_one": "Deleted {{count}} submission.",
         "delete_other": "Deleted {{count}} submissions."
       },
-      "gone_one": "{{count}} was already gone and is not counted.",
-      "gone_other": "{{count}} were already gone and are not counted.",
-      "left_one": "{{count}} was not confirmed.",
-      "left_other": "{{count}} were not confirmed.",
       "stopped": {
         "auth": "Stopped: you are signed out. The rest were not sent.",
         "forbidden": "Stopped: you are not allowed to change this form. The rest were not sent.",
@@ -133,7 +125,15 @@
       "leaveTitle": "Stop this run?",
       "leaveBody": "Requests not sent yet will not be sent. The one in progress may still finish.",
       "leave": "Stop and leave",
-      "stay": "Keep running"
+      "stay": "Keep running",
+      "deleteTitle_one": "Delete {{count}} submission from {{form}}?",
+      "deleteTitle_other": "Delete {{count}} submissions from {{form}}?",
+      "deleteConfirm_one": "Delete {{count}} submission",
+      "deleteConfirm_other": "Delete {{count}} submissions",
+      "gone_one": "{{count}} was already gone and is not counted.",
+      "gone_other": "{{count}} were already gone and are not counted.",
+      "left_one": "{{count}} was not confirmed.",
+      "left_other": "{{count}} were not confirmed."
     }
   },
   "betaHint": "Beta: form capture works, but its designer and limits are still changing.",

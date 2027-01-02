@@ -1,9 +1,9 @@
 {
-  "builtOnSigned": "Собрано на {{runner}}, подписано",
-  "digest": "Дайджест",
-  "source": "Источник",
-  "trust": "Уровень доверия сборщика",
-  "key": "Ключ",
-  "signature": "Подпись",
-  "signedAt": "Подписано"
+  "builtOnSigned": "Built on {{runner}}, signed",
+  "digest": "Digest",
+  "source": "Source",
+  "trust": "Builder trust",
+  "key": "Key",
+  "signature": "Signature",
+  "signedAt": "Signed"
 }

@@ -1,48 +1,48 @@
 {
-  "change": "更改",
-  "changeLabel": "更改{{title}}",
+  "change": "Change",
+  "changeLabel": "Change {{title}}",
   "dialog": {
-    "retry": "重试",
-    "done": "完成"
+    "retry": "Try again",
+    "done": "Done"
   },
   "titles": {
-    "disk": "磁盘空间限制",
-    "logs": "日志预算",
-    "localBackups": "本地备份限制",
-    "sshPorts": "SSH 端口",
-    "geoip": "GeoIP 数据库",
-    "bots": "机器人列表",
-    "secretReveal": "密钥查看",
-    "advisories": "安全公告源",
-    "exportPrivate": "导出到私有网络",
-    "importPrivate": "从私有网络导入",
-    "trustedProxies": "受信任的代理"
+    "disk": "disk space limits",
+    "logs": "log budgets",
+    "localBackups": "local backup limits",
+    "sshPorts": "SSH ports",
+    "geoip": "the GeoIP database",
+    "bots": "the bot list",
+    "secretReveal": "secret reveal",
+    "advisories": "the advisory feed",
+    "exportPrivate": "private network exports",
+    "importPrivate": "private network imports",
+    "trustedProxies": "trusted proxies"
   },
   "mesh": {
-    "off": "服务器之间无法私下通信，因此应用无法使用另一台服务器上的数据库。",
-    "pinned": "服务器上的 {{envVar}} 使其保持关闭。请在服务器上移除它，然后在此开启。"
+    "off": "Servers cannot reach each other privately, so an app cannot use a database on another server.",
+    "pinned": "{{envVar}} on the server keeps this off. Remove it there to turn it on here."
   },
   "session": {
-    "title": "你的会话",
-    "hint": "查看所有已登录的浏览器，并可将任意一个退出登录。",
-    "manage": "管理会话"
+    "title": "Your sessions",
+    "hint": "See every signed-in browser and sign any of them out.",
+    "manage": "Manage sessions"
   },
   "login": {
-    "secondFactorHint": "验证码或通行密钥可阻止只知道你密码的人。",
-    "on": "开启",
-    "off": "关闭",
-    "setUpTwoFactor": "设置双重验证",
-    "manageTwoFactor": "管理双重验证",
-    "addPasskey": "添加通行密钥",
-    "managePasskeys": "管理通行密钥",
-    "manageProviders": "管理提供商"
+    "secondFactorHint": "A code or passkey stops someone who only has your password.",
+    "on": "On",
+    "off": "Off",
+    "setUpTwoFactor": "Set up two-factor",
+    "manageTwoFactor": "Manage two-factor",
+    "addPasskey": "Add a passkey",
+    "managePasskeys": "Manage passkeys",
+    "manageProviders": "Manage providers"
   },
   "preview": {
-    "run": "立即预览",
-    "running": "正在检查...",
-    "result": "可释放 {{size}}"
+    "run": "Preview now",
+    "running": "Checking...",
+    "result": "{{size}} could be freed"
   },
   "trustedProxies": {
-    "managed": "作为实时设置保存。使用“更改”编辑此列表。"
+    "managed": "Kept as a live setting. Use Change to edit the list."
   }
 }

@@ -1,4 +1,4 @@
 {
-  "hint": "このサーバーですでに何か動いていますか?",
-  "find": "このサーバーで稼働中のものを探す"
+  "hint": "Already running things on this server?",
+  "find": "Find what already runs on this server"
 }

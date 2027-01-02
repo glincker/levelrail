@@ -1,4 +1,4 @@
 {
-  "label": "Recompilar cada semana (sin caché)",
-  "next": "Próxima recompilación {{when}}"
+    "label": "Rebuild every week (no cache)",
+    "next": "Next rebuild {{when}}"
 }

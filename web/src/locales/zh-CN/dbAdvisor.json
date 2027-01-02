@@ -1,32 +1,32 @@
 {
-  "setUpPooling": "设置连接池",
-  "title": "顾问发现",
-  "openConsole": "在控制台中打开",
+  "setUpPooling": "Set up connection pooling",
+  "title": "Advisor findings",
+  "openConsole": "Open in console",
   "maintenance": {
     "action": {
-      "vacuum_analyze": "清理并分析",
-      "analyze": "分析",
-      "reindex": "重建索引",
-      "vacuum_full": "完全清理"
+      "vacuum_analyze": "Vacuum and analyze",
+      "analyze": "Analyze",
+      "reindex": "Reindex",
+      "vacuum_full": "Vacuum full"
     },
     "state": {
-      "running": "运行中",
-      "succeeded": "已完成",
-      "failed": "失败",
-      "cancelled": "已取消"
+      "running": "Running",
+      "succeeded": "Finished",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
     },
-    "cancel": "取消",
-    "failed": "维护请求失败",
-    "fullTitle": "对 {{table}} 执行完全清理？",
-    "fullWarning": "完成前该表的读写会被锁定，并且需要用于副本的可用磁盘空间。"
+    "cancel": "Cancel",
+    "failed": "Maintenance request failed",
+    "fullTitle": "Vacuum full on {{table}}?",
+    "fullWarning": "This locks the table against reads and writes until it finishes and needs free disk space for a copy."
   },
-  "empty": "没有发现问题，顾问认为无需更改。",
-  "noAccess": "需要该数据库的查询权限才能查看顾问发现。",
-  "error": "无法运行顾问：{{message}}",
-  "truncated": "发现的问题超过了配置的上限。",
+  "empty": "No findings. The advisor saw nothing to change.",
+  "noAccess": "You need query access to this database to see advisor findings.",
+  "error": "Could not run the advisor: {{message}}",
+  "truncated": "More findings exist than the configured limit.",
   "severity": {
-    "info": "信息",
-    "warn": "警告",
-    "critical": "严重"
+    "info": "Info",
+    "warn": "Warning",
+    "critical": "Critical"
   }
 }

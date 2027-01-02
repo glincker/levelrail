@@ -9,7 +9,7 @@
   "on": "Vacation freeze is on.",
   "off": "Vacation freeze lifted.",
   "rootOnly": "Only instance admins can change the vacation freeze.",
+  "details": "Details",
   "active_one": "Vacation freeze on until {{until}} (1 day left)",
-  "active_other": "Vacation freeze on until {{until}} ({{count}} days left)",
-  "details": "Details"
+  "active_other": "Vacation freeze on until {{until}} ({{count}} days left)"
 }

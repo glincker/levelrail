@@ -1,79 +1,79 @@
 {
+  "index": {
+    "title": "Documentation",
+    "description": "Every guide bundled with this control plane, searchable and readable without an internet connection. Pick a task below, or search above.",
+    "more_other": "{{count}} more guides"
+  },
   "nav": {
-    "pinned": "ピン留め",
-    "recentlyViewed": "最近表示したページ",
-    "troubleshooting": "トラブルシューティング",
-    "allPages": "すべてのページ",
-    "docsSite": "ドキュメントサイト"
+    "pinned": "Pinned",
+    "recentlyViewed": "Recently viewed",
+    "troubleshooting": "Troubleshooting",
+    "allPages": "All pages",
+    "docsSite": "Docs site"
   },
   "pin": {
-    "label": "ページをピン留め",
-    "tooltip": "このページをお気に入りにピン留めします"
+    "label": "Pin page",
+    "tooltip": "Pin this page to your favorites"
   },
   "unpin": {
-    "label": "ピン留めを解除",
-    "tooltip": "このページをお気に入りから外します"
+    "label": "Unpin page",
+    "tooltip": "Remove this page from your favorites"
   },
   "filter": {
-    "troubleshootingOnly": "トラブルシューティング"
+    "troubleshootingOnly": "Troubleshooting"
   },
   "toolbar": {
-    "export": "エクスポート",
-    "copyMarkdown": "ページをMarkdownでコピー",
-    "viewSourceGitHub": "GitHubでソースを表示",
-    "openDocsSite": "ドキュメントサイトで開く",
-    "copied": "コピーしました"
+    "export": "Export",
+    "copyMarkdown": "Copy page as Markdown",
+    "viewSourceGitHub": "View source on GitHub",
+    "openDocsSite": "Open on docs site",
+    "copied": "Copied"
   },
   "offlineNotice": {
-    "title": "オフラインコピー",
-    "description": "これはインターネットに接続できないときのために、サーバーに組み込まれているオフラインコピーです。このページの最新版はドキュメントサイトにあります。",
-    "dismiss": "閉じる"
+    "title": "Offline copy",
+    "description": "This is the offline copy built into your server, for when you cannot reach the internet. The latest version of this page is on the docs site.",
+    "dismiss": "Dismiss"
   },
   "toc": {
-    "title": "このページの内容"
+    "title": "On this page"
   },
   "code": {
-    "copy": "コピー",
-    "copied": "コピーしました"
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "glossary": {
-    "title": "用語集",
-    "description": "ダッシュボード全体で使われる用語のわかりやすい説明です。",
-    "search": "用語を検索",
-    "searchLabel": "用語集を検索",
-    "empty": "検索に一致する用語がありません。"
-  },
-  "index": {
-    "title": "ドキュメント",
-    "description": "このコントロールプレーンに同梱されたすべてのガイドを、インターネット接続なしで検索・閲覧できます。下からタスクを選ぶか、上で検索してください。",
-    "more_other": "さらに {{count}} 件のガイド"
+    "title": "Glossary",
+    "description": "Plain definitions of the terms used across the dashboard.",
+    "search": "Search terms",
+    "searchLabel": "Search the glossary",
+    "empty": "No terms match your search."
   },
   "callout": {
-    "note": "メモ",
-    "tip": "ヒント",
-    "warning": "警告",
-    "info": "情報"
+    "note": "Note",
+    "tip": "Tip",
+    "warning": "Warning",
+    "info": "Info"
   },
   "pager": {
-    "label": "ページ移動",
-    "previous": "前へ",
-    "next": "次へ"
+    "label": "Page navigation",
+    "previous": "Previous",
+    "next": "Next"
   },
   "feedback": {
-    "question": "このページは役に立ちましたか？",
-    "yes": "はい",
-    "no": "いいえ",
-    "thanks": "フィードバックありがとうございます。",
-    "editOnGitHub": "GitHubで編集"
+    "question": "Was this helpful?",
+    "yes": "Yes",
+    "no": "No",
+    "thanks": "Thanks for the feedback.",
+    "editOnGitHub": "Edit on GitHub"
   },
   "search": {
-    "placeholder": "ドキュメントを検索...",
-    "label": "ドキュメントを検索",
-    "empty": "「{{query}}」に一致するドキュメントはありません。語数を減らすか別の語で試すか、サイドバーで全ページを参照してください。"
+    "placeholder": "Search docs...",
+    "label": "Search docs",
+    "empty": "No docs match “{{query}}”. Try fewer or different words, or browse all pages in the sidebar."
   },
   "missing": {
-    "title": "ページが見つかりません",
-    "body": "{{path}} は同梱ドキュメントではありません。",
-    "back": "ヘルプに戻る"
+    "title": "Page not found",
+    "body": "{{path}} is not a bundled doc.",
+    "back": "Back to Help"
   }
 }

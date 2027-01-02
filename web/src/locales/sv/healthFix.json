@@ -1,0 +1,25 @@
+{
+  "memory": {
+    "button": "Raise to {{size}} MiB and redeploy",
+    "title": "Raise memory for {{app}}?",
+    "description": "The memory limit goes from {{from}} MiB to {{to}} MiB and the app redeploys.",
+    "confirm": "Raise and redeploy",
+    "pending": "Raising",
+    "done": "Memory raised to {{size}} MiB, redeploying"
+  },
+  "watch": {
+    "description": "An HTTPS monitor is added for each:",
+    "confirm": "Add monitors",
+    "pending": "Adding",
+    "auto": "Watch new domains",
+    "autoFailed": "Monitors added, but watching new domains could not be turned on: {{message}}",
+    "failed": "Stopped at {{name}}: {{message}}",
+    "previews": "Skipped (preview): {{names}}",
+    "button_one": "Watch {{count}} domain",
+    "button_other": "Watch {{count}} domains",
+    "title_one": "Watch {{count}} domain?",
+    "title_other": "Watch {{count}} domains?",
+    "done_one": "{{count}} monitor added",
+    "done_other": "{{count}} monitors added"
+  }
+}

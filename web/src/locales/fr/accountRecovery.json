@@ -1,94 +1,93 @@
 {
-  "title": "Récupération du compte",
-  "description": "Moyens de revenir si vous perdez votre mot de passe ou second facteur. Les codes vont à {{email}}.",
-  "noEmail": "aucune adresse enregistrée",
-  "keywords": "récupération verrouillé e-mail otp code sauvegarde admin réinitialiser oublié accès",
-  "listLabel": "Voies de récupération",
+  "title": "Account recovery",
+  "description": "Ways back in if you lose your password or second factor. Codes go to {{email}}.",
+  "noEmail": "no address on file",
+  "keywords": "recovery locked out lockout email otp code backup admin reset forgot access",
+  "listLabel": "Recovery paths",
   "level": {
-    "safe": "Sûr",
-    "at_risk": "À risque",
-    "exposed": "Exposé"
+    "safe": "Safe",
+    "at_risk": "At risk",
+    "exposed": "Exposed"
   },
   "state": {
-    "ok": "Prêt",
-    "missing": "Manquant",
-    "warn": "À vérifier"
+    "ok": "Ready",
+    "missing": "Missing",
+    "warn": "Needs attention"
   },
-  "verifiedAt": "Dernier test de remise {{at}}",
+  "verifiedAt": "Last delivery check {{at}}",
   "path": {
     "email_delivery": {
-      "title": "Envoi d'e-mails",
-      "ok": "Un e-mail de test est arrivé, les codes vous parviendront.",
-      "missing": "Aucun fournisseur d'e-mail, aucun code ne peut vous parvenir.",
-      "warn": "L'e-mail est configuré mais la remise n'a jamais été confirmée."
+      "title": "Email delivery",
+      "ok": "A test email arrived, so sign-in codes will reach you.",
+      "missing": "No email provider is set up, so no code can reach you.",
+      "warn": "Email is set up but delivery was never confirmed."
     },
     "account_email_verified": {
-      "title": "Votre adresse e-mail",
-      "ok": "Votre adresse est enregistrée et confirmée.",
-      "missing": "Votre compte n'a pas d'adresse e-mail.",
-      "warn": "Votre adresse n'est pas encore confirmée."
+      "title": "Your email address",
+      "ok": "Your address is on file and confirmed.",
+      "missing": "Your account has no email address.",
+      "warn": "Your address is not confirmed yet."
     },
     "login_code_enabled": {
-      "title": "Connexion par code e-mail",
-      "ok": "Vous pouvez vous connecter avec un code à usage unique par e-mail.",
-      "missing": "La connexion par code e-mail est désactivée.",
-      "warn": "Elle nécessite un envoi d'e-mails fonctionnel."
+      "title": "Sign-in by email code",
+      "ok": "You can sign in with a one-time code sent by email.",
+      "missing": "Email code sign-in is off.",
+      "warn": "Email code sign-in needs working email delivery."
     },
     "mfa_recovery_codes": {
-      "title": "Codes de récupération",
-      "ok": "Vous avez des codes de récupération inutilisés pour le second facteur.",
-      "missing": "Vous n'avez pas de codes de récupération du second facteur.",
-      "warn": "Il ne reste que peu de codes de récupération."
+      "title": "Recovery codes",
+      "ok": "You hold unused recovery codes for your second factor.",
+      "missing": "You have no recovery codes for your second factor.",
+      "warn": "Only a few recovery codes are left."
     },
     "second_admin": {
-      "title": "Un second administrateur",
-      "ok": "Un autre administrateur peut vous rouvrir l'accès.",
-      "missing": "Vous êtes le seul administrateur.",
-      "warn": "L'autre administrateur ne peut pas se connecter non plus."
+      "title": "A second administrator",
+      "ok": "Another administrator can let you back in.",
+      "missing": "You are the only administrator.",
+      "warn": "The other administrator cannot sign in either."
     },
     "host_recovery_documented": {
-      "title": "Accès au serveur",
-      "ok": "Le propriétaire du serveur peut réinitialiser l'accès depuis l'hôte.",
-      "missing": "Personne n'a confirmé l'accès à l'hôte de ce serveur.",
-      "warn": "L'accès à l'hôte n'est pas confirmé."
+      "title": "Server access",
+      "ok": "The server owner can reset access from the host.",
+      "missing": "Nobody has confirmed host access to this server.",
+      "warn": "Host access is not confirmed."
     }
   },
   "fix": {
-    "send_test_email": "Envoyer un e-mail de test",
-    "setup_email": "Configurer l'e-mail",
-    "add_account_email": "Ajouter un e-mail",
-    "regenerate_recovery_codes": "Obtenir de nouveaux codes",
-    "enable_login_code": "Activer",
-    "invite_second_admin": "Inviter un admin"
+    "send_test_email": "Send test email",
+    "setup_email": "Set up email",
+    "add_account_email": "Add email",
+    "regenerate_recovery_codes": "Get new codes",
+    "enable_login_code": "Turn on",
+    "invite_second_admin": "Invite admin"
   },
   "testEmail": {
-    "notConfigured": "L'e-mail n'est pas encore configuré. Configurez-le d'abord.",
-    "noAccountEmail": "Votre compte n'a pas d'adresse e-mail. Ajoutez-en une d'abord.",
-    "sent": "E-mail de test envoyé à {{to}} via {{provider}} le {{at}}.",
-    "stepUp": "Confirmez que c'est vous avant l'envoi d'un e-mail de test."
+    "notConfigured": "Email is not set up yet. Set it up first.",
+    "noAccountEmail": "Your account has no email address. Add one first.",
+    "sent": "Test email sent to {{to}} via {{provider}} on {{at}}.",
+    "stepUp": "Confirm it is you before a test email is sent."
   },
   "locked": {
-    "title": "Si vous êtes verrouillé dehors",
-    "body": "Exécutez ces commandes sur le serveur lui-même, en tant que propriétaire.",
-    "show": "Afficher les commandes hôte ({{n}})",
-    "temporary": "Une réinitialisation donne un mot de passe temporaire, et la connexion suivante en demande un nouveau.",
-    "twoFactorOn": "L'authentification à deux facteurs est activée pour votre compte : la connexion demande donc aussi un code après une réinitialisation. Si vous perdez votre application d'authentification et vos codes de récupération, utilisez la commande contenant --reset-2fa.",
-    "twoFactorOff": "L'authentification à deux facteurs est désactivée pour votre compte : aucun code n'est demandé après une réinitialisation.",
-    "oneCommand": "Cette commande vous redonne accès :",
-    "lostCommand": "Authentificateur et codes de récupération perdus aussi ? Celle-ci retire également les deux facteurs :"
+    "title": "If you are locked out",
+    "body": "Run these on the server itself, as the server owner.",
+    "show": "Show host commands ({{n}})",
+    "temporary": "A reset gives a temporary password, and the next sign-in asks for a new one.",
+    "twoFactorOn": "Two-factor authentication is on for your account, so sign-in also asks for a code after a reset. If you lose your authenticator and recovery codes, use the command that includes --reset-2fa.",
+    "twoFactorOff": "Two-factor authentication is off for your account, so a reset asks for no code.",
+    "oneCommand": "This command gets you back in:",
+    "lostCommand": "Also lost your authenticator and recovery codes? This one removes two-factor too:"
   },
   "banner": {
-    "at_risk": "Vous risquez d'être verrouillé dehors : une étape de récupération manque.",
-    "exposed": "Vous n'avez aucun moyen de revenir si vous perdez votre mot de passe.",
-    "fix": "Corriger"
+    "at_risk": "You could get locked out: one recovery step is missing.",
+    "exposed": "You have no way back in if you lose your password.",
+    "fix": "Fix now"
   },
   "palette": {
-    "label": "Récupération du compte"
+    "label": "Account recovery"
   },
   "accountGaps": {
-    "codesLow": "Générez de nouveaux codes de récupération avant de ne plus en avoir.",
-    "moreTokens_one": "{{count}} autre token n'est pas affiché ici.",
-    "moreTokens_many": "{{count}} autres tokens ne sont pas affichés ici.",
-    "moreTokens_other": "{{count}} autres tokens ne sont pas affichés ici."
+    "codesLow": "Generate new recovery codes before you run out.",
+    "moreTokens_one": "{{count}} more token is not shown here.",
+    "moreTokens_other": "{{count}} more tokens are not shown here."
   }
 }

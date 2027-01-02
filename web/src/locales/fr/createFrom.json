@@ -1,30 +1,30 @@
 {
   "project": {
-    "actions": "Créer dans ce projet",
-    "newApp": "Nouvelle application",
-    "newDatabase": "Nouvelle base de données",
-    "template": "Déployer un modèle",
-    "moreOptions": "Autres façons de créer",
-    "emptyTitle": "Ce projet est vide",
-    "emptyDescription": "Créez ici une application ou une base de données. Le projet est déjà sélectionné."
+    "actions": "Create in this project",
+    "newApp": "New app",
+    "newDatabase": "New database",
+    "template": "Deploy a template",
+    "moreOptions": "More ways to create",
+    "emptyTitle": "This project is empty",
+    "emptyDescription": "Create an app or database here. The project is already selected."
   },
   "picker": {
-    "label": "Projet",
-    "none": "Aucun projet",
-    "failed": "Déployé, mais non classé dans le projet"
+    "label": "Project",
+    "none": "No project",
+    "failed": "Deployed, but not filed under the project"
   },
   "connect": {
-    "title": "Se connecter à {{name}}",
-    "dismiss": "Fermer",
-    "app": "Depuis une application",
-    "appHint": "Liez-la et la chaîne de connexion est injectée",
-    "computer": "Depuis cet ordinateur",
-    "computerHint": "Tunnel ou adresse publique, avec le mot de passe",
-    "code": "Depuis le code",
-    "codeHint": "Copiez des extraits pour votre langage"
+    "title": "Connect to {{name}}",
+    "dismiss": "Dismiss",
+    "app": "From an app",
+    "appHint": "Link it and the connection string is injected",
+    "computer": "From this computer",
+    "computerHint": "Tunnel or public address, with the password",
+    "code": "From code",
+    "codeHint": "Copy snippets for your language"
   },
   "ramFit": {
-    "fits": "Tient sur {{node}} ({{free}} libres)",
-    "short": "Risque de ne pas tenir sur {{node}} : environ {{need}} requis, seulement {{free}} libres"
+    "fits": "Fits on {{node}} ({{free}} free)",
+    "short": "May not fit on {{node}}: needs about {{need}}, only {{free}} free"
   }
 }

@@ -248,8 +248,6 @@
       "description": "This build has no starter bundles."
     },
     "open": "Open template {{name}}",
-    "secretCount_one": "{{count}} secret",
-    "secretCount_other": "{{count}} secrets",
     "drawerDescription": "Loading template.",
     "var": {
       "name": "Name",
@@ -269,7 +267,9 @@
     "cli": {
       "title": "Apply from the CLI",
       "hint": "Writes the files to a new folder, then applies them as a stack."
-    }
+    },
+    "secretCount_one": "{{count}} secret",
+    "secretCount_other": "{{count}} secrets"
   },
   "unmanaged": {
     "title": "Not managed by a stack",

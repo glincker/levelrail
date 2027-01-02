@@ -1,10 +1,10 @@
 {
-  "all": "Alle erneut versuchen ({{count}})",
-  "result": "{{sent}} gesendet, {{failed}} fehlgeschlagen",
-  "discardAll": "Alle verwerfen ({{count}})",
-  "discardTitle": "Alle unzustellbaren Aufrufe verwerfen ({{count}})?",
-  "discardConsequence": "Sie werden aus dieser Liste entfernt und können nicht erneut versucht werden.",
-  "discardConfirm": "Alle verwerfen",
-  "discardPending": "Wird verworfen...",
-  "discardResult": "{{discarded}} verworfen, {{failed}} fehlgeschlagen"
+  "all": "Retry all ({{count}})",
+  "result": "{{sent}} sent, {{failed}} failed",
+  "discardAll": "Discard all ({{count}})",
+  "discardTitle": "Discard all dead letters ({{count}})?",
+  "discardConsequence": "They are removed from this list and cannot be retried.",
+  "discardConfirm": "Discard all",
+  "discardPending": "Discarding...",
+  "discardResult": "{{discarded}} discarded, {{failed}} failed"
 }

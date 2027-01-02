@@ -1,18 +1,18 @@
 {
-  "title": "Bürozeiten",
-  "hint": "Startet und stoppt diese App nach Zeitplan. Ein cron mit fünf Feldern oder @every 24h.",
-  "loadError": "Der Zeitplan konnte nicht geladen werden.",
-  "timezoneLabel": "Zeitzone",
-  "scheduleLabel": "Zeitplan für {{action}}",
+  "title": "Office hours",
+  "hint": "Start and stop this app on a schedule. A five field cron or @every 24h.",
+  "loadError": "Could not load the schedule.",
+  "timezoneLabel": "Timezone",
+  "scheduleLabel": "Schedule for {{action}}",
   "action": {
-    "start": "Starten",
-    "stop": "Stoppen",
-    "restart": "Neu starten"
+    "start": "Start",
+    "stop": "Stop",
+    "restart": "Restart"
   },
-  "save": "Speichern",
-  "clear": "Löschen",
-  "next": "Nächster Lauf {{when}}",
-  "notSet": "Nicht festgelegt",
-  "saved": "Zeitplan gespeichert",
-  "cleared": "Zeitplan gelöscht"
+  "save": "Save",
+  "clear": "Clear",
+  "next": "Next run {{when}}",
+  "notSet": "Not set",
+  "saved": "Schedule saved",
+  "cleared": "Schedule cleared"
 }

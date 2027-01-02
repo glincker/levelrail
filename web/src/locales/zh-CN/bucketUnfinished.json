@@ -1,29 +1,29 @@
 {
-  "runBothBody": "超过 {{days}} 天的文件以及符合已保存过期规则的文件将被永久删除。",
-  "find": "查找未完成的上传",
-  "checking": "正在查询存储提供商。",
-  "failed": "无法检查：{{error}}",
-  "unsupported": "此处不支持列出未完成的上传。",
-  "none": "提供商未列出任何上传。部分 S3 兼容服务器（例如 MinIO）只在指定完整文件名时才列出，因此这并不能证明不存在未完成的上传。",
-  "summary_other": "{{count}} 个未完成的上传占用 {{size}}，最早的开始于 {{when}}。",
-  "truncated": "还有更多上传未显示。",
-  "removed": "已删除 {{total}} 个中的 {{removed}} 个上传。",
-  "remove_other": "删除 {{count}} 个超过 {{days}} 天的上传",
-  "sizeUnknown": "大小未知",
+  "runBothBody": "Files older than {{days}} days and files matched by the saved expiry rules are deleted for good.",
+  "find": "Find unfinished uploads",
+  "checking": "Asking the storage provider.",
+  "failed": "Could not check: {{error}}",
+  "unsupported": "Listing unfinished uploads is not supported here.",
+  "none": "The provider listed none. Some S3 compatible servers, such as MinIO, only list them for an exact file name, so this does not prove there are none.",
+  "truncated": "There are more uploads than shown.",
+  "removed": "Removed {{removed}} of {{total}} uploads.",
+  "sizeUnknown": "size unknown",
   "confirm": {
-    "title_other": "删除 {{count}} 个未完成的上传",
-    "lead": "分片将在存储提供商处删除且无法恢复。已完成的文件不受影响。仍在进行的上传会被中止，需要重新开始。",
-    "action": "删除上传"
+    "lead": "Their parts are deleted at the storage provider and cannot be restored. Finished files are not touched. An upload that is still running is stopped and must start again.",
+    "action": "Remove uploads",
+    "title_other": "Remove {{count}} unfinished uploads"
   },
-  "summaryAtLeast_other": "{{count}} 个未完成的上传至少占用 {{size}}，最早的开始于 {{when}}。",
   "reason": {
-    "too_young": "有上传最近收到过数据。",
-    "gone": "有上传已经完成或已被删除。",
-    "unsafe_key": "有文件名无法安全删除。",
-    "permission": "存储凭据无权删除上传。",
-    "unsupported": "提供商不支持删除。",
-    "error": "提供商返回了错误。",
-    "stopped": "执行提前停止。",
-    "activity_unknown": "无法读取某个上传的最后活动时间。"
-  }
+    "too_young": "An upload received data recently.",
+    "gone": "An upload had already finished or been removed.",
+    "unsafe_key": "A file name is not safe to remove.",
+    "permission": "The storage credential may not remove uploads.",
+    "unsupported": "The provider does not support removal.",
+    "error": "The provider returned an error.",
+    "stopped": "The run stopped early.",
+    "activity_unknown": "The last activity of an upload could not be read."
+  },
+  "summary_other": "{{count}} uploads that never finished hold {{size}}, the oldest from {{when}}.",
+  "remove_other": "Remove {{count}} older than {{days}} days",
+  "summaryAtLeast_other": "{{count}} uploads that never finished hold at least {{size}}, the oldest from {{when}}."
 }

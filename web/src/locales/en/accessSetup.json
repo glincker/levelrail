@@ -134,12 +134,12 @@
     "connect": "Connect Cloudflare",
     "dismiss": "Dismiss",
     "reach": {
-      "zones_one": "{{count}} Cloudflare zone available",
-      "zones_other": "{{count}} Cloudflare zones available",
       "openDns": "Open DNS in the hub",
       "openTunnels": "Open tunnels in the hub",
       "tunnelOk": "Tunnel healthy",
-      "tunnelAttention": "Tunnel needs attention"
+      "tunnelAttention": "Tunnel needs attention",
+      "zones_one": "{{count}} Cloudflare zone available",
+      "zones_other": "{{count}} Cloudflare zones available"
     }
   },
   "strip": {

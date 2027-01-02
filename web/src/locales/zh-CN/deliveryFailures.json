@@ -1,7 +1,7 @@
 {
-  "title": "部署失败原因",
-  "total": "此时间范围内有 {{count}} 次部署失败。",
-  "truncated": "仅统计最新的失败记录。",
-  "other": "其他",
-  "loadError": "无法加载失败原因。"
+  "title": "Why deploys fail",
+  "total": "{{count}} failed deploys in this window.",
+  "truncated": "Only the newest failures are counted.",
+  "other": "Other",
+  "loadError": "Failure reasons could not be loaded."
 }

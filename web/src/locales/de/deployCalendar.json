@@ -1,33 +1,33 @@
 {
-  "title": "Deploy-Kalender",
-  "link": "Kalender",
-  "previous": "Zurück",
-  "today": "Heute",
-  "next": "Weiter",
-  "month": "Monat",
-  "week": "Woche",
-  "subscribe": "Neuer iCal-Link",
-  "feedOnce": "Fügen Sie diese Adresse Ihrem Kalender hinzu. Sie wird nur einmal angezeigt und ersetzt jeden früheren Link:",
-  "truncated": "Zu viele Releases in diesem Zeitraum, nur die neuesten werden angezeigt.",
-  "scheduleOn": "Deploy am {{date}} planen",
+  "title": "Deploy calendar",
+  "link": "Calendar",
+  "previous": "Previous",
+  "today": "Today",
+  "next": "Next",
+  "month": "Month",
+  "week": "Week",
+  "subscribe": "New iCal link",
+  "feedOnce": "Add this address to your calendar. It is shown once and replaces any earlier link:",
+  "truncated": "Too many releases in this range, only the newest are shown.",
+  "scheduleOn": "Schedule a deploy on {{date}}",
   "freeze": "Freeze: {{name}}",
-  "more_one": "{{count}} weiteres",
-  "more_other": "{{count}} weitere",
   "kind": {
     "release": "Release",
-    "scheduled": "Geplant"
+    "scheduled": "Scheduled"
   },
   "schedule": {
-    "title": "Deploy planen",
+    "title": "Schedule a deploy",
     "app": "App",
-    "pickApp": "App wählen",
-    "when": "Wann",
-    "what": "Was deployt werden soll",
+    "pickApp": "Pick an app",
+    "when": "When",
+    "what": "What to deploy",
     "image": "Image",
-    "ref": "Git-Ref",
-    "past": "Wählen Sie einen Zeitpunkt in der Zukunft.",
-    "cancel": "Abbrechen",
-    "submit": "Planen",
-    "done": "Deploy geplant"
-  }
+    "ref": "Git ref",
+    "past": "Pick a time in the future.",
+    "cancel": "Cancel",
+    "submit": "Schedule",
+    "done": "Deploy scheduled"
+  },
+  "more_one": "{{count}} more",
+  "more_other": "{{count}} more"
 }

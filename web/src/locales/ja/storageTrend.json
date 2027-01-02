@@ -1,42 +1,42 @@
 {
-  "title": "ディスク使用量の推移",
+  "title": "Disk use over time",
   "range": {
-    "label": "期間",
-    "days": "{{count}}日"
+    "label": "Range",
+    "days": "{{count}}d"
   },
   "chart": {
-    "label": "過去{{days}}日間のディスク使用量。矢印キーで各日の値を確認できます。"
+    "label": "Used disk space over the last {{days}} days. Use the arrow keys to read each day."
   },
   "tooltip": {
-    "used": "使用中",
-    "free": "空き",
-    "images": "イメージ",
-    "containers": "コンテナ",
-    "volumes": "ボリューム",
-    "buildCache": "ビルドキャッシュ"
+    "used": "Used",
+    "free": "Free",
+    "images": "Images",
+    "containers": "Containers",
+    "volumes": "Volumes",
+    "buildCache": "Build cache"
   },
   "forecast": {
-    "record_other": "過去の{{days}}日予測{{count}}件中{{within}}件が的中しました。",
-    "range_other": "現在のペースでは{{soonest}}から{{count}}日で満杯になります",
-    "atLeast_other": "現在のペースでは満杯まで{{count}}日以上です",
-    "full_other": "現在のペースでは約{{count}}日で満杯になります",
-    "needsDays": "{{count}}日分のデータがたまると満杯になる日が表示されます。",
-    "flat": "使用量は横ばいまたは減少中のため、満杯になる日はありません。",
-    "legend": "予測"
+    "needsDays": "The fill date appears after {{count}} days of data.",
+    "flat": "Usage is flat or shrinking, so there is no fill date.",
+    "legend": "Projected",
+    "record_other": "{{within}} of {{count}} past {{days}}-day forecasts held.",
+    "range_other": "Full in {{soonest}} to {{count}} days at the current rate",
+    "atLeast_other": "Full in {{count}} days or later at the current rate",
+    "full_other": "Full in about {{count}} days at the current rate"
   },
   "legend": {
-    "used": "使用中"
+    "used": "Used"
   },
   "grew": {
-    "line": "最も増加: {{category}}({{date}} から {{amount}} 増)。",
-    "cleanup": "クリーンアップを確認",
-    "volumes": "ボリュームにはアプリのデータがあります。アプリの書き込み内容を確認してください。"
+    "line": "Grew most: {{category}}, up {{amount}} since {{date}}.",
+    "cleanup": "Review cleanup",
+    "volumes": "Volumes hold app data, so check what your apps write."
   },
   "states": {
-    "loading": "ディスク履歴を読み込み中",
-    "collecting": "データを収集中です。最初の推移は2日後に表示されます。",
-    "unavailable": "このサーバーにはディスク履歴が保存されていないため、推移を表示できません。",
-    "error": "ディスク履歴を読み込めませんでした。",
-    "retry": "再試行"
+    "loading": "Loading disk history",
+    "collecting": "Collecting data, the first trend appears after two days.",
+    "unavailable": "Disk history is not stored on this server, so there is no trend to show.",
+    "error": "Disk history could not be loaded.",
+    "retry": "Try again"
   }
 }

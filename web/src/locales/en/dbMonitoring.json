@@ -113,8 +113,6 @@
     "scopeNote": "These rules watch every database. A firing rule is matched to this one by the name in its latest alert.",
     "since": "since",
     "unattributed": "(applies to a database on this server)",
-    "firingChip_one": "{{count}} alert firing",
-    "firingChip_other": "{{count}} alerts firing",
     "action": {
       "logs": "View logs",
       "storage": "Check storage",
@@ -139,7 +137,9 @@
       "unprotected": "Unprotected over {{value}} MB",
       "cacheHit": "Cache hit below {{value}}%",
       "longQueries": "{{value}} or more long queries"
-    }
+    },
+    "firingChip_one": "{{count}} alert firing",
+    "firingChip_other": "{{count}} alerts firing"
   },
   "growth": {
     "title": "Table and index growth",

@@ -1,17 +1,17 @@
 {
-  "title": "Следующие шаги",
+  "title": "Next steps",
   "domain": {
-    "why": "Дайте приложению доступный адрес с HTTPS.",
-    "action": "Добавить домен"
+    "why": "Give it an address people can reach, with HTTPS.",
+    "action": "Add a domain"
   },
   "backup": {
-    "why": "У его томов ещё нет копии.",
-    "action": "Сделать первую копию"
+    "why": "Its volumes have no copy yet.",
+    "action": "Take the first backup"
   },
-  "wontTitle": "Чего Levelrail не делает",
+  "wontTitle": "What Levelrail will not do",
   "wont": {
-    "containers": "Не создаёт, не пересоздаёт и не удаляет контейнеры.",
-    "deploys": "Не разворачивает новые версии и не откатывает их.",
-    "data": "Не перемещает и не изменяет данные."
+    "containers": "Create, recreate or remove its containers.",
+    "deploys": "Deploy new versions or roll them back.",
+    "data": "Move or change its data."
   }
 }

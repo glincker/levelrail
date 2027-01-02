@@ -108,9 +108,9 @@
     "changed_since_plan": "Changed since the plan"
   },
   "backfill": {
+    "action": "Add it to all",
     "missing_one": "{{count}} project has no default environment \"{{name}}\".",
     "missing_other": "{{count}} projects have no default environment \"{{name}}\".",
-    "action": "Add it to all",
     "done_one": "Default environment added to {{count}} project.",
     "done_other": "Default environment added to {{count}} projects."
   }

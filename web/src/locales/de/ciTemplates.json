@@ -1,9 +1,9 @@
 {
   "ciTemplates": {
-    "title": "Pipeline-Datei für Ihre CI",
-    "infoTipLabel": "Zu CI-Pipeline-Dateien",
-    "description": "Wählen Sie Ihre CI, um eine fertige Pipeline-Datei für diese App zu erhalten. GitHub, GitLab und CircleCI verwenden ein kurzlebiges Identitäts-Token, sodass nichts Langlebiges gespeichert wird. Jenkins und Buildkite verwenden ein Deployer-Token, das nur lesen und deployen kann.",
-    "providerLabel": "CI-Anbieter",
+    "title": "Pipeline file for your CI",
+    "infoTipLabel": "About CI pipeline files",
+    "description": "Pick your CI to get a ready pipeline file for this app. GitHub, GitLab and CircleCI use a short-lived identity token, so nothing long-lived is stored. Jenkins and Buildkite use a deployer token that can only read and deploy.",
+    "providerLabel": "CI provider",
     "providers": {
       "github": "GitHub Actions",
       "gitlab": "GitLab CI",
@@ -11,21 +11,21 @@
       "jenkins": "Jenkins",
       "buildkite": "Buildkite"
     },
-    "needsDomain": "Es ist noch keine Dashboard-URL gesetzt. Legen Sie eine in den Einstellungen fest, damit Ihre CI diese Control Plane erreichen kann.",
-    "oidcNote": "Fügen Sie zuerst unter Aus CI deployen eine vertrauenswürdige Pipeline hinzu, dann wird in Ihrer CI kein Token gespeichert.",
+    "needsDomain": "No dashboard URL is set yet. Set one in Settings so your CI can reach this control plane.",
+    "oidcNote": "Add a trusted pipeline in Deploy from CI first, then no token is stored in your CI.",
     "token": {
-      "create": "Deployer-Token erstellen",
-      "label": "Deployer-Token",
-      "shownOnce": "Kopieren Sie dies jetzt. Es wird nicht erneut angezeigt.",
-      "errorTitle": "Das Token konnte nicht erstellt werden.",
-      "helpScoped": "Diese Datei liest ein gespeichertes Token. Das Token ist auf das Projekt dieser App begrenzt und kann jede App in diesem Projekt lesen und deployen, nichts außerhalb davon. Es kann nur: {{abilities}}. Speichern Sie es als Secret in Ihrer CI.",
-      "helpInstallWide": "Diese Datei liest ein gespeichertes Token. Diese App liegt in keinem Projekt, daher kann das Token jede App auf diesem Server deployen und kann nur: {{abilities}}. Bevorzugen Sie eine OIDC-Pipeline oder verschieben Sie die App zuerst in ein Projekt.",
-      "helpUnavailable": "Diese Datei liest ein gespeichertes Token. Dieser Server kann ein Token nicht auf das Projekt der App begrenzen, daher kann das Token jede App auf diesem Server deployen und kann nur: {{abilities}}. Bevorzugen Sie eine OIDC-Pipeline.",
-      "createInstallWide": "Installationsweites Token erstellen",
-      "helpProjectMissing": "Diese Datei liest ein gespeichertes Token. Die App nennt ein Projekt, das nicht mehr existiert, daher kann das Token nicht auf ein Projekt begrenzt werden und kann jede App auf diesem Server deployen. Es kann nur: {{abilities}}. Korrigieren Sie zuerst das Projekt der App oder bevorzugen Sie eine OIDC-Pipeline."
+      "create": "Create deployer token",
+      "label": "Deployer token",
+      "shownOnce": "Copy this now. It is not shown again.",
+      "errorTitle": "Could not create the token.",
+      "helpScoped": "This file reads a stored token. The token is limited to this app's project and can read and deploy every app in that project, nothing outside it. It can only: {{abilities}}. Store it as a secret in your CI.",
+      "helpInstallWide": "This file reads a stored token. This app is in no project, so the token can deploy any app on this server and can only: {{abilities}}. Prefer an OIDC pipeline, or move the app into a project first.",
+      "helpUnavailable": "This file reads a stored token. This server cannot limit a token to the app's project, so the token can deploy any app on this server and can only: {{abilities}}. Prefer an OIDC pipeline.",
+      "createInstallWide": "Create install-wide token",
+      "helpProjectMissing": "This file reads a stored token. The app names a project that no longer exists, so the token cannot be limited to a project and can deploy any app on this server. It can only: {{abilities}}. Fix the app's project first, or prefer an OIDC pipeline."
     },
-    "apiUrl": "Setzen Sie LEVELRAIL_API_URL in Ihrer CI auf {{url}}.",
-    "download": "Datei herunterladen",
-    "staticHint": "Das ist eine statische Website, daher veröffentlicht die Pipeline deinen gebauten Ordner mit der Levelrail-CLI. Es wird kein Image gebaut."
+    "apiUrl": "Set LEVELRAIL_API_URL to {{url}} in your CI.",
+    "download": "Download file",
+    "staticHint": "This is a static site, so the pipeline publishes your built folder with the Levelrail CLI. No image is built."
   }
 }

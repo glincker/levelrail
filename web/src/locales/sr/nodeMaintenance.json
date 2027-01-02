@@ -1,0 +1,38 @@
+{
+  "bulkSchedule": "Schedule maintenance",
+  "bulkOverlap": "These servers will be down at the same time. Apps may have fewer places to move to.",
+  "title": "Maintenance",
+  "description": "Windows that cordon this node, mute its alerts and can drain it first.",
+  "loading": "Loading maintenance windows...",
+  "empty": "No maintenance windows scheduled.",
+  "start": "Starts",
+  "end": "Ends",
+  "reason": "Reason",
+  "phReason": "Kernel update",
+  "weekly": "Weekly",
+  "drain": "Drain",
+  "add": "Schedule",
+  "adding": "Scheduling...",
+  "addTitle": "Schedule maintenance",
+  "needAbility": "Only an admin can change maintenance windows.",
+  "delete": "Delete",
+  "deleteTitle": "Delete this window?",
+  "deleteConsequence": "The node is uncordoned and its alerts resume if the window is open now.",
+  "deleteLabel": "Delete maintenance window",
+  "badge": "Maintenance",
+  "notice": {
+    "active": "Open until {{time}}",
+    "next": "Next window starts {{time}}",
+    "view": "View windows"
+  },
+  "state": {
+    "active": "Open now",
+    "pending": "Upcoming"
+  },
+  "maxDays_one": "A window may last up to {{count}} day.",
+  "maxDays_few": "A window may last up to {{count}} days.",
+  "maxDays_other": "A window may last up to {{count}} days.",
+  "overlap_one": "{{names}} is also in maintenance at this time. Apps may have fewer places to move to.",
+  "overlap_few": "{{names}} are also in maintenance at this time. Apps may have fewer places to move to.",
+  "overlap_other": "{{names}} are also in maintenance at this time. Apps may have fewer places to move to."
+}

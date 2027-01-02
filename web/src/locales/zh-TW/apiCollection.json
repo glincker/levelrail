@@ -1,0 +1,7 @@
+{
+  "menu": "Download API collection",
+  "hint": "It holds no token or example values. Set credentials in your API client.",
+  "truncated": "The stored API document was cut off, so some operations are missing.",
+  "failed": "Could not download the API collection",
+  "done_other": "Collection downloaded with {{count}} requests"
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Pipeline artifacts kept",
+  "description": "Cleanup removes pipeline artifacts of older runs beyond these limits. 0 means no limit on that axis.",
+  "keepRuns": "Newest runs to keep",
+  "keepDays": "Days to keep",
+  "save": "Save",
+  "clear": "Use defaults",
+  "own": "This project uses its own limits.",
+  "inherited": "Using the global defaults: {{runs}} runs, {{days}} days (0 means no limit)."
+}

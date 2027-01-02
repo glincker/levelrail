@@ -1,7 +1,7 @@
 {
-  "stop": "Parar",
-  "stopTitle": "Parar esta execução?",
-  "stopBody": "O comando é interrompido agora. O que já foi feito não é desfeito.",
-  "stopConfirm": "Parar execução",
-  "stopping": "Parando"
+  "stop": "Stop",
+  "stopTitle": "Stop this run?",
+  "stopBody": "The command is stopped now. Work it already did is not undone.",
+  "stopConfirm": "Stop run",
+  "stopping": "Stopping"
 }

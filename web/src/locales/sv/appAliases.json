@@ -1,0 +1,18 @@
+{
+  "title": "Network aliases",
+  "description": "Extra internal DNS names this app answers to.",
+  "empty": "No aliases yet.",
+  "placeholder": "alias-name",
+  "add": "Add",
+  "adding": "Saving...",
+  "remove": "Remove",
+  "removing": "Removing...",
+  "removeTitle": "Remove alias {{name}}?",
+  "removeConsequence": "Other apps on shared networks stop resolving this name.",
+  "problems": {
+    "empty": "A name is required.",
+    "wildcard": "Wildcards are not allowed.",
+    "label": "Use lowercase letters, digits and hyphens, not starting or ending with a hyphen.",
+    "duplicate": "This alias is already listed."
+  }
+}

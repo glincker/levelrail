@@ -1,46 +1,46 @@
 {
-  "find": "Buscar registros sobrantes",
+  "find": "Find leftover records",
   "destroyed": {
-    "find": "Buscar servidores destruidos en todas las zonas",
-    "title": "Registros que apuntan a servidores destruidos",
-    "checking": "Leyendo todas las zonas.",
-    "none": "Ningún registro apunta a un servidor destruido.",
-    "zoneFailed": "No se pudo comprobar {{zone}}: {{error}}"
+    "find": "Check all zones for destroyed servers",
+    "title": "Records pointing at destroyed servers",
+    "checking": "Reading every zone.",
+    "none": "No record points at a destroyed server.",
+    "zoneFailed": "{{zone}} could not be checked: {{error}}"
   },
-  "checking": "Leyendo la zona y tus dominios.",
-  "failed": "No se pudo comprobar: {{error}}",
-  "title": "Registros sobrantes",
-  "summary_one": "{{count}} de {{total}} registros de dirección apunta aquí o a nada y no sirve nada.",
-  "summary_other": "{{count}} de {{total}} registros de dirección apuntan aquí o a nada y no sirven nada.",
-  "addressUnknown": "No se conoce ninguna dirección pública de este servidor, así que ningún registro figura como apuntando aquí.",
-  "select": "Seleccionar {{name}} {{type}}",
-  "inUse": "En uso: {{count}}.",
-  "elsewhere": "Apuntan a otro sitio: {{count}}.",
-  "delete": "Eliminar seleccionados ({{count}})",
+  "checking": "Reading the zone and your domains.",
+  "failed": "Could not check: {{error}}",
+  "title": "Leftover records",
+  "addressUnknown": "No public address is known for this server, so no record is reported as pointing here.",
+  "select": "Select {{name}} {{type}}",
+  "inUse": "In use: {{count}}.",
+  "elsewhere": "Pointing elsewhere: {{count}}.",
+  "delete": "Delete selected ({{count}})",
   "reason": {
-    "nothing_serves": "Apunta a este servidor, pero Levelrail no sirve este nombre. Otro programa aquí aún podría usarlo.",
-    "released_address": "Apunta a un servidor que eliminaste aquí. Quien reciba esa dirección después puede servir este nombre.",
-    "target_missing": "Su destino no está en esta zona. No se ofrece, porque los proveedores pueden servir esos nombres fuera de sus registros."
+    "nothing_serves": "Points to this server, but Levelrail does not serve this name. Another program here may still use it.",
+    "released_address": "Points to a server you deleted here. Whoever gets that address next can serve this name.",
+    "target_missing": "Its target is not in this zone. Not offered, because providers may serve such names outside their records."
   },
   "dialog": {
-    "title_one": "Eliminar {{count}} registro",
-    "title_other": "Eliminar {{count}} registros",
-    "lead": "Estos registros y valores se eliminan en tu proveedor DNS. Los que hayan cambiado o estén en uso se omiten.",
-    "backup": "Primero se guarda una copia de la zona (JSON). Si falla, no se elimina nada.",
-    "close": "Cerrar",
-    "cancel": "Cancelar",
-    "confirm": "Eliminar registros"
+    "lead": "These records and values are removed at your DNS provider. Records that changed or are in use by then are skipped.",
+    "backup": "A copy of the zone (JSON) is saved first. If that fails, nothing is deleted.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Delete records",
+    "title_one": "Delete {{count}} record",
+    "title_other": "Delete {{count}} records"
   },
   "result": {
-    "deleted": "Eliminado",
-    "changed": "Omitido, el valor cambió",
-    "not_leftover": "Omitido, ya no sobra",
-    "not_found": "Ya no existe",
-    "failed": "Falló",
-    "not_attempted": "No intentado"
+    "deleted": "Deleted",
+    "changed": "Skipped, the value changed",
+    "not_leftover": "Skipped, no longer a leftover",
+    "not_found": "Already gone",
+    "failed": "Failed",
+    "not_attempted": "Not attempted"
   },
-  "notChecked": "Sin comprobar: no se pueden leer todas las cuentas DNS, así que no se ofrece nada.",
-  "zoneIsBase": "Los nombres automáticos se crean bajo toda esta zona, así que cada nombre cuenta como en uso.",
-  "releasedReused": "Es posible que el proveedor ya haya asignado la dirección de un servidor eliminado a otra máquina tuya que no está registrada aquí. Compruébalo antes de eliminar.",
-  "releasedNotChecked": "No se pudieron leer los servidores eliminados, así que sus registros no se ofrecen."
+  "notChecked": "Not checked: not every DNS account can be read, so nothing is offered.",
+  "zoneIsBase": "Automatic host names are made under this whole zone, so every name counts as in use.",
+  "releasedReused": "The provider may already have given a deleted server's address to another machine of yours that is not registered here. Check before deleting.",
+  "releasedNotChecked": "Deleted servers could not be read, so their records are not offered.",
+  "summary_one": "{{count}} of {{total}} address records points here, at a deleted server or nowhere, and serves nothing.",
+  "summary_other": "{{count}} of {{total}} address records point here, at a deleted server or nowhere, and serve nothing."
 }

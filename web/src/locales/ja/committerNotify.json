@@ -1,5 +1,5 @@
 {
-  "label": "デプロイ失敗時にプッシュした人へメールする",
-  "hint": "コミットのアドレスが Levelrail ユーザーのものである場合のみ送信します。",
-  "failed": "この設定を読み込みまたは保存できませんでした。"
+  "label": "Email the pusher when their deploy fails",
+  "hint": "Sent only when the commit address belongs to a Levelrail user.",
+  "failed": "Could not load or save this setting."
 }

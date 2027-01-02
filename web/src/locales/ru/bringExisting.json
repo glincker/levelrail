@@ -1,6 +1,6 @@
 {
-  "title": "Перенесите то, что уже работает",
-  "body": "Посмотрите контейнеры и проекты Compose на этом сервере. Просмотр ничего не меняет.",
-  "find": "Найти, что здесь работает",
-  "dismiss": "Не сейчас"
+  "title": "Bring what you already run",
+  "body": "See the containers and Compose projects on this server. Looking changes nothing.",
+  "find": "Find what runs here",
+  "dismiss": "Not now"
 }

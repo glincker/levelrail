@@ -1,180 +1,180 @@
 {
-  "title": "如何访问此应用",
-  "description": "首选的访问地址,以及其他入口。",
+  "title": "Where to reach this app",
+  "description": "The best address to open first, then other ways in.",
   "actions": {
-    "copy": "复制{{what}}",
-    "copied": "已复制",
-    "open": "打开{{what}}",
-    "test": "测试",
-    "testing": "正在测试",
-    "allowNetwork": "允许网络访问",
-    "change": "更改端口或暴露方式",
-    "openApp": "打开应用",
-    "copyUrl": "复制地址",
-    "recheck": "重新检查",
-    "showDetails": "显示详情",
-    "hideDetails": "隐藏详情",
-    "openOnNetwork": "在此网络中打开(IP 和端口)",
-    "addDomain": "添加域名"
+    "copy": "Copy {{what}}",
+    "copied": "Copied",
+    "open": "Open {{what}}",
+    "test": "Test",
+    "testing": "Testing",
+    "allowNetwork": "Allow network access",
+    "change": "Change port or exposure",
+    "openApp": "Open app",
+    "copyUrl": "Copy address",
+    "recheck": "Check again",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "openOnNetwork": "Open on this network (IP and port)",
+    "addDomain": "Add a domain"
   },
   "allow": {
-    "title": "允许网络访问?",
-    "description": "该端口将发布在所有接口上,并在主机防火墙中放行,其他设备可通过明文 HTTP 访问此应用。",
-    "confirm": "允许网络访问",
-    "pending": "正在应用",
-    "none": "不会有任何变化。",
-    "change": "{{what}}:{{from}} 变为 {{to}}",
-    "plain_http": "明文 HTTP:流量未加密,且在域名上配置的登录门禁不适用于此端口。",
-    "recreates": "容器将使用新设置重建。",
-    "done": "已允许网络访问",
-    "doneDescription": "协调在后台运行。"
+    "title": "Allow network access?",
+    "description": "The port is published on every interface and opened in the host firewall, so other devices can reach this app over plain HTTP.",
+    "confirm": "Allow network access",
+    "pending": "Applying",
+    "none": "Nothing would change.",
+    "change": "{{what}}: {{from}} to {{to}}",
+    "plain_http": "Plain HTTP: traffic is not encrypted and sign-in gates configured on the domain do not apply on this port.",
+    "recreates": "The container is recreated with the new settings.",
+    "done": "Network access allowed",
+    "doneDescription": "Reconcile runs in the background."
   },
   "errors": {
-    "load": "无法加载应用地址。",
-    "retry": "重试"
+    "load": "Could not load the app addresses.",
+    "retry": "Retry"
   },
-  "empty": "暂无地址。部署应用后即可获得。",
+  "empty": "No addresses yet. Deploy the app to get one.",
   "badges": {
-    "attention": "{{count}} 个需要处理",
-    "port": "端口 {{port}}",
-    "deployed": "已部署",
-    "nodeOffline": "所在节点已离线,自",
-    "previousHeld": "上一个版本已保留,已移除",
-    "previousHeldTitle": "上一个版本,保留至 {{time}}。保留它是为了让回滚即时完成。"
+    "attention": "{{count}} need attention",
+    "port": "port {{port}}",
+    "deployed": "Deployed",
+    "nodeOffline": "Host node offline since",
+    "previousHeld": "Previous release held, removed",
+    "previousHeldTitle": "Previous release, held until {{time}}. It stays so a rollback is instant."
   },
   "setup": {
-    "title": "推荐设置",
-    "progress": "已完成 {{done}} / {{total}}",
-    "hide": "对此应用隐藏",
-    "show": "显示推荐设置"
+    "title": "Recommended setup",
+    "progress": "{{done}} of {{total}} done",
+    "hide": "Hide for this app",
+    "show": "Show recommended setup"
   },
   "traffic": {
-    "hint": "暂无流量。第一个请求到达后会显示图表。"
+    "hint": "No traffic yet. Charts appear when the first request arrives."
   },
   "hero": {
-    "title": "打开你的应用",
-    "stopped": "应用未运行,因此在它启动之前此地址不会有响应。",
-    "fixTitle": "此地址目前还无法从外部访问。请选择一种访问方式:",
-    "fixHint": "在此网络中打开会给出一个可在本地网络使用的 IP 和端口,无需域名。添加域名则可让应用从互联网访问。"
+    "title": "Open your app",
+    "stopped": "The app is not running, so this address will not answer until it starts.",
+    "fixTitle": "This address does not answer from outside yet. Pick a way in:",
+    "fixHint": "Open on this network gives an IP and port that works on your local network without a domain. A domain makes the app reachable from the internet."
   },
   "status": {
-    "live": "在线",
-    "down": "无响应",
-    "unchecked": "未检查",
-    "checking": "正在检查",
-    "stopped": "未运行",
-    "asleep": "休眠中"
+    "live": "Live",
+    "down": "Not answering",
+    "unchecked": "Not checked",
+    "checking": "Checking",
+    "stopped": "Not running",
+    "asleep": "Asleep"
   },
   "security": {
-    "secure": "安全",
-    "selfSigned": "自签名证书:浏览器会发出警告",
-    "plain": "未加密",
-    "pending": "证书待签发"
+    "secure": "Secure",
+    "selfSigned": "Self-signed certificate: browser will warn",
+    "plain": "Not encrypted",
+    "pending": "Certificate pending"
   },
   "scope": {
-    "internet": "互联网上的任何人",
-    "network": "同一网络或 VPN",
-    "server": "仅此服务器",
-    "apps": "此服务器上的其他应用"
+    "internet": "Anyone on the internet",
+    "network": "Same network or VPN",
+    "server": "This server only",
+    "apps": "Other apps on this server"
   },
   "dot": {
-    "ok": "有响应",
-    "down": "无响应",
-    "unknown": "尚未检查"
+    "ok": "Answering",
+    "down": "Not answering",
+    "unknown": "Not checked yet"
   },
   "others": {
-    "title": "其他入口",
-    "backup": "自动地址 {{address}} 会保留作为备用。",
-    "domainDown": "您的域名没有响应，因此优先显示自动地址。"
+    "title": "Other ways in",
+    "backup": "The automatic address {{address}} stays on as a backup.",
+    "domainDown": "Your domain did not answer, so the automatic address is shown first."
   },
   "advanced": {
-    "title": "高级:供其他应用和此服务器使用的地址",
-    "hint": "只有在把应用连接在一起或直接在服务器上操作时才需要。",
-    "noPublic": "此服务器没有公网地址,因此私有网络地址就是入口。",
-    "autoDown": "免费测试地址在此服务器上没有响应。它需要公共 DNS 并开放 80 和 443 端口,因此请使用上面的地址。",
-    "show": "查看地址 ({{count}})",
-    "hide": "收起地址"
+    "title": "Advanced: addresses for other apps and this server",
+    "hint": "Only needed when wiring apps together or working on the server itself.",
+    "noPublic": "This server has no public address, so the private network address is the way in.",
+    "autoDown": "The free test address did not answer from this server. It needs public DNS and open ports 80 and 443, so the address above is the one to use.",
+    "show": "Advanced addresses ({{count}})",
+    "hide": "Advanced addresses: hide"
   },
   "id": {
-    "domain": "域名",
-    "public": "公网地址",
-    "private": "私有网络",
-    "loopback": "此服务器",
-    "internal": "其他应用",
-    "container": "容器端口",
-    "host": "主机端口"
+    "domain": "Domain",
+    "public": "Public address",
+    "private": "Private network",
+    "loopback": "This server",
+    "internal": "Other apps",
+    "container": "Container port",
+    "host": "Host port"
   },
   "note": {
-    "container": "应用在其容器内监听的端口。",
-    "host": "为该容器端口在此服务器上发布的端口。",
-    "hostStopped": "应用未运行,因此没有发布主机端口。",
-    "hostNone": "尚未发布主机端口。重新部署即可发布。",
-    "local": "仅在你登录到此服务器时可用。",
-    "localNone": "应用运行后可用。",
-    "private": "仅在同一网络或通过 VPN 时可用。",
-    "privateLocalhost": "无法从网络访问:该端口绑定到了 localhost。",
-    "privateRemote": "此应用运行在另一个节点上。打开该节点即可查看其网络地址。",
-    "public": "明文 HTTP,任何知道该地址的人都可以访问。",
-    "domain": "通过代理提供服务,并使用 TLS。",
-    "domainAuto": "自动地址。添加你自己的域名即可获得受信任的证书。",
-    "internal": "此服务器上的其他应用使用此名称和端口连接,例如 http://{{address}}。"
+    "container": "The port the app listens on inside its container.",
+    "host": "The port published on this server for the container port.",
+    "hostStopped": "The app is not running, so no host port is published.",
+    "hostNone": "No host port is published yet. Redeploy to publish one.",
+    "local": "Works only when you are logged in on this server.",
+    "localNone": "Available once the app is running.",
+    "private": "Works only from the same network or over a VPN.",
+    "privateLocalhost": "Not reachable from the network: the port is bound to localhost.",
+    "privateRemote": "This app runs on another node. Open that node to see its network addresses.",
+    "public": "Plain HTTP, anyone who knows the address can reach it.",
+    "domain": "Served through the proxy with TLS.",
+    "domainAuto": "Automatic address. Add your own domain for a trusted certificate.",
+    "internal": "Other apps on this server connect with this name and port, for example http://{{address}}."
   },
   "test": {
-    "ok": "{{ms}} ms 内响应",
-    "failed": "应用在此地址上没有响应。它可能仍在启动中。",
+    "ok": "Answered in {{ms}} ms",
+    "failed": "The app did not answer on this address. It may still be starting.",
     "reason": {
-      "default": "应用在此地址上没有响应。它可能仍在启动中。",
-      "container_not_running": "应用当前未运行。",
-      "container_not_listening": "应用在此地址上没有响应。它可能仍在启动中。",
-      "firewall_closed": "此地址被阻止,很可能是服务器或托管服务商的防火墙造成的。",
-      "unreachable_from_host": "代理在此地址上尚无响应。",
-      "tls_not_issued": "证书尚不受信任,因此浏览器会显示警告。",
-      "proxy_route_missing": "代理尚无此地址的路由。",
-      "upstream_failing": "代理已连到服务器,但其后的应用没有响应。",
-      "app_error": "应用返回了错误。"
+      "default": "The app did not answer on this address. It may still be starting.",
+      "container_not_running": "The app is not running right now.",
+      "container_not_listening": "The app did not answer on this address. It may still be starting.",
+      "firewall_closed": "This address is blocked, most likely by a firewall on the server or the hosting provider.",
+      "unreachable_from_host": "The proxy is not answering on this address yet.",
+      "tls_not_issued": "The certificate is not trusted yet, so browsers will show a warning.",
+      "proxy_route_missing": "The proxy has no route for this address yet.",
+      "upstream_failing": "The proxy reached the server but the app behind it is not responding.",
+      "app_error": "The app answered with an error."
     }
   },
   "static": {
-    "badge": "静态站点",
-    "manage": "在 Pages 中管理",
-    "primary": "在线地址",
-    "published": "已发布",
-    "notPublished": "尚未发布",
-    "notPublishedHint": "发布文件后即可获得在线地址。",
-    "publish": "在 Pages 中发布",
-    "openSite": "打开站点",
-    "updated": "更新于 {{when}}",
-    "domains": "自定义域名",
-    "addDomain": "添加域名"
+    "badge": "Static site",
+    "manage": "Manage in Pages",
+    "primary": "Live address",
+    "published": "Published",
+    "notPublished": "Not published yet",
+    "notPublishedHint": "Publish files to get a live address.",
+    "publish": "Publish in Pages",
+    "openSite": "Open site",
+    "updated": "Updated {{when}}",
+    "domains": "Custom domains",
+    "addDomain": "Add domain"
   },
-  "noAddress": "暂无公开地址。",
-  "addDomain": "添加域名",
+  "noAddress": "No public address yet.",
+  "addDomain": "Add a domain",
   "via": {
-    "custom_domain": "自有域名",
-    "apps_domain": "应用域名",
-    "auto_dns": "自动 DNS",
-    "lan_name": "局域网名称",
-    "lan_domain": "局域网域名",
+    "custom_domain": "Your domain",
+    "apps_domain": "Apps domain",
+    "auto_dns": "Automatic DNS",
+    "lan_name": "LAN name",
+    "lan_domain": "LAN domain",
     "tailnet": "Tailnet",
-    "ip": "IP 和端口",
+    "ip": "IP and port",
     "localhost": "Localhost"
   },
   "next": {
-    "set_apps_domain": "设置应用域名",
-    "open_on_network": "在我的网络中开放",
-    "publish_tunnel": "通过隧道发布",
-    "add_domain": "添加域名",
-    "start_app": "启动应用",
-    "turn_on_names": "开启自动名称"
+    "set_apps_domain": "Set apps domain",
+    "open_on_network": "Open on my network",
+    "publish_tunnel": "Publish through tunnel",
+    "add_domain": "Add a domain",
+    "start_app": "Start app",
+    "turn_on_names": "Turn on automatic names"
   },
   "temporary": {
-    "badge": "临时",
-    "off": "临时地址已关闭",
-    "useDomain": "使用我的域名",
-    "remove": "移除",
-    "removing": "正在移除",
-    "turnOn": "开启",
-    "confirmTitle": "移除临时地址？",
-    "confirmText": "该地址将停止响应，证书不再续期。您可以重新开启。"
+    "badge": "Temporary",
+    "off": "Temporary address off",
+    "useDomain": "Use my domain",
+    "remove": "Remove",
+    "removing": "Removing",
+    "turnOn": "Turn on",
+    "confirmTitle": "Remove the temporary address?",
+    "confirmText": "The address stops answering and its certificate is not renewed. You can turn it on again."
   }
 }

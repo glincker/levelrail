@@ -37,7 +37,7 @@
     "dismiss": "閉じる"
   },
   "deployHistory": {
-    "loadOlderFailed": "過去のデプロイを読み込めませんでした",
+    "loadOlderFailed": "Could not load older deploys",
     "note": "メモ",
     "filters": {
       "search": "メッセージ、コミット、作成者を検索",
@@ -126,7 +126,7 @@
     "title": "デプロイ履歴",
     "emptyTitle": "まだデプロイはありません",
     "emptyHint": "既存のイメージタグをデプロイするか、git ソースからビルドしてください。",
-    "copyCommit": "コミット SHA をコピー"
+    "copyCommit": "Copy commit SHA"
   },
   "actions": {
     "copy": "コピー",
@@ -231,10 +231,10 @@
   },
   "sessionEnded": {
     "notice": "アップグレードや再起動などによりセッションが終了したため、サインアウトされました。続行するには、もう一度サインインしてください。APIトークンには影響しません。",
-    "idle": "このブラウザーがしばらく使われなかったため、サインアウトしました。",
-    "lifetime": "このサインインが最長期間に達したため、サインアウトしました。",
-    "evicted": "アカウントのサインイン先が多すぎるため、サインアウトしました。",
-    "moved": "ブラウザーまたはネットワークが変わったため、サインアウトしました。"
+    "idle": "You were signed out because this browser was not used for a while.",
+    "lifetime": "You were signed out because this sign-in reached its maximum time.",
+    "evicted": "You were signed out because your account was signed in at too many places.",
+    "moved": "You were signed out because your browser or network changed."
   },
   "loadMore": {
     "showing": "{{total}}件中{{loaded}}件を表示中",
@@ -243,13 +243,13 @@
     "moreAvailable": "{{count}} 件読み込み済み、さらにあります"
   },
   "appsList": {
-    "showPreviews": "プレビューを表示（{{total}}）",
-    "hidePreviews": "プレビューを非表示",
     "quick": {
       "open": "{{domain}}を開く",
       "redeploy": "{{name}}を再デプロイ",
       "logs": "{{name}}のログ"
     },
+    "showPreviews": "プレビューを表示（{{total}}）",
+    "hidePreviews": "プレビューを非表示",
     "title": "アプリ",
     "tableLabel": "アプリ",
     "colName": "名前",
@@ -260,7 +260,7 @@
     "colErrors": "エラー",
     "colDeployed": "デプロイ日時",
     "colCost": "今月のコスト",
-    "colMemory": "メモリ",
+    "colMemory": "Memory",
     "colTls": "TLS",
     "tlsNone": "ドメインなし",
     "tlsNoCert": "証明書は未発行です",
@@ -296,6 +296,7 @@
     "noMatchTitle": "一致するアプリがありません",
     "noMatchBody": "現在のステータスと検索条件に合うアプリはありません。フィルターをクリアすると、全{{total}}件が表示されます。",
     "clearFilters": "フィルターをクリア",
+    "moreActions": "その他の操作",
     "errorBody": "アプリ一覧を読み込めませんでした。{{message}}",
     "retry": "再試行",
     "banner": {
@@ -307,8 +308,7 @@
         "browser": "ブラウザ"
       }
     },
-    "noTraffic": "トラフィックなし",
-    "moreActions": "その他の操作"
+    "noTraffic": "トラフィックなし"
   },
   "appAnalysis": {
     "confidence": "確信度: {{level}}",
@@ -536,9 +536,9 @@
   },
   "shell": {
     "deploying": {
-      "label": "デプロイ中: {{count}}",
-      "title": "デプロイ中",
-      "scope": "すべてのプロジェクトと環境"
+      "label": "Deploying now: {{count}}",
+      "title": "Deploying now",
+      "scope": "All projects and environments"
     },
     "versionStatus": {
       "healthy": "最新です",
@@ -585,8 +585,6 @@
         "security": "セキュリティのセクション"
       },
       "tab": {
-        "updates": "更新",
-        "buildServer": "ビルドサーバー",
         "apps": "アプリ",
         "projects": "プロジェクト",
         "templates": "テンプレート",
@@ -594,6 +592,8 @@
         "variables": "変数",
         "sources": "ソース",
         "gitWriteback": "Git書き戻し",
+        "updates": "更新",
+        "buildServer": "ビルドサーバー",
         "pipelines": "パイプライン",
         "approvals": "承認",
         "databases": "データベース",
@@ -613,7 +613,7 @@
         "firewall": "ファイアウォール",
         "nodes": "サーバー",
         "privateNetworks": "プライベートネットワーク",
-        "proxyRepos": "プロキシリポジトリ",
+        "proxyRepos": "Proxy repositories",
         "topology": "トポロジー",
         "certificates": "証明書",
         "channels": "チャンネル",
@@ -625,7 +625,7 @@
         "credentials": "認証情報",
         "usage": "使用量",
         "costs": "コスト",
-        "reliability": "信頼性",
+        "reliability": "Reliability",
         "advisor": "リソースアドバイザー",
         "resources": "リソース",
         "security": "セキュリティセンター",
@@ -731,9 +731,6 @@
       "hubs": "ハブ"
     },
     "nav": {
-      "sandboxes": "サンドボックス",
-      "update-center": "アップデートセンター",
-      "build-server": "ビルドサーバー",
       "launch": "ランチャー",
       "dashboard": "ダッシュボード",
       "incidents": "インシデント",
@@ -742,6 +739,9 @@
       "apps": "アプリ",
       "deployments": "デプロイ",
       "schedules": "スケジュール",
+      "fleet": "フリート",
+      "fleet-map": "フリートマップ",
+      "oncall": "オンコール",
       "projects": "プロジェクト",
       "template-sources": "テンプレートソース",
       "templates": "テンプレート",
@@ -757,7 +757,7 @@
       "loadbalancers": "ロードバランサー",
       "firewall": "ファイアウォール",
       "private-networks": "プライベートネットワーク",
-      "proxy-repos": "プロキシリポジトリ",
+      "proxy-repos": "Proxy repositories",
       "nodes": "サーバー",
       "clusters": "Kubernetes",
       "network": "トポロジー",
@@ -771,6 +771,8 @@
       "node-providers": "クラウドプロバイダー",
       "iam-policies": "IAMポリシー",
       "models": "AIモデル",
+      "update-center": "アップデートセンター",
+      "build-server": "ビルドサーバー",
       "pipelines": "パイプライン",
       "approvals": "デプロイ承認",
       "inbox": "受信トレイ",
@@ -784,13 +786,11 @@
       "pages": "ページ",
       "storage": "ストレージ",
       "assets": "アセット",
+      "sandboxes": "サンドボックス",
       "mail": "メール",
       "resource-advisor": "リソースアドバイザー",
       "usage": "使用量とコスト",
       "resources": "リソース",
-      "fleet": "フリート",
-      "fleet-map": "フリートマップ",
-      "oncall": "オンコール",
       "security": "セキュリティ",
       "console": "コンソール",
       "integrations": "連携",
@@ -814,10 +814,10 @@
       "git-writeback": "Git への書き戻し",
       "scanning": "イメージスキャン",
       "bootstrap": "ブートストラップスクリプト",
-      "queues": "キュー",
-      "forms": "フォーム送信",
-      "feature-flags": "機能フラグ",
-      "autoscaling": "オートスケーリング"
+      "queues": "Queues",
+      "forms": "Form submissions",
+      "feature-flags": "Feature flags",
+      "autoscaling": "Autoscaling"
     },
     "quickNav": {
       "label": "クイックナビゲーション (Lキーを長押し)"
@@ -859,12 +859,12 @@
       "viewNode": "ノードを表示",
       "diskFull": "ディスクがほぼ満杯です。",
       "diskFullDetail": "ディスクがほぼ満杯です。{{detail}}。",
+      "more_one": "+{{count}} more",
       "more_other": "ほか {{count}} 件",
       "region": "お知らせ",
       "details": "詳細",
       "detailsOf": "詳細: {{title}}",
-      "stale": "ライブ更新は停止しています。最終更新は {{n}} 秒前です。",
-      "more_one": "+{{count}} more"
+      "stale": "ライブ更新は停止しています。最終更新は {{n}} 秒前です。"
     },
     "notifications": {
       "markAllRead": "すべて既読にする",
@@ -1352,15 +1352,15 @@
       "imageRetention": "このアプリの古いイメージを削除し、指定した数だけ残します。",
       "appExpiry": "指定した日にアプリを停止し、猶予期間の後に削除します。",
       "restartSchedule": "cron または間隔のスケジュールでアプリを再起動します。",
-      "ciTemplates": "お使いの CI 向けのパイプラインファイルを用意します。",
       "startAfter": "このアプリは、他のアプリやデータベースの起動を待ってから起動します。",
       "identity": "AWS、GCP、Azure、Vault に身元を証明する署名付きトークンをこのアプリに渡します。",
-      "webhookInbox": "このアプリの署名付き Webhook を保存し、再送できます。",
+      "webhookInbox": "Keeps signed webhooks for this app so you can send them again.",
       "devices": "アプリにUSB無線、カメラ、GPUレンダーノードを渡します。",
-      "startCommand": "起動時にイメージが実行するプログラムと引数を置き換えます。",
-      "publishedPorts": "サーバーに追加の TCP または UDP ポートを公開し、待ち受け先を指定します。",
-      "dnsNames": "プライベートネットワーク上で他のアプリが解決できる追加の名前を付けます。",
-      "processUser": "プロセスを実行するユーザーと開始場所を設定します。"
+      "ciTemplates": "お使いの CI 向けのパイプラインファイルを用意します。",
+      "startCommand": "Replaces the program and arguments the image runs on start.",
+      "publishedPorts": "Publishes extra TCP or UDP ports on the server and sets where they listen.",
+      "dnsNames": "Gives this app extra names that other apps can resolve on the private network.",
+      "processUser": "Sets who the process runs as and where it starts."
     }
   },
   "cardSkeleton": {
@@ -1410,6 +1410,16 @@
     }
   },
   "projectsPage": {
+    "create": {
+      "trigger": "新規プロジェクト",
+      "title": "新規プロジェクト",
+      "description": "関連するアプリとデータベースをまとめる名前です。整理のためだけで、実行方法は変わりません。",
+      "nameLabel": "名前",
+      "namePlaceholder": "例: my-saas",
+      "submit": "プロジェクトを作成",
+      "pending": "作成中...",
+      "created": "プロジェクト「{{name}}」を作成しました。"
+    },
     "list": {
       "name": "名前",
       "created": "作成日時",
@@ -1438,16 +1448,6 @@
       "clone": "Clone",
       "delete": "Delete",
       "created": "Created {{when}}"
-    },
-    "create": {
-      "trigger": "新規プロジェクト",
-      "title": "新規プロジェクト",
-      "description": "関連するアプリとデータベースをまとめる名前です。整理のためだけで、実行方法は変わりません。",
-      "nameLabel": "名前",
-      "namePlaceholder": "例: my-saas",
-      "submit": "プロジェクトを作成",
-      "pending": "作成中...",
-      "created": "プロジェクト「{{name}}」を作成しました。"
     }
   },
   "apiError": {
@@ -1496,8 +1496,7 @@
       },
       "env": {
         "rename": "キー名を英字、数字、アンダースコアに変更してから再試行してください。",
-        "pick_one": "キーは通常の変数かシークレットのどちらか一方にしてください。",
-        "pick_other": "キーは通常の変数かシークレットのどちらか一方にしてください。"
+        "pick_one": "キーは通常の変数かシークレットのどちらか一方にしてください。"
       },
       "services": {
         "rename": "サービス名には英小文字、数字、ハイフンを使ってください。"
@@ -1524,6 +1523,7 @@
     "copied": "コピーしました",
     "generic": "サーバーでエラーが発生しました。もう一度お試しください。",
     "toastTitle": "うまくいきませんでした",
+    "whatThisMeans": "意味:",
     "friendly": {
       "generic": {
         "action": "もう一度お試しください。失敗が続く場合は、リクエストIDをお知らせください。",
@@ -1649,8 +1649,7 @@
         "message": "このトークンは特定のネットワークに制限されており、別のアドレスからリクエストされました。",
         "action": "許可されたネットワークから使うか、所有者に「設定」の「トークン」で許可ネットワークを編集してもらってください。"
       }
-    },
-    "whatThisMeans": "意味:"
+    }
   },
   "notFound": {
     "requested": "リクエスト: {{name}}",
@@ -1758,9 +1757,9 @@
     "stillStoppingToast": "「{{name}}」はまだ停止処理中です",
     "viewLogs": "ログを表示",
     "starting": "「{{name}}」を開始しています。",
+    "savedWaiting_one": "{{name}} started, {{count}} saved change still waits for a deploy.",
     "savedWaiting_other": "{{name}} を起動しました。保存済みの変更 {{count}} 件がまだデプロイ待ちです。",
-    "deployNow": "デプロイ",
-    "savedWaiting_one": "{{name}} started, {{count}} saved change still waits for a deploy."
+    "deployNow": "デプロイ"
   },
   "resourceLabels": {
     "title": "ラベル",
@@ -2025,9 +2024,9 @@
     }
   },
   "language": {
-    "browserDefault": "ブラウザの既定",
-    "change": "言語を変更、現在: {{language}}",
     "label": "言語",
+    "change": "言語を変更、現在: {{language}}",
+    "browserDefault": "ブラウザの既定",
     "saveFailed": "言語を保存できませんでした。",
     "menuTitle": "言語",
     "useBrowser": "ブラウザの言語を使用",
@@ -2127,7 +2126,7 @@
       "aws": "EC2インスタンス、セキュリティグループ、VPC、Route 53ゾーン(読み取り専用)。",
       "hetzner": "クラウドサーバー、ファイアウォール、ボリューム、IP。電源操作は事前プラン付き。",
       "digitalocean": "Droplet、ドメインとDNSレコード、ボリューム、ファイアウォール、ロードバランサー、Kubernetes。変更は事前プラン付き。",
-      "instabox": "コマンドとプレビュー用の短時間ボックス(ベータ)"
+      "instabox": "Short-lived boxes for commands and previews (beta)"
     },
     "degraded": "一部障害",
     "connect": "接続",
@@ -2414,10 +2413,10 @@
   },
   "scheduleRetention": {
     "all": "すべてのバックアップを保持",
-    "last_other": "直近 {{count}} 件のバックアップを保持",
-    "older_other": "{{count}} 日より古いバックアップを削除",
     "last_one": "keeping the last {{count}} backups",
-    "older_one": "deleting backups older than {{count}} days"
+    "last_other": "直近 {{count}} 件のバックアップを保持",
+    "older_one": "deleting backups older than {{count}} days",
+    "older_other": "{{count}} 日より古いバックアップを削除"
   },
   "flagsUi": {
     "disable": "{{name}} を無効にする",
@@ -2453,7 +2452,7 @@
     "saving": "保存中...",
     "creating": "作成中...",
     "saveChanges": "変更を保存",
-    "rolloutEmpty": "0 から 100 の割合を入力してください。何も保存されていません。"
+    "rolloutEmpty": "Enter a percentage from 0 to 100. Nothing was saved."
   },
   "importEnv": {
     "variable": "変数",
@@ -2495,16 +2494,16 @@
     "databases": "データベース"
   },
   "uiKit": {
-    "exportEnv": ".env をエクスポート",
-    "suggestions": "提案",
-    "comboSelect": "選択...",
-    "comboSearch": "検索...",
-    "comboEmpty": "結果がありません。"
+    "exportEnv": "Export .env",
+    "suggestions": "Suggestions",
+    "comboSelect": "Select...",
+    "comboSearch": "Search...",
+    "comboEmpty": "No results."
   },
   "fileRead": {
-    "tooLarge": "{{name}} は大きすぎるため、ここでは読み込めません。",
-    "binary": "{{name}} はテキストファイルではありません。",
-    "unreadable": "{{name}} を読み込めませんでした。",
-    "ignored": "使用しなかったファイル: {{names}}"
+    "tooLarge": "{{name}} is too large to read here.",
+    "binary": "{{name}} is not a text file.",
+    "unreadable": "{{name}} could not be read.",
+    "ignored": "Not used: {{names}}."
   }
 }

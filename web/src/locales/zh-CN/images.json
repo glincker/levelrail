@@ -1,69 +1,69 @@
 {
   "dockerDegraded": {
-    "message": "Docker 没有响应。部署和容器已暂停。",
-    "recheck": "重新检查",
-    "rechecking": "正在检查...",
-    "details": "Docker 健康状况",
-    "dismiss": "在 Docker 恢复之前不再显示",
+    "message": "Docker is not responding. Deploys and containers are paused.",
+    "recheck": "Re-check now",
+    "rechecking": "Checking...",
+    "details": "Docker health",
+    "dismiss": "Dismiss until Docker recovers",
     "guide": "Troubleshooting guide"
   },
   "dockerHealth": {
-    "title": "Docker 引擎",
-    "recheck": "重新检查",
-    "freeSpace": "可用空间",
-    "summary": "{{platform}} 上的 Docker {{version}}。{{total}} 中有 {{reclaimable}} 可回收。",
+    "title": "Docker engine",
+    "recheck": "Re-check",
+    "freeSpace": "Free space",
+    "summary": "Docker {{version}} on {{platform}}. {{reclaimable}} of {{total}} can be reclaimed.",
     "status": {
-      "ok": "正常",
-      "warn": "需要处理",
-      "fail": "失败",
-      "unknown": "未知"
+      "ok": "OK",
+      "warn": "Needs attention",
+      "fail": "Failing",
+      "unknown": "Unknown"
     }
   },
   "policy": {
-    "title": "签名策略",
-    "validate": "验证",
-    "validating": "正在验证...",
-    "refLabel": "要测试的镜像引用",
-    "refPlaceholder": "可选:repo@sha256:... 用于验证某个镜像",
-    "error": "无法验证签名策略。",
-    "valid": "签名策略工作正常。",
-    "invalid": "签名策略需要处理。",
-    "fingerprint": "密钥 {{value}}。",
+    "title": "Signature policy",
+    "validate": "Validate",
+    "validating": "Validating...",
+    "refLabel": "Image reference to test",
+    "refPlaceholder": "Optional: repo@sha256:... to verify one image",
+    "error": "Could not validate the signature policy.",
+    "valid": "The signature policy is working.",
+    "invalid": "The signature policy needs attention.",
+    "fingerprint": "Key {{value}}.",
     "sample": {
-      "verified": "示例镜像已由你的密钥签名。",
-      "unsigned": "示例镜像没有签名。",
-      "failed": "示例镜像验证失败。",
-      "not_configured": "未配置公钥。",
-      "no_registry_digest": "示例没有可验证的仓库摘要。"
+      "verified": "The sample image is signed by your key.",
+      "unsigned": "The sample image has no signature.",
+      "failed": "The sample image failed verification.",
+      "not_configured": "No public key is configured.",
+      "no_registry_digest": "The sample has no registry digest to verify."
     },
     "issues": {
-      "key_unreadable": "无法读取公钥文件,因此签名检查已关闭。请修正密钥路径并重启。",
-      "enforce_without_key": "已请求强制执行,但没有可用的密钥,因此不会强制任何内容。请设置有效的公钥文件。",
-      "key_without_enforcement": "已加载密钥,但强制执行已关闭,因此未签名的镜像仍可被提升。",
-      "sample_failed": "示例镜像未能通过你的密钥验证。"
+      "key_unreadable": "The public key file could not be read, so signature checks are off. Fix the key path and restart.",
+      "enforce_without_key": "Enforcement is requested but there is no usable key, so nothing is enforced. Set a valid public key file.",
+      "key_without_enforcement": "A key is loaded but enforcement is off, so unsigned images can still be promoted.",
+      "sample_failed": "The sample image did not verify against your key."
     }
   },
   "signatures": {
-    "enforce": "提升需要有效的镜像签名。",
-    "off": "签名检查按需运行。"
+    "enforce": "Promotions require a valid image signature.",
+    "off": "Signature checks run on request."
   },
   "retention": {
-    "title": "镜像保留",
-    "description": "此应用为回滚保留多少个最近的部署镜像。清理会在下次运行时移除较旧的镜像。",
-    "keepLabel": "保留的镜像数",
-    "hint": "0 表示遵循全局设置,否则需不小于 {{min}}。",
-    "preview": "预览移除",
-    "save": "保存",
-    "saved": "镜像保留设置已保存",
-    "saveFailed": "无法保存镜像保留设置",
-    "protected": "此应用位于受保护的环境 {{env}} 中,因此至少保留 {{global}} 个镜像。",
-    "wouldRemove_other": "下次清理将移除 {{count}} 个镜像,释放 {{size}}。",
-    "alwaysKept": "正在运行的镜像、回滚固定的镜像、上一个成功的版本、与其他应用共享的镜像,以及排队或暂缓中的部署所需的镜像始终保留。",
+    "title": "Image retention",
+    "description": "How many recent deploy images this app keeps for rollback. The cleanup removes older ones on its next run.",
+    "keepLabel": "Images to keep",
+    "hint": "0 follows the global setting, otherwise {{min}} or more.",
+    "preview": "Preview removals",
+    "save": "Save",
+    "saved": "Image retention saved",
+    "saveFailed": "Could not save image retention",
+    "protected": "This app is in the protected environment {{env}}, so it keeps at least {{global}} images.",
+    "alwaysKept": "The running image, rollback pins, the previous successful release, images shared with other apps and images a queued or held deploy needs are always kept.",
     "source": {
-      "app": "保留最新的 {{count}} 个部署镜像(在此应用上设置)。",
-      "app_default": "保留最新的 {{count}} 个部署镜像(应用的默认值)。",
-      "global": "保留最新的 {{count}} 个部署镜像(全局设置,{{global}})。"
-    }
+      "app": "Keeps the newest {{count}} deploy images (set on this app).",
+      "app_default": "Keeps the newest {{count}} deploy images (the default for apps).",
+      "global": "Keeps the newest {{count}} deploy images (the global setting, {{global}})."
+    },
+    "wouldRemove_other": "The next cleanup would remove {{count}} images, freeing {{size}}."
   },
   "dockerProblem": {
     "meaning": "Deploys and containers are paused until Docker answers again.",
@@ -85,18 +85,17 @@
     "collapse": "Hide details"
   },
   "lost": {
-    "title": "丢失的镜像",
-    "checkNow": "立即检查",
-    "checking": "正在检查...",
-    "loadError": "无法加载镜像检查结果。",
-    "retry": "重试",
-    "summary_one": "有 {{count}} 个镜像已不在服务器上。打开应用进行重新构建或回滚。",
-    "summary_other": "有 {{count}} 个镜像已不在服务器上。打开各个应用进行重新构建或回滚。",
-    "none": "没有缺失的镜像。",
-    "neverChecked": "尚未检查过镜像。",
-    "since": "自 {{when}} 起缺失",
-    "open": "重新构建或回滚",
-    "openFor": "打开 {{app}} 的部署记录",
-    "more": "再显示 {{count}} 个"
+    "title": "Lost images",
+    "checkNow": "Check now",
+    "checking": "Checking...",
+    "loadError": "Could not load the image check.",
+    "retry": "Retry",
+    "none": "No images are missing.",
+    "neverChecked": "Images have not been checked yet.",
+    "since": "Missing since {{when}}",
+    "open": "Rebuild or roll back",
+    "openFor": "Open the deploys of {{app}}",
+    "more": "Show {{count}} more",
+    "summary_other": "{{count}} images are no longer on the server. Open each app to rebuild or roll back."
   }
 }

@@ -1,189 +1,189 @@
 {
-  "title": "ビルド",
-  "subtitle": "すべてのアプリのビルドキューと履歴です。待機中のもの、実行中のもの、ビルド所要時間、キャッシュの効果、イメージのサイズを確認できます。",
-  "retry": "再試行",
+  "title": "Builds",
+  "subtitle": "The build queue and history across every app: what is waiting, what is running, how long builds take, how much the cache helps and how big the images are.",
+  "retry": "Try again",
   "queueCancel": {
-    "action": "キャンセル",
-    "label": "{{app}} のビルドをキャンセル",
-    "title": "{{app}} のビルドをキャンセルしますか?",
-    "description": "このデプロイは停止します。実行中のバージョンはそのまま稼働します。",
-    "confirm": "ビルドをキャンセル",
-    "pending": "キャンセル中",
-    "keep": "ビルドを続ける",
-    "done": "{{app}} のビルドをキャンセルしました。"
+    "action": "Cancel",
+    "label": "Cancel the build of {{app}}",
+    "title": "Cancel the build of {{app}}?",
+    "description": "This deploy stops. The version already running stays up.",
+    "confirm": "Cancel build",
+    "pending": "Canceling",
+    "keep": "Keep building",
+    "done": "Canceled the build of {{app}}."
   },
   "registryContents": {
-    "title": "このレジストリのイメージ",
-    "empty": "イメージはまだプッシュされていません。",
-    "noTags": "タグはありません。",
-    "copy": "{{tag}} の参照をコピー",
-    "copied": "{{ref}} をコピーしました",
-    "copyFailed": "参照をコピーできませんでした。",
-    "deploy": "デプロイ",
-    "deployLabel": "{{tag}} をデプロイ",
-    "filter": "イメージを絞り込む",
-    "noMatch": "一致するイメージはありません。"
+    "title": "Images in this registry",
+    "empty": "No images pushed yet.",
+    "noTags": "No tags.",
+    "copy": "Copy the reference for {{tag}}",
+    "copied": "Copied {{ref}}",
+    "copyFailed": "Could not copy the reference.",
+    "deploy": "Deploy",
+    "deployLabel": "Deploy {{tag}}",
+    "filter": "Filter images",
+    "noMatch": "No image matches."
   },
   "why": {
-    "action": "失敗の理由",
-    "copy": "エラーをコピー",
-    "copied": "エラーをコピーしました"
+    "action": "Why it failed",
+    "copy": "Copy error",
+    "copied": "Error copied"
   },
   "error": {
-    "title": "ビルドを読み込めませんでした"
+    "title": "Could not load builds"
   },
   "node": {
-    "label": "ノード",
-    "local": "このサーバー"
+    "label": "Node",
+    "local": "This server"
   },
   "tiles": {
-    "queued": "待機中",
-    "running": "実行中",
-    "finished": "完了",
-    "failed": "失敗"
+    "queued": "Queued",
+    "running": "Running",
+    "finished": "Finished",
+    "failed": "Failed"
   },
   "limits": {
-    "perNode": "各ノードで最大 {{count}} 件のビルドが同時に実行され、残りはキューで待機します。",
-    "node": "{{node}}: 実行中 {{running}} 件、待機中 {{waiting}} 件"
+    "perNode": "Up to {{count}} builds run at once on each node, the rest wait in the queue.",
+    "node": "{{node}}: {{running}} running, {{waiting}} waiting"
   },
   "platforms": {
-    "target": "ビルドの対象は {{platform}} です。これはビルドノードのプラットフォームです。",
-    "singleOnly": "マルチプラットフォームビルドはまだサポートされていません。"
+    "target": "Builds target {{platform}}, the platform of the build node.",
+    "singleOnly": "Multi-platform builds are not supported yet."
   },
   "columns": {
-    "build": "ビルド",
-    "status": "ステータス",
-    "duration": "所要時間",
-    "cache": "キャッシュ",
-    "image": "イメージ",
-    "node": "ノードとプラットフォーム",
-    "actions": "操作"
+    "build": "Build",
+    "status": "Status",
+    "duration": "Time",
+    "cache": "Cache",
+    "image": "Image",
+    "node": "Node and platform",
+    "actions": "Actions"
   },
   "status": {
-    "queued": "待機中",
-    "queuedAt": "待機中、#{{position}}",
-    "held": "保留中",
-    "running": "実行中",
-    "succeeded": "成功",
-    "failed": "失敗",
-    "canceled": "キャンセル済み",
-    "superseded": "置き換え済み",
-    "stuck": "停止している可能性があります"
+    "queued": "Queued",
+    "queuedAt": "Queued, #{{position}}",
+    "held": "Held",
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "canceled": "Canceled",
+    "superseded": "Superseded",
+    "stuck": "May be stuck"
   },
   "actions": {
-    "logs": "ログ",
-    "cancel": "キャンセル",
-    "cancelStuck": "停止したビルドをキャンセル",
-    "cancelDone": "ビルドをキャンセルしました",
-    "cancelFailed": "ビルドをキャンセルできませんでした",
-    "retry": "再試行",
-    "retryDone": "接続されているブランチからビルドを再開しました",
-    "retryFailed": "ビルドを再試行できませんでした",
-    "freeCache": "ビルドキャッシュを解放"
+    "logs": "Logs",
+    "cancel": "Cancel",
+    "cancelStuck": "Cancel stuck build",
+    "cancelDone": "Build canceled",
+    "cancelFailed": "Could not cancel the build",
+    "retry": "Retry",
+    "retryDone": "Build restarted from the connected branch",
+    "retryFailed": "Could not retry the build",
+    "freeCache": "Free build cache"
   },
   "empty": {
-    "title": "ビルドはまだありません",
-    "description": "アプリがgitソースからデプロイされると、ここにビルドが表示されます。"
+    "title": "No builds yet",
+    "description": "Builds appear here when an app deploys from a git source."
   },
   "cacheFull": {
-    "title": "ビルドでディスク容量が不足しました",
-    "description": "アイドル状態のビルドキャッシュは安全に削除できます。実行中のビルドのキャッシュは保持されます。"
+    "title": "A build ran out of disk space",
+    "description": "Idle build cache can be removed safely. Builds that are running keep their cache."
   },
   "cache": {
-    "title": "ビルドキャッシュ",
-    "prune": "アイドルキャッシュを解放",
-    "total": "キャッシュサイズ",
-    "inUse": "使用中",
-    "reclaimable": "解放可能",
-    "records": "レコード",
-    "largest": "サイズの大きいキャッシュ項目",
-    "errorTitle": "ビルドキャッシュを読み込めませんでした",
-    "unsupportedTitle": "ビルドキャッシュは利用できません",
-    "unsupported": "このノードはまだビルドキャッシュを報告していません。"
+    "title": "Build cache",
+    "prune": "Free idle cache",
+    "total": "Cache size",
+    "inUse": "In use",
+    "reclaimable": "Can be freed",
+    "records": "Records",
+    "largest": "Largest cache entries",
+    "errorTitle": "Could not load the build cache",
+    "unsupportedTitle": "Build cache not available",
+    "unsupported": "This node does not report its build cache yet."
   },
   "prune": {
-    "title": "アイドル状態のビルドキャッシュを解放",
-    "loading": "解放できる内容を確認しています。",
-    "description": "{{count}} 件のキャッシュレコードが {{hours}} 時間以上アイドル状態です。削除すると {{size}} を解放できます。",
-    "consequences": "キャッシュが再構築されるため、各アプリの次回ビルドは時間がかかる場合があります。",
-    "confirm": "{{size}} を解放",
-    "pending": "キャッシュを解放中",
-    "done": "{{count}} 件のキャッシュレコードを削除し、{{size}} を解放しました"
+    "title": "Free idle build cache",
+    "loading": "Checking what can be freed.",
+    "description": "{{count}} cache records have been idle for {{hours}} hours or more. Removing them frees {{size}}.",
+    "consequences": "The next build of each app may take longer while its cache is rebuilt.",
+    "confirm": "Free {{size}}",
+    "pending": "Freeing cache",
+    "done": "Removed {{count}} cache records, freed {{size}}"
   },
   "banner": {
-    "description": "ビルドはソースを実行可能なイメージに変換します。最初のデプロイ後、すべてのアプリのキュー、履歴、キャッシュがここに表示されます。",
+    "description": "Builds turn your source into a runnable image. Queue, history and cache for every app land here after the first deploy.",
     "diagram": {
-      "source": "ソース",
-      "build": "ビルド",
-      "image": "イメージ",
-      "cache": "キャッシュ"
+      "source": "source",
+      "build": "build",
+      "image": "image",
+      "cache": "cache"
     }
   },
   "quota": {
-    "title": "キャッシュクォータ",
-    "errorTitle": "キャッシュクォータを読み込めませんでした",
-    "appQuota": "アプリごとのクォータ",
-    "maxRecords": "1回の解放あたりのレコード数",
-    "gib_other": "{{count}} GiB",
-    "off": "オフ",
-    "restartNote": "アプリごとのクォータは、ダッシュボード、CLI、またはpushによる各アプリの次回ビルド後に適用されます。設定の build.cache_app_quota_gb で変更してください。",
-    "empty": "解放されたキャッシュはまだありません。",
+    "title": "Cache quota",
+    "errorTitle": "Could not load the cache quota",
+    "appQuota": "Per app quota",
+    "maxRecords": "Records per reclaim",
+    "off": "Off",
+    "restartNote": "The per app quota applies after the next build of each app, from the dashboard, the CLI or a push. Change it in Settings under build.cache_app_quota_gb.",
+    "empty": "No cache has been reclaimed yet.",
     "col": {
-      "app": "アプリ",
-      "trigger": "トリガー",
-      "when": "日時",
-      "freed": "解放量",
-      "note": "備考"
+      "app": "App",
+      "trigger": "Trigger",
+      "when": "When",
+      "freed": "Freed",
+      "note": "Note"
     },
     "trigger": {
-      "auto": "ビルド後",
-      "manual": "手動"
+      "auto": "After a build",
+      "manual": "Manual"
     },
     "note": {
-      "running": "スキップしました(ビルド実行中)",
-      "bounded": "レコード数の上限に達したため、残りは次回のビルドで処理されます",
-      "partial": "途中で停止しました。解放された分は保持されます"
-    }
+      "running": "Skipped, a build was running",
+      "bounded": "Record limit reached, the rest follows next build",
+      "partial": "Stopped early, what was freed is kept"
+    },
+    "gib_other": "{{count}} GiB"
   },
   "farm": {
-    "title": "ビルドファーム、直近 {{hours}} 時間",
-    "builds": "{{count}} 件のビルド、1 時間あたり {{perHour}} 件",
-    "waitP50": "キュー待ち p50",
-    "waitP95": "キュー待ち p95",
-    "cache": "キャッシュヒット率",
-    "cacheUnknown": "データなし",
-    "peak": "スロット使用のピーク",
-    "slotsOf": "ノードあたり {{peak}} / {{total}}",
-    "chart": "1 時間あたりのスロット使用数、ピークは {{peak}}",
-    "seconds": "{{value}} 秒",
-    "sizeHint": "ピークがスロット上限に近いか p95 の待ち時間が長い場合は、ノードの追加かスロットの増設が必要です。"
+    "title": "Build farm, last {{hours}} hours",
+    "builds": "{{count}} builds, {{perHour}} per hour",
+    "waitP50": "Queue wait p50",
+    "waitP95": "Queue wait p95",
+    "cache": "Cache hit rate",
+    "cacheUnknown": "No data",
+    "peak": "Peak slots in use",
+    "slotsOf": "{{peak}} of {{total}} per node",
+    "chart": "Slots in use per hour, {{peak}} at the peak",
+    "seconds": "{{value}} s",
+    "sizeHint": "Peak close to the slot limit or a long p95 wait means the farm needs another node or more slots."
   },
   "search": {
-    "label": "ビルドを検索",
-    "placeholder": "アプリ、ブランチ、コミット、ノード",
-    "chip": "検索: {{value}}",
-    "none": "条件に一致するビルドはありません。"
+    "label": "Search builds",
+    "placeholder": "App, branch, commit or node",
+    "chip": "Search: {{value}}",
+    "none": "No builds match these filters."
   },
   "commit": {
-    "copy": "コミット {{sha}} をコピー",
-    "copied": "コミットをコピーしました"
+    "copy": "Copy commit {{sha}}",
+    "copied": "Commit copied"
   },
   "logDiff": {
-    "action": "最後に成功したビルドと比較",
-    "loading": "ログを比較中",
-    "identical": "ビルド {{id}} と同じ出力です。",
-    "summary": "ビルド {{id}} との比較: 新規 {{added}} 行、欠落 {{missing}} 行。",
-    "stage": "最初に異なるステージ: {{stage}}",
-    "firstLine": "最初の新しい行 ({{line}} 行目)",
-    "packages": "変更されたパッケージのバージョン",
-    "errors": "新しいエラー",
-    "warnings": "新しい警告"
+    "action": "Compare with last good build",
+    "loading": "Comparing logs",
+    "identical": "Same output as build {{id}}.",
+    "summary": "Compared with build {{id}}: {{added}} new lines, {{missing}} missing.",
+    "stage": "First stage that differs: {{stage}}",
+    "firstLine": "First new line (line {{line}})",
+    "packages": "Changed package versions",
+    "errors": "New errors",
+    "warnings": "New warnings"
   },
   "vulnFix": {
-    "action": "脆弱な依存関係を修正",
-    "loading": "リポジトリを確認中",
-    "open": "プルリクエストを作成",
-    "opened": "プルリクエスト #{{number}} を作成しました",
-    "major": "メジャーバージョンの変更です。動作が壊れる可能性があります。"
+    "action": "Fix vulnerable dependencies",
+    "loading": "Checking the repository",
+    "open": "Open pull request",
+    "opened": "Pull request #{{number}} opened",
+    "major": "Major version change, it can break behaviour."
   }
 }

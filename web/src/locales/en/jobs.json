@@ -115,18 +115,6 @@
     "leaveBody": "If you stop now, jobs not sent yet stay as they are. The request already sent may still apply.",
     "leave": "Stop and leave",
     "stay": "Stay",
-    "alreadyOff_one": "{{count}} job is already off and is left alone.",
-    "alreadyOff_other": "{{count}} jobs are already off and are left alone.",
-    "paused_one": "Paused {{count}} job.",
-    "paused_other": "Paused {{count}} jobs.",
-    "turnedOn_one": "Turned on {{count}} job.",
-    "turnedOn_other": "Turned on {{count}} jobs.",
-    "pauseAction_one": "Pause {{count}} job",
-    "pauseAction_other": "Pause {{count}} jobs",
-    "enableAction_one": "Turn on {{count}} job",
-    "enableAction_other": "Turn on {{count}} jobs",
-    "resumeThese_one": "Resume this {{count}}",
-    "resumeThese_other": "Resume these {{count}}",
     "state": {
       "pause": {
         "waiting": "Waiting",
@@ -144,7 +132,19 @@
         "unclear": "Unclear, check the job list",
         "changed": "Changed since, check it"
       }
-    }
+    },
+    "alreadyOff_one": "{{count}} job is already off and is left alone.",
+    "alreadyOff_other": "{{count}} jobs are already off and are left alone.",
+    "paused_one": "Paused {{count}} job.",
+    "paused_other": "Paused {{count}} jobs.",
+    "turnedOn_one": "Turned on {{count}} job.",
+    "turnedOn_other": "Turned on {{count}} jobs.",
+    "pauseAction_one": "Pause {{count}} job",
+    "pauseAction_other": "Pause {{count}} jobs",
+    "enableAction_one": "Turn on {{count}} job",
+    "enableAction_other": "Turn on {{count}} jobs",
+    "resumeThese_one": "Resume this {{count}}",
+    "resumeThese_other": "Resume these {{count}}"
   },
   "toggle": {
     "label": "Enable {{name}}"
@@ -381,8 +381,6 @@
     "noRuns": "No runs yet.",
     "viewLog": "View log",
     "logTitle": "Run log",
-    "retention_one": "Logs are kept for {{count}} day.",
-    "retention_other": "Logs are kept for {{count}} days.",
     "retentionForever": "Logs are kept until you delete them.",
     "preset": {
       "defaults": "Use server defaults",
@@ -393,7 +391,9 @@
       "memory": "Container memory cap. Spark driver heap is a share of it (jobs.spark_memory_limit_mb, jobs.spark_driver_memory_percent).",
       "driverLog": "The text Spark printed while the job ran, saved as one file per run.",
       "retention": "Set by jobs.spark_log_retention_days."
-    }
+    },
+    "retention_one": "Logs are kept for {{count}} day.",
+    "retention_other": "Logs are kept for {{count}} days."
   },
   "kafka": {
     "title": "Topics and consumer lag",
@@ -411,8 +411,6 @@
     },
     "internal": "internal",
     "healthy": "All copies in sync",
-    "outOfSync_one": "{{count}} partition out of sync",
-    "outOfSync_other": "{{count}} partitions out of sync",
     "lagPartial": "(some unknown)",
     "noTopics": "No topics yet. Topics are not created automatically.",
     "noGroups": "No consumer groups yet.",
@@ -427,7 +425,9 @@
       "lag": "Consumer lag: how many messages the group has not read yet, summed over partitions.",
       "members": "Consumers currently connected in the group.",
       "outOfSync": "Under-replicated partitions: fewer in-sync replicas (ISR) than replicas."
-    }
+    },
+    "outOfSync_one": "{{count}} partition out of sync",
+    "outOfSync_other": "{{count}} partitions out of sync"
   },
   "chain": {
     "label": "Run after another job",

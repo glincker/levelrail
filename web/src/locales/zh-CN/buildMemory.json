@@ -1,11 +1,11 @@
 {
-  "title": "此次构建内存不足",
-  "peak": "构建峰值为 {{peak}} MiB，上限为 {{limit}} MiB。",
-  "capOnly": "构建已达到 {{limit}} MiB 的上限。",
-  "setCap": "将此应用的构建内存设置为 {{value}} MiB",
-  "setCapHint": "仅对此应用的下一次构建生效。",
-  "routeHint": "{{value}} MiB 超出了此主机可为构建提供的内存。请改在内存更大的节点上运行构建。",
-  "routeToNode": "选择构建节点",
-  "saved": "构建内存已设置为 {{value}} MiB。请重新部署以生效。",
-  "rootOnly": "只有管理员可以更改构建限制。"
+  "title": "This build ran out of memory",
+  "peak": "The build peaked at {{peak}} MiB against a cap of {{limit}} MiB.",
+  "capOnly": "The build hit its cap of {{limit}} MiB.",
+  "setCap": "Set this app's build memory to {{value}} MiB",
+  "setCapHint": "Applies to the next build of this app only.",
+  "routeHint": "{{value}} MiB is more than this host can spare for a build. Run builds on a node with more memory instead.",
+  "routeToNode": "Choose a build node",
+  "saved": "Build memory set to {{value}} MiB. Deploy again to use it.",
+  "rootOnly": "Only an admin can change build limits."
 }

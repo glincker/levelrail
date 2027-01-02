@@ -1,0 +1,11 @@
+{
+  "title": "Apply these settings to other servers",
+  "subtitle": "Labels, thresholds, capacity limits and backup before patching. Nothing changes until you apply.",
+  "choose": "Choose servers",
+  "preview": "Preview",
+  "apply": "Apply",
+  "close": "Close",
+  "applied": "applied",
+  "same": "Already the same.",
+  "skipped": "skipped"
+}

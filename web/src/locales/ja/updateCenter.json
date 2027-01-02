@@ -1,112 +1,109 @@
 {
-  "title": "アップデートセンター",
-  "subtitle": "安全な更新はここで適用できます。大きな変更は先にプレビューを開きます。",
-  "source": "元ページを開く",
-  "counts": "保留 {{pending}}、不明 {{unknown}}、確認済み {{checked}}",
-  "checkedAt": "最も古いデータ: {{when}}",
+  "title": "Update center",
+  "subtitle": "Apply safe updates here. Larger changes open a preview first.",
+  "source": "Open source page",
+  "counts": "{{pending}} pending, {{unknown}} unknown, {{checked}} checked",
+  "checkedAt": "Oldest data: {{when}}",
   "total": {
-    "pending_one": "保留中の更新 {{count}} 件",
-    "pending_other": "保留中の更新 {{count}} 件",
-    "unknown_one": "確認できなかった項目 {{count}} 件",
-    "unknown_other": "確認できなかった項目 {{count}} 件"
+    "pending_other": "{{count}} pending updates",
+    "unknown_other": "{{count}} could not be checked"
   },
   "class": {
-    "platform": "コントロールプレーン",
-    "agents": "ノードエージェント",
-    "os": "OS パッケージ",
-    "databases": "データベース",
-    "images": "アプリイメージ",
-    "templates": "テンプレート"
+    "platform": "Control plane",
+    "agents": "Node agents",
+    "os": "OS packages",
+    "databases": "Databases",
+    "images": "App images",
+    "templates": "Templates"
   },
   "status": {
-    "pending": "保留中",
-    "up_to_date": "最新",
-    "unknown": "不明",
-    "none": "確認対象なし",
-    "no_access": "アクセス権なし"
+    "pending": "Pending",
+    "up_to_date": "Up to date",
+    "unknown": "Unknown",
+    "none": "Nothing to check",
+    "no_access": "No access"
   },
   "risk": {
-    "high": "高リスク",
-    "medium": "中リスク",
-    "unknown": "リスク不明",
-    "low": "低リスク"
+    "high": "High risk",
+    "medium": "Medium risk",
+    "unknown": "Unknown risk",
+    "low": "Low risk"
   },
   "undo": {
-    "restore_point": "戻す方法: 復元ポイント",
-    "backup": "戻す方法: バックアップ",
-    "redeploy_previous": "戻す方法: 以前の版を再デプロイ",
-    "none": "元に戻せません",
-    "unknown": "戻す方法は不明"
+    "restore_point": "Undo: restore point",
+    "backup": "Undo: backup",
+    "redeploy_previous": "Undo: redeploy previous",
+    "none": "No way to undo",
+    "unknown": "Undo unknown"
   },
   "filter": {
-    "class": "種類",
-    "allClasses_one": "すべての種類 ({{count}})",
-    "allClasses_other": "すべての種類 ({{count}})",
-    "risk": "リスク",
-    "allRisks": "すべてのリスク"
+    "class": "Class",
+    "risk": "Risk",
+    "allRisks": "All risks",
+    "allClasses_other": "All classes ({{count}})"
   },
   "empty": {
-    "title": "一致する保留項目はありません",
-    "description": "この条件に一致する保留中の更新はありません。",
-    "unchecked": "確認できなかった項目があるため、すべてが最新という意味ではありません。",
-    "clear": "絞り込みを解除"
+    "title": "No pending items match",
+    "description": "Nothing pending matches these filters.",
+    "unchecked": "Some things could not be checked, so this does not mean everything is up to date.",
+    "clear": "Clear filters"
   },
   "error": {
-    "title": "更新を読み込めませんでした",
-    "retry": "再試行"
+    "title": "Could not load updates",
+    "retry": "Retry"
   },
-  "checkNow": "更新",
-  "checking": "更新中",
-  "learnMore": "詳しく見る",
+  "checkNow": "Refresh",
+  "checking": "Refreshing",
+  "learnMore": "Learn more",
   "upToDate": {
-    "title": "すべて最新です",
-    "description": "更新待ちの項目はありません。",
-    "checked": "すべて最新です。最終確認 {{when}}。"
+    "title": "All up to date",
+    "description": "Nothing is waiting to be updated.",
+    "checked": "All up to date. Last checked {{when}}."
   },
   "action": {
-    "apply": "適用",
-    "applying": "適用中",
-    "preview": "プレビュー",
-    "confirmTitle": "{{name}} を更新しますか？",
-    "confirmBody": "新しいイメージでアプリを再デプロイします。ロールバックしてもボリュームのデータは復元されません。",
-    "planFailed": "アップグレードのプレビューを読み込めませんでした: {{message}}"
+    "apply": "Apply",
+    "applying": "Applying",
+    "preview": "Preview",
+    "confirmTitle": "Update {{name}}?",
+    "confirmBody": "This redeploys the app with the newer image. Volume data is not restored if you roll back.",
+    "planFailed": "Could not load the upgrade preview: {{message}}"
   },
   "backup": {
-    "yes": "バックアップあり",
-    "no": "バックアップなし",
-    "no_data": "バックアップ対象のデータなし",
-    "unknown": "バックアップ不明"
+    "yes": "Backup exists",
+    "no": "No backup",
+    "no_data": "No data to back up",
+    "unknown": "Backup unknown"
   },
   "to": {
-    "newerImage": "新しいイメージ",
-    "inPreview": "プレビューで選択"
+    "newerImage": "newer image",
+    "inPreview": "pick in preview"
   },
   "bulk": {
-    "button": "低リスクをすべて適用 ({{total}})",
-    "title": "低リスクの更新を適用",
-    "subtitle": "更新は 1 件ずつ実行されます。データベースは再起動し、アプリは再デプロイされます。",
-    "restartsDatabase": "データベースを再起動します",
-    "redeploysApp": "アプリを再デプロイします",
-    "skipped": "対象外",
-    "checking": "計画を確認しています",
-    "confirm": "適用 ({{total}})",
-    "stop": "この更新の後で停止",
-    "close": "閉じる",
-    "changed": "この計画を表示した後に変更されました。",
+    "button": "Apply all low risk ({{total}})",
+    "title": "Apply low risk updates",
+    "subtitle": "Updates run one at a time. Databases restart and apps redeploy.",
+    "restartsDatabase": "Restarts the database",
+    "redeploysApp": "Redeploys the app",
+    "skipped": "Not included",
+    "checking": "Checking the plan",
+    "confirm": "Apply ({{total}})",
+    "stop": "Stop after this one",
+    "close": "Close",
+    "changed": "It changed since this plan was shown.",
     "status": {
-      "waiting": "待機中",
-      "running": "更新中",
-      "done": "更新済み",
-      "failed": "失敗",
-      "skipped": "未適用",
-      "pending": "実行中",
-      "unknown": "開始済み、結果は不明",
-      "notAttempted": "未実行"
+      "waiting": "Waiting",
+      "running": "Updating",
+      "done": "Updated",
+      "failed": "Failed",
+      "skipped": "Not applied",
+      "pending": "Still running",
+      "unknown": "Started, result unknown",
+      "notAttempted": "Not attempted"
     }
   },
   "agent": {
-    "title": "{{name}} のエージェントを更新しますか?",
-    "body": "{{current}} -> {{target}}。メンテナンス時間帯と保留を無視します。エージェントは再起動し、更新に失敗した場合は元に戻ります。",
-    "queued": "予約しました。ノードは次回の確認時に更新されます。"
+    "title": "Update the agent on {{name}}?",
+    "body": "{{current}} -> {{target}}. This skips the maintenance window and any hold. The agent restarts, and rolls back if the update fails.",
+    "queued": "Queued. The node updates on its next check."
   }
 }

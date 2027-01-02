@@ -1,13 +1,13 @@
 {
-  "heading": "已安装的插件",
-  "notRunning": "未运行",
-  "none": "尚未安装任何通知插件。",
-  "browse": "查找通知插件",
-  "loadFailed": "无法列出已安装的插件。请刷新页面后重试。",
-  "credentialLabel": "{{name}} 的凭据",
-  "credentialHint": "此插件所需的令牌或密钥。它以加密形式保存，仅在发送消息时传给插件。",
-  "stoppedHint": "此插件未运行，因此消息会被拒绝。请先启用并批准它。",
-  "openPlugins": "打开插件",
-  "lastTestOk": "上次测试已于 {{when}} 送达",
-  "lastTestFailed": "上次测试于 {{when}} 失败：{{message}}"
+  "heading": "Installed plugins",
+  "notRunning": "Not running",
+  "none": "No notification plugin is installed.",
+  "browse": "Find notification plugins",
+  "loadFailed": "Installed plugins could not be listed. Reload the page to try again.",
+  "credentialLabel": "Credential for {{name}}",
+  "credentialHint": "The token or key this plugin needs. It is stored sealed and passed to the plugin only when a message is sent.",
+  "stoppedHint": "This plugin is not running, so messages will be refused. Enable and approve it first.",
+  "openPlugins": "Open Plugins",
+  "lastTestOk": "Last test delivered at {{when}}",
+  "lastTestFailed": "Last test failed at {{when}}: {{message}}"
 }

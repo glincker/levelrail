@@ -1,15 +1,15 @@
 {
-  "missed": "{{count}} líneas guardadas entre {{first}} y {{last}} nunca llegaron.",
-  "plan": "Se envían al drain guardado en {{host}}. Las líneas de ese periodo que sí llegaron quedarán duplicadas.",
-  "expired": "Parte de este periodo es más antigua que la retención de logs y no se puede enviar.",
-  "limit": "Cada ejecución envía como máximo {{count}} líneas. Envía de nuevo para el resto.",
-  "progress": "Enviando: {{sent}} de {{total}} líneas.",
+  "missed": "{{count}} stored lines from {{first}} to {{last}} never arrived.",
+  "plan": "They go to the saved drain at {{host}}. Lines that did arrive in this time will be there twice.",
+  "expired": "Part of this time is older than the log retention and cannot be sent.",
+  "limit": "One run sends at most {{count}} lines. Send again for the rest.",
+  "progress": "Sending: {{sent}} of {{total}} lines.",
   "state": {
-    "done": "Enviadas {{sent}} de {{total}} líneas.",
-    "failed": "El envío falló tras {{sent}} de {{total}} líneas.",
-    "stopped": "Detenido tras {{sent}} de {{total}} líneas."
+    "done": "Sent {{sent}} of {{total}} lines.",
+    "failed": "Sending failed after {{sent}} of {{total}} lines.",
+    "stopped": "Stopped after {{sent}} of {{total}} lines."
   },
-  "send": "Enviarlas",
-  "stop": "Detener",
-  "planHidden": "Se envían al drain guardado. Las líneas de ese periodo que sí llegaron quedarán duplicadas."
+  "send": "Send them",
+  "stop": "Stop",
+  "planHidden": "They go to the saved drain. Lines that did arrive in this time will be there twice."
 }

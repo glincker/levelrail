@@ -30,15 +30,15 @@
   },
   "save": {
     "clean": "No unsaved changes.",
-    "unsaved_one": "{{count}} unsaved change, kept as a draft in this browser.",
-    "unsaved_other": "{{count}} unsaved changes, kept as a draft in this browser.",
     "showDiff": "Show changes",
     "hideDiff": "Hide changes",
     "diffLabel": "Changes to save",
     "discard": "Discard",
     "save": "Save",
     "saving": "Saving",
-    "none": "(none)"
+    "none": "(none)",
+    "unsaved_one": "{{count}} unsaved change, kept as a draft in this browser.",
+    "unsaved_other": "{{count}} unsaved changes, kept as a draft in this browser."
   },
   "preview": {
     "title": "Rules preview",
@@ -271,13 +271,13 @@
     "manageStreams": "Create or edit port forwards",
     "to": "to {{target}}",
     "public": "Open to everyone",
-    "restricted_one": "Restricted to {{count}} source",
-    "restricted_other": "Restricted to {{count}} sources",
     "allowed": "Allowed: {{sources}}",
     "onlyFrom": "Open this port only to these IPs",
     "restrict": "Restrict",
     "openToAll": "Open to everyone",
-    "firewallNote": "Restrictions are host firewall rules: one allow per address, then a deny for everyone else."
+    "firewallNote": "Restrictions are host firewall rules: one allow per address, then a deny for everyone else.",
+    "restricted_one": "Restricted to {{count}} source",
+    "restricted_other": "Restricted to {{count}} sources"
   },
   "danger": {
     "title": "Danger zone",
@@ -312,10 +312,10 @@
       "active": "Under attack mode is on until {{time}}. Limits are tightened and listed bots are refused.",
       "idle": "Off. Turn it on when a flood starts; it works even if the shield is not enabled.",
       "duration": "Stay on for",
-      "minutes_one": "{{count}} minute",
-      "minutes_other": "{{count}} minutes",
       "start": "Turn on",
-      "standDown": "Stand down now"
+      "standDown": "Stand down now",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes"
     },
     "bots": {
       "title": "Bot denylist",

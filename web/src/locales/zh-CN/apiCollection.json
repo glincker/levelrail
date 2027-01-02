@@ -1,7 +1,7 @@
 {
-  "menu": "下载 API 集合",
-  "done_other": "已下载包含 {{count}} 个请求的集合",
-  "hint": "其中不含令牌或示例值。请在 API 客户端中设置凭据。",
-  "truncated": "保存的 API 文档已被截断，部分操作缺失。",
-  "failed": "无法下载 API 集合"
+  "menu": "Download API collection",
+  "hint": "It holds no token or example values. Set credentials in your API client.",
+  "truncated": "The stored API document was cut off, so some operations are missing.",
+  "failed": "Could not download the API collection",
+  "done_other": "Collection downloaded with {{count}} requests"
 }

@@ -1,13 +1,13 @@
 {
-  "failed": "クエリを実行できませんでした",
-  "loading": "読み込み中",
-  "noNumbers": "結果にグラフ化できる数値がありません。",
-  "savedQuery": "保存済みクエリ",
-  "noSaved": "先に SQL コンソールでクエリを保存してください。",
-  "chart": "グラフ",
+  "failed": "The query could not run",
+  "loading": "Loading",
+  "noNumbers": "The result has no numbers to chart.",
+  "savedQuery": "Saved query",
+  "noSaved": "Save a query in the SQL console first.",
+  "chart": "Chart",
   "style": {
-    "line": "折れ線",
-    "bar": "棒",
-    "stat": "単一の数値"
+    "line": "Line",
+    "bar": "Bar",
+    "stat": "Single number"
   }
 }

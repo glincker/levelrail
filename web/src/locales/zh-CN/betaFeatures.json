@@ -1,97 +1,97 @@
 {
-  "title": "Beta 功能",
-  "description": "所有仍在验证中的功能。在这里开启;如果该功能在启动时接入,请在同一张卡片中重启以使其生效。",
+  "title": "Beta features",
+  "description": "Every feature that is still being proven. Switch one on here; if it is wired at startup, restart from the same card to apply it.",
   "groups": {
     "beta": "Beta",
-    "experimental": "实验性"
+    "experimental": "Experimental"
   },
   "banner": {
-    "title": "{{name}} 是 Beta 功能",
-    "body": "开启后即可继续。",
-    "bodyRestart": "开启后重启即可生效。",
-    "ready": "{{name}} 已开启。",
-    "takeMeThere": "带我过去",
-    "unknown": "此服务器不认识该功能。"
+    "title": "{{name}} is a beta feature",
+    "body": "Turn it on to continue.",
+    "bodyRestart": "Turn it on, then restart to apply it.",
+    "ready": "{{name}} is on.",
+    "takeMeThere": "Take me there",
+    "unknown": "That feature is not known to this server."
   },
   "state": {
-    "on": "开",
-    "off": "关",
-    "onByEnv": "通过服务器设置开启",
-    "onBySetting": "已在设置中开启"
+    "on": "On",
+    "off": "Off",
+    "onByEnv": "On through the server setting",
+    "onBySetting": "On from Settings"
   },
   "toggle": {
-    "label": "开启 {{name}}",
-    "on": "{{name}} 已开启",
-    "off": "{{name}} 已关闭",
-    "error": "无法更改 {{name}}:{{message}}",
-    "lockedByEnv": "已由服务器设置开启,因此无法在此关闭。"
+    "label": "Turn on {{name}}",
+    "on": "{{name}} turned on",
+    "off": "{{name}} turned off",
+    "error": "Could not change {{name}}: {{message}}",
+    "lockedByEnv": "Turned on by the server setting, so it cannot be switched off here."
   },
   "env": {
-    "copy": "复制",
-    "copied": "已复制",
-    "line": "设置行",
+    "copy": "Copy",
+    "copied": "Copied",
+    "line": "Setting line",
     "systemd": "systemd",
     "docker": "Docker"
   },
-  "docs": "阅读文档",
-  "error": "无法加载 Beta 功能:{{message}}",
-  "readOnly": "只有管理员可以切换 Beta 功能。",
+  "docs": "Read the docs",
+  "error": "Could not load beta features: {{message}}",
+  "readOnly": "Only an administrator can switch beta features.",
   "restart": {
-    "needed": "已保存。重启后此更改才会生效。进行中的部署和日志流会被中断,并在之后恢复。",
-    "now": "立即重启",
-    "unsupported": "此安装无法自行重启,因为未检测到进程管理器。请重启控制面,然后重新检查。",
-    "recheck": "重新检查",
-    "manual": "改为从服务器重启",
-    "askAdmin": "已保存。需要管理员重启控制面才能生效。"
+    "needed": "Saved. Restart to apply this change. Deploys and log streams in progress are interrupted and resume afterwards.",
+    "now": "Restart now",
+    "unsupported": "This install cannot restart itself because no process supervisor was detected. Restart the control plane, then re-check.",
+    "recheck": "Re-check",
+    "manual": "Restart from the server instead",
+    "askAdmin": "Saved. An administrator needs to restart the control plane to apply it."
   },
   "options": {
-    "open": "改用 CLI 或服务器配置",
-    "title": "用另一种方式开启 {{name}}",
-    "description": "卡片上的开关效果相同。如果你更喜欢命令行,或通过配置管理服务器,可以使用这些方式。",
+    "open": "Use the CLI or server config instead",
+    "title": "Turn on {{name}} another way",
+    "description": "The switch on the card does the same thing. Use these if you prefer the command line or manage the server by config.",
     "cli": "CLI",
-    "cliLine": "CLI 命令",
-    "cliRestartLine": "带重启的 CLI 命令",
-    "server": "服务器配置",
-    "reload": "重新加载 systemd",
-    "restartUnit": "重启该单元",
-    "recreate": "重建容器",
-    "restartNote": "此功能在服务器启动时接入,因此重启后才会生效。"
+    "cliLine": "CLI command",
+    "cliRestartLine": "CLI command with restart",
+    "server": "Server config",
+    "reload": "Reload systemd",
+    "restartUnit": "Restart the unit",
+    "recreate": "Recreate the container",
+    "restartNote": "This feature is wired when the server starts, so a restart applies it."
   },
   "profile": {
-    "title": "服务器配置档",
-    "description": "决定服务器启动哪些可选部分。在不同配置档之间切换永远不会删除数据。其中大部分在启动时接入,因此更改需重启后生效。",
+    "title": "Server profile",
+    "description": "Decides which optional parts of the server start. Moving between profiles never deletes data. Most of it is wired at startup, so a restart applies a change.",
     "names": {
-      "minimal": "精简",
-      "standard": "标准",
-      "suite": "完整套件"
+      "minimal": "Minimal",
+      "standard": "Standard",
+      "suite": "Suite"
     },
     "summary": {
-      "minimal": "尽可能轻量的单台服务器。你没有要求的东西都不会运行。",
-      "standard": "默认安装。小团队所需的一切。",
-      "suite": "标准配置加上 mesh、插件和所有实验性功能。"
+      "minimal": "One server as light as it gets. Nothing runs that you did not ask for.",
+      "standard": "The default install. Everything a small team needs.",
+      "suite": "Standard plus the mesh, plugins and every experimental feature."
     },
     "facts": {
-      "meshOn": "Mesh 已开启",
-      "meshOff": "Mesh 已关闭",
-      "pluginsOn": "插件已开启",
-      "pluginsOff": "插件已关闭",
-      "experimentalOn": "所有实验性功能已开启",
-      "experimentalOff": "实验性功能已关闭",
-      "retention": "指标和日志保留 {{days}} 天",
-      "loopbackAgent": "在节点注册之前,Agent 监听器仅在回环地址上",
-      "lazyLoops": "安排备份时才启动备份循环",
-      "recommendations": "备份和密钥轮换显示为建议,而不是评分项",
-      "sbom": "构建时生成 SBOM"
+      "meshOn": "Mesh on",
+      "meshOff": "Mesh off",
+      "pluginsOn": "Plugins on",
+      "pluginsOff": "Plugins off",
+      "experimentalOn": "All experimental features on",
+      "experimentalOff": "Experimental features off",
+      "retention": "Metrics and logs kept for {{days}} days",
+      "loopbackAgent": "Agent listener on loopback until a node enrolls",
+      "lazyLoops": "Backup loops start when a backup is scheduled",
+      "recommendations": "Backup and key rotation shown as recommendations, not score items",
+      "sbom": "Build SBOMs on"
     },
-    "current": "当前",
-    "use": "使用此配置档",
-    "confirm": "确认并应用",
-    "saved": "{{name}} 配置档已保存",
-    "error": "无法更改配置档:{{message}}",
-    "recommended": "此机器内存较少。{{name}} 配置档是最轻量的选择。",
-    "pinned": "由服务器设置",
-    "pinnedHelp": "服务器上设置了 {{env}},由它决定配置档。在那里移除后才能从此页面选择。",
-    "neverDeletes": "降级会停止循环并隐藏路由,但永远不会删除数据行。会使已注册节点或已启用插件成为孤立项的切换将被拒绝。",
-    "readOnly": "只有管理员可以更改服务器配置档。"
+    "current": "Current",
+    "use": "Use this profile",
+    "confirm": "Confirm and apply",
+    "saved": "{{name}} profile saved",
+    "error": "Could not change the profile: {{message}}",
+    "recommended": "This machine has little memory. The {{name}} profile is the lightest fit.",
+    "pinned": "Set by the server",
+    "pinnedHelp": "{{env}} is set on the server, so it decides the profile. Remove it there to choose from this page.",
+    "neverDeletes": "Moving down stops loops and hides routes but never deletes rows. Moves that would orphan enrolled nodes or enabled plugins are refused.",
+    "readOnly": "Only an administrator can change the server profile."
   }
 }

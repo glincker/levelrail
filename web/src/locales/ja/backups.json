@@ -1,1401 +1,1392 @@
 {
-  "targetNameUnknown": "バックアップ先",
+  "targetNameUnknown": "Backup target",
   "cloneRestore": {
-    "openDatabase": "データベースを開く"
+    "openDatabase": "Open database"
   },
   "appVolumes": {
-    "title": "ボリュームのバックアップ",
-    "volume": "ボリューム",
-    "deletedTarget": "削除済みの保存先",
-    "noBackups": "このボリュームのバックアップはまだ実行されていません。",
-    "none": "このアプリには名前付きボリュームがありません。上で追加するとバックアップできます。",
-    "includeExcluded_one": "除外した {{count}} 件のパスも含める",
-    "includeExcluded_other": "除外した {{count}} 件のパスも含める"
+    "title": "Volume backups",
+    "volume": "Volume",
+    "deletedTarget": "Deleted target",
+    "noBackups": "No backups triggered yet for this volume.",
+    "none": "This app has no named volumes. Attach one above to back it up.",
+    "includeExcluded_other": "Include the {{count}} excluded paths"
   },
   "hookOutput": {
-    "summary": "{{when}} のフック出力"
+    "summary": "Hook output from {{when}}"
   },
   "readinessCopy": {
-    "localWindow": "最新のローカルバックアップ: {{window}}前",
-    "copyLag": "外部コピーの遅れ: {{window}}"
+    "localWindow": "Newest local backup: {{window}} old",
+    "copyLag": "Off-server copy behind: {{window}}"
   },
   "emptyBackup": {
-    "badge": "空（ファイルなし）",
-    "hint": "このバックアップの実行時にボリュームにはファイルがなかったため、復元できるものはありません。"
+    "badge": "Empty, no files",
+    "hint": "The volume held no files when this backup ran, so there is nothing to restore from it."
   },
   "sizeDrop": {
-    "badge": "通常より{{percent}}%小さい",
-    "hint": "以前のバックアップよりかなり小さくなっています。古いバックアップが削除される前に、データが残っているか確認してください。"
+    "badge": "{{percent}}% smaller than usual",
+    "hint": "Much smaller than the earlier backups. Check that the data is still there before old backups are removed."
   },
   "retryFailed": {
-    "button": "再試行",
-    "started": "バックアップを開始しました。"
+    "button": "Try again",
+    "started": "Backup started."
   },
-  "volumeRestoreNote": "ファイルを置き換える間はアプリを停止し、その後再起動します。復元に失敗した場合は、現在のファイルに戻します。",
+  "volumeRestoreNote": "The app is stopped while files are replaced, then started again. If the restore fails, the current files are put back.",
   "health": {
-    "title": "バックアップの健全性",
-    "description": "バックアップ済みのすべてのデータベースとアプリのボリュームを、アプリごとにまとめています。バックアップは、リストアが動作することが確認されて初めて、有効とみなされます。",
-    "loadFailed": "バックアップの健全性を読み込めませんでした: {{error}}",
-    "empty": "バックアップ済みのリソースはまだありません。データベースまたはアプリのボリュームの各ページから、バックアップをスケジュールするか、実行してください。",
-    "databasesGroup": "データベース",
-    "appGroup": "アプリ {{name}}",
+    "title": "Backup health",
+    "description": "Every backed up database and app volume, grouped by app. A backup only counts once a restore of it has been proven to work.",
+    "loadFailed": "Could not load backup health: {{error}}",
+    "empty": "No backed up resources yet. Schedule or trigger a backup from a database's or app volume's own page.",
+    "databasesGroup": "Databases",
+    "appGroup": "App {{name}}",
     "columns": {
-      "resource": "リソース",
-      "state": "状態",
-      "lastBackup": "最終バックアップ",
-      "lastRestore": "最終の検証済みリストア",
-      "size": "サイズ",
-      "nextRun": "次回の実行",
-      "actions": "操作"
+      "resource": "Resource",
+      "state": "State",
+      "lastBackup": "Last backup",
+      "lastRestore": "Last verified restore",
+      "size": "Size",
+      "nextRun": "Next run",
+      "actions": "Actions"
     },
     "state": {
-      "healthy": "正常",
-      "warning": "要対応",
-      "failing": "失敗中",
-      "unverified": "バックアップ済み、リストア未テスト",
-      "unprotected": "バックアップなし"
+      "healthy": "Healthy",
+      "warning": "Needs attention",
+      "failing": "Failing",
+      "unverified": "Backed up, restore not tested",
+      "unprotected": "No backup"
     },
-    "never": "未検証",
-    "none": "まだありません",
-    "notScheduled": "スケジュールなし",
-    "encrypted": "暗号化済み",
-    "notEncrypted": "暗号化なし",
-    "backups": "バックアップ{{count}}件",
-    "restoreProven": "{{when}}にリストアを確認済み",
-    "drillFailed": "前回の訓練は失敗しました",
-    "runDrill": "リストアを検証",
-    "drillStarted": "リストア訓練を開始しました",
-    "drillStartedDescription": "一時的なリソースにリストアし、検証してから、削除します。結果は、訓練の履歴に表示されます。",
-    "drillFailedToast": "リストア訓練を開始できませんでした",
-    "restore": "リストア",
-    "restoreDatabase": "リストアのオプション",
-    "policy": "ポリシー"
+    "never": "Never verified",
+    "none": "None yet",
+    "notScheduled": "Not scheduled",
+    "encrypted": "Encrypted",
+    "notEncrypted": "Not encrypted",
+    "backups": "{{count}} backups",
+    "restoreProven": "Restore proven {{when}}",
+    "drillFailed": "Last drill failed",
+    "runDrill": "Prove restore",
+    "drillStarted": "Restore drill started",
+    "drillStartedDescription": "It restores into a scratch resource, validates it and destroys it. Results appear in the drill history.",
+    "drillFailedToast": "Could not start the restore drill",
+    "restore": "Restore",
+    "restoreDatabase": "Restore options",
+    "policy": "Policy"
   },
   "encryption": {
-    "on": "新しいボリュームのバックアップは、アップロードする前に、このサーバー上で圧縮され、暗号化されます。公開鍵: {{key}}",
-    "off": "新しいボリュームのバックアップは圧縮されますが、暗号化されません。バケットにアクセスできる人は、誰でも読み取れます。",
-    "keyHint": "キーファイル(APP_BACKUP_ENCRYPTION_KEY_FILE。既定ではデータディレクトリのbackup-encryption.key)のコピーを、このサーバーの外に保管してください。そうしないと、災害後に暗号化されたバックアップをリストアできません。",
-    "column": "暗号化",
-    "badge": "暗号化済み"
+    "on": "New volume backups are compressed and encrypted on this server before upload. Public key: {{key}}",
+    "off": "New volume backups are compressed but not encrypted. Anyone with bucket access can read them.",
+    "keyHint": "Keep a copy of the key file (APP_BACKUP_ENCRYPTION_KEY_FILE, default backup-encryption.key in the data directory) somewhere off this server, or encrypted backups cannot be restored after a disaster.",
+    "column": "Encryption",
+    "badge": "Encrypted"
   },
   "protection": {
-    "title": "バケットの保護",
-    "check": "バケットを確認",
-    "checking": "確認中...",
-    "checkFailed": "バックアップのバケットを調べられませんでした",
-    "locked": "オブジェクトロックがオンです",
-    "versioned": "バージョニングがオンです",
-    "open": "キーを持つ人なら誰でも、バックアップを削除できます",
-    "probeError": "このバケットを調べられませんでした: {{error}}",
-    "target": "保存先 {{id}}"
+    "title": "Bucket protection",
+    "check": "Check buckets",
+    "checking": "Checking...",
+    "checkFailed": "Could not probe the backup buckets",
+    "locked": "Object lock is on",
+    "versioned": "Versioning is on",
+    "open": "Anyone with the key can delete backups",
+    "probeError": "Could not inspect this bucket: {{error}}",
+    "target": "Target {{id}}"
   },
   "restoreWizard": {
-    "title": "{{app}}/{{volume}}をリストア",
-    "description": "リストアは、常に新しいボリュームに対して行われます。既存のボリュームが上書きされることはありません。",
-    "stepBackup": "バックアップを選択",
-    "backup": "バックアップ",
-    "noBackups": "このボリュームには、リストアできる、成功したバックアップがありません。",
-    "destination": "リストア先",
-    "sameApp": "元のボリュームの隣に、新しいボリューム",
-    "otherApp": "別のアプリ用の新しいボリューム",
-    "targetApp": "アプリ名",
-    "targetAppHint": "このアプリをデプロイすると、リストアされたデータがマウントされるように、ボリュームに名前が付けられます。",
-    "node": "ノード",
-    "sameNode": "アプリと同じノード",
-    "newName": "ボリューム名",
-    "newNameHint": "名前は {{prefix}} で始める必要があります。そうでないと復元は拒否されます。空欄にすると、アプリがマウントできない名前が生成されます。",
-    "summary": "バックアップ{{backup}}を、{{node}}上の新しいボリューム{{name}}にリストアします。",
-    "generatedName": "自動生成された名前",
-    "next": "次へ",
-    "back": "戻る",
-    "start": "リストアを開始",
-    "cancel": "キャンセル",
-    "started": "{{name}}にリストアしています",
-    "startedDescription": "進捗は、このボリュームのリストア履歴で確認できます。",
-    "failed": "リストアを開始できませんでした",
-    "checkTitle": "リストアを開始しました。アプリを確認してください。",
-    "checkOpen": "アプリを開いて、正常に読み込まれることを確認してください。",
-    "checkData": "リストアが完了したら、{{name}} にデータが戻っていることを確認してください。",
-    "checkSwitch": "アプリの接続先を {{name}} (ボリューム設定)に変更し、再デプロイしてリストアしたデータを使用します。",
-    "checkLink": "アプリを開く",
-    "done": "完了"
+    "title": "Restore {{app}}/{{volume}}",
+    "description": "Restores always go into a new volume. The existing volume is never overwritten.",
+    "stepBackup": "Choose a backup",
+    "backup": "Backup",
+    "noBackups": "There is no succeeded backup of this volume to restore.",
+    "destination": "Destination",
+    "sameApp": "A new volume next to the original",
+    "otherApp": "A new volume for another app",
+    "targetApp": "App name",
+    "targetAppHint": "The volume is named so that deploying this app mounts the restored data.",
+    "node": "Node",
+    "sameNode": "Same node as the app",
+    "newName": "Volume name",
+    "newNameHint": "The name must start with {{prefix}} or the restore is refused. Empty generates a name the app cannot mount.",
+    "summary": "Restore backup {{backup}} into a new volume {{name}} on {{node}}.",
+    "generatedName": "a generated name",
+    "next": "Next",
+    "back": "Back",
+    "start": "Start restore",
+    "cancel": "Cancel",
+    "started": "Restoring into {{name}}",
+    "startedDescription": "Follow progress in the restore history of this volume.",
+    "failed": "Could not start the restore",
+    "checkTitle": "Restore started. Now check your app.",
+    "checkOpen": "Open your app and make sure it still loads.",
+    "checkData": "Once the restore finishes, confirm your data is back in {{name}}.",
+    "checkSwitch": "Point the app at {{name}} (its volume setting), then redeploy so it uses the restored data.",
+    "checkLink": "Open the app",
+    "done": "Done"
   },
   "useRestored": {
-    "title": "復元したデータを使う",
-    "confirm": "復元したデータを使う",
-    "close": "閉じる",
-    "goBack": "元のボリュームに戻す",
-    "restoring": "{{name}} に復元しています。完了するとアプリで使えます。",
-    "restoreFailed": "復元に失敗したため、アプリは変更されていません。{{error}}",
-    "checking": "アプリと復元したボリュームを確認しています...",
-    "explain": "{{app}} は復元したボリュームを {{path}} にマウントして再起動します。",
-    "now": "現在",
-    "after": "変更後",
-    "kept": "{{from}} は削除されず残ります。元に戻せます。",
-    "lost": "バックアップ以降に {{from}} に書き込まれた内容は、復元したボリュームにはありません。",
-    "schedule": "バックアップのスケジュールは新しいボリュームにコピーされ、{{from}} では一時停止します。保持期間の区分とフックはコピーされません。",
-    "copyPaused": "{{from}} のバックアップスケジュールは一時停止中のため、{{to}} のバックアップも一時停止になります。アプリが {{to}} を使う状態になったら、ボリュームタブで再開してください。",
-    "declared": "警告: {{from}} を宣言している app.yaml または compose ファイルを後でデプロイすると、元のボリュームが再びマウントされ、そのバックアップスケジュールは一時停止のままになります。先にそこで {{to}} に変更してください。",
-    "ackDeclared": "{{from}} を宣言している app.yaml や compose ファイルはもうないか、名前を変更しました。",
-    "working": "{{app}} を再起動し、動作するまで待っています。このページを開いたままにしてください。",
-    "switched": "{{app}} は {{name}} で動作しています。",
-    "unverified": "{{app}} を {{name}} に設定して再起動しましたが、コンテナがマウントしているボリュームをサーバーから確認できませんでした。手動で確認してください。",
-    "scheduleNotCopied": "{{from}} のバックアップスケジュールは一時停止中で、{{to}} へ完全にはコピーされませんでした。{{to}} のスケジュールを確認または設定してください。",
-    "pausedSchedule": "{{volume}} のバックアップスケジュールは一時停止したままです。アプリがそのボリュームを使う状態になったら、ボリュームタブで再開してください。",
-    "backLater": "後で元に戻すには、アプリのボリューム設定で復元したボリュームを外し、{{from}} を {{path}} に追加してアプリを再起動します。バックアップスケジュールがあった場合は、その後で再開してください。",
-    "wrongName": "アプリはこの名前をマウントできません。{{prefix}} で始まる名前でもう一度復元してください。",
+    "title": "Use restored data",
+    "confirm": "Use restored data",
+    "close": "Close",
+    "goBack": "Go back to the old volume",
+    "restoring": "Restoring into {{name}}. You can use it in the app as soon as it finishes.",
+    "restoreFailed": "The restore failed, so the app was not changed. {{error}}",
+    "checking": "Checking the app and the restored volume...",
+    "explain": "{{app}} will mount the restored volume at {{path}} and restart.",
+    "now": "Now",
+    "after": "After",
+    "kept": "{{from}} is kept, not deleted. You can go back to it.",
+    "lost": "Anything written to {{from}} since the backup is not in the restored volume.",
+    "schedule": "The backup schedule is copied to the new volume and paused on {{from}}. Retention buckets and hooks are not copied.",
+    "copyPaused": "The backup schedule of {{from}} is paused, so backups of {{to}} are paused too. Once the app uses {{to}}, resume them on the app's Volumes tab.",
+    "declared": "Warning: a later deploy of an app.yaml or compose file that declares {{from}} mounts the old volume again and leaves its backup schedule paused. Rename it to {{to}} there first.",
+    "ackDeclared": "No app.yaml or compose file still declares {{from}}, or I renamed it there.",
+    "working": "Restarting {{app}} and waiting until it runs. Keep this page open.",
+    "switched": "{{app}} now runs on {{name}}.",
+    "unverified": "{{app}} was set to {{name}} and restarted, but the server could not show which volume its containers mount. Check it by hand.",
+    "scheduleNotCopied": "The backup schedule of {{from}} is paused and was not fully copied to {{to}}. Check or set the schedule of {{to}}.",
+    "pausedSchedule": "The backup schedule of {{volume}} is still paused. Resume it on the app's Volumes tab once the app uses that volume.",
+    "backLater": "To go back later, remove the restored volume in the app's volume settings, add {{from}} at {{path}} and restart the app. Then resume its backup schedule if it had one.",
+    "wrongName": "The app cannot mount this name. Restore again with a name that starts with {{prefix}}.",
     "refused": {
-      "name": "{{app}} は {{name}} という名前のボリュームをマウントできません。提案された名前のままもう一度復元してください。",
-      "notAttached": "アプリはこのボリュームをもう使っていません。",
-      "alreadyUsed": "アプリはすでに {{name}} を使っています。",
-      "stack": "{{app}} は compose スタックに属しています。マウントするボリュームは compose ファイルで決まります。",
-      "managed": "{{app}} はスタックファイルで管理されています。ボリュームはそこで変更してください。",
-      "missing": "このアプリのサーバーで {{name}} が見つからないか、サーバーを確認できませんでした。アプリは変更されていません。",
-      "changed": "表示後にアプリのボリュームまたはサーバーが変わりました。閉じてもう一度お試しください。",
-      "spread": "{{app}} は複数のサーバーで動作していますが、復元したボリュームはそのうちの 1 台にしかありません。",
-      "stopped": "{{app}} は停止しています。起動してからもう一度お試しください。",
-      "oneShot": "{{app}} は完了すると終了するアプリのため、切り替えるとジョブが再実行されます。ボリュームは変更されていません。",
-      "pending": "{{app}} には未適用の保存済みの変更があるため、ボリュームは変更されませんでした。変更を適用し、アプリが動作してからもう一度お試しください。",
-      "unreadable": "{{app}} が属している可能性のあるスタックを閲覧する権限がないため、アプリは変更されませんでした。権限のある人に依頼してください。",
-      "notStarted": "アプリは {{to}} で起動しませんでした。{{detail}}",
-      "timeout": "アプリは時間内に {{to}} で動作しませんでした。",
-      "undone": "{{detail}} アプリは {{from}} に戻されました。",
-      "restartNeeded": "{{detail}} アプリは {{from}} に戻されましたが、まだ {{to}} で動作している可能性があります。再起動してください。",
-      "halfway": "{{detail}} {{from}} に戻せなかったため、次の再起動で {{to}} がマウントされる可能性があります。ボリューム設定を確認してください。"
+      "name": "{{app}} cannot mount a volume named {{name}}. Restore again and keep the suggested name.",
+      "notAttached": "The app no longer uses this volume.",
+      "alreadyUsed": "The app already uses {{name}}.",
+      "stack": "{{app}} belongs to a compose stack. Its compose file decides which volume it mounts.",
+      "managed": "{{app}} is managed by a stack file. Change the volume there.",
+      "missing": "{{name}} was not found on the server this app runs on, or that server could not be checked. The app was not changed.",
+      "changed": "The app's volumes or server changed since this was shown. Close and try again.",
+      "spread": "{{app}} runs on several servers, and the restored volume is only on one of them.",
+      "stopped": "{{app}} is stopped. Start it, then try again.",
+      "oneShot": "{{app}} runs to completion, so switching would run its job again. Its volume was not changed.",
+      "pending": "{{app}} has saved changes that are not applied yet, so its volume was not changed. Apply them, wait until the app runs, then try again.",
+      "unreadable": "You may not read a stack that {{app}} could belong to, so the app was not changed. Ask someone with access to it.",
+      "notStarted": "The app did not start on {{to}}. {{detail}}",
+      "timeout": "The app did not run on {{to}} in time.",
+      "undone": "{{detail}} The app was set back to {{from}}.",
+      "restartNeeded": "{{detail}} The app was set back to {{from}} but may still run on {{to}}. Restart it.",
+      "halfway": "{{detail}} {{from}} could not be put back, so the app may mount {{to}} at its next restart. Check its volume settings."
     }
   },
   "policy": {
-    "title": "{{app}}/{{volume}}のバックアップポリシー",
-    "description": "保持数は、直近のN日、N週、Nか月ごとに、最新のバックアップを1つずつ残します。フックは、アプリのコンテナ内で実行されます。",
-    "daily": "日次の保持数",
-    "weekly": "週次の保持数",
-    "monthly": "月次の保持数",
-    "retentionHint": "0にすると、その区分はオフになります。保持数は、スケジュール自身の直近の保持数と、期間の上限と組み合わされます。",
-    "preHook": "バックアップ前のコマンド",
-    "preHookHint": "ゼロ以外の終了コードでバックアップは失敗するため、整合性のないボリュームがアーカイブされることはありません。",
-    "hooksHidden": "フックのコマンドを変更するにはwrite:sensitive権限が必要なため、非表示になっています。",
-    "postHook": "バックアップ後のコマンド",
-    "pause": "アーカイブのストリーミング中、アプリを一時停止",
-    "pauseHint": "コンテナ内のすべてのプロセスを凍結し、アーカイブ中にファイルが変わらないようにします。アップロードが終わるまで、アプリは利用できません。",
-    "save": "ポリシーを保存",
-    "saved": "バックアップポリシーを保存しました",
-    "failed": "バックアップポリシーを保存できませんでした",
-    "loadFailed": "バックアップポリシーを読み込めませんでした: {{error}}",
+    "title": "Backup policy for {{app}}/{{volume}}",
+    "description": "Retention counts keep the newest backup of each of the last N days, weeks and months. Hooks run inside the app container.",
+    "daily": "Keep daily",
+    "weekly": "Keep weekly",
+    "monthly": "Keep monthly",
+    "retentionHint": "0 turns a bucket off. Counts combine with the schedule's own keep-last and age limits.",
+    "preHook": "Command before backup",
+    "preHookHint": "A non-zero exit fails the backup, so an inconsistent volume is never archived.",
+    "hooksHidden": "Hook commands are hidden because changing them needs the write:sensitive ability.",
+    "postHook": "Command after backup",
+    "pause": "Pause the app while the archive streams",
+    "pauseHint": "Freezes every process in the container so files cannot change mid-archive. The app is unavailable until the upload finishes.",
+    "save": "Save policy",
+    "saved": "Backup policy saved",
+    "failed": "Could not save the backup policy",
+    "loadFailed": "Could not load the backup policy: {{error}}",
     "preview": {
-      "summary": "{{count}} 件のバックアップを削除し、{{size}} を解放します",
-      "delete": "削除されます",
-      "keep": "保持: {{why}}"
+      "summary": "{{count}} backups would be deleted, {{size}} freed",
+      "delete": "would be deleted",
+      "keep": "kept: {{why}}"
     },
-    "excludes": "バックアップから除外",
-    "excludesHint": "ボリュームからの相対パスを1行に1つ入力します。使えるワイルドカードは * のみです。復元はボリューム全体を置き換えるため、これらのファイルは失われます。アプリが再作成できるものだけを指定してください。",
-    "excludesCheck": "サイズを確認",
-    "excludesChecking": "確認中...",
-    "excludesResult": "{{total}} のうち {{size}} を除外",
-    "excludesNoMatch": "現在一致するものはありません",
-    "excludesFiles": "{{count}} ファイル、{{size}}"
+    "excludes": "Leave out of backups",
+    "excludesHint": "One folder or file path per line, relative to the volume. * is the only wildcard. A restore replaces the whole volume, so these files are gone after it: list only what the app can rebuild.",
+    "excludesCheck": "Check size",
+    "excludesChecking": "Checking...",
+    "excludesResult": "Leaves out {{size}} of {{total}}",
+    "excludesNoMatch": "matches nothing right now",
+    "excludesFiles": "Files: {{count}}, {{size}}"
   },
   "drills": {
-    "title": "リストア訓練",
-    "description": "一時的なリソースに対して行う、スケジュールされたリストアと手動のリストアです。訓練に失敗すると、restore_drill_failedアラートが発生します。",
-    "empty": "実行された訓練はまだありません。訓練は、既定では週に1回、自動で実行されます。",
-    "loadFailed": "訓練を読み込めませんでした: {{error}}",
+    "title": "Restore drills",
+    "description": "Scheduled and manual restores into scratch resources. A failed drill raises the restore_drill_failed alert.",
+    "empty": "No drills have run yet. Drills run automatically once a week by default.",
+    "loadFailed": "Could not load drills: {{error}}",
     "columns": {
-      "resource": "リソース",
-      "trigger": "トリガー",
-      "result": "結果",
-      "checks": "チェック",
-      "took": "所要時間",
-      "started": "開始"
+      "resource": "Resource",
+      "trigger": "Trigger",
+      "result": "Result",
+      "checks": "Checks",
+      "took": "Took",
+      "started": "Started"
     },
     "status": {
-      "running": "実行中",
-      "passed": "合格",
-      "failed": "失敗",
-      "canceled": "キャンセル済み",
-      "unverified": "復元済み、内容は未検証"
+      "running": "Running",
+      "passed": "Passed",
+      "failed": "Failed",
+      "canceled": "Canceled",
+      "unverified": "restored, content unverified"
     },
     "trigger": {
-      "manual": "手動",
-      "scheduled": "スケジュール"
+      "manual": "Manual",
+      "scheduled": "Scheduled"
     },
     "check": {
-      "object": "オブジェクトの存在",
-      "checksum": "チェックサム",
-      "restore": "リストア済み",
-      "content": "内容"
+      "object": "Object present",
+      "checksum": "Checksum",
+      "restore": "Restored",
+      "content": "Content"
     },
-    "stage": "{{stage}}で失敗",
-    "files": "{{count}}ファイル",
-    "tables": "{{count}}テーブル",
-    "shortDescription": "一時的なリソースへのリストアで、バックアップが機能することを確認します。",
-    "showAll": "{{count}}件すべてを表示",
-    "showLess": "表示を減らす",
-    "exportCsv": "CSV をエクスポート",
-    "exporting": "エクスポート中...",
-    "exportFailed": "ドリルをエクスポートできませんでした。"
+    "stage": "Failed at {{stage}}",
+    "files": "{{count}} files",
+    "tables": "{{count}} tables",
+    "shortDescription": "Restores into scratch resources prove a backup works.",
+    "showAll": "Show all {{count}}",
+    "showLess": "Show fewer",
+    "exportCsv": "Export CSV",
+    "exporting": "Exporting...",
+    "exportFailed": "Could not export drills."
   },
   "history": {
-    "title": "すべてのバックアップの試行",
-    "description": "すべてのデータベースとアプリのボリュームにわたる、すべての試行です。新しい順に並びます。"
+    "title": "All backup attempts",
+    "description": "Every attempt across every database and app volume, newest first."
   },
   "page": {
-    "title": "バックアップ",
-    "helpLabel": "バックアップとストレージのガイド",
-    "description": "何が保護されていて、何が保護されていないかを、1か所で確認し、修正できます。",
-    "loadFailed": "バックアップの対象範囲を読み込めませんでした: {{error}}",
-    "loadFailedHint": "サーバーに接続できることを確認してから、もう一度お試しください。",
-    "retry": "再試行",
-    "noResourcesTitle": "バックアップするものはまだありません",
-    "noResourcesDescription": "データベースとアプリのボリュームは、作成するとすぐ、ここに表示されます。",
-    "manageTargets": "バックアップ先を管理"
+    "title": "Backups",
+    "helpLabel": "Backups and storage guide",
+    "description": "What is protected, what is not, and one place to fix it.",
+    "loadFailed": "Could not load backup coverage: {{error}}",
+    "loadFailedHint": "Check that the server is reachable, then try again.",
+    "retry": "Retry",
+    "noResourcesTitle": "Nothing to back up yet",
+    "noResourcesDescription": "Databases and app volumes show up here as soon as you create them.",
+    "manageTargets": "Manage backup targets"
   },
   "summary": {
-    "protected": "{{total}}件のリソースのうち{{protected}}件が保護されています",
+    "protected": "{{protected}} of {{total}} resources protected",
     "headline": {
-      "empty": "データベースもアプリのボリュームも、まだありません。",
-      "allVerified": "すべてのリソースがバックアップされ、リストアが確認されています。",
-      "someUnprotected_one": "{{count}}件のリソースに、バックアップのスケジュールがありません。",
-      "someUnprotected_other": "{{count}}件のリソースに、バックアップのスケジュールがありません。",
-      "failing": "そのうち{{failing}}件で、バックアップが失敗しています。先にそちらを修正してください。",
-      "unverified": "バックアップはされていますが、すべてのリソースでリストアが確認されているわけではありません。"
+      "empty": "No databases or app volumes yet.",
+      "allVerified": "Every resource is backed up and a restore has been proven.",
+      "failing": "Backups are failing for {{failing}} of them. Fix those first.",
+      "unverified": "Backed up, but a restore has not been proven for every resource yet.",
+      "someUnprotected_other": "{{count}} resources have no backup schedule."
     },
-    "protectEverything": "すべてを保護",
-    "lastVerified": "最終の検証済みリストア",
-    "nextRun": "次回の実行",
-    "storage": "使用中のストレージ",
-    "singleCopy": "コピーが1つだけ"
+    "protectEverything": "Protect everything",
+    "lastVerified": "Last verified restore",
+    "nextRun": "Next run",
+    "storage": "Storage used",
+    "singleCopy": "Only one copy"
   },
   "coverage": {
     "filter": {
-      "all": "すべて ({{n}})",
-      "unprotected": "未保護 ({{n}})",
-      "noneUnprotected": "すべて保護されています。"
+      "all": "All ({{n}})",
+      "unprotected": "Not protected ({{n}})",
+      "noneUnprotected": "Everything is protected."
     },
     "state": {
-      "verified": "保護済み、検証済み",
-      "unverified": "保護済み、未検証",
-      "never_ran": "スケジュール済み、未実行",
-      "failing": "バックアップが失敗中",
-      "unprotected": "未保護"
+      "verified": "Protected and verified",
+      "unverified": "Protected, not verified",
+      "never_ran": "Scheduled, never ran",
+      "failing": "Backups failing",
+      "unprotected": "Not protected"
     },
-    "lastBackup": "最終バックアップ",
-    "lastRestore": "検証済みリストア",
-    "nextRun": "次回の実行",
-    "size": "サイズ",
-    "copies": "コピー数",
-    "lastDrill": "直近の復元テスト",
-    "unknownPlace": "不明な保存先",
+    "lastBackup": "Last backup",
+    "lastRestore": "Verified restore",
+    "nextRun": "Next run",
+    "size": "Size",
+    "copies": "Copies",
+    "lastDrill": "Last drill",
+    "unknownPlace": "Unknown destination",
     "copyStatus": {
-      "pending": "{{name}}: 待機中",
-      "copying": "{{name}}: コピー中",
-      "failed": "{{name}}: コピー失敗"
+      "pending": "{{name}}: waiting",
+      "copying": "{{name}}: copying",
+      "failed": "{{name}}: copy failed"
     },
     "drill": {
-      "passed": "成功 {{date}}",
-      "failed": "失敗 {{date}}"
+      "passed": "Passed {{date}}",
+      "failed": "Failed {{date}}"
     }
   },
   "row": {
     "kind": {
-      "database": "データベース",
-      "volume": "ボリューム"
+      "database": "Database",
+      "volume": "Volume"
     },
-    "scratch": "一時",
-    "protect": "保護",
-    "protected": "{{name}}をスケジュールしました",
-    "protectFailed": "{{name}}を保護できませんでした",
-    "backupNow": "今すぐバックアップ",
-    "backupStarted": "{{name}}のバックアップを開始しました",
-    "backupFailed": "{{name}}のバックアップを開始できませんでした"
+    "scratch": "Scratch",
+    "protect": "Protect",
+    "protected": "{{name}} is now scheduled",
+    "protectFailed": "Could not protect {{name}}",
+    "backupNow": "Back up now",
+    "backupStarted": "Backup of {{name}} started",
+    "backupFailed": "Could not start a backup of {{name}}"
   },
   "target": {
-    "formLabel": "バックアップ先を接続",
-    "providerLabel": "プロバイダー",
-    "connected": "保存先「{{name}}」を接続しました",
-    "connect": "保存先を接続",
-    "connecting": "接続中...",
+    "formLabel": "Connect a backup destination",
+    "providerLabel": "Provider",
+    "connected": "Destination \"{{name}}\" connected",
+    "connect": "Connect destination",
+    "connecting": "Connecting...",
     "preset": {
       "r2": {
         "name": "Cloudflare R2",
-        "hint": "エグレス料金なし"
+        "hint": "No egress fees"
       },
       "b2": {
         "name": "Backblaze B2",
-        "hint": "安価なコールドストレージ"
+        "hint": "Cheap cold storage"
       },
       "wasabi": {
         "name": "Wasabi",
-        "hint": "TBあたりの定額料金"
+        "hint": "Flat per-TB pricing"
       },
       "aws": {
         "name": "AWS S3",
-        "hint": "リージョンとキー"
+        "hint": "Region and keys"
       },
       "gcs": {
         "name": "Google Cloud Storage",
-        "hint": "S3相互運用性、HMACキー"
+        "hint": "S3 interoperability, HMAC keys"
       },
       "spaces": {
         "name": "DigitalOcean Spaces",
-        "hint": "CDN付きのS3互換ストレージ"
+        "hint": "S3-compatible storage with a CDN"
       },
       "hetzner": {
         "name": "Hetzner Object Storage",
-        "hint": "EUでホスト、低コスト"
+        "hint": "EU hosted, low cost"
       },
       "scaleway": {
         "name": "Scaleway",
-        "hint": "EUのオブジェクトストレージ"
+        "hint": "EU object storage"
       },
       "ovh": {
         "name": "OVHcloud",
-        "hint": "S3互換、EUリージョン"
+        "hint": "S3 compatible, EU regions"
       },
       "vultr": {
         "name": "Vultr Object Storage",
-        "hint": "グローバルなリージョン"
+        "hint": "Global regions"
       },
       "minio": {
         "name": "MinIO",
-        "hint": "自分のS3サーバー"
+        "hint": "Your own S3 server"
       },
       "local": {
-        "name": "ローカルディスク",
-        "hint": "同じマシン、安全ではありません"
+        "name": "Local disk",
+        "hint": "Same machine, not safe"
       }
     },
-    "fieldsUnavailable": "フォームの項目を読み込めませんでした。ページを再読み込みしてもう一度お試しください。",
-    "localRootHint": "{{root}}の下に保存されます。その中のフォルダーを入力してください。",
-    "localWarning": "このマシン自身のディスクに保存されたバックアップは、マシンとともに失われます。不適切なデプロイや、削除されたテーブルからは守れますが、ディスクの故障、ランサムウェア、サーバーの削除からは守れません。お試しの用途に使い、その後、オフサイトの保存先を追加してください。",
+    "fieldsUnavailable": "The form fields could not be loaded. Reload the page and try again.",
+    "localRootHint": "Stored under {{root}}. Enter a folder inside it.",
+    "localWarning": "Backups stored on this machine's own disk are lost with the machine. They protect against a bad deploy or a deleted table, not against a dead disk, ransomware or a deleted server. Use this to try things out, then add an off-site destination.",
     "field": {
-      "name": "名前",
-      "bucket": "バケット",
-      "region": "リージョン",
-      "endpoint": "エンドポイント",
-      "accessKeyId": "アクセスキーID",
-      "secretAccessKey": "シークレットアクセスキー"
+      "name": "Name",
+      "bucket": "Bucket",
+      "region": "Region",
+      "endpoint": "Endpoint",
+      "accessKeyId": "Access key ID",
+      "secretAccessKey": "Secret access key"
     },
     "placeholder": {
-      "name": "例: offsite-backups"
+      "name": "e.g. offsite-backups"
     },
-    "missing": "{{field}}は必須です。",
+    "missing": "{{field}} is required.",
     "savedKey": {
-      "label": "保存済みのキー",
-      "newKey": "新しいキーを入力",
-      "fullAccount": "これはアカウント全体のキーです。このバケットだけでなく、すべてのバケットにアクセスできます。",
-      "backupOnly": "ここで再利用できるのは、バックアップ先に保存済みのキーだけです。",
-      "createKey": "ストレージキーを作成"
+      "label": "Saved key",
+      "newKey": "Enter a new key",
+      "fullAccount": "This is a full account key. It reaches every bucket, not only this one.",
+      "backupOnly": "Only keys already saved with a backup destination can be reused here.",
+      "createKey": "Create a storage key"
     }
-  },
-  "posture": {
-    "title": "復旧体制",
-    "description": "バックアップとリストアの訓練から測定した、今障害が起きた場合の影響です。",
-    "rpo": "データ損失リスク (RPO)",
-    "rto": "復旧時間 (RTO)",
-    "rpoHint": "全リソースの中で最も古い最新バックアップの経過時間です。",
-    "rtoHint": "測定された最長のリストア訓練時間です。",
-    "notMeasured": "まだ測定していません",
-    "overTarget_one": "{{count}} 件のリソースが目標を超えています",
-    "overTarget_other": "{{count}} 件のリソースが目標を超えています",
-    "unprotected_one": "{{count}} 件のリソースにバックアップがありません",
-    "unprotected_other": "{{count}} 件のリソースにバックアップがありません",
-    "targetsHint": "設定で目標を指定してください: backups.target_rpo_hours と backups.target_rto_minutes",
-    "loadFailed": "復旧体制を読み込めませんでした。",
-    "rowRpo": "データは {{age}} 前、目標 {{target}}",
-    "rowRto": "復元に {{time}}、目標 {{target}}"
   },
   "protectAll": {
-    "title": "すべてを保護",
-    "description": "バックアップのないすべてのリソースに、バックアップをスケジュールします。適用するまで、何も変更されません。",
-    "destination": "保存先",
-    "addDestination": "別の保存先を追加",
-    "schedule": "スケジュールと保持",
-    "cron": "cronスケジュール",
-    "cronInvalid": "cron 形式のスケジュールではありません。0 3 * * * のように 5 つのフィールドで指定してください。",
-    "fixToContinue": "続行するには、スケジュールまたは保持するバックアップ数を修正してください。",
-    "retain": "保持するバックアップ数",
-    "includeScratch_one": "一時的なリソース{{count}}件(プレビューとカナリア)も保護する",
-    "includeScratch_other": "一時的なリソース{{count}}件(プレビューとカナリア)も保護する",
-    "plan": "変更される内容",
-    "planning": "計画を作成中...",
-    "nothingToDo": "すべてのリソースに、すでにスケジュールがあります。",
+    "title": "Protect everything",
+    "description": "Schedule a backup for every resource that has none. Nothing changes until you apply.",
+    "destination": "Destination",
+    "addDestination": "Add another destination",
+    "schedule": "Schedule and retention",
+    "cron": "Cron schedule",
+    "cronInvalid": "This is not a cron schedule: use 5 fields, for example 0 3 * * *.",
+    "fixToContinue": "Fix the schedule or the number of backups to keep to continue.",
+    "retain": "Backups to keep",
+    "plan": "What will change",
+    "planning": "Working out the plan...",
+    "nothingToDo": "Every resource already has a schedule.",
     "kind": {
-      "database": "データベース",
-      "volume": "ボリューム"
+      "database": "Database",
+      "volume": "Volume"
     },
-    "cancel": "キャンセル",
-    "applying": "適用中...",
-    "apply_one": "{{count}}件のリソースを保護",
-    "apply_other": "{{count}}件のリソースを保護",
-    "done_one": "{{count}}件のリソースをスケジュールしました",
-    "done_other": "{{count}}件のリソースをスケジュールしました",
-    "someFailed_one": "{{count}}件をスケジュールできませんでした。",
-    "someFailed_other": "{{count}}件をスケジュールできませんでした。",
+    "cancel": "Cancel",
+    "applying": "Applying...",
     "controlPlane": {
-      "off": "Levelrail 本体: サーバー外コピーが無効です",
-      "setUp": "設定する"
-    }
+      "off": "Levelrail itself: off-box copy is off",
+      "setUp": "Set up"
+    },
+    "includeScratch_other": "Also protect {{count}} scratch resources (previews and canaries)",
+    "apply_other": "Protect {{count}} resources",
+    "done_other": "{{count}} resources scheduled",
+    "someFailed_other": "{{count}} could not be scheduled."
+  },
+  "sameDisk": {
+    "title": "If this server dies, backups die too.",
+    "body": "Every backup target is on this server's own disk. Connect storage somewhere else to keep a copy that survives.",
+    "connect": "Connect storage"
   },
   "safety": {
-    "title": "暗号化とバケットの安全性",
-    "encrypted": "暗号化済み",
-    "notEncrypted": "暗号化なし",
-    "copied": "公開鍵をコピーしました",
-    "copyFailed": "公開鍵をコピーできませんでした",
-    "keyDetails": "キーの詳細と、サーバー外での保管",
-    "keyHint": "秘密鍵(APP_BACKUP_ENCRYPTION_KEY_FILE。既定ではデータディレクトリのbackup-encryption.key)を、パスワードマネージャーか別のマシンに保管してください。これがないと、災害後に暗号化されたバックアップをリストアできません。",
-    "copyKey": "公開鍵をコピー",
-    "keyNotStored": "秘密鍵がこのサーバーの外に保管されていることを、まだ確認していません。このサーバーが失われると、これらのバックアップも失われます。",
-    "ack": "このサーバーの外に保管しました",
-    "ackFailed": "確認を保存できませんでした",
-    "later": "後で通知"
+    "title": "Encryption and bucket safety",
+    "encrypted": "Encrypted",
+    "notEncrypted": "Not encrypted",
+    "copied": "Public key copied",
+    "copyFailed": "Could not copy the public key",
+    "keyDetails": "Key details and off-box storage",
+    "keyHint": "Keep the private key (APP_BACKUP_ENCRYPTION_KEY_FILE, default backup-encryption.key in the data directory) in a password manager or another machine. Without it, encrypted backups cannot be restored after a disaster.",
+    "copyKey": "Copy public key",
+    "keyNotStored": "You have not confirmed that the private key is stored off this server. If this server is lost, so are these backups.",
+    "ack": "I stored it off this server",
+    "ackFailed": "Could not save the confirmation",
+    "later": "Remind me later"
   },
   "deleteData": {
-    "label": "データも削除する",
-    "databaseHint": "データベースとともに、データボリュームを削除します。これを選ばない場合、ボリュームは保持され、バックアップのページの「孤立したデータ」に一覧表示されます。",
-    "appHint": "アプリとともに、アプリのボリュームを削除します。これを選ばない場合、ボリュームは保持され、バックアップのページの「孤立したデータ」に一覧表示されます。",
-    "warning": "データは破棄され、バックアップが存在しない限り、復元できません。",
-    "lastBackup": "最後に成功したバックアップ: {{when}}",
-    "noBackup": "成功したバックアップはまだありません。",
-    "backupNow": "今すぐバックアップ",
-    "running": "バックアップ中です。完了すると削除できるようになります。",
-    "succeeded": "バックアップが完了しました。",
-    "failed": "バックアップに失敗しました。",
-    "waive": "このバックアップなしで削除する"
+    "label": "Also delete the data",
+    "databaseHint": "Removes the data volume with the database. Without this, the volume is kept and listed under Orphaned data on the Backups page.",
+    "appHint": "Removes the app's volumes with the app. Without this, they are kept and listed under Orphaned data on the Backups page.",
+    "warning": "The data is destroyed and cannot be recovered unless a backup exists.",
+    "lastBackup": "Last good backup: {{when}}",
+    "noBackup": "No good backup yet.",
+    "backupNow": "Back up now",
+    "running": "Backing up. Delete unlocks when it finishes.",
+    "succeeded": "Backup finished.",
+    "failed": "Backup failed.",
+    "waive": "Delete without this backup"
   },
   "firstRun": {
-    "title": "バックアップを設定",
+    "title": "Set up backups",
     "step": {
       "destination": {
-        "title": "保存先を追加",
-        "hint": "S3互換のバケット"
+        "title": "Add a destination",
+        "hint": "An S3-compatible bucket"
       },
       "schedule": {
-        "title": "スケジュールを選ぶ",
-        "hint": "毎日が、妥当な既定値です"
+        "title": "Pick a schedule",
+        "hint": "Daily is a sound default"
       },
       "verify": {
-        "title": "リストアを検証",
-        "hint": "リストアできて初めて、バックアップとみなされます"
+        "title": "Prove a restore",
+        "hint": "A backup counts once it restores"
       }
     }
   },
   "activity": {
-    "failedOnly": "失敗のみ",
-    "noFailed": "読み込んだ項目に失敗した実行はありません。",
-    "sizeChange": "前回比 {{change}}",
-    "title": "最近のアクティビティ",
-    "subtitle": "すべての試行を、新しい順に表示",
-    "empty": "実行されたバックアップはまだありません。",
-    "loadFailed": "古いバックアップを読み込めませんでした",
-    "deletedTarget": "削除された保存先",
-    "kind": "種類",
-    "resource": "リソース",
-    "status": "ステータス",
-    "target": "保存先",
-    "size": "サイズ",
-    "started": "開始",
-    "verification": "検証",
-    "actions": "操作",
-    "loading": "読み込み中...",
-    "loadOlder": "以前のバックアップを読み込む",
-    "showAll": "すべてのアクティビティを表示",
-    "showLatest": "最新のみ表示"
+    "failedOnly": "Failed only",
+    "noFailed": "No failed run in the loaded entries.",
+    "sizeChange": "{{change}} vs previous run",
+    "title": "Recent activity",
+    "subtitle": "Every attempt, newest first",
+    "empty": "No backup has run yet.",
+    "loadFailed": "Could not load older backups",
+    "deletedTarget": "Deleted target",
+    "kind": "Kind",
+    "resource": "Resource",
+    "status": "Status",
+    "target": "Target",
+    "size": "Size",
+    "started": "Started",
+    "verification": "Verification",
+    "actions": "Actions",
+    "loading": "Loading...",
+    "loadOlder": "Load older backups",
+    "showAll": "Show all activity",
+    "showLatest": "Show latest only"
   },
   "baseSchedule": {
-    "title": "ベースバックアップのスケジュール",
-    "description": "ダンプのスケジュールとは独立した、専用のcronでベースバックアップを取ります。空欄にすると、スケジュールされたダンプのたびに1つ取ります。",
-    "cronLabel": "cron式",
+    "title": "Base backup schedule",
+    "description": "Take base backups on their own cron, independent of the dump schedule. Leave empty to take one after each scheduled dump.",
+    "cronLabel": "Cron expression",
     "cronPlaceholder": "0 3 * * 0",
-    "targetLabel": "バックアップ先のID",
-    "targetPlaceholder": "既定ではデータベースのバックアップ先",
-    "save": "スケジュールを保存",
-    "saving": "保存中...",
-    "saved": "ベースバックアップのスケジュールを保存しました。"
+    "targetLabel": "Backup target ID",
+    "targetPlaceholder": "Defaults to the database backup target",
+    "save": "Save schedule",
+    "saving": "Saving...",
+    "saved": "Base backup schedule saved."
   },
   "tables": {
-    "restores": "リストア",
-    "cloneDatabases": "新規としてリストアしたデータベース",
-    "cloneVolumes": "新規としてリストアしたボリューム",
-    "pipelineRuns": "パイプラインの実行",
-    "activity": "バックアップのアクティビティ",
-    "snapshots": "バックアップ",
-    "pitrBackups": "ベースバックアップ",
-    "pitrRestores": "ポイントインタイムリストア"
+    "restores": "Restores",
+    "cloneDatabases": "Databases restored as new",
+    "cloneVolumes": "Volumes restored as new",
+    "pipelineRuns": "Pipeline runs",
+    "activity": "Backup activity",
+    "snapshots": "Backups",
+    "pitrBackups": "Base backups",
+    "pitrRestores": "Point-in-time restores"
   },
   "suggestion": {
-    "title": "このデータベースをバックアップ",
-    "description": "保存先は接続されていますが、このデータベースにはスケジュールがありません。推奨: {{schedule}}、直近{{retain}}件を保持。",
-    "apply": "推奨を使う",
-    "applied": "バックアップをスケジュールしました",
-    "failed": "バックアップをスケジュールできませんでした"
+    "title": "Back this database up",
+    "description": "A destination is connected, but this database has no schedule. Suggested: {{schedule}}, keeping the last {{retain}}.",
+    "apply": "Use the suggestion",
+    "applied": "Backups scheduled",
+    "failed": "Could not schedule backups"
   },
   "banner": {
-    "description": "自分で管理するストレージへのスケジュールバックアップで、データベースとボリュームを保護し、リストアできることを確認します。",
+    "description": "Protect databases and volumes with scheduled backups to storage you control, then prove they restore.",
     "diagram": {
-      "database": "データベース",
-      "storage": "ストレージ",
-      "schedule": "スケジュール"
+      "database": "database",
+      "storage": "storage",
+      "schedule": "schedule"
     }
   },
   "volumeGrow": {
-    "title": "サイズと増加",
-    "size": "要求サイズ",
+    "title": "Size and growth",
+    "size": "Requested size",
     "placeholder": "20G",
-    "check": "Check free disk",
-    "fits": "このノードに収まります",
-    "noFit": "収まりません",
-    "used": "使用中 {{value}}",
-    "free": "ノードの空き {{value}}",
-    "growth": "必要 {{value}}",
-    "chart": "ボリュームサイズ",
-    "usedLabel": "使用量",
-    "range": "期間",
-    "grew": "この期間に {{value}} 増加",
-    "shrank": "この期間に {{value}} 減少"
+    "check": "Check room to grow",
+    "fits": "Fits on this node",
+    "noFit": "Does not fit",
+    "used": "Used {{value}}",
+    "free": "Node free {{value}}",
+    "growth": "Needs {{value}}",
+    "chart": "Volume size",
+    "usedLabel": "Used",
+    "range": "Time range",
+    "grew": "Up {{value}} in this window",
+    "shrank": "Down {{value}} in this window"
   },
   "volumeFiles": {
-    "title": "ファイル",
-    "volume": "ボリューム",
-    "up": "上へ",
-    "upload": "ファイルをアップロード",
-    "loading": "ファイルを読み込み中",
-    "empty": "このディレクトリは空です。",
-    "emptyHint": "アプリがこのボリュームに書き込んだファイルが、ここに表示されます。",
-    "truncated": "一覧が切り詰められています。残りを見るには、サブディレクトリを開いてください。",
-    "download": "{{name}}をダウンロード",
-    "delete": "{{name}}を削除",
-    "confirm": "確認",
-    "edit": "{{name}} を編集",
-    "editing": "/{{path}} を編集中",
-    "editorLabel": "{{path}} の内容",
-    "save": "保存",
-    "cancel": "キャンセル",
-    "replacePrompt": "{{name}} はすでに存在します。置き換えますか?",
-    "replace": "置き換える",
-    "replaceManyPrompt": "このうち {{total}} 件のファイルはすでに存在します。置き換えますか?",
-    "waiting": "この後に待機中のファイル: {{total}}",
-    "dropHint": "ファイルをドロップするとここにアップロードされます",
-    "root": "ボリュームのルート",
-    "filter": "このフォルダーを絞り込む",
-    "noMatch": "このフォルダーに一致するものはありません。",
-    "newFile": "新規ファイル",
-    "newFileDescription": "このフォルダーに作成します。パス内のフォルダーは自動的に作成されます。",
-    "newFilePath": "ファイル名またはパス",
-    "newFileInvalid": "\"..\" を含まず、末尾がスラッシュでない相対パスを指定してください。",
-    "newFileCheckFailed": "既存ファイルを確認できませんでした: {{error}}",
-    "continue": "続行",
-    "downloadFolder": "フォルダーをダウンロード",
-    "downloadFolderNamed": "フォルダー {{name}} をダウンロード",
-    "preparingFolder": "ダウンロードを準備中...",
-    "folderTooLarge": "このサイズのフォルダーはボリュームのバックアップで保存できます。"
+    "title": "Files",
+    "volume": "Volume",
+    "up": "Up",
+    "upload": "Upload file",
+    "loading": "Loading files",
+    "empty": "This directory is empty.",
+    "emptyHint": "Files the app writes to this volume appear here.",
+    "truncated": "Listing truncated. Open a subdirectory to see the rest.",
+    "download": "Download {{name}}",
+    "delete": "Delete {{name}}",
+    "confirm": "Confirm",
+    "edit": "Edit {{name}}",
+    "editing": "Editing /{{path}}",
+    "editorLabel": "Contents of {{path}}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "replacePrompt": "{{name}} already exists here. Replace it?",
+    "replace": "Replace",
+    "replaceManyPrompt": "{{total}} of these files already exist here. Replace them?",
+    "waiting": "Files waiting after this one: {{total}}",
+    "dropHint": "Drop files to upload them here",
+    "root": "Volume root",
+    "filter": "Filter this folder",
+    "noMatch": "Nothing in this folder matches.",
+    "newFile": "New file",
+    "newFileDescription": "Created in this folder. Folders in the path are made for you.",
+    "newFilePath": "File name or path",
+    "newFileInvalid": "Use a relative path without \"..\" that does not end in a slash.",
+    "newFileCheckFailed": "Could not check for an existing file: {{error}}",
+    "continue": "Continue",
+    "downloadFolder": "Download folder",
+    "downloadFolderNamed": "Download folder {{name}}",
+    "preparingFolder": "Preparing the download...",
+    "folderTooLarge": "Volume backups can save a folder of this size."
   },
   "composeDb": {
-    "title": "データベースのバックアップ",
-    "description": "このComposeアプリで検出された、データベースのサービスです。",
-    "loadFailed": "データベースのサービスを読み込めませんでした: {{error}}",
-    "notScheduled": "スケジュールなし",
-    "scheduledSummary": "{{schedule}}、{{retention}}",
-    "paused": "一時停止中",
-    "target": "保存先",
-    "targetPlaceholder": "保存先を選択",
-    "enabled": "有効",
-    "retain": "直近の保持数",
-    "retainDays": "最大保持期間(日)",
-    "save": "保存",
-    "saving": "保存中...",
-    "remove": "削除",
-    "removing": "削除中...",
-    "backUpNow": "今すぐバックアップ",
-    "starting": "開始中...",
-    "noTargets": "バックアップ先はまだありません。",
-    "connectTarget": "設定でバケットを接続",
-    "saved": "バックアップのスケジュールを保存しました。",
-    "saveFailed": "バックアップのスケジュールを保存できませんでした。",
-    "removed": "バックアップのスケジュールを削除しました。",
-    "removeFailed": "バックアップのスケジュールを削除できませんでした。",
-    "started": "バックアップを開始しました。",
-    "startFailed": "バックアップを開始できませんでした。",
-    "removeTitle": "{{service}}のバックアップのスケジュールを削除しますか?",
-    "removeDescription": "スケジュールされたバックアップは停止します。既存のバックアップは保持されます。",
-    "runs": "最近の実行",
-    "runsHide": "実行を隠す",
-    "noRuns": "バックアップはまだありません。",
-    "runsFailed": "実行を読み込めませんでした: {{error}}",
+    "title": "Database backups",
+    "description": "Database services detected in this compose app.",
+    "loadFailed": "Could not load database services: {{error}}",
+    "notScheduled": "Not scheduled",
+    "scheduledSummary": "{{schedule}}, {{retention}}",
+    "paused": "Paused",
+    "target": "Target",
+    "targetPlaceholder": "Choose a target",
+    "enabled": "Enabled",
+    "retain": "Keep last",
+    "retainDays": "Max age (days)",
+    "save": "Save",
+    "saving": "Saving...",
+    "remove": "Remove",
+    "removing": "Removing...",
+    "backUpNow": "Back up now",
+    "starting": "Starting...",
+    "noTargets": "No backup targets yet.",
+    "connectTarget": "Connect a bucket in Settings",
+    "saved": "Backup schedule saved.",
+    "saveFailed": "Could not save backup schedule.",
+    "removed": "Backup schedule removed.",
+    "removeFailed": "Could not remove backup schedule.",
+    "started": "Backup started.",
+    "startFailed": "Could not start backup.",
+    "removeTitle": "Remove backup schedule for {{service}}?",
+    "removeDescription": "Scheduled backups stop. Existing backups are kept.",
+    "runs": "Recent runs",
+    "runsHide": "Hide runs",
+    "noRuns": "No backups yet.",
+    "runsFailed": "Could not load runs: {{error}}",
     "status": {
-      "running": "実行中",
-      "succeeded": "成功",
-      "failed": "失敗"
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "failed": "Failed"
     },
-    "restore": "リストア",
-    "restoreNeedsRoot": "データベースのバックアップをリストアできるのは、管理者のみです。",
-    "restoreTitle": "このバックアップから{{service}}をリストア",
-    "restoreWarning": "稼働中のデータベースを、その場で置き換えます。先に、現在のデータの安全用ダンプを取り、実行履歴に表示されます。",
-    "restoreEngine": "エンジン",
-    "restoreObject": "バックアップのオブジェクト",
-    "restoreSize": "サイズ",
-    "restoreLoading": "バックアップを確認中...",
-    "restorePhraseLabel": "確認のため{{phrase}}と入力してください",
-    "restoreConfirm": "データベースを置き換える",
-    "restoreStarting": "開始中...",
-    "restoreCancel": "キャンセル",
-    "restoreClose": "閉じる",
-    "restoreAccepted": "リストアを開始しました。安全用ダンプ: {{id}}。バックグラウンドで実行されるため、結果は、実行履歴と監査ログで確認してください。",
-    "pause": "スケジュールを一時停止",
-    "resume": "スケジュールを再開",
-    "pausedToast": "バックアップのスケジュールを一時停止しました。",
-    "resumedToast": "バックアップのスケジュールを再開しました。"
+    "restore": "Restore",
+    "restoreNeedsRoot": "Only an admin can restore a database backup.",
+    "restoreTitle": "Restore {{service}} from this backup",
+    "restoreWarning": "This replaces the live database in place. A safety dump of the current data is taken first and appears in run history.",
+    "restoreEngine": "Engine",
+    "restoreObject": "Backup object",
+    "restoreSize": "Size",
+    "restoreLoading": "Checking the backup...",
+    "restorePhraseLabel": "Type {{phrase}} to confirm",
+    "restoreConfirm": "Replace database",
+    "restoreStarting": "Starting...",
+    "restoreCancel": "Cancel",
+    "restoreClose": "Close",
+    "restoreAccepted": "Restore started. Safety dump: {{id}}. It runs in the background, so check run history and the audit log for the outcome.",
+    "pause": "Pause schedule",
+    "resume": "Resume schedule",
+    "pausedToast": "Backup schedule paused.",
+    "resumedToast": "Backup schedule resumed."
   },
   "sftpTarget": {
-    "host": "サーバー",
-    "path": "リモートディレクトリ",
-    "pathHint": "相対パスは SSH ユーザーのログインディレクトリから始まります。.. を含むパスは拒否されます。",
-    "username": "SSH ユーザー名",
-    "auth": "認証方式",
-    "authPassword": "パスワード",
-    "authKey": "秘密鍵",
-    "password": "パスワード",
-    "privateKey": "秘密鍵(PEM または OpenSSH 形式)",
-    "passphrase": "鍵のパスフレーズ(任意)",
-    "hostKeyTitle": "サーバーのホスト鍵",
-    "hostKeyHint": "Levelrail は、ここで固定した鍵と一致するサーバーにのみ接続します。鍵を取得し、サーバーの管理者から受け取ったフィンガープリントと照合してください。",
-    "fetchKey": "ホスト鍵を取得",
-    "fetching": "取得中...",
-    "keyType": "鍵の種類",
-    "fingerprint": "フィンガープリント",
-    "confirm": "このフィンガープリントをサーバー側で確認しました"
+    "host": "Server",
+    "path": "Remote directory",
+    "pathHint": "Relative paths start in the login directory of the SSH user. Paths containing .. are refused.",
+    "username": "SSH username",
+    "auth": "Authentication",
+    "authPassword": "Password",
+    "authKey": "Private key",
+    "password": "Password",
+    "privateKey": "Private key (PEM or OpenSSH format)",
+    "passphrase": "Key passphrase (optional)",
+    "hostKeyTitle": "Server host key",
+    "hostKeyHint": "Levelrail only connects to a server whose key matches the one you pin here. Fetch the key, then compare its fingerprint with one you got from the server owner.",
+    "fetchKey": "Fetch host key",
+    "fetching": "Fetching...",
+    "keyType": "Key type",
+    "fingerprint": "Fingerprint",
+    "confirm": "I checked this fingerprint against the server"
   },
   "fields": {
     "backupTarget": {
       "name": {
-        "label": "名前",
-        "help": "ダッシュボードとCLIに表示される名前です。"
+        "label": "Name",
+        "help": "Display name shown in the dashboard and the CLI."
       },
       "provider": {
-        "label": "プロバイダー",
-        "help": "バックアップの保存先です。"
+        "label": "Provider",
+        "help": "Where the backups are stored."
       },
       "s3": {
         "bucket": {
-          "label": "バケット",
-          "help": "バックアップを受け取るバケットの名前です。"
+          "label": "Bucket",
+          "help": "Name of the bucket that receives the backups."
         },
         "region": {
-          "label": "リージョン",
-          "help": "バケットのリージョンです。カスタムでは必須です。"
+          "label": "Region",
+          "help": "Region of the bucket. Custom providers require it."
         },
         "endpoint": {
-          "label": "エンドポイント",
-          "help": "S3互換のエンドポイントURLです。R2とカスタムでは必須です。"
+          "label": "Endpoint",
+          "help": "S3-compatible endpoint URL. R2 and custom providers require it."
         },
         "access_key_id": {
-          "label": "アクセスキーID",
-          "help": "認証情報のアクセスキーです。"
+          "label": "Access key ID",
+          "help": "Access key of the credentials."
         },
         "secret_access_key": {
-          "label": "シークレットアクセスキー",
-          "help": "暗号化して保存され、再表示されません。"
+          "label": "Secret access key",
+          "help": "Stored encrypted and never shown again."
         }
       },
       "custom": {
         "region": {
-          "label": "リージョン",
-          "help": "バケットのリージョンです。カスタムでは必須です。"
+          "label": "Region",
+          "help": "Region of the bucket. Custom providers require it."
         }
       },
       "local": {
         "path": {
-          "label": "ディレクトリ",
-          "help": "コントロールプレーンのバックアップルート配下のフォルダです。"
+          "label": "Directory",
+          "help": "Folder under the backup root of the control plane."
         }
       },
       "webdav": {
         "endpoint": {
-          "label": "共有URL",
-          "help": "WebDAV共有のhttpsアドレスです。"
+          "label": "Share URL",
+          "help": "https address of the WebDAV share."
         },
         "directory": {
-          "label": "リモートディレクトリ",
-          "help": "バックアップを受け取る共有上のディレクトリです。"
+          "label": "Remote directory",
+          "help": "Directory on the share that receives the backups."
         },
         "username": {
-          "label": "ユーザー名",
-          "help": "サインインに使うアカウント名です。"
+          "label": "Username",
+          "help": "Account name used to sign in."
         },
         "password": {
-          "label": "パスワード",
-          "help": "暗号化して保存され、再表示されません。"
+          "label": "Password",
+          "help": "Stored encrypted and never shown again."
         },
         "ca_bundle": {
-          "label": "CAバンドル",
-          "help": "信頼する任意のPEM証明書です。暗号化して保存され、再表示されません。"
+          "label": "CA bundle",
+          "help": "Optional PEM certificates to trust. Stored encrypted and never shown again."
         }
       },
       "sftp": {
         "endpoint": {
-          "label": "サーバー",
-          "help": "SFTPサーバーのホスト、またはHOST:PORTです。"
+          "label": "Server",
+          "help": "Host or HOST:PORT of the SFTP server."
         },
         "path": {
-          "label": "リモートディレクトリ",
-          "help": "相対パスはログインディレクトリから始まります。..を含むパスは拒否されます。"
+          "label": "Remote directory",
+          "help": "Relative paths start in the login directory. Paths containing .. are refused."
         },
         "username": {
-          "label": "ユーザー名",
-          "help": "サインインに使うアカウント名です。"
+          "label": "Username",
+          "help": "Account name used to sign in."
         },
         "auth": {
-          "label": "認証方式",
-          "help": "パスワードまたは秘密鍵でサインインします。"
+          "label": "Authentication",
+          "help": "Sign in with a password or a private key."
         },
         "password": {
-          "label": "パスワード",
-          "help": "暗号化して保存され、再表示されません。"
+          "label": "Password",
+          "help": "Stored encrypted and never shown again."
         },
         "private_key": {
-          "label": "秘密鍵",
-          "help": "PEMまたはOpenSSH形式の鍵です。暗号化して保存され、再表示されません。"
+          "label": "Private key",
+          "help": "PEM or OpenSSH key. Stored encrypted and never shown again."
         },
         "private_key_passphrase": {
-          "label": "鍵のパスフレーズ",
-          "help": "暗号化された鍵にのみ必要です。暗号化して保存され、再表示されません。"
+          "label": "Key passphrase",
+          "help": "Only needed for an encrypted key. Stored encrypted and never shown again."
         },
         "host_key": {
-          "label": "ホストキー",
-          "help": "固定されたサーバーキーです。フィンガープリントをサーバー管理者の値と照合してください。"
+          "label": "Host key",
+          "help": "Pinned server key. Compare its fingerprint with one from the server owner."
         }
       },
       "share": {
         "share_id": {
-          "label": "ネットワーク共有",
-          "help": "バックアップを保存する登録済みの NFS または SMB 共有です。"
+          "label": "Network share",
+          "help": "Registered NFS or SMB share that stores the backups."
         },
         "folder": {
-          "label": "フォルダー",
-          "help": "共有内のフォルダー。空欄の場合はルートを使います。"
+          "label": "Folder",
+          "help": "Folder inside the share. Empty uses its root."
         }
       },
       "azure": {
         "container": {
-          "label": "コンテナー",
-          "help": "バックアップを保存する Blob コンテナーです。事前に作成しておく必要があります。"
+          "label": "Container",
+          "help": "Blob container that receives the backups. It must already exist."
         },
         "account": {
-          "label": "ストレージ アカウント",
-          "help": "Azure ストレージ アカウントの名前です。"
+          "label": "Storage account",
+          "help": "Name of the Azure storage account."
         },
         "key": {
-          "label": "アカウント キー",
-          "help": "暗号化して保存され、再表示されることはありません。"
+          "label": "Account key",
+          "help": "Stored encrypted and never shown again."
         },
         "endpoint": {
-          "label": "Blob サービスの URL",
-          "help": "空欄の場合は https://ACCOUNT.blob.core.windows.net を使います。"
+          "label": "Blob service URL",
+          "help": "Leave empty for https://ACCOUNT.blob.core.windows.net."
         }
       }
     }
   },
   "restoreTest": {
-    "button": "リストアをテスト",
-    "neverRun": "前回のリストアテスト: 未実行",
-    "running": "リストアテスト実行中",
-    "ok": "前回のリストアテスト: 成功 {{when}}、{{seconds}}秒、{{size}}",
-    "failed": "前回のリストアテスト: 失敗 {{when}}、{{seconds}}秒",
-    "canceled": "前回のリストアテスト: キャンセル {{when}}",
-    "startedTitle": "リストアテストを開始しました。",
-    "startedBody": "完了するとここに結果が表示されます。",
-    "startFailed": "リストアテストを開始できませんでした。",
-    "unverified": "{{when}}に {{seconds}} 秒で復元しました（{{size}}）。内容は未検証: 比較する記録件数がありません。"
-  },
-  "sameDisk": {
-    "title": "このサーバーが故障すると、バックアップも失われます。",
-    "body": "すべてのバックアップ先がこのサーバー自身のディスク上にあります。別の場所のストレージを接続して、コピーを残してください。",
-    "connect": "ストレージを接続"
+    "button": "Test restore",
+    "neverRun": "Last restore test: never run",
+    "running": "Restore test running",
+    "ok": "Last restore test: ok {{when}}, {{seconds}}s, {{size}}",
+    "failed": "Last restore test: failed {{when}}, {{seconds}}s",
+    "canceled": "Last restore test: canceled {{when}}",
+    "startedTitle": "Restore test started.",
+    "startedBody": "The result appears here once it finishes.",
+    "startFailed": "Could not start restore test.",
+    "unverified": "Restored {{when}} in {{seconds}} s ({{size}}). Content unverified: no recorded counts to compare."
   },
   "newServer": {
-    "open": "新しいサーバーにリストア",
-    "title": "新しいサーバーにリストア",
-    "description": "最新のバックアップを新しいコピーとして復元します。上書きはしません。",
-    "stepProgress": "進行状況",
-    "app": "アプリ",
-    "appPlaceholder": "アプリを選択",
-    "noApps": "バックアップ済みのデータを持つアプリが見つかりません。",
-    "node": "ノード",
-    "nodePlaceholder": "ノードを選択",
-    "noNodes": "利用できる他のノードがありません。先にサーバーを追加してから戻ってください。",
-    "nodeOffline": "{{name}} (オフライン)",
-    "review": "これらの項目を {{node}} にリストアします。",
-    "reviewEmpty": "このアプリにはリストアするものがありません。",
+    "open": "Restore to a new server",
+    "title": "Restore to a new server",
+    "description": "Latest backups, restored as new copies. Nothing is overwritten.",
+    "stepProgress": "Progress",
+    "app": "App",
+    "appPlaceholder": "Select an app",
+    "noApps": "No app with backed up data was found.",
+    "node": "Node",
+    "nodePlaceholder": "Select a node",
+    "noNodes": "No other node is available. Add a server first, then come back.",
+    "nodeOffline": "{{name}} (offline)",
+    "review": "These items will be restored onto {{node}}.",
+    "reviewEmpty": "There is nothing to restore for this app.",
     "kind": {
-      "volume": "ボリューム",
-      "database": "データベース"
+      "volume": "Volume",
+      "database": "Database"
     },
     "status": {
-      "planned": "準備完了",
-      "started": "リストア中",
-      "skipped": "スキップ",
-      "failed": "失敗",
-      "done": "完了"
+      "planned": "Ready",
+      "started": "Restoring",
+      "skipped": "Skipped",
+      "failed": "Failed",
+      "done": "Done"
     },
-    "asName": "{{name}} としてリストア",
-    "nothingRestorable": "成功したバックアップを持つ項目がないため、開始できるものがありません。",
-    "next": "確認",
-    "back": "戻る",
-    "confirm": "今すぐリストア",
-    "cancel": "キャンセル",
-    "done": "完了",
-    "planFailed": "リストアの計画を作成できませんでした: {{error}}",
-    "startFailed": "リストアを開始できませんでした: {{error}}",
-    "openApp": "アプリを開く",
-    "checkDomain": "ドメインを確認",
-    "restoring": "{{count}} 件を復元中",
-    "failedCount": "{{count}} 件が失敗",
-    "allDone": "すべて完了",
-    "runAgain": "もう一度実行（すべての項目を新しいコピーとして復元）"
+    "asName": "restored as {{name}}",
+    "nothingRestorable": "No item has a succeeded backup, so there is nothing to start.",
+    "next": "Review",
+    "back": "Back",
+    "confirm": "Restore now",
+    "cancel": "Cancel",
+    "done": "Done",
+    "planFailed": "Could not plan the restore: {{error}}",
+    "startFailed": "Could not start the restore: {{error}}",
+    "openApp": "Open the app",
+    "checkDomain": "Check domain",
+    "restoring": "{{count}} restoring",
+    "failedCount": "{{count}} failed",
+    "allDone": "All done",
+    "runAgain": "Run again (restores every item as new copies)"
   },
   "readiness": {
-    "title": "今日、復旧できますか",
+    "title": "Could you recover today?",
     "verdict": {
-      "ready": "準備完了",
-      "at_risk": "リスクあり",
-      "not_ready": "未準備",
-      "unknown": "不明"
+      "ready": "Ready",
+      "at_risk": "At risk",
+      "not_ready": "Not ready",
+      "unknown": "Unknown"
     },
-    "counts": "{{total}} 件中 {{ready}} 件が準備完了です。",
-    "worstWindow": "このサーバーを失った場合の最大データ損失(判明分): {{window}}。",
-    "noWindow": "{{count}} 件はサーバー喪失後に残るバックアップが確認できません。",
-    "lossWindow": "損失期間: {{window}}",
+    "counts": "{{ready}} of {{total}} resources are ready.",
+    "worstWindow": "Worst known data loss if this server were lost: {{window}}.",
+    "noWindow": "{{count}} without a backup known to survive that.",
+    "lossWindow": "Loss window: {{window}}",
     "window": {
-      "unknown": "不明",
-      "minutes": "{{count}} 分",
-      "hours": "{{count}} 時間",
-      "days": "{{count}} 日"
+      "unknown": "unknown",
+      "minutes": "{{count}} min",
+      "hours": "{{count}} h",
+      "days": "{{count}} days"
     },
-    "loadFailed": "復旧準備状況を読み込めませんでした: {{error}}",
-    "showAll": "{{count}} 件すべて表示",
-    "showFewer": "一部のみ表示",
+    "loadFailed": "Could not load recovery readiness: {{error}}",
+    "showAll": "Show all {{count}}",
+    "showFewer": "Show fewer",
     "reason": {
-      "no_backup": "復元できる成功したバックアップがありません",
-      "no_schedule": "バックアップのスケジュールがありません",
-      "attempt_failed": "直近のバックアップ試行が失敗しました",
-      "backup_time_unknown": "直近のバックアップ時刻を読み取れません",
-      "backup_stale": "直近のバックアップが古すぎます",
-      "drill_failed": "直近の復元テストが失敗しました",
-      "drill_unsupported": "この保存先では復元テストを実行できません",
-      "never_verified": "復元できることがまだ確認されていません",
-      "verify_time_unknown": "直近の確認済み復元の時刻を読み取れません",
-      "verify_stale": "直近の確認済み復元が古すぎます",
-      "off_box_stale": "サーバー外の最新コピーが古すぎます",
-      "off_box_unknown": "サーバー外にバックアップがあるか確認できません",
-      "no_off_box": "サーバー外にバックアップがありません",
-      "copy_failed": "直近のバックアップの第2コピーが失敗しました",
-      "copy_lagging": "第2コピーが遅れています",
-      "attempt_stuck": "バックアップの実行が長すぎるため、結果は不明です",
-      "key_unconfirmed": "暗号鍵がサーバー外に保管されたことが未確認です",
-      "no_target": "使用できるバックアップ先がありません",
-      "no_off_box_target": "選択した保存先はこのサーバーの外にバックアップを保存しません"
+      "no_backup": "No successful backup to restore from",
+      "no_schedule": "No backup schedule",
+      "attempt_failed": "The latest backup attempt failed",
+      "backup_time_unknown": "The time of the latest backup cannot be read",
+      "backup_stale": "The latest backup is too old",
+      "drill_failed": "The last restore drill failed",
+      "drill_unsupported": "Restore drills cannot run on this target",
+      "never_verified": "No restore has been proven to work",
+      "verify_time_unknown": "The time of the last verified restore cannot be read",
+      "verify_stale": "The last verified restore is too old",
+      "off_box_stale": "The newest copy off this server is too old",
+      "off_box_unknown": "Cannot confirm a backup is stored away from this server",
+      "no_off_box": "No backup is stored away from this server",
+      "copy_failed": "The second copy of the latest backup failed",
+      "copy_lagging": "The second copy is lagging behind",
+      "attempt_stuck": "A backup has been running too long, its outcome is unknown",
+      "key_unconfirmed": "The encryption key is not confirmed as stored off this server",
+      "no_target": "No usable backup target",
+      "no_off_box_target": "The chosen target does not store backups away from this server"
     },
     "protect": {
-      "open": "未対応の項目を修正",
-      "title": "未対応の項目を修正",
-      "description": "作成するスケジュールと復元テストをプレビューします。各操作はあなた自身の権限で送信されます。",
-      "target": "バックアップ先",
-      "chooseTarget": "保存先を選択",
-      "nothing": "作成するスケジュールやテストはありません。",
-      "gaps": "この操作では解決しない項目",
-      "close": "閉じる",
-      "apply": "計画を適用",
+      "open": "Fix what is not ready",
+      "title": "Fix what is not ready",
+      "description": "Preview the schedules and restore drills to create. Each is sent with your own access.",
+      "target": "Backup target",
+      "chooseTarget": "Choose a target",
+      "nothing": "No schedule or drill to create.",
+      "gaps": "Not fixed by this",
+      "close": "Close",
+      "apply": "Apply plan",
       "action": {
-        "schedule": "バックアップをスケジュール",
-        "drill": "復元テストを実行"
+        "schedule": "Schedule backups",
+        "drill": "Run a restore drill"
       },
       "status": {
-        "planned": "予定",
-        "created": "完了",
-        "gap": "保存先が必要",
-        "denied": "拒否",
-        "failed": "失敗",
-        "pending_approval": "承認待ち"
+        "planned": "Planned",
+        "created": "Done",
+        "gap": "Needs a target",
+        "denied": "Denied",
+        "failed": "Failed",
+        "pending_approval": "Waiting for approval"
       }
     },
-    "addTarget": "バックアップ先を追加",
-    "useOtherTarget": "保存先またはコピーを変更",
-    "latestBackup": "最新のバックアップ:",
-    "offBoxBackup": "サーバー外の最新コピー:"
+    "addTarget": "Add backup target",
+    "useOtherTarget": "Change target or copies",
+    "latestBackup": "Latest backup:",
+    "offBoxBackup": "Latest off-server copy:"
+  },
+  "posture": {
+    "title": "Recovery posture",
+    "description": "What a disaster would cost today, measured from your backups and restore drills.",
+    "rpo": "Data at risk (RPO)",
+    "rto": "Restore time (RTO)",
+    "rpoHint": "Age of the oldest newest-backup across your resources.",
+    "rtoHint": "Longest restore drill measured.",
+    "notMeasured": "Not measured yet",
+    "targetsHint": "Set targets in settings: backups.target_rpo_hours and backups.target_rto_minutes.",
+    "loadFailed": "Could not load the recovery posture.",
+    "rowRpo": "Data is {{age}} old, target {{target}}",
+    "rowRto": "Restore takes {{time}}, target {{target}}",
+    "overTarget_other": "{{count}} resources are over their target",
+    "unprotected_other": "{{count}} resources have no backup"
   },
   "drillAssert": {
-    "label": "復元したデータをクエリで確認する",
-    "hint": "値を1つ返す SELECT を、復元したコピーに対して読み取り専用で実行します。条件を満たさないとドリルは失敗します。結果は保存されません。",
-    "expected": "期待値",
-    "save": "確認を保存",
-    "saved": "ドリルの確認を保存しました",
-    "failed": "ドリルの確認を保存できませんでした",
+    "label": "Check the restored data with a query",
+    "hint": "One SELECT returning a single value, run read-only against the restored copy. The drill fails when it does not hold. Results are not stored.",
+    "expected": "Expected value",
+    "save": "Save check",
+    "saved": "Drill check saved",
+    "failed": "Could not save the drill check",
     "op": {
-      "true": "真を返す",
-      "equals": "等しい",
-      "at_least": "以上"
+      "true": "Returns true",
+      "equals": "Equals",
+      "at_least": "Is at least"
     }
   },
   "drillSchedule": {
-    "label": "復元ドリル",
-    "none": "まだドリルはありません",
-    "passed": "直近のドリルは成功",
-    "failed": "直近のドリルは失敗",
-    "running": "ドリル実行中",
-    "canceled": "前回のテストはキャンセルされました",
-    "trend": "直近の復元ドリル (古い順)",
-    "saveFailed": "ドリルの予定を保存できませんでした。",
+    "label": "Restore drill",
+    "none": "No drill yet",
+    "passed": "Last drill passed",
+    "failed": "Last drill failed",
+    "running": "Drill running",
+    "canceled": "Last drill canceled",
+    "trend": "Recent restore drills, oldest first",
+    "saveFailed": "Could not save the drill schedule.",
     "choice": {
-      "default": "全体の間隔",
-      "off": "オフ",
-      "every": "{{every}} ごと"
+      "default": "Global interval",
+      "off": "Off",
+      "every": "Every {{every}}"
     }
   },
-  "repositoryCheckFailed": "{{name}} のバックアップリポジトリの検査に失敗しました: {{error}}",
+  "repositoryCheckFailed": "The backup repository check failed on {{name}}: {{error}}",
   "nasTarget": {
-    "title": "NAS の設定",
-    "otherBrand": "その他の NAS",
-    "chooseShare": "共有を選択",
-    "noShares": "ネットワーク共有はまだ登録されていません。",
-    "addShare": "ネットワーク共有を追加",
-    "testShare": "共有をテスト",
-    "shareOk": "サーバーは共有ポートで応答しています。",
-    "smbWarning": "restic リポジトリは SMB より NFS または SFTP の方が安全です。専用の NAS ユーザーを使ってください。パスワードは Docker ボリュームのオプションに保存されます。",
-    "sftpHint": "共有が不要な場合は SFTP を選び、NAS を指定してください。",
-    "testOk": "「{{name}}」にテストファイルを書き込み、読み戻して削除しました。",
-    "testFailed": "「{{name}}」を保存しましたが、テストに失敗しました: {{error}}",
+    "title": "NAS setup",
+    "otherBrand": "Other NAS",
+    "chooseShare": "Choose a share",
+    "noShares": "No network share is registered yet.",
+    "addShare": "Add a network share",
+    "testShare": "Test share",
+    "shareOk": "The server answers on its share port.",
+    "smbWarning": "restic repositories are safer on NFS or SFTP than on SMB. Use a dedicated NAS user: its password is stored in the Docker volume options.",
+    "sftpHint": "No share needed? Choose SFTP and point it at the NAS.",
+    "testOk": "A test file was written to \"{{name}}\", read back and removed.",
+    "testFailed": "Saved \"{{name}}\", but the test failed: {{error}}",
     "steps": {
       "synology": {
-        "one": "コントロールパネルのファイルサービスで NFS、SMB、SFTP のいずれかを有効にします。",
-        "two": "バックアップ用の共有フォルダーと、読み書き権限を持つ専用ユーザーを作成します。",
-        "three": "NFS: フォルダーにこのサーバー向けの権限ルールを追加し、全ユーザーを admin に割り当てます。"
+        "one": "Control Panel, File Services: turn on NFS, SMB or SFTP.",
+        "two": "Create a shared folder for backups and a dedicated user with read and write access.",
+        "three": "NFS: add a permission rule for this server on the folder and map all users to admin."
       },
       "truenas": {
-        "one": "バックアップ用のデータセットを作成します。",
-        "two": "NFS か SMB の共有を追加するか、SFTP 用に SSH サービスを有効にします。",
-        "three": "NFS: このサーバーのみを許可し、全ユーザーをデータセットの所有者に割り当てます。"
+        "one": "Create a dataset for the backups.",
+        "two": "Add an NFS or SMB share, or turn on the SSH service for SFTP.",
+        "three": "NFS: allow only this server and map all users to the dataset owner."
       },
       "unraid": {
-        "one": "Shares でバックアップ用の共有を追加します。",
-        "two": "Settings で NFS か SMB を有効にし、エクスポートルールでこのサーバーを許可します。",
-        "three": "SFTP の場合は SSH を有効にし、共有にアクセスできるユーザーを使います。"
+        "one": "Add a share for the backups under Shares.",
+        "two": "Turn on NFS or SMB in Settings and allow this server in the export rule.",
+        "three": "For SFTP, turn on SSH and use a user with access to the share."
       },
       "qnap": {
-        "one": "コントロールパネルのネットワークとファイルサービスで NFS、SMB、SFTP のいずれかを有効にします。",
-        "two": "共有フォルダーと専用ユーザーを作成します。",
-        "three": "NFS: このサーバーにフォルダーの読み書き権限を与えます。"
+        "one": "Control Panel, Network and File Services: turn on NFS, SMB or SFTP.",
+        "two": "Create a shared folder and a dedicated user.",
+        "three": "NFS: give this server read and write access to the folder."
       },
       "other": {
-        "one": "NFS か SMB でフォルダーを公開するか、SFTP を有効にします。",
-        "two": "専用ユーザーに読み書き権限を与えます。",
-        "three": "ネットワーク共有として登録してからテストします。"
+        "one": "Export a folder over NFS or SMB, or turn on SFTP.",
+        "two": "Give a dedicated user read and write access.",
+        "three": "Register it as a network share, then test it."
       }
     },
-    "shareMounted": "共有をマウントできました。パスとサインインは正常です。"
+    "shareMounted": "The share mounted: path and sign in work."
   },
   "sqliteCopies": {
-    "title": "SQLite データベース",
-    "pathLabel": "データベースファイル",
-    "pathHint": "ボリューム内のパス。定期バックアップはこのファイルを整合性を保ってコピーします。",
-    "savePath": "パスを保存",
-    "saved": "保存しました。",
-    "toggle": "変更時に頻繁にコピーする",
-    "toggleHint": "定期バックアップの間にも、変更があった場合のみデータベースをコピーします。",
-    "lossWindow_one": "復元時に最大 {{count}} 分間の書き込みが失われる可能性があります。",
-    "lossWindow_other": "復元時に最大 {{count}} 分間の書き込みが失われる可能性があります。",
-    "lastCopy": "最後のコピー",
-    "noCopy": "コピーはまだありません",
-    "size": "サイズ",
-    "lastError": "最後のコピーに失敗しました: {{error}}"
+    "title": "SQLite database",
+    "pathLabel": "Database file",
+    "pathHint": "Path inside the volume. Scheduled backups copy this file consistently.",
+    "savePath": "Save path",
+    "saved": "Saved.",
+    "toggle": "Copy often when it changes",
+    "toggleHint": "Also copies the database between scheduled backups, only when it changed.",
+    "lastCopy": "Last copy",
+    "noCopy": "No copy yet",
+    "size": "Size",
+    "lastError": "Last copy failed: {{error}}",
+    "lossWindow_other": "A restore can lose up to {{count}} minutes of writes."
   },
   "scheduleForm": {
-    "targetsError": "バックアップ先を読み込めなかったため、スケジュールを表示できません。",
-    "formLabel": "バックアップスケジュール",
-    "advanced": "詳細設定",
-    "timezoneLabel": "タイムゾーン",
-    "timezoneHint": "空欄の場合は UTC を使用します。",
-    "scheduleLabel": "バックアップの頻度",
-    "retentionLabel": "保持するバックアップ数",
+    "targetsError": "Could not load backup targets, so the schedule cannot be shown.",
+    "formLabel": "Backup schedule",
+    "advanced": "Advanced",
+    "timezoneLabel": "Time zone",
+    "timezoneHint": "Leave empty to use UTC.",
+    "scheduleLabel": "Backup frequency",
+    "retentionLabel": "How many backups to keep",
     "presets": {
       "nightly": {
-        "label": "毎晩",
-        "caption": "毎日 03:00"
+        "label": "Nightly",
+        "caption": "Every day at 03:00"
       },
       "sixHours": {
-        "label": "6時間ごと",
-        "caption": "1日4回"
+        "label": "Every 6 hours",
+        "caption": "Four runs a day"
       },
       "weekly": {
-        "label": "毎週",
-        "caption": "日曜 03:00"
+        "label": "Weekly",
+        "caption": "Sunday at 03:00"
       },
       "custom": {
-        "label": "カスタム"
+        "label": "Custom"
       }
     },
     "retention": {
       "last7": {
-        "label": "直近7件",
-        "caption": "最新7件を保持"
+        "label": "Last 7",
+        "caption": "Keep 7 newest"
       },
       "last30": {
-        "label": "直近30件",
-        "caption": "最新30件を保持"
+        "label": "Last 30",
+        "caption": "Keep 30 newest"
       },
       "days30": {
-        "label": "30日",
-        "caption": "古いものを削除"
+        "label": "30 days",
+        "caption": "Delete older ones"
       },
       "all": {
-        "label": "すべて保持",
-        "caption": "削除しない"
+        "label": "Keep all",
+        "caption": "No cleanup"
       },
-      "customCaption": "詳細設定で指定"
+      "customCaption": "Set in Advanced"
     },
-    "removeTitle": "バックアップのスケジュールを削除しますか?",
-    "removeBody": "{{name}} の自動バックアップは行われなくなります。既存のバックアップは保持されます。",
-    "removeConfirm": "スケジュールを削除"
+    "removeTitle": "Remove backup schedule?",
+    "removeBody": "There will be no more automatic backups for {{name}}. Existing backups are kept.",
+    "removeConfirm": "Remove schedule"
   },
   "providerPresets": {
-    "label": "よく使う保存先",
+    "label": "Common destinations",
     "aws": {
       "label": "AWS S3",
-      "caption": "バケットとキー"
+      "caption": "Bucket and keys"
     },
     "r2": {
       "label": "Cloudflare R2",
-      "caption": "S3 API トークン"
+      "caption": "S3 API token"
     },
     "local": {
-      "label": "ローカルディレクトリ",
-      "caption": "このサーバー上"
+      "label": "Local directory",
+      "caption": "On this server"
     },
     "custom": {
-      "label": "S3 互換",
-      "caption": "MinIO、B2、Spaces など"
+      "label": "S3 compatible",
+      "caption": "MinIO, B2, Spaces and more"
     },
     "azure": {
       "label": "Azure Blob",
-      "caption": "ストレージアカウント"
+      "caption": "Storage account"
     },
     "webdav": {
       "label": "WebDAV",
-      "caption": "Nextcloud など"
+      "caption": "Nextcloud and others"
     },
     "sftp": {
       "label": "SFTP",
-      "caption": "任意の SSH サーバー"
+      "caption": "Any SSH server"
     },
     "share": {
-      "label": "NAS 共有",
-      "caption": "NFS または SMB"
+      "label": "NAS share",
+      "caption": "NFS or SMB"
     }
   },
   "restoreCompare": {
-    "title": "この復元で変わる内容",
-    "loading": "バックアップと現在のファイルを比較しています...",
-    "failed": "ファイルを比較できませんでした: {{error}}",
-    "retry": "再試行",
-    "delete": "削除",
-    "overwrite": "上書き",
-    "add": "追加",
-    "same": "現在のファイルはすでにこのバックアップと一致しています。",
-    "unchanged": "{{count}} ファイルは変わりません。",
-    "leftOut": "このバックアップは {{paths}} を除外しています。そこにある現在の {{count}} ファイル ({{size}}) は削除され、元に戻りません。",
-    "acceptExcluded": "{{paths}} にある現在のファイルを完全に削除します。このバックアップには含まれていません。",
-    "incomplete": "読み取り中にファイルが変わったため、一部が含まれていない可能性があります。",
-    "showFiles": "ファイルを表示",
-    "truncated": "一覧は途中までです。上の合計は正確です。",
-    "showMore": "さらに表示"
+    "title": "What this restore changes",
+    "loading": "Comparing the backup with the current files...",
+    "failed": "The files could not be compared: {{error}}",
+    "retry": "Try again",
+    "delete": "Delete",
+    "overwrite": "Overwrite",
+    "add": "Add",
+    "same": "The current files already match this backup.",
+    "unchanged": "Unchanged files: {{count}}.",
+    "leftOut": "This backup left out {{paths}}. The current files there ({{count}}, {{size}}) will be deleted and not come back.",
+    "acceptExcluded": "Delete the current files in {{paths}} for good. This backup does not contain them.",
+    "incomplete": "Files changed while they were read, so this can miss some.",
+    "showFiles": "Show files",
+    "truncated": "The list is cut. The totals above are complete.",
+    "showMore": "Show more"
   },
   "cancelRun": {
-    "canceled": "キャンセル済み",
-    "canceling": "キャンセル中...",
-    "keep": "実行を続ける",
+    "canceled": "Canceled",
+    "canceling": "Canceling...",
+    "keep": "Keep running",
     "backup": {
-      "action": "バックアップをキャンセル",
-      "title": "このバックアップをキャンセルしますか?",
-      "body": "未完成のコピーは破棄されます。一時停止中のアプリは再開され、バックアップ後のコマンドも実行されます。"
+      "action": "Cancel backup",
+      "title": "Cancel this backup?",
+      "body": "The unfinished copy is thrown away. A paused app is resumed and its post-backup command still runs."
     },
     "restore": {
-      "action": "リストアをキャンセル",
-      "title": "このリストアをキャンセルしますか?",
-      "body": "キャンセルできるのは、リストアがデータの置き換えを始めるまでです。それまでは何も変更されていません。その後は最後まで実行されます。"
+      "action": "Cancel restore",
+      "title": "Cancel this restore?",
+      "body": "This works only until the restore starts to replace data. Until then nothing has changed. After that it runs to the end."
     },
     "drill": {
-      "action": "テストをキャンセル",
-      "title": "このリストアテストをキャンセルしますか?",
-      "body": "テスト用のコピーは削除されます。バックアップと稼働中のデータには影響しません。"
+      "action": "Cancel drill",
+      "title": "Cancel this restore drill?",
+      "body": "The test copy is deleted. The backup and your live data are not touched."
     }
   },
   "recipe": {
-    "title": "{{template}}のバックアップレシピ",
-    "description": "テンプレートがこのボリューム向けに提案する設定です。保存するまで何も変わりません。",
-    "use": "レシピを使う",
-    "used": "下の欄に入力しました。コマンドを確認してからポリシーを保存してください。",
-    "applied": "使用中",
-    "noAccess": "適用するには、このアプリのwrite:sensitive権限が必要です。",
-    "offer": "{{template}}にはこのボリューム用のバックアップレシピがあります",
-    "review": "レシピを確認",
-    "include": "{{template}}のバックアップレシピを適用",
-    "result": "バックアップレシピ: {{status}}。",
-    "excludes": "除外するもの",
-    "hooksWarning": "これらのコマンドはバックアップのたびにアプリのコンテナ内で実行されます。",
-    "hooksKept": "設定済みのフックコマンドはそのまま残ります。レシピのコマンドは使われません。",
-    "pause": "アーカイブのストリーミング中、アプリを一時停止します。",
-    "sqlite": "一時停止によりSQLiteデータベースの整合性を保ちます:",
-    "afterRestore": "復元後",
+    "title": "{{template}} backup recipe",
+    "description": "Settings the template suggests for this volume. Nothing changes until you save.",
+    "use": "Use recipe",
+    "used": "Filled in below. Review the commands, then save the policy.",
+    "applied": "In use",
+    "noAccess": "Applying it needs the write:sensitive ability on this app.",
+    "offer": "{{template}} has a backup recipe for this volume",
+    "review": "Review recipe",
+    "include": "Apply the {{template}} backup recipe",
+    "result": "Backup recipe: {{status}}.",
+    "excludes": "Leaves out",
+    "hooksWarning": "These commands run inside the app container at every backup.",
+    "hooksKept": "Your own hook commands stay. The recipe's commands are not used.",
+    "pause": "Pauses the app while the archive streams.",
+    "sqlite": "Pausing keeps the SQLite database consistent:",
+    "afterRestore": "After a restore",
     "kind": {
-      "cache": "キャッシュ",
-      "thumbnails": "サムネイル",
-      "transcodes": "変換済みメディア",
-      "logs": "ログ"
+      "cache": "cache",
+      "thumbnails": "thumbnails",
+      "transcodes": "converted media",
+      "logs": "logs"
     },
     "step": {
-      "immich_jobs": "Immichのジョブページで、すべてのアセットに対してサムネイルと動画変換のジョブを実行してください。",
-      "nextcloud_maintenance": "Nextcloudのメンテナンスモードをオフにしてください。バックアップはオンの間に作成されます。",
-      "nextcloud_previews": "Nextcloudのアプリデータを再スキャンし、プレビューを作り直してください。"
+      "immich_jobs": "Run the thumbnail and video transcoding jobs for all assets on the Immich jobs page.",
+      "nextcloud_maintenance": "Turn Nextcloud maintenance mode off. The backup is taken while it is on.",
+      "nextcloud_previews": "Rescan the Nextcloud app data, so previews are built again."
     }
   },
   "errorHint": {
-    "credentials": "ストレージのキーまたはシークレットが拒否されました。",
-    "bucket": "バケットまたはコンテナが存在しません。",
-    "denied": "このストレージアカウントにはこの操作の権限がありません。",
-    "disk": "ディスクの空き容量が不足しています。",
-    "unreachable": "バックアップ先に接続できませんでした。",
-    "link": "バックアップ先を確認"
+    "credentials": "The storage key or secret was rejected.",
+    "bucket": "The bucket or container does not exist.",
+    "denied": "The storage account is not allowed to do this.",
+    "disk": "There is not enough free disk space.",
+    "unreachable": "The backup target could not be reached.",
+    "link": "Check backup targets"
   },
   "volumeRestore": {
-    "loadError": "新しいボリュームへの復元を読み込めませんでした: {{error}}",
-    "scheduleLoadError": "バックアップのスケジュールを読み込めませんでした: {{error}}",
-    "retry": "再試行",
-    "nextRun": "次回の実行: {{when}}。"
+    "loadError": "Could not load restores into new volumes: {{error}}",
+    "scheduleLoadError": "Could not load the backup schedule: {{error}}",
+    "retry": "Try again",
+    "nextRun": "Next run {{when}}."
   },
   "createdTest": {
-    "ok": "「{{name}}」は接続テストに合格しました。",
-    "failed": "「{{name}}」を保存しましたが、接続テストに失敗しました: {{error}}。保存先のテストで再試行してください。",
-    "backUpHere": "ここにデータベースをバックアップ"
+    "ok": "\"{{name}}\" passed the connection test.",
+    "failed": "Saved \"{{name}}\", but the connection test failed: {{error}}. Use Test on the target to try again.",
+    "backUpHere": "Back up a database here"
   },
   "scheduleWords": {
-    "use": "{{cron}} を使う",
-    "hint": "\"weekdays at 9:30\" のように英語でも入力できます。",
-    "unreadable": "このスケジュールは読み取れません。\"every 15 minutes\"、\"weekdays at 9:30\"、\"monthly on the 1st at 2am\" をお試しください。",
-    "monthDay": "その日がない月があります。近い指定: \"monthly on the 28th\" または \"monthly on the 1st\"。",
-    "interval": "cron では正確に表せません。近い指定: {{choices}}。"
+    "use": "Use {{cron}}",
+    "hint": "You can also type English words, such as \"weekdays at 9:30\".",
+    "unreadable": "Cannot read that schedule. Try \"every 15 minutes\", \"weekdays at 9:30\" or \"monthly on the 1st at 2am\".",
+    "monthDay": "Not every month has that day. Nearest: \"monthly on the 28th\" or \"monthly on the 1st\".",
+    "interval": "Cron cannot do that exactly. Nearest: {{choices}}."
   },
   "outcome": {
-    "base": "{{name}} を {{target}} にバックアップします。次回は {{when}} ({{zone}})。",
-    "count": "保持するコピー数: {{retain}}。",
-    "age": "次の日数より古いコピーは削除されます: {{days}}。",
-    "all": "すべてのコピーを保持します。"
+    "base": "Will back up {{name}} to {{target}}, next on {{when}} ({{zone}}).",
+    "count": "Copies kept: {{retain}}.",
+    "age": "Copies older than this many days are deleted: {{days}}.",
+    "all": "Every copy is kept."
   },
   "databaseHistory": {
-    "empty": "このデータベースのバックアップはまだありません。「{{action}}」で最初のバックアップを作成してください。",
-    "backUpNow": "今すぐバックアップ",
-    "failedOnly": "失敗のみ ({{count}})"
+    "empty": "No backups yet for this database. Use \"{{action}}\" to take the first one.",
+    "backUpNow": "Back up now",
+    "failedOnly": "Failed only ({{count}})"
   },
   "deleteBackup": {
-    "button": "削除",
-    "title": "このバックアップを削除しますか？",
-    "subtitle": "このアーカイブ済みバックアップ 1 件を、保存ファイルと履歴の両方とも完全に削除します。その他の履歴や定期スケジュールには影響しません。元に戻すことはできません。",
-    "cancel": "キャンセル",
-    "deleting": "削除中...",
-    "done": "バックアップを削除しました。",
-    "failed": "バックアップを削除できませんでした。"
+    "button": "Delete",
+    "title": "Delete this backup?",
+    "subtitle": "This permanently deletes this one archived backup, both the stored file and its history entry. The rest of this backup history and any recurring schedule are untouched. This cannot be undone.",
+    "cancel": "Cancel",
+    "deleting": "Deleting...",
+    "done": "Backup deleted.",
+    "failed": "Could not delete backup."
   },
   "verification": {
-    "verify": "検証",
-    "started": "検証を開始しました。",
-    "startedDescription": "完了するとバッジは自動的に更新されます。",
-    "failedToStart": "検証を開始できませんでした。",
-    "notVerified": "未検証",
-    "autoVerifying": "自動検証中...",
-    "verifying": "検証中...",
-    "failedAuto": "自動検証に失敗",
-    "failed": "検証に失敗",
-    "autoTitle": "定期バックアップの後に自動で検証されました",
-    "autoVerified": "自動検証済み",
-    "verified": "検証済み"
+    "verify": "Verify",
+    "started": "Verification started.",
+    "startedDescription": "The badge updates automatically once it finishes.",
+    "failedToStart": "Could not start verification.",
+    "notVerified": "Not yet verified",
+    "autoVerifying": "Auto-verifying...",
+    "verifying": "Verifying...",
+    "failedAuto": "Failed auto-verification",
+    "failed": "Failed verification",
+    "autoTitle": "Verified automatically after the scheduled backup",
+    "autoVerified": "Auto-verified",
+    "verified": "Verified"
   },
   "cloneDialog": {
-    "button": "新規として復元",
-    "title": "新しいデータベースとして復元",
-    "subtitle": "新しいデータベースを作成し、このバックアップを復元します。「{{name}}」の稼働中のデータには一切触れません。",
-    "nameLabel": "新しいデータベース名",
-    "namePlaceholder": "例: {{name}}-staging",
-    "cancel": "キャンセル",
-    "starting": "開始中...",
-    "submit": "新しいデータベースとして復元",
-    "started": "バックアップを \"{{name}}\" に復元しています。",
-    "startedDescription": "新しいデータベースを作成して起動し、起動後にこのバックアップを復元します。",
-    "failed": "復元を開始できませんでした。"
+    "button": "Restore as new",
+    "title": "Restore as a new database",
+    "subtitle": "Creates a brand-new database and restores this backup into it. “{{name}}”’s own live data is never touched.",
+    "nameLabel": "New database name",
+    "namePlaceholder": "e.g. {{name}}-staging",
+    "cancel": "Cancel",
+    "starting": "Starting...",
+    "submit": "Restore as new database",
+    "started": "Restoring backup into \"{{name}}\".",
+    "startedDescription": "This creates and starts the new database, then restores this backup into it once it is up.",
+    "failed": "Could not start restore."
   },
   "volumeDialog": {
-    "button": "新しいボリュームとして復元",
-    "title": "新しいボリュームとして復元",
-    "subtitle": "新しい独立した Docker ボリュームを作成し、このバックアップを復元します。「{{name}}」の稼働中の内容には一切触れません。新しいボリュームはどのアプリにも接続されません。別の場所で使うには名前で参照してください。",
-    "nameLabel": "新しいボリューム名（任意）",
-    "startedDescription": "新しいボリュームを作成してから、このバックアップを復元します。"
+    "button": "Restore as new volume",
+    "title": "Restore as a new volume",
+    "subtitle": "Creates a brand-new, standalone Docker volume and restores this backup into it. “{{name}}”’s own live contents are never touched. The new volume is not attached to any app: reference it by name to use it elsewhere.",
+    "nameLabel": "New volume name (optional)",
+    "startedDescription": "This creates the new volume, then restores this backup into it."
   },
   "providerPicker": {
-    "label": "ストレージプロバイダー"
+    "label": "Storage provider"
   },
   "missingFields": {
-    "database": "データベース",
-    "appVolume": "アプリのボリューム",
-    "watches": "監視対象",
-    "chooseKind": "監視対象を選択",
-    "noDatabases": "データベースがまだありません。先にデータベースページで作成してください。",
-    "chooseDatabase": "データベースを選択",
-    "volume": "ボリューム",
-    "noVolumes": "このアプリには app.yaml で宣言された名前付きボリュームがありません。",
-    "chooseVolume": "ボリュームを選択",
-    "grace": "遅延の猶予期間（任意）",
-    "graceHint": "最後に成功したバックアップがスケジュールからどれだけ遅れたら発火するかを指定します。空欄の場合はコントロールプレーンの既定値（6h）を使います。"
+    "database": "Database",
+    "appVolume": "App volume",
+    "watches": "Watches",
+    "chooseKind": "Choose what to watch",
+    "noDatabases": "No databases yet. Create one from the Databases page first.",
+    "chooseDatabase": "Choose a database",
+    "volume": "Volume",
+    "noVolumes": "This app has no named volumes declared in app.yaml.",
+    "chooseVolume": "Choose a volume",
+    "grace": "Overdue grace period (optional)",
+    "graceHint": "How long the last successful backup can trail its own schedule before this fires. Leave blank to use the control plane's default (6h)."
   },
   "scheduleFields": {
-    "runsOn": "スケジュール「{{schedule}}」で実行、{{retention}}。",
-    "none": "このデータベースには定期バックアップが設定されていません。",
-    "saved": "バックアップスケジュールを保存しました。",
-    "saveFailed": "バックアップスケジュールを保存できませんでした。",
-    "removed": "バックアップスケジュールを削除しました。",
-    "removeFailed": "バックアップスケジュールを削除できませんでした。",
-    "heading": "定期バックアップ",
-    "removing": "削除中...",
-    "remove": "スケジュールを削除",
-    "target": "バックアップ先",
-    "chooseTarget": "バックアップ先を選択...",
-    "keepLast": "直近 N 件のバックアップを保持",
-    "noCountLimit": "0 は件数の上限なしを意味します。",
-    "deleteOlder": "次より古いバックアップを削除（日）",
-    "noAgeLimit": "0 は期間の上限なしを意味します。上の件数とは独立して適用されます。",
-    "saving": "保存中...",
-    "update": "スケジュールを更新",
-    "enable": "定期バックアップを有効化"
+    "runsOn": "Runs on schedule \"{{schedule}}\", {{retention}}.",
+    "none": "No recurring backup configured for this database.",
+    "saved": "Backup schedule saved.",
+    "saveFailed": "Could not save backup schedule.",
+    "removed": "Backup schedule removed.",
+    "removeFailed": "Could not remove backup schedule.",
+    "heading": "Scheduled backups",
+    "removing": "Removing...",
+    "remove": "Remove schedule",
+    "target": "Backup target",
+    "chooseTarget": "Choose a backup target...",
+    "keepLast": "Keep last N backups",
+    "noCountLimit": "0 means no limit on count.",
+    "deleteOlder": "Delete backups older than (days)",
+    "noAgeLimit": "0 means no age limit. Applies independently of the count above.",
+    "saving": "Saving...",
+    "update": "Update schedule",
+    "enable": "Enable scheduled backups"
   },
   "restoreColumns": {
-    "status": "状態",
-    "newDatabase": "新しいデータベース",
-    "newVolume": "新しいボリューム",
-    "fromBackup": "元のバックアップ",
-    "started": "開始",
-    "finished": "終了",
-    "asNewDatabase": "新しいデータベースとして復元",
-    "asNewVolume": "新しいボリュームとして復元"
+    "status": "Status",
+    "newDatabase": "New database",
+    "newVolume": "New volume",
+    "fromBackup": "From backup",
+    "started": "Started",
+    "finished": "Finished",
+    "asNewDatabase": "Restored as new database",
+    "asNewVolume": "Restored as new volume"
   },
   "createDialog": {
-    "nameRequired": "名前は必須です",
-    "bucketRequired": "バケットは必須です",
-    "shareRequired": "ネットワーク共有を選択してください",
-    "accessKeyRequired": "アクセスキーIDは必須です",
-    "secretKeyRequired": "シークレットアクセスキーは必須です",
-    "privateKeyRequired": "秘密鍵は必須です",
-    "hostKeyRequired": "ホストキーを取得し、フィンガープリントを確認してください",
-    "pathDotDot": "パスに .. を含めることはできません",
-    "pathInsideRoot": "パスは許可されたルート内にする必要があります",
-    "endpointRequired": "R2、カスタム、SFTPプロバイダーにはエンドポイントが必須です",
-    "connected": "バックアップ先「{{name}}」を接続しました。",
-    "connectBucket": "バケットを接続",
-    "subtitle": "マネージドデータベースのバックアップ先として使う S3 互換バケットです。",
-    "notConfiguredTitle": "このサーバーではバックアップ先が構成されていません",
-    "notConfiguredBody": "コントロールプレーンが APP_MASTER_KEY を設定せずに起動されたため、バケットの認証情報を暗号化して保存できません。APP_MASTER_KEY を設定してコントロールプレーンを再起動すると有効になります。",
-    "close": "閉じる",
-    "fieldsFailed": "フォーム項目を読み込めませんでした。ページを再読み込みしてもう一度お試しください。",
-    "optional": "（任意）",
-    "hideValue": "値を非表示",
-    "showValue": "値を表示",
-    "connecting": "接続中..."
+    "nameRequired": "Name is required",
+    "bucketRequired": "Bucket is required",
+    "shareRequired": "Choose a network share",
+    "accessKeyRequired": "Access key ID is required",
+    "secretKeyRequired": "Secret access key is required",
+    "privateKeyRequired": "Private key is required",
+    "hostKeyRequired": "Fetch the host key and confirm its fingerprint",
+    "pathDotDot": "Path must not contain ..",
+    "pathInsideRoot": "Path must stay inside the allowed root",
+    "endpointRequired": "Endpoint is required for R2, custom and SFTP providers",
+    "connected": "Backup target \"{{name}}\" connected.",
+    "connectBucket": "Connect bucket",
+    "subtitle": "An S3-compatible bucket to use as a backup destination for managed databases.",
+    "notConfiguredTitle": "Backup targets are not configured on this server",
+    "notConfiguredBody": "The control plane was started without APP_MASTER_KEY set, so it cannot encrypt or store bucket credentials. Set APP_MASTER_KEY and restart the control plane to enable this.",
+    "close": "Close",
+    "fieldsFailed": "The form fields could not be loaded. Reload the page and try again.",
+    "optional": "(optional)",
+    "hideValue": "Hide value",
+    "showValue": "Show value",
+    "connecting": "Connecting..."
   },
   "section": {
-    "noTargets": "バックアップ先がまだ接続されていません。",
-    "connectBucket": "設定でバケットを接続",
-    "started": "バックアップを開始しました。",
-    "startedDescription": "完了するとこの一覧は自動で更新されます。",
-    "startFailed": "バックアップを開始できませんでした。",
-    "target": "バックアップ先",
-    "chooseTarget": "バックアップ先を選択...",
-    "starting": "開始中...",
-    "download": "ダウンロード",
-    "loadOlderFailed": "以前のバックアップを読み込めませんでした",
-    "status": "状態",
-    "columnTarget": "保存先",
-    "size": "サイズ",
-    "startedAt": "開始",
-    "finishedAt": "終了",
-    "verification": "検証",
-    "deletedTarget": "削除済みの保存先",
-    "title": "バックアップ"
+    "noTargets": "No backup targets connected yet.",
+    "connectBucket": "Connect a bucket in Settings",
+    "started": "Backup started.",
+    "startedDescription": "This list updates automatically once it finishes.",
+    "startFailed": "Could not start backup.",
+    "target": "Backup target",
+    "chooseTarget": "Choose a backup target...",
+    "starting": "Starting...",
+    "download": "Download",
+    "loadOlderFailed": "failed to load older backups",
+    "status": "Status",
+    "columnTarget": "Target",
+    "size": "Size",
+    "startedAt": "Started",
+    "finishedAt": "Finished",
+    "verification": "Verification",
+    "deletedTarget": "Deleted target",
+    "title": "Backups"
   },
   "destinationTest": {
-    "testing": "保存先をテストしています...",
-    "stale": "入力内容が変わりました。もう一度テストしてください。",
-    "passed": "すべて正常です ({{ms}} ms)。テストファイルは削除されました。",
-    "failed": "テストに失敗しました。",
+    "testing": "Testing the destination...",
+    "stale": "The details changed. Test again.",
+    "passed": "Everything works ({{ms}} ms). The test file was removed.",
+    "failed": "The test failed.",
     "steps": {
-      "reach": "サーバーに接続",
-      "sign_in": "サインイン",
-      "write": "テストファイルを書き込み",
-      "read_back": "読み戻し",
-      "delete": "削除"
+      "reach": "Reach the server",
+      "sign_in": "Sign in",
+      "write": "Write a test file",
+      "read_back": "Read it back",
+      "delete": "Delete it"
     },
     "status": {
-      "ok": "成功",
-      "failed": "失敗",
-      "skipped": "未実行"
+      "ok": "passed",
+      "failed": "failed",
+      "skipped": "not run"
     },
-    "test": "テスト",
-    "saveAnyway": "このまま保存",
-    "needPass": "失敗した項目を直して再テストするか、動作しない保存先として保存してください。",
-    "needTest": "保存する前に保存先をテストしてください。",
-    "savedBroken": "{{name}} は動作しない保存先として保存されました。",
-    "cloudDrive": "Google Drive、Dropbox、OneDrive をお使いですか?",
-    "otherTypes": "その他の保存先",
+    "test": "Test",
+    "saveAnyway": "Save anyway",
+    "needPass": "Fix what failed and test again, or save it as not working.",
+    "needTest": "Test the destination before saving it.",
+    "savedBroken": "{{name}} was saved, marked as not working.",
+    "cloudDrive": "Using Google Drive, Dropbox or OneDrive?",
+    "otherTypes": "Other destination types",
     "reason": {
-      "untestable": "このサーバーではこの種類の保存先をテストできません。",
-      "address_private": "そのアドレスはプライベートまたは予約済みネットワークにあるため拒否されました。ご自身のものなら {{setting}} を有効にしてください。メタデータとリンクローカルのアドレスは引き続き拒否されます。",
-      "host_key_mismatch": "サーバーが固定済みとは異なるホストキーを提示しました。再スキャンしてフィンガープリントを確認してください。",
-      "tls_untrusted": "サーバーの TLS 証明書は信頼されていません。",
-      "not_allowed_write": "キーは受け付けられましたが、ここへのファイル書き込みは許可されていません。",
-      "not_allowed_read_back": "キーは受け付けられましたが、ここからのファイル読み取りは許可されていません。",
-      "not_allowed_delete": "キーは受け付けられましたが、ここのファイル削除は許可されていません。",
-      "sign_in_refused": "サインインが拒否されました。ユーザー名かアクセスキーとシークレットを確認してください。",
-      "region_wrong": "リクエストが拒否されました。多くの場合、バケットが別のリージョンにあります。",
-      "bucket_missing": "そのバケットまたはコンテナはここにありません。名前を確認してください。",
-      "not_storage_api": "書き込んだ内容が返されませんでした。Web コンソールではなくストレージ API のアドレスか確認してください。",
-      "host_not_found": "そのホスト名が見つかりません。",
-      "no_answer": "そのアドレスから応答がありません。ホストとポートを確認してください。",
-      "folder_unwritable": "フォルダーがないか、サーバーが書き込めません。",
-      "share_mount": "ネットワーク共有をマウントできませんでした。共有を確認してください。",
-      "folder_missing": "そのフォルダーはサーバーにありません。",
-      "refused_write": "保存先がテストファイルの書き込みを拒否しました。",
-      "refused_read_back": "保存先がテストファイルの読み戻しを拒否しました。",
-      "refused_delete": "保存先がテストファイルの削除を拒否しました。"
+      "untestable": "This destination type cannot be tested on this server.",
+      "address_private": "That address is on a private or reserved network and is refused. Turn on {{setting}} if it is yours; metadata and link-local addresses stay refused.",
+      "host_key_mismatch": "The server presented a different host key than the pinned one. Scan it again and check the fingerprint.",
+      "tls_untrusted": "The server's TLS certificate is not trusted.",
+      "not_allowed_write": "The key is accepted but is not allowed to write files here.",
+      "not_allowed_read_back": "The key is accepted but is not allowed to read files here.",
+      "not_allowed_delete": "The key is accepted but is not allowed to delete files here.",
+      "sign_in_refused": "The sign in was refused: check the username or access key and the secret.",
+      "region_wrong": "The request was refused, usually because the bucket is in another region.",
+      "bucket_missing": "That bucket or container does not exist here: check its name.",
+      "not_storage_api": "The address did not return what was written: check it is the storage API, not a web console.",
+      "host_not_found": "That host name could not be found.",
+      "no_answer": "No answer from that address: check the host and port.",
+      "folder_unwritable": "The folder is missing or the server cannot write to it.",
+      "share_mount": "The network share could not be mounted: check the share.",
+      "folder_missing": "That folder does not exist on the server.",
+      "refused_write": "The destination refused to write the test file.",
+      "refused_read_back": "The destination refused to read back the test file.",
+      "refused_delete": "The destination refused to delete the test file."
     }
   },
   "loss": {
-    "question": "どれだけのデータ損失を許容できますか？",
+    "question": "How much can you lose?",
     "day": {
-      "title": "1 日分",
-      "detail": "毎晩 1 回バックアップ"
+      "title": "A day",
+      "detail": "One backup a night"
     },
     "hour": {
-      "title": "1 時間分",
-      "detail": "1 時間ごとにバックアップ"
+      "title": "An hour",
+      "detail": "A backup every hour"
     },
     "minutes": {
-      "title": "数分",
-      "detail": "毎晩のベースと変更ログ"
+      "title": "Minutes",
+      "detail": "Nightly base plus the change log"
     },
     "engine": {
-      "wal": "Postgres は先行書き込みログ (WAL) を送れるため、特定の時点に復元できます。最初の 03:00 のベースバックアップ後に有効になり、データベースが再起動することがあります。",
-      "binlog": "このデータベースはバイナリログ (binlog) を送れるため、特定の時点に復元できます。最初の 03:00 のベースバックアップ後に有効になり、データベースが再起動することがあります。",
-      "oplog": "MongoDB は oplog を送れるため、特定の時点に復元できます。有効にするとデータベースが再起動します。",
-      "snapshot": "このエンジンはスナップショットのみです。復元すると直近のバックアップに戻るため、数分にはできません。",
-      "mixed": "ここではバックアップのみを設定します。分単位の復元はデータベースごとに有効にし、Postgres、MySQL、MariaDB、MongoDB のみ対応します。"
+      "wal": "Postgres can ship its write-ahead log (WAL), so minutes restores to a point in time. It starts after the first 03:00 base backup and may restart the database.",
+      "binlog": "This database can ship its binary log (binlog), so minutes restores to a point in time. It starts after the first 03:00 base backup and may restart the database.",
+      "oplog": "MongoDB can ship its oplog, so minutes restores to a point in time. Turning it on restarts the database.",
+      "snapshot": "This engine only takes snapshots: a restore goes back to the last backup. Minutes is not possible.",
+      "mixed": "This sets backups only. Recovery to the minute is turned on per database, and only for Postgres, MySQL, MariaDB and MongoDB."
     },
     "blocked": {
-      "remoteNode": "分単位にはデータベースがコントロールプレーンのサーバーにある必要があります。",
-      "needsS3": "分単位には S3 互換の保存先が必要です。"
+      "remoteNode": "Minutes needs the database on the control plane's own server.",
+      "needsS3": "Minutes needs an S3 compatible destination."
     }
   }
 }

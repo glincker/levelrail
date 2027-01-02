@@ -1,31 +1,31 @@
 {
-  "title": "サーバー一覧",
-  "description": "各サーバーのOS、カーネル、容量。",
-  "addresses": "IPとポートの台帳",
-  "exportCsv": "CSVをエクスポート",
-  "exportJson": "JSONをエクスポート",
-  "rootOnly": "サーバー一覧はroot権限を持つ管理者のみ表示できます。",
-  "filter": "名前、OS、カーネル、アドレスで絞り込み",
-  "unknown": "不明",
-  "notReported": "まだ報告がありません",
-  "empty": "サーバーはまだありません。",
-  "noMatch": "条件に一致するサーバーはありません。",
-  "eolWarning_other": "{{count}}台のサーバーがサポート終了済み、または終了間近のリリースを使用しています。",
+  "title": "Server inventory",
+  "description": "Operating system, kernel and size of every server.",
+  "addresses": "IP and port register",
+  "exportCsv": "Export CSV",
+  "exportJson": "Export JSON",
+  "rootOnly": "Only an admin with root access can see the server inventory.",
+  "filter": "Filter by name, OS, kernel or address",
+  "unknown": "Unknown",
+  "notReported": "Has not reported yet",
+  "empty": "No servers yet.",
+  "noMatch": "No server matches this filter.",
   "support": {
-    "supported": "{{date}}までサポート",
-    "ending": "{{date}}にサポート終了予定",
-    "ended": "{{date}}にサポート終了",
-    "unknown": "サポート期限は不明"
+    "supported": "Supported until {{date}}",
+    "ending": "Support ends {{date}}",
+    "ended": "Support ended {{date}}",
+    "unknown": "Support date unknown"
   },
   "col": {
-    "server": "サーバー",
-    "os": "OS",
-    "kernel": "カーネル",
-    "cpu": "CPUコア",
-    "memory": "メモリ",
-    "disk": "ディスク",
+    "server": "Server",
+    "os": "Operating system",
+    "kernel": "Kernel",
+    "cpu": "CPU cores",
+    "memory": "Memory",
+    "disk": "Disk",
     "docker": "Docker",
-    "addresses": "アドレス"
+    "addresses": "Addresses"
   },
-  "assets": "資産台帳"
+  "assets": "Asset records",
+  "eolWarning_other": "{{count}} servers run a release that is out of support or close to it."
 }

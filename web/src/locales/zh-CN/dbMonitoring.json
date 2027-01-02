@@ -1,152 +1,152 @@
 {
-  "growth": {
-    "title": "表和索引增长",
-    "range": "增长历史范围",
-    "days": "{{count}} 天",
-    "chart": "表和索引的大小",
-    "tables": "表",
-    "indexes": "索引",
-    "empty": "暂无大小历史记录。大小每 {{minutes}} 分钟采样一次。"
-  },
-  "title": "监控",
-  "asOf": "更新于 {{time}}",
-  "refresh": "刷新",
-  "autoRefresh": "自动刷新",
-  "chartLabel": "{{title}} 图表，共 {{count}} 个数据点",
+  "title": "Monitoring",
+  "asOf": "Updated {{time}}",
+  "refresh": "Refresh",
+  "autoRefresh": "Auto refresh",
+  "chartLabel": "{{title}} chart with {{count}} data points",
   "tabs": {
-    "aria": "监控分区",
-    "metrics": "指标",
-    "slow": "慢查询",
-    "logs": "日志",
-    "active": "活动查询",
-    "perf": "查询性能",
-    "soon": "尚未采集",
-    "soonBadge": "即将推出"
+    "aria": "Monitoring sections",
+    "metrics": "Metrics",
+    "slow": "Slow queries",
+    "logs": "Logs",
+    "active": "Active queries",
+    "perf": "Query performance",
+    "soon": "Not collected yet",
+    "soonBadge": "Soon"
   },
   "instance": {
-    "label": "实例",
-    "active": "运行中",
-    "stopped": "已停止",
-    "provisioning": "正在配置"
+    "label": "Instance",
+    "active": "Active",
+    "stopped": "Stopped",
+    "provisioning": "Provisioning"
   },
   "range": {
-    "label": "时间范围",
-    "custom": "自定义",
-    "from": "开始",
-    "to": "结束",
-    "apply": "应用",
+    "label": "Time range",
+    "custom": "Custom",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
     "errors": {
-      "invalid": "请输入有效的开始和结束时间。",
-      "order": "开始时间必须早于结束时间。",
-      "future": "结束时间不能在未来。",
-      "tooLong": "该范围超出了数据保留上限。"
+      "invalid": "Enter a valid start and end.",
+      "order": "The start must be before the end.",
+      "future": "The end cannot be in the future.",
+      "tooLong": "That range is longer than the retention limit."
     }
   },
   "export": {
-    "label": "导出指标",
-    "csv": "导出 CSV",
+    "label": "Export metrics",
+    "csv": "Export CSV",
     "json": "JSON"
   },
   "stats": {
-    "label": "概览",
-    "none": "无数据",
-    "ofLimit": "上限 {{limit}}",
-    "delta": "较上一周期 {{sign}}{{value}}%",
-    "noPrevious": "无上一周期"
+    "label": "Summary",
+    "none": "No data",
+    "ofLimit": "of {{limit}}",
+    "delta": "{{sign}}{{value}}% vs previous",
+    "noPrevious": "No previous period"
   },
   "charts": {
     "cpu": "CPU",
-    "memory": "内存",
-    "network": "网络 I/O",
-    "disk": "磁盘 I/O",
-    "connections": "连接数",
-    "dbSize": "数据库大小",
-    "cacheHit": "缓存命中率",
-    "deadlocks": "死锁",
-    "rows": "插入、更新、删除的行数",
-    "longQueries": "长时间运行的查询"
+    "memory": "Memory",
+    "network": "Network I/O",
+    "disk": "Disk I/O",
+    "connections": "Connections",
+    "dbSize": "Database size",
+    "cacheHit": "Cache hit rate",
+    "deadlocks": "Deadlocks",
+    "rows": "Rows inserted, updated, deleted",
+    "longQueries": "Long running queries"
   },
   "series": {
     "cpu": "CPU",
-    "usage": "使用量",
-    "limit": "上限",
-    "received": "接收",
-    "sent": "发送",
-    "read": "读取",
-    "write": "写入",
-    "inUse": "使用中",
-    "max": "上限",
-    "hitRate": "命中率",
-    "longRunning": "长时间运行"
+    "usage": "Usage",
+    "limit": "Limit",
+    "received": "Received",
+    "sent": "Sent",
+    "read": "Read",
+    "write": "Write",
+    "inUse": "In use",
+    "max": "Maximum",
+    "hitRate": "Hit rate",
+    "longRunning": "Long running"
   },
   "states": {
     "stopped": {
-      "title": "数据库已停止",
-      "body": "数据库停止期间不会采集指标。启动后即可恢复。",
-      "chart": "端点未激活：已停止"
+      "title": "Database is stopped",
+      "body": "Metrics are not collected while the database is stopped. Start it to resume.",
+      "chart": "Endpoint inactive: stopped"
     },
     "provisioning": {
-      "title": "数据库正在配置",
-      "body": "容器运行后才会开始采集指标。",
-      "chart": "端点未激活：正在配置"
+      "title": "Database is provisioning",
+      "body": "Metrics begin once the container is running.",
+      "chart": "Endpoint inactive: provisioning"
     },
     "failed": {
-      "title": "配置失败",
-      "body": "容器从未启动，没有可测量的内容。",
-      "chart": "端点未激活：配置失败"
+      "title": "Provisioning failed",
+      "body": "The container never started, so there is nothing to measure.",
+      "chart": "Endpoint inactive: provisioning failed"
     },
     "restarting": {
-      "title": "最近重启过",
-      "body": "恢复期间读数可能出现空档。"
+      "title": "Database restarted recently",
+      "body": "Readings may show a gap while it comes back."
     },
     "noData": {
-      "title": "暂无数据",
-      "body": "此范围内没有样本。数据库运行后每隔几秒会有新样本。",
-      "chart": "此范围内没有样本"
+      "title": "No data yet",
+      "body": "No samples in this range. Samples arrive every few seconds once the database runs.",
+      "chart": "No samples in this range"
     },
     "notCollected": {
-      "title": "未采集",
-      "body": "该引擎暂未上报此系列。"
+      "title": "Not collected",
+      "body": "This engine does not report this series yet."
     }
   },
   "actions": {
-    "start": "启动数据库",
-    "starting": "正在启动",
-    "viewProgress": "查看进度"
+    "start": "Start database",
+    "starting": "Starting",
+    "viewProgress": "View progress"
   },
   "alerts": {
-    "title": "告警",
-    "editThresholds": "编辑阈值",
-    "allRules": "告警规则",
-    "empty": "尚未设置数据库健康规则。",
-    "scopeNote": "这些规则监控每个数据库。触发的规则会根据其最新告警中的名称匹配到此数据库。",
-    "since": "自",
-    "unattributed": "(适用于此服务器上的某个数据库)",
-    "firingChip_other": "{{count}} 条告警触发中",
+    "title": "Alerts",
+    "editThresholds": "Edit thresholds",
+    "allRules": "Alert rules",
+    "empty": "No database health rules are set up yet.",
+    "scopeNote": "These rules watch every database. A firing rule is matched to this one by the name in its latest alert.",
+    "since": "since",
+    "unattributed": "(applies to a database on this server)",
     "action": {
-      "logs": "查看日志",
-      "storage": "检查存储",
-      "memory": "调整内存",
-      "activity": "查看活动"
+      "logs": "View logs",
+      "storage": "Check storage",
+      "memory": "Adjust memory",
+      "activity": "See activity"
     },
     "state": {
-      "ok": "正常",
-      "firing": "触发中",
-      "off": "已关闭"
+      "ok": "OK",
+      "firing": "Firing",
+      "off": "Off"
     },
     "severity": {
-      "warning": "警告",
-      "critical": "严重"
+      "warning": "Warning",
+      "critical": "Critical"
     },
     "chips": {
-      "diskWarn": "剩余 {{value}} 天时警告",
-      "diskCritical": "剩余 {{value}} 天时严重",
-      "holdFor": "持续 {{value}}",
-      "connections": "超过 {{value}}% 的连接",
-      "backupWindow": "{{value}}内无备份",
-      "unprotected": "超过 {{value}} MB 未保护",
-      "cacheHit": "缓存命中率低于 {{value}}%",
-      "longQueries": "长查询达到 {{value}} 个"
-    }
+      "diskWarn": "Warn at {{value}} days left",
+      "diskCritical": "Critical at {{value}} days left",
+      "holdFor": "Held for {{value}}",
+      "connections": "Over {{value}}% of connections",
+      "backupWindow": "No backup for {{value}}",
+      "unprotected": "Unprotected over {{value}} MB",
+      "cacheHit": "Cache hit below {{value}}%",
+      "longQueries": "{{value}} or more long queries"
+    },
+    "firingChip_other": "{{count}} alerts firing"
+  },
+  "growth": {
+    "title": "Table and index growth",
+    "range": "Growth history range",
+    "days": "{{count}}d",
+    "chart": "Size of tables and indexes",
+    "tables": "Tables",
+    "indexes": "Indexes",
+    "empty": "No size history yet. Sizes are sampled every {{minutes}} minutes."
   }
 }

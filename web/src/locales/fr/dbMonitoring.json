@@ -1,153 +1,153 @@
 {
-  "title": "Supervision",
-  "asOf": "Mis à jour à {{time}}",
-  "refresh": "Actualiser",
-  "autoRefresh": "Actualisation automatique",
-  "chartLabel": "Graphique {{title}} avec {{count}} points de données",
+  "title": "Monitoring",
+  "asOf": "Updated {{time}}",
+  "refresh": "Refresh",
+  "autoRefresh": "Auto refresh",
+  "chartLabel": "{{title}} chart with {{count}} data points",
   "tabs": {
-    "aria": "Sections de supervision",
-    "metrics": "Métriques",
-    "slow": "Requêtes lentes",
-    "logs": "Journaux",
-    "active": "Requêtes actives",
-    "perf": "Performance des requêtes",
-    "soon": "Pas encore collecté",
-    "soonBadge": "Bientôt"
+    "aria": "Monitoring sections",
+    "metrics": "Metrics",
+    "slow": "Slow queries",
+    "logs": "Logs",
+    "active": "Active queries",
+    "perf": "Query performance",
+    "soon": "Not collected yet",
+    "soonBadge": "Soon"
   },
   "instance": {
     "label": "Instance",
     "active": "Active",
-    "stopped": "Arrêtée",
-    "provisioning": "Provisionnement"
+    "stopped": "Stopped",
+    "provisioning": "Provisioning"
   },
   "range": {
-    "label": "Période",
-    "custom": "Personnalisée",
-    "from": "Du",
-    "to": "Au",
-    "apply": "Appliquer",
+    "label": "Time range",
+    "custom": "Custom",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
     "errors": {
-      "invalid": "Saisissez un début et une fin valides.",
-      "order": "Le début doit précéder la fin.",
-      "future": "La fin ne peut pas être dans le futur.",
-      "tooLong": "Cette période dépasse la limite de rétention."
+      "invalid": "Enter a valid start and end.",
+      "order": "The start must be before the end.",
+      "future": "The end cannot be in the future.",
+      "tooLong": "That range is longer than the retention limit."
     }
   },
   "export": {
-    "label": "Exporter les métriques",
-    "csv": "Exporter en CSV",
+    "label": "Export metrics",
+    "csv": "Export CSV",
     "json": "JSON"
   },
   "stats": {
-    "label": "Résumé",
-    "none": "Aucune donnée",
-    "ofLimit": "sur {{limit}}",
-    "delta": "{{sign}}{{value}} % par rapport à la période précédente",
-    "noPrevious": "Pas de période précédente"
+    "label": "Summary",
+    "none": "No data",
+    "ofLimit": "of {{limit}}",
+    "delta": "{{sign}}{{value}}% vs previous",
+    "noPrevious": "No previous period"
   },
   "charts": {
     "cpu": "CPU",
-    "memory": "Mémoire",
-    "network": "E/S réseau",
-    "disk": "E/S disque",
-    "connections": "Connexions",
-    "dbSize": "Taille de la base",
-    "cacheHit": "Taux de succès du cache",
-    "deadlocks": "Interblocages",
-    "rows": "Lignes insérées, mises à jour et supprimées",
-    "longQueries": "Requêtes longues"
+    "memory": "Memory",
+    "network": "Network I/O",
+    "disk": "Disk I/O",
+    "connections": "Connections",
+    "dbSize": "Database size",
+    "cacheHit": "Cache hit rate",
+    "deadlocks": "Deadlocks",
+    "rows": "Rows inserted, updated, deleted",
+    "longQueries": "Long running queries"
   },
   "series": {
     "cpu": "CPU",
-    "usage": "Utilisation",
-    "limit": "Limite",
-    "received": "Reçu",
-    "sent": "Envoyé",
-    "read": "Lecture",
-    "write": "Écriture",
-    "inUse": "Utilisées",
+    "usage": "Usage",
+    "limit": "Limit",
+    "received": "Received",
+    "sent": "Sent",
+    "read": "Read",
+    "write": "Write",
+    "inUse": "In use",
     "max": "Maximum",
-    "hitRate": "Taux de succès",
-    "longRunning": "Longues"
+    "hitRate": "Hit rate",
+    "longRunning": "Long running"
   },
   "states": {
     "stopped": {
-      "title": "La base de données est arrêtée",
-      "body": "Aucune métrique n’est collectée tant qu’elle est arrêtée. Démarrez-la pour reprendre.",
-      "chart": "Point de terminaison inactif : arrêtée"
+      "title": "Database is stopped",
+      "body": "Metrics are not collected while the database is stopped. Start it to resume.",
+      "chart": "Endpoint inactive: stopped"
     },
     "provisioning": {
-      "title": "Provisionnement de la base de données",
-      "body": "Les métriques démarrent dès que le conteneur tourne.",
-      "chart": "Point de terminaison inactif : provisionnement"
+      "title": "Database is provisioning",
+      "body": "Metrics begin once the container is running.",
+      "chart": "Endpoint inactive: provisioning"
     },
     "failed": {
-      "title": "Échec du provisionnement",
-      "body": "Le conteneur n’a jamais démarré, il n’y a donc rien à mesurer.",
-      "chart": "Point de terminaison inactif : échec du provisionnement"
+      "title": "Provisioning failed",
+      "body": "The container never started, so there is nothing to measure.",
+      "chart": "Endpoint inactive: provisioning failed"
     },
     "restarting": {
-      "title": "Redémarrage récent",
-      "body": "Les mesures peuvent présenter un trou le temps du retour."
+      "title": "Database restarted recently",
+      "body": "Readings may show a gap while it comes back."
     },
     "noData": {
-      "title": "Pas encore de données",
-      "body": "Aucun échantillon sur cette période. Ils arrivent toutes les quelques secondes une fois la base démarrée.",
-      "chart": "Aucun échantillon sur cette période"
+      "title": "No data yet",
+      "body": "No samples in this range. Samples arrive every few seconds once the database runs.",
+      "chart": "No samples in this range"
     },
     "notCollected": {
-      "title": "Non collecté",
-      "body": "Ce moteur ne fournit pas encore cette série."
+      "title": "Not collected",
+      "body": "This engine does not report this series yet."
     }
   },
   "actions": {
-    "start": "Démarrer la base de données",
-    "starting": "Démarrage",
-    "viewProgress": "Voir la progression"
+    "start": "Start database",
+    "starting": "Starting",
+    "viewProgress": "View progress"
   },
   "alerts": {
-    "title": "Alertes",
-    "editThresholds": "Modifier les seuils",
-    "allRules": "Règles d'alerte",
-    "empty": "Aucune règle de santé de base de données n'est encore configurée.",
-    "scopeNote": "Ces règles surveillent chaque base. Une règle déclenchée est associée à celle-ci par le nom présent dans sa dernière alerte.",
-    "since": "depuis",
-    "unattributed": "(concerne une base de ce serveur)",
-    "firingChip_one": "{{count}} alerte active",
-    "firingChip_other": "{{count}} alertes actives",
+    "title": "Alerts",
+    "editThresholds": "Edit thresholds",
+    "allRules": "Alert rules",
+    "empty": "No database health rules are set up yet.",
+    "scopeNote": "These rules watch every database. A firing rule is matched to this one by the name in its latest alert.",
+    "since": "since",
+    "unattributed": "(applies to a database on this server)",
     "action": {
-      "logs": "Voir les journaux",
-      "storage": "Vérifier le stockage",
-      "memory": "Ajuster la mémoire",
-      "activity": "Voir l'activité"
+      "logs": "View logs",
+      "storage": "Check storage",
+      "memory": "Adjust memory",
+      "activity": "See activity"
     },
     "state": {
       "ok": "OK",
-      "firing": "Déclenchée",
-      "off": "Désactivée"
+      "firing": "Firing",
+      "off": "Off"
     },
     "severity": {
-      "warning": "Avertissement",
-      "critical": "Critique"
+      "warning": "Warning",
+      "critical": "Critical"
     },
     "chips": {
-      "diskWarn": "Alerte à {{value}} jours restants",
-      "diskCritical": "Critique à {{value}} jours restants",
-      "holdFor": "Maintenu {{value}}",
-      "connections": "Plus de {{value}} % des connexions",
-      "backupWindow": "Aucune sauvegarde depuis {{value}}",
-      "unprotected": "Non protégé au-delà de {{value}} Mo",
-      "cacheHit": "succès du cache sous {{value}}%",
-      "longQueries": "{{value}} requêtes longues ou plus"
-    }
+      "diskWarn": "Warn at {{value}} days left",
+      "diskCritical": "Critical at {{value}} days left",
+      "holdFor": "Held for {{value}}",
+      "connections": "Over {{value}}% of connections",
+      "backupWindow": "No backup for {{value}}",
+      "unprotected": "Unprotected over {{value}} MB",
+      "cacheHit": "Cache hit below {{value}}%",
+      "longQueries": "{{value}} or more long queries"
+    },
+    "firingChip_one": "{{count}} alert firing",
+    "firingChip_other": "{{count}} alerts firing"
   },
   "growth": {
-    "title": "Croissance des tables et des index",
-    "range": "Période de l'historique de croissance",
-    "days": "{{count}} j",
-    "chart": "Taille des tables et des index",
+    "title": "Table and index growth",
+    "range": "Growth history range",
+    "days": "{{count}}d",
+    "chart": "Size of tables and indexes",
     "tables": "Tables",
-    "indexes": "Index",
-    "empty": "Pas encore d'historique de taille. Les tailles sont relevées toutes les {{minutes}} minutes."
+    "indexes": "Indexes",
+    "empty": "No size history yet. Sizes are sampled every {{minutes}} minutes."
   }
 }

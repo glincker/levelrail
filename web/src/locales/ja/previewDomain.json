@@ -1,89 +1,89 @@
 {
-  "title": "プレビュードメイン",
-  "description": "すべてのプレビューに、所有する1つのドメイン配下で読みやすいHTTPS名が自動で付きます。ワイルドカードレコード1件と証明書1枚で全体をカバーします。",
-  "domainLabel": "プレビュードメイン",
+  "title": "Preview domain",
+  "description": "Every preview gets a readable HTTPS name under one domain you own, created automatically. One wildcard record and one certificate cover them all.",
+  "domainLabel": "Preview domain",
   "domainPlaceholder": "preview.example.com",
-  "check": "接続を確認",
-  "checking": "確認中",
-  "useZone": "{{zone}} をプレビューに使う",
-  "cancel": "キャンセル",
-  "loading": "プレビュードメインを読み込み中",
-  "loadError": "プレビュードメインの状態を読み込めませんでした。",
-  "retry": "再試行",
-  "readOnly": "プレビュードメインを変更できるのはroot権限のあるアカウントだけです。",
+  "check": "Check connection",
+  "checking": "Checking",
+  "useZone": "Use {{zone}} for previews",
+  "cancel": "Cancel",
+  "loading": "Loading preview domain",
+  "loadError": "Could not load the preview domain status.",
+  "retry": "Try again",
+  "readOnly": "Only an account with the root ability can change the preview domain.",
   "noCredential": {
-    "title": "CloudflareまたはRoute53を接続",
-    "body": "プレビューには、ワイルドカードレコードの書き込みと証明書のチャレンジ応答のため、ドメインを管理するDNSプロバイダが必要です。",
-    "action": "DNSプロバイダを開く"
+    "title": "Connect Cloudflare or Route53",
+    "body": "Previews need a DNS provider that manages your domain, to write one wildcard record and answer the certificate challenge.",
+    "action": "Open DNS providers"
   },
   "steps": {
-    "title": "接続チェック",
-    "credential": "DNSプロバイダが接続済み",
-    "token": "トークンが有効",
-    "zones": "ゾーン一覧を取得できる",
-    "zone": "このドメインのゾーンが見つかった",
-    "dns_edit": "レコードを書き込める"
+    "title": "Connection check",
+    "credential": "DNS provider connected",
+    "token": "Token is valid",
+    "zones": "Zones can be listed",
+    "zone": "Zone found for this domain",
+    "dns_edit": "Records can be written"
   },
   "stepState": {
-    "ok": "成功",
-    "failed": "失敗",
-    "skipped": "スキップ"
+    "ok": "Passed",
+    "failed": "Failed",
+    "skipped": "Skipped"
   },
-  "nextAction": "次の手順: {{action}}",
-  "zonesSeen": "このアカウントから見えるゾーン: {{zones}}",
-  "probeLeft": "テスト用レコードが残っています: {{name}}。DNSプロバイダで削除してください。",
+  "nextAction": "Next: {{action}}",
+  "zonesSeen": "Zones this account can see: {{zones}}",
+  "probeLeft": "A test record was left behind: {{name}}. Remove it in your DNS provider.",
   "dryRun": {
-    "title": "作成されるレコード",
-    "record": "{{type}} {{name}} の向き先は {{value}}",
-    "unchanged": "ワイルドカードレコードは既に存在し、一致しています。作成するものはありません。",
-    "confirm": "作成してプレビューを有効にする",
-    "failed": "レコードを作成できません。"
+    "title": "Record that will be created",
+    "record": "{{type}} {{name}} points to {{value}}",
+    "unchanged": "The wildcard record already exists and matches. Nothing to create.",
+    "confirm": "Create it and turn on previews",
+    "failed": "The record cannot be created."
   },
   "conflict": {
-    "title": "別のワイルドカードレコードが既にあります",
-    "existing": "既存: {{type}} {{name}} の向き先は {{value}}",
-    "replace": "置き換える",
-    "note": "置き換えると、このドメイン配下のすべての名前の向き先が変わります。"
+    "title": "A different wildcard record already exists",
+    "existing": "Existing: {{type}} {{name}} points to {{value}}",
+    "replace": "Replace it",
+    "note": "Replacing changes where every name under this domain points."
   },
   "on": {
-    "domain": "ドメイン",
-    "wildcard": "ワイルドカードレコード",
-    "wildcardOk": "{{name}} の向き先は {{value}}",
-    "wildcardMissing": "未作成です。",
-    "createWildcard": "ワイルドカードレコードを作成",
-    "checkAgain": "再確認",
-    "requested": "リクエストしました",
-    "certificate": "証明書",
+    "domain": "Domain",
+    "wildcard": "Wildcard record",
+    "wildcardOk": "{{name}} points to {{value}}",
+    "wildcardMissing": "Missing.",
+    "createWildcard": "Create the wildcard record",
+    "checkAgain": "Check again",
+    "requested": "Requested",
+    "certificate": "Certificate",
     "cert": {
-      "ok": "信頼済み",
-      "failing": "失敗",
-      "unknown": "確認中",
-      "not_applicable": "対象外"
+      "ok": "Trusted",
+      "failing": "Failing",
+      "unknown": "Checking",
+      "not_applicable": "Not applicable"
     },
-    "privateWarn": "ワイルドカードはプライベートアドレスを指しています。プレビューはそこへ到達できるネットワークでのみ名前解決され、ルータが応答をブロックすることがあります(DNSリバインディング保護)。",
-    "nextActions": "次のステップ",
-    "nameStyle": "名前のスタイル",
+    "privateWarn": "The wildcard points at a private address. Previews resolve only on networks that can route to it, and a router may block the answer (DNS rebind protection).",
+    "nextActions": "Next steps",
+    "nameStyle": "Name style",
     "style": {
-      "pr": "プルリクエスト番号",
-      "branch": "ブランチ名",
-      "readable": "読みやすい単語"
+      "pr": "Pull request number",
+      "branch": "Branch name",
+      "readable": "Readable words"
     },
-    "styleSaved": "名前のスタイルを保存しました。新しいプレビューにのみ適用されます。",
-    "example": "名前の例(表示のみ)",
-    "turnOff": "オフにする",
-    "turnOffTitle": "プレビュードメインをオフにしますか?",
-    "turnOffBody": "Levelrailは自分で作成したワイルドカードレコードだけを削除します。実行中のプレビューは閉じるまで現在の名前を保ちます。",
-    "turnOffConfirm": "オフにする"
+    "styleSaved": "Name style saved. It applies to new previews only.",
+    "example": "Example name (preview only)",
+    "turnOff": "Turn off",
+    "turnOffTitle": "Turn off the preview domain?",
+    "turnOffBody": "Levelrail removes only the wildcard record it created. Running previews keep their current name until they close.",
+    "turnOffConfirm": "Turn off"
   },
   "connect": {
-    "button": "{{provider}} で接続",
-    "checking": "DNS プロバイダーを確認しています",
-    "redirecting": "{{provider}} を開いています",
-    "waiting": "DNS の更新を待っています",
-    "done": "DNS が接続されました",
-    "providerError": "プロバイダーからの応答: {{message}}",
-    "privacy": "任意です。ボタンを押すと、このドメインとサーバーの IP が levelrail.com に送信され、リクエストに署名されます。トークンは共有されません。",
-    "conflictTitle": "既存のレコードが置き換えられます",
-    "replace": "置き換えて続行"
+    "button": "Connect with {{provider}}",
+    "checking": "Checking your DNS provider",
+    "redirecting": "Opening {{provider}}",
+    "waiting": "Waiting for DNS to update",
+    "done": "DNS is connected",
+    "providerError": "The provider reported: {{message}}",
+    "privacy": "Optional. Pressing the button sends this domain and your server IP to levelrail.com, which signs the request. No token is shared.",
+    "conflictTitle": "This will replace existing records",
+    "replace": "Replace and continue"
   }
 }

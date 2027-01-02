@@ -1,0 +1,295 @@
+{
+  "gate": {
+    "title": "Readiness gate and watch",
+    "rules": "Takes traffic after {{passes}} readiness passes in a row and {{stable}} running without a restart. The previous release drains for {{drain}}, then this one is watched for {{watch}}.",
+    "pinned": "Pinned as rollback target {{ref}}, so image cleanup will never remove it.",
+    "empty": "No gate steps recorded yet. They appear once the new container starts.",
+    "unavailable": "The gate timeline is not available for this deploy.",
+    "hidden_zero": "{{count}} earlier steps are not shown.",
+    "hidden_one": "{{count}} earlier step is not shown.",
+    "hidden_two": "{{count}} earlier steps are not shown.",
+    "hidden_few": "{{count}} earlier steps are not shown.",
+    "hidden_many": "{{count}} earlier steps are not shown.",
+    "hidden_other": "{{count}} earlier steps are not shown."
+  },
+  "phase": {
+    "readiness": "Readiness",
+    "stability": "Stable window",
+    "cutover": "Cutover",
+    "drain": "Drain",
+    "watch": "Post-deploy watch",
+    "rollback": "Rollback",
+    "pin": "Rollback pin",
+    "smoke": "Smoke checks"
+  },
+  "stage": {
+    "pending": "Pending",
+    "gating": "Passing the gate",
+    "gate_failed": "Failed the gate",
+    "watching": "Watching",
+    "cleared": "Cleared",
+    "watch_failed": "Watch tripped",
+    "rolled_back": "Rolled back",
+    "watch_stopped": "Watch stopped"
+  },
+  "settings": {
+    "title": "Deploy safety",
+    "infoTipLabel": "About deploy safety",
+    "description": "A new release takes traffic only after its readiness probe passes several times in a row and it runs for a stable window without restarting or being OOM-killed. The previous release keeps serving in-flight requests while it drains. After cutover the release is watched, and a crashloop, OOM kill or 5xx spike rolls it back.",
+    "inheritHint": "Leave a field empty to use the platform default shown in it.",
+    "unavailable": "Deploy safety settings could not be loaded.",
+    "save": "Save",
+    "reset": "Use platform defaults",
+    "on": "on",
+    "off": "off",
+    "field": {
+      "success_threshold": {
+        "label": "Readiness passes in a row",
+        "hint": "Consecutive readiness probe passes before traffic moves."
+      },
+      "stable_window": {
+        "label": "Stable window",
+        "hint": "How long the new container must run with no restart or OOM kill, e.g. 10s."
+      },
+      "drain_timeout": {
+        "label": "Drain timeout",
+        "hint": "How long the previous release keeps serving after cutover, e.g. 15s."
+      },
+      "watch_window": {
+        "label": "Watch window",
+        "hint": "How long a new release is watched after cutover, e.g. 10m."
+      },
+      "watch_latency_ratio": {
+        "label": "p95 latency multiple that counts as a regression",
+        "hint": "Compared with the previous release. 0 turns the latency check off."
+      },
+      "watch_max_restarts": {
+        "label": "Restarts that trip the watch",
+        "hint": "Container restarts inside the watch window that count as a crashloop."
+      },
+      "watch_error_rate": {
+        "label": "5xx share that trips the watch (%)",
+        "hint": "Share of requests answered with 5xx inside the watch window."
+      },
+      "watch_min_requests": {
+        "label": "Requests before the 5xx share counts",
+        "hint": "A handful of requests is not enough to judge a release."
+      }
+    },
+    "autoRollback": {
+      "label": "Roll back automatically when the watch trips",
+      "hint": "Set for this app.",
+      "inherited": "Following the platform default ({{value}})."
+    },
+    "toast": {
+      "saved": "Deploy safety settings saved.",
+      "error": "Could not save deploy safety settings."
+    }
+  },
+  "autoRollback": {
+    "title": "Auto rollback",
+    "infoTipLabel": "About auto rollback",
+    "description": "After a release takes traffic it is watched for a window. A crashloop, OOM kill or a 5xx spike is a hard signal. A p95 latency regression against the previous release is a soft signal and never rolls back unless you opt in.",
+    "inheritHint": "Leave a field empty to use the platform default shown in it.",
+    "mode": {
+      "label": "Mode",
+      "default": "Platform default ({{value}})",
+      "off": "Off: do not watch",
+      "notify": "Notify: alert only",
+      "auto": "Auto: alert and roll back"
+    },
+    "soft": {
+      "label": "Let a latency regression roll back too",
+      "hint": "Only applies in auto mode. Otherwise a latency regression only sends an alert.",
+      "inherited": "Following the platform default ({{value}})."
+    },
+    "save": "Save",
+    "reset": "Use platform defaults",
+    "toast": {
+      "saved": "Auto rollback settings saved.",
+      "error": "Could not save auto rollback settings."
+    }
+  },
+  "watch": {
+    "watching": "Watching for {{window}} after cutover, {{left}} left.",
+    "min": "{{count}} min",
+    "sec": "{{count}} s",
+    "progress": "Post-deploy watch progress",
+    "tripped": "Watch tripped: {{message}} ({{reason}}).",
+    "rolledBack": "Rolled back automatically: {{message}} ({{reason}}).",
+    "stopped": "The watch was stopped before the window ended.",
+    "off": "Post-deploy watch is off for this app.",
+    "notice": "Heads up: {{message}}",
+    "stop": "Stop watching",
+    "stopped_toast": "Watch stopped.",
+    "stopError": "Could not stop the watch.",
+    "rollbackNow": "Roll back now",
+    "rollbackTitle": "Roll back this release?",
+    "rollbackDescription": "Traffic moves back to the retained previous release.",
+    "rollbackConsequence": "The previous release {{ref}} is redeployed through the same readiness gate.",
+    "rollbackConfirm": "Roll back",
+    "rollbackPending": "Rolling back",
+    "rollbackToast": "Rollback started.",
+    "noTarget": "No retained earlier release to roll back to yet."
+  },
+  "targets": {
+    "title": "Pinned rollback targets",
+    "empty": "No pinned releases yet. A release is pinned when it takes traffic.",
+    "emptyTitle": "No pinned releases",
+    "live": "Live",
+    "unavailable": "Rollback unavailable",
+    "copyImage": "Copy image {{image}}"
+  },
+  "rollbackImage": {
+    "protected": "Protected",
+    "protectedHint": "Image cleanup and image prunes cannot remove this rollback image.",
+    "unprotected": "Unprotected",
+    "unprotectedHint": "An image prune on the server can remove this rollback image.",
+    "gone": "Image gone",
+    "goneHint": "Something outside the control plane removed this image.",
+    "bannerTitle": "The newest rollback target is gone",
+    "bannerBody": "Something outside the control plane removed the image of the release you would roll back to. Rebuild it from its commit, and check the server for a scheduled prune.",
+    "bannerAction": "Open that deploy"
+  },
+  "publishLock": {
+    "lock": "Lock publishing",
+    "unlock": "Unlock publishing",
+    "bannerTitle": "Publishing is locked",
+    "reason": "Reason: {{reason}}",
+    "publish": "Publish",
+    "publishNewest": "Publish newest",
+    "publishedToast": "Published. The held build is going live.",
+    "rollbackLock": "Roll back and lock",
+    "rollbackLockHint": "Redeploy this release and hold every later build",
+    "held": "Held, not live",
+    "error": "Could not change the publish lock.",
+    "bannerBody_zero": "{{by}} locked it. The live release stays pinned and {{count}} builds are held.",
+    "bannerBody_one": "{{by}} locked it. The live release stays pinned and {{count}} build is held.",
+    "bannerBody_two": "{{by}} locked it. The live release stays pinned and {{count}} builds are held.",
+    "bannerBody_few": "{{by}} locked it. The live release stays pinned and {{count}} builds are held.",
+    "bannerBody_many": "{{by}} locked it. The live release stays pinned and {{count}} builds are held.",
+    "bannerBody_other": "{{by}} locked it. The live release stays pinned and {{count}} builds are held."
+  },
+  "rolloutState": {
+    "title": "Rollout state",
+    "traffic": {
+      "held": "Traffic held",
+      "flipped": "Traffic flipped",
+      "reverted": "Traffic reverted"
+    },
+    "holdLeft": "Hold ends in {{time}}",
+    "flipped": "Flipped",
+    "reverted": "Reverted",
+    "canary": "Canary {{weight}}% (stage {{stage}} of {{total}})",
+    "settings": "Deploy safety settings",
+    "gateFailures_zero": "{{count}} failed gate checks",
+    "gateFailures_one": "{{count}} failed gate check",
+    "gateFailures_two": "{{count}} failed gate checks",
+    "gateFailures_few": "{{count}} failed gate checks",
+    "gateFailures_many": "{{count}} failed gate checks",
+    "gateFailures_other": "{{count}} failed gate checks"
+  },
+  "explain": {
+    "title": "Why did this fail",
+    "loading": "Loading the failure explanation",
+    "cause": "Cause:",
+    "hint": "Next step:",
+    "evidence": "Evidence",
+    "lastLogs": "Last log lines",
+    "rolledBack": "Rolled back",
+    "verdict": {
+      "failed": "Failed",
+      "rolled_back": "Rolled back"
+    }
+  },
+  "freezeBanner": {
+    "title": "Deploy freeze active",
+    "titleUntil": "Deploy freeze active until {{when}}",
+    "body": "A manual deploy now overrides the freeze. Say why; the reason is recorded on the deploy.",
+    "reasonLabel": "Freeze override reason",
+    "reasonPlaceholder": "e.g. hotfix for a security issue"
+  },
+  "pullFresh": "Require a fresh registry lookup: fail instead of deploying the cached image if the registry is unreachable.",
+  "aiSummary": {
+    "title": "AI summary",
+    "badge": "AI written, check before acting",
+    "cause": "Cause:",
+    "next": "Next step:",
+    "by": "Written by {{provider}}/{{model}}",
+    "failed": "Could not summarize this deploy: {{error}}",
+    "none": "No summary yet. The redacted log tail is sent to your AI provider.",
+    "generate": "Summarize with AI",
+    "regenerate": "Summarize again",
+    "generating": "Summarizing",
+    "requestFailed": "The summary request failed. Try again."
+  },
+  "rollbackOffer": {
+    "button": "Roll back to {{ref}}",
+    "title": "Roll back this app?",
+    "description": "Health went red after the latest deploy. Return to the last good release.",
+    "consequence": "The app redeploys {{ref}}. The failing release stays in deploy history.",
+    "confirm": "Roll back",
+    "pending": "Rolling back"
+  },
+  "rollbackConfirm": {
+    "title": "Roll back to {{ref}}?",
+    "description": "The app redeploys this earlier release.",
+    "consequence": "The app redeploys {{ref}}. Releases after it stay in deploy history.",
+    "confirm": "Roll back"
+  },
+  "smoke": {
+    "title": "Smoke checks",
+    "unavailable": "Smoke checks could not be loaded.",
+    "retry": "Try again",
+    "run": "Check now",
+    "running": "Checking",
+    "edit": "Edit",
+    "setUp": "Set up",
+    "answered": "{{code}} in {{ms}} ms",
+    "otherRelease": "This deploy is not the live release. The live release answered:",
+    "state": {
+      "passed": "Passed",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "pending": "Waiting",
+      "off": "Off",
+      "none": "Not checked"
+    },
+    "hint": {
+      "off": "List the paths your app must answer after every deploy. A path that fails sends an alert or rolls the release back.",
+      "waiting": "No result for this deploy yet. Checks run after a release takes traffic."
+    },
+    "trigger": {
+      "auto": "Checked after the deploy",
+      "manual": "Checked by hand"
+    },
+    "form": {
+      "subtitle": "Paths of this app that are requested after every deploy.",
+      "enabled": "Check every deploy",
+      "paths": "Paths and expected status",
+      "path": "Path {{n}}",
+      "status": "Expected status of path {{n}}",
+      "remove": "Remove path {{n}}",
+      "contains": "Text the body of path {{n}} must contain",
+      "containsPlaceholder": "Body contains (optional)",
+      "containsHint": "Leave the body text empty to check the status only. Apps on an agent node report skipped for a body text check.",
+      "add": "Add a path",
+      "pathsHint": "Up to {{max}} paths. A status is a code, a list or a range, such as 200 or 200-399. Do not put tokens in a path.",
+      "onFailure": "When a check fails",
+      "notify": "Send an alert",
+      "rollback": "Roll back to the previous release",
+      "onFailureHint": "An app that cannot be reached is skipped and never rolled back.",
+      "attempts": "Failed rounds before it counts",
+      "attemptsHint": "One round every {{interval}}.",
+      "timeout": "Time limit per path",
+      "timeoutHint": "For example 5s.",
+      "default": "Default",
+      "nextDeploy": "Applies from the next deploy.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving",
+      "saved": "Smoke checks saved"
+    },
+    "offer": "Add a smoke check"
+  }
+}

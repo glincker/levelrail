@@ -1,10 +1,10 @@
 {
   "card": {
-    "title": "代理身份",
-    "description": "拥有独立所有者、权限和有效期的 AI 代理。只有已登录的用户可以创建或修改。",
-    "create": "新建代理",
-    "emptyTitle": "还没有代理身份",
-    "emptyDescription": "创建后即可为 AI 代理提供专属的受限限期令牌。"
+    "title": "Agent identities",
+    "description": "AI agents with their own owner, abilities and expiry. Only a signed-in person can create or change one.",
+    "create": "New agent",
+    "emptyTitle": "No agent identities yet",
+    "emptyDescription": "Create one to give an AI agent a limited, expiring token of its own."
   },
   "client": {
     "claude-code": "Claude Code",
@@ -13,257 +13,254 @@
     "grok": "Grok",
     "vscode": "VS Code",
     "windsurf": "Windsurf",
-    "other": "其他"
+    "other": "Other"
   },
   "status": {
-    "active": "启用",
-    "suspended": "已暂停",
-    "expired": "已过期",
-    "revoked": "已撤销"
+    "active": "Active",
+    "suspended": "Suspended",
+    "expired": "Expired",
+    "revoked": "Revoked"
   },
   "production": {
-    "none": "无生产权限",
-    "pending": "已申请生产权限",
-    "approved": "生产权限已批准",
-    "waiting": "等待所有者以外的管理员批准生产权限。",
-    "waitingOwn": "你是该代理的所有者，需由第二位管理员批准。"
+    "none": "No production reach",
+    "pending": "Production requested",
+    "approved": "Production approved",
+    "waiting": "Waiting for an admin other than the owner to approve production reach.",
+    "waitingOwn": "You own this agent, so a second admin has to approve production reach."
   },
   "row": {
-    "owner": "所有者：{{name}}",
-    "expires": "到期",
-    "lastActive": "最近活动",
-    "never": "从未",
-    "audit": "审计日志",
-    "auditFor": "{{name}} 的审计日志",
-    "effective": "当前生效：{{list}}",
-    "nothing": "无"
+    "owner": "Owner: {{name}}",
+    "expires": "Expires",
+    "lastActive": "Last active",
+    "never": "never",
+    "audit": "Audit log",
+    "auditFor": "Audit log for {{name}}",
+    "effective": "Effective now: {{list}}",
+    "nothing": "none"
   },
   "actions": {
-    "approve": "批准生产权限",
-    "newToken": "新令牌",
-    "suspend": "暂停",
-    "resume": "恢复",
-    "removeProduction": "移除生产权限",
-    "revoke": "撤销"
+    "approve": "Approve production",
+    "newToken": "New token",
+    "suspend": "Suspend",
+    "resume": "Resume",
+    "removeProduction": "Remove production reach",
+    "revoke": "Revoke"
   },
-  "resumeNote": "如果是管理员暂停的，只有管理员能恢复；否则只有所有者能恢复。",
+  "resumeNote": "If an administrator suspended this agent, only an administrator can resume it. Otherwise only the owner can.",
   "approve": {
-    "title": "批准 \"{{name}}\" 的生产权限？",
-    "consequence": "该代理可在其权限范围内操作生产资源。"
+    "title": "Approve production reach for \"{{name}}\"?",
+    "consequence": "The agent can act on production resources within its abilities."
   },
   "newToken": {
-    "title": "为 \"{{name}}\" 签发新令牌？",
-    "consequence": "该代理之前的令牌将立即失效。"
+    "title": "Issue a new token for \"{{name}}\"?",
+    "consequence": "Earlier tokens of this agent stop working immediately."
   },
   "removeProduction": {
-    "title": "移除 \"{{name}}\" 的生产权限？",
-    "consequence": "在第二位管理员重新批准前，该代理无法操作生产环境。"
+    "title": "Remove production reach from \"{{name}}\"?",
+    "consequence": "The agent can no longer touch production until a second admin approves again."
   },
   "revoke": {
-    "title": "撤销 \"{{name}}\"？",
-    "consequence0": "其所有令牌立即失效。",
-    "consequence1": "此操作无法撤销。"
+    "title": "Revoke \"{{name}}\"?",
+    "consequence0": "All of its tokens stop working immediately.",
+    "consequence1": "This cannot be undone."
   },
   "create": {
-    "title": "新建代理身份",
-    "description": "你将成为所有者，其权限不会超过你的权限。",
-    "name": "名称",
-    "client": "客户端（自行声明）",
-    "lifetime": "有效期",
-    "serverDefault": "服务器默认",
-    "days_one": "{{count}} 天",
-    "days_other": "{{count}} 天",
-    "abilities": "权限",
-    "abilitiesHint": "代理永远不会获得 root 和密钥写入权限。",
-    "production": "申请生产权限",
-    "productionHint": "需第二位管理员批准。只能在创建时申请。",
-    "submit": "创建并签发令牌",
-    "pending": "正在创建..."
+    "title": "New agent identity",
+    "description": "You will own this agent. Its abilities can never exceed yours.",
+    "name": "Name",
+    "client": "Client (self declared)",
+    "lifetime": "Lifetime",
+    "serverDefault": "Server default",
+    "abilities": "Abilities",
+    "abilitiesHint": "Root and secret writes are never granted to an agent.",
+    "production": "Request production reach",
+    "productionHint": "A second admin must approve it. It can only be requested now, at creation.",
+    "submit": "Create and issue token",
+    "pending": "Creating...",
+    "days_other": "{{count}} days"
   },
   "issued": {
-    "title": "代理令牌",
-    "description": "\"{{name}}\" 的令牌。",
-    "once": "请立即复制，仅显示一次。",
-    "tokenLabel": "代理令牌",
-    "envStep": "1. 在启动代理的 shell 中设置",
-    "envLabel": "环境变量",
-    "connectStep": "2. 然后连接并检查",
-    "connectLabel": "连接命令",
-    "safety": "请勿将令牌粘贴到提示词、聊天或仓库文件中。",
-    "done": "完成"
+    "title": "Agent token",
+    "description": "Token for \"{{name}}\".",
+    "once": "Copy it now. It is shown only once.",
+    "tokenLabel": "Agent token",
+    "envStep": "1. Set these in the shell that starts the agent",
+    "envLabel": "Environment variables",
+    "connectStep": "2. Then connect and check it",
+    "connectLabel": "Connect command",
+    "safety": "Do not paste the token into prompts, chat or files in a repository.",
+    "done": "Done"
   },
   "unenrolled": {
-    "title_one": "{{count}} 个未登记的代理令牌",
-    "title_other": "{{count}} 个未登记的代理令牌",
-    "description": "这些旧令牌带有代理标签但没有身份。请创建身份，让代理改用新令牌，然后撤销旧令牌。",
-    "badge": "未登记",
-    "enrol": "创建身份",
-    "enrolFor": "为 {{name}} 创建身份"
+    "description": "These older tokens carry an agent label but no identity. Create an identity, move the agent to its new token, then revoke the old one.",
+    "badge": "Unenrolled",
+    "enrol": "Create identity",
+    "enrolFor": "Create identity for {{name}}",
+    "title_other": "{{count}} unenrolled agent tokens"
   },
   "signIn": {
-    "title": "批准 AI 代理",
-    "description": "输入代理显示的代码。确认请求方，然后选择它可以做什么。",
-    "pageTitle": "AI 代理登录",
-    "pageDescription": "一个 AI 代理请求以自己的身份登录。只有你可以批准。",
-    "code": "代理提供的代码",
-    "check": "检查代码",
-    "agent": "代理",
-    "client": "客户端",
-    "selfDeclared": "自行声明",
-    "purpose": "用途",
-    "from": "来源",
-    "asked": "请求",
-    "askedNothing": "无特定请求",
-    "codeExpires": "代码到期",
-    "otherNetwork": "此请求来自与你不同的网络。仅当你亲自启动了该代理时才批准。",
-    "otherNetworkShort": "其他网络",
-    "ceiling": "你只能授予自己拥有的权限。root 和密钥写入权限永远不会授予代理。",
-    "approve": "批准代理",
-    "deny": "拒绝",
-    "approved": "已批准。代理会在下次检查时取回自己的令牌。",
-    "denied": "已拒绝。代理已收到通知。",
-    "waitingTitle_one": "{{count}} 个 AI 代理等待登录",
-    "waitingTitle_other": "{{count}} 个 AI 代理等待登录",
-    "waitingDescription": "只批准你自己启动的代理。向它询问显示的代码。",
-    "enterCode": "输入代码"
+    "title": "Approve an AI agent",
+    "description": "Type the code the agent showed you. Check who asked, then choose what it may do.",
+    "pageTitle": "AI agent sign-in",
+    "pageDescription": "An AI agent asked to sign in as its own identity. Only you can approve it.",
+    "code": "Code from the agent",
+    "check": "Check code",
+    "agent": "Agent",
+    "client": "Client",
+    "selfDeclared": "self declared",
+    "purpose": "Purpose",
+    "from": "From",
+    "asked": "Asked for",
+    "askedNothing": "nothing specific",
+    "codeExpires": "Code expires",
+    "otherNetwork": "This request came from a different network than you. Approve it only if you started this agent yourself.",
+    "otherNetworkShort": "Other network",
+    "ceiling": "You can grant only abilities you hold. Root and secret writes are never granted to an agent.",
+    "approve": "Approve agent",
+    "deny": "Deny",
+    "approved": "Approved. The agent picks up its own token on its next check.",
+    "denied": "Denied. The agent was told no.",
+    "waitingDescription": "Approve only an agent you started. Ask it for the code it shows.",
+    "enterCode": "Enter a code",
+    "waitingTitle_other": "{{count}} AI agents waiting to sign in"
   },
   "budget": {
-    "deploys": "今日部署：{{used}} / {{cap}}",
-    "deletes": "今日删除：{{used}} / {{cap}}",
-    "noCap": "无上限",
-    "save": "保存上限",
-    "onExceed": "达到上限时",
+    "deploys": "Deploys today: {{used}} of {{cap}}",
+    "deletes": "Deletes today: {{used}} of {{cap}}",
+    "noCap": "no cap",
+    "save": "Save caps",
+    "onExceed": "When a cap is hit",
     "onExceedOption": {
-      "refuse": "拒绝该操作",
-      "hold": "暂停并等待批准"
+      "refuse": "Refuse the action",
+      "hold": "Hold for approval"
     },
     "onExceedHint": {
-      "refuse": "智能体会收到错误，该操作不会执行。",
-      "hold": "该操作会在审批中等待，直到管理员放行或拒绝。"
+      "refuse": "The agent gets an error and the action does not run.",
+      "hold": "The action waits in Approvals until an admin releases or denies it."
     },
-    "resets": "计数将在{{time}}重置。"
+    "resets": "Counts reset {{time}}."
   },
   "sessionPlan": {
-    "title": "撤销计划",
-    "hint": "撤销每次操作会话所需的步骤。分组仅为推测，此处不会执行任何操作。",
-    "loading": "正在加载撤销计划...",
-    "empty": "没有可撤销的更改。",
-    "truncated": "最早的会话可能缺少更早的步骤。",
+    "title": "Undo plan",
+    "hint": "What it would take to reverse each sitting. The grouping is a guess, and nothing is run from here.",
+    "loading": "Loading the undo plan...",
+    "empty": "No changes to reverse.",
+    "truncated": "The oldest sitting may be missing earlier steps.",
     "reversal": {
-      "exact": "精确撤销",
-      "restorePoint": "还原点",
-      "none": "无法撤销"
+      "exact": "Exact",
+      "restorePoint": "Restore point",
+      "none": "No way back"
     },
-    "order": "按此顺序执行",
-    "covered": "已包含在上面的第 {{position}} 步中",
+    "order": "Run in this order",
+    "covered": "Covered by step {{position}} above",
     "blocked": {
-      "incomplete_history": "不撤销：之后的更改列表不完整",
-      "unknown_resource": "不撤销：无法得知此步骤更改了什么",
-      "unknown_time": "不撤销：更改顺序未知",
-      "later_change": "不撤销：之后其他人或后续会话又更改了该资源",
-      "unmatched_change": "不撤销：有一项之后的更改无法对应到资源",
-      "irreversible": "不撤销：没有可用于撤销的记录",
-      "no_start_state": "不撤销：会话开始前的状态没有还原点",
-      "reused": "不撤销：资源在删除后又被更改",
-      "deleted": "不撤销：资源已删除，无法找回"
+      "incomplete_history": "Not reversed: the list of later changes is incomplete",
+      "unknown_resource": "Not reversed: what this step changed is unknown",
+      "unknown_time": "Not reversed: the order of changes is unknown",
+      "later_change": "Not reversed: the resource was changed again afterwards, by someone else or in a later sitting",
+      "unmatched_change": "Not reversed: a later change could not be matched to a resource",
+      "irreversible": "Not reversed: nothing recorded can reverse it",
+      "no_start_state": "Not reversed: the state before the sitting has no restore point",
+      "reused": "Not reversed: the resource was changed again after being deleted",
+      "deleted": "Not reversed: the resource was deleted and cannot be brought back"
     }
   },
   "timeline": {
-    "toggle": "时间线",
-    "title": "{{name}}的时间线",
-    "rangeLabel": "按时间范围筛选",
-    "empty": "此时间范围内没有该智能体的记录。",
-    "loading": "正在加载时间线...",
-    "loadOlder": "加载更早的记录",
-    "failed": "无法加载时间线。",
+    "toggle": "Timeline",
+    "title": "Timeline for {{name}}",
+    "rangeLabel": "Filter by time range",
+    "empty": "Nothing recorded for this agent in this range.",
+    "loading": "Loading timeline...",
+    "loadOlder": "Load older entries",
+    "failed": "Could not load the timeline.",
     "action": "{{method}} {{path}}",
-    "status": "状态 {{code}}",
+    "status": "Status {{code}}",
     "risk": {
-      "deploy": "部署",
-      "rollback": "回滚",
-      "delete": "删除",
-      "config": "配置变更"
+      "deploy": "Deploy",
+      "rollback": "Rollback",
+      "delete": "Delete",
+      "config": "Config change"
     },
     "undo": {
-      "rollback": "回滚",
-      "restore": "恢复"
+      "rollback": "Roll back",
+      "restore": "Restore"
     },
-    "undoFor": "{{action}}的{{undo}}"
+    "undoFor": "{{undo}} for {{action}}"
   },
   "held": {
-    "label": "智能体已暂停",
-    "context": "{{agent}}已达到上限：{{reason}}",
-    "forgeAccount": "写入 {{provider}}，账户：{{connection}}",
-    "forge": "写入 {{provider}}",
-    "defaultAccount": "默认账户"
+    "label": "Agent held",
+    "context": "{{agent}} hit its cap: {{reason}}",
+    "forgeAccount": "Writes to {{provider}} with account {{connection}}",
+    "forge": "Writes to {{provider}}",
+    "defaultAccount": "default account"
   },
   "tokensCard": {
-    "title": "智能体令牌",
-    "description": "标记为颁发给 AI 智能体的令牌。使用它们所做的每项更改都会以智能体名称记录在审计日志中。",
-    "agent": "智能体",
-    "token": "令牌",
-    "abilities": "权限",
-    "lastUsed": "最近使用",
-    "never": "从未",
-    "status": "状态",
-    "emptyTitle": "还没有智能体令牌",
-    "emptyBody": "用预设范围创建一个，然后通过上方的连接代码片段交给智能体。"
+    "title": "Agent tokens",
+    "description": "Tokens labeled as issued to an AI agent. Every change made with one is recorded under the agent's name in the audit log.",
+    "agent": "Agent",
+    "token": "Token",
+    "abilities": "Abilities",
+    "lastUsed": "Last used",
+    "never": "Never",
+    "status": "Status",
+    "emptyTitle": "No agent tokens yet",
+    "emptyBody": "Create one with a preset scope, then give it to your agent through the connect snippet above."
   },
   "tokenDialog": {
-    "trigger": "创建智能体令牌",
-    "description": "供单个 AI 智能体使用的可撤销凭据，范围由预设决定。",
-    "name": "智能体名称",
-    "about": "关于智能体名称",
-    "aboutText": "会显示在此处以及该令牌产生的每条审计记录中。",
-    "placeholder": "例如 Claude Code",
-    "scope": "范围",
-    "submit": "创建令牌"
+    "trigger": "Create agent token",
+    "description": "A revocable credential for one AI agent, scoped by a preset.",
+    "name": "Agent name",
+    "about": "About agent names",
+    "aboutText": "Shown here and on every audit log entry the token makes.",
+    "placeholder": "e.g. Claude Code",
+    "scope": "Scope",
+    "submit": "Create token"
   },
   "presets": {
     "observer": {
-      "label": "只读观察者",
-      "hint": "查看应用、日志、指标和部署，不能更改任何内容。"
+      "label": "Read-only observer",
+      "hint": "Look at apps, logs, metrics and deploys. Cannot change anything."
     },
     "deployer": {
-      "label": "部署者",
-      "hint": "另可触发部署和回滚。"
+      "label": "Deployer",
+      "hint": "Also trigger deploys and rollbacks."
     },
     "operator": {
-      "label": "完全操作员",
-      "hint": "另可编辑配置、环境变量和密钥。永远不是 root。"
+      "label": "Full operator",
+      "hint": "Also edit config, env vars and secrets. Never root."
     }
   },
   "modes": {
-    "atStart": "启动时 {{start}} 个,可用 {{all}} 个",
-    "about": "约 {{tokens}}",
-    "range": "约 {{from}} 到 {{to}}",
+    "atStart": "{{start}} at start, {{all}} available",
+    "about": "about {{tokens}}",
+    "range": "about {{from}} to {{to}}",
     "agent-core": {
-      "label": "代理核心",
-      "hint": "发布并调试单个应用。上下文开销最小,默认项。"
+      "label": "Agent core",
+      "hint": "Ship and debug one app. Smallest context cost, the default."
     },
     "coding": {
-      "label": "开发",
-      "hint": "构建、部署并预览单个应用。"
+      "label": "Coding",
+      "hint": "Build, deploy and preview one app."
     },
     "incident": {
-      "label": "故障处理",
-      "hint": "查明应用失败原因，然后重启或恢复。"
+      "label": "Incident",
+      "hint": "Find why an app is failing, then restart or resume it."
     },
     "review": {
-      "label": "审查",
-      "hint": "只读：检查部署、扫描和审批。"
+      "label": "Review",
+      "hint": "Read only: check deploys, scans and approvals."
     },
     "read-only": {
-      "label": "只读",
-      "hint": "所有读取工具,不会改变任何状态。"
+      "label": "Read only",
+      "hint": "Every read tool, nothing that changes state."
     },
     "standard": {
-      "label": "标准",
-      "hint": "读取和修改工具,不含破坏性工具。"
+      "label": "Standard",
+      "hint": "Read and mutating tools, no destructive ones."
     },
     "full": {
-      "label": "完整",
-      "hint": "所有工具,包括破坏性工具。"
+      "label": "Full",
+      "hint": "Every tool, including destructive ones."
     }
   }
 }

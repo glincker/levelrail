@@ -1,4 +1,4 @@
 {
-  "title": "构建上下文为 {{size}}，超过了 {{limit}}",
-  "hint": "请将构建不需要的路径加入 .dockerignore。最大的路径：{{paths}}"
+  "title": "Build context is {{size}}, over {{limit}}",
+  "hint": "Add paths the build does not need to .dockerignore. Largest: {{paths}}"
 }

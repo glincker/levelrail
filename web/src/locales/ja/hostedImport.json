@@ -1,33 +1,33 @@
 {
-  "open": "ホスト型データベースをインポート",
-  "title": "ホスト型 Postgres からインポート",
-  "subtitle": "データを {{name}} にコピーします。",
+  "open": "Import a hosted database",
+  "title": "Import from a hosted Postgres",
+  "subtitle": "Copies your data into {{name}}.",
   "url": {
-    "label": "コピー元の接続 URL",
-    "hint": "postgres://user:password@host:port/database。一度だけ送信し、保存しません。"
+    "label": "Source connection URL",
+    "hint": "postgres://user:password@host:port/database. Sent once, never saved."
   },
-  "frozen": "コピー元への書き込みを停止しました",
-  "allowLarge": "サイズ上限を超えていてもインポートする",
-  "createRoles": "不足しているロールをこのデータベースに作成する",
-  "check": "コピー元を確認",
-  "checking": "確認中...",
-  "run": "インポートを実行",
-  "starting": "開始中...",
-  "cancel": "キャンセル",
-  "close": "閉じる",
-  "failed": "リクエストに失敗しました。",
-  "findings": "事前チェックの結果",
-  "ready": "{{source}} からインポートできます",
-  "blocked": "{{source}} のブロック項目を解消してください",
-  "replaces": "インポートすると {{name}} の内容が置き換わります。",
+  "frozen": "I have stopped writes to the source",
+  "allowLarge": "Import even though the database is above the size limit",
+  "createRoles": "Create the missing roles on this database",
+  "check": "Check source",
+  "checking": "Checking...",
+  "run": "Run import",
+  "starting": "Starting...",
+  "cancel": "Cancel",
+  "close": "Close",
+  "failed": "The request failed.",
+  "findings": "Preflight results",
+  "ready": "Ready to import from {{source}}",
+  "blocked": "Fix the blocked items for {{source}}",
+  "replaces": "The import replaces the contents of {{name}}.",
   "severity": {
     "ok": "OK",
-    "warn": "警告",
-    "block": "ブロック"
+    "warn": "Warning",
+    "block": "Blocked"
   },
   "status": {
-    "copying": "データをコピー中です。このウィンドウは閉じても構いません。",
-    "verified": "前回のインポートは検証済みです。確認したテーブル数: {{tables}}",
-    "failed": "前回のインポートは失敗しました: {{reason}}"
+    "copying": "Copying data. You can close this window.",
+    "verified": "Last import verified. Tables checked: {{tables}}",
+    "failed": "Last import failed: {{reason}}"
   }
 }

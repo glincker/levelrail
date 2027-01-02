@@ -1,23 +1,23 @@
 {
-  "title": "Versuche",
-  "loading": "Lade Versuche...",
-  "empty": "Keine Versuche aufgezeichnet.",
+  "title": "Attempts",
+  "loading": "Loading attempts...",
+  "empty": "No attempts recorded.",
   "outcome": {
-    "ok": "Zugestellt",
-    "failed": "HTTP-Fehler",
-    "error": "Keine Antwort"
+    "ok": "Delivered",
+    "failed": "HTTP error",
+    "error": "No response"
   },
-  "attempt": "Versuch {{count}}",
+  "attempt": "Attempt {{count}}",
   "duration": "{{ms}} ms",
-  "redeliver": "Erneut senden",
-  "queued": "Erneute Zustellung eingereiht",
-  "gone": "Diese Nutzlast ist nicht mehr verfügbar.",
-  "redeliverFailed": "Erneutes Senden fehlgeschlagen: {{message}}",
-  "pausedHint": "Ereignisse, die während der Pause dieses Webhooks auftreten, werden nicht nachträglich gesendet.",
+  "redeliver": "Redeliver",
+  "queued": "Redelivery queued",
+  "gone": "That payload is no longer available.",
+  "redeliverFailed": "Redeliver failed: {{message}}",
+  "pausedHint": "Events that happen while this webhook is paused are not sent later.",
   "rotate": {
-    "title": "Geheimnis von {{name}} ersetzen?",
-    "description": "Das alte Geheimnis gilt sofort nicht mehr. Ihr Empfänger lehnt jede Zustellung ab, bis er das neue hat, und abgelehnte Zustellungen werden nicht wiederholt.",
-    "confirm": "Geheimnis ersetzen",
-    "pending": "Wird ersetzt..."
+    "title": "Replace the secret of {{name}}?",
+    "description": "The old secret stops working at once. Your receiver rejects every delivery until you give it the new one, and rejected deliveries are not retried.",
+    "confirm": "Replace secret",
+    "pending": "Replacing..."
   }
 }

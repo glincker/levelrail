@@ -1,21 +1,21 @@
 {
-  "title": "Deployment-Hooks",
-  "description": "Shell-Befehle, die beim Deployment im Container laufen. Ein fehlgeschlagener Pre-Deploy-Hook verhindert die Umschaltung; ein fehlgeschlagener Post-Deploy-Hook wird gemeldet, setzt aber ein bereits gesundes Deployment nicht zurück.",
+  "title": "Deploy hooks",
+  "description": "Shell commands run inside the container at deploy time. A failing pre-deploy hook blocks cutover; a failing post-deploy hook is reported but does not roll back an already-healthy deploy.",
   "pre": {
-    "label": "Befehl vor dem Deployment",
-    "help": "Läuft, bevor der neue Container Traffic erhält. Ein Exit-Code ungleich null blockiert das Deployment.",
-    "lastRun": "Letzter Lauf vor dem Deployment"
+    "label": "Pre-deploy command",
+    "help": "Runs before the new container receives traffic. A nonzero exit code blocks the deploy.",
+    "lastRun": "Last pre-deploy run"
   },
   "post": {
-    "label": "Befehl nach dem Deployment",
-    "help": "Läuft, sobald der neue Container vollständig aktiv ist. Ein Exit-Code ungleich null wird gemeldet, macht das Deployment aber nie rückgängig.",
-    "lastRun": "Letzter Lauf nach dem Deployment"
+    "label": "Post-deploy command",
+    "help": "Runs once the new container is fully live. A nonzero exit code is reported but never undoes the deploy.",
+    "lastRun": "Last post-deploy run"
   },
-  "neverRun": "{{label}}: noch nie ausgeführt.",
-  "success": "erfolgreich",
-  "failed": "fehlgeschlagen (Exit {{code}})",
-  "ranAt": "um {{time}}",
-  "save": "Deployment-Hooks speichern",
-  "saving": "Wird gespeichert...",
-  "saved": "Deployment-Hooks gespeichert."
+  "neverRun": "{{label}}: never run yet.",
+  "success": "success",
+  "failed": "failed (exit {{code}})",
+  "ranAt": "at {{time}}",
+  "save": "Save deploy hooks",
+  "saving": "Saving...",
+  "saved": "Deploy hooks saved."
 }

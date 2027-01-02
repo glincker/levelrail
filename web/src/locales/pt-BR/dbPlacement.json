@@ -1,56 +1,56 @@
 {
-  "title": "Onde executa",
+  "title": "Where it runs",
   "kinds": {
     "local": {
-      "title": "Este servidor",
-      "note": "Junto do Levelrail"
+      "title": "This server",
+      "note": "Next to Levelrail"
     },
     "node": {
-      "title": "Nó existente",
-      "note": "Já conectado"
+      "title": "Existing node",
+      "note": "Already connected"
     },
     "cloud": {
-      "title": "Novo nó na nuvem",
-      "note": "Criar um servidor em uma nuvem"
+      "title": "New cloud node",
+      "note": "Create a server on a cloud"
     },
     "host": {
-      "title": "Qualquer host Linux",
-      "note": "Datacenter ou sua própria máquina"
+      "title": "Any Linux host",
+      "note": "Datacenter or your own machine"
     }
   },
-  "local": "Executa em {{name}}, {{free}} de disco livre.",
-  "localNoDisk": "Executa em {{name}}. O disco livre não é informado.",
-  "auto": "Escolha automática",
-  "autoPick": "Usaria {{name}}",
-  "autoNone": "Nenhum nó elegível no momento.",
-  "diskFree": "{{free}} livres",
-  "diskUnknown": "disco não informado",
-  "load": "{{percent}}% de carga",
-  "workloads": "Cargas {{count}}",
-  "noNodes": "Ainda não há outro nó conectado.",
-  "addNode": "Adicionar um nó",
-  "noCloud": "Nenhuma conta de nuvem conectada.",
-  "connectCloud": "Conectar uma conta de nuvem",
-  "connected": "Conectado",
-  "notConnected": "Conectar",
-  "region": "Região",
-  "size": "Tamanho",
-  "pick": "Escolher",
-  "estimate": "Cerca de {{price}} {{currency}} por mês",
-  "noEstimate": "Nenhum preço informado para este tamanho.",
-  "spendNote": "Criar um nó na nuvem custa dinheiro. Você confirma o tamanho e a estimativa mensal antes de criar qualquer coisa.",
-  "combinedPending": "Criar o nó e o banco de dados em um único fluxo chega na próxima atualização. Adicione o nó agora e depois crie o banco de dados nele.",
-  "addCloudNode": "Adicionar um nó na nuvem",
-  "hostNote": "Execute o comando de instalação em qualquer host Linux com Docker. Quando o nó aparecer, crie o banco de dados nele.",
-  "hostCommand": "Mostrar comando de instalação",
+  "local": "Runs on {{name}}, {{free}} free disk.",
+  "localNoDisk": "Runs on {{name}}. Free disk is not reported.",
+  "auto": "Auto pick",
+  "autoPick": "Would use {{name}}",
+  "autoNone": "No eligible node right now.",
+  "diskFree": "{{free}} free",
+  "diskUnknown": "disk not reported",
+  "load": "{{percent}}% load",
+  "workloads": "Workloads {{count}}",
+  "noNodes": "No other node is connected yet.",
+  "addNode": "Add a node",
+  "noCloud": "No cloud account is connected.",
+  "connectCloud": "Connect a cloud account",
+  "connected": "Connected",
+  "notConnected": "Connect",
+  "region": "Region",
+  "size": "Size",
+  "pick": "Choose",
+  "estimate": "About {{price}} {{currency}} per month",
+  "noEstimate": "No price reported for this size.",
+  "spendNote": "Creating a cloud node costs money. You confirm the size and monthly estimate before anything is created.",
+  "combinedPending": "Creating the node and the database in one flow arrives in the next update. Add the node now, then create the database on it.",
+  "addCloudNode": "Add a cloud node",
+  "hostNote": "Run the install command on any Linux host with Docker. Once the node appears, create the database on it.",
+  "hostCommand": "Show install command",
   "reasons": {
     "offline": "Offline",
-    "cordoned": "Isolado, não aceita novo trabalho",
-    "outdated": "O agente está desatualizado",
-    "failing": "O nó está com falha",
-    "noDocker": "Docker indisponível",
-    "lowDisk": "Pouco disco livre",
-    "lowMemory": "Memória livre insuficiente para este tamanho"
+    "cordoned": "Cordoned, not accepting new work",
+    "outdated": "Agent is out of date",
+    "failing": "Node is failing",
+    "noDocker": "Docker not available",
+    "lowDisk": "Low free disk",
+    "lowMemory": "Not enough free memory for this size"
   },
   "providers": {
     "aws": "AWS",
@@ -63,21 +63,21 @@
     "linode": "Linode"
   },
   "summary": {
-    "local": "Será executado neste servidor ({{name}}).",
-    "node": "Será executado em {{name}}.",
-    "auto": "Automático: será executado em {{name}}.",
-    "cloud": "Primeiro é preciso um novo nó na nuvem. Adicione-o e depois crie o banco de dados nele.",
-    "host": "Primeiro é preciso um nó no seu host. Adicione-o e depois crie o banco de dados nele."
+    "local": "Will run on this server ({{name}}).",
+    "node": "Will run on {{name}}.",
+    "auto": "Auto pick: will run on {{name}}.",
+    "cloud": "Needs a new cloud node first. Add it, then create the database on it.",
+    "host": "Needs a node on your host first. Add it, then create the database on it."
   },
-  "memoryFree": "{{free}} de memória livre",
-  "memoryUnreserved": "{{free}} de memória sem reserva",
-  "memoryUnknown": "memória não informada",
-  "cpu": "CPU {{arch}}",
-  "cpuUnknown": "tipo de CPU não informado",
+  "memoryFree": "{{free}} memory free",
+  "memoryUnreserved": "{{free}} memory unreserved",
+  "memoryUnknown": "memory not reported",
+  "cpu": "{{arch}} CPU",
+  "cpuUnknown": "CPU type not reported",
   "backup": {
-    "none": "Sem destino de backup",
-    "sameDisk": "Os backups ficam neste disco",
-    "ready": "Backups prontos"
+    "none": "No backup target",
+    "sameDisk": "Backups stay on this disk",
+    "ready": "Backups ready"
   },
-  "blocked": "{{name}} não pode receber este banco de dados: {{reason}}. Escolha outro servidor ou um tamanho menor."
+  "blocked": "{{name}} cannot take this database: {{reason}}. Pick another server or a smaller size."
 }

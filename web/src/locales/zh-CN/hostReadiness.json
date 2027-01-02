@@ -1,11 +1,11 @@
 {
-  "title": "主机就绪状态",
-  "description": "此主机的内核设置、时钟同步和操作系统支持截止日期。",
-  "summary": "警告：{{total}} 项检查中有 {{warnings}} 项",
-  "attention_other": "{{count}} 个警告",
+  "title": "Host readiness",
+  "description": "Kernel settings, clock sync and OS support date of this host.",
+  "summary": "Warnings: {{warnings}} of {{total}} checks",
   "status": {
-    "ok": "通过",
-    "warn": "警告",
-    "unknown": "未知"
-  }
+    "ok": "Pass",
+    "warn": "Warning",
+    "unknown": "Unknown"
+  },
+  "attention_other": "{{count}} warnings"
 }

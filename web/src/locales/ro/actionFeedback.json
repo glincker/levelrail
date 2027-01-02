@@ -1,0 +1,13 @@
+{
+  "gitIdentitySaved": "Git author saved.",
+  "settingSaved": "{{name}} saved.",
+  "retentionSaved": "Artifact limits saved.",
+  "retentionCleared": "Now using the default artifact limits.",
+  "signingSaved": "Image signing settings saved.",
+  "mailScheduleSaved": "Mail backup schedule saved.",
+  "agentBudgetSaved": "Agent budget saved.",
+  "ctRunDone": "Certificate log check finished.",
+  "marketplaceRechecked": "Marketplace list checked again.",
+  "databaseStarting": "Starting {{name}}.",
+  "sessionDeleted": "Chat session deleted."
+}

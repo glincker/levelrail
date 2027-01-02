@@ -1,47 +1,47 @@
 {
-  "title": "Unterschiede der App-Einstellungen",
-  "empty": "Keine Apps in diesen Umgebungen.",
-  "same": "Gleiche Einstellungen.",
-  "none": "keine",
-  "open": "{{name}} öffnen",
-  "copy": "Health Check nach {{name}} kopieren",
+  "title": "App settings differences",
+  "empty": "No apps in these environments.",
+  "same": "Same settings.",
+  "none": "none",
+  "open": "Open {{name}}",
+  "copy": "Copy health check to {{name}}",
   "group": {
-    "look": "Prüfenswert",
-    "expected": "Meist beabsichtigt"
+    "look": "Worth a look",
+    "expected": "Usually on purpose"
   },
   "field": {
-    "health": "Health Check",
-    "health_config": "Details des Health Checks",
-    "memory": "Speicherlimit",
-    "cpu": "CPU-Limit",
+    "health": "Health check",
+    "health_config": "Health check details",
+    "memory": "Memory limit",
+    "cpu": "CPU limit",
     "port": "Port",
-    "strategy": "Deploy-Strategie",
-    "volumes": "Volume-Pfade nur auf einer Seite",
-    "processes": "Prozesse nur auf einer Seite",
-    "env_keys": "Variablennamen nur auf einer Seite",
-    "replicas": "Replikate",
+    "strategy": "Deploy strategy",
+    "volumes": "Volume paths only on one side",
+    "processes": "Processes only on one side",
+    "env_keys": "Variable names only on one side",
+    "replicas": "Replicas",
     "domains": "Domains",
-    "labels": "Abweichende Labels",
-    "host_port": "Host-Port"
+    "labels": "Labels that differ",
+    "host_port": "Host port"
   },
   "status": {
-    "missing_in_a": "{{app}}: in {{env}} nicht gefunden oder für Sie nicht sichtbar.",
-    "missing_in_b": "{{app}}: in {{env}} nicht gefunden oder für Sie nicht sichtbar.",
-    "cannot_pair": "{{app}}: keine Zuordnung möglich, mehrere Apps teilen diesen Namen."
+    "missing_in_a": "{{app}}: not found or not visible to you in {{env}}.",
+    "missing_in_b": "{{app}}: not found or not visible to you in {{env}}.",
+    "cannot_pair": "{{app}}: cannot pair, several apps share this name."
   },
   "refused": {
-    "protected_environment": "{{name}} liegt in einer geschützten Umgebung. Ändern Sie den Health Check auf der Seite der App.",
-    "locked_app": "{{name}} ist gesperrt. Zuerst entsperren.",
-    "no_write_access": "Sie dürfen {{name}} nicht ändern."
+    "protected_environment": "{{name}} is in a protected environment, so change its health check on its own page.",
+    "locked_app": "{{name}} is locked. Unlock it first.",
+    "no_write_access": "You cannot change {{name}}."
   },
   "dialog": {
-    "title": "Health Check nach {{name}} kopieren",
-    "subtitle": "Von {{source}} nach {{target}}.",
-    "before": "Jetzt",
-    "after": "Danach",
-    "portDiffers": "Die Apps nutzen verschiedene Ports. Prüfen Sie, ob die Probe passt.",
-    "effect": "Jetzt kein neues Deployment und kein Neustart. Readiness gilt ab dem nächsten Deploy. Eine Liveness-Prüfung startet sofort und startet die App neu, wenn sie dauerhaft fehlschlägt.",
-    "cancel": "Abbrechen",
-    "confirm": "{{name}} ändern"
+    "title": "Copy health check to {{name}}",
+    "subtitle": "From {{source}} onto {{target}}.",
+    "before": "Now",
+    "after": "After",
+    "portDiffers": "The two apps use different ports. Check that the probe fits.",
+    "effect": "No redeploy or restart now. Readiness gates the next deploy. A liveness check starts right away and restarts the app if it keeps failing.",
+    "cancel": "Cancel",
+    "confirm": "Change {{name}}"
   }
 }

@@ -1,9 +1,9 @@
 {
-  "title": "控制台 URL",
-  "description": "运维人员访问此控制台的地址。设置为 https 地址（例如上方的主域名）可阻止通过明文 HTTP 登录。",
-  "label": "公开控制台 URL",
-  "help": "请在已通过该 URL 打开的浏览器标签页中保存 https URL，以证明其可用。如无法访问：在控制平面设置 APP_ALLOW_INSECURE_LOGIN=true 并重启。",
-  "save": "保存",
-  "saving": "正在保存...",
-  "saved": "控制台 URL 已保存。"
+  "title": "Dashboard URL",
+  "description": "Where operators reach this dashboard. Set it to an https address (for example the primary domain above) to stop sign-in over plain HTTP.",
+  "label": "Public dashboard URL",
+  "help": "Save an https URL from a browser tab already open on that URL, so it is proven to work. Recovery if it breaks: set APP_ALLOW_INSECURE_LOGIN=true on the control plane and restart it.",
+  "save": "Save",
+  "saving": "Saving...",
+  "saved": "Dashboard URL saved."
 }

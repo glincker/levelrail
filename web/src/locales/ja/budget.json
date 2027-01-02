@@ -1,177 +1,177 @@
 {
   "confirmRemove": {
-    "title": "この支出上限を削除しますか?",
-    "description": "アラートは停止し、デプロイもブロックされなくなります。"
+    "title": "Remove this spend cap?",
+    "description": "Its alerts stop, and it no longer blocks deploys."
   },
-  "title": "予算",
-  "description": "このアプリの月間エグレスとコストに上限を設けます。使用量が増えるとアラートが届き、上限に達するとアプリを制限または一時停止できます。カウンターは毎月1日 (UTC) にリセットされます。",
-  "loading": "予算を読み込み中",
-  "loadError": "このアプリの予算を読み込めませんでした。",
-  "retry": "もう一度試す",
+  "title": "Budget",
+  "description": "Cap this app's monthly egress and cost. You are alerted as usage climbs, and the app can be throttled or paused when the limit is reached. Counters reset on the first of each month (UTC).",
+  "loading": "Loading budget",
+  "loadError": "Could not load this app's budget.",
+  "retry": "Try again",
   "empty": {
-    "title": "予算が設定されていません",
-    "body": "予算がないと、大量のトラフィックによってエグレスとコストが警告なしに膨らむ可能性があります。上限を設定すると、50%、80%、100%でアラートが届きます。",
-    "action": "予算を設定"
+    "title": "No budget set",
+    "body": "Without a budget, heavy traffic can run up egress and cost with no warning. Set a limit to get alerts at 50, 80 and 100 percent.",
+    "action": "Set a budget"
   },
   "status": {
-    "resets": "{{date}}にリセット",
-    "month": "{{period}}月分"
+    "resets": "Resets {{date}}",
+    "month": "Month {{period}}"
   },
   "reason": {
-    "WithinBudget": "予算内",
-    "ThresholdReached": "アラートレベルに到達",
-    "LimitReachedAlertOnly": "上限に到達、アラートのみ",
-    "Throttled": "制限中",
-    "Paused": "一時停止中",
-    "EnforcementPending": "適用中",
-    "DeploysBlocked": "新規デプロイをブロック中"
+    "WithinBudget": "Within budget",
+    "ThresholdReached": "Alert level reached",
+    "LimitReachedAlertOnly": "Limit reached, alert only",
+    "Throttled": "Throttled",
+    "Paused": "Paused",
+    "EnforcementPending": "Applying",
+    "DeploysBlocked": "New deploys blocked"
   },
   "usage": {
-    "egress": "エグレス",
-    "cost": "コスト",
-    "ofLimit": "{{limit}}中{{used}}",
-    "costOfLimit": "{{limit}}中{{used}}",
-    "notPriced": "料金が設定されていないため、コストは0と表示され、上限も作動しません。「使用量とコスト」ページで料金を設定してください。"
+    "egress": "Egress",
+    "cost": "Cost",
+    "ofLimit": "{{used}} of {{limit}}",
+    "costOfLimit": "{{used}} of {{limit}}",
+    "notPriced": "No prices are configured, so cost reads zero and its ceiling cannot fire. Set prices on the Usage and cost page."
   },
   "summary": {
-    "alerts": "{{levels}}でアラート",
+    "alerts": "Alerts at {{levels}}",
     "action": {
-      "none": "100%に達した場合: アラートのみ、アプリは配信を続けます",
-      "throttle": "100%に達した場合: 各クライアントを毎秒{{rps}}リクエストに制限します",
-      "pause": "100%に達した場合: アプリをメンテナンス応答で一時停止します"
+      "none": "At 100 percent: alert only, the app keeps serving",
+      "throttle": "At 100 percent: each client is limited to {{rps}} requests per second",
+      "pause": "At 100 percent: the app is paused with a maintenance response"
     },
     "guard": {
-      "alert": "この予算でデプロイがブロックされることはありません",
-      "block_deploys": "100%に達した場合: 来月、上限の引き上げ、またはrootによる上書きがあるまで、新規デプロイを拒否します"
+      "alert": "Deploys are never blocked by this budget",
+      "block_deploys": "At 100 percent: new deploys are refused until next month, a higher limit or a root override"
     }
   },
   "actions": {
-    "edit": "予算を編集",
-    "remove": "予算を削除",
-    "preview": "一時停止をプレビュー"
+    "edit": "Edit budget",
+    "remove": "Remove budget",
+    "preview": "Preview a pause"
   },
   "form": {
-    "egress": "月間エグレスの上限 (GiB)",
-    "egressHelp": "イングレスが配信したHTTPレスポンスのバイト数です。空の場合、エグレスの上限はありません。",
-    "cost": "月間コストの上限",
-    "costHelp": "「使用量とコスト」ページの料金を使用します。空の場合、コストの上限はありません。",
-    "thresholds": "アラートレベル (%)",
-    "thresholdsHelp": "カンマ区切りで1から100まで。既定は50、80、100です。",
-    "action": "上限に達したとき",
-    "actionNone": "アラートのみ",
-    "actionNoneHelp": "アプリは配信を続けます。",
-    "actionThrottle": "制限",
-    "actionThrottleHelp": "各クライアントを毎秒のリクエスト数で制限します。負荷の高い呼び出し元を遅くしますが、帯域幅の上限ではありません。",
-    "actionPause": "一時停止",
-    "actionPauseHelp": "来月になるか上限を引き上げるまで、メンテナンス応答を返します。",
-    "rps": "クライアントあたりの毎秒リクエスト数",
-    "save": "予算を保存",
-    "saving": "保存中",
-    "cancel": "キャンセル",
-    "needLimit": "エグレスの上限、コストの上限、またはその両方を設定してください。",
-    "badNumber": "0以上の数値を入力してください。",
-    "badThresholds": "1から100までの整数のパーセントを、カンマで区切って指定してください。"
+    "egress": "Monthly egress limit (GiB)",
+    "egressHelp": "HTTP response bytes served by ingress. Leave empty for no egress limit.",
+    "cost": "Monthly cost ceiling",
+    "costHelp": "Uses the prices on the Usage and cost page. Leave empty for no cost ceiling.",
+    "thresholds": "Alert levels (percent)",
+    "thresholdsHelp": "Comma separated, 1 to 100. Default 50, 80, 100.",
+    "action": "When the limit is reached",
+    "actionNone": "Alert only",
+    "actionNoneHelp": "The app keeps serving.",
+    "actionThrottle": "Throttle",
+    "actionThrottleHelp": "Limit each client to a number of requests per second. This slows heavy callers but is not a bandwidth cap.",
+    "actionPause": "Pause",
+    "actionPauseHelp": "Serve a maintenance response until next month or until you raise the limit.",
+    "rps": "Requests per second per client",
+    "save": "Save budget",
+    "saving": "Saving",
+    "cancel": "Cancel",
+    "needLimit": "Set an egress limit, a cost ceiling, or both.",
+    "badNumber": "Enter a number of zero or more.",
+    "badThresholds": "Use whole percents from 1 to 100, separated by commas."
   },
   "remove": {
-    "title": "この予算を削除しますか?",
-    "description": "アプリは制限もアラートの対象でもなくなります。",
+    "title": "Remove this budget?",
+    "description": "The app is no longer limited or alerted on.",
     "consequences": {
-      "lift": "適用中の制限や一時停止はすべて解除されます。",
-      "history": "これまでの履歴は残ります。"
+      "lift": "Any throttle or pause in force is lifted.",
+      "history": "The history of what happened is kept."
     },
-    "confirm": "予算を削除",
-    "pending": "削除中"
+    "confirm": "Remove budget",
+    "pending": "Removing"
   },
   "history": {
-    "title": "履歴",
-    "empty": "まだ何も起きていません。アラート、制限、一時停止、月次リセットがここに一覧表示されます。",
-    "loadError": "履歴を読み込めませんでした。",
+    "title": "History",
+    "empty": "Nothing has happened yet. Alerts, throttles, pauses and monthly resets are listed here.",
+    "loadError": "Could not load the history.",
     "kind": {
-      "threshold": "アラートレベルに到達",
-      "enforced": "アクションを適用",
-      "released": "アクションを解除",
-      "rollover": "月次リセット",
-      "configured": "予算を変更",
-      "cleared": "予算を削除"
+      "threshold": "Alert level reached",
+      "enforced": "Action applied",
+      "released": "Action lifted",
+      "rollover": "Month reset",
+      "configured": "Budget changed",
+      "cleared": "Budget removed"
     }
   },
   "toast": {
-    "saved": "予算を保存しました",
-    "removed": "予算を削除しました",
-    "errorTitle": "予算のリクエストに失敗しました",
-    "overridden": "しばらくの間デプロイを許可しました"
+    "saved": "Budget saved",
+    "removed": "Budget removed",
+    "errorTitle": "Budget request failed",
+    "overridden": "Deploys allowed for a short time"
   },
   "forecast": {
-    "projected": "月末までに{{value}}と予測",
-    "overLimit": "(上限超過)"
+    "projected": "Projected {{value}} by month end",
+    "overLimit": "(over the limit)"
   },
   "guard": {
-    "legend": "上限到達時のデプロイ",
+    "legend": "Deploys at the limit",
     "alert": {
-      "label": "デプロイを継続",
-      "help": "上限に達しても、アラートと上記のアクションの適用のみ行います。"
+      "label": "Keep deploying",
+      "help": "Reaching the limit only alerts and applies the action above."
     },
     "block_deploys": {
-      "label": "新規デプロイをブロック",
-      "help": "100%に達したら新規デプロイを拒否します。稼働中のリリースは配信を続けます。rootユーザーは上書きできます。"
+      "label": "Block new deploys",
+      "help": "Refuse new deploys at 100 percent. The running release keeps serving. A root user can override."
     },
-    "blocked": "このアプリの新規デプロイは、来月になるか、上限が引き上げられるか、rootユーザーが許可するまで拒否されます。",
-    "overridden": "上書きにより{{time}}までデプロイが許可されています: {{reason}}",
-    "override": "デプロイを許可"
+    "blocked": "New deploys of this app are refused until next month, until the limit is raised or until a root user allows them.",
+    "overridden": "Deploys are allowed until {{time}} by an override: {{reason}}",
+    "override": "Allow deploys"
   },
   "override": {
-    "title": "しばらくの間デプロイを許可しますか?",
-    "description": "rootによる上書きでは、上限に達したままでも新規デプロイを通せます。自動的に期限が切れます。",
-    "audited": "あなたの名前と理由が、予算の履歴に記録されます。",
-    "expires": "上書きは短い期間で終了し、その後はガードが再び適用されます。",
-    "reason": "理由",
-    "reasonPlaceholder": "このデプロイを待てない理由",
-    "confirm": "デプロイを許可",
-    "pending": "許可中"
+    "title": "Allow deploys for a short time?",
+    "description": "A root override lets new deploys through while the limit stays reached. It expires on its own.",
+    "audited": "Your name and reason are recorded in the budget history.",
+    "expires": "The override ends after a short window, then the guard applies again.",
+    "reason": "Reason",
+    "reasonPlaceholder": "Why this deploy cannot wait",
+    "confirm": "Allow deploys",
+    "pending": "Allowing"
   },
   "preview": {
-    "title": "一時停止した場合の影響",
-    "description": "月末まで対象範囲のすべてのアプリを停止した場合のプレビューです。何も変更されません。",
-    "noApps": "対象範囲にアプリはありません。",
-    "replicas_other": "{{count}}個のレプリカ",
-    "saves": "約{{value}}の節約",
-    "total": "{{replicas}}個のレプリカが停止し、残り{{days}}日間で約{{value}}を節約できます。",
-    "noChanges": "一時停止したアプリはメンテナンスページを返します。コンテナが停止するのは、設定「Spend cap pause stops containers」(spend.pause_stops_apps、既定はオフ)がオンの場合だけです。このプレビューでは何も変更されません。",
-    "close": "閉じる"
+    "title": "What a pause would do",
+    "description": "A preview of stopping every app in scope until the month ends. Nothing is changed.",
+    "noApps": "No apps are in scope.",
+    "saves": "saves about {{value}}",
+    "total": "{{replicas}} replicas would stop, saving about {{value}} over the remaining {{days}} days.",
+    "noChanges": "A paused app answers with a maintenance page. Its containers stop only when the \"Spend cap pause stops containers\" setting (spend.pause_stops_apps, off by default) is on. This preview changes nothing.",
+    "close": "Close",
+    "replicas_other": "{{count}} replicas"
   },
   "alertRule": {
-    "name": "支出上限のアラート",
-    "create": "アラートを作成",
-    "creating": "作成中",
-    "created": "アラートルールを作成しました。受け取るには通知チャンネルを接続してください。"
+    "name": "Spend cap alerts",
+    "create": "Alert me",
+    "creating": "Creating",
+    "created": "Alert rule created. Attach a notification channel to receive it."
   },
   "project": {
-    "title": "支出",
-    "description": "このプロジェクト内のすべてのアプリに対する月間コストの上限です。予測と、任意のデプロイガードも設定できます。",
+    "title": "Spend",
+    "description": "A monthly cost cap for every app in this project, with a projection and an optional deploy guard.",
     "empty": {
-      "title": "このプロジェクトには支出上限がありません",
-      "body": "月間の金額を設定すると、プロジェクトの支出に応じてアラートが届き、必要に応じて上限到達時に新規デプロイをブロックできます。",
-      "action": "支出上限を設定"
+      "title": "No spend cap on this project",
+      "body": "Set a monthly amount to get alerts as the project spends and, if you choose, block new deploys at the limit.",
+      "action": "Set a spend cap"
     },
     "form": {
-      "amount": "月間の金額 ({{currency}})",
-      "save": "支出上限を保存",
-      "saving": "保存中",
-      "cancel": "キャンセル",
-      "badAmount": "0より大きい金額を入力してください。"
+      "amount": "Monthly amount ({{currency}})",
+      "save": "Save spend cap",
+      "saving": "Saving",
+      "cancel": "Cancel",
+      "badAmount": "Enter an amount above zero."
     },
-    "summary": "今月は{{limit}}中{{spent}}",
+    "summary": "{{spent}} of {{limit}} this month",
     "level": {
-      "over": "上限超過",
-      "warn": "アラートレベルに到達",
-      "forecast": "超過の見込み",
-      "ok": "予算内"
+      "over": "Over the limit",
+      "warn": "Alert level reached",
+      "forecast": "Heading over",
+      "ok": "Within budget"
     },
-    "edit": "編集",
-    "remove": "削除",
-    "saved": "支出上限を保存しました",
-    "removed": "支出上限を削除しました",
-    "loadError": "プロジェクトの支出上限を読み込めませんでした。",
-    "resets": "{{date}}にリセット"
+    "edit": "Edit",
+    "remove": "Remove",
+    "saved": "Spend cap saved",
+    "removed": "Spend cap removed",
+    "loadError": "Could not load the project spend cap.",
+    "resets": "Resets {{date}}"
   }
 }

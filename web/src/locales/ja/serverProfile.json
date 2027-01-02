@@ -1,11 +1,11 @@
 {
-  "title": "この設定を他のサーバーに適用",
-  "subtitle": "ラベル、しきい値、容量制限、パッチ前バックアップ。適用するまで変更されません。",
-  "choose": "サーバーを選択",
-  "preview": "プレビュー",
-  "apply": "適用",
-  "close": "閉じる",
-  "applied": "適用済み",
-  "same": "すでに同じです。",
-  "skipped": "スキップ"
+  "title": "Apply these settings to other servers",
+  "subtitle": "Labels, thresholds, capacity limits and backup before patching. Nothing changes until you apply.",
+  "choose": "Choose servers",
+  "preview": "Preview",
+  "apply": "Apply",
+  "close": "Close",
+  "applied": "applied",
+  "same": "Already the same.",
+  "skipped": "skipped"
 }

@@ -47,9 +47,9 @@
     "close": "Close",
     "fewer": "Show fewer",
     "warning": "Not captured: {{message}}",
+    "putBack": "Put {{name}} back to before this change",
     "more_one": "Show {{count}} more",
-    "more_other": "Show {{count}} more",
-    "putBack": "Put {{name}} back to before this change"
+    "more_other": "Show {{count}} more"
   },
   "restore": {
     "undone": "Brought back from recently deleted: {{names}}",

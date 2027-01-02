@@ -1,24 +1,24 @@
 {
   "report": {
-    "download": "Baixar relatório"
+    "download": "Download report"
   },
   "schema": {
-    "markdown": "Exportar Markdown",
-    "mermaid": "Exportar Mermaid"
+    "markdown": "Export Markdown",
+    "mermaid": "Export Mermaid"
   },
   "estimate": {
-    "unknown": "Tempo de restauração: desconhecido, não há restauração anterior deste banco de dados",
-    "seconds": "Restaurações anteriores levaram cerca de {{value}} s (mediana de {{samples}})",
-    "minutes": "Restaurações anteriores levaram cerca de {{value}} min (mediana de {{samples}})"
+    "unknown": "Restore time: unknown, no past restore of this database",
+    "seconds": "Past restores took about {{value}} s (median of {{samples}})",
+    "minutes": "Past restores took about {{value}} min (median of {{samples}})"
   },
   "days": {
-    "title": "Backups dos últimos 30 dias",
+    "title": "Backups, last 30 days",
     "state": {
-      "succeeded": "Concluído",
-      "mixed": "Algumas falhas",
-      "failed": "Somente falhas",
-      "running": "Em execução",
-      "none": "Sem execução"
+      "succeeded": "Succeeded",
+      "mixed": "Some failed",
+      "failed": "Failed only",
+      "running": "Running",
+      "none": "No run"
     }
   }
 }

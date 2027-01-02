@@ -1,12 +1,12 @@
 {
-  "healthy": "正常",
-  "expiringSoon": "まもなく期限切れ",
-  "expired": "期限切れ",
-  "renewalStalled": "更新が停滞",
-  "stalledHint": "更新が停滞しているようです。この証明書は期限切れか、数時間更新されないまま期限が迫っています。ドメインがこのサーバーを指していること、ポート 80 と 443 に到達できることを確認してから、Ingress のログを確認してください。",
-  "stalledHintCa": "{{hint}} 認証局の応答: {{reason}}",
-  "expiredToday": "今日期限切れ",
-  "expiresToday": "今日期限切れになります",
-  "expiredAgo_other": "{{count}} 日前に期限切れ",
-  "expiresIn_other": "あと {{count}} 日で期限切れ"
+  "healthy": "Healthy",
+  "expiringSoon": "Expiring soon",
+  "expired": "Expired",
+  "renewalStalled": "Renewal stalled",
+  "stalledHint": "Renewal appears stalled: this certificate is expired, or has been expiring with no renewal for hours. Check that the domain resolves to this server and that ports 80 and 443 are reachable, then look at the ingress logs.",
+  "stalledHintCa": "{{hint}} The certificate authority said: {{reason}}",
+  "expiredToday": "expired today",
+  "expiresToday": "expires today",
+  "expiredAgo_other": "expired {{count}} days ago",
+  "expiresIn_other": "expires in {{count}} days"
 }

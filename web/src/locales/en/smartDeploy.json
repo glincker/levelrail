@@ -14,8 +14,6 @@
     "loading": "Loading commits",
     "useImage": "Deploy an image instead",
     "statusUpToDate": "Up to date, {{sha}} is live",
-    "statusAhead_one": "{{count}} commit ahead of what is live",
-    "statusAhead_other": "{{count}} commits ahead of what is live",
     "statusAheadUnknown": "Newer than what is live, or live from another branch",
     "statusNeverDeployed": "No deploy of this source recorded yet",
     "recent": "Recent commits",
@@ -69,7 +67,9 @@
       "approval": "Deploy is waiting for approval.",
       "failed": "Could not start the deploy."
     },
-    "viewLogs": "View build logs"
+    "viewLogs": "View build logs",
+    "statusAhead_one": "{{count}} commit ahead of what is live",
+    "statusAhead_other": "{{count}} commits ahead of what is live"
   },
   "suggestions": {
     "title": "Suggestions",

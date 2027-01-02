@@ -1,46 +1,46 @@
 {
-  "title": "Uso del disco en el tiempo",
+  "title": "Disk use over time",
   "range": {
-    "label": "Rango",
-    "days": "{{count}} d"
+    "label": "Range",
+    "days": "{{count}}d"
   },
   "chart": {
-    "label": "Espacio de disco usado en los últimos {{days}} días. Usa las flechas para leer cada día."
+    "label": "Used disk space over the last {{days}} days. Use the arrow keys to read each day."
   },
   "tooltip": {
-    "used": "Usado",
-    "free": "Libre",
-    "images": "Imágenes",
-    "containers": "Contenedores",
-    "volumes": "Volúmenes",
-    "buildCache": "Caché de compilación"
+    "used": "Used",
+    "free": "Free",
+    "images": "Images",
+    "containers": "Containers",
+    "volumes": "Volumes",
+    "buildCache": "Build cache"
   },
   "forecast": {
-    "record_one": "{{within}} de {{count}} previsión anterior a {{days}} días se cumplió.",
-    "record_other": "{{within}} de {{count}} previsiones anteriores a {{days}} días se cumplieron.",
-    "range_one": "Lleno en {{soonest}} a {{count}} día al ritmo actual",
-    "range_other": "Lleno en {{soonest}} a {{count}} días al ritmo actual",
-    "atLeast_one": "Lleno en {{count}} día o más al ritmo actual",
-    "atLeast_other": "Lleno en {{count}} días o más al ritmo actual",
-    "full_one": "Lleno en unos {{count}} día al ritmo actual",
-    "full_other": "Lleno en unos {{count}} días al ritmo actual",
-    "needsDays": "La fecha de llenado aparece tras {{count}} días de datos.",
-    "flat": "El uso es estable o baja, así que no hay fecha de llenado.",
-    "legend": "Proyección"
+    "needsDays": "The fill date appears after {{count}} days of data.",
+    "flat": "Usage is flat or shrinking, so there is no fill date.",
+    "legend": "Projected",
+    "record_one": "{{within}} of {{count}} past {{days}}-day forecast held.",
+    "record_other": "{{within}} of {{count}} past {{days}}-day forecasts held.",
+    "range_one": "Full in {{soonest}} to {{count}} day at the current rate",
+    "range_other": "Full in {{soonest}} to {{count}} days at the current rate",
+    "atLeast_one": "Full in {{count}} day or later at the current rate",
+    "atLeast_other": "Full in {{count}} days or later at the current rate",
+    "full_one": "Full in about {{count}} day at the current rate",
+    "full_other": "Full in about {{count}} days at the current rate"
   },
   "legend": {
-    "used": "Usado"
+    "used": "Used"
   },
   "grew": {
-    "line": "Lo que más creció: {{category}}, {{amount}} más desde el {{date}}.",
-    "cleanup": "Revisar limpieza",
-    "volumes": "Los volúmenes guardan datos de las apps, revise qué escriben sus apps."
+    "line": "Grew most: {{category}}, up {{amount}} since {{date}}.",
+    "cleanup": "Review cleanup",
+    "volumes": "Volumes hold app data, so check what your apps write."
   },
   "states": {
-    "loading": "Cargando el historial del disco",
-    "collecting": "Recopilando datos, la primera tendencia aparece tras dos días.",
-    "unavailable": "Este servidor no guarda el historial del disco, así que no hay tendencia que mostrar.",
-    "error": "No se pudo cargar el historial del disco.",
-    "retry": "Reintentar"
+    "loading": "Loading disk history",
+    "collecting": "Collecting data, the first trend appears after two days.",
+    "unavailable": "Disk history is not stored on this server, so there is no trend to show.",
+    "error": "Disk history could not be loaded.",
+    "retry": "Try again"
   }
 }

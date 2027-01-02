@@ -1,58 +1,58 @@
 {
   "badge": {
-    "ok": "Válido",
-    "soon": "Expira em breve",
-    "expired": "Expirado"
+    "ok": "Valid",
+    "soon": "Expires soon",
+    "expired": "Expired"
   },
   "left": {
-    "days_one": "em {{count}} dia",
-    "days_other": "em {{count}} dias",
-    "hours_one": "em {{count}} hora",
-    "hours_other": "em {{count}} horas"
+    "days_one": "in {{count}} day",
+    "days_other": "in {{count}} days",
+    "hours_one": "in {{count}} hour",
+    "hours_other": "in {{count}} hours"
   },
-  "revokesIn_one": "Revogado em {{count}} hora",
-  "revokesIn_other": "Revogado em {{count}} horas",
-  "policy": "Lembretes {{windows}} dias antes de expirar. Um token rotacionado continua funcionando por {{grace}}.",
+  "policy": "Reminders {{windows}} days before expiry. A rotated token keeps working for {{grace}}.",
   "ability": {
-    "read": "Leitura",
-    "readSensitive": "Leitura sensível",
-    "write": "Escrita",
-    "writeSensitive": "Escrita sensível",
+    "read": "Read",
+    "readSensitive": "Read sensitive",
+    "write": "Write",
+    "writeSensitive": "Write sensitive",
     "deploy": "Deploy",
     "root": "Root",
-    "signInApprove": "Aprovar logins",
-    "secretsReveal": "Revelar segredos"
+    "signInApprove": "Approve sign-ins",
+    "secretsReveal": "Reveal secrets"
   },
   "revoke": {
-    "lastUsedFrom": "Último uso em {{time}} a partir de {{ip}}. O que fez essa requisição vai parar de funcionar.",
-    "lastUsed": "Último uso em {{time}}. O que fez essa requisição vai parar de funcionar.",
-    "neverUsed": "Nenhum uso deste token foi registrado."
+    "lastUsedFrom": "Last used {{time}} from {{ip}}. Whatever made that request will stop working.",
+    "lastUsed": "Last used {{time}}. Whatever made that request will stop working.",
+    "neverUsed": "No use of this token has been recorded."
   },
   "rotate": {
-    "platformTooltip": "Tokens de plataforma se rotacionam sozinhos e não podem ser rotacionados aqui.",
-    "title": "Rotacionar {{name}}?",
-    "body": "Um novo token é criado com o mesmo nome, permissões e escopo, e um novo prazo de vida.",
-    "grace": "O token antigo continua funcionando por {{grace}} para você trocar os clientes, depois é revogado.",
-    "noGrace": "O token antigo é revogado imediatamente.",
-    "cli": "Em um terminal:",
-    "cancel": "Cancelar",
-    "confirm": "Rotacionar token",
-    "pending": "Rotacionando...",
-    "doneTitle": "Novo token para {{name}}",
-    "doneBody": "Atualize tudo que usa o token antigo com este segredo.",
-    "warning": "Copie este token agora. Ele é mostrado uma vez e não pode ser recuperado depois.",
-    "secretLabel": "Segredo do novo token",
-    "copy": "Copiar",
-    "copied": "Copiado",
-    "oldUntil": "O token antigo funciona até {{time}}.",
-    "oldRevoked": "O token antigo foi revogado imediatamente.",
-    "done": "Concluir",
+    "platformTooltip": "Platform tokens rotate themselves and cannot be rotated here.",
+    "title": "Rotate {{name}}?",
+    "body": "A new token is created with the same name, abilities and scope, and a fresh lifetime.",
+    "grace": "The old token keeps working for {{grace}} so you can switch callers, then it is revoked.",
+    "noGrace": "The old token is revoked at once.",
+    "cli": "From a terminal:",
+    "cancel": "Cancel",
+    "confirm": "Rotate token",
+    "pending": "Rotating...",
+    "doneTitle": "New token for {{name}}",
+    "doneBody": "Update everything that uses the old token with this secret.",
+    "warning": "Copy this token now. It is shown once and cannot be retrieved later.",
+    "secretLabel": "New token secret",
+    "copy": "Copy",
+    "copied": "Copied",
+    "oldUntil": "The old token works until {{time}}.",
+    "oldRevoked": "The old token was revoked at once.",
+    "done": "Done",
     "errors": {
-      "forbidden": "Tokens de plataforma se rotacionam sozinhos e não podem ser rotacionados aqui.",
-      "conflict": "Este token já está revogado, não há o que rotacionar. A lista foi atualizada.",
-      "notFound": "Este token não existe mais ou pertence a outra pessoa.",
-      "network": "Não foi possível alcançar o servidor. Nada foi rotacionado, tente de novo.",
-      "generic": "A rotação falhou: {{message}}"
+      "forbidden": "Platform tokens rotate themselves and cannot be rotated here.",
+      "conflict": "This token is already revoked, so there is nothing to rotate. The list was refreshed.",
+      "notFound": "This token no longer exists or belongs to someone else.",
+      "network": "Could not reach the server. Nothing was rotated, try again.",
+      "generic": "Rotation failed: {{message}}"
     }
-  }
+  },
+  "revokesIn_one": "Revokes in {{count}} hour",
+  "revokesIn_other": "Revokes in {{count}} hours"
 }

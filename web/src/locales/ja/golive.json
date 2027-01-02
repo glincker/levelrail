@@ -1,67 +1,67 @@
 {
-  "title": "公開",
-  "pageTitle": "公開: {{name}}",
-  "intro": "稼働中のアプリから、あなたのドメインでのhttps公開までを1つのチェックリストにまとめました。各ステップで、検出した内容と次にやることが1つ表示されます。",
-  "domainLabel": "ドメイン",
-  "noDomain": "ドメインはまだありません。最初のステップはドメインなしでも進められます。",
-  "loading": "設定を確認中",
-  "loadFailed": "チェックリストを読み込めませんでした: {{message}}",
-  "retry": "再試行",
-  "recheck": "再確認",
-  "openSite": "{{url}}を開く",
+  "title": "Go live",
+  "pageTitle": "Go live: {{name}}",
+  "intro": "One checklist from your running app to https on your domain. Each step shows what was found and the one thing to do next.",
+  "domainLabel": "Domain",
+  "noDomain": "No domain yet. The first steps work without one.",
+  "loading": "Checking your setup",
+  "loadFailed": "The checklist could not be loaded: {{message}}",
+  "retry": "Retry",
+  "recheck": "Check again",
+  "openSite": "Open {{url}}",
   "state": {
-    "not_live": "未公開",
-    "waiting_dns": "DNS待ち",
-    "waiting_certificate": "証明書待ち",
-    "live": "公開中",
-    "needs_attention": "要対応"
+    "not_live": "Not live",
+    "waiting_dns": "Waiting for DNS",
+    "waiting_certificate": "Waiting for certificate",
+    "live": "Live",
+    "needs_attention": "Needs attention"
   },
   "status": {
-    "ok": "完了",
-    "warn": "警告",
-    "fail": "要対応",
-    "pending": "待機中",
-    "unknown": "不明"
+    "ok": "Done",
+    "warn": "Warning",
+    "fail": "Needs action",
+    "pending": "Waiting",
+    "unknown": "Unknown"
   },
   "announce": "{{title}}: {{status}}",
-  "nextCheck": "次回の確認 {{time}}",
-  "copy": "コピー",
-  "copied": "コピーしました",
-  "copyValue": "{{label}}をコピー",
-  "blocked": "まだ利用できません: {{reason}}",
-  "actionFailed": "操作に失敗しました: {{message}}",
+  "nextCheck": "Next check {{time}}",
+  "copy": "Copy",
+  "copied": "Copied",
+  "copyValue": "Copy {{label}}",
+  "blocked": "Not available yet: {{reason}}",
+  "actionFailed": "The action failed: {{message}}",
   "scope": {
-    "control_plane_host": "このサーバーから確認しています。より広いインターネットから到達できることは証明できません。Let's Encryptの証明書がその証明になります。Let's Encryptが外部からドメインを検証したためです。"
+    "control_plane_host": "Checked from this server. It cannot prove the wider internet can reach it. A Let's Encrypt certificate is that proof, because Let's Encrypt validated the domain from outside."
   },
-  "records": "作成するレコード",
+  "records": "Records to create",
   "provider": {
-    "title": "{{name}}のファイアウォール手順",
-    "ports": "次のインバウンドポートを開放してください",
-    "docs": "{{name}}のガイドを開く",
-    "portRule": "{{source}}から{{port}}/{{protocol}}"
+    "title": "{{name}} firewall steps",
+    "ports": "Open these inbound ports",
+    "docs": "Open the {{name}} guide",
+    "portRule": "{{port}}/{{protocol}} from {{source}}"
   },
   "fix": {
-    "title": "80番と443番ポートを開放しますか?",
-    "description": "ホストのファイアウォールを変更します。開放するのはこれらのポートだけで、ほかのルールには触れません。無効のファイアウォールは無効のままです。",
-    "willRun": "実行するコマンド: {{command}}",
-    "undo": "元に戻すコマンド: {{command}}",
-    "notPersistent": "ファイアウォールのルールを保存しない限り、再起動するとこのルールは失われます。",
-    "confirm": "ポートを開放",
-    "pending": "開放中",
-    "refused": "自動では実行できません: {{reason}}"
+    "title": "Open ports 80 and 443?",
+    "description": "This changes the host firewall. Only these ports are opened, no other rule is touched, and a disabled firewall stays disabled.",
+    "willRun": "Will run: {{command}}",
+    "undo": "Undo with: {{command}}",
+    "notPersistent": "The rule is lost on reboot unless you save your firewall rules.",
+    "confirm": "Open ports",
+    "pending": "Opening",
+    "refused": "Not automatic: {{reason}}"
   },
   "timeline": {
-    "title": "アクティビティ",
-    "empty": "まだ何も起きていません。",
-    "scheduled": "予定済み"
+    "title": "Activity",
+    "empty": "Nothing has happened yet.",
+    "scheduled": "Scheduled"
   },
   "badge": {
-    "link": "{{domain}}の公開チェックリストを開く"
+    "link": "Open the go live checklist for {{domain}}"
   },
   "cta": {
-    "title": "アプリが稼働中です。あなたのドメインで公開しましょう",
-    "body": "ドメインを向けるだけで証明書が自動で発行され、各ステップの状況をリアルタイムで確認できます。",
-    "button": "公開する"
+    "title": "Your app is running: make it live on your domain",
+    "body": "Point a domain at it and get an automatic certificate, with live status at every step.",
+    "button": "Go live"
   },
-  "diagnoseLink": "公開チェックリストを開く"
+  "diagnoseLink": "Open the go live checklist"
 }

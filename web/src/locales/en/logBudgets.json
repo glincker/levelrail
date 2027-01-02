@@ -33,8 +33,6 @@
   "budgetField": "Log budget (MiB)",
   "overBudget": "Over budget: the oldest lines are trimmed on the hourly sweep.",
   "trimNow": "Trim now",
-  "trimDone_one": "Trimmed {{count}} line",
-  "trimDone_other": "Trimmed {{count}} lines",
   "trimStillOver": "Still over budget, trim again to keep draining.",
   "trimFailed": "Could not trim the logs",
   "bytes": {
@@ -53,5 +51,7 @@
   "trimConfirmBody": "Deletes the oldest stored log lines of this app until it is back under its budget. Newer lines and other apps are kept. This cannot be undone.",
   "trimConfirm": "Trim logs",
   "trimPending": "Trimming",
-  "trimFreed": "Freed {{size}}"
+  "trimFreed": "Freed {{size}}",
+  "trimDone_one": "Trimmed {{count}} line",
+  "trimDone_other": "Trimmed {{count}} lines"
 }

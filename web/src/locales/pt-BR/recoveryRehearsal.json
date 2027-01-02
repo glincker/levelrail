@@ -1,81 +1,81 @@
 {
-  "title": "Ensaio de recuperação",
-  "description": "Uma execução cronometrada que mostra se este servidor pode ser recuperado e quanto tempo leva. Nunca toca nos dados reais nem nos apps em execução.",
-  "run": "Iniciar um ensaio",
-  "runAgain": "Executar de novo",
-  "starting": "Iniciando...",
-  "rootOnly": "Só um usuário root pode iniciar um ensaio.",
-  "notConfigured": "Configure primeiro um destino de backup e um destinatário.",
-  "openFromReport": "Ensaiar uma recuperação",
-  "loadFailed": "Não foi possível carregar o ensaio: {{message}}",
-  "retry": "Tentar de novo",
-  "started": "Ensaio iniciado.",
-  "alreadyRunning": "Já há um ensaio em andamento.",
+  "title": "Recovery rehearsal",
+  "description": "One timed run that answers whether this server can be recovered and how long it takes. It never touches live data or running apps.",
+  "run": "Run a rehearsal",
+  "runAgain": "Run again",
+  "starting": "Starting...",
+  "rootOnly": "Only a root user can start a rehearsal.",
+  "notConfigured": "Set up a backup destination and a recipient first.",
+  "openFromReport": "Rehearse a recovery",
+  "loadFailed": "The rehearsal could not be loaded: {{message}}",
+  "retry": "Try again",
+  "started": "Rehearsal started.",
+  "alreadyRunning": "A rehearsal is already running.",
   "confirm": {
-    "title": "Iniciar um ensaio de recuperação?",
-    "download": "Baixa o backup completo mais recente para um espaço temporário.",
-    "downloadSize": "Baixa o backup completo mais recente ({{size}}) para um espaço temporário.",
-    "safe": "Os dados reais e os apps em execução não são tocados. A cópia temporária é apagada no final.",
-    "time": "Pode levar vários minutos. Você pode sair desta página."
+    "title": "Run a recovery rehearsal?",
+    "download": "It downloads the newest full backup into scratch space.",
+    "downloadSize": "It downloads the newest full backup ({{size}}) into scratch space.",
+    "safe": "Live data and running apps are not touched. The scratch copy is deleted afterwards.",
+    "time": "It can take several minutes. You can leave this page."
   },
-  "never": "Nenhum ensaio foi executado ainda.",
-  "running": "Ensaio em andamento, iniciado {{when}}.",
-  "runningStep": "Agora: {{step}}",
-  "interruptedTitle": "O último ensaio foi interrompido",
-  "interruptedBody": "O plano de controle parou durante a execução, por isso não há resultado. A próxima inicialização apaga qualquer cópia temporária que tenha sobrado. Nada é repetido sozinho.",
-  "lastRun": "Última execução concluída {{when}}",
+  "never": "No rehearsal has run yet.",
+  "running": "Rehearsal running, started {{when}}.",
+  "runningStep": "Now: {{step}}",
+  "interruptedTitle": "The last rehearsal was interrupted",
+  "interruptedBody": "The control plane stopped during this run, so it has no result. The next start deletes any scratch copy it left. Nothing runs again on its own.",
+  "lastRun": "Last finished run {{when}}",
   "state": {
-    "passed": "Aprovado",
-    "failed": "Falhou",
-    "running": "Em andamento",
-    "interrupted": "Interrompido"
+    "passed": "Passed",
+    "failed": "Failed",
+    "running": "Running",
+    "interrupted": "Interrupted"
   },
   "stepState": {
-    "pass": "Aprovado",
-    "partial": "Verificado em parte",
-    "fail": "Falhou",
-    "skipped": "Não verificado",
-    "running": "Em andamento"
+    "pass": "Passed",
+    "partial": "Partly checked",
+    "fail": "Failed",
+    "skipped": "Not checked",
+    "running": "Running"
   },
   "step": {
-    "preflight": "Encontrar um backup e conferir a chave",
-    "restore_drill": "Restaurar o backup mais recente",
-    "rehydrate_plan": "Conferir bancos de dados e volumes"
+    "preflight": "Find a backup and check the key",
+    "restore_drill": "Restore the newest backup",
+    "rehydrate_plan": "Check databases and volumes"
   },
   "reason": {
-    "not_configured": "Nenhum destino de backup está configurado.",
-    "no_backup": "Ainda não há um backup completo no destino.",
-    "backup_damaged": "O backup mais recente não corresponde ao manifesto.",
-    "newer_schema": "O backup foi feito por uma versão mais nova que esta.",
-    "drill_key_missing": "Só a soma de verificação foi conferida. Sem uma chave de teste o backup não pode ser aberto.",
-    "drill_key_wrong": "A chave de teste não abre o backup mais recente.",
-    "resources_blocked": "Alguns bancos de dados ou volumes não têm um backup utilizável.",
-    "busy": "Um teste de restauração já estava em andamento.",
-    "timed_out": "O tempo da etapa acabou.",
-    "unsupported": "Esta verificação não está disponível aqui.",
-    "could_not_run": "A etapa não pôde ser executada. A causa está no log do plano de controle."
+    "not_configured": "No backup destination is set up.",
+    "no_backup": "There is no complete backup at the destination yet.",
+    "backup_damaged": "The newest backup does not match its manifest.",
+    "newer_schema": "The backup was made by a newer version than this one.",
+    "drill_key_missing": "Only the checksum was verified. Without a drill key the backup cannot be opened.",
+    "drill_key_wrong": "The drill key does not open the newest backup.",
+    "resources_blocked": "Some databases or volumes have no usable backup.",
+    "busy": "A restore drill was already running.",
+    "timed_out": "The step ran out of time.",
+    "unsupported": "This check is not available here.",
+    "could_not_run": "The step could not run. The control plane log has the cause."
   },
   "fix": {
-    "destination": "Configurar o destino",
-    "key": "Adicionar a chave de teste",
-    "backup": "Fazer backup agora",
-    "gaps": "Ver o que está sem backup",
-    "update": "Abrir atualizações"
+    "destination": "Set up the destination",
+    "key": "Add the drill key",
+    "backup": "Back up now",
+    "gaps": "Show what is not backed up",
+    "update": "Open updates"
   },
-  "backupStarted": "Backup iniciado.",
+  "backupStarted": "Backup started.",
   "measured": {
-    "rto": "Tempo de recuperação",
-    "rpo": "Janela de perda de dados",
-    "none": "não medida",
-    "target": "meta {{target}}",
-    "noTarget": "sem meta",
-    "met": "Dentro da meta",
-    "missed": "Acima da meta"
+    "rto": "Recovery time",
+    "rpo": "Data loss window",
+    "none": "not measured",
+    "target": "target {{target}}",
+    "noTarget": "no target set",
+    "met": "Within target",
+    "missed": "Over target"
   },
   "history": {
-    "title": "Ensaios anteriores",
-    "chart": "Tempo de recuperação dos últimos ensaios, do mais antigo ao mais recente",
+    "title": "Past rehearsals",
+    "chart": "Recovery time of the last rehearsals, oldest first",
     "bar": "{{when}}: {{time}}, {{state}}",
-    "target": "A linha tracejada é a meta de {{target}}."
+    "target": "The dashed line is the target of {{target}}."
   }
 }

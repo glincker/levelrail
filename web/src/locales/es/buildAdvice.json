@@ -1,78 +1,78 @@
 {
   "stage": {
-    "build": "Compilación",
-    "rollout": "Publicación",
-    "readiness": "Disponibilidad",
-    "healthCheck": "Comprobación de estado",
-    "cutover": "Conmutación",
-    "cleanup": "Limpieza"
+    "build": "Build",
+    "rollout": "Roll out",
+    "readiness": "Readiness",
+    "healthCheck": "Health check",
+    "cutover": "Cutover",
+    "cleanup": "Cleanup"
   },
   "detail": {
-    "prebuilt": "Se usa una imagen ya compilada; no se ejecutó ninguna compilación.",
-    "buildFailed": "La compilación falló antes de que pudiera empezar la publicación.",
-    "notTracked": "No se registra para intentos anteriores: el estado de reconciliación solo refleja el estado actual de la aplicación.",
-    "neverHealthy": "El contenedor nuevo nunca superó la comprobación de estado."
+    "prebuilt": "Using a pre-built image, no build step ran.",
+    "buildFailed": "The build failed before a roll out could start.",
+    "notTracked": "Not tracked for past attempts: reconcile status only reflects the app's current state.",
+    "neverHealthy": "The new container never passed its health check."
   },
   "hints": {
     "npm-registry-auth": {
-      "title": "El registro de paquetes rechazó las credenciales",
-      "hint": "Añade o actualiza el inicio de sesión en Registros de paquetes, en los ajustes de credenciales de registro, y vuelve a desplegar."
+      "title": "Package registry rejected credentials",
+      "hint": "Add or update the login under Package registries in the registry credentials settings, then redeploy."
     },
     "npm-dependency-not-found": {
-      "title": "No se pudo resolver una dependencia",
-      "hint": "Comprueba el nombre y la versión del paquete en package.json y que el registro privado sea accesible."
+      "title": "A dependency could not be resolved",
+      "hint": "Confirm the package name/version in package.json and that any private registry is reachable."
     },
     "pip-dependency-not-found": {
-      "title": "No se pudo resolver una dependencia de Python",
-      "hint": "Comprueba el nombre y la versión fijada del paquete y que la URL del índice sea accesible."
+      "title": "A Python dependency could not be resolved",
+      "hint": "Confirm the package name/version pin and that the configured index URL is reachable."
     },
     "node-heap-oom": {
-      "title": "La compilación se quedó sin memoria",
-      "hint": "El proceso de compilación agotó la memoria disponible. Aumenta la memoria del nodo de compilación o aligera un paso que consuma mucha."
+      "title": "Build ran out of memory",
+      "hint": "The build process exhausted available memory. Increase the build node memory or trim a memory-heavy step."
     },
     "go-runtime-oom": {
-      "title": "La compilación se quedó sin memoria",
-      "hint": "La compilación de Go agotó la memoria disponible. Aumenta la memoria del nodo de compilación."
+      "title": "Build ran out of memory",
+      "hint": "The Go build process exhausted available memory. Increase the build node memory."
     },
     "disk-space": {
-      "title": "El nodo de compilación se quedó sin espacio en disco",
-      "hint": "Libera espacio en el nodo de compilación o reduce el tamaño de la caché o el contexto."
+      "title": "Build node ran out of disk space",
+      "hint": "Free disk space on the build node, or reduce build cache/context size."
     },
     "registry-auth": {
-      "title": "El registro de contenedores rechazó las credenciales",
-      "hint": "Revisa la credencial de registro de esta aplicación y que su token tenga acceso de lectura (y de escritura para subir)."
+      "title": "Container registry rejected credentials",
+      "hint": "Check the registry credential attached to this app and that its token has pull (and, for pushes, write) access."
     },
     "image-not-found": {
-      "title": "Imagen o etiqueta no encontrada",
-      "hint": "Comprueba que el nombre y la etiqueta de la imagen existen en el registro (errata en una línea FROM o etiqueta nunca subida)."
+      "title": "Image or tag not found",
+      "hint": "Confirm the image name and tag exist in the registry (a typo in a FROM line or a tag that was never pushed)."
     },
     "dockerfile-path": {
-      "title": "No se encontró el Dockerfile o el contexto de compilación",
-      "hint": "Revisa la ruta del Dockerfile y el directorio de contexto en app.yaml (rutas relativas a la raíz del repositorio)."
+      "title": "Dockerfile or build context not found",
+      "hint": "Check the Dockerfile path and build context directory in app.yaml (paths are relative to the repo root)."
     },
     "oom-killed": {
-      "title": "El contenedor se cerró por quedarse sin memoria",
-      "hint": "Sube el límite de memoria en app.yaml (resources.memory) o reduce el consumo del proceso al arrancar."
+      "title": "Container was killed for running out of memory",
+      "hint": "Raise the memory limit in app.yaml (resources.memory) or reduce the process memory use at startup."
     },
     "missing-env-var": {
-      "title": "Falta una variable de entorno obligatoria",
-      "hint": "Añade la variable en la página Environment (o márcala como obligatoria en app.yaml) y vuelve a desplegar."
+      "title": "A required environment variable is missing",
+      "hint": "Add the variable on the Environment page (or mark it required in app.yaml), then redeploy."
     },
     "port-mismatch": {
-      "title": "El puerto no coincide",
-      "hint": "Asegúrate de que la aplicación escucha en el puerto declarado en app.yaml (en 0.0.0.0, no en 127.0.0.1) y que nada más lo ocupa."
+      "title": "Port mismatch",
+      "hint": "Make sure the app listens on the port declared in app.yaml (and on 0.0.0.0, not 127.0.0.1), and that nothing else binds it."
     },
     "health-check-timeout": {
-      "title": "La comprobación de estado nunca pasó",
-      "hint": "Comprueba que la ruta de disponibilidad devuelve 2xx pronto tras arrancar y sube el tiempo de espera si arranca despacio."
+      "title": "Health check never passed",
+      "hint": "Check that the readiness path returns 2xx quickly after start, and raise the timeout if the app boots slowly."
     },
     "dependency-install": {
-      "title": "Falló la instalación de dependencias",
-      "hint": "Revisa el lockfile y las versiones y que el nodo de compilación llegue al registro de paquetes."
+      "title": "Dependency install failed",
+      "hint": "Check the lockfile and package versions, and that the build node can reach the package registry."
     },
     "permission-denied": {
-      "title": "Un paso de compilación tuvo un error de permisos",
-      "hint": "Revisa el propietario y los permisos de los archivos y las instrucciones USER del Dockerfile."
+      "title": "A build step hit a permission error",
+      "hint": "Check file ownership/permissions and any USER instruction in the Dockerfile."
     }
   }
 }

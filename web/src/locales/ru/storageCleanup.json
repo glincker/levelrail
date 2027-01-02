@@ -1,69 +1,69 @@
 {
-  "title": "План очистки",
-  "description": "Посмотрите, что удалит Levelrail, и примените только выбранное.",
+  "title": "Cleanup plan",
+  "description": "Review what Levelrail would remove, then apply only what you pick.",
   "tabs": {
-    "label": "Разделы очистки",
-    "plan": "План",
-    "history": "История"
+    "label": "Cleanup sections",
+    "plan": "Plan",
+    "history": "History"
   },
   "stages": {
-    "containers": "Контейнеры",
-    "images": "Образы",
-    "build_cache": "Кэш сборки",
-    "volumes": "Тома",
-    "deploy_attempts": "Попытки деплоя",
-    "api_tokens": "API-токены"
+    "containers": "Containers",
+    "images": "Images",
+    "build_cache": "Build cache",
+    "volumes": "Volumes",
+    "deploy_attempts": "Deploy attempts",
+    "api_tokens": "API tokens"
   },
-  "wholeStage": "Очищается целиком: либо весь этап, либо ничего.",
-  "selectStage": "Выбрать всё: {{stage}}",
-  "selectRow": "Выбрать: {{name}}",
+  "wholeStage": "Cleaned together, all of this stage or none.",
+  "selectStage": "Select all of {{stage}}",
+  "selectRow": "Select {{name}}",
   "locked": {
-    "database": "Данные баз данных никогда не удаляются автоматически.",
-    "kept": "Пока сохраняется.",
-    "label": "Заблокировано"
+    "database": "Database data is never removed automatically.",
+    "kept": "Kept for now.",
+    "label": "Locked"
   },
-  "stageNote": "Не выполнено: {{reason}}",
-  "loading": "Проверяем, что можно удалить",
-  "empty": "Удалять нечего.",
-  "error": "Не удалось загрузить план очистки.",
-  "retry": "Повторить",
-  "selected": "Выбрано {{size}} в элементах: {{count}}",
-  "none": "Ничего не выбрано",
-  "preview": "Превью",
-  "previewing": "Строим превью",
-  "apply": "Применить",
-  "applying": "Применяем",
+  "stageNote": "Not run: {{reason}}",
+  "loading": "Checking what can be removed",
+  "empty": "Nothing needs removing.",
+  "error": "Could not load the cleanup plan.",
+  "retry": "Try again",
+  "selected": "{{size}} selected in {{count}} items",
+  "none": "Nothing selected",
+  "preview": "Preview",
+  "previewing": "Previewing",
+  "apply": "Apply",
+  "applying": "Applying",
   "confirm": {
-    "line": "Удалить {{size}} в элементах ({{count}}) сейчас? Удалённые данные восстановить нельзя.",
-    "yes": "Да, удалить",
-    "cancel": "Отмена"
+    "line": "Remove {{size}} in {{count}} items now? Deleted data cannot be restored.",
+    "yes": "Yes, delete",
+    "cancel": "Cancel"
   },
   "result": {
-    "previewed": "Превью: будет освобождено {{size}}.",
-    "applied": "Готово: освобождено {{size}}.",
-    "ignoredTitle": "Не затронуто",
+    "previewed": "Preview: {{size}} would be reclaimed.",
+    "applied": "Done: {{size}} reclaimed.",
+    "ignoredTitle": "Not touched",
     "ignoredRow": "{{name}} ({{stage}}): {{reason}}",
-    "failed": "Запуск завершился ошибкой: {{error}}"
+    "failed": "The run reported an error: {{error}}"
   },
   "history": {
-    "loading": "Загружаем прошлые запуски",
-    "empty": "Запусков очистки пока не было.",
-    "error": "Не удалось загрузить историю очистки.",
-    "time": "Время",
-    "by": "Запустил",
-    "reclaimed": "Освобождено",
-    "mode": "Режим",
-    "dryRun": "Пробный запуск",
-    "applied": "Применено",
+    "loading": "Loading past runs",
+    "empty": "No cleanup runs yet.",
+    "error": "Could not load cleanup history.",
+    "time": "Time",
+    "by": "Started by",
+    "reclaimed": "Reclaimed",
+    "mode": "Mode",
+    "dryRun": "Dry run",
+    "applied": "Applied",
     "trigger": {
-      "scheduled": "По расписанию",
-      "manual": "Вручную",
-      "disk_fix": "Исправление диска"
+      "scheduled": "Scheduled",
+      "manual": "Manual",
+      "disk_fix": "Disk fix"
     },
     "kind": {
-      "user": "пользователь",
-      "api_token": "API-токен",
-      "schedule": "расписание"
+      "user": "user",
+      "api_token": "API token",
+      "schedule": "schedule"
     }
   }
 }

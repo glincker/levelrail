@@ -1,37 +1,37 @@
 {
   "gallery": {
-    "title": "バックアップの保存先を選んでください"
+    "title": "Where should backups be stored?"
   },
-  "local": "ローカルディスク",
-  "cancel": "キャンセル",
-  "continue": "続行",
-  "testing": "接続をテストしています",
-  "testOk": "接続できました。この認証情報でバケットにアクセスできます。",
-  "testFailed": "接続テストに失敗しました: {{error}}",
-  "testAgain": "再テスト",
-  "removeAndEdit": "削除して編集",
+  "local": "Local disk",
+  "cancel": "Cancel",
+  "continue": "Continue",
+  "testing": "Testing the connection",
+  "testOk": "Connected. The bucket is reachable with these credentials.",
+  "testFailed": "The connection test failed: {{error}}",
+  "testAgain": "Test again",
+  "removeAndEdit": "Remove and edit",
   "fields": {
-    "name": "名前",
-    "accountId": "アカウントID",
-    "region": "リージョン",
-    "endpoint": "エンドポイント",
-    "bucket": "バケット",
-    "path": "パス",
-    "accessKey": "アクセスキーID",
-    "secret": "シークレットアクセスキー"
+    "name": "Name",
+    "accountId": "Account ID",
+    "region": "Region",
+    "endpoint": "Endpoint",
+    "bucket": "Bucket",
+    "path": "Path",
+    "accessKey": "Access key ID",
+    "secret": "Secret access key"
   },
-  "secretNote": "暗号化して保存され、表示は一度だけです。このバケットに限定したキーを使ってください。",
-  "back": "戻る",
-  "creating": "作成中",
-  "createAndTest": "作成してテスト",
+  "secretNote": "Stored encrypted, shown once. Use a key limited to this bucket.",
+  "back": "Back",
+  "creating": "Creating",
+  "createAndTest": "Create and test",
   "pause": {
-    "pause": "スケジュールを一時停止",
-    "resume": "スケジュールを再開",
-    "warning": "このスケジュールは一時停止中です。再開するまでバックアップは実行されません。",
-    "confirmTitle": "このバックアップスケジュールを一時停止しますか？",
-    "confirmBody": "一時停止中はバックアップが実行されません。スケジュール、保存先、保持設定はそのまま残ります。",
-    "pausedToast": "バックアップスケジュールを一時停止しました。",
-    "resumedToast": "バックアップスケジュールを再開しました。",
-    "failed": "バックアップスケジュールを変更できませんでした。"
+    "pause": "Pause schedule",
+    "resume": "Resume schedule",
+    "warning": "This schedule is paused. No backups run until you resume it.",
+    "confirmTitle": "Pause this backup schedule?",
+    "confirmBody": "No backups run while it is paused. The schedule, target and retention are kept.",
+    "pausedToast": "Backup schedule paused.",
+    "resumedToast": "Backup schedule resumed.",
+    "failed": "Could not change the backup schedule."
   }
 }

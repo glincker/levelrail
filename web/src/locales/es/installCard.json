@@ -1,10 +1,10 @@
 {
-  "title": "Añadir a la pantalla de inicio",
-  "install": "Instale el panel como aplicación para acceder con un toque desde su teléfono.",
-  "installButton": "Añadir a la pantalla de inicio",
-  "iosSteps": "En Safari, toque el botón Compartir y luego elija Añadir a pantalla de inicio.",
-  "pushTitle": "Activar notificaciones",
-  "pushHint": "Reciba avisos de despliegue y alertas en este teléfono, incluso con el panel cerrado.",
-  "menuInstall": "Instalar app",
-  "dismiss": "Ahora no"
+  "title": "Add to home screen",
+  "install": "Install the dashboard as an app for one tap access from your phone.",
+  "installButton": "Add to home screen",
+  "iosSteps": "In Safari, tap the Share button, then choose Add to Home Screen.",
+  "pushTitle": "Turn on notifications",
+  "pushHint": "Get deploy and alert notices on this phone, even when the dashboard is closed.",
+  "menuInstall": "Install app",
+  "dismiss": "Not now"
 }

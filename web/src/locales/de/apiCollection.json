@@ -1,8 +1,8 @@
 {
-  "menu": "API-Sammlung herunterladen",
-  "done_one": "Sammlung mit {{count}} Anfrage heruntergeladen",
-  "done_other": "Sammlung mit {{count}} Anfragen heruntergeladen",
-  "hint": "Sie enthält weder Token noch Beispielwerte. Zugangsdaten in Ihrem API-Client eintragen.",
-  "truncated": "Das gespeicherte API-Dokument wurde gekürzt, daher fehlen einige Operationen.",
-  "failed": "API-Sammlung konnte nicht heruntergeladen werden"
+  "menu": "Download API collection",
+  "hint": "It holds no token or example values. Set credentials in your API client.",
+  "truncated": "The stored API document was cut off, so some operations are missing.",
+  "failed": "Could not download the API collection",
+  "done_one": "Collection downloaded with {{count}} request",
+  "done_other": "Collection downloaded with {{count}} requests"
 }

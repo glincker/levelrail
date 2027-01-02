@@ -1,8 +1,5 @@
 {
   "title": "Job health",
-  "summary_zero": "No job needs a change.",
-  "summary_one": "{{count}} job has limits or timing to look at.",
-  "summary_other": "{{count}} jobs have limits or timing to look at.",
   "review": "Review",
   "allApps": "All apps",
   "dialogTitleApp": "Job health of {{app}}",
@@ -60,5 +57,7 @@
     "failed": "The change failed."
   },
   "rowFailed": "The run history of this job could not be read.",
-  "truncated": "Not all jobs are listed. Open an app to see its jobs."
+  "truncated": "Not all jobs are listed. Open an app to see its jobs.",
+  "summary_one": "{{count}} job has limits or timing to look at.",
+  "summary_other": "{{count}} jobs have limits or timing to look at."
 }

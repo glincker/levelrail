@@ -1,41 +1,41 @@
 {
-  "title": "2FAでアカウントを保護しましょう",
+  "title": "Secure your account with 2FA",
   "slides": {
-    "label": "2FAサインインの仕組み",
-    "password": "パスワードが盗まれても、それだけでは入れません。",
-    "phone": "スマートフォンに30秒ごとに新しいコードが表示されます。",
-    "done": "コードを入力すればサインイン完了です。",
-    "pause": "アニメーションを一時停止",
-    "play": "アニメーションを再生"
+    "label": "How two-factor sign-in works",
+    "password": "A stolen password is not enough to get in.",
+    "phone": "Your phone shows a new code every 30 seconds.",
+    "done": "Enter the code and you are in.",
+    "pause": "Pause animation",
+    "play": "Play animation"
   },
   "preview": {
-    "label": "サンプルコード（実際のものではありません）",
-    "app": "認証アプリ",
+    "label": "Example codes, not real",
+    "app": "Authenticator",
     "account": {
       "google": "Google",
       "github": "GitHub"
     }
   },
-  "future": "将来、認証アプリが必須になる場合があります。",
-  "remind": "1日後に通知",
-  "setup": "認証アプリを設定",
-  "codesLow_other": "リカバリーコードは残り {{count}} 個です",
-  "newCodes": "新しいコードを取得",
+  "future": "An authenticator app may be required in the future.",
+  "remind": "Remind me in 1 day",
+  "setup": "Set up authenticator app",
+  "newCodes": "Get new codes",
   "intro": {
-    "body": "簡単な3ステップ、約1分で完了します。",
+    "body": "Three quick steps, about a minute.",
     "app": {
-      "title": "認証アプリを開く",
-      "body": "スマートフォンまたはパスワードマネージャーで開きます。"
+      "title": "Open an authenticator app",
+      "body": "On your phone or in your password manager."
     },
     "scan": {
-      "title": "スキャンして確認",
-      "body": "QRコードをスキャンし、表示された6桁を入力します。"
+      "title": "Scan and confirm",
+      "body": "Scan a QR code, then type the 6 digits it shows."
     },
     "recovery": {
-      "title": "リカバリーコードを保存",
-      "body": "スマートフォンを紛失してもサインインできます。"
+      "title": "Save your recovery codes",
+      "body": "They get you in if you lose your phone."
     },
-    "worksWith": "対応アプリ",
-    "continue": "続ける"
-  }
+    "worksWith": "Works with",
+    "continue": "Continue"
+  },
+  "codesLow_other": "{{count}} recovery codes left"
 }

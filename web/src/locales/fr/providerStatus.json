@@ -1,4 +1,4 @@
 {
-  "down": "{{name}} signale un problème : {{detail}}",
-  "open": "Page d’état"
+  "down": "{{name}} reports a problem: {{detail}}",
+  "open": "Status page"
 }

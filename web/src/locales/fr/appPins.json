@@ -1,8 +1,8 @@
 {
-  "open": "Ouvrir l'application",
-  "copyUrl": "Copier l'URL de l'application",
-  "copyUrlFor": "Copier l'URL de {{name}}",
-  "pin": "Épingler l'application",
-  "unpin": "Désépingler l'application",
-  "pinFor": "Épingler {{name}} en haut de la liste"
+  "open": "Open app",
+  "copyUrl": "Copy app URL",
+  "copyUrlFor": "Copy URL of {{name}}",
+  "pin": "Pin app",
+  "unpin": "Unpin app",
+  "pinFor": "Pin {{name}} to the top of the list"
 }

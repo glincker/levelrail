@@ -1,15 +1,15 @@
 {
-  "missed": "{{first}} 至 {{last}} 之间有 {{count}} 行已存储的日志未送达。",
-  "plan": "将发送到已保存的 drain:{{host}}。该时段内已送达的行会重复出现。",
-  "expired": "部分时段早于日志保留期限,无法发送。",
-  "limit": "单次最多发送 {{count}} 行。剩余部分请再次发送。",
-  "progress": "发送中:{{sent}} / {{total}} 行。",
+  "missed": "{{count}} stored lines from {{first}} to {{last}} never arrived.",
+  "plan": "They go to the saved drain at {{host}}. Lines that did arrive in this time will be there twice.",
+  "expired": "Part of this time is older than the log retention and cannot be sent.",
+  "limit": "One run sends at most {{count}} lines. Send again for the rest.",
+  "progress": "Sending: {{sent}} of {{total}} lines.",
   "state": {
-    "done": "已发送 {{sent}} / {{total}} 行。",
-    "failed": "发送 {{sent}} / {{total}} 行后失败。",
-    "stopped": "发送 {{sent}} / {{total}} 行后已停止。"
+    "done": "Sent {{sent}} of {{total}} lines.",
+    "failed": "Sending failed after {{sent}} of {{total}} lines.",
+    "stopped": "Stopped after {{sent}} of {{total}} lines."
   },
-  "send": "发送",
-  "stop": "停止",
-  "planHidden": "将发送到已保存的 drain。该时段内已送达的行会重复出现。"
+  "send": "Send them",
+  "stop": "Stop",
+  "planHidden": "They go to the saved drain. Lines that did arrive in this time will be there twice."
 }

@@ -1,72 +1,74 @@
 {
   "layers": {
-    "button": "Camadas",
-    "open": "Mostrar camadas de {{name}}",
-    "title": "Camadas de {{name}}",
-    "total": "{{size}} no total, maiores primeiro",
-    "loading": "Carregando camadas",
-    "error": "Não foi possível carregar as camadas.",
-    "empty": "Esta imagem não informa camadas.",
-    "unknownStep": "Etapa de build não registrada"
+    "button": "Layers",
+    "open": "Show layers of {{name}}",
+    "title": "Layers of {{name}}",
+    "total": "{{size}} in total, largest first",
+    "loading": "Loading layers",
+    "error": "Could not load the layers.",
+    "empty": "This image reports no layers.",
+    "unknownStep": "Build step not recorded"
   },
-  "viewLabel": "Agrupar a lista",
-  "view": { "type": "Por tipo", "app": "Por app" },
-  "search": "Buscar por nome ou id",
-  "searchLabel": "Buscar itens",
-  "clearFilter": "Mostrar todas as categorias",
-  "filterActive": "Mostrando apenas {{category}}",
+  "viewLabel": "Group the list",
+  "view": {
+    "type": "By type",
+    "app": "By app"
+  },
+  "search": "Search by name or id",
+  "searchLabel": "Search items",
+  "clearFilter": "Show all categories",
+  "filterActive": "Showing {{category}} only",
   "category": {
-    "appData": "Dados de apps",
-    "images": "Imagens",
-    "buildCache": "Cache de build",
-    "containersLogs": "Containers e logs",
-    "other": "Outros"
+    "appData": "App data",
+    "images": "Images",
+    "buildCache": "Build cache",
+    "containersLogs": "Containers and logs",
+    "other": "Other"
   },
   "kind": {
-    "image": "Imagens",
+    "image": "Images",
     "volume": "Volumes",
-    "container": "Containers parados",
-    "buildCache": "Cache de build"
+    "container": "Stopped containers",
+    "buildCache": "Build cache"
   },
   "kindOne": {
-    "image": "Imagem",
+    "image": "Image",
     "volume": "Volume",
     "container": "Container",
-    "buildCache": "Cache de build"
+    "buildCache": "Build cache"
   },
   "cols": {
-    "name": "Nome",
-    "size": "Tamanho",
-    "app": "App dono",
-    "type": "Tipo",
-    "reason": "Motivo"
+    "name": "Name",
+    "size": "Size",
+    "app": "Owner app",
+    "type": "Type",
+    "reason": "Reason"
   },
-  "sortBy": "Ordenar por {{column}}",
-  "noApp": "Sem app",
-  "sizeUnknown": "Não medido",
+  "sortBy": "Sort by {{column}}",
+  "noApp": "No app",
+  "sizeUnknown": "Not measured",
   "group": {
-    "total": "{{size}} no total",
+    "total": "{{size}} in total",
+    "lastDeployed": "Last deployed",
     "count_one": "{{count}} {{kind}}",
-    "count_many": "{{count}} {{kind}}",
-    "count_other": "{{count}} {{kind}}",
-    "lastDeployed": "Último deploy"
+    "count_other": "{{count}} {{kind}}"
   },
   "reason": {
-    "none": "Nenhum",
-    "orphaned": "Órfão: nenhum app possui este volume",
-    "inUse": "Em uso",
-    "inUseBy": "Em uso por {{app}}",
-    "unused": "Não está em uso",
-    "stopped": "Container parado",
-    "databaseProtected": "Contém um banco de dados, nunca é removido",
-    "buildCache": "Refeito no próximo build"
+    "none": "None",
+    "orphaned": "Orphaned: no app owns this volume",
+    "inUse": "In use",
+    "inUseBy": "In use by {{app}}",
+    "unused": "Not in use",
+    "stopped": "Stopped container",
+    "databaseProtected": "Holds a database, never removed",
+    "buildCache": "Rebuilt on the next build"
   },
-  "protected": "Protegido",
-  "loading": "Lendo o que está no disco",
-  "error": "Não foi possível ler o inventário de armazenamento.",
-  "retry": "Tentar novamente",
-  "empty": "Nada para mostrar aqui.",
-  "emptyFiltered": "Nenhum item corresponde.",
-  "unsupportedTitle": "Este node ainda não é suportado",
-  "unsupportedFallback": "O Levelrail ainda não consegue listar itens neste node. Nada aqui é alterado."
+  "protected": "Protected",
+  "loading": "Reading what is on disk",
+  "error": "Could not read the storage inventory.",
+  "retry": "Try again",
+  "empty": "Nothing to show here.",
+  "emptyFiltered": "No items match.",
+  "unsupportedTitle": "This node is not supported yet",
+  "unsupportedFallback": "Levelrail cannot list items on this node yet. Nothing here is changed."
 }

@@ -1,8 +1,8 @@
 {
-  "title": "Ports du routeur",
-  "on": "Le routeur redirige les ports {{ports}} vers {{ip}}.",
-  "off": "Demandez au routeur de rediriger les ports {{ports}} vers {{ip}}. Le serveur devient accessible depuis internet.",
-  "manual": "Ou redirigez les ports TCP {{ports}} vers {{ip}} dans les réglages du routeur ({{gateway}}).",
-  "open": "Ouvrir les ports",
-  "close": "Fermer les ports"
+  "title": "Router ports",
+  "on": "The router forwards ports {{ports}} to {{ip}}.",
+  "off": "Ask the router to forward ports {{ports}} to {{ip}}. This makes the server reachable from the internet.",
+  "manual": "Or forward TCP ports {{ports}} to {{ip}} in your router's settings ({{gateway}}).",
+  "open": "Open ports",
+  "close": "Close ports"
 }

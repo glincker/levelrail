@@ -1,12 +1,12 @@
 {
-  "title": "Host-Bereitschaft",
-  "description": "Kernel-Einstellungen, Zeitsynchronisierung und Supportende des Betriebssystems dieses Hosts.",
-  "summary": "Warnungen: {{warnings}} von {{total}} Prüfungen",
-  "attention_one": "{{count}} Warnung",
-  "attention_other": "{{count}} Warnungen",
+  "title": "Host readiness",
+  "description": "Kernel settings, clock sync and OS support date of this host.",
+  "summary": "Warnings: {{warnings}} of {{total}} checks",
   "status": {
-    "ok": "Bestanden",
-    "warn": "Warnung",
-    "unknown": "Unbekannt"
-  }
+    "ok": "Pass",
+    "warn": "Warning",
+    "unknown": "Unknown"
+  },
+  "attention_one": "{{count}} warning",
+  "attention_other": "{{count}} warnings"
 }

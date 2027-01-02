@@ -1,5 +1,5 @@
 {
-  "label": "Copiar las bases de datos antes de parchear",
-  "hint": "El parcheo no empieza si falla alguna copia.",
-  "missing": "Sin destino de copia: {{names}}. El parcheo está bloqueado."
+  "label": "Back up databases before patching",
+  "hint": "A patch run does not start unless every backup succeeds.",
+  "missing": "No backup target: {{names}}. Patching is blocked."
 }

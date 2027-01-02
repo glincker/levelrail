@@ -131,13 +131,13 @@
     "namePlaceholder": "App name (optional, defaults to the bundle)",
     "preview": "Preview",
     "confirm": "Import",
-    "plan_one": "Creates {{app}} with {{count}} service",
-    "plan_other": "Creates {{app}} with {{count}} services",
     "secrets": "Secrets to set after import: {{names}}",
     "done": "Imported {{app}}. Set its secrets, then start it.",
     "progress": "Uploading: {{percent}}%",
     "processing": "Processing...",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "plan_one": "Creates {{app}} with {{count}} service",
+    "plan_other": "Creates {{app}} with {{count}} services"
   },
   "source": {
     "title": "Deploy from git",
@@ -221,8 +221,6 @@
     "approvalId": "Approval request: {{id}}",
     "nothing": "This template keeps no data to back up.",
     "unreported": "The server did not report any backups, assume nothing was scheduled.",
-    "missed_one": "{{count}} item is not backed up. {{reason}}",
-    "missed_other": "{{count}} items are not backed up. {{reason}}",
     "kind": {
       "volume": "Volume",
       "compose_database": "Database dump",
@@ -237,7 +235,9 @@
       "failed": "failed",
       "not_covered": "not covered",
       "pending_approval": "awaiting approval"
-    }
+    },
+    "missed_one": "{{count}} item is not backed up. {{reason}}",
+    "missed_other": "{{count}} items are not backed up. {{reason}}"
   },
   "serviceActions": {
     "menu": "Actions for {{service}}",
@@ -271,9 +271,9 @@
     "unlock": "Unprotect: {{cliName}} apps unprotect {{service}}"
   },
   "created": {
+    "done": "Done",
     "summary_one": "{{count}} service saved under {{app}}",
-    "summary_other": "{{count}} services saved under {{app}}",
-    "done": "Done"
+    "summary_other": "{{count}} services saved under {{app}}"
   },
   "wizard": {
     "variables": {

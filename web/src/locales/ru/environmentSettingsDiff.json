@@ -1,47 +1,47 @@
 {
-  "title": "Различия настроек приложений",
-  "empty": "В этих окружениях нет приложений.",
-  "same": "Настройки совпадают.",
-  "none": "нет",
-  "open": "Открыть {{name}}",
-  "copy": "Скопировать проверку состояния в {{name}}",
+  "title": "App settings differences",
+  "empty": "No apps in these environments.",
+  "same": "Same settings.",
+  "none": "none",
+  "open": "Open {{name}}",
+  "copy": "Copy health check to {{name}}",
   "group": {
-    "look": "Стоит проверить",
-    "expected": "Обычно намеренно"
+    "look": "Worth a look",
+    "expected": "Usually on purpose"
   },
   "field": {
-    "health": "Проверка состояния",
-    "health_config": "Параметры проверки",
-    "memory": "Лимит памяти",
-    "cpu": "Лимит CPU",
-    "port": "Порт",
-    "strategy": "Стратегия деплоя",
-    "volumes": "Пути томов только с одной стороны",
-    "processes": "Процессы только с одной стороны",
-    "env_keys": "Имена переменных только с одной стороны",
-    "replicas": "Реплики",
-    "domains": "Домены",
-    "labels": "Различающиеся метки",
-    "host_port": "Порт хоста"
+    "health": "Health check",
+    "health_config": "Health check details",
+    "memory": "Memory limit",
+    "cpu": "CPU limit",
+    "port": "Port",
+    "strategy": "Deploy strategy",
+    "volumes": "Volume paths only on one side",
+    "processes": "Processes only on one side",
+    "env_keys": "Variable names only on one side",
+    "replicas": "Replicas",
+    "domains": "Domains",
+    "labels": "Labels that differ",
+    "host_port": "Host port"
   },
   "status": {
-    "missing_in_a": "{{app}}: не найдено в {{env}} или недоступно вам.",
-    "missing_in_b": "{{app}}: не найдено в {{env}} или недоступно вам.",
-    "cannot_pair": "{{app}}: нельзя сопоставить, это имя есть у нескольких приложений."
+    "missing_in_a": "{{app}}: not found or not visible to you in {{env}}.",
+    "missing_in_b": "{{app}}: not found or not visible to you in {{env}}.",
+    "cannot_pair": "{{app}}: cannot pair, several apps share this name."
   },
   "refused": {
-    "protected_environment": "{{name}} находится в защищённом окружении, измените проверку на странице приложения.",
-    "locked_app": "{{name}} заблокировано. Сначала разблокируйте.",
-    "no_write_access": "Вы не можете изменять {{name}}."
+    "protected_environment": "{{name}} is in a protected environment, so change its health check on its own page.",
+    "locked_app": "{{name}} is locked. Unlock it first.",
+    "no_write_access": "You cannot change {{name}}."
   },
   "dialog": {
-    "title": "Скопировать проверку состояния в {{name}}",
-    "subtitle": "Из {{source}} в {{target}}.",
-    "before": "Сейчас",
-    "after": "Станет",
-    "portDiffers": "У приложений разные порты. Убедитесь, что проверка подходит.",
-    "effect": "Сейчас без повторного деплоя и перезапуска. Readiness действует со следующего деплоя. Liveness начинается сразу и перезапускает приложение при постоянных сбоях.",
-    "cancel": "Отмена",
-    "confirm": "Изменить {{name}}"
+    "title": "Copy health check to {{name}}",
+    "subtitle": "From {{source}} onto {{target}}.",
+    "before": "Now",
+    "after": "After",
+    "portDiffers": "The two apps use different ports. Check that the probe fits.",
+    "effect": "No redeploy or restart now. Readiness gates the next deploy. A liveness check starts right away and restarts the app if it keeps failing.",
+    "cancel": "Cancel",
+    "confirm": "Change {{name}}"
   }
 }

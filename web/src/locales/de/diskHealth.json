@@ -1,13 +1,13 @@
 {
-  "title": "Verlauf der Festplattenzustände",
+  "title": "Disk health history",
   "counter": {
-    "reallocated": "Neu zugewiesene Sektoren",
-    "pending": "Ausstehende Sektoren",
-    "media_errors": "Medienfehler",
-    "percent_used": "Verschleiß (%)"
+    "reallocated": "Reallocated sectors",
+    "pending": "Pending sectors",
+    "media_errors": "Media errors",
+    "percent_used": "Wear used (%)"
   },
   "test": {
-    "short": "Kurzer Test",
-    "long": "Langer Test"
+    "short": "Short test",
+    "long": "Long test"
   }
 }

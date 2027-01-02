@@ -1,43 +1,42 @@
 {
-  "title": "Proteja sua conta com 2FA",
+  "title": "Secure your account with 2FA",
   "slides": {
-    "label": "Como funciona o login com 2FA",
-    "password": "Uma senha roubada não basta para entrar.",
-    "phone": "Seu celular mostra um novo código a cada 30 segundos.",
-    "done": "Digite o código e pronto, você entrou.",
-    "pause": "Pausar animação",
-    "play": "Reproduzir animação"
+    "label": "How two-factor sign-in works",
+    "password": "A stolen password is not enough to get in.",
+    "phone": "Your phone shows a new code every 30 seconds.",
+    "done": "Enter the code and you are in.",
+    "pause": "Pause animation",
+    "play": "Play animation"
   },
   "preview": {
-    "label": "Códigos de exemplo, não reais",
-    "app": "Autenticador",
+    "label": "Example codes, not real",
+    "app": "Authenticator",
     "account": {
       "google": "Google",
       "github": "GitHub"
     }
   },
-  "future": "Um app autenticador pode ser exigido no futuro.",
-  "remind": "Lembrar em 1 dia",
-  "setup": "Configurar app autenticador",
-  "codesLow_one": "Resta apenas {{count}} código de recuperação",
-  "codesLow_many": "Restam {{count}} códigos de recuperação",
-  "codesLow_other": "Restam {{count}} códigos de recuperação",
-  "newCodes": "Gerar novos códigos",
+  "future": "An authenticator app may be required in the future.",
+  "remind": "Remind me in 1 day",
+  "setup": "Set up authenticator app",
+  "newCodes": "Get new codes",
   "intro": {
-    "body": "Três passos rápidos, cerca de um minuto.",
+    "body": "Three quick steps, about a minute.",
     "app": {
-      "title": "Abra um app autenticador",
-      "body": "No celular ou no seu gerenciador de senhas."
+      "title": "Open an authenticator app",
+      "body": "On your phone or in your password manager."
     },
     "scan": {
-      "title": "Escaneie e confirme",
-      "body": "Escaneie um QR code e digite os 6 dígitos exibidos."
+      "title": "Scan and confirm",
+      "body": "Scan a QR code, then type the 6 digits it shows."
     },
     "recovery": {
-      "title": "Salve seus códigos de recuperação",
-      "body": "Eles garantem o acesso se você perder o celular."
+      "title": "Save your recovery codes",
+      "body": "They get you in if you lose your phone."
     },
-    "worksWith": "Funciona com",
-    "continue": "Continuar"
-  }
+    "worksWith": "Works with",
+    "continue": "Continue"
+  },
+  "codesLow_one": "Only {{count}} recovery code left",
+  "codesLow_other": "{{count}} recovery codes left"
 }

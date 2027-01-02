@@ -1,235 +1,235 @@
 {
-  "title": "沙盒",
-  "beta": "测试版",
-  "loading": "加载中",
-  "loadError": "无法加载",
-  "retry": "重试",
-  "cancel": "取消",
-  "close": "关闭",
+  "title": "Sandboxes",
+  "beta": "Beta",
+  "loading": "Loading",
+  "loadError": "Could not load",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "close": "Close",
   "connect": {
-    "title": "连接 InstaBox",
-    "billing": "沙盒运行在 InstaBox 的服务器上,费用由 InstaBox 收取。",
-    "name": "名称",
-    "apiKey": "API 密钥",
-    "getKey": "在 instabox.sh 获取 API 密钥",
-    "submit": "连接",
-    "pending": "连接中",
-    "keyHint": "密钥以 ibk_ 开头。",
-    "keyFormat": "这不像是 InstaBox 密钥。它以 ibk_ 开头且不含空格。",
-    "checking": "正在向 InstaBox 验证密钥",
-    "factStored": "Levelrail 向 InstaBox 验证密钥，加密保存，之后不再显示。",
-    "factExpiry": "每个沙盒在有效期结束后自动删除。",
-    "factScopes": "为密钥授予以下权限:",
-    "stepKey": "创建 API 密钥",
-    "stepCard": "添加银行卡",
-    "cardWhy": "InstaBox 不会为没有银行卡的账户创建沙盒。",
-    "stepPaste": "在此粘贴密钥"
+    "title": "Connect InstaBox",
+    "billing": "Boxes run on InstaBox's servers and their cost is billed by InstaBox.",
+    "name": "Name",
+    "apiKey": "API key",
+    "getKey": "Get an API key at instabox.sh",
+    "submit": "Connect",
+    "pending": "Connecting",
+    "keyHint": "Keys start with ibk_.",
+    "keyFormat": "That does not look like an InstaBox key. It starts with ibk_ and has no spaces.",
+    "checking": "Checking the key with InstaBox",
+    "factStored": "Levelrail checks the key with InstaBox, stores it encrypted and never shows it again.",
+    "factExpiry": "Every box is deleted automatically when its lifetime ends.",
+    "factScopes": "Give the key these scopes:",
+    "stepKey": "Create an API key",
+    "stepCard": "Add a card",
+    "cardWhy": "InstaBox does not create boxes for accounts without a card.",
+    "stepPaste": "Paste the key here"
   },
   "account": {
-    "select": "账户",
-    "connected": "已连接:{{name}} ({{login}})",
-    "disconnect": "断开连接",
-    "disconnectTitle": "断开 InstaBox?",
-    "disconnectWhich": "账户:{{name}} ({{login}})",
-    "disconnectBoxes": "Levelrail 会删除保存的 API 密钥。请先删除不再需要的沙盒,以免它们一直运行到过期。"
+    "select": "Account",
+    "connected": "Connected as {{name}} ({{login}})",
+    "disconnect": "Disconnect",
+    "disconnectTitle": "Disconnect InstaBox?",
+    "disconnectWhich": "Account: {{name}} ({{login}})",
+    "disconnectBoxes": "Levelrail forgets the stored API key. Delete boxes you no longer need first, so they do not keep running until they expire."
   },
-  "usage": "已用 {{used}} / {{limit}} 个沙盒",
-  "unmanaged": "在别处创建",
-  "expired": "已过期",
+  "usage": "{{used}} of {{limit}} boxes",
+  "unmanaged": "Created elsewhere",
+  "expired": "Expired",
   "left": {
-    "hours": "剩余 {{hours}} 小时 {{minutes}} 分钟",
-    "minutes": "剩余 {{minutes}} 分钟"
+    "hours": "{{hours}}h {{minutes}}m left",
+    "minutes": "{{minutes}}m left"
   },
   "newBox": {
-    "open": "新建沙盒",
-    "title": "新建沙盒",
-    "subtitle": "存活时间结束后沙盒会被删除。",
-    "name": "名称",
-    "lifetime": "存活时间",
+    "open": "New box",
+    "title": "New box",
+    "subtitle": "The box is removed when its lifetime ends.",
+    "name": "Name",
+    "lifetime": "Lifetime",
     "ttl": {
-      "30m": "30 分钟",
-      "1h": "1 小时",
-      "4h": "4 小时"
+      "30m": "30 minutes",
+      "1h": "1 hour",
+      "4h": "4 hours"
     },
-    "submit": "创建沙盒",
-    "pending": "创建中",
-    "nameRule": "小写字母、数字和连字符,最多 63 个。"
+    "submit": "Create box",
+    "pending": "Creating",
+    "nameRule": "Lowercase letters, digits and hyphens, up to 63."
   },
   "exec": {
-    "run": "运行",
-    "running": "运行中",
-    "exitCode": "退出码 {{code}}",
-    "timedOut": "已超时",
-    "truncated": "输出过长,已被截断。",
-    "stderr": "标准错误",
-    "noOutput": "命令没有任何输出。"
+    "run": "Run",
+    "running": "Running",
+    "exitCode": "Exit code {{code}}",
+    "timedOut": "Timed out",
+    "truncated": "Output was cut because it is too long.",
+    "stderr": "Standard error",
+    "noOutput": "The command printed nothing."
   },
   "port": {
-    "range": "请输入 {{min}} 到 {{max}} 之间的端口。",
-    "title": "开放端口",
-    "port": "端口",
-    "access": "访问方式",
-    "private": "私有",
-    "public": "公开",
-    "publicWarning": "互联网上任何拿到链接的人都能访问此端口。",
-    "submit": "开放",
-    "pending": "开放中",
-    "copy": "复制链接",
-    "tokenNote": "此链接包含访问令牌,只分享给你信任的人。",
-    "opened": "在此标签页中打开的端口",
-    "linkShownOnce": "链接仅显示一次。重新打开端口可获取新链接。",
-    "closeAction": "关闭",
-    "closeLabel": "关闭端口 {{port}}",
-    "closeTitle": "关闭端口",
-    "closeBody": "端口 {{port}} 的链接将失效。",
-    "closeConfirm": "关闭端口"
+    "range": "Enter a port from {{min}} to {{max}}.",
+    "title": "Open a port",
+    "port": "Port",
+    "access": "Access",
+    "private": "Private",
+    "public": "Public",
+    "publicWarning": "Anyone on the internet who has the link can reach this port.",
+    "submit": "Open",
+    "pending": "Opening",
+    "copy": "Copy link",
+    "tokenNote": "This link contains an access token. Share it only with people you trust.",
+    "opened": "Ports opened in this tab",
+    "linkShownOnce": "The link was shown once. Open the port again for a new one.",
+    "closeAction": "Close",
+    "closeLabel": "Close port {{port}}",
+    "closeTitle": "Close port",
+    "closeBody": "The link to port {{port}} stops working.",
+    "closeConfirm": "Close port"
   },
   "delete": {
-    "label": "删除 {{name}}",
-    "action": "删除",
-    "title": "删除这个沙盒?",
-    "box": "沙盒 {{name}},当前状态 {{state}}",
-    "expiry": "否则它将在 {{when}} 过期",
-    "lost": "其中的文件和正在运行的进程都会丢失。",
-    "unmanaged": "这个沙盒不是由 Levelrail 创建的。",
-    "confirm": "删除沙盒"
+    "label": "Delete {{name}}",
+    "action": "Delete",
+    "title": "Delete this box?",
+    "box": "Box {{name}}, currently {{state}}",
+    "expiry": "It would otherwise expire on {{when}}",
+    "lost": "Its files and running processes are lost.",
+    "unmanaged": "This box was not created by Levelrail.",
+    "confirm": "Delete box"
   },
-  "stale": "显示的是上次加载的列表。{{error}}",
+  "stale": "Showing the last loaded list. {{error}}",
   "runner": {
-    "title": "在新沙盒中运行命令",
-    "command": "要运行的命令",
-    "run": "在新沙盒中运行",
+    "title": "Run a command in a new box",
+    "command": "Command to run",
+    "run": "Run in new box",
     "step": {
-      "create": "正在创建沙盒",
-      "run": "正在运行命令"
+      "create": "Creating box",
+      "run": "Running command"
     },
-    "examples": "示例",
+    "examples": "Examples",
     "example": {
-      "script": "运行脚本",
-      "machine": "查看机器",
-      "site": "访问网站"
+      "script": "Run a script",
+      "machine": "Look at the machine",
+      "site": "Reach a website"
     },
-    "keepFor": "沙盒保留时长"
+    "keepFor": "Keep the box for"
   },
   "useCases": {
-    "title": "沙盒的用途规划",
-    "planned": "计划中",
+    "title": "Where sandboxes will help",
+    "planned": "Planned",
     "restore": {
-      "title": "恢复演练",
-      "body": "将备份恢复到一次性沙盒中并确认可用。"
+      "title": "Restore drill",
+      "body": "Restore a backup into a throwaway box and check that it works."
     },
     "preview": {
-      "title": "代理预览",
-      "body": "给 AI 代理一个沙盒,在远离您服务器的地方试验改动。"
+      "title": "Agent preview",
+      "body": "Give an AI agent a box to try changes away from your servers."
     },
     "compose": {
-      "title": "Compose 预演",
-      "body": "部署前先在沙盒里启动 Compose 文件。"
+      "title": "Compose rehearsal",
+      "body": "Start a compose file in a box before you deploy it."
     },
     "build": {
-      "title": "额外构建机",
-      "body": "服务器繁忙时,把耗时的构建交给沙盒。"
+      "title": "Extra build machine",
+      "body": "Send a heavy build to a box when your server is busy."
     }
   },
   "hero": {
-    "title": "隔离运行命令",
-    "body": "InstaBox 在单独的机器上运行您的命令，计时结束后会删除该机器。",
-    "key": "您的 API 密钥已加密存储"
+    "title": "Run commands in isolation",
+    "body": "InstaBox runs your command on a separate machine. It deletes the machine when the timer ends.",
+    "key": "Your API key is stored encrypted"
   },
   "card": {
-    "title": "InstaBox 需要先添加银行卡才能创建沙盒",
-    "body": "密钥有效。请在 InstaBox 控制台添加银行卡,然后在这里重试。",
-    "action": "添加银行卡",
-    "nothingRan": "您的命令没有运行。",
-    "retryRun": "重试该命令",
-    "check": "已添加银行卡，重新检查"
+    "title": "InstaBox needs a card before it creates boxes",
+    "body": "Your key works. Add a card in the InstaBox dashboard, then try again here.",
+    "action": "Add a card",
+    "nothingRan": "Your command did not run.",
+    "retryRun": "Try the command again",
+    "check": "I added a card, check again"
   },
   "target": {
-    "label": "您的沙盒",
-    "new": "新建沙盒",
-    "newHint": "为您的命令创建，到时间后自动删除",
-    "full": "{{limit}} 个沙盒中已使用 {{used}} 个。请选择已有沙盒，或删除一个。",
-    "nextFree": "下一个将于 {{when}} 删除。",
-    "ended": "此沙盒已不存在。在您离开页面之前，其输出会保留在这里。",
-    "useNew": "使用新沙盒",
-    "paused": "此沙盒已暂停。请先恢复再运行命令。",
-    "unmanaged": "此沙盒是在 Levelrail 之外创建的，因此无法在这里运行命令。"
+    "label": "Your boxes",
+    "new": "New box",
+    "newHint": "Made for your command, deleted when its time is up",
+    "full": "All {{used}} of {{limit}} boxes are in use. Pick one of your boxes, or delete one.",
+    "nextFree": "The next one is deleted at {{when}}.",
+    "ended": "This box no longer exists. Its output stays here until you leave the page.",
+    "useNew": "Use a new box",
+    "paused": "This box is paused. Resume it to run commands.",
+    "unmanaged": "This box was created outside Levelrail, so you cannot run commands in it here."
   },
   "shell": {
-    "note": "每次运行一条命令。vim 或 top 等全屏或交互式程序无法在此使用。"
+    "note": "Runs one command at a time. Full-screen and interactive programs such as vim or top do not work here."
   },
   "plan": {
-    "title": "套餐与用量",
-    "inUse": "使用中",
-    "size": "最大沙盒",
+    "title": "Plan and usage",
+    "inUse": "In use",
+    "size": "Largest box",
     "cpu": "{{value}} vCPU",
-    "memory": "{{value}} 内存",
-    "disk": "{{value}} 磁盘",
-    "spent": "本期支出",
-    "spentUntil": "支出，本期截止 {{when}}",
-    "credits": "剩余额度",
-    "starts": "已用启动次数",
-    "of": "{{value}} / {{total}}",
-    "tier": "{{tier}} 套餐",
-    "error": "无法加载套餐。"
+    "memory": "{{value}} memory",
+    "disk": "{{value}} disk",
+    "spent": "Spent this period",
+    "spentUntil": "Spent, period ends {{when}}",
+    "credits": "Credit left",
+    "starts": "Starts used",
+    "of": "{{value}} of {{total}}",
+    "tier": "{{tier}} plan",
+    "error": "The plan could not be loaded."
   },
   "template": {
-    "label": "模板",
-    "default": "默认",
-    "none": "没有可用的模板",
-    "error": "无法加载模板。新沙盒将使用 InstaBox 的默认模板。",
+    "label": "Template",
+    "default": "Default",
+    "none": "No template available",
+    "error": "Templates could not be loaded. New boxes use the InstaBox default.",
     "reason": {
-      "plan": "您的套餐不包含此模板",
-      "restricted": "受 InstaBox 限制",
-      "other": "目前无法启动"
+      "plan": "Not in your plan",
+      "restricted": "Restricted by InstaBox",
+      "other": "Cannot be started now"
     }
   },
   "power": {
-    "pause": "暂停",
-    "resume": "恢复",
-    "logs": "日志",
-    "elsewhereTitle": "此沙盒是在别处创建的。要继续吗？",
-    "fork": "分叉",
-    "snapshot": "保存快照"
+    "pause": "Pause",
+    "resume": "Resume",
+    "logs": "Logs",
+    "elsewhereTitle": "This box was made elsewhere. Continue?",
+    "fork": "Fork",
+    "snapshot": "Save snapshot"
   },
   "logs": {
-    "title": "{{name}} 的日志",
-    "subtitle": "控制台输出可能包含密码或令牌。",
-    "console": "控制台",
-    "unavailable": "控制台不可用。{{reason}}",
-    "truncated": "仅显示控制台的末尾部分。",
-    "empty": "控制台为空。",
-    "history": "此沙盒的历史记录",
-    "refresh": "刷新"
+    "title": "Logs of {{name}}",
+    "subtitle": "Console output may contain passwords or tokens.",
+    "console": "Console",
+    "unavailable": "The console is not available. {{reason}}",
+    "truncated": "Only the end of the console is shown.",
+    "empty": "The console is empty.",
+    "history": "What happened to this box",
+    "refresh": "Refresh"
   },
   "snapshots": {
-    "title": "快照",
-    "loadError": "无法加载快照。{{error}}",
-    "newBox": "由此新建沙盒",
-    "delete": "删除",
-    "deleteLabel": "删除快照 {{name}}",
-    "deleteTitle": "删除此快照？",
-    "which": "快照 {{name}}",
-    "kept": "由它创建的沙盒会保留。",
-    "deleteConfirm": "删除快照",
-    "elsewhereTitle": "要从此快照启动 box 吗?",
-    "elsewhere": "Levelrail 无法确认此快照来自它创建的 box。其磁盘可能包含他人的数据。"
+    "title": "Snapshots",
+    "loadError": "Snapshots could not be loaded. {{error}}",
+    "newBox": "New box from this",
+    "delete": "Delete",
+    "deleteLabel": "Delete snapshot {{name}}",
+    "deleteTitle": "Delete this snapshot?",
+    "which": "Snapshot {{name}}",
+    "kept": "Boxes made from it are kept.",
+    "deleteConfirm": "Delete snapshot",
+    "elsewhereTitle": "Start a box from this snapshot?",
+    "elsewhere": "Levelrail cannot confirm that this snapshot comes from a box it created. Its disks may hold someone else's data."
   },
   "copy": {
-    "saveTitle": "保存 {{name}} 的快照",
-    "saveSubtitle": "快照保存磁盘，不保存内存。",
-    "save": "保存快照",
-    "saving": "正在保存",
-    "forkTitle": "分叉 {{name}}",
-    "forkSubtitle": "将磁盘复制到新沙盒，该沙盒在生命周期结束时删除。",
-    "fork": "分叉",
-    "forking": "正在分叉",
-    "restoreTitle": "由 {{name}} 新建沙盒",
-    "optionalName": "名称（可选）",
-    "snapshotNameRule": "字母、数字、'.'、'_' 或 '-'，最多 128 个字符。不能以 sn_ 或 im_ 开头。"
+    "saveTitle": "Save a snapshot of {{name}}",
+    "saveSubtitle": "A snapshot keeps the disks, not the memory.",
+    "save": "Save snapshot",
+    "saving": "Saving",
+    "forkTitle": "Fork {{name}}",
+    "forkSubtitle": "Copies the disks into a new box that is deleted when its lifetime ends.",
+    "fork": "Fork",
+    "forking": "Forking",
+    "restoreTitle": "New box from {{name}}",
+    "optionalName": "Name (optional)",
+    "snapshotNameRule": "Letters, digits, '.', '_' or '-', up to 128. Not starting with sn_ or im_."
   },
   "snapshotPrompt": {
-    "text": "此沙盒即将被删除。保存快照以保留其磁盘。",
-    "action": "立即保存快照"
+    "text": "This box is deleted soon. Save a snapshot to keep its disks.",
+    "action": "Snapshot now"
   }
 }

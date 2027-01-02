@@ -1,0 +1,134 @@
+{
+  "title": "Hetzner",
+  "description": "Connect a Hetzner Cloud project to see its servers, firewalls, volumes and IPs, and change them with a plan shown first.",
+  "rootOnly": "Only the owner can use this hub.",
+  "unavailableTitle": "Hetzner is not set up on this server",
+  "unavailableBody": "The Hetzner hub is not configured here, so there is nothing to connect.",
+  "error": "Hetzner could not be loaded",
+  "checked": "Checked {{when}}",
+  "recheck": "Recheck",
+  "rechecking": "Checking",
+  "limited": "This token cannot read: {{kinds}}.",
+  "kinds": "Resource kinds",
+  "status": {
+    "active": "Active",
+    "limited": "Limited",
+    "invalid": "Invalid",
+    "notConnected": "Not connected"
+  },
+  "disconnect": {
+    "action": "Disconnect",
+    "title": "Disconnect Hetzner",
+    "body": "The stored token is removed. Your servers and firewalls at Hetzner are not touched.",
+    "confirm": "Disconnect"
+  },
+  "connect": {
+    "tokenLabel": "API token",
+    "tokenPlaceholder": "Paste a project API token",
+    "submit": "Connect",
+    "connecting": "Connecting",
+    "scopeHint": "The {{scope}} permission is enough to browse. Writes need Read and Write.",
+    "createToken": "Create a token",
+    "narrowerConfirm": "Replace anyway"
+  },
+  "kind": {
+    "servers": "Servers",
+    "firewalls": "Firewalls",
+    "volumes": "Volumes",
+    "floating_ips": "Floating IPs",
+    "primary_ips": "Primary IPs"
+  },
+  "col": {
+    "name": "Name",
+    "status": "Status",
+    "location": "Location",
+    "details": "Details",
+    "labels": "Labels",
+    "created": "Created"
+  },
+  "attr": {
+    "server_type": "Type",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "image": "Image",
+    "private_ip": "Private IP",
+    "volumes": "Volumes",
+    "firewalls": "Firewalls",
+    "rules_in": "In rules",
+    "rules_out": "Out rules",
+    "applied_to": "Applied to",
+    "size_gb": "Size (GB)",
+    "server_id": "Server",
+    "ip": "IP",
+    "type": "Type",
+    "assignee_type": "Assigned to"
+  },
+  "inventory": {
+    "empty": "Nothing here yet.",
+    "error": "This list could not be loaded"
+  },
+  "server": {
+    "description": "Every change shows its plan first. Nothing happens until you apply it.",
+    "actions": "Server actions"
+  },
+  "verb": {
+    "poweron": "Power on",
+    "reboot": "Reboot",
+    "shutdown": "Shut down",
+    "delete": "Delete"
+  },
+  "expect": {
+    "poweron": "running",
+    "reboot": "restarting",
+    "shutdown": "off"
+  },
+  "labels": {
+    "title": "Labels (one key=value per line)",
+    "placeholder": "env=prod",
+    "invalid": "Every line needs a key before the equals sign.",
+    "preview": "Preview labels",
+    "apply": "Apply labels"
+  },
+  "plan": {
+    "title": "Plan",
+    "checking": "Checking the change with Hetzner",
+    "critical": "Critical",
+    "stepUp": "This change needs a fresh confirmation before it runs.",
+    "stepUpReason": "This change needs a fresh confirmation: {{reason}}.",
+    "typeName": "Type {{name}} to confirm",
+    "cancel": "Cancel",
+    "applying": "Applying",
+    "done": "Done",
+    "started": "Started. Hetzner reports progress below.",
+    "saved": "Saved.",
+    "action": "Action",
+    "server": "Server",
+    "deleted": "deleted",
+    "gone": "gone",
+    "removed": "removed",
+    "added": "added",
+    "noChange": "Nothing would change.",
+    "rulesDiff": "Rule changes"
+  },
+  "progress": {
+    "label": "Action progress",
+    "running": "Running",
+    "success": "Done",
+    "error": "Failed"
+  },
+  "firewall": {
+    "description": "Remove rules to preview the change. The plan is shown before anything is applied.",
+    "empty": "This firewall has no rules.",
+    "rules": "Firewall rules",
+    "remove": "Remove",
+    "keep": "Keep",
+    "pending": "Rules to remove: {{count}}",
+    "preview": "Preview change",
+    "apply": "Apply rules"
+  },
+  "rules": {
+    "in": "in",
+    "out": "out",
+    "anyone": "anyone"
+  }
+}

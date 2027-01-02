@@ -1,0 +1,81 @@
+{
+  "index": {
+    "title": "Documentation",
+    "description": "Every guide bundled with this control plane, searchable and readable without an internet connection. Pick a task below, or search above.",
+    "more_one": "{{count}} more guide",
+    "more_two": "{{count}} more guides",
+    "more_other": "{{count}} more guides"
+  },
+  "nav": {
+    "pinned": "Pinned",
+    "recentlyViewed": "Recently viewed",
+    "troubleshooting": "Troubleshooting",
+    "allPages": "All pages",
+    "docsSite": "Docs site"
+  },
+  "pin": {
+    "label": "Pin page",
+    "tooltip": "Pin this page to your favorites"
+  },
+  "unpin": {
+    "label": "Unpin page",
+    "tooltip": "Remove this page from your favorites"
+  },
+  "filter": {
+    "troubleshootingOnly": "Troubleshooting"
+  },
+  "toolbar": {
+    "export": "Export",
+    "copyMarkdown": "Copy page as Markdown",
+    "viewSourceGitHub": "View source on GitHub",
+    "openDocsSite": "Open on docs site",
+    "copied": "Copied"
+  },
+  "offlineNotice": {
+    "title": "Offline copy",
+    "description": "This is the offline copy built into your server, for when you cannot reach the internet. The latest version of this page is on the docs site.",
+    "dismiss": "Dismiss"
+  },
+  "toc": {
+    "title": "On this page"
+  },
+  "code": {
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "glossary": {
+    "title": "Glossary",
+    "description": "Plain definitions of the terms used across the dashboard.",
+    "search": "Search terms",
+    "searchLabel": "Search the glossary",
+    "empty": "No terms match your search."
+  },
+  "callout": {
+    "note": "Note",
+    "tip": "Tip",
+    "warning": "Warning",
+    "info": "Info"
+  },
+  "pager": {
+    "label": "Page navigation",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "feedback": {
+    "question": "Was this helpful?",
+    "yes": "Yes",
+    "no": "No",
+    "thanks": "Thanks for the feedback.",
+    "editOnGitHub": "Edit on GitHub"
+  },
+  "search": {
+    "placeholder": "Search docs...",
+    "label": "Search docs",
+    "empty": "No docs match “{{query}}”. Try fewer or different words, or browse all pages in the sidebar."
+  },
+  "missing": {
+    "title": "Page not found",
+    "body": "{{path}} is not a bundled doc.",
+    "back": "Back to Help"
+  }
+}

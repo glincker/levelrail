@@ -1,37 +1,37 @@
 {
   "gallery": {
-    "title": "Où stocker les sauvegardes ?"
+    "title": "Where should backups be stored?"
   },
-  "local": "Disque local",
-  "cancel": "Annuler",
-  "continue": "Continuer",
-  "testing": "Test de la connexion",
-  "testOk": "Connecté. Le bucket est accessible avec ces identifiants.",
-  "testFailed": "Le test de connexion a échoué : {{error}}",
-  "testAgain": "Tester à nouveau",
-  "removeAndEdit": "Supprimer et modifier",
+  "local": "Local disk",
+  "cancel": "Cancel",
+  "continue": "Continue",
+  "testing": "Testing the connection",
+  "testOk": "Connected. The bucket is reachable with these credentials.",
+  "testFailed": "The connection test failed: {{error}}",
+  "testAgain": "Test again",
+  "removeAndEdit": "Remove and edit",
   "fields": {
-    "name": "Nom",
-    "accountId": "ID de compte",
-    "region": "Région",
+    "name": "Name",
+    "accountId": "Account ID",
+    "region": "Region",
     "endpoint": "Endpoint",
     "bucket": "Bucket",
-    "path": "Chemin",
-    "accessKey": "ID de clé d’accès",
-    "secret": "Clé d’accès secrète"
+    "path": "Path",
+    "accessKey": "Access key ID",
+    "secret": "Secret access key"
   },
-  "secretNote": "Stockée chiffrée, affichée une seule fois. Utilisez une clé limitée à ce bucket.",
-  "back": "Retour",
-  "creating": "Création",
-  "createAndTest": "Créer et tester",
+  "secretNote": "Stored encrypted, shown once. Use a key limited to this bucket.",
+  "back": "Back",
+  "creating": "Creating",
+  "createAndTest": "Create and test",
   "pause": {
-    "pause": "Suspendre la planification",
-    "resume": "Reprendre la planification",
-    "warning": "Cette planification est suspendue. Aucune sauvegarde ne s’exécute tant que vous ne la reprenez pas.",
-    "confirmTitle": "Suspendre cette planification de sauvegarde ?",
-    "confirmBody": "Aucune sauvegarde ne s’exécute pendant la suspension. La planification, la cible et la rétention sont conservées.",
-    "pausedToast": "Planification de sauvegarde suspendue.",
-    "resumedToast": "Planification de sauvegarde reprise.",
-    "failed": "Impossible de modifier la planification de sauvegarde."
+    "pause": "Pause schedule",
+    "resume": "Resume schedule",
+    "warning": "This schedule is paused. No backups run until you resume it.",
+    "confirmTitle": "Pause this backup schedule?",
+    "confirmBody": "No backups run while it is paused. The schedule, target and retention are kept.",
+    "pausedToast": "Backup schedule paused.",
+    "resumedToast": "Backup schedule resumed.",
+    "failed": "Could not change the backup schedule."
   }
 }

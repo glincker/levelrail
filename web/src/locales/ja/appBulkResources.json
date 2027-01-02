@@ -1,18 +1,18 @@
 {
   "action": {
-    "set-memory": "メモリを設定",
-    "set-cpu": "CPUを設定",
-    "set-env": "環境変数を設定"
+    "set-memory": "Set memory",
+    "set-cpu": "Set CPU",
+    "set-env": "Set env var"
   },
   "value": {
-    "set-memory": "メモリ (512Miまたは2Gi)",
-    "set-cpu": "CPUコア数 (0.5)",
+    "set-memory": "Memory (512Mi or 2Gi)",
+    "set-cpu": "CPU cores (0.5)",
     "set-env": "KEY=VALUE"
   },
   "hint": {
-    "set-memory": "選択したすべてのアプリのメモリ上限を設定します。引き上げはクォータと照合され、確認画面に各アプリの変更前後の値が表示されます。",
-    "set-cpu": "選択したすべてのアプリのCPU上限をコア数で設定します。引き上げはクォータと照合され、確認画面に各アプリの変更前後の値が表示されます。",
-    "set-env": "選択したすべてのアプリに環境変数を1つ設定します。その名前がシークレット、vault、データベースの参照に由来するアプリはスキップされます。"
+    "set-memory": "Sets the memory limit on every selected app. A raise is checked against quota, and the review shows each app's old and new value.",
+    "set-cpu": "Sets the CPU limit in cores on every selected app. A raise is checked against quota, and the review shows each app's old and new value.",
+    "set-env": "Sets one environment variable on every selected app. Apps where the name comes from a secret, vault or database reference are skipped."
   },
-  "change": "{{before}}から{{after}}へ"
+  "change": "{{before}} to {{after}}"
 }

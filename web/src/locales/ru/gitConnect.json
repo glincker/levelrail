@@ -1,36 +1,36 @@
 {
-  "title": "Подключение {{provider}} в четыре шага",
-  "stepApp": "Откройте страницу OAuth-приложений и создайте приложение.",
-  "openApp": "Открыть страницу приложений {{host}}",
+  "title": "Connect {{provider}} in four steps",
+  "stepApp": "Open the OAuth application page and create an application.",
+  "openApp": "Open {{host}} application page",
   "appHint": {
-    "gitlab": "В разделе User Settings, Applications. Подойдет и приложение группы или администратора.",
-    "gitea": "В разделе Settings, Applications, Manage OAuth2 Applications. Отметьте Confidential Client.",
-    "forgejo": "В разделе Settings, Applications, Manage OAuth2 Applications. Отметьте Confidential Client.",
-    "bitbucket": "Откройте рабочее пространство, затем Settings, OAuth consumers, Add consumer. Отметьте This is a private consumer."
+    "gitlab": "Under User Settings, Applications. A group or admin application works too.",
+    "gitea": "Under Settings, Applications, Manage OAuth2 Applications. Tick Confidential Client.",
+    "forgejo": "Under Settings, Applications, Manage OAuth2 Applications. Tick Confidential Client.",
+    "bitbucket": "Open the workspace, then Settings, OAuth consumers, Add consumer. Tick This is a private consumer."
   },
-  "stepRedirect": "Укажите redirect URI (callback URL) точно в этом виде.",
+  "stepRedirect": "Set the redirect URI (callback URL) to exactly this value.",
   "redirectLabel": "Redirect URI",
-  "copy": "Копировать",
-  "copied": "Скопировано",
-  "copyFailed": "Не удалось скопировать. Выделите URI и скопируйте вручную.",
-  "stepScopes": "Выберите эти права доступа (scopes).",
-  "scopesLabel": "Выбираемые scopes",
-  "scopesNone": "У этого провайдера нет списка scopes. Выдайте чтение и запись репозиториев, когда он запросит.",
-  "stepPaste": "Вставьте ниже client ID и секрет, затем сохраните и авторизуйтесь.",
+  "copy": "Copy",
+  "copied": "Copied",
+  "copyFailed": "Could not copy. Select the URI and copy it by hand.",
+  "stepScopes": "Select these scopes.",
+  "scopesLabel": "Scopes to select",
+  "scopesNone": "This provider has no scope list. Grant repository read and write when it asks.",
+  "stepPaste": "Paste the client ID and secret below, then save and authorize.",
   "hint": {
-    "https": "Этот адрес использует HTTPS, поэтому провайдер примет его как redirect URI.",
-    "loopback": "Это локальный адрес. Большинство провайдеров принимают его для тестирования только из этого браузера.",
-    "insecure": "Этот адрес использует обычный HTTP, и большинство провайдеров отклоняют его как redirect URI. Используйте HTTPS или подключитесь с токеном."
+    "https": "This address is HTTPS, so the provider will accept it as a redirect URI.",
+    "loopback": "This is a local address. Most providers accept it for testing from this browser only.",
+    "insecure": "This address is plain HTTP and most providers refuse it as a redirect URI. Use HTTPS or connect with a token."
   },
   "fallback": {
-    "title": "Нельзя использовать OAuth?",
-    "body": "Токену не нужны redirect URI, публичный домен и приложение.",
-    "action": "Подключиться с токеном"
+    "title": "Cannot use OAuth here?",
+    "body": "A token needs no redirect URI, no public domain and no application.",
+    "action": "Connect with a token instead"
   },
   "field": {
-    "empty": "Это поле обязательно.",
-    "whitespace": "Удалите пробелы или переносы строк из вставленного значения.",
-    "unusual": "Это не похоже на типичное значение {{provider}}. Проверьте, что скопировали его целиком."
+    "empty": "This field is required.",
+    "whitespace": "Remove the spaces or line breaks from the pasted value.",
+    "unusual": "This does not look like a typical {{provider}} value. Check you copied the whole thing."
   },
   "name": {
     "gitlab": "GitLab",
@@ -41,134 +41,134 @@
     "azure_devops": "Azure DevOps"
   },
   "methods": {
-    "title": "Способы подключения",
-    "recommended": "Рекомендуется",
-    "selfManaged": "Self-managed GitLab работает с любым способом: введите свой базовый URL в панели подключения.",
+    "title": "Ways to connect",
+    "recommended": "Recommended",
+    "selfManaged": "Self-managed GitLab works with every method: enter your base URL in the connect panel.",
     "status": {
-      "connected": "Подключено",
-      "not_connected": "Не подключено",
-      "needs_attention": "Требует внимания",
-      "expires_soon": "Скоро истекает"
+      "connected": "Connected",
+      "not_connected": "Not connected",
+      "needs_attention": "Needs attention",
+      "expires_soon": "Expires soon"
     },
     "oauth": {
-      "name": "OAuth-приложение",
-      "unlocks": "Вход через провайдера. Открывает репозитории, вебхуки, статусы и комментарии, обновляется автоматически.",
-      "action": "Подключиться через OAuth"
+      "name": "OAuth application",
+      "unlocks": "Sign in through the provider. Unlocks repositories, webhooks, status and comments, and refreshes by itself.",
+      "action": "Connect with OAuth"
     },
     "token": {
-      "name": "Токен доступа",
-      "unlocks": "Вставьте персональный токен, токен проекта или группы. Redirect URI и публичный домен не нужны.",
-      "action": "Подключиться с токеном"
+      "name": "Access token",
+      "unlocks": "Paste a personal, project or group token. No redirect URI or public domain needed.",
+      "action": "Connect with a token"
     },
     "deploy_token": {
-      "name": "Токен деплоя",
-      "unlocks": "Загрузка образов из реестра только для чтения (read_registry) при деплое.",
-      "action": "Учетные данные реестра"
+      "name": "Deploy token",
+      "unlocks": "Read-only registry pulls (read_registry) for deploying images.",
+      "action": "Registry credentials"
     },
     "ci_job": {
-      "name": "Токен CI-задачи или OIDC",
-      "unlocks": "Позволяет задачам пайплайна разворачивать приложения без сохраненного секрета.",
-      "action": "Настроить доверие CI"
+      "name": "CI job token or OIDC",
+      "unlocks": "Let pipeline jobs deploy without a stored secret.",
+      "action": "Set up CI trust"
     }
   },
   "access": {
-    "matrix": "Доступ и scopes",
-    "allowed": "Разрешено",
-    "notAllowed": "Не разрешено",
-    "needsScope": "Нужен {{scope}}",
-    "notReported": "Не сообщается",
-    "scopesUnknown": "Панель управления пока не сообщает выданные scopes для этого аккаунта, поэтому у каждой функции указано «Не сообщается».",
-    "scopes": "Выданные scopes",
-    "sees": "Видит",
-    "projects_one": "{{count}} проект",
-    "projects_few": "{{count}} проекта",
-    "projects_many": "{{count}} проектов",
-    "projects_other": "{{count}} проекта",
-    "expires": "Срок действия токена",
-    "lastUsed": "Последнее использование",
-    "addScope": "Добавить scope",
-    "addScopeMissing": "Нужен эндпоинт для расширения scopes. Пока авторизуйтесь заново или добавьте токен с большим набором scopes.",
-    "rotate": "Сменить токен",
-    "addAnother": "Добавить еще один аккаунт",
-    "inferred": "Предположительно",
-    "rotateOauth": "OAuth-подключения обновляются сами, поэтому менять токен не нужно.",
-    "rotateUnsupported": "Этот провайдер не умеет менять такие учетные данные. Добавьте новый токен и отключите старый."
+    "matrix": "Access and scope",
+    "allowed": "Allowed",
+    "notAllowed": "Not allowed",
+    "needsScope": "Needs {{scope}}",
+    "notReported": "Not reported",
+    "scopesUnknown": "The control plane does not report the granted scopes for this account yet, so each feature shows Not reported.",
+    "scopes": "Granted scopes",
+    "sees": "Can see",
+    "expires": "Token expiry",
+    "lastUsed": "Last used",
+    "addScope": "Add scope",
+    "addScopeMissing": "Needs an endpoint that upgrades scopes. For now, re-authorize or add a token with more scopes.",
+    "rotate": "Rotate token",
+    "addAnother": "Add another account",
+    "inferred": "Inferred",
+    "rotateOauth": "OAuth connections renew themselves, so there is no token to rotate.",
+    "rotateUnsupported": "This provider cannot rotate this credential. Add a new token and disconnect the old one.",
+    "projects_one": "{{count}} project",
+    "projects_few": "{{count}} projects",
+    "projects_many": "{{count}} projects",
+    "projects_other": "{{count}} projects"
   },
   "cap": {
-    "list_repos": "Список репозиториев",
-    "clone_sync": "Клонирование и синхронизация",
-    "commit_status": "Статус коммита",
-    "mr_comments": "Комментарии и превью merge request",
-    "registry_pull": "Загрузка из реестра",
-    "import_group": "Импорт группы",
-    "register_webhook": "Автоматическая регистрация вебхуков",
-    "tag_push_trigger": "Триггеры по тегам и push",
-    "deployments_report": "Отчеты о деплоях"
+    "list_repos": "List repositories",
+    "clone_sync": "Clone and sync",
+    "commit_status": "Commit status",
+    "mr_comments": "Merge request comments and previews",
+    "registry_pull": "Registry pull",
+    "import_group": "Import a group",
+    "register_webhook": "Auto-register webhooks",
+    "tag_push_trigger": "Tag and push triggers",
+    "deployments_report": "Deployments reporting"
   },
   "next": {
-    "title": "Что можно добавить",
+    "title": "What you can add",
     "import": {
-      "title": "Импорт репозиториев",
-      "body": "Выберите репозитории или целую группу и превратите их в приложения.",
-      "action": "Открыть источники"
+      "title": "Import repositories",
+      "body": "Pick repositories or a whole group and turn them into apps.",
+      "action": "Open sources"
     },
     "previews": {
-      "title": "Включить превью merge request",
-      "body": "Разворачивать превью для каждого открытого merge request.",
-      "action": "Открыть источники"
+      "title": "Enable merge request previews",
+      "body": "Deploy a preview for each open merge request.",
+      "action": "Open sources"
     },
     "ci": {
-      "title": "Добавить доверие CI",
-      "body": "Позволяет задачам пайплайна разворачивать приложения с краткоживущей идентичностью.",
-      "action": "Открыть пайплайны"
+      "title": "Add CI trust",
+      "body": "Let pipeline jobs deploy with a short-lived identity.",
+      "action": "Open pipelines"
     },
     "webhook": {
-      "title": "Добавить вебхук",
-      "body": "Отправляйте события деплоя и сборки в другой сервис.",
-      "action": "Открыть вебхуки"
+      "title": "Add a webhook",
+      "body": "Send deploy and build events to another service.",
+      "action": "Open webhooks"
     },
     "registry": {
-      "title": "Подключить реестр",
-      "body": "Сохраните учетные данные для загрузки приватных образов.",
-      "action": "Открыть учетные данные реестра"
+      "title": "Connect a registry",
+      "body": "Store pull credentials for private images.",
+      "action": "Open registry credentials"
     }
   },
   "credential": {
-    "noExpiry": "Срок действия не указан",
-    "autoRenews": "Обновляется автоматически",
-    "expiresInHours_one": "Истекает через {{count}} час",
-    "expiresInHours_few": "Истекает через {{count}} часа",
-    "expiresInHours_many": "Истекает через {{count}} часов",
-    "expiresInHours_other": "Истекает через {{count}} часа",
-    "expiresInDays_one": "Истекает через {{count}} день",
-    "expiresInDays_few": "Истекает через {{count}} дня",
-    "expiresInDays_many": "Истекает через {{count}} дней",
-    "expiresInDays_other": "Истекает через {{count}} дня",
-    "expired_one": "Истек {{count}} день назад",
-    "expired_few": "Истек {{count}} дня назад",
-    "expired_many": "Истек {{count}} дней назад",
-    "expired_other": "Истек {{count}} дня назад",
-    "lastRefresh": "Обновлено {{when}}",
-    "refreshFailing": "Обновление не удается",
-    "reauthorize": "Авторизоваться заново"
+    "noExpiry": "No expiry reported",
+    "autoRenews": "Auto-renews",
+    "lastRefresh": "Refreshed {{when}}",
+    "refreshFailing": "Refresh failing",
+    "reauthorize": "Re-authorize",
+    "expiresInHours_one": "Expires in {{count}} hour",
+    "expiresInHours_few": "Expires in {{count}} hours",
+    "expiresInHours_many": "Expires in {{count}} hours",
+    "expiresInHours_other": "Expires in {{count}} hours",
+    "expiresInDays_one": "Expires in {{count}} day",
+    "expiresInDays_few": "Expires in {{count}} days",
+    "expiresInDays_many": "Expires in {{count}} days",
+    "expiresInDays_other": "Expires in {{count}} days",
+    "expired_one": "Expired {{count}} day ago",
+    "expired_few": "Expired {{count}} days ago",
+    "expired_many": "Expired {{count}} days ago",
+    "expired_other": "Expired {{count}} days ago"
   },
   "rotate": {
-    "title": "Сменить токен для {{label}}?",
-    "description": "Это заменит токен доступа у провайдера.",
-    "consequence": "GitLab выпустит новый токен, а старый сразу перестанет работать. Сборки и загрузки, использующие это подключение, переключатся автоматически.",
-    "confirm": "Сменить токен",
-    "pending": "Смена",
-    "expiryLabel": "Срок действия нового токена (YYYY-MM-DD)",
-    "expiryHint": "Заполнено по сроку жизни при смене: {{days}} дн. Очистите поле, чтобы срок определил провайдер.",
+    "title": "Rotate the token for {{label}}?",
+    "description": "This replaces the access token on the provider.",
+    "consequence": "GitLab issues a new token and the old one stops working at once. Builds and pulls that use this connection switch over automatically.",
+    "confirm": "Rotate token",
+    "pending": "Rotating",
+    "expiryLabel": "New token expiry (YYYY-MM-DD)",
+    "expiryHint": "Prefilled from the {{days}} day rotation lifetime. Clear it to let the provider decide.",
     "errors": {
-      "noMasterKey": "Для смены нужен мастер-ключ на панели управления. Настройте его в разделе ключей шифрования и повторите.",
-      "provider": "Провайдер не завершил смену. Текущий токен не изменен, повторите через минуту.",
-      "badDate": "Используйте дату в формате YYYY-MM-DD."
+      "noMasterKey": "Rotation needs a master key on the control plane. Set one up under encryption keys, then try again.",
+      "provider": "The provider did not complete the rotation. The current token is unchanged, try again in a moment.",
+      "badDate": "Use a date in YYYY-MM-DD format."
     },
     "toast": {
-      "done": "Токен заменен",
-      "expires": "Новый токен истекает {{date}}.",
-      "noExpiry": "Провайдер не сообщил срок действия нового токена."
+      "done": "Token rotated",
+      "expires": "New token expires {{date}}.",
+      "noExpiry": "The provider reported no expiry for the new token."
     }
   }
 }

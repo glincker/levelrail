@@ -1,4 +1,4 @@
 {
-  "down": "{{name}} 报告了故障:{{detail}}",
-  "open": "状态页"
+  "down": "{{name}} reports a problem: {{detail}}",
+  "open": "Status page"
 }

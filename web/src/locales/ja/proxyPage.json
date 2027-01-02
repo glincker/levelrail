@@ -1,310 +1,310 @@
 {
-  "title": "プロキシ",
-  "retry": "再試行",
-  "cancel": "キャンセル",
+  "title": "Proxy",
+  "retry": "Try again",
+  "cancel": "Cancel",
   "stats": {
-    "domains": "ドメイン",
-    "targets": "送り先",
-    "problems": "問題"
+    "domains": "Domains",
+    "targets": "Destinations",
+    "problems": "Problems"
   },
   "provider": {
-    "embedded": "内蔵プロキシ",
+    "embedded": "Built-in proxy",
     "traefik": "Traefik",
     "nginx": "nginx",
     "caddy": "Caddy",
     "haproxy": "HAProxy"
   },
   "map": {
-    "label": "トラフィック図: インターネットから {{proxy}} を経て {{count}} 件の送り先へ。問題あり {{problems}} 件",
-    "internet": "インターネット",
-    "ports": "ポート 80 と 443",
-    "problem": "問題あり",
-    "external": "外部サイト",
-    "domains": "ドメイン: {{count}}",
-    "empty": "送り先はまだありません",
-    "more": "他 {{count}} 件",
-    "app": "アプリ"
+    "label": "Traffic map: internet to {{proxy}} to {{count}} destinations, {{problems}} with problems",
+    "internet": "Internet",
+    "ports": "Ports 80 and 443",
+    "problem": "Problem",
+    "external": "Outside site",
+    "domains": "Domains: {{count}}",
+    "empty": "No destinations yet",
+    "more": "+{{count}} more",
+    "app": "App"
   },
   "trace": {
-    "title": "リクエストを追跡",
-    "method": "メソッド",
+    "title": "Trace a request",
+    "method": "Method",
     "url": "URL",
-    "run": "追跡",
-    "invalid": "app.example.com/path のようにホスト名か URL を入力してください。",
-    "noRoute": "{{host}} に応答するルートはありません。",
-    "failed": "サーバーはこのリクエストを説明できませんでした。",
-    "running": "追跡中...",
+    "run": "Trace",
+    "invalid": "Enter a hostname or URL, such as app.example.com/path.",
+    "noRoute": "No route answers for {{host}}.",
+    "failed": "The server could not explain this request.",
+    "running": "Tracing...",
     "stage": {
-      "host": "ホスト",
-      "shield": "防御",
-      "redirects": "リダイレクト",
-      "geo": "国別制限",
-      "headers": "ヘッダー",
-      "cache": "キャッシュ",
-      "forwarders": "転送"
+      "host": "Host",
+      "shield": "Shield",
+      "redirects": "Redirects",
+      "geo": "Countries",
+      "headers": "Headers",
+      "cache": "Cache",
+      "forwarders": "Forwarding"
     },
     "result": {
-      "target": "到達先",
-      "redirect": "リダイレクト先",
-      "stopped": "プロキシで停止"
+      "target": "Lands on",
+      "redirect": "Redirects to",
+      "stopped": "Stops at the proxy"
     },
-    "try": "試す",
-    "request": "リクエスト",
-    "matched": "一致したドメイン",
-    "copy": "CLIで同じトレースを実行",
+    "try": "Try",
+    "request": "Request",
+    "matched": "Matched domain",
+    "copy": "Same trace from the CLI",
     "state": {
-      "pass": "通過",
-      "guard": "ブロックの可能性",
-      "redirect": "リダイレクト",
-      "block": "ここで停止"
+      "pass": "Passes",
+      "guard": "Can block",
+      "redirect": "Redirects",
+      "block": "Stops here"
     },
-    "clear": "クリア"
+    "clear": "Clear"
   },
   "actions": {
     "route": {
-      "title": "ルートを追加",
-      "text": "ホスト名をポート、アドレス、アプリへ送ります。"
+      "title": "Add a route",
+      "text": "Send a hostname to a port, address or app."
     },
     "domain": {
-      "title": "ドメインを追加",
-      "text": "DNS の案内に沿ってホスト名をここへ向けます。"
+      "title": "Add a domain",
+      "text": "Point a hostname here, with DNS help."
     },
     "certs": {
-      "title": "証明書",
-      "text": "有効期限の確認と独自証明書のアップロード。"
+      "title": "Certificates",
+      "text": "See expiry dates and upload your own."
     }
   },
   "dialog": {
-    "route": "新しいホスト名をポート、アドレス、URL、アプリへ向けます。",
-    "added": "{{domain}} を追加しました"
+    "route": "Point a new hostname at a port, address, URL or app.",
+    "added": "{{domain}} added"
   },
   "routes": {
-    "label": "ドメインごとのルート",
-    "domain": "ドメイン",
-    "target": "送り先",
-    "state": "状態",
-    "certificate": "証明書",
-    "emptyTitle": "ルートはまだありません",
-    "emptyText": "ドメインを追加すると、送り先と状態がここに表示されます。",
+    "label": "Routes by domain",
+    "domain": "Domain",
+    "target": "Target",
+    "state": "State",
+    "certificate": "Certificate",
+    "emptyTitle": "No routes yet",
+    "emptyText": "Add a domain and it shows up here with its target and state.",
     "type": {
-      "app": "アプリ",
-      "standalone": "直接",
-      "dashboard": "ダッシュボード"
+      "app": "App",
+      "standalone": "Direct",
+      "dashboard": "Dashboard"
     },
     "health": {
-      "ok": "到達可能",
-      "problem": "問題あり",
-      "unknown": "未確認"
+      "ok": "Reachable",
+      "problem": "Problem",
+      "unknown": "Not checked"
     },
     "tls": {
-      "healthy": "有効",
-      "expiring_soon": "まもなく期限切れ",
-      "expired": "期限切れ",
-      "none": "情報なし"
+      "healthy": "Valid",
+      "expiring_soon": "Expiring soon",
+      "expired": "Expired",
+      "none": "None reported"
     },
-    "add": "ルートを追加",
-    "expires": "有効期限 {{date}}",
-    "search": "ルートを検索",
-    "filter": "ルートを絞り込む",
-    "all": "すべて ({{count}})",
-    "onlyProblems": "問題あり ({{count}})",
-    "noMatch": "一致するルートはありません。",
-    "actionsFor": "{{domain}} の操作",
+    "add": "Add route",
+    "expires": "Expires {{date}}",
+    "search": "Search routes",
+    "filter": "Filter routes",
+    "all": "All ({{count}})",
+    "onlyProblems": "Problems ({{count}})",
+    "noMatch": "No route matches.",
+    "actionsFor": "Actions for {{domain}}",
     "menu": {
-      "open": "開く",
-      "test": "リクエストを追跡",
-      "check": "診断",
-      "edit": "編集",
-      "paths": "パスルール",
-      "logs": "リクエストを表示",
-      "retry": "証明書を再試行",
-      "renew": "証明書を更新",
-      "cli": "CLI コマンドをコピー",
-      "remove": "削除"
+      "open": "Open",
+      "test": "Trace a request",
+      "check": "Diagnose",
+      "edit": "Edit",
+      "paths": "Path rules",
+      "logs": "View requests",
+      "retry": "Retry certificate",
+      "renew": "Renew certificate",
+      "cli": "Copy CLI commands",
+      "remove": "Remove"
     }
   },
   "software": {
-    "title": "前段のプロキシ",
-    "preview": "変更内容を表示",
-    "verify": "ルートを検証",
-    "verified": "応答するドメイン: {{live}}/{{count}}",
-    "verifyFailed": "ルートを検証できませんでした",
-    "builtinText": "Levelrail が再びポート 80 と 443 を使い、この設定の書き込みを止めます。",
+    "title": "Proxy in front",
+    "preview": "Show changes",
+    "verify": "Verify routes",
+    "verified": "Domains answering: {{live}}/{{count}}",
+    "verifyFailed": "Could not verify the routes",
+    "builtinText": "Levelrail takes ports 80 and 443 again and stops writing these settings.",
     "old": {
-      "provider": "現在のプロキシ",
-      "directory": "現在のルートフォルダー"
+      "provider": "Current proxy",
+      "directory": "Current route folder"
     },
-    "loadFailed": "プロキシ設定を読み込めませんでした。",
-    "unavailable": "このサーバーはまだプロキシ設定に対応していません。Levelrail を更新してください。"
+    "loadFailed": "Could not read the proxy setup.",
+    "unavailable": "This server does not offer proxy setup yet. Update Levelrail to use it."
   },
   "problems": {
-    "title": "要対応",
-    "none": "すべてのルートに到達できるようです。",
-    "unchecked": "問題は見つかりません。未確認: {{total}}。",
-    "expired": "証明書の有効期限が切れています。",
-    "unreachable": "プロキシがこのアプリに到達できません。",
-    "expiring": "証明書の有効期限が近づいています",
-    "more": "ほか{{count}}件"
+    "title": "Needs attention",
+    "none": "Every route looks reachable.",
+    "unchecked": "No problems found. Not checked yet: {{total}}.",
+    "expired": "The certificate has expired.",
+    "unreachable": "The proxy cannot reach this app.",
+    "expiring": "Certificate expires soon",
+    "more": "And {{count}} more"
   },
   "hero": {
-    "nothing": "まだ何もルーティングされていません。"
+    "nothing": "Nothing is routed yet."
   },
   "steps": {
-    "label": "最初のルートを設定",
+    "label": "Set up your first route",
     "domain": {
-      "title": "ホスト名を追加",
-      "text": "転送先のアプリ、ポート、サイトを選びます。"
+      "title": "Add a hostname",
+      "text": "Choose the app, port or site it should reach."
     },
     "dns": {
-      "title": "DNS をここに向ける",
-      "text": "DNS プロバイダーでレコードを作成します。"
+      "title": "Point DNS here",
+      "text": "Create the record at your DNS provider."
     },
     "trace": {
-      "title": "リクエストを追跡",
-      "text": "通過するルールと到達先を確認します。"
+      "title": "Trace a request",
+      "text": "Check which rules it passes and where it lands."
     }
   },
   "inFront": {
-    "active": "使用中",
+    "active": "Active",
     "does": {
-      "embedded": "Levelrail がトラフィックと証明書を直接処理します。インストールは不要です。",
-      "traefik": "Levelrail が Traefik をインストールし、ルートをドメインと同期します。",
-      "nginx": "Levelrail はドメインの nginx サイト設定を書き込みます。先に nginx を起動してください。",
-      "caddy": "Caddy はご自身で運用します。Levelrail は設定を提示し、動作を確認します。",
-      "haproxy": "HAProxy はご自身で運用します。Levelrail は設定を提示し、動作を確認します。"
+      "embedded": "Levelrail serves traffic and certificates itself. Nothing to install.",
+      "traefik": "Levelrail installs Traefik and keeps its routes in step with your domains.",
+      "nginx": "Levelrail writes nginx site config for your domains. Start nginx yourself first.",
+      "caddy": "You run Caddy. Levelrail gives you the config and checks that it works.",
+      "haproxy": "You run HAProxy. Levelrail gives you the config and checks that it works."
     },
-    "setupTitle": "{{proxy}} を設定",
-    "inUse": "使用中: {{proxy}}",
-    "switchBack": "内蔵 Caddy に戻す",
-    "progress": "進行状況",
+    "setupTitle": "Set up {{proxy}}",
+    "inUse": "In use: {{proxy}}",
+    "switchBack": "Switch back to built-in Caddy",
+    "progress": "Progress",
     "step": {
-      "preview": "変更を確認",
-      "apply": "適用",
-      "verify": "検証",
-      "detect": "検出"
+      "preview": "Preview changes",
+      "apply": "Apply",
+      "verify": "Verify",
+      "detect": "Detect"
     },
-    "change": "変更"
+    "change": "Change"
   },
   "cli": {
-    "title": "{{domain}} の CLI コマンド"
+    "title": "CLI commands for {{domain}}"
   },
   "renew": {
-    "title": "{{domain}} の証明書を更新",
-    "text": "Levelrail が認証局に新しい証明書を要求します。",
-    "started": "更新を要求しました。発行されると状態が更新されます。"
+    "title": "Renew the certificate for {{domain}}",
+    "text": "Levelrail will request a new certificate from the certificate authority.",
+    "started": "Renewal requested. The certificate state updates when it is issued."
   },
-  "close": "閉じる",
+  "close": "Close",
   "retryCert": {
-    "title": "{{domain}} の証明書を再試行",
-    "text": "Levelrail がプロキシ経由でこのドメインを確認し、証明書を再要求します。",
-    "done": "再試行を送信しました。結果はプロキシの状態で確認してください。"
+    "title": "Retry the certificate for {{domain}}",
+    "text": "Levelrail checks this domain through the proxy and asks for the certificate again.",
+    "done": "Retry sent. Check the proxy status for the result."
   },
   "remove": {
-    "title": "{{domain}} を削除",
-    "appText": "{{app}} からホスト名を切り離します。アプリは動き続けます。",
-    "standaloneText": "{{target}} へのルートを削除します。宛先には影響しません。",
-    "type": "種類",
-    "changed": "開いた後にルートが変更されました。閉じて確認し直してください。",
-    "done": "{{domain}} を削除しました。"
+    "title": "Remove {{domain}}",
+    "appText": "This detaches the hostname from {{app}}. The app keeps running.",
+    "standaloneText": "This deletes the route to {{target}}. The target itself is not touched.",
+    "type": "Type",
+    "changed": "This route changed since you opened this. Close and check it again.",
+    "done": "{{domain}} was removed."
   },
   "edit": {
-    "current": "現在の転送先: {{target}}。保存すると置き換えられます。",
-    "title": "{{domain}} を編集",
-    "onDomainPage": "このルートは {{app}} に属します。ドメインのページで編集してください。",
-    "open": "ドメインのページを開く"
+    "current": "Current target: {{target}}. Saving replaces it.",
+    "title": "Edit {{domain}}",
+    "onDomainPage": "This route belongs to {{app}}. Edit it on its domain page.",
+    "open": "Open domain page"
   },
   "add": {
-    "title": "ルートを追加",
-    "subtitle": "ホスト名をアプリ、サーバーのポート、外部 URL に転送します。",
+    "title": "Add a route",
+    "subtitle": "Send a hostname to an app, a port on a server or an outside URL.",
     "step": {
-      "address": "アドレス",
-      "destination": "宛先",
-      "check": "確認して保存"
+      "address": "Address",
+      "destination": "Destination",
+      "check": "Check and save"
     },
-    "domain": "ホスト名",
-    "dns": "DNS プロバイダーで、このサーバーを指す A（または AAAA）レコードを追加してください。下の確認は実際の DNS 応答を読み取ります。",
-    "back": "戻る",
-    "next": "次へ",
-    "save": "ルートを保存",
-    "saved": "{{domain}} を保存しました。",
-    "openDomain": "ドメインのページを開く",
-    "checking": "宛先を確認中...",
-    "checkFailed": "確認を実行できませんでした。戻ってやり直してください。",
-    "checked": "受理: {{domain}} は {{url}} に転送されます",
-    "https": "HTTPS は有効です。DNS がここを指すと Levelrail が証明書を要求します。",
-    "noTest": "宛先が許可され形式が正しいかを確認します。リクエストは送信しません。",
-    "confirm": "それでも保存:"
+    "domain": "Hostname",
+    "dns": "At your DNS provider, add an A record (or AAAA) for this hostname that points at this server. The check below reads the live DNS answer.",
+    "back": "Back",
+    "next": "Next",
+    "save": "Save route",
+    "saved": "{{domain}} is saved.",
+    "openDomain": "Open domain page",
+    "checking": "Checking the destination...",
+    "checkFailed": "The check could not run. Go back and try again.",
+    "checked": "Accepted: {{domain}} goes to {{url}}",
+    "https": "HTTPS is on: Levelrail requests the certificate once DNS points here.",
+    "noTest": "This checks that the destination is allowed and well formed. It does not send a request to it.",
+    "confirm": "Save anyway:"
   },
   "logs": {
-    "appsOnly": "記録されるのはアプリのルートのみです。直接ルートとダッシュボードの通信はここに表示されません。",
-    "title": "最近のリクエスト",
-    "allDomains": "すべてのホスト名",
-    "refresh": "更新",
-    "failed": "リクエストを読み込めませんでした。",
-    "empty": "まだリクエストは記録されていません。"
+    "appsOnly": "Only app routes are recorded. Traffic for direct and dashboard routes does not appear here.",
+    "title": "Recent requests",
+    "allDomains": "All hostnames",
+    "refresh": "Refresh",
+    "failed": "Could not read the requests.",
+    "empty": "No requests recorded yet."
   },
   "flow": {
-    "change": "変更",
-    "back": "戻る",
-    "again": "再確認",
-    "pass": "HTTPS で応答しています",
-    "fail": "応答がありません",
-    "noDomain": "先にドメインを追加してください。{{proxy}} にはルーティング先が 1 つ以上必要です。",
+    "change": "Change",
+    "back": "Back",
+    "again": "Check again",
+    "pass": "Answering over HTTPS",
+    "fail": "No answer",
+    "noDomain": "Add a domain first: {{proxy}} needs at least one to route.",
     "errors": {
-      "required": "この項目を入力してください。",
-      "absolute": "/ で始まる絶対パスを入力してください。",
-      "dir": "パスに空白や .. は使えません。",
-      "host": "http:// を付けずにホスト名かアドレスを入力してください。",
-      "address": "http:// を付けずにホストまたはホスト:ポートを入力してください。"
+      "required": "Fill in this field.",
+      "absolute": "Enter an absolute path that starts with /.",
+      "dir": "No spaces or .. in the path.",
+      "host": "Enter a host name or address without http://.",
+      "address": "Enter a host or host:port without http://."
     },
     "manual": {
       "step": {
-        "where": "場所",
-        "config": "設定",
-        "verify": "確認"
+        "where": "Where it runs",
+        "config": "Config",
+        "verify": "Check"
       },
-      "show": "設定を表示",
-      "check": "今すぐ確認",
-      "waiting": "設定を待っています",
-      "where": "{{proxy}} はどこで動いていますか?",
+      "show": "Show config",
+      "check": "Check it now",
+      "waiting": "Waiting for the config",
+      "where": "Where does {{proxy}} run?",
       "place": {
-        "this": "このサーバー",
-        "other": "別のサーバー",
-        "unsure": "わからない"
+        "this": "On this server",
+        "other": "On another server",
+        "unsure": "Not sure"
       },
-      "address": "この Levelrail サーバーのアドレス",
-      "addressHint": "別のサーバーから到達できるアドレスです。設定内のローカルアドレスを置き換えます。",
-      "configLabel": "プロキシ設定",
-      "file": "{{proxy}} の設定ファイルに次を追加してください:",
-      "pathLabel": "設定ファイルのパス",
-      "reload": "その後、再読み込みします:",
-      "reloadLabel": "再読み込みコマンド",
-      "usual": "一般的な場所を示しています。Levelrail はプロキシのファイルを参照できません。",
-      "empty": "サーバーはこれらのドメインの設定を返しませんでした。",
-      "limit": "ドメインの 1 つへのリクエストを {{proxy}} 経由で送り、Levelrail に届くことを確認します。{{proxy}} の設定は読み取りません。",
+      "address": "Address of this Levelrail server",
+      "addressHint": "As the other server reaches it. It replaces the local address in the config.",
+      "configLabel": "Proxy config",
+      "file": "Add this to the {{proxy}} config file:",
+      "pathLabel": "Config file path",
+      "reload": "Then reload it:",
+      "reloadLabel": "Reload command",
+      "usual": "These are the usual locations. Levelrail cannot see your proxy's files.",
+      "empty": "The server returned no config for these domains.",
+      "limit": "This sends one request through {{proxy}} for one of your domains and checks that it reaches Levelrail. It does not read the config of {{proxy}}.",
       "trustProxy": {
-        "change": "設定「前段のプロキシが TLS を終端する」: 現在はオフ、実行後はオンになります。以後このサーバーは証明書を要求しません。これにより、このサーバーのすべてのドメインで自動 HTTPS と HTTP から HTTPS へのリダイレクトがオフになります。",
-        "button": "全ドメインの HTTPS をオフにして再チェック"
+        "change": "Setting \"A proxy in front terminates TLS\": off now, on after this. This server then stops requesting certificates. This turns off automatic HTTPS and the HTTP to HTTPS redirect for every domain on this server.",
+        "button": "Turn off HTTPS for all domains and check again"
       },
       "noUpstream": {
-        "title": "設定はまだありません",
-        "body": "{{proxy}} がこのサーバーに接続できるアドレスがないため、Levelrail は {{proxy}} の設定を作成できません。サーバーからの報告:"
+        "title": "No config yet",
+        "body": "Levelrail cannot write a {{proxy}} config until {{proxy}} has an address that reaches this server. The server reported:"
       },
-      "proxyAddress": "{{proxy}} のアドレス",
-      "proxyAddressHint": "このサーバーから接続できるホストまたはホスト:ポート。ポートの既定値は 443 です。",
-      "checkThrough": "{{proxy}} 経由で確認",
-      "passed": "確認に成功し、使用中として保存しました",
-      "failed": "まだ動作していません"
+      "proxyAddress": "Address of your {{proxy}}",
+      "proxyAddressHint": "Host or host:port, as this server reaches it. The port defaults to 443.",
+      "checkThrough": "Check through {{proxy}}",
+      "passed": "Passed and saved as in use",
+      "failed": "Not working yet"
     },
     "managed": {
-      "found": "{{proxy}} が見つかりました。書き込む前に変更内容を確認してください。",
-      "reviewFirst": "適用する前に変更内容を表示してください。"
+      "found": "{{proxy}} was found. Review the changes before anything is written.",
+      "reviewFirst": "Show the changes before applying."
     },
     "builtin": {
-      "already": "内蔵プロキシはすでに使用中です。何も変わりません。",
-      "advanced": "内蔵プロキシの設定"
+      "already": "The built-in proxy is already in use. Nothing changes.",
+      "advanced": "Built-in proxy settings"
     },
-    "failFix": "対処: このドメインの DNS をプロキシに向け、設定を追加してプロキシを再読み込みし、もう一度確認してください。",
-    "failFixManaged": "対処方法: このドメインの DNS をプロキシに向けてから、もう一度確認してください。ルートファイルはプロキシが自動で読み込みます。"
+    "failFix": "To fix: point this domain's DNS at the proxy, add the config, reload the proxy, then check again.",
+    "failFixManaged": "To fix: point this domain's DNS at the proxy, then check again. The proxy reads the route files by itself."
   }
 }

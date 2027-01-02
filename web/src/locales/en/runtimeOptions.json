@@ -14,14 +14,26 @@
     "label": "Extra hosts",
     "hint": "One per line, hostname:ip. Up to {{max}}."
   },
-  "dns": { "label": "DNS servers", "hint": "One IP per line. Up to {{max}}." },
+  "dns": {
+    "label": "DNS servers",
+    "hint": "One IP per line. Up to {{max}}."
+  },
   "sysctls": {
     "label": "Sysctls",
     "hint": "One per line, key=value. Allowed: {{names}}."
   },
-  "stopTimeout": { "label": "Stop timeout (s)", "hint": "Up to {{max}}." },
-  "pids": { "label": "Process limit", "hint": "Up to {{max}}." },
-  "init": { "label": "Init process", "hint": "Run a minimal init as PID 1." },
+  "stopTimeout": {
+    "label": "Stop timeout (s)",
+    "hint": "Up to {{max}}."
+  },
+  "pids": {
+    "label": "Process limit",
+    "hint": "Up to {{max}}."
+  },
+  "init": {
+    "label": "Init process",
+    "hint": "Run a minimal init as PID 1."
+  },
   "stopSignal": {
     "label": "Stop signal",
     "hint": "Such as SIGINT. Empty uses the image default."
@@ -30,7 +42,10 @@
     "label": "Memory reservation",
     "hint": "A soft minimum such as 128m."
   },
-  "cpuShares": { "label": "CPU shares", "hint": "Relative weight, 2 to 1024." },
+  "cpuShares": {
+    "label": "CPU shares",
+    "hint": "Relative weight, 2 to 1024."
+  },
   "logging": {
     "label": "Container logs",
     "hint": "Rotation for the log driver.",
@@ -38,7 +53,9 @@
     "maxSize": "Max size",
     "maxFiles": "Max files"
   },
-  "tty": { "label": "Allocate a terminal (TTY)" },
+  "tty": {
+    "label": "Allocate a terminal (TTY)"
+  },
   "localOnly": "Stop signal, TTY, logs, memory reservation and CPU shares apply on the control plane server only.",
   "badUlimit": "Use name=soft or name=soft:hard on each line.",
   "badSysctl": "Use key=value on each line.",

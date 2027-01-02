@@ -1,363 +1,363 @@
 {
   "vaultDisconnect": {
-    "title": "Vault の接続を解除しますか?",
-    "body": "Vault から環境変数を読み込むアプリは、次回のデプロイに失敗します。保存された認証情報は削除されます。",
-    "confirm": "接続を解除"
+    "title": "Disconnect Vault?",
+    "body": "Apps that read environment variables from Vault will fail on their next deploy. The saved credential is removed.",
+    "confirm": "Disconnect"
   },
   "page": {
-    "title": "セキュリティセンター",
-    "description": "セキュリティスコア、最初に修正すべきこと、このコントロールプレーンにアクセスできるすべてのセッションとデバイスを表示します。",
+    "title": "Security center",
+    "description": "Your security score, what to fix first, and every session and device that can reach this control plane.",
     "tabs": {
-      "checklist": "チェックリスト",
-      "sessions": "セッションとデバイス",
-      "policy": "ポリシー",
-      "rotations": "シークレットのローテーション",
-      "compliance": "コンプライアンス",
-      "exposure": "公開状況",
-      "advisories": "アドバイザリー",
-      "server": "サーバー",
-      "encryption": "暗号化",
-      "reports": "ブラウザーレポート"
+      "checklist": "Checklist",
+      "sessions": "Sessions and devices",
+      "policy": "Policy",
+      "rotations": "Secret rotations",
+      "compliance": "Compliance",
+      "exposure": "Exposure",
+      "advisories": "Advisories",
+      "server": "Server",
+      "encryption": "Encryption",
+      "reports": "Browser reports"
     },
-    "loadError": "セキュリティセンターを読み込めませんでした。",
-    "retry": "再試行"
+    "loadError": "Could not load the security center.",
+    "retry": "Try again"
   },
   "score": {
-    "label": "セキュリティスコア",
-    "grade": "評価 {{grade}}",
-    "generated": "確認日時: {{time}}",
-    "failing": "重大 {{critical}} 件、高 {{high}} 件、中 {{medium}} 件、低 {{low}} 件",
-    "passing": "{{count}} 件のチェックに合格",
-    "unknown": "{{count}} 件は確認できませんでした",
-    "recommended": "推奨の手順 {{count}} 件は、アプリをデプロイするまでスコアに影響しません",
-    "summaryOnly": "完全なチェックリストを表示できるのは管理者のみです。このスコアの根拠となる項目の確認は、管理者に依頼してください。"
+    "label": "Security score",
+    "grade": "Grade {{grade}}",
+    "generated": "Checked {{time}}",
+    "failing": "{{critical}} critical, {{high}} high, {{medium}} medium, {{low}} low",
+    "passing": "{{count}} checks pass",
+    "unknown": "{{count}} could not be checked",
+    "recommended": "{{count}} recommended steps do not affect the score until you deploy an app",
+    "summaryOnly": "Only admins see the full checklist. Ask an admin to review the items behind this score."
   },
   "severity": {
-    "critical": "重大",
-    "high": "高",
-    "medium": "中",
-    "low": "低",
+    "critical": "Critical",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
     "info": "Info"
   },
   "status": {
-    "pass": "合格",
-    "fail": "要修正",
-    "recommended": "推奨",
-    "unknown": "不明"
+    "pass": "Pass",
+    "fail": "Fix this",
+    "recommended": "Recommended",
+    "unknown": "Unknown"
   },
   "supplyGate": {
     "blockOnHigh": {
-      "label": "高または重大でブロック",
-      "summary": "深刻な検出事項があるリリースを保留します。",
-      "detail": "高または重大な脆弱性があるリリースは公開されません。以前のリリースが引き続き提供され、デプロイにその理由が記録されます。スキャナー自体が失敗した場合、リリースは許可されます。"
+      "label": "Block on high or critical",
+      "summary": "Hold releases with serious findings.",
+      "detail": "A release with a high or critical vulnerability does not go live. The previous release keeps serving and the deploy records why. If the scanner itself fails, the release is allowed."
     }
   },
   "scanFailure": {
-    "label": "スキャンが失敗したとき",
-    "open": "通す",
-    "closed": "止める",
-    "openHint": "通す: スキャナーが失敗またはタイムアウトしてもリリースは公開されます。ブロックするゲートを持つすべてのアプリに適用されます。",
-    "closedHint": "止める: スキャナーが失敗またはタイムアウトするとリリースを保留し、重大度が不明な項目は重大として扱います。ブロックするゲートを持つすべてのアプリに適用されます。",
-    "confirmWeaken": "弱い設定を確認",
-    "saved": "スキャン失敗時のポリシーを更新しました。",
-    "error": "スキャン失敗時のポリシーを更新できませんでした。"
+    "label": "If the scan fails",
+    "open": "Open",
+    "closed": "Closed",
+    "openHint": "Open: a release still goes live when the scanner fails or times out. Applies to every app with a blocking gate.",
+    "closedHint": "Closed: a release is held when the scanner fails or times out, and unknown severities count as critical. Applies to every app with a blocking gate.",
+    "confirmWeaken": "Confirm weaker setting",
+    "saved": "Scan failure policy updated.",
+    "error": "Could not update the scan failure policy."
   },
   "exceptions": {
-    "downloadVex": "VEX をダウンロード",
-    "vexError": "VEX ドキュメントをダウンロードできませんでした",
-    "title": "CVE の例外",
-    "hint": "このアプリでは 1 件の検出をゲートで通過させます。各例外には担当者、理由、{{max}} 日以内の期限が必要です。",
-    "loading": "例外を読み込み中",
-    "empty": "例外はありません。すべての検出がゲートで判定されます。",
-    "expired": "期限切れ",
-    "active": "有効",
-    "until": "{{date}} まで",
-    "expiredOn": "{{date}} に期限切れ",
-    "remove": "削除",
-    "removeLabel": "例外 {{id}} を削除",
-    "formLabel": "CVE の例外を追加",
-    "vulnId": "脆弱性 ID",
+    "downloadVex": "Download VEX",
+    "vexError": "Could not download the VEX document",
+    "title": "CVE exceptions",
+    "hint": "Let one finding pass the gate for this app. Each needs an owner, a reason and an expiry of at most {{max}} days.",
+    "loading": "Loading exceptions",
+    "empty": "No exceptions. Every finding is judged by the gate.",
+    "expired": "Expired",
+    "active": "Active",
+    "until": "Until {{date}}",
+    "expiredOn": "Expired {{date}}",
+    "remove": "Remove",
+    "removeLabel": "Remove exception {{id}}",
+    "formLabel": "Add a CVE exception",
+    "vulnId": "Vulnerability ID",
     "vulnIdExample": "CVE-2024-12345",
-    "owner": "担当者",
-    "reason": "理由",
-    "days": "期限(日後)",
-    "daysInvalid": "期限は 1 日から {{max}} 日の間にしてください。",
-    "add": "例外を追加",
-    "added": "例外を追加しました。",
-    "addError": "例外を追加できませんでした。",
-    "removeError": "例外を削除できませんでした。"
+    "owner": "Owner",
+    "reason": "Reason",
+    "days": "Expires in (days)",
+    "daysInvalid": "Expiry must be between 1 and {{max}} days.",
+    "add": "Add exception",
+    "added": "Exception added.",
+    "addError": "Could not add the exception.",
+    "removeError": "Could not remove the exception."
   },
   "reach": {
-    "title": "インターネットから到達できるもの",
-    "description": "アプリとデータベースごとのすべてのドメインと公開ポートを表示し、開いているべきでないものには修正を提示します。修正には、アプリ、ファイアウォール、データベースの各ページと同じ操作を使用します。",
-    "recheck": "再確認",
-    "rechecking": "確認中",
-    "recheckError": "再確認できませんでした。",
-    "loadError": "公開状況のレポートを読み込めませんでした。",
-    "rulesUnreadable": "ノードのファイアウォールルールを読み取れなかったため、制限されているポートが開いているように表示される場合があります。",
-    "clean": "到達可能な危険なものはありません。{{count}} 個の公開ポートがファイアウォールルールで絞り込まれています。",
-    "subjects": "アプリとデータベース",
-    "private": "外部から到達できません",
-    "fixed": "修正しました。レポートを再確認しました。",
-    "stillFailing": "変更は適用されましたが、検出事項が残っています。",
-    "applyError": "修正を適用できませんでした。",
+    "title": "What the internet can reach",
+    "description": "Every domain and published port per app and database, with a fix for what should not be open. Fixes use the same controls as the app, firewall and database pages.",
+    "recheck": "Re-check",
+    "rechecking": "Checking",
+    "recheckError": "Could not re-check.",
+    "loadError": "Could not load the exposure report.",
+    "rulesUnreadable": "A node's firewall rules could not be read, so a restricted port may show as open.",
+    "clean": "Nothing risky is reachable. {{count}} published ports are narrowed by firewall rules.",
+    "subjects": "Apps and databases",
+    "private": "Not reachable from outside",
+    "fixed": "Fixed. The report was re-checked.",
+    "stillFailing": "The change was applied but the finding is still there.",
+    "applyError": "Could not apply the fix.",
     "severity": {
-      "high": "高",
-      "medium": "中",
-      "low": "低",
-      "info": "情報"
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "info": "Info"
     },
     "type": {
-      "app": "アプリ",
-      "database": "データベース"
+      "app": "App",
+      "database": "Database"
     },
     "kinds": {
       "app_direct_port": {
-        "title": "{{name}} がポート {{port}} で開いています",
-        "why": "直接ポートはTLS、サインインのゲート、シールドを迂回します。プロキシ経由で提供するとポートが閉じます。",
-        "fix": "プロキシ経由で提供"
+        "title": "{{name}} is open on {{port}}",
+        "why": "A direct port skips TLS, sign-in gates and the shield. Serving it through the proxy closes the port.",
+        "fix": "Serve through the proxy"
       },
       "app_no_shield": {
-        "title": "{{name}} は {{domain}} にシールドがありません",
-        "why": "レート制限がないと、1つのクライアントがアプリの全容量を使い切る可能性があります。",
-        "fix": "推奨のシールドを適用"
+        "title": "{{name}} has no shield on {{domain}}",
+        "why": "Without rate limits one client can use all of the app's capacity.",
+        "fix": "Apply recommended shield"
       },
       "database_public": {
-        "title": "データベース {{name}} がポート {{port}} でインターネットに公開されています",
-        "why": "ポートを見つけた人は誰でもサインインを試行できます。既知のアドレスに制限するか、プライベートにしてください。",
-        "fix": "アクセスを確認"
+        "title": "Database {{name}} is open to the internet on {{port}}",
+        "why": "Anyone who finds the port can try to sign in. Restrict it to known addresses or make it private.",
+        "fix": "Review access"
       },
       "port_exposed": {
-        "title": "{{container}} がポート {{port}} で開いています",
-        "why": "Dockerはホストのファイアウォールを迂回してポートを公開するため、誰でもこのポートに到達できます。",
-        "fix": "ファイアウォールで制限"
+        "title": "{{container}} is open on {{port}}",
+        "why": "Docker publishes ports past the host firewall, so anyone can reach this one.",
+        "fix": "Restrict in firewall"
       },
       "docker_api": {
-        "title": "Docker APIがポート {{port}} で開いています",
-        "why": "到達できる人は誰でも、サーバー上のすべてのコンテナを制御できます。",
-        "fix": "ファイアウォールで制限"
+        "title": "The Docker API is open on {{port}}",
+        "why": "Anyone who reaches it controls every container on the server.",
+        "fix": "Restrict in firewall"
       }
     },
     "confirm": {
-      "title": "直接ポートを閉じますか?",
-      "description": "アプリは同じイメージで再作成され、その後はプロキシ経由でのみ到達できます。直接アドレスを使用しているものは動作しなくなります。",
-      "confirm": "ポートを閉じる",
-      "pending": "適用中"
+      "title": "Close the direct port?",
+      "description": "The app is recreated with the same image and is then reachable only through the proxy. Anything using the direct address stops working.",
+      "confirm": "Close the port",
+      "pending": "Applying"
     }
   },
   "checklist": {
-    "platform": "プラットフォーム",
-    "account": "あなたのアカウント",
-    "empty": "確認するものはまだありません。",
-    "count": "{{count}} 件が該当",
-    "showPassing": "合格したチェックを表示",
-    "hidePassing": "合格したチェックを隠す",
-    "fix": "修正",
-    "open": "開く",
-    "cli": "CLIから",
-    "applied": "変更を適用しました。",
-    "applyError": "変更を適用できませんでした。"
+    "platform": "Platform",
+    "account": "Your account",
+    "empty": "Nothing to check yet.",
+    "count": "{{count}} affected",
+    "showPassing": "Show passing checks",
+    "hidePassing": "Hide passing checks",
+    "fix": "Fix",
+    "open": "Open",
+    "cli": "From the CLI",
+    "applied": "Change applied.",
+    "applyError": "Could not apply the change."
   },
   "items": {
     "admin_without_mfa": {
-      "title": "二要素認証またはパスキーのない管理者",
-      "pass": "すべての管理者が二要素認証またはパスキーを設定しています",
-      "why": "管理者のパスワードが漏えいするだけで、すべてのアプリとシークレットを完全に制御されてしまいます。"
+      "title": "Admins without two-factor or a passkey",
+      "pass": "Every admin has two-factor or a passkey",
+      "why": "A leaked admin password alone would give full control of every app and secret."
     },
     "account_flagged": {
-      "title": "パスワードの変更が必要なアカウント",
-      "pass": "パスワードのリセットが必要なアカウントはありません",
-      "why": "これらのアカウントへの、本人によるものではないサインインが報告されました。"
+      "title": "Accounts flagged for a new password",
+      "pass": "No account is flagged for a password reset",
+      "why": "Someone reported a sign-in to these accounts that was not theirs."
     },
     "recovery_codes_missing": {
-      "title": "リカバリーコードが残っていないアカウント",
-      "pass": "二要素認証のすべてのアカウントにリカバリーコードがあります",
-      "why": "認証アプリを紛失すると、これらのアカウントは再びサインインできなくなります。"
+      "title": "Accounts with no recovery codes left",
+      "pass": "Every two-factor account has recovery codes",
+      "why": "Losing the authenticator app would lock these accounts out with no way back in."
     },
     "no_admin_passkey": {
-      "title": "パスキーを持つ管理者がいません",
-      "pass": "管理者のパスキーは {{count}} 個です",
-      "why": "パスキーは、パスワードやコードと違って、フィッシングや使い回しができません。"
+      "title": "No admin has a passkey",
+      "pass": "Admins have {{count}} passkey(s)",
+      "why": "Passkeys cannot be phished or reused, unlike passwords and codes."
     },
     "token_root": {
-      "title": "ルート権限を持つAPIトークン",
-      "pass": "ルート権限を持つAPIトークンはありません",
-      "why": "ルートトークンは、さらにトークンを発行することを含め、管理者ができるすべてのことを実行できます。"
+      "title": "API tokens that hold root",
+      "pass": "No API token holds root",
+      "why": "A root token can do anything an admin can, including minting more tokens."
     },
     "token_no_expiry": {
-      "title": "有効期限のないAPIトークン",
-      "pass": "すべてのAPIトークンに有効期限があります",
-      "why": "有効期限のないトークンは、存在を誰も覚えていなくなった後も使い続けられます。"
+      "title": "API tokens that never expire",
+      "pass": "Every API token has an expiry",
+      "why": "A token without an expiry keeps working long after anyone remembers it exists."
     },
     "token_signin_approve": {
-      "title": "サインインを承認できるAPIトークン",
-      "pass": "サインインを承認できるAPIトークンはありません",
-      "why": "このようなトークンは、サインインコードを取得し、所有者の新しいブラウザーを承認できます。"
+      "title": "API tokens that can approve sign-ins",
+      "pass": "No API token can approve sign-ins",
+      "why": "Such a token can reveal sign-in codes and approve new browsers for its owner."
     },
     "token_unused": {
-      "title": "長期間使用されていないAPIトークン",
-      "pass": "長期間使用されていないAPIトークンはありません",
-      "why": "使われないトークンはリスクでしかありません。不要になったものは失効してください。"
+      "title": "API tokens unused for a long time",
+      "pass": "No long-unused API tokens",
+      "why": "Unused tokens are pure risk: revoke what nothing needs anymore."
     },
     "sessions_old": {
-      "title": "サインインしたままの古いセッション",
-      "pass": "古いセッションはありません",
-      "why": "忘れ去られたブラウザー上の長期間有効なセッションは、侵入されやすい経路です。"
+      "title": "Old sessions still signed in",
+      "pass": "No old sessions",
+      "why": "Long-lived sessions on forgotten browsers are an easy way in."
     },
     "secret_reveal_allow": {
-      "title": "確認なしでシークレットの値を表示できます",
-      "pass": "シークレットの値の表示には、パスワードまたはパスキーでの確認が必要です",
-      "why": "APP_SECRET_REVEAL=allow の場合、read:sensitive を持つ人や盗まれたセッションを持つ人は、すべてのシークレットの値を読み取れます。step_up に設定してください。"
+      "title": "Secret values can be revealed without confirming",
+      "pass": "Revealing a secret value needs a password or passkey confirmation",
+      "why": "With APP_SECRET_REVEAL=allow, anyone holding read:sensitive or a stolen session can read every secret value. Set it to step_up."
     },
     "new_device_approval_off": {
-      "title": "新しいブラウザーの承認がオフです",
-      "pass": "新しいブラウザーの承認がオンです",
-      "why": "オフの場合、盗まれたパスワードで、どこからでも追加の確認なしにサインインできてしまいます。"
+      "title": "New browser approval is off",
+      "pass": "New browser approval is on",
+      "why": "Without it, a stolen password signs in from anywhere with no second look."
     },
     "approval_password_only": {
-      "title": "新しいブラウザーの承認が必要なのはパスワードでのサインインのみです",
-      "pass": "すべてのサインイン方法で新しいブラウザーの承認が必要です",
-      "why": "現在、新しいブラウザーからのパスキーやOAuthでのサインインは、承認の手順をスキップします。"
+      "title": "Only password sign-ins need new browser approval",
+      "pass": "Every sign-in method needs new browser approval",
+      "why": "Passkey and OAuth sign-ins from a new browser skip the approval step today."
     },
     "code_login_admins": {
-      "title": "管理者がコードでサインインできます",
-      "pass": "管理者はコードでサインインできません",
-      "why": "開いているセッションやメールに送られるコードは、管理者アカウントへの比較的弱い経路です。"
+      "title": "Admins can sign in with a code",
+      "pass": "Admins cannot sign in with a code",
+      "why": "A code sent to an open session or email is a weaker path into an admin account."
     },
     "public_exposure": {
-      "title": "インターネットに開かれているコンテナのポート",
-      "pass": "制限のない公開ポートはありません",
-      "why": "Dockerはホストのファイアウォールを迂回してポートを公開するため、誰でもこれらに到達できます。"
+      "title": "Container ports open to the internet",
+      "pass": "No unrestricted public ports",
+      "why": "Docker publishes ports past the host firewall, so these are reachable by anyone."
     },
     "docker_api_exposed": {
-      "title": "Docker APIにインターネットから到達できます",
-      "pass": "Docker APIは公開されていません",
-      "why": "認証なしでのDocker APIへのアクセスは、サーバーの完全な制御を意味します。"
+      "title": "The Docker API is reachable from the internet",
+      "pass": "The Docker API is not exposed",
+      "why": "Unauthenticated Docker API access is full control of the server."
     },
     "offbox_backup_off": {
-      "title": "コントロールプレーンのオフボックスバックアップがオフです",
-      "pass": "暗号化されたオフボックスバックアップがオンです",
-      "why": "このマシンを失うと、すべてのアプリ定義、シークレット、証明書が失われます。"
+      "title": "Off-box control plane backups are off",
+      "pass": "Encrypted off-box backups are on",
+      "why": "Losing this machine would lose every app definition, secret and certificate."
     },
     "offsite_backup_unencrypted": {
-      "title": "暗号化されていないバックアップ先",
-      "pass": "すべてのバックアップ先が暗号化されています",
-      "why": "暗号化されずに保存されたコピーは、そのストレージに侵入した人なら誰でも読み取れます。バックアップ先の設定で暗号化をオンにしてから、新しいバックアップを実行してください。"
+      "title": "Backup destinations without encryption",
+      "pass": "Every backup destination is encrypted",
+      "why": "A copy stored unencrypted can be read by anyone who gets into that storage. Turn encryption on in the backup destination settings, then run a new backup."
     },
     "audit_anchor_off": {
-      "title": "オフボックスの監査ログアンカーが構成されていません",
-      "pass": "オフボックスの監査ログアンカーがオンです",
-      "why": "このマシンの外に監査チェーンの先頭のコピーがないと、ここでルート権限を持つ人が、気付かれずに履歴を書き換えて再署名できてしまいます。"
+      "title": "No off-box audit log anchor is configured",
+      "pass": "An off-box audit log anchor is on",
+      "why": "Without a copy of the audit chain head outside this machine, someone with root here can rewrite history and re-sign it undetected."
     },
     "master_key_rotation": {
-      "title": "マスターキーがない、またはローテーションの期限を過ぎています",
-      "pass": "マスターキーは最近ローテーションされました",
-      "why": "マスターキーをローテーションすると、漏えいした古いコピーで復号できる範囲が限定されます。"
+      "title": "The master key is missing or overdue for rotation",
+      "pass": "The master key was rotated recently",
+      "why": "Rotating the master key limits what an old leaked copy can decrypt."
     },
     "secrets_old": {
-      "title": "{{detail}} より古いシークレット",
-      "pass": "古いシークレットはありません",
-      "why": "古いシークレットは、どこかで漏えいしている可能性が高くなります。"
+      "title": "Secrets older than {{detail}}",
+      "pass": "No stale secrets",
+      "why": "Old secrets are more likely to have leaked somewhere along the way."
     },
     "tls_not_public": {
-      "title": "公的に信頼された証明書がないドメイン",
-      "pass": "すべてのドメインに公開証明書があります",
-      "why": "これらのドメインではブラウザーが警告を表示し、利用者に警告を無視する習慣が付いてしまいます。"
+      "title": "Domains without a publicly trusted certificate",
+      "pass": "Every domain has a public certificate",
+      "why": "Browsers warn on these domains, which trains people to click through warnings."
     },
     "hsts_off": {
-      "title": "正規の証明書があるのにHSTSがオフです",
-      "pass": "HSTSはオン、またはまだ不要です",
-      "why": "HSTSがないと、通常のHTTPでの初回アクセスが傍受され、ダウングレードされる可能性があります。"
+      "title": "HSTS is off while real certificates are in place",
+      "pass": "HSTS is on or not needed yet",
+      "why": "Without HSTS, a first visit over plain HTTP can be intercepted and downgraded."
     },
     "domains_unshielded": {
-      "title": "シールドのないドメイン",
-      "pass": "ルーティングされているすべてのドメインにシールドがあります",
-      "why": "シールドは訪問者ごとのリクエスト数を制限し、悪質なボットを遮断するため、1つの騒がしいクライアントが他を圧迫することを防ぎます。"
+      "title": "Domains without a shield",
+      "pass": "Every routed domain has a shield",
+      "why": "A shield caps requests per visitor and turns away abusive bots, so one noisy client cannot starve the rest."
     },
     "saml_open_domains": {
-      "title": "あらゆるメールドメインを受け入れるSAML接続",
-      "pass": "有効なすべてのSAML接続が、サインインを自社のドメインに限定しています",
-      "why": "許可するドメインの一覧がないと、IDプロバイダーが主張するどのアドレスでも、ここのアカウントに一致する可能性があります。接続設定にドメインを追加してください。"
+      "title": "SAML connections that accept any email domain",
+      "pass": "Every enabled SAML connection limits sign-in to your domains",
+      "why": "Without an allowed domain list, any address your identity provider asserts can match an account here. Add your domains in the connection settings."
     },
     "microsoft_no_tenant": {
-      "title": "Microsoftサインインが1つのテナントに紐付けられていません",
-      "pass": "Microsoftサインインはオフ、または自社のテナントに紐付けられています",
-      "why": "共有テナントでは、どのディレクトリでもメールアドレスを主張できるため、そこから新しいアカウントは作成されません。Microsoftプロバイダーの設定でテナントIDを設定してください。"
+      "title": "Microsoft sign-in is not tied to one tenant",
+      "pass": "Microsoft sign-in is off or tied to your tenant",
+      "why": "On the shared tenant any directory can assert an email address, so no new accounts are created from it. Set your tenant id in the Microsoft provider settings."
     },
     "agents_outdated": {
-      "title": "最小バージョンより古いノードエージェント",
-      "pass": "すべてのノードエージェントが最新です",
-      "why": "古いエージェントには、コントロールプレーンがすでに前提としているセキュリティ修正が含まれていません。"
+      "title": "Node agents older than the minimum version",
+      "pass": "Every node agent is current",
+      "why": "Old agents miss security fixes that the control plane already expects."
     },
     "login_anomalies": {
-      "title": "サインイン失敗の急増",
-      "pass": "サインイン失敗の急増はありません",
-      "why": "短時間に多数の誤ったパスワードが入力された場合、通常は誰かが推測を試みています。"
+      "title": "Bursts of failed sign-ins",
+      "pass": "No bursts of failed sign-ins",
+      "why": "Many wrong passwords in a short time usually means someone is guessing."
     },
     "own_mfa": {
-      "title": "あなたのアカウントには二要素認証もパスキーもありません",
-      "pass": "あなたのアカウントには二要素認証またはパスキーがあります",
-      "why": "パスワードだけで、あなたとしてサインインできてしまいます。"
+      "title": "Your account has no two-factor or passkey",
+      "pass": "Your account has two-factor or a passkey",
+      "why": "Your password alone is all it takes to sign in as you."
     },
     "own_recovery_codes": {
-      "title": "リカバリーコードが残っていません",
-      "pass": "リカバリーコードがあります",
-      "why": "リカバリーコードがないと、認証アプリを紛失した場合にサインインできなくなります。"
+      "title": "You have no recovery codes left",
+      "pass": "You have recovery codes",
+      "why": "Without them, losing your authenticator locks you out."
     },
     "own_account_flagged": {
-      "title": "あなたのアカウントはパスワードの変更が必要です",
-      "pass": "あなたのアカウントにフラグは付いていません",
-      "why": "あなたのアカウントへのサインインが、本人によるものではないと報告されました。"
+      "title": "Your account needs a new password",
+      "pass": "Your account is not flagged",
+      "why": "A sign-in to your account was reported as not yours."
     },
     "agent_token_unnamed": {
-      "title": "変更を行えるAPIトークンにエージェント名がありません",
-      "pass": "書き込みまたはデプロイのすべてのトークンに、ラベルが付いているか確認済みです",
-      "why": "エージェント名のないトークンはAI制御の対象外であるため、それを持つAIツールは、モードや環境の制限なしに動作します。"
+      "title": "API tokens that can change things have no agent name",
+      "pass": "Every write or deploy token is labelled or reviewed",
+      "why": "A token with no agent name is not governed by AI control, so an AI tool holding it acts with no mode or environment limits."
     },
     "ai_control_admin": {
-      "title": "AI制御が管理者モードです",
-      "pass": "AI制御は管理者モードより下です",
-      "why": "管理者モードでは、エージェントがアプリだけでなく設定やアクセスも変更できます。日常のデプロイには、オペレートモードで十分です。"
+      "title": "AI control is in admin mode",
+      "pass": "AI control is below admin mode",
+      "why": "Admin mode lets agents change settings and access, not only apps. Operate mode covers day to day deploys."
     },
     "agent_tokens_production": {
-      "title": "エージェントトークンが本番環境を変更できます",
-      "pass": "本番環境を変更できるエージェントトークンはありません",
-      "why": "AI制御が監視より上の間、書き込みまたはデプロイができるエージェントトークンは、適用や環境など、本番ガードの対象外のルートに到達できます。"
+      "title": "Agent tokens can change production",
+      "pass": "No agent token can change production",
+      "why": "While AI control is above observe, agent tokens that can write or deploy can still reach routes the production guard does not cover, such as apply and environments."
     },
     "prod_env_unprotected": {
-      "title": "保護されていない本番環境",
-      "pass": "すべての本番環境が保護されています",
-      "why": "保護された環境では、デプロイ、ロールバック、プロモーションがその環境に反映される前に承認が求められます。"
+      "title": "Production environments without protection",
+      "pass": "Every production environment is protected",
+      "why": "A protected environment asks for approval before deploys, rollbacks and promotions reach it."
     },
     "prod_apps_unguarded": {
-      "title": "強制的なデプロイポリシーがない本番アプリ",
-      "pass": "すべての本番アプリに強制的なデプロイポリシーがあります",
-      "why": "警告モードのルールは報告するだけです。強制モードのルールがないと、本番アプリへの危険なデプロイを止めるものがありません。"
+      "title": "Production apps with no enforcing deploy policy",
+      "pass": "Every production app has an enforcing deploy policy",
+      "why": "A rule in warn mode only reports. Without a rule in enforce mode, nothing blocks a risky deploy to a production app."
     },
     "audit_sink_none": {
-      "title": "監査ログがどこにも送信されていません",
-      "pass": "監査ログが外部の送信先に転送されています",
-      "why": "このマシンの外にある監査ストリームがあれば、このホストが失われても、エージェントとデプロイの操作の記録が残ります。"
+      "title": "The audit log is not sent anywhere",
+      "pass": "The audit log is forwarded to an external destination",
+      "why": "An audit stream outside this machine keeps a record of agent and deploy actions even if this host is lost."
     },
     "approval_without_session_allow": {
-      "title": "他にアクティブなセッションがないサインインを許可しています",
-      "pass": "他にアクティブなセッションがないサインインは承認待ちになります",
-      "why": "他のセッションが開いていないとき、正しいパスワードだけで入れます。保留にすると、そのサインインはブラウザの外での承認を待ちます。"
+      "title": "Sign-ins with no other live session are allowed",
+      "pass": "Sign-ins with no other live session are held for approval",
+      "why": "A correct password alone lets someone in when no other session is open. Hold makes those sign-ins wait for approval from outside the browser."
     },
     "host_ssh_password_login": {
-      "title": "このサーバーの SSH はパスワードログインを受け付けます",
-      "pass": "SSH パスワードログインは無効です",
-      "why": "パスワードは推測されます。鍵を使ってください。"
+      "title": "SSH accepts password logins on this server",
+      "pass": "SSH password login is off",
+      "why": "Passwords can be guessed. Use keys instead."
     },
     "host_ssh_root_login": {
-      "title": "SSH で root がパスワードログインできます",
-      "pass": "root は SSH でパスワードログインできません",
-      "why": "root のパスワードが推測されるとサーバーを完全に支配されます。"
+      "title": "SSH lets root log in with a password",
+      "pass": "Root cannot log in over SSH with a password",
+      "why": "A guessed root password gives full control of the server."
     },
     "host_security_updates_off": {
-      "title": "自動セキュリティ更新が無効です",
-      "pass": "自動セキュリティ更新は有効です",
-      "why": "手動で適用するまで既知の脆弱性が残ります。"
+      "title": "Automatic security updates are off",
+      "pass": "Automatic security updates are on",
+      "why": "Known holes stay open until someone patches by hand."
     },
     "tls_min_version_low": {
       "title": "Minimum TLS version is below 1.2",
@@ -381,390 +381,390 @@
     }
   },
   "actions": {
-    "set_policy": "推奨のポリシーを適用",
-    "disable_code_login_admins": "管理者のコードサインインをオフにする",
-    "review_sessions": "セッションを確認",
-    "enable_hsts": "HSTSを有効化"
+    "set_policy": "Apply the recommended policy",
+    "disable_code_login_admins": "Turn off code sign-in for admins",
+    "review_sessions": "Review sessions",
+    "enable_hsts": "Enable HSTS"
   },
   "hsts": {
-    "title": "HSTSをオンにする",
-    "description": "オンにする前に、すべての公開ドメインが公的に信頼された証明書を提供していることを確認します。",
-    "probing": "証明書を確認中...",
-    "probeError": "証明書の確認を実行できませんでした。",
-    "trusted": "信頼された証明書",
-    "notTrusted": "自己署名、内部用、またはHTTPSで到達できません",
-    "noDomains": "公開ドメインはまだ構成されていません。",
-    "blocked": "すべてのドメインが合格するまで、HSTSはオフのままです。自己署名証明書の場合、ブラウザーは警告を回避する方法なしにサイトを拒否します。",
-    "warning": "HSTSはサブドメインにも適用され、ブラウザーは180日間これを記憶するため、すでに適用された訪問者に対して取り消すことはできません。",
-    "recheck": "再確認",
-    "confirm": "HSTSをオンにする",
-    "enabled": "HSTSはオンです",
-    "enableError": "HSTSをオンにできませんでした"
+    "title": "Turn on HSTS",
+    "description": "We check that every public domain serves a publicly trusted certificate before this can be turned on.",
+    "probing": "Checking certificates...",
+    "probeError": "Could not run the certificate check.",
+    "trusted": "Trusted certificate",
+    "notTrusted": "Self-signed, internal or unreachable over HTTPS",
+    "noDomains": "No public domain is configured yet.",
+    "blocked": "HSTS stays off until every domain passes. With a self-signed certificate browsers would refuse the site with no way past the warning.",
+    "warning": "HSTS covers subdomains and browsers remember it for 180 days, so it cannot be undone for visitors who already saw it.",
+    "recheck": "Check again",
+    "confirm": "Turn on HSTS",
+    "enabled": "HSTS is on",
+    "enableError": "Could not turn on HSTS"
   },
   "sessions": {
-    "tableLabel": "アクティブなセッション",
-    "title": "アクティブなセッション",
-    "description": "このアカウントにサインインしているブラウザーです。場所はアドレスが属するネットワークを示すもので、実際の場所ではありません。",
-    "viewing": "表示中のアカウント",
-    "self": "あなたのアカウント",
-    "browser": "ブラウザー",
-    "network": "ネットワーク",
-    "created": "サインイン日時",
-    "lastSeen": "最終アクティブ",
-    "expires": "有効期限",
-    "expiresAt": "有効期限: {{time}}",
-    "noExpiry": "無期限",
-    "current": "このブラウザー",
-    "revoke": "サインアウト",
-    "revokeAria": "セッション {{id}} をサインアウト",
-    "revoked": "セッションをサインアウトしました。",
-    "revokeError": "そのセッションをサインアウトできませんでした。",
-    "revokeOthers": "他のすべてのセッションをサインアウト",
-    "revokeOthersAdmin": "このアカウントのすべてのセッションをサインアウト",
-    "revokeOthersDone": "{{count}} 件のセッションをサインアウトしました。信頼済みブラウザーと待機中のサインインもリセットされました。",
-    "empty": "アクティブなセッションはありません。",
-    "devicesTitle": "信頼済みブラウザー",
-    "devicesDescription": "新しいブラウザーの承認をスキップするブラウザーです。見覚えのないものは削除してください。",
-    "devicesEmpty": "信頼済みブラウザーはありません。",
-    "deviceRemove": "削除",
-    "deviceRemoved": "ブラウザーを削除しました。",
-    "tokensTitle": "APIトークン",
-    "tokensDescription": "このアカウントが所有するトークンと、それぞれの最終使用日時です。",
-    "tokensEmpty": "APIトークンはありません。",
-    "neverUsed": "未使用",
-    "usedAgo": "使用: {{time}}",
-    "manageTokens": "トークンを管理",
-    "confirmTitle": "他のセッションをサインアウトしますか?",
-    "confirmBody": "このアカウントにサインインしている他のすべてのブラウザーがサインアウトされ、信頼済みブラウザーと待機中のサインインがリセットされます。",
-    "confirm": "サインアウトする",
-    "cancel": "キャンセル",
-    "revokeTitle": "このセッションをサインアウトしますか?",
-    "revokeConsequence": "そのブラウザはすぐにサインアウトされ、再度サインインが必要になります。",
-    "deviceTitle": "{{device}} を削除しますか?",
-    "deviceConsequence": "そのブラウザは次回のサインイン時に再承認が必要になります。"
+    "tableLabel": "Active sessions",
+    "title": "Active sessions",
+    "description": "Browsers signed in to this account. The location is the network the address belongs to, not a place.",
+    "viewing": "Viewing account",
+    "self": "Your account",
+    "browser": "Browser",
+    "network": "Network",
+    "created": "Signed in",
+    "lastSeen": "Last active",
+    "expires": "Expires",
+    "expiresAt": "Expires {{time}}",
+    "noExpiry": "Never expires",
+    "current": "This browser",
+    "revoke": "Sign out",
+    "revokeAria": "Sign out session {{id}}",
+    "revoked": "Session signed out.",
+    "revokeError": "Could not sign out that session.",
+    "revokeOthers": "Sign out all other sessions",
+    "revokeOthersAdmin": "Sign out every session of this account",
+    "revokeOthersDone": "Signed out {{count}} session(s). Trusted browsers and waiting sign-ins were reset too.",
+    "empty": "No active sessions.",
+    "devicesTitle": "Trusted browsers",
+    "devicesDescription": "Browsers that skip new browser approval. Remove any you do not recognise.",
+    "devicesEmpty": "No trusted browsers.",
+    "deviceRemove": "Remove",
+    "deviceRemoved": "Browser removed.",
+    "tokensTitle": "API tokens",
+    "tokensDescription": "Tokens owned by this account, with when each was last used.",
+    "tokensEmpty": "No API tokens.",
+    "neverUsed": "Never used",
+    "usedAgo": "Used {{time}}",
+    "manageTokens": "Manage tokens",
+    "confirmTitle": "Sign out other sessions?",
+    "confirmBody": "Every other browser signed in to this account is signed out, and trusted browsers and waiting sign-ins are reset.",
+    "confirm": "Sign them out",
+    "cancel": "Cancel",
+    "revokeTitle": "Sign out this session?",
+    "revokeConsequence": "That browser is signed out at once and has to sign in again.",
+    "deviceTitle": "Remove {{device}}?",
+    "deviceConsequence": "That browser has to be approved again the next time it signs in."
   },
   "policy": {
-    "title": "セキュリティポリシー",
-    "description": "サインインの承認とAPIトークンの管理に関するプラットフォームのルールです。変更はすぐに適用されます。",
-    "adminOnly": "セキュリティポリシーを変更できるのは管理者のみです。",
+    "title": "Security policy",
+    "description": "Platform rules for sign-in approval and API token hygiene. Changes apply right away.",
+    "adminOnly": "Only admins can change the security policy.",
     "source": {
-      "saved": "ここで保存",
-      "env": "環境から",
-      "default": "デフォルト"
+      "saved": "Saved here",
+      "env": "From the environment",
+      "default": "Default"
     },
-    "approvalScope": "新しいブラウザーの承認の適用対象",
-    "scopePasswordOnly": "パスワードでのサインインのみ",
-    "scopeAllMethods": "すべてのサインイン方法(パスワード、パスキー、OAuth)",
-    "approvalOff": "このサーバーでは新しいブラウザーの承認がオフになっているため、オンに戻すまでこの設定は効果がありません。",
-    "maxLifetime": "APIトークンの最長有効期間(日数、0で無制限)",
-    "warnUnused": "未使用のトークンにフラグを付けるまでの日数(0で停止)",
-    "disableUnused": "未使用のトークンを無効化するまでの日数(0で停止)",
-    "disableHint": "トークンにはまず通知が届き、使用されなければ {{days}} 日後に無効化されます。",
-    "save": "ポリシーを保存",
-    "saved": "セキュリティポリシーを保存しました。",
-    "saveError": "セキュリティポリシーを保存できませんでした。"
+    "approvalScope": "New browser approval applies to",
+    "scopePasswordOnly": "Password sign-ins only",
+    "scopeAllMethods": "Every sign-in method (password, passkey, OAuth)",
+    "approvalOff": "New browser approval is turned off on this server, so this setting has no effect until it is turned back on.",
+    "maxLifetime": "Longest API token lifetime (days, 0 for no limit)",
+    "warnUnused": "Flag tokens unused for (days, 0 to stop)",
+    "disableUnused": "Disable tokens unused for (days, 0 to stop)",
+    "disableHint": "A token gets a notice first and is disabled {{days}} days later unless it is used.",
+    "save": "Save policy",
+    "saved": "Security policy saved.",
+    "saveError": "Could not save the security policy."
   },
   "account": {
-    "title": "自分のアカウントで新しいブラウザーの承認を必須にする",
-    "description": "サインイン方法にかかわらず、新しいブラウザーの承認を、サインイン中のセッションのいずれかに求めます。",
-    "on": "あなたのアカウントでは、すべてのサインイン方法で承認が必要です。",
-    "off": "あなたのアカウントはプラットフォームのポリシーに従います。",
-    "saveError": "この設定を変更できませんでした。",
-    "flagged": "あなたのアカウントへのサインインが、本人によるものではないと報告されました。今すぐパスワードを変更してください。変更すると、この警告は解除されます。"
+    "title": "Require approval for new browsers on my account",
+    "description": "Ask one of your signed-in sessions to approve any new browser, whatever sign-in method it uses.",
+    "on": "Approval required for every sign-in method on your account.",
+    "off": "Your account follows the platform policy.",
+    "saveError": "Could not change this setting.",
+    "flagged": "A sign-in to your account was reported as not yours. Change your password now; that clears this warning."
   },
   "alertPage": {
-    "title": "このサインインは本人によるものではありませんか?",
-    "description": "確認すると、そのブラウザーがサインアウトされ、信頼済みブラウザーが削除され、アカウントにパスワード変更のフラグが付きます。",
-    "confirm": "本人ではありません。サインアウトします",
-    "working": "サインアウト中...",
-    "done": "完了しました。そのブラウザーはサインアウトされ、アカウントにフラグが付きました。サインインして、今すぐパスワードを変更してください。",
-    "doneNoSession": "完了しました。そのセッションはすでに終了していました。アカウントにフラグが付きました。サインインして、今すぐパスワードを変更してください。",
-    "signIn": "サインインへ移動",
-    "missing": "このリンクにはトークンがありません。メールのリンクをもう一度開いてください。",
-    "error": "このリンクは無効、使用済み、または期限切れです。"
+    "title": "Was this sign-in not you?",
+    "description": "Confirm to sign out that browser, forget your trusted browsers and flag your account for a new password.",
+    "confirm": "It was not me, sign it out",
+    "working": "Signing it out...",
+    "done": "Done. That browser is signed out and your account is flagged. Sign in and change your password now.",
+    "doneNoSession": "Done. That session had already ended. Your account is flagged: sign in and change your password now.",
+    "signIn": "Go to sign in",
+    "missing": "This link is missing its token. Open the link from the email again.",
+    "error": "This link is invalid, already used or expired."
   },
   "advisories": {
-    "title": "既知のアドバイザリー",
-    "off": "アドバイザリーフィードが構成されていません。有効にするには、サーバーで APP_ADVISORY_FEED を設定してください。",
-    "unsigned": "署名なし",
-    "verified": "署名済み、検証済み",
-    "invalid": "署名が無効",
-    "feed": "{{count}} 件のアドバイザリー、{{signature}}",
-    "none": "既知のアドバイザリーに一致する実行中のイメージはありません。",
-    "summary_other": "{{count}} 個の実行中のイメージが既知のアドバイザリーに一致します",
-    "fixedIn": "修正バージョン: {{version}}",
-    "reference": "参照",
-    "loadError": "アドバイザリーを読み込めませんでした。"
+    "title": "Known advisories",
+    "off": "No advisory feed is configured. Set APP_ADVISORY_FEED on the server to turn this on.",
+    "unsigned": "unsigned",
+    "verified": "signed, verified",
+    "invalid": "signature invalid",
+    "feed": "{{count}} advisories, {{signature}}",
+    "none": "No running image matches a known advisory.",
+    "fixedIn": "Fixed in {{version}}",
+    "reference": "Reference",
+    "loadError": "Could not load advisories.",
+    "summary_other": "{{count}} running images match a known advisory"
   },
   "imageScanning": {
     "page": {
-      "title": "イメージスキャン",
-      "description": "インスタンス全体のデフォルトのスキャンポリシーです。"
+      "title": "Image scanning",
+      "description": "The default scan policy for the whole instance."
     },
     "scan": {
-      "label": "既知の脆弱性についてイメージをスキャン"
+      "label": "Scan images for known vulnerabilities"
     },
     "gate": {
-      "label": "デプロイゲート",
+      "label": "Deploy gate",
       "options": {
-        "off": "オフ",
-        "warn": "警告のみ",
-        "block_on_critical": "重大でブロック",
-        "block_on_high": "高または重大でブロック"
+        "off": "Off",
+        "warn": "Warn only",
+        "block_on_critical": "Block on critical",
+        "block_on_high": "Block on high or critical"
       },
-      "needsScan": "オフ以外のゲートを使用するには、スキャンをオンにしてください。"
+      "needsScan": "Turn scanning on to use a gate other than Off."
     },
     "save": {
-      "action": "ポリシーを保存",
-      "pending": "保存中",
-      "done": "ポリシーを保存しました。"
+      "action": "Save policy",
+      "pending": "Saving",
+      "done": "Policy saved."
     },
-    "inherit": "独自のポリシーを持たないアプリは、このポリシーを継承します。",
-    "serverOff": "このコントロールプレーンでは脆弱性スキャンがオフになっているため、ポリシーはまだ効果がありません。",
-    "rootOnly": "このポリシーを変更できるのはルートアカウントのみです。",
-    "loading": "ポリシーを読み込み中",
-    "error": "スキャンポリシーを読み込めませんでした。"
+    "inherit": "Apps without their own policy inherit this one.",
+    "serverOff": "Vulnerability scanning is switched off on this control plane, so the policy has no effect yet.",
+    "rootOnly": "Only a root account can change this policy.",
+    "loading": "Loading the policy",
+    "error": "Could not load the scan policy."
   },
   "withoutSession": {
-    "title": "他のセッションがないサインイン",
-    "description": "新しいブラウザで正しいパスワードが使われ、承認できる他のアクティブなセッションがアカウントにない場合の動作です。",
-    "allow": "許可",
-    "hold": "保留",
-    "allowBody": "許可: アカウント自身が承認を求めていない限り、そのままサインインできます。既定値です。",
-    "holdBody": "保留: 自分が所有する signin:approve トークンまたはホストのコマンドで承認されるまで待ちます。すでに信頼済みのブラウザは引き続きサインインできます。",
-    "safeguards": "ロックアウトを防ぐため、保留には自分が所有する signin:approve トークン、またはサーバーでコマンドを実行できるという確認が必要です。変更に使ったブラウザは信頼されたままです。",
-    "reset": "サーバーから元に戻すには次を実行します:",
-    "saved": "設定を保存しました。",
-    "saveError": "この設定を保存できませんでした。",
-    "stepUp": "他のセッションがないサインインの扱いを変更するため、本人確認をしてください。",
-    "confirmTitle": "他のセッションがないサインインを保留しますか?",
-    "confirmBody": "他のセッションが開いていない場合、新しいブラウザでは正しいパスワードだけでは入れなくなります。承認の手段が少なくとも1つあることを確認してください。",
-    "pathsTitle": "保留中のサインインを今承認できる方法",
-    "confirm": "サインインを保留",
-    "confirming": "保存中...",
-    "hostAccess": "サーバーでコマンドを実行できます",
-    "noChannelFix": "自分が所有する signin:approve トークンを作成するか、チェックボックスでサーバーでコマンドを実行できることを確認してください。",
+    "title": "Sign-ins without another session",
+    "description": "What happens when a correct password is used on a new browser and the account has no other live session to approve it.",
+    "allow": "Allow",
+    "hold": "Hold",
+    "allowBody": "Allow: the sign-in goes straight in, unless the account asked for approval itself. This is the default.",
+    "holdBody": "Hold: the sign-in waits until it is approved by a signin:approve token you own or the host command. Browsers you already trust keep signing in.",
+    "safeguards": "To avoid a lockout, hold needs a signin:approve token you own, or your confirmation that you can run commands on the server. The browser you change it from stays trusted.",
+    "reset": "To undo it from the server, run:",
+    "saved": "Sign-in approval setting saved.",
+    "saveError": "Could not save this setting.",
+    "stepUp": "Confirm it's you to change how sign-ins without another session are handled.",
+    "confirmTitle": "Hold sign-ins without another session?",
+    "confirmBody": "A correct password will no longer be enough on a new browser when no other session is open. Make sure at least one way to approve exists.",
+    "pathsTitle": "Ways to approve a held sign-in right now",
+    "confirm": "Hold sign-ins",
+    "confirming": "Saving...",
+    "hostAccess": "I can run commands on the server",
+    "noChannelFix": "Create a signin:approve token you own, or tick the box to confirm you can run commands on the server.",
     "channel": {
-      "approve_token": "自分が所有する signin:approve トークン",
-      "host_command": "サーバー上の approve-signin コマンド"
+      "approve_token": "A signin:approve token you own",
+      "host_command": "The approve-signin command on the server"
     }
   },
   "supplyRuntime": {
-    "sbomLabel": "レジストリからデプロイしたイメージをスキャン",
-    "sbomHint": "ビルド済みのレジストリイメージにもデプロイ時に部品表を生成し、ビルドと同様にスキャンとゲート判定を行います。レジストリのログインが必要なイメージはスキップされます。スキャンが有効なすべてのアプリに適用されます。",
-    "hoursLabel": "稼働中のリリースを再スキャンする間隔(時間)",
-    "hoursHint": "0 でオフです。それ以外の場合、スキャンが有効な各アプリは保存済みの部品表からこの間隔(最大 {{max}})で再スキャンされ、ホストが混雑している間は実行されません。新たな重大な検出は新規重大アラートを発生させます。",
-    "perPassLabel": "1 回の処理あたりのアプリ数",
-    "perPassHint": "1 回の巡回で再スキャンするアプリ数です。1 つずつ実行し、大規模な環境は複数回に分散されます(1 から {{max}})。",
-    "save": "再スキャン設定を保存",
-    "saved": "サプライチェーン設定を保存しました。",
-    "error": "サプライチェーン設定を保存できませんでした。"
+    "sbomLabel": "Scan images deployed from a registry",
+    "sbomHint": "Also generate a bill of materials for prebuilt registry images at deploy time, then scan and gate them like a build. Images behind a registry login are skipped. Applies to every app with scanning on.",
+    "hoursLabel": "Rescan running releases every (hours)",
+    "hoursHint": "0 keeps it off. Otherwise each app with scanning on is rescanned from its stored bill of materials about this often (max {{max}}), never while the host is busy. New critical findings raise the new critical alert.",
+    "perPassLabel": "Apps per pass",
+    "perPassHint": "How many apps one sweep rescans, one at a time, so a large fleet is spread over several passes (1 to {{max}}).",
+    "save": "Save rescan",
+    "saved": "Supply chain setting saved.",
+    "error": "Could not save the supply chain setting."
   },
   "host": {
-    "title": "このサーバーを堅牢化",
-    "description": "コントロールプレーンのホストで SSH と自動セキュリティ更新を読み取り専用で確認します。何も変更しません。",
-    "loadError": "サーバーの確認結果を読み込めませんでした。",
-    "unavailable": "このインストールではサーバーの確認は利用できません。",
-    "planTitle": "修正手順（プレビュー）",
-    "planEmpty": "必要な手順はありません。",
-    "lockout": "SSH の設定変更でログインできなくなる場合があります。現在のセッションを閉じず、先に鍵ログインを確認し、プロバイダーのコンソールを使えるようにしてください。",
+    "title": "Harden this server",
+    "description": "Read only checks of SSH and automatic security updates on the control plane host. Nothing is changed.",
+    "loadError": "Could not load the server checks.",
+    "unavailable": "Server checks are not available on this install.",
+    "planTitle": "Fix plan (preview)",
+    "planEmpty": "No fix steps are needed.",
+    "lockout": "Changing SSH settings can lock you out. Keep your current session open, prove key login works first, and have provider console access.",
     "status": {
-      "pass": "合格",
-      "fail": "不合格",
-      "unknown": "不明"
+      "pass": "Pass",
+      "fail": "Fail",
+      "unknown": "Unknown"
     },
     "checks": {
-      "ssh_password_login": "SSH パスワードログイン",
-      "ssh_root_login": "SSH root ログイン",
-      "unattended_security_updates": "自動セキュリティ更新"
+      "ssh_password_login": "SSH password login",
+      "ssh_root_login": "SSH root login",
+      "unattended_security_updates": "Automatic security updates"
     },
     "reasons": {
-      "unsupported_os": "この OS には対応していません",
-      "unsupported_distro": "この Linux ディストリビューションには対応していません",
-      "container": "コンテナーからはホストを確認できません",
-      "no_access": "設定ファイルを読み取れません",
-      "config_not_found": "設定ファイルが見つかりません",
-      "config_not_parsed": "設定を確実に解析できませんでした",
-      "startup_options": "SSH サービスがファイルを上書きするオプションで起動しています",
-      "match_block": "Match ブロックにより一部の接続で結果が変わります",
-      "keyboard_interactive": "keyboard-interactive でパスワードを求められる可能性があります",
-      "authentication_methods": "AuthenticationMethods が設定されています",
-      "distro_default": "ディストリビューションの既定値が不明です",
-      "enabled": "有効",
-      "disabled": "無効",
-      "not_installed": "更新ツールがインストールされていません",
-      "timer_unproven": "更新タイマーを確認できませんでした",
-      "security_origin_unproven": "セキュリティ更新の取得元を確認できませんでした"
+      "unsupported_os": "This operating system is not supported",
+      "unsupported_distro": "This Linux distribution is not supported",
+      "container": "The control plane cannot see the host from a container",
+      "no_access": "A configuration file cannot be read",
+      "config_not_found": "A configuration file was not found",
+      "config_not_parsed": "The configuration could not be parsed with certainty",
+      "startup_options": "The SSH service is started with options that override the files",
+      "match_block": "A Match block changes the answer for some connections",
+      "keyboard_interactive": "Keyboard-interactive sign-in may still ask for a password",
+      "authentication_methods": "AuthenticationMethods is set",
+      "distro_default": "The distribution default is not known",
+      "enabled": "Enabled",
+      "disabled": "Switched off",
+      "not_installed": "The update tool is not installed",
+      "timer_unproven": "The update timer could not be confirmed",
+      "security_origin_unproven": "No security update source could be confirmed"
     },
     "steps": {
-      "ssh_inspect": "有効な SSH 設定を自分で確認する",
-      "ssh_verify_key": "別の端末で鍵ログインを確認する",
-      "ssh_backup": "SSH 設定をバックアップする",
-      "ssh_write": "最初に読まれる追加ファイルに設定を書き込む",
-      "ssh_edit": "SSH 設定の先頭にこれらの行を追加する",
-      "ssh_reload": "設定を検証し、セッションを閉じずに再読み込みする",
-      "ssh_confirm": "このセッションを閉じる前に新しいセッションを開く",
-      "ssh_rollback": "新しいセッションが失敗したら変更を戻す",
-      "updates_install": "自動更新ツールをインストールする",
-      "updates_enable": "自動更新を有効にする",
-      "updates_verify": "自動更新の設定を確認する",
-      "updates_inspect": "自動セキュリティ更新を自分で確認する"
+      "ssh_inspect": "Read the effective SSH settings yourself",
+      "ssh_verify_key": "From a second terminal, prove that key login works",
+      "ssh_backup": "Back up the SSH configuration",
+      "ssh_write": "Write the hardening settings to a drop-in that is read first",
+      "ssh_edit": "Add these lines at the top of the SSH configuration",
+      "ssh_reload": "Validate the configuration, then reload without closing your session",
+      "ssh_confirm": "Open a new session before closing this one",
+      "ssh_rollback": "If the new session fails, undo the change",
+      "updates_install": "Install the automatic update tool",
+      "updates_enable": "Turn on automatic updates",
+      "updates_verify": "Check the automatic update setup",
+      "updates_inspect": "Check automatic security updates yourself"
     }
   },
   "encryption": {
-    "description": "現在何が暗号化されているかを稼働中の状態から読み取ります。「不明」は保護が設定されていても、ここでは確認できないことを意味します。",
-    "loadError": "暗号化の状態を読み込めませんでした。",
-    "empty": "この経路で報告する項目はありません。",
-    "open": "設定を開く",
-    "expires": "証明書の有効期限: {{date}}",
-    "more": "ほか {{count}} 件は非表示",
+    "description": "What is encrypted right now, read from live state. Unknown means a protection may be set up but nothing here proves it.",
+    "loadError": "Could not load the encryption state.",
+    "empty": "Nothing to report for this path.",
+    "open": "Open settings",
+    "expires": "Certificate expires {{date}}",
+    "more": "{{count}} more not shown",
     "states": {
-      "encrypted": "暗号化あり",
-      "not_encrypted": "暗号化なし",
-      "unknown": "不明"
+      "encrypted": "Encrypted",
+      "not_encrypted": "Not encrypted",
+      "unknown": "Unknown"
     },
     "sections": {
-      "access": "ダッシュボードと API へのアクセス",
-      "ingress": "アプリのイングレス証明書",
-      "agents": "コントロールプレーンとエージェント",
-      "mesh": "ノード間のアプリ通信",
-      "same_host": "同一ホスト内のアプリ通信",
-      "databases": "データベース接続",
-      "backups": "バックアップ先",
-      "secrets": "保存中のシークレット"
+      "access": "Dashboard and API access",
+      "ingress": "App ingress certificates",
+      "agents": "Control plane to agents",
+      "mesh": "Node to node app traffic",
+      "same_host": "Same host app traffic",
+      "databases": "Database connections",
+      "backups": "Backup targets",
+      "secrets": "Secrets at rest"
     },
     "items": {
-      "request": "この接続",
-      "same_host": "同一ホスト上のアプリ",
-      "values": "保存されたシークレット値",
-      "master_key": "マスターキー"
+      "request": "This connection",
+      "same_host": "Apps on one host",
+      "values": "Stored secret values",
+      "master_key": "Master key"
     },
     "aspects": {
-      "transport": "転送",
-      "contents": "内容",
-      "values": "値",
-      "master_key": "鍵"
+      "transport": "transport",
+      "contents": "contents",
+      "values": "values",
+      "master_key": "key"
     },
     "reasons": {
-      "source_unavailable": "このセクションのデータを読み取れませんでした。",
-      "access_tls": "このリクエストは TLS でコントロールプレーンに届きました。",
-      "access_tls_local_proxy": "同じホストの TLS プロキシがこのリクエストを HTTPS で受け取りました。",
-      "access_tls_remote_proxy": "信頼済みプロキシはクライアントから HTTPS だと報告していますが、プロキシからコントロールプレーンまでの区間は観測されていません。",
-      "access_plain": "このリクエストは平文の HTTP でコントロールプレーンに届きました。",
-      "ingress_proxy_verified": "最近の確認でプロキシ経由でこのドメインに到達し、期限内の証明書を確認しました。プロキシからイングレスまでの区間は対象外です。",
-      "ingress_proxy_unverified": "TLS はプロキシで終端され、最近の成功した確認が記録されていません。",
-      "ingress_cert_acme": "認証局の証明書が保存されています。この画面は実際に配信される内容を調べません。",
-      "ingress_cert_internal": "内部発行者の自己署名証明書が保存されています。クライアントは検証できず、この画面は配信内容を調べません。",
-      "ingress_cert_uploaded": "アップロードされた証明書があります。この画面は配信内容を調べません。",
-      "ingress_cert_expired": "保存されている証明書は期限切れです。",
-      "ingress_no_cert": "このドメインの証明書は保存されていません。",
-      "agent_mtls": "エージェントは相互 TLS のエージェント通信路でオンラインです。",
-      "agent_offline": "ノードがオンラインでないため、通信路を観測できません。",
-      "agent_cert_problem": "ノードはオンラインですが、記録された証明書が期限切れまたは失効しています。",
-      "mesh_off": "ノードメッシュがオフのため、プラットフォームはノード間の通信を暗号化しません。",
-      "mesh_handshake": "このピアと最近の WireGuard ハンドシェイクがあります。メッシュアドレス宛ての通信のみが対象です。",
-      "mesh_no_handshake": "メッシュはオンですが、このピアとの最近のハンドシェイクがありません。",
-      "same_host_isolated": "同一ホストのアプリは Docker ブリッジネットワークで通信します。アプリ同士を分離しますが、通信は暗号化しません。",
-      "db_no_tls_engine": "このエンジンにはここで使える TLS オプションがありません。",
-      "db_tls_off": "このデータベースで TLS は有効になっていません。",
-      "db_tls_optional": "TLS は提供されていますが、平文接続もまだ受け付けます。",
-      "db_tls_configured": "自己署名証明書で TLS が設定されています。実際の接続は調べておらず、クライアントはサーバーを検証せずに暗号化します。",
-      "db_external_plain": "この外部データベースへの接続は TLS なしに設定されています。",
-      "db_external_configured": "この外部データベースには TLS モードが設定されています。この画面は実際の接続を調べません。",
-      "backup_tls_proven": "接続先は TLS または SSH を使用し、バックアップか接続先の確認が成功しています。",
-      "backup_tls_configured": "接続先は TLS または SSH を使用しますが、成功したバックアップや確認の記録がありません。",
-      "backup_plain": "接続先は平文の HTTP を使用しています。",
-      "backup_share": "NFS または SMB の共有です。マウントがネットワーク通信を暗号化しているかは Levelrail からは確認できません。",
-      "backup_local": "ホスト上のディレクトリです。ネットワーク転送はありません。",
-      "backup_scheme_unknown": "接続先から転送方式を判別できません。",
-      "backup_sealed": "この接続先で見つかった最新の成功したデータベースダンプは暗号化されています。ボリュームのアーカイブと古いダンプは対象外です。",
-      "backup_seal_unproven": "ダンプの暗号化はオンですが、この接続先に最近の暗号化ダンプの記録がありません。",
-      "backup_unsealed": "バックアップの内容はプラットフォームで暗号化されていません。ストレージ側の暗号化はここでは分かりません。",
-      "secrets_sealed": "保存されるシークレット値は、データベースに書き込む前に暗号化されます。",
-      "secrets_unconfigured": "このコントロールプレーンではシークレットストアが設定されていません。",
-      "key_wrapped": "保存中のマスターキーは外部の鍵サービスでラップされています。",
-      "key_plain": "ホスト上のマスターキーファイルはラップされていません。このファイルとデータベースを読める人は復号できます。",
-      "key_unknown": "マスターキーの保存方法は確認できません (環境変数から読み込む場合など)。"
+      "source_unavailable": "The data for this section could not be read.",
+      "access_tls": "This request reached the control plane over TLS.",
+      "access_tls_local_proxy": "A TLS proxy on the same host received this request over HTTPS.",
+      "access_tls_remote_proxy": "A trusted proxy reports HTTPS from the client, but the hop from that proxy to the control plane is not observed.",
+      "access_plain": "This request reached the control plane over plain HTTP.",
+      "ingress_proxy_verified": "A recent check reached this domain through your proxy and saw a certificate that has not expired. The proxy to ingress hop is not covered.",
+      "ingress_proxy_unverified": "TLS is terminated by a proxy and no recent successful check of it is recorded.",
+      "ingress_cert_acme": "A certificate from a certificate authority is stored. This view does not probe what is served.",
+      "ingress_cert_internal": "A self signed certificate from the internal issuer is stored. Clients cannot verify it, and this view does not probe what is served.",
+      "ingress_cert_uploaded": "An uploaded certificate is on file. This view does not probe what is served.",
+      "ingress_cert_expired": "The stored certificate has expired.",
+      "ingress_no_cert": "No certificate is stored for this domain.",
+      "agent_mtls": "The agent is online over the mutual TLS agent channel.",
+      "agent_offline": "The node is not online, so its channel cannot be observed.",
+      "agent_cert_problem": "The node is online but its recorded certificate is expired or revoked.",
+      "mesh_off": "The node mesh is off, so traffic between nodes is not encrypted by the platform.",
+      "mesh_handshake": "A recent WireGuard handshake with this peer. Only traffic sent to mesh addresses is covered.",
+      "mesh_no_handshake": "The mesh is on but there is no recent handshake with this peer.",
+      "same_host_isolated": "Apps on one host talk over Docker bridge networks. These isolate apps from each other but do not encrypt traffic.",
+      "db_no_tls_engine": "This engine has no TLS option here.",
+      "db_tls_off": "TLS is not enabled on this database.",
+      "db_tls_optional": "TLS is offered but plaintext connections are still accepted.",
+      "db_tls_configured": "TLS is configured with a self signed certificate. Live connections are not probed, and clients encrypt without verifying the server.",
+      "db_external_plain": "The connection to this external database is set to use no TLS.",
+      "db_external_configured": "A TLS mode is set for this external database. Live connections are not probed by this view.",
+      "backup_tls_proven": "The endpoint uses TLS or SSH and a backup or target check has succeeded against it.",
+      "backup_tls_configured": "The endpoint uses TLS or SSH, but no successful backup or target check is recorded.",
+      "backup_plain": "The endpoint uses plain HTTP.",
+      "backup_share": "An NFS or SMB share: Levelrail cannot see whether the mount encrypts network traffic.",
+      "backup_local": "A directory on the host: there is no network transport.",
+      "backup_scheme_unknown": "The transport cannot be told from the endpoint.",
+      "backup_sealed": "The newest successful database dump found on this target is encrypted. Volume archives and older dumps are not covered.",
+      "backup_seal_unproven": "Encrypted dumps are on, but no recent encrypted dump is recorded on this target.",
+      "backup_unsealed": "Backup contents are not encrypted by the platform. Storage side encryption is not visible here.",
+      "secrets_sealed": "Stored secret values are encrypted before they are written to the database.",
+      "secrets_unconfigured": "The secrets store is not configured on this control plane.",
+      "key_wrapped": "The master key at rest is wrapped by an external key service.",
+      "key_plain": "The master key file on the control plane host is not wrapped, so anyone who can read it and the database can decrypt.",
+      "key_unknown": "The way the master key is stored cannot be checked (for example when it comes from the environment)."
     },
     "fixes": {
-      "access_tls_remote_proxy": "イングレスまたは TLS プロキシが HTTPS で配信するドメインをダッシュボードに割り当て、そのアドレスからのみ開いてください。",
-      "access_plain": "イングレスまたは TLS プロキシが HTTPS で配信するドメインをダッシュボードに割り当て、そのアドレスからのみ開いてください。",
-      "ingress_proxy_unverified": "ドメインを追加して公開証明書 (ACME) を有効にするか証明書をアップロードし、配信される証明書をクライアントで確認してください。",
-      "ingress_cert_acme": "ドメインを追加して公開証明書 (ACME) を有効にするか証明書をアップロードし、配信される証明書をクライアントで確認してください。",
-      "ingress_cert_internal": "ドメインを追加して公開証明書 (ACME) を有効にするか証明書をアップロードし、配信される証明書をクライアントで確認してください。",
-      "ingress_cert_expired": "ドメインを追加して公開証明書 (ACME) を有効にするか証明書をアップロードし、配信される証明書をクライアントで確認してください。",
-      "ingress_no_cert": "ドメインを追加して公開証明書 (ACME) を有効にするか証明書をアップロードし、配信される証明書をクライアントで確認してください。",
-      "mesh_off": "ネットワークページでノードメッシュを有効にし (再起動が必要)、ホスト間でその UDP ポートを許可してください。",
-      "mesh_no_handshake": "ネットワークページでノードメッシュを有効にし (再起動が必要)、ホスト間でその UDP ポートを許可してください。",
-      "db_tls_off": "データベース設定で TLS を有効にしてください。任意モードがある場合は、クライアントが対応したら必須にしてください。",
-      "db_tls_optional": "データベース設定で TLS を有効にしてください。任意モードがある場合は、クライアントが対応したら必須にしてください。",
-      "backup_tls_configured": "https、SFTP、または https の WebDAV の接続先を使い、バックアップか接続先の確認を実行してください。",
-      "backup_plain": "https、SFTP、または https の WebDAV の接続先を使い、バックアップか接続先の確認を実行してください。",
-      "backup_scheme_unknown": "https、SFTP、または https の WebDAV の接続先を使い、バックアップか接続先の確認を実行してください。",
-      "backup_unsealed": "この接続先でダンプの暗号化を有効にしてください。新しいデータベースダンプにのみ適用されます。",
-      "key_plain": "外部の鍵サービスでマスターキーをラップしてください (セキュリティのドキュメントを参照)。",
-      "key_unknown": "外部の鍵サービスでマスターキーをラップしてください (セキュリティのドキュメントを参照)。",
-      "agent_offline": "そのノードのエージェントを確認してください。",
-      "agent_cert_problem": "エージェントの証明書を更新するか、再登録してください。",
-      "db_external_plain": "外部データベースの TLS モードを変更してください。",
-      "backup_seal_unproven": "この接続先へデータベースのバックアップを実行してください。"
+      "access_tls_remote_proxy": "Give the dashboard a domain served over HTTPS by the ingress or by your own TLS proxy, and open it only through that address.",
+      "access_plain": "Give the dashboard a domain served over HTTPS by the ingress or by your own TLS proxy, and open it only through that address.",
+      "ingress_proxy_unverified": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "ingress_cert_acme": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "ingress_cert_internal": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "ingress_cert_expired": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "ingress_no_cert": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "mesh_off": "Turn on the node mesh on the Network page (a restart is needed) and allow its UDP port between hosts.",
+      "mesh_no_handshake": "Turn on the node mesh on the Network page (a restart is needed) and allow its UDP port between hosts.",
+      "db_tls_off": "Turn on TLS in the database settings. Where optional mode is offered, move to required once clients support it.",
+      "db_tls_optional": "Turn on TLS in the database settings. Where optional mode is offered, move to required once clients support it.",
+      "backup_tls_configured": "Use an https, SFTP or https WebDAV endpoint for this target, then run a backup or a target check.",
+      "backup_plain": "Use an https, SFTP or https WebDAV endpoint for this target, then run a backup or a target check.",
+      "backup_scheme_unknown": "Use an https, SFTP or https WebDAV endpoint for this target, then run a backup or a target check.",
+      "backup_unsealed": "Turn on encrypted dumps for this target. It applies to new database dumps only.",
+      "key_plain": "Wrap the master key with an external key service (see the security docs).",
+      "key_unknown": "Wrap the master key with an external key service (see the security docs).",
+      "agent_offline": "Check the agent on that node.",
+      "agent_cert_problem": "Renew or re-enroll the agent.",
+      "db_external_plain": "Change the TLS mode of the external database.",
+      "backup_seal_unproven": "Run a database backup to this target."
     }
   },
   "reports": {
-    "hint": "コントロールプレーンの起動以降にブラウザーから送られたコンテンツセキュリティポリシー違反です。",
-    "failed": "ブラウザーレポートを読み込めませんでした。",
-    "loading": "レポートを読み込み中",
-    "empty": "違反は報告されていません。",
-    "directive": "ディレクティブ",
-    "blocked": "ブロックされた送信元",
-    "count": "件数"
+    "hint": "Content security policy violations sent by browsers since the control plane started.",
+    "failed": "Could not load browser reports.",
+    "loading": "Loading reports",
+    "empty": "No violations reported.",
+    "directive": "Directive",
+    "blocked": "Blocked source",
+    "count": "Reports"
   },
   "supplyCard": {
     "gates": {
       "off": {
-        "label": "レポートのみ",
-        "summary": "スキャンして記録し、リリースは止めません。",
-        "detail": "すべてのビルドをスキャンしてデプロイごとに件数を表示しますが、リリースは常に公開されます。"
+        "label": "Report only",
+        "summary": "Scan and record, never hold a release.",
+        "detail": "Every build is scanned and the counts are shown per deploy, but a release always goes live."
       },
       "warn": {
-        "label": "警告",
-        "summary": "そのままリリースし、重大な検出を通知します。",
-        "detail": "重大な脆弱性があってもリリースは公開されます。デプロイには警告と理由が付きます。"
+        "label": "Warn",
+        "summary": "Release anyway, flag critical findings.",
+        "detail": "A release with critical vulnerabilities still goes live. The deploy is marked with a warning and the reason."
       },
       "block_on_critical": {
-        "label": "重大で停止",
-        "summary": "以前のリリースを配信し続けます。",
-        "detail": "重大な脆弱性を含むリリースは公開されません。以前のリリースが配信を続け、デプロイに理由が記録されます。スキャナー自体が失敗した場合はリリースを許可します。"
+        "label": "Block on critical",
+        "summary": "Keep the previous release serving.",
+        "detail": "A release with a critical vulnerability does not go live. The previous release keeps serving and the deploy records why. If the scanner itself fails, the release is allowed."
       }
     },
-    "gateLabel": "スキャンゲート",
-    "aboutGate": "{{gate}} について",
-    "title": "サプライチェーン",
-    "aboutScanning": "脆弱性スキャンについて",
-    "aboutScanningBody": "Dockerfile のビルドはソフトウェア部品表を記録できます。スキャンが有効な場合、公開前にスキャナーコンテナが既知の脆弱性を確認します。",
-    "description": "各デプロイの部品表を既知の脆弱性についてスキャンし、必要に応じて重大なものを含むリリースを保留します。",
-    "loading": "サプライチェーン設定を読み込み中",
-    "unavailable": "このコントロールプレーンではサプライチェーンの可視化は利用できません。",
-    "onToast": "脆弱性スキャンを有効にしました。",
-    "offToast": "スキャンを無効にしました。",
-    "updateFailed": "スキャン設定を更新できませんでした。",
-    "gateUpdated": "スキャンゲートを更新しました。",
-    "gateFailed": "スキャンゲートを更新できませんでした。",
-    "armed": "次のリリースに対する上書きを有効にしました。",
-    "armFailed": "上書きを有効にできませんでした。",
-    "serverOff": "このサーバーではスキャンが無効です。<code>APP_SCAN_ENABLED=true</code> を設定し、コントロールプレーンを再起動してください。",
-    "noAttest": "ビルドがまだソフトウェア部品表を記録していないため、スキャン対象がありません。<code>APP_BUILD_ATTEST=true</code> を設定してコントロールプレーンを再起動してください。Dockerfile ビルドのみに適用されます。",
-    "scanEach": "デプロイごとにスキャン",
-    "aboutCost": "スキャナーのコストについて",
-    "costBody": "既定ではオフです。初回スキャンで {{scanner}} のスキャナーイメージ ({{image}}、約 100 から 250 MB、未計測) と脆弱性データベースを取得し、以後は再利用します。各スキャンはメモリ上限 1 GB の短命コンテナで実行され、デプロイは完了を待ってから公開されます。",
-    "uses": "{{scanner}} を使用します。初回スキャン時にダウンロードされます。",
-    "turnOff": "オフにする",
-    "turnOn": "オンにする",
-    "letThrough": "次にブロックされるリリースを通す",
-    "aboutOverride": "上書きについて",
-    "overrideBody": "1 回のリリースに適用され、1 時間で失効します。理由はアプリのタイムラインに記録されます。",
-    "armedReason": "有効: {{reason}}",
-    "reasonPlaceholder": "このリリースを公開してよい理由",
-    "arm": "上書きを有効化"
+    "gateLabel": "Scan gate",
+    "aboutGate": "About {{gate}}",
+    "title": "Supply chain",
+    "aboutScanning": "About vulnerability scanning",
+    "aboutScanningBody": "Each Dockerfile build can record a software bill of materials. When scanning is on, a scanner container checks it for known vulnerabilities before the release goes live.",
+    "description": "Scan the software bill of materials of each deploy for known vulnerabilities, and optionally hold releases with critical ones.",
+    "loading": "Loading supply chain settings",
+    "unavailable": "Supply chain visibility is not available on this control plane.",
+    "onToast": "Vulnerability scanning on.",
+    "offToast": "Scanning turned off.",
+    "updateFailed": "Could not update scanning.",
+    "gateUpdated": "Scan gate updated.",
+    "gateFailed": "Could not update the scan gate.",
+    "armed": "Override armed for the next release.",
+    "armFailed": "Could not arm the override.",
+    "serverOff": "Scanning is switched off on this server. Set <code>APP_SCAN_ENABLED=true</code> and restart the control plane to allow it.",
+    "noAttest": "Builds do not record a software bill of materials yet, so there is nothing to scan. Set <code>APP_BUILD_ATTEST=true</code> and restart the control plane. It applies to Dockerfile builds only.",
+    "scanEach": "Scan each deploy",
+    "aboutCost": "About the scanner cost",
+    "costBody": "Off by default. The first scan pulls the {{scanner}} scanner image ({{image}}, roughly 100 to 250 MB, size not measured) and its vulnerability database, then reuses both. Each scan runs a short-lived container capped at 1 GB of memory, and a deploy waits for it before going live.",
+    "uses": "Uses {{scanner}}, downloaded on the first scan.",
+    "turnOff": "Turn off",
+    "turnOn": "Turn on",
+    "letThrough": "Let the next blocked release through",
+    "aboutOverride": "About the override",
+    "overrideBody": "Applies to one release and expires after an hour. Your reason is recorded in the app timeline.",
+    "armedReason": "Armed: {{reason}}",
+    "reasonPlaceholder": "Why this release may go live",
+    "arm": "Arm override"
   }
 }

@@ -6,8 +6,6 @@
   "exporting": "Exporting...",
   "choose": "Choose CSV file",
   "reading": "Reading...",
-  "exported_one": "Exported {{count}} redirect",
-  "exported_other": "Exported {{count}} redirects",
   "blocked": "Nothing can be applied while a line has a problem.",
   "tableLabel": "Redirect changes",
   "line": "Line",
@@ -21,11 +19,7 @@
     "unchanged": "Unchanged"
   },
   "nothing": "The file matches the saved redirects. There is nothing to apply.",
-  "apply_one": "Apply {{count}} change",
-  "apply_other": "Apply {{count}} changes",
   "applying": "Applying...",
-  "applied_one": "Applied {{count}} redirect",
-  "applied_other": "Applied {{count}} redirects",
   "applyFailed": "Line {{line}} failed after {{applied}} applied: {{message}}",
   "needDeploy": "Applying redirects needs deploy access.",
   "problem": {
@@ -39,5 +33,11 @@
     "self": "Line {{line}}: {{domain}} cannot redirect to itself",
     "loop": "Line {{line}}: {{target}} already redirects back to {{domain}}, which would loop",
     "tooLong": "Line {{line}}: the redirect chain from {{domain}} is too long"
-  }
+  },
+  "exported_one": "Exported {{count}} redirect",
+  "exported_other": "Exported {{count}} redirects",
+  "apply_one": "Apply {{count}} change",
+  "apply_other": "Apply {{count}} changes",
+  "applied_one": "Applied {{count}} redirect",
+  "applied_other": "Applied {{count}} redirects"
 }

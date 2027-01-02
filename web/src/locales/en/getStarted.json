@@ -358,8 +358,6 @@
     "skip": "Skip",
     "unskip": "Undo skip",
     "optional": "Optional",
-    "skippedCount_one": "{{count}} skipped",
-    "skippedCount_other": "{{count}} skipped",
     "steps": {
       "connect_source": "Connect a source",
       "first_deploy": "Deploy your first app",
@@ -375,7 +373,9 @@
     "showAgain": "Show quickstart again",
     "shownAgain": "Quickstart is back on your dashboard.",
     "showAgainFailed": "Could not restore the quickstart.",
-    "showAgainHint": "Bring back the first-deploy checklist on the dashboard."
+    "showAgainHint": "Bring back the first-deploy checklist on the dashboard.",
+    "skippedCount_one": "{{count}} skipped",
+    "skippedCount_other": "{{count}} skipped"
   },
   "bubble": {
     "show": "Show setup progress"

@@ -1,90 +1,90 @@
 {
-  "title": "Сплит-тестирование",
-  "description": "Направьте долю посетителей этого приложения на деплой ветки или сохранённый релиз. Каждый посетитель остаётся на своём варианте благодаря cookie, которая ставится только пока идёт тест.",
-  "nav": "Сплит-тестирование",
-  "loading": "Загрузка сплит-теста",
-  "loadError": "Не удалось загрузить сплит-тест: {{message}}",
-  "unsupportedTitle": "Сплит-тестирование недоступно для этого приложения",
-  "unsupportedHelp": "Оно работает для контейнерных приложений с доменом. Статические сайты пока не поддерживаются.",
+  "title": "Split testing",
+  "description": "Send a share of this app's visitors to a branch deploy or a retained release. Each visitor keeps the same variant through a cookie, which is only set while a test runs.",
+  "nav": "Split testing",
+  "loading": "Loading split test",
+  "loadError": "Could not load the split test: {{message}}",
+  "unsupportedTitle": "Split testing is not available for this app",
+  "unsupportedHelp": "It works for container apps with a domain. Static sites are not supported yet.",
   "empty": {
-    "title": "Сплит-тест не запущен",
-    "body": "Выберите деплой ветки или сохранённый релиз, задайте ему долю посетителей и сравните число запросов, прежде чем продвигать победителя."
+    "title": "No split test is running",
+    "body": "Pick a branch deploy or a retained release, give it a share of visitors, and compare request counts before promoting the winner."
   },
   "start": {
-    "title": "Запустить сплит-тест",
-    "kind": "Источник варианта",
-    "kindBranch": "Деплой ветки",
-    "kindRelease": "Сохранённый релиз",
-    "branch": "Деплой ветки",
-    "branchPlaceholder": "Выберите деплой ветки",
-    "noBranches": "Готовых деплоев веток нет. Сначала включите деплои веток и отправьте ветку.",
-    "release": "Имя деплоя релиза",
+    "title": "Start a split test",
+    "kind": "Variant source",
+    "kindBranch": "Branch deploy",
+    "kindRelease": "Retained release",
+    "branch": "Branch deploy",
+    "branchPlaceholder": "Choose a branch deploy",
+    "noBranches": "No ready branch deploys. Enable branch deploys and push a branch first.",
+    "release": "Release deploy name",
     "releasePlaceholder": "web-3f2a9c",
-    "label": "Название варианта",
-    "weight": "Доля посетителей (%)",
-    "cookieName": "Имя cookie",
-    "cookieTtl": "Срок жизни cookie",
-    "cookieTtlHelp": "Например, 720h. Оставьте пустым, чтобы использовать значение сервера по умолчанию.",
-    "submit": "Запустить тест",
-    "success": "Сплит-тест запущен",
-    "errorTitle": "Не удалось запустить сплит-тест"
+    "label": "Variant label",
+    "weight": "Share of visitors (%)",
+    "cookieName": "Cookie name",
+    "cookieTtl": "Cookie lifetime",
+    "cookieTtlHelp": "Such as 720h. Leave empty to use the server default.",
+    "submit": "Start test",
+    "success": "Split test started",
+    "errorTitle": "Could not start the split test"
   },
   "status": {
-    "running": "Выполняется",
-    "stopped": "Остановлен",
-    "live": "Активен",
-    "ready": "Готов",
-    "unavailable": "Недоступен"
+    "running": "Running",
+    "stopped": "Stopped",
+    "live": "Live",
+    "ready": "Ready",
+    "unavailable": "Unavailable"
   },
   "kind": {
-    "production": "Продакшен",
-    "branch": "Деплой ветки",
-    "release": "Релиз"
+    "production": "Production",
+    "branch": "Branch deploy",
+    "release": "Release"
   },
   "table": {
-    "caption": "Варианты запущенного сплит-теста",
-    "variant": "Вариант",
-    "status": "Статус",
-    "weight": "Вес",
-    "requests": "Запросы",
-    "actions": "Действия",
-    "weightFor": "Доля посетителей для {{label}}",
-    "productionKeeps": "Продакшен сохраняет {{percent}}%",
-    "overshoot": "Варианты занимают больше 100%, уменьшите один из весов.",
-    "saveWeights": "Сохранить веса",
-    "weightsSaved": "Веса сохранены",
-    "copyQa": "Скопировать ссылку для QA",
-    "qaCopied": "Ссылка для QA скопирована",
-    "qaHelp": "Открытие ссылки для QA принудительно включает этот вариант в вашем браузере и сохраняет его.",
-    "promote": "Продвинуть",
-    "unavailableHelp": "Этот вариант недоступен, поэтому его посетителям отдаётся продакшен."
+    "caption": "Variants of the running split test",
+    "variant": "Variant",
+    "status": "Status",
+    "weight": "Weight",
+    "requests": "Requests",
+    "actions": "Actions",
+    "weightFor": "Share of visitors for {{label}}",
+    "productionKeeps": "Production keeps {{percent}}%",
+    "overshoot": "The variants take more than 100%, lower a weight.",
+    "saveWeights": "Save weights",
+    "weightsSaved": "Weights saved",
+    "copyQa": "Copy QA link",
+    "qaCopied": "QA link copied",
+    "qaHelp": "Opening the QA link forces that variant for your browser and keeps it.",
+    "promote": "Promote",
+    "unavailableHelp": "This variant is not reachable, so its visitors are served production."
   },
   "stats": {
-    "title": "Запросов в час",
-    "hour": "Час",
-    "total": "Запросов с начала теста: {{count}}",
-    "none": "Запросов пока не посчитано."
+    "title": "Requests per hour",
+    "hour": "Hour",
+    "total": "{{count}} requests since the test started",
+    "none": "No requests counted yet."
   },
   "cookie": {
-    "summary": "Cookie {{name}}, живёт {{hours}} ч. Добавьте ?{{param}}=<variant> к URL, чтобы принудительно выбрать вариант."
+    "summary": "Cookie {{name}}, lasts {{hours}} hours. Add ?{{param}}=<variant> to a URL to force a variant."
   },
   "stop": {
-    "button": "Остановить тест",
-    "title": "Остановить сплит-тест?",
-    "body": "Все посетители снова получают продакшен. Счётчики запросов сохраняются.",
-    "confirm": "Остановить тест",
-    "success": "Сплит-тест остановлен"
+    "button": "Stop test",
+    "title": "Stop the split test?",
+    "body": "Every visitor is served production again. Request counts are kept.",
+    "confirm": "Stop test",
+    "success": "Split test stopped"
   },
   "promote": {
-    "title": "Продвинуть {{label}}?",
-    "body": "{{label}} станет продакшен-деплоем через обычный путь деплоя, после чего тест завершится.",
-    "locked": "Невозможно, пока публикация для приложения заблокирована.",
-    "confirm": "Продвинуть победителя",
-    "success": "Победитель продвинут"
+    "title": "Promote {{label}}?",
+    "body": "{{label}} becomes the production deploy through the normal deploy path, then the test ends.",
+    "locked": "This is refused while publishing is locked for the app.",
+    "confirm": "Promote winner",
+    "success": "Winner promoted"
   },
   "ended": {
-    "title": "Последний тест",
-    "reason": "Завершён: {{reason}}"
+    "title": "Last test",
+    "reason": "Ended: {{reason}}"
   },
-  "error": "Не удалось выполнить действие сплит-теста"
+  "error": "Split test action failed"
 }

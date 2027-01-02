@@ -1,56 +1,56 @@
 {
-  "title": "実行場所",
+  "title": "Where it runs",
   "kinds": {
     "local": {
-      "title": "このサーバー",
-      "note": "Levelrail と同じ場所"
+      "title": "This server",
+      "note": "Next to Levelrail"
     },
     "node": {
-      "title": "既存のノード",
-      "note": "接続済み"
+      "title": "Existing node",
+      "note": "Already connected"
     },
     "cloud": {
-      "title": "新しいクラウドノード",
-      "note": "クラウド上にサーバーを作成"
+      "title": "New cloud node",
+      "note": "Create a server on a cloud"
     },
     "host": {
-      "title": "任意の Linux ホスト",
-      "note": "データセンターまたは自分のマシン"
+      "title": "Any Linux host",
+      "note": "Datacenter or your own machine"
     }
   },
-  "local": "{{name}} で実行します。空きディスク {{free}}。",
-  "localNoDisk": "{{name}} で実行します。空きディスクは報告されていません。",
-  "auto": "自動選択",
-  "autoPick": "{{name}} を使用します",
-  "autoNone": "現在、利用できるノードがありません。",
-  "diskFree": "空き {{free}}",
-  "diskUnknown": "ディスク未報告",
-  "load": "負荷 {{percent}}%",
-  "workloads": "ワークロード {{count}}",
-  "noNodes": "接続されている他のノードはまだありません。",
-  "addNode": "ノードを追加",
-  "noCloud": "クラウドアカウントが接続されていません。",
-  "connectCloud": "クラウドアカウントを接続",
-  "connected": "接続済み",
-  "notConnected": "接続",
-  "region": "リージョン",
-  "size": "サイズ",
-  "pick": "選択",
-  "estimate": "月額およそ {{price}} {{currency}}",
-  "noEstimate": "このサイズの価格は報告されていません。",
-  "spendNote": "クラウドノードの作成には費用がかかります。作成前にサイズと月額の見積もりを確認していただきます。",
-  "combinedPending": "ノードとデータベースを一度に作成する機能は次回のアップデートで提供します。先にノードを追加し、その上でデータベースを作成してください。",
-  "addCloudNode": "クラウドノードを追加",
-  "hostNote": "Docker のある Linux ホストでインストールコマンドを実行してください。ノードが表示されたら、その上でデータベースを作成します。",
-  "hostCommand": "インストールコマンドを表示",
+  "local": "Runs on {{name}}, {{free}} free disk.",
+  "localNoDisk": "Runs on {{name}}. Free disk is not reported.",
+  "auto": "Auto pick",
+  "autoPick": "Would use {{name}}",
+  "autoNone": "No eligible node right now.",
+  "diskFree": "{{free}} free",
+  "diskUnknown": "disk not reported",
+  "load": "{{percent}}% load",
+  "workloads": "Workloads {{count}}",
+  "noNodes": "No other node is connected yet.",
+  "addNode": "Add a node",
+  "noCloud": "No cloud account is connected.",
+  "connectCloud": "Connect a cloud account",
+  "connected": "Connected",
+  "notConnected": "Connect",
+  "region": "Region",
+  "size": "Size",
+  "pick": "Choose",
+  "estimate": "About {{price}} {{currency}} per month",
+  "noEstimate": "No price reported for this size.",
+  "spendNote": "Creating a cloud node costs money. You confirm the size and monthly estimate before anything is created.",
+  "combinedPending": "Creating the node and the database in one flow arrives in the next update. Add the node now, then create the database on it.",
+  "addCloudNode": "Add a cloud node",
+  "hostNote": "Run the install command on any Linux host with Docker. Once the node appears, create the database on it.",
+  "hostCommand": "Show install command",
   "reasons": {
-    "offline": "オフライン",
-    "cordoned": "隔離中のため新しい作業を受け付けません",
-    "outdated": "エージェントが古くなっています",
-    "failing": "ノードに障害があります",
-    "noDocker": "Docker を利用できません",
-    "lowDisk": "空きディスクが少ない",
-    "lowMemory": "このサイズに必要な空きメモリがありません"
+    "offline": "Offline",
+    "cordoned": "Cordoned, not accepting new work",
+    "outdated": "Agent is out of date",
+    "failing": "Node is failing",
+    "noDocker": "Docker not available",
+    "lowDisk": "Low free disk",
+    "lowMemory": "Not enough free memory for this size"
   },
   "providers": {
     "aws": "AWS",
@@ -63,21 +63,21 @@
     "linode": "Linode"
   },
   "summary": {
-    "local": "このサーバー ({{name}}) で実行します。",
-    "node": "{{name}} で実行します。",
-    "auto": "自動選択: {{name}} で実行します。",
-    "cloud": "先に新しいクラウドノードが必要です。追加してから、その上でデータベースを作成してください。",
-    "host": "先にホスト上のノードが必要です。追加してから、その上でデータベースを作成してください。"
+    "local": "Will run on this server ({{name}}).",
+    "node": "Will run on {{name}}.",
+    "auto": "Auto pick: will run on {{name}}.",
+    "cloud": "Needs a new cloud node first. Add it, then create the database on it.",
+    "host": "Needs a node on your host first. Add it, then create the database on it."
   },
-  "memoryFree": "空きメモリ {{free}}",
-  "memoryUnreserved": "未予約メモリ {{free}}",
-  "memoryUnknown": "メモリは未報告",
-  "cpu": "CPU {{arch}}",
-  "cpuUnknown": "CPU の種類は未報告",
+  "memoryFree": "{{free}} memory free",
+  "memoryUnreserved": "{{free}} memory unreserved",
+  "memoryUnknown": "memory not reported",
+  "cpu": "{{arch}} CPU",
+  "cpuUnknown": "CPU type not reported",
   "backup": {
-    "none": "バックアップ先がありません",
-    "sameDisk": "バックアップは同じディスクに残ります",
-    "ready": "バックアップ準備完了"
+    "none": "No backup target",
+    "sameDisk": "Backups stay on this disk",
+    "ready": "Backups ready"
   },
-  "blocked": "{{name}} にはこのデータベースを配置できません: {{reason}}。別のサーバーか小さいサイズを選んでください。"
+  "blocked": "{{name}} cannot take this database: {{reason}}. Pick another server or a smaller size."
 }

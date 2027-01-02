@@ -1,0 +1,12 @@
+{
+  "interrupted": "The drain of zone {{zone}} did not finish. Not confirmed drained: {{names}}. Start the zone drain again to finish.",
+  "dismiss": "Dismiss",
+  "reboot": {
+    "loading": "Checking what runs on this server",
+    "failed": "Could not list what runs on this server.",
+    "empty": "No apps or databases run on this server.",
+    "title": "A reboot takes these down",
+    "hint": "The update is refused until this server is drained.",
+    "openDrains": "Open Drains"
+  }
+}

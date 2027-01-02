@@ -1,0 +1,26 @@
+{
+  "title": "Published ports",
+  "tip": "Extra host ports for TCP or UDP traffic that bypasses the proxy.",
+  "interface": "Bind address",
+  "interfaceHint": "Where ports listen unless a port sets its own.",
+  "ip": "IP address",
+  "empty": "No extra ports are published.",
+  "host": "Host port",
+  "container": "Container port",
+  "hostLabel": "Host port {{n}}",
+  "containerLabel": "Container port {{n}}",
+  "protocolLabel": "Protocol {{n}}",
+  "remove": "Remove port {{n}}",
+  "add": "Add port",
+  "save": "Save ports",
+  "saving": "Saving",
+  "saved": "Ports saved.",
+  "portRange": "Enter a port from 1 to 65535.",
+  "duplicate": "This host port and protocol are already listed.",
+  "ipRequired": "Enter an IP address.",
+  "bind": {
+    "private": "Private",
+    "public": "Public",
+    "custom": "Specific IP"
+  }
+}

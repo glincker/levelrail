@@ -1,22 +1,22 @@
 {
   "connection": {
-    "title": "Impossible de joindre le plan de contrôle. Nouvelle tentative...",
-    "checking": "Vérification de la connexion en cours.",
-    "attempts": "Tentatives de reconnexion jusqu'ici : {{attempt}}. Les mises à jour en direct sont suspendues jusqu'à son retour.",
-    "retry": "Réessayer maintenant",
-    "dismiss": "Masquer pour l'instant"
+    "title": "Can't reach the control plane. Retrying...",
+    "checking": "Checking the connection now.",
+    "attempts": "Reconnect attempts so far: {{attempt}}. Live updates are paused until it is back.",
+    "retry": "Retry now",
+    "dismiss": "Dismiss for now"
   },
   "tags": {
-    "button": "Étiquettes",
-    "clear": "Effacer le filtre"
+    "button": "Tags",
+    "clear": "Clear filter"
   },
   "grafana": {
-    "view": "Voir dans Grafana"
+    "view": "View in Grafana"
   },
   "projectsTree": {
-    "expandProjects": "Développer les projets",
-    "collapseProjects": "Réduire les projets",
-    "expandNamed": "Développer {{name}}",
-    "collapseNamed": "Réduire {{name}}"
+    "expandProjects": "Expand projects",
+    "collapseProjects": "Collapse projects",
+    "expandNamed": "Expand {{name}}",
+    "collapseNamed": "Collapse {{name}}"
   }
 }

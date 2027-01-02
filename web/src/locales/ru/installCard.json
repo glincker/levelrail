@@ -1,10 +1,10 @@
 {
-  "title": "Добавить на главный экран",
-  "install": "Установите панель как приложение, чтобы открывать ее одним касанием с телефона.",
-  "installButton": "Добавить на главный экран",
-  "iosSteps": "В Safari нажмите кнопку «Поделиться», затем выберите «На экран «Домой»».",
-  "pushTitle": "Включить уведомления",
-  "pushHint": "Получайте уведомления о деплоях и оповещениях на этом телефоне, даже когда панель закрыта.",
-  "menuInstall": "Установить приложение",
-  "dismiss": "Не сейчас"
+  "title": "Add to home screen",
+  "install": "Install the dashboard as an app for one tap access from your phone.",
+  "installButton": "Add to home screen",
+  "iosSteps": "In Safari, tap the Share button, then choose Add to Home Screen.",
+  "pushTitle": "Turn on notifications",
+  "pushHint": "Get deploy and alert notices on this phone, even when the dashboard is closed.",
+  "menuInstall": "Install app",
+  "dismiss": "Not now"
 }

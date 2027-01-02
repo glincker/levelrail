@@ -1,0 +1,31 @@
+{
+  "title": "Will a page reach someone?",
+  "verdict": {
+    "reaches": "Reaches someone",
+    "late": "Reaches someone late",
+    "nobody": "Reaches nobody"
+  },
+  "span": "{{from}} to {{until}}: {{verdict}}",
+  "issue": {
+    "empty_rotation": "Nobody is in the rotation.",
+    "no_steps": "The schedule has no escalation steps.",
+    "no_next": "Step {{step}}: there is no next person in a rotation of one.",
+    "person_removed": "Step {{step}}: {{name}} is not in the user list.",
+    "person_unknown": "Step {{step}}: {{name}} is not in the user list. Check the spelling.",
+    "no_channel": "Step {{step}}: no channel is set.",
+    "channel_missing": "Step {{step}}: the channel was deleted.",
+    "channel_disabled": "Step {{step}}: channel {{channel}} is disabled.",
+    "channel_failing": "Step {{step}}: the last deliveries of channel {{channel}} failed."
+  },
+  "test": "Send test",
+  "testSent": "Test sent",
+  "cover": "Cover",
+  "coverTitle": "Cover {{name}}",
+  "coverPlan": "From {{from}} until {{until}}, {{current}} is on call. The person you pick takes over for that time.",
+  "noOne": "nobody",
+  "person": "Person",
+  "noChannelFor": "No channel would reach {{name}}. Set a default channel on the schedule first.",
+  "cancel": "Cancel",
+  "covering": "Adding...",
+  "covered": "Override added"
+}

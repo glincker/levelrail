@@ -1,23 +1,23 @@
 {
-  "title": "定时最小值",
-  "help": "在某个时间段内提高最小副本数，例如工作日 08:00 至 20:00。超出所有时间段后，恢复基础最小值。",
-  "add": "添加时间段",
-  "remove": "删除时间段 {{n}}",
-  "window": "时间段 {{n}}",
-  "days": "日期",
-  "start": "开始",
-  "end": "结束",
-  "timezone": "时区",
-  "timezoneHelp": "例如 Europe/Berlin。留空则使用 UTC。",
-  "min": "时间段内的最小值",
+  "title": "Scheduled minimums",
+  "help": "Raise the minimum replicas during a time window, for example on weekdays from 08:00 to 20:00. Outside every window the base minimum applies again.",
+  "add": "Add a window",
+  "remove": "Remove window {{n}}",
+  "window": "Window {{n}}",
+  "days": "Days",
+  "start": "From",
+  "end": "Until",
+  "timezone": "Time zone",
+  "timezoneHelp": "A name such as Europe/Berlin. Empty means UTC.",
+  "min": "Minimum during the window",
   "day": {
-    "mon": "周一",
-    "tue": "周二",
-    "wed": "周三",
-    "thu": "周四",
-    "fri": "周五",
-    "sat": "周六",
-    "sun": "周日"
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat",
+    "sun": "Sun"
   },
-  "error": "请检查时间段设置：时间应类似 08:00，开始和结束时间不能相同，时区必须有效，且最小值不能高于最大值。"
+  "error": "Check the schedule windows: use times like 08:00, a different start and end, a known time zone, and a minimum no higher than the maximum."
 }

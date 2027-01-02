@@ -1,11 +1,11 @@
 {
-  "title": "未使用容器的应用",
-  "hint": "通过 SSH 读取旧服务器上的 PM2 和 systemd 应用。不会改动该服务器,变量值永远不会显示。",
-  "host": "主机",
-  "user": "SSH 用户",
-  "fingerprint": "主机密钥指纹 (SHA256:...)",
-  "key": "私钥",
-  "scan": "扫描服务器",
-  "scanning": "扫描中...",
-  "found": "发现 {{count}} 个应用"
+  "title": "Apps running without containers",
+  "hint": "Read the PM2 and systemd apps of an old server over SSH. Nothing there changes and variable values are never shown.",
+  "host": "Host",
+  "user": "SSH user",
+  "fingerprint": "Host key fingerprint (SHA256:...)",
+  "key": "Private key",
+  "scan": "Scan server",
+  "scanning": "Scanning...",
+  "found": "{{count}} apps found"
 }

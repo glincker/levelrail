@@ -1,21 +1,21 @@
 {
-  "title": "Хуки развертывания",
-  "description": "Команды оболочки, выполняемые внутри контейнера при развертывании. Сбой pre-deploy хука блокирует переключение; сбой post-deploy хука отображается, но не откатывает уже исправное развертывание.",
+  "title": "Deploy hooks",
+  "description": "Shell commands run inside the container at deploy time. A failing pre-deploy hook blocks cutover; a failing post-deploy hook is reported but does not roll back an already-healthy deploy.",
   "pre": {
-    "label": "Команда перед развертыванием",
-    "help": "Выполняется до того, как новый контейнер начнет получать трафик. Ненулевой код выхода блокирует развертывание.",
-    "lastRun": "Последний запуск перед развертыванием"
+    "label": "Pre-deploy command",
+    "help": "Runs before the new container receives traffic. A nonzero exit code blocks the deploy.",
+    "lastRun": "Last pre-deploy run"
   },
   "post": {
-    "label": "Команда после развертывания",
-    "help": "Выполняется, когда новый контейнер полностью запущен. Ненулевой код выхода отображается, но не отменяет развертывание.",
-    "lastRun": "Последний запуск после развертывания"
+    "label": "Post-deploy command",
+    "help": "Runs once the new container is fully live. A nonzero exit code is reported but never undoes the deploy.",
+    "lastRun": "Last post-deploy run"
   },
-  "neverRun": "{{label}}: еще не запускалась.",
-  "success": "успешно",
-  "failed": "сбой (код {{code}})",
-  "ranAt": "в {{time}}",
-  "save": "Сохранить хуки",
-  "saving": "Сохранение...",
-  "saved": "Хуки развертывания сохранены."
+  "neverRun": "{{label}}: never run yet.",
+  "success": "success",
+  "failed": "failed (exit {{code}})",
+  "ranAt": "at {{time}}",
+  "save": "Save deploy hooks",
+  "saving": "Saving...",
+  "saved": "Deploy hooks saved."
 }

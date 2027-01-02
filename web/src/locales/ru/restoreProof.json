@@ -1,30 +1,30 @@
 {
-  "title": "Последнее подтверждённое восстановление",
+  "title": "Last proven restore",
   "state": {
-    "proven": "Подтверждено",
-    "stale": "Устарело",
-    "failing": "Сбои",
-    "never": "Не подтверждено",
-    "none": "Нет данных",
-    "not_applicable": "Не применимо"
+    "proven": "Proven",
+    "stale": "Out of date",
+    "failing": "Failing",
+    "never": "Not proven",
+    "none": "No data",
+    "not_applicable": "Not applicable"
   },
   "kind": {
-    "volume": "Том",
-    "database": "База данных"
+    "volume": "Volume",
+    "database": "Database"
   },
-  "run": "Запустить проверку",
-  "started": "Запущено проверок восстановления: {{count}}. Результаты появятся здесь.",
-  "startFailed": "Не удалось запустить проверку восстановления.",
-  "summary": "Последнее подтверждённое восстановление: {{date}}, ресурсов {{proven}} из {{total}}.",
-  "summaryNone": "Полного подтверждения пока нет, подтверждено ресурсов: {{proven}} из {{total}}.",
-  "localOnly": "Для проверки восстановления нужно удалённое хранилище резервных копий. Подключите его здесь и выберите для копий этого приложения.",
-  "noBackup": "Для пробного восстановления нужна хотя бы одна резервная копия. Создайте её на странице резервных копий.",
-  "openBackups": "Открыть резервные копии",
-  "notMeasured": "не измерено",
-  "recovery": "Восстановлено за {{value}}, замер {{age}}",
-  "recoveryNone": "Время восстановления: не измерено",
-  "dataWindow": "Окно данных: {{value}}",
-  "appRecovery": "Время восстановления приложения: {{value}}.",
-  "appRecoverySum": "Время восстановления приложения: {{value}} (сумма отдельных восстановлений).",
-  "appDataWindow": "Окно данных приложения: {{value}}."
+  "run": "Run drill",
+  "started": "Started {{count}} restore drill(s). Results appear here.",
+  "startFailed": "Could not start the restore drill.",
+  "summary": "Last proven restore: {{date}}, {{proven}} of {{total}} resources.",
+  "summaryNone": "No full proof yet, {{proven}} of {{total}} resources proven.",
+  "localOnly": "Restore drills need a remote backup target. Connect one here, then choose it for this app's backups.",
+  "noBackup": "A drill needs at least one backup. Back up now from the backups page.",
+  "openBackups": "Open backups",
+  "notMeasured": "not measured",
+  "recovery": "Restored in {{value}}, timed {{age}}",
+  "recoveryNone": "Restore time: not measured",
+  "dataWindow": "Data window: {{value}}",
+  "appRecovery": "App restore time: {{value}}.",
+  "appRecoverySum": "App restore time: {{value}} (added up from separate restores).",
+  "appDataWindow": "App data window: {{value}}."
 }

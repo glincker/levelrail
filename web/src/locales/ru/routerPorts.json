@@ -1,8 +1,8 @@
 {
-  "title": "Порты роутера",
-  "on": "Роутер перенаправляет порты {{ports}} на {{ip}}.",
-  "off": "Попросить роутер перенаправить порты {{ports}} на {{ip}}. Сервер станет доступен из интернета.",
-  "manual": "Или перенаправьте TCP-порты {{ports}} на {{ip}} в настройках роутера ({{gateway}}).",
-  "open": "Открыть порты",
-  "close": "Закрыть порты"
+  "title": "Router ports",
+  "on": "The router forwards ports {{ports}} to {{ip}}.",
+  "off": "Ask the router to forward ports {{ports}} to {{ip}}. This makes the server reachable from the internet.",
+  "manual": "Or forward TCP ports {{ports}} to {{ip}} in your router's settings ({{gateway}}).",
+  "open": "Open ports",
+  "close": "Close ports"
 }

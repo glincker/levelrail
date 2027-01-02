@@ -1,47 +1,47 @@
 {
-  "title": "此次恢复会执行的操作",
-  "loading": "正在检查备份...",
-  "loadFailed": "无法预览此次恢复：{{error}}",
-  "size": "备份大小",
-  "age": "备份时间",
-  "estimate": "预计恢复时间",
-  "target": "存储位置",
-  "encrypted": "已使用实例密钥加密",
-  "overwrites": "将覆盖",
-  "safety": "如果此操作有误，可回退至",
-  "safetyNamed": "{{id}}，备份于 {{age}}",
-  "safetyNone": "无。这是唯一一次成功的备份，因此无法撤销此次恢复。",
-  "busy": "此数据库上已有导入或恢复在运行。请等待其完成。",
+  "title": "What this restore does",
+  "loading": "Checking the backup...",
+  "loadFailed": "Could not preview this restore: {{error}}",
+  "size": "Backup size",
+  "age": "Taken",
+  "estimate": "Expected restore time",
+  "target": "Stored on",
+  "encrypted": "Sealed with the instance key",
+  "overwrites": "Overwrites",
+  "safety": "Fallback if this is wrong",
+  "safetyNamed": "{{id}}, taken {{age}}",
+  "safetyNone": "None. This is the only succeeded backup, so nothing can undo this restore.",
+  "busy": "An import or restore is already running on this database. Wait for it to finish.",
   "contents": {
-    "title": "此备份中的数据库",
-    "mainOnly": "此备份仅包含主数据库，不包含此服务器上的其他数据库。",
-    "logins": "登录账户：{{value}}",
-    "hint": "除非取消勾选，否则全部恢复。各数据库依次保存，并非同一时刻。"
+    "title": "Databases in this backup",
+    "mainOnly": "This backup holds the main database only. Other databases on this server are not in it.",
+    "logins": "Logins: {{value}}",
+    "hint": "All are restored unless you clear one. Databases are saved one after another, not at one instant."
   },
   "safetyBackup": {
-    "label": "先备份当前数据",
-    "hint": "如果该备份失败，则不会恢复任何内容。"
+    "label": "Back up the current data first",
+    "hint": "If that backup fails, nothing is restored."
   },
   "pauseApps": {
-    "label_other": "恢复期间暂停使用此数据库的 {{count}} 个应用",
-    "hint": "{{apps}}。已停止的应用保持停止。暂停的应用会在恢复结束后重新启动。"
+    "hint": "{{apps}}. Apps already stopped stay stopped. Paused apps start again when the restore ends.",
+    "label_other": "Pause the {{count}} apps that use this database while restoring"
   },
   "dialog": {
-    "trigger": "恢复",
-    "title": "要恢复“{{target}}”吗？",
+    "trigger": "Restore",
+    "title": "Restore “{{target}}”?",
     "body": {
-      "database": "这会用此备份的内容覆盖“{{target}}”的当前数据。备份之后写入的内容将永久丢失。此操作无法撤销。",
-      "volume": "这会用此备份的内容覆盖“{{target}}”的当前卷内容。备份之后写入的内容将永久丢失。此操作无法撤销。"
+      "database": "This overwrites the current data of “{{target}}” with the contents of this backup. Anything written since this backup was taken is permanently lost. This cannot be undone.",
+      "volume": "This overwrites the current volume contents of “{{target}}” with the contents of this backup. Anything written since this backup was taken is permanently lost. This cannot be undone."
     },
-    "confirmLabel": "输入“{{target}}”以确认",
+    "confirmLabel": "Type “{{target}}” to confirm",
     "confirm": {
-      "database": "恢复数据库",
-      "volume": "恢复卷"
+      "database": "Restore database",
+      "volume": "Restore volume"
     },
-    "cancel": "取消",
-    "starting": "正在启动...",
-    "started": "恢复已开始。",
-    "startedHint": "进度和结果显示在 Restores 下，离开此页面后仍会保留。",
-    "startFailed": "无法开始恢复。"
+    "cancel": "Cancel",
+    "starting": "Starting...",
+    "started": "Restore started.",
+    "startedHint": "Progress and result appear under Restores, even after you leave this page.",
+    "startFailed": "Could not start restore."
   }
 }

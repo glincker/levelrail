@@ -1,166 +1,164 @@
 {
   "explain": {
-    "toggle": "Explicar",
-    "loading": "Cargando la explicación...",
-    "why": "Por qué importa",
-    "next": "Siguiente paso",
-    "fix": "Corrección tipada"
+    "toggle": "Explain",
+    "loading": "Loading the explanation...",
+    "why": "Why it matters",
+    "next": "Next step",
+    "fix": "Typed fix"
   },
   "risk": {
-    "safe": "Seguro",
-    "restarts": "Reinicia un servicio",
-    "exposes": "Abre el acceso",
-    "deletes": "Elimina datos"
+    "safe": "Safe",
+    "restarts": "Restarts a service",
+    "exposes": "Opens access",
+    "deletes": "Deletes data"
   },
   "confirmDelete": {
-    "title": "¿Eliminar datos sin uso?",
-    "body": "Puede quitar contenedores detenidos que ninguna app gestiona, volúmenes anónimos y datos huérfanos de Docker. No se puede deshacer."
+    "title": "Delete unused data?",
+    "body": "This can remove stopped containers not managed by an app, anonymous volumes and orphaned Docker data. It cannot be undone."
   },
   "kind": {
-    "auto": "Un clic",
-    "guided": "Requiere un paso en el servidor",
-    "manual": "Paso manual"
+    "auto": "One click",
+    "guided": "Needs a step on the server",
+    "manual": "Manual step"
   },
-  "reversible": "Se puede deshacer",
-  "irreversible": "No se puede deshacer",
-  "willChange": "Qué cambiará",
+  "reversible": "Can be undone",
+  "irreversible": "Cannot be undone",
+  "willChange": "What will change",
   "cli": {
-    "summary": "Corregir por CLI",
-    "hint": "¿Prefieres una terminal? Ejecuta esto en el servidor y luego usa Volver a comprobar."
+    "summary": "Fix via CLI",
+    "hint": "Prefer a terminal? Run this on the server, then use Re-check."
   },
   "pages": {
-    "builders": "Abrir constructores",
-    "deployments": "Abrir despliegues"
+    "builders": "Open builders",
+    "deployments": "Open deployments"
   },
-  "learnMore": "Más información",
-  "copy": "Copiar",
-  "copied": "Copiado",
-  "apply": "Corregir ahora",
-  "applying": "Aplicando...",
-  "recheck": "Volver a comprobar",
-  "rechecking": "Comprobando...",
-  "confirmTitle": "¿Aplicar esta corrección?",
-  "confirmBody": "{{title}}. Revisa antes los cambios indicados.",
-  "paramLabel": "Dirección pública",
-  "paramPlaceholder": "Dirección IP o nombre de host",
-  "triedAt": "Intentado a las {{at}}, sigue bloqueado porque {{why}}",
-  "rateLimited": "Se aplicó varias veces en la última hora. Esperando antes de reintentar.",
+  "learnMore": "Learn more",
+  "copy": "Copy",
+  "copied": "Copied",
+  "apply": "Fix now",
+  "applying": "Applying...",
+  "recheck": "Re-check",
+  "rechecking": "Checking...",
+  "confirmTitle": "Apply this fix?",
+  "confirmBody": "{{title}}. Review the changes listed first.",
+  "paramLabel": "Public address",
+  "paramPlaceholder": "IP address or hostname",
+  "triedAt": "Tried at {{at}}, still blocked because {{why}}",
+  "rateLimited": "Applied several times in the last hour. Waiting before trying again.",
   "outcome": {
-    "fixed": "Corregido. La comprobación ya pasa.",
-    "still_failing": "Sigue fallando: {{detail}}",
-    "cannot_fix_here": "No se puede corregir desde aquí: {{detail}}",
-    "skipped": "Nada que hacer: {{detail}}"
+    "fixed": "Fixed. The check passes now.",
+    "still_failing": "Still failing: {{detail}}",
+    "cannot_fix_here": "Cannot be fixed from here: {{detail}}",
+    "skipped": "Nothing to do: {{detail}}"
   },
   "settingsHealth": {
-    "title": "Salud de los ajustes",
-    "loading": "Comprobando esta instancia...",
-    "summary": "{{failing}} de {{total}} comprobaciones requieren atención",
-    "allGood": "Nada requiere atención.",
+    "title": "Settings health",
+    "loading": "Checking this instance...",
+    "summary": "{{failing}} of {{total}} checks need attention",
+    "allGood": "Nothing needs attention.",
     "score": "{{passing}} of {{total}} passing",
-    "passingLine_one": "{{count}} check passing",
-    "passingLine_other": "{{count}} checks passing",
     "showPassing": "Show passing checks",
-    "hidePassing": "Hide passing checks"
+    "hidePassing": "Hide passing checks",
+    "passingLine_one": "{{count}} check passing",
+    "passingLine_other": "{{count}} checks passing"
   },
-  "blockers_one": "{{count}} bloqueo, {{dependent}} dependen de él",
-  "blockers_other": "{{count}} bloqueos, {{dependent}} dependen de ellos",
-  "showDependent": "Mostrar comprobaciones dependientes",
-  "hideDependent": "Ocultar comprobaciones dependientes",
+  "showDependent": "Show dependent checks",
+  "hideDependent": "Hide dependent checks",
   "stuck": {
-    "title": "¿Por qué no está en marcha?",
-    "healthy": "Listo, nada que explicar.",
-    "notReadyFor": "No está listo desde hace {{duration}}",
-    "notReadyYet": "No está listo",
-    "timeline": "Cronología de condiciones",
-    "noCauses": "Aún no coincide ninguna causa conocida. Abre los registros y luego vuelve a comprobar.",
-    "confidenceHigh": "Causa probable",
-    "confidenceMedium": "Causa posible",
-    "evidence": "Evidencia",
-    "recheck": "Volver a comprobar",
-    "retryDeploy": "Reintentar despliegue",
-    "retrying": "Reintentando...",
-    "retryFailed": "Falló el reintento: {{message}}",
-    "retryStarted": "Despliegue iniciado.",
-    "fixApplied": "Corrección aplicada.",
-    "fixFailed": "Falló la corrección: {{message}}",
-    "loadFailed": "No se pudo cargar el diagnóstico.",
-    "show": "Mostrar detalles",
-    "hide": "Ocultar detalles",
+    "title": "Why is this not running?",
+    "healthy": "Ready, nothing to explain.",
+    "notReadyFor": "Not ready for {{duration}}",
+    "notReadyYet": "Not ready",
+    "timeline": "Condition timeline",
+    "noCauses": "No known cause matches yet. Open the logs, then Re-check.",
+    "confidenceHigh": "Likely cause",
+    "confidenceMedium": "Possible cause",
+    "evidence": "Evidence",
+    "recheck": "Re-check",
+    "retryDeploy": "Retry deploy",
+    "retrying": "Retrying...",
+    "retryFailed": "Retry failed: {{message}}",
+    "retryStarted": "Deploy started.",
+    "fixApplied": "Fix applied.",
+    "fixFailed": "Fix failed: {{message}}",
+    "loadFailed": "Could not load the diagnosis.",
+    "show": "Show details",
+    "hide": "Hide details",
     "cause": {
       "DOCKER_UNREACHABLE": {
-        "title": "No se puede acceder a Docker en este servidor",
-        "hint": "Levelrail no puede comunicarse con Docker, así que no se puede listar, iniciar ni reemplazar nada. Inicia Docker y vuelve a comprobar."
+        "title": "Docker is not reachable on this server",
+        "hint": "Levelrail cannot talk to Docker, so nothing can be listed, started or replaced. Start Docker, then re-check."
       },
       "DISK_FULL": {
-        "title": "El host no tiene espacio en disco",
-        "hint": "La protección de disco rechaza nuevas descargas y compilaciones, así que nada puede iniciarse hasta liberar espacio."
+        "title": "The host is out of disk space",
+        "hint": "The disk guard is refusing new pulls and builds, so nothing can start until space is freed."
       },
       "NODE_OFFLINE": {
-        "title": "El nodo que ejecuta esto está desconectado",
-        "hint": "El nodo dejó de enviar señales, así que el plano de control no puede cambiar nada de lo que ejecuta."
+        "title": "The node running this is offline",
+        "hint": "The node stopped sending heartbeats, so the control plane cannot change anything running on it."
       },
       "NODE_PENDING": {
-        "title": "El nodo aún no ha terminado de unirse",
-        "hint": "El nodo se registró pero todavía no ha enviado su primera señal, o su malla WireGuard aún no está sana. La aplicación arranca sola cuando el nodo esté listo."
+        "title": "The node has not finished joining",
+        "hint": "The node was enrolled but has not sent its first heartbeat yet, or its WireGuard mesh is not healthy yet. The app starts on its own once the node is ready."
       },
       "PLACEMENT_IMPOSSIBLE": {
-        "title": "Ningún nodo puede ejecutar esto",
-        "hint": "La asignación no encontró ningún nodo disponible que cumpla las restricciones de este recurso."
+        "title": "No node can run this",
+        "hint": "Placement found no schedulable node that satisfies this resource's constraints."
       },
       "IMAGE_PULL_FAILED": {
-        "title": "No se pudo descargar la imagen",
-        "hint": "Docker no pudo obtener la imagen: el nombre o la etiqueta son incorrectos, nunca se publicó o faltan las credenciales del registro."
+        "title": "The image could not be pulled",
+        "hint": "Docker could not fetch the image: the name or tag is wrong, it was never pushed, or registry credentials are missing."
       },
       "BUILD_OUT_OF_MEMORY": {
-        "title": "La compilación se quedó sin memoria",
-        "hint": "El sistema detuvo la compilación por falta de memoria. Aumenta builds.memory_limit_mb, usa un nodo solo para compilar, añade swap o compila en otro lugar."
+        "title": "The build ran out of memory",
+        "hint": "The build was killed by the out of memory killer. Raise builds.memory_limit_mb, use a builds-only node, add swap, or build elsewhere."
       },
       "PORT_CONFLICT": {
-        "title": "El puerto ya está en uso",
-        "hint": "Otro contenedor o proceso del host ya ocupa el puerto que necesita este recurso."
+        "title": "The port is already in use",
+        "hint": "Another container or process on the host already holds the port this resource needs."
       },
       "MISSING_SECRET": {
-        "title": "Falta un secreto o ajuste obligatorio",
-        "hint": "La carga de trabajo necesita un valor que no está definido, así que termina o nunca arranca."
+        "title": "A required secret or setting is missing",
+        "hint": "The workload needs a value that is not set, so it exits or never starts."
       },
       "DEPENDENCY_NOT_READY": {
-        "title": "Una dependencia no está lista",
-        "hint": "Este recurso espera a otro que aún no está listo. Si el motivo es DependencyTimeout, la espera superó compose.depends_on_timeout: revisa la comprobación de estado y los registros de la dependencia, o aumenta el ajuste."
+        "title": "A dependency is not ready",
+        "hint": "This resource waits on another resource that is not ready yet. If the reason is DependencyTimeout, the wait outlasted compose.depends_on_timeout: check the dependency's health check and logs, or raise the setting."
       },
       "CRASHLOOP": {
-        "title": "El contenedor falla una y otra vez",
-        "hint": "Arranca, termina y se reinicia repetidamente, así que nunca permanece activo el tiempo suficiente para estar listo."
+        "title": "The container keeps crashing",
+        "hint": "It starts, exits, and is restarted over and over, so it never stays up long enough to be ready."
       },
       "CONTAINER_EXITED": {
-        "title": "El contenedor terminó enseguida",
-        "hint": "Se detuvo por sí solo antes de estar listo, así que es un comando que finaliza, no un servidor. Revisa el comando o el punto de entrada de la imagen, o usa un comando de larga duración."
+        "title": "The container exited right away",
+        "hint": "It stopped by itself before it became ready, so it is a command that finishes, not a server. Check the image command or entrypoint, or use a long-running command."
       },
       "READINESS_FAILING": {
-        "title": "La comprobación de estado nunca se supera",
-        "hint": "El contenedor arrancó pero la sonda de disponibilidad no tuvo éxito a tiempo: puerto o ruta incorrectos, o un arranque lento."
+        "title": "The health check never passes",
+        "hint": "The container started but its readiness probe did not succeed in time: wrong port or path, or a slow start."
       },
       "OPERATION_FAILED": {
-        "title": "La última operación falló",
-        "hint": "El reconciliador intentó crear, iniciar o reemplazar este recurso y la operación devolvió un error."
+        "title": "The last operation failed",
+        "hint": "The reconciler tried to create, start or replace this resource and the operation returned an error."
       },
       "NOT_RECONCILED_YET": {
-        "title": "Aún sin reconciliar",
-        "hint": "Todavía no se ha registrado ningún estado para este recurso."
+        "title": "Not reconciled yet",
+        "hint": "No status has been recorded for this resource yet."
       }
     },
     "action": {
-      "freeSpace": "Liberar espacio",
-      "openLogs": "Abrir registros",
-      "openNode": "Abrir nodo",
-      "openNodes": "Abrir nodos",
-      "checkRegistry": "Revisar credenciales del registro",
-      "openBuildSettings": "Abrir ajustes de compilación",
-      "editEnvironment": "Editar entorno"
+      "freeSpace": "Free space",
+      "openLogs": "Open logs",
+      "openNode": "Open node",
+      "openNodes": "Open nodes",
+      "checkRegistry": "Check registry credentials",
+      "openBuildSettings": "Open build settings",
+      "editEnvironment": "Edit environment"
     }
   },
   "runtime": {
-    "engine": "Motor",
-    "support": "Compatibilidad",
+    "engine": "Engine",
+    "support": "Support",
     "kind": {
       "docker": "Docker Engine",
       "podman": "Podman",
@@ -168,169 +166,171 @@
       "colima": "Colima",
       "orbstack": "OrbStack",
       "rancher-desktop": "Rancher Desktop",
-      "unknown": "Motor desconocido"
+      "unknown": "Unknown engine"
     },
     "level": {
-      "supported": "Compatible",
-      "best-effort": "Mejor esfuerzo",
-      "unverified": "Sin verificar"
+      "supported": "Supported",
+      "best-effort": "Best effort",
+      "unverified": "Unverified"
     }
   },
   "diagnosis": {
-    "title": "Por qué no funciona",
-    "crashloop": "Esta app se cae una y otra vez",
-    "deployFailed": "Falló el último despliegue",
-    "noCause": "Aún no coincide ninguna causa conocida. Revisa las líneas del registro y vuelve a comprobar.",
-    "openLogs": "Abrir registros",
-    "openDeployLogs": "Ver el registro de la compilación",
-    "copy": "Copiar líneas",
-    "copied": "Copiado",
-    "lastLine": "Última línea:",
-    "sectionLog": "Registro del fallo",
-    "sectionTimeline": "Cronología de condiciones",
-    "sectionOthers": "Otras causas posibles ({{count}})",
-    "showing": "Mostrando las últimas {{shown}} de {{total}} líneas.",
-    "linesLabel": "Últimas líneas de registro del contenedor que falla",
-    "noLines": "No se capturaron líneas de registro para este fallo.",
-    "openFullLogs": "Abrir registros completos",
-    "crashSummary": "{{count}} reinicios en los últimos {{minutes}} minutos.",
-    "sectionWarnings": "Advertencias ({{count}})"
+    "title": "Why this is not working",
+    "crashloop": "This app keeps crashing",
+    "deployFailed": "The latest deploy failed",
+    "noCause": "No known cause matches yet. Check the log lines, then Re-check.",
+    "openLogs": "Open logs",
+    "openDeployLogs": "View the build log",
+    "copy": "Copy lines",
+    "copied": "Copied",
+    "lastLine": "Last line:",
+    "sectionLog": "Failure log",
+    "sectionTimeline": "Condition timeline",
+    "sectionOthers": "Other possible causes ({{count}})",
+    "showing": "Showing the last {{shown}} of {{total}} lines.",
+    "linesLabel": "Last log lines of the failing container",
+    "noLines": "No log lines were captured for this failure.",
+    "openFullLogs": "Open full logs",
+    "crashSummary": "{{count}} restarts in the last {{minutes}} minutes.",
+    "sectionWarnings": "Warnings ({{count}})"
   },
   "fixShort": "Fix",
   "showDetails": "Show details",
   "hideDetails": "Hide details",
   "standing": {
-    "off": "Auto desactivado",
-    "on": "Auto activado",
-    "applied": "Aplicado solo",
-    "refused": "Auto rechazado",
-    "stopped": "Auto detenido",
-    "label": "Aplicar automáticamente: {{title}}"
+    "off": "Auto off",
+    "on": "Auto on",
+    "applied": "Auto applied",
+    "refused": "Auto refused",
+    "stopped": "Auto stopped",
+    "label": "Apply automatically: {{title}}"
   },
   "connect": {
-    "open": "Conectar una base de datos",
-    "database": "Base de datos",
-    "choose": "Elige una base de datos",
-    "loading": "Cargando...",
-    "none": "Todavía no hay ninguna base de datos gestionada. Crea una primero.",
-    "adds": "Añade {{envVar}}.",
-    "replacesValue": "Sustituye {{envVar}}, que ahora vale {{value}}.",
-    "replacesDatabase": "Sustituye {{envVar}}, ahora conectada a {{value}}.",
-    "replacesSecret": "Sustituye el secreto guardado como {{envVar}}.",
-    "replacesHidden": "Reemplaza {{envVar}}. Su valor actual está oculto, así que no se detecta si cambia mientras tanto.",
-    "redeploy": "Volver a desplegar tras conectar",
-    "confirm": "Conectar",
-    "connecting": "Conectando...",
-    "done": "Base de datos conectada.",
-    "freeSpace": "Liberar espacio en disco",
-    "packageRegistries": "Abrir registros de paquetes",
-    "editCompose": "Editar el archivo compose"
+    "open": "Connect a database",
+    "database": "Database",
+    "choose": "Choose a database",
+    "loading": "Loading...",
+    "none": "No managed database to connect yet. Create one first.",
+    "adds": "Adds {{envVar}}.",
+    "replacesValue": "Replaces {{envVar}}, now set to {{value}}.",
+    "replacesDatabase": "Replaces {{envVar}}, now connected to {{value}}.",
+    "replacesSecret": "Replaces the secret stored as {{envVar}}.",
+    "replacesHidden": "Replaces {{envVar}}. Its current value is hidden, so a change made to it in the meantime is not detected.",
+    "redeploy": "Redeploy after connecting",
+    "confirm": "Connect",
+    "connecting": "Connecting...",
+    "done": "Database connected.",
+    "freeSpace": "Free up disk space",
+    "packageRegistries": "Open Package registries",
+    "editCompose": "Edit compose file"
   },
   "cta": {
     "channels": {
-      "message": "Nadie recibe aviso cuando algo falla hasta que exista un canal o un proveedor de correo.",
-      "action": "Añadir un canal de notificación"
+      "message": "No one is told when something breaks until a channel or email provider exists.",
+      "action": "Add a notification channel"
     },
     "tokens": {
-      "message": "Revisa los tokens sin uso, sin propietario o sin caducidad y revócalos o sustitúyelos.",
-      "action": "Abrir tokens de API"
+      "message": "Review unused, ownerless or never-expiring tokens and revoke or replace them.",
+      "action": "Open API tokens"
     },
     "updates": {
-      "message": "Revisa la versión y actualiza desde el panel.",
-      "action": "Abrir actualizaciones"
+      "message": "Review the release and update from the dashboard.",
+      "action": "Open updates"
     },
     "port": {
-      "message": "Otro proceso de este host ya ocupa este puerto, normalmente otro servidor web (nginx, Apache, un Caddy anterior) o un proceso que quedó activo.",
-      "action": "Diagnosticar el conflicto de puerto"
+      "message": "Something else on this host already has this port bound, commonly another web server (nginx, Apache, a previous Caddy) or a leftover process.",
+      "action": "Diagnose the port conflict"
     },
     "registry": {
-      "message": "Las compilaciones y despliegues que descarguen o suban imágenes a este registro fallarán hasta que este host pueda acceder a él por HTTPS.",
-      "action": "Diagnosticar el acceso al registro"
+      "message": "Builds and deploys that pull or push images against this registry will fail until this host can reach it over HTTPS.",
+      "action": "Diagnose registry reachability"
     },
     "agentAdvertise": {
-      "message": "Un agente remoto usa esta dirección para llegar al plano de control. Si es incorrecta o inaccesible, todo servidor registrado después no podrá conectarse y mostrará un error TLS confuso.",
-      "action": "Corregir el host anunciado a los agentes"
+      "message": "A remote agent dials this address to reach the control plane. If it is wrong or unreachable, every node enrolled after the mistake fails to connect with a confusing TLS error.",
+      "action": "Fix the agent advertise host"
     },
     "diskLatency": {
-      "message": "El espacio libre no basta para detectarlo: un disco puede tener mucho espacio y aun así escribir tan lento que los despliegues y los registros parezcan atascados.",
-      "action": "Diagnosticar escrituras lentas"
+      "message": "Free disk space alone does not catch this: a disk can have plenty of room left and still write slowly enough to make deploys and log writes feel stuck.",
+      "action": "Diagnose slow disk writes"
     },
     "docker": {
-      "message": "El plano de control no puede acceder al daemon de Docker. Casi siempre es un problema de permisos del socket en este host, no de la instalación de Docker.",
-      "action": "Corregir el acceso al socket de Docker"
+      "message": "The control plane can't reach the Docker daemon. This is almost always a socket permission problem on this host, not a Docker install issue.",
+      "action": "Fix Docker socket access"
     },
     "diskSpace": {
-      "message": "Las imágenes de Docker sin uso, los contenedores detenidos y la caché de compilación a menudo se pueden limpiar para recuperar espacio.",
-      "action": "Limpiar el almacenamiento de Docker"
+      "message": "Unused Docker images, stopped containers, and build cache can often be cleaned up to reclaim space.",
+      "action": "Clean up Docker storage"
     },
     "dataDir": {
-      "message": "El usuario que ejecuta este proceso no puede escribir en el directorio de datos, normalmente por permisos o propietario incorrectos tras una restauración o un chown manual.",
-      "action": "Corregir los permisos del directorio de datos"
+      "message": "The data directory isn't writable by the user running this process, usually a permissions or ownership mismatch after a restore or a manual chown.",
+      "action": "Fix data directory permissions"
     },
     "keyRotation": {
-      "message": "Rotar con regularidad limita cuánto tiempo sigue siendo útil una clave expuesta.",
-      "action": "Cómo rotar la clave maestra"
+      "message": "Rotating regularly limits how long a single exposed key stays useful.",
+      "action": "How to rotate the master key"
     },
     "secretBinding": {
-      "message": "Algunos secretos son anteriores al enlace por posición. Enlázalos desde los ajustes generales o ejecuta el comando rebind.",
-      "action": "Enlazar secretos a su posición"
+      "message": "Some secret values predate slot binding. Bind them from General settings, or run the rebind command.",
+      "action": "Binding secrets to their slot"
     },
     "gitConnections": {
-      "message": "Hay que volver a conectar un proveedor de git. Abre su página de ajustes y pulsa Reconectar.",
-      "action": "Abrir integraciones de git"
+      "message": "A git provider needs to be reconnected. Open its settings page and press Reconnect.",
+      "action": "Open git integrations"
     },
     "staleSecrets": {
-      "message": "Uno o varios secretos (por app o compartidos) llevan tiempo sin rotarse. Cada app y cada proyecto, organización o entorno tiene su propia tarjeta de secretos para poner un valor nuevo.",
-      "action": "Ver proyectos y apps"
+      "message": "One or more secrets (per-app or shared) have not been rotated in a while. Each app and each project, organization or environment has its own Secrets card to set a fresh value.",
+      "action": "Browse projects and apps"
     },
     "runtimeBestEffort": {
-      "message": "Este runtime tiene soporte limitado aquí. Si es el motor equivocado, define APP_CONTAINER_RUNTIME_SOCKET con el socket correcto (con Podman, activa antes podman.socket) y comprueba la propiedad de los bind mounts y la asignación de UID antes de usarlo en producción."
+      "message": "This runtime is best-effort here. If it is the wrong engine, set APP_CONTAINER_RUNTIME_SOCKET to the right socket (for Podman, enable podman.socket first), and verify bind-mount ownership and UID mapping before relying on it in production."
     },
     "runtimeSupported": {
-      "message": "La configuración compatible es Docker Engine con root en Linux."
+      "message": "Rootful Docker Engine on Linux is the supported setup."
     },
     "firewall": {
-      "open": "El firewall de este host no está totalmente asegurado según la configuración compatible.",
-      "undetermined": "No se pudo determinar el estado del firewall de este host. Si usas otro firewall (grupos de seguridad en la nube, firewalld), es lo esperado.",
-      "action": "Guía de configuración del firewall"
+      "open": "This host's firewall isn't fully locked down against the supported setup.",
+      "undetermined": "The firewall status of this host could not be determined. If you rely on a different firewall (cloud security groups, firewalld), this is expected.",
+      "action": "Firewall setup guide"
     }
   },
   "checkStatus": {
     "ok": "OK",
-    "warn": "Advertencia",
-    "fail": "Con errores",
-    "unknown": "Sin comprobar"
+    "warn": "Warning",
+    "fail": "Failed",
+    "unknown": "Not checked"
   },
   "actions": {
-    "redeploy": "Volver a desplegar",
-    "redeployStarted": "Redespliegue iniciado.",
-    "addLogin": "Añadir acceso al registro",
-    "loginSet": "Acceso al registro {{name}} asignado a esta app.",
-    "loginReplaces": "Esto reemplaza el acceso {{current}} de esta app.",
-    "loginChanged": "El acceso {{name}} se guardó, pero no se asignó: el acceso de la app cambió mientras tanto.",
-    "loginNotSet": "El acceso {{name}} se guardó, pero no se asignó a esta app: {{error}}",
-    "poolerButton": "Activar pooler",
-    "poolerTitle": "¿Activar el pooler para {{database}}?",
-    "poolerBody": "Muchos clientes compartirán unas pocas conexiones del servidor. Vuelve a desplegar la app después.",
-    "poolerConfirm": "Activar",
-    "poolerOn": "Pooler activado para {{database}}.",
-    "poolerAlready": "El pooler ya está activado para {{database}}.",
-    "cancel": "Cancelar",
-    "generateKey": "Generar {{name}} y guardar como secreto",
-    "keySaved": "{{name}} guardado como secreto. Consérvalo: cambiarlo más tarde invalida las sesiones y los datos cifrados.",
-    "keyExists": "{{name}} ya está definido, así que no se ha reemplazado.",
-    "addVolume": "Añadir un volumen en {{path}}"
+    "redeploy": "Redeploy",
+    "redeployStarted": "Redeploy started.",
+    "addLogin": "Add registry login",
+    "loginSet": "Registry login {{name}} set on this app.",
+    "loginReplaces": "This replaces the login {{current}} on this app.",
+    "loginChanged": "Login {{name}} was saved but not set: the app's login changed in the meantime.",
+    "loginNotSet": "Login {{name}} was saved but not set on this app: {{error}}",
+    "poolerButton": "Turn on pooler",
+    "poolerTitle": "Turn on the pooler for {{database}}?",
+    "poolerBody": "Many clients will share a few server connections. Redeploy the app afterwards.",
+    "poolerConfirm": "Turn on",
+    "poolerOn": "Pooler turned on for {{database}}.",
+    "poolerAlready": "The pooler is already on for {{database}}.",
+    "cancel": "Cancel",
+    "generateKey": "Generate {{name}} and save as secret",
+    "keySaved": "{{name}} saved as a secret. Keep it: changing it later invalidates sessions and encrypted data.",
+    "keyExists": "{{name}} is already set, so it was not replaced.",
+    "addVolume": "Add a volume at {{path}}"
   },
   "causeUi": {
-    "high": "Confianza alta",
-    "possible": "Posible causa",
-    "applied": "Corrección aplicada.",
-    "hide": "Ocultar vista previa",
-    "preview": "Ver corrección",
-    "valueFor": "Valor de {{field}}",
-    "value": "Valor",
-    "redeploy": "Redesplegar después de aplicar",
-    "applying": "Aplicando...",
-    "apply": "Aplicar corrección"
-  }
+    "high": "High confidence",
+    "possible": "Possible cause",
+    "applied": "Fix applied.",
+    "hide": "Hide preview",
+    "preview": "Preview fix",
+    "valueFor": "Value for {{field}}",
+    "value": "Value",
+    "redeploy": "Redeploy after applying",
+    "applying": "Applying...",
+    "apply": "Apply fix"
+  },
+  "blockers_one": "{{count}} blocker, {{dependent}} depend on it",
+  "blockers_other": "{{count}} blockers, {{dependent}} depend on them"
 }

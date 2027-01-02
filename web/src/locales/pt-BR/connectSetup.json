@@ -1,239 +1,239 @@
 {
   "channels": {
-    "label": "Tipo de canal",
-    "more": "Mais tipos de canal",
+    "label": "Channel type",
+    "more": "More channel types",
     "caption": {
-      "generic": "Qualquer URL",
-      "email": "Um endereço",
-      "slack": "Webhook de entrada",
+      "generic": "Any URL",
+      "email": "An address",
+      "slack": "Incoming webhook",
       "discord": "Webhook",
-      "telegram": "Mensagem de bot",
-      "ntfy": "URL do tópico",
-      "pagerduty": "Chave de roteamento"
+      "telegram": "Bot message",
+      "ntfy": "Topic URL",
+      "pagerduty": "Routing key"
     }
   },
   "storage": {
-    "label": "Provedor de armazenamento",
-    "advanced": "Avançado",
-    "more": "Mais provedores",
+    "label": "Storage provider",
+    "advanced": "Advanced",
+    "more": "More providers",
     "caption": {
-      "aws": "Região, bucket",
-      "r2": "ID da conta",
-      "b2": "Endpoint regional",
-      "minio": "Auto-hospedado",
-      "custom": "Qualquer endpoint",
-      "wasabi": "Endpoint regional",
-      "gcs": "Chaves HMAC",
-      "oracle": "Endpoint do namespace"
+      "aws": "Region, bucket",
+      "r2": "Account ID",
+      "b2": "Region endpoint",
+      "minio": "Self-hosted",
+      "custom": "Any endpoint",
+      "wasabi": "Region endpoint",
+      "gcs": "HMAC keys",
+      "oracle": "Namespace endpoint"
     }
   },
   "tokenPresets": {
-    "label": "Uso do token",
-    "advanced": "Avançado",
+    "label": "Token use",
+    "advanced": "Advanced",
     "items": {
       "read": {
-        "label": "Somente leitura",
-        "caption": "Ver apps, deploys e logs"
+        "label": "Read only",
+        "caption": "View apps, deploys and logs"
       },
       "deploy": {
-        "label": "Deploy a partir do CI",
-        "caption": "Leitura mais deploys e rollbacks"
+        "label": "Deploy from CI",
+        "caption": "Read plus deploys and rollbacks"
       },
       "full": {
-        "label": "Acesso total",
-        "caption": "Ler, escrever e fazer deploy, sem root"
+        "label": "Full access",
+        "caption": "Read, write and deploy, no root"
       },
       "custom": {
-        "label": "Personalizado",
-        "caption": "Escolha cada escopo você mesmo"
+        "label": "Custom",
+        "caption": "Pick every scope yourself"
       }
     }
   },
   "invite": {
-    "roleLabel": "Papel",
-    "advanced": "Avançado",
+    "roleLabel": "Role",
+    "advanced": "Advanced",
     "roles": {
       "viewer": {
-        "label": "Leitor",
-        "caption": "Pode ver apps, logs e métricas"
+        "label": "Viewer",
+        "caption": "Can view apps, logs and metrics"
       },
       "operator": {
-        "label": "Operador",
-        "caption": "Pode fazer deploy e gerenciar apps"
+        "label": "Operator",
+        "caption": "Can deploy and manage apps"
       },
       "admin": {
         "label": "Admin",
-        "caption": "Tudo, incluindo usuários e tokens"
+        "caption": "Everything, including users and tokens"
       }
     },
-    "trigger": "Convidar membro",
-    "subtitle": "Envie um link de convite para uma nova conta com a função escolhida abaixo.",
-    "email": "E-mail",
-    "emailPlaceholder": "ex.: teammate@example.com",
-    "send": "Enviar convite",
-    "sending": "Enviando convite...",
+    "trigger": "Invite member",
+    "subtitle": "Send an invite link for a new account with the role you choose below.",
+    "email": "Email",
+    "emailPlaceholder": "e.g. teammate@example.com",
+    "send": "Send invite",
+    "sending": "Sending invite...",
     "created": {
-      "title": "Convite criado",
-      "copy": "Copiar link",
-      "done": "Concluir",
-      "email": "Enviar por e-mail",
-      "share": "Compartilhar",
-      "shareSubject": "Seu convite",
-      "shareText": "Use este link para aceitar seu convite:",
-      "expires": "Expira {{when}}",
-      "localOnly": "{{host}} é um endereço de rede privada. Somente quem está nessa rede pode abrir este link.",
-      "plainHttp": "Este link usa HTTP sem criptografia.",
-      "setDomain": "Definir domínio do painel",
+      "title": "Invite created",
+      "copy": "Copy link",
+      "done": "Done",
+      "email": "Email it",
+      "share": "Share",
+      "shareSubject": "Your invite",
+      "shareText": "Use this link to accept your invite:",
+      "expires": "Expires {{when}}",
+      "localOnly": "{{host}} is a private network address. Only people on that network can open this link.",
+      "plainHttp": "This link uses plain HTTP, so it is not encrypted in transit.",
+      "setDomain": "Set dashboard domain",
       "mail": {
-        "checking": "Verificando se é possível enviar e-mail...",
-        "unknown": "Não foi possível verificar o envio. Compartilhe o link você mesmo.",
-        "notConfigured": "Nenhum e-mail foi enviado: o e-mail não está configurado. Compartilhe o link você mesmo.",
-        "queued": "O e-mail está configurado. O convite para {{email}} foi repassado; envio ainda não confirmado.",
-        "sent": "E-mail de convite enviado para {{email}}.",
-        "failed": "O e-mail de convite para {{email}} falhou. Compartilhe o link você mesmo.",
-        "setup": "Configurar e-mail",
-        "log": "Abrir log de e-mail",
-        "notSent": "Nenhum e-mail foi enviado para este convite. Compartilhe o link ou envie por e-mail agora.",
-        "noRecord": "O log de e-mail não tem nenhuma mensagem para {{email}} sobre este convite.",
-        "noAccess": "Esta conta não pode ver se um e-mail foi enviado para {{email}}."
+        "checking": "Checking whether an email can be sent...",
+        "unknown": "Could not check email delivery. Share the link yourself.",
+        "notConfigured": "No email was sent: email is not set up. Share the link yourself.",
+        "queued": "Email is set up. An invite email to {{email}} was handed off; delivery is not confirmed yet.",
+        "sent": "Invite email sent to {{email}}.",
+        "failed": "The invite email to {{email}} failed. Share the link yourself.",
+        "setup": "Set up email",
+        "log": "Open email log",
+        "notSent": "No email was sent for this invite. Share the link or send it by email now.",
+        "noRecord": "The email log has no message to {{email}} for this invite.",
+        "noAccess": "This account cannot see whether an email to {{email}} was sent."
       },
-      "qr": "Mostrar código QR",
-      "qrLabel": "Código QR do link de convite para {{email}}",
-      "qrHint": "Escaneie para abrir o convite em um celular."
+      "qr": "Show QR code",
+      "qrLabel": "QR code of the invite link for {{email}}",
+      "qrHint": "Scan to open the invite on a phone."
     },
-    "createLink": "Criar link",
-    "creatingLink": "Criando link...",
-    "linkOnly": "O e-mail não está configurado, então você recebe um link para compartilhar.",
-    "exists": "{{email}} já tem um convite aberto. Envie de novo ou revogue abaixo.",
+    "createLink": "Create link",
+    "creatingLink": "Creating link...",
+    "linkOnly": "Email is not set up, so you get a link to share.",
+    "exists": "{{email}} already has an open invite. Send it again or revoke it below.",
     "row": {
-      "details": "Detalhes do convite para {{email}}",
-      "copy": "Copiar link para {{email}}",
-      "linkGone": "O link só foi exibido na criação do convite.",
-      "sendNow": "Enviar por e-mail",
-      "sendAgain": "Enviar de novo",
-      "replaces": "Um novo link substitui o anterior.",
-      "revokeConfirm": "Revogar agora"
+      "details": "Details of the invite for {{email}}",
+      "copy": "Copy link for {{email}}",
+      "linkGone": "The link was only shown when the invite was created.",
+      "sendNow": "Send by email",
+      "sendAgain": "Send again",
+      "replaces": "A new link replaces the old one.",
+      "revokeConfirm": "Revoke now"
     }
   },
   "moveNode": {
-    "reasonReady": "Online e aceitando cargas",
-    "others": "Outros nodes",
-    "workloads": "{{count}} cargas",
-    "noReady": "Nenhum outro node está online e agendável agora. Coloque um node online ou reative um e tente de novo.",
-    "advanced": "Mais opções",
-    "cardsLabel": "Node de destino",
-    "automaticCard": "Automático (recomendado)",
-    "automaticCaption": "O agendador escolhe o melhor node pronto."
+    "reasonReady": "Online and accepting workloads",
+    "others": "Other nodes",
+    "workloads": "{{count}} workloads",
+    "noReady": "No other node is online and schedulable right now. Bring a node online or uncordon one, then try again.",
+    "advanced": "More options",
+    "cardsLabel": "Target node",
+    "automaticCard": "Automatic (recommended)",
+    "automaticCaption": "The scheduler picks the best ready node."
   },
   "registryFix": {
-    "noLogin": "Não foi possível baixar {{image}} de {{host}} e este app não tem login de registro vinculado.",
-    "hasLogin": "Não foi possível baixar {{image}} de {{host}}, mesmo com o login {{login}}.",
-    "plan": "O login adicionado ou escolhido é vinculado a {{app}} (atual: {{login}}) e {{image}} é implantada novamente.",
-    "none": "nenhum",
-    "add": "Adicionar login",
-    "use": "Usar {{name}} e reimplantar",
-    "working": "Vinculando o login e reimplantando...",
-    "done": "Login {{name}} vinculado e nova implantação iniciada.",
-    "approval": "Login {{name}} vinculado. A nova implantação aguarda aprovação.",
-    "changed": "O app mudou desde que estes valores foram exibidos, então nada foi vinculado. Confira e tente novamente.",
-    "wrongHost": "O login {{name}} foi salvo, mas é de outro registro e não foi vinculado.",
-    "attachFailed": "O login {{name}} foi salvo, mas não foi possível vinculá-lo: {{error}}",
-    "redeployFailed": "O login {{name}} está vinculado, mas a nova implantação falhou: {{error}}"
+    "noLogin": "The pull of {{image}} from {{host}} failed and this app has no registry login attached.",
+    "hasLogin": "The pull of {{image}} from {{host}} failed while this app used the login {{login}}.",
+    "plan": "Adding or picking a login attaches it to {{app}} (now: {{login}}) and redeploys {{image}}.",
+    "none": "none",
+    "add": "Add login",
+    "use": "Use {{name}} and redeploy",
+    "working": "Attaching the login and redeploying...",
+    "done": "Login {{name}} attached and a redeploy started.",
+    "approval": "Login {{name}} attached. The redeploy is waiting for approval.",
+    "changed": "This app changed since these values were shown, so nothing was attached. Check them and try again.",
+    "wrongHost": "Login {{name}} is saved, but it is for another registry, so it was not attached.",
+    "attachFailed": "Login {{name}} is saved, but attaching it failed: {{error}}",
+    "redeployFailed": "Login {{name}} is attached, but the redeploy failed: {{error}}"
   },
   "deployNext": {
-    "title": "Próximo passo recomendado",
+    "title": "Recommended next step",
     "logs": {
-      "why": "O build falhou. O log do build mostra a etapa com erro.",
-      "action": "Abrir logs do build"
+      "why": "The build failed, so the build log shows the failing step.",
+      "action": "Open build logs"
     },
     "rollback": {
-      "why": "A versão falhou após um deploy saudável. Voltar para {{image}}.",
-      "action": "Voltar para {{image}}"
+      "why": "The release failed after a healthy deploy. Roll back to {{image}}.",
+      "action": "Roll back to {{image}}"
     },
     "registry": {
-      "why": "Não foi possível baixar a imagem. Verifique a credencial do registro.",
-      "action": "Verificar credencial do registro"
+      "why": "The image could not be pulled. Check the registry credential.",
+      "action": "Check registry credential"
     },
     "retry": {
-      "why": "A causa ainda não está clara. Tente o deploy de novo e leia os logs.",
-      "action": "Tentar deploy de novo"
+      "why": "The cause is not clear yet. Retry the deploy, then read the logs.",
+      "action": "Retry deploy"
     },
     "fix": {
-      "why": "Aplique a correção provável acima e tente o deploy de novo.",
-      "action": "Tentar deploy de novo"
+      "why": "Apply the likely fix above, then retry the deploy.",
+      "action": "Retry deploy"
     },
     "port": {
-      "why": "O app escuta em uma porta diferente da salva.",
-      "action": "Usar a porta {{port}} e reimplantar"
+      "why": "The app listens on a different port than the one saved.",
+      "action": "Set port to {{port}} and redeploy"
     },
     "disk": {
-      "why": "O servidor está sem espaço em disco. A limpeza remove dados do Docker sem uso e depois a implantação roda de novo.",
-      "action": "Liberar disco e tentar de novo",
-      "nodeAction": "Liberar espaço nesse servidor",
-      "confirmTitle": "Liberar espaço e tentar de novo?",
-      "confirmBody": "Remove contêineres parados, imagens órfãs, volumes anônimos sem uso e o cache de build. Contêineres em execução, imagens com tag e volumes nomeados são mantidos. Não dá para desfazer.",
-      "cancel": "Cancelar",
-      "working": "Limpando..."
+      "why": "The server is out of disk space. Cleanup removes unused Docker data, then the deploy runs again.",
+      "action": "Free disk and retry",
+      "nodeAction": "Free space on that server",
+      "confirmTitle": "Free disk space and retry?",
+      "confirmBody": "Removes stopped containers, dangling images, unused anonymous volumes and build cache. Running containers, tagged images and named volumes are kept. This cannot be undone.",
+      "cancel": "Cancel",
+      "working": "Cleaning up..."
     },
     "swap": {
-      "why": "O build ficou sem memória e este servidor não tem swap. Adicionar um arquivo swap e reconstruir pode resolver.",
-      "action": "Adicionar swap e tentar de novo",
-      "working": "Adicionando swap..."
+      "why": "The build ran out of memory and this server has no swap. Adding a swap file then rebuilding can fix it.",
+      "action": "Add swap and retry",
+      "working": "Adding swap..."
     },
     "ratelimit": {
-      "why": "O registro está limitando o download de imagens. Entre com um token do Docker Hub para aumentar o limite.",
-      "action": "Conectar Docker Hub e tentar de novo"
+      "why": "The registry is rate limiting image pulls. Sign in with a Docker Hub token to raise the limit.",
+      "action": "Connect Docker Hub and retry"
     },
     "license": {
-      "action": "Permitir por tempo limitado",
-      "why": "A imagem contém uma licença que sua política recusa."
+      "action": "Allow for a limited time",
+      "why": "The image contains a license your policy refuses."
     }
   },
   "maintenanceDialog": {
-    "defaultTitle": "Manutenção agendada",
-    "formLabel": "Agendar manutenção",
-    "when": "Quando",
+    "defaultTitle": "Scheduled maintenance",
+    "formLabel": "Schedule maintenance",
+    "when": "When",
     "presets": {
-      "tonight": "Esta noite",
-      "weekend": "Neste fim de semana",
-      "custom": "Personalizado"
+      "tonight": "Tonight",
+      "weekend": "This weekend",
+      "custom": "Custom"
     },
-    "presetTonight": "{{start}} às {{end}}, os apps continuam no ar",
-    "presetWeekend": "{{start}} às {{end}}, deploys em espera",
-    "presetCustomHint": "Escolha seu próprio início e fim",
-    "advanced": "Personalizar"
+    "presetTonight": "{{start}} to {{end}}, apps stay up",
+    "presetWeekend": "{{start}} to {{end}}, deploys held",
+    "presetCustomHint": "Pick your own start and end",
+    "advanced": "Customize"
   },
   "logAlertDialog": {
-    "alertFormLabel": "Alerta de logs",
-    "alertPreset": "Gatilho do alerta",
+    "alertFormLabel": "Log alert",
+    "alertPreset": "Alert trigger",
     "presets": {
-      "burst": "Rajada",
-      "sustained": "Contínuo",
-      "first": "Primeira ocorrência"
+      "burst": "Burst",
+      "sustained": "Sustained",
+      "first": "First match"
     },
-    "presetCaptionCount": "{{n}} ou mais ocorrências em {{window}}",
-    "presetCaptionRate": "{{n}} ou mais linhas por minuto durante {{window}}",
-    "advanced": "Personalizar"
+    "presetCaptionCount": "{{n}} or more matches in {{window}}",
+    "presetCaptionRate": "{{n}} or more lines per minute over {{window}}",
+    "advanced": "Customize"
   },
   "oncallDialog": {
-    "defaultName": "Plantão",
-    "formLabel": "Escala de plantão",
-    "rotationPreset": "Ritmo de revezamento",
+    "defaultName": "On-call",
+    "formLabel": "On-call schedule",
+    "rotationPreset": "Hand-off rhythm",
     "presets": {
-      "weeklyMon": "Semanal, segunda",
-      "daily": "Diário",
-      "weeklyFri": "Semanal, sexta"
+      "weeklyMon": "Weekly, Monday",
+      "daily": "Daily",
+      "weeklyFri": "Weekly, Friday"
     },
-    "presetWeekly": "Troca toda {{day}} às {{time}}",
-    "presetDaily": "Troca todo dia às {{time}}",
-    "advanced": "Personalizar"
+    "presetWeekly": "Hand-off every {{day}} at {{time}}",
+    "presetDaily": "Hand-off every day at {{time}}",
+    "advanced": "Customize"
   },
   "deployCause": {
-    "pull": "O registro recusou o download da imagem.",
-    "platform": "A falha veio da plataforma, não do seu código: {{cause}}",
-    "credentials": "Credenciais do registro",
-    "retry": "Tentar novamente",
-    "changes": "O que mudou antes desta falha",
-    "likely": "Causa provável"
+    "pull": "The registry refused the image pull.",
+    "platform": "This came from the platform, not your code: {{cause}}",
+    "credentials": "Registry credentials",
+    "retry": "Retry",
+    "changes": "What changed before this failure",
+    "likely": "Likely cause"
   }
 }

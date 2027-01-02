@@ -1,18 +1,18 @@
 {
   "action": {
-    "set-memory": "Definir memoria",
-    "set-cpu": "Definir CPU",
-    "set-env": "Definir variable de entorno"
+    "set-memory": "Set memory",
+    "set-cpu": "Set CPU",
+    "set-env": "Set env var"
   },
   "value": {
-    "set-memory": "Memoria (512Mi o 2Gi)",
-    "set-cpu": "Núcleos de CPU (0.5)",
-    "set-env": "CLAVE=VALOR"
+    "set-memory": "Memory (512Mi or 2Gi)",
+    "set-cpu": "CPU cores (0.5)",
+    "set-env": "KEY=VALUE"
   },
   "hint": {
-    "set-memory": "Define el límite de memoria en cada aplicación seleccionada. Un aumento se comprueba contra la cuota, y la revisión muestra el valor anterior y el nuevo de cada aplicación.",
-    "set-cpu": "Define el límite de CPU en núcleos en cada aplicación seleccionada. Un aumento se comprueba contra la cuota, y la revisión muestra el valor anterior y el nuevo de cada aplicación.",
-    "set-env": "Define una variable de entorno en cada aplicación seleccionada. Se omiten las aplicaciones cuyo nombre viene de una referencia a un secreto, vault o base de datos."
+    "set-memory": "Sets the memory limit on every selected app. A raise is checked against quota, and the review shows each app's old and new value.",
+    "set-cpu": "Sets the CPU limit in cores on every selected app. A raise is checked against quota, and the review shows each app's old and new value.",
+    "set-env": "Sets one environment variable on every selected app. Apps where the name comes from a secret, vault or database reference are skipped."
   },
-  "change": "{{before}} a {{after}}"
+  "change": "{{before}} to {{after}}"
 }

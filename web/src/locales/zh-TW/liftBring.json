@@ -1,0 +1,17 @@
+{
+  "nothingYet": "Nothing changes until you apply.",
+  "choiceFor": "What happens to {{name}}",
+  "changes": {
+    "manage": "Moves into Levelrail through the migration steps.",
+    "watch": "Recorded as an external app with state, logs, start and stop. Nothing is restarted or copied.",
+    "ignore": "Left as it is. Nothing is recorded."
+  },
+  "recording": "Recording...",
+  "recorded": "{{name}}: recorded.",
+  "failed": "{{name}}: not recorded. {{error}}",
+  "manageNext": "To move in: {{names}}.",
+  "openMigrate": "Open migration",
+  "review": "Review what runs here",
+  "containers_other": "{{count}} containers",
+  "record_other": "Record {{count}} watched"
+}

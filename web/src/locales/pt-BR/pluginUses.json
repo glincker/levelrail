@@ -1,54 +1,54 @@
 {
   "title": {
-    "disable": "Desativar {{name}}?",
-    "remove": "Remover {{name}}?"
+    "disable": "Disable {{name}}?",
+    "remove": "Remove {{name}}?"
   },
   "subtitle": {
-    "disable": "O plugin é parado e mantém a aprovação.",
-    "remove": "O plugin é parado e excluído, junto com as configurações, os segredos salvos e a aprovação. Instalar de novo começa do zero."
+    "disable": "The plugin stops and keeps its approval.",
+    "remove": "The plugin is stopped and deleted, with its settings, saved secret values and approval. Installing it again starts empty."
   },
-  "loading": "Verificando o que o usa",
-  "none": "Nada encontrado que use este plugin.",
-  "notChecked": "Não foi possível verificar: {{list}}",
+  "loading": "Checking what uses it",
+  "none": "Nothing found that uses this plugin.",
+  "notChecked": "Could not check: {{list}}",
   "source": {
-    "channels": "canais de notificação",
-    "rules": "regras de alerta",
-    "deploy_targets": "avisos de deploy",
-    "routes": "rotas de alerta",
-    "on_call": "escalas de plantão",
-    "dns": "configuração de DNS",
-    "servers": "servidores",
-    "panels": "painéis do dashboard"
+    "channels": "notification channels",
+    "rules": "alert rules",
+    "deploy_targets": "deploy notices",
+    "routes": "alert routes",
+    "on_call": "on-call schedules",
+    "dns": "DNS setting",
+    "servers": "servers",
+    "panels": "dashboard panels"
   },
-  "channel": "O canal {{name}} para de entregar",
-  "channelOff": "Canal {{name}} (desligado)",
-  "move": "Mover para outro canal",
-  "rule": "Regra de alerta {{name}} de {{app}}",
-  "deploy": "Avisos de deploy de {{app}}",
-  "route": "Rota de alerta {{name}}",
-  "onCall": "Escala de plantão {{name}}",
-  "onCallNote": "Mover o canal não altera as escalas de plantão. Edite-as em Plantão.",
-  "deviceLogin": "Avisos de aprovação de login",
-  "inlineRule": "A regra de alerta {{name}} de {{app}} envia por este plugin. Atribua outro canal.",
-  "dns": "Os registros DNS são gravados por este plugin.",
-  "useBuiltinDns": "Usar DNS integrado",
-  "server": "O servidor {{name}} foi criado por este plugin, {{status}}, confirmado pela última vez {{at}}. Exclua-o primeiro ou mantenha o plugin.",
-  "openServer": "Abrir servidor",
-  "openServers": "Abrir servidores",
-  "panels": "Painéis que deixam de existir: {{list}}",
-  "cancel": "Cancelar",
+  "channel": "Channel {{name}} stops delivering",
+  "channelOff": "Channel {{name}} (turned off)",
+  "move": "Move to another channel",
+  "rule": "Alert rule {{name}} of {{app}}",
+  "deploy": "Deploy notices of {{app}}",
+  "route": "Alert route {{name}}",
+  "onCall": "On-call schedule {{name}}",
+  "onCallNote": "Moving the channel does not change on-call schedules. Edit those in On-call.",
+  "deviceLogin": "Sign-in approval notices",
+  "inlineRule": "Alert rule {{name}} of {{app}} sends through this plugin. Give it another channel.",
+  "dns": "DNS records are written through this plugin.",
+  "useBuiltinDns": "Use built-in DNS",
+  "server": "Server {{name}} was created by this plugin, {{status}}, last confirmed {{at}}. Delete it first, or keep the plugin.",
+  "openServer": "Open server",
+  "openServers": "Open servers",
+  "panels": "Dashboard panels that go away: {{list}}",
+  "cancel": "Cancel",
   "confirm": {
-    "disable": "Desativar plugin",
-    "remove": "Remover plugin"
+    "disable": "Disable plugin",
+    "remove": "Remove plugin"
   },
   "anyway": {
-    "disable": "Desativar mesmo assim",
-    "remove": "Remover mesmo assim"
+    "disable": "Disable anyway",
+    "remove": "Remove anyway"
   },
   "done": {
-    "disable": "{{name}} desativado",
-    "remove": "{{name}} removido"
+    "disable": "{{name}} disabled",
+    "remove": "{{name}} removed"
   },
-  "unreadable": "Não foi possível ler o que usa este plugin, então algo ainda pode depender dele.",
-  "retry": "Tentar novamente"
+  "unreadable": "Could not read what uses this plugin, so something may still depend on it.",
+  "retry": "Try again"
 }

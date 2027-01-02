@@ -1,80 +1,80 @@
 {
+  "index": {
+    "title": "Documentation",
+    "description": "Every guide bundled with this control plane, searchable and readable without an internet connection. Pick a task below, or search above.",
+    "more_one": "{{count}} more guide",
+    "more_other": "{{count}} more guides"
+  },
   "nav": {
-    "pinned": "Fijadas",
-    "recentlyViewed": "Vistas recientemente",
-    "troubleshooting": "Solución de problemas",
-    "allPages": "Todas las páginas",
-    "docsSite": "Sitio de documentación"
+    "pinned": "Pinned",
+    "recentlyViewed": "Recently viewed",
+    "troubleshooting": "Troubleshooting",
+    "allPages": "All pages",
+    "docsSite": "Docs site"
   },
   "pin": {
-    "label": "Fijar página",
-    "tooltip": "Fijar esta página en tus favoritos"
+    "label": "Pin page",
+    "tooltip": "Pin this page to your favorites"
   },
   "unpin": {
-    "label": "Dejar de fijar página",
-    "tooltip": "Quitar esta página de tus favoritos"
+    "label": "Unpin page",
+    "tooltip": "Remove this page from your favorites"
   },
   "filter": {
-    "troubleshootingOnly": "Solución de problemas"
+    "troubleshootingOnly": "Troubleshooting"
   },
   "toolbar": {
-    "export": "Exportar",
-    "copyMarkdown": "Copiar la página como Markdown",
-    "viewSourceGitHub": "Ver el código fuente en GitHub",
-    "openDocsSite": "Abrir en el sitio de documentación",
-    "copied": "Copiado"
+    "export": "Export",
+    "copyMarkdown": "Copy page as Markdown",
+    "viewSourceGitHub": "View source on GitHub",
+    "openDocsSite": "Open on docs site",
+    "copied": "Copied"
   },
   "offlineNotice": {
-    "title": "Copia sin conexión",
-    "description": "Esta es la copia sin conexión incluida en tu servidor, para cuando no tienes acceso a internet. La versión más reciente de esta página está en el sitio de documentación.",
-    "dismiss": "Descartar"
+    "title": "Offline copy",
+    "description": "This is the offline copy built into your server, for when you cannot reach the internet. The latest version of this page is on the docs site.",
+    "dismiss": "Dismiss"
   },
   "toc": {
-    "title": "En esta página"
+    "title": "On this page"
   },
   "code": {
-    "copy": "Copiar",
-    "copied": "Copiado"
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "glossary": {
-    "title": "Glosario",
-    "description": "Definiciones sencillas de los términos usados en el panel.",
-    "search": "Buscar términos",
-    "searchLabel": "Buscar en el glosario",
-    "empty": "Ningún término coincide con tu búsqueda."
-  },
-  "index": {
-    "title": "Documentación",
-    "description": "Cada guía incluida en este panel de control, con búsqueda y lectura sin conexión a internet. Elige una tarea abajo o busca arriba.",
-    "more_one": "{{count}} guía más",
-    "more_other": "{{count}} guías más"
+    "title": "Glossary",
+    "description": "Plain definitions of the terms used across the dashboard.",
+    "search": "Search terms",
+    "searchLabel": "Search the glossary",
+    "empty": "No terms match your search."
   },
   "callout": {
-    "note": "Nota",
-    "tip": "Consejo",
-    "warning": "Advertencia",
+    "note": "Note",
+    "tip": "Tip",
+    "warning": "Warning",
     "info": "Info"
   },
   "pager": {
-    "label": "Navegación de la página",
-    "previous": "Anterior",
-    "next": "Siguiente"
+    "label": "Page navigation",
+    "previous": "Previous",
+    "next": "Next"
   },
   "feedback": {
-    "question": "¿Te ha resultado útil?",
-    "yes": "Sí",
+    "question": "Was this helpful?",
+    "yes": "Yes",
     "no": "No",
-    "thanks": "Gracias por tu opinión.",
-    "editOnGitHub": "Editar en GitHub"
+    "thanks": "Thanks for the feedback.",
+    "editOnGitHub": "Edit on GitHub"
   },
   "search": {
-    "placeholder": "Buscar en la documentación...",
-    "label": "Buscar en la documentación",
-    "empty": "Sin resultados para «{{query}}». Prueba con menos palabras u otras distintas, o explora todas las páginas en la barra lateral."
+    "placeholder": "Search docs...",
+    "label": "Search docs",
+    "empty": "No docs match “{{query}}”. Try fewer or different words, or browse all pages in the sidebar."
   },
   "missing": {
-    "title": "Página no encontrada",
-    "body": "{{path}} no es un documento incluido.",
-    "back": "Volver a la ayuda"
+    "title": "Page not found",
+    "body": "{{path}} is not a bundled doc.",
+    "back": "Back to Help"
   }
 }

@@ -1,10 +1,10 @@
 {
-  "pin": "永久に保持",
-  "unpin": "保持を解除",
-  "pinHint": "固定したバックアップは整理も削除もされません",
-  "unpinHint": "固定中: 保持ポリシーと削除の対象外です",
-  "pinnedToast": "バックアップを固定しました。保持ポリシーで削除されることはありません。",
-  "unpinnedToast": "バックアップの固定を解除しました。再び保持ポリシーが適用されます。",
-  "pinFailed": "バックアップを固定できませんでした。",
-  "unpinFailed": "バックアップの固定を解除できませんでした。"
+  "pin": "Keep forever",
+  "unpin": "Release",
+  "pinHint": "Pinned backups are never pruned or deleted",
+  "unpinHint": "Pinned: retention and delete skip this backup",
+  "pinnedToast": "Backup pinned. Retention will never remove it.",
+  "unpinnedToast": "Backup unpinned. Retention applies to it again.",
+  "pinFailed": "Could not pin the backup.",
+  "unpinFailed": "Could not unpin the backup."
 }

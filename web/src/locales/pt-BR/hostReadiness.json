@@ -1,12 +1,12 @@
 {
-  "title": "Prontidão do host",
-  "description": "Configurações do kernel, sincronização do relógio e fim do suporte do sistema operacional deste host.",
-  "summary": "Avisos: {{warnings}} de {{total}} verificações",
-  "attention_one": "{{count}} aviso",
-  "attention_other": "{{count}} avisos",
+  "title": "Host readiness",
+  "description": "Kernel settings, clock sync and OS support date of this host.",
+  "summary": "Warnings: {{warnings}} of {{total}} checks",
   "status": {
-    "ok": "Aprovado",
-    "warn": "Aviso",
-    "unknown": "Desconhecido"
-  }
+    "ok": "Pass",
+    "warn": "Warning",
+    "unknown": "Unknown"
+  },
+  "attention_one": "{{count}} warning",
+  "attention_other": "{{count}} warnings"
 }

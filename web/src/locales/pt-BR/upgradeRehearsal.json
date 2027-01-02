@@ -1,30 +1,30 @@
 {
-  "title": "Ensaio de atualização",
-  "description": "Restaura o backup mais recente em uma cópia temporária, atualiza essa cópia e depois a remove. Este banco de dados não é alterado.",
-  "versionLabel": "Versão de destino",
-  "start": "Iniciar ensaio",
-  "starting": "Iniciando...",
-  "cancel": "Cancelar ensaio",
-  "rootOnly": "Somente um usuário root pode iniciar ou cancelar um ensaio.",
-  "empty": "Nenhum ensaio foi executado desde que o servidor iniciou.",
+  "title": "Upgrade rehearsal",
+  "description": "Restores the latest backup into a temporary copy, upgrades that copy and then removes it. This database is not touched.",
+  "versionLabel": "Target version",
+  "start": "Start rehearsal",
+  "starting": "Starting...",
+  "cancel": "Cancel rehearsal",
+  "rootOnly": "Only a root user can start or cancel a rehearsal.",
+  "empty": "No rehearsal has run since the server started.",
   "status": {
-    "running": "Em execução",
-    "passed": "Aprovado",
-    "failed": "Falhou",
-    "refused": "Não iniciado"
+    "running": "Running",
+    "passed": "Passed",
+    "failed": "Failed",
+    "refused": "Not started"
   },
-  "failedStep": "Falhou em: {{step}}",
+  "failedStep": "Failed at: {{step}}",
   "step": {
-    "create_copy": "criação da cópia",
-    "restore_backup": "restauração do backup",
-    "upgrade": "atualização da cópia",
-    "verify": "verificação da cópia",
-    "cleanup": "remoção da cópia"
+    "create_copy": "creating the copy",
+    "restore_backup": "restoring the backup",
+    "upgrade": "upgrading the copy",
+    "verify": "checking the copy",
+    "cleanup": "removing the copy"
   },
   "duration": {
-    "restore": "A restauração levou {{value}}",
-    "upgrade": "A atualização levou {{value}}",
-    "total": "Tempo total {{value}}"
+    "restore": "Restore took {{value}}",
+    "upgrade": "Upgrade took {{value}}",
+    "total": "Total time {{value}}"
   },
-  "leftBehind": "A cópia {{copy}} pode ainda existir: {{error}}"
+  "leftBehind": "The copy {{copy}} may still exist: {{error}}"
 }

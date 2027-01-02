@@ -1,27 +1,27 @@
 {
-  "title": "Что изменилось с тех пор, как всё работало",
+  "title": "What changed since it last worked",
   "basis": {
-    "health_record": "Изменения с момента последнего исправного состояния, {{at}}.",
-    "last_successful_deploy": "Состояние не записывается, поэтому список начинается с последнего успешного деплоя, {{at}}.",
-    "not_recorded": "Не записаны ни исправное состояние, ни успешный деплой, поэтому показаны все записанные изменения."
+    "health_record": "Changes since it was last healthy, {{at}}.",
+    "last_successful_deploy": "Health is not recorded, so this starts at the last successful deploy, {{at}}.",
+    "not_recorded": "No healthy time or successful deploy is recorded, so all recorded changes are shown."
   },
-  "empty": "Изменений не записано.",
-  "times_one": "{{count}} раз",
-  "times_few": "{{count}} раза",
-  "times_many": "{{count}} раз",
-  "times_other": "{{count}} раза",
+  "empty": "No changes recorded.",
   "note": {
-    "not_recorded": "{{source}}: не записывается.",
-    "trimmed": "{{source}}: история не доходит до этого момента.",
-    "not_permitted": "{{source}}: полностью или частично скрыто вашими правами."
+    "not_recorded": "{{source}}: not recorded.",
+    "trimmed": "{{source}}: history does not reach back that far.",
+    "not_permitted": "{{source}}: some or all hidden by your permissions."
   },
   "source": {
-    "deploys": "Деплои",
-    "app_events": "События приложения",
-    "env_changes": "Изменения переменных",
-    "restarts": "Перезапуски",
-    "database_changes": "Изменения баз данных",
-    "domain_audit": "Изменения доменов",
-    "entries": "Записи"
-  }
+    "deploys": "Deploys",
+    "app_events": "App events",
+    "env_changes": "Env changes",
+    "restarts": "Restarts",
+    "database_changes": "Database changes",
+    "domain_audit": "Domain changes",
+    "entries": "Entries"
+  },
+  "times_one": "{{count}} time",
+  "times_few": "{{count}} times",
+  "times_many": "{{count}} times",
+  "times_other": "{{count}} times"
 }

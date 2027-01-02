@@ -1,54 +1,54 @@
 {
-  "title": "Использование диска во времени",
+  "title": "Disk use over time",
   "range": {
-    "label": "Период",
-    "days": "{{count}} д"
+    "label": "Range",
+    "days": "{{count}}d"
   },
   "chart": {
-    "label": "Занятое место на диске за последние {{days}} дн. Читайте данные по дням стрелками."
+    "label": "Used disk space over the last {{days}} days. Use the arrow keys to read each day."
   },
   "tooltip": {
-    "used": "Занято",
-    "free": "Свободно",
-    "images": "Образы",
-    "containers": "Контейнеры",
-    "volumes": "Тома",
-    "buildCache": "Кеш сборки"
+    "used": "Used",
+    "free": "Free",
+    "images": "Images",
+    "containers": "Containers",
+    "volumes": "Volumes",
+    "buildCache": "Build cache"
   },
   "forecast": {
-    "record_one": "Сбылось {{within}} из {{count}} прошлого прогноза на {{days}} дн.",
-    "record_few": "Сбылось {{within}} из {{count}} прошлых прогнозов на {{days}} дн.",
-    "record_many": "Сбылось {{within}} из {{count}} прошлых прогнозов на {{days}} дн.",
-    "record_other": "Сбылось {{within}} из {{count}} прошлых прогнозов на {{days}} дн.",
-    "range_one": "Заполнится через {{soonest}}-{{count}} день при текущей скорости",
-    "range_few": "Заполнится через {{soonest}}-{{count}} дня при текущей скорости",
-    "range_many": "Заполнится через {{soonest}}-{{count}} дней при текущей скорости",
-    "range_other": "Заполнится через {{soonest}}-{{count}} дня при текущей скорости",
-    "atLeast_one": "Заполнится не раньше чем через {{count}} день при текущей скорости",
-    "atLeast_few": "Заполнится не раньше чем через {{count}} дня при текущей скорости",
-    "atLeast_many": "Заполнится не раньше чем через {{count}} дней при текущей скорости",
-    "atLeast_other": "Заполнится не раньше чем через {{count}} дня при текущей скорости",
-    "full_one": "Заполнится примерно через {{count}} день при текущей скорости",
-    "full_few": "Заполнится примерно через {{count}} дня при текущей скорости",
-    "full_many": "Заполнится примерно через {{count}} дней при текущей скорости",
-    "full_other": "Заполнится примерно через {{count}} дня при текущей скорости",
-    "needsDays": "Дата заполнения появится после {{count}} дн. данных.",
-    "flat": "Использование не растёт или уменьшается, даты заполнения нет.",
-    "legend": "Прогноз"
+    "needsDays": "The fill date appears after {{count}} days of data.",
+    "flat": "Usage is flat or shrinking, so there is no fill date.",
+    "legend": "Projected",
+    "record_one": "{{within}} of {{count}} past {{days}}-day forecast held.",
+    "record_few": "{{within}} of {{count}} past {{days}}-day forecasts held.",
+    "record_many": "{{within}} of {{count}} past {{days}}-day forecasts held.",
+    "record_other": "{{within}} of {{count}} past {{days}}-day forecasts held.",
+    "range_one": "Full in {{soonest}} to {{count}} day at the current rate",
+    "range_few": "Full in {{soonest}} to {{count}} days at the current rate",
+    "range_many": "Full in {{soonest}} to {{count}} days at the current rate",
+    "range_other": "Full in {{soonest}} to {{count}} days at the current rate",
+    "atLeast_one": "Full in {{count}} day or later at the current rate",
+    "atLeast_few": "Full in {{count}} days or later at the current rate",
+    "atLeast_many": "Full in {{count}} days or later at the current rate",
+    "atLeast_other": "Full in {{count}} days or later at the current rate",
+    "full_one": "Full in about {{count}} day at the current rate",
+    "full_few": "Full in about {{count}} days at the current rate",
+    "full_many": "Full in about {{count}} days at the current rate",
+    "full_other": "Full in about {{count}} days at the current rate"
   },
   "legend": {
-    "used": "Занято"
+    "used": "Used"
   },
   "grew": {
-    "line": "Больше всего выросло: {{category}}, плюс {{amount}} с {{date}}.",
-    "cleanup": "Открыть очистку",
-    "volumes": "В томах хранятся данные приложений, проверьте, что они записывают."
+    "line": "Grew most: {{category}}, up {{amount}} since {{date}}.",
+    "cleanup": "Review cleanup",
+    "volumes": "Volumes hold app data, so check what your apps write."
   },
   "states": {
-    "loading": "Загрузка истории диска",
-    "collecting": "Идёт сбор данных, первый тренд появится через два дня.",
-    "unavailable": "История диска не хранится на этом сервере, тренд показать нельзя.",
-    "error": "Не удалось загрузить историю диска.",
-    "retry": "Повторить"
+    "loading": "Loading disk history",
+    "collecting": "Collecting data, the first trend appears after two days.",
+    "unavailable": "Disk history is not stored on this server, so there is no trend to show.",
+    "error": "Disk history could not be loaded.",
+    "retry": "Try again"
   }
 }

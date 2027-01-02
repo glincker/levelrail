@@ -1,53 +1,53 @@
 {
   "banner": {
-    "title": "Deploy de teste",
-    "body": "Publicado para experimentar o template. Mantenha como um app permanente, ou pare e exclua quando terminar. Até lá, ele continua rodando como qualquer outro app.",
-    "keep": "Manter este app",
-    "delete": "Parar e excluir"
+    "title": "Trial deployment",
+    "body": "Deployed to try the template. Keep it as a permanent app, or stop and delete it once you're done. Until then it keeps running like any other app.",
+    "keep": "Keep this app",
+    "delete": "Stop & delete"
   },
   "dialog": {
-    "title": "Manter {{name}} como app permanente",
-    "description": "Ele deixa de ser marcado como teste descartável e aparece como todos os outros apps, com todos os serviços do mesmo app. Nada é reiniciado e nada é excluído.",
-    "checklistTitle": "O que um app permanente deve ter",
-    "checklistHint": "Configure agora ou depois; cada item abre a tela que cuida disso.",
-    "cancel": "Cancelar",
-    "confirm": "Manter app",
-    "keeping": "Mantendo...",
-    "loading": "Verificando...",
-    "done": "Pronto",
-    "todo": "Não configurado",
+    "title": "Keep {{name}} as a permanent app",
+    "description": "It stops being flagged as a throwaway trial and shows like every other app, with every service of the same app. Nothing restarts and nothing is deleted.",
+    "checklistTitle": "What a permanent app should have",
+    "checklistHint": "Set these up now or later; each opens the screen that does it.",
+    "cancel": "Cancel",
+    "confirm": "Keep app",
+    "keeping": "Keeping...",
+    "loading": "Checking...",
+    "done": "Done",
+    "todo": "Not set up",
     "items": {
       "domain": {
-        "label": "Um domínio personalizado",
-        "done": "Atende {{domain}}",
-        "todo": "Apenas o endereço gerado até agora",
-        "action": "Adicionar um domínio"
+        "label": "A custom domain",
+        "done": "Serves {{domain}}",
+        "todo": "Only the generated address so far",
+        "action": "Add a domain"
       },
       "backup": {
-        "label": "Um agendamento de backup para os volumes",
-        "done": "{{count}} de {{total}} volumes agendados",
-        "todo": "Nenhum volume tem agendamento de backup",
-        "none": "Nenhum volume para backup",
-        "action": "Agendar backups"
+        "label": "A backup schedule for its volumes",
+        "done": "{{count}} of {{total}} volumes scheduled",
+        "todo": "No volume has a backup schedule",
+        "none": "No volumes to back up",
+        "action": "Schedule backups"
       },
       "alert": {
-        "label": "Uma regra de alerta",
-        "done": "{{count}} regras de alerta",
-        "todo": "Nada avisa você quando ele quebra",
-        "action": "Adicionar uma regra de alerta"
+        "label": "An alert rule",
+        "done": "{{count}} alert rules",
+        "todo": "Nothing notifies you when it breaks",
+        "action": "Add an alert rule"
       },
       "placement": {
-        "label": "Um projeto e um ambiente",
+        "label": "A project and environment",
         "done": "{{project}} / {{environment}}",
-        "projectOnly": "Projeto {{project}}, sem ambiente",
-        "todo": "Ainda não está em um projeto",
-        "action": "Escolher onde ele fica"
+        "projectOnly": "Project {{project}}, no environment",
+        "todo": "Not in a project yet",
+        "action": "Choose where it lives"
       }
     }
   },
   "toast": {
-    "kept": "{{name}} agora é um app permanente.",
-    "alreadyKept": "{{name}} já havia sido mantido.",
-    "failed": "Não foi possível manter o app."
+    "kept": "{{name}} is now a permanent app.",
+    "alreadyKept": "{{name}} was already kept.",
+    "failed": "Could not keep the app."
   }
 }

@@ -1,12 +1,12 @@
 {
-  "healthy": "正常",
-  "expiringSoon": "即将过期",
-  "expired": "已过期",
-  "renewalStalled": "续期停滞",
-  "stalledHint": "续期似乎已停滞：此证书已过期，或已数小时临近过期而未续期。请确认域名解析到本服务器且 80 和 443 端口可访问，然后查看入口日志。",
-  "stalledHintCa": "{{hint}} 证书颁发机构返回：{{reason}}",
-  "expiredToday": "今天已过期",
-  "expiresToday": "今天过期",
-  "expiredAgo_other": "已过期 {{count}} 天",
-  "expiresIn_other": "{{count}} 天后过期"
+  "healthy": "Healthy",
+  "expiringSoon": "Expiring soon",
+  "expired": "Expired",
+  "renewalStalled": "Renewal stalled",
+  "stalledHint": "Renewal appears stalled: this certificate is expired, or has been expiring with no renewal for hours. Check that the domain resolves to this server and that ports 80 and 443 are reachable, then look at the ingress logs.",
+  "stalledHintCa": "{{hint}} The certificate authority said: {{reason}}",
+  "expiredToday": "expired today",
+  "expiresToday": "expires today",
+  "expiredAgo_other": "expired {{count}} days ago",
+  "expiresIn_other": "expires in {{count}} days"
 }

@@ -1,23 +1,23 @@
 {
-  "title": "Geplante Mindestwerte",
-  "help": "Erhöhen Sie die Mindestzahl der Replicas in einem Zeitfenster, zum Beispiel werktags von 08:00 bis 20:00. Außerhalb aller Fenster gilt wieder das Basisminimum.",
-  "add": "Fenster hinzufügen",
-  "remove": "Fenster {{n}} entfernen",
-  "window": "Fenster {{n}}",
-  "days": "Tage",
-  "start": "Von",
-  "end": "Bis",
-  "timezone": "Zeitzone",
-  "timezoneHelp": "Ein Name wie Europe/Berlin. Leer bedeutet UTC.",
-  "min": "Minimum während des Fensters",
+  "title": "Scheduled minimums",
+  "help": "Raise the minimum replicas during a time window, for example on weekdays from 08:00 to 20:00. Outside every window the base minimum applies again.",
+  "add": "Add a window",
+  "remove": "Remove window {{n}}",
+  "window": "Window {{n}}",
+  "days": "Days",
+  "start": "From",
+  "end": "Until",
+  "timezone": "Time zone",
+  "timezoneHelp": "A name such as Europe/Berlin. Empty means UTC.",
+  "min": "Minimum during the window",
   "day": {
-    "mon": "Mo",
-    "tue": "Di",
-    "wed": "Mi",
-    "thu": "Do",
-    "fri": "Fr",
-    "sat": "Sa",
-    "sun": "So"
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat",
+    "sun": "Sun"
   },
-  "error": "Prüfen Sie die Zeitfenster: Zeiten wie 08:00, unterschiedlicher Beginn und Ende, eine bekannte Zeitzone und ein Minimum, das nicht über dem Maximum liegt."
+  "error": "Check the schedule windows: use times like 08:00, a different start and end, a known time zone, and a minimum no higher than the maximum."
 }

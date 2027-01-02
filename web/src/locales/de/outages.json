@@ -1,27 +1,27 @@
 {
-  "runAll": "Alle verpassten ausführen",
-  "runAllHint": "{{number}} Jobs werden jetzt nacheinander ausgeführt.",
-  "someFailed": "{{number}} Jobs konnten nicht gestartet werden",
-  "logs": "Logs von {{name}}",
-  "when": "Seit {{from}}, etwa {{minutes}} Minuten lang.",
-  "allBack": "Alles läuft wieder und nichts wurde verpasst.",
-  "notBack": "{{name}} läuft noch nicht",
-  "task": "Verpasster Job von {{app}} ({{schedule}})",
-  "backup": "Verpasste Sicherung von {{name}}",
-  "run": "Jetzt ausführen",
-  "started": "Gestartet",
-  "failed": "Start fehlgeschlagen",
+  "runAll": "Run all missed",
+  "runAllHint": "{{number}} jobs will run now, one after another.",
+  "someFailed": "{{number}} jobs could not be started",
+  "logs": "Logs of {{name}}",
+  "when": "Since {{from}}, for about {{minutes}} minutes.",
+  "allBack": "Everything is back and nothing was missed.",
+  "notBack": "{{name}} is not back",
+  "task": "Missed job of {{app}} ({{schedule}})",
+  "backup": "Missed backup of {{name}}",
+  "run": "Run now",
+  "started": "Started",
+  "failed": "Could not start it",
   "kind": {
-    "reboot": "Der Server wurde neu gestartet",
-    "restart": "Levelrail war nicht erreichbar",
-    "uplink": "Die Internetverbindung war unterbrochen"
+    "reboot": "The server rebooted",
+    "restart": "Levelrail was down",
+    "uplink": "The internet uplink was down"
   },
-  "restart": "Neu starten",
-  "restartApp": "{{name}} neu starten",
-  "appsUnknown": "Die App-Liste konnte nicht gelesen werden. Ob alle wieder laufen, ist unbekannt.",
+  "restart": "Restart",
+  "restartApp": "Restart {{name}}",
+  "appsUnknown": "The list of apps could not be read, so it is unknown whether all are back.",
   "notify": {
-    "title": "Nach Neustart benachrichtigen",
-    "description": "Eine Nachricht mit der Ausfallzeit und allen Apps senden, die nicht zurückgekommen sind.",
-    "noChannels": "Noch keine serverweiten Benachrichtigungskanäle."
+    "title": "Notify after a reboot or restart",
+    "description": "Send one message with the downtime and any apps that did not come back.",
+    "noChannels": "No server wide notification channels yet."
   }
 }

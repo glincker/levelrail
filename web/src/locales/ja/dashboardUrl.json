@@ -1,9 +1,9 @@
 {
-  "title": "ダッシュボードURL",
-  "description": "運用者がこのダッシュボードにアクセスするアドレスです。https のアドレス（上のプライマリドメインなど）を設定すると、平文の HTTP でのサインインを防げます。",
-  "label": "公開ダッシュボードURL",
-  "help": "https の URL は、その URL で開いているブラウザタブから保存してください。動作することが確認できます。使えなくなった場合は、コントロールプレーンで APP_ALLOW_INSECURE_LOGIN=true を設定して再起動します。",
-  "save": "保存",
-  "saving": "保存中...",
-  "saved": "ダッシュボードURLを保存しました。"
+  "title": "Dashboard URL",
+  "description": "Where operators reach this dashboard. Set it to an https address (for example the primary domain above) to stop sign-in over plain HTTP.",
+  "label": "Public dashboard URL",
+  "help": "Save an https URL from a browser tab already open on that URL, so it is proven to work. Recovery if it breaks: set APP_ALLOW_INSECURE_LOGIN=true on the control plane and restart it.",
+  "save": "Save",
+  "saving": "Saving...",
+  "saved": "Dashboard URL saved."
 }

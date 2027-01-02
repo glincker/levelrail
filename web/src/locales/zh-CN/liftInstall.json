@@ -1,11 +1,11 @@
 {
-  "stillStarting": "仍在启动：正在等待地址响应",
-  "open": "打开",
-  "noGpu": "此应用需要 GPU 或主机设备，所选服务器没有 GPU。",
-  "noGpuAnywhere": "此应用需要 GPU 或主机设备，但没有服务器有可用的 GPU。",
-  "useNode": "使用 {{name}}",
-  "openNodes": "打开节点",
-  "diagnose": "诊断",
-  "restart": "重启",
-  "restarted": "已请求重启"
+  "stillStarting": "Still starting: waiting for the address to answer",
+  "open": "Open",
+  "noGpu": "This app asks for a GPU or host devices, and the picked server has no GPU.",
+  "noGpuAnywhere": "This app asks for a GPU or host devices, and no server has a free-to-use GPU.",
+  "useNode": "Use {{name}}",
+  "openNodes": "Open Nodes",
+  "diagnose": "Diagnose",
+  "restart": "Restart",
+  "restarted": "Restart requested"
 }

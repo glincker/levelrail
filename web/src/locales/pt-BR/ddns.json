@@ -1,79 +1,79 @@
 {
-  "title": "DNS dinâmico",
-  "description": "Mantém um registro DNS apontando para este servidor quando seu IP público muda. As alterações são aplicadas imediatamente.",
+  "title": "Dynamic DNS",
+  "description": "Keeps a DNS record pointed at this server when its public IP changes. Changes apply immediately.",
   "status": {
-    "running": "Em execução",
-    "failing": "Falhando",
-    "off": "Desativado",
-    "label": "Status do atualizador"
+    "running": "Running",
+    "failing": "Failing",
+    "off": "Off",
+    "label": "Updater status"
   },
   "source": {
-    "stored": "Salvo",
-    "default": "Usando padrões"
+    "stored": "Saved",
+    "default": "Using defaults"
   },
-  "enabled": "Ativado",
+  "enabled": "Enabled",
   "provider": {
-    "label": "Provedor",
-    "generic": "URL genérica",
+    "label": "Provider",
+    "generic": "Generic URL",
     "duckdns": "DuckDNS",
-    "godaddy": "GoDaddy",
     "porkbun": "Porkbun",
-    "desec": "deSEC"
+    "desec": "deSEC",
+    "godaddy": "GoDaddy"
   },
   "domains": {
-    "label": "Domínios do DuckDNS",
+    "label": "DuckDNS domains",
     "placeholder": "myhome,office",
-    "placeholderGodaddy": "home.example.com",
-    "labelHosts": "Hostnames a atualizar",
+    "labelHosts": "Hostnames to update",
     "placeholderPorkbun": "home.example.com",
-    "placeholderDesec": "home.example.dedyn.io"
+    "placeholderDesec": "home.example.dedyn.io",
+    "placeholderGodaddy": "home.example.com"
   },
   "target": {
-    "labelGeneric": "URL de atualização",
-    "labelDuckdns": "Token do DuckDNS",
-    "placeholder": "Cole para definir ou substituir",
-    "configured": "Configurado ({{host}})",
-    "configuredNoHost": "Configurado",
-    "notConfigured": "Não configurado",
-    "clear": "Limpar",
-    "cleared": "Credencial limpa.",
-    "labelGodaddy": "GoDaddy chave:segredo",
+    "labelGeneric": "Update URL",
+    "labelDuckdns": "DuckDNS token",
     "labelPorkbun": "Porkbun apikey:secretapikey",
-    "labelDesec": "Token de API do deSEC"
+    "labelDesec": "deSEC API token",
+    "placeholder": "Paste to set or replace",
+    "configured": "Configured ({{host}})",
+    "configuredNoHost": "Configured",
+    "notConfigured": "Not configured",
+    "clear": "Clear",
+    "cleared": "Credential cleared.",
+    "labelGodaddy": "GoDaddy key:secret"
   },
   "advanced": {
-    "toggle": "Configurações avançadas (9)",
-    "interval": "Verificar a cada (s)",
+    "toggle": "Advanced settings (9)",
+    "interval": "Check every (s)",
     "timeout": "Timeout (s)",
-    "minGap": "Intervalo mín. entre atualizações (s)",
-    "reassert": "Reenviar a cada (s)",
-    "failAlertAfter": "Alertar após falhas",
-    "quorum": "Quórum de sondas",
-    "probeUrls": "URLs de sonda (uma por linha)",
-    "allowPrivate": "Permitir endereços privados",
-    "summary": "A cada {{interval}}s, timeout de {{timeout}}s, quórum {{quorum}}, alerta após {{failAlertAfter}} falhas",
-    "allowInsecureHttp": "Permitir HTTP simples"
+    "minGap": "Min gap between updates (s)",
+    "reassert": "Re-send every (s)",
+    "failAlertAfter": "Alert after failures",
+    "quorum": "Probe quorum",
+    "probeUrls": "Probe URLs (one per line)",
+    "allowPrivate": "Allow private addresses",
+    "summary": "Every {{interval}}s, timeout {{timeout}}s, quorum {{quorum}}, alert after {{failAlertAfter}} failures",
+    "allowInsecureHttp": "Allow plain HTTP"
   },
   "last": {
-    "title": "Última verificação",
-    "never": "Nenhuma verificação ainda",
+    "title": "Last check",
+    "never": "No check yet",
     "ip": "IP {{ip}}",
-    "result": "Resultado: {{result}}",
-    "check": "verificado {{when}}",
-    "change": "alterado {{when}}",
-    "failures": "{{count}} falhas seguidas",
-    "alert": "Alerta ativo"
+    "result": "Result: {{result}}",
+    "check": "checked {{when}}",
+    "change": "changed {{when}}",
+    "failures": "{{count}} failures in a row",
+    "alert": "Alert active"
   },
   "result": {
     "ok": "ok",
-    "failing": "falhando",
-    "pending": "pendente",
-    "not running": "não está rodando"
+    "failing": "failing",
+    "pending": "pending",
+    "not running": "not running"
   },
-  "save": "Salvar",
-  "saving": "Salvando...",
-  "saved": "DNS dinâmico salvo.",
+  "save": "Save",
+  "saving": "Saving...",
+  "saved": "Dynamic DNS saved.",
   "error": {
-    "number": "Use números inteiros iguais ou maiores que 1."
+    "number": "Use whole numbers of 1 or more."
   }
 }

@@ -1,228 +1,228 @@
 {
   "sheet": {
-    "title": "Установить {{name}}",
-    "subtitle": "Добавляет {{name}} как провайдера серверов."
+    "title": "Install {{name}}",
+    "subtitle": "Adds {{name}} as a server provider."
   },
   "trust": {
-    "verified": "Проверен",
-    "community": "Сообщество",
-    "unverified": "Не проверен"
+    "verified": "Verified",
+    "community": "Community",
+    "unverified": "Unverified"
   },
   "facts": {
-    "publisher": "Издатель",
-    "size": "Размер",
-    "license": "Лицензия",
-    "unknown": "Не указано"
+    "publisher": "Publisher",
+    "size": "Size",
+    "license": "License",
+    "unknown": "Not listed"
   },
   "egress": {
-    "title": "Может обращаться только к этим хостам",
-    "none": "Исходящие хосты не заданы"
+    "title": "May call only these hosts",
+    "none": "No outbound hosts declared"
   },
   "credentials": {
-    "title": "Запросит",
-    "secret": "секрет"
+    "title": "Will ask for",
+    "secret": "secret"
   },
-  "warning": "Этот провайдер может создавать платные серверы",
-  "readOnly": "Устанавливать плагины провайдеров может только администратор.",
-  "install": "Установить",
-  "retry": "Повторить",
-  "done": "Готово",
+  "warning": "This provider can create billed servers",
+  "readOnly": "Only an admin can install provider plugins.",
+  "install": "Install",
+  "retry": "Retry",
+  "done": "Done",
   "progress": {
-    "title": "Ход установки"
+    "title": "Install progress"
   },
   "steps": {
-    "downloading": "Загрузка",
-    "verifying": "Проверка подписи",
-    "starting": "Запуск",
-    "health": "Проверка состояния",
-    "ready": "Готово"
+    "downloading": "Downloading",
+    "verifying": "Verifying signature",
+    "starting": "Starting",
+    "health": "Health check",
+    "ready": "Ready"
   },
   "state": {
-    "done": "выполнено",
-    "active": "выполняется",
-    "pending": "ожидает",
-    "failed": "не удалось"
+    "done": "done",
+    "active": "in progress",
+    "pending": "waiting",
+    "failed": "failed"
   },
   "failed": {
-    "generic": "Установка не завершилась."
+    "generic": "The install did not finish."
   },
   "tile": {
-    "review": "Проверьте и установите здесь.",
-    "needsNewer": "Нужна более новая версия Levelrail"
+    "review": "Review and install here.",
+    "needsNewer": "Needs a newer Levelrail"
   },
   "providers": {
-    "title": "Провайдеры-плагины",
-    "listLabel": "Облачные провайдеры-плагины",
-    "badge": "Плагин",
-    "connect": "Подключить",
-    "update": "Обновить",
-    "connected": "Подключен",
-    "notConnected": "Не подключен",
-    "connectFor": "Подключить {{name}}",
-    "installFor": "Установить {{name}}"
+    "title": "Plugin providers",
+    "listLabel": "Plugin cloud providers",
+    "badge": "Plugin",
+    "connect": "Connect",
+    "update": "Update",
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "connectFor": "Connect {{name}}",
+    "installFor": "Install {{name}}"
   },
   "cred": {
-    "title": "Учетные данные {{name}}",
-    "description": "Отправляются на сервер и хранятся в зашифрованном виде. Значения больше не показываются.",
-    "none": "Этому провайдеру не нужны учетные данные.",
-    "note": "Секреты скрыты и очищаются после сохранения.",
-    "save": "Сохранить и подключить",
-    "saving": "Подключение",
-    "optional": "необязательно",
-    "fillRequired": "Заполните обязательные поля, чтобы сохранить",
-    "modeLabel": "Тип учётных данных",
-    "recommended": "Рекомендуется",
-    "modeDocs": "Руководство по настройке: {{name}}",
-    "test": "Проверить подключение",
-    "testing": "Проверка",
-    "cancel": "Отмена",
-    "verified": "Проверено.",
-    "connectedAs": "Подключено как {{who}}",
-    "connected": "{{name}} подключен",
-    "openHub": "Открыть хаб",
+    "title": "{{name}} credentials",
+    "description": "Sent to the server and kept sealed. Values are never shown again.",
+    "none": "This provider asks for no credentials.",
+    "note": "Secrets are masked and cleared after saving.",
+    "save": "Save and connect",
+    "saving": "Connecting",
+    "optional": "optional",
+    "fillRequired": "Fill the required fields to save",
+    "modeLabel": "Credential type",
+    "recommended": "Recommended",
+    "modeDocs": "{{name}} setup guide",
+    "test": "Test connection",
+    "testing": "Testing",
+    "cancel": "Cancel",
+    "verified": "Verified.",
+    "connectedAs": "Connected as {{who}}",
+    "connected": "{{name}} connected",
+    "openHub": "Open hub",
     "fix": {
-      "mainAccount": "Создайте пользователя RAM и используйте его ключ, а не ключ основного аккаунта.",
-      "permission": "Выдайте этому ключу недостающее разрешение {{action}} и проверьте снова.",
-      "badKey": "Проверьте ID и секрет ключа на опечатки и проверьте снова.",
-      "network": "Не удалось связаться с провайдером. Проверьте сеть сервера и повторите."
+      "mainAccount": "Create a RAM user and use its key, not the main account key.",
+      "permission": "Grant the missing permission {{action}} to this key and test again.",
+      "badKey": "Check the key ID and secret for typos, then test again.",
+      "network": "Could not reach the provider. Check the server network and try again."
     },
     "hint": {
-      "spaces": "Есть пробелы: вставьте только значение.",
-      "trimmed": "Пробелы в начале и в конце удаляются при сохранении.",
-      "looksSecret": "Похоже на секрет, а не на ID ключа.",
-      "looksId": "Похоже на ID ключа, а не на секрет."
+      "spaces": "Contains spaces: paste only the value.",
+      "trimmed": "Leading or trailing spaces are removed on save.",
+      "looksSecret": "This looks like a secret, not a key ID.",
+      "looksId": "This looks like a key ID, not a secret."
     },
-    "retry": "Повторить",
-    "timeout": "Проверка не получила ответа вовремя. Проверьте сеть сервера и повторите.",
-    "unknownField": "Этот плагин провайдера не принимает это поле. Обновите плагин.",
-    "contacting": "Обращение к {{name}}",
-    "stillWaiting": "Всё ещё ждём {{name}}. Отмена через {{seconds}} с",
-    "seconds": "{{n}} с",
+    "retry": "Retry",
+    "timeout": "The test got no answer in time. Check the server network and retry.",
+    "unknownField": "This provider plugin does not accept that field. Update the plugin.",
+    "contacting": "Contacting {{name}}",
+    "stillWaiting": "Still waiting for {{name}}. Gives up after {{seconds}}s",
+    "seconds": "{{n}}s",
     "draft": {
-      "label": "Сохранить введённое при перезагрузке страницы",
-      "off": "Выкл.",
-      "tab": "Пока открыта эта вкладка",
-      "minutes": "{{n}} мин",
-      "hours": "Доверенное устройство, {{n}} ч",
-      "warning": "Хранится в зашифрованном виде в этом браузере до истечения срока. Только на доверенном устройстве.",
-      "restored": "Восстановлено из черновика, истекает через {{n}} мин",
-      "clear": "Очистить черновик",
-      "httpsOnly": "Черновики со сроком требуют HTTPS."
+      "label": "Keep what I typed if this page reloads",
+      "off": "Off",
+      "tab": "Until I close this tab",
+      "minutes": "{{n}} min",
+      "hours": "Trusted device, {{n}} h",
+      "warning": "Kept encrypted in this browser until it expires. Use it only on a device you trust.",
+      "restored": "Restored from your draft, expires in {{n}} min",
+      "clear": "Clear draft",
+      "httpsOnly": "Timed drafts need HTTPS."
     }
   },
   "picker": {
-    "search": "Фильтр провайдеров",
-    "none": "Провайдеры не найдены",
-    "billed": "Платные серверы",
+    "search": "Filter providers",
+    "none": "No provider matches",
+    "billed": "Billed servers",
     "groups": {
-      "connected": "Подключены",
-      "available": "Доступны",
-      "installable": "Плагины для установки"
+      "connected": "Connected",
+      "available": "Available",
+      "installable": "Plugins you can install"
     },
     "chips": {
-      "connected": "Подключен",
-      "plugin": "Плагин",
-      "install": "Установить",
-      "needsNewer": "Нужен новый Levelrail"
+      "connected": "Connected",
+      "plugin": "Plugin",
+      "install": "Install",
+      "needsNewer": "Needs newer Levelrail"
     }
   },
   "intro": {
-    "label": "Обзор {{name}}",
-    "docs": "Документация",
-    "console": "Открыть консоль",
-    "docsFor": "Документация {{name}}",
-    "consoleFor": "Открыть консоль {{name}}",
-    "scopes": "Токену нужны права",
+    "label": "{{name}} overview",
+    "docs": "Docs",
+    "console": "Open console",
+    "docsFor": "Docs for {{name}}",
+    "consoleFor": "Open the {{name}} console",
+    "scopes": "Token needs",
     "summary": {
-      "hetzner": "Европейские облачные и bare metal серверы.",
-      "vultr": "Глобальные облачные вычисления с API.",
-      "linode": "Облачные серверы Akamai.",
-      "digitalocean": "Droplet и управляемые облачные сервисы.",
-      "aws": "Облачные вычисления Amazon Web Services.",
-      "azure": "Виртуальные машины облака Microsoft.",
-      "gcp": "Серверы Google Cloud Compute Engine.",
-      "oracle": "Вычисления Oracle Cloud Infrastructure.",
-      "custom": "Любая машина, которой вы управляете сами."
+      "hetzner": "European cloud and bare metal servers.",
+      "vultr": "Global cloud compute with an API.",
+      "linode": "Cloud servers from Akamai.",
+      "digitalocean": "Droplets and managed cloud services.",
+      "aws": "Amazon Web Services cloud compute.",
+      "azure": "Microsoft cloud virtual machines.",
+      "gcp": "Google Cloud Compute Engine servers.",
+      "oracle": "Oracle Cloud Infrastructure compute.",
+      "custom": "Any machine you manage yourself."
     },
-    "docsLabel": "Документация {{name}}",
-    "consoleLabel": "Консоль {{name}}",
-    "newTab": "Открывается в новой вкладке"
+    "docsLabel": "{{name}} docs",
+    "consoleLabel": "{{name}} console",
+    "newTab": "Opens in a new tab"
   },
   "hubActions": {
-    "menu": "Действия провайдера",
-    "noForm": "У этого провайдера нет формы учётных данных.",
+    "menu": "Provider actions",
+    "noForm": "This provider has no credential form to show.",
     "rotate": {
-      "menu": "Сменить учётные данные",
-      "title": "Смена учётных данных {{name}}",
-      "subtitle": "Сначала проверьте новые ключи, затем сохраните. Работающие серверы продолжают работу.",
-      "saved": "Учётные данные {{name}} сменены"
+      "menu": "Rotate credentials",
+      "title": "Rotate {{name}} credentials",
+      "subtitle": "Test the new keys first, then save. Running servers keep working.",
+      "saved": "{{name}} credentials rotated"
     },
     "update": {
-      "menu": "Обновить учётные данные",
-      "title": "Обновление учётных данных {{name}}",
-      "subtitle": "Сначала проверьте новые значения, затем сохраните.",
-      "saved": "Учётные данные {{name}} обновлены"
+      "menu": "Update credentials",
+      "title": "Update {{name}} credentials",
+      "subtitle": "Test the new values first, then save.",
+      "saved": "{{name}} credentials updated"
     },
     "disconnect": {
-      "menu": "Отключить",
-      "title": "Отключить {{name}}?",
-      "stays": "Остаётся: серверы продолжают работать, у провайдера ничего не удаляется.",
-      "stops": "Прекращается: создание новых серверов и запрос цен до повторного подключения.",
-      "confirm": "Отключить",
-      "pending": "Отключение",
-      "done": "{{name}} отключён",
-      "fix": "Проверьте соединение и права и повторите."
+      "menu": "Disconnect",
+      "title": "Disconnect {{name}}?",
+      "stays": "Stays: servers keep running and nothing is deleted at the provider.",
+      "stops": "Stops: provisioning new servers and price lookups until you connect again.",
+      "confirm": "Disconnect",
+      "pending": "Disconnecting",
+      "done": "{{name}} disconnected",
+      "fix": "Check your connection and permissions, then try again."
     },
     "uninstall": {
-      "menu": "Удалить плагин",
-      "title": "Удалить плагин {{name}}?",
-      "body": "Плагин будет убран из этого Levelrail.",
-      "stops": "Создание серверов, запрос цен и проверка учётных данных прекращаются.",
-      "credential": "Сохранённые учётные данные станут непригодны.",
-      "stays": "Серверы у провайдера не затрагиваются.",
-      "confirm": "Удалить",
-      "pending": "Удаление",
-      "done": "Плагин {{name}} удалён",
-      "fix": "Проверьте root-доступ и повторите."
+      "menu": "Uninstall plugin",
+      "title": "Uninstall the {{name}} plugin?",
+      "body": "This removes the plugin from this Levelrail.",
+      "stops": "Provisioning, price lookups and credential checks stop.",
+      "credential": "The stored credential is no longer usable.",
+      "stays": "Servers at the provider are not touched.",
+      "confirm": "Uninstall",
+      "pending": "Uninstalling",
+      "done": "{{name}} plugin uninstalled",
+      "fix": "Check that you have root access, then try again."
     },
     "reason": {
-      "notConnected": "Сначала подключите провайдера.",
-      "readOnly": "Ваша роль только для чтения.",
-      "inUse": "Серверы ещё используют его. Сначала освободите их."
+      "notConnected": "Connect the provider first.",
+      "readOnly": "Your role is read only.",
+      "inUse": "Servers still use it. Release them first."
     },
     "palette": {
-      "open": "Открыть хаб {{name}}",
-      "rotate": "Сменить учётные данные {{name}}",
-      "update": "Обновить учётные данные {{name}}",
-      "disconnect": "Отключить {{name}}",
-      "uninstall": "Удалить плагин {{name}}",
-      "keywords": "провайдер облако учётные данные ключ токен"
+      "open": "Open {{name}} hub",
+      "rotate": "Rotate {{name}} credentials",
+      "update": "Update {{name}} credentials",
+      "disconnect": "Disconnect {{name}}",
+      "uninstall": "Uninstall {{name}} plugin",
+      "keywords": "provider cloud credentials key token"
     }
   },
   "capabilities": {
-    "title": "Права аккаунта",
-    "summary": "Включено {{enabled}} из {{total}}",
-    "cannotCreate": "Подключиться можно, но Levelrail не сможет создавать серверы с этим ключом.",
-    "needs": "Нужно",
-    "unlockedBy": "Открывается политикой",
-    "recheck": "Проверить права снова",
-    "copy": "Копировать {{value}}",
-    "genericLabel": "Другая возможность",
-    "addBlocked": "Этот ключ не может создавать серверы.",
-    "fix": "Исправить права",
+    "title": "Account permissions",
+    "summary": "{{enabled}} of {{total}} enabled",
+    "cannotCreate": "You can connect, but Levelrail cannot create servers with this key.",
+    "needs": "Needs",
+    "unlockedBy": "Unlocked by",
+    "recheck": "Recheck permissions",
+    "copy": "Copy {{value}}",
+    "genericLabel": "Other capability",
+    "addBlocked": "This key cannot create servers.",
+    "fix": "Fix permissions",
     "label": {
-      "servers_create_delete": "Создание и удаление серверов",
-      "account_network_prepare": "Подготовка сети аккаунта",
-      "sizes_prices": "Чтение размеров и цен",
-      "billing_read": "Чтение биллинга",
-      "remote_setup": "Удалённая настройка серверов",
-      "object_storage": "Объектное хранилище"
+      "servers_create_delete": "Create and delete servers",
+      "account_network_prepare": "Prepare account networking",
+      "sizes_prices": "Read sizes and prices",
+      "billing_read": "Read billing",
+      "remote_setup": "Set up servers remotely",
+      "object_storage": "Object storage"
     },
     "state": {
-      "enabled": "Включено",
-      "partial": "Частично",
-      "off": "Выключено",
-      "unknown": "Не проверено"
+      "enabled": "Enabled",
+      "partial": "Partial",
+      "off": "Off",
+      "unknown": "Not checked"
     }
   }
 }

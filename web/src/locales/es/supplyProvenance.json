@@ -1,43 +1,43 @@
 {
-  "title": "Procedencia de la compilación",
-  "copyCommand": "Copiar comando de verificación",
-  "copied": "Copiado",
-  "verifyHint": "Ejecuta esto para comprobar la firma y el digest de la imagen:",
+  "title": "Build provenance",
+  "copyCommand": "Copy verify command",
+  "copied": "Copied",
+  "verifyHint": "Run this to check the signature and the image digest:",
   "sbom": {
-    "label": "Componentes",
+    "label": "Components",
     "value": "{{formatted}}",
-    "none": "Sin SBOM registrada"
+    "none": "No SBOM recorded"
   },
   "attestation": {
-    "label": "Atestación",
+    "label": "Attestation",
     "state": {
-      "verified": "Firmada y verificada",
-      "unverified": "Firmada, sin verificar",
-      "missing": "Falta"
+      "verified": "Signed and verified",
+      "unverified": "Signed, not verified",
+      "missing": "Missing"
     },
-    "running": "Coincide con la imagen en ejecución"
+    "running": "Matches the running image"
   },
   "policy": {
-    "label": "Política de análisis",
-    "unknown": "No disponible",
+    "label": "Scan policy",
+    "unknown": "Not available",
     "gate": {
-      "off": "Solo informar",
-      "warn": "Avisar",
-      "block_on_critical": "Bloquear en críticas",
-      "block_on_high": "Bloquear en altas o críticas"
+      "off": "Report only",
+      "warn": "Warn",
+      "block_on_critical": "Block on critical",
+      "block_on_high": "Block on high or critical"
     },
     "source": {
-      "app": "esta app",
-      "project": "su proyecto",
-      "instance": "el valor predeterminado de la instancia"
+      "app": "this app",
+      "project": "its project",
+      "instance": "the instance default"
     }
   },
   "project": {
-    "title": "Política de análisis",
-    "description": "Se aplica a cada app de este proyecto que no define una política propia.",
-    "inherit": "Heredar",
-    "off": "Desactivada",
-    "warn": "Avisar",
-    "enforce": "Exigir"
+    "title": "Scan policy",
+    "description": "Applies to every app in this project that sets no policy of its own.",
+    "inherit": "Inherit",
+    "off": "Off",
+    "warn": "Warn",
+    "enforce": "Enforce"
   }
 }

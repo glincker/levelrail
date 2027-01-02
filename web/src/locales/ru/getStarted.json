@@ -1,385 +1,385 @@
 {
   "developerStart": {
-    "reopen": "Старт для разработчика: CLI, приложения, превью и агент"
+    "reopen": "Developer start: CLI, apps, previews and agent setup"
   },
   "page": {
-    "title": "Начало работы",
-    "subtitle": "Самый быстрый путь от свежей установки до первого работающего приложения с резервными копиями и мониторингом.",
-    "loadError": "Не удалось загрузить руководство по настройке: {{message}}",
-    "retry": "Повторить",
-    "rootOnly": "Менять руководство по настройке может только администратор. Шаги ниже по-прежнему можно выполнять."
+    "title": "Get started",
+    "subtitle": "The quickest way from a fresh install to a first app that is live, backed up and monitored.",
+    "loadError": "Could not load the setup guide: {{message}}",
+    "retry": "Try again",
+    "rootOnly": "Only an administrator can change the setup guide. You can still follow the steps below."
   },
   "summary": {
-    "ready": "Готово к production на {{percent}}%",
-    "steps": "Выполнено шагов: {{done}} из {{total}}",
-    "nextUp": "Далее",
-    "allDoneTitle": "Все настроено",
-    "allDoneBody": "Все шаги выполнены или пропущены. Сбросьте руководство, чтобы пересмотреть свой выбор.",
-    "serverAddress": "Адрес этого сервера: {{address}}",
-    "essentialTitle": "Запустите первое приложение",
-    "essentialHelp": "Создайте приложение из git-ссылки или шаблона, затем откройте его в браузере."
+    "ready": "{{percent}}% ready for production",
+    "steps": "{{done}} of {{total}} steps done",
+    "nextUp": "Next up",
+    "allDoneTitle": "Everything is set up",
+    "allDoneBody": "Every step is done or skipped. Reset the guide to review your choices.",
+    "serverAddress": "This server's address: {{address}}",
+    "essentialTitle": "Ship your first app",
+    "essentialHelp": "Create an app from a git link or a template, then open it in your browser."
   },
   "actions": {
-    "skip": "Пропустить",
-    "undo": "Отменить",
-    "markDone": "Отметить выполненным",
-    "hide": "Скрыть пока",
-    "show": "Показать руководство",
-    "reset": "Сбросить",
-    "resetConfirmTitle": "Сбросить руководство по настройке?",
-    "resetConfirmBody": "Будут очищены все пропущенные и вручную отмеченные шаги, и руководство появится снова. Ваша конфигурация не изменится.",
-    "hidden": "Руководство скрыто. Вернуть его можно на этой странице.",
-    "saveError": "Не удалось обновить руководство: {{message}}"
+    "skip": "Skip",
+    "undo": "Undo",
+    "markDone": "Mark done",
+    "hide": "Hide for now",
+    "show": "Show the guide",
+    "reset": "Reset",
+    "resetConfirmTitle": "Reset the setup guide?",
+    "resetConfirmBody": "This clears every skipped and manually completed step and shows the guide again. Your configuration is not changed.",
+    "hidden": "The guide is hidden. You can bring it back from this page.",
+    "saveError": "Could not update the guide: {{message}}"
   },
   "meta": {
-    "adminStep": "Это настраивает администратор.",
-    "minutes": "Около {{count}} мин",
-    "optional": "Необязательно",
-    "progress": "{{done}} из {{total}}",
-    "blocked": "Сначала выполните «{{step}}»"
+    "adminStep": "An administrator sets this up.",
+    "minutes": "About {{count}} min",
+    "optional": "Optional",
+    "progress": "{{done}} of {{total}}",
+    "blocked": "Do \"{{step}}\" first"
   },
   "state": {
-    "todo": "К выполнению",
-    "in_progress": "В процессе",
-    "done": "Готово",
-    "skipped": "Пропущено",
-    "not_applicable": "Не требуется"
+    "todo": "To do",
+    "in_progress": "In progress",
+    "done": "Done",
+    "skipped": "Skipped",
+    "not_applicable": "Not needed"
   },
   "reason": {
-    "tls_terminated_upstream": "Ваш прокси завершает TLS, поэтому сертификатом здесь никто не управляет.",
-    "proxy_mode": "Работает через ваш обратный прокси.",
-    "unavailable": "Сейчас это не удалось проверить.",
-    "http_only": "URL панели использует обычный http. Переключите его на https.",
-    "no_alert_rule": "Канал есть, но правил оповещений нет. Создайте правило, чтобы канал использовался.",
-    "certificates_pending": "Ожидается выпуск сертификатов.",
-    "acme_disabled": "Автоматические сертификаты отключены.",
-    "marked_done": "Отмечено выполненным оператором.",
-    "access_incomplete": "Некоторые проверки ещё не пройдены"
+    "tls_terminated_upstream": "Your proxy terminates TLS, so no certificate is managed here.",
+    "proxy_mode": "Served through your reverse proxy.",
+    "unavailable": "This could not be checked right now.",
+    "http_only": "The dashboard URL uses plain http. Switch it to https.",
+    "no_alert_rule": "You have a channel but no alert rule. Create a rule so the channel gets used.",
+    "certificates_pending": "Waiting for certificates to be issued.",
+    "acme_disabled": "Automatic certificates are turned off.",
+    "marked_done": "Marked done by an operator.",
+    "access_incomplete": "Some checks are not passing yet"
   },
   "steps": {
     "access": {
-      "title": "Выберите способ доступа к серверу",
-      "what": "Выберите только IP сервера, свой домен с DNS-записями или туннель Cloudflare и добавьте недостающее.",
-      "why": "От этого выбора зависят адреса панели и новых приложений.",
-      "cta": "Настроить доступ"
+      "title": "Choose how this server is reached",
+      "what": "Pick server IP only, your own domain with DNS records, or a Cloudflare tunnel, then fix what is missing.",
+      "why": "Addresses for the dashboard and new apps follow from this choice.",
+      "cta": "Set up access"
     },
     "secure_admin": {
-      "title": "Защитите учетную запись администратора",
-      "what": "Добавьте второй уровень проверки входа для учетной записи, управляющей всеми деплоями: код из приложения-аутентификатора (двухфакторная проверка) или passkey (отпечаток, лицо или PIN устройства).",
-      "why": "Одного украденного пароля не должно хватать для доступа к вашим серверам.",
-      "cta": "Открыть безопасность"
+      "title": "Secure the admin account",
+      "what": "Add a second sign-in check to the account that controls every deployment: an authenticator app code (two-factor) or a passkey (fingerprint, face or device PIN).",
+      "why": "A stolen password alone should not be enough to reach your servers.",
+      "cta": "Open security"
     },
     "sign_in_recovery": {
-      "title": "Настройте способ вернуть доступ",
-      "what": "Подключите почту или подтверждайте новые входы с доверенного устройства, чтобы вернуться в систему при потере пароля.",
-      "why": "Если вы потеряете пароль или passkey, так можно вернуть доступ.",
-      "cta": "Открыть безопасность"
+      "title": "Set up a way back in",
+      "what": "Connect email, or approve new sign-ins from a device you already trust, so you can get back in if you lose your password.",
+      "why": "If you lose your password or passkey, this is how you get back in.",
+      "cta": "Open security"
     },
     "security_review": {
-      "title": "Проверьте настройки безопасности по умолчанию",
-      "what": "Посмотрите защиты, включенные по умолчанию, например защиту вебхуков от повторов и аудит чтения чувствительных данных. Измените те, что вам не подходят.",
-      "why": "Значения по умолчанию безопасны для большинства установок. Быстрая проверка гарантирует, что ничего не отключено случайно.",
-      "cta": "Проверить настройки"
+      "title": "Review your security defaults",
+      "what": "Look over the protections that are on by default, such as webhook replay protection and audit of sensitive reads. Change any that do not fit your setup.",
+      "why": "The defaults are safe for most installs. A quick review makes sure nothing is off by accident.",
+      "cta": "Review defaults"
     },
     "public_address": {
-      "title": "Задайте адрес панели и включите HTTPS",
-      "what": "Выберите веб-адрес, по которому вы открываете эту панель. Бесплатный вариант: https-адрес на основе IP этого сервера с настоящим сертификатом и без настройки DNS.",
-      "why": "После включения HTTPS вход по обычному HTTP перестает работать, поэтому сделайте это пораньше.",
-      "cta": "Включить HTTPS"
+      "title": "Set the dashboard address and turn on HTTPS",
+      "what": "Pick the web address you open this dashboard on. The free option is an https address built from this server's IP, with a real certificate and no DNS setup.",
+      "why": "Once HTTPS is on, signing in over plain HTTP stops working, so do this early.",
+      "cta": "Enable HTTPS"
     },
     "git_provider": {
-      "title": "Подключите git-источник или разверните образ",
-      "what": "Подключите GitHub, GitLab, Bitbucket или Gitea, чтобы push разворачивал ваше приложение. Если вы разворачиваете готовый образ контейнера, пропустите этот шаг.",
-      "why": "Подключенные репозитории дают автоматические деплои и историю деплоев, привязанную к коммитам.",
-      "cta": "Подключить git"
+      "title": "Connect a git source or deploy an image",
+      "what": "Link GitHub, GitLab, Bitbucket or Gitea so a push deploys your app. If you deploy a ready-made container image, skip this.",
+      "why": "Linked repositories give you automatic deploys and a deploy history tied to commits.",
+      "cta": "Connect git"
     },
     "connect_node": {
-      "title": "Подключить второй сервер",
-      "what": "Добавьте ещё одну машину, чтобы приложения и базы данных размещались на нескольких серверах.",
-      "why": "Распределение нагрузки не даёт одному сбою остановить всё.",
-      "cta": "Подключить сервер"
+      "title": "Connect a second server",
+      "what": "Join another machine so apps and databases can be placed across servers.",
+      "why": "Spreading work over more than one server keeps a single failure from taking everything down.",
+      "cta": "Connect a server"
     },
     "first_app": {
-      "title": "Разверните первое приложение",
-      "titleLive": "Ваше первое приложение работает",
-      "what": "Создайте приложение из репозитория, образа контейнера или шаблона. Платформа соберет его, запустит и выдаст ему https-адрес.",
-      "why": "Это показывает, что цикл сборки, деплоя и отката работает на этом сервере.",
-      "cta": "Создать приложение"
+      "title": "Deploy your first app",
+      "titleLive": "Your first app is running",
+      "what": "Create an app from a repository, a container image or a template. The platform builds it, starts it and gives it an https address.",
+      "why": "It shows the build, deploy and rollback loop works on this server.",
+      "cta": "Create an app"
     },
     "app_domain": {
-      "title": "Привяжите приложение к вашему домену",
-      "what": "Подключите к приложению собственное имя хоста и направьте его DNS-запись (запись у регистратора домена) на этот сервер.",
-      "why": "Пользователи заходят в приложение по имени, а не по IP-адресу и порту.",
-      "cta": "Добавить домен"
+      "title": "Put the app on your domain",
+      "what": "Attach your own hostname to the app and point its DNS record (the entry at your domain registrar) at this server.",
+      "why": "People reach the app by name, not by an IP address and port.",
+      "cta": "Add a domain"
     },
     "dns": {
-      "title": "Подключите DNS-провайдера или прокси",
-      "what": "Разрешите платформе менять DNS-записи через Cloudflare или Route 53 либо запустите ее за уже имеющимся обратным прокси.",
-      "why": "Больше не нужно копировать записи и сертификаты вручную.",
-      "cta": "Подключить DNS"
+      "title": "Connect a DNS provider or proxy",
+      "what": "Let the platform edit DNS records for you through Cloudflare or Route 53, or run it behind a reverse proxy you already have.",
+      "why": "No more copying records and certificates by hand.",
+      "cta": "Connect DNS"
     },
     "tls": {
-      "title": "Проверьте HTTPS-сертификат приложения",
-      "what": "Убедитесь, что каждый домен отдает сертификат, которому доверяют браузеры, и что он продлевается сам (TLS это шифрование, на котором работает https).",
-      "why": "Браузеры предупреждают о недействительных сертификатах, а тихий сбой продления выводит приложение из строя.",
-      "cta": "Проверить сертификаты"
+      "title": "Check the app's HTTPS certificate",
+      "what": "Confirm every domain serves a certificate browsers trust and that it renews on its own (TLS is the encryption behind https).",
+      "why": "Browsers warn on invalid certificates, and a silent renewal failure takes the app down.",
+      "cta": "Review certificates"
     },
     "backup_target": {
-      "title": "Добавьте место для резервных копий",
-      "what": "Отправляйте резервные копии в хранилище вне этого сервера. Подойдет любой S3-совместимый сервис, например AWS S3, Backblaze B2 или Cloudflare R2.",
-      "why": "Резервная копия на том же диске не переживет этот диск.",
-      "cta": "Добавить хранилище"
+      "title": "Add a backup target",
+      "what": "Send backups to storage that is not on this server. Any S3-compatible service works, such as AWS S3, Backblaze B2 or Cloudflare R2.",
+      "why": "A backup on the same disk does not survive the disk.",
+      "cta": "Add a target"
     },
     "first_backup": {
-      "title": "Сделайте первую резервную копию",
-      "what": "Сохраните копию собственной базы данных платформы, в которой лежат описания всех приложений, чтобы ее можно было восстановить.",
-      "why": "Если эта база данных потеряна, потеряны и описания всех приложений.",
-      "cta": "Создать резервную копию"
+      "title": "Take the first backup",
+      "what": "Save a copy of the platform's own database, which holds every app definition, so you can recover it.",
+      "why": "If that database is lost, so is every app definition.",
+      "cta": "Create a backup"
     },
     "verified_restore": {
-      "title": "Проверьте восстановление",
-      "what": "Запустите проверку резервной копии, чтобы убедиться, что ее можно восстановить.",
-      "why": "Непроверенная резервная копия это надежда, а не копия.",
-      "cta": "Проверить копию"
+      "title": "Verify a restore",
+      "what": "Run a verification on a backup to prove it can be restored.",
+      "why": "An untested backup is a hope, not a backup.",
+      "cta": "Verify a backup"
     },
     "notifications": {
-      "title": "Добавьте канал уведомлений и правило оповещения",
-      "what": "Отправляйте оповещения на почту, в Slack, Discord, Telegram или через вебхук, затем создайте правило оповещения, использующее этот канал.",
-      "why": "Вы узнаете о циклическом падении или истекающем сертификате раньше пользователей.",
-      "cta": "Добавить канал"
+      "title": "Add a notification channel and alert rule",
+      "what": "Send alerts to email, Slack, Discord, Telegram or a webhook, then create an alert rule that uses the channel.",
+      "why": "You hear about a crashloop or an expiring certificate before your users do.",
+      "cta": "Add a channel"
     },
     "teammate": {
-      "title": "Пригласите коллегу",
-      "what": "Дайте доступ второму человеку, чтобы платформа не зависела от одной учетной записи.",
-      "why": "Кто-то сможет вас подменить, когда вы недоступны. Для одиночной установки пропустите.",
-      "cta": "Пригласить"
+      "title": "Invite a teammate",
+      "what": "Give a second person access so the platform does not depend on one login.",
+      "why": "Someone else can step in when you are away. Skip this for a solo setup.",
+      "cta": "Invite someone"
     },
     "upgrades": {
-      "title": "Выберите политику обновлений",
-      "what": "Решите, как платформа обновляется: автоматически в заданное окно времени или только по вашей команде.",
-      "why": "Исправления безопасности приходят без неожиданного перезапуска посреди дня.",
-      "cta": "Выбрать политику"
+      "title": "Choose an upgrade policy",
+      "what": "Decide how the platform updates itself: automatically in a time window, or only when you say so.",
+      "why": "Security fixes reach you without a surprise restart in the middle of the day.",
+      "cta": "Choose a policy"
     },
     "first_database": {
-      "title": "Создайте первую базу данных",
-      "what": "Добавьте управляемую базу данных, к которой можно привязать приложения.",
-      "why": "Большинству приложений нужно хранить данные, а резервные копии уже встроены.",
-      "cta": "Создать базу данных"
+      "title": "Create your first database",
+      "what": "Add a managed database that your apps can link to.",
+      "why": "Most apps need somewhere to keep data, and backups come built in.",
+      "cta": "Create a database"
     },
     "connect_agent": {
-      "title": "Подключите ИИ-агента",
-      "what": "Выдайте ИИ-инструменту ограниченный токен, чтобы он читал этот сервер и помогал.",
-      "why": "Агент объясняет сбои и готовит изменения в заданных вами пределах.",
-      "cta": "Подключить агента"
+      "title": "Connect an AI agent",
+      "what": "Give your AI tool a scoped token so it can read and help with this server.",
+      "why": "Your agent can explain failures and prepare changes, within the limits you set.",
+      "cta": "Connect an agent"
     },
     "onboarding": {
-      "title": "Пройти знакомство",
-      "what": "Пройдите короткую настройку для вашей учётной записи.",
-      "why": "Она задаёт ваши предпочтения и показывает, что умеет этот сервер.",
-      "cta": "Открыть знакомство"
+      "title": "Complete onboarding",
+      "what": "Walk through the short setup made for your account.",
+      "why": "It sets your preferences and shows what this server can do.",
+      "cta": "Open onboarding"
     }
   },
   "chip": {
-    "label": "Настройка готова на {{percent}}%",
-    "firstApp": "Первое приложение: {{done}} из {{total}}",
-    "cta": "Продолжить настройку",
-    "open": "Открыть руководство по настройке",
-    "steps": "Выполнено шагов: {{done}} из {{total}}"
+    "label": "Setup {{percent}}% ready",
+    "firstApp": "First app: {{done}} of {{total}}",
+    "cta": "Continue setup",
+    "open": "Open the setup guide",
+    "steps": "{{done}} of {{total}} steps done"
   },
   "wizard": {
-    "continue": "Посмотрите в руководстве «Начало работы», что осталось до production"
+    "continue": "See what is left before production in the Get started guide"
   },
   "nav": {
-    "label": "Начало работы"
+    "label": "Get started"
   },
   "hint": {
-    "line": "Часть настройки: {{step}}.",
-    "cta": "Открыть руководство"
+    "line": "Part of setup: {{step}}.",
+    "cta": "Open the guide"
   },
   "sample": {
-    "cta": "Развернуть пример приложения",
-    "creating": "Развертывание...",
-    "created": "Пример приложения создан. Через мгновение оно заработает.",
-    "exists": "Имя демо-приложения уже занято.",
-    "error": "Не удалось развернуть пример приложения: {{message}}",
-    "open": "Открыть пример приложения"
+    "cta": "Deploy a sample app",
+    "creating": "Deploying...",
+    "created": "Sample app created. It will be live in a moment.",
+    "exists": "The sample app name is already taken.",
+    "error": "Could not deploy the sample app: {{message}}",
+    "open": "Open sample app"
   },
   "sampleTemplate": {
-    "title": "Развернуть пример приложения",
-    "description": "Запускает небольшой набор PDF-инструментов с настройками по умолчанию. Позже его можно удалить.",
-    "cta": "Развернуть пример",
-    "creating": "Развертывание...",
-    "open": "Открыть пример приложения",
-    "pick": "Выбрать другой шаблон",
-    "error": "Не удалось развернуть пример приложения: {{message}}",
-    "started": "Пример приложения запущен. Откройте его, чтобы увидеть адрес."
+    "title": "Deploy a sample app",
+    "description": "Starts a small PDF toolkit with default settings. You can remove it later.",
+    "cta": "Deploy sample app",
+    "creating": "Deploying...",
+    "open": "Open sample app",
+    "pick": "Pick another template",
+    "error": "Could not deploy the sample app: {{message}}",
+    "started": "Sample app is running. Open it to get its address."
   },
   "first": {
     "import": {
-      "title": "Другая платформа",
-      "description": "Перенесите приложения из Coolify, Dokku и других по шагам.",
-      "cta": "Импортировать"
+      "title": "Another platform",
+      "description": "Bring apps over from Coolify, Dokku and others, step by step.",
+      "cta": "Import apps"
     },
-    "title": "Разверните первое приложение",
-    "titleLive": "Ваше первое приложение работает",
-    "primary": "Выберите способ развертывания",
-    "subtitle": "Выберите путь. Каждый заканчивается работающим приложением и ссылкой, которую можно открыть.",
+    "title": "Deploy your first app",
+    "titleLive": "Your first app is running",
+    "primary": "Choose how to deploy",
+    "subtitle": "Pick a path. Each one ends with a running app and a link you can open.",
     "sample": {
-      "title": "Пример приложения",
-      "description": "Один клик. Запускает {{image}}, несколько мегабайт, с проверкой работоспособности по {{path}}.",
-      "cta": "Развернуть пример",
-      "creating": "Создание...",
-      "retry": "Повторить"
+      "title": "Sample app",
+      "description": "One click. Runs {{image}}, a few megabytes, with a health check on {{path}}.",
+      "cta": "Deploy sample app",
+      "creating": "Creating...",
+      "retry": "Try again"
     },
     "template": {
-      "title": "Из шаблона",
-      "description": "Выберите готовый сервис из каталога.",
-      "cta": "Открыть шаблоны"
+      "title": "From a template",
+      "description": "Pick a ready-made service from the catalog.",
+      "cta": "Browse templates"
     },
     "repo": {
-      "title": "Ваш репозиторий",
-      "description": "Сборка из репозитория. Имя приложения берется из репозитория, способ сборки определяется автоматически.",
-      "cta": "Развернуть репозиторий"
+      "title": "Your own repo",
+      "description": "Build from a repository. The app name comes from the repo and the build is detected.",
+      "cta": "Deploy a repo"
     },
     "more": {
-      "import": "Переезжаете с другой платформы? Импортируйте",
-      "git": "Подключите GitHub, чтобы разворачивать при каждом push"
+      "import": "Moving from another platform? Import it",
+      "git": "Connect GitHub to deploy on every push"
     },
     "url": {
-      "preview": "Если домен не задан, приложение получит адрес вида {{url}}.",
-      "previewLan": "Без домена откройте приложение в своей сети по адресу {{host}} и назначенному порту."
+      "preview": "With no domain set, the app gets an address like {{url}}.",
+      "previewLan": "With no domain set, open the app on your network at {{host}} and the port it is given."
     },
     "status": {
-      "liveDetail": "{{name}} прошло проверку работоспособности и принимает трафик.",
-      "noAddress": "Публичного адреса пока нет. Добавьте домен на вкладке «Домены» приложения, чтобы открыть его из интернета.",
-      "failed": "{{name}} неисправно",
-      "diagnosing": "Диагностика...",
-      "deploying": "Разворачивается {{name}}",
-      "deployingDetail": "{{status}}. Загрузка образа, запуск контейнера и ожидание проверки работоспособности.",
-      "expectedWait": "Это может занять до двух минут, пока выпускается сертификат.",
-      "slow": "Это занимает дольше обычного. Большие образы медленно загружаются при слабом соединении. Логи показывают, что происходит.",
-      "certNote": "Браузер может предупреждать о сертификате, пока HTTPS не включен.",
-      "retry": "Повторить деплой",
-      "openApp": "Открыть приложение",
-      "viewLogs": "Смотреть логи",
-      "viewDeployLog": "Открыть лог деплоя",
-      "goLive": "Добавить домен",
-      "done": "Перейти на панель"
+      "liveDetail": "{{name}} passed its health check and is serving traffic.",
+      "noAddress": "It has no public address yet. Add a domain on the app's Domains tab to reach it from the internet.",
+      "failed": "{{name}} is not healthy",
+      "diagnosing": "Diagnosing...",
+      "deploying": "Deploying {{name}}",
+      "deployingDetail": "{{status}}. Pulling the image, starting the container and waiting for the health check.",
+      "expectedWait": "This can take up to two minutes while the certificate is issued.",
+      "slow": "This is taking longer than usual. Large images are slow on a weak connection. The logs show what is happening.",
+      "certNote": "Your browser may warn about the certificate until HTTPS is on.",
+      "retry": "Retry deploy",
+      "openApp": "Open app",
+      "viewLogs": "View logs",
+      "viewDeployLog": "View deploy log",
+      "goLive": "Add a domain",
+      "done": "Go to the dashboard"
     },
-    "waysTitle": "Или разверните по-своему",
+    "waysTitle": "Or deploy your own way",
     "popular": {
-      "title": "Готово в один клик",
-      "all": "Все шаблоны"
+      "title": "Ready in one click",
+      "all": "All templates"
     }
   },
   "more": {
-    "title": "Подготовка к production",
-    "help": "Это делает сервер безопаснее для реальных пользователей. Ни один шаг не мешает первому деплою.",
-    "finished": "Выполненные шаги ({{count}})"
+    "title": "Get ready for production",
+    "help": "These make the server safer for real users. None of them blocks your first deploy.",
+    "finished": "Finished steps ({{count}})"
   },
   "nextRun": {
-    "title": "Следующие шаги для приложения",
-    "domain": "Добавить домен",
-    "backup": "Добавить хранилище резервных копий",
-    "alert": "Добавить правило оповещения"
+    "title": "Next steps for your app",
+    "domain": "Add a domain",
+    "backup": "Add a backup target",
+    "alert": "Add an alert rule"
   },
   "strip": {
-    "title": "Запустите первое приложение",
-    "live": "Ваше приложение работает",
-    "open": "Открыть",
-    "addDomain": "Добавить домен",
-    "continue": "Продолжить",
-    "deploy": "Развернуть пример",
-    "deploying": "Развертывание...",
-    "review": "Проверить",
-    "gitUrl": "Или разверните по Git URL",
-    "viewApp": "Открыть приложение",
+    "title": "Get your first app live",
+    "live": "Your app is live",
+    "open": "Open",
+    "addDomain": "Add domain",
+    "continue": "Continue",
+    "deploy": "Deploy sample app",
+    "deploying": "Deploying...",
+    "review": "Review",
+    "gitUrl": "Or deploy a Git URL",
+    "viewApp": "View app",
     "steps": {
       "server": {
-        "title": "Проверка сервера",
-        "todo": "Проверка...",
-        "done": "Все проверки пройдены",
-        "attention": "Нужно взглянуть",
-        "failed": "Проверка не пройдена",
-        "working": "Проверка...",
-        "error": "Проверка сервера не ответила",
-        "adminOnly": "Сервер проверяет администратор"
+        "title": "Check the server",
+        "todo": "Checking...",
+        "done": "All checks pass",
+        "attention": "Needs a look",
+        "failed": "A check failed",
+        "working": "Checking...",
+        "error": "The server check did not answer",
+        "adminOnly": "An admin checks the server"
       },
       "domain": {
-        "title": "Адрес",
-        "todo": "Используется сгенерированный адрес",
-        "done": "Домен задан",
-        "working": "Выпуск сертификата",
-        "failed": "Сертификат не выпущен",
-        "attention": "Нужно взглянуть"
+        "title": "Address",
+        "todo": "A generated address is used",
+        "done": "Domain set",
+        "working": "Issuing the certificate",
+        "failed": "Certificate failed",
+        "attention": "Needs a look"
       },
       "deploy": {
-        "title": "Деплой",
-        "todo": "Пример приложения или Git URL",
-        "working": "Запуск приложения",
-        "done": "Работает",
-        "failed": "Деплой не удался",
-        "attention": "Нужно взглянуть"
+        "title": "Deploy",
+        "todo": "Sample app or a Git URL",
+        "working": "Starting the app",
+        "done": "Running",
+        "failed": "Deploy failed",
+        "attention": "Needs a look"
       }
     }
   },
   "checklist": {
-    "title": "Следующие шаги",
-    "progress": "{{done}} из {{total}} выполнено",
+    "title": "Next steps",
+    "progress": "{{done}} of {{total}} done",
     "state": {
-      "done": "Готово",
-      "todo": "К выполнению",
-      "skipped": "Пропущено"
+      "done": "Done",
+      "todo": "To do",
+      "skipped": "Skipped"
     }
   },
   "project": {
-    "title": "Пример проекта",
-    "description": "Небольшое веб-приложение и связанная база Postgres в проекте Sample project.",
-    "create": "Создать пример проекта",
-    "finish": "Завершить пример проекта",
-    "creating": "Создание...",
-    "remove": "Удалить пример",
-    "linked": "База подключена как {{env}}",
-    "taken": "Не создано: {{names}} уже существует вне примера проекта.",
-    "createError": "Не удалось создать пример проекта: {{message}}",
-    "confirmTitle": "Удалить пример проекта?",
-    "confirmBody": "Будут безвозвратно удалены {{app}}, {{database}} и все данные этой базы.",
+    "title": "Sample project",
+    "description": "A small web app plus a linked Postgres database in a project named Sample project.",
+    "create": "Create sample project",
+    "finish": "Finish sample project",
+    "creating": "Creating...",
+    "remove": "Remove sample",
+    "linked": "Database linked as {{env}}",
+    "taken": "Not created: {{names}} already exists outside the sample project.",
+    "createError": "Could not create the sample project: {{message}}",
+    "confirmTitle": "Remove the sample project?",
+    "confirmBody": "This permanently deletes {{app}}, {{database}} and all data stored in that database. It cannot be undone.",
     "state": {
-      "live": "Работает",
-      "failed": "Ошибка",
-      "deploying": "Развертывание",
-      "created": "Создана"
+      "live": "Live",
+      "failed": "Failed",
+      "deploying": "Deploying",
+      "created": "Created"
     }
   },
   "quickstart": {
-    "title": "Первый деплой",
-    "progress": "{{done}} из {{total}}",
-    "dismiss": "Скрыть навсегда",
-    "skip": "Пропустить",
-    "unskip": "Вернуть",
-    "optional": "Необязательно",
-    "skippedCount_one": "{{count}} пропущен",
-    "skippedCount_few": "{{count}} пропущено",
-    "skippedCount_many": "{{count}} пропущено",
-    "skippedCount_other": "{{count}} пропущено",
+    "title": "First deploy",
+    "progress": "{{done}} of {{total}}",
+    "dismiss": "Hide for good",
+    "skip": "Skip",
+    "unskip": "Undo skip",
+    "optional": "Optional",
     "steps": {
-      "connect_source": "Подключите источник",
-      "first_deploy": "Разверните первое приложение",
-      "open_app": "Откройте приложение",
-      "connect_hub": "Подключите хаб"
+      "connect_source": "Connect a source",
+      "first_deploy": "Deploy your first app",
+      "open_app": "Open your app",
+      "connect_hub": "Connect a hub"
     },
     "cta": {
-      "connect_source": "Подключить",
-      "first_deploy": "Развернуть",
-      "open_app": "Открыть",
-      "connect_hub": "Подключить"
+      "connect_source": "Connect",
+      "first_deploy": "Deploy",
+      "open_app": "Open",
+      "connect_hub": "Connect"
     },
-    "showAgain": "Показать быстрый старт снова",
-    "shownAgain": "Быстрый старт снова на панели.",
-    "showAgainFailed": "Не удалось вернуть быстрый старт.",
-    "showAgainHint": "Вернуть на панель список первого деплоя."
+    "showAgain": "Show quickstart again",
+    "shownAgain": "Quickstart is back on your dashboard.",
+    "showAgainFailed": "Could not restore the quickstart.",
+    "showAgainHint": "Bring back the first-deploy checklist on the dashboard.",
+    "skippedCount_one": "{{count}} skipped",
+    "skippedCount_few": "{{count}} skipped",
+    "skippedCount_many": "{{count}} skipped",
+    "skippedCount_other": "{{count}} skipped"
   },
   "bubble": {
-    "show": "Показать прогресс настройки"
+    "show": "Show setup progress"
   }
 }

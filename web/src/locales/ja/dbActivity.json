@@ -1,65 +1,65 @@
 {
-  "title": "ライブアクティビティ",
-  "unsupported": "ライブアクティビティは Postgres、MySQL、MariaDB のみで利用できます。",
-  "noAccess": "セッションを表示するには、このデータベースへのクエリ権限が必要です。",
-  "error": "セッションを読み取れませんでした: {{message}}",
+  "title": "Live activity",
+  "unsupported": "Live activity is available for Postgres, MySQL and MariaDB only.",
+  "noAccess": "You need query access to this database to see its sessions.",
+  "error": "Could not read the sessions: {{message}}",
   "diagnosis": {
-    "blocked": "セッション {{pid}}（{{app}}、{{age}}）が他をブロックしています。後ろで待っているセッション: {{count}}。",
-    "idle_transaction": "セッション {{pid}}（{{app}}）は何もしないまま {{age}} の間トランザクションを開いています。",
-    "connections": "接続の {{percent}}% が使用中です。{{app}} が {{connections}} 件を保持しています。",
-    "unknown": "すべてのロック待ちを読み取れなかったため、ブロックの有無は不明です。"
+    "blocked": "Session {{pid}} ({{app}}, {{age}}) is blocking others. Sessions waiting behind it: {{count}}.",
+    "idle_transaction": "Session {{pid}} ({{app}}) has held a transaction open for {{age}} without doing work.",
+    "connections": "{{percent}}% of connections are in use. {{app}} holds {{connections}}.",
+    "unknown": "It is unknown whether anything is blocked, because not every lock wait could be read."
   },
-  "poolerHint": "コネクションプーラーを使うと接続数を減らせます。",
+  "poolerHint": "A connection pooler would reduce the number of connections.",
   "blindSpot": {
-    "row": "行ロック待ちを読み取れませんでした: {{cause}}。",
-    "metadata": "テーブルのメタデータロック待ちを読み取れませんでした: {{cause}}。"
+    "row": "Row lock waits were not read: {{cause}}.",
+    "metadata": "Table metadata lock waits were not read: {{cause}}."
   },
   "cause": {
-    "no_grant": "このログインには読み取り権限がありません",
-    "timeout": "クエリに時間がかかりすぎました",
-    "unsupported": "このサーバーでは公開されていません",
-    "disabled": "サーバーでロックの記録が無効になっています",
-    "failed": "クエリが失敗しました"
+    "no_grant": "this login has no right to read them",
+    "timeout": "the query took too long",
+    "unsupported": "this server does not publish them",
+    "disabled": "the server has lock reporting turned off",
+    "failed": "the query failed"
   },
-  "missingGrants": "不足している権限: {{grants}}",
-  "blocking": "ブロックの関係",
-  "sessions": "セッション",
-  "connections": "接続数: {{used}} / {{max}}",
-  "empty": "セッションはありません。",
-  "showMore": "さらに表示",
-  "truncated": "セッション一覧は設定した上限で打ち切られています。ブロックしているものが先に表示されます。",
-  "byApp": "アプリごとの接続数",
-  "unknownBlocker": "セッションのないブロック元（準備されたトランザクションなど）。",
-  "cancel": "キャンセル",
-  "end": "終了",
+  "missingGrants": "Missing rights: {{grants}}",
+  "blocking": "Who blocks whom",
+  "sessions": "Sessions",
+  "connections": "Connections: {{used}} of {{max}}",
+  "empty": "No sessions.",
+  "showMore": "Show more",
+  "truncated": "The session list is cut at the configured limit. Blockers are listed first.",
+  "byApp": "Connections by app",
+  "unknownBlocker": "A blocker with no session, such as a prepared transaction.",
+  "cancel": "Cancel",
+  "end": "End",
   "confirm": {
     "cancel": {
-      "title": "セッション {{pid}} の文をキャンセルしますか?",
-      "body": "{{app}} の実行中の文が停止します。接続は維持されます。"
+      "title": "Cancel the statement of session {{pid}}?",
+      "body": "The running statement of {{app}} stops. The connection stays open."
     },
     "end": {
-      "title": "セッション {{pid}} を終了しますか?",
-      "body": "{{app}} の接続が閉じられ、トランザクションはロールバックされます。大きなロールバックには長い時間がかかることがあります。"
+      "title": "End session {{pid}}?",
+      "body": "The connection of {{app}} closes and its transaction is rolled back. A large rollback can take a long time."
     }
   },
-  "blockingAgain": "{{app}} が再びブロックしています。",
-  "rollingBack": "ロールバック中",
+  "blockingAgain": "{{app}} is blocking again.",
+  "rollingBack": "Rolling back",
   "protected": {
-    "replication": "レプリケーション",
-    "backup": "Levelrail のバックアップ",
-    "maintenance": "メンテナンス",
+    "replication": "Replication",
+    "backup": "Levelrail backup",
+    "maintenance": "Maintenance",
     "levelrail": "Levelrail"
   },
-  "viewBackups": "バックアップを表示",
+  "viewBackups": "View backups",
   "timeouts": {
-    "set": "セッションのタイムアウトを設定",
-    "undo": "タイムアウトを元に戻す",
-    "title": "セッションのタイムアウトを変更",
-    "restart": "適用するとデータベースが再起動し、すべての接続が閉じられます。",
-    "apply": "適用して再起動",
-    "default": "既定値",
-    "change": "{{old}} から {{next}}",
-    "otherStaged": "ほかのパラメーター変更が保留中です。先に設定ページで適用または破棄してください。",
-    "optional": "{{name}} も {{value}} ms に設定します。マイグレーション、インデックス作成、レポートを含め、これより長いステートメントはすべてキャンセルされます。"
+    "set": "Set session timeouts",
+    "undo": "Undo timeouts",
+    "title": "Change session timeouts",
+    "restart": "Applying restarts the database and closes every connection.",
+    "apply": "Apply and restart",
+    "default": "default",
+    "change": "{{old}} to {{next}}",
+    "otherStaged": "Other parameter changes are waiting. Apply or discard them on the Settings page first.",
+    "optional": "Also set {{name}} to {{value}} ms. It cancels every longer statement, including migrations, index builds and reports."
   }
 }

@@ -1,39 +1,39 @@
 {
-  "title": "IPとポートの台帳",
-  "description": "使用中のアドレスとポート、その利用元。",
-  "inventory": "サーバー一覧",
-  "exportCsv": "CSVをエクスポート",
-  "rootOnly": "IPとポートの台帳はroot権限を持つ管理者のみ表示できます。",
-  "filter": "アドレス、サーバー、アプリ、ポートで絞り込み",
-  "conflicts_other": "{{count}}件の競合があります。",
-  "noConflicts": "競合はありません。",
-  "conflict": "競合",
-  "addresses": "アドレス",
-  "ports": "公開ポート",
-  "thisServer": "このサーバー",
+  "title": "IP and port register",
+  "description": "Which addresses and ports are in use, and by what.",
+  "inventory": "Server inventory",
+  "exportCsv": "Export CSV",
+  "rootOnly": "Only an admin with root access can see the IP and port register.",
+  "filter": "Filter by address, server, app or port",
+  "noConflicts": "No conflicts found.",
+  "conflict": "Conflict",
+  "addresses": "Addresses",
+  "ports": "Published ports",
+  "thisServer": "This server",
   "col": {
-    "address": "アドレス",
-    "scope": "範囲",
-    "source": "情報元",
-    "owner": "利用元",
-    "server": "サーバー",
-    "port": "ポート",
-    "app": "アプリ"
+    "address": "Address",
+    "scope": "Scope",
+    "source": "Known from",
+    "owner": "Used by",
+    "server": "Server",
+    "port": "Port",
+    "app": "App"
   },
   "scope": {
-    "public": "パブリック",
-    "private": "プライベート",
-    "shared": "共有 (100.64/10)",
-    "loopback": "ループバック",
-    "link_local": "リンクローカル",
-    "hostname": "ホスト名"
+    "public": "Public",
+    "private": "Private",
+    "shared": "Shared (100.64/10)",
+    "loopback": "Loopback",
+    "link_local": "Link local",
+    "hostname": "Hostname"
   },
   "source": {
-    "server": "サーバー",
-    "mesh": "メッシュ",
-    "gear": "ネットワーク機器",
-    "provisioned": "クラウドサーバー",
-    "interface": "ネットワークインターフェース"
+    "server": "Server",
+    "mesh": "Mesh",
+    "gear": "Network gear",
+    "provisioned": "Cloud server",
+    "interface": "Network interface"
   },
-  "conflictsOnly": "競合のみ"
+  "conflictsOnly": "Conflicts only",
+  "conflicts_other": "{{count}} conflicts found."
 }

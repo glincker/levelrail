@@ -1,11 +1,11 @@
 {
-  "title": "Unidad de copias",
-  "unset": "No hay carpeta configurada. Monta una unidad USB y define la carpeta de la unidad de copias en los ajustes.",
-  "ready": "La unidad está conectada con {{count}} copias.",
-  "unapproved": "Hay una unidad, pero aún no está aprobada.",
-  "absent": "No hay ninguna unidad montada.",
-  "lastSeen": "Vista por última vez {{when}}",
-  "sync": "Copiar ahora",
-  "requested": "Copia solicitada",
-  "approve": "Usar esta unidad"
+  "title": "Backup drive",
+  "unset": "No folder is set. Mount a USB drive and set the backup drive folder in settings.",
+  "ready": "Drive is there with {{count}} backups.",
+  "unapproved": "A drive is there but not approved yet.",
+  "absent": "No drive is mounted.",
+  "lastSeen": "Last seen {{when}}",
+  "sync": "Copy now",
+  "requested": "Copy requested",
+  "approve": "Use this drive"
 }

@@ -1,10 +1,10 @@
 {
   "action": {
-    "restart": "重启",
-    "move": "移至项目"
+    "restart": "Restart",
+    "move": "Move to project"
   },
-  "description": "每个数据库依次单独发送请求。无法执行此操作的会被跳过。",
-  "projectLabel": "项目",
-  "projectChoose": "选择项目",
-  "projectNone": "无项目"
+  "description": "Each database gets its own request, one at a time. Ones that cannot take this action are skipped.",
+  "projectLabel": "Project",
+  "projectChoose": "Choose a project",
+  "projectNone": "No project"
 }

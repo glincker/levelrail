@@ -1,40 +1,40 @@
 {
-  "title": "Ablaufkalender",
-  "save": "Speichern",
+  "title": "Expiry calendar",
+  "save": "Save",
   "feed": {
-    "heading": "Kalender-Feed",
-    "name": "Name des Feeds",
-    "namePlaceholder": "Arbeitskalender",
-    "scope": "Detailgrad",
+    "heading": "Calendar feed",
+    "name": "Feed name",
+    "namePlaceholder": "Work calendar",
+    "scope": "Feed detail",
     "scopes": {
-      "counts": "Nur Titel",
-      "names": "Mit Hostnamen"
+      "counts": "Titles only",
+      "names": "With hostnames"
     },
     "scopeHelp": {
-      "counts": "Termine zeigen nur die Zertifikatsart, keine Namen.",
-      "names": "Termine nennen jedes Zertifikat und seine Hosts."
+      "counts": "Events show the kind of certificate only, no names.",
+      "names": "Events name each certificate and list its hosts."
     },
-    "create": "Feed erstellen",
-    "shownOnce": "Adresse jetzt kopieren. Sie wird nur einmal angezeigt.",
-    "url": "Feed-Adresse",
-    "copy": "Kopieren",
-    "none": "Noch keine Feeds. Erstelle einen, um ihn in einer Kalender-App zu abonnieren.",
-    "lastUsed": "Genutzt {{when}}",
-    "confirmTitle": "Feed {{name}} widerrufen?",
-    "confirmBody": "Die Adresse funktioniert dann nicht mehr. Alle abonnierten Kalender werden ohne Hinweis nicht mehr aktualisiert.",
-    "neverUsed": "Noch nicht genutzt",
-    "revoke": "Feed {{name}} widerrufen"
+    "create": "Create feed",
+    "shownOnce": "Copy this address now. It is shown only once.",
+    "url": "Feed address",
+    "copy": "Copy",
+    "none": "No feeds yet. Create one to subscribe from a calendar app.",
+    "lastUsed": "Used {{when}}",
+    "confirmTitle": "Revoke feed {{name}}?",
+    "confirmBody": "Its address stops working. Every calendar subscribed to it stops updating, with no warning in the calendar.",
+    "neverUsed": "Not used yet",
+    "revoke": "Revoke feed {{name}}"
   },
   "alarms": {
-    "label": "Erinnerungen (Tage vor Ablauf)",
-    "help": "Kommagetrennt, zum Beispiel 14, 3."
+    "label": "Reminders (days before expiry)",
+    "help": "Comma separated, for example 14, 3."
   },
   "digest": {
-    "heading": "Wöchentliche Übersicht",
-    "enabled": "Wöchentliche Übersicht senden",
-    "channels": "Senden an",
-    "noChannels": "Keine aktiven Benachrichtigungskanäle. Lege einen unter Alarme an.",
-    "test": "Test-Übersicht senden",
-    "tested": "An {{sent}} Kanäle gesendet, {{failed}} fehlgeschlagen"
+    "heading": "Weekly digest",
+    "enabled": "Send a weekly digest",
+    "channels": "Send to",
+    "noChannels": "No enabled notification channels. Add one under Alerts.",
+    "test": "Send a test digest",
+    "tested": "Sent to {{sent}} channels, {{failed}} failed"
   }
 }

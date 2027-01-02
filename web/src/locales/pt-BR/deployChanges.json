@@ -1,83 +1,83 @@
 {
   "slow": {
-    "title": "Rotas mais lentas",
+    "title": "Slower routes",
     "state": {
-      "too_few_requests": "Há poucas requisições para comparar. Uma rota precisa de pelo menos {{value}} antes e depois.",
-      "waiting": "Ainda coletando requisições após o deploy.",
-      "unavailable": "Não há dados de requisições, então as rotas não foram comparadas."
+      "too_few_requests": "Too few requests to compare. A route needs at least {{value}} before and after.",
+      "waiting": "Still collecting requests after the deploy.",
+      "unavailable": "Request data is not available, so routes were not compared."
     },
-    "compared": "Rotas comparadas: {{value}}. Com poucas requisições: {{skipped}}.",
-    "noneFound": "Nenhuma rota comparada ficou mais lenta.",
-    "percent": "{{value}}% mais lenta",
-    "times": "De {{before}} ms para {{after}} ms.",
-    "requests": "Requisições: {{before}} antes, {{after}} depois."
+    "compared": "Routes compared: {{value}}. Too few requests: {{skipped}}.",
+    "noneFound": "No compared route got slower.",
+    "percent": "{{value}}% slower",
+    "times": "{{before}} ms to {{after}} ms.",
+    "requests": "Requests: {{before}} before, {{after}} after."
   },
   "api": {
-    "title": "Mudanças na API",
-    "notRead": "Nenhum documento de API foi lido para este deploy.",
-    "read": "Ler agora",
-    "reading": "Lendo",
+    "title": "API changes",
+    "notRead": "No API document was read for this deploy.",
+    "read": "Read it now",
+    "reading": "Reading",
     "side": {
-      "no_document": "O app não publica um documento de API.",
-      "unreachable": "Não foi possível acessar o app.",
-      "none": "Nada foi lido."
+      "no_document": "The app serves no API document.",
+      "unreachable": "The app could not be reached.",
+      "none": "Nothing was read."
     },
-    "breakingCount": "Incompatíveis: {{value}}",
-    "breaking": "Incompatível",
-    "noChanges": "O documento da API não mudou.",
-    "truncated": "O documento era grande demais para comparar por inteiro.",
+    "breakingCount": "Breaking: {{value}}",
+    "breaking": "Breaking",
+    "noChanges": "The API document did not change.",
+    "truncated": "The document was too large to compare in full.",
     "kind": {
-      "endpoint_removed": "Endpoint removido",
-      "endpoint_added": "Endpoint adicionado",
-      "required_added": "Entrada obrigatória adicionada",
-      "required_removed": "Entrada obrigatória removida",
-      "response_removed": "Resposta removida",
-      "response_added": "Resposta adicionada"
+      "endpoint_removed": "Endpoint removed",
+      "endpoint_added": "Endpoint added",
+      "required_added": "Required input added",
+      "required_removed": "Required input removed",
+      "response_removed": "Response removed",
+      "response_added": "Response added"
     },
-    "download": "Baixar documento da API",
-    "downloading": "Baixando"
+    "download": "Download API document",
+    "downloading": "Downloading"
   },
   "page": {
-    "title": "Verificação da página inicial",
-    "run": "Verificar agora",
-    "running": "Verificando",
+    "title": "Start page check",
+    "run": "Check now",
+    "running": "Checking",
     "state": {
-      "none": "Este deploy ainda não tem verificação de página.",
-      "not_html": "A página inicial não é uma página HTML.",
-      "unreachable": "Não foi possível acessar a página inicial."
+      "none": "This deploy has no page check yet.",
+      "not_html": "The start page is not an HTML page.",
+      "unreachable": "The start page could not be reached."
     },
-    "insecure": "Endereços http inseguros em uma página https: {{value}}",
-    "size": "Página e seus próprios arquivos: {{total}} sem compressão, sendo HTML {{html}}.",
-    "partial": "Nem todos os arquivos foram medidos. Externos: {{external}}, ignorados: {{skipped}}.",
-    "files": "Arquivos carregados: {{value}}",
-    "notMeasured": "não medido"
+    "insecure": "Insecure http addresses on an https page: {{value}}",
+    "size": "Page and its own files: {{total}} uncompressed, of which HTML {{html}}.",
+    "partial": "Not all files were measured. External: {{external}}, skipped: {{skipped}}.",
+    "files": "Files loaded: {{value}}",
+    "notMeasured": "not measured"
   },
   "impact": {
-    "title": "Impacto do deploy",
-    "rollback": "Reverter",
+    "title": "Deploy impact",
+    "rollback": "Roll back",
     "verdict": {
-      "worse": "Piorou após este deploy:",
-      "ok": "Nenhuma piora clara.",
-      "not_enough_data": "Dados insuficientes para avaliar este deploy."
+      "worse": "Worse after this deploy:",
+      "ok": "No clear change for the worse.",
+      "not_enough_data": "Not enough data to judge this deploy."
     },
     "reason": {
-      "errors": "erros",
-      "latency": "latência",
+      "errors": "errors",
+      "latency": "latency",
       "cpu": "CPU",
-      "memory": "memória"
+      "memory": "memory"
     },
-    "measure": "Medida",
-    "before": "Antes",
-    "after": "Depois",
+    "measure": "Measure",
+    "before": "Before",
+    "after": "After",
     "metric": {
-      "requests": "Requisições",
-      "errors": "Taxa de 5xx",
-      "p95": "Latência p95",
+      "requests": "Requests",
+      "errors": "5xx rate",
+      "p95": "p95 latency",
       "cpu": "CPU",
-      "memory": "Memória"
+      "memory": "Memory"
     },
-    "window": "Compara {{value}} minutos antes e depois do deploy.",
-    "filling": "Ainda coletando dados após o deploy.",
-    "notMeasured": "não medido"
+    "window": "Compares {{value}} minutes before and after the deploy.",
+    "filling": "Still collecting data after the deploy.",
+    "notMeasured": "not measured"
   }
 }

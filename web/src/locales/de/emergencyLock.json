@@ -1,51 +1,51 @@
 {
   "banner": {
-    "title": "Der Notfall-Lock ist aktiv. Deploys sind eingefroren.",
-    "action": "Prüfen und entsperren"
+    "title": "Emergency lock is on. Deploys are frozen.",
+    "action": "Review and unlock"
   },
-  "lockedBy": "Gesperrt von {{who}} am {{at}}.",
-  "reason": "Grund: {{reason}}",
-  "unknownActor": "einem Administrator",
+  "lockedBy": "Locked by {{who}} on {{at}}.",
+  "reason": "Reason: {{reason}}",
+  "unknownActor": "an administrator",
   "card": {
-    "title": "Notfall-Lock",
-    "description": "Friert Deploys ein und beendet sofort alle anderen Sitzungen und Benutzer-Tokens, zum Beispiel nach einem geleakten Zugang. Rollbacks und Neustarts bei Gesundheitsprüfungen laufen weiter.",
-    "stateOff": "Nicht gesperrt.",
-    "lock": "Diese Instanz sperren",
-    "unlock": "Sperre aufheben",
-    "docs": "Leitfaden für den Notfallzugang",
-    "loadError": "Der Sperrstatus konnte nicht gelesen werden.",
-    "resultOk": "Gesperrt. {{sessions}} andere Sitzungen und {{tokens}} Tokens beendet. {{kept}} interne Tokens behalten.",
-    "resultPartial": "Gesperrt, aber nicht alles wurde beendet: {{sessionFailures}} Sitzungen und {{tokenFailures}} Tokens konnten nicht entfernt werden. Deploys sind eingefroren. Widerrufen Sie den Rest von Hand und prüfen Sie das Audit-Log.",
-    "unlockedNote": "Sperre aufgehoben. Vom Lock beendete Sitzungen und Tokens bleiben widerrufen. Während der Sperre abgelehnte Pushes werden nicht nachgeholt, pushen Sie erneut. Vor der Sperre eingereihte Deploys laufen jetzt."
+    "title": "Emergency lock",
+    "description": "Freeze deploys and end every other session and user token at once, for example after a leaked credential. Rollbacks and health restarts keep working.",
+    "stateOff": "Not locked.",
+    "lock": "Lock this instance",
+    "unlock": "Lift the lock",
+    "docs": "Emergency access guide",
+    "loadError": "Could not read the lock state.",
+    "resultOk": "Locked. Ended {{sessions}} other sessions and {{tokens}} tokens. Kept {{kept}} internal tokens.",
+    "resultPartial": "Locked, but not everything ended: {{sessionFailures}} session removals and {{tokenFailures}} token revocations failed. Deploys are frozen. Revoke the rest by hand and check the audit log.",
+    "unlockedNote": "Lock lifted. Sessions and tokens the lock ended stay revoked. Pushes refused during the lock are not replayed, so push again. Deploys queued before the lock run now."
   },
   "dialog": {
-    "reasonLabel": "Grund",
-    "reasonHint": "Wird im Audit-Log gespeichert. Bis zu {{max}} Zeichen.",
-    "reasonPlaceholder": "Geleakter Deploy-Token gemeldet",
+    "reasonLabel": "Reason",
+    "reasonHint": "Recorded in the audit log. Up to {{max}} characters.",
+    "reasonPlaceholder": "Leaked deploy token reported",
     "lock": {
-      "title": "Diese Instanz sperren?",
-      "description": "Nutzen Sie dies bei Verdacht auf einen geleakten Zugang oder einen Eindringling. Es wirkt sofort.",
-      "confirm": "Jetzt sperren",
-      "pending": "Sperre wird gesetzt...",
-      "stepUp": "Bestätigen Sie, dass Sie es sind, um diese Instanz zu sperren.",
+      "title": "Lock this instance?",
+      "description": "Use this when you suspect a leaked credential or an intruder. It takes effect at once.",
+      "confirm": "Lock now",
+      "pending": "Locking...",
+      "stepUp": "Confirm it is you to lock this instance.",
       "effects": {
-        "deploys": "Deploys frieren ein: neue Deploys, Image-Updates, Stack- und IaC-Anwendungen und Push-Webhooks werden bis zur Entsperrung abgelehnt.",
-        "keeps": "Rollbacks und Neustarts bei Gesundheitsprüfungen laufen weiter.",
-        "sessions": "Alle anderen Sitzungen werden abgemeldet.",
-        "tokens": "Jeder Benutzer- und CI-Token endet. Die kurzlebigen Tokens der Control Plane selbst bleiben.",
-        "actor": "Diese Sitzung bleibt angemeldet."
+        "deploys": "Deploys freeze: new deploys, image updates, stack and IaC applies and push webhooks are refused until you unlock.",
+        "keeps": "Rollbacks and health restarts keep working.",
+        "sessions": "Every other session signs out.",
+        "tokens": "Every user token and CI token ends. The control plane's own short-lived tokens stay.",
+        "actor": "This session stays signed in."
       }
     },
     "unlock": {
-      "title": "Notfall-Lock aufheben?",
-      "description": "Deploys funktionieren nach der Bestätigung wieder.",
-      "confirm": "Jetzt entsperren",
-      "pending": "Wird entsperrt...",
-      "stepUp": "Bestätigen Sie, dass Sie es sind, um die Sperre aufzuheben.",
+      "title": "Lift the emergency lock?",
+      "description": "Deploys work again once you confirm.",
+      "confirm": "Unlock now",
+      "pending": "Unlocking...",
+      "stepUp": "Confirm it is you to lift the lock.",
       "effects": {
-        "deploys": "Deploys funktionieren wieder. Vor der Sperre eingereihte Deploys laufen jetzt.",
-        "revoked": "Vom Lock beendete Sitzungen und Tokens bleiben widerrufen.",
-        "pushes": "Während der Sperre abgelehnte Pushes werden nicht nachgeholt. Pushen Sie erneut."
+        "deploys": "Deploys work again. Deploys queued before the lock run now.",
+        "revoked": "Sessions and tokens the lock ended stay revoked.",
+        "pushes": "Pushes refused during the lock are not replayed. Push again."
       }
     }
   }

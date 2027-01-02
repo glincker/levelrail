@@ -1,14 +1,14 @@
 {
-  "server": "服务器",
-  "running": "运行中 {{running}}/{{desired}}",
-  "short": "{{desired}} 个副本中只有 {{running}} 个在运行。原因：{{reason}}",
-  "shortNoReason": "{{desired}} 个副本中只有 {{running}} 个在运行。服务器尚未报告原因。",
-  "allOnOne": "全部 {{n}} 个副本运行在同一台服务器上。该服务器一旦宕机，应用也会随之停止。",
+  "server": "Server",
+  "running": "{{running}} of {{desired}} running",
+  "short": "Only {{running}} of {{desired}} copies are running. Reason: {{reason}}",
+  "shortNoReason": "Only {{running}} of {{desired}} copies are running. The server has not reported why yet.",
+  "allOnOne": "All {{n}} copies run on one server. If that server goes down, the app goes down with it.",
   "lbReason": {
-    "UpstreamsDegraded": "部分副本不在池中",
-    "ServingPreviousRelease": "正在提供上一个版本",
-    "NoUpstreams": "没有可访问的运行中副本",
-    "Pending": "尚未检查"
+    "UpstreamsDegraded": "Some copies are not in the pool",
+    "ServingPreviousRelease": "Serving the previous release",
+    "NoUpstreams": "No running copy is reachable",
+    "Pending": "Not checked yet"
   },
-  "placementLink": "查看服务器"
+  "placementLink": "Check your servers"
 }

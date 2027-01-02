@@ -1,40 +1,40 @@
 {
-  "title": "Registre des IP et des ports",
-  "description": "Quelles adresses et quels ports sont utilisés, et par quoi.",
-  "inventory": "Inventaire des serveurs",
-  "exportCsv": "Exporter en CSV",
-  "rootOnly": "Seul un administrateur avec accès root peut voir le registre des IP et des ports.",
-  "filter": "Filtrer par adresse, serveur, application ou port",
-  "conflicts_one": "{{count}} conflit trouvé.",
-  "conflicts_other": "{{count}} conflits trouvés.",
-  "noConflicts": "Aucun conflit trouvé.",
-  "conflict": "Conflit",
-  "addresses": "Adresses",
-  "ports": "Ports publiés",
-  "thisServer": "Ce serveur",
+  "title": "IP and port register",
+  "description": "Which addresses and ports are in use, and by what.",
+  "inventory": "Server inventory",
+  "exportCsv": "Export CSV",
+  "rootOnly": "Only an admin with root access can see the IP and port register.",
+  "filter": "Filter by address, server, app or port",
+  "noConflicts": "No conflicts found.",
+  "conflict": "Conflict",
+  "addresses": "Addresses",
+  "ports": "Published ports",
+  "thisServer": "This server",
   "col": {
-    "address": "Adresse",
-    "scope": "Portée",
-    "source": "Source",
-    "owner": "Utilisée par",
-    "server": "Serveur",
+    "address": "Address",
+    "scope": "Scope",
+    "source": "Known from",
+    "owner": "Used by",
+    "server": "Server",
     "port": "Port",
-    "app": "Application"
+    "app": "App"
   },
   "scope": {
-    "public": "Publique",
-    "private": "Privée",
-    "shared": "Partagée (100.64/10)",
-    "loopback": "Boucle locale",
-    "link_local": "Lien local",
-    "hostname": "Nom d'hôte"
+    "public": "Public",
+    "private": "Private",
+    "shared": "Shared (100.64/10)",
+    "loopback": "Loopback",
+    "link_local": "Link local",
+    "hostname": "Hostname"
   },
   "source": {
-    "server": "Serveur",
-    "mesh": "Réseau maillé",
-    "gear": "Équipement réseau",
-    "provisioned": "Serveur cloud",
-    "interface": "Interface réseau"
+    "server": "Server",
+    "mesh": "Mesh",
+    "gear": "Network gear",
+    "provisioned": "Cloud server",
+    "interface": "Network interface"
   },
-  "conflictsOnly": "Conflits uniquement"
+  "conflictsOnly": "Conflicts only",
+  "conflicts_one": "{{count}} conflict found.",
+  "conflicts_other": "{{count}} conflicts found."
 }

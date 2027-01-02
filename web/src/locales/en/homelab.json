@@ -140,10 +140,6 @@
     "protected": "{{protected}} of {{total}} protected",
     "last": "Last backup",
     "empty": "Nothing to back up yet.",
-    "more_one": "+{{count}} more",
-    "more_other": "+{{count}} more",
-    "protect_one": "Protect {{count}}",
-    "protect_other": "Protect {{count}}",
     "state": {
       "verified": "Restore tested",
       "unverified": "Restore not tested",
@@ -164,7 +160,11 @@
       "failingNas": "Add second target",
       "neverRan": "Run backups",
       "sameDisk": "Add another target"
-    }
+    },
+    "more_one": "+{{count}} more",
+    "more_other": "+{{count}} more",
+    "protect_one": "Protect {{count}}",
+    "protect_other": "Protect {{count}}"
   },
   "noDevices": "No network devices yet.",
   "unknown": "Not checked yet",

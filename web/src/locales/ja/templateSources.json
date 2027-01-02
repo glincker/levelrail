@@ -1,88 +1,88 @@
 {
-  "title": "テンプレートソース",
-  "description": "自分のテンプレートを含む Git リポジトリを追加し、変更点を確認して 1 つずつ承認します。",
+  "title": "Template sources",
+  "description": "Add Git repositories of your own templates, see what changed and approve each one.",
   "permission": {
-    "title": "管理者権限が必要です",
-    "description": "テンプレートソースを管理できるのは管理者だけです。"
+    "title": "Admin access needed",
+    "description": "Only an admin can manage template sources."
   },
-  "loadError": "テンプレートソースを読み込めませんでした",
-  "retry": "再試行",
-  "cancel": "キャンセル",
-  "close": "閉じる",
-  "keyFrom": "{{app}} のデプロイキー",
+  "loadError": "Could not load template sources",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "close": "Close",
+  "keyFrom": "Deploy key from {{app}}",
   "off": {
-    "title": "テンプレートソースはオフです",
-    "description": "オンにするとテンプレートのリポジトリを追加できます。承認するまで何もインストールできません。",
-    "action": "オンにする",
-    "confirmTitle": "外部のテンプレートリポジトリを許可しますか?",
-    "confirmDescription": "管理者が公開ホスト上の Git リポジトリを追加できるようになります。各テンプレートは検証され、インストール前に承認が必要です。",
-    "done": "テンプレートソースをオンにしました"
+    "title": "Template sources are off",
+    "description": "Turn them on to add repositories of templates. Nothing can be installed until you approve it.",
+    "action": "Turn on",
+    "confirmTitle": "Allow outside template repositories?",
+    "confirmDescription": "Admins will be able to add Git repositories on public hosts. Every template is validated and needs your approval before it can be installed.",
+    "done": "Template sources are on"
   },
   "empty": {
-    "title": "テンプレートソースはまだありません",
-    "description": "Git リポジトリを追加して同期し、信頼できるテンプレートを承認してください。"
+    "title": "No template sources yet",
+    "description": "Add a Git repository, sync it, then approve the templates you trust."
   },
   "add": {
-    "open": "ソースを追加",
-    "title": "テンプレートソースを追加",
-    "description": "リポジトリは今保存され、同期したときにだけダウンロードされます。",
-    "url": "リポジトリのアドレス",
-    "urlHint": "公開ホスト上の HTTPS または SSH。パスワードやトークンを含めないでください。",
-    "name": "名前",
-    "nameHint": "小文字の英字、数字、ハイフン。テンプレートは「名前/テンプレート」と表示されます。",
-    "ref": "ブランチ",
-    "refHint": "空欄にするとデフォルトブランチを使います。",
-    "keyApp": "デプロイキーを持つアプリ",
-    "keyAppHint": "SSH リポジトリでは、このアプリに保存されたデプロイキーを使います。",
-    "footer": "次のステップ: 同期",
-    "submit": "ソースを追加",
-    "done": "{{name}} を追加しました。同期するとテンプレートが読み込まれます。"
+    "open": "Add source",
+    "title": "Add a template source",
+    "description": "The repository is saved now and downloaded only when you sync it.",
+    "url": "Repository address",
+    "urlHint": "HTTPS or SSH, on a public host. Do not put a password or token in it.",
+    "name": "Name",
+    "nameHint": "Lowercase letters, digits and dashes. Templates appear as name/template.",
+    "ref": "Branch",
+    "refHint": "Leave empty for the default branch.",
+    "keyApp": "App with the deploy key",
+    "keyAppHint": "SSH repositories reuse the deploy key stored on this app.",
+    "footer": "Next step: sync",
+    "submit": "Add source",
+    "done": "Added {{name}}. Sync it to load its templates."
   },
   "status": {
-    "ok": "同期済み",
-    "partial": "一部同期済み",
-    "error": "同期に失敗",
-    "pending": "未同期"
+    "ok": "Synced",
+    "partial": "Partly synced",
+    "error": "Sync failed",
+    "pending": "Not synced"
   },
   "sync": {
-    "action": "同期",
-    "last": "最終同期:",
-    "never": "まだ同期していません。同期するとテンプレートが読み込まれます。",
-    "added": "新規:",
-    "changed": "変更あり、要確認:",
-    "removed": "削除:",
-    "skipped": "スキップ:",
-    "noChanges": "前回の同期から変更はありません。"
+    "action": "Sync",
+    "last": "Synced",
+    "never": "Never synced. Sync to load its templates.",
+    "added": "New:",
+    "changed": "Changed, needs review:",
+    "removed": "Removed:",
+    "skipped": "Skipped:",
+    "noChanges": "No changes since the last sync."
   },
   "remove": {
-    "action": "{{name}} を削除",
-    "title": "{{name}} を削除しますか?",
-    "description": "テンプレートと承認が削除されます。すでにインストールしたアプリは動作し続けます。",
-    "confirm": "ソースを削除",
-    "done": "{{name}} を削除しました"
+    "action": "Remove {{name}}",
+    "title": "Remove {{name}}?",
+    "description": "Its templates and approvals are removed. Apps you already installed from it keep running.",
+    "confirm": "Remove source",
+    "done": "Removed {{name}}"
   },
   "entries": {
-    "label": "{{name}} のテンプレート",
-    "none": "このリポジトリに有効なテンプレートは見つかりませんでした。",
-    "approved": "承認済み",
-    "needsReview": "要確認",
-    "review": "確認",
-    "view": "表示",
-    "reviewName": "{{name}} を確認",
-    "more": "さらに表示 (残り {{left}} 件)"
+    "label": "Templates from {{name}}",
+    "none": "No valid templates were found in this repository.",
+    "approved": "Approved",
+    "needsReview": "Needs review",
+    "review": "Review",
+    "view": "View",
+    "reviewName": "Review {{name}}",
+    "more": "Show more ({{left}} left)"
   },
   "review": {
-    "title": "{{name}} を確認",
-    "description": "これらのファイルは外部リポジトリのものです。承認する前に、何を実行するかを確認してください。",
-    "hash": "コンテンツハッシュ",
-    "exact": "ファイルは元の内容のまま表示されています。",
-    "flagged": "直接書き込まれた次の値はシークレットの可能性があります。承認する前に確認してください。",
-    "flagLine": "{{file}}、{{line}} 行目:",
-    "already": "このバージョンは承認済みです。",
-    "approve": "このバージョンを承認",
-    "reload": "再読み込み",
-    "done": "{{name}} を承認しました",
-    "manifestFile": "マニフェスト (template.yaml)",
-    "composeFile": "サービス (compose.yaml)"
+    "title": "Review {{name}}",
+    "description": "These files come from an outside repository. Read what they run before you approve.",
+    "hash": "Content hash",
+    "exact": "The files are shown exactly as they are.",
+    "flagged": "These hard-coded values look like secrets. Check them before you approve.",
+    "flagLine": "{{file}}, line {{line}}:",
+    "already": "This version is approved.",
+    "approve": "Approve this version",
+    "reload": "Load again",
+    "done": "Approved {{name}}",
+    "manifestFile": "Manifest (template.yaml)",
+    "composeFile": "Services (compose.yaml)"
   }
 }

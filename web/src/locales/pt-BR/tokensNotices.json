@@ -1,12 +1,11 @@
 {
-  "title_one": "{{count}} token precisa de atenção",
-  "title_many": "{{count}} tokens precisam de atenção",
-  "title_other": "{{count}} tokens precisam de atenção",
-  "expiring": "{{count}} expirando em até 14 dias",
-  "longLivedRoot": "{{count}} root sem expiração",
-  "unusedIntro": "Sem uso há {{days}} dias ou mais:",
-  "neverUsed": "nunca usado",
-  "lastUsed": "último uso",
-  "revoke": "Revogar",
-  "revokeLabel": "Revogar {{name}}"
+  "expiring": "{{count}} expiring within 14 days",
+  "longLivedRoot": "{{count}} root without expiry",
+  "unusedIntro": "Unused for {{days}} days or more:",
+  "neverUsed": "never used",
+  "lastUsed": "last used",
+  "revoke": "Revoke",
+  "revokeLabel": "Revoke {{name}}",
+  "title_one": "{{count}} token needs attention",
+  "title_other": "{{count}} tokens need attention"
 }

@@ -1,13 +1,13 @@
 {
-  "title": "Formulareinsendungen",
-  "description": "Neueste Einträge aus allen Sites, ohne Spam.",
-  "retry": "Erneut versuchen",
-  "checking_one": "{{count}} Abfrage läuft noch.",
-  "checking_other": "{{count}} Abfragen laufen noch.",
-  "failedReads_one": "{{count}} Abfrage ist fehlgeschlagen.",
-  "failedReads_other": "{{count}} Abfragen sind fehlgeschlagen.",
-  "emptyTitle": "Noch keine Einsendungen",
-  "emptyDescription": "Einträge aus Kontaktformularen erscheinen hier.",
-  "deniedTitle": "Keine Berechtigung, Einträge zu lesen",
-  "deniedDescription": "Zum Lesen der Einsendungen ist das Recht für sensible Daten nötig."
+  "title": "Form submissions",
+  "description": "Newest entries from every site, spam left out.",
+  "retry": "Retry",
+  "emptyTitle": "No submissions yet",
+  "emptyDescription": "Contact form entries show up here.",
+  "deniedTitle": "No permission to read entries",
+  "deniedDescription": "Reading submissions needs permission for sensitive data.",
+  "checking_one": "Still checking {{count}} app.",
+  "checking_other": "Still checking {{count}} apps.",
+  "failedReads_one": "{{count}} read failed.",
+  "failedReads_other": "{{count}} reads failed."
 }

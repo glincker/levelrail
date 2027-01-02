@@ -1,18 +1,18 @@
 {
   "action": {
-    "set-memory": "Задать память",
-    "set-cpu": "Задать CPU",
-    "set-env": "Задать переменную среды"
+    "set-memory": "Set memory",
+    "set-cpu": "Set CPU",
+    "set-env": "Set env var"
   },
   "value": {
-    "set-memory": "Память (512Mi или 2Gi)",
-    "set-cpu": "Ядра CPU (0.5)",
+    "set-memory": "Memory (512Mi or 2Gi)",
+    "set-cpu": "CPU cores (0.5)",
     "set-env": "KEY=VALUE"
   },
   "hint": {
-    "set-memory": "Задает лимит памяти для каждого выбранного приложения. Повышение проверяется по квоте, а в обзоре видны старое и новое значение для каждого приложения.",
-    "set-cpu": "Задает лимит CPU в ядрах для каждого выбранного приложения. Повышение проверяется по квоте, а в обзоре видны старое и новое значение для каждого приложения.",
-    "set-env": "Задает одну переменную среды для каждого выбранного приложения. Приложения, где имя берется из ссылки на секрет, vault или базу данных, пропускаются."
+    "set-memory": "Sets the memory limit on every selected app. A raise is checked against quota, and the review shows each app's old and new value.",
+    "set-cpu": "Sets the CPU limit in cores on every selected app. A raise is checked against quota, and the review shows each app's old and new value.",
+    "set-env": "Sets one environment variable on every selected app. Apps where the name comes from a secret, vault or database reference are skipped."
   },
-  "change": "с {{before}} на {{after}}"
+  "change": "{{before}} to {{after}}"
 }

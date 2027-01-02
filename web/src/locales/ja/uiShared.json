@@ -1,291 +1,291 @@
 {
   "saveStatus": {
-    "saving": "保存中",
-    "saved": "保存しました",
-    "error": "保存できませんでした"
+    "saving": "Saving",
+    "saved": "Saved",
+    "error": "Could not save"
   },
   "breadcrumb": {
-    "label": "パンくずリスト"
+    "label": "Breadcrumb"
   },
   "pagination": {
-    "label": "ページネーション",
-    "status": "{{count}} ページ中 {{page}} ページ目",
-    "previous": "前のページ",
-    "next": "次のページ"
+    "label": "Pagination",
+    "status": "Page {{page}} of {{count}}",
+    "previous": "Previous page",
+    "next": "Next page"
   },
   "stepper": {
-    "decrease": "減らす",
-    "increase": "増やす"
+    "decrease": "Decrease",
+    "increase": "Increase"
   },
   "chip": {
-    "remove": "{{label}} を削除"
+    "remove": "Remove {{label}}"
   },
   "timeRangeControls": {
-    "label": "時間範囲",
-    "refresh": "更新"
+    "label": "Time range",
+    "refresh": "Refresh"
   },
   "logToolbar": {
     "strip": {
-      "label": "この行内のエラーと警告",
-      "bar": "{{from}} 行目から {{to}} 行目: エラー {{errors}}、警告 {{warnings}}。移動します。",
-      "errors": "エラー {{n}}",
-      "warnings": "警告 {{n}}"
+      "label": "Errors and warnings in these lines",
+      "bar": "Lines {{from}} to {{to}}: errors {{errors}}, warnings {{warnings}}. Jump there.",
+      "errors": "Errors {{n}}",
+      "warnings": "Warnings {{n}}"
     },
-    "level": "ログレベル",
+    "level": "Log level",
     "levels": {
-      "all": "すべて",
-      "errors": "エラー",
-      "warnings": "警告",
-      "info": "情報",
-      "debug": "デバッグ"
+      "all": "All",
+      "errors": "Errors",
+      "warnings": "Warnings",
+      "info": "Info",
+      "debug": "Debug"
     },
-    "filterPlaceholder": "行を絞り込み、-語で除外",
-    "filterLabel": "ログの行を絞り込み",
-    "jumpToError": "最初のエラーへ移動",
-    "copy": "コピー",
-    "copied": "コピーしました",
-    "copiedAnnounce": "クリップボードにコピーしました",
-    "download": "ダウンロード",
-    "shownOf": "{{total}} 行中 {{shown}} 行",
-    "wrap": "行を折り返す",
-    "copySelection": "選択範囲をコピー",
-    "copyAll": "表示中をすべてコピー",
-    "noErrors": "この範囲にエラーはありません",
-    "errorPosition": "{{total}} 件中 {{position}} 件目"
+    "filterPlaceholder": "Filter lines, -word hides",
+    "filterLabel": "Filter log lines",
+    "jumpToError": "Jump to first error",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copiedAnnounce": "Copied to clipboard",
+    "download": "Download",
+    "shownOf": "{{shown}} of {{total}} lines",
+    "wrap": "Wrap lines",
+    "copySelection": "Copy selection",
+    "copyAll": "Copy all visible",
+    "noErrors": "No errors in these lines",
+    "errorPosition": "{{position}} of {{total}}"
   },
   "filterChips": {
-    "group": "有効なフィルター",
-    "clearAll": "すべてのフィルターをクリア",
-    "showing": "{{total}} 件中 {{shown}} 件を表示",
-    "emptyTitle": "これらのフィルターに一致するものはありません",
-    "emptyBody_other": "全 {{count}} 件はそのまま残っています。フィルターを外すか、すべてクリアしてください。",
-    "status": "ステータス: {{value}}",
-    "search": "検索: {{value}}",
-    "tag": "タグ: {{value}}",
-    "environment": "環境: {{value}}",
-    "engine": "エンジン: {{value}}",
-    "labels": "ラベル: {{value}}"
+    "group": "Active filters",
+    "clearAll": "Clear all filters",
+    "showing": "Showing {{shown}} of {{total}}",
+    "emptyTitle": "Nothing matches these filters",
+    "status": "Status: {{value}}",
+    "search": "Search: {{value}}",
+    "tag": "Tag: {{value}}",
+    "environment": "Environment: {{value}}",
+    "engine": "Engine: {{value}}",
+    "labels": "Labels: {{value}}",
+    "emptyBody_other": "All {{count}} items are still here. Remove a filter or clear them all."
   },
   "listKeys": {
-    "title": "キーボードショートカット",
-    "down": "次の行",
-    "up": "前の行",
-    "select": "行を選択",
-    "open": "行を開く",
-    "filter": "フィルターにフォーカス",
-    "hint": "これを表示または非表示",
-    "close": "キーボードショートカットを隠す"
+    "title": "Keyboard shortcuts",
+    "down": "next row",
+    "up": "previous row",
+    "select": "select row",
+    "open": "open row",
+    "filter": "focus the filter",
+    "hint": "show or hide this",
+    "close": "Hide keyboard shortcuts"
   },
   "guidedEmpty": {
-    "viaCli": "またはCLIから実行",
-    "cliLabel": "CLIコマンド"
+    "viaCli": "Or do it from the CLI",
+    "cliLabel": "CLI command"
   },
   "savedViews": {
-    "button": "ビュー",
-    "label": "保存済みのビュー",
-    "empty": "保存済みのビューはまだありません。",
-    "apply": "ビュー {{name}} を適用",
-    "delete": "ビュー {{name}} を削除",
-    "deleted": "ビューを削除しました",
-    "saved": "ビュー {{name}} を保存しました",
-    "namePlaceholder": "現在のフィルターを次の名前で保存",
-    "shareTeam": "自分のチームと共有",
-    "teamBadge": "チーム",
-    "save": "ビューを保存"
+    "button": "Views",
+    "label": "Saved views",
+    "empty": "No saved views yet.",
+    "apply": "Apply view {{name}}",
+    "delete": "Delete view {{name}}",
+    "deleted": "View deleted",
+    "saved": "Saved view {{name}}",
+    "namePlaceholder": "Save current filters as",
+    "shareTeam": "Share with my team",
+    "teamBadge": "Team",
+    "save": "Save view"
   },
   "sidebarPrimary": "Primary",
-  "pasteField": "貼り付け",
+  "pasteField": "Paste",
   "effects": {
-    "label": "視覚効果: {{name}}",
-    "menu": "視覚効果",
+    "label": "Visual effects: {{name}}",
+    "menu": "Visual effects",
     "full": {
-      "name": "フル",
-      "hint": "ゆっくり動く光となめらかな切り替え"
+      "name": "Full",
+      "hint": "Slow light and smooth steps"
     },
     "calm": {
-      "name": "控えめ",
-      "hint": "静止画と短いフェード"
+      "name": "Calm",
+      "hint": "Still pictures, short fades"
     },
     "simple": {
-      "name": "シンプル",
-      "hint": "効果のない無地のページ"
+      "name": "Simple",
+      "hint": "Plain page, no effects"
     }
   },
   "appTerminal": {
-    "copyOutput": "出力をコピー",
-    "copied": "コピーしました",
-    "expand": "拡大",
-    "shrink": "縮小",
-    "download": "出力をダウンロード",
-    "title": "対話型ターミナル",
-    "description": "このアプリの実行中コンテナー内の実際のシェルです。PTY、矢印キー、Ctrl-C が使え、ターミナルはこのパネルに合わせてサイズが変わります。このページを閉じるとサーバー上のシェルは終了します。",
-    "disabled": "このアプリではシェル/exec アクセスが無効です。セッションを開始する前に、上の「シェル/exec アクセス」カードで有効にしてください。",
-    "idle": "未接続",
-    "connecting": "接続中",
-    "open": "接続済み",
-    "closed": "切断されました",
-    "disconnect": "切断",
-    "start": "セッションを開始",
-    "reconnect": "再接続",
-    "idleHint": "セッションを開始すると、このコンテナーでシェルが開きます。シェルはこのアプリのシークレットを読めるため、root 権限が必要です。",
-    "region": "{{name}} の対話型ターミナル",
-    "failed": "ターミナルの接続に失敗しました。",
-    "ended": "セッションは終了しました。"
+    "copyOutput": "Copy output",
+    "copied": "Copied",
+    "expand": "Expand",
+    "shrink": "Shrink",
+    "download": "Download output",
+    "title": "Interactive terminal",
+    "description": "A real shell inside this app's running container, with a PTY, working arrow keys and Ctrl-C, and a terminal that resizes with this panel. Closing this page ends the shell on the node.",
+    "disabled": "Shell/exec access is disabled for this app. Use the \"Shell/exec access\" card above to turn it back on before starting a session.",
+    "idle": "Not connected",
+    "connecting": "Connecting",
+    "open": "Connected",
+    "closed": "Disconnected",
+    "disconnect": "Disconnect",
+    "start": "Start session",
+    "reconnect": "Reconnect",
+    "idleHint": "Start a session to open a shell in this container. A shell can read this app's secrets, so it needs the root ability.",
+    "region": "Interactive terminal for {{name}}",
+    "failed": "The terminal connection failed.",
+    "ended": "Session ended."
   },
   "execAccess": {
-    "title": "シェル/exec アクセス",
-    "enabled": "有効",
-    "label": "シェル/exec アクセスが有効",
-    "help": "下の単発コマンド実行と対話型ターミナルがこのアプリのコンテナに接続できるかどうかです。無効にすると、本来フルアクセスを持つトークンやセッションでも両方がブロックされます。本番アプリの保護に役立ちます。再び有効にするには別途操作が必要です。",
-    "on": "シェル/exec アクセスを有効にしました。",
-    "off": "シェル/exec アクセスを無効にしました。",
-    "failed": "exec アクセスを変更できませんでした。"
+    "title": "Shell/exec access",
+    "enabled": "Enabled",
+    "label": "Shell/exec access enabled",
+    "help": "Whether the one-off command runner and the interactive terminal below are allowed to reach this app's container at all. Turning this off blocks both even for a token or session that otherwise has full access, useful for locking down a production app. Re-enabling it is an explicit, separate step.",
+    "on": "Shell/exec access enabled.",
+    "off": "Shell/exec access disabled.",
+    "failed": "Could not update exec access."
   },
   "labelsEditor": {
-    "title": "カスタムラベル",
-    "reservedTip": "{{prefix}} で始まるキーはプラットフォーム用に予約されています。",
-    "empty": "カスタムラベルはありません。",
-    "keyPlaceholder": "キー",
-    "valuePlaceholder": "値",
-    "keyLabel": "ラベルのキー",
-    "valueLabel": "ラベルの値",
-    "remove": "ラベルを削除",
-    "add": "ラベルを追加",
-    "save": "ラベルを保存",
-    "saving": "保存中...",
-    "saved": "ラベルを保存しました。",
-    "keyRequired": "キーは必須です",
-    "keyDuplicate": "キーが重複しています",
-    "keyReserved": "プラットフォーム用に予約されています（{{prefix}}*）"
+    "title": "Custom labels",
+    "reservedTip": "Keys starting with {{prefix}} are reserved for the platform.",
+    "empty": "No custom labels set.",
+    "keyPlaceholder": "key",
+    "valuePlaceholder": "value",
+    "keyLabel": "Label key",
+    "valueLabel": "Label value",
+    "remove": "Remove label",
+    "add": "Add label",
+    "save": "Save labels",
+    "saving": "Saving...",
+    "saved": "Labels saved.",
+    "keyRequired": "Key is required",
+    "keyDuplicate": "Duplicate key",
+    "keyReserved": "Reserved for the platform ({{prefix}}*)"
   },
   "replicaPicker": {
-    "label": "レプリカ",
-    "option": "レプリカ {{n}}",
-    "optionOn": "レプリカ {{n}}（{{node}}）",
-    "hint": "下のシェルとコマンドはこのレプリカで実行されます。",
-    "shell": "シェル",
-    "shellFor": "{{container}} のシェルを開く"
+    "label": "Replica",
+    "option": "Replica {{n}}",
+    "optionOn": "Replica {{n}} on {{node}}",
+    "hint": "The shell and command below run in this replica.",
+    "shell": "Shell",
+    "shellFor": "Shell into {{container}}"
   },
   "execPanel": {
-    "title": "コマンドを一度だけ実行",
-    "summary": "このアプリの実行中コンテナー内で実行し、完了を待ってから(最大 30 秒)、出力全体と終了コードを表示します。",
-    "noShell": "ここではパイプ、リダイレクト、ワイルドカードは使えません。必要な場合は sh -c \"...\" と入力するか、上のターミナルを使ってください。",
-    "disabled": "このアプリではシェル/exec アクセスが無効です。コマンドを実行する前に、上の「シェル/exec アクセス」カードで有効にしてください。",
-    "quickPicks": "クイック選択:",
-    "listFiles": "ファイル一覧",
-    "env": "環境変数",
-    "processes": "実行中のプロセス",
-    "disk": "ディスク使用量",
-    "recent": "最近:",
-    "command": "コマンド",
-    "required": "コマンドを入力してください",
-    "run": "実行",
-    "running": "実行中...",
-    "exitCode": "終了コード",
-    "truncated": "出力は切り詰められました",
-    "empty": "(空)",
-    "copy": "出力をコピー",
-    "copied": "コピーしました"
+    "title": "Run a one-off command",
+    "summary": "Runs inside this app's currently running container and waits for it to finish (up to 30 seconds), then shows its full output and exit code.",
+    "noShell": "No pipes, redirects, or globbing here: type sh -c \"...\" if you need any of those, or use the terminal above.",
+    "disabled": "Shell/exec access is disabled for this app. Use the \"Shell/exec access\" card above to turn it back on before running a command.",
+    "quickPicks": "Quick picks:",
+    "listFiles": "List files",
+    "env": "Environment variables",
+    "processes": "Running processes",
+    "disk": "Disk usage",
+    "recent": "Recent:",
+    "command": "Command",
+    "required": "Command is required",
+    "run": "Run",
+    "running": "Running...",
+    "exitCode": "Exit code",
+    "truncated": "output truncated",
+    "empty": "(empty)",
+    "copy": "Copy output",
+    "copied": "Copied"
   },
   "metricChart": {
-    "downloadCsv": "{{title}} のデータを CSV でダウンロード"
+    "downloadCsv": "Download {{title}} data as CSV"
   },
   "created": {
-    "app": "アプリ「{{name}}」を作成しました。",
-    "database": "データベース「{{name}}」を作成しました。",
-    "autoPlaced": "ノード「{{node}}」に自動配置しました（単純分散スケジューリング）。"
+    "app": "App \"{{name}}\" created.",
+    "database": "Database \"{{name}}\" created.",
+    "autoPlaced": "Auto-placed on node \"{{node}}\" (simple spread scheduling)."
   },
   "cron": {
-    "daily": "毎日",
-    "weekly": "毎週",
-    "custom": "カスタム cron 式",
-    "weekday": "曜日",
-    "time": "時刻",
-    "expression": "cron 式"
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "custom": "Custom cron expression",
+    "weekday": "Day of week",
+    "time": "Time",
+    "expression": "Cron expression"
   },
   "attempt": {
-    "running": "実行中",
-    "succeeded": "成功",
-    "failed": "失敗"
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed"
   },
   "preflight": {
-    "pass": "合格",
-    "warn": "警告",
-    "fail": "失敗",
-    "empty": "まだ確認する項目がありません。フォームをさらに入力して再実行してください。",
-    "results": "事前チェックの結果"
+    "pass": "Passed",
+    "warn": "Warning",
+    "fail": "Failed",
+    "empty": "Nothing to check yet. Fill in more of the form and run it again.",
+    "results": "Preflight results"
   },
   "volumeBackup": {
-    "scheduleSaved": "バックアップスケジュールを保存しました。",
-    "scheduleSaveFailed": "バックアップスケジュールを保存できませんでした。",
-    "scheduleRemoved": "バックアップスケジュールを削除しました。",
-    "scheduleRemoveFailed": "バックアップスケジュールを削除できませんでした。",
-    "runsOn": "スケジュール「{{schedule}}」で実行、{{retention}}。",
-    "none": "このボリュームには定期バックアップが設定されていません。",
-    "verifyStarted": "検証を開始しました。",
-    "verifyStartedBody": "完了するとバッジが自動的に更新されます。",
-    "verifyFailed": "検証を開始できませんでした。"
+    "scheduleSaved": "Backup schedule saved.",
+    "scheduleSaveFailed": "Could not save backup schedule.",
+    "scheduleRemoved": "Backup schedule removed.",
+    "scheduleRemoveFailed": "Could not remove backup schedule.",
+    "runsOn": "Runs on schedule \"{{schedule}}\", {{retention}}.",
+    "none": "No recurring backup configured for this volume.",
+    "verifyStarted": "Verification started.",
+    "verifyStartedBody": "The badge updates automatically once it finishes.",
+    "verifyFailed": "Could not start verification."
   },
   "container": {
-    "actionsFor": "{{name}} の操作",
-    "stopped": "「{{name}}」を停止しました。",
-    "stop": "停止",
-    "remove": "削除",
-    "removeTitle": "「{{name}}」を削除しますか？",
-    "removeBody": "このコンテナーを停止して削除します。Levelrail の管理外のため再作成されません。元に戻せません。",
-    "removed": "コンテナー「{{name}}」を削除しました。",
-    "removing": "削除中...",
-    "removeButton": "コンテナーを削除"
+    "actionsFor": "Actions for {{name}}",
+    "stopped": "Stopped \"{{name}}\".",
+    "stop": "Stop",
+    "remove": "Remove",
+    "removeTitle": "Remove “{{name}}”?",
+    "removeBody": "Stops and deletes this container. It is not managed by Levelrail, so nothing recreates it. This cannot be undone.",
+    "removed": "Removed container \"{{name}}\".",
+    "removing": "Removing...",
+    "removeButton": "Remove container"
   },
-  "cancel": "キャンセル",
+  "cancel": "Cancel",
   "appPower": {
-    "waking": "「{{name}}」を起動しています。",
-    "starting": "「{{name}}」を開始しています。",
-    "stopping": "「{{name}}」を停止しています。",
-    "wakingBusy": "起動中...",
-    "wakeNow": "今すぐ起動",
-    "startingBusy": "開始中...",
-    "start": "開始",
-    "stoppingBusy": "停止中...",
-    "stop": "停止"
+    "waking": "Waking \"{{name}}\".",
+    "starting": "Starting \"{{name}}\".",
+    "stopping": "Stopping \"{{name}}\".",
+    "wakingBusy": "Waking...",
+    "wakeNow": "Wake now",
+    "startingBusy": "Starting...",
+    "start": "Start",
+    "stoppingBusy": "Stopping...",
+    "stop": "Stop"
   },
   "invite": {
-    "revoke": "取り消す",
-    "title": "{{email}} への招待を取り消しますか？",
-    "body": "招待リンクはすぐに使えなくなります。元に戻せません。",
-    "revoked": "{{email}} への招待を取り消しました。",
-    "revoking": "取り消し中...",
-    "button": "招待を取り消す"
+    "revoke": "Revoke",
+    "title": "Revoke invite for {{email}}?",
+    "body": "The invite link stops working immediately. This cannot be undone.",
+    "revoked": "Invite for {{email}} revoked.",
+    "revoking": "Revoking...",
+    "button": "Revoke invite"
   },
   "mesh": {
-    "requested": "「{{name}}」のメッシュ再同期を要求しました。",
-    "fleet": "このノードだけでなく、全ノードがすぐに調整されます。",
-    "noNudger": "このコントロールプレーンには調整トリガーがないため、次の定期実行で反映されます。",
-    "failed": "「{{name}}」のメッシュ再参加を要求できませんでした。",
-    "requesting": "要求中...",
-    "rejoin": "再参加"
+    "requested": "Mesh resync requested for \"{{name}}\".",
+    "fleet": "The whole fleet reconciles right away, not just this node.",
+    "noNudger": "No reconcile nudger is configured on this control plane; the fleet converges on its next scheduled pass instead.",
+    "failed": "Could not request a mesh rejoin for \"{{name}}\".",
+    "requesting": "Requesting...",
+    "rejoin": "Rejoin"
   },
   "environment": {
-    "protected": "保護中",
-    "protect": "{{name}} を保護",
-    "unprotect": "{{name}} の保護を解除",
-    "nowProtected": "環境「{{name}}」を保護しました。",
-    "nowUnprotected": "環境「{{name}}」の保護を解除しました。",
-    "updateFailed": "環境を更新できませんでした。"
+    "protected": "Protected",
+    "protect": "Protect {{name}}",
+    "unprotect": "Unprotect {{name}}",
+    "nowProtected": "Environment \"{{name}}\" is now protected.",
+    "nowUnprotected": "Environment \"{{name}}\" is now unprotected.",
+    "updateFailed": "Could not update environment."
   },
   "envDiff": {
-    "unsaved": "未保存の変更",
-    "added": "追加",
-    "changed": "変更",
-    "removed": "削除",
-    "saved": "変数を保存しました。"
+    "unsaved": "Unsaved changes",
+    "added": "Added",
+    "changed": "Changed",
+    "removed": "Removed",
+    "saved": "Variables saved."
   },
   "org": {
-    "delete": "削除",
-    "title": "「{{name}}」を削除しますか？",
-    "body": "削除されるのは組織のラベルのみです。配下のプロジェクトはそのまま稼働し、組織なしになります。ここからは元に戻せません。",
-    "deleted": "組織「{{name}}」を削除しました。",
-    "deleting": "削除中...",
-    "button": "組織を削除"
+    "delete": "Delete",
+    "title": "Delete “{{name}}”?",
+    "body": "This removes the organization label only. Any projects filed under it keep running exactly as they are, they just become organization-less again. This cannot be undone from here.",
+    "deleted": "Organization \"{{name}}\" deleted.",
+    "deleting": "Deleting...",
+    "button": "Delete organization"
   }
 }

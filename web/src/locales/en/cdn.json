@@ -39,12 +39,12 @@
     "help": "Requests are counted for the server each app runs on. Visitor location is not measured.",
     "aria": "Share of requests by server",
     "local": "This server",
-    "apps_one": "{{count}} app",
-    "apps_other": "{{count}} apps",
     "noRegions": "No region labels yet. Add one to a server on the Nodes page to see it here.",
     "emptyTitle": "No requests in this time range",
     "emptyBody": "Shares appear once an app behind a domain receives traffic.",
-    "emptyAction": "Open domains"
+    "emptyAction": "Open domains",
+    "apps_one": "{{count}} app",
+    "apps_other": "{{count}} apps"
   },
   "cacheCard": {
     "title": "Cache",
@@ -113,13 +113,13 @@
     "allNote": "Removes every cached response for {{target}}. The next request to each URL goes to the app.",
     "action": "Purge",
     "purging": "Purging",
-    "done_one": "Removed {{count}} cached response.",
-    "done_other": "Removed {{count}} cached responses.",
     "confirmTitle": "Purge everything for {{target}}?",
     "confirmBody": "Every cached response is removed from the ingress.",
     "consequenceOrigin": "The app receives all requests again until the cache refills, so expect a burst of load.",
     "consequenceUndo": "This cannot be undone. It is recorded in the purge history.",
-    "confirm": "Purge everything"
+    "confirm": "Purge everything",
+    "done_one": "Removed {{count}} cached response.",
+    "done_other": "Removed {{count}} cached responses."
   },
   "history": {
     "aria": "Cache purges for {{app}}, newest first",

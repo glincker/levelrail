@@ -1,30 +1,30 @@
 {
-  "title": "アップグレードのリハーサル",
-  "description": "最新のバックアップを一時コピーに復元し、そのコピーをアップグレードしてから削除します。このデータベースには影響しません。",
-  "versionLabel": "移行先バージョン",
-  "start": "リハーサルを開始",
-  "starting": "開始中...",
-  "cancel": "リハーサルを中止",
-  "rootOnly": "リハーサルの開始と中止はrootユーザーのみ可能です。",
-  "empty": "サーバー起動後、リハーサルはまだ実行されていません。",
+  "title": "Upgrade rehearsal",
+  "description": "Restores the latest backup into a temporary copy, upgrades that copy and then removes it. This database is not touched.",
+  "versionLabel": "Target version",
+  "start": "Start rehearsal",
+  "starting": "Starting...",
+  "cancel": "Cancel rehearsal",
+  "rootOnly": "Only a root user can start or cancel a rehearsal.",
+  "empty": "No rehearsal has run since the server started.",
   "status": {
-    "running": "実行中",
-    "passed": "成功",
-    "failed": "失敗",
-    "refused": "未開始"
+    "running": "Running",
+    "passed": "Passed",
+    "failed": "Failed",
+    "refused": "Not started"
   },
-  "failedStep": "失敗した工程: {{step}}",
+  "failedStep": "Failed at: {{step}}",
   "step": {
-    "create_copy": "コピーの作成",
-    "restore_backup": "バックアップの復元",
-    "upgrade": "コピーのアップグレード",
-    "verify": "コピーの確認",
-    "cleanup": "コピーの削除"
+    "create_copy": "creating the copy",
+    "restore_backup": "restoring the backup",
+    "upgrade": "upgrading the copy",
+    "verify": "checking the copy",
+    "cleanup": "removing the copy"
   },
   "duration": {
-    "restore": "復元時間 {{value}}",
-    "upgrade": "アップグレード時間 {{value}}",
-    "total": "合計時間 {{value}}"
+    "restore": "Restore took {{value}}",
+    "upgrade": "Upgrade took {{value}}",
+    "total": "Total time {{value}}"
   },
-  "leftBehind": "コピー {{copy}} が残っている可能性があります: {{error}}"
+  "leftBehind": "The copy {{copy}} may still exist: {{error}}"
 }

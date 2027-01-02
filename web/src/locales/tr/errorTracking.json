@@ -1,0 +1,82 @@
+{
+  "title": "Error tracking and analytics",
+  "description": "Attach this app to a connected server. A project is made for it, its keys are set, and every deploy is recorded there.",
+  "loadFailed": "Could not load the connected servers",
+  "retry": "Try again",
+  "noReleases": "The next deploy will be recorded here.",
+  "servers": {
+    "title": "Error tracking and analytics",
+    "description": "Connect a server once, then attach any app to it.",
+    "connect": "Connect a server",
+    "connectThis": "Connect it",
+    "suggestion": "{{app}} runs here at {{url}} and is not connected yet.",
+    "emptyTitle": "No server connected",
+    "emptyBody": "Connect Sentry, GlitchTip, PostHog or Grafana to record every deploy and see new errors after it.",
+    "working": "Key works",
+    "failing": "Check failed",
+    "shared": "Shared with app owners",
+    "usedBy": "Used by {{apps}}",
+    "unused": "No app uses it yet",
+    "recheck": "Check key",
+    "checking": "Checking...",
+    "disconnect": "Disconnect",
+    "disconnecting": "Disconnecting...",
+    "disconnectTitle": "Disconnect {{name}}?",
+    "disconnectBody": "The stored key is deleted. Nothing changes on the server itself."
+  },
+  "connect": {
+    "title": "Connect a server",
+    "subtitle": "The key is checked before it is saved.",
+    "provider": "Service",
+    "beta": "{{name}} (beta)",
+    "url": "Server address",
+    "key": "API key",
+    "scopes": "Needed scopes: {{scopes}}.",
+    "where": "Where to get a key",
+    "org": "Workspace slug",
+    "orgHint": "Only needed when the key sees more than one.",
+    "team": "Team slug",
+    "teamHint": "New projects go here. Empty uses the first team.",
+    "name": "Connection name",
+    "shared": "Let app owners use it",
+    "sharedHint": "Without this, only instance admins can attach apps.",
+    "sealed": "The key is stored encrypted and never shown again.",
+    "submit": "Connect",
+    "checking": "Checking the key...",
+    "done": "{{name}} is connected"
+  },
+  "attach": {
+    "server": "Server",
+    "project": "Project",
+    "create": "New project named {{app}}",
+    "action": "Attach",
+    "pending": "Attaching...",
+    "done": "Attached to {{name}}",
+    "nextDeploy": "The keys reach the app at its next deploy."
+  },
+  "detach": {
+    "title": "Detach {{name}}?",
+    "body": "{{app}} loses these keys at its next deploy. The project and its data stay on the server.",
+    "action": "Detach",
+    "pending": "Detaching..."
+  },
+  "event": {
+    "send": "Send test event",
+    "sending": "Sending...",
+    "arrived": "Events arrive",
+    "failed": "Test event failed",
+    "waiting": "Not tested yet"
+  },
+  "release": {
+    "recorded": "Deploy recorded",
+    "notRecorded": "This deploy is not recorded there.",
+    "failed": "The deploy could not be recorded: {{error}}",
+    "newErrors": "New errors: {{n}}",
+    "open": "Open the errors"
+  },
+  "empty": {
+    "title": "No server to attach to",
+    "admin": "Connect Sentry, GlitchTip, PostHog or Grafana first. Then attach this app with one click.",
+    "member": "Ask an instance admin to connect a server and share it with app owners."
+  }
+}

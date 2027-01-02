@@ -13,8 +13,6 @@
     "range": "Captured range",
     "span": "{{from}} to {{to}}",
     "nothingYet": "Nothing captured yet",
-    "gaps_one": "{{count}} gap in the history. Changes in this span were never captured:",
-    "gaps_other": "{{count}} gaps in the history. Changes in these spans were never captured:",
     "windowError": "Could not read the captured range: {{error}}",
     "shipError": "Shipping is failing: {{error}}",
     "remoteNode": "Oplog capture works only for databases on the control plane's own server.",
@@ -37,6 +35,8 @@
     "disableApps": "Apps bound to it may need a restart to reconnect.",
     "disableKeeps": "Chunks already shipped are kept.",
     "disableConfirm": "Restart and disable",
-    "disabled": "Oplog capture disabled."
+    "disabled": "Oplog capture disabled.",
+    "gaps_one": "{{count}} gap in the history. Changes in this span were never captured:",
+    "gaps_other": "{{count}} gaps in the history. Changes in these spans were never captured:"
   }
 }

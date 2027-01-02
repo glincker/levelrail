@@ -1,0 +1,39 @@
+{
+  "title": "App names without a DNS server",
+  "description": "Phones and computers on your network open an app as photos.local. Nothing to install and no DNS server needed.",
+  "readOnly": "Only an account with the root ability can see or change local network names.",
+  "loading": "Loading local network names",
+  "retry": "Try again",
+  "enabled": "Answer for .local names on this network",
+  "newApps": "Give new apps a .local name",
+  "newAppsHint": "For apps created without a domain, unless an apps base domain is set.",
+  "networks": "Networks",
+  "noNetwork": "This server has no private network address, so no device can ask it for a name.",
+  "names": "Names",
+  "noNames": "No app has a .local name yet.",
+  "dashboard": "Dashboard",
+  "allow": "Allow",
+  "allowName": "Allow {{name}}",
+  "without": "Apps without a local name",
+  "add": "Add {{name}}",
+  "addAll": "Add all ({{total}})",
+  "addNote": "Sign-in rules belong to one domain. If the app needs them, set them for the new name too.",
+  "guarded": "Apps that cannot get a local name",
+  "guardedHint": "Another domain of these apps has a sign-in, a password or an access policy. A local name would go around it.",
+  "httpsNote": "Local names use this server's own certificate authority. Browsers warn until a device trusts it.",
+  "httpsLink": "Get the certificate",
+  "state": {
+    "answering": "Answering",
+    "checking": "Checking",
+    "pending": "Waiting for you",
+    "conflict": "Name in use",
+    "no_network": "No network",
+    "unsupported": "Not supported",
+    "off": "Off"
+  },
+  "help": {
+    "conflict": "The device at {{address}} already uses this name. Rename one of the two, and this server tries again by itself.",
+    "pending": "Somebody typed this domain on the app. It is answered only after you allow it.",
+    "unsupported": "Only names with one part before .local work, such as photos.local."
+  }
+}

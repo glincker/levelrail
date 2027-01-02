@@ -1,7 +1,7 @@
 {
-  "title": "Pourquoi les déploiements échouent",
-  "total": "{{count}} déploiements en échec sur cette période.",
-  "truncated": "Seuls les échecs les plus récents sont comptés.",
-  "other": "Autres",
-  "loadError": "Impossible de charger les causes d'échec."
+  "title": "Why deploys fail",
+  "total": "{{count}} failed deploys in this window.",
+  "truncated": "Only the newest failures are counted.",
+  "other": "Other",
+  "loadError": "Failure reasons could not be loaded."
 }

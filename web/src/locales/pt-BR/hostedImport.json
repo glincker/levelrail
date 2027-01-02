@@ -1,33 +1,33 @@
 {
-  "open": "Importar um banco hospedado",
-  "title": "Importar de um Postgres hospedado",
-  "subtitle": "Copia seus dados para {{name}}.",
+  "open": "Import a hosted database",
+  "title": "Import from a hosted Postgres",
+  "subtitle": "Copies your data into {{name}}.",
   "url": {
-    "label": "URL de conexão de origem",
-    "hint": "postgres://user:password@host:port/database. Enviada uma vez, nunca salva."
+    "label": "Source connection URL",
+    "hint": "postgres://user:password@host:port/database. Sent once, never saved."
   },
-  "frozen": "Parei as gravações na origem",
-  "allowLarge": "Importar mesmo acima do limite de tamanho",
-  "createRoles": "Criar os papéis ausentes neste banco",
-  "check": "Verificar origem",
-  "checking": "Verificando...",
-  "run": "Executar importação",
-  "starting": "Iniciando...",
-  "cancel": "Cancelar",
-  "close": "Fechar",
-  "failed": "A solicitação falhou.",
-  "findings": "Resultados da pré-verificação",
-  "ready": "Pronto para importar de {{source}}",
-  "blocked": "Corrija os itens bloqueados de {{source}}",
-  "replaces": "A importação substitui o conteúdo de {{name}}.",
+  "frozen": "I have stopped writes to the source",
+  "allowLarge": "Import even though the database is above the size limit",
+  "createRoles": "Create the missing roles on this database",
+  "check": "Check source",
+  "checking": "Checking...",
+  "run": "Run import",
+  "starting": "Starting...",
+  "cancel": "Cancel",
+  "close": "Close",
+  "failed": "The request failed.",
+  "findings": "Preflight results",
+  "ready": "Ready to import from {{source}}",
+  "blocked": "Fix the blocked items for {{source}}",
+  "replaces": "The import replaces the contents of {{name}}.",
   "severity": {
     "ok": "OK",
-    "warn": "Aviso",
-    "block": "Bloqueado"
+    "warn": "Warning",
+    "block": "Blocked"
   },
   "status": {
-    "copying": "Copiando dados. Você pode fechar esta janela.",
-    "verified": "Última importação verificada. Tabelas conferidas: {{tables}}",
-    "failed": "A última importação falhou: {{reason}}"
+    "copying": "Copying data. You can close this window.",
+    "verified": "Last import verified. Tables checked: {{tables}}",
+    "failed": "Last import failed: {{reason}}"
   }
 }

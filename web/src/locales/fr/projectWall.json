@@ -1,7 +1,6 @@
 {
-  "servers_one": "{{count}} serveur",
-  "servers_many": "{{count}} serveurs",
-  "servers_other": "{{count}} serveurs",
-  "cost": "{{amount}} en {{month}}",
-  "cloud": "Fonctionne sur {{cloud}}"
+  "cost": "{{amount}} in {{month}}",
+  "cloud": "Runs on {{cloud}}",
+  "servers_one": "{{count}} server",
+  "servers_other": "{{count}} servers"
 }

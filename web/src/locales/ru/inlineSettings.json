@@ -1,48 +1,48 @@
 {
-  "change": "Изменить",
-  "changeLabel": "Изменить: {{title}}",
+  "change": "Change",
+  "changeLabel": "Change {{title}}",
   "dialog": {
-    "retry": "Повторить",
-    "done": "Готово"
+    "retry": "Try again",
+    "done": "Done"
   },
   "titles": {
-    "disk": "пороги места на диске",
-    "logs": "лимиты логов",
-    "localBackups": "лимиты локальных копий",
-    "sshPorts": "порты SSH",
-    "geoip": "база GeoIP",
-    "bots": "список ботов",
-    "secretReveal": "показ секретов",
-    "advisories": "лента уведомлений безопасности",
-    "exportPrivate": "экспорт в частные сети",
-    "importPrivate": "импорт из частных сетей",
-    "trustedProxies": "доверенные прокси"
+    "disk": "disk space limits",
+    "logs": "log budgets",
+    "localBackups": "local backup limits",
+    "sshPorts": "SSH ports",
+    "geoip": "the GeoIP database",
+    "bots": "the bot list",
+    "secretReveal": "secret reveal",
+    "advisories": "the advisory feed",
+    "exportPrivate": "private network exports",
+    "importPrivate": "private network imports",
+    "trustedProxies": "trusted proxies"
   },
   "mesh": {
-    "off": "Серверы не связаны частной сетью, поэтому приложение не может использовать базу данных на другом сервере.",
-    "pinned": "{{envVar}} на сервере держит это выключенным. Удалите ее там, чтобы включить здесь."
+    "off": "Servers cannot reach each other privately, so an app cannot use a database on another server.",
+    "pinned": "{{envVar}} on the server keeps this off. Remove it there to turn it on here."
   },
   "session": {
-    "title": "Ваши сеансы",
-    "hint": "Посмотрите все браузеры, где выполнен вход, и завершите любой сеанс.",
-    "manage": "Управлять сеансами"
+    "title": "Your sessions",
+    "hint": "See every signed-in browser and sign any of them out.",
+    "manage": "Manage sessions"
   },
   "login": {
-    "secondFactorHint": "Код или ключ доступа остановит того, у кого есть только ваш пароль.",
-    "on": "Вкл.",
-    "off": "Выкл.",
-    "setUpTwoFactor": "Настроить двухфакторный вход",
-    "manageTwoFactor": "Управлять двухфакторным входом",
-    "addPasskey": "Добавить ключ доступа",
-    "managePasskeys": "Управлять ключами доступа",
-    "manageProviders": "Управлять провайдерами"
+    "secondFactorHint": "A code or passkey stops someone who only has your password.",
+    "on": "On",
+    "off": "Off",
+    "setUpTwoFactor": "Set up two-factor",
+    "manageTwoFactor": "Manage two-factor",
+    "addPasskey": "Add a passkey",
+    "managePasskeys": "Manage passkeys",
+    "manageProviders": "Manage providers"
   },
   "preview": {
-    "run": "Проверить сейчас",
-    "running": "Проверка...",
-    "result": "Можно освободить {{size}}"
+    "run": "Preview now",
+    "running": "Checking...",
+    "result": "{{size}} could be freed"
   },
   "trustedProxies": {
-    "managed": "Хранится как настройка, действующая сразу. Нажмите «Изменить», чтобы изменить список."
+    "managed": "Kept as a live setting. Use Change to edit the list."
   }
 }

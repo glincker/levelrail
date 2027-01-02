@@ -1,8 +1,8 @@
 {
-  "failing": "Applications en échec : {{affected}}/{{total}}",
-  "deploying": "Applications en cours de mise à jour : {{affected}}/{{total}}",
-  "stopped": "Applications arrêtées : {{affected}}/{{total}}",
-  "asleep": "Applications en veille : {{affected}}/{{total}}",
-  "running": "Applications en bon état : {{affected}}/{{total}}",
-  "empty": "Aucune application"
+  "failing": "{{affected}}/{{total}} apps failing",
+  "deploying": "{{affected}}/{{total}} apps updating",
+  "stopped": "{{affected}}/{{total}} apps stopped",
+  "asleep": "{{affected}}/{{total}} apps asleep",
+  "running": "{{affected}}/{{total}} apps healthy",
+  "empty": "No apps yet"
 }

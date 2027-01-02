@@ -1,0 +1,47 @@
+{
+  "title": "Asset record",
+  "add": "Add details",
+  "edit": "Edit",
+  "save": "Save",
+  "cancel": "Cancel",
+  "empty": "Serial number, warranty, rack and owner are not recorded.",
+  "allRecords": "All records",
+  "export": "Export CSV",
+  "import": "Import CSV",
+  "warranty": {
+    "ended": "Warranty ended on {{date}}",
+    "ending": "Warranty ends on {{date}}"
+  },
+  "field": {
+    "serial": "Serial number",
+    "purchased_on": "Purchased",
+    "warranty_until": "Warranty until",
+    "rack": "Rack or location",
+    "owner": "Owner",
+    "cost": "Cost"
+  },
+  "list": {
+    "title": "Asset records",
+    "description": "Warranty, owner and location of every server and device.",
+    "inventory": "Server inventory",
+    "rootOnly": "Only an admin with root access can see asset records.",
+    "filter": "Filter by name, serial, owner or location",
+    "name": "Name",
+    "kind": {
+      "server": "Server",
+      "device": "Network device"
+    },
+    "chip": {
+      "all": "All",
+      "ended": "Ended",
+      "ending": "Ending soon",
+      "ok": "Covered",
+      "empty": "No date"
+    },
+    "none": "No servers or devices yet.",
+    "noMatch": "Nothing matches.",
+    "imported_one": "Imported {{count}} record.",
+    "imported_two": "Imported {{count}} records.",
+    "imported_other": "Imported {{count}} records."
+  }
+}

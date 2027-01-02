@@ -1,0 +1,1547 @@
+{
+  "table": {
+    "label": "Deployments",
+    "deploy": "Deployment",
+    "status": "Status",
+    "app": "App",
+    "environment": "Environment",
+    "commit": "Commit",
+    "branch": "Branch",
+    "started": "Started",
+    "by": "By"
+  },
+  "autoRollback": {
+    "title": "Auto-rollback on crashloop",
+    "infoTipLabel": "About auto-rollback on crashloop",
+    "helpLabel": "Auto-rollback guide",
+    "enabledLabel": "Redeploy the last working image automatically",
+    "description": "When a crashloop alert fires for this app, redeploy the most recent successful image older than the one that is crashlooping. This happens at most once per episode. If there is no older image, the alert is all you get.",
+    "switchAriaLabel": "Auto-rollback on crashloop enabled",
+    "toast": {
+      "enabled": "Auto-rollback on crashloop enabled.",
+      "disabled": "Auto-rollback on crashloop disabled.",
+      "errorTitle": "Could not update auto-rollback."
+    }
+  },
+  "predeploySnapshot": {
+    "title": "Pre-deploy data snapshot",
+    "infoTipLabel": "About pre-deploy snapshots",
+    "helpLabel": "Pre-deploy snapshot guide",
+    "modeAriaLabel": "Snapshot mode",
+    "targetAriaLabel": "Backup target for snapshots",
+    "targetAuto": "Default backup target",
+    "unavailable": "Pre-deploy snapshots are not available on this control plane.",
+    "modes": {
+      "off": "Off",
+      "on": "Snapshot linked databases and volumes first. A failed snapshot is recorded and the deploy still goes ahead.",
+      "require": "Snapshot linked databases and volumes first. A failed snapshot blocks the deploy."
+    },
+    "modeHints": {
+      "off": "No snapshot is taken before a deploy.",
+      "on": "Snapshot linked databases first. A failed snapshot is recorded and the deploy still goes ahead.",
+      "require": "Snapshot linked databases first. A failed snapshot blocks the deploy."
+    },
+    "toast": {
+      "saved": "Pre-deploy snapshot setting saved.",
+      "errorTitle": "Could not save the snapshot setting."
+    }
+  },
+  "rollbackWithData": {
+    "title": "Roll back with data",
+    "description": "Redeploys the release before this deploy and restores the databases from the snapshot taken just before it.",
+    "snapshotsLabel": "Snapshots taken before this deploy",
+    "takenAt": "Taken",
+    "warning": "Each linked database is restored into a new database and the app's links are swapped to the copies. The original databases are not changed, but writes made since this deploy stay behind in them.",
+    "loading": "Looking for snapshots...",
+    "previewLoading": "Checking which writes would be left behind...",
+    "previewFailed": "Could not preview which writes would be left behind. The rollback still keeps the original databases.",
+    "reasonNoSnapshot": "No usable snapshot was taken before this deploy.",
+    "noTarget": "No earlier release to roll back to",
+    "reasonProtected": "This app is in a protected environment. Use the plain rollback and restore the data by hand.",
+    "reasonLoadFailed": "Could not load the snapshots for this app.",
+    "cancel": "Cancel",
+    "confirm": "Roll back with data",
+    "working": "Rolling back...",
+    "started": "Rolling back with data.",
+    "menuLabel": "Roll back with data",
+    "menuHint": "Undo this deploy and restore its pre-deploy snapshot",
+    "impact": {
+      "title": "What changes",
+      "image": "Image",
+      "sameImage": "The image stays the same.",
+      "sameConfig": "No config values differ.",
+      "noSnapshot": "This release recorded no config, so only the image changes.",
+      "envRestored": "Env restored",
+      "envReverted": "Env reverted",
+      "envDropped": "Env removed",
+      "more": "+{{count}} more",
+      "none": "none",
+      "kept": "Domains, volumes, ports on the host and secret values stay as they are now.",
+      "fields": {
+        "port": "Port",
+        "strategy": "Strategy",
+        "replicas": "Replicas",
+        "labels": "Labels",
+        "resources": "Resources",
+        "health": "Health check"
+      },
+      "autoDeploy": {
+        "push": "Auto deploy is on: the next push will replace this rollback.",
+        "release": "Auto deploy is on: the next release will replace this rollback.",
+        "turnOff": "Turn auto deploy off"
+      }
+    },
+    "lostLabel": "What is lost",
+    "lost": "{{database}}: writes since the snapshot are not restored (unknown, about {{minutes}} minutes of writes). The original database is kept.",
+    "typeToConfirm": "Type {{name}} to confirm"
+  },
+  "autoRollbackSloBurn": {
+    "title": "Auto-rollback on SLO burn",
+    "infoTipLabel": "About auto-rollback on SLO burn",
+    "helpLabel": "Auto-rollback guide",
+    "modeLabel": "Mode",
+    "modeAriaLabel": "Auto-rollback on SLO burn mode",
+    "defaultDescription": "Choose how this app reacts when an SLO burn-rate alert fires.",
+    "modes": {
+      "off": {
+        "label": "Off",
+        "description": "Only alert. Never act automatically."
+      },
+      "auto": {
+        "label": "Auto rollback",
+        "description": "Roll back right away to the most recent successful image older than the one burning the error budget."
+      },
+      "dry_run": {
+        "label": "Dry run",
+        "description": "Log what would have been rolled back, without deploying."
+      },
+      "pause_for_human": {
+        "label": "Pause for human",
+        "description": "Open a pending deploy approval for the rollback instead of deploying directly. A teammate approves or rejects it."
+      }
+    },
+    "toast": {
+      "modeSet": "Auto-rollback on SLO burn set to: {{mode}}.",
+      "errorTitle": "Could not update auto-rollback on SLO burn."
+    }
+  },
+  "badgeSettings": {
+    "title": "Deploy status badge",
+    "infoTipLabel": "About the deploy status badge",
+    "enabledLabel": "Public README badge",
+    "description": "Serves a small public SVG showing this app's latest deploy status and when it happened. No authentication is required. Leave this off if the deploy status should not be public.",
+    "switchAriaLabel": "Deploy status badge enabled",
+    "embedLabel": "Embed in your README",
+    "footerLabel": "Show a Deployed with Levelrail badge",
+    "footerStyleLabel": "Style",
+    "footerStyleSplit": "Split",
+    "footerStyleLight": "Light",
+    "footerStyleDark": "Dark",
+    "footerAlt": "Deployed with Levelrail",
+    "toast": {
+      "enabled": "Deploy status badge enabled.",
+      "disabled": "Deploy status badge disabled.",
+      "errorTitle": "Could not update the deploy status badge."
+    }
+  },
+  "releaseLine": {
+    "deployed": "deployed",
+    "from": "from",
+    "source": {
+      "webhook": "a git push",
+      "manual": "the dashboard",
+      "image": "an image deploy",
+      "compose": "a template or compose file",
+      "promote": "a promotion",
+      "clone": "a clone",
+      "schedule": "a schedule",
+      "auto_rollback": "an automatic rollback",
+      "git_push": "a git push to the server",
+      "poll": "a poll, because a webhook was missed",
+      "upload": "a directory uploaded from the CLI",
+      "restart": "a restart",
+      "start": "starting a stopped app",
+      "stop": "stopping the app",
+      "pr_comment": "a pull request comment"
+    },
+    "fullRef": "Full image reference"
+  },
+  "imageAutoUpdate": {
+    "title": "Update when the image changes",
+    "infoTipLabel": "About image auto-update",
+    "description": "Checks this app's image tag against its registry on a schedule and redeploys when the tag points at a new digest. Apps built from source, stopped apps and apps in a deploy freeze are skipped. A registry push to a protected environment files a deploy approval instead.",
+    "enabledLabel": "Redeploy automatically when the tag moves",
+    "switchAriaLabel": "Image auto-update enabled",
+    "checkNow": "Check now",
+    "checking": "Checking...",
+    "apply": "Apply update",
+    "lastCheck": "Last check ({{when}}): {{result}}",
+    "neverChecked": "Not checked yet.",
+    "status": {
+      "updateAvailable": "A newer image is available for this tag.",
+      "upToDate": "Image is up to date.",
+      "updateNow": "Update now",
+      "archMismatch": "This image is built for {{image}} but the node runs {{node}}. It may fail to start."
+    },
+    "toast": {
+      "enabled": "Image auto-update enabled.",
+      "disabled": "Image auto-update disabled.",
+      "errorTitle": "Could not update image auto-update.",
+      "checkFailed": "Image check failed."
+    },
+    "window": {
+      "label": "Only update during a window",
+      "switchAriaLabel": "Restrict updates to a window",
+      "presetsLabel": "Window presets",
+      "presets": {
+        "nightly": "Nightly 03:00",
+        "weekends": "Weekends 03:00"
+      },
+      "cronLabel": "Window starts (cron)",
+      "minutesLabel": "Minutes open",
+      "save": "Save window",
+      "saved": "Update window saved.",
+      "invalid": "Enter a cron schedule and a window length of at least 1 minute.",
+      "waiting": "A newer image is waiting for the next update window."
+    },
+    "webhookHelp": "Registry push webhook: update on push instead of waiting for the next interval.",
+    "webhookSet": "A registry push webhook is set. Creating a new one replaces it.",
+    "webhookCreate": "Create webhook URL",
+    "webhookRotate": "Replace webhook URL",
+    "webhookUrlLabel": "Registry webhook URL",
+    "webhookShownOnce": "Copy this now. It is not shown again. Paste it as a webhook (POST) in your registry. The URL itself is the secret.",
+    "signingSecretLabel": "GitHub webhook secret (shown once)",
+    "providerHint": {
+      "dockerhub": "Docker Hub: repository Webhooks, add the URL. Docker Hub sends no digest, so the tag is resolved first.",
+      "ghcr": "GitHub (ghcr.io): Settings, Webhooks, content type application/json, event Packages, and the secret above. Unsigned deliveries are refused.",
+      "protected": "A push deploys the pushed digest for this app's own image and tag. In a protected environment it files an approval instead."
+    },
+    "range": {
+      "label": "Version range",
+      "help": "Follow the newest release in a range, for example 1.x, ^1.2.3 or >=1.2.0 <2.0.0. Leave empty to follow the current tag.",
+      "save": "Save range",
+      "saved": "Version range saved.",
+      "invalid": "Not a valid range. Use forms like 1.x, ^1.2.3, ~1.2.3 or >=1.2.0 <2.0.0."
+    },
+    "summary": {
+      "off": "Off. The running image stays until you deploy.",
+      "anytime": "Redeploys as soon as the tag moves.",
+      "window": "Redeploys only in the window {{cron}}, open {{minutes}} minutes."
+    }
+  },
+  "canary": {
+    "servicesLabel": "Service that takes the canary",
+    "serviceRunning": "{{service}} (canary running)",
+    "servicesHint": "This repository deploys these services together. Only the chosen one gets a canary, the others stay on their current release.",
+    "serviceBlocked": "This service cannot take a canary now: {{reason}}.",
+    "title": "Canary release",
+    "infoTipLabel": "About canary releases",
+    "description": "Run a new image, or a commit built from git, next to the current release and send it a share of requests. Promote it when it looks healthy, or abort and all traffic stays on the current release. A canary that is not ready gets no traffic. Needs a single-replica app.",
+    "imageLabel": "Canary image",
+    "imagePlaceholder": "registry/app:next",
+    "weightLabel": "Traffic %",
+    "start": "Start canary",
+    "running": "Canary {{image}} is receiving {{weight}}% of requests.",
+    "setWeight": "Set share",
+    "promote": "Promote",
+    "promoteNow": "Promote now",
+    "abort": "Abort",
+    "stagesLabel": "Stages % (optional)",
+    "stagesPlaceholder": "10,25,50,100",
+    "intervalLabel": "Per stage",
+    "maxErrorLabel": "Max error rise (points)",
+    "maxP95Label": "Max p95 ratio",
+    "stageLabel": "Stage {{stage}} of {{count}}",
+    "stageWeights": "{{stages}} %",
+    "compareLabel": "Canary against stable release",
+    "canaryColumn": "Canary",
+    "stableColumn": "Stable",
+    "requests": "Requests this stage",
+    "errorRate": "Error rate (5xx)",
+    "p95": "p95 latency",
+    "next": "{{reason}} ({{elapsed}}s of {{interval}}s). It rolls back automatically if errors or latency rise against the stable release.",
+    "breaching": "Breach: {{reason}}. Rolling back.",
+    "waitingForTraffic": "Waiting for the canary to receive traffic before this stage is judged.",
+    "outcome": {
+      "promoted": "Last canary was promoted",
+      "aborted": "Last canary was aborted",
+      "rolled_back": "Last canary was rolled back automatically",
+      "build_failed": "Last canary was not started"
+    },
+    "outcomeDetail": "{{image}} {{reason}}",
+    "toast": {
+      "started": "Canary started.",
+      "weightSet": "Traffic share updated.",
+      "promoted": "Canary promoted, deploying.",
+      "aborted": "Canary removed.",
+      "errorTitle": "Canary action failed",
+      "buildStarted": "Building the canary."
+    },
+    "refLabel": "Branch, tag or commit",
+    "buildAndStart": "Build and start canary",
+    "runningCommit": "Canary {{ref}} ({{commit}}) is receiving {{weight}}% of requests.",
+    "building": "Building {{ref}}. It gets {{weight}}% of requests once it runs, until then all traffic stays on the current release.",
+    "quickLabel": "Recommended rollouts",
+    "quickShare": "{{weight}}% test",
+    "quickStaged": "Staged {{stages}}",
+    "summaryShare": "Sends {{weight}}% of requests to the new release. You promote it.",
+    "summaryStaged": "Steps through {{stages}}% and rolls back if errors or latency rise.",
+    "invalid": {
+      "share": "Traffic share must be a whole number from 1 to 99.",
+      "setShare": "Traffic share must be a whole number from 0 to 99.",
+      "stages": "Stages must be whole numbers from 1 to 100, separated by commas.",
+      "maxError": "Max error rise must be above 0 and at most 100, or left empty.",
+      "maxP95": "Max p95 ratio must be above 1, or left empty."
+    }
+  },
+  "templateUpgrade": {
+    "badge": "Template update available",
+    "blocked": "needs manual steps",
+    "apply": "Upgrade",
+    "applying": "Starting",
+    "capabilities": "Grants extra Linux capabilities: {{caps}}. Applying accepts them.",
+    "confirmTitle": "Upgrade to the current template?",
+    "restoreData": "Also restore the volume data if the upgrade is rolled back (needs root)",
+    "confirmBody": "Risk: {{risk}}. Volumes are snapshotted first. The release is watched and rolled back automatically if it crash loops or fails.",
+    "envCount_one": "{{count}} env change",
+    "envCount_other": "{{count}} env changes",
+    "volumeCount_one": "{{count}} volume",
+    "volumeCount_other": "{{count}} volumes",
+    "status": {
+      "unchanged": "no change",
+      "changed": "changed",
+      "added": "new service",
+      "removed": "removed"
+    },
+    "run": {
+      "watching": "Upgrading, watching the new release",
+      "succeeded": "Upgrade finished and the app is healthy",
+      "rolled_back": "Upgrade failed and was rolled back",
+      "rollback_failed": "Upgrade failed and the rollback was refused",
+      "refused": "Upgrade was refused. Nothing changed.",
+      "interrupted": "Upgrade interrupted by a restart. Check the app."
+    },
+    "risk": {
+      "none": "No changes",
+      "low": "Low risk",
+      "medium": "Medium risk",
+      "high": "High risk"
+    },
+    "locked": "Locked: {{services}}. The upgrade is refused if it changes one of them."
+  },
+  "pendingChanges": {
+    "title": "Changes waiting for a restart",
+    "detail": "{{count}} not applied yet",
+    "restart": "Restart to apply",
+    "redeploy": "Redeploy to apply",
+    "applying": "Applying",
+    "failed": "Could not apply changes",
+    "releasedRunning": "Runs on the settings released {{at}}. Changes waiting for an approved deploy: {{count}}",
+    "releasedStopped": "Stopped. It starts with the settings released {{at}}. Changes waiting for an approved deploy: {{count}}",
+    "releasedUnreadable": "The settings of the last release cannot be read, so this app cannot start without releasing its saved changes. Deploy it to release them.",
+    "releasedSecrets": "A deleted or changed secret stays in use until the next release. A rotation replaces it at once.",
+    "startReleased": "Start with released settings",
+    "releaseAndStart": "Release and start",
+    "releaseTitle": "Release changes and start {{name}}?",
+    "releaseDescription": "These saved changes go live without approval. This is recorded in the audit log.",
+    "kind": {
+      "env": "Variables",
+      "secret": "Secrets",
+      "config": "Settings",
+      "shared": "Shared variables"
+    }
+  },
+  "envCompare": {
+    "title": "Compare env with another app",
+    "pick": "Compare against",
+    "none": "Choose an app",
+    "onlyIn": "Only in {{app}}:",
+    "differs": "Differs:",
+    "secret": "(secret)",
+    "secretOneSide": "(secret on one side only)",
+    "summary": "{{count}} keys identical. Secret values are never read. Secrets match by key only.",
+    "tableLabel": "Environment differences",
+    "colKey": "Key",
+    "colStatus": "Status",
+    "added": "Only here",
+    "removed": "Only there",
+    "changed": "Changed",
+    "missing": "not set",
+    "secretMasked": "Secret value, hidden",
+    "preview": "Preview overrides of this app"
+  },
+  "appSleep": {
+    "savers": {
+      "title": "Most asleep, last 7 days",
+      "asleep": "{{hours}} h asleep",
+      "wakes_one": "{{count}} wake",
+      "wakes_other": "{{count}} wakes",
+      "saved": "{{value}} GiB-hours saved",
+      "unknown": "Saving unknown"
+    },
+    "title": "Sleep when idle",
+    "infoTipLabel": "About sleeping apps",
+    "description": "Stop this app after a while with no requests, so it uses no memory or CPU. The next request to its domain starts it and shows a short waking-up page that retries on its own. The first visitor waits for the cold start.",
+    "enabledLabel": "Sleep when idle",
+    "switchAriaLabel": "Sleep when idle enabled",
+    "minutesLabel": "Custom minutes ({{min}} to {{max}})",
+    "save": "Save",
+    "asleep": "This app is asleep.",
+    "wakeNow": "Wake now",
+    "toast": {
+      "enabled": "Sleep when idle enabled.",
+      "disabled": "Sleep when idle disabled.",
+      "updated": "Idle time updated.",
+      "errorTitle": "Sleep setting failed",
+      "holdUpdated": "Function mode updated.",
+      "modeUpdated": "Sleep mode updated.",
+      "portWakeUpdated": "Port wake updated.",
+      "ignoreUpdated": "Ignored paths updated.",
+      "screenUpdated": "Waking screen updated.",
+      "profileApplied": "Preset applied."
+    },
+    "mode": {
+      "title": "Sleep mode",
+      "help": "Deep removes the containers and frees their memory. Nap pauses them: it wakes almost instantly and uses no CPU. A napping app releases its memory only if the host has swap; without swap it keeps it. Other apps calling a napping app over the private network wait until their own timeout.",
+      "deep": "Deep",
+      "nap": "Nap"
+    },
+    "holdLabel": "Hold requests while waking (function mode)",
+    "holdHelp": "A request that arrives while the app is asleep waits for it to start and is then replayed. Use this for API callers; it also applies function limits.",
+    "holdAriaLabel": "Hold requests while waking",
+    "fleetTitle": "Sleeping apps",
+    "fleetSummary": "{{sleeping}} of {{enabled}} apps asleep",
+    "fleetEmpty": "No app sleeps when idle yet. Turn it on from an app's Sleep tab to free its memory while nobody visits.",
+    "sleepNow": "Sleep now",
+    "sleepNowHelp": "Stop the app now instead of waiting for the idle time. The next request starts it.",
+    "fleetEmptyShort": "Nothing sleeps yet",
+    "fleetBrowseApps": "Choose apps",
+    "fleetAllAwake": "Every app with sleep on is awake right now.",
+    "fleetMore": "and {{count}} more asleep",
+    "fleetNoLimits": "No usage was measured before these apps went to sleep, so the memory they free is unknown.",
+    "status": {
+      "ready": "Ready to turn on",
+      "blocked": "Blocked",
+      "awake": "On, awake",
+      "sleeping": "Sleeping now",
+      "waking": "Waking"
+    },
+    "explain": {
+      "generic": "When nobody uses this app for a while, it is stopped to free memory and CPU. The next visitor starts it again and waits for a cold start."
+    },
+    "wakeTiming": {
+      "none": "No wakes measured yet, so there is no estimate of how long a wake takes.",
+      "typical": "Usually wakes in about {{typical}}.",
+      "typicalWithP95": "Usually wakes in about {{typical}} (p95 {{p95}}).",
+      "noneShort": "No wake data yet",
+      "short": "Wakes in about {{typical}}",
+      "shortWithP95": "Wakes in about {{typical}} (p95 {{p95}})",
+      "last": "Last wake took {{last}}.",
+      "overBudget": "Wakes can take longer than the {{budget}} the proxy waits, so visitors may see a waking page first."
+    },
+    "checklistLabel": "Sleep eligibility",
+    "blockedPrefix": "Blocks sleep: ",
+    "warnPrefix": "Warning: ",
+    "whatThisMeans": "What this means:",
+    "allClear": "Nothing blocks sleep for this app.",
+    "turnOn": "Turn on sleep when idle",
+    "turnOff": "Turn off sleep when idle",
+    "turnOnHint": "Sleeps after {{minutes}} minutes without use. You can change this afterwards.",
+    "turnOnBlocked": "Fix this first: {{titles}}",
+    "idleTitle": "Sleep after idle for",
+    "presetMinutes_one": "{{count}} minute",
+    "presetMinutes_other": "{{count}} minutes",
+    "activity": {
+      "lastRequest": "Last request",
+      "lastNetwork": "Last network activity",
+      "connections": "Open connections",
+      "sleepsIn": "Sleeps in",
+      "notScheduled": "Not scheduled",
+      "none": "None yet",
+      "heldBy": "Kept awake by {{holder}}"
+    },
+    "countdown": {
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "seconds_one": "{{count}} sec",
+      "seconds_other": "{{count}} sec"
+    },
+    "portWake": {
+      "title": "Wake on traffic to published ports",
+      "help": "A connection to port {{ports}} wakes the app, so it can sleep even with a pinned host port.",
+      "aria": "Wake on traffic to published ports"
+    },
+    "ignore": {
+      "title": "Ignored paths",
+      "help": "Requests to these paths never keep the app awake: health checks and uptime monitors.",
+      "remove": "Remove {{path}}",
+      "addLabel": "Path to ignore",
+      "add": "Add"
+    },
+    "screen": {
+      "title": "Waking screen",
+      "auto": "Auto",
+      "never": "Never",
+      "always": "Always",
+      "help": {
+        "auto": "A visitor's browser waits for the app and then loads the page. Slow wakes show a waking-up page instead.",
+        "never": "Page loads wait for the real app. Other requests wait briefly, then are asked to retry.",
+        "always": "A browser gets the waking-up page at once, and it reloads until the app is ready."
+      }
+    },
+    "profiles": {
+      "title": "Presets",
+      "help": "Production app naps and never shows the waking screen. Internal app sleeps deep and shows the waking page.",
+      "production": "Production app",
+      "internal": "Internal app"
+    }
+  },
+  "releaseNotes": {
+    "title": "Commits and release notes",
+    "digest": "Image digest",
+    "digestSame": "Same image digest on both sides.",
+    "noCommits": "No commits between these two deploys.",
+    "commitsCount_one": "{{count}} commit between these deploys",
+    "commitsCount_other": "{{count}} commits between these deploys",
+    "generate": "Generate release notes",
+    "generating": "Generating...",
+    "copy": "Copy markdown",
+    "copied": "Release notes copied.",
+    "copyFailed": "Could not copy to the clipboard.",
+    "loadFailed": "Could not generate release notes.",
+    "needsDeploy": "Pick two deploys that recorded a git commit to generate release notes."
+  },
+  "githubActions": {
+    "title": "GitHub Actions reporting",
+    "infoTipLabel": "About GitHub Actions reporting",
+    "description": "When the Levelrail deploy action runs in your workflow, it records a GitHub deployment and a check run on the commit, so the result shows on the pull request. A failed report never fails the deploy.",
+    "environmentLabel": "GitHub environment name",
+    "deploymentsLabel": "Record GitHub deployments",
+    "checksLabel": "Post a check run",
+    "snippetHint": "Use glincker/levelrail/integrations/github-action in your workflow, or run {{cliName}} apps github-actions get {{app}}.",
+    "save": "Save",
+    "toast": {
+      "saved": "GitHub Actions reporting saved.",
+      "errorTitle": "Could not save GitHub Actions reporting."
+    }
+  },
+  "ciDeploy": {
+    "title": "Deploy from CI",
+    "infoTipLabel": "About deploying from CI",
+    "description": "Trust a pipeline and ref, then paste the setup into your CI. The job swaps its identity (GitHub, GitLab or CircleCI) for a 15 minute token that can only deploy this app, so no long-lived secret is stored. A commit with [skip ci] does not deploy.",
+    "noTrusts": "No pipeline is trusted to deploy this app yet. Add one below.",
+    "repositoryLabel": {
+      "github": "GitHub repository",
+      "gitlab": "GitLab project path",
+      "circleci": "CircleCI project ID"
+    },
+    "repositoryPlaceholder": {
+      "github": "owner/name",
+      "gitlab": "group/project",
+      "circleci": "Project Settings > Overview"
+    },
+    "refLabel": "Allowed ref",
+    "environmentLabel": {
+      "github": "Environment",
+      "gitlab": "Environment",
+      "circleci": "Context ID"
+    },
+    "environmentPlaceholder": {
+      "github": "Any environment",
+      "gitlab": "Any protected environment",
+      "circleci": "Any context"
+    },
+    "trust": "Trust",
+    "removeTrust": "Stop trusting {{repository}}",
+    "workflowTitle": "Generated workflow",
+    "copy": "Copy workflow",
+    "needsAddress": "CI tokens are issued for the dashboard address, and none is set yet.",
+    "useThisAddress": "Use {{origin}}",
+    "cliToggle": "Fix via CLI",
+    "toast": {
+      "trusted": "Repository trusted.",
+      "trustError": "Could not add the trust.",
+      "removeError": "Could not remove the trust.",
+      "addressError": "Could not save the dashboard address.",
+      "copied": "Workflow copied.",
+      "copyFailed": "Could not copy to the clipboard.",
+      "trustedLoose": "Trusted, with a looser rule."
+    },
+    "providerLabel": "CI provider",
+    "providers": {
+      "github": "GitHub Actions",
+      "gitlab": "GitLab CI",
+      "circleci": "CircleCI"
+    },
+    "orgIdLabel": "CircleCI organization ID",
+    "orgIdPlaceholder": "Organization Settings > Overview",
+    "issuerLabel": "Self-managed issuer",
+    "issuerPlaceholder": "https://gitlab.com",
+    "issuerNote": "Leave the issuer empty for gitlab.com. Only a root user can trust a self-managed GitLab issuer, because whoever runs it can mint tokens.",
+    "issuerShown": "Issuer {{issuer}}",
+    "protectedOnly": "Only protected branches and tags",
+    "unprotectedWarning": "This trust accepts pipelines on unprotected branches and tags. Any developer who can push a matching ref can deploy.",
+    "snippetTitle": {
+      "github": "Job steps",
+      "gitlab": "GitLab CI job",
+      "circleci": "CircleCI job steps"
+    },
+    "snippetNote": "The job sets LEVELRAIL_API_URL to the dashboard address (public, not a secret). Point DEPLOY_IMAGE at the image your build pushes.",
+    "cliShow": "Show CLI commands (2)",
+    "removeTitle": "Remove CI trust?",
+    "removeBody": "{{repository}} will no longer be able to deploy this app.",
+    "removeConfirm": "Remove trust"
+  },
+  "buildHooks": {
+    "title": "Build hooks",
+    "infoTipLabel": "About build hooks",
+    "description": "A build hook is a secret URL. POST to it (from a headless CMS or a cron job) to build and deploy this app's git source. An optional JSON body with title and body reaches the build as the TRIGGER_TITLE and TRIGGER_BODY build args. An optional allowlist of source CIDRs refuses every other caller with 403, and nothing is built.",
+    "empty": "No build hooks yet. Create one to trigger builds from outside.",
+    "defaultBranch": "app's branch",
+    "neverTriggered": "Never triggered",
+    "lastTriggered": "Last triggered {{when}} ({{count}} total). Result: {{result}}",
+    "nameLabel": "Hook name",
+    "namePlaceholder": "For example: cms publish",
+    "branchLabel": "Branch (optional)",
+    "branchPlaceholder": "Defaults to the app's branch",
+    "create": "Create hook",
+    "rotate": "Rotate",
+    "revoke": "Revoke",
+    "confirmRevoke": "Confirm revoke",
+    "copy": "Copy URL",
+    "urlLabel": "Build hook URL",
+    "shownOnce": "URL for {{name}}. Copy it now. It is not shown again.",
+    "allowLabel": "Allowed sources (optional)",
+    "allowPlaceholder": "CIDRs or addresses, comma separated",
+    "allowAny": "Any source may call it.",
+    "allowList": "Only {{cidrs}} may call it.",
+    "lastUsed": "Last call {{when}}.",
+    "editAllow": "Allowlist",
+    "saveAllow": "Save allowlist",
+    "cancel": "Cancel",
+    "allowAnyToggle": "Allow any source",
+    "lastRefusal": "Last refused call: {{reason}}",
+    "toast": {
+      "errorTitle": "Build hook request failed",
+      "copied": "URL copied.",
+      "copyFailed": "Could not copy to the clipboard.",
+      "allowSaved": "Allowlist saved."
+    },
+    "history": {
+      "button": "History",
+      "title": "Recent requests",
+      "empty": "No requests recorded yet.",
+      "accepted": "Accepted",
+      "refused": "Refused",
+      "runAgain": "Run again",
+      "running": "Running again.",
+      "loadError": "Could not load the requests."
+    },
+    "suggestLabel": "Suggested names",
+    "suggest": {
+      "cms": "cms-publish",
+      "cron": "nightly-cron"
+    },
+    "summaryAny": "New URL builds {{branch}}. Anyone holding it can call it.",
+    "summaryLimited": "New URL builds {{branch}}. Only {{cidrs}} can call it."
+  },
+  "banner": {
+    "title": "Deployments",
+    "description": "Every release across your apps, live while it builds, with one-click rollback. Deploy an app and it appears here.",
+    "compactDescription": "Releases across every app, with rollback.",
+    "diagram": {
+      "image": "image",
+      "server": "server",
+      "rollback": "rollback"
+    }
+  },
+  "rolloutPolicy": {
+    "title": "Rolling update budget",
+    "infoLabel": "About the rolling update budget",
+    "infoBody": "Replica fields take a count or a percentage, such as 1 or 25%. Timing fields take a duration, such as 30s or 10m. Leave a field empty to use the server default.",
+    "hint": "How many replicas may be added or unavailable while a new release rolls out. Same block as rollout in app.yaml.",
+    "max_surge": "Max surge",
+    "max_unavailable": "Max unavailable",
+    "min_available": "Min available",
+    "default": "default",
+    "save": "Save",
+    "reset": "Use defaults",
+    "saved": "Rollout policy saved.",
+    "resetDone": "Rollout policy reset to defaults.",
+    "saveFailed": "Could not update the rollout policy.",
+    "placeholder": "e.g. 25% or 1",
+    "format": "A count (1) or a percent (25%)",
+    "error": {
+      "format": "Use a whole number or a percent, such as 1 or 25%.",
+      "percent": "A percent must be between 0% and 100%.",
+      "bothZero": "Max surge and max unavailable can't both be 0, or the rollout could never progress.",
+      "duration": "Use a duration, such as 30s or 10m."
+    },
+    "progress_deadline": "Progress deadline",
+    "min_ready": "Min ready",
+    "drain_delay": "Drain delay",
+    "durationPlaceholder": "e.g. 30s or 10m",
+    "durationFormat": "A duration (30s, 10m)",
+    "presets": {
+      "label": "Rollout style",
+      "now": "Style: {{name}}",
+      "custom": {
+        "name": "Custom"
+      },
+      "current": {
+        "name": "Current",
+        "hint": "Your saved values."
+      },
+      "zeroDowntime": {
+        "name": "Zero downtime",
+        "hint": "Starts new replicas first, never drops one."
+      },
+      "balanced": {
+        "name": "Balanced",
+        "hint": "Swaps a quarter at a time."
+      },
+      "fast": {
+        "name": "Fast",
+        "hint": "Replaces most replicas at once."
+      },
+      "oneAtATime": {
+        "name": "One at a time",
+        "hint": "Slowest and cheapest, one replica per step."
+      }
+    },
+    "preview": {
+      "title": "Rollout preview",
+      "cellsLabel": "{{count}} replicas",
+      "old": "Old",
+      "new": "New",
+      "down": "Out of service",
+      "surge": "Extra",
+      "capacity": "Lowest capacity during rollout: {{percent}}%"
+    }
+  },
+  "page": {
+    "title": "Deployments",
+    "live": "Live",
+    "reconnecting": "Reconnecting",
+    "connecting": "Connecting",
+    "newCount": "{{count}} new",
+    "loadFailed": "Deployments could not be loaded",
+    "retry": "Retry",
+    "noMatch": "No deployments match",
+    "noMatchHint": "Try removing a filter or widening your search.",
+    "clearFilters": "Clear filters",
+    "emptyTitle": "No deployments yet",
+    "emptyDescription": "Deploys appear here as soon as an app is built and released.",
+    "drawerFallbackTitle": "Deployment",
+    "drawerDescription": "{{app}} deployment {{id}}",
+    "drawerSearching": "Looking for this deployment",
+    "drawerNotFoundTitle": "Deployment not found",
+    "drawerNotFound": "Deployment not found. It may have been pruned by retention.",
+    "emptyAction": "Deploy an app",
+    "runnerProblem": "Runner problem",
+    "emptyBuildsHint": "Builds run on this machine.",
+    "emptyBuildsLink": "Add a build node to move them off.",
+    "timelineEmpty": "No deploys on the timeline yet. Deploy an app and each release shows up here.",
+    "buildsEmpty": "No builds yet. Deploy an app and its builds are listed here."
+  },
+  "summary": {
+    "label": "Deployment summary",
+    "unavailableTip": "The summary could not be loaded. The list below still works.",
+    "na": "n/a",
+    "inProgress": "In progress",
+    "inProgressTip": "Deploys building right now. {{queued}} queued.",
+    "failureRate": "Failure rate (24h)",
+    "failureRateTip": "Failed deploys as a share of deploys that finished in the last 24 hours.",
+    "medianDuration": "Median duration",
+    "medianDurationTip": "Median time of deploys that finished in the last 24 hours.",
+    "needsAttention": "Needs attention",
+    "needsAttentionTip": "Held deploys, live images that differ from what is running, and apps whose latest deploy failed or was refused. Select to show them.",
+    "deploys14": "Deploys (14 days)",
+    "deploys14Tip": "Deploys started per day over the last 14 days.",
+    "metrics": "Metrics"
+  },
+  "filterBar": {
+    "searchPlaceholder": "Search commit, sha or app",
+    "searchLabel": "Search deployments",
+    "activeFilters": "Active filters",
+    "removeFilter": "Remove filter {{text}}",
+    "clearAll": "Clear all"
+  },
+  "supersededPopover": {
+    "queue": "Queue",
+    "autoCancelLabel": "Auto-cancel superseded",
+    "switchLabel": "Auto-cancel superseded deploys for {{app}}",
+    "updateFailed": "Could not update the setting.",
+    "openSettings": "Open deploy settings",
+    "title": "Auto-cancel superseded deploys",
+    "description": "A newer queued deploy of a branch replaces older queued ones. Builds already running are never canceled. Set per app.",
+    "noApps": "No apps loaded yet.",
+    "appLabel": "App"
+  },
+  "deployList": {
+    "shortcuts": "Shortcuts",
+    "addFilter": "Add filter",
+    "filterBy": "Filter by",
+    "time": {
+      "label": "Started",
+      "last24h": "Last 24 hours",
+      "last7d": "Last 7 days",
+      "last30d": "Last 30 days"
+    },
+    "findOrType": "Find or type {{what}}",
+    "valueLabel": "{{what}} value",
+    "enterToUse": "Press Enter to use this value.",
+    "nothingLoaded": "Nothing loaded yet.",
+    "keys": {
+      "author": "Author",
+      "environment": "Environment",
+      "status": "Status",
+      "app": "App",
+      "branch": "Branch",
+      "trigger": "Trigger",
+      "date": "Date",
+      "since": "Since",
+      "until": "Until"
+    },
+    "status": {
+      "building": "Building",
+      "queued": "Queued",
+      "ready": "Ready",
+      "failed": "Failed",
+      "canceled": "Canceled",
+      "held": "Held",
+      "awaiting_approval": "Awaiting approval",
+      "rolled_back": "Rolled back",
+      "superseded": "Superseded",
+      "refused": "Refused"
+    },
+    "trigger": {
+      "git push": "Git push",
+      "manual": "Manual",
+      "rollback": "Rollback",
+      "api": "API",
+      "preview": "Preview",
+      "schedule": "Schedule",
+      "pipeline": "Pipeline"
+    },
+    "shortcutLabels": {
+      "search": "Search",
+      "addFilter": "Add filter",
+      "nextPrev": "Next or previous deployment",
+      "open": "Open details",
+      "close": "Close details",
+      "redeploy": "Redeploy (asks first)",
+      "rollback": "Roll back to it (asks first)",
+      "cancel": "Cancel a running deploy (asks first)"
+    }
+  },
+  "approvalPrompt": {
+    "title": "Approval request",
+    "titleByAction": {
+      "deploy": "Deploy approval",
+      "promote": "Promotion approval",
+      "delete_app": "Delete approval",
+      "restore_app": "Restore approval",
+      "release_group": "Release approval"
+    },
+    "checking": "Loading the request...",
+    "loadError": "Could not load this request. You may not have access to it.",
+    "decided": "This request has already been decided or has expired.",
+    "body": "Requested by {{name}}. Nothing changes until you choose.",
+    "later": "Later",
+    "close": "Close",
+    "app": "App",
+    "environment": "Environment",
+    "askedBy": "Asked by",
+    "changes": "Changes",
+    "done": "Done",
+    "stepUpReason": "Approving this request for {{app}} needs a quick check that it is you.",
+    "change": {
+      "release_group": "Release the group",
+      "deploy": "Deploy {{image}}",
+      "promote": "Promote {{image}}",
+      "delete_app": "Delete the app",
+      "restore_app": "Restore the app"
+    }
+  },
+  "approvalCompose": {
+    "file": "Compose file: {{path}}",
+    "profiles": "Profiles: {{names}}",
+    "change": "Profiles change from {{before}} to {{after}}",
+    "none": "none",
+    "ports": "Port choices to apply:"
+  },
+  "approvalBanner": {
+    "approved": "Approved: {{app}} now targets {{image}}.",
+    "approveError": "Could not approve.",
+    "rejected": "Approval request rejected.",
+    "rejectError": "Could not reject.",
+    "titleDeploy": "Deploy to",
+    "titlePromote": "Promotion to",
+    "awaiting": "is awaiting approval.",
+    "requestedBy": "Requested by {{name}}. This environment is protected: a different, sufficiently privileged user must approve it before it deploys.",
+    "requestedByAction": {
+      "delete_app": "Requested by {{name}}. This environment is protected: a different, sufficiently privileged user must approve it before the app is deleted.",
+      "restore_app": "Requested by {{name}}. This environment is protected: a different, sufficiently privileged user must approve it before the app is restored."
+    },
+    "progressAction": "{{received}} of {{required}} distinct approvers so far. The action runs when the last one approves.",
+    "approvedRestore": "Approved: {{app}} is restored and stopped. Start it when you are ready.",
+    "reject": "Reject",
+    "approve": "Approve",
+    "approving": "Approving...",
+    "viewQueue": "View queue",
+    "progress": "{{received}} of {{required}} distinct approvers so far. The deploy runs when the last one approves.",
+    "recorded": "Approval recorded: {{received}} of {{required}} distinct approvers.",
+    "from": "From {{source}}.",
+    "listTitle": "Waiting for approval"
+  },
+  "interruption": {
+    "interrupted": "Interrupted: the control plane restarted while this deploy was running",
+    "orphaned": "Orphaned: no build was running for this deploy, so it was canceled",
+    "retry": "Deploy again to retry"
+  },
+  "buildQueue": {
+    "chip": "{{state}}, {{used}} of {{total}} slots",
+    "state": {
+      "running": "Running",
+      "paused": "Paused",
+      "draining": "Draining"
+    },
+    "by": "by {{actor}}",
+    "menu": "Queue actions",
+    "resume": "Resume builds",
+    "drain": "Drain queue",
+    "drainHint": "Let running builds finish, hold new ones",
+    "done": {
+      "pause": "Build queue paused.",
+      "drain": "Build queue draining.",
+      "resume": "Build queue resumed."
+    },
+    "conflict": {
+      "pause": "The queue is already paused.",
+      "drain": "The queue is already draining.",
+      "resume": "The queue is already running."
+    },
+    "failed": "Could not change the build queue.",
+    "pause": {
+      "action": "Pause builds",
+      "title": "Pause the build queue",
+      "description": "Running builds finish. New builds wait until you resume.",
+      "reasonLabel": "Reason (optional)",
+      "reasonPlaceholder": "For example, registry maintenance",
+      "submit": "Pause"
+    },
+    "kill": {
+      "action": "Kill all builds",
+      "title": "Kill all builds?",
+      "description": "This cancels {{running}} running and {{queued}} queued builds.",
+      "confirm": "Kill all builds",
+      "confirming": "Killing",
+      "none": "No builds are running or queued right now.",
+      "more": "and {{count}} more",
+      "alsoPause": "Also pause the queue",
+      "stepUp": "Confirm your password to cancel every build.",
+      "done_one": "Canceled {{count}} build.",
+      "done_other": "Canceled {{count}} builds.",
+      "someFailed": "{{count}} could not be canceled: {{apps}}",
+      "conflict": "The queue changed while you confirmed. Check the queue and try again.",
+      "failed": "Could not cancel the builds."
+    },
+    "banner": {
+      "paused": "Builds are paused",
+      "draining": "Builds are draining"
+    },
+    "autoResume": "Resumes automatically",
+    "panel": {
+      "title": "Build queue",
+      "summary": "{{running}} running, {{queued}} queued, {{used}} of {{total}} slots in use",
+      "position": "#{{position}}",
+      "waiting": "Waiting: {{reason}}"
+    },
+    "phase": {
+      "preparing": "Preparing",
+      "held": "Held",
+      "waiting": "Waiting",
+      "building": "Building"
+    }
+  },
+  "runners": {
+    "title": "Build runners",
+    "strategy": "Strategy: {{strategy}}",
+    "changeStrategy": "Change strategy",
+    "strategies": {
+      "first": "first available",
+      "least_loaded": "least loaded",
+      "sticky_per_app": "sticky per app"
+    },
+    "kind": {
+      "control_plane": "Control plane",
+      "node": "Build node"
+    },
+    "status": {
+      "ready": "Ready",
+      "busy": "Busy",
+      "pressure": "Under pressure",
+      "draining": "Draining",
+      "offline": "Offline"
+    },
+    "cores_one": "{{count}} core",
+    "cores_other": "{{count}} cores",
+    "load": "Load {{load}}",
+    "slots": "{{used}} of {{total}} slots ({{percent}}%)",
+    "waiting_one": "{{count}} waiting",
+    "waiting_other": "{{count}} waiting",
+    "capacityLabel": "Build slots in use on {{name}}",
+    "labels": "Labels",
+    "lastBuild": "Last build:",
+    "skipped": "Skipped for new builds: {{reason}}",
+    "noBuilds": "No builds yet",
+    "cache": "Build cache {{size}}",
+    "builtOn": "Built on {{name}}",
+    "queued": "Queued {{wait}}",
+    "error": {
+      "title": "Could not load build runners",
+      "description": "The runner list did not load. Builds are not affected.",
+      "retry": "Reload"
+    },
+    "empty": {
+      "title": "Add a build node",
+      "description": "Builds run on the control plane. Enroll a second node with builds enabled to move them off the machine that serves your apps.",
+      "action": "Add build node",
+      "docs": "Build node routing"
+    },
+    "addNodeLink": "Add a build node",
+    "dismissHint": "Dismiss the build node suggestion",
+    "engines": {
+      "title": "Build engines",
+      "selected": "Engine: {{driver}}",
+      "next": "Next build: {{reason}}",
+      "elastic": "Elastic",
+      "picked": "Next pick",
+      "skipped": "Skipped: {{reason}}",
+      "cap": {
+        "stageEvents": "Stage events",
+        "perStageCache": "Per stage cache",
+        "rootless": "Rootless"
+      }
+    },
+    "elastic": {
+      "title": "Elastic runners",
+      "preview": "Preview plan",
+      "planOnly": "A plan only. Nothing is started or stopped.",
+      "off": "Elastic runners are off, so this plan would not run.",
+      "nothing": "Nothing would start or stop.",
+      "start": "Start {{size}} ({{arch}}) in {{region}}, about {{usd}} USD per month",
+      "stop": "Stop {{id}}: {{reason}}",
+      "refused": "No runner for {{arch}}: {{reason}}"
+    }
+  },
+  "runnerPref": {
+    "title": "Run builds on",
+    "description": "Choose where this app builds.",
+    "node": "Build node",
+    "labels": "Labels",
+    "labelsPlaceholder": "gpu, arch=arm64",
+    "pin": "Only this builder",
+    "pinHint": "If it cannot build, use the control plane, never another node.",
+    "pinNeedsNode": "Pick a builder first.",
+    "noAbility": "You need deploy access to change this.",
+    "clear": "Clear",
+    "save": "Save",
+    "saved": "Build runner saved",
+    "cleared": "Build runner cleared",
+    "retry": "Retry",
+    "prodTipLabel": "About production builds",
+    "prodTip": "Production environments never build on a personal builder unless that environment allows it. The build then falls back to another builder or the control plane.",
+    "mode": "Run on",
+    "modeAuto": "Automatic",
+    "modeControlPlane": "Control plane only",
+    "modeNode": "Specific builder",
+    "pickNode": "Pick a builder",
+    "nodeNeeded": "A specific builder needs a builder picked.",
+    "modeTipLabel": "About build placement",
+    "modeTip": "Automatic follows the global strategy. Control plane only always builds on this server and never on a builder. Specific builder uses the one you pick, and Only this builder stops it falling back to another node."
+  },
+  "copyRow": {
+    "rolledBackTo": "Rolled back to {{id}}",
+    "rolledBack": "Rolled back",
+    "promotedFrom": "Promoted from {{id}}",
+    "promoted": "Promoted"
+  },
+  "buildPlacement": {
+    "title": "Build order",
+    "description": "Builds go to the first node in this list that is online and has a free slot.",
+    "preferred": "Preferred",
+    "dragHandle": "Drag to reorder {{name}}",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "moved": "{{name}} moved to position {{position}} of {{total}}",
+    "controlPlaneNote": "The server that runs your apps",
+    "controlPlaneLast": "Used only as a last resort",
+    "controlPlaneNever": "Not used for builds",
+    "kind": {
+      "control_plane": "Control plane",
+      "cloud": "Cloud",
+      "mac": "Mac",
+      "linux": "Linux"
+    },
+    "status": {
+      "online": "Online",
+      "offline": "Offline",
+      "sleeping": "Sleeping"
+    },
+    "freeSlots_one": "{{count}} free slot",
+    "freeSlots_other": "{{count}} free slots",
+    "listLabel": "Build nodes in order",
+    "defaultNode": "Default build node",
+    "defaultNone": "None",
+    "defaultHelp": "Preferred for builds while it is online and has room.",
+    "policy": "Control plane builds",
+    "policyLast": "Only as a last resort",
+    "policyLastHelp": "Build on the server only when no build node can take the job.",
+    "policyNever": "Never build on this server",
+    "policyNeverHelp": "Builds wait or fail instead of loading the server that runs your apps.",
+    "policyAllow": "Treat as a normal build node",
+    "policyAllowHelp": "The server takes part in the order above like any other node.",
+    "neverWarning": "Builds will fail with a clear message when no build node is available.",
+    "neverProblem": "No build node is online, so every build will be refused right now.",
+    "fixLastResort": "Switch to Last resort",
+    "addNode": "Add a build node",
+    "save": "Save",
+    "saving": "Saving",
+    "reset": "Reset",
+    "unsaved": "Unsaved changes",
+    "saved": "Build order saved",
+    "saveFailed": "Could not save the build order",
+    "loadFailed": "Could not load the build order",
+    "retry": "Reload",
+    "cliSummary": "Use the CLI",
+    "cliHelp": "Run this on a machine logged in to this server:"
+  },
+  "diff": {
+    "title": "What changed",
+    "jump": "Jump to a group",
+    "image": "Image",
+    "config": "Config",
+    "env": "Environment",
+    "unchanged": "No changes.",
+    "noChanges": "No changes",
+    "copyValue": "Copy value {{value}}",
+    "none": "(none)",
+    "hidden": "value not shown",
+    "status": {
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Changed"
+    },
+    "kind": {
+      "secret": "Secret value",
+      "database": "Database-resolved value",
+      "vault": "Vault-resolved value"
+    },
+    "fields": {
+      "image": "Image",
+      "image_digest": "Image digest",
+      "commit_sha": "Commit",
+      "source": "Trigger source",
+      "port": "Port",
+      "host_port": "Host port",
+      "bind_address": "Network interface",
+      "domains": "Domains",
+      "resources_memory_bytes": "Memory limit",
+      "resources_nano_cpus": "CPU limit",
+      "resources_swap_memory_bytes": "Swap limit",
+      "resources_cpuset_cpus": "CPU set",
+      "strategy": "Deploy strategy",
+      "replicas": "Replicas",
+      "volumes": "Volumes",
+      "labels": "Labels",
+      "health_readiness_path": "Readiness path",
+      "health_readiness_interval": "Readiness interval",
+      "health_readiness_timeout": "Readiness timeout",
+      "health_readiness_failures": "Readiness failure threshold",
+      "health_liveness_path": "Liveness path",
+      "health_liveness_interval": "Liveness interval",
+      "health_liveness_timeout": "Liveness timeout",
+      "health_liveness_failures": "Liveness failure threshold"
+    }
+  },
+  "delivery": {
+    "title": "Delivery metrics",
+    "window": "Window",
+    "unknown": "Unknown",
+    "failed": "Could not load delivery metrics.",
+    "truncated": "Older deploys were left out. Counted since {{date}}.",
+    "samples_one": "{{count}} sample",
+    "samples_other": "{{count}} samples",
+    "perDay": "{{value}} per day",
+    "frequency": "Deploy frequency",
+    "leadTime": "Lead time",
+    "failureRate": "Change failure rate",
+    "restore": "Time to restore",
+    "windows": {
+      "7d": "7 days",
+      "30d": "30 days",
+      "90d": "90 days"
+    },
+    "waiting": "Not measured yet. {{items}}",
+    "how": {
+      "no_finished_deploys": "Deploy an app within this window.",
+      "not_enough_samples": "More deploys are needed, or a longer window.",
+      "commit_time_unknown": "Deploy from a Git source so commit times are recorded.",
+      "no_failures": "No change has failed, so there is nothing to restore.",
+      "not_restored_yet": "Ship a successful deploy to close the open failure.",
+      "window_too_short": "Choose a longer window."
+    }
+  },
+  "whatChanged": {
+    "title": "What changed",
+    "packages": "Packages",
+    "packagesSummary": "{{added}} added, {{removed}} removed, {{changed}} changed",
+    "packagesCut": "The lists are cut, so the counts are a minimum.",
+    "noPackageChanges": "No package changes.",
+    "imageSize": "Image size",
+    "imageSizeValue": "{{from}} to {{to}} ({{delta}})",
+    "migrations": "Migrations",
+    "nothing": "Nothing else changed that this view can see."
+  },
+  "retry": {
+    "line": "Automatic retry {{attempt}} of {{max}}",
+    "reason": "after {{reason}}",
+    "in": "retrying {{when}}",
+    "cancel": "Cancel retry"
+  },
+  "drift": {
+    "check": "Check drift",
+    "badge_one": "Drifted: {{count}} change",
+    "badge_other": "Drifted: {{count}} changes",
+    "none": "No drift",
+    "failed": "Could not check drift"
+  },
+  "promoteAll": {
+    "scheduleRun": "Schedule promotion",
+    "scheduled": "Scheduled: {{count}}",
+    "scheduledHint": "Cancel a promotion from its app's deploys page until it runs.",
+    "scheduleNote": "The releases listed here are promoted at that time. Access, freezes and app health are checked again then.",
+    "scheduleApproval": "Approval is requested at that time, as one batch.",
+    "stepUpReason": "Approving the promotion to {{app}} needs a quick check that it is you.",
+    "button": "Promote all",
+    "title": "Promote {{from}} to {{to}}",
+    "description": "Deploys the images of every app in the source environment to its counterpart in the target.",
+    "loading": "Loading preview",
+    "nothing": "Nothing to promote, the target already matches.",
+    "needsApproval": "The target is protected, so each app waits for approval.",
+    "includeEnv": "Also copy {{count}} differing env var keys",
+    "confirm": "I confirm promoting into {{to}}",
+    "run": "Promote",
+    "cancel": "Cancel",
+    "close": "Close",
+    "done_one": "{{count}} app promoted.",
+    "done_other": "{{count}} apps promoted.",
+    "pending_one": "{{count}} awaiting approval",
+    "pending_other": "{{count}} awaiting approval",
+    "batch": "Batch {{id}}",
+    "approve": "Approve batch",
+    "approved": "Batch approved",
+    "contractWarning": "Env contract warning: {{keys}}",
+    "envKeys": "Env keys that differ"
+  },
+  "lane": {
+    "title": "Building now",
+    "none": "No deployments in progress",
+    "count_one": "{{count}} deployment in progress",
+    "count_other": "{{count}} deployments in progress",
+    "progress": "Step progress",
+    "cancel": "Cancel",
+    "longRunning": "Long running",
+    "showAll": "Show all {{count}}",
+    "showLess": "Show less"
+  },
+  "notifyTest": {
+    "send": "Send test",
+    "sending": "Sending",
+    "ok": "Test message sent",
+    "failed": "Test failed: {{message}}"
+  },
+  "held": {
+    "nodeWaiting": "Waiting for {{node}} to come back",
+    "node": "It runs by itself when the server is back and expires {{until}}. Cancel it from the row menu to drop it.",
+    "approval": "Another person with deploy access has to approve it before it runs.",
+    "approvalLink": "Approve or reject",
+    "freeze": "It runs by itself when the freeze window ends. Cancel it from the row menu to drop it.",
+    "freezeLink": "Review freeze windows"
+  },
+  "probeForm": {
+    "currently": "Currently: {{probe}}, every {{interval}}",
+    "notConfigured": "Currently: not configured",
+    "tcpSummary": "TCP connect to the service port",
+    "httpSummary": "{{scheme}} {{path}}, expects {{status}}",
+    "execToggle": "Run a command instead of HTTP",
+    "execToggleHelp": "Exit code 0 inside the container means healthy.",
+    "tcpToggle": "Check a TCP connection instead of HTTP",
+    "tcpToggleHelp": "Healthy when a connection to the service port opens.",
+    "command": "Command",
+    "commandHelp": "Runs through /bin/sh -c inside the container.",
+    "healthPath": "Health path",
+    "presetGroup": "{{title}} path preset",
+    "customPath": "Custom path",
+    "noCheck": "No health check",
+    "presetHelp": "A preset also fills interval, timeout and failure threshold.",
+    "path": "Path",
+    "probeOff": "Probe is not configured.",
+    "advanced": "Advanced",
+    "https": "HTTPS",
+    "skipTls": "Skip TLS verification",
+    "skipTlsHelp": "For a self-signed certificate inside the container.",
+    "followRedirects": "Follow redirects",
+    "followRedirectsHelp": "Off judges the 3xx response itself against the expected status.",
+    "expectedStatus": "Expected status",
+    "expectedStatusHelp": "Codes or ranges, e.g. 200-399 or 200,204.",
+    "hostHeader": "Host header",
+    "port": "Health check port",
+    "portHelp": "Only if the check listens on another port than the app. Empty uses the app port.",
+    "tcpSummaryPort": "TCP connect to port {{port}}",
+    "httpSummaryPort": "{{scheme}} {{path}} on port {{port}}, expects {{status}}",
+    "interval": "Interval (seconds)",
+    "timeout": "Timeout (seconds)",
+    "failures": "Failure threshold",
+    "headers": "Request headers",
+    "headersHelp": "Sent with the check, for example X-Forwarded-Proto: https. Stored in plain text, so no credentials.",
+    "headerName": "Header name",
+    "headerValue": "Header value",
+    "addHeader": "Add header",
+    "removeHeader": "Remove header {{n}}",
+    "headerError": {
+      "name": "Use letters, digits and dashes in the header name.",
+      "refused": "This header is not allowed: credentials would be stored in plain text, and Host has its own field.",
+      "duplicate": "This header is already listed.",
+      "value": "The value cannot contain line breaks or control characters."
+    }
+  },
+  "probeDetect": {
+    "run": "Auto-detect",
+    "running": "Detecting...",
+    "probing": "Probing the running container, this takes a few seconds.",
+    "failed": "Auto-detect failed.",
+    "found": "Found a working health check at <code>{{path}}</code>.",
+    "useIt": "Use it",
+    "use": "Use"
+  },
+  "integrationsRestart": {
+    "title": "{{name}} picks this up after a restart."
+  },
+  "gitSource": {
+    "title": "Git source",
+    "open": "Open Source"
+  },
+  "sbomDiff": {
+    "action": "What this release brings in",
+    "loading": "Comparing packages",
+    "same": "Same packages as the running release.",
+    "newLicenses": "Licenses not used before: {{licenses}}",
+    "added": "Added",
+    "changed": "Upgraded or downgraded",
+    "removed": "Removed",
+    "truncated": "The list was cut at the server limit."
+  },
+  "note": {
+    "add": "Add note",
+    "edit": "Edit note",
+    "label": "Deploy note",
+    "placeholder": "Add a short note, e.g. do not roll back to this",
+    "save": "Save note",
+    "failed": "Could not save the note."
+  },
+  "perDay": {
+    "title": "Deploys per day (UTC)",
+    "day": "{{date}}: {{succeeded}} succeeded, {{failed}} failed"
+  },
+  "specResult": {
+    "failed": "Failed",
+    "started": "Started"
+  },
+  "cancelDialog": {
+    "title": "Cancel this deploy?",
+    "running": "Stops the build in progress. The release currently serving traffic is untouched.",
+    "queued": "Removes this deploy from the queue.",
+    "keep": "Keep it running",
+    "toast": "Deploy canceled.",
+    "pending": "Canceling...",
+    "confirm": "Cancel deploy"
+  },
+  "digestChip": {
+    "hint": {
+      "Resolved": "Resolved from the registry at deploy time",
+      "AlreadyPinned": "The deployed reference already carried this digest",
+      "LocalBuild": "Image ID of the image this deploy built",
+      "PullFailedUsingCached": "The registry was unreachable, so the locally cached image was deployed",
+      "Unresolved": "Neither the registry nor the local cache knew this tag; the node resolves it when it starts the container"
+    },
+    "noDigest": "no digest",
+    "unresolved": "unresolved",
+    "cached": "cached",
+    "serving": "Serving",
+    "mismatch": "Image mismatch",
+    "runningInstead": "Running {{id}} instead of the deployed image",
+    "unknown": "unknown"
+  },
+  "quickLinks": {
+    "logs": "Logs",
+    "logsDesc": "Live and historical container output",
+    "metrics": "Metrics",
+    "metricsDesc": "CPU, memory, and network usage",
+    "alerts": "Alerts",
+    "alertsDesc": "Notification rules for this app",
+    "history": "Deploy history",
+    "historyDesc": "Every attempt for this app"
+  },
+  "buildStrain": {
+    "title": "This node is under sustained load",
+    "detail": "Builds and apps both run on this one node, so a heavy build competes with whatever else is serving traffic. Add a second node to spread that load, then route builds to it from that node's detail page.",
+    "guide": "Read the build routing guide"
+  },
+  "repoBar": {
+    "private": "Private repository",
+    "select": "Select a branch",
+    "search": "Search branches...",
+    "change": "Change"
+  },
+  "deploymentNote": {
+    "blockedBy": "(blocked by <ref/>)",
+    "canceled": "Canceled",
+    "canceledBy": "Canceled by {{name}}",
+    "replacedBy": "Replaced by <ref/>",
+    "supersededBy": "Superseded by <ref/>. A newer deploy for the same branch replaced this one before it built.",
+    "queued": "Queued",
+    "queuedAt": "Queued #{{place}}"
+  },
+  "stageTabs": {
+    "ariaLabel": "Deploy sections"
+  },
+  "stages": {
+    "title": "Deploy stages",
+    "status": {
+      "pending": "Pending",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "unknown": "Unknown"
+    }
+  },
+  "previewThumb": {
+    "source": {
+      "screenshot": "Screenshot",
+      "siteImage": "Site image",
+      "card": "Card"
+    },
+    "captureFailed": "Could not start a preview capture.",
+    "alt": "Preview of deployment {{id}}",
+    "noPreview": "No preview",
+    "capturing": "Capturing...",
+    "recapture": "Recapture"
+  },
+  "compareView": {
+    "from": "From",
+    "to": "To",
+    "notTracked": "Not tracked: {{fields}}",
+    "rollbackTriggered": "Rollback triggered.",
+    "redeploying": "Redeploying {{image}}.",
+    "running": "Currently running",
+    "started": "Started {{date}}",
+    "rollingBack": "Rolling back...",
+    "rollbackTo": "Roll back to this build"
+  },
+  "specForm": {
+    "keyRequired": "Service key is required",
+    "imageRequired": "Image reference is required for build type \"image\"",
+    "composeRequired": "Compose file path is required for build type \"compose\"",
+    "repoRequired": "Repository URL is required",
+    "refRequired": "Branch, tag, or commit is required",
+    "servicesRequired": "At least one service is required",
+    "duplicateKey": "Duplicate service key",
+    "title": "Deploy multiple services",
+    "intro": "Fan an app.yaml-style services: map out into independent builds, all under this app.",
+    "repoUrl": "Repository URL",
+    "ref": "Branch, tag, or commit",
+    "imagePrefix": "Image name prefix (optional)",
+    "addService": "Add service",
+    "deploying": "Deploying...",
+    "deploy": "Deploy services",
+    "key": "Service key",
+    "buildType": "Build type",
+    "port": "Port (optional)",
+    "removeService": "Remove service",
+    "imageRef": "Image reference",
+    "domains": "Domains (optional, comma-separated)",
+    "placeholderNote": "The service key above is a placeholder: every service this compose file declares becomes its own real service under this app, using its own name, port, and domains from the file itself.",
+    "composePath": "Compose file path",
+    "dockerfilePath": "Dockerfile path (optional)",
+    "buildPath": "Build path (optional)",
+    "triggered": "Deploy triggered for app_id {{id}}"
+  },
+  "strategyEditor": {
+    "replicasRequired": "Replicas is required",
+    "replicasWhole": "Replicas must be a whole number",
+    "replicasMin": "Replicas must be at least 1",
+    "recreate": "Recreate",
+    "blueGreen": "Blue-green",
+    "rolling": "Rolling",
+    "saved": "Deploy strategy saved.",
+    "title": "Deploy strategy",
+    "intro": "How new deploys roll out, and how many replicas stay running.",
+    "strategy": "Strategy",
+    "replicas": "Replicas",
+    "saving": "Saving...",
+    "save": "Save deploy strategy"
+  },
+  "promotePlan": {
+    "untouched": "Left untouched: {{list}}. Values are never shown.",
+    "anyway": "Promote anyway",
+    "freeze": "Deploy freeze",
+    "freezeActive": "A freeze window is active.",
+    "override": "Override the freeze",
+    "reasonLabel": "Freeze override reason",
+    "reasonPlaceholder": "Reason (recorded on the deploy)",
+    "applyEnv_one": "Also apply the {{count}} env key change",
+    "applyEnv_other": "Also apply the {{count}} env key changes"
+  },
+  "list": {
+    "loading": "Loading deployments",
+    "loadMoreFailed": "Could not load more.",
+    "loadingShort": "Loading",
+    "retry": "Retry",
+    "loadMore": "Load More"
+  },
+  "comparePage": {
+    "emptyTitle": "Nothing selected to compare",
+    "emptyHint": "Pick two deploys (or one deploy and “compare to current”) from the deploy history list.",
+    "back": "Back to deploy history",
+    "comparing": "Comparing deploys"
+  },
+  "indexPage": {
+    "title": "Deploy history"
+  },
+  "attemptRow": {
+    "status": {
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "running": "Running",
+      "held": "Held (frozen)",
+      "awaiting_approval": "Awaiting approval",
+      "superseded": "Superseded",
+      "queued": "Queued",
+      "canceled": "Canceled",
+      "refused": "Refused",
+      "pending": "Queued until node returns"
+    },
+    "compareCurrent": "Compare to current",
+    "compareCurrentHint": "See what changed against the live release",
+    "noDigest": "No digest recorded: redeploys by image tag",
+    "cancelDeploy": "Cancel deploy",
+    "cancelRunningHint": "Stops the build; the serving release is untouched",
+    "cancelQueuedHint": "Removes it from the queue",
+    "select": "Select {{title}} to compare",
+    "moreActions": "More actions for {{title}}"
+  }
+}

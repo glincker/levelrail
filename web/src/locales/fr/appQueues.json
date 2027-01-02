@@ -1,107 +1,106 @@
 {
-  "title": "Files d'attente",
-  "unknown": "inconnu",
-  "pausedUnknown": "En pause : inconnu",
-  "addWorker": "Ajouter un worker",
-  "declare": "Pour ajouter un worker, déclarez-le sous processes dans le fichier de l'application.",
+  "title": "Queues",
+  "unknown": "unknown",
+  "pausedUnknown": "Paused: unknown",
+  "addWorker": "Add a worker",
+  "declare": "To add a worker, declare it under processes in the app file.",
   "count": {
-    "waiting": "En attente : {{value}}",
-    "active": "Actives : {{value}}",
-    "delayed": "Différées : {{value}}",
-    "failed": "Échouées : {{value}}",
-    "waiting_children": "En attente de sous-tâches : {{value}}",
-    "kept_completed": "Terminées conservées : {{value}}",
-    "workers": "Workers : {{value}}",
-    "oldest": "Plus ancienne attente : {{value}}"
+    "waiting": "Waiting: {{value}}",
+    "active": "Active: {{value}}",
+    "delayed": "Delayed: {{value}}",
+    "failed": "Failed: {{value}}",
+    "waiting_children": "Waiting on children: {{value}}",
+    "kept_completed": "Kept completed: {{value}}",
+    "workers": "Workers: {{value}}",
+    "oldest": "Oldest waiting: {{value}}"
   },
   "status": {
-    "paused": "En pause, aucune tâche n'est prise.",
-    "no_worker": "Aucun worker n'est actif.",
-    "not_processing": "Aucune tâche n'est en cours.",
-    "has_failures": "Des tâches ont échoué."
+    "paused": "Paused, so no job is taken.",
+    "no_worker": "No worker is active.",
+    "not_processing": "No job is being worked on.",
+    "has_failures": "Some jobs have failed."
   },
   "state": {
-    "partial": "Seule une partie des clés a été lue, des files ou des chiffres peuvent manquer.",
-    "suspended": "La base est suspendue, ses files ne sont pas lues.",
-    "unreachable": "La base est injoignable.",
-    "unreadable": "Les files n'ont pas pu être lues.",
-    "no_access": "Vous n'avez pas accès à cette base.",
-    "external": "C'est une base externe, ses files ne sont pas lues."
+    "partial": "Only part of the keys were read, some queues or numbers may be missing.",
+    "suspended": "The database is suspended, its queues are not read.",
+    "unreachable": "The database could not be reached.",
+    "unreadable": "The queues could not be read.",
+    "no_access": "You do not have access to this database.",
+    "external": "This is an external database, its queues are not read."
   },
   "failures": {
-    "title": "Tâches échouées dans {{queue}}",
-    "none": "Aucune tâche échouée.",
-    "hidden": "Vous n'êtes pas autorisé à voir le détail des échecs.",
-    "noReason": "Raison inconnue",
-    "meta": "Tentatives : {{attempts}}, échec : {{when}}"
+    "title": "Failed jobs in {{queue}}",
+    "none": "No failed jobs.",
+    "hidden": "You do not have permission to see failure details.",
+    "noReason": "Reason unknown",
+    "meta": "Attempts: {{attempts}}, failed: {{when}}"
   },
-  "failedKept_one": "{{count}} tâche échouée conservée",
-  "failedKept_other": "{{count}} tâches échouées conservées",
-  "failedKept_many": "{{count}} tâches échouées conservées",
   "picker": {
-    "label": "File",
-    "choose": "Choisir une file",
-    "none": "Cette application n'a pas encore de file à choisir."
+    "label": "Queue",
+    "choose": "Choose a queue",
+    "none": "This app has no queue to choose yet."
   },
   "actions": {
-    "scale": "Ajuster selon cette file",
-    "scaleNamed": "Ajuster selon la file {{queue}}",
-    "scaleSaved": "Mise à l'échelle enregistrée",
-    "alert": "M'alerter",
-    "alertNamed": "M'alerter sur la file {{queue}}"
+    "scale": "Scale on this queue",
+    "scaleNamed": "Scale on queue {{queue}}",
+    "scaleSaved": "Scaling saved",
+    "alert": "Alert me",
+    "alertNamed": "Alert me about queue {{queue}}"
   },
   "alert": {
     "queue_backlog": {
-      "threshold": "Tâches en attente au-delà de",
-      "duration": "Pendant"
+      "threshold": "Waiting jobs above",
+      "duration": "For this long"
     },
     "queue_failures": {
-      "threshold": "Nouveaux échecs au-delà de",
-      "duration": "Comptés sur"
+      "threshold": "New failed jobs above",
+      "duration": "Counted within"
     }
   },
   "retry": {
-    "all": "Relancer les échecs",
-    "allNamed": "Relancer les tâches échouées de {{queue}}",
-    "one": "Relancer",
-    "oneNamed": "Relancer la tâche {{id}}",
-    "titleOne": "Relancer la tâche {{id}}",
-    "titleAll": "Relancer les tâches échouées de {{queue}}",
-    "subtitle": "La commande ci-dessous s'exécute dans une copie ponctuelle de l'application. Rien ne s'exécute sans confirmation.",
-    "cap": "Relance au plus {{count}} tâches échouées par exécution.",
-    "env": "Variables de connexion : {{names}}",
-    "command": "Commande",
-    "cancel": "Annuler",
-    "close": "Fermer",
-    "confirm": "Lancer la relance",
-    "running": "Relance en cours...",
-    "run": "Exécution {{id}}",
-    "numbers": "Relancées : {{retried}}. Erreurs : {{errors}}. Encore en échec : {{remaining}}.",
+    "all": "Retry failed",
+    "allNamed": "Retry failed jobs in {{queue}}",
+    "one": "Retry",
+    "oneNamed": "Retry job {{id}}",
+    "titleOne": "Retry job {{id}}",
+    "titleAll": "Retry failed jobs in {{queue}}",
+    "subtitle": "This runs the command below in a one-off copy of the app. Nothing runs until you confirm.",
+    "cap": "Retries at most {{count}} failed jobs in one run.",
+    "env": "Connection variables: {{names}}",
+    "command": "Command",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Run retry",
+    "running": "Retry is running...",
+    "run": "Run {{id}}",
+    "numbers": "Retried: {{retried}}. Errors: {{errors}}. Still failed: {{remaining}}.",
     "result": {
-      "done": "Relance terminée.",
-      "nothing_failed": "Aucune tâche n'était en échec.",
-      "library_missing": "L'image de l'application n'a pas la bibliothèque de files ; rien n'a été relancé.",
-      "job_not_found": "La tâche n'existe plus.",
-      "job_not_failed": "La tâche n'est plus en échec.",
-      "connect_failed": "L'application n'a pas pu se connecter à la base de la file.",
-      "failed": "La relance a échoué.",
-      "unknown": "L'exécution s'est terminée sans résultat. Vérifiez-la avant de réessayer."
+      "done": "Retry finished.",
+      "nothing_failed": "There were no failed jobs.",
+      "library_missing": "The app image has no queue library, so nothing was retried.",
+      "job_not_found": "The job no longer exists.",
+      "job_not_failed": "The job is no longer in the failed state.",
+      "connect_failed": "The app could not connect to the queue database.",
+      "failed": "The retry failed.",
+      "unknown": "The run ended without a result. Check the run before trying again."
     }
   },
   "history": {
-    "title": "Historique",
-    "window": "Période",
+    "title": "History",
+    "window": "Time range",
     "windows": {
-      "1h": "1 heure",
-      "6h": "6 heures",
-      "24h": "24 heures",
-      "168h": "7 jours"
+      "1h": "1 hour",
+      "6h": "6 hours",
+      "24h": "24 hours",
+      "168h": "7 days"
     },
-    "empty": "Aucune mesure pour le moment.",
-    "depth": "Tâches au fil du temps",
-    "waiting": "En attente",
-    "active": "Actives",
-    "failed": "En échec",
-    "age": "Attente la plus ancienne (secondes)"
-  }
+    "empty": "No readings yet.",
+    "depth": "Jobs over time",
+    "waiting": "Waiting",
+    "active": "Active",
+    "failed": "Failed",
+    "age": "Oldest waiting (seconds)"
+  },
+  "failedKept_one": "{{count}} failed job kept",
+  "failedKept_other": "{{count}} failed jobs kept"
 }

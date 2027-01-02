@@ -1,11 +1,11 @@
 {
-  "title": "安装后：{{name}}",
-  "dismiss": "忽略",
+  "title": "After install: {{name}}",
+  "dismiss": "Dismiss",
   "steps": {
-    "open_admin": "打开管理页面",
-    "create_login": "首次访问时创建管理员登录账号",
-    "change_default_login": "使用默认登录账号（admin / umami）登录，然后修改密码",
-    "point_domain": "将你的域名指向此应用"
+    "open_admin": "Open the admin page",
+    "create_login": "Create your admin login on first visit",
+    "change_default_login": "Sign in with the default login (admin / umami), then change the password",
+    "point_domain": "Point your domain at this app"
   },
-  "domainsLink": "添加域名"
+  "domainsLink": "Add a domain"
 }

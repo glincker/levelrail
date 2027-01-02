@@ -1,15 +1,15 @@
 {
-  "title": "Permanecer conectado",
-  "toggle": "Manter conectado neste dispositivo",
-  "askAgain": "Será pedido um novo acesso em {{date}}.",
-  "askAgainIdle": "Será pedido um novo acesso em {{date}}, ou antes após {{idle}} sem uso.",
-  "teamIdle": "A política da sua equipe desconecta você após {{idle}} sem uso.",
-  "teamLifetime": "A política da sua equipe desconecta você {{time}} depois do acesso.",
-  "host": "Este acesso funciona apenas em {{host}}.",
+  "title": "Staying signed in",
+  "toggle": "Keep me signed in on this device",
+  "askAgain": "You will be asked to sign in again on {{date}}.",
+  "askAgainIdle": "You will be asked to sign in again on {{date}}, or sooner after {{idle}} without use.",
+  "teamIdle": "Your team's policy signs you out after {{idle}} without use.",
+  "teamLifetime": "Your team's policy signs you out {{time}} after sign-in.",
+  "host": "This sign-in works only at {{host}}.",
   "confirm": {
-    "title": "Deixar de manter este dispositivo conectado?",
-    "body": "Esta sessão pode ser mais antiga que o limite normal, então desativar pode desconectar você agora.",
-    "action": "Desativar"
+    "title": "Stop keeping this device signed in?",
+    "body": "This session may be older than the normal limit, so turning this off may sign you out now.",
+    "action": "Turn off"
   },
-  "stepUp": "Confirme sua identidade para manter este dispositivo conectado."
+  "stepUp": "Confirm it is you to keep this device signed in."
 }

@@ -1,9 +1,9 @@
 {
   "ciTemplates": {
-    "title": "Файл пайплайна для вашего CI",
-    "infoTipLabel": "О файлах пайплайнов CI",
-    "description": "Выберите ваш CI, чтобы получить готовый файл пайплайна для этого приложения. GitHub, GitLab и CircleCI используют недолговечный токен идентичности, поэтому ничего долгоживущего не хранится. Jenkins и Buildkite используют токен деплоера, который может только читать и разворачивать.",
-    "providerLabel": "Провайдер CI",
+    "title": "Pipeline file for your CI",
+    "infoTipLabel": "About CI pipeline files",
+    "description": "Pick your CI to get a ready pipeline file for this app. GitHub, GitLab and CircleCI use a short-lived identity token, so nothing long-lived is stored. Jenkins and Buildkite use a deployer token that can only read and deploy.",
+    "providerLabel": "CI provider",
     "providers": {
       "github": "GitHub Actions",
       "gitlab": "GitLab CI",
@@ -11,21 +11,21 @@
       "jenkins": "Jenkins",
       "buildkite": "Buildkite"
     },
-    "needsDomain": "URL панели пока не задан. Задайте его в настройках, чтобы ваш CI мог обращаться к этому управляющему серверу.",
-    "oidcNote": "Сначала добавьте доверенный пайплайн в разделе деплоя из CI, тогда в вашем CI не будет храниться токен.",
+    "needsDomain": "No dashboard URL is set yet. Set one in Settings so your CI can reach this control plane.",
+    "oidcNote": "Add a trusted pipeline in Deploy from CI first, then no token is stored in your CI.",
     "token": {
-      "create": "Создать токен деплоера",
-      "label": "Токен деплоера",
-      "shownOnce": "Скопируйте это сейчас. Повторно он не показывается.",
-      "errorTitle": "Не удалось создать токен.",
-      "helpScoped": "Этот файл читает сохранённый токен. Токен ограничен проектом этого приложения и может читать и разворачивать все приложения в этом проекте, но ничего за его пределами. Он может только: {{abilities}}. Храните его как секрет в вашем CI.",
-      "helpInstallWide": "Этот файл читает сохранённый токен. Это приложение не входит ни в один проект, поэтому токен может разворачивать любое приложение на этом сервере и может только: {{abilities}}. Лучше используйте пайплайн OIDC или сначала переместите приложение в проект.",
-      "helpUnavailable": "Этот файл читает сохранённый токен. Этот сервер не может ограничить токен проектом приложения, поэтому токен может разворачивать любое приложение на этом сервере и может только: {{abilities}}. Лучше используйте пайплайн OIDC.",
-      "createInstallWide": "Создать токен на всю установку",
-      "helpProjectMissing": "Этот файл читает сохранённый токен. Приложение указывает проект, которого больше нет, поэтому токен нельзя ограничить проектом, и он может разворачивать любое приложение на этом сервере. Он может только: {{abilities}}. Сначала исправьте проект приложения или используйте пайплайн OIDC."
+      "create": "Create deployer token",
+      "label": "Deployer token",
+      "shownOnce": "Copy this now. It is not shown again.",
+      "errorTitle": "Could not create the token.",
+      "helpScoped": "This file reads a stored token. The token is limited to this app's project and can read and deploy every app in that project, nothing outside it. It can only: {{abilities}}. Store it as a secret in your CI.",
+      "helpInstallWide": "This file reads a stored token. This app is in no project, so the token can deploy any app on this server and can only: {{abilities}}. Prefer an OIDC pipeline, or move the app into a project first.",
+      "helpUnavailable": "This file reads a stored token. This server cannot limit a token to the app's project, so the token can deploy any app on this server and can only: {{abilities}}. Prefer an OIDC pipeline.",
+      "createInstallWide": "Create install-wide token",
+      "helpProjectMissing": "This file reads a stored token. The app names a project that no longer exists, so the token cannot be limited to a project and can deploy any app on this server. It can only: {{abilities}}. Fix the app's project first, or prefer an OIDC pipeline."
     },
-    "apiUrl": "Задайте в вашем CI LEVELRAIL_API_URL равным {{url}}.",
-    "download": "Скачать файл",
-    "staticHint": "Это статический сайт, поэтому пайплайн публикует собранную папку через CLI Levelrail. Образ не собирается."
+    "apiUrl": "Set LEVELRAIL_API_URL to {{url}} in your CI.",
+    "download": "Download file",
+    "staticHint": "This is a static site, so the pipeline publishes your built folder with the Levelrail CLI. No image is built."
   }
 }

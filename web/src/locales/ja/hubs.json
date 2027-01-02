@@ -1,45 +1,45 @@
 {
   "variables": {
     "page": {
-      "title": "変数",
-      "description": "共有変数の保管場所です。名前と数のみを表示し、値は表示されません。"
+      "title": "Variables",
+      "description": "Where shared variables live. Names and counts only, values are never shown here."
     },
-    "open": "開く",
+    "open": "Open",
     "count": {
-      "vars_other": "{{count}}件の変数",
-      "unknown": "集計中"
+      "unknown": "Counting",
+      "vars_other": "{{count}} variables"
     },
     "org": {
-      "title": "組織",
+      "title": "Organizations",
       "empty": {
-        "title": "組織がありません",
-        "description": "組織を作成すると、そのプロジェクト間で変数を共有できます。"
+        "title": "No organizations",
+        "description": "Create an organization to share variables across its projects."
       }
     },
     "project": {
-      "title": "プロジェクト",
-      "environments": "各プロジェクトのページには環境も一覧表示され、環境ごとに独自の変数を持てます。",
+      "title": "Projects",
+      "environments": "Each project page also lists its environments, which hold their own variables.",
       "empty": {
-        "title": "プロジェクトがありません",
-        "description": "プロジェクトを作成すると、そのアプリ間で変数を共有できます。"
+        "title": "No projects",
+        "description": "Create a project to share variables across its apps."
       }
     },
     "apps": {
-      "title": "アプリ",
-      "note": "1つのアプリの変数は、設定の環境で編集します。",
-      "open": "アプリを開く"
+      "title": "Apps",
+      "note": "Variables for one app are edited under Config, Environment.",
+      "open": "Open apps"
     }
   },
   "sources": {
     "page": {
-      "title": "ソース",
-      "description": "このインスタンスに接続されているGitプロバイダーです。"
+      "title": "Sources",
+      "description": "Git providers connected to this instance."
     },
-    "loading": "プロバイダーを読み込み中",
-    "error": "Gitプロバイダーを読み込めませんでした。",
+    "loading": "Loading providers",
+    "error": "Could not load git providers.",
     "empty": {
-      "title": "Gitプロバイダーがありません",
-      "description": "設定でプロバイダーを接続すると、リポジトリからデプロイできます。"
+      "title": "No git providers",
+      "description": "Connect a provider in Settings to deploy from a repository."
     },
     "provider": {
       "github": "GitHub",
@@ -51,177 +51,175 @@
       "azure_devops": "Azure DevOps"
     },
     "status": {
-      "notConnected": "未接続",
-      "ok": "接続済み",
-      "needs_reauthorize": "再認可が必要です",
-      "revoked": "取り消し済み",
-      "rate_limited": "レート制限中"
+      "notConnected": "Not connected",
+      "ok": "Connected",
+      "needs_reauthorize": "Needs reauthorization",
+      "revoked": "Revoked",
+      "rate_limited": "Rate limited"
     },
-    "accounts_other": "{{count}}件のアカウント",
-    "manage": "管理"
+    "manage": "Manage",
+    "accounts_other": "{{count}} accounts"
   },
   "providerHub": {
     "strip": {
-      "label": "プロバイダーの数値",
-      "active": "稼働中の{{servers}}",
-      "burn": "1時間あたりの費用",
-      "committed": "今期の確定額",
-      "budget": "予算の使用率",
-      "noBudget": "予算なし",
-      "perHour": "{{price}}/時",
-      "budgetBar": "予算: {{state}}"
+      "label": "Provider figures",
+      "active": "Active {{servers}}",
+      "burn": "Hourly burn",
+      "committed": "Committed this period",
+      "budget": "Budget used",
+      "noBudget": "No budget",
+      "perHour": "{{price}}/h",
+      "budgetBar": "Budget {{state}}"
     },
     "budget": {
-      "ok": "上限内",
-      "warning": "上限に近い",
-      "blocked": "ブロック中"
+      "ok": "within limit",
+      "warning": "near limit",
+      "blocked": "blocked"
     },
     "serverState": {
-      "active": "アクティブ",
-      "deleted": "削除済み",
-      "unknown_outcome": "結果不明",
-      "running": "稼働中",
-      "creating": "作成中",
-      "failed": "失敗",
-      "released": "解放済み"
+      "active": "Active",
+      "deleted": "Deleted",
+      "unknown_outcome": "Outcome unknown",
+      "running": "Running",
+      "creating": "Creating",
+      "failed": "Failed",
+      "released": "Released"
     },
     "row": {
-      "meta": "{{actor}}、{{when}}",
-      "system": "システム",
-      "counts": "予算に計上",
-      "unknownOutcome": "プロバイダーが{{server}}を確認していません。課金が続く可能性があるため、コンソールを確認してください。"
+      "meta": "{{actor}}, {{when}}",
+      "system": "system",
+      "counts": "Counts in budget",
+      "unknownOutcome": "The provider did not confirm this {{server}}. Check the provider console, it may still be billed."
     },
     "servers": {
       "title": "{{Servers}}",
-      "emptyTitle": "{{servers}}はまだありません",
-      "emptyBody": "{{server}}を追加すると、価格と予算への影響がここに表示されます。",
-      "more": "さらに読み込む"
+      "emptyTitle": "No {{servers}} yet",
+      "emptyBody": "Add a {{server}} and it shows up here with its price and budget impact.",
+      "more": "Load more"
     },
     "activity": {
-      "title": "アクティビティ",
-      "empty": "まだ何も起きていません。",
-      "unknown": "不明"
+      "title": "Activity",
+      "empty": "Nothing has happened yet.",
+      "unknown": "unknown"
     },
     "conn": {
-      "notConnected": "未接続",
-      "invalid": "認証情報が無効",
-      "ok": "接続済み",
-      "unknown": "未検証"
+      "notConnected": "Not connected",
+      "invalid": "Credential invalid",
+      "ok": "Connected",
+      "unknown": "Not verified yet"
     },
     "menu": {
-      "label": "プロバイダーの操作",
-      "rotate": "認証情報をローテーション",
-      "update": "プラグインを更新",
-      "disconnect": "切断",
-      "uninstall": "プラグインをアンインストール"
+      "label": "Provider actions",
+      "rotate": "Rotate credential",
+      "update": "Update plugin",
+      "disconnect": "Disconnect",
+      "uninstall": "Uninstall plugin"
     },
     "header": {
-      "label": "{{name}}の概要",
+      "label": "{{name}} overview",
       "version": "v{{v}}",
-      "signed": "署名済み",
-      "update": "更新あり",
-      "docs": "ドキュメント",
-      "console": "コンソール"
+      "signed": "Signed",
+      "update": "Update available",
+      "docs": "Docs",
+      "console": "Console"
     },
     "credential": {
-      "stored": "認証情報を{{when}}に検証",
-      "none": "{{server}}を追加するには認証情報を接続してください。",
-      "never": "未実施"
+      "stored": "Credential verified {{when}}",
+      "none": "Connect a credential to add a {{server}}.",
+      "never": "never"
     },
-    "readOnly": "この操作はあなたのロールでは読み取り専用です。",
-    "add": "{{server}}を追加",
-    "connect": "接続",
+    "readOnly": "Your role is read only for this action.",
+    "add": "Add {{server}}",
+    "connect": "Connect",
     "unavailable": {
-      "title": "ハブを利用できません",
-      "body": "このサーバーにはこのプロバイダーのハブデータがありません。接続を確認して再試行してください。",
-      "back": "ハブに戻る"
+      "title": "Hub unavailable",
+      "body": "This provider has no hub data on this server. Check the connection and try again.",
+      "back": "Back to hubs"
     },
     "index": {
-      "title": "プロバイダーハブ",
-      "spend": "{{price}}/時",
-      "noSpend": "支出なし",
-      "open": "開く"
+      "title": "Provider hubs",
+      "spend": "{{price}}/h",
+      "noSpend": "No spend",
+      "open": "Open"
     },
     "budgetCard": {
-      "label": "支出予算",
-      "title": "支出予算",
-      "edit": "支出予算を編集",
+      "label": "Spend budget",
+      "title": "Spend budget",
+      "edit": "Edit spend budget",
       "state": {
-        "ok": "上限内",
-        "warning": "上限に近い",
-        "blocked": "ロック中",
-        "none": "予算なし"
+        "ok": "Within limit",
+        "warning": "Near limit",
+        "blocked": "Locked",
+        "none": "No budget"
       },
-      "counted_one": "{{count}} 台をカウント",
-      "counted_other": "{{count}} 台をカウント",
-      "unknown_one": "(結果不明 {{count}} 台)",
-      "unknown_other": "(結果不明 {{count}} 台)",
-      "bar": "予算の {{used}} パーセントを使用",
-      "usage": "{{limit}} 中 {{used}}、{{warn}} パーセントで警告",
-      "none": "このプロバイダーには上限がありません。サーバーは制限されません。",
-      "scope": "スコープ",
-      "scopeId": "チームまたはユーザー ID",
+      "bar": "Budget {{used}} percent used",
+      "usage": "{{used}} of {{limit}}, warns at {{warn}} percent",
+      "none": "No limit is set for this provider. Servers are not capped.",
+      "scope": "Scope",
+      "scopeId": "Team or user id",
       "scopes": {
-        "instance": "インスタンス",
-        "team": "チーム",
-        "user": "ユーザー"
+        "instance": "Instance",
+        "team": "Team",
+        "user": "User"
       },
-      "limit": "月間上限",
-      "currency": "通貨",
-      "save": "上限を保存",
-      "saving": "保存中",
-      "saved": "予算を保存しました。",
-      "viewerReason": "予算を変更できるのは管理者のみです。",
+      "limit": "Monthly limit",
+      "currency": "Currency",
+      "save": "Save limit",
+      "saving": "Saving",
+      "saved": "Budget saved.",
+      "viewerReason": "Only an admin can change a budget.",
       "errors": {
-        "amount": "正の金額を入力してください。",
-        "currency": "3 文字の通貨コードを使用してください。",
-        "scopeId": "チームまたはユーザー ID を入力してください。"
+        "amount": "Enter a positive amount. ",
+        "currency": "Use a 3 letter currency code. ",
+        "scopeId": "Enter the team or user id."
       },
-      "appliesTo": "適用先",
+      "appliesTo": "Applies to",
       "targets": {
-        "provider": "このプロバイダー",
-        "all": "すべてのプロバイダー"
+        "provider": "This provider",
+        "all": "All providers"
       },
-      "enforcement": "上限到達時",
+      "enforcement": "At limit",
       "enforcements": {
-        "lock": "新規サーバーをロック",
-        "warn": "警告のみ"
+        "lock": "Lock new servers",
+        "warn": "Warn only"
       },
-      "shown": "表示中: {{budget}}",
-      "blocking": "新規サーバーをブロック中: {{budgets}}",
-      "servers": "この予算に含まれるサーバー ({{total}})",
-      "serverPrice": "月 {{price}}",
-      "serversRestricted": "インスタンス予算の内訳サーバーは管理者のみ表示できます。",
-      "unpriced": "価格不明のため合計に含まれないサーバー: {{total}}",
-      "pickTeam": "チームを選択",
-      "pickUser": "ユーザーを選択"
+      "shown": "Showing: {{budget}}",
+      "blocking": "Blocking new servers: {{budgets}}",
+      "servers": "Servers counted against this budget ({{total}})",
+      "serverPrice": "{{price}} a month",
+      "serversRestricted": "Only an admin can see which servers make up the instance budget.",
+      "unpriced": "Servers with no known price, left out of the total: {{total}}",
+      "pickTeam": "Select a team",
+      "pickUser": "Select a user",
+      "counted_other": "{{count}} servers counted",
+      "unknown_other": "({{count}} with unknown outcome)"
     },
     "guidance": {
-      "estimate": "見積もり {{hourly}}/時、月額約 {{monthly}}",
-      "headroom": "予算の余裕: 残り {{remaining}}",
-      "exceeds": "このサイズは予算を超えます(残り {{remaining}})。小さいサイズを選ぶか上限を上げてください。",
-      "warnOver": "このサイズは予算を超えます(残り {{remaining}})。この予算は警告のみのため、作成できます。",
-      "refusedTitle": "支出予算によりこのサーバーは拒否されました",
-      "openBudget": "プロバイダーの予算を開く",
-      "otherScope": "このサイズは、あなたのサーバーを対象としない予算を超えます（残り {{remaining}}）。そのまま作成できます。"
+      "estimate": "Estimated {{hourly}}/h, about {{monthly}} a month",
+      "headroom": "Budget headroom: {{remaining}} left",
+      "exceeds": "This size would exceed the budget ({{remaining}} left). Pick a smaller size or raise the limit.",
+      "warnOver": "This size goes over the budget ({{remaining}} left). The budget only warns, so you can still create it.",
+      "refusedTitle": "A spend budget refused this server",
+      "openBudget": "Open the provider budget",
+      "otherScope": "This size goes over a budget that does not count your servers ({{remaining}} left), so you can still create it."
     },
     "rowActions": {
-      "confirmGone": "消滅を確認",
-      "confirmTitle": "\"{{name}}\" が存在しないことを確認しますか？",
-      "confirmBody": "このサーバーが存在するかプロバイダーに問い合わせます。存在しない場合のみ予算が解放されます。",
-      "consoleChecked": "プロバイダーのコンソールを確認し、該当するサーバーがないことを確認しました",
-      "released": "\"{{name}}\" を予算から解放しました。",
-      "stillExists": "サーバー \"{{name}}\" はまだ存在するため、予算に計上され続けます。解放するには破棄してください。",
-      "destroy": "破棄",
-      "destroyTitle": "\"{{name}}\" を破棄しますか？",
-      "destroyBody": "プロバイダー上のサーバーを完全に削除し、予算を解放します。元に戻せません。",
-      "destroyConfirm": "サーバーを破棄",
-      "destroying": "破棄しています...",
-      "destroyed": "サーバー \"{{name}}\" を破棄しました。",
-      "force": "ノードでワークロードが実行中でも破棄する",
-      "checking": "確認しています...",
-      "stillRemoving": "サーバー「{{name}}」は削除中です。まだ破棄されていません。",
-      "kept": "サーバーは破棄されておらず、記録に残っています。{{reason}}"
+      "confirmGone": "Confirm gone",
+      "confirmTitle": "Confirm \"{{name}}\" is gone?",
+      "confirmBody": "The provider is asked whether this server exists. The budget is released only if it is gone.",
+      "consoleChecked": "I checked the provider console and no such server exists",
+      "released": "Released \"{{name}}\" from the budget.",
+      "stillExists": "The server \"{{name}}\" still exists, so it keeps counting. Destroy it to release the budget.",
+      "destroy": "Destroy",
+      "destroyTitle": "Destroy \"{{name}}\"?",
+      "destroyBody": "This permanently deletes the server at the provider and releases its budget. It cannot be undone.",
+      "destroyConfirm": "Destroy server",
+      "destroying": "Destroying...",
+      "destroyed": "Server \"{{name}}\" destroyed.",
+      "force": "Destroy anyway, even if the node still runs workloads",
+      "checking": "Checking...",
+      "stillRemoving": "Server \"{{name}}\" is still being removed. It is not destroyed yet.",
+      "kept": "The server was not destroyed and stays on record. {{reason}}"
     }
   }
 }

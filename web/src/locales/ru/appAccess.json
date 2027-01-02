@@ -1,180 +1,180 @@
 {
-  "title": "Как открыть это приложение",
-  "description": "Лучший адрес, который стоит открыть первым, и другие способы входа.",
+  "title": "Where to reach this app",
+  "description": "The best address to open first, then other ways in.",
   "actions": {
-    "copy": "Скопировать {{what}}",
-    "copied": "Скопировано",
-    "open": "Открыть {{what}}",
-    "test": "Проверить",
-    "testing": "Проверка",
-    "allowNetwork": "Разрешить доступ из сети",
-    "change": "Изменить порт или доступность",
-    "openApp": "Открыть приложение",
-    "copyUrl": "Скопировать адрес",
-    "recheck": "Проверить снова",
-    "showDetails": "Показать подробности",
-    "hideDetails": "Скрыть подробности",
-    "openOnNetwork": "Открыть в этой сети (IP и порт)",
-    "addDomain": "Добавить домен"
+    "copy": "Copy {{what}}",
+    "copied": "Copied",
+    "open": "Open {{what}}",
+    "test": "Test",
+    "testing": "Testing",
+    "allowNetwork": "Allow network access",
+    "change": "Change port or exposure",
+    "openApp": "Open app",
+    "copyUrl": "Copy address",
+    "recheck": "Check again",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "openOnNetwork": "Open on this network (IP and port)",
+    "addDomain": "Add a domain"
   },
   "allow": {
-    "title": "Разрешить доступ из сети?",
-    "description": "Порт будет опубликован на всех интерфейсах и открыт в файерволе хоста, поэтому другие устройства смогут обращаться к этому приложению по обычному HTTP.",
-    "confirm": "Разрешить доступ из сети",
-    "pending": "Применение",
-    "none": "Ничего не изменится.",
-    "change": "{{what}}: {{from}} на {{to}}",
-    "plain_http": "Обычный HTTP: трафик не шифруется, а защита входа, настроенная на домене, на этом порту не действует.",
-    "recreates": "Контейнер будет пересоздан с новыми настройками.",
-    "done": "Доступ из сети разрешён",
-    "doneDescription": "Реконсилер работает в фоне."
+    "title": "Allow network access?",
+    "description": "The port is published on every interface and opened in the host firewall, so other devices can reach this app over plain HTTP.",
+    "confirm": "Allow network access",
+    "pending": "Applying",
+    "none": "Nothing would change.",
+    "change": "{{what}}: {{from}} to {{to}}",
+    "plain_http": "Plain HTTP: traffic is not encrypted and sign-in gates configured on the domain do not apply on this port.",
+    "recreates": "The container is recreated with the new settings.",
+    "done": "Network access allowed",
+    "doneDescription": "Reconcile runs in the background."
   },
   "errors": {
-    "load": "Не удалось загрузить адреса приложения.",
-    "retry": "Повторить"
+    "load": "Could not load the app addresses.",
+    "retry": "Retry"
   },
-  "empty": "Адресов пока нет. Разверните приложение, чтобы получить адрес.",
+  "empty": "No addresses yet. Deploy the app to get one.",
   "badges": {
-    "attention": "Требуют внимания: {{count}}",
-    "port": "порт {{port}}",
-    "deployed": "Развёрнуто",
-    "nodeOffline": "Узел хоста не в сети с",
-    "previousHeld": "Предыдущий релиз удержан, удалён",
-    "previousHeldTitle": "Предыдущий релиз, удерживается до {{time}}. Он остаётся, чтобы откат был мгновенным."
+    "attention": "{{count}} need attention",
+    "port": "port {{port}}",
+    "deployed": "Deployed",
+    "nodeOffline": "Host node offline since",
+    "previousHeld": "Previous release held, removed",
+    "previousHeldTitle": "Previous release, held until {{time}}. It stays so a rollback is instant."
   },
   "setup": {
-    "title": "Рекомендуемая настройка",
-    "progress": "Выполнено {{done}} из {{total}}",
-    "hide": "Скрыть для этого приложения",
-    "show": "Показать рекомендуемую настройку"
+    "title": "Recommended setup",
+    "progress": "{{done}} of {{total}} done",
+    "hide": "Hide for this app",
+    "show": "Show recommended setup"
   },
   "traffic": {
-    "hint": "Трафика пока нет. Графики появятся с первым запросом."
+    "hint": "No traffic yet. Charts appear when the first request arrives."
   },
   "hero": {
-    "title": "Откройте ваше приложение",
-    "stopped": "Приложение не запущено, поэтому этот адрес не ответит, пока оно не стартует.",
-    "fixTitle": "Этот адрес пока не отвечает снаружи. Выберите способ входа:",
-    "fixHint": "Открытие в этой сети даёт IP и порт, которые работают в локальной сети без домена. Домен делает приложение доступным из интернета."
+    "title": "Open your app",
+    "stopped": "The app is not running, so this address will not answer until it starts.",
+    "fixTitle": "This address does not answer from outside yet. Pick a way in:",
+    "fixHint": "Open on this network gives an IP and port that works on your local network without a domain. A domain makes the app reachable from the internet."
   },
   "status": {
-    "live": "Работает",
-    "down": "Не отвечает",
-    "unchecked": "Не проверено",
-    "checking": "Проверка",
-    "stopped": "Не запущено",
-    "asleep": "Спит"
+    "live": "Live",
+    "down": "Not answering",
+    "unchecked": "Not checked",
+    "checking": "Checking",
+    "stopped": "Not running",
+    "asleep": "Asleep"
   },
   "security": {
-    "secure": "Защищено",
-    "selfSigned": "Самоподписанный сертификат: браузер выдаст предупреждение",
-    "plain": "Не шифруется",
-    "pending": "Сертификат ожидается"
+    "secure": "Secure",
+    "selfSigned": "Self-signed certificate: browser will warn",
+    "plain": "Not encrypted",
+    "pending": "Certificate pending"
   },
   "scope": {
-    "internet": "Любой в интернете",
-    "network": "Та же сеть или VPN",
-    "server": "Только этот сервер",
-    "apps": "Другие приложения на этом сервере"
+    "internet": "Anyone on the internet",
+    "network": "Same network or VPN",
+    "server": "This server only",
+    "apps": "Other apps on this server"
   },
   "dot": {
-    "ok": "Отвечает",
-    "down": "Не отвечает",
-    "unknown": "Ещё не проверено"
+    "ok": "Answering",
+    "down": "Not answering",
+    "unknown": "Not checked yet"
   },
   "others": {
-    "title": "Другие способы входа",
-    "backup": "Автоматический адрес {{address}} остаётся запасным.",
-    "domainDown": "Ваш домен не ответил, поэтому первым показан автоматический адрес."
+    "title": "Other ways in",
+    "backup": "The automatic address {{address}} stays on as a backup.",
+    "domainDown": "Your domain did not answer, so the automatic address is shown first."
   },
   "advanced": {
-    "title": "Дополнительно: адреса для других приложений и этого сервера",
-    "hint": "Нужно только при связывании приложений между собой или работе на самом сервере.",
-    "noPublic": "У этого сервера нет публичного адреса, поэтому войти можно по адресу частной сети.",
-    "autoDown": "Бесплатный тестовый адрес не ответил с этого сервера. Ему нужны публичный DNS и открытые порты 80 и 443, поэтому используйте адрес выше.",
-    "show": "Показать адреса ({{count}})",
-    "hide": "Скрыть адреса"
+    "title": "Advanced: addresses for other apps and this server",
+    "hint": "Only needed when wiring apps together or working on the server itself.",
+    "noPublic": "This server has no public address, so the private network address is the way in.",
+    "autoDown": "The free test address did not answer from this server. It needs public DNS and open ports 80 and 443, so the address above is the one to use.",
+    "show": "Advanced addresses ({{count}})",
+    "hide": "Advanced addresses: hide"
   },
   "id": {
-    "domain": "Домен",
-    "public": "Публичный адрес",
-    "private": "Частная сеть",
-    "loopback": "Этот сервер",
-    "internal": "Другие приложения",
-    "container": "Порт контейнера",
-    "host": "Порт хоста"
+    "domain": "Domain",
+    "public": "Public address",
+    "private": "Private network",
+    "loopback": "This server",
+    "internal": "Other apps",
+    "container": "Container port",
+    "host": "Host port"
   },
   "note": {
-    "container": "Порт, который приложение слушает внутри своего контейнера.",
-    "host": "Порт, опубликованный на этом сервере для порта контейнера.",
-    "hostStopped": "Приложение не запущено, поэтому порт хоста не опубликован.",
-    "hostNone": "Порт хоста пока не опубликован. Разверните заново, чтобы опубликовать его.",
-    "local": "Работает, только если вы вошли на этот сервер.",
-    "localNone": "Будет доступен, когда приложение запустится.",
-    "private": "Работает только из той же сети или через VPN.",
-    "privateLocalhost": "Недоступен из сети: порт привязан к localhost.",
-    "privateRemote": "Это приложение работает на другом узле. Откройте этот узел, чтобы увидеть его сетевые адреса.",
-    "public": "Обычный HTTP, любой, кто знает адрес, может к нему обратиться.",
-    "domain": "Обслуживается через прокси с TLS.",
-    "domainAuto": "Автоматический адрес. Добавьте свой домен, чтобы получить доверенный сертификат.",
-    "internal": "Другие приложения на этом сервере подключаются по этому имени и порту, например http://{{address}}."
+    "container": "The port the app listens on inside its container.",
+    "host": "The port published on this server for the container port.",
+    "hostStopped": "The app is not running, so no host port is published.",
+    "hostNone": "No host port is published yet. Redeploy to publish one.",
+    "local": "Works only when you are logged in on this server.",
+    "localNone": "Available once the app is running.",
+    "private": "Works only from the same network or over a VPN.",
+    "privateLocalhost": "Not reachable from the network: the port is bound to localhost.",
+    "privateRemote": "This app runs on another node. Open that node to see its network addresses.",
+    "public": "Plain HTTP, anyone who knows the address can reach it.",
+    "domain": "Served through the proxy with TLS.",
+    "domainAuto": "Automatic address. Add your own domain for a trusted certificate.",
+    "internal": "Other apps on this server connect with this name and port, for example http://{{address}}."
   },
   "test": {
-    "ok": "Ответил за {{ms}} мс",
-    "failed": "Приложение не ответило по этому адресу. Возможно, оно ещё запускается.",
+    "ok": "Answered in {{ms}} ms",
+    "failed": "The app did not answer on this address. It may still be starting.",
     "reason": {
-      "default": "Приложение не ответило по этому адресу. Возможно, оно ещё запускается.",
-      "container_not_running": "Приложение сейчас не запущено.",
-      "container_not_listening": "Приложение не ответило по этому адресу. Возможно, оно ещё запускается.",
-      "firewall_closed": "Этот адрес заблокирован, скорее всего файерволом на сервере или у хостинг-провайдера.",
-      "unreachable_from_host": "Прокси пока не отвечает по этому адресу.",
-      "tls_not_issued": "Сертификат ещё не является доверенным, поэтому браузеры покажут предупреждение.",
-      "proxy_route_missing": "У прокси пока нет маршрута для этого адреса.",
-      "upstream_failing": "Прокси достучался до сервера, но приложение за ним не отвечает.",
-      "app_error": "Приложение ответило ошибкой."
+      "default": "The app did not answer on this address. It may still be starting.",
+      "container_not_running": "The app is not running right now.",
+      "container_not_listening": "The app did not answer on this address. It may still be starting.",
+      "firewall_closed": "This address is blocked, most likely by a firewall on the server or the hosting provider.",
+      "unreachable_from_host": "The proxy is not answering on this address yet.",
+      "tls_not_issued": "The certificate is not trusted yet, so browsers will show a warning.",
+      "proxy_route_missing": "The proxy has no route for this address yet.",
+      "upstream_failing": "The proxy reached the server but the app behind it is not responding.",
+      "app_error": "The app answered with an error."
     }
   },
   "static": {
-    "badge": "Статический сайт",
-    "manage": "Управлять в Pages",
-    "primary": "Рабочий адрес",
-    "published": "Опубликовано",
-    "notPublished": "Ещё не опубликовано",
-    "notPublishedHint": "Опубликуйте файлы, чтобы получить рабочий адрес.",
-    "publish": "Опубликовать в Pages",
-    "openSite": "Открыть сайт",
-    "updated": "Обновлено {{when}}",
-    "domains": "Свои домены",
-    "addDomain": "Добавить домен"
+    "badge": "Static site",
+    "manage": "Manage in Pages",
+    "primary": "Live address",
+    "published": "Published",
+    "notPublished": "Not published yet",
+    "notPublishedHint": "Publish files to get a live address.",
+    "publish": "Publish in Pages",
+    "openSite": "Open site",
+    "updated": "Updated {{when}}",
+    "domains": "Custom domains",
+    "addDomain": "Add domain"
   },
-  "noAddress": "Публичного адреса пока нет.",
-  "addDomain": "Добавить домен",
+  "noAddress": "No public address yet.",
+  "addDomain": "Add a domain",
   "via": {
-    "custom_domain": "Ваш домен",
-    "apps_domain": "Домен приложений",
-    "auto_dns": "Автоматический DNS",
-    "lan_name": "Имя в LAN",
-    "lan_domain": "Домен LAN",
+    "custom_domain": "Your domain",
+    "apps_domain": "Apps domain",
+    "auto_dns": "Automatic DNS",
+    "lan_name": "LAN name",
+    "lan_domain": "LAN domain",
     "tailnet": "Tailnet",
-    "ip": "IP и порт",
+    "ip": "IP and port",
     "localhost": "Localhost"
   },
   "next": {
-    "set_apps_domain": "Задать домен приложений",
-    "open_on_network": "Открыть в моей сети",
-    "publish_tunnel": "Опубликовать через туннель",
-    "add_domain": "Добавить домен",
-    "start_app": "Запустить приложение",
-    "turn_on_names": "Включить автоматические имена"
+    "set_apps_domain": "Set apps domain",
+    "open_on_network": "Open on my network",
+    "publish_tunnel": "Publish through tunnel",
+    "add_domain": "Add a domain",
+    "start_app": "Start app",
+    "turn_on_names": "Turn on automatic names"
   },
   "temporary": {
-    "badge": "Временный",
-    "off": "Временный адрес выключен",
-    "useDomain": "Использовать свой домен",
-    "remove": "Удалить",
-    "removing": "Удаление",
-    "turnOn": "Включить",
-    "confirmTitle": "Удалить временный адрес?",
-    "confirmText": "Адрес перестанет отвечать, а сертификат не будет продлеваться. Его можно включить снова."
+    "badge": "Temporary",
+    "off": "Temporary address off",
+    "useDomain": "Use my domain",
+    "remove": "Remove",
+    "removing": "Removing",
+    "turnOn": "Turn on",
+    "confirmTitle": "Remove the temporary address?",
+    "confirmText": "The address stops answering and its certificate is not renewed. You can turn it on again."
   }
 }

@@ -1,6 +1,6 @@
 {
-  "title": "稼働中のものを取り込む",
-  "body": "このサーバーのコンテナと Compose プロジェクトを確認できます。確認するだけでは何も変わりません。",
-  "find": "稼働中のものを探す",
-  "dismiss": "今はしない"
+  "title": "Bring what you already run",
+  "body": "See the containers and Compose projects on this server. Looking changes nothing.",
+  "find": "Find what runs here",
+  "dismiss": "Not now"
 }

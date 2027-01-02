@@ -1,29 +1,29 @@
 {
   "skippedBackup": {
-    "title": "O backup agendado não foi tentado",
-    "now": "Fazer backup agora",
-    "started": "Backup iniciado"
+    "title": "Scheduled backup was not attempted",
+    "now": "Back up now",
+    "started": "Backup started"
   },
   "reveal": {
-    "show": "Mostrar senha",
-    "hide": "Ocultar senha",
-    "hint": "Enquanto ela é exibida, os textos copiados incluem a senha. Ela é ocultada após 30 segundos.",
-    "failed": "Não foi possível mostrar a senha"
+    "show": "Show password",
+    "hide": "Hide password",
+    "hint": "The copied strings include the password while it is shown. It hides after 30 seconds.",
+    "failed": "Could not show the password"
   },
   "row": {
     "logs": "Logs",
-    "backups": "Backups e restauração",
-    "connectApp": "Conectar a um app"
+    "backups": "Backups and restore",
+    "connectApp": "Connect to an app"
   },
   "backup": {
-    "failed": "O último backup falhou",
-    "done": "Backup feito",
-    "none": "Nenhum backup ainda"
+    "failed": "Last backup failed",
+    "done": "Backed up",
+    "none": "No backup yet"
   },
   "header": {
-    "dataSize": "Tamanho dos dados",
+    "dataSize": "Data size",
     "logs": "Logs",
-    "lastFailed": "A última tentativa falhou",
-    "openBackups": "Abrir backups"
+    "lastFailed": "Last attempt failed",
+    "openBackups": "Open backups"
   }
 }

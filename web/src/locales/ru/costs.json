@@ -1,208 +1,208 @@
 {
   "feedback": {
-    "loading": "Загрузка…",
-    "retry": "Повторить",
-    "noTargets": "Нет доступных целей.",
-    "targetsError": "Не удалось загрузить цели.",
-    "amountError": "Укажите положительную сумму.",
-    "thresholdsError": "Введите положительные целые проценты через запятую.",
-    "total": "Итого",
-    "previousMonth": "Предыдущий месяц",
-    "nextMonth": "Следующий месяц",
-    "monthError": "Выберите текущий или более ранний месяц."
+    "loading": "Loading…",
+    "retry": "Try again",
+    "noTargets": "No matching targets available.",
+    "targetsError": "Unable to load targets.",
+    "amountError": "Enter a positive amount.",
+    "thresholdsError": "Use positive whole percentages separated by commas.",
+    "total": "Total",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "monthError": "Choose a valid month up to the current month."
   },
-  "title": "Обзор расходов",
-  "description": "Смотрите, куда уходят деньги со временем, какой итог ожидается в этом месяце и какие бюджеты под угрозой. Суммы считаются по вашим ценам.",
-  "error": "Не удалось загрузить расходы: {{message}}",
+  "title": "Cost explorer",
+  "description": "See where spend goes over time, what it is on track to reach this month, and which budgets are at risk. Figures use your own prices.",
+  "error": "Could not load costs: {{message}}",
   "groupBy": {
-    "label": "Группировать по",
-    "app": "Приложению",
-    "project": "Проекту",
-    "tag": "Тегу",
-    "node": "Узлу",
-    "kind": "Типу ресурса"
+    "label": "Group by",
+    "app": "App",
+    "project": "Project",
+    "tag": "Tag",
+    "node": "Node",
+    "kind": "Resource kind"
   },
   "granularity": {
-    "label": "Детализация",
-    "daily": "По дням",
-    "monthly": "По месяцам"
+    "label": "Granularity",
+    "daily": "Daily",
+    "monthly": "Monthly"
   },
   "period": {
-    "label": "Период",
-    "mtd": "С начала месяца",
-    "30d": "Последние 30 дней",
-    "last_month": "Прошлый месяц"
+    "label": "Period",
+    "mtd": "Month to date",
+    "30d": "Last 30 days",
+    "last_month": "Last month"
   },
   "months": {
-    "label": "Месяцы",
-    "count_one": "{{count}} месяц",
-    "count_few": "{{count}} месяца",
-    "count_many": "{{count}} месяцев",
-    "count_other": "{{count}} месяца"
+    "label": "Months",
+    "count_one": "{{count}} month",
+    "count_few": "{{count}} months",
+    "count_many": "{{count}} months",
+    "count_other": "{{count}} months"
   },
   "summary": {
-    "change": "{{value}} к предыдущему периоду",
-    "noChange": "Нет предыдущего периода для сравнения"
+    "change": "{{value}} vs previous period",
+    "noChange": "No previous period to compare"
   },
   "series": {
-    "other": "Другое",
-    "unassigned": "Не назначено",
-    "untagged": "Без тега"
+    "other": "Other",
+    "unassigned": "Unassigned",
+    "untagged": "Untagged"
   },
   "kind": {
-    "app": "Приложения",
-    "database": "Базы данных"
+    "app": "Apps",
+    "database": "Databases"
   },
   "chart": {
-    "label": "Расходы по времени"
+    "label": "Cost over time"
   },
   "table": {
-    "label": "Рейтинг расходов",
-    "name": "Название",
-    "cost": "Стоимость",
-    "previous": "Раньше",
-    "change": "Изменение"
+    "label": "Cost ranking",
+    "name": "Name",
+    "cost": "Cost",
+    "previous": "Previous",
+    "change": "Change"
   },
   "forecast": {
-    "title": "Прогноз на конец месяца",
-    "range": "Вероятно, от {{low}} до {{high}}",
-    "hint": "Рассчитан по последним полным дням. Диапазон расширяется, когда ежедневные расходы неравномерны.",
-    "chart": "Накопленные расходы за месяц с прогнозным диапазоном",
-    "bandName": "Диапазон",
-    "actual": "Потрачено на сегодня",
-    "projected": "Прогноз",
+    "title": "Month end forecast",
+    "range": "Likely between {{low}} and {{high}}",
+    "hint": "Projected from recent full days. The range widens when daily spend is uneven.",
+    "chart": "Cumulative spend this month with the projected range",
+    "bandName": "Range",
+    "actual": "Spent so far",
+    "projected": "Projected",
     "confidence": {
-      "low": "Низкая уверенность",
-      "medium": "Средняя уверенность",
-      "high": "Высокая уверенность"
+      "low": "Low confidence",
+      "medium": "Medium confidence",
+      "high": "High confidence"
     }
   },
   "movers": {
-    "title": "Самые заметные изменения",
-    "description": "Наибольший рост относительно предыдущего периода.",
-    "none": "Ничего не выросло относительно предыдущего периода.",
-    "up": "{{name}}: рост на {{amount}} ({{pct}})"
+    "title": "Top movers",
+    "description": "The largest increases against the previous period.",
+    "none": "Nothing grew against the previous period.",
+    "up": "{{name}} is up {{amount}} ({{pct}})"
   },
   "empty": {
-    "noData": "Данных о расходах за этот период пока нет.",
-    "noTelemetryTitle": "Данных об использовании пока нет",
-    "noTelemetryDescription": "Расходы рассчитываются по измеренному использованию. Они появятся, как только начнётся сбор метрик.",
-    "notConfiguredTitle": "Сначала задайте цены",
-    "notConfiguredDescription": "Пока вы не укажете Levelrail стоимость ваших серверов или единиц, расходы равны нулю.",
-    "configure": "Задать цены"
+    "noData": "No cost data for this period yet.",
+    "noTelemetryTitle": "No usage data yet",
+    "noTelemetryDescription": "Cost is derived from measured usage. It appears once metrics are being collected.",
+    "notConfiguredTitle": "Set your prices first",
+    "notConfiguredDescription": "Costs are zero until you tell Levelrail what your servers or units cost.",
+    "configure": "Set prices"
   },
   "budgets": {
-    "title": "Бюджеты",
-    "description": "Месячные лимиты для проекта, тега или приложения. Каждый присылает оповещение один раз на порог и при 100% может приостановить или ограничить приложения в своей области.",
-    "empty": "Бюджетов пока нет. Добавьте бюджет ниже, чтобы получать оповещения, пока расходы не вышли из-под контроля.",
-    "addTitle": "Добавить бюджет",
-    "name": "Название",
-    "scope": "Применяется к",
+    "title": "Budgets",
+    "description": "Monthly limits for a project, a tag or an app. Each one alerts once per threshold and can pause or throttle the apps in scope at 100%.",
+    "empty": "No budgets yet. Add one below to get alerted before spend runs away.",
+    "addTitle": "Add a budget",
+    "name": "Name",
+    "scope": "Applies to",
     "scopes": {
-      "project": "Проекту",
-      "tag": "Тегу",
-      "app": "Приложению"
+      "project": "Project",
+      "tag": "Tag",
+      "app": "App"
     },
     "target": {
-      "project": "Проект",
-      "tag": "Название тега",
-      "app": "Приложение"
+      "project": "Project",
+      "tag": "Tag name",
+      "app": "App"
     },
-    "monthly": "Сумма в месяц",
-    "thresholds": "Оповещать при (в процентах)",
-    "action": "При 100%",
+    "monthly": "Monthly amount",
+    "thresholds": "Alert at (percent)",
+    "action": "At 100%",
     "actions": {
-      "none": "Только оповещение",
-      "throttle": "Ограничить трафик",
-      "pause": "Приостановить приложения"
+      "none": "Alert only",
+      "throttle": "Throttle traffic",
+      "pause": "Pause the apps"
     },
-    "actionHint": "Ограничение и приостановка снимаются, когда вы повышаете бюджет или начинается новый месяц. Ничего не удаляется.",
-    "create": "Создать бюджет",
-    "created": "Бюджет создан",
-    "error": "Не удалось сохранить бюджет: {{message}}",
-    "remove": "Удалить бюджет {{name}}",
-    "spent": "{{spent}} из {{budget}}",
-    "forecast": "прогноз {{mid}} (от {{low}} до {{high}})",
-    "thresholdsLine": "Оповещения при {{levels}} процентах. Достигнуто максимум: {{reached}}",
-    "none": "нет",
+    "actionHint": "Throttle and pause are lifted when you raise the budget or the month rolls over. Nothing is ever deleted.",
+    "create": "Create budget",
+    "created": "Budget created",
+    "error": "Could not save the budget: {{message}}",
+    "remove": "Delete budget {{name}}",
+    "spent": "{{spent}} of {{budget}}",
+    "forecast": "forecast {{mid}} ({{low}} to {{high}})",
+    "thresholdsLine": "Alerts at {{levels}} percent. Highest reached: {{reached}}",
+    "none": "none",
     "state": {
-      "ok": "В норме",
-      "warn": "Предупреждение",
-      "over": "Бюджет превышен",
-      "forecast": "Прогноз выше бюджета"
+      "ok": "On track",
+      "warn": "Warning",
+      "over": "Over budget",
+      "forecast": "Forecast over"
     },
     "enforced": {
-      "pause": "Приложения приостановлены",
-      "throttle": "Трафик ограничен"
+      "pause": "Apps paused",
+      "throttle": "Traffic throttled"
     },
-    "deleteTitle": "Удалить бюджет {{name}}?",
-    "deleteDescription": "Все применённые им приостановки и ограничения будут сняты. История расходов не затрагивается.",
-    "delete": "Удалить бюджет",
-    "alertHint": "Оповещения идут через правило оповещения о порогах бюджета. Добавьте его в разделе «Оповещения», если нужны уведомления по почте, в Slack или через вебхук."
+    "deleteTitle": "Delete budget {{name}}?",
+    "deleteDescription": "Any pause or throttle it applied is lifted. Spend history is not affected.",
+    "delete": "Delete budget",
+    "alertHint": "Alerts go through your budget threshold alert rule. Add one under Alerts if you want email, Slack or webhook notices."
   },
   "fix": {
-    "label": "Исправить бюджет",
-    "raise": "Повысить бюджет до {{amount}}",
-    "raised": "Бюджет повышен до {{amount}}",
-    "pause": "Приостановить {{app}}",
-    "pauseTitle": "Приостановить {{app}}?",
-    "pauseDescription": "Приложение перестанет отвечать, пока вы не запустите его снова. Данные сохранятся.",
-    "pauseConfirm": "Приостановить приложение",
-    "pausing": "Приостановка",
-    "rightSize": "Подобрать размер приложений"
+    "label": "Fix this budget",
+    "raise": "Raise budget to {{amount}}",
+    "raised": "Budget raised to {{amount}}",
+    "pause": "Pause {{app}}",
+    "pauseTitle": "Pause {{app}}?",
+    "pauseDescription": "The app stops serving until you start it again. Its data is kept.",
+    "pauseConfirm": "Pause app",
+    "pausing": "Pausing",
+    "rightSize": "Right-size apps"
   },
   "appCaps": {
-    "title": "Лимиты по приложениям",
-    "description": "Месячные лимиты исходящего трафика и расходов для каждого приложения и то, что применяется сейчас.",
-    "loadError": "Не удалось загрузить лимиты приложений: {{message}}",
-    "empty": "Ни у одного приложения пока нет лимита. Откройте приложение и задайте месячный лимит на карточке бюджета.",
-    "app": "Приложение",
-    "usage": "{{pct}}% от лимита",
-    "ceiling": "Потолок расходов",
-    "ceilingLabel": "Потолок расходов для {{app}}",
-    "egressLabel": "Лимит исходящего трафика в ГиБ для {{app}}",
-    "egressPlaceholder": "ГиБ",
-    "set": "Задать",
-    "saved": "Лимит обновлён для {{app}}",
-    "saveFailed": "Не удалось обновить лимит: {{message}}",
+    "title": "Per-app caps",
+    "description": "Monthly egress and cost caps set on each app, with what is enforced now.",
+    "loadError": "Could not load app caps: {{message}}",
+    "empty": "No app has a cap yet. Open an app and set a monthly cap on its budget card.",
+    "app": "App",
+    "usage": "{{pct}}% of cap",
+    "ceiling": "Cost ceiling",
+    "ceilingLabel": "Cost ceiling for {{app}}",
+    "egressLabel": "Egress cap in GiB for {{app}}",
+    "egressPlaceholder": "GiB",
+    "set": "Set",
+    "saved": "Cap updated for {{app}}",
+    "saveFailed": "Could not update cap: {{message}}",
     "enforced": {
-      "none": "В пределах лимита",
-      "throttle": "Ограничено",
-      "pause": "Приостановлено"
+      "none": "Within cap",
+      "throttle": "Throttled",
+      "pause": "Paused"
     },
-    "blocked": "Деплои заблокированы",
-    "overridden": "Действует исключение",
-    "preview": "Пробный прогон",
-    "override": "Исключение",
-    "edit": "Открыть приложение",
-    "forecast": "Ожидается превышение",
-    "stopped": "Остановлено лимитом расходов",
-    "since": "с {{when}}",
-    "resume": "Возобновить",
-    "resumeTitle": "Возобновить {{app}}?",
-    "resumeWarning": "Приложение запустится и снова будет тратить, хотя лимит достигнут.",
-    "reason": "Причина",
-    "resumed": "{{app}} возобновлено"
+    "blocked": "Deploys blocked",
+    "overridden": "Override active",
+    "preview": "Dry run",
+    "override": "Override",
+    "edit": "Open app",
+    "forecast": "Projected to exceed",
+    "stopped": "Stopped by spend cap",
+    "since": "since {{when}}",
+    "resume": "Resume",
+    "resumeTitle": "Resume {{app}}?",
+    "resumeWarning": "The app starts and spends again, although its cap is reached.",
+    "reason": "Reason",
+    "resumed": "{{app}} resumed"
   },
   "servers": {
     "title": "Servers",
-    "description": "Месячная цена каждого сервера по облакам и регионам, распределённая по потреблению приложений. Серверы без известной цены показаны отдельно и не учитываются.",
+    "description": "Each server's monthly price by cloud and region, shared out by what its apps use. Servers with no known price are listed apart and not counted.",
     "caption": "Apps on {{name}} and their share of its bill",
     "app": "App",
     "share": "Share",
     "saving": "Monthly saving",
     "savingValue": "Save {{amount}} a month",
     "idle": "Idle",
-    "unknownTitle": "Цена неизвестна",
-    "unknownPrice": "Неизвестно",
-    "otherCurrency": "У провайдера {{amount}}, в другой валюте",
-    "total": "Итого за месяц по серверам с ценой",
-    "noCloud": "Облако не указано",
-    "noRegion": "Регион не указан",
-    "setPrices": "Задать цены"
+    "unknownTitle": "Price unknown",
+    "unknownPrice": "Unknown",
+    "otherCurrency": "Provider lists {{amount}}, another currency",
+    "total": "Monthly total of priced servers",
+    "noCloud": "No cloud recorded",
+    "noRegion": "No region recorded",
+    "setPrices": "Set prices"
   },
   "monthly": {
-    "compare": "Сравнить с {{month}}",
+    "compare": "Compare with {{month}}",
     "title": "Monthly by project",
     "month": "Month",
     "csv": "Download CSV",
@@ -213,8 +213,8 @@
     "error": "Could not load the monthly report."
   },
   "export": {
-    "label": "Экспорт",
-    "csv": "Экспорт в CSV",
-    "json": "Экспорт в JSON"
+    "label": "Export",
+    "csv": "Export CSV",
+    "json": "Export JSON"
   }
 }

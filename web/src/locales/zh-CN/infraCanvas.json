@@ -1,128 +1,128 @@
 {
-  "title": "{{name}}：基础设施",
-  "description": "拖动、平移和缩放，查看此项目的应用、数据库、域名、负载均衡器、卷和节点之间的连接。位置会保存在此浏览器中。",
-  "canvasLabel": "包含 {{count}} 个资源的基础设施画布。聚焦某个资源后，可用方向键移动它。",
+  "title": "{{name}}: Infrastructure",
+  "description": "Drag, pan and zoom how this project's apps, databases, domains, load balancers, volumes and nodes connect. Positions are remembered in this browser.",
+  "canvasLabel": "Infrastructure canvas with {{count}} resources. Focus a resource and use arrow keys to move it.",
   "empty": {
-    "title": "此项目下还没有任何内容",
-    "description": "将应用或数据库分配到此项目，即可在这里查看它们的关系。",
-    "action": "返回项目"
+    "title": "Nothing filed under this project yet",
+    "description": "Assign an app or database to this project to see how they relate here.",
+    "action": "Back to project"
   },
   "error": {
-    "title": "无法加载基础设施图"
+    "title": "Could not load the infrastructure graph"
   },
   "kind": {
-    "app": "应用",
-    "database": "数据库",
-    "volume": "卷",
-    "domain": "域名",
-    "load_balancer": "负载均衡器",
-    "node": "节点",
-    "ingress": "入口",
-    "cron": "定时任务",
-    "pipeline": "流水线"
+    "app": "App",
+    "database": "Database",
+    "volume": "Volume",
+    "domain": "Domain",
+    "load_balancer": "Load balancer",
+    "node": "Node",
+    "ingress": "Ingress",
+    "cron": "Cron",
+    "pipeline": "Pipeline"
   },
   "edge": {
-    "database_binding": "数据库连接",
-    "depends_on": "依赖于",
-    "volume_attachment": "卷挂载",
-    "egress_allow": "出站放行规则",
-    "routing": "路由",
-    "load_balances": "将流量均衡到",
-    "placed_on": "运行于",
-    "runs_for": "服务于"
+    "database_binding": "Database connection",
+    "depends_on": "Depends on",
+    "volume_attachment": "Volume attachment",
+    "egress_allow": "Egress allow-rule",
+    "routing": "Routing",
+    "load_balances": "Balances traffic to",
+    "placed_on": "Runs on",
+    "runs_for": "Runs for"
   },
   "status": {
-    "healthy": "健康",
-    "deploying": "部署中",
-    "failed": "失败",
-    "idle": "无状态",
-    "asleep": "休眠中",
-    "draft": "草稿，尚未应用",
+    "healthy": "Healthy",
+    "deploying": "Deploying",
+    "failed": "Failed",
+    "idle": "No status",
+    "asleep": "Asleep",
+    "draft": "Draft, not applied yet",
+    "ghost": "Not created yet",
     "cert": {
-      "healthy": "证书有效",
-      "expiring_soon": "证书即将到期",
-      "expired": "证书已过期",
-      "no_certificate": "无证书"
+      "healthy": "Certificate valid",
+      "expiring_soon": "Certificate expiring",
+      "expired": "Certificate expired",
+      "no_certificate": "No certificate"
     },
-    "lastRun": "上次运行：{{result}}",
-    "ghost": "尚未创建"
+    "lastRun": "Last run: {{result}}"
   },
   "toolbar": {
-    "label": "画布控制",
-    "zoomIn": "放大",
-    "zoomOut": "缩小",
-    "fit": "适应视图",
-    "resetLayout": "重置布局",
-    "infra": "基础设施",
-    "hidden_other": "视图之外还有 {{count}} 个",
-    "zoomBar": "缩放",
-    "zoomReset": "将缩放重置为 100%",
+    "label": "Canvas controls",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to view",
+    "resetLayout": "Reset layout",
+    "infra": "Infra",
+    "zoomBar": "Zoom",
+    "zoomReset": "Reset zoom to 100 percent",
     "zoomPercent": "{{percent}}%",
-    "fullscreen": "全屏",
-    "exitFullscreen": "退出全屏",
-    "layoutLocalOnly": "此账户未启用布局保存。位置仅保留在此浏览器中。",
-    "layoutSaveFailed": "布局未能保存到账户。请重置布局后重试。"
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "layoutLocalOnly": "Saved layouts are off for this account. Positions stay in this browser.",
+    "layoutSaveFailed": "Layout not saved to your account. Use Reset layout and try again.",
+    "hidden_other": "{{count}} more outside the view"
   },
   "tray": {
-    "label": "{{name}} 挂载的卷",
-    "more": "另外 {{count}} 个"
+    "label": "Volumes mounted by {{name}}",
+    "more": "+{{count}} more"
   },
   "copy": {
-    "url": "复制 {{name}} 的网址",
-    "done": "已复制 {{name}} 的网址"
+    "url": "Copy URL for {{name}}",
+    "done": "Copied URL for {{name}}"
   },
   "badge": {
-    "list": "此服务的域名",
-    "label": "{{name}}，证书：{{cert}}{{port}}。打开详情",
+    "list": "Domains on this service",
+    "label": "{{name}}, certificate: {{cert}}{{port}}. Open details",
     "cert": {
-      "valid": "有效",
-      "expiring": "即将过期",
-      "failed": "已过期或失败",
-      "none": "无证书"
+      "valid": "Valid",
+      "expiring": "Expiring soon",
+      "failed": "Expired or failed",
+      "none": "No certificate"
     },
-    "more": "另外 {{count}} 个",
-    "popOut": "弹出",
-    "dockBack": "收回"
+    "more": "+{{count}} more",
+    "popOut": "Pop out",
+    "dockBack": "Dock back"
   },
   "dock": {
-    "label": "{{name}}，停靠在 {{app}} 下的数据库，{{status}}"
+    "label": "{{name}}, database docked under {{app}}, {{status}}"
   },
   "dependents": {
-    "title": "会一起停摆的内容",
-    "none": "您可见的范围内没有依赖它的内容。",
-    "scope": "仅显示您可见的内容。",
-    "direct": "直接依赖",
-    "indirect": "通过其他应用依赖"
+    "title": "What goes down with this",
+    "none": "Nothing you can see depends on this.",
+    "scope": "Only what you can see.",
+    "direct": "Needs it directly",
+    "indirect": "Needs it through another app"
   },
   "panel": {
-    "label": "{{name}} 的详情",
-    "close": "关闭详情",
-    "connections": "连接",
-    "noConnections": "此资源尚未连接任何内容。",
-    "actions": "快捷操作",
-    "manage": "扩缩容并重启",
-    "overview": "打开概览",
-    "logs": "查看日志",
-    "deploys": "部署与回滚",
-    "domains": "管理域名",
-    "metrics": "查看指标"
+    "label": "Details for {{name}}",
+    "close": "Close details",
+    "connections": "Connections",
+    "noConnections": "Nothing is connected to this resource yet.",
+    "actions": "Quick actions",
+    "manage": "Scale and restart",
+    "overview": "Open overview",
+    "logs": "View logs",
+    "deploys": "Deploys and rollback",
+    "domains": "Manage domains",
+    "metrics": "View metrics"
   },
-  "legend": "图例",
+  "legend": "Legend",
   "export": {
-    "trigger": "导出",
-    "copy": "复制 {{format}}",
-    "download": "下载 {{format}}",
-    "copyAll": "复制 {{format}}（所有项目）",
-    "downloadAll": "下载 {{format}}（所有项目）",
-    "copied": "拓扑已复制。",
-    "failed": "无法导出拓扑。"
+    "trigger": "Export",
+    "copy": "Copy {{format}}",
+    "download": "Download {{format}}",
+    "copyAll": "Copy {{format}}, all projects",
+    "downloadAll": "Download {{format}}, all projects",
+    "copied": "Topology copied.",
+    "failed": "Could not export the topology."
   },
-  "connectHandle": "拖到数据库以连接 {{name}}",
+  "connectHandle": "Drag to a database to connect {{name}}",
   "band": {
-    "edge": "边缘",
-    "service": "服务",
-    "data": "数据",
-    "host": "主机"
+    "edge": "Edge",
+    "service": "Services",
+    "data": "Data",
+    "host": "Hosts"
   },
   "facts": {
     "appKind": {
@@ -130,317 +130,314 @@
       "api": "API",
       "worker": "Worker",
       "cron": "Cron",
-      "database": "数据库",
-      "static": "静态"
+      "database": "Database",
+      "static": "Static"
     },
-    "replicas": "副本: {{count}}",
-    "build": "构建 {{time}}",
-    "noBackups": "无备份",
-    "backups": "备份 {{schedule}}",
-    "volume": "卷 {{name}}",
-    "routesTo": "路由到 {{name}}",
-    "rate": "{{rate}} 请求/秒",
-    "backupsDaily": "每天 {{time}} 备份",
-    "backupsDays": "{{days}} {{time}} 备份",
+    "replicas": "Replicas: {{count}}",
+    "build": "Build {{time}}",
+    "noBackups": "No backups",
+    "backups": "Backups {{schedule}}",
+    "volume": "Volume {{name}}",
+    "routesTo": "Routes to {{name}}",
+    "rate": "{{rate}} req/s",
+    "backupsDaily": "Backups daily {{time}}",
+    "backupsDays": "Backups {{days}} {{time}}",
     "certSource": {
-      "own": "自有证书",
+      "own": "Own certificate",
       "acme": "ACME",
-      "internal": "内部 CA",
-      "proxy": "代理"
+      "internal": "Internal CA",
+      "proxy": "Proxy"
     },
-    "daysLeft_one": "剩余 {{count}} 天",
-    "daysLeft_other": "剩余 {{count}} 天",
-    "nextRun": "下次 {{time}}",
-    "lastRunAt": "上次 {{time}}"
+    "nextRun": "Next {{time}}",
+    "lastRunAt": "Last run {{time}}",
+    "daysLeft_other": "{{count}} days left"
   },
   "menu": {
-    "label": "{{name}} 的操作",
-    "open": "打开",
-    "logs": "日志",
-    "deploy": "部署",
-    "restart": "重启",
-    "settings": "设置",
-    "restarted": "正在重启 {{name}}",
-    "restartFailed": "重启失败",
-    "logsAtFailure": "打开故障时的日志",
-    "peekLogs": "快速查看日志",
-    "quick": "快捷操作"
+    "label": "Actions for {{name}}",
+    "open": "Open",
+    "logs": "Logs",
+    "deploy": "Deploy",
+    "restart": "Restart",
+    "settings": "Settings",
+    "restarted": "Restarting {{name}}",
+    "restartFailed": "Restart failed",
+    "logsAtFailure": "Open logs at failure",
+    "peekLogs": "Peek logs",
+    "quick": "Quick actions"
   },
   "minimap": {
-    "label": "画布概览",
-    "toggle": "显示概览图"
+    "label": "Canvas overview",
+    "toggle": "Show overview map"
   },
   "inspector": {
-    "move": "移动面板",
-    "moveHint": "拖动标题栏或使用方向键",
-    "pin": "固定面板",
-    "dock": "停靠到右侧",
-    "expand": "加宽面板",
-    "narrow": "收窄面板"
+    "move": "Move panel",
+    "moveHint": "Drag the header or use the arrow keys",
+    "pin": "Pin panel",
+    "dock": "Dock to the right",
+    "expand": "Widen panel",
+    "narrow": "Narrow panel"
   },
   "create": {
-    "button": "创建",
-    "add": "添加到画布",
-    "domain": "路由域名",
-    "domainDrag": "拖到应用上",
-    "domainFor": "或选择应用"
+    "button": "Create",
+    "add": "Add to the canvas",
+    "domain": "Route a domain",
+    "domainDrag": "Drag onto an app",
+    "domainFor": "Or pick an app"
   },
   "mini": {
-    "label": "快速导航",
-    "dashboard": "仪表盘",
-    "projects": "项目",
-    "apps": "应用",
-    "databases": "数据库"
+    "label": "Quick navigation",
+    "dashboard": "Dashboard",
+    "projects": "Projects",
+    "apps": "Apps",
+    "databases": "Databases"
   },
-  "hint": "点击方块查看详情，右键查看操作，按住 Ctrl 或 Cmd 滚动以缩放。",
+  "hint": "Click a box for details. Right click for actions. Hold Ctrl or Cmd and scroll to zoom.",
   "stages": {
-    "label": "部署步骤",
-    "build": "构建",
-    "health": "健康检查",
-    "live": "上线",
+    "label": "Deploy steps",
+    "build": "Build",
+    "health": "Health check",
+    "live": "Live",
     "status": {
-      "pending": "等待中",
-      "running": "进行中",
-      "done": "完成",
-      "failed": "失败",
-      "skipped": "已跳过"
+      "pending": "waiting",
+      "running": "in progress",
+      "done": "done",
+      "failed": "failed",
+      "skipped": "skipped"
     },
-    "failed": "上次部署失败",
-    "rollback": "回滚",
-    "confirmRollback": "确认回滚",
-    "rolledBack": "正在回滚 {{name}}",
-    "rollbackFailed": "回滚失败",
-    "pendingApproval": "待审批",
-    "viewApproval": "查看审批",
-    "noPermission": "你没有部署权限",
-    "rollingBack": "正在回滚",
-    "retryRollback": "重试回滚",
-    "lastGood": "上次成功部署 {{time}}"
+    "failed": "Last deploy failed",
+    "rollback": "Roll back",
+    "confirmRollback": "Confirm roll back",
+    "rolledBack": "Rolling back {{name}}",
+    "rollbackFailed": "Roll back failed",
+    "pendingApproval": "Pending approval",
+    "viewApproval": "View approval",
+    "noPermission": "You do not have permission to deploy",
+    "rollingBack": "Rolling back",
+    "retryRollback": "Retry roll back",
+    "lastGood": "Last good deploy {{time}}"
   },
   "flows": {
-    "cancel": "取消",
-    "connectTitle": "将 {{app}} 连接到 {{target}}",
-    "envAdded": "添加到 {{app}} 的变量",
-    "masked": "值已隐藏",
-    "envInvalid": "使用字母、数字和下划线，不能以数字开头。",
-    "connectReview": "应用会打开计划审核。",
-    "connectDraft": "将连接加入草稿。",
-    "apply": "应用",
-    "addToDraft": "加入草稿",
-    "domainTitle": "将域名路由到 {{app}}",
-    "moveDomainTitle": "将域名移到 {{app}}",
-    "host": "主机名",
-    "hostInvalid": "请输入完整主机名，例如 app.example.com。",
-    "moveHint": "从 {{from}} 移除，再路由到 {{to}}。",
-    "route": "路由",
-    "domainAdded": "{{host}} 现在路由到 {{app}}",
-    "domainFailed": "无法路由该域名"
+    "cancel": "Cancel",
+    "connectTitle": "Connect {{app}} to {{target}}",
+    "envAdded": "Variable added to {{app}}",
+    "masked": "Value hidden",
+    "envInvalid": "Use letters, numbers and underscores, not starting with a number.",
+    "connectReview": "Apply opens the review with the plan.",
+    "connectDraft": "Adds the connection to the draft.",
+    "apply": "Apply",
+    "addToDraft": "Add to draft",
+    "domainTitle": "Route a domain to {{app}}",
+    "moveDomainTitle": "Move domain to {{app}}",
+    "host": "Hostname",
+    "hostInvalid": "Enter a full hostname, like app.example.com.",
+    "moveHint": "Removes it from {{from}}, then routes it to {{to}}.",
+    "route": "Route",
+    "domainAdded": "{{host}} now routes to {{app}}",
+    "domainFailed": "Could not route the domain"
   },
   "mapMode": {
-    "label": "地图模式",
-    "edit": "编辑",
-    "locked": "锁定",
-    "wall": "大屏",
-    "editHint": "编辑:修改地图",
-    "lockedHint": "锁定:仅查看",
-    "wallHint": "大屏:全屏显示",
-    "readOnly": "你的角色无法编辑此地图"
+    "label": "Map mode",
+    "edit": "Edit",
+    "locked": "Locked",
+    "wall": "Wall",
+    "editHint": "Edit: change the map",
+    "lockedHint": "Locked: view only",
+    "wallHint": "Wall: full screen display",
+    "readOnly": "Your role cannot edit this map"
   },
   "wall": {
-    "healthy": "{{total}} 个中 {{healthy}} 个正常",
-    "failing": "故障:{{names}}",
-    "exit": "退出大屏"
+    "healthy": "{{healthy}} of {{total}} healthy",
+    "failing": "Failing: {{names}}",
+    "exit": "Exit wall"
   },
   "group": {
-    "members_other": "{{count}} 个成员",
-    "collapse": "折叠分组 {{name}}",
-    "expand": "展开分组 {{name}},{{members}},{{status}}"
+    "collapse": "Collapse group {{name}}",
+    "expand": "Expand group {{name}}, {{members}}, {{status}}",
+    "members_other": "{{count}} members"
   },
   "focus": {
-    "open": "打开",
-    "panel": "已聚焦 {{name}}",
-    "popover": "{{name}} 快速查看"
+    "open": "Open",
+    "panel": "Focused {{name}}",
+    "popover": "Quick view of {{name}}"
   },
   "usage": {
-    "title": "着色依据",
+    "title": "Tint by",
     "mode": {
-      "off": "关闭",
+      "off": "Off",
       "cpu": "CPU",
-      "memory": "内存",
-      "cost": "费用",
-      "errors": "错误",
-      "backups": "备份"
+      "memory": "Memory",
+      "cost": "Cost",
+      "errors": "Errors",
+      "backups": "Backups"
     },
     "legend": {
-      "warn": "{{percent}}% 及以上",
-      "critical": "{{percent}}% 及以上(严重)"
+      "warn": "{{percent}}% or more",
+      "critical": "{{percent}}% or more, critical"
     },
     "level": {
-      "warn": "用量偏高",
-      "critical": "用量严重"
+      "warn": "high usage",
+      "critical": "critical usage"
     },
     "lensLevel": {
       "cost": {
-        "warn": "费用较高",
-        "critical": "费用很高"
+        "warn": "high cost",
+        "critical": "very high cost"
       },
       "errors": {
-        "warn": "有服务器错误",
-        "critical": "服务器错误很多"
+        "warn": "some server errors",
+        "critical": "many server errors"
       },
       "backups": {
-        "ok": "备份是最新的",
-        "warn": "缺少备份或备份延迟",
-        "critical": "备份失败"
+        "ok": "backup is current",
+        "warn": "backup missing or late",
+        "critical": "backup failed"
       }
     },
     "lensLegend": {
       "cost": {
-        "warn": "占本月支出的 {{percent}}% 或以上",
-        "critical": "占本月支出的 {{percent}}% 或以上"
+        "warn": "{{percent}}% or more of spend this month",
+        "critical": "{{percent}}% or more of spend this month"
       },
       "errors": {
-        "warn": "{{percent}}% 或以上的请求失败",
-        "critical": "{{percent}}% 或以上的请求失败"
+        "warn": "{{percent}}% or more requests fail",
+        "critical": "{{percent}}% or more requests fail"
       },
       "backups": {
-        "ok": "备份是最新的",
-        "warn": "缺少备份或备份延迟",
-        "critical": "备份失败"
+        "ok": "Backup is current",
+        "warn": "Backup missing or late",
+        "critical": "Backup failed"
       }
     },
-    "untinted": "未着色：低于阈值或没有数据"
+    "untinted": "Untinted: below the threshold or no data"
   },
   "layers": {
-    "title": "图层",
+    "title": "Layers",
     "kind": {
-      "data": "数据库和卷",
-      "domains": "域名和证书",
-      "network": "网络",
-      "jobs": "任务",
-      "pipelines": "流水线",
-      "hosts": "主机"
+      "data": "Databases and volumes",
+      "domains": "Domains and certificates",
+      "network": "Network",
+      "jobs": "Jobs",
+      "pipelines": "Pipelines",
+      "hosts": "Hosts"
     },
-    "showEmpty": "显示空项",
-    "latency": "请求延迟",
-    "chip_other": "已隐藏 {{count}} 项",
-    "chipFailing_other": "已隐藏 {{count}} 项,其中 {{failing}} 项失败",
-    "chipAction": "{{label}}。点击显示",
-    "buttonHidden": "图层，已隐藏 {{hidden}} 个",
-    "buttonHiddenFailing": "图层，已隐藏 {{hidden}} 个，{{failing}} 个故障",
-    "showAll": "全部显示"
+    "showEmpty": "Show empty",
+    "latency": "Request latency",
+    "chipAction": "{{label}}. Show them",
+    "buttonHidden": "Layers, {{hidden}} hidden",
+    "buttonHiddenFailing": "Layers, {{hidden}} hidden, {{failing}} failing",
+    "showAll": "Show all",
+    "chip_other": "{{count}} hidden",
+    "chipFailing_other": "{{count}} hidden, {{failing}} failing"
   },
   "latency": {
     "pill": "p95 {{ms}} ms",
-    "pillErr": "p95 {{ms}} ms，{{percent}}% 错误",
+    "pillErr": "p95 {{ms}} ms, {{percent}}% err",
     "pillMedian": "p50 {{p50}} ms / p95 {{ms}} ms",
-    "pillMedianErr": "p50 {{p50}} ms / p95 {{ms}} ms，{{percent}}% 错误",
+    "pillMedianErr": "p50 {{p50}} ms / p95 {{ms}} ms, {{percent}}% err",
     "level": {
-      "warn": "慢",
-      "critical": "非常慢"
+      "warn": "slow",
+      "critical": "very slow"
     }
   },
   "announce": {
-    "failed": "失败:{{names}}",
-    "recovered": "已恢复:{{names}}",
-    "more_other": "{{names}} 等另外 {{count}} 项"
+    "failed": "Failed: {{names}}",
+    "recovered": "Recovered: {{names}}",
+    "more_other": "{{names}} and {{count}} more"
   },
   "find": {
-    "label": "查找节点",
-    "placeholder": "查找节点",
-    "count": "第 {{current}} 个,共 {{total}} 个",
-    "none": "无匹配"
+    "label": "Find a node",
+    "placeholder": "Find a node",
+    "count": "{{current}} of {{total}}",
+    "none": "No match"
   },
   "alerts": {
-    "firing_one": "{{name}} 有 {{count}} 条触发中的告警，打开告警",
-    "firing_other": "{{name}} 有 {{count}} 条触发中的告警，打开告警"
+    "firing_other": "{{count}} firing alerts on {{name}}, open alerts"
   },
   "pressure": {
-    "label": "{{name}} 的资源压力",
-    "disk": "磁盘 {{value}}",
-    "memory": "内存 {{value}}",
-    "heartbeat": "最后在线 {{value}}",
-    "diskTip": "磁盘已用 {{value}}。",
-    "memoryTip": "内存已用 {{value}}。",
-    "heartbeatTip": "自 {{at}} 起无心跳 ({{age}})。",
-    "setup": "{{label}}，设置告警",
-    "setupHint": "选择以设置告警。"
+    "label": "Resource pressure on {{name}}",
+    "disk": "Disk {{value}}",
+    "memory": "Memory {{value}}",
+    "heartbeat": "Seen {{value}}",
+    "diskTip": "Disk is {{value}} full.",
+    "memoryTip": "Memory is {{value}} used.",
+    "heartbeatTip": "No heartbeat since {{at}} ({{age}}).",
+    "setup": "{{label}}, set up an alert",
+    "setupHint": "Select to set up an alert."
   },
   "backup": {
-    "age": "备份 {{age}}",
-    "none": "无备份",
-    "failed": "备份失败",
-    "open": "{{name}}:{{detail}},打开备份",
-    "tipLast": "上次备份 {{time}}",
-    "tipSchedule": "计划 {{schedule}}",
-    "tipNoSchedule": "无计划",
-    "tipResult": "上次结果:{{result}}",
-    "resultOk": "成功",
-    "resultFailed": "失败",
-    "tipVerified": "恢复已验证 {{time}}",
-    "tipNotVerified": "恢复未验证"
+    "age": "Backup {{age}}",
+    "none": "No backups",
+    "failed": "Backup failed",
+    "open": "{{name}}: {{detail}}, open backups",
+    "tipLast": "Last backup {{time}}",
+    "tipSchedule": "Schedule {{schedule}}",
+    "tipNoSchedule": "No schedule",
+    "tipResult": "Last result: {{result}}",
+    "resultOk": "succeeded",
+    "resultFailed": "failed",
+    "tipVerified": "Restore verified {{time}}",
+    "tipNotVerified": "Restore not verified"
   },
   "peek": {
-    "title": "日志: {{name}}",
-    "label": "{{name}} 的实时日志",
-    "follow": "跟随",
-    "close": "关闭日志预览",
-    "lines": "最近的日志行",
-    "waiting": "等待输出",
-    "openFull": "打开完整日志",
-    "failed": "无法打开日志流"
+    "title": "Logs: {{name}}",
+    "label": "Live logs for {{name}}",
+    "follow": "Follow",
+    "close": "Close log peek",
+    "lines": "Last log lines",
+    "waiting": "Waiting for output",
+    "openFull": "Open full logs",
+    "failed": "Could not open the log stream"
   },
   "saveTemplate": {
-    "trigger": "另存为模板",
-    "title": "将此项目保存为模板",
-    "description": "会保留应用、镜像、端口、卷名称和普通环境变量。机密值、域名和数据永远不会被复制。",
-    "name": "模板名称",
-    "nameRequired": "请输入名称",
-    "submit": "保存模板",
-    "saving": "保存中...",
-    "cancel": "取消",
-    "saved": "已将\"{{name}}\"保存为模板。",
-    "view": "打开模板"
+    "trigger": "Save as template",
+    "title": "Save this project as a template",
+    "description": "Apps, images, ports, volume names and plain env vars are kept. Secret values, domains and data are never copied.",
+    "name": "Template name",
+    "nameRequired": "Enter a name",
+    "submit": "Save template",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "saved": "Saved \"{{name}}\" as a template.",
+    "view": "Open templates"
   },
   "views": {
-    "title": "视图",
-    "list": "已保存的视图",
-    "empty": "还没有已保存的视图。保存当前相机和图层，随时跳回。",
-    "emptyReadOnly": "还没有已保存的视图。",
-    "nameLabel": "视图名称",
-    "save": "保存视图",
-    "defaultName": "视图 {{n}}",
-    "switchTo": "切换到视图 {{name}}",
-    "rename": "重命名视图 {{name}}",
-    "delete": "删除视图 {{name}}",
-    "renameLabel": "视图 {{name}} 的新名称",
-    "renameSave": "保存名称",
-    "applied": "已切换到视图 {{name}}",
-    "failed": "无法更新已保存的视图。",
-    "deleted": "已删除视图"
+    "title": "Views",
+    "list": "Saved views",
+    "empty": "No saved views yet. Save the current camera and layers to jump back to it.",
+    "emptyReadOnly": "No saved views yet.",
+    "nameLabel": "View name",
+    "save": "Save view",
+    "defaultName": "View {{n}}",
+    "switchTo": "Switch to view {{name}}",
+    "rename": "Rename view {{name}}",
+    "delete": "Delete view {{name}}",
+    "renameLabel": "New name for view {{name}}",
+    "renameSave": "Save name",
+    "applied": "Switched to view {{name}}",
+    "failed": "Could not update saved views.",
+    "deleted": "View deleted"
   },
   "quick": {
-    "title": "{{name}} 的快捷操作",
-    "description": "日志、重启、回滚或复制 URL。",
-    "logs": "日志",
-    "scale": "扩缩容",
-    "restart": "重启",
-    "rollback": "回滚",
-    "noRollback": "没有可回滚的早期版本",
-    "copyUrl": "复制 URL",
-    "copied": "URL 已复制",
-    "copyFailed": "无法复制 URL",
-    "restartTitle": "重启 {{name}}？",
-    "restartDescription": "应用将以当前版本重新启动。",
-    "restartPending": "正在重启",
-    "restartConsequence": "重启期间应用会短暂不可用。",
-    "redeploy": "重新部署",
-    "queueRestart": "重启(加入草稿等待审阅)",
-    "queueRedeploy": "重新部署(加入草稿等待审阅)",
-    "queued": "{{action}}:已在草稿中排队"
+    "title": "Quick actions for {{name}}",
+    "description": "Logs, restart, roll back or copy the URL.",
+    "logs": "Logs",
+    "scale": "Scale",
+    "restart": "Restart",
+    "rollback": "Roll back",
+    "noRollback": "No earlier release to roll back to",
+    "copyUrl": "Copy URL",
+    "copied": "URL copied",
+    "copyFailed": "Could not copy the URL",
+    "restartTitle": "Restart {{name}}?",
+    "restartDescription": "The app restarts with its current release.",
+    "restartPending": "Restarting",
+    "restartConsequence": "The app is briefly unavailable while it restarts.",
+    "redeploy": "Redeploy",
+    "queueRestart": "Restart (adds to the draft for review)",
+    "queueRedeploy": "Redeploy (adds to the draft for review)",
+    "queued": "{{action}}: queued in the draft"
   },
   "incident": {
-    "open_one": "{{name}} 有 {{count}} 个未解决的事件，打开事件",
-    "open_other": "{{name}} 有 {{count}} 个未解决的事件，打开事件"
+    "open_other": "{{count}} open incidents on {{name}}, open the latest"
   }
 }

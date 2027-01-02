@@ -1,24 +1,24 @@
 {
-  "button": "プレゼン表示",
+  "button": "Present",
   "setup": {
-    "title": "ダッシュボードをプレゼン表示",
-    "description": "全画面で、選んだタブを順に切り替えます。Escape で終了します。",
-    "tabs": "表示するタブ",
-    "interval": "切り替え間隔",
-    "seconds": "{{seconds}} 秒",
-    "pickOne": "タブを 1 つ以上選んでください。",
-    "cancel": "キャンセル",
-    "start": "表示を開始"
+    "title": "Present dashboards",
+    "description": "Full screen, rotating through the tabs you pick. Press Escape to leave.",
+    "tabs": "Tabs to show",
+    "interval": "Change every",
+    "seconds": "{{seconds}} seconds",
+    "pickOne": "Pick at least one tab.",
+    "cancel": "Cancel",
+    "start": "Start presenting"
   },
   "stage": {
-    "position": "{{current}} / {{total}}",
-    "rotating": "{{seconds}} 秒ごとに切り替え",
-    "paused": "一時停止中",
-    "reducedMotion": "自動切り替えオフ（視差効果を減らす設定）",
-    "pause": "一時停止",
-    "previous": "前のタブ",
-    "next": "次のタブ",
-    "exit": "終了",
-    "empty": "このダッシュボードにはウィジェットがありません。"
+    "position": "{{current}} of {{total}}",
+    "rotating": "changes every {{seconds}} seconds",
+    "paused": "paused",
+    "reducedMotion": "rotation off (reduced motion)",
+    "pause": "Pause",
+    "previous": "Previous tab",
+    "next": "Next tab",
+    "exit": "Exit",
+    "empty": "This dashboard has no widgets."
   }
 }

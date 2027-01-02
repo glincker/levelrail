@@ -1,24 +1,24 @@
 {
-  "title": "最後に正常に動いてから変わったこと",
+  "title": "What changed since it last worked",
   "basis": {
-    "health_record": "最後に正常だった {{at}} 以降の変更です。",
-    "last_successful_deploy": "正常性は記録されていないため、最後に成功したデプロイ {{at}} から表示しています。",
-    "not_recorded": "正常だった時刻も成功したデプロイも記録されていないため、記録されたすべての変更を表示しています。"
+    "health_record": "Changes since it was last healthy, {{at}}.",
+    "last_successful_deploy": "Health is not recorded, so this starts at the last successful deploy, {{at}}.",
+    "not_recorded": "No healthy time or successful deploy is recorded, so all recorded changes are shown."
   },
-  "empty": "記録された変更はありません。",
-  "times_other": "{{count}} 回",
+  "empty": "No changes recorded.",
   "note": {
-    "not_recorded": "{{source}}: 記録されていません。",
-    "trimmed": "{{source}}: 履歴はそこまで遡れません。",
-    "not_permitted": "{{source}}: 権限により一部またはすべてが非表示です。"
+    "not_recorded": "{{source}}: not recorded.",
+    "trimmed": "{{source}}: history does not reach back that far.",
+    "not_permitted": "{{source}}: some or all hidden by your permissions."
   },
   "source": {
-    "deploys": "デプロイ",
-    "app_events": "アプリのイベント",
-    "env_changes": "環境変数の変更",
-    "restarts": "再起動",
-    "database_changes": "データベースの変更",
-    "domain_audit": "ドメインの変更",
-    "entries": "項目"
-  }
+    "deploys": "Deploys",
+    "app_events": "App events",
+    "env_changes": "Env changes",
+    "restarts": "Restarts",
+    "database_changes": "Database changes",
+    "domain_audit": "Domain changes",
+    "entries": "Entries"
+  },
+  "times_other": "{{count}} times"
 }

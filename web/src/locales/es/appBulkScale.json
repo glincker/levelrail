@@ -1,15 +1,15 @@
 {
   "action": {
-    "scale": "Escalar",
-    "rollback": "Hacer rollback"
+    "scale": "Scale",
+    "rollback": "Roll back"
   },
   "value": {
-    "scale": "Réplicas (3) o mín-máx (2-6)"
+    "scale": "Replicas (3) or min-max (2-6)"
   },
   "hint": {
-    "scale": "Un número simple define las réplicas en las aplicaciones sin autoescalado. Un rango define el mínimo y el máximo del autoescalado. Se omiten las aplicaciones del otro tipo."
+    "scale": "A plain number sets replicas on apps without autoscale. A range sets the autoscale minimum and maximum. Apps of the other kind are skipped."
   },
   "warning": {
-    "rollback": "Esto vuelve a desplegar la versión anterior a la actual en {{count}} aplicaciones. Se omiten las aplicaciones sin versión anterior, y las aplicaciones de un entorno protegido esperan aprobación."
+    "rollback": "This redeploys the release before the current one on {{count}} apps. Apps without a previous release are skipped, and apps in a protected environment wait for approval."
   }
 }

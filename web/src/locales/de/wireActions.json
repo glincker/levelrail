@@ -1,34 +1,34 @@
 {
   "start": {
-    "button": "Starten",
-    "label": "{{name}} starten",
-    "started": "Start angefordert"
+    "button": "Start",
+    "label": "Start {{name}}",
+    "started": "Start requested"
   },
   "deploy": {
-    "button": "Jetzt bereitstellen",
-    "label": "{{name}} jetzt bereitstellen",
-    "started": "Bereitstellung gestartet",
-    "confirmTitle": "{{name}} jetzt bereitstellen?",
-    "confirmBody": "Liefert {{image}} aus, das Image aus dem verpassten Zeitplan."
+    "button": "Deploy now",
+    "label": "Deploy {{name}} now",
+    "started": "Deploy started",
+    "confirmTitle": "Deploy {{name}} now?",
+    "confirmBody": "Ships {{image}}, the image the schedule missed."
   },
   "open": {
-    "restore": "Wiederherstellung öffnen",
-    "move": "App öffnen",
-    "drive": "Sicherungen öffnen",
-    "address": "Homelab öffnen",
-    "approval": "Projekte öffnen",
-    "tokens": "Tokens öffnen",
+    "restore": "Open restore",
+    "move": "Open app",
+    "drive": "Open backups",
+    "address": "Open homelab",
+    "approval": "Open projects",
+    "tokens": "Open tokens",
     "label": "{{action}}: {{name}}",
-    "smoke": "Prüfungen ansehen",
-    "stack": "Revision öffnen",
-    "publishLock": "Veröffentlichungssperre prüfen",
-    "reboot": "Server öffnen",
-    "security": "Sicherheit öffnen",
-    "repo": "Quelle öffnen",
-    "target": "Sicherungsziele öffnen",
-    "disk": "Festplatte vergrößern",
-    "scale": "Skalierung öffnen",
-    "promote": "App öffnen",
-    "mail": "E-Mail öffnen"
+    "smoke": "Read checks",
+    "stack": "Open revision",
+    "publishLock": "Review publish lock",
+    "reboot": "Open server",
+    "security": "Open security",
+    "repo": "Open source",
+    "target": "Open backup targets",
+    "disk": "Grow disk",
+    "scale": "Open scaling",
+    "promote": "Open app",
+    "mail": "Open mail"
   }
 }

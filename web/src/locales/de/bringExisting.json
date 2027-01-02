@@ -1,6 +1,6 @@
 {
-  "title": "Bring mit, was schon läuft",
-  "body": "Sieh dir die Container und Compose-Projekte auf diesem Server an. Das Ansehen ändert nichts.",
-  "find": "Finden, was hier läuft",
-  "dismiss": "Nicht jetzt"
+  "title": "Bring what you already run",
+  "body": "See the containers and Compose projects on this server. Looking changes nothing.",
+  "find": "Find what runs here",
+  "dismiss": "Not now"
 }

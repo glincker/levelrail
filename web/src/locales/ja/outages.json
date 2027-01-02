@@ -1,27 +1,27 @@
 {
-  "runAll": "未実行をすべて実行",
-  "runAllHint": "{{number}} 件のジョブを順に実行します。",
-  "someFailed": "{{number}} 件のジョブを開始できませんでした",
-  "logs": "{{name}} のログ",
-  "when": "{{from}} から約 {{minutes}} 分間。",
-  "allBack": "すべて復旧し、実行漏れはありません。",
-  "notBack": "{{name}} が復旧していません",
-  "task": "{{app}} の未実行ジョブ ({{schedule}})",
-  "backup": "{{name}} の未実行バックアップ",
-  "run": "今すぐ実行",
-  "started": "開始しました",
-  "failed": "開始できませんでした",
+  "runAll": "Run all missed",
+  "runAllHint": "{{number}} jobs will run now, one after another.",
+  "someFailed": "{{number}} jobs could not be started",
+  "logs": "Logs of {{name}}",
+  "when": "Since {{from}}, for about {{minutes}} minutes.",
+  "allBack": "Everything is back and nothing was missed.",
+  "notBack": "{{name}} is not back",
+  "task": "Missed job of {{app}} ({{schedule}})",
+  "backup": "Missed backup of {{name}}",
+  "run": "Run now",
+  "started": "Started",
+  "failed": "Could not start it",
   "kind": {
-    "reboot": "サーバーが再起動しました",
-    "restart": "Levelrail が停止していました",
-    "uplink": "インターネット回線が切断されていました"
+    "reboot": "The server rebooted",
+    "restart": "Levelrail was down",
+    "uplink": "The internet uplink was down"
   },
-  "restart": "再起動",
-  "restartApp": "{{name}} を再起動",
-  "appsUnknown": "アプリの一覧を読み取れないため、すべて復帰したかは不明です。",
+  "restart": "Restart",
+  "restartApp": "Restart {{name}}",
+  "appsUnknown": "The list of apps could not be read, so it is unknown whether all are back.",
   "notify": {
-    "title": "再起動後に通知",
-    "description": "停止時間と復帰しなかったアプリを1通で送ります。",
-    "noChannels": "サーバー全体の通知チャンネルはまだありません。"
+    "title": "Notify after a reboot or restart",
+    "description": "Send one message with the downtime and any apps that did not come back.",
+    "noChannels": "No server wide notification channels yet."
   }
 }

@@ -1,8 +1,8 @@
 {
-  "title": "Promover depois, somente se continuar saudável",
-  "when": "Quando",
-  "healthy": "Saudável por pelo menos (minutos)",
-  "submit": "Agendar",
-  "done": "Agendado. Será cancelado e informado se o app ficar instável ou receber um novo deploy.",
-  "past": "Escolha um horário no futuro."
+  "title": "Promote later, only if it stays healthy",
+  "when": "When",
+  "healthy": "Healthy for at least (minutes)",
+  "submit": "Schedule",
+  "done": "Scheduled. It is canceled and reported if the app turns unhealthy or is redeployed.",
+  "past": "Pick a time in the future."
 }

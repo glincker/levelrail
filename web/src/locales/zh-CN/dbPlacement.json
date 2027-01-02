@@ -1,56 +1,56 @@
 {
-  "title": "运行位置",
+  "title": "Where it runs",
   "kinds": {
     "local": {
-      "title": "此服务器",
-      "note": "与 Levelrail 同机"
+      "title": "This server",
+      "note": "Next to Levelrail"
     },
     "node": {
-      "title": "现有节点",
-      "note": "已连接"
+      "title": "Existing node",
+      "note": "Already connected"
     },
     "cloud": {
-      "title": "新的云节点",
-      "note": "在云上创建服务器"
+      "title": "New cloud node",
+      "note": "Create a server on a cloud"
     },
     "host": {
-      "title": "任意 Linux 主机",
-      "note": "数据中心或你自己的机器"
+      "title": "Any Linux host",
+      "note": "Datacenter or your own machine"
     }
   },
-  "local": "在 {{name}} 上运行，可用磁盘 {{free}}。",
-  "localNoDisk": "在 {{name}} 上运行。未上报可用磁盘。",
-  "auto": "自动选择",
-  "autoPick": "将使用 {{name}}",
-  "autoNone": "当前没有符合条件的节点。",
-  "diskFree": "可用 {{free}}",
-  "diskUnknown": "磁盘未上报",
-  "load": "负载 {{percent}}%",
-  "workloads": "工作负载 {{count}}",
-  "noNodes": "尚未连接其他节点。",
-  "addNode": "添加节点",
-  "noCloud": "尚未连接云账户。",
-  "connectCloud": "连接云账户",
-  "connected": "已连接",
-  "notConnected": "连接",
-  "region": "区域",
-  "size": "规格",
-  "pick": "选择",
-  "estimate": "约 {{price}} {{currency}} 每月",
-  "noEstimate": "此规格未上报价格。",
-  "spendNote": "创建云节点会产生费用。创建任何内容之前，你需要先确认规格和月度估算。",
-  "combinedPending": "在一个流程中同时创建节点和数据库将在下次更新中提供。请先添加节点，再在其上创建数据库。",
-  "addCloudNode": "添加云节点",
-  "hostNote": "在装有 Docker 的任意 Linux 主机上运行安装命令。节点出现后，再在其上创建数据库。",
-  "hostCommand": "显示安装命令",
+  "local": "Runs on {{name}}, {{free}} free disk.",
+  "localNoDisk": "Runs on {{name}}. Free disk is not reported.",
+  "auto": "Auto pick",
+  "autoPick": "Would use {{name}}",
+  "autoNone": "No eligible node right now.",
+  "diskFree": "{{free}} free",
+  "diskUnknown": "disk not reported",
+  "load": "{{percent}}% load",
+  "workloads": "Workloads {{count}}",
+  "noNodes": "No other node is connected yet.",
+  "addNode": "Add a node",
+  "noCloud": "No cloud account is connected.",
+  "connectCloud": "Connect a cloud account",
+  "connected": "Connected",
+  "notConnected": "Connect",
+  "region": "Region",
+  "size": "Size",
+  "pick": "Choose",
+  "estimate": "About {{price}} {{currency}} per month",
+  "noEstimate": "No price reported for this size.",
+  "spendNote": "Creating a cloud node costs money. You confirm the size and monthly estimate before anything is created.",
+  "combinedPending": "Creating the node and the database in one flow arrives in the next update. Add the node now, then create the database on it.",
+  "addCloudNode": "Add a cloud node",
+  "hostNote": "Run the install command on any Linux host with Docker. Once the node appears, create the database on it.",
+  "hostCommand": "Show install command",
   "reasons": {
-    "offline": "离线",
-    "cordoned": "已隔离，不接受新任务",
-    "outdated": "代理版本过旧",
-    "failing": "节点故障",
-    "noDocker": "Docker 不可用",
-    "lowDisk": "可用磁盘不足",
-    "lowMemory": "空闲内存不足以支持此规格"
+    "offline": "Offline",
+    "cordoned": "Cordoned, not accepting new work",
+    "outdated": "Agent is out of date",
+    "failing": "Node is failing",
+    "noDocker": "Docker not available",
+    "lowDisk": "Low free disk",
+    "lowMemory": "Not enough free memory for this size"
   },
   "providers": {
     "aws": "AWS",
@@ -63,21 +63,21 @@
     "linode": "Linode"
   },
   "summary": {
-    "local": "将在此服务器 ({{name}}) 上运行。",
-    "node": "将在 {{name}} 上运行。",
-    "auto": "自动选择：将在 {{name}} 上运行。",
-    "cloud": "需要先有一个新的云节点。请先添加，再在其上创建数据库。",
-    "host": "需要先在你的主机上有一个节点。请先添加，再在其上创建数据库。"
+    "local": "Will run on this server ({{name}}).",
+    "node": "Will run on {{name}}.",
+    "auto": "Auto pick: will run on {{name}}.",
+    "cloud": "Needs a new cloud node first. Add it, then create the database on it.",
+    "host": "Needs a node on your host first. Add it, then create the database on it."
   },
-  "memoryFree": "空闲内存 {{free}}",
-  "memoryUnreserved": "未预留内存 {{free}}",
-  "memoryUnknown": "未上报内存",
+  "memoryFree": "{{free}} memory free",
+  "memoryUnreserved": "{{free}} memory unreserved",
+  "memoryUnknown": "memory not reported",
   "cpu": "{{arch}} CPU",
-  "cpuUnknown": "未上报 CPU 类型",
+  "cpuUnknown": "CPU type not reported",
   "backup": {
-    "none": "没有备份目标",
-    "sameDisk": "备份仍保存在本机磁盘",
-    "ready": "备份就绪"
+    "none": "No backup target",
+    "sameDisk": "Backups stay on this disk",
+    "ready": "Backups ready"
   },
-  "blocked": "{{name}} 无法承载此数据库：{{reason}}。请选择其他服务器或更小的规格。"
+  "blocked": "{{name}} cannot take this database: {{reason}}. Pick another server or a smaller size."
 }

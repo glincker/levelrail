@@ -27,15 +27,15 @@
     "window": "From {{since}} to {{until}}",
     "none": "No failures are listed for this window.",
     "noneIncomplete": "No failures are listed, but not everything was read.",
-    "failed_one": "{{count}} failure listed.",
-    "failed_other": "{{count}} failures listed.",
-    "canRerun_one": "{{count}} of them can be run again.",
-    "canRerun_other": "{{count}} of them can be run again.",
     "notChecked": "Not checked, the server could not read: {{kinds}}.",
     "noAccess": "Your role does not include: {{kinds}}.",
     "more": "There may be more failures than listed in: {{kinds}}.",
     "appFilter": "With an app chosen, webhooks, database backups and control plane backups are not included.",
     "notCovered": "Not covered here: one-off job runs, base backups, project and instance pipelines, bucket, status page and incoming git webhooks.",
+    "failed_one": "{{count}} failure listed.",
+    "failed_other": "{{count}} failures listed.",
+    "canRerun_one": "{{count}} of them can be run again.",
+    "canRerun_other": "{{count}} of them can be run again.",
     "needsPick_one": "{{count}} more runs again only if you tick it.",
     "needsPick_other": "{{count}} more run again only if you tick them."
   },
@@ -55,11 +55,11 @@
     "off": "Not set up"
   },
   "section": {
-    "listed_one": "{{count}} listed",
-    "listed_other": "{{count}} listed",
     "more": "There may be more.",
     "all": "Tick all",
     "none": "Untick all",
+    "listed_one": "{{count}} listed",
+    "listed_other": "{{count}} listed",
     "leftOut_one": "Tick all leaves out {{count}} item that needs a tick by hand.",
     "leftOut_other": "Tick all leaves out {{count}} items that need a tick by hand."
   },
@@ -73,9 +73,9 @@
     "refused": "Refused"
   },
   "row": {
+    "needsPick": "Tick by hand.",
     "attempts_one": "{{count}} failed attempt",
-    "attempts_other": "{{count}} failed attempts",
-    "needsPick": "Tick by hand."
+    "attempts_other": "{{count}} failed attempts"
   },
   "effect": {
     "deploys": "Deploys",
@@ -114,8 +114,6 @@
     "unclear": "Sent with an unclear result. It is not sent again from this visit."
   },
   "run": {
-    "start_one": "Run {{count}} again",
-    "start_other": "Run {{count}} again",
     "stop": "Stop",
     "check": "Check results",
     "progress": "{{done}} of {{total}} handled.",
@@ -125,13 +123,13 @@
       "auth": "Your session ended, so the run stopped. Sign in again.",
       "limited": "The server limited the request rate, so the run stopped. Wait, then run the rest."
     },
+    "checkedNone": "Read again: no items are listed as failing. See above for what was not read.",
+    "start_one": "Run {{count}} again",
+    "start_other": "Run {{count}} again",
     "checked_one": "{{count}} is still listed as failing in this window.",
-    "checked_other": "{{count}} are still listed as failing in this window.",
-    "checkedNone": "Read again: no items are listed as failing. See above for what was not read."
+    "checked_other": "{{count}} are still listed as failing in this window."
   },
   "confirm": {
-    "title_one": "Run {{count}} item again?",
-    "title_other": "Run {{count}} items again?",
     "subtitle": "One at a time, in the order shown.",
     "kind": {
       "backup_one": "{{count}} backup",
@@ -152,21 +150,23 @@
       "deploy_other": "{{count}} deploys"
     },
     "newBackup": "takes a new backup now",
+    "pipelineNote": "A pipeline rerun repeats the jobs that did not succeed. If it passes, it can start other pipelines at an old commit.",
+    "cancel": "Cancel",
+    "targets": "Can deploy: {{names}}",
+    "starts": "Can start: {{names}}",
+    "deploys": "builds the branch again and deploys",
+    "title_one": "Run {{count}} item again?",
+    "title_other": "Run {{count}} items again?",
     "runsCommand_one": "{{count}} runs a command",
     "runsCommand_other": "{{count}} run commands",
     "sendsCall_one": "{{count}} sends a call",
     "sendsCall_other": "{{count}} send calls",
-    "pipelineNote": "A pipeline rerun repeats the jobs that did not succeed. If it passes, it can start other pipelines at an old commit.",
-    "cancel": "Cancel",
     "run_one": "Start {{count}}",
     "run_other": "Start {{count}}",
-    "targets": "Can deploy: {{names}}",
-    "starts": "Can start: {{names}}",
     "hidden_one": "Can deploy {{count}} target you cannot see.",
     "hidden_other": "Can deploy {{count}} targets you cannot see.",
     "picks_one": "{{count}} of them can deploy, start more or has unknown effects:",
-    "picks_other": "{{count}} of them can deploy, start more or have unknown effects:",
-    "deploys": "builds the branch again and deploys"
+    "picks_other": "{{count}} of them can deploy, start more or have unknown effects:"
   },
   "leave": {
     "title": "Leave and stop the run?",

@@ -1,7 +1,7 @@
 {
-  "failed": "保存先を確認できませんでした",
-  "unchecked": "未確認",
-  "ok": "接続可能",
-  "down": "接続不可",
-  "checkNow": "今すぐ確認"
+  "failed": "Could not check the target",
+  "unchecked": "Not checked yet",
+  "ok": "Reachable",
+  "down": "Unreachable",
+  "checkNow": "Check now"
 }

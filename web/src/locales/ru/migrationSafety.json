@@ -1,29 +1,29 @@
 {
-  "title": "Безопасность миграций",
-  "mode": "При деплое: {{mode}}",
+  "title": "Migration safety",
+  "mode": "On deploy: {{mode}}",
   "modes": {
-    "off": "Выключено",
-    "warn": "Предупреждать",
-    "block": "Блокировать"
+    "off": "Off",
+    "warn": "Warn",
+    "block": "Block"
   },
   "modeHelp": {
-    "off": "Команды перед деплоем не проверяются.",
-    "warn": "Рискованные миграции отмечаются в деплое, он всё равно выполняется.",
-    "block": "Деплои с рискованными миграциями отклоняются."
+    "off": "Pre-deploy commands are not checked.",
+    "warn": "Risky migrations are noted on the deploy, which still runs.",
+    "block": "Deploys with risky migrations are refused."
   },
-  "change": "Изменить режим",
-  "sql": "SQL миграции для проверки",
-  "sqlHint": "SQL только проверяется. Он не выполняется и не сохраняется.",
-  "dialect": "Диалект",
-  "check": "Проверить SQL",
-  "checking": "Проверка...",
-  "clean": "Рискованных выражений не найдено.",
-  "truncated": "Часть замечаний не показана.",
+  "change": "Change mode",
+  "sql": "Migration SQL to check",
+  "sqlHint": "The SQL is checked only. It is never run or stored.",
+  "dialect": "Dialect",
+  "check": "Check SQL",
+  "checking": "Checking...",
+  "clean": "No risky statements found.",
+  "truncated": "More findings are not shown.",
   "severity": {
-    "critical": "Критично",
-    "warn": "Предупреждение"
+    "critical": "Critical",
+    "warn": "Warning"
   },
-  "line": "строка {{line}}",
-  "safer": "Безопаснее: {{safer}}",
-  "blockedTitle": "Проверка миграций остановила этот деплой"
+  "line": "line {{line}}",
+  "safer": "Safer: {{safer}}",
+  "blockedTitle": "Migration safety stopped this deploy"
 }

@@ -1,4 +1,4 @@
 {
-  "keep": "Garder comme app",
-  "keepLabel": "Garder {{name}} comme app"
+  "keep": "Keep as app",
+  "keepLabel": "Keep {{name}} as an app"
 }

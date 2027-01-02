@@ -1,23 +1,23 @@
 {
-  "title": "Minimums planifiés",
-  "help": "Augmentez le nombre minimal de réplicas pendant une plage horaire, par exemple en semaine de 08:00 à 20:00. En dehors de toute plage, le minimum de base s'applique de nouveau.",
-  "add": "Ajouter une plage",
-  "remove": "Retirer la plage {{n}}",
-  "window": "Plage {{n}}",
-  "days": "Jours",
-  "start": "De",
-  "end": "À",
-  "timezone": "Fuseau horaire",
-  "timezoneHelp": "Un nom comme Europe/Berlin. Vide signifie UTC.",
-  "min": "Minimum pendant la plage",
+  "title": "Scheduled minimums",
+  "help": "Raise the minimum replicas during a time window, for example on weekdays from 08:00 to 20:00. Outside every window the base minimum applies again.",
+  "add": "Add a window",
+  "remove": "Remove window {{n}}",
+  "window": "Window {{n}}",
+  "days": "Days",
+  "start": "From",
+  "end": "Until",
+  "timezone": "Time zone",
+  "timezoneHelp": "A name such as Europe/Berlin. Empty means UTC.",
+  "min": "Minimum during the window",
   "day": {
-    "mon": "Lun",
-    "tue": "Mar",
-    "wed": "Mer",
-    "thu": "Jeu",
-    "fri": "Ven",
-    "sat": "Sam",
-    "sun": "Dim"
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat",
+    "sun": "Sun"
   },
-  "error": "Vérifiez les plages : utilisez des heures comme 08:00, un début et une fin différents, un fuseau horaire connu et un minimum inférieur ou égal au maximum."
+  "error": "Check the schedule windows: use times like 08:00, a different start and end, a known time zone, and a minimum no higher than the maximum."
 }

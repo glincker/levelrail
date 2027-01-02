@@ -1,24 +1,24 @@
 {
-  "button": "Показ",
+  "button": "Present",
   "setup": {
-    "title": "Показ дашбордов",
-    "description": "Полный экран с переключением выбранных вкладок. Нажмите Escape, чтобы выйти.",
-    "tabs": "Вкладки для показа",
-    "interval": "Менять каждые",
-    "seconds": "{{seconds}} секунд",
-    "pickOne": "Выберите хотя бы одну вкладку.",
-    "cancel": "Отмена",
-    "start": "Начать показ"
+    "title": "Present dashboards",
+    "description": "Full screen, rotating through the tabs you pick. Press Escape to leave.",
+    "tabs": "Tabs to show",
+    "interval": "Change every",
+    "seconds": "{{seconds}} seconds",
+    "pickOne": "Pick at least one tab.",
+    "cancel": "Cancel",
+    "start": "Start presenting"
   },
   "stage": {
-    "position": "{{current}} из {{total}}",
-    "rotating": "смена каждые {{seconds}} секунд",
-    "paused": "пауза",
-    "reducedMotion": "смена отключена (меньше движения)",
-    "pause": "Пауза",
-    "previous": "Предыдущая вкладка",
-    "next": "Следующая вкладка",
-    "exit": "Выйти",
-    "empty": "В этом дашборде нет виджетов."
+    "position": "{{current}} of {{total}}",
+    "rotating": "changes every {{seconds}} seconds",
+    "paused": "paused",
+    "reducedMotion": "rotation off (reduced motion)",
+    "pause": "Pause",
+    "previous": "Previous tab",
+    "next": "Next tab",
+    "exit": "Exit",
+    "empty": "This dashboard has no widgets."
   }
 }

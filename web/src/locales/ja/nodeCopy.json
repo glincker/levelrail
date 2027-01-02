@@ -1,40 +1,38 @@
 {
-  "menu": "サーバーから設定をコピー",
-  "title": "{{name}} に設定をコピー",
-  "subtitle": "ラベル、アラートしきい値、予約容量をコピーします。このサーバーにしかない設定は削除されません。",
-  "source": "コピー元",
-  "pick": "サーバーを選択",
-  "noOthers": "コピー元にできる他のサーバーがありません。",
-  "includeTaints": "Taint もコピーする",
-  "changes": "変更内容",
-  "same": "両方のサーバーの設定はすでに一致しています。",
-  "none": "未設定",
-  "default": "デフォルト",
-  "noValue": "値なし",
-  "change": "{{before}} から {{after}}",
-  "reservation": "CPU {{cpu}}、{{memory}}",
+  "menu": "Copy settings from a server",
+  "title": "Copy settings to {{name}}",
+  "subtitle": "Labels, alert thresholds and reserved room. Nothing that exists only on this server is removed.",
+  "source": "Copy from",
+  "pick": "Choose a server",
+  "noOthers": "There is no other server to copy from.",
+  "includeTaints": "Copy taints too",
+  "changes": "Changes",
+  "same": "These servers already match.",
+  "none": "not set",
+  "default": "default",
+  "noValue": "no value",
+  "change": "{{before}} to {{after}}",
+  "reservation": "{{cpu}} CPU, {{memory}}",
   "section": {
-    "labels": "ラベル",
-    "thresholds": "しきい値",
-    "reservations": "予約",
+    "labels": "Label",
+    "thresholds": "Threshold",
+    "reservations": "Reserved",
     "taints": "Taint"
   },
   "threshold": {
     "cpu_percent": "CPU",
-    "memory_percent": "メモリ",
-    "disk_percent": "ディスク"
+    "memory_percent": "Memory",
+    "disk_percent": "Disk"
   },
   "skip": {
-    "machine": "除外: 特定のサーバーを表す値です",
-    "autoscale": "除外: 待機中のサーバーが削除される可能性があります",
-    "pool": "除外: このサーバーは信頼されていないパイプラインを実行しました",
-    "noExecute": "除外: 実行中のアプリが移動する可能性があります。Taint で追加してください。"
+    "machine": "Left out: describes one server",
+    "autoscale": "Left out: lets an idle server be destroyed",
+    "pool": "Left out: this server ran untrusted pipelines",
+    "noExecute": "Left out: could move running apps. Add it in Taints."
   },
-  "cancel": "キャンセル",
-  "apply_one": "{{count}} 件の設定をコピー",
-  "apply_other": "{{count}} 件の設定をコピー",
-  "copying": "コピー中...",
-  "done_one": "{{count}} 件の設定を {{name}} にコピーしました",
-  "done_other": "{{count}} 件の設定を {{name}} にコピーしました",
-  "failed": "{{section}}は保存されませんでした: {{message}}"
+  "cancel": "Cancel",
+  "copying": "Copying...",
+  "failed": "{{section}} was not saved: {{message}}",
+  "apply_other": "Copy {{count}} settings",
+  "done_other": "Copied {{count}} settings to {{name}}"
 }

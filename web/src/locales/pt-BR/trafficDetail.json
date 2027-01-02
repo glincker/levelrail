@@ -1,205 +1,203 @@
 {
-  "shareOfBusiest": "{{name}}: proporção em relação à linha mais movimentada",
-  "title": "Tráfego",
-  "subtitle": "Taxa, erros e duração das requisições servidas pelo ingress, sem alterações no app.",
-  "windowLabel": "Janela de tempo",
+  "shareOfBusiest": "{{name}}: share of the busiest row",
+  "title": "Traffic",
+  "subtitle": "Rate, errors and duration for requests served through the ingress, with no app changes.",
+  "windowLabel": "Time window",
   "windows": {
-    "5m": "5 minutos",
-    "1h": "1 hora",
-    "24h": "24 horas",
-    "7d": "7 dias"
+    "5m": "5 minutes",
+    "1h": "1 hour",
+    "24h": "24 hours",
+    "7d": "7 days"
   },
   "audience": {
     "referrers": {
-      "title": "Principais referenciadores",
-      "hint": "Apenas os hosts de origem. Caminhos e query strings nunca são armazenados. Direto significa sem cabeçalho Referer.",
-      "label": "Referenciador",
-      "empty": "Nenhum dado de referenciador nesta janela ainda."
+      "title": "Top referrers",
+      "hint": "Referring hosts only. Paths and query strings are never stored. Direct means no Referer header.",
+      "label": "Referrer",
+      "empty": "No referrer data in this window yet."
     },
     "countries": {
-      "title": "Principais países",
-      "hint": "País aproximado a partir de um cabeçalho de CDN ou de um banco de dados GeoIP, nunca armazenado por cliente.",
-      "label": "País",
-      "empty": "Nenhum dado de país. Configure um banco de dados GeoIP ou um cabeçalho de país confiável no ingress para ver de onde vem o tráfego."
+      "title": "Top countries",
+      "hint": "Coarse country from a CDN header or a GeoIP database, never stored per client.",
+      "label": "Country",
+      "empty": "No country data. Set a GeoIP database or a trusted country header on the ingress to see where traffic comes from."
     },
-    "requests": "Requisições",
-    "share": "Participação"
+    "requests": "Requests",
+    "share": "Share"
   },
   "markers": {
-    "hint": "Linhas verticais marcam deploys. Selecione uma para ver o que mudou."
+    "hint": "Vertical lines mark deploys. Select one to see what changed."
   },
   "kpi": {
-    "rate": "Requisições por segundo",
-    "requests": "{{count}} requisições na janela",
-    "error5xx": "Erros de servidor (5xx)",
-    "error4xx": "Erros de cliente (4xx)",
+    "rate": "Requests per second",
+    "requests": "{{count}} requests in window",
+    "error5xx": "Server errors (5xx)",
+    "error4xx": "Client errors (4xx)",
     "p50": "p50",
     "p95": "p95",
-    "p99": "latência p99",
-    "upstreamErrors": "{{count}} falhas de upstream"
+    "p99": "p99 latency",
+    "upstreamErrors": "{{count}} upstream failures"
   },
   "slo": {
-    "title": "Orçamento de erros",
-    "objective": "{{objective}} meta {{target}}%",
-    "burn": "Taxa de consumo",
-    "burnHint": "1,0x gasta o orçamento exatamente ao longo do período do SLO",
-    "remaining": "Orçamento restante",
-    "none": "Nenhum SLO está definido para este app. Adicione um alerta de consumo de SLO para ver o orçamento de erros aqui.",
-    "noneAction": "Configurar um alerta de SLO"
+    "title": "Error budget",
+    "objective": "{{objective}} target {{target}}%",
+    "burn": "Burn rate",
+    "burnHint": "1.0x spends the budget exactly over the SLO period",
+    "remaining": "Budget remaining",
+    "none": "No SLO is set for this app. Add an SLO burn alert to see the error budget here.",
+    "noneAction": "Set up an SLO alert"
   },
   "replicas": {
-    "title": "Réplicas",
-    "hint": "Medido por endereço de upstream no ingress.",
-    "upstream": "Réplica",
-    "requests": "Requisições",
+    "title": "Replicas",
+    "hint": "Measured per upstream address at the ingress.",
+    "upstream": "Replica",
+    "requests": "Requests",
     "rate": "Req/s",
     "error5xx": "5xx",
     "error4xx": "4xx",
     "p50": "p50",
     "p95": "p95",
     "p99": "p99",
-    "empty": "Nenhum dado por réplica ainda. Ele aparece quando as requisições chegam a um container pelo ingress."
+    "empty": "No per replica data yet. It appears once requests reach a container through the ingress."
   },
   "routes": {
-    "title": "Rotas mais lentas",
-    "topTitle": "Principais caminhos",
-    "topEmpty": "Nenhuma requisição nesta janela.",
-    "hint": "Páginas e rotas de API mais lentas. Arquivos estáticos ficam de fora.",
-    "route": "Rota",
-    "requests": "Requisições",
-    "avg": "Duração média",
+    "title": "Slowest routes",
+    "topTitle": "Top paths",
+    "topEmpty": "No requests in this window.",
+    "hint": "Slowest pages and API routes. Static files are left out.",
+    "route": "Route",
+    "requests": "Requests",
+    "avg": "Avg duration",
     "error5xx": "5xx",
-    "empty": "Nenhuma rota tem tráfego suficiente nesta janela para entrar no ranking.",
-    "kindTabs": "Tipo de rota",
+    "empty": "No route has enough traffic in this window to rank.",
+    "kindTabs": "Route kind",
     "kind": {
-      "page": "Páginas",
+      "page": "Pages",
       "api": "API",
       "asset": "Assets"
     },
     "topTitleByKind": {
-      "page": "Principais páginas",
-      "api": "Principais rotas de API",
-      "asset": "Principais assets"
+      "page": "Top pages",
+      "api": "Top API routes",
+      "asset": "Top assets"
     },
     "kindHint": {
-      "page": "Páginas que as pessoas visitam. Ids e query strings nunca são armazenados.",
-      "api": "Chamadas de API, agrupadas por rota. Ids e query strings nunca são armazenados.",
-      "asset": "Arquivos estáticos como scripts, estilos e imagens. Contados à parte para não esconderem suas páginas."
+      "page": "Pages people visit. Ids and query strings are never stored.",
+      "api": "API calls, grouped by route. Ids and query strings are never stored.",
+      "asset": "Static files such as scripts, styles and images. Counted separately so they do not bury your pages."
     }
   },
   "samples": {
-    "title": "Requisições lentas e com falha",
-    "hint": "Uma amostra de requisições que falharam ou foram lentas, mantida no node que as atendeu.",
-    "empty": "Nenhuma requisição lenta ou com falha foi amostrada nesta janela.",
-    "requestId": "Id da requisição"
+    "title": "Slow and failed requests",
+    "hint": "A sample of requests that failed or ran slow, kept on the node that served them.",
+    "empty": "No slow or failed requests were sampled in this window.",
+    "requestId": "Request id"
   },
   "empty": {
-    "title": "Nenhum tráfego nesta janela",
-    "description": "As requisições aparecem aqui quando o app está sendo servido por um domínio. Tente uma janela maior ou verifique se um domínio aponta para este app.",
-    "action": "Verificar domínios"
+    "title": "No traffic in this window",
+    "description": "Requests show up here once the app is serving through a domain. Try a longer window or check that a domain points at this app.",
+    "action": "Check domains"
   },
   "upstream": {
-    "title": "Algumas solicitações ficaram sem resposta do app",
-    "body": "Um 502 ou 504 indica que o proxy não alcançou o app: ele caiu, ainda está iniciando, está lento demais ou escuta em outra porta.",
-    "logs": "Abrir os logs do app"
+    "title": "Some requests got no answer from the app",
+    "body": "A 502 or 504 means the proxy could not reach the app: it crashed, is still starting, is too slow, or listens on another port.",
+    "logs": "Open app logs"
   },
   "refused": {
-    "title": "Algumas requisições foram recusadas (403 ou 429)",
-    "body": "O próprio app pode responder assim, e também uma regra do firewall, um banimento ou um limite de domínio na frente dele. O log de requisições não registra qual foi, então confira antes de mudar algo.",
-    "firewall": "Abrir o firewall",
-    "domains": "Abrir as proteções do domínio"
+    "title": "Some requests were refused (403 or 429)",
+    "body": "The app itself can answer these, and so can a firewall rule, a ban or a domain limit in front of it. The request log does not record which one, so check before changing anything.",
+    "firewall": "Open firewall",
+    "domains": "Open domain protections"
   },
   "error": {
-    "title": "O tráfego está indisponível",
+    "title": "Traffic is unavailable",
     "description": "{{message}}",
-    "retry": "Tentar novamente"
+    "retry": "Try again"
   },
   "charts": {
-    "title": "Gráficos ao vivo"
+    "title": "Live charts"
   },
   "shield": {
-    "title": "Proteção contra bots e abuso",
-    "action": "Ajustar proteções",
-    "blocked_one": "{{count}} requisição recusada",
-    "blocked_many": "{{count}} requisições recusadas",
-    "blocked_other": "{{count}} requisições recusadas",
-    "none": "Nada foi recusado nesta janela. Adicione limites por cliente e uma lista de bloqueio de bots na página do domínio para impedir que scrapers consumam sua banda.",
+    "title": "Bot and abuse shield",
+    "action": "Adjust protections",
+    "none": "Nothing was turned away in this window. Add per-client limits and a bot blocklist on the domain page to keep scrapers from running up bandwidth.",
     "reasons": {
-      "rate_limit": "Limite de taxa",
-      "concurrency": "Requisições abertas demais",
-      "bad_bot": "Bot malicioso",
-      "body_too_large": "Corpo grande demais"
-    }
+      "rate_limit": "Rate limited",
+      "concurrency": "Too many open requests",
+      "bad_bot": "Bad bot",
+      "body_too_large": "Body too large"
+    },
+    "blocked_one": "{{count}} request turned away",
+    "blocked_other": "{{count}} requests turned away"
   },
   "spikes": {
-    "title": "Picos de erros",
-    "hint": "Trechos em que a proporção de erros de servidor se destacou do restante da janela, associados ao deploy iniciado pouco antes.",
-    "none": "Nenhum pico de erros nesta janela.",
-    "peak": "{{rate}} de erros de servidor no pico",
-    "detail": "{{errors}} de {{requests}} requisições falharam. Típico para esta janela: {{baseline}}.",
-    "afterDeploy": "Após o deploy {{image}} ({{time}})",
-    "noDeploy": "Nenhum deploy recente",
-    "logs": "Logs deste pico"
+    "title": "Error spikes",
+    "hint": "Stretches where the server error share stood out from the rest of the window, matched to the deploy that started shortly before.",
+    "none": "No error spikes in this window.",
+    "peak": "{{rate}} server errors at peak",
+    "detail": "{{errors}} of {{requests}} requests failed. Typical for this window: {{baseline}}.",
+    "afterDeploy": "After deploy {{image}} ({{time}})",
+    "noDeploy": "No recent deploy",
+    "logs": "Logs for this spike"
   },
   "abuse": {
-    "title": "Defesa contra abuso",
-    "subtitle": "Limite a velocidade com que um cliente pode acessar este app e recuse endereços e agentes sabidamente maliciosos. Comece em somente log para ver o que seria bloqueado.",
-    "loadError": "Não foi possível carregar a defesa contra abuso: {{message}}",
-    "modeLabel": "Modo",
+    "title": "Abuse defense",
+    "subtitle": "Limit how fast one client can hit this app and turn away known bad addresses and agents. Start in log only to see what would be blocked.",
+    "loadError": "Could not load the abuse defense: {{message}}",
+    "modeLabel": "Mode",
     "modes": {
-      "off": "Desativado",
-      "log_only": "Somente log",
-      "enforce": "Aplicar"
+      "off": "Off",
+      "log_only": "Log only",
+      "enforce": "Enforce"
     },
     "modeHints": {
-      "off": "Nada é verificado.",
-      "log_only": "Conta o que seria bloqueado e não bloqueia nada.",
-      "enforce": "Recusa as requisições correspondentes. Limites de taxa respondem 429 com Retry-After."
+      "off": "Nothing is checked.",
+      "log_only": "Counts what would be blocked and blocks nothing.",
+      "enforce": "Turns matching requests away. Rate limits answer 429 with Retry-After."
     },
-    "rateLabel": "Requisições por cliente",
-    "rps": "Por segundo",
-    "burst": "Rajada",
-    "suggestionFromPeak": "Sugerido a partir do seu pico de {{peak}} requisições por segundo: {{rps}} por cliente, rajada {{burst}}.",
-    "suggestionDefault": "Nenhum tráfego recente para dimensionar. Início sugerido: {{rps}} por cliente, rajada {{burst}}.",
-    "useSuggestion": "Usar sugestão",
-    "denyCidrs": "Bloquear endereços",
+    "rateLabel": "Requests per client",
+    "rps": "Per second",
+    "burst": "Burst",
+    "suggestionFromPeak": "Suggested from your peak of {{peak}} requests per second: {{rps}} per client, burst {{burst}}.",
+    "suggestionDefault": "No recent traffic to size from. Suggested start: {{rps}} per client, burst {{burst}}.",
+    "useSuggestion": "Use suggestion",
+    "denyCidrs": "Block addresses",
     "denyCidrsPlaceholder": "203.0.113.0/24",
-    "denyAgents": "Bloquear user agents",
+    "denyAgents": "Block user agents",
     "denyAgentsPlaceholder": "python-requests",
-    "requireUa": "Recusar requisições sem User-Agent",
-    "invalidNumber": "Taxa e rajada devem ser números.",
-    "previewNeedsRule": "Adicione uma taxa ou uma lista de bloqueio para pré-visualizar o efeito.",
-    "previewEmpty": "Ainda não há requisições recentes guardadas para reproduzir, então não há nada para pré-visualizar.",
-    "previewResult": "Teria bloqueado {{blocked}} de {{total}} requisições recentes ({{percent}}%)",
-    "previewWindow": "nos últimos {{minutes}} min",
-    "topClients": "Clientes mais afetados: {{clients}}",
-    "enforceNeedsPreview": "Aplicar fica disponível depois que a prévia acima for carregada.",
+    "requireUa": "Turn away requests with no User-Agent",
+    "invalidNumber": "Rate and burst must be numbers.",
+    "previewNeedsRule": "Add a rate or a block list to preview its effect.",
+    "previewEmpty": "No recent requests are held to replay yet, so there is nothing to preview.",
+    "previewResult": "Would have blocked {{blocked}} of {{total}} recent requests ({{percent}}%)",
+    "previewWindow": "over the last {{minutes}} min",
+    "topClients": "Most affected clients: {{clients}}",
+    "enforceNeedsPreview": "Enforcing is available once the preview above has loaded.",
     "reasons": {
-      "rate_limit": "Limite de taxa",
-      "deny_cidr": "Endereço bloqueado",
-      "deny_user_agent": "User agent bloqueado",
-      "missing_user_agent": "Sem User-Agent"
+      "rate_limit": "Rate limited",
+      "deny_cidr": "Blocked address",
+      "deny_user_agent": "Blocked user agent",
+      "missing_user_agent": "No User-Agent"
     },
-    "counters": "Permitidas {{allowed}}, seriam bloqueadas {{wouldBlock}}, bloqueadas {{blocked}} nesta janela.",
-    "failOpen_one": "{{count}} requisição foi atendida sem verificação porque a defesa falhou.",
-    "failOpen_many": "{{count}} requisições foram atendidas sem verificação porque a defesa falhou.",
-    "failOpen_other": "{{count}} requisições foram atendidas sem verificação porque a defesa falhou.",
+    "counters": "Allowed {{allowed}}, would block {{wouldBlock}}, blocked {{blocked}} in this window.",
     "status": {
-      "Off": "Desativado",
-      "LogOnly": "Somente contagem",
-      "Enforcing": "Aplicando",
-      "Pending": "Aplicando",
-      "NoRoutes": "Nada a proteger",
-      "ClientIPHidden": "Endereços de clientes ocultos",
-      "InvalidPolicy": "Política inválida"
+      "Off": "Off",
+      "LogOnly": "Counting only",
+      "Enforcing": "Enforcing",
+      "Pending": "Applying",
+      "NoRoutes": "Nothing to protect",
+      "ClientIPHidden": "Client addresses hidden",
+      "InvalidPolicy": "Policy invalid"
     },
     "statusHint": {
-      "NoRoutes": "O app não tem nenhuma rota com proxy no momento (parado, em repouso ou um site estático), então a política não tem a quê se aplicar.",
-      "ClientIPHidden": "Um proxy na frente oculta os endereços dos visitantes, então todos os visitantes dividiriam um único limite. Defina os proxies confiáveis nas configurações do ingress."
+      "NoRoutes": "The app has no proxied route right now (stopped, asleep or a static site), so the policy has nothing to apply to.",
+      "ClientIPHidden": "A proxy in front hides visitor addresses, so every visitor would share one limit. Set the trusted proxies in the ingress settings."
     },
-    "save": "Salvar",
-    "saveLogOnly": "Começar em somente log",
-    "startEnforcing": "Começar a aplicar",
-    "saved": "Defesa contra abuso salva ({{mode}})."
+    "save": "Save",
+    "saveLogOnly": "Start in log only",
+    "startEnforcing": "Start enforcing",
+    "saved": "Abuse defense saved ({{mode}}).",
+    "failOpen_one": "{{count}} request was served unchecked because the defense failed.",
+    "failOpen_other": "{{count}} requests were served unchecked because the defense failed."
   }
 }

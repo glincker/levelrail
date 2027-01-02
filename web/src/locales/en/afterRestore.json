@@ -35,11 +35,11 @@
   "cancel": "Cancel",
   "moveEndedStopped": "The restore ended the move of {{name}} to another server. It stays stopped until somebody starts it.",
   "moveEnded": "The restore ended the move of {{name}} to another server. It was not left stopped.",
+  "loadError": "Could not read what the restore left behind",
   "apps_one": "{{count}} app",
   "apps_other": "{{count}} apps",
   "databases_one": "{{count}} database",
   "databases_other": "{{count}} databases",
   "unreachable_one": "{{count}} server did not answer, so its containers are not listed. Reconnect or remove it first.",
-  "unreachable_other": "{{count}} servers did not answer, so their containers are not listed. Reconnect or remove them first.",
-  "loadError": "Could not read what the restore left behind"
+  "unreachable_other": "{{count}} servers did not answer, so their containers are not listed. Reconnect or remove them first."
 }

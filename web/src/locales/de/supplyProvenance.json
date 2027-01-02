@@ -1,43 +1,43 @@
 {
-  "title": "Build-Herkunft",
-  "copyCommand": "Prüfbefehl kopieren",
-  "copied": "Kopiert",
-  "verifyHint": "Mit diesem Befehl prüfst du Signatur und Image-Digest:",
+  "title": "Build provenance",
+  "copyCommand": "Copy verify command",
+  "copied": "Copied",
+  "verifyHint": "Run this to check the signature and the image digest:",
   "sbom": {
-    "label": "Komponenten",
+    "label": "Components",
     "value": "{{formatted}}",
-    "none": "Keine SBOM aufgezeichnet"
+    "none": "No SBOM recorded"
   },
   "attestation": {
-    "label": "Attestierung",
+    "label": "Attestation",
     "state": {
-      "verified": "Signiert und geprüft",
-      "unverified": "Signiert, nicht geprüft",
-      "missing": "Fehlt"
+      "verified": "Signed and verified",
+      "unverified": "Signed, not verified",
+      "missing": "Missing"
     },
-    "running": "Entspricht dem laufenden Image"
+    "running": "Matches the running image"
   },
   "policy": {
-    "label": "Scan-Richtlinie",
-    "unknown": "Nicht verfügbar",
+    "label": "Scan policy",
+    "unknown": "Not available",
     "gate": {
-      "off": "Nur melden",
-      "warn": "Warnen",
-      "block_on_critical": "Bei kritisch blockieren",
-      "block_on_high": "Bei hoch oder kritisch blockieren"
+      "off": "Report only",
+      "warn": "Warn",
+      "block_on_critical": "Block on critical",
+      "block_on_high": "Block on high or critical"
     },
     "source": {
-      "app": "diese App",
-      "project": "das Projekt",
-      "instance": "die Instanz-Vorgabe"
+      "app": "this app",
+      "project": "its project",
+      "instance": "the instance default"
     }
   },
   "project": {
-    "title": "Scan-Richtlinie",
-    "description": "Gilt für jede App dieses Projekts, die keine eigene Richtlinie hat.",
-    "inherit": "Erben",
-    "off": "Aus",
-    "warn": "Warnen",
-    "enforce": "Erzwingen"
+    "title": "Scan policy",
+    "description": "Applies to every app in this project that sets no policy of its own.",
+    "inherit": "Inherit",
+    "off": "Off",
+    "warn": "Warn",
+    "enforce": "Enforce"
   }
 }

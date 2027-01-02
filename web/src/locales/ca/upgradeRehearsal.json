@@ -1,0 +1,30 @@
+{
+  "title": "Upgrade rehearsal",
+  "description": "Restores the latest backup into a temporary copy, upgrades that copy and then removes it. This database is not touched.",
+  "versionLabel": "Target version",
+  "start": "Start rehearsal",
+  "starting": "Starting...",
+  "cancel": "Cancel rehearsal",
+  "rootOnly": "Only a root user can start or cancel a rehearsal.",
+  "empty": "No rehearsal has run since the server started.",
+  "status": {
+    "running": "Running",
+    "passed": "Passed",
+    "failed": "Failed",
+    "refused": "Not started"
+  },
+  "failedStep": "Failed at: {{step}}",
+  "step": {
+    "create_copy": "creating the copy",
+    "restore_backup": "restoring the backup",
+    "upgrade": "upgrading the copy",
+    "verify": "checking the copy",
+    "cleanup": "removing the copy"
+  },
+  "duration": {
+    "restore": "Restore took {{value}}",
+    "upgrade": "Upgrade took {{value}}",
+    "total": "Total time {{value}}"
+  },
+  "leftBehind": "The copy {{copy}} may still exist: {{error}}"
+}

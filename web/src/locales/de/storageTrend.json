@@ -1,46 +1,46 @@
 {
-  "title": "Speicherbelegung im Zeitverlauf",
+  "title": "Disk use over time",
   "range": {
-    "label": "Zeitraum",
-    "days": "{{count}} T"
+    "label": "Range",
+    "days": "{{count}}d"
   },
   "chart": {
-    "label": "Belegter Speicherplatz in den letzten {{days}} Tagen. Mit den Pfeiltasten lesen Sie jeden Tag einzeln."
+    "label": "Used disk space over the last {{days}} days. Use the arrow keys to read each day."
   },
   "tooltip": {
-    "used": "Belegt",
-    "free": "Frei",
+    "used": "Used",
+    "free": "Free",
     "images": "Images",
-    "containers": "Container",
+    "containers": "Containers",
     "volumes": "Volumes",
-    "buildCache": "Build-Cache"
+    "buildCache": "Build cache"
   },
   "forecast": {
-    "record_one": "{{within}} von {{count}} früherer {{days}}-Tage-Prognose traf zu.",
-    "record_other": "{{within}} von {{count}} früheren {{days}}-Tage-Prognosen trafen zu.",
-    "range_one": "Bei der aktuellen Rate in {{soonest}} bis {{count}} Tag voll",
-    "range_other": "Bei der aktuellen Rate in {{soonest}} bis {{count}} Tagen voll",
-    "atLeast_one": "Bei der aktuellen Rate frühestens in {{count}} Tag voll",
-    "atLeast_other": "Bei der aktuellen Rate frühestens in {{count}} Tagen voll",
-    "full_one": "Bei der aktuellen Rate in etwa {{count}} Tag voll",
-    "full_other": "Bei der aktuellen Rate in etwa {{count}} Tagen voll",
-    "needsDays": "Das Datum der Vollauslastung erscheint nach {{count}} Tagen an Daten.",
-    "flat": "Die Belegung ist konstant oder sinkt, daher gibt es kein Datum der Vollauslastung.",
-    "legend": "Prognose"
+    "needsDays": "The fill date appears after {{count}} days of data.",
+    "flat": "Usage is flat or shrinking, so there is no fill date.",
+    "legend": "Projected",
+    "record_one": "{{within}} of {{count}} past {{days}}-day forecast held.",
+    "record_other": "{{within}} of {{count}} past {{days}}-day forecasts held.",
+    "range_one": "Full in {{soonest}} to {{count}} day at the current rate",
+    "range_other": "Full in {{soonest}} to {{count}} days at the current rate",
+    "atLeast_one": "Full in {{count}} day or later at the current rate",
+    "atLeast_other": "Full in {{count}} days or later at the current rate",
+    "full_one": "Full in about {{count}} day at the current rate",
+    "full_other": "Full in about {{count}} days at the current rate"
   },
   "legend": {
-    "used": "Belegt"
+    "used": "Used"
   },
   "grew": {
-    "line": "Am stärksten gewachsen: {{category}}, plus {{amount}} seit {{date}}.",
-    "cleanup": "Bereinigung prüfen",
-    "volumes": "Volumes enthalten App-Daten, prüfen Sie, was Ihre Apps schreiben."
+    "line": "Grew most: {{category}}, up {{amount}} since {{date}}.",
+    "cleanup": "Review cleanup",
+    "volumes": "Volumes hold app data, so check what your apps write."
   },
   "states": {
-    "loading": "Speicherverlauf wird geladen",
-    "collecting": "Daten werden gesammelt, der erste Trend erscheint nach zwei Tagen.",
-    "unavailable": "Der Speicherverlauf wird auf diesem Server nicht gespeichert, daher gibt es keinen Trend.",
-    "error": "Der Speicherverlauf konnte nicht geladen werden.",
-    "retry": "Erneut versuchen"
+    "loading": "Loading disk history",
+    "collecting": "Collecting data, the first trend appears after two days.",
+    "unavailable": "Disk history is not stored on this server, so there is no trend to show.",
+    "error": "Disk history could not be loaded.",
+    "retry": "Try again"
   }
 }

@@ -1,270 +1,270 @@
 {
-  "privateLink": "Redes privadas e regras",
+  "privateLink": "Private networks and rules",
   "page": {
-    "title": "Rede",
-    "description": "Onde cada app e banco de dados roda e como eles se comunicam. Zona interna {{zone}}."
+    "title": "Network",
+    "description": "Where every app and database runs, and how they reach each other. Internal zone {{zone}}."
   },
   "summary": {
-    "nodes": "Servidores",
+    "nodes": "Servers",
     "mesh": "Mesh",
-    "zone": "Zona interna",
-    "resources": "Apps e bancos de dados",
-    "meshOff": "Desativada",
-    "meshOn": "Ativada",
-    "meshRestart": "Reinício necessário"
+    "zone": "Internal zone",
+    "resources": "Apps and databases",
+    "meshOff": "Off",
+    "meshOn": "On",
+    "meshRestart": "Restart needed"
   },
   "group": {
-    "thisServer": "Este servidor (control plane)",
-    "unplaced": "Sem posicionamento",
-    "unplacedHint": "Estes recursos estão em um node que este control plane não conhece ({{ids}}). Mova-os para este servidor ou adicione o node novamente.",
-    "moveHint": "Abra um app ou banco de dados e escolha um node para movê-lo para este servidor.",
-    "reAdd": "Adicionar um node novamente",
-    "empty": "Nada roda aqui ainda.",
-    "cordoned": "Isolado",
-    "noMeshAddress": "Ainda não está no mesh",
-    "viewNode": "Detalhes do node"
+    "thisServer": "This server (control plane)",
+    "unplaced": "Unplaced",
+    "unplacedHint": "These resources are placed on a node this control plane does not know ({{ids}}). Move them to this server, or re-add the node.",
+    "moveHint": "Open an app or database and choose a node to move it to this server.",
+    "reAdd": "Re-add a node",
+    "empty": "Nothing runs here yet.",
+    "cordoned": "Cordoned",
+    "noMeshAddress": "Not on the mesh yet",
+    "viewNode": "Node details"
   },
   "resource": {
     "app": "App",
-    "database": "Banco de dados",
-    "copy": "Copiar endereço interno",
-    "copied": "Copiado",
+    "database": "Database",
+    "copy": "Copy internal address",
+    "copied": "Copied",
     "local": "local",
-    "connectsTo": "Conecta-se a {{database}}",
-    "noMeshAddress": "Sem endereço de mesh",
-    "noMeshAddressHint": "Este recurso está em um node sem endereço de mesh, então os outros nodes não conseguem alcançá-lo."
+    "connectsTo": "Connects to {{database}}",
+    "noMeshAddress": "No mesh address",
+    "noMeshAddressHint": "This resource is on a node that has no mesh address, so other nodes cannot reach it."
   },
   "legend": {
-    "title": "Como ler esta página",
-    "server": "Um servidor rodando o Levelrail. O primeiro cartão é o próprio control plane.",
-    "internalName": "O nome interno que os outros apps usam para acessar este recurso. Use o botão de copiar para colocá-lo em uma string de conexão.",
-    "local": "Local significa que o recurso está neste servidor e é acessível diretamente, sem precisar do mesh.",
-    "mesh": "Com o mesh ativado, os recursos em outros servidores recebem um endereço de mesh e o mesmo nome interno funciona entre servidores."
+    "title": "How to read this page",
+    "server": "A server running Levelrail. The first card is the control plane itself.",
+    "internalName": "The internal name other apps use to reach this resource. Use the copy button to copy it in a connection string.",
+    "local": "Local means the resource is on this server and reachable directly, no mesh needed.",
+    "mesh": "With the mesh on, resources on other servers get a mesh address and the same internal name works across servers."
   },
   "empty": {
-    "title": "Nada rodando ainda",
-    "description": "Faça o deploy de um app ou crie um banco de dados e ele aparece aqui, agrupado pelo servidor em que roda.",
-    "action": "Ir para os apps"
+    "title": "Nothing running yet",
+    "description": "Deploy an app or create a database and it appears here, grouped by the server it runs on.",
+    "action": "Go to apps"
   },
   "error": {
-    "load": "Não foi possível carregar a visão geral da rede."
+    "load": "Could not load the network overview."
   },
   "mesh": {
-    "title": "Rede mesh",
-    "description": "Uma rede WireGuard privada entre seus servidores, para que apps e bancos de dados em servidores diferentes se acessem pelo nome interno. Você só precisa dela quando gerencia mais de um servidor.",
+    "title": "Mesh networking",
+    "description": "A private WireGuard network between your servers, so apps and databases on different servers reach each other by internal name. You only need it when you manage more than one server.",
     "state": {
-      "off": "Desativada",
-      "on": "Ativada",
-      "enabling": "Reinício necessário",
-      "disabling": "Reinício necessário para desativar",
-      "error": "Não foi possível iniciar"
+      "off": "Off",
+      "on": "On",
+      "enabling": "Restart needed",
+      "disabling": "Restart needed to turn off",
+      "error": "Could not start"
     },
-    "pinned": "Definido por {{envVar}} no servidor. Remova-o de lá para gerenciar o mesh daqui.",
-    "readiness": "Prontidão",
+    "pinned": "Set by {{envVar}} on the server. Unset it there to manage the mesh from here.",
+    "readiness": "Readiness",
     "check": {
-      "wireguard": "Suporte a WireGuard",
-      "udp_port": "Porta UDP disponível",
+      "wireguard": "WireGuard support",
+      "udp_port": "UDP port available",
       "firewall": "Firewall",
-      "public_address": "Endereço público do control plane",
-      "local_node": "Este servidor como node"
+      "public_address": "Control plane public address",
+      "local_node": "This server as a node"
     },
     "status": {
-      "pass": "Pronto",
-      "warn": "Verificar",
-      "fail": "Bloqueado"
+      "pass": "Ready",
+      "warn": "Check",
+      "fail": "Blocked"
     },
-    "fix": "Correção: {{hint}}",
-    "enable": "Ativar mesh",
-    "disable": "Desativar mesh",
-    "enableTitle": "Ativar a rede mesh?",
-    "enableDescription": "O mesh é salvo agora e inicia quando o control plane for reiniciado.",
-    "disableTitle": "Desativar a rede mesh?",
-    "disableDescription": "O mesh para na próxima reinicialização do control plane.",
-    "disableNodes": "{{count}} outro(s) node(s) estão registrados e acessam este control plane pelo mesh. Desativar desconecta todos eles.",
-    "restartRequired": "Reinicie o control plane para aplicar esta alteração.",
-    "restartCommand": "Execute no servidor:",
-    "saved": "Configuração do mesh salva",
-    "startError": "O mesh não iniciou: {{error}}",
-    "blocked": "Corrija primeiro as verificações bloqueadas e depois ative o mesh.",
-    "rootOnly": "Somente um administrador pode alterar isto.",
-    "otherNodes": "Outros nodes registrados: {{count}}",
-    "enableConsequence1": "Este servidor abre uma interface WireGuard e escuta em uma porta UDP (51820 por padrão).",
-    "enableConsequence2": "Os agents em outros nodes se conectam a este control plane pelo mesh.",
-    "enableConsequence3": "Apps e bancos de dados recebem endereços internos acessíveis entre servidores.",
-    "disableConsequence1": "Apps e bancos de dados em outros servidores perdem seus endereços internos entre servidores.",
-    "disableConsequence2": "Tudo neste servidor continua funcionando localmente.",
-    "agentHost": "Endereço ao qual os agentes se conectam",
-    "agentHostRule": "Digite apenas um nome de host ou endereço IP, sem esquema nem porta.",
-    "agentHostSave": "Salvar endereço",
-    "agentHostHint": "Nome de host ou IP público deste servidor, sem porta. Vale imediatamente. Deixe em branco para usar o padrão."
+    "fix": "Fix: {{hint}}",
+    "enable": "Enable mesh",
+    "disable": "Disable mesh",
+    "enableTitle": "Enable mesh networking?",
+    "enableDescription": "The mesh is saved now and starts when the control plane restarts.",
+    "disableTitle": "Disable mesh networking?",
+    "disableDescription": "The mesh stops at the next control plane restart.",
+    "disableNodes": "{{count}} other node(s) are enrolled and reach this control plane over the mesh. Disabling disconnects them.",
+    "restartRequired": "Restart the control plane to apply this change.",
+    "restartCommand": "Run on the server:",
+    "saved": "Mesh setting saved",
+    "startError": "The mesh did not start: {{error}}",
+    "blocked": "Fix the blocked checks first, then enable the mesh.",
+    "rootOnly": "Only an administrator can change this.",
+    "otherNodes": "Other nodes enrolled: {{count}}",
+    "enableConsequence1": "This server opens a WireGuard interface and listens on a UDP port (51820 by default).",
+    "enableConsequence2": "Agents on other nodes connect to this control plane over the mesh.",
+    "enableConsequence3": "Apps and databases get internal addresses reachable across servers.",
+    "disableConsequence1": "Apps and databases on other servers lose their cross-server internal addresses.",
+    "disableConsequence2": "Everything on this server keeps working locally.",
+    "agentHost": "Address agents connect to",
+    "agentHostRule": "Enter a hostname or IP address only, without a scheme or port.",
+    "agentHostSave": "Save address",
+    "agentHostHint": "Public hostname or IP of this server, without a port. Applies right away. Leave empty to use the default."
   },
   "banner": {
     "diagram": {
       "app": "App",
       "node": "Node",
-      "server": "Servidor"
+      "server": "Server"
     }
   },
   "egress": {
     "rules": {
-      "portsError": "Use uma porta como 443 ou um intervalo como 8000-8100.",
-      "portsPlaceholder": "443 ou 8000-8100",
-      "portsLabel": "Porta ou intervalo de portas permitido"
+      "portsError": "Use a port such as 443 or a range such as 8000-8100.",
+      "portsPlaceholder": "443 or 8000-8100",
+      "portsLabel": "Allowed port or port range"
     },
     "report": {
-      "title": "Simulação de saída",
+      "title": "Egress dry run",
       "beta": "Beta",
-      "windowSaved": "Consultas salvas desde {{date}} (mantidas por {{hours}} h).",
-      "windowMemory": "Consultas apenas na memória, perdidas ao reiniciar.",
-      "namesOnly": "O veredito compara apenas nomes, não portas.",
-      "portsLabel": "Porta para hosts adicionados",
-      "added": "{{host}}:{{ports}} adicionado à lista de permissões.",
+      "windowSaved": "Saved lookups since {{date}} (kept {{hours}} h).",
+      "windowMemory": "Lookups held in memory only, lost on restart.",
+      "namesOnly": "Verdicts compare names only, not ports.",
+      "portsLabel": "Port for added hosts",
+      "added": "{{host}}:{{ports}} added to the allowlist.",
       "empty": {
-        "off": "A visibilidade de consultas DNS está desligada (configuração dns.query_log_enabled).",
-        "countersOnly": "A privacidade do log é counters_only, então nenhum nome é armazenado.",
-        "noPolicy": "Este app não tem lista de saída permitida, então nada seria negado.",
-        "noNames": "Nenhuma consulta de saída vista ainda."
+        "off": "DNS query visibility is off (setting dns.query_log_enabled).",
+        "countersOnly": "Query log privacy is counters_only, so no names are stored.",
+        "noPolicy": "This app has no egress allowlist, so nothing would be denied.",
+        "noNames": "No outbound lookups seen yet."
       },
       "columns": {
-        "name": "Nome",
-        "count": "Consultas",
-        "firstSeen": "Primeira vez",
-        "lastSeen": "Última vez",
-        "verdict": "Veredito"
+        "name": "Name",
+        "count": "Lookups",
+        "firstSeen": "First seen",
+        "lastSeen": "Last seen",
+        "verdict": "Verdict"
       },
-      "denied": "Seria negado",
-      "allowed": "Permitido",
-      "add": "Adicionar à lista",
-      "addLabel": "Adicionar {{host}} à lista de permissões",
-      "truncated": "Mais {{hidden}} nomes não exibidos."
+      "denied": "Would be denied",
+      "allowed": "Allowed",
+      "add": "Add to allowlist",
+      "addLabel": "Add {{host}} to the allowlist",
+      "truncated": "{{hidden}} more names not shown."
     },
     "log": {
-      "toggle": "Ver consultas bloqueadas",
-      "blockedCount": "Seriam negadas: {{total}}",
-      "allowedCount": "Permitidas: {{total}}",
-      "blockedOnly": "Somente bloqueadas",
-      "showAll": "Mostrar todas",
-      "checkAgain": "Verificar novamente",
-      "chartLabel": "Consultas permitidas e bloqueadas ao longo do tempo",
+      "toggle": "Preview blocked lookups",
+      "blockedCount": "Would be denied: {{total}}",
+      "allowedCount": "Allowed: {{total}}",
+      "blockedOnly": "Blocked only",
+      "showAll": "Show all lookups",
+      "checkAgain": "Check again",
+      "chartLabel": "Allowed and blocked lookups over time",
       "columns": {
-        "time": "Horário",
-        "destination": "Destino",
-        "count": "Total"
+        "time": "Time",
+        "destination": "Destination",
+        "count": "Count"
       },
-      "window": "Consultas salvas mais recentes, mantidas por {{hours}} h.",
+      "window": "Newest saved lookups, kept {{hours}} h.",
       "empty": {
         "off": {
-          "title": "O log de simulação está desativado",
-          "body": "Defina dns.query_log_retention_hours acima de 0 para salvar consultas."
+          "title": "Dry run log is off",
+          "body": "Set dns.query_log_retention_hours above 0 to save lookups."
         },
         "none": {
-          "title": "Nenhuma consulta salva ainda",
-          "body": "Elas aparecem quando o app resolve nomes externos."
+          "title": "No lookups saved yet",
+          "body": "Lookups appear after the app resolves outbound names."
         },
         "clear": {
-          "title": "Nada seria bloqueado",
-          "body": "Todas as consultas salvas estão na lista de permissões."
+          "title": "Nothing would be blocked",
+          "body": "Every saved lookup is on the allowlist."
         }
       },
-      "deniedCount": "Conexões negadas: {{total}}",
-      "deniedHint": "Descartadas pelo endereço de destino, não importa como o app resolve nomes.",
-      "deniedTitle": "Conexões negadas"
+      "deniedCount": "Denied connections: {{total}}",
+      "deniedHint": "Dropped by destination address, whatever the app uses to resolve names.",
+      "deniedTitle": "Denied connections"
     },
     "proposal": {
-      "toggle": "Propor lista de permissão com os hosts vistos",
+      "toggle": "Propose an allowlist from seen hosts",
       "off": {
-        "query_log_off": "O log de consultas DNS está desligado; não há hosts para propor.",
-        "privacy_counters_only": "O log guarda apenas contadores, não nomes de host.",
-        "persistence_off": "O log não é salvo, então não há histórico.",
-        "unavailable": "O log de consultas DNS não está disponível."
+        "query_log_off": "The DNS query log is off, so there are no hosts to propose.",
+        "privacy_counters_only": "The query log keeps counters only, so host names are not stored.",
+        "persistence_off": "The query log is not saved, so there is no history to read.",
+        "unavailable": "The DNS query log is not available."
       },
-      "noData": "Nenhum host externo visto ainda.",
-      "window": "Visto em {{hours}} horas dos últimos {{days}} dias.",
-      "cannotSee": "Conexões a IPs diretos, portas, consultas fora do DNS da malha e outros servidores não são visíveis.",
-      "watching": "Ainda observando. A proposta fica pronta: {{when}}.",
-      "unknown": "mais tarde",
-      "retentionShort": "O log guarda só {{hours}} horas; hosts pouco usados podem faltar.",
-      "tick": "Permitir {{host}}",
-      "portFor": "Portas de {{host}}",
-      "allowed": "Já permitido",
-      "lookups": "Consultas DNS: {{total}}",
-      "truncated": "Mais {{hidden}} hosts não são exibidos.",
-      "skipped": "Ignorados: {{names}}",
-      "saveNote": "A porta 443 é um palpite; confira cada uma. Salvar muda para lista de permissão: o que não estiver nela é bloqueado.",
-      "early": "Salvar mesmo sem terminar a observação",
-      "save": "Permitir hosts marcados",
-      "saved": "Lista de permissão salva"
+      "noData": "No outside hosts seen yet.",
+      "window": "Seen over {{hours}} hours of the last {{days}} days.",
+      "cannotSee": "Connections to bare IP addresses, ports, lookups outside the mesh DNS and other servers are not visible.",
+      "watching": "Still watching. The proposal is ready {{when}}.",
+      "unknown": "later",
+      "retentionShort": "The log keeps only {{hours}} hours, so rarely used hosts can be missing.",
+      "tick": "Allow {{host}}",
+      "portFor": "Ports for {{host}}",
+      "allowed": "Already allowed",
+      "lookups": "DNS lookups: {{total}}",
+      "truncated": "{{hidden}} more hosts are not shown.",
+      "skipped": "Left out: {{names}}",
+      "saveNote": "Port 443 is a guess, so check each port. Saving switches the policy to allowlist: anything not listed is blocked.",
+      "early": "Save although observation is not finished",
+      "save": "Allow ticked hosts",
+      "saved": "Egress allowlist saved"
     },
     "card": {
-      "title": "Rede de saída",
-      "guide": "Guia da lista de saída permitida",
-      "allowlistMode": "Modo de lista permitida",
-      "unrestricted": "Saída irrestrita",
-      "editRules": "Editar regras",
-      "restrict": "Restringir tráfego de saída",
-      "clear": "Limpar",
-      "clearTitle": "Remover a lista de saída permitida?",
-      "clearDescription": "{{app}} voltará a ter acesso de saída irrestrito a qualquer host e porta, como antes desta política. Isso altera o comportamento real de rede do contêiner em execução, não apenas uma configuração salva.",
-      "cancel": "Cancelar",
-      "clearing": "Limpando...",
-      "clearAllowlist": "Limpar lista permitida",
-      "allowedHost": "Host permitido",
-      "removeRule": "Remover regra",
-      "addRule": "Adicionar regra",
-      "editNote": "Consultas DNS e tráfego de loopback sempre ficam liberados, independentemente desta lista. Após um deploy ou reinício, há um breve intervalo sem restrição até o sidecar de saída ser anexado.",
-      "saving": "Salvando...",
-      "save": "Salvar lista permitida",
-      "configuredNote": "Consultas DNS e tráfego de loopback sempre ficam liberados, independentemente desta lista.",
-      "openNote": "Este app pode acessar qualquer host e porta. Restrinja-o a uma lista permitida explícita para limitar os destinos.",
-      "hostRequired": "O host é obrigatório",
-      "saved": "Lista de saída permitida salva.",
-      "savedDescription": "O reconciliador anexará em breve um sidecar de saída para aplicá-la.",
-      "saveFailed": "Não foi possível salvar a lista de saída permitida.",
-      "removed": "Restrição de saída removida.",
-      "removedDescription": "{{app}} agora tem acesso de saída irrestrito.",
-      "clearFailed": "Não foi possível limpar a política de saída.",
+      "title": "Outbound network",
+      "guide": "Egress allowlist guide",
+      "allowlistMode": "Allowlist mode",
+      "unrestricted": "Unrestricted egress",
+      "editRules": "Edit rules",
+      "restrict": "Restrict outbound traffic",
+      "clear": "Clear",
+      "clearTitle": "Remove the egress allowlist?",
+      "clearDescription": "{{app}} will go back to unrestricted outbound network access, reaching any host and port, the same as before this policy was configured. This changes real network behavior for the running container, not just a saved setting.",
+      "cancel": "Cancel",
+      "clearing": "Clearing...",
+      "clearAllowlist": "Clear allowlist",
+      "allowedHost": "Allowed host",
+      "removeRule": "Remove rule",
+      "addRule": "Add rule",
+      "editNote": "DNS lookups and loopback traffic always stay open, regardless of this list. After a deploy or restart, there is a brief window before the egress sidecar finishes attaching where outbound traffic is temporarily unrestricted.",
+      "saving": "Saving...",
+      "save": "Save allowlist",
+      "configuredNote": "DNS lookups and loopback traffic always stay open regardless of this list.",
+      "openNote": "This app can reach any host and port. Restrict it to an explicit allowlist to limit what it can reach outbound.",
+      "hostRequired": "Host is required",
+      "saved": "Egress allowlist saved.",
+      "savedDescription": "The reconciler will attach an egress sidecar to enforce it shortly.",
+      "saveFailed": "Could not save egress allowlist.",
+      "removed": "Egress restriction removed.",
+      "removedDescription": "{{app}} now has unrestricted outbound network access.",
+      "clearFailed": "Could not clear egress policy.",
       "status": {
-        "enforced": "Aplicada",
-        "notEnforced": "Não aplicada",
-        "nothingRunning": "Ainda não há nada em execução para proteger",
-        "notConfigured": "Não configurada"
+        "enforced": "Enforced",
+        "notEnforced": "Not enforced",
+        "nothingRunning": "Nothing running to protect yet",
+        "notConfigured": "Not configured"
       }
     }
   },
   "serviceMap": {
-    "title": "Mapa de serviços",
-    "description": "Chamadas entre seus apps, vistas nos traces armazenados.",
-    "window": "Período",
-    "loadError": "Não foi possível carregar o mapa de serviços.",
-    "empty": "Nenhuma chamada entre apps neste período. Isso não indica que estão saudáveis.",
-    "truncated": "Apenas os {{limit}} spans de entrada mais recentes foram lidos, então os números são uma amostra.",
-    "note": "Uma ligação exige tracing nos dois apps e o contexto de trace repassado de quem chama para quem recebe. Apps que você não pode ler ficam de fora.",
-    "from": "Origem",
-    "to": "Destino",
-    "calls": "Chamadas",
-    "errorShare": "Taxa de erros",
-    "p95": "Latência p95",
-    "stateLabel": "Estado",
+    "title": "Service map",
+    "description": "Calls between your apps, seen in stored traces.",
+    "window": "Time window",
+    "loadError": "Could not load the service map.",
+    "empty": "No calls between apps seen in this window. This is not a health signal.",
+    "truncated": "Only the newest {{limit}} inbound spans were read, so these figures are a sample.",
+    "note": "An edge needs tracing on both apps and trace context passed from caller to callee. Apps you cannot read are left out.",
+    "from": "Caller",
+    "to": "Callee",
+    "calls": "Calls",
+    "errorShare": "Error share",
+    "p95": "p95 latency",
+    "stateLabel": "State",
     "state": {
-      "ok": "Nenhum erro visto",
-      "errors": "Erros",
-      "unknown": "Desconhecido"
+      "ok": "No errors seen",
+      "errors": "Errors",
+      "unknown": "Unknown"
     },
-    "graphLabel": "Gráfico das chamadas entre apps. A tabela abaixo traz os números.",
-    "edgeSummary": "{{from}} chama {{to}}: {{state}}"
+    "graphLabel": "Graph of calls between apps. The table below has the figures.",
+    "edgeSummary": "{{from}} calls {{to}}: {{state}}"
   },
-  "serviceMapLink": "Mapa de serviços",
+  "serviceMapLink": "Service map",
   "dnsLookups": {
-    "title": "Consultas DNS internas",
-    "off": "O registro de consultas DNS está desligado. Ative dns.query_log_enabled nas configurações de execução.",
-    "openSettings": "Abrir configurações de execução",
-    "empty": "Nenhuma consulta registrada ainda.",
-    "failing": "Consultas com falha: {{apps}}",
+    "title": "Internal DNS lookups",
+    "off": "DNS lookup recording is off. Turn on dns.query_log_enabled in Runtime settings.",
+    "openSettings": "Open Runtime settings",
+    "empty": "No lookups recorded yet.",
+    "failing": "Failing lookups: {{apps}}",
     "app": "App",
-    "queries": "Consultas",
-    "nxdomain": "Nome não encontrado",
-    "refused": "Recusadas",
-    "unknown": "Origem desconhecida",
-    "loadError": "Não foi possível carregar as consultas DNS"
+    "queries": "Lookups",
+    "nxdomain": "Name not found",
+    "refused": "Refused",
+    "unknown": "Unknown source",
+    "loadError": "Could not load DNS lookups"
   }
 }

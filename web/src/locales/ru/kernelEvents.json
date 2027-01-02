@@ -1,12 +1,12 @@
 {
-  "title": "Сбои ядра",
+  "title": "Kernel faults",
   "kind": {
-    "oom_kill": "Процесс завершён из-за нехватки памяти",
-    "disk_error": "Ошибка диска",
-    "read_only_remount": "Файловая система только для чтения"
+    "oom_kill": "Out of memory kill",
+    "disk_error": "Disk error",
+    "read_only_remount": "Filesystem turned read-only"
   },
-  "seen_one": "Замечено {{count}} раз",
-  "seen_other": "Замечено {{count}} раз",
-  "seen_few": "Замечено {{count}} раза",
-  "seen_many": "Замечено {{count}} раз"
+  "seen_one": "Seen {{count}} time",
+  "seen_few": "Seen {{count}} times",
+  "seen_many": "Seen {{count}} times",
+  "seen_other": "Seen {{count}} times"
 }

@@ -1,6 +1,6 @@
 {
-  "label": "镜像",
-  "grew": "镜像增大了 {{delta}}，增幅达到 {{percent}}% 或以上",
-  "chartLabel": "最近 {{count}} 次部署的镜像大小",
-  "loadError": "无法加载镜像大小历史。"
+  "label": "Image",
+  "grew": "Image grew by {{delta}}, {{percent}}% or more",
+  "chartLabel": "Image size of the last {{count}} deploys",
+  "loadError": "Image size history could not be loaded."
 }

@@ -1,11 +1,11 @@
 {
-  "button": "立即运行",
-  "label": "立即运行 {{name}}",
-  "open": "打开页面",
-  "openLabel": "打开 {{name}} 的页面",
-  "done": "已完成",
-  "restartTitle": "立即重启 {{name}}？",
-  "restartBody": "应用将重启，期间可能短暂不可用。",
-  "stopTitle": "立即停止 {{name}}？",
-  "stopBody": "应用将保持停止，直到再次启动。"
+  "button": "Run now",
+  "label": "Run {{name}} now",
+  "open": "Open page",
+  "openLabel": "Open the page of {{name}}",
+  "done": "Done",
+  "restartTitle": "Restart {{name}} now?",
+  "restartBody": "The app restarts and may be briefly unavailable.",
+  "stopTitle": "Stop {{name}} now?",
+  "stopBody": "The app stays stopped until it is started again."
 }

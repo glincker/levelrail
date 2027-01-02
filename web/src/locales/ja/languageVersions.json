@@ -1,84 +1,84 @@
 {
-  "stale": "サポート終了日の情報が古い可能性があります({{date}} 時点)。",
+  "stale": "The end of life dates may be out of date (written {{date}}).",
   "status": {
-    "expired": "{{date}} にサポート終了",
-    "ending": "{{date}} にサポート終了予定",
-    "unknown": "サポート終了日は不明",
-    "supported": "サポート中",
-    "atLeast": "少なくとも {{date}} までサポート"
+    "expired": "Past end of life since {{date}}",
+    "ending": "Ends on {{date}}",
+    "unknown": "End of life not known",
+    "supported": "Supported",
+    "atLeast": "Supported until at least {{date}}"
   },
   "source": {
-    "image_env": "イメージの変数 {{where}} から取得",
-    "build_record": "ビルド記録から取得: {{where}}",
-    "image_ref": "イメージタグから取得: {{where}}",
-    "repository": "リポジトリから取得: {{where}}"
+    "image_env": "Read from the image variable {{where}}",
+    "build_record": "Read from the build record: {{where}}",
+    "image_ref": "Read from the image tag: {{where}}",
+    "repository": "Read from the repository: {{where}}"
   },
   "kept": {
-    "digest_pin": "{{path}}: ダイジェストで固定されているため変更しません",
-    "build_argument": "{{path}}: ビルド引数で指定されているため変更しません",
-    "old_suffix": "{{path}}: 古いイメージ派生版のため変更しません",
-    "never_edited": "{{path}}: 表示のみで編集しません",
-    "copy_from": "{{path}}: 古いイメージからコピーしているため変更しません",
-    "unclear_version": "{{path}}: バージョンが単純な数値ではないため変更しません",
-    "range_rejects": "{{path}}: 範囲が新バージョンを許可しないため変更しません",
-    "gemfile_ruby": "{{path}}: ruby 行が新バージョンを受け付けないため変更しません"
+    "digest_pin": "{{path}}: pinned by digest, not changed",
+    "build_argument": "{{path}}: set by a build argument, not changed",
+    "old_suffix": "{{path}}: uses an older image variant, not changed",
+    "never_edited": "{{path}}: shown only, never edited",
+    "copy_from": "{{path}}: copies from an old image, not changed",
+    "unclear_version": "{{path}}: the version written here is not a plain number, not changed",
+    "range_rejects": "{{path}}: the range does not allow the new version, not changed",
+    "gemfile_ruby": "{{path}}: the ruby line does not accept the new version, not changed"
   },
   "reason": {
-    "no_git_source": "このアプリは git リポジトリからビルドされていません。新しいイメージタグを使ってください。",
-    "template_app": "このアプリはテンプレートから作成されています。テンプレートのアップグレードを使ってください。",
-    "not_github": "プルリクエストは HTTPS の GitHub リポジトリのみ対応です。手動で変更してください。",
-    "no_connection": "このアプリにはプルリクエストを作成できる GitHub 接続がありません。",
-    "no_change_needed": "ブランチ内に安全に変更できるファイルがありません。",
-    "file_has_secret": "変更対象のファイルに認証情報が含まれている可能性があります。先に削除してください。",
-    "no_target": "より新しいサポート対象バージョンは不明です。",
-    "rate_limited": "この 1 時間のリポジトリ参照が多すぎます。後でもう一度お試しください。",
-    "repository_unreadable": "リポジトリを読み取れませんでした。",
-    "change_by_hand": "バージョンはプロジェクトファイルで決まります。表示された変更を手動で行ってください。",
-    "repository_not_read": "リポジトリを読み取れませんでした。もう一度お試しください。"
+    "no_git_source": "This app does not build from a git repository. Use the newer image tag.",
+    "template_app": "This app comes from a template. Use the template upgrade.",
+    "not_github": "Pull requests work with HTTPS GitHub repositories only. Make the change by hand.",
+    "no_connection": "This app has no GitHub connection that can open a pull request.",
+    "no_change_needed": "No file in the branch can be changed safely.",
+    "file_has_secret": "A file to change looks like it contains a credential. Remove it first.",
+    "no_target": "No newer supported version is known.",
+    "rate_limited": "Too many repository lookups this hour. Try again later.",
+    "repository_unreadable": "The repository could not be read.",
+    "change_by_hand": "The project file decides the version. Make the change shown by hand.",
+    "repository_not_read": "The repository was not read. Try again."
   },
   "note": {
-    "remote_server": "このアプリは別のサーバーで動作しているため、イメージを読み取っていません。",
-    "image_not_local": "実行中のイメージはこのホストにないため、読み取っていません。",
-    "repository_not_read": "リポジトリは読み取っていません。"
+    "remote_server": "This app runs on another server, so its image was not read.",
+    "image_not_local": "The running image is not on this host, so it was not read.",
+    "repository_not_read": "The repository was not read."
   },
   "card": {
-    "title": "言語バージョン",
-    "description": "このアプリの言語とベースシステムを、サポート終了日と照らし合わせます。",
-    "unknown": "バージョン不明。",
-    "review": "変更を確認"
+    "title": "Language versions",
+    "description": "The language and base system this app uses, against their end of life dates.",
+    "unknown": "Version not known.",
+    "review": "Review change"
   },
   "fleet": {
-    "title": "言語バージョン",
-    "summary": "サポート終了 {{expired}} 件、まもなく終了 {{ending}} 件、不明 {{unknown}} 件。",
-    "pick": "{{app}} を選択",
-    "review": "変更を確認({{total}})",
-    "cap": "一度に確認できるアプリは {{max}} 件までです。",
-    "unknownTitle": "バージョン不明のアプリ({{total}})"
+    "title": "Language versions",
+    "summary": "{{expired}} past end of life, {{ending}} ending soon, {{unknown}} not known.",
+    "pick": "Select {{app}}",
+    "review": "Review changes ({{total}})",
+    "cap": "You can review up to {{max}} apps at once.",
+    "unknownTitle": "Apps with no known version ({{total}})"
   },
   "dialog": {
-    "title": "バージョン変更",
-    "subtitle": "プルリクエストが新バージョンのテストになります。マージやデプロイが自動で行われることはありません。",
-    "close": "閉じる",
-    "open": "プルリクエストを作成({{total}})",
-    "version": "{{app}} の新しいバージョン",
-    "reading": "リポジトリを読み込み中…",
-    "nothing": "変更するものはありません。",
-    "already": "この変更はすでにブランチ {{branch}} にあります。何も書き込んでいません。",
-    "opened": "プルリクエスト #{{number}} を作成しました",
-    "product": "{{app}} で変更する対象"
+    "title": "Version changes",
+    "subtitle": "A pull request is the test of the new version. Nothing is merged or deployed for you.",
+    "close": "Close",
+    "open": "Open pull requests ({{total}})",
+    "version": "New version for {{app}}",
+    "reading": "Reading the repository…",
+    "nothing": "Nothing to change.",
+    "already": "This change is already on branch {{branch}}. Nothing was written.",
+    "opened": "Pull request #{{number}} opened",
+    "product": "What to move for {{app}}"
   },
   "error": {
-    "load": "言語バージョンを読み込めませんでした: {{message}}",
-    "retry": "再試行"
+    "load": "Could not load language versions: {{message}}",
+    "retry": "Retry"
   },
   "warning": {
-    "node": "Node.js の新しいメジャーバージョンでは API が削除されることがあり、ネイティブモジュールの再ビルドが必要です。",
-    "python": "古い Python 向けに固定されたパッケージはインストールできない可能性があります。",
-    "ruby": "ネイティブ拡張を持つ gem や Gemfile の ruby 行が新バージョンを受け付けない可能性があります。",
-    "php": "拡張機能や削除された関数を使うコードが失敗する可能性があります。",
-    "java": "新しい Java に合わせてライブラリやビルドツールの更新が必要になる場合があります。",
-    "dotnet": "実行内容はプロジェクトファイルの TargetFramework で決まります。イメージと一緒に変更してください。",
-    "debian": "システムパッケージの名前とバージョンはリリースごとに変わります。",
-    "alpine": "システムパッケージの名前とバージョンはリリースごとに変わります。"
+    "node": "A new Node.js major version can remove APIs, and native modules need a rebuild.",
+    "python": "Packages pinned for the old Python version may not install.",
+    "ruby": "Gems with native extensions, and a ruby line in the Gemfile, may not accept the new version.",
+    "php": "Extensions, and code using removed functions, may fail.",
+    "java": "Libraries and build tools may need updates for the new Java version.",
+    "dotnet": "The TargetFramework in your project file decides what runs. Change it together with the image.",
+    "debian": "System packages change names and versions between releases.",
+    "alpine": "System packages change names and versions between releases."
   }
 }

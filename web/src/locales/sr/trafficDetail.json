@@ -1,0 +1,205 @@
+{
+  "shareOfBusiest": "{{name}}: share of the busiest row",
+  "title": "Traffic",
+  "subtitle": "Rate, errors and duration for requests served through the ingress, with no app changes.",
+  "windowLabel": "Time window",
+  "windows": {
+    "5m": "5 minutes",
+    "1h": "1 hour",
+    "24h": "24 hours",
+    "7d": "7 days"
+  },
+  "audience": {
+    "referrers": {
+      "title": "Top referrers",
+      "hint": "Referring hosts only. Paths and query strings are never stored. Direct means no Referer header.",
+      "label": "Referrer",
+      "empty": "No referrer data in this window yet."
+    },
+    "countries": {
+      "title": "Top countries",
+      "hint": "Coarse country from a CDN header or a GeoIP database, never stored per client.",
+      "label": "Country",
+      "empty": "No country data. Set a GeoIP database or a trusted country header on the ingress to see where traffic comes from."
+    },
+    "requests": "Requests",
+    "share": "Share"
+  },
+  "markers": {
+    "hint": "Vertical lines mark deploys. Select one to see what changed."
+  },
+  "kpi": {
+    "rate": "Requests per second",
+    "requests": "{{count}} requests in window",
+    "error5xx": "Server errors (5xx)",
+    "error4xx": "Client errors (4xx)",
+    "p50": "p50",
+    "p95": "p95",
+    "p99": "p99 latency",
+    "upstreamErrors": "{{count}} upstream failures"
+  },
+  "slo": {
+    "title": "Error budget",
+    "objective": "{{objective}} target {{target}}%",
+    "burn": "Burn rate",
+    "burnHint": "1.0x spends the budget exactly over the SLO period",
+    "remaining": "Budget remaining",
+    "none": "No SLO is set for this app. Add an SLO burn alert to see the error budget here.",
+    "noneAction": "Set up an SLO alert"
+  },
+  "replicas": {
+    "title": "Replicas",
+    "hint": "Measured per upstream address at the ingress.",
+    "upstream": "Replica",
+    "requests": "Requests",
+    "rate": "Req/s",
+    "error5xx": "5xx",
+    "error4xx": "4xx",
+    "p50": "p50",
+    "p95": "p95",
+    "p99": "p99",
+    "empty": "No per replica data yet. It appears once requests reach a container through the ingress."
+  },
+  "routes": {
+    "title": "Slowest routes",
+    "topTitle": "Top paths",
+    "topEmpty": "No requests in this window.",
+    "hint": "Slowest pages and API routes. Static files are left out.",
+    "route": "Route",
+    "requests": "Requests",
+    "avg": "Avg duration",
+    "error5xx": "5xx",
+    "empty": "No route has enough traffic in this window to rank.",
+    "kindTabs": "Route kind",
+    "kind": {
+      "page": "Pages",
+      "api": "API",
+      "asset": "Assets"
+    },
+    "topTitleByKind": {
+      "page": "Top pages",
+      "api": "Top API routes",
+      "asset": "Top assets"
+    },
+    "kindHint": {
+      "page": "Pages people visit. Ids and query strings are never stored.",
+      "api": "API calls, grouped by route. Ids and query strings are never stored.",
+      "asset": "Static files such as scripts, styles and images. Counted separately so they do not bury your pages."
+    }
+  },
+  "samples": {
+    "title": "Slow and failed requests",
+    "hint": "A sample of requests that failed or ran slow, kept on the node that served them.",
+    "empty": "No slow or failed requests were sampled in this window.",
+    "requestId": "Request id"
+  },
+  "empty": {
+    "title": "No traffic in this window",
+    "description": "Requests show up here once the app is serving through a domain. Try a longer window or check that a domain points at this app.",
+    "action": "Check domains"
+  },
+  "upstream": {
+    "title": "Some requests got no answer from the app",
+    "body": "A 502 or 504 means the proxy could not reach the app: it crashed, is still starting, is too slow, or listens on another port.",
+    "logs": "Open app logs"
+  },
+  "refused": {
+    "title": "Some requests were refused (403 or 429)",
+    "body": "The app itself can answer these, and so can a firewall rule, a ban or a domain limit in front of it. The request log does not record which one, so check before changing anything.",
+    "firewall": "Open firewall",
+    "domains": "Open domain protections"
+  },
+  "error": {
+    "title": "Traffic is unavailable",
+    "description": "{{message}}",
+    "retry": "Try again"
+  },
+  "charts": {
+    "title": "Live charts"
+  },
+  "shield": {
+    "title": "Bot and abuse shield",
+    "action": "Adjust protections",
+    "none": "Nothing was turned away in this window. Add per-client limits and a bot blocklist on the domain page to keep scrapers from running up bandwidth.",
+    "reasons": {
+      "rate_limit": "Rate limited",
+      "concurrency": "Too many open requests",
+      "bad_bot": "Bad bot",
+      "body_too_large": "Body too large"
+    },
+    "blocked_one": "{{count}} request turned away",
+    "blocked_few": "{{count}} requests turned away",
+    "blocked_other": "{{count}} requests turned away"
+  },
+  "spikes": {
+    "title": "Error spikes",
+    "hint": "Stretches where the server error share stood out from the rest of the window, matched to the deploy that started shortly before.",
+    "none": "No error spikes in this window.",
+    "peak": "{{rate}} server errors at peak",
+    "detail": "{{errors}} of {{requests}} requests failed. Typical for this window: {{baseline}}.",
+    "afterDeploy": "After deploy {{image}} ({{time}})",
+    "noDeploy": "No recent deploy",
+    "logs": "Logs for this spike"
+  },
+  "abuse": {
+    "title": "Abuse defense",
+    "subtitle": "Limit how fast one client can hit this app and turn away known bad addresses and agents. Start in log only to see what would be blocked.",
+    "loadError": "Could not load the abuse defense: {{message}}",
+    "modeLabel": "Mode",
+    "modes": {
+      "off": "Off",
+      "log_only": "Log only",
+      "enforce": "Enforce"
+    },
+    "modeHints": {
+      "off": "Nothing is checked.",
+      "log_only": "Counts what would be blocked and blocks nothing.",
+      "enforce": "Turns matching requests away. Rate limits answer 429 with Retry-After."
+    },
+    "rateLabel": "Requests per client",
+    "rps": "Per second",
+    "burst": "Burst",
+    "suggestionFromPeak": "Suggested from your peak of {{peak}} requests per second: {{rps}} per client, burst {{burst}}.",
+    "suggestionDefault": "No recent traffic to size from. Suggested start: {{rps}} per client, burst {{burst}}.",
+    "useSuggestion": "Use suggestion",
+    "denyCidrs": "Block addresses",
+    "denyCidrsPlaceholder": "203.0.113.0/24",
+    "denyAgents": "Block user agents",
+    "denyAgentsPlaceholder": "python-requests",
+    "requireUa": "Turn away requests with no User-Agent",
+    "invalidNumber": "Rate and burst must be numbers.",
+    "previewNeedsRule": "Add a rate or a block list to preview its effect.",
+    "previewEmpty": "No recent requests are held to replay yet, so there is nothing to preview.",
+    "previewResult": "Would have blocked {{blocked}} of {{total}} recent requests ({{percent}}%)",
+    "previewWindow": "over the last {{minutes}} min",
+    "topClients": "Most affected clients: {{clients}}",
+    "enforceNeedsPreview": "Enforcing is available once the preview above has loaded.",
+    "reasons": {
+      "rate_limit": "Rate limited",
+      "deny_cidr": "Blocked address",
+      "deny_user_agent": "Blocked user agent",
+      "missing_user_agent": "No User-Agent"
+    },
+    "counters": "Allowed {{allowed}}, would block {{wouldBlock}}, blocked {{blocked}} in this window.",
+    "status": {
+      "Off": "Off",
+      "LogOnly": "Counting only",
+      "Enforcing": "Enforcing",
+      "Pending": "Applying",
+      "NoRoutes": "Nothing to protect",
+      "ClientIPHidden": "Client addresses hidden",
+      "InvalidPolicy": "Policy invalid"
+    },
+    "statusHint": {
+      "NoRoutes": "The app has no proxied route right now (stopped, asleep or a static site), so the policy has nothing to apply to.",
+      "ClientIPHidden": "A proxy in front hides visitor addresses, so every visitor would share one limit. Set the trusted proxies in the ingress settings."
+    },
+    "save": "Save",
+    "saveLogOnly": "Start in log only",
+    "startEnforcing": "Start enforcing",
+    "saved": "Abuse defense saved ({{mode}}).",
+    "failOpen_one": "{{count}} request was served unchecked because the defense failed.",
+    "failOpen_few": "{{count}} requests were served unchecked because the defense failed.",
+    "failOpen_other": "{{count}} requests were served unchecked because the defense failed."
+  }
+}

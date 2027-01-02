@@ -1,32 +1,32 @@
 {
   "restoreProof": {
-    "headline": "{{total}} 项中有 {{count}} 项缺少最新的恢复验证",
-    "never": "从未测试",
-    "failed": "失败 {{when}}",
-    "tested": "已测试 {{when}}",
-    "run": "运行恢复测试",
-    "running": "恢复测试正在运行",
-    "seeAll": "查看全部",
-    "allFresh": "所有恢复测试都是最新的",
-    "runMany_other": "运行 {{count}} 项恢复测试",
-    "board": "各资源的恢复验证",
-    "noBackup": "尚无备份",
-    "offServer": "需要异地副本",
+    "headline": "{{count}} of {{total}} without a fresh restore proof",
+    "never": "Never tested",
+    "failed": "Failed {{when}}",
+    "tested": "Tested {{when}}",
+    "run": "Run restore test",
+    "running": "A restore test is already running",
+    "seeAll": "See all",
+    "allFresh": "All restore tests are fresh",
+    "board": "Restore proof by resource",
+    "noBackup": "No backup yet",
+    "offServer": "Needs off-server copy",
     "extra": "+{{count}}",
-    "partial": "已启动 {{started}}/{{total}} 项。"
+    "partial": "Started {{started}} of {{total}}.",
+    "runMany_other": "Run {{count}} restore tests"
   },
   "offServer": {
-    "title": "恢复测试需要异地副本",
-    "body_other": "{{count}} 个备份仅保存在本服务器上。请添加异地目标，然后备份到该目标。",
-    "add": "添加异地目标",
-    "subtitle": "恢复测试会从本服务器之外的存储读回备份。",
-    "needed": "需要异地目标"
+    "title": "Restore tests need an off-server copy",
+    "add": "Add off-server target",
+    "subtitle": "Restore tests read backups back from storage outside this server.",
+    "needed": "Needs off-server target",
+    "body_other": "{{count}} backups are stored on this server only. Add an off-server target, then send them there."
   },
   "testAll": {
-    "button": "测试所有恢复",
-    "progress": "已测试 {{done}}/{{total}}",
-    "testing": "{{name}}：测试中",
-    "passed": "{{name}}：通过",
-    "failed": "{{name}}：失败，{{error}}"
+    "button": "Test every restore",
+    "progress": "{{done}} of {{total}} tested",
+    "testing": "{{name}}: testing",
+    "passed": "{{name}}: passed",
+    "failed": "{{name}}: failed, {{error}}"
   }
 }

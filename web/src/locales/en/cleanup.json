@@ -37,23 +37,21 @@
     "scheduler": "Scheduler",
     "schedulerOn": "Every {{interval}}",
     "schedulerOff": "Scheduler is off",
-    "previewCount_one": "{{count}} data type is in preview mode",
-    "previewCount_other": "{{count}} data types are in preview mode",
     "previewNone": "Nothing is waiting in preview mode",
     "reviewAction": "Review and enable",
     "reclaimableHint": "Rows and size the enabled data types would remove at their current retention",
     "calculate": "Calculate reclaimable",
     "calculating": "Checking {{done}} of {{total}}",
     "calculateFailed": "Could not check {{title}}: {{message}}",
-    "reclaimableNone": "Nothing is past its retention window"
+    "reclaimableNone": "Nothing is past its retention window",
+    "previewCount_one": "{{count}} data type is in preview mode",
+    "previewCount_other": "{{count}} data types are in preview mode"
   },
   "group": {
     "count_one": "{{count}} data type",
     "count_other": "{{count}} data types"
   },
   "target": {
-    "usage_one": "{{rows}} row, {{size}}",
-    "usage_other": "{{rows}} rows, {{size}}",
     "usageEmpty": "Nothing stored",
     "oldest": "oldest {{when}}",
     "shareLabel": "{{title}} holds {{percent}}% of {{category}} data",
@@ -87,32 +85,34 @@
     "keepForever": "Retention is set to Never, so nothing is removed.",
     "destructive": "Deletes data permanently",
     "unknown": "-",
-    "lockedOption": "Below the {{days}} day minimum. Choose a longer period."
+    "lockedOption": "Below the {{days}} day minimum. Choose a longer period.",
+    "usage_one": "{{rows}} row, {{size}}",
+    "usage_other": "{{rows}} rows, {{size}}"
   },
   "impact": {
     "title": "What would be removed",
-    "summary_one": "Will remove {{rows}} row, about {{size}}, older than {{days}} days.",
-    "summary_other": "Will remove {{rows}} rows, about {{size}}, older than {{days}} days.",
     "nothing": "Nothing is older than {{days}} days. Nothing would be removed.",
     "close": "Close",
-    "error": "Could not preview: {{message}}"
+    "error": "Could not preview: {{message}}",
+    "summary_one": "Will remove {{rows}} row, about {{size}}, older than {{days}} days.",
+    "summary_other": "Will remove {{rows}} rows, about {{size}}, older than {{days}} days."
   },
   "run": {
     "running": "Removing old data...",
-    "done_one": "Removed {{rows}} row, {{size}}. Deletion is permanent.",
-    "done_other": "Removed {{rows}} rows, {{size}}. Deletion is permanent.",
     "nothing": "Nothing to remove. No rows were past the retention window.",
     "more": "More old rows remain, run again to continue.",
     "failed": "Cleanup failed: {{message}}",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "done_one": "Removed {{rows}} row, {{size}}. Deletion is permanent.",
+    "done_other": "Removed {{rows}} rows, {{size}}. Deletion is permanent."
   },
   "confirmRun": {
     "title": "Clean up {{title}}?",
-    "body_one": "This permanently removes {{rows}} row, about {{size}}, older than {{days}} days.",
-    "body_other": "This permanently removes {{rows}} rows, about {{size}}, older than {{days}} days.",
     "consequence": "Removed rows cannot be restored. Nothing else is deleted.",
     "action": "Clean now",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "body_one": "This permanently removes {{rows}} row, about {{size}}, older than {{days}} days.",
+    "body_other": "This permanently removes {{rows}} rows, about {{size}}, older than {{days}} days."
   },
   "confirmMode": {
     "title": "Turn on {{title}}?",
@@ -163,11 +163,7 @@
     "dryRun": "Dry run",
     "realRun": "Removed",
     "failed": "Failed",
-    "outcomeDry_one": "Would remove {{rows}} row, {{size}}",
-    "outcomeDry_other": "Would remove {{rows}} rows, {{size}}",
     "outcomeDryNone": "Nothing would be removed",
-    "outcomeReal_one": "Removed {{rows}} row, {{size}}",
-    "outcomeReal_other": "Removed {{rows}} rows, {{size}}",
     "outcomeRealNone": "Nothing to remove",
     "meta": "{{trigger}}, keeping {{days}} days",
     "byActor": "by {{actor}}",
@@ -187,13 +183,15 @@
     },
     "timeline": "Run timeline",
     "loadMore": "Load more",
-    "loadingMore": "Loading..."
+    "loadingMore": "Loading...",
+    "outcomeDry_one": "Would remove {{rows}} row, {{size}}",
+    "outcomeDry_other": "Would remove {{rows}} rows, {{size}}",
+    "outcomeReal_one": "Removed {{rows}} row, {{size}}",
+    "outcomeReal_other": "Removed {{rows}} rows, {{size}}"
   },
   "unused": {
     "title": "Unused items",
     "noDelete": "Nothing is deleted. An unused database can be backed up and stopped.",
-    "stopped_one": "Stopped {{count}} day",
-    "stopped_other": "Stopped {{count}} days",
     "reason": {
       "app_stopped": "App is stopped",
       "app_deleted": "App was deleted",
@@ -206,8 +204,6 @@
       "noPermission": "Stopping a database needs the write:sensitive ability.",
       "action": "Back up and stop",
       "actionFor": "Back up and stop {{name}}",
-      "kept_one": "{{count}} database is kept",
-      "kept_other": "{{count}} databases are kept",
       "dialog": {
         "title": "Back up and stop {{name}}",
         "nothingDeleted": "Nothing is deleted: the data stays on the server and the database can be started again.",
@@ -254,8 +250,12 @@
         "started": "{{name}} is starting again.",
         "failed": "It could not be started. {{detail}}",
         "unclear": "The answer was lost. The database state now: {{state}}."
-      }
-    }
+      },
+      "kept_one": "{{count}} database is kept",
+      "kept_other": "{{count}} databases are kept"
+    },
+    "stopped_one": "Stopped {{count}} day",
+    "stopped_other": "Stopped {{count}} days"
   },
   "disk": {
     "title": "Disk",
@@ -291,14 +291,14 @@
       },
       "reclaimable": "{{size}} reclaimable",
       "stored": "{{size}} stored",
-      "wouldFree_one": "would free {{size}} ({{count}} item)",
-      "wouldFree_other": "would free {{size}} ({{count}} items)",
       "preview": "Preview",
       "clean": "Clean now",
       "previewError": "Preview failed: {{message}}",
       "cleanError": "Cleanup failed: {{message}}",
       "cleaned": "Freed {{size}}",
       "confirmTitle": "Clean {{category}} now?",
+      "wouldFree_one": "would free {{size}} ({{count}} item)",
+      "wouldFree_other": "would free {{size}} ({{count}} items)",
       "confirmBody_one": "This removes {{count}} item and frees about {{size}}.",
       "confirmBody_other": "This removes {{count}} items and frees about {{size}}."
     },

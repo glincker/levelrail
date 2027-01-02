@@ -1,0 +1,775 @@
+{
+  "vaultDisconnect": {
+    "title": "Disconnect Vault?",
+    "body": "Apps that read environment variables from Vault will fail on their next deploy. The saved credential is removed.",
+    "confirm": "Disconnect"
+  },
+  "page": {
+    "title": "Security center",
+    "description": "Your security score, what to fix first, and every session and device that can reach this control plane.",
+    "tabs": {
+      "checklist": "Checklist",
+      "sessions": "Sessions and devices",
+      "policy": "Policy",
+      "rotations": "Secret rotations",
+      "compliance": "Compliance",
+      "exposure": "Exposure",
+      "advisories": "Advisories",
+      "server": "Server",
+      "encryption": "Encryption",
+      "reports": "Browser reports"
+    },
+    "loadError": "Could not load the security center.",
+    "retry": "Try again"
+  },
+  "score": {
+    "label": "Security score",
+    "grade": "Grade {{grade}}",
+    "generated": "Checked {{time}}",
+    "failing": "{{critical}} critical, {{high}} high, {{medium}} medium, {{low}} low",
+    "passing": "{{count}} checks pass",
+    "unknown": "{{count}} could not be checked",
+    "recommended": "{{count}} recommended steps do not affect the score until you deploy an app",
+    "summaryOnly": "Only admins see the full checklist. Ask an admin to review the items behind this score."
+  },
+  "severity": {
+    "critical": "Critical",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
+    "info": "Info"
+  },
+  "status": {
+    "pass": "Pass",
+    "fail": "Fix this",
+    "recommended": "Recommended",
+    "unknown": "Unknown"
+  },
+  "supplyGate": {
+    "blockOnHigh": {
+      "label": "Block on high or critical",
+      "summary": "Hold releases with serious findings.",
+      "detail": "A release with a high or critical vulnerability does not go live. The previous release keeps serving and the deploy records why. If the scanner itself fails, the release is allowed."
+    }
+  },
+  "scanFailure": {
+    "label": "If the scan fails",
+    "open": "Open",
+    "closed": "Closed",
+    "openHint": "Open: a release still goes live when the scanner fails or times out. Applies to every app with a blocking gate.",
+    "closedHint": "Closed: a release is held when the scanner fails or times out, and unknown severities count as critical. Applies to every app with a blocking gate.",
+    "confirmWeaken": "Confirm weaker setting",
+    "saved": "Scan failure policy updated.",
+    "error": "Could not update the scan failure policy."
+  },
+  "exceptions": {
+    "downloadVex": "Download VEX",
+    "vexError": "Could not download the VEX document",
+    "title": "CVE exceptions",
+    "hint": "Let one finding pass the gate for this app. Each needs an owner, a reason and an expiry of at most {{max}} days.",
+    "loading": "Loading exceptions",
+    "empty": "No exceptions. Every finding is judged by the gate.",
+    "expired": "Expired",
+    "active": "Active",
+    "until": "Until {{date}}",
+    "expiredOn": "Expired {{date}}",
+    "remove": "Remove",
+    "removeLabel": "Remove exception {{id}}",
+    "formLabel": "Add a CVE exception",
+    "vulnId": "Vulnerability ID",
+    "vulnIdExample": "CVE-2024-12345",
+    "owner": "Owner",
+    "reason": "Reason",
+    "days": "Expires in (days)",
+    "daysInvalid": "Expiry must be between 1 and {{max}} days.",
+    "add": "Add exception",
+    "added": "Exception added.",
+    "addError": "Could not add the exception.",
+    "removeError": "Could not remove the exception."
+  },
+  "reach": {
+    "title": "What the internet can reach",
+    "description": "Every domain and published port per app and database, with a fix for what should not be open. Fixes use the same controls as the app, firewall and database pages.",
+    "recheck": "Re-check",
+    "rechecking": "Checking",
+    "recheckError": "Could not re-check.",
+    "loadError": "Could not load the exposure report.",
+    "rulesUnreadable": "A node's firewall rules could not be read, so a restricted port may show as open.",
+    "clean": "Nothing risky is reachable. {{count}} published ports are narrowed by firewall rules.",
+    "subjects": "Apps and databases",
+    "private": "Not reachable from outside",
+    "fixed": "Fixed. The report was re-checked.",
+    "stillFailing": "The change was applied but the finding is still there.",
+    "applyError": "Could not apply the fix.",
+    "severity": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "info": "Info"
+    },
+    "type": {
+      "app": "App",
+      "database": "Database"
+    },
+    "kinds": {
+      "app_direct_port": {
+        "title": "{{name}} is open on {{port}}",
+        "why": "A direct port skips TLS, sign-in gates and the shield. Serving it through the proxy closes the port.",
+        "fix": "Serve through the proxy"
+      },
+      "app_no_shield": {
+        "title": "{{name}} has no shield on {{domain}}",
+        "why": "Without rate limits one client can use all of the app's capacity.",
+        "fix": "Apply recommended shield"
+      },
+      "database_public": {
+        "title": "Database {{name}} is open to the internet on {{port}}",
+        "why": "Anyone who finds the port can try to sign in. Restrict it to known addresses or make it private.",
+        "fix": "Review access"
+      },
+      "port_exposed": {
+        "title": "{{container}} is open on {{port}}",
+        "why": "Docker publishes ports past the host firewall, so anyone can reach this one.",
+        "fix": "Restrict in firewall"
+      },
+      "docker_api": {
+        "title": "The Docker API is open on {{port}}",
+        "why": "Anyone who reaches it controls every container on the server.",
+        "fix": "Restrict in firewall"
+      }
+    },
+    "confirm": {
+      "title": "Close the direct port?",
+      "description": "The app is recreated with the same image and is then reachable only through the proxy. Anything using the direct address stops working.",
+      "confirm": "Close the port",
+      "pending": "Applying"
+    }
+  },
+  "checklist": {
+    "platform": "Platform",
+    "account": "Your account",
+    "empty": "Nothing to check yet.",
+    "count": "{{count}} affected",
+    "showPassing": "Show passing checks",
+    "hidePassing": "Hide passing checks",
+    "fix": "Fix",
+    "open": "Open",
+    "cli": "From the CLI",
+    "applied": "Change applied.",
+    "applyError": "Could not apply the change."
+  },
+  "items": {
+    "admin_without_mfa": {
+      "title": "Admins without two-factor or a passkey",
+      "pass": "Every admin has two-factor or a passkey",
+      "why": "A leaked admin password alone would give full control of every app and secret."
+    },
+    "account_flagged": {
+      "title": "Accounts flagged for a new password",
+      "pass": "No account is flagged for a password reset",
+      "why": "Someone reported a sign-in to these accounts that was not theirs."
+    },
+    "recovery_codes_missing": {
+      "title": "Accounts with no recovery codes left",
+      "pass": "Every two-factor account has recovery codes",
+      "why": "Losing the authenticator app would lock these accounts out with no way back in."
+    },
+    "no_admin_passkey": {
+      "title": "No admin has a passkey",
+      "pass": "Admins have {{count}} passkey(s)",
+      "why": "Passkeys cannot be phished or reused, unlike passwords and codes."
+    },
+    "token_root": {
+      "title": "API tokens that hold root",
+      "pass": "No API token holds root",
+      "why": "A root token can do anything an admin can, including minting more tokens."
+    },
+    "token_no_expiry": {
+      "title": "API tokens that never expire",
+      "pass": "Every API token has an expiry",
+      "why": "A token without an expiry keeps working long after anyone remembers it exists."
+    },
+    "token_signin_approve": {
+      "title": "API tokens that can approve sign-ins",
+      "pass": "No API token can approve sign-ins",
+      "why": "Such a token can reveal sign-in codes and approve new browsers for its owner."
+    },
+    "token_unused": {
+      "title": "API tokens unused for a long time",
+      "pass": "No long-unused API tokens",
+      "why": "Unused tokens are pure risk: revoke what nothing needs anymore."
+    },
+    "sessions_old": {
+      "title": "Old sessions still signed in",
+      "pass": "No old sessions",
+      "why": "Long-lived sessions on forgotten browsers are an easy way in."
+    },
+    "secret_reveal_allow": {
+      "title": "Secret values can be revealed without confirming",
+      "pass": "Revealing a secret value needs a password or passkey confirmation",
+      "why": "With APP_SECRET_REVEAL=allow, anyone holding read:sensitive or a stolen session can read every secret value. Set it to step_up."
+    },
+    "new_device_approval_off": {
+      "title": "New browser approval is off",
+      "pass": "New browser approval is on",
+      "why": "Without it, a stolen password signs in from anywhere with no second look."
+    },
+    "approval_password_only": {
+      "title": "Only password sign-ins need new browser approval",
+      "pass": "Every sign-in method needs new browser approval",
+      "why": "Passkey and OAuth sign-ins from a new browser skip the approval step today."
+    },
+    "code_login_admins": {
+      "title": "Admins can sign in with a code",
+      "pass": "Admins cannot sign in with a code",
+      "why": "A code sent to an open session or email is a weaker path into an admin account."
+    },
+    "public_exposure": {
+      "title": "Container ports open to the internet",
+      "pass": "No unrestricted public ports",
+      "why": "Docker publishes ports past the host firewall, so these are reachable by anyone."
+    },
+    "docker_api_exposed": {
+      "title": "The Docker API is reachable from the internet",
+      "pass": "The Docker API is not exposed",
+      "why": "Unauthenticated Docker API access is full control of the server."
+    },
+    "offbox_backup_off": {
+      "title": "Off-box control plane backups are off",
+      "pass": "Encrypted off-box backups are on",
+      "why": "Losing this machine would lose every app definition, secret and certificate."
+    },
+    "offsite_backup_unencrypted": {
+      "title": "Backup destinations without encryption",
+      "pass": "Every backup destination is encrypted",
+      "why": "A copy stored unencrypted can be read by anyone who gets into that storage. Turn encryption on in the backup destination settings, then run a new backup."
+    },
+    "audit_anchor_off": {
+      "title": "No off-box audit log anchor is configured",
+      "pass": "An off-box audit log anchor is on",
+      "why": "Without a copy of the audit chain head outside this machine, someone with root here can rewrite history and re-sign it undetected."
+    },
+    "master_key_rotation": {
+      "title": "The master key is missing or overdue for rotation",
+      "pass": "The master key was rotated recently",
+      "why": "Rotating the master key limits what an old leaked copy can decrypt."
+    },
+    "secrets_old": {
+      "title": "Secrets older than {{detail}}",
+      "pass": "No stale secrets",
+      "why": "Old secrets are more likely to have leaked somewhere along the way."
+    },
+    "tls_not_public": {
+      "title": "Domains without a publicly trusted certificate",
+      "pass": "Every domain has a public certificate",
+      "why": "Browsers warn on these domains, which trains people to click through warnings."
+    },
+    "hsts_off": {
+      "title": "HSTS is off while real certificates are in place",
+      "pass": "HSTS is on or not needed yet",
+      "why": "Without HSTS, a first visit over plain HTTP can be intercepted and downgraded."
+    },
+    "domains_unshielded": {
+      "title": "Domains without a shield",
+      "pass": "Every routed domain has a shield",
+      "why": "A shield caps requests per visitor and turns away abusive bots, so one noisy client cannot starve the rest."
+    },
+    "saml_open_domains": {
+      "title": "SAML connections that accept any email domain",
+      "pass": "Every enabled SAML connection limits sign-in to your domains",
+      "why": "Without an allowed domain list, any address your identity provider asserts can match an account here. Add your domains in the connection settings."
+    },
+    "microsoft_no_tenant": {
+      "title": "Microsoft sign-in is not tied to one tenant",
+      "pass": "Microsoft sign-in is off or tied to your tenant",
+      "why": "On the shared tenant any directory can assert an email address, so no new accounts are created from it. Set your tenant id in the Microsoft provider settings."
+    },
+    "agents_outdated": {
+      "title": "Node agents older than the minimum version",
+      "pass": "Every node agent is current",
+      "why": "Old agents miss security fixes that the control plane already expects."
+    },
+    "login_anomalies": {
+      "title": "Bursts of failed sign-ins",
+      "pass": "No bursts of failed sign-ins",
+      "why": "Many wrong passwords in a short time usually means someone is guessing."
+    },
+    "own_mfa": {
+      "title": "Your account has no two-factor or passkey",
+      "pass": "Your account has two-factor or a passkey",
+      "why": "Your password alone is all it takes to sign in as you."
+    },
+    "own_recovery_codes": {
+      "title": "You have no recovery codes left",
+      "pass": "You have recovery codes",
+      "why": "Without them, losing your authenticator locks you out."
+    },
+    "own_account_flagged": {
+      "title": "Your account needs a new password",
+      "pass": "Your account is not flagged",
+      "why": "A sign-in to your account was reported as not yours."
+    },
+    "agent_token_unnamed": {
+      "title": "API tokens that can change things have no agent name",
+      "pass": "Every write or deploy token is labelled or reviewed",
+      "why": "A token with no agent name is not governed by AI control, so an AI tool holding it acts with no mode or environment limits."
+    },
+    "ai_control_admin": {
+      "title": "AI control is in admin mode",
+      "pass": "AI control is below admin mode",
+      "why": "Admin mode lets agents change settings and access, not only apps. Operate mode covers day to day deploys."
+    },
+    "agent_tokens_production": {
+      "title": "Agent tokens can change production",
+      "pass": "No agent token can change production",
+      "why": "While AI control is above observe, agent tokens that can write or deploy can still reach routes the production guard does not cover, such as apply and environments."
+    },
+    "prod_env_unprotected": {
+      "title": "Production environments without protection",
+      "pass": "Every production environment is protected",
+      "why": "A protected environment asks for approval before deploys, rollbacks and promotions reach it."
+    },
+    "prod_apps_unguarded": {
+      "title": "Production apps with no enforcing deploy policy",
+      "pass": "Every production app has an enforcing deploy policy",
+      "why": "A rule in warn mode only reports. Without a rule in enforce mode, nothing blocks a risky deploy to a production app."
+    },
+    "audit_sink_none": {
+      "title": "The audit log is not sent anywhere",
+      "pass": "The audit log is forwarded to an external destination",
+      "why": "An audit stream outside this machine keeps a record of agent and deploy actions even if this host is lost."
+    },
+    "approval_without_session_allow": {
+      "title": "Sign-ins with no other live session are allowed",
+      "pass": "Sign-ins with no other live session are held for approval",
+      "why": "A correct password alone lets someone in when no other session is open. Hold makes those sign-ins wait for approval from outside the browser."
+    },
+    "host_ssh_password_login": {
+      "title": "SSH accepts password logins on this server",
+      "pass": "SSH password login is off",
+      "why": "Passwords can be guessed. Use keys instead."
+    },
+    "host_ssh_root_login": {
+      "title": "SSH lets root log in with a password",
+      "pass": "Root cannot log in over SSH with a password",
+      "why": "A guessed root password gives full control of the server."
+    },
+    "host_security_updates_off": {
+      "title": "Automatic security updates are off",
+      "pass": "Automatic security updates are on",
+      "why": "Known holes stay open until someone patches by hand."
+    },
+    "tls_min_version_low": {
+      "title": "Minimum TLS version is below 1.2",
+      "pass": "The minimum TLS version is 1.2 or newer",
+      "why": "TLS 1.0 and 1.1 have known weaknesses and should not be offered to visitors."
+    },
+    "token_max_ttl_high": {
+      "title": "Short-lived token cap is unset or above 30 days",
+      "pass": "Short-lived tokens are capped at 30 days or less",
+      "why": "A long cap lets a token minted with a ttl stay valid for weeks. A short cap keeps leaked tokens useless quickly."
+    },
+    "tls_cipher_compatible": {
+      "title": "Compatible cipher profile is on",
+      "pass": "The modern cipher profile is in use",
+      "why": "The compatible profile adds older CBC suites for legacy clients. Switch back to modern when none of your visitors need them."
+    },
+    "unsigned_images_allowed": {
+      "title": "Unsigned images are allowed",
+      "pass": "Deploys require a signed image",
+      "why": "Any image can be deployed without proof of who built it. Require a trusted signature in the deploy policies."
+    }
+  },
+  "actions": {
+    "set_policy": "Apply the recommended policy",
+    "disable_code_login_admins": "Turn off code sign-in for admins",
+    "review_sessions": "Review sessions",
+    "enable_hsts": "Enable HSTS"
+  },
+  "hsts": {
+    "title": "Turn on HSTS",
+    "description": "We check that every public domain serves a publicly trusted certificate before this can be turned on.",
+    "probing": "Checking certificates...",
+    "probeError": "Could not run the certificate check.",
+    "trusted": "Trusted certificate",
+    "notTrusted": "Self-signed, internal or unreachable over HTTPS",
+    "noDomains": "No public domain is configured yet.",
+    "blocked": "HSTS stays off until every domain passes. With a self-signed certificate browsers would refuse the site with no way past the warning.",
+    "warning": "HSTS covers subdomains and browsers remember it for 180 days, so it cannot be undone for visitors who already saw it.",
+    "recheck": "Check again",
+    "confirm": "Turn on HSTS",
+    "enabled": "HSTS is on",
+    "enableError": "Could not turn on HSTS"
+  },
+  "sessions": {
+    "tableLabel": "Active sessions",
+    "title": "Active sessions",
+    "description": "Browsers signed in to this account. The location is the network the address belongs to, not a place.",
+    "viewing": "Viewing account",
+    "self": "Your account",
+    "browser": "Browser",
+    "network": "Network",
+    "created": "Signed in",
+    "lastSeen": "Last active",
+    "expires": "Expires",
+    "expiresAt": "Expires {{time}}",
+    "noExpiry": "Never expires",
+    "current": "This browser",
+    "revoke": "Sign out",
+    "revokeAria": "Sign out session {{id}}",
+    "revoked": "Session signed out.",
+    "revokeError": "Could not sign out that session.",
+    "revokeOthers": "Sign out all other sessions",
+    "revokeOthersAdmin": "Sign out every session of this account",
+    "revokeOthersDone": "Signed out {{count}} session(s). Trusted browsers and waiting sign-ins were reset too.",
+    "empty": "No active sessions.",
+    "devicesTitle": "Trusted browsers",
+    "devicesDescription": "Browsers that skip new browser approval. Remove any you do not recognise.",
+    "devicesEmpty": "No trusted browsers.",
+    "deviceRemove": "Remove",
+    "deviceRemoved": "Browser removed.",
+    "tokensTitle": "API tokens",
+    "tokensDescription": "Tokens owned by this account, with when each was last used.",
+    "tokensEmpty": "No API tokens.",
+    "neverUsed": "Never used",
+    "usedAgo": "Used {{time}}",
+    "manageTokens": "Manage tokens",
+    "confirmTitle": "Sign out other sessions?",
+    "confirmBody": "Every other browser signed in to this account is signed out, and trusted browsers and waiting sign-ins are reset.",
+    "confirm": "Sign them out",
+    "cancel": "Cancel",
+    "revokeTitle": "Sign out this session?",
+    "revokeConsequence": "That browser is signed out at once and has to sign in again.",
+    "deviceTitle": "Remove {{device}}?",
+    "deviceConsequence": "That browser has to be approved again the next time it signs in."
+  },
+  "policy": {
+    "title": "Security policy",
+    "description": "Platform rules for sign-in approval and API token hygiene. Changes apply right away.",
+    "adminOnly": "Only admins can change the security policy.",
+    "source": {
+      "saved": "Saved here",
+      "env": "From the environment",
+      "default": "Default"
+    },
+    "approvalScope": "New browser approval applies to",
+    "scopePasswordOnly": "Password sign-ins only",
+    "scopeAllMethods": "Every sign-in method (password, passkey, OAuth)",
+    "approvalOff": "New browser approval is turned off on this server, so this setting has no effect until it is turned back on.",
+    "maxLifetime": "Longest API token lifetime (days, 0 for no limit)",
+    "warnUnused": "Flag tokens unused for (days, 0 to stop)",
+    "disableUnused": "Disable tokens unused for (days, 0 to stop)",
+    "disableHint": "A token gets a notice first and is disabled {{days}} days later unless it is used.",
+    "save": "Save policy",
+    "saved": "Security policy saved.",
+    "saveError": "Could not save the security policy."
+  },
+  "account": {
+    "title": "Require approval for new browsers on my account",
+    "description": "Ask one of your signed-in sessions to approve any new browser, whatever sign-in method it uses.",
+    "on": "Approval required for every sign-in method on your account.",
+    "off": "Your account follows the platform policy.",
+    "saveError": "Could not change this setting.",
+    "flagged": "A sign-in to your account was reported as not yours. Change your password now; that clears this warning."
+  },
+  "alertPage": {
+    "title": "Was this sign-in not you?",
+    "description": "Confirm to sign out that browser, forget your trusted browsers and flag your account for a new password.",
+    "confirm": "It was not me, sign it out",
+    "working": "Signing it out...",
+    "done": "Done. That browser is signed out and your account is flagged. Sign in and change your password now.",
+    "doneNoSession": "Done. That session had already ended. Your account is flagged: sign in and change your password now.",
+    "signIn": "Go to sign in",
+    "missing": "This link is missing its token. Open the link from the email again.",
+    "error": "This link is invalid, already used or expired."
+  },
+  "advisories": {
+    "title": "Known advisories",
+    "off": "No advisory feed is configured. Set APP_ADVISORY_FEED on the server to turn this on.",
+    "unsigned": "unsigned",
+    "verified": "signed, verified",
+    "invalid": "signature invalid",
+    "feed": "{{count}} advisories, {{signature}}",
+    "none": "No running image matches a known advisory.",
+    "fixedIn": "Fixed in {{version}}",
+    "reference": "Reference",
+    "loadError": "Could not load advisories.",
+    "summary_zero": "{{count}} running images match a known advisory",
+    "summary_one": "{{count}} running image matches a known advisory",
+    "summary_two": "{{count}} running images match a known advisory",
+    "summary_few": "{{count}} running images match a known advisory",
+    "summary_many": "{{count}} running images match a known advisory",
+    "summary_other": "{{count}} running images match a known advisory"
+  },
+  "imageScanning": {
+    "page": {
+      "title": "Image scanning",
+      "description": "The default scan policy for the whole instance."
+    },
+    "scan": {
+      "label": "Scan images for known vulnerabilities"
+    },
+    "gate": {
+      "label": "Deploy gate",
+      "options": {
+        "off": "Off",
+        "warn": "Warn only",
+        "block_on_critical": "Block on critical",
+        "block_on_high": "Block on high or critical"
+      },
+      "needsScan": "Turn scanning on to use a gate other than Off."
+    },
+    "save": {
+      "action": "Save policy",
+      "pending": "Saving",
+      "done": "Policy saved."
+    },
+    "inherit": "Apps without their own policy inherit this one.",
+    "serverOff": "Vulnerability scanning is switched off on this control plane, so the policy has no effect yet.",
+    "rootOnly": "Only a root account can change this policy.",
+    "loading": "Loading the policy",
+    "error": "Could not load the scan policy."
+  },
+  "withoutSession": {
+    "title": "Sign-ins without another session",
+    "description": "What happens when a correct password is used on a new browser and the account has no other live session to approve it.",
+    "allow": "Allow",
+    "hold": "Hold",
+    "allowBody": "Allow: the sign-in goes straight in, unless the account asked for approval itself. This is the default.",
+    "holdBody": "Hold: the sign-in waits until it is approved by a signin:approve token you own or the host command. Browsers you already trust keep signing in.",
+    "safeguards": "To avoid a lockout, hold needs a signin:approve token you own, or your confirmation that you can run commands on the server. The browser you change it from stays trusted.",
+    "reset": "To undo it from the server, run:",
+    "saved": "Sign-in approval setting saved.",
+    "saveError": "Could not save this setting.",
+    "stepUp": "Confirm it's you to change how sign-ins without another session are handled.",
+    "confirmTitle": "Hold sign-ins without another session?",
+    "confirmBody": "A correct password will no longer be enough on a new browser when no other session is open. Make sure at least one way to approve exists.",
+    "pathsTitle": "Ways to approve a held sign-in right now",
+    "confirm": "Hold sign-ins",
+    "confirming": "Saving...",
+    "hostAccess": "I can run commands on the server",
+    "noChannelFix": "Create a signin:approve token you own, or tick the box to confirm you can run commands on the server.",
+    "channel": {
+      "approve_token": "A signin:approve token you own",
+      "host_command": "The approve-signin command on the server"
+    }
+  },
+  "supplyRuntime": {
+    "sbomLabel": "Scan images deployed from a registry",
+    "sbomHint": "Also generate a bill of materials for prebuilt registry images at deploy time, then scan and gate them like a build. Images behind a registry login are skipped. Applies to every app with scanning on.",
+    "hoursLabel": "Rescan running releases every (hours)",
+    "hoursHint": "0 keeps it off. Otherwise each app with scanning on is rescanned from its stored bill of materials about this often (max {{max}}), never while the host is busy. New critical findings raise the new critical alert.",
+    "perPassLabel": "Apps per pass",
+    "perPassHint": "How many apps one sweep rescans, one at a time, so a large fleet is spread over several passes (1 to {{max}}).",
+    "save": "Save rescan",
+    "saved": "Supply chain setting saved.",
+    "error": "Could not save the supply chain setting."
+  },
+  "host": {
+    "title": "Harden this server",
+    "description": "Read only checks of SSH and automatic security updates on the control plane host. Nothing is changed.",
+    "loadError": "Could not load the server checks.",
+    "unavailable": "Server checks are not available on this install.",
+    "planTitle": "Fix plan (preview)",
+    "planEmpty": "No fix steps are needed.",
+    "lockout": "Changing SSH settings can lock you out. Keep your current session open, prove key login works first, and have provider console access.",
+    "status": {
+      "pass": "Pass",
+      "fail": "Fail",
+      "unknown": "Unknown"
+    },
+    "checks": {
+      "ssh_password_login": "SSH password login",
+      "ssh_root_login": "SSH root login",
+      "unattended_security_updates": "Automatic security updates"
+    },
+    "reasons": {
+      "unsupported_os": "This operating system is not supported",
+      "unsupported_distro": "This Linux distribution is not supported",
+      "container": "The control plane cannot see the host from a container",
+      "no_access": "A configuration file cannot be read",
+      "config_not_found": "A configuration file was not found",
+      "config_not_parsed": "The configuration could not be parsed with certainty",
+      "startup_options": "The SSH service is started with options that override the files",
+      "match_block": "A Match block changes the answer for some connections",
+      "keyboard_interactive": "Keyboard-interactive sign-in may still ask for a password",
+      "authentication_methods": "AuthenticationMethods is set",
+      "distro_default": "The distribution default is not known",
+      "enabled": "Enabled",
+      "disabled": "Switched off",
+      "not_installed": "The update tool is not installed",
+      "timer_unproven": "The update timer could not be confirmed",
+      "security_origin_unproven": "No security update source could be confirmed"
+    },
+    "steps": {
+      "ssh_inspect": "Read the effective SSH settings yourself",
+      "ssh_verify_key": "From a second terminal, prove that key login works",
+      "ssh_backup": "Back up the SSH configuration",
+      "ssh_write": "Write the hardening settings to a drop-in that is read first",
+      "ssh_edit": "Add these lines at the top of the SSH configuration",
+      "ssh_reload": "Validate the configuration, then reload without closing your session",
+      "ssh_confirm": "Open a new session before closing this one",
+      "ssh_rollback": "If the new session fails, undo the change",
+      "updates_install": "Install the automatic update tool",
+      "updates_enable": "Turn on automatic updates",
+      "updates_verify": "Check the automatic update setup",
+      "updates_inspect": "Check automatic security updates yourself"
+    }
+  },
+  "encryption": {
+    "description": "What is encrypted right now, read from live state. Unknown means a protection may be set up but nothing here proves it.",
+    "loadError": "Could not load the encryption state.",
+    "empty": "Nothing to report for this path.",
+    "open": "Open settings",
+    "expires": "Certificate expires {{date}}",
+    "more": "{{count}} more not shown",
+    "states": {
+      "encrypted": "Encrypted",
+      "not_encrypted": "Not encrypted",
+      "unknown": "Unknown"
+    },
+    "sections": {
+      "access": "Dashboard and API access",
+      "ingress": "App ingress certificates",
+      "agents": "Control plane to agents",
+      "mesh": "Node to node app traffic",
+      "same_host": "Same host app traffic",
+      "databases": "Database connections",
+      "backups": "Backup targets",
+      "secrets": "Secrets at rest"
+    },
+    "items": {
+      "request": "This connection",
+      "same_host": "Apps on one host",
+      "values": "Stored secret values",
+      "master_key": "Master key"
+    },
+    "aspects": {
+      "transport": "transport",
+      "contents": "contents",
+      "values": "values",
+      "master_key": "key"
+    },
+    "reasons": {
+      "source_unavailable": "The data for this section could not be read.",
+      "access_tls": "This request reached the control plane over TLS.",
+      "access_tls_local_proxy": "A TLS proxy on the same host received this request over HTTPS.",
+      "access_tls_remote_proxy": "A trusted proxy reports HTTPS from the client, but the hop from that proxy to the control plane is not observed.",
+      "access_plain": "This request reached the control plane over plain HTTP.",
+      "ingress_proxy_verified": "A recent check reached this domain through your proxy and saw a certificate that has not expired. The proxy to ingress hop is not covered.",
+      "ingress_proxy_unverified": "TLS is terminated by a proxy and no recent successful check of it is recorded.",
+      "ingress_cert_acme": "A certificate from a certificate authority is stored. This view does not probe what is served.",
+      "ingress_cert_internal": "A self signed certificate from the internal issuer is stored. Clients cannot verify it, and this view does not probe what is served.",
+      "ingress_cert_uploaded": "An uploaded certificate is on file. This view does not probe what is served.",
+      "ingress_cert_expired": "The stored certificate has expired.",
+      "ingress_no_cert": "No certificate is stored for this domain.",
+      "agent_mtls": "The agent is online over the mutual TLS agent channel.",
+      "agent_offline": "The node is not online, so its channel cannot be observed.",
+      "agent_cert_problem": "The node is online but its recorded certificate is expired or revoked.",
+      "mesh_off": "The node mesh is off, so traffic between nodes is not encrypted by the platform.",
+      "mesh_handshake": "A recent WireGuard handshake with this peer. Only traffic sent to mesh addresses is covered.",
+      "mesh_no_handshake": "The mesh is on but there is no recent handshake with this peer.",
+      "same_host_isolated": "Apps on one host talk over Docker bridge networks. These isolate apps from each other but do not encrypt traffic.",
+      "db_no_tls_engine": "This engine has no TLS option here.",
+      "db_tls_off": "TLS is not enabled on this database.",
+      "db_tls_optional": "TLS is offered but plaintext connections are still accepted.",
+      "db_tls_configured": "TLS is configured with a self signed certificate. Live connections are not probed, and clients encrypt without verifying the server.",
+      "db_external_plain": "The connection to this external database is set to use no TLS.",
+      "db_external_configured": "A TLS mode is set for this external database. Live connections are not probed by this view.",
+      "backup_tls_proven": "The endpoint uses TLS or SSH and a backup or target check has succeeded against it.",
+      "backup_tls_configured": "The endpoint uses TLS or SSH, but no successful backup or target check is recorded.",
+      "backup_plain": "The endpoint uses plain HTTP.",
+      "backup_share": "An NFS or SMB share: Levelrail cannot see whether the mount encrypts network traffic.",
+      "backup_local": "A directory on the host: there is no network transport.",
+      "backup_scheme_unknown": "The transport cannot be told from the endpoint.",
+      "backup_sealed": "The newest successful database dump found on this target is encrypted. Volume archives and older dumps are not covered.",
+      "backup_seal_unproven": "Encrypted dumps are on, but no recent encrypted dump is recorded on this target.",
+      "backup_unsealed": "Backup contents are not encrypted by the platform. Storage side encryption is not visible here.",
+      "secrets_sealed": "Stored secret values are encrypted before they are written to the database.",
+      "secrets_unconfigured": "The secrets store is not configured on this control plane.",
+      "key_wrapped": "The master key at rest is wrapped by an external key service.",
+      "key_plain": "The master key file on the control plane host is not wrapped, so anyone who can read it and the database can decrypt.",
+      "key_unknown": "The way the master key is stored cannot be checked (for example when it comes from the environment)."
+    },
+    "fixes": {
+      "access_tls_remote_proxy": "Give the dashboard a domain served over HTTPS by the ingress or by your own TLS proxy, and open it only through that address.",
+      "access_plain": "Give the dashboard a domain served over HTTPS by the ingress or by your own TLS proxy, and open it only through that address.",
+      "ingress_proxy_unverified": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "ingress_cert_acme": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "ingress_cert_internal": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "ingress_cert_expired": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "ingress_no_cert": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "mesh_off": "Turn on the node mesh on the Network page (a restart is needed) and allow its UDP port between hosts.",
+      "mesh_no_handshake": "Turn on the node mesh on the Network page (a restart is needed) and allow its UDP port between hosts.",
+      "db_tls_off": "Turn on TLS in the database settings. Where optional mode is offered, move to required once clients support it.",
+      "db_tls_optional": "Turn on TLS in the database settings. Where optional mode is offered, move to required once clients support it.",
+      "backup_tls_configured": "Use an https, SFTP or https WebDAV endpoint for this target, then run a backup or a target check.",
+      "backup_plain": "Use an https, SFTP or https WebDAV endpoint for this target, then run a backup or a target check.",
+      "backup_scheme_unknown": "Use an https, SFTP or https WebDAV endpoint for this target, then run a backup or a target check.",
+      "backup_unsealed": "Turn on encrypted dumps for this target. It applies to new database dumps only.",
+      "key_plain": "Wrap the master key with an external key service (see the security docs).",
+      "key_unknown": "Wrap the master key with an external key service (see the security docs).",
+      "agent_offline": "Check the agent on that node.",
+      "agent_cert_problem": "Renew or re-enroll the agent.",
+      "db_external_plain": "Change the TLS mode of the external database.",
+      "backup_seal_unproven": "Run a database backup to this target."
+    }
+  },
+  "reports": {
+    "hint": "Content security policy violations sent by browsers since the control plane started.",
+    "failed": "Could not load browser reports.",
+    "loading": "Loading reports",
+    "empty": "No violations reported.",
+    "directive": "Directive",
+    "blocked": "Blocked source",
+    "count": "Reports"
+  },
+  "supplyCard": {
+    "gates": {
+      "off": {
+        "label": "Report only",
+        "summary": "Scan and record, never hold a release.",
+        "detail": "Every build is scanned and the counts are shown per deploy, but a release always goes live."
+      },
+      "warn": {
+        "label": "Warn",
+        "summary": "Release anyway, flag critical findings.",
+        "detail": "A release with critical vulnerabilities still goes live. The deploy is marked with a warning and the reason."
+      },
+      "block_on_critical": {
+        "label": "Block on critical",
+        "summary": "Keep the previous release serving.",
+        "detail": "A release with a critical vulnerability does not go live. The previous release keeps serving and the deploy records why. If the scanner itself fails, the release is allowed."
+      }
+    },
+    "gateLabel": "Scan gate",
+    "aboutGate": "About {{gate}}",
+    "title": "Supply chain",
+    "aboutScanning": "About vulnerability scanning",
+    "aboutScanningBody": "Each Dockerfile build can record a software bill of materials. When scanning is on, a scanner container checks it for known vulnerabilities before the release goes live.",
+    "description": "Scan the software bill of materials of each deploy for known vulnerabilities, and optionally hold releases with critical ones.",
+    "loading": "Loading supply chain settings",
+    "unavailable": "Supply chain visibility is not available on this control plane.",
+    "onToast": "Vulnerability scanning on.",
+    "offToast": "Scanning turned off.",
+    "updateFailed": "Could not update scanning.",
+    "gateUpdated": "Scan gate updated.",
+    "gateFailed": "Could not update the scan gate.",
+    "armed": "Override armed for the next release.",
+    "armFailed": "Could not arm the override.",
+    "serverOff": "Scanning is switched off on this server. Set <code>APP_SCAN_ENABLED=true</code> and restart the control plane to allow it.",
+    "noAttest": "Builds do not record a software bill of materials yet, so there is nothing to scan. Set <code>APP_BUILD_ATTEST=true</code> and restart the control plane. It applies to Dockerfile builds only.",
+    "scanEach": "Scan each deploy",
+    "aboutCost": "About the scanner cost",
+    "costBody": "Off by default. The first scan pulls the {{scanner}} scanner image ({{image}}, roughly 100 to 250 MB, size not measured) and its vulnerability database, then reuses both. Each scan runs a short-lived container capped at 1 GB of memory, and a deploy waits for it before going live.",
+    "uses": "Uses {{scanner}}, downloaded on the first scan.",
+    "turnOff": "Turn off",
+    "turnOn": "Turn on",
+    "letThrough": "Let the next blocked release through",
+    "aboutOverride": "About the override",
+    "overrideBody": "Applies to one release and expires after an hour. Your reason is recorded in the app timeline.",
+    "armedReason": "Armed: {{reason}}",
+    "reasonPlaceholder": "Why this release may go live",
+    "arm": "Arm override"
+  }
+}

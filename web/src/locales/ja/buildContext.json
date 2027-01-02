@@ -1,4 +1,4 @@
 {
-  "title": "ビルドコンテキストは {{size}} で、{{limit}} を超えています",
-  "hint": "ビルドに不要なパスを .dockerignore に追加してください。大きいもの: {{paths}}"
+  "title": "Build context is {{size}}, over {{limit}}",
+  "hint": "Add paths the build does not need to .dockerignore. Largest: {{paths}}"
 }

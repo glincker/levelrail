@@ -1,8 +1,8 @@
 {
-  "title": "ルーターのポート",
-  "on": "ルーターはポート {{ports}} を {{ip}} に転送しています。",
-  "off": "ポート {{ports}} を {{ip}} に転送するようルーターに依頼します。サーバーはインターネットから到達可能になります。",
-  "manual": "または、ルーターの設定({{gateway}})で TCP ポート {{ports}} を {{ip}} に転送してください。",
-  "open": "ポートを開く",
-  "close": "ポートを閉じる"
+  "title": "Router ports",
+  "on": "The router forwards ports {{ports}} to {{ip}}.",
+  "off": "Ask the router to forward ports {{ports}} to {{ip}}. This makes the server reachable from the internet.",
+  "manual": "Or forward TCP ports {{ports}} to {{ip}} in your router's settings ({{gateway}}).",
+  "open": "Open ports",
+  "close": "Close ports"
 }

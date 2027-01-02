@@ -14,8 +14,6 @@
   "outputTitle": "Last output of {{name}}",
   "loading": "Loading",
   "outputFailedHint": "Close this and try again.",
-  "failures_one": "{{count}} failure since the last good start.",
-  "failures_other": "{{count}} failures since the last good start.",
   "nextRetry": "Next retry: {{time}}",
   "lastError": "Last error: {{error}}",
   "capturedAt": "Kept at: {{time}}",
@@ -25,8 +23,10 @@
   "keyChecking": "Checking which plugins this key signs",
   "keyCheckFailed": "Could not check which plugins this key signs. Close this and try again.",
   "keyUnused": "No installed plugin is signed by this key.",
-  "keyStops_one": "This plugin stops running: {{names}}",
-  "keyStops_other": "These {{count}} plugins stop running: {{names}}",
   "outputHidden": "Output is hidden because this plugin had received a credential.",
-  "exitCode": "Exit code: {{code}}"
+  "exitCode": "Exit code: {{code}}",
+  "failures_one": "{{count}} failure since the last good start.",
+  "failures_other": "{{count}} failures since the last good start.",
+  "keyStops_one": "This plugin stops running: {{names}}",
+  "keyStops_other": "These {{count}} plugins stop running: {{names}}"
 }

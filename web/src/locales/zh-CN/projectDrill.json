@@ -1,109 +1,108 @@
 {
-  "title": "恢复演练",
-  "run": "运行恢复演练",
-  "never": "尚未运行过演练。",
-  "nothing": "暂无可验证内容：此项目没有可从备份恢复的资源。",
-  "limits": "应用逐个测试，而非一起测试。不包括 DNS、证书和外部服务。不会触碰正在运行的项目。",
-  "unknown": "尚不清楚",
-  "steps": "演练步骤",
-  "history": "历次演练",
-  "historyRow": "{{when}}：{{status}}，已验证 {{proven}}，失败 {{failed}}，未验证 {{notProven}}",
-  "copy": "复制报告",
-  "copied": "已复制",
+  "title": "Recovery drill",
+  "run": "Run a recovery drill",
+  "never": "No drill has run yet.",
+  "nothing": "Nothing to prove yet: this project has nothing that can be brought back from a backup.",
+  "limits": "Apps are tested one after another, not together. DNS, certificates and outside services are not part of it. The live project is not touched.",
+  "unknown": "not known yet",
+  "steps": "Drill steps",
+  "history": "Earlier drills",
+  "historyRow": "{{when}}: {{status}}, {{proven}} proven, {{failed}} failed, {{notProven}} not proven",
+  "copy": "Copy report",
+  "copied": "Copied",
   "status": {
-    "running": "进行中",
-    "passed": "通过",
-    "failed": "失败",
-    "cancelled": "已取消",
-    "interrupted": "已中断"
+    "running": "running",
+    "passed": "passed",
+    "failed": "failed",
+    "cancelled": "cancelled",
+    "interrupted": "interrupted"
   },
   "itemState": {
-    "waiting": "等待中",
-    "running": "进行中",
-    "proven": "已验证",
-    "failed": "失败",
-    "not_proven": "未验证"
+    "waiting": "waiting",
+    "running": "running",
+    "proven": "proven",
+    "failed": "failed",
+    "not_proven": "not proven"
   },
   "kind": {
-    "app": "应用",
-    "database": "数据库",
-    "volume": "存储卷"
+    "app": "app",
+    "database": "database",
+    "volume": "volume"
   },
   "reason": {
-    "unknown": "未给出原因",
-    "no_backup": "没有备份",
-    "backup_target_not_drillable": "备份目标无法测试",
-    "no_health_check": "没有健康检查",
-    "external_database": "外部数据库",
-    "other_server": "运行在其他服务器上",
-    "no_access": "您无权运行",
-    "engine_unsupported": "不支持该引擎",
-    "nothing_to_restore": "没有可恢复内容",
-    "rehearsal_unavailable": "无法在此服务器上试启动该应用",
-    "low_disk": "可用磁盘空间不足",
-    "busy": "另一次演练正在占用服务器",
-    "restore_failed": "无法恢复备份",
-    "unhealthy": "已启动，但未进入健康状态",
-    "run_error": "演练出错",
-    "timed_out": "耗时过长",
-    "cancelled": "已取消",
-    "interrupted": "因重启而中断"
+    "unknown": "reason not given",
+    "no_backup": "no backup",
+    "backup_target_not_drillable": "backup target cannot be tested",
+    "no_health_check": "no health check",
+    "external_database": "external database",
+    "other_server": "runs on another server",
+    "no_access": "you may not run this",
+    "engine_unsupported": "engine not supported",
+    "nothing_to_restore": "nothing to restore",
+    "rehearsal_unavailable": "the app cannot be test started on this server",
+    "low_disk": "not enough free disk space",
+    "busy": "another drill was using the server",
+    "restore_failed": "the backup could not be restored",
+    "unhealthy": "started but did not become healthy",
+    "run_error": "the drill hit an error",
+    "timed_out": "took too long",
+    "cancelled": "cancelled",
+    "interrupted": "interrupted by a restart"
   },
-  "hours_one": "{{count}} 小时",
-  "hours_other": "{{count}} 小时",
   "sentence": {
-    "running": "演练进行中：已完成 {{done}}/{{total}}。",
-    "back": "{{total}} 项中 {{back}} 项在 {{time}} 内恢复（逐项测量）。",
-    "backUnknownTime": "{{total}} 项中 {{back}} 项已恢复，耗时尚不清楚。",
-    "age": "最新数据将是 {{age}} 之前的。",
-    "ageUnknown": "数据时效尚不清楚。",
-    "cancelled": "上次演练在恢复 {{back}}/{{total}} 后被取消。",
-    "interrupted": "上次演练在恢复 {{back}}/{{total}} 后被中断。",
-    "failed": "失败：{{names}}。",
-    "notProven": "未验证：{{names}}。",
-    "allProven": "没有未验证的项目。",
-    "hidden": "您看不到的项目：{{count}}。"
+    "running": "Drill running: {{done}} of {{total}} done.",
+    "back": "{{back}} of {{total}} came back in {{time}}, measured one after another.",
+    "backUnknownTime": "{{back}} of {{total}} came back, time not known yet.",
+    "age": "Newest data would be {{age}} old.",
+    "ageUnknown": "Data age not known yet.",
+    "cancelled": "The last drill was cancelled after {{back}} of {{total}} came back.",
+    "interrupted": "The last drill was interrupted after {{back}} of {{total}} came back.",
+    "failed": "Failed: {{names}}.",
+    "notProven": "Not proven: {{names}}.",
+    "allProven": "Nothing was left unproven.",
+    "hidden": "Items you cannot see: {{count}}."
   },
   "report": {
-    "title": "恢复演练：{{project}}",
-    "restore": "恢复 {{time}}",
-    "start": "启动 {{time}}",
-    "backup": "备份时间 {{at}}"
+    "title": "Recovery drill: {{project}}",
+    "restore": "restore {{time}}",
+    "start": "start {{time}}",
+    "backup": "backup from {{at}}"
   },
   "plan": {
-    "title": "恢复演练计划",
-    "subtitle": "哪些会被验证，哪些无法验证。",
-    "cost": "所需磁盘：{{disk}}。大致耗时：{{time}}。",
+    "title": "Recovery drill plan",
+    "subtitle": "What will be proven, and what cannot be.",
+    "cost": "Disk needed: {{disk}}. Rough time: {{time}}.",
     "method": {
-      "rehearsal": "通过从最新备份启动隔离副本来验证。",
-      "backup_drill": "通过备份演练验证。"
+      "rehearsal": "Proven by booting a sealed copy from the newest backup.",
+      "backup_drill": "Proven by a backup drill."
     },
-    "notProven": "未验证：{{reason}}",
-    "start": "开始演练",
-    "cancel": "关闭"
+    "notProven": "Not proven: {{reason}}",
+    "start": "Start drill",
+    "cancel": "Close"
   },
   "blocked": {
-    "nothing_to_prove": "尚无可验证项。请先设置备份或健康检查。",
-    "drill_running": "此项目已有演练在进行。",
-    "drill_running_elsewhere": "此服务器上正在运行其他演练。",
-    "no_access": "您无权运行此演练的所有项目。请让管理员启动。"
+    "nothing_to_prove": "Nothing can be proven yet. Set up a backup or a health check first.",
+    "drill_running": "A drill is already running for this project.",
+    "drill_running_elsewhere": "Another drill is running on this server.",
+    "no_access": "You may not run every item of this drill. Ask an administrator to start it."
   },
   "schedule": {
-    "label": "重复",
-    "off": "关闭",
-    "7d": "每 7 天",
-    "30d": "每 30 天",
-    "next": "下次运行：{{when}}",
-    "stopped": "上次计划运行：{{reason}}"
+    "label": "Repeat",
+    "off": "Off",
+    "7d": "Every 7 days",
+    "30d": "Every 30 days",
+    "next": "Next run: {{when}}",
+    "stopped": "Last scheduled run: {{reason}}"
   },
   "cancel": {
-    "button": "取消演练",
-    "title": "要取消此次演练吗？",
-    "body": "将在当前项目进行中或完成后停止。未执行的项目记为未验证。",
-    "keep": "继续运行"
+    "button": "Cancel drill",
+    "title": "Cancel this drill?",
+    "body": "It stops after or during the current item. What was not reached counts as not proven.",
+    "keep": "Keep running"
   },
   "fix": {
-    "healthCheck": "为 {{name}} 添加健康检查",
-    "backup": "为 {{name}} 设置备份"
-  }
+    "healthCheck": "Add a health check to {{name}}",
+    "backup": "Set up a backup for {{name}}"
+  },
+  "hours_other": "{{count}} hours"
 }

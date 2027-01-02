@@ -1,0 +1,6 @@
+{
+  "title": "Required checks",
+  "loading": "Loading checks...",
+  "empty": "No pipeline reports a pull request status yet.",
+  "hint": "Mark these as required in branch protection so a pull request waits for CI."
+}

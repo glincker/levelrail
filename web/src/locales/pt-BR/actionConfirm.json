@@ -1,25 +1,25 @@
 {
-  "title": "Confirmar ação",
-  "description": "Este link veio de uma notificação. Nada acontece até você confirmar.",
-  "loading": "Verificando o link",
-  "invalid": "Este link não é válido.",
-  "expired": "Este link expirou. Abra o app para agir sobre ele.",
-  "used": "Este link já foi usado.",
-  "off": "Links de ação estão desativados nesta instalação.",
+  "title": "Confirm action",
+  "description": "This link came from a notification. Nothing happens until you confirm.",
+  "loading": "Checking the link",
+  "invalid": "This link is not valid.",
+  "expired": "This link has expired. Open the app to act on it.",
+  "used": "This link was already used.",
+  "off": "Action links are turned off on this install.",
   "rollback": {
-    "heading": "Fazer rollback de {{app}}",
-    "summary": "Fazer redeploy da release anterior {{image}} de {{app}} após o deploy com falha {{deploy}}.",
-    "noTarget": "Não há release anterior para fazer rollback.",
-    "confirm": "Fazer rollback",
-    "done": "Rollback iniciado."
+    "heading": "Roll back {{app}}",
+    "summary": "Redeploy the earlier release {{image}} for {{app}} after the failed deploy {{deploy}}.",
+    "noTarget": "There is no earlier release to roll back to.",
+    "confirm": "Roll back",
+    "done": "Rollback started."
   },
   "mute": {
-    "heading": "Silenciar um alerta de {{app}}",
-    "summary": "Silenciar a regra de alerta {{rule}} em {{app}} por 1 hora.",
-    "reason": "Silenciado a partir de um link de notificação",
-    "confirm": "Silenciar por 1 hora",
-    "done": "Alerta silenciado por 1 hora."
+    "heading": "Mute an alert for {{app}}",
+    "summary": "Silence alert rule {{rule}} on {{app}} for 1 hour.",
+    "reason": "Muted from a notification link",
+    "confirm": "Mute for 1 hour",
+    "done": "Alert muted for 1 hour."
   },
-  "cancel": "Abrir o app",
-  "failed": "A ação falhou: {{message}}"
+  "cancel": "Open the app instead",
+  "failed": "The action failed: {{message}}"
 }

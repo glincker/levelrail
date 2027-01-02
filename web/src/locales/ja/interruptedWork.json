@@ -1,55 +1,55 @@
 {
   "panel": {
-    "title": "再起動で中断された作業",
-    "description": "これらのアプリは、続け方を決めるまで停止したままです。自動で開始または削除されたものはありません。",
-    "decide": "できることを見る",
-    "decideFor": "{{app}} でできることを見る",
-    "notRead": "再起動で中断された移動と復元を一覧にできませんでした。"
+    "title": "Work a restart cut off",
+    "description": "These apps are stopped until you decide how to go on. Nothing was started or deleted by itself.",
+    "decide": "See what can be done",
+    "decideFor": "See what can be done for {{app}}",
+    "notRead": "Moves and restores that a restart cut off could not be listed."
   },
   "happened": {
-    "move": "再起動により、{{app}} の {{to}} への移動が{{step}}中断されました。{{app}} は停止しています。",
-    "restore": "再起動により、{{app}} のボリューム {{volume}} の復元が中断されました。{{app}} は停止しています。"
+    "move": "A restart cut off the move of {{app}} to {{to}} {{step}}. {{app}} is stopped.",
+    "restore": "A restart cut off the restore of volume {{volume}} of {{app}}. {{app}} is stopped."
   },
   "step": {
-    "copy": "ボリューム {{volume}} のコピー中に",
-    "stop": "アプリの停止中に",
-    "copied": "全ボリュームのコピー後に",
-    "other": "完了前に"
+    "copy": "while it copied the volume {{volume}}",
+    "stop": "while the app was being stopped",
+    "copied": "after every volume was copied",
+    "other": "before it was done"
   },
   "state": {
-    "source_complete": "{{from}} のファイルはすべて揃っています。",
-    "target_complete": "{{to}} のファイルはすべて揃っていて、アプリはすでにそこに配置されています。",
-    "placed_anew": "その後、別のサーバーに配置されました。開始する前に、そこにどのファイルがあるか確認してください。",
-    "to_check": "開くと、以前のファイルの場所を確認できます。",
-    "copy_complete": "ボリュームは途中までしか入っていない可能性があります。復元前のファイルは {{copy}} にすべて揃っています。",
-    "untouched": "変更の前に中断されたため、ファイルは以前のままです。",
-    "restored_later": "このボリュームは後の復元に成功しているため、ファイルは揃っています。",
-    "copy_unverified": "ボリュームは途中までしか入っていない可能性があります。以前のファイルのコピーが {{copies}} にあるかもしれませんが、完全である証拠がないため、手動で確認してください。",
-    "no_copy": "ボリュームは途中までしか入っていない可能性があり、以前のファイルのコピーは見つかりませんでした。",
-    "volume_gone": "このボリュームはもうアプリの一部ではありません。",
-    "not_checked": "{{from}} が応答しないため、ファイルを確認できませんでした。ファイルがないという意味ではありません。"
+    "source_complete": "Its files on {{from}} are complete.",
+    "target_complete": "Its files on {{to}} are complete, and it is already placed there.",
+    "placed_anew": "It was placed on another server since. Check there which files it has before you start it.",
+    "to_check": "Open it to see where the earlier files are.",
+    "copy_complete": "The volume may be half filled. The files from before the restore are complete on {{copy}}.",
+    "untouched": "It was cut off before it changed anything, so the files are as they were before.",
+    "restored_later": "A later restore of this volume succeeded, so the files are complete.",
+    "copy_unverified": "The volume may be half filled. A copy of the earlier files may be on {{copies}}, but nothing proves that it is complete, so look at it by hand.",
+    "no_copy": "The volume may be half filled and no copy of the earlier files was found.",
+    "volume_gone": "The volume is no longer part of the app.",
+    "not_checked": "The files could not be looked at because {{from}} did not answer. That does not mean that files are missing."
   },
-  "wasStopped": "その前からすでに停止していました。",
+  "wasStopped": "It was already stopped before that.",
   "action": {
-    "start": "{{app}} を今のファイルのまま開始する",
-    "finish": "{{to}} への移動を完了する。すべてのボリュームを最初からコピーし直します。",
-    "put_back": "以前のファイルをボリューム {{volume}} に戻し、{{app}} を開始する。コピーは残ります。",
-    "again": "ボリューム {{volume}} の復元をやり直し、{{app}} を開始する"
+    "start": "Start {{app}} with the files it has now",
+    "finish": "Finish the move to {{to}}. Every volume is copied again from the start.",
+    "put_back": "Put the previous files back on volume {{volume}}, then start {{app}}. The copy is kept.",
+    "again": "Run the restore of volume {{volume}} again, then start {{app}}"
   },
   "dialog": {
-    "title": "中断された作業を完了または元に戻す",
-    "busy": "このアプリの移動または復元が実行中です。終わるまでお待ちください。",
-    "nothing": "このアプリで決めることはもうありません。",
-    "noAction": "今ここからできることはありません。",
-    "risk": "その後、ファイルが足りない可能性があります。",
-    "leaveStopped": "アプリを停止したままにする",
-    "readAgain": "もう一度確認",
-    "close": "閉じる",
-    "confirm": "実行"
+    "title": "Finish or undo what was cut off",
+    "busy": "A move or restore of this app is running. Wait until it ends.",
+    "nothing": "Nothing of this app waits for a decision anymore.",
+    "noAction": "Nothing can be done from here right now.",
+    "risk": "Files may be missing afterwards.",
+    "leaveStopped": "Leave the app stopped",
+    "readAgain": "Look again",
+    "close": "Close",
+    "confirm": "Do it"
   },
   "run": {
-    "running": "実行中です。このウィンドウは閉じてもかまいません。",
-    "done": "完了しました。",
-    "failed": "うまくいきませんでした。"
+    "running": "Working on it. You can close this window.",
+    "done": "Done.",
+    "failed": "This did not work."
   }
 }

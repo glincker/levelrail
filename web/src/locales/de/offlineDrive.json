@@ -1,11 +1,11 @@
 {
-  "title": "Backup-Laufwerk",
-  "unset": "Kein Ordner festgelegt. Hänge ein USB-Laufwerk ein und lege den Backup-Laufwerksordner in den Einstellungen fest.",
-  "ready": "Laufwerk ist da, {{count}} Backups.",
-  "unapproved": "Ein Laufwerk ist da, aber noch nicht freigegeben.",
-  "absent": "Kein Laufwerk eingehängt.",
-  "lastSeen": "Zuletzt gesehen {{when}}",
-  "sync": "Jetzt kopieren",
-  "requested": "Kopie angefordert",
-  "approve": "Dieses Laufwerk verwenden"
+  "title": "Backup drive",
+  "unset": "No folder is set. Mount a USB drive and set the backup drive folder in settings.",
+  "ready": "Drive is there with {{count}} backups.",
+  "unapproved": "A drive is there but not approved yet.",
+  "absent": "No drive is mounted.",
+  "lastSeen": "Last seen {{when}}",
+  "sync": "Copy now",
+  "requested": "Copy requested",
+  "approve": "Use this drive"
 }

@@ -1,134 +1,134 @@
 {
   "title": "Hetzner",
-  "description": "Hetzner Cloud プロジェクトを接続すると、サーバー、ファイアウォール、ボリューム、IP を確認し、先にプランを見てから変更できます。",
-  "rootOnly": "このハブを使えるのはオーナーだけです。",
-  "unavailableTitle": "このサーバーでは Hetzner が設定されていません",
-  "unavailableBody": "Hetzner ハブがここで設定されていないため、接続するものがありません。",
-  "error": "Hetzner を読み込めませんでした",
-  "checked": "{{when}}に確認",
-  "recheck": "再確認",
-  "rechecking": "確認中",
-  "limited": "このトークンでは読み取れません: {{kinds}}。",
-  "kinds": "リソースの種類",
+  "description": "Connect a Hetzner Cloud project to see its servers, firewalls, volumes and IPs, and change them with a plan shown first.",
+  "rootOnly": "Only the owner can use this hub.",
+  "unavailableTitle": "Hetzner is not set up on this server",
+  "unavailableBody": "The Hetzner hub is not configured here, so there is nothing to connect.",
+  "error": "Hetzner could not be loaded",
+  "checked": "Checked {{when}}",
+  "recheck": "Recheck",
+  "rechecking": "Checking",
+  "limited": "This token cannot read: {{kinds}}.",
+  "kinds": "Resource kinds",
   "status": {
-    "active": "有効",
-    "limited": "制限あり",
-    "invalid": "無効",
-    "notConnected": "未接続"
+    "active": "Active",
+    "limited": "Limited",
+    "invalid": "Invalid",
+    "notConnected": "Not connected"
   },
   "disconnect": {
-    "action": "切断",
-    "title": "Hetzner を切断",
-    "body": "保存されたトークンを削除します。Hetzner 上のサーバーとファイアウォールには触れません。",
-    "confirm": "切断"
+    "action": "Disconnect",
+    "title": "Disconnect Hetzner",
+    "body": "The stored token is removed. Your servers and firewalls at Hetzner are not touched.",
+    "confirm": "Disconnect"
   },
   "connect": {
-    "tokenLabel": "API トークン",
-    "tokenPlaceholder": "プロジェクトの API トークンを貼り付け",
-    "submit": "接続",
-    "connecting": "接続中",
-    "scopeHint": "閲覧には {{scope}} 権限で足ります。変更には読み書き権限が必要です。",
-    "createToken": "トークンを作成",
-    "narrowerConfirm": "それでも置き換える"
+    "tokenLabel": "API token",
+    "tokenPlaceholder": "Paste a project API token",
+    "submit": "Connect",
+    "connecting": "Connecting",
+    "scopeHint": "The {{scope}} permission is enough to browse. Writes need Read and Write.",
+    "createToken": "Create a token",
+    "narrowerConfirm": "Replace anyway"
   },
   "kind": {
-    "servers": "サーバー",
-    "firewalls": "ファイアウォール",
-    "volumes": "ボリューム",
-    "floating_ips": "フローティング IP",
-    "primary_ips": "プライマリ IP"
+    "servers": "Servers",
+    "firewalls": "Firewalls",
+    "volumes": "Volumes",
+    "floating_ips": "Floating IPs",
+    "primary_ips": "Primary IPs"
   },
   "col": {
-    "name": "名前",
-    "status": "状態",
-    "location": "ロケーション",
-    "details": "詳細",
-    "labels": "ラベル",
-    "created": "作成"
+    "name": "Name",
+    "status": "Status",
+    "location": "Location",
+    "details": "Details",
+    "labels": "Labels",
+    "created": "Created"
   },
   "attr": {
-    "server_type": "タイプ",
+    "server_type": "Type",
     "ipv4": "IPv4",
     "ipv6": "IPv6",
-    "image": "イメージ",
-    "private_ip": "プライベート IP",
-    "volumes": "ボリューム",
-    "firewalls": "ファイアウォール",
-    "rules_in": "受信ルール",
-    "rules_out": "送信ルール",
-    "applied_to": "適用先",
-    "size_gb": "サイズ (GB)",
-    "server_id": "サーバー",
+    "image": "Image",
+    "private_ip": "Private IP",
+    "volumes": "Volumes",
+    "firewalls": "Firewalls",
+    "rules_in": "In rules",
+    "rules_out": "Out rules",
+    "applied_to": "Applied to",
+    "size_gb": "Size (GB)",
+    "server_id": "Server",
     "ip": "IP",
-    "type": "タイプ",
-    "assignee_type": "割り当て先"
+    "type": "Type",
+    "assignee_type": "Assigned to"
   },
   "inventory": {
-    "empty": "まだ何もありません。",
-    "error": "この一覧を読み込めませんでした"
+    "empty": "Nothing here yet.",
+    "error": "This list could not be loaded"
   },
   "server": {
-    "description": "変更は必ず先にプランを表示します。適用するまで何も起きません。",
-    "actions": "サーバー操作"
+    "description": "Every change shows its plan first. Nothing happens until you apply it.",
+    "actions": "Server actions"
   },
   "verb": {
-    "poweron": "電源オン",
-    "reboot": "再起動",
-    "shutdown": "シャットダウン",
-    "delete": "削除"
+    "poweron": "Power on",
+    "reboot": "Reboot",
+    "shutdown": "Shut down",
+    "delete": "Delete"
   },
   "expect": {
-    "poweron": "実行中",
-    "reboot": "再起動中",
-    "shutdown": "停止"
+    "poweron": "running",
+    "reboot": "restarting",
+    "shutdown": "off"
   },
   "labels": {
-    "title": "ラベル (1 行に key=value)",
+    "title": "Labels (one key=value per line)",
     "placeholder": "env=prod",
-    "invalid": "各行に等号の前のキーが必要です。",
-    "preview": "ラベルをプレビュー",
-    "apply": "ラベルを適用"
+    "invalid": "Every line needs a key before the equals sign.",
+    "preview": "Preview labels",
+    "apply": "Apply labels"
   },
   "plan": {
-    "title": "プラン",
-    "checking": "Hetzner で変更を確認中",
-    "critical": "重大",
-    "stepUp": "この変更は実行前に再確認が必要です。",
-    "stepUpReason": "この変更は再確認が必要です: {{reason}}。",
-    "typeName": "確認のため {{name}} を入力",
-    "cancel": "キャンセル",
-    "applying": "適用中",
-    "done": "完了",
-    "started": "開始しました。進捗は下に表示されます。",
-    "saved": "保存しました。",
-    "action": "操作",
-    "server": "サーバー",
-    "deleted": "削除",
-    "gone": "なし",
-    "removed": "削除",
-    "added": "追加",
-    "noChange": "変更はありません。",
-    "rulesDiff": "ルールの変更"
+    "title": "Plan",
+    "checking": "Checking the change with Hetzner",
+    "critical": "Critical",
+    "stepUp": "This change needs a fresh confirmation before it runs.",
+    "stepUpReason": "This change needs a fresh confirmation: {{reason}}.",
+    "typeName": "Type {{name}} to confirm",
+    "cancel": "Cancel",
+    "applying": "Applying",
+    "done": "Done",
+    "started": "Started. Hetzner reports progress below.",
+    "saved": "Saved.",
+    "action": "Action",
+    "server": "Server",
+    "deleted": "deleted",
+    "gone": "gone",
+    "removed": "removed",
+    "added": "added",
+    "noChange": "Nothing would change.",
+    "rulesDiff": "Rule changes"
   },
   "progress": {
-    "label": "操作の進捗",
-    "running": "実行中",
-    "success": "完了",
-    "error": "失敗"
+    "label": "Action progress",
+    "running": "Running",
+    "success": "Done",
+    "error": "Failed"
   },
   "firewall": {
-    "description": "ルールを削除すると変更を確認できます。適用の前にプランを表示します。",
-    "empty": "このファイアウォールにルールはありません。",
-    "rules": "ファイアウォールルール",
-    "remove": "削除",
-    "keep": "残す",
-    "pending": "削除するルール: {{count}}",
-    "preview": "変更をプレビュー",
-    "apply": "ルールを適用"
+    "description": "Remove rules to preview the change. The plan is shown before anything is applied.",
+    "empty": "This firewall has no rules.",
+    "rules": "Firewall rules",
+    "remove": "Remove",
+    "keep": "Keep",
+    "pending": "Rules to remove: {{count}}",
+    "preview": "Preview change",
+    "apply": "Apply rules"
   },
   "rules": {
-    "in": "受信",
-    "out": "送信",
-    "anyone": "全員"
+    "in": "in",
+    "out": "out",
+    "anyone": "anyone"
   }
 }

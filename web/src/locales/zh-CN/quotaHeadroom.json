@@ -1,15 +1,15 @@
 {
-  "room": "还可再加 {{count}} 个",
-  "memory": "剩余 {{amount}} MB",
-  "cpu": "剩余 {{amount}} 核",
-  "none": "已无余量",
-  "loading": "正在加载配额",
-  "error": "无法加载配额",
-  "retry": "重试",
-  "largestFirst": "按预留内存从大到小",
+  "room": "Room for {{count}} more",
+  "memory": "{{amount}} MB free",
+  "cpu": "{{amount}} cores free",
+  "none": "No room left",
+  "loading": "Loading quotas",
+  "error": "Quotas could not be loaded",
+  "retry": "Retry",
+  "largestFirst": "Largest reserved memory first",
   "reached": {
-    "explain": "配额限制此范围可预留的资源。请释放部分资源或提高上限。",
-    "teamLink": "打开团队配额",
-    "projectLink": "打开项目配额"
+    "explain": "A quota limits what this scope can reserve. Free some or raise the limit.",
+    "teamLink": "Open team quotas",
+    "projectLink": "Open project quotas"
   }
 }

@@ -1,11 +1,11 @@
 {
-  "button": "Ejecutar ahora",
-  "label": "Ejecutar {{name}} ahora",
-  "open": "Abrir página",
-  "openLabel": "Abrir la página de {{name}}",
-  "done": "Hecho",
-  "restartTitle": "¿Reiniciar {{name}} ahora?",
-  "restartBody": "La app se reinicia y puede no estar disponible por un momento.",
-  "stopTitle": "¿Detener {{name}} ahora?",
-  "stopBody": "La app queda detenida hasta que se inicie de nuevo."
+  "button": "Run now",
+  "label": "Run {{name}} now",
+  "open": "Open page",
+  "openLabel": "Open the page of {{name}}",
+  "done": "Done",
+  "restartTitle": "Restart {{name}} now?",
+  "restartBody": "The app restarts and may be briefly unavailable.",
+  "stopTitle": "Stop {{name}} now?",
+  "stopBody": "The app stays stopped until it is started again."
 }

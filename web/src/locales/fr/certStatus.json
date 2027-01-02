@@ -1,14 +1,14 @@
 {
-  "healthy": "Sain",
-  "expiringSoon": "Expire bientôt",
-  "expired": "Expiré",
-  "renewalStalled": "Renouvellement bloqué",
-  "stalledHint": "Le renouvellement semble bloqué : ce certificat a expiré ou approche de son expiration depuis des heures sans être renouvelé. Vérifiez que le domaine pointe vers ce serveur et que les ports 80 et 443 sont accessibles, puis consultez les journaux de l'ingress.",
-  "stalledHintCa": "{{hint}} L'autorité de certification a répondu : {{reason}}",
-  "expiredToday": "expiré aujourd'hui",
-  "expiresToday": "expire aujourd'hui",
-  "expiredAgo_one": "expiré depuis {{count}} jour",
-  "expiredAgo_other": "expiré depuis {{count}} jours",
-  "expiresIn_one": "expire dans {{count}} jour",
-  "expiresIn_other": "expire dans {{count}} jours"
+  "healthy": "Healthy",
+  "expiringSoon": "Expiring soon",
+  "expired": "Expired",
+  "renewalStalled": "Renewal stalled",
+  "stalledHint": "Renewal appears stalled: this certificate is expired, or has been expiring with no renewal for hours. Check that the domain resolves to this server and that ports 80 and 443 are reachable, then look at the ingress logs.",
+  "stalledHintCa": "{{hint}} The certificate authority said: {{reason}}",
+  "expiredToday": "expired today",
+  "expiresToday": "expires today",
+  "expiredAgo_one": "expired {{count}} day ago",
+  "expiredAgo_other": "expired {{count}} days ago",
+  "expiresIn_one": "expires in {{count}} day",
+  "expiresIn_other": "expires in {{count}} days"
 }

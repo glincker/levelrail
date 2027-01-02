@@ -1,9 +1,9 @@
 {
-  "label": "Buscar en los registros de despliegue",
-  "placeholder": "Buscar en todos los registros de despliegue",
-  "search": "Buscar",
-  "none": "Sin coincidencias en {{count}} despliegues.",
-  "found": "{{count}} líneas coincidentes.",
-  "truncated": "Los resultados se han recortado.",
-  "loadError": "No se pudo buscar en los registros de despliegue."
+  "label": "Search deploy logs",
+  "placeholder": "Search all deploy logs",
+  "search": "Search",
+  "none": "No match in {{count}} deploys.",
+  "found": "{{count}} matching lines.",
+  "truncated": "Results were cut short.",
+  "loadError": "Deploy logs could not be searched."
 }

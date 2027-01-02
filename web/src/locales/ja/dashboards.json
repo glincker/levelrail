@@ -1,34 +1,34 @@
 {
   "common": {
-    "cancel": "キャンセル"
+    "cancel": "Cancel"
   },
   "grid": {
-    "label": "ダッシュボードのウィジェット",
-    "controls": "{{title}} の操作",
-    "moveEarlier": "{{title}} を前へ移動",
-    "moveLater": "{{title}} を後ろへ移動",
-    "size": "{{title}} のサイズを {{size}} にする",
-    "remove": "{{title}} を削除"
+    "label": "Dashboard widgets",
+    "controls": "Controls for {{title}}",
+    "moveEarlier": "Move {{title}} earlier",
+    "moveLater": "Move {{title}} later",
+    "size": "Make {{title}} size {{size}}",
+    "remove": "Remove {{title}}"
   },
   "widget": {
     "type": {
-      "metric_chart": "メトリクスチャート",
-      "request_percentiles": "リクエストのレイテンシ",
-      "error_rate": "エラー率",
-      "log_tail": "ログテール",
-      "deploy_timeline": "デプロイのタイムライン",
-      "resource_counts": "リソース数",
-      "cost": "タグ別のコスト",
-      "alert_status": "アラートのステータス",
-      "node_capacity": "ノードの容量",
-      "link": "リンク",
-      "fleet_health": "フリートの状態",
-      "fleet_traffic": "フリートのトラフィック",
-      "top_apps": "上位のアプリ",
-      "deploy_activity": "デプロイのアクティビティ",
-      "fleet_capacity": "フリートの容量",
-      "fleet_map": "フリートマップ",
-      "attention": "要対応",
+      "metric_chart": "Metric chart",
+      "request_percentiles": "Request latency",
+      "error_rate": "Error rate",
+      "log_tail": "Log tail",
+      "deploy_timeline": "Deploy timeline",
+      "resource_counts": "Resource counts",
+      "cost": "Cost by tag",
+      "alert_status": "Alert status",
+      "node_capacity": "Node capacity",
+      "link": "Link",
+      "fleet_health": "Fleet health",
+      "fleet_traffic": "Fleet traffic",
+      "top_apps": "Top apps",
+      "deploy_activity": "Deploy activity",
+      "fleet_capacity": "Fleet capacity",
+      "fleet_map": "Fleet map",
+      "attention": "Needs attention",
       "cluster_health": "Cluster health",
       "cluster_nodes": "Cluster nodes",
       "cluster_workloads": "Workloads by state",
@@ -38,109 +38,109 @@
       "security_summary": "Security posture",
       "slo_summary": "Uptime and SLO",
       "cloud_summary": "Cloud accounts",
-      "security_findings": "重大度別の検出",
-      "certs_expiring": "期限が近い証明書",
-      "backup_runs": "最近のバックアップ実行",
-      "cloud_resources": "クラウドリソース",
-      "saved_query": "保存済みクエリのグラフ",
-      "quiet_apps": "静かなアプリ",
-      "up_next": "次の予定"
+      "security_findings": "Findings by severity",
+      "certs_expiring": "Expiring certificates",
+      "backup_runs": "Recent backup runs",
+      "cloud_resources": "Cloud resources",
+      "saved_query": "Saved query chart",
+      "quiet_apps": "Quiet apps",
+      "up_next": "Up next"
     },
-    "noTraffic": "直近のウィンドウにリクエストはありません。",
-    "p95": "p95レイテンシ",
-    "reqPerSec": "1秒あたりのリクエスト数",
-    "errorShare": "リクエストに占める4xxと5xxの割合",
-    "noLogs": "この範囲にログ行はありません。",
-    "noDeploys": "最近のデプロイはありません。",
+    "noTraffic": "No requests in the last window.",
+    "p95": "p95 latency",
+    "reqPerSec": "requests per second",
+    "errorShare": "4xx and 5xx share of requests",
+    "noLogs": "No log lines in this range.",
+    "noDeploys": "No recent deploys.",
     "count": {
-      "app": "アプリ",
-      "database": "データベース",
-      "node": "ノード",
-      "domain": "ドメイン"
+      "app": "Apps",
+      "database": "Databases",
+      "node": "Nodes",
+      "domain": "Domains"
     },
-    "noCost": "コストデータはまだありません。タグ別の支出を表示するには、使用量とコストで料金を設定してください。",
-    "scopedCost": "選択したスコープの今月の支出",
-    "untagged": "タグなし",
-    "rulesEnabled": "件のアラートルールが有効",
-    "noRules": "このアプリにはアラートルールがまだありません。",
-    "unknown": "不明",
+    "noCost": "No cost data yet. Set prices in Usage and cost to see spend by tag.",
+    "scopedCost": "Spend this month in the selected scope",
+    "untagged": "Untagged",
+    "rulesEnabled": "alert rules enabled",
+    "noRules": "This app has no alert rules yet.",
+    "unknown": "Unknown",
     "capacity": {
-      "disk": "ディスク使用量",
-      "memory": "メモリ使用量"
+      "disk": "Disk used",
+      "memory": "Memory used"
     }
   },
   "metric": {
     "cpu_percent": "CPU",
-    "memory_usage_bytes": "メモリ",
-    "network_rx_bytes": "ネットワーク受信",
-    "network_tx_bytes": "ネットワーク送信",
-    "disk_read_bytes": "ディスク読み取り",
-    "disk_write_bytes": "ディスク書き込み",
-    "disk_used_bytes": "ディスク使用量",
-    "container_restart_count": "再起動"
+    "memory_usage_bytes": "Memory",
+    "network_rx_bytes": "Network in",
+    "network_tx_bytes": "Network out",
+    "disk_read_bytes": "Disk read",
+    "disk_write_bytes": "Disk write",
+    "disk_used_bytes": "Disk used",
+    "container_restart_count": "Restarts"
   },
   "kind": {
-    "app": "アプリ",
-    "database": "データベース",
-    "node": "ノード"
+    "app": "App",
+    "database": "Database",
+    "node": "Node"
   },
   "range": {
-    "15m": "直近15分",
-    "1h": "直近1時間",
-    "6h": "直近6時間",
-    "24h": "直近24時間",
-    "7d": "直近7日間",
-    "30d": "直近30日間"
+    "15m": "Last 15 minutes",
+    "1h": "Last hour",
+    "6h": "Last 6 hours",
+    "24h": "Last 24 hours",
+    "7d": "Last 7 days",
+    "30d": "Last 30 days"
   },
   "refresh": {
-    "0": "手動",
-    "15": "15秒ごと",
-    "30": "30秒ごと",
-    "60": "1分ごと",
-    "300": "5分ごと"
+    "0": "Manual",
+    "15": "Every 15 seconds",
+    "30": "Every 30 seconds",
+    "60": "Every minute",
+    "300": "Every 5 minutes"
   },
   "toolbar": {
-    "range": "時間範囲",
-    "refresh": "自動更新",
-    "refreshNow": "更新",
-    "addWidget": "ウィジェットを追加",
-    "shared": "全員と共有",
-    "project": "プロジェクト",
-    "noProject": "プロジェクトなし",
-    "isDefault": "プロジェクトのデフォルト",
-    "save": "変更を保存",
-    "done": "編集を終了"
+    "range": "Time range",
+    "refresh": "Auto refresh",
+    "refreshNow": "Refresh",
+    "addWidget": "Add widget",
+    "shared": "Shared with everyone",
+    "project": "Project",
+    "noProject": "No project",
+    "isDefault": "Default for the project",
+    "save": "Save changes",
+    "done": "Done editing"
   },
   "add": {
-    "title": "ウィジェットを追加",
-    "description": "表示する内容と、その取得元を選択してください。",
-    "type": "ウィジェット",
-    "kind": "取得元",
-    "target": "リソース",
-    "targetPlaceholder": "リソースを選択",
-    "metric": "メトリクス",
-    "query": "ログフィルター",
-    "queryPlaceholder": "検索するテキスト(任意)",
-    "submit": "ウィジェットを追加",
-    "linkTitle": "タイトル",
-    "linkTitlePlaceholder": "ランブック",
-    "linkUrl": "アドレス",
-    "noTargets": "この種類のリソースはまだありません。"
+    "title": "Add a widget",
+    "description": "Pick what to show and what it reads from.",
+    "type": "Widget",
+    "kind": "Reads from",
+    "target": "Resource",
+    "targetPlaceholder": "Choose a resource",
+    "metric": "Metric",
+    "query": "Log filter",
+    "queryPlaceholder": "Text to search for, optional",
+    "submit": "Add widget",
+    "linkTitle": "Title",
+    "linkTitlePlaceholder": "Runbook",
+    "linkUrl": "Address",
+    "noTargets": "Nothing of this kind exists yet."
   },
   "template": {
-    "label": "スターターダッシュボード",
-    "pickApp": "{{name}} のアプリ",
+    "label": "Starter dashboards",
+    "pickApp": "App for {{name}}",
     "app-health": {
-      "name": "アプリの状態",
-      "description": "1つのアプリのCPU、メモリ、レイテンシ、エラー、アラート、デプロイ、ログ。"
+      "name": "App health",
+      "description": "CPU, memory, latency, errors, alerts, deploys and logs for one app."
     },
     "fleet-overview": {
-      "name": "フリートの概要",
-      "description": "運用しているアプリ、データベース、ノード、ドメインの数。"
+      "name": "Fleet overview",
+      "description": "How many apps, databases, nodes and domains you run."
     },
     "cost": {
-      "name": "コスト",
-      "description": "タグ別の月初来の支出と、その元となるリソース使用量。"
+      "name": "Cost",
+      "description": "Month to date spend by tag next to the resource use behind it."
     },
     "needs": "Connect {{source}} to use this",
     "suggest": "Add the {{name}} dashboard",
@@ -168,137 +168,133 @@
     },
     "aws": {
       "name": "Amazon Web Services",
-      "description": "AWS アカウントの状態と、そこにあるリソースです。"
+      "description": "Your AWS accounts, their status and the resources they hold."
     },
     "azure": {
       "name": "Azure",
-      "description": "Azure アカウントの状態と、そこにあるリソースです。"
+      "description": "Your Azure accounts, their status and the resources they hold."
     },
     "gcp": {
       "name": "Google Cloud",
-      "description": "Google Cloud アカウントの状態と、そこにあるリソースです。"
+      "description": "Your Google Cloud accounts, their status and the resources they hold."
     },
     "operations": {
-      "name": "運用",
-      "description": "正常性、対応が必要な項目、トラフィック、負荷の高いアプリ。"
+      "name": "Operations",
+      "description": "Health, what needs attention, traffic and the busiest apps."
     },
     "leadership": {
-      "name": "経営向け",
-      "description": "正常性、サーバー、デプロイ、バックアップ、容量リスクのわかりやすい要約。"
+      "name": "Leadership",
+      "description": "A plain summary of health, servers, deploys, backups and capacity risk."
     },
     "capacity": {
-      "name": "キャパシティ",
-      "description": "CPU、メモリ、ディスクの余裕と使用量の多いアプリ。"
+      "name": "Capacity",
+      "description": "CPU, memory and disk headroom and the apps using the most."
     },
-    "contents": "{{name}} のウィジェット",
-    "copyView": "この表示のコピー",
-    "noApps": "アプリはまだありません。",
-    "goToApps": "アプリ一覧へ"
+    "contents": "Widgets in {{name}}",
+    "copyView": "Copy of this view",
+    "noApps": "You have no apps yet.",
+    "goToApps": "Go to apps"
   },
   "empty": {
-    "widgetsTitle": "このダッシュボードは空です",
-    "widgetsBody": "編集をオンにしてウィジェットを追加すると、始められます。"
+    "widgetsTitle": "This dashboard is empty",
+    "widgetsBody": "Turn on Edit and add a widget to get started."
   },
   "toast": {
-    "saved": "ダッシュボードを保存しました",
-    "saveFailed": "ダッシュボードを保存できませんでした",
-    "imported": "{{name}} をインポートしました",
-    "importFailed": "ダッシュボードをインポートできませんでした",
-    "deleted": "ダッシュボードを削除しました",
-    "deleteFailed": "ダッシュボードを削除できませんでした",
-    "created": "{{name}} を作成しました",
-    "createFailed": "ダッシュボードを作成できませんでした",
+    "saved": "Dashboard saved",
+    "saveFailed": "Could not save the dashboard",
+    "imported": "Imported {{name}}",
+    "importFailed": "Could not import the dashboard",
+    "deleted": "Dashboard deleted",
+    "deleteFailed": "Could not delete the dashboard",
+    "created": "Created {{name}}",
+    "createFailed": "Could not create the dashboard",
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
     "quiet": {
-      "empty_one": "過去 {{count}} 日に静かなアプリはありません。",
-      "empty_other": "過去 {{count}} 日間に静かなアプリはありません。",
-      "unknown": "トラフィック不明",
-      "never": "未デプロイ",
-      "more": "他 {{count}} 件",
-      "select": "{{name}}を選択",
-      "selectAll": "すべて選択",
-      "clear": "選択解除",
-      "frees": "約{{size}}のメモリを解放",
-      "undo": "元に戻す",
-      "sleep_one": "{{count}}件のアプリをスリープ",
-      "sleep_other": "{{count}}件のアプリをスリープ",
-      "slept_one": "{{count}}件のアプリをスリープしました。",
-      "slept_other": "{{count}}件のアプリをスリープしました。",
-      "woke_one": "{{count}}件のアプリを起動しました。",
-      "woke_other": "{{count}}件のアプリを起動しました。"
+      "unknown": "Traffic unknown",
+      "never": "Never deployed",
+      "more": "{{count}} more",
+      "select": "Select {{name}}",
+      "selectAll": "Select all",
+      "clear": "Clear",
+      "frees": "Frees about {{size}} of memory",
+      "undo": "Undo",
+      "empty_other": "No quiet apps in the last {{count}} days.",
+      "sleep_other": "Sleep {{count}} apps",
+      "slept_other": "Put {{count}} apps to sleep.",
+      "woke_other": "Woke {{count}} apps."
     },
     "upNext": {
-      "empty": "予定はありません。"
+      "empty": "Nothing is scheduled."
     },
     "map": {
-      "online": "オンラインのサーバー: {{total}} 台中 {{online}} 台",
-      "workloads": "アプリとデータベース: {{total}}",
-      "more": "ほかのサーバー: {{total}}",
-      "open": "フリートマップを開く",
-      "empty": "表示できるサーバーはまだありません。",
-      "noAccess": "このロールではサーバーを表示できません。",
-      "server": "サーバー {{index}}"
+      "online": "Servers online: {{online}} of {{total}}",
+      "workloads": "Apps and databases: {{total}}",
+      "more": "More servers: {{total}}",
+      "open": "Open fleet map",
+      "empty": "No servers to show yet.",
+      "noAccess": "Your role cannot see servers.",
+      "server": "Server {{index}}"
     },
-    "loadFailed": "このデータを読み込めませんでした。",
+    "loadFailed": "Could not load this data.",
     "health": {
-      "empty": "アプリはまだありません。",
-      "barLabel": "実行中 {{running}}、失敗中 {{failing}}、停止中 {{stopped}}",
-      "running": "実行中",
-      "failing": "失敗中",
-      "stopped": "停止中",
-      "nodesOnline": "オンラインのサーバー"
+      "empty": "No apps yet.",
+      "barLabel": "{{running}} running, {{failing}} failing, {{stopped}} stopped",
+      "running": "Running",
+      "failing": "Failing",
+      "stopped": "Stopped",
+      "nodesOnline": "Servers online"
     },
     "traffic": {
-      "notConfigured": "テレメトリーが構成されていません。",
-      "empty": "直近1時間にリクエストはありません。",
-      "requests": "リクエスト、直近1時間",
-      "errors": "5xxエラー",
-      "tooFew": "リクエストが少なすぎます",
-      "p95": "p95レイテンシ",
-      "spark": "全アプリの1秒あたりのリクエスト数",
-      "emptyHint": "アプリにドメインがあり、リクエストを受けるとトラフィックが表示されます。",
-      "emptyAction": "ドメインを管理"
+      "notConfigured": "Telemetry is not configured.",
+      "empty": "No requests in the last hour.",
+      "requests": "Requests, last hour",
+      "errors": "5xx errors",
+      "tooFew": "Too few requests",
+      "p95": "p95 latency",
+      "spark": "Requests per second across all apps",
+      "emptyHint": "Traffic shows up once an app has a domain and gets requests.",
+      "emptyAction": "Manage domains"
     },
     "top": {
-      "sortBy": "並べ替え",
+      "sortBy": "Sort by",
       "cpu": "CPU",
-      "memory": "メモリ",
-      "requests": "リクエスト",
-      "empty": "ランク付けするものはまだありません。"
+      "memory": "Memory",
+      "requests": "Requests",
+      "empty": "Nothing to rank yet."
     },
     "deploys": {
-      "empty": "完了したデプロイはまだありません。",
-      "summary": "24時間で {{day}} 件、7日間で {{week}} 件(成功 {{ok}} 件、失敗 {{failed}} 件)",
-      "succeeded": "成功",
-      "failed": "失敗",
-      "sampled": "確認の必要性が高い {{count}} 件のアプリに基づきます。"
+      "empty": "No finished deploys yet.",
+      "summary": "{{day}} in 24 hours, {{week}} in 7 days ({{ok}} succeeded, {{failed}} failed)",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "sampled": "Based on the {{count}} apps most in need of a look."
     },
     "capacity": {
-      "unavailable": "容量を利用できません。",
-      "empty": "容量を報告しているノードはまだありません。",
+      "unavailable": "Capacity is not available.",
+      "empty": "No node reports capacity yet.",
       "cpu": "CPU",
-      "memory": "メモリ",
-      "disk": "ディスク"
+      "memory": "Memory",
+      "disk": "Disk"
     },
     "attention": {
-      "clear": "問題ありません。対応が必要なものはありません。",
-      "critical": "重大",
-      "warning": "警告",
-      "info": "お知らせ",
-      "viewAll": "ステータスを開く",
-      "more": "ステータスにさらに {{count}} 件",
+      "clear": "All clear. Nothing needs attention.",
+      "critical": "Critical",
+      "warning": "Warning",
+      "info": "Notice",
+      "viewAll": "Open status",
+      "more": "{{count}} more on Status",
       "plain": {
-        "refused": "接続できませんでした。",
-        "timeout": "応答に時間がかかりすぎました。",
-        "image": "イメージをダウンロードできませんでした。",
-        "memory": "メモリが不足しました。",
-        "permission": "その操作は許可されていません。",
-        "disk": "ディスクがいっぱいです。",
-        "exit": "エラーで停止しました。",
-        "nameTaken": "別のコンテナが同じ名前を使っています。",
-        "portTaken": "ポートはすでに使用中です。"
+        "refused": "Could not connect to it.",
+        "timeout": "It took too long to respond.",
+        "image": "The image could not be downloaded.",
+        "memory": "It ran out of memory.",
+        "permission": "It was not allowed to do that.",
+        "disk": "The disk is full.",
+        "exit": "It stopped with an error.",
+        "nameTaken": "Another container already has its name.",
+        "portTaken": "The port is already in use."
       }
     }
   },
@@ -379,49 +375,49 @@
       }
     },
     "cloudResources": {
-      "empty": "接続されたクラウドアカウントはありません。",
-      "volumes": "ボリューム {{count}}",
-      "snapshots": "スナップショット {{count}}",
-      "rds": "データベース {{count}}",
-      "cache": "キャッシュ {{count}}",
-      "idle": "アイドル {{count}}",
-      "resourceGroups": "リソースグループ {{count}}",
-      "machines": "マシン {{count}}",
-      "running": "稼働中 {{count}}",
-      "disks": "ディスク {{count}}",
-      "databases": "データベースサーバー {{count}}",
-      "unsupported": "このプロバイダーのリソース数はまだ利用できません。",
-      "unreachable": "アカウントを読み取れませんでした。",
-      "truncated": "先頭のアカウントのみ表示しています。",
-      "regions": "{{count}} リージョン",
-      "regionFailed": "{{region}} を読み取れませんでした"
+      "empty": "No cloud accounts connected.",
+      "volumes": "{{count}} volumes",
+      "snapshots": "{{count}} snapshots",
+      "rds": "{{count}} databases",
+      "cache": "{{count}} caches",
+      "idle": "{{count}} idle",
+      "resourceGroups": "{{count}} resource groups",
+      "machines": "{{count}} machines",
+      "running": "{{count}} running",
+      "disks": "{{count}} disks",
+      "databases": "{{count}} database servers",
+      "unsupported": "Resource counts are not available for this provider yet.",
+      "unreachable": "Account could not be read.",
+      "truncated": "Only the first accounts are listed.",
+      "regions": "{{count}} regions",
+      "regionFailed": "{{region}} could not be read"
     },
     "findings": {
-      "empty": "リリーススキャン済みのアプリはまだありません。",
-      "clean": "未解決の検出はありません。",
-      "secrets": "シークレット {{count}} 件",
-      "row": "致命的 {{critical}}、高 {{high}}、シークレット {{secrets}}",
-      "truncated": "集計は先頭のアプリのみが対象です。"
+      "empty": "No apps with a release scan yet.",
+      "clean": "No open findings.",
+      "secrets": "{{count}} secrets",
+      "row": "{{critical}} critical, {{high}} high, {{secrets}} secrets",
+      "truncated": "Counts cover the first apps only."
     },
     "certs": {
-      "none": "今後 {{count}} 日以内に期限切れになる証明書はありません。",
-      "label": "{{count}} 日以内に期限切れ",
-      "daysLeft": "残り {{count}} 日"
+      "none": "No certificates expire in the next {{count}} days.",
+      "label": "Expiring in {{count}} days",
+      "daysLeft": "{{count}} days left"
     },
     "runs": {
-      "empty": "バックアップの実行はまだありません。",
-      "succeeded": "成功 {{count}} 件",
-      "failed": "失敗 {{count}} 件",
-      "restore": "復元テスト {{total}} 件中 {{passed}} 件が合格",
+      "empty": "No backup runs yet.",
+      "succeeded": "{{count}} succeeded",
+      "failed": "{{count}} failed",
+      "restore": "Restore tests {{passed}} of {{total}} passed",
       "status": {
-        "ok": "成功",
-        "warn": "実行中",
-        "fault": "失敗"
+        "ok": "Succeeded",
+        "warn": "Running",
+        "fault": "Failed"
       }
     }
   },
   "markers": {
-    "deploy": "デプロイ: {{title}} ({{time}})",
-    "change": "変更: {{title}} ({{time}})"
+    "deploy": "Deploy: {{title}} at {{time}}",
+    "change": "Change: {{title}} at {{time}}"
   }
 }

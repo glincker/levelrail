@@ -1,133 +1,133 @@
 {
-  "title": "Requête",
-  "description": "Recherchez dans les journaux, les requêtes d'accès et les résolutions DNS de toutes les apps.",
+  "title": "Query",
+  "description": "Search logs, access requests and DNS lookups across every app.",
   "source": "Source",
-  "run": "Lancer la requête",
-  "loading": "Recherche...",
-  "error": "La requête a échoué. Réessayez.",
+  "run": "Run query",
+  "loading": "Searching...",
+  "error": "The query failed. Try again.",
   "sources": {
     "logs": "Logs",
-    "access": "Accès",
+    "access": "Access",
     "dns": "DNS",
-    "metrics": "Métriques",
+    "metrics": "Metrics",
     "traces": "Traces",
-    "changes": "Changements"
+    "changes": "Changes"
   },
   "filter": {
-    "text": "Texte à rechercher",
+    "text": "Search text",
     "app": "App",
-    "anyApp": "Toute app",
-    "pickApp": "Choisir une app",
-    "level": "Niveau minimal",
-    "anyLevel": "Tout niveau",
-    "status": "Statut",
-    "rcode": "Code de résultat",
-    "anyRcode": "Tout résultat",
-    "since": "Période",
-    "metric": "Métrique"
+    "anyApp": "Any app",
+    "pickApp": "Pick an app",
+    "level": "Minimum level",
+    "anyLevel": "Any level",
+    "status": "Status",
+    "rcode": "Result code",
+    "anyRcode": "Any result",
+    "since": "Time range",
+    "metric": "Metric"
   },
   "placeholder": {
-    "logs": "Rechercher dans les logs de toutes les apps",
-    "access": "Rechercher des chemins de requête",
-    "dns": "Rechercher des noms, p. ex. api.internal"
+    "logs": "Search every app's logs",
+    "access": "Search request paths",
+    "dns": "Search names, e.g. api.internal"
   },
   "level": {
-    "warn": "Avertissements et plus",
-    "error": "Erreurs seulement"
+    "warn": "Warnings and above",
+    "error": "Errors only"
   },
   "since": {
-    "15m": "15 dernières minutes",
-    "1h": "Dernière heure",
-    "24h": "24 dernières heures"
+    "15m": "Last 15 minutes",
+    "1h": "Last hour",
+    "24h": "Last 24 hours"
   },
   "empty": {
-    "title": "Aucun résultat",
-    "body": "Élargissez la période ou assouplissez les filtres."
+    "title": "No matches",
+    "body": "Widen the time range or loosen the filters."
   },
   "idle": {
-    "title": "Lancez une requête",
-    "body": "Choisissez une source, réglez les filtres et appuyez sur Lancer la requête."
+    "title": "Run a query",
+    "body": "Pick a source, set the filters and press Run query."
   },
   "needApp": {
-    "title": "Choisissez une app à interroger",
-    "body": "Accès, métriques, traces et changements sont propres à chaque app. Choisissez-en une ci-dessus pour lancer la requête."
+    "title": "Pick an app to search",
+    "body": "Access, metrics, traces and changes are per app. Choose one above to run this query."
   },
   "off": {
     "dns": {
-      "title": "Le journal des requêtes DNS est désactivé",
-      "body": "Activez-le pour enregistrer les noms que vos apps résolvent. Les réglages de confidentialité s'appliquent toujours.",
-      "action": "Activer le journal DNS"
+      "title": "DNS query log is off",
+      "body": "Turn it on to record which names your apps look up. Privacy settings still apply.",
+      "action": "Turn on DNS query log"
     },
-    "enabling": "Activation...",
-    "error": "Activation impossible. Vérifiez vos droits et réessayez.",
+    "enabling": "Turning on...",
+    "error": "Could not turn it on. Check your permissions and try again.",
     "traces": {
-      "title": "Le traçage est désactivé pour {{app}}",
-      "body": "Activez le traçage OTLP pour voir les traces de requêtes de cette app.",
-      "action": "Activer le traçage"
+      "title": "Tracing is off for {{app}}",
+      "body": "Turn on OTLP tracing to see request traces for this app.",
+      "action": "Turn on tracing"
     }
   },
   "results": {
-    "logs": "Résultats des logs",
-    "access": "Résultats d'accès",
-    "dns": "Résultats DNS"
+    "logs": "Log results",
+    "access": "Access results",
+    "dns": "DNS results"
   },
   "col": {
-    "time": "Heure",
+    "time": "Time",
     "app": "App",
-    "level": "Niveau",
+    "level": "Level",
     "message": "Message",
-    "method": "Méthode",
-    "path": "Chemin",
-    "status": "Statut",
-    "duration": "Durée",
-    "name": "Nom",
+    "method": "Method",
+    "path": "Path",
+    "status": "Status",
+    "duration": "Duration",
+    "name": "Name",
     "type": "Type",
-    "rcode": "Résultat"
+    "rcode": "Result"
   },
   "metric": {
     "cpu_percent": "CPU",
-    "memory_usage_bytes": "Mémoire",
-    "network_rx_bytes": "Réseau entrant",
-    "network_tx_bytes": "Réseau sortant"
+    "memory_usage_bytes": "Memory",
+    "network_rx_bytes": "Network in",
+    "network_tx_bytes": "Network out"
   },
   "alert": {
-    "create": "Créer une alerte",
-    "noMetric": "Aucune donnée sur cette période pour créer une alerte.",
-    "noLogApp": "Les alertes de logs sont par app. Limitez les résultats à une app pour en créer une.",
-    "logName": "Erreurs dans {{app}}"
+    "create": "Create alert",
+    "noMetric": "No data in this window to base an alert on.",
+    "noLogApp": "Log alerts are per app. Narrow the results to one app to create one.",
+    "logName": "Errors in {{app}}"
   },
   "blocks": {
-    "pin": "Ajouter au tableau de bord",
-    "metrics": "Métriques de {{app}}",
-    "traces": "Traces de {{app}}",
-    "changes": "Changements de {{app}}",
-    "changesShort": "changements",
-    "noChanges": "Aucun changement sur cette période.",
+    "pin": "Add to dashboard",
+    "metrics": "Metrics for {{app}}",
+    "traces": "Traces for {{app}}",
+    "changes": "Changes for {{app}}",
+    "changesShort": "changes",
+    "noChanges": "No changes in this window.",
     "spans_one": "{{count}} span",
     "spans_other": "{{count}} spans",
-    "errors_one": "{{count}} erreur",
-    "errors_other": "{{count}} erreurs"
+    "errors_one": "{{count}} error",
+    "errors_other": "{{count}} errors"
   },
   "tray": {
-    "title": "Blocs du tableau de bord",
-    "defaultName": "Blocs de requête",
-    "up": "Monter",
-    "down": "Descendre",
-    "remove": "Retirer le bloc",
-    "saveTo": "Enregistrer dans",
-    "newDashboard": "Nouveau tableau de bord",
-    "name": "Nom du tableau de bord",
-    "save": "Enregistrer le tableau de bord",
-    "saved": "Enregistré dans vos tableaux de bord.",
-    "error": "Impossible d'enregistrer le tableau de bord. Réessayez.",
-    "view": "Voir le tableau de bord"
+    "title": "Dashboard blocks",
+    "defaultName": "Query blocks",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove block",
+    "saveTo": "Save to",
+    "newDashboard": "New dashboard",
+    "name": "Dashboard name",
+    "save": "Save dashboard",
+    "saved": "Saved to your dashboards.",
+    "error": "Could not save the dashboard. Try again.",
+    "view": "View dashboard"
   },
   "saved": {
-    "title": "Requêtes enregistrées",
-    "none": "Aucune requête enregistrée",
-    "name": "Nom de la requête",
-    "save": "Enregistrer la requête",
-    "delete": "Supprimer la requête enregistrée",
-    "error": "Les requêtes enregistrées ont échoué. Réessayez."
+    "title": "Saved queries",
+    "none": "No saved query",
+    "name": "Query name",
+    "save": "Save query",
+    "delete": "Delete saved query",
+    "error": "Saved queries failed. Try again."
   }
 }

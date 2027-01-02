@@ -1,6 +1,6 @@
 {
-  "title": "В этом репозитории есть миграции базы данных ({{evidence}})",
-  "hint": "Сохраняется как команда перед развертыванием. До следующего развертывания ничего не запускается. Если в базе есть данные, сначала отрепетируйте.",
-  "use": "Выполнять перед каждым развертыванием",
-  "failed": "Не удалось проверить миграции."
+  "title": "This repository has database migrations ({{evidence}})",
+  "hint": "Saved as the pre-deploy command. Nothing runs until the next deploy. Rehearse it first if the database holds data.",
+  "use": "Run it before each deploy",
+  "failed": "Could not check for migrations."
 }

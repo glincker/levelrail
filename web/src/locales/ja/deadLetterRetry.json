@@ -1,10 +1,10 @@
 {
-  "all": "すべて再試行 ({{count}})",
-  "result": "送信 {{sent}} 件、失敗 {{failed}} 件",
-  "discardAll": "すべて破棄 ({{count}})",
-  "discardTitle": "失敗した呼び出しをすべて破棄しますか？ ({{count}})",
-  "discardConsequence": "この一覧から削除され、再試行できなくなります。",
-  "discardConfirm": "すべて破棄",
-  "discardPending": "破棄中...",
-  "discardResult": "破棄 {{discarded}} 件、失敗 {{failed}} 件"
+  "all": "Retry all ({{count}})",
+  "result": "{{sent}} sent, {{failed}} failed",
+  "discardAll": "Discard all ({{count}})",
+  "discardTitle": "Discard all dead letters ({{count}})?",
+  "discardConsequence": "They are removed from this list and cannot be retried.",
+  "discardConfirm": "Discard all",
+  "discardPending": "Discarding...",
+  "discardResult": "{{discarded}} discarded, {{failed}} failed"
 }

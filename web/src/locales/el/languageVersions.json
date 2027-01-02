@@ -1,0 +1,84 @@
+{
+  "stale": "The end of life dates may be out of date (written {{date}}).",
+  "status": {
+    "expired": "Past end of life since {{date}}",
+    "ending": "Ends on {{date}}",
+    "unknown": "End of life not known",
+    "supported": "Supported",
+    "atLeast": "Supported until at least {{date}}"
+  },
+  "source": {
+    "image_env": "Read from the image variable {{where}}",
+    "build_record": "Read from the build record: {{where}}",
+    "image_ref": "Read from the image tag: {{where}}",
+    "repository": "Read from the repository: {{where}}"
+  },
+  "kept": {
+    "digest_pin": "{{path}}: pinned by digest, not changed",
+    "build_argument": "{{path}}: set by a build argument, not changed",
+    "old_suffix": "{{path}}: uses an older image variant, not changed",
+    "never_edited": "{{path}}: shown only, never edited",
+    "copy_from": "{{path}}: copies from an old image, not changed",
+    "unclear_version": "{{path}}: the version written here is not a plain number, not changed",
+    "range_rejects": "{{path}}: the range does not allow the new version, not changed",
+    "gemfile_ruby": "{{path}}: the ruby line does not accept the new version, not changed"
+  },
+  "reason": {
+    "no_git_source": "This app does not build from a git repository. Use the newer image tag.",
+    "template_app": "This app comes from a template. Use the template upgrade.",
+    "not_github": "Pull requests work with HTTPS GitHub repositories only. Make the change by hand.",
+    "no_connection": "This app has no GitHub connection that can open a pull request.",
+    "no_change_needed": "No file in the branch can be changed safely.",
+    "file_has_secret": "A file to change looks like it contains a credential. Remove it first.",
+    "no_target": "No newer supported version is known.",
+    "rate_limited": "Too many repository lookups this hour. Try again later.",
+    "repository_unreadable": "The repository could not be read.",
+    "change_by_hand": "The project file decides the version. Make the change shown by hand.",
+    "repository_not_read": "The repository was not read. Try again."
+  },
+  "note": {
+    "remote_server": "This app runs on another server, so its image was not read.",
+    "image_not_local": "The running image is not on this host, so it was not read.",
+    "repository_not_read": "The repository was not read."
+  },
+  "card": {
+    "title": "Language versions",
+    "description": "The language and base system this app uses, against their end of life dates.",
+    "unknown": "Version not known.",
+    "review": "Review change"
+  },
+  "fleet": {
+    "title": "Language versions",
+    "summary": "{{expired}} past end of life, {{ending}} ending soon, {{unknown}} not known.",
+    "pick": "Select {{app}}",
+    "review": "Review changes ({{total}})",
+    "cap": "You can review up to {{max}} apps at once.",
+    "unknownTitle": "Apps with no known version ({{total}})"
+  },
+  "dialog": {
+    "title": "Version changes",
+    "subtitle": "A pull request is the test of the new version. Nothing is merged or deployed for you.",
+    "close": "Close",
+    "open": "Open pull requests ({{total}})",
+    "version": "New version for {{app}}",
+    "reading": "Reading the repository…",
+    "nothing": "Nothing to change.",
+    "already": "This change is already on branch {{branch}}. Nothing was written.",
+    "opened": "Pull request #{{number}} opened",
+    "product": "What to move for {{app}}"
+  },
+  "error": {
+    "load": "Could not load language versions: {{message}}",
+    "retry": "Retry"
+  },
+  "warning": {
+    "node": "A new Node.js major version can remove APIs, and native modules need a rebuild.",
+    "python": "Packages pinned for the old Python version may not install.",
+    "ruby": "Gems with native extensions, and a ruby line in the Gemfile, may not accept the new version.",
+    "php": "Extensions, and code using removed functions, may fail.",
+    "java": "Libraries and build tools may need updates for the new Java version.",
+    "dotnet": "The TargetFramework in your project file decides what runs. Change it together with the image.",
+    "debian": "System packages change names and versions between releases.",
+    "alpine": "System packages change names and versions between releases."
+  }
+}

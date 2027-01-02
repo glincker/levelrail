@@ -1,59 +1,59 @@
 {
   "title": "Cloudflare Tunnel",
-  "pageDescription": "Coloque este servidor online sem abrir portas.",
+  "pageDescription": "Put this server online without opening a port.",
   "steps": {
-    "create": "Na Cloudflare, acesse Networking > Tunnels e crie um túnel.",
-    "openCloudflare": "Abrir a Cloudflare",
-    "copy": "Copie o token do túnel (apenas o token, não o comando de instalação inteiro).",
+    "create": "In Cloudflare, go to Networking > Tunnels and create a tunnel.",
+    "openCloudflare": "Open Cloudflare",
+    "copy": "Copy the tunnel token (only the token, not the whole install command).",
     "appsLabel": "Apps",
-    "dashboardLabel": "Painel",
-    "originNote": "Para a URL https, defina Origin Server Name com seu domínio. A URL do painel não funciona se o painel escutar apenas em 127.0.0.1; nesse caso use a URL de apps."
+    "dashboardLabel": "Dashboard",
+    "originNote": "For the https URL, set Origin Server Name to your domain. The dashboard URL does not work if the dashboard listens on 127.0.0.1 only; route it through the apps URL instead."
   },
   "form": {
-    "tokenLabel": "Token do túnel",
-    "tokenPlaceholder": "Cole o token do túnel",
-    "tokenStored": "Há um token salvo. Deixe em branco para mantê-lo.",
-    "tokenRequired": "É preciso um token para ativar o Cloudflare Tunnel.",
-    "enabled": "Ativado",
-    "enabledHint": "Executa o conector do seu túnel.",
-    "enabledAria": "Cloudflare Tunnel ativado",
-    "save": "Salvar",
-    "saving": "Salvando...",
-    "masterKey": "O Cloudflare Tunnel exige uma chave mestra neste plano de controle."
+    "tokenLabel": "Tunnel token",
+    "tokenPlaceholder": "Paste your tunnel token",
+    "tokenStored": "A token is saved. Leave blank to keep it.",
+    "tokenRequired": "A tunnel token is required to enable Cloudflare Tunnel.",
+    "enabled": "Enabled",
+    "enabledHint": "Runs the connector for your tunnel.",
+    "enabledAria": "Cloudflare Tunnel enabled",
+    "save": "Save",
+    "saving": "Saving...",
+    "masterKey": "Cloudflare Tunnel needs a master key on this control plane."
   },
   "toast": {
-    "saved": "Configurações do Cloudflare Tunnel salvas.",
-    "disconnected": "Cloudflare Tunnel desconectado."
+    "saved": "Cloudflare Tunnel settings saved.",
+    "disconnected": "Cloudflare Tunnel disconnected."
   },
   "disconnect": {
-    "title": "Desconectar o Cloudflare Tunnel?",
-    "stops": "Os nomes de host deste túnel deixam de chegar a este servidor.",
-    "token": "O token salvo é apagado; será preciso colá-lo de novo para reconectar.",
-    "cloudflare": "O túnel e seus registros DNS continuam na Cloudflare até você apagá-los lá.",
-    "confirm": "Desconectar",
-    "pending": "Desconectando..."
+    "title": "Disconnect Cloudflare Tunnel?",
+    "stops": "Hostnames routed through this tunnel stop reaching this server.",
+    "token": "The saved token is deleted; you need to paste it again to reconnect.",
+    "cloudflare": "The tunnel and its DNS records stay in Cloudflare until you delete them there.",
+    "confirm": "Disconnect",
+    "pending": "Disconnecting..."
   },
   "firewall": {
-    "title": "Conectado, mas os visitantes veem 502?",
-    "body": "Um firewall do host, como o ufw, pode impedir que a rede do conector alcance este servidor, e os logs do conector então mostram tempo limite de conexão. Libere as portas que suas rotas usam:",
-    "dsm": "No DSM, libere as portas {{ports}} para a rede do conector em Painel de Controle > Segurança > Firewall."
+    "title": "Connected but visitors get a 502?",
+    "body": "A host firewall such as ufw can block the connector network from reaching this server, and the connector logs then show a dial timeout. Allow the ports your routes use:",
+    "dsm": "On DSM, allow ports {{ports}} from the connector network under Control Panel > Security > Firewall."
   },
   "logs": {
-    "show": "Ver logs do conector",
-    "hide": "Ocultar logs do conector",
-    "refresh": "Atualizar",
-    "loading": "Carregando...",
-    "label": "Logs do conector",
-    "empty": "Ainda não há saída de log.",
-    "unavailable": "Nenhum conector está em execução, então não há logs."
+    "show": "Show connector logs",
+    "hide": "Hide connector logs",
+    "refresh": "Refresh",
+    "loading": "Loading...",
+    "label": "Connector logs",
+    "empty": "No log output yet.",
+    "unavailable": "No connector is running, so there are no logs."
   },
   "blocked": {
-    "body": "Um firewall bloqueia a rede do conector {{network}} ({{subnet}}). Execute isto no servidor:",
-    "dsm": "Um firewall neste NAS bloqueia a rede do conector {{network}} (sub-rede {{subnet}}). Libere no DSM em Painel de Controle > Segurança > Firewall."
+    "body": "A firewall blocks the connector network {{network}} ({{subnet}}). Run this on the server:",
+    "dsm": "A firewall on this NAS blocks the connector network {{network}} (subnet {{subnet}}). Allow it in DSM under Control Panel > Security > Firewall."
   },
   "guide": {
-    "pick": "Escolha o sistema da máquina que executará o conector. Pode ser diferente deste computador.",
-    "systems": "Sistema operacional",
+    "pick": "Pick the system of the machine that will run the connector. It can differ from this computer.",
+    "systems": "Operating system",
     "system": {
       "apt": "Debian, Ubuntu",
       "rpm": "RHEL, CentOS",
@@ -64,127 +64,127 @@
       "nas": "NAS"
     },
     "install": {
-      "apt": "Instale o cloudflared pelo repositório apt da Cloudflare.",
-      "rpm": "Instale o cloudflared pelo repositório rpm da Cloudflare.",
-      "arm": "Para ARM de 64 bits em sistema baseado em Debian. Em 32 bits, troque arm64 por arm.",
-      "docker": "O Docker precisa estar instalado. A imagem é baixada na primeira execução.",
-      "macos": "Instale o cloudflared com o Homebrew.",
-      "windows": "Baixe e execute o instalador.",
-      "nas": "Ative o SSH e instale o Container Manager ou o Docker."
+      "apt": "Install cloudflared from the Cloudflare apt repository.",
+      "rpm": "Install cloudflared from the Cloudflare rpm repository.",
+      "arm": "For 64-bit ARM on a Debian based system. On 32-bit, replace arm64 with arm.",
+      "docker": "Docker must be installed. The image is pulled on first run.",
+      "macos": "Install cloudflared with Homebrew.",
+      "windows": "Download and run the installer.",
+      "nas": "Turn on SSH and install Container Manager or Docker."
     },
     "run": {
-      "apt": "Instale como serviço com o token.",
-      "rpm": "Instale como serviço com o token.",
-      "arm": "Instale como serviço com o token.",
-      "docker": "Inicie o contêiner do conector.",
-      "macos": "Instale como serviço com o token.",
-      "windows": "No PowerShell como administrador, instale o serviço.",
-      "nas": "Inicie o contêiner do conector via SSH. No Container Manager, use a imagem cloudflare/cloudflared e o mesmo comando após o nome da imagem."
+      "apt": "Install it as a service with the token.",
+      "rpm": "Install it as a service with the token.",
+      "arm": "Install it as a service with the token.",
+      "docker": "Start the connector container.",
+      "macos": "Install it as a service with the token.",
+      "windows": "In PowerShell run as administrator, install the service.",
+      "nas": "Over SSH, start the connector container. In Container Manager, use image cloudflare/cloudflared and the same command after the image name."
     },
-    "verify": "Confira se está em execução. O túnel mostra um conector conectado em um minuto.",
-    "download": "Baixar o instalador para Windows",
-    "elsewhere": "Executar o conector em outra máquina"
+    "verify": "Check that it is running. The tunnel shows a connected connector within a minute.",
+    "download": "Download the Windows installer",
+    "elsewhere": "Run the connector on another machine instead"
   },
-  "copyUrl": "Copiar {{url}}",
+  "copyUrl": "Copy {{url}}",
   "health": {
-    "connected": "Saudável",
-    "connecting": "Conectando",
-    "degraded": "Conectado, mas os visitantes não conseguem acessar",
-    "error": "O conector não está em execução",
-    "off": "Desativado",
-    "failing_one": "{{count}} rota não alcança o serviço",
-    "failing_other": "{{count}} rotas não alcançam o serviço",
-    "turnOn": "Ativar",
-    "open": "Abrir",
-    "fix": "Corrigir rotas",
-    "settings": "Token e configurações",
-    "linked": "Conectado",
-    "noRoutes": "Conectado, adicione uma rota",
-    "addRoute": "Adicionar rota",
-    "retry": "Tentar novamente",
-    "dockerDown": "O Docker não está acessível neste servidor.",
-    "stalled": "Ainda sem conexão. Verifique o token e o Docker.",
-    "detail": "Detalhes"
+    "connected": "Healthy",
+    "connecting": "Connecting",
+    "degraded": "Connected, but visitors cannot get through",
+    "error": "Connector is not running",
+    "off": "Off",
+    "turnOn": "Turn on",
+    "open": "Open",
+    "fix": "Fix routes",
+    "settings": "Token and settings",
+    "linked": "Connected",
+    "noRoutes": "Connected, add a route",
+    "addRoute": "Add a route",
+    "retry": "Retry",
+    "dockerDown": "Docker is not reachable on this server.",
+    "stalled": "No connection yet. Check the token and Docker.",
+    "detail": "Details",
+    "failing_one": "{{count}} route cannot reach its service",
+    "failing_other": "{{count}} routes cannot reach their service"
   },
   "routes": {
-    "title": "Rotas",
-    "use": "Use esta URL de serviço",
+    "title": "Routes",
+    "use": "Use this service URL",
     "error": {
-      "refused": "Nada está escutando neste endereço.",
-      "timeout": "A conexão expira, geralmente por um firewall.",
-      "tls": "O certificado não confere: defina Origin Server Name ou No TLS Verify.",
-      "dns": "O nome do host do serviço não resolve.",
-      "failed": "O conector não alcança este serviço."
+      "refused": "Nothing is listening at this address.",
+      "timeout": "The connection times out, often a firewall.",
+      "tls": "The certificate does not match: set Origin Server Name or No TLS Verify.",
+      "dns": "The service host name does not resolve.",
+      "failed": "The connector cannot reach this service."
     },
     "warning": {
-      "wildcard_depth": "O certificado gratuito da Cloudflare não cobre curinga abaixo de um subdomínio.",
-      "https_ip": "Um serviço https por IP precisa de Origin Server Name ou No TLS Verify."
+      "wildcard_depth": "Cloudflare’s free certificate does not cover a wildcard below a subdomain.",
+      "https_ip": "An https service by IP needs Origin Server Name or No TLS Verify."
     },
-    "status": "Status e rotas do túnel"
+    "status": "Tunnel status and routes"
   },
   "check": {
-    "label": "Nome de host público",
+    "label": "Public hostname",
     "placeholder": "app.example.com",
-    "action": "Verificar",
-    "checking": "Verificando...",
+    "action": "Check it",
+    "checking": "Checking...",
     "result": {
-      "ok": "Responde pela Cloudflare.",
-      "origin_unreachable": "502: o conector não alcança o serviço.",
-      "connector_down": "1033 ou 530: nenhum conector em execução para este nome.",
-      "no_route": "404: adicione um nome de host público para este nome exato.",
-      "dns_missing": "Ainda não há registro DNS.",
-      "not_public": "O nome aponta para um endereço privado e não foi consultado.",
-      "not_cloudflare": "A resposta não veio da Cloudflare.",
-      "unreachable": "Inacessível por https. O certificado gratuito cobre apenas um nível de subdomínio.",
-      "other": "Status inesperado da Cloudflare.",
-      "other_server": "Outro servidor respondeu por este nome.",
-      "not_https": "A requisição chegou sem prova de https, o login falharia."
+      "ok": "It answers through Cloudflare.",
+      "origin_unreachable": "502: the connector cannot reach the service.",
+      "connector_down": "1033 or 530: no connector is running for this name.",
+      "no_route": "404: add a public hostname for this exact name.",
+      "dns_missing": "No DNS record yet.",
+      "not_public": "The name resolves to a private address, so it was not requested.",
+      "not_cloudflare": "The answer did not come from Cloudflare.",
+      "unreachable": "Not reachable over https. The free certificate covers one subdomain level only.",
+      "other": "Unexpected status from Cloudflare.",
+      "other_server": "Another server answered for this name.",
+      "not_https": "The request arrived without https proof, so sign-in would fail."
     }
   },
   "next": {
-    "title": "Próximos passos",
-    "dashboard": "Definir o domínio do painel",
-    "app": "Adicionar um domínio a um app",
-    "twoFactor": "Ativar 2FA",
-    "access": "Proteger com o Access"
+    "title": "Next",
+    "dashboard": "Set the dashboard domain",
+    "app": "Add a domain to an app",
+    "twoFactor": "Turn on 2FA",
+    "access": "Protect with Access"
   },
   "dashboard": {
-    "title": "Painel pela Cloudflare",
-    "open": "Configurar túnel",
-    "manual": "Configuração manual",
-    "connect": "Conectar Cloudflare",
-    "warning": "Isso expõe o login de administrador na internet.",
-    "subdomain": "Subdomínio",
-    "zone": "Zona",
-    "tunnel": "Túnel",
-    "autoTunnel": "O atual ou um novo",
-    "preview": "Ver alterações",
-    "apply": "Aplicar",
-    "cancel": "Cancelar",
-    "close": "Fechar",
-    "confirm": "Substituir o existente conforme a lista",
+    "title": "Dashboard through Cloudflare",
+    "open": "Set up tunnel",
+    "manual": "Manual setup",
+    "connect": "Connect Cloudflare",
+    "warning": "This puts the admin sign-in on the internet.",
+    "subdomain": "Subdomain",
+    "zone": "Zone",
+    "tunnel": "Tunnel",
+    "autoTunnel": "Running one, or a new one",
+    "preview": "Preview changes",
+    "apply": "Apply",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Replace what exists, as listed above",
     "action": {
-      "create": "Criar",
-      "keep": "Manter",
-      "replace": "Substituir",
-      "start": "Iniciar"
+      "create": "Create",
+      "keep": "Keep",
+      "replace": "Replace",
+      "start": "Start"
     },
     "change": {
-      "tunnel": "túnel",
-      "route": "rota",
-      "dns_record": "registro DNS",
-      "connector": "conector",
-      "dashboard_url": "URL do painel, após a verificação (o login por http deixa de funcionar)"
+      "tunnel": "tunnel",
+      "route": "route",
+      "dns_record": "DNS record",
+      "connector": "connector",
+      "dashboard_url": "dashboard URL, after the check passes (plain http sign-in then stops)"
     },
-    "urlSet": "Pronto. A URL do painel agora é {{url}}.",
-    "urlPending": "Configurado, a URL do painel ainda não mudou.",
-    "retry": "Verificar novamente"
+    "urlSet": "Done. The dashboard URL is now {{url}}.",
+    "urlPending": "Set up, dashboard URL not changed yet.",
+    "retry": "Check again"
   },
   "setup": {
-    "create": "Crie um túnel",
-    "connect": "Conectar",
-    "connecting": "Conectando...",
-    "route": "No túnel, adicione uma rota (Published application) para:",
-    "addresses": "Endereços de serviço"
+    "create": "Create a tunnel",
+    "connect": "Connect",
+    "connecting": "Connecting...",
+    "route": "In your tunnel, add a published application route to:",
+    "addresses": "Service addresses"
   }
 }

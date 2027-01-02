@@ -1,25 +1,25 @@
 {
-  "button": "Отправлять результаты",
-  "title": "Отправка результатов",
-  "description": "Отправляйте каждый результат запроса в канал уведомлений (чат, почта, вебхук).",
-  "channel": "Канал",
-  "when": "Когда отправлять",
-  "format": "Формат",
-  "column": "Столбец",
-  "operator": "Оператор",
-  "value": "Значение",
-  "leaves": "Результаты запроса покидают этот сервер через канал.",
-  "stale": "Запрос изменен, поэтому ничего не отправляется. Сохраните еще раз, чтобы подтвердить.",
-  "last": "Последняя отправка: {{status}}",
-  "stop": "Прекратить отправку",
-  "save": "Сохранить",
+  "button": "Send results",
+  "title": "Send results",
+  "description": "Send each result of this query to a notification channel (chat, email, webhook).",
+  "channel": "Channel",
+  "when": "Send",
+  "format": "As",
+  "column": "Column",
+  "operator": "Operator",
+  "value": "Value",
+  "leaves": "Query results leave this server through the channel.",
+  "stale": "The query changed, so nothing is being sent. Save again to approve it.",
+  "last": "Last send: {{status}}",
+  "stop": "Stop sending",
+  "save": "Save",
   "whenOption": {
-    "rows": "Когда есть строки",
-    "always": "При каждом запуске",
-    "match": "Когда строка совпала"
+    "rows": "When it returns rows",
+    "always": "Every run",
+    "match": "When a row matches"
   },
   "formatOption": {
-    "table": "Таблица",
+    "table": "Table",
     "csv": "CSV"
   }
 }

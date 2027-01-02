@@ -1,43 +1,43 @@
 {
-  "title": "Дополнения",
-  "description": "Пакеты, установленные на этом сервере, например дополнительные языки интерфейса.",
-  "tableLabel": "Установленные дополнения",
+  "title": "Add-ons",
+  "description": "Packs installed on this server, such as extra interface languages.",
+  "tableLabel": "Installed add-ons",
   "unavailable": {
-    "title": "Дополнения недоступны",
-    "description": "Возможно, они отключены на этом сервере, или список не удалось загрузить."
+    "title": "Add-ons are not available",
+    "description": "They may be switched off on this server, or the list could not be loaded."
   },
   "empty": {
-    "title": "Дополнения не установлены",
-    "description": "Установленные языковые пакеты появятся здесь и в выборе языка."
+    "title": "No add-ons installed",
+    "description": "Installed language packs appear here and in the language picker."
   },
   "columns": {
-    "id": "Пакет",
-    "kind": "Тип",
-    "version": "Версия"
+    "id": "Pack",
+    "kind": "Kind",
+    "version": "Version"
   },
-  "available": "Доступные дополнения",
-  "revoked": "Отозван",
-  "updateAvailable": "Доступно обновление: {{version}}",
+  "available": "Available add-ons",
+  "revoked": "Revoked",
+  "updateAvailable": "Update available: {{version}}",
   "actions": {
-    "update": "Обновить",
-    "updateNamed": "Обновить {{id}}",
-    "refresh": "Обновить список",
-    "refreshing": "Обновление...",
-    "installFile": "Установить файл пакета",
-    "install": "Установить",
-    "installing": "Установка...",
-    "rollback": "Откатить",
-    "installNamed": "Установить {{id}}",
-    "rollbackNamed": "Откатить {{id}}"
+    "update": "Update",
+    "updateNamed": "Update {{id}}",
+    "refresh": "Refresh list",
+    "refreshing": "Refreshing...",
+    "installFile": "Install pack file",
+    "install": "Install",
+    "installing": "Installing...",
+    "rollback": "Roll back",
+    "installNamed": "Install {{id}}",
+    "rollbackNamed": "Roll back {{id}}"
   },
   "file": {
-    "title": "Установка подписанного файла пакета",
-    "description": "Перед установкой сервер проверяет подпись.",
-    "label": "Подписанный файл .pack.json",
-    "cancel": "Отмена"
+    "title": "Install a signed pack file",
+    "description": "The server checks the signature before anything is installed.",
+    "label": "Signed .pack.json file",
+    "cancel": "Cancel"
   },
   "rollback": {
-    "title": "Откатить {{id}}?",
-    "description": "Предыдущая сохранённая версия пакета заменит текущую."
+    "title": "Roll back {{id}}?",
+    "description": "The previous kept version of this pack replaces the current one."
   }
 }

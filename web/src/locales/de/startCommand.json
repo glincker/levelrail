@@ -1,23 +1,23 @@
 {
-  "title": "Startbefehl",
-  "tip": "Jede Zeile ist ein Argument und wird unverändert ohne Shell übergeben.",
-  "imageDefault": "Der Standard des Images wird verwendet.",
-  "programRequired": "Der Programmname darf nicht leer sein.",
-  "save": "Speichern",
-  "saving": "Wird gespeichert",
-  "saved": "Startbefehl gespeichert.",
+  "title": "Start command",
+  "tip": "Each row is one argument, passed as written without a shell.",
+  "imageDefault": "Using the image default.",
+  "programRequired": "The program name cannot be empty.",
+  "save": "Save",
+  "saving": "Saving",
+  "saved": "Start command saved.",
   "entrypoint": {
     "title": "Entrypoint",
-    "help": "Das Programm, das den Container startet.",
-    "argument": "Entrypoint-Argument {{n}}",
-    "remove": "Entrypoint-Argument {{n}} entfernen",
-    "add": "Entrypoint-Argument hinzufügen"
+    "help": "The program that starts the container.",
+    "argument": "Entrypoint argument {{n}}",
+    "remove": "Remove entrypoint argument {{n}}",
+    "add": "Add entrypoint argument"
   },
   "command": {
-    "title": "Befehl",
-    "help": "Argumente für den Entrypoint oder das Programm selbst.",
-    "argument": "Befehlsargument {{n}}",
-    "remove": "Befehlsargument {{n}} entfernen",
-    "add": "Befehlsargument hinzufügen"
+    "title": "Command",
+    "help": "Arguments passed to the entrypoint, or the program itself.",
+    "argument": "Command argument {{n}}",
+    "remove": "Remove command argument {{n}}",
+    "add": "Add command argument"
   }
 }

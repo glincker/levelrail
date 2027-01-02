@@ -46,10 +46,6 @@
   "addNone": "Every project is already in this team.",
   "addGoProjects": "Go to projects",
   "addAccept": "Access follows the new team: members of the old team lose access.",
-  "addSubmit_one": "Add {{count}} project",
-  "addSubmit_other": "Add {{count}} projects",
-  "addDone_one": "{{count}} project added.",
-  "addDone_other": "{{count}} projects added.",
   "existing": {
     "title": "Or move something you already have",
     "move": "Move here",
@@ -113,5 +109,9 @@
     "moving": "Moving...",
     "appMoved": "App \"{{name}}\" moved.",
     "databaseMoved": "Database \"{{name}}\" moved."
-  }
+  },
+  "addSubmit_one": "Add {{count}} project",
+  "addSubmit_other": "Add {{count}} projects",
+  "addDone_one": "{{count}} project added.",
+  "addDone_other": "{{count}} projects added."
 }

@@ -1,0 +1,11 @@
+{
+  "phase": {
+    "updating": "Installing updates",
+    "waiting-for-server": "Waiting for the server to come back",
+    "waiting-for-apps": "Waiting for apps"
+  },
+  "alreadyDown": "Apps already down before this update: {{names}}",
+  "updateRemaining_one": "Update the remaining server",
+  "updateRemaining_few": "Update the remaining {{count}} servers",
+  "updateRemaining_other": "Update the remaining {{count}} servers"
+}

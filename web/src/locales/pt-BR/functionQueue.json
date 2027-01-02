@@ -1,39 +1,39 @@
 {
-  "title": "Chamadas em espera",
-  "error": "Não foi possível carregar a fila: {{message}}",
-  "counts": "{{waiting}} em espera, {{running}} em execução, {{givenUp}} abandonadas no último dia",
+  "title": "Waiting calls",
+  "error": "Could not load the queue: {{message}}",
+  "counts": "{{waiting}} waiting, {{running}} running, {{givenUp}} given up in the last day",
   "hold": {
-    "stopped": "{{name}} está parada. As chamadas esperam e rodam quando ela iniciar.",
-    "spend_limit": "{{name}} está pausada pelo limite de gastos. As chamadas esperam até o limite permitir.",
-    "server_offline": "O servidor de {{name}} está offline. As chamadas esperam ele voltar.",
-    "deploying": "{{name}} está sendo implantada. As chamadas esperam a implantação terminar.",
-    "timeouts": "{{name}} estourou o tempo várias vezes seguidas. Uma chamada é tentada de tempos em tempos."
+    "stopped": "{{name}} is stopped. Its calls wait and run when it starts.",
+    "spend_limit": "{{name}} is paused by its spend limit. Its calls wait until the limit allows it.",
+    "server_offline": "The server of {{name}} is offline. Its calls wait until it is back.",
+    "deploying": "{{name}} is being deployed. Its calls wait until the deploy ends.",
+    "timeouts": "{{name}} timed out several times in a row. One call is tried from time to time."
   },
-  "heldNote": "Chamadas em espera não gastam tentativas. Até {{max}} são mantidas.",
-  "oldest": "Chamada mais antiga esperando desde {{time}}",
-  "lastGivenUp": "Última abandonada: {{note}}",
-  "start": "Iniciar função",
-  "send": "Enviar agora",
-  "retry": "Tentar abandonadas ({{n}})",
-  "skip": "Pular a mais antiga",
-  "drop": "Descartar em espera",
+  "heldNote": "Waiting calls use no tries. Up to {{max}} are kept.",
+  "oldest": "Oldest call waiting since {{time}}",
+  "lastGivenUp": "Last given up: {{note}}",
+  "start": "Start function",
+  "send": "Send now",
+  "retry": "Retry given up ({{n}})",
+  "skip": "Skip oldest",
+  "drop": "Drop waiting",
   "confirm": {
-    "title": "Descartar as chamadas em espera ({{n}})?",
-    "body": "Elas não são enviadas para {{name}}. Ficam nas chamadas com falha, onde você pode tentar de novo."
+    "title": "Drop waiting calls ({{n}})?",
+    "body": "They are not sent to {{name}}. They stay in the dead letters, where you can retry them."
   },
   "done": {
-    "release": "Chamadas em envio: {{n}}",
-    "retry": "Chamadas de volta à fila: {{n}}",
-    "skip": "Chamadas puladas: {{n}}",
-    "drop": "Chamadas descartadas: {{n}}"
+    "release": "Sending calls: {{n}}",
+    "retry": "Calls queued again: {{n}}",
+    "skip": "Calls skipped: {{n}}",
+    "drop": "Calls dropped: {{n}}"
   },
   "confirmRetry": {
-    "title": "Enviar de novo as chamadas abandonadas ({{n}})?",
-    "body": "Elas são enviadas novamente para {{name}}. As puladas ou descartadas por uma pessoa ficam de fora."
+    "title": "Send given up calls again ({{n}})?",
+    "body": "They are sent to {{name}} again. Calls a person skipped or dropped are left out."
   },
-  "left": "Chamadas deixadas para depois, a fila está cheia: {{n}}",
+  "left": "Calls left for later, the queue is full: {{n}}",
   "confirmSkip": {
-    "title": "Pular a chamada em espera mais antiga?",
-    "body": "Ela não é enviada para {{name}}. As outras chamadas continuam esperando. Ela fica nas mensagens mortas."
+    "title": "Skip the oldest waiting call?",
+    "body": "It is not sent to {{name}}. The other calls keep waiting. It stays in the dead letters."
   }
 }

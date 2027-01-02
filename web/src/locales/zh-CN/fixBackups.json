@@ -1,17 +1,17 @@
 {
   "backup": {
-    "button": "立即备份",
-    "label": "立即备份 {{name}}"
+    "button": "Back up now",
+    "label": "Back up {{name}} now"
   },
   "drill": {
-    "button": "重新演练",
-    "label": "重新运行 {{name}} 的恢复演练"
+    "button": "Run drill again",
+    "label": "Run the restore drill of {{name}} again"
   },
   "task": {
-    "button": "重新运行",
-    "label": "重新运行 {{name}} 的任务",
-    "confirmTitle": "重新运行此任务？",
-    "confirmBody": "{{name}} 的任务将立即运行一次，可能会修改数据。",
-    "confirm": "运行任务"
+    "button": "Run again",
+    "label": "Run the task of {{name}} again",
+    "confirmTitle": "Run this task again?",
+    "confirmBody": "The task of {{name}} runs once now. It may change data.",
+    "confirm": "Run task"
   }
 }

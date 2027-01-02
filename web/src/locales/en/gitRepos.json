@@ -138,8 +138,6 @@
     "branch": "Branch",
     "guess": "This is only the same repository name in a connected account. Check that it is yours.",
     "showPlan": "Show plan",
-    "apply_one": "Repair {{count}} app",
-    "apply_other": "Repair {{count}} apps",
     "cancel": "Cancel",
     "done": "Close",
     "old": "Now",
@@ -148,8 +146,6 @@
     "deploy": "Deploy",
     "deployStarted": "Deploy started",
     "webhookFailed": "The webhook could not be registered. Open the app to register it.",
-    "hidden_one": "{{count}} app you cannot see also uses this repository.",
-    "hidden_other": "{{count}} apps you cannot see also use this repository.",
     "cause": {
       "repo_not_found_one": "{{count}} app cannot read {{repo}}: it is gone or the login cannot see it.",
       "repo_not_found_other": "{{count}} apps cannot read {{repo}}: it is gone or the login cannot see it.",
@@ -196,7 +192,11 @@
       "github_app": "Reads it with the GitHub App.",
       "ssh_key": "Reads it with the app's SSH key.",
       "none": "Reads it without a login."
-    }
+    },
+    "apply_one": "Repair {{count}} app",
+    "apply_other": "Repair {{count}} apps",
+    "hidden_one": "{{count}} app you cannot see also uses this repository.",
+    "hidden_other": "{{count}} apps you cannot see also use this repository."
   },
   "sourceRows": {
     "connectPrompt": "Connect {{name}} to pick a repository.",

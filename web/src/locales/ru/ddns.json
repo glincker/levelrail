@@ -1,79 +1,79 @@
 {
-  "title": "Динамический DNS",
-  "description": "Направляет DNS-запись на этот сервер при смене его публичного IP. Изменения применяются сразу.",
+  "title": "Dynamic DNS",
+  "description": "Keeps a DNS record pointed at this server when its public IP changes. Changes apply immediately.",
   "status": {
-    "running": "Работает",
-    "failing": "Сбои",
-    "off": "Выключено",
-    "label": "Статус обновления"
+    "running": "Running",
+    "failing": "Failing",
+    "off": "Off",
+    "label": "Updater status"
   },
   "source": {
-    "stored": "Сохранено",
-    "default": "Значения по умолчанию"
+    "stored": "Saved",
+    "default": "Using defaults"
   },
-  "enabled": "Включено",
+  "enabled": "Enabled",
   "provider": {
-    "label": "Провайдер",
-    "generic": "Произвольный URL",
+    "label": "Provider",
+    "generic": "Generic URL",
     "duckdns": "DuckDNS",
-    "godaddy": "GoDaddy",
     "porkbun": "Porkbun",
-    "desec": "deSEC"
+    "desec": "deSEC",
+    "godaddy": "GoDaddy"
   },
   "domains": {
-    "label": "Домены DuckDNS",
+    "label": "DuckDNS domains",
     "placeholder": "myhome,office",
-    "placeholderGodaddy": "home.example.com",
-    "labelHosts": "Имена хостов для обновления",
+    "labelHosts": "Hostnames to update",
     "placeholderPorkbun": "home.example.com",
-    "placeholderDesec": "home.example.dedyn.io"
+    "placeholderDesec": "home.example.dedyn.io",
+    "placeholderGodaddy": "home.example.com"
   },
   "target": {
-    "labelGeneric": "URL обновления",
-    "labelDuckdns": "Токен DuckDNS",
-    "placeholder": "Вставьте, чтобы задать или заменить",
-    "configured": "Настроено ({{host}})",
-    "configuredNoHost": "Настроено",
-    "notConfigured": "Не настроено",
-    "clear": "Очистить",
-    "cleared": "Учетные данные удалены.",
-    "labelGodaddy": "GoDaddy ключ:секрет",
+    "labelGeneric": "Update URL",
+    "labelDuckdns": "DuckDNS token",
     "labelPorkbun": "Porkbun apikey:secretapikey",
-    "labelDesec": "API-токен deSEC"
+    "labelDesec": "deSEC API token",
+    "placeholder": "Paste to set or replace",
+    "configured": "Configured ({{host}})",
+    "configuredNoHost": "Configured",
+    "notConfigured": "Not configured",
+    "clear": "Clear",
+    "cleared": "Credential cleared.",
+    "labelGodaddy": "GoDaddy key:secret"
   },
   "advanced": {
-    "toggle": "Дополнительные настройки (9)",
-    "interval": "Проверять каждые (с)",
-    "timeout": "Таймаут (с)",
-    "minGap": "Мин. интервал между обновлениями (с)",
-    "reassert": "Повторно отправлять каждые (с)",
-    "failAlertAfter": "Оповещать после сбоев",
-    "quorum": "Кворум проб",
-    "probeUrls": "URL проб (по одному в строке)",
-    "allowPrivate": "Разрешить приватные адреса",
-    "summary": "Каждые {{interval}} с, таймаут {{timeout}} с, кворум {{quorum}}, оповещение после {{failAlertAfter}} сбоев",
-    "allowInsecureHttp": "Разрешить обычный HTTP"
+    "toggle": "Advanced settings (9)",
+    "interval": "Check every (s)",
+    "timeout": "Timeout (s)",
+    "minGap": "Min gap between updates (s)",
+    "reassert": "Re-send every (s)",
+    "failAlertAfter": "Alert after failures",
+    "quorum": "Probe quorum",
+    "probeUrls": "Probe URLs (one per line)",
+    "allowPrivate": "Allow private addresses",
+    "summary": "Every {{interval}}s, timeout {{timeout}}s, quorum {{quorum}}, alert after {{failAlertAfter}} failures",
+    "allowInsecureHttp": "Allow plain HTTP"
   },
   "last": {
-    "title": "Последняя проверка",
-    "never": "Проверок еще не было",
+    "title": "Last check",
+    "never": "No check yet",
     "ip": "IP {{ip}}",
-    "result": "Результат: {{result}}",
-    "check": "проверено {{when}}",
-    "change": "изменено {{when}}",
-    "failures": "Сбоев подряд: {{count}}",
-    "alert": "Оповещение активно"
+    "result": "Result: {{result}}",
+    "check": "checked {{when}}",
+    "change": "changed {{when}}",
+    "failures": "{{count}} failures in a row",
+    "alert": "Alert active"
   },
   "result": {
-    "ok": "ок",
-    "failing": "сбои",
-    "pending": "ожидание",
-    "not running": "не запущено"
+    "ok": "ok",
+    "failing": "failing",
+    "pending": "pending",
+    "not running": "not running"
   },
-  "save": "Сохранить",
-  "saving": "Сохранение...",
-  "saved": "Динамический DNS сохранен.",
+  "save": "Save",
+  "saving": "Saving...",
+  "saved": "Dynamic DNS saved.",
   "error": {
-    "number": "Используйте целые числа от 1."
+    "number": "Use whole numbers of 1 or more."
   }
 }

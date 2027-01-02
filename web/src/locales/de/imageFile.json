@@ -1,18 +1,18 @@
 {
   "card": {
-    "title": "Image-Datei",
-    "hint": "Ein docker-save-Archiv, ohne Registry"
+    "title": "Image file",
+    "hint": "A docker save archive, no registry"
   },
-  "hint": "Lade eine \"docker save\"-Datei (.tar oder .tar.gz) hoch. Sie wird auf diesen Server geladen.",
-  "choose": "Datei wählen oder hierher ziehen",
-  "upload": "Image hochladen",
-  "uploading": "Wird hochgeladen...",
-  "replace": "Vorhandene Tags ersetzen",
-  "loaded": "{{ref}} geladen",
-  "name": "App-Name",
-  "port": "Container-Port",
-  "create": "App erstellen",
-  "progress": "Wird hochgeladen: {{percent}} %",
-  "processing": "Wird verarbeitet...",
-  "cancel": "Abbrechen"
+  "hint": "Upload a \"docker save\" .tar or .tar.gz. It is loaded onto this server.",
+  "choose": "Choose or drop a file",
+  "upload": "Upload image",
+  "uploading": "Uploading...",
+  "replace": "Replace existing tags",
+  "loaded": "Loaded {{ref}}",
+  "name": "App name",
+  "port": "Container port",
+  "create": "Create app",
+  "progress": "Uploading: {{percent}}%",
+  "processing": "Processing...",
+  "cancel": "Cancel"
 }

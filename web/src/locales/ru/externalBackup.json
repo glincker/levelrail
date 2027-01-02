@@ -1,4 +1,4 @@
 {
-  "nothing": "Именованных томов нет, поэтому копировать нечего. Копируются только именованные тома.",
-  "skippedTitle": "Папки хоста без резервной копии"
+  "nothing": "No named volumes here, so there is nothing to back up. Only named volumes are copied.",
+  "skippedTitle": "Host folders not backed up"
 }

@@ -1,265 +1,265 @@
 {
-  "title": "Формы",
-  "description": "Собирайте отправки из HTML-форм вашего статического сайта. У каждой формы есть публичный эндпоинт, на который нужно отправлять данные.",
-  "loading": "Загрузка форм",
-  "loadError": "Не удалось загрузить формы.",
-  "retry": "Повторить",
-  "new": "Новая форма",
+  "title": "Forms",
+  "description": "Collect submissions from the HTML forms on your static site. Each form gets a public endpoint to post to.",
+  "loading": "Loading forms",
+  "loadError": "Could not load forms.",
+  "retry": "Try again",
+  "new": "New form",
   "create": {
-    "title": "Новая форма",
-    "description": "Выберите короткое имя. Оно станет частью адреса эндпоинта и не может быть изменено позже.",
-    "name": "Название формы",
+    "title": "New form",
+    "description": "Pick a short name. It becomes part of the endpoint address and cannot be changed later.",
+    "name": "Form name",
     "namePlaceholder": "contact",
-    "submit": "Создать форму",
-    "submitting": "Создание"
+    "submit": "Create form",
+    "submitting": "Creating"
   },
-  "empty": {
-    "title": "Форм пока нет",
-    "description": "Создайте форму, настройте ее поля, вставьте сниппет на сайт, и отправки появятся здесь.",
-    "cta": "Создать первую форму"
-  },
-  "endpoint": "Эндпоинт",
-  "snippet": "HTML-сниппет",
-  "copy": "Копировать",
-  "copied": "Скопировано",
-  "copyFailed": "Не удалось скопировать",
-  "counts": "Отправок: {{total}}, спама: {{spam}}",
-  "settings": {
-    "title": "Настройки",
-    "redirect": "Перенаправление после отправки",
-    "redirectHint": "Браузеры направляются сюда после отправки. Оставьте пустым, чтобы показать простую страницу с благодарностью.",
-    "honeypot": "Поле-ловушка для спама",
-    "honeypotHint": "Скрытое поле, которое настоящие посетители оставляют пустым. Отправки с заполненным полем сохраняются как спам и никогда не уведомляют вас.",
-    "channels": "Уведомлять о новых отправках",
-    "noChannels": "Каналы уведомлений пока не настроены. Добавьте один в разделе «Оповещения», чтобы узнавать о новых отправках.",
-    "save": "Сохранить настройки",
-    "saving": "Сохранение",
-    "saved": "Настройки формы сохранены."
-  },
-  "delete": {
-    "button": "Удалить форму",
-    "title": "Удалить эту форму?",
-    "description": "Эндпоинт сразу перестанет принимать данные.",
-    "consequence": "Все сохраненные отправки этой формы будут удалены без возможности восстановления.",
-    "confirm": "Удалить форму",
-    "pending": "Удаление"
-  },
-  "retention": "Отправки удаляются через {{days}} дн. Хранится только хеш адреса отправителя с солью, сам адрес никогда не хранится.",
-  "inbox": {
-    "title": "Входящие",
-    "search": "Поиск по отправкам",
-    "filterAll": "Все",
-    "filterInbox": "Не спам",
-    "filterSpam": "Спам",
-    "export": "Экспорт в CSV",
-    "loading": "Загрузка отправок",
-    "loadError": "Не удалось загрузить отправки.",
-    "emptyTitle": "Отправок пока нет",
-    "emptyDescription": "Отправьте данные на эндпоинт выше или пошлите тест со своего сайта, и они появятся здесь.",
-    "noMatchTitle": "Ничего не найдено",
-    "noMatchDescription": "Попробуйте другой поиск или фильтр.",
-    "spamBadge": "Спам",
-    "markSpam": "Пометить как спам",
-    "markNotSpam": "Не спам",
-    "remove": "Удалить",
-    "actionFailed": "Это изменение не сохранилось.",
-    "loadMore": "Загрузить еще",
-    "reason": {
-      "honeypot": "Заполнена ловушка для спама",
-      "too_many_links": "Слишком много ссылок",
-      "empty": "Нет полей",
-      "manual": "Помечено вами"
+  "recipes": {
+    "title": "Start from a recipe (optional)",
+    "contact": {
+      "title": "Contact form to email",
+      "body": "Name, email and message. Notifies your email channel."
     },
-    "testBadge": "Тест",
-    "bulk": {
-      "label": "Массовые действия",
-      "selectShown": "Выбрать все показанные",
-      "select": "Выбрать отправку {{id}} от {{time}}",
-      "selected": "Выбрано {{selected}} из {{shown}} показанных.",
-      "moreNotLoaded": "Более старые отправки не загружены и не включены.",
-      "deleteTitle_one": "Удалить {{count}} отправку из {{form}}?",
-      "deleteTitle_few": "Удалить {{count}} отправки из {{form}}?",
-      "deleteTitle_many": "Удалить {{count}} отправок из {{form}}?",
-      "deleteTitle_other": "Удалить {{count}} отправки из {{form}}?",
-      "deleteBody": "Это нельзя отменить.",
-      "deleteConfirm_one": "Удалить {{count}} отправку",
-      "deleteConfirm_few": "Удалить {{count}} отправки",
-      "deleteConfirm_many": "Удалить {{count}} отправок",
-      "deleteConfirm_other": "Удалить {{count}} отправки",
-      "exportFirst": "Сначала экспортировать этот поиск в CSV",
-      "title": {
-        "spam": "Пометка как спам в {{form}}",
-        "unspam": "Снятие пометки спама в {{form}}",
-        "delete": "Удаление из {{form}}"
-      },
-      "progress": "Отправлено {{sent}} из {{total}}",
-      "keepOpen": "Не закрывайте страницу до завершения.",
-      "done": {
-        "spam_one": "Помечена как спам {{count}} отправка.",
-        "spam_few": "Помечено как спам {{count}} отправки.",
-        "spam_many": "Помечено как спам {{count}} отправок.",
-        "spam_other": "Помечено как спам {{count}} отправки.",
-        "unspam_one": "Снята пометка спама: {{count}} отправка.",
-        "unspam_few": "Снята пометка спама: {{count}} отправки.",
-        "unspam_many": "Снята пометка спама: {{count}} отправок.",
-        "unspam_other": "Снята пометка спама: {{count}} отправки.",
-        "delete_one": "Удалена {{count}} отправка.",
-        "delete_few": "Удалено {{count}} отправки.",
-        "delete_many": "Удалено {{count}} отправок.",
-        "delete_other": "Удалено {{count}} отправки."
-      },
-      "gone_one": "{{count}} запись уже отсутствовала и не учтена.",
-      "gone_few": "{{count}} записи уже отсутствовали и не учтены.",
-      "gone_many": "{{count}} записей уже отсутствовали и не учтены.",
-      "gone_other": "{{count}} записи уже отсутствовали и не учтены.",
-      "left_one": "Не подтверждена {{count}} запись.",
-      "left_few": "Не подтверждены {{count}} записи.",
-      "left_many": "Не подтверждено {{count}} записей.",
-      "left_other": "Не подтверждено {{count}} записи.",
-      "stopped": {
-        "auth": "Остановлено: вы вышли из системы. Остальное не отправлено.",
-        "forbidden": "Остановлено: у вас нет права изменять эту форму. Остальное не отправлено.",
-        "limited": "Остановлено: слишком много запросов. Подождите и повторите для остальных."
-      },
-      "state": {
-        "gone": "Уже отсутствует",
-        "refused": "Отклонено",
-        "unclear": "Неясно, проверьте входящие",
-        "notSent": "Не отправлено"
-      },
-      "item": "Отправка {{id}}, {{time}}:",
-      "close": "Закрыть",
-      "leaveTitle": "Остановить выполнение?",
-      "leaveBody": "Неотправленные запросы отправлены не будут. Текущий может ещё завершиться.",
-      "leave": "Остановить и уйти",
-      "stay": "Продолжить"
+    "newsletter": {
+      "title": "Newsletter signup",
+      "body": "One email field. Export the list as CSV."
+    },
+    "feedback": {
+      "title": "Feedback to Slack",
+      "body": "A message and optional email. Notifies your Slack channel."
     }
   },
-  "betaHint": "Бета: прием форм работает, но их конструктор и ограничения еще меняются.",
-  "intro": "Статические сайты не могут выполнять серверный код. Формы дают вашему сайту публичный эндпоинт, который сохраняет отправки.",
-  "howItWorks": "Как это работает",
+  "empty": {
+    "title": "No forms yet",
+    "description": "Create a form, design its fields, paste the snippet into your site, and submissions land here.",
+    "cta": "Create your first form"
+  },
+  "endpoint": "Endpoint",
+  "snippet": "HTML snippet",
+  "copy": "Copy",
+  "copied": "Copied",
+  "copyFailed": "Could not copy",
+  "counts": "{{total}} submissions, {{spam}} spam",
+  "settings": {
+    "title": "Settings",
+    "redirect": "Redirect after submit",
+    "redirectHint": "Browsers are sent here after a post. Leave empty to show a plain thank-you page.",
+    "honeypot": "Spam trap field",
+    "honeypotHint": "A hidden field real visitors leave empty. Posts that fill it are kept as spam and never notify you.",
+    "channels": "Notify on new submissions",
+    "noChannels": "No notification channels are set up yet. Add one under Alerts to be told about new submissions.",
+    "save": "Save settings",
+    "saving": "Saving",
+    "saved": "Form settings saved."
+  },
+  "delete": {
+    "button": "Delete form",
+    "title": "Delete this form?",
+    "description": "The endpoint stops accepting posts right away.",
+    "consequence": "All stored submissions for this form are deleted and cannot be recovered.",
+    "confirm": "Delete form",
+    "pending": "Deleting"
+  },
+  "retention": "Submissions are deleted after {{days}} days. Only a salted hash of the sender address is stored, never the address.",
+  "inbox": {
+    "title": "Inbox",
+    "search": "Search submissions",
+    "filterAll": "All",
+    "filterInbox": "Not spam",
+    "filterSpam": "Spam",
+    "export": "Export CSV",
+    "loading": "Loading submissions",
+    "loadError": "Could not load submissions.",
+    "emptyTitle": "No submissions yet",
+    "emptyDescription": "Post to the endpoint above, or send a test from your site, and it appears here.",
+    "noMatchTitle": "Nothing matches",
+    "noMatchDescription": "Try a different search or filter.",
+    "spamBadge": "Spam",
+    "markSpam": "Mark as spam",
+    "markNotSpam": "Not spam",
+    "remove": "Delete",
+    "actionFailed": "That change did not save.",
+    "loadMore": "Load more",
+    "reason": {
+      "honeypot": "Filled the spam trap",
+      "too_many_links": "Too many links",
+      "empty": "No fields",
+      "manual": "Marked by you"
+    },
+    "testBadge": "Test",
+    "bulk": {
+      "label": "Bulk actions",
+      "selectShown": "Select all shown",
+      "select": "Select submission {{id}} from {{time}}",
+      "selected": "{{selected}} of {{shown}} shown selected.",
+      "moreNotLoaded": "Older submissions are not loaded and not included.",
+      "deleteBody": "This cannot be undone.",
+      "exportFirst": "Export CSV of this search first",
+      "title": {
+        "spam": "Marking as spam in {{form}}",
+        "unspam": "Marking as not spam in {{form}}",
+        "delete": "Deleting from {{form}}"
+      },
+      "progress": "{{sent}} of {{total}} sent",
+      "keepOpen": "Keep this page open until the run ends.",
+      "done": {
+        "spam_one": "Marked {{count}} submission as spam.",
+        "spam_few": "Marked {{count}} submissions as spam.",
+        "spam_many": "Marked {{count}} submissions as spam.",
+        "spam_other": "Marked {{count}} submissions as spam.",
+        "unspam_one": "Marked {{count}} submission as not spam.",
+        "unspam_few": "Marked {{count}} submissions as not spam.",
+        "unspam_many": "Marked {{count}} submissions as not spam.",
+        "unspam_other": "Marked {{count}} submissions as not spam.",
+        "delete_one": "Deleted {{count}} submission.",
+        "delete_few": "Deleted {{count}} submissions.",
+        "delete_many": "Deleted {{count}} submissions.",
+        "delete_other": "Deleted {{count}} submissions."
+      },
+      "stopped": {
+        "auth": "Stopped: you are signed out. The rest were not sent.",
+        "forbidden": "Stopped: you are not allowed to change this form. The rest were not sent.",
+        "limited": "Stopped: too many requests. Wait a moment, then try the rest again."
+      },
+      "state": {
+        "gone": "Already gone",
+        "refused": "Refused",
+        "unclear": "Unclear, check the inbox",
+        "notSent": "Not sent"
+      },
+      "item": "Submission {{id}}, {{time}}:",
+      "close": "Close",
+      "leaveTitle": "Stop this run?",
+      "leaveBody": "Requests not sent yet will not be sent. The one in progress may still finish.",
+      "leave": "Stop and leave",
+      "stay": "Keep running",
+      "deleteTitle_one": "Delete {{count}} submission from {{form}}?",
+      "deleteTitle_few": "Delete {{count}} submissions from {{form}}?",
+      "deleteTitle_many": "Delete {{count}} submissions from {{form}}?",
+      "deleteTitle_other": "Delete {{count}} submissions from {{form}}?",
+      "deleteConfirm_one": "Delete {{count}} submission",
+      "deleteConfirm_few": "Delete {{count}} submissions",
+      "deleteConfirm_many": "Delete {{count}} submissions",
+      "deleteConfirm_other": "Delete {{count}} submissions",
+      "gone_one": "{{count}} was already gone and is not counted.",
+      "gone_few": "{{count}} were already gone and are not counted.",
+      "gone_many": "{{count}} were already gone and are not counted.",
+      "gone_other": "{{count}} were already gone and are not counted.",
+      "left_one": "{{count}} was not confirmed.",
+      "left_few": "{{count}} were not confirmed.",
+      "left_many": "{{count}} were not confirmed.",
+      "left_other": "{{count}} were not confirmed."
+    }
+  },
+  "betaHint": "Beta: form capture works, but its designer and limits are still changing.",
+  "intro": "Static sites cannot run server code. Forms gives your site a public endpoint that stores submissions.",
+  "howItWorks": "How it works",
   "hero": {
-    "alt": "Посетитель заполняет форму на вашем сайте и нажимает «Отправить». Отправка попадает на ваш эндпоинт Levelrail, появляется во входящих и вызывает уведомление.",
-    "caption": "Настройте форму, вставьте ее на статический сайт и читайте отправки здесь.",
-    "site": "Ваш сайт",
-    "endpoint": "Эндпоинт",
-    "inbox": "Входящие",
-    "notice": "Новая отправка"
+    "alt": "A visitor fills in a form on your site and presses Send. The submission travels to your Levelrail endpoint, appears in the inbox and triggers a notification.",
+    "caption": "Design a form, paste it into your static site, and read submissions here.",
+    "site": "Your site",
+    "endpoint": "Endpoint",
+    "inbox": "Inbox",
+    "notice": "New submission"
   },
   "steps": {
     "design": {
-      "title": "Настройте форму",
-      "body": "Выберите поля, подписи и сообщение об успехе."
+      "title": "Design your form",
+      "body": "Pick the fields, labels and success message."
     },
     "embed": {
-      "title": "Вставьте сниппет на сайт",
-      "body": "Скопируйте HTML или JavaScript на свою страницу."
+      "title": "Paste the snippet into your site",
+      "body": "Copy the HTML or JavaScript into your page."
     },
     "read": {
-      "title": "Читайте отправки здесь",
-      "body": "Получайте уведомление, когда кто-то что-то отправит."
+      "title": "Read submissions here",
+      "body": "Get notified when someone sends one."
     }
   },
   "notStatic": {
-    "title": "Формы предназначены для статических сайтов",
-    "description": "Это приложение запускает собственный серверный код, поэтому оно может само обрабатывать отправку форм. Формы собирают отправки для приложений, которые разворачиваются как статический сайт.",
-    "back": "Назад к приложению"
+    "title": "Forms are for static sites",
+    "description": "This app runs its own server code, so it can handle form posts itself. Forms collects submissions for apps that deploy as a static site.",
+    "back": "Back to the app"
   },
   "sections": {
     "design": {
-      "title": "Конструктор",
-      "help": "Выберите поля, которые заполняют посетители, и что они увидят после отправки."
+      "title": "Design",
+      "help": "Choose the fields visitors fill in and what they see after sending."
     },
     "embed": {
-      "title": "Встраивание",
-      "help": "Скопируйте это на свой статический сайт. Код обновляется по мере редактирования формы."
+      "title": "Embed",
+      "help": "Copy this into your static site. It follows your design as you edit."
     },
     "submissions": {
-      "title": "Отправки",
-      "help": "Всё, что присылают посетители, попадает сюда. Экспортируйте в CSV в любой момент."
+      "title": "Submissions",
+      "help": "Everything visitors send lands here. Export it as CSV any time."
     },
     "settings": {
-      "title": "Настройки",
-      "help": "Куда попадают посетители после отправки, защита от спама и кого уведомлять."
+      "title": "Settings",
+      "help": "Where visitors go afterwards, spam protection and who gets notified."
     }
   },
   "designer": {
-    "label": "Подпись",
-    "name": "Имя поля",
-    "type": "Тип",
+    "label": "Label",
+    "name": "Field name",
+    "type": "Type",
     "types": {
-      "text": "Текст",
+      "text": "Text",
       "email": "Email",
-      "textarea": "Длинный текст",
-      "select": "Выпадающий список",
-      "checkbox": "Флажок",
-      "number": "Число",
-      "url": "Веб-адрес",
-      "hidden": "Скрытое"
+      "textarea": "Long text",
+      "select": "Dropdown",
+      "checkbox": "Checkbox",
+      "number": "Number",
+      "url": "Web address",
+      "hidden": "Hidden"
     },
-    "placeholder": "Подсказка в поле",
-    "minLength": "Мин. длина",
-    "maxLength": "Макс. длина",
-    "options": "Варианты",
-    "optionsHint": "Один вариант на строку.",
-    "default": "Значение",
-    "required": "Обязательное",
-    "moveUp": "Поднять",
-    "moveDown": "Опустить",
-    "remove": "Удалить поле",
-    "addField": "Добавить поле",
-    "customize": "Настроить поля",
-    "usingDefault": "Эта форма использует поля по умолчанию: имя, email и сообщение. Настройте их, чтобы создать свои.",
-    "success": "Сообщение об успехе",
-    "successDefault": "Спасибо, ваша отправка получена.",
-    "successLabel": "После отправки",
-    "origins": "Разрешенные сайты (необязательно)",
-    "originsHint": "Один адрес на строку, например https://example.com. Браузеры на других сайтах получают отказ. Пусто разрешает любой сайт.",
-    "preview": "Превью в реальном времени",
-    "send": "Отправить",
-    "save": "Сохранить форму",
-    "saving": "Сохранение",
-    "saved": "Конструктор формы сохранен.",
-    "reset": "Вернуть поля по умолчанию"
+    "placeholder": "Placeholder",
+    "minLength": "Min length",
+    "maxLength": "Max length",
+    "options": "Options",
+    "optionsHint": "One option per line.",
+    "default": "Value",
+    "required": "Required",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove field",
+    "addField": "Add field",
+    "customize": "Customize fields",
+    "usingDefault": "This form uses the default fields: name, email and message. Customize them to design your own.",
+    "success": "Success message",
+    "successDefault": "Thanks, your submission was received.",
+    "successLabel": "After sending",
+    "origins": "Allowed sites (optional)",
+    "originsHint": "One address per line, like https://example.com. Browsers on other sites are refused. Empty allows any site.",
+    "preview": "Live preview",
+    "send": "Send",
+    "save": "Save design",
+    "saving": "Saving",
+    "saved": "Form design saved.",
+    "reset": "Back to default fields"
   },
   "embed": {
     "noPublicUrl": {
-      "title": "Публичный URL не задан",
-      "body": "Публичный URL не задан, поэтому этот эндпоинт работает только с этой машины. Посетители вашего сайта до него не достучатся.",
-      "fix": "Задать публичный URL"
+      "title": "No public URL is set",
+      "body": "No public URL is set, this endpoint only works from this machine. Visitors to your live site cannot reach it.",
+      "fix": "Set the public URL"
     },
     "variants": {
       "html": "HTML",
       "fetch": "JavaScript",
-      "minimal": "Минимальный"
+      "minimal": "Minimal"
     },
     "variantHint": {
-      "html": "HTML-сниппет",
-      "fetch": "HTML со скриптом fetch (остается на странице)",
-      "minimal": "Минимальная разметка (без подписей, стили ваши)"
+      "html": "HTML snippet",
+      "fetch": "HTML with a fetch script (stays on the page)",
+      "minimal": "Minimal markup (no labels, bring your own styling)"
     }
   },
   "test": {
-    "button": "Отправить тестовую отправку",
-    "sending": "Отправка",
-    "sent": "Тестовая отправка {{id}} сохранена",
-    "ok": "Она помечена как тест во входящих ниже.",
-    "flagged": "Она помечена как спам.",
-    "failed": "Не удалось отправить тест."
-  },
-  "recipes": {
-    "title": "Начать с шаблона (необязательно)",
-    "contact": {
-      "title": "Форма обратной связи на почту",
-      "body": "Имя, почта и сообщение. Уведомляет ваш почтовый канал."
-    },
-    "newsletter": {
-      "title": "Подписка на рассылку",
-      "body": "Одно поле для почты. Список можно выгрузить в CSV."
-    },
-    "feedback": {
-      "title": "Отзывы в Slack",
-      "body": "Сообщение и необязательная почта. Уведомляет ваш канал Slack."
-    }
+    "button": "Send a test submission",
+    "sending": "Sending",
+    "sent": "Test submission {{id}} stored",
+    "ok": "It is marked as a test in the inbox below.",
+    "flagged": "It was flagged as spam.",
+    "failed": "Could not send the test."
   }
 }

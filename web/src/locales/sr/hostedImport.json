@@ -1,0 +1,33 @@
+{
+  "open": "Import a hosted database",
+  "title": "Import from a hosted Postgres",
+  "subtitle": "Copies your data into {{name}}.",
+  "url": {
+    "label": "Source connection URL",
+    "hint": "postgres://user:password@host:port/database. Sent once, never saved."
+  },
+  "frozen": "I have stopped writes to the source",
+  "allowLarge": "Import even though the database is above the size limit",
+  "createRoles": "Create the missing roles on this database",
+  "check": "Check source",
+  "checking": "Checking...",
+  "run": "Run import",
+  "starting": "Starting...",
+  "cancel": "Cancel",
+  "close": "Close",
+  "failed": "The request failed.",
+  "findings": "Preflight results",
+  "ready": "Ready to import from {{source}}",
+  "blocked": "Fix the blocked items for {{source}}",
+  "replaces": "The import replaces the contents of {{name}}.",
+  "severity": {
+    "ok": "OK",
+    "warn": "Warning",
+    "block": "Blocked"
+  },
+  "status": {
+    "copying": "Copying data. You can close this window.",
+    "verified": "Last import verified. Tables checked: {{tables}}",
+    "failed": "Last import failed: {{reason}}"
+  }
+}

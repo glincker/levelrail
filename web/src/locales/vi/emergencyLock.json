@@ -1,0 +1,52 @@
+{
+  "banner": {
+    "title": "Emergency lock is on. Deploys are frozen.",
+    "action": "Review and unlock"
+  },
+  "lockedBy": "Locked by {{who}} on {{at}}.",
+  "reason": "Reason: {{reason}}",
+  "unknownActor": "an administrator",
+  "card": {
+    "title": "Emergency lock",
+    "description": "Freeze deploys and end every other session and user token at once, for example after a leaked credential. Rollbacks and health restarts keep working.",
+    "stateOff": "Not locked.",
+    "lock": "Lock this instance",
+    "unlock": "Lift the lock",
+    "docs": "Emergency access guide",
+    "loadError": "Could not read the lock state.",
+    "resultOk": "Locked. Ended {{sessions}} other sessions and {{tokens}} tokens. Kept {{kept}} internal tokens.",
+    "resultPartial": "Locked, but not everything ended: {{sessionFailures}} session removals and {{tokenFailures}} token revocations failed. Deploys are frozen. Revoke the rest by hand and check the audit log.",
+    "unlockedNote": "Lock lifted. Sessions and tokens the lock ended stay revoked. Pushes refused during the lock are not replayed, so push again. Deploys queued before the lock run now."
+  },
+  "dialog": {
+    "reasonLabel": "Reason",
+    "reasonHint": "Recorded in the audit log. Up to {{max}} characters.",
+    "reasonPlaceholder": "Leaked deploy token reported",
+    "lock": {
+      "title": "Lock this instance?",
+      "description": "Use this when you suspect a leaked credential or an intruder. It takes effect at once.",
+      "confirm": "Lock now",
+      "pending": "Locking...",
+      "stepUp": "Confirm it is you to lock this instance.",
+      "effects": {
+        "deploys": "Deploys freeze: new deploys, image updates, stack and IaC applies and push webhooks are refused until you unlock.",
+        "keeps": "Rollbacks and health restarts keep working.",
+        "sessions": "Every other session signs out.",
+        "tokens": "Every user token and CI token ends. The control plane's own short-lived tokens stay.",
+        "actor": "This session stays signed in."
+      }
+    },
+    "unlock": {
+      "title": "Lift the emergency lock?",
+      "description": "Deploys work again once you confirm.",
+      "confirm": "Unlock now",
+      "pending": "Unlocking...",
+      "stepUp": "Confirm it is you to lift the lock.",
+      "effects": {
+        "deploys": "Deploys work again. Deploys queued before the lock run now.",
+        "revoked": "Sessions and tokens the lock ended stay revoked.",
+        "pushes": "Pushes refused during the lock are not replayed. Push again."
+      }
+    }
+  }
+}

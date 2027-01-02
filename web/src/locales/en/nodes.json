@@ -3,15 +3,15 @@
     "title": "Capacity forecast",
     "diskLabel": "Disk",
     "memoryLabel": "Memory",
-    "diskFull_one": "Full in about {{count}} day",
-    "diskFull_other": "Full in about {{count}} days",
-    "memoryFull_one": "Full in about {{count}} day",
-    "memoryFull_other": "Full in about {{count}} days",
     "diskSoon": "Full in less than a day",
     "memorySoon": "Full in less than a day",
     "usage": "{{used}} of {{total}} used, growing {{rate}} a day",
     "reviewMemory": "Review app memory",
-    "note": "A straight line through recent use. Real use rarely grows this evenly."
+    "note": "A straight line through recent use. Real use rarely grows this evenly.",
+    "diskFull_one": "Full in about {{count}} day",
+    "diskFull_other": "Full in about {{count}} days",
+    "memoryFull_one": "Full in about {{count}} day",
+    "memoryFull_other": "Full in about {{count}} days"
   },
   "waitingDeploy": {
     "title": "A deploy waits for node {{node}}",
@@ -198,9 +198,9 @@
     "emptyHint": "Use Drain at the top of this page to move its apps and databases elsewhere.",
     "loadFailed": "Could not load the drain history.",
     "retry": "Try again",
+    "startedAt": "Started {{time}}",
     "moveCount_one": "{{count}} move",
-    "moveCount_other": "{{count}} moves",
-    "startedAt": "Started {{time}}"
+    "moveCount_other": "{{count}} moves"
   },
   "labels": {
     "title": "Labels",
@@ -229,8 +229,6 @@
     "description": "How workloads spread across zones. With zone labels set, new placements and drains prefer the zone with the fewest workloads.",
     "unlabeledZone": "No zone",
     "nodes": "{{online}} of {{total}} nodes online",
-    "workloads_one": "{{count}} workload",
-    "workloads_other": "{{count}} workloads",
     "share": "{{pct}}% of workloads in {{zone}}",
     "loadFailed": "Could not load the zones.",
     "retry": "Try again",
@@ -264,7 +262,9 @@
       "colCapacity": "Capacity",
       "colUsed": "Used",
       "colStranded": "Stranded"
-    }
+    },
+    "workloads_one": "{{count}} workload",
+    "workloads_other": "{{count}} workloads"
   },
   "placement": {
     "title": "Placement",
@@ -384,8 +384,6 @@
     "cardTitle": "Servers",
     "description": "Servers this control plane places apps and databases on.",
     "help": "Multi-node guide",
-    "count_one": "{{count}} node",
-    "count_other": "{{count}} nodes",
     "name": "Name",
     "address": "Address",
     "usage": "Usage",
@@ -395,8 +393,6 @@
     "never": "Never",
     "addressNotSet": "Not set",
     "agentUnknown": "Unknown",
-    "resourceCount_one": "{{count}} resource",
-    "resourceCount_other": "{{count}} resources",
     "emptyTitle": "You have one server",
     "emptyDescription": "Everything runs on the machine hosting the control plane. Add a server to spread apps and databases across machines, keep builds off production, or add capacity without resizing this one.",
     "addServer": "Add server",
@@ -406,7 +402,11 @@
     "sorted": {
       "asc": "sorted ascending",
       "desc": "sorted descending"
-    }
+    },
+    "count_one": "{{count}} node",
+    "count_other": "{{count}} nodes",
+    "resourceCount_one": "{{count}} resource",
+    "resourceCount_other": "{{count}} resources"
   },
   "status": {
     "pending": "Pending",
@@ -521,15 +521,11 @@
     "serial": "Serial",
     "issued": "Issued",
     "expires": "Expires",
-    "daysRemaining_one": "{{count}} day left",
-    "daysRemaining_other": "{{count}} days left",
     "lifetimeUsed": "Share of the certificate's lifetime used",
     "nextRenewal": "Next scheduled renewal",
     "estimated": "estimated until the agent reports its own",
     "lastRenewed": "Last renewed",
     "notSinceEnrollment": "Not since enrollment",
-    "renewalCount_one": "{{count}} renewal",
-    "renewalCount_other": "{{count}} renewals",
     "lastFailure": "Last renewal failure",
     "nextRetry": "next retry {{at}}",
     "privateKey": "Private key",
@@ -614,7 +610,11 @@
     "renewConsequenceAudit": "The request is recorded in the audit log and the node's security events.",
     "renewConfirm": "Renew now",
     "renewPending": "Requesting...",
-    "renewRequested": "Renewal requested for \"{{name}}\"."
+    "renewRequested": "Renewal requested for \"{{name}}\".",
+    "daysRemaining_one": "{{count}} day left",
+    "daysRemaining_other": "{{count}} days left",
+    "renewalCount_one": "{{count}} renewal",
+    "renewalCount_other": "{{count}} renewals"
   },
   "reenroll": {
     "trigger": "Re-enroll node",
@@ -632,16 +632,16 @@
     "generate": "Generate re-enroll token"
   },
   "joinTokens": {
-    "title_one": "{{count}} unused join token",
-    "title_other": "{{count}} unused join tokens",
     "description": "Anyone holding an unused join token can enroll a node. Revoke the ones you no longer need. A revoked token stops working immediately.",
     "expires": "expires {{when}}",
     "revoke": "Revoke",
     "revokeAll": "Revoke all",
-    "revoked_one": "Revoked {{count}} join token",
-    "revoked_other": "Revoked {{count}} join tokens",
     "revokeAllTitle": "Revoke all {{count}} join tokens?",
-    "revokeAllConsequence": "Any server still waiting to join with one of these tokens will be refused and needs a new token."
+    "revokeAllConsequence": "Any server still waiting to join with one of these tokens will be refused and needs a new token.",
+    "title_one": "{{count}} unused join token",
+    "title_other": "{{count}} unused join tokens",
+    "revoked_one": "Revoked {{count}} join token",
+    "revoked_other": "Revoked {{count}} join tokens"
   },
   "failure": {
     "title": "Failure handling",
@@ -846,17 +846,17 @@
       "zones": "Zones"
     },
     "nodes": "{{online}} of {{total}} nodes online",
-    "workloads_one": "{{count}} workload",
-    "workloads_other": "{{count}} workloads",
     "capacity": "{{cores}} cores, {{memory}} GiB memory, {{disk}} GiB free disk",
-    "unverified_one": "({{count}} node has not reported its capacity)",
-    "unverified_other": "({{count}} nodes have not reported their capacity)",
-    "unlabeled_one": "{{count}} of {{total}} nodes has no provider, region or zone label.",
-    "unlabeled_other": "{{count}} of {{total}} nodes have no provider, region or zone label.",
     "noLabels": "No node has a provider, region or zone label yet. Add a node with auto-detect, or label an existing one on its page.",
     "risksTitle": "Replicas in one failure domain",
     "loadFailed": "Could not load the domain overview.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "workloads_one": "{{count}} workload",
+    "workloads_other": "{{count}} workloads",
+    "unverified_one": "({{count}} node has not reported its capacity)",
+    "unverified_other": "({{count}} nodes have not reported their capacity)",
+    "unlabeled_one": "{{count}} of {{total}} nodes has no provider, region or zone label.",
+    "unlabeled_other": "{{count}} of {{total}} nodes have no provider, region or zone label."
   },
   "offlineApp": {
     "title": "Node {{node}} is offline, unseen for {{since}}",
@@ -940,8 +940,6 @@
   "resourcesTab": {
     "title": "Resources on this node",
     "list": "Resources placed on this node",
-    "placedTab_one": "Placed ({{count}})",
-    "placedTab_other": "Placed ({{count}})",
     "drainTab": "Drain preview",
     "empty": "Nothing you can see is placed on this node.",
     "kind": {
@@ -951,11 +949,13 @@
     "memory": "{{value}} memory",
     "noLimit": "No memory limit",
     "cpu": "{{value}} CPU",
-    "replicas_one": "{{count}} replica",
-    "replicas_other": "{{count}} replicas",
     "drainNothing": "A drain would move nothing: no app or database you can see runs here.",
     "drainSummary": "A drain would move the {{apps}} app(s) and {{databases}} database(s) you can see off this node. Nothing changes until you drain.",
-    "drainOrder": "Databases move first, then apps, one at a time, each verified on its new node."
+    "drainOrder": "Databases move first, then apps, one at a time, each verified on its new node.",
+    "placedTab_one": "Placed ({{count}})",
+    "placedTab_other": "Placed ({{count}})",
+    "replicas_one": "{{count}} replica",
+    "replicas_other": "{{count}} replicas"
   },
   "thresholds": {
     "title": "Alert thresholds",
@@ -1134,8 +1134,6 @@
       "agent": "Agent {{value}}",
       "acceptsApps": "This node also runs apps, so it cannot be paused here."
     },
-    "countLabel_one": "{{count}} builder",
-    "countLabel_other": "{{count}} builders",
     "emptyHeadline": "Build off this server",
     "emptyHelper": "Add a laptop or spare machine",
     "addAnother": "Add another builder",
@@ -1144,8 +1142,6 @@
     "addMachine": "Add a build machine",
     "addMachineHint": "Builds move off this server, so deploys stay fast.",
     "local": {
-      "cores_one": "{{count}} core",
-      "cores_other": "{{count}} cores",
       "lastBuild": "Last build {{when}}: {{app}}",
       "noBuild": "No builds yet",
       "status": {
@@ -1154,8 +1150,12 @@
         "pressure": "Under pressure",
         "draining": "Draining",
         "offline": "Offline"
-      }
+      },
+      "cores_one": "{{count}} core",
+      "cores_other": "{{count}} cores"
     },
+    "countLabel_one": "{{count}} builder",
+    "countLabel_other": "{{count}} builders",
     "recentFailed_one": "{{count}} recent failure",
     "recentFailed_other": "{{count}} recent failures"
   },
@@ -1255,14 +1255,14 @@
     "label": "Server",
     "auto": "Auto (best fit)",
     "hint": "Auto picks a server that fits. Choose one to pin it there.",
-    "gpu_one": "{{count}} GPU",
-    "gpu_other": "{{count}} GPUs",
     "status": {
       "pending": "pending",
       "online": "online",
       "offline": "offline",
       "cordoned": "cordoned"
-    }
+    },
+    "gpu_one": "{{count}} GPU",
+    "gpu_other": "{{count}} GPUs"
   },
   "platform": {
     "title": "Platform",
@@ -1676,11 +1676,11 @@
   },
   "temporaryBoxes": {
     "title": "Temporary boxes",
+    "expiry": "Nearest expiry {{when}}",
+    "open": "Open sandboxes",
     "count_one": "{{count}} running",
     "count_other": "{{count}} running",
     "paused_one": "{{count}} paused",
-    "paused_other": "{{count}} paused",
-    "expiry": "Nearest expiry {{when}}",
-    "open": "Open sandboxes"
+    "paused_other": "{{count}} paused"
   }
 }

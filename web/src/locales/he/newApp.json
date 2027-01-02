@@ -1,0 +1,919 @@
+{
+  "importResume": {
+    "created": "The app \"{{name}}\" was created, but its build did not start. Press Deploy to try the build again. To change its settings, open the app.",
+    "open": "Open {{name}}"
+  },
+  "title": "New app",
+  "description": "Pick a repository or another source. We read it through the provider API and suggest a setup for you to confirm. Nothing is cloned or created until you deploy.",
+  "steps": {
+    "label": "New app steps",
+    "source": "Where is it from",
+    "findings": "What we found",
+    "review": "Review and deploy"
+  },
+  "nav": {
+    "back": "Back",
+    "review": "Review"
+  },
+  "source": {
+    "analyzing": "Reading the repository...",
+    "noProvider": {
+      "lead": "No git provider is connected, and you don't need one. Paste a repository URL, pick a template or try the sample app."
+    },
+    "privateRepo": "We could not read this repository. If it is private, connect your git provider and pick it from the list.",
+    "privateRepoConnect": "Connect a git provider",
+    "analyze": "Analyze repository",
+    "repos": {
+      "listLabel": "Connected repositories",
+      "loading": "Loading your repositories",
+      "noMatch": "No repository matches \"{{query}}\". Paste its full URL to use it directly.",
+      "addAccess": "Add repository access on GitHub ({{account}})",
+      "private": "Private repository",
+      "pushed": "pushed {{when}}",
+      "partial": "Some connected accounts could not be listed. Paste a URL for anything missing.",
+      "retry": "Retry",
+      "refresh": "Refresh repositories",
+      "refreshing": "Refreshing...",
+      "emptyTitle": "No repositories found",
+      "emptyBody": "We can't see any repositories in your connected accounts yet. Refresh the list after granting access, or paste a repository URL above.",
+      "failedTitle": "Could not list your repositories",
+      "failedBody": "The provider did not answer. Refresh to try again, check the connection in Settings, or paste a repository URL above.",
+      "crashed": "The repository list could not be shown. Paste a repository URL above instead.",
+      "deployedAs": "Deployed as",
+      "openApp": "Open {{name}}",
+      "moreApps": "and {{count}} more: {{names}}"
+    },
+    "git": {
+      "title": "Import from Git",
+      "connectTitle": "Connect a git provider",
+      "connectBody": "Connect an account to pick from your repositories, or paste a repository URL above.",
+      "connect": "Connect",
+      "manageAll": "Manage Git connections",
+      "connectLabel": "Connect {{provider}}",
+      "connected": "Connected",
+      "needsAddress": "GitHub sign-in needs a public address for this server.",
+      "useUrlInstead": "Use a repository URL instead",
+      "manage": "Manage connections",
+      "noProviderHint": "Public repositories deploy without a git provider. Connect one below for private repos and deploy on push."
+    },
+    "templates": {
+      "title": "Start from a template",
+      "seeAll": "See all {{count}} templates",
+      "browse": "Browse the template catalog",
+      "loading": "Loading templates",
+      "unavailable": "The template list is not available right now. The full catalog is one click away.",
+      "gridLabel": "Featured templates",
+      "retry": "Retry",
+      "search": "Search templates",
+      "categories": "Template categories",
+      "noMatch": "No template matches \"{{query}}\". Try another word or browse the full catalog.",
+      "popular": "Popular templates",
+      "browseAll": "Browse all {{count}}"
+    },
+    "errorManage": "Check Git connections",
+    "find": {
+      "label": "Repository",
+      "placeholder": "Search repos or paste a git URL",
+      "hint": "Type to filter your repositories, or paste a GitHub, GitLab, Gitea or Bitbucket URL (https, git@ or a /tree/branch link).",
+      "useUrl": "Use this URL",
+      "clear": "Clear"
+    },
+    "choose": {
+      "label": "Choose where your app comes from",
+      "git": {
+        "title": "Git repository",
+        "hint": "Paste a URL or pick a repo"
+      },
+      "template": {
+        "title": "Template",
+        "hint": "Self-host a ready-made app"
+      },
+      "image": {
+        "title": "Container image",
+        "hint": "Compose or docker run"
+      },
+      "sample": {
+        "title": "Sample app",
+        "hint": "Try it with one click"
+      },
+      "static": {
+        "title": "Static site",
+        "hint": "Drop a folder or zip, no container"
+      },
+      "import": {
+        "title": "Import",
+        "hint": "Compose, docker run or another platform"
+      },
+      "more": {
+        "title": "More ways",
+        "hint": "Import, sample, static site"
+      },
+      "recommended": "Recommended"
+    },
+    "sample": {
+      "body": "Deploys a small public sample app so you can see a running deploy in seconds."
+    }
+  },
+  "findings": {
+    "dockerfile": {
+      "title": "Dockerfile checks",
+      "severity": {
+        "warn": "Warning",
+        "info": "Note"
+      },
+      "line": "Line {{line}}:"
+    },
+    "warnings": {
+      "nothing_detected": "No Dockerfile, compose file or known framework found. Pick the build type under Advanced.",
+      "read_budget": "The file read limit was reached, so some findings may be missing.",
+      "tree_truncated": "This repository is large and its file listing was cut short.",
+      "monorepo_choose_app": "This looks like a monorepo with several apps. Check the app directory below.",
+      "directory_missing": "That directory does not exist on this branch. Pick one from the list above or fix the path.",
+      "port_unknown": "No listening port was detected. Set the port the app listens on."
+    },
+    "app": {
+      "title": "App",
+      "name": "App name",
+      "domain": "Domain"
+    },
+    "build": {
+      "title": "Build and run",
+      "app": "App in this repository",
+      "appHint": "Several buildable apps were found. Choose the one to deploy."
+    },
+    "port": {
+      "label": "Port the app listens on"
+    },
+    "health": {
+      "label": "Health check path"
+    },
+    "start": {
+      "label": "Start command"
+    },
+    "databases": {
+      "title": "Databases it seems to need",
+      "attach": "Create and attach {{engine}} {{version}}",
+      "name": "Database name",
+      "envVar": "Connection variable"
+    },
+    "env": {
+      "title": "Environment variables",
+      "none": "The repository declares no environment variables.",
+      "required": "Required",
+      "secret": "Secret",
+      "provided": "Filled in automatically from {{source}}.",
+      "placeholder": "Enter a value",
+      "hasDefault": "Leave empty to use the app's own default",
+      "source": "Found in {{source}}",
+      "optional": "{{count}} optional variables",
+      "noValues": "Only variable names are read from the repository. Values are never imported."
+    },
+    "advanced": {
+      "title": "Advanced options",
+      "buildType": "Build type",
+      "dockerfile": "Dockerfile path",
+      "spa": "Single page app mode",
+      "baseDirectory": "Build context directory",
+      "validateDirectory": "Validate directory",
+      "memory": "Memory limit (MiB)",
+      "types": {
+        "railpack": "Auto-detect (Railpack)",
+        "dockerfile": "Dockerfile",
+        "static": "Static site"
+      }
+    }
+  },
+  "review": {
+    "summary": "This creates {{name}} from a {{framework}} repository with {{databases}} database(s), served at {{domain}}, and starts its first build.",
+    "noDomain": "no domain yet",
+    "changesLabel": "What will be created",
+    "willCreate": "Will be created",
+    "kinds": {
+      "app": "App",
+      "source": "Repository",
+      "database": "Database",
+      "domain": "Domain",
+      "env": "Environment variable"
+    },
+    "missingTitle": "Required variables are empty",
+    "missingBody": "Go back and fill in: {{keys}}",
+    "fix": "Fix",
+    "deploy": "Deploy",
+    "deploying": "Creating and deploying...",
+    "failed": {
+      "generic": "Deploy did not finish",
+      "database": "Could not create the database",
+      "app": "Could not create the app",
+      "connection": "Could not attach the database",
+      "source": "Could not connect the repository",
+      "build": "Could not start the build"
+    },
+    "failedResume": "The app record exists. Press Deploy to continue where it stopped.",
+    "freeDisk": "Free up disk space",
+    "openApp": "Open the app"
+  },
+  "toast": {
+    "created": "Creating \"{{name}}\".",
+    "watching": "Watching the first build."
+  },
+  "deployLink": {
+    "title": "Prefilled from a link. Review before deploying",
+    "fromSource": "A link from {{host}} filled in this form. Nothing is created until you press Deploy.",
+    "fromUnknown": "A link filled in this form. Nothing is created until you press Deploy.",
+    "ignoredTitle": "Some link parameters were ignored",
+    "ignoredBody": "These were missing or invalid: {{params}}.",
+    "name": "Name",
+    "image": "Image",
+    "port": "Port",
+    "portHint": "The port the app listens on inside its container.",
+    "health": "Health check path",
+    "healthHint": "Leave empty to skip the health check.",
+    "envTitle": "Environment variables",
+    "envHint": "The link names these variables. Enter your own values. They are stored as secrets.",
+    "envValue": "Value for {{key}}",
+    "deploy": "Deploy",
+    "deploying": "Creating...",
+    "missingImage": "The link did not include a valid image. Choose where this app comes from below.",
+    "errors": {
+      "name": "Use lowercase letters, digits and hyphens.",
+      "image": "Enter an image such as ghcr.io/you/app:latest.",
+      "port": "Enter a port from 1 to 65535.",
+      "health": "The path must start with a single slash."
+    },
+    "blockedName": "Choose another name to deploy."
+  },
+  "detection": {
+    "title": "How we read this repository",
+    "why": "Why",
+    "whyFor": "Why {{field}} was detected",
+    "fromFramework": "Default for {{framework}}",
+    "framework": "Framework and language",
+    "buildType": "Build type",
+    "port": "Port",
+    "start": "Start command",
+    "buildCommand": "Build command",
+    "output": "Output directory",
+    "runtime": "Runtime version",
+    "health": "Health check path",
+    "confidence": {
+      "high": "High confidence",
+      "medium": "Medium confidence",
+      "low": "Low confidence"
+    },
+    "warnings": {
+      "no_lockfile": {
+        "text": "No lockfile was found, so installs are not reproducible.",
+        "fix": "Commit your lockfile and analyze again."
+      },
+      "multiple_dockerfiles": {
+        "text": "Several Dockerfiles were found.",
+        "fix": "Pick the right one under Advanced if the choice is wrong."
+      },
+      "malformed_manifest": {
+        "text": "A manifest could not be parsed, so this is a best guess.",
+        "fix": "Fix the JSON or TOML syntax and analyze again."
+      },
+      "dockerfile_no_expose": {
+        "text": "The Dockerfile has no EXPOSE line.",
+        "fix": "Add EXPOSE with your port, or set the port below."
+      },
+      "monorepo_no_root_app": {
+        "text": "This is a monorepo with no app at its root.",
+        "fix": "Create one app per package below."
+      },
+      "railpack_unsupported": {
+        "text": "Automatic builds don't cover this language yet.",
+        "fix": "Add a Dockerfile to the repository and analyze again."
+      }
+    }
+  },
+  "starter": {
+    "open": "Starter config files",
+    "title": "Starter templates",
+    "description": "Pick a starting point, answer a few questions and get validated files to commit to your repository.",
+    "generate": "Generate files",
+    "generating": "Generating...",
+    "copy": "Copy",
+    "copied": "Copied {{path}}",
+    "next": "Commit these files to your repository, then deploy it from the Where is it from step.",
+    "viaCli": "Generate with the CLI instead",
+    "openHint": "Generate app.yaml to commit to your repo."
+  },
+  "packages": {
+    "title": "Workspace packages",
+    "hint": "This repository holds several packages. Create one app per package. Each builds from its own directory and redeploys only when it changes.",
+    "dockerfile": "Dockerfile",
+    "configure": "Configure this one",
+    "creating": "Creating the app and starting its first build...",
+    "open": "Open {{name}} build",
+    "creatingAll": "Creating apps...",
+    "analyzing": "Reading the package...",
+    "envNeeded": "{{name}} needs these variables before it can start.",
+    "createOne": "Create {{name}}",
+    "skipEnv": "Skip for now",
+    "skipHint": "If you skip, add them on the app, then redeploy.",
+    "envNote": "Packages with missing required variables ask for them before the app is created.",
+    "createSelected_one": "Create an app for the selected package",
+    "createSelected_two": "Create an app for each selected package ({{count}})",
+    "createSelected_other": "Create an app for each selected package ({{count}})"
+  },
+  "plan": {
+    "title": "Import plan",
+    "hint": "See the app each package would become before you create anything: name, port, build kind and what to double-check.",
+    "review": "Preview the plan",
+    "loading": "Reading every package in the repository...",
+    "error": "Could not build the plan: {{message}}",
+    "retry": "Try again",
+    "empty": "No workspace packages were found, so there is nothing to plan. Configure this repository as a single app below.",
+    "none": "None",
+    "columns": {
+      "name": "Name",
+      "directory": "Directory",
+      "port": "Port",
+      "build": "Build",
+      "dependsOn": "Depends on",
+      "warnings": "Warnings"
+    },
+    "kinds": {
+      "dockerfile": "Dockerfile",
+      "buildpack": "Buildpack",
+      "static": "Static site"
+    },
+    "warnings": {
+      "package_cap": "{{found}} packages found, only the first {{cap}} are listed. Raise APP_WIZARD_MAX_PACKAGES on the server to see more.",
+      "no_workspace": "No workspace packages were found.",
+      "tree_truncated": "The repository file listing was cut short, so some packages may be missing.",
+      "no_dockerfile": "No Dockerfile here. The build is auto-detected.",
+      "no_port": "No listening port detected. Set it before creating.",
+      "duplicate_port": "Another package proposes the same port. That is fine in separate containers.",
+      "duplicate_name": "Another package maps to the same name, so a suffix was added.",
+      "name_taken": "An app with this name already exists, so a suffix was added.",
+      "detect_failed": "This package could not be analyzed."
+    },
+    "editor": {
+      "project": "Project",
+      "noProject": "No project",
+      "environment": "Environment",
+      "noEnvironment": "No environment",
+      "deploysTo": "Deploys to {{name}}",
+      "protectedEnv": "{{name}} (protected, not available here)",
+      "deploy": "Start the first build of each app",
+      "columns": {
+        "include": "Include",
+        "env": "Environment variables",
+        "status": "Status",
+        "detail": "Details"
+      },
+      "includeRow": "Include {{name}}",
+      "nameOf": "App name for {{directory}}",
+      "portOf": "Port for {{name}}",
+      "envTitle": "Environment variables for {{name}}",
+      "envHint": "Values are sent once to create the app. Tick Secret to store a value encrypted. It is never shown again.",
+      "envEmpty": "No variables yet.",
+      "envKey": "Name",
+      "envValue": "Value",
+      "envSecret": "Secret",
+      "envRemove": "Remove variable",
+      "envAdd": "Add variable",
+      "envDone": "Done",
+      "checking": "Checking...",
+      "reviewHint": "Nothing is created yet. The check lists every problem first.",
+      "dryRunSummary": "{{create}} apps can be created. {{problems}} have problems and will be skipped. Nothing has been created.",
+      "creating": "Creating...",
+      "backToEdit": "Back to editing",
+      "resultsSummary": "{{created}} apps created, {{failed}} need attention.",
+      "deployError": "(first build: {{message}})",
+      "error": "The import request failed: {{message}}",
+      "status": {
+        "created": "Created",
+        "already_exists": "Already exists",
+        "skipped_dependency": "Skipped",
+        "failed": "Failed",
+        "would_create": "Ready"
+      },
+      "confirm": {
+        "description": "This creates more than {{above}} apps at once. Review the list, then confirm.",
+        "title_one": "Create {{count}} app?",
+        "title_two": "Create {{count}} apps?",
+        "title_other": "Create {{count}} apps?",
+        "confirm_one": "Create {{count}} app",
+        "confirm_two": "Create {{count}} apps",
+        "confirm_other": "Create {{count}} apps"
+      },
+      "envButton_one": "{{count}} variable",
+      "envButton_two": "{{count}} variables",
+      "envButton_other": "{{count}} variables",
+      "review_one": "Check {{count}} app before creating",
+      "review_two": "Check {{count}} apps before creating",
+      "review_other": "Check {{count}} apps before creating",
+      "create_one": "Create {{count}} app",
+      "create_two": "Create {{count}} apps",
+      "create_other": "Create {{count}} apps",
+      "retryFailed_one": "Retry {{count}} failed app",
+      "retryFailed_two": "Retry {{count}} failed apps",
+      "retryFailed_other": "Retry {{count}} failed apps"
+    },
+    "summary_one": "{{count}} package, {{flagged}} with warnings. Nothing is created until you confirm.",
+    "summary_two": "{{count}} packages, {{flagged}} with warnings. Nothing is created until you confirm.",
+    "summary_other": "{{count}} packages, {{flagged}} with warnings. Nothing is created until you confirm."
+  },
+  "fields": {
+    "basics": "Basics",
+    "name": "Name",
+    "namePlaceholder": "e.g. marketing-site",
+    "image": "Image",
+    "imagePlaceholder": "e.g. ghcr.io/you/app:latest",
+    "imageHint": "The image to run, including a tag. No image yet? Pick the git option in step 1 and we'll build one.",
+    "networking": "Networking",
+    "port": "Port",
+    "portPlaceholder": "e.g. 3000",
+    "portHint": "The port your app listens on inside its container, e.g. 3000 for a typical Next.js app.",
+    "healthCheck": "Health check",
+    "healthEnable": "Enable a health check",
+    "healthPath": "Path",
+    "healthHint": "Checked before traffic moves to a new container, and to spot a crashed one afterward. Change it or turn it off if your app doesn't serve this path.",
+    "hideAdvanced": "Hide advanced options",
+    "showAdvanced": "Show advanced options",
+    "strategy": "Deploy strategy",
+    "strategyDefault": "Default (blue-green)",
+    "strategyRecreate": "Recreate",
+    "strategyBlueGreen": "Blue-green",
+    "strategyRolling": "Rolling",
+    "strategyHint": "How new versions roll out. Blue-green starts the new version next to the old one and switches traffic once it's healthy.",
+    "replicas": "Replicas",
+    "replicasHint": "How many copies of your app run at once. Leave blank for one.",
+    "creating": "Creating...",
+    "create": "Create app",
+    "nameTaken": "{{name}} is already taken. Pick another name.",
+    "portRange": "Enter a port from 1 to 65535.",
+    "createMissing": "Add {{missing}}",
+    "storage": "Storage",
+    "storageHint": "Files written here survive redeploys.",
+    "storagePath": "Path in the container",
+    "storageName": "Volume name",
+    "storageRemove": "Remove",
+    "storageAdd": "Add storage",
+    "storageError": {
+      "path": "Use a full path, e.g. /data",
+      "name": "Lowercase letters, numbers and hyphens, starting with a letter",
+      "duplicate": "This path or name is already used"
+    },
+    "portFromImage": "The image declares port {{ports}}.",
+    "portNotExposed": "The image declares port {{ports}}, not {{port}}. Check that your app listens on {{port}}.",
+    "useImagePort": "Use {{port}}",
+    "registryAdd": "Add registry login",
+    "registryAttached": "Login {{name}} will be used to pull this image. This check reads anonymously, so the warning can stay.",
+    "nameFormat": "Use lowercase letters, digits and hyphens, starting with a letter.",
+    "nameTooLong": "Use 63 characters or fewer.",
+    "namePreviewSuffix": "Names ending in -pr-<number> are reserved for pull request previews.",
+    "nameCanarySuffix": "Names ending in --canary are reserved for canary releases.",
+    "nameUse": "Use {{name}}"
+  },
+  "upload": {
+    "title": "Deploy from your computer",
+    "description": "No git remote needed. The folder is uploaded, built and deployed.",
+    "note": "Run both in your project folder. Files in .gitignore, node_modules and .env files are never uploaded.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "tokenName": "CLI deploy {{date}}",
+    "createToken": "Create a deploy token",
+    "creating": "Creating...",
+    "tokenHint": "Valid for {{days}} days. Can read, edit and deploy apps.",
+    "tokenOnce": "Copy these now. The token is shown once and is valid for {{days}} days.",
+    "hideToken": "I copied them, hide",
+    "createFailed": "Could not create a token: {{reason}}",
+    "openTokens": "Create one in Settings"
+  },
+  "zipApp": {
+    "cardTitle": "Rebuild from a new zip",
+    "cardDescription": "Upload a new .zip of the source to build and deploy it.",
+    "file": "Source .zip",
+    "name": "App name",
+    "port": "Port",
+    "build": "Build",
+    "auto": "Auto detect",
+    "dockerfile": "Dockerfile",
+    "create": "Create and build",
+    "rebuild": "Upload and rebuild",
+    "hint": "Everything in the zip is uploaded, so leave out secrets and dependency folders.",
+    "notZip": "Choose a .zip file.",
+    "tooLarge": "This zip is over the upload limits. Remove large files you do not need, or ask an admin to raise the limits.",
+    "done": "Upload received and the build started. Watch the deploy history for the result.",
+    "orCli": "Or use the CLI from your project folder."
+  },
+  "drop": {
+    "cardTitle": "Publish by dropping a folder",
+    "cardDescription": "Drop a folder or a .zip of a built site to replace what is live. _redirects, _headers and 404.html are honored, and you can roll back from deploy history.",
+    "zoneLabel": "Drop a site folder or zip here",
+    "dropHere": "Drop a folder or .zip here",
+    "hint": "A folder with index.html, or a zip of it.",
+    "chooseFolder": "Choose folder",
+    "chooseZip": "Choose .zip",
+    "empty": "Nothing to publish in that drop. It was empty or held only ignored files such as .git and node_modules. Drop the folder that holds your built site.",
+    "noIndex": "This folder has no index.html at the top, so the site root will show a 404. Pick the folder that holds index.html if that is not what you want.",
+    "preview": {
+      "source": "Source",
+      "files": "Files",
+      "size": "Size"
+    },
+    "nameLabel": "Site name",
+    "nameHint": "Lowercase letters, digits and dashes. Taken from the folder or file name. Change it if you like.",
+    "publish": "Publish",
+    "publishNew": "Create and publish",
+    "retry": "Try again",
+    "clear": "Choose something else",
+    "another": "Drop another",
+    "stage": {
+      "packing": "Packing your files...",
+      "creating": "Creating the site...",
+      "uploading": "Uploading...",
+      "publishing": "Publishing..."
+    },
+    "done": "Published. Watch the deploy for the live URL.",
+    "doneNoIndex": "Published, but the zip has no index.html at its top level, so the site root shows a 404.",
+    "errors": {
+      "tooLarge": "This site is over the upload limits. Remove large files you don't need, or ask an admin to raise the limits.",
+      "rejected": "The upload was rejected.",
+      "nameHeld": "A recently deleted app still holds that name. Restore or purge it under Recently deleted, or pick another name.",
+      "nameTaken": "A site or app with that name already exists. Change the name above and try again.",
+      "network": "The upload was interrupted. Check your connection and try again.",
+      "tooManyFiles": "That folder has too many files for one drop. Zip a smaller build output folder instead.",
+      "generic": "Publishing failed."
+    }
+  },
+  "uploadSource": {
+    "title": "Source: CLI upload",
+    "hash": "Archive hash",
+    "files": "Files",
+    "redeploy": "Deploy again from the project folder with:"
+  },
+  "importDatabase": {
+    "title": "Needs a database?",
+    "optional": "Optional",
+    "detected": "This repository seems to use {{engine}}, so it is suggested here.",
+    "engines": "Database engine",
+    "useExisting": "Use an existing one",
+    "summary": "Creates a {{engine}} {{version}} database and sets {{envVar}} for this app.",
+    "summaryBackups": "Creates a {{engine}} {{version}} database with daily backups and sets {{envVar}} for this app.",
+    "name": "Database name",
+    "nameFree": "This database name is available.",
+    "nameError": {
+      "required": "Give the database a name.",
+      "format": "Use lowercase letters, numbers and dashes.",
+      "taken": "A database with this name already exists.",
+      "reserved": "DocumentDB reserves names starting with documentdb, citus, pg or internal_role, and the names public and none. Choose another name."
+    },
+    "backups": "Back it up daily",
+    "noDestination": "Daily backups need a backup destination, and none is set up yet.",
+    "existingLabel": "Existing database",
+    "existingPick": "Choose a database",
+    "existingNone": "No databases yet.",
+    "injected": "Variables added to the app",
+    "from": "from {{database}}"
+  },
+  "import": {
+    "loading": "Reading the repository",
+    "urlInvalid": "That does not look like a repository URL yet.",
+    "summary": "Builds with {{builder}} from {{branch}} and deploys to {{target}}",
+    "builders": {
+      "railpack": "Railpack",
+      "dockerfile": "your Dockerfile",
+      "static": "static hosting",
+      "compose": "Docker Compose"
+    },
+    "card": {
+      "languages": "Languages",
+      "branch": "Branch",
+      "commitBy": "by {{author}}, {{when}}",
+      "visibility": {
+        "public": "Public",
+        "private": "Private"
+      }
+    },
+    "detected": {
+      "line": "Detected: {{stack}}, builds with {{builder}}, listens on {{port}}",
+      "edit": "Edit",
+      "monorepo": "Several apps found. Deploying {{dir}}.",
+      "chooseApp": "Choose app"
+    },
+    "notice": {
+      "private_needs_account": "This repository looks private. Connect an account that can see it, or use a deploy token.",
+      "invalid_url": "That does not look like a repository URL yet.",
+      "not_found": "We could not find that repository. Check the URL and try again.",
+      "rate_limited": "Preview unavailable right now. You can still continue.",
+      "unsupported_host": "This host has no preview. You can still continue.",
+      "connect": "Connect an account",
+      "useToken": "Use a deploy token",
+      "tokenLabel": "Deploy token",
+      "tokenHint": {
+        "bitbucket": "Use an access token with read access to the repository, or an API token written as email:token.",
+        "azure": "Use a personal access token with Code (Read) access."
+      },
+      "tokenApply": "Preview",
+      "continue": "Continue"
+    },
+    "form": {
+      "name": "App name",
+      "nameFree": "This name is available.",
+      "nameError": {
+        "required": "Give the app a name.",
+        "format": "Use lowercase letters, numbers and dashes.",
+        "taken": "An app with this name already exists."
+      },
+      "env": "Environment variables",
+      "envRequired": "The app needs this variable to start.",
+      "addVar": "Add variable",
+      "varName": "Variable name",
+      "varValue": "Variable value",
+      "domain": "Address",
+      "freeAddress": "a free address",
+      "customDomain": "Use a custom domain",
+      "domainPlaceholder": "app.example.com",
+      "domainHint": "Point a CNAME at this server after the first deploy.",
+      "domainError": "Enter a domain like app.example.com.",
+      "advanced": "Advanced",
+      "port": "Port",
+      "health": "Health check path",
+      "memory": "Memory (MB)",
+      "directory": "Directory",
+      "buildType": "Build type",
+      "deploy": "Deploy",
+      "deploying": "Deploying...",
+      "size": "Memory"
+    },
+    "pushOn": "Deploys on every push.",
+    "pushOff": "Pushes will not deploy.",
+    "memoryNote": "Up to {{memory}} MB of memory."
+  },
+  "deployOptions": {
+    "title": "Deploy options",
+    "beta": "Beta",
+    "push": {
+      "label": "Deploy automatically when I push to {{branch}}",
+      "on": "A push to this branch builds and deploys the app. The webhook is checked after the app is created.",
+      "off": "Pushes will not deploy. Only a tag or published release will."
+    },
+    "previews": {
+      "label": "Preview every pull request",
+      "hint": "Each pull request gets its own temporary URL, removed when it closes.",
+      "unsupported": "Previews need a GitHub, GitLab, Bitbucket or Gitea repository."
+    },
+    "health": {
+      "label": "Health check path",
+      "hint": "A new version must answer 200 here before it receives traffic. Leave empty to use the detected path."
+    },
+    "jobs": {
+      "title": "Add a background worker or scheduled job",
+      "hint": "Scheduled jobs call a path on your app on a schedule, as HTTP requests. There is no separate worker process type, so run a long-lived worker as its own app.",
+      "path": "Path to call",
+      "schedule": "Schedule",
+      "cron": "Cron expression",
+      "remove": "Remove this job",
+      "add": "Add a scheduled job",
+      "pathError": "Start the path with /, for example /api/cron/cleanup.",
+      "cronError": "That cron expression is not valid.",
+      "presets": {
+        "every5": "Every 5 minutes",
+        "hourly": "Hourly",
+        "daily": "Daily at 03:00 UTC",
+        "custom": "Custom cron"
+      }
+    },
+    "failed": {
+      "deployOnPush": "Deploy on push could not be set up: {{reason}}.",
+      "previews": "Previews could not be enabled: {{reason}}.",
+      "job": "The job {{path}} was not created: {{reason}}."
+    }
+  },
+  "gitSettings": {
+    "open": "Git settings",
+    "accounts": "Connected accounts",
+    "none": "No git account is connected yet. Connect one to pick from your repositories.",
+    "loaded": "{{count}} repositories",
+    "failed": "could not list",
+    "refreshFailed": "Could not refresh: {{reason}}",
+    "defaults": "Defaults for this app",
+    "pickFirst": "Pick a repository to set its branch, app directory and deploy on push.",
+    "directory": "App directory",
+    "pushOn": "Every push to this branch deploys."
+  },
+  "more": {
+    "title": "More ways to start",
+    "hide": "Close",
+    "image": {
+      "title": "Container image",
+      "hint": "Deploy a prebuilt image."
+    },
+    "compose": {
+      "title": "Docker Compose",
+      "hint": "Paste or upload a file."
+    },
+    "run": {
+      "title": "docker run",
+      "hint": "Turn a command into an app."
+    },
+    "site": {
+      "title": "Static site",
+      "hint": "Drop a folder or zip."
+    },
+    "computer": {
+      "title": "From your computer",
+      "hint": "Upload a zip or use the CLI."
+    },
+    "k8s": {
+      "title": "Kubernetes YAML",
+      "hint": "Paste or drop manifests."
+    }
+  },
+  "deployButton": {
+    "title": "Add a Deploy to Levelrail button to your README",
+    "description": "Build a link that opens this form on the reader's own server. It carries no secrets.",
+    "image": "Image",
+    "name": "App name (optional)",
+    "namePlaceholder": "my-app",
+    "port": "Port (optional)",
+    "health": "Health check path (optional)",
+    "env": "Environment variable names (optional)",
+    "envHint": "Names only, separated by commas or new lines. Readers enter values on their own server.",
+    "envError": "Use upper case names such as DATABASE_URL, with no values, at most 50.",
+    "snippet": "Markdown snippet",
+    "copy": "Copy Markdown",
+    "copied": "Copied",
+    "alt": "Deploy to Levelrail",
+    "mode": "Button type",
+    "modeTemplate": "Template",
+    "modeRepo": "Git repo",
+    "modeImage": "Container image",
+    "template": "Template",
+    "templateHint": "Opens this server's deploy page on the template, ready to review.",
+    "repo": "Repository URL",
+    "branch": "Branch (optional)",
+    "preview": "Deploy to Levelrail button preview",
+    "htmlSnippet": "HTML snippet",
+    "copyHtml": "Copy HTML",
+    "errors": {
+      "repo": "Enter an https or ssh Git URL without credentials.",
+      "branch": "Use a plain branch or tag name."
+    }
+  },
+  "deployPage": {
+    "title": "Deploy from a link",
+    "description": "Review what the link filled in, then continue. Nothing is created until you press Deploy.",
+    "banner": "Prefilled from a link. Review before deploying",
+    "bannerBody": "Check the repository, branch and name below. Nothing is created until you confirm on the final step.",
+    "ignoredTitle": "Some link parameters were ignored",
+    "ignoredBody": "These were missing, unknown or invalid: {{params}}. Env values and secrets are never read from a link.",
+    "repo": "Repository",
+    "branch": "Branch",
+    "branchDefault": "Default branch",
+    "name": "Suggested name",
+    "port": "Port",
+    "template": "Template",
+    "templateName": "{{name}}",
+    "reviewRepo": "Analyze and review",
+    "reviewTemplate": "Open template",
+    "empty": "This link did not include a valid repository or template. Start a new app yourself.",
+    "startNew": "Start a new app",
+    "env": "Variables to fill in"
+  },
+  "deployLinkDialog": {
+    "action": "Get a Deploy button link",
+    "title": "Deploy button link",
+    "description": "Put this in a README. It opens this dashboard with the repository prefilled. The reader still reviews and confirms. No secrets are included.",
+    "repo": "Repository URL",
+    "branch": "Branch (optional)",
+    "name": "App name (optional)",
+    "link": "Link",
+    "markdown": "Markdown",
+    "html": "HTML",
+    "copy": "Copy",
+    "copied": "Copied",
+    "alt": "Deploy to {{brand}}",
+    "errors": {
+      "repo": "Enter an https or ssh git URL without a username or password.",
+      "branch": "Use a plain branch or tag name.",
+      "name": "Use lowercase letters, digits and hyphens."
+    },
+    "lead": "One line for a README. Opens this dashboard with the repo filled in.",
+    "info": "About deploy links",
+    "preview": "Preview",
+    "format": "Snippet format",
+    "url": "URL",
+    "empty": "Enter a repository URL to get a link."
+  },
+  "aside": {
+    "title": "What you will get",
+    "detect": "We detect the stack and ports from your code.",
+    "review": "You review the plan and settings.",
+    "deploy": "One click deploys it with health checks.",
+    "address": "Apps get an address under {{domain}}.",
+    "label": "What you will get and other ways in"
+  },
+  "deployTemplate": {
+    "title": "Template from a link",
+    "install": "Review and install",
+    "platforms": "Platforms",
+    "grants": "Grants it asks for",
+    "noGrants": "No special grants",
+    "loading": "Loading template",
+    "notFound": "This server has no template called {{id}}."
+  },
+  "tagBrowse": {
+    "button": "Browse tags",
+    "public": "Tags of {{image}} on Docker Hub (public view).",
+    "signedIn": "Tags of {{image}} on Docker Hub, read with your saved token.",
+    "filter": "Starts with",
+    "loading": "Loading tags",
+    "failed": "Could not load tags: {{message}}",
+    "none": "No tags found.",
+    "more": "More tags exist. Type the start of a tag to narrow the list.",
+    "limit": "{{remaining}} of {{limit}} image pulls left in this window.",
+    "limitLow": "Only {{remaining}} of {{limit}} image pulls left. Connect a Docker Hub token to raise the limit."
+  },
+  "viewLink": {
+    "short": "Copy link",
+    "copy": "Copy a link to this view",
+    "copied": "Link copied"
+  },
+  "envPaste": {
+    "open": "Paste dotenv file",
+    "label": "Variables in KEY=value lines",
+    "cancel": "Cancel",
+    "badKey": "Variable names use letters, numbers and underscores, and cannot start with a number.",
+    "added": "Added variables",
+    "remove": "Remove {{key}}",
+    "add_one": "Add {{count}} variable",
+    "add_two": "Add {{count}} variables",
+    "add_other": "Add {{count}} variables"
+  },
+  "buildLog": "Watch the build log",
+  "k8sImport": {
+    "clusterTitle": "Or pick from a connected cluster",
+    "cluster": "Cluster",
+    "namespace": "Namespace",
+    "deployments": "Deployments",
+    "clusterEmpty": "No deployments to import in this namespace.",
+    "clusterMore": "Load more",
+    "label": "Kubernetes manifests (YAML)",
+    "file": "Or choose a file",
+    "preview": "Preview",
+    "checking": "Checking...",
+    "create": "Create apps ({{n}})",
+    "creating": "Creating...",
+    "created": "Apps created.",
+    "partial": "Some items were not created.",
+    "noApps": "No apps would be created from this YAML.",
+    "appsLabel": "Apps that would be created",
+    "findingsLabel": "Fields that do not map",
+    "replicas": "Replicas: {{n}}",
+    "port": "port {{port}}",
+    "force": "Create anyway and lose the blocking fields ({{n}})",
+    "severity": {
+      "blocker": "Blocker",
+      "changes-behavior": "Changes behavior",
+      "ignored-safe": "Safe to ignore"
+    }
+  },
+  "bulk": {
+    "action": "Import several repositories",
+    "title": "Import several repositories",
+    "hint": "One repository per line, with an optional branch (default main). Up to {{max}}.",
+    "repos": "Repositories",
+    "tooMany": "Send at most {{max}} repositories.",
+    "deploy": "Build and deploy after creating",
+    "port": "Port",
+    "name": "App name",
+    "open": "Open app",
+    "close": "Close",
+    "check": "Check",
+    "create": "Create apps",
+    "retry": "Retry failed",
+    "status": {
+      "would_create": "Ready to create",
+      "created": "Created",
+      "failed": "Failed"
+    }
+  },
+  "cloneDialog": {
+    "copied": "Copied",
+    "notCopied": "Not copied",
+    "copyData": "Copy volume data ({{volumes}})",
+    "copyDataHelp": "The clone starts once the copy ends. A running app may be copied mid write; stop it first for a consistent copy.",
+    "copySecretsHelp": "Re-encrypted for the clone, never shown. Off by default: names are copied, values stay empty.",
+    "deriveDomains": "Derive new domains from {{domains}}",
+    "deriveHelp": "Adds the new app name to the first label. Off by default: the clone starts with no domains.",
+    "nameRequired": "Name is required",
+    "cloned": "App \"{{name}}\" cloned to \"{{newName}}\".",
+    "clone": "Clone",
+    "title": "Clone “{{name}}”",
+    "description": "Copies the app's configuration into a new app. Cloning never starts a deploy, so approvals and freeze windows apply when you first deploy the clone.",
+    "newName": "New app name",
+    "newNamePlaceholder": "e.g. web-staging",
+    "cancel": "Cancel",
+    "cloning": "Cloning...",
+    "cloneApp": "Clone app",
+    "copySecrets_one": "Copy {{count}} secret value",
+    "copySecrets_two": "Copy {{count}} secret values",
+    "copySecrets_other": "Copy {{count}} secret values"
+  }
+}

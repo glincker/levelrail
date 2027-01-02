@@ -1,43 +1,43 @@
 {
-  "title": "Complementos",
-  "description": "Pacotes instalados neste servidor, como idiomas extras da interface.",
-  "tableLabel": "Complementos instalados",
+  "title": "Add-ons",
+  "description": "Packs installed on this server, such as extra interface languages.",
+  "tableLabel": "Installed add-ons",
   "unavailable": {
-    "title": "Os complementos não estão disponíveis",
-    "description": "Eles podem estar desativados neste servidor, ou a lista não pôde ser carregada."
+    "title": "Add-ons are not available",
+    "description": "They may be switched off on this server, or the list could not be loaded."
   },
   "empty": {
-    "title": "Nenhum complemento instalado",
-    "description": "Os pacotes de idioma instalados aparecem aqui e no seletor de idioma."
+    "title": "No add-ons installed",
+    "description": "Installed language packs appear here and in the language picker."
   },
   "columns": {
-    "id": "Pacote",
-    "kind": "Tipo",
-    "version": "Versão"
+    "id": "Pack",
+    "kind": "Kind",
+    "version": "Version"
   },
-  "available": "Complementos disponíveis",
-  "revoked": "Revogado",
-  "updateAvailable": "Atualização disponível: {{version}}",
+  "available": "Available add-ons",
+  "revoked": "Revoked",
+  "updateAvailable": "Update available: {{version}}",
   "actions": {
-    "update": "Atualizar",
-    "updateNamed": "Atualizar {{id}}",
-    "refresh": "Atualizar lista",
-    "refreshing": "Atualizando...",
-    "installFile": "Instalar arquivo de pacote",
-    "install": "Instalar",
-    "installing": "Instalando...",
-    "rollback": "Reverter",
-    "installNamed": "Instalar {{id}}",
-    "rollbackNamed": "Reverter {{id}}"
+    "update": "Update",
+    "updateNamed": "Update {{id}}",
+    "refresh": "Refresh list",
+    "refreshing": "Refreshing...",
+    "installFile": "Install pack file",
+    "install": "Install",
+    "installing": "Installing...",
+    "rollback": "Roll back",
+    "installNamed": "Install {{id}}",
+    "rollbackNamed": "Roll back {{id}}"
   },
   "file": {
-    "title": "Instalar um arquivo de pacote assinado",
-    "description": "O servidor verifica a assinatura antes de instalar qualquer coisa.",
-    "label": "Arquivo .pack.json assinado",
-    "cancel": "Cancelar"
+    "title": "Install a signed pack file",
+    "description": "The server checks the signature before anything is installed.",
+    "label": "Signed .pack.json file",
+    "cancel": "Cancel"
   },
   "rollback": {
-    "title": "Reverter {{id}}?",
-    "description": "A versão anterior mantida deste pacote substitui a atual."
+    "title": "Roll back {{id}}?",
+    "description": "The previous kept version of this pack replaces the current one."
   }
 }

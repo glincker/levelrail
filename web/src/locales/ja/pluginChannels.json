@@ -1,13 +1,13 @@
 {
-  "heading": "インストール済みプラグイン",
-  "notRunning": "停止中",
-  "none": "通知プラグインはインストールされていません。",
-  "browse": "通知プラグインを探す",
-  "loadFailed": "インストール済みプラグインを一覧表示できませんでした。ページを再読み込みしてください。",
-  "credentialLabel": "{{name}} の認証情報",
-  "credentialHint": "このプラグインに必要なトークンまたはキーです。暗号化して保存され、メッセージの送信時にだけプラグインへ渡されます。",
-  "stoppedHint": "このプラグインは実行されていないため、メッセージは拒否されます。先に有効化して承認してください。",
-  "openPlugins": "プラグインを開く",
-  "lastTestOk": "前回のテストは {{when}} に配信されました",
-  "lastTestFailed": "前回のテストは {{when}} に失敗しました: {{message}}"
+  "heading": "Installed plugins",
+  "notRunning": "Not running",
+  "none": "No notification plugin is installed.",
+  "browse": "Find notification plugins",
+  "loadFailed": "Installed plugins could not be listed. Reload the page to try again.",
+  "credentialLabel": "Credential for {{name}}",
+  "credentialHint": "The token or key this plugin needs. It is stored sealed and passed to the plugin only when a message is sent.",
+  "stoppedHint": "This plugin is not running, so messages will be refused. Enable and approve it first.",
+  "openPlugins": "Open Plugins",
+  "lastTestOk": "Last test delivered at {{when}}",
+  "lastTestFailed": "Last test failed at {{when}}: {{message}}"
 }

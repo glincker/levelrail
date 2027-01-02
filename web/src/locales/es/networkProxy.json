@@ -1,62 +1,62 @@
 {
   "page": {
-    "title": "Tráfico",
-    "description": "Cada dominio enrutado por el ingress integrado de este plano de control, qué nodo lo sirve realmente y si se puede acceder a él."
+    "title": "Traffic",
+    "description": "Every domain routed through this control plane's embedded ingress, which node actually serves it, and whether it can be reached."
   },
   "table": {
-    "label": "Dominios enrutados",
-    "domain": "Dominio",
+    "label": "Routed domains",
+    "domain": "Domain",
     "app": "App",
-    "node": "Nodo",
-    "reachable": "Accesible",
-    "port": "Puerto",
+    "node": "Node",
+    "reachable": "Reachable",
+    "port": "Port",
     "tls": "TLS"
   },
   "reachable": {
-    "yes": "Accesible",
-    "no": "Inaccesible"
+    "yes": "Reachable",
+    "no": "Unreachable"
   },
-  "unreachableBanner_one": "1 dominio es inaccesible: su app se ejecuta en otro nodo y el ingress de este plano de control no tiene una ruta usable por la malla de WireGuard hasta él. Revisa el estado de la malla en la página de Red.",
-  "unreachableBanner_other": "{{count}} dominios son inaccesibles: sus apps se ejecutan en otros nodos y el ingress de este plano de control no tiene una ruta usable por la malla de WireGuard hasta ellos. Revisa el estado de la malla en la página de Red.",
   "fix": {
-    "explanation": "La ruta por la malla de WireGuard hasta el nodo de esta app no es usable, así que el ingress integrado no puede alcanzarla. Arregla la malla o devuelve la app a este nodo.",
-    "moveHere": "Mover a este nodo"
+    "explanation": "The WireGuard mesh path to this app's node is not usable, so the embedded ingress cannot reach it. Fix the mesh, or move the app back to this node.",
+    "moveHere": "Move to this node"
   },
   "tlsSource": {
     "acme": "ACME",
-    "custom": "Personalizado"
+    "custom": "Custom"
   },
   "empty": {
-    "title": "Aún no hay dominios enrutados",
-    "description": "Conecta un dominio desde la pestaña Dominios de una app para ver aquí su ruta de tráfico."
+    "title": "No domains routed yet",
+    "description": "Connect a domain from an app's Domains tab to see its traffic path here."
   },
   "automaticDomain": {
-    "badge": "Automático",
-    "testHint": "Dirección de prueba gratuita de un servicio público de DNS comodín. Solo funciona mientras ese servicio se resuelva en tu red. Añade tu propio dominio para producción.",
-    "hint": "Asignado por Levelrail a partir de la IP de este servidor para que la app funcione sin configurar DNS. Añade abajo tu propio dominio para reemplazarlo.",
-    "open": "Abrir",
-    "tlsNote": "Esta URL automática usa un certificado autofirmado hasta que se active HTTPS en Dominios. El http simple recibe una redirección 308 hacia ella."
+    "badge": "Automatic",
+    "testHint": "Free test address from a public wildcard-DNS service. Works only while that service resolves on your network. Add your own domain for production.",
+    "hint": "Assigned by Levelrail from this server's IP so the app works with no DNS setup. Add your own domain below to replace it.",
+    "open": "Open",
+    "tlsNote": "This automatic URL uses a self-signed certificate until HTTPS is enabled under Domains. Plain http gets a 308 redirect to it."
   },
   "banner": {
-    "description": "Los dominios enrutados por este plano de control aparecerán aquí, con el nodo que sirve cada uno y si se puede acceder a él."
+    "description": "Domains routed through this control plane will appear here, with the node that serves each one and whether it can be reached."
   },
   "config": {
-    "title": "Configuración de proxy generada",
-    "description": "Vista de solo lectura de las rutas que sirve el ingress y los puertos que publican las apps. Nunca se muestran valores de entorno ni secretos.",
-    "filter": "Filtrar por app o dominio",
-    "routes": "Rutas de Caddy",
-    "noRoutes": "Sin rutas",
-    "ports": "Puertos publicados",
-    "noPorts": "Sin puertos publicados",
-    "kind": "Tipo",
-    "container": "Puerto del contenedor",
-    "host": "Puerto del host",
-    "protocol": "Protocolo",
-    "bind": "Enlace",
+    "title": "Generated proxy config",
+    "description": "Read-only view of the routes the ingress serves and the ports apps publish. Env values and secrets are never shown.",
+    "filter": "Filter by app or domain",
+    "routes": "Caddy routes",
+    "noRoutes": "No routes",
+    "ports": "Published ports",
+    "noPorts": "No published ports",
+    "kind": "Kind",
+    "container": "Container port",
+    "host": "Host port",
+    "protocol": "Protocol",
+    "bind": "Bind",
     "auto": "auto",
     "kinds": {
-      "routed": "Enrutado",
-      "published": "Publicado"
+      "routed": "Routed",
+      "published": "Published"
     }
-  }
+  },
+  "unreachableBanner_one": "1 domain is unreachable: its app runs on another node and this control plane's ingress has no usable WireGuard mesh path to it. Check the mesh status on the Network page.",
+  "unreachableBanner_other": "{{count}} domains are unreachable: their apps run on other nodes and this control plane's ingress has no usable WireGuard mesh path to them. Check the mesh status on the Network page."
 }

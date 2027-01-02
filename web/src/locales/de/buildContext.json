@@ -1,4 +1,4 @@
 {
-  "title": "Der Build-Kontext ist {{size}} groß, mehr als {{limit}}",
-  "hint": "Tragen Sie Pfade, die der Build nicht braucht, in .dockerignore ein. Am größten: {{paths}}"
+  "title": "Build context is {{size}}, over {{limit}}",
+  "hint": "Add paths the build does not need to .dockerignore. Largest: {{paths}}"
 }

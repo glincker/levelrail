@@ -1,0 +1,17 @@
+{
+  "title": "Autoscaling",
+  "description": "Apps that autoscale, those at maximum first.",
+  "retry": "Retry",
+  "atMaximum": "At maximum",
+  "replicas": "{{current}} replicas ({{min}} to {{max}})",
+  "lastScale": "Last scaled {{time}}",
+  "neverScaled": "Never scaled",
+  "emptyTitle": "No app autoscales",
+  "emptyDescription": "Turn it on from the resources page of an app.",
+  "checking_one": "Still checking {{count}} app.",
+  "checking_two": "Still checking {{count}} apps.",
+  "checking_other": "Still checking {{count}} apps.",
+  "failedApps_one": "Could not read {{count}} app.",
+  "failedApps_two": "Could not read {{count}} apps.",
+  "failedApps_other": "Could not read {{count}} apps."
+}

@@ -1,10 +1,10 @@
 {
   "action": {
-    "restart": "再起動",
-    "move": "プロジェクトに移動"
+    "restart": "Restart",
+    "move": "Move to project"
   },
-  "description": "データベースごとに1件ずつ順番にリクエストします。この操作を実行できないものはスキップされます。",
-  "projectLabel": "プロジェクト",
-  "projectChoose": "プロジェクトを選択",
-  "projectNone": "プロジェクトなし"
+  "description": "Each database gets its own request, one at a time. Ones that cannot take this action are skipped.",
+  "projectLabel": "Project",
+  "projectChoose": "Choose a project",
+  "projectNone": "No project"
 }

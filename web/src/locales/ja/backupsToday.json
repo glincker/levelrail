@@ -1,125 +1,114 @@
 {
   "tabs": {
-    "label": "バックアップのセクション",
-    "today": "今日",
-    "destinations": "保存先",
-    "history": "履歴",
-    "settings": "設定"
+    "label": "Backups sections",
+    "today": "Today",
+    "destinations": "Destinations",
+    "history": "History",
+    "settings": "Settings"
   },
-  "strip": "直近{{days}}日: 成功{{good}}日、失敗{{failed}}日",
-  "stripDay": "成功 {{good}}、失敗 {{failed}}",
-  "lastRun": "最終バックアップ {{date}}",
-  "noRun": "バックアップなし",
+  "strip": "Last {{days}} days: {{good}} with a good backup, {{failed}} with a failure",
+  "stripDay": "{{good}} succeeded, {{failed}} failed",
+  "lastRun": "Last backup {{date}}",
+  "noRun": "No backup yet",
   "status": {
-    "failing": "失敗中",
-    "unprotected": "未保護",
-    "noBackup": "バックアップなし",
-    "untested": "未テスト",
-    "stale": "証明の期限切れ",
-    "localOnly": "ローカルのみ",
-    "proven": "証明済み"
+    "failing": "Failing",
+    "unprotected": "Not protected",
+    "noBackup": "No backup",
+    "untested": "Not tested",
+    "stale": "Proof expired",
+    "localOnly": "Local copy only",
+    "proven": "Proven"
   },
   "proof": {
-    "failing": "直近のバックアップか復元テストが失敗しました。",
-    "unprotected": "このデータには何も予定されていません。",
-    "noBackup": "スケジュールはありますが、まだ実行されていません。",
-    "untested": "バックアップはありますが、復元テストがありません。",
-    "stale": "最後の復元テストが古すぎます。",
-    "localOnly": "復元テストで読めない保存先にのみコピーがあります。",
-    "proven": "最近の復元テストに合格しました。"
+    "failing": "The latest backup or restore test failed.",
+    "unprotected": "Nothing is scheduled for this data.",
+    "noBackup": "A schedule exists but no backup has run.",
+    "untested": "Backups exist, but none has been restored as a test.",
+    "stale": "The last restore test is too old to count.",
+    "localOnly": "Copies stay on a target that restore tests cannot read.",
+    "proven": "A restore test passed recently."
   },
   "verdict": {
-    "heading_one": "{{count}}件中{{proven}}件の復元が証明済みです。",
-    "heading_other": "{{count}}件中{{proven}}件の復元が証明済みです。",
-    "allGood": "今日の対応はありません。",
+    "allGood": "Nothing needs you today.",
     "worst": {
-      "failing_one": "{{count}}件が失敗中です。",
-      "failing_other": "{{count}}件が失敗中です。",
-      "unprotected_one": "{{count}}件にスケジュールがありません。",
-      "unprotected_other": "{{count}}件にスケジュールがありません。",
-      "noBackup_one": "{{count}}件が未実行です。",
-      "noBackup_other": "{{count}}件が未実行です。",
-      "untested_one": "{{count}}件が一度も復元テストされていません。",
-      "untested_other": "{{count}}件が一度も復元テストされていません。",
-      "stale_one": "{{count}}件の復元テストを更新してください。",
-      "stale_other": "{{count}}件の復元テストを更新してください。",
-      "localOnly_one": "{{count}}件はローカルコピーのみです。",
-      "localOnly_other": "{{count}}件はローカルコピーのみです。"
-    }
+      "failing_other": "{{count}} are failing.",
+      "unprotected_other": "{{count}} have no backup schedule.",
+      "noBackup_other": "{{count}} have not run yet.",
+      "untested_other": "{{count}} have never been restore tested.",
+      "stale_other": "{{count}} need a fresh restore test.",
+      "localOnly_other": "{{count}} have only a local copy."
+    },
+    "heading_other": "{{proven}} of {{count}} have a proven restore."
   },
   "next": {
-    "title": "次にすること",
-    "none": "今は対応不要です。",
-    "failing": "{{name}} が失敗しています。バックアップを実行してください。",
-    "protect": "{{name}} にスケジュールがありません。",
-    "backupNow": "{{name}} は未バックアップです。",
-    "test_one": "{{count}}件のバックアップが未テストです。",
-    "test_other": "{{count}}件のバックアップが未テストです。",
-    "testNow": "復元をテスト",
-    "testStarted_one": "{{count}}件の復元テストを開始しました",
-    "testStarted_other": "{{count}}件の復元テストを開始しました",
-    "testPartial": "{{total}}件中{{started}}件の復元テストを開始しました",
-    "controlPlane": "Levelrail自体のデータベースがバックアップされていません。",
-    "sameDisk": "すべてのコピーがこのサーバーのディスクにあります。",
-    "key": "暗号化キーがサーバー外に保管されていません。",
-    "addDestination": "保存先を追加",
-    "openSettings": "設定を開く",
-    "more_one": "リストに他{{count}}件",
-    "more_other": "リストに他{{count}}件"
+    "title": "Do next",
+    "none": "Nothing to do right now.",
+    "failing": "{{name}} is failing. Run a new backup.",
+    "protect": "{{name}} has no schedule.",
+    "backupNow": "{{name}} has never been backed up.",
+    "testNow": "Test restores",
+    "testPartial": "Started {{started}} of {{total}} restore tests",
+    "controlPlane": "The Levelrail database itself is not backed up.",
+    "sameDisk": "Every copy is on this server's disk.",
+    "key": "The encryption key is not stored off this server.",
+    "addDestination": "Add destination",
+    "openSettings": "Open settings",
+    "test_other": "{{count}} backups have not been restore tested.",
+    "testStarted_other": "{{count}} restore tests started",
+    "more_other": "{{count}} more jobs in the list"
   },
   "map": {
-    "title": "コピーの場所",
-    "thisServer": "このサーバー",
-    "sameDisk": "同じディスク",
+    "title": "Where copies live",
+    "thisServer": "This server",
+    "sameDisk": "same disk",
     "level": {
-      "locked": "ロック済み",
-      "versioned": "バージョン管理"
+      "locked": "Locked",
+      "versioned": "Versioned"
     },
-    "holds_one": "{{count}}件",
-    "holds_other": "{{count}}件",
-    "manage": "管理とテスト"
+    "manage": "Manage and test",
+    "holds_other": "{{count}} resources"
   },
   "panel": {
-    "encrypted": "暗号化済み",
-    "backups": "保持中のバックアップ",
-    "places": "コピー先",
-    "openPage": "リソースのページを開く",
-    "recent": "最近の実行",
+    "encrypted": "Encrypted",
+    "backups": "Backups kept",
+    "places": "Copy places",
+    "openPage": "Open resource page",
+    "recent": "Recent runs",
     "run": {
-      "succeeded": "完了",
-      "failed": "失敗",
-      "running": "実行中",
-      "canceled": "キャンセル"
+      "succeeded": "Done",
+      "failed": "Failed",
+      "running": "Running",
+      "canceled": "Canceled"
     }
   },
   "restore": {
-    "open": "復元",
-    "title": "データを復元",
-    "what": "何を元に戻しますか？",
-    "search": "リソースを検索",
-    "nothing": "復元できる成功したバックアップはまだありません。",
-    "change": "変更",
-    "when": "復元する時点",
-    "goal": "どうしますか？",
+    "open": "Restore",
+    "title": "Restore data",
+    "what": "What do you want back?",
+    "search": "Search resources",
+    "nothing": "No successful backup to restore from yet.",
+    "change": "Change",
+    "when": "Restore as of",
+    "goal": "What should happen?",
     "goals": {
-      "copy": "新しいコピー",
-      "table": "テーブル1つ",
-      "elsewhere": "別のアプリやサーバー",
-      "replace": "置き換える"
+      "copy": "New copy",
+      "table": "One table",
+      "elsewhere": "Another app or server",
+      "replace": "Replace"
     },
     "goalHint": {
-      "copy": "安全: 元のデータはそのまま残ります",
-      "table": "テーブルを1つだけ戻します",
-      "elsewhere": "別の場所に復元します",
-      "replace": "現在のデータを上書きします"
+      "copy": "Safe: the original stays as it is",
+      "table": "Bring back a single table",
+      "elsewhere": "Restore somewhere else",
+      "replace": "Overwrite what is there now"
     },
-    "overwrites": "{{name}} の現在のデータは {{date}} のコピーで上書きされます。",
-    "keeps": "{{name}} はそのまま残ります。{{date}} のコピーは別に復元されます。",
-    "size": "バックアップのサイズ: {{size}}"
+    "overwrites": "This overwrites the current data in {{name}} with the copy from {{date}}.",
+    "keeps": "{{name}} stays as it is. The copy from {{date}} is restored next to it.",
+    "size": "Backup size: {{size}}"
   },
   "bulk": {
-    "backUp": "{{count}} 件を今すぐバックアップ",
-    "started": "開始したバックアップ: {{count}}",
-    "failed": "開始できませんでした: {{names}}"
+    "backUp": "Back up {{count}} now",
+    "started": "Backups started: {{count}}",
+    "failed": "Could not start: {{names}}"
   }
 }

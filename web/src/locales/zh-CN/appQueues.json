@@ -1,106 +1,105 @@
 {
-  "title": "队列",
-  "unknown": "未知",
-  "pausedUnknown": "是否暂停：未知",
-  "addWorker": "添加 worker",
-  "declare": "要添加 worker，请在应用文件的 processes 下声明。",
+  "title": "Queues",
+  "unknown": "unknown",
+  "pausedUnknown": "Paused: unknown",
+  "addWorker": "Add a worker",
+  "declare": "To add a worker, declare it under processes in the app file.",
   "count": {
-    "waiting": "等待：{{value}}",
-    "active": "进行中：{{value}}",
-    "delayed": "延迟：{{value}}",
-    "failed": "失败：{{value}}",
-    "waiting_children": "等待子任务：{{value}}",
-    "kept_completed": "保留的已完成：{{value}}",
-    "workers": "Worker：{{value}}",
-    "oldest": "最长等待：{{value}}"
+    "waiting": "Waiting: {{value}}",
+    "active": "Active: {{value}}",
+    "delayed": "Delayed: {{value}}",
+    "failed": "Failed: {{value}}",
+    "waiting_children": "Waiting on children: {{value}}",
+    "kept_completed": "Kept completed: {{value}}",
+    "workers": "Workers: {{value}}",
+    "oldest": "Oldest waiting: {{value}}"
   },
   "status": {
-    "paused": "已暂停，不会领取任务。",
-    "no_worker": "没有活动的 worker。",
-    "not_processing": "没有任务正在处理。",
-    "has_failures": "有任务失败。"
+    "paused": "Paused, so no job is taken.",
+    "no_worker": "No worker is active.",
+    "not_processing": "No job is being worked on.",
+    "has_failures": "Some jobs have failed."
   },
   "state": {
-    "partial": "仅读取了部分键，部分队列或数字可能缺失。",
-    "suspended": "数据库已暂停，不读取其队列。",
-    "unreachable": "无法连接数据库。",
-    "unreadable": "无法读取队列。",
-    "no_access": "您无权访问该数据库。",
-    "external": "这是外部数据库，不读取其队列。"
+    "partial": "Only part of the keys were read, some queues or numbers may be missing.",
+    "suspended": "The database is suspended, its queues are not read.",
+    "unreachable": "The database could not be reached.",
+    "unreadable": "The queues could not be read.",
+    "no_access": "You do not have access to this database.",
+    "external": "This is an external database, its queues are not read."
   },
   "failures": {
-    "title": "{{queue}} 中的失败任务",
-    "none": "没有失败任务。",
-    "hidden": "您无权查看失败详情。",
-    "noReason": "原因未知",
-    "meta": "尝试次数：{{attempts}}，失败时间：{{when}}"
+    "title": "Failed jobs in {{queue}}",
+    "none": "No failed jobs.",
+    "hidden": "You do not have permission to see failure details.",
+    "noReason": "Reason unknown",
+    "meta": "Attempts: {{attempts}}, failed: {{when}}"
   },
-  "failedKept_one": "保留了 {{count}} 个失败任务",
-  "failedKept_other": "保留了 {{count}} 个失败任务",
   "picker": {
-    "label": "队列",
-    "choose": "选择队列",
-    "none": "此应用暂无可选队列。"
+    "label": "Queue",
+    "choose": "Choose a queue",
+    "none": "This app has no queue to choose yet."
   },
   "actions": {
-    "scale": "按此队列扩缩容",
-    "scaleNamed": "按队列 {{queue}} 扩缩容",
-    "scaleSaved": "扩缩容已保存",
-    "alert": "提醒我",
-    "alertNamed": "提醒队列 {{queue}}"
+    "scale": "Scale on this queue",
+    "scaleNamed": "Scale on queue {{queue}}",
+    "scaleSaved": "Scaling saved",
+    "alert": "Alert me",
+    "alertNamed": "Alert me about queue {{queue}}"
   },
   "alert": {
     "queue_backlog": {
-      "threshold": "等待任务超过",
-      "duration": "持续时间"
+      "threshold": "Waiting jobs above",
+      "duration": "For this long"
     },
     "queue_failures": {
-      "threshold": "新失败任务超过",
-      "duration": "统计时间窗"
+      "threshold": "New failed jobs above",
+      "duration": "Counted within"
     }
   },
   "retry": {
-    "all": "重试失败任务",
-    "allNamed": "重试 {{queue}} 中的失败任务",
-    "one": "重试",
-    "oneNamed": "重试任务 {{id}}",
-    "titleOne": "重试任务 {{id}}",
-    "titleAll": "重试 {{queue}} 中的失败任务",
-    "subtitle": "下面的命令在应用的一次性副本中运行。确认之前不会执行任何操作。",
-    "cap": "每次运行最多重试 {{count}} 个失败任务。",
-    "env": "连接变量：{{names}}",
-    "command": "命令",
-    "cancel": "取消",
-    "close": "关闭",
-    "confirm": "执行重试",
-    "running": "正在重试...",
-    "run": "运行 {{id}}",
-    "numbers": "已重试：{{retried}}。错误：{{errors}}。仍失败：{{remaining}}。",
+    "all": "Retry failed",
+    "allNamed": "Retry failed jobs in {{queue}}",
+    "one": "Retry",
+    "oneNamed": "Retry job {{id}}",
+    "titleOne": "Retry job {{id}}",
+    "titleAll": "Retry failed jobs in {{queue}}",
+    "subtitle": "This runs the command below in a one-off copy of the app. Nothing runs until you confirm.",
+    "cap": "Retries at most {{count}} failed jobs in one run.",
+    "env": "Connection variables: {{names}}",
+    "command": "Command",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Run retry",
+    "running": "Retry is running...",
+    "run": "Run {{id}}",
+    "numbers": "Retried: {{retried}}. Errors: {{errors}}. Still failed: {{remaining}}.",
     "result": {
-      "done": "重试完成。",
-      "nothing_failed": "没有失败任务。",
-      "library_missing": "应用镜像中没有队列库，未重试任何任务。",
-      "job_not_found": "该任务已不存在。",
-      "job_not_failed": "该任务已不处于失败状态。",
-      "connect_failed": "应用无法连接到队列数据库。",
-      "failed": "重试失败。",
-      "unknown": "运行结束但没有结果。请先检查该运行再重试。"
+      "done": "Retry finished.",
+      "nothing_failed": "There were no failed jobs.",
+      "library_missing": "The app image has no queue library, so nothing was retried.",
+      "job_not_found": "The job no longer exists.",
+      "job_not_failed": "The job is no longer in the failed state.",
+      "connect_failed": "The app could not connect to the queue database.",
+      "failed": "The retry failed.",
+      "unknown": "The run ended without a result. Check the run before trying again."
     }
   },
   "history": {
-    "title": "历史",
-    "window": "时间范围",
+    "title": "History",
+    "window": "Time range",
     "windows": {
-      "1h": "1 小时",
-      "6h": "6 小时",
-      "24h": "24 小时",
-      "168h": "7 天"
+      "1h": "1 hour",
+      "6h": "6 hours",
+      "24h": "24 hours",
+      "168h": "7 days"
     },
-    "empty": "暂无读数。",
-    "depth": "任务数量变化",
-    "waiting": "等待中",
-    "active": "进行中",
-    "failed": "失败",
-    "age": "最长等待（秒）"
-  }
+    "empty": "No readings yet.",
+    "depth": "Jobs over time",
+    "waiting": "Waiting",
+    "active": "Active",
+    "failed": "Failed",
+    "age": "Oldest waiting (seconds)"
+  },
+  "failedKept_other": "{{count}} failed jobs kept"
 }

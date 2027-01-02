@@ -1,13 +1,13 @@
 {
-  "title": "内部 DNS 名称",
-  "tip": "其他应用可在私有网络上通过这些名称访问本应用。测试版。",
-  "empty": "没有额外名称。",
-  "name": "DNS 名称 {{n}}",
-  "remove": "删除名称 {{n}}",
-  "add": "添加名称",
-  "save": "保存名称",
-  "saving": "正在保存",
-  "saved": "DNS 名称已保存。",
-  "invalid": "使用小写字母、数字和连字符，标签之间用点分隔。",
-  "duplicate": "该名称已在列表中。"
+  "title": "Internal DNS names",
+  "tip": "Other apps can reach this one by these names on the private network. Beta.",
+  "empty": "No extra names.",
+  "name": "DNS name {{n}}",
+  "remove": "Remove name {{n}}",
+  "add": "Add name",
+  "save": "Save names",
+  "saving": "Saving",
+  "saved": "DNS names saved.",
+  "invalid": "Use lowercase letters, digits and hyphens, with dots between labels.",
+  "duplicate": "This name is already listed."
 }

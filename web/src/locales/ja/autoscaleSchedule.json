@@ -1,23 +1,23 @@
 {
-  "title": "時間指定の最小値",
-  "help": "平日の08:00から20:00のように、指定した時間帯の最小レプリカ数を引き上げます。どの時間帯にも当てはまらないときは基本の最小値が適用されます。",
-  "add": "時間帯を追加",
-  "remove": "時間帯{{n}}を削除",
-  "window": "時間帯{{n}}",
-  "days": "曜日",
-  "start": "開始",
-  "end": "終了",
-  "timezone": "タイムゾーン",
-  "timezoneHelp": "Europe/Berlinのような名前です。空欄はUTCです。",
-  "min": "時間帯内の最小値",
+  "title": "Scheduled minimums",
+  "help": "Raise the minimum replicas during a time window, for example on weekdays from 08:00 to 20:00. Outside every window the base minimum applies again.",
+  "add": "Add a window",
+  "remove": "Remove window {{n}}",
+  "window": "Window {{n}}",
+  "days": "Days",
+  "start": "From",
+  "end": "Until",
+  "timezone": "Time zone",
+  "timezoneHelp": "A name such as Europe/Berlin. Empty means UTC.",
+  "min": "Minimum during the window",
   "day": {
-    "mon": "月",
-    "tue": "火",
-    "wed": "水",
-    "thu": "木",
-    "fri": "金",
-    "sat": "土",
-    "sun": "日"
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat",
+    "sun": "Sun"
   },
-  "error": "時間帯を確認してください: 08:00のような時刻、異なる開始と終了、既知のタイムゾーン、最大値以下の最小値を指定してください。"
+  "error": "Check the schedule windows: use times like 08:00, a different start and end, a known time zone, and a minimum no higher than the maximum."
 }

@@ -1,0 +1,265 @@
+{
+  "title": "Deploy policies",
+  "description": "Guardrails checked before every deploy, at organization, project and environment scope. The most specific scope wins per rule.",
+  "notConfigured": "Deploy policies are not available on this control plane.",
+  "rootOnly": "Only instance admins can change deploy policies. You can still run a dry run.",
+  "scope": {
+    "label": "Scope",
+    "org": "Organization",
+    "project": "Project",
+    "environment": "Environment",
+    "idLabel": "Project or environment id",
+    "idPlaceholder": "proj_123",
+    "pick": "Choose by name"
+  },
+  "mode": {
+    "off": "Off",
+    "warn": "Warn",
+    "enforce": "Enforce"
+  },
+  "modeLabel": "Mode for {{rule}}",
+  "valueLabel": "Value for {{rule}}",
+  "rules": {
+    "allowed_registries": {
+      "title": "Allowed image registries",
+      "hint": "Comma separated hosts, for example ghcr.io, docker.io.",
+      "placeholder": "ghcr.io, docker.io"
+    },
+    "require_readiness_probe": {
+      "title": "Require a readiness probe",
+      "hint": "Apps must define a readiness probe before they deploy."
+    },
+    "max_memory_mb": {
+      "title": "Memory ceiling (MB)",
+      "hint": "An app with no memory limit exceeds the ceiling.",
+      "placeholder": "2048"
+    },
+    "max_cpu": {
+      "title": "CPU ceiling (cores)",
+      "hint": "An app with no CPU limit exceeds the ceiling.",
+      "placeholder": "2"
+    },
+    "forbid_privileged": {
+      "title": "Forbid privileged containers",
+      "hint": "Blocks apps that ask for privileged mode."
+    },
+    "forbid_host_mounts": {
+      "title": "Forbid host bind mounts",
+      "hint": "Optional comma separated path prefixes that stay allowed.",
+      "placeholder": "/srv/data"
+    },
+    "required_labels": {
+      "title": "Required labels",
+      "hint": "Comma separated label keys every app must set.",
+      "placeholder": "team, cost-center"
+    },
+    "max_replicas": {
+      "title": "Replica ceiling",
+      "hint": "Most replicas one app may run.",
+      "placeholder": "5"
+    },
+    "forbid_latest_tag": {
+      "title": "Forbid the latest tag",
+      "hint": "Blocks images with no tag or the latest tag. A digest pin passes."
+    },
+    "require_image_digest": {
+      "title": "Require an image digest",
+      "hint": "Images must be pinned as name@sha256:digest."
+    },
+    "require_resource_limits": {
+      "title": "Require resource limits",
+      "hint": "Apps must set both a memory and a CPU limit."
+    },
+    "require_image_signature": {
+      "title": "Require a signed image",
+      "hint": "Only images pinned by digest and signed by a trusted signer deploy."
+    },
+    "require_provenance_commit_match": {
+      "title": "Require provenance to match the commit",
+      "hint": "Git built images whose attestation names another commit are blocked. Images without provenance pass."
+    },
+    "require_recent_backup": {
+      "title": "Require a recent backup",
+      "hint": "Apps with a volume or an attached database need a successful backup inside the window. Leave the hours empty to use the server default.",
+      "placeholder": "24"
+    },
+    "require_proven_restore": {
+      "title": "Require a proven restore",
+      "hint": "Apps with a volume or an attached database need a passed restore drill inside the window. Leave the hours empty to use the server default.",
+      "placeholder": "168"
+    },
+    "require_rehearsal": {
+      "title": "Require a rehearsed restore",
+      "hint": "Apps linked to a managed database need its newest restore drill to have passed inside the window. To rehearse now, use the Rehearse the migration card on the app page, or the Rehearse now button on a blocked deploy. Leave the hours empty to use the server default.",
+      "placeholder": "168"
+    },
+    "require_error_budget": {
+      "title": "Require error budget",
+      "hint": "Holds releases while an SLO alert rule on the app has spent its error budget. Set the lowest percent that may be left, or leave empty to use the server default. Apps with no SLO are not affected.",
+      "placeholder": "0"
+    },
+    "require_read_only_root": {
+      "title": "Require a read only filesystem",
+      "hint": "The container cannot write to its own filesystem. /tmp, /run and volumes stay writable."
+    },
+    "require_egress_policy": {
+      "title": "Require an egress policy",
+      "hint": "Apps must limit outbound traffic with an allowlist."
+    },
+    "refused_licenses": {
+      "title": "Refused licenses",
+      "hint": "Comma separated SPDX ids. Needs an SBOM for the image; an image without one passes.",
+      "placeholder": "GPL-3.0, AGPL-3.0"
+    }
+  },
+  "save": "Save policy",
+  "saved": "Policy saved",
+  "clear": "Clear scope",
+  "cleared": "Policy cleared",
+  "clearConfirm": {
+    "title": "Clear the policy for {{scope}}?",
+    "body": "Every rule stored for this scope is removed. Rules from other scopes still apply."
+  },
+  "dryRun": "Dry run against current apps",
+  "dryRunHint": "Previews the rules above without saving them.",
+  "stored": {
+    "title": "Saved policies",
+    "empty": "No policies yet. Add a rule above and save it, or run a dry run first to see what would fail.",
+    "edit": "Edit"
+  },
+  "result": {
+    "summary": "{{checked}} apps checked, {{failing}} would be blocked, {{warning}} with warnings.",
+    "clean": "Every app passes these rules.",
+    "wouldFail": "Would be blocked",
+    "warns": "Warning only",
+    "next": "Next action"
+  },
+  "errors": {
+    "idRequired": "Enter the project or environment id for this scope.",
+    "numberRequired": "{{rule}} needs a number above zero."
+  },
+  "signers": {
+    "link": "Manage trusted signers",
+    "note": "Trusted signers, check timeout and cache are runtime settings.",
+    "noneWarning": "No trusted signer is configured, so every deploy would be refused. Add a signer first.",
+    "count_one": "{{count}} trusted signer configured.",
+    "count_other": "{{count}} trusted signers configured."
+  },
+  "trusted": {
+    "title": "Trusted signers",
+    "empty": "No trusted signers yet.",
+    "remove": "Remove signer",
+    "add": "Add",
+    "kind": {
+      "key": "Key",
+      "keyless": "Keyless"
+    },
+    "pemLabel": "ECDSA public key (PEM)",
+    "pemPlaceholder": "-----BEGIN PUBLIC KEY-----",
+    "issuerLabel": "OIDC issuer",
+    "issuerPlaceholder": "https://token.actions.githubusercontent.com",
+    "subjectLabel": "Exact identity",
+    "subjectPlaceholder": "https://github.com/org/repo/.github/workflows/build.yml@refs/heads/main",
+    "testLabel": "Image to test",
+    "confirmTitle": "Remove this trusted signer?",
+    "confirmBody": "{{signer}}: images signed only by this signer will no longer pass verification.",
+    "testPlaceholder": "ghcr.io/org/app@sha256:...",
+    "test": "Test image"
+  },
+  "history": {
+    "summary": "Past {{days}} days: {{flagged}} of {{deploys}} deploys would have been flagged.",
+    "scope": "Past deploys are judged by image rules only: registry, latest tag and digest."
+  },
+  "presets": {
+    "title": "Start from a preset",
+    "note": "A preset fills the rules below and runs a dry run. Nothing changes until you save.",
+    "start_safe": {
+      "title": "Start safe",
+      "hint": "Everything warns, nothing is blocked."
+    },
+    "production": {
+      "title": "Production",
+      "hint": "Blocks the common risks and warns about the rest."
+    },
+    "strict": {
+      "title": "Strict",
+      "hint": "Blocks most risks. New apps then need limits, a readiness probe and an outbound allowlist from the start."
+    },
+    "confirmTitle": "Replace the rules with {{name}}?",
+    "confirmBody": "These rules change in the draft. Saving is still a separate step.",
+    "replace": "Replace draft",
+    "change": "{{rule}}: {{from}} to {{to}}"
+  },
+  "compliance": {
+    "title": "Apps against your rules",
+    "project": "Filter by project",
+    "allProjects": "All projects",
+    "failed": "Could not check the apps.",
+    "counts": "{{checked}} apps checked, {{failing}} blocked, {{warning}} with warnings, {{excepted}} allowed by exception.",
+    "rootOnly": "Only instance admins can allow an exception.",
+    "state": {
+      "enforce": "Blocks the next deploy",
+      "warn": "Warning",
+      "unknown": "Not checked",
+      "allowed": "Allowed for now"
+    },
+    "allowed": "Allowed until {{until}} by {{who}}: {{reason}}",
+    "noFix": "No automatic fix: {{reason}}",
+    "fix": "Fix",
+    "fixNamed": "Fix {{app}}: {{fix}}",
+    "tick": "Select {{app}} for {{fix}}",
+    "probe": "Set up a probe for {{app}}",
+    "allow": "Allow until",
+    "allowNamed": "Allow {{app}} to skip: {{rule}}",
+    "remove": "Remove exception",
+    "removeTitle": "Remove this exception?",
+    "removeBody": "The rule applies again at once.",
+    "noRules": "No rules are on, so nothing is checked.",
+    "usePreset": "Start with a preset below.",
+    "egress": "Set outbound traffic for {{app}}",
+    "fixTicked_one": "Fix {{count}} ticked app",
+    "fixTicked_other": "Fix {{count}} ticked apps",
+    "none_one": "No open findings, checked against {{count}} rule.",
+    "none_other": "No open findings, checked against {{count}} rules."
+  },
+  "fix": {
+    "subtitle": "Check what changes before applying.",
+    "kind": {
+      "limits": "set resource limits",
+      "read_only_root": "make the filesystem read only",
+      "pin_digest": "pin the running image digest",
+      "readiness": "add a readiness probe"
+    },
+    "checking": "Checking...",
+    "change": "{{field}}: {{from}} to {{to}}",
+    "unset": "not set",
+    "writable": "/tmp and /run stay writable, as do volumes. A crash loop after the deploy is rolled back.",
+    "restarts": "Restarts the app.",
+    "failed": "Failed: {{message}}",
+    "applied": "Applied.",
+    "appliedDeploy": "Applied, a deploy was started.",
+    "applying": "Applying...",
+    "cancel": "Cancel",
+    "close": "Close",
+    "changed": "The change is no longer the one you previewed. Review the new preview, then apply again.",
+    "title_one": "Fix {{count}} app",
+    "title_other": "Fix {{count}} apps",
+    "apply_one": "Apply to {{count}} app",
+    "apply_other": "Apply to {{count}} apps",
+    "someFailed_one": "{{count}} app failed.",
+    "someFailed_other": "{{count}} apps failed."
+  },
+  "allow": {
+    "title": "Allow {{app}} until a date",
+    "reason": "Reason",
+    "until": "Ends on",
+    "submit": "Allow",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
+  },
+  "licenseFix": {
+    "allow": "Allow for a limited time",
+    "hint": "Upgrade the package and rebuild, or",
+    "askAdmin": "An admin can allow this rule for a limited time."
+  }
+}

@@ -1,23 +1,23 @@
 {
-  "nothingYet": "До применения ничего не меняется.",
-  "choiceFor": "Что делать с {{name}}",
-  "containers_one": "{{count}} контейнер",
-  "containers_few": "{{count}} контейнера",
-  "containers_many": "{{count}} контейнеров",
-  "containers_other": "{{count}} контейнера",
+  "nothingYet": "Nothing changes until you apply.",
+  "choiceFor": "What happens to {{name}}",
   "changes": {
-    "manage": "Переносится в Levelrail по шагам миграции.",
-    "watch": "Записывается как внешнее приложение: состояние, журналы, запуск и остановка. Ничего не перезапускается и не копируется.",
-    "ignore": "Остаётся как есть. Ничего не записывается."
+    "manage": "Moves into Levelrail through the migration steps.",
+    "watch": "Recorded as an external app with state, logs, start and stop. Nothing is restarted or copied.",
+    "ignore": "Left as it is. Nothing is recorded."
   },
-  "record_one": "Записать {{count}} наблюдаемый",
-  "record_other": "Записать {{count}} наблюдаемых",
-  "record_many": "Записать {{count}} наблюдаемых",
-  "record_few": "Записать {{count}} наблюдаемых",
-  "recording": "Запись...",
-  "recorded": "{{name}}: записано.",
-  "failed": "{{name}}: не записано. {{error}}",
-  "manageNext": "Для переноса: {{names}}.",
-  "openMigrate": "Открыть миграцию",
-  "review": "Посмотреть, что здесь работает"
+  "recording": "Recording...",
+  "recorded": "{{name}}: recorded.",
+  "failed": "{{name}}: not recorded. {{error}}",
+  "manageNext": "To move in: {{names}}.",
+  "openMigrate": "Open migration",
+  "review": "Review what runs here",
+  "containers_one": "{{count}} container",
+  "containers_few": "{{count}} containers",
+  "containers_many": "{{count}} containers",
+  "containers_other": "{{count}} containers",
+  "record_one": "Record {{count}} watched",
+  "record_few": "Record {{count}} watched",
+  "record_many": "Record {{count}} watched",
+  "record_other": "Record {{count}} watched"
 }

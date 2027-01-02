@@ -1,177 +1,177 @@
 {
   "confirmRemove": {
-    "title": "移除此支出上限？",
-    "description": "相关告警将停止，也不再阻止部署。"
+    "title": "Remove this spend cap?",
+    "description": "Its alerts stop, and it no longer blocks deploys."
   },
-  "title": "预算",
-  "description": "为此应用设置每月出站流量和成本上限。用量上升时会提醒你,达到上限时应用可被限流或暂停。计数器在每月 1 日重置(UTC)。",
-  "loading": "正在加载预算",
-  "loadError": "无法加载此应用的预算。",
-  "retry": "重试",
+  "title": "Budget",
+  "description": "Cap this app's monthly egress and cost. You are alerted as usage climbs, and the app can be throttled or paused when the limit is reached. Counters reset on the first of each month (UTC).",
+  "loading": "Loading budget",
+  "loadError": "Could not load this app's budget.",
+  "retry": "Try again",
   "empty": {
-    "title": "未设置预算",
-    "body": "没有预算时,大量流量可能在没有任何警告的情况下推高出站流量和成本。设置上限即可在 50%、80% 和 100% 时收到告警。",
-    "action": "设置预算"
+    "title": "No budget set",
+    "body": "Without a budget, heavy traffic can run up egress and cost with no warning. Set a limit to get alerts at 50, 80 and 100 percent.",
+    "action": "Set a budget"
   },
   "status": {
-    "resets": "{{date}} 重置",
-    "month": "{{period}} 月"
+    "resets": "Resets {{date}}",
+    "month": "Month {{period}}"
   },
   "reason": {
-    "WithinBudget": "预算内",
-    "ThresholdReached": "已达告警级别",
-    "LimitReachedAlertOnly": "已达上限,仅告警",
-    "Throttled": "已限流",
-    "Paused": "已暂停",
-    "EnforcementPending": "正在应用",
-    "DeploysBlocked": "新部署已被阻止"
+    "WithinBudget": "Within budget",
+    "ThresholdReached": "Alert level reached",
+    "LimitReachedAlertOnly": "Limit reached, alert only",
+    "Throttled": "Throttled",
+    "Paused": "Paused",
+    "EnforcementPending": "Applying",
+    "DeploysBlocked": "New deploys blocked"
   },
   "usage": {
-    "egress": "出站流量",
-    "cost": "成本",
-    "ofLimit": "{{limit}} 中已用 {{used}}",
-    "costOfLimit": "{{limit}} 中已用 {{used}}",
-    "notPriced": "尚未配置价格,因此成本显示为零,其上限也不会触发。请在用量与成本页面设置价格。"
+    "egress": "Egress",
+    "cost": "Cost",
+    "ofLimit": "{{used}} of {{limit}}",
+    "costOfLimit": "{{used}} of {{limit}}",
+    "notPriced": "No prices are configured, so cost reads zero and its ceiling cannot fire. Set prices on the Usage and cost page."
   },
   "summary": {
-    "alerts": "在 {{levels}} 时告警",
+    "alerts": "Alerts at {{levels}}",
     "action": {
-      "none": "达到 100% 时:仅告警,应用继续提供服务",
-      "throttle": "达到 100% 时:每个客户端限制为每秒 {{rps}} 个请求",
-      "pause": "达到 100% 时:应用将被暂停并返回维护响应"
+      "none": "At 100 percent: alert only, the app keeps serving",
+      "throttle": "At 100 percent: each client is limited to {{rps}} requests per second",
+      "pause": "At 100 percent: the app is paused with a maintenance response"
     },
     "guard": {
-      "alert": "此预算永远不会阻止部署",
-      "block_deploys": "达到 100% 时:新部署会被拒绝,直到下个月、上限提高或 root 覆盖"
+      "alert": "Deploys are never blocked by this budget",
+      "block_deploys": "At 100 percent: new deploys are refused until next month, a higher limit or a root override"
     }
   },
   "actions": {
-    "edit": "编辑预算",
-    "remove": "移除预算",
-    "preview": "预览暂停"
+    "edit": "Edit budget",
+    "remove": "Remove budget",
+    "preview": "Preview a pause"
   },
   "form": {
-    "egress": "每月出站流量上限(GiB)",
-    "egressHelp": "入口提供的 HTTP 响应字节数。留空表示无出站流量上限。",
-    "cost": "每月成本上限",
-    "costHelp": "使用用量与成本页面上的价格。留空表示无成本上限。",
-    "thresholds": "告警级别(百分比)",
-    "thresholdsHelp": "以逗号分隔,1 到 100。默认为 50、80、100。",
-    "action": "达到上限时",
-    "actionNone": "仅告警",
-    "actionNoneHelp": "应用继续提供服务。",
-    "actionThrottle": "限流",
-    "actionThrottleHelp": "将每个客户端限制为每秒一定数量的请求。这会拖慢高频调用方,但不是带宽上限。",
-    "actionPause": "暂停",
-    "actionPauseHelp": "提供维护响应,直到下个月或你提高上限。",
-    "rps": "每个客户端每秒请求数",
-    "save": "保存预算",
-    "saving": "正在保存",
-    "cancel": "取消",
-    "needLimit": "请设置出站流量上限、成本上限,或两者都设置。",
-    "badNumber": "请输入大于等于零的数字。",
-    "badThresholds": "请使用 1 到 100 的整数百分比,以逗号分隔。"
+    "egress": "Monthly egress limit (GiB)",
+    "egressHelp": "HTTP response bytes served by ingress. Leave empty for no egress limit.",
+    "cost": "Monthly cost ceiling",
+    "costHelp": "Uses the prices on the Usage and cost page. Leave empty for no cost ceiling.",
+    "thresholds": "Alert levels (percent)",
+    "thresholdsHelp": "Comma separated, 1 to 100. Default 50, 80, 100.",
+    "action": "When the limit is reached",
+    "actionNone": "Alert only",
+    "actionNoneHelp": "The app keeps serving.",
+    "actionThrottle": "Throttle",
+    "actionThrottleHelp": "Limit each client to a number of requests per second. This slows heavy callers but is not a bandwidth cap.",
+    "actionPause": "Pause",
+    "actionPauseHelp": "Serve a maintenance response until next month or until you raise the limit.",
+    "rps": "Requests per second per client",
+    "save": "Save budget",
+    "saving": "Saving",
+    "cancel": "Cancel",
+    "needLimit": "Set an egress limit, a cost ceiling, or both.",
+    "badNumber": "Enter a number of zero or more.",
+    "badThresholds": "Use whole percents from 1 to 100, separated by commas."
   },
   "remove": {
-    "title": "移除此预算?",
-    "description": "应用将不再受到限制或告警。",
+    "title": "Remove this budget?",
+    "description": "The app is no longer limited or alerted on.",
     "consequences": {
-      "lift": "生效中的任何限流或暂停都会被解除。",
-      "history": "已发生事件的历史会保留。"
+      "lift": "Any throttle or pause in force is lifted.",
+      "history": "The history of what happened is kept."
     },
-    "confirm": "移除预算",
-    "pending": "正在移除"
+    "confirm": "Remove budget",
+    "pending": "Removing"
   },
   "history": {
-    "title": "历史",
-    "empty": "尚未发生任何事件。告警、限流、暂停和每月重置会列在这里。",
-    "loadError": "无法加载历史。",
+    "title": "History",
+    "empty": "Nothing has happened yet. Alerts, throttles, pauses and monthly resets are listed here.",
+    "loadError": "Could not load the history.",
     "kind": {
-      "threshold": "已达告警级别",
-      "enforced": "已执行操作",
-      "released": "已解除操作",
-      "rollover": "月度重置",
-      "configured": "预算已更改",
-      "cleared": "预算已移除"
+      "threshold": "Alert level reached",
+      "enforced": "Action applied",
+      "released": "Action lifted",
+      "rollover": "Month reset",
+      "configured": "Budget changed",
+      "cleared": "Budget removed"
     }
   },
   "toast": {
-    "saved": "预算已保存",
-    "removed": "预算已移除",
-    "errorTitle": "预算请求失败",
-    "overridden": "已暂时允许部署"
+    "saved": "Budget saved",
+    "removed": "Budget removed",
+    "errorTitle": "Budget request failed",
+    "overridden": "Deploys allowed for a short time"
   },
   "forecast": {
-    "projected": "预计月底为 {{value}}",
-    "overLimit": "(超出上限)"
+    "projected": "Projected {{value}} by month end",
+    "overLimit": "(over the limit)"
   },
   "guard": {
-    "legend": "达到上限时的部署",
+    "legend": "Deploys at the limit",
     "alert": {
-      "label": "继续部署",
-      "help": "达到上限时只会告警并执行上面的操作。"
+      "label": "Keep deploying",
+      "help": "Reaching the limit only alerts and applies the action above."
     },
     "block_deploys": {
-      "label": "阻止新部署",
-      "help": "达到 100% 时拒绝新部署。运行中的版本继续提供服务。root 用户可以覆盖。"
+      "label": "Block new deploys",
+      "help": "Refuse new deploys at 100 percent. The running release keeps serving. A root user can override."
     },
-    "blocked": "此应用的新部署会被拒绝,直到下个月、上限被提高,或 root 用户允许。",
-    "overridden": "已通过覆盖允许部署,直到 {{time}}:{{reason}}",
-    "override": "允许部署"
+    "blocked": "New deploys of this app are refused until next month, until the limit is raised or until a root user allows them.",
+    "overridden": "Deploys are allowed until {{time}} by an override: {{reason}}",
+    "override": "Allow deploys"
   },
   "override": {
-    "title": "暂时允许部署?",
-    "description": "root 覆盖会在上限已达到的情况下放行新部署。它会自动过期。",
-    "audited": "你的名字和原因会记录在预算历史中。",
-    "expires": "覆盖在较短的时间窗口后结束,之后防护再次生效。",
-    "reason": "原因",
-    "reasonPlaceholder": "为什么此次部署不能等待",
-    "confirm": "允许部署",
-    "pending": "正在允许"
+    "title": "Allow deploys for a short time?",
+    "description": "A root override lets new deploys through while the limit stays reached. It expires on its own.",
+    "audited": "Your name and reason are recorded in the budget history.",
+    "expires": "The override ends after a short window, then the guard applies again.",
+    "reason": "Reason",
+    "reasonPlaceholder": "Why this deploy cannot wait",
+    "confirm": "Allow deploys",
+    "pending": "Allowing"
   },
   "preview": {
-    "title": "暂停会带来什么",
-    "description": "预览在月底之前停止范围内所有应用的效果。不会更改任何内容。",
-    "noApps": "范围内没有应用。",
-    "replicas_other": "{{count}} 个副本",
-    "saves": "约节省 {{value}}",
-    "total": "将停止 {{replicas}} 个副本,在剩余 {{days}} 天内约节省 {{value}}。",
-    "noChanges": "暂停的应用会返回维护页面。仅当开启设置“Spend cap pause stops containers”（spend.pause_stops_apps，默认关闭）时，其容器才会停止。此预览不会更改任何内容。",
-    "close": "关闭"
+    "title": "What a pause would do",
+    "description": "A preview of stopping every app in scope until the month ends. Nothing is changed.",
+    "noApps": "No apps are in scope.",
+    "saves": "saves about {{value}}",
+    "total": "{{replicas}} replicas would stop, saving about {{value}} over the remaining {{days}} days.",
+    "noChanges": "A paused app answers with a maintenance page. Its containers stop only when the \"Spend cap pause stops containers\" setting (spend.pause_stops_apps, off by default) is on. This preview changes nothing.",
+    "close": "Close",
+    "replicas_other": "{{count}} replicas"
   },
   "alertRule": {
-    "name": "支出上限告警",
-    "create": "提醒我",
-    "creating": "正在创建",
-    "created": "告警规则已创建。关联通知渠道后即可接收。"
+    "name": "Spend cap alerts",
+    "create": "Alert me",
+    "creating": "Creating",
+    "created": "Alert rule created. Attach a notification channel to receive it."
   },
   "project": {
-    "title": "支出",
-    "description": "为此项目中每个应用设置的月度成本上限,带有预测和可选的部署防护。",
+    "title": "Spend",
+    "description": "A monthly cost cap for every app in this project, with a projection and an optional deploy guard.",
     "empty": {
-      "title": "此项目没有支出上限",
-      "body": "设置月度金额,即可在项目支出时收到告警,并可选择在达到上限时阻止新部署。",
-      "action": "设置支出上限"
+      "title": "No spend cap on this project",
+      "body": "Set a monthly amount to get alerts as the project spends and, if you choose, block new deploys at the limit.",
+      "action": "Set a spend cap"
     },
     "form": {
-      "amount": "月度金额({{currency}})",
-      "save": "保存支出上限",
-      "saving": "正在保存",
-      "cancel": "取消",
-      "badAmount": "请输入大于零的金额。"
+      "amount": "Monthly amount ({{currency}})",
+      "save": "Save spend cap",
+      "saving": "Saving",
+      "cancel": "Cancel",
+      "badAmount": "Enter an amount above zero."
     },
-    "summary": "本月 {{limit}} 中已用 {{spent}}",
+    "summary": "{{spent}} of {{limit}} this month",
     "level": {
-      "over": "已超出上限",
-      "warn": "已达告警级别",
-      "forecast": "即将超出",
-      "ok": "预算内"
+      "over": "Over the limit",
+      "warn": "Alert level reached",
+      "forecast": "Heading over",
+      "ok": "Within budget"
     },
-    "edit": "编辑",
-    "remove": "移除",
-    "saved": "支出上限已保存",
-    "removed": "支出上限已移除",
-    "loadError": "无法加载项目支出上限。",
-    "resets": "{{date}} 重置"
+    "edit": "Edit",
+    "remove": "Remove",
+    "saved": "Spend cap saved",
+    "removed": "Spend cap removed",
+    "loadError": "Could not load the project spend cap.",
+    "resets": "Resets {{date}}"
   }
 }

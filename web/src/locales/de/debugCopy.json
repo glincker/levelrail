@@ -1,23 +1,23 @@
 {
   "confirmRemove": {
-    "title": "Diese Debug-Kopie entfernen?",
-    "description": "Die Kopie und alle Änderungen darin werden zerstört."
+    "title": "Remove this debug copy?",
+    "description": "The copy and anything you changed inside it are destroyed."
   },
-  "button": "Diese Version debuggen",
-  "title": "{{name}} debuggen",
-  "description": "Öffnet eine Shell in einer Kopie dieser Version, die wartet, statt die App zu starten. So können Sie Dateien ansehen und den Startbefehl von Hand ausführen.",
-  "factSame": "Sie hat das Image, die Variablen, die Secrets und das Netzwerk der App.",
-  "factIsolated": "Sie bekommt keine Domain, keine Ports und keine Volumes. Kein Besucher erreicht sie, und gespeicherte Daten bleiben unberührt.",
-  "factLimit": "Sie hat ein Speicher- und Zeitlimit und wird nach Ablauf entfernt.",
-  "start": "Kopie starten und Shell öffnen",
-  "starting": "Kopie wird gestartet...",
-  "existing": "Bereits laufende Kopien",
-  "expires": "Wird entfernt um {{time}}",
-  "terminal": "Eine echte Shell in dieser Debug-Kopie, nicht in der laufenden App. Beim Schließen des Fensters endet die Shell, die Kopie bleibt bis zu ihrem Ablauf bestehen.",
-  "open": "Shell öffnen",
-  "remove": "Kopie entfernen",
-  "removing": "Wird entfernt...",
-  "command": "Die App startet mit diesem Befehl",
-  "copy": "Kopieren",
-  "copied": "Kopiert"
+  "button": "Debug this version",
+  "title": "Debug {{name}}",
+  "description": "Opens a shell in a copy of this version that waits instead of starting the app, so you can look at files and run the start command by hand.",
+  "factSame": "It has the app's image, variables, secrets and network.",
+  "factIsolated": "It gets no domain, no ports and no volumes, so no visitor reaches it and stored data stays untouched.",
+  "factLimit": "It has a memory and time limit and is removed when its time is up.",
+  "start": "Start copy and open shell",
+  "starting": "Starting the copy...",
+  "existing": "Copies already running",
+  "expires": "Will be removed at {{time}}",
+  "terminal": "A real shell inside this debug copy, not the running app. Closing this panel ends the shell; the copy stays until its time is up.",
+  "open": "Open shell",
+  "remove": "Remove copy",
+  "removing": "Removing...",
+  "command": "The app starts with this command",
+  "copy": "Copy",
+  "copied": "Copied"
 }

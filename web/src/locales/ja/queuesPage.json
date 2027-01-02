@@ -1,16 +1,13 @@
 {
-  "title": "キュー",
-  "description": "全アプリのワーカーキュー。失敗が多い順です。",
-  "retry": "再試行",
-  "checking_one": "{{count}} 件のアプリを確認中です。",
-  "checking_other": "{{count}} 件のアプリを確認中です。",
-  "failedApps_one": "{{count}} 件のアプリを読み込めませんでした。",
-  "failedApps_other": "{{count}} 件のアプリを読み込めませんでした。",
-  "unreadable_one": "{{count}} 件のデータベースを読み取れませんでした。",
-  "unreadable_other": "{{count}} 件のデータベースを読み取れませんでした。",
-  "unknown": "不明",
-  "failed": "失敗: {{value}}",
-  "depth": "待機: {{value}}",
-  "emptyTitle": "キューはありません",
-  "emptyDescription": "表示できるキューを持つアプリはありません。"
+  "title": "Queues",
+  "description": "Worker queues of every app, failures first.",
+  "retry": "Retry",
+  "unknown": "unknown",
+  "failed": "Failed: {{value}}",
+  "depth": "Depth: {{value}}",
+  "emptyTitle": "No queues",
+  "emptyDescription": "No app has a queue you can see.",
+  "checking_other": "Still checking {{count}} apps.",
+  "failedApps_other": "Could not read {{count}} apps.",
+  "unreadable_other": "{{count}} databases could not be read."
 }

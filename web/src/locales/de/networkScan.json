@@ -1,10 +1,10 @@
 {
-  "open": "Netzwerk durchsuchen",
-  "title": "Geräte in Ihrem Netzwerk",
-  "body": "Sucht Web-Ports in den privaten Netzen dieses Servers. Haken Sie an, was hinzugefügt werden soll.",
-  "scanning": "Suche läuft, das kann bis zu einer Minute dauern.",
-  "none": "Kein Web-Port hat geantwortet.",
-  "partial": "Die Suche endete am Zeitlimit, es können Geräte fehlen.",
-  "added": "Bereits hinzugefügt",
-  "add": "{{count}} ausgewählte hinzufügen"
+  "open": "Scan network",
+  "title": "Devices on your network",
+  "body": "Looks for web ports on this server's private networks. Tick the ones to add.",
+  "scanning": "Scanning, this can take up to a minute.",
+  "none": "Nothing answered on a web port.",
+  "partial": "The scan stopped at its time limit, so some devices may be missing.",
+  "added": "Already added",
+  "add": "Add {{count}} selected"
 }

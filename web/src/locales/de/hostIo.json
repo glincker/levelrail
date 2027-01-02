@@ -1,17 +1,17 @@
 {
-  "title": "Festplatte und Netzwerk",
+  "title": "Disk and network",
   "metric": {
-    "host_disk_busy_percent": "Festplatte ausgelastet (%)",
-    "host_disk_latency_ms": "Festplattenlatenz (ms)",
-    "host_net_link_mbps": "Verbindungsgeschwindigkeit (Mbit/s)",
-    "host_net_errors_per_sec": "Schnittstellenfehler pro Sekunde",
-    "host_net_drops_per_sec": "Verworfene Pakete pro Sekunde"
+    "host_disk_busy_percent": "Disk busy (%)",
+    "host_disk_latency_ms": "Disk latency (ms)",
+    "host_net_link_mbps": "Link speed (Mbit/s)",
+    "host_net_errors_per_sec": "Interface errors per second",
+    "host_net_drops_per_sec": "Dropped packets per second"
   },
   "warn": {
-    "host_disk_busy_percent": "15 Minuten lang bei mindestens {{threshold}} %",
-    "host_disk_latency_ms": "15 Minuten lang bei mindestens {{threshold}} ms",
-    "host_net_link_mbps": "Unter {{threshold}} Mbit/s, Kabel und Switch-Port prüfen",
-    "host_net_errors_per_sec": "Mindestens {{threshold}} pro Sekunde",
-    "host_net_drops_per_sec": "Mindestens {{threshold}} pro Sekunde"
+    "host_disk_busy_percent": "At or above {{threshold}}% for 15 minutes",
+    "host_disk_latency_ms": "At or above {{threshold}} ms for 15 minutes",
+    "host_net_link_mbps": "Below {{threshold}} Mbit/s, check the cable and switch port",
+    "host_net_errors_per_sec": "At or above {{threshold}} per second",
+    "host_net_drops_per_sec": "At or above {{threshold}} per second"
   }
 }

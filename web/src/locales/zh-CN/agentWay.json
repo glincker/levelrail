@@ -1,27 +1,27 @@
 {
-  "choose": "您的编码代理应如何连接？",
+  "choose": "How should your coding agent connect?",
   "cli": {
     "title": "CLI",
-    "badge": "推荐",
-    "tradeoff": "可使用所有命令，且不占用服务器内存。支持受限或只读令牌。"
+    "badge": "Recommended",
+    "tradeoff": "Reaches every command and adds no server memory. Works with a limited or read-only token."
   },
   "mcp": {
     "title": "MCP",
-    "badge": "可选",
-    "tradeoff": "带确认提示的类型化工具。",
-    "client": "MCP 客户端",
-    "localTitle": "本地 MCP",
-    "localBody": "{{binary}} 在您的电脑上运行，不占用服务器内存。无需启用。请将令牌设置在 APP_API_TOKEN 中。",
-    "localLabel": "本地 MCP 配置",
-    "install": "添加到 {{client}}",
-    "installNote": "需要已安装本地可执行文件。链接中不含令牌。"
+    "badge": "Optional",
+    "tradeoff": "Typed tools with confirmation prompts.",
+    "client": "MCP client",
+    "localTitle": "Local MCP",
+    "localBody": "{{binary}} runs on your computer and adds no server memory. Nothing to enable. Set the token in APP_API_TOKEN.",
+    "localLabel": "Local MCP config",
+    "install": "Add to {{client}}",
+    "installNote": "Needs the local binary installed. No token is in the link."
   },
   "steps": {
-    "login": "请先登录您自己的账户。此令牌拥有您的权限，因此请在下方为代理单独申请令牌。",
-    "loginLabel": "登录命令",
-    "agent": "代理申请只读令牌，由人员在控制台中批准。",
-    "agentLabel": "代理登录命令",
-    "skills": "安装代理技能，让它了解这些命令。",
-    "skillsLabel": "安装技能命令"
+    "login": "Sign yourself in. This token has your own access, so give the agent its own token below.",
+    "loginLabel": "Sign in command",
+    "agent": "The agent asks for a read-only token. A person approves it in the dashboard.",
+    "agentLabel": "Agent sign in command",
+    "skills": "Install the agent skills so it knows the commands.",
+    "skillsLabel": "Install skills command"
   }
 }

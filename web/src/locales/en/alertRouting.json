@@ -118,8 +118,6 @@
     "testFirst": "A test message is sent first. If it fails, nothing is moved.",
     "testFailed": "The test message failed, nothing was moved. {{message}}",
     "testUnclear": "No answer to the test message, so nothing was moved.",
-    "movedCount_one": "Moved {{count}} item to {{to}}.",
-    "movedCount_other": "Moved {{count}} items to {{to}}.",
     "deleted": "Channel \"{{name}}\" deleted.",
     "kept": "Channel \"{{name}}\" was kept because something is left to move or check.",
     "deleteUnclear": "Could not confirm whether \"{{name}}\" was deleted.",
@@ -136,6 +134,8 @@
     "leave": "Leave",
     "stay": "Stay",
     "lost": "Quiet hours and the message template are deleted with the channel.",
-    "lostNotices": "This channel handles chat approvals or device sign-in notices. These stop with it and are not moved, so turn them on for another channel."
+    "lostNotices": "This channel handles chat approvals or device sign-in notices. These stop with it and are not moved, so turn them on for another channel.",
+    "movedCount_one": "Moved {{count}} item to {{to}}.",
+    "movedCount_other": "Moved {{count}} items to {{to}}."
   }
 }

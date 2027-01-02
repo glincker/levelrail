@@ -1,126 +1,126 @@
 {
-  "title": "デプロイタイムライン",
-  "subtitle": "すべてのアプリのデプロイを1つの時間軸で表示します。実行中のデプロイはリアルタイムで更新されます。",
+  "title": "Deploy timeline",
+  "subtitle": "Every deploy across your apps on one time axis. Running deploys update live.",
   "zoom": {
-    "label": "時間範囲",
-    "1h": "1時間",
-    "24h": "24時間",
-    "7d": "7日間"
+    "label": "Time range",
+    "1h": "1 hour",
+    "24h": "24 hours",
+    "7d": "7 days"
   },
   "filters": {
-    "label": "フィルター",
-    "app": "アプリ",
-    "allApps": "すべてのアプリ",
-    "project": "プロジェクト",
-    "allProjects": "すべてのプロジェクト",
-    "node": "ノード",
-    "allNodes": "すべてのノード",
-    "status": "ステータス",
-    "allStatuses": "すべてのステータス",
-    "clear": "フィルターをクリア"
+    "label": "Filters",
+    "app": "App",
+    "allApps": "All apps",
+    "project": "Project",
+    "allProjects": "All projects",
+    "node": "Node",
+    "allNodes": "All nodes",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "clear": "Clear filters"
   },
   "status": {
-    "building": "ビルド中",
-    "queued": "待機中",
-    "ready": "準備完了",
-    "failed": "失敗",
-    "canceled": "キャンセル済み",
-    "held": "保留中",
-    "awaiting_approval": "承認待ち",
-    "rolled_back": "ロールバック済み",
-    "superseded": "置き換え済み",
-    "refused": "拒否"
+    "building": "Building",
+    "queued": "Queued",
+    "ready": "Ready",
+    "failed": "Failed",
+    "canceled": "Canceled",
+    "held": "Held",
+    "awaiting_approval": "Awaiting approval",
+    "rolled_back": "Rolled back",
+    "superseded": "Superseded",
+    "refused": "Refused"
   },
   "stream": {
-    "connecting": "接続中",
-    "live": "ライブ",
-    "reconnecting": "再接続中"
+    "connecting": "Connecting",
+    "live": "Live",
+    "reconnecting": "Reconnecting"
   },
   "legend": {
-    "label": "凡例",
-    "ready": "準備完了",
-    "building": "進行中",
-    "failed": "失敗",
-    "rolledBack": "ロールバック済み",
-    "canceled": "キャンセル済み",
-    "alert": "アラート発生",
-    "now": "現在"
+    "label": "Legend",
+    "ready": "Ready",
+    "building": "In progress",
+    "failed": "Failed",
+    "rolledBack": "Rolled back",
+    "canceled": "Canceled",
+    "alert": "Alert fired",
+    "now": "Now"
   },
   "chart": {
-    "label": "選択した時間範囲のアプリ別デプロイ",
-    "laneLabel": "{{app}}、デプロイ{{count}}件",
-    "barLabel": "{{app}}、{{status}}、開始 {{when}}、{{duration}}。デプロイの詳細を開きます。",
-    "axisLabel": "時間軸",
-    "alertLabel": "アラート発生: {{rule}}、{{when}}",
-    "clusterLabel": "{{app}}で近接した{{count}}件のデプロイ。各デプロイを表示します。",
+    "label": "Deploys by app over the selected time range",
+    "laneLabel": "{{app}}, {{count}} deploys",
+    "barLabel": "{{app}}, {{status}}, started {{when}}, {{duration}}. Open deploy details.",
+    "axisLabel": "Time axis",
+    "alertLabel": "Alert fired: {{rule}}, {{when}}",
+    "clusterLabel": "{{count}} deploys close together in {{app}}. Show each deploy.",
     "clusterChip": "+{{count}}",
-    "collapse": "グループ化したデプロイを折りたたむ",
-    "now": "現在",
-    "latest": "最新のデプロイ: {{status}}",
-    "unknownProject": "プロジェクトなし"
+    "collapse": "Collapse grouped deploys",
+    "now": "Now",
+    "latest": "Latest deploy: {{status}}",
+    "unknownProject": "No project"
   },
   "card": {
-    "title": "デプロイの詳細",
-    "commit": "コミット",
-    "noCommit": "コミットなし",
-    "actor": "実行者",
-    "unknownActor": "不明",
-    "duration": "所要時間",
-    "running": "実行中",
-    "strategy": "戦略",
-    "noStrategy": "記録なし",
-    "trigger": "トリガー",
-    "environment": "環境",
-    "rollbackOf": "{{id}}にロールバックします",
-    "open": "デプロイを開く"
+    "title": "Deploy details",
+    "commit": "Commit",
+    "noCommit": "No commit",
+    "actor": "Actor",
+    "unknownActor": "Unknown",
+    "duration": "Duration",
+    "running": "Running",
+    "strategy": "Strategy",
+    "noStrategy": "Not recorded",
+    "trigger": "Trigger",
+    "environment": "Environment",
+    "rollbackOf": "Rolls back to {{id}}",
+    "open": "Open deploy"
   },
   "empty": {
-    "title": "この範囲にデプロイはありません",
-    "body": "これらのフィルターでは、過去{{range}}にデプロイはありませんでした。範囲を広げるか、フィルターをクリアしてください。",
-    "action": "7日間を表示",
-    "sampleLabel": "サンプルのタイムライン"
+    "title": "No deploys in this range",
+    "body": "Nothing deployed in the last {{range}} with these filters. Try a longer range or clear the filters.",
+    "action": "Show 7 days",
+    "sampleLabel": "Sample timeline"
   },
   "error": {
-    "title": "デプロイタイムラインを読み込めませんでした",
-    "retry": "再試行"
+    "title": "Could not load the deploy timeline",
+    "retry": "Try again"
   },
-  "loading": "デプロイを読み込み中",
+  "loading": "Loading deploys",
   "more": {
-    "label": "以前のデプロイを読み込む",
-    "loading": "読み込み中",
-    "failed": "デプロイをさらに読み込めませんでした。もう一度お試しください。"
+    "label": "Load earlier deploys",
+    "loading": "Loading",
+    "failed": "Could not load more deploys. Try again."
   },
-  "count": "{{apps}}個のアプリにわたるデプロイ{{deploys}}件",
+  "count": "{{deploys}} deploys across {{apps}} apps",
   "banner": {
-    "description": "アプリごとのすべてのデプロイを、失敗やロールバックの印付きで時系列表示します。アプリをデプロイすると、そのレーンがここに表示されます。"
+    "description": "A timeline of every deploy per app, with failures and rollbacks marked. Deploy an app and its lane appears here."
   },
   "revertConfig": {
-    "action": "ここまで設定を戻す",
-    "title": "設定をリビジョン {{revision}} に戻す",
-    "disclaimer": "変更されるのはアプリ設定(環境変数、スケール、リソース、ドメイン、ヘルス)のみです。データベースのデータとボリュームには触れず、シークレット値は復元されません。環境変数の変更は次の再起動またはデプロイで反映されます。",
-    "confirm": "戻す",
-    "pending": "戻しています",
-    "none": "現在の設定との差分はありません。"
+    "action": "Revert config to here",
+    "title": "Revert config to revision {{revision}}",
+    "disclaimer": "Only app settings change: env, scale, resources, domains and health. Database data and volumes are not touched, and secret values are not restored. Env changes apply on the next restart or deploy.",
+    "confirm": "Revert",
+    "pending": "Reverting",
+    "none": "Nothing differs from the current config."
   },
   "appHistory": {
-    "title": "履歴",
-    "managedBy": "スタック{{stack}}で管理",
+    "title": "History",
+    "managedBy": "Managed by stack {{stack}}",
     "kind": {
-      "deploy": "デプロイ",
-      "rollback": "ロールバック",
-      "restart": "再起動"
+      "deploy": "Deploy",
+      "rollback": "Rollback",
+      "restart": "Restart"
     },
     "status": {
-      "running": "実行中",
-      "succeeded": "成功",
-      "failed": "失敗",
-      "held": "保留中",
-      "awaiting_approval": "承認待ち",
-      "superseded": "置き換え済み",
-      "queued": "待機中",
-      "canceled": "キャンセル済み",
-      "pending": "保留",
-      "refused": "拒否"
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "held": "Held",
+      "awaiting_approval": "Awaiting approval",
+      "superseded": "Superseded",
+      "queued": "Queued",
+      "canceled": "Canceled",
+      "pending": "Pending",
+      "refused": "Refused"
     }
   }
 }

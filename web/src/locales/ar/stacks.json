@@ -1,0 +1,308 @@
+{
+  "title": "Stacks",
+  "description": "Declarative resource sets with a revision history you can diff, pin and roll back.",
+  "empty": {
+    "title": "No stacks yet",
+    "description": "Apply a manifest to a stack from the CLI and it appears here with its revisions."
+  },
+  "loadFailed": "Could not load stacks.",
+  "columns": {
+    "scope": "Scope",
+    "name": "Stack",
+    "project": "Project",
+    "revision": "Latest",
+    "status": "Status",
+    "flags": "Flags",
+    "created": "Created"
+  },
+  "status": {
+    "pending_approval": "Awaiting approval",
+    "applying": "Applying",
+    "applied": "Applied",
+    "partial": "Partial",
+    "failed": "Failed",
+    "superseded": "Superseded",
+    "rejected": "Rejected",
+    "none": "No revisions"
+  },
+  "scope": {
+    "project": "Project",
+    "install": "Install",
+    "projectTip": "Belongs to one project",
+    "installTip": "Spans the whole install"
+  },
+  "flags": {
+    "locked": "Locked",
+    "lockedTip": "Held by {{holder}} on revision {{revision}}",
+    "pinned": "Pinned to r{{revision}}",
+    "driftLock": "Drift locks",
+    "driftWarn": "Drift warns",
+    "approval": "Needs approval",
+    "prune": "Prune allowed"
+  },
+  "detail": {
+    "back": "All stacks",
+    "revisionShort": "r{{number}}",
+    "inProject": "Project {{project}}",
+    "createdBy": "Created by {{name}}",
+    "lockedBanner": "Locked by {{holder}} for revision {{revision}} until {{until}}.",
+    "pinnedBanner": "Pinned to revision {{revision}}. New applies are refused until you unpin it.",
+    "resources": "{{count}} managed resources",
+    "loadFailed": "Could not load this stack."
+  },
+  "actions": {
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "unlock": "Unlock",
+    "delete": "Delete",
+    "rollback": "Roll back",
+    "view": "View",
+    "diff": "Diff",
+    "viewRev": "View revision {{number}}",
+    "diffRev": "Diff revision {{number}}",
+    "rollbackRev": "Roll back to revision {{number}}",
+    "pinRev": "Pin revision {{number}}",
+    "unpinRev": "Unpin revision {{number}}",
+    "pinned": "Pinned to revision {{revision}}",
+    "unpinned": "Stack unpinned",
+    "unlocked": "Stack unlocked",
+    "failed": "Action failed",
+    "approveRev": "Approve revision {{number}}",
+    "rejectRev": "Reject revision {{number}}"
+  },
+  "history": {
+    "title": "Revisions",
+    "empty": "No revisions yet.",
+    "columns": {
+      "number": "Rev",
+      "status": "Status",
+      "actor": "By",
+      "source": "Source",
+      "when": "When"
+    },
+    "rollbackOf": "Rollback of r{{number}}",
+    "pinnedMark": "Pinned",
+    "ariaLabel": "Stack revisions"
+  },
+  "revision": {
+    "title": "Revision {{number}}",
+    "files": "Rendered files",
+    "noFiles": "No files stored for this revision.",
+    "plan": "Plan",
+    "result": "Result",
+    "noPlan": "No plan was recorded.",
+    "noResult": "No result yet.",
+    "resultCounts": "{{applied}} applied, {{failed}} failed, {{skipped}} skipped",
+    "resultFailedItem": "{{kind}} {{name}}: {{reason}}",
+    "resultNoReason": "no reason given",
+    "summary": "{{create}} create, {{update}} update, {{delete}} delete, {{noop}} unchanged, {{error}} errors",
+    "hash": "Plan hash {{hash}}",
+    "close": "Close",
+    "git": "Commit {{sha}}",
+    "loadFailed": "Could not load this revision."
+  },
+  "diff": {
+    "title": "Changes",
+    "against": "Compare r{{number}} with",
+    "live": "Live state",
+    "revisionOption": "Revision {{number}}",
+    "empty": "No differences.",
+    "loadFailed": "Could not compute the diff.",
+    "action": {
+      "create": "Create",
+      "update": "Update",
+      "delete": "Delete",
+      "noop": "Unchanged",
+      "error": "Error",
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Changed"
+    },
+    "was": "was",
+    "now": "now"
+  },
+  "rollback": {
+    "title": "Roll back to revision {{number}}?",
+    "description": "This applies the files of revision {{number}} to {{name}} as a new revision.",
+    "secretsNote": "Secrets are not rolled back. Current secret values stay as they are.",
+    "dataNote": "Data is not rolled back. Databases and volumes keep their current contents.",
+    "planTitle": "Plan against the live state",
+    "planLoading": "Computing the plan...",
+    "planEmpty": "Nothing would change.",
+    "keepHint": "Only the latest {{keep}} revisions are kept, so older ones cannot be rolled back.",
+    "confirm": "Roll back",
+    "pending": "Rolling back",
+    "done": "Rolled back to revision {{number}}",
+    "doneStatus": "New revision {{number}} finished as {{status}}",
+    "failed": "Roll back failed",
+    "pendingApproval": "Revision {{number}} is awaiting approval. Nothing has been rolled back yet."
+  },
+  "restore": {
+    "button": "Restore declared state",
+    "title": "Restore revision {{number}}?",
+    "description": "This applies the files of revision {{number}} to {{name}} again, replacing the changes made outside the stack.",
+    "confirm": "Restore",
+    "pending": "Restoring",
+    "done": "Restored revision {{number}}"
+  },
+  "delete": {
+    "title": "Delete stack {{name}}?",
+    "description": "Choose what happens to the resources the stack manages.",
+    "forget": "Forget the stack",
+    "forgetHint": "Remove the stack and its history. Resources keep running unmanaged.",
+    "destroy": "Destroy resources",
+    "destroyHint": "Delete the apps and databases the stack manages, then the stack.",
+    "confirm": "Delete stack",
+    "pending": "Deleting",
+    "done": "Stack {{name}} deleted",
+    "failed": "Delete failed",
+    "partialTitle": "Stack {{name}} was only partly destroyed",
+    "partialHint": "The stack is still there. Fix the failures and delete it again.",
+    "result": {
+      "failed": "Failed",
+      "kept": "Kept",
+      "destroyed": "Destroyed"
+    },
+    "keptWhy": "These databases and their data still exist. Delete them from Databases if you no longer need them.",
+    "close": "Close"
+  },
+  "settings": {
+    "title": "Stack settings",
+    "allowPrune": "Allow prune",
+    "allowPruneHint": "Let an apply delete resources that left the manifest.",
+    "requireApproval": "Require approval",
+    "requireApprovalHint": "Applies wait for a person to approve them.",
+    "driftPolicy": "Drift policy",
+    "driftWarn": "Warn",
+    "driftLock": "Lock",
+    "driftHint": "Lock stops applies while live state differs from the stack.",
+    "rootOnly": "Only an admin can change these.",
+    "saved": "Stack settings saved",
+    "failed": "Could not save settings"
+  },
+  "badge": {
+    "managedBy": "Managed by stack {{name}}",
+    "short": "Stack {{name}}"
+  },
+  "appPanel": {
+    "title": "Managed by stack",
+    "revision": "Revision {{number}}",
+    "lock": "Lock mode",
+    "hint": "Edit this in git. Changes made here may be overwritten or blocked.",
+    "docs": "Stacks docs"
+  },
+  "managedNotice": {
+    "warn": "Managed by stack {{name}}. Manual changes may be reverted or reported as drift.",
+    "lock": "Managed by stack {{name}}, which locks its resources. Manual changes may be refused or reverted."
+  },
+  "failure": {
+    "title": "Why revision {{number}} did not apply",
+    "view": "View details",
+    "compare": "Compare with live",
+    "rejected": "Rejected by {{name}}",
+    "rejectedReason": "Rejected by {{name}}: {{reason}}",
+    "superseded": "A newer plan replaced this revision."
+  },
+  "drift": {
+    "badge": "Drifted ({{count}})",
+    "title": "Drift: {{count}} resources differ from the stack",
+    "revision": "vs r{{number}}",
+    "checkedAt": "Checked {{when}}",
+    "noValues": "Only field paths are shown. Values are never stored.",
+    "action": {
+      "changed": "Changed",
+      "missing": "Missing",
+      "owner_changed": "Owner changed"
+    },
+    "next": "Next: compare the last applied revision with what is running, then restore it if the change was not intended."
+  },
+  "approval": {
+    "expires": "Expires {{when}}",
+    "approveTitle": "Approve revision {{number}}?",
+    "approveDescription": "This applies the stored plan to {{name}}. Another admin requested it.",
+    "approveDescriptionOwn": "You requested this revision, so another admin has to approve it for {{name}}.",
+    "secretsNote": "Secrets are never stored. Supply any the manifest needs now. They are sent once and not kept.",
+    "secretName": "Secret name",
+    "secretValue": "Secret value",
+    "addSecret": "Add secret",
+    "removeSecret": "Remove secret",
+    "approve": "Approve",
+    "approving": "Approving",
+    "approved": "Revision {{number}} approved",
+    "approvedStatus": "Finished as {{status}}",
+    "stale": "The plan changed after it was reviewed. Request approval again.",
+    "expired": "This approval request expired. Request approval again.",
+    "rejectTitle": "Reject revision {{number}}?",
+    "rejectDescription": "Nothing is applied to {{name}} and the request is closed.",
+    "reason": "Reason (optional)",
+    "reject": "Reject",
+    "rejecting": "Rejecting",
+    "rejected": "Revision {{number}} rejected"
+  },
+  "templates": {
+    "title": "Stack templates",
+    "description": "Starter bundles for common stacks. Fill in the variables, preview the files and copy the commands.",
+    "loadFailed": "Could not load stack templates.",
+    "empty": {
+      "title": "No stack templates",
+      "description": "This build has no starter bundles."
+    },
+    "open": "Open template {{name}}",
+    "drawerDescription": "Loading template.",
+    "var": {
+      "name": "Name",
+      "domain": "Domain",
+      "image": "Image"
+    },
+    "issues": "The rendered files have problems",
+    "files": "Rendered files",
+    "copyAll": "Copy all",
+    "copied": "Copied",
+    "downloadAll": "Download all",
+    "secrets": {
+      "title": "Secrets you must provide",
+      "hint": "Names only. Export each as an environment variable before you apply.",
+      "none": "This bundle needs no secrets."
+    },
+    "cli": {
+      "title": "Apply from the CLI",
+      "hint": "Writes the files to a new folder, then applies them as a stack."
+    },
+    "secretCount_zero": "{{count}} secrets",
+    "secretCount_one": "{{count}} secret",
+    "secretCount_two": "{{count}} secrets",
+    "secretCount_few": "{{count}} secrets",
+    "secretCount_many": "{{count}} secrets",
+    "secretCount_other": "{{count}} secrets"
+  },
+  "unmanaged": {
+    "title": "Not managed by a stack",
+    "description": "Apps and databases that no stack owns.",
+    "none": "Every app and database you can see is owned by a stack.",
+    "app": "app",
+    "failed": "Could not load unmanaged resources."
+  },
+  "ciTrust": {
+    "title": "CI jobs trusted to apply",
+    "hint": "CI jobs that can use this stack with a short-lived identity token instead of a stored one.",
+    "empty": "No CI job is trusted yet.",
+    "loadFailed": "Could not load CI trusts: {{error}}",
+    "issuer": "Issuer",
+    "repository": "Repository or project",
+    "subject": "Subject",
+    "ref": "Ref",
+    "environment": "Environment",
+    "verbs": "Allowed",
+    "orgId": "Organization ID",
+    "planOnly": "Plan only",
+    "planApply": "Plan and apply",
+    "applyRules": "Apply needs an exact branch or tag ref (no wildcard) and an environment.",
+    "wildcard": "A wildcard matches more than one identity. Check that every match may use this stack.",
+    "add": "Add trust",
+    "added": "CI trust added.",
+    "remove": "Remove",
+    "removeTitle": "Remove this CI trust?",
+    "removeBody": "Jobs from {{repository}} can no longer use this stack.",
+    "removed": "CI trust removed."
+  }
+}

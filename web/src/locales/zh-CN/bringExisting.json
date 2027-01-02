@@ -1,6 +1,6 @@
 {
-  "title": "接入已在运行的服务",
-  "body": "查看此服务器上的容器和 Compose 项目。查看不会做任何更改。",
-  "find": "查找这里运行的内容",
-  "dismiss": "暂不"
+  "title": "Bring what you already run",
+  "body": "See the containers and Compose projects on this server. Looking changes nothing.",
+  "find": "Find what runs here",
+  "dismiss": "Not now"
 }

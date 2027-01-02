@@ -1,217 +1,217 @@
 {
-  "loading": "Chargement du domaine",
-  "loadFailed": "Impossible de charger ce domaine.",
-  "pendingChip": "Chargement des données Cloudflare",
+  "loading": "Loading domain",
+  "loadFailed": "Could not load this domain.",
+  "pendingChip": "Loading Cloudflare data",
   "notFound": {
-    "title": "{{hostname}} est introuvable",
-    "back": "Retour aux domaines"
+    "title": "{{hostname}} was not found",
+    "back": "Back to domains"
   },
   "source": {
     "levelrail": "Levelrail"
   },
   "overall": {
-    "ok": "En bonne santé",
-    "warn": "À surveiller",
-    "fail": "Problèmes détectés",
-    "checking": "Vérification"
+    "ok": "Healthy",
+    "warn": "Needs attention",
+    "fail": "Issues found",
+    "checking": "Checking"
   },
   "state": {
     "ok": "OK",
-    "warn": "Avertissement",
-    "fail": "En échec",
-    "checking": "Vérification"
+    "warn": "Warning",
+    "fail": "Failing",
+    "checking": "Checking"
   },
-  "on": "Activé",
-  "off": "Désactivé",
+  "on": "On",
+  "off": "Off",
   "actions": {
-    "open": "Ouvrir le site",
-    "attach": "Associer une app",
-    "sync": "Synchroniser",
-    "hub": "Gérer dans le hub Cloudflare",
-    "more": "Plus d'actions",
-    "detach": "Détacher"
+    "open": "Open site",
+    "attach": "Attach app",
+    "sync": "Sync",
+    "hub": "Manage in Cloudflare hub",
+    "more": "More actions",
+    "detach": "Detach"
   },
   "health": {
-    "title": "Contrôles de santé",
-    "dns": "Résolution DNS",
+    "title": "Health checks",
+    "dns": "DNS resolves",
     "https": "HTTPS",
-    "cert": "Certificat",
-    "reachable": "Joignable",
+    "cert": "Certificate",
+    "reachable": "Reachable",
     "tunnel": "Tunnel",
-    "drift": "Écart DNS",
+    "drift": "DNS drift",
     "proxy": "Proxy",
-    "days": "{{n}} jours restants",
+    "days": "{{n}} days left",
     "latency": "{{ms}} ms",
-    "checking": "Vérification"
+    "checking": "Checking"
   },
   "fix": {
-    "cert_expired": "Renouveler le certificat",
-    "cert_expiring": "Renouveler le certificat",
-    "dns_drift": "Examiner l'écart",
-    "dns_not_proxied": "Activer le proxy",
-    "tunnel_unhealthy": "Ouvrir les tunnels",
-    "no_always_https": "Activer Always HTTPS",
-    "dns_not_resolving": "Corriger les enregistrements DNS",
-    "unreachable": "Ouvrir l'app"
+    "cert_expired": "Renew certificate",
+    "cert_expiring": "Renew certificate",
+    "dns_drift": "Review drift",
+    "dns_not_proxied": "Turn on proxy",
+    "tunnel_unhealthy": "Open tunnels",
+    "no_always_https": "Enable Always HTTPS",
+    "dns_not_resolving": "Fix DNS records",
+    "unreachable": "Open app"
   },
   "routing": {
-    "title": "Routage",
+    "title": "Routing",
     "app": "App",
-    "target": "Cible",
-    "proxied": "Proxy",
-    "none": "Non associé",
-    "detach": "Dissocier",
-    "editDns": "Modifier dans l'éditeur DNS"
+    "target": "Target",
+    "proxied": "Proxied",
+    "none": "Not attached",
+    "detach": "Detach",
+    "editDns": "Edit in DNS editor"
   },
   "dns": {
-    "title": "Enregistrements DNS",
-    "empty": "Aucun enregistrement DNS pour ce domaine.",
+    "title": "DNS records",
+    "empty": "No DNS records for this domain.",
     "type": "Type",
-    "name": "Nom",
-    "content": "Contenu",
-    "flags": "Indicateurs",
-    "proxied": "Proxy",
-    "drift": "Écart",
-    "managedBy": "Géré par {{by}}",
-    "search": "Rechercher un nom ou un contenu",
-    "filter": "Type d'enregistrement",
-    "all": "Tous",
-    "other": "Autres",
-    "noMatch": "Aucun enregistrement ne correspond.",
+    "name": "Name",
+    "content": "Content",
+    "flags": "Flags",
+    "proxied": "Proxied",
+    "drift": "Drift",
+    "managedBy": "Managed by {{by}}",
+    "search": "Search name or content",
+    "filter": "Record type",
+    "all": "All",
+    "other": "Other",
+    "noMatch": "No record matches this filter.",
     "ttl": "TTL",
     "auto": "Auto",
     "proxy": "Proxy",
-    "dnsOnly": "DNS uniquement",
-    "records": "{{count}} enregistrements",
-    "expand": "Afficher les enregistrements de {{name}}",
-    "collapse": "Masquer les enregistrements de {{name}}",
-    "copy": "Copier {{value}}",
-    "copied": "Copié",
-    "editRow": "Modifier {{name}}",
-    "deleteRow": "Supprimer {{name}}",
+    "dnsOnly": "DNS only",
+    "records": "{{count}} records",
+    "expand": "Show records for {{name}}",
+    "collapse": "Hide records for {{name}}",
+    "copy": "Copy {{value}}",
+    "copied": "Copied",
+    "editRow": "Edit {{name}}",
+    "deleteRow": "Delete {{name}}",
     "actions": "Actions",
     "inline": {
-      "review": "Vérifier le changement",
-      "apply": "Appliquer",
-      "fullEditor": "Ouvrir l'éditeur complet",
-      "noGrant": "Il vous manque l'autorisation d'écriture DNS pour cette zone.",
-      "notEditable": "Cet enregistrement n'est pas modifiable ici.",
-      "form": "Modifier {{name}} sur place"
+      "review": "Review change",
+      "apply": "Apply",
+      "fullEditor": "Open full editor",
+      "noGrant": "You lack the DNS write grant for this zone.",
+      "notEditable": "This record is not editable here.",
+      "form": "Edit {{name}} inline"
     }
   },
   "cert": {
-    "title": "Certificat",
-    "issuer": "Émetteur",
-    "kind": "Type",
-    "expires": "Expire",
-    "autoRenew": "Renouvellement auto",
-    "validity": "Validité du certificat"
+    "title": "Certificate",
+    "issuer": "Issuer",
+    "kind": "Kind",
+    "expires": "Expires",
+    "autoRenew": "Auto renew",
+    "validity": "Certificate validity"
   },
   "security": {
-    "title": "Sécurité",
-    "change": "Modifier dans le hub Cloudflare",
-    "ssl": "Mode SSL",
+    "title": "Security",
+    "change": "Change in Cloudflare hub",
+    "ssl": "SSL mode",
     "alwaysHttps": "Always HTTPS",
-    "minTls": "TLS minimum",
+    "minTls": "Minimum TLS",
     "hsts": "HSTS"
   },
   "traffic": {
-    "title": "Trafic de la zone",
-    "requests": "Requêtes (24 h)",
-    "cached": "En cache",
-    "errors": "Erreurs 5xx (24 h)",
-    "chart": "Requêtes par heure pour toute la zone"
+    "title": "Zone traffic",
+    "requests": "Requests (24h)",
+    "cached": "Cached",
+    "errors": "5xx errors (24h)",
+    "chart": "Requests per hour for the whole zone"
   },
   "activity": {
-    "title": "Activité récente",
-    "all": "Toute l'activité",
-    "empty": "Aucune activité récente pour ce domaine."
+    "title": "Recent activity",
+    "all": "All activity",
+    "empty": "No recent activity for this domain."
   },
   "connect": {
-    "title": "Connecter ce domaine à Cloudflare",
-    "cta": "Ouvrir le hub Cloudflare",
-    "step1": "Ajoutez le site dans Cloudflare et copiez les deux serveurs de noms affichés.",
-    "step2": "Définissez ces serveurs de noms chez votre registrar.",
-    "step3": "Connectez un jeton dans le hub pour que Levelrail synchronise la zone."
+    "title": "Connect this domain to Cloudflare",
+    "cta": "Open Cloudflare hub",
+    "step1": "Add the site in Cloudflare and copy the two nameservers it shows.",
+    "step2": "Set those nameservers at your registrar.",
+    "step3": "Connect a token in the hub so Levelrail can sync the zone."
   },
   "tabs": {
-    "label": "Sections du domaine",
-    "overview": "Aperçu",
-    "dns": "Enregistrements DNS",
-    "activity": "Activité",
-    "settings": "Paramètres"
+    "label": "Domain sections",
+    "overview": "Overview",
+    "dns": "DNS records",
+    "activity": "Activity",
+    "settings": "Settings"
   },
   "attention": {
-    "title": "À traiter ({{count}})"
+    "title": "Needs attention ({{count}})"
   },
   "tunnel": {
     "title": "Tunnel",
-    "name": "Nom",
-    "status": "État",
+    "name": "Name",
+    "status": "Status",
     "route": "Route",
-    "healthy": "Sain",
-    "unhealthy": "Défaillant",
-    "open": "Ouvrir les tunnels"
+    "healthy": "Healthy",
+    "unhealthy": "Unhealthy",
+    "open": "Open tunnels"
   },
   "zone": {
-    "title": "Serveurs de noms et offre",
-    "status": "État de la zone",
-    "plan": "Offre",
-    "nameserver": "Serveur de noms"
+    "title": "Nameservers and plan",
+    "status": "Zone status",
+    "plan": "Plan",
+    "nameserver": "Nameserver"
   },
   "settings": {
-    "title": "Rattachement",
-    "attachBody": "Rattachez ce domaine à une app pour que Levelrail route le trafic et émette son certificat.",
-    "detachBody": "Le détachement arrête le routage vers l'app. Les enregistrements DNS restent en place."
+    "title": "Attachment",
+    "attachBody": "Attach this domain to an app so Levelrail routes traffic and issues its certificate.",
+    "detachBody": "Detaching stops routing traffic to the app. DNS records stay in place."
   },
   "urlSource": {
-    "label": "URL de l'application",
-    "base": "Domaine de base *.{{base}}",
-    "own": "Domaine propre",
-    "keep": "Changer le domaine de base ne renomme pas les applications existantes.",
-    "change": "Changer le domaine de base"
+    "label": "App URL",
+    "base": "Base domain *.{{base}}",
+    "own": "Own domain",
+    "keep": "Changing the base domain does not rename existing apps.",
+    "change": "Change base domain"
   },
-  "pendingFailed": "Données Cloudflare non chargées",
-  "retry": "Réessayer",
+  "pendingFailed": "Cloudflare data did not load",
+  "retry": "Retry",
   "authority": {
-    "title": "Qui répond au DNS",
-    "loading": "Recherche des serveurs de noms...",
-    "failed": "Impossible de vérifier le DNS : {{message}}",
-    "noRisks": "Cette vérification n'a trouvé aucun risque de bascule. Cela ne prouve pas que la bascule fonctionne.",
-    "ttlUnknown": "Le TTL de l'enregistrement est inconnu."
+    "title": "Who answers DNS",
+    "loading": "Looking up name servers...",
+    "failed": "Could not check DNS: {{message}}",
+    "noRisks": "This check found no failover risks. It does not prove failover works.",
+    "ttlUnknown": "The record TTL is not known."
   },
   "issue": {
     "dns_not_resolving": {
-      "title": "{{host}} ne se résout pas encore",
-      "hint": "Les visiteurs ne pourront pas y accéder tant qu'un enregistrement DNS ne pointe pas vers ce serveur."
+      "title": "{{host}} does not resolve yet",
+      "hint": "Visitors cannot reach it until a DNS record points to this server."
     },
     "unreachable": {
-      "title": "{{host}} ne répond pas",
-      "hint": "Le nom se résout, mais rien n'a répondu en HTTPS."
+      "title": "{{host}} is not answering",
+      "hint": "The name resolves, but nothing answered over HTTPS."
     },
     "dns_drift": {
-      "title": "Les enregistrements DNS ont changé",
-      "hint": "Ce qui est publié diffère de ce que Levelrail attend."
+      "title": "DNS records have changed",
+      "hint": "What is published differs from what Levelrail expects."
     },
     "dns_not_proxied": {
-      "title": "Le trafic ne passe pas par le proxy",
-      "hint": "Les requêtes atteignent directement votre serveur."
+      "title": "Traffic is not proxied",
+      "hint": "Requests reach your server directly."
     },
     "tunnel_unhealthy": {
-      "title": "Le tunnel est défaillant",
-      "hint": "Le trafic passant par le tunnel peut échouer."
+      "title": "The tunnel is unhealthy",
+      "hint": "Traffic through the tunnel may fail."
     },
     "no_always_https": {
-      "title": "HTTP n'est pas redirigé vers HTTPS",
-      "hint": "Les visiteurs peuvent encore charger le site sans chiffrement."
+      "title": "HTTP is not redirected to HTTPS",
+      "hint": "Visitors can still load the site without encryption."
     },
     "cert_expired": {
-      "title": "Le certificat a expiré",
-      "hint": "Les navigateurs avertiront les visiteurs jusqu'à son renouvellement."
+      "title": "The certificate has expired",
+      "hint": "Browsers will warn visitors until it is renewed."
     },
     "cert_expiring": {
-      "title": "Le certificat expire bientôt",
-      "hint": "Renouvelez-le avant que les navigateurs n'avertissent les visiteurs."
+      "title": "The certificate expires soon",
+      "hint": "Renew it before browsers start warning visitors."
     }
   }
 }

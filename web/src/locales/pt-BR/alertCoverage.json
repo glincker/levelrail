@@ -1,39 +1,39 @@
 {
-  "tab": "Cobertura",
-  "title": "Vou ficar sabendo?",
-  "description": "Quem é avisado quando um app ou banco de dados falha.",
-  "loading": "Carregando a cobertura de alertas",
-  "loadFailed": "Não foi possível carregar a cobertura de alertas",
-  "empty": "Ainda não há apps nem bancos de dados.",
-  "resource": "Recurso",
-  "enable": "Ativar",
-  "enableFor": "Ativar alertas de {{failure}} para {{name}}",
-  "allCovered": "Toda falha chega a alguém.",
-  "gaps": "Ninguém é avisado: {{silent}} sem destino, {{off}} desativados.",
-  "onlyGaps": "Somente lacunas",
-  "sendTo": "Enviar para",
-  "addChannel": "Adicione um canal de notificação para ativar alertas",
-  "note": "Silenciamentos e janelas de manutenção não são considerados. Ativar um alerta de banco de dados cobre todos os bancos.",
+  "tab": "Coverage",
+  "title": "Will I hear about it?",
+  "description": "Who is told when an app or database fails.",
+  "loading": "Loading alert coverage",
+  "loadFailed": "Could not load alert coverage",
+  "empty": "No apps or databases yet.",
+  "resource": "Resource",
+  "enable": "Enable",
+  "enableFor": "Enable {{failure}} alerts for {{name}}",
+  "allCovered": "Every failure reaches someone.",
+  "gaps": "Nobody is told: {{silent}} silent, {{off}} off.",
+  "onlyGaps": "Only gaps",
+  "sendTo": "Send to",
+  "addChannel": "Add a notification channel to enable alerts",
+  "note": "Silences and maintenance windows are not counted. Enabling a database alert covers every database.",
   "state": {
-    "covered": "Coberto",
-    "silent": "Sem destino",
-    "off": "Desativado"
+    "covered": "Covered",
+    "silent": "Silent",
+    "off": "Off"
   },
   "type": {
     "app": "App",
-    "database": "Banco de dados"
+    "database": "Database"
   },
   "failure": {
-    "down": "Fora do ar",
-    "crash_loop": "Loop de falhas",
-    "deploy_failed": "Falha no deploy",
-    "backup_failed": "Falha no backup",
-    "disk": "Disco"
+    "down": "Down",
+    "crash_loop": "Crash loop",
+    "deploy_failed": "Deploy failed",
+    "backup_failed": "Backup failed",
+    "disk": "Disk"
   },
   "reason": {
-    "unsupported": "Não se aplica",
-    "no_volume": "Sem volume",
-    "no_schedule": "Sem agendamento de backup",
-    "defaults_off": "Os alertas padrão estão desativados"
+    "unsupported": "Does not apply",
+    "no_volume": "No volume",
+    "no_schedule": "No backup schedule",
+    "defaults_off": "Default alerts are turned off"
   }
 }

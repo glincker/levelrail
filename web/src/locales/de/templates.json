@@ -1,456 +1,456 @@
 {
   "hostWarnings": {
-    "title": "Installiert, aber diesem Server fehlt etwas",
-    "continue": "App öffnen"
+    "title": "Installed, but this server is missing something",
+    "continue": "Open the app"
   },
   "prefill": {
-    "loading": "{{slug}} wird geöffnet",
-    "notFoundTitle": "Vorlage nicht gefunden",
-    "notFoundDescription": "Diese Instanz hat keine Vorlage namens \"{{slug}}\". Sie ist möglicherweise falsch geschrieben oder fehlt im Katalog dieser Version.",
-    "errorTitle": "Die Vorlage konnte nicht geöffnet werden",
-    "browse": "Vorlagen durchsuchen"
+    "loading": "Opening {{slug}}",
+    "notFoundTitle": "Template not found",
+    "notFoundDescription": "This instance has no template named \"{{slug}}\". It may be misspelled or missing from this version's catalog.",
+    "errorTitle": "Could not open the template",
+    "browse": "Browse templates"
   },
   "description": {
-    "label": "Hinweise zur Einrichtung"
+    "label": "Setup notes"
   },
   "verified": {
-    "badge": "Verifiziert",
-    "hint": "Hat den letzten Live-Smoke-Test bestanden: Sie ist gestartet, und ihr Health-Check wurde bestanden.",
-    "filter": "Nur verifizierte"
+    "badge": "Verified",
+    "hint": "Passed the last live smoke test: it started and its health check passed.",
+    "filter": "Verified only"
   },
   "detail": {
-    "back": "Zurück zu den Vorlagen",
-    "ramRecommended": "~{{size}} RAM empfohlen",
-    "needsGpu": "Benötigt NVIDIA-GPU",
+    "back": "Back to templates",
+    "ramRecommended": "~{{size}} RAM recommended",
+    "needsGpu": "Needs NVIDIA GPU",
     "facts": {
-      "title": "Fakten",
-      "images": "Docker-Images",
-      "docs": "Offizielle Dokumentation",
-      "docsLink": "Dokumentation öffnen",
-      "memory": "Empfohlener Arbeitsspeicher",
-      "ports": "Bereitgestellte Ports",
+      "title": "Facts",
+      "images": "Docker images",
+      "docs": "Official documentation",
+      "docsLink": "Open documentation",
+      "memory": "Recommended memory",
+      "ports": "Exposed ports",
       "volumes": "Volumes",
-      "registryLink": "{{image}} auf {{registry}}"
+      "registryLink": "{{image}} on {{registry}}"
     },
     "deployed": {
-      "title": "Was deployt wird",
-      "description": "Jeder Dienst unten wird aus der Compose-Datei der Vorlage erstellt.",
+      "title": "What gets deployed",
+      "description": "Each service below is created from the template's compose file.",
       "image": "Image",
       "port": "Port {{port}}",
-      "roleMain": "Hauptdienst",
-      "roleSupport": "Unterstützender Dienst",
-      "dependsOn": "Startet nach {{names}}",
-      "loading": "Die Vorlage wird gelesen",
-      "unavailable": "Die Aufschlüsselung der Dienste ist für diese Vorlage derzeit nicht verfügbar. Sie können sie trotzdem deployen."
+      "roleMain": "Main service",
+      "roleSupport": "Supporting service",
+      "dependsOn": "Starts after {{names}}",
+      "loading": "Reading the template",
+      "unavailable": "The service breakdown is not available for this template right now. You can still deploy it."
     },
     "env": {
-      "title": "Umgebungsvariablen",
-      "description": "Nur Namen. Werte werden beim Deployment festgelegt.",
-      "required": "Von Ihnen anzugeben",
-      "generated": "Für Sie erzeugt",
-      "optional": "Optional, hat einen Standardwert"
+      "title": "Environment variables",
+      "description": "Names only. Values are set when you deploy.",
+      "required": "You provide",
+      "generated": "Generated for you",
+      "optional": "Optional, has a default"
     },
     "related": {
-      "title": "Mehr in {{category}}"
+      "title": "More in {{category}}"
     },
     "deploy": {
-      "title": "Diese Vorlage deployen",
-      "now": "Jetzt deployen",
-      "deploying": "Wird deployt...",
-      "configure": "Konfigurieren und deployen",
-      "trial": "Wird als Testinstanz deployt. Sie können sie jederzeit auf ihrer eigenen Seite stoppen und löschen.",
-      "configureHint": "Diese Vorlage benötigt einige Werte von Ihnen, bevor sie starten kann."
+      "title": "Deploy this template",
+      "now": "Deploy now",
+      "deploying": "Deploying...",
+      "configure": "Configure and deploy",
+      "trial": "Deploys as a trial instance. You can stop and delete it any time from its own page.",
+      "configureHint": "This template needs a few values from you before it can start."
     }
   },
   "page": {
-    "title": "Dienstvorlagen",
-    "description": "Fertige Apps und Datenbanken. Wählen Sie eine aus, um vor dem Deployen zu sehen, was Sie erhalten.",
-    "new": "Neu aus einer Vorlage"
+    "title": "Service templates",
+    "description": "Ready-made apps and databases. Pick one to see what you get before you deploy.",
+    "new": "New from a template"
   },
   "marketplace": {
     "search": {
-      "label": "Vorlagen durchsuchen",
-      "placeholder": "{{count}} Vorlagen nach Name oder Beschreibung durchsuchen"
+      "label": "Search templates",
+      "placeholder": "Search {{count}} templates by name or description"
     },
     "sort": {
-      "label": "Sortieren",
-      "relevance": "Relevanz",
-      "name": "Name, A bis Z",
-      "memory": "Leichteste zuerst"
+      "label": "Sort",
+      "relevance": "Relevance",
+      "name": "Name, A to Z",
+      "memory": "Lightest first"
     },
     "density": {
       "label": "Layout",
-      "comfortable": "Karten",
-      "compact": "Liste"
+      "comfortable": "Cards",
+      "compact": "List"
     },
-    "count": "{{shown}} von {{total}} Vorlagen",
+    "count": "{{shown}} of {{total}} templates",
     "categories": {
-      "label": "Vorlagenkategorien",
-      "filterLabel": "Vorlagen nach Kategorie filtern",
-      "all": "Alle Vorlagen",
-      "heading": "Kategorien"
+      "label": "Template categories",
+      "filterLabel": "Filter templates by category",
+      "all": "All templates",
+      "heading": "Categories"
     },
     "featured": {
-      "title": "Starterpakete",
-      "subtitle": "Funktionierende Stacks aus mehreren Diensten. Deployen Sie einen und tauschen Sie dann Ihre eigenen Images ein.",
-      "hide": "Starterpakete ausblenden",
-      "show": "Starterpakete anzeigen"
+      "title": "Starter kits",
+      "subtitle": "Working multi-service stacks. Deploy one, then swap in your own images.",
+      "hide": "Hide starter kits",
+      "show": "Show starter kits"
     },
     "newInVersion": {
-      "title": "Neu in dieser Version",
-      "subtitle": "Vorlagen, die diese Version zum ersten Mal enthält.",
-      "hide": "Neue Vorlagen ausblenden",
-      "show": "Neue Vorlagen anzeigen"
+      "title": "New in this version",
+      "subtitle": "Templates this release ships for the first time.",
+      "hide": "Hide new templates",
+      "show": "Show new templates"
     },
     "card": {
-      "favorite": "{{name}} als Favorit markieren",
-      "recent": "Zuletzt genutzt",
-      "deploy": "Deployen",
-      "deployNeedsSetup": "Deployen (erfordert Einrichtung)",
-      "deploying": "Wird deployt...",
+      "favorite": "Favorite {{name}}",
+      "recent": "Recent",
+      "deploy": "Deploy",
+      "deployNeedsSetup": "Deploy (needs setup)",
+      "deploying": "Deploying...",
       "ram": "~{{size}} RAM",
-      "ramLabel": "Empfohlener Arbeitsspeicher {{size}}",
-      "services": "{{count}} Dienste",
-      "gpu": "GPU erforderlich",
-      "details": "{{name}} ansehen",
-      "database": "Benötigt Datenbank",
-      "volume": "Behält Daten"
+      "ramLabel": "Recommended memory {{size}}",
+      "services": "{{count}} services",
+      "gpu": "GPU required",
+      "details": "View {{name}}",
+      "database": "Needs database",
+      "volume": "Keeps data"
     },
     "empty": {
-      "title": "Keine passenden Vorlagen",
-      "filtered": "In {{category}} passt nichts zu \"{{query}}\". Versuchen Sie eine kürzere Suche oder eine andere Kategorie.",
-      "filteredNoQuery": "In {{category}} gibt es noch keine Vorlagen.",
-      "clear": "Filter zurücksetzen",
-      "catalogTitle": "Der Katalog ist leer",
-      "catalogDescription": "Derzeit sind keine Vorlagen verfügbar. Sie können einen neuen Dienst von Grund auf starten."
+      "title": "No templates match",
+      "filtered": "Nothing in {{category}} matches \"{{query}}\". Try a shorter search or another category.",
+      "filteredNoQuery": "There are no templates in {{category}} yet.",
+      "clear": "Clear filters",
+      "catalogTitle": "The catalog is empty",
+      "catalogDescription": "No templates are available right now. You can start a new service from scratch."
     },
     "suggested": {
-      "title": "Für dich vorgeschlagen",
-      "subtitle": "Passend zu deiner Nutzung von Levelrail"
+      "title": "Suggested for you",
+      "subtitle": "Based on how you use Levelrail"
     },
     "memory": {
-      "label": "Arbeitsspeicher",
-      "any": "Beliebiger Speicher",
-      "small": "Bis {{small}} RAM",
-      "medium": "Bis {{medium}} RAM",
-      "large": "Mehr als {{medium}} RAM"
+      "label": "Memory",
+      "any": "Any memory",
+      "small": "Up to {{small}} RAM",
+      "medium": "Up to {{medium}} RAM",
+      "large": "More than {{medium}} RAM"
     },
-    "clearAll": "Filter löschen ({{count}})",
-    "starred": "Markiert ({{count}})",
-    "retry": "Erneut versuchen",
-    "savedFrom": "Gespeichert aus {{app}}"
+    "clearAll": "Clear filters ({{count}})",
+    "starred": "Starred ({{count}})",
+    "retry": "Try again",
+    "savedFrom": "Saved from {{app}}"
   },
   "requirements": {
-    "title": "Was dies benötigt und was Levelrail hinzufügt",
+    "title": "What this needs and what Levelrail adds",
     "level": {
       "standard": "Standard",
-      "review": "Prüfen",
-      "elevated": "Erhöhter Zugriff"
+      "review": "Review",
+      "elevated": "Elevated access"
     },
-    "needsTitle": "Was dies benötigt",
-    "needsNone": "Nichts über einen Standard-Container hinaus.",
-    "addsTitle": "Was Levelrail hinzufügt",
-    "showAll": "Details zu den Anforderungen anzeigen ({{n}})",
-    "hideAll": "Details ausblenden",
-    "services": "Dienste: {{services}}",
-    "elevatedWarning": "Diese Vorlage verlangt erhöhten Zugriff auf den Host. Levelrail gewährt ihn nie automatisch.",
-    "acknowledge": "Ich verstehe und akzeptiere den oben aufgeführten erhöhten Zugriff",
+    "needsTitle": "What this needs",
+    "needsNone": "Nothing beyond a standard container.",
+    "addsTitle": "What Levelrail adds",
+    "showAll": "Show requirement details ({{n}})",
+    "hideAll": "Hide details",
+    "services": "Services: {{services}}",
+    "elevatedWarning": "This template asks for elevated access to the host. Levelrail never grants it automatically.",
+    "acknowledge": "I understand and accept the elevated access listed above",
     "finding": {
-      "privileged": "Läuft im privilegierten Modus, was dem Container nahezu Root-Zugriff auf den Host gibt",
-      "docker_socket": "Bindet den Docker-Socket ein, was Root auf dem Host entspricht",
-      "host_network": "Nutzt das Host-Netzwerk und umgeht das App-Netzwerk und den Ingress",
-      "host_namespace": "Teilt einen Host-Prozess-, IPC- oder Benutzer-Namespace",
-      "cap_add": "Fügt zusätzliche Linux-Capabilities hinzu",
-      "devices": "Reicht Host-Geräte in den Container durch",
-      "security_opt": "Ändert Sicherheitsoptionen des Containers",
-      "host_mount": "Bindet ein Verzeichnis vom Host ein",
-      "unpinned_image": "Das Image ist nicht an einen Versions-Tag fixiert, daher kann ein erneutes Deployment anderen Code laden",
-      "published_ports": "Veröffentlicht Ports direkt auf dem Host",
-      "required_secrets": "Sie müssen ein oder mehrere Secrets angeben, bevor deployt werden kann",
-      "generated_secrets": "Passwörter und Schlüssel werden beim Deployment erzeugt",
-      "no_healthcheck": "Kein Health-Check, daher wird ein Deployment daran beurteilt, ob der Prozess startet",
-      "persistent_data": "Speichert Daten in benannten Volumes",
-      "gpu": "Reserviert eine NVIDIA-GPU",
-      "unparsed": "Der Compose-Inhalt konnte nicht analysiert werden. Prüfen Sie ihn vor dem Deployen"
+      "privileged": "Runs in privileged mode, which gives the container near-root access to the host",
+      "docker_socket": "Mounts the Docker socket, which is equivalent to root on the host",
+      "host_network": "Uses host networking and bypasses the app network and ingress",
+      "host_namespace": "Shares a host process, IPC or user namespace",
+      "cap_add": "Adds extra Linux capabilities",
+      "devices": "Passes host devices into the container",
+      "security_opt": "Changes container security options",
+      "host_mount": "Mounts a directory from the host",
+      "unpinned_image": "Image is not pinned to a version tag, so a redeploy can pull different code",
+      "published_ports": "Publishes ports directly on the host",
+      "required_secrets": "You must provide one or more secrets before it can deploy",
+      "generated_secrets": "Passwords and keys are generated at deploy time",
+      "no_healthcheck": "No health check, so a deploy is judged by the process starting",
+      "persistent_data": "Stores data in named volumes",
+      "gpu": "Reserves an NVIDIA GPU",
+      "unparsed": "The Compose body could not be analyzed. Review it before deploying"
     },
     "protection": {
-      "https_ingress": "Automatisches HTTPS und ein Ingress-Schutz vor jeder Domain",
-      "secret_masking": "Secrets werden erzeugt, verschlüsselt gespeichert und in Logs und der Oberfläche verborgen",
-      "volume_backups": "Benannte Volumes lassen sich sichern und wiederherstellen",
-      "health_gated_deploy": "Deployments werden vom Health-Check abhängig gemacht, bevor der Traffic umschaltet",
-      "rollback": "Rollback auf die vorherige Revision in einem Schritt",
-      "exposure_report": "Der Exposure-Bericht zeigt, was von außen erreichbar ist",
-      "firewall": "Host-Firewall-Regeln für veröffentlichte Ports werden verwaltet"
+      "https_ingress": "Automatic HTTPS and an ingress shield in front of every domain",
+      "secret_masking": "Secrets are generated, stored encrypted and masked in logs and the UI",
+      "volume_backups": "Named volumes can be backed up and restored",
+      "health_gated_deploy": "Deploys are gated on the health check before traffic switches",
+      "rollback": "One-step rollback to the previous revision",
+      "exposure_report": "Exposure report shows what is reachable from outside",
+      "firewall": "Host firewall rules managed for published ports"
     }
   },
   "banner": {
-    "description": "Wählen Sie aus dem Katalog, legen Sie einige Werte fest, und die App läuft auf Ihrem eigenen Server.",
+    "description": "Pick from the catalog, set a few values and the app runs on your own server.",
     "diagram": {
-      "catalog": "Katalog",
-      "oneClick": "ein Klick",
-      "server": "Ihr Server"
+      "catalog": "catalog",
+      "oneClick": "one click",
+      "server": "your server"
     }
   },
   "what": {
-    "title": "Was Sie erhalten",
-    "description_one": "Ein Dienst, bereit zum Ausführen.",
-    "description_other": "{{count}} Dienste, bereit, zusammen zu laufen.",
-    "url": "Webadresse",
-    "urlValue": "{{slug}}.<Domain Ihres Servers>",
+    "title": "What you will get",
+    "url": "Web address",
+    "urlValue": "{{slug}}.<your server domain>",
     "ports": "Ports",
-    "portsNone": "Kein Web-Port",
-    "resources": "Arbeitsspeicher und CPU",
-    "memory": "Etwa {{size}} Arbeitsspeicher",
-    "memoryNone": "Kein Arbeitsspeicher-Limit festgelegt",
-    "cpu": "{{count}} CPU-Limit",
-    "cpuShared": "geteilte CPU",
-    "volumes": "Speicher",
-    "volumesNone": "Kein persistenter Speicher",
-    "dependencies": "Abhängigkeiten",
-    "databaseCreated": "Eine {{engines}}-Datenbank wird für Sie erstellt",
-    "dependenciesNone": "Keine, läuft eigenständig",
+    "portsNone": "No web port",
+    "resources": "Memory and CPU",
+    "memory": "About {{size}} of memory",
+    "memoryNone": "No memory limit set",
+    "cpu": "{{count}} CPU limit",
+    "cpuShared": "shared CPU",
+    "volumes": "Storage",
+    "volumesNone": "No persistent storage",
+    "dependencies": "Dependencies",
+    "databaseCreated": "A {{engines}} database is created for you",
+    "dependenciesNone": "None, it runs on its own",
     "backups": "Backups",
-    "backupsVolumes": "Der Speicher lässt sich auf der Seite Backups sichern und wiederherstellen",
-    "backupsNone": "Nichts zu sichern"
+    "backupsVolumes": "Storage can be backed up and restored from the Backups page",
+    "backupsNone": "Nothing to back up",
+    "description_one": "One service, ready to run.",
+    "description_other": "{{count}} services, ready to run together."
   },
   "form": {
-    "title": "Einrichten und deployen",
-    "descriptionRequired": "Füllen Sie die erforderlichen Werte aus und deployen Sie dann. Alles andere hat einen sinnvollen Standard.",
-    "descriptionNone": "Nichts ist erforderlich. Deployen Sie jetzt oder passen Sie zuerst die optionalen Einstellungen an.",
+    "title": "Set up and deploy",
+    "descriptionRequired": "Fill in the required values, then deploy. Everything else has a sensible default.",
+    "descriptionNone": "Nothing is required. Deploy now or adjust the optional settings first.",
     "generated": {
-      "title": "Für Sie erzeugt",
-      "placeholder": "Wird beim Deployen erstellt",
-      "reveal": "Anzeigen",
-      "hide": "Verbergen",
-      "regenerate": "Neu erzeugen",
-      "hint": "Verschlüsselt gespeichert und bei jedem erneuten Deployment wiederverwendet."
+      "title": "Generated for you",
+      "placeholder": "Created when you deploy",
+      "reveal": "Reveal",
+      "hide": "Hide",
+      "regenerate": "Regenerate",
+      "hint": "Stored encrypted and reused on every redeploy."
     },
     "domain": {
-      "title": "Adresse",
-      "auto": "Automatische Adresse",
-      "custom": "Meine eigene Domain verwenden",
-      "autoHint": "Sie erhalten sofort eine funktionierende HTTPS-Adresse. Fügen Sie später Ihre eigene Domain hinzu, wenn Sie möchten.",
-      "customHint": "Richten Sie ihr DNS auf diesen Server, dann wird HTTPS für Sie eingerichtet.",
-      "none": "Diese Vorlage hat keine Webadresse zu konfigurieren.",
-      "label": "Domain für {{service}} (Port {{port}})",
+      "title": "Address",
+      "auto": "Automatic address",
+      "custom": "Use my own domain",
+      "autoHint": "You get a working HTTPS address right away. Add your own domain later if you want.",
+      "customHint": "Point its DNS at this server and HTTPS is set up for you.",
+      "none": "This template has no web address to configure.",
+      "label": "Domain for {{service}} (port {{port}})",
       "placeholder": "app.example.com",
-      "hint": "Optional. Leer lassen, um die automatische Adresse zu verwenden."
+      "hint": "Optional. Leave empty to use the automatic address."
     },
     "optional": {
-      "title": "Optionale Einstellungen",
-      "count_one": "({{count}} Einstellung)",
-      "count_other": "({{count}} Einstellungen)"
+      "title": "Optional settings",
+      "count_one": "({{count}} setting)",
+      "count_other": "({{count}} settings)"
     },
     "name": {
-      "label": "App-Name",
-      "hint": "Kleinbuchstaben, Ziffern und Bindestriche. Leer lassen, dann wählen wir einen."
+      "label": "App name",
+      "hint": "Lowercase letters, digits and dashes. Leave empty and we pick one."
     },
     "errors": {
-      "required": "{{field}} ist erforderlich",
-      "name": "Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche, beginnend mit einem Buchstaben.",
-      "domain": "Geben Sie eine gültige Domain wie app.example.com ein.",
-      "summary_one": "Korrigieren Sie {{count}} Feld, um fortzufahren.",
-      "summary_other": "Korrigieren Sie {{count}} Felder, um fortzufahren."
+      "required": "{{field}} is required",
+      "name": "Use lowercase letters, digits and dashes, starting with a letter.",
+      "domain": "Enter a valid domain such as app.example.com.",
+      "summary_one": "Fix {{count}} field to continue.",
+      "summary_other": "Fix {{count}} fields to continue."
     },
-    "summary": "{{name}} läuft als {{app}} unter {{address}}. {{generated}} Secrets werden für Sie erzeugt.",
-    "summaryAuto": "einer automatischen Adresse",
-    "deploy": "Deployen",
-    "deploying": "Wird deployt...",
-    "success": "{{app}} deployt",
+    "summary": "{{name}} will run as {{app}} at {{address}}. {{generated}} secrets are generated for you.",
+    "summaryAuto": "an automatic address",
+    "deploy": "Deploy",
+    "deploying": "Deploying...",
+    "success": "Deployed {{app}}",
     "file": {
-      "secret": "Geheime Datei",
-      "mount": "In {{service}} unter {{path}} eingebunden",
-      "mode": "Modus {{mode}}"
+      "secret": "Secret file",
+      "mount": "Mounted in {{service}} at {{path}}",
+      "mode": "Mode {{mode}}"
     }
   },
   "card": {
-    "ramRecommended": "~{{size}} RAM empfohlen",
-    "needsGpu": "Benötigt NVIDIA-GPU",
-    "deployNow": "Jetzt deployen",
-    "deployNowSetup": "Jetzt deployen (erfordert Einrichtung)",
-    "deploying": "Wird deployt...",
-    "searchPlaceholder": "Vorlagen durchsuchen...",
-    "searchLabel": "Vorlagen durchsuchen",
-    "noMatch": "Keine Vorlagen passen zu \"{{search}}\"."
+    "ramRecommended": "~{{size}} RAM recommended",
+    "needsGpu": "Needs NVIDIA GPU",
+    "deployNow": "Deploy now",
+    "deployNowSetup": "Deploy now (needs setup)",
+    "deploying": "Deploying...",
+    "searchPlaceholder": "Search templates...",
+    "searchLabel": "Search templates",
+    "noMatch": "No templates match \"{{search}}\"."
   },
   "install": {
-    "title": "Was dies installiert",
-    "description_one": "Ein Dienst wird erstellt.",
-    "description_other": "{{count}} Dienste werden erstellt.",
+    "title": "What this installs",
     "volumes": "Volumes",
-    "env": "Umgebungsvariablen",
+    "env": "Environment variables",
     "pin": {
-      "digest": "Per Digest fixiert",
-      "tag": "Versions-Tag",
-      "floating": "Floating-Tag"
+      "digest": "Pinned by digest",
+      "tag": "Version tag",
+      "floating": "Floating tag"
     },
     "envKind": {
-      "generated": "erzeugt",
-      "required": "von Ihnen anzugeben",
+      "generated": "generated",
+      "required": "you provide",
       "optional": "optional"
-    }
+    },
+    "description_one": "One service will be created.",
+    "description_other": "{{count}} services will be created."
   },
   "trust": {
-    "digest_one": "{{count}} Image per Digest fixiert",
-    "digest_other": "{{count}} Images per Digest fixiert",
-    "digestHint": "Der genaue Inhalt des Images steht fest",
-    "tag_one": "{{count}} Image mit Versions-Tag",
-    "tag_other": "{{count}} Images mit Versions-Tag",
-    "tagHint": "Ein Versions-Tag kann upstream weiterhin neu gepusht werden",
-    "floating_one": "{{count}} Image mit Floating-Tag",
-    "floating_other": "{{count}} Images mit Floating-Tag",
-    "floatingHint": "Der Tag latest oder kein Tag. Das Image kann sich zwischen Deployments ändern"
+    "digestHint": "The exact image content is fixed",
+    "tagHint": "A version tag can still be re-pushed upstream",
+    "floatingHint": "The latest tag or no tag. The image can change between deploys",
+    "digest_one": "{{count}} image pinned by digest",
+    "digest_other": "{{count}} images pinned by digest",
+    "tag_one": "{{count}} image on a version tag",
+    "tag_other": "{{count}} images on a version tag",
+    "floating_one": "{{count}} image on a floating tag",
+    "floating_other": "{{count}} images on a floating tag"
   },
   "stackFile": {
-    "title": "Als Stack-Datei anzeigen",
-    "preview": "Vorschau der Compose-Datei, die diese Vorlage deployt",
-    "download": "Herunterladen",
-    "label": "Compose-Datei der Vorlage"
+    "title": "View as stack file",
+    "preview": "Preview of the compose file this template deploys",
+    "download": "Download",
+    "label": "Template compose file"
   },
   "result": {
-    "title": "{{name}} wird deployt",
-    "deployFailed": "Deployment fehlgeschlagen",
-    "address": "Adresse",
-    "addressPending": "Die Adresse erscheint, sobald die App läuft.",
-    "credentials": "Erzeugte Zugangsdaten",
-    "credentialsHint": "Für diese App erstellt. Werden nur auf Wunsch angezeigt und danach wieder verborgen.",
-    "noCredentials": "Diese Vorlage hat keine Zugangsdaten erzeugt.",
-    "reveal": "{{key}} anzeigen",
-    "hide": "{{key}} verbergen",
-    "copy": "{{key}} kopieren",
-    "copied": "Kopiert",
-    "hidesIn": "Wird in {{seconds}} s verborgen",
-    "revealDenied": "Das Anzeigen von Werten erfordert Inhaber- oder Admin-Zugriff oder ist für diese App ausgeschaltet.",
-    "openEnvironment": "Umgebung öffnen",
-    "nextSteps": "Nächste Schritte",
-    "openApp": "App öffnen",
-    "viewLogs": "Logs anzeigen",
-    "close": "Schließen",
-    "accessDetails": "Zugriffsdetails",
-    "toastDeployed": "\"{{name}}\" deployt",
-    "toastRunning_one": "{{count}} Dienst läuft jetzt.",
-    "toastRunning_other": "{{count}} Dienste laufen jetzt.",
-    "services_one": "{{count}} Dienst startet",
-    "services_other": "{{count}} Dienste starten",
+    "title": "{{name}} is deploying",
+    "deployFailed": "Deploy failed",
+    "address": "Address",
+    "addressPending": "The address appears once the app is running.",
+    "credentials": "Generated credentials",
+    "credentialsHint": "Created for this app. Shown only when you ask, then hidden again.",
+    "noCredentials": "This template generated no credentials.",
+    "reveal": "Reveal {{key}}",
+    "hide": "Hide {{key}}",
+    "copy": "Copy {{key}}",
+    "copied": "Copied",
+    "hidesIn": "Hides in {{seconds}}s",
+    "revealDenied": "Revealing values needs owner or admin access, or is turned off for this app.",
+    "openEnvironment": "Open Environment",
+    "nextSteps": "Next steps",
+    "openApp": "Open app",
+    "viewLogs": "View logs",
+    "close": "Close",
+    "accessDetails": "Access details",
+    "toastDeployed": "\"{{name}}\" deployed",
     "progress": {
-      "starting": "Startet: {{ready}} von {{total}} Diensten bereit",
-      "ready": "Bereit: alle Dienste laufen",
-      "failed": "{{service}} konnte nicht starten",
-      "failedReason": "{{service}} konnte nicht starten: {{reason}}",
-      "logs": "Logs ansehen"
+      "starting": "Starting: {{ready}} of {{total}} services ready",
+      "ready": "Ready: all services are running",
+      "failed": "{{service}} failed to start",
+      "failedReason": "{{service}} failed to start: {{reason}}",
+      "logs": "View logs"
     },
-    "stillDeploying": "Ein anderes Deployment startet noch. Versuchen Sie es gleich erneut."
+    "stillDeploying": "Another deploy is still starting. Try again in a moment.",
+    "toastRunning_one": "{{count}} service running now.",
+    "toastRunning_other": "{{count}} services running now.",
+    "services_one": "{{count}} service starting",
+    "services_other": "{{count}} services starting"
   },
   "access": {
-    "title": "Zugriffsdetails",
-    "description": "Adresse, erzeugte Logins und Hinweise zur Einrichtung für diese App.",
-    "open": "Zugriffsdetails öffnen"
+    "title": "Access details",
+    "description": "Address, generated logins and setup notes for this app.",
+    "open": "Open access details"
   },
   "wizard": {
-    "deployedUnder_one": "{{count}} Dienst unter \"{{app}}\" deployt.",
-    "deployedUnder_other": "{{count}} Dienste unter \"{{app}}\" deployt.",
-    "created": "Erstellt",
-    "view": "Anzeigen",
-    "done": "Fertig",
-    "back": "Zurück zu den Vorlagen",
-    "ramRecommended": "RAM empfohlen",
-    "documentation": "Dokumentation",
+    "created": "Created",
+    "view": "View",
+    "done": "Done",
+    "back": "Back to templates",
+    "ramRecommended": "RAM recommended",
+    "documentation": "Documentation",
     "name": "Name",
-    "namePlaceholder": "z. B. my-stack",
-    "nameHint": "Fasst jeden von dieser Vorlage definierten Dienst unter einem App-Namen zusammen.",
-    "composeHint": "Aus der Vorlage vorausgefüllt. Bearbeiten Sie sie vor dem Deployen, falls nötig.",
-    "deploying": "Wird deployt...",
-    "deploy": "Deployen",
+    "namePlaceholder": "e.g. my-stack",
+    "nameHint": "Groups every service this template defines under one app name.",
+    "composeHint": "Prefilled from the template. Edit it before deploying if you need to.",
+    "deploying": "Deploying...",
+    "deploy": "Deploy",
     "variables": {
-      "title": "Werte für diese Installation",
-      "commandSecret": "Geheimnis im Startbefehl von {{service}}",
-      "entrypointSecret": "Geheimnis im Entrypoint von {{service}}",
-      "generated": "Bei der Installation erzeugt: {{names}}",
-      "missing": "Fülle vor dem Deployen die erforderlichen Werte aus: {{keys}}"
-    }
+      "title": "Values for this install",
+      "commandSecret": "Secret used in the {{service}} start command",
+      "entrypointSecret": "Secret used in the {{service}} entrypoint",
+      "generated": "Generated on install: {{names}}",
+      "missing": "Fill in the required values before deploying: {{keys}}"
+    },
+    "deployedUnder_one": "{{count}} service deployed under \"{{app}}\".",
+    "deployedUnder_other": "{{count}} services deployed under \"{{app}}\"."
   },
   "facts": {
     "license": {
-      "title": "Lizenz: {{spdx}}",
+      "title": "License: {{spdx}}",
       "classes": {
-        "permissive": "Permissive Lizenz",
-        "copyleft": "Copyleft-Lizenz",
-        "network-copyleft": "Netzwerk-Copyleft-Lizenz",
-        "source-available": "Quelloffen einsehbar",
-        "proprietary": "Proprietär"
+        "permissive": "Permissive license",
+        "copyleft": "Copyleft license",
+        "network-copyleft": "Network copyleft license",
+        "source-available": "Source available",
+        "proprietary": "Proprietary"
       }
     },
-    "verifiedOn": "Verifiziert auf {{arches}} mit Image-Tag {{tag}}",
-    "deprecated": "Veraltet",
-    "yanked": "Zurückgezogen",
-    "useInstead": "Verwenden Sie stattdessen {{id}}",
+    "verifiedOn": "Verified on {{arches}} with image tag {{tag}}",
+    "deprecated": "Deprecated",
+    "yanked": "Withdrawn",
+    "useInstead": "Use {{id}} instead",
     "filter": {
-      "license": "Lizenzklasse",
-      "anyLicense": "Beliebige Lizenz",
-      "arch": "Architektur",
-      "anyArch": "Beliebige Architektur",
-      "access": "Erreichbarkeit",
+      "license": "License class",
+      "anyLicense": "Any license",
+      "arch": "Architecture",
+      "anyArch": "Any architecture",
+      "access": "Reachability",
       "tag": "Tag",
-      "anyTag": "Beliebiges Tag",
-      "anyAccess": "Beliebige Erreichbarkeit",
-      "worksOnIp": "Funktioniert über eine IP (keine Domain nötig)"
+      "anyTag": "Any tag",
+      "anyAccess": "Any reachability",
+      "worksOnIp": "Works on an IP (no domain needed)"
     },
     "needsDomain": {
-      "badge": "Domain erforderlich",
-      "hint": "Nur über einen Domainnamen erreichbar, funktioniert daher nicht mit einer reinen IP-Adresse."
+      "badge": "Needs domain",
+      "hint": "Reached only through a domain name, so it does not work on a bare IP address."
     },
-    "updatedOn": "Aktualisiert am {{date}}",
+    "updatedOn": "Updated {{date}}",
     "preview": {
-      "badge": "Vorschau",
-      "hint": "Noch nicht mit einer echten Engine getestet. Sie lässt sich trotzdem installieren, melden Sie bitte Probleme."
+      "badge": "Preview",
+      "hint": "Not tested on a real engine run yet. It still installs; please report issues."
     }
   },
   "importTemplate": {
-    "button": "Compose importieren",
-    "title": "Eine Vorlage importieren",
-    "description": "Fügen Sie eine Compose-Datei ein oder laden Sie sie, um sie als eigene Vorlage zu speichern. Es wird nichts deployt.",
-    "idLabel": "Vorlagen-ID",
+    "button": "Import compose",
+    "title": "Import a template",
+    "description": "Paste or load a compose file to save it as your own template. Nothing is deployed.",
+    "idLabel": "Template id",
     "nameLabel": "Name",
-    "descriptionLabel": "Beschreibung (optional)",
-    "fileLabel": "Eine Compose-Datei laden",
-    "composeLabel": "Compose-Datei",
+    "descriptionLabel": "Description (optional)",
+    "fileLabel": "Load a compose file",
+    "composeLabel": "Compose file",
     "composePlaceholder": "services:\n  web:\n    image: nginx:1.27",
-    "variablesLabel": "Variablen (optional, durch Komma getrennt)",
+    "variablesLabel": "Variables (optional, comma separated)",
     "variablesPlaceholder": "DB_PASSWORD, API_KEY",
-    "cancel": "Abbrechen",
-    "submit": "Vorlage importieren",
-    "submitting": "Wird importiert...",
-    "tooLarge": "Diese Datei ist für eine Vorlage zu groß.",
-    "success": "\"{{name}}\" als Vorlage importiert.",
-    "idInvalid": "Verwenden Sie 2 bis 63 Kleinbuchstaben, Ziffern oder Bindestriche.",
-    "nameRequired": "Ein Name ist erforderlich.",
-    "composeRequired": "Eine Compose-Datei ist erforderlich.",
-    "variablesInvalid": "Variablen müssen Namen in GROSSBUCHSTABEN sein."
+    "cancel": "Cancel",
+    "submit": "Import template",
+    "submitting": "Importing...",
+    "tooLarge": "That file is too large for a template.",
+    "success": "Imported \"{{name}}\" as a template.",
+    "idInvalid": "Use 2 to 63 lowercase letters, digits or dashes.",
+    "nameRequired": "Name is required.",
+    "composeRequired": "A compose file is required.",
+    "variablesInvalid": "Variables must be UPPER_CASE names."
   },
   "capabilities": {
-    "title": "Deklarierter Zugriff",
+    "title": "Declared access",
     "tier": {
-      "review": "Prüfen",
-      "elevated": "Erhöht",
-      "privileged": "Privilegiert"
+      "review": "Review",
+      "elevated": "Elevated",
+      "privileged": "Privileged"
     },
     "class": {
-      "cap_add": "Fügt einem Container Linux-Capabilities hinzu.",
-      "net_admin": "Kann Netzwerkeinstellungen im Container ändern.",
-      "docker_api": "Liest die Docker-Container und Logs dieses Hosts über einen eingeschränkten Proxy.",
+      "cap_add": "Adds Linux capabilities to one container.",
+      "net_admin": "Can change network settings inside the container.",
+      "docker_api": "Reads this host's Docker containers and logs through a scoped proxy.",
       "host_network": "Shares the host network, so its ports are not isolated.",
       "devices": "Passes a host device into the container."
     }
   },
   "deployButton": {
-    "title": "Deploy-Button",
-    "hint": "Fügen Sie diesem Template einen Ein-Klick-Deploy-Button für README oder Webseite hinzu.",
+    "title": "Deploy button",
+    "hint": "Add a one-click deploy button for this template to a README or a page.",
     "markdown": "Markdown",
     "html": "HTML",
-    "card": "Social-Card-Tags",
-    "markdownLabel": "Markdown-Snippet für den Deploy-Button",
-    "htmlLabel": "HTML-Snippet für den Deploy-Button",
-    "cardLabel": "Snippet mit Social-Card-Meta-Tags"
+    "card": "Social card tags",
+    "markdownLabel": "Markdown deploy button snippet",
+    "htmlLabel": "HTML deploy button snippet",
+    "cardLabel": "Social card meta tags snippet"
   },
   "grantReview": {
     "title": "Review the access this app gets",
@@ -492,136 +492,136 @@
     }
   },
   "managedDb": {
-    "title": "Datenbank",
-    "managed": "Verwaltetes {{engine}} {{version}}",
-    "bundled": "Mitgelieferter Datenbankcontainer",
-    "managedHint": "Ersetzt den Container {{service}} durch eine verwaltete Datenbank mit eigenen Backups, TLS-Einstellungen und Upgrades.",
-    "bundledHint": "Die Datenbank läuft innerhalb dieses Stacks. Das ist der Standard.",
-    "nameLabel": "Datenbankname",
-    "nameHint": "Leer lassen, um sie nach der App zu benennen.",
-    "deploy": "Mit verwalteter Datenbank bereitstellen"
+    "title": "Database",
+    "managed": "Managed {{engine}} {{version}}",
+    "bundled": "Bundled database container",
+    "managedHint": "Replaces the {{service}} container with a managed database that has its own backups, TLS settings and upgrades.",
+    "bundledHint": "Runs the database inside this stack. This is the default.",
+    "nameLabel": "Database name",
+    "nameHint": "Leave empty to name it after the app.",
+    "deploy": "Deploy with managed database"
   },
   "installed": {
-    "title": "{{name}} wird installiert",
-    "open": "App öffnen",
-    "dismiss": "Installationsfortschritt ausblenden"
+    "title": "Installing {{name}}",
+    "open": "Open app",
+    "dismiss": "Dismiss install progress"
   },
   "batch": {
-    "select": "Mehrere auswählen",
-    "pick": "{{name}} auswählen",
-    "selected": "Ausgewählt: {{count}}",
-    "review": "Prüfen und installieren",
-    "showProgress": "Fortschritt anzeigen",
-    "clear": "Auswahl aufheben",
-    "title": "Mehrere Vorlagen installieren",
-    "subtitle": "Die Vorlagen werden nacheinander mit ihren Standardeinstellungen installiert.",
-    "install": "Installieren",
-    "installing": "Wird installiert...",
-    "retry": "Fehlgeschlagene wiederholen",
-    "done": "Fertig",
-    "summary": "{{done}} von {{total}} installiert",
+    "select": "Select several",
+    "pick": "Select {{name}}",
+    "selected": "Selected: {{count}}",
+    "review": "Review and install",
+    "showProgress": "Show progress",
+    "clear": "Clear selection",
+    "title": "Install several templates",
+    "subtitle": "Templates install one at a time with their default settings.",
+    "install": "Install",
+    "installing": "Installing...",
+    "retry": "Retry failed",
+    "done": "Done",
+    "summary": "Installed {{done}} of {{total}}",
     "state": {
-      "waiting": "Wartet",
-      "installing": "Wird installiert",
-      "done": "Installiert",
-      "failed": "Fehlgeschlagen",
-      "setup": "Einrichtung nötig",
-      "held": "Wartet auf Genehmigung"
+      "waiting": "Waiting",
+      "installing": "Installing",
+      "done": "Installed",
+      "failed": "Failed",
+      "setup": "Needs setup",
+      "held": "Waiting for approval"
     },
-    "setUp": "Einrichten",
-    "open": "App öffnen"
+    "setUp": "Set up",
+    "open": "Open app"
   },
   "login": {
-    "firstVisitor": "Erstellen Sie jetzt das erste Konto. Es wird zum Administrator.",
-    "signup": "Erstellen Sie Ihr Konto auf der Registrierungsseite.",
-    "none": "Diese App hat keine eigene Anmeldung.",
-    "default": "Melden Sie sich als {{user}} mit dem Passwort {{password}} an. Das Projekt veröffentlicht diesen Standard, ändern Sie ihn sofort.",
-    "file": "Melden Sie sich als {{user}} an. Das erste Passwort steht im Container in {{file}}.",
-    "logs": "Melden Sie sich als {{user}} an. Das erste Passwort steht im Protokoll der App.",
-    "generated": "Melden Sie sich als {{user}} an. Das generierte Passwort ist als {{key}} gespeichert.",
-    "generatedNoUser": "Das generierte Passwort ist als {{key}} gespeichert.",
-    "openEnvironment": "In den Umgebungseinstellungen anzeigen",
-    "checking": "Zugriff wird geprüft",
-    "stateUnknown": "Es konnte nicht geprüft werden, ob diese App für Besucher offen ist.",
-    "retry": "Erneut versuchen",
-    "open": "Für alle offen. Wer die App zuerst besucht, wird Administrator. Erstellen Sie Ihr Konto jetzt.",
-    "gated": "Besucher melden sich zuerst bei dieser Installation an.",
-    "held": "Für die Einrichtung geschlossen. Nur bei dieser Installation angemeldete Personen können die App öffnen, bis Sie sie freigeben.",
-    "bypass": "Einige Adressen dieser App umgehen diese Anmeldung. Prüfen Sie die Zugriffseinstellungen.",
-    "release": "Einrichtung fertig, App öffnen",
-    "releaseTitle": "Diese App für Besucher öffnen?",
-    "releaseDescription": "Tun Sie das erst, wenn das erste Administratorkonto existiert oder die Standardanmeldung geändert ist. Danach kann jeder mit der Adresse die App erreichen.",
-    "releasing": "Wird geöffnet",
-    "released": "Die App ist für Besucher offen.",
-    "mailUnknown": "Die E-Mail-Verbindung konnte nicht geprüft werden.",
-    "mailConnected": "E-Mails werden über {{provider}} gesendet.",
-    "mailMissing": "E-Mail ist nicht verbunden, daher kann die App keine Einladungen oder Passwort-Resets senden.",
-    "mailAskRoot": "E-Mail ist nicht verbunden. Ein Root-Konto kann sie verbinden.",
-    "mailConnect": "E-Mail verbinden",
-    "openSetup": "Einrichtungsseite öffnen",
-    "openLogin": "Anmeldeseite öffnen"
+    "firstVisitor": "Create the first account now. It becomes the administrator.",
+    "signup": "Create your account on the sign-up page.",
+    "none": "This app has no login of its own.",
+    "default": "Sign in as {{user}} with the password {{password}}. The project publishes this default, so change it right away.",
+    "file": "Sign in as {{user}}. The first password is in {{file}} inside the container.",
+    "logs": "Sign in as {{user}}. The first password is in the app's log.",
+    "generated": "Sign in as {{user}}. The generated password is stored as {{key}}.",
+    "generatedNoUser": "The generated password is stored as {{key}}.",
+    "openEnvironment": "Reveal it in the environment settings",
+    "checking": "Checking who can open this app",
+    "stateUnknown": "Could not check whether this app is open to visitors.",
+    "retry": "Try again",
+    "open": "Open to everyone. Whoever visits first becomes the administrator, so create your account now.",
+    "gated": "Visitors sign in to this installation before they reach the app.",
+    "held": "Closed for setup. Only people signed in to this installation can open it until you release it.",
+    "bypass": "Some addresses of this app skip that sign-in. Check its access settings.",
+    "release": "Setup is done, open the app",
+    "releaseTitle": "Open this app to visitors?",
+    "releaseDescription": "Do this only after you created the first administrator account or changed the default login. After that, anyone with the address can reach the app.",
+    "releasing": "Opening",
+    "released": "The app is open to visitors.",
+    "mailUnknown": "Could not check the mail connection.",
+    "mailConnected": "Mail is sent through {{provider}}.",
+    "mailMissing": "Mail is not connected, so the app cannot send invites or password resets.",
+    "mailAskRoot": "Mail is not connected. A root account can connect it.",
+    "mailConnect": "Connect mail",
+    "openSetup": "Open the setup page",
+    "openLogin": "Open the login page"
   },
   "setupOptions": {
-    "holdTitle": "Bis zum Abschluss der Einrichtung",
-    "hold": "App geschlossen halten, bis die Einrichtung abgeschlossen ist",
-    "holdHint": "Wer zuerst hineinkommt, kann diese App übernehmen: Sie hat noch keinen Administrator, oder ihre Standardanmeldung ist öffentlich bekannt. Besucher müssen sich bei dieser Installation anmelden, bis Sie die App freigeben. Benötigt eine primäre Domain.",
-    "openHint": "Die App ist offen, sobald sie läuft. Wer zuerst hineinkommt, kann sie übernehmen.",
-    "mailTitle": "E-Mail",
-    "mailLoading": "E-Mail-Anbieter werden geladen",
-    "mailFailed": "Ihre E-Mail-Anbieter konnten nicht geprüft werden.",
-    "mailRootOnly": "Nur ein Root-Konto kann einen E-Mail-Anbieter verbinden. Sie können ohne E-Mail installieren.",
-    "mailNone": "Es ist noch kein nutzbarer E-Mail-Anbieter verbunden.",
-    "mailAdd": "In den E-Mail-Einstellungen hinzufügen",
-    "mail": "E-Mails über {{provider}} senden",
-    "mailHint": "Füllt die E-Mail-Einstellungen der App aus, für Einladungen und Passwort-Resets. Das Passwort wird nie angezeigt.",
-    "mailProvider": "Anbieter",
-    "mailFrom": "Absenderadresse (optional)",
-    "mailFromHint": "Leer lassen, um die Adresse des Anbieters zu verwenden."
+    "holdTitle": "Until setup is done",
+    "hold": "Keep the app closed until its setup is done",
+    "holdHint": "Whoever gets in first can take over this app: it has no administrator yet, or its default login is public. Visitors have to sign in to this installation until you release the app. Needs a primary domain.",
+    "openHint": "The app is open as soon as it runs. Whoever gets in first can take it over.",
+    "mailTitle": "Mail",
+    "mailLoading": "Loading mail providers",
+    "mailFailed": "Could not check your mail providers.",
+    "mailRootOnly": "Only a root account can connect a mail provider. You can install without mail.",
+    "mailNone": "No usable mail provider is connected yet.",
+    "mailAdd": "Add one in the email settings",
+    "mail": "Send mail through {{provider}}",
+    "mailHint": "Fills in the app's own mail settings, for invites and password resets. The password is never shown.",
+    "mailProvider": "Provider",
+    "mailFrom": "Sender address (optional)",
+    "mailFromHint": "Leave empty to use the provider's own address."
   },
-  "lastTestFailed": "Letzter Test fehlgeschlagen",
+  "lastTestFailed": "Last test failed",
   "nameDialog": {
-    "title": "{{name}} deployen",
-    "invalidName": "Nur Kleinbuchstaben, Zahlen und Bindestriche verwenden",
-    "cancel": "Abbrechen"
+    "title": "Deploy {{name}}",
+    "invalidName": "Use lowercase letters, numbers, and hyphens only",
+    "cancel": "Cancel"
   },
   "nodeFull": {
-    "freeDisk": "Speicherplatz freigeben",
-    "scope": "Die Bereinigung gilt nur für diesen Server."
+    "freeDisk": "Free up disk space",
+    "scope": "Cleanup covers this server only."
   },
   "customDelete": {
-    "ariaLabel": "Vorlage \"{{name}}\" löschen",
-    "title": "„{{name}}“ löschen?",
-    "body": "Entfernt diese Vorlage aus dem Katalog. Die App, aus der sie gespeichert wurde, und alle Apps, die bereits daraus bereitgestellt wurden, bleiben unverändert. Dies kann nicht rückgängig gemacht werden.",
-    "toast": "Vorlage \"{{name}}\" gelöscht.",
-    "cancel": "Abbrechen",
-    "pending": "Wird gelöscht...",
-    "confirm": "Löschen"
+    "ariaLabel": "Delete template \"{{name}}\"",
+    "title": "Delete “{{name}}”?",
+    "body": "Removes this template from the catalog. The app it was saved from, and any apps already deployed from it, are unaffected. This cannot be undone.",
+    "toast": "Template \"{{name}}\" deleted.",
+    "cancel": "Cancel",
+    "pending": "Deleting...",
+    "confirm": "Delete"
   },
   "saveAs": {
-    "nameRequired": "Name ist erforderlich",
-    "savedBody": "„{{name}}“ ist gespeichert. Sie erscheint jetzt unter „Ihre Vorlagen“ im Vorlagenmarktplatz und kann erneut bereitgestellt werden.",
-    "noSecrets": "Es wurden keine geheimen Werte erfasst",
-    "secretHint": "Geheime, datenbank- und vault-gestützte Umgebungswerte werden nie in eine Vorlage kopiert, nur der Schlüsselname. Beim Bereitstellen dieser Vorlage wird vor dem Start ein echter Wert abgefragt, so wie bei einem integrierten Katalogeintrag, der Konfiguration benötigt.",
-    "savedToast": "„{{name}}“ als Vorlage gespeichert.",
-    "trigger": "Als Vorlage speichern",
-    "savedTitle": "Vorlage gespeichert",
-    "savedDesc": "Die aktuelle Konfiguration von „{{name}}“ ist jetzt eine wiederverwendbare Vorlage.",
-    "done": "Fertig",
-    "title": "„{{name}}“ als Vorlage speichern",
-    "desc": "Erfasst Image, Ports, Umgebungsvariablen, Volumes, Befehl, Health Check und Limits dieser App als Ein-Klick-Vorlage, die Sie oder ein Teammitglied erneut bereitstellen können. Geheime, datenbank- und vault-gestützte Werte werden nie erfasst, nur ihre Schlüsselnamen.",
-    "nameLabel": "Vorlagenname",
-    "descLabel": "Beschreibung (optional)",
-    "descPlaceholder": "Worum es sich bei diesem Stack handelt, damit Teammitglieder ihn wiedererkennen",
-    "cancel": "Abbrechen",
-    "saving": "Wird gespeichert...",
-    "save": "Vorlage speichern",
-    "needValue_one": "{{count}} Umgebungsvariable benötigt einen Wert",
-    "needValue_other": "{{count}} Umgebungsvariablen benötigen einen Wert"
+    "nameRequired": "Name is required",
+    "savedBody": "“{{name}}” is saved. It now appears under “Your templates” in the template marketplace, ready to deploy again.",
+    "noSecrets": "No secret values were captured",
+    "secretHint": "Secret, database, and vault-backed env values are never copied into a template, only the key name. Deploying this template will ask for a real value before it can start, the same way a built-in catalog entry that needs configuration already does.",
+    "savedToast": "Saved \"{{name}}\" as a template.",
+    "trigger": "Save as template",
+    "savedTitle": "Template saved",
+    "savedDesc": "“{{name}}”’s current configuration is now a reusable template.",
+    "done": "Done",
+    "title": "Save “{{name}}” as a template",
+    "desc": "Captures this app’s image, ports, env, volumes, command, health check, and limits as a one-click template you or a teammate can deploy again. Secret, database, and vault-backed env values are never captured, only their key names.",
+    "nameLabel": "Template name",
+    "descLabel": "Description (optional)",
+    "descPlaceholder": "What this stack is, so a teammate recognizes it later",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "save": "Save template",
+    "needValue_one": "{{count}} env var will need a value",
+    "needValue_other": "{{count}} env vars will need a value"
   },
   "firstAnswer": {
-    "waiting": "Warten auf die erste Antwort",
-    "answered": "Antwortet unter {{path}} nach {{seconds}} s",
-    "gaveUp": "Noch keine Antwort: {{reason}}",
-    "noReason": "die App hat nicht rechtzeitig geantwortet"
+    "waiting": "Waiting for the first answer",
+    "answered": "Answering at {{path}} after {{seconds}}s",
+    "gaveUp": "No answer yet: {{reason}}",
+    "noReason": "the app did not answer in time"
   }
 }

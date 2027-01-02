@@ -1,39 +1,39 @@
 {
-  "title": "等待中的调用",
-  "error": "无法加载队列：{{message}}",
-  "counts": "等待 {{waiting}}，运行中 {{running}}，最近一天放弃 {{givenUp}}",
+  "title": "Waiting calls",
+  "error": "Could not load the queue: {{message}}",
+  "counts": "{{waiting}} waiting, {{running}} running, {{givenUp}} given up in the last day",
   "hold": {
-    "stopped": "{{name}} 已停止。调用会等待，启动后执行。",
-    "spend_limit": "{{name}} 因支出上限暂停。调用会等到上限允许。",
-    "server_offline": "{{name}} 所在服务器离线。调用会等它恢复。",
-    "deploying": "{{name}} 正在部署。调用会等部署结束。",
-    "timeouts": "{{name}} 连续多次超时。会不时尝试一个调用。"
+    "stopped": "{{name}} is stopped. Its calls wait and run when it starts.",
+    "spend_limit": "{{name}} is paused by its spend limit. Its calls wait until the limit allows it.",
+    "server_offline": "The server of {{name}} is offline. Its calls wait until it is back.",
+    "deploying": "{{name}} is being deployed. Its calls wait until the deploy ends.",
+    "timeouts": "{{name}} timed out several times in a row. One call is tried from time to time."
   },
-  "heldNote": "等待中的调用不消耗重试次数。最多保留 {{max}} 个。",
-  "oldest": "最早的调用自 {{time}} 起等待",
-  "lastGivenUp": "最近放弃：{{note}}",
-  "start": "启动函数",
-  "send": "立即发送",
-  "retry": "重试已放弃的调用 ({{n}})",
-  "skip": "跳过最早的",
-  "drop": "丢弃等待中的",
+  "heldNote": "Waiting calls use no tries. Up to {{max}} are kept.",
+  "oldest": "Oldest call waiting since {{time}}",
+  "lastGivenUp": "Last given up: {{note}}",
+  "start": "Start function",
+  "send": "Send now",
+  "retry": "Retry given up ({{n}})",
+  "skip": "Skip oldest",
+  "drop": "Drop waiting",
   "confirm": {
-    "title": "丢弃等待中的调用 ({{n}})？",
-    "body": "它们不会发送给 {{name}}。它们保留在失败调用中，可以在那里重试。"
+    "title": "Drop waiting calls ({{n}})?",
+    "body": "They are not sent to {{name}}. They stay in the dead letters, where you can retry them."
   },
   "done": {
-    "release": "正在发送的调用：{{n}}",
-    "retry": "重新排队的调用：{{n}}",
-    "skip": "跳过的调用：{{n}}",
-    "drop": "丢弃的调用：{{n}}"
+    "release": "Sending calls: {{n}}",
+    "retry": "Calls queued again: {{n}}",
+    "skip": "Calls skipped: {{n}}",
+    "drop": "Calls dropped: {{n}}"
   },
   "confirmRetry": {
-    "title": "重新发送已放弃的调用（{{n}} 个）？",
-    "body": "它们将再次发送给 {{name}}。由人跳过或丢弃的调用不包括在内。"
+    "title": "Send given up calls again ({{n}})?",
+    "body": "They are sent to {{name}} again. Calls a person skipped or dropped are left out."
   },
-  "left": "队列已满，留待以后的调用：{{n}}",
+  "left": "Calls left for later, the queue is full: {{n}}",
   "confirmSkip": {
-    "title": "跳过最早的等待调用?",
-    "body": "它不会发送给 {{name}}。其他调用继续等待。它会保留在死信中。"
+    "title": "Skip the oldest waiting call?",
+    "body": "It is not sent to {{name}}. The other calls keep waiting. It stays in the dead letters."
   }
 }

@@ -1,32 +1,32 @@
 {
-  "setUpPooling": "Configurer le pool de connexions",
-  "title": "Constats du conseiller",
-  "openConsole": "Ouvrir dans la console",
+  "setUpPooling": "Set up connection pooling",
+  "title": "Advisor findings",
+  "openConsole": "Open in console",
   "maintenance": {
     "action": {
-      "vacuum_analyze": "Vacuum et analyze",
+      "vacuum_analyze": "Vacuum and analyze",
       "analyze": "Analyze",
-      "reindex": "Réindexer",
+      "reindex": "Reindex",
       "vacuum_full": "Vacuum full"
     },
     "state": {
-      "running": "En cours",
-      "succeeded": "Terminé",
-      "failed": "Échec",
-      "cancelled": "Annulé"
+      "running": "Running",
+      "succeeded": "Finished",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
     },
-    "cancel": "Annuler",
-    "failed": "La demande de maintenance a échoué",
-    "fullTitle": "Vacuum full sur {{table}} ?",
-    "fullWarning": "La table est verrouillée en lecture et en écriture jusqu'à la fin et il faut de l'espace libre pour une copie."
+    "cancel": "Cancel",
+    "failed": "Maintenance request failed",
+    "fullTitle": "Vacuum full on {{table}}?",
+    "fullWarning": "This locks the table against reads and writes until it finishes and needs free disk space for a copy."
   },
-  "empty": "Aucun constat. Le conseiller ne voit rien à modifier.",
-  "noAccess": "Il faut un accès en requête à cette base de données pour voir les constats.",
-  "error": "Impossible de lancer le conseiller : {{message}}",
-  "truncated": "Il existe plus de constats que la limite configurée.",
+  "empty": "No findings. The advisor saw nothing to change.",
+  "noAccess": "You need query access to this database to see advisor findings.",
+  "error": "Could not run the advisor: {{message}}",
+  "truncated": "More findings exist than the configured limit.",
   "severity": {
-    "info": "Information",
-    "warn": "Avertissement",
-    "critical": "Critique"
+    "info": "Info",
+    "warn": "Warning",
+    "critical": "Critical"
   }
 }

@@ -1,30 +1,30 @@
 {
   "project": {
-    "actions": "Criar neste projeto",
-    "newApp": "Novo app",
-    "newDatabase": "Novo banco de dados",
-    "template": "Implantar um modelo",
-    "moreOptions": "Mais formas de criar",
-    "emptyTitle": "Este projeto está vazio",
-    "emptyDescription": "Crie aqui um app ou banco de dados. O projeto já está selecionado."
+    "actions": "Create in this project",
+    "newApp": "New app",
+    "newDatabase": "New database",
+    "template": "Deploy a template",
+    "moreOptions": "More ways to create",
+    "emptyTitle": "This project is empty",
+    "emptyDescription": "Create an app or database here. The project is already selected."
   },
   "picker": {
-    "label": "Projeto",
-    "none": "Sem projeto",
-    "failed": "Implantado, mas não incluído no projeto"
+    "label": "Project",
+    "none": "No project",
+    "failed": "Deployed, but not filed under the project"
   },
   "connect": {
-    "title": "Conectar a {{name}}",
-    "dismiss": "Dispensar",
-    "app": "De um app",
-    "appHint": "Vincule e a string de conexão é injetada",
-    "computer": "Deste computador",
-    "computerHint": "Túnel ou endereço público, com a senha",
-    "code": "Do código",
-    "codeHint": "Copie trechos para sua linguagem"
+    "title": "Connect to {{name}}",
+    "dismiss": "Dismiss",
+    "app": "From an app",
+    "appHint": "Link it and the connection string is injected",
+    "computer": "From this computer",
+    "computerHint": "Tunnel or public address, with the password",
+    "code": "From code",
+    "codeHint": "Copy snippets for your language"
   },
   "ramFit": {
-    "fits": "Cabe em {{node}} ({{free}} livres)",
-    "short": "Pode não caber em {{node}}: precisa de cerca de {{need}}, há apenas {{free}} livres"
+    "fits": "Fits on {{node}} ({{free}} free)",
+    "short": "May not fit on {{node}}: needs about {{need}}, only {{free}} free"
   }
 }

@@ -1,10 +1,10 @@
 {
   "action": {
-    "restart": "Neu starten",
-    "move": "In Projekt verschieben"
+    "restart": "Restart",
+    "move": "Move to project"
   },
-  "description": "Jede Datenbank erhält nacheinander eine eigene Anfrage. Solche, die diese Aktion nicht ausführen können, werden übersprungen.",
-  "projectLabel": "Projekt",
-  "projectChoose": "Projekt wählen",
-  "projectNone": "Kein Projekt"
+  "description": "Each database gets its own request, one at a time. Ones that cannot take this action are skipped.",
+  "projectLabel": "Project",
+  "projectChoose": "Choose a project",
+  "projectNone": "No project"
 }

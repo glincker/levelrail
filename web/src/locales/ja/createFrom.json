@@ -1,30 +1,30 @@
 {
   "project": {
-    "actions": "このプロジェクトに作成",
-    "newApp": "新しいアプリ",
-    "newDatabase": "新しいデータベース",
-    "template": "テンプレートをデプロイ",
-    "moreOptions": "ほかの作成方法",
-    "emptyTitle": "このプロジェクトは空です",
-    "emptyDescription": "ここでアプリまたはデータベースを作成します。プロジェクトは選択済みです。"
+    "actions": "Create in this project",
+    "newApp": "New app",
+    "newDatabase": "New database",
+    "template": "Deploy a template",
+    "moreOptions": "More ways to create",
+    "emptyTitle": "This project is empty",
+    "emptyDescription": "Create an app or database here. The project is already selected."
   },
   "picker": {
-    "label": "プロジェクト",
-    "none": "プロジェクトなし",
-    "failed": "デプロイしましたが、プロジェクトに追加できませんでした"
+    "label": "Project",
+    "none": "No project",
+    "failed": "Deployed, but not filed under the project"
   },
   "connect": {
-    "title": "{{name}} に接続",
-    "dismiss": "閉じる",
-    "app": "アプリから",
-    "appHint": "リンクすると接続文字列が注入されます",
-    "computer": "このコンピューターから",
-    "computerHint": "トンネルまたは公開アドレスとパスワード",
-    "code": "コードから",
-    "codeHint": "言語別のスニペットをコピー"
+    "title": "Connect to {{name}}",
+    "dismiss": "Dismiss",
+    "app": "From an app",
+    "appHint": "Link it and the connection string is injected",
+    "computer": "From this computer",
+    "computerHint": "Tunnel or public address, with the password",
+    "code": "From code",
+    "codeHint": "Copy snippets for your language"
   },
   "ramFit": {
-    "fits": "{{node}} に収まります (空き {{free}})",
-    "short": "{{node}} に収まらない可能性があります: 約 {{need}} 必要ですが、空きは {{free}} です"
+    "fits": "Fits on {{node}} ({{free}} free)",
+    "short": "May not fit on {{node}}: needs about {{need}}, only {{free}} free"
   }
 }

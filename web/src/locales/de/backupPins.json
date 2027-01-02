@@ -1,10 +1,10 @@
 {
-  "pin": "Dauerhaft behalten",
-  "unpin": "Freigeben",
-  "pinHint": "Angeheftete Backups werden nie bereinigt oder gelöscht",
-  "unpinHint": "Angeheftet: Aufbewahrung und Löschen überspringen dieses Backup",
-  "pinnedToast": "Backup angeheftet. Die Aufbewahrung entfernt es nie.",
-  "unpinnedToast": "Backup gelöst. Die Aufbewahrung gilt wieder dafür.",
-  "pinFailed": "Das Backup konnte nicht angeheftet werden.",
-  "unpinFailed": "Das Backup konnte nicht gelöst werden."
+  "pin": "Keep forever",
+  "unpin": "Release",
+  "pinHint": "Pinned backups are never pruned or deleted",
+  "unpinHint": "Pinned: retention and delete skip this backup",
+  "pinnedToast": "Backup pinned. Retention will never remove it.",
+  "unpinnedToast": "Backup unpinned. Retention applies to it again.",
+  "pinFailed": "Could not pin the backup.",
+  "unpinFailed": "Could not unpin the backup."
 }

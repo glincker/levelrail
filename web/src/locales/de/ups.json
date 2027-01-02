@@ -1,22 +1,22 @@
 {
-  "title": "USV",
-  "description": "Liest den Akkustand von einem NUT-Server. Wenn das geordnete Stoppen aktiv ist und der Akku schwach wird, stoppen Apps vor ihren Datenbanken und starten wieder, sobald der Strom zurück ist.",
+  "title": "UPS",
+  "description": "Reads battery state from a NUT server. When ordered stop is on and the battery runs low, apps stop before their databases and start again when power returns.",
   "phase": {
-    "disabled": "Keine Überwachung",
-    "unknown": "Die USV kann nicht gelesen werden. Es wird nichts gestoppt.",
-    "online": "Netzbetrieb",
-    "on_battery": "Akkubetrieb",
-    "stopping": "Wird geordnet gestoppt",
-    "stopped": "Wegen schwachem Akku gestoppt",
-    "restoring": "Wird wieder gestartet"
+    "disabled": "Not monitoring",
+    "unknown": "Cannot read the UPS. Nothing will be stopped.",
+    "online": "On line power",
+    "on_battery": "On battery",
+    "stopping": "Stopping in order",
+    "stopped": "Stopped on low battery",
+    "restoring": "Starting again"
   },
-  "charge": "Ladung {{value}}%",
-  "runtime": "Noch etwa {{minutes}} Min.",
-  "held": "Angehalten: {{names}}",
-  "restore": "Jetzt starten",
-  "password": "NUT-Passwort",
-  "passwordSet": "Ein Passwort ist gespeichert. Geben Sie ein neues ein, um es zu ersetzen.",
-  "save": "Passwort speichern",
-  "saved": "Gespeichert",
-  "failed": "Speichern fehlgeschlagen"
+  "charge": "Charge {{value}}%",
+  "runtime": "About {{minutes}} min left",
+  "held": "Held stopped: {{names}}",
+  "restore": "Start them now",
+  "password": "NUT password",
+  "passwordSet": "A password is saved. Type a new one to replace it.",
+  "save": "Save password",
+  "saved": "Saved",
+  "failed": "Could not save"
 }

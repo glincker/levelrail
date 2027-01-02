@@ -1,18 +1,18 @@
 {
-  "title": "Netzwerk-Aliase",
-  "description": "Zusätzliche interne DNS-Namen dieser App.",
-  "empty": "Noch keine Aliase.",
+  "title": "Network aliases",
+  "description": "Extra internal DNS names this app answers to.",
+  "empty": "No aliases yet.",
   "placeholder": "alias-name",
-  "add": "Hinzufügen",
-  "adding": "Wird gespeichert...",
-  "remove": "Entfernen",
-  "removing": "Wird entfernt...",
-  "removeTitle": "Alias {{name}} entfernen?",
-  "removeConsequence": "Andere Apps in gemeinsamen Netzwerken lösen diesen Namen nicht mehr auf.",
+  "add": "Add",
+  "adding": "Saving...",
+  "remove": "Remove",
+  "removing": "Removing...",
+  "removeTitle": "Remove alias {{name}}?",
+  "removeConsequence": "Other apps on shared networks stop resolving this name.",
   "problems": {
-    "empty": "Ein Name ist erforderlich.",
-    "wildcard": "Platzhalter sind nicht erlaubt.",
-    "label": "Nur Kleinbuchstaben, Ziffern und Bindestriche, ohne Bindestrich am Anfang oder Ende.",
-    "duplicate": "Dieser Alias ist bereits eingetragen."
+    "empty": "A name is required.",
+    "wildcard": "Wildcards are not allowed.",
+    "label": "Use lowercase letters, digits and hyphens, not starting or ending with a hyphen.",
+    "duplicate": "This alias is already listed."
   }
 }

@@ -1,0 +1,88 @@
+{
+  "title": "Template sources",
+  "description": "Add Git repositories of your own templates, see what changed and approve each one.",
+  "permission": {
+    "title": "Admin access needed",
+    "description": "Only an admin can manage template sources."
+  },
+  "loadError": "Could not load template sources",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "close": "Close",
+  "keyFrom": "Deploy key from {{app}}",
+  "off": {
+    "title": "Template sources are off",
+    "description": "Turn them on to add repositories of templates. Nothing can be installed until you approve it.",
+    "action": "Turn on",
+    "confirmTitle": "Allow outside template repositories?",
+    "confirmDescription": "Admins will be able to add Git repositories on public hosts. Every template is validated and needs your approval before it can be installed.",
+    "done": "Template sources are on"
+  },
+  "empty": {
+    "title": "No template sources yet",
+    "description": "Add a Git repository, sync it, then approve the templates you trust."
+  },
+  "add": {
+    "open": "Add source",
+    "title": "Add a template source",
+    "description": "The repository is saved now and downloaded only when you sync it.",
+    "url": "Repository address",
+    "urlHint": "HTTPS or SSH, on a public host. Do not put a password or token in it.",
+    "name": "Name",
+    "nameHint": "Lowercase letters, digits and dashes. Templates appear as name/template.",
+    "ref": "Branch",
+    "refHint": "Leave empty for the default branch.",
+    "keyApp": "App with the deploy key",
+    "keyAppHint": "SSH repositories reuse the deploy key stored on this app.",
+    "footer": "Next step: sync",
+    "submit": "Add source",
+    "done": "Added {{name}}. Sync it to load its templates."
+  },
+  "status": {
+    "ok": "Synced",
+    "partial": "Partly synced",
+    "error": "Sync failed",
+    "pending": "Not synced"
+  },
+  "sync": {
+    "action": "Sync",
+    "last": "Synced",
+    "never": "Never synced. Sync to load its templates.",
+    "added": "New:",
+    "changed": "Changed, needs review:",
+    "removed": "Removed:",
+    "skipped": "Skipped:",
+    "noChanges": "No changes since the last sync."
+  },
+  "remove": {
+    "action": "Remove {{name}}",
+    "title": "Remove {{name}}?",
+    "description": "Its templates and approvals are removed. Apps you already installed from it keep running.",
+    "confirm": "Remove source",
+    "done": "Removed {{name}}"
+  },
+  "entries": {
+    "label": "Templates from {{name}}",
+    "none": "No valid templates were found in this repository.",
+    "approved": "Approved",
+    "needsReview": "Needs review",
+    "review": "Review",
+    "view": "View",
+    "reviewName": "Review {{name}}",
+    "more": "Show more ({{left}} left)"
+  },
+  "review": {
+    "title": "Review {{name}}",
+    "description": "These files come from an outside repository. Read what they run before you approve.",
+    "hash": "Content hash",
+    "exact": "The files are shown exactly as they are.",
+    "flagged": "These hard-coded values look like secrets. Check them before you approve.",
+    "flagLine": "{{file}}, line {{line}}:",
+    "already": "This version is approved.",
+    "approve": "Approve this version",
+    "reload": "Load again",
+    "done": "Approved {{name}}",
+    "manifestFile": "Manifest (template.yaml)",
+    "composeFile": "Services (compose.yaml)"
+  }
+}

@@ -1,6 +1,6 @@
 {
-  "pending": "автоматическому адресу",
-  "auto": "Это автоматическое имя, которое назначает сервер.",
-  "unknown": "Если на этом сервере есть автоматические имена, одно из них будет назначено при развёртывании.",
-  "set": "Настроить автоматические адреса"
+  "pending": "an automatic address",
+  "auto": "This is the automatic name the server attaches.",
+  "unknown": "If this server has automatic names, one is attached on deploy.",
+  "set": "Set automatic addresses"
 }

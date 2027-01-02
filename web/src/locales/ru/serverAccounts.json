@@ -1,12 +1,12 @@
 {
-  "title": "Учётные записи сервера",
-  "pending": "Изменение для {{name}} будет отменено в {{time}}, если не подтвердить, что вход всё ещё работает.",
-  "revert": "Отменить сейчас",
-  "confirm": "Оставить изменение",
-  "admin": "администратор",
-  "seen": "впервые замечено {{date}}",
-  "lock": "Заблокировать учётную запись",
-  "remove": "Удалить ключ",
-  "warning": "Это меняет способ входа для {{name}}. Без подтверждения изменение отменится само.",
-  "failed": "Не удалось изменить"
+  "title": "Server logins",
+  "pending": "The change to {{name}} is undone at {{time}} unless you confirm you can still log in.",
+  "revert": "Undo now",
+  "confirm": "Keep the change",
+  "admin": "admin",
+  "seen": "first seen {{date}}",
+  "lock": "Lock account",
+  "remove": "Remove key",
+  "warning": "This changes how {{name}} can log in. It is undone automatically unless you confirm.",
+  "failed": "The change failed"
 }

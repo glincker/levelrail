@@ -1,17 +1,17 @@
 {
-  "title": "Nächste Schritte",
+  "title": "Next steps",
   "domain": {
-    "why": "Gib der App eine erreichbare Adresse mit HTTPS.",
-    "action": "Domain hinzufügen"
+    "why": "Give it an address people can reach, with HTTPS.",
+    "action": "Add a domain"
   },
   "backup": {
-    "why": "Von ihren Volumes gibt es noch keine Kopie.",
-    "action": "Erstes Backup erstellen"
+    "why": "Its volumes have no copy yet.",
+    "action": "Take the first backup"
   },
-  "wontTitle": "Was Levelrail nicht tut",
+  "wontTitle": "What Levelrail will not do",
   "wont": {
-    "containers": "Container erstellen, neu erstellen oder entfernen.",
-    "deploys": "Neue Versionen ausrollen oder zurücksetzen.",
-    "data": "Daten verschieben oder ändern."
+    "containers": "Create, recreate or remove its containers.",
+    "deploys": "Deploy new versions or roll them back.",
+    "data": "Move or change its data."
   }
 }

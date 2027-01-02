@@ -287,11 +287,11 @@
     "summaryShare": "将 {{weight}}% 的请求发给新版本，由你决定晋升。",
     "summaryStaged": "按 {{stages}}% 逐步推进，错误或延迟上升时回滚。",
     "invalid": {
-      "share": "流量占比必须是 1 到 99 的整数。",
-      "setShare": "流量占比必须是 0 到 99 的整数。",
-      "stages": "阶段必须是 1 到 100 的整数，用逗号分隔。",
-      "maxError": "最大错误增幅必须大于 0 且不超过 100，或留空。",
-      "maxP95": "最大 p95 比率必须大于 1，或留空。"
+      "share": "Traffic share must be a whole number from 1 to 99.",
+      "setShare": "Traffic share must be a whole number from 0 to 99.",
+      "stages": "Stages must be whole numbers from 1 to 100, separated by commas.",
+      "maxError": "Max error rise must be above 0 and at most 100, or left empty.",
+      "maxP95": "Max p95 ratio must be above 1, or left empty."
     }
   },
   "templateUpgrade": {
@@ -374,10 +374,10 @@
     "savers": {
       "title": "近 7 天休眠最久",
       "asleep": "休眠 {{hours}} 小时",
+      "wakes_one": "{{count}} wake",
       "wakes_other": "唤醒 {{count}} 次",
       "saved": "节省 {{value}} GiB 小时",
-      "unknown": "节省量未知",
-      "wakes_one": "{{count}} wake"
+      "unknown": "节省量未知"
     },
     "title": "空闲休眠",
     "infoTipLabel": "关于休眠的应用",
@@ -628,14 +628,14 @@
       "allowSaved": "允许列表已保存。"
     },
     "history": {
-      "button": "历史",
-      "title": "最近的请求",
-      "empty": "尚无请求记录。",
-      "accepted": "已接受",
-      "refused": "已拒绝",
-      "runAgain": "再次运行",
-      "running": "正在再次运行。",
-      "loadError": "无法加载请求。"
+      "button": "History",
+      "title": "Recent requests",
+      "empty": "No requests recorded yet.",
+      "accepted": "Accepted",
+      "refused": "Refused",
+      "runAgain": "Run again",
+      "running": "Running again.",
+      "loadError": "Could not load the requests."
     },
     "suggestLabel": "建议名称",
     "suggest": {
@@ -869,7 +869,7 @@
     "profiles": "配置档：{{names}}",
     "change": "配置档从 {{before}} 变为 {{after}}",
     "none": "无",
-    "ports": "将应用的端口设置："
+    "ports": "Port choices to apply:"
   },
   "approvalBanner": {
     "approved": "已批准:{{app}} 现在指向 {{image}}。",
@@ -1298,10 +1298,10 @@
     "expectedStatus": "期望状态",
     "expectedStatusHelp": "状态码或范围，例如 200-399 或 200,204。",
     "hostHeader": "Host 请求头",
-    "port": "健康检查端口",
-    "portHelp": "仅当检查监听的端口与应用端口不同时填写。留空则使用应用端口。",
-    "tcpSummaryPort": "TCP 连接到端口 {{port}}",
-    "httpSummaryPort": "{{scheme}} {{path}}（端口 {{port}}），期望 {{status}}",
+    "port": "Health check port",
+    "portHelp": "Only if the check listens on another port than the app. Empty uses the app port.",
+    "tcpSummaryPort": "TCP connect to port {{port}}",
+    "httpSummaryPort": "{{scheme}} {{path}} on port {{port}}, expects {{status}}",
     "interval": "间隔（秒）",
     "timeout": "超时（秒）",
     "failures": "失败阈值",
@@ -1503,8 +1503,8 @@
     "override": "忽略冻结",
     "reasonLabel": "忽略冻结的原因",
     "reasonPlaceholder": "原因（记录在部署中）",
-    "applyEnv_other": "同时应用 {{count}} 项环境变量键变更",
-    "applyEnv_one": "Also apply the {{count}} env key change"
+    "applyEnv_one": "Also apply the {{count}} env key change",
+    "applyEnv_other": "同时应用 {{count}} 项环境变量键变更"
   },
   "list": {
     "loading": "正在加载部署",

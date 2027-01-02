@@ -23,9 +23,9 @@
     "hint": "If that backup fails, nothing is restored."
   },
   "pauseApps": {
+    "hint": "{{apps}}. Apps already stopped stay stopped. Paused apps start again when the restore ends.",
     "label_one": "Pause the {{count}} app that uses this database while restoring",
-    "label_other": "Pause the {{count}} apps that use this database while restoring",
-    "hint": "{{apps}}. Apps already stopped stay stopped. Paused apps start again when the restore ends."
+    "label_other": "Pause the {{count}} apps that use this database while restoring"
   },
   "dialog": {
     "trigger": "Restore",

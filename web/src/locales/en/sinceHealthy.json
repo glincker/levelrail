@@ -6,8 +6,6 @@
     "not_recorded": "No healthy time or successful deploy is recorded, so all recorded changes are shown."
   },
   "empty": "No changes recorded.",
-  "times_one": "{{count}} time",
-  "times_other": "{{count}} times",
   "note": {
     "not_recorded": "{{source}}: not recorded.",
     "trimmed": "{{source}}: history does not reach back that far.",
@@ -21,5 +19,7 @@
     "database_changes": "Database changes",
     "domain_audit": "Domain changes",
     "entries": "Entries"
-  }
+  },
+  "times_one": "{{count}} time",
+  "times_other": "{{count}} times"
 }

@@ -1,3 +1,3 @@
 {
-  "confirm": "Supprime les conteneurs arrêtés, les images inutilisées et l’ancien cache de build, ainsi que les volumes anonymes inutilisés si la politique de nettoyage le permet."
+  "confirm": "Removes stopped containers, unused images and old build cache, and unused anonymous volumes if your cleanup policy allows it."
 }

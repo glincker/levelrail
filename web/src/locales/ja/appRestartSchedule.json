@@ -1,26 +1,26 @@
 {
-  "title": "定期再起動",
-  "description": "メモリリークの進行を抑えるため、スケジュールに従ってアプリを再起動します。通常の再起動を使うため、ロールアウトと中断に関するルールが適用されます。再起動の間隔は最短で{{min}}です。",
-  "none": "再起動スケジュールはありません。",
-  "current": "{{schedule}}({{zone}})に再起動します。次回は{{next}}です。",
+  "title": "Scheduled restart",
+  "description": "Restart the app on a schedule to cap slow memory leaks. It uses the normal restart, so rollout and disruption rules apply. Restarts are at least {{min}} apart.",
+  "none": "No restart schedule.",
+  "current": "Restarts on {{schedule}} ({{zone}}). Next at {{next}}.",
   "last": {
-    "started": "前回の実行 {{at}}: 開始しました。",
-    "succeeded": "前回の実行 {{at}}: 再起動しました。",
-    "skipped": "前回の実行 {{at}}: スキップしました。理由: {{reason}}。",
-    "failed": "前回の実行 {{at}}: 失敗しました。バックオフ後に再試行します。"
+    "started": "Last run {{at}}: started.",
+    "succeeded": "Last run {{at}}: restarted.",
+    "skipped": "Last run {{at}}: skipped, {{reason}}.",
+    "failed": "Last run {{at}}: failed, retried after a backoff."
   },
-  "scheduleLabel": "cron式または@every",
-  "timezoneLabel": "タイムゾーン",
-  "save": "スケジュールを保存",
-  "saved": "再起動スケジュールを保存しました",
-  "cleared": "再起動スケジュールを削除しました",
-  "failed": "再起動スケジュールを変更できませんでした",
-  "clear": "スケジュールを削除",
-  "hint": "例: 0 3 * * * や @every 24h。停止中のアプリ、保護された環境、フリーズ中、実行中のデプロイは、強制せずスキップされます。",
+  "scheduleLabel": "Cron or @every",
+  "timezoneLabel": "Time zone",
+  "save": "Save schedule",
+  "saved": "Restart schedule saved",
+  "cleared": "Restart schedule cleared",
+  "failed": "Restart schedule change failed",
+  "clear": "Clear schedule",
+  "hint": "For example 0 3 * * * or @every 24h. Stopped apps, protected environments, freezes and running deploys are skipped, never forced.",
   "presets": {
-    "label": "プリセット",
-    "daily": "毎日 03:00",
-    "weekly": "毎週日曜日",
-    "halfDay": "12時間ごと"
+    "label": "Presets",
+    "daily": "Daily at 03:00",
+    "weekly": "Weekly on Sunday",
+    "halfDay": "Every 12 hours"
   }
 }

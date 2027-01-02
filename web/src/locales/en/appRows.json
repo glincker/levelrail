@@ -108,10 +108,10 @@
       "error": "Failed"
     },
     "force": "Also act on apps that would drop below their minimum available replicas (protected apps stay skipped)",
-    "keepFailed_one": "Close, keep {{count}} failed selected",
-    "keepFailed_other": "Close, keep {{count}} failed selected",
     "pause": "Pause between apps (seconds)",
-    "pauseHint": "Above 0, apps restart one at a time. The server limits very long pauses."
+    "pauseHint": "Above 0, apps restart one at a time. The server limits very long pauses.",
+    "keepFailed_one": "Close, keep {{count}} failed selected",
+    "keepFailed_other": "Close, keep {{count}} failed selected"
   },
   "description": "Description: {{text}}",
   "card": {
@@ -143,16 +143,16 @@
       "unknown": "Readiness unknown"
     },
     "neverDeployed": "Not deployed yet",
-    "replicas_one": "{{count}} replica",
-    "replicas_other": "{{count}} replicas",
     "nextRun": "Next run",
     "lastRun": "Last run",
     "notScheduled": "Not scheduled",
     "neverRan": "Never ran",
-    "restarts_one": "{{count}} restart",
-    "restarts_other": "{{count}} restarts",
     "restartsRising": "Restart count is increasing",
-    "dbSize": "Database size {{size}}"
+    "dbSize": "Database size {{size}}",
+    "replicas_one": "{{count}} replica",
+    "replicas_other": "{{count}} replicas",
+    "restarts_one": "{{count}} restart",
+    "restarts_other": "{{count}} restarts"
   },
   "group": {
     "label": "Group by",
@@ -163,10 +163,10 @@
     "noneNode": "No node",
     "noneProject": "No project",
     "noneEnvironment": "No environment",
-    "count_one": "{{count}} app",
-    "count_other": "{{count}} apps",
     "select": "Select group",
-    "deselect": "Deselect group"
+    "deselect": "Deselect group",
+    "count_one": "{{count}} app",
+    "count_other": "{{count}} apps"
   },
   "status": {
     "asleep": "Asleep",
@@ -243,9 +243,9 @@
     "loadedOnly": "Sorted within the {{count}} loaded apps. Load more to include the rest."
   },
   "callout": {
+    "show": "Show failing",
     "title_one": "{{count}} app is failing",
-    "title_other": "{{count}} apps are failing",
-    "show": "Show failing"
+    "title_other": "{{count}} apps are failing"
   },
   "limits": {
     "minMemory": "Memory must be at least 6 MiB",

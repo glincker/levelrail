@@ -1,82 +1,82 @@
 {
-  "menu": "トンネルで公開",
-  "title": "{{app}} を公開",
-  "publish": "公開",
-  "publishing": "公開しています...",
-  "preview": "変更内容を確認",
-  "cancel": "キャンセル",
-  "close": "閉じる",
-  "name": "名前",
-  "zone": "ゾーン",
-  "tunnel": "トンネル",
-  "autoTunnel": "自動",
-  "notConnected": "ここから公開するには Cloudflare アカウントを接続してください。",
-  "connect": "Cloudflare を接続",
-  "manual": "手動の場合は、トンネルのパブリックホスト名を {{service}} に向けてください。",
-  "willChange": "次の変更を行います",
-  "confirmReplace": "既存の内容を置き換える: {{items}}",
+  "menu": "Publish through tunnel",
+  "title": "Publish {{app}}",
+  "publish": "Publish",
+  "publishing": "Publishing...",
+  "preview": "Preview changes",
+  "cancel": "Cancel",
+  "close": "Close",
+  "name": "Name",
+  "zone": "Zone",
+  "tunnel": "Tunnel",
+  "autoTunnel": "Automatic",
+  "notConnected": "Connect a Cloudflare account to publish from here.",
+  "connect": "Connect Cloudflare",
+  "manual": "To do it by hand, point a tunnel public hostname at {{service}}.",
+  "willChange": "This will happen",
+  "confirmReplace": "I want to replace what exists: {{items}}",
   "section": {
-    "label": "Cloudflare トンネルで公開",
-    "hint": "ポートを開けずに、このアプリを公開ホスト名で配信します。"
+    "label": "Publish through Cloudflare tunnel",
+    "hint": "Put this app on a public hostname without opening ports."
   },
   "unpublish": {
-    "action": "公開を停止",
-    "actionFor": "{{host}} の公開を停止",
-    "title": "{{host}} の公開を停止しますか?",
-    "description": "このホスト名の公開で作成されたものだけを削除します。"
+    "action": "Unpublish",
+    "actionFor": "Unpublish {{host}}",
+    "title": "Unpublish {{host}}?",
+    "description": "Only what publishing this hostname created is removed."
   },
   "orphans": {
-    "title": "行き先のないアドレス",
-    "hint": "アプリやドメインは削除されましたが、トンネルは訪問者をここに送り続けています。",
-    "remove": "削除",
-    "removeFor": "{{host}} を削除"
+    "title": "Addresses that point at nothing",
+    "hint": "The app or domain is gone, but the tunnel still sends visitors here.",
+    "remove": "Remove",
+    "removeFor": "Remove {{host}}"
   },
   "done": {
-    "live": "公開済み、応答しています",
-    "pending": "設定しましたが、まだ応答がありません。"
+    "live": "Published and answering",
+    "pending": "Set up, but not answering yet."
   },
   "path": {
-    "label": "訪問者からアプリまでの経路",
-    "visitor": "訪問者",
+    "label": "Path from a visitor to the app",
+    "visitor": "Visitor",
     "cloudflare": "Cloudflare",
-    "tunnel": "トンネル",
-    "server": "このサーバー",
-    "app": "アプリ"
+    "tunnel": "Tunnel",
+    "server": "This server",
+    "app": "App"
   },
   "advice": {
-    "tunnel": "トンネルを推奨:",
-    "direct": "DNS を直接向ける方法も使えます:"
+    "tunnel": "Tunnel recommended:",
+    "direct": "Pointing DNS here works:"
   },
   "reason": {
-    "nas": "NAS は通常、80 番と 443 番が使用中のルーターの内側にあります。",
-    "private_address": "このサーバーにはパブリックアドレスがありません。",
-    "nonstandard_ports": "このサーバーは 443 番ポートで HTTPS を提供していません。",
-    "tunnel_connected": "トンネルはすでに接続されています。",
-    "public_address": "このサーバーにはパブリックアドレスがあります。トンネルも使えます。"
+    "nas": "A NAS usually sits behind a router with ports 80 and 443 in use.",
+    "private_address": "This server has no public address.",
+    "nonstandard_ports": "This server does not serve HTTPS on port 443.",
+    "tunnel_connected": "A tunnel is already connected.",
+    "public_address": "This server has a public address, and a tunnel works too."
   },
   "action": {
-    "create": "作成",
-    "keep": "維持",
-    "replace": "置き換え",
-    "start": "開始",
-    "internal": "独自の証明書",
-    "remove": "削除"
+    "create": "Create",
+    "keep": "Keep",
+    "replace": "Replace",
+    "start": "Start",
+    "internal": "Own certificate",
+    "remove": "Remove"
   },
   "change": {
-    "tunnel": "トンネル",
-    "route": "トンネルルート",
-    "dns_record": "DNS レコード",
-    "connector": "このサーバーのコネクタ",
-    "app_domain": "アプリのドメイン",
-    "certificate": "証明書"
+    "tunnel": "Tunnel",
+    "route": "Tunnel route",
+    "dns_record": "DNS record",
+    "connector": "Connector on this server",
+    "app_domain": "App domain",
+    "certificate": "Certificate"
   },
   "error": {
-    "app_not_found": "このアプリは存在しません。",
-    "not_connected": "先に Cloudflare アカウントを接続し、ホスト名を入力してください。",
-    "invalid_hostname": "接続済みアカウントのゾーン内のホスト名を指定してください (例: app.example.com)。",
-    "domain_in_use": "このホスト名は別のアプリが使用しています。",
-    "confirm_required": "既存の内容が置き換わります。もう一度確認して承認してください。",
-    "not_published": "このホスト名はここから公開されていません。",
-    "plan_changed": "プレビュー後に内容が変更されました。もう一度プレビューしてください。"
+    "app_not_found": "This app no longer exists.",
+    "not_connected": "Connect the Cloudflare account and enter a hostname first.",
+    "invalid_hostname": "Use a plain hostname inside a zone of the connected account, such as app.example.com.",
+    "domain_in_use": "Another app already serves this hostname.",
+    "confirm_required": "This would replace something that exists. Preview again and confirm.",
+    "not_published": "This hostname was not published from here.",
+    "plan_changed": "This changed since you previewed it. Preview again."
   }
 }

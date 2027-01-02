@@ -1,214 +1,214 @@
 {
   "template": {
-    "rules": "Règles de ce modèle",
-    "exists": "Existe déjà",
-    "listFailed": "Impossible de lister les règles de ce modèle.",
-    "label": "Modèle d'alerte",
-    "profile": "Type d'app",
-    "web": "App web",
+    "rules": "Rules in this template",
+    "exists": "Already exists",
+    "listFailed": "Could not list the rules in this template.",
+    "label": "Alert template",
+    "profile": "App type",
+    "web": "Web app",
     "worker": "Worker",
-    "database": "Base de données",
-    "webHint": "Crash loop, taux de 5xx, réponses lentes, CPU et un SLO de disponibilité de 99,9 %.",
-    "workerHint": "Crash loop et CPU.",
-    "databaseHint": "Crash loop et CPU.",
-    "apply": "Ajouter les règles recommandées",
-    "applying": "Ajout...",
-    "created": "{{count}} règles d'alerte ajoutées",
-    "createdSkipped": "{{count}} règles d'alerte ajoutées, {{skipped}} existaient déjà",
-    "allExist": "Toutes les règles recommandées existent déjà",
-    "failed": "Impossible d'ajouter les règles recommandées",
-    "noChannel": "Aucun canal de notification n'est connecté, donc ces règles n'apparaissent que dans l'historique des alertes tant que vous n'en associez pas un."
+    "database": "Database",
+    "webHint": "Crash loop, 5xx rate, slow responses, CPU and a 99.9% availability SLO.",
+    "workerHint": "Crash loop and CPU.",
+    "databaseHint": "Crash loop and CPU.",
+    "apply": "Add recommended rules",
+    "applying": "Adding...",
+    "created": "Added {{count}} alert rules",
+    "createdSkipped": "Added {{count}} alert rules, {{skipped}} already existed",
+    "allExist": "All recommended rules already exist",
+    "failed": "Could not add the recommended rules",
+    "noChannel": "No notification channel is connected, so these rules only show in alert history until you attach one."
   },
   "quiet": {
-    "title": "Heures calmes",
-    "description": "Suspend les alertes d'avertissement et d'info pendant une plage quotidienne et les envoie à sa fin si elles se déclenchent encore. Les alertes critiques notifient toujours.",
-    "enabled": "Suspendre les alertes non critiques",
-    "start": "De",
-    "end": "Jusqu'à",
-    "timezone": "Fuseau horaire",
-    "save": "Enregistrer les heures calmes",
-    "saving": "Enregistrement...",
-    "saved": "Heures calmes enregistrées",
-    "clear": "Supprimer",
-    "cleared": "Heures calmes supprimées",
-    "loadError": "Impossible de charger les heures calmes.",
-    "saveError": "Impossible d'enregistrer les heures calmes"
+    "title": "Quiet hours",
+    "description": "Hold warning and info alerts during a daily window and send them when it ends if they are still firing. Critical alerts always notify.",
+    "enabled": "Hold non-critical alerts",
+    "start": "From",
+    "end": "Until",
+    "timezone": "Time zone",
+    "save": "Save quiet hours",
+    "saving": "Saving...",
+    "saved": "Quiet hours saved",
+    "clear": "Remove",
+    "cleared": "Quiet hours removed",
+    "loadError": "Could not load quiet hours.",
+    "saveError": "Could not save quiet hours"
   },
   "rules": {
-    "notConfigured": "Non configuré",
-    "generic": "générique",
-    "colName": "Nom",
-    "disabled": "Désactivée",
-    "autoDisabled": "Désactivée par Levelrail",
-    "colState": "État",
-    "stateFiring": "Déclenchée",
-    "statePending": "En attente",
+    "notConfigured": "Not configured",
+    "generic": "generic",
+    "colName": "Name",
+    "disabled": "Disabled",
+    "autoDisabled": "Turned off by Levelrail",
+    "colState": "State",
+    "stateFiring": "Firing",
+    "statePending": "Pending",
     "stateOk": "OK",
-    "countFiring": "{{count}} déclenchées",
-    "countPending": "{{count}} en attente",
+    "countFiring": "{{count}} firing",
+    "countPending": "{{count}} pending",
     "countOk": "{{count}} ok",
-    "silenced": "En sourdine",
-    "silencedTip": "Les notifications sont en sourdine",
-    "silencedUntil": "En sourdine jusqu'au {{date}}",
-    "endSilence": "Lever la sourdine",
-    "endSilenceAria": "Lever la sourdine de {{name}}",
-    "silenceEnded": "Sourdine levée pour « {{name}} ».",
-    "colLastFired": "Dernier déclenchement",
-    "viewLogs": "Voir les logs",
-    "sendTest": "Envoyer un test",
-    "sendTestAria": "Envoyer une notification de test pour {{name}}",
-    "testDelivered": "Test envoyé pour \"{{name}}\".",
-    "testNoChannel": "\"{{name}}\" n'a pas de canal de notification.",
-    "testFailed": "Échec du test : {{reason}}",
-    "testTargets": "{{delivered}} canaux atteints sur {{total}}.",
-    "testMissed": "Non atteints : {{names}}",
-    "colKind": "Type",
+    "silenced": "Silenced",
+    "silencedTip": "Notifications are silenced",
+    "silencedUntil": "Silenced until {{date}}",
+    "endSilence": "End silence",
+    "endSilenceAria": "End the silence on {{name}}",
+    "silenceEnded": "Silence ended for \"{{name}}\".",
+    "colLastFired": "Last fired",
+    "viewLogs": "View logs",
+    "sendTest": "Send test",
+    "sendTestAria": "Send a test notification for {{name}}",
+    "testDelivered": "Test sent for \"{{name}}\".",
+    "testNoChannel": "\"{{name}}\" has no notification channel.",
+    "testFailed": "Test failed: {{reason}}",
+    "testTargets": "Reached {{delivered}} of {{total}} channels.",
+    "testMissed": "Not reached: {{names}}",
+    "colKind": "Kind",
     "colCondition": "Condition",
-    "colLastEvaluated": "Dernière évaluation",
-    "never": "Jamais",
-    "colLastValue": "Dernière valeur",
-    "colNotify": "Notifier",
-    "title": "Règles d'alerte",
-    "description": "Règles de seuil, de crashloop, d'expiration de certificat, d'échec de tâche planifiée, de santé de domaine et de sauvegarde manquante, portant sur les métriques, redémarrages, jobs, domaines et planifications de sauvegarde de cette app. Notifie par webhook, Slack ou Discord lors d'une transition déclenchée/résolue.",
-    "emptyTitle": "Aucune règle d'alerte pour l'instant",
-    "emptyDescription": "Soyez notifié dès qu'une métrique franchit un seuil ou qu'un container entre en crashloop, par webhook, Slack ou Discord.",
-    "noChannel": "Aucun canal",
-    "addChannel": "Ajouter un canal",
-    "duplicate": "Dupliquer",
-    "duplicateAria": "Dupliquer la règle {{name}}",
-    "duplicateName": "{{name}} (copie)",
-    "duplicateWebhookLost": "Cette règle envoie vers un webhook enregistré dans la règle elle-même. L'URL secrète n'est pas copiée : choisissez un canal ci-dessous."
+    "colLastEvaluated": "Last evaluated",
+    "never": "Never",
+    "colLastValue": "Last value",
+    "colNotify": "Notify",
+    "title": "Alert rules",
+    "description": "Threshold, crashloop, certificate expiry, scheduled task failure, domain health, and missing backup rules over this app's metrics, restarts, jobs, domains, and backup schedules. Notifies via webhook, Slack, or Discord on a firing/resolved transition.",
+    "emptyTitle": "No alert rules yet",
+    "emptyDescription": "Get notified the moment a metric crosses a threshold or a container starts crashlooping, via webhook, Slack, or Discord.",
+    "noChannel": "No channel",
+    "addChannel": "Add channel",
+    "duplicate": "Duplicate",
+    "duplicateAria": "Duplicate the rule {{name}}",
+    "duplicateName": "{{name}} (copy)",
+    "duplicateWebhookLost": "This rule sends to a webhook saved on the rule itself. The secret URL is not copied: pick a channel below."
   },
   "slo": {
-    "title": "Suivre un SLO de disponibilité de {{target}} %",
-    "detail": "Cette app sert du trafic et n'a pas d'alerte SLO. Un objectif de {{target}} % vous alerte d'urgence quand le budget d'erreurs sur 30 jours se consume vite et ouvre une alerte de niveau ticket quand il se consume lentement.",
-    "noChannel": "Aucun canal de notification n'est encore connecté, donc la règle n'apparaîtra que dans l'historique des alertes tant que vous n'en associez pas un.",
-    "create": "Créer la règle SLO",
-    "ruleName": "SLO de disponibilité de {{target}} %",
-    "created": "Règle d'alerte SLO créée.",
-    "createFailed": "Impossible de créer la règle SLO."
+    "title": "Track a {{target}}% availability SLO",
+    "detail": "This app is serving traffic and has no SLO alert. A {{target}}% target pages you when the 30 day error budget burns fast and opens a ticket-level alert when it burns slowly.",
+    "noChannel": "No notification channel is connected yet, so the rule will only show in alert history until you attach one.",
+    "create": "Create SLO rule",
+    "ruleName": "{{target}}% availability SLO",
+    "created": "SLO alert rule created.",
+    "createFailed": "Could not create the SLO rule."
   },
   "trafficKinds": {
     "kind": {
       "domain_traffic_drop": {
-        "label": "Chute du trafic d'un domaine",
-        "help": "Se déclenche quand les requêtes de la fenêtre passent sous une part de la même fenêtre d'hier. Reste silencieuse tant qu'il n'y a pas assez de trafic hier pour comparer."
+        "label": "Domain traffic drop",
+        "help": "Fires when requests in the window fall below a share of the same window yesterday. It stays quiet until there is enough traffic yesterday to compare against."
       },
       "parked_domain_cert_expiry": {
-        "label": "Expiration du certificat d'un domaine parqué",
-        "help": "Se déclenche quand un domaine parqué a moins de jours de certificat restants que la limite. Couvre tous les domaines parqués de la plateforme."
+        "label": "Parked domain certificate expiry",
+        "help": "Fires when a parked domain has fewer days of certificate left than the limit. Covers every parked domain on the platform."
       },
       "domain_registration_expiry": {
-        "label": "Expiration de l'enregistrement du domaine",
-        "help": "Se déclenche quand un domaine que vous servez est à moins de la limite de sa date d'expiration chez le registrar, lue dans les données publiques du registre. Couvre tous les domaines de la plateforme."
+        "label": "Domain registration expiry",
+        "help": "Fires when a domain you serve is within the limit of its registrar expiration date, read from public registry data. Covers every domain on the platform."
       }
     },
-    "scopeLabel": "Domaine",
-    "scopeApp": "App : {{app}}",
-    "scopeAll": "Tous les domaines de cette app",
-    "scopeHelp": "Surveiller chaque domaine de cette app, ou un seul.",
-    "windowLabel": "Fenêtre",
-    "windowHelp": "Durée de la période à comparer avec la même période d'hier. De 0 à 24 h.",
-    "percentLabel": "Chute sous un pourcentage d'hier",
-    "percentHelp": "Se déclenche quand le trafic est sous ce pourcentage d'hier. 50 signifie la moitié.",
-    "minRequestsLabel": "Nombre minimal de requêtes hier",
-    "minRequestsHelp": "Ignore le contrôle quand hier a eu moins de requêtes que cette valeur, pour que les domaines calmes ne déclenchent pas d'alerte.",
-    "daysLabel": "Jours restants",
-    "daysHelp": "Se déclenche quand le certificat d'un domaine parqué a moins de jours restants que cette valeur."
+    "scopeLabel": "Domain",
+    "scopeApp": "App: {{app}}",
+    "scopeAll": "All domains of this app",
+    "scopeHelp": "Watch every domain of this app, or just one.",
+    "windowLabel": "Window",
+    "windowHelp": "How long a stretch to compare with the same stretch yesterday. 0 to 24h.",
+    "percentLabel": "Drop below percent of yesterday",
+    "percentHelp": "Fires when traffic is below this percent of yesterday. 50 means half.",
+    "minRequestsLabel": "Minimum requests yesterday",
+    "minRequestsHelp": "Skip the check when yesterday had fewer requests than this, so quiet domains do not alert.",
+    "daysLabel": "Days left",
+    "daysHelp": "Fires when fewer days than this are left."
   },
   "emailQuick": {
-    "label": "Votre adresse e-mail",
-    "placeholder": "vous@exemple.fr",
-    "hint": "Une seule adresse reçoit les alertes quand un service tombe, qu’une sauvegarde échoue ou que l’espace disque manque.",
-    "submit": "M’alerter par e-mail en cas de problème",
-    "submitting": "Configuration...",
-    "invalid": "Saisissez une adresse e-mail valide",
-    "channelName": "E-mail du propriétaire",
-    "done": "Les alertes e-mail sont activées",
-    "failed": "Impossible de configurer les alertes e-mail"
+    "label": "Your email address",
+    "placeholder": "you@example.com",
+    "hint": "One address gets alerts when something is down, a backup fails or disk space runs low.",
+    "submit": "Email me about problems",
+    "submitting": "Setting up...",
+    "invalid": "Enter a valid email address",
+    "channelName": "Owner email",
+    "done": "Email alerts are on",
+    "failed": "Could not set up email alerts"
   },
   "preview": {
-    "title": "{{label}} sur les dernières 24 heures",
-    "threshold": "Seuil {{value}}",
-    "crossed": "{{count}} points sur {{total}} ont franchi le seuil"
+    "title": "{{label}} in the last 24 hours",
+    "threshold": "Threshold {{value}}",
+    "crossed": "{{count}} of {{total}} points crossed the threshold"
   },
   "incidentTimeline": {
-    "title": "Chronologie de l'incident",
-    "window": "Fenêtre de temps",
-    "loading": "Chargement",
-    "empty": "Rien d'enregistré sur cette période.",
-    "widen": "Remonter sur {{window}}",
-    "probable": "Cause probable (premier échec) :",
-    "viewDeploys": "Voir les déploiements",
-    "openDiagnosis": "Ouvrir le diagnostic"
+    "title": "Incident timeline",
+    "window": "Time window",
+    "loading": "Loading",
+    "empty": "Nothing recorded in this window.",
+    "widen": "Look back {{window}}",
+    "probable": "Probable cause (first failure):",
+    "viewDeploys": "View deploys",
+    "openDiagnosis": "Open diagnosis"
   },
   "presets": {
-    "label": "Règles courantes",
-    "custom": "Personnalisée",
-    "customCaption": "Choisissez le type et chaque champ vous-même",
-    "advanced": "Avancé",
+    "label": "Common rules",
+    "custom": "Custom",
+    "customCaption": "Pick the kind and every field yourself",
+    "advanced": "Advanced",
     "items": {
       "crashloop": {
-        "label": "Boucle de plantage",
-        "caption": "3 redémarrages en 5 minutes"
+        "label": "Crash loop",
+        "caption": "3 restarts in 5 minutes"
       },
       "high_cpu": {
-        "label": "CPU élevé",
-        "caption": "Plus de 80 % pendant 5 minutes"
+        "label": "High CPU",
+        "caption": "Above 80% for 5 minutes"
       },
       "db_size": {
-        "label": "Taille de la base",
-        "caption": "Une base de données dépasse 10 Gio"
+        "label": "Database size",
+        "caption": "A database grows past 10 GiB"
       },
       "oom_killed": {
-        "label": "Mémoire épuisée",
-        "caption": "Un conteneur est arrêté faute de mémoire"
+        "label": "Out of memory",
+        "caption": "A container is killed for memory"
       },
       "deploy_failed": {
-        "label": "Déploiement échoué",
-        "caption": "Un déploiement se termine en échec"
+        "label": "Failed deploy",
+        "caption": "A deploy ends in failure"
       },
       "node_disk_space": {
-        "label": "Disque presque plein",
-        "caption": "Un nœud manque d'espace disque"
+        "label": "Disk almost full",
+        "caption": "A node runs low on disk"
       },
       "replica_lag": {
-        "label": "Retard de copie",
-        "caption": "Une copie en lecture prend du retard"
+        "label": "Copy lag",
+        "caption": "A read copy falls behind"
       },
       "backup_duration": {
-        "label": "Sauvegarde lente",
-        "caption": "Une sauvegarde prend beaucoup plus de temps que d'habitude"
+        "label": "Slow backup",
+        "caption": "A backup takes far longer than usual"
       }
     },
-    "description": "Partez d'une règle courante, ou choisissez Personnalisée pour l'un des neuf types. Chaque règle notifie de la même façon quand elle se déclenche."
+    "description": "Start from a common rule, or pick Custom to choose any of the nine kinds. Every rule notifies the same way once it fires."
   },
   "held": {
-    "label": "Retenue",
+    "label": "Held",
     "reason": {
-      "quietHours": "Non envoyée : le canal est en heures calmes.",
-      "rateLimit": "Non envoyée : le canal a atteint sa limite d’envoi.",
-      "other": "Non envoyée volontairement. Le canal n’est pas en échec."
+      "quietHours": "Not sent: the channel is in quiet hours.",
+      "rateLimit": "Not sent: the channel reached its rate limit.",
+      "other": "Not sent on purpose. The channel did not fail."
     }
   },
   "copy": {
-    "button": "Copier vers des apps",
-    "title": "Copier les règles d'alerte vers d'autres apps",
-    "description": "Les règles de même nom et de même type restent inchangées.",
-    "filter": "Filtrer les apps",
-    "noApps": "Aucune autre app vers laquelle copier.",
-    "preview": "Aperçu",
-    "apply": "Copier les règles",
-    "close": "Fermer",
-    "willAdd": "Sera ajouté : {{names}}",
-    "added": "Ajouté : {{names}}",
-    "skipped": "{{name}} ignorée : {{reason}}",
-    "nothing": "Rien à ajouter.",
-    "failed": "Impossible de copier les règles d'alerte."
+    "button": "Copy to apps",
+    "title": "Copy alert rules to other apps",
+    "description": "Rules with the same name and kind are left as they are.",
+    "filter": "Filter apps",
+    "noApps": "No other apps to copy to.",
+    "preview": "Preview",
+    "apply": "Copy rules",
+    "close": "Close",
+    "willAdd": "Will add: {{names}}",
+    "added": "Added: {{names}}",
+    "skipped": "Skipped {{name}}: {{reason}}",
+    "nothing": "Nothing to add.",
+    "failed": "Could not copy the alert rules."
   },
   "digestPreview": {
-    "open": "Aperçu du récapitulatif hebdomadaire",
-    "title": "Aperçu du récapitulatif hebdomadaire",
-    "notSent": "Rien n’est envoyé."
+    "open": "Preview the weekly digest",
+    "title": "Weekly digest preview",
+    "notSent": "Nothing is sent."
   }
 }

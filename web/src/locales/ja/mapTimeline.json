@@ -1,19 +1,19 @@
 {
-  "open": "過去1日をたどる",
-  "title": "マップの履歴",
-  "live": "ライブ",
-  "now": "現在",
-  "close": "履歴を閉じる",
-  "slider": "過去{{hours}}時間の時刻",
-  "loading": "履歴を読み込み中",
-  "error": "履歴を読み込めませんでした",
-  "partial": "これより古いイベントは表示されません。",
+  "open": "Scrub the last day",
+  "title": "Map history",
+  "live": "Live",
+  "now": "Now",
+  "close": "Close history",
+  "slider": "Time in the last {{hours}} hours",
+  "loading": "Loading history",
+  "error": "Could not load history",
+  "partial": "Older events are not shown.",
   "event": {
-    "deploy": "{{app}} のデプロイ: {{detail}}",
-    "failed": "{{app}} のデプロイ失敗: {{detail}}",
-    "alert": "{{app}} のアラート: {{detail}}"
+    "deploy": "{{app}} deploy: {{detail}}",
+    "failed": "{{app}} deploy failed: {{detail}}",
+    "alert": "{{app}} alert: {{detail}}"
   },
-  "inWindow_other": "この期間のイベント {{count}} 件",
-  "deploys_other": "デプロイ {{count}} 件",
-  "failures_other": "失敗 {{count}} 件"
+  "inWindow_other": "{{count}} events in this window",
+  "deploys_other": "{{count}} deploys",
+  "failures_other": "{{count}} failures"
 }

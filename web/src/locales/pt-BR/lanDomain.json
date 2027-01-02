@@ -1,25 +1,25 @@
 {
-  "title": "HTTPS confiável na sua rede local",
-  "description": "Os apps e o painel sob um mesmo nome recebem um certificado publicamente confiável e resolvem para o endereço privado deste servidor. Nenhuma porta precisa ficar aberta para a internet.",
-  "domainLabel": "Domínio LAN",
+  "title": "Trusted HTTPS on your local network",
+  "description": "Apps and the dashboard under one name get a publicly trusted certificate and resolve to this server's private address. No ports need to be open to the internet.",
+  "domainLabel": "LAN domain",
   "domainPlaceholder": "home.example.com",
-  "addressLabel": "Endereço privado",
-  "preview": "Pré-visualizar registro",
-  "plan": "{{type}} {{name}} aponta para {{value}}",
-  "existing": "Registro existente: {{type}} {{name}} aponta para {{value}}",
-  "confirm": "Criar e ativar",
-  "replace": "Substituir o registro existente",
-  "loading": "Carregando domínio LAN",
-  "readOnly": "Somente uma conta com a capacidade root pode alterar o domínio LAN.",
-  "rebindingNote": "Se os nomes não resolverem em casa, seu roteador pode estar bloqueando respostas DNS públicas com endereços privados (proteção contra DNS rebinding). Permita este domínio nas configurações do roteador.",
+  "addressLabel": "Private address",
+  "preview": "Preview record",
+  "plan": "{{type}} {{name}} points to {{value}}",
+  "existing": "Existing record: {{type}} {{name}} points to {{value}}",
+  "confirm": "Create it and turn on",
+  "replace": "Replace the existing record",
+  "loading": "Loading LAN domain",
+  "readOnly": "Only an account with the root ability can change the LAN domain.",
+  "rebindingNote": "If names do not resolve at home, your router may block public DNS answers with private addresses (DNS rebinding protection). Allow this domain in the router settings.",
   "on": {
-    "record": "*.{{domain}} aponta para {{address}}",
-    "disable": "Desativar"
+    "record": "*.{{domain}} points to {{address}}",
+    "disable": "Turn off"
   },
   "certificate": {
-    "ok": "Certificado ok",
-    "failing": "Certificado com falha",
-    "unknown": "Certificado pendente",
-    "not_applicable": "Sem certificado"
+    "ok": "Certificate ok",
+    "failing": "Certificate failing",
+    "unknown": "Certificate pending",
+    "not_applicable": "No certificate"
   }
 }

@@ -1,164 +1,164 @@
 {
   "breadcrumb": {
-    "settings": "設定",
-    "platform": "プラットフォーム",
-    "label": "パンくずリスト"
+    "settings": "Settings",
+    "platform": "Platform",
+    "label": "Breadcrumb"
   },
   "overview": {
-    "title": "プラットフォーム",
-    "description": "このサーバーに到達できる場所と、証明書の取得方法です。各タイルから専用のページを開けます。",
-    "tilesLabel": "プラットフォームのステータス",
-    "open": "開く",
-    "loading": "確認中",
+    "title": "Platform",
+    "description": "Where this server is reachable and how it gets certificates. Each tile opens its own page.",
+    "tilesLabel": "Platform status",
+    "open": "Open",
+    "loading": "Checking",
     "https": {
       "title": "HTTPS",
-      "off": "HTTPSは有効になっていません",
-      "offLine": "ダッシュボードとアプリは、信頼された証明書なしで配信されています。",
-      "on": "HTTPSは有効です",
-      "onLine": "{{domain}} をHTTPSで配信しています。",
-      "enable": "HTTPSを有効化"
+      "off": "HTTPS not enabled",
+      "offLine": "The dashboard and your apps are served without a trusted certificate.",
+      "on": "HTTPS enabled",
+      "onLine": "Serving {{domain}} over HTTPS.",
+      "enable": "Enable HTTPS"
     },
     "ingress": {
-      "title": "イングレス",
-      "healthy": "イングレスは正常です",
-      "healthyLine": "{{host}} のポート80と443が応答しています。",
-      "healthyNoHost": "ポート80と443が応答しています。",
-      "attention": "イングレスに対応が必要です",
-      "attentionLine": "ページを開いて、問題のあるポートまたはアドレスを確認してください。"
+      "title": "Ingress",
+      "healthy": "Ingress healthy",
+      "healthyLine": "Ports 80 and 443 answer on {{host}}.",
+      "healthyNoHost": "Ports 80 and 443 answer.",
+      "attention": "Ingress needs attention",
+      "attentionLine": "Open the page to see which port or address is the problem."
     },
     "addresses": {
-      "title": "アドレス",
-      "set": "ダッシュボードのアドレスが設定されています",
+      "title": "Addresses",
+      "set": "Dashboard address set",
       "setLine": "{{url}}",
-      "unset": "ダッシュボードのアドレスがありません",
-      "unsetLine": "このダッシュボードにアクセスするための公開アドレスを設定してください。"
+      "unset": "No dashboard address",
+      "unsetLine": "Set the public address people use to reach this dashboard."
     },
     "dns": {
-      "title": "DNSプロバイダー",
-      "connected": "DNS: {{providers}} に接続済み",
-      "connectedLine": "レコードとDNS-01証明書を自動で処理できます。",
-      "none": "DNSプロバイダーが接続されていません",
-      "noneLine": "ワイルドカード証明書の発行とレコードの作成のために、プロバイダーを接続してください。"
+      "title": "DNS providers",
+      "connected": "DNS: {{providers}} connected",
+      "connectedLine": "Records and DNS-01 certificates can be handled for you.",
+      "none": "No DNS provider connected",
+      "noneLine": "Connect one to issue wildcard certificates and create records."
     },
     "search": {
-      "label": "設定を検索",
-      "placeholder": "プラットフォーム設定を検索",
-      "hint": "/ キーで検索",
-      "results": "プラットフォーム設定の検索結果",
-      "empty": "「{{query}}」に一致するプラットフォーム設定はありません。",
-      "count_other": "{{count}} 件の設定",
-      "go": "{{page}}ページの{{title}}を開く"
+      "label": "Search settings",
+      "placeholder": "Search platform settings",
+      "hint": "Press / to search",
+      "results": "Platform settings results",
+      "empty": "No platform setting matches \"{{query}}\".",
+      "go": "Open {{title}} on the {{page}} page",
+      "count_other": "{{count}} settings"
     }
   },
   "pages": {
     "https": {
       "title": "HTTPS",
-      "description": "ダッシュボードの信頼された証明書を有効にし、各ドメインの証明書の状態を確認します。"
+      "description": "Turn on a trusted certificate for the dashboard and see how every domain's certificate is doing."
     },
     "ingress": {
-      "title": "イングレス",
-      "description": "トラフィックがこのサーバーに届く仕組みです。プロキシ、そのポート、独自のリバースプロキシの背後で運用するためのガイドを扱います。"
+      "title": "Ingress",
+      "description": "How traffic reaches this server: the proxy, its ports, and a guide for running behind your own reverse proxy."
     },
     "addresses": {
-      "title": "アドレス",
-      "description": "ダッシュボードのアドレス、アプリのベースドメイン、自動フォールバックホスト名、DNS自動化を設定します。"
+      "title": "Addresses",
+      "description": "The dashboard address, the base domain for apps, automatic fallback hostnames and DNS automation."
     },
     "dnsProviders": {
-      "title": "DNSプロバイダー",
-      "description": "DNSプロバイダーを接続すると、証明書とレコードを自動で処理できます。"
+      "title": "DNS providers",
+      "description": "Connect a DNS provider so certificates and records are handled for you."
     }
   },
   "pageNames": {
     "https": "HTTPS",
-    "ingress": "イングレス",
-    "addresses": "アドレス",
-    "dns-providers": "DNSプロバイダー"
+    "ingress": "Ingress",
+    "addresses": "Addresses",
+    "dns-providers": "DNS providers"
   },
   "index": {
     "enableHttps": {
-      "title": "HTTPSを有効化",
-      "description": "信頼された証明書を発行し、ダッシュボードをHTTPSで配信します。"
+      "title": "Enable HTTPS",
+      "description": "Issue a trusted certificate and serve the dashboard over HTTPS."
     },
     "certificates": {
-      "title": "証明書の概要",
-      "description": "すべての証明書の有効期限と発行元を表示し、証明書センターへのリンクを提供します。"
+      "title": "Certificates summary",
+      "description": "Expiry and issuer of every certificate, with a link to the certificate center."
     },
     "ingressSettings": {
-      "title": "イングレス設定",
-      "description": "プライマリドメイン、ACMEメール、HSTS。"
+      "title": "Ingress settings",
+      "description": "Primary domain, ACME email and HSTS."
     },
     "dns01": {
-      "title": "すべてのホストでDNSチャレンジを使用",
-      "description": "CGNATの背後にあるサーバーや、ポート80が閉じているサーバー向けに、すべての証明書でDNS-01チャレンジを使用します。"
+      "title": "DNS challenge for every host",
+      "description": "Use the DNS-01 challenge for all certificates, for servers behind CGNAT or with port 80 closed."
     },
     "ddns": {
-      "title": "ダイナミックDNS",
-      "description": "DNS名をこのサーバーのパブリックIPに向け続けます。"
+      "title": "Dynamic DNS",
+      "description": "Keep a DNS name pointed at this server's public IP."
     },
     "ingressEdge": {
-      "title": "イングレスエッジ",
-      "description": "組み込みプロキシと、待ち受けるポート。"
+      "title": "Ingress edge",
+      "description": "The built-in proxy and the ports it listens on."
     },
     "ingressDomain": {
-      "title": "ダッシュボードのアドレス",
-      "description": "このダッシュボード用の独自ドメイン。"
+      "title": "Dashboard address",
+      "description": "A real domain for this dashboard."
     },
     "ingressCerts": {
-      "title": "証明書の発行",
-      "description": "ドメインの証明書を誰が署名するか。"
+      "title": "Certificate issuing",
+      "description": "Who signs the certificates your domains serve."
     },
     "ingressVisitors": {
-      "title": "訪問者アドレスとプロキシ",
-      "description": "実際のクライアントアドレスと HTTPS がこのサーバーに届く経路。"
+      "title": "Visitor addresses and proxy",
+      "description": "How the real client address and HTTPS reach this server."
     },
     "ingressHeaders": {
-      "title": "セキュリティヘッダー",
-      "description": "ダッシュボードの応答に付けるヘッダー。"
+      "title": "Security headers",
+      "description": "Headers sent with the dashboard's responses."
     },
     "connectivity": {
-      "title": "イングレスの接続性",
-      "description": "このサーバーのアドレスでポート80と443が応答しているかどうか。"
+      "title": "Ingress connectivity",
+      "description": "Whether ports 80 and 443 answer on this server's address."
     },
     "reverseProxy": {
-      "title": "リバースプロキシガイド",
-      "description": "独自のリバースプロキシの背後でこのプラットフォームを運用します。"
+      "title": "Reverse proxy guide",
+      "description": "Run this platform behind your own reverse proxy."
     },
     "dashboardUrl": {
-      "title": "ダッシュボードのアドレス",
-      "description": "リンク、メール、Webhookで使用される公開URL。"
+      "title": "Dashboard address",
+      "description": "The public URL used in links, emails and webhooks."
     },
     "appsBaseDomain": {
-      "title": "アプリのベースドメイン",
-      "description": "新しいアプリにサブドメインを割り当てるドメイン。"
+      "title": "Apps base domain",
+      "description": "The domain new apps get a subdomain on."
     },
     "fallbackDomains": {
-      "title": "フォールバックドメイン",
-      "description": "まだドメインを持たないアプリ向けの自動ホスト名。"
+      "title": "Fallback domains",
+      "description": "Automatic hostnames for apps that have no domain yet."
     },
     "domainAutomation": {
-      "title": "ドメイン自動化",
-      "description": "新しいドメインのDNSレコードを自動的に作成します。"
+      "title": "Domain automation",
+      "description": "Create DNS records for new domains automatically."
     },
     "cloudflareDns": {
       "title": "Cloudflare DNS",
-      "description": "DNSレコードとDNS-01証明書用のAPIトークン。"
+      "description": "API token for DNS records and DNS-01 certificates."
     },
     "route53Dns": {
       "title": "Route 53 DNS",
-      "description": "ホストゾーンのレコード用のAWS認証情報。"
+      "description": "AWS credentials for hosted zone records."
     },
     "googleCloudDns": {
       "title": "Google Cloud DNS",
-      "description": "Cloud DNSゾーン用のサービスアカウント。"
+      "description": "Service account for Cloud DNS zones."
     }
   },
   "strip": {
-    "label": "プラットフォームのステータス",
-    "httpsOff": "HTTPSは有効になっていません",
-    "httpsOn": "HTTPSは有効です",
-    "enable": "HTTPSを有効化",
-    "address": "ダッシュボードのアドレス",
-    "addressUnset": "未設定",
-    "manage": "プラットフォーム設定"
+    "label": "Platform status",
+    "httpsOff": "HTTPS not enabled",
+    "httpsOn": "HTTPS enabled",
+    "enable": "Enable HTTPS",
+    "address": "Dashboard address",
+    "addressUnset": "Not set",
+    "manage": "Platform settings"
   }
 }

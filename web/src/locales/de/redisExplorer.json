@@ -1,55 +1,55 @@
 {
   "note": {
-    "locked": "Nur Lesen. Schreibzugriff oben freigeben, um einen Schlüssel zu bearbeiten oder zu löschen.",
-    "unlocked": "Schreibzugriff ist frei. Änderungen gelten sofort und stehen im Audit-Log."
+    "locked": "Read only. Unlock writes above to edit or delete a key.",
+    "unlocked": "Writes are unlocked. Changes apply right away and are recorded in the audit log."
   },
   "clients": {
-    "title": "Verbundene Clients",
-    "titleCount_one": "{{count}} verbundener Client",
-    "titleCount_other": "{{count}} verbundene Clients",
-    "refresh": "Aktualisieren",
-    "note": "Am längsten inaktive zuerst. Jeder Abruf steht im Audit-Log, weil er Client-Adressen zeigt.",
-    "empty": "Keine verbundenen Clients.",
+    "title": "Connected clients",
+    "refresh": "Refresh",
+    "note": "Longest idle first. Each load is recorded in the audit log because it shows client addresses.",
+    "empty": "No connected clients.",
     "seconds": "{{value}} s",
-    "truncated": "Die Liste wurde am Zeilenlimit gekürzt.",
+    "truncated": "The list was cut at the row limit.",
     "col": {
-      "addr": "Adresse",
-      "user": "Benutzer",
-      "db": "Datenbank",
-      "cmd": "Letzter Befehl",
-      "age": "Verbunden",
-      "idle": "Inaktiv",
+      "addr": "Address",
+      "user": "User",
+      "db": "Database",
+      "cmd": "Last command",
+      "age": "Connected",
+      "idle": "Idle",
       "flags": "Flags"
-    }
+    },
+    "titleCount_one": "{{count}} connected client",
+    "titleCount_other": "{{count}} connected clients"
   },
   "expiry": {
-    "title": "Ablauf setzen",
-    "open": "Ablauf setzen",
-    "amount": "Läuft ab in",
-    "unit": "Einheit",
+    "title": "Set expiry",
+    "open": "Set expiry",
+    "amount": "Expires in",
+    "unit": "Unit",
     "units": {
-      "seconds": "Sekunden",
-      "minutes": "Minuten",
-      "hours": "Stunden",
-      "days": "Tage"
+      "seconds": "Seconds",
+      "minutes": "Minutes",
+      "hours": "Hours",
+      "days": "Days"
     },
-    "note": "Der Schlüssel wird nach dieser Zeit gelöscht.",
-    "remove": "Ablauf entfernen",
-    "save": "Ablauf setzen"
+    "note": "The key is deleted when this time runs out.",
+    "remove": "Remove expiry",
+    "save": "Set expiry"
   },
   "edit": {
-    "title": "Wert bearbeiten",
-    "open": "Wert bearbeiten",
-    "label": "Wert",
-    "note": "Der Ablauf bleibt unverändert. Speichern bricht ab, wenn sich der Wert seit dem Öffnen geändert hat.",
-    "cancel": "Abbrechen",
-    "save": "Wert speichern",
-    "blocked": "Dieser Wert ist hier nicht bearbeitbar, weil er gekürzt oder binär ist oder Windows-Zeilenenden nutzt."
+    "title": "Edit value",
+    "open": "Edit value",
+    "label": "Value",
+    "note": "The expiry stays as it is. Saving stops if the value changed since you opened it.",
+    "cancel": "Cancel",
+    "save": "Save value",
+    "blocked": "This value cannot be edited here because it is cut, binary or uses Windows line endings."
   },
   "delete": {
-    "title": "Diesen Schlüssel löschen?",
-    "open": "Schlüssel löschen",
-    "description": "{{key}} und der Wert werden sofort entfernt. Das kann nicht rückgängig gemacht werden.",
-    "confirm": "Schlüssel löschen"
+    "title": "Delete this key?",
+    "open": "Delete key",
+    "description": "{{key}} and its value are removed right away. This cannot be undone.",
+    "confirm": "Delete key"
   }
 }

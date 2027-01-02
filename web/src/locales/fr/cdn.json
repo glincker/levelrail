@@ -1,311 +1,309 @@
 {
-  "retry": "Réessayer",
+  "retry": "Try again",
   "nav": {
-    "label": "Sections du CDN",
-    "overview": "Vue d'ensemble",
+    "label": "CDN sections",
+    "overview": "Overview",
     "caches": "Caches",
-    "redirects": "Redirections",
-    "routing": "Règles de routage"
+    "redirects": "Redirects",
+    "routing": "Routing rules"
   },
   "window": {
-    "label": "Période",
+    "label": "Time range",
     "5m": "5 minutes",
-    "1h": "1 heure",
-    "24h": "24 heures"
+    "1h": "1 hour",
+    "24h": "24 hours"
   },
   "overview": {
-    "title": "CDN et caches",
-    "description": "Requêtes, erreurs et succès du cache sur toutes les apps, et lesquels de vos serveurs y ont répondu."
+    "title": "CDN and caches",
+    "description": "Requests, errors and cache hits across every app, and which of your servers answered them."
   },
   "tiles": {
-    "requests": "Requêtes",
-    "perSecond": "{{rate}} par seconde",
-    "requestsInfo": "Requêtes traitées par l'ingress sur cette période, d'après les métriques de requêtes.",
-    "errors": "Erreurs serveur (5xx)",
-    "errorsInfo": "Part des requêtes ayant reçu un statut 5xx, y compris les erreurs de l'app.",
-    "hitRate": "Taux de succès du cache",
-    "hitRateInfo": "Succès divisés par succès plus échecs sur les chemins en cache, pour les {{minutes}} dernières minutes. Les requêtes qui contournent le cache ne sont pas comptées.",
-    "hitRateSince": "Succès divisés par succès plus échecs sur les chemins en cache. Compté en mémoire depuis le démarrage de l'ingress, donc remis à zéro au redémarrage.",
-    "saved": "Bande passante économisée",
-    "savedInfo": "Octets de corps de réponse servis depuis le cache plutôt que par l'app, pour les {{minutes}} dernières minutes.",
-    "savedSince": "Octets de corps de réponse servis depuis le cache plutôt que par l'app, depuis le démarrage de l'ingress.",
-    "entries": "Objets en cache",
-    "memory": "Mémoire du cache",
-    "memoryInfo": "Octets conservés dans l'ingress par rapport à son plafond. Les objets les plus anciens et les moins utilisés sont supprimés en premier quand le plafond est atteint.",
-    "none": "Pas de données"
+    "requests": "Requests",
+    "perSecond": "{{rate}} per second",
+    "requestsInfo": "Requests the ingress handled in this time range, from request metrics.",
+    "errors": "Server errors (5xx)",
+    "errorsInfo": "Share of requests answered with a 5xx status, including errors from the app.",
+    "hitRate": "Cache hit rate",
+    "hitRateInfo": "Hits over hits plus misses on cached paths, for the last {{minutes}} minutes. Requests that bypass the cache are not counted.",
+    "hitRateSince": "Hits over hits plus misses on cached paths. Counted in memory since the ingress started, so it resets on restart.",
+    "saved": "Bandwidth saved",
+    "savedInfo": "Response body bytes served from the cache instead of the app, for the last {{minutes}} minutes.",
+    "savedSince": "Response body bytes served from the cache instead of the app, since the ingress started.",
+    "entries": "Cached objects",
+    "memory": "Cache memory",
+    "memoryInfo": "Bytes held in the ingress against its cap. The oldest least used objects are dropped first when the cap is reached.",
+    "none": "No data"
   },
   "nodes": {
-    "title": "D'où le trafic est servi",
-    "help": "Les requêtes sont comptées pour le serveur sur lequel chaque app s'exécute. La localisation des visiteurs n'est pas mesurée.",
-    "aria": "Part des requêtes par serveur",
-    "local": "Ce serveur",
+    "title": "Where traffic is served from",
+    "help": "Requests are counted for the server each app runs on. Visitor location is not measured.",
+    "aria": "Share of requests by server",
+    "local": "This server",
+    "noRegions": "No region labels yet. Add one to a server on the Nodes page to see it here.",
+    "emptyTitle": "No requests in this time range",
+    "emptyBody": "Shares appear once an app behind a domain receives traffic.",
+    "emptyAction": "Open domains",
     "apps_one": "{{count}} app",
-    "apps_other": "{{count}} apps",
-    "apps_many": "{{count}} apps",
-    "noRegions": "Pas encore de libellés de région. Ajoutez-en un à un serveur sur la page Nodes pour le voir ici.",
-    "emptyTitle": "Aucune requête sur cette période",
-    "emptyBody": "Les parts apparaissent dès qu'une app derrière un domaine reçoit du trafic.",
-    "emptyAction": "Ouvrir les domaines"
+    "apps_other": "{{count}} apps"
   },
   "cacheCard": {
     "title": "Cache",
-    "help": "Les succès sont servis par l'ingress. Les échecs vont à l'app.",
-    "open": "Ouvrir les caches"
+    "help": "Hits are answered by the ingress. Misses go to the app.",
+    "open": "Open caches"
   },
   "chart": {
-    "empty": "Pas encore d'activité du cache. Activez le cache pour un domaine pour voir ici les succès et les échecs.",
-    "aria": "{{hits}} succès et {{misses}} échecs du cache sur les {{minutes}} dernières minutes",
-    "span": "{{minutes}} dernières minutes",
-    "hits": "Succès",
-    "misses": "Échecs"
+    "empty": "No cache activity yet. Turn caching on for a domain to see hits and misses here.",
+    "aria": "{{hits}} cache hits and {{misses}} misses over the last {{minutes}} minutes",
+    "span": "Last {{minutes}} minutes",
+    "hits": "Hits",
+    "misses": "Misses"
   },
   "caches": {
     "title": "Caches",
-    "description": "Le cache de réponses de l'ingress : son efficacité pour chaque app et comment le vider.",
-    "scopeTitle": "Où vivent les entrées",
-    "scopeBody": "Un seul cache en mémoire dans l'ingress de ce control plane sert toutes les apps, y compris celles d'autres serveurs. Les purges s'y appliquent. Les objets sont étiquetés avec l'en-tête de réponse {{tag}}. Les compteurs sont remis à zéro au redémarrage de l'ingress, et un cache de périphérie par serveur n'est pas encore disponible.",
-    "chartTitle": "Taux de succès dans le temps",
-    "chartHelp": "Succès et échecs du cache par minute sur toutes les apps.",
+    "description": "The response cache in the ingress: how well it works for each app, and how to clear it.",
+    "scopeTitle": "Where entries live",
+    "scopeBody": "One in-memory cache in the ingress on this control plane serves every app, including apps on other servers. Purges apply there. Objects are tagged with the {{tag}} response header. Counters reset when the ingress restarts, and a per server edge cache is not available yet.",
+    "chartTitle": "Hit rate over time",
+    "chartHelp": "Cache hits and misses per minute across all apps.",
     "tabApps": "Apps",
     "tabPurge": "Purge",
-    "tabHistory": "Historique"
+    "tabHistory": "History"
   },
   "apps": {
     "app": "App",
-    "cache": "Cache",
-    "onFor": "Activé pour {{on}} domaines sur {{total}}",
-    "off": "Désactivé",
-    "requests": "Requêtes pouvant être mises en cache",
-    "hitRate": "Taux de succès",
-    "saved": "Bande passante économisée",
-    "aria": "Taux de succès du cache par app, de la plus sollicitée à la moins sollicitée",
-    "emptyTitle": "Aucune app pour l'instant",
-    "emptyBody": "Déployez une app et donnez-lui un domaine, puis activez le cache.",
-    "emptyAction": "Ouvrir les apps",
-    "why": "Pourquoi pas en cache"
+    "cache": "Caching",
+    "onFor": "On for {{on}} of {{total}} domains",
+    "off": "Off",
+    "requests": "Cacheable requests",
+    "hitRate": "Hit rate",
+    "saved": "Bandwidth saved",
+    "aria": "Cache hit rate by app, busiest first",
+    "emptyTitle": "No apps yet",
+    "emptyBody": "Deploy an app and give it a domain, then turn caching on.",
+    "emptyAction": "Open apps",
+    "why": "Why not cached"
   },
   "picker": {
     "label": "App"
   },
   "purge": {
-    "scopeLegend": "Que purger",
+    "scopeLegend": "What to purge",
     "scope": {
       "url": {
-        "title": "Une URL",
-        "help": "Un chemin et une requête, toutes les variantes.",
-        "field": "Chemin et requête"
+        "title": "One URL",
+        "help": "A path and query, every variant.",
+        "field": "Path and query"
       },
       "prefix": {
-        "title": "Préfixe de chemin",
-        "help": "Tout ce qui se trouve sous un chemin.",
-        "field": "Préfixe de chemin"
+        "title": "Path prefix",
+        "help": "Everything under a path.",
+        "field": "Path prefix"
       },
       "tag": {
-        "title": "Tag de cache",
-        "help": "Objets que votre app a étiquetés dans un en-tête de réponse.",
-        "field": "Tag de cache"
+        "title": "Cache tag",
+        "help": "Objects your app tagged in a response header.",
+        "field": "Cache tag"
       },
       "all": {
-        "title": "Tout",
-        "help": "Vide l'intégralité du cache pour ce périmètre.",
+        "title": "Everything",
+        "help": "Empties the whole cache for this scope.",
         "field": ""
       }
     },
-    "allNote": "Supprime toutes les réponses en cache pour {{target}}. La prochaine requête vers chaque URL va à l'app.",
-    "action": "Purger",
-    "purging": "Purge en cours",
-    "done_one": "{{count}} réponse en cache supprimée.",
-    "done_other": "{{count}} réponses en cache supprimées.",
-    "done_many": "{{count}} réponses en cache supprimées.",
-    "confirmTitle": "Tout purger pour {{target}} ?",
-    "confirmBody": "Toutes les réponses en cache sont supprimées de l'ingress.",
-    "consequenceOrigin": "L'app reçoit de nouveau toutes les requêtes jusqu'à ce que le cache se remplisse, attendez-vous donc à un pic de charge.",
-    "consequenceUndo": "Cette action est irréversible. Elle est enregistrée dans l'historique des purges.",
-    "confirm": "Tout purger"
+    "allNote": "Removes every cached response for {{target}}. The next request to each URL goes to the app.",
+    "action": "Purge",
+    "purging": "Purging",
+    "confirmTitle": "Purge everything for {{target}}?",
+    "confirmBody": "Every cached response is removed from the ingress.",
+    "consequenceOrigin": "The app receives all requests again until the cache refills, so expect a burst of load.",
+    "consequenceUndo": "This cannot be undone. It is recorded in the purge history.",
+    "confirm": "Purge everything",
+    "done_one": "Removed {{count}} cached response.",
+    "done_other": "Removed {{count}} cached responses."
   },
   "history": {
-    "aria": "Purges du cache pour {{app}}, de la plus récente à la plus ancienne",
-    "when": "Quand",
-    "who": "Qui",
-    "domain": "Domaine",
-    "scope": "Quoi",
-    "removed": "Supprimé",
-    "emptyTitle": "Aucune purge pour l'instant",
-    "emptyBody": "Les purges lancées depuis le tableau de bord, la CLI ou l'API sont listées ici avec leur auteur."
+    "aria": "Cache purges for {{app}}, newest first",
+    "when": "When",
+    "who": "Who",
+    "domain": "Domain",
+    "scope": "What",
+    "removed": "Removed",
+    "emptyTitle": "No purges yet",
+    "emptyBody": "Purges from the dashboard, CLI or API are listed here with who ran them."
   },
   "app": {
-    "subtitle": "Mettez en cache les fichiers statiques et les autres réponses sûres à l'ingress pour que les requêtes répétées n'atteignent jamais votre app. Les pages dynamiques restent hors cache sauf si votre app ou une règle l'autorise.",
-    "presetTitle": "Mettre en cache les ressources statiques",
-    "presetBody": "Ajoute une règle pour les images, scripts, styles et polices, et active le cache. Le Cache-Control de votre app l'emporte toujours, et les réponses avec cookies ne sont jamais stockées.",
-    "presetAction": "Mettre en cache les ressources statiques",
-    "presetApplying": "Application",
-    "domain": "Domaine",
-    "state": "Cache",
-    "on": "Activé",
-    "off": "Désactivé",
-    "rules": "Règles",
-    "edit": "Modifier",
-    "editRules": "Modifier les règles",
-    "domainsAria": "Paramètres de cache pour les domaines de {{app}}",
-    "chartTitle": "Taux de succès dans le temps",
-    "counts": "{{hits}} succès, {{misses}} échecs, {{bypasses}} contournés depuis le démarrage de l'ingress.",
-    "noDomainsTitle": "Cette app n'a pas de domaine",
-    "noDomainsBody": "Le cache se place devant les domaines. Ajoutez-en un pour commencer à mettre en cache.",
-    "noDomainsAction": "Ajouter un domaine"
+    "subtitle": "Cache static files and other safe responses at the ingress so repeat requests never reach your app. Dynamic pages stay uncached unless your app or a rule allows it.",
+    "presetTitle": "Cache static assets",
+    "presetBody": "Adds one rule for images, scripts, styles and fonts, and turns caching on. Your app's own Cache-Control still wins, and responses with cookies are never stored.",
+    "presetAction": "Cache static assets",
+    "presetApplying": "Applying",
+    "domain": "Domain",
+    "state": "Caching",
+    "on": "On",
+    "off": "Off",
+    "rules": "Rules",
+    "edit": "Edit",
+    "editRules": "Edit rules",
+    "domainsAria": "Cache settings for the domains of {{app}}",
+    "chartTitle": "Hit rate over time",
+    "counts": "{{hits}} hits, {{misses}} misses, {{bypasses}} bypassed since the ingress started.",
+    "noDomainsTitle": "This app has no domain",
+    "noDomainsBody": "The cache sits in front of domains. Add one to start caching.",
+    "noDomainsAction": "Add a domain"
   },
   "controls": {
-    "domain": "Domaine",
+    "domain": "Domain",
     "app": "App",
-    "open": "Ouvrir",
-    "docs": "Guide des contrôles du trafic",
+    "open": "Open",
+    "docs": "Traffic controls guide",
     "tab": {
-      "redirects": "Redirections",
-      "forwarding": "Redirection de chemins",
-      "headers": "En-têtes"
+      "redirects": "Redirects",
+      "forwarding": "Path forwarding",
+      "headers": "Headers"
     },
     "redirects": {
-      "title": "Redirections",
-      "description": "Forcez HTTPS, choisissez un hôte canonique et redirigez les anciennes adresses. Chaque domaine a ses propres paramètres.",
-      "aria": "Domaines et leurs paramètres de redirection"
+      "title": "Redirects",
+      "description": "Force HTTPS, pick a canonical host and forward old addresses. Each domain has its own settings.",
+      "aria": "Domains and their redirect settings"
     },
     "routing": {
-      "title": "Règles de routage",
-      "description": "Envoyez des chemins vers une autre app ou URL et définissez les en-têtes de requête et de réponse. Chaque domaine a ses propres paramètres.",
-      "aria": "Domaines et leurs paramètres de routage"
+      "title": "Routing rules",
+      "description": "Send paths to another app or URL and set request and response headers. Each domain has its own settings.",
+      "aria": "Domains and their routing settings"
     },
-    "emptyTitle": "Aucun domaine à configurer pour l'instant",
-    "emptyBody": "Ajoutez d'abord un domaine à une app. Ses contrôles de redirection et de routage apparaissent alors ici.",
-    "emptyAction": "Ouvrir les domaines"
+    "emptyTitle": "No domains to configure yet",
+    "emptyBody": "Add a domain to an app first. Its redirect and routing controls then appear here.",
+    "emptyAction": "Open domains"
   },
   "thirdParty": {
-    "title": "Utilisation de Cloudflare, Akamai ou Fastly en amont",
-    "headers": "Envoyez Cache-Control (et un en-tête de tag comme Cache-Tag) depuis votre app. Le CDN et l'ingress les respectent tous les deux.",
-    "clientIp": "Ajoutez les plages d'adresses du CDN au paramètre des proxys de confiance pour que les IP des visiteurs, les limites de débit et les règles de pays utilisent la vraie adresse du client.",
-    "plugins": "Des intégrations officielles pour la purge du CDN et l'orientation du trafic sont prévues via le système de plugins. Rien n'est connecté aujourd'hui.",
-    "docs": "Lire le guide"
+    "title": "Using Cloudflare, Akamai or Fastly in front",
+    "headers": "Send Cache-Control (and a tag header such as Cache-Tag) from your app. Both the CDN and the ingress follow them.",
+    "clientIp": "Add the CDN's address ranges to the trusted proxies setting so visitor IPs, rate limits and country rules use the real client address.",
+    "plugins": "First party integrations for CDN purge and traffic steering are planned through the plugin system. Nothing is connected today.",
+    "docs": "Read the guide"
   },
   "banner": {
     "diagram": {
-      "origin": "Origine",
-      "edge": "Périphérie"
+      "origin": "Origin",
+      "edge": "Edge"
     }
   },
   "reasons": {
-    "column": "Pourquoi pas en cache",
-    "none": "Rien ne bloque le cache",
-    "fixVary": "Ajouter {{header}} à Vary",
-    "nextjsHelp": "Cela ressemble à une app Next.js. Le préréglage Next.js indexe les pages en cache selon les en-têtes de son routeur.",
-    "nextjsFix": "Appliquer le préréglage Next.js",
+    "column": "Why not cached",
+    "none": "Nothing is blocking the cache",
+    "fixVary": "Add {{header}} to Vary",
+    "nextjsHelp": "This looks like a Next.js app. The Next.js preset keys cached pages by its router headers.",
+    "nextjsFix": "Apply Next.js preset",
     "short": {
-      "vary_header": "L'app varie selon {{header}}",
-      "set_cookie": "Les réponses définissent un cookie",
-      "private": "Les réponses sont marquées privées",
-      "no_store": "Les réponses interdisent le stockage (no-store)",
-      "no_cache": "Les réponses exigent une revalidation (no-cache)",
-      "status_not_cached": "Le statut de la réponse n'est pas mis en cache",
-      "too_large": "Les réponses sont trop volumineuses",
-      "range": "Les requêtes Range contournent le cache",
-      "authorization": "Les requêtes portent des identifiants",
-      "cookie_request": "Les requêtes portent des cookies",
-      "upgrade": "Les requêtes Upgrade contournent le cache",
-      "other": "Autres raisons"
+      "vary_header": "The app varies on {{header}}",
+      "set_cookie": "Responses set a cookie",
+      "private": "Responses are marked private",
+      "no_store": "Responses forbid storing (no-store)",
+      "no_cache": "Responses require revalidation (no-cache)",
+      "status_not_cached": "Response status is not cached",
+      "too_large": "Responses are too large",
+      "range": "Range requests skip the cache",
+      "authorization": "Requests carry credentials",
+      "cookie_request": "Requests carry cookies",
+      "upgrade": "Upgrade requests skip the cache",
+      "other": "Other reasons"
     },
     "long": {
-      "vary_header": "les réponses varient selon l'en-tête {{header}}, qu'aucune règle de cache ne liste, elles ne peuvent donc pas être stockées en toute sécurité.",
-      "set_cookie": "les réponses définissent un cookie, elles sont donc personnelles et ne sont pas stockées.",
-      "private": "les réponses sont marquées privées par l'app.",
-      "no_store": "les requêtes ou les réponses indiquent no-store.",
-      "no_cache": "les réponses indiquent no-cache, elles doivent donc être vérifiées auprès de l'app à chaque fois.",
-      "status_not_cached": "les réponses avaient un statut que la règle ne met pas en cache. Ajoutez le statut à la règle pour le mettre en cache.",
-      "too_large": "les réponses dépassaient la limite de cache par objet.",
-      "range": "les requêtes demandaient une partie d'un fichier (Range), ce qui n'est jamais mis en cache.",
-      "authorization": "les requêtes portaient un en-tête Authorization, elles ne sont donc jamais mises en cache.",
-      "cookie_request": "les requêtes portaient un cookie. Activez la mise en cache avec cookies dans la règle si la page est identique pour tout le monde.",
-      "upgrade": "les requêtes demandaient un changement de protocole (WebSocket), ce qui n'est jamais mis en cache.",
-      "other": "les requêtes ont été exclues du cache pour des raisons moins courantes."
+      "vary_header": "responses vary on the {{header}} header, which no cache rule lists, so they cannot be stored safely.",
+      "set_cookie": "responses set a cookie, so they are personal and are not stored.",
+      "private": "responses are marked private by the app.",
+      "no_store": "requests or responses say no-store.",
+      "no_cache": "responses say no-cache, so they must be checked with the app every time.",
+      "status_not_cached": "responses had a status the rule does not cache. Add the status to the rule to cache it.",
+      "too_large": "responses were larger than the per object cache limit.",
+      "range": "requests asked for part of a file (Range), which is never cached.",
+      "authorization": "requests carried an Authorization header, so they are never cached.",
+      "cookie_request": "requests carried a cookie. Turn on caching with cookies in the rule if the page is the same for everyone.",
+      "upgrade": "requests asked to switch protocol (WebSocket), which is never cached.",
+      "other": "requests were left out of the cache for less common reasons."
     }
   },
   "proxy": {
-    "title": "Proxy Cloudflare",
-    "body": "Faites passer les domaines de cette app par Cloudflare lorsque Levelrail écrit leurs enregistrements DNS. Les enregistrements existants changent à la prochaine exécution de la correction DNS.",
-    "following": "Suit le paramètre du serveur, actuellement {{state}}.",
-    "override": "Défini pour cette app uniquement.",
-    "reset": "Suivre le paramètre du serveur",
-    "on": "activé",
-    "off": "désactivé",
-    "check": "Vérifier les enregistrements",
-    "fix": "Corriger",
-    "noRecords": "Aucun enregistrement DNS créé pour cette application n’a été trouvé.",
+    "title": "Cloudflare proxy",
+    "body": "Proxy this app's domains through Cloudflare when Levelrail writes their DNS records. Existing records change the next time the DNS fix runs.",
+    "following": "Following the server setting, now {{state}}.",
+    "override": "Set for this app only.",
+    "reset": "Follow the server setting",
+    "on": "on",
+    "off": "off",
+    "check": "Check records",
+    "fix": "Fix",
+    "noRecords": "No DNS records created for this app were found.",
     "result": {
-      "updated": "Mis à jour",
-      "would_update": "Diffère du réglage",
-      "unchanged": "Conforme",
-      "skipped": "Ignoré",
-      "error": "Échec"
+      "updated": "Updated",
+      "would_update": "Differs from the setting",
+      "unchanged": "Matches",
+      "skipped": "Skipped",
+      "error": "Failed"
     }
   },
   "edge": {
-    "title": "Périphérie",
-    "pipelineLabel": "Pipeline Git vers la périphérie",
+    "title": "Edge",
+    "pipelineLabel": "Git to edge pipeline",
     "stage": {
       "git": "Git",
       "build": "Build",
-      "deploy": "Déploiement",
+      "deploy": "Deploy",
       "dns": "DNS",
-      "edge": "Périphérie"
+      "edge": "Edge"
     },
-    "noDeploy": "Pas encore de déploiement",
-    "dns": "{{count}} enregistrements gérés",
-    "dnsNone": "Aucun enregistrement géré",
+    "noDeploy": "No deploy yet",
+    "dns": "{{count}} managed records",
+    "dnsNone": "No managed records",
     "health": {
       "direct": "Direct",
-      "ok": "Via proxy",
-      "attention": "Nécessite votre attention"
+      "ok": "Proxied",
+      "attention": "Needs attention"
     },
-    "cache": "Cache {{rate}} % de succès, {{entries}} entrées",
-    "lastPurge": "Dernière purge {{when}} ({{scope}})",
-    "purgeFailed": "Échec de la purge : {{error}}",
-    "override": "Périphérie forcée sur {{state}} pour cette app",
-    "overrideOn": "activée",
-    "overrideOff": "désactivée",
+    "cache": "Cache {{rate}}% hit, {{entries}} entries",
+    "lastPurge": "Last purge {{when}} ({{scope}})",
+    "purgeFailed": "Purge failed: {{error}}",
+    "override": "Edge forced {{state}} for this app",
+    "overrideOn": "on",
+    "overrideOff": "off",
     "provider": "{{provider}} zone {{zone}}, SSL {{mode}}",
-    "setup": "Configurer le CDN",
-    "purges": "Purges récentes",
-    "loading": "Chargement du statut de la périphérie"
+    "setup": "Set up CDN",
+    "purges": "Recent purges",
+    "loading": "Loading edge status"
   },
   "setup": {
-    "title": "Configuration du CDN",
-    "description": "Vérifie le fournisseur, le mode SSL, le challenge DNS et le plan DNS. Il signale les corrections et ne modifie jamais les paramètres de votre zone.",
-    "dryRun": "Lancer une simulation",
-    "running": "Vérification...",
-    "apply": "Appliquer",
-    "applying": "Application...",
-    "close": "Fermer",
-    "provider": "Fournisseur",
-    "providerAuto": "Détecter automatiquement",
-    "fix": "Corriger",
-    "applied": "Appliqué. Le statut de la périphérie s'actualise sous peu.",
-    "dryRunDone": "Simulation uniquement. Rien n'a été modifié.",
+    "title": "CDN setup",
+    "description": "Checks the provider, SSL mode, DNS challenge and DNS plan. It reports fixes and never changes your zone settings.",
+    "dryRun": "Run dry run",
+    "running": "Checking...",
+    "apply": "Apply",
+    "applying": "Applying...",
+    "close": "Close",
+    "provider": "Provider",
+    "providerAuto": "Detect automatically",
+    "fix": "Fix",
+    "applied": "Applied. The edge status refreshes shortly.",
+    "dryRunDone": "Dry run only. Nothing was changed.",
     "result": {
-      "ok": "Toutes les vérifications ont réussi",
-      "warn": "Réussi avec des avertissements",
-      "fail": "Corrigez d'abord les étapes en échec"
+      "ok": "All checks passed",
+      "warn": "Passed with warnings",
+      "fail": "Fix the failed steps first"
     },
     "status": {
       "ok": "OK",
-      "warn": "Avertissement",
-      "fail": "Échec",
-      "skipped": "Ignoré"
+      "warn": "Warning",
+      "fail": "Failed",
+      "skipped": "Skipped"
     },
     "step": {
-      "provider": "Fournisseur",
-      "ssl_mode": "Mode SSL",
-      "acme_dns01": "Challenge DNS ACME",
-      "client_address": "Adresse du client",
-      "dns_plan": "Plan DNS",
-      "apply": "Application",
-      "verify": "Vérification"
+      "provider": "Provider",
+      "ssl_mode": "SSL mode",
+      "acme_dns01": "ACME DNS challenge",
+      "client_address": "Client address",
+      "dns_plan": "DNS plan",
+      "apply": "Apply",
+      "verify": "Verify"
     },
-    "error": "Échec de la configuration du CDN : {{message}}"
+    "error": "CDN setup failed: {{message}}"
   }
 }

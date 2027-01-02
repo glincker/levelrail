@@ -1,25 +1,25 @@
 {
-  "title": "Partages réseau",
-  "description": "Partages NFS ou SMB montés dans cette application sur le nœud où elle s'exécute. Les changements s'appliquent au prochain déploiement ou redémarrage.",
-  "check": "Vérifier maintenant",
-  "checking": "Vérification...",
-  "attach": "Attacher le partage",
-  "detach": "Détacher {{name}}",
-  "attached": "Partage \"{{name}}\" attaché.",
-  "detached": "Partage \"{{name}}\" détaché.",
-  "register": "Enregistrez d'abord un partage réseau",
-  "selectShare": "Choisir un partage",
-  "readOnly": "Lecture seule",
-  "force": "Autoriser un répertoire de données de base de données",
+  "title": "Network shares",
+  "description": "NFS or SMB shares mounted into this app on the node it runs on. Changes apply at the next deploy or restart.",
+  "check": "Check now",
+  "checking": "Checking...",
+  "attach": "Attach share",
+  "detach": "Detach {{name}}",
+  "attached": "Share \"{{name}}\" attached.",
+  "detached": "Share \"{{name}}\" detached.",
+  "register": "Register a network share first",
+  "selectShare": "Select a share",
+  "readOnly": "Read-only",
+  "force": "Allow a database data directory",
   "field": {
-    "name": "Nom du montage",
-    "share": "Partage",
-    "path": "Chemin dans le conteneur",
-    "subpath": "Sous-dossier (facultatif)"
+    "name": "Mount name",
+    "share": "Share",
+    "path": "Container path",
+    "subpath": "Subfolder (optional)"
   },
   "status": {
-    "ready": "Monté",
-    "error": "Erreur",
-    "pending": "Non vérifié"
+    "ready": "Mounted",
+    "error": "Error",
+    "pending": "Not checked"
   }
 }

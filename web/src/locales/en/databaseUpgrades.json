@@ -152,10 +152,10 @@
   },
   "strip": {
     "label": "Database upgrades",
-    "waiting_one": "{{count}} database has an upgrade waiting",
-    "waiting_other": "{{count}} databases have an upgrade waiting",
     "security": "Security fix",
-    "more": "Show {{count}} more"
+    "more": "Show {{count}} more",
+    "waiting_one": "{{count}} database has an upgrade waiting",
+    "waiting_other": "{{count}} databases have an upgrade waiting"
   },
   "catalog": {
     "title": "Version catalog",

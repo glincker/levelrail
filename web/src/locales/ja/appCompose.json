@@ -1,6 +1,6 @@
 {
-  "menu": "Compose ファイルをダウンロード",
-  "done": "Compose ファイルをダウンロードしました",
-  "hint": "シークレットの値は含まれません。",
-  "failed": "アプリをエクスポートできませんでした"
+  "menu": "Download Compose files",
+  "done": "Compose files downloaded",
+  "hint": "Secret values are not included.",
+  "failed": "Could not export the app"
 }

@@ -24,22 +24,22 @@
   },
   "master": {
     "title": "Master key",
+    "never": "Never rotated",
     "age_one": "{{count}} day old",
-    "age_other": "{{count}} days old",
-    "never": "Never rotated"
+    "age_other": "{{count}} days old"
   },
   "apps": {
     "title": "App data keys",
     "empty": "No app has stored a secret yet, so there are no data keys to rotate.",
-    "age_one": "{{count}} day",
-    "age_other": "{{count}} days",
-    "values_one": "{{count}} secret",
-    "values_other": "{{count}} secrets",
     "overdue": "Past limit",
     "current": "Current",
     "rotate": "Rotate key",
     "rotateAll": "Rotate all keys",
-    "neverRotated": "Created {{date}}"
+    "neverRotated": "Created {{date}}",
+    "age_one": "{{count}} day",
+    "age_other": "{{count}} days",
+    "values_one": "{{count}} secret",
+    "values_other": "{{count}} secrets"
   },
   "lastRun": {
     "title": "Last rotate all run",
@@ -74,11 +74,11 @@
     "typed": "ROTATE"
   },
   "result": {
-    "single_one": "Rotated the key for {{app}} and re-encrypted {{count}} secret",
-    "single_other": "Rotated the key for {{app}} and re-encrypted {{count}} secrets",
     "all": "Rotated {{rotated}} keys, {{skipped}} already current",
     "allFailed": "{{failed}} keys could not be rotated and were left unchanged: {{names}}",
-    "partial": "The run was cut short. Rotate all keys again to resume."
+    "partial": "The run was cut short. Rotate all keys again to resume.",
+    "single_one": "Rotated the key for {{app}} and re-encrypted {{count}} secret",
+    "single_other": "Rotated the key for {{app}} and re-encrypted {{count}} secrets"
   },
   "errors": {
     "load": "Could not load encryption key status",

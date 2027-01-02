@@ -1,57 +1,57 @@
 {
-  "title": "Antes de actualizar",
-  "loading": "Comprobando espacio en disco, copia de seguridad y tiempo de inactividad",
-  "loadError": "No se pudo comprobar esta actualización: {{message}}",
-  "loadErrorNext": "Recarga la página o inténtalo de nuevo en un minuto. No se cambió nada.",
-  "retry": "Reintentar",
+  "title": "Before you upgrade",
+  "loading": "Checking disk space, backup and downtime",
+  "loadError": "Could not check this upgrade: {{message}}",
+  "loadErrorNext": "Reload the page or try again in a minute. Nothing was changed.",
+  "retry": "Try again",
   "change": {
-    "label": "Qué cambia",
-    "fromTo": "{{from}} a {{to}}",
-    "migrations_one": "1 migración de base de datos",
-    "migrations_other": "{{count}} migraciones de base de datos",
-    "noMigrations": "Sin migraciones de base de datos",
-    "schema": "esquema {{from}} a {{to}}",
+    "label": "What changes",
+    "fromTo": "{{from}} to {{to}}",
+    "noMigrations": "No database migrations",
+    "schema": "schema {{from}} to {{to}}",
     "schemaNote": "({{schema}})",
-    "breaking_one": "1 cambio incompatible",
-    "breaking_other": "{{count}} cambios incompatibles",
-    "noBreaking": "Sin cambios incompatibles"
+    "noBreaking": "No breaking changes",
+    "migrations_one": "1 database migration",
+    "migrations_other": "{{count}} database migrations",
+    "breaking_one": "1 breaking change",
+    "breaking_other": "{{count}} breaking changes"
   },
   "checks": {
-    "label": "Comprobaciones",
-    "diskOk": "Disco OK: {{free}} libres, {{needed}} necesarios",
-    "diskShort": "Disco insuficiente: {{free}} libres, {{needed}} necesarios",
-    "diskUnknown": "No se pudo medir el espacio libre en disco",
-    "backupAt": "La copia se guarda en {{dir}}",
-    "backupSkipped": "Copia omitida, no habrá punto de restauración",
-    "backupNone": "No hay copia previa a la actualización configurada"
+    "label": "Checks",
+    "diskOk": "Disk OK: {{free}} free, {{needed}} needed",
+    "diskShort": "Disk short: {{free}} free, {{needed}} needed",
+    "diskUnknown": "Free disk space could not be measured",
+    "backupAt": "Backup goes to {{dir}}",
+    "backupSkipped": "Backup skipped, there will be no restore point",
+    "backupNone": "No pre-upgrade backup is configured"
   },
   "downtime": {
-    "label": "Tiempo de inactividad",
-    "estimate": "Unos {{seconds}} s sin servicio mientras el servidor se reinicia",
-    "restart": "Reinicio: {{behaviour}}"
+    "label": "Downtime",
+    "estimate": "About {{seconds}} s offline while the server restarts",
+    "restart": "Restart: {{behaviour}}"
   },
   "restore": {
-    "label": "Si algo sale mal, restaura con",
-    "after": "Guarda este comando. Devuelve la base de datos al estado anterior a la actualización.",
-    "copyLabel": "Comando de restauración"
+    "label": "If something goes wrong, restore with",
+    "after": "Keep this command. It restores the database to how it was before the upgrade.",
+    "copyLabel": "Restore command"
   },
   "blocked": {
-    "disk": "No hay suficiente espacio libre. Libera {{short}} o mueve el directorio de datos y recarga.",
-    "plan": "Esta actualización no puede empezar: {{reason}}",
-    "planUnknown": "El plan de actualización falló. Recarga la página o actualiza desde la línea de comandos.",
-    "notes": "Las notas de esta versión aún no están disponibles. Inténtalo en unos minutos."
+    "disk": "Not enough free disk. Free up {{short}} or move the data directory, then reload.",
+    "plan": "This upgrade cannot start: {{reason}}",
+    "planUnknown": "The upgrade plan failed. Reload the page, or run the upgrade from the command line.",
+    "notes": "Release notes for this version are not available yet. Try again shortly."
   },
   "skip": {
-    "toggle": "Mostrar opciones de copia de seguridad (1)",
-    "label": "Omitir la copia previa a la actualización",
-    "warning": "No se creará ningún punto de restauración. Si la actualización falla no podrás volver a los datos actuales.",
-    "hint": "La copia falló. Corrige la causa y reintenta, o omítela bajo tu responsabilidad."
+    "toggle": "Show backup options (1)",
+    "label": "Skip the pre-upgrade backup",
+    "warning": "No restore point will be created. If the upgrade fails you cannot return to the current data.",
+    "hint": "The backup failed. Fix the cause and try again, or skip it at your own risk."
   },
   "backupFailed": {
-    "title": "La copia previa falló, así que no se cambió nada",
-    "next": "Libera espacio en disco o comprueba que el directorio de copias es escribible y pulsa Actualizar de nuevo. También puedes omitir la copia en Avanzado."
+    "title": "The pre-upgrade backup failed, so nothing was changed",
+    "next": "Free up disk space or check that the backup directory is writable, then press Upgrade again. You can also skip the backup under Advanced."
   },
   "rollback": {
-    "unverified": "Aún sin verificar: {{name}}. Su integridad se comprueba al aplicar la restauración, y una copia dañada no reemplaza nada."
+    "unverified": "Not yet verified: {{name}}. Its integrity check runs when the restore is applied, and a damaged backup replaces nothing."
   }
 }

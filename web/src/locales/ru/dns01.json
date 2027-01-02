@@ -1,12 +1,12 @@
 {
-  "label": "Использовать DNS-проверку для каждого хоста",
-  "helper": "Для серверов за CGNAT или с закрытым портом 80. Нужен подключенный DNS-провайдер.",
-  "noProvider": "DNS-провайдер не подключен.",
-  "connectProvider": "Подключить",
-  "enableFailed": "Не удалось включить DNS-проверку",
-  "disableFailed": "Не удалось отключить DNS-проверку",
-  "saved": "DNS-проверка для каждого хоста включена",
-  "savedOff": "DNS-проверка для каждого хоста отключена",
-  "providerConnected": "Провайдер подключён",
-  "providerMissing": "Нет провайдера"
+  "label": "Use DNS challenge for every host",
+  "helper": "For servers behind CGNAT or with port 80 closed. Needs a connected DNS provider.",
+  "noProvider": "No DNS provider is connected.",
+  "connectProvider": "Connect one",
+  "enableFailed": "Could not enable DNS challenge",
+  "disableFailed": "Could not disable DNS challenge",
+  "saved": "DNS challenge for every host is on",
+  "savedOff": "DNS challenge for every host is off",
+  "providerConnected": "Provider connected",
+  "providerMissing": "No provider"
 }

@@ -1,0 +1,15 @@
+{
+  "action": {
+    "apply-pending": "Apply pending changes"
+  },
+  "banner": {
+    "action": "Apply all",
+    "needsWrite": "Applying them all needs write access. Use Apply on each app page.",
+    "title_zero": "{{count}} apps wait for a restart to use your changes.",
+    "title_one": "{{count}} app waits for a restart to use your changes.",
+    "title_two": "{{count}} apps wait for a restart to use your changes.",
+    "title_few": "{{count}} apps wait for a restart to use your changes.",
+    "title_many": "{{count}} apps wait for a restart to use your changes.",
+    "title_other": "{{count}} apps wait for a restart to use your changes."
+  }
+}

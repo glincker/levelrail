@@ -1,28 +1,27 @@
 {
-  "cardTitle_one": "{{count}} installation SSH",
-  "cardTitle_other": "{{count}} installations SSH",
-  "cardTitle_many": "{{count}} installations SSH",
-  "cardDescription": "Serveurs en cours de configuration par SSH et installations échouées.",
+  "cardDescription": "Servers being set up over SSH, and installs that failed.",
   "status": {
-    "connecting": "Connexion",
-    "detecting": "Vérification du serveur",
-    "installing": "Installation",
-    "enrolling": "En attente de rattachement",
-    "failed": "Échec"
+    "connecting": "Connecting",
+    "detecting": "Checking the server",
+    "installing": "Installing",
+    "enrolling": "Waiting to join",
+    "failed": "Failed"
   },
-  "reason": "Raison : {{reason}}",
-  "log": "Journal d'installation",
-  "tryAgain": "Réessayer",
-  "dismiss": "Ignorer",
-  "remove": "Supprimer",
-  "loadError": "Impossible de charger les installations SSH : {{message}}",
+  "reason": "Reason: {{reason}}",
+  "log": "Install log",
+  "tryAgain": "Try again",
+  "dismiss": "Dismiss",
+  "remove": "Remove",
+  "loadError": "Could not load SSH installs: {{message}}",
   "hostKey": {
-    "title": "La clé d'hôte du serveur a changé",
-    "body": "Le serveur a présenté une clé différente de celle enregistrée. Vérifiez la nouvelle empreinte sur le serveur avant de l'accepter.",
-    "pinned": "Enregistrée",
-    "offered": "Présentée",
-    "confirm": "J'ai vérifié la nouvelle empreinte",
-    "accept": "Accepter la nouvelle clé",
-    "stepUp": "Confirmez votre identité pour accepter la nouvelle clé d'hôte."
-  }
+    "title": "The server host key changed",
+    "body": "The server offered a different key than the one saved. Check the new fingerprint on the server before you accept it.",
+    "pinned": "Saved",
+    "offered": "Offered",
+    "confirm": "I verified the new fingerprint",
+    "accept": "Accept new key",
+    "stepUp": "Confirm your identity to accept the new host key."
+  },
+  "cardTitle_one": "{{count}} SSH install",
+  "cardTitle_other": "{{count}} SSH installs"
 }

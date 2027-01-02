@@ -1,6 +1,5 @@
 {
-  "servers_one": "サーバー {{count}} 台",
-  "servers_other": "サーバー {{count}} 台",
-  "cost": "{{month}}: {{amount}}",
-  "cloud": "{{cloud}} で稼働"
+  "cost": "{{amount}} in {{month}}",
+  "cloud": "Runs on {{cloud}}",
+  "servers_other": "{{count}} servers"
 }

@@ -1,18 +1,18 @@
 {
-  "failed": "未通过的检查：{{total}}",
-  "noFailures": "没有未通过的检查",
-  "checkAgain": "重新检查",
-  "copyFixes": "复制全部修复命令",
-  "doneSummary": "预检：通过 {{pass}} 项，警告 {{warn}} 项，失败 {{fail}} 项",
-  "fixProblems": "修复问题",
-  "moveHere": "将应用迁移到这里",
+  "failed": "Failed checks: {{total}}",
+  "noFailures": "No failed checks",
+  "checkAgain": "Check again",
+  "copyFixes": "Copy all fix commands",
+  "doneSummary": "Preflight: {{pass}} passed, {{warn}} warnings, {{fail}} failed",
+  "fixProblems": "Fix problems",
+  "moveHere": "Move an app here",
   "ssh": {
-    "sudo": "请以 root 连接，或为该用户开启免密 sudo。",
-    "unreachable": "请检查地址、SSH 端口以及中间的防火墙。",
-    "hostKey": "请重新运行检查，并确认服务器当前显示的指纹。",
-    "auth": "请检查用户名，以及服务器是否接受该密钥或密码。",
-    "docker": "请在服务器上安装 Docker，或允许其访问 get.docker.com。",
-    "other": "请解决下面的错误后重试。",
-    "retry": "重试"
+    "sudo": "Connect as root, or give this user passwordless sudo.",
+    "unreachable": "Check the address, the SSH port and any firewall in between.",
+    "hostKey": "Run the check again and confirm the fingerprint the server shows now.",
+    "auth": "Check the user name and that the key or password is accepted by the server.",
+    "docker": "Install Docker on the server, or allow it to reach get.docker.com.",
+    "other": "Fix the error below, then try again.",
+    "retry": "Try again"
   }
 }

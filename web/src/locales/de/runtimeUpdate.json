@@ -1,17 +1,17 @@
 {
-  "title": "Docker-Engine-Update",
-  "subtitle": "Nur die Container-Laufzeit wird aktualisiert, nach einer Datenbanksicherung.",
-  "check": "Prüfen",
-  "checking": "Wird geprüft...",
-  "current": "Die Container-Laufzeit ist aktuell.",
-  "confirm": "Zur Bestätigung docker eingeben",
-  "start": "Sichern und aktualisieren",
-  "close": "Schließen",
-  "started": "Update gestartet. Verfolge es in den Patchläufen.",
-  "backingUp": "Datenbanken werden gesichert...",
+  "title": "Docker Engine update",
+  "subtitle": "Only the container runtime is updated, after a database backup.",
+  "check": "Check",
+  "checking": "Checking...",
+  "current": "The container runtime is up to date.",
+  "confirm": "Type docker to confirm",
+  "start": "Back up and update",
+  "close": "Close",
+  "started": "Update started. Follow it in the patch runs.",
+  "backingUp": "Backing up databases...",
   "status": {
     "ok": "OK",
-    "warn": "Warnung",
-    "block": "Blockiert"
+    "warn": "Warning",
+    "block": "Blocked"
   }
 }

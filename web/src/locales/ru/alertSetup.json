@@ -1,214 +1,214 @@
 {
   "template": {
-    "rules": "Правила этого шаблона",
-    "exists": "Уже есть",
-    "listFailed": "Не удалось получить список правил этого шаблона.",
-    "label": "Шаблон оповещений",
-    "profile": "Тип приложения",
-    "web": "Веб-приложение",
-    "worker": "Воркер",
-    "database": "База данных",
-    "webHint": "Цикл падений, доля ответов 5xx, медленные ответы, CPU и SLO доступности 99,9%.",
-    "workerHint": "Цикл падений и CPU.",
-    "databaseHint": "Цикл падений и CPU.",
-    "apply": "Добавить рекомендуемые правила",
-    "applying": "Добавление...",
-    "created": "Добавлено правил оповещений: {{count}}",
-    "createdSkipped": "Добавлено правил оповещений: {{count}}, уже существовало: {{skipped}}",
-    "allExist": "Все рекомендуемые правила уже существуют",
-    "failed": "Не удалось добавить рекомендуемые правила",
-    "noChannel": "Ни один канал уведомлений не подключен, поэтому эти правила будут видны только в истории оповещений, пока вы его не подключите."
+    "rules": "Rules in this template",
+    "exists": "Already exists",
+    "listFailed": "Could not list the rules in this template.",
+    "label": "Alert template",
+    "profile": "App type",
+    "web": "Web app",
+    "worker": "Worker",
+    "database": "Database",
+    "webHint": "Crash loop, 5xx rate, slow responses, CPU and a 99.9% availability SLO.",
+    "workerHint": "Crash loop and CPU.",
+    "databaseHint": "Crash loop and CPU.",
+    "apply": "Add recommended rules",
+    "applying": "Adding...",
+    "created": "Added {{count}} alert rules",
+    "createdSkipped": "Added {{count}} alert rules, {{skipped}} already existed",
+    "allExist": "All recommended rules already exist",
+    "failed": "Could not add the recommended rules",
+    "noChannel": "No notification channel is connected, so these rules only show in alert history until you attach one."
   },
   "quiet": {
-    "title": "Тихие часы",
-    "description": "Задерживать оповещения уровня warning и info в течение ежедневного окна и отправлять их по его окончании, если они все еще активны. Критические оповещения приходят всегда.",
-    "enabled": "Задерживать некритические оповещения",
-    "start": "С",
-    "end": "До",
-    "timezone": "Часовой пояс",
-    "save": "Сохранить тихие часы",
-    "saving": "Сохранение...",
-    "saved": "Тихие часы сохранены",
-    "clear": "Удалить",
-    "cleared": "Тихие часы удалены",
-    "loadError": "Не удалось загрузить тихие часы.",
-    "saveError": "Не удалось сохранить тихие часы"
+    "title": "Quiet hours",
+    "description": "Hold warning and info alerts during a daily window and send them when it ends if they are still firing. Critical alerts always notify.",
+    "enabled": "Hold non-critical alerts",
+    "start": "From",
+    "end": "Until",
+    "timezone": "Time zone",
+    "save": "Save quiet hours",
+    "saving": "Saving...",
+    "saved": "Quiet hours saved",
+    "clear": "Remove",
+    "cleared": "Quiet hours removed",
+    "loadError": "Could not load quiet hours.",
+    "saveError": "Could not save quiet hours"
   },
   "rules": {
-    "notConfigured": "Не настроено",
-    "generic": "общее",
-    "colName": "Название",
-    "disabled": "Отключено",
-    "autoDisabled": "Отключено Levelrail",
-    "colState": "Состояние",
-    "stateFiring": "Сработало",
-    "statePending": "Ожидание",
+    "notConfigured": "Not configured",
+    "generic": "generic",
+    "colName": "Name",
+    "disabled": "Disabled",
+    "autoDisabled": "Turned off by Levelrail",
+    "colState": "State",
+    "stateFiring": "Firing",
+    "statePending": "Pending",
     "stateOk": "OK",
-    "countFiring": "Сработало: {{count}}",
-    "countPending": "Ожидают: {{count}}",
-    "countOk": "OK: {{count}}",
-    "silenced": "Заглушено",
-    "silencedTip": "Уведомления заглушены",
-    "silencedUntil": "Заглушено до {{date}}",
-    "endSilence": "Снять заглушку",
-    "endSilenceAria": "Снять заглушку с {{name}}",
-    "silenceEnded": "Заглушка для «{{name}}» снята.",
-    "colLastFired": "Последнее срабатывание",
-    "viewLogs": "Открыть логи",
-    "sendTest": "Отправить тест",
-    "sendTestAria": "Отправить тестовое уведомление для {{name}}",
-    "testDelivered": "Тест отправлен для \"{{name}}\".",
-    "testNoChannel": "У \"{{name}}\" нет канала уведомлений.",
-    "testFailed": "Тест не удался: {{reason}}",
-    "testTargets": "Доставлено в {{delivered}} из {{total}} каналов.",
-    "testMissed": "Не доставлено: {{names}}",
-    "colKind": "Тип",
-    "colCondition": "Условие",
-    "colLastEvaluated": "Последняя проверка",
-    "never": "Никогда",
-    "colLastValue": "Последнее значение",
-    "colNotify": "Уведомлять",
-    "title": "Правила оповещений",
-    "description": "Правила по порогам, циклам падений, сроку действия сертификатов, сбоям задач по расписанию, состоянию доменов и отсутствию резервных копий, на основе метрик, перезапусков, задач, доменов и расписаний резервного копирования этого приложения. Уведомляет через вебхук, Slack или Discord при переходе в состояние «сработало» или «решено».",
-    "emptyTitle": "Правил оповещений пока нет",
-    "emptyDescription": "Получайте уведомление в тот момент, когда метрика пересекает порог или контейнер уходит в цикл падений, через вебхук, Slack или Discord.",
-    "noChannel": "Нет канала",
-    "addChannel": "Добавить канал",
-    "duplicate": "Дублировать",
-    "duplicateAria": "Дублировать правило {{name}}",
-    "duplicateName": "{{name}} (копия)",
-    "duplicateWebhookLost": "Это правило отправляет на вебхук, сохранённый в самом правиле. Секретный URL не копируется: выберите канал ниже."
+    "countFiring": "{{count}} firing",
+    "countPending": "{{count}} pending",
+    "countOk": "{{count}} ok",
+    "silenced": "Silenced",
+    "silencedTip": "Notifications are silenced",
+    "silencedUntil": "Silenced until {{date}}",
+    "endSilence": "End silence",
+    "endSilenceAria": "End the silence on {{name}}",
+    "silenceEnded": "Silence ended for \"{{name}}\".",
+    "colLastFired": "Last fired",
+    "viewLogs": "View logs",
+    "sendTest": "Send test",
+    "sendTestAria": "Send a test notification for {{name}}",
+    "testDelivered": "Test sent for \"{{name}}\".",
+    "testNoChannel": "\"{{name}}\" has no notification channel.",
+    "testFailed": "Test failed: {{reason}}",
+    "testTargets": "Reached {{delivered}} of {{total}} channels.",
+    "testMissed": "Not reached: {{names}}",
+    "colKind": "Kind",
+    "colCondition": "Condition",
+    "colLastEvaluated": "Last evaluated",
+    "never": "Never",
+    "colLastValue": "Last value",
+    "colNotify": "Notify",
+    "title": "Alert rules",
+    "description": "Threshold, crashloop, certificate expiry, scheduled task failure, domain health, and missing backup rules over this app's metrics, restarts, jobs, domains, and backup schedules. Notifies via webhook, Slack, or Discord on a firing/resolved transition.",
+    "emptyTitle": "No alert rules yet",
+    "emptyDescription": "Get notified the moment a metric crosses a threshold or a container starts crashlooping, via webhook, Slack, or Discord.",
+    "noChannel": "No channel",
+    "addChannel": "Add channel",
+    "duplicate": "Duplicate",
+    "duplicateAria": "Duplicate the rule {{name}}",
+    "duplicateName": "{{name}} (copy)",
+    "duplicateWebhookLost": "This rule sends to a webhook saved on the rule itself. The secret URL is not copied: pick a channel below."
   },
   "slo": {
-    "title": "Отслеживать SLO доступности {{target}}%",
-    "detail": "Это приложение обслуживает трафик, но у него нет оповещения по SLO. Цель {{target}}% поднимет тревогу, когда 30-дневный бюджет ошибок расходуется быстро, и создаст оповещение уровня тикета, когда медленно.",
-    "noChannel": "Ни один канал уведомлений пока не подключен, поэтому правило будет видно только в истории оповещений, пока вы его не подключите.",
-    "create": "Создать правило SLO",
-    "ruleName": "SLO доступности {{target}}%",
-    "created": "Правило оповещения SLO создано.",
-    "createFailed": "Не удалось создать правило SLO."
+    "title": "Track a {{target}}% availability SLO",
+    "detail": "This app is serving traffic and has no SLO alert. A {{target}}% target pages you when the 30 day error budget burns fast and opens a ticket-level alert when it burns slowly.",
+    "noChannel": "No notification channel is connected yet, so the rule will only show in alert history until you attach one.",
+    "create": "Create SLO rule",
+    "ruleName": "{{target}}% availability SLO",
+    "created": "SLO alert rule created.",
+    "createFailed": "Could not create the SLO rule."
   },
   "trafficKinds": {
     "kind": {
       "domain_traffic_drop": {
-        "label": "Падение трафика домена",
-        "help": "Срабатывает, когда число запросов в окне падает ниже заданной доли от того же окна вчера. Молчит, пока вчера не набралось достаточно трафика для сравнения."
+        "label": "Domain traffic drop",
+        "help": "Fires when requests in the window fall below a share of the same window yesterday. It stays quiet until there is enough traffic yesterday to compare against."
       },
       "parked_domain_cert_expiry": {
-        "label": "Истечение сертификата припаркованного домена",
-        "help": "Срабатывает, когда у припаркованного домена остается меньше дней действия сертификата, чем задано. Охватывает все припаркованные домены платформы."
+        "label": "Parked domain certificate expiry",
+        "help": "Fires when a parked domain has fewer days of certificate left than the limit. Covers every parked domain on the platform."
       },
       "domain_registration_expiry": {
-        "label": "Истечение регистрации домена",
-        "help": "Срабатывает, когда до даты окончания регистрации домена у регистратора остается меньше заданного срока. Дата берется из публичных данных реестра. Охватывает все домены платформы."
+        "label": "Domain registration expiry",
+        "help": "Fires when a domain you serve is within the limit of its registrar expiration date, read from public registry data. Covers every domain on the platform."
       }
     },
-    "scopeLabel": "Домен",
-    "scopeApp": "Приложение: {{app}}",
-    "scopeAll": "Все домены этого приложения",
-    "scopeHelp": "Следить за всеми доменами этого приложения или только за одним.",
-    "windowLabel": "Окно",
-    "windowHelp": "Длина отрезка, который сравнивается с таким же отрезком вчера. От 0 до 24 ч.",
-    "percentLabel": "Падение ниже процента от вчерашнего",
-    "percentHelp": "Срабатывает, когда трафик ниже этого процента от вчерашнего. 50 означает половину.",
-    "minRequestsLabel": "Минимум запросов вчера",
-    "minRequestsHelp": "Пропускать проверку, если вчера запросов было меньше, чтобы малотрафиковые домены не вызывали оповещений.",
-    "daysLabel": "Осталось дней",
-    "daysHelp": "Срабатывает, когда до истечения сертификата припаркованного домена остается меньше дней, чем здесь указано."
+    "scopeLabel": "Domain",
+    "scopeApp": "App: {{app}}",
+    "scopeAll": "All domains of this app",
+    "scopeHelp": "Watch every domain of this app, or just one.",
+    "windowLabel": "Window",
+    "windowHelp": "How long a stretch to compare with the same stretch yesterday. 0 to 24h.",
+    "percentLabel": "Drop below percent of yesterday",
+    "percentHelp": "Fires when traffic is below this percent of yesterday. 50 means half.",
+    "minRequestsLabel": "Minimum requests yesterday",
+    "minRequestsHelp": "Skip the check when yesterday had fewer requests than this, so quiet domains do not alert.",
+    "daysLabel": "Days left",
+    "daysHelp": "Fires when fewer days than this are left."
   },
   "emailQuick": {
-    "label": "Ваш адрес электронной почты",
+    "label": "Your email address",
     "placeholder": "you@example.com",
-    "hint": "Один адрес получает оповещения, когда что-то не работает, резервная копия не создалась или заканчивается место на диске.",
-    "submit": "Сообщать о проблемах на почту",
-    "submitting": "Настройка...",
-    "invalid": "Введите корректный адрес почты",
-    "channelName": "Почта владельца",
-    "done": "Оповещения по почте включены",
-    "failed": "Не удалось настроить оповещения по почте"
+    "hint": "One address gets alerts when something is down, a backup fails or disk space runs low.",
+    "submit": "Email me about problems",
+    "submitting": "Setting up...",
+    "invalid": "Enter a valid email address",
+    "channelName": "Owner email",
+    "done": "Email alerts are on",
+    "failed": "Could not set up email alerts"
   },
   "preview": {
-    "title": "{{label}} за последние 24 часа",
-    "threshold": "Порог {{value}}",
-    "crossed": "Точек выше порога: {{count}} из {{total}}"
+    "title": "{{label}} in the last 24 hours",
+    "threshold": "Threshold {{value}}",
+    "crossed": "{{count}} of {{total}} points crossed the threshold"
   },
   "incidentTimeline": {
-    "title": "Хронология инцидента",
-    "window": "Временной интервал",
-    "loading": "Загрузка",
-    "empty": "За этот интервал ничего не записано.",
-    "widen": "Показать за {{window}}",
-    "probable": "Вероятная причина (первый сбой):",
-    "viewDeploys": "Открыть развёртывания",
-    "openDiagnosis": "Открыть диагностику"
+    "title": "Incident timeline",
+    "window": "Time window",
+    "loading": "Loading",
+    "empty": "Nothing recorded in this window.",
+    "widen": "Look back {{window}}",
+    "probable": "Probable cause (first failure):",
+    "viewDeploys": "View deploys",
+    "openDiagnosis": "Open diagnosis"
   },
   "presets": {
-    "label": "Частые правила",
-    "custom": "Свое",
-    "customCaption": "Выберите тип и все поля сами",
-    "advanced": "Дополнительно",
+    "label": "Common rules",
+    "custom": "Custom",
+    "customCaption": "Pick the kind and every field yourself",
+    "advanced": "Advanced",
     "items": {
       "crashloop": {
-        "label": "Цикл сбоев",
-        "caption": "3 перезапуска за 5 минут"
+        "label": "Crash loop",
+        "caption": "3 restarts in 5 minutes"
       },
       "high_cpu": {
-        "label": "Высокая загрузка CPU",
-        "caption": "Выше 80% в течение 5 минут"
+        "label": "High CPU",
+        "caption": "Above 80% for 5 minutes"
       },
       "db_size": {
-        "label": "Размер базы данных",
-        "caption": "База данных превышает 10 ГиБ"
+        "label": "Database size",
+        "caption": "A database grows past 10 GiB"
       },
       "oom_killed": {
-        "label": "Нехватка памяти",
-        "caption": "Контейнер остановлен из-за памяти"
+        "label": "Out of memory",
+        "caption": "A container is killed for memory"
       },
       "deploy_failed": {
-        "label": "Сбой деплоя",
-        "caption": "Деплой завершился ошибкой"
+        "label": "Failed deploy",
+        "caption": "A deploy ends in failure"
       },
       "node_disk_space": {
-        "label": "Диск почти заполнен",
-        "caption": "На узле мало места на диске"
+        "label": "Disk almost full",
+        "caption": "A node runs low on disk"
       },
       "replica_lag": {
-        "label": "Отставание копии",
-        "caption": "Копия для чтения отстает"
+        "label": "Copy lag",
+        "caption": "A read copy falls behind"
       },
       "backup_duration": {
-        "label": "Медленное копирование",
-        "caption": "Резервное копирование идет намного дольше обычного"
+        "label": "Slow backup",
+        "caption": "A backup takes far longer than usual"
       }
     },
-    "description": "Начните с типового правила или выберите «Свое», чтобы задать любой из девяти видов. Любое правило уведомляет одинаково при срабатывании."
+    "description": "Start from a common rule, or pick Custom to choose any of the nine kinds. Every rule notifies the same way once it fires."
   },
   "held": {
-    "label": "Отложено",
+    "label": "Held",
     "reason": {
-      "quietHours": "Не отправлено: у канала сейчас тихие часы.",
-      "rateLimit": "Не отправлено: канал достиг лимита отправки.",
-      "other": "Не отправлено намеренно. Это не сбой канала."
+      "quietHours": "Not sent: the channel is in quiet hours.",
+      "rateLimit": "Not sent: the channel reached its rate limit.",
+      "other": "Not sent on purpose. The channel did not fail."
     }
   },
   "copy": {
-    "button": "Копировать в приложения",
-    "title": "Копирование правил оповещений в другие приложения",
-    "description": "Правила с тем же именем и типом остаются без изменений.",
-    "filter": "Фильтр приложений",
-    "noApps": "Нет других приложений для копирования.",
-    "preview": "Предпросмотр",
-    "apply": "Копировать правила",
-    "close": "Закрыть",
-    "willAdd": "Будет добавлено: {{names}}",
-    "added": "Добавлено: {{names}}",
-    "skipped": "Пропущено {{name}}: {{reason}}",
-    "nothing": "Добавлять нечего.",
-    "failed": "Не удалось скопировать правила оповещений."
+    "button": "Copy to apps",
+    "title": "Copy alert rules to other apps",
+    "description": "Rules with the same name and kind are left as they are.",
+    "filter": "Filter apps",
+    "noApps": "No other apps to copy to.",
+    "preview": "Preview",
+    "apply": "Copy rules",
+    "close": "Close",
+    "willAdd": "Will add: {{names}}",
+    "added": "Added: {{names}}",
+    "skipped": "Skipped {{name}}: {{reason}}",
+    "nothing": "Nothing to add.",
+    "failed": "Could not copy the alert rules."
   },
   "digestPreview": {
-    "open": "Предпросмотр еженедельной сводки",
-    "title": "Предпросмотр еженедельной сводки",
-    "notSent": "Ничего не отправляется."
+    "open": "Preview the weekly digest",
+    "title": "Weekly digest preview",
+    "notSent": "Nothing is sent."
   }
 }

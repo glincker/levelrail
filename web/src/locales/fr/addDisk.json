@@ -1,12 +1,12 @@
 {
-  "title": "Nouveaux disques",
-  "add": "Ajouter",
+  "title": "New disks",
+  "add": "Add disk",
   "dialog": {
-    "title": "Ajouter le disque {{disk}}",
-    "warning": "Tout le contenu de ce disque sera effacé.",
-    "confirm": "Saisissez {{disk}} pour confirmer",
-    "apply": "Formater et monter",
-    "close": "Fermer",
-    "done": "Monté sur {{path}}. Utilisable pour les volumes, sauvegardes ou cache."
+    "title": "Add disk {{disk}}",
+    "warning": "Everything on this disk will be erased.",
+    "confirm": "Type {{disk}} to confirm",
+    "apply": "Format and mount",
+    "close": "Close",
+    "done": "Mounted at {{path}}. Use it for volumes, backups or cache."
   }
 }

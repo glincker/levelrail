@@ -1,11 +1,10 @@
 {
-  "title": "Erreurs du noyau",
+  "title": "Kernel faults",
   "kind": {
-    "oom_kill": "Arrêt par manque de mémoire",
-    "disk_error": "Erreur disque",
-    "read_only_remount": "Système de fichiers en lecture seule"
+    "oom_kill": "Out of memory kill",
+    "disk_error": "Disk error",
+    "read_only_remount": "Filesystem turned read-only"
   },
-  "seen_one": "Vu {{count}} fois",
-  "seen_other": "Vu {{count}} fois",
-  "seen_many": "Vu {{count}} fois"
+  "seen_one": "Seen {{count}} time",
+  "seen_other": "Seen {{count}} times"
 }

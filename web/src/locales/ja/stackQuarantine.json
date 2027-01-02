@@ -1,12 +1,12 @@
 {
-  "title": "隔離中のクラウドステート",
-  "intro": "これらのクラウドアカウントは、確認されるまでこのスタックでブロックされます。",
-  "since": "{{when}} から",
-  "release": "解除",
-  "confirmTitle": "{{account}} の隔離を解除しますか?",
-  "confirmBody": "先にクラウドアカウントを確認してください。確認のためスタック名 {{name}} を入力してください。",
-  "confirmLabel": "スタック名",
-  "cancel": "キャンセル",
-  "released": "隔離を解除しました",
-  "failed": "隔離を解除できませんでした"
+  "title": "Quarantined cloud state",
+  "intro": "These cloud accounts are blocked for this stack until someone checks them.",
+  "since": "Since {{when}}",
+  "release": "Release",
+  "confirmTitle": "Release the quarantine on {{account}}?",
+  "confirmBody": "Check the cloud account first. Type the stack name {{name}} to confirm.",
+  "confirmLabel": "Stack name",
+  "cancel": "Cancel",
+  "released": "Quarantine released",
+  "failed": "Could not release the quarantine"
 }

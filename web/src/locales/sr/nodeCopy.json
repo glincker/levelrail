@@ -1,0 +1,42 @@
+{
+  "menu": "Copy settings from a server",
+  "title": "Copy settings to {{name}}",
+  "subtitle": "Labels, alert thresholds and reserved room. Nothing that exists only on this server is removed.",
+  "source": "Copy from",
+  "pick": "Choose a server",
+  "noOthers": "There is no other server to copy from.",
+  "includeTaints": "Copy taints too",
+  "changes": "Changes",
+  "same": "These servers already match.",
+  "none": "not set",
+  "default": "default",
+  "noValue": "no value",
+  "change": "{{before}} to {{after}}",
+  "reservation": "{{cpu}} CPU, {{memory}}",
+  "section": {
+    "labels": "Label",
+    "thresholds": "Threshold",
+    "reservations": "Reserved",
+    "taints": "Taint"
+  },
+  "threshold": {
+    "cpu_percent": "CPU",
+    "memory_percent": "Memory",
+    "disk_percent": "Disk"
+  },
+  "skip": {
+    "machine": "Left out: describes one server",
+    "autoscale": "Left out: lets an idle server be destroyed",
+    "pool": "Left out: this server ran untrusted pipelines",
+    "noExecute": "Left out: could move running apps. Add it in Taints."
+  },
+  "cancel": "Cancel",
+  "copying": "Copying...",
+  "failed": "{{section}} was not saved: {{message}}",
+  "apply_one": "Copy {{count}} setting",
+  "apply_few": "Copy {{count}} settings",
+  "apply_other": "Copy {{count}} settings",
+  "done_one": "Copied {{count}} setting to {{name}}",
+  "done_few": "Copied {{count}} settings to {{name}}",
+  "done_other": "Copied {{count}} settings to {{name}}"
+}

@@ -1,178 +1,178 @@
 {
   "confirmRemove": {
-    "title": "¿Quitar este límite de gasto?",
-    "description": "Sus alertas se detienen y ya no bloquea despliegues."
+    "title": "Remove this spend cap?",
+    "description": "Its alerts stop, and it no longer blocks deploys."
   },
-  "title": "Presupuesto",
-  "description": "Limita el egreso y el costo mensuales de esta aplicación. Recibes alertas conforme sube el uso, y la aplicación puede limitarse o pausarse cuando se alcanza el tope. Los contadores se reinician el primer día de cada mes (UTC).",
-  "loading": "Cargando presupuesto",
-  "loadError": "No se pudo cargar el presupuesto de esta aplicación.",
-  "retry": "Intentar de nuevo",
+  "title": "Budget",
+  "description": "Cap this app's monthly egress and cost. You are alerted as usage climbs, and the app can be throttled or paused when the limit is reached. Counters reset on the first of each month (UTC).",
+  "loading": "Loading budget",
+  "loadError": "Could not load this app's budget.",
+  "retry": "Try again",
   "empty": {
-    "title": "No hay un presupuesto definido",
-    "body": "Sin un presupuesto, un tráfico elevado puede disparar el egreso y el costo sin aviso. Define un límite para recibir alertas al 50, 80 y 100 por ciento.",
-    "action": "Definir un presupuesto"
+    "title": "No budget set",
+    "body": "Without a budget, heavy traffic can run up egress and cost with no warning. Set a limit to get alerts at 50, 80 and 100 percent.",
+    "action": "Set a budget"
   },
   "status": {
-    "resets": "Se reinicia el {{date}}",
-    "month": "Mes {{period}}"
+    "resets": "Resets {{date}}",
+    "month": "Month {{period}}"
   },
   "reason": {
-    "WithinBudget": "Dentro del presupuesto",
-    "ThresholdReached": "Nivel de alerta alcanzado",
-    "LimitReachedAlertOnly": "Límite alcanzado, solo alerta",
-    "Throttled": "Limitada",
-    "Paused": "Pausada",
-    "EnforcementPending": "Aplicando",
-    "DeploysBlocked": "Despliegues nuevos bloqueados"
+    "WithinBudget": "Within budget",
+    "ThresholdReached": "Alert level reached",
+    "LimitReachedAlertOnly": "Limit reached, alert only",
+    "Throttled": "Throttled",
+    "Paused": "Paused",
+    "EnforcementPending": "Applying",
+    "DeploysBlocked": "New deploys blocked"
   },
   "usage": {
-    "egress": "Egreso",
-    "cost": "Costo",
-    "ofLimit": "{{used}} de {{limit}}",
-    "costOfLimit": "{{used}} de {{limit}}",
-    "notPriced": "No hay precios configurados, así que el costo marca cero y su tope no puede activarse. Define los precios en la página de Uso y costo."
+    "egress": "Egress",
+    "cost": "Cost",
+    "ofLimit": "{{used}} of {{limit}}",
+    "costOfLimit": "{{used}} of {{limit}}",
+    "notPriced": "No prices are configured, so cost reads zero and its ceiling cannot fire. Set prices on the Usage and cost page."
   },
   "summary": {
-    "alerts": "Alertas al {{levels}}",
+    "alerts": "Alerts at {{levels}}",
     "action": {
-      "none": "Al 100 por ciento: solo alerta, la aplicación sigue atendiendo",
-      "throttle": "Al 100 por ciento: cada cliente se limita a {{rps}} solicitudes por segundo",
-      "pause": "Al 100 por ciento: la aplicación se pausa con una respuesta de mantenimiento"
+      "none": "At 100 percent: alert only, the app keeps serving",
+      "throttle": "At 100 percent: each client is limited to {{rps}} requests per second",
+      "pause": "At 100 percent: the app is paused with a maintenance response"
     },
     "guard": {
-      "alert": "Este presupuesto nunca bloquea los despliegues",
-      "block_deploys": "Al 100 por ciento: los despliegues nuevos se rechazan hasta el mes siguiente, un límite mayor o una excepción de root"
+      "alert": "Deploys are never blocked by this budget",
+      "block_deploys": "At 100 percent: new deploys are refused until next month, a higher limit or a root override"
     }
   },
   "actions": {
-    "edit": "Editar presupuesto",
-    "remove": "Quitar presupuesto",
-    "preview": "Previsualizar una pausa"
+    "edit": "Edit budget",
+    "remove": "Remove budget",
+    "preview": "Preview a pause"
   },
   "form": {
-    "egress": "Límite mensual de egreso (GiB)",
-    "egressHelp": "Bytes de respuesta HTTP servidos por el ingress. Déjalo vacío para no limitar el egreso.",
-    "cost": "Tope mensual de costo",
-    "costHelp": "Usa los precios de la página de Uso y costo. Déjalo vacío para no poner tope de costo.",
-    "thresholds": "Niveles de alerta (porcentaje)",
-    "thresholdsHelp": "Separados por comas, de 1 a 100. Predeterminado: 50, 80, 100.",
-    "action": "Cuando se alcanza el límite",
-    "actionNone": "Solo alerta",
-    "actionNoneHelp": "La aplicación sigue atendiendo.",
-    "actionThrottle": "Limitar",
-    "actionThrottleHelp": "Limita a cada cliente a un número de solicitudes por segundo. Esto frena a los clientes más activos, pero no es un tope de ancho de banda.",
-    "actionPause": "Pausar",
-    "actionPauseHelp": "Responde con una página de mantenimiento hasta el mes siguiente o hasta que subas el límite.",
-    "rps": "Solicitudes por segundo por cliente",
-    "save": "Guardar presupuesto",
-    "saving": "Guardando",
-    "cancel": "Cancelar",
-    "needLimit": "Define un límite de egreso, un tope de costo, o ambos.",
-    "badNumber": "Escribe un número igual o mayor que cero.",
-    "badThresholds": "Usa porcentajes enteros de 1 a 100, separados por comas."
+    "egress": "Monthly egress limit (GiB)",
+    "egressHelp": "HTTP response bytes served by ingress. Leave empty for no egress limit.",
+    "cost": "Monthly cost ceiling",
+    "costHelp": "Uses the prices on the Usage and cost page. Leave empty for no cost ceiling.",
+    "thresholds": "Alert levels (percent)",
+    "thresholdsHelp": "Comma separated, 1 to 100. Default 50, 80, 100.",
+    "action": "When the limit is reached",
+    "actionNone": "Alert only",
+    "actionNoneHelp": "The app keeps serving.",
+    "actionThrottle": "Throttle",
+    "actionThrottleHelp": "Limit each client to a number of requests per second. This slows heavy callers but is not a bandwidth cap.",
+    "actionPause": "Pause",
+    "actionPauseHelp": "Serve a maintenance response until next month or until you raise the limit.",
+    "rps": "Requests per second per client",
+    "save": "Save budget",
+    "saving": "Saving",
+    "cancel": "Cancel",
+    "needLimit": "Set an egress limit, a cost ceiling, or both.",
+    "badNumber": "Enter a number of zero or more.",
+    "badThresholds": "Use whole percents from 1 to 100, separated by commas."
   },
   "remove": {
-    "title": "¿Quitar este presupuesto?",
-    "description": "La aplicación dejará de tener límites y alertas.",
+    "title": "Remove this budget?",
+    "description": "The app is no longer limited or alerted on.",
     "consequences": {
-      "lift": "Se levanta cualquier limitación o pausa vigente.",
-      "history": "Se conserva el historial de lo ocurrido."
+      "lift": "Any throttle or pause in force is lifted.",
+      "history": "The history of what happened is kept."
     },
-    "confirm": "Quitar presupuesto",
-    "pending": "Quitando"
+    "confirm": "Remove budget",
+    "pending": "Removing"
   },
   "history": {
-    "title": "Historial",
-    "empty": "Aún no ha pasado nada. Aquí se listan las alertas, limitaciones, pausas y reinicios mensuales.",
-    "loadError": "No se pudo cargar el historial.",
+    "title": "History",
+    "empty": "Nothing has happened yet. Alerts, throttles, pauses and monthly resets are listed here.",
+    "loadError": "Could not load the history.",
     "kind": {
-      "threshold": "Nivel de alerta alcanzado",
-      "enforced": "Acción aplicada",
-      "released": "Acción levantada",
-      "rollover": "Reinicio del mes",
-      "configured": "Presupuesto modificado",
-      "cleared": "Presupuesto quitado"
+      "threshold": "Alert level reached",
+      "enforced": "Action applied",
+      "released": "Action lifted",
+      "rollover": "Month reset",
+      "configured": "Budget changed",
+      "cleared": "Budget removed"
     }
   },
   "toast": {
-    "saved": "Presupuesto guardado",
-    "removed": "Presupuesto quitado",
-    "errorTitle": "Falló la solicitud del presupuesto",
-    "overridden": "Despliegues permitidos por un tiempo corto"
+    "saved": "Budget saved",
+    "removed": "Budget removed",
+    "errorTitle": "Budget request failed",
+    "overridden": "Deploys allowed for a short time"
   },
   "forecast": {
-    "projected": "Proyección de {{value}} al fin de mes",
-    "overLimit": "(por encima del límite)"
+    "projected": "Projected {{value}} by month end",
+    "overLimit": "(over the limit)"
   },
   "guard": {
-    "legend": "Despliegues al llegar al límite",
+    "legend": "Deploys at the limit",
     "alert": {
-      "label": "Seguir desplegando",
-      "help": "Alcanzar el límite solo genera una alerta y aplica la acción indicada arriba."
+      "label": "Keep deploying",
+      "help": "Reaching the limit only alerts and applies the action above."
     },
     "block_deploys": {
-      "label": "Bloquear despliegues nuevos",
-      "help": "Rechaza los despliegues nuevos al 100 por ciento. La versión en ejecución sigue atendiendo. Un usuario root puede hacer una excepción."
+      "label": "Block new deploys",
+      "help": "Refuse new deploys at 100 percent. The running release keeps serving. A root user can override."
     },
-    "blocked": "Los despliegues nuevos de esta aplicación se rechazan hasta el mes siguiente, hasta que se suba el límite o hasta que un usuario root los permita.",
-    "overridden": "Los despliegues están permitidos hasta {{time}} por una excepción: {{reason}}",
-    "override": "Permitir despliegues"
+    "blocked": "New deploys of this app are refused until next month, until the limit is raised or until a root user allows them.",
+    "overridden": "Deploys are allowed until {{time}} by an override: {{reason}}",
+    "override": "Allow deploys"
   },
   "override": {
-    "title": "¿Permitir despliegues por un tiempo corto?",
-    "description": "Una excepción de root deja pasar los despliegues nuevos mientras el límite sigue alcanzado. Expira por sí sola.",
-    "audited": "Tu nombre y el motivo quedan registrados en el historial del presupuesto.",
-    "expires": "La excepción termina tras una ventana corta, y luego vuelve a aplicarse la protección.",
-    "reason": "Motivo",
-    "reasonPlaceholder": "Por qué este despliegue no puede esperar",
-    "confirm": "Permitir despliegues",
-    "pending": "Permitiendo"
+    "title": "Allow deploys for a short time?",
+    "description": "A root override lets new deploys through while the limit stays reached. It expires on its own.",
+    "audited": "Your name and reason are recorded in the budget history.",
+    "expires": "The override ends after a short window, then the guard applies again.",
+    "reason": "Reason",
+    "reasonPlaceholder": "Why this deploy cannot wait",
+    "confirm": "Allow deploys",
+    "pending": "Allowing"
   },
   "preview": {
-    "title": "Qué haría una pausa",
-    "description": "Una vista previa de detener todas las aplicaciones del alcance hasta que termine el mes. No se cambia nada.",
-    "noApps": "No hay aplicaciones en el alcance.",
-    "replicas_one": "{{count}} réplica",
-    "replicas_other": "{{count}} réplicas",
-    "saves": "ahorra cerca de {{value}}",
-    "total": "Se detendrían {{replicas}} réplicas, con un ahorro de cerca de {{value}} durante los {{days}} días restantes.",
-    "noChanges": "Una app en pausa responde con una página de mantenimiento. Sus contenedores solo se detienen si está activado el ajuste \"Spend cap pause stops containers\" (spend.pause_stops_apps, desactivado por defecto). Esta vista previa no cambia nada.",
-    "close": "Cerrar"
+    "title": "What a pause would do",
+    "description": "A preview of stopping every app in scope until the month ends. Nothing is changed.",
+    "noApps": "No apps are in scope.",
+    "saves": "saves about {{value}}",
+    "total": "{{replicas}} replicas would stop, saving about {{value}} over the remaining {{days}} days.",
+    "noChanges": "A paused app answers with a maintenance page. Its containers stop only when the \"Spend cap pause stops containers\" setting (spend.pause_stops_apps, off by default) is on. This preview changes nothing.",
+    "close": "Close",
+    "replicas_one": "{{count}} replica",
+    "replicas_other": "{{count}} replicas"
   },
   "alertRule": {
-    "name": "Alertas de tope de gasto",
-    "create": "Avisarme",
-    "creating": "Creando",
-    "created": "Regla de alerta creada. Asocia un canal de notificación para recibirla."
+    "name": "Spend cap alerts",
+    "create": "Alert me",
+    "creating": "Creating",
+    "created": "Alert rule created. Attach a notification channel to receive it."
   },
   "project": {
-    "title": "Gasto",
-    "description": "Un tope de costo mensual para todas las aplicaciones de este proyecto, con una proyección y una protección de despliegues opcional.",
+    "title": "Spend",
+    "description": "A monthly cost cap for every app in this project, with a projection and an optional deploy guard.",
     "empty": {
-      "title": "Este proyecto no tiene tope de gasto",
-      "body": "Define un monto mensual para recibir alertas conforme el proyecto gasta y, si lo eliges, bloquear los despliegues nuevos al llegar al límite.",
-      "action": "Definir un tope de gasto"
+      "title": "No spend cap on this project",
+      "body": "Set a monthly amount to get alerts as the project spends and, if you choose, block new deploys at the limit.",
+      "action": "Set a spend cap"
     },
     "form": {
-      "amount": "Monto mensual ({{currency}})",
-      "save": "Guardar tope de gasto",
-      "saving": "Guardando",
-      "cancel": "Cancelar",
-      "badAmount": "Escribe un monto mayor que cero."
+      "amount": "Monthly amount ({{currency}})",
+      "save": "Save spend cap",
+      "saving": "Saving",
+      "cancel": "Cancel",
+      "badAmount": "Enter an amount above zero."
     },
-    "summary": "{{spent}} de {{limit}} este mes",
+    "summary": "{{spent}} of {{limit}} this month",
     "level": {
-      "over": "Por encima del límite",
-      "warn": "Nivel de alerta alcanzado",
-      "forecast": "En camino a excederse",
-      "ok": "Dentro del presupuesto"
+      "over": "Over the limit",
+      "warn": "Alert level reached",
+      "forecast": "Heading over",
+      "ok": "Within budget"
     },
-    "edit": "Editar",
-    "remove": "Quitar",
-    "saved": "Tope de gasto guardado",
-    "removed": "Tope de gasto quitado",
-    "loadError": "No se pudo cargar el tope de gasto del proyecto.",
-    "resets": "Se reinicia el {{date}}"
+    "edit": "Edit",
+    "remove": "Remove",
+    "saved": "Spend cap saved",
+    "removed": "Spend cap removed",
+    "loadError": "Could not load the project spend cap.",
+    "resets": "Resets {{date}}"
   }
 }

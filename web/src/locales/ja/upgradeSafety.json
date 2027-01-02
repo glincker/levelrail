@@ -1,55 +1,55 @@
 {
-  "title": "アップグレードの前に",
-  "loading": "ディスク容量、バックアップ、ダウンタイムを確認しています",
-  "loadError": "このアップグレードを確認できませんでした: {{message}}",
-  "loadErrorNext": "ページを再読み込みするか、しばらくしてからもう一度お試しください。変更は行われていません。",
-  "retry": "再試行",
+  "title": "Before you upgrade",
+  "loading": "Checking disk space, backup and downtime",
+  "loadError": "Could not check this upgrade: {{message}}",
+  "loadErrorNext": "Reload the page or try again in a minute. Nothing was changed.",
+  "retry": "Try again",
   "change": {
-    "label": "変更内容",
-    "fromTo": "{{from}} から {{to}}",
-    "migrations_other": "データベースマイグレーション{{count}}件",
-    "noMigrations": "データベースマイグレーションはありません",
-    "schema": "スキーマ {{from}} から {{to}}",
+    "label": "What changes",
+    "fromTo": "{{from}} to {{to}}",
+    "noMigrations": "No database migrations",
+    "schema": "schema {{from}} to {{to}}",
     "schemaNote": "({{schema}})",
-    "breaking_other": "破壊的変更{{count}}件",
-    "noBreaking": "破壊的変更はありません"
+    "noBreaking": "No breaking changes",
+    "migrations_other": "{{count}} database migrations",
+    "breaking_other": "{{count}} breaking changes"
   },
   "checks": {
-    "label": "チェック",
-    "diskOk": "ディスクは問題ありません: 空き {{free}}、必要 {{needed}}",
-    "diskShort": "ディスク容量が不足しています: 空き {{free}}、必要 {{needed}}",
-    "diskUnknown": "ディスクの空き容量を測定できませんでした",
-    "backupAt": "バックアップは {{dir}} に保存されます",
-    "backupSkipped": "バックアップをスキップしたため、復元ポイントはありません",
-    "backupNone": "アップグレード前のバックアップが設定されていません"
+    "label": "Checks",
+    "diskOk": "Disk OK: {{free}} free, {{needed}} needed",
+    "diskShort": "Disk short: {{free}} free, {{needed}} needed",
+    "diskUnknown": "Free disk space could not be measured",
+    "backupAt": "Backup goes to {{dir}}",
+    "backupSkipped": "Backup skipped, there will be no restore point",
+    "backupNone": "No pre-upgrade backup is configured"
   },
   "downtime": {
-    "label": "ダウンタイム",
-    "estimate": "サーバーの再起動中、約{{seconds}}秒間オフラインになります",
-    "restart": "再起動: {{behaviour}}"
+    "label": "Downtime",
+    "estimate": "About {{seconds}} s offline while the server restarts",
+    "restart": "Restart: {{behaviour}}"
   },
   "restore": {
-    "label": "問題が発生した場合は、次のコマンドで復元します",
-    "after": "このコマンドを控えておいてください。データベースをアップグレード前の状態に復元します。",
-    "copyLabel": "復元コマンド"
+    "label": "If something goes wrong, restore with",
+    "after": "Keep this command. It restores the database to how it was before the upgrade.",
+    "copyLabel": "Restore command"
   },
   "blocked": {
-    "disk": "空きディスク容量が足りません。{{short}}を空けるかデータディレクトリを移動してから、再読み込みしてください。",
-    "plan": "このアップグレードは開始できません: {{reason}}",
-    "planUnknown": "アップグレード計画の作成に失敗しました。ページを再読み込みするか、コマンドラインからアップグレードを実行してください。",
-    "notes": "このバージョンのリリースノートはまだ利用できません。しばらくしてからもう一度お試しください。"
+    "disk": "Not enough free disk. Free up {{short}} or move the data directory, then reload.",
+    "plan": "This upgrade cannot start: {{reason}}",
+    "planUnknown": "The upgrade plan failed. Reload the page, or run the upgrade from the command line.",
+    "notes": "Release notes for this version are not available yet. Try again shortly."
   },
   "skip": {
-    "toggle": "バックアップのオプションを表示 (1)",
-    "label": "アップグレード前のバックアップをスキップする",
-    "warning": "復元ポイントは作成されません。アップグレードに失敗すると、現在のデータに戻すことはできません。",
-    "hint": "バックアップに失敗しました。原因を修正して再試行するか、自己責任でスキップしてください。"
+    "toggle": "Show backup options (1)",
+    "label": "Skip the pre-upgrade backup",
+    "warning": "No restore point will be created. If the upgrade fails you cannot return to the current data.",
+    "hint": "The backup failed. Fix the cause and try again, or skip it at your own risk."
   },
   "backupFailed": {
-    "title": "アップグレード前のバックアップに失敗したため、変更は行われていません",
-    "next": "ディスク容量を空けるか、バックアップディレクトリが書き込み可能か確認してから、もう一度アップグレードを押してください。詳細設定でバックアップをスキップすることもできます。"
+    "title": "The pre-upgrade backup failed, so nothing was changed",
+    "next": "Free up disk space or check that the backup directory is writable, then press Upgrade again. You can also skip the backup under Advanced."
   },
   "rollback": {
-    "unverified": "未検証: {{name}}。整合性チェックは復元の実行時に行われ、破損したバックアップは何も置き換えません。"
+    "unverified": "Not yet verified: {{name}}. Its integrity check runs when the restore is applied, and a damaged backup replaces nothing."
   }
 }

@@ -1,40 +1,40 @@
 {
-  "title": "Calendario de caducidad",
-  "save": "Guardar",
+  "title": "Expiry calendar",
+  "save": "Save",
   "feed": {
-    "heading": "Feed de calendario",
-    "name": "Nombre del feed",
-    "namePlaceholder": "Calendario de trabajo",
-    "scope": "Nivel de detalle",
+    "heading": "Calendar feed",
+    "name": "Feed name",
+    "namePlaceholder": "Work calendar",
+    "scope": "Feed detail",
     "scopes": {
-      "counts": "Solo títulos",
-      "names": "Con nombres de host"
+      "counts": "Titles only",
+      "names": "With hostnames"
     },
     "scopeHelp": {
-      "counts": "Los eventos solo muestran el tipo de certificado, sin nombres.",
-      "names": "Los eventos nombran cada certificado y listan sus hosts."
+      "counts": "Events show the kind of certificate only, no names.",
+      "names": "Events name each certificate and list its hosts."
     },
-    "create": "Crear feed",
-    "shownOnce": "Copia esta dirección ahora. Solo se muestra una vez.",
-    "url": "Dirección del feed",
-    "copy": "Copiar",
-    "none": "Aún no hay feeds. Crea uno para suscribirte desde una app de calendario.",
-    "lastUsed": "Usado {{when}}",
-    "confirmTitle": "¿Revocar el feed {{name}}?",
-    "confirmBody": "Su dirección deja de funcionar. Los calendarios suscritos dejan de actualizarse sin ningún aviso.",
-    "neverUsed": "Sin usar todavía",
-    "revoke": "Revocar el feed {{name}}"
+    "create": "Create feed",
+    "shownOnce": "Copy this address now. It is shown only once.",
+    "url": "Feed address",
+    "copy": "Copy",
+    "none": "No feeds yet. Create one to subscribe from a calendar app.",
+    "lastUsed": "Used {{when}}",
+    "confirmTitle": "Revoke feed {{name}}?",
+    "confirmBody": "Its address stops working. Every calendar subscribed to it stops updating, with no warning in the calendar.",
+    "neverUsed": "Not used yet",
+    "revoke": "Revoke feed {{name}}"
   },
   "alarms": {
-    "label": "Recordatorios (días antes del vencimiento)",
-    "help": "Separados por comas, por ejemplo 14, 3."
+    "label": "Reminders (days before expiry)",
+    "help": "Comma separated, for example 14, 3."
   },
   "digest": {
-    "heading": "Resumen semanal",
-    "enabled": "Enviar un resumen semanal",
-    "channels": "Enviar a",
-    "noChannels": "No hay canales de notificación activos. Añade uno en Alertas.",
-    "test": "Enviar un resumen de prueba",
-    "tested": "Enviado a {{sent}} canales, {{failed}} con error"
+    "heading": "Weekly digest",
+    "enabled": "Send a weekly digest",
+    "channels": "Send to",
+    "noChannels": "No enabled notification channels. Add one under Alerts.",
+    "test": "Send a test digest",
+    "tested": "Sent to {{sent}} channels, {{failed}} failed"
   }
 }

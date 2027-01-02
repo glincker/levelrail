@@ -1,96 +1,96 @@
 {
-  "title": "Regras de roteamento",
-  "description": "Redirecionamentos, rewrites e cabeçalhos com os quais este site foi publicado. Eles vêm dos arquivos _redirects e _headers no diretório publicado e do app.yaml, e só mudam quando você faz deploy.",
-  "loadFailed": "Não foi possível carregar as regras de roteamento.",
-  "retry": "Tentar novamente",
+  "title": "Routing rules",
+  "description": "Redirects, rewrites and headers this site was published with. They come from the _redirects and _headers files in the published directory and from app.yaml, and they change only when you deploy.",
+  "loadFailed": "Could not load the routing rules.",
+  "retry": "Try again",
   "notStatic": {
-    "title": "Este app não é um site estático",
-    "description": "As regras de roteamento se aplicam a apps criados com build.type: static. Apps de container usam os controles de tráfego na página Domínios."
+    "title": "This app is not a static site",
+    "description": "Routing rules apply to apps built with build.type: static. Container apps use the traffic controls on the Domains page."
   },
   "notPublished": {
-    "title": "Publicado antes de as regras de roteamento existirem",
-    "description": "Faça o deploy deste site novamente para ativar _redirects, _headers e as opções de SPA, URLs limpas e 404. Nada é perdido: o site continua servindo seus arquivos como antes."
+    "title": "Published before routing rules existed",
+    "description": "Deploy this site again to enable _redirects, _headers and the SPA, clean URL and 404 options. Nothing is lost: the site keeps serving its files as before."
   },
   "options": {
-    "title": "Opções de entrega",
-    "spa": "Fallback de aplicativo de página única",
-    "cleanUrls": "URLs limpas",
-    "trailingSlash": "Barra final",
-    "notFound": "Página 404",
-    "on": "Ativado",
-    "off": "Desativado",
-    "slashOff": "Manter como solicitado",
-    "slashAdd": "Sempre adicionar",
-    "slashRemove": "Sempre remover",
-    "defaultNotFound": "404.html quando presente"
+    "title": "Serving options",
+    "spa": "Single page app fallback",
+    "cleanUrls": "Clean URLs",
+    "trailingSlash": "Trailing slash",
+    "notFound": "404 page",
+    "on": "On",
+    "off": "Off",
+    "slashOff": "Leave as requested",
+    "slashAdd": "Always add",
+    "slashRemove": "Always remove",
+    "defaultNotFound": "404.html when present"
   },
   "precedence": {
-    "title": "Ordem de avaliação",
-    "body": "As regras são executadas primeiro, em ordem, e a primeira correspondência vence. Uma regra é ignorada quando existe um arquivo no caminho solicitado, a menos que seja forçada com !. Depois os arquivos são servidos, depois o fallback de aplicativo de página única, depois a página 404."
+    "title": "Order of evaluation",
+    "body": "Rules run first, in order, and the first match wins. A rule is skipped when a file exists at the requested path unless it is forced with !. Then files are served, then the single page app fallback, then the 404 page."
   },
   "rules": {
-    "title": "Redirecionamentos e rewrites",
-    "label": "Regras de redirecionamento e rewrite",
-    "from": "De",
-    "to": "Para",
+    "title": "Redirects and rewrites",
+    "label": "Redirect and rewrite rules",
+    "from": "From",
+    "to": "To",
     "status": "Status",
-    "source": "Definido em",
-    "forced": "forçada",
+    "source": "Defined in",
+    "forced": "forced",
     "kindRewrite": "rewrite",
-    "kindRedirect": "redirecionamento",
-    "kindPage": "página",
+    "kindRedirect": "redirect",
+    "kindPage": "page",
     "empty": {
-      "title": "Nenhuma regra de redirecionamento ou rewrite",
-      "description": "Adicione um arquivo _redirects ao diretório publicado, ou uma lista routes ao app.yaml, e faça o deploy."
+      "title": "No redirect or rewrite rules",
+      "description": "Add a _redirects file to the published directory, or a routes list to app.yaml, and deploy."
     }
   },
   "headers": {
-    "title": "Cabeçalhos de resposta",
-    "label": "Regras de cabeçalho",
-    "path": "Caminho",
-    "set": "Define",
-    "remove": "Remove",
-    "source": "Definido em",
+    "title": "Response headers",
+    "label": "Header rules",
+    "path": "Path",
+    "set": "Sets",
+    "remove": "Removes",
+    "source": "Defined in",
     "empty": {
-      "title": "Nenhuma regra de cabeçalho",
-      "description": "Adicione um arquivo _headers ao diretório publicado, ou uma lista headers ao app.yaml, e faça o deploy."
+      "title": "No header rules",
+      "description": "Add a _headers file to the published directory, or a headers list to app.yaml, and deploy."
     }
   },
   "problems": {
-    "title": "Problemas encontrados quando este deploy foi publicado",
-    "description": "Estas linhas foram ignoradas e não são aplicadas. Corrija-as no seu repositório e faça o deploy novamente.",
-    "line": "linha {{line}}",
-    "none": "Nenhum problema encontrado."
+    "title": "Problems found when this deploy was published",
+    "description": "These lines were skipped and are not applied. Fix them in your repository and deploy again.",
+    "line": "line {{line}}",
+    "none": "No problems found."
   },
   "test": {
-    "title": "Testar uma URL",
-    "description": "Execute uma requisição pelas regras e arquivos ativos e veja qual deles a responde.",
-    "pathLabel": "Caminho",
+    "title": "Test a URL",
+    "description": "Run a request through the live rules and files and see which one answers it.",
+    "pathLabel": "Path",
     "pathPlaceholder": "/old-page",
     "queryLabel": "Query string",
     "queryPlaceholder": "id=42",
-    "run": "Testar",
-    "running": "Testando",
-    "result": "Resultado",
-    "redirectTo": "Redireciona para {{target}}",
-    "serves": "Serve {{file}}",
-    "plain": "Resposta simples sem página",
-    "matchedRule": "Regra: {{rule}}",
-    "noRule": "Nenhuma regra correspondeu, respondido pelos arquivos e opções",
-    "trace": "Etapas",
-    "headersApplied": "Cabeçalhos adicionados",
-    "invalidPath": "Informe um caminho que comece com /",
-    "failed": "Não foi possível executar o teste."
+    "run": "Test",
+    "running": "Testing",
+    "result": "Result",
+    "redirectTo": "Redirects to {{target}}",
+    "serves": "Serves {{file}}",
+    "plain": "Plain response with no page",
+    "matchedRule": "Rule: {{rule}}",
+    "noRule": "No rule matched, answered by files and options",
+    "trace": "Steps",
+    "headersApplied": "Headers added",
+    "invalidPath": "Enter a path that starts with /",
+    "failed": "The test could not run."
   },
   "lint": {
-    "title": "Verificar regras antes do deploy",
-    "description": "Cole o conteúdo de um arquivo _redirects ou _headers para ver como ele é interpretado. Nada é implantado.",
+    "title": "Check rules before deploying",
+    "description": "Paste the contents of a _redirects or _headers file to see how it parses. Nothing is deployed.",
     "redirectsLabel": "_redirects",
     "headersLabel": "_headers",
-    "run": "Verificar",
-    "running": "Verificando",
-    "ok": "{{rules}} regras e {{headers}} blocos de cabeçalho interpretados sem problemas.",
-    "withProblems": "{{rules}} regras e {{headers}} blocos de cabeçalho interpretados, {{problems}} linhas ignoradas.",
-    "failed": "Não foi possível executar a verificação."
+    "run": "Check",
+    "running": "Checking",
+    "ok": "{{rules}} rules and {{headers}} header blocks parsed with no problems.",
+    "withProblems": "{{rules}} rules and {{headers}} header blocks parsed, {{problems}} lines skipped.",
+    "failed": "The check could not run."
   }
 }

@@ -1,54 +1,54 @@
 {
   "title": {
-    "disable": "¿Desactivar {{name}}?",
-    "remove": "¿Eliminar {{name}}?"
+    "disable": "Disable {{name}}?",
+    "remove": "Remove {{name}}?"
   },
   "subtitle": {
-    "disable": "El plugin se detiene y conserva su aprobación.",
-    "remove": "El plugin se detiene y se borra junto con sus ajustes, los secretos guardados y la aprobación. Al instalarlo de nuevo empieza vacío."
+    "disable": "The plugin stops and keeps its approval.",
+    "remove": "The plugin is stopped and deleted, with its settings, saved secret values and approval. Installing it again starts empty."
   },
-  "loading": "Comprobando qué lo usa",
-  "none": "No se encontró nada que use este plugin.",
-  "notChecked": "No se pudo comprobar: {{list}}",
+  "loading": "Checking what uses it",
+  "none": "Nothing found that uses this plugin.",
+  "notChecked": "Could not check: {{list}}",
   "source": {
-    "channels": "canales de notificación",
-    "rules": "reglas de alerta",
-    "deploy_targets": "avisos de despliegue",
-    "routes": "rutas de alerta",
-    "on_call": "turnos de guardia",
-    "dns": "ajuste de DNS",
-    "servers": "servidores",
-    "panels": "paneles del tablero"
+    "channels": "notification channels",
+    "rules": "alert rules",
+    "deploy_targets": "deploy notices",
+    "routes": "alert routes",
+    "on_call": "on-call schedules",
+    "dns": "DNS setting",
+    "servers": "servers",
+    "panels": "dashboard panels"
   },
-  "channel": "El canal {{name}} deja de entregar",
-  "channelOff": "Canal {{name}} (apagado)",
-  "move": "Mover a otro canal",
-  "rule": "Regla de alerta {{name}} de {{app}}",
-  "deploy": "Avisos de despliegue de {{app}}",
-  "route": "Ruta de alerta {{name}}",
-  "onCall": "Turno de guardia {{name}}",
-  "onCallNote": "Mover el canal no cambia los turnos de guardia. Edítalos en Guardia.",
-  "deviceLogin": "Avisos de aprobación de inicio de sesión",
-  "inlineRule": "La regla de alerta {{name}} de {{app}} envía por este plugin. Asígnale otro canal.",
-  "dns": "Los registros DNS se escriben con este plugin.",
-  "useBuiltinDns": "Usar DNS integrado",
-  "server": "El servidor {{name}} fue creado por este plugin, {{status}}, confirmado por última vez {{at}}. Bórralo primero o conserva el plugin.",
-  "openServer": "Abrir servidor",
-  "openServers": "Abrir servidores",
-  "panels": "Paneles del tablero que desaparecen: {{list}}",
-  "cancel": "Cancelar",
+  "channel": "Channel {{name}} stops delivering",
+  "channelOff": "Channel {{name}} (turned off)",
+  "move": "Move to another channel",
+  "rule": "Alert rule {{name}} of {{app}}",
+  "deploy": "Deploy notices of {{app}}",
+  "route": "Alert route {{name}}",
+  "onCall": "On-call schedule {{name}}",
+  "onCallNote": "Moving the channel does not change on-call schedules. Edit those in On-call.",
+  "deviceLogin": "Sign-in approval notices",
+  "inlineRule": "Alert rule {{name}} of {{app}} sends through this plugin. Give it another channel.",
+  "dns": "DNS records are written through this plugin.",
+  "useBuiltinDns": "Use built-in DNS",
+  "server": "Server {{name}} was created by this plugin, {{status}}, last confirmed {{at}}. Delete it first, or keep the plugin.",
+  "openServer": "Open server",
+  "openServers": "Open servers",
+  "panels": "Dashboard panels that go away: {{list}}",
+  "cancel": "Cancel",
   "confirm": {
-    "disable": "Desactivar plugin",
-    "remove": "Eliminar plugin"
+    "disable": "Disable plugin",
+    "remove": "Remove plugin"
   },
   "anyway": {
-    "disable": "Desactivar de todos modos",
-    "remove": "Eliminar de todos modos"
+    "disable": "Disable anyway",
+    "remove": "Remove anyway"
   },
   "done": {
-    "disable": "{{name}} desactivado",
-    "remove": "{{name}} eliminado"
+    "disable": "{{name}} disabled",
+    "remove": "{{name}} removed"
   },
-  "unreadable": "No se pudo leer qué usa este plugin, así que puede que algo todavía dependa de él.",
-  "retry": "Reintentar"
+  "unreadable": "Could not read what uses this plugin, so something may still depend on it.",
+  "retry": "Try again"
 }

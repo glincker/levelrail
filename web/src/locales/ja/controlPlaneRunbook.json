@@ -1,10 +1,10 @@
 {
-  "title": "復旧ランブック",
-  "description": "このインストールのアプリ、データベース、バックアップから作成した復元手順です。",
-  "show": "表示",
-  "hide": "非表示",
-  "copy": "コピー",
-  "copied": "コピーしました",
-  "loading": "ランブックを作成中...",
-  "generated": "生成日時 {{when}}"
+  "title": "Recovery runbook",
+  "description": "Step by step restore guide built from this install's apps, databases and backups.",
+  "show": "Show",
+  "hide": "Hide",
+  "copy": "Copy",
+  "copied": "Copied",
+  "loading": "Building the runbook...",
+  "generated": "Generated {{when}}"
 }

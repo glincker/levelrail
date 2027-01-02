@@ -1,5 +1,5 @@
 {
-  "add": "{{host}} zu {{variable}} hinzufügen",
-  "applied": "Gespeichert. Zum Anwenden neu deployen.",
-  "failed": "Die erlaubten Hosts konnten nicht geprüft werden."
+  "add": "Add {{host}} to {{variable}}",
+  "applied": "Saved. Redeploy to apply.",
+  "failed": "Could not check the allowed hosts."
 }

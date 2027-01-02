@@ -30,8 +30,6 @@
     }
   },
   "card": {
-    "title_one": "{{count}} plugin update",
-    "title_other": "{{count}} plugin updates",
     "version": "{{from}} to {{to}}",
     "noChangelog": "The publisher gave no change notes.",
     "newAbilities": "New abilities",
@@ -49,7 +47,9 @@
       "updated": "Updated to {{version}}",
       "failed": "Failed",
       "skipped": "Skipped"
-    }
+    },
+    "title_one": "{{count}} plugin update",
+    "title_other": "{{count}} plugin updates"
   },
   "dialog": {
     "skip": "Skip",

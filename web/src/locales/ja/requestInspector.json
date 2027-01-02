@@ -1,54 +1,51 @@
 {
-  "title": "リクエストインスペクター",
-  "loading": "キャプチャを読み込み中",
-  "start": "キャプチャを開始",
-  "startAgain": "もう一度開始",
-  "stop": "停止",
-  "discard": "破棄",
-  "stopHint": "キャプチャを終了し、保持している内容をすべて破棄します",
-  "timeLeft": "残り{{time}}",
+  "title": "Request inspector",
+  "loading": "Loading capture",
+  "start": "Start capture",
+  "startAgain": "Start again",
+  "stop": "Stop",
+  "discard": "Discard",
+  "stopHint": "Ends the capture and discards everything it holds",
+  "timeLeft": "{{time}} left",
   "ms": "{{value}} ms",
   "duration": {
-    "label": "キャプチャ時間",
-    "default": "既定の時間",
-    "minutes_one": "{{count}}分",
-    "minutes_other": "{{count}}分"
+    "label": "Capture duration",
+    "default": "Default time",
+    "minutes_other": "{{count}} minutes"
   },
   "state": {
-    "off": "キャプチャはオフです。シークレットはマスクされ、ディスクには何も書き込まれません。",
-    "waiting": "トラフィックを待機中です。",
-    "capturing_one": "{{count}}件のリクエストをキャプチャしました。",
-    "capturing_other": "{{count}}件のリクエストをキャプチャしました。",
-    "expired": "キャプチャが終了しました。記録した内容はしばらくの間閲覧できます。",
-    "dropped_one": "古いリクエスト{{count}}件を破棄しました。",
-    "dropped_other": "古いリクエスト{{count}}件を破棄しました。",
-    "noPermission": "キャプチャしたリクエストを見るには、このアプリのread:sensitive権限が必要です。"
+    "off": "Capture is off. Secrets are masked and nothing is written to disk.",
+    "waiting": "Waiting for traffic.",
+    "expired": "Capture ended. What it recorded stays readable for a short time.",
+    "noPermission": "You need the read:sensitive ability on this app to see captured requests.",
+    "capturing_other": "{{count}} requests captured.",
+    "dropped_other": "{{count}} older requests dropped."
   },
   "table": {
-    "method": "メソッド",
-    "path": "パス",
-    "status": "ステータス",
-    "duration": "所要時間",
-    "time": "時刻",
-    "replayed": "再送"
+    "method": "Method",
+    "path": "Path",
+    "status": "Status",
+    "duration": "Duration",
+    "time": "Time",
+    "replayed": "replay"
   },
   "detail": {
-    "masked": "シークレットはマスク済み",
-    "loading": "リクエストを読み込み中",
-    "headers": "ヘッダー",
-    "body": "本文",
-    "truncated": "切り詰め",
-    "noBody": "本文はありません。"
+    "masked": "secrets masked",
+    "loading": "Loading request",
+    "headers": "Headers",
+    "body": "Body",
+    "truncated": "truncated",
+    "noBody": "No body."
   },
   "replay": {
-    "button": "再送",
-    "unavailable": "このリクエストは再送できません（本文が完全に記録されていない、アップグレードリクエスト、またはアプリの前にIngressが応答した場合）。",
-    "result": "再送の応答",
-    "title": "このリクエストを再送しますか?",
-    "real": "実際のリクエストをアプリに対して再実行します。再送設定で許可されない限り、AuthorizationとCookieのヘッダーは除かれます。",
-    "sideEffects": "課金やメール送信などの副作用が再び発生する可能性があります。",
-    "confirm": "リクエストを再送",
-    "pending": "再送中",
-    "omitted": "次のサインインヘッダーを除いて送信しました: {{headers}}"
+    "button": "Replay",
+    "unavailable": "This request cannot be replayed (body not captured whole, an upgrade request, or the ingress answered it before the app).",
+    "result": "Replay response",
+    "title": "Replay this request?",
+    "real": "This re-runs a real request against the app, without its Authorization and Cookie headers unless the replay setting allows them.",
+    "sideEffects": "Side effects such as charges or emails can happen again.",
+    "confirm": "Replay request",
+    "pending": "Replaying",
+    "omitted": "Sent without these sign-in headers: {{headers}}"
   }
 }

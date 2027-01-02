@@ -32,12 +32,12 @@
       "failed": "Failed deploy{{sha}} at {{time}}",
       "running": "Deploy running{{sha}} at {{time}}"
     },
-    "restartAround_one": "{{count}} container restart around {{time}}",
-    "restartAround_other": "{{count}} container restarts around {{time}}",
     "failedWindow": "Failed deploy {{id}} at {{time}}",
     "crashloop": "Crashloop: {{restarts}} restarts from {{time}}",
     "openLogs": "{{label}}. Open logs.",
-    "openDeployLogs": "{{label}}. Open deploy logs."
+    "openDeployLogs": "{{label}}. Open deploy logs.",
+    "restartAround_one": "{{count}} container restart around {{time}}",
+    "restartAround_other": "{{count}} container restarts around {{time}}"
   },
   "mesh": {
     "title": "WireGuard mesh",

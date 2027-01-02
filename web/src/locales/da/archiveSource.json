@@ -1,0 +1,17 @@
+{
+  "title": "Release asset or archive URL",
+  "help": "Deploy a published .zip or .tar.gz instead of building from git. It is verified by sha256 before it is built.",
+  "kind": "Source",
+  "url": "Archive URL",
+  "release": "GitHub releases",
+  "urlField": "https URL",
+  "sha256": "sha256",
+  "repo": "Repository (owner/name)",
+  "asset": "Asset name or pattern",
+  "build": "Build type",
+  "save": "Save",
+  "deploy": "Deploy now",
+  "remove": "Remove",
+  "last": "Last version: {{version}}",
+  "started": "Deploy started."
+}

@@ -1,9 +1,9 @@
 {
-  "intro": "Planifié. La première sauvegarde suit la planification, ou lancez-la maintenant.",
-  "runNow": "Sauvegarder maintenant",
-  "starting": "Démarrage...",
-  "started": "Sauvegarde lancée",
-  "waiting": "Pas encore lancée",
-  "retry": "Réessayer les échecs",
-  "close": "Terminé"
+  "intro": "Scheduled. The first backup runs on the schedule, or start it now.",
+  "runNow": "Back up now",
+  "starting": "Starting...",
+  "started": "Backup started",
+  "waiting": "Not started yet",
+  "retry": "Retry failed",
+  "close": "Done"
 }

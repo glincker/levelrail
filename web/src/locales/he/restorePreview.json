@@ -1,0 +1,49 @@
+{
+  "title": "What this restore does",
+  "loading": "Checking the backup...",
+  "loadFailed": "Could not preview this restore: {{error}}",
+  "size": "Backup size",
+  "age": "Taken",
+  "estimate": "Expected restore time",
+  "target": "Stored on",
+  "encrypted": "Sealed with the instance key",
+  "overwrites": "Overwrites",
+  "safety": "Fallback if this is wrong",
+  "safetyNamed": "{{id}}, taken {{age}}",
+  "safetyNone": "None. This is the only succeeded backup, so nothing can undo this restore.",
+  "busy": "An import or restore is already running on this database. Wait for it to finish.",
+  "contents": {
+    "title": "Databases in this backup",
+    "mainOnly": "This backup holds the main database only. Other databases on this server are not in it.",
+    "logins": "Logins: {{value}}",
+    "hint": "All are restored unless you clear one. Databases are saved one after another, not at one instant."
+  },
+  "safetyBackup": {
+    "label": "Back up the current data first",
+    "hint": "If that backup fails, nothing is restored."
+  },
+  "pauseApps": {
+    "hint": "{{apps}}. Apps already stopped stay stopped. Paused apps start again when the restore ends.",
+    "label_one": "Pause the {{count}} app that uses this database while restoring",
+    "label_two": "Pause the {{count}} apps that use this database while restoring",
+    "label_other": "Pause the {{count}} apps that use this database while restoring"
+  },
+  "dialog": {
+    "trigger": "Restore",
+    "title": "Restore “{{target}}”?",
+    "body": {
+      "database": "This overwrites the current data of “{{target}}” with the contents of this backup. Anything written since this backup was taken is permanently lost. This cannot be undone.",
+      "volume": "This overwrites the current volume contents of “{{target}}” with the contents of this backup. Anything written since this backup was taken is permanently lost. This cannot be undone."
+    },
+    "confirmLabel": "Type “{{target}}” to confirm",
+    "confirm": {
+      "database": "Restore database",
+      "volume": "Restore volume"
+    },
+    "cancel": "Cancel",
+    "starting": "Starting...",
+    "started": "Restore started.",
+    "startedHint": "Progress and result appear under Restores, even after you leave this page.",
+    "startFailed": "Could not start restore."
+  }
+}

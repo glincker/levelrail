@@ -58,19 +58,19 @@
     "password": "Password",
     "passwordStatus": "Change your password",
     "passkeys": "Passkeys",
-    "registered_one": "{{count}} passkey on your account",
-    "registered_other": "{{count}} passkeys on your account",
     "twoFactor": "Two-factor authentication",
     "sessions": "Active sessions",
     "sessionsStatus": "See and end signed-in browsers",
     "oauth": "OAuth sign-in",
-    "providers_one": "{{count}} provider enabled",
-    "providers_other": "{{count}} providers enabled",
     "sso": "Single sign-on (SAML)",
     "ssoStatus": "Connections and enforcement",
     "tokens": "API tokens",
     "tokensStatus": "Credentials for scripts and CI",
     "cli": "CLI sign-in",
-    "cliStatus": "Pair a command line with this instance"
+    "cliStatus": "Pair a command line with this instance",
+    "registered_one": "{{count}} passkey on your account",
+    "registered_other": "{{count}} passkeys on your account",
+    "providers_one": "{{count}} provider enabled",
+    "providers_other": "{{count}} providers enabled"
   }
 }

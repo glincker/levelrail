@@ -1,25 +1,25 @@
 {
-  "title": "尚未生效",
-  "open": "打开",
-  "openApp": "打开应用 {{name}}",
-  "loadFailed": "无法检查差异。",
+  "title": "Not live yet",
+  "open": "Open",
+  "openApp": "Open app {{name}}",
+  "loadFailed": "Could not check for drift.",
   "reason": {
-    "env_pending": "已保存的变量与运行中的容器不一致。",
-    "secret_pending": "容器启动后密钥发生了变化。",
-    "config_pending": "已保存的设置与运行中的容器不一致。",
-    "route_missing": "代理没有此域名的路由文件。",
-    "route_stale": "代理路由文件与已保存的设置不一致。",
-    "route_error": "无法写入或读取代理路由。",
-    "check_failed": "无法检查，因此不能确定是否同步。"
+    "env_pending": "Saved variables differ from the running container.",
+    "secret_pending": "A secret changed after the container started.",
+    "config_pending": "Saved settings differ from the running container.",
+    "route_missing": "The proxy has no route file for this domain.",
+    "route_stale": "The proxy route file differs from the saved settings.",
+    "route_error": "The proxy route cannot be written or read.",
+    "check_failed": "This could not be checked, so it is not known to be in sync."
   },
   "apply": {
-    "label": "应用更改",
-    "title": "将更改应用到 {{name}}？",
-    "consequence": "将重新创建该应用的容器。"
+    "label": "Apply changes",
+    "title": "Apply changes to {{name}}?",
+    "consequence": "The app's container is recreated."
   },
   "syncRoutes": {
-    "label": "同步路由",
-    "title": "同步代理路由？",
-    "consequence": "所有托管的路由文件将按已保存的设置重写。"
+    "label": "Sync routes",
+    "title": "Sync proxy routes?",
+    "consequence": "All managed proxy route files are rewritten from the saved settings."
   }
 }

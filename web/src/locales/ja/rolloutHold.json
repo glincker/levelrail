@@ -1,9 +1,9 @@
 {
-  "pause": "ロールアウトを一時停止",
-  "resume": "ロールアウトを再開",
-  "pausedHint": "ウェーブ {{wave}} の前で停止中です。再開して続行するか、中止してロールバックします。",
-  "pauseHint": "次のウェーブの前で停止します。開始済みのウェーブは完了します。",
-  "failed": "ロールアウトを変更できませんでした",
-  "abort": "中止してロールバック",
-  "abortHint": "直前に成功したデプロイへ戻し、停止を解除します。"
+  "pause": "Pause rollout",
+  "resume": "Resume rollout",
+  "pausedHint": "Held before wave {{wave}}. Resume to continue, or abort to roll back.",
+  "pauseHint": "Pauses before the next wave; waves already started finish first.",
+  "failed": "Could not change the rollout",
+  "abort": "Abort and roll back",
+  "abortHint": "Rolls back to the previous succeeded deploy and releases the hold."
 }

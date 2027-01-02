@@ -1,59 +1,57 @@
 {
-  "title": "Antes de atualizar",
-  "loading": "Verificando espaço em disco, backup e indisponibilidade",
-  "loadError": "Não foi possível verificar esta atualização: {{message}}",
-  "loadErrorNext": "Recarregue a página ou tente novamente em um minuto. Nada foi alterado.",
-  "retry": "Tentar novamente",
+  "title": "Before you upgrade",
+  "loading": "Checking disk space, backup and downtime",
+  "loadError": "Could not check this upgrade: {{message}}",
+  "loadErrorNext": "Reload the page or try again in a minute. Nothing was changed.",
+  "retry": "Try again",
   "change": {
-    "label": "O que muda",
-    "fromTo": "{{from}} para {{to}}",
-    "migrations_one": "1 migração de banco de dados",
-    "migrations_many": "{{count}} migrações de banco de dados",
-    "migrations_other": "{{count}} migrações de banco de dados",
-    "noMigrations": "Nenhuma migração de banco de dados",
-    "schema": "schema {{from}} para {{to}}",
+    "label": "What changes",
+    "fromTo": "{{from}} to {{to}}",
+    "noMigrations": "No database migrations",
+    "schema": "schema {{from}} to {{to}}",
     "schemaNote": "({{schema}})",
-    "breaking_one": "1 mudança incompatível",
-    "breaking_many": "{{count}} mudanças incompatíveis",
-    "breaking_other": "{{count}} mudanças incompatíveis",
-    "noBreaking": "Nenhuma mudança incompatível"
+    "noBreaking": "No breaking changes",
+    "migrations_one": "1 database migration",
+    "migrations_other": "{{count}} database migrations",
+    "breaking_one": "1 breaking change",
+    "breaking_other": "{{count}} breaking changes"
   },
   "checks": {
-    "label": "Verificações",
-    "diskOk": "Disco OK: {{free}} livres, {{needed}} necessários",
-    "diskShort": "Disco insuficiente: {{free}} livres, {{needed}} necessários",
-    "diskUnknown": "Não foi possível medir o espaço livre em disco",
-    "backupAt": "O backup vai para {{dir}}",
-    "backupSkipped": "Backup ignorado, não haverá ponto de restauração",
-    "backupNone": "Nenhum backup pré-atualização está configurado"
+    "label": "Checks",
+    "diskOk": "Disk OK: {{free}} free, {{needed}} needed",
+    "diskShort": "Disk short: {{free}} free, {{needed}} needed",
+    "diskUnknown": "Free disk space could not be measured",
+    "backupAt": "Backup goes to {{dir}}",
+    "backupSkipped": "Backup skipped, there will be no restore point",
+    "backupNone": "No pre-upgrade backup is configured"
   },
   "downtime": {
-    "label": "Indisponibilidade",
-    "estimate": "Cerca de {{seconds}} s offline enquanto o servidor reinicia",
-    "restart": "Reinício: {{behaviour}}"
+    "label": "Downtime",
+    "estimate": "About {{seconds}} s offline while the server restarts",
+    "restart": "Restart: {{behaviour}}"
   },
   "restore": {
-    "label": "Se algo der errado, restaure com",
-    "after": "Guarde este comando. Ele restaura o banco de dados ao estado anterior à atualização.",
-    "copyLabel": "Comando de restauração"
+    "label": "If something goes wrong, restore with",
+    "after": "Keep this command. It restores the database to how it was before the upgrade.",
+    "copyLabel": "Restore command"
   },
   "blocked": {
-    "disk": "Espaço livre em disco insuficiente. Libere {{short}} ou mova o diretório de dados e depois recarregue.",
-    "plan": "Esta atualização não pode começar: {{reason}}",
-    "planUnknown": "O plano de atualização falhou. Recarregue a página ou execute a atualização pela linha de comando.",
-    "notes": "As notas de versão desta versão ainda não estão disponíveis. Tente novamente em breve."
+    "disk": "Not enough free disk. Free up {{short}} or move the data directory, then reload.",
+    "plan": "This upgrade cannot start: {{reason}}",
+    "planUnknown": "The upgrade plan failed. Reload the page, or run the upgrade from the command line.",
+    "notes": "Release notes for this version are not available yet. Try again shortly."
   },
   "skip": {
-    "toggle": "Mostrar opções de backup (1)",
-    "label": "Ignorar o backup pré-atualização",
-    "warning": "Nenhum ponto de restauração será criado. Se a atualização falhar, você não poderá voltar aos dados atuais.",
-    "hint": "O backup falhou. Corrija a causa e tente novamente, ou ignore-o por sua conta e risco."
+    "toggle": "Show backup options (1)",
+    "label": "Skip the pre-upgrade backup",
+    "warning": "No restore point will be created. If the upgrade fails you cannot return to the current data.",
+    "hint": "The backup failed. Fix the cause and try again, or skip it at your own risk."
   },
   "backupFailed": {
-    "title": "O backup pré-atualização falhou, então nada foi alterado",
-    "next": "Libere espaço em disco ou verifique se o diretório de backup é gravável e depois pressione Atualizar novamente. Você também pode ignorar o backup em Avançado."
+    "title": "The pre-upgrade backup failed, so nothing was changed",
+    "next": "Free up disk space or check that the backup directory is writable, then press Upgrade again. You can also skip the backup under Advanced."
   },
   "rollback": {
-    "unverified": "Ainda não verificado: {{name}}. A integridade é verificada quando a restauração é aplicada, e um backup danificado não substitui nada."
+    "unverified": "Not yet verified: {{name}}. Its integrity check runs when the restore is applied, and a damaged backup replaces nothing."
   }
 }

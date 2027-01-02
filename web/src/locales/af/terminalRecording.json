@@ -1,0 +1,23 @@
+{
+  "badge": "Recording",
+  "notice": "This session is recorded. Output is stored encrypted and app admins can replay it. Typed input the shell echoes is included, and hiding secrets is best effort.",
+  "title": "Terminal recordings",
+  "description": "Recorded output of terminal sessions on this app. Typed input the shell echoes is included, and hiding secrets is best effort. One-off commands run without a terminal are not recorded.",
+  "empty": "No recordings yet.",
+  "replay": "Replay",
+  "close": "Close",
+  "delete": "Delete",
+  "confirmDelete": "Confirm delete",
+  "deleteFailed": "Could not delete the recording.",
+  "loading": "Loading recording...",
+  "loadFailed": "Could not load the recording.",
+  "damaged": "This recording is damaged. Parts are missing.",
+  "region": "Recorded terminal output",
+  "size": "{{kb}} KB",
+  "state": {
+    "recording": "Recording",
+    "complete": "Complete",
+    "truncated": "Truncated",
+    "interrupted": "Interrupted"
+  }
+}

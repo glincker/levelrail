@@ -5,15 +5,15 @@
     "asOf": "As of {{time}}.",
     "aboutLabel": "What these charts count",
     "about": "CPU, memory, network and disk I/O add up the app containers on this server, not the whole host, and leave out databases. Disk space and host memory are real host readings, collected only on the control plane server.",
-    "summed_one": "Summed across {{count}} container",
-    "summed_other": "Summed across {{count}} containers",
     "percentUsed": "{{percent}}% used",
     "percentAvailable": "{{percent}}% available",
     "diskSpace": "Disk space",
     "hostMemory": "Memory (host)",
     "used": "Used",
     "total": "Total",
-    "available": "Available"
+    "available": "Available",
+    "summed_one": "Summed across {{count}} container",
+    "summed_other": "Summed across {{count}} containers"
   },
   "chart": {
     "noData": "No data in this range.",
@@ -419,16 +419,12 @@
   "explorer": {
     "title": "Top error signatures",
     "subtitle": "Similar error lines grouped together, with numbers, ids and timestamps ignored.",
-    "occurrences_one": "{{count}} occurrence",
-    "occurrences_other": "{{count}} occurrences",
     "firstSeen": "first seen {{time}}",
     "lastSeen": "last seen {{time}}",
     "newBadge": "New",
     "sparkline": "Trend of {{count}} occurrences over the selected range",
     "viewLines": "View lines",
     "alertOnThis": "Alert on this",
-    "onlyNew_one": "Only new ({{count}})",
-    "onlyNew_other": "Only new ({{count}})",
     "noNew": "No new error types in this range.",
     "empty": "No error lines in this range.",
     "emptyHint": "Widen the time range or check back after the next deploy.",
@@ -476,8 +472,6 @@
     "loading": "Loading...",
     "signatureFilter": "Showing lines of error signature {{id}}.",
     "clearSignature": "Show all lines",
-    "newErrorTypes_one": "{{count}} new error type since this deploy",
-    "newErrorTypes_other": "{{count}} new error types since this deploy",
     "tabErrors": "Errors",
     "tabLive": "Live",
     "tabSearch": "Search",
@@ -487,7 +481,13 @@
     "searchPlaceholder": "Search log messages...",
     "searchLabel": "Search log messages",
     "clearSearch": "Clear search",
-    "searchSyntax": "Syntax: \"exact phrase\", prefix*, a OR b, a NOT b, -word, ( ) to group."
+    "searchSyntax": "Syntax: \"exact phrase\", prefix*, a OR b, a NOT b, -word, ( ) to group.",
+    "occurrences_one": "{{count}} occurrence",
+    "occurrences_other": "{{count}} occurrences",
+    "onlyNew_one": "Only new ({{count}})",
+    "onlyNew_other": "Only new ({{count}})",
+    "newErrorTypes_one": "{{count}} new error type since this deploy",
+    "newErrorTypes_other": "{{count}} new error types since this deploy"
   },
   "slo": {
     "title": "Service level objectives",
@@ -528,8 +528,6 @@
     "metric": "Metric",
     "pickMetric": "Pick a metric",
     "range": "Range",
-    "hours_one": "Last {{count}} hour",
-    "hours_other": "Last {{count}} hours",
     "empty": "No series stored yet. The first scrape runs on the next interval.",
     "port": "Container port",
     "path": "Path",
@@ -545,7 +543,9 @@
     "notFound": "No metrics endpoint on these ports: {{ports}}.",
     "replaceTitle": "Replace the scrape target?",
     "replaceBody": "A found endpoint overwrites the current port and path.",
-    "replaceConfirm": "Replace target"
+    "replaceConfirm": "Replace target",
+    "hours_one": "Last {{count}} hour",
+    "hours_other": "Last {{count}} hours"
   },
   "replicas": {
     "title": "Per replica",
@@ -667,12 +667,12 @@
   },
   "fleetResources": {
     "title": "Fleet resource usage",
-    "across_one": "Across {{count}} app",
-    "across_other": "Across {{count}} apps",
     "totalCpu": "Total CPU",
     "totalMemory": "Total memory",
     "noData": "No data yet.",
-    "collecting": "Collecting data..."
+    "collecting": "Collecting data...",
+    "across_one": "Across {{count}} app",
+    "across_other": "Across {{count}} apps"
   },
   "settingsCard": {
     "remoteRead": "Remote read (Prometheus)",

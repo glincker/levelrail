@@ -1,3 +1,3 @@
 {
-  "hint": "アプリの直近のビルドまたはデプロイのp50が、そのアプリ自身の以前のp50を大きく上回っている間発報し、増加したステージを示します。割合と実行ウィンドウは設定のランタイム設定で指定します（alerts.duration_regression_percent、alerts.duration_regression_recent、alerts.duration_regression_baseline）。所要時間が通常に戻ると解消されます。"
+  "hint": "Fires while an app's recent build or deploy p50 is well above its own earlier p50, and names the stage that grew. Set the percent and run windows in Settings, Runtime settings (alerts.duration_regression_percent, alerts.duration_regression_recent, alerts.duration_regression_baseline). Resolves once durations return to normal."
 }

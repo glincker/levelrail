@@ -57,13 +57,11 @@
     "summary": "{{failing}} of {{total}} checks need attention",
     "allGood": "Nothing needs attention.",
     "score": "{{passing}} of {{total}} passing",
-    "passingLine_one": "{{count}} check passing",
-    "passingLine_other": "{{count}} checks passing",
     "showPassing": "Show passing checks",
-    "hidePassing": "Hide passing checks"
+    "hidePassing": "Hide passing checks",
+    "passingLine_one": "{{count}} check passing",
+    "passingLine_other": "{{count}} checks passing"
   },
-  "blockers_one": "{{count}} blocker, {{dependent}} depend on it",
-  "blockers_other": "{{count}} blockers, {{dependent}} depend on them",
   "showDependent": "Show dependent checks",
   "hideDependent": "Hide dependent checks",
   "stuck": {
@@ -332,5 +330,7 @@
     "redeploy": "Redeploy after applying",
     "applying": "Applying...",
     "apply": "Apply fix"
-  }
+  },
+  "blockers_one": "{{count}} blocker, {{dependent}} depend on it",
+  "blockers_other": "{{count}} blockers, {{dependent}} depend on them"
 }

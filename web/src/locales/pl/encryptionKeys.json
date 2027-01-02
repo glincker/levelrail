@@ -1,0 +1,152 @@
+{
+  "rotateMaster": {
+    "trigger": "Rotate master key",
+    "title": "Rotate the master key?",
+    "description": "Re-wraps every stored secret (app env vars, SMTP credentials, git provider app secrets, backup target credentials, and more) under a new master key, live, without a restart. Keep the current key available until this succeeds: a rotation that fails partway through needs it to retry.",
+    "guide": "Read the rotation guide before doing this for the first time",
+    "newKey": "New master key",
+    "show": "Show value",
+    "hide": "Hide value",
+    "newKeyHint": "Generated ahead of time. Never sent anywhere but this request. It is the same value this command reads from a file:",
+    "confirmLabel": "Type \"{{phrase}}\" to confirm",
+    "cancel": "Cancel",
+    "submit": "Rotate now",
+    "rotating": "Rotating...",
+    "doneTitle": "Master key rotated",
+    "doneDescription": "Rotated at {{at}}. Every stored secret was re-wrapped under the new key; nothing else changed.",
+    "writtenTitle": "Written to the master key file",
+    "writtenBody": "This control plane will pick up the new key automatically on its next restart. No action needed.",
+    "notPersistedTitle": "Not persisted to disk",
+    "notPersistedBody": "The new key was applied live but not written to a key file (environment-sourced master key, or the file write failed). You must update APP_MASTER_KEY (or the key file) with the new value yourself before this control plane next restarts, or it will be unable to read any stored secret.",
+    "followUp": "Follow-up needed",
+    "rebound": "Bound {{rebound}} legacy secret values to their slot, {{remaining}} remaining.",
+    "done": "Done"
+  },
+  "master": {
+    "title": "Master key",
+    "never": "Never rotated",
+    "age_one": "{{count}} day old",
+    "age_few": "{{count}} days old",
+    "age_many": "{{count}} days old",
+    "age_other": "{{count}} days old"
+  },
+  "apps": {
+    "title": "App data keys",
+    "empty": "No app has stored a secret yet, so there are no data keys to rotate.",
+    "overdue": "Past limit",
+    "current": "Current",
+    "rotate": "Rotate key",
+    "rotateAll": "Rotate all keys",
+    "neverRotated": "Created {{date}}",
+    "age_one": "{{count}} day",
+    "age_few": "{{count}} days",
+    "age_many": "{{count}} days",
+    "age_other": "{{count}} days",
+    "values_one": "{{count}} secret",
+    "values_few": "{{count}} secrets",
+    "values_many": "{{count}} secrets",
+    "values_other": "{{count}} secrets"
+  },
+  "lastRun": {
+    "title": "Last rotate all run",
+    "progress": "{{done}} of {{total}} apps, {{failed}} failed",
+    "finished": "Finished {{date}}",
+    "interrupted": "Interrupted. Rotate all keys again to resume where it stopped."
+  },
+  "policy": {
+    "title": "Maximum key age",
+    "description": "Send a reminder through your notification channels when a key is older than this. 0 turns reminders off.",
+    "maxAge": "Maximum age in days",
+    "remindEvery": "Repeat the reminder every (days)",
+    "save": "Save policy",
+    "saving": "Saving",
+    "saved": "Key age policy saved"
+  },
+  "hint": {
+    "fixMaster": "Rotate now",
+    "fixApp": "Rotate this key",
+    "fixAll": "Rotate all keys",
+    "fixPolicy": "Remind me every 90 days"
+  },
+  "confirm": {
+    "titleOne": "Rotate the data key for {{app}}?",
+    "titleAll": "Rotate every app data key?",
+    "descriptionOne": "A new key is generated and every secret of this app is re-encrypted in one step. If anything fails, nothing changes.",
+    "descriptionAll": "Each app is rotated in its own step. A run that stops part way resumes where it left off.",
+    "consequenceReadable": "All secrets stay readable and no restart is needed.",
+    "consequenceAudit": "The rotation is recorded in the audit log.",
+    "action": "Rotate",
+    "pending": "Rotating",
+    "typed": "ROTATE"
+  },
+  "result": {
+    "all": "Rotated {{rotated}} keys, {{skipped}} already current",
+    "allFailed": "{{failed}} keys could not be rotated and were left unchanged: {{names}}",
+    "partial": "The run was cut short. Rotate all keys again to resume.",
+    "single_one": "Rotated the key for {{app}} and re-encrypted {{count}} secret",
+    "single_few": "Rotated the key for {{app}} and re-encrypted {{count}} secrets",
+    "single_many": "Rotated the key for {{app}} and re-encrypted {{count}} secrets",
+    "single_other": "Rotated the key for {{app}} and re-encrypted {{count}} secrets"
+  },
+  "errors": {
+    "load": "Could not load encryption key status",
+    "rotate": "Rotation failed",
+    "drill": "Key drill failed"
+  },
+  "title": "Encryption keys",
+  "description": "Every secret is encrypted with a data key for its app, and those keys are protected by the master key. Rotate them to limit how long any one key is in use.",
+  "guide": "Key rotation guide",
+  "noMatch": "No keys match.",
+  "groups": {
+    "platform": "Platform",
+    "apps": "Apps and mail"
+  },
+  "search": {
+    "label": "Search keys",
+    "placeholder": "Search keys"
+  },
+  "filter": {
+    "overdue": "Needs rotation"
+  },
+  "summary": {
+    "maxAgeOff": "No age limit",
+    "rotateAll": "Rotate all",
+    "keys_one": "{{count}} key",
+    "keys_few": "{{count}} keys",
+    "keys_many": "{{count}} keys",
+    "keys_other": "{{count}} keys",
+    "oldest_one": "oldest {{count}} day",
+    "oldest_few": "oldest {{count}} days",
+    "oldest_many": "oldest {{count}} days",
+    "oldest_other": "oldest {{count}} days",
+    "maxAge_one": "Max age {{count}} day",
+    "maxAge_few": "Max age {{count}} days",
+    "maxAge_many": "Max age {{count}} days",
+    "maxAge_other": "Max age {{count}} days"
+  },
+  "drill": {
+    "title": "Key drill",
+    "description": "Read every secret with the current key without changing anything. Add a candidate key file (inside the data or backup directory) to test a rotation target.",
+    "candidateLabel": "Candidate key file",
+    "candidatePlaceholder": "Candidate key file (optional)",
+    "run": "Run drill",
+    "running": "Running",
+    "summary": "{{total}} secrets checked: {{ok}} ok, {{failed}} failed.",
+    "failedNames": "Failed: {{names}}",
+    "candidate": "Candidate reads {{unwrapped}} of {{total}} data keys as stored; re-wrapping works for {{rewrap}}.",
+    "candidateSame": "The candidate is the active key."
+  },
+  "escrow": {
+    "pathLabel": "Key backup file",
+    "pathPlaceholder": "Backup file (default: backup directory)",
+    "check": "Check backup",
+    "checking": "Checking",
+    "match": "Backup at {{path}} matches the active key.",
+    "problem": {
+      "not_found": "No key backup found at {{path}}.",
+      "unreadable": "The backup at {{path}} cannot be read.",
+      "not_a_master_key": "The file at {{path}} is not a master key.",
+      "fingerprint_mismatch": "The backup at {{path}} belongs to a different key."
+    }
+  }
+}

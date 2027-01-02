@@ -1,13 +1,13 @@
 {
-  "open": "Comparer les schémas",
-  "title": "Comparer deux schémas",
-  "description": "Choisissez deux bases PostgreSQL pour voir leurs différences et copier le SQL.",
-  "database": "Base à modifier",
-  "with": "Doit correspondre à",
-  "swap": "Inverser",
-  "choose": "Choisir une base",
-  "tooFew": "Il faut deux bases PostgreSQL pour comparer. Créez ou connectez-en une autre.",
-  "direction": "Le SQL aligne {{database}} sur {{with}}.",
-  "listFailed": "Impossible de charger vos bases : {{error}}",
-  "promote": "Comparer les schémas des bases"
+  "open": "Compare schemas",
+  "title": "Compare two schemas",
+  "description": "Pick two PostgreSQL databases to see how they differ and copy the SQL.",
+  "database": "Database to change",
+  "with": "Should match",
+  "swap": "Swap",
+  "choose": "Choose a database",
+  "tooFew": "You need two PostgreSQL databases to compare. Create or connect another one.",
+  "direction": "The SQL makes {{database}} match {{with}}.",
+  "listFailed": "Could not load your databases: {{error}}",
+  "promote": "Compare database schemas"
 }

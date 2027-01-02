@@ -1,0 +1,52 @@
+{
+  "title": "Mail today",
+  "path": "Path of a message",
+  "domains": "DNS by domain",
+  "showWhy": "Show why",
+  "verdict": {
+    "down": "The mail server is not running",
+    "unknown": "Queue state not available",
+    "stuck": "Stuck in the queue: {{total}}",
+    "blocked": "Outbound port 25 is blocked",
+    "clear": "No mail is stuck in the queue"
+  },
+  "step": {
+    "dns": "DNS",
+    "port25": "Port 25 out",
+    "certificate": "Certificate",
+    "inbox": "Inbox"
+  },
+  "state": {
+    "ok": "Working",
+    "bad": "Needs a fix",
+    "unknown": "Not checked"
+  },
+  "fix": {
+    "dns": "Fix DNS",
+    "port25": "Check now",
+    "checking": "Checking",
+    "certificate": "Fix certificate",
+    "inbox": "Add mailbox"
+  },
+  "dns": {
+    "checking": "Checking",
+    "ok": "DNS ok",
+    "problems": "Problems: {{total}}",
+    "unknown": "Not checked",
+    "open": "Open",
+    "openFor": "Open DNS for {{domain}}",
+    "recheck": "Check again",
+    "recheckFor": "Check DNS again for {{domain}}",
+    "more": "More domains: {{total}}"
+  },
+  "test": {
+    "to": "Send a test to",
+    "placeholder": "you@example.com",
+    "send": "Send test",
+    "setUp": "Set up platform email to send a test",
+    "needsRoot": "Only a root user can send a test",
+    "invalid": "Enter a full email address",
+    "lastOk": "Last test reached {{to}}",
+    "lastFail": "Last test to {{to}} failed: {{message}}"
+  }
+}

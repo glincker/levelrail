@@ -1,41 +1,41 @@
 {
-  "title": "Действия с сервером",
-  "description": "Изменения с правами root на этом сервере. Сначала предпросмотр, затем подтверждение.",
-  "unavailable": "Здесь недоступно: {{reason}}",
-  "loadError": "Не удалось загрузить действия с сервером.",
-  "failed": "Не удалось выполнить изменение.",
-  "done": "Готово.",
-  "preview": "Предпросмотр",
-  "confirmBody": "Это меняет сам сервер. Работающие приложения могут быть затронуты.",
-  "stepUp": "Подтвердите свою личность, чтобы изменить сервер.",
+  "title": "Server actions",
+  "description": "Root changes to this server. Preview first, then confirm.",
+  "unavailable": "Not available here: {{reason}}",
+  "loadError": "Could not load server actions.",
+  "failed": "The change failed.",
+  "done": "Done.",
+  "preview": "Preview",
+  "confirmBody": "This changes the server itself. Running apps may be affected.",
+  "stepUp": "Confirm it is you to change the server.",
   "power": {
-    "title": "Перезагрузка или выключение",
-    "delay": "Задержка в минутах",
-    "reboot": "Перезагрузить сервер",
-    "shutdown": "Выключить сервер",
-    "cancel": "Отменить",
+    "title": "Restart or shut down",
+    "delay": "Delay in minutes",
+    "reboot": "Restart server",
+    "shutdown": "Shut down server",
+    "cancel": "Cancel",
     "scheduled": {
-      "reboot": "Перезагрузка запланирована на {{at}}.",
-      "shutdown": "Выключение запланировано на {{at}}."
+      "reboot": "A restart is scheduled for {{at}}.",
+      "shutdown": "A shutdown is scheduled for {{at}}."
     },
-    "skipBackup": "Перезагрузить без резервной копии перед обновлениями"
+    "skipBackup": "Restart without the patch safety backup"
   },
   "ssh": {
-    "title": "Вход по SSH с паролем",
-    "apply": "Отключить вход по паролю",
-    "pending": "Откройте новый терминал, войдите по ключу и сохраните изменение. Иначе оно отменится само.",
-    "keep": "Сохранить изменение",
-    "undo": "Отменить изменение",
-    "applied": "Защита входа по паролю включена.",
-    "keys": "Учётные записи с ключом: {{accounts}}"
+    "title": "SSH password login",
+    "apply": "Turn off password login",
+    "pending": "Open a new terminal and log in with your key, then keep the change. It is undone on its own otherwise.",
+    "keep": "Keep the change",
+    "undo": "Undo",
+    "applied": "Password login hardening is on.",
+    "keys": "Accounts with a key: {{accounts}}"
   },
   "docker": {
     "configFile": "daemon.json",
-    "title": "Настройки Docker",
-    "liveRestore": "Не останавливать контейнеры при перезапуске Docker",
-    "nofile": "Лимит открытых файлов",
-    "apply": "Применить настройки",
-    "revert": "Вернуть прежние настройки",
-    "restartNeeded": "Лимит файлов начнёт действовать после следующего перезапуска Docker."
+    "title": "Docker settings",
+    "liveRestore": "Keep containers running while Docker restarts",
+    "nofile": "Open file limit",
+    "apply": "Apply settings",
+    "revert": "Restore previous settings",
+    "restartNeeded": "The file limit takes effect after the next Docker restart."
   }
 }

@@ -1,4 +1,4 @@
 {
-  "review": "Examiner",
-  "reviewLabel": "Examiner {{name}}"
+  "review": "Review",
+  "reviewLabel": "Review {{name}}"
 }

@@ -1,5 +1,5 @@
 {
-  "label": "Писать автору push, если его развертывание не удалось",
-  "hint": "Отправляется, только если адрес коммита принадлежит пользователю Levelrail.",
-  "failed": "Не удалось загрузить или сохранить настройку."
+  "label": "Email the pusher when their deploy fails",
+  "hint": "Sent only when the commit address belongs to a Levelrail user.",
+  "failed": "Could not load or save this setting."
 }

@@ -1,231 +1,231 @@
 {
   "top": {
-    "title": "Основные потребители ресурсов",
+    "title": "Top resource consumers",
     "cpu": "CPU",
-    "memory": "Память",
-    "network": "Сеть",
-    "disk": "Диск",
-    "inOut": "{{rx}} вход / {{tx}} выход",
-    "readWritten": "{{read}} прочитано / {{written}} записано",
-    "database": "База данных"
+    "memory": "Memory",
+    "network": "Network",
+    "disk": "Disk",
+    "inOut": "{{rx}} in / {{tx}} out",
+    "readWritten": "{{read}} read / {{written}} written",
+    "database": "Database"
   },
   "stage": {
-    "title": "Быстрая навигация",
-    "description": "Удерживайте L в любой момент, чтобы открыть это окно. Выберите пункт или переключайтесь стрелками. Нажмите Escape, чтобы закрыть.",
-    "goTo": "Перейти",
-    "goToLabel": "Перейти: {{label}}",
-    "close": "Закрыть"
+    "title": "Quick navigation",
+    "description": "Hold L any time to summon this. Pick a destination, or move between them with the arrow keys. Press Escape to close.",
+    "goTo": "Go to",
+    "goToLabel": "Go to {{label}}",
+    "close": "Close"
   },
   "gitRepo": {
-    "selected": "Выбрано:"
+    "selected": "Selected:"
   },
   "integration": {
-    "attach": "Подключить интеграцию",
-    "attachTitle": "Подключить интеграцию",
-    "fillHint": "Заполните поля, нужные этой интеграции. Значения хранятся в зашифрованном виде и больше не показываются.",
-    "pickHint": "Выберите инструмент и вставьте его ключи. Приложение получит их как переменные окружения при следующем деплое.",
-    "back": "Назад",
-    "optional": " (необязательно)",
-    "defaultsTo": "Если оставить пустым, используется {{value}}.",
-    "docs": "Инструкция по настройке {{name}}",
-    "attaching": "Подключение...",
-    "submit": "Подключить",
-    "search": "Поиск интеграций",
-    "searchPlaceholder": "Поиск интеграций...",
-    "allAttached": "Все доступные интеграции уже подключены.",
-    "noMatch": "Нет интеграций по запросу «{{search}}».",
-    "required": "Поле {{name}} обязательно",
-    "attachedTitle": "Интеграция подключена.",
-    "attachedDescription": "Переменные {{name}} будут добавлены при следующем деплое {{app}}.",
-    "failed": "Не удалось подключить интеграцию."
+    "attach": "Attach integration",
+    "attachTitle": "Attach an integration",
+    "fillHint": "Fill in the field(s) this integration needs. Values are stored encrypted and never shown again.",
+    "pickHint": "Pick a tool, then paste its keys. They reach the app as env vars at its next deploy.",
+    "back": "Back",
+    "optional": " (optional)",
+    "defaultsTo": "Defaults to {{value}} if left blank.",
+    "docs": "{{name}} setup docs",
+    "attaching": "Attaching...",
+    "submit": "Attach",
+    "search": "Search integrations",
+    "searchPlaceholder": "Search integrations...",
+    "allAttached": "Every available integration is already attached.",
+    "noMatch": "No integrations match \"{{search}}\".",
+    "required": "{{name}} is required",
+    "attachedTitle": "Integration attached.",
+    "attachedDescription": "{{name}}'s env vars will be injected at {{app}}'s next deploy.",
+    "failed": "Could not attach integration."
   },
   "secret": {
-    "notConfigured": "Секреты на этом сервере не настроены",
-    "notConfiguredBody": "Панель управления запущена без APP_MASTER_KEY и не может шифровать и хранить секреты. Задайте APP_MASTER_KEY и перезапустите её.",
-    "set": "Задано {{age}}",
-    "needsRotation": "Требуется ротация",
-    "key": "Ключ",
-    "value": "Значение",
-    "valuePlaceholder": "секретное значение",
-    "hide": "Скрыть значение",
-    "show": "Показать значение"
+    "notConfigured": "Secrets are not configured on this server",
+    "notConfiguredBody": "The control plane was started without APP_MASTER_KEY set, so it cannot encrypt or store secret values. Set APP_MASTER_KEY and restart the control plane to enable this.",
+    "set": "Set {{age}}",
+    "needsRotation": "Needs rotation",
+    "key": "Key",
+    "value": "Value",
+    "valuePlaceholder": "secret value",
+    "hide": "Hide value",
+    "show": "Show value"
   },
   "chat": {
-    "history": "История",
-    "noSessions": "Прошлых сессий пока нет.",
-    "current": "Текущая сессия",
-    "resume": "Возобновить сессию",
-    "delete": "Удалить эту сессию",
-    "newChat": "Новый чат",
-    "emptyTitle": "Спросите о своей платформе",
-    "emptyDescription": "Логи, метрики, история деплоев и диагностика циклических перезапусков читаются автоматически. Всё, что меняет состояние (деплой, откат, перезапуск), всегда ждёт вашего подтверждения.",
-    "deleteTitle": "Удалить этот чат?",
-    "deleteBody": "Вся переписка будет удалена. Это нельзя отменить."
+    "history": "History",
+    "noSessions": "No previous sessions yet.",
+    "current": "Current session",
+    "resume": "Resume session",
+    "delete": "Delete this session",
+    "newChat": "New chat",
+    "emptyTitle": "Ask about your platform",
+    "emptyDescription": "Logs, metrics, deploy history, and crashloop diagnosis are read automatically. Anything that changes state (deploy, rollback, restart) always waits for your approval first.",
+    "deleteTitle": "Delete this chat?",
+    "deleteBody": "The whole conversation is removed. This cannot be undone."
   },
   "env": {
-    "notFound": "Окружение не найдено в проекте «{{name}}».",
-    "backTo": "Назад к {{name}}",
-    "compare": "Сравнить",
-    "others": "Другие окружения",
-    "backToProjects": "Назад к проектам"
+    "notFound": "Environment not found in project “{{name}}”.",
+    "backTo": "Back to {{name}}",
+    "compare": "Compare",
+    "others": "Other environments",
+    "backToProjects": "Back to projects"
   },
   "api": {
-    "noDescription": "Для этого маршрута пока нет описания.",
-    "requestBody": "Тело запроса (JSON)",
-    "exampleResponse": "Пример ответа",
-    "sending": "Отправка…",
-    "tryIt": "Попробовать",
-    "mutating": "Это отправит на этот сервер настоящий запрос {{method}}, а не имитацию.",
-    "networkError": "ошибка сети"
+    "noDescription": "No description generated for this route yet.",
+    "requestBody": "Request body (JSON)",
+    "exampleResponse": "Example response",
+    "sending": "Sending…",
+    "tryIt": "Try it",
+    "mutating": "This sends a real {{method}} request to this instance, not a simulation.",
+    "networkError": "network error"
   },
   "meshKey": {
-    "rotate": "Сменить ключ",
-    "title": "Сменить ключ WireGuard для «{{name}}»?",
-    "subtitle": "Создаёт новую пару ключей и сразу делает её mesh-идентичностью этого узла. Остальные узлы получат новый открытый ключ при следующей сверке, поэтому возможен краткий разрыв соединения. Следите за статусом ниже.",
-    "cancel": "Отмена",
-    "rotating": "Смена ключа...",
-    "done": "Ключ для «{{name}}» сменён.",
-    "waiting": "Ожидается подтверждение нового ключа узлами."
+    "rotate": "Rotate key",
+    "title": "Rotate WireGuard key for “{{name}}”?",
+    "subtitle": "Generates a fresh keypair and makes it this node's live mesh identity immediately. Every other node picks up the new public key on its next reconcile pass, not instantly, so this node may see a brief mesh reconnect blip until the whole fleet catches up. Watch the rotation status below to see when it's confirmed.",
+    "cancel": "Cancel",
+    "rotating": "Rotating...",
+    "done": "Key rotated for \"{{name}}\".",
+    "waiting": "Waiting for the fleet to confirm the new key."
   },
   "tiles": {
     "cpu": "CPU",
-    "memory": "Память",
-    "about": "О метрике «{{label}}»",
-    "trend": "Динамика: {{label}}",
-    "usage": "Использование: {{label}}",
-    "na": "н/д",
-    "cpuLimit": "из лимита {{cores}} CPU",
-    "noCpuLimit": "лимит CPU не задан",
-    "memLimit": "из {{limit}}",
-    "noMemLimit": "лимит памяти не задан",
-    "cpuInfo": "Загрузка CPU контейнером за последние 15 минут.",
-    "memInfo": "Память, занятая контейнером, относительно лимита, если он задан."
+    "memory": "Memory",
+    "about": "About {{label}}",
+    "trend": "{{label}} trend",
+    "usage": "{{label}} usage",
+    "na": "n/a",
+    "cpuLimit": "of {{cores}} CPU limit",
+    "noCpuLimit": "no CPU limit set",
+    "memLimit": "of {{limit}}",
+    "noMemLimit": "no memory limit set",
+    "cpuInfo": "Container CPU use over the last 15 minutes.",
+    "memInfo": "Container memory in use, against the configured limit when one is set."
   },
   "image": {
-    "copyLabel": "Копировать закреплённую ссылку на образ",
-    "noDigest": "Нет проверенного дайджеста для копирования",
-    "copied": "Скопировано",
-    "copy": "Копировать",
-    "tagOnly": "Только тег. Дайджест реестра для этого деплоя не проверялся.",
-    "mismatch": "Запущенный контейнер не соответствует этому образу."
+    "copyLabel": "Copy pinned image reference",
+    "noDigest": "No verified digest to copy",
+    "copied": "Copied",
+    "copy": "Copy",
+    "tagOnly": "Tag only. The registry digest was not verified for this deploy.",
+    "mismatch": "The running container does not match this image."
   },
   "preflight": {
-    "checking": "Проверка...",
-    "title": "Предварительная проверка",
-    "run": "Запустить проверку",
-    "beforeCreate": "Проверить перед созданием"
+    "checking": "Checking...",
+    "title": "Preflight",
+    "run": "Run preflight",
+    "beforeCreate": "Check before creating"
   },
   "move": {
-    "plan": "План",
-    "downtime": "Простой",
-    "duration": "Простой длится, пока не скопируются все тома, и растёт с их размером. Исходные тома никогда не удаляются.",
-    "noRollback": "Автоматической проверки и отката нет: при сбое шага приложение остаётся остановленным, шаг показан здесь, и перенос можно безопасно повторить."
+    "plan": "Plan",
+    "downtime": "Downtime",
+    "duration": "Downtime lasts until every volume has copied, so it grows with volume size. Source volumes are never deleted.",
+    "noRollback": "There is no automatic health gate or rollback: if a step fails the app stays stopped, the failing step is shown here, and you can retry the move safely."
   },
   "githubApp": {
-    "installedTitle": "GitHub App установлено.",
-    "installedDescription": "Теперь можно выбирать репозитории."
+    "installedTitle": "GitHub App installed.",
+    "installedDescription": "Repositories are now available to pick from."
   },
   "wizard": {
-    "continue": "Продолжить",
-    "skip": "Пропустить шаг"
+    "continue": "Continue",
+    "skip": "Skip this step"
   },
   "confirm": {
-    "keep": "Оставить как есть"
+    "keep": "Keep as is"
   },
   "role": {
-    "label": "Роль",
-    "custom": "Своя",
-    "customDescription": "Набор прав, выбранный вручную и не совпадающий ни с одной готовой ролью."
+    "label": "Role",
+    "custom": "Custom",
+    "customDescription": "A hand-picked ability set that does not match a curated role."
   },
   "protected": {
-    "notice": "«{{name}}»: защищённое окружение. Подтвердите, что хотите продолжить.",
-    "ack": "Понимаю и хочу продолжить."
+    "notice": "“{{name}}” is a protected environment. Confirm you mean to proceed.",
+    "ack": "I understand and want to proceed."
   },
   "probe": {
-    "title": "Попытки проверки готовности",
-    "attempt": "Попытка №{{number}}",
-    "ok": "успех",
-    "okWithCode": "успех ({{code}})",
-    "failed": "сбой",
+    "title": "Readiness probe attempts",
+    "attempt": "Attempt #{{number}}",
+    "ok": "ok",
+    "okWithCode": "ok ({{code}})",
+    "failed": "failed",
     "badgeOk": "OK",
-    "badgeFail": "СБОЙ"
+    "badgeFail": "FAIL"
   },
   "more": {
-    "abilities": "Права доступа",
-    "filterByAgent": "Фильтр по агенту",
-    "createRule": "Создать правило",
+    "abilities": "Abilities",
+    "filterByAgent": "Filter by agent",
+    "createRule": "Create rule",
     "git": {
-      "created": "Приложение «{{name}}» создано, сборка запущена.",
-      "watching": "Открыт журнал сборки.",
-      "source": "Источник",
-      "name": "Название",
-      "namePlaceholder": "например, marketing-site",
-      "build": "Сборка",
-      "creating": "Создание...",
-      "connecting": "Подключение...",
-      "building": "Сборка...",
-      "retry": "Повторить сборку",
-      "submit": "Собрать и развернуть"
+      "created": "App \"{{name}}\" created, build triggered.",
+      "watching": "Watching the build log now.",
+      "source": "Source",
+      "name": "Name",
+      "namePlaceholder": "e.g. marketing-site",
+      "build": "Build",
+      "creating": "Creating...",
+      "connecting": "Connecting...",
+      "building": "Building...",
+      "retry": "Retry build",
+      "submit": "Build and deploy"
     },
     "create": {
       "docker-image": {
-        "label": "Образ Docker",
-        "description": "Образ уже собран и загружен туда, откуда Docker может его получить."
+        "label": "Docker image",
+        "description": "You've already built an image and pushed it somewhere Docker can pull it from."
       },
       "dockerfile-git": {
-        "label": "Развернуть из git",
-        "description": "Укажите репозиторий, мы соберём и развернём его."
+        "label": "Deploy from git",
+        "description": "Point us at your repository, we'll build and deploy it for you."
       },
       "docker-compose": {
         "label": "Docker Compose",
-        "description": "Вставьте или загрузите compose.yaml и разверните сразу все описанные сервисы."
+        "description": "Paste or upload a compose.yaml and deploy every service it defines at once."
       },
       "browse-templates": {
-        "label": "Выбрать шаблон",
-        "description": "Выберите из подборки готовых сервисов, таких как n8n, Gitea и MinIO."
+        "label": "Browse templates",
+        "description": "Pick from a curated catalog of ready-to-deploy services like n8n, Gitea, and MinIO."
       }
     },
-    "noResources": "Нет ресурсов по запросу «{{search}}».",
-    "frequency": "Периодичность",
-    "cronHelp": "Стандартный cron из 5 полей: минута час день месяц день недели.",
+    "noResources": "No resources match “{{search}}”.",
+    "frequency": "Frequency",
+    "cronHelp": "Standard 5-field cron: minute hour day-of-month month day-of-week.",
     "chart": {
-      "memory_usage_bytes": "Использование",
-      "memory_limit_bytes": "Лимит",
-      "network_rx_bytes": "Получено",
-      "network_tx_bytes": "Отправлено",
-      "disk_read_bytes": "Чтение",
-      "disk_write_bytes": "Запись"
+      "memory_usage_bytes": "Usage",
+      "memory_limit_bytes": "Limit",
+      "network_rx_bytes": "Received",
+      "network_tx_bytes": "Sent",
+      "disk_read_bytes": "Read",
+      "disk_write_bytes": "Write"
     },
-    "detecting": "Определение...",
-    "detected": "Обнаружено: {{name}}",
-    "role": "Роль",
+    "detecting": "Detecting...",
+    "detected": "Detected: {{name}}",
+    "role": "Role",
     "run": {
-      "status": "Статус",
-      "run": "Запуск",
-      "trigger": "Триггер",
+      "status": "Status",
+      "run": "Run",
+      "trigger": "Trigger",
       "ref": "Ref",
-      "started": "Начат",
-      "duration": "Длительность"
+      "started": "Started",
+      "duration": "Duration"
     },
-    "view": "Открыть",
-    "restores": "Восстановления",
-    "trial": "Пробное",
-    "p95": "задержка p95",
-    "errorRate": "доля ошибок 5xx",
-    "never": "Никогда",
-    "currentProduction": "Текущий релиз в продакшене",
-    "currentRelease": "(текущий релиз)",
-    "formFieldsFailed": "Не удалось загрузить поля формы. Перезагрузите страницу и повторите попытку.",
-    "thisControlPlane": "Этот управляющий сервер (локальный)",
-    "noPublicUrl": "Публичного URL пока нет.",
-    "addDomain": "Добавить домен",
-    "urlCopied": "URL скопирован",
-    "copyUrl": "Скопировать URL",
-    "watchLive": "Смотреть в реальном времени",
-    "allApps": "Все приложения",
-    "requestRate": "Частота запросов за последний час",
-    "noApps": "Приложений пока нет",
-    "repository": "Репозиторий",
-    "breadcrumb": "Навигационная цепочка"
+    "view": "View",
+    "restores": "Restores",
+    "trial": "Trial",
+    "p95": "p95 latency",
+    "errorRate": "5xx error rate",
+    "never": "Never",
+    "currentProduction": "Current production release",
+    "currentRelease": "(current release)",
+    "formFieldsFailed": "The form fields could not be loaded. Reload the page and try again.",
+    "thisControlPlane": "This control plane (local)",
+    "noPublicUrl": "No public URL yet.",
+    "addDomain": "Add a domain",
+    "urlCopied": "URL copied",
+    "copyUrl": "Copy URL",
+    "watchLive": "Watch live",
+    "allApps": "All apps",
+    "requestRate": "Request rate, last hour",
+    "noApps": "No apps yet",
+    "repository": "Repository",
+    "breadcrumb": "Breadcrumb"
   }
 }

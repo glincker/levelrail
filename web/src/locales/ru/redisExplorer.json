@@ -1,57 +1,57 @@
 {
   "note": {
-    "locked": "Только чтение. Разблокируйте запись выше, чтобы изменить или удалить ключ.",
-    "unlocked": "Запись разблокирована. Изменения применяются сразу и попадают в журнал аудита."
+    "locked": "Read only. Unlock writes above to edit or delete a key.",
+    "unlocked": "Writes are unlocked. Changes apply right away and are recorded in the audit log."
   },
   "clients": {
-    "title": "Подключенные клиенты",
-    "titleCount_one": "Подключенные клиенты: {{count}}",
-    "titleCount_other": "Подключенные клиенты: {{count}}",
-    "refresh": "Обновить",
-    "note": "Сначала самые неактивные. Каждая загрузка попадает в журнал аудита, так как видны адреса.",
-    "empty": "Нет подключенных клиентов.",
-    "seconds": "{{value}} с",
-    "truncated": "Список обрезан по лимиту строк.",
+    "title": "Connected clients",
+    "refresh": "Refresh",
+    "note": "Longest idle first. Each load is recorded in the audit log because it shows client addresses.",
+    "empty": "No connected clients.",
+    "seconds": "{{value}} s",
+    "truncated": "The list was cut at the row limit.",
     "col": {
-      "addr": "Адрес",
-      "user": "Пользователь",
-      "db": "База",
-      "cmd": "Последняя команда",
-      "age": "Подключен",
-      "idle": "Неактивен",
-      "flags": "Флаги"
+      "addr": "Address",
+      "user": "User",
+      "db": "Database",
+      "cmd": "Last command",
+      "age": "Connected",
+      "idle": "Idle",
+      "flags": "Flags"
     },
-    "titleCount_few": "Подключенные клиенты: {{count}}",
-    "titleCount_many": "Подключенные клиенты: {{count}}"
+    "titleCount_one": "{{count}} connected client",
+    "titleCount_few": "{{count}} connected clients",
+    "titleCount_many": "{{count}} connected clients",
+    "titleCount_other": "{{count}} connected clients"
   },
   "expiry": {
-    "title": "Задать срок",
-    "open": "Задать срок",
-    "amount": "Истекает через",
-    "unit": "Единица",
+    "title": "Set expiry",
+    "open": "Set expiry",
+    "amount": "Expires in",
+    "unit": "Unit",
     "units": {
-      "seconds": "Секунды",
-      "minutes": "Минуты",
-      "hours": "Часы",
-      "days": "Дни"
+      "seconds": "Seconds",
+      "minutes": "Minutes",
+      "hours": "Hours",
+      "days": "Days"
     },
-    "note": "По истечении этого времени ключ удаляется.",
-    "remove": "Убрать срок",
-    "save": "Задать срок"
+    "note": "The key is deleted when this time runs out.",
+    "remove": "Remove expiry",
+    "save": "Set expiry"
   },
   "edit": {
-    "title": "Изменить значение",
-    "open": "Изменить значение",
-    "label": "Значение",
-    "note": "Срок не меняется. Сохранение остановится, если значение изменилось после открытия.",
-    "cancel": "Отмена",
-    "save": "Сохранить значение",
-    "blocked": "Это значение нельзя изменить здесь: оно обрезано, двоичное или содержит переводы строк Windows."
+    "title": "Edit value",
+    "open": "Edit value",
+    "label": "Value",
+    "note": "The expiry stays as it is. Saving stops if the value changed since you opened it.",
+    "cancel": "Cancel",
+    "save": "Save value",
+    "blocked": "This value cannot be edited here because it is cut, binary or uses Windows line endings."
   },
   "delete": {
-    "title": "Удалить этот ключ?",
-    "open": "Удалить ключ",
-    "description": "{{key}} и его значение удаляются сразу. Отменить нельзя.",
-    "confirm": "Удалить ключ"
+    "title": "Delete this key?",
+    "open": "Delete key",
+    "description": "{{key}} and its value are removed right away. This cannot be undone.",
+    "confirm": "Delete key"
   }
 }

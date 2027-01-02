@@ -1,14 +1,14 @@
 {
-  "healthy": "Gültig",
-  "expiringSoon": "Läuft bald ab",
-  "expired": "Abgelaufen",
-  "renewalStalled": "Verlängerung hängt",
-  "stalledHint": "Die Verlängerung scheint zu hängen: Dieses Zertifikat ist abgelaufen oder läuft seit Stunden ohne Verlängerung ab. Prüfen Sie, ob die Domain auf diesen Server zeigt und die Ports 80 und 443 erreichbar sind, und sehen Sie dann in die Ingress-Logs.",
-  "stalledHintCa": "{{hint}} Die Zertifizierungsstelle meldete: {{reason}}",
-  "expiredToday": "heute abgelaufen",
-  "expiresToday": "läuft heute ab",
-  "expiredAgo_one": "vor {{count}} Tag abgelaufen",
-  "expiredAgo_other": "vor {{count}} Tagen abgelaufen",
-  "expiresIn_one": "läuft in {{count}} Tag ab",
-  "expiresIn_other": "läuft in {{count}} Tagen ab"
+  "healthy": "Healthy",
+  "expiringSoon": "Expiring soon",
+  "expired": "Expired",
+  "renewalStalled": "Renewal stalled",
+  "stalledHint": "Renewal appears stalled: this certificate is expired, or has been expiring with no renewal for hours. Check that the domain resolves to this server and that ports 80 and 443 are reachable, then look at the ingress logs.",
+  "stalledHintCa": "{{hint}} The certificate authority said: {{reason}}",
+  "expiredToday": "expired today",
+  "expiresToday": "expires today",
+  "expiredAgo_one": "expired {{count}} day ago",
+  "expiredAgo_other": "expired {{count}} days ago",
+  "expiresIn_one": "expires in {{count}} day",
+  "expiresIn_other": "expires in {{count}} days"
 }

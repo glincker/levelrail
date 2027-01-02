@@ -1,0 +1,36 @@
+{
+  "title": "TLS report",
+  "description": "Protocol versions, chain and days left for every domain.",
+  "run": "Check all domains",
+  "checking": "Checking...",
+  "allGood": "All good",
+  "empty": "No domains to check.",
+  "status": {
+    "ok": "OK",
+    "warn": "Warning",
+    "fail": "Fix now",
+    "unknown": "No answer"
+  },
+  "fix": {
+    "unreachable": "Point DNS at your server and open port 443, then diagnose the domain.",
+    "expired": "Renew the certificate now, or upload a new one.",
+    "expires_soon": "Check that renewal works, or upload a new certificate.",
+    "legacy_protocol": "Turn off TLS 1.0 and 1.1 on whatever answers for this domain, such as a CDN or proxy.",
+    "below_policy": "The ingress requires TLS 1.3 but this domain accepts 1.2. Set the same minimum on the CDN or proxy in front.",
+    "no_tls13": "Enable TLS 1.3 on whatever answers for this domain.",
+    "self_signed": "Replace the self signed certificate with one from a public certificate authority.",
+    "incomplete_chain": "Upload the full chain, including the intermediate certificates."
+  },
+  "attention_one": "{{count}} needs attention",
+  "attention_two": "{{count}} need attention",
+  "attention_other": "{{count}} need attention",
+  "skipped_one": "{{count}} more domain was not checked.",
+  "skipped_two": "{{count}} more domains were not checked.",
+  "skipped_other": "{{count}} more domains were not checked.",
+  "chain_one": "{{count}} certificate in chain",
+  "chain_two": "{{count}} certificates in chain",
+  "chain_other": "{{count}} certificates in chain",
+  "daysLeft_one": "{{count}} day left",
+  "daysLeft_two": "{{count}} days left",
+  "daysLeft_other": "{{count}} days left"
+}

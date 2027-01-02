@@ -23,21 +23,21 @@
   },
   "keepImages": {
     "title": "Keep last images per app",
-    "value_one": "{{count}} image per app",
-    "value_other": "{{count}} images per app",
     "field": "Images to keep",
     "unit": "images per app",
-    "what": "Older images of each app are removed by image cleanup. Live images and rollback pins are always kept."
+    "what": "Older images of each app are removed by image cleanup. Live images and rollback pins are always kept.",
+    "value_one": "{{count}} image per app",
+    "value_other": "{{count}} images per app"
   },
   "cacheAge": {
     "title": "Build cache max age",
+    "field": "Maximum age",
+    "unit": "hours",
+    "what": "Build cache older than this is removed by automatic cleanup.",
     "hours_one": "{{count}} hour",
     "hours_other": "{{count}} hours",
     "days_one": "{{count}} day",
-    "days_other": "{{count}} days",
-    "field": "Maximum age",
-    "unit": "hours",
-    "what": "Build cache older than this is removed by automatic cleanup."
+    "days_other": "{{count}} days"
   },
   "lowDisk": {
     "title": "Low disk warning",

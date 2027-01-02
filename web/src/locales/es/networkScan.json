@@ -1,10 +1,10 @@
 {
-  "open": "Explorar la red",
-  "title": "Dispositivos en tu red",
-  "body": "Busca puertos web en las redes privadas de este servidor. Marca los que quieras añadir.",
-  "scanning": "Explorando, puede tardar hasta un minuto.",
-  "none": "Nada respondió en un puerto web.",
-  "partial": "La exploración se detuvo en su límite de tiempo, así que pueden faltar dispositivos.",
-  "added": "Ya añadido",
-  "add": "Añadir {{count}} seleccionados"
+  "open": "Scan network",
+  "title": "Devices on your network",
+  "body": "Looks for web ports on this server's private networks. Tick the ones to add.",
+  "scanning": "Scanning, this can take up to a minute.",
+  "none": "Nothing answered on a web port.",
+  "partial": "The scan stopped at its time limit, so some devices may be missing.",
+  "added": "Already added",
+  "add": "Add {{count}} selected"
 }

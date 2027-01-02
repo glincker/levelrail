@@ -1,13 +1,13 @@
 {
-  "title": "ディスク状態の履歴",
+  "title": "Disk health history",
   "counter": {
-    "reallocated": "代替処理済みセクタ",
-    "pending": "保留中セクタ",
-    "media_errors": "メディアエラー",
-    "percent_used": "消耗度 (%)"
+    "reallocated": "Reallocated sectors",
+    "pending": "Pending sectors",
+    "media_errors": "Media errors",
+    "percent_used": "Wear used (%)"
   },
   "test": {
-    "short": "短いテスト",
-    "long": "長いテスト"
+    "short": "Short test",
+    "long": "Long test"
   }
 }

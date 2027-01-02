@@ -1,5 +1,5 @@
 {
-  "try": "Проверить в песочнице",
-  "title": "Проверить образ в песочнице",
-  "note": "В InstaBox отправляется только имя образа, без переменных окружения, секретов и томов. Если в машине нет Docker, измените команду."
+  "try": "Try in a sandbox",
+  "title": "Try the image in a sandbox",
+  "note": "Only the image name is sent to InstaBox, no environment variables, secrets or volumes. If the box has no Docker, edit the command."
 }

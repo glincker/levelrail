@@ -1,11 +1,11 @@
 {
-  "title": "Приложения без контейнеров",
-  "hint": "Читает по SSH приложения PM2 и systemd старого сервера. На нём ничего не меняется, значения переменных не показываются.",
-  "host": "Хост",
-  "user": "Пользователь SSH",
-  "fingerprint": "Отпечаток ключа хоста (SHA256:...)",
-  "key": "Закрытый ключ",
-  "scan": "Сканировать сервер",
-  "scanning": "Сканирование...",
-  "found": "Найдено приложений: {{count}}"
+  "title": "Apps running without containers",
+  "hint": "Read the PM2 and systemd apps of an old server over SSH. Nothing there changes and variable values are never shown.",
+  "host": "Host",
+  "user": "SSH user",
+  "fingerprint": "Host key fingerprint (SHA256:...)",
+  "key": "Private key",
+  "scan": "Scan server",
+  "scanning": "Scanning...",
+  "found": "{{count}} apps found"
 }

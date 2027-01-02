@@ -1,4 +1,4 @@
 {
-  "hint": "这台服务器上已经在运行一些服务了吗?",
-  "find": "查找这台服务器上已在运行的内容"
+  "hint": "Already running things on this server?",
+  "find": "Find what already runs on this server"
 }

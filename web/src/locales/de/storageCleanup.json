@@ -1,69 +1,69 @@
 {
-  "title": "Bereinigungsplan",
-  "description": "Prüfen Sie, was Levelrail entfernen würde, und wenden Sie dann nur an, was Sie auswählen.",
+  "title": "Cleanup plan",
+  "description": "Review what Levelrail would remove, then apply only what you pick.",
   "tabs": {
-    "label": "Bereiche der Bereinigung",
+    "label": "Cleanup sections",
     "plan": "Plan",
-    "history": "Verlauf"
+    "history": "History"
   },
   "stages": {
-    "containers": "Container",
+    "containers": "Containers",
     "images": "Images",
-    "build_cache": "Build-Cache",
+    "build_cache": "Build cache",
     "volumes": "Volumes",
-    "deploy_attempts": "Deploy-Versuche",
-    "api_tokens": "API-Tokens"
+    "deploy_attempts": "Deploy attempts",
+    "api_tokens": "API tokens"
   },
-  "wholeStage": "Gemeinsam bereinigt, alles dieser Stufe oder nichts.",
-  "selectStage": "Alles aus {{stage}} auswählen",
-  "selectRow": "{{name}} auswählen",
+  "wholeStage": "Cleaned together, all of this stage or none.",
+  "selectStage": "Select all of {{stage}}",
+  "selectRow": "Select {{name}}",
   "locked": {
-    "database": "Datenbankdaten werden nie automatisch entfernt.",
-    "kept": "Vorerst behalten.",
-    "label": "Gesperrt"
+    "database": "Database data is never removed automatically.",
+    "kept": "Kept for now.",
+    "label": "Locked"
   },
-  "stageNote": "Nicht ausgeführt: {{reason}}",
-  "loading": "Es wird geprüft, was entfernt werden kann",
-  "empty": "Nichts muss entfernt werden.",
-  "error": "Der Bereinigungsplan konnte nicht geladen werden.",
-  "retry": "Erneut versuchen",
-  "selected": "{{size}} ausgewählt in {{count}} Einträgen",
-  "none": "Nichts ausgewählt",
-  "preview": "Vorschau",
-  "previewing": "Vorschau wird erstellt",
-  "apply": "Anwenden",
-  "applying": "Wird angewendet",
+  "stageNote": "Not run: {{reason}}",
+  "loading": "Checking what can be removed",
+  "empty": "Nothing needs removing.",
+  "error": "Could not load the cleanup plan.",
+  "retry": "Try again",
+  "selected": "{{size}} selected in {{count}} items",
+  "none": "Nothing selected",
+  "preview": "Preview",
+  "previewing": "Previewing",
+  "apply": "Apply",
+  "applying": "Applying",
   "confirm": {
-    "line": "Jetzt {{size}} in {{count}} Einträgen entfernen? Gelöschte Daten können nicht wiederhergestellt werden.",
-    "yes": "Ja, löschen",
-    "cancel": "Abbrechen"
+    "line": "Remove {{size}} in {{count}} items now? Deleted data cannot be restored.",
+    "yes": "Yes, delete",
+    "cancel": "Cancel"
   },
   "result": {
-    "previewed": "Vorschau: {{size}} würden freigegeben.",
-    "applied": "Erledigt: {{size}} freigegeben.",
-    "ignoredTitle": "Nicht berührt",
+    "previewed": "Preview: {{size}} would be reclaimed.",
+    "applied": "Done: {{size}} reclaimed.",
+    "ignoredTitle": "Not touched",
     "ignoredRow": "{{name}} ({{stage}}): {{reason}}",
-    "failed": "Der Lauf meldete einen Fehler: {{error}}"
+    "failed": "The run reported an error: {{error}}"
   },
   "history": {
-    "loading": "Frühere Läufe werden geladen",
-    "empty": "Noch keine Bereinigungsläufe.",
-    "error": "Der Bereinigungsverlauf konnte nicht geladen werden.",
-    "time": "Zeit",
-    "by": "Gestartet von",
-    "reclaimed": "Freigegeben",
-    "mode": "Modus",
-    "dryRun": "Testlauf",
-    "applied": "Angewendet",
+    "loading": "Loading past runs",
+    "empty": "No cleanup runs yet.",
+    "error": "Could not load cleanup history.",
+    "time": "Time",
+    "by": "Started by",
+    "reclaimed": "Reclaimed",
+    "mode": "Mode",
+    "dryRun": "Dry run",
+    "applied": "Applied",
     "trigger": {
-      "scheduled": "Geplant",
-      "manual": "Manuell",
-      "disk_fix": "Festplatten-Korrektur"
+      "scheduled": "Scheduled",
+      "manual": "Manual",
+      "disk_fix": "Disk fix"
     },
     "kind": {
-      "user": "Benutzer",
-      "api_token": "API-Token",
-      "schedule": "Zeitplan"
+      "user": "user",
+      "api_token": "API token",
+      "schedule": "schedule"
     }
   }
 }

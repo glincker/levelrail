@@ -1,30 +1,30 @@
 {
-  "title": "Répétition de mise à niveau",
-  "description": "Restaure la dernière sauvegarde dans une copie temporaire, met à niveau cette copie puis la supprime. Cette base de données n'est pas modifiée.",
-  "versionLabel": "Version cible",
-  "start": "Lancer la répétition",
-  "starting": "Lancement...",
-  "cancel": "Annuler la répétition",
-  "rootOnly": "Seul un utilisateur root peut lancer ou annuler une répétition.",
-  "empty": "Aucune répétition depuis le démarrage du serveur.",
+  "title": "Upgrade rehearsal",
+  "description": "Restores the latest backup into a temporary copy, upgrades that copy and then removes it. This database is not touched.",
+  "versionLabel": "Target version",
+  "start": "Start rehearsal",
+  "starting": "Starting...",
+  "cancel": "Cancel rehearsal",
+  "rootOnly": "Only a root user can start or cancel a rehearsal.",
+  "empty": "No rehearsal has run since the server started.",
   "status": {
-    "running": "En cours",
-    "passed": "Réussie",
-    "failed": "Échouée",
-    "refused": "Non lancée"
+    "running": "Running",
+    "passed": "Passed",
+    "failed": "Failed",
+    "refused": "Not started"
   },
-  "failedStep": "Échec à l'étape : {{step}}",
+  "failedStep": "Failed at: {{step}}",
   "step": {
-    "create_copy": "création de la copie",
-    "restore_backup": "restauration de la sauvegarde",
-    "upgrade": "mise à niveau de la copie",
-    "verify": "vérification de la copie",
-    "cleanup": "suppression de la copie"
+    "create_copy": "creating the copy",
+    "restore_backup": "restoring the backup",
+    "upgrade": "upgrading the copy",
+    "verify": "checking the copy",
+    "cleanup": "removing the copy"
   },
   "duration": {
-    "restore": "Restauration : {{value}}",
-    "upgrade": "Mise à niveau : {{value}}",
-    "total": "Durée totale : {{value}}"
+    "restore": "Restore took {{value}}",
+    "upgrade": "Upgrade took {{value}}",
+    "total": "Total time {{value}}"
   },
-  "leftBehind": "La copie {{copy}} existe peut-être encore : {{error}}"
+  "leftBehind": "The copy {{copy}} may still exist: {{error}}"
 }

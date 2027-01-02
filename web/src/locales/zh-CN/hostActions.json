@@ -1,41 +1,41 @@
 {
-  "title": "服务器操作",
-  "description": "对本服务器的 root 级更改。先预览，再确认。",
-  "unavailable": "此处不可用：{{reason}}",
-  "loadError": "无法加载服务器操作。",
-  "failed": "更改失败。",
-  "done": "已完成。",
-  "preview": "预览",
-  "confirmBody": "这会更改服务器本身，正在运行的应用可能受影响。",
-  "stepUp": "请验证身份后再更改服务器。",
+  "title": "Server actions",
+  "description": "Root changes to this server. Preview first, then confirm.",
+  "unavailable": "Not available here: {{reason}}",
+  "loadError": "Could not load server actions.",
+  "failed": "The change failed.",
+  "done": "Done.",
+  "preview": "Preview",
+  "confirmBody": "This changes the server itself. Running apps may be affected.",
+  "stepUp": "Confirm it is you to change the server.",
   "power": {
-    "title": "重启或关机",
-    "delay": "延迟（分钟）",
-    "reboot": "重启服务器",
-    "shutdown": "关闭服务器",
-    "cancel": "取消",
+    "title": "Restart or shut down",
+    "delay": "Delay in minutes",
+    "reboot": "Restart server",
+    "shutdown": "Shut down server",
+    "cancel": "Cancel",
     "scheduled": {
-      "reboot": "已计划在 {{at}} 重启。",
-      "shutdown": "已计划在 {{at}} 关机。"
+      "reboot": "A restart is scheduled for {{at}}.",
+      "shutdown": "A shutdown is scheduled for {{at}}."
     },
-    "skipBackup": "跳过补丁安全备份直接重启"
+    "skipBackup": "Restart without the patch safety backup"
   },
   "ssh": {
-    "title": "SSH 密码登录",
-    "apply": "关闭密码登录",
-    "pending": "请打开新终端并用密钥登录，然后保留更改，否则会自动撤销。",
-    "keep": "保留更改",
-    "undo": "撤销",
-    "applied": "密码登录加固已启用。",
-    "keys": "拥有密钥的账户：{{accounts}}"
+    "title": "SSH password login",
+    "apply": "Turn off password login",
+    "pending": "Open a new terminal and log in with your key, then keep the change. It is undone on its own otherwise.",
+    "keep": "Keep the change",
+    "undo": "Undo",
+    "applied": "Password login hardening is on.",
+    "keys": "Accounts with a key: {{accounts}}"
   },
   "docker": {
     "configFile": "daemon.json",
-    "title": "Docker 设置",
-    "liveRestore": "Docker 重启时保持容器运行",
-    "nofile": "打开文件数上限",
-    "apply": "应用设置",
-    "revert": "恢复之前的设置",
-    "restartNeeded": "文件数上限在下次重启 Docker 后生效。"
+    "title": "Docker settings",
+    "liveRestore": "Keep containers running while Docker restarts",
+    "nofile": "Open file limit",
+    "apply": "Apply settings",
+    "revert": "Restore previous settings",
+    "restartNeeded": "The file limit takes effect after the next Docker restart."
   }
 }

@@ -1,73 +1,73 @@
 {
   "progress": {
-    "label": "安装进度",
+    "label": "Install progress",
     "steps": {
-      "downloading": "下载清单",
-      "verifying": "验证签名",
-      "installing": "安装软件包",
-      "starting": "启动插件"
+      "downloading": "Download the listing",
+      "verifying": "Verify the signature",
+      "installing": "Install the package",
+      "starting": "Start the plugin"
     },
     "states": {
-      "pending": "等待中",
-      "running": "进行中",
-      "done": "已完成",
-      "failed": "失败",
-      "skipped": "已跳过"
+      "pending": "Waiting",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "skipped": "Skipped"
     },
-    "failed": "失败步骤：{{step}}",
-    "failedPlain": "安装失败",
-    "restored": "版本 {{version}} 已恢复。",
-    "undoFailed": "未能全部撤销。上方的消息说明了当前保存的内容。",
-    "unchanged": "已安装的版本未做任何更改。",
-    "undone": "没有任何残留。",
-    "lost": "无法读取进度：{{message}}。请刷新页面查看当前安装的版本。",
-    "background": "关闭此窗口不会停止任务。",
+    "failed": "Failed at: {{step}}",
+    "failedPlain": "The install failed",
+    "restored": "Version {{version}} is back in place.",
+    "undoFailed": "Not everything could be undone. The message above says what is stored now.",
+    "unchanged": "The installed version was not changed.",
+    "undone": "Nothing was left behind.",
+    "lost": "Could not read the progress: {{message}}. Reload the page to see which version is installed.",
+    "background": "Closing this window does not stop the job.",
     "next": {
-      "downloading": "请确认控制平面能够访问该来源,点击重新检查后再试。",
-      "verifying": "在插件市场点击重新检查,然后重新查看该清单。",
-      "installing": "请检查本页的受信任发布者密钥,然后重试。",
-      "starting": "在再次尝试此版本之前,请将上面的错误发给发布者。"
+      "downloading": "Check that the control plane can reach the source, press Re-check, then try again.",
+      "verifying": "Press Re-check on the marketplace and review the listing again.",
+      "installing": "Check the trusted publisher keys on this page, then try again.",
+      "starting": "Send the error above to the publisher before you try this version again."
     }
   },
   "card": {
-    "title_other": "{{count}} 个插件更新",
-    "version": "{{from}} 升级到 {{to}}",
-    "noChangelog": "发布者未提供更新说明。",
-    "newAbilities": "新增权限",
-    "newHosts": "新增主机",
-    "removedAbilities": "不再请求",
-    "removedHosts": "不再使用的主机",
-    "same": "没有新的请求。",
-    "previewFailed": "无法检查变更内容：{{message}}",
-    "review": "查看更新",
-    "updateAll": "全部更新",
-    "loadFailed": "无法检查插件更新：{{message}}",
-    "retry": "重试",
-    "results": "结果",
+    "version": "{{from}} to {{to}}",
+    "noChangelog": "The publisher gave no change notes.",
+    "newAbilities": "New abilities",
+    "newHosts": "New hosts",
+    "removedAbilities": "No longer asks for",
+    "removedHosts": "Hosts no longer used",
+    "same": "Asks for nothing new.",
+    "previewFailed": "Could not check what changes: {{message}}",
+    "review": "Review update",
+    "updateAll": "Update all",
+    "loadFailed": "Could not check for plugin updates: {{message}}",
+    "retry": "Retry",
+    "results": "Results",
     "outcome": {
-      "updated": "已更新到 {{version}}",
-      "failed": "失败",
-      "skipped": "已跳过"
-    }
+      "updated": "Updated to {{version}}",
+      "failed": "Failed",
+      "skipped": "Skipped"
+    },
+    "title_other": "{{count}} plugin updates"
   },
   "dialog": {
-    "skip": "跳过",
-    "next": "下一个",
-    "close": "关闭",
-    "changed": "打开后清单已发生变化。确认前请重新查看。",
-    "removedAccess": "已移除：{{items}}",
-    "approveUpdate": "批准并更新",
-    "position": "更新 {{current}} / {{total}}",
-    "retryHint": "请重试。"
+    "skip": "Skip",
+    "next": "Next",
+    "close": "Close",
+    "changed": "The listing changed after you opened it. Review it again before you confirm.",
+    "removedAccess": "Removed: {{items}}",
+    "approveUpdate": "Approve and update",
+    "position": "Update {{current}} of {{total}}",
+    "retryHint": "Try again."
   },
   "tab": {
-    "publisher": "发布者",
-    "allPublishers": "所有发布者"
+    "publisher": "Publisher",
+    "allPublishers": "All publishers"
   },
   "leftovers": {
-    "action": "清除残留",
-    "confirm": "删除 {{name}} 安装失败后遗留的文件和容器?",
-    "removed": "已删除:{{items}}",
-    "none": "没有需要删除的内容。"
+    "action": "Remove leftovers",
+    "confirm": "Remove the files and containers left by the failed install of {{name}}?",
+    "removed": "Removed: {{items}}",
+    "none": "Nothing was left to remove."
   }
 }

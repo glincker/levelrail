@@ -1,0 +1,25 @@
+{
+  "title": "Confirm action",
+  "description": "This link came from a notification. Nothing happens until you confirm.",
+  "loading": "Checking the link",
+  "invalid": "This link is not valid.",
+  "expired": "This link has expired. Open the app to act on it.",
+  "used": "This link was already used.",
+  "off": "Action links are turned off on this install.",
+  "rollback": {
+    "heading": "Roll back {{app}}",
+    "summary": "Redeploy the earlier release {{image}} for {{app}} after the failed deploy {{deploy}}.",
+    "noTarget": "There is no earlier release to roll back to.",
+    "confirm": "Roll back",
+    "done": "Rollback started."
+  },
+  "mute": {
+    "heading": "Mute an alert for {{app}}",
+    "summary": "Silence alert rule {{rule}} on {{app}} for 1 hour.",
+    "reason": "Muted from a notification link",
+    "confirm": "Mute for 1 hour",
+    "done": "Alert muted for 1 hour."
+  },
+  "cancel": "Open the app instead",
+  "failed": "The action failed: {{message}}"
+}

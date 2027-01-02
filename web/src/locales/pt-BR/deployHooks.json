@@ -1,21 +1,21 @@
 {
-  "title": "Hooks de implantação",
-  "description": "Comandos de shell executados dentro do contêiner na implantação. Um hook pré-implantação com falha bloqueia a troca; um hook pós-implantação com falha é informado, mas não reverte uma implantação já íntegra.",
+  "title": "Deploy hooks",
+  "description": "Shell commands run inside the container at deploy time. A failing pre-deploy hook blocks cutover; a failing post-deploy hook is reported but does not roll back an already-healthy deploy.",
   "pre": {
-    "label": "Comando pré-implantação",
-    "help": "É executado antes de o novo contêiner receber tráfego. Um código de saída diferente de zero bloqueia a implantação.",
-    "lastRun": "Última execução pré-implantação"
+    "label": "Pre-deploy command",
+    "help": "Runs before the new container receives traffic. A nonzero exit code blocks the deploy.",
+    "lastRun": "Last pre-deploy run"
   },
   "post": {
-    "label": "Comando pós-implantação",
-    "help": "É executado quando o novo contêiner está totalmente ativo. Um código de saída diferente de zero é informado, mas nunca desfaz a implantação.",
-    "lastRun": "Última execução pós-implantação"
+    "label": "Post-deploy command",
+    "help": "Runs once the new container is fully live. A nonzero exit code is reported but never undoes the deploy.",
+    "lastRun": "Last post-deploy run"
   },
-  "neverRun": "{{label}}: nunca executado.",
-  "success": "sucesso",
-  "failed": "falhou (saída {{code}})",
-  "ranAt": "em {{time}}",
-  "save": "Salvar hooks de implantação",
-  "saving": "Salvando...",
-  "saved": "Hooks de implantação salvos."
+  "neverRun": "{{label}}: never run yet.",
+  "success": "success",
+  "failed": "failed (exit {{code}})",
+  "ranAt": "at {{time}}",
+  "save": "Save deploy hooks",
+  "saving": "Saving...",
+  "saved": "Deploy hooks saved."
 }

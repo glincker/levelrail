@@ -1,5 +1,5 @@
 {
-  "fullIn": "При текущем темпе диск заполнится примерно за {{days}} дн.",
-  "review": "Проверить очистку",
-  "buys": "При текущем росте это даст ещё примерно {{days}} дн."
+  "fullIn": "Full in about {{days}} days at the current rate.",
+  "review": "Review cleanup",
+  "buys": "At the current growth this buys about {{days}} more days."
 }

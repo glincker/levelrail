@@ -1,653 +1,653 @@
 {
   "page": {
-    "title": "Настройка панели"
+    "title": "Set up your dashboard"
   },
   "rail": {
-    "label": "Шаги настройки",
-    "progress": "Шаг {{current}} из {{total}}: {{name}}",
-    "done": "готово",
+    "label": "Setup steps",
+    "progress": "Step {{current}} of {{total}}: {{name}}",
+    "done": "done",
     "groups": {
-      "you": "Вы",
-      "server": "Сервер",
-      "app": "Приложение",
-      "finish": "Готово",
-      "connect": "Подключения",
-      "protect": "Защита",
-      "team": "Ещё",
-      "extras": "Дополнения"
+      "you": "You",
+      "server": "Server",
+      "app": "App",
+      "finish": "Finish",
+      "connect": "Connect",
+      "protect": "Protect",
+      "team": "More",
+      "extras": "Extras"
     },
-    "open": "не настроено"
+    "open": "not set up"
   },
   "steps": {
     "usage": {
-      "label": "Использование",
-      "title": "Как вы будете использовать Levelrail?",
-      "description": "Меняется только порядок."
+      "label": "Usage",
+      "title": "How will you use Levelrail?",
+      "description": "This only changes what comes first."
     },
     "profile": {
-      "label": "Профиль",
-      "title": "Ваш профиль",
-      "description": "Как ваше имя и фото отображаются для команды."
+      "label": "Profile",
+      "title": "Your profile",
+      "description": "How your name and picture show up for your team."
     },
     "preferences": {
-      "label": "Предпочтения",
-      "title": "Как Levelrail выглядит для вас",
-      "description": "Изменения сохраняются сразу."
+      "label": "Preferences",
+      "title": "How Levelrail looks for you",
+      "description": "Changes save as you make them."
     },
     "finish": {
-      "label": "Готово",
-      "title": "Настройка завершена",
-      "description": "Что уже работает и что можно добавить."
+      "label": "Finish",
+      "title": "You are set up",
+      "description": "What is running, and what you can still add."
     },
     "server": {
-      "label": "Сервер",
-      "title": "Проверка сервера",
-      "description": "Что нужно серверу перед первым приложением."
+      "label": "Server",
+      "title": "Server check",
+      "description": "What the server needs before the first app."
     },
     "timezone": {
-      "label": "Часовой пояс",
-      "title": "Укажите часовой пояс сервера",
-      "description": "Обновления устанавливаются ночью по этому поясу."
+      "label": "Time zone",
+      "title": "Set the server's time zone",
+      "description": "Updates install at night in this zone."
     },
     "address": {
-      "label": "Адрес",
-      "title": "Адрес и HTTPS",
-      "description": "Как открывают ваши приложения."
+      "label": "Address",
+      "title": "Address and HTTPS",
+      "description": "How people reach your apps."
     },
     "signin": {
-      "label": "Вход",
-      "title": "Провайдеры входа",
-      "description": "Разрешите команде входить через провайдера удостоверений."
+      "label": "Sign-in",
+      "title": "Sign-in providers",
+      "description": "Let your team sign in with an identity provider."
     },
     "email": {
-      "label": "Почта",
-      "title": "Исходящая почта",
-      "description": "Для приглашений, сброса пароля и оповещений."
+      "label": "Email",
+      "title": "Outgoing email",
+      "description": "Used for invites, resets and alerts."
     },
     "backups": {
-      "label": "Копии",
-      "title": "Хранилище резервных копий",
-      "description": "Выберите, где хранить резервные копии."
+      "label": "Backups",
+      "title": "Backup storage",
+      "description": "Pick where your backups are kept."
     },
     "tour": {
-      "label": "Обзор",
-      "title": "Краткий обзор",
-      "description": "Где что найти."
+      "label": "Tour",
+      "title": "A short tour",
+      "description": "Where to find things."
     },
     "intent": {
-      "label": "Начало",
-      "title": "Что вы хотите запустить?",
-      "description": "Мы спросим только то, что нужно для вашего выбора."
+      "label": "Start",
+      "title": "What do you want to run?",
+      "description": "We only ask what your choice needs."
     },
     "app": {
-      "label": "Приложение",
-      "title": "Запустите первое приложение",
-      "description": "Настройки определим сами. Вам останется нажать «Развернуть»."
+      "label": "Your app",
+      "title": "Put your first app online",
+      "description": "We detect the settings. You press deploy."
     },
     "bring": {
-      "label": "Перенос",
-      "title": "Перенесите то, что уже работает",
-      "description": "Выберите, где это работает сейчас. Без вашей команды ничего не остановится и не изменится."
+      "label": "Move in",
+      "title": "Bring what you already host",
+      "description": "Pick where it runs today. Nothing is stopped or changed until you say so."
     },
     "extensions": {
-      "label": "Расширения",
-      "title": "Добавьте расширения",
-      "description": "Одобрите расширение и продолжайте. Оно установится в фоне."
+      "label": "Extensions",
+      "title": "Add extensions",
+      "description": "Approve one and keep going. It installs in the background."
     },
     "git": {
       "label": "Git",
-      "title": "Подключите Git-хостинг",
-      "description": "Выбирайте репозитории из списка и развёртывайте при каждом push."
+      "title": "Connect your Git host",
+      "description": "Pick repositories from a list and deploy on every push."
     },
     "twofactor": {
-      "label": "Двухфакторная",
-      "title": "Защитите аккаунт",
-      "description": "Код с телефона в дополнение к паролю."
+      "label": "Two-factor",
+      "title": "Protect your account",
+      "description": "A code from your phone, next to your password."
     },
     "notifications": {
-      "label": "Уведомления",
-      "title": "Куда вам сообщать?",
-      "description": "Подключите чат, почту или вебхук."
+      "label": "Notifications",
+      "title": "Where should we reach you?",
+      "description": "Connect a chat, an email address or a webhook."
     },
     "updates": {
-      "label": "Обновления",
-      "title": "Держите сервер в актуальном состоянии",
-      "description": "Новые версии могут устанавливаться, пока вы спите."
+      "label": "Updates",
+      "title": "Keep this server up to date",
+      "description": "New releases can install themselves while you sleep."
     },
     "invite": {
-      "label": "Команда",
-      "title": "Пригласите команду",
-      "description": "Отправьте ссылку с ролью, нужной каждому."
+      "label": "Team",
+      "title": "Invite your team",
+      "description": "Send an invite link with the role each person needs."
     },
     "agent": {
-      "label": "ИИ-инструмент",
-      "title": "Подключите ИИ-инструмент",
-      "description": "Выдайте ассистенту собственный ограниченный токен."
+      "label": "AI tool",
+      "title": "Connect your AI tool",
+      "description": "Give your coding assistant its own limited token."
     },
     "cli": {
-      "label": "Командная строка",
-      "title": "Работайте и в терминале",
-      "description": "Развёртывайте, читайте логи и управляйте приложениями со своего компьютера."
+      "label": "Command line",
+      "title": "Use your terminal too",
+      "description": "Deploy, read logs and manage apps from your own computer."
     },
     "live": {
-      "label": "Приложение онлайн",
-      "title": "Ваше приложение запускается",
-      "description": "Где открыть, когда ответит."
+      "label": "Live app",
+      "title": "Your app is on its way",
+      "description": "Where to open it once it answers."
     },
     "extras": {
-      "label": "Дополнения",
-      "title": "Защита и расширение",
-      "description": "Всё необязательно. Выберите нужное сейчас, остальное можно добавить в любое время."
+      "label": "Extras",
+      "title": "Protect and extend",
+      "description": "All optional. Pick what you need now and add the rest whenever you like."
     }
   },
   "footer": {
-    "back": "Назад",
-    "skip": "Завершить позже",
-    "continue": "Продолжить",
-    "finish": "Открыть панель",
-    "dismiss": "Больше не показывать",
-    "skipStep": "Сделать позже",
-    "finishSetup": "Завершить настройку",
-    "backToInvite": "Назад к приглашениям",
-    "done": "Готово"
+    "back": "Back",
+    "skip": "Finish later",
+    "continue": "Continue",
+    "finish": "Open the dashboard",
+    "dismiss": "Do not show this again",
+    "skipStep": "Do this later",
+    "finishSetup": "Finish setup",
+    "backToInvite": "Back to invites",
+    "done": "Done"
   },
   "moment": {
-    "ready": "Панель готова к работе.",
-    "line": "Уже настроено. Здесь ничего делать не нужно.",
-    "change": "Проверить или изменить",
-    "summary": "Посмотреть настройку"
+    "ready": "The dashboard is ready for you.",
+    "line": "Already in place. Nothing to do here.",
+    "change": "Review or change",
+    "summary": "See your setup"
   },
   "profile": {
-    "name": "Отображаемое имя",
-    "gravatar": "Использовать Gravatar",
-    "gravatarHint": "Ваш браузер обращается к gravatar.com.",
-    "nameEmpty": "Укажите имя, чтобы команда вас узнала.",
-    "useName": "Использовать {{name}}",
-    "photoHint": "Вы входите как {{username}}. Нажмите на изображение, чтобы сменить его."
+    "name": "Display name",
+    "gravatar": "Use Gravatar",
+    "gravatarHint": "Your browser contacts gravatar.com.",
+    "nameEmpty": "Add a name so your team knows who you are.",
+    "useName": "Use {{name}}",
+    "photoHint": "You sign in as {{username}}. Click the picture to change it."
   },
   "preferences": {
-    "darkOrOled": "Тёмная тема бережёт глаза. OLED даёт чистый чёрный и экономит заряд на OLED-экранах."
+    "darkOrOled": "Dark is easy on the eyes. OLED is true black and saves power on OLED screens."
   },
   "finish": {
-    "guide": "Руководство по настройке",
-    "set": "Настроено",
-    "noApp": "Пока ничего не запущено. Запустите первое приложение, когда будете готовы.",
-    "summary": "Ваша настройка",
-    "summaryCount": "Дополнительно настроено: {{n}} из {{total}}",
-    "add": "Добавить",
-    "attention": "Сервер требует внимания",
-    "attentionLine": "Настройка сохранена, но приложения могут не работать, пока это не исправлено.",
-    "fixServer": "Проверить и исправить"
+    "guide": "Follow the setup guide",
+    "set": "Set up",
+    "noApp": "Nothing is running yet. Put a first app online whenever you are ready.",
+    "summary": "Your setup",
+    "summaryCount": "{{n}} of {{total}} extras set up",
+    "add": "Add",
+    "attention": "Your server needs attention",
+    "attentionLine": "Setup is saved, but apps may not run until this is fixed.",
+    "fixServer": "Review and fix"
   },
   "card": {
-    "title": "Настройка панели",
-    "body": "Выберите имя, оформление и язык. Это займёт около 5 минут.",
-    "start": "Начать",
-    "resumeTitle": "Завершите настройку",
-    "resumeBody": "Вы остановились на шаге {{current}} из {{total}}.",
-    "resume": "Продолжить",
-    "dismiss": "Больше не показывать"
+    "title": "Set up your dashboard",
+    "body": "Pick your name, look and language. It takes about 5 minutes.",
+    "start": "Start",
+    "resumeTitle": "Finish setting up",
+    "resumeBody": "You stopped at step {{current}} of {{total}}.",
+    "resume": "Continue",
+    "dismiss": "Do not show again"
   },
   "closed": {
-    "body": "Настройка завершена. Запустить её снова можно в любой момент.",
-    "restart": "Пройти настройку снова",
-    "dashboard": "Перейти на панель"
+    "body": "Setup is finished. You can run it again whenever you like.",
+    "restart": "Run setup again",
+    "dashboard": "Go to the dashboard"
   },
   "unavailable": {
-    "body": "Пошаговая настройка недоступна на этом сервере."
+    "body": "Guided setup is not available on this server."
   },
   "errors": {
-    "save": "Не удалось сохранить прогресс. Попробуйте ещё раз.",
-    "transition": "Этот переход сейчас недоступен. Перезагрузите страницу и попробуйте снова.",
-    "step": "Этот шаг не загрузился. Пропустите его и настройте позже в настройках.",
-    "role": "Не удалось проверить роль вашей учётной записи.",
-    "retry": "Повторить"
+    "save": "Could not save your progress. Try again.",
+    "transition": "That move is not allowed right now. Reload the page and try again.",
+    "step": "This step could not load. Skip it and set it up later in Settings.",
+    "role": "Could not check your account role.",
+    "retry": "Try again"
   },
   "sample": {
-    "starting": "Запускается {{name}}...",
-    "view": "Открыть приложение"
+    "starting": "Starting {{name}}...",
+    "view": "View app"
   },
   "first": {
-    "title": "Развернуть первое приложение",
-    "next": "Далее",
-    "back": "Назад",
-    "copy": "Копировать адрес",
-    "copied": "Адрес скопирован",
-    "unknownError": "Что-то пошло не так",
+    "title": "Deploy your first app",
+    "next": "Next",
+    "back": "Back",
+    "copy": "Copy address",
+    "copied": "Address copied",
+    "unknownError": "Something went wrong",
     "steps": {
-      "source": "Источник",
-      "domain": "Домен",
-      "deploy": "Развернуть"
+      "source": "Source",
+      "domain": "Domain",
+      "deploy": "Deploy"
     },
     "source": {
-      "title": "Откуда приложение?",
-      "kind": "Тип источника",
-      "template": "Шаблон",
-      "image": "Docker-образ",
-      "git": "Git-репозиторий",
-      "templateHint": "Небольшой веб-сервер, который запускается примерно за минуту. Его можно заменить в любой момент.",
-      "imageLabel": "Образ",
+      "title": "Where does your app come from?",
+      "kind": "Source type",
+      "template": "Starter",
+      "image": "Docker image",
+      "git": "Git repo",
+      "templateHint": "A small web server that runs in about a minute. Replace it any time.",
+      "imageLabel": "Image",
       "imagePlaceholder": "ghcr.io/org/app:latest",
-      "gitLabel": "URL публичного репозитория",
+      "gitLabel": "Public repo URL",
       "gitPlaceholder": "https://github.com/org/app",
-      "port": "Порт",
-      "name": "Название приложения"
+      "port": "Port",
+      "name": "App name"
     },
     "domain": {
-      "title": "Где оно будет доступно?",
-      "label": "Домен (необязательно)",
-      "placeholder": "Оставьте пустым для адреса с портом",
-      "invalid": "Введите корректный домен, например app.example.com",
-      "generated": "Создано из домена приложений этого сервера. Можно изменить или очистить.",
-      "plain": "Домен приложений не задан, поэтому приложение откроется на порту этого сервера.",
-      "templateHint": "Шаблон открывается по адресу этого сервера. Домен можно добавить позже в настройках приложения."
+      "title": "Where should it live?",
+      "label": "Domain (optional)",
+      "placeholder": "Leave empty for a plain port URL",
+      "invalid": "Enter a valid domain, for example app.example.com",
+      "generated": "Generated from this server's apps domain. Edit or clear it.",
+      "plain": "No apps domain is set, so it opens on this server's port.",
+      "templateHint": "The starter opens on this server's address. Add a domain later from the app."
     },
     "deploy": {
-      "title": "Готово к развёртыванию",
-      "summary": "{{name}} будет доступно по адресу {{where}}.",
-      "portUrl": "адресу этого сервера с портом",
-      "cta": "Развернуть",
-      "running": "Развёртывание...",
-      "retry": "Повторить",
-      "failed": "Не удалось запустить развёртывание: {{message}}"
+      "title": "Ready to deploy",
+      "summary": "{{name}} will open at {{where}}.",
+      "portUrl": "this server's port URL",
+      "cta": "Deploy",
+      "running": "Deploying...",
+      "retry": "Try again",
+      "failed": "Could not start the deploy: {{message}}"
     }
   },
   "server": {
-    "checking": "Проверяем сервер...",
-    "failed": "Проверка не ответила вовремя. Повторите попытку.",
-    "allGood": "Все проверки пройдены.",
-    "recheck": "Проверить снова",
-    "free": "{{size}} свободно",
-    "busy": "Загрузка {{percent}}%",
-    "cores": "Ядер: {{n}}",
-    "factsLabel": "Этот сервер",
+    "checking": "Checking the server...",
+    "failed": "The check did not answer in time. Try again.",
+    "allGood": "All checks pass.",
+    "recheck": "Check again",
+    "free": "{{size}} free",
+    "busy": "{{percent}}% in use",
+    "cores": "Cores: {{n}}",
+    "factsLabel": "This server",
     "fact": {
-      "system": "Система",
-      "engine": "Движок контейнеров",
+      "system": "System",
+      "engine": "Container engine",
       "cpu": "CPU",
-      "memory": "Память",
-      "disk": "Диск"
+      "memory": "Memory",
+      "disk": "Disk"
     },
-    "pass": "Пройдено",
-    "notChecked": "Не проверено",
-    "toReview": "Стоит проверить: {{n}}",
-    "passed": "Пройдено проверок: {{passed}} из {{total}}",
-    "showLess": "Показать меньше",
-    "noProblems": "Исправлять нечего.",
-    "empty": "Сервер не вернул проверок. Попробуйте ещё раз.",
-    "healthy": "Ничего делать не нужно, проверок: {{n}}",
-    "showChecks": "Показать проверки",
-    "showProblems": "Показать всё, что требует внимания ({{n}})",
-    "ready": "Готов к первому приложению",
-    "later": "Позже: {{step}}"
+    "pass": "Passed",
+    "notChecked": "Not checked",
+    "toReview": "Worth a look: {{n}}",
+    "passed": "{{passed}} of {{total}} checks pass",
+    "showLess": "Show fewer",
+    "noProblems": "Nothing needs fixing.",
+    "empty": "The server returned no checks. Try again.",
+    "healthy": "Nothing to do here: {{n}} checks",
+    "showChecks": "Show checks",
+    "showProblems": "Show everything to review ({{n}})",
+    "ready": "Ready for your first app",
+    "later": "Comes later: {{step}}"
   },
   "address": {
     "appsExample": "apps.example.com",
     "dashboardExample": "panel.example.com",
-    "lan": "Приложения доступны по {{host}} без домена.",
-    "tunnelHint": "Пока не в открытом доступе. Откройте туннель и перейдите на http://127.0.0.1:{{port}}.",
-    "tunnelLabel": "Команда SSH-туннеля",
+    "lan": "Apps work at {{host}} without a domain.",
+    "tunnelHint": "Not public yet. Tunnel in, then open http://127.0.0.1:{{port}}.",
+    "tunnelLabel": "SSH tunnel command",
     "tunnelHost": "<server-ip>",
     "tunnelUser": "<user>",
-    "method": "Как открыть доступ к панели",
-    "domain": "Домен",
+    "method": "How to publish the dashboard",
+    "domain": "Domain",
     "tunnel": "Cloudflare Tunnel",
-    "recommended": "Рекомендуется",
-    "nat": "Сервер находится за роутером или NAT, поэтому туннель работает без проброса портов.",
-    "domainHint": "Каждое приложение получит имя в нём",
-    "free": "Бесплатный адрес",
-    "freeHint": "Из IP сервера, DNS не нужен",
-    "freeBody": "После включения HTTPS панель откроется по этому имени:",
-    "tunnelPick": "Без открытых портов, за роутером"
+    "recommended": "Recommended",
+    "nat": "This server is behind a router or NAT, so a tunnel works without port forwarding.",
+    "domainHint": "Every app gets a name under it",
+    "free": "Free address",
+    "freeHint": "Made from the server IP, no DNS to set",
+    "freeBody": "The dashboard is reachable at this name once HTTPS is on:",
+    "tunnelPick": "No open ports, works behind a router"
   },
   "backups": {
-    "provider": "Куда складывать резервные копии?",
-    "providerHint": "Хранилище вне сервера переживёт его потерю.",
-    "place": "Какой бакет?",
-    "placeHint": "Используйте пустой и закрытый, только для копий.",
-    "keys": "Вставьте ключ доступа",
-    "keysHint": "Нужны права на чтение, запись и удаление только в этом бакете.",
-    "done": "Хранилище резервных копий",
-    "doneHint": "Проверьте, что сервер может в него писать.",
-    "test": "Проверить доступ",
-    "testing": "Проверка...",
-    "reachable": "Сервер может его использовать.",
-    "protect": "Защитить мои данные",
-    "unprotected": "Без расписания копий: {{total}}"
+    "provider": "Where should backups go?",
+    "providerHint": "Storage away from this server survives losing it.",
+    "place": "Which bucket?",
+    "placeHint": "Use an empty private one that only holds backups.",
+    "keys": "Paste an access key",
+    "keysHint": "It needs to read, write and delete in that bucket only.",
+    "done": "Your backup storage",
+    "doneHint": "Check that this server can write to it.",
+    "test": "Check access",
+    "testing": "Checking...",
+    "reachable": "This server can use it.",
+    "protect": "Protect my data",
+    "unprotected": "Without a backup schedule: {{total}}"
   },
   "tour": {
-    "apps": "Ваши приложения и базы данных в боковой панели.",
-    "search": "Нажмите Cmd или Ctrl и K, чтобы искать или перейти куда угодно.",
-    "help": "Справка и документация внизу боковой панели.",
-    "logs": "Откройте приложение, чтобы увидеть развёртывания, логи и метрики.",
-    "templates": "В шаблонах есть готовые приложения, от блогов до фотоархивов.",
-    "settings": "Профиль, тема и язык находятся в настройках."
+    "apps": "Your apps and databases are in the sidebar.",
+    "search": "Press Cmd or Ctrl and K to search or jump anywhere.",
+    "help": "Help and docs are a click away in the sidebar footer.",
+    "logs": "Open an app to see its deploys, logs and metrics.",
+    "templates": "Templates hold ready made apps, from blogs to photo libraries.",
+    "settings": "Your profile, theme and language live in Settings."
   },
   "intent": {
-    "recommended": "Рекомендуем",
+    "recommended": "Recommended",
     "code": {
-      "title": "Мой код",
-      "hint": "Выберите репозиторий. Каждый push сразу публикуется."
+      "title": "My code",
+      "hint": "Pick a repository. Every push goes live."
     },
     "ready": {
-      "title": "Готовое приложение",
-      "hint": "Сайты, фото, медиа и другое в один клик."
+      "title": "A ready made app",
+      "hint": "Websites, photos, media and more in one click."
     },
     "hosted": {
-      "title": "То, что я уже размещаю",
-      "hint": "Перенесите с другой платформы или с этого сервера."
+      "title": "Something I already host",
+      "hint": "Move it from another platform or this server."
     },
     "look": {
-      "title": "Просто осмотреться",
-      "hint": "Посмотрите, где что находится. Развернёте позже."
+      "title": "Just look around",
+      "hint": "See where things are. Deploy later."
     },
-    "path": "Ваша настройка по шагам",
-    "optional": "затем необязательные шаги"
+    "path": "Your setup, step by step",
+    "optional": "then extras you can skip"
   },
   "ready": {
-    "groupLabel": "Тип приложения",
-    "appLabel": "Приложение",
+    "groupLabel": "Kind of app",
+    "appLabel": "App",
     "group": {
-      "web": "Сайт",
-      "home": "Дом",
-      "developer": "Разработка"
+      "web": "Website",
+      "home": "Home",
+      "developer": "Developer"
     },
-    "sample": "Пример страницы",
+    "sample": "Sample page",
     "hint": {
-      "wordpress": "Сайты и блоги",
-      "ghost": "Рассылки и статьи",
-      "umami": "Приватная веб-аналитика",
-      "jellyfin": "Фильмы, сериалы и музыка",
-      "immich": "Копии фото и видео",
-      "vaultwarden": "Менеджер паролей",
-      "n8n": "Автоматизация процессов",
-      "gitea": "Собственный git-сервер",
-      "uptime-kuma": "Проверка доступности",
-      "nginx": "Запустится примерно за минуту"
+      "wordpress": "Sites and blogs",
+      "ghost": "Newsletters and posts",
+      "umami": "Private web analytics",
+      "jellyfin": "Films, series and music",
+      "immich": "Photo and video backup",
+      "vaultwarden": "Password manager",
+      "n8n": "Workflow automation",
+      "gitea": "Your own git host",
+      "uptime-kuma": "Uptime checks",
+      "nginx": "Running in about a minute"
     },
-    "deploy": "Развернуть {{name}}",
-    "deploying": "Запускаем {{name}}...",
-    "retry": "Повторить",
-    "failed": "Не удалось начать развёртывание: {{message}}",
-    "configure": "Настроить {{name}}",
-    "configureHint": "Сначала нужно ответить на несколько вопросов.",
-    "all": "Все приложения",
+    "deploy": "Deploy {{name}}",
+    "deploying": "Starting {{name}}...",
+    "retry": "Try again",
+    "failed": "Could not start the deploy: {{message}}",
+    "configure": "Set up {{name}}",
+    "configureHint": "It needs a few answers first.",
+    "all": "See every app",
     "fact": {
-      "memory": "Рекомендуется {{size}} памяти",
-      "volume": "Хранит данные в томе",
-      "database": "Использует базу данных",
-      "license": "Лицензия: {{name}}"
+      "memory": "{{size}} memory recommended",
+      "volume": "Keeps its data on a volume",
+      "database": "Uses a database",
+      "license": "License: {{name}}"
     }
   },
   "app": {
-    "useReady": "Взять готовое приложение",
-    "useCode": "Использовать свой код"
+    "useReady": "Use a ready made app instead",
+    "useCode": "Use my own code instead"
   },
   "bring": {
-    "where": "Где сейчас работают ваши приложения?",
-    "found": "Найдено: {{n}}",
+    "where": "Where do your apps run today?",
+    "found": "Found: {{n}}",
     "platform": {
-      "label": "На другой платформе",
-      "hint": "Импорт приложений, настроек и доменов.",
-      "title": "Какая платформа?"
+      "label": "On another platform",
+      "hint": "Import apps, settings and domains.",
+      "title": "Which platform?"
     },
     "containers": {
-      "label": "В контейнерах на этом сервере",
-      "hint": "Они продолжат работать и появятся здесь.",
-      "title": "Уже работает на этом сервере"
+      "label": "In containers on this server",
+      "hint": "Keep them running and see them here.",
+      "title": "Already running on this server"
     },
     "folder": {
-      "label": "В папке с файлами Compose",
-      "hint": "Укажите её и выберите проекты.",
-      "title": "Какая папка?"
+      "label": "In a folder of Compose files",
+      "hint": "Point to it and pick the projects.",
+      "title": "Which folder?"
     }
   },
   "live": {
-    "qrLabel": "QR-код для открытия {{name}}",
-    "qrHint": "Отсканируйте, чтобы открыть на телефоне",
-    "gone": "{{name}} больше нет на этом сервере.",
-    "starting": "Запускаем {{name}}",
-    "wait": "Можно идти дальше, запуск продолжится. Ход виден внизу.",
-    "ready": "Работает на вашем сервере."
+    "qrLabel": "QR code that opens {{name}}",
+    "qrHint": "Scan to open it on your phone",
+    "gone": "{{name}} is no longer on this server.",
+    "starting": "Starting {{name}}",
+    "wait": "It keeps going if you continue. The footer tells you how it does.",
+    "ready": "Running on your own server."
   },
   "return": {
-    "label": "Настройка",
-    "body": "Настройка ждёт вас.",
-    "back": "Вернуться к настройке"
+    "label": "Setup",
+    "body": "Your setup is waiting.",
+    "back": "Back to setup"
   },
   "field": {
-    "clear": "Очистить"
+    "clear": "Clear"
   },
   "appsDomain": {
-    "label": "Домен для приложений",
-    "hint": "Каждое новое приложение получит своё имя, например {{example}}.",
-    "invalid": "Введите домен, например apps.example.com.",
-    "checking": "Проверяем DNS...",
-    "checkFailed": "Не удалось проверить DNS. Сохранить всё равно можно.",
-    "connected": "DNS указывает на этот сервер.",
-    "elsewhere": "DNS указывает на другой сервер. Измените запись на эту:",
-    "missing": "DNS-записи ещё нет. Добавьте её у DNS-провайдера:",
-    "save": "Сохранить",
-    "saved": "Сохранено",
-    "watching": "Мы продолжаем проверять. Сохраните домен и идите дальше.",
+    "label": "Domain for your apps",
+    "hint": "Each new app gets its own name, like {{example}}.",
+    "invalid": "Enter a domain such as apps.example.com.",
+    "checking": "Checking DNS...",
+    "checkFailed": "DNS could not be checked. You can still save.",
+    "connected": "DNS points to this server.",
+    "elsewhere": "DNS points to another server. Change the record to this:",
+    "missing": "No DNS record yet. Add this at your DNS provider:",
+    "save": "Save",
+    "saved": "Saved",
+    "watching": "We keep checking. Save the domain and move on.",
     "record": {
-      "type": "Тип",
-      "name": "Имя",
-      "value": "Значение"
+      "type": "Type",
+      "name": "Name",
+      "value": "Value"
     },
-    "copyValue": "Скопировать {{value}}"
+    "copyValue": "Copy {{value}}"
   },
   "story": {
-    "live": "{{name}} работает"
+    "live": "{{name}} is live"
   },
   "extensions": {
-    "installed": "Установлено",
-    "installing": "Установка",
-    "add": "Добавить",
-    "addName": "Добавить {{name}}",
-    "noneTitle": "Расширений пока нет",
-    "noneBody": "Добавьте источник в разделе Настройки, Плагины. Его расширения появятся здесь.",
-    "safe": "До одобрения вы увидите, к чему расширение получит доступ."
+    "installed": "Installed",
+    "installing": "Installing",
+    "add": "Add",
+    "addName": "Add {{name}}",
+    "noneTitle": "No extensions to show yet",
+    "noneBody": "Add a catalog source under Settings, Plugins. Its extensions then show up here.",
+    "safe": "You see what an extension may access before you approve it."
   },
   "tray": {
-    "title": "В фоне",
-    "app": "Развёртывание {{name}}",
-    "dns": "DNS для {{domain}}",
-    "https": "Сертификат HTTPS",
-    "extension": "Установка {{name}}",
-    "running": "Выполняется: {{n}}",
-    "failed": "Требует внимания",
+    "title": "In the background",
+    "app": "Deploy {{name}}",
+    "dns": "DNS for {{domain}}",
+    "https": "HTTPS certificate",
+    "extension": "Install {{name}}",
+    "running": "{{n}} running",
+    "failed": "Needs attention",
     "state": {
-      "running": "Выполняется",
-      "done": "Готово",
-      "failed": "Ошибка"
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed"
     }
   },
   "git": {
-    "noDomain": "Большинство хостингов возвращают вас на этот сервер после входа, поэтому сначала нужен публичный домен. Токен работает и без него.",
-    "toAddress": "Указать домен",
-    "needsDomain": "Сначала нужен публичный домен.",
-    "accountsError": "Не удалось прочитать ваши учётные записи Git"
+    "noDomain": "Most hosts send you back to this server after you sign in, so it needs a public domain first. A token works without one.",
+    "toAddress": "Set a domain",
+    "needsDomain": "Needs a public domain first.",
+    "accountsError": "Could not read your Git accounts"
   },
   "notifications": {
-    "connected": "Подключено",
-    "pick": "Выберите сервис",
-    "test": "Отправить тест",
-    "sent": "Тест отправлен. Проверьте, что он пришёл.",
-    "destination": "Настройка: {{service}}",
-    "guide": "Где это найти в {{service}}",
-    "connect": "Подключить",
-    "fieldsFailed": "Не удалось загрузить форму.",
-    "sendAll": "Отправлять остальные оповещения в {{name}}",
-    "sendingAllHere": "Оповещения без другого маршрута идут в {{name}}."
+    "connected": "Connected",
+    "pick": "Pick a service",
+    "test": "Send test",
+    "sent": "Test sent. Check that it arrived.",
+    "destination": "Set up {{service}}",
+    "guide": "Where to find this in {{service}}",
+    "connect": "Connect",
+    "fieldsFailed": "The form could not be loaded.",
+    "sendAll": "Send all other alerts to {{name}}",
+    "sendingAllHere": "Alerts with no other route go to {{name}}."
   },
   "updates": {
-    "current": "Установлена версия {{version}}",
-    "available": "Доступна версия {{version}}",
-    "lastCheck": "Последняя проверка",
-    "neverChecked": "Ещё не проверялось",
-    "checkNow": "Проверить сейчас",
-    "checking": "Проверка...",
+    "current": "Running {{version}}",
+    "available": "{{version}} is available",
+    "lastCheck": "Last checked",
+    "neverChecked": "Not checked yet",
+    "checkNow": "Check now",
+    "checking": "Checking...",
     "levelHint": {
-      "patch": "Только исправления",
-      "any": "Исправления и новые функции"
+      "patch": "Fixes only",
+      "any": "Fixes and new features"
     },
-    "startIn": "Начало ({{zone}})",
-    "turnOn": "Включить автообновления",
-    "turnOff": "Выключить",
-    "save": "Сохранить изменения",
-    "on": "Автообновления включены",
-    "next": "Следующее окно: {{when}}",
-    "backupTitle": "Сначала сделайте копию",
-    "backupHint": "Сохраняет настройки и данные панели управления.",
-    "backupNow": "Создать копию",
-    "backingUp": "Копирование...",
-    "backupDone": "Копия сохранена ({{size}})."
+    "startIn": "Start ({{zone}})",
+    "turnOn": "Turn on automatic updates",
+    "turnOff": "Turn off",
+    "save": "Save changes",
+    "on": "Automatic updates are on",
+    "next": "Next window: {{when}}",
+    "backupTitle": "Take a backup first",
+    "backupHint": "Saves settings and data of this control plane.",
+    "backupNow": "Back up now",
+    "backingUp": "Backing up...",
+    "backupDone": "Backup saved ({{size}})."
   },
   "invite": {
-    "pending": "Ожидают ответа",
-    "listError": "Не удалось загрузить прежние приглашения."
+    "pending": "Waiting for an answer",
+    "listError": "Could not load earlier invites."
   },
   "cli": {
-    "waiting": "Ожидание терминала",
-    "agent": "Позвольте ассистенту работать с этим сервером через MCP.",
-    "toAgent": "Настроить",
-    "names": "Работают оба имени: {{long}} и {{short}}.",
-    "installDocs": "Руководство по CLI",
-    "agentDocs": "Руководство по ИИ-инструментам"
+    "waiting": "Waiting for your terminal",
+    "agent": "Let a coding assistant work with this server over MCP.",
+    "toAgent": "Set it up",
+    "names": "{{long}} and {{short}} both work.",
+    "installDocs": "CLI guide",
+    "agentDocs": "AI tool guide"
   },
   "wizard": {
-    "back": "Предыдущий вопрос",
-    "progress": "Вопрос {{current}} из {{total}}",
-    "suggested": "Рекомендуем",
-    "connected": "Подключено",
-    "advanced": "Дополнительно",
-    "next": "Далее",
-    "saveNext": "Сохранить и проверить",
-    "another": "Добавить ещё"
+    "back": "Previous question",
+    "progress": "Question {{current}} of {{total}}",
+    "suggested": "Suggested",
+    "connected": "Connected",
+    "advanced": "Advanced",
+    "next": "Next",
+    "saveNext": "Save and test",
+    "another": "Add another"
   },
   "email": {
-    "provider": "Через что отправлять почту?",
-    "providerHint": "Выберите сервис, который у вас уже есть. Параметры подключения мы заполним.",
-    "credential": "Вставьте ключ",
-    "sender": "От чьего имени отправлять?",
-    "test": "Отправьте себе тест",
-    "to": "Куда отправить тест",
-    "change": "Изменить",
+    "provider": "Who sends your email?",
+    "providerHint": "Pick the service you already have. We fill in its connection details.",
+    "credential": "Paste its key",
+    "sender": "Who should it come from?",
+    "test": "Send yourself a test",
+    "to": "Send the test to",
+    "change": "Change",
     "short": {
       "ses": "Amazon SES",
       "gmail": "Google",
-      "gmailHint": "Workspace или Gmail",
-      "smtp": "Другой SMTP"
+      "gmailHint": "Workspace or Gmail",
+      "smtp": "Other SMTP"
     },
     "way": {
-      "ses": "API с ключом IAM",
-      "ses_smtp": "Данные SMTP"
+      "ses": "API with an IAM key",
+      "ses_smtp": "SMTP credentials"
     }
   },
   "signin": {
-    "provider": "Какие учётные записи уже есть у команды?",
-    "register": "Зарегистрируйте сервер в {{provider}}",
-    "registerHint": "Создайте приложение OAuth в {{provider}} и укажите этот адрес как URL обратного вызова.",
-    "console": "Открыть {{provider}}",
-    "registered": "Ключи получены",
-    "keys": "Вставьте ключи из {{provider}}",
-    "turnOn": "Включить вход",
-    "done": "Команда может входить через"
+    "provider": "Which account does your team already have?",
+    "register": "Tell {{provider}} about this server",
+    "registerHint": "Create an OAuth app at {{provider}} and paste this address as its callback URL.",
+    "console": "Open {{provider}}",
+    "registered": "I have the keys",
+    "keys": "Paste the keys from {{provider}}",
+    "turnOn": "Turn on sign-in",
+    "done": "Your team can sign in with"
   },
   "agent": {
-    "tool": "Каким ИИ-инструментом вы пользуетесь?",
-    "access": "Что разрешить {{tool}}?",
-    "accessHint": "Он получит свой токен, который можно отозвать в любой момент.",
-    "copied": "Токен скопирован",
-    "connect": "Добавьте в {{tool}}",
-    "connectHint": "Выполните это там, где работаете с инструментом. Страница заметит первый вызов.",
-    "byHand": "Добавить вручную"
+    "tool": "Which AI tool do you use?",
+    "access": "What may {{tool}} do?",
+    "accessHint": "It gets its own token, which you can revoke at any time.",
+    "copied": "I copied the token",
+    "connect": "Add it to {{tool}}",
+    "connectHint": "Run this where you use the tool. This page notices the first call.",
+    "byHand": "Add it by hand instead"
   },
   "dashboardName": {
-    "label": "Адрес этой панели",
-    "email": "Почта для уведомлений о сертификате",
-    "hint": "Сертификат запрашивается сам, как только DNS указывает сюда."
+    "label": "Address of this dashboard",
+    "email": "Email for certificate notices",
+    "hint": "The certificate is requested on its own once DNS points here."
   },
   "move": {
-    "title": "Проверяем {{host}}",
-    "titleTunnel": "Ждём публичное имя хоста",
-    "ready": "{{host}} работает",
-    "arrived": "Вы на {{host}}",
+    "title": "Checking {{host}}",
+    "titleTunnel": "Waiting for a public hostname",
+    "ready": "{{host}} works",
+    "arrived": "You are on {{host}}",
     "stage": {
-      "tunnel": "Туннель",
-      "route": "Имя хоста",
+      "tunnel": "Tunnel",
+      "route": "Hostname",
       "dns": "DNS",
-      "certificate": "Сертификат",
-      "answers": "Адрес отвечает"
+      "certificate": "Certificate",
+      "answers": "Address answers"
     },
     "state": {
-      "done": "Готово",
-      "busy": "Проверяем",
-      "failed": "Нужно исправить",
-      "waiting": "Ожидание"
+      "done": "Ready",
+      "busy": "Checking",
+      "failed": "Needs a fix",
+      "waiting": "Waiting"
     },
-    "addRecord": "Добавьте эту запись у вашего DNS-провайдера:",
-    "addRoute": "В Cloudflare добавьте этому туннелю публичное имя хоста и укажите для него URL сервиса панели, показанный ниже.",
-    "pickRoute": "Ни одно имя хоста туннеля не ведет на панель. В Cloudflare добавьте или выберите имя и укажите для него URL сервиса панели, показанный ниже.",
+    "addRecord": "Add this record at your DNS provider:",
+    "addRoute": "In Cloudflare, add a public hostname to this tunnel and point it at the dashboard service URL below.",
+    "pickRoute": "None of the tunnel hostnames leads to the dashboard. In Cloudflare, add one or pick one and point it at the dashboard service URL below.",
     "reason": {
-      "dns_missing": "Для этого имени ещё нет DNS-записи. Продолжаем проверять.",
-      "not_public": "Это имя ведёт на частный адрес, поэтому отсюда его не проверить.",
-      "unreachable": "Защищённого ответа пока нет. Возможно, мешает сертификат или файрвол. Продолжаем проверять.",
-      "no_route": "У туннеля ещё нет маршрута для этого имени. Добавьте публичное имя хоста в Cloudflare.",
-      "connector_down": "Cloudflare не видит работающего коннектора для этого имени.",
-      "origin_unreachable": "Туннель не может достучаться до панели. Проверьте URL сервиса у имени хоста.",
-      "other_server": "По этому имени отвечает не этот сервер."
+      "dns_missing": "There is no DNS record for this name yet. We keep checking.",
+      "not_public": "This name leads to a private address, so it cannot be checked from here.",
+      "unreachable": "No secure answer yet. The certificate or a firewall may still be in the way. We keep checking.",
+      "no_route": "The tunnel has no route for this name yet. Add the public hostname in Cloudflare.",
+      "connector_down": "Cloudflare sees no running connector for this name.",
+      "origin_unreachable": "The tunnel cannot reach the dashboard. Check the service URL of the hostname.",
+      "other_server": "Something else answers at this name, not this server."
     },
     "failed": {
-      "save": "Не удалось сохранить прогресс, поэтому вы остались здесь. Попробуйте ещё раз.",
-      "check": "Новый адрес перестал отвечать. Продолжаем проверять.",
-      "link": "Не удалось создать ссылку для входа. Откройте адрес и войдите там с паролем."
+      "save": "Your progress could not be saved, so you stay here. Try again.",
+      "check": "The new address stopped answering. We keep checking.",
+      "link": "The sign-in link could not be made. Open the address and sign in there with your password."
     },
-    "go": "Продолжить на новом адресе",
-    "moving": "Переходим...",
-    "retry": "Проверить снова",
-    "open": "Открыть и войти там",
-    "stay": "Можно продолжить настройку здесь и перейти позже.",
-    "signInNote": "Там вы один раз подтвердите вход, и настройка продолжится с этого шага. Можно остаться и здесь.",
-    "keep": "Использовать этот адрес",
-    "keepHint": "Ссылки и вход будут использовать этот адрес, а вход по обычному HTTP отключится. Если адрес перестанет работать, войдите на сервере через SSH-туннель к localhost или задайте там APP_ALLOW_INSECURE_LOGIN=true и перезапустите.",
-    "kept": "Это адрес вашей панели."
+    "go": "Continue on the new address",
+    "moving": "Moving...",
+    "retry": "Check again",
+    "open": "Open and sign in there",
+    "stay": "You can continue setup here and move later.",
+    "signInNote": "You confirm the sign-in once there, then setup goes on at this step. Staying here works too.",
+    "keep": "Use this address from now on",
+    "keepHint": "Links and sign-in then use this address, and sign-in over plain HTTP is turned off. If it ever stops working, sign in on the server through an SSH tunnel to localhost, or set APP_ALLOW_INSECURE_LOGIN=true there and restart.",
+    "kept": "This is the address of your dashboard."
   },
   "zone": {
-    "label": "Часовой пояс",
-    "hour": "Время обновления",
-    "common": "Популярные",
-    "all": "Все часовые пояса",
-    "search": "Поиск часового пояса",
-    "empty": "Ничего не найдено",
-    "now": "Сейчас {{time}} ({{zone}})",
-    "preview": "Обновления устанавливаются около {{time}} {{zone}} ({{utc}} UTC)",
-    "custom": "У этого сервера своё расписание. Часы меняются в разделе Настройки, Обновления.",
-    "off": "Автообновления выключены. Это время начнёт действовать после включения.",
-    "scope": "Пояс относится к серверу и одинаков для всех, кто входит.",
-    "save": "Сохранить пояс",
-    "saved": "Пояс сохранён",
-    "offer": "Обновления запускаются в {{time}} UTC. Запускать в {{time}} {{zone}}?",
-    "use": "Выбрать {{zone}}"
+    "label": "Time zone",
+    "hour": "Update time",
+    "common": "Common",
+    "all": "All time zones",
+    "search": "Search time zones",
+    "empty": "No time zone matches",
+    "now": "It is {{time}} in {{zone}}",
+    "preview": "Updates install around {{time}} {{zone}} ({{utc}} UTC)",
+    "custom": "This server uses a custom schedule. Change its hours in Settings, Updates.",
+    "off": "Automatic updates are off. This time applies once you turn them on.",
+    "scope": "This zone belongs to this server, so it is the same for everyone who signs in.",
+    "save": "Save time zone",
+    "saved": "Time zone saved",
+    "offer": "Updates run at {{time}} UTC. Run them at {{time}} {{zone}} instead?",
+    "use": "Use {{zone}}"
   },
   "extras": {
     "state": {
-      "done": "Готово",
-      "running": "Выполняется",
-      "failed": "Ошибка",
-      "open": "Не настроено",
-      "checking": "Проверка"
+      "done": "Done",
+      "running": "Running",
+      "failed": "Failed",
+      "open": "Not set up",
+      "checking": "Checking"
     }
   },
   "whatsNew": {
-    "title": "Узнайте, что нового, и завершите настройку",
-    "body": "Резервные копии, оповещения, вход и другое: для каждого есть экран с подсказками. Уже настроенное отмечено как готовое.",
-    "open": "Посмотреть"
+    "title": "See what's new and finish your setup",
+    "body": "Backups, alerts, sign-in and more, one guided screen each. What you already set up is marked as done.",
+    "open": "Take a look"
   },
   "settings": {
-    "title": "Пошаговая настройка",
-    "body": "Пройдите настройку ещё раз или добавьте то, чего не хватает.",
-    "open": "Открыть"
+    "title": "Guided setup",
+    "body": "Go through setup again, or add what is still missing.",
+    "open": "Open"
   }
 }

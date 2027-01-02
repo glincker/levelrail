@@ -1,177 +1,177 @@
 {
-  "title": "Отчет об устойчивости",
-  "description": "Последний измеренный результат каждого сценария сбоя, выполненного на одноразовых локальных контейнерах. Показаны только измеренные числа.",
-  "loadError": "Не удалось загрузить отчет об устойчивости.",
-  "retry": "Проверить снова",
+  "title": "Resilience report",
+  "description": "The last measured result of each failure scenario, run against throwaway local containers. Only measured numbers are shown.",
+  "loadError": "Could not load the resilience report.",
+  "retry": "Re-check",
   "status": {
-    "passed": "Пройден",
-    "failed": "Не пройден",
-    "skipped": "Пропущен"
+    "passed": "Passed",
+    "failed": "Failed",
+    "skipped": "Skipped"
   },
   "scenario": {
-    "kill-container": "Остановка обслуживающего контейнера под нагрузкой",
-    "daemon-unreachable": "API Docker недоступен во время деплоя",
-    "control-plane-restart": "Перезапуск панели управления под нагрузкой",
-    "disk-pressure": "Временный том заполнен",
-    "oom-during-readiness": "OOM-завершение во время ожидания готовности",
-    "ingress-steady": "Нарастающая стабильная нагрузка через ingress",
-    "deploy-latency": "Задержка деплоя от образа до обслуживания",
-    "rollout-under-traffic": "Постепенный деплой двух реплик под нагрузкой",
-    "ingress-concurrency": "Пропускная способность ingress при фиксированной конкурентности",
-    "replica-failover": "Остановка одной из двух реплик под нагрузкой"
+    "kill-container": "Kill the serving container under traffic",
+    "daemon-unreachable": "Docker API unreachable during a deploy",
+    "control-plane-restart": "Control plane restart under traffic",
+    "disk-pressure": "Scratch volume filled",
+    "oom-during-readiness": "OOM kill during the readiness wait",
+    "ingress-steady": "Rising steady load through the ingress",
+    "deploy-latency": "Deploy latency from image to serving",
+    "rollout-under-traffic": "Rolling deploy of two replicas under traffic",
+    "ingress-concurrency": "Ingress throughput at fixed concurrency",
+    "replica-failover": "Kill one of two replicas under traffic"
   },
   "metrics": {
-    "recovery": "Восстановление",
-    "errors": "Неудачные запросы",
-    "ranAt": "Измерено"
+    "recovery": "Recovery",
+    "errors": "Failed requests",
+    "ranAt": "Measured"
   },
-  "notMeasured": "Пока не измерено",
+  "notMeasured": "Not yet measured",
   "empty": {
-    "title": "Результатов хаос-тестов пока нет",
-    "body": "Запустите сценарии на машине с Docker и сохраните результаты, и каждый из них появится здесь."
+    "title": "No chaos results recorded yet",
+    "body": "Run the scenarios on a machine with Docker and record them, and each result appears here."
   },
   "disk": {
-    "title": "Защита дискового пространства",
-    "description": "Свободное место в каталоге данных и на томе Docker. Ниже критического порога деплои, загрузки образов и резервные копии отклоняются, пока они не заполнили диск.",
-    "loadError": "Не удалось загрузить состояние диска.",
-    "refusing": "Один из томов ниже критического порога. Деплои, загрузки образов и резервные копии отклоняются, пока не освободится место.",
-    "freeAction": "Освободить место",
-    "freeing": "Очистка",
-    "free": "Свободно {{free}} из {{total}}",
-    "thresholds": "Предупреждение при свободном месте ниже {{low}}, рискованные операции отклоняются ниже {{critical}}.",
+    "title": "Disk space guard",
+    "description": "Free space on the data directory and the Docker volume. Below the critical floor, deploys, pulls and backups are refused before they can fill the disk.",
+    "loadError": "Could not load disk status.",
+    "refusing": "A volume is below the critical floor. Deploys, image pulls and backups are refused until space is freed.",
+    "freeAction": "Free space now",
+    "freeing": "Cleaning up",
+    "free": "{{free}} free of {{total}}",
+    "thresholds": "Warns below {{low}} free, refuses risky operations below {{critical}}.",
     "volume": {
-      "data": "Данные панели управления",
-      "docker": "Хранилище Docker"
+      "data": "Control plane data",
+      "docker": "Docker storage"
     },
     "level": {
-      "ok": "В порядке",
-      "low": "Мало",
-      "critical": "Критично",
-      "unknown": "Неизвестно"
+      "ok": "Healthy",
+      "low": "Low",
+      "critical": "Critical",
+      "unknown": "Unknown"
     },
     "toast": {
-      "freed": "Очистка завершена, освобождено {{size}}",
-      "errorTitle": "Не удалось освободить место"
+      "freed": "Cleanup finished, {{size}} reclaimed",
+      "errorTitle": "Could not free space"
     }
   },
   "cli": {
-    "summary": "Запустить сценарии из терминала",
-    "note": "Нужен CLI, собранный с тегом chaoslive, и локальный демон Docker."
+    "summary": "Run the scenarios from a terminal instead",
+    "note": "Needs a CLI built with the chaoslive tag and a local Docker daemon."
   },
   "benchmarks": {
-    "title": "Бенчмарки",
-    "description": "Файлы результатов bench chaos run хранятся вместе с хостом и сборкой, которые их создали, чтобы запуски можно было показывать и сравнивать.",
-    "refresh": "Обновить",
-    "loadError": "Не удалось загрузить результаты бенчмарков.",
+    "title": "Benchmarks",
+    "description": "Results files from bench chaos run, kept with the host and build that produced them so runs can be shown and compared.",
+    "refresh": "Refresh",
+    "loadError": "Could not load benchmark results.",
     "standingCaveat": {
-      "title": "Это не показатели мощности production",
-      "body": "Эти запуски измеряют генератор нагрузки и панель управления на одной машине. Если хост не Linux-сервер, это НЕ показатели Linux production. Прочитайте оговорки каждого запуска, прежде чем приводить цифры."
+      "title": "Not production capacity numbers",
+      "body": "These runs measure a load generator and the control plane on one machine. Unless the host is a Linux server, they are NOT Linux production numbers. Read the caveats of each run before quoting a figure."
     },
-    "caveatsTitle": "Прочитайте сначала",
+    "caveatsTitle": "Read this first",
     "empty": {
-      "title": "Сохраненных запусков бенчмарков пока нет",
-      "body": "Запустите сценарии на машине с Docker и загрузите файл результатов, и каждый запуск появится здесь."
+      "title": "No benchmark runs stored yet",
+      "body": "Run the scenarios on a machine with Docker and upload the results file, and each run appears here."
     },
     "history": {
-      "title": "История запусков",
-      "keep": "Хранятся последние запуски: {{count}}.",
-      "nonLinux": "Часть запусков выполнена на хостах не под Linux.",
-      "select": "Выбрать для сравнения",
-      "selectRun": "Выбрать запуск {{id}} для сравнения",
-      "when": "Измерено",
-      "build": "Сборка",
-      "host": "Хост",
-      "result": "Результат",
-      "actions": "Действия",
-      "view": "Открыть",
-      "compare": "Сравнить выбранные",
-      "passed_one": "{{count}} пройден",
-      "passed_few": "{{count}} пройдено",
-      "passed_many": "{{count}} пройдено",
-      "passed_other": "{{count}} пройдено",
-      "failed_one": "{{count}} не пройден",
-      "failed_few": "{{count}} не пройдено",
-      "failed_many": "{{count}} не пройдено",
-      "failed_other": "{{count}} не пройдено",
-      "repeat_one": "{{count}} запуск каждого",
-      "repeat_few": "{{count}} запуска каждого",
-      "repeat_many": "{{count}} запусков каждого",
-      "repeat_other": "{{count}} запуска каждого",
-      "deleteRun": "Удалить запуск {{id}}"
+      "title": "Run history",
+      "keep": "Keeps the newest {{count}} runs.",
+      "nonLinux": "Some runs are from non-Linux hosts.",
+      "select": "Select for compare",
+      "selectRun": "Select run {{id}} for compare",
+      "when": "Measured",
+      "build": "Build",
+      "host": "Host",
+      "result": "Result",
+      "actions": "Actions",
+      "view": "View",
+      "compare": "Compare selected",
+      "deleteRun": "Delete run {{id}}",
+      "passed_one": "{{count}} passed",
+      "passed_few": "{{count}} passed",
+      "passed_many": "{{count}} passed",
+      "passed_other": "{{count}} passed",
+      "failed_one": "{{count}} failed",
+      "failed_few": "{{count}} failed",
+      "failed_many": "{{count}} failed",
+      "failed_other": "{{count}} failed",
+      "repeat_one": "{{count}} run each",
+      "repeat_few": "{{count}} runs each",
+      "repeat_many": "{{count}} runs each",
+      "repeat_other": "{{count}} runs each"
     },
     "groups": {
-      "failover": "Отказоустойчивость и восстановление",
-      "deploy": "Деплой",
-      "rollout": "Выкатывание",
-      "throughput": "Пропускная способность"
+      "failover": "Failover and recovery",
+      "deploy": "Deploy",
+      "rollout": "Rollout",
+      "throughput": "Throughput"
     },
     "host": {
-      "title": "Хост и сборка",
-      "platform": "Платформа",
-      "kernel": "Ядро",
-      "cpu": "CPU и ядра",
-      "memory": "Память",
-      "docker": "Движок Docker",
-      "load": "Средняя нагрузка",
-      "loadValue": "{{start}} в начале, {{end}} в конце",
-      "version": "Версия",
-      "commit": "Коммит",
-      "runs": "Запусков на сценарий",
-      "note": "Примечание",
-      "unknown": "неизвестно"
+      "title": "Host and build",
+      "platform": "Platform",
+      "kernel": "Kernel",
+      "cpu": "CPU and cores",
+      "memory": "Memory",
+      "docker": "Docker engine",
+      "load": "Load average",
+      "loadValue": "{{start}} at start, {{end}} at end",
+      "version": "Version",
+      "commit": "Commit",
+      "runs": "Runs per scenario",
+      "note": "Note",
+      "unknown": "unknown"
     },
     "table": {
-      "scenario": "Сценарий",
-      "run": "Запуск",
-      "status": "Статус",
-      "summary": "Что произошло",
-      "metric": "Метрика",
-      "runN": "Запуск {{n}}"
+      "scenario": "Scenario",
+      "run": "Run",
+      "status": "Status",
+      "summary": "What happened",
+      "metric": "Metric",
+      "runN": "Run {{n}}"
     },
     "limits": {
-      "title": "Таблица ограничений",
-      "question": "Вопрос",
-      "status": "Статус"
+      "title": "Limits table",
+      "question": "Question",
+      "status": "Status"
     },
-    "method": "Как были получены эти числа",
+    "method": "How these numbers were taken",
+    "allNumbers": "All numbers",
     "chart": {
-      "aria": "{{title}}, запросов в секунду по конкурентности: {{summary}}",
-      "concurrency": "параллелизм",
-      "latency": "Задержка (мс) по {{axis}}",
-      "latencyAria": "{{title}}, перцентили задержки по шагам: {{summary}}",
-      "offeredRate": "заданная частота (запр./с)",
-      "rateAria": "{{title}}, запросы в секунду по заданной частоте: {{summary}}",
-      "throughput": "Пропускная способность (запр./с) по {{axis}}"
+      "aria": "{{title}}, requests per second by concurrency: {{summary}}",
+      "rateAria": "{{title}}, requests per second by offered rate: {{summary}}",
+      "latencyAria": "{{title}}, latency percentiles per step: {{summary}}",
+      "throughput": "Throughput (req/s) by {{axis}}",
+      "latency": "Latency (ms) by {{axis}}",
+      "concurrency": "concurrency",
+      "offeredRate": "offered rate (req/s)"
     },
     "compare": {
-      "title": "Сравнение",
-      "base": "База",
-      "head": "Новая",
-      "runs_one": "{{count}} запуск",
-      "runs_few": "{{count}} запуска",
-      "runs_many": "{{count}} запусков",
-      "runs_other": "{{count}} запуска",
-      "basis": "Каждое значение это медиана по запускам этой стороны. Изменение меньше {{noise}} процентов считается отсутствием изменений.",
-      "warningsTitle": "Осторожнее с этим сравнением",
-      "statusTitle": "Изменения исходов",
-      "to": "в",
-      "delta": "Изменение",
-      "verdict": "Вывод",
-      "oneSided": "только с одной стороны",
+      "title": "Compare",
+      "base": "Base",
+      "head": "Head",
+      "basis": "Each value is the median over that side's runs. A change under {{noise}} percent reads as the same.",
+      "warningsTitle": "Be careful reading this comparison",
+      "statusTitle": "Outcome changes",
+      "to": "to",
+      "delta": "Change",
+      "verdict": "Verdict",
+      "oneSided": "one side only",
       "direction": {
-        "better": "Лучше",
-        "worse": "Хуже",
-        "same": "Так же"
-      }
+        "better": "Better",
+        "worse": "Worse",
+        "same": "Same"
+      },
+      "runs_one": "{{count}} run",
+      "runs_few": "{{count}} runs",
+      "runs_many": "{{count}} runs",
+      "runs_other": "{{count}} runs"
     },
     "confirmDelete": {
-      "title": "Удалить этот запуск бенчмарка?",
-      "body": "Запуск {{id}} будет удален для всех. Загруженный вами файл результатов не затрагивается.",
-      "confirm": "Удалить запуск"
+      "title": "Delete this benchmark run?",
+      "body": "Run {{id}} is removed for everyone. The results file you uploaded is not affected.",
+      "confirm": "Delete run"
     },
-    "deleted": "Запуск удален",
-    "deleteFailed": "Не удалось удалить запуск",
-    "allNumbers": "Все числа",
-    "methodShow": "Показать, как получены числа ({{n}})"
+    "deleted": "Run deleted",
+    "deleteFailed": "Could not delete the run",
+    "methodShow": "Show how these numbers were taken ({{n}})"
   }
 }

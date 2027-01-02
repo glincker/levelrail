@@ -1,32 +1,32 @@
 {
-  "setUpPooling": "Verbindungspooling einrichten",
-  "title": "Ergebnisse des Advisors",
-  "openConsole": "In der Konsole öffnen",
+  "setUpPooling": "Set up connection pooling",
+  "title": "Advisor findings",
+  "openConsole": "Open in console",
   "maintenance": {
     "action": {
-      "vacuum_analyze": "Vacuum und Analyze",
+      "vacuum_analyze": "Vacuum and analyze",
       "analyze": "Analyze",
-      "reindex": "Neu indizieren",
-      "vacuum_full": "Vacuum Full"
+      "reindex": "Reindex",
+      "vacuum_full": "Vacuum full"
     },
     "state": {
-      "running": "Läuft",
-      "succeeded": "Abgeschlossen",
-      "failed": "Fehlgeschlagen",
-      "cancelled": "Abgebrochen"
+      "running": "Running",
+      "succeeded": "Finished",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
     },
-    "cancel": "Abbrechen",
-    "failed": "Wartungsanfrage fehlgeschlagen",
-    "fullTitle": "Vacuum Full auf {{table}}?",
-    "fullWarning": "Die Tabelle ist bis zum Ende für Lesen und Schreiben gesperrt und braucht freien Speicherplatz für eine Kopie."
+    "cancel": "Cancel",
+    "failed": "Maintenance request failed",
+    "fullTitle": "Vacuum full on {{table}}?",
+    "fullWarning": "This locks the table against reads and writes until it finishes and needs free disk space for a copy."
   },
-  "empty": "Keine Befunde. Der Advisor sieht nichts, was geändert werden sollte.",
-  "noAccess": "Für die Ergebnisse des Advisors brauchst du Abfragezugriff auf diese Datenbank.",
-  "error": "Der Advisor konnte nicht ausgeführt werden: {{message}}",
-  "truncated": "Es gibt mehr Befunde als das eingestellte Limit.",
+  "empty": "No findings. The advisor saw nothing to change.",
+  "noAccess": "You need query access to this database to see advisor findings.",
+  "error": "Could not run the advisor: {{message}}",
+  "truncated": "More findings exist than the configured limit.",
   "severity": {
     "info": "Info",
-    "warn": "Warnung",
-    "critical": "Kritisch"
+    "warn": "Warning",
+    "critical": "Critical"
   }
 }

@@ -1,0 +1,16 @@
+{
+  "title": "What the platform did (last 7 days)",
+  "notMeasured": "not measured",
+  "atLeast": "At least {{value}}",
+  "gibHours": "{{value}} GiB-hours",
+  "idleSleeps": "Idle sleeps",
+  "asleep": "Time asleep",
+  "memory": "Memory not held while asleep",
+  "wakes": "Wakes on demand",
+  "wakeTime": "Wake time (p95)",
+  "unhealthyRestarts": "Restarts after failed health checks",
+  "stoppedRestarts": "Restarts of stopped containers",
+  "rollbacks": "Automatic rollbacks",
+  "proven": "Backups proven by restore",
+  "requests": "Requests served on wake"
+}

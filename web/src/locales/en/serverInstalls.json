@@ -1,6 +1,4 @@
 {
-  "cardTitle_one": "{{count}} SSH install",
-  "cardTitle_other": "{{count}} SSH installs",
   "cardDescription": "Servers being set up over SSH, and installs that failed.",
   "status": {
     "connecting": "Connecting",
@@ -23,5 +21,7 @@
     "confirm": "I verified the new fingerprint",
     "accept": "Accept new key",
     "stepUp": "Confirm your identity to accept the new host key."
-  }
+  },
+  "cardTitle_one": "{{count}} SSH install",
+  "cardTitle_other": "{{count}} SSH installs"
 }

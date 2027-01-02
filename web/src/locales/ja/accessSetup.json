@@ -1,157 +1,156 @@
 {
-  "title": "このサーバーへのアクセス方法",
-  "choose": "この方法を使う",
-  "readOnly": "変更できるのは管理者のみです。",
-  "records": "作成する DNS レコード",
+  "title": "How this server is reached",
+  "choose": "Use this way",
+  "readOnly": "Only an administrator can change this.",
+  "records": "DNS records to create",
   "mode": {
     "ip": {
-      "name": "サーバー IP",
-      "none": "公開アドレスが検出されません",
-      "help": "公開アドレスでサーバーにアクセスします。お試しには便利ですが、ブラウザーやサインインには向きません。",
-      "check": "アドレスを確認"
+      "name": "Server IP",
+      "none": "No public address detected",
+      "help": "Reach the server by its public address. Good for a first try, not for browsers or sign-in.",
+      "check": "Check address"
     },
     "domain": {
-      "name": "独自ドメインと DNS",
-      "none": "ドメインが未選択です",
-      "help": "DNS レコードをこのサーバーに向けると、証明書が発行されます。"
+      "name": "Your domain with DNS",
+      "none": "No domain chosen",
+      "help": "Point DNS records at this server and let it issue certificates."
     },
     "tunnel": {
-      "name": "Cloudflare トンネル",
-      "none": "未設定",
-      "help": "ポートを開ける必要はありません。Cloudflare がこのサーバーのコネクター経由で通信を転送します。"
+      "name": "Cloudflare tunnel",
+      "none": "Not configured",
+      "help": "No open ports needed: Cloudflare forwards traffic through a connector on this server."
     }
   },
   "state": {
-    "ready": "準備完了",
-    "incomplete": "設定が必要",
-    "not_set_up": "未設定"
+    "ready": "Ready",
+    "incomplete": "Needs setup",
+    "not_set_up": "Not set up"
   },
   "inUse": {
-    "chosen": "使用中",
-    "detected": "使用中（検出）"
+    "chosen": "In use",
+    "detected": "In use (detected)"
   },
   "checkState": {
-    "ok": "完了",
-    "missing": "未完了",
-    "warn": "注意"
+    "ok": "Passed",
+    "missing": "Not done",
+    "warn": "Warning"
   },
   "check": {
     "public_ip": {
-      "label": "公開アドレス",
-      "missing": "公開 IP アドレスが検出されませんでした。上で設定してください。"
+      "label": "Public address",
+      "missing": "No public IP address was detected. Set it above."
     },
     "encryption": {
-      "label": "暗号化サインイン",
-      "warn": "IP アドレスには公開証明書を発行できないため、ブラウザーはダッシュボードを信頼しません。",
-      "domain": "ドメインを使う",
-      "tunnel": "トンネルを使う"
+      "label": "Encrypted sign-in",
+      "warn": "An IP address cannot get a public certificate, so browsers do not trust the dashboard.",
+      "domain": "Use a domain",
+      "tunnel": "Use a tunnel"
     },
     "domain": {
-      "label": "ドメイン",
-      "missing": "ドメインが未選択です。このサーバーが応答するドメインを入力してください。",
-      "save": "ドメインを保存",
+      "label": "Domain",
+      "missing": "No domain is chosen. Enter the one this server should answer on.",
+      "save": "Save domain",
       "placeholder": "apps.example.com"
     },
     "dns": {
-      "label": "DNS レコード",
-      "ok": "{{domain}} はこのサーバーを指しています",
-      "missing": "{{domain}} はまだこのサーバーを指していません。下のレコードを作成してください。",
-      "recheck": "再確認"
+      "label": "DNS records",
+      "ok": "{{domain}} points at this server",
+      "missing": "{{domain}} does not point at this server yet. Create the records below.",
+      "recheck": "Check again"
     },
     "primary_domain": {
-      "label": "プライマリドメイン",
-      "missing": "{{domain}} に設定されていません",
-      "fix": "プライマリに設定"
+      "label": "Primary domain",
+      "missing": "Not set to {{domain}}",
+      "fix": "Set as primary"
     },
     "dashboard_url": {
-      "label": "ダッシュボード URL",
-      "fix": "このアドレスを使う",
-      "open": "{{host}} を開いて設定"
+      "label": "Dashboard URL",
+      "fix": "Use this address",
+      "open": "Open {{host}} to set it"
     },
     "tunnel_enabled": {
-      "label": "Cloudflare トンネル",
-      "ok": "設定済み",
-      "missing": "未設定です。コネクタートークンを追加してください。",
-      "fix": "トンネルを設定"
+      "label": "Cloudflare tunnel",
+      "ok": "Configured",
+      "missing": "Not configured. Add the connector token.",
+      "fix": "Set up tunnel"
     },
     "connector": {
-      "label": "コネクター",
-      "ok": "稼働中",
-      "missing": "コネクターの準備ができていません。",
-      "fix": "コネクターのログを見る"
+      "label": "Connector",
+      "ok": "Running",
+      "missing": "The connector is not ready.",
+      "fix": "Read connector log"
     },
     "public_hostname": {
-      "label": "公開ホスト名",
-      "warn": "公開ホスト名はまだ確認できません。Cloudflare で host.docker.internal を指す公開ホスト名を追加してください。",
-      "hidden": "管理者のみ表示されます。",
-      "fix": "トンネル設定"
+      "label": "Public hostname",
+      "warn": "No public hostname seen yet. In Cloudflare, add one that points at host.docker.internal.",
+      "hidden": "Visible to administrators only.",
+      "fix": "Tunnel settings"
     }
   },
   "field": {
-    "dashboard_url": "ダッシュボード URL",
-    "primary_domain": "プライマリドメイン",
-    "apps_base_domain": "新しいアプリのドメイン"
+    "dashboard_url": "Dashboard URL",
+    "primary_domain": "Primary domain",
+    "apps_base_domain": "Domain for new apps"
   },
   "suggestion": {
-    "title": "より適切なドメイン設定が見つかりました",
-    "noted": "ドメイン設定について",
-    "apply": "適用",
-    "dismiss": "閉じる",
-    "unset": "未設定",
-    "to": "変更後"
+    "title": "Better domain settings detected",
+    "noted": "About your domain settings",
+    "apply": "Apply",
+    "dismiss": "Dismiss",
+    "unset": "not set",
+    "to": "changes to"
   },
   "why": {
-    "signedInTunnel": "Cloudflare トンネル経由でこのホストのダッシュボードにサインインしています。",
-    "signedIn": "このホストのダッシュボードにサインインしています。",
-    "tunnelRoute": "Cloudflare トンネルがこのホスト名をこのサーバーに転送しており、使用中のアプリはありません。",
-    "appsShare_other": "{{count}} 個のアプリがこのドメイン配下のホスト名を使用しているため、新しいアプリにも割り当てます。"
+    "signedInTunnel": "You are signed in to the dashboard at this host through the Cloudflare tunnel.",
+    "signedIn": "You are signed in to the dashboard at this host.",
+    "tunnelRoute": "The Cloudflare tunnel routes this hostname to this server and no app uses it.",
+    "appsShare_other": "{{count}} apps already use hostnames under this domain, so new apps would get one too."
   },
   "note": {
-    "signInFirst": "先にサインインを確認するため、検出されたホストを https で開いてダッシュボード URL を設定してください。",
-    "passkeys": "以前のダッシュボードアドレスで登録したパスキーは、新しいアドレスでは使えません。"
+    "signInFirst": "Open the dashboard over https at the detected host to set the dashboard URL, so sign-in there is proven first.",
+    "passkeys": "Passkeys registered on the old dashboard address will not work on the new one."
   },
   "apply": {
-    "title": "ドメイン設定を適用しますか？",
-    "description": "既存のアプリのホスト名は変わりません。",
-    "confirm": "適用",
-    "pending": "適用中...",
-    "changed": "提案内容が変わりました。新しい値を確認してから、もう一度適用してください。"
+    "title": "Apply domain settings?",
+    "description": "Existing apps keep their hostnames.",
+    "confirm": "Apply",
+    "pending": "Applying...",
+    "changed": "The suggestion changed. Review the new values, then apply again."
   },
   "cloudflareSource": {
-    "filterLabel": "ソース",
-    "all": "すべて",
+    "filterLabel": "Source",
+    "all": "All",
     "levelrail": "Levelrail",
     "cloudflare": "Cloudflare",
     "badge": "Cloudflare",
-    "badgeTip": "Cloudflare トークンで管理されています",
-    "hubLink": "Cloudflare ハブで管理",
-    "loading": "Cloudflare のデータを読み込み中",
-    "stale": "保存済みの Cloudflare データを表示中",
-    "attachApp": "アプリに接続",
-    "openHub": "Cloudflare ハブで開く",
-    "nudge": "Cloudflare を接続すると、ここでゾーンとレコードを管理できます。",
-    "connect": "Cloudflare を接続",
-    "dismiss": "閉じる",
+    "badgeTip": "Managed through your Cloudflare token",
+    "hubLink": "Managed in Cloudflare hub",
+    "loading": "Loading Cloudflare data",
+    "stale": "Showing saved Cloudflare data",
+    "attachApp": "Attach to app",
+    "openHub": "Open in Cloudflare hub",
+    "nudge": "Connect Cloudflare to manage zones and records here.",
+    "connect": "Connect Cloudflare",
+    "dismiss": "Dismiss",
     "reach": {
-      "zones_one": "利用可能な Cloudflare ゾーン: {{count}}",
-      "zones_other": "利用可能な Cloudflare ゾーン: {{count}}",
-      "openDns": "ハブで DNS を開く",
-      "openTunnels": "ハブでトンネルを開く",
-      "tunnelOk": "トンネルは正常です",
-      "tunnelAttention": "トンネルの確認が必要です"
+      "openDns": "Open DNS in the hub",
+      "openTunnels": "Open tunnels in the hub",
+      "tunnelOk": "Tunnel healthy",
+      "tunnelAttention": "Tunnel needs attention",
+      "zones_other": "{{count}} Cloudflare zones available"
     }
   },
   "strip": {
-    "label": "このサーバーへの経路",
-    "connectTunnel": "トンネルを接続",
-    "addDomain": "ドメインを追加",
-    "pathLabel": "トラフィックの経路",
+    "label": "Routes into this server",
+    "connectTunnel": "Connect tunnel",
+    "addDomain": "Add domain",
+    "pathLabel": "Traffic path",
     "path": {
-      "internet": "インターネット",
-      "edge": "エッジ",
-      "server": "サーバー",
-      "app": "アプリ"
+      "internet": "Internet",
+      "edge": "Edge",
+      "server": "Server",
+      "app": "App"
     }
   },
-  "localNamesHint": "levelrail.corp や app.lan などのローカル名も使えます。独自の証明書か内部 CA が使われ、公開 CA には送られません。"
+  "localNamesHint": "Local names such as levelrail.corp or app.lan work too: they get your own certificate or the internal CA, never a public one."
 }

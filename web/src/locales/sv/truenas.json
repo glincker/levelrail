@@ -1,0 +1,21 @@
+{
+  "title": "TrueNAS",
+  "connect": "Connect TrueNAS",
+  "host": "Host",
+  "apiKey": "API key",
+  "fingerprint": "Certificate fingerprint (optional)",
+  "fingerprintHint": "For a self-signed certificate, paste the fingerprint shown in the error after checking it on the NAS.",
+  "disconnect": "Disconnect",
+  "disconnectConfirm": "Forget this TrueNAS connection and its key?",
+  "pool": "{{name}}: {{used}}% used",
+  "disks": "{{count}} disks",
+  "dataset": "New dataset (pool/name)",
+  "protocol": "Protocol",
+  "share": "Create share",
+  "shareConfirm": "Create the dataset {{dataset}} and share it over {{protocol}}?",
+  "shared": "Shared at {{path}}.",
+  "useShare": "Use it as a network share",
+  "noAlerts": "No active alerts",
+  "healthy": "Healthy",
+  "degraded": "Needs attention"
+}

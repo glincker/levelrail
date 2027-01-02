@@ -1,81 +1,81 @@
 {
-  "title": "Env-Vertrag",
-  "description": "Die Schlüssel, die diese App haben muss, und die Form jedes Werts. Wird vor jedem Deploy geprüft. Angezeigt werden nur Schlüsselnamen und Gründe, nie Werte.",
-  "loadFailed": "Der Env-Vertrag konnte nicht geladen werden.",
+  "title": "Env contract",
+  "description": "The keys this app must have and the shape of each value. Checked before every deploy. Only key names and reasons are shown, never values.",
+  "loadFailed": "Could not load the env contract.",
   "focusNote": "{{key}}: {{reason}}",
   "mode": {
-    "off": "Aus",
-    "warn": "Nur warnen",
-    "block": "Blockiert Deploys",
-    "link": "Vertragsmodus: {{mode}}. Einstellung öffnen."
+    "off": "Off",
+    "warn": "Warn only",
+    "block": "Blocks deploys",
+    "link": "Contract mode: {{mode}}. Open the setting."
   },
   "kinds": {
-    "missing": "Fehlt",
-    "empty": "Leer",
-    "malformed": "Fehlerhaft",
-    "not_secret_but_sensitive": "Kein Secret"
+    "missing": "Missing",
+    "empty": "Empty",
+    "malformed": "Malformed",
+    "not_secret_but_sensitive": "Not a secret"
   },
   "fix": {
-    "missing": "Schlüssel hinzufügen",
-    "empty": "Wert setzen",
-    "malformed": "Wert korrigieren",
-    "not_secret_but_sensitive": "In Secret umwandeln"
+    "missing": "Add key",
+    "empty": "Set value",
+    "malformed": "Fix value",
+    "not_secret_but_sensitive": "Convert to secret"
   },
   "violations": {
-    "title": "Verstöße",
-    "loading": "Env wird geprüft.",
-    "clean": "Alle Regeln sind erfüllt.",
-    "noRules": "Noch keine Regeln, daher gibt es nichts zu prüfen.",
-    "loadFailed": "Die Env konnte nicht gegen den Vertrag geprüft werden."
+    "title": "Violations",
+    "loading": "Checking the env.",
+    "clean": "Every rule is met.",
+    "noRules": "No rules yet, so nothing to check.",
+    "loadFailed": "Could not check the env against the contract."
   },
   "rules": {
-    "title": "Regeln",
-    "loading": "Regeln werden geladen.",
-    "empty": "Noch keine Regeln. Fügen Sie eine hinzu, um Deploys zu prüfen.",
-    "required": "Erforderlich",
+    "title": "Rules",
+    "loading": "Loading rules.",
+    "empty": "No rules yet. Add one to start checking deploys.",
+    "required": "Required",
     "optional": "Optional",
     "secret": "Secret"
   },
   "source": {
-    "template": "Vorlage",
+    "template": "Template",
     "import": "Import",
-    "manual": "Manuell"
+    "manual": "Manual"
   },
   "formats": {
-    "any": "Beliebiger Wert",
-    "nonempty": "Nicht leer",
+    "any": "Any value",
+    "nonempty": "Not empty",
     "url": "URL",
     "port": "Port",
-    "int": "Ganzzahl",
-    "bool": "Boolesch",
-    "enum": "Einer von"
+    "int": "Integer",
+    "bool": "Boolean",
+    "enum": "One of"
   },
   "edit": {
-    "title": "Env-Vertrag bearbeiten",
-    "open": "Regeln bearbeiten",
-    "key": "Schlüssel",
+    "title": "Edit env contract",
+    "open": "Edit rules",
+    "key": "Key",
     "format": "Format",
-    "enumOptions": "Erlaubte Werte, durch Komma getrennt",
-    "required": "Erforderlich",
+    "enumOptions": "Allowed values, comma separated",
+    "required": "Required",
     "secret": "Secret",
-    "remove": "Regel {{key}} entfernen",
-    "add": "Regel hinzufügen",
-    "empty": "Keine Regeln. Speichern leert jetzt den Vertrag.",
-    "cancel": "Abbrechen",
-    "save": "Regeln speichern",
-    "saving": "Wird gespeichert",
-    "saved": "Env-Vertrag gespeichert.",
+    "remove": "Remove rule {{key}}",
+    "add": "Add rule",
+    "empty": "No rules. Saving now clears the contract.",
+    "cancel": "Cancel",
+    "save": "Save rules",
+    "saving": "Saving",
+    "saved": "Env contract saved.",
     "problems": {
-      "key": "Nur Buchstaben, Ziffern und Unterstriche, nicht mit einer Ziffer beginnend.",
-      "duplicate": "Für diesen Schlüssel gibt es schon eine Regel.",
-      "enum": "Geben Sie mindestens einen erlaubten Wert an."
+      "key": "Use letters, digits and underscores, not starting with a digit.",
+      "duplicate": "This key already has a rule.",
+      "enum": "List at least one allowed value."
     }
   },
   "failure": {
-    "title": "Vom Env-Vertrag blockiert",
-    "fix": "Im Env-Editor beheben"
+    "title": "Blocked by the env contract",
+    "fix": "Fix in env editor"
   },
   "cli": {
-    "summary": "Per CLI prüfen"
+    "summary": "Check from the CLI"
   }
 }

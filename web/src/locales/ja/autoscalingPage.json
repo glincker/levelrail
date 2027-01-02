@@ -1,15 +1,13 @@
 {
-  "title": "オートスケーリング",
-  "description": "オートスケーリングするアプリ。上限のものを先に表示します。",
-  "retry": "再試行",
-  "checking_one": "{{count}} 件のアプリを確認中です。",
-  "checking_other": "{{count}} 件のアプリを確認中です。",
-  "failedApps_one": "{{count}} 件のアプリを読み込めませんでした。",
-  "failedApps_other": "{{count}} 件のアプリを読み込めませんでした。",
-  "atMaximum": "上限",
-  "replicas": "{{current}} レプリカ ({{min}} から {{max}})",
-  "lastScale": "最後のスケール: {{time}}",
-  "neverScaled": "スケール実績なし",
-  "emptyTitle": "オートスケーリングは未設定です",
-  "emptyDescription": "アプリのリソースページで有効にできます。"
+  "title": "Autoscaling",
+  "description": "Apps that autoscale, those at maximum first.",
+  "retry": "Retry",
+  "atMaximum": "At maximum",
+  "replicas": "{{current}} replicas ({{min}} to {{max}})",
+  "lastScale": "Last scaled {{time}}",
+  "neverScaled": "Never scaled",
+  "emptyTitle": "No app autoscales",
+  "emptyDescription": "Turn it on from the resources page of an app.",
+  "checking_other": "Still checking {{count}} apps.",
+  "failedApps_other": "Could not read {{count}} apps."
 }

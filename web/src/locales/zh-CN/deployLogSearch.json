@@ -1,9 +1,9 @@
 {
-  "label": "搜索部署日志",
-  "placeholder": "搜索所有部署日志",
-  "search": "搜索",
-  "none": "在 {{count}} 次部署中没有匹配项。",
-  "found": "匹配 {{count}} 行。",
-  "truncated": "结果已截断。",
-  "loadError": "无法搜索部署日志。"
+  "label": "Search deploy logs",
+  "placeholder": "Search all deploy logs",
+  "search": "Search",
+  "none": "No match in {{count}} deploys.",
+  "found": "{{count}} matching lines.",
+  "truncated": "Results were cut short.",
+  "loadError": "Deploy logs could not be searched."
 }

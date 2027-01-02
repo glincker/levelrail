@@ -1,47 +1,47 @@
 {
   "verdict": {
     "direct": {
-      "title": "Доступен из интернета",
-      "body": "Направьте DNS-запись вашего домена на этот сервер."
+      "title": "Reachable from the internet",
+      "body": "Point your domain DNS record at this server."
     },
     "forward_ports": {
-      "title": "Нужен проброс портов",
-      "body": "Откройте порты 80 и 443 на роутере или в облачном брандмауэре для этого сервера."
+      "title": "Ports need forwarding",
+      "body": "Allow ports 80 and 443 through your router or cloud firewall to this server."
     },
     "carrier_nat": {
-      "title": "За операторским NAT или оверлейной сетью",
-      "body": "Проброс портов не работает с адресом из 100.64.0.0/10. Используйте туннель."
+      "title": "Behind carrier NAT or an overlay network",
+      "body": "Router port forwarding will not work from a 100.64.0.0/10 address. Use a tunnel."
     },
     "not_listening": {
-      "title": "Ingress не слушает порты",
-      "body": "Запустите ingress, чтобы порты 80 и 443 слушались на этом сервере, и проверьте снова."
+      "title": "Ingress is not listening",
+      "body": "Start the ingress so ports 80 and 443 listen on this server, then check again."
     },
     "not_checked": {
-      "title": "Не подтверждено снаружи",
-      "body": "Порты слушаются здесь. Чтобы подтвердить доступ из интернета, нужна внешняя проверка."
+      "title": "Not confirmed from outside",
+      "body": "The ports listen here. An outside check is needed to confirm the internet can reach them."
     }
   },
   "button": {
-    "showSteps": "Показать шаги проброса портов",
-    "hideSteps": "Скрыть шаги проброса портов",
-    "tunnel": "Настроить туннель",
-    "recheck": "Проверить снова"
+    "showSteps": "Show port forwarding steps",
+    "hideSteps": "Hide port forwarding steps",
+    "tunnel": "Set up a tunnel",
+    "recheck": "Check again"
   },
   "steps": {
-    "open": "Откройте страницу управления роутером и войдите.",
-    "find": "Найдите раздел проброса портов (также NAT или виртуальный сервер).",
-    "add": "Добавьте по одному правилу для каждой строки ниже.",
-    "save": "Сохраните правила и проверьте снаружи."
+    "open": "Open the admin page of your router and sign in.",
+    "find": "Find the port forwarding page (also called NAT or virtual server).",
+    "add": "Add one rule for each row below.",
+    "save": "Save the rules, then check from outside."
   },
   "check": {
-    "check": "Проверить снаружи",
-    "checking": "Проверка...",
-    "notConfigured": "Внешняя служба проверки не настроена, порты не проверялись.",
-    "port": "Порт {{port}}",
-    "reachable": "Доступен",
-    "unreachable": "Недоступен",
-    "unknown": "Неизвестно",
-    "failed": "Ошибка проверки: {{error}}",
-    "ddns": "Домашний IP меняется? Настройте динамический DNS"
+    "check": "Check from outside",
+    "checking": "Checking...",
+    "notConfigured": "No outside check service is configured, so the ports were not checked.",
+    "port": "Port {{port}}",
+    "reachable": "Reachable",
+    "unreachable": "Not reachable",
+    "unknown": "Unknown",
+    "failed": "Check failed: {{error}}",
+    "ddns": "Home IP address changes? Set up dynamic DNS"
   }
 }

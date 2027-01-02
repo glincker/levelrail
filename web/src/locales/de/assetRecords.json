@@ -1,46 +1,46 @@
 {
-  "title": "Bestandsdaten",
-  "add": "Details hinzufügen",
-  "edit": "Bearbeiten",
-  "save": "Speichern",
-  "cancel": "Abbrechen",
-  "empty": "Seriennummer, Garantie, Rack und Verantwortliche sind nicht erfasst.",
-  "allRecords": "Alle Einträge",
-  "export": "CSV exportieren",
-  "import": "CSV importieren",
+  "title": "Asset record",
+  "add": "Add details",
+  "edit": "Edit",
+  "save": "Save",
+  "cancel": "Cancel",
+  "empty": "Serial number, warranty, rack and owner are not recorded.",
+  "allRecords": "All records",
+  "export": "Export CSV",
+  "import": "Import CSV",
   "warranty": {
-    "ended": "Garantie am {{date}} abgelaufen",
-    "ending": "Garantie läuft am {{date}} ab"
+    "ended": "Warranty ended on {{date}}",
+    "ending": "Warranty ends on {{date}}"
   },
   "field": {
-    "serial": "Seriennummer",
-    "purchased_on": "Gekauft am",
-    "warranty_until": "Garantie bis",
-    "rack": "Rack oder Standort",
-    "owner": "Verantwortlich",
-    "cost": "Kosten"
+    "serial": "Serial number",
+    "purchased_on": "Purchased",
+    "warranty_until": "Warranty until",
+    "rack": "Rack or location",
+    "owner": "Owner",
+    "cost": "Cost"
   },
   "list": {
-    "title": "Inventardaten",
-    "description": "Garantie, Besitzer und Standort aller Server und Geräte.",
-    "inventory": "Serverinventar",
-    "rootOnly": "Nur ein Admin mit Root-Zugriff sieht die Inventardaten.",
-    "filter": "Nach Name, Seriennummer, Besitzer oder Standort filtern",
+    "title": "Asset records",
+    "description": "Warranty, owner and location of every server and device.",
+    "inventory": "Server inventory",
+    "rootOnly": "Only an admin with root access can see asset records.",
+    "filter": "Filter by name, serial, owner or location",
     "name": "Name",
     "kind": {
       "server": "Server",
-      "device": "Netzwerkgerät"
+      "device": "Network device"
     },
     "chip": {
-      "all": "Alle",
-      "ended": "Abgelaufen",
-      "ending": "Läuft bald ab",
-      "ok": "Abgedeckt",
-      "empty": "Kein Datum"
+      "all": "All",
+      "ended": "Ended",
+      "ending": "Ending soon",
+      "ok": "Covered",
+      "empty": "No date"
     },
-    "none": "Noch keine Server oder Geräte.",
-    "noMatch": "Keine Treffer.",
-    "imported_one": "{{count}} Datensatz importiert.",
-    "imported_other": "{{count}} Datensätze importiert."
+    "none": "No servers or devices yet.",
+    "noMatch": "Nothing matches.",
+    "imported_one": "Imported {{count}} record.",
+    "imported_other": "Imported {{count}} records."
   }
 }

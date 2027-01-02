@@ -8,21 +8,21 @@
     "running": "A restore test is already running",
     "seeAll": "See all",
     "allFresh": "All restore tests are fresh",
-    "runMany_one": "Run {{count}} restore test",
-    "runMany_other": "Run {{count}} restore tests",
     "board": "Restore proof by resource",
     "noBackup": "No backup yet",
     "offServer": "Needs off-server copy",
     "extra": "+{{count}}",
-    "partial": "Started {{started}} of {{total}}."
+    "partial": "Started {{started}} of {{total}}.",
+    "runMany_one": "Run {{count}} restore test",
+    "runMany_other": "Run {{count}} restore tests"
   },
   "offServer": {
     "title": "Restore tests need an off-server copy",
-    "body_one": "{{count}} backup is stored on this server only. Add an off-server target, then send it there.",
-    "body_other": "{{count}} backups are stored on this server only. Add an off-server target, then send them there.",
     "add": "Add off-server target",
     "subtitle": "Restore tests read backups back from storage outside this server.",
-    "needed": "Needs off-server target"
+    "needed": "Needs off-server target",
+    "body_one": "{{count}} backup is stored on this server only. Add an off-server target, then send it there.",
+    "body_other": "{{count}} backups are stored on this server only. Add an off-server target, then send them there."
   },
   "testAll": {
     "button": "Test every restore",

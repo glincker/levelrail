@@ -1,5 +1,5 @@
 {
-  "label": "部署失败时给推送者发送邮件",
-  "hint": "仅当提交邮箱属于 Levelrail 用户时发送。",
-  "failed": "无法加载或保存此设置。"
+  "label": "Email the pusher when their deploy fails",
+  "hint": "Sent only when the commit address belongs to a Levelrail user.",
+  "failed": "Could not load or save this setting."
 }

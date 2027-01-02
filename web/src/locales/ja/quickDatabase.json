@@ -1,28 +1,28 @@
 {
-  "title": "新しいデータベース",
-  "subtitle": "{{app}} と同じ場所に作成して接続します。",
-  "engine": "エンジン",
-  "name": "データベース名",
-  "submit": "作成して接続",
-  "creating": "作成中...",
-  "connecting": "接続中...",
-  "connectAgain": "もう一度接続",
-  "cancel": "キャンセル",
-  "done": "完了",
-  "linkFailed": "データベースは作成されましたが、接続できませんでした: {{error}}",
-  "provisioning": "{{name}} を {{envVar}} として接続しました。起動を待っています...",
-  "ready": "{{name}} は稼働中で、{{envVar}} として接続されています。",
+  "title": "New database",
+  "subtitle": "Created next to {{app}} and connected to it.",
+  "engine": "Engine",
+  "name": "Database name",
+  "submit": "Create and connect",
+  "creating": "Creating...",
+  "connecting": "Connecting...",
+  "connectAgain": "Connect again",
+  "cancel": "Cancel",
+  "done": "Done",
+  "linkFailed": "The database exists but could not be connected: {{error}}",
+  "provisioning": "{{name}} is connected as {{envVar}}. Waiting for it to start...",
+  "ready": "{{name}} is running and connected as {{envVar}}.",
   "problem": {
-    "required": "名前を入力してください。",
-    "reserved": "この名前はエンジンで予約されています。",
-    "taken": "同じ名前のデータベースがすでにあります。"
+    "required": "Enter a name.",
+    "reserved": "This name is reserved by the engine.",
+    "taken": "A database with this name already exists."
   },
-  "section": "データベース",
-  "add": "データベースを追加",
+  "section": "Database",
+  "add": "Add a database",
   "afterCreate": {
-    "createFailed": "{{app}} は作成されましたが、データベースは作成できませんでした: {{error}}",
-    "linkFailed": "{{app}} は作成されましたが、{{name}} を接続できませんでした: {{error}}",
-    "retry": "アプリはそのままです。アプリの統合タブから再試行してください。",
-    "open": "統合を開く"
+    "createFailed": "{{app}} was created, but its database was not: {{error}}",
+    "linkFailed": "{{app}} was created, but {{name}} could not be connected: {{error}}",
+    "retry": "The app is unchanged. Retry from its Integrations tab.",
+    "open": "Open Integrations"
   }
 }

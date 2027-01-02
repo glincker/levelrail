@@ -1,43 +1,43 @@
 {
   "confirmRemove": {
-    "title": "¿Eliminar el stream del puerto {{port}}?",
-    "body": "Las conexiones al puerto {{port}} del host se cortan y la app se reinicia.",
-    "confirm": "Eliminar stream"
+    "title": "Remove the stream on port {{port}}?",
+    "body": "Connections to host port {{port}} stop, and the app restarts.",
+    "confirm": "Remove stream"
   },
-  "tableLabel": "Puertos reenviados",
+  "tableLabel": "Forwarded ports",
   "page": {
     "title": "Streams",
-    "description": "Reenvía un puerto del host a uno de los puertos de contenedor de esta aplicación, como TCP sin procesar. UDP, la terminación de TLS y las listas de acceso aún no son compatibles.",
-    "pendingNote": "Un stream agregado a una aplicación en ejecución surte efecto en su próximo reinicio, que ocurre automáticamente."
+    "description": "Forward a host port to one of this app's container ports, as raw TCP. UDP, TLS termination, and access lists are not supported yet.",
+    "pendingNote": "A stream added to a running app takes effect on its next restart, which happens automatically."
   },
   "table": {
-    "hostPort": "Puerto del host",
-    "containerPort": "Puerto del contenedor",
-    "protocol": "Protocolo",
-    "created": "Agregado",
-    "actions": "Acciones"
+    "hostPort": "Host port",
+    "containerPort": "Container port",
+    "protocol": "Protocol",
+    "created": "Added",
+    "actions": "Actions"
   },
   "empty": {
-    "title": "No hay streams configurados",
-    "description": "Agrega un stream para reenviar un puerto del host a uno de los puertos de contenedor de esta aplicación."
+    "title": "No streams configured",
+    "description": "Add a stream to forward a host port to one of this app's container ports."
   },
   "add": {
-    "trigger": "Agregar stream",
-    "hostPortLabel": "Puerto del host",
+    "trigger": "Add stream",
+    "hostPortLabel": "Host port",
     "hostPortPlaceholder": "15432",
-    "containerPortLabel": "Puerto del contenedor",
+    "containerPortLabel": "Container port",
     "containerPortPlaceholder": "5432",
-    "protocolLabel": "Protocolo",
-    "submit": "Agregar stream",
-    "submitting": "Agregando..."
+    "protocolLabel": "Protocol",
+    "submit": "Add stream",
+    "submitting": "Adding..."
   },
   "remove": {
-    "trigger": "Quitar",
-    "removing": "Quitando..."
+    "trigger": "Remove",
+    "removing": "Removing..."
   },
   "toast": {
-    "created": "Stream creado en el puerto del host {{hostPort}}.",
-    "removed": "Stream eliminado.",
-    "errorTitle": "No se pudo guardar este stream."
+    "created": "Stream on host port {{hostPort}} created.",
+    "removed": "Stream removed.",
+    "errorTitle": "Could not save this stream."
   }
 }

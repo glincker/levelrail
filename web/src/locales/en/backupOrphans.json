@@ -17,11 +17,7 @@
       "app": "App"
     },
     "sizeUnknown": "size unknown",
-    "age_one": "{{count}} day old",
-    "age_other": "{{count}} days old",
     "noBackup": "No backup",
-    "hasBackup_one": "{{count}} backup",
-    "hasBackup_other": "{{count}} backups",
     "inspect": "Inspect",
     "reclaim": "Reclaim",
     "volume": "Volume",
@@ -32,10 +28,14 @@
     "confirmTitle": "Reclaim the data of \"{{name}}\"?",
     "confirmDescription": "The volume is deleted from this server. This cannot be undone.",
     "confirmNoBackup": "No backup of this data exists. It will be gone for good.",
-    "confirmHasBackup_one": "{{count}} backup of it stays in your destination.",
-    "confirmHasBackup_other": "{{count}} backups of it stay in your destination.",
     "confirmAction": "Delete this data",
     "reclaiming": "Deleting...",
-    "reclaimed": "Reclaimed {{size}}"
+    "reclaimed": "Reclaimed {{size}}",
+    "age_one": "{{count}} day old",
+    "age_other": "{{count}} days old",
+    "hasBackup_one": "{{count}} backup",
+    "hasBackup_other": "{{count}} backups",
+    "confirmHasBackup_one": "{{count}} backup of it stays in your destination.",
+    "confirmHasBackup_other": "{{count}} backups of it stay in your destination."
   }
 }

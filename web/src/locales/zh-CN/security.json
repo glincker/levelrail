@@ -1,363 +1,363 @@
 {
   "vaultDisconnect": {
-    "title": "断开 Vault？",
-    "body": "从 Vault 读取环境变量的应用将在下次部署时失败。已保存的凭据会被删除。",
-    "confirm": "断开连接"
+    "title": "Disconnect Vault?",
+    "body": "Apps that read environment variables from Vault will fail on their next deploy. The saved credential is removed.",
+    "confirm": "Disconnect"
   },
   "page": {
-    "title": "安全中心",
-    "description": "你的安全评分、应优先修复的内容,以及所有可以访问此控制面的会话和设备。",
+    "title": "Security center",
+    "description": "Your security score, what to fix first, and every session and device that can reach this control plane.",
     "tabs": {
-      "checklist": "检查清单",
-      "sessions": "会话与设备",
-      "policy": "策略",
-      "rotations": "密钥轮换",
-      "compliance": "合规",
-      "exposure": "暴露面",
-      "advisories": "安全公告",
-      "server": "服务器",
-      "encryption": "加密",
-      "reports": "浏览器报告"
+      "checklist": "Checklist",
+      "sessions": "Sessions and devices",
+      "policy": "Policy",
+      "rotations": "Secret rotations",
+      "compliance": "Compliance",
+      "exposure": "Exposure",
+      "advisories": "Advisories",
+      "server": "Server",
+      "encryption": "Encryption",
+      "reports": "Browser reports"
     },
-    "loadError": "无法加载安全中心。",
-    "retry": "重试"
+    "loadError": "Could not load the security center.",
+    "retry": "Try again"
   },
   "score": {
-    "label": "安全评分",
-    "grade": "{{grade}} 级",
-    "generated": "检查于 {{time}}",
-    "failing": "严重 {{critical}},高 {{high}},中 {{medium}},低 {{low}}",
-    "passing": "{{count}} 项检查通过",
-    "unknown": "{{count}} 项无法检查",
-    "recommended": "{{count}} 项推荐步骤在你部署应用之前不会影响评分",
-    "summaryOnly": "只有管理员能看到完整清单。请让管理员审查此评分背后的各项。"
+    "label": "Security score",
+    "grade": "Grade {{grade}}",
+    "generated": "Checked {{time}}",
+    "failing": "{{critical}} critical, {{high}} high, {{medium}} medium, {{low}} low",
+    "passing": "{{count}} checks pass",
+    "unknown": "{{count}} could not be checked",
+    "recommended": "{{count}} recommended steps do not affect the score until you deploy an app",
+    "summaryOnly": "Only admins see the full checklist. Ask an admin to review the items behind this score."
   },
   "severity": {
-    "critical": "严重",
-    "high": "高",
-    "medium": "中",
-    "low": "低",
+    "critical": "Critical",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
     "info": "Info"
   },
   "status": {
-    "pass": "通过",
-    "fail": "需要修复",
-    "recommended": "推荐",
-    "unknown": "未知"
+    "pass": "Pass",
+    "fail": "Fix this",
+    "recommended": "Recommended",
+    "unknown": "Unknown"
   },
   "supplyGate": {
     "blockOnHigh": {
-      "label": "高危或严重时阻止",
-      "summary": "暂缓存在严重发现的发布。",
-      "detail": "存在高危或严重漏洞的发布不会上线。上一个版本继续提供服务,部署会记录原因。如果扫描器本身失败,则允许该发布。"
+      "label": "Block on high or critical",
+      "summary": "Hold releases with serious findings.",
+      "detail": "A release with a high or critical vulnerability does not go live. The previous release keeps serving and the deploy records why. If the scanner itself fails, the release is allowed."
     }
   },
   "scanFailure": {
-    "label": "扫描失败时",
-    "open": "放行",
-    "closed": "拦截",
-    "openHint": "放行:扫描器失败或超时时,发布仍会上线。适用于所有设置了拦截关卡的应用。",
-    "closedHint": "拦截:扫描器失败或超时时,发布会被拦下,严重程度未知的发现按严重处理。适用于所有设置了拦截关卡的应用。",
-    "confirmWeaken": "确认较弱的设置",
-    "saved": "扫描失败策略已更新。",
-    "error": "无法更新扫描失败策略。"
+    "label": "If the scan fails",
+    "open": "Open",
+    "closed": "Closed",
+    "openHint": "Open: a release still goes live when the scanner fails or times out. Applies to every app with a blocking gate.",
+    "closedHint": "Closed: a release is held when the scanner fails or times out, and unknown severities count as critical. Applies to every app with a blocking gate.",
+    "confirmWeaken": "Confirm weaker setting",
+    "saved": "Scan failure policy updated.",
+    "error": "Could not update the scan failure policy."
   },
   "exceptions": {
-    "downloadVex": "下载 VEX",
-    "vexError": "无法下载 VEX 文档",
-    "title": "CVE 例外",
-    "hint": "让某个发现在此应用的关卡上通过。每条都需要负责人、原因,以及不超过 {{max}} 天的到期时间。",
-    "loading": "正在加载例外",
-    "empty": "没有例外。关卡会评估每个发现。",
-    "expired": "已过期",
-    "active": "生效中",
-    "until": "至 {{date}}",
-    "expiredOn": "{{date}} 已过期",
-    "remove": "移除",
-    "removeLabel": "移除例外 {{id}}",
-    "formLabel": "添加 CVE 例外",
-    "vulnId": "漏洞 ID",
+    "downloadVex": "Download VEX",
+    "vexError": "Could not download the VEX document",
+    "title": "CVE exceptions",
+    "hint": "Let one finding pass the gate for this app. Each needs an owner, a reason and an expiry of at most {{max}} days.",
+    "loading": "Loading exceptions",
+    "empty": "No exceptions. Every finding is judged by the gate.",
+    "expired": "Expired",
+    "active": "Active",
+    "until": "Until {{date}}",
+    "expiredOn": "Expired {{date}}",
+    "remove": "Remove",
+    "removeLabel": "Remove exception {{id}}",
+    "formLabel": "Add a CVE exception",
+    "vulnId": "Vulnerability ID",
     "vulnIdExample": "CVE-2024-12345",
-    "owner": "负责人",
-    "reason": "原因",
-    "days": "到期(天后)",
-    "daysInvalid": "到期时间必须在 1 到 {{max}} 天之间。",
-    "add": "添加例外",
-    "added": "已添加例外。",
-    "addError": "无法添加例外。",
-    "removeError": "无法移除例外。"
+    "owner": "Owner",
+    "reason": "Reason",
+    "days": "Expires in (days)",
+    "daysInvalid": "Expiry must be between 1 and {{max}} days.",
+    "add": "Add exception",
+    "added": "Exception added.",
+    "addError": "Could not add the exception.",
+    "removeError": "Could not remove the exception."
   },
   "reach": {
-    "title": "互联网能访问什么",
-    "description": "每个应用和数据库的所有域名和已发布端口,并为不该开放的内容提供修复。修复使用与应用、防火墙和数据库页面相同的控制。",
-    "recheck": "重新检查",
-    "rechecking": "正在检查",
-    "recheckError": "无法重新检查。",
-    "loadError": "无法加载暴露面报告。",
-    "rulesUnreadable": "无法读取某个节点的防火墙规则,因此受限制的端口可能显示为开放。",
-    "clean": "没有可访问的风险内容。{{count}} 个已发布端口受防火墙规则限制。",
-    "subjects": "应用和数据库",
-    "private": "无法从外部访问",
-    "fixed": "已修复。报告已重新检查。",
-    "stillFailing": "更改已应用,但发现项仍然存在。",
-    "applyError": "无法应用修复。",
+    "title": "What the internet can reach",
+    "description": "Every domain and published port per app and database, with a fix for what should not be open. Fixes use the same controls as the app, firewall and database pages.",
+    "recheck": "Re-check",
+    "rechecking": "Checking",
+    "recheckError": "Could not re-check.",
+    "loadError": "Could not load the exposure report.",
+    "rulesUnreadable": "A node's firewall rules could not be read, so a restricted port may show as open.",
+    "clean": "Nothing risky is reachable. {{count}} published ports are narrowed by firewall rules.",
+    "subjects": "Apps and databases",
+    "private": "Not reachable from outside",
+    "fixed": "Fixed. The report was re-checked.",
+    "stillFailing": "The change was applied but the finding is still there.",
+    "applyError": "Could not apply the fix.",
     "severity": {
-      "high": "高",
-      "medium": "中",
-      "low": "低",
-      "info": "信息"
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "info": "Info"
     },
     "type": {
-      "app": "应用",
-      "database": "数据库"
+      "app": "App",
+      "database": "Database"
     },
     "kinds": {
       "app_direct_port": {
-        "title": "{{name}} 在 {{port}} 上开放",
-        "why": "直接端口会绕过 TLS、登录门禁和防护盾。通过代理提供服务会关闭该端口。",
-        "fix": "通过代理提供服务"
+        "title": "{{name}} is open on {{port}}",
+        "why": "A direct port skips TLS, sign-in gates and the shield. Serving it through the proxy closes the port.",
+        "fix": "Serve through the proxy"
       },
       "app_no_shield": {
-        "title": "{{name}} 在 {{domain}} 上没有防护盾",
-        "why": "没有速率限制时,单个客户端就可能占满应用的全部容量。",
-        "fix": "应用推荐的防护盾"
+        "title": "{{name}} has no shield on {{domain}}",
+        "why": "Without rate limits one client can use all of the app's capacity.",
+        "fix": "Apply recommended shield"
       },
       "database_public": {
-        "title": "数据库 {{name}} 在 {{port}} 上对互联网开放",
-        "why": "任何发现该端口的人都可以尝试登录。请将其限制为已知地址,或设为私有。",
-        "fix": "查看访问权限"
+        "title": "Database {{name}} is open to the internet on {{port}}",
+        "why": "Anyone who finds the port can try to sign in. Restrict it to known addresses or make it private.",
+        "fix": "Review access"
       },
       "port_exposed": {
-        "title": "{{container}} 在 {{port}} 上开放",
-        "why": "Docker 会绕过主机防火墙发布端口,因此任何人都可以访问这个端口。",
-        "fix": "在防火墙中限制"
+        "title": "{{container}} is open on {{port}}",
+        "why": "Docker publishes ports past the host firewall, so anyone can reach this one.",
+        "fix": "Restrict in firewall"
       },
       "docker_api": {
-        "title": "Docker API 在 {{port}} 上开放",
-        "why": "任何能访问它的人都能控制服务器上的每个容器。",
-        "fix": "在防火墙中限制"
+        "title": "The Docker API is open on {{port}}",
+        "why": "Anyone who reaches it controls every container on the server.",
+        "fix": "Restrict in firewall"
       }
     },
     "confirm": {
-      "title": "关闭直接端口?",
-      "description": "应用会使用相同镜像重建,之后只能通过代理访问。任何使用直接地址的内容都将停止工作。",
-      "confirm": "关闭端口",
-      "pending": "正在应用"
+      "title": "Close the direct port?",
+      "description": "The app is recreated with the same image and is then reachable only through the proxy. Anything using the direct address stops working.",
+      "confirm": "Close the port",
+      "pending": "Applying"
     }
   },
   "checklist": {
-    "platform": "平台",
-    "account": "你的账户",
-    "empty": "暂无可检查的内容。",
-    "count": "{{count}} 个受影响",
-    "showPassing": "显示通过的检查",
-    "hidePassing": "隐藏通过的检查",
-    "fix": "修复",
-    "open": "打开",
-    "cli": "通过 CLI",
-    "applied": "更改已应用。",
-    "applyError": "无法应用更改。"
+    "platform": "Platform",
+    "account": "Your account",
+    "empty": "Nothing to check yet.",
+    "count": "{{count}} affected",
+    "showPassing": "Show passing checks",
+    "hidePassing": "Hide passing checks",
+    "fix": "Fix",
+    "open": "Open",
+    "cli": "From the CLI",
+    "applied": "Change applied.",
+    "applyError": "Could not apply the change."
   },
   "items": {
     "admin_without_mfa": {
-      "title": "没有双因素或通行密钥的管理员",
-      "pass": "每位管理员都有双因素或通行密钥",
-      "why": "仅一个泄露的管理员密码就能完全控制每个应用和密钥。"
+      "title": "Admins without two-factor or a passkey",
+      "pass": "Every admin has two-factor or a passkey",
+      "why": "A leaked admin password alone would give full control of every app and secret."
     },
     "account_flagged": {
-      "title": "被标记需要新密码的账户",
-      "pass": "没有账户被标记需要重置密码",
-      "why": "有人报告说这些账户有并非本人的登录。"
+      "title": "Accounts flagged for a new password",
+      "pass": "No account is flagged for a password reset",
+      "why": "Someone reported a sign-in to these accounts that was not theirs."
     },
     "recovery_codes_missing": {
-      "title": "没有剩余恢复码的账户",
-      "pass": "每个启用双因素的账户都有恢复码",
-      "why": "丢失验证器应用会使这些账户被锁在外面,无法重新进入。"
+      "title": "Accounts with no recovery codes left",
+      "pass": "Every two-factor account has recovery codes",
+      "why": "Losing the authenticator app would lock these accounts out with no way back in."
     },
     "no_admin_passkey": {
-      "title": "没有管理员拥有通行密钥",
-      "pass": "管理员共有 {{count}} 个通行密钥",
-      "why": "与密码和验证码不同,通行密钥无法被钓鱼或重复使用。"
+      "title": "No admin has a passkey",
+      "pass": "Admins have {{count}} passkey(s)",
+      "why": "Passkeys cannot be phished or reused, unlike passwords and codes."
     },
     "token_root": {
-      "title": "持有 root 的 API 令牌",
-      "pass": "没有 API 令牌持有 root",
-      "why": "root 令牌可以执行管理员能做的任何事,包括铸造更多令牌。"
+      "title": "API tokens that hold root",
+      "pass": "No API token holds root",
+      "why": "A root token can do anything an admin can, including minting more tokens."
     },
     "token_no_expiry": {
-      "title": "永不过期的 API 令牌",
-      "pass": "每个 API 令牌都有过期时间",
-      "why": "没有过期时间的令牌会在没人记得它存在之后很久仍然有效。"
+      "title": "API tokens that never expire",
+      "pass": "Every API token has an expiry",
+      "why": "A token without an expiry keeps working long after anyone remembers it exists."
     },
     "token_signin_approve": {
-      "title": "可以批准登录的 API 令牌",
-      "pass": "没有 API 令牌可以批准登录",
-      "why": "此类令牌可以展示登录验证码,并为其所有者批准新的浏览器。"
+      "title": "API tokens that can approve sign-ins",
+      "pass": "No API token can approve sign-ins",
+      "why": "Such a token can reveal sign-in codes and approve new browsers for its owner."
     },
     "token_unused": {
-      "title": "长期未使用的 API 令牌",
-      "pass": "没有长期未使用的 API 令牌",
-      "why": "未使用的令牌纯属风险:撤销不再需要的令牌。"
+      "title": "API tokens unused for a long time",
+      "pass": "No long-unused API tokens",
+      "why": "Unused tokens are pure risk: revoke what nothing needs anymore."
     },
     "sessions_old": {
-      "title": "仍处于登录状态的旧会话",
-      "pass": "没有旧会话",
-      "why": "遗忘浏览器上的长期会话是一个容易被利用的入口。"
+      "title": "Old sessions still signed in",
+      "pass": "No old sessions",
+      "why": "Long-lived sessions on forgotten browsers are an easy way in."
     },
     "secret_reveal_allow": {
-      "title": "密钥值可在不确认的情况下被显示",
-      "pass": "显示密钥值需要密码或通行密钥确认",
-      "why": "当 APP_SECRET_REVEAL=allow 时,任何拥有 read:sensitive 的人或被盗会话都可以读取每个密钥值。请将其设为 step_up。"
+      "title": "Secret values can be revealed without confirming",
+      "pass": "Revealing a secret value needs a password or passkey confirmation",
+      "why": "With APP_SECRET_REVEAL=allow, anyone holding read:sensitive or a stolen session can read every secret value. Set it to step_up."
     },
     "new_device_approval_off": {
-      "title": "新浏览器批准已关闭",
-      "pass": "新浏览器批准已开启",
-      "why": "没有它,被盗的密码可以从任何地方登录,而无需二次检查。"
+      "title": "New browser approval is off",
+      "pass": "New browser approval is on",
+      "why": "Without it, a stolen password signs in from anywhere with no second look."
     },
     "approval_password_only": {
-      "title": "只有密码登录需要新浏览器批准",
-      "pass": "每种登录方式都需要新浏览器批准",
-      "why": "目前,来自新浏览器的通行密钥和 OAuth 登录会跳过批准步骤。"
+      "title": "Only password sign-ins need new browser approval",
+      "pass": "Every sign-in method needs new browser approval",
+      "why": "Passkey and OAuth sign-ins from a new browser skip the approval step today."
     },
     "code_login_admins": {
-      "title": "管理员可以使用验证码登录",
-      "pass": "管理员无法使用验证码登录",
-      "why": "发送到已开启会话或邮箱的验证码是进入管理员账户较弱的途径。"
+      "title": "Admins can sign in with a code",
+      "pass": "Admins cannot sign in with a code",
+      "why": "A code sent to an open session or email is a weaker path into an admin account."
     },
     "public_exposure": {
-      "title": "对互联网开放的容器端口",
-      "pass": "没有不受限制的公开端口",
-      "why": "Docker 会绕过主机防火墙发布端口,因此任何人都可以访问这些端口。"
+      "title": "Container ports open to the internet",
+      "pass": "No unrestricted public ports",
+      "why": "Docker publishes ports past the host firewall, so these are reachable by anyone."
     },
     "docker_api_exposed": {
-      "title": "Docker API 可从互联网访问",
-      "pass": "Docker API 未暴露",
-      "why": "未经认证的 Docker API 访问等同于完全控制服务器。"
+      "title": "The Docker API is reachable from the internet",
+      "pass": "The Docker API is not exposed",
+      "why": "Unauthenticated Docker API access is full control of the server."
     },
     "offbox_backup_off": {
-      "title": "控制面异地备份已关闭",
-      "pass": "加密的异地备份已开启",
-      "why": "丢失这台机器将丢失所有应用定义、密钥和证书。"
+      "title": "Off-box control plane backups are off",
+      "pass": "Encrypted off-box backups are on",
+      "why": "Losing this machine would lose every app definition, secret and certificate."
     },
     "offsite_backup_unencrypted": {
-      "title": "未加密的备份目的地",
-      "pass": "每个备份目的地都已加密",
-      "why": "未加密存储的副本可以被任何进入该存储的人读取。请在备份目的地设置中开启加密,然后运行新的备份。"
+      "title": "Backup destinations without encryption",
+      "pass": "Every backup destination is encrypted",
+      "why": "A copy stored unencrypted can be read by anyone who gets into that storage. Turn encryption on in the backup destination settings, then run a new backup."
     },
     "audit_anchor_off": {
-      "title": "未配置异地审计日志锚点",
-      "pass": "异地审计日志锚点已开启",
-      "why": "如果没有这台机器之外的审计链头副本,拥有此处 root 权限的人可以改写历史并重新签名而不被察觉。"
+      "title": "No off-box audit log anchor is configured",
+      "pass": "An off-box audit log anchor is on",
+      "why": "Without a copy of the audit chain head outside this machine, someone with root here can rewrite history and re-sign it undetected."
     },
     "master_key_rotation": {
-      "title": "主密钥缺失或轮换已逾期",
-      "pass": "主密钥最近已轮换",
-      "why": "轮换主密钥可以限制旧的泄露副本所能解密的内容。"
+      "title": "The master key is missing or overdue for rotation",
+      "pass": "The master key was rotated recently",
+      "why": "Rotating the master key limits what an old leaked copy can decrypt."
     },
     "secrets_old": {
-      "title": "超过 {{detail}} 的密钥",
-      "pass": "没有过期的密钥",
-      "why": "旧密钥在使用过程中更有可能已在某处泄露。"
+      "title": "Secrets older than {{detail}}",
+      "pass": "No stale secrets",
+      "why": "Old secrets are more likely to have leaked somewhere along the way."
     },
     "tls_not_public": {
-      "title": "没有公开受信任证书的域名",
-      "pass": "每个域名都有公共证书",
-      "why": "浏览器会对这些域名发出警告,这会训练人们忽略警告直接点击通过。"
+      "title": "Domains without a publicly trusted certificate",
+      "pass": "Every domain has a public certificate",
+      "why": "Browsers warn on these domains, which trains people to click through warnings."
     },
     "hsts_off": {
-      "title": "已有真实证书但 HSTS 处于关闭状态",
-      "pass": "HSTS 已开启或暂时不需要",
-      "why": "没有 HSTS,通过明文 HTTP 的首次访问可能被拦截并降级。"
+      "title": "HSTS is off while real certificates are in place",
+      "pass": "HSTS is on or not needed yet",
+      "why": "Without HSTS, a first visit over plain HTTP can be intercepted and downgraded."
     },
     "domains_unshielded": {
-      "title": "没有防护盾的域名",
-      "pass": "每个已路由的域名都有防护盾",
-      "why": "防护盾会限制每位访客的请求数并拒绝恶意机器人,使一个嘈杂的客户端无法拖垮其他人。"
+      "title": "Domains without a shield",
+      "pass": "Every routed domain has a shield",
+      "why": "A shield caps requests per visitor and turns away abusive bots, so one noisy client cannot starve the rest."
     },
     "saml_open_domains": {
-      "title": "接受任意邮箱域名的 SAML 连接",
-      "pass": "每个已启用的 SAML 连接都将登录限制在你的域名内",
-      "why": "没有允许的域名列表时,你的身份提供商声明的任何地址都可能匹配到这里的账户。请在连接设置中添加你的域名。"
+      "title": "SAML connections that accept any email domain",
+      "pass": "Every enabled SAML connection limits sign-in to your domains",
+      "why": "Without an allowed domain list, any address your identity provider asserts can match an account here. Add your domains in the connection settings."
     },
     "microsoft_no_tenant": {
-      "title": "Microsoft 登录未绑定到单个租户",
-      "pass": "Microsoft 登录已关闭或已绑定到你的租户",
-      "why": "在共享租户上,任何目录都可以声明一个邮箱地址,因此不会据此创建新账户。请在 Microsoft 提供商设置中设置你的租户 ID。"
+      "title": "Microsoft sign-in is not tied to one tenant",
+      "pass": "Microsoft sign-in is off or tied to your tenant",
+      "why": "On the shared tenant any directory can assert an email address, so no new accounts are created from it. Set your tenant id in the Microsoft provider settings."
     },
     "agents_outdated": {
-      "title": "节点 Agent 低于最低版本",
-      "pass": "每个节点 Agent 都是最新的",
-      "why": "旧的 Agent 缺少控制面已经预期的安全修复。"
+      "title": "Node agents older than the minimum version",
+      "pass": "Every node agent is current",
+      "why": "Old agents miss security fixes that the control plane already expects."
     },
     "login_anomalies": {
-      "title": "大量登录失败",
-      "pass": "没有大量登录失败",
-      "why": "短时间内大量错误密码通常意味着有人在猜测。"
+      "title": "Bursts of failed sign-ins",
+      "pass": "No bursts of failed sign-ins",
+      "why": "Many wrong passwords in a short time usually means someone is guessing."
     },
     "own_mfa": {
-      "title": "你的账户没有双因素或通行密钥",
-      "pass": "你的账户有双因素或通行密钥",
-      "why": "仅凭你的密码就足以以你的身份登录。"
+      "title": "Your account has no two-factor or passkey",
+      "pass": "Your account has two-factor or a passkey",
+      "why": "Your password alone is all it takes to sign in as you."
     },
     "own_recovery_codes": {
-      "title": "你没有剩余的恢复码",
-      "pass": "你有恢复码",
-      "why": "没有它们,丢失验证器会使你被锁在外面。"
+      "title": "You have no recovery codes left",
+      "pass": "You have recovery codes",
+      "why": "Without them, losing your authenticator locks you out."
     },
     "own_account_flagged": {
-      "title": "你的账户需要新密码",
-      "pass": "你的账户未被标记",
-      "why": "有人报告说你的账户有一次并非本人的登录。"
+      "title": "Your account needs a new password",
+      "pass": "Your account is not flagged",
+      "why": "A sign-in to your account was reported as not yours."
     },
     "agent_token_unnamed": {
-      "title": "可以更改内容的 API 令牌没有 Agent 名称",
-      "pass": "每个写入或部署令牌都已标注或审阅",
-      "why": "没有 Agent 名称的令牌不受 AI 控制管辖,因此持有它的 AI 工具在行动时不受模式或环境限制。"
+      "title": "API tokens that can change things have no agent name",
+      "pass": "Every write or deploy token is labelled or reviewed",
+      "why": "A token with no agent name is not governed by AI control, so an AI tool holding it acts with no mode or environment limits."
     },
     "ai_control_admin": {
-      "title": "AI 控制处于管理员模式",
-      "pass": "AI 控制低于管理员模式",
-      "why": "管理员模式允许 Agent 更改设置和访问权限,而不仅仅是应用。运维模式涵盖日常部署。"
+      "title": "AI control is in admin mode",
+      "pass": "AI control is below admin mode",
+      "why": "Admin mode lets agents change settings and access, not only apps. Operate mode covers day to day deploys."
     },
     "agent_tokens_production": {
-      "title": "Agent 令牌可以更改生产环境",
-      "pass": "没有 Agent 令牌可以更改生产环境",
-      "why": "当 AI 控制高于观察模式时,可以写入或部署的 Agent 令牌仍可访问生产防护未涵盖的路由,例如 apply 和环境。"
+      "title": "Agent tokens can change production",
+      "pass": "No agent token can change production",
+      "why": "While AI control is above observe, agent tokens that can write or deploy can still reach routes the production guard does not cover, such as apply and environments."
     },
     "prod_env_unprotected": {
-      "title": "没有保护的生产环境",
-      "pass": "每个生产环境都受到保护",
-      "why": "受保护的环境会在部署、回滚和提升到达它之前要求批准。"
+      "title": "Production environments without protection",
+      "pass": "Every production environment is protected",
+      "why": "A protected environment asks for approval before deploys, rollbacks and promotions reach it."
     },
     "prod_apps_unguarded": {
-      "title": "没有强制执行部署策略的生产应用",
-      "pass": "每个生产应用都有强制执行的部署策略",
-      "why": "警告模式的规则只会报告。没有强制模式的规则,就没有任何内容能阻止对生产应用的高风险部署。"
+      "title": "Production apps with no enforcing deploy policy",
+      "pass": "Every production app has an enforcing deploy policy",
+      "why": "A rule in warn mode only reports. Without a rule in enforce mode, nothing blocks a risky deploy to a production app."
     },
     "audit_sink_none": {
-      "title": "审计日志没有发送到任何地方",
-      "pass": "审计日志已转发到外部目的地",
-      "why": "此机器之外的审计流会保留 Agent 和部署操作的记录,即使此主机丢失也一样。"
+      "title": "The audit log is not sent anywhere",
+      "pass": "The audit log is forwarded to an external destination",
+      "why": "An audit stream outside this machine keeps a record of agent and deploy actions even if this host is lost."
     },
     "approval_without_session_allow": {
-      "title": "允许没有其他活动会话的登录",
-      "pass": "没有其他活动会话的登录需等待批准",
-      "why": "没有其他会话打开时,正确的密码就能登录。设为保留后,这类登录需要在浏览器之外获得批准。"
+      "title": "Sign-ins with no other live session are allowed",
+      "pass": "Sign-ins with no other live session are held for approval",
+      "why": "A correct password alone lets someone in when no other session is open. Hold makes those sign-ins wait for approval from outside the browser."
     },
     "host_ssh_password_login": {
-      "title": "此服务器的 SSH 接受密码登录",
-      "pass": "SSH 密码登录已关闭",
-      "why": "密码可能被猜出。请使用密钥。"
+      "title": "SSH accepts password logins on this server",
+      "pass": "SSH password login is off",
+      "why": "Passwords can be guessed. Use keys instead."
     },
     "host_ssh_root_login": {
-      "title": "SSH 允许 root 使用密码登录",
-      "pass": "root 无法通过 SSH 使用密码登录",
-      "why": "root 密码一旦被猜出，服务器将被完全控制。"
+      "title": "SSH lets root log in with a password",
+      "pass": "Root cannot log in over SSH with a password",
+      "why": "A guessed root password gives full control of the server."
     },
     "host_security_updates_off": {
-      "title": "自动安全更新已关闭",
-      "pass": "自动安全更新已开启",
-      "why": "在有人手动修补之前，已知漏洞一直存在。"
+      "title": "Automatic security updates are off",
+      "pass": "Automatic security updates are on",
+      "why": "Known holes stay open until someone patches by hand."
     },
     "tls_min_version_low": {
       "title": "Minimum TLS version is below 1.2",
@@ -381,390 +381,390 @@
     }
   },
   "actions": {
-    "set_policy": "应用推荐的策略",
-    "disable_code_login_admins": "关闭管理员的验证码登录",
-    "review_sessions": "查看会话",
-    "enable_hsts": "启用 HSTS"
+    "set_policy": "Apply the recommended policy",
+    "disable_code_login_admins": "Turn off code sign-in for admins",
+    "review_sessions": "Review sessions",
+    "enable_hsts": "Enable HSTS"
   },
   "hsts": {
-    "title": "开启 HSTS",
-    "description": "在开启之前,我们会检查每个公共域名是否提供公开受信任的证书。",
-    "probing": "正在检查证书...",
-    "probeError": "无法运行证书检查。",
-    "trusted": "受信任的证书",
-    "notTrusted": "自签名、内部,或无法通过 HTTPS 访问",
-    "noDomains": "尚未配置公共域名。",
-    "blocked": "在每个域名都通过之前,HSTS 保持关闭。使用自签名证书时,浏览器会拒绝该站点且无法绕过警告。",
-    "warning": "HSTS 涵盖子域名,浏览器会记住它 180 天,因此对于已经见过它的访客无法撤销。",
-    "recheck": "重新检查",
-    "confirm": "开启 HSTS",
-    "enabled": "HSTS 已开启",
-    "enableError": "无法开启 HSTS"
+    "title": "Turn on HSTS",
+    "description": "We check that every public domain serves a publicly trusted certificate before this can be turned on.",
+    "probing": "Checking certificates...",
+    "probeError": "Could not run the certificate check.",
+    "trusted": "Trusted certificate",
+    "notTrusted": "Self-signed, internal or unreachable over HTTPS",
+    "noDomains": "No public domain is configured yet.",
+    "blocked": "HSTS stays off until every domain passes. With a self-signed certificate browsers would refuse the site with no way past the warning.",
+    "warning": "HSTS covers subdomains and browsers remember it for 180 days, so it cannot be undone for visitors who already saw it.",
+    "recheck": "Check again",
+    "confirm": "Turn on HSTS",
+    "enabled": "HSTS is on",
+    "enableError": "Could not turn on HSTS"
   },
   "sessions": {
-    "tableLabel": "活跃会话",
-    "title": "活跃会话",
-    "description": "已登录此账户的浏览器。位置是该地址所属的网络,而不是某个地点。",
-    "viewing": "正在查看的账户",
-    "self": "你的账户",
-    "browser": "浏览器",
-    "network": "网络",
-    "created": "登录时间",
-    "lastSeen": "最近活跃",
-    "expires": "过期时间",
-    "expiresAt": "过期时间：{{time}}",
-    "noExpiry": "永不过期",
-    "current": "此浏览器",
-    "revoke": "登出",
-    "revokeAria": "登出会话 {{id}}",
-    "revoked": "会话已登出。",
-    "revokeError": "无法登出该会话。",
-    "revokeOthers": "登出所有其他会话",
-    "revokeOthersAdmin": "登出此账户的所有会话",
-    "revokeOthersDone": "已登出 {{count}} 个会话。受信任的浏览器和等待中的登录也已重置。",
-    "empty": "没有活跃会话。",
-    "devicesTitle": "受信任的浏览器",
-    "devicesDescription": "跳过新浏览器批准的浏览器。请移除你不认识的任何浏览器。",
-    "devicesEmpty": "没有受信任的浏览器。",
-    "deviceRemove": "移除",
-    "deviceRemoved": "浏览器已移除。",
-    "tokensTitle": "API 令牌",
-    "tokensDescription": "此账户拥有的令牌,以及每个令牌上次使用的时间。",
-    "tokensEmpty": "没有 API 令牌。",
-    "neverUsed": "从未使用",
-    "usedAgo": "{{time}} 使用",
-    "manageTokens": "管理令牌",
-    "confirmTitle": "登出其他会话?",
-    "confirmBody": "已登录此账户的所有其他浏览器都会被登出,受信任的浏览器和等待中的登录也会被重置。",
-    "confirm": "将它们登出",
-    "cancel": "取消",
-    "revokeTitle": "登出此会话?",
-    "revokeConsequence": "该浏览器会立即登出,需要重新登录。",
-    "deviceTitle": "移除 {{device}}?",
-    "deviceConsequence": "该浏览器下次登录时需要重新批准。"
+    "tableLabel": "Active sessions",
+    "title": "Active sessions",
+    "description": "Browsers signed in to this account. The location is the network the address belongs to, not a place.",
+    "viewing": "Viewing account",
+    "self": "Your account",
+    "browser": "Browser",
+    "network": "Network",
+    "created": "Signed in",
+    "lastSeen": "Last active",
+    "expires": "Expires",
+    "expiresAt": "Expires {{time}}",
+    "noExpiry": "Never expires",
+    "current": "This browser",
+    "revoke": "Sign out",
+    "revokeAria": "Sign out session {{id}}",
+    "revoked": "Session signed out.",
+    "revokeError": "Could not sign out that session.",
+    "revokeOthers": "Sign out all other sessions",
+    "revokeOthersAdmin": "Sign out every session of this account",
+    "revokeOthersDone": "Signed out {{count}} session(s). Trusted browsers and waiting sign-ins were reset too.",
+    "empty": "No active sessions.",
+    "devicesTitle": "Trusted browsers",
+    "devicesDescription": "Browsers that skip new browser approval. Remove any you do not recognise.",
+    "devicesEmpty": "No trusted browsers.",
+    "deviceRemove": "Remove",
+    "deviceRemoved": "Browser removed.",
+    "tokensTitle": "API tokens",
+    "tokensDescription": "Tokens owned by this account, with when each was last used.",
+    "tokensEmpty": "No API tokens.",
+    "neverUsed": "Never used",
+    "usedAgo": "Used {{time}}",
+    "manageTokens": "Manage tokens",
+    "confirmTitle": "Sign out other sessions?",
+    "confirmBody": "Every other browser signed in to this account is signed out, and trusted browsers and waiting sign-ins are reset.",
+    "confirm": "Sign them out",
+    "cancel": "Cancel",
+    "revokeTitle": "Sign out this session?",
+    "revokeConsequence": "That browser is signed out at once and has to sign in again.",
+    "deviceTitle": "Remove {{device}}?",
+    "deviceConsequence": "That browser has to be approved again the next time it signs in."
   },
   "policy": {
-    "title": "安全策略",
-    "description": "关于登录批准和 API 令牌卫生的平台规则。更改立即生效。",
-    "adminOnly": "只有管理员可以更改安全策略。",
+    "title": "Security policy",
+    "description": "Platform rules for sign-in approval and API token hygiene. Changes apply right away.",
+    "adminOnly": "Only admins can change the security policy.",
     "source": {
-      "saved": "在此保存",
-      "env": "来自环境变量",
-      "default": "默认"
+      "saved": "Saved here",
+      "env": "From the environment",
+      "default": "Default"
     },
-    "approvalScope": "新浏览器批准适用于",
-    "scopePasswordOnly": "仅密码登录",
-    "scopeAllMethods": "所有登录方式(密码、通行密钥、OAuth)",
-    "approvalOff": "此服务器上已关闭新浏览器批准,因此在重新开启之前,此设置没有效果。",
-    "maxLifetime": "API 令牌最长有效期(天,0 表示无限制)",
-    "warnUnused": "标记未使用多少天的令牌(天,0 表示停止)",
-    "disableUnused": "禁用未使用多少天的令牌(天,0 表示停止)",
-    "disableHint": "令牌会先收到通知,若 {{days}} 天后仍未被使用,则会被禁用。",
-    "save": "保存策略",
-    "saved": "安全策略已保存。",
-    "saveError": "无法保存安全策略。"
+    "approvalScope": "New browser approval applies to",
+    "scopePasswordOnly": "Password sign-ins only",
+    "scopeAllMethods": "Every sign-in method (password, passkey, OAuth)",
+    "approvalOff": "New browser approval is turned off on this server, so this setting has no effect until it is turned back on.",
+    "maxLifetime": "Longest API token lifetime (days, 0 for no limit)",
+    "warnUnused": "Flag tokens unused for (days, 0 to stop)",
+    "disableUnused": "Disable tokens unused for (days, 0 to stop)",
+    "disableHint": "A token gets a notice first and is disabled {{days}} days later unless it is used.",
+    "save": "Save policy",
+    "saved": "Security policy saved.",
+    "saveError": "Could not save the security policy."
   },
   "account": {
-    "title": "对我的账户要求新浏览器批准",
-    "description": "要求你某个已登录的会话批准任何新浏览器,无论它使用何种登录方式。",
-    "on": "你账户上的每种登录方式都需要批准。",
-    "off": "你的账户遵循平台策略。",
-    "saveError": "无法更改此设置。",
-    "flagged": "有人报告你的账户有一次并非本人的登录。请立即更改密码;这会清除此警告。"
+    "title": "Require approval for new browsers on my account",
+    "description": "Ask one of your signed-in sessions to approve any new browser, whatever sign-in method it uses.",
+    "on": "Approval required for every sign-in method on your account.",
+    "off": "Your account follows the platform policy.",
+    "saveError": "Could not change this setting.",
+    "flagged": "A sign-in to your account was reported as not yours. Change your password now; that clears this warning."
   },
   "alertPage": {
-    "title": "这次登录不是你吗?",
-    "description": "确认后将登出该浏览器,忘记你受信任的浏览器,并标记你的账户需要新密码。",
-    "confirm": "不是我,将其登出",
-    "working": "正在登出...",
-    "done": "完成。该浏览器已登出,你的账户已被标记。请立即登录并更改密码。",
-    "doneNoSession": "完成。该会话已结束。你的账户已被标记:请立即登录并更改密码。",
-    "signIn": "前往登录",
-    "missing": "此链接缺少令牌。请重新打开邮件中的链接。",
-    "error": "此链接无效、已被使用或已过期。"
+    "title": "Was this sign-in not you?",
+    "description": "Confirm to sign out that browser, forget your trusted browsers and flag your account for a new password.",
+    "confirm": "It was not me, sign it out",
+    "working": "Signing it out...",
+    "done": "Done. That browser is signed out and your account is flagged. Sign in and change your password now.",
+    "doneNoSession": "Done. That session had already ended. Your account is flagged: sign in and change your password now.",
+    "signIn": "Go to sign in",
+    "missing": "This link is missing its token. Open the link from the email again.",
+    "error": "This link is invalid, already used or expired."
   },
   "advisories": {
-    "title": "已知安全公告",
-    "off": "未配置安全公告源。在服务器上设置 APP_ADVISORY_FEED 即可开启。",
-    "unsigned": "未签名",
-    "verified": "已签名,已验证",
-    "invalid": "签名无效",
-    "feed": "{{count}} 条公告,{{signature}}",
-    "none": "没有运行中的镜像匹配已知的安全公告。",
-    "summary_other": "{{count}} 个运行中的镜像匹配已知的安全公告",
-    "fixedIn": "已在 {{version}} 中修复",
-    "reference": "参考",
-    "loadError": "无法加载安全公告。"
+    "title": "Known advisories",
+    "off": "No advisory feed is configured. Set APP_ADVISORY_FEED on the server to turn this on.",
+    "unsigned": "unsigned",
+    "verified": "signed, verified",
+    "invalid": "signature invalid",
+    "feed": "{{count}} advisories, {{signature}}",
+    "none": "No running image matches a known advisory.",
+    "fixedIn": "Fixed in {{version}}",
+    "reference": "Reference",
+    "loadError": "Could not load advisories.",
+    "summary_other": "{{count}} running images match a known advisory"
   },
   "imageScanning": {
     "page": {
-      "title": "镜像扫描",
-      "description": "整个实例的默认扫描策略。"
+      "title": "Image scanning",
+      "description": "The default scan policy for the whole instance."
     },
     "scan": {
-      "label": "扫描镜像中的已知漏洞"
+      "label": "Scan images for known vulnerabilities"
     },
     "gate": {
-      "label": "部署门禁",
+      "label": "Deploy gate",
       "options": {
-        "off": "关闭",
-        "warn": "仅警告",
-        "block_on_critical": "严重时阻止",
-        "block_on_high": "高危或严重时阻止"
+        "off": "Off",
+        "warn": "Warn only",
+        "block_on_critical": "Block on critical",
+        "block_on_high": "Block on high or critical"
       },
-      "needsScan": "开启扫描后才能使用关闭以外的门禁。"
+      "needsScan": "Turn scanning on to use a gate other than Off."
     },
     "save": {
-      "action": "保存策略",
-      "pending": "正在保存",
-      "done": "策略已保存。"
+      "action": "Save policy",
+      "pending": "Saving",
+      "done": "Policy saved."
     },
-    "inherit": "没有自己策略的应用会继承此策略。",
-    "serverOff": "此控制面已关闭漏洞扫描,因此该策略暂时没有效果。",
-    "rootOnly": "只有 root 账户可以更改此策略。",
-    "loading": "正在加载策略",
-    "error": "无法加载扫描策略。"
+    "inherit": "Apps without their own policy inherit this one.",
+    "serverOff": "Vulnerability scanning is switched off on this control plane, so the policy has no effect yet.",
+    "rootOnly": "Only a root account can change this policy.",
+    "loading": "Loading the policy",
+    "error": "Could not load the scan policy."
   },
   "withoutSession": {
-    "title": "没有其他会话的登录",
-    "description": "在新浏览器上使用了正确的密码,而账户没有其他活动会话可以批准时的处理方式。",
-    "allow": "允许",
-    "hold": "保留",
-    "allowBody": "允许:除非账户自己要求批准,否则直接登录。这是默认值。",
-    "holdBody": "保留:登录需等待你持有的 signin:approve 令牌或主机命令的批准。已受信任的浏览器仍可登录。",
-    "safeguards": "为避免被锁在门外,保留需要你持有的 signin:approve 令牌,或你确认可以在服务器上运行命令。你用来更改的浏览器会保持受信任。",
-    "reset": "要在服务器上撤销,请运行:",
-    "saved": "设置已保存。",
-    "saveError": "无法保存此设置。",
-    "stepUp": "请确认是你本人,以更改没有其他会话的登录的处理方式。",
-    "confirmTitle": "保留没有其他会话的登录?",
-    "confirmBody": "没有其他会话打开时,在新浏览器上仅凭正确的密码将无法登录。请确保至少有一种批准方式。",
-    "pathsTitle": "现在可批准被保留登录的方式",
-    "confirm": "保留登录",
-    "confirming": "正在保存...",
-    "hostAccess": "我可以在服务器上运行命令",
-    "noChannelFix": "请创建你持有的 signin:approve 令牌,或勾选复选框确认你可以在服务器上运行命令。",
+    "title": "Sign-ins without another session",
+    "description": "What happens when a correct password is used on a new browser and the account has no other live session to approve it.",
+    "allow": "Allow",
+    "hold": "Hold",
+    "allowBody": "Allow: the sign-in goes straight in, unless the account asked for approval itself. This is the default.",
+    "holdBody": "Hold: the sign-in waits until it is approved by a signin:approve token you own or the host command. Browsers you already trust keep signing in.",
+    "safeguards": "To avoid a lockout, hold needs a signin:approve token you own, or your confirmation that you can run commands on the server. The browser you change it from stays trusted.",
+    "reset": "To undo it from the server, run:",
+    "saved": "Sign-in approval setting saved.",
+    "saveError": "Could not save this setting.",
+    "stepUp": "Confirm it's you to change how sign-ins without another session are handled.",
+    "confirmTitle": "Hold sign-ins without another session?",
+    "confirmBody": "A correct password will no longer be enough on a new browser when no other session is open. Make sure at least one way to approve exists.",
+    "pathsTitle": "Ways to approve a held sign-in right now",
+    "confirm": "Hold sign-ins",
+    "confirming": "Saving...",
+    "hostAccess": "I can run commands on the server",
+    "noChannelFix": "Create a signin:approve token you own, or tick the box to confirm you can run commands on the server.",
     "channel": {
-      "approve_token": "你持有的 signin:approve 令牌",
-      "host_command": "服务器上的 approve-signin 命令"
+      "approve_token": "A signin:approve token you own",
+      "host_command": "The approve-signin command on the server"
     }
   },
   "supplyRuntime": {
-    "sbomLabel": "扫描从镜像仓库部署的镜像",
-    "sbomHint": "部署时也会为预构建的仓库镜像生成物料清单,并像构建一样扫描和把关。需要仓库登录的镜像会被跳过。适用于所有已开启扫描的应用。",
-    "hoursLabel": "每隔多少小时重新扫描运行中的版本",
-    "hoursHint": "0 表示关闭。否则每个已开启扫描的应用会按已保存的物料清单大约以此频率重新扫描(最大 {{max}}),主机繁忙时不会执行。新的严重发现会触发新增严重漏洞告警。",
-    "perPassLabel": "每轮应用数",
-    "perPassHint": "每轮清扫重新扫描的应用数,逐个执行,使大型集群分散到多轮(1 到 {{max}})。",
-    "save": "保存重新扫描设置",
-    "saved": "供应链设置已保存。",
-    "error": "无法保存供应链设置。"
+    "sbomLabel": "Scan images deployed from a registry",
+    "sbomHint": "Also generate a bill of materials for prebuilt registry images at deploy time, then scan and gate them like a build. Images behind a registry login are skipped. Applies to every app with scanning on.",
+    "hoursLabel": "Rescan running releases every (hours)",
+    "hoursHint": "0 keeps it off. Otherwise each app with scanning on is rescanned from its stored bill of materials about this often (max {{max}}), never while the host is busy. New critical findings raise the new critical alert.",
+    "perPassLabel": "Apps per pass",
+    "perPassHint": "How many apps one sweep rescans, one at a time, so a large fleet is spread over several passes (1 to {{max}}).",
+    "save": "Save rescan",
+    "saved": "Supply chain setting saved.",
+    "error": "Could not save the supply chain setting."
   },
   "host": {
-    "title": "加固此服务器",
-    "description": "对控制平面主机上的 SSH 和自动安全更新进行只读检查。不会做任何更改。",
-    "loadError": "无法加载服务器检查。",
-    "unavailable": "此安装不提供服务器检查。",
-    "planTitle": "修复计划（预览）",
-    "planEmpty": "无需任何步骤。",
-    "lockout": "修改 SSH 设置可能导致无法登录。请保持当前会话打开，先验证密钥登录，并确保可以使用服务商控制台。",
+    "title": "Harden this server",
+    "description": "Read only checks of SSH and automatic security updates on the control plane host. Nothing is changed.",
+    "loadError": "Could not load the server checks.",
+    "unavailable": "Server checks are not available on this install.",
+    "planTitle": "Fix plan (preview)",
+    "planEmpty": "No fix steps are needed.",
+    "lockout": "Changing SSH settings can lock you out. Keep your current session open, prove key login works first, and have provider console access.",
     "status": {
-      "pass": "通过",
-      "fail": "未通过",
-      "unknown": "未知"
+      "pass": "Pass",
+      "fail": "Fail",
+      "unknown": "Unknown"
     },
     "checks": {
-      "ssh_password_login": "SSH 密码登录",
-      "ssh_root_login": "SSH root 登录",
-      "unattended_security_updates": "自动安全更新"
+      "ssh_password_login": "SSH password login",
+      "ssh_root_login": "SSH root login",
+      "unattended_security_updates": "Automatic security updates"
     },
     "reasons": {
-      "unsupported_os": "不支持此操作系统",
-      "unsupported_distro": "不支持此 Linux 发行版",
-      "container": "在容器中无法查看主机",
-      "no_access": "无法读取某个配置文件",
-      "config_not_found": "找不到配置文件",
-      "config_not_parsed": "无法确定地解析配置",
-      "startup_options": "SSH 服务启动时带有覆盖配置文件的选项",
-      "match_block": "Match 块会改变部分连接的结果",
-      "keyboard_interactive": "keyboard-interactive 仍可能要求输入密码",
-      "authentication_methods": "已设置 AuthenticationMethods",
-      "distro_default": "发行版默认值未知",
-      "enabled": "已启用",
-      "disabled": "已关闭",
-      "not_installed": "未安装更新工具",
-      "timer_unproven": "无法确认更新定时器",
-      "security_origin_unproven": "无法确认安全更新来源"
+      "unsupported_os": "This operating system is not supported",
+      "unsupported_distro": "This Linux distribution is not supported",
+      "container": "The control plane cannot see the host from a container",
+      "no_access": "A configuration file cannot be read",
+      "config_not_found": "A configuration file was not found",
+      "config_not_parsed": "The configuration could not be parsed with certainty",
+      "startup_options": "The SSH service is started with options that override the files",
+      "match_block": "A Match block changes the answer for some connections",
+      "keyboard_interactive": "Keyboard-interactive sign-in may still ask for a password",
+      "authentication_methods": "AuthenticationMethods is set",
+      "distro_default": "The distribution default is not known",
+      "enabled": "Enabled",
+      "disabled": "Switched off",
+      "not_installed": "The update tool is not installed",
+      "timer_unproven": "The update timer could not be confirmed",
+      "security_origin_unproven": "No security update source could be confirmed"
     },
     "steps": {
-      "ssh_inspect": "自行查看生效的 SSH 设置",
-      "ssh_verify_key": "在第二个终端验证密钥登录",
-      "ssh_backup": "备份 SSH 配置",
-      "ssh_write": "将加固设置写入最先读取的附加文件",
-      "ssh_edit": "在 SSH 配置顶部添加这些行",
-      "ssh_reload": "校验配置并重新加载，不要关闭会话",
-      "ssh_confirm": "关闭本会话前先打开一个新会话",
-      "ssh_rollback": "如果新会话失败，撤销更改",
-      "updates_install": "安装自动更新工具",
-      "updates_enable": "开启自动更新",
-      "updates_verify": "检查自动更新设置",
-      "updates_inspect": "自行检查自动安全更新"
+      "ssh_inspect": "Read the effective SSH settings yourself",
+      "ssh_verify_key": "From a second terminal, prove that key login works",
+      "ssh_backup": "Back up the SSH configuration",
+      "ssh_write": "Write the hardening settings to a drop-in that is read first",
+      "ssh_edit": "Add these lines at the top of the SSH configuration",
+      "ssh_reload": "Validate the configuration, then reload without closing your session",
+      "ssh_confirm": "Open a new session before closing this one",
+      "ssh_rollback": "If the new session fails, undo the change",
+      "updates_install": "Install the automatic update tool",
+      "updates_enable": "Turn on automatic updates",
+      "updates_verify": "Check the automatic update setup",
+      "updates_inspect": "Check automatic security updates yourself"
     }
   },
   "encryption": {
-    "description": "根据实时状态显示当前哪些内容已加密。“未知”表示可能已配置保护，但这里没有任何证据。",
-    "loadError": "无法加载加密状态。",
-    "empty": "此路径没有可报告的内容。",
-    "open": "打开设置",
-    "expires": "证书到期日 {{date}}",
-    "more": "另有 {{count}} 项未显示",
+    "description": "What is encrypted right now, read from live state. Unknown means a protection may be set up but nothing here proves it.",
+    "loadError": "Could not load the encryption state.",
+    "empty": "Nothing to report for this path.",
+    "open": "Open settings",
+    "expires": "Certificate expires {{date}}",
+    "more": "{{count}} more not shown",
     "states": {
-      "encrypted": "已加密",
-      "not_encrypted": "未加密",
-      "unknown": "未知"
+      "encrypted": "Encrypted",
+      "not_encrypted": "Not encrypted",
+      "unknown": "Unknown"
     },
     "sections": {
-      "access": "控制台与 API 访问",
-      "ingress": "应用入口证书",
-      "agents": "控制面到代理",
-      "mesh": "节点间应用流量",
-      "same_host": "同主机应用流量",
-      "databases": "数据库连接",
-      "backups": "备份目标",
-      "secrets": "静态机密"
+      "access": "Dashboard and API access",
+      "ingress": "App ingress certificates",
+      "agents": "Control plane to agents",
+      "mesh": "Node to node app traffic",
+      "same_host": "Same host app traffic",
+      "databases": "Database connections",
+      "backups": "Backup targets",
+      "secrets": "Secrets at rest"
     },
     "items": {
-      "request": "当前连接",
-      "same_host": "同一主机上的应用",
-      "values": "已存储的机密值",
-      "master_key": "主密钥"
+      "request": "This connection",
+      "same_host": "Apps on one host",
+      "values": "Stored secret values",
+      "master_key": "Master key"
     },
     "aspects": {
-      "transport": "传输",
-      "contents": "内容",
-      "values": "值",
-      "master_key": "密钥"
+      "transport": "transport",
+      "contents": "contents",
+      "values": "values",
+      "master_key": "key"
     },
     "reasons": {
-      "source_unavailable": "无法读取本节数据。",
-      "access_tls": "本次请求通过 TLS 到达控制面。",
-      "access_tls_local_proxy": "同一主机上的 TLS 代理通过 HTTPS 接收了本次请求。",
-      "access_tls_remote_proxy": "受信任的代理报告客户端使用 HTTPS，但代理到控制面这一段未被观测。",
-      "access_plain": "本次请求通过明文 HTTP 到达控制面。",
-      "ingress_proxy_verified": "最近一次检查经由你的代理访问到该域名，并看到未过期的证书。代理到入口这一段不在范围内。",
-      "ingress_proxy_unverified": "TLS 在代理处终止，且没有最近成功的检查记录。",
-      "ingress_cert_acme": "已保存证书颁发机构签发的证书。本视图不探测实际提供的证书。",
-      "ingress_cert_internal": "已保存内部签发者的自签名证书。客户端无法验证它，本视图也不探测实际提供的证书。",
-      "ingress_cert_uploaded": "已有上传的证书。本视图不探测实际提供的证书。",
-      "ingress_cert_expired": "保存的证书已过期。",
-      "ingress_no_cert": "该域名没有保存证书。",
-      "agent_mtls": "代理已通过双向 TLS 代理通道在线。",
-      "agent_offline": "节点不在线，无法观测其通道。",
-      "agent_cert_problem": "节点在线，但记录的证书已过期或已吊销。",
-      "mesh_off": "节点网格已关闭，平台不会加密节点间流量。",
-      "mesh_handshake": "与该对端有最近的 WireGuard 握手。仅覆盖发往网格地址的流量。",
-      "mesh_no_handshake": "网格已开启，但与该对端没有最近的握手。",
-      "same_host_isolated": "同一主机上的应用通过 Docker 网桥网络通信。网桥将应用相互隔离，但不加密流量。",
-      "db_no_tls_engine": "该引擎在此没有 TLS 选项。",
-      "db_tls_off": "该数据库未启用 TLS。",
-      "db_tls_optional": "提供 TLS，但仍接受明文连接。",
-      "db_tls_configured": "已使用自签名证书配置 TLS。未探测实际连接，客户端加密但不验证服务器。",
-      "db_external_plain": "到该外部数据库的连接设置为不使用 TLS。",
-      "db_external_configured": "该外部数据库设置了 TLS 模式。本视图不探测实际连接。",
-      "backup_tls_proven": "目标使用 TLS 或 SSH，且有成功的备份或目标检查。",
-      "backup_tls_configured": "目标使用 TLS 或 SSH，但没有成功的备份或目标检查记录。",
-      "backup_plain": "目标使用明文 HTTP。",
-      "backup_share": "NFS 或 SMB 共享：Levelrail 无法得知挂载是否对网络流量加密。",
-      "backup_local": "主机上的目录：没有网络传输。",
-      "backup_scheme_unknown": "无法从目标地址判断传输方式。",
-      "backup_sealed": "该目标上最新的成功数据库转储已加密。卷归档和更早的转储不在范围内。",
-      "backup_seal_unproven": "已开启加密转储，但该目标没有最近的加密转储记录。",
-      "backup_unsealed": "平台未加密备份内容。存储端加密在此不可见。",
-      "secrets_sealed": "机密值在写入数据库之前会被加密。",
-      "secrets_unconfigured": "该控制面未配置机密存储。",
-      "key_wrapped": "静态主密钥由外部密钥服务封装。",
-      "key_plain": "主机上的主密钥文件未封装：能同时读取它和数据库的人可以解密。",
-      "key_unknown": "无法检查主密钥的存储方式（例如来自环境变量时）。"
+      "source_unavailable": "The data for this section could not be read.",
+      "access_tls": "This request reached the control plane over TLS.",
+      "access_tls_local_proxy": "A TLS proxy on the same host received this request over HTTPS.",
+      "access_tls_remote_proxy": "A trusted proxy reports HTTPS from the client, but the hop from that proxy to the control plane is not observed.",
+      "access_plain": "This request reached the control plane over plain HTTP.",
+      "ingress_proxy_verified": "A recent check reached this domain through your proxy and saw a certificate that has not expired. The proxy to ingress hop is not covered.",
+      "ingress_proxy_unverified": "TLS is terminated by a proxy and no recent successful check of it is recorded.",
+      "ingress_cert_acme": "A certificate from a certificate authority is stored. This view does not probe what is served.",
+      "ingress_cert_internal": "A self signed certificate from the internal issuer is stored. Clients cannot verify it, and this view does not probe what is served.",
+      "ingress_cert_uploaded": "An uploaded certificate is on file. This view does not probe what is served.",
+      "ingress_cert_expired": "The stored certificate has expired.",
+      "ingress_no_cert": "No certificate is stored for this domain.",
+      "agent_mtls": "The agent is online over the mutual TLS agent channel.",
+      "agent_offline": "The node is not online, so its channel cannot be observed.",
+      "agent_cert_problem": "The node is online but its recorded certificate is expired or revoked.",
+      "mesh_off": "The node mesh is off, so traffic between nodes is not encrypted by the platform.",
+      "mesh_handshake": "A recent WireGuard handshake with this peer. Only traffic sent to mesh addresses is covered.",
+      "mesh_no_handshake": "The mesh is on but there is no recent handshake with this peer.",
+      "same_host_isolated": "Apps on one host talk over Docker bridge networks. These isolate apps from each other but do not encrypt traffic.",
+      "db_no_tls_engine": "This engine has no TLS option here.",
+      "db_tls_off": "TLS is not enabled on this database.",
+      "db_tls_optional": "TLS is offered but plaintext connections are still accepted.",
+      "db_tls_configured": "TLS is configured with a self signed certificate. Live connections are not probed, and clients encrypt without verifying the server.",
+      "db_external_plain": "The connection to this external database is set to use no TLS.",
+      "db_external_configured": "A TLS mode is set for this external database. Live connections are not probed by this view.",
+      "backup_tls_proven": "The endpoint uses TLS or SSH and a backup or target check has succeeded against it.",
+      "backup_tls_configured": "The endpoint uses TLS or SSH, but no successful backup or target check is recorded.",
+      "backup_plain": "The endpoint uses plain HTTP.",
+      "backup_share": "An NFS or SMB share: Levelrail cannot see whether the mount encrypts network traffic.",
+      "backup_local": "A directory on the host: there is no network transport.",
+      "backup_scheme_unknown": "The transport cannot be told from the endpoint.",
+      "backup_sealed": "The newest successful database dump found on this target is encrypted. Volume archives and older dumps are not covered.",
+      "backup_seal_unproven": "Encrypted dumps are on, but no recent encrypted dump is recorded on this target.",
+      "backup_unsealed": "Backup contents are not encrypted by the platform. Storage side encryption is not visible here.",
+      "secrets_sealed": "Stored secret values are encrypted before they are written to the database.",
+      "secrets_unconfigured": "The secrets store is not configured on this control plane.",
+      "key_wrapped": "The master key at rest is wrapped by an external key service.",
+      "key_plain": "The master key file on the control plane host is not wrapped, so anyone who can read it and the database can decrypt.",
+      "key_unknown": "The way the master key is stored cannot be checked (for example when it comes from the environment)."
     },
     "fixes": {
-      "access_tls_remote_proxy": "为控制台分配一个由入口或你的 TLS 代理以 HTTPS 提供的域名，并只通过该地址访问。",
-      "access_plain": "为控制台分配一个由入口或你的 TLS 代理以 HTTPS 提供的域名，并只通过该地址访问。",
-      "ingress_proxy_unverified": "添加域名并开启公共证书（ACME）或上传证书，然后用客户端检查实际提供的证书。",
-      "ingress_cert_acme": "添加域名并开启公共证书（ACME）或上传证书，然后用客户端检查实际提供的证书。",
-      "ingress_cert_internal": "添加域名并开启公共证书（ACME）或上传证书，然后用客户端检查实际提供的证书。",
-      "ingress_cert_expired": "添加域名并开启公共证书（ACME）或上传证书，然后用客户端检查实际提供的证书。",
-      "ingress_no_cert": "添加域名并开启公共证书（ACME）或上传证书，然后用客户端检查实际提供的证书。",
-      "mesh_off": "在网络页面开启节点网格（需要重启），并放行主机之间的 UDP 端口。",
-      "mesh_no_handshake": "在网络页面开启节点网格（需要重启），并放行主机之间的 UDP 端口。",
-      "db_tls_off": "在数据库设置中开启 TLS。如果有可选模式，待客户端支持后改为强制。",
-      "db_tls_optional": "在数据库设置中开启 TLS。如果有可选模式，待客户端支持后改为强制。",
-      "backup_tls_configured": "为该目标使用 https、SFTP 或 https WebDAV 地址，然后运行一次备份或目标检查。",
-      "backup_plain": "为该目标使用 https、SFTP 或 https WebDAV 地址，然后运行一次备份或目标检查。",
-      "backup_scheme_unknown": "为该目标使用 https、SFTP 或 https WebDAV 地址，然后运行一次备份或目标检查。",
-      "backup_unsealed": "为该目标开启加密转储。仅对新的数据库转储生效。",
-      "key_plain": "使用外部密钥服务封装主密钥（见安全文档）。",
-      "key_unknown": "使用外部密钥服务封装主密钥（见安全文档）。",
-      "agent_offline": "检查该节点上的代理。",
-      "agent_cert_problem": "续期代理证书或重新注册代理。",
-      "db_external_plain": "修改外部数据库的 TLS 模式。",
-      "backup_seal_unproven": "向该目标运行一次数据库备份。"
+      "access_tls_remote_proxy": "Give the dashboard a domain served over HTTPS by the ingress or by your own TLS proxy, and open it only through that address.",
+      "access_plain": "Give the dashboard a domain served over HTTPS by the ingress or by your own TLS proxy, and open it only through that address.",
+      "ingress_proxy_unverified": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "ingress_cert_acme": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "ingress_cert_internal": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "ingress_cert_expired": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "ingress_no_cert": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "mesh_off": "Turn on the node mesh on the Network page (a restart is needed) and allow its UDP port between hosts.",
+      "mesh_no_handshake": "Turn on the node mesh on the Network page (a restart is needed) and allow its UDP port between hosts.",
+      "db_tls_off": "Turn on TLS in the database settings. Where optional mode is offered, move to required once clients support it.",
+      "db_tls_optional": "Turn on TLS in the database settings. Where optional mode is offered, move to required once clients support it.",
+      "backup_tls_configured": "Use an https, SFTP or https WebDAV endpoint for this target, then run a backup or a target check.",
+      "backup_plain": "Use an https, SFTP or https WebDAV endpoint for this target, then run a backup or a target check.",
+      "backup_scheme_unknown": "Use an https, SFTP or https WebDAV endpoint for this target, then run a backup or a target check.",
+      "backup_unsealed": "Turn on encrypted dumps for this target. It applies to new database dumps only.",
+      "key_plain": "Wrap the master key with an external key service (see the security docs).",
+      "key_unknown": "Wrap the master key with an external key service (see the security docs).",
+      "agent_offline": "Check the agent on that node.",
+      "agent_cert_problem": "Renew or re-enroll the agent.",
+      "db_external_plain": "Change the TLS mode of the external database.",
+      "backup_seal_unproven": "Run a database backup to this target."
     }
   },
   "reports": {
-    "hint": "控制平面启动以来浏览器发送的内容安全策略违规。",
-    "failed": "无法加载浏览器报告。",
-    "loading": "正在加载报告",
-    "empty": "未报告任何违规。",
-    "directive": "指令",
-    "blocked": "被阻止的来源",
-    "count": "次数"
+    "hint": "Content security policy violations sent by browsers since the control plane started.",
+    "failed": "Could not load browser reports.",
+    "loading": "Loading reports",
+    "empty": "No violations reported.",
+    "directive": "Directive",
+    "blocked": "Blocked source",
+    "count": "Reports"
   },
   "supplyCard": {
     "gates": {
       "off": {
-        "label": "仅报告",
-        "summary": "扫描并记录,从不拦截发布。",
-        "detail": "每次构建都会扫描,并按部署显示数量,但发布总会上线。"
+        "label": "Report only",
+        "summary": "Scan and record, never hold a release.",
+        "detail": "Every build is scanned and the counts are shown per deploy, but a release always goes live."
       },
       "warn": {
-        "label": "警告",
-        "summary": "照常发布,标记严重发现。",
-        "detail": "存在严重漏洞的发布仍会上线。该部署会标记警告和原因。"
+        "label": "Warn",
+        "summary": "Release anyway, flag critical findings.",
+        "detail": "A release with critical vulnerabilities still goes live. The deploy is marked with a warning and the reason."
       },
       "block_on_critical": {
-        "label": "严重漏洞时阻止",
-        "summary": "保持上一个发布继续提供服务。",
-        "detail": "存在严重漏洞的发布不会上线。上一个发布继续提供服务,部署中记录原因。如果扫描器本身出错,则允许发布。"
+        "label": "Block on critical",
+        "summary": "Keep the previous release serving.",
+        "detail": "A release with a critical vulnerability does not go live. The previous release keeps serving and the deploy records why. If the scanner itself fails, the release is allowed."
       }
     },
-    "gateLabel": "扫描门禁",
-    "aboutGate": "关于 {{gate}}",
-    "title": "供应链",
-    "aboutScanning": "关于漏洞扫描",
-    "aboutScanningBody": "每个 Dockerfile 构建都可以记录软件物料清单。开启扫描后,扫描容器会在发布上线前检查已知漏洞。",
-    "description": "扫描每次部署的软件物料清单中的已知漏洞,并可选择拦截存在严重漏洞的发布。",
-    "loading": "正在加载供应链设置",
-    "unavailable": "此控制平面不支持供应链可见性。",
-    "onToast": "漏洞扫描已开启。",
-    "offToast": "扫描已关闭。",
-    "updateFailed": "无法更新扫描设置。",
-    "gateUpdated": "扫描门禁已更新。",
-    "gateFailed": "无法更新扫描门禁。",
-    "armed": "已为下一次发布启用放行。",
-    "armFailed": "无法启用放行。",
-    "serverOff": "此服务器已关闭扫描。请设置 <code>APP_SCAN_ENABLED=true</code> 并重启控制平面。",
-    "noAttest": "构建尚未记录软件物料清单,因此没有可扫描的内容。请设置 <code>APP_BUILD_ATTEST=true</code> 并重启控制平面。仅适用于 Dockerfile 构建。",
-    "scanEach": "扫描每次部署",
-    "aboutCost": "关于扫描器开销",
-    "costBody": "默认关闭。首次扫描会拉取 {{scanner}} 扫描器镜像({{image}},约 100 到 250 MB,未实测)及其漏洞数据库,之后复用。每次扫描运行一个内存上限 1 GB 的临时容器,部署会等待其完成后才上线。",
-    "uses": "使用 {{scanner}},首次扫描时下载。",
-    "turnOff": "关闭",
-    "turnOn": "开启",
-    "letThrough": "放行下一个被拦截的发布",
-    "aboutOverride": "关于放行",
-    "overrideBody": "仅适用于一次发布,一小时后失效。你的理由会记录在应用时间线中。",
-    "armedReason": "已启用: {{reason}}",
-    "reasonPlaceholder": "此发布可以上线的原因",
-    "arm": "启用放行"
+    "gateLabel": "Scan gate",
+    "aboutGate": "About {{gate}}",
+    "title": "Supply chain",
+    "aboutScanning": "About vulnerability scanning",
+    "aboutScanningBody": "Each Dockerfile build can record a software bill of materials. When scanning is on, a scanner container checks it for known vulnerabilities before the release goes live.",
+    "description": "Scan the software bill of materials of each deploy for known vulnerabilities, and optionally hold releases with critical ones.",
+    "loading": "Loading supply chain settings",
+    "unavailable": "Supply chain visibility is not available on this control plane.",
+    "onToast": "Vulnerability scanning on.",
+    "offToast": "Scanning turned off.",
+    "updateFailed": "Could not update scanning.",
+    "gateUpdated": "Scan gate updated.",
+    "gateFailed": "Could not update the scan gate.",
+    "armed": "Override armed for the next release.",
+    "armFailed": "Could not arm the override.",
+    "serverOff": "Scanning is switched off on this server. Set <code>APP_SCAN_ENABLED=true</code> and restart the control plane to allow it.",
+    "noAttest": "Builds do not record a software bill of materials yet, so there is nothing to scan. Set <code>APP_BUILD_ATTEST=true</code> and restart the control plane. It applies to Dockerfile builds only.",
+    "scanEach": "Scan each deploy",
+    "aboutCost": "About the scanner cost",
+    "costBody": "Off by default. The first scan pulls the {{scanner}} scanner image ({{image}}, roughly 100 to 250 MB, size not measured) and its vulnerability database, then reuses both. Each scan runs a short-lived container capped at 1 GB of memory, and a deploy waits for it before going live.",
+    "uses": "Uses {{scanner}}, downloaded on the first scan.",
+    "turnOff": "Turn off",
+    "turnOn": "Turn on",
+    "letThrough": "Let the next blocked release through",
+    "aboutOverride": "About the override",
+    "overrideBody": "Applies to one release and expires after an hour. Your reason is recorded in the app timeline.",
+    "armedReason": "Armed: {{reason}}",
+    "reasonPlaceholder": "Why this release may go live",
+    "arm": "Arm override"
   }
 }

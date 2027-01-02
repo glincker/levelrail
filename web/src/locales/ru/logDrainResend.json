@@ -1,15 +1,15 @@
 {
-  "missed": "Сохранённые строки ({{count}}) с {{first}} по {{last}} не были доставлены.",
-  "plan": "Они будут отправлены в сохранённый приёмник {{host}}. Уже дошедшие за это время строки окажутся там дважды.",
-  "expired": "Часть периода старше срока хранения логов и не может быть отправлена.",
-  "limit": "За один запуск отправляется не более {{count}} строк. Для остальных отправьте ещё раз.",
-  "progress": "Отправка: {{sent}} из {{total}} строк.",
+  "missed": "{{count}} stored lines from {{first}} to {{last}} never arrived.",
+  "plan": "They go to the saved drain at {{host}}. Lines that did arrive in this time will be there twice.",
+  "expired": "Part of this time is older than the log retention and cannot be sent.",
+  "limit": "One run sends at most {{count}} lines. Send again for the rest.",
+  "progress": "Sending: {{sent}} of {{total}} lines.",
   "state": {
-    "done": "Отправлено {{sent}} из {{total}} строк.",
-    "failed": "Отправка прервалась после {{sent}} из {{total}} строк.",
-    "stopped": "Остановлено после {{sent}} из {{total}} строк."
+    "done": "Sent {{sent}} of {{total}} lines.",
+    "failed": "Sending failed after {{sent}} of {{total}} lines.",
+    "stopped": "Stopped after {{sent}} of {{total}} lines."
   },
-  "send": "Отправить",
-  "stop": "Остановить",
-  "planHidden": "Они будут отправлены в сохранённый приёмник. Уже дошедшие за это время строки окажутся там дважды."
+  "send": "Send them",
+  "stop": "Stop",
+  "planHidden": "They go to the saved drain. Lines that did arrive in this time will be there twice."
 }

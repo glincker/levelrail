@@ -1,82 +1,82 @@
 {
-  "menu": "Publicar por túnel",
-  "title": "Publicar {{app}}",
-  "publish": "Publicar",
-  "publishing": "Publicando...",
-  "preview": "Ver cambios",
-  "cancel": "Cancelar",
-  "close": "Cerrar",
-  "name": "Nombre",
-  "zone": "Zona",
-  "tunnel": "Túnel",
-  "autoTunnel": "Automático",
-  "notConnected": "Conecta una cuenta de Cloudflare para publicar desde aquí.",
-  "connect": "Conectar Cloudflare",
-  "manual": "Para hacerlo a mano, apunta un nombre público del túnel a {{service}}.",
-  "willChange": "Esto es lo que ocurrirá",
-  "confirmReplace": "Quiero reemplazar lo que existe: {{items}}",
+  "menu": "Publish through tunnel",
+  "title": "Publish {{app}}",
+  "publish": "Publish",
+  "publishing": "Publishing...",
+  "preview": "Preview changes",
+  "cancel": "Cancel",
+  "close": "Close",
+  "name": "Name",
+  "zone": "Zone",
+  "tunnel": "Tunnel",
+  "autoTunnel": "Automatic",
+  "notConnected": "Connect a Cloudflare account to publish from here.",
+  "connect": "Connect Cloudflare",
+  "manual": "To do it by hand, point a tunnel public hostname at {{service}}.",
+  "willChange": "This will happen",
+  "confirmReplace": "I want to replace what exists: {{items}}",
   "section": {
-    "label": "Publicar con un túnel de Cloudflare",
-    "hint": "Pon esta app en un nombre público sin abrir puertos."
+    "label": "Publish through Cloudflare tunnel",
+    "hint": "Put this app on a public hostname without opening ports."
   },
   "unpublish": {
-    "action": "Retirar",
-    "actionFor": "Retirar {{host}}",
-    "title": "¿Retirar {{host}}?",
-    "description": "Solo se elimina lo que creó la publicación de este nombre."
+    "action": "Unpublish",
+    "actionFor": "Unpublish {{host}}",
+    "title": "Unpublish {{host}}?",
+    "description": "Only what publishing this hostname created is removed."
   },
   "orphans": {
-    "title": "Direcciones que no apuntan a nada",
-    "hint": "La aplicación o el dominio ya no existe, pero el túnel sigue enviando visitas aquí.",
-    "remove": "Eliminar",
-    "removeFor": "Eliminar {{host}}"
+    "title": "Addresses that point at nothing",
+    "hint": "The app or domain is gone, but the tunnel still sends visitors here.",
+    "remove": "Remove",
+    "removeFor": "Remove {{host}}"
   },
   "done": {
-    "live": "Publicada y respondiendo",
-    "pending": "Configurada, pero aún no responde."
+    "live": "Published and answering",
+    "pending": "Set up, but not answering yet."
   },
   "path": {
-    "label": "Recorrido del visitante hasta la app",
-    "visitor": "Visitante",
+    "label": "Path from a visitor to the app",
+    "visitor": "Visitor",
     "cloudflare": "Cloudflare",
-    "tunnel": "Túnel",
-    "server": "Este servidor",
+    "tunnel": "Tunnel",
+    "server": "This server",
     "app": "App"
   },
   "advice": {
-    "tunnel": "Se recomienda el túnel:",
-    "direct": "Apuntar el DNS aquí funciona:"
+    "tunnel": "Tunnel recommended:",
+    "direct": "Pointing DNS here works:"
   },
   "reason": {
-    "nas": "Un NAS suele estar detrás de un router con los puertos 80 y 443 ocupados.",
-    "private_address": "Este servidor no tiene dirección pública.",
-    "nonstandard_ports": "Este servidor no sirve HTTPS en el puerto 443.",
-    "tunnel_connected": "Ya hay un túnel conectado.",
-    "public_address": "Este servidor tiene dirección pública, y un túnel también sirve."
+    "nas": "A NAS usually sits behind a router with ports 80 and 443 in use.",
+    "private_address": "This server has no public address.",
+    "nonstandard_ports": "This server does not serve HTTPS on port 443.",
+    "tunnel_connected": "A tunnel is already connected.",
+    "public_address": "This server has a public address, and a tunnel works too."
   },
   "action": {
-    "create": "Crear",
-    "keep": "Conservar",
-    "replace": "Reemplazar",
-    "start": "Iniciar",
-    "internal": "Certificado propio",
-    "remove": "Eliminar"
+    "create": "Create",
+    "keep": "Keep",
+    "replace": "Replace",
+    "start": "Start",
+    "internal": "Own certificate",
+    "remove": "Remove"
   },
   "change": {
-    "tunnel": "Túnel",
-    "route": "Ruta del túnel",
-    "dns_record": "Registro DNS",
-    "connector": "Conector en este servidor",
-    "app_domain": "Dominio de la app",
-    "certificate": "Certificado"
+    "tunnel": "Tunnel",
+    "route": "Tunnel route",
+    "dns_record": "DNS record",
+    "connector": "Connector on this server",
+    "app_domain": "App domain",
+    "certificate": "Certificate"
   },
   "error": {
-    "app_not_found": "Esta app ya no existe.",
-    "not_connected": "Primero conecta la cuenta de Cloudflare e indica un nombre de host.",
-    "invalid_hostname": "Usa un nombre de host simple dentro de una zona de la cuenta conectada, como app.example.com.",
-    "domain_in_use": "Otra app ya atiende este nombre de host.",
-    "confirm_required": "Esto reemplazaría algo que existe. Revisa los cambios de nuevo y confirma.",
-    "not_published": "Este nombre de host no se publicó desde aquí.",
-    "plan_changed": "Esto cambió desde la vista previa. Vuelve a generarla."
+    "app_not_found": "This app no longer exists.",
+    "not_connected": "Connect the Cloudflare account and enter a hostname first.",
+    "invalid_hostname": "Use a plain hostname inside a zone of the connected account, such as app.example.com.",
+    "domain_in_use": "Another app already serves this hostname.",
+    "confirm_required": "This would replace something that exists. Preview again and confirm.",
+    "not_published": "This hostname was not published from here.",
+    "plan_changed": "This changed since you previewed it. Preview again."
   }
 }

@@ -1,40 +1,40 @@
 {
   "cloudflare": {
-    "label": "Faire confiance à Cloudflare pour les adresses des visiteurs",
-    "helper": "Lit l'adresse du visiteur dans CF-Connecting-IP, mais uniquement pour les connexions provenant des plages publiées par Cloudflare ; un en-tête falsifié venant d'ailleurs est ignoré. Tout client Cloudflare peut atteindre votre serveur via son propre enregistrement proxifié, ce qui ne prouve donc pas qu'une requête est passée par votre zone.",
-    "ranges": "{{count}} plages ({{source}}), actualisées toutes les {{interval}}.",
+    "label": "Trust Cloudflare for visitor addresses",
+    "helper": "Reads the visitor address from CF-Connecting-IP, but only for connections from Cloudflare's published ranges; a forged header from anywhere else is ignored. Any Cloudflare customer can reach your server through their own proxied record, so this does not prove a request came through your zone.",
+    "ranges": "{{count}} ranges ({{source}}), refreshed every {{interval}}.",
     "source": {
-      "embedded": "livrées avec l'app",
-      "fetched": "depuis Cloudflare"
+      "embedded": "shipped with the app",
+      "fetched": "from Cloudflare"
     },
-    "lastRefresh": "Dernière actualisation : {{when}}.",
-    "neverRefreshed": "Pas encore actualisé, la liste livrée est utilisée.",
-    "lastError": "Erreur de la dernière actualisation : {{error}}",
-    "saved": "L'IP client Cloudflare est activée",
-    "savedOff": "L'IP client Cloudflare est désactivée",
-    "failed": "Impossible de modifier le réglage de l'IP client Cloudflare",
-    "hint": "IP réelle via CF-Connecting-IP, seulement depuis les plages Cloudflare.",
-    "rangesChip": "{{count}} plages, {{refreshed}}",
-    "refreshedAgo": "mis à jour {{when}}",
-    "notRefreshed": "liste fournie"
+    "lastRefresh": "Last refresh: {{when}}.",
+    "neverRefreshed": "Not refreshed yet, using the shipped list.",
+    "lastError": "Last refresh error: {{error}}",
+    "saved": "Cloudflare client IP is on",
+    "savedOff": "Cloudflare client IP is off",
+    "failed": "Could not change the Cloudflare client IP setting",
+    "hint": "Real visitor IP from CF-Connecting-IP, only from Cloudflare ranges.",
+    "rangesChip": "{{count}} ranges, {{refreshed}}",
+    "refreshedAgo": "refreshed {{when}}",
+    "notRefreshed": "shipped list"
   },
   "fallbackCerts": {
-    "label": "Certificats pour les adresses automatiques",
-    "helper": "Anticipé commande le certificat dès que la route existe ; différé le commande à la première visite de l'adresse automatique. Les domaines que vous ajoutez vous-même sont toujours en mode anticipé.",
+    "label": "Certificates for automatic addresses",
+    "helper": "Eager orders the certificate as soon as the route exists; lazy orders it at the first visit to the automatic address. Domains you add yourself are always eager.",
     "options": {
-      "eager": "Anticipé",
-      "lazy": "Différé"
+      "eager": "Eager",
+      "lazy": "Lazy"
     },
     "source": {
-      "default": "Par défaut",
-      "env": "Défini par l'environnement",
-      "saved": "Enregistré"
+      "default": "Default",
+      "env": "Set by environment",
+      "saved": "Saved"
     },
-    "envHint": "Initialisé depuis {{env}}. Enregistrer une valeur ici la remplace.",
-    "reset": "Rétablir par défaut",
-    "resetDone": "Certificats de repli rétablis par défaut",
-    "saved": "Mode des certificats de repli enregistré",
-    "failed": "Impossible de modifier le mode des certificats de repli",
-    "hint": "Eager commande tout de suite ; lazy attend la première visite."
+    "envHint": "Seeded from {{env}}. Saving a value here overrides it.",
+    "reset": "Reset to default",
+    "resetDone": "Fallback certificates reset to default",
+    "saved": "Fallback certificate mode saved",
+    "failed": "Could not change the fallback certificate mode",
+    "hint": "Eager orders at once; lazy waits for the first visit to the automatic address."
   }
 }

@@ -1,47 +1,47 @@
 {
   "verdict": {
     "direct": {
-      "title": "インターネットから到達できます",
-      "body": "ドメインの DNS レコードをこのサーバーに向けてください。"
+      "title": "Reachable from the internet",
+      "body": "Point your domain DNS record at this server."
     },
     "forward_ports": {
-      "title": "ポート転送が必要です",
-      "body": "ルーターまたはクラウドのファイアウォールで、ポート 80 と 443 をこのサーバーに許可してください。"
+      "title": "Ports need forwarding",
+      "body": "Allow ports 80 and 443 through your router or cloud firewall to this server."
     },
     "carrier_nat": {
-      "title": "キャリア NAT またはオーバーレイネットワークの内側です",
-      "body": "100.64.0.0/10 のアドレスではポート転送は使えません。トンネルを使ってください。"
+      "title": "Behind carrier NAT or an overlay network",
+      "body": "Router port forwarding will not work from a 100.64.0.0/10 address. Use a tunnel."
     },
     "not_listening": {
-      "title": "イングレスが待ち受けていません",
-      "body": "このサーバーでポート 80 と 443 を待ち受けるようにイングレスを起動し、再確認してください。"
+      "title": "Ingress is not listening",
+      "body": "Start the ingress so ports 80 and 443 listen on this server, then check again."
     },
     "not_checked": {
-      "title": "外部からは未確認です",
-      "body": "ポートはこのサーバーで待ち受けています。インターネットから届くかは外部チェックで確認してください。"
+      "title": "Not confirmed from outside",
+      "body": "The ports listen here. An outside check is needed to confirm the internet can reach them."
     }
   },
   "button": {
-    "showSteps": "ポート転送の手順を表示",
-    "hideSteps": "ポート転送の手順を隠す",
-    "tunnel": "トンネルを設定",
-    "recheck": "再確認"
+    "showSteps": "Show port forwarding steps",
+    "hideSteps": "Hide port forwarding steps",
+    "tunnel": "Set up a tunnel",
+    "recheck": "Check again"
   },
   "steps": {
-    "open": "ルーターの管理画面を開いてサインインします。",
-    "find": "ポート転送の画面を探します（NAT や仮想サーバーとも呼ばれます）。",
-    "add": "下の行ごとにルールを 1 つ追加します。",
-    "save": "ルールを保存し、外部から確認します。"
+    "open": "Open the admin page of your router and sign in.",
+    "find": "Find the port forwarding page (also called NAT or virtual server).",
+    "add": "Add one rule for each row below.",
+    "save": "Save the rules, then check from outside."
   },
   "check": {
-    "check": "外部から確認",
-    "checking": "確認中...",
-    "notConfigured": "外部チェックサービスが未設定のため、ポートは確認していません。",
-    "port": "ポート {{port}}",
-    "reachable": "到達可能",
-    "unreachable": "到達不可",
-    "unknown": "不明",
-    "failed": "確認に失敗しました: {{error}}",
-    "ddns": "自宅の IP が変わりますか？ダイナミック DNS を設定"
+    "check": "Check from outside",
+    "checking": "Checking...",
+    "notConfigured": "No outside check service is configured, so the ports were not checked.",
+    "port": "Port {{port}}",
+    "reachable": "Reachable",
+    "unreachable": "Not reachable",
+    "unknown": "Unknown",
+    "failed": "Check failed: {{error}}",
+    "ddns": "Home IP address changes? Set up dynamic DNS"
   }
 }

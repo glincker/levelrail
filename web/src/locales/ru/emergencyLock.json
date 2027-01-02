@@ -1,51 +1,51 @@
 {
   "banner": {
-    "title": "Аварийная блокировка включена. Deploy заморожены.",
-    "action": "Проверить и разблокировать"
+    "title": "Emergency lock is on. Deploys are frozen.",
+    "action": "Review and unlock"
   },
-  "lockedBy": "Заблокировал {{who}}, {{at}}.",
-  "reason": "Причина: {{reason}}",
-  "unknownActor": "администратор",
+  "lockedBy": "Locked by {{who}} on {{at}}.",
+  "reason": "Reason: {{reason}}",
+  "unknownActor": "an administrator",
   "card": {
-    "title": "Аварийная блокировка",
-    "description": "Замораживает deploy и сразу завершает все остальные сессии и пользовательские token, например после утечки учётных данных. Rollback и перезапуски по проверке здоровья продолжают работать.",
-    "stateOff": "Не заблокировано.",
-    "lock": "Заблокировать этот экземпляр",
-    "unlock": "Снять блокировку",
-    "docs": "Руководство по аварийному доступу",
-    "loadError": "Не удалось прочитать состояние блокировки.",
-    "resultOk": "Заблокировано. Завершено других сессий: {{sessions}}, token: {{tokens}}. Внутренних token сохранено: {{kept}}.",
-    "resultPartial": "Заблокировано, но завершено не всё: не удалось закрыть сессий: {{sessionFailures}}, отозвать token: {{tokenFailures}}. Deploy заморожены. Отзовите остальное вручную и проверьте журнал аудита.",
-    "unlockedNote": "Блокировка снята. Сессии и token, завершённые блокировкой, остаются отозванными. Push, отклонённые во время блокировки, не повторяются, отправьте их снова. Deploy, поставленные в очередь до блокировки, запускаются сейчас."
+    "title": "Emergency lock",
+    "description": "Freeze deploys and end every other session and user token at once, for example after a leaked credential. Rollbacks and health restarts keep working.",
+    "stateOff": "Not locked.",
+    "lock": "Lock this instance",
+    "unlock": "Lift the lock",
+    "docs": "Emergency access guide",
+    "loadError": "Could not read the lock state.",
+    "resultOk": "Locked. Ended {{sessions}} other sessions and {{tokens}} tokens. Kept {{kept}} internal tokens.",
+    "resultPartial": "Locked, but not everything ended: {{sessionFailures}} session removals and {{tokenFailures}} token revocations failed. Deploys are frozen. Revoke the rest by hand and check the audit log.",
+    "unlockedNote": "Lock lifted. Sessions and tokens the lock ended stay revoked. Pushes refused during the lock are not replayed, so push again. Deploys queued before the lock run now."
   },
   "dialog": {
-    "reasonLabel": "Причина",
-    "reasonHint": "Записывается в журнал аудита. До {{max}} символов.",
-    "reasonPlaceholder": "Сообщено об утечке token для deploy",
+    "reasonLabel": "Reason",
+    "reasonHint": "Recorded in the audit log. Up to {{max}} characters.",
+    "reasonPlaceholder": "Leaked deploy token reported",
     "lock": {
-      "title": "Заблокировать этот экземпляр?",
-      "description": "Используйте при подозрении на утечку учётных данных или вторжение. Действует сразу.",
-      "confirm": "Заблокировать сейчас",
-      "pending": "Блокировка...",
-      "stepUp": "Подтвердите, что это вы, чтобы заблокировать этот экземпляр.",
+      "title": "Lock this instance?",
+      "description": "Use this when you suspect a leaked credential or an intruder. It takes effect at once.",
+      "confirm": "Lock now",
+      "pending": "Locking...",
+      "stepUp": "Confirm it is you to lock this instance.",
       "effects": {
-        "deploys": "Deploy замораживаются: новые deploy, обновления образов, применение stack и IaC и webhook push отклоняются, пока вы не снимете блокировку.",
-        "keeps": "Rollback и перезапуски по проверке здоровья продолжают работать.",
-        "sessions": "Все остальные сессии завершаются.",
-        "tokens": "Все пользовательские token и token CI прекращают действовать. Краткоживущие token самой панели управления сохраняются.",
-        "actor": "Эта сессия остаётся активной."
+        "deploys": "Deploys freeze: new deploys, image updates, stack and IaC applies and push webhooks are refused until you unlock.",
+        "keeps": "Rollbacks and health restarts keep working.",
+        "sessions": "Every other session signs out.",
+        "tokens": "Every user token and CI token ends. The control plane's own short-lived tokens stay.",
+        "actor": "This session stays signed in."
       }
     },
     "unlock": {
-      "title": "Снять аварийную блокировку?",
-      "description": "После подтверждения deploy снова работают.",
-      "confirm": "Разблокировать сейчас",
-      "pending": "Разблокировка...",
-      "stepUp": "Подтвердите, что это вы, чтобы снять блокировку.",
+      "title": "Lift the emergency lock?",
+      "description": "Deploys work again once you confirm.",
+      "confirm": "Unlock now",
+      "pending": "Unlocking...",
+      "stepUp": "Confirm it is you to lift the lock.",
       "effects": {
-        "deploys": "Deploy снова работают. Поставленные в очередь до блокировки запускаются сейчас.",
-        "revoked": "Сессии и token, завершённые блокировкой, остаются отозванными.",
-        "pushes": "Push, отклонённые во время блокировки, не повторяются. Отправьте их снова."
+        "deploys": "Deploys work again. Deploys queued before the lock run now.",
+        "revoked": "Sessions and tokens the lock ended stay revoked.",
+        "pushes": "Pushes refused during the lock are not replayed. Push again."
       }
     }
   }

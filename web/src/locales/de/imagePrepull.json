@@ -1,11 +1,11 @@
 {
-  "title": "Image vorab laden",
+  "title": "Pre-pull an image",
   "node": "Node",
-  "local": "Dieser Server",
+  "local": "This server",
   "image": "Image",
-  "pull": "Vorab laden",
-  "pulling": "Lädt...",
-  "done": "{{ref}} ist auf dem Node bereit.",
-  "rootOnly": "Nur Root kann Images vorab laden.",
+  "pull": "Pre-pull",
+  "pulling": "Pulling...",
+  "done": "{{ref}} is ready on the node.",
+  "rootOnly": "Only Root can pre-pull images.",
   "imagePlaceholder": "nginx:1.27"
 }

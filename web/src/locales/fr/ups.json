@@ -1,22 +1,22 @@
 {
-  "title": "Onduleur",
-  "description": "Lit l'état de la batterie depuis un serveur NUT. Lorsque l'arrêt ordonné est activé et que la batterie faiblit, les applications s'arrêtent avant leurs bases de données puis redémarrent au retour du courant.",
+  "title": "UPS",
+  "description": "Reads battery state from a NUT server. When ordered stop is on and the battery runs low, apps stop before their databases and start again when power returns.",
   "phase": {
-    "disabled": "Aucune surveillance",
-    "unknown": "Impossible de lire l'onduleur. Rien ne sera arrêté.",
-    "online": "Sur secteur",
-    "on_battery": "Sur batterie",
-    "stopping": "Arrêt ordonné en cours",
-    "stopped": "Arrêté pour batterie faible",
-    "restoring": "Redémarrage en cours"
+    "disabled": "Not monitoring",
+    "unknown": "Cannot read the UPS. Nothing will be stopped.",
+    "online": "On line power",
+    "on_battery": "On battery",
+    "stopping": "Stopping in order",
+    "stopped": "Stopped on low battery",
+    "restoring": "Starting again"
   },
   "charge": "Charge {{value}}%",
-  "runtime": "Environ {{minutes}} min restantes",
-  "held": "Maintenus arrêtés : {{names}}",
-  "restore": "Les démarrer maintenant",
-  "password": "Mot de passe NUT",
-  "passwordSet": "Un mot de passe est enregistré. Saisissez-en un nouveau pour le remplacer.",
-  "save": "Enregistrer le mot de passe",
-  "saved": "Enregistré",
-  "failed": "Échec de l'enregistrement"
+  "runtime": "About {{minutes}} min left",
+  "held": "Held stopped: {{names}}",
+  "restore": "Start them now",
+  "password": "NUT password",
+  "passwordSet": "A password is saved. Type a new one to replace it.",
+  "save": "Save password",
+  "saved": "Saved",
+  "failed": "Could not save"
 }

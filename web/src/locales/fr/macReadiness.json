@@ -1,5 +1,5 @@
 {
-  "title": "Préparation du serveur Mac",
-  "description": "Si ce Mac redémarre seul après une coupure de courant.",
-  "toCheck": "{{count}} à vérifier"
+  "title": "Mac server readiness",
+  "description": "Whether this Mac comes back on its own after a power cut.",
+  "toCheck": "{{count}} to check"
 }

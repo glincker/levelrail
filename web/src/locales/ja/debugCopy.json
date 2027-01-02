@@ -1,23 +1,23 @@
 {
   "confirmRemove": {
-    "title": "このデバッグコピーを削除しますか?",
-    "description": "コピーと、その中で変更した内容はすべて破棄されます。"
+    "title": "Remove this debug copy?",
+    "description": "The copy and anything you changed inside it are destroyed."
   },
-  "button": "このバージョンをデバッグ",
-  "title": "{{name}} をデバッグ",
-  "description": "アプリを起動せずに待機する、このバージョンのコピーでシェルを開きます。ファイルを確認し、起動コマンドを手動で実行できます。",
-  "factSame": "アプリのイメージ、変数、シークレット、ネットワークを使います。",
-  "factIsolated": "ドメイン、ポート、ボリュームは付かないため、訪問者は到達できず、保存データにも影響しません。",
-  "factLimit": "メモリと時間の上限があり、時間が来ると削除されます。",
-  "start": "コピーを起動してシェルを開く",
-  "starting": "コピーを起動しています...",
-  "existing": "実行中のコピー",
-  "expires": "{{time}} に削除されます",
-  "terminal": "実行中のアプリではなく、このデバッグ用コピー内の実際のシェルです。パネルを閉じるとシェルは終了しますが、コピーは期限まで残ります。",
-  "open": "シェルを開く",
-  "remove": "コピーを削除",
-  "removing": "削除しています...",
-  "command": "アプリの起動コマンド",
-  "copy": "コピー",
-  "copied": "コピーしました"
+  "button": "Debug this version",
+  "title": "Debug {{name}}",
+  "description": "Opens a shell in a copy of this version that waits instead of starting the app, so you can look at files and run the start command by hand.",
+  "factSame": "It has the app's image, variables, secrets and network.",
+  "factIsolated": "It gets no domain, no ports and no volumes, so no visitor reaches it and stored data stays untouched.",
+  "factLimit": "It has a memory and time limit and is removed when its time is up.",
+  "start": "Start copy and open shell",
+  "starting": "Starting the copy...",
+  "existing": "Copies already running",
+  "expires": "Will be removed at {{time}}",
+  "terminal": "A real shell inside this debug copy, not the running app. Closing this panel ends the shell; the copy stays until its time is up.",
+  "open": "Open shell",
+  "remove": "Remove copy",
+  "removing": "Removing...",
+  "command": "The app starts with this command",
+  "copy": "Copy",
+  "copied": "Copied"
 }

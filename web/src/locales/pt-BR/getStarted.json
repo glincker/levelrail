@@ -1,383 +1,383 @@
 {
   "developerStart": {
-    "reopen": "Início para desenvolvedores: CLI, apps, prévias e agente"
+    "reopen": "Developer start: CLI, apps, previews and agent setup"
   },
   "page": {
-    "title": "Primeiros passos",
-    "subtitle": "O caminho mais rápido de uma instalação nova até um primeiro app no ar, com backup e monitoramento.",
-    "loadError": "Não foi possível carregar o guia de configuração: {{message}}",
-    "retry": "Tentar novamente",
-    "rootOnly": "Somente um administrador pode alterar o guia de configuração. Você ainda pode seguir as etapas abaixo."
+    "title": "Get started",
+    "subtitle": "The quickest way from a fresh install to a first app that is live, backed up and monitored.",
+    "loadError": "Could not load the setup guide: {{message}}",
+    "retry": "Try again",
+    "rootOnly": "Only an administrator can change the setup guide. You can still follow the steps below."
   },
   "summary": {
-    "ready": "{{percent}}% pronto para produção",
-    "steps": "{{done}} de {{total}} etapas concluídas",
-    "nextUp": "A seguir",
-    "allDoneTitle": "Tudo configurado",
-    "allDoneBody": "Todas as etapas foram concluídas ou ignoradas. Redefina o guia para rever suas escolhas.",
-    "serverAddress": "Endereço deste servidor: {{address}}",
-    "essentialTitle": "Publique seu primeiro app",
-    "essentialHelp": "Crie um app a partir de um link git ou de um template e depois abra-o no navegador."
+    "ready": "{{percent}}% ready for production",
+    "steps": "{{done}} of {{total}} steps done",
+    "nextUp": "Next up",
+    "allDoneTitle": "Everything is set up",
+    "allDoneBody": "Every step is done or skipped. Reset the guide to review your choices.",
+    "serverAddress": "This server's address: {{address}}",
+    "essentialTitle": "Ship your first app",
+    "essentialHelp": "Create an app from a git link or a template, then open it in your browser."
   },
   "actions": {
-    "skip": "Ignorar",
-    "undo": "Desfazer",
-    "markDone": "Marcar como concluída",
-    "hide": "Ocultar por agora",
-    "show": "Mostrar o guia",
-    "reset": "Redefinir",
-    "resetConfirmTitle": "Redefinir o guia de configuração?",
-    "resetConfirmBody": "Isso limpa todas as etapas ignoradas e concluídas manualmente e mostra o guia novamente. Sua configuração não é alterada.",
-    "hidden": "O guia está oculto. Você pode trazê-lo de volta nesta página.",
-    "saveError": "Não foi possível atualizar o guia: {{message}}"
+    "skip": "Skip",
+    "undo": "Undo",
+    "markDone": "Mark done",
+    "hide": "Hide for now",
+    "show": "Show the guide",
+    "reset": "Reset",
+    "resetConfirmTitle": "Reset the setup guide?",
+    "resetConfirmBody": "This clears every skipped and manually completed step and shows the guide again. Your configuration is not changed.",
+    "hidden": "The guide is hidden. You can bring it back from this page.",
+    "saveError": "Could not update the guide: {{message}}"
   },
   "meta": {
-    "adminStep": "Um administrador configura isto.",
-    "minutes": "Cerca de {{count}} min",
-    "optional": "Opcional",
-    "progress": "{{done}} de {{total}}",
-    "blocked": "Faça \"{{step}}\" primeiro"
+    "adminStep": "An administrator sets this up.",
+    "minutes": "About {{count}} min",
+    "optional": "Optional",
+    "progress": "{{done}} of {{total}}",
+    "blocked": "Do \"{{step}}\" first"
   },
   "state": {
-    "todo": "A fazer",
-    "in_progress": "Em andamento",
-    "done": "Concluída",
-    "skipped": "Ignorada",
-    "not_applicable": "Desnecessária"
+    "todo": "To do",
+    "in_progress": "In progress",
+    "done": "Done",
+    "skipped": "Skipped",
+    "not_applicable": "Not needed"
   },
   "reason": {
-    "tls_terminated_upstream": "Seu proxy termina o TLS, então nenhum certificado é gerenciado aqui.",
-    "proxy_mode": "Servido pelo seu proxy reverso.",
-    "unavailable": "Não foi possível verificar isto agora.",
-    "http_only": "A URL do dashboard usa http simples. Mude para https.",
-    "no_alert_rule": "Você tem um canal, mas nenhuma regra de alerta. Crie uma regra para que o canal seja usado.",
-    "certificates_pending": "Aguardando a emissão dos certificados.",
-    "acme_disabled": "Os certificados automáticos estão desativados.",
-    "marked_done": "Marcada como concluída por um operador.",
-    "access_incomplete": "Algumas verificações ainda não passaram"
+    "tls_terminated_upstream": "Your proxy terminates TLS, so no certificate is managed here.",
+    "proxy_mode": "Served through your reverse proxy.",
+    "unavailable": "This could not be checked right now.",
+    "http_only": "The dashboard URL uses plain http. Switch it to https.",
+    "no_alert_rule": "You have a channel but no alert rule. Create a rule so the channel gets used.",
+    "certificates_pending": "Waiting for certificates to be issued.",
+    "acme_disabled": "Automatic certificates are turned off.",
+    "marked_done": "Marked done by an operator.",
+    "access_incomplete": "Some checks are not passing yet"
   },
   "steps": {
     "access": {
-      "title": "Escolha como este servidor é acessado",
-      "what": "Escolha somente o IP do servidor, seu próprio domínio com registros DNS ou um túnel da Cloudflare e complete o que faltar.",
-      "why": "Os endereços do painel e dos novos apps dependem dessa escolha.",
-      "cta": "Configurar acesso"
+      "title": "Choose how this server is reached",
+      "what": "Pick server IP only, your own domain with DNS records, or a Cloudflare tunnel, then fix what is missing.",
+      "why": "Addresses for the dashboard and new apps follow from this choice.",
+      "cta": "Set up access"
     },
     "secure_admin": {
-      "title": "Proteja a conta de administrador",
-      "what": "Adicione uma segunda verificação de login à conta que controla todos os deploys: um código de app autenticador (dois fatores) ou uma passkey (impressão digital, rosto ou PIN do dispositivo).",
-      "why": "Uma senha roubada, sozinha, não deveria bastar para acessar seus servidores.",
-      "cta": "Abrir segurança"
+      "title": "Secure the admin account",
+      "what": "Add a second sign-in check to the account that controls every deployment: an authenticator app code (two-factor) or a passkey (fingerprint, face or device PIN).",
+      "why": "A stolen password alone should not be enough to reach your servers.",
+      "cta": "Open security"
     },
     "sign_in_recovery": {
-      "title": "Configure um jeito de voltar a entrar",
-      "what": "Conecte um e-mail ou aprove novos logins a partir de um dispositivo em que você já confia, para conseguir voltar a entrar se perder a senha.",
-      "why": "Se você perder a senha ou a passkey, é assim que volta a entrar.",
-      "cta": "Abrir segurança"
+      "title": "Set up a way back in",
+      "what": "Connect email, or approve new sign-ins from a device you already trust, so you can get back in if you lose your password.",
+      "why": "If you lose your password or passkey, this is how you get back in.",
+      "cta": "Open security"
     },
     "security_review": {
-      "title": "Revise os padrões de segurança",
-      "what": "Confira as proteções ativadas por padrão, como a proteção contra replay de webhooks e a auditoria de leituras sensíveis. Altere as que não combinarem com seu ambiente.",
-      "why": "Os padrões são seguros para a maioria das instalações. Uma revisão rápida garante que nada esteja desativado por acidente.",
-      "cta": "Revisar padrões"
+      "title": "Review your security defaults",
+      "what": "Look over the protections that are on by default, such as webhook replay protection and audit of sensitive reads. Change any that do not fit your setup.",
+      "why": "The defaults are safe for most installs. A quick review makes sure nothing is off by accident.",
+      "cta": "Review defaults"
     },
     "public_address": {
-      "title": "Defina o endereço do dashboard e ative o HTTPS",
-      "what": "Escolha o endereço web em que você abre este dashboard. A opção gratuita é um endereço https criado a partir do IP deste servidor, com certificado real e sem configurar DNS.",
-      "why": "Com o HTTPS ativado, entrar por HTTP simples deixa de funcionar, então faça isto cedo.",
-      "cta": "Ativar HTTPS"
+      "title": "Set the dashboard address and turn on HTTPS",
+      "what": "Pick the web address you open this dashboard on. The free option is an https address built from this server's IP, with a real certificate and no DNS setup.",
+      "why": "Once HTTPS is on, signing in over plain HTTP stops working, so do this early.",
+      "cta": "Enable HTTPS"
     },
     "git_provider": {
-      "title": "Conecte uma origem git ou faça deploy de uma image",
-      "what": "Vincule GitHub, GitLab, Bitbucket ou Gitea para que um push faça o deploy do seu app. Se você faz deploy de uma image de container pronta, ignore esta etapa.",
-      "why": "Repositórios vinculados dão deploys automáticos e um histórico de deploys ligado aos commits.",
-      "cta": "Conectar git"
+      "title": "Connect a git source or deploy an image",
+      "what": "Link GitHub, GitLab, Bitbucket or Gitea so a push deploys your app. If you deploy a ready-made container image, skip this.",
+      "why": "Linked repositories give you automatic deploys and a deploy history tied to commits.",
+      "cta": "Connect git"
     },
     "connect_node": {
-      "title": "Conectar um segundo servidor",
-      "what": "Adicione outra máquina para distribuir apps e bancos de dados entre servidores.",
-      "why": "Distribuir a carga evita que uma única falha derrube tudo.",
-      "cta": "Conectar um servidor"
+      "title": "Connect a second server",
+      "what": "Join another machine so apps and databases can be placed across servers.",
+      "why": "Spreading work over more than one server keeps a single failure from taking everything down.",
+      "cta": "Connect a server"
     },
     "first_app": {
-      "title": "Faça deploy do seu primeiro app",
-      "titleLive": "Seu primeiro app está em execução",
-      "what": "Crie um app a partir de um repositório, de uma image de container ou de um template. A plataforma faz o build, inicia o app e dá a ele um endereço https.",
-      "why": "Mostra que o ciclo de build, deploy e rollback funciona neste servidor.",
-      "cta": "Criar um app"
+      "title": "Deploy your first app",
+      "titleLive": "Your first app is running",
+      "what": "Create an app from a repository, a container image or a template. The platform builds it, starts it and gives it an https address.",
+      "why": "It shows the build, deploy and rollback loop works on this server.",
+      "cta": "Create an app"
     },
     "app_domain": {
-      "title": "Coloque o app no seu domínio",
-      "what": "Associe seu próprio hostname ao app e aponte o registro DNS dele (a entrada no registrador do seu domínio) para este servidor.",
-      "why": "As pessoas acessam o app por nome, não por um endereço IP e uma porta.",
-      "cta": "Adicionar um domínio"
+      "title": "Put the app on your domain",
+      "what": "Attach your own hostname to the app and point its DNS record (the entry at your domain registrar) at this server.",
+      "why": "People reach the app by name, not by an IP address and port.",
+      "cta": "Add a domain"
     },
     "dns": {
-      "title": "Conecte um provedor de DNS ou um proxy",
-      "what": "Deixe a plataforma editar os registros DNS por você via Cloudflare ou Route 53, ou rode-a atrás de um proxy reverso que você já tenha.",
-      "why": "Chega de copiar registros e certificados à mão.",
-      "cta": "Conectar DNS"
+      "title": "Connect a DNS provider or proxy",
+      "what": "Let the platform edit DNS records for you through Cloudflare or Route 53, or run it behind a reverse proxy you already have.",
+      "why": "No more copying records and certificates by hand.",
+      "cta": "Connect DNS"
     },
     "tls": {
-      "title": "Verifique o certificado HTTPS do app",
-      "what": "Confirme que cada domínio serve um certificado em que os navegadores confiam e que ele se renova sozinho (TLS é a criptografia por trás do https).",
-      "why": "Os navegadores avisam sobre certificados inválidos, e uma falha silenciosa de renovação derruba o app.",
-      "cta": "Revisar certificados"
+      "title": "Check the app's HTTPS certificate",
+      "what": "Confirm every domain serves a certificate browsers trust and that it renews on its own (TLS is the encryption behind https).",
+      "why": "Browsers warn on invalid certificates, and a silent renewal failure takes the app down.",
+      "cta": "Review certificates"
     },
     "backup_target": {
-      "title": "Adicione um destino de backup",
-      "what": "Envie os backups para um armazenamento fora deste servidor. Qualquer serviço compatível com S3 funciona, como AWS S3, Backblaze B2 ou Cloudflare R2.",
-      "why": "Um backup no mesmo disco não sobrevive ao disco.",
-      "cta": "Adicionar um destino"
+      "title": "Add a backup target",
+      "what": "Send backups to storage that is not on this server. Any S3-compatible service works, such as AWS S3, Backblaze B2 or Cloudflare R2.",
+      "why": "A backup on the same disk does not survive the disk.",
+      "cta": "Add a target"
     },
     "first_backup": {
-      "title": "Faça o primeiro backup",
-      "what": "Salve uma cópia do banco de dados da própria plataforma, que guarda a definição de todos os apps, para poder recuperá-lo.",
-      "why": "Se esse banco de dados for perdido, todas as definições de app também serão.",
-      "cta": "Criar um backup"
+      "title": "Take the first backup",
+      "what": "Save a copy of the platform's own database, which holds every app definition, so you can recover it.",
+      "why": "If that database is lost, so is every app definition.",
+      "cta": "Create a backup"
     },
     "verified_restore": {
-      "title": "Verifique uma restauração",
-      "what": "Execute uma verificação em um backup para provar que ele pode ser restaurado.",
-      "why": "Um backup não testado é uma esperança, não um backup.",
-      "cta": "Verificar um backup"
+      "title": "Verify a restore",
+      "what": "Run a verification on a backup to prove it can be restored.",
+      "why": "An untested backup is a hope, not a backup.",
+      "cta": "Verify a backup"
     },
     "notifications": {
-      "title": "Adicione um canal de notificação e uma regra de alerta",
-      "what": "Envie alertas por e-mail, Slack, Discord, Telegram ou webhook e depois crie uma regra de alerta que use o canal.",
-      "why": "Você fica sabendo de um crashloop ou de um certificado prestes a expirar antes dos seus usuários.",
-      "cta": "Adicionar um canal"
+      "title": "Add a notification channel and alert rule",
+      "what": "Send alerts to email, Slack, Discord, Telegram or a webhook, then create an alert rule that uses the channel.",
+      "why": "You hear about a crashloop or an expiring certificate before your users do.",
+      "cta": "Add a channel"
     },
     "teammate": {
-      "title": "Convide um colega de equipe",
-      "what": "Dê acesso a uma segunda pessoa para que a plataforma não dependa de um único login.",
-      "why": "Alguém pode assumir quando você estiver ausente. Ignore esta etapa em uma configuração solo.",
-      "cta": "Convidar alguém"
+      "title": "Invite a teammate",
+      "what": "Give a second person access so the platform does not depend on one login.",
+      "why": "Someone else can step in when you are away. Skip this for a solo setup.",
+      "cta": "Invite someone"
     },
     "upgrades": {
-      "title": "Escolha uma política de atualização",
-      "what": "Decida como a plataforma se atualiza: automaticamente em uma janela de tempo ou só quando você mandar.",
-      "why": "As correções de segurança chegam até você sem um reinício surpresa no meio do dia.",
-      "cta": "Escolher uma política"
+      "title": "Choose an upgrade policy",
+      "what": "Decide how the platform updates itself: automatically in a time window, or only when you say so.",
+      "why": "Security fixes reach you without a surprise restart in the middle of the day.",
+      "cta": "Choose a policy"
     },
     "first_database": {
-      "title": "Crie seu primeiro banco de dados",
-      "what": "Adicione um banco de dados gerenciado ao qual seus apps possam se vincular.",
-      "why": "A maioria dos apps precisa guardar dados, e os backups já vêm incluídos.",
-      "cta": "Criar um banco de dados"
+      "title": "Create your first database",
+      "what": "Add a managed database that your apps can link to.",
+      "why": "Most apps need somewhere to keep data, and backups come built in.",
+      "cta": "Create a database"
     },
     "connect_agent": {
-      "title": "Conecte um agente de IA",
-      "what": "Dê à sua ferramenta de IA um token limitado para ler este servidor e ajudar.",
-      "why": "Seu agente explica falhas e prepara mudanças dentro dos limites que você definir.",
-      "cta": "Conectar um agente"
+      "title": "Connect an AI agent",
+      "what": "Give your AI tool a scoped token so it can read and help with this server.",
+      "why": "Your agent can explain failures and prepare changes, within the limits you set.",
+      "cta": "Connect an agent"
     },
     "onboarding": {
-      "title": "Concluir a integração",
-      "what": "Percorra a configuração rápida da sua conta.",
-      "why": "Ela define suas preferências e mostra o que este servidor faz.",
-      "cta": "Abrir a integração"
+      "title": "Complete onboarding",
+      "what": "Walk through the short setup made for your account.",
+      "why": "It sets your preferences and shows what this server can do.",
+      "cta": "Open onboarding"
     }
   },
   "chip": {
-    "label": "Configuração {{percent}}% pronta",
-    "firstApp": "Primeiro app: {{done}} de {{total}}",
-    "cta": "Continuar configuração",
-    "open": "Abrir o guia de configuração",
-    "steps": "{{done}} de {{total}} etapas concluídas"
+    "label": "Setup {{percent}}% ready",
+    "firstApp": "First app: {{done}} of {{total}}",
+    "cta": "Continue setup",
+    "open": "Open the setup guide",
+    "steps": "{{done}} of {{total}} steps done"
   },
   "wizard": {
-    "continue": "Veja o que falta para produção no guia Primeiros passos"
+    "continue": "See what is left before production in the Get started guide"
   },
   "nav": {
-    "label": "Primeiros passos"
+    "label": "Get started"
   },
   "hint": {
-    "line": "Parte da configuração: {{step}}.",
-    "cta": "Abrir o guia"
+    "line": "Part of setup: {{step}}.",
+    "cta": "Open the guide"
   },
   "sample": {
-    "cta": "Fazer deploy de um app de exemplo",
-    "creating": "Fazendo deploy...",
-    "created": "App de exemplo criado. Ele estará no ar em instantes.",
-    "exists": "O nome do app de exemplo já está em uso.",
-    "error": "Não foi possível fazer deploy do app de exemplo: {{message}}",
-    "open": "Abrir app de exemplo"
+    "cta": "Deploy a sample app",
+    "creating": "Deploying...",
+    "created": "Sample app created. It will be live in a moment.",
+    "exists": "The sample app name is already taken.",
+    "error": "Could not deploy the sample app: {{message}}",
+    "open": "Open sample app"
   },
   "sampleTemplate": {
-    "title": "Implante um app de exemplo",
-    "description": "Inicia um pequeno kit de ferramentas PDF com as configurações padrão. Você pode removê-lo depois.",
-    "cta": "Implantar app de exemplo",
-    "creating": "Implantando...",
-    "open": "Abrir app de exemplo",
-    "pick": "Escolher outro modelo",
-    "error": "Não foi possível implantar o app de exemplo: {{message}}",
-    "started": "O app de exemplo está rodando. Abra-o para ver o endereço."
+    "title": "Deploy a sample app",
+    "description": "Starts a small PDF toolkit with default settings. You can remove it later.",
+    "cta": "Deploy sample app",
+    "creating": "Deploying...",
+    "open": "Open sample app",
+    "pick": "Pick another template",
+    "error": "Could not deploy the sample app: {{message}}",
+    "started": "Sample app is running. Open it to get its address."
   },
   "first": {
     "import": {
-      "title": "Outra plataforma",
-      "description": "Traga apps do Coolify, Dokku e outros, passo a passo.",
-      "cta": "Importar apps"
+      "title": "Another platform",
+      "description": "Bring apps over from Coolify, Dokku and others, step by step.",
+      "cta": "Import apps"
     },
-    "title": "Faça deploy do seu primeiro app",
-    "titleLive": "Seu primeiro app está em execução",
-    "primary": "Escolha como fazer deploy",
-    "subtitle": "Escolha um caminho. Todos terminam com um app em execução e um link que você pode abrir.",
+    "title": "Deploy your first app",
+    "titleLive": "Your first app is running",
+    "primary": "Choose how to deploy",
+    "subtitle": "Pick a path. Each one ends with a running app and a link you can open.",
     "sample": {
-      "title": "App de exemplo",
-      "description": "Um clique. Executa {{image}}, poucos megabytes, com health check em {{path}}.",
-      "cta": "Deploy do app de exemplo",
-      "creating": "Criando...",
-      "retry": "Tentar novamente"
+      "title": "Sample app",
+      "description": "One click. Runs {{image}}, a few megabytes, with a health check on {{path}}.",
+      "cta": "Deploy sample app",
+      "creating": "Creating...",
+      "retry": "Try again"
     },
     "template": {
-      "title": "A partir de um template",
-      "description": "Escolha um serviço pronto do catálogo.",
-      "cta": "Explorar templates"
+      "title": "From a template",
+      "description": "Pick a ready-made service from the catalog.",
+      "cta": "Browse templates"
     },
     "repo": {
-      "title": "Seu próprio repo",
-      "description": "Faça o build a partir de um repositório. O nome do app vem do repo e o build é detectado.",
-      "cta": "Deploy de um repo"
+      "title": "Your own repo",
+      "description": "Build from a repository. The app name comes from the repo and the build is detected.",
+      "cta": "Deploy a repo"
     },
     "more": {
-      "import": "Vindo de outra plataforma? Importe",
-      "git": "Conecte o GitHub para fazer deploy a cada push"
+      "import": "Moving from another platform? Import it",
+      "git": "Connect GitHub to deploy on every push"
     },
     "url": {
-      "preview": "Sem um domínio definido, o app recebe um endereço como {{url}}.",
-      "previewLan": "Sem domínio, abra o app na sua rede em {{host}} com a porta atribuída."
+      "preview": "With no domain set, the app gets an address like {{url}}.",
+      "previewLan": "With no domain set, open the app on your network at {{host}} and the port it is given."
     },
     "status": {
-      "liveDetail": "{{name}} passou no health check e está atendendo tráfego.",
-      "noAddress": "Ainda não tem endereço público. Adicione um domínio na aba Domínios do app para acessá-lo pela internet.",
-      "failed": "{{name}} não está saudável",
-      "diagnosing": "Diagnosticando...",
-      "deploying": "Fazendo deploy de {{name}}",
-      "deployingDetail": "{{status}}. Baixando a image, iniciando o container e aguardando o health check.",
-      "expectedWait": "Pode levar até dois minutos enquanto o certificado é emitido.",
-      "slow": "Está demorando mais que o normal. Images grandes são lentas em uma conexão fraca. Os logs mostram o que está acontecendo.",
-      "certNote": "Seu navegador pode avisar sobre o certificado até o HTTPS ser ativado.",
-      "retry": "Tentar o deploy novamente",
-      "openApp": "Abrir app",
-      "viewLogs": "Ver logs",
-      "viewDeployLog": "Ver log do deploy",
-      "goLive": "Adicionar um domínio",
-      "done": "Ir para o dashboard"
+      "liveDetail": "{{name}} passed its health check and is serving traffic.",
+      "noAddress": "It has no public address yet. Add a domain on the app's Domains tab to reach it from the internet.",
+      "failed": "{{name}} is not healthy",
+      "diagnosing": "Diagnosing...",
+      "deploying": "Deploying {{name}}",
+      "deployingDetail": "{{status}}. Pulling the image, starting the container and waiting for the health check.",
+      "expectedWait": "This can take up to two minutes while the certificate is issued.",
+      "slow": "This is taking longer than usual. Large images are slow on a weak connection. The logs show what is happening.",
+      "certNote": "Your browser may warn about the certificate until HTTPS is on.",
+      "retry": "Retry deploy",
+      "openApp": "Open app",
+      "viewLogs": "View logs",
+      "viewDeployLog": "View deploy log",
+      "goLive": "Add a domain",
+      "done": "Go to the dashboard"
     },
-    "waysTitle": "Ou implante do seu jeito",
+    "waysTitle": "Or deploy your own way",
     "popular": {
-      "title": "Prontos em um clique",
-      "all": "Todos os modelos"
+      "title": "Ready in one click",
+      "all": "All templates"
     }
   },
   "more": {
-    "title": "Prepare-se para produção",
-    "help": "Estes itens deixam o servidor mais seguro para usuários reais. Nenhum deles bloqueia seu primeiro deploy.",
-    "finished": "Etapas concluídas ({{count}})"
+    "title": "Get ready for production",
+    "help": "These make the server safer for real users. None of them blocks your first deploy.",
+    "finished": "Finished steps ({{count}})"
   },
   "nextRun": {
-    "title": "Próximos passos para o seu app",
-    "domain": "Adicionar um domínio",
-    "backup": "Adicionar um destino de backup",
-    "alert": "Adicionar uma regra de alerta"
+    "title": "Next steps for your app",
+    "domain": "Add a domain",
+    "backup": "Add a backup target",
+    "alert": "Add an alert rule"
   },
   "strip": {
-    "title": "Coloque seu primeiro app no ar",
-    "live": "Seu app está no ar",
-    "open": "Abrir",
-    "addDomain": "Adicionar domínio",
-    "continue": "Continuar",
-    "deploy": "Deploy do app de exemplo",
-    "deploying": "Fazendo deploy...",
-    "review": "Revisar",
-    "gitUrl": "Ou faça deploy de uma URL Git",
-    "viewApp": "Ver app",
+    "title": "Get your first app live",
+    "live": "Your app is live",
+    "open": "Open",
+    "addDomain": "Add domain",
+    "continue": "Continue",
+    "deploy": "Deploy sample app",
+    "deploying": "Deploying...",
+    "review": "Review",
+    "gitUrl": "Or deploy a Git URL",
+    "viewApp": "View app",
     "steps": {
       "server": {
-        "title": "Verifique o servidor",
-        "todo": "Verificando...",
-        "done": "Todas as verificações passaram",
-        "attention": "Precisa de atenção",
-        "failed": "Uma verificação falhou",
-        "working": "Verificando...",
-        "error": "A verificação do servidor não respondeu",
-        "adminOnly": "Um administrador verifica o servidor"
+        "title": "Check the server",
+        "todo": "Checking...",
+        "done": "All checks pass",
+        "attention": "Needs a look",
+        "failed": "A check failed",
+        "working": "Checking...",
+        "error": "The server check did not answer",
+        "adminOnly": "An admin checks the server"
       },
       "domain": {
-        "title": "Endereço",
-        "todo": "Um endereço gerado é usado",
-        "done": "Domínio definido",
-        "working": "Emitindo o certificado",
-        "failed": "O certificado falhou",
-        "attention": "Precisa de atenção"
+        "title": "Address",
+        "todo": "A generated address is used",
+        "done": "Domain set",
+        "working": "Issuing the certificate",
+        "failed": "Certificate failed",
+        "attention": "Needs a look"
       },
       "deploy": {
         "title": "Deploy",
-        "todo": "App de exemplo ou uma URL Git",
-        "working": "Iniciando o app",
-        "done": "Em execução",
-        "failed": "O deploy falhou",
-        "attention": "Precisa de atenção"
+        "todo": "Sample app or a Git URL",
+        "working": "Starting the app",
+        "done": "Running",
+        "failed": "Deploy failed",
+        "attention": "Needs a look"
       }
     }
   },
   "checklist": {
-    "title": "Próximos passos",
-    "progress": "{{done}} de {{total}} concluídos",
+    "title": "Next steps",
+    "progress": "{{done}} of {{total}} done",
     "state": {
-      "done": "Concluído",
-      "todo": "Pendente",
-      "skipped": "Ignorado"
+      "done": "Done",
+      "todo": "To do",
+      "skipped": "Skipped"
     }
   },
   "project": {
-    "title": "Projeto de exemplo",
-    "description": "Um pequeno app web com um banco Postgres vinculado no projeto Sample project.",
-    "create": "Criar projeto de exemplo",
-    "finish": "Concluir projeto de exemplo",
-    "creating": "Criando...",
-    "remove": "Remover exemplo",
-    "linked": "Banco vinculado como {{env}}",
-    "taken": "Não criado: {{names}} já existe fora do projeto de exemplo.",
-    "createError": "Não foi possível criar o projeto de exemplo: {{message}}",
-    "confirmTitle": "Remover o projeto de exemplo?",
-    "confirmBody": "Isso exclui permanentemente {{app}}, {{database}} e todos os dados desse banco. Não é possível desfazer.",
+    "title": "Sample project",
+    "description": "A small web app plus a linked Postgres database in a project named Sample project.",
+    "create": "Create sample project",
+    "finish": "Finish sample project",
+    "creating": "Creating...",
+    "remove": "Remove sample",
+    "linked": "Database linked as {{env}}",
+    "taken": "Not created: {{names}} already exists outside the sample project.",
+    "createError": "Could not create the sample project: {{message}}",
+    "confirmTitle": "Remove the sample project?",
+    "confirmBody": "This permanently deletes {{app}}, {{database}} and all data stored in that database. It cannot be undone.",
     "state": {
-      "live": "No ar",
-      "failed": "Falhou",
-      "deploying": "Implantando",
-      "created": "Criado"
+      "live": "Live",
+      "failed": "Failed",
+      "deploying": "Deploying",
+      "created": "Created"
     }
   },
   "quickstart": {
-    "title": "Primeiro deploy",
-    "progress": "{{done}} de {{total}}",
-    "dismiss": "Ocultar de vez",
-    "skip": "Pular",
-    "unskip": "Desfazer",
-    "optional": "Opcional",
-    "skippedCount_one": "{{count}} pulada",
-    "skippedCount_other": "{{count}} puladas",
+    "title": "First deploy",
+    "progress": "{{done}} of {{total}}",
+    "dismiss": "Hide for good",
+    "skip": "Skip",
+    "unskip": "Undo skip",
+    "optional": "Optional",
     "steps": {
-      "connect_source": "Conectar uma origem",
-      "first_deploy": "Fazer o deploy do primeiro app",
-      "open_app": "Abrir seu app",
-      "connect_hub": "Conectar um hub"
+      "connect_source": "Connect a source",
+      "first_deploy": "Deploy your first app",
+      "open_app": "Open your app",
+      "connect_hub": "Connect a hub"
     },
     "cta": {
-      "connect_source": "Conectar",
-      "first_deploy": "Fazer deploy",
-      "open_app": "Abrir",
-      "connect_hub": "Conectar"
+      "connect_source": "Connect",
+      "first_deploy": "Deploy",
+      "open_app": "Open",
+      "connect_hub": "Connect"
     },
-    "showAgain": "Mostrar início rápido novamente",
-    "shownAgain": "O início rápido voltou ao painel.",
-    "showAgainFailed": "Não foi possível restaurar o início rápido.",
-    "showAgainHint": "Traz de volta a lista do primeiro deploy no painel."
+    "showAgain": "Show quickstart again",
+    "shownAgain": "Quickstart is back on your dashboard.",
+    "showAgainFailed": "Could not restore the quickstart.",
+    "showAgainHint": "Bring back the first-deploy checklist on the dashboard.",
+    "skippedCount_one": "{{count}} skipped",
+    "skippedCount_other": "{{count}} skipped"
   },
   "bubble": {
-    "show": "Mostrar progresso da configuração"
+    "show": "Show setup progress"
   }
 }

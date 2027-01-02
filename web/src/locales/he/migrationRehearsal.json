@@ -1,0 +1,39 @@
+{
+  "title": "Rehearse the migration",
+  "description": "Run the migration from an image on a temporary copy of the database. The live database is not touched and the copy is deleted afterwards.",
+  "image": "Image",
+  "imagePlaceholder": "The running image",
+  "database": "Database",
+  "command": "Command",
+  "skipEnv": "Variables to leave out",
+  "skipEnvHint": "For variables that name another database. Separate them with commas.",
+  "start": "Rehearse",
+  "running": "Rehearsal running",
+  "output": "Output",
+  "masked": "The copy was masked with the rules of this database.",
+  "hidden": "You need read access to the database to see the details.",
+  "timeHint": "The time is a hint: a copy has no live traffic, so waiting for locks does not show.",
+  "history": "Earlier rehearsals",
+  "status": {
+    "copying": "Copying",
+    "running": "Running",
+    "passed": "Passed",
+    "failed": "Failed",
+    "error": "Could not run"
+  },
+  "backup": {
+    "description": "Restore the newest backup of the database with no network. No app code runs.",
+    "start": "Restore newest backup",
+    "taken": "Backup of {{database}}, taken {{when}}.",
+    "restoring": "Restoring",
+    "restored": "The backup restored.",
+    "notRestored": "The backup was not restored.",
+    "rehearseNow": "Rehearse {{database}} now"
+  },
+  "boot": {
+    "description": "Restore the newest backup, migrate it, start the release against it and check its health. It is cut off from every network, and secrets are replaced by random values.",
+    "start": "Start release on newest backup",
+    "taken": "Data from a backup taken {{when}}.",
+    "health": "Health: {{detail}}"
+  }
+}

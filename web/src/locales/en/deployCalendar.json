@@ -11,8 +11,6 @@
   "truncated": "Too many releases in this range, only the newest are shown.",
   "scheduleOn": "Schedule a deploy on {{date}}",
   "freeze": "Freeze: {{name}}",
-  "more_one": "{{count}} more",
-  "more_other": "{{count}} more",
   "kind": {
     "release": "Release",
     "scheduled": "Scheduled"
@@ -29,5 +27,7 @@
     "cancel": "Cancel",
     "submit": "Schedule",
     "done": "Deploy scheduled"
-  }
+  },
+  "more_one": "{{count}} more",
+  "more_other": "{{count}} more"
 }

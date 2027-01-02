@@ -1,10 +1,10 @@
 {
-  "open": "扫描网络",
-  "title": "网络中的设备",
-  "body": "在本服务器的私有网络中查找 Web 端口。勾选要添加的设备。",
-  "scanning": "正在扫描,最长可能需要一分钟。",
-  "none": "没有设备在 Web 端口上响应。",
-  "partial": "扫描已到时间上限,可能遗漏了部分设备。",
-  "added": "已添加",
-  "add": "添加所选 {{count}} 个"
+  "open": "Scan network",
+  "title": "Devices on your network",
+  "body": "Looks for web ports on this server's private networks. Tick the ones to add.",
+  "scanning": "Scanning, this can take up to a minute.",
+  "none": "Nothing answered on a web port.",
+  "partial": "The scan stopped at its time limit, so some devices may be missing.",
+  "added": "Already added",
+  "add": "Add {{count}} selected"
 }

@@ -1,170 +1,170 @@
 {
-  "title": "Mises à niveau",
-  "description": "Gardez cette base de données à jour. Chaque mise à niveau commence par une sauvegarde et peut être annulée par un rollback.",
-  "loadFailed": "Impossible de charger les informations de mise à niveau : {{error}}",
-  "unavailableTitle": "Les mises à niveau ne sont pas disponibles",
+  "title": "Upgrades",
+  "description": "Keep this database patched. Every upgrade takes a backup first and can be rolled back.",
+  "loadFailed": "Could not load upgrade information: {{error}}",
+  "unavailableTitle": "Upgrades are not available",
   "current": {
-    "title": "Version actuelle",
-    "engine": "Moteur",
+    "title": "Current version",
+    "engine": "Engine",
     "version": "Version",
-    "line": "Branche de versions {{line}}",
-    "floating": "Cette base de données suit un tag flottant, la version exacte peut donc changer au prochain redémarrage.",
-    "notComparable": "Cette version n'a pas pu être comparée au catalogue, aucune cible de mise à niveau n'est donc proposée.",
-    "advisories": "Avis de sécurité connus affectant cette version",
-    "catalogUpdated": "Catalogue mis à jour {{date}}",
-    "blockersTitle": "Les mises à niveau sont bloquées",
-    "manualReason": "Mise à niveau manuelle requise",
-    "backupCtaTitle": "Configurez une destination de sauvegarde pour activer des mises à niveau sûres",
-    "backupCtaButton": "Configurer le stockage des sauvegardes",
-    "serverOfflineTitle": "Serveur non connecté",
-    "serverOfflineBody": "Cette base de données tourne sur un serveur qui n'est pas connecté pour le moment. Les mises à niveau seront de nouveau possibles dès son retour.",
-    "serverOfflineButton": "Ouvrir le serveur"
+    "line": "Release line {{line}}",
+    "floating": "This database follows a floating tag, so the exact version can change on the next restart.",
+    "notComparable": "This version could not be compared with the catalog, so no upgrade targets are offered.",
+    "advisories": "Known security advisories affecting this version",
+    "catalogUpdated": "Catalog updated {{date}}",
+    "blockersTitle": "Upgrades are blocked",
+    "manualReason": "Manual upgrade required",
+    "backupCtaTitle": "Set up a backup destination to enable safe upgrades",
+    "backupCtaButton": "Set up backup storage",
+    "serverOfflineTitle": "Server not connected",
+    "serverOfflineBody": "This database runs on a server that is not connected right now. Upgrades are possible again as soon as it is back.",
+    "serverOfflineButton": "Open server"
   },
   "support": {
-    "supported": "Pris en charge",
-    "eol_soon": "Fin de vie prochaine ({{date}})",
-    "eol_soonNoDate": "Fin de vie prochaine",
-    "eol": "Fin de vie",
-    "unknown": "Support inconnu"
+    "supported": "Supported",
+    "eol_soon": "End of life soon ({{date}})",
+    "eol_soonNoDate": "End of life soon",
+    "eol": "End of life",
+    "unknown": "Support unknown"
   },
   "targets": {
-    "tableLabel": "Cibles de mise à niveau",
-    "title": "Versions disponibles",
-    "description": "Les mises à niveau de correctif et mineures peuvent être lancées d'ici. Les mises à niveau majeures changent le format sur disque et sont protégées.",
-    "emptyTitle": "Aucune mise à niveau disponible",
-    "empty": "Vous êtes sur la version la plus récente connue du catalogue.",
+    "tableLabel": "Upgrade targets",
+    "title": "Available versions",
+    "description": "Patch and minor upgrades can run from here. Major upgrades change the on-disk format and are guarded.",
+    "emptyTitle": "No upgrades available",
+    "empty": "You are on the newest version the catalog knows about.",
     "columns": {
       "version": "Version",
       "kind": "Type",
-      "details": "Détails",
+      "details": "Details",
       "actions": "Actions"
     },
     "kind": {
-      "patch": "Correctif",
-      "minor": "Mineure",
-      "major": "Majeure"
+      "patch": "Patch",
+      "minor": "Minor",
+      "major": "Major"
     },
-    "security": "Correctif de sécurité",
-    "automatic": "Automatique",
-    "eol": "Fin de vie {{date}}",
-    "upgradeNow": "Mettre à niveau maintenant",
-    "majorHint": "Les mises à niveau majeures passent par le parcours protégé de mise à niveau majeure, pas par ce bouton."
+    "security": "Security fix",
+    "automatic": "Automatic",
+    "eol": "End of life {{date}}",
+    "upgradeNow": "Upgrade now",
+    "majorHint": "Major upgrades need the guarded major upgrade flow, not this button."
   },
   "dialog": {
-    "title": "Mettre {{name}} à niveau vers {{version}}",
-    "description": "Une sauvegarde est effectuée d'abord. La base de données redémarre et est brièvement indisponible.",
-    "confirmLabel": "Saisissez {{name}} pour confirmer",
-    "linkedApps": "Les connexions de ces applications liées seront coupées pendant la mise à niveau : {{apps}}.",
-    "linkedUnknown": "Impossible de vérifier les applications liées. Les connexions ouvertes seront coupées pendant la mise à niveau.",
-    "cancel": "Annuler",
-    "confirm": "Mettre à niveau",
-    "starting": "Démarrage",
-    "toast": "Mise à niveau vers {{version}} démarrée",
-    "failedToast": "Impossible de démarrer la mise à niveau"
+    "title": "Upgrade {{name}} to {{version}}",
+    "description": "A backup is taken first. The database restarts and is briefly unavailable.",
+    "confirmLabel": "Type {{name}} to confirm",
+    "linkedApps": "Connections from these linked apps drop during the upgrade: {{apps}}.",
+    "linkedUnknown": "Linked apps could not be checked. Open connections drop during the upgrade.",
+    "cancel": "Cancel",
+    "confirm": "Upgrade",
+    "starting": "Starting",
+    "toast": "Upgrade to {{version}} started",
+    "failedToast": "Could not start the upgrade"
   },
   "policy": {
-    "title": "Mises à niveau automatiques",
-    "description": "Choisissez ce qui est appliqué automatiquement, et quand.",
-    "inheritedNote": "Cette base de données utilise la politique par défaut de la plateforme.",
-    "override": "Remplacer pour cette base de données",
-    "useDefault": "Utiliser la valeur par défaut de la plateforme",
-    "autoUpgrade": "Appliquer automatiquement",
+    "title": "Automatic upgrades",
+    "description": "Choose what is applied on its own, and when.",
+    "inheritedNote": "This database uses the platform default policy.",
+    "override": "Override for this database",
+    "useDefault": "Use platform default",
+    "autoUpgrade": "Apply automatically",
     "auto": {
-      "off": "Désactivé, mise à niveau manuelle",
-      "patch": "Versions de correctif uniquement",
-      "minor": "Versions de correctif et mineures"
+      "off": "Off, upgrade manually",
+      "patch": "Patch releases only",
+      "minor": "Patch and minor releases"
     },
-    "window": "Fenêtre de maintenance",
+    "window": "Maintenance window",
     "preset": {
-      "daily": "Tous les jours à 03:00",
-      "sundays": "Les dimanches à 03:00",
-      "custom": "Cron personnalisé"
+      "daily": "Daily at 03:00",
+      "sundays": "Sundays at 03:00",
+      "custom": "Custom cron"
     },
-    "cron": "Expression cron",
-    "duration": "Durée de la fenêtre (heures)",
-    "timezone": "Fuseau horaire",
-    "backupBefore": "Sauvegarder avant la mise à niveau",
-    "backupBeforeHint": "Toujours activé. Une mise à niveau ne démarre jamais sans une sauvegarde récente.",
-    "verifyAfter": "Vérifier après la mise à niveau",
-    "verifyAfterHint": "Restaure la sauvegarde dans un conteneur temporaire et vérifie qu'elle s'ouvre.",
-    "revertOnFailure": "Rollback en cas d'échec",
-    "revertOnFailureHint": "Revient automatiquement à la version précédente si la mise à niveau échoue.",
-    "notify": "Notifier ces canaux",
-    "noChannels": "Aucun canal de notification n'existe pour l'instant.",
-    "nextWindow": "Prochaine fenêtre",
-    "windowOpen": "Une fenêtre de maintenance est ouverte actuellement",
-    "nextTarget": "Prochaine mise à niveau automatique",
-    "noNextTarget": "Aucune mise à niveau automatique n'est en attente.",
-    "save": "Enregistrer la politique",
-    "saving": "Enregistrement",
-    "saved": "Politique de mise à niveau enregistrée",
-    "failedToast": "Impossible d'enregistrer la politique"
+    "cron": "Cron expression",
+    "duration": "Window length (hours)",
+    "timezone": "Timezone",
+    "backupBefore": "Back up before upgrading",
+    "backupBeforeHint": "Always on. An upgrade never starts without a fresh backup.",
+    "verifyAfter": "Verify after upgrading",
+    "verifyAfterHint": "Restore the backup into a scratch container and check it opens.",
+    "revertOnFailure": "Roll back on failure",
+    "revertOnFailureHint": "Return to the previous version automatically if the upgrade fails.",
+    "notify": "Notify these channels",
+    "noChannels": "No notification channels exist yet.",
+    "nextWindow": "Next window",
+    "windowOpen": "A maintenance window is open now",
+    "nextTarget": "Next automatic upgrade",
+    "noNextTarget": "Nothing is queued for automatic upgrade.",
+    "save": "Save policy",
+    "saving": "Saving",
+    "saved": "Upgrade policy saved",
+    "failedToast": "Could not save the policy"
   },
   "history": {
-    "title": "Historique des mises à niveau",
-    "emptyTitle": "Aucun historique de mise à niveau",
-    "empty": "Aucune mise à niveau n'a encore été exécutée pour cette base de données.",
-    "active": "Mise à niveau en cours",
-    "from": "{{from}} vers {{to}}",
-    "backup": "Sauvegarde {{id}}",
-    "started": "Démarrée {{date}}",
-    "finished": "Terminée {{date}}",
+    "title": "Upgrade history",
+    "emptyTitle": "No upgrade history",
+    "empty": "No upgrades have run for this database yet.",
+    "active": "Upgrade in progress",
+    "from": "{{from}} to {{to}}",
+    "backup": "Backup {{id}}",
+    "started": "Started {{date}}",
+    "finished": "Finished {{date}}",
     "source": {
-      "auto": "Automatique",
-      "manual": "Manuelle"
+      "auto": "Automatic",
+      "manual": "Manual"
     },
     "state": {
-      "pending": "En attente",
-      "backing_up": "Sauvegarde en cours",
-      "upgrading": "Mise à niveau en cours",
-      "verifying": "Vérification en cours",
-      "succeeded": "Réussie",
-      "reverted": "Rollback effectué",
-      "failed": "Échec"
+      "pending": "Pending",
+      "backing_up": "Backing up",
+      "upgrading": "Upgrading",
+      "verifying": "Verifying",
+      "succeeded": "Succeeded",
+      "reverted": "Rolled back",
+      "failed": "Failed"
     },
     "revert": {
-      "image": "Rollback effectué via l'image",
-      "volume_snapshot": "Rollback effectué depuis un snapshot de volume",
-      "backup_restore": "Rollback effectué depuis une restauration de sauvegarde"
+      "image": "Rolled back by image",
+      "volume_snapshot": "Rolled back from volume snapshot",
+      "backup_restore": "Rolled back from backup restore"
     },
-    "reason": "Raison : {{reason}}",
-    "waitingServer": "En attente du serveur depuis {{date}}. La mise à niveau reprendra à son retour et vos données restent en place."
+    "reason": "Reason: {{reason}}",
+    "waitingServer": "Waiting for the server since {{date}}. The upgrade continues when it is back, and your data stays in place."
   },
   "steps": {
     "backup": {
-      "title": "Sauvegarder d'abord",
-      "body": "Une sauvegarde récente est effectuée pour que vous puissiez toujours revenir à ces données exactes.",
-      "skipped": "Ignorée par la politique. Activez la sauvegarde avant mise à niveau dans la carte de politique par sécurité."
+      "title": "Back up first",
+      "body": "A fresh backup is taken so you can always return to this exact data.",
+      "skipped": "Skipped by policy. Turn on backup before upgrade in the policy card to be safe."
     },
     "change": {
-      "title": "Changer la version",
-      "body": "La base de données redémarre sur la nouvelle version. Attendez-vous à une courte interruption pendant son démarrage.",
+      "title": "Change the version",
+      "body": "The database restarts on the new version. Expect a short outage while it comes up.",
       "skipped": ""
     },
     "verify": {
-      "title": "Vérifier",
-      "body": "La mise à niveau est vérifiée en restaurant la sauvegarde et en sondant la nouvelle version.",
-      "skipped": "Ignorée par la politique. Rien ne confirme que la nouvelle version fonctionne tant que vous ne vérifiez pas."
+      "title": "Verify",
+      "body": "The upgrade is checked by restoring the backup and probing the new version.",
+      "skipped": "Skipped by policy. Nothing confirms the new version works until you check."
     },
-    "majorWarning": "Il s'agit d'un saut de version majeure. Les fichiers de données changent de format et il n'existe aucun retour en arrière sur place. Effectuez et testez une sauvegarde, et vérifiez que votre application prend en charge la nouvelle version avant de continuer.",
-    "rollbackAuto": "Rollback : si la mise à niveau échoue, la version précédente est restaurée automatiquement. Aucun rollback manuel en un clic n'est proposé, restaurez donc la sauvegarde de l'étape 1 si vous devez revenir en arrière plus tard.",
-    "rollbackManual": "Rollback : le retour automatique est désactivé et il n'existe aucun rollback manuel en un clic. En cas de problème, restaurez la sauvegarde de l'étape 1. Activez le rollback en cas d'échec dans la carte de politique pour disposer d'un chemin automatique."
+    "majorWarning": "This is a major version jump. Data files change format and there is no in-place way back. Take and test a backup, and check that your application supports the new version before continuing.",
+    "rollbackAuto": "Rollback: if the upgrade fails, the previous version is restored automatically. A manual one-click rollback is not offered, so restore from the step 1 backup if you need to go back later.",
+    "rollbackManual": "Rollback: automatic revert is off, and there is no manual one-click rollback. If something goes wrong, restore the step 1 backup. Turn on revert on failure in the policy card for an automatic path."
   },
   "strip": {
-    "label": "Mises à niveau des bases de données",
-    "waiting_one": "{{count}} base de données a une mise à niveau en attente",
-    "waiting_other": "{{count}} bases de données ont une mise à niveau en attente",
-    "security": "Correctif de sécurité",
-    "more": "Afficher {{count}} de plus"
+    "label": "Database upgrades",
+    "security": "Security fix",
+    "more": "Show {{count}} more",
+    "waiting_one": "{{count}} database has an upgrade waiting",
+    "waiting_other": "{{count}} databases have an upgrade waiting"
   },
   "catalog": {
-    "title": "Catalogue des versions",
-    "lastChecked": "Dernière vérification {{when}}",
-    "neverChecked": "Pas encore vérifié",
-    "remote": "Récupérer les mises à jour du catalogue sur internet",
-    "remoteOn": "Les mises à jour distantes sont activées",
-    "remoteOff": "Les mises à jour distantes sont désactivées",
-    "refresh": "Actualiser maintenant",
-    "retry": "Réessayer"
+    "title": "Version catalog",
+    "lastChecked": "Last checked {{when}}",
+    "neverChecked": "Not checked yet",
+    "remote": "Fetch catalog updates from the internet",
+    "remoteOn": "Remote updates are on",
+    "remoteOff": "Remote updates are off",
+    "refresh": "Refresh now",
+    "retry": "Retry"
   }
 }

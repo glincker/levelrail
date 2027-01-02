@@ -1,43 +1,43 @@
 {
   "confirmRemove": {
-    "title": "ポート {{port}} のストリームを削除しますか?",
-    "body": "ホストのポート {{port}} への接続は切断され、アプリは再起動します。",
-    "confirm": "ストリームを削除"
+    "title": "Remove the stream on port {{port}}?",
+    "body": "Connections to host port {{port}} stop, and the app restarts.",
+    "confirm": "Remove stream"
   },
-  "tableLabel": "転送ポート",
+  "tableLabel": "Forwarded ports",
   "page": {
-    "title": "ストリーム",
-    "description": "ホストのポートを、このアプリのコンテナのポートへ生のTCPとして転送します。UDP、TLS終端、アクセスリストにはまだ対応していません。",
-    "pendingNote": "実行中のアプリに追加したストリームは、次回の再起動で有効になります。再起動は自動で行われます。"
+    "title": "Streams",
+    "description": "Forward a host port to one of this app's container ports, as raw TCP. UDP, TLS termination, and access lists are not supported yet.",
+    "pendingNote": "A stream added to a running app takes effect on its next restart, which happens automatically."
   },
   "table": {
-    "hostPort": "ホストポート",
-    "containerPort": "コンテナポート",
-    "protocol": "プロトコル",
-    "created": "追加日時",
-    "actions": "操作"
+    "hostPort": "Host port",
+    "containerPort": "Container port",
+    "protocol": "Protocol",
+    "created": "Added",
+    "actions": "Actions"
   },
   "empty": {
-    "title": "ストリームは設定されていません",
-    "description": "ストリームを追加すると、ホストのポートをこのアプリのコンテナのポートへ転送できます。"
+    "title": "No streams configured",
+    "description": "Add a stream to forward a host port to one of this app's container ports."
   },
   "add": {
-    "trigger": "ストリームを追加",
-    "hostPortLabel": "ホストポート",
+    "trigger": "Add stream",
+    "hostPortLabel": "Host port",
     "hostPortPlaceholder": "15432",
-    "containerPortLabel": "コンテナポート",
+    "containerPortLabel": "Container port",
     "containerPortPlaceholder": "5432",
-    "protocolLabel": "プロトコル",
-    "submit": "ストリームを追加",
-    "submitting": "追加中..."
+    "protocolLabel": "Protocol",
+    "submit": "Add stream",
+    "submitting": "Adding..."
   },
   "remove": {
-    "trigger": "削除",
-    "removing": "削除中..."
+    "trigger": "Remove",
+    "removing": "Removing..."
   },
   "toast": {
-    "created": "ホストポート{{hostPort}}のストリームを作成しました。",
-    "removed": "ストリームを削除しました。",
-    "errorTitle": "このストリームを保存できませんでした。"
+    "created": "Stream on host port {{hostPort}} created.",
+    "removed": "Stream removed.",
+    "errorTitle": "Could not save this stream."
   }
 }

@@ -1,7 +1,7 @@
 {
-  "urlTitle": "URL des öffentlichen Repositorys",
+  "urlTitle": "Public repository URL",
   "connect": {
-    "title": "Sie brauchen private Repositorys oder Deployments bei jedem Push?",
-    "reason": "Mit einem Git-Anbieter wählen Sie Ihre Repositorys aus einer Liste und deployen bei jedem Push erneut. Alles oben Genannte funktioniert auch ohne."
+    "title": "Need private repositories or deploy on push?",
+    "reason": "A Git provider lets you pick from your repositories and redeploy on every push. Everything above works without one."
   }
 }

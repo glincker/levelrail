@@ -1,12 +1,12 @@
 {
-  "title": "本服务器地址已从 {{from}} 变为 {{to}}",
+  "title": "This server moved from {{from}} to {{to}}",
   "steps": {
-    "pinned_address": "保存的局域网地址仍指向旧地址。",
-    "lan_dns": "有 {{count}} 条本地 DNS 记录指向旧地址。",
-    "lan_domain_record": "局域网域名的泛解析记录需要新地址(请重新设置局域网域名)。",
-    "lan_open_sources": "网段已变化,向局域网开放的应用仍只允许旧网段(请重新开放)。"
+    "pinned_address": "The saved LAN address still points at the old one.",
+    "lan_dns": "{{count}} local DNS records point at the old address.",
+    "lan_domain_record": "The LAN domain wildcard record needs the new address (set up the LAN domain again).",
+    "lan_open_sources": "The network range changed, so apps opened to your network still allow the old one (reopen them)."
   },
-  "fixed": "应用后修复",
-  "manual": "需手动处理",
-  "apply": "应用新地址"
+  "fixed": "Fixed by Apply",
+  "manual": "Do by hand",
+  "apply": "Apply new address"
 }

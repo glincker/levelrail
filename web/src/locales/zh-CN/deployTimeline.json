@@ -1,126 +1,126 @@
 {
-  "title": "部署时间线",
-  "subtitle": "所有应用的每次部署,放在同一条时间轴上。运行中的部署会实时更新。",
+  "title": "Deploy timeline",
+  "subtitle": "Every deploy across your apps on one time axis. Running deploys update live.",
   "zoom": {
-    "label": "时间范围",
-    "1h": "1 小时",
-    "24h": "24 小时",
-    "7d": "7 天"
+    "label": "Time range",
+    "1h": "1 hour",
+    "24h": "24 hours",
+    "7d": "7 days"
   },
   "filters": {
-    "label": "筛选",
-    "app": "应用",
-    "allApps": "所有应用",
-    "project": "项目",
-    "allProjects": "所有项目",
-    "node": "节点",
-    "allNodes": "所有节点",
-    "status": "状态",
-    "allStatuses": "所有状态",
-    "clear": "清除筛选"
+    "label": "Filters",
+    "app": "App",
+    "allApps": "All apps",
+    "project": "Project",
+    "allProjects": "All projects",
+    "node": "Node",
+    "allNodes": "All nodes",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "clear": "Clear filters"
   },
   "status": {
-    "building": "构建中",
-    "queued": "排队中",
-    "ready": "就绪",
-    "failed": "失败",
-    "canceled": "已取消",
-    "held": "已暂缓",
-    "awaiting_approval": "等待批准",
-    "rolled_back": "已回滚",
-    "superseded": "已被取代",
-    "refused": "已拒绝"
+    "building": "Building",
+    "queued": "Queued",
+    "ready": "Ready",
+    "failed": "Failed",
+    "canceled": "Canceled",
+    "held": "Held",
+    "awaiting_approval": "Awaiting approval",
+    "rolled_back": "Rolled back",
+    "superseded": "Superseded",
+    "refused": "Refused"
   },
   "stream": {
-    "connecting": "正在连接",
-    "live": "实时",
-    "reconnecting": "正在重新连接"
+    "connecting": "Connecting",
+    "live": "Live",
+    "reconnecting": "Reconnecting"
   },
   "legend": {
-    "label": "图例",
-    "ready": "就绪",
-    "building": "进行中",
-    "failed": "失败",
-    "rolledBack": "已回滚",
-    "canceled": "已取消",
-    "alert": "告警已触发",
-    "now": "现在"
+    "label": "Legend",
+    "ready": "Ready",
+    "building": "In progress",
+    "failed": "Failed",
+    "rolledBack": "Rolled back",
+    "canceled": "Canceled",
+    "alert": "Alert fired",
+    "now": "Now"
   },
   "chart": {
-    "label": "所选时间范围内按应用统计的部署",
-    "laneLabel": "{{app}},{{count}} 次部署",
-    "barLabel": "{{app}},{{status}},开始于 {{when}},{{duration}}。打开部署详情。",
-    "axisLabel": "时间轴",
-    "alertLabel": "告警已触发:{{rule}},{{when}}",
-    "clusterLabel": "{{app}} 中有 {{count}} 次部署时间相近。显示每次部署。",
+    "label": "Deploys by app over the selected time range",
+    "laneLabel": "{{app}}, {{count}} deploys",
+    "barLabel": "{{app}}, {{status}}, started {{when}}, {{duration}}. Open deploy details.",
+    "axisLabel": "Time axis",
+    "alertLabel": "Alert fired: {{rule}}, {{when}}",
+    "clusterLabel": "{{count}} deploys close together in {{app}}. Show each deploy.",
     "clusterChip": "+{{count}}",
-    "collapse": "折叠已分组的部署",
-    "now": "现在",
-    "latest": "最新部署:{{status}}",
-    "unknownProject": "无项目"
+    "collapse": "Collapse grouped deploys",
+    "now": "Now",
+    "latest": "Latest deploy: {{status}}",
+    "unknownProject": "No project"
   },
   "card": {
-    "title": "部署详情",
-    "commit": "提交",
-    "noCommit": "无提交",
-    "actor": "执行者",
-    "unknownActor": "未知",
-    "duration": "耗时",
-    "running": "运行中",
-    "strategy": "策略",
-    "noStrategy": "未记录",
-    "trigger": "触发方式",
-    "environment": "环境",
-    "rollbackOf": "回滚到 {{id}}",
-    "open": "打开部署"
+    "title": "Deploy details",
+    "commit": "Commit",
+    "noCommit": "No commit",
+    "actor": "Actor",
+    "unknownActor": "Unknown",
+    "duration": "Duration",
+    "running": "Running",
+    "strategy": "Strategy",
+    "noStrategy": "Not recorded",
+    "trigger": "Trigger",
+    "environment": "Environment",
+    "rollbackOf": "Rolls back to {{id}}",
+    "open": "Open deploy"
   },
   "empty": {
-    "title": "此范围内没有部署",
-    "body": "在这些筛选条件下,最近 {{range}} 内没有任何部署。请尝试更长的时间范围或清除筛选。",
-    "action": "显示 7 天",
-    "sampleLabel": "示例时间线"
+    "title": "No deploys in this range",
+    "body": "Nothing deployed in the last {{range}} with these filters. Try a longer range or clear the filters.",
+    "action": "Show 7 days",
+    "sampleLabel": "Sample timeline"
   },
   "error": {
-    "title": "无法加载部署时间线",
-    "retry": "重试"
+    "title": "Could not load the deploy timeline",
+    "retry": "Try again"
   },
-  "loading": "正在加载部署",
+  "loading": "Loading deploys",
   "more": {
-    "label": "加载更早的部署",
-    "loading": "正在加载",
-    "failed": "无法加载更多部署。请重试。"
+    "label": "Load earlier deploys",
+    "loading": "Loading",
+    "failed": "Could not load more deploys. Try again."
   },
-  "count": "{{apps}} 个应用共 {{deploys}} 次部署",
+  "count": "{{deploys}} deploys across {{apps}} apps",
   "banner": {
-    "description": "每个应用每次部署的时间线,失败和回滚会被标出。部署一个应用后,它的泳道就会出现在这里。"
+    "description": "A timeline of every deploy per app, with failures and rollbacks marked. Deploy an app and its lane appears here."
   },
   "revertConfig": {
-    "action": "将配置还原到此处",
-    "title": "将配置还原到修订 {{revision}}",
-    "disclaimer": "只会更改应用设置:环境变量、扩缩、资源、域名和健康检查。数据库数据和卷不受影响,机密值不会被恢复。环境变量更改将在下次重启或部署时生效。",
-    "confirm": "还原",
-    "pending": "正在还原",
-    "none": "与当前配置没有差异。"
+    "action": "Revert config to here",
+    "title": "Revert config to revision {{revision}}",
+    "disclaimer": "Only app settings change: env, scale, resources, domains and health. Database data and volumes are not touched, and secret values are not restored. Env changes apply on the next restart or deploy.",
+    "confirm": "Revert",
+    "pending": "Reverting",
+    "none": "Nothing differs from the current config."
   },
   "appHistory": {
-    "title": "历史",
-    "managedBy": "由栈 {{stack}} 管理",
+    "title": "History",
+    "managedBy": "Managed by stack {{stack}}",
     "kind": {
-      "deploy": "部署",
-      "rollback": "回滚",
-      "restart": "重启"
+      "deploy": "Deploy",
+      "rollback": "Rollback",
+      "restart": "Restart"
     },
     "status": {
-      "running": "运行中",
-      "succeeded": "成功",
-      "failed": "失败",
-      "held": "已暂缓",
-      "awaiting_approval": "等待批准",
-      "superseded": "已被取代",
-      "queued": "排队中",
-      "canceled": "已取消",
-      "pending": "待处理",
-      "refused": "已拒绝"
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "held": "Held",
+      "awaiting_approval": "Awaiting approval",
+      "superseded": "Superseded",
+      "queued": "Queued",
+      "canceled": "Canceled",
+      "pending": "Pending",
+      "refused": "Refused"
     }
   }
 }

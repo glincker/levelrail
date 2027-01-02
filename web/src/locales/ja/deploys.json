@@ -287,11 +287,11 @@
     "summaryShare": "リクエストの {{weight}}% を新リリースに送ります。昇格は手動です。",
     "summaryStaged": "{{stages}}% と段階的に進め、エラーや遅延が増えると戻します。",
     "invalid": {
-      "share": "トラフィックの割合は 1 から 99 の整数にしてください。",
-      "setShare": "トラフィックの割合は 0 から 99 の整数にしてください。",
-      "stages": "ステージは 1 から 100 の整数をカンマ区切りで入力してください。",
-      "maxError": "エラー増加の上限は 0 より大きく 100 以下にするか、空欄にしてください。",
-      "maxP95": "p95 比率の上限は 1 より大きくするか、空欄にしてください。"
+      "share": "Traffic share must be a whole number from 1 to 99.",
+      "setShare": "Traffic share must be a whole number from 0 to 99.",
+      "stages": "Stages must be whole numbers from 1 to 100, separated by commas.",
+      "maxError": "Max error rise must be above 0 and at most 100, or left empty.",
+      "maxP95": "Max p95 ratio must be above 1, or left empty."
     }
   },
   "templateUpgrade": {
@@ -374,10 +374,10 @@
     "savers": {
       "title": "スリープ時間の長いアプリ(過去 7 日間)",
       "asleep": "スリープ {{hours}} 時間",
+      "wakes_one": "{{count}} wake",
       "wakes_other": "起動 {{count}} 回",
       "saved": "{{value}} GiB 時間を節約",
-      "unknown": "節約量は不明",
-      "wakes_one": "{{count}} wake"
+      "unknown": "節約量は不明"
     },
     "title": "アイドル時にスリープ",
     "infoTipLabel": "アプリのスリープについて",
@@ -628,14 +628,14 @@
       "allowSaved": "許可リストを保存しました。"
     },
     "history": {
-      "button": "履歴",
-      "title": "最近のリクエスト",
-      "empty": "記録されたリクエストはまだありません。",
-      "accepted": "受付",
-      "refused": "拒否",
-      "runAgain": "再実行",
-      "running": "再実行しています。",
-      "loadError": "リクエストを読み込めませんでした。"
+      "button": "History",
+      "title": "Recent requests",
+      "empty": "No requests recorded yet.",
+      "accepted": "Accepted",
+      "refused": "Refused",
+      "runAgain": "Run again",
+      "running": "Running again.",
+      "loadError": "Could not load the requests."
     },
     "suggestLabel": "名前の候補",
     "suggest": {
@@ -869,7 +869,7 @@
     "profiles": "プロファイル: {{names}}",
     "change": "プロファイルの変更: {{before}} から {{after}}",
     "none": "なし",
-    "ports": "適用されるポート設定:"
+    "ports": "Port choices to apply:"
   },
   "approvalBanner": {
     "approved": "承認しました: {{app}} は {{image}} を対象にするようになりました。",
@@ -1219,6 +1219,12 @@
     "failed": "ドリフトを確認できませんでした"
   },
   "promoteAll": {
+    "scheduleRun": "昇格を予約",
+    "scheduled": "予約済み: {{count}}",
+    "scheduledHint": "実行されるまでは、対象アプリのデプロイページから昇格をキャンセルできます。",
+    "scheduleNote": "ここに表示されているリリースがその時刻に昇格されます。アクセス権、フリーズ、アプリの状態はその時点で再度確認されます。",
+    "scheduleApproval": "承認はその時刻に 1 つのバッチとしてリクエストされます。",
+    "stepUpReason": "{{app}} へのプロモートを承認するには、本人確認が必要です。",
     "button": "すべて昇格",
     "title": "{{from}} を {{to}} に昇格",
     "description": "移行元環境の各アプリのイメージを、移行先の対応するアプリにデプロイします。",
@@ -1237,12 +1243,6 @@
     "batch": "バッチ {{id}}",
     "approve": "バッチを承認",
     "approved": "バッチを承認しました",
-    "scheduleRun": "昇格を予約",
-    "scheduled": "予約済み: {{count}}",
-    "scheduledHint": "実行されるまでは、対象アプリのデプロイページから昇格をキャンセルできます。",
-    "scheduleNote": "ここに表示されているリリースがその時刻に昇格されます。アクセス権、フリーズ、アプリの状態はその時点で再度確認されます。",
-    "scheduleApproval": "承認はその時刻に 1 つのバッチとしてリクエストされます。",
-    "stepUpReason": "{{app}} へのプロモートを承認するには、本人確認が必要です。",
     "contractWarning": "環境変数コントラクトの警告: {{keys}}",
     "envKeys": "値が異なる環境変数"
   },
@@ -1298,10 +1298,10 @@
     "expectedStatus": "期待するステータス",
     "expectedStatusHelp": "コードまたは範囲。例: 200-399、200,204",
     "hostHeader": "Host ヘッダー",
-    "port": "ヘルスチェックのポート",
-    "portHelp": "チェックがアプリとは別のポートで待ち受ける場合のみ指定します。空欄ならアプリのポートを使います。",
-    "tcpSummaryPort": "ポート {{port}} への TCP 接続",
-    "httpSummaryPort": "{{scheme}} {{path}} (ポート {{port}})、期待値 {{status}}",
+    "port": "Health check port",
+    "portHelp": "Only if the check listens on another port than the app. Empty uses the app port.",
+    "tcpSummaryPort": "TCP connect to port {{port}}",
+    "httpSummaryPort": "{{scheme}} {{path}} on port {{port}}, expects {{status}}",
     "interval": "間隔（秒）",
     "timeout": "タイムアウト（秒）",
     "failures": "失敗しきい値",
@@ -1503,8 +1503,8 @@
     "override": "凍結を無視する",
     "reasonLabel": "凍結を無視する理由",
     "reasonPlaceholder": "理由（デプロイに記録されます）",
-    "applyEnv_other": "環境変数キーの変更 {{count}} 件も適用する",
-    "applyEnv_one": "Also apply the {{count}} env key change"
+    "applyEnv_one": "Also apply the {{count}} env key change",
+    "applyEnv_other": "環境変数キーの変更 {{count}} 件も適用する"
   },
   "list": {
     "loading": "デプロイを読み込み中",

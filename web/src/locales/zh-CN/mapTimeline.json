@@ -1,19 +1,19 @@
 {
-  "open": "回看过去一天",
-  "title": "地图历史",
-  "live": "实时",
-  "now": "现在",
-  "close": "关闭历史",
-  "slider": "过去 {{hours}} 小时内的时间",
-  "loading": "正在加载历史",
-  "error": "无法加载历史",
-  "partial": "更早的事件未显示。",
+  "open": "Scrub the last day",
+  "title": "Map history",
+  "live": "Live",
+  "now": "Now",
+  "close": "Close history",
+  "slider": "Time in the last {{hours}} hours",
+  "loading": "Loading history",
+  "error": "Could not load history",
+  "partial": "Older events are not shown.",
   "event": {
-    "deploy": "{{app}} 部署：{{detail}}",
-    "failed": "{{app}} 部署失败：{{detail}}",
-    "alert": "{{app}} 告警：{{detail}}"
+    "deploy": "{{app}} deploy: {{detail}}",
+    "failed": "{{app}} deploy failed: {{detail}}",
+    "alert": "{{app}} alert: {{detail}}"
   },
-  "inWindow_other": "此时间段内 {{count}} 个事件",
-  "deploys_other": "{{count}} 次部署",
-  "failures_other": "{{count}} 次失败"
+  "inWindow_other": "{{count}} events in this window",
+  "deploys_other": "{{count}} deploys",
+  "failures_other": "{{count}} failures"
 }

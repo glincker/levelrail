@@ -1,180 +1,180 @@
 {
-  "title": "このアプリへのアクセス先",
-  "description": "最初に開くのに最適なアドレスと、その他のアクセス方法です。",
+  "title": "Where to reach this app",
+  "description": "The best address to open first, then other ways in.",
   "actions": {
-    "copy": "{{what}} をコピー",
-    "copied": "コピーしました",
-    "open": "{{what}} を開く",
-    "test": "テスト",
-    "testing": "テスト中",
-    "allowNetwork": "ネットワークアクセスを許可",
-    "change": "ポートまたは公開設定を変更",
-    "openApp": "アプリを開く",
-    "copyUrl": "アドレスをコピー",
-    "recheck": "再確認",
-    "showDetails": "詳細を表示",
-    "hideDetails": "詳細を隠す",
-    "openOnNetwork": "このネットワークで開く(IPとポート)",
-    "addDomain": "ドメインを追加"
+    "copy": "Copy {{what}}",
+    "copied": "Copied",
+    "open": "Open {{what}}",
+    "test": "Test",
+    "testing": "Testing",
+    "allowNetwork": "Allow network access",
+    "change": "Change port or exposure",
+    "openApp": "Open app",
+    "copyUrl": "Copy address",
+    "recheck": "Check again",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "openOnNetwork": "Open on this network (IP and port)",
+    "addDomain": "Add a domain"
   },
   "allow": {
-    "title": "ネットワークアクセスを許可しますか?",
-    "description": "ポートはすべてのインターフェースで公開され、ホストのファイアウォールで開放されるため、他のデバイスからプレーンなHTTPでこのアプリに接続できるようになります。",
-    "confirm": "ネットワークアクセスを許可",
-    "pending": "適用中",
-    "none": "変更されるものはありません。",
-    "change": "{{what}}: {{from}} から {{to}}",
-    "plain_http": "プレーンなHTTP: 通信は暗号化されず、ドメインに設定されたサインインゲートはこのポートには適用されません。",
-    "recreates": "新しい設定でコンテナが再作成されます。",
-    "done": "ネットワークアクセスを許可しました",
-    "doneDescription": "リコンサイルはバックグラウンドで実行されます。"
+    "title": "Allow network access?",
+    "description": "The port is published on every interface and opened in the host firewall, so other devices can reach this app over plain HTTP.",
+    "confirm": "Allow network access",
+    "pending": "Applying",
+    "none": "Nothing would change.",
+    "change": "{{what}}: {{from}} to {{to}}",
+    "plain_http": "Plain HTTP: traffic is not encrypted and sign-in gates configured on the domain do not apply on this port.",
+    "recreates": "The container is recreated with the new settings.",
+    "done": "Network access allowed",
+    "doneDescription": "Reconcile runs in the background."
   },
   "errors": {
-    "load": "アプリのアドレスを読み込めませんでした。",
-    "retry": "再試行"
+    "load": "Could not load the app addresses.",
+    "retry": "Retry"
   },
-  "empty": "アドレスはまだありません。アプリをデプロイすると取得できます。",
+  "empty": "No addresses yet. Deploy the app to get one.",
   "badges": {
-    "attention": "{{count}} 件が要対応",
-    "port": "ポート {{port}}",
-    "deployed": "デプロイ済み",
-    "nodeOffline": "ホストノードがオフラインになった時刻:",
-    "previousHeld": "前のリリースを保持中、削除済み",
-    "previousHeldTitle": "前のリリースを {{time}} まで保持しています。ロールバックを即座に行えるよう、残してあります。"
+    "attention": "{{count}} need attention",
+    "port": "port {{port}}",
+    "deployed": "Deployed",
+    "nodeOffline": "Host node offline since",
+    "previousHeld": "Previous release held, removed",
+    "previousHeldTitle": "Previous release, held until {{time}}. It stays so a rollback is instant."
   },
   "setup": {
-    "title": "推奨セットアップ",
-    "progress": "{{total}} 件中 {{done}} 件完了",
-    "hide": "このアプリでは非表示",
-    "show": "推奨セットアップを表示"
+    "title": "Recommended setup",
+    "progress": "{{done}} of {{total}} done",
+    "hide": "Hide for this app",
+    "show": "Show recommended setup"
   },
   "traffic": {
-    "hint": "トラフィックはまだありません。最初のリクエストが届くとチャートが表示されます。"
+    "hint": "No traffic yet. Charts appear when the first request arrives."
   },
   "hero": {
-    "title": "アプリを開く",
-    "stopped": "アプリが実行されていないため、起動するまでこのアドレスは応答しません。",
-    "fixTitle": "このアドレスは、まだ外部から応答しません。アクセス方法を選んでください:",
-    "fixHint": "「このネットワークで開く」では、ドメインなしでローカルネットワーク上で使えるIPとポートが得られます。ドメインを設定すると、アプリにインターネットから到達できるようになります。"
+    "title": "Open your app",
+    "stopped": "The app is not running, so this address will not answer until it starts.",
+    "fixTitle": "This address does not answer from outside yet. Pick a way in:",
+    "fixHint": "Open on this network gives an IP and port that works on your local network without a domain. A domain makes the app reachable from the internet."
   },
   "status": {
-    "live": "公開中",
-    "down": "応答なし",
-    "unchecked": "未チェック",
-    "checking": "チェック中",
-    "stopped": "実行されていません",
-    "asleep": "スリープ中"
+    "live": "Live",
+    "down": "Not answering",
+    "unchecked": "Not checked",
+    "checking": "Checking",
+    "stopped": "Not running",
+    "asleep": "Asleep"
   },
   "security": {
-    "secure": "安全",
-    "selfSigned": "自己署名証明書: ブラウザーに警告が表示されます",
-    "plain": "暗号化されていません",
-    "pending": "証明書の発行待ち"
+    "secure": "Secure",
+    "selfSigned": "Self-signed certificate: browser will warn",
+    "plain": "Not encrypted",
+    "pending": "Certificate pending"
   },
   "scope": {
-    "internet": "インターネット上の誰でも",
-    "network": "同じネットワークまたはVPN",
-    "server": "このサーバーのみ",
-    "apps": "このサーバー上の他のアプリ"
+    "internet": "Anyone on the internet",
+    "network": "Same network or VPN",
+    "server": "This server only",
+    "apps": "Other apps on this server"
   },
   "dot": {
-    "ok": "応答中",
-    "down": "応答なし",
-    "unknown": "まだチェックされていません"
+    "ok": "Answering",
+    "down": "Not answering",
+    "unknown": "Not checked yet"
   },
   "others": {
-    "title": "その他のアクセス方法",
-    "backup": "自動アドレス {{address}} は予備として引き続き利用できます。",
-    "domainDown": "ドメインが応答しなかったため、自動アドレスを先に表示しています。"
+    "title": "Other ways in",
+    "backup": "The automatic address {{address}} stays on as a backup.",
+    "domainDown": "Your domain did not answer, so the automatic address is shown first."
   },
   "advanced": {
-    "title": "詳細設定: 他のアプリとこのサーバー用のアドレス",
-    "hint": "アプリ同士を連携させる場合や、サーバー自体で作業する場合にのみ必要です。",
-    "noPublic": "このサーバーにはパブリックアドレスがないため、プライベートネットワークのアドレスが接続手段になります。",
-    "autoDown": "無料のテスト用アドレスは、このサーバーから応答がありませんでした。パブリックDNSと、開放されたポート80および443が必要なため、上のアドレスを使用してください。",
-    "show": "アドレスを表示 ({{count}})",
-    "hide": "アドレスを隠す"
+    "title": "Advanced: addresses for other apps and this server",
+    "hint": "Only needed when wiring apps together or working on the server itself.",
+    "noPublic": "This server has no public address, so the private network address is the way in.",
+    "autoDown": "The free test address did not answer from this server. It needs public DNS and open ports 80 and 443, so the address above is the one to use.",
+    "show": "Advanced addresses ({{count}})",
+    "hide": "Advanced addresses: hide"
   },
   "id": {
-    "domain": "ドメイン",
-    "public": "パブリックアドレス",
-    "private": "プライベートネットワーク",
-    "loopback": "このサーバー",
-    "internal": "他のアプリ",
-    "container": "コンテナのポート",
-    "host": "ホストのポート"
+    "domain": "Domain",
+    "public": "Public address",
+    "private": "Private network",
+    "loopback": "This server",
+    "internal": "Other apps",
+    "container": "Container port",
+    "host": "Host port"
   },
   "note": {
-    "container": "アプリがコンテナ内で待ち受けているポートです。",
-    "host": "コンテナのポートに対して、このサーバーで公開されているポートです。",
-    "hostStopped": "アプリが実行されていないため、ホストのポートは公開されていません。",
-    "hostNone": "ホストのポートはまだ公開されていません。公開するには再デプロイしてください。",
-    "local": "このサーバーにログインしているときのみ使えます。",
-    "localNone": "アプリが実行されると利用できます。",
-    "private": "同じネットワーク内、またはVPN経由でのみ使えます。",
-    "privateLocalhost": "ネットワークからは到達できません。ポートはlocalhostにバインドされています。",
-    "privateRemote": "このアプリは別のノードで実行されています。ネットワークアドレスを確認するには、そのノードを開いてください。",
-    "public": "プレーンなHTTPです。アドレスを知っていれば誰でもアクセスできます。",
-    "domain": "TLSを使い、プロキシ経由で提供されます。",
-    "domainAuto": "自動アドレスです。信頼された証明書が必要な場合は、独自のドメインを追加してください。",
-    "internal": "このサーバー上の他のアプリは、この名前とポートで接続します。例: http://{{address}}。"
+    "container": "The port the app listens on inside its container.",
+    "host": "The port published on this server for the container port.",
+    "hostStopped": "The app is not running, so no host port is published.",
+    "hostNone": "No host port is published yet. Redeploy to publish one.",
+    "local": "Works only when you are logged in on this server.",
+    "localNone": "Available once the app is running.",
+    "private": "Works only from the same network or over a VPN.",
+    "privateLocalhost": "Not reachable from the network: the port is bound to localhost.",
+    "privateRemote": "This app runs on another node. Open that node to see its network addresses.",
+    "public": "Plain HTTP, anyone who knows the address can reach it.",
+    "domain": "Served through the proxy with TLS.",
+    "domainAuto": "Automatic address. Add your own domain for a trusted certificate.",
+    "internal": "Other apps on this server connect with this name and port, for example http://{{address}}."
   },
   "test": {
-    "ok": "{{ms}} ms で応答しました",
-    "failed": "アプリはこのアドレスで応答しませんでした。まだ起動中の可能性があります。",
+    "ok": "Answered in {{ms}} ms",
+    "failed": "The app did not answer on this address. It may still be starting.",
     "reason": {
-      "default": "アプリはこのアドレスで応答しませんでした。まだ起動中の可能性があります。",
-      "container_not_running": "アプリは現在実行されていません。",
-      "container_not_listening": "アプリはこのアドレスで応答しませんでした。まだ起動中の可能性があります。",
-      "firewall_closed": "このアドレスはブロックされています。サーバーまたはホスティングプロバイダーのファイアウォールが原因である可能性が高いです。",
-      "unreachable_from_host": "プロキシは、このアドレスでまだ応答していません。",
-      "tls_not_issued": "証明書はまだ信頼されていないため、ブラウザーに警告が表示されます。",
-      "proxy_route_missing": "プロキシには、このアドレスのルートがまだありません。",
-      "upstream_failing": "プロキシはサーバーに到達しましたが、その背後のアプリが応答していません。",
-      "app_error": "アプリがエラーで応答しました。"
+      "default": "The app did not answer on this address. It may still be starting.",
+      "container_not_running": "The app is not running right now.",
+      "container_not_listening": "The app did not answer on this address. It may still be starting.",
+      "firewall_closed": "This address is blocked, most likely by a firewall on the server or the hosting provider.",
+      "unreachable_from_host": "The proxy is not answering on this address yet.",
+      "tls_not_issued": "The certificate is not trusted yet, so browsers will show a warning.",
+      "proxy_route_missing": "The proxy has no route for this address yet.",
+      "upstream_failing": "The proxy reached the server but the app behind it is not responding.",
+      "app_error": "The app answered with an error."
     }
   },
   "static": {
-    "badge": "静的サイト",
-    "manage": "Pagesで管理",
-    "primary": "公開アドレス",
-    "published": "公開済み",
-    "notPublished": "未公開",
-    "notPublishedHint": "ファイルを公開すると公開アドレスが発行されます。",
-    "publish": "Pagesで公開",
-    "openSite": "サイトを開く",
-    "updated": "更新 {{when}}",
-    "domains": "カスタムドメイン",
-    "addDomain": "ドメインを追加"
+    "badge": "Static site",
+    "manage": "Manage in Pages",
+    "primary": "Live address",
+    "published": "Published",
+    "notPublished": "Not published yet",
+    "notPublishedHint": "Publish files to get a live address.",
+    "publish": "Publish in Pages",
+    "openSite": "Open site",
+    "updated": "Updated {{when}}",
+    "domains": "Custom domains",
+    "addDomain": "Add domain"
   },
-  "noAddress": "公開アドレスはまだありません。",
-  "addDomain": "ドメインを追加",
+  "noAddress": "No public address yet.",
+  "addDomain": "Add a domain",
   "via": {
-    "custom_domain": "独自ドメイン",
-    "apps_domain": "アプリ用ドメイン",
-    "auto_dns": "自動DNS",
-    "lan_name": "LAN名",
-    "lan_domain": "LANドメイン",
+    "custom_domain": "Your domain",
+    "apps_domain": "Apps domain",
+    "auto_dns": "Automatic DNS",
+    "lan_name": "LAN name",
+    "lan_domain": "LAN domain",
     "tailnet": "Tailnet",
-    "ip": "IPとポート",
+    "ip": "IP and port",
     "localhost": "Localhost"
   },
   "next": {
-    "set_apps_domain": "アプリ用ドメインを設定",
-    "open_on_network": "自分のネットワークに公開",
-    "publish_tunnel": "トンネルで公開",
-    "add_domain": "ドメインを追加",
-    "start_app": "アプリを起動",
-    "turn_on_names": "自動名を有効にする"
+    "set_apps_domain": "Set apps domain",
+    "open_on_network": "Open on my network",
+    "publish_tunnel": "Publish through tunnel",
+    "add_domain": "Add a domain",
+    "start_app": "Start app",
+    "turn_on_names": "Turn on automatic names"
   },
   "temporary": {
-    "badge": "一時アドレス",
-    "off": "一時アドレスはオフ",
-    "useDomain": "独自ドメインを使う",
-    "remove": "削除",
-    "removing": "削除中",
-    "turnOn": "オンにする",
-    "confirmTitle": "一時アドレスを削除しますか？",
-    "confirmText": "このアドレスは応答しなくなり、証明書は更新されません。再度オンにできます。"
+    "badge": "Temporary",
+    "off": "Temporary address off",
+    "useDomain": "Use my domain",
+    "remove": "Remove",
+    "removing": "Removing",
+    "turnOn": "Turn on",
+    "confirmTitle": "Remove the temporary address?",
+    "confirmText": "The address stops answering and its certificate is not renewed. You can turn it on again."
   }
 }

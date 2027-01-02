@@ -1,0 +1,34 @@
+{
+  "back": "Back to first-time setup",
+  "title": "Check your backups",
+  "intro": "This only reads the bucket. Nothing is restored or saved. Use HTTPS or an SSH tunnel: the keys are sent to this server for one request.",
+  "setupToken": "Setup token",
+  "endpoint": "S3 endpoint URL (empty for AWS)",
+  "region": "Region",
+  "bucket": "Bucket",
+  "prefix": "Prefix (optional)",
+  "accessKeyId": "Access key ID",
+  "secretAccessKey": "Secret access key",
+  "identity": "Identity key (AGE-SECRET-KEY line)",
+  "pathStyle": "Use path-style addressing",
+  "submit": "Check backups",
+  "checking": "Checking...",
+  "found": "Complete backups found: {{total}}",
+  "key": {
+    "opens": "The identity key opens the newest backup (header checked only).",
+    "wrong_key": "The identity key does not open the newest backup.",
+    "unreadable": "The newest backup header could not be read.",
+    "not_checked": "Nothing to check the identity key against."
+  },
+  "truncated": "The listing was cut off, so newer backups may be missing. Narrow the prefix to one install.",
+  "schema": {
+    "compatible": "Schema supported",
+    "newer": "Needs a newer release",
+    "unknown": "Schema unknown"
+  },
+  "ageDays": "Age in days: {{value}}",
+  "ageHours": "Age in hours: {{value}}",
+  "commandIntro": "Nothing has been restored. Stop the control plane, put the master key in place, then run this on the server (add --dry-run first):",
+  "noBackups": "No complete backups found. Check the bucket and prefix.",
+  "commandLabel": "Restore command"
+}

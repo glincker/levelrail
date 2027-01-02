@@ -1,0 +1,146 @@
+{
+  "trend": {
+    "title": "Build performance",
+    "loadError": "Could not load build stats.",
+    "empty": "No builds recorded yet. Stats appear after the next build.",
+    "emptyShort": "No builds yet",
+    "p50": "Median build",
+    "p95": "Slowest 5% (p95)",
+    "cacheHit": "Cache hits",
+    "failures": "Failed or timed out",
+    "none": "n/a",
+    "chartLabel_other": "Durations of the last {{count}} builds, oldest first",
+    "footnote_other": "Based on the last {{count}} builds. Timings count successful builds only.",
+    "skewed_other": "{{count}} builds had a negative duration (clock skew) and are left out of the timings."
+  },
+  "speed": {
+    "title": "Make builds faster",
+    "saved": "Cache saved about {{saved}} across {{count}} builds (cold build {{cold}}, cached build {{warm}}).",
+    "none": "No speedups to suggest.",
+    "loadError": "Could not load build speed suggestions.",
+    "fixing": "Applying...",
+    "fixed": "Build cache enabled.",
+    "fixError": "Could not apply the fix",
+    "fix": {
+      "auto": "Enable cache",
+      "guided": "Set up cache"
+    },
+    "findings": {
+      "cache_disabled": {
+        "title": "The remote build cache is turned off",
+        "body": "A cache destination is configured but disabled, so every build starts from scratch."
+      },
+      "cache_unconfigured": {
+        "title": "No remote build cache is configured",
+        "body": "Most build steps run again each time. Pick a storage destination so steps are reused across builds and nodes."
+      },
+      "low_cache_hit": {
+        "title": "Few build steps are reused",
+        "body": "Put rarely changing steps first in the Dockerfile (copy the lockfile and install dependencies before copying the source), and add a .dockerignore for node_modules, .git and build output so unrelated files do not invalidate layers."
+      },
+      "slower_recently": {
+        "title": "Builds got slower recently",
+        "body": "The recent median build is at least 30% slower than the earlier one. Compare the latest deploys for new dependencies, a larger build context or a cache that stopped hitting."
+      }
+    }
+  },
+  "settings": {
+    "title": "Build performance",
+    "description": "Cap how long a build may run, how much CPU and memory it may take, and how many builds run at once. Extra builds wait in a queue.",
+    "loadError": "Could not load build limits.",
+    "timeoutLabel": "Build timeout (minutes)",
+    "timeoutHelp": "A build running longer than this is stopped and marked as timed out. 0 means no limit.",
+    "concurrentLabel": "Concurrent builds",
+    "concurrentHelp": "Builds past this number wait for a free slot. 0 means no limit.",
+    "defaultsNote": "Defaults come from APP_BUILD_TIMEOUT, APP_BUILD_MAX_CONCURRENT, APP_BUILD_MEMORY_MB and APP_BUILD_CPU_MILLIS: {{timeout}} minutes, {{concurrent}} builds, {{memory}} MB, {{cpu}} cores.",
+    "overridden": "Overridden",
+    "save": "Save limits",
+    "reset": "Use defaults",
+    "saved": "Build limits saved.",
+    "resetDone": "Build limits reset to the defaults.",
+    "rootOnly": "Only a root account can change build limits.",
+    "memoryLabel": "Build memory (MB)",
+    "memoryHelp": "A build using more than this is killed and marked as over its memory limit. 0 means no limit.",
+    "cpuLabel": "Build CPU (cores)",
+    "cpuHelp": "Caps the CPU one build can use, for example 1.5. 0 means no limit."
+  },
+  "limits": {
+    "title": "Build limits",
+    "description": "Caps for this app only. Unset values follow the control plane defaults.",
+    "loadError": "Could not load build limits.",
+    "timeoutLabel": "Timeout (minutes)",
+    "memoryLabel": "Memory (MB)",
+    "cpuLabel": "CPU (cores)",
+    "unlimited": "No limit",
+    "globalNote": "Control plane defaults: {{timeout}} minutes, {{memory}} MB, {{cpu}} cores. 0 means no limit.",
+    "overridden": "Overridden",
+    "save": "Save limits",
+    "saved": "Build limits saved.",
+    "reset": "Use defaults",
+    "resetDone": "Build limits reset to the defaults.",
+    "rootOnly": "Only a root account can change build limits.",
+    "hit": {
+      "memory_limit": "The last build was killed for using more than {{value}} MB.",
+      "timeout": "The last build was stopped after {{value}} minutes."
+    },
+    "raiseMemory": "Raise memory to {{value}} MB",
+    "raiseTimeout": "Raise timeout to {{value}} minutes",
+    "raised": "Limit raised. Retry the deploy."
+  },
+  "guardrails": {
+    "title": "Safe limits for your servers",
+    "description": "Compares the limits in effect with what each build server can take next to its apps.",
+    "loadError": "Could not check the limits against your servers.",
+    "retry": "Try again",
+    "empty": "No build server has reported in yet.",
+    "freeMemory": "{{value}} MB free for builds",
+    "unknownSize": "This server has not reported its size, so its limits cannot be judged.",
+    "exhausted": "There is not enough free memory for one build here. Free some memory, or build on another server.",
+    "exhaustedLink": "Open servers",
+    "notEnforced": "This server cannot apply CPU and memory caps, so those two limits do nothing here.",
+    "capsUnknown": "It is not confirmed that this server applies CPU and memory caps.",
+    "fix": "Use safe limits",
+    "level": {
+      "safe": "Safe",
+      "custom": "Custom",
+      "danger": "Unsafe"
+    },
+    "col": {
+      "limit": "Limit",
+      "effective": "In effect",
+      "safe": "Safe",
+      "ceiling": "Ceiling",
+      "current": "Now",
+      "next": "New",
+      "server": "Set by server"
+    },
+    "field": {
+      "max_concurrent": "Builds at once",
+      "memory_mb": "Memory per build",
+      "cpu_millis": "CPU per build",
+      "timeout_seconds": "Timeout",
+      "max_wait_seconds": "Longest wait",
+      "pressure_shed": "Hold builds under pressure"
+    },
+    "value": {
+      "none": "No limit",
+      "unknown": "Unknown",
+      "noRoom": "No room",
+      "memory": "{{value}} MB",
+      "memoryTotal": "{{value}} MB for all builds",
+      "cores": "{{value}} cores",
+      "minutes": "{{value}} min"
+    },
+    "dialog": {
+      "title": "Use safe limits",
+      "description": "The limits apply to every server, so each one takes the lowest safe value. Builds that start after saving use them.",
+      "appsNote": "Apps with their own build limits keep them.",
+      "skippedUnknown": "Not counted, size unknown: {{servers}}",
+      "skippedExhausted": "Not counted, no room for a build: {{servers}}",
+      "notEnforced": "CPU and memory caps are not applied on: {{servers}}",
+      "cancel": "Cancel",
+      "save": "Save safe limits",
+      "saving": "Saving..."
+    }
+  }
+}

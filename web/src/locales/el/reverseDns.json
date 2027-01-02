@@ -1,0 +1,15 @@
+{
+  "title": "Reverse DNS",
+  "description": "Mail receivers often reject a server whose address has no reverse name.",
+  "host": "Mail host name",
+  "check": "Check",
+  "current": "Reverse name: {{name}}",
+  "none": "none",
+  "matches": "Matches",
+  "forwardMissing": "The host name does not point at {{ip}} yet.",
+  "set": "Set",
+  "confirmTitle": "Set reverse DNS?",
+  "confirm": "{{ip}} will answer with {{name}} at {{server}}.",
+  "manual": "Set this at the provider that owns the address.",
+  "noAddress": "No public address was found."
+}

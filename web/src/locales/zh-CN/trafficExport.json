@@ -1,16 +1,16 @@
 {
-  "title": "流量导出",
-  "description": "为每个已完成的请求发送一条记录到 PostHog、OpenTelemetry 采集器或你自己的端点。投递在请求路径之外排队进行,绝不会拖慢请求或使其失败。",
+  "title": "Traffic export",
+  "description": "Send one record per finished request to PostHog, an OpenTelemetry collector or your own endpoint. Delivery is queued off the request path and never slows or fails a request.",
   "card": {
-    "title": "导出目的地",
-    "description": "除非你为每个目的地单独选择开启,否则记录不包含访客身份。"
+    "title": "Export destinations",
+    "description": "Records carry no visitor identity unless you opt in per destination."
   },
-  "add": "添加目的地",
-  "loadError": "无法加载流量导出:{{message}}",
-  "notConfigured": "流量导出需要主密钥来存储目的地凭据。",
+  "add": "Add destination",
+  "loadError": "Could not load traffic export: {{message}}",
+  "notConfigured": "Traffic export needs a master key to store destination credentials.",
   "empty": {
-    "title": "没有导出目的地",
-    "description": "添加目的地,将请求记录流式传输到你的分析工具。"
+    "title": "No export destinations",
+    "description": "Add a destination to stream request records to your analytics tool."
   },
   "kinds": {
     "posthog": "PostHog",
@@ -18,94 +18,94 @@
     "webhook": "Webhook"
   },
   "state": {
-    "active": "活跃",
-    "idle": "未投递",
-    "disabled": "已暂停",
-    "invalid": "需要处理",
-    "failing": "失败中"
+    "active": "Active",
+    "idle": "Not delivering",
+    "disabled": "Paused",
+    "invalid": "Needs attention",
+    "failing": "Failing"
   },
   "errorKinds": {
-    "auth": "凭据被拒绝",
-    "rejected": "请求被拒绝",
-    "rate_limited": "已被限流",
-    "server": "目的地错误",
-    "blocked_target": "地址不被允许",
-    "timeout": "已超时",
-    "network": "无法访问",
-    "config": "设置无效",
-    "other": "投递失败"
+    "auth": "Credentials rejected",
+    "rejected": "Request rejected",
+    "rate_limited": "Rate limited",
+    "server": "Destination error",
+    "blocked_target": "Address not allowed",
+    "timeout": "Timed out",
+    "network": "Unreachable",
+    "config": "Invalid settings",
+    "other": "Delivery failed"
   },
   "row": {
-    "lastSuccess": "上次投递 {{when}}",
-    "never": "尚未投递",
-    "queued": "{{count}} 条排队中",
-    "dropped": "{{count}} 条已丢弃",
-    "failed": "{{count}} 条失败",
-    "identity": "已开启身份字段",
-    "noIdentity": "无访客身份",
-    "target": "发送到 {{host}}",
-    "enabled": "已启用",
-    "test": "发送测试",
-    "testing": "正在发送",
-    "testOk": "{{name}} 已接受测试记录",
-    "testFailed": "{{name}} 未接受测试记录:{{reason}}",
-    "edit": "编辑",
-    "remove": "移除"
+    "lastSuccess": "Last delivery {{when}}",
+    "never": "No delivery yet",
+    "queued": "{{count}} queued",
+    "dropped": "{{count}} dropped",
+    "failed": "{{count}} failed",
+    "identity": "Identity fields on",
+    "noIdentity": "No visitor identity",
+    "target": "Sends to {{host}}",
+    "enabled": "Enabled",
+    "test": "Send test",
+    "testing": "Sending",
+    "testOk": "{{name}} accepted the test record",
+    "testFailed": "{{name}} did not accept the test record: {{reason}}",
+    "edit": "Edit",
+    "remove": "Remove"
   },
   "remove": {
-    "title": "移除 {{name}}?",
-    "description": "其已存储的凭据将被删除,排队中的记录将被丢弃。",
-    "confirm": "移除目的地"
+    "title": "Remove {{name}}?",
+    "description": "Its stored credentials are deleted and queued records are discarded.",
+    "confirm": "Remove destination"
   },
   "sheet": {
-    "addTitle": "添加导出目的地",
-    "editTitle": "编辑 {{name}}",
-    "description": "凭据加密存储,之后不会再显示。",
-    "name": "名称",
-    "namePlaceholder": "产品分析",
-    "kind": "目的地类型",
-    "host": "PostHog 区域或 URL",
-    "hostPlaceholder": "us、eu 或 https://posthog.example.com",
-    "token": "项目令牌",
-    "tokenStored": "已存储令牌。留空则保留。",
-    "url": "端点 URL",
+    "addTitle": "Add export destination",
+    "editTitle": "Edit {{name}}",
+    "description": "Credentials are stored encrypted and never shown again.",
+    "name": "Name",
+    "namePlaceholder": "Product analytics",
+    "kind": "Destination type",
+    "host": "PostHog region or URL",
+    "hostPlaceholder": "us, eu or https://posthog.example.com",
+    "token": "Project token",
+    "tokenStored": "A token is stored. Leave blank to keep it.",
+    "url": "Endpoint URL",
     "urlPlaceholder": "https://collector.example.com",
-    "urlStored": "已存储 URL。留空则保留。",
-    "authHeader": "Authorization 请求头的值",
-    "authHeaderHint": "可选,例如 Bearer 加一个令牌。留空则保留已存储的值。",
-    "fieldsTitle": "可选字段",
-    "fieldsHint": "每条记录已包含方法、路径、状态、耗时和请求 ID。除非你勾选,否则下面的内容都不会发送。",
-    "ipTruncate": "截断客户端 IP",
-    "ipTruncateHint": "将 IPv4 地址的最后一个八位组或 IPv6 地址的最后 80 位置零。",
-    "sample": "导出的追踪比例",
-    "sampleHint": "0 到 1 之间的数字。1 表示导出每个请求。",
-    "enabled": "投递到此目的地",
-    "save": "保存目的地",
-    "saving": "正在保存",
-    "cancel": "取消",
-    "saveFailed": "无法保存:{{message}}"
+    "urlStored": "A URL is stored. Leave blank to keep it.",
+    "authHeader": "Authorization header value",
+    "authHeaderHint": "Optional, for example Bearer followed by a token. Leave blank to keep the stored value.",
+    "fieldsTitle": "Optional fields",
+    "fieldsHint": "Every record already has the method, path, status, timings and request id. Nothing below is sent unless you tick it.",
+    "ipTruncate": "Truncate client IP",
+    "ipTruncateHint": "Zero the last octet of an IPv4 address or the last 80 bits of an IPv6 address.",
+    "sample": "Share of traces exported",
+    "sampleHint": "A number from 0 to 1. 1 exports every request.",
+    "enabled": "Deliver to this destination",
+    "save": "Save destination",
+    "saving": "Saving",
+    "cancel": "Cancel",
+    "saveFailed": "Could not save: {{message}}"
   },
   "fields": {
     "referrer_host": {
-      "label": "来源主机",
-      "hint": "请求来自的站点,仅主机名。"
+      "label": "Referrer host",
+      "hint": "The site the request came from, host only."
     },
     "client_ip": {
-      "label": "客户端 IP 地址",
-      "hint": "在许多地区属于个人数据。"
+      "label": "Client IP address",
+      "hint": "Personal data in many places."
     },
     "user_agent": {
       "label": "User agent",
-      "hint": "浏览器和设备字符串。"
+      "hint": "Browser and device string."
     },
     "visitor_id": {
-      "label": "匿名访客 ID",
-      "hint": "由 IP 和 user agent 生成、每日轮换的哈希。仍然算作标识符。"
+      "label": "Anonymous visitor id",
+      "hint": "A daily-rotating hash of IP and user agent. Still counts as an identifier."
     }
   },
   "disclaimer": {
-    "title": "此目的地将接收访客身份信息",
-    "body": "客户端 IP、user agent 或访客 ID 可以识别个人。只有在你的隐私声明涵盖向该目的地共享这些数据且你有合法依据时才启用。Cookie、认证头、查询字符串和请求体永远不会被导出。"
+    "title": "This destination will receive visitor identity",
+    "body": "Client IP, user agent or visitor id can identify a person. Only enable them if your privacy notice covers sharing this data with the destination and you have a lawful basis. Cookies, auth headers, query strings and request bodies are never exported."
   },
-  "privacy": "默认情况下不导出客户端 IP、user agent 或访客 ID。Cookie、认证头、查询字符串和请求体永远不会被导出。"
+  "privacy": "By default no client IP, user agent or visitor id is exported. Cookies, auth headers, query strings and request bodies are never exported."
 }

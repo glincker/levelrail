@@ -1,79 +1,79 @@
 {
-  "service": "Servicio",
-  "title": "Opciones de ejecucion de {{service}}",
-  "description": "Opciones de contenedor que este servicio puede definir. Todo lo demas, como capacidades extra o dispositivos, queda fuera de alcance.",
+  "service": "Service",
+  "title": "Runtime options for {{service}}",
+  "description": "Container options this service may set. Everything else, such as extra capabilities or devices, stays out of reach.",
   "tmpfs": {
-    "label": "Montajes tmpfs",
-    "hint": "Uno por linea, /ruta:size=64m. Hasta {{max}}."
+    "label": "Tmpfs mounts",
+    "hint": "One per line, /path:size=64m. Up to {{max}}."
   },
   "ulimits": {
     "label": "Ulimits",
-    "hint": "Uno por linea, nombre=soft:hard. Hasta {{max}} de {{names}}."
+    "hint": "One per line, name=soft:hard. Up to {{max}} of {{names}}."
   },
   "extraHosts": {
-    "label": "Hosts extra",
-    "hint": "Uno por linea, host:ip. Hasta {{max}}."
+    "label": "Extra hosts",
+    "hint": "One per line, hostname:ip. Up to {{max}}."
   },
   "dns": {
-    "label": "Servidores DNS",
-    "hint": "Una IP por linea. Hasta {{max}}."
+    "label": "DNS servers",
+    "hint": "One IP per line. Up to {{max}}."
   },
   "sysctls": {
     "label": "Sysctls",
-    "hint": "Uno por linea, clave=valor. Permitidos: {{names}}."
+    "hint": "One per line, key=value. Allowed: {{names}}."
   },
   "stopTimeout": {
-    "label": "Tiempo de parada (s)",
-    "hint": "Hasta {{max}}."
+    "label": "Stop timeout (s)",
+    "hint": "Up to {{max}}."
   },
   "pids": {
-    "label": "Limite de procesos",
-    "hint": "Hasta {{max}}."
+    "label": "Process limit",
+    "hint": "Up to {{max}}."
   },
   "init": {
-    "label": "Proceso init",
-    "hint": "Ejecuta un init minimo como PID 1."
-  },
-  "badUlimit": "Usa nombre=soft o nombre=soft:hard en cada linea.",
-  "badSysctl": "Usa clave=valor en cada linea.",
-  "save": "Guardar",
-  "saving": "Guardando",
-  "saved": "Opciones de ejecucion guardadas",
-  "recreates": "Al guardar se vuelve a crear el contenedor.",
-  "readOnly": "Necesitas la capacidad de escritura sensible para cambiar las opciones de ejecucion.",
-  "overlap": {
-    "label": "Durante un redespliegue",
-    "default": "Seguir el valor de la instancia",
-    "stop": "Detener primero el contenedor antiguo (seguro para bases de datos, breve interrupción)",
-    "keep": "Mantener el antiguo en marcha hasta que el nuevo esté listo (sin interrupción)",
-    "instanceDefault": "valor de la instancia: {{value}}",
-    "stopShort": "detener primero",
-    "keepShort": "mantener en marcha",
-    "hint": "Se aplica desde el próximo despliegue. Solo importa con una sola copia y un volumen con escritura.",
-    "warning": "Solo para apps que pueden compartir sus datos. Nunca para una base de datos o un broker de mensajes: dos copias escribiendo en un volumen pueden dañarlo."
-  },
-  "cpuShares": {
-    "hint": "Peso relativo, de 2 a 1024.",
-    "label": "Cuotas de CPU"
-  },
-  "localOnly": "La señal de parada, TTY, los registros, la reserva de memoria y las cuotas de CPU solo se aplican en el servidor del plano de control.",
-  "logging": {
-    "defaultDriver": "Controlador predeterminado",
-    "hint": "Rotación del controlador de registros.",
-    "label": "Registros del contenedor",
-    "maxFiles": "Máx. de archivos",
-    "maxSize": "Tamaño máx."
-  },
-  "memory": {
-    "hint": "Un mínimo flexible, como 128m.",
-    "label": "Reserva de memoria"
+    "label": "Init process",
+    "hint": "Run a minimal init as PID 1."
   },
   "stopSignal": {
-    "hint": "Por ejemplo SIGINT. Vacío usa el valor de la imagen.",
-    "label": "Señal de parada"
+    "label": "Stop signal",
+    "hint": "Such as SIGINT. Empty uses the image default."
+  },
+  "memory": {
+    "label": "Memory reservation",
+    "hint": "A soft minimum such as 128m."
+  },
+  "cpuShares": {
+    "label": "CPU shares",
+    "hint": "Relative weight, 2 to 1024."
+  },
+  "logging": {
+    "label": "Container logs",
+    "hint": "Rotation for the log driver.",
+    "defaultDriver": "Default driver",
+    "maxSize": "Max size",
+    "maxFiles": "Max files"
   },
   "tty": {
-    "label": "Asignar un terminal (TTY)"
+    "label": "Allocate a terminal (TTY)"
   },
-  "notApplied": "Esta app se ejecuta en otro servidor, que todavía no recibe estas opciones: {{keys}}."
+  "localOnly": "Stop signal, TTY, logs, memory reservation and CPU shares apply on the control plane server only.",
+  "badUlimit": "Use name=soft or name=soft:hard on each line.",
+  "badSysctl": "Use key=value on each line.",
+  "save": "Save",
+  "saving": "Saving",
+  "saved": "Runtime options saved",
+  "recreates": "Saving recreates the container.",
+  "readOnly": "You need the sensitive write ability to change runtime options.",
+  "overlap": {
+    "label": "During a redeploy",
+    "default": "Follow the instance default",
+    "stop": "Stop the old container first (safe for databases, short gap)",
+    "keep": "Keep the old one running until the new one is ready (no gap)",
+    "instanceDefault": "instance default: {{value}}",
+    "stopShort": "stop first",
+    "keepShort": "keep running",
+    "hint": "Applies from the next deploy. It only matters for a single copy with a writable volume.",
+    "warning": "Only for apps that can share their data. Never use this for a database or message broker: two copies writing to one volume can corrupt it."
+  },
+  "notApplied": "This app runs on another server, which does not receive these options yet: {{keys}}."
 }

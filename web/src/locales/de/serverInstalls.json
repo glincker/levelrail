@@ -1,27 +1,27 @@
 {
-  "cardTitle_one": "{{count}} SSH-Installation",
-  "cardTitle_other": "{{count}} SSH-Installationen",
-  "cardDescription": "Server, die über SSH eingerichtet werden, und fehlgeschlagene Installationen.",
+  "cardDescription": "Servers being set up over SSH, and installs that failed.",
   "status": {
-    "connecting": "Verbindung wird aufgebaut",
-    "detecting": "Server wird geprüft",
-    "installing": "Wird installiert",
-    "enrolling": "Wartet auf Beitritt",
-    "failed": "Fehlgeschlagen"
+    "connecting": "Connecting",
+    "detecting": "Checking the server",
+    "installing": "Installing",
+    "enrolling": "Waiting to join",
+    "failed": "Failed"
   },
-  "reason": "Grund: {{reason}}",
-  "log": "Installationsprotokoll",
-  "tryAgain": "Erneut versuchen",
-  "dismiss": "Ausblenden",
-  "remove": "Entfernen",
-  "loadError": "SSH-Installationen konnten nicht geladen werden: {{message}}",
+  "reason": "Reason: {{reason}}",
+  "log": "Install log",
+  "tryAgain": "Try again",
+  "dismiss": "Dismiss",
+  "remove": "Remove",
+  "loadError": "Could not load SSH installs: {{message}}",
   "hostKey": {
-    "title": "Der Host-Schlüssel des Servers hat sich geändert",
-    "body": "Der Server hat einen anderen Schlüssel angeboten als den gespeicherten. Prüfe den neuen Fingerabdruck auf dem Server, bevor du ihn akzeptierst.",
-    "pinned": "Gespeichert",
-    "offered": "Angeboten",
-    "confirm": "Ich habe den neuen Fingerabdruck geprüft",
-    "accept": "Neuen Schlüssel akzeptieren",
-    "stepUp": "Bestätige deine Identität, um den neuen Host-Schlüssel zu akzeptieren."
-  }
+    "title": "The server host key changed",
+    "body": "The server offered a different key than the one saved. Check the new fingerprint on the server before you accept it.",
+    "pinned": "Saved",
+    "offered": "Offered",
+    "confirm": "I verified the new fingerprint",
+    "accept": "Accept new key",
+    "stepUp": "Confirm your identity to accept the new host key."
+  },
+  "cardTitle_one": "{{count}} SSH install",
+  "cardTitle_other": "{{count}} SSH installs"
 }

@@ -1,231 +1,231 @@
 {
   "top": {
-    "title": "リソース消費の上位",
+    "title": "Top resource consumers",
     "cpu": "CPU",
-    "memory": "メモリ",
-    "network": "ネットワーク",
-    "disk": "ディスク",
-    "inOut": "受信 {{rx}} / 送信 {{tx}}",
-    "readWritten": "読み取り {{read}} / 書き込み {{written}}",
-    "database": "データベース"
+    "memory": "Memory",
+    "network": "Network",
+    "disk": "Disk",
+    "inOut": "{{rx}} in / {{tx}} out",
+    "readWritten": "{{read}} read / {{written}} written",
+    "database": "Database"
   },
   "stage": {
-    "title": "クイックナビゲーション",
-    "description": "いつでも L を長押しすると表示されます。移動先を選ぶか、矢印キーで移動します。Escape で閉じます。",
-    "goTo": "移動",
-    "goToLabel": "{{label}} へ移動",
-    "close": "閉じる"
+    "title": "Quick navigation",
+    "description": "Hold L any time to summon this. Pick a destination, or move between them with the arrow keys. Press Escape to close.",
+    "goTo": "Go to",
+    "goToLabel": "Go to {{label}}",
+    "close": "Close"
   },
   "gitRepo": {
-    "selected": "選択中:"
+    "selected": "Selected:"
   },
   "integration": {
-    "attach": "連携を追加",
-    "attachTitle": "連携を追加する",
-    "fillHint": "この連携に必要な項目を入力してください。値は暗号化して保存され、二度と表示されません。",
-    "pickHint": "ツールを選び、そのキーを貼り付けます。次回のデプロイで環境変数としてアプリに渡されます。",
-    "back": "戻る",
-    "optional": " (任意)",
-    "defaultsTo": "空欄の場合は {{value}} が使われます。",
-    "docs": "{{name}} の設定ドキュメント",
-    "attaching": "追加中...",
-    "submit": "追加",
-    "search": "連携を検索",
-    "searchPlaceholder": "連携を検索...",
-    "allAttached": "利用可能な連携はすべて追加済みです。",
-    "noMatch": "「{{search}}」に一致する連携はありません。",
-    "required": "{{name}} は必須です",
-    "attachedTitle": "連携を追加しました。",
-    "attachedDescription": "{{name}} の環境変数は {{app}} の次回デプロイで注入されます。",
-    "failed": "連携を追加できませんでした。"
+    "attach": "Attach integration",
+    "attachTitle": "Attach an integration",
+    "fillHint": "Fill in the field(s) this integration needs. Values are stored encrypted and never shown again.",
+    "pickHint": "Pick a tool, then paste its keys. They reach the app as env vars at its next deploy.",
+    "back": "Back",
+    "optional": " (optional)",
+    "defaultsTo": "Defaults to {{value}} if left blank.",
+    "docs": "{{name}} setup docs",
+    "attaching": "Attaching...",
+    "submit": "Attach",
+    "search": "Search integrations",
+    "searchPlaceholder": "Search integrations...",
+    "allAttached": "Every available integration is already attached.",
+    "noMatch": "No integrations match \"{{search}}\".",
+    "required": "{{name}} is required",
+    "attachedTitle": "Integration attached.",
+    "attachedDescription": "{{name}}'s env vars will be injected at {{app}}'s next deploy.",
+    "failed": "Could not attach integration."
   },
   "secret": {
-    "notConfigured": "このサーバーではシークレットが設定されていません",
-    "notConfiguredBody": "コントロールプレーンが APP_MASTER_KEY なしで起動されたため、シークレットを暗号化して保存できません。APP_MASTER_KEY を設定して再起動してください。",
-    "set": "設定: {{age}}",
-    "needsRotation": "ローテーションが必要",
-    "key": "キー",
-    "value": "値",
-    "valuePlaceholder": "シークレット値",
-    "hide": "値を隠す",
-    "show": "値を表示"
+    "notConfigured": "Secrets are not configured on this server",
+    "notConfiguredBody": "The control plane was started without APP_MASTER_KEY set, so it cannot encrypt or store secret values. Set APP_MASTER_KEY and restart the control plane to enable this.",
+    "set": "Set {{age}}",
+    "needsRotation": "Needs rotation",
+    "key": "Key",
+    "value": "Value",
+    "valuePlaceholder": "secret value",
+    "hide": "Hide value",
+    "show": "Show value"
   },
   "chat": {
-    "history": "履歴",
-    "noSessions": "過去のセッションはまだありません。",
-    "current": "現在のセッション",
-    "resume": "セッションを再開",
-    "delete": "このセッションを削除",
-    "newChat": "新しいチャット",
-    "emptyTitle": "プラットフォームについて質問する",
-    "emptyDescription": "ログ、メトリクス、デプロイ履歴、クラッシュループの診断は自動で読み取ります。状態を変更する操作 (デプロイ、ロールバック、再起動) は必ず承認を待ちます。",
-    "deleteTitle": "このチャットを削除しますか?",
-    "deleteBody": "会話全体が削除されます。元に戻せません。"
+    "history": "History",
+    "noSessions": "No previous sessions yet.",
+    "current": "Current session",
+    "resume": "Resume session",
+    "delete": "Delete this session",
+    "newChat": "New chat",
+    "emptyTitle": "Ask about your platform",
+    "emptyDescription": "Logs, metrics, deploy history, and crashloop diagnosis are read automatically. Anything that changes state (deploy, rollback, restart) always waits for your approval first.",
+    "deleteTitle": "Delete this chat?",
+    "deleteBody": "The whole conversation is removed. This cannot be undone."
   },
   "env": {
-    "notFound": "プロジェクト「{{name}}」に環境が見つかりません。",
-    "backTo": "{{name}} に戻る",
-    "compare": "比較",
-    "others": "他の環境",
-    "backToProjects": "プロジェクト一覧に戻る"
+    "notFound": "Environment not found in project “{{name}}”.",
+    "backTo": "Back to {{name}}",
+    "compare": "Compare",
+    "others": "Other environments",
+    "backToProjects": "Back to projects"
   },
   "api": {
-    "noDescription": "このルートの説明はまだ生成されていません。",
-    "requestBody": "リクエストボディ (JSON)",
-    "exampleResponse": "レスポンス例",
-    "sending": "送信中…",
-    "tryIt": "試す",
-    "mutating": "これはシミュレーションではなく、このインスタンスに実際の {{method}} リクエストを送ります。",
-    "networkError": "ネットワークエラー"
+    "noDescription": "No description generated for this route yet.",
+    "requestBody": "Request body (JSON)",
+    "exampleResponse": "Example response",
+    "sending": "Sending…",
+    "tryIt": "Try it",
+    "mutating": "This sends a real {{method}} request to this instance, not a simulation.",
+    "networkError": "network error"
   },
   "meshKey": {
-    "rotate": "キーをローテーション",
-    "title": "「{{name}}」の WireGuard キーをローテーションしますか？",
-    "subtitle": "新しい鍵ペアを生成し、直ちにこのノードのメッシュ ID にします。他のノードは次の調整処理で新しい公開鍵を取得するため、全体に反映されるまで短い再接続が起きることがあります。下の状態で確認を待ってください。",
-    "cancel": "キャンセル",
-    "rotating": "ローテーション中...",
-    "done": "「{{name}}」のキーをローテーションしました。",
-    "waiting": "各ノードが新しいキーを確認するのを待っています。"
+    "rotate": "Rotate key",
+    "title": "Rotate WireGuard key for “{{name}}”?",
+    "subtitle": "Generates a fresh keypair and makes it this node's live mesh identity immediately. Every other node picks up the new public key on its next reconcile pass, not instantly, so this node may see a brief mesh reconnect blip until the whole fleet catches up. Watch the rotation status below to see when it's confirmed.",
+    "cancel": "Cancel",
+    "rotating": "Rotating...",
+    "done": "Key rotated for \"{{name}}\".",
+    "waiting": "Waiting for the fleet to confirm the new key."
   },
   "tiles": {
     "cpu": "CPU",
-    "memory": "メモリ",
-    "about": "{{label}} について",
-    "trend": "{{label}} の推移",
-    "usage": "{{label}} 使用率",
-    "na": "なし",
-    "cpuLimit": "上限 {{cores}} CPU 中",
-    "noCpuLimit": "CPU 上限なし",
-    "memLimit": "{{limit}} 中",
-    "noMemLimit": "メモリ上限なし",
-    "cpuInfo": "直近 15 分間のコンテナの CPU 使用量です。",
-    "memInfo": "コンテナの使用メモリです。上限がある場合はそれと比較します。"
+    "memory": "Memory",
+    "about": "About {{label}}",
+    "trend": "{{label}} trend",
+    "usage": "{{label}} usage",
+    "na": "n/a",
+    "cpuLimit": "of {{cores}} CPU limit",
+    "noCpuLimit": "no CPU limit set",
+    "memLimit": "of {{limit}}",
+    "noMemLimit": "no memory limit set",
+    "cpuInfo": "Container CPU use over the last 15 minutes.",
+    "memInfo": "Container memory in use, against the configured limit when one is set."
   },
   "image": {
-    "copyLabel": "固定されたイメージ参照をコピー",
-    "noDigest": "コピーできる検証済みダイジェストがありません",
-    "copied": "コピーしました",
-    "copy": "コピー",
-    "tagOnly": "タグのみです。このデプロイではレジストリのダイジェストは検証されていません。",
-    "mismatch": "実行中のコンテナはこのイメージと一致しません。"
+    "copyLabel": "Copy pinned image reference",
+    "noDigest": "No verified digest to copy",
+    "copied": "Copied",
+    "copy": "Copy",
+    "tagOnly": "Tag only. The registry digest was not verified for this deploy.",
+    "mismatch": "The running container does not match this image."
   },
   "preflight": {
-    "checking": "確認中...",
-    "title": "事前チェック",
-    "run": "事前チェックを実行",
-    "beforeCreate": "作成前に確認"
+    "checking": "Checking...",
+    "title": "Preflight",
+    "run": "Run preflight",
+    "beforeCreate": "Check before creating"
   },
   "move": {
-    "plan": "プラン",
-    "downtime": "ダウンタイム",
-    "duration": "ダウンタイムはすべてのボリュームのコピーが終わるまで続くため、サイズが大きいほど長くなります。元のボリュームは削除されません。",
-    "noRollback": "自動のヘルスチェックやロールバックはありません。ステップが失敗するとアプリは停止したままになり、失敗したステップがここに表示されます。安全に再試行できます。"
+    "plan": "Plan",
+    "downtime": "Downtime",
+    "duration": "Downtime lasts until every volume has copied, so it grows with volume size. Source volumes are never deleted.",
+    "noRollback": "There is no automatic health gate or rollback: if a step fails the app stays stopped, the failing step is shown here, and you can retry the move safely."
   },
   "githubApp": {
-    "installedTitle": "GitHub App をインストールしました。",
-    "installedDescription": "リポジトリを選択できるようになりました。"
+    "installedTitle": "GitHub App installed.",
+    "installedDescription": "Repositories are now available to pick from."
   },
   "wizard": {
-    "continue": "続行",
-    "skip": "このステップをスキップ"
+    "continue": "Continue",
+    "skip": "Skip this step"
   },
   "confirm": {
-    "keep": "このままにする"
+    "keep": "Keep as is"
   },
   "role": {
-    "label": "ロール",
-    "custom": "カスタム",
-    "customDescription": "定義済みロールに一致しない、個別に選んだ権限セットです。"
+    "label": "Role",
+    "custom": "Custom",
+    "customDescription": "A hand-picked ability set that does not match a curated role."
   },
   "protected": {
-    "notice": "「{{name}}」は保護された環境です。続行することを確認してください。",
-    "ack": "理解したうえで続行します。"
+    "notice": "“{{name}}” is a protected environment. Confirm you mean to proceed.",
+    "ack": "I understand and want to proceed."
   },
   "probe": {
-    "title": "Readiness プローブの試行",
-    "attempt": "試行 #{{number}}",
-    "ok": "成功",
-    "okWithCode": "成功 ({{code}})",
-    "failed": "失敗",
+    "title": "Readiness probe attempts",
+    "attempt": "Attempt #{{number}}",
+    "ok": "ok",
+    "okWithCode": "ok ({{code}})",
+    "failed": "failed",
     "badgeOk": "OK",
-    "badgeFail": "失敗"
+    "badgeFail": "FAIL"
   },
   "more": {
-    "abilities": "権限",
-    "filterByAgent": "エージェントで絞り込む",
-    "createRule": "ルールを作成",
+    "abilities": "Abilities",
+    "filterByAgent": "Filter by agent",
+    "createRule": "Create rule",
     "git": {
-      "created": "アプリ「{{name}}」を作成し、ビルドを開始しました。",
-      "watching": "ビルドログを表示しています。",
-      "source": "ソース",
-      "name": "名前",
-      "namePlaceholder": "例: marketing-site",
-      "build": "ビルド",
-      "creating": "作成しています...",
-      "connecting": "接続しています...",
-      "building": "ビルドしています...",
-      "retry": "ビルドを再試行",
-      "submit": "ビルドしてデプロイ"
+      "created": "App \"{{name}}\" created, build triggered.",
+      "watching": "Watching the build log now.",
+      "source": "Source",
+      "name": "Name",
+      "namePlaceholder": "e.g. marketing-site",
+      "build": "Build",
+      "creating": "Creating...",
+      "connecting": "Connecting...",
+      "building": "Building...",
+      "retry": "Retry build",
+      "submit": "Build and deploy"
     },
     "create": {
       "docker-image": {
-        "label": "Docker イメージ",
-        "description": "イメージはビルド済みで、Docker が取得できる場所にプッシュしてあります。"
+        "label": "Docker image",
+        "description": "You've already built an image and pushed it somewhere Docker can pull it from."
       },
       "dockerfile-git": {
-        "label": "Git からデプロイ",
-        "description": "リポジトリを指定すると、ビルドとデプロイを行います。"
+        "label": "Deploy from git",
+        "description": "Point us at your repository, we'll build and deploy it for you."
       },
       "docker-compose": {
         "label": "Docker Compose",
-        "description": "compose.yaml を貼り付けるかアップロードして、定義されたすべてのサービスを一度にデプロイします。"
+        "description": "Paste or upload a compose.yaml and deploy every service it defines at once."
       },
       "browse-templates": {
-        "label": "テンプレートを参照",
-        "description": "n8n、Gitea、MinIO など、すぐにデプロイできる厳選サービスから選びます。"
+        "label": "Browse templates",
+        "description": "Pick from a curated catalog of ready-to-deploy services like n8n, Gitea, and MinIO."
       }
     },
-    "noResources": "「{{search}}」に一致するリソースはありません。",
-    "frequency": "頻度",
-    "cronHelp": "標準の 5 フィールド cron: 分 時 日 月 曜日。",
+    "noResources": "No resources match “{{search}}”.",
+    "frequency": "Frequency",
+    "cronHelp": "Standard 5-field cron: minute hour day-of-month month day-of-week.",
     "chart": {
-      "memory_usage_bytes": "使用量",
-      "memory_limit_bytes": "上限",
-      "network_rx_bytes": "受信",
-      "network_tx_bytes": "送信",
-      "disk_read_bytes": "読み取り",
-      "disk_write_bytes": "書き込み"
+      "memory_usage_bytes": "Usage",
+      "memory_limit_bytes": "Limit",
+      "network_rx_bytes": "Received",
+      "network_tx_bytes": "Sent",
+      "disk_read_bytes": "Read",
+      "disk_write_bytes": "Write"
     },
-    "detecting": "検出しています...",
-    "detected": "検出: {{name}}",
-    "role": "ロール",
+    "detecting": "Detecting...",
+    "detected": "Detected: {{name}}",
+    "role": "Role",
     "run": {
-      "status": "状態",
-      "run": "実行",
-      "trigger": "トリガー",
+      "status": "Status",
+      "run": "Run",
+      "trigger": "Trigger",
       "ref": "Ref",
-      "started": "開始",
-      "duration": "所要時間"
+      "started": "Started",
+      "duration": "Duration"
     },
-    "view": "表示",
-    "restores": "復元",
-    "trial": "試用",
-    "p95": "p95 レイテンシ",
-    "errorRate": "5xx エラー率",
-    "never": "なし",
-    "currentProduction": "現在の本番リリース",
-    "currentRelease": "(現在のリリース)",
-    "formFieldsFailed": "フォームの項目を読み込めませんでした。ページを再読み込みして、もう一度お試しください。",
-    "thisControlPlane": "このコントロールプレーン (ローカル)",
-    "noPublicUrl": "公開 URL はまだありません。",
-    "addDomain": "ドメインを追加",
-    "urlCopied": "URL をコピーしました",
-    "copyUrl": "URL をコピー",
-    "watchLive": "ライブで見る",
-    "allApps": "すべてのアプリ",
-    "requestRate": "リクエスト数 (直近 1 時間)",
-    "noApps": "アプリはまだありません",
-    "repository": "リポジトリ",
-    "breadcrumb": "パンくずリスト"
+    "view": "View",
+    "restores": "Restores",
+    "trial": "Trial",
+    "p95": "p95 latency",
+    "errorRate": "5xx error rate",
+    "never": "Never",
+    "currentProduction": "Current production release",
+    "currentRelease": "(current release)",
+    "formFieldsFailed": "The form fields could not be loaded. Reload the page and try again.",
+    "thisControlPlane": "This control plane (local)",
+    "noPublicUrl": "No public URL yet.",
+    "addDomain": "Add a domain",
+    "urlCopied": "URL copied",
+    "copyUrl": "Copy URL",
+    "watchLive": "Watch live",
+    "allApps": "All apps",
+    "requestRate": "Request rate, last hour",
+    "noApps": "No apps yet",
+    "repository": "Repository",
+    "breadcrumb": "Breadcrumb"
   }
 }

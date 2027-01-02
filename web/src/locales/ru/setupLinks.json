@@ -1,8 +1,8 @@
 {
-  "addBackupTarget": "Добавить хранилище резервных копий",
-  "addStorage": "Добавить хранилище",
-  "addServer": "Добавить сервер",
-  "createDatabase": "Создать базу данных",
-  "addDomain": "Добавить домен",
-  "addEnvironment": "Добавить окружение"
+  "addBackupTarget": "Add a backup target",
+  "addStorage": "Add storage",
+  "addServer": "Add a server",
+  "createDatabase": "Create a database",
+  "addDomain": "Add a domain",
+  "addEnvironment": "Add an environment"
 }

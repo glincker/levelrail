@@ -1,0 +1,170 @@
+{
+  "logArchiveStop": {
+    "title": "Stop archiving logs for {{scope}}?",
+    "titleAll": "Stop archiving logs for all apps?",
+    "body": "New logs are no longer copied to the destination, and archiving stops until you start it again. Objects already archived are not deleted.",
+    "confirm": "Stop archiving"
+  },
+  "title": "Storage",
+  "subtitle": "What Docker keeps on disk for your apps, and what is safe to free.",
+  "node": {
+    "label": "Node",
+    "local": "This server",
+    "partial": "Only images are sized for this node so far.",
+    "unsupportedTitle": "This node is not supported yet",
+    "unsupported": "Levelrail cannot read storage from this node yet. Nothing here is changed.",
+    "retry": "Check again"
+  },
+  "engine": {
+    "title": "Engine and signatures"
+  },
+  "verdict": {
+    "space": "{{free}} free of {{total}}.",
+    "health": {
+      "healthy": "Healthy",
+      "low": "Low on space",
+      "critical": "Critical"
+    },
+    "safe": "{{size}} can be removed safely.",
+    "nothingSafe": "Nothing needs removing.",
+    "forecast_other": "Full in about {{count}} days at the current rate.",
+    "forecastRange_other": "Full in {{soonest}} to {{count}} days at the current rate.",
+    "forecastAtLeast_other": "Full in {{count}} days or later at the current rate."
+  },
+  "disk": {
+    "label": "Disk usage",
+    "legend": "Filter by category",
+    "unmeasured": "Not measured",
+    "segmentLabel": "{{name}}, {{size}}",
+    "filterLabel": "Filter: {{name}}",
+    "categories": {
+      "appData": "App data",
+      "images": "Images",
+      "buildCache": "Build cache",
+      "containersLogs": "Containers and logs",
+      "other": "Other",
+      "free": "Free"
+    },
+    "meaning": {
+      "appData": "Volumes and databases that belong to your apps. Never removed automatically.",
+      "images": "Docker images for your deploys. Old and unused ones can go.",
+      "buildCache": "Layers kept to make builds faster. Safe to clear, the next build just runs slower.",
+      "containersLogs": "Stopped containers and their log files.",
+      "other": "Everything else on the disk, outside Levelrail."
+    },
+    "tip": {
+      "sizeShare": "{{size}}, {{share}} of the disk",
+      "reclaimable": "{{size}} can be removed safely",
+      "nothingToFree": "Nothing to remove"
+    }
+  },
+  "places": {
+    "title": "Storage places",
+    "manage": "Manage",
+    "add": "Add storage",
+    "empty": "No storage added yet. Add a bucket for backups and log archives.",
+    "overQuota": "Over quota",
+    "more": "{{count}} more"
+  },
+  "actions": {
+    "terminal": "Run in a terminal",
+    "review": "Review cleanup"
+  },
+  "errors": {
+    "status": "Disk usage could not be read right now."
+  },
+  "volumeUsage": {
+    "filter": "Filter volumes",
+    "noMatch": "No volumes match.",
+    "sortLabel": "Sort volumes",
+    "sort": {
+      "fullest": "Fullest",
+      "largest": "Largest",
+      "name": "Name"
+    },
+    "title": "App volumes",
+    "barLabel": "How full {{name}} is",
+    "isFull": "Full",
+    "overAlert": "Above the alert level",
+    "withinAlert": "Within limit",
+    "grow": "Grow",
+    "growLabel": "Check growth room for {{name}}",
+    "backups": "Backups",
+    "backupsLabel": "Backups of {{name}}",
+    "clean": "Clean",
+    "cleanLabel": "Clean up files in {{name}}",
+    "unmeasured": "Not measured yet",
+    "stale": "Last reading is out of date",
+    "ofBudget": "{{percent}}% of budget",
+    "ofDisk": "{{percent}}% of disk",
+    "growth": "+{{size}} per day",
+    "full_other": "Full in about {{count}} days"
+  },
+  "unusedImages": {
+    "title": "Unused images",
+    "description": "Images no app, rollback or running container needs.",
+    "preview": "Preview",
+    "checking": "Checking",
+    "none": "No unused images to remove.",
+    "frees": "Images to remove: {{count}}. Frees {{size}}.",
+    "freesUpTo": "Images to remove: {{count}}. Frees up to {{size}}.",
+    "skipped": "Kept by a protected tag rule",
+    "remove": "Remove unused images",
+    "removing": "Removing",
+    "confirmTitle": "Remove {{count}} unused images?",
+    "consequence": "The listed images are deleted from this server and must be pulled or built again.",
+    "removed": "Images removed: {{count}}. Freed {{size}}."
+  },
+  "archiveObjects": {
+    "title": "Archived objects",
+    "empty": "Nothing archived yet. Objects appear here after the first run.",
+    "download": "Download",
+    "loadMore": "Load more",
+    "from": "From (local time)",
+    "to": "To (local time)",
+    "grep": "Containing (optional)",
+    "range": "Download range",
+    "running": "Downloading",
+    "badRange": "The start must be before the end.",
+    "noLines": "No archived lines in this range.",
+    "saved": "Lines saved: {{count}}",
+    "tooLarge": "This range is larger than {{size}}. Choose a shorter one."
+  },
+  "archiveRuns": {
+    "allApps": "all apps",
+    "summary": "{{lines}} lines, {{objects}} objects, {{size}}",
+    "heading": "Dump a time range now",
+    "started": "Dump started.",
+    "destination": "Destination",
+    "from": "From",
+    "to": "To",
+    "starting": "Starting...",
+    "dumpNow": "Dump now",
+    "recent": "Recent archive runs",
+    "none": "No archive runs yet.",
+    "showAll": "Show all ({{n}})",
+    "showFewer": "Show fewer"
+  },
+  "archivePolicy": {
+    "saved": "Log archive policy saved.",
+    "destination": "Destination",
+    "chooseDestination": "Choose a destination",
+    "shipEvery": "Ship every",
+    "keepDays": "Keep for (days)",
+    "forever": "0 keeps objects forever.",
+    "enabled": "Enabled",
+    "lastFailed": "Last run failed",
+    "lastSuccess": "Last successful archive: {{time}}",
+    "update": "Update policy",
+    "start": "Start archiving",
+    "stop": "Stop archiving",
+    "removed": "Log archive policy removed.",
+    "notConfigured": "Log archive is not configured on this server",
+    "loadError": "Could not load log archive settings",
+    "setKey": "Set APP_MASTER_KEY and restart the control plane to connect object storage.",
+    "unknownError": "Unknown error",
+    "noDestination": "No storage destination yet",
+    "connectBucket": "Connect a bucket under Settings, Storage destinations, then archive logs for {{scope}} here.",
+    "schedule": "Archive schedule for {{scope}}"
+  }
+}

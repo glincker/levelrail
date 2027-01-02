@@ -1,41 +1,41 @@
 {
-  "title": "Actions serveur",
-  "description": "Modifications root de ce serveur. Prévisualisez, puis confirmez.",
-  "unavailable": "Indisponible ici : {{reason}}",
-  "loadError": "Impossible de charger les actions serveur.",
-  "failed": "La modification a échoué.",
-  "done": "Terminé.",
-  "preview": "Aperçu",
-  "confirmBody": "Ceci modifie le serveur lui-même. Les applications en cours peuvent être touchées.",
-  "stepUp": "Confirmez votre identité pour modifier le serveur.",
+  "title": "Server actions",
+  "description": "Root changes to this server. Preview first, then confirm.",
+  "unavailable": "Not available here: {{reason}}",
+  "loadError": "Could not load server actions.",
+  "failed": "The change failed.",
+  "done": "Done.",
+  "preview": "Preview",
+  "confirmBody": "This changes the server itself. Running apps may be affected.",
+  "stepUp": "Confirm it is you to change the server.",
   "power": {
-    "title": "Redémarrer ou éteindre",
-    "delay": "Délai en minutes",
-    "reboot": "Redémarrer le serveur",
-    "shutdown": "Éteindre le serveur",
-    "cancel": "Annuler",
+    "title": "Restart or shut down",
+    "delay": "Delay in minutes",
+    "reboot": "Restart server",
+    "shutdown": "Shut down server",
+    "cancel": "Cancel",
     "scheduled": {
-      "reboot": "Un redémarrage est prévu le {{at}}.",
-      "shutdown": "Une extinction est prévue le {{at}}."
+      "reboot": "A restart is scheduled for {{at}}.",
+      "shutdown": "A shutdown is scheduled for {{at}}."
     },
-    "skipBackup": "Redémarrer sans la sauvegarde de sécurité des correctifs"
+    "skipBackup": "Restart without the patch safety backup"
   },
   "ssh": {
-    "title": "Connexion SSH par mot de passe",
-    "apply": "Désactiver le mot de passe",
-    "pending": "Ouvrez un nouveau terminal, connectez-vous avec votre clé puis conservez la modification. Sinon elle est annulée automatiquement.",
-    "keep": "Conserver",
-    "undo": "Annuler la modification",
-    "applied": "Le durcissement de la connexion par mot de passe est actif.",
-    "keys": "Comptes avec une clé : {{accounts}}"
+    "title": "SSH password login",
+    "apply": "Turn off password login",
+    "pending": "Open a new terminal and log in with your key, then keep the change. It is undone on its own otherwise.",
+    "keep": "Keep the change",
+    "undo": "Undo",
+    "applied": "Password login hardening is on.",
+    "keys": "Accounts with a key: {{accounts}}"
   },
   "docker": {
     "configFile": "daemon.json",
-    "title": "Réglages Docker",
-    "liveRestore": "Garder les conteneurs actifs pendant le redémarrage de Docker",
-    "nofile": "Limite de fichiers ouverts",
-    "apply": "Appliquer",
-    "revert": "Restaurer les réglages précédents",
-    "restartNeeded": "La limite de fichiers s'applique après le prochain redémarrage de Docker."
+    "title": "Docker settings",
+    "liveRestore": "Keep containers running while Docker restarts",
+    "nofile": "Open file limit",
+    "apply": "Apply settings",
+    "revert": "Restore previous settings",
+    "restartNeeded": "The file limit takes effect after the next Docker restart."
   }
 }

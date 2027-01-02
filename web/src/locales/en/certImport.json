@@ -34,14 +34,14 @@
     "unreadable": "{{file}}: not a readable certificate or key.",
     "empty": "{{file}}: nothing to import."
   },
-  "loneKeys_one": "{{count}} key has no certificate and is ignored.",
-  "loneKeys_other": "{{count}} keys have no certificate and are ignored.",
   "validateAll": "Validate all",
-  "importN_one": "Import {{count}}",
-  "importN_other": "Import {{count}}",
   "importing": "Importing {{done}} of {{total}}",
   "imported": "Imported",
   "failed": "Could not import",
   "summary": "{{ok}} imported, {{failed}} failed",
-  "close": "Close"
+  "close": "Close",
+  "loneKeys_one": "{{count}} key has no certificate and is ignored.",
+  "loneKeys_other": "{{count}} keys have no certificate and are ignored.",
+  "importN_one": "Import {{count}}",
+  "importN_other": "Import {{count}}"
 }

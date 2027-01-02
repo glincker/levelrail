@@ -1,8 +1,8 @@
 {
-  "menu": "Baixar coleção de API",
-  "done_one": "Coleção baixada com {{count}} requisição",
-  "done_other": "Coleção baixada com {{count}} requisições",
-  "hint": "Ela não contém token nem valores de exemplo. Configure as credenciais no seu cliente de API.",
-  "truncated": "O documento de API armazenado foi truncado, então faltam algumas operações.",
-  "failed": "Não foi possível baixar a coleção de API"
+  "menu": "Download API collection",
+  "hint": "It holds no token or example values. Set credentials in your API client.",
+  "truncated": "The stored API document was cut off, so some operations are missing.",
+  "failed": "Could not download the API collection",
+  "done_one": "Collection downloaded with {{count}} request",
+  "done_other": "Collection downloaded with {{count}} requests"
 }

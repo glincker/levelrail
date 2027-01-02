@@ -1,11 +1,10 @@
 {
   "action": {
-    "apply-pending": "应用待处理的更改"
+    "apply-pending": "Apply pending changes"
   },
   "banner": {
-    "title_one": "{{count}} 个应用正在等待重启以使用您的更改。",
-    "title_other": "{{count}} 个应用正在等待重启以使用您的更改。",
-    "action": "全部应用",
-    "needsWrite": "全部应用需要写入权限。请在各应用页面单独应用。"
+    "action": "Apply all",
+    "needsWrite": "Applying them all needs write access. Use Apply on each app page.",
+    "title_other": "{{count}} apps wait for a restart to use your changes."
   }
 }

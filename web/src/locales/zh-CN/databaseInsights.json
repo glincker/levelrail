@@ -1,24 +1,24 @@
 {
   "report": {
-    "download": "下载报告"
+    "download": "Download report"
   },
   "schema": {
-    "markdown": "导出 Markdown",
-    "mermaid": "导出 Mermaid"
+    "markdown": "Export Markdown",
+    "mermaid": "Export Mermaid"
   },
   "estimate": {
-    "unknown": "恢复时间：未知，此数据库尚无恢复记录",
-    "seconds": "以往恢复大约耗时 {{value}} 秒（{{samples}} 次的中位数）",
-    "minutes": "以往恢复大约耗时 {{value}} 分钟（{{samples}} 次的中位数）"
+    "unknown": "Restore time: unknown, no past restore of this database",
+    "seconds": "Past restores took about {{value}} s (median of {{samples}})",
+    "minutes": "Past restores took about {{value}} min (median of {{samples}})"
   },
   "days": {
-    "title": "近 30 天备份",
+    "title": "Backups, last 30 days",
     "state": {
-      "succeeded": "成功",
-      "mixed": "部分失败",
-      "failed": "仅失败",
-      "running": "进行中",
-      "none": "无运行"
+      "succeeded": "Succeeded",
+      "mixed": "Some failed",
+      "failed": "Failed only",
+      "running": "Running",
+      "none": "No run"
     }
   }
 }

@@ -40,10 +40,10 @@
   },
   "filter": {
     "class": "Class",
-    "allClasses_one": "All classes ({{count}})",
-    "allClasses_other": "All classes ({{count}})",
     "risk": "Risk",
-    "allRisks": "All risks"
+    "allRisks": "All risks",
+    "allClasses_one": "All classes ({{count}})",
+    "allClasses_other": "All classes ({{count}})"
   },
   "empty": {
     "title": "No pending items match",

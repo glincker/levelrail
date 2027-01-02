@@ -1,10 +1,10 @@
 {
   "card": {
-    "title": "Identidades de agentes",
-    "description": "Agentes de IA con su propio propietario, permisos y caducidad. Solo una persona con sesión iniciada puede crearlos o cambiarlos.",
-    "create": "Nuevo agente",
-    "emptyTitle": "Aún no hay identidades de agentes",
-    "emptyDescription": "Crea una para dar a un agente de IA su propio token limitado y con caducidad."
+    "title": "Agent identities",
+    "description": "AI agents with their own owner, abilities and expiry. Only a signed-in person can create or change one.",
+    "create": "New agent",
+    "emptyTitle": "No agent identities yet",
+    "emptyDescription": "Create one to give an AI agent a limited, expiring token of its own."
   },
   "client": {
     "claude-code": "Claude Code",
@@ -13,257 +13,257 @@
     "grok": "Grok",
     "vscode": "VS Code",
     "windsurf": "Windsurf",
-    "other": "Otro"
+    "other": "Other"
   },
   "status": {
-    "active": "Activo",
-    "suspended": "Suspendido",
-    "expired": "Caducado",
-    "revoked": "Revocado"
+    "active": "Active",
+    "suspended": "Suspended",
+    "expired": "Expired",
+    "revoked": "Revoked"
   },
   "production": {
-    "none": "Sin acceso a producción",
-    "pending": "Producción solicitada",
-    "approved": "Producción aprobada",
-    "waiting": "Pendiente de que un administrador distinto del propietario apruebe el acceso a producción.",
-    "waitingOwn": "Eres el propietario, así que un segundo administrador debe aprobar el acceso a producción."
+    "none": "No production reach",
+    "pending": "Production requested",
+    "approved": "Production approved",
+    "waiting": "Waiting for an admin other than the owner to approve production reach.",
+    "waitingOwn": "You own this agent, so a second admin has to approve production reach."
   },
   "row": {
-    "owner": "Propietario: {{name}}",
-    "expires": "Caduca",
-    "lastActive": "Última actividad",
-    "never": "nunca",
-    "audit": "Registro de auditoría",
-    "auditFor": "Registro de auditoría de {{name}}",
-    "effective": "Efectivos ahora: {{list}}",
-    "nothing": "ninguno"
+    "owner": "Owner: {{name}}",
+    "expires": "Expires",
+    "lastActive": "Last active",
+    "never": "never",
+    "audit": "Audit log",
+    "auditFor": "Audit log for {{name}}",
+    "effective": "Effective now: {{list}}",
+    "nothing": "none"
   },
   "actions": {
-    "approve": "Aprobar producción",
-    "newToken": "Nuevo token",
-    "suspend": "Suspender",
-    "resume": "Reanudar",
-    "removeProduction": "Quitar acceso a producción",
-    "revoke": "Revocar"
+    "approve": "Approve production",
+    "newToken": "New token",
+    "suspend": "Suspend",
+    "resume": "Resume",
+    "removeProduction": "Remove production reach",
+    "revoke": "Revoke"
   },
-  "resumeNote": "Si un administrador suspendió este agente, solo un administrador puede reanudarlo. En otro caso, solo el propietario.",
+  "resumeNote": "If an administrator suspended this agent, only an administrator can resume it. Otherwise only the owner can.",
   "approve": {
-    "title": "¿Aprobar acceso a producción para \"{{name}}\"?",
-    "consequence": "El agente podrá actuar sobre recursos de producción según sus permisos."
+    "title": "Approve production reach for \"{{name}}\"?",
+    "consequence": "The agent can act on production resources within its abilities."
   },
   "newToken": {
-    "title": "¿Emitir un nuevo token para \"{{name}}\"?",
-    "consequence": "Los tokens anteriores de este agente dejan de funcionar de inmediato."
+    "title": "Issue a new token for \"{{name}}\"?",
+    "consequence": "Earlier tokens of this agent stop working immediately."
   },
   "removeProduction": {
-    "title": "¿Quitar acceso a producción a \"{{name}}\"?",
-    "consequence": "El agente no podrá tocar producción hasta que un segundo administrador lo apruebe de nuevo."
+    "title": "Remove production reach from \"{{name}}\"?",
+    "consequence": "The agent can no longer touch production until a second admin approves again."
   },
   "revoke": {
-    "title": "¿Revocar \"{{name}}\"?",
-    "consequence0": "Todos sus tokens dejan de funcionar de inmediato.",
-    "consequence1": "No se puede deshacer."
+    "title": "Revoke \"{{name}}\"?",
+    "consequence0": "All of its tokens stop working immediately.",
+    "consequence1": "This cannot be undone."
   },
   "create": {
-    "title": "Nueva identidad de agente",
-    "description": "Serás el propietario. Sus permisos nunca superan los tuyos.",
-    "name": "Nombre",
-    "client": "Cliente (autodeclarado)",
-    "lifetime": "Duración",
-    "serverDefault": "Valor del servidor",
-    "days_one": "{{count}} día",
-    "days_other": "{{count}} días",
-    "abilities": "Permisos",
-    "abilitiesHint": "Un agente nunca recibe root ni escritura de secretos.",
-    "production": "Solicitar acceso a producción",
-    "productionHint": "Debe aprobarlo un segundo administrador. Solo se puede pedir ahora, al crear.",
-    "submit": "Crear y emitir token",
-    "pending": "Creando..."
+    "title": "New agent identity",
+    "description": "You will own this agent. Its abilities can never exceed yours.",
+    "name": "Name",
+    "client": "Client (self declared)",
+    "lifetime": "Lifetime",
+    "serverDefault": "Server default",
+    "abilities": "Abilities",
+    "abilitiesHint": "Root and secret writes are never granted to an agent.",
+    "production": "Request production reach",
+    "productionHint": "A second admin must approve it. It can only be requested now, at creation.",
+    "submit": "Create and issue token",
+    "pending": "Creating...",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
   },
   "issued": {
-    "title": "Token del agente",
-    "description": "Token de \"{{name}}\".",
-    "once": "Cópialo ahora. Solo se muestra una vez.",
-    "tokenLabel": "Token del agente",
-    "envStep": "1. Defínelas en la shell que inicia el agente",
-    "envLabel": "Variables de entorno",
-    "connectStep": "2. Después conecta y compruébalo",
-    "connectLabel": "Comando de conexión",
-    "safety": "No pegues el token en prompts, chats ni archivos de un repositorio.",
-    "done": "Listo"
+    "title": "Agent token",
+    "description": "Token for \"{{name}}\".",
+    "once": "Copy it now. It is shown only once.",
+    "tokenLabel": "Agent token",
+    "envStep": "1. Set these in the shell that starts the agent",
+    "envLabel": "Environment variables",
+    "connectStep": "2. Then connect and check it",
+    "connectLabel": "Connect command",
+    "safety": "Do not paste the token into prompts, chat or files in a repository.",
+    "done": "Done"
   },
   "unenrolled": {
-    "title_one": "{{count}} token de agente sin identidad",
-    "title_other": "{{count}} tokens de agente sin identidad",
-    "description": "Estos tokens antiguos tienen etiqueta de agente pero ninguna identidad. Crea una, cambia el agente al token nuevo y revoca el antiguo.",
-    "badge": "Sin identidad",
-    "enrol": "Crear identidad",
-    "enrolFor": "Crear identidad para {{name}}"
+    "description": "These older tokens carry an agent label but no identity. Create an identity, move the agent to its new token, then revoke the old one.",
+    "badge": "Unenrolled",
+    "enrol": "Create identity",
+    "enrolFor": "Create identity for {{name}}",
+    "title_one": "{{count}} unenrolled agent token",
+    "title_other": "{{count}} unenrolled agent tokens"
   },
   "signIn": {
-    "title": "Aprobar un agente de IA",
-    "description": "Escribe el código que te mostró el agente. Comprueba quién lo pide y elige qué puede hacer.",
-    "pageTitle": "Inicio de sesión de agente de IA",
-    "pageDescription": "Un agente de IA pidió iniciar sesión con su propia identidad. Solo tú puedes aprobarlo.",
-    "code": "Código del agente",
-    "check": "Comprobar código",
-    "agent": "Agente",
-    "client": "Cliente",
-    "selfDeclared": "declarado por él",
-    "purpose": "Propósito",
-    "from": "Desde",
-    "asked": "Pidió",
-    "askedNothing": "nada concreto",
-    "codeExpires": "El código caduca",
-    "otherNetwork": "Esta solicitud llegó desde una red distinta a la tuya. Apruébala solo si tú iniciaste este agente.",
-    "otherNetworkShort": "Otra red",
-    "ceiling": "Solo puedes conceder permisos que tienes. Un agente nunca recibe root ni escritura de secretos.",
-    "approve": "Aprobar agente",
-    "deny": "Denegar",
-    "approved": "Aprobado. El agente recoge su propio token en su próxima consulta.",
-    "denied": "Denegado. Se avisó al agente.",
-    "waitingTitle_one": "{{count}} agente de IA espera iniciar sesión",
-    "waitingTitle_other": "{{count}} agentes de IA esperan iniciar sesión",
-    "waitingDescription": "Aprueba solo un agente que hayas iniciado tú. Pídele el código que muestra.",
-    "enterCode": "Introducir un código"
+    "title": "Approve an AI agent",
+    "description": "Type the code the agent showed you. Check who asked, then choose what it may do.",
+    "pageTitle": "AI agent sign-in",
+    "pageDescription": "An AI agent asked to sign in as its own identity. Only you can approve it.",
+    "code": "Code from the agent",
+    "check": "Check code",
+    "agent": "Agent",
+    "client": "Client",
+    "selfDeclared": "self declared",
+    "purpose": "Purpose",
+    "from": "From",
+    "asked": "Asked for",
+    "askedNothing": "nothing specific",
+    "codeExpires": "Code expires",
+    "otherNetwork": "This request came from a different network than you. Approve it only if you started this agent yourself.",
+    "otherNetworkShort": "Other network",
+    "ceiling": "You can grant only abilities you hold. Root and secret writes are never granted to an agent.",
+    "approve": "Approve agent",
+    "deny": "Deny",
+    "approved": "Approved. The agent picks up its own token on its next check.",
+    "denied": "Denied. The agent was told no.",
+    "waitingDescription": "Approve only an agent you started. Ask it for the code it shows.",
+    "enterCode": "Enter a code",
+    "waitingTitle_one": "{{count}} AI agent waiting to sign in",
+    "waitingTitle_other": "{{count}} AI agents waiting to sign in"
   },
   "budget": {
-    "deploys": "Despliegues hoy: {{used}} de {{cap}}",
-    "deletes": "Eliminaciones hoy: {{used}} de {{cap}}",
-    "noCap": "sin límite",
-    "save": "Guardar límites",
-    "onExceed": "Cuando se alcanza un límite",
+    "deploys": "Deploys today: {{used}} of {{cap}}",
+    "deletes": "Deletes today: {{used}} of {{cap}}",
+    "noCap": "no cap",
+    "save": "Save caps",
+    "onExceed": "When a cap is hit",
     "onExceedOption": {
-      "refuse": "Rechazar la acción",
-      "hold": "Retener para aprobación"
+      "refuse": "Refuse the action",
+      "hold": "Hold for approval"
     },
     "onExceedHint": {
-      "refuse": "El agente recibe un error y la acción no se ejecuta.",
-      "hold": "La acción espera en Aprobaciones hasta que un administrador la libere o la rechace."
+      "refuse": "The agent gets an error and the action does not run.",
+      "hold": "The action waits in Approvals until an admin releases or denies it."
     },
-    "resets": "Los contadores se reinician {{time}}."
+    "resets": "Counts reset {{time}}."
   },
   "sessionPlan": {
-    "title": "Plan para deshacer",
-    "hint": "Lo que costaría revertir cada sesión. La agrupación es una estimación y desde aquí no se ejecuta nada.",
-    "loading": "Cargando el plan...",
-    "empty": "No hay cambios que revertir.",
-    "truncated": "Puede que a la sesión más antigua le falten pasos anteriores.",
+    "title": "Undo plan",
+    "hint": "What it would take to reverse each sitting. The grouping is a guess, and nothing is run from here.",
+    "loading": "Loading the undo plan...",
+    "empty": "No changes to reverse.",
+    "truncated": "The oldest sitting may be missing earlier steps.",
     "reversal": {
-      "exact": "Exacto",
-      "restorePoint": "Punto de restauración",
-      "none": "Sin vuelta atrás"
+      "exact": "Exact",
+      "restorePoint": "Restore point",
+      "none": "No way back"
     },
-    "order": "Ejecuta en este orden",
-    "covered": "Incluido en el paso {{position}} de arriba",
+    "order": "Run in this order",
+    "covered": "Covered by step {{position}} above",
     "blocked": {
-      "incomplete_history": "No se revierte: la lista de cambios posteriores está incompleta",
-      "unknown_resource": "No se revierte: se desconoce qué cambió este paso",
-      "unknown_time": "No se revierte: se desconoce el orden de los cambios",
-      "later_change": "No se revierte: el recurso se volvió a cambiar después, por otra persona o en una sesión posterior",
-      "unmatched_change": "No se revierte: un cambio posterior no se pudo asociar a ningún recurso",
-      "irreversible": "No se revierte: no hay nada registrado que lo deshaga",
-      "no_start_state": "No se revierte: el estado anterior a la sesión no tiene punto de restauración",
-      "reused": "No se revierte: el recurso se volvió a cambiar después de eliminarse",
-      "deleted": "No se revierte: el recurso se eliminó y no se puede recuperar"
+      "incomplete_history": "Not reversed: the list of later changes is incomplete",
+      "unknown_resource": "Not reversed: what this step changed is unknown",
+      "unknown_time": "Not reversed: the order of changes is unknown",
+      "later_change": "Not reversed: the resource was changed again afterwards, by someone else or in a later sitting",
+      "unmatched_change": "Not reversed: a later change could not be matched to a resource",
+      "irreversible": "Not reversed: nothing recorded can reverse it",
+      "no_start_state": "Not reversed: the state before the sitting has no restore point",
+      "reused": "Not reversed: the resource was changed again after being deleted",
+      "deleted": "Not reversed: the resource was deleted and cannot be brought back"
     }
   },
   "timeline": {
-    "toggle": "Cronología",
-    "title": "Cronología de {{name}}",
-    "rangeLabel": "Filtrar por rango de tiempo",
-    "empty": "No hay nada registrado para este agente en este rango.",
-    "loading": "Cargando cronología...",
-    "loadOlder": "Cargar entradas anteriores",
-    "failed": "No se pudo cargar la cronología.",
+    "toggle": "Timeline",
+    "title": "Timeline for {{name}}",
+    "rangeLabel": "Filter by time range",
+    "empty": "Nothing recorded for this agent in this range.",
+    "loading": "Loading timeline...",
+    "loadOlder": "Load older entries",
+    "failed": "Could not load the timeline.",
     "action": "{{method}} {{path}}",
-    "status": "Estado {{code}}",
+    "status": "Status {{code}}",
     "risk": {
-      "deploy": "Despliegue",
+      "deploy": "Deploy",
       "rollback": "Rollback",
-      "delete": "Eliminar",
-      "config": "Cambio de configuración"
+      "delete": "Delete",
+      "config": "Config change"
     },
     "undo": {
-      "rollback": "Revertir",
-      "restore": "Restaurar"
+      "rollback": "Roll back",
+      "restore": "Restore"
     },
-    "undoFor": "{{undo}} para {{action}}"
+    "undoFor": "{{undo}} for {{action}}"
   },
   "held": {
-    "label": "Agente retenido",
-    "context": "{{agent}} alcanzó su límite: {{reason}}",
-    "forgeAccount": "Escribe en {{provider}} con la cuenta {{connection}}",
-    "forge": "Escribe en {{provider}}",
-    "defaultAccount": "cuenta predeterminada"
+    "label": "Agent held",
+    "context": "{{agent}} hit its cap: {{reason}}",
+    "forgeAccount": "Writes to {{provider}} with account {{connection}}",
+    "forge": "Writes to {{provider}}",
+    "defaultAccount": "default account"
   },
   "tokensCard": {
-    "title": "Tokens de agentes",
-    "description": "Tokens marcados como emitidos a un agente de IA. Cada cambio hecho con ellos queda registrado con el nombre del agente en el registro de auditoría.",
-    "agent": "Agente",
+    "title": "Agent tokens",
+    "description": "Tokens labeled as issued to an AI agent. Every change made with one is recorded under the agent's name in the audit log.",
+    "agent": "Agent",
     "token": "Token",
-    "abilities": "Permisos",
-    "lastUsed": "Último uso",
-    "never": "Nunca",
-    "status": "Estado",
-    "emptyTitle": "Aún no hay tokens de agentes",
-    "emptyBody": "Crea uno con un alcance predefinido y dáselo a tu agente mediante el fragmento de conexión de arriba."
+    "abilities": "Abilities",
+    "lastUsed": "Last used",
+    "never": "Never",
+    "status": "Status",
+    "emptyTitle": "No agent tokens yet",
+    "emptyBody": "Create one with a preset scope, then give it to your agent through the connect snippet above."
   },
   "tokenDialog": {
-    "trigger": "Crear token de agente",
-    "description": "Una credencial revocable para un agente de IA, con un alcance predefinido.",
-    "name": "Nombre del agente",
-    "about": "Sobre los nombres de agente",
-    "aboutText": "Se muestra aquí y en cada entrada de auditoría del token.",
-    "placeholder": "p. ej. Claude Code",
-    "scope": "Alcance",
-    "submit": "Crear token"
+    "trigger": "Create agent token",
+    "description": "A revocable credential for one AI agent, scoped by a preset.",
+    "name": "Agent name",
+    "about": "About agent names",
+    "aboutText": "Shown here and on every audit log entry the token makes.",
+    "placeholder": "e.g. Claude Code",
+    "scope": "Scope",
+    "submit": "Create token"
   },
   "presets": {
     "observer": {
-      "label": "Observador de solo lectura",
-      "hint": "Ver apps, registros, métricas y despliegues. No puede cambiar nada."
+      "label": "Read-only observer",
+      "hint": "Look at apps, logs, metrics and deploys. Cannot change anything."
     },
     "deployer": {
-      "label": "Desplegador",
-      "hint": "Además puede lanzar despliegues y reversiones."
+      "label": "Deployer",
+      "hint": "Also trigger deploys and rollbacks."
     },
     "operator": {
-      "label": "Operador completo",
-      "hint": "Además edita configuración, variables de entorno y secretos. Nunca root."
+      "label": "Full operator",
+      "hint": "Also edit config, env vars and secrets. Never root."
     }
   },
   "modes": {
-    "atStart": "{{start}} al inicio, {{all}} disponibles",
-    "about": "unos {{tokens}}",
-    "range": "entre {{from}} y {{to}}",
+    "atStart": "{{start}} at start, {{all}} available",
+    "about": "about {{tokens}}",
+    "range": "about {{from}} to {{to}}",
     "agent-core": {
-      "label": "Núcleo de agente",
-      "hint": "Publicar y depurar una app. El menor coste de contexto, es el predeterminado."
+      "label": "Agent core",
+      "hint": "Ship and debug one app. Smallest context cost, the default."
     },
     "coding": {
-      "label": "Desarrollo",
-      "hint": "Compilar, desplegar y previsualizar una app."
+      "label": "Coding",
+      "hint": "Build, deploy and preview one app."
     },
     "incident": {
-      "label": "Incidente",
-      "hint": "Averiguar por qué falla una app y reiniciarla o reanudarla."
+      "label": "Incident",
+      "hint": "Find why an app is failing, then restart or resume it."
     },
     "review": {
-      "label": "Revisión",
-      "hint": "Solo lectura: revisar despliegues, análisis y aprobaciones."
+      "label": "Review",
+      "hint": "Read only: check deploys, scans and approvals."
     },
     "read-only": {
-      "label": "Solo lectura",
-      "hint": "Todas las herramientas de lectura, nada que cambie el estado."
+      "label": "Read only",
+      "hint": "Every read tool, nothing that changes state."
     },
     "standard": {
-      "label": "Estándar",
-      "hint": "Herramientas de lectura y de cambio, ninguna destructiva."
+      "label": "Standard",
+      "hint": "Read and mutating tools, no destructive ones."
     },
     "full": {
-      "label": "Completo",
-      "hint": "Todas las herramientas, incluidas las destructivas."
+      "label": "Full",
+      "hint": "Every tool, including destructive ones."
     }
   }
 }

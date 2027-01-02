@@ -1,22 +1,22 @@
 {
-  "title": "Изменения схемы",
-  "failed": "Не удалось загрузить изменения схемы",
-  "none": "Изменений не зафиксировано. Последнее чтение {{when}}.",
-  "notRead": "Схема еще не читалась.",
-  "deploy": "после деплоя {{app}}",
+  "title": "Schema changes",
+  "failed": "Could not load schema changes",
+  "none": "No changes recorded. Last read {{when}}.",
+  "notRead": "The schema has not been read yet.",
+  "deploy": "after deploy of {{app}}",
   "kind": {
-    "added": "Добавлено",
-    "removed": "Удалено",
-    "changed": "Изменено"
+    "added": "Added",
+    "removed": "Removed",
+    "changed": "Changed"
   },
   "object": {
-    "schema": "схема",
-    "table": "таблица",
-    "column": "столбец",
-    "index": "индекс",
-    "constraint": "ограничение",
-    "view": "представление",
-    "sequence": "последовательность",
-    "enum": "перечисление"
+    "schema": "schema",
+    "table": "table",
+    "column": "column",
+    "index": "index",
+    "constraint": "constraint",
+    "view": "view",
+    "sequence": "sequence",
+    "enum": "enum"
   }
 }

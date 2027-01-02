@@ -1,11 +1,11 @@
 {
-  "title": "将这些设置应用到其他服务器",
-  "subtitle": "标签、阈值、容量限制和打补丁前备份。应用前不会有任何更改。",
-  "choose": "选择服务器",
-  "preview": "预览",
-  "apply": "应用",
-  "close": "关闭",
-  "applied": "已应用",
-  "same": "已经相同。",
-  "skipped": "已跳过"
+  "title": "Apply these settings to other servers",
+  "subtitle": "Labels, thresholds, capacity limits and backup before patching. Nothing changes until you apply.",
+  "choose": "Choose servers",
+  "preview": "Preview",
+  "apply": "Apply",
+  "close": "Close",
+  "applied": "applied",
+  "same": "Already the same.",
+  "skipped": "skipped"
 }

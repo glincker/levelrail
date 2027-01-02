@@ -1,10 +1,10 @@
 {
-  "all": "Повторить все ({{count}})",
-  "result": "Отправлено: {{sent}}, с ошибкой: {{failed}}",
-  "discardAll": "Отклонить все ({{count}})",
-  "discardTitle": "Отклонить все недоставленные вызовы ({{count}})?",
-  "discardConsequence": "Они будут убраны из списка, повторить их будет нельзя.",
-  "discardConfirm": "Отклонить все",
-  "discardPending": "Отклонение...",
-  "discardResult": "Отклонено: {{discarded}}, с ошибкой: {{failed}}"
+  "all": "Retry all ({{count}})",
+  "result": "{{sent}} sent, {{failed}} failed",
+  "discardAll": "Discard all ({{count}})",
+  "discardTitle": "Discard all dead letters ({{count}})?",
+  "discardConsequence": "They are removed from this list and cannot be retried.",
+  "discardConfirm": "Discard all",
+  "discardPending": "Discarding...",
+  "discardResult": "{{discarded}} discarded, {{failed}} failed"
 }

@@ -1,30 +1,30 @@
 {
-  "title": "最後に実証された復元",
+  "title": "Last proven restore",
   "state": {
-    "proven": "実証済み",
-    "stale": "古い",
-    "failing": "失敗",
-    "never": "未実証",
-    "none": "データなし",
-    "not_applicable": "対象外"
+    "proven": "Proven",
+    "stale": "Out of date",
+    "failing": "Failing",
+    "never": "Not proven",
+    "none": "No data",
+    "not_applicable": "Not applicable"
   },
   "kind": {
-    "volume": "ボリューム",
-    "database": "データベース"
+    "volume": "Volume",
+    "database": "Database"
   },
-  "run": "ドリルを実行",
-  "started": "{{count}} 件の復元ドリルを開始しました。結果はここに表示されます。",
-  "startFailed": "復元ドリルを開始できませんでした。",
-  "summary": "最後に実証された復元: {{date}}、{{total}} 件中 {{proven}} 件のリソース。",
-  "summaryNone": "完全な実証はまだありません。{{total}} 件中 {{proven}} 件が実証済みです。",
-  "localOnly": "復元テストにはリモートのバックアップ先が必要です。ここで接続し、このアプリのバックアップ先に選んでください。",
-  "noBackup": "復元テストには少なくとも1つのバックアップが必要です。バックアップページから今すぐ作成してください。",
-  "openBackups": "バックアップを開く",
-  "notMeasured": "未計測",
-  "recovery": "{{value}}で復元（計測: {{age}}）",
-  "recoveryNone": "復元時間: 未計測",
-  "dataWindow": "データの幅: {{value}}",
-  "appRecovery": "アプリの復元時間: {{value}}。",
-  "appRecoverySum": "アプリの復元時間: {{value}}（個別の復元の合計）。",
-  "appDataWindow": "アプリのデータの幅: {{value}}。"
+  "run": "Run drill",
+  "started": "Started {{count}} restore drill(s). Results appear here.",
+  "startFailed": "Could not start the restore drill.",
+  "summary": "Last proven restore: {{date}}, {{proven}} of {{total}} resources.",
+  "summaryNone": "No full proof yet, {{proven}} of {{total}} resources proven.",
+  "localOnly": "Restore drills need a remote backup target. Connect one here, then choose it for this app's backups.",
+  "noBackup": "A drill needs at least one backup. Back up now from the backups page.",
+  "openBackups": "Open backups",
+  "notMeasured": "not measured",
+  "recovery": "Restored in {{value}}, timed {{age}}",
+  "recoveryNone": "Restore time: not measured",
+  "dataWindow": "Data window: {{value}}",
+  "appRecovery": "App restore time: {{value}}.",
+  "appRecoverySum": "App restore time: {{value}} (added up from separate restores).",
+  "appDataWindow": "App data window: {{value}}."
 }

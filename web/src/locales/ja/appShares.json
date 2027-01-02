@@ -1,25 +1,25 @@
 {
-  "title": "ネットワーク共有",
-  "description": "このアプリが動作するノード上でマウントされる NFS または SMB 共有です。変更は次のデプロイまたは再起動で反映されます。",
-  "check": "今すぐ確認",
-  "checking": "確認中...",
-  "attach": "共有を接続",
-  "detach": "{{name}} を切断",
-  "attached": "共有「{{name}}」を接続しました。",
-  "detached": "共有「{{name}}」を切断しました。",
-  "register": "先にネットワーク共有を登録してください",
-  "selectShare": "共有を選択",
-  "readOnly": "読み取り専用",
-  "force": "データベースのデータディレクトリを許可",
+  "title": "Network shares",
+  "description": "NFS or SMB shares mounted into this app on the node it runs on. Changes apply at the next deploy or restart.",
+  "check": "Check now",
+  "checking": "Checking...",
+  "attach": "Attach share",
+  "detach": "Detach {{name}}",
+  "attached": "Share \"{{name}}\" attached.",
+  "detached": "Share \"{{name}}\" detached.",
+  "register": "Register a network share first",
+  "selectShare": "Select a share",
+  "readOnly": "Read-only",
+  "force": "Allow a database data directory",
   "field": {
-    "name": "マウント名",
-    "share": "共有",
-    "path": "コンテナ内のパス",
-    "subpath": "サブフォルダ（任意）"
+    "name": "Mount name",
+    "share": "Share",
+    "path": "Container path",
+    "subpath": "Subfolder (optional)"
   },
   "status": {
-    "ready": "マウント済み",
-    "error": "エラー",
-    "pending": "未確認"
+    "ready": "Mounted",
+    "error": "Error",
+    "pending": "Not checked"
   }
 }

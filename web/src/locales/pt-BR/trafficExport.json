@@ -1,16 +1,16 @@
 {
-  "title": "Exportação de tráfego",
-  "description": "Envie um registro por requisição concluída para o PostHog, um coletor OpenTelemetry ou seu próprio endpoint. A entrega fica em fila fora do caminho da requisição e nunca deixa uma requisição lenta nem a faz falhar.",
+  "title": "Traffic export",
+  "description": "Send one record per finished request to PostHog, an OpenTelemetry collector or your own endpoint. Delivery is queued off the request path and never slows or fails a request.",
   "card": {
-    "title": "Destinos de exportação",
-    "description": "Os registros não carregam identidade do visitante, a menos que você ative isso por destino."
+    "title": "Export destinations",
+    "description": "Records carry no visitor identity unless you opt in per destination."
   },
-  "add": "Adicionar destino",
-  "loadError": "Não foi possível carregar a exportação de tráfego: {{message}}",
-  "notConfigured": "A exportação de tráfego precisa de uma chave mestra para armazenar as credenciais dos destinos.",
+  "add": "Add destination",
+  "loadError": "Could not load traffic export: {{message}}",
+  "notConfigured": "Traffic export needs a master key to store destination credentials.",
   "empty": {
-    "title": "Nenhum destino de exportação",
-    "description": "Adicione um destino para enviar registros de requisições à sua ferramenta de análise."
+    "title": "No export destinations",
+    "description": "Add a destination to stream request records to your analytics tool."
   },
   "kinds": {
     "posthog": "PostHog",
@@ -18,94 +18,94 @@
     "webhook": "Webhook"
   },
   "state": {
-    "active": "Ativo",
-    "idle": "Sem entrega",
-    "disabled": "Pausado",
-    "invalid": "Requer atenção",
-    "failing": "Falhando"
+    "active": "Active",
+    "idle": "Not delivering",
+    "disabled": "Paused",
+    "invalid": "Needs attention",
+    "failing": "Failing"
   },
   "errorKinds": {
-    "auth": "Credenciais rejeitadas",
-    "rejected": "Requisição rejeitada",
-    "rate_limited": "Limite de taxa atingido",
-    "server": "Erro do destino",
-    "blocked_target": "Endereço não permitido",
-    "timeout": "Tempo esgotado",
-    "network": "Inacessível",
-    "config": "Configurações inválidas",
-    "other": "Falha na entrega"
+    "auth": "Credentials rejected",
+    "rejected": "Request rejected",
+    "rate_limited": "Rate limited",
+    "server": "Destination error",
+    "blocked_target": "Address not allowed",
+    "timeout": "Timed out",
+    "network": "Unreachable",
+    "config": "Invalid settings",
+    "other": "Delivery failed"
   },
   "row": {
-    "lastSuccess": "Última entrega {{when}}",
-    "never": "Nenhuma entrega ainda",
-    "queued": "{{count}} na fila",
-    "dropped": "{{count}} descartados",
-    "failed": "{{count}} com falha",
-    "identity": "Campos de identidade ativados",
-    "noIdentity": "Sem identidade do visitante",
-    "target": "Envia para {{host}}",
-    "enabled": "Ativado",
-    "test": "Enviar teste",
-    "testing": "Enviando",
-    "testOk": "{{name}} aceitou o registro de teste",
-    "testFailed": "{{name}} não aceitou o registro de teste: {{reason}}",
-    "edit": "Editar",
-    "remove": "Remover"
+    "lastSuccess": "Last delivery {{when}}",
+    "never": "No delivery yet",
+    "queued": "{{count}} queued",
+    "dropped": "{{count}} dropped",
+    "failed": "{{count}} failed",
+    "identity": "Identity fields on",
+    "noIdentity": "No visitor identity",
+    "target": "Sends to {{host}}",
+    "enabled": "Enabled",
+    "test": "Send test",
+    "testing": "Sending",
+    "testOk": "{{name}} accepted the test record",
+    "testFailed": "{{name}} did not accept the test record: {{reason}}",
+    "edit": "Edit",
+    "remove": "Remove"
   },
   "remove": {
-    "title": "Remover {{name}}?",
-    "description": "As credenciais armazenadas dele são excluídas e os registros na fila são descartados.",
-    "confirm": "Remover destino"
+    "title": "Remove {{name}}?",
+    "description": "Its stored credentials are deleted and queued records are discarded.",
+    "confirm": "Remove destination"
   },
   "sheet": {
-    "addTitle": "Adicionar destino de exportação",
-    "editTitle": "Editar {{name}}",
-    "description": "As credenciais são armazenadas criptografadas e nunca mais são exibidas.",
-    "name": "Nome",
-    "namePlaceholder": "Analytics do produto",
-    "kind": "Tipo de destino",
-    "host": "Região ou URL do PostHog",
-    "hostPlaceholder": "us, eu ou https://posthog.example.com",
-    "token": "Token do projeto",
-    "tokenStored": "Um token está armazenado. Deixe em branco para mantê-lo.",
-    "url": "URL do endpoint",
+    "addTitle": "Add export destination",
+    "editTitle": "Edit {{name}}",
+    "description": "Credentials are stored encrypted and never shown again.",
+    "name": "Name",
+    "namePlaceholder": "Product analytics",
+    "kind": "Destination type",
+    "host": "PostHog region or URL",
+    "hostPlaceholder": "us, eu or https://posthog.example.com",
+    "token": "Project token",
+    "tokenStored": "A token is stored. Leave blank to keep it.",
+    "url": "Endpoint URL",
     "urlPlaceholder": "https://collector.example.com",
-    "urlStored": "Uma URL está armazenada. Deixe em branco para mantê-la.",
-    "authHeader": "Valor do cabeçalho Authorization",
-    "authHeaderHint": "Opcional, por exemplo Bearer seguido de um token. Deixe em branco para manter o valor armazenado.",
-    "fieldsTitle": "Campos opcionais",
-    "fieldsHint": "Todo registro já tem o método, caminho, status, tempos e ID da requisição. Nada abaixo é enviado, a menos que você marque.",
-    "ipTruncate": "Truncar o IP do cliente",
-    "ipTruncateHint": "Zera o último octeto de um endereço IPv4 ou os últimos 80 bits de um endereço IPv6.",
-    "sample": "Parte dos traces exportados",
-    "sampleHint": "Um número de 0 a 1. 1 exporta todas as requisições.",
-    "enabled": "Entregar a este destino",
-    "save": "Salvar destino",
-    "saving": "Salvando",
-    "cancel": "Cancelar",
-    "saveFailed": "Não foi possível salvar: {{message}}"
+    "urlStored": "A URL is stored. Leave blank to keep it.",
+    "authHeader": "Authorization header value",
+    "authHeaderHint": "Optional, for example Bearer followed by a token. Leave blank to keep the stored value.",
+    "fieldsTitle": "Optional fields",
+    "fieldsHint": "Every record already has the method, path, status, timings and request id. Nothing below is sent unless you tick it.",
+    "ipTruncate": "Truncate client IP",
+    "ipTruncateHint": "Zero the last octet of an IPv4 address or the last 80 bits of an IPv6 address.",
+    "sample": "Share of traces exported",
+    "sampleHint": "A number from 0 to 1. 1 exports every request.",
+    "enabled": "Deliver to this destination",
+    "save": "Save destination",
+    "saving": "Saving",
+    "cancel": "Cancel",
+    "saveFailed": "Could not save: {{message}}"
   },
   "fields": {
     "referrer_host": {
-      "label": "Host de referência",
-      "hint": "O site de onde veio a requisição, apenas o host."
+      "label": "Referrer host",
+      "hint": "The site the request came from, host only."
     },
     "client_ip": {
-      "label": "Endereço IP do cliente",
-      "hint": "Dado pessoal em muitos lugares."
+      "label": "Client IP address",
+      "hint": "Personal data in many places."
     },
     "user_agent": {
       "label": "User agent",
-      "hint": "String do navegador e do dispositivo."
+      "hint": "Browser and device string."
     },
     "visitor_id": {
-      "label": "ID anônimo do visitante",
-      "hint": "Um hash do IP e do user agent que muda diariamente. Ainda conta como um identificador."
+      "label": "Anonymous visitor id",
+      "hint": "A daily-rotating hash of IP and user agent. Still counts as an identifier."
     }
   },
   "disclaimer": {
-    "title": "Este destino receberá a identidade do visitante",
-    "body": "O IP do cliente, o user agent ou o ID do visitante podem identificar uma pessoa. Ative-os somente se o seu aviso de privacidade cobrir o compartilhamento desses dados com o destino e você tiver uma base legal. Cookies, cabeçalhos de autenticação, query strings e corpos de requisição nunca são exportados."
+    "title": "This destination will receive visitor identity",
+    "body": "Client IP, user agent or visitor id can identify a person. Only enable them if your privacy notice covers sharing this data with the destination and you have a lawful basis. Cookies, auth headers, query strings and request bodies are never exported."
   },
-  "privacy": "Por padrão, nenhum IP de cliente, user agent ou ID de visitante é exportado. Cookies, cabeçalhos de autenticação, query strings e corpos de requisição nunca são exportados."
+  "privacy": "By default no client IP, user agent or visitor id is exported. Cookies, auth headers, query strings and request bodies are never exported."
 }

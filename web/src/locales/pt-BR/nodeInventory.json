@@ -1,32 +1,32 @@
 {
-  "title": "Inventário de servidores",
-  "description": "Sistema operacional, kernel e capacidade de cada servidor.",
-  "addresses": "Registro de IPs e portas",
-  "exportCsv": "Exportar CSV",
-  "exportJson": "Exportar JSON",
-  "rootOnly": "Apenas um administrador com acesso root pode ver o inventário de servidores.",
-  "filter": "Filtrar por nome, sistema, kernel ou endereço",
-  "unknown": "Desconhecido",
-  "notReported": "Ainda não enviou dados",
-  "empty": "Ainda não há servidores.",
-  "noMatch": "Nenhum servidor corresponde a este filtro.",
-  "eolWarning_one": "{{count}} servidor usa uma versão sem suporte ou perto do fim do suporte.",
-  "eolWarning_other": "{{count}} servidores usam uma versão sem suporte ou perto do fim do suporte.",
+  "title": "Server inventory",
+  "description": "Operating system, kernel and size of every server.",
+  "addresses": "IP and port register",
+  "exportCsv": "Export CSV",
+  "exportJson": "Export JSON",
+  "rootOnly": "Only an admin with root access can see the server inventory.",
+  "filter": "Filter by name, OS, kernel or address",
+  "unknown": "Unknown",
+  "notReported": "Has not reported yet",
+  "empty": "No servers yet.",
+  "noMatch": "No server matches this filter.",
   "support": {
-    "supported": "Com suporte até {{date}}",
-    "ending": "Suporte termina em {{date}}",
-    "ended": "Suporte terminou em {{date}}",
-    "unknown": "Data de suporte desconhecida"
+    "supported": "Supported until {{date}}",
+    "ending": "Support ends {{date}}",
+    "ended": "Support ended {{date}}",
+    "unknown": "Support date unknown"
   },
   "col": {
-    "server": "Servidor",
-    "os": "Sistema operacional",
+    "server": "Server",
+    "os": "Operating system",
     "kernel": "Kernel",
-    "cpu": "Núcleos de CPU",
-    "memory": "Memória",
-    "disk": "Disco",
+    "cpu": "CPU cores",
+    "memory": "Memory",
+    "disk": "Disk",
     "docker": "Docker",
-    "addresses": "Endereços"
+    "addresses": "Addresses"
   },
-  "assets": "Registros de ativos"
+  "assets": "Asset records",
+  "eolWarning_one": "{{count}} server runs a release that is out of support or close to it.",
+  "eolWarning_other": "{{count}} servers run a release that is out of support or close to it."
 }

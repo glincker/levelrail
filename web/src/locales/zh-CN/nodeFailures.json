@@ -1,49 +1,48 @@
 {
   "certBadge": {
-    "expired": "证书已过期",
-    "revoked": "证书已吊销",
-    "unknown": "证书到期时间未知",
-    "today": "证书今天到期",
-    "days_one": "证书将在 {{count}} 天后到期",
-    "days_other": "证书将在 {{count}} 天后到期",
-    "agentOutdated": "代理 {{version}} 版本过旧",
-    "agentOutdatedUnknown": "代理版本过旧（版本未知）",
-    "agentMinimum": "支持的最低代理版本为 {{version}}"
+    "expired": "Cert expired",
+    "revoked": "Cert revoked",
+    "unknown": "Cert expiry unknown",
+    "today": "Cert expires today",
+    "agentOutdated": "Agent {{version}} outdated",
+    "agentOutdatedUnknown": "Agent outdated, version unknown",
+    "agentMinimum": "Minimum supported agent version is {{version}}",
+    "days_other": "Cert expires in {{count}} days"
   },
   "connections": {
-    "title": "连接历史",
-    "loading": "正在加载连接历史",
-    "unavailable": "目前无法查看历史记录。",
-    "empty": "尚未记录任何状态变化。",
-    "to": "变为"
+    "title": "Connection history",
+    "loading": "Loading connection history",
+    "unavailable": "History is unavailable right now.",
+    "empty": "No status changes recorded yet.",
+    "to": "to"
   },
   "gpu": {
-    "ready": "就绪",
-    "runtimeMissing": "缺少 NVIDIA 运行时",
-    "runtimeHint": "在此服务器上安装 NVIDIA Container Toolkit 并重启 Docker，应用和模型即可使用 GPU。",
-    "reserved": "已预留 GPU {{reserved}} / {{total}}（空闲 {{free}}）",
-    "vram": "显存 {{used}} / {{total}}",
-    "reservedBy": "预留方",
-    "driver": "驱动 {{version}}"
+    "ready": "Ready",
+    "runtimeMissing": "NVIDIA runtime missing",
+    "runtimeHint": "Install the NVIDIA Container Toolkit on this server and restart Docker so apps and models can use the GPU.",
+    "reserved": "GPUs reserved {{reserved}} of {{total}} ({{free}} free)",
+    "vram": "VRAM {{used}} of {{total}}",
+    "reservedBy": "Reserved by",
+    "driver": "Driver {{version}}"
   },
   "history": {
-    "loadOlder": "加载更早记录",
-    "loadFailed": "无法加载更早的事件。"
+    "loadOlder": "Load older",
+    "loadFailed": "Could not load older events."
   },
   "timeline": {
-    "title": "时间线",
-    "empty": "此节点尚未发生任何事件。",
-    "loadFailed": "无法加载时间线。",
+    "title": "Timeline",
+    "empty": "Nothing has happened to this node yet.",
+    "loadFailed": "Could not load the timeline.",
     "step": {
-      "unreachable": "节点停止响应",
-      "recovering": "节点已恢复，正在等待确认",
-      "resolved": "节点已恢复，故障已解除",
-      "lost": "节点已标记为丢失",
-      "move": "{{name}} 已迁移到 {{target}}",
-      "fail": "无法迁移 {{name}}",
-      "fence": "已停止 {{name}} 的过期副本",
-      "wait": "正在等待节点返回以处理 {{name}}",
-      "restore": "{{name}} 已放置到 {{target}} 以便恢复"
+      "unreachable": "Node stopped answering",
+      "recovering": "Node is back, holding before it is cleared",
+      "resolved": "Node recovered, failure cleared",
+      "lost": "Node marked lost",
+      "move": "{{name}} moved to {{target}}",
+      "fail": "{{name}} could not be moved",
+      "fence": "Stale copy of {{name}} stopped",
+      "wait": "Waiting for the node to return for {{name}}",
+      "restore": "{{name}} placed on {{target}} for restore"
     }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "title": "Langsame Anfragen über {{ms}} ms",
-  "none": "Seit dem letzten Start hat keine Anfrage den Schwellwert überschritten.",
-  "hint": "Ändern Sie den Schwellwert unter Einstellungen, Laufzeiteinstellungen (api.slow_request_threshold). Er gilt ab der nächsten Anfrage."
+  "title": "Slow requests over {{ms}} ms",
+  "none": "No request has crossed the slow threshold since the last start.",
+  "hint": "Change the threshold in Settings, Runtime settings (api.slow_request_threshold). It applies to the next request."
 }

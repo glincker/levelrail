@@ -1,11 +1,11 @@
 {
-  "title": "Diese Einstellungen auf andere Server anwenden",
-  "subtitle": "Labels, Schwellenwerte, Kapazitätsgrenzen und Sicherung vor dem Patchen. Erst beim Anwenden ändert sich etwas.",
-  "choose": "Server wählen",
-  "preview": "Vorschau",
-  "apply": "Anwenden",
-  "close": "Schließen",
-  "applied": "angewendet",
-  "same": "Bereits gleich.",
-  "skipped": "übersprungen"
+  "title": "Apply these settings to other servers",
+  "subtitle": "Labels, thresholds, capacity limits and backup before patching. Nothing changes until you apply.",
+  "choose": "Choose servers",
+  "preview": "Preview",
+  "apply": "Apply",
+  "close": "Close",
+  "applied": "applied",
+  "same": "Already the same.",
+  "skipped": "skipped"
 }

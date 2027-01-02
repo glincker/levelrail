@@ -1,17 +1,17 @@
 {
   "backup": {
-    "button": "Respaldar ahora",
-    "label": "Respaldar {{name}} ahora"
+    "button": "Back up now",
+    "label": "Back up {{name}} now"
   },
   "drill": {
-    "button": "Repetir simulacro",
-    "label": "Repetir el simulacro de restauración de {{name}}"
+    "button": "Run drill again",
+    "label": "Run the restore drill of {{name}} again"
   },
   "task": {
-    "button": "Ejecutar de nuevo",
-    "label": "Ejecutar de nuevo la tarea de {{name}}",
-    "confirmTitle": "¿Ejecutar esta tarea de nuevo?",
-    "confirmBody": "La tarea de {{name}} se ejecuta una vez ahora. Puede modificar datos.",
-    "confirm": "Ejecutar tarea"
+    "button": "Run again",
+    "label": "Run the task of {{name}} again",
+    "confirmTitle": "Run this task again?",
+    "confirmBody": "The task of {{name}} runs once now. It may change data.",
+    "confirm": "Run task"
   }
 }

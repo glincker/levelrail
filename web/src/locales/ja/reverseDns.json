@@ -1,15 +1,15 @@
 {
-  "title": "逆引き DNS",
-  "description": "逆引き名のないサーバーは、受信側に拒否されがちです。",
-  "host": "メールのホスト名",
-  "check": "確認",
-  "current": "逆引き名: {{name}}",
-  "none": "なし",
-  "matches": "一致",
-  "forwardMissing": "ホスト名はまだ {{ip}} を指していません。",
-  "set": "設定",
-  "confirmTitle": "逆引き DNS を設定しますか？",
-  "confirm": "{{server}} の {{ip}} は {{name}} を返すようになります。",
-  "manual": "アドレスを所有する事業者で設定してください。",
-  "noAddress": "公開アドレスが見つかりません。"
+  "title": "Reverse DNS",
+  "description": "Mail receivers often reject a server whose address has no reverse name.",
+  "host": "Mail host name",
+  "check": "Check",
+  "current": "Reverse name: {{name}}",
+  "none": "none",
+  "matches": "Matches",
+  "forwardMissing": "The host name does not point at {{ip}} yet.",
+  "set": "Set",
+  "confirmTitle": "Set reverse DNS?",
+  "confirm": "{{ip}} will answer with {{name}} at {{server}}.",
+  "manual": "Set this at the provider that owns the address.",
+  "noAddress": "No public address was found."
 }

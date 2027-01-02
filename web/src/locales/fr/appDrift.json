@@ -1,12 +1,12 @@
 {
-  "field": "Champ",
-  "deployed": "Déployé",
-  "saved": "Enregistré",
-  "empty": "aucun",
+  "field": "Field",
+  "deployed": "Deployed",
+  "saved": "Saved",
+  "empty": "none",
   "env": {
-    "added": "variable ajoutée",
-    "removed": "variable supprimée",
-    "changed": "valeur modifiée"
+    "added": "variable added",
+    "removed": "variable removed",
+    "changed": "value changed"
   },
-  "deploy": "Ouvrir les déploiements"
+  "deploy": "Open deploys"
 }

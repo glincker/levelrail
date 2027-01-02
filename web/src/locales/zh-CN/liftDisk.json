@@ -1,5 +1,5 @@
 {
-  "fullIn": "按当前速度约 {{days}} 天后写满。",
-  "review": "查看清理方案",
-  "buys": "按当前增长速度，这能多撑约 {{days}} 天。"
+  "fullIn": "Full in about {{days}} days at the current rate.",
+  "review": "Review cleanup",
+  "buys": "At the current growth this buys about {{days}} more days."
 }

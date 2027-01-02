@@ -1,0 +1,41 @@
+{
+  "include": "Include",
+  "overwrite": "Replace the files already there",
+  "retry": "Retry",
+  "skip": "Skip",
+  "cancel": "Stop starting new items",
+  "canceled_toast": "No new items will start",
+  "held": "{{app}} is still stopped: {{reason}}",
+  "stepUp": "Confirm it is you to overwrite this server's data with backups.",
+  "hasData": "The volume already holds files",
+  "lowDisk": "Not enough free disk space",
+  "skipped": "Left out by you",
+  "canceledReason": "Canceled before it started",
+  "outcome": {
+    "title": "What came back",
+    "titleRunning": "What came back so far",
+    "recovered": "Recovered",
+    "not_recovered": "Not recovered",
+    "no_backup": "No backup",
+    "unknown": "Unknown",
+    "nothing_to_recover": "Nothing to recover",
+    "dataAsOf": "Data as of {{time}}. Later changes are not in it.",
+    "timeUnknown": "Backup time not recorded",
+    "unchecked": "Recovered means the restore finished without error. The contents were not checked.",
+    "reason": {
+      "no_backup": "No successful backup is recorded",
+      "backup_too_old": "The newest backup is older than the age limit",
+      "engine_keeps_no_data": "This engine keeps no data",
+      "not_retried": "Not part of the last retry",
+      "skipped_by_user": "Left out by you",
+      "volume_has_data": "The volume already holds files that were not checked",
+      "low_disk": "Not enough free disk space",
+      "canceled": "Canceled before it started",
+      "not_covered": "Shared or external volume, recovery does not restore it",
+      "restore_failed": "The restore failed, any files there may be partial",
+      "interrupted": "Cut off by a restart",
+      "in_progress": "Still in progress",
+      "report_predates_restore": "This report is older than the last server restore"
+    }
+  }
+}

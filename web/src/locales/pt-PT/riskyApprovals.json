@@ -1,0 +1,78 @@
+{
+  "label": "Second admin for risky actions",
+  "explainer": "When on, production deploys and restores of this project wait for a second admin to approve them.",
+  "pendingLink": "Pending approvals",
+  "loading": "Loading",
+  "noPermission": "You need permission to change settings.",
+  "loadError": "The setting could not be loaded.",
+  "saveError": "The change was not saved.",
+  "retry": "Retry",
+  "conflict": "Changed by someone else, reloaded.",
+  "outcome": {
+    "rejected": "The request from {{requester}} was rejected by {{name}}.",
+    "expired": "The request from {{requester}} expired before anyone decided it.",
+    "dismiss": "Dismiss"
+  },
+  "queue": {
+    "title": "Deploy approvals",
+    "description": "The two-person gate for deploys and promotions into a protected environment. Whoever requested one cannot approve or reject it.",
+    "columns": {
+      "service": "Service",
+      "action": "Action",
+      "image": "Image",
+      "status": "Status",
+      "requestedBy": "Requested by",
+      "created": "Created"
+    },
+    "action": {
+      "deploy": "Deploy",
+      "promote": "Promote",
+      "delete_app": "Delete app",
+      "restore_app": "Restore app",
+      "release_group": "Release group"
+    },
+    "emptyPendingTitle": "Nothing pending",
+    "emptyPendingBody": "No deploy or promotion is waiting on approval right now.",
+    "emptyFilteredTitle": "No approvals match this filter",
+    "emptyFilteredBody": "Try another status, or go back to pending requests.",
+    "clearFilter": "Clear filter",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "Approved: {{app}} now targets {{image}}.",
+    "rejected": "Approval request rejected.",
+    "approveError": "Could not approve.",
+    "rejectError": "Could not reject.",
+    "decidedBy": "By {{name}}",
+    "unknownDecider": "unknown",
+    "expires": "Expires {{time}}",
+    "progress": "{{received}} of {{required}} approvals",
+    "reason": "Reason: {{reason}}",
+    "from": "from {{source}}",
+    "dialog": {
+      "title": "Reject request for {{app}}",
+      "description": "The requester sees your reason. The app is not changed.",
+      "reasonLabel": "Reason (optional)",
+      "reasonPlaceholder": "Why is this being rejected?",
+      "cancel": "Cancel",
+      "confirm": "Reject request",
+      "busy": "Rejecting..."
+    },
+    "exportCsv": "Export CSV"
+  },
+  "bulk": {
+    "select": "Select {{app}}",
+    "selected": "Selected: {{n}}",
+    "approve": "Approve selected",
+    "reject": "Reject selected",
+    "approveTitle": "Approve the selected requests?",
+    "rejectTitle": "Reject the selected requests?",
+    "body": "Each request is decided on its own, and the server checks each one.",
+    "clear": "Clear selection",
+    "done": "Done",
+    "recorded": "Recorded, waiting for more approvals"
+  },
+  "stale": {
+    "approve": "Not approved: the app changed since this was requested ({{moved}}). Ask the agent to send the request again.",
+    "noState": "No state check: changes made after this request are not detected."
+  }
+}

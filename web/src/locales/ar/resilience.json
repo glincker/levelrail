@@ -1,0 +1,185 @@
+{
+  "title": "Resilience report",
+  "description": "The last measured result of each failure scenario, run against throwaway local containers. Only measured numbers are shown.",
+  "loadError": "Could not load the resilience report.",
+  "retry": "Re-check",
+  "status": {
+    "passed": "Passed",
+    "failed": "Failed",
+    "skipped": "Skipped"
+  },
+  "scenario": {
+    "kill-container": "Kill the serving container under traffic",
+    "daemon-unreachable": "Docker API unreachable during a deploy",
+    "control-plane-restart": "Control plane restart under traffic",
+    "disk-pressure": "Scratch volume filled",
+    "oom-during-readiness": "OOM kill during the readiness wait",
+    "ingress-steady": "Rising steady load through the ingress",
+    "deploy-latency": "Deploy latency from image to serving",
+    "rollout-under-traffic": "Rolling deploy of two replicas under traffic",
+    "ingress-concurrency": "Ingress throughput at fixed concurrency",
+    "replica-failover": "Kill one of two replicas under traffic"
+  },
+  "metrics": {
+    "recovery": "Recovery",
+    "errors": "Failed requests",
+    "ranAt": "Measured"
+  },
+  "notMeasured": "Not yet measured",
+  "empty": {
+    "title": "No chaos results recorded yet",
+    "body": "Run the scenarios on a machine with Docker and record them, and each result appears here."
+  },
+  "disk": {
+    "title": "Disk space guard",
+    "description": "Free space on the data directory and the Docker volume. Below the critical floor, deploys, pulls and backups are refused before they can fill the disk.",
+    "loadError": "Could not load disk status.",
+    "refusing": "A volume is below the critical floor. Deploys, image pulls and backups are refused until space is freed.",
+    "freeAction": "Free space now",
+    "freeing": "Cleaning up",
+    "free": "{{free}} free of {{total}}",
+    "thresholds": "Warns below {{low}} free, refuses risky operations below {{critical}}.",
+    "volume": {
+      "data": "Control plane data",
+      "docker": "Docker storage"
+    },
+    "level": {
+      "ok": "Healthy",
+      "low": "Low",
+      "critical": "Critical",
+      "unknown": "Unknown"
+    },
+    "toast": {
+      "freed": "Cleanup finished, {{size}} reclaimed",
+      "errorTitle": "Could not free space"
+    }
+  },
+  "cli": {
+    "summary": "Run the scenarios from a terminal instead",
+    "note": "Needs a CLI built with the chaoslive tag and a local Docker daemon."
+  },
+  "benchmarks": {
+    "title": "Benchmarks",
+    "description": "Results files from bench chaos run, kept with the host and build that produced them so runs can be shown and compared.",
+    "refresh": "Refresh",
+    "loadError": "Could not load benchmark results.",
+    "standingCaveat": {
+      "title": "Not production capacity numbers",
+      "body": "These runs measure a load generator and the control plane on one machine. Unless the host is a Linux server, they are NOT Linux production numbers. Read the caveats of each run before quoting a figure."
+    },
+    "caveatsTitle": "Read this first",
+    "empty": {
+      "title": "No benchmark runs stored yet",
+      "body": "Run the scenarios on a machine with Docker and upload the results file, and each run appears here."
+    },
+    "history": {
+      "title": "Run history",
+      "keep": "Keeps the newest {{count}} runs.",
+      "nonLinux": "Some runs are from non-Linux hosts.",
+      "select": "Select for compare",
+      "selectRun": "Select run {{id}} for compare",
+      "when": "Measured",
+      "build": "Build",
+      "host": "Host",
+      "result": "Result",
+      "actions": "Actions",
+      "view": "View",
+      "compare": "Compare selected",
+      "deleteRun": "Delete run {{id}}",
+      "passed_zero": "{{count}} passed",
+      "passed_one": "{{count}} passed",
+      "passed_two": "{{count}} passed",
+      "passed_few": "{{count}} passed",
+      "passed_many": "{{count}} passed",
+      "passed_other": "{{count}} passed",
+      "failed_zero": "{{count}} failed",
+      "failed_one": "{{count}} failed",
+      "failed_two": "{{count}} failed",
+      "failed_few": "{{count}} failed",
+      "failed_many": "{{count}} failed",
+      "failed_other": "{{count}} failed",
+      "repeat_zero": "{{count}} runs each",
+      "repeat_one": "{{count}} run each",
+      "repeat_two": "{{count}} runs each",
+      "repeat_few": "{{count}} runs each",
+      "repeat_many": "{{count}} runs each",
+      "repeat_other": "{{count}} runs each"
+    },
+    "groups": {
+      "failover": "Failover and recovery",
+      "deploy": "Deploy",
+      "rollout": "Rollout",
+      "throughput": "Throughput"
+    },
+    "host": {
+      "title": "Host and build",
+      "platform": "Platform",
+      "kernel": "Kernel",
+      "cpu": "CPU and cores",
+      "memory": "Memory",
+      "docker": "Docker engine",
+      "load": "Load average",
+      "loadValue": "{{start}} at start, {{end}} at end",
+      "version": "Version",
+      "commit": "Commit",
+      "runs": "Runs per scenario",
+      "note": "Note",
+      "unknown": "unknown"
+    },
+    "table": {
+      "scenario": "Scenario",
+      "run": "Run",
+      "status": "Status",
+      "summary": "What happened",
+      "metric": "Metric",
+      "runN": "Run {{n}}"
+    },
+    "limits": {
+      "title": "Limits table",
+      "question": "Question",
+      "status": "Status"
+    },
+    "method": "How these numbers were taken",
+    "allNumbers": "All numbers",
+    "chart": {
+      "aria": "{{title}}, requests per second by concurrency: {{summary}}",
+      "rateAria": "{{title}}, requests per second by offered rate: {{summary}}",
+      "latencyAria": "{{title}}, latency percentiles per step: {{summary}}",
+      "throughput": "Throughput (req/s) by {{axis}}",
+      "latency": "Latency (ms) by {{axis}}",
+      "concurrency": "concurrency",
+      "offeredRate": "offered rate (req/s)"
+    },
+    "compare": {
+      "title": "Compare",
+      "base": "Base",
+      "head": "Head",
+      "basis": "Each value is the median over that side's runs. A change under {{noise}} percent reads as the same.",
+      "warningsTitle": "Be careful reading this comparison",
+      "statusTitle": "Outcome changes",
+      "to": "to",
+      "delta": "Change",
+      "verdict": "Verdict",
+      "oneSided": "one side only",
+      "direction": {
+        "better": "Better",
+        "worse": "Worse",
+        "same": "Same"
+      },
+      "runs_zero": "{{count}} runs",
+      "runs_one": "{{count}} run",
+      "runs_two": "{{count}} runs",
+      "runs_few": "{{count}} runs",
+      "runs_many": "{{count}} runs",
+      "runs_other": "{{count}} runs"
+    },
+    "confirmDelete": {
+      "title": "Delete this benchmark run?",
+      "body": "Run {{id}} is removed for everyone. The results file you uploaded is not affected.",
+      "confirm": "Delete run"
+    },
+    "deleted": "Run deleted",
+    "deleteFailed": "Could not delete the run",
+    "methodShow": "Show how these numbers were taken ({{n}})"
+  }
+}

@@ -35,17 +35,17 @@
       "due": "Due",
       "grace": "In grace period"
     },
-    "more_one": "And {{count}} more not shown.",
-    "more_other": "And {{count}} more not shown.",
     "dryRun": "Dry run",
-    "reapNow_one": "Remove {{count}} due now",
-    "reapNow_other": "Remove {{count}} due now",
     "toast": {
       "dryRun_one": "Dry run: {{count}} resource would be removed.",
       "dryRun_other": "Dry run: {{count}} resources would be removed.",
       "reaped_one": "Removed {{count}} leftover resource.",
       "reaped_other": "Removed {{count}} leftover resources."
-    }
+    },
+    "more_one": "And {{count}} more not shown.",
+    "more_other": "And {{count}} more not shown.",
+    "reapNow_one": "Remove {{count}} due now",
+    "reapNow_other": "Remove {{count}} due now"
   },
   "authEngine": {
     "title": "Sign-in engine",
@@ -114,8 +114,6 @@
     "pause": "Pause all agents",
     "paused": "All agents paused.",
     "agentTokens": "Agent tokens",
-    "agentTokensCount_one": "{{count}} agent token exists.",
-    "agentTokensCount_other": "{{count}} agent tokens exist.",
     "updatedBy": "Last changed by {{name}}.",
     "viewAudit": "View agent activity in the audit log",
     "revoke": {
@@ -128,7 +126,9 @@
       "done_one": "{{count}} agent token revoked.",
       "done_other": "{{count}} agent tokens revoked."
     },
-    "loadFailed": "Could not load AI control settings."
+    "loadFailed": "Could not load AI control settings.",
+    "agentTokensCount_one": "{{count}} agent token exists.",
+    "agentTokensCount_other": "{{count}} agent tokens exist."
   },
   "tables": {
     "users": "Users",
@@ -173,12 +173,6 @@
       "nameRequired": "Name is required",
       "expiration": "Expiration",
       "never": "Never",
-      "days_one": "{{count}} day",
-      "days_other": "{{count}} days",
-      "minutes_one": "{{count}} minute",
-      "minutes_other": "{{count}} minutes",
-      "hours_one": "{{count}} hour",
-      "hours_other": "{{count}} hours",
       "agent": "Agent name (optional)",
       "agentPlaceholder": "e.g. Claude Code",
       "agentTooLong": "At most 64 characters",
@@ -196,13 +190,17 @@
       "allowChanges": "Allow changes",
       "readOnlyNote": "Read only: this token can view apps, deploys and logs but cannot change anything.",
       "allowChangesOn": "This token can change configuration. Pick exactly what below.",
-      "allowChangesWarning": "A token that can change things can be misused by anything that holds it, including an AI assistant tricked by text in logs or env values. Grant only what the integration needs."
+      "allowChangesWarning": "A token that can change things can be misused by anything that holds it, including an AI assistant tricked by text in logs or env values. Grant only what the integration needs.",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours"
     },
     "devFixtureBadge": "Dev fixture, local only",
     "devFixtureRootWarning": "Full access with a publicly known secret. Never expose this server to a network.",
     "devFixtureGroup": "Dev fixture tokens",
-    "devFixtureGroupCount_one": "{{count}} token",
-    "devFixtureGroupCount_other": "{{count}} tokens",
     "devFixtureGroupBody": "Seeded for local testing, with public secrets. Never created in release builds. Safe to ignore.",
     "rotate": "Rotate",
     "rotateLabel": "Rotate {{name}}",
@@ -211,7 +209,9 @@
       "can_change": "Can change"
     },
     "revoke": "Revoke",
-    "rowActions": "Actions for {{name}}"
+    "rowActions": "Actions for {{name}}",
+    "devFixtureGroupCount_one": "{{count}} token",
+    "devFixtureGroupCount_other": "{{count}} tokens"
   },
   "hostFirewall": {
     "nextTitle": "Next step",
@@ -772,16 +772,14 @@
     "revokeDescription": "The phone loses access at once and has to be paired again.",
     "revoked": "{{name}} revoked",
     "devicesTitle": "Paired devices",
+    "rowActions": "Actions for {{name}}",
     "devicesCount_one": "{{count}} device",
-    "devicesCount_other": "{{count}} devices",
-    "rowActions": "Actions for {{name}}"
+    "devicesCount_other": "{{count}} devices"
   },
   "oauthPage": {
     "eyebrow": "Sign-in",
     "title": "OAuth sign-in",
     "description": "Let people sign in with Google, GitHub, Microsoft, or a self-hosted identity provider instead of a password. What each person can do is set by their team role and any IAM policies.",
-    "connectedCount_one": "{{count}} provider connected",
-    "connectedCount_other": "{{count}} providers connected",
     "rail": {
       "label": "Sign-in summary",
       "summary": "Providers",
@@ -890,7 +888,9 @@
     },
     "setUp": "Set up",
     "openConsole": "Open {{provider}} console",
-    "loadError": "Could not load sign-in providers"
+    "loadError": "Could not load sign-in providers",
+    "connectedCount_one": "{{count}} provider connected",
+    "connectedCount_other": "{{count}} providers connected"
   },
   "gitProviders": {
     "eyebrow": "Git provider",
@@ -1019,15 +1019,11 @@
       "review": "Review",
       "view": "View",
       "fix": "Fix now",
-      "recoveryState_one": "{{level}}, {{count}} step to fix",
-      "recoveryState_other": "{{level}}, {{count}} steps to fix",
       "manageBrowsers": "Manage browsers",
       "passwordState": "Set on your Account page",
       "codeAdmins": "Code sign-in for admins",
       "codeOthers": "Code sign-in for other accounts",
       "limitsDefault": "On, default limits",
-      "limitsChanged_one": "On, {{count}} limit changed",
-      "limitsChanged_other": "On, {{count}} limits changed",
       "editLimits": "Edit limits",
       "viewLimits": "View limits",
       "loginLinks": "Login links",
@@ -1038,6 +1034,10 @@
       "guardReady": "Enforce looks safe to turn on",
       "changeMode": "Change mode",
       "configure": "Configure",
+      "recoveryState_one": "{{level}}, {{count}} step to fix",
+      "recoveryState_other": "{{level}}, {{count}} steps to fix",
+      "limitsChanged_one": "On, {{count}} limit changed",
+      "limitsChanged_other": "On, {{count}} limits changed",
       "staleCount_one": "{{count}} old secret",
       "staleCount_other": "{{count}} old secrets"
     },
@@ -1217,8 +1217,6 @@
     "errorTitle": "Could not read control plane health",
     "retry": "Try again",
     "findingsTitle": "Needs attention",
-    "findingsCount_one": "{{count}} finding",
-    "findingsCount_other": "{{count}} findings",
     "metricsTitle": "Runtime and database",
     "readingChip": "Now {{value}} / limit {{limit}}",
     "footprint": {
@@ -1255,7 +1253,9 @@
       "runtime": "Runtime",
       "database": "Database",
       "storage": "Storage"
-    }
+    },
+    "findingsCount_one": "{{count}} finding",
+    "findingsCount_other": "{{count}} findings"
   },
   "generalPage": {
     "title": "General",
@@ -1309,10 +1309,6 @@
       "open": "Test all",
       "title": "Test notification channels",
       "subtitle": "Each ticked channel gets a real message, one at a time.",
-      "send_one": "Send {{count}} test message",
-      "send_other": "Send {{count}} test messages",
-      "confirmTitle_one": "Send {{count}} test message?",
-      "confirmTitle_other": "Send {{count}} test messages?",
       "confirmBody": "This sends real messages to: {{names}}.",
       "pagers": "Pager channels start unticked: a test can wake someone.",
       "shared": "{{names}} show the same address, which gets one message each.",
@@ -1333,7 +1329,11 @@
         "refused": "Refused",
         "unclear": "Unclear, the message may have arrived",
         "notSent": "Not sent"
-      }
+      },
+      "send_one": "Send {{count}} test message",
+      "send_other": "Send {{count}} test messages",
+      "confirmTitle_one": "Send {{count}} test message?",
+      "confirmTitle_other": "Send {{count}} test messages?"
     },
     "timeline": {
       "label": "Recent delivery attempts, oldest first",
@@ -1344,8 +1344,6 @@
     "title": "Notification channels",
     "description": "Connect Slack, Discord, Telegram, a generic webhook, or email once, then attach it from any app's deploy notifications.",
     "help": "Notifications guide",
-    "enabledCount_one": "{{count}} channel enabled",
-    "enabledCount_other": "{{count}} channels enabled",
     "empty": {
       "title": "No notification channels connected",
       "body": "Connect Slack, Discord, Telegram, a generic webhook, or email once here, then attach it from any app instead of retyping a URL."
@@ -1377,26 +1375,26 @@
       "resumed": "Channel \"{{name}}\" resumed.",
       "toggleFailed": "Could not change the channel.",
       "lastFailure": "Last failure {{when}}: {{message}}"
-    }
+    },
+    "enabledCount_one": "{{count}} channel enabled",
+    "enabledCount_other": "{{count}} channels enabled"
   },
   "registryPage": {
     "eyebrow": "Builds",
     "title": "Registry credentials",
     "description": "Usernames and passwords for pulling private images with build.type: image, referenced by name from app.yaml.",
     "help": "Registry guide",
-    "count_one": "{{count}} credential",
-    "count_other": "{{count}} credentials",
     "empty": {
       "title": "No registry credentials",
       "body": "Add a username and password (or access token) to pull private images from a container registry, referenced by name from app.yaml's build.registryCredential field."
     },
     "banner": {
+      "expiredBody": "Private image pulls using an expired credential will fail on the next deploy. Replace it before then.",
+      "expiringBody": "Rotate it at the registry and update it here before the date shown in the table.",
       "expired_one": "{{count}} registry credential has expired",
       "expired_other": "{{count}} registry credentials have expired",
-      "expiredBody": "Private image pulls using an expired credential will fail on the next deploy. Replace it before then.",
       "expiring_one": "{{count}} registry credential expires soon",
-      "expiring_other": "{{count}} registry credentials expire soon",
-      "expiringBody": "Rotate it at the registry and update it here before the date shown in the table."
+      "expiring_other": "{{count}} registry credentials expire soon"
     },
     "table": {
       "label": "Registry credentials",
@@ -1483,7 +1481,9 @@
     "copied": "Copied",
     "copy": "Copy",
     "disable": "Disable",
-    "disabling": "Disabling..."
+    "disabling": "Disabling...",
+    "count_one": "{{count}} credential",
+    "count_other": "{{count}} credentials"
   },
   "backupCopies": {
     "title": "Second destination",
@@ -1542,8 +1542,6 @@
     "title": "Backup targets",
     "description": "S3-compatible buckets connected as backup destinations for managed databases. AWS S3, Cloudflare R2, or any other S3-compatible endpoint.",
     "help": "Backups guide",
-    "count_one": "{{count}} target",
-    "count_other": "{{count}} targets",
     "empty": {
       "title": "No backup targets connected",
       "body": "Connect an S3-compatible bucket (AWS S3, Cloudflare R2, or any other S3-compatible endpoint) to use as a backup destination for managed databases."
@@ -1610,32 +1608,34 @@
       "revokeConsequence": "The server can no longer read or write here. Files it already stored are kept.",
       "revokeDelete": "Revoke and delete files",
       "revokeDeleteConsequence": "The server can no longer read or write here, and every backup it stored on this server is deleted."
-    }
+    },
+    "count_one": "{{count}} target",
+    "count_other": "{{count}} targets"
   },
   "certificatesPage": {
     "eyebrow": "Ingress",
     "title": "TLS certificates",
     "description": "Every domain's certificate, automatic or custom, with expiry and a renew action. Use Renew now to force an immediate re-issuance instead of waiting for the next scheduled check.",
     "help": "Domains and ingress guide",
-    "count_one": "{{count}} domain",
-    "count_other": "{{count}} domains",
     "empty": {
       "title": "No domains configured yet",
       "body": "Add a domain to an app to see its certificate here, automatic or custom."
     },
     "banner": {
+      "expiredBody": "Visitors to those domains see a browser warning. Use Renew now on the row, or check that the domain still points at this server.",
+      "expiringBody": "Automatic certificates renew on their own. If one stays in this state, force a renewal from its row.",
       "expired_one": "{{count}} certificate has expired",
       "expired_other": "{{count}} certificates have expired",
-      "expiredBody": "Visitors to those domains see a browser warning. Use Renew now on the row, or check that the domain still points at this server.",
       "expiring_one": "{{count}} certificate expires soon",
-      "expiring_other": "{{count}} certificates expire soon",
-      "expiringBody": "Automatic certificates renew on their own. If one stays in this state, force a renewal from its row."
+      "expiring_other": "{{count}} certificates expire soon"
     },
     "table": {
       "noApp": "No app",
       "notIssued": "Not yet issued",
       "orphaned": "Certificate remains from a domain no longer configured on any app"
-    }
+    },
+    "count_one": "{{count}} domain",
+    "count_other": "{{count}} domains"
   },
   "tokensPage": {
     "eyebrow": "Access",
@@ -1643,17 +1643,15 @@
     "description": "Scoped, revocable credentials for the CLI, CI, and MCP integrations. Session login only mints tokens: a token can never mint or revoke another token on its own behalf.",
     "help": "API reference",
     "docsLink": "View API docs",
-    "activeCount_one": "{{count}} active token",
-    "activeCount_other": "{{count}} active tokens",
     "expiring": {
+      "body": "Create a replacement with the same access, switch your integration over, then revoke the old one.",
       "title_one": "{{count}} token expires within 14 days",
-      "title_other": "{{count}} tokens expire within 14 days",
-      "body": "Create a replacement with the same access, switch your integration over, then revoke the old one."
+      "title_other": "{{count}} tokens expire within 14 days"
     },
     "banner": {
+      "body": "A leaked root token can change anything on this instance. Revoke it and mint a narrower one with an expiry.",
       "title_one": "{{count}} root token never expires",
-      "title_other": "{{count}} root tokens never expire",
-      "body": "A leaked root token can change anything on this instance. Revoke it and mint a narrower one with an expiry."
+      "title_other": "{{count}} root tokens never expire"
     },
     "revoked": {
       "title": "Revoked tokens",
@@ -1664,36 +1662,36 @@
       "empty": "No revoked tokens. Tokens you revoke show up here until they are removed.",
       "revokedAt": "Revoked",
       "confirmTitle": "Remove revoked tokens?",
-      "confirmBody_one": "{{count}} revoked token will be removed for good.",
-      "confirmBody_other": "{{count}} revoked tokens will be removed for good.",
       "confirmConsequence": "Active tokens are not touched. Audit history keeps the names of who used them.",
       "confirmAction": "Remove revoked tokens",
-      "cleaned_one": "Removed {{count}} revoked token.",
-      "cleaned_other": "Removed {{count}} revoked tokens.",
       "showList": "Show tokens",
-      "hideList": "Hide tokens"
+      "hideList": "Hide tokens",
+      "confirmBody_one": "{{count}} revoked token will be removed for good.",
+      "confirmBody_other": "{{count}} revoked tokens will be removed for good.",
+      "cleaned_one": "Removed {{count}} revoked token.",
+      "cleaned_other": "Removed {{count}} revoked tokens."
     },
     "attention": {
       "title_one": "1 token needs attention",
       "title_other": "{{count}} token issues need attention"
-    }
+    },
+    "activeCount_one": "{{count}} active token",
+    "activeCount_other": "{{count}} active tokens"
   },
   "usersPage": {
     "eyebrow": "Access",
     "title": "Users",
     "description": "Everyone with access to this platform, and what each account can do.",
     "help": "Teams and roles guide",
-    "count_one": "{{count}} user",
-    "count_other": "{{count}} users",
     "pendingInvites": "Pending invites",
     "empty": {
       "title": "No users found",
       "body": "Invite a teammate or create a user from the actions above."
     },
     "banner": {
+      "body": "Invitees have no access until they open their link. Copy it again from the pending invites list below if it got lost.",
       "title_one": "{{count}} invite is waiting to be accepted",
-      "title_other": "{{count}} invites are waiting to be accepted",
-      "body": "Invitees have no access until they open their link. Copy it again from the pending invites list below if it got lost."
+      "title_other": "{{count}} invites are waiting to be accepted"
     },
     "table": {
       "label": "Users",
@@ -1730,8 +1728,6 @@
       "required": "{{email}} must change their password.",
       "cleared": "{{email}} can sign in with their current password."
     },
-    "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending",
     "twoFactorReset": {
       "title": "Reset two-factor",
       "body": "Removes the authenticator and recovery codes of {{email}} and signs them out everywhere.",
@@ -1752,7 +1748,11 @@
       "newLinkFailed": "Could not create a new link for {{email}}: {{error}}",
       "newLinkRevoked": "The old invite for {{email}} is revoked, but a new one could not be created: {{error}}",
       "revoke": "Revoke"
-    }
+    },
+    "count_one": "{{count}} user",
+    "count_other": "{{count}} users",
+    "pendingCount_one": "{{count}} pending",
+    "pendingCount_other": "{{count}} pending"
   },
   "cliAccessPage": {
     "eyebrow": "Access",
@@ -1780,8 +1780,6 @@
       "title": "CLI tokens",
       "body": "Each CLI login is a token bound to this server. Revoke one to cut that machine off."
     },
-    "waitingCount_one": "{{count}} login waiting",
-    "waitingCount_other": "{{count}} logins waiting",
     "rail": {
       "label": "CLI summary",
       "status": "Status",
@@ -1793,9 +1791,9 @@
     "ciHint": "Running from CI or a script instead of a person at a keyboard? Use an API token, nothing to approve by hand.",
     "ciLink": "Create an API token",
     "banner": {
+      "body": "Approve it below only if you started it. If the requesting IP looks wrong, deny it.",
       "title_one": "{{count}} CLI login is waiting for approval",
-      "title_other": "{{count}} CLI logins are waiting for approval",
-      "body": "Approve it below only if you started it. If the requesting IP looks wrong, deny it."
+      "title_other": "{{count}} CLI logins are waiting for approval"
     },
     "steps": {
       "install": {
@@ -1828,7 +1826,9 @@
       },
       "qrLabel": "QR code of the server address",
       "note": "Check that your computer prints the same values. The QR code holds only the address."
-    }
+    },
+    "waitingCount_one": "{{count}} login waiting",
+    "waitingCount_other": "{{count}} logins waiting"
   },
   "accountPage": {
     "userAccountRequired": {
@@ -1860,8 +1860,6 @@
       "revoke": "Sign out",
       "revoked": "Session ended",
       "revokeOthers": "Sign out all other sessions",
-      "revokedOthers_one": "{{count}} other session ended",
-      "revokedOthers_other": "{{count}} other sessions ended",
       "devices": "Trusted devices",
       "deviceRemove": "Remove",
       "deviceRemoved": "Trusted device removed",
@@ -1874,8 +1872,6 @@
         "cli": "CLI",
         "api": "API"
       },
-      "networks_one": "{{count}} network",
-      "networks_other": "{{count}} networks",
       "tone": {
         "live": "Active now",
         "recent": "Active in the last hour",
@@ -1905,7 +1901,11 @@
       "showAll": "Show all {{total}} sessions",
       "showFewer": "Show fewer",
       "kept": "Kept signed in",
-      "until": "Signed in until {{date}}"
+      "until": "Signed in until {{date}}",
+      "revokedOthers_one": "{{count}} other session ended",
+      "revokedOthers_other": "{{count}} other sessions ended",
+      "networks_one": "{{count}} network",
+      "networks_other": "{{count}} networks"
     },
     "tokens": {
       "title": "My API tokens",
@@ -2086,9 +2086,9 @@
     "filterPlaceholder": "Filter by path, method, ability, or description",
     "filterLabel": "Filter routes",
     "summary": "{{count}} routes, {{examples}} with a worked example ({{percent}}%). A route with no description just means its registration has no doc comment above it yet, not that it is unsupported.",
+    "noMatch": "No routes match \"{{filter}}\".",
     "routeCount_one": "{{count}} route",
-    "routeCount_other": "{{count}} routes",
-    "noMatch": "No routes match \"{{filter}}\"."
+    "routeCount_other": "{{count}} routes"
   },
   "builtInRegistryPage": {
     "title": "Container registry",
@@ -2355,8 +2355,6 @@
     "workloads": "Apps and databases",
     "apps": "apps",
     "databases": "databases",
-    "failing_one": "{{count}} failing app",
-    "failing_other": "{{count}} failing apps",
     "activity": "Recent activity",
     "showMore": "Show more",
     "actions": {
@@ -2398,7 +2396,9 @@
       "input": "Banner image file",
       "uploading": "Uploading banner",
       "hint": "PNG or JPEG, up to {{max}} KB."
-    }
+    },
+    "failing_one": "{{count}} failing app",
+    "failing_other": "{{count}} failing apps"
   },
   "agentsPage": {
     "title": "Agents",
@@ -2719,8 +2719,6 @@
     "logArchiveBody": "Ships node-local logs to a destination on a schedule. Apps with their own policy (app Logs, Archive tab) are kept separate."
   },
   "doctorPage": {
-    "notApplicable_one": "{{count}} check does not apply on this Mac",
-    "notApplicable_other": "{{count}} checks do not apply on this Mac",
     "title": "Doctor",
     "description": "One health check for this server: Docker, disk, ports, certificates, backups, nodes and more. The CLI doctor command runs the same checks.",
     "guide": "Doctor guide",
@@ -2740,25 +2738,17 @@
     "copyFailed": "Could not copy to the clipboard",
     "noMatches": "No checks match this filter.",
     "allPassedTitle": "All checks passed",
-    "failedTitle_one": "{{count}} check failed",
-    "failedTitle_other": "{{count}} checks failed",
-    "warnTitle_one": "{{count}} check needs a look",
-    "warnTitle_other": "{{count}} checks need a look",
     "progress": "{{done}} of {{total}} checks finished",
     "streamErrorTitle": "The check stream was interrupted",
     "streamErrorBody": "Results so far are shown. Use Re-run checks to start again.",
     "counts": {
+      "ok": "{{count}} passing",
+      "unknown": "{{count}} not checked",
       "fail_one": "{{count}} failing",
       "fail_other": "{{count}} failing",
       "warn_one": "{{count}} warning",
-      "warn_other": "{{count}} warnings",
-      "ok": "{{count}} passing",
-      "unknown": "{{count}} not checked"
+      "warn_other": "{{count}} warnings"
     },
-    "fixAll_one": "Fix {{count}} safe issue",
-    "fixAll_other": "Fix all {{count}} safe issues",
-    "fixAllTitle_one": "Apply {{count}} safe fix?",
-    "fixAllTitle_other": "Apply {{count}} safe fixes?",
     "fixAllBody": "Only one-click fixes that are safe are included. Anything that restarts a service or opens access stays a separate, deliberate step. These are the changes:",
     "fixAllConfirm": "Apply fixes",
     "fixAllPending": "Applying...",
@@ -2799,7 +2789,17 @@
         "title": "Other checks",
         "description": "Additional checks reported by this control plane."
       }
-    }
+    },
+    "notApplicable_one": "{{count}} check does not apply on this Mac",
+    "notApplicable_other": "{{count}} checks do not apply on this Mac",
+    "failedTitle_one": "{{count}} check failed",
+    "failedTitle_other": "{{count}} checks failed",
+    "warnTitle_one": "{{count}} check needs a look",
+    "warnTitle_other": "{{count}} checks need a look",
+    "fixAll_one": "Fix {{count}} safe issue",
+    "fixAll_other": "Fix all {{count}} safe issues",
+    "fixAllTitle_one": "Apply {{count}} safe fix?",
+    "fixAllTitle_other": "Apply {{count}} safe fixes?"
   },
   "firewallRules": {
     "checkStatus": {
@@ -3177,8 +3177,6 @@
     "default": "Default",
     "account": "Signed in as {{name}}",
     "accountUnknown": "Account not read yet",
-    "sources_one": "{{count}} git source",
-    "sources_other": "{{count}} git sources",
     "scopeNote": "Connections belong to this control plane and are managed by admins. Anyone allowed to read repositories can browse what an account can see.",
     "state": {
       "ok": "Connected",
@@ -3311,11 +3309,11 @@
       "check": "Check token",
       "scopesFound": "Scopes: {{scopes}}",
       "scopesUnknown": "This host does not report a token's scopes. Repository access is checked instead.",
-      "repos_one": "Can reach {{count}}{{plus}} repository.",
-      "repos_other": "Can reach {{count}}{{plus}} repositories.",
       "noRepos": "No repositories are reachable yet. Tick the repository scopes, or make sure the account is a member of a project.",
       "connected": "Account connected",
-      "connectedBody": "The token was checked and stored encrypted."
+      "connectedBody": "The token was checked and stored encrypted.",
+      "repos_one": "Can reach {{count}}{{plus}} repository.",
+      "repos_other": "Can reach {{count}}{{plus}} repositories."
     },
     "toast": {
       "added": "Account saved",
@@ -3324,14 +3322,14 @@
       "renameFailed": "Could not rename the account",
       "authorized": "Account authorized",
       "authorizedBody": "Its repositories are now available to pick from."
-    }
+    },
+    "sources_one": "{{count}} git source",
+    "sources_other": "{{count}} git sources"
   },
   "gitConnectionsHub": {
     "title": "Git providers",
     "description": "Every Git account connected to this server, across all hosts.",
     "loadFailed": "Could not load your Git accounts. Try again in a moment.",
-    "attention_one": "{{count}} account needs attention. Reconnect it so its apps keep deploying.",
-    "attention_other": "{{count}} accounts need attention. Reconnect them so their apps keep deploying.",
     "openSettings": "Provider settings",
     "scopes": "Scopes: {{scopes}}",
     "banner": {
@@ -3401,7 +3399,9 @@
         "asks": "You will paste your organization URL and a personal access token.",
         "access": "Access follows the token's permissions."
       }
-    }
+    },
+    "attention_one": "{{count}} account needs attention. Reconnect it so its apps keep deploying.",
+    "attention_other": "{{count}} accounts need attention. Reconnect them so their apps keep deploying."
   },
   "heartbeat": {
     "title": "Off-host heartbeat",
@@ -3868,11 +3868,11 @@
     },
     "list": {
       "label": "Active exports",
-      "sent_one": "{{count}} sent",
-      "sent_other": "{{count}} sent",
       "delete": "Delete",
       "deleteTitle": "Delete {{name}} export?",
-      "deleteConsequence": "Logs and metrics stop being sent to this service."
+      "deleteConsequence": "Logs and metrics stop being sent to this service.",
+      "sent_one": "{{count}} sent",
+      "sent_other": "{{count}} sent"
     }
   },
   "organizationsList": {
@@ -3881,8 +3881,6 @@
     "emptyTitle": "No organizations yet",
     "emptyDescription": "Organizations keep related projects together. A project with no organization is just as valid.",
     "defaultBadge": "Default",
-    "projects_one": "{{count}} project",
-    "projects_other": "{{count}} projects",
     "created": "Created {{when}}",
     "search": "Search organizations",
     "sortLabel": "Sort organizations",
@@ -3892,6 +3890,8 @@
     "actions": "Actions for {{name}}",
     "delete": "Delete",
     "deleteDisabled": "The default organization cannot be deleted.",
+    "projects_one": "{{count}} project",
+    "projects_other": "{{count}} projects",
     "deleteHolds_one": "This organization holds {{count}} project.",
     "deleteHolds_other": "This organization holds {{count}} projects.",
     "apps_one": "{{count}} app",
@@ -4071,12 +4071,12 @@
     "lastSkip": "Last skipped",
     "lowDisk": "Low disk",
     "keep": "Keep",
-    "keepValue_one": "{{count}} backup",
-    "keepValue_other": "{{count}} backups",
     "floor": "Free space floor",
     "floorValue": "{{mb}} MB",
     "never": "Never",
-    "none": "None"
+    "none": "None",
+    "keepValue_one": "{{count}} backup",
+    "keepValue_other": "{{count}} backups"
   },
   "alertHistoryLabel": "Alert history",
   "alertHistoryEmptyTitle": "No alert history yet",

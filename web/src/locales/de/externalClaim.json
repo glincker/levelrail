@@ -1,4 +1,4 @@
 {
-  "keep": "Als App behalten",
-  "keepLabel": "{{name}} als App behalten"
+  "keep": "Keep as app",
+  "keepLabel": "Keep {{name}} as an app"
 }

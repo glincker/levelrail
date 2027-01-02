@@ -1,0 +1,37 @@
+{
+  "title": "Services",
+  "deployAll": "Deploy all",
+  "rollbackAll": "Roll back all",
+  "deployTitle": "Deploy all services",
+  "rollbackTitle": "Roll back all services",
+  "planHint": "Services run in this order. Nothing changes until you confirm.",
+  "planLoading": "Building the plan...",
+  "planLabel": "Plan",
+  "applying": "Applying...",
+  "loadFailed": "Could not load services.",
+  "resultOk": "Done: {{count}} steps finished.",
+  "resultFailed": "Stopped at {{name}}.",
+  "resultRolledBack": "Rolled back: {{list}}.",
+  "reviewApproval": "Review approval",
+  "kind": {
+    "app": "App",
+    "database": "Database"
+  },
+  "step": {
+    "deploy": "deploy",
+    "rollback": "rollback",
+    "wait": "wait"
+  },
+  "previewLabel": "Deploy preview",
+  "previewNone": "Nothing would change",
+  "previewMore": "+{{count}} more",
+  "previewChange_image": "image",
+  "previewChange_env": "{{count}} env",
+  "previewChange_ports": "ports",
+  "previewDetail_image": "image {{from}} to {{to}}",
+  "previewDetail_envAdded": "+{{count}} env",
+  "previewDetail_envRemoved": "-{{count}} env",
+  "previewDetail_envChanged": "~{{count}} env",
+  "previewDetail_ports": "port {{to}}",
+  "previewChanges_other": "{{count}} would redeploy"
+}

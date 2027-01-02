@@ -1,50 +1,50 @@
 {
-  "title": "エクスポート",
-  "description": "{{name}} をお使いのシステムに必要な形式でダウンロードします。",
-  "formatLabel": "形式",
+  "title": "Export",
+  "description": "Download {{name}} in the format your system needs.",
+  "formatLabel": "Format",
   "format": {
     "pem-bundle": {
-      "name": "PEM バンドル",
-      "hint": "完全なチェーンを PEM ファイルで出力します。キーを含める場合は zip に入ります。"
+      "name": "PEM bundle",
+      "hint": "Full chain as a PEM file, plus the key in a zip when included."
     },
     "pfx": {
       "name": "PFX (PKCS#12)",
-      "hint": "鍵とチェーンを含むパスワード保護ファイルです。Windows、IIS、各種アプライアンス向けです。"
+      "hint": "One password protected file with key and chain, for Windows, IIS and appliances."
     },
     "jks": {
-      "name": "Java キーストア (PKCS#12)",
-      "hint": "Java 9 以降がそのまま読み込める .p12 キーストアです。"
+      "name": "Java keystore (PKCS#12)",
+      "hint": "A .p12 keystore that Java 9 and later read directly."
     },
     "k8s-secret": {
-      "name": "Kubernetes シークレット",
-      "hint": "kubernetes.io/tls 型の Secret マニフェストです。"
+      "name": "Kubernetes secret",
+      "hint": "A kubernetes.io/tls Secret manifest."
     }
   },
   "k8s": {
-    "name": "シークレット名",
-    "namePlaceholder": "ホスト名から自動設定",
-    "namespace": "ネームスペース"
+    "name": "Secret name",
+    "namePlaceholder": "Derived from the host",
+    "namespace": "Namespace"
   },
   "key": {
-    "toggle": "秘密鍵を含める",
-    "warning": "この鍵を持つ人は、あなたのサイトになりすませます。エクスポートは記録され、回数も制限されます。ファイルは非公開に保ち、使い終えたら削除してください。",
-    "confirm": "確認のため {{name}} を入力してください",
-    "off": "証明書とそのチェーンのみをエクスポートします。鍵は含まれません。"
+    "toggle": "Include the private key",
+    "warning": "Anyone with this key can impersonate your site. The export is logged and rate limited. Keep the file private and delete it when you are done.",
+    "confirm": "Type {{name}} to confirm",
+    "off": "Only the certificate and its chain are exported, no key."
   },
-  "cancel": "キャンセル",
-  "download": "ダウンロード",
-  "preparing": "準備中...",
-  "done": "{{file}} をエクスポートしました",
-  "button": "エクスポート",
+  "cancel": "Cancel",
+  "download": "Download",
+  "preparing": "Preparing...",
+  "done": "Exported {{file}}",
+  "button": "Export",
   "password": {
-    "label": "パスワード",
-    "again": "パスワードを再入力",
-    "short": "{{count}} 文字以上にしてください。",
-    "mismatch": "パスワードが一致しません。",
+    "label": "Password",
+    "again": "Repeat the password",
+    "short": "Use at least {{count}} characters.",
+    "mismatch": "The passwords do not match.",
     "hint": {
-      "pfx": "ファイルを開くために必要です。保存されません。",
-      "jks": "キーストアを開くために必要です。保存されません。"
+      "pfx": "Needed to open the file. It is not stored.",
+      "jks": "Needed to open the keystore. It is not stored."
     }
   },
-  "legacy": "Java 8 や古い機器向けの旧式の暗号化です。弱い RC2 または 3DES と SHA1 の MAC を使うため、Java 8 以前のツールにだけ使ってください。"
+  "legacy": "Older encryption for Java 8 and old appliances. It uses weak RC2 or 3DES with a SHA1 MAC, so use it only for Java 8 or older tools."
 }

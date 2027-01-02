@@ -1,88 +1,88 @@
 {
-  "title": "Источники шаблонов",
-  "description": "Добавляйте репозитории Git со своими шаблонами, смотрите изменения и одобряйте каждый шаблон.",
+  "title": "Template sources",
+  "description": "Add Git repositories of your own templates, see what changed and approve each one.",
   "permission": {
-    "title": "Нужен доступ администратора",
-    "description": "Управлять источниками шаблонов может только администратор."
+    "title": "Admin access needed",
+    "description": "Only an admin can manage template sources."
   },
-  "loadError": "Не удалось загрузить источники шаблонов",
-  "retry": "Повторить",
-  "cancel": "Отмена",
-  "close": "Закрыть",
-  "keyFrom": "Ключ деплоя из {{app}}",
+  "loadError": "Could not load template sources",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "close": "Close",
+  "keyFrom": "Deploy key from {{app}}",
   "off": {
-    "title": "Источники шаблонов выключены",
-    "description": "Включите их, чтобы добавлять репозитории с шаблонами. Без вашего одобрения ничего нельзя установить.",
-    "action": "Включить",
-    "confirmTitle": "Разрешить внешние репозитории шаблонов?",
-    "confirmDescription": "Администраторы смогут добавлять репозитории Git на публичных хостах. Каждый шаблон проверяется и требует вашего одобрения перед установкой.",
-    "done": "Источники шаблонов включены"
+    "title": "Template sources are off",
+    "description": "Turn them on to add repositories of templates. Nothing can be installed until you approve it.",
+    "action": "Turn on",
+    "confirmTitle": "Allow outside template repositories?",
+    "confirmDescription": "Admins will be able to add Git repositories on public hosts. Every template is validated and needs your approval before it can be installed.",
+    "done": "Template sources are on"
   },
   "empty": {
-    "title": "Источников шаблонов пока нет",
-    "description": "Добавьте репозиторий Git, синхронизируйте его и одобрите шаблоны, которым доверяете."
+    "title": "No template sources yet",
+    "description": "Add a Git repository, sync it, then approve the templates you trust."
   },
   "add": {
-    "open": "Добавить источник",
-    "title": "Добавить источник шаблонов",
-    "description": "Репозиторий сохраняется сейчас, а загружается только при синхронизации.",
-    "url": "Адрес репозитория",
-    "urlHint": "HTTPS или SSH на публичном хосте. Не указывайте в нём пароль или токен.",
-    "name": "Имя",
-    "nameHint": "Строчные латинские буквы, цифры и дефисы. Шаблоны отображаются как имя/шаблон.",
-    "ref": "Ветка",
-    "refHint": "Оставьте пустым для ветки по умолчанию.",
-    "keyApp": "Приложение с ключом деплоя",
-    "keyAppHint": "Репозитории SSH используют ключ деплоя, сохранённый в этом приложении.",
-    "footer": "Следующий шаг: синхронизация",
-    "submit": "Добавить источник",
-    "done": "Источник {{name}} добавлен. Синхронизируйте его, чтобы загрузить шаблоны."
+    "open": "Add source",
+    "title": "Add a template source",
+    "description": "The repository is saved now and downloaded only when you sync it.",
+    "url": "Repository address",
+    "urlHint": "HTTPS or SSH, on a public host. Do not put a password or token in it.",
+    "name": "Name",
+    "nameHint": "Lowercase letters, digits and dashes. Templates appear as name/template.",
+    "ref": "Branch",
+    "refHint": "Leave empty for the default branch.",
+    "keyApp": "App with the deploy key",
+    "keyAppHint": "SSH repositories reuse the deploy key stored on this app.",
+    "footer": "Next step: sync",
+    "submit": "Add source",
+    "done": "Added {{name}}. Sync it to load its templates."
   },
   "status": {
-    "ok": "Синхронизирован",
-    "partial": "Синхронизирован частично",
-    "error": "Ошибка синхронизации",
-    "pending": "Не синхронизирован"
+    "ok": "Synced",
+    "partial": "Partly synced",
+    "error": "Sync failed",
+    "pending": "Not synced"
   },
   "sync": {
-    "action": "Синхронизировать",
-    "last": "Синхронизирован",
-    "never": "Ещё не синхронизирован. Синхронизируйте, чтобы загрузить шаблоны.",
-    "added": "Новые:",
-    "changed": "Изменены, нужна проверка:",
-    "removed": "Удалены:",
-    "skipped": "Пропущены:",
-    "noChanges": "С последней синхронизации изменений нет."
+    "action": "Sync",
+    "last": "Synced",
+    "never": "Never synced. Sync to load its templates.",
+    "added": "New:",
+    "changed": "Changed, needs review:",
+    "removed": "Removed:",
+    "skipped": "Skipped:",
+    "noChanges": "No changes since the last sync."
   },
   "remove": {
-    "action": "Удалить {{name}}",
-    "title": "Удалить {{name}}?",
-    "description": "Шаблоны и одобрения источника будут удалены. Уже установленные из него приложения продолжат работать.",
-    "confirm": "Удалить источник",
-    "done": "Источник {{name}} удалён"
+    "action": "Remove {{name}}",
+    "title": "Remove {{name}}?",
+    "description": "Its templates and approvals are removed. Apps you already installed from it keep running.",
+    "confirm": "Remove source",
+    "done": "Removed {{name}}"
   },
   "entries": {
-    "label": "Шаблоны из {{name}}",
-    "none": "В этом репозитории не найдено подходящих шаблонов.",
-    "approved": "Одобрен",
-    "needsReview": "Нужна проверка",
-    "review": "Проверить",
-    "view": "Открыть",
-    "reviewName": "Проверить {{name}}",
-    "more": "Показать ещё (осталось: {{left}})"
+    "label": "Templates from {{name}}",
+    "none": "No valid templates were found in this repository.",
+    "approved": "Approved",
+    "needsReview": "Needs review",
+    "review": "Review",
+    "view": "View",
+    "reviewName": "Review {{name}}",
+    "more": "Show more ({{left}} left)"
   },
   "review": {
-    "title": "Проверка {{name}}",
-    "description": "Эти файлы получены из внешнего репозитория. Перед одобрением прочитайте, что они запускают.",
-    "hash": "Хеш содержимого",
-    "exact": "Файлы показаны без изменений.",
-    "flagged": "Эти значения заданы прямо в файле и похожи на секреты. Проверьте их перед одобрением.",
-    "flagLine": "{{file}}, строка {{line}}:",
-    "already": "Эта версия одобрена.",
-    "approve": "Одобрить эту версию",
-    "reload": "Загрузить снова",
-    "done": "Шаблон {{name}} одобрен",
-    "manifestFile": "Манифест (template.yaml)",
-    "composeFile": "Сервисы (compose.yaml)"
+    "title": "Review {{name}}",
+    "description": "These files come from an outside repository. Read what they run before you approve.",
+    "hash": "Content hash",
+    "exact": "The files are shown exactly as they are.",
+    "flagged": "These hard-coded values look like secrets. Check them before you approve.",
+    "flagLine": "{{file}}, line {{line}}:",
+    "already": "This version is approved.",
+    "approve": "Approve this version",
+    "reload": "Load again",
+    "done": "Approved {{name}}",
+    "manifestFile": "Manifest (template.yaml)",
+    "composeFile": "Services (compose.yaml)"
   }
 }

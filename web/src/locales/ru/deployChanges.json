@@ -1,83 +1,83 @@
 {
   "slow": {
-    "title": "Замедлившиеся маршруты",
+    "title": "Slower routes",
     "state": {
-      "too_few_requests": "Слишком мало запросов для сравнения. Маршруту нужно не меньше {{value}} до и после.",
-      "waiting": "Запросы после развёртывания ещё собираются.",
-      "unavailable": "Данные о запросах недоступны, маршруты не сравнивались."
+      "too_few_requests": "Too few requests to compare. A route needs at least {{value}} before and after.",
+      "waiting": "Still collecting requests after the deploy.",
+      "unavailable": "Request data is not available, so routes were not compared."
     },
-    "compared": "Сравнено маршрутов: {{value}}. Мало запросов: {{skipped}}.",
-    "noneFound": "Ни один из сравненных маршрутов не замедлился.",
-    "percent": "медленнее на {{value}}%",
-    "times": "С {{before}} мс до {{after}} мс.",
-    "requests": "Запросы: {{before}} до, {{after}} после."
+    "compared": "Routes compared: {{value}}. Too few requests: {{skipped}}.",
+    "noneFound": "No compared route got slower.",
+    "percent": "{{value}}% slower",
+    "times": "{{before}} ms to {{after}} ms.",
+    "requests": "Requests: {{before}} before, {{after}} after."
   },
   "api": {
-    "title": "Изменения API",
-    "notRead": "Для этого развёртывания документ API не читался.",
-    "read": "Прочитать сейчас",
-    "reading": "Чтение",
+    "title": "API changes",
+    "notRead": "No API document was read for this deploy.",
+    "read": "Read it now",
+    "reading": "Reading",
     "side": {
-      "no_document": "Приложение не отдаёт документ API.",
-      "unreachable": "Не удалось связаться с приложением.",
-      "none": "Ничего не прочитано."
+      "no_document": "The app serves no API document.",
+      "unreachable": "The app could not be reached.",
+      "none": "Nothing was read."
     },
-    "breakingCount": "Ломающих: {{value}}",
-    "breaking": "Ломающее",
-    "noChanges": "Документ API не изменился.",
-    "truncated": "Документ слишком велик для полного сравнения.",
+    "breakingCount": "Breaking: {{value}}",
+    "breaking": "Breaking",
+    "noChanges": "The API document did not change.",
+    "truncated": "The document was too large to compare in full.",
     "kind": {
-      "endpoint_removed": "Эндпоинт удалён",
-      "endpoint_added": "Эндпоинт добавлен",
-      "required_added": "Добавлен обязательный параметр",
-      "required_removed": "Удалён обязательный параметр",
-      "response_removed": "Ответ удалён",
-      "response_added": "Ответ добавлен"
+      "endpoint_removed": "Endpoint removed",
+      "endpoint_added": "Endpoint added",
+      "required_added": "Required input added",
+      "required_removed": "Required input removed",
+      "response_removed": "Response removed",
+      "response_added": "Response added"
     },
-    "download": "Скачать документ API",
-    "downloading": "Скачивание"
+    "download": "Download API document",
+    "downloading": "Downloading"
   },
   "page": {
-    "title": "Проверка стартовой страницы",
-    "run": "Проверить сейчас",
-    "running": "Проверка",
+    "title": "Start page check",
+    "run": "Check now",
+    "running": "Checking",
     "state": {
-      "none": "Для этого развёртывания страница ещё не проверялась.",
-      "not_html": "Стартовая страница не является HTML.",
-      "unreachable": "Стартовая страница недоступна."
+      "none": "This deploy has no page check yet.",
+      "not_html": "The start page is not an HTML page.",
+      "unreachable": "The start page could not be reached."
     },
-    "insecure": "Незащищённые http-адреса на https-странице: {{value}}",
-    "size": "Страница и её файлы: {{total}} без сжатия, из них HTML {{html}}.",
-    "partial": "Измерены не все файлы. Внешние: {{external}}, пропущенные: {{skipped}}.",
-    "files": "Загружаемые файлы: {{value}}",
-    "notMeasured": "не измерено"
+    "insecure": "Insecure http addresses on an https page: {{value}}",
+    "size": "Page and its own files: {{total}} uncompressed, of which HTML {{html}}.",
+    "partial": "Not all files were measured. External: {{external}}, skipped: {{skipped}}.",
+    "files": "Files loaded: {{value}}",
+    "notMeasured": "not measured"
   },
   "impact": {
-    "title": "Влияние деплоя",
-    "rollback": "Откатить",
+    "title": "Deploy impact",
+    "rollback": "Roll back",
     "verdict": {
-      "worse": "Стало хуже после этого деплоя:",
-      "ok": "Явного ухудшения нет.",
-      "not_enough_data": "Недостаточно данных, чтобы оценить этот деплой."
+      "worse": "Worse after this deploy:",
+      "ok": "No clear change for the worse.",
+      "not_enough_data": "Not enough data to judge this deploy."
     },
     "reason": {
-      "errors": "ошибки",
-      "latency": "задержка",
+      "errors": "errors",
+      "latency": "latency",
       "cpu": "CPU",
-      "memory": "память"
+      "memory": "memory"
     },
-    "measure": "Показатель",
-    "before": "До",
-    "after": "После",
+    "measure": "Measure",
+    "before": "Before",
+    "after": "After",
     "metric": {
-      "requests": "Запросы",
-      "errors": "Доля 5xx",
-      "p95": "Задержка p95",
+      "requests": "Requests",
+      "errors": "5xx rate",
+      "p95": "p95 latency",
       "cpu": "CPU",
-      "memory": "Память"
+      "memory": "Memory"
     },
-    "window": "Сравниваются {{value}} мин. до и после деплоя.",
-    "filling": "Данные после деплоя ещё собираются.",
-    "notMeasured": "не измерено"
+    "window": "Compares {{value}} minutes before and after the deploy.",
+    "filling": "Still collecting data after the deploy.",
+    "notMeasured": "not measured"
   }
 }

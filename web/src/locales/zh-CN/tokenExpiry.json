@@ -1,55 +1,55 @@
 {
   "badge": {
-    "ok": "有效",
-    "soon": "即将过期",
-    "expired": "已过期"
+    "ok": "Valid",
+    "soon": "Expires soon",
+    "expired": "Expired"
   },
   "left": {
-    "days_other": "{{count}} 天后",
-    "hours_other": "{{count}} 小时后"
+    "days_other": "in {{count}} days",
+    "hours_other": "in {{count}} hours"
   },
-  "revokesIn_other": "{{count}} 小时后撤销",
-  "policy": "在到期前 {{windows}} 天提醒。轮换后的令牌在 {{grace}} 内仍可使用。",
+  "policy": "Reminders {{windows}} days before expiry. A rotated token keeps working for {{grace}}.",
   "ability": {
-    "read": "读取",
-    "readSensitive": "读取敏感数据",
-    "write": "写入",
-    "writeSensitive": "写入敏感数据",
-    "deploy": "部署",
+    "read": "Read",
+    "readSensitive": "Read sensitive",
+    "write": "Write",
+    "writeSensitive": "Write sensitive",
+    "deploy": "Deploy",
     "root": "Root",
-    "signInApprove": "批准登录",
-    "secretsReveal": "查看密钥"
+    "signInApprove": "Approve sign-ins",
+    "secretsReveal": "Reveal secrets"
   },
   "revoke": {
-    "lastUsedFrom": "上次使用时间为 {{time}}，来自 {{ip}}。发出该请求的一方将无法继续工作。",
-    "lastUsed": "上次使用时间为 {{time}}。发出该请求的一方将无法继续工作。",
-    "neverUsed": "没有该令牌的使用记录。"
+    "lastUsedFrom": "Last used {{time}} from {{ip}}. Whatever made that request will stop working.",
+    "lastUsed": "Last used {{time}}. Whatever made that request will stop working.",
+    "neverUsed": "No use of this token has been recorded."
   },
   "rotate": {
-    "platformTooltip": "平台令牌会自动轮换，无法在此处轮换。",
-    "title": "轮换 {{name}}？",
-    "body": "将创建一个名称、权限和范围相同、有效期重新计算的新令牌。",
-    "grace": "旧令牌在 {{grace}} 内仍可使用，方便你切换调用方，之后会被撤销。",
-    "noGrace": "旧令牌将立即撤销。",
-    "cli": "在终端中：",
-    "cancel": "取消",
-    "confirm": "轮换令牌",
-    "pending": "正在轮换...",
-    "doneTitle": "{{name}} 的新令牌",
-    "doneBody": "请用此密钥更新所有使用旧令牌的地方。",
-    "warning": "请立即复制此令牌。它只显示一次，之后无法再次获取。",
-    "secretLabel": "新令牌密钥",
-    "copy": "复制",
-    "copied": "已复制",
-    "oldUntil": "旧令牌可用至 {{time}}。",
-    "oldRevoked": "旧令牌已立即撤销。",
-    "done": "完成",
+    "platformTooltip": "Platform tokens rotate themselves and cannot be rotated here.",
+    "title": "Rotate {{name}}?",
+    "body": "A new token is created with the same name, abilities and scope, and a fresh lifetime.",
+    "grace": "The old token keeps working for {{grace}} so you can switch callers, then it is revoked.",
+    "noGrace": "The old token is revoked at once.",
+    "cli": "From a terminal:",
+    "cancel": "Cancel",
+    "confirm": "Rotate token",
+    "pending": "Rotating...",
+    "doneTitle": "New token for {{name}}",
+    "doneBody": "Update everything that uses the old token with this secret.",
+    "warning": "Copy this token now. It is shown once and cannot be retrieved later.",
+    "secretLabel": "New token secret",
+    "copy": "Copy",
+    "copied": "Copied",
+    "oldUntil": "The old token works until {{time}}.",
+    "oldRevoked": "The old token was revoked at once.",
+    "done": "Done",
     "errors": {
-      "forbidden": "平台令牌会自动轮换，无法在此处轮换。",
-      "conflict": "此令牌已被撤销，无需轮换。列表已刷新。",
-      "notFound": "此令牌不存在或属于其他人。",
-      "network": "无法连接服务器。未轮换任何内容，请重试。",
-      "generic": "轮换失败：{{message}}"
+      "forbidden": "Platform tokens rotate themselves and cannot be rotated here.",
+      "conflict": "This token is already revoked, so there is nothing to rotate. The list was refreshed.",
+      "notFound": "This token no longer exists or belongs to someone else.",
+      "network": "Could not reach the server. Nothing was rotated, try again.",
+      "generic": "Rotation failed: {{message}}"
     }
-  }
+  },
+  "revokesIn_other": "Revokes in {{count}} hours"
 }

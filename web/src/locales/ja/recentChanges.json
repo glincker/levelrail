@@ -1,14 +1,14 @@
 {
-  "title": "最近の変更",
-  "window_other": "直近{{count}}分間の変更",
-  "about": "最近の変更について",
-  "aboutBody": "デプロイ（ダイジェストと実行者）、ロールバック、設定、ドメイン、スケーリング、ロードバランサーの変更、環境変数やシークレットのキー名を表示します。値は表示されません。",
-  "empty": "この期間にアプリの変更はありません。",
-  "more": "他{{count}}件",
+  "title": "Recent changes",
+  "about": "About recent changes",
+  "aboutBody": "Deploys (with digest and who), rollbacks, config, domain, scaling and load balancer changes, and env or secret key names. Values are never shown.",
+  "empty": "Nothing changed on this app in that window.",
+  "more": "and {{count}} more",
   "guard": {
-    "ok": "設定変更 {{revision}} は問題なさそうです。",
-    "suspect": "設定変更 {{revision}} でこのアプリが壊れた可能性があります。",
-    "cannot_tell": "設定変更 {{revision}} がこのアプリを壊したかどうかは判断できません。",
-    "notFinal": "まだ確定ではありません。"
-  }
+    "ok": "Config change {{revision}} looks fine.",
+    "suspect": "Config change {{revision}} may have broken this app.",
+    "cannot_tell": "Cannot tell whether config change {{revision}} broke this app.",
+    "notFinal": "Not final yet."
+  },
+  "window_other": "What changed in the last {{count}} minutes"
 }

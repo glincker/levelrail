@@ -1,13 +1,13 @@
 {
-  "label": "检查器标签",
-  "summary": "摘要",
+  "label": "Inspector tabs",
+  "summary": "Summary",
   "tab": {
-    "overview": "概览",
-    "deploys": "部署",
-    "logs": "日志",
-    "environment": "环境",
-    "domains": "域名",
-    "metrics": "指标",
-    "deploy-settings": "设置"
+    "overview": "Overview",
+    "deploys": "Deploys",
+    "logs": "Logs",
+    "environment": "Environment",
+    "domains": "Domains",
+    "metrics": "Metrics",
+    "deploy-settings": "Settings"
   }
 }

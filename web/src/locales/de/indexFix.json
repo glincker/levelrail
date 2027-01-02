@@ -1,15 +1,15 @@
 {
-  "drop": "Index löschen",
-  "create": "Index anlegen",
-  "confirm": "Zum Anwenden erneut klicken",
-  "started": "Gestartet",
-  "undo": "Rückgängig",
-  "history": "Indexänderungen",
-  "failed": "Die Indexänderung ist fehlgeschlagen.",
+  "drop": "Drop index",
+  "create": "Add index",
+  "confirm": "Click again to apply",
+  "started": "Started",
+  "undo": "Undo",
+  "history": "Index changes",
+  "failed": "The index change failed.",
   "state": {
-    "running": "läuft",
-    "succeeded": "fertig",
-    "failed": "fehlgeschlagen",
-    "undone": "rückgängig gemacht"
+    "running": "running",
+    "succeeded": "done",
+    "failed": "failed",
+    "undone": "undone"
   }
 }

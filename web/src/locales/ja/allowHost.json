@@ -1,5 +1,5 @@
 {
-  "add": "{{host}} を {{variable}} に追加",
-  "applied": "保存しました。再デプロイすると反映されます。",
-  "failed": "許可されたホストを確認できませんでした。"
+  "add": "Add {{host}} to {{variable}}",
+  "applied": "Saved. Redeploy to apply.",
+  "failed": "Could not check the allowed hosts."
 }

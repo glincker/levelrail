@@ -1,133 +1,133 @@
 {
-  "title": "Consulta",
-  "description": "Busca en los registros, las solicitudes de acceso y las consultas DNS de todas las apps.",
-  "source": "Origen",
-  "run": "Ejecutar consulta",
-  "loading": "Buscando...",
-  "error": "La consulta falló. Inténtalo de nuevo.",
+  "title": "Query",
+  "description": "Search logs, access requests and DNS lookups across every app.",
+  "source": "Source",
+  "run": "Run query",
+  "loading": "Searching...",
+  "error": "The query failed. Try again.",
   "sources": {
     "logs": "Logs",
-    "access": "Acceso",
+    "access": "Access",
     "dns": "DNS",
-    "metrics": "Métricas",
-    "traces": "Trazas",
-    "changes": "Cambios"
+    "metrics": "Metrics",
+    "traces": "Traces",
+    "changes": "Changes"
   },
   "filter": {
-    "text": "Texto de búsqueda",
+    "text": "Search text",
     "app": "App",
-    "anyApp": "Cualquier app",
-    "pickApp": "Elige una app",
-    "level": "Nivel mínimo",
-    "anyLevel": "Cualquier nivel",
-    "status": "Estado",
-    "rcode": "Código de resultado",
-    "anyRcode": "Cualquier resultado",
-    "since": "Intervalo de tiempo",
-    "metric": "Métrica"
+    "anyApp": "Any app",
+    "pickApp": "Pick an app",
+    "level": "Minimum level",
+    "anyLevel": "Any level",
+    "status": "Status",
+    "rcode": "Result code",
+    "anyRcode": "Any result",
+    "since": "Time range",
+    "metric": "Metric"
   },
   "placeholder": {
-    "logs": "Buscar en los logs de todas las apps",
-    "access": "Buscar rutas de solicitud",
-    "dns": "Buscar nombres, p. ej. api.internal"
+    "logs": "Search every app's logs",
+    "access": "Search request paths",
+    "dns": "Search names, e.g. api.internal"
   },
   "level": {
-    "warn": "Advertencias y superiores",
-    "error": "Solo errores"
+    "warn": "Warnings and above",
+    "error": "Errors only"
   },
   "since": {
-    "15m": "Últimos 15 minutos",
-    "1h": "Última hora",
-    "24h": "Últimas 24 horas"
+    "15m": "Last 15 minutes",
+    "1h": "Last hour",
+    "24h": "Last 24 hours"
   },
   "empty": {
-    "title": "Sin coincidencias",
-    "body": "Amplía el intervalo o relaja los filtros."
+    "title": "No matches",
+    "body": "Widen the time range or loosen the filters."
   },
   "idle": {
-    "title": "Ejecuta una consulta",
-    "body": "Elige una fuente, define los filtros y pulsa Ejecutar consulta."
+    "title": "Run a query",
+    "body": "Pick a source, set the filters and press Run query."
   },
   "needApp": {
-    "title": "Elige una app para buscar",
-    "body": "Acceso, métricas, trazas y cambios son por app. Elige una arriba para ejecutar la consulta."
+    "title": "Pick an app to search",
+    "body": "Access, metrics, traces and changes are per app. Choose one above to run this query."
   },
   "off": {
     "dns": {
-      "title": "El log de consultas DNS está desactivado",
-      "body": "Actívalo para registrar qué nombres resuelven tus apps. Se siguen aplicando los ajustes de privacidad.",
-      "action": "Activar log de consultas DNS"
+      "title": "DNS query log is off",
+      "body": "Turn it on to record which names your apps look up. Privacy settings still apply.",
+      "action": "Turn on DNS query log"
     },
-    "enabling": "Activando...",
-    "error": "No se pudo activar. Revisa tus permisos e inténtalo de nuevo.",
+    "enabling": "Turning on...",
+    "error": "Could not turn it on. Check your permissions and try again.",
     "traces": {
-      "title": "El trazado está desactivado para {{app}}",
-      "body": "Activa el trazado OTLP para ver las trazas de solicitudes de esta app.",
-      "action": "Activar trazado"
+      "title": "Tracing is off for {{app}}",
+      "body": "Turn on OTLP tracing to see request traces for this app.",
+      "action": "Turn on tracing"
     }
   },
   "results": {
-    "logs": "Resultados de logs",
-    "access": "Resultados de acceso",
-    "dns": "Resultados de DNS"
+    "logs": "Log results",
+    "access": "Access results",
+    "dns": "DNS results"
   },
   "col": {
-    "time": "Hora",
+    "time": "Time",
     "app": "App",
-    "level": "Nivel",
-    "message": "Mensaje",
-    "method": "Método",
-    "path": "Ruta",
-    "status": "Estado",
-    "duration": "Duración",
-    "name": "Nombre",
-    "type": "Tipo",
-    "rcode": "Resultado"
+    "level": "Level",
+    "message": "Message",
+    "method": "Method",
+    "path": "Path",
+    "status": "Status",
+    "duration": "Duration",
+    "name": "Name",
+    "type": "Type",
+    "rcode": "Result"
   },
   "metric": {
     "cpu_percent": "CPU",
-    "memory_usage_bytes": "Memoria",
-    "network_rx_bytes": "Red entrante",
-    "network_tx_bytes": "Red saliente"
+    "memory_usage_bytes": "Memory",
+    "network_rx_bytes": "Network in",
+    "network_tx_bytes": "Network out"
   },
   "alert": {
-    "create": "Crear alerta",
-    "noMetric": "No hay datos en este periodo para basar una alerta.",
-    "noLogApp": "Las alertas de logs son por app. Limita los resultados a una app para crear una.",
-    "logName": "Errores en {{app}}"
+    "create": "Create alert",
+    "noMetric": "No data in this window to base an alert on.",
+    "noLogApp": "Log alerts are per app. Narrow the results to one app to create one.",
+    "logName": "Errors in {{app}}"
   },
   "blocks": {
-    "pin": "Añadir al panel",
-    "metrics": "Métricas de {{app}}",
-    "traces": "Trazas de {{app}}",
-    "changes": "Cambios de {{app}}",
-    "changesShort": "cambios",
-    "noChanges": "Sin cambios en este periodo.",
+    "pin": "Add to dashboard",
+    "metrics": "Metrics for {{app}}",
+    "traces": "Traces for {{app}}",
+    "changes": "Changes for {{app}}",
+    "changesShort": "changes",
+    "noChanges": "No changes in this window.",
     "spans_one": "{{count}} span",
     "spans_other": "{{count}} spans",
     "errors_one": "{{count}} error",
-    "errors_other": "{{count}} errores"
+    "errors_other": "{{count}} errors"
   },
   "tray": {
-    "title": "Bloques del panel",
-    "defaultName": "Bloques de consulta",
-    "up": "Subir",
-    "down": "Bajar",
-    "remove": "Quitar bloque",
-    "saveTo": "Guardar en",
-    "newDashboard": "Panel nuevo",
-    "name": "Nombre del panel",
-    "save": "Guardar panel",
-    "saved": "Guardado en tus paneles.",
-    "error": "No se pudo guardar el panel. Inténtalo de nuevo.",
-    "view": "Ver panel"
+    "title": "Dashboard blocks",
+    "defaultName": "Query blocks",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove block",
+    "saveTo": "Save to",
+    "newDashboard": "New dashboard",
+    "name": "Dashboard name",
+    "save": "Save dashboard",
+    "saved": "Saved to your dashboards.",
+    "error": "Could not save the dashboard. Try again.",
+    "view": "View dashboard"
   },
   "saved": {
-    "title": "Consultas guardadas",
-    "none": "Sin consulta guardada",
-    "name": "Nombre de la consulta",
-    "save": "Guardar consulta",
-    "delete": "Eliminar consulta guardada",
-    "error": "Fallaron las consultas guardadas. Inténtalo de nuevo."
+    "title": "Saved queries",
+    "none": "No saved query",
+    "name": "Query name",
+    "save": "Save query",
+    "delete": "Delete saved query",
+    "error": "Saved queries failed. Try again."
   }
 }

@@ -1,39 +1,39 @@
 {
-  "title": "待機中の呼び出し",
-  "error": "キューを読み込めませんでした: {{message}}",
-  "counts": "待機 {{waiting}}、実行中 {{running}}、直近 1 日で断念 {{givenUp}}",
+  "title": "Waiting calls",
+  "error": "Could not load the queue: {{message}}",
+  "counts": "{{waiting}} waiting, {{running}} running, {{givenUp}} given up in the last day",
   "hold": {
-    "stopped": "{{name}} は停止中です。呼び出しは待機し、起動すると実行されます。",
-    "spend_limit": "{{name}} は支出上限により一時停止中です。上限が許すまで呼び出しは待機します。",
-    "server_offline": "{{name}} のサーバーはオフラインです。復帰するまで呼び出しは待機します。",
-    "deploying": "{{name}} はデプロイ中です。完了するまで呼び出しは待機します。",
-    "timeouts": "{{name}} は連続してタイムアウトしました。ときどき 1 件だけ試します。"
+    "stopped": "{{name}} is stopped. Its calls wait and run when it starts.",
+    "spend_limit": "{{name}} is paused by its spend limit. Its calls wait until the limit allows it.",
+    "server_offline": "The server of {{name}} is offline. Its calls wait until it is back.",
+    "deploying": "{{name}} is being deployed. Its calls wait until the deploy ends.",
+    "timeouts": "{{name}} timed out several times in a row. One call is tried from time to time."
   },
-  "heldNote": "待機中の呼び出しは試行回数を消費しません。最大 {{max}} 件を保持します。",
-  "oldest": "最も古い呼び出しは {{time}} から待機中",
-  "lastGivenUp": "直近の断念: {{note}}",
-  "start": "関数を起動",
-  "send": "今すぐ送信",
-  "retry": "断念分を再試行 ({{n}})",
-  "skip": "最も古いものをスキップ",
-  "drop": "待機分を破棄",
+  "heldNote": "Waiting calls use no tries. Up to {{max}} are kept.",
+  "oldest": "Oldest call waiting since {{time}}",
+  "lastGivenUp": "Last given up: {{note}}",
+  "start": "Start function",
+  "send": "Send now",
+  "retry": "Retry given up ({{n}})",
+  "skip": "Skip oldest",
+  "drop": "Drop waiting",
   "confirm": {
-    "title": "待機中の呼び出し ({{n}} 件) を破棄しますか？",
-    "body": "{{name}} には送信されません。失敗した呼び出しに残り、そこから再試行できます。"
+    "title": "Drop waiting calls ({{n}})?",
+    "body": "They are not sent to {{name}}. They stay in the dead letters, where you can retry them."
   },
   "done": {
-    "release": "送信する呼び出し: {{n}}",
-    "retry": "再びキューに入れた呼び出し: {{n}}",
-    "skip": "スキップした呼び出し: {{n}}",
-    "drop": "破棄した呼び出し: {{n}}"
+    "release": "Sending calls: {{n}}",
+    "retry": "Calls queued again: {{n}}",
+    "skip": "Calls skipped: {{n}}",
+    "drop": "Calls dropped: {{n}}"
   },
   "confirmRetry": {
-    "title": "断念した呼び出しを再送しますか ({{n}} 件)？",
-    "body": "{{name}} に再び送信します。人がスキップまたは破棄した呼び出しは含まれません。"
+    "title": "Send given up calls again ({{n}})?",
+    "body": "They are sent to {{name}} again. Calls a person skipped or dropped are left out."
   },
-  "left": "キューが満杯のため残った呼び出し: {{n}}",
+  "left": "Calls left for later, the queue is full: {{n}}",
   "confirmSkip": {
-    "title": "最も古い待機中の呼び出しをスキップしますか?",
-    "body": "{{name}} には送信されません。他の呼び出しは引き続き待機します。デッドレターに残ります。"
+    "title": "Skip the oldest waiting call?",
+    "body": "It is not sent to {{name}}. The other calls keep waiting. It stays in the dead letters."
   }
 }

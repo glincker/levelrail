@@ -1,15 +1,15 @@
 {
-  "title": "Publique o seu",
-  "description": "Crie, assine e liste um plugin com a CLI. Todos os comandos rodam offline e sem login.",
+  "title": "Publish your own",
+  "description": "Make, sign and list a plugin with the CLI. Every command runs offline, with no login.",
   "steps": {
-    "create": "Criar a pasta do plugin",
-    "validate": "Verificar o manifesto, enviar a imagem e fixar o digest",
-    "publisherKey": "Criar sua chave de publicador",
-    "sign": "Assinar o manifesto",
-    "rootKey": "Criar uma chave separada para o seu índice",
-    "draft": "Iniciar um rascunho do índice",
-    "add": "Adicionar o plugin ao rascunho",
-    "signIndex": "Assinar o índice"
+    "create": "Create a plugin folder",
+    "validate": "Check the manifest, then push your image and pin its digest",
+    "publisherKey": "Make your publisher key",
+    "sign": "Sign the manifest",
+    "rootKey": "Make a separate key for your index",
+    "draft": "Start an index draft",
+    "add": "Add the plugin to the draft",
+    "signIndex": "Sign the index"
   },
-  "host": "O Levelrail não hospeda nenhum índice. Sirva o index.json e cada manifesto no seu próprio servidor web HTTPS e adicione a fonte acima com a chave pública do seu índice."
+  "host": "Levelrail hosts no index. Serve index.json and each manifest from your own HTTPS web server, then add the source above with your index public key."
 }

@@ -287,11 +287,11 @@
     "summaryShare": "Envia {{weight}}% das requisições à nova versão. Você a promove.",
     "summaryStaged": "Avança por {{stages}}% e reverte se erros ou latência subirem.",
     "invalid": {
-      "share": "A parcela de tráfego deve ser um número inteiro de 1 a 99.",
-      "setShare": "A parcela de tráfego deve ser um número inteiro de 0 a 99.",
-      "stages": "As etapas devem ser números inteiros de 1 a 100, separados por vírgulas.",
-      "maxError": "O aumento máximo de erros deve ser maior que 0 e no máximo 100, ou ficar vazio.",
-      "maxP95": "A razão máxima de p95 deve ser maior que 1, ou ficar vazia."
+      "share": "Traffic share must be a whole number from 1 to 99.",
+      "setShare": "Traffic share must be a whole number from 0 to 99.",
+      "stages": "Stages must be whole numbers from 1 to 100, separated by commas.",
+      "maxError": "Max error rise must be above 0 and at most 100, or left empty.",
+      "maxP95": "Max p95 ratio must be above 1, or left empty."
     }
   },
   "templateUpgrade": {
@@ -304,10 +304,8 @@
     "restoreData": "Restaurar também os dados dos volumes se a atualização for revertida (requer root)",
     "confirmBody": "Risco: {{risk}}. Primeiro é feito um snapshot dos volumes. A versão é monitorada e revertida automaticamente se falhar ou entrar em loop de reinício.",
     "envCount_one": "{{count}} alteração de variável de ambiente",
-    "envCount_many": "{{count}} alterações de variáveis de ambiente",
     "envCount_other": "{{count}} alterações de variáveis de ambiente",
     "volumeCount_one": "{{count}} volume",
-    "volumeCount_many": "{{count}} volumes",
     "volumeCount_other": "{{count}} volumes",
     "status": {
       "unchanged": "sem alteração",
@@ -452,7 +450,6 @@
     "turnOnBlocked": "Corrija isto primeiro: {{titles}}",
     "idleTitle": "Hibernar após inatividade de",
     "presetMinutes_one": "{{count}} minuto",
-    "presetMinutes_many": "{{count}} minutos",
     "presetMinutes_other": "{{count}} minutos",
     "activity": {
       "lastRequest": "Última requisição",
@@ -465,10 +462,8 @@
     },
     "countdown": {
       "minutes_one": "{{count}} min",
-      "minutes_many": "{{count}} min",
       "minutes_other": "{{count}} min",
       "seconds_one": "{{count}} s",
-      "seconds_many": "{{count}} s",
       "seconds_other": "{{count}} s"
     },
     "portWake": {
@@ -507,7 +502,6 @@
     "digestSame": "Mesmo digest de imagem nos dois lados.",
     "noCommits": "Nenhum commit entre estes dois deploys.",
     "commitsCount_one": "{{count}} commit entre estes deploys",
-    "commitsCount_many": "{{count}} commits entre estes deploys",
     "commitsCount_other": "{{count}} commits entre estes deploys",
     "generate": "Gerar notas de versão",
     "generating": "Gerando...",
@@ -634,14 +628,14 @@
       "allowSaved": "Lista de permissões salva."
     },
     "history": {
-      "button": "Histórico",
-      "title": "Solicitações recentes",
-      "empty": "Nenhuma solicitação registrada ainda.",
-      "accepted": "Aceita",
-      "refused": "Recusada",
-      "runAgain": "Executar novamente",
-      "running": "Executando novamente.",
-      "loadError": "Não foi possível carregar as solicitações."
+      "button": "History",
+      "title": "Recent requests",
+      "empty": "No requests recorded yet.",
+      "accepted": "Accepted",
+      "refused": "Refused",
+      "runAgain": "Run again",
+      "running": "Running again.",
+      "loadError": "Could not load the requests."
     },
     "suggestLabel": "Nomes sugeridos",
     "suggest": {
@@ -875,7 +869,7 @@
     "profiles": "Perfis: {{names}}",
     "change": "Os perfis mudam de {{before}} para {{after}}",
     "none": "nenhum",
-    "ports": "Escolhas de portas a aplicar:"
+    "ports": "Port choices to apply:"
   },
   "approvalBanner": {
     "approved": "Aprovado: {{app}} agora aponta para {{image}}.",
@@ -1057,16 +1051,16 @@
     "saved": "Runner de build salvo",
     "cleared": "Runner de build limpo",
     "retry": "Tentar de novo",
+    "prodTipLabel": "Sobre builds de produção",
+    "prodTip": "Ambientes de produção nunca fazem build em um builder pessoal, a menos que o ambiente permita. Nesse caso, o build passa para outro builder ou para o plano de controle.",
     "mode": "Executar em",
     "modeAuto": "Automático",
     "modeControlPlane": "Somente plano de controle",
     "modeNode": "Builder específico",
-    "modeTip": "Automático segue a estratégia global. Somente plano de controle sempre faz o build neste servidor, nunca em um builder. Builder específico usa o que você escolher, e Somente este builder impede que ele volte para outro node.",
-    "modeTipLabel": "Sobre o local do build",
-    "nodeNeeded": "Um builder específico precisa de um builder escolhido.",
     "pickNode": "Escolha um builder",
-    "prodTip": "Ambientes de produção nunca fazem build em um builder pessoal, a menos que o ambiente permita. Nesse caso, o build passa para outro builder ou para o plano de controle.",
-    "prodTipLabel": "Sobre builds de produção"
+    "nodeNeeded": "Um builder específico precisa de um builder escolhido.",
+    "modeTipLabel": "Sobre o local do build",
+    "modeTip": "Automático segue a estratégia global. Somente plano de controle sempre faz o build neste servidor, nunca em um builder. Builder específico usa o que você escolher, e Somente este builder impede que ele volte para outro node."
   },
   "copyRow": {
     "rolledBackTo": "Revertido para {{id}}",
@@ -1097,7 +1091,6 @@
       "sleeping": "Em repouso"
     },
     "freeSlots_one": "{{count}} slot livre",
-    "freeSlots_many": "{{count}} slots livres",
     "freeSlots_other": "{{count}} slots livres",
     "listLabel": "Nós de build em ordem",
     "defaultNode": "Nó de build padrão",
@@ -1305,10 +1298,10 @@
     "expectedStatus": "Status esperado",
     "expectedStatusHelp": "Códigos ou intervalos, ex.: 200-399 ou 200,204.",
     "hostHeader": "Cabeçalho Host",
-    "port": "Porta do health check",
-    "portHelp": "Somente se a verificação escutar em uma porta diferente da do app. Vazio usa a porta do app.",
-    "tcpSummaryPort": "Conexão TCP na porta {{port}}",
-    "httpSummaryPort": "{{scheme}} {{path}} na porta {{port}}, espera {{status}}",
+    "port": "Health check port",
+    "portHelp": "Only if the check listens on another port than the app. Empty uses the app port.",
+    "tcpSummaryPort": "TCP connect to port {{port}}",
+    "httpSummaryPort": "{{scheme}} {{path}} on port {{port}}, expects {{status}}",
     "interval": "Intervalo (segundos)",
     "timeout": "Tempo limite (segundos)",
     "failures": "Limite de falhas",
@@ -1511,7 +1504,6 @@
     "reasonLabel": "Motivo para ignorar o congelamento",
     "reasonPlaceholder": "Motivo (registrado no deploy)",
     "applyEnv_one": "Aplicar também {{count}} alteração de chave de ambiente",
-    "applyEnv_many": "Aplicar também as {{count}} alterações de chaves de ambiente",
     "applyEnv_other": "Aplicar também as {{count}} alterações de chaves de ambiente"
   },
   "list": {

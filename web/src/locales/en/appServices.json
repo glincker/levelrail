@@ -1,8 +1,6 @@
 {
   "panel": {
     "title": "Services",
-    "multi_one": "{{count}} service deployed under one app.",
-    "multi_other": "{{count}} services deployed together under one app.",
     "single": "This app currently has one service. Deploy an app.yaml with multiple services to fan more out under it.",
     "groupStatus": "Group status:",
     "service": "Service",
@@ -12,7 +10,9 @@
     "dependsOn": "Depends on",
     "thisApp": "this app",
     "noDomain": "no domain",
-    "none": "none"
+    "none": "none",
+    "multi_one": "{{count}} service deployed under one app.",
+    "multi_other": "{{count}} services deployed together under one app."
   },
   "replicas": "Replicas",
   "decrease": "Decrease replicas for {{name}}",

@@ -1,0 +1,4338 @@
+{
+  "dashboardOldAddresses": {
+    "title": "Old addresses",
+    "description": "These still answer after the dashboard moved.",
+    "stop": "Stop serving",
+    "stopping": "Stopping...",
+    "confirmTitle": "Stop serving {{host}}?",
+    "confirmDescription": "The dashboard stops answering at this address. Bookmarks and links that use it will no longer work.",
+    "stopsOn": "Stops by itself on {{date}}"
+  },
+  "orphans": {
+    "title": "Leftover resources",
+    "description": "Containers, volumes and certificates that no app or database accounts for. They are removed automatically once they stay orphaned past the grace period. Database data volumes are never removed.",
+    "empty": "Nothing left over. Every container and volume belongs to a live app or database.",
+    "emptyTitle": "No orphaned resources",
+    "localNode": "this node",
+    "kind": {
+      "container": "Container",
+      "volume": "Volume",
+      "certificate": "Certificate"
+    },
+    "reason": {
+      "service_deleted": "App deleted",
+      "database_deleted": "Database deleted",
+      "misplaced": "App moved to another node",
+      "stale_generation": "Older release of a live app",
+      "unmanaged": "Not created here",
+      "foreign_instance": "Another control plane's",
+      "unrecognized_name": "Unrecognized name",
+      "unreferenced_volume": "No longer referenced",
+      "unserved_certificate": "No longer served"
+    },
+    "status": {
+      "kept": "Kept",
+      "due": "Due",
+      "grace": "In grace period"
+    },
+    "dryRun": "Dry run",
+    "toast": {
+      "dryRun_one": "Dry run: {{count}} resource would be removed.",
+      "dryRun_few": "Dry run: {{count}} resources would be removed.",
+      "dryRun_other": "Dry run: {{count}} resources would be removed.",
+      "reaped_one": "Removed {{count}} leftover resource.",
+      "reaped_few": "Removed {{count}} leftover resources.",
+      "reaped_other": "Removed {{count}} leftover resources."
+    },
+    "more_one": "And {{count}} more not shown.",
+    "more_few": "And {{count}} more not shown.",
+    "more_other": "And {{count}} more not shown.",
+    "reapNow_one": "Remove {{count}} due now",
+    "reapNow_few": "Remove {{count}} due now",
+    "reapNow_other": "Remove {{count}} due now"
+  },
+  "authEngine": {
+    "title": "Sign-in engine",
+    "description": "Sign-in, sessions, API tokens, two-factor and passkeys run on the auth library {{version}}.",
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "totp": "Two-factor (TOTP)",
+    "passkeys": "Passkeys",
+    "oauth": "OAuth sign-in"
+  },
+  "iamTemplates": {
+    "trigger": "Add from template",
+    "title": "Add a policy from a template",
+    "description": "Pick a ready-made policy. You can attach it to a user or token now, or later from the policy list.",
+    "loading": "Loading templates.",
+    "loadError": "Could not load policy templates.",
+    "templateLabel": "Template",
+    "paramLabel": "{{name}}",
+    "paramPlaceholder": "e.g. env_dev",
+    "allow": "Allow",
+    "deny": "Deny",
+    "previewTitle": "Policy document",
+    "attachTitle": "Attach to",
+    "attachUser": "A user",
+    "attachToken": "A token",
+    "apply": "Create policy",
+    "applying": "Creating.",
+    "cancel": "Cancel"
+  },
+  "aiControl": {
+    "title": "AI control",
+    "description": "Decide what agents and the built-in assistant may do on this instance. The server enforces this on every request, whatever the token allows.",
+    "modeLabel": "Agent access",
+    "modes": {
+      "off": {
+        "label": "Off",
+        "description": "Every agent request is refused. Humans are not affected."
+      },
+      "observe": {
+        "label": "Observe",
+        "description": "Agents can read apps, logs and metrics, but not secrets, and change nothing."
+      },
+      "operate": {
+        "label": "Operate",
+        "description": "Agents can read, write and deploy in the environments below. They cannot use root, change secrets, backups or instance settings."
+      },
+      "admin": {
+        "label": "Admin",
+        "description": "Agents can use any ability their token holds in the environments below. A person must still approve protected deploys."
+      }
+    },
+    "adminUnavailable": "Admin mode needs the experimental feature ai-control to be enabled on the server.",
+    "envKindsLabel": "Environments agents may act in",
+    "envKindsDescription": "Applies to operate and admin. Apps with no environment count as custom.",
+    "kinds": {
+      "dev": "Dev",
+      "test": "Test",
+      "uat": "UAT",
+      "production": "Production",
+      "preview": "Preview",
+      "custom": "Custom"
+    },
+    "save": "Save changes",
+    "saving": "Saving...",
+    "saved": "AI control saved.",
+    "pause": "Pause all agents",
+    "paused": "All agents paused.",
+    "agentTokens": "Agent tokens",
+    "updatedBy": "Last changed by {{name}}.",
+    "viewAudit": "View agent activity in the audit log",
+    "revoke": {
+      "button": "Revoke all agent tokens",
+      "title": "Revoke every agent token?",
+      "description": "Every token with an agent label stops working immediately. This cannot be undone. The built-in assistant keeps working.",
+      "cancel": "Cancel",
+      "confirm": "Revoke tokens",
+      "revoking": "Revoking...",
+      "done_one": "{{count}} agent token revoked.",
+      "done_few": "{{count}} agent tokens revoked.",
+      "done_other": "{{count}} agent tokens revoked."
+    },
+    "loadFailed": "Could not load AI control settings.",
+    "agentTokensCount_one": "{{count}} agent token exists.",
+    "agentTokensCount_few": "{{count}} agent tokens exist.",
+    "agentTokensCount_other": "{{count}} agent tokens exist."
+  },
+  "tables": {
+    "users": "Users",
+    "invites": "Pending invites",
+    "organizations": "Organizations",
+    "backupTargets": "Backup targets",
+    "storageDestinations": "Storage destinations",
+    "notificationChannels": "Notification channels",
+    "alertHistory": "Alert history entries"
+  },
+  "tokens": {
+    "scopeChip": {
+      "platform": "Platform",
+      "team": "Team: {{name}}",
+      "project": "Project: {{name}}"
+    },
+    "tableLabel": "API tokens",
+    "lastIp": "Last IP",
+    "server": "Server",
+    "emptyTitle": "No tokens yet",
+    "emptyBody": "Create a scoped, revocable credential for the CLI, CI, or an MCP integration.",
+    "name": "Name",
+    "agent": "Agent",
+    "abilities": "Abilities",
+    "created": "Created",
+    "lastUsed": "Last used",
+    "expires": "Expires",
+    "status": "Status",
+    "actions": "Actions",
+    "none": "None",
+    "never": "Never",
+    "active": "Active",
+    "activeNow": "Active now",
+    "revoked": "Revoked",
+    "create": {
+      "title": "Create token",
+      "description": "A scoped, revocable credential for the CLI, CI, or an MCP integration.",
+      "submit": "Create token",
+      "submitting": "Creating...",
+      "name": "Name",
+      "namePlaceholder": "e.g. ci-deploy",
+      "nameRequired": "Name is required",
+      "expiration": "Expiration",
+      "never": "Never",
+      "agent": "Agent name (optional)",
+      "agentPlaceholder": "e.g. Claude Code",
+      "agentTooLong": "At most 64 characters",
+      "agentTipLabel": "About agent names",
+      "agentTip": "Label the token as issued to an AI agent, for example \"Claude Code\". The name is shown here and on every audit log entry the token makes, so you can tell agent changes from human ones.",
+      "abilityRequired": "Select at least one ability",
+      "rootExclusive": "Root cannot be combined with other abilities",
+      "signInApprove": "Approve my sign-ins",
+      "signInApproveHint": "Lets this token show your sign-in codes and approve new browsers from the CLI. Root does not include it and a device login never grants it. It must expire within 30 days and is revoked when you change or reset your password or sign out your other sessions.",
+      "signInApproveExpiry": "A token that approves sign-ins must expire within 30 days",
+      "signInApproveAgent": "A token that approves sign-ins cannot be issued to an agent",
+      "secretsReveal": "Reveal secret values",
+      "secretsRevealHint": "Lets this token read a secret value, but only when the server allows token reveal (APP_SECRET_REVEAL_TOKENS=on) and the request carries your password. Every reveal is audited. Root does not include it.",
+      "secretsRevealNeedsSensitive": "Revealing secrets also needs read:sensitive",
+      "allowChanges": "Allow changes",
+      "readOnlyNote": "Read only: this token can view apps, deploys and logs but cannot change anything.",
+      "allowChangesOn": "This token can change configuration. Pick exactly what below.",
+      "allowChangesWarning": "A token that can change things can be misused by anything that holds it, including an AI assistant tricked by text in logs or env values. Grant only what the integration needs.",
+      "days_one": "{{count}} day",
+      "days_few": "{{count}} days",
+      "days_other": "{{count}} days",
+      "minutes_one": "{{count}} minute",
+      "minutes_few": "{{count}} minutes",
+      "minutes_other": "{{count}} minutes",
+      "hours_one": "{{count}} hour",
+      "hours_few": "{{count}} hours",
+      "hours_other": "{{count}} hours"
+    },
+    "devFixtureBadge": "Dev fixture, local only",
+    "devFixtureRootWarning": "Full access with a publicly known secret. Never expose this server to a network.",
+    "devFixtureGroup": "Dev fixture tokens",
+    "devFixtureGroupBody": "Seeded for local testing, with public secrets. Never created in release builds. Safe to ignore.",
+    "rotate": "Rotate",
+    "rotateLabel": "Rotate {{name}}",
+    "access": {
+      "read_only": "Read only",
+      "can_change": "Can change"
+    },
+    "revoke": "Revoke",
+    "rowActions": "Actions for {{name}}",
+    "devFixtureGroupCount_one": "{{count}} token",
+    "devFixtureGroupCount_few": "{{count}} tokens",
+    "devFixtureGroupCount_other": "{{count}} tokens"
+  },
+  "hostFirewall": {
+    "nextTitle": "Next step",
+    "nextOff": "The firewall is off, so this host does not filter incoming connections.",
+    "keptOpenHelp": "SSH, the control plane ports and HTTP/3 are allowed before the firewall is switched on, so turning it on cannot lock you out.",
+    "guide": "Firewall setup guide",
+    "webFirewall": "Web request firewall",
+    "webFirewallHint": "Filters HTTP requests to your apps.",
+    "open": "Open",
+    "title": "Host firewall",
+    "description": "Turns this server's ufw firewall on or off. Turning it on first allows SSH, the control plane ports and HTTP/3, so you cannot lock yourself out.",
+    "statusOn": "On",
+    "statusOff": "Off",
+    "defaultIncoming": "Default for incoming traffic: {{policy}}",
+    "required": "Ports kept open",
+    "turnOn": "Turn on firewall",
+    "turnOff": "Turn off firewall",
+    "confirmOnTitle": "Turn on the firewall?",
+    "confirmOnBody": "These commands will run on this server, in order. SSH is allowed before the firewall is switched on.",
+    "confirmOffTitle": "Turn off the firewall?",
+    "confirmOffBody": "All ports on this server will be reachable again. This runs:",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "enabledToast": "Firewall is on",
+    "disabledToast": "Firewall is off",
+    "failedToast": "Could not change the firewall",
+    "sshNote": "SSH is on a different port? Set APP_FIREWALL_SSH_PORTS on the control plane before turning this on.",
+    "allowed": "Allowed",
+    "notAllowed": "Not allowed",
+    "localOnly": "Local only",
+    "notFiltered": "Not filtered",
+    "notChecked": "Not checked",
+    "statusUnmanaged": "{{backend}} (read only)",
+    "statusNone": "No firewall",
+    "unmanagedHelp": "Levelrail only manages ufw, so it will not change this firewall. The ports below are what your rules need to allow.",
+    "noneHelp": "No firewall tool was found that this process can read, so every published port is reachable unless your cloud provider filters it. Install ufw here to manage it from this page."
+  },
+  "setupNext": {
+    "heading": "Next steps",
+    "email": {
+      "title": "Set up outgoing email",
+      "description": "Password resets and alert emails need an SMTP server. Pick your provider, then send a test."
+    },
+    "alerts": {
+      "title": "Set up alerts",
+      "description": "Get a Slack, Discord, email, or webhook message when a deploy fails."
+    },
+    "backups": {
+      "title": "Add a backup target",
+      "description": "Point database and volume backups at S3-compatible storage."
+    },
+    "team": {
+      "title": "Invite your team",
+      "description": "Give teammates their own accounts instead of sharing yours."
+    }
+  },
+  "databaseUpgrades": {
+    "title": "Database upgrades",
+    "description": "The default upgrade policy for every database that does not set its own.",
+    "loadFailed": "Could not load the platform upgrade policy: {{error}}",
+    "formTitle": "Platform default policy",
+    "formDescription": "Databases inherit this until you override them on their Upgrades tab. Only the platform owner can change it."
+  },
+  "githubApp": {
+    "manageAccess": "Manage repository access",
+    "manageAccessHint": "Missing a repository? Choose which repositories this app can see on GitHub, then come back.",
+    "personal": "Personal account",
+    "organization": "Organization",
+    "connected": "connected",
+    "owner": {
+      "legend": "Who owns the App on GitHub",
+      "personal": "My personal account",
+      "organization": "An organization",
+      "orgLogin": "Organization login",
+      "orgPlaceholder": "acme-inc",
+      "orgHelp": "The organization you want to deploy from. You need permission to create GitHub Apps there.",
+      "orgInvalid": "Use the organization's login: letters, numbers and hyphens, up to 39 characters.",
+      "allowOthers": "Allow other accounts and organizations to install it",
+      "publicHelp": "Any GitHub account or organization can install this App. Pick this when you deploy from several organizations.",
+      "privatePersonalHelp": "Private: the App can only be installed on your personal account. Choose an organization above, or allow other accounts, to deploy from an organization.",
+      "privateOrgHelp": "Private: the App can only be installed on this organization. Allow other accounts to also install it on your personal account or other organizations."
+    },
+    "preview": {
+      "title": "Review before connecting to GitHub",
+      "description": "GitHub's own confirmation page only lets you rename the App; everything else below is fixed before your browser leaves this page.",
+      "loadError": "Could not load a preview.",
+      "instance": "GitHub instance",
+      "instanceHelp": "Leave blank for github.com. Self-hosted GitHub Enterprise Server instances work too, e.g. https://github.example.com.",
+      "appName": "App name",
+      "appNameHelp": "The one field GitHub itself lets you change on its own confirmation page too.",
+      "homepage": "Homepage",
+      "callback": "Callback",
+      "setup": "Setup",
+      "webhook": "Webhook",
+      "webhookInactive": "declared, not yet active",
+      "permissions": "Permissions requested",
+      "continue": "Continue to GitHub"
+    },
+    "notInstalled": "The App was created but has not been installed on an account or organization yet. Finish installing it on GitHub to pick repositories. A private App can only be installed on the account or organization that owns it."
+  },
+  "dockerGuard": {
+    "title": "Docker API guard",
+    "description": "Every Docker request this control plane makes passes through an allowlist that blocks privileged containers, host namespaces and protected host mounts.",
+    "modeLabel": "Guard mode",
+    "modes": {
+      "enforce": {
+        "label": "Enforce",
+        "description": "Reject requests a rule denies before they reach Docker."
+      },
+      "audit": {
+        "label": "Audit",
+        "description": "Allow everything and record what enforce would deny."
+      },
+      "off": {
+        "label": "Off",
+        "description": "No guard. Takes effect after a restart."
+      }
+    },
+    "notConfigured": "This control plane was started without the guard.",
+    "restartRequired": "The saved mode differs from the running one. Restart the control plane to apply it.",
+    "readyToEnforce": "Audit mode saw no would-be denials in the last {{days}} days; jobs that run less often were not seen. Enforce is likely safe.",
+    "pinned": "The mode is set by APP_DOCKER_GUARD on the server. Unset it to change the mode here.",
+    "windowTitle": "Flagged requests, last {{days}} days",
+    "windowEmpty": "Nothing flagged.",
+    "windowUnknown": "Unknown: the audit log could not be read, so nothing can be said about what the guard saw.",
+    "ruleCounts": "{{wouldDeny}} would deny, {{denied}} denied",
+    "save": "Save mode",
+    "saving": "Saving...",
+    "saved": "Docker guard mode saved",
+    "viewAudit": "View in audit log"
+  },
+  "githubAppOrg": {
+    "addOrg": "Add organization",
+    "addOrgHelp": "GitHub shows the accounts you can install on. Pick the organization. If you are not an owner, GitHub sends the request to its owners.",
+    "privateTitle": "This GitHub App is private, so GitHub only allows it on the account that owns it.",
+    "privateBody": "To add an organization, open the App's Advanced settings, choose Make public (Any account), then come back to this tab and Add organization appears. Or register a new App owned by the organization.",
+    "makePublic": "Make the App public on GitHub",
+    "noSlug": "This connection was registered before Levelrail could remember the App's install link. Reconnect the App above (or use manual setup) to enable Add organization here."
+  },
+  "nav": {
+    "areas": {
+      "general": {
+        "title": "Workspace",
+        "description": "Profile, organizations, environments and setup."
+      },
+      "deploys": {
+        "title": "Builds and deploys",
+        "description": "Build limits, deploy rules, freezes, environments and stacks."
+      },
+      "access": {
+        "title": "People and access",
+        "description": "Who can sign in and what they can do."
+      },
+      "security": {
+        "title": "Security",
+        "description": "Secrets vault, host firewall and posture."
+      },
+      "developer": {
+        "title": "Developer and plugins",
+        "description": "CLI, API, webhooks, plugins and add-ons."
+      },
+      "ai": {
+        "title": "AI and agents",
+        "description": "Agent connections, AI control and the assistant."
+      },
+      "domains": {
+        "title": "Domains and TLS",
+        "description": "Platform ingress and certificates."
+      },
+      "backups": {
+        "title": "Backups and storage",
+        "description": "Where backups and artifacts are kept."
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Alert channels, email, the status page and maintenance."
+      },
+      "integrations": {
+        "title": "Git and registries",
+        "description": "Git provider apps and container registries."
+      },
+      "updates": {
+        "title": "Updates and beta",
+        "description": "New releases, database upgrades and beta features."
+      },
+      "advanced": {
+        "title": "System",
+        "description": "Health, containers, cleanup and data export."
+      }
+    },
+    "items": {
+      "account": {
+        "title": "Account",
+        "description": "Profile and password."
+      },
+      "iam-policies": {
+        "title": "IAM policies",
+        "description": "Resource-scoped Allow/Deny access, layered on top of a token’s own abilities."
+      },
+      "security": {
+        "title": "Sign-in security",
+        "description": "Sessions and login protection."
+      },
+      "security-runtime": {
+        "title": "Runtime settings",
+        "description": "Webhook replay protection, bind mount limits and other protections, on by default."
+      },
+      "security-center": {
+        "title": "Security center",
+        "description": "Security score, every session and device, and token policy."
+      },
+      "tokens": {
+        "title": "API tokens",
+        "description": "Scoped, revocable credentials for the CLI, CI, and MCP."
+      },
+      "mobile-devices": {
+        "title": "Mobile devices",
+        "description": "Pair a phone with a QR code and revoke paired phones."
+      },
+      "plugins": {
+        "title": "Plugins",
+        "description": "Install signed plugins, approve what they may do and trust publisher keys."
+      },
+      "agents": {
+        "title": "Agents",
+        "description": "Connect an AI agent over MCP and manage its tokens."
+      },
+      "ai-control": {
+        "title": "AI control",
+        "description": "Turn agent access off, read-only or on, and limit it to chosen environments."
+      },
+      "cli-access": {
+        "title": "CLI access",
+        "description": "Approve or deny logins started with {{cliName}} auth login."
+      },
+      "api-explorer": {
+        "title": "API explorer",
+        "description": "Browse and try real endpoints without leaving the dashboard."
+      },
+      "users": {
+        "title": "Users",
+        "description": "Everyone with access to this platform."
+      },
+      "teams": {
+        "title": "Teams",
+        "description": "Members, roles and invitations for each team."
+      },
+      "roles": {
+        "title": "Roles",
+        "description": "Named ability sets, including the guest role."
+      },
+      "oauth": {
+        "title": "OAuth sign-in",
+        "description": "Let people sign in with Google or GitHub."
+      },
+      "sso": {
+        "title": "Single sign-on",
+        "description": "SAML identity providers, directory sync and group roles."
+      },
+      "session-policy": {
+        "title": "Session policy",
+        "description": "Idle timeout, session age, allowed networks and required MFA per team."
+      },
+      "organizations": {
+        "title": "Organizations",
+        "description": "Group related projects under an organization."
+      },
+      "environments": {
+        "title": "Environments",
+        "description": "Dev, test, UAT and production environments, and which are protected."
+      },
+      "stacks": {
+        "title": "Stacks",
+        "description": "Resource sets with revision history, rollback and pinning."
+      },
+      "stack-templates": {
+        "title": "Stack templates",
+        "description": "Starter stack bundles to render, preview and copy out."
+      },
+      "github-app": {
+        "title": "GitHub App",
+        "description": "Private-repository access for git-based deploys."
+      },
+      "gitlab-app": {
+        "title": "GitLab App",
+        "description": "gitlab.com or self-hosted project access for git-based deploys."
+      },
+      "bitbucket-app": {
+        "title": "Bitbucket App",
+        "description": "Bitbucket Cloud repository access for git-based deploys."
+      },
+      "gitea-app": {
+        "title": "Gitea App",
+        "description": "Self-hosted Gitea repository access for git-based deploys."
+      },
+      "forgejo-app": {
+        "title": "Forgejo App",
+        "description": "Self-hosted Forgejo repository access for git-based deploys."
+      },
+      "bitbucket-server-app": {
+        "title": "Bitbucket Server",
+        "description": "Bitbucket Server and Data Center repository access with a personal access token."
+      },
+      "notification-channels": {
+        "title": "Notification channels",
+        "description": "Slack, Discord, Telegram, webhook, and email alerts."
+      },
+      "deploy-policies": {
+        "title": "Deploy policies",
+        "description": "Guardrails checked before every deploy: registries, probes, limits, mounts, labels."
+      },
+      "deploy-freezes": {
+        "title": "Deploy freezes",
+        "description": "Block deploys during a release window or on a weekly schedule."
+      },
+      "build-performance": {
+        "title": "Build performance",
+        "description": "Build timeout and how many builds run at once."
+      },
+      "maintenance": {
+        "title": "Scheduled maintenance",
+        "description": "Plan downtime, show it on the dashboard and status page, and hold deploys."
+      },
+      "status-page": {
+        "title": "Status page",
+        "description": "Optional public page with component status, uptime and incidents."
+      },
+      "backup-targets": {
+        "title": "Backup targets",
+        "description": "S3-compatible buckets for managed database backups."
+      },
+      "storage": {
+        "title": "Storage destinations",
+        "description": "AWS S3, R2, B2, MinIO, Wasabi buckets for log archives and backups."
+      },
+      "registry-credentials": {
+        "title": "Registry credentials",
+        "description": "Pull private images with build.type: image."
+      },
+      "node-providers": {
+        "title": "Cloud node providers",
+        "description": "Hetzner and DigitalOcean tokens for automatic node provisioning."
+      },
+      "registry": {
+        "title": "Container registry",
+        "description": "Built-in image registry for multi-node build caching."
+      },
+      "email": {
+        "title": "Email",
+        "description": "Outbound SMTP for alerts and password resets."
+      },
+      "email-templates": {
+        "title": "Email templates",
+        "description": "Edit every email the platform sends, with live preview."
+      },
+      "email-audiences": {
+        "title": "Email audiences",
+        "description": "Saved groups of people to write to, with opt-outs."
+      },
+      "email-messages": {
+        "title": "Email messages",
+        "description": "Write to an audience and see delivery history."
+      },
+      "cloudflare-tunnel": {
+        "title": "Cloudflare Tunnel",
+        "description": "Expose this control plane without opening an inbound port."
+      },
+      "tailscale": {
+        "title": "Tailscale",
+        "description": "Reach the dashboard and apps over your tailnet."
+      },
+      "vault": {
+        "title": "Vault",
+        "description": "Resolve app secrets live from an external HashiCorp Vault instance."
+      },
+      "data-export": {
+        "title": "Data export",
+        "description": "Send logs, audit events and metrics to Loki, syslog, a webhook, a bucket or an OTLP collector."
+      },
+      "event-webhooks": {
+        "title": "Event webhooks",
+        "description": "Signed HTTPS callbacks for platform events, with retries and a delivery log."
+      },
+      "traffic-export": {
+        "title": "Traffic export",
+        "description": "Stream request records to PostHog, OpenTelemetry or a webhook, without visitor identity by default."
+      },
+      "observability": {
+        "title": "Observability",
+        "description": "Remote-read connection info and a link out to your own Grafana."
+      },
+      "ai-assistant": {
+        "title": "AI Assistant",
+        "description": "Bring your own LLM API key for the platform chat assistant."
+      },
+      "import-platform": {
+        "title": "Migrate",
+        "description": "Bring apps and databases over from another platform."
+      },
+      "general": {
+        "title": "General",
+        "description": "System status and configuration."
+      },
+      "control-plane-backup": {
+        "title": "Control plane backup",
+        "description": "Snapshots, off-box backups, key escrow and restore drills for this instance."
+      },
+      "dr-report": {
+        "title": "Recovery report",
+        "description": "Plan and run whole-server recovery, then review what was restored."
+      },
+      "control-plane-health": {
+        "title": "Control plane health",
+        "description": "Goroutines, database latency, reconcile lag and stream load, with fixes."
+      },
+      "system-status": {
+        "title": "Doctor",
+        "description": "Health checks with fixes: Docker, disk, ports, certificates, backups, nodes."
+      },
+      "firewall": {
+        "title": "Firewall",
+        "description": "Allow or deny rules by port, protocol, and source, reconciled onto this node."
+      },
+      "containers": {
+        "title": "Containers",
+        "description": "Every container on this node, managed by this platform or not."
+      },
+      "cleanup": {
+        "title": "Cleanup",
+        "description": "Retention, previews and run history for stored data, plus disk and Docker cleanup."
+      },
+      "addons": {
+        "title": "Add-ons",
+        "description": "Installed add-on packs, such as extra interface languages."
+      },
+      "platform": {
+        "title": "Platform",
+        "description": "Status of HTTPS, ingress, addresses and DNS providers, with search across every platform setting."
+      },
+      "domains": {
+        "title": "Domains",
+        "description": "Platform ingress: dashboard domain and ACME certificates."
+      },
+      "certificates": {
+        "title": "TLS certificates",
+        "description": "Every domain’s certificate in one place: expiry, issuer, renew now, custom certificate upload and the issuance budget."
+      },
+      "infrastructure": {
+        "title": "Infrastructure as code",
+        "description": "Plan and apply YAML resource files, and export live state."
+      },
+      "database-upgrades": {
+        "title": "Database upgrades",
+        "description": "Default upgrade policy and maintenance window."
+      },
+      "updates": {
+        "title": "Updates",
+        "description": "Current version and available releases."
+      },
+      "announcements": {
+        "title": "Announcements",
+        "description": "Signed notices from the Levelrail project and the feed opt-in."
+      },
+      "beta-features": {
+        "title": "Beta features",
+        "description": "Switch on features that work but are still being tuned."
+      },
+      "audit-log": {
+        "title": "Audit log",
+        "description": "Who changed what, across every session and API token."
+      },
+      "integrations": {
+        "title": "Integrations",
+        "description": "Every connected service, its health and expiry, and where to add more."
+      },
+      "git-connections": {
+        "title": "Git providers",
+        "description": "Every GitHub, GitLab, Bitbucket, Gitea and Forgejo account in one place."
+      },
+      "benchmarks": {
+        "title": "Benchmarks",
+        "description": "Stored benchmark runs with host, build, limits and a compare view."
+      },
+      "appearance": {
+        "title": "Appearance",
+        "description": "Theme, accent, font, width and density."
+      },
+      "azure-devops-app": {
+        "title": "Azure DevOps",
+        "description": "Azure DevOps repository access with a personal access token."
+      },
+      "ssh-keys": {
+        "title": "SSH keys",
+        "description": "Public keys saved on this account: list, add and remove."
+      },
+      "trusted-cas": {
+        "title": "Trusted CAs",
+        "description": "Root CA certificates this server trusts in addition to the system roots."
+      },
+      "own-certificates": {
+        "title": "Own certificates",
+        "description": "Your own wildcard and internal CA certificates, served to every host they cover."
+      },
+      "time-machine": {
+        "title": "Time machine",
+        "description": "Every version of this server, with restore."
+      }
+    },
+    "search": "Search settings",
+    "back": "Back",
+    "pins": {
+      "group": "Pinned",
+      "pin": "Pin {{label}}",
+      "unpin": "Unpin {{label}}",
+      "limit": "Pin limit reached ({{max}}). Unpin one first."
+    },
+    "expandAll": "Expand all groups",
+    "collapseAll": "Collapse all groups",
+    "oneAtATime": "Open one group at a time",
+    "groupCount": "{{count}} pages",
+    "noMatchTitle": "No settings match \"{{query}}\"",
+    "noMatchDescription": "Try a different word, or clear the search to see every area.",
+    "searchLoading": "Searching settings",
+    "searchFailedTitle": "Search could not finish",
+    "searchFailedDescription": "Showing the matches found in the menu. Try the full search again.",
+    "retry": "Retry",
+    "title": "Settings",
+    "description": "Account, team, and platform configuration.",
+    "jumpTo": "Jump to an area",
+    "recent": "Recently used",
+    "showAll": "Show all {{count}}",
+    "showLess": "Show less"
+  },
+  "mobileDevices": {
+    "title": "Mobile devices",
+    "description": "Phones paired with this server. Each one holds its own expiring token that can read status and restart, deploy or roll back apps. It can never act as root, reveal secrets or approve sign-ins.",
+    "pair": "Pair a device",
+    "pairFailed": "Could not create a pairing code",
+    "pairingTitle": "Pairing code",
+    "pairingHint": "Enter this code in the mobile app, or open the link on the phone. It works once and expires at {{time}}.",
+    "codeLabel": "Code",
+    "linkLabel": "Pairing link",
+    "serverLabel": "Server address",
+    "copy": "Copy",
+    "copied": "Copied",
+    "done": "Done",
+    "emptyTitle": "No paired phones",
+    "emptyDescription": "Pair a device to check status and restart, deploy or roll back apps from your phone.",
+    "colName": "Name",
+    "colPlatform": "Platform",
+    "colCreated": "Paired",
+    "colLastSeen": "Last seen",
+    "colExpires": "Expires",
+    "never": "Never",
+    "expired": "Expired",
+    "revoke": "Revoke",
+    "revokeTitle": "Revoke {{name}}?",
+    "revokeDescription": "The phone loses access at once and has to be paired again.",
+    "revoked": "{{name}} revoked",
+    "devicesTitle": "Paired devices",
+    "rowActions": "Actions for {{name}}",
+    "devicesCount_one": "{{count}} device",
+    "devicesCount_few": "{{count}} devices",
+    "devicesCount_other": "{{count}} devices"
+  },
+  "oauthPage": {
+    "eyebrow": "Sign-in",
+    "title": "OAuth sign-in",
+    "description": "Let people sign in with Google, GitHub, Microsoft, or a self-hosted identity provider instead of a password. What each person can do is set by their team role and any IAM policies.",
+    "rail": {
+      "label": "Sign-in summary",
+      "summary": "Providers",
+      "connected": "Connected",
+      "connectedOf": "{{connected}} of {{total}}",
+      "callbacks": "Callback URLs",
+      "copyFor": "Copy the {{provider}} callback URL",
+      "docs": "Docs",
+      "docsLink": "Identity and access guide"
+    },
+    "banner": {
+      "title": "Register the callback URL with each provider first",
+      "body": "Every provider asks for a redirect (callback) URL when you create its OAuth app. Copy the URL shown in its row exactly, including the scheme, or sign-in fails with a redirect mismatch."
+    },
+    "providers": {
+      "google": "Google",
+      "github": "GitHub",
+      "microsoft": "Microsoft",
+      "oidc": "OIDC / SSO",
+      "gitlab": "GitLab",
+      "bitbucket": "Bitbucket",
+      "discord": "Discord",
+      "slack": "Slack",
+      "linkedin": "LinkedIn",
+      "twitch": "Twitch",
+      "facebook": "Facebook",
+      "linear": "Linear",
+      "vercel": "Vercel",
+      "huggingface": "Hugging Face",
+      "figma": "Figma",
+      "salesforce": "Salesforce",
+      "codeberg": "Codeberg",
+      "cognito": "Amazon Cognito",
+      "dropbox": "Dropbox",
+      "kakao": "Kakao",
+      "patreon": "Patreon"
+    },
+    "state": {
+      "connected": "Connected",
+      "disabled": "Disabled",
+      "unconfigured": "Not set up"
+    },
+    "enable": "Allow sign-in",
+    "saved": "{{provider}} settings saved.",
+    "callbackCopied": "Callback URL copied.",
+    "callbackCopyFailed": "Could not copy. Select the URL and copy it by hand.",
+    "callbackLabel": "Callback URL",
+    "copyCallback": "Copy callback URL",
+    "copyCallbackFor": "Copy {{provider}} callback URL",
+    "configure": "Configure",
+    "sheet": {
+      "title": "Configure {{provider}}",
+      "description": "Credentials and who may sign in with this provider."
+    },
+    "clientId": "Client ID",
+    "credentials": {
+      "title": "Credentials",
+      "description": "Create an OAuth app at {{provider}} and paste its client ID and secret here."
+    },
+    "restrict": {
+      "current": "Allowed email domain: {{domain}}",
+      "any": "Any email domain can get an account.",
+      "edit": "Edit restrictions",
+      "title": "Who can join",
+      "description": "Only new sign-ins from this email domain get an account created automatically. Leave blank to allow any email.",
+      "label": "Restrict to email domain (optional)"
+    },
+    "issuerUrl": {
+      "label": "Issuer URL",
+      "hint": "Your identity provider's OIDC issuer, the address /.well-known/openid-configuration is served from."
+    },
+    "instanceUrl": {
+      "label": "Instance URL (optional)",
+      "hint": "Leave blank for gitlab.com. For a self-hosted GitLab, enter its https address.",
+      "invalid": "Instance URL must start with https://"
+    },
+    "tenantId": {
+      "label": "Directory (tenant) ID",
+      "hint": "Required for new accounts to be created from Microsoft sign-in. Without it, only identities that are already linked can sign in.",
+      "invalid": "Tenant ID must be a GUID"
+    },
+    "userPoolId": {
+      "label": "User pool ID",
+      "hint": "Found on the Cognito user pool overview, for example us-east-1_AbC123. The region is read from it.",
+      "invalid": "User pool ID must look like us-east-1_AbC123"
+    },
+    "displayName": {
+      "label": "Display name (optional)",
+      "hint": "Shown on the sign-in button as \"Continue with ...\". Defaults to \"SSO\"."
+    },
+    "clientSecret": {
+      "label": "Client secret",
+      "unchanged": "Unchanged",
+      "stored": "A secret is already stored. Leave blank to keep it.",
+      "neverShown": "Never shown again once saved."
+    },
+    "errors": {
+      "clientId": "Client ID is required to enable this provider",
+      "clientSecret": "Client secret is required the first time this provider is enabled",
+      "issuerUrl": "Issuer URL is required to enable OIDC"
+    },
+    "next": {
+      "unconfigured": "Register an app with {{provider}} using the callback URL, then add its client ID and secret.",
+      "disabled": "Credentials are saved. Turn on Allow sign-in to use it.",
+      "connected": "People can sign in with {{provider}}."
+    },
+    "setUp": "Set up",
+    "openConsole": "Open {{provider}} console",
+    "loadError": "Could not load sign-in providers",
+    "connectedCount_one": "{{count}} provider connected",
+    "connectedCount_few": "{{count}} providers connected",
+    "connectedCount_other": "{{count}} providers connected"
+  },
+  "gitProviders": {
+    "eyebrow": "Git provider",
+    "github": {
+      "title": "GitHub App",
+      "description": "Connect a GitHub App for private-repository access and installation-based repo browsing when creating an app from git.",
+      "banner": "Once the App is installed, its repositories are available to pick from when you create an app."
+    },
+    "gitlab": {
+      "title": "GitLab App",
+      "description": "Connect a GitLab OAuth Application, gitlab.com or self-hosted, for project browsing and webhook-driven deploys.",
+      "banner": "Once the application is authorized, its projects are available to pick from when you create an app."
+    },
+    "gitea": {
+      "title": "Gitea App",
+      "description": "Connect a self-hosted Gitea OAuth2 application for repository browsing and webhook-driven deploys.",
+      "banner": "Once the application is authorized, its repositories are available to pick from when you create an app."
+    },
+    "bitbucket": {
+      "title": "Bitbucket App",
+      "description": "Connect a Bitbucket Cloud OAuth consumer for repository browsing and webhook-driven deploys.",
+      "banner": "Once the consumer is authorized, its repositories are available to pick from when you create an app."
+    },
+    "rail": {
+      "label": "Connection summary",
+      "connection": "Connection",
+      "status": "Status",
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "account": "Account",
+      "accounts": "Connected accounts",
+      "instance": "Instance",
+      "accessTitle": "What it can access",
+      "docs": "Docs",
+      "docsLink": "Git integrations guide",
+      "access": {
+        "github": [
+          "Repositories the App is installed on",
+          "Branches and commits for deploys",
+          "Webhook delivery for push events"
+        ],
+        "gitlab": [
+          "Projects your authorized account can read",
+          "Branches and commits for deploys",
+          "Webhook delivery for push events"
+        ],
+        "gitea": [
+          "Repositories your authorized account can read",
+          "Branches and commits for deploys",
+          "Webhook delivery for push events"
+        ],
+        "bitbucket": [
+          "Repositories your authorized account can read",
+          "Branches and commits for deploys",
+          "Webhook delivery for push events"
+        ],
+        "forgejo": [
+          "Repositories your authorized account can read",
+          "Branches and commits for deploys",
+          "Webhook delivery for push events"
+        ],
+        "bitbucket_server": [
+          "Repositories the token owner can read",
+          "Branches and commits for deploys",
+          "Webhook delivery for push events"
+        ],
+        "azure_devops": [
+          "Repositories the token owner can read",
+          "Branches and commits for deploys",
+          "Webhook delivery for push and pull request events"
+        ]
+      }
+    },
+    "forgejo": {
+      "title": "Forgejo App",
+      "description": "Connect a Forgejo OAuth2 application, Codeberg or self-hosted, for repository browsing and webhook-driven deploys.",
+      "banner": "Once the application is authorized, its repositories are available to pick from when you create an app."
+    },
+    "bitbucket_server": {
+      "title": "Bitbucket Server",
+      "description": "Connect Bitbucket Server or Data Center with a personal access token for repository browsing and webhook-driven deploys.",
+      "banner": "Once the token is verified, its repositories are available to pick from when you create an app."
+    },
+    "azure_devops": {
+      "title": "Azure DevOps",
+      "description": "Connect an Azure DevOps organization with a personal access token for repository browsing and push-driven deploys. Repositories show as PROJECT/repo.",
+      "banner": "Deploys run on push, and each pull request can get its own preview with a link comment. Build and deploy status shows on commits and open pull requests."
+    }
+  },
+  "pendingPairings": {
+    "title": "Pending pairings",
+    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "kind": {
+      "cli": "CLI",
+      "mobile": "Mobile",
+      "node": "Node"
+    },
+    "expires": "expires {{when}}",
+    "revoke": "Revoke",
+    "revoked": "Pairing revoked",
+    "revokeTitle": "Revoke this pairing code?",
+    "revokeBody": "Code {{id}} stops working. Whoever was about to use it needs a new one."
+  },
+  "securityPage": {
+    "eyebrow": "Account",
+    "title": "Sign-in security",
+    "description": "Sessions, two-factor authentication, passkeys, and login protection for this account.",
+    "help": "Security guide",
+    "status": {
+      "protected": "Second factor on",
+      "open": "Password only"
+    },
+    "banner": {
+      "title": "Sign-in relies on a password alone"
+    },
+    "loginProtection": {
+      "title": "Login protection",
+      "body": "Failed sign-in attempts are rate limited per IP address and username, with each additional failure making the next allowed attempt wait longer than the last. A handful of mistyped passwords will never lock you out, but repeated automated guessing gets slower with every try."
+    },
+    "parts": {
+      "account": "Your account",
+      "server": "This server"
+    },
+    "rows": {
+      "requests": "Sign-in requests",
+      "review": "Review",
+      "view": "View",
+      "fix": "Fix now",
+      "manageBrowsers": "Manage browsers",
+      "passwordState": "Set on your Account page",
+      "codeAdmins": "Code sign-in for admins",
+      "codeOthers": "Code sign-in for other accounts",
+      "limitsDefault": "On, default limits",
+      "editLimits": "Edit limits",
+      "viewLimits": "View limits",
+      "loginLinks": "Login links",
+      "manageSso": "Manage SSO",
+      "manageTokens": "Manage tokens",
+      "pairCli": "Pair the CLI",
+      "viewDetails": "View details",
+      "guardReady": "Enforce looks safe to turn on",
+      "changeMode": "Change mode",
+      "configure": "Configure",
+      "recoveryState_one": "{{level}}, {{count}} step to fix",
+      "recoveryState_few": "{{level}}, {{count}} steps to fix",
+      "recoveryState_other": "{{level}}, {{count}} steps to fix",
+      "limitsChanged_one": "On, {{count}} limit changed",
+      "limitsChanged_few": "On, {{count}} limits changed",
+      "limitsChanged_other": "On, {{count}} limits changed",
+      "staleCount_one": "{{count}} old secret",
+      "staleCount_few": "{{count}} old secrets",
+      "staleCount_other": "{{count}} old secrets"
+    },
+    "rail": {
+      "until": "Session ends"
+    }
+  },
+  "controlPlaneHealth": {
+    "title": "Control plane health",
+    "description": "Live saturation of this instance: process, database, reconcile loop and open streams.",
+    "status": {
+      "ok": "Healthy",
+      "warn": "Degraded",
+      "crit": "Saturated"
+    },
+    "severity": {
+      "warn": "Warning",
+      "crit": "Critical"
+    },
+    "allClear": "Every measurement is under its threshold.",
+    "reading": "Now {{value}}, limit {{limit}}.",
+    "fixApplied": "Fix applied",
+    "fixFailed": "The fix failed",
+    "fixViaCli": "Fix via CLI",
+    "slowQueries": "Slow queries: {{count}} over {{ms}} ms",
+    "noSlowQueries": "No slow queries recorded since start.",
+    "fixes": {
+      "wal_checkpoint": "Checkpoint now",
+      "db_optimize": "Refresh query stats",
+      "reset_slow_log": "Clear slow log",
+      "telemetry_prune": "Prune and compact metrics",
+      "reset_reconcile_guard": "Reset protection and resume",
+      "integrity_check": "Run a full check",
+      "integrity_restore": "Restore the newest verified snapshot"
+    },
+    "integrity": {
+      "title": "Database integrity",
+      "ok": "Intact",
+      "damaged": "Damaged",
+      "notYet": "No check has run since this process started. The first one runs shortly.",
+      "last": "Last check {{when}} ({{mode}}).",
+      "mode": {
+        "quick": "quick",
+        "full": "full"
+      },
+      "checkQuick": "Quick check now",
+      "checkFull": "Full check now",
+      "checkOk": "The database passed its check",
+      "checkBad": "The database failed its check",
+      "snapshots": "Snapshots you can restore",
+      "noSnapshots": "No snapshots exist yet. Create one from the backups page.",
+      "verified": "Verified",
+      "unverified": "Not verified yet",
+      "restore": "Restore",
+      "pending": "Snapshot {{name}} replaces the database at the next start.",
+      "restartNow": "Restart now",
+      "cancelRestore": "Cancel",
+      "staged": "Restore staged. Restart the control plane to apply it.",
+      "confirmTitle": "Restore {{name}}?",
+      "confirmDescription": "The snapshot is verified again before it is staged, and applied during the next start before the database opens.",
+      "consequenceKept": "The current database file is kept beside it, not deleted.",
+      "consequenceRestart": "Changes made after the snapshot was taken are not in it.",
+      "restartTitle": "Restart and apply {{name}}?",
+      "restartBody": "The control plane restarts now and replaces the database with this snapshot."
+    },
+    "guard": {
+      "title": "Reconcile protection",
+      "counts": "{{trips}} trips, {{panics}} panics, {{throttled}} throttled",
+      "state": {
+        "closed": "Closed",
+        "open": "Paused",
+        "half_open": "Trial"
+      },
+      "deferred": "Deferred passes",
+      "limited": "Limited (5 min)",
+      "open": "Open breakers"
+    },
+    "metrics": {
+      "goroutines": "Goroutines",
+      "heap": "Heap in use",
+      "dbLatency": "Database p95",
+      "dbLatencyHint": "p50 {{p50}} ms, p99 {{p99}} ms",
+      "dbQueue": "Writes that waited",
+      "dbQueueHint": "{{ms}} ms waiting in total",
+      "readQueue": "Reads that waited",
+      "readQueueHint": "{{ms}} ms waiting in total, {{inUse}} of {{size}} connections busy",
+      "readPoolDisabled": "Read pool off, reads use the writer",
+      "wal": "Write ahead log",
+      "walHint": "Database file {{size}} MiB",
+      "reconcile": "Last reconcile pass",
+      "reconcileHint": "{{n}} controllers, p95 {{p95}} ms",
+      "reconcileQueue": "Reconcile queue",
+      "reconcileQueueValue": "{{inFlight}} of {{workers}} workers busy",
+      "reconcileQueueHint": "{{depth}} waiting, oldest {{wait}} s",
+      "eventLag": "Since last reconcile pass",
+      "streams": "Live streams",
+      "rss": "Memory in use (RSS)",
+      "rssHint": "Soft limit {{limit}} MiB",
+      "rssNoLimit": "No soft limit set",
+      "threads": "OS threads",
+      "cpu": "CPU since last check",
+      "telemetry": "Metrics database"
+    },
+    "loops": {
+      "title": "Background loops",
+      "empty": "No background loops have reported yet.",
+      "row": "every {{every}} s, {{runs}} runs, last {{ms}} ms, cost {{cost}} % of one core"
+    },
+    "findings": {
+      "reconcile_breakers": {
+        "title": "A controller keeps failing and was paused",
+        "hint": "Its breaker retries on a growing delay. Fix the cause shown below, then reset protection to retry now."
+      },
+      "reconcile_storm": {
+        "title": "A burst of events hit the rate limit",
+        "hint": "Passes were merged so the host stays responsive. Resetting protection refills the budget."
+      },
+      "db_integrity": {
+        "title": "The control plane database is damaged",
+        "hint": "Restore the newest verified snapshot. It is applied at the next start and the damaged file is kept."
+      },
+      "rss": {
+        "title": "High memory use",
+        "hint": "The process is using a lot of RAM. Lower APP_GOMEMLIMIT_PERCENT or review the loops below."
+      },
+      "threads": {
+        "title": "Many OS threads",
+        "hint": "Usually blocked disk or network calls. Restart the control plane if it keeps climbing."
+      },
+      "telemetry_size": {
+        "title": "Metrics database is large",
+        "hint": "Pruning applies the retention and size cap, then returns free space to the disk."
+      },
+      "goroutines": {
+        "title": "Many goroutines",
+        "hint": "Usually open streams or stuck jobs. Restart the control plane if it keeps climbing."
+      },
+      "heap": {
+        "title": "High memory use",
+        "hint": "Check for very large log or build outputs held in memory."
+      },
+      "db_latency": {
+        "title": "Slow database queries",
+        "hint": "Refreshing query statistics often restores good plans."
+      },
+      "db_queue": {
+        "title": "Writes are queueing",
+        "hint": "The single SQLite writer is busy. Look at the slow query list below."
+      },
+      "wal_size": {
+        "title": "Write ahead log is large",
+        "hint": "A checkpoint folds it back into the database file."
+      },
+      "slow_queries": {
+        "title": "Many slow queries",
+        "hint": "Review the list below, then clear the counter once handled."
+      },
+      "reconcile_pass": {
+        "title": "Reconcile pass is slow",
+        "hint": "A controller is taking long. The slowest one is shown in the metrics."
+      },
+      "event_lag": {
+        "title": "Reconcile loop is lagging",
+        "hint": "No pass finished recently. Restart the control plane if this persists."
+      },
+      "reconciler_lagging": {
+        "title": "Reconciler is lagging",
+        "hint": "A reconciler has had a change waiting longer than the lag warning. Check the controller logs, or raise the warning in runtime settings if this is expected."
+      },
+      "streams": {
+        "title": "Live streams near the cap",
+        "hint": "New log and event streams are refused at the cap. Raise the live stream cap in runtime settings if the host has headroom."
+      }
+    },
+    "recheck": "Re-check now",
+    "rechecking": "Checking",
+    "errorTitle": "Could not read control plane health",
+    "retry": "Try again",
+    "findingsTitle": "Needs attention",
+    "metricsTitle": "Runtime and database",
+    "readingChip": "Now {{value}} / limit {{limit}}",
+    "footprint": {
+      "title": "Footprint",
+      "status": {
+        "within_tolerance": "Within tolerance",
+        "over_tolerance": "Over tolerance",
+        "tolerance_unset": "Tolerances not set",
+        "no_baseline": "No baseline"
+      },
+      "basis": "Control plane process on {{platform}} against the committed idle baseline ({{apps}} apps, {{liveApps}} apps now).",
+      "noBaseline": "No committed idle baseline exists for {{platform}}, so only the live reading is shown.",
+      "metric": {
+        "rss": "Resident memory",
+        "cpu": "CPU",
+        "goroutines": "Goroutines",
+        "open_fds": "Open file descriptors"
+      },
+      "vs": "(baseline {{baseline}}, limit {{limit}})",
+      "meterLabel": "{{metric}} against its limit",
+      "footnote": "CPU is averaged over the last {{seconds}} s. Memory is held to the baseline peak. Limits come from the IDLE_TOL_* settings. The node agent is not measured here."
+    },
+    "statementTiming": {
+      "title": "Statement timing",
+      "on": "Recording",
+      "off": "Off",
+      "basis": "Statements at or above {{threshold}} ms are kept, up to {{size}} distinct statements. Text only, never values.",
+      "offHint": "Turn on the Database statement timing setting to record slow statements and send a Server-Timing header to admins.",
+      "empty": "No statement has crossed the threshold yet.",
+      "loadError": "Could not load slow statements.",
+      "row": "Worst {{max}} ms, last {{last}} ms, seen {{count}} times"
+    },
+    "tabs": {
+      "runtime": "Runtime",
+      "database": "Database",
+      "storage": "Storage"
+    },
+    "findingsCount_one": "{{count}} finding",
+    "findingsCount_few": "{{count}} findings",
+    "findingsCount_other": "{{count}} findings"
+  },
+  "generalPage": {
+    "title": "General",
+    "description": "Health, defaults, branding and storage for this instance.",
+    "help": "Troubleshooting guide",
+    "density": {
+      "title": "Interface density",
+      "description": "Compact fits more on screen. Comfortable adds spacing. Stored in this browser only.",
+      "compact": "Compact",
+      "comfortable": "Comfortable"
+    },
+    "status": {
+      "healthy": "Healthy",
+      "attention": "Needs attention"
+    },
+    "banner": {
+      "docker": "Docker is not reachable",
+      "dockerBody": "The control plane cannot talk to the Docker engine, so nothing can be deployed or reconciled until it comes back.",
+      "secrets": "Secrets encryption is not configured",
+      "secretsBody": "Environment secrets cannot be stored until a master key is set for this instance."
+    },
+    "width": {
+      "title": "Page width",
+      "description": "How wide page content gets on large screens. Screens under 1024px are not affected. Stored in this browser only.",
+      "comfortable": "Comfortable",
+      "comfortableHint": "Centered column with generous side margins",
+      "wide": "Wide",
+      "wideHint": "Fuller use of big screens",
+      "full": "Full width",
+      "fullHint": "Edge to edge",
+      "compact": "Compact",
+      "compactHint": "Narrow column for reading",
+      "custom": "Exact width",
+      "customHint": "Pick a width in pixels"
+    },
+    "appearanceLink": {
+      "title": "Appearance",
+      "description": "Theme, font, page width and density now live in one place.",
+      "open": "Open appearance"
+    },
+    "product": {
+      "upToDate": "Up to date",
+      "updateAvailable": "Update available",
+      "docs": "Docs",
+      "support": "Support",
+      "email": "Email"
+    }
+  },
+  "channelsPage": {
+    "testAll": {
+      "open": "Test all",
+      "title": "Test notification channels",
+      "subtitle": "Each ticked channel gets a real message, one at a time.",
+      "confirmBody": "This sends real messages to: {{names}}.",
+      "pagers": "Pager channels start unticked: a test can wake someone.",
+      "shared": "{{names}} show the same address, which gets one message each.",
+      "switched": "You switched organization, so no more messages are sent. Close and open this again.",
+      "denied": "The server refused to continue, so the remaining tests were not sent.",
+      "progress": "{{done}} of {{total}} tested. Keep this page open.",
+      "summary": "Accepted: {{accepted}}. Failed: {{failed}}. Refused: {{refused}}. Unclear: {{unclear}}. Not sent: {{notSent}}.",
+      "close": "Close",
+      "leaveTitle": "Stop testing?",
+      "leaveBody": "Channels not reached yet will not be tested. A message being sent may still arrive.",
+      "leave": "Stop and leave",
+      "stay": "Keep testing",
+      "state": {
+        "waiting": "Waiting",
+        "sending": "Sending",
+        "accepted": "Accepted by the service",
+        "failed": "Failed",
+        "refused": "Refused",
+        "unclear": "Unclear, the message may have arrived",
+        "notSent": "Not sent"
+      },
+      "send_one": "Send {{count}} test message",
+      "send_few": "Send {{count}} test messages",
+      "send_other": "Send {{count}} test messages",
+      "confirmTitle_one": "Send {{count}} test message?",
+      "confirmTitle_few": "Send {{count}} test messages?",
+      "confirmTitle_other": "Send {{count}} test messages?"
+    },
+    "timeline": {
+      "label": "Recent delivery attempts, oldest first",
+      "delivered": "Delivered",
+      "failed": "Failed"
+    },
+    "eyebrow": "Notifications",
+    "title": "Notification channels",
+    "description": "Connect Slack, Discord, Telegram, a generic webhook, or email once, then attach it from any app's deploy notifications.",
+    "help": "Notifications guide",
+    "empty": {
+      "title": "No notification channels connected",
+      "body": "Connect Slack, Discord, Telegram, a generic webhook, or email once here, then attach it from any app instead of retyping a URL."
+    },
+    "banner": {
+      "none": "Nobody will hear about a failed deploy",
+      "noneBody": "No notification channel is connected, so deploy results and alerts only show up in the dashboard. Connect one to get them where you already are.",
+      "allOff": "Every channel is disabled",
+      "allOffBody_one": "Your {{count}} connected channel is switched off, so nothing is being delivered. Enable it from its edit dialog.",
+      "allOffBody_few": "Your {{count}} connected channels are switched off, so nothing is being delivered. Enable one from its edit dialog.",
+      "allOffBody_other": "Your {{count}} connected channels are switched off, so nothing is being delivered. Enable one from its edit dialog."
+    },
+    "table": {
+      "label": "Notification channels",
+      "name": "Name",
+      "type": "Type",
+      "destination": "Destination",
+      "status": "Status",
+      "connected": "Connected",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "failing": "Failing ({{streak}})",
+      "test": "Test",
+      "sending": "Sending...",
+      "testOk": "Test notification sent.",
+      "testFailed": "Test notification failed.",
+      "pause": "Pause",
+      "resume": "Resume",
+      "paused": "Channel \"{{name}}\" paused.",
+      "resumed": "Channel \"{{name}}\" resumed.",
+      "toggleFailed": "Could not change the channel.",
+      "lastFailure": "Last failure {{when}}: {{message}}"
+    },
+    "enabledCount_one": "{{count}} channel enabled",
+    "enabledCount_few": "{{count}} channels enabled",
+    "enabledCount_other": "{{count}} channels enabled"
+  },
+  "registryPage": {
+    "eyebrow": "Builds",
+    "title": "Registry credentials",
+    "description": "Usernames and passwords for pulling private images with build.type: image, referenced by name from app.yaml.",
+    "help": "Registry guide",
+    "empty": {
+      "title": "No registry credentials",
+      "body": "Add a username and password (or access token) to pull private images from a container registry, referenced by name from app.yaml's build.registryCredential field."
+    },
+    "banner": {
+      "expiredBody": "Private image pulls using an expired credential will fail on the next deploy. Replace it before then.",
+      "expiringBody": "Rotate it at the registry and update it here before the date shown in the table.",
+      "expired_one": "{{count}} registry credential has expired",
+      "expired_few": "{{count}} registry credentials have expired",
+      "expired_other": "{{count}} registry credentials have expired",
+      "expiring_one": "{{count}} registry credential expires soon",
+      "expiring_few": "{{count}} registry credentials expire soon",
+      "expiring_other": "{{count}} registry credentials expire soon"
+    },
+    "table": {
+      "label": "Registry credentials",
+      "name": "Name",
+      "host": "Registry host",
+      "username": "Username",
+      "added": "Added",
+      "expiryHeader": "Expiry",
+      "noExpiry": "No expiry set",
+      "expiry": {
+        "healthy": "Healthy",
+        "expiring_soon": "Expiring soon",
+        "expired": "Expired"
+      },
+      "expiredOn": "Expired {{date}}",
+      "expiresOn": "Expires {{date}}",
+      "test": "Test connection",
+      "testing": "Testing...",
+      "testOk": "\"{{name}}\" authenticated successfully.",
+      "testFailed": "\"{{name}}\" failed to authenticate.",
+      "usedBy": "Used by",
+      "unused": "Nothing yet",
+      "usedByMany_one": "{{count}} service",
+      "usedByMany_few": "{{count}} services",
+      "usedByMany_other": "{{count}} services"
+    },
+    "cloud": {
+      "title": "Cloud registries that refresh themselves",
+      "description": "Connect ECR, Artifact Registry or ACR using the cloud account you already added. Logins are minted and renewed automatically before they expire.",
+      "nameLabel": "Credential name",
+      "regionLabel": "Region",
+      "hostLabel": "Registry host",
+      "hostPlaceholder": "myregistry.azurecr.io",
+      "test": "Test",
+      "connect": "Connect",
+      "testOk": "Login works for {{host}}, expires {{when}}.",
+      "refreshNow": "Refresh now",
+      "refreshHealthy": "Refreshing",
+      "refreshFailing": "Refresh failing",
+      "expires": "Expires {{when}}",
+      "lastRefresh": "Last refresh {{when}}",
+      "nextRefresh": "Next refresh {{when}}",
+      "ecr": {
+        "title": "Connect ECR",
+        "body": "Uses your AWS connection. The registry host is filled in from your account."
+      },
+      "artifact_registry": {
+        "title": "Connect Artifact Registry",
+        "body": "Uses your Google Cloud service account. Host defaults to <region>-docker.pkg.dev."
+      },
+      "acr": {
+        "title": "Connect ACR",
+        "body": "Uses your Azure connection. Enter the registry host, for example myregistry.azurecr.io."
+      }
+    },
+    "update": {
+      "action": "Update",
+      "title": "Update {{name}}",
+      "description": "Change the login details. Apps refer to it by name, so renaming it breaks those references.",
+      "password": "New password or token",
+      "passwordHint": "Leave empty to keep the stored one. Changing the registry host, scheme or port needs it again.",
+      "cancel": "Cancel",
+      "save": "Save and test",
+      "saving": "Saving...",
+      "saved": "Registry credential \"{{name}}\" updated."
+    },
+    "disableConfirm": {
+      "title": "Disable the built-in registry?",
+      "body": "Apps can no longer push to or pull from it. Re-enabling creates a new password, so existing docker logins stop working.",
+      "action": "Disable registry"
+    },
+    "running": "Running",
+    "error": "Error",
+    "stopped": "Stopped",
+    "hostRequired": "A hostname is required to enable the built-in registry.",
+    "saved": "Registry settings saved.",
+    "disabledToast": "Registry disabled.",
+    "intro": "Runs the registry container and routes it through the configured host.",
+    "enabledLabel": "Container registry enabled",
+    "host": "Host",
+    "hostHint": "For a single node, any hostname that resolves to this machine works. For multi-node, use a WireGuard mesh-resolvable name so every node can reach it.",
+    "credentials": "Username: <code>{{username}}</code>. Password was shown once when the registry was first enabled. Disable and re-enable to generate a new one.",
+    "copyNow": "Copy this password now.",
+    "notShownAgain": "It will not be shown again.",
+    "copied": "Copied",
+    "copy": "Copy",
+    "disable": "Disable",
+    "disabling": "Disabling...",
+    "count_one": "{{count}} credential",
+    "count_few": "{{count}} credentials",
+    "count_other": "{{count}} credentials"
+  },
+  "backupCopies": {
+    "title": "Second destination",
+    "description": "Copy every new backup to another destination after it lands in its primary one. Only backups finished after you turn this on are copied.",
+    "destination": "Copy backups to",
+    "choose": "Choose a destination",
+    "enable": "Turn on copies",
+    "update": "Change destination",
+    "toggle": "Copy backups to the second destination",
+    "on": "Copying to {{name}}",
+    "saved": "Backup copy settings saved",
+    "saveFailed": "Could not save backup copy settings",
+    "manifest": "Manifest",
+    "manifestTip": "Checksum verified, manifest sidecar written next to the copy",
+    "empty": "No backups have been queued for copying yet.",
+    "status": {
+      "pending": "Waiting",
+      "copying": "Copying",
+      "succeeded": "Copied",
+      "failed": "Failed, retrying"
+    },
+    "table": {
+      "label": "Backup copies",
+      "resource": "Resource",
+      "status": "Status",
+      "lag": "Lag",
+      "finished": "Backup finished",
+      "error": "Last error"
+    }
+  },
+  "backupTargetLocal": {
+    "path": "Directory",
+    "placeholder": "nightly",
+    "hint": "Relative to the allowed root (APP_BACKUP_LOCAL_ROOT on the control plane, default APP_DATA_DIR/backups). The server rejects paths outside it. Backups stay on this server, so they do not protect you if it is lost. Use an off-server target for real data."
+  },
+  "backupTargetsPage": {
+    "rail": {
+      "label": "Backup targets summary",
+      "targets": "Targets",
+      "count": "Connected targets",
+      "providers": "Providers",
+      "provider": {
+        "aws": "AWS S3",
+        "r2": "Cloudflare R2",
+        "custom": "S3-compatible",
+        "local": "Local directory",
+        "sftp": "SFTP",
+        "share": "NAS share"
+      },
+      "status": "Backup status",
+      "statusBody": "Runs, coverage and restore drills live on the Backups page.",
+      "statusLink": "Open Backups",
+      "docs": "Docs"
+    },
+    "eyebrow": "Storage",
+    "title": "Backup targets",
+    "description": "S3-compatible buckets connected as backup destinations for managed databases. AWS S3, Cloudflare R2, or any other S3-compatible endpoint.",
+    "help": "Backups guide",
+    "empty": {
+      "title": "No backup targets connected",
+      "body": "Connect an S3-compatible bucket (AWS S3, Cloudflare R2, or any other S3-compatible endpoint) to use as a backup destination for managed databases."
+    },
+    "banner": {
+      "title": "No backup target configured",
+      "body": "Managed databases have nowhere to send backups until you connect an S3-compatible bucket. Add one before you need a restore."
+    },
+    "table": {
+      "label": "Backup targets",
+      "name": "Name",
+      "bucket": "Bucket",
+      "connected": "Connected",
+      "test": "Test connection",
+      "testing": "Testing...",
+      "testOk": "\"{{name}}\" connected successfully.",
+      "testFailed": "\"{{name}}\" failed to connect.",
+      "protection": "Protection",
+      "drill": "Restore drill",
+      "drilling": "Drilling...",
+      "drillOk": "\"{{name}}\" passed the restore drill.",
+      "drillFailed": "\"{{name}}\" failed the restore drill.",
+      "drillDeleteAllowed": "These credentials can delete objects, so a leaked key could erase backups. Turn on object lock or a delete-denying policy.",
+      "drillDeleteAllowedTitle": "\"{{name}}\": these credentials can erase backups",
+      "drillDeleteDenied": "The drill sample could not be deleted, so these credentials may not be able to erase backups.",
+      "storage": "Storage",
+      "actions": "Actions"
+    },
+    "encryption": {
+      "on": "Encrypted",
+      "off": "Not encrypted",
+      "enable": "Enable encryption",
+      "title": "Encrypt database dumps sent to \"{{name}}\"?",
+      "consequenceNew": "New database dumps to this destination are encrypted with age before upload, so the bucket never sees plaintext.",
+      "consequenceOld": "Dumps already stored there stay exactly as they are (unencrypted ones still restore normally).",
+      "consequenceKey": "Key loss warning: if the backup encryption key (backup-encryption.key in the data directory) is lost, encrypted backups cannot be restored. Keep a copy off this server.",
+      "confirm": "Enable encryption",
+      "pending": "Enabling...",
+      "enabled": "Database dumps to \"{{name}}\" are now encrypted."
+    },
+    "incremental": {
+      "on": "Incremental",
+      "off": "Full copies",
+      "enable": "Turn on incremental",
+      "disable": "Turn off incremental",
+      "enabled": "Volume backups to \"{{name}}\" are now incremental.",
+      "disabled": "Volume backups to \"{{name}}\" are now full copies.",
+      "createLabel": "Incremental volume backups (encrypted and deduplicated)"
+    },
+    "peer": {
+      "title": "Back up to another Levelrail",
+      "description": "Encrypted backup copies can also go to a second server you control.",
+      "sendTitle": "Send backups to another server",
+      "name": "Target name",
+      "code": "Pairing code from the other server",
+      "add": "Pair and add target",
+      "added": "Server paired. It is now a backup target.",
+      "receiveTitle": "Receive backups from another server",
+      "url": "Address the other server uses to reach this one",
+      "createCode": "Create pairing code",
+      "expires": "Single use. Expires {{time}}.",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke {{name}}?",
+      "revokeConsequence": "The server can no longer read or write here. Files it already stored are kept.",
+      "revokeDelete": "Revoke and delete files",
+      "revokeDeleteConsequence": "The server can no longer read or write here, and every backup it stored on this server is deleted."
+    },
+    "count_one": "{{count}} target",
+    "count_few": "{{count}} targets",
+    "count_other": "{{count}} targets"
+  },
+  "certificatesPage": {
+    "eyebrow": "Ingress",
+    "title": "TLS certificates",
+    "description": "Every domain's certificate, automatic or custom, with expiry and a renew action. Use Renew now to force an immediate re-issuance instead of waiting for the next scheduled check.",
+    "help": "Domains and ingress guide",
+    "empty": {
+      "title": "No domains configured yet",
+      "body": "Add a domain to an app to see its certificate here, automatic or custom."
+    },
+    "banner": {
+      "expiredBody": "Visitors to those domains see a browser warning. Use Renew now on the row, or check that the domain still points at this server.",
+      "expiringBody": "Automatic certificates renew on their own. If one stays in this state, force a renewal from its row.",
+      "expired_one": "{{count}} certificate has expired",
+      "expired_few": "{{count}} certificates have expired",
+      "expired_other": "{{count}} certificates have expired",
+      "expiring_one": "{{count}} certificate expires soon",
+      "expiring_few": "{{count}} certificates expire soon",
+      "expiring_other": "{{count}} certificates expire soon"
+    },
+    "table": {
+      "noApp": "No app",
+      "notIssued": "Not yet issued",
+      "orphaned": "Certificate remains from a domain no longer configured on any app"
+    },
+    "count_one": "{{count}} domain",
+    "count_few": "{{count}} domains",
+    "count_other": "{{count}} domains"
+  },
+  "tokensPage": {
+    "eyebrow": "Access",
+    "title": "API tokens",
+    "description": "Scoped, revocable credentials for the CLI, CI, and MCP integrations. Session login only mints tokens: a token can never mint or revoke another token on its own behalf.",
+    "help": "API reference",
+    "docsLink": "View API docs",
+    "expiring": {
+      "body": "Create a replacement with the same access, switch your integration over, then revoke the old one.",
+      "title_one": "{{count}} token expires within 14 days",
+      "title_few": "{{count}} tokens expire within 14 days",
+      "title_other": "{{count}} tokens expire within 14 days"
+    },
+    "banner": {
+      "body": "A leaked root token can change anything on this instance. Revoke it and mint a narrower one with an expiry.",
+      "title_one": "{{count}} root token never expires",
+      "title_few": "{{count}} root tokens never expire",
+      "title_other": "{{count}} root tokens never expire"
+    },
+    "revoked": {
+      "title": "Revoked tokens",
+      "autoDelete": "Delete revoked tokens after",
+      "schedule": "Removal runs with the scheduled cleanup, which must be on and not in preview mode.",
+      "janitorLink": "Cleanup settings",
+      "cleanNow": "Clean up now",
+      "empty": "No revoked tokens. Tokens you revoke show up here until they are removed.",
+      "revokedAt": "Revoked",
+      "confirmTitle": "Remove revoked tokens?",
+      "confirmConsequence": "Active tokens are not touched. Audit history keeps the names of who used them.",
+      "confirmAction": "Remove revoked tokens",
+      "showList": "Show tokens",
+      "hideList": "Hide tokens",
+      "confirmBody_one": "{{count}} revoked token will be removed for good.",
+      "confirmBody_few": "{{count}} revoked tokens will be removed for good.",
+      "confirmBody_other": "{{count}} revoked tokens will be removed for good.",
+      "cleaned_one": "Removed {{count}} revoked token.",
+      "cleaned_few": "Removed {{count}} revoked tokens.",
+      "cleaned_other": "Removed {{count}} revoked tokens."
+    },
+    "attention": {
+      "title_one": "1 token needs attention",
+      "title_few": "{{count}} token issues need attention",
+      "title_other": "{{count}} token issues need attention"
+    },
+    "activeCount_one": "{{count}} active token",
+    "activeCount_few": "{{count}} active tokens",
+    "activeCount_other": "{{count}} active tokens"
+  },
+  "usersPage": {
+    "eyebrow": "Access",
+    "title": "Users",
+    "description": "Everyone with access to this platform, and what each account can do.",
+    "help": "Teams and roles guide",
+    "pendingInvites": "Pending invites",
+    "empty": {
+      "title": "No users found",
+      "body": "Invite a teammate or create a user from the actions above."
+    },
+    "banner": {
+      "body": "Invitees have no access until they open their link. Copy it again from the pending invites list below if it got lost.",
+      "title_one": "{{count}} invite is waiting to be accepted",
+      "title_few": "{{count}} invites are waiting to be accepted",
+      "title_other": "{{count}} invites are waiting to be accepted"
+    },
+    "table": {
+      "label": "Users",
+      "email": "Email",
+      "displayName": "Display name",
+      "signsInWith": "Signs in with",
+      "role": "Role",
+      "abilities": "Abilities",
+      "lastLogin": "Last login",
+      "never": "Never",
+      "password": "password",
+      "noMethod": "none",
+      "firstUser": "First user",
+      "you": "You",
+      "custom": "Custom",
+      "editAbilities": "Edit abilities",
+      "selfEditHint": "You cannot edit your own abilities",
+      "disabled": "Disabled",
+      "mustChangePassword": "Password change required",
+      "rowActions": "Actions for {{email}}",
+      "remove": "Remove"
+    },
+    "passwordChange": {
+      "require": "Require password change",
+      "clear": "Clear password requirement",
+      "requireTitle": "Require {{email}} to change their password?",
+      "requireBody": "Their sessions end now. Every sign-in is refused until they set a new password with forgot password on the sign-in page.",
+      "clearTitle": "Clear the password requirement for {{email}}?",
+      "clearBody": "They can sign in with their current password again.",
+      "cancel": "Cancel",
+      "confirmRequire": "Require change",
+      "confirmClear": "Clear requirement",
+      "saving": "Saving...",
+      "required": "{{email}} must change their password.",
+      "cleared": "{{email}} can sign in with their current password."
+    },
+    "twoFactorReset": {
+      "title": "Reset two-factor",
+      "body": "Removes the authenticator and recovery codes of {{email}} and signs them out everywhere.",
+      "confirm": "Reset two-factor",
+      "stepUp": "confirm it is you to reset two-factor authentication",
+      "done": "Two-factor authentication reset for {{email}}"
+    },
+    "invites": {
+      "empty": "No pending invites",
+      "emptyBody": "Invite a teammate to give them their own account.",
+      "dates": "Sent {{sent}} · Expires {{expires}}",
+      "expired": "Expired",
+      "pending": "Pending",
+      "copyLink": "Copy link",
+      "copied": "Invite link copied.",
+      "linkGone": "The link was only shown when the invite was created. Use New link to get another.",
+      "newLink": "New link",
+      "newLinkFailed": "Could not create a new link for {{email}}: {{error}}",
+      "newLinkRevoked": "The old invite for {{email}} is revoked, but a new one could not be created: {{error}}",
+      "revoke": "Revoke"
+    },
+    "count_one": "{{count}} user",
+    "count_few": "{{count}} users",
+    "count_other": "{{count}} users",
+    "pendingCount_one": "{{count}} pending",
+    "pendingCount_few": "{{count}} pending",
+    "pendingCount_other": "{{count}} pending"
+  },
+  "cliAccessPage": {
+    "eyebrow": "Access",
+    "title": "CLI access",
+    "description": "Control this instance from your own computer, like aws or gh, not over SSH.",
+    "help": "CLI reference",
+    "copy": "Copy",
+    "copied": "Copied",
+    "server": {
+      "title": "This server",
+      "body": "The CLI pins this identity at login and refuses to send a token to any other server. Compare the fingerprint with what the CLI prints.",
+      "name": "Name",
+      "id": "Instance ID",
+      "fingerprint": "Fingerprint",
+      "backupSetId": "Backup set ID",
+      "copy": "Copy",
+      "copied": "Instance ID copied",
+      "movedTitle": "This instance was restored onto a new host",
+      "movedBody": "Its identity changed, so CLI tokens issued before the move are refused. If this is the same instance (a restore or migration you made), confirm it to accept those tokens again. If you did not move it, leave it and log in to the CLI again.",
+      "confirmLabel": "Type \"{{phrase}}\" to confirm",
+      "confirmAction": "Confirm same instance",
+      "confirmed": "Instance identity restored. CLI tokens work again."
+    },
+    "tokens": {
+      "title": "CLI tokens",
+      "body": "Each CLI login is a token bound to this server. Revoke one to cut that machine off."
+    },
+    "rail": {
+      "label": "CLI summary",
+      "status": "Status",
+      "pending": "Logins waiting",
+      "apiUrl": "API URL",
+      "ci": "CI and scripts",
+      "docs": "Docs"
+    },
+    "ciHint": "Running from CI or a script instead of a person at a keyboard? Use an API token, nothing to approve by hand.",
+    "ciLink": "Create an API token",
+    "banner": {
+      "body": "Approve it below only if you started it. If the requesting IP looks wrong, deny it.",
+      "title_one": "{{count}} CLI login is waiting for approval",
+      "title_few": "{{count}} CLI logins are waiting for approval",
+      "title_other": "{{count}} CLI logins are waiting for approval"
+    },
+    "steps": {
+      "install": {
+        "title": "Install the CLI on your computer",
+        "body": "Not the server. This is a small client binary for your laptop or CI runner, separate from the control plane install.",
+        "note": "No root or admin rights needed, it installs for your user only.",
+        "alias": "{{cliName}} is the short name. {{cliLongName}} works too."
+      },
+      "connect": {
+        "title": "Connect it to this server",
+        "body": "Opens a code to approve here. It signs in with read access; add --access deploy or --access full for more."
+      }
+    },
+    "setup": {
+      "toggle": "Connect a computer",
+      "hint": "Already have the CLI? Start the device login there and approve the code above. These steps are only for a fresh machine."
+    },
+    "connect": {
+      "title": "Check the server identity",
+      "summary": "Compare these with what your computer prints",
+      "unset": "No dashboard address is set, so this is the address you are using now. Set it under Settings, Ingress so other computers get a lasting one.",
+      "address": "Address",
+      "certificate": "Certificate",
+      "certFingerprint": "Certificate SHA-256",
+      "state": {
+        "public": "Publicly trusted",
+        "internal": "Internal, confirm the fingerprint",
+        "plain_http": "Plain HTTP, not encrypted",
+        "unverified": "Could not be checked from this server"
+      },
+      "qrLabel": "QR code of the server address",
+      "note": "Check that your computer prints the same values. The QR code holds only the address."
+    },
+    "waitingCount_one": "{{count}} login waiting",
+    "waitingCount_few": "{{count}} logins waiting",
+    "waitingCount_other": "{{count}} logins waiting"
+  },
+  "accountPage": {
+    "userAccountRequired": {
+      "title": "Sign in with a user account",
+      "body": "Two-factor, passkeys and password settings need a user account. A sign-in link session cannot change them."
+    },
+    "title": "Account",
+    "profile": {
+      "emailVerified": "Verified",
+      "emailUnverified": "Unverified",
+      "displayName": "Display name",
+      "edit": "Edit display name",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "Display name updated",
+      "saving": "Saving...",
+      "counter": "{{used}} of {{max}} characters",
+      "saveError": "Could not save your display name. Check your connection and try again.",
+      "emailVerifiedTip": "This email address is confirmed.",
+      "emailUnverifiedTip": "This email address is not confirmed yet."
+    },
+    "loading": "Loading...",
+    "loadError": "Could not load this section.",
+    "sessions": {
+      "title": "Active sessions and trusted devices",
+      "description": "Where you are signed in right now. Ending a session signs that browser out.",
+      "current": "This session",
+      "lastSeen": "last seen",
+      "revoke": "Sign out",
+      "revoked": "Session ended",
+      "revokeOthers": "Sign out all other sessions",
+      "devices": "Trusted devices",
+      "deviceRemove": "Remove",
+      "deviceRemoved": "Trusted device removed",
+      "canApprove": "Can approve sign-ins",
+      "signedInAt": "Signed in",
+      "deviceClass": {
+        "desktop": "Desktop",
+        "tablet": "Tablet",
+        "mobile": "Mobile",
+        "cli": "CLI",
+        "api": "API"
+      },
+      "tone": {
+        "live": "Active now",
+        "recent": "Active in the last hour",
+        "idle": "Idle"
+      },
+      "revoking": "Signing out...",
+      "revokeLabel": "Sign out {{device}} ({{ip}})",
+      "revokeConfirmTitle": "Sign out {{device}}?",
+      "revokeConsequence": "That browser is signed out immediately.",
+      "revokeApproverConsequence": "It can currently approve new sign-ins, so you will lose that approver.",
+      "revokeReloginConsequence": "Whoever uses it must sign in again.",
+      "revokeOthersConfirmTitle": "Sign out all other sessions?",
+      "revokeOthersConsequence": "Every other browser and device is signed out immediately.",
+      "revokeOthersKeep": "This browser stays signed in.",
+      "empty": "No active sessions",
+      "emptyBody": "Sessions appear here after you sign in from a browser.",
+      "deviceRemoving": "Removing...",
+      "deviceRemoveLabel": "Remove trusted device {{device}}",
+      "deviceConfirmTitle": "Remove trusted device {{device}}?",
+      "deviceConsequence": "That device must be approved again the next time it signs in.",
+      "changedNetwork": "Changed network",
+      "bindingReason": {
+        "network_changed": "The network changed since this session signed in.",
+        "browser_changed": "The browser changed since this session signed in.",
+        "network_and_browser_changed": "The network and browser changed since this session signed in."
+      },
+      "showAll": "Show all {{total}} sessions",
+      "showFewer": "Show fewer",
+      "kept": "Kept signed in",
+      "until": "Signed in until {{date}}",
+      "revokedOthers_one": "{{count}} other session ended",
+      "revokedOthers_few": "{{count}} other sessions ended",
+      "revokedOthers_other": "{{count}} other sessions ended",
+      "networks_one": "{{count}} network",
+      "networks_few": "{{count}} networks",
+      "networks_other": "{{count}} networks"
+    },
+    "tokens": {
+      "title": "My API tokens",
+      "description": "Tokens you created for the CLI, CI or agents.",
+      "manage": "All tokens and history",
+      "emptyTitle": "No active API tokens",
+      "emptyBody": "Create a token for the CLI, CI or an agent. The secret is shown once."
+    },
+    "access": {
+      "title": "My access",
+      "description": "What this account can and cannot manage, and which permission is missing when it cannot.",
+      "tiers": {
+        "admin": "Administrator",
+        "operator": "Operator",
+        "developer": "Developer",
+        "viewer": "Viewer"
+      },
+      "teams": "Teams",
+      "noTeams": "Not a member of any team.",
+      "policies": "Attached IAM policies",
+      "noPolicies": "No policies attached.",
+      "missing": "Missing permission: {{ability}}",
+      "areas": {
+        "view": "View apps, services and logs",
+        "deploy": "Deploy and roll back",
+        "configure": "Change app and service configuration",
+        "secrets_read": "Reveal secrets and sensitive values",
+        "sensitive_write": "Change sensitive settings",
+        "users_and_access": "Manage users, roles and policies",
+        "platform_settings": "Change platform-wide settings"
+      },
+      "allowed": "Allowed",
+      "request": "Request access",
+      "requestLabel": "Request access for: {{area}}"
+    },
+    "retry": "Retry",
+    "password": {
+      "titleChange": "Change password",
+      "titleSet": "Set a password",
+      "descChange": "Changing your password signs out every other active session for this account. This browser stays signed in.",
+      "descSet": "This account currently signs in through OAuth only. Setting a password adds a second way to sign in.",
+      "current": "Current password",
+      "currentRequired": "Current password is required",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "tooShort": "New password must be at least {{min}} characters",
+      "tokensBody": "These API and device tokens keep working after a password change. Revoke any you do not recognize or need.",
+      "tokensRevoke": "Revoke all",
+      "tokensKeep": "Keep them",
+      "tokensRevoked": "Tokens revoked",
+      "mismatch": "Passwords do not match",
+      "changed": "Password changed",
+      "changedBody": "Your other sessions have been signed out. This one stays signed in.",
+      "saving": "Saving...",
+      "submitChange": "Change password",
+      "submitSet": "Set password",
+      "strength": {
+        "label": "Password strength",
+        "level0": "Empty",
+        "level1": "Weak",
+        "level2": "Fair",
+        "level3": "Good",
+        "level4": "Strong"
+      },
+      "rules": {
+        "length": "At least {{min}} characters",
+        "mixedCase": "Upper and lower case",
+        "digit": "A number",
+        "symbol": "A symbol",
+        "met": "(met)",
+        "unmet": "(not met)"
+      },
+      "temporary": "Temporary password",
+      "temporaryHint": "The password you signed in with, or the one the reset on the server printed.",
+      "sameAsCurrent": "The new password must be different from the current one"
+    },
+    "twoFactor": {
+      "title": "Two-factor authentication",
+      "description": "Require a code from an authenticator app in addition to your password when signing in.",
+      "enable": "Enable two-factor authentication",
+      "setupTitle": "Set up two-factor authentication",
+      "setupBody": "Add this to an authenticator app (1Password, Google Authenticator, Authy), then enter the 6-digit code it shows to confirm.",
+      "qrFallback": "Can't scan? Enter this key",
+      "qrLabel": "QR code for your authenticator app",
+      "qrLoading": "Loading QR code",
+      "setupKey": "Setup key",
+      "setupLink": "Or use this link",
+      "back": "Back",
+      "codeLabel": "Code from your authenticator app",
+      "codePlaceholder": "123456",
+      "recoveryPlaceholder": "xxxx-xxxx-xxxx-xxxx",
+      "cancel": "Cancel",
+      "verify": "Verify and enable",
+      "verifying": "Verifying...",
+      "enabledTitle": "Two-factor authentication enabled",
+      "recoveryBody": "Save these recovery codes somewhere safe. Each one can be used once to sign in if you lose access to your authenticator app. They will not be shown again.",
+      "saved": "I have saved these codes",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyAll": "Copy all",
+      "regenerate": "Regenerate recovery codes",
+      "regenerateBody": "Every existing recovery code stops working the moment new ones are generated. Enter a current code from your authenticator app to confirm.",
+      "regenerateAction": "Regenerate",
+      "regenerating": "Regenerating...",
+      "regeneratedTitle": "New recovery codes generated",
+      "regeneratedBody": "Save these somewhere safe. The old codes no longer work, and these will not be shown again.",
+      "done": "Done",
+      "disable": "Turn off two-factor authentication",
+      "disableTitle": "Disable two-factor authentication?",
+      "disableBody": "Signing in will only require a password afterward. Enter a current code to confirm.",
+      "recoveryCodeLabel": "Recovery code",
+      "authCodeLabel": "Authenticator code",
+      "useAuthCode": "Use authenticator code",
+      "useRecoveryCode": "Use a recovery code",
+      "disableAction": "Disable",
+      "disabling": "Disabling...",
+      "download": "Download",
+      "closeWarning": "These codes will not be shown again. Copy or download them first, then close again to discard this view.",
+      "codesLeft_one": "{{count}} recovery code left",
+      "codesLeft_few": "{{count}} recovery codes left",
+      "codesLeft_other": "{{count}} recovery codes left"
+    },
+    "photo": {
+      "upload": "Upload photo",
+      "remove": "Remove photo",
+      "input": "Profile photo file",
+      "uploading": "Uploading photo",
+      "hint": "PNG or JPEG, up to {{max}} KB.",
+      "tip": "Photo rules",
+      "change": "Change profile photo",
+      "gravatarOn": "Use Gravatar"
+    },
+    "signIn": {
+      "title": "Sign-in and security",
+      "on": "On",
+      "off": "Off",
+      "set": "Set",
+      "notSet": "Not set",
+      "change": "Change",
+      "setAction": "Set",
+      "add": "Add",
+      "manage": "Manage",
+      "enable": "Enable",
+      "password": "Password",
+      "changeEmail": "Change email",
+      "next": "Next step",
+      "nextReason": {
+        "twoFactor": "Adds a second check, so a stolen password is not enough.",
+        "passkeys": "Sign in without a password that can be phished.",
+        "password": "Gives you a second way in if your provider is down."
+      },
+      "strength": {
+        "basic": "Basic protection",
+        "good": "Good protection",
+        "strong": "Strong protection",
+        "unknown": "Protection level unknown"
+      },
+      "score": "{{done}} of {{total}} protections on",
+      "setUp": "Set up",
+      "setUpLabel": "Set up {{name}}",
+      "recoveryCodes": "Recovery codes",
+      "turnOff": "Turn off",
+      "left": {
+        "todo": "Still to do: {{items}}",
+        "optional": "Optional extra: {{items}}",
+        "none": "Every protection is on"
+      }
+    },
+    "facts": {
+      "label": "Account summary",
+      "sessions": "Active sessions",
+      "tokens": "API tokens"
+    },
+    "railLabel": "Preferences and account data"
+  },
+  "apiExplorerPage": {
+    "title": "API explorer",
+    "description": "Browse and try every registered HTTP route on this instance, using your current session. Requests fire for real, same as hitting the endpoint with curl.",
+    "filterPlaceholder": "Filter by path, method, ability, or description",
+    "filterLabel": "Filter routes",
+    "summary": "{{count}} routes, {{examples}} with a worked example ({{percent}}%). A route with no description just means its registration has no doc comment above it yet, not that it is unsupported.",
+    "noMatch": "No routes match \"{{filter}}\".",
+    "routeCount_one": "{{count}} route",
+    "routeCount_few": "{{count}} routes",
+    "routeCount_other": "{{count}} routes"
+  },
+  "builtInRegistryPage": {
+    "title": "Container registry",
+    "description": "The built-in image registry: a build cache and distribution backend for multi-node deployments, with no external registry to sign up for. It is served over TLS through the embedded ingress and enforces its own login even if the published port is reached directly.",
+    "banner": {
+      "description": "Turn on the built-in image registry to share builds between nodes without signing up for an external registry.",
+      "diagram": {
+        "push": "Push",
+        "pull": "Pull",
+        "registry": "Registry"
+      }
+    }
+  },
+  "vaultPage": {
+    "title": "Vault",
+    "description": "Resolve an app.yaml env var's value live from an external HashiCorp Vault instance, as an alternative to this platform's own envelope-encrypted secret storage."
+  },
+  "aiAssistantPage": {
+    "title": "AI Assistant",
+    "description": "Bring your own LLM API key to chat with an assistant that reads logs, metrics and deploy history, and always pauses for your approval before any change.",
+    "configured": "Configured",
+    "notConfigured": "Not configured",
+    "reassurance": "Your key never leaves this server and is never shown again.",
+    "rootOnly": "Only the root account can connect providers, change keys or pick models. You can still see what is connected.",
+    "loadError": "Could not load AI providers.",
+    "retry": "Try again",
+    "header": {
+      "ready": "Ready",
+      "attention": "Needs attention"
+    },
+    "pill": {
+      "not_connected": "Not connected",
+      "connected": "Connected",
+      "invalid_key": "Invalid key",
+      "unreachable": "Unreachable",
+      "quota_exhausted": "Out of credits"
+    },
+    "groups": {
+      "hosted": "Hosted providers",
+      "selfHosted": "Self-hosted"
+    },
+    "card": {
+      "open": "Open {{name}} settings",
+      "active": "Active",
+      "manage": "Manage",
+      "connect": "Add a key to connect"
+    },
+    "model": {
+      "loading": "Loading models...",
+      "context": "{{size}} context"
+    },
+    "fallback": {
+      "title": "Fallback order",
+      "hint": "If the active model hits a rate limit or an outage, the next one in this list takes over. A bad key never triggers fallback.",
+      "empty": "No fallback models yet. Open a connected provider and choose Add as fallback.",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down",
+      "remove": "Remove {{name}} from fallback"
+    },
+    "usage": {
+      "title": "Usage, last 30 days",
+      "emptyTitle": "No usage yet",
+      "emptyBody": "Token counts show up here after the assistant answers its first question.",
+      "unavailable": "Usage is not available on this server version yet.",
+      "ofBudget": "{{used}} of {{budget}} tokens this month ({{pct}}%)",
+      "total": "{{used}} tokens",
+      "last30": "Last 30 days",
+      "sparkline": "Tokens per day for the last 30 days",
+      "model": "Model",
+      "tokens": "Tokens",
+      "requests": "Requests",
+      "errors": "Errors"
+    },
+    "test": {
+      "ok": "Connection works",
+      "untested": "Not tested yet",
+      "invalid_key": "The provider rejected this key",
+      "unreachable": "Could not reach the provider",
+      "quota_exhausted": "The account is out of credits",
+      "latency": "{{ms}} ms"
+    },
+    "drawer": {
+      "description": "Your key is encrypted on this server and only used to call this provider.",
+      "apiKey": "API key",
+      "keyPlaceholder": "Paste your API key",
+      "keySavedPlaceholder": "Saved. Paste a new key to replace it",
+      "keyKept": "A key is saved and hidden. Leave blank to keep it.",
+      "keyNever": "Stored encrypted. Never shown again after saving.",
+      "showKey": "Show key",
+      "hideKey": "Hide key",
+      "getKey": "Get a key",
+      "baseUrl": "Base URL",
+      "baseUrlNote": "Private and local addresses are allowed for self-hosted endpoints. Changes are recorded in the audit log.",
+      "baseUrlInvalid": "Enter a full http or https URL.",
+      "model": "Model",
+      "modelHelp": "Pick from the list or type any model id.",
+      "modelFree": "Type the model id to use.",
+      "test": "Test connection",
+      "testing": "Testing...",
+      "save": "Save",
+      "saving": "Saving...",
+      "savedShort": "Saved",
+      "saved": "{{name}} saved.",
+      "disconnect": "Disconnect",
+      "disconnected": "{{name}} disconnected.",
+      "disconnectTitle": "Disconnect {{name}}?",
+      "disconnectBody": "The saved key is deleted from this server. If this provider is active, the assistant stops answering until you pick another.",
+      "useModel": "Use this model",
+      "addFallback": "Add as fallback",
+      "nowActive": "{{name}} is now the active provider."
+    }
+  },
+  "observabilityPage": {
+    "title": "Observability",
+    "description": "Connect your own Grafana to this control plane's metrics."
+  },
+  "nodeProvidersPage": {
+    "title": "Cloud node providers",
+    "description": "Connect a cloud to create servers from an API token.",
+    "banner": {
+      "description": "Connect a cloud provider with an API token to create servers from the Nodes page. Day to day operation never touches SSH.",
+      "diagram": {
+        "cloud": "Cloud",
+        "node": "Node"
+      }
+    },
+    "connectCloud": "Connect cloud"
+  },
+  "containersPage": {
+    "title": "Containers",
+    "description": "Every container on this node, whether or not it's managed by this platform.",
+    "notAvailable": "Not available",
+    "listFailed": "Couldn't list containers",
+    "emptyTitle": "No containers",
+    "emptyDescription": "Nothing is running on this node's Docker daemon right now."
+  },
+  "networkSharesPage": {
+    "title": "Network shares",
+    "description": "NFS and CIFS/SMB exports, mounted as Docker volumes using Docker's own local-driver network passthrough. Attach one as a volume source when configuring an app's volumes.",
+    "banner": {
+      "description": "Mount storage from a NAS or file server as a Docker volume your apps can use.",
+      "whatFor": "A share lets an app read and write files that live on another machine, like media on a NAS or backups on a file server. Add one, then attach it from an app's volumes.",
+      "diagram": {
+        "app": "App",
+        "nfs": "NFS",
+        "smb": "SMB / CIFS",
+        "volume": "Mounted as a Docker volume"
+      }
+    },
+    "dialog": {
+      "open": "Add network share",
+      "title": "Add network share",
+      "description": "Connect storage from a NAS or file server so apps can mount it as a Docker volume.",
+      "protocol": "Protocol",
+      "nfs": {
+        "title": "NFS",
+        "body": "Linux and NAS, no password"
+      },
+      "smb": {
+        "title": "SMB / CIFS",
+        "body": "Windows, macOS and many NAS, needs a username"
+      },
+      "host": "Host",
+      "hostPlaceholder": "nas.lan or 192.168.1.50",
+      "hostHint": "The server's hostname or IP address (IPv4 or IPv6).",
+      "path": {
+        "nfs": "Export path",
+        "smb": "Share name"
+      },
+      "pathPlaceholder": {
+        "nfs": "/export/media",
+        "smb": "media"
+      },
+      "pathHint": {
+        "nfs": "The folder the server exports, starting with a slash.",
+        "smb": "The name of the shared folder on the server, without slashes."
+      },
+      "name": "Name",
+      "namePlaceholder": "media-nas",
+      "nameHint": "Used as the volume name. Lowercase letters, numbers and dashes.",
+      "nameFree": "This name is available.",
+      "username": "Username",
+      "password": "Password",
+      "passwordHint": "Stored encrypted. It is never shown again.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "advanced": "Advanced",
+      "options": "Mount options",
+      "optionsOptional": "optional",
+      "optionsHint": "Comma-separated options passed straight to Docker's local driver. Pick a common one or type your own.",
+      "optionsPlaceholder": "ro,nfsvers=4",
+      "chips": {
+        "label": "Common options",
+        "ro": "Read-only",
+        "nfsvers4": "NFSv4",
+        "nfsvers3": "NFSv3",
+        "soft": "Soft mount",
+        "ids": "Set uid and gid",
+        "smbvers": "SMB 3.0"
+      },
+      "summary": "Mounts {{remote}} {{mode}} as Docker volume {{name}}",
+      "summaryEmpty": "Fill in the server and path to see what will be mounted.",
+      "readOnly": "read-only",
+      "readWrite": "read-write",
+      "cancel": "Cancel",
+      "submit": "Add network share",
+      "submitting": "Adding...",
+      "added": "Network share \"{{name}}\" added.",
+      "errors": {
+        "nameRequired": "Give the share a name.",
+        "nameFormat": "Use lowercase letters, numbers and dashes, starting and ending with a letter or number.",
+        "nameTaken": "A share with this name already exists.",
+        "hostRequired": "Enter the server's hostname or IP address.",
+        "hostFormat": "That is not a valid hostname or IP address.",
+        "pathRequired": "Enter the path on the server.",
+        "nfsPathFormat": "An NFS export path starts with a slash, for example /export/media.",
+        "smbPathFormat": "Enter just the share name, with no slashes or spaces.",
+        "usernameRequired": "SMB shares need a username.",
+        "passwordRequired": "SMB shares need a password."
+      }
+    },
+    "discover": {
+      "betaHint": "New: not yet proven on real NAS hardware.",
+      "title": "Find hosts on your network",
+      "description": "Looks for NAS and Docker hosts on the server's private network. Nothing runs until you ask.",
+      "scope": "Scans only {{subnets}}.",
+      "find": "Find NAS",
+      "scanning": "Scanning",
+      "none": "No hosts found. Enter the address by hand.",
+      "partial": "Part of the network was not checked.",
+      "openDocker": "Docker API is open without a password: anyone on this network can control it.",
+      "sshOnly": "SSH host to check, no file shares seen.",
+      "addShare": "Add share",
+      "addNode": "Add as node"
+    },
+    "table": {
+      "name": "Name",
+      "protocol": "Protocol",
+      "remote": "Remote",
+      "added": "Added"
+    },
+    "test": {
+      "button": "Test",
+      "running": "Testing...",
+      "mounted": "\"{{name}}\" mounted on the server.",
+      "reachable": "\"{{name}}\" answers, but the path and sign in were not tried.",
+      "failed": "\"{{name}}\" failed the test."
+    }
+  },
+  "organizationsPage": {
+    "title": "Organizations",
+    "description": "Group related projects under an organization. File a project into one from the project's own detail page."
+  },
+  "organizationHome": {
+    "loadFailed": "Could not load this tile.",
+    "copySlug": "Copy slug",
+    "copied": "Copied",
+    "noSlug": "No slug set",
+    "members": "Members",
+    "viewMembers": "View members",
+    "projects": "Projects",
+    "environments": "Environments",
+    "pendingInvites": "Pending invites",
+    "workloads": "Apps and databases",
+    "apps": "apps",
+    "databases": "databases",
+    "activity": "Recent activity",
+    "showMore": "Show more",
+    "actions": {
+      "org_updated": "Profile updated",
+      "org_avatar_updated": "Avatar changed",
+      "org_avatar_removed": "Avatar removed",
+      "org_slug_changed": "Slug changed"
+    },
+    "profile": {
+      "title": "Profile",
+      "readOnly": "Only organization admins can edit the profile.",
+      "name": "Name",
+      "slug": "Slug",
+      "slugPlaceholder": "my-organization",
+      "slugHint": "3 to 40 lowercase letters, digits and single hyphens.",
+      "slugDefault": "The default organization cannot have a slug.",
+      "slugLength": "Use {{min}} to {{max}} characters.",
+      "slugChars": "Use lowercase letters, digits and single hyphens, not at the ends.",
+      "slugTaken": "That slug is already in use.",
+      "description": "Description",
+      "save": "Save changes",
+      "saving": "Saving...",
+      "saved": "Saved"
+    },
+    "avatar": {
+      "input": "Organization avatar file",
+      "upload": "Upload avatar",
+      "remove": "Remove avatar",
+      "hint": "PNG or JPEG, up to {{max}} KB.",
+      "badType": "Only PNG or JPEG images are accepted.",
+      "tooLarge": "The image is larger than {{max}} KB.",
+      "uploading": "Uploading avatar",
+      "removeTitle": "Remove the avatar?",
+      "removeBody": "The organization goes back to its initials."
+    },
+    "banner": {
+      "upload": "Upload image",
+      "remove": "Remove image",
+      "input": "Banner image file",
+      "uploading": "Uploading banner",
+      "hint": "PNG or JPEG, up to {{max}} KB."
+    },
+    "failing_one": "{{count}} failing app",
+    "failing_few": "{{count}} failing apps",
+    "failing_other": "{{count}} failing apps"
+  },
+  "agentsPage": {
+    "title": "Agents",
+    "description": "Connect an AI agent to this instance with the CLI or MCP, and manage the tokens it uses.",
+    "connector": {
+      "title": "Connect an AI agent",
+      "description": "Three steps: pick your tool, create a limited token, watch it connect.",
+      "client": "Pick your client",
+      "token": "Create a limited token",
+      "connected": "See it connect",
+      "mode": "Tool mode",
+      "tools": "Tools",
+      "cost": "Est. tokens",
+      "use": "Use it for",
+      "config": "MCP config",
+      "command": "CLI command",
+      "orCli": "Or let the CLI write the file:",
+      "compare": "Compare tool modes",
+      "agentName": "Agent name",
+      "scope": "Token scope",
+      "create": "Create token",
+      "creating": "Creating...",
+      "once": "Copy this now. The token is shown only once.",
+      "exportLabel": "Set the token variable",
+      "createFirst": "Create a token in step 2 first.",
+      "waiting": "Waiting for the first request from this token. Start your client and ask it to list your apps.",
+      "seen": "Connected. Token last used",
+      "revoked": "This token was revoked."
+    },
+    "access": {
+      "level": "AI control: {{level}}.",
+      "off": "Requests from agents will be refused until you turn AI control on.",
+      "observeOnly": "This level only allows reading, so changes from this token will be refused.",
+      "change": "Change level"
+    }
+  },
+  "firewallPage": {
+    "railLabel": "Firewall status and links",
+    "statsLabel": "Firewall figures",
+    "statOpen": "Open to internet",
+    "statPublished": "Published ports",
+    "statRules": "Rules",
+    "toolNone": "No firewall tool visible",
+    "state": {
+      "protected": "Protected",
+      "off": "Off",
+      "unmanaged": "Not managed",
+      "unknown": "Unknown"
+    },
+    "title": "Firewall",
+    "description": "Declarative host firewall rules, reconciled onto this node's firewall (ufw)."
+  },
+  "gitConnection": {
+    "fields": {
+      "status": "Connection",
+      "statusHelp": "Whether this control plane can use the App right now.",
+      "instance": "Instance URL",
+      "instanceHelp": "The server this connection talks to."
+    },
+    "notConnected": "Not connected",
+    "primaryDomain": {
+      "title": "Set a primary domain first",
+      "body": "Git providers redirect back to this instance's primary domain for OAuth callbacks and manifest URLs.",
+      "domainLink": "Open domain settings",
+      "label": "Primary domain",
+      "placeholder": "deploy.example.com",
+      "helper": "Saved to ingress settings. ACME and email options stay in domain settings.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Primary domain set.",
+      "saveFailed": "Could not set the primary domain."
+    },
+    "githubCallback": {
+      "title": "Callback address",
+      "body": "Automated setup registers a callback at {{url}}. GitHub redirects there for the life of the App, so this instance must be publicly reachable at that address before you continue.",
+      "change": "Change it in domain settings",
+      "docs": "Manifest flow docs",
+      "manualHint": "No public address? Use manual setup instead."
+    },
+    "permissions": {
+      "title": "New permissions need approval",
+      "body": "Pipeline check runs need checks write access and pull request comments need pull requests write access. For an App registered earlier, add them in GitHub, then accept them on each installation.",
+      "docs": "How to accept"
+    }
+  },
+  "nodeProviders": {
+    "names": {
+      "hetzner": "Hetzner",
+      "digitalocean": "DigitalOcean",
+      "vultr": "Vultr",
+      "linode": "Linode",
+      "aws": "AWS",
+      "azure": "Azure",
+      "gcp": "Google Cloud",
+      "custom": "Custom data center"
+    },
+    "methods": {
+      "api_token": {
+        "title": "API token",
+        "description": "A single bearer token from the provider's console."
+      },
+      "access_key": {
+        "title": "Access key",
+        "description": "A long-lived IAM access key id and secret."
+      },
+      "assume_role": {
+        "title": "Assume a role",
+        "description": "Assume an IAM role by ARN, so the base identity needs only sts:AssumeRole."
+      },
+      "ambient": {
+        "title": "Control plane identity",
+        "description": "Use the identity this control plane already runs as, such as an EC2 instance profile."
+      },
+      "workload_identity_federation": {
+        "title": "Workload identity federation",
+        "description": "Exchange a federated token file for a short-lived token, no client secret stored."
+      },
+      "service_account_json": {
+        "title": "Service account JSON",
+        "description": "A service principal or service account key as a JSON document."
+      },
+      "manual": {
+        "title": "Manual",
+        "description": "No cloud API: bare metal, on-prem or any VM that enrolls through a join token."
+      }
+    },
+    "permissions": {
+      "hetzner": "A project API token with Read & Write access. Hetzner has no finer scopes, so use a dedicated project.",
+      "digitalocean": "A personal access token with read and write scope, or a custom scope limited to droplet and ssh_key create, read and delete.",
+      "vultr": "A Vultr API key. Keys have no scopes, so use a dedicated sub-user, and add this server's address to the key's access control list.",
+      "linode": "A personal access token with read and write access to Linodes. Use a dedicated token with an expiry date.",
+      "aws": "ec2:DescribeRegions, ec2:DescribeInstanceTypes, ec2:DescribeInstances, ec2:DescribeImages, ec2:RunInstances, ec2:TerminateInstances, ec2:CreateTags and the security group and VPC actions used to create the node's group.",
+      "awsRole": "With a role, the base identity needs only sts:AssumeRole on that role ARN. Put the actions above on the role.",
+      "azure": "Reader on the subscription, plus Virtual Machine Contributor and Network Contributor on the target resource group.",
+      "gcp": "compute.regions.list, compute.machineTypes.list, compute.instances.create, compute.instances.get and compute.instances.delete on the project.",
+      "custom": "No credential is stored. The node dials out to this control plane with a one-time join token."
+    },
+    "permissionsTitle": "Least privilege",
+    "methodLegend": "Connection method",
+    "credentialJson": "Credential (JSON)",
+    "roleArnRequired": "Role ARN",
+    "storedPlaceholder": "Stored. Paste a new value to replace it.",
+    "dcName": "Data center name",
+    "dcLocation": "Location (optional)",
+    "dcNotes": "Notes (optional)",
+    "saveManual": "Save data center",
+    "testAndConnect": "Test and connect",
+    "testConnection": "Test connection",
+    "testing": "Testing...",
+    "testStored": "Test stored connection",
+    "testFailed": "Test failed",
+    "disconnect": "Disconnect",
+    "confirmDisconnect": "Confirm disconnect",
+    "disconnected": "{{provider}} disconnected.",
+    "connectedBy": "Connected by {{name}}",
+    "lastTested": "last tested",
+    "addNode": "Add a node",
+    "addNodeTitle": "Add a node to {{provider}}",
+    "addNodeDescription": "Run the install command on the machine. It dials out to this control plane, so no inbound port is needed.",
+    "firewallGuidance": "Allow outbound TCP to this control plane's agent port (9443 by default) and outbound HTTPS for image pulls. No inbound rule is required for the agent.",
+    "hints": {
+      "custom": "Bare metal, on-prem or any VM with no cloud API.",
+      "hetzner": "Project API token with read and write access.",
+      "digitalocean": "Personal access token with read and write scope.",
+      "vultr": "API key with this server's address in its access control list.",
+      "linode": "Personal access token with read and write scope.",
+      "aws": "Access key, or this control plane's own AWS identity.",
+      "azure": "Service principal JSON, or workload identity federation.",
+      "gcp": "Service account key JSON."
+    },
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "connect": "Connect",
+    "update": "Update",
+    "configureFor": "Configure {{provider}}",
+    "sheetTitle": "{{provider}} credentials",
+    "sheetDescription": "Used only to create and inspect servers from the Nodes page. Day to day operation never touches your cloud account.",
+    "apiToken": "API token",
+    "azureCredential": "Service principal (JSON)",
+    "accessKeyId": "Access key ID",
+    "secretAccessKey": "Secret access key",
+    "sessionToken": "Session token (optional)",
+    "region": "Region (optional)",
+    "roleArn": "Role ARN (optional)",
+    "roleArnHelp": "When set, assumed via STS before use: the credential above then only needs sts:AssumeRole on this role, not direct EC2 permissions.",
+    "useAmbient": "Use this control plane's own AWS identity (env vars, shared config, or an EC2 instance profile) instead of a stored key",
+    "storedReplace": "A credential is already stored. Paste a new one to replace it.",
+    "neverEchoed": "Never shown again once saved.",
+    "azureFederationLink": "Azure workload identity federation",
+    "saved": "{{provider}} credential saved.",
+    "saving": "Saving...",
+    "save": "Save",
+    "empty": "No cloud providers are configured on this control plane.",
+    "addNodeDialog": {
+      "cloud": "Create a server at a cloud provider",
+      "own": "Use a machine you already have",
+      "connectFirst": "Connect {{provider}} to create servers there.",
+      "sshTitle": "Connect over SSH",
+      "sshHint": "A VPS, home server or Raspberry Pi. We install the agent for you.",
+      "manualTitle": "Enroll with a join token",
+      "manualHint": "Run one command on the machine yourself. Nothing inbound is opened."
+    },
+    "emptyTitle": "No cloud connected yet",
+    "connectACloud": "Connect a cloud",
+    "learnMore": "Learn more",
+    "retry": "Retry",
+    "whereToFind": "Where to find it",
+    "loadFailed": "Could not load cloud providers.",
+    "listLabel": "Cloud providers"
+  },
+  "builtInRegistry": {
+    "title": "No external registry? Run your own",
+    "titleActive": "Built-in registry",
+    "body": "Levelrail can run a private registry on this server. Builds and remote nodes push and pull images through it, with no outside account.",
+    "activeBody": "Serving images at {{host}}. Apps can pull from it without a credential here.",
+    "setUp": "Set up built-in registry",
+    "manage": "Manage"
+  },
+  "registryVendors": {
+    "heading": "Connect a registry",
+    "subheading": "Pick a vendor to pre-fill the host and see which token scopes the credential needs.",
+    "connect": "Connect",
+    "connectFor": "Connect {{vendor}}",
+    "dialogTitle": "Connect {{vendor}}",
+    "dialogDescription": "The password is encrypted at rest and never shown again.",
+    "name": "Name",
+    "nameHelp": "Referenced by name from app.yaml build.registryCredential.",
+    "host": "Registry host",
+    "username": "Username",
+    "password": "Password or token",
+    "neverShown": "Never shown again once saved.",
+    "expires": "Expires (optional)",
+    "shortLived": "This vendor issues tokens that last about {{hours}} hours. Re-issue and update the credential before the date shown, automatic refresh is not built.",
+    "scopesTitle": "Scopes needed",
+    "test": "Test connection",
+    "testing": "Testing...",
+    "save": "Save credential",
+    "saving": "Saving...",
+    "saved": "Registry credential \"{{name}}\" added.",
+    "auth": {
+      "dockerhub": "Use your Docker Hub username with a personal access token, not your account password.",
+      "ghcr": "Use your GitHub username with a personal access token (classic).",
+      "gitlab": "Use a deploy token or a personal access token as the password.",
+      "ecr": "The username is always AWS. The password is the output of aws ecr get-login-password, valid for 12 hours.",
+      "gar": "The username is _json_key and the password is the service account key JSON.",
+      "acr": "Use a repository scoped token or a service principal: the username is the token name or app id, the password is its secret.",
+      "harbor": "Use a robot account: the username looks like robot$name and the password is its secret.",
+      "quay": "Use a robot account: the username is org+robotname and the password is its token.",
+      "jfrog": "The username is your user and the password is an identity token, not your account password.",
+      "nexus": "Use the username and password of a user with access to the Docker repository.",
+      "generic": "Any registry that speaks the Docker Registry HTTP API v2 with basic authentication."
+    },
+    "scopes": {
+      "dockerhub": "Read-only access is enough to pull. Choose Read & Write only if builds push.",
+      "ghcr": "read:packages to pull, write:packages to push. For an SSO-enforced organization, authorize the token for SSO.",
+      "gitlab": "read_registry to pull, write_registry to push. A deploy token is scoped to one project or group.",
+      "ecr": "ecr:GetAuthorizationToken, ecr:BatchGetImage, ecr:GetDownloadUrlForLayer and ecr:BatchCheckLayerAvailability, from a key or a role.",
+      "gar": "roles/artifactregistry.reader to pull, roles/artifactregistry.writer to push.",
+      "acr": "The AcrPull role (or a token with content/read) to pull, AcrPush to push.",
+      "harbor": "Pull permission on the project the images live in.",
+      "quay": "Read permission on the repository.",
+      "jfrog": "Read permission on the Docker repository.",
+      "nexus": "nx-repository-view-docker-*-read to pull.",
+      "generic": "Pull access to the repositories you deploy."
+    }
+  },
+  "packageRegistries": {
+    "heading": "Package registries for builds",
+    "subheading": "Private npm, PyPI, Maven, NuGet, Cargo, Go and RubyGems registries, mounted into Dockerfile builds as secrets.",
+    "add": "Add package registry",
+    "empty": "No package registries yet. Add one so builds can install private packages.",
+    "dialogTitle": "Add a package registry",
+    "dialogDescription": "The token is encrypted and mounted into builds as a BuildKit secret.",
+    "ecosystems": {
+      "npm": "npm",
+      "pypi": "PyPI",
+      "maven": "Maven",
+      "nuget": "NuGet",
+      "cargo": "Cargo",
+      "go": "Go proxy",
+      "rubygems": "RubyGems"
+    },
+    "scopes": {
+      "instance": "All builds",
+      "project": "One project",
+      "app": "One app"
+    },
+    "name": "Name",
+    "url": "Registry URL",
+    "urlHelp": "No credentials in the URL. Use the username and token fields.",
+    "username": "Username (optional)",
+    "usernameHelp": "Leave empty for a bearer token registry.",
+    "secret": "Token or password",
+    "secretHelp": "Never shown again once saved, never placed in a build arg, image layer or build log.",
+    "patterns": "GOPRIVATE patterns",
+    "scope": "Applies to",
+    "scopeRef": "Project id or app name",
+    "scopeRefPlaceholder": "Project id or app name",
+    "buildNote": "Reference the generated config in your Dockerfile with RUN --mount=type=secret,id=<secret id>, for example id=npmrc with target=/root/.npmrc. Builds on a remote build node do not receive it yet.",
+    "save": "Save registry",
+    "saving": "Saving...",
+    "saved": "Package registry \"{{name}}\" added.",
+    "test": "Test",
+    "remove": "Remove {{name}}",
+    "mountAs": "secret id {{id}}",
+    "pickProject": "Select a project",
+    "pickApp": "Select an app"
+  },
+  "storagePage": {
+    "gcsHmacHint": "Use an HMAC key, not a service account JSON. In Google Cloud, open Cloud Storage, Settings, Interoperability and create a key for a service account that can write to the bucket.",
+    "title": "Storage destinations",
+    "description": "S3-compatible object storage for log archives and backups. AWS S3, Cloudflare R2, Backblaze B2, MinIO, Wasabi, Google Cloud Storage, or any custom endpoint.",
+    "notConfiguredTitle": "Storage is not configured on this server",
+    "notConfiguredBody": "Set APP_MASTER_KEY and restart the control plane so bucket credentials can be encrypted.",
+    "loadErrorTitle": "Storage destinations could not be loaded",
+    "retry": "Retry",
+    "logArchiveTitle": "Log archive for all apps",
+    "logArchiveBody": "Ships node-local logs to a destination on a schedule. Apps with their own policy (app Logs, Archive tab) are kept separate."
+  },
+  "doctorPage": {
+    "title": "Doctor",
+    "description": "One health check for this server: Docker, disk, ports, certificates, backups, nodes and more. The CLI doctor command runs the same checks.",
+    "guide": "Doctor guide",
+    "rerun": "Re-run checks",
+    "download": "Download diagnostics",
+    "downloadFailed": "Could not build the diagnostics bundle: {{error}}",
+    "filterLabel": "Filter checks by status",
+    "filter": {
+      "all": "All",
+      "fail": "Failing",
+      "warn": "Warnings"
+    },
+    "lastChecked": "Last checked {{time}}",
+    "checking": "Checking...",
+    "copyDiagnostics": "Copy diagnostics",
+    "copyDone": "Diagnostics copied",
+    "copyFailed": "Could not copy to the clipboard",
+    "noMatches": "No checks match this filter.",
+    "allPassedTitle": "All checks passed",
+    "progress": "{{done}} of {{total}} checks finished",
+    "streamErrorTitle": "The check stream was interrupted",
+    "streamErrorBody": "Results so far are shown. Use Re-run checks to start again.",
+    "counts": {
+      "ok": "{{count}} passing",
+      "unknown": "{{count}} not checked",
+      "fail_one": "{{count}} failing",
+      "fail_few": "{{count}} failing",
+      "fail_other": "{{count}} failing",
+      "warn_one": "{{count}} warning",
+      "warn_few": "{{count}} warnings",
+      "warn_other": "{{count}} warnings"
+    },
+    "fixAllBody": "Only one-click fixes that are safe are included. Anything that restarts a service or opens access stays a separate, deliberate step. These are the changes:",
+    "fixAllConfirm": "Apply fixes",
+    "fixAllPending": "Applying...",
+    "fixAllCli": "Prefer a terminal? Run this on the server, it prints the same plan and asks first.",
+    "ingressTitle": "Ingress is a single point of failure",
+    "ingressBody": "Domain-based HTTPS routing runs embedded in this control plane process. If it crashes or restarts, routing is down until it comes back up, even though already-running containers keep serving traffic on their own ports the whole time.",
+    "survivesCrash": "What survives a control plane crash",
+    "groups": {
+      "runtime": {
+        "title": "Container runtime",
+        "description": "Docker reachability, version, privileges and leftover data."
+      },
+      "host": {
+        "title": "This server",
+        "description": "Disk, inodes, memory, CPU and the database."
+      },
+      "network": {
+        "title": "Network and reachability",
+        "description": "Ports, firewall, DNS, certificates and whether the internet can reach this box."
+      },
+      "security": {
+        "title": "Security",
+        "description": "Secret rotation, tokens and release signature checks."
+      },
+      "backups": {
+        "title": "Backups",
+        "description": "Control plane snapshots, database schedules and restore drills."
+      },
+      "nodes": {
+        "title": "Nodes and mesh",
+        "description": "Agent connectivity, agent versions and the WireGuard mesh."
+      },
+      "hardware": {
+        "title": "Hardware",
+        "description": "GPUs and network share client tools."
+      },
+      "other": {
+        "title": "Other checks",
+        "description": "Additional checks reported by this control plane."
+      }
+    },
+    "notApplicable_one": "{{count}} check does not apply on this Mac",
+    "notApplicable_few": "{{count}} checks do not apply on this Mac",
+    "notApplicable_other": "{{count}} checks do not apply on this Mac",
+    "failedTitle_one": "{{count}} check failed",
+    "failedTitle_few": "{{count}} checks failed",
+    "failedTitle_other": "{{count}} checks failed",
+    "warnTitle_one": "{{count}} check needs a look",
+    "warnTitle_few": "{{count}} checks need a look",
+    "warnTitle_other": "{{count}} checks need a look",
+    "fixAll_one": "Fix {{count}} safe issue",
+    "fixAll_few": "Fix all {{count}} safe issues",
+    "fixAll_other": "Fix all {{count}} safe issues",
+    "fixAllTitle_one": "Apply {{count}} safe fix?",
+    "fixAllTitle_few": "Apply {{count}} safe fixes?",
+    "fixAllTitle_other": "Apply {{count}} safe fixes?"
+  },
+  "firewallRules": {
+    "checkStatus": {
+      "ok": "OK",
+      "warn": "Warning",
+      "fail": "Failed",
+      "unknown": "Not checked"
+    },
+    "presets": "Recommended",
+    "who": "Who may connect",
+    "whoAnyone": "Anyone",
+    "whoPrivate": "Private network",
+    "whoCustom": "Custom",
+    "range": "Private range",
+    "summaryPick": "Pick a port to see what this rule will do.",
+    "summaryAllow": "Allows {{protocol}} port {{port}} from {{source}}.",
+    "summaryDeny": "Blocks {{protocol}} port {{port}} from {{source}}.",
+    "sourceAnyone": "anyone",
+    "dockerNote": "A container publishes this port, and Docker bypasses ufw for it. Restrict it under Published ports.",
+    "cidr": "Source CIDR",
+    "liveStatus": "Live firewall status",
+    "liveStatusNote": "From this host's own preflight check. See Settings, Doctor for the full hardening checklist.",
+    "emptyTitle": "No firewall rules configured",
+    "emptyBody": "Add a rule to allow or deny traffic to a specific port, optionally restricted to a source CIDR.",
+    "cols": {
+      "action": "Action",
+      "port": "Port",
+      "protocol": "Protocol",
+      "source": "Source",
+      "label": "Label",
+      "added": "Added",
+      "actions": "Actions"
+    },
+    "anywhere": "Anywhere",
+    "none": "None",
+    "allow": "Allow",
+    "deny": "Deny",
+    "closeTitle": "This rule will close a port",
+    "restrictTitle": "This rule restricts a port to one source",
+    "closeBody": "Traffic to this port will be dropped. A rule targeting the management API, agent connections, or ingress is refused automatically.",
+    "restrictBody": "Traffic from outside this CIDR will no longer reach this port. A rule targeting the management API, agent connections, or ingress is refused automatically.",
+    "addRule": "Add rule",
+    "addDeny": "Add deny rule",
+    "adding": "Adding...",
+    "addTitle": "Add firewall rule",
+    "addBody": "Allow or deny traffic to a port, optionally restricted to a source CIDR. Applied on the next reconcile pass.",
+    "createdToast": "Firewall rule for port {{port}} created.",
+    "labelOptional": "Label (optional)",
+    "labelPlaceholder": "what this rule is for",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "removing": "Removing...",
+    "removeTitle": "Remove this rule?",
+    "removeAllowBody": "This will stop allowing traffic to port {{port}}/{{protocol}} once the next reconcile pass removes it, unless something else on this host still allows it.",
+    "removeDenyBody": "This will stop denying traffic to port {{port}}/{{protocol}} once the next reconcile pass removes it.",
+    "removedToast": "Firewall rule removed.",
+    "rulesTitle": "Rules",
+    "rulesCount": "{{count}} rules, applied on the next reconcile pass",
+    "rowActions": "Actions for rule {{target}}"
+  },
+  "storageDestinations": {
+    "accountLabel": {
+      "r2": "Cloudflare account ID",
+      "oracle": "Namespace",
+      "default": "Account or namespace ID"
+    },
+    "usage": {
+      "header": "Usage",
+      "none": "Empty",
+      "ofQuota": "{{used}} of {{quota}}",
+      "overQuota": "Over quota",
+      "cost": "Est. cost per month",
+      "free": "Free",
+      "defaultFor": "Default for",
+      "noDefault": "None"
+    },
+    "kind": {
+      "agent": "Node directory",
+      "agentLocation": "{{node}}:{{directory}}"
+    },
+    "classes": {
+      "backups": "Backups",
+      "archives": "Log archives",
+      "artifacts": "Pipeline artifacts",
+      "cache": "Build cache",
+      "dumps": "Data dumps"
+    },
+    "defaults": {
+      "title": "Default destination per data class",
+      "description": "Where each kind of data goes when no destination is chosen. Node directories can only hold backups and dumps.",
+      "unset": "Not set",
+      "clear": "Clear",
+      "saved": "{{class}} now go to {{name}}.",
+      "cleared": "Default for {{class}} cleared.",
+      "pick": "Choose a destination"
+    },
+    "node": {
+      "add": "Add node directory",
+      "title": "Add a node directory destination",
+      "description": "Stream backups to a confined directory on an enrolled node over its existing agent connection. No SSH, no shell, no credentials.",
+      "name": "Name",
+      "node": "Node",
+      "nodePlaceholder": "Choose a node",
+      "directory": "Directory",
+      "directoryHint": "Relative to the node's storage root (APP_AGENT_STORAGE_DIR on the agent). Defaults to backups.",
+      "quota": "Soft quota (GB)",
+      "quotaHint": "Flagged when backups exceed it. 0 means no limit.",
+      "verify": "Test the connection before saving (writes and deletes a probe file)",
+      "connect": "Connect",
+      "connecting": "Connecting...",
+      "connected": "Node directory \"{{name}}\" connected.",
+      "noNodes": "Enroll a node first to store data on it."
+    },
+    "test": {
+      "title": "Connection test for \"{{name}}\"",
+      "passed": "\"{{name}}\" is working.",
+      "failedTitle": "\"{{name}}\" failed the connection test",
+      "recheck": "Re-check",
+      "checking": "Checking...",
+      "close": "Close",
+      "step": "{{name}}: {{status}}",
+      "ok": "ok",
+      "failed": "failed"
+    },
+    "fix": {
+      "enable_path_style": {
+        "title": "Turn on path-style addressing",
+        "description": "This endpoint does not answer virtual-hosted bucket URLs. One click switches to https://host/bucket/key and re-checks.",
+        "action": "Enable path style and re-check"
+      },
+      "edit_credentials": {
+        "title": "Enter new credentials",
+        "description": "The endpoint rejected the access key. Paste a working key pair, it is encrypted and never shown again.",
+        "action": "Save credentials and re-check"
+      },
+      "edit_policy": {
+        "title": "Grant the key bucket access",
+        "description": "The key is valid but cannot write, read and delete in this bucket. Allow those actions in the provider's policy, or use another key pair.",
+        "action": "Use another key and re-check"
+      },
+      "edit_bucket": {
+        "title": "Correct the bucket name",
+        "description": "No bucket with this name exists at the endpoint.",
+        "action": "Save bucket and re-check"
+      },
+      "edit_region": {
+        "title": "Correct the region",
+        "description": "The bucket lives in another region.",
+        "action": "Save region and re-check"
+      },
+      "edit_endpoint": {
+        "title": "Correct the endpoint",
+        "description": "The endpoint could not be reached or its certificate failed. Private-network endpoints also need APP_NOTIFY_ALLOW_PRIVATE_NETWORKS=true.",
+        "action": "Save endpoint and re-check"
+      },
+      "sync_clock": {
+        "title": "Sync this server's clock",
+        "description": "The storage endpoint reports a large clock difference. Enable NTP on the control plane host, then re-check.",
+        "action": "Re-check"
+      },
+      "reconnect_node": {
+        "title": "Bring the node online",
+        "description": "The node is not connected to the control plane. Start its agent, then re-check.",
+        "action": "Open nodes",
+        "recheck": "Re-check"
+      },
+      "enable_node_storage": {
+        "title": "Give the node a storage directory",
+        "description": "Set APP_AGENT_STORAGE_DIR on the agent to a directory it may write to, restart the agent, then re-check.",
+        "action": "Re-check"
+      },
+      "fields": {
+        "accessKeyId": "Access key ID",
+        "secretAccessKey": "Secret access key",
+        "bucket": "Bucket",
+        "region": "Region",
+        "endpoint": "Endpoint"
+      }
+    },
+    "empty": {
+      "title": "No storage destinations",
+      "description": "Connect AWS S3, Cloudflare R2, Backblaze B2, MinIO, Wasabi, any S3-compatible bucket, or an enrolled node to store backups, archives and dumps."
+    },
+    "testFailed": "\"{{name}}\" could not be tested.",
+    "testing": "Testing...",
+    "testButton": "Test",
+    "delete": "Delete",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "This removes the connection. Objects already in the bucket are not deleted. Log archive policies using it must be removed first.",
+    "cancel": "Cancel",
+    "disconnected": "\"{{name}}\" disconnected.",
+    "deleting": "Deleting...",
+    "columnName": "Name",
+    "columnProvider": "Provider",
+    "columnBucket": "Bucket",
+    "columnRegion": "Region / endpoint",
+    "columnPolicies": "Archive policies",
+    "probe": {
+      "ok": "ok",
+      "failed": "failed"
+    }
+  },
+  "controlPlaneDrKeygen": {
+    "trigger": "Generate key pair",
+    "title": "New backup recipient key",
+    "description": "The public key is added to the backup recipients. The private key is shown once and is never stored on this server.",
+    "warning": "Store the private key offline now (a password manager or a safe). Without it the backups cannot be decrypted.",
+    "copy": "Copy private key",
+    "download": "Download private key",
+    "use": "I saved it, add the public key"
+  },
+  "controlPlaneDrRestore": {
+    "title": "Restore plan",
+    "description": "Recovery replaces the control plane database, so it runs on the host with the control plane stopped. These are the steps for this install.",
+    "noBackup": "No complete off-box backup exists yet. Run a backup before you rely on recovery.",
+    "newest": "Newest backup: {{key}} ({{when}})",
+    "viaCli": "Restore command for the host",
+    "copy": "Copy command",
+    "copied": "Copied",
+    "warnings": {
+      "escrow_not_acknowledged": "The master key escrow is not acknowledged: a restore without the master key cannot read stored secrets.",
+      "drill_not_passed": "No restore drill has passed yet, so this plan is untested."
+    },
+    "steps": {
+      "backup_available": {
+        "title": "A complete backup is available",
+        "body": "The newest encrypted backup at the destination has both its data and manifest."
+      },
+      "identity_ready": {
+        "title": "Have a private key ready",
+        "body": "You need the private key that matches one of the backup recipients."
+      },
+      "master_key_escrow": {
+        "title": "Have the master key escrow ready",
+        "body": "The backup does not contain the master key. Restore it from your escrow bundle."
+      },
+      "stop_control_plane": {
+        "title": "Stop the control plane",
+        "body": "Restore refuses to run while the database is in use."
+      },
+      "run_restore": {
+        "title": "Run the restore on the host",
+        "body": "The current database is kept next to the restored one as a pre-restore copy."
+      },
+      "start_and_verify": {
+        "title": "Start the control plane and verify",
+        "body": "Check that apps, domains and nodes are back, then run a fresh backup."
+      }
+    }
+  },
+  "githubExisting": {
+    "open": "Use an App you already have",
+    "title": "Connect your existing GitHub App",
+    "subtitle": "Paste the App ID and a private key. Levelrail checks the App before saving anything.",
+    "check": "Check App",
+    "cancel": "Cancel",
+    "done": "Done",
+    "found": "{{name}}, owned by {{owner}}. Installations: {{count}}.",
+    "missingTitle": "Missing permissions",
+    "gap": "{{name}}: needs {{required}}, has {{granted}}",
+    "none": "none",
+    "noGaps": "All required permissions are granted.",
+    "replace": "Replace the connected App (ID {{id}})",
+    "updateWebhook": "Point the App's webhook at {{url}}",
+    "warningsTitle": "Connected, with warnings",
+    "connected": "GitHub App connected."
+  },
+  "githubManualDialog": {
+    "title": "Connect a GitHub App manually",
+    "descPrefix": "Create the App yourself at",
+    "descSuffix": "(or your GitHub Enterprise Server instance's own /settings/apps/new), then paste the resulting credentials here. No primary domain required to save these: only automated setup needs one.",
+    "instanceLabel": "GitHub instance (optional)",
+    "instanceHint": "Leave blank for github.com. Self-hosted instances work too, e.g. https://github.example.com.",
+    "appId": "App ID",
+    "clientId": "Client ID",
+    "clientSecret": "Client secret",
+    "webhookSecret": "Webhook secret",
+    "webhookHint": "The value you set as the App's own webhook secret on GitHub, not generated here.",
+    "privateKey": "Private key (.pem)",
+    "privateKeyHint": "Generated once on the App's General page on GitHub and downloaded as a .pem file. Paste its full contents.",
+    "installationId": "Installation ID (optional)",
+    "accountLogin": "Account login (optional)",
+    "connect": "Connect",
+    "connecting": "Connecting...",
+    "connected": "GitHub App connected.",
+    "connectFailed": "Could not connect the GitHub App."
+  },
+  "drCard": {
+    "neverRun": "never run",
+    "failed": "failed {{when}}: {{detail}}",
+    "passedPartial": "passed {{when}} (partial: checksum only, decryption untested)",
+    "passed": "passed {{when}} in {{seconds}}s",
+    "started": "{{label}} started.",
+    "labelBackup": "Backup",
+    "labelDrill": "Restore drill",
+    "title": "Disaster recovery",
+    "description": "Encrypted off-box backups, key escrow and restore drills.",
+    "backingUp": "Backing up...",
+    "runNow": "Run now",
+    "runningDrill": "Running drill...",
+    "runDrill": "Run drill",
+    "warnings": "Warnings",
+    "lastBackup": "Last backup",
+    "never": "never",
+    "nextBackup": "next {{when}}",
+    "lastDrill": "Last restore drill",
+    "drillIdentity": "Drill identity",
+    "identityConfigured": "configured, drills decrypt and restore fully",
+    "identityMissing": "not configured, drills verify checksums only (APP_CONTROL_PLANE_DRILL_IDENTITY_FILE)",
+    "secondCopy": "Second destination",
+    "copySummary": "{{name}}, last copy {{when}}",
+    "copyNever": "{{name}}, no copy yet",
+    "copyBehind": "{{name}}, behind by {{lag}}"
+  },
+  "buildCache": {
+    "modeMax": "max (cache every layer, fastest rebuilds)",
+    "modeMin": "min (cache final layers only, smaller bucket)",
+    "checking": "Checking the bucket...",
+    "readFailed": "Could not read the bucket: {{message}}",
+    "objects": "{{count}}{{plus}} objects, {{size}}",
+    "lastExport": ", last export {{when}}",
+    "clearedMore": "Deleted {{deleted}} objects. More remain, clear again.",
+    "cleared": "Cache cleared ({{deleted}} objects).",
+    "deleteLayers": "Delete cached layers",
+    "cancel": "Cancel",
+    "clear": "Clear cache",
+    "saved": "Build cache saved.",
+    "destination": "Destination",
+    "chooseDestination": "Choose a destination",
+    "exportMode": "Export mode",
+    "useRemote": "Use the remote cache",
+    "storedUnder": "Layers are stored under {{prefix}}. Turn this off to opt this app out of the default.",
+    "globalHint": "Applies to every app without its own setting. Each app caches under build-cache/<app>/.",
+    "update": "Update",
+    "save": "Save",
+    "removed": "Build cache setting removed.",
+    "removeSetting": "Remove setting",
+    "notConfiguredTitle": "Build cache is not configured on this server",
+    "loadFailedTitle": "Could not load build cache settings",
+    "notConfiguredBody": "Set APP_MASTER_KEY and restart the control plane to connect object storage.",
+    "unknownError": "Unknown error",
+    "loading": "Loading...",
+    "noDestinationTitle": "No storage destination yet",
+    "noDestinationBody": "Connect a bucket under Settings, Storage destinations, then use it as a build cache here.",
+    "usingDefault": "Using the default build cache for all apps. Save a setting below to override it for this app.",
+    "ranWithout": "Last build ran without the cache",
+    "lastBuild": "Last build with the cache: {{when}}",
+    "title": "Build cache",
+    "titleAll": "Build cache for all apps",
+    "description": "Keep BuildKit layers in a storage destination so rebuilds skip unchanged steps. A cache problem never fails a build, it is reported as a warning.",
+    "pruneTitle": "Prune by age",
+    "pruneHint": "{{size}} of cache is idle and can be freed. Cache a running build holds is never removed.",
+    "pruneNode": "Build node",
+    "pruneOlder": "Older than {{days}} days",
+    "pruneUnused": "All unused",
+    "prunePreview": "{{count}} records, {{size}} would be freed.",
+    "pruneApply": "Free this space",
+    "pruneDone": "Removed {{count}} records, freed {{size}}"
+  },
+  "gitConnections": {
+    "presets": {
+      "codeberg": "Codeberg"
+    },
+    "empty": {
+      "title": "No account connected",
+      "description": {
+        "gitlab": "Register a GitLab OAuth application, then authorize it. gitlab.com and self-managed instances can be connected side by side.",
+        "bitbucket": "Register a Bitbucket OAuth consumer, then authorize it. Add a second consumer later for another workspace.",
+        "gitea": "Register a Gitea OAuth application, then authorize it. Each Gitea or Forgejo server is its own connection.",
+        "forgejo": "Register a Forgejo OAuth application, then authorize it. Codeberg and self-hosted servers are each their own connection.",
+        "bitbucket_server": "Create a personal access token on your Bitbucket Server, then add it here. Each server or account is its own connection.",
+        "azure_devops": "Create a personal access token in your Azure DevOps organization, then add it here."
+      }
+    },
+    "default": "Default",
+    "account": "Signed in as {{name}}",
+    "accountUnknown": "Account not read yet",
+    "scopeNote": "Connections belong to this control plane and are managed by admins. Anyone allowed to read repositories can browse what an account can see.",
+    "state": {
+      "ok": "Connected",
+      "notAuthorized": "Not authorized",
+      "needsReconnect": "Needs reconnect",
+      "rateLimited": "Rate limited"
+    },
+    "authorize": "Authorize",
+    "reconnect": "Reconnect",
+    "setDefault": "Set default",
+    "rename": {
+      "action": "Rename",
+      "label": "Connection label",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "disconnect": {
+      "action": "Disconnect",
+      "pending": "Disconnecting",
+      "title": "Disconnect {{label}}?",
+      "description": "This control plane stops using this account and revokes its token at the provider where that is supported. Other connected accounts are not touched.",
+      "sources_one": "{{count}} git source uses this account. It stays, shows needs reconnect, and works again once you connect an account on the same host.",
+      "sources_few": "{{count}} git sources use this account. They stay, show needs reconnect, and work again once you connect an account on the same host.",
+      "sources_other": "{{count}} git sources use this account. They stay, show needs reconnect, and work again once you connect an account on the same host."
+    },
+    "add": {
+      "first": "Add an account",
+      "another": "Add another account",
+      "title": {
+        "gitlab": "Add a GitLab account",
+        "bitbucket": "Add a Bitbucket account",
+        "gitea": "Add a Gitea account",
+        "forgejo": "Add a Forgejo account",
+        "bitbucket_server": "Add a Bitbucket Server account",
+        "azure_devops": "Add an Azure DevOps organization"
+      },
+      "description": "Create the OAuth application on the provider with redirect URI {{callback}}, then enter it here. You will be sent to the provider to authorize it.",
+      "application": "OAuth application",
+      "newApplication": "Register a new OAuth application",
+      "reuse": "Reuse the application of {{label}}",
+      "applicationHelp": "Reuse the same application to sign in with a different account on the same instance.",
+      "instanceUrl": "Instance URL",
+      "instanceHelp": "gitlab.com or a self-managed address, for example https://git.example.com.",
+      "clientId": {
+        "gitlab": "Application ID",
+        "bitbucket": "Consumer key",
+        "gitea": "Client ID",
+        "forgejo": "Client ID",
+        "bitbucket_server": "Client ID",
+        "azure_devops": "Client ID"
+      },
+      "clientSecret": "Secret",
+      "label": "Label (optional)",
+      "labelHelp": "Defaults to the account name once you authorize. You can rename it later.",
+      "cancel": "Cancel",
+      "submit": "Save and authorize",
+      "saving": "Saving",
+      "tokenDescription": "Create a personal access token on the server with repository read and write permission, then paste it here. It is verified, then stored encrypted.",
+      "token": "Personal access token",
+      "tokenHelp": "Under Manage account, Personal access tokens. The token is never shown again.",
+      "instanceHelpServer": "The base address of your server, for example https://bitbucket.example.com.",
+      "connect": "Verify and connect",
+      "verifying": "Verifying",
+      "test": "Test connection",
+      "testing": "Testing",
+      "testOk": "Connected. The server answered and the details look right.",
+      "testOkAccount": "Connected as {{account}}.",
+      "fixLabel": "Fix",
+      "testKind": {
+        "bad_url": {
+          "message": "That address does not look like this kind of server.",
+          "fix": "Use the root address of the instance, for example https://git.example.com, without a repository path."
+        },
+        "bad_token": {
+          "message": "The server rejected the token.",
+          "fix": "Create a new personal access token with repository read access and paste it again."
+        },
+        "tls": {
+          "message": "The server's TLS certificate was rejected.",
+          "fix": "Install a trusted certificate on the server, or add your private CA to this control plane's trust store."
+        },
+        "unreachable": {
+          "message": "This control plane could not reach the server.",
+          "fix": "Check the hostname and port, and that the network or firewall allows outbound access to it."
+        },
+        "bad_scope": {
+          "message": "The token is missing a scope this control plane needs.",
+          "fix": "Create the token again with every scope listed in the steps above ticked, then paste the new one."
+        }
+      },
+      "callbackLabel": "Callback URL",
+      "callbackCopied": "Copied",
+      "instanceHelpAzure": "Your organization address, for example https://dev.azure.com/ORG.",
+      "tokenHelpAzure": "User settings, Personal access tokens, with Code (read and write) and Code (status) scopes. The token is never shown again."
+    },
+    "token": {
+      "title": "Connect with a token",
+      "description": "Paste an access token instead of registering an OAuth application. It works on a plain http install with no public domain.",
+      "host": "Host",
+      "guideLabel": "How to create the token",
+      "server": "Server:",
+      "serverEmpty": "enter the server URL above",
+      "serverHelp": "The address you open in a browser, for example http://git.lan:3000. http and https both work.",
+      "tick": "Tick these scopes:",
+      "scopes": "Scopes to tick",
+      "noDomain": "The token is stored encrypted and is never shown again. No public domain or callback URL is needed.",
+      "steps": {
+        "gitlab": {
+          "open": "Open your GitLab access token page:",
+          "create": "Select Add new token, name it {{name}}, and pick an expiry date you can live with.",
+          "copy": "Select Create personal access token and copy the token that starts with glpat-."
+        },
+        "bitbucket": {
+          "open": "Open Atlassian API tokens:",
+          "create": "Select Create API token with scopes, name it {{name}}, choose Bitbucket as the app, and pick your workspace.",
+          "copy": "Create the token, then paste it below as your Atlassian email, a colon, and the token (email:token)."
+        },
+        "gitea": {
+          "open": "Open your Gitea applications page:",
+          "create": "Under Generate New Token, name it {{name}}.",
+          "copy": "Select Generate Token and copy it now, Gitea shows it once."
+        },
+        "forgejo": {
+          "open": "Open your Forgejo applications page:",
+          "create": "Under Generate New Token, name it {{name}}.",
+          "copy": "Select Generate Token and copy it now, Forgejo shows it once."
+        }
+      },
+      "field": "Access token",
+      "fieldEmailToken": "Email and API token (email:token)",
+      "check": "Check token",
+      "scopesFound": "Scopes: {{scopes}}",
+      "scopesUnknown": "This host does not report a token's scopes. Repository access is checked instead.",
+      "noRepos": "No repositories are reachable yet. Tick the repository scopes, or make sure the account is a member of a project.",
+      "connected": "Account connected",
+      "connectedBody": "The token was checked and stored encrypted.",
+      "repos_one": "Can reach {{count}}{{plus}} repository.",
+      "repos_few": "Can reach {{count}}{{plus}} repositories.",
+      "repos_other": "Can reach {{count}}{{plus}} repositories."
+    },
+    "toast": {
+      "added": "Account saved",
+      "addedBody": "Authorize it with the provider to finish.",
+      "disconnected": "Account disconnected",
+      "renameFailed": "Could not rename the account",
+      "authorized": "Account authorized",
+      "authorizedBody": "Its repositories are now available to pick from."
+    },
+    "sources_one": "{{count}} git source",
+    "sources_few": "{{count}} git sources",
+    "sources_other": "{{count}} git sources"
+  },
+  "gitConnectionsHub": {
+    "title": "Git providers",
+    "description": "Every Git account connected to this server, across all hosts.",
+    "loadFailed": "Could not load your Git accounts. Try again in a moment.",
+    "openSettings": "Provider settings",
+    "scopes": "Scopes: {{scopes}}",
+    "banner": {
+      "description": "Connect GitHub, GitLab, Bitbucket, Azure DevOps, Gitea or Forgejo accounts, as many as you need, and pick repositories from any of them.",
+      "whatFor": "Connect one account per person, team or organization. Apps stay tied to the account they were created from, so you can add or remove accounts without touching your apps.",
+      "diagram": {
+        "repos": "Repos",
+        "server": "Server",
+        "branches": "Branches"
+      }
+    },
+    "add": {
+      "action": "Add account",
+      "withToken": "Connect with a token",
+      "withTokenAsks": "GitLab, Bitbucket, Gitea or Forgejo. Paste a token, no OAuth app or public domain needed.",
+      "domainTitle": "Set a primary domain first",
+      "domainBody": "This host sends you back to your server after you sign in, so the server needs a public domain.",
+      "continue": "Continue"
+    },
+    "stats": {
+      "repos": "Repos",
+      "apps": "Apps"
+    },
+    "health": {
+      "connected": "Connected",
+      "needsReconnect": "Needs reconnect",
+      "notAuthorized": "Not authorized",
+      "rateLimited": "Rate limited"
+    },
+    "disconnect": {
+      "description": "Apps are never deleted. Any app that used this account keeps running and needs another account connected before its next deploy.",
+      "affected": "These apps need another account: {{apps}}"
+    },
+    "hosts": {
+      "github": {
+        "name": "GitHub",
+        "asks": "You will create or pick a GitHub App and install it on an account or organization.",
+        "access": "Access follows the repositories the App is installed on."
+      },
+      "gitlab": {
+        "name": "GitLab",
+        "asks": "You will paste an OAuth application ID and secret, then sign in.",
+        "access": "Access follows the OAuth scopes you granted."
+      },
+      "bitbucket": {
+        "name": "Bitbucket",
+        "asks": "You will paste an OAuth consumer key and secret, then sign in.",
+        "access": "Access follows the OAuth permissions you granted."
+      },
+      "bitbucket_server": {
+        "name": "Bitbucket Server",
+        "asks": "You will paste your server URL and a personal access token.",
+        "access": "Access follows the token's permissions."
+      },
+      "gitea": {
+        "name": "Gitea",
+        "asks": "You will enter your Gitea URL and an OAuth application ID and secret, then sign in.",
+        "access": "Access follows the OAuth scopes you granted."
+      },
+      "forgejo": {
+        "name": "Forgejo and Codeberg",
+        "asks": "You will enter the server URL (codeberg.org works) and an OAuth application ID and secret, then sign in.",
+        "access": "Access follows the OAuth scopes you granted."
+      },
+      "azure_devops": {
+        "name": "Azure DevOps",
+        "asks": "You will paste your organization URL and a personal access token.",
+        "access": "Access follows the token's permissions."
+      }
+    },
+    "attention_one": "{{count}} account needs attention. Reconnect it so its apps keep deploying.",
+    "attention_few": "{{count}} accounts need attention. Reconnect them so their apps keep deploying.",
+    "attention_other": "{{count}} accounts need attention. Reconnect them so their apps keep deploying."
+  },
+  "heartbeat": {
+    "title": "Off-host heartbeat",
+    "description": "Pings a monitor you choose while this server is healthy, so you are alerted when the pings stop, even if the whole box is down.",
+    "url": "Ping URL",
+    "urlPlaceholder": "https://hc-ping.com/your-uuid",
+    "urlHint": "From Healthchecks, Uptime Kuma push or similar. Stored encrypted and never shown again.",
+    "urlSet": "Pinging {{host}}. Paste a new URL to replace it.",
+    "failUrl": "Failure URL (optional)",
+    "failUrlHint": "Called instead when the server knows it is unhealthy.",
+    "agentSilenceUrl": "Agent silence URL (optional)",
+    "agentSilenceHint": "Every node pings this failure URL when it cannot reach the control plane for a while, so a dead control plane is noticed even when the server is up. Stored encrypted.",
+    "agentSilenceSet": "Nodes ping {{host}} when they lose the control plane. Paste a new URL to replace it.",
+    "clearAgentSilence": "Remove agent URL",
+    "body": "Send status details (version, uptime)",
+    "save": "Save",
+    "clear": "Turn off",
+    "saved": "Heartbeat saved",
+    "envManaged": "Set by APP_HEARTBEAT_URL on the server. Unset it to manage the heartbeat here.",
+    "noKey": "Storing the URL needs a configured master key.",
+    "result": {
+      "none": "No ping yet",
+      "ok": "Last ping sent",
+      "fail_reported": "Failure reported",
+      "unhealthy": "Held back, unhealthy",
+      "error": "Last ping failed"
+    }
+  },
+  "rehydrate": {
+    "title": "Recovery report",
+    "description": "After the control plane is restored, pull every database and app volume back from its latest backup.",
+    "helpLabel": "Whole-server recovery guide",
+    "actionsTitle": "Recover data",
+    "actionsDescription": "Plan is a dry run. Run overwrites live databases and volumes with their latest backup.",
+    "allowStale": "Allow backups older than the age limit",
+    "plan": "Plan (dry run)",
+    "run": "Run recovery",
+    "confirmTitle": "Overwrite live data?",
+    "confirmBody": "Each database and volume with a usable backup is replaced by that backup. Review the plan first.",
+    "confirm": "Restore now",
+    "retry": "Retry {{count}} failed",
+    "retryBody": "Only the failed and blocked items are restored from their latest backup. Restored items are left as they are.",
+    "cancel": "Cancel",
+    "started": "Recovery started",
+    "empty": "No plan or run yet. Start with a dry run.",
+    "estimate": "Expected restore time about {{time}}, from past restore drills.",
+    "noItems": "No databases or app volumes to restore.",
+    "summary": "{{restorable}} to restore, {{succeeded}} done, {{failed}} failed, {{blocked}} blocked, {{skipped}} skipped. Data loss window: {{window}}.",
+    "backupAge": "backup {{age}} old",
+    "mode": {
+      "plan": "Plan",
+      "run": "Run"
+    },
+    "state": {
+      "planned": "Ready to run",
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "partial": "Partly restored",
+      "failed": "Failed"
+    },
+    "kind": {
+      "database": "Database",
+      "volume": "App volume"
+    },
+    "itemStatus": {
+      "planned": "Planned",
+      "running": "Running",
+      "succeeded": "Restored",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "blocked": "Blocked"
+    },
+    "reason": {
+      "no_backup": "No successful backup found",
+      "backup_empty": "Every backup of this volume is empty",
+      "newest_backup_empty": "The newest backup is empty. Restore an older one from the app.",
+      "backup_too_old": "Latest backup is older than the age limit",
+      "already_restored": "Already restored",
+      "not_retried": "Not part of the retry",
+      "engine_keeps_no_data": "Keeps no data on disk"
+    }
+  },
+  "deployUrlCopies": {
+    "title": "Deploy URL copies",
+    "description": "Whether recent deploys keep a retained copy, and whether that copy is reachable. A change applies on the next sync pass, without a restart.",
+    "modeLabel": "Copy mode",
+    "modes": {
+      "off": {
+        "label": "Off",
+        "description": "No copies are kept."
+      },
+      "private": {
+        "label": "Private",
+        "description": "Copies are kept suspended, with no public host or certificate."
+      },
+      "public": {
+        "label": "Public",
+        "description": "Copies get their own hostname and certificate, reachable from the internet."
+      }
+    },
+    "source": {
+      "stored": "Saved here",
+      "env": "From environment",
+      "default": "Default"
+    },
+    "reset": "Reset to default ({{mode}})",
+    "saved": "Deploy URL copies updated.",
+    "saving": "Saving...",
+    "confirm": {
+      "title": "Make deploy copies public?",
+      "description": "Every retained copy gets its own public hostname and certificate. Anyone with the address can reach old versions of your apps.",
+      "confirm": "Make public"
+    }
+  },
+  "appearancePage": {
+    "title": "Appearance",
+    "description": "Theme base, accent, font, text size, page width, side padding and density. Changes apply as you pick them.",
+    "savedHere": "Saved on this browser. With sync on, they also follow your account.",
+    "reset": "Reset to defaults",
+    "defaultBadge": "Default",
+    "recommendedBadge": "Recommended",
+    "presets": {
+      "title": "Presets",
+      "description": "One click sets several options at once.",
+      "default": "Default",
+      "defaultHint": "The stock look",
+      "focusDark": "Focus dark",
+      "focusDarkHint": "Graphite, roomy padding, comfortable density",
+      "oled": "OLED",
+      "oledHint": "True black, wide pages, compact density",
+      "paper": "Paper",
+      "paperHint": "Warm light, readable font, narrow pages",
+      "customDescription": "Your settings do not match a preset.",
+      "custom": "Custom",
+      "midnight": "Midnight",
+      "midnightHint": "Deep blue dark, violet accent",
+      "forest": "Forest",
+      "forestHint": "Graphite, green accent, calm surfaces",
+      "daylight": "Daylight",
+      "daylightHint": "Cool light, indigo accent",
+      "undo": "Undo"
+    },
+    "theme": {
+      "title": "Color mode",
+      "description": "Light, dark or follow the browser."
+    },
+    "darkBase": {
+      "title": "Dark base",
+      "description": "The surface color used in dark mode.",
+      "soft": "Soft dark",
+      "softHint": "Calm near-black",
+      "black": "True black",
+      "blackHint": "OLED, saves power",
+      "graphite": "Graphite",
+      "graphiteHint": "Neutral, easy on the eyes",
+      "midnight": "Midnight",
+      "midnightHint": "Blue tint"
+    },
+    "lightBase": {
+      "title": "Light base",
+      "description": "The surface color used in light mode.",
+      "white": "White",
+      "whiteHint": "Classic, highest brightness",
+      "grey": "Soft grey",
+      "greyHint": "Less glare, white cards",
+      "paper": "Paper",
+      "paperHint": "Warm tint",
+      "cool": "Cool grey",
+      "coolHint": "Slight blue tint"
+    },
+    "accent": {
+      "title": "Accent",
+      "description": "Used for the active page, selected cards, links and focus.",
+      "teal": "Teal blue",
+      "indigo": "Indigo",
+      "violet": "Violet",
+      "green": "Green",
+      "amber": "Amber",
+      "rose": "Rose",
+      "custom": "Custom color",
+      "customColor": "Pick a custom accent color",
+      "customHex": "Hex color",
+      "customInvalid": "Use six hex digits, like #0e7490.",
+      "adjusted": "Adjusted for readability"
+    },
+    "font": {
+      "title": "Font",
+      "description": "Geist ships with the app, the others use fonts already on your device.",
+      "system": "Geist",
+      "systemHint": "Default, bundled with the app",
+      "device": "System",
+      "deviceHint": "Your device font",
+      "rounded": "Rounded",
+      "roundedHint": "Soft letter shapes",
+      "serif": "Serif",
+      "serifHint": "Classic, text-like",
+      "mono": "Mono",
+      "monoHint": "Fixed width",
+      "readable": "Readable",
+      "readableHint": "Wide letters, more line spacing"
+    },
+    "textSize": {
+      "title": "Text size",
+      "description": "Scales all text and spacing.",
+      "slider": "Text size",
+      "quick": "Quick picks",
+      "sample": "Aa The quick brown fox",
+      "reset": "Reset size"
+    },
+    "width": {
+      "title": "Page width",
+      "description": "How wide page content gets on large screens. Screens under 1024px are not affected.",
+      "slider": "Content width",
+      "reset": "Reset width"
+    },
+    "gutter": {
+      "title": "Side padding",
+      "description": "Space left and right of the page content from tablet size up.",
+      "tight": "Tight",
+      "tightHint": "More room for content",
+      "normal": "Normal",
+      "normalHint": "Balanced",
+      "roomy": "Roomy",
+      "roomyHint": "Calmer, more margin"
+    },
+    "density": {
+      "description": "How much spacing cards, lists and forms use.",
+      "compactHint": "Fits more on screen",
+      "comfortableHint": "More breathing room"
+    },
+    "sections": {
+      "color": "Color",
+      "type": "Type",
+      "layout": "Layout",
+      "look": "Look and background",
+      "sync": "Sync"
+    },
+    "motion": {
+      "title": "Motion",
+      "description": "Animations and transitions across the dashboard.",
+      "system": "Follow system",
+      "systemHint": "Use your device setting",
+      "on": "Reduce",
+      "onHint": "Minimal animation",
+      "off": "Allow all",
+      "offHint": "Ignore the device setting"
+    },
+    "sync": {
+      "label": "Sync to my account",
+      "hint": "Keep these choices on every browser you sign in from.",
+      "syncing": "Syncing...",
+      "synced": "Synced {{when}}",
+      "justNow": "just now",
+      "notSynced": "Not synced",
+      "tooLarge": "Too large to sync. Your choices stay on this browser.",
+      "off": "Sync is off. Choices stay on this browser.",
+      "export": "Export",
+      "import": "Import",
+      "importLabel": "Import appearance from a JSON file",
+      "importBad": "That file is not a valid appearance export.",
+      "imported": "Imported."
+    },
+    "look": {
+      "title": "Look",
+      "description": "Glass-forward adds a soft backdrop, rounder corners and capsule buttons. Restrained is flatter and denser.",
+      "glass": "Glass-forward",
+      "glassHint": "Soft wash, capsules",
+      "restrained": "Restrained",
+      "restrainedHint": "Flat, compact corners"
+    },
+    "backdrop": {
+      "title": "Background",
+      "description": "Choose a background for the glass look. Restrained uses a solid background.",
+      "branded": "Branded",
+      "brandedHint": "Soft colour wash",
+      "plain": "Plain",
+      "plainHint": "No wash, solid background",
+      "horizon": "Horizon",
+      "horizonHint": "Accent along the bottom",
+      "bloom": "Bloom",
+      "bloomHint": "Soft light at the top"
+    },
+    "radius": {
+      "title": "Corner roundness",
+      "description": "How round buttons, cards and inputs are.",
+      "sharp": "Sharp",
+      "sharpHint": "Square, technical",
+      "normal": "Normal",
+      "normalHint": "The stock look",
+      "soft": "Soft",
+      "softHint": "Rounder, friendlier"
+    },
+    "contrast": {
+      "title": "High contrast",
+      "description": "Stronger borders, muted text and focus ring.",
+      "system": "Follow system",
+      "systemHint": "Use your device setting",
+      "on": "On",
+      "onHint": "Always high contrast",
+      "off": "Off",
+      "offHint": "Ignore the device setting",
+      "sample": "Muted text sample"
+    },
+    "codeFont": {
+      "title": "Code font",
+      "description": "Used for code, logs, terminals and diffs. Geist Mono ships with the app, the others use fonts already on your device.",
+      "system-mono": "Geist Mono",
+      "system-monoHint": "Default, bundled with the app",
+      "device-mono": "System mono",
+      "device-monoHint": "Your device default",
+      "jetbrains": "JetBrains Mono",
+      "jetbrainsHint": "If installed",
+      "fira": "Fira Code",
+      "firaHint": "If installed",
+      "menlo": "Menlo",
+      "menloHint": "Mac and similar"
+    },
+    "codeSize": {
+      "title": "Code size",
+      "description": "Text size for code, logs and terminals.",
+      "slider": "Code size",
+      "reset": "Reset size",
+      "sample": "$ deploy --app web\n12:00:01 INFO build ok",
+      "sampleLabel": "Code sample"
+    },
+    "hub": {
+      "saved": "Saved",
+      "resetDone": "Reset to defaults",
+      "theme": {
+        "title": "Theme",
+        "system": "System",
+        "systemHint": "Follows your device",
+        "light": "Light",
+        "lightHint": "Bright surfaces",
+        "dark": "Dark",
+        "darkHint": "Low glare",
+        "oled": "OLED",
+        "oledHint": "True black, this device"
+      },
+      "preview": {
+        "title": "Live preview",
+        "nav": "Sample navigation",
+        "apps": "Apps",
+        "deployments": "Deployments",
+        "servers": "Servers",
+        "running": "Running",
+        "stopped": "Stopped",
+        "field": "App name",
+        "fieldValue": "web",
+        "primary": "Deploy",
+        "secondary": "Cancel",
+        "toast": "Deployed web in 12s",
+        "dialogTitle": "Delete app?",
+        "dialogBody": "This cannot be undone.",
+        "danger": "Delete"
+      }
+    },
+    "listKeys": {
+      "title": "Keyboard shortcuts for lists",
+      "description": "Single keys move through lists: j and k move, x selects, Enter opens, / focuses the filter, ? shows the keys. Turn them off if they clash with a screen reader or speech input.",
+      "on": "Enabled",
+      "onHint": "j, k, x, Enter, /, ?",
+      "off": "Disabled",
+      "offHint": "Mouse and Tab only"
+    }
+  },
+  "secretProviders": {
+    "title": "Secret providers",
+    "hint": "Read-only references resolved at container start; fails closed. Use as an app env value:",
+    "namePlaceholder": "prod",
+    "formLabel": "Secret provider",
+    "name": "Name",
+    "type": "Provider",
+    "projectDoppler": "Project",
+    "projectInfisical": "Workspace ID",
+    "envDoppler": "Config",
+    "envInfisical": "Environment slug",
+    "path": "Path (optional)",
+    "baseUrl": "Base URL (self-hosted)",
+    "projectOnePassword": "Default vault",
+    "baseUrlConnect": "Connect server URL",
+    "errBaseUrl": "A Connect server URL is required.",
+    "readOnly": "Only administrators can change secret providers.",
+    "clientId": "Client ID",
+    "clientSecret": "Client secret",
+    "tokenOrIdentity": "Access token (or use a client ID and secret)",
+    "errIdentity": "Enter both the client ID and the client secret (the ID cannot contain colons or spaces).",
+    "errIdentityReenter": "Enter the client secret again when you change the client ID.",
+    "errVault": "A default vault is required.",
+    "errIdentityOrToken": "Use either an access token or a client ID and secret, not both.",
+    "token": "Token",
+    "errName": "Name must start with a letter and use lowercase letters, digits or underscores (max 40).",
+    "errScope": "Project and environment are required.",
+    "errToken": "A token is required the first time.",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "add": "Add provider",
+    "edit": "Edit",
+    "remove": "Remove",
+    "test": "Test",
+    "testing": "Testing...",
+    "testOk": "Connection works.",
+    "testFail": "Test failed.",
+    "selfHosted": "Self-hosted",
+    "noToken": "No token",
+    "loading": "Loading providers...",
+    "empty": "No secret providers yet.",
+    "removeTitle": "Remove {{name}}?",
+    "removeConsequence": "Apps referencing this provider will fail to start until it is re-added.",
+    "vaultName": "Key vault name",
+    "tenantId": "Tenant ID",
+    "errVaultName": "Enter a key vault name of 3 to 24 letters, digits or dashes.",
+    "errAzureCreds": "Enter the tenant ID, client ID and client secret (IDs cannot contain colons or spaces).",
+    "azureHint": "Credentials are write-only. Leave all three empty to keep the stored ones. Reference form:",
+    "projectId": "Project ID",
+    "appId": "App ID",
+    "gcpKey": "Service account key (JSON)",
+    "errProjectId": "Enter the project ID.",
+    "errScalewayRegion": "Enter a region such as fr-par."
+  },
+  "secretBackend": {
+    "warningsTitle": "Connection warnings"
+  },
+  "obsExport": {
+    "title": "Export to",
+    "rootRequired": {
+      "title": "Exports need a root token",
+      "why": "Exports can read every app's logs and metrics, so only root tokens manage them."
+    },
+    "about": "Send logs and metrics from this control plane to a hosted observability service. Pick a service, fill in its details and test the connection.",
+    "signal": {
+      "logs": "Logs",
+      "metrics": "Metrics"
+    },
+    "dialog": {
+      "title": "Export to {{name}}",
+      "name": "Name",
+      "create": "Create",
+      "creating": "Creating",
+      "cancel": "Cancel",
+      "done": "Done",
+      "help": "About {{field}}"
+    },
+    "test": {
+      "title": "Test results",
+      "run": "Test",
+      "running": "Testing",
+      "retry": "Test again",
+      "pass": "Delivered",
+      "failed": "Test failed"
+    },
+    "fix": {
+      "bad_token": "Replace the token",
+      "tls_error": "Fix the certificate",
+      "unreachable": "Check the address",
+      "rejected": "Check the endpoint path",
+      "private_blocked": "Allow internal addresses"
+    },
+    "health": {
+      "ok": "Delivering",
+      "error": "Failing",
+      "pending": "Waiting for first delivery"
+    },
+    "list": {
+      "label": "Active exports",
+      "delete": "Delete",
+      "deleteTitle": "Delete {{name}} export?",
+      "deleteConsequence": "Logs and metrics stop being sent to this service.",
+      "sent_one": "{{count}} sent",
+      "sent_few": "{{count}} sent",
+      "sent_other": "{{count}} sent"
+    }
+  },
+  "organizationsList": {
+    "intro": "Group related projects under an organization.",
+    "helpLabel": "About organizations",
+    "emptyTitle": "No organizations yet",
+    "emptyDescription": "Organizations keep related projects together. A project with no organization is just as valid.",
+    "defaultBadge": "Default",
+    "created": "Created {{when}}",
+    "search": "Search organizations",
+    "sortLabel": "Sort organizations",
+    "sortName": "Name",
+    "sortNewest": "Newest",
+    "noMatches": "No organizations match your search.",
+    "actions": "Actions for {{name}}",
+    "delete": "Delete",
+    "deleteDisabled": "The default organization cannot be deleted.",
+    "projects_one": "{{count}} project",
+    "projects_few": "{{count}} projects",
+    "projects_other": "{{count}} projects",
+    "deleteHolds_one": "This organization holds {{count}} project.",
+    "deleteHolds_few": "This organization holds {{count}} projects.",
+    "deleteHolds_other": "This organization holds {{count}} projects.",
+    "apps_one": "{{count}} app",
+    "apps_few": "{{count}} apps",
+    "apps_other": "{{count}} apps",
+    "members_one": "{{count}} member",
+    "members_few": "{{count}} members",
+    "members_other": "{{count}} members"
+  },
+  "organizationToc": {
+    "overview": "Overview",
+    "profile": "Profile",
+    "env": "Environment variables",
+    "projects": "Projects",
+    "counts": "Organization counts",
+    "variables": "Variables",
+    "danger": "Danger zone",
+    "title": "On this page"
+  },
+  "organizationDetail": {
+    "banner": "Banner",
+    "accent": "Accent",
+    "bannerNames": {
+      "default": "Default",
+      "aurora": "Aurora",
+      "dusk": "Dusk",
+      "grid": "Grid",
+      "topo": "Topo",
+      "mesh": "Mesh",
+      "sunrise": "Sunrise",
+      "slate": "Slate",
+      "forest": "Forest",
+      "ocean": "Ocean",
+      "ember": "Ember"
+    },
+    "accentNames": {
+      "blue": "Blue",
+      "green": "Green",
+      "violet": "Violet",
+      "amber": "Amber",
+      "rose": "Rose",
+      "teal": "Teal",
+      "slate": "Slate"
+    },
+    "editProfile": "Edit profile",
+    "editTitle": "Edit organization profile",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "projectActions": "Actions for {{name}}",
+    "copyId": "Copy project ID",
+    "removeFromOrg": "Remove from organization",
+    "removed": "{{name}} removed from this organization.",
+    "open": "Open",
+    "fileProject": "File a project here",
+    "noProjects": "No projects in this organization yet",
+    "noProjectsHint": "File a project here from its own detail page to group it with the others.",
+    "manageMembers": "Manage members",
+    "tabVars": "Variables",
+    "tabSecrets": "Secrets",
+    "varsNote": "Inherited by every project in this organization. A project or app can override a key.",
+    "secretsNote": "Write only. Values are never shown again.",
+    "secretsHelpLabel": "About secret variables",
+    "secretsHelp": "Encrypted values shared with every app filed under this organization, resolved fresh at deploy time. A saved value cannot be read back, only replaced or removed.",
+    "dangerNote": "Deleting removes the organization label only. Its projects keep running and become organization-less.",
+    "preview": "Preview",
+    "newTitle": "New organization",
+    "newDescription": "Description (optional)",
+    "create": "Create organization",
+    "creating": "Creating...",
+    "created": "Organization \"{{name}}\" created.",
+    "previewName": "Your organization",
+    "nameLabel": "Name",
+    "newHint": "A name to group related projects under. Pick a look so it is easy to spot.",
+    "askOwner": "Ask an owner",
+    "viewMembers": "View members",
+    "saved": "Organization profile saved."
+  },
+  "imageUpload": {
+    "unsupportedType": "Only PNG or JPEG images work.",
+    "tooLarge": "That image is too large.",
+    "dimensions": "That image has too many pixels.",
+    "invalid": "That file is not a readable image.",
+    "rateLimited": "Too many tries. Wait a little, then try again.",
+    "generic": "Upload failed. Try again.",
+    "urlInvalid": "That is not a valid image address.",
+    "urlBlocked": "That address is not allowed.",
+    "urlFetchFailed": "The server could not download that image.",
+    "urlDisabled": "Importing from a URL is turned off.",
+    "fromUrl": "From URL",
+    "urlLabel": "Image address",
+    "urlPlaceholder": "https://example.com/photo.png",
+    "import": "Import",
+    "cancel": "Cancel"
+  },
+  "avatarPicker": {
+    "title": "Profile photo",
+    "showingPhoto": "Showing: your photo",
+    "showingGravatar": "Showing: your Gravatar",
+    "showingGenerated": "Showing: generated avatar",
+    "preview": "Preview",
+    "upload": "Upload",
+    "url": "URL",
+    "style": "Style",
+    "gravatar": "Gravatar",
+    "generated": "Generated",
+    "drop": "Drop an image or click to choose",
+    "fileHint": "PNG, JPEG, WebP or GIF, up to {{max}} MB. Resized in your browser.",
+    "unsupported": "Use a PNG, JPEG, WebP or GIF image.",
+    "move": "Drag the picture to position it, or use the arrow keys.",
+    "zoom": "Zoom",
+    "another": "Choose another",
+    "shuffle": "Shuffle",
+    "color": "Color",
+    "urlHint": "The server downloads it once and keeps its own small copy. PNG, JPEG or GIF.",
+    "urlUnsupported": "That link is not a PNG, JPEG or GIF. Save the picture and upload it instead.",
+    "imported": "Imported. This is your photo now.",
+    "paste": "Paste",
+    "useGravatar": "Use my Gravatar",
+    "gravatarNeedsHttps": "Gravatar needs HTTPS. Open this dashboard over https to use it.",
+    "gravatarShort": "Use the picture linked to your email.",
+    "gravatarStop": "Turn off Gravatar",
+    "gravatarTip": "How Gravatar works",
+    "gravatarNote": "The server fetches it, your browser never contacts Gravatar. An admin must allow it, and an uploaded photo always wins.",
+    "save": "Save photo",
+    "done": "Done",
+    "styles": {
+      "monogram": "Initials",
+      "aurora": "Aurora",
+      "orbit": "Orbit",
+      "prism": "Prism",
+      "waves": "Waves",
+      "bloom": "Bloom",
+      "rails": "Rails",
+      "pixels": "Pixels",
+      "buddy": "Buddy"
+    },
+    "colors": {
+      "violet": "Violet",
+      "ocean": "Ocean",
+      "forest": "Forest",
+      "ember": "Ember",
+      "rose": "Rose",
+      "dusk": "Dusk",
+      "mint": "Mint",
+      "graphite": "Graphite"
+    }
+  },
+  "cpBackupStatus": {
+    "title": "Schedule status",
+    "lastOk": "Last backup",
+    "lastSkip": "Last skipped",
+    "lastSkipHint": "Low disk",
+    "lastError": "Last error",
+    "retention": "Retention",
+    "never": "Never",
+    "none": "None",
+    "scheduleOff": "Scheduled backups are off.",
+    "refresh": "Refresh",
+    "kept": "Copies kept",
+    "free": "Free disk space",
+    "freeValue": "{{free}} MB free. Backups pause below {{floor}} MB.",
+    "freeLow": "Low on space. Scheduled backups will pause until you free some.",
+    "nextRun": "Next backup",
+    "nextPrune": "Next clean up",
+    "prunePending": "Removes old copies: {{count}}",
+    "nothingToPrune": "Nothing to remove",
+    "off": "Off",
+    "drill": "Test a restore",
+    "drilling": "Testing...",
+    "drillPass": "Restore test passed. Your newest backup can be restored.",
+    "drillFail": "Restore test failed. Take a fresh backup and test again.",
+    "drillError": "Restore test could not run",
+    "footerKept": "Scheduled snapshots kept: {{retain}}.",
+    "footer": "Manual backups are never deleted automatically."
+  },
+  "localBackupStatus": {
+    "title": "Local backups",
+    "lastOk": "Last local backup",
+    "lastSkip": "Last skipped",
+    "lowDisk": "Low disk",
+    "keep": "Keep",
+    "floor": "Free space floor",
+    "floorValue": "{{mb}} MB",
+    "never": "Never",
+    "none": "None",
+    "keepValue_one": "{{count}} backup",
+    "keepValue_few": "{{count}} backups",
+    "keepValue_other": "{{count}} backups"
+  },
+  "alertHistoryLabel": "Alert history",
+  "alertHistoryEmptyTitle": "No alert history yet",
+  "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
+  "alertHistoryFilterOutcome": "Filter by outcome",
+  "alertHistoryFilterEvent": "Filter by event",
+  "alertHistoryLoadOlder": "Load older",
+  "alertHistoryLoadingOlder": "Loading...",
+  "deliveryLinks": {
+    "viewRun": "View run",
+    "checkChannel": "Check channel",
+    "filterState": "Filter by state",
+    "filterType": "Filter by event type",
+    "allStates": "All states",
+    "allTypes": "All events",
+    "noMatch": "No deliveries match these filters."
+  },
+  "githubConnect": {
+    "confirm": {
+      "title": "Connect {{account}}?",
+      "body": "Only connect an account you control.",
+      "connect": "Connect",
+      "dismiss": "Dismiss",
+      "connected": "Connected {{account}}."
+    },
+    "recommended": "Recommended",
+    "app": {
+      "title": "Your own GitHub App",
+      "body": "Every repository, deploy on push.",
+      "manual": "Connect manually",
+      "add": "Add GitHub App"
+    },
+    "appLabel": "App",
+    "createApp": "Create an app first",
+    "token": {
+      "title": "Access token",
+      "body": "One private repository, with a token.",
+      "action": "Add repository"
+    },
+    "key": {
+      "title": "Deploy key",
+      "body": "One app, one SSH key on its repository.",
+      "action": "Set up key"
+    },
+    "actions": {
+      "title": "GitHub Actions",
+      "body": "A workflow deploys on push, no stored secret.",
+      "action": "Set up workflow"
+    },
+    "quick": {
+      "title": "Sign in with GitHub",
+      "body": "No App to register: type a one-time code on GitHub.",
+      "repos": "Choose repositories",
+      "signIn": "Sign in",
+      "code": "Your code",
+      "enter": "Enter code on GitHub",
+      "waiting": "Waiting for GitHub...",
+      "expired": "The code expired. Sign in again.",
+      "denied": "Sign in was cancelled on GitHub.",
+      "connected": "Connected",
+      "signInAgain": "Sign in again",
+      "disconnect": "Disconnect",
+      "disconnectTitle": "Disconnect {{account}}?",
+      "disconnectEffect": "Apps picked from this account stop cloning until it signs in again."
+    }
+  },
+  "imageMirror": {
+    "title": "Image mirror",
+    "description": "Pull images through a company mirror such as Artifactory.",
+    "summary": "Where images are pulled from",
+    "prefixLabel": "Mirror prefix",
+    "prefixHint": "Put in front of the registry host for the node agent and BuildKit images.",
+    "allLabel": "Use the prefix for every public pull",
+    "allHint": "Apps, databases, templates, helper images and build FROM lines. Images with their own login are pulled directly.",
+    "rulesLabel": "Mirrors per registry",
+    "rulesHint": "One registry=host/path entry per line. A rule wins over the prefix.",
+    "credentialLabel": "Mirror login",
+    "credentialHint": "A saved login for the mirror host. Use a read only account limited to the mirrored repositories.",
+    "anonymous": "Anonymous",
+    "save": "Save mirror",
+    "downloadLabel": "Plugin and add-on download mirror",
+    "downloadHint": "Tried first as base/host/path, then the original address. HTTPS only, no credentials are sent.",
+    "saved": "Image mirror saved",
+    "error": "Could not save the image mirror"
+  },
+  "deliveryHistory": {
+    "button": "History",
+    "title": "\"{{name}}\" delivery history",
+    "description": "Recent send attempts through this channel, newest first.",
+    "delivered": "Delivered",
+    "failed": "Failed",
+    "retryAll": "Retry all failed ({{n}})",
+    "retryAllDone": "Resent: {{sent}}. Failed again: {{failed}}.",
+    "failedOnly": "Failed only ({{n}})",
+    "empty": "No recorded deliveries yet. Send a test to create one.",
+    "sendTest": "Send test",
+    "sending": "Sending...",
+    "testOk": "Test notification sent.",
+    "testFailed": "Test notification failed.",
+    "trigger": {
+      "test": "Test",
+      "deploy-succeeded": "Deploy succeeded",
+      "deploy-failed": "Deploy failed",
+      "alert-fired": "Alert fired",
+      "alert-resolved": "Alert resolved"
+    }
+  },
+  "savedTest": {
+    "testing": "Testing {{name}}...",
+    "failed": "Saved, but {{name}} failed its test",
+    "retry": "Test again",
+    "close": "Close"
+  },
+  "createStorage": {
+    "connected": "Storage destination \"{{name}}\" connected.",
+    "addButton": "Add destination",
+    "title": "Add storage destination",
+    "subtitle": "An S3-compatible bucket for log archives and backups. Credentials are encrypted and never shown again.",
+    "name": "Name",
+    "namePlaceholder": "e.g. log-archive",
+    "bucket": "Bucket",
+    "endpointBecomes": "The endpoint becomes https://<account-id>.r2.cloudflarestorage.com.",
+    "endpoint": "Endpoint",
+    "privateEndpoints": "Endpoints on private networks are blocked unless the control plane sets APP_NOTIFY_ALLOW_PRIVATE_NETWORKS=true.",
+    "region": "Region",
+    "notConfiguredTitle": "Storage is not configured on this server",
+    "notConfiguredBody": "Set APP_MASTER_KEY and restart the control plane so credentials can be encrypted.",
+    "optional": "(optional)",
+    "virtualHosted": "Use virtual-hosted addressing instead of path style",
+    "testFirst": "Test the connection before saving (writes and deletes a probe object)",
+    "connecting": "Connecting...",
+    "connect": "Connect",
+    "test": "Test connection",
+    "testing": "Testing...",
+    "testPassed": "Connection works. Nothing is saved yet.",
+    "cancel": "Cancel"
+  },
+  "githubCard": {
+    "connected": "Connected",
+    "disconnectTitle": "Disconnect GitHub App?",
+    "disconnectBody": "This stops this control plane from using the App to list repositories or branches. It does not delete or uninstall the App on GitHub itself; remove it from github.com/settings/apps if you want it gone entirely.",
+    "disconnected": "GitHub App disconnected.",
+    "disconnectFailed": "Could not disconnect the GitHub App.",
+    "accounts": "Connected accounts",
+    "accountsFailed": "Could not load connected accounts.",
+    "noAccounts": "No accounts connected yet.",
+    "disconnectAccountTitle": "Disconnect {{account}}?",
+    "disconnectAccountBody": "This stops this control plane from browsing or deploying from repositories under {{account}}. Refused while a git source still points at one of its repos.",
+    "accountDisconnected": "Disconnected {{account}}.",
+    "accountDisconnectFailed": "Could not disconnect {{account}}.",
+    "suspendedBadge": "suspended on GitHub",
+    "notFoundBadge": "installation not found",
+    "asAccount": "as {{account}}",
+    "notInstalledBadge": "not installed yet",
+    "suspendedHelp": "GitHub reports this installation as suspended. Builds and repo browsing will fail until an admin un-suspends it from the App's page on GitHub.",
+    "notFoundHelp": "GitHub no longer has this installation on record, most likely because it was uninstalled there. Disconnect and reinstall the App to restore private-repository access."
+  },
+  "appAlerts": {
+    "history": "Alert history",
+    "hint": "Every firing and resolution for this app, and whether its notification was sent, silenced, grouped, inhibited or failed."
+  },
+  "vaultCard": {
+    "addressRequired": "A Vault address is required to enable Vault.",
+    "roleRequired": "A role ID is required for AppRole auth.",
+    "secretIdRequired": "A secret ID is required the first time Vault is enabled with AppRole auth.",
+    "tokenRequired": "A Vault token is required the first time Vault is enabled.",
+    "enableDescription": "Resolve vault-backed app.yaml env vars at container-create time.",
+    "enabledLabel": "Vault enabled",
+    "address": "Vault address",
+    "authMethod": "Auth method",
+    "token": "Token",
+    "roleId": "Role ID",
+    "roleIdHelp": "Not itself sensitive; shown here as plain text.",
+    "secretId": "Secret ID",
+    "vaultToken": "Vault token",
+    "paste": "Paste a credential",
+    "configured": "A credential is already configured. Leave blank to keep it.",
+    "none": "No credential set yet.",
+    "namespace": "Namespace (optional)",
+    "namespacePlaceholder": "Vault Enterprise namespace, if any",
+    "mountPath": "KV v2 mount path",
+    "disconnect": "Disconnect",
+    "disconnecting": "Disconnecting..."
+  },
+  "orgPage": {
+    "name": "Name",
+    "created": "Created",
+    "back": "Back to organizations"
+  },
+  "connectionCard": {
+    "configured": "Configured",
+    "authorized": "authorized",
+    "notAuthorized": "not authorized yet",
+    "disconnect": "Disconnect",
+    "disconnecting": "Disconnecting...",
+    "cancel": "Cancel"
+  }
+}

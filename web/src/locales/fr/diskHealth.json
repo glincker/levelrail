@@ -1,13 +1,13 @@
 {
-  "title": "Historique de santé des disques",
+  "title": "Disk health history",
   "counter": {
-    "reallocated": "Secteurs réalloués",
-    "pending": "Secteurs en attente",
-    "media_errors": "Erreurs de support",
-    "percent_used": "Usure (%)"
+    "reallocated": "Reallocated sectors",
+    "pending": "Pending sectors",
+    "media_errors": "Media errors",
+    "percent_used": "Wear used (%)"
   },
   "test": {
-    "short": "Test court",
-    "long": "Test long"
+    "short": "Short test",
+    "long": "Long test"
   }
 }

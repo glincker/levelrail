@@ -1,37 +1,37 @@
 {
   "pressure": {
     "cpu": "CPU",
-    "disk": "Disco",
-    "memory": "Memória",
+    "disk": "Disk",
+    "memory": "Memory",
     "heartbeat": "Heartbeat",
-    "never": "nunca",
-    "unknown": "desconhecido",
-    "secondsAgo_one": "há {{count}} s",
-    "secondsAgo_other": "há {{count}} s",
-    "minutesAgo_one": "há {{count}} min",
-    "minutesAgo_other": "há {{count}} min",
-    "hoursAgo_one": "há {{count}} h",
-    "hoursAgo_other": "há {{count}} h",
-    "alertMe": "Avisar-me",
-    "alertOn": "Alerta de disco ativo",
-    "alertEnabled": "Alerta de disco ativado",
-    "alertBannerNoPct": "Avisar-me quando o disco de um nó estiver quase cheio",
-    "alertError": "Não foi possível ativar o alerta de disco",
-    "alertRootOnly": "Somente uma conta root pode alterar estes alertas."
+    "never": "never",
+    "unknown": "unknown",
+    "alertMe": "Alert me",
+    "alertOn": "Disk alert on",
+    "alertEnabled": "Disk alert turned on",
+    "alertBannerNoPct": "Alert me when a node disk is nearly full",
+    "alertError": "Could not turn on the disk alert",
+    "alertRootOnly": "Only a root account can change these alerts.",
+    "secondsAgo_one": "{{count}} s ago",
+    "secondsAgo_other": "{{count}} s ago",
+    "minutesAgo_one": "{{count}} min ago",
+    "minutesAgo_other": "{{count}} min ago",
+    "hoursAgo_one": "{{count}} h ago",
+    "hoursAgo_other": "{{count}} h ago"
   },
   "processes": {
-    "title": "O que usa memória neste servidor",
-    "description": "Maiores processos por memória, com o uso de disco do Docker.",
-    "retry": "Tentar novamente",
-    "unsupported": "A listagem de processos não é suportada neste sistema.",
-    "shown": "{{shown}} de {{total}} processos",
-    "disk": "Uso de disco do Docker",
+    "title": "What uses memory on this server",
+    "description": "Largest processes by memory, with Docker disk use.",
+    "retry": "Retry",
+    "unsupported": "Listing processes is not supported on this system.",
+    "shown": "Showing {{shown}} of {{total}} processes",
+    "disk": "Docker disk use",
     "parts": {
-      "images": "Imagens",
-      "containers": "Contêineres",
+      "images": "Images",
+      "containers": "Containers",
       "volumes": "Volumes",
-      "build_cache": "Cache de build",
-      "reclaimable": "Recuperável"
+      "build_cache": "Build cache",
+      "reclaimable": "Reclaimable"
     }
   }
 }

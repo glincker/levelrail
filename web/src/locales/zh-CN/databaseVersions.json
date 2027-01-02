@@ -1,39 +1,39 @@
 {
-  "listLabel": "可用版本",
-  "toggle": "显示可用版本",
+  "listLabel": "Available versions",
+  "toggle": "Show available versions",
   "group": {
-    "recommended": "推荐",
-    "stable": "稳定版",
-    "lts": "长期支持",
-    "prerelease": "预发布",
-    "eol": "已终止支持"
+    "recommended": "Recommended",
+    "stable": "Stable",
+    "lts": "Long-term support",
+    "prerelease": "Pre-release",
+    "eol": "End of life"
   },
   "badge": {
-    "stable": "稳定版",
+    "stable": "Stable",
     "lts": "LTS",
     "rc": "RC",
     "beta": "Beta",
-    "eolSoon": "即将 EOL",
+    "eolSoon": "EOL soon",
     "eol": "EOL"
   },
-  "eolOn": "已于 {{date}} 终止",
-  "eolSoonOn": "将于 {{date}} 终止",
-  "showPrerelease": "显示预发布版本",
-  "sourceLabel": "来源：",
+  "eolOn": "ended {{date}}",
+  "eolSoonOn": "ends {{date}}",
+  "showPrerelease": "Show pre-release",
+  "sourceLabel": "Source:",
   "origin": {
-    "live": "实时数据，检查于 {{when}}",
-    "published": "已发布目录，更新于 {{when}}",
-    "direct": "由镜像仓库构建，更新于 {{when}}",
-    "embedded": "内置目录，更新于 {{when}}"
+    "live": "Live data, checked {{when}}",
+    "published": "Published catalog, updated {{when}}",
+    "direct": "Built from the registries, updated {{when}}",
+    "embedded": "Built-in catalog, updated {{when}}"
   },
-  "unknownAge": "时间未知",
+  "unknownAge": "at an unknown time",
   "freshness": {
-    "aging": "目录有些旧了，请立即检查",
-    "stale": "此目录已过期。请检查新版本。"
+    "aging": "Catalog is getting old, check now",
+    "stale": "This catalog is out of date. Check for new versions."
   },
-  "check": "检查新版本",
-  "checking": "检查中...",
-  "checkedJustNow": "刚刚检查过。",
-  "checkFailed": "无法检查新版本：{{error}} 仍显示之前的列表。",
-  "checkDone": "版本列表已更新。"
+  "check": "Check for new versions",
+  "checking": "Checking...",
+  "checkedJustNow": "Checked just now.",
+  "checkFailed": "Could not check for new versions: {{error}} The previous list is still shown.",
+  "checkDone": "Version list updated."
 }

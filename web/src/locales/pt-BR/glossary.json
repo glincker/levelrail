@@ -1,50 +1,50 @@
 {
-  "learnMore": "Saiba mais",
+  "learnMore": "Learn more",
   "terms": {
     "ingress": {
       "label": "Ingress",
-      "body": "A porta de entrada: o proxy que recebe o tráfego web e o envia ao app certo."
+      "body": "The front door: the proxy that receives web traffic and sends it to the right app."
     },
     "replica": {
-      "label": "Réplicas",
-      "body": "Cópias idênticas do seu app rodando lado a lado para dividir o tráfego e sobreviver a um reinício."
+      "label": "Replicas",
+      "body": "Identical copies of your app running side by side to share traffic and survive a restart."
     },
     "volume": {
       "label": "Volume",
-      "body": "Armazenamento que sobrevive ao container, então arquivos e dados continuam após um novo deploy."
+      "body": "Storage that outlives the container, so files and data stay after a redeploy."
     },
     "cert": {
-      "label": "Certificado",
-      "body": "O arquivo que comprova que o domínio é seu e permite que os navegadores usem HTTPS. Ele é renovado automaticamente."
+      "label": "Certificate",
+      "body": "The file that proves your domain is yours and lets browsers use HTTPS. It renews automatically."
     },
     "aRecord": {
       "label": "DNS",
-      "body": "Registros DNS, como um registro A, apontam o nome do seu domínio para o endereço IP deste servidor."
+      "body": "DNS records, such as an A record, point your domain name at the IP address of this server."
     },
     "reconciler": {
-      "label": "Reconciliador",
-      "body": "O laço em segundo plano que compara o que você pediu com o que está rodando e corrige qualquer diferença."
+      "label": "Reconciler",
+      "body": "The background loop that compares what you asked for with what is running and fixes any difference."
     },
     "agent": {
       "label": "Agent",
-      "body": "O pequeno programa em cada node que roda containers para o control plane e informa o resultado de volta."
+      "body": "The small program on each node that runs containers for the control plane and reports back."
     },
     "node": {
       "label": "Node",
-      "body": "Um servidor que roda os seus apps. O control plane pode gerenciar um ou vários nodes."
+      "body": "A server that runs your apps. The control plane can manage one or many nodes."
     },
     "environment": {
-      "label": "Ambiente",
-      "body": "Um conjunto nomeado de apps e configurações, como produção ou staging, mantido separado dos demais."
+      "label": "Environment",
+      "body": "A named set of apps and settings, such as production or staging, kept apart from the others."
     },
     "deployment": {
       "label": "Deployment",
-      "body": "Uma implantação de uma nova versão do seu app: build, início, verificação de saúde e depois a troca do tráfego."
+      "body": "One rollout of a new version of your app: build, start, health check, then switch traffic."
     },
     "rollback": {
       "label": "Rollback",
-      "body": "Voltar para um deployment anterior quando o novo se comporta mal."
+      "body": "Going back to a previous deployment when the new one misbehaves."
     }
   },
-  "seeInGlossary": "Ver no glossário"
+  "seeInGlossary": "See in glossary"
 }

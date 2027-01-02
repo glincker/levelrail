@@ -1,6 +1,6 @@
 {
-  "pending": "自动地址",
-  "auto": "这是服务器自动分配的名称。",
-  "unknown": "如果此服务器启用了自动名称，部署时会分配一个。",
-  "set": "设置自动地址"
+  "pending": "an automatic address",
+  "auto": "This is the automatic name the server attaches.",
+  "unknown": "If this server has automatic names, one is attached on deploy.",
+  "set": "Set automatic addresses"
 }

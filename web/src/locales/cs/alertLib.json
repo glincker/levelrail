@@ -1,0 +1,71 @@
+{
+  "kinds": {
+    "threshold": "Threshold",
+    "crashloop": "Crashloop",
+    "cert_expiry": "Certificate expiry",
+    "patch_status": "Node patch status",
+    "scheduled_task_failure": "Job failure",
+    "scheduled_task_missed": "Job missed a run",
+    "scheduled_task_running_long": "Job running too long",
+    "node_resource_usage": "Node CPU/memory usage",
+    "domain_health": "Domain health",
+    "backup_missing": "Backup missing",
+    "node_offline": "Node offline",
+    "node_cert_expiring": "Node agent certificate expiring",
+    "control_plane_backup_stale": "Control plane backup stale",
+    "log_archive_stale": "Log archive stale",
+    "slo_burn": "SLO burn rate",
+    "version_skew": "Version update available",
+    "budget_threshold": "Budget threshold",
+    "deploy_duration_regression": "Deploy duration regression",
+    "queue_backlog": "Queue backlog",
+    "queue_failures": "Queue failures",
+    "replica_lag": "Database copy lag",
+    "backup_duration": "Backup taking too long"
+  },
+  "comparators": {
+    "gt": "> (greater than)",
+    "lt": "< (less than)",
+    "gte": ">= (greater or equal)",
+    "lte": "<= (less or equal)"
+  },
+  "validation": {
+    "nameRequired": "Name is required",
+    "number": "Must be a number",
+    "wholeDays": "Must be a positive whole number of days",
+    "wholeNumber": "Must be a positive whole number",
+    "trafficWindow": "Must be a duration from 0 to 24h, e.g. \"1h\" or \"30m\"",
+    "between": "Must be between 0 and {{max}}",
+    "metricRequired": "Metric is required",
+    "duration": "Must look like a duration, e.g. {{example}}",
+    "sloTarget": "Must be at least 50 and below 100, e.g. 99.9",
+    "sloLatency": "Must be at least 5 ms",
+    "chooseTask": "Choose which scheduled task to watch",
+    "chooseDatabase": "Choose which database to watch",
+    "chooseWatch": "Choose what this rule watches",
+    "chooseVolume": "Choose which volume to watch",
+    "windowRequired": "Restart window is required",
+    "userKeyRequired": "User Key is required",
+    "apiTokenRequired": "API Token is required",
+    "routingKeyRequired": "Integration/Routing Key is required",
+    "apiKeyRequired": "API Key is required",
+    "addressRequired": "Destination address is required",
+    "destinationRequired": "Destination is required",
+    "email": "Must be a valid email address",
+    "url": "Must be a valid URL",
+    "chooseQueue": "Choose a queue",
+    "zeroOrMore": "Enter a whole number, 0 or more"
+  },
+  "summary": {
+    "queue_backlog": "{{queue}}: more than {{count}} jobs waiting for {{window}}",
+    "queue_failures": "{{queue}}: more than {{count}} failed jobs within {{window}}",
+    "replica_lag": "A database read copy is behind the lag limit (platform-wide)",
+    "backup_duration": "A backup takes far longer than usual (platform-wide)"
+  },
+  "value": {
+    "queue_backlog": "{{count}} waiting",
+    "queue_failures": "{{count}} failed",
+    "replica_lag": "Copies behind: {{count}}",
+    "backup_duration": "Slow backups: {{count}}"
+  }
+}

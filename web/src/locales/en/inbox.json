@@ -37,8 +37,6 @@
   "markRead": "Mark read",
   "repeatsTitle": "Seen {{count}} times in a row",
   "markedAll": "Inbox marked read.",
-  "unreadCount_one": "{{count}} unread",
-  "unreadCount_other": "{{count}} unread",
   "empty": {
     "title": "Nothing needs you",
     "body": "New firings and resolutions at warning level or above will show up here. Lower the minimum severity below to see more.",
@@ -121,10 +119,6 @@
       "previewFailedTitle": "Preview of {{app}} PR #{{number}} failed",
       "previewDetail": "Branch {{branch}}"
     },
-    "count_one": "{{count}} item, {{unread}} unread",
-    "count_other": "{{count}} items, {{unread}} unread",
-    "countMore_one": "{{count}}+ item, {{unread}} unread",
-    "countMore_other": "{{count}}+ items, {{unread}} unread",
     "selectItem": "Select {{title}}",
     "selectGroup": "Select all: {{title}}",
     "group": {
@@ -134,8 +128,6 @@
       "delete_one": "Delete {{count}} item",
       "delete_other": "Delete all {{count}} items"
     },
-    "deleted_one": "{{count}} item deleted.",
-    "deleted_other": "{{count}} items deleted.",
     "undo": "Undo",
     "deleteError": "Could not delete. Nothing was removed.",
     "row": {
@@ -174,14 +166,18 @@
     "filteredLoadMore": "Load more",
     "filteredMoreBody": "Nothing from this app in the alerts loaded so far. Older alerts may match.",
     "loadFailed": "Could not load the inbox",
-    "partlyFailed": "Some sources failed to load, events may be missing"
+    "partlyFailed": "Some sources failed to load, events may be missing",
+    "count_one": "{{count}} item, {{unread}} unread",
+    "count_other": "{{count}} items, {{unread}} unread",
+    "countMore_one": "{{count}}+ item, {{unread}} unread",
+    "countMore_other": "{{count}}+ items, {{unread}} unread",
+    "deleted_one": "{{count}} item deleted.",
+    "deleted_other": "{{count}} items deleted."
   },
   "certCard": {
     "domain": "Domain",
     "issuer": "Issuer",
     "timeLeft": "Time left",
-    "daysLeft_one": "{{count}} day",
-    "daysLeft_other": "{{count}} days",
     "expired": "Expired",
     "why": "Why",
     "checkDns": "Check DNS and retry",
@@ -190,16 +186,18 @@
     "alsoEmail": "Also email me",
     "emailNoProvider": "Connect an email provider to enable this.",
     "emailNotVerified": "Verify your email address to enable this.",
-    "emailError": "Could not update email notifications."
+    "emailError": "Could not update email notifications.",
+    "daysLeft_one": "{{count}} day",
+    "daysLeft_other": "{{count}} days"
   },
   "bulk": {
     "label": "Bulk actions",
-    "selected_one": "{{count}} selected",
-    "selected_other": "{{count}} selected",
     "selectAll": "Select all",
     "delete": "Delete",
     "deleteBlocked": "Approvals, failed deploys and failed upgrades cannot be deleted, only archived.",
-    "clear": "Clear selection"
+    "clear": "Clear selection",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected"
   },
   "tidy": {
     "menu": "Tidy",
@@ -207,8 +205,6 @@
     "archiveResolved": "Archive all resolved",
     "clearResolved": "Clear resolved",
     "deleteArchived": "Delete all archived",
-    "confirm_one": "This deletes {{count}} item from your inbox. Alert history keeps the record.",
-    "confirm_other": "This deletes {{count}} items from your inbox. Alert history keeps the records.",
     "confirmAction": "Delete",
     "nothing": "Nothing to tidy.",
     "error": "Could not tidy the inbox.",
@@ -221,7 +217,9 @@
       "clearResolved_other": "Cleared {{count}} resolved items.",
       "deleteArchived_one": "Deleted {{count}} archived item.",
       "deleteArchived_other": "Deleted {{count}} archived items."
-    }
+    },
+    "confirm_one": "This deletes {{count}} item from your inbox. Alert history keeps the record.",
+    "confirm_other": "This deletes {{count}} items from your inbox. Alert history keeps the records."
   },
   "alertsPage": {
     "emptyTitle": "No alerts yet",
@@ -241,11 +239,11 @@
     "checking": "Checking unread alerts...",
     "loadError": "Could not load alerts. Nothing was changed.",
     "none": "No unread alert from this rule was found. Nothing was changed.",
-    "body_one": "This marks {{count}} unread entry as read for you.",
-    "body_other": "This marks {{count}} unread entries as read for you.",
     "done": "Alert acknowledged.",
     "failed": "Could not acknowledge the alert.",
-    "close": "Close"
+    "close": "Close",
+    "body_one": "This marks {{count}} unread entry as read for you.",
+    "body_other": "This marks {{count}} unread entries as read for you."
   },
   "historyTools": {
     "search": "Search rule, app or server",
@@ -269,5 +267,7 @@
     "history": "History",
     "silences": "Silences",
     "maintenance": "Maintenance"
-  }
+  },
+  "unreadCount_one": "{{count}} unread",
+  "unreadCount_other": "{{count}} unread"
 }

@@ -1,26 +1,26 @@
 {
-  "title": "Перезапуск по расписанию",
-  "description": "Перезапускайте приложение по расписанию, чтобы сдерживать медленные утечки памяти. Используется обычный перезапуск, поэтому действуют правила выката и прерываний. Интервал между перезапусками не менее {{min}}.",
-  "none": "Расписания перезапуска нет.",
-  "current": "Перезапуск: {{schedule}} ({{zone}}). Следующий: {{next}}.",
+  "title": "Scheduled restart",
+  "description": "Restart the app on a schedule to cap slow memory leaks. It uses the normal restart, so rollout and disruption rules apply. Restarts are at least {{min}} apart.",
+  "none": "No restart schedule.",
+  "current": "Restarts on {{schedule}} ({{zone}}). Next at {{next}}.",
   "last": {
-    "started": "Последний запуск {{at}}: начат.",
-    "succeeded": "Последний запуск {{at}}: перезапущено.",
-    "skipped": "Последний запуск {{at}}: пропущен, {{reason}}.",
-    "failed": "Последний запуск {{at}}: ошибка, повтор после паузы."
+    "started": "Last run {{at}}: started.",
+    "succeeded": "Last run {{at}}: restarted.",
+    "skipped": "Last run {{at}}: skipped, {{reason}}.",
+    "failed": "Last run {{at}}: failed, retried after a backoff."
   },
-  "scheduleLabel": "Cron или @every",
-  "timezoneLabel": "Часовой пояс",
-  "save": "Сохранить расписание",
-  "saved": "Расписание перезапуска сохранено",
-  "cleared": "Расписание перезапуска очищено",
-  "failed": "Не удалось изменить расписание перезапуска",
-  "clear": "Очистить расписание",
-  "hint": "Например, 0 3 * * * или @every 24h. Остановленные приложения, защищённые окружения, заморозки и идущие деплои пропускаются, перезапуск не форсируется.",
+  "scheduleLabel": "Cron or @every",
+  "timezoneLabel": "Time zone",
+  "save": "Save schedule",
+  "saved": "Restart schedule saved",
+  "cleared": "Restart schedule cleared",
+  "failed": "Restart schedule change failed",
+  "clear": "Clear schedule",
+  "hint": "For example 0 3 * * * or @every 24h. Stopped apps, protected environments, freezes and running deploys are skipped, never forced.",
   "presets": {
-    "label": "Шаблоны",
-    "daily": "Ежедневно в 03:00",
-    "weekly": "По воскресеньям",
-    "halfDay": "Каждые 12 часов"
+    "label": "Presets",
+    "daily": "Daily at 03:00",
+    "weekly": "Weekly on Sunday",
+    "halfDay": "Every 12 hours"
   }
 }

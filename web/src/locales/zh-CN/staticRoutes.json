@@ -1,96 +1,96 @@
 {
-  "title": "路由规则",
-  "description": "此站点发布时附带的重定向、重写和响应头。它们来自发布目录中的 _redirects 和 _headers 文件以及 app.yaml,只有在你部署时才会改变。",
-  "loadFailed": "无法加载路由规则。",
-  "retry": "重试",
+  "title": "Routing rules",
+  "description": "Redirects, rewrites and headers this site was published with. They come from the _redirects and _headers files in the published directory and from app.yaml, and they change only when you deploy.",
+  "loadFailed": "Could not load the routing rules.",
+  "retry": "Try again",
   "notStatic": {
-    "title": "此应用不是静态站点",
-    "description": "路由规则适用于使用 build.type: static 构建的应用。容器应用请使用域名页面上的流量控制。"
+    "title": "This app is not a static site",
+    "description": "Routing rules apply to apps built with build.type: static. Container apps use the traffic controls on the Domains page."
   },
   "notPublished": {
-    "title": "发布于路由规则出现之前",
-    "description": "重新部署此站点以启用 _redirects、_headers 以及 SPA、简洁 URL 和 404 选项。不会丢失任何内容:站点仍会像以前一样提供其文件。"
+    "title": "Published before routing rules existed",
+    "description": "Deploy this site again to enable _redirects, _headers and the SPA, clean URL and 404 options. Nothing is lost: the site keeps serving its files as before."
   },
   "options": {
-    "title": "服务选项",
-    "spa": "单页应用回退",
-    "cleanUrls": "简洁 URL",
-    "trailingSlash": "末尾斜杠",
-    "notFound": "404 页面",
-    "on": "开",
-    "off": "关",
-    "slashOff": "保持请求原样",
-    "slashAdd": "始终添加",
-    "slashRemove": "始终移除",
-    "defaultNotFound": "存在时使用 404.html"
+    "title": "Serving options",
+    "spa": "Single page app fallback",
+    "cleanUrls": "Clean URLs",
+    "trailingSlash": "Trailing slash",
+    "notFound": "404 page",
+    "on": "On",
+    "off": "Off",
+    "slashOff": "Leave as requested",
+    "slashAdd": "Always add",
+    "slashRemove": "Always remove",
+    "defaultNotFound": "404.html when present"
   },
   "precedence": {
-    "title": "评估顺序",
-    "body": "规则最先按顺序执行,第一个匹配的生效。如果请求路径上存在文件,则跳过该规则,除非用 ! 强制执行。之后提供文件,然后是单页应用回退,最后是 404 页面。"
+    "title": "Order of evaluation",
+    "body": "Rules run first, in order, and the first match wins. A rule is skipped when a file exists at the requested path unless it is forced with !. Then files are served, then the single page app fallback, then the 404 page."
   },
   "rules": {
-    "title": "重定向与重写",
-    "label": "重定向与重写规则",
-    "from": "来源",
-    "to": "目标",
-    "status": "状态",
-    "source": "定义于",
-    "forced": "强制",
-    "kindRewrite": "重写",
-    "kindRedirect": "重定向",
-    "kindPage": "页面",
+    "title": "Redirects and rewrites",
+    "label": "Redirect and rewrite rules",
+    "from": "From",
+    "to": "To",
+    "status": "Status",
+    "source": "Defined in",
+    "forced": "forced",
+    "kindRewrite": "rewrite",
+    "kindRedirect": "redirect",
+    "kindPage": "page",
     "empty": {
-      "title": "没有重定向或重写规则",
-      "description": "在发布目录中添加 _redirects 文件,或在 app.yaml 中添加 routes 列表,然后部署。"
+      "title": "No redirect or rewrite rules",
+      "description": "Add a _redirects file to the published directory, or a routes list to app.yaml, and deploy."
     }
   },
   "headers": {
-    "title": "响应头",
-    "label": "响应头规则",
-    "path": "路径",
-    "set": "设置",
-    "remove": "移除",
-    "source": "定义于",
+    "title": "Response headers",
+    "label": "Header rules",
+    "path": "Path",
+    "set": "Sets",
+    "remove": "Removes",
+    "source": "Defined in",
     "empty": {
-      "title": "没有响应头规则",
-      "description": "在发布目录中添加 _headers 文件,或在 app.yaml 中添加 headers 列表,然后部署。"
+      "title": "No header rules",
+      "description": "Add a _headers file to the published directory, or a headers list to app.yaml, and deploy."
     }
   },
   "problems": {
-    "title": "此次部署发布时发现的问题",
-    "description": "这些行已被跳过,未生效。请在你的仓库中修复后重新部署。",
-    "line": "第 {{line}} 行",
-    "none": "未发现问题。"
+    "title": "Problems found when this deploy was published",
+    "description": "These lines were skipped and are not applied. Fix them in your repository and deploy again.",
+    "line": "line {{line}}",
+    "none": "No problems found."
   },
   "test": {
-    "title": "测试 URL",
-    "description": "让请求经过线上规则和文件,查看是哪一个来响应它。",
-    "pathLabel": "路径",
+    "title": "Test a URL",
+    "description": "Run a request through the live rules and files and see which one answers it.",
+    "pathLabel": "Path",
     "pathPlaceholder": "/old-page",
-    "queryLabel": "查询字符串",
+    "queryLabel": "Query string",
     "queryPlaceholder": "id=42",
-    "run": "测试",
-    "running": "正在测试",
-    "result": "结果",
-    "redirectTo": "重定向到 {{target}}",
-    "serves": "提供 {{file}}",
-    "plain": "无页面的纯响应",
-    "matchedRule": "规则:{{rule}}",
-    "noRule": "没有规则匹配,由文件和选项响应",
-    "trace": "步骤",
-    "headersApplied": "已添加的响应头",
-    "invalidPath": "请输入以 / 开头的路径",
-    "failed": "无法运行测试。"
+    "run": "Test",
+    "running": "Testing",
+    "result": "Result",
+    "redirectTo": "Redirects to {{target}}",
+    "serves": "Serves {{file}}",
+    "plain": "Plain response with no page",
+    "matchedRule": "Rule: {{rule}}",
+    "noRule": "No rule matched, answered by files and options",
+    "trace": "Steps",
+    "headersApplied": "Headers added",
+    "invalidPath": "Enter a path that starts with /",
+    "failed": "The test could not run."
   },
   "lint": {
-    "title": "部署前检查规则",
-    "description": "粘贴 _redirects 或 _headers 文件的内容,查看其解析结果。不会部署任何内容。",
+    "title": "Check rules before deploying",
+    "description": "Paste the contents of a _redirects or _headers file to see how it parses. Nothing is deployed.",
     "redirectsLabel": "_redirects",
     "headersLabel": "_headers",
-    "run": "检查",
-    "running": "正在检查",
-    "ok": "已解析 {{rules}} 条规则和 {{headers}} 个响应头块,没有问题。",
-    "withProblems": "已解析 {{rules}} 条规则和 {{headers}} 个响应头块,跳过了 {{problems}} 行。",
-    "failed": "无法运行检查。"
+    "run": "Check",
+    "running": "Checking",
+    "ok": "{{rules}} rules and {{headers}} header blocks parsed with no problems.",
+    "withProblems": "{{rules}} rules and {{headers}} header blocks parsed, {{problems}} lines skipped.",
+    "failed": "The check could not run."
   }
 }

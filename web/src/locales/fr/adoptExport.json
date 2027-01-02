@@ -1,7 +1,7 @@
 {
-  "button": "Fichiers de retour",
-  "title": "Exécuter {{app}} sans Levelrail",
-  "subtitle": "Fichiers Compose simples des conteneurs tels que trouvés. Les valeurs secrètes ne sont pas incluses.",
-  "download": "Télécharger",
-  "loadError": "Impossible de générer les fichiers"
+  "button": "Move-back files",
+  "title": "Run {{app}} without Levelrail",
+  "subtitle": "Plain Compose files for the containers as they were found. Secret values are not included.",
+  "download": "Download",
+  "loadError": "Could not build the files"
 }

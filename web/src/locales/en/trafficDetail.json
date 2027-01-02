@@ -120,15 +120,15 @@
   "shield": {
     "title": "Bot and abuse shield",
     "action": "Adjust protections",
-    "blocked_one": "{{count}} request turned away",
-    "blocked_other": "{{count}} requests turned away",
     "none": "Nothing was turned away in this window. Add per-client limits and a bot blocklist on the domain page to keep scrapers from running up bandwidth.",
     "reasons": {
       "rate_limit": "Rate limited",
       "concurrency": "Too many open requests",
       "bad_bot": "Bad bot",
       "body_too_large": "Body too large"
-    }
+    },
+    "blocked_one": "{{count}} request turned away",
+    "blocked_other": "{{count}} requests turned away"
   },
   "spikes": {
     "title": "Error spikes",
@@ -180,8 +180,6 @@
       "missing_user_agent": "No User-Agent"
     },
     "counters": "Allowed {{allowed}}, would block {{wouldBlock}}, blocked {{blocked}} in this window.",
-    "failOpen_one": "{{count}} request was served unchecked because the defense failed.",
-    "failOpen_other": "{{count}} requests were served unchecked because the defense failed.",
     "status": {
       "Off": "Off",
       "LogOnly": "Counting only",
@@ -198,6 +196,8 @@
     "save": "Save",
     "saveLogOnly": "Start in log only",
     "startEnforcing": "Start enforcing",
-    "saved": "Abuse defense saved ({{mode}})."
+    "saved": "Abuse defense saved ({{mode}}).",
+    "failOpen_one": "{{count}} request was served unchecked because the defense failed.",
+    "failOpen_other": "{{count}} requests were served unchecked because the defense failed."
   }
 }

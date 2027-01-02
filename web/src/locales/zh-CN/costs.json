@@ -1,205 +1,205 @@
 {
   "feedback": {
-    "loading": "正在加载…",
-    "retry": "重试",
-    "noTargets": "没有可用的目标。",
-    "targetsError": "无法加载目标。",
-    "amountError": "请输入大于零的金额。",
-    "thresholdsError": "请输入用英文逗号分隔的正整数百分比。",
-    "total": "合计",
-    "previousMonth": "上个月",
-    "nextMonth": "下个月",
-    "monthError": "请选择本月或更早的月份。"
+    "loading": "Loading…",
+    "retry": "Try again",
+    "noTargets": "No matching targets available.",
+    "targetsError": "Unable to load targets.",
+    "amountError": "Enter a positive amount.",
+    "thresholdsError": "Use positive whole percentages separated by commas.",
+    "total": "Total",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "monthError": "Choose a valid month up to the current month."
   },
-  "title": "成本分析",
-  "description": "查看支出随时间的去向、本月预计达到多少，以及哪些预算有风险。数据按你自己设定的价格计算。",
-  "error": "无法加载成本：{{message}}",
+  "title": "Cost explorer",
+  "description": "See where spend goes over time, what it is on track to reach this month, and which budgets are at risk. Figures use your own prices.",
+  "error": "Could not load costs: {{message}}",
   "groupBy": {
-    "label": "分组方式",
-    "app": "应用",
-    "project": "项目",
-    "tag": "标签",
-    "node": "节点",
-    "kind": "资源类型"
+    "label": "Group by",
+    "app": "App",
+    "project": "Project",
+    "tag": "Tag",
+    "node": "Node",
+    "kind": "Resource kind"
   },
   "granularity": {
-    "label": "粒度",
-    "daily": "按日",
-    "monthly": "按月"
+    "label": "Granularity",
+    "daily": "Daily",
+    "monthly": "Monthly"
   },
   "period": {
-    "label": "时段",
-    "mtd": "本月至今",
-    "30d": "最近 30 天",
-    "last_month": "上个月"
+    "label": "Period",
+    "mtd": "Month to date",
+    "30d": "Last 30 days",
+    "last_month": "Last month"
   },
   "months": {
-    "label": "月数",
-    "count_other": "{{count}} 个月"
+    "label": "Months",
+    "count_other": "{{count}} months"
   },
   "summary": {
-    "change": "较上一时段 {{value}}",
-    "noChange": "没有可比较的上一时段"
+    "change": "{{value}} vs previous period",
+    "noChange": "No previous period to compare"
   },
   "series": {
-    "other": "其他",
-    "unassigned": "未分配",
-    "untagged": "无标签"
+    "other": "Other",
+    "unassigned": "Unassigned",
+    "untagged": "Untagged"
   },
   "kind": {
-    "app": "应用",
-    "database": "数据库"
+    "app": "Apps",
+    "database": "Databases"
   },
   "chart": {
-    "label": "成本随时间变化"
+    "label": "Cost over time"
   },
   "table": {
-    "label": "成本排名",
-    "name": "名称",
-    "cost": "成本",
-    "previous": "上一时段",
-    "change": "变化"
+    "label": "Cost ranking",
+    "name": "Name",
+    "cost": "Cost",
+    "previous": "Previous",
+    "change": "Change"
   },
   "forecast": {
-    "title": "月末预测",
-    "range": "可能介于 {{low}} 和 {{high}} 之间",
-    "hint": "根据近期完整的天数推算。每日支出不均匀时，范围会变宽。",
-    "chart": "本月累计支出及预测范围",
-    "bandName": "范围",
-    "actual": "目前已支出",
-    "projected": "预测",
+    "title": "Month end forecast",
+    "range": "Likely between {{low}} and {{high}}",
+    "hint": "Projected from recent full days. The range widens when daily spend is uneven.",
+    "chart": "Cumulative spend this month with the projected range",
+    "bandName": "Range",
+    "actual": "Spent so far",
+    "projected": "Projected",
     "confidence": {
-      "low": "置信度低",
-      "medium": "置信度中",
-      "high": "置信度高"
+      "low": "Low confidence",
+      "medium": "Medium confidence",
+      "high": "High confidence"
     }
   },
   "movers": {
-    "title": "变化最大",
-    "description": "相比上一时段增长最多的项目。",
-    "none": "相比上一时段没有任何增长。",
-    "up": "{{name}} 增加了 {{amount}}（{{pct}}）"
+    "title": "Top movers",
+    "description": "The largest increases against the previous period.",
+    "none": "Nothing grew against the previous period.",
+    "up": "{{name}} is up {{amount}} ({{pct}})"
   },
   "empty": {
-    "noData": "此时段还没有成本数据。",
-    "noTelemetryTitle": "还没有用量数据",
-    "noTelemetryDescription": "成本由实测用量得出。开始采集指标后就会出现。",
-    "notConfiguredTitle": "请先设置价格",
-    "notConfiguredDescription": "在你告诉 Levelrail 你的服务器或单位的成本之前，成本均为零。",
-    "configure": "设置价格"
+    "noData": "No cost data for this period yet.",
+    "noTelemetryTitle": "No usage data yet",
+    "noTelemetryDescription": "Cost is derived from measured usage. It appears once metrics are being collected.",
+    "notConfiguredTitle": "Set your prices first",
+    "notConfiguredDescription": "Costs are zero until you tell Levelrail what your servers or units cost.",
+    "configure": "Set prices"
   },
   "budgets": {
-    "title": "预算",
-    "description": "针对项目、标签或应用的月度限额。每个预算在每个阈值上只告警一次，并可在达到 100% 时暂停或限流其范围内的应用。",
-    "empty": "还没有预算。在下方添加一个，以便在支出失控之前收到提醒。",
-    "addTitle": "添加预算",
-    "name": "名称",
-    "scope": "适用于",
+    "title": "Budgets",
+    "description": "Monthly limits for a project, a tag or an app. Each one alerts once per threshold and can pause or throttle the apps in scope at 100%.",
+    "empty": "No budgets yet. Add one below to get alerted before spend runs away.",
+    "addTitle": "Add a budget",
+    "name": "Name",
+    "scope": "Applies to",
     "scopes": {
-      "project": "项目",
-      "tag": "标签",
-      "app": "应用"
+      "project": "Project",
+      "tag": "Tag",
+      "app": "App"
     },
     "target": {
-      "project": "项目",
-      "tag": "标签名称",
-      "app": "应用"
+      "project": "Project",
+      "tag": "Tag name",
+      "app": "App"
     },
-    "monthly": "月度金额",
-    "thresholds": "告警阈值（百分比）",
-    "action": "达到 100% 时",
+    "monthly": "Monthly amount",
+    "thresholds": "Alert at (percent)",
+    "action": "At 100%",
     "actions": {
-      "none": "仅告警",
-      "throttle": "限制流量",
-      "pause": "暂停应用"
+      "none": "Alert only",
+      "throttle": "Throttle traffic",
+      "pause": "Pause the apps"
     },
-    "actionHint": "当你提高预算或月份更替时，限流和暂停会解除。绝不会删除任何内容。",
-    "create": "创建预算",
-    "created": "预算已创建",
-    "error": "无法保存预算：{{message}}",
-    "remove": "删除预算 {{name}}",
-    "spent": "{{spent}} / {{budget}}",
-    "forecast": "预测 {{mid}}（{{low}} 到 {{high}}）",
-    "thresholdsLine": "在 {{levels}}% 时告警。已达到的最高值：{{reached}}",
-    "none": "无",
+    "actionHint": "Throttle and pause are lifted when you raise the budget or the month rolls over. Nothing is ever deleted.",
+    "create": "Create budget",
+    "created": "Budget created",
+    "error": "Could not save the budget: {{message}}",
+    "remove": "Delete budget {{name}}",
+    "spent": "{{spent}} of {{budget}}",
+    "forecast": "forecast {{mid}} ({{low}} to {{high}})",
+    "thresholdsLine": "Alerts at {{levels}} percent. Highest reached: {{reached}}",
+    "none": "none",
     "state": {
-      "ok": "正常",
-      "warn": "警告",
-      "over": "已超预算",
-      "forecast": "预测超支"
+      "ok": "On track",
+      "warn": "Warning",
+      "over": "Over budget",
+      "forecast": "Forecast over"
     },
     "enforced": {
-      "pause": "应用已暂停",
-      "throttle": "流量已限制"
+      "pause": "Apps paused",
+      "throttle": "Traffic throttled"
     },
-    "deleteTitle": "删除预算 {{name}}？",
-    "deleteDescription": "它所施加的任何暂停或限流都会解除。支出历史不受影响。",
-    "delete": "删除预算",
-    "alertHint": "告警通过你的预算阈值告警规则发送。如果想要邮件、Slack 或 Webhook 通知，请在“告警”下添加一条。"
+    "deleteTitle": "Delete budget {{name}}?",
+    "deleteDescription": "Any pause or throttle it applied is lifted. Spend history is not affected.",
+    "delete": "Delete budget",
+    "alertHint": "Alerts go through your budget threshold alert rule. Add one under Alerts if you want email, Slack or webhook notices."
   },
   "fix": {
-    "label": "修复此预算",
-    "raise": "将预算提高到 {{amount}}",
-    "raised": "预算已提高到 {{amount}}",
-    "pause": "暂停 {{app}}",
-    "pauseTitle": "暂停 {{app}}？",
-    "pauseDescription": "在你再次启动之前，应用会停止提供服务。其数据会保留。",
-    "pauseConfirm": "暂停应用",
-    "pausing": "暂停中",
-    "rightSize": "调整应用规格"
+    "label": "Fix this budget",
+    "raise": "Raise budget to {{amount}}",
+    "raised": "Budget raised to {{amount}}",
+    "pause": "Pause {{app}}",
+    "pauseTitle": "Pause {{app}}?",
+    "pauseDescription": "The app stops serving until you start it again. Its data is kept.",
+    "pauseConfirm": "Pause app",
+    "pausing": "Pausing",
+    "rightSize": "Right-size apps"
   },
   "appCaps": {
-    "title": "每应用上限",
-    "description": "为每个应用设置的月度出站流量和成本上限，以及当前生效的限制。",
-    "loadError": "无法加载应用上限：{{message}}",
-    "empty": "还没有应用设置上限。请打开某个应用，在其预算卡片上设置月度上限。",
-    "app": "应用",
-    "usage": "占上限的 {{pct}}%",
-    "ceiling": "成本上限",
-    "ceilingLabel": "{{app}} 的成本上限",
-    "egressLabel": "{{app}} 的出站流量上限（GiB）",
+    "title": "Per-app caps",
+    "description": "Monthly egress and cost caps set on each app, with what is enforced now.",
+    "loadError": "Could not load app caps: {{message}}",
+    "empty": "No app has a cap yet. Open an app and set a monthly cap on its budget card.",
+    "app": "App",
+    "usage": "{{pct}}% of cap",
+    "ceiling": "Cost ceiling",
+    "ceilingLabel": "Cost ceiling for {{app}}",
+    "egressLabel": "Egress cap in GiB for {{app}}",
     "egressPlaceholder": "GiB",
-    "set": "设置",
-    "saved": "已更新 {{app}} 的上限",
-    "saveFailed": "无法更新上限：{{message}}",
+    "set": "Set",
+    "saved": "Cap updated for {{app}}",
+    "saveFailed": "Could not update cap: {{message}}",
     "enforced": {
-      "none": "在上限之内",
-      "throttle": "已限流",
-      "pause": "已暂停"
+      "none": "Within cap",
+      "throttle": "Throttled",
+      "pause": "Paused"
     },
-    "blocked": "部署已被阻止",
-    "overridden": "覆盖生效中",
-    "preview": "试运行",
-    "override": "覆盖",
-    "edit": "打开应用",
-    "forecast": "预计将超出",
-    "stopped": "因支出上限已停止",
-    "since": "自 {{when}} 起",
-    "resume": "恢复",
-    "resumeTitle": "恢复 {{app}}?",
-    "resumeWarning": "即使已达到上限,应用仍会启动并继续产生费用。",
-    "reason": "原因",
-    "resumed": "{{app}} 已恢复"
+    "blocked": "Deploys blocked",
+    "overridden": "Override active",
+    "preview": "Dry run",
+    "override": "Override",
+    "edit": "Open app",
+    "forecast": "Projected to exceed",
+    "stopped": "Stopped by spend cap",
+    "since": "since {{when}}",
+    "resume": "Resume",
+    "resumeTitle": "Resume {{app}}?",
+    "resumeWarning": "The app starts and spends again, although its cap is reached.",
+    "reason": "Reason",
+    "resumed": "{{app}} resumed"
   },
   "servers": {
     "title": "Servers",
-    "description": "按云和地区列出每台服务器的月费，并按其应用的用量分摊。价格未知的服务器单独列出，不计入合计。",
+    "description": "Each server's monthly price by cloud and region, shared out by what its apps use. Servers with no known price are listed apart and not counted.",
     "caption": "Apps on {{name}} and their share of its bill",
     "app": "App",
     "share": "Share",
     "saving": "Monthly saving",
     "savingValue": "Save {{amount}} a month",
     "idle": "Idle",
-    "unknownTitle": "价格未知",
-    "unknownPrice": "未知",
-    "otherCurrency": "服务商标价 {{amount}}，币种不同",
-    "total": "已定价服务器的月度合计",
-    "noCloud": "未记录云服务商",
-    "noRegion": "未记录地区",
-    "setPrices": "设置价格"
+    "unknownTitle": "Price unknown",
+    "unknownPrice": "Unknown",
+    "otherCurrency": "Provider lists {{amount}}, another currency",
+    "total": "Monthly total of priced servers",
+    "noCloud": "No cloud recorded",
+    "noRegion": "No region recorded",
+    "setPrices": "Set prices"
   },
   "monthly": {
-    "compare": "与 {{month}} 对比",
+    "compare": "Compare with {{month}}",
     "title": "Monthly by project",
     "month": "Month",
     "csv": "Download CSV",
@@ -210,8 +210,8 @@
     "error": "Could not load the monthly report."
   },
   "export": {
-    "label": "导出",
-    "csv": "导出 CSV",
-    "json": "导出 JSON"
+    "label": "Export",
+    "csv": "Export CSV",
+    "json": "Export JSON"
   }
 }

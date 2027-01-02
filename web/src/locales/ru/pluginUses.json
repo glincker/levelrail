@@ -1,54 +1,54 @@
 {
   "title": {
-    "disable": "Отключить {{name}}?",
-    "remove": "Удалить {{name}}?"
+    "disable": "Disable {{name}}?",
+    "remove": "Remove {{name}}?"
   },
   "subtitle": {
-    "disable": "Плагин остановится и сохранит одобрение.",
-    "remove": "Плагин будет остановлен и удален вместе с настройками, сохраненными секретами и одобрением. Повторная установка начнется с нуля."
+    "disable": "The plugin stops and keeps its approval.",
+    "remove": "The plugin is stopped and deleted, with its settings, saved secret values and approval. Installing it again starts empty."
   },
-  "loading": "Проверяем, что его использует",
-  "none": "Использований этого плагина не найдено.",
-  "notChecked": "Не удалось проверить: {{list}}",
+  "loading": "Checking what uses it",
+  "none": "Nothing found that uses this plugin.",
+  "notChecked": "Could not check: {{list}}",
   "source": {
-    "channels": "каналы уведомлений",
-    "rules": "правила оповещений",
-    "deploy_targets": "уведомления о деплое",
-    "routes": "маршруты оповещений",
-    "on_call": "графики дежурств",
-    "dns": "настройка DNS",
-    "servers": "серверы",
-    "panels": "панели дашборда"
+    "channels": "notification channels",
+    "rules": "alert rules",
+    "deploy_targets": "deploy notices",
+    "routes": "alert routes",
+    "on_call": "on-call schedules",
+    "dns": "DNS setting",
+    "servers": "servers",
+    "panels": "dashboard panels"
   },
-  "channel": "Канал {{name}} перестанет доставлять",
-  "channelOff": "Канал {{name}} (выключен)",
-  "move": "Перенести на другой канал",
-  "rule": "Правило оповещения {{name}} приложения {{app}}",
-  "deploy": "Уведомления о деплое {{app}}",
-  "route": "Маршрут оповещений {{name}}",
-  "onCall": "График дежурств {{name}}",
-  "onCallNote": "Перенос канала не меняет графики дежурств. Измените их в разделе дежурств.",
-  "deviceLogin": "Уведомления об одобрении входа",
-  "inlineRule": "Правило {{name}} приложения {{app}} отправляет через этот плагин. Назначьте другой канал.",
-  "dns": "DNS-записи пишутся через этот плагин.",
-  "useBuiltinDns": "Использовать встроенный DNS",
-  "server": "Сервер {{name}} создан этим плагином, {{status}}, последняя проверка {{at}}. Сначала удалите его или оставьте плагин.",
-  "openServer": "Открыть сервер",
-  "openServers": "Открыть серверы",
-  "panels": "Панели дашборда, которые исчезнут: {{list}}",
-  "cancel": "Отмена",
+  "channel": "Channel {{name}} stops delivering",
+  "channelOff": "Channel {{name}} (turned off)",
+  "move": "Move to another channel",
+  "rule": "Alert rule {{name}} of {{app}}",
+  "deploy": "Deploy notices of {{app}}",
+  "route": "Alert route {{name}}",
+  "onCall": "On-call schedule {{name}}",
+  "onCallNote": "Moving the channel does not change on-call schedules. Edit those in On-call.",
+  "deviceLogin": "Sign-in approval notices",
+  "inlineRule": "Alert rule {{name}} of {{app}} sends through this plugin. Give it another channel.",
+  "dns": "DNS records are written through this plugin.",
+  "useBuiltinDns": "Use built-in DNS",
+  "server": "Server {{name}} was created by this plugin, {{status}}, last confirmed {{at}}. Delete it first, or keep the plugin.",
+  "openServer": "Open server",
+  "openServers": "Open servers",
+  "panels": "Dashboard panels that go away: {{list}}",
+  "cancel": "Cancel",
   "confirm": {
-    "disable": "Отключить плагин",
-    "remove": "Удалить плагин"
+    "disable": "Disable plugin",
+    "remove": "Remove plugin"
   },
   "anyway": {
-    "disable": "Все равно отключить",
-    "remove": "Все равно удалить"
+    "disable": "Disable anyway",
+    "remove": "Remove anyway"
   },
   "done": {
-    "disable": "{{name}} отключен",
-    "remove": "{{name}} удален"
+    "disable": "{{name}} disabled",
+    "remove": "{{name}} removed"
   },
-  "unreadable": "Не удалось прочитать, что использует этот плагин: от него всё ещё может что-то зависеть.",
-  "retry": "Повторить"
+  "unreadable": "Could not read what uses this plugin, so something may still depend on it.",
+  "retry": "Try again"
 }

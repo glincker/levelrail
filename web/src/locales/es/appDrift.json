@@ -1,12 +1,12 @@
 {
-  "field": "Campo",
-  "deployed": "Desplegado",
-  "saved": "Guardado",
-  "empty": "ninguno",
+  "field": "Field",
+  "deployed": "Deployed",
+  "saved": "Saved",
+  "empty": "none",
   "env": {
-    "added": "variable añadida",
-    "removed": "variable eliminada",
-    "changed": "valor modificado"
+    "added": "variable added",
+    "removed": "variable removed",
+    "changed": "value changed"
   },
-  "deploy": "Abrir despliegues"
+  "deploy": "Open deploys"
 }

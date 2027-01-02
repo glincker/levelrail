@@ -1,22 +1,22 @@
 {
   "title": "UPS",
-  "description": "从 NUT 服务器读取电池状态。开启有序停止且电量不足时，应用会先于其数据库停止，并在电源恢复后重新启动。",
+  "description": "Reads battery state from a NUT server. When ordered stop is on and the battery runs low, apps stop before their databases and start again when power returns.",
   "phase": {
-    "disabled": "未监控",
-    "unknown": "无法读取 UPS。不会停止任何内容。",
-    "online": "市电供电",
-    "on_battery": "电池供电",
-    "stopping": "正在按顺序停止",
-    "stopped": "因电量不足已停止",
-    "restoring": "正在重新启动"
+    "disabled": "Not monitoring",
+    "unknown": "Cannot read the UPS. Nothing will be stopped.",
+    "online": "On line power",
+    "on_battery": "On battery",
+    "stopping": "Stopping in order",
+    "stopped": "Stopped on low battery",
+    "restoring": "Starting again"
   },
-  "charge": "电量 {{value}}%",
-  "runtime": "预计剩余约 {{minutes}} 分钟",
-  "held": "保持停止：{{names}}",
-  "restore": "立即启动",
-  "password": "NUT 密码",
-  "passwordSet": "已保存密码。输入新密码即可替换。",
-  "save": "保存密码",
-  "saved": "已保存",
-  "failed": "保存失败"
+  "charge": "Charge {{value}}%",
+  "runtime": "About {{minutes}} min left",
+  "held": "Held stopped: {{names}}",
+  "restore": "Start them now",
+  "password": "NUT password",
+  "passwordSet": "A password is saved. Type a new one to replace it.",
+  "save": "Save password",
+  "saved": "Saved",
+  "failed": "Could not save"
 }

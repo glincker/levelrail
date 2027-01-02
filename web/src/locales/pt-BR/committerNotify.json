@@ -1,5 +1,5 @@
 {
-  "label": "Enviar e-mail a quem fez o push quando a implantação falhar",
-  "hint": "Enviado apenas se o endereço do commit for de um usuário do Levelrail.",
-  "failed": "Não foi possível carregar ou salvar esta opção."
+  "label": "Email the pusher when their deploy fails",
+  "hint": "Sent only when the commit address belongs to a Levelrail user.",
+  "failed": "Could not load or save this setting."
 }

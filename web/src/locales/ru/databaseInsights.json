@@ -1,24 +1,24 @@
 {
   "report": {
-    "download": "Скачать отчёт"
+    "download": "Download report"
   },
   "schema": {
-    "markdown": "Экспорт в Markdown",
-    "mermaid": "Экспорт в Mermaid"
+    "markdown": "Export Markdown",
+    "mermaid": "Export Mermaid"
   },
   "estimate": {
-    "unknown": "Время восстановления неизвестно: эту базу данных ещё не восстанавливали",
-    "seconds": "Прошлые восстановления занимали около {{value}} с (медиана по {{samples}})",
-    "minutes": "Прошлые восстановления занимали около {{value}} мин (медиана по {{samples}})"
+    "unknown": "Restore time: unknown, no past restore of this database",
+    "seconds": "Past restores took about {{value}} s (median of {{samples}})",
+    "minutes": "Past restores took about {{value}} min (median of {{samples}})"
   },
   "days": {
-    "title": "Резервные копии за последние 30 дней",
+    "title": "Backups, last 30 days",
     "state": {
-      "succeeded": "Успешно",
-      "mixed": "Часть с ошибкой",
-      "failed": "Только ошибки",
-      "running": "Выполняется",
-      "none": "Запусков не было"
+      "succeeded": "Succeeded",
+      "mixed": "Some failed",
+      "failed": "Failed only",
+      "running": "Running",
+      "none": "No run"
     }
   }
 }

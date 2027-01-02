@@ -1,28 +1,28 @@
 {
-  "title": "Onde ficam suas cópias",
-  "hint": "O servidor com os dados e cada local onde está o backup mais recente.",
-  "dataOn": "Dados em",
-  "copiesLabel": "Cópias de backup",
-  "unknownServer": "Servidor desconhecido",
-  "unknownTarget": "Destino desconhecido",
-  "noCopyYet": "Ainda não há cópia",
-  "showAll": "Mostrar todas ({{total}})",
-  "showLess": "Mostrar menos",
+  "title": "Where your copies live",
+  "hint": "The server holding the data, then every place its newest backup is.",
+  "dataOn": "Data on",
+  "copiesLabel": "Backup copies",
+  "unknownServer": "Server unknown",
+  "unknownTarget": "Unknown destination",
+  "noCopyYet": "No backup copy yet",
+  "showAll": "Show all {{total}}",
+  "showLess": "Show fewer",
   "site": {
-    "same": "Mesmo servidor",
-    "otherServer": "Outro servidor",
-    "offsite": "Fora do local",
-    "unknown": "Localização desconhecida"
+    "same": "Same server",
+    "otherServer": "Another server",
+    "offsite": "Off site",
+    "unknown": "Location unknown"
   },
   "status": {
-    "pending": "Aguardando",
-    "copying": "Copiando",
-    "failed": "Falhou"
+    "pending": "Waiting",
+    "copying": "Copying",
+    "failed": "Failed"
   },
   "exposure": {
-    "noCopy": "Sem cópia",
-    "onlyHere": "Somente neste servidor",
-    "onlyOne": "Apenas uma cópia",
-    "several": "2 ou mais locais"
+    "noCopy": "No copy",
+    "onlyHere": "Only on this server",
+    "onlyOne": "Only one copy",
+    "several": "2 or more places"
   }
 }

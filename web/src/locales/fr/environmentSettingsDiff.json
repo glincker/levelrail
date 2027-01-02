@@ -1,47 +1,47 @@
 {
-  "title": "Différences de réglages des applications",
-  "empty": "Aucune application dans ces environnements.",
-  "same": "Mêmes réglages.",
-  "none": "aucun",
-  "open": "Ouvrir {{name}}",
-  "copy": "Copier le contrôle de santé vers {{name}}",
+  "title": "App settings differences",
+  "empty": "No apps in these environments.",
+  "same": "Same settings.",
+  "none": "none",
+  "open": "Open {{name}}",
+  "copy": "Copy health check to {{name}}",
   "group": {
-    "look": "À vérifier",
-    "expected": "Généralement voulu"
+    "look": "Worth a look",
+    "expected": "Usually on purpose"
   },
   "field": {
-    "health": "Contrôle de santé",
-    "health_config": "Détails du contrôle de santé",
-    "memory": "Limite de mémoire",
-    "cpu": "Limite de CPU",
+    "health": "Health check",
+    "health_config": "Health check details",
+    "memory": "Memory limit",
+    "cpu": "CPU limit",
     "port": "Port",
-    "strategy": "Stratégie de déploiement",
-    "volumes": "Chemins de volume d'un seul côté",
-    "processes": "Processus d'un seul côté",
-    "env_keys": "Noms de variables d'un seul côté",
-    "replicas": "Réplicas",
-    "domains": "Domaines",
-    "labels": "Labels différents",
-    "host_port": "Port de l'hôte"
+    "strategy": "Deploy strategy",
+    "volumes": "Volume paths only on one side",
+    "processes": "Processes only on one side",
+    "env_keys": "Variable names only on one side",
+    "replicas": "Replicas",
+    "domains": "Domains",
+    "labels": "Labels that differ",
+    "host_port": "Host port"
   },
   "status": {
-    "missing_in_a": "{{app}} : introuvable ou non visible pour vous dans {{env}}.",
-    "missing_in_b": "{{app}} : introuvable ou non visible pour vous dans {{env}}.",
-    "cannot_pair": "{{app}} : association impossible, plusieurs applications partagent ce nom."
+    "missing_in_a": "{{app}}: not found or not visible to you in {{env}}.",
+    "missing_in_b": "{{app}}: not found or not visible to you in {{env}}.",
+    "cannot_pair": "{{app}}: cannot pair, several apps share this name."
   },
   "refused": {
-    "protected_environment": "{{name}} est dans un environnement protégé ; modifiez son contrôle de santé sur sa page.",
-    "locked_app": "{{name}} est verrouillée. Déverrouillez-la d'abord.",
-    "no_write_access": "Vous ne pouvez pas modifier {{name}}."
+    "protected_environment": "{{name}} is in a protected environment, so change its health check on its own page.",
+    "locked_app": "{{name}} is locked. Unlock it first.",
+    "no_write_access": "You cannot change {{name}}."
   },
   "dialog": {
-    "title": "Copier le contrôle de santé vers {{name}}",
-    "subtitle": "De {{source}} vers {{target}}.",
-    "before": "Actuel",
-    "after": "Après",
-    "portDiffers": "Les deux applications utilisent des ports différents. Vérifiez que la sonde convient.",
-    "effect": "Aucun redéploiement ni redémarrage maintenant. La readiness s'applique au prochain déploiement. Un contrôle liveness démarre tout de suite et redémarre l'application s'il échoue de façon répétée.",
-    "cancel": "Annuler",
-    "confirm": "Modifier {{name}}"
+    "title": "Copy health check to {{name}}",
+    "subtitle": "From {{source}} onto {{target}}.",
+    "before": "Now",
+    "after": "After",
+    "portDiffers": "The two apps use different ports. Check that the probe fits.",
+    "effect": "No redeploy or restart now. Readiness gates the next deploy. A liveness check starts right away and restarts the app if it keeps failing.",
+    "cancel": "Cancel",
+    "confirm": "Change {{name}}"
   }
 }

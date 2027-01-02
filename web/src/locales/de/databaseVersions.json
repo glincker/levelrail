@@ -1,39 +1,39 @@
 {
-  "listLabel": "Verfügbare Versionen",
-  "toggle": "Verfügbare Versionen anzeigen",
+  "listLabel": "Available versions",
+  "toggle": "Show available versions",
   "group": {
-    "recommended": "Empfohlen",
-    "stable": "Stabil",
-    "lts": "Langzeitunterstützung",
-    "prerelease": "Vorabversion",
-    "eol": "Support beendet"
+    "recommended": "Recommended",
+    "stable": "Stable",
+    "lts": "Long-term support",
+    "prerelease": "Pre-release",
+    "eol": "End of life"
   },
   "badge": {
-    "stable": "Stabil",
+    "stable": "Stable",
     "lts": "LTS",
     "rc": "RC",
     "beta": "Beta",
-    "eolSoon": "EOL bald",
+    "eolSoon": "EOL soon",
     "eol": "EOL"
   },
-  "eolOn": "beendet am {{date}}",
-  "eolSoonOn": "endet am {{date}}",
-  "showPrerelease": "Vorabversionen anzeigen",
-  "sourceLabel": "Quelle:",
+  "eolOn": "ended {{date}}",
+  "eolSoonOn": "ends {{date}}",
+  "showPrerelease": "Show pre-release",
+  "sourceLabel": "Source:",
   "origin": {
-    "live": "Live-Daten, geprüft {{when}}",
-    "published": "Veröffentlichter Katalog, aktualisiert {{when}}",
-    "direct": "Aus den Registries erstellt, aktualisiert {{when}}",
-    "embedded": "Integrierter Katalog, aktualisiert {{when}}"
+    "live": "Live data, checked {{when}}",
+    "published": "Published catalog, updated {{when}}",
+    "direct": "Built from the registries, updated {{when}}",
+    "embedded": "Built-in catalog, updated {{when}}"
   },
-  "unknownAge": "zu einem unbekannten Zeitpunkt",
+  "unknownAge": "at an unknown time",
   "freshness": {
-    "aging": "Der Katalog wird alt, jetzt prüfen",
-    "stale": "Dieser Katalog ist veraltet. Suchen Sie nach neuen Versionen."
+    "aging": "Catalog is getting old, check now",
+    "stale": "This catalog is out of date. Check for new versions."
   },
-  "check": "Nach neuen Versionen suchen",
-  "checking": "Wird geprüft...",
-  "checkedJustNow": "Gerade eben geprüft.",
-  "checkFailed": "Die Suche nach neuen Versionen ist fehlgeschlagen: {{error}} Die bisherige Liste wird weiterhin angezeigt.",
-  "checkDone": "Versionsliste aktualisiert."
+  "check": "Check for new versions",
+  "checking": "Checking...",
+  "checkedJustNow": "Checked just now.",
+  "checkFailed": "Could not check for new versions: {{error}} The previous list is still shown.",
+  "checkDone": "Version list updated."
 }

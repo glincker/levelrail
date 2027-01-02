@@ -1,55 +1,54 @@
 {
   "note": {
-    "locked": "読み取り専用です。キーを編集または削除するには上で書き込みを解除してください。",
-    "unlocked": "書き込みが解除されています。変更はすぐに反映され、監査ログに記録されます。"
+    "locked": "Read only. Unlock writes above to edit or delete a key.",
+    "unlocked": "Writes are unlocked. Changes apply right away and are recorded in the audit log."
   },
   "clients": {
-    "title": "接続中のクライアント",
-    "titleCount_one": "接続中のクライアント {{count}} 件",
-    "titleCount_other": "接続中のクライアント {{count}} 件",
-    "refresh": "更新",
-    "note": "アイドル時間の長い順です。アドレスを表示するため、読み込みごとに監査ログに記録されます。",
-    "empty": "接続中のクライアントはありません。",
-    "seconds": "{{value}} 秒",
-    "truncated": "行数の上限で一覧が切り詰められました。",
+    "title": "Connected clients",
+    "refresh": "Refresh",
+    "note": "Longest idle first. Each load is recorded in the audit log because it shows client addresses.",
+    "empty": "No connected clients.",
+    "seconds": "{{value}} s",
+    "truncated": "The list was cut at the row limit.",
     "col": {
-      "addr": "アドレス",
-      "user": "ユーザー",
-      "db": "データベース",
-      "cmd": "最後のコマンド",
-      "age": "接続時間",
-      "idle": "アイドル",
-      "flags": "フラグ"
-    }
+      "addr": "Address",
+      "user": "User",
+      "db": "Database",
+      "cmd": "Last command",
+      "age": "Connected",
+      "idle": "Idle",
+      "flags": "Flags"
+    },
+    "titleCount_other": "{{count}} connected clients"
   },
   "expiry": {
-    "title": "有効期限を設定",
-    "open": "有効期限を設定",
-    "amount": "期限まで",
-    "unit": "単位",
+    "title": "Set expiry",
+    "open": "Set expiry",
+    "amount": "Expires in",
+    "unit": "Unit",
     "units": {
-      "seconds": "秒",
-      "minutes": "分",
-      "hours": "時間",
-      "days": "日"
+      "seconds": "Seconds",
+      "minutes": "Minutes",
+      "hours": "Hours",
+      "days": "Days"
     },
-    "note": "この時間が過ぎるとキーは削除されます。",
-    "remove": "有効期限を解除",
-    "save": "有効期限を設定"
+    "note": "The key is deleted when this time runs out.",
+    "remove": "Remove expiry",
+    "save": "Set expiry"
   },
   "edit": {
-    "title": "値を編集",
-    "open": "値を編集",
-    "label": "値",
-    "note": "有効期限は変わりません。開いた後に値が変わっていた場合は保存されません。",
-    "cancel": "キャンセル",
-    "save": "値を保存",
-    "blocked": "この値は切り詰められているか、バイナリか、Windows の改行を含むため、ここでは編集できません。"
+    "title": "Edit value",
+    "open": "Edit value",
+    "label": "Value",
+    "note": "The expiry stays as it is. Saving stops if the value changed since you opened it.",
+    "cancel": "Cancel",
+    "save": "Save value",
+    "blocked": "This value cannot be edited here because it is cut, binary or uses Windows line endings."
   },
   "delete": {
-    "title": "このキーを削除しますか？",
-    "open": "キーを削除",
-    "description": "{{key}} とその値はすぐに削除されます。元に戻せません。",
-    "confirm": "キーを削除"
+    "title": "Delete this key?",
+    "open": "Delete key",
+    "description": "{{key}} and its value are removed right away. This cannot be undone.",
+    "confirm": "Delete key"
   }
 }

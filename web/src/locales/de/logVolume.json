@@ -1,11 +1,11 @@
 {
-  "title": "Log-Volumen",
-  "hint": "Balken ziehen oder anklicken, um den Zeitraum festzulegen",
-  "errors": "Fehler",
-  "warnings": "Warnungen",
-  "other": "Sonstige",
-  "bucketLabel": "{{time}}: Zeilen {{total}}, Fehler {{errors}}, Warnungen {{warnings}}",
-  "tableCaption": "Logzeilen je Zeitabschnitt",
-  "time": "Zeit",
-  "total": "Gesamt"
+  "title": "Log volume",
+  "hint": "Drag or click bars to set the time range",
+  "errors": "Errors",
+  "warnings": "Warnings",
+  "other": "Other",
+  "bucketLabel": "{{time}}: {{total}} lines, {{errors}} errors, {{warnings}} warnings",
+  "tableCaption": "Log lines per time slice",
+  "time": "Time",
+  "total": "Total"
 }

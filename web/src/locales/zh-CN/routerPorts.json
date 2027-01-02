@@ -1,8 +1,8 @@
 {
-  "title": "路由器端口",
-  "on": "路由器已将端口 {{ports}} 转发到 {{ip}}。",
-  "off": "请求路由器将端口 {{ports}} 转发到 {{ip}}。服务器将可从互联网访问。",
-  "manual": "或在路由器设置({{gateway}})中将 TCP 端口 {{ports}} 转发到 {{ip}}。",
-  "open": "开放端口",
-  "close": "关闭端口"
+  "title": "Router ports",
+  "on": "The router forwards ports {{ports}} to {{ip}}.",
+  "off": "Ask the router to forward ports {{ports}} to {{ip}}. This makes the server reachable from the internet.",
+  "manual": "Or forward TCP ports {{ports}} to {{ip}} in your router's settings ({{gateway}}).",
+  "open": "Open ports",
+  "close": "Close ports"
 }

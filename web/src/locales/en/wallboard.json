@@ -2,8 +2,6 @@
   "title": "Wall board",
   "description": "A read-only screen of server, app and backup states. No sign-in, no addresses.",
   "keywords": "wall board tv screen kiosk",
-  "count_one": "{{count}} link",
-  "count_other": "{{count}} links",
   "name": "Screen name",
   "create": "Create link",
   "once": "Copy this link now, it is shown once:",
@@ -18,5 +16,7 @@
   "backups": "Backups",
   "alerts": "Firing alerts",
   "revokeTitle": "Revoke the link for {{name}}?",
-  "revokeBody": "Any screen using this link goes blank. You cannot restore the link."
+  "revokeBody": "Any screen using this link goes blank. You cannot restore the link.",
+  "count_one": "{{count}} link",
+  "count_other": "{{count}} links"
 }

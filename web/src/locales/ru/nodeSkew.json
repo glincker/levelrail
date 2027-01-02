@@ -1,37 +1,37 @@
 {
   "skew": {
-    "title_one": "{{count}} агент отстаёт от {{version}}",
-    "title_few": "{{count}} агента отстают от {{version}}",
-    "title_many": "{{count}} агентов отстают от {{version}}",
-    "title_other": "{{count}} агента отстают от {{version}}",
-    "description": "Обновляйте в таком порядке: сначала изолированные узлы, затем онлайн, офлайн в конце.",
-    "step": "{{from}} до {{to}}",
+    "description": "Upgrade in this order: cordoned nodes first, then online nodes, offline nodes last.",
+    "step": "{{from}} to {{to}}",
     "notes": {
-      "cordoned": "изолирован",
-      "offline": "офлайн"
+      "cordoned": "cordoned",
+      "offline": "offline"
     },
-    "howTo": "Загрузите новый образ или бинарник агента на каждом узле и перезапустите его. Зарегистрированная идентичность сохраняется.",
+    "howTo": "Pull the new agent image or binary on each node and restart it. The enrolled identity is kept.",
     "autoUpdate": {
-      "on": "Автоматические обновления агентов включены. Агенты сами устанавливают версию плоскости управления.",
-      "off": "Автоматические обновления агентов выключены. Выполните levelrail-agent self-update --apply на узле или включите nodes.agent_auto_update в настройках."
+      "on": "Automatic agent updates are on. Agents install the control plane version themselves.",
+      "off": "Automatic agent updates are off. Run levelrail-agent self-update --apply on a node, or turn on nodes.agent_auto_update in settings."
     },
     "rollout": {
-      "staged": "Поэтапное обновление: волна {{wave}} из {{waves}}, {{done}} из {{total}} узлов работают на новой версии.",
-      "paused": "Поэтапное обновление приостановлено: {{reason}}.",
-      "aborted": "Поэтапное обновление отменено. Другие узлы не будут обновлены до этой версии.",
-      "resumed": "Поэтапное обновление возобновлено: {{done}} из {{total}} узлов работают на новой версии."
+      "staged": "Staged rollout: wave {{wave}} of {{waves}}, {{done}} of {{total}} nodes run the new version.",
+      "paused": "Staged rollout is paused: {{reason}}.",
+      "aborted": "Staged rollout was aborted. No more nodes will update to this version.",
+      "resumed": "Staged rollout was resumed: {{done}} of {{total}} nodes run the new version."
     },
     "controls": {
-      "pause": "Приостановить обновление",
-      "resume": "Возобновить обновление",
-      "abort": "Остановить обновление",
-      "confirmTitle": "Остановить это обновление?",
-      "confirmDescription": "Пока вы не возобновите обновление, другие серверы не перейдут на эту версию. Уже обновлённые останутся на ней."
+      "pause": "Pause rollout",
+      "resume": "Resume rollout",
+      "abort": "Stop rollout",
+      "confirmTitle": "Stop this rollout?",
+      "confirmDescription": "No more servers will update to this version until you resume the rollout. Servers already updated stay on it."
     },
     "updateAnyway": {
-      "action": "Всё равно обновить",
-      "queued": "В очереди на следующую проверку агента",
-      "disclaimer": "Пропускает окно обслуживания и удержание. Обновление по-прежнему проверяется по подписи и откатывается при ошибке."
-    }
+      "action": "Update anyway",
+      "queued": "Queued for the next agent check",
+      "disclaimer": "Skips the maintenance window and hold. The update is still signature verified and rolls back on failure."
+    },
+    "title_one": "{{count}} agent is behind {{version}}",
+    "title_few": "{{count}} agents are behind {{version}}",
+    "title_many": "{{count}} agents are behind {{version}}",
+    "title_other": "{{count}} agents are behind {{version}}"
   }
 }

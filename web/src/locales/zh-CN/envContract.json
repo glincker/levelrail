@@ -1,81 +1,81 @@
 {
-  "title": "环境变量契约",
-  "description": "声明此应用必须具备的键以及每个值的格式。每次部署前都会检查。只显示键名和原因,从不显示值。",
-  "loadFailed": "无法加载环境变量契约。",
-  "focusNote": "{{key}}:{{reason}}",
+  "title": "Env contract",
+  "description": "The keys this app must have and the shape of each value. Checked before every deploy. Only key names and reasons are shown, never values.",
+  "loadFailed": "Could not load the env contract.",
+  "focusNote": "{{key}}: {{reason}}",
   "mode": {
-    "off": "关闭",
-    "warn": "仅警告",
-    "block": "阻止部署",
-    "link": "契约模式:{{mode}}。打开该设置。"
+    "off": "Off",
+    "warn": "Warn only",
+    "block": "Blocks deploys",
+    "link": "Contract mode: {{mode}}. Open the setting."
   },
   "kinds": {
-    "missing": "缺失",
-    "empty": "为空",
-    "malformed": "格式错误",
-    "not_secret_but_sensitive": "未设为机密"
+    "missing": "Missing",
+    "empty": "Empty",
+    "malformed": "Malformed",
+    "not_secret_but_sensitive": "Not a secret"
   },
   "fix": {
-    "missing": "添加键",
-    "empty": "设置值",
-    "malformed": "修正值",
-    "not_secret_but_sensitive": "转换为机密"
+    "missing": "Add key",
+    "empty": "Set value",
+    "malformed": "Fix value",
+    "not_secret_but_sensitive": "Convert to secret"
   },
   "violations": {
-    "title": "违规项",
-    "loading": "正在检查环境变量。",
-    "clean": "所有规则均已满足。",
-    "noRules": "还没有规则,无需检查。",
-    "loadFailed": "无法按契约检查环境变量。"
+    "title": "Violations",
+    "loading": "Checking the env.",
+    "clean": "Every rule is met.",
+    "noRules": "No rules yet, so nothing to check.",
+    "loadFailed": "Could not check the env against the contract."
   },
   "rules": {
-    "title": "规则",
-    "loading": "正在加载规则。",
-    "empty": "还没有规则。添加一条即可开始检查部署。",
-    "required": "必填",
-    "optional": "可选",
-    "secret": "机密"
+    "title": "Rules",
+    "loading": "Loading rules.",
+    "empty": "No rules yet. Add one to start checking deploys.",
+    "required": "Required",
+    "optional": "Optional",
+    "secret": "Secret"
   },
   "source": {
-    "template": "模板",
-    "import": "导入",
-    "manual": "手动"
+    "template": "Template",
+    "import": "Import",
+    "manual": "Manual"
   },
   "formats": {
-    "any": "任意值",
-    "nonempty": "非空",
+    "any": "Any value",
+    "nonempty": "Not empty",
     "url": "URL",
-    "port": "端口",
-    "int": "整数",
-    "bool": "布尔值",
-    "enum": "取值之一"
+    "port": "Port",
+    "int": "Integer",
+    "bool": "Boolean",
+    "enum": "One of"
   },
   "edit": {
-    "title": "编辑环境变量契约",
-    "open": "编辑规则",
-    "key": "键",
-    "format": "格式",
-    "enumOptions": "允许的值,用逗号分隔",
-    "required": "必填",
-    "secret": "机密",
-    "remove": "删除规则 {{key}}",
-    "add": "添加规则",
-    "empty": "没有规则。现在保存会清空契约。",
-    "cancel": "取消",
-    "save": "保存规则",
-    "saving": "正在保存",
-    "saved": "环境变量契约已保存。",
+    "title": "Edit env contract",
+    "open": "Edit rules",
+    "key": "Key",
+    "format": "Format",
+    "enumOptions": "Allowed values, comma separated",
+    "required": "Required",
+    "secret": "Secret",
+    "remove": "Remove rule {{key}}",
+    "add": "Add rule",
+    "empty": "No rules. Saving now clears the contract.",
+    "cancel": "Cancel",
+    "save": "Save rules",
+    "saving": "Saving",
+    "saved": "Env contract saved.",
     "problems": {
-      "key": "只能使用字母、数字和下划线,且不能以数字开头。",
-      "duplicate": "此键已有规则。",
-      "enum": "请至少列出一个允许的值。"
+      "key": "Use letters, digits and underscores, not starting with a digit.",
+      "duplicate": "This key already has a rule.",
+      "enum": "List at least one allowed value."
     }
   },
   "failure": {
-    "title": "已被环境变量契约阻止",
-    "fix": "在环境变量编辑器中修复"
+    "title": "Blocked by the env contract",
+    "fix": "Fix in env editor"
   },
   "cli": {
-    "summary": "通过 CLI 检查"
+    "summary": "Check from the CLI"
   }
 }

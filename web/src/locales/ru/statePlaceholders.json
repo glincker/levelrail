@@ -1,587 +1,587 @@
 {
   "loadBalancers": {
-    "loadError": "Не удалось загрузить балансировщики нагрузки"
+    "loadError": "Could not load load balancers"
   },
   "loadBalancerPicker": {
-    "loadError": "Не удалось загрузить ваши приложения",
-    "loadErrorHint": "Закройте это окно и попробуйте снова."
+    "loadError": "Could not load your apps",
+    "loadErrorHint": "Close this dialog and try again."
   },
   "loadBalancerPage": {
-    "loadError": "Не удалось загрузить балансировщик нагрузки",
-    "statusError": "Не удалось загрузить статус апстримов"
+    "loadError": "Could not load the load balancer",
+    "statusError": "Could not load upstream status"
   },
   "healthTimeline": {
-    "loadError": "Не удалось загрузить историю деплоев",
-    "loadErrorHint": "Она нужна для хронологии. Повторите через минуту.",
-    "title": "Хронология состояния",
-    "sectionLabel": "Хронология состояния приложения",
-    "range": "Период хронологии",
-    "loading": "Загрузка хронологии...",
-    "empty": "За этот период нет развёртываний, перезапусков и ошибок.",
-    "now": "сейчас",
-    "hint": "Наведите курсор или установите фокус на метку, чтобы увидеть подробности. Enter открывает её.",
-    "restartsUnavailable": "Данные о перезапусках недоступны (возможно, телеметрия не настроена), показаны только развёртывания.",
+    "loadError": "Could not load deploy history",
+    "loadErrorHint": "The timeline needs it. Try again in a moment.",
+    "title": "Health timeline",
+    "sectionLabel": "App health timeline",
+    "range": "Timeline range",
+    "loading": "Loading timeline...",
+    "empty": "No deploys, restarts, or errors in this window.",
+    "now": "now",
+    "hint": "Hover or focus a marker for details. Enter opens it.",
+    "restartsUnavailable": "Restart data is unavailable (telemetry may not be configured), so only deploys are shown.",
     "legend": {
-      "succeeded": "Развёртывание успешно",
-      "failed": "Развёртывание не удалось",
-      "restarts": "Перезапуски контейнера",
-      "window": "Окно ошибок (неудачное развёртывание или цикл сбоев)"
+      "succeeded": "Deploy succeeded",
+      "failed": "Deploy failed",
+      "restarts": "Container restarts",
+      "window": "Error window (failed deploy or crashloop)"
     },
     "marker": {
-      "succeeded": "Развёртывание успешно{{sha}}, {{time}}",
-      "failed": "Неудачное развёртывание{{sha}}, {{time}}",
-      "running": "Развёртывание выполняется{{sha}}, {{time}}"
+      "succeeded": "Deploy succeeded{{sha}} at {{time}}",
+      "failed": "Failed deploy{{sha}} at {{time}}",
+      "running": "Deploy running{{sha}} at {{time}}"
     },
-    "restartAround_one": "{{count}} перезапуск контейнера около {{time}}",
-    "restartAround_other": "{{count}} перезапусков контейнера около {{time}}",
-    "restartAround_few": "{{count}} перезапуска контейнера около {{time}}",
-    "restartAround_many": "{{count}} перезапусков контейнера около {{time}}",
-    "failedWindow": "Неудачное развёртывание {{id}}, {{time}}",
-    "crashloop": "Цикл сбоев: перезапусков {{restarts}} с {{time}}",
-    "openLogs": "{{label}}. Открыть логи.",
-    "openDeployLogs": "{{label}}. Открыть логи развёртывания."
+    "failedWindow": "Failed deploy {{id}} at {{time}}",
+    "crashloop": "Crashloop: {{restarts}} restarts from {{time}}",
+    "openLogs": "{{label}}. Open logs.",
+    "openDeployLogs": "{{label}}. Open deploy logs.",
+    "restartAround_one": "{{count}} container restart around {{time}}",
+    "restartAround_few": "{{count}} container restarts around {{time}}",
+    "restartAround_many": "{{count}} container restarts around {{time}}",
+    "restartAround_other": "{{count}} container restarts around {{time}}"
   },
   "mesh": {
-    "title": "Mesh WireGuard",
-    "loading": "Загрузка статуса mesh...",
-    "disabledTitle": "Mesh-сеть не включена",
-    "disabledHint": "Задайте APP_MESH_ENABLED=1 на этой панели управления, чтобы поднять её устройство WireGuard и видимость пиров.",
-    "never": "Никогда",
-    "secondsAgo": "{{count}} с назад",
-    "minutesAgo": "{{count}} мин назад",
-    "noMeshAddress": "Адреса в mesh пока нет",
-    "notPeered": "Пир пока не подключён",
-    "healthy": "Исправен",
-    "stale": "Устарел",
-    "noLivePeer": "Нет активной записи пира",
-    "backend": "Бэкенд",
-    "unknown": "Неизвестно",
-    "meshAddress": "Адрес в mesh",
-    "notAssigned": "Не назначен",
-    "publicKey": "Открытый ключ",
-    "notGenerated": "Ещё не создан",
-    "endpoint": "Эндпоинт",
-    "lastHandshake": "Последний handshake",
-    "rotationConfirmed": "Последняя ротация подтверждена: начата {{started}}, подтверждена {{confirmed}}",
-    "rotationConfirmedNoTime": "Последняя ротация подтверждена: начата {{started}}",
-    "rotationPending": "Последняя ротация ещё подтверждается: начата {{started}}",
-    "noPeers": "Пиры пока не настроены.",
-    "peersLabel": "Пиры mesh",
-    "copyAddress": "Скопировать mesh-адрес {{name}}",
-    "staleHint": "Нет недавнего handshake. Проверьте, что UDP-порт mesh открыт между серверами, и присоедините узел заново.",
-    "notPeeredHint": "Ещё не подключён. Проверьте, что сервер в сети, и присоедините узел заново.",
-    "peer": "Пир",
-    "health": "Состояние",
-    "thisControlPlane": "(этот control plane)",
-    "noAddress": "Адрес в mesh ещё не назначен",
-    "noEntry": "Нет активной записи пира",
-    "peers": "Пиры mesh",
-    "actions": "Действия"
+    "title": "WireGuard mesh",
+    "loading": "Loading mesh status...",
+    "disabledTitle": "Mesh networking is not enabled",
+    "disabledHint": "Set APP_MESH_ENABLED=1 on this control plane to bring up its WireGuard device and peer visibility.",
+    "never": "Never",
+    "secondsAgo": "{{count}}s ago",
+    "minutesAgo": "{{count}} min ago",
+    "noMeshAddress": "No mesh address yet",
+    "notPeered": "Not peered yet",
+    "healthy": "Healthy",
+    "stale": "Stale",
+    "noLivePeer": "No live peer entry",
+    "backend": "Backend",
+    "unknown": "Unknown",
+    "meshAddress": "Mesh address",
+    "notAssigned": "Not assigned",
+    "publicKey": "Public key",
+    "notGenerated": "Not generated yet",
+    "endpoint": "Endpoint",
+    "lastHandshake": "Last handshake",
+    "rotationConfirmed": "Last rotation confirmed: started {{started}}, confirmed {{confirmed}}",
+    "rotationConfirmedNoTime": "Last rotation confirmed: started {{started}}",
+    "rotationPending": "Last rotation still confirming: started {{started}}",
+    "noPeers": "No peers configured yet.",
+    "peersLabel": "Mesh peers",
+    "copyAddress": "Copy mesh address of {{name}}",
+    "staleHint": "No recent handshake. Check that the mesh UDP port is open between the servers, then rejoin.",
+    "notPeeredHint": "Not connected yet. Check that the server is online, then rejoin.",
+    "peer": "Peer",
+    "health": "Health",
+    "thisControlPlane": "(this control plane)",
+    "noAddress": "No mesh address yet",
+    "noEntry": "No live peer entry",
+    "peers": "Mesh peers",
+    "actions": "Actions"
   },
   "lb": {
     "header": {
-      "of": "из",
-      "healthy": "исправны",
-      "aboutAlgorithm": "Об этом алгоритме",
-      "checkNow": "Проверить сейчас",
-      "checkNowCooldown": "Проверить сейчас ({{seconds}} с)",
-      "export": "Экспорт",
-      "moreActions": "Другие действия",
-      "remove": "Удалить балансировщик нагрузки",
-      "removeHint": "Домены вернутся к одному апстриму"
+      "of": "of",
+      "healthy": "healthy",
+      "aboutAlgorithm": "About this algorithm",
+      "checkNow": "Check now",
+      "checkNowCooldown": "Check now ({{seconds}}s)",
+      "export": "Export",
+      "moreActions": "More actions",
+      "remove": "Remove load balancer",
+      "removeHint": "Domains go back to a single upstream"
     },
     "empty": {
-      "title": "Распределяйте трафик между репликами",
-      "description": "Проверки работоспособности, повторы и чистое переключение. Хорошее начало: наименьшее число соединений с пассивным обнаружением сбоев. Добавьте активную проверку работоспособности, когда ваше приложение её поддержит.",
-      "create": "Создать рекомендуемую настройку",
-      "creating": "Создание",
-      "presets": "Или начните с пресета",
-      "diagram": "Рекомендуемая настройка: клиенты, прокси, реплик: {{count}}",
-      "clients": "Клиенты",
-      "proxy": "Прокси"
+      "title": "Spread traffic across replicas",
+      "description": "Health checks, retries and clean cutovers. Least connections with passive failure detection is a good start. Add an active health check once your app serves one.",
+      "create": "Create recommended setup",
+      "creating": "Creating",
+      "presets": "Or start from a preset",
+      "diagram": "Recommended setup: clients, proxy, {{count}} replicas",
+      "clients": "Clients",
+      "proxy": "Proxy"
     },
     "remove": {
-      "title": "Удалить балансировщик нагрузки?",
-      "description": "Домены для {{app}} вернутся к одному апстриму. Работающие реплики не затрагиваются.",
-      "cancel": "Отмена",
-      "confirm": "Удалить"
+      "title": "Remove load balancer?",
+      "description": "Domains for {{app}} go back to a single upstream. Running replicas are not touched.",
+      "cancel": "Cancel",
+      "confirm": "Remove"
     },
     "metrics": {
-      "healthy": "Исправны",
-      "latency": "Задержка",
-      "latencyInfo": "Медиана последней проверки работоспособности по исправным репликам.",
-      "connections": "Соединения",
-      "connectionsInfo": "Открытые запросы прямо сейчас по всем репликам."
+      "healthy": "Healthy",
+      "latency": "Latency",
+      "latencyInfo": "Median of the last health check across healthy replicas.",
+      "connections": "Connections",
+      "connectionsInfo": "Open requests right now, across all replicas."
     },
     "history": {
-      "none": "Проверок пока не записано",
-      "passed": "{{when}}: пройдена",
-      "passedIn": "{{when}}: пройдена за {{ms}} мс",
-      "failed": "{{when}}: не пройдена",
-      "failedReason": "{{when}}: не пройдена, {{reason}}",
-      "failedStatus": "{{when}}: не пройдена, статус {{status}}"
+      "none": "No checks recorded yet",
+      "passed": "{{when}}: passed",
+      "passedIn": "{{when}}: passed in {{ms}}ms",
+      "failed": "{{when}}: failed",
+      "failedReason": "{{when}}: failed, {{reason}}",
+      "failedStatus": "{{when}}: failed, status {{status}}"
     },
     "table": {
-      "label": "Апстримы",
-      "upstream": "Апстрим",
-      "status": "Статус",
-      "latency": "Задержка",
-      "traffic": "Трафик",
-      "conns": "Соед.",
-      "share": "Доля",
-      "lastChecks": "Последние 12 проверок",
-      "latencyTrend": "Задержка за последние 30 минут для {{dial}}",
-      "noData": "данных пока нет",
-      "replica": "реплика {{replica}}",
-      "checked": "проверено",
-      "notChecked": "ещё не проверено",
-      "changed": "изменено",
-      "openConnections": "Открытые соединения",
-      "shareEstimated": "Оценочная доля, не измерена",
-      "shareMeasured": "Доля трафика",
-      "actionsFor": "Действия для {{name}}",
-      "viewDetails": "Показать подробности",
-      "viewDetailsHint": "Проверки, изменения и действия"
+      "label": "Upstreams",
+      "upstream": "Upstream",
+      "status": "Status",
+      "latency": "Latency",
+      "traffic": "Traffic",
+      "conns": "Conns",
+      "share": "Share",
+      "lastChecks": "Last 12 checks",
+      "latencyTrend": "Latency over the last 30 minutes for {{dial}}",
+      "noData": "no data yet",
+      "replica": "replica {{replica}}",
+      "checked": "checked",
+      "notChecked": "not checked yet",
+      "changed": "changed",
+      "openConnections": "Open connections",
+      "shareEstimated": "Estimated share, not measured",
+      "shareMeasured": "Share of traffic",
+      "actionsFor": "Actions for {{name}}",
+      "viewDetails": "View details",
+      "viewDetailsHint": "Checks, changes and actions"
     },
     "drawer": {
-      "description": "Сведения об апстриме и действия",
-      "trafficShare": "Доля трафика",
-      "connections": "Соединения",
-      "failures": "Сбои",
-      "latency": "Задержка",
-      "replica": "Реплика",
-      "node": "Узел",
-      "local": "локально",
-      "checked": "Проверено",
-      "actions": "Действия",
-      "recentChecks": "Последние проверки",
-      "passed": "Пройдена",
-      "failed": "Не пройдена",
-      "failedReason": "Не пройдена: {{reason}}",
-      "stateChanges": "Смены состояния",
-      "noChanges": "Изменений не записано.",
-      "transition": "{{from}} на {{to}}"
+      "description": "Upstream details and actions",
+      "trafficShare": "Traffic share",
+      "connections": "Connections",
+      "failures": "Failures",
+      "latency": "Latency",
+      "replica": "Replica",
+      "node": "Node",
+      "local": "local",
+      "checked": "Checked",
+      "actions": "Actions",
+      "recentChecks": "Recent checks",
+      "passed": "Passed",
+      "failed": "Failed",
+      "failedReason": "Failed: {{reason}}",
+      "stateChanges": "State changes",
+      "noChanges": "No changes recorded.",
+      "transition": "{{from}} to {{to}}"
     },
     "export": {
-      "formats": "Формат экспорта",
-      "cdkHint": "Это класс стека. Добавьте его в приложение CDK и создайте экземпляр в точке входа приложения, затем выполните cdk deploy.",
-      "copy": "Копировать",
-      "copied": "Скопировано",
-      "download": "Скачать",
-      "contents": "Содержимое {{file}}",
-      "applyWith": "Применить командой",
-      "section": "Экспорт",
-      "toggle": "Экспорт в виде кода"
+      "formats": "Export format",
+      "cdkHint": "This is a stack class. Add it to a CDK app and instantiate it in your app entry point, then run cdk deploy.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "download": "Download",
+      "contents": "{{file}} contents",
+      "applyWith": "Apply with",
+      "section": "Export",
+      "toggle": "Export as code"
     },
     "page": {
-      "loading": "Загрузка балансировщика нагрузки",
-      "reconcilerNote": "Реконсилер ingress применит это при следующем проходе.",
-      "undo": "Отменить",
-      "saveError": "Не удалось сохранить балансировщик нагрузки.",
-      "applied": "Применено: {{title}}",
-      "applyError": "Не удалось применить предложение.",
-      "unknownError": "Неизвестно",
-      "checkFinished": "Проверка завершена: пройдено {{ok}} из {{total}}",
-      "checkUnavailable": "Проверка сейчас пока недоступна.",
-      "checkFailed": "Проверка не удалась.",
-      "adminError": "Не удалось обновить апстрим.",
-      "removed": "Балансировщик нагрузки удалён.",
-      "removedHint": "{{app}} снова направляется на один апстрим.",
-      "removeError": "Не удалось удалить балансировщик нагрузки.",
-      "created": "Балансировщик нагрузки создан.",
-      "saved": "Балансировщик нагрузки сохранён.",
-      "newTitle": "Новый балансировщик нагрузки",
-      "newHint": "Проверьте настройки, затем создайте его.",
-      "guide": "Руководство по балансировке нагрузки"
+      "loading": "Loading load balancer",
+      "reconcilerNote": "The ingress reconciler applies it on its next pass.",
+      "undo": "Undo",
+      "saveError": "Could not save the load balancer.",
+      "applied": "Applied: {{title}}",
+      "applyError": "Could not apply the suggestion.",
+      "unknownError": "Unknown",
+      "checkFinished": "Check finished: {{ok}} of {{total}} passed",
+      "checkUnavailable": "Check now is not available yet.",
+      "checkFailed": "Check failed.",
+      "adminError": "Could not update the upstream.",
+      "removed": "Load balancer removed.",
+      "removedHint": "{{app}} routes to a single upstream again.",
+      "removeError": "Could not remove the load balancer.",
+      "created": "Load balancer created.",
+      "saved": "Load balancer saved.",
+      "newTitle": "New load balancer",
+      "newHint": "Review the settings, then create it.",
+      "guide": "Load balancing guide"
     },
     "algo": {
-      "label": "Алгоритм балансировки",
-      "about": "О {{name}}",
-      "roundRobinUse": "Запросы стоят примерно одинаково.",
-      "roundRobinTradeoff": "Просто и честно, но не учитывает загруженность реплики.",
-      "leastConnUse": "Запросы различаются по длительности.",
-      "leastConnTradeoff": "Выравнивает нагрузку, чуть больше учёта на каждый запрос.",
-      "ipHashUse": "Клиенты должны оставаться на месте без cookie.",
-      "ipHashTradeoff": "Клиенты за одним прокси или CDN все попадают на одну реплику.",
-      "clientIpHashUse": "Нужна привязка по IP за CDN или прокси.",
-      "clientIpHashTradeoff": "Требует APP_INGRESS_TRUSTED_PROXIES, иначе работает как хеш IP.",
-      "uriHashUse": "Реплики держат кеши по путям.",
-      "uriHashTradeoff": "Популярные пути могут перегрузить одну реплику.",
-      "cookieUse": "Сессии живут в памяти реплики.",
-      "cookieTradeoff": "Привязывает браузер к одной реплике, возможна неравномерная нагрузка.",
-      "weightedUse": "Канареечные выкладки или реплики разного размера.",
-      "weightedTradeoff": "Веса вы поддерживаете вручную.",
+      "label": "Balancing algorithm",
+      "about": "About {{name}}",
+      "roundRobinUse": "Requests cost about the same.",
+      "roundRobinTradeoff": "Simple and fair, but ignores how busy a replica is.",
+      "leastConnUse": "Requests vary in duration.",
+      "leastConnTradeoff": "Evens out load, slightly more bookkeeping per request.",
+      "ipHashUse": "You need clients to stay put without cookies.",
+      "ipHashTradeoff": "Clients behind one proxy or CDN all land on one replica.",
+      "clientIpHashUse": "You want IP stickiness behind a CDN or proxy.",
+      "clientIpHashTradeoff": "Needs APP_INGRESS_TRUSTED_PROXIES, else it matches IP hash.",
+      "uriHashUse": "Replicas keep per-path caches.",
+      "uriHashTradeoff": "Hot paths can overload one replica.",
+      "cookieUse": "Sessions live in replica memory.",
+      "cookieTradeoff": "Pins a browser to one replica, so uneven load is possible.",
+      "weightedUse": "Canaries or replicas of different sizes.",
+      "weightedTradeoff": "You maintain the weights by hand.",
       "round_robin": {
         "label": "Round robin",
-        "description": "Каждый запрос идёт на следующую реплику по очереди."
+        "description": "Each request goes to the next replica in turn."
       },
       "least_conn": {
-        "label": "Наименьшее число соединений",
-        "description": "Отправлять на реплику с наименьшим числом активных запросов."
+        "label": "Least connections",
+        "description": "Send to the replica with the fewest active requests."
       },
       "ip_hash": {
-        "label": "Хеш IP",
-        "description": "Один и тот же адрес клиента всегда попадает на одну и ту же реплику."
+        "label": "IP hash",
+        "description": "The same client address always reaches the same replica."
       },
       "client_ip_hash": {
-        "label": "Хеш IP клиента",
-        "description": "Хеширует IP клиента после обработки доверенных прокси, поэтому клиенты за CDN распределяются по репликам."
+        "label": "Client IP hash",
+        "description": "Hashes the client IP after trusted-proxy handling, so clients behind a CDN spread across replicas."
       },
       "uri_hash": {
-        "label": "Хеш URI",
-        "description": "Один и тот же путь всегда попадает на одну и ту же реплику (удобно для кеша)."
+        "label": "URI hash",
+        "description": "The same path always reaches the same replica (cache friendly)."
       },
       "cookie": {
-        "label": "Липкая cookie",
-        "description": "Cookie привязывает сессию браузера к одной реплике."
+        "label": "Sticky cookie",
+        "description": "A cookie pins a browser session to one replica."
       },
       "weighted": {
-        "label": "С весами",
-        "description": "Задайте каждой реплике долю трафика, удобно для канареечных выкладок."
+        "label": "Weighted",
+        "description": "Give each replica a share of traffic, useful for canaries."
       }
     },
     "bar": {
-      "region": "Несохранённые изменения",
-      "risky": "Рискованное изменение",
-      "cancel": "Отмена",
-      "revert": "Откатить",
-      "saving": "Сохранение",
-      "create": "Создать",
-      "save": "Сохранить",
-      "confirmTitle": "Сохранить рискованные изменения?",
-      "confirmHint": "Они сразу вступят в силу для живого трафика.",
-      "keepEditing": "Продолжить редактирование",
-      "saveAnyway": "Всё равно сохранить"
+      "region": "Unsaved changes",
+      "risky": "Risky change",
+      "cancel": "Cancel",
+      "revert": "Revert",
+      "saving": "Saving",
+      "create": "Create",
+      "save": "Save",
+      "confirmTitle": "Save risky changes?",
+      "confirmHint": "These take effect on live traffic right away.",
+      "keepEditing": "Keep editing",
+      "saveAnyway": "Save anyway"
     },
     "configure": {
-      "section": "Настройка",
-      "toggle": "Настроить",
-      "traffic": "Трафик",
-      "health": "Работоспособность",
-      "resilience": "Устойчивость",
-      "cookieName": "Имя cookie",
-      "cookieNameInfo": "Cookie, которая привязывает браузер к одной реплике.",
-      "presets": "Пресеты",
-      "about": "О {{name}}"
+      "section": "Configure",
+      "toggle": "Configure",
+      "traffic": "Traffic",
+      "health": "Health",
+      "resilience": "Resilience",
+      "cookieName": "Cookie name",
+      "cookieNameInfo": "The cookie that pins a browser to one replica.",
+      "presets": "Presets",
+      "about": "About {{name}}"
     },
     "health": {
-      "active": "Активные проверки",
-      "activeInfo": "Опрашивать каждую реплику с интервалом и прекращать слать трафик на ту, что не проходит проверку.",
-      "path": "Путь",
-      "pathInfo": "URL, который опрашивается на каждой реплике. Он должен отвечать быстро и зависеть только от самого приложения.",
-      "status": "Ожидаемый статус",
-      "statusInfo": "HTTP-статус, который считается успехом. Пусто: принимается любой 2xx или 3xx.",
-      "statusPlaceholder": "2xx или 3xx",
-      "interval": "Интервал",
-      "intervalInfo": "Как часто опрашивается каждая реплика.",
-      "timeout": "Таймаут",
-      "timeoutInfo": "Сколько ждать ответа. Должен быть короче интервала.",
-      "fails": "Сбоев для пометки как недоступной",
-      "failsInfo": "Подряд неудачных опросов, после которых реплика выходит из пула.",
-      "passes": "Успехов для восстановления",
-      "passesInfo": "Подряд успешных опросов, после которых реплика возвращается в пул.",
-      "passive": "Пассивные проверки",
-      "passiveInfo": "Следить за реальными запросами. Реплика, которая постоянно их проваливает, на время пропускается, быстрее, чем ожидание следующего опроса.",
-      "maxFails": "Сбоев до пропуска",
-      "maxFailsInfo": "Неудачных запросов в окне, которые вызывают пропуск.",
-      "skipFor": "Пропускать на",
-      "skipForInfo": "Как долго пропускается сбойная реплика, а также окно, в котором считаются сбои."
+      "active": "Active checks",
+      "activeInfo": "Probe every replica on an interval and stop sending traffic to one that fails.",
+      "path": "Path",
+      "pathInfo": "The URL probed on each replica. It should return quickly and only depend on the app itself.",
+      "status": "Expected status",
+      "statusInfo": "The HTTP status that counts as a pass. Blank accepts any 2xx or 3xx.",
+      "statusPlaceholder": "2xx or 3xx",
+      "interval": "Interval",
+      "intervalInfo": "How often each replica is probed.",
+      "timeout": "Timeout",
+      "timeoutInfo": "How long to wait for a reply. Must be shorter than the interval.",
+      "fails": "Failures to mark down",
+      "failsInfo": "Consecutive failed probes before a replica leaves the pool.",
+      "passes": "Passes to recover",
+      "passesInfo": "Consecutive passing probes before a replica rejoins the pool.",
+      "passive": "Passive checks",
+      "passiveInfo": "Watch real requests. A replica that keeps failing them is skipped for a while, faster than waiting for the next probe.",
+      "maxFails": "Failures before skipping",
+      "maxFailsInfo": "Failed requests within the window that trigger a skip.",
+      "skipFor": "Skip for",
+      "skipForInfo": "How long a failing replica is skipped, and the window failures are counted in."
     },
     "resilience": {
-      "retries": "Повторы",
-      "retriesInfo": "Повторять неудачный запрос на другой реплике, прежде чем сдаться. Выключите для потоков, которые нельзя воспроизвести заново.",
-      "retryCountInfo": "Дополнительных попыток после первой. От 0 до 10.",
-      "giveUp": "Сдаться через",
-      "giveUpInfo": "Общее время, потраченное на повторы одного запроса.",
-      "requestTimeout": "Таймаут запроса",
-      "requestTimeoutInfo": "Сколько ждать, пока реплика начнёт отвечать, прежде чем считать запрос неудачным.",
-      "drain": "Дренаж при деплое",
-      "drainInfo": "Сколько времени открытые соединения могут завершаться, когда реплика заменяется во время деплоя.",
-      "rate": "Лимит частоты",
-      "rateInfo": "Ограничить запросы на адрес клиента. Клиенты сверх лимита получают ответ 429.",
-      "rps": "Запросов в секунду",
-      "rpsInfo": "Устойчивая частота, разрешённая для каждого адреса клиента.",
-      "burst": "Всплеск",
-      "burstInfo": "Дополнительные запросы, разрешённые при коротком скачке.",
-      "tls": "TLS к апстримам",
-      "tlsInfo": "Использовать HTTPS к репликам вместо обычного HTTP.",
-      "serverName": "Имя сервера",
-      "serverNameInfo": "Имя, которому должен соответствовать сертификат реплик.",
-      "skipVerify": "Пропустить проверку",
-      "skipVerifyInfo": "Принимать любой сертификат. Только для тестов: это убирает защиту от подмены.",
-      "notVerified": "Сертификаты не проверяются",
-      "verified": "Проверено"
+      "retries": "Retries",
+      "retriesInfo": "Retry a failed request on another replica before giving up. Turn off for streams that cannot be replayed.",
+      "retryCountInfo": "Extra attempts after the first. 0 to 10.",
+      "giveUp": "Give up after",
+      "giveUpInfo": "Total time spent retrying one request.",
+      "requestTimeout": "Request timeout",
+      "requestTimeoutInfo": "How long to wait for a replica to start answering before failing the request.",
+      "drain": "Drain on deploy",
+      "drainInfo": "How long open connections may finish when a replica is replaced during a deploy.",
+      "rate": "Rate limit",
+      "rateInfo": "Cap requests per client address. Clients above the limit get a 429 response.",
+      "rps": "Requests per second",
+      "rpsInfo": "Sustained rate allowed for each client address.",
+      "burst": "Burst",
+      "burstInfo": "Extra requests allowed in a short spike.",
+      "tls": "TLS to upstreams",
+      "tlsInfo": "Speak HTTPS to the replicas instead of plain HTTP.",
+      "serverName": "Server name",
+      "serverNameInfo": "Name the replicas certificate must match.",
+      "skipVerify": "Skip verification",
+      "skipVerifyInfo": "Accept any certificate. Only for testing: it removes protection against impersonation.",
+      "notVerified": "Certificates not verified",
+      "verified": "Verified"
     },
     "weights": {
-      "split": "Разделение трафика: {{parts}}",
-      "part": "реплика {{index}} {{share}}%",
-      "title": "Разделение трафика",
-      "about": "О весах",
-      "aboutBody": "Веса следуют индексу реплики. Реплика с весом 3 получает втрое больше трафика, чем с весом 1.",
-      "replica": "Реплика {{index}}",
-      "weightFor": "Вес реплики {{index}}",
-      "slowStart": "Плавный старт",
-      "slowStartInfo": "Новая реплика наращивает нагрузку от нуля до своего веса за это время, а не берёт всю долю сразу.",
-      "ramp": "Новые реплики набирают нагрузку за {{duration}}"
+      "split": "Traffic split: {{parts}}",
+      "part": "replica {{index}} {{share}}%",
+      "title": "Traffic split",
+      "about": "About weights",
+      "aboutBody": "Weights follow replica index. A replica with weight 3 gets three times the traffic of one with weight 1.",
+      "replica": "Replica {{index}}",
+      "weightFor": "Weight for replica {{index}}",
+      "slowStart": "Slow start",
+      "slowStartInfo": "A new replica ramps from zero up to its weight over this time instead of taking its full share at once.",
+      "ramp": "New replicas ramp up over {{duration}}"
     },
     "topology": {
-      "traffic": "Трафик",
-      "howToRead": "Как читать схему",
-      "howToReadBody": "Плотность линий показывает долю открытых соединений каждой реплики. Более быстрое движение означает меньшую задержку. Формы и подписи показывают состояние: круг с галочкой исправна, треугольник сливается, квадрат недоступна.",
-      "motionOff": "Анимация выключена",
-      "pause": "Пауза",
-      "play": "Воспроизвести",
-      "diagram": "Трафик от клиентов через прокси к апстримам: {{total}}, исправны: {{healthy}}",
-      "node": "{{name}}: {{label}}, {{reason}}. Открыть подробности",
-      "replica": "Реплика {{replica}}",
-      "more": "+{{count}} ещё в таблице ниже",
-      "clients": "Клиенты",
-      "proxy": "Прокси",
-      "noUpstreams": "Апстримов пока нет",
-      "noUpstreamsHint": "Они появятся по мере запуска реплик.",
-      "allDown": "Ни одна реплика не проходит проверки. Запросы могут завершаться ошибкой, пока реплика не восстановится.",
-      "caption": "Статус апстримов",
-      "upstream": "Апстрим",
-      "state": "Состояние",
-      "reason": "Причина",
-      "share": "Доля",
-      "connections": "Соединения"
+      "traffic": "Traffic",
+      "howToRead": "How to read the diagram",
+      "howToReadBody": "Line density shows each replica's share of open connections. Faster motion means lower latency. Shapes and labels show health: check circle is healthy, triangle is draining, square is down.",
+      "motionOff": "Motion off",
+      "pause": "Pause",
+      "play": "Play",
+      "diagram": "Traffic from clients through the proxy to {{total}} upstreams, {{healthy}} healthy",
+      "node": "{{name}}: {{label}}, {{reason}}. Open details",
+      "replica": "Replica {{replica}}",
+      "more": "+{{count}} more in the table below",
+      "clients": "Clients",
+      "proxy": "Proxy",
+      "noUpstreams": "No upstreams yet",
+      "noUpstreamsHint": "They appear as replicas start.",
+      "allDown": "Nothing is passing checks. Requests may fail until a replica recovers.",
+      "caption": "Upstream status",
+      "upstream": "Upstream",
+      "state": "State",
+      "reason": "Reason",
+      "share": "Share",
+      "connections": "Connections"
     },
     "overview": {
-      "noMatch": "Нет балансировщиков нагрузки под этот фильтр",
-      "noMatchHint": "Очистите поиск или выберите другое состояние.",
-      "configure": "Настроить балансировщик нагрузки",
-      "search": "Поиск по имени приложения",
-      "searchLabel": "Поиск балансировщиков нагрузки",
-      "state": "Состояние",
-      "all": "Все",
-      "showing": "Показано {{shown}} из {{total}} (лимит {{limit}})",
-      "listLabel": "Балансировщики нагрузки",
-      "app": "Приложение",
-      "algorithm": "Алгоритм",
-      "upstreams": "Апстримы",
-      "lastCheck": "Последняя проверка",
-      "notYet": "Ещё нет",
-      "secondsAgo": "{{count}} с назад",
-      "minutesAgo": "{{count}} мин назад",
-      "hoursAgo": "{{count}} ч назад",
-      "noneObserved": "Не наблюдалось",
-      "healthyOf": "Исправны {{healthy}} из {{total}}",
-      "stateBalancing": "Балансируется",
-      "stateDegraded": "Деградация",
-      "stateNone": "Нет апстримов",
-      "checksOff": "Проверки состояния выключены"
+      "noMatch": "No load balancers match this filter",
+      "noMatchHint": "Clear the search or pick another state.",
+      "configure": "Configure a load balancer",
+      "search": "Search by app name",
+      "searchLabel": "Search load balancers",
+      "state": "State",
+      "all": "All",
+      "showing": "Showing {{shown}} of {{total}} (limit {{limit}})",
+      "listLabel": "Load balancers",
+      "app": "App",
+      "algorithm": "Algorithm",
+      "upstreams": "Upstreams",
+      "lastCheck": "Last check",
+      "notYet": "Not yet",
+      "secondsAgo": "{{count}}s ago",
+      "minutesAgo": "{{count}}m ago",
+      "hoursAgo": "{{count}}h ago",
+      "noneObserved": "None observed",
+      "healthyOf": "{{healthy}} of {{total}} healthy",
+      "stateBalancing": "Balancing",
+      "stateDegraded": "Degraded",
+      "stateNone": "No upstreams",
+      "checksOff": "Health checks off"
     },
     "picker": {
-      "title": "Настроить балансировщик нагрузки",
-      "description": "Выберите приложение, реплики которого нужно балансировать.",
-      "noApps": "У вас пока нет приложений",
-      "noAppsHint": "Балансировщик нагрузки распределяет трафик между репликами приложения, поэтому сначала создайте приложение.",
-      "createApp": "Создать приложение",
-      "search": "Поиск приложений",
-      "noMatch": "Нет приложений под этот поиск",
-      "noMatchHint": "Попробуйте более короткое или другое имя.",
-      "truncated": "Показаны первые совпадений: {{count}}. Уточните поиск, чтобы сузить результат."
+      "title": "Configure a load balancer",
+      "description": "Choose the app whose replicas you want to balance.",
+      "noApps": "You have no apps yet",
+      "noAppsHint": "A load balancer spreads traffic across an app's replicas, so create an app first.",
+      "createApp": "Create an app",
+      "search": "Search apps",
+      "noMatch": "No app matches that search",
+      "noMatchHint": "Try a shorter or different name.",
+      "truncated": "Showing the first {{count}} matches. Refine the search to narrow it down."
     },
     "preset": {
       "balanced": {
-        "name": "Сбалансированное веб-приложение",
-        "useWhen": "Обычное веб-приложение или API без состояния."
+        "name": "Balanced web app",
+        "useWhen": "A typical stateless web app or API."
       },
       "sticky": {
-        "name": "Липкие сессии",
-        "useWhen": "Сессии живут в памяти каждой реплики."
+        "name": "Sticky sessions",
+        "useWhen": "Sessions live in memory on each replica."
       },
       "websockets": {
-        "name": "WebSocket и долгие соединения",
-        "useWhen": "Потоки, сокеты или long polling.",
-        "note": "Повторы выключены, потому что обновлённые соединения нельзя воспроизвести заново."
+        "name": "WebSockets and long-lived",
+        "useWhen": "Streams, sockets or long polling.",
+        "note": "Retries are off because upgraded connections cannot be replayed."
       },
       "cache": {
-        "name": "Удобно для кеша",
-        "useWhen": "Каждая реплика держит прогретый кеш по путям."
+        "name": "Cache friendly",
+        "useWhen": "Each replica keeps a warm cache per path."
       },
       "canary": {
-        "name": "Канарейка 90/10",
-        "useWhen": "Проверить новый релиз на части трафика.",
-        "note": "Веса следуют индексу реплики: при 2 репликах разделение 90/10."
+        "name": "Canary 90/10",
+        "useWhen": "Try a new release on a slice of traffic.",
+        "note": "Weights follow replica index: with 2 replicas the split is 90/10."
       },
       "bluegreen": {
-        "name": "Переключение blue-green",
-        "useWhen": "Сменить релизы быстрой и чистой передачей."
+        "name": "Blue-green cutover",
+        "useWhen": "Swap releases with a fast, clean handover."
       },
       "apiguard": {
-        "name": "Защита публичного API",
-        "useWhen": "API, открытый в интернет."
+        "name": "Public API guard",
+        "useWhen": "An API exposed to the internet."
       }
     },
     "admin": {
-      "unsupported": "Нужна более новая панель управления",
+      "unsupported": "Needs a newer control plane",
       "active": {
-        "label": "Включить",
-        "meaning": "Возвращается в ротацию и получает новые запросы."
+        "label": "Enable",
+        "meaning": "Back in rotation and receiving new requests."
       },
       "draining": {
-        "label": "Слить",
-        "meaning": "Завершить открытые запросы, новые не отправлять."
+        "label": "Drain",
+        "meaning": "Finish open requests, send no new ones."
       },
       "disabled": {
-        "label": "Выключить",
-        "meaning": "Вне ротации, пока вы снова не включите."
+        "label": "Disable",
+        "meaning": "Out of rotation until you enable it again."
       }
     },
     "change": {
       "value": {
-        "off": "выкл",
-        "unset": "не задано",
-        "na": "н/д",
-        "even": "поровну",
-        "noVerify": "без проверки",
-        "passive": "сбоев {{fails}}, пропуск {{skip}}",
-        "retries": "{{count}} за {{within}}",
-        "rate": "{{rps}}/с, всплеск {{burst}}"
+        "off": "off",
+        "unset": "unset",
+        "na": "n/a",
+        "even": "even",
+        "noVerify": "no verification",
+        "passive": "{{fails}} fails, skip {{skip}}",
+        "retries": "{{count}} within {{within}}",
+        "rate": "{{rps}}/s, burst {{burst}}"
       },
       "risk": {
-        "algorithm": "Клиенты могут перейти на другую реплику и потерять сессии в памяти.",
-        "active": "Сбойные реплики продолжат получать трафик.",
-        "rate": "Клиенты сверх лимита получат ответы 429.",
-        "tls": "Сертификаты реплик проверяться не будут."
+        "algorithm": "Clients may move to a different replica and lose in-memory sessions.",
+        "active": "Failed replicas will keep receiving traffic.",
+        "rate": "Clients above the limit get 429 responses.",
+        "tls": "Certificates of replicas will not be verified."
       },
       "label": {
-        "algorithm": "Алгоритм",
+        "algorithm": "Algorithm",
         "cookie": "Cookie",
-        "weights": "Разделение трафика",
-        "active": "Проверка работоспособности",
-        "interval": "Интервал проверки",
-        "timeout": "Таймаут проверки",
-        "passes": "Успехов для восстановления",
-        "fails": "Сбоев для пометки как недоступной",
-        "status": "Ожидаемый статус",
-        "passive": "Пассивные проверки",
-        "retries": "Повторы",
-        "slow": "Плавный старт",
-        "drain": "Дренаж",
-        "reqTimeout": "Таймаут запроса",
-        "rate": "Лимит частоты",
-        "tls": "TLS апстрима"
+        "weights": "Traffic split",
+        "active": "Health check",
+        "interval": "Check interval",
+        "timeout": "Check timeout",
+        "passes": "Passes to recover",
+        "fails": "Failures to mark down",
+        "status": "Expected status",
+        "passive": "Passive checks",
+        "retries": "Retries",
+        "slow": "Slow start",
+        "drain": "Drain",
+        "reqTimeout": "Request timeout",
+        "rate": "Rate limit",
+        "tls": "Upstream TLS"
       }
     },
     "effect": {
-      "none": "Изменений нет.",
-      "split": "Новые запросы делятся {{split}}.",
-      "follow": "Новые запросы следуют алгоритму {{algo}}.",
-      "drain": "Деплои сохраняют открытые потоки на {{drain}}.",
-      "default": "Применяется к новым запросам, открытые соединения не обрываются."
+      "none": "No changes.",
+      "split": "New requests split {{split}}.",
+      "follow": "New requests follow {{algo}}.",
+      "drain": "Deploys keep open streams for {{drain}}.",
+      "default": "Applies to new requests; open connections are not cut."
     },
     "suggest": {
       "noHealth": {
-        "title": "Нет проверки работоспособности",
-        "detail": "Сбойная реплика продолжает получать трафик.",
-        "action": "Добавить проверку /healthz"
+        "title": "No health check",
+        "detail": "A failed replica keeps receiving traffic.",
+        "action": "Add /healthz check"
       },
       "single": {
-        "title": "Одна реплика, балансировать нечего",
-        "detail": "Запустите две реплики для отказоустойчивости.",
-        "action": "Задать число реплик"
+        "title": "One replica, nothing to balance",
+        "detail": "Run two replicas for failover.",
+        "action": "Set replicas"
       },
       "flapping": {
-        "title": "Апстрим нестабилен",
-        "detail": "3 или больше смен состояния за 10 минут.",
-        "action": "Требовать 3 сбоя"
+        "title": "An upstream is flapping",
+        "detail": "3 or more state changes in 10 minutes.",
+        "action": "Require 3 failures"
       },
       "ipHash": {
-        "title": "Хеш IP за прокси",
-        "detail": "Клиенты за CDN или общим прокси попадают на одну реплику.",
-        "action": "Использовать липкую cookie"
+        "title": "IP hash behind a proxy",
+        "detail": "Clients behind a CDN or shared proxy land on one replica.",
+        "action": "Use sticky cookie"
       },
       "weights": {
-        "title": "Веса игнорируются",
-        "detail": "Их использует только алгоритм с весами.",
-        "action": "Использовать веса"
+        "title": "Weights are ignored",
+        "detail": "Only the weighted algorithm uses them.",
+        "action": "Use weighted"
       },
       "passive": {
-        "title": "Пассивные проверки выключены",
-        "detail": "Сбои реальных запросов могли бы исключать реплику раньше.",
-        "action": "Включить"
+        "title": "Passive checks are off",
+        "detail": "Real request failures could eject a replica sooner.",
+        "action": "Enable"
       },
       "slowStart": {
-        "title": "Нет плавного старта",
-        "detail": "Новая реплика сразу получает всю свою долю.",
-        "action": "Наращивать за 30 с"
+        "title": "No slow start",
+        "detail": "A new replica gets its full share at once.",
+        "action": "Ramp over 30s"
       },
       "drain": {
-        "title": "Деплои обрывают открытые потоки",
-        "detail": "Время дренажа не задано.",
-        "action": "Дренаж 15 с"
+        "title": "Deploys cut open streams",
+        "detail": "No drain time is set.",
+        "action": "Drain for 15s"
       },
       "timeout": {
-        "title": "Таймаут проверки слишком мал",
-        "detail": "Проверки занимают {{ms}} мс на p95, таймаут {{timeout}}.",
-        "action": "Поднять до {{next}} с"
+        "title": "Health timeout is tight",
+        "detail": "Checks take {{ms}}ms at p95, timeout is {{timeout}}.",
+        "action": "Raise to {{next}}s"
       }
     },
     "import": {
-      "open": "Импорт",
-      "title": "Импорт из app.yaml",
-      "description": "Вставьте app.yaml. Блок loadbalancer заменит конфигурацию этого приложения.",
+      "open": "Import",
+      "title": "Import from app.yaml",
+      "description": "Paste an app.yaml. Its loadbalancer block replaces the config of this app.",
       "yaml": "app.yaml",
-      "service": "Имя сервиса в файле (по умолчанию {{app}})",
-      "submit": "Импортировать",
-      "submitting": "Импорт...",
-      "cancel": "Отмена",
-      "done": "Балансировщик импортирован"
+      "service": "Service name in the file (default {{app}})",
+      "submit": "Import",
+      "submitting": "Importing...",
+      "cancel": "Cancel",
+      "done": "Load balancer imported"
     },
     "state": {
-      "noUpstreams": "Нет апстримов",
-      "balancing": "Балансировка",
-      "down": "Не работает",
-      "degraded": "Работает частично",
-      "disabled": "Отключён",
-      "draining": "Выводится",
-      "unknown": "Неизвестно",
-      "healthy": "Исправно",
-      "disabledByOperator": "отключён оператором",
-      "drainingNoConnections": "выводится, новых соединений нет",
-      "failingChecks": "Проверки состояния не проходят",
-      "notChecked": "Ещё не проверялось",
-      "passingChecks": "Проверки состояния проходят"
+      "noUpstreams": "No upstreams",
+      "balancing": "Balancing",
+      "down": "Down",
+      "degraded": "Degraded",
+      "disabled": "Disabled",
+      "draining": "Draining",
+      "unknown": "Unknown",
+      "healthy": "Healthy",
+      "disabledByOperator": "disabled by operator",
+      "drainingNoConnections": "draining, no new connections",
+      "failingChecks": "Failing health checks",
+      "notChecked": "Not checked yet",
+      "passingChecks": "Passing health checks"
     }
   },
   "guided": {
     "databases": {
-      "title": "Баз данных пока нет",
-      "body": "Создайте управляемую базу данных Postgres, MySQL, Redis или MongoDB на одном из ваших узлов, а резервные копии и учётные данные мы возьмём на себя.",
-      "action": "Создать базу данных"
+      "title": "No databases yet",
+      "body": "Create a managed Postgres, MySQL, Redis or MongoDB database on one of your nodes, with backups and credentials handled for you.",
+      "action": "Create a database"
     },
     "builds": {
-      "title": "Сборок пока нет",
-      "body": "Сборки появятся здесь, когда приложение будет развёрнуто из репозитория Git или Dockerfile. Разверните приложение, чтобы запустить первую.",
-      "action": "Развернуть приложение"
+      "title": "No builds yet",
+      "body": "Builds appear here when an app deploys from a Git repo or a Dockerfile. Deploy an app to start the first one.",
+      "action": "Deploy an app"
     },
     "backups": {
-      "title": "Пока ничего не сохранено в резервных копиях",
-      "body": "Добавьте базу данных или том в расписание резервного копирования либо подключите цель резервного копирования, и их копии появятся здесь.",
-      "action": "Управлять целями резервного копирования"
+      "title": "Nothing is backed up yet",
+      "body": "Add a database or volume to a backup schedule, or connect a backup target, and its copies show up here.",
+      "action": "Manage backup targets"
     },
     "firewall": {
-      "title": "Правил файервола пока нет",
-      "body": "Открыты только порты, которые публикуют ваши приложения. Добавьте правило, чтобы разрешить или запретить порт для диапазона источников.",
-      "action": "Добавить правило"
+      "title": "No firewall rules yet",
+      "body": "Only the ports your apps publish are open. Add a rule to allow or deny a port from a source range.",
+      "action": "Add a rule"
     },
     "alerts": {
-      "title": "Оповещений пока нет",
-      "body": "Оповещения относятся к приложению. Выберите приложение и добавьте правило для циклов падения, работоспособности домена или истечения сертификата.",
-      "action": "Выбрать приложение"
+      "title": "No alerts yet",
+      "body": "Alerts belong to an app. Pick an app and add a rule for crash loops, domain health or certificate expiry.",
+      "action": "Choose an app"
     },
     "certificates": {
-      "title": "Сертификатов пока нет",
-      "body": "Сертификаты выпускаются автоматически, когда вы добавляете домен к приложению.",
-      "action": "Добавить домен"
+      "title": "No certificates yet",
+      "body": "Certificates are issued automatically when you add a domain to an app.",
+      "action": "Add a domain"
     },
     "storage": {
-      "title": "Пока ничего не сохранено",
-      "body": "Образы, тома и кеши появятся здесь, когда приложение будет развернуто на этом узле.",
-      "action": "Развернуть приложение"
+      "title": "Nothing stored yet",
+      "body": "Images, volumes and caches show up here once an app deploys on this node.",
+      "action": "Deploy an app"
     }
   }
 }

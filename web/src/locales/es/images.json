@@ -1,70 +1,70 @@
 {
   "dockerDegraded": {
-    "message": "Docker no responde. Los despliegues y los contenedores están en pausa.",
-    "recheck": "Volver a comprobar",
-    "rechecking": "Comprobando...",
-    "details": "Salud de Docker",
-    "dismiss": "Descartar hasta que Docker se recupere",
+    "message": "Docker is not responding. Deploys and containers are paused.",
+    "recheck": "Re-check now",
+    "rechecking": "Checking...",
+    "details": "Docker health",
+    "dismiss": "Dismiss until Docker recovers",
     "guide": "Troubleshooting guide"
   },
   "dockerHealth": {
-    "title": "Motor de Docker",
-    "recheck": "Volver a comprobar",
-    "freeSpace": "Liberar espacio",
-    "summary": "Docker {{version}} en {{platform}}. Se pueden recuperar {{reclaimable}} de {{total}}.",
+    "title": "Docker engine",
+    "recheck": "Re-check",
+    "freeSpace": "Free space",
+    "summary": "Docker {{version}} on {{platform}}. {{reclaimable}} of {{total}} can be reclaimed.",
     "status": {
       "ok": "OK",
-      "warn": "Requiere atención",
-      "fail": "Fallando",
-      "unknown": "Desconocido"
+      "warn": "Needs attention",
+      "fail": "Failing",
+      "unknown": "Unknown"
     }
   },
   "policy": {
-    "title": "Política de firmas",
-    "validate": "Validar",
-    "validating": "Validando...",
-    "refLabel": "Referencia de imagen a probar",
-    "refPlaceholder": "Opcional: repo@sha256:... para verificar una imagen",
-    "error": "No se pudo validar la política de firmas.",
-    "valid": "La política de firmas funciona.",
-    "invalid": "La política de firmas requiere atención.",
-    "fingerprint": "Clave {{value}}.",
+    "title": "Signature policy",
+    "validate": "Validate",
+    "validating": "Validating...",
+    "refLabel": "Image reference to test",
+    "refPlaceholder": "Optional: repo@sha256:... to verify one image",
+    "error": "Could not validate the signature policy.",
+    "valid": "The signature policy is working.",
+    "invalid": "The signature policy needs attention.",
+    "fingerprint": "Key {{value}}.",
     "sample": {
-      "verified": "La imagen de muestra está firmada con tu clave.",
-      "unsigned": "La imagen de muestra no tiene firma.",
-      "failed": "La imagen de muestra no superó la verificación.",
-      "not_configured": "No hay ninguna clave pública configurada.",
-      "no_registry_digest": "La muestra no tiene digest de registro que verificar."
+      "verified": "The sample image is signed by your key.",
+      "unsigned": "The sample image has no signature.",
+      "failed": "The sample image failed verification.",
+      "not_configured": "No public key is configured.",
+      "no_registry_digest": "The sample has no registry digest to verify."
     },
     "issues": {
-      "key_unreadable": "No se pudo leer el archivo de clave pública, así que las comprobaciones de firma están desactivadas. Corrige la ruta de la clave y reinicia.",
-      "enforce_without_key": "Se solicitó imponer firmas pero no hay una clave utilizable, así que no se impone nada. Define un archivo de clave pública válido.",
-      "key_without_enforcement": "Hay una clave cargada pero la imposición está desactivada, así que todavía se pueden promover imágenes sin firmar.",
-      "sample_failed": "La imagen de muestra no se verificó con tu clave."
+      "key_unreadable": "The public key file could not be read, so signature checks are off. Fix the key path and restart.",
+      "enforce_without_key": "Enforcement is requested but there is no usable key, so nothing is enforced. Set a valid public key file.",
+      "key_without_enforcement": "A key is loaded but enforcement is off, so unsigned images can still be promoted.",
+      "sample_failed": "The sample image did not verify against your key."
     }
   },
   "signatures": {
-    "enforce": "Las promociones requieren una firma de imagen válida.",
-    "off": "Las comprobaciones de firma se ejecutan bajo demanda."
+    "enforce": "Promotions require a valid image signature.",
+    "off": "Signature checks run on request."
   },
   "retention": {
-    "title": "Retención de imágenes",
-    "description": "Cuántas imágenes de despliegues recientes conserva esta app para revertir. La limpieza elimina las anteriores en su próxima ejecución.",
-    "keepLabel": "Imágenes a conservar",
-    "hint": "0 sigue el ajuste global; si no, {{min}} o más.",
-    "preview": "Ver qué se elimina",
-    "save": "Guardar",
-    "saved": "Retención de imágenes guardada",
-    "saveFailed": "No se pudo guardar la retención de imágenes",
-    "protected": "Esta app está en el entorno protegido {{env}}, así que conserva al menos {{global}} imágenes.",
-    "wouldRemove_one": "La próxima limpieza eliminaría {{count}} imagen y liberaría {{size}}.",
-    "wouldRemove_other": "La próxima limpieza eliminaría {{count}} imágenes y liberaría {{size}}.",
-    "alwaysKept": "Siempre se conservan la imagen en ejecución, los puntos de reversión, la versión correcta anterior, las imágenes compartidas con otras apps y las que necesita un despliegue en cola o retenido.",
+    "title": "Image retention",
+    "description": "How many recent deploy images this app keeps for rollback. The cleanup removes older ones on its next run.",
+    "keepLabel": "Images to keep",
+    "hint": "0 follows the global setting, otherwise {{min}} or more.",
+    "preview": "Preview removals",
+    "save": "Save",
+    "saved": "Image retention saved",
+    "saveFailed": "Could not save image retention",
+    "protected": "This app is in the protected environment {{env}}, so it keeps at least {{global}} images.",
+    "alwaysKept": "The running image, rollback pins, the previous successful release, images shared with other apps and images a queued or held deploy needs are always kept.",
     "source": {
-      "app": "Conserva las {{count}} imágenes de despliegue más recientes (ajuste de esta app).",
-      "app_default": "Conserva las {{count}} imágenes de despliegue más recientes (valor por defecto de las apps).",
-      "global": "Conserva las {{count}} imágenes de despliegue más recientes (ajuste global, {{global}})."
-    }
+      "app": "Keeps the newest {{count}} deploy images (set on this app).",
+      "app_default": "Keeps the newest {{count}} deploy images (the default for apps).",
+      "global": "Keeps the newest {{count}} deploy images (the global setting, {{global}})."
+    },
+    "wouldRemove_one": "The next cleanup would remove {{count}} image, freeing {{size}}.",
+    "wouldRemove_other": "The next cleanup would remove {{count}} images, freeing {{size}}."
   },
   "dockerProblem": {
     "meaning": "Deploys and containers are paused until Docker answers again.",
@@ -86,18 +86,18 @@
     "collapse": "Hide details"
   },
   "lost": {
-    "title": "Imágenes perdidas",
-    "checkNow": "Comprobar ahora",
-    "checking": "Comprobando...",
-    "loadError": "No se pudo cargar la comprobación de imágenes.",
-    "retry": "Reintentar",
-    "summary_one": "{{count}} imagen ya no está en el servidor. Abre la app para reconstruirla o revertirla.",
-    "summary_other": "{{count}} imágenes ya no están en el servidor. Abre cada app para reconstruirla o revertirla.",
-    "none": "No falta ninguna imagen.",
-    "neverChecked": "Las imágenes aún no se han comprobado.",
-    "since": "Falta desde {{when}}",
-    "open": "Reconstruir o revertir",
-    "openFor": "Abrir los despliegues de {{app}}",
-    "more": "Mostrar {{count}} más"
+    "title": "Lost images",
+    "checkNow": "Check now",
+    "checking": "Checking...",
+    "loadError": "Could not load the image check.",
+    "retry": "Retry",
+    "none": "No images are missing.",
+    "neverChecked": "Images have not been checked yet.",
+    "since": "Missing since {{when}}",
+    "open": "Rebuild or roll back",
+    "openFor": "Open the deploys of {{app}}",
+    "more": "Show {{count}} more",
+    "summary_one": "{{count}} image is no longer on the server. Open the app to rebuild or roll back.",
+    "summary_other": "{{count}} images are no longer on the server. Open each app to rebuild or roll back."
   }
 }

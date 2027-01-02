@@ -1,30 +1,30 @@
 {
-  "title": "Ensayo de actualización",
-  "description": "Restaura la última copia de seguridad en una copia temporal, actualiza esa copia y después la elimina. Esta base de datos no se toca.",
-  "versionLabel": "Versión de destino",
-  "start": "Iniciar ensayo",
-  "starting": "Iniciando...",
-  "cancel": "Cancelar ensayo",
-  "rootOnly": "Solo un usuario root puede iniciar o cancelar un ensayo.",
-  "empty": "No se ha ejecutado ningún ensayo desde que arrancó el servidor.",
+  "title": "Upgrade rehearsal",
+  "description": "Restores the latest backup into a temporary copy, upgrades that copy and then removes it. This database is not touched.",
+  "versionLabel": "Target version",
+  "start": "Start rehearsal",
+  "starting": "Starting...",
+  "cancel": "Cancel rehearsal",
+  "rootOnly": "Only a root user can start or cancel a rehearsal.",
+  "empty": "No rehearsal has run since the server started.",
   "status": {
-    "running": "En curso",
-    "passed": "Superado",
-    "failed": "Fallido",
-    "refused": "No iniciado"
+    "running": "Running",
+    "passed": "Passed",
+    "failed": "Failed",
+    "refused": "Not started"
   },
-  "failedStep": "Falló en: {{step}}",
+  "failedStep": "Failed at: {{step}}",
   "step": {
-    "create_copy": "creación de la copia",
-    "restore_backup": "restauración de la copia de seguridad",
-    "upgrade": "actualización de la copia",
-    "verify": "comprobación de la copia",
-    "cleanup": "eliminación de la copia"
+    "create_copy": "creating the copy",
+    "restore_backup": "restoring the backup",
+    "upgrade": "upgrading the copy",
+    "verify": "checking the copy",
+    "cleanup": "removing the copy"
   },
   "duration": {
-    "restore": "La restauración tardó {{value}}",
-    "upgrade": "La actualización tardó {{value}}",
-    "total": "Tiempo total {{value}}"
+    "restore": "Restore took {{value}}",
+    "upgrade": "Upgrade took {{value}}",
+    "total": "Total time {{value}}"
   },
-  "leftBehind": "Es posible que la copia {{copy}} siga existiendo: {{error}}"
+  "leftBehind": "The copy {{copy}} may still exist: {{error}}"
 }

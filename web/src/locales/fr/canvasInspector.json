@@ -1,13 +1,13 @@
 {
-  "label": "Onglets de l'inspecteur",
-  "summary": "Résumé",
+  "label": "Inspector tabs",
+  "summary": "Summary",
   "tab": {
-    "overview": "Vue d'ensemble",
-    "deploys": "Déploiements",
-    "logs": "Journaux",
-    "environment": "Environnement",
-    "domains": "Domaines",
-    "metrics": "Métriques",
-    "deploy-settings": "Paramètres"
+    "overview": "Overview",
+    "deploys": "Deploys",
+    "logs": "Logs",
+    "environment": "Environment",
+    "domains": "Domains",
+    "metrics": "Metrics",
+    "deploy-settings": "Settings"
   }
 }

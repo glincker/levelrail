@@ -1,13 +1,13 @@
 {
-  "title": "每月流量",
-  "used": "本周期已用 {{used}} GB",
-  "forecast": "预计到 {{date}} 达到 {{forecast}} GB",
-  "allowance": "流量额度 (GB)",
-  "billingDay": "账单日",
-  "countBoth": "同时计入入站流量",
-  "save": "保存",
-  "saved": "已保存额度",
-  "allowanceRule": "请输入 0 到 1000000 的整数。0 会删除额度。",
-  "billingDayRule": "请输入 1 到 28 的整数日期。",
-  "failed": "无法保存额度"
+  "title": "Monthly transfer",
+  "used": "{{used}} GB used this period",
+  "forecast": "Forecast {{forecast}} GB by {{date}}",
+  "allowance": "Allowance (GB)",
+  "billingDay": "Billing day",
+  "countBoth": "Count incoming too",
+  "save": "Save",
+  "saved": "Saved the allowance",
+  "allowanceRule": "Enter a whole number from 0 to 1000000. 0 removes the allowance.",
+  "billingDayRule": "Enter a whole day from 1 to 28.",
+  "failed": "Could not save the allowance"
 }

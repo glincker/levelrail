@@ -1,5 +1,5 @@
 {
-  "title": "ストレージプール",
-  "scrub": "今すぐスクラブ",
-  "errors": "エラー: {{n}}"
+  "title": "Storage pools",
+  "scrub": "Scrub now",
+  "errors": "Errors: {{n}}"
 }

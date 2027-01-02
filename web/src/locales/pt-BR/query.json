@@ -1,133 +1,133 @@
 {
-  "title": "Consulta",
-  "description": "Pesquise logs, requisições de acesso e consultas DNS de todos os apps.",
-  "source": "Origem",
-  "run": "Executar consulta",
-  "loading": "Pesquisando...",
-  "error": "A consulta falhou. Tente novamente.",
+  "title": "Query",
+  "description": "Search logs, access requests and DNS lookups across every app.",
+  "source": "Source",
+  "run": "Run query",
+  "loading": "Searching...",
+  "error": "The query failed. Try again.",
   "sources": {
     "logs": "Logs",
-    "access": "Acesso",
+    "access": "Access",
     "dns": "DNS",
-    "metrics": "Métricas",
+    "metrics": "Metrics",
     "traces": "Traces",
-    "changes": "Mudanças"
+    "changes": "Changes"
   },
   "filter": {
-    "text": "Texto da busca",
+    "text": "Search text",
     "app": "App",
-    "anyApp": "Qualquer app",
-    "pickApp": "Escolha um app",
-    "level": "Nível mínimo",
-    "anyLevel": "Qualquer nível",
+    "anyApp": "Any app",
+    "pickApp": "Pick an app",
+    "level": "Minimum level",
+    "anyLevel": "Any level",
     "status": "Status",
-    "rcode": "Código de resultado",
-    "anyRcode": "Qualquer resultado",
-    "since": "Período",
-    "metric": "Métrica"
+    "rcode": "Result code",
+    "anyRcode": "Any result",
+    "since": "Time range",
+    "metric": "Metric"
   },
   "placeholder": {
-    "logs": "Pesquisar os logs de todos os apps",
-    "access": "Pesquisar caminhos de requisição",
-    "dns": "Pesquisar nomes, ex.: api.internal"
+    "logs": "Search every app's logs",
+    "access": "Search request paths",
+    "dns": "Search names, e.g. api.internal"
   },
   "level": {
-    "warn": "Avisos e acima",
-    "error": "Somente erros"
+    "warn": "Warnings and above",
+    "error": "Errors only"
   },
   "since": {
-    "15m": "Últimos 15 minutos",
-    "1h": "Última hora",
-    "24h": "Últimas 24 horas"
+    "15m": "Last 15 minutes",
+    "1h": "Last hour",
+    "24h": "Last 24 hours"
   },
   "empty": {
-    "title": "Nenhuma correspondência",
-    "body": "Amplie o período ou afrouxe os filtros."
+    "title": "No matches",
+    "body": "Widen the time range or loosen the filters."
   },
   "idle": {
-    "title": "Execute uma consulta",
-    "body": "Escolha uma fonte, defina os filtros e clique em Executar consulta."
+    "title": "Run a query",
+    "body": "Pick a source, set the filters and press Run query."
   },
   "needApp": {
-    "title": "Escolha um app para pesquisar",
-    "body": "Acesso, métricas, traces e mudanças são por app. Escolha um acima para executar a consulta."
+    "title": "Pick an app to search",
+    "body": "Access, metrics, traces and changes are per app. Choose one above to run this query."
   },
   "off": {
     "dns": {
-      "title": "O log de consultas DNS está desligado",
-      "body": "Ative para registrar quais nomes seus apps resolvem. As configurações de privacidade continuam valendo.",
-      "action": "Ativar log de consultas DNS"
+      "title": "DNS query log is off",
+      "body": "Turn it on to record which names your apps look up. Privacy settings still apply.",
+      "action": "Turn on DNS query log"
     },
-    "enabling": "Ativando...",
-    "error": "Não foi possível ativar. Verifique suas permissões e tente novamente.",
+    "enabling": "Turning on...",
+    "error": "Could not turn it on. Check your permissions and try again.",
     "traces": {
-      "title": "O tracing está desativado para {{app}}",
-      "body": "Ative o tracing OTLP para ver os traces de requisições deste app.",
-      "action": "Ativar tracing"
+      "title": "Tracing is off for {{app}}",
+      "body": "Turn on OTLP tracing to see request traces for this app.",
+      "action": "Turn on tracing"
     }
   },
   "results": {
-    "logs": "Resultados de logs",
-    "access": "Resultados de acesso",
-    "dns": "Resultados de DNS"
+    "logs": "Log results",
+    "access": "Access results",
+    "dns": "DNS results"
   },
   "col": {
-    "time": "Hora",
+    "time": "Time",
     "app": "App",
-    "level": "Nível",
-    "message": "Mensagem",
-    "method": "Método",
-    "path": "Caminho",
+    "level": "Level",
+    "message": "Message",
+    "method": "Method",
+    "path": "Path",
     "status": "Status",
-    "duration": "Duração",
-    "name": "Nome",
-    "type": "Tipo",
-    "rcode": "Resultado"
+    "duration": "Duration",
+    "name": "Name",
+    "type": "Type",
+    "rcode": "Result"
   },
   "metric": {
     "cpu_percent": "CPU",
-    "memory_usage_bytes": "Memória",
-    "network_rx_bytes": "Rede de entrada",
-    "network_tx_bytes": "Rede de saída"
+    "memory_usage_bytes": "Memory",
+    "network_rx_bytes": "Network in",
+    "network_tx_bytes": "Network out"
   },
   "alert": {
-    "create": "Criar alerta",
-    "noMetric": "Não há dados nesta janela para basear um alerta.",
-    "noLogApp": "Alertas de log são por app. Filtre os resultados para um app para criar um.",
-    "logName": "Erros em {{app}}"
+    "create": "Create alert",
+    "noMetric": "No data in this window to base an alert on.",
+    "noLogApp": "Log alerts are per app. Narrow the results to one app to create one.",
+    "logName": "Errors in {{app}}"
   },
   "blocks": {
-    "pin": "Adicionar ao painel",
-    "metrics": "Métricas de {{app}}",
-    "traces": "Traces de {{app}}",
-    "changes": "Mudanças de {{app}}",
-    "changesShort": "mudanças",
-    "noChanges": "Nenhuma mudança neste período.",
+    "pin": "Add to dashboard",
+    "metrics": "Metrics for {{app}}",
+    "traces": "Traces for {{app}}",
+    "changes": "Changes for {{app}}",
+    "changesShort": "changes",
+    "noChanges": "No changes in this window.",
     "spans_one": "{{count}} span",
     "spans_other": "{{count}} spans",
-    "errors_one": "{{count}} erro",
-    "errors_other": "{{count}} erros"
+    "errors_one": "{{count}} error",
+    "errors_other": "{{count}} errors"
   },
   "tray": {
-    "title": "Blocos do painel",
-    "defaultName": "Blocos de consulta",
-    "up": "Mover para cima",
-    "down": "Mover para baixo",
-    "remove": "Remover bloco",
-    "saveTo": "Salvar em",
-    "newDashboard": "Novo painel",
-    "name": "Nome do painel",
-    "save": "Salvar painel",
-    "saved": "Salvo nos seus painéis.",
-    "error": "Não foi possível salvar o painel. Tente novamente.",
-    "view": "Ver painel"
+    "title": "Dashboard blocks",
+    "defaultName": "Query blocks",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove block",
+    "saveTo": "Save to",
+    "newDashboard": "New dashboard",
+    "name": "Dashboard name",
+    "save": "Save dashboard",
+    "saved": "Saved to your dashboards.",
+    "error": "Could not save the dashboard. Try again.",
+    "view": "View dashboard"
   },
   "saved": {
-    "title": "Consultas salvas",
-    "none": "Nenhuma consulta salva",
-    "name": "Nome da consulta",
-    "save": "Salvar consulta",
-    "delete": "Excluir consulta salva",
-    "error": "As consultas salvas falharam. Tente novamente."
+    "title": "Saved queries",
+    "none": "No saved query",
+    "name": "Query name",
+    "save": "Save query",
+    "delete": "Delete saved query",
+    "error": "Saved queries failed. Try again."
   }
 }

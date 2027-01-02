@@ -1,201 +1,201 @@
 {
-  "shareOfBusiest": "{{name}}：占最繁忙行的比例",
-  "title": "流量",
-  "subtitle": "通过入口提供服务的请求的速率、错误和耗时，无需改动应用。",
-  "windowLabel": "时间范围",
+  "shareOfBusiest": "{{name}}: share of the busiest row",
+  "title": "Traffic",
+  "subtitle": "Rate, errors and duration for requests served through the ingress, with no app changes.",
+  "windowLabel": "Time window",
   "windows": {
-    "5m": "5 分钟",
-    "1h": "1 小时",
-    "24h": "24 小时",
-    "7d": "7 天"
+    "5m": "5 minutes",
+    "1h": "1 hour",
+    "24h": "24 hours",
+    "7d": "7 days"
   },
   "audience": {
     "referrers": {
-      "title": "热门来源",
-      "hint": "仅记录来源主机。绝不存储路径和查询字符串。“直接访问”表示没有 Referer 头。",
-      "label": "来源",
-      "empty": "此时间范围内还没有来源数据。"
+      "title": "Top referrers",
+      "hint": "Referring hosts only. Paths and query strings are never stored. Direct means no Referer header.",
+      "label": "Referrer",
+      "empty": "No referrer data in this window yet."
     },
     "countries": {
-      "title": "热门国家",
-      "hint": "来自 CDN 请求头或 GeoIP 数据库的粗略国家信息，绝不按客户端存储。",
-      "label": "国家",
-      "empty": "没有国家数据。请在入口上设置 GeoIP 数据库或受信任的国家请求头，以查看流量来自哪里。"
+      "title": "Top countries",
+      "hint": "Coarse country from a CDN header or a GeoIP database, never stored per client.",
+      "label": "Country",
+      "empty": "No country data. Set a GeoIP database or a trusted country header on the ingress to see where traffic comes from."
     },
-    "requests": "请求数",
-    "share": "占比"
+    "requests": "Requests",
+    "share": "Share"
   },
   "markers": {
-    "hint": "竖线标记部署。选择其中一条可查看有什么变化。"
+    "hint": "Vertical lines mark deploys. Select one to see what changed."
   },
   "kpi": {
-    "rate": "每秒请求数",
-    "requests": "时间范围内 {{count}} 个请求",
-    "error5xx": "服务器错误（5xx）",
-    "error4xx": "客户端错误（4xx）",
+    "rate": "Requests per second",
+    "requests": "{{count}} requests in window",
+    "error5xx": "Server errors (5xx)",
+    "error4xx": "Client errors (4xx)",
     "p50": "p50",
     "p95": "p95",
-    "p99": "p99 延迟",
-    "upstreamErrors": "{{count}} 次上游失败"
+    "p99": "p99 latency",
+    "upstreamErrors": "{{count}} upstream failures"
   },
   "slo": {
-    "title": "错误预算",
-    "objective": "{{objective}} 目标 {{target}}%",
-    "burn": "消耗速率",
-    "burnHint": "1.0x 表示恰好在 SLO 周期内用完预算",
-    "remaining": "剩余预算",
-    "none": "此应用未设置 SLO。添加 SLO 消耗告警后，即可在这里查看错误预算。",
-    "noneAction": "设置 SLO 告警"
+    "title": "Error budget",
+    "objective": "{{objective}} target {{target}}%",
+    "burn": "Burn rate",
+    "burnHint": "1.0x spends the budget exactly over the SLO period",
+    "remaining": "Budget remaining",
+    "none": "No SLO is set for this app. Add an SLO burn alert to see the error budget here.",
+    "noneAction": "Set up an SLO alert"
   },
   "replicas": {
-    "title": "副本",
-    "hint": "在入口处按上游地址统计。",
-    "upstream": "副本",
-    "requests": "请求数",
-    "rate": "请求/秒",
+    "title": "Replicas",
+    "hint": "Measured per upstream address at the ingress.",
+    "upstream": "Replica",
+    "requests": "Requests",
+    "rate": "Req/s",
     "error5xx": "5xx",
     "error4xx": "4xx",
     "p50": "p50",
     "p95": "p95",
     "p99": "p99",
-    "empty": "还没有各副本的数据。请求经由入口到达容器后就会出现。"
+    "empty": "No per replica data yet. It appears once requests reach a container through the ingress."
   },
   "routes": {
-    "title": "最慢的路由",
-    "topTitle": "热门路径",
-    "topEmpty": "此时间范围内没有请求。",
-    "hint": "最慢的页面和 API 路由。不包含静态文件。",
-    "route": "路由",
-    "requests": "请求数",
-    "avg": "平均耗时",
+    "title": "Slowest routes",
+    "topTitle": "Top paths",
+    "topEmpty": "No requests in this window.",
+    "hint": "Slowest pages and API routes. Static files are left out.",
+    "route": "Route",
+    "requests": "Requests",
+    "avg": "Avg duration",
     "error5xx": "5xx",
-    "empty": "此时间范围内没有路由拥有足够的流量来排名。",
-    "kindTabs": "路由类型",
+    "empty": "No route has enough traffic in this window to rank.",
+    "kindTabs": "Route kind",
     "kind": {
-      "page": "页面",
+      "page": "Pages",
       "api": "API",
-      "asset": "资源"
+      "asset": "Assets"
     },
     "topTitleByKind": {
-      "page": "热门页面",
-      "api": "热门 API 路由",
-      "asset": "热门资源"
+      "page": "Top pages",
+      "api": "Top API routes",
+      "asset": "Top assets"
     },
     "kindHint": {
-      "page": "人们访问的页面。绝不存储 ID 和查询字符串。",
-      "api": "按路由分组的 API 调用。绝不存储 ID 和查询字符串。",
-      "asset": "脚本、样式和图片等静态文件。单独统计，以免淹没你的页面。"
+      "page": "Pages people visit. Ids and query strings are never stored.",
+      "api": "API calls, grouped by route. Ids and query strings are never stored.",
+      "asset": "Static files such as scripts, styles and images. Counted separately so they do not bury your pages."
     }
   },
   "samples": {
-    "title": "慢请求和失败请求",
-    "hint": "失败或运行缓慢的请求样本，保存在提供服务的节点上。",
-    "empty": "此时间范围内没有采样到慢请求或失败请求。",
-    "requestId": "请求 ID"
+    "title": "Slow and failed requests",
+    "hint": "A sample of requests that failed or ran slow, kept on the node that served them.",
+    "empty": "No slow or failed requests were sampled in this window.",
+    "requestId": "Request id"
   },
   "empty": {
-    "title": "此时间范围内没有流量",
-    "description": "应用通过域名提供服务后，请求就会显示在这里。请尝试更长的时间范围，或检查是否有域名指向此应用。",
-    "action": "检查域名"
+    "title": "No traffic in this window",
+    "description": "Requests show up here once the app is serving through a domain. Try a longer window or check that a domain points at this app.",
+    "action": "Check domains"
   },
   "upstream": {
-    "title": "部分请求未得到应用的响应",
-    "body": "502 或 504 表示代理无法连接到应用：应用已崩溃、仍在启动、响应过慢，或监听了其他端口。",
-    "logs": "打开应用日志"
+    "title": "Some requests got no answer from the app",
+    "body": "A 502 or 504 means the proxy could not reach the app: it crashed, is still starting, is too slow, or listens on another port.",
+    "logs": "Open app logs"
   },
   "refused": {
-    "title": "部分请求被拒绝（403 或 429）",
-    "body": "这些响应可能来自应用本身，也可能来自它前面的防火墙规则、封禁或域名限制。请求日志不记录具体来源，请先核实再做更改。",
-    "firewall": "打开防火墙",
-    "domains": "打开域名防护"
+    "title": "Some requests were refused (403 or 429)",
+    "body": "The app itself can answer these, and so can a firewall rule, a ban or a domain limit in front of it. The request log does not record which one, so check before changing anything.",
+    "firewall": "Open firewall",
+    "domains": "Open domain protections"
   },
   "error": {
-    "title": "流量不可用",
+    "title": "Traffic is unavailable",
     "description": "{{message}}",
-    "retry": "重试"
+    "retry": "Try again"
   },
   "charts": {
-    "title": "实时图表"
+    "title": "Live charts"
   },
   "shield": {
-    "title": "机器人与滥用防护",
-    "action": "调整防护",
-    "blocked_other": "已拒绝 {{count}} 个请求",
-    "none": "此时间范围内没有拒绝任何请求。请在域名页面添加每客户端限制和机器人黑名单，避免爬虫耗尽带宽。",
+    "title": "Bot and abuse shield",
+    "action": "Adjust protections",
+    "none": "Nothing was turned away in this window. Add per-client limits and a bot blocklist on the domain page to keep scrapers from running up bandwidth.",
     "reasons": {
-      "rate_limit": "已限流",
-      "concurrency": "打开的请求过多",
-      "bad_bot": "恶意机器人",
-      "body_too_large": "请求体过大"
-    }
+      "rate_limit": "Rate limited",
+      "concurrency": "Too many open requests",
+      "bad_bot": "Bad bot",
+      "body_too_large": "Body too large"
+    },
+    "blocked_other": "{{count}} requests turned away"
   },
   "spikes": {
-    "title": "错误激增",
-    "hint": "服务器错误占比明显高于时间范围内其余部分的时段，并与稍早之前开始的部署相匹配。",
-    "none": "此时间范围内没有错误激增。",
-    "peak": "峰值时服务器错误 {{rate}}",
-    "detail": "{{requests}} 个请求中有 {{errors}} 个失败。此时间范围内的典型值：{{baseline}}。",
-    "afterDeploy": "部署 {{image}} 之后（{{time}}）",
-    "noDeploy": "近期没有部署",
-    "logs": "此次激增的日志"
+    "title": "Error spikes",
+    "hint": "Stretches where the server error share stood out from the rest of the window, matched to the deploy that started shortly before.",
+    "none": "No error spikes in this window.",
+    "peak": "{{rate}} server errors at peak",
+    "detail": "{{errors}} of {{requests}} requests failed. Typical for this window: {{baseline}}.",
+    "afterDeploy": "After deploy {{image}} ({{time}})",
+    "noDeploy": "No recent deploy",
+    "logs": "Logs for this spike"
   },
   "abuse": {
-    "title": "滥用防御",
-    "subtitle": "限制单个客户端访问此应用的速度，并拒绝已知的恶意地址和 agent。建议先从仅记录开始，看看哪些会被拦截。",
-    "loadError": "无法加载滥用防御：{{message}}",
-    "modeLabel": "模式",
+    "title": "Abuse defense",
+    "subtitle": "Limit how fast one client can hit this app and turn away known bad addresses and agents. Start in log only to see what would be blocked.",
+    "loadError": "Could not load the abuse defense: {{message}}",
+    "modeLabel": "Mode",
     "modes": {
-      "off": "关闭",
-      "log_only": "仅记录",
-      "enforce": "强制执行"
+      "off": "Off",
+      "log_only": "Log only",
+      "enforce": "Enforce"
     },
     "modeHints": {
-      "off": "不检查任何内容。",
-      "log_only": "统计会被拦截的请求，但不拦截任何请求。",
-      "enforce": "拒绝匹配的请求。限流会返回 429 并带有 Retry-After。"
+      "off": "Nothing is checked.",
+      "log_only": "Counts what would be blocked and blocks nothing.",
+      "enforce": "Turns matching requests away. Rate limits answer 429 with Retry-After."
     },
-    "rateLabel": "每客户端请求数",
-    "rps": "每秒",
-    "burst": "突发",
-    "suggestionFromPeak": "根据你每秒 {{peak}} 个请求的峰值建议：每客户端 {{rps}}，突发 {{burst}}。",
-    "suggestionDefault": "近期没有可用于估算的流量。建议起始值：每客户端 {{rps}}，突发 {{burst}}。",
-    "useSuggestion": "使用建议",
-    "denyCidrs": "拦截地址",
+    "rateLabel": "Requests per client",
+    "rps": "Per second",
+    "burst": "Burst",
+    "suggestionFromPeak": "Suggested from your peak of {{peak}} requests per second: {{rps}} per client, burst {{burst}}.",
+    "suggestionDefault": "No recent traffic to size from. Suggested start: {{rps}} per client, burst {{burst}}.",
+    "useSuggestion": "Use suggestion",
+    "denyCidrs": "Block addresses",
     "denyCidrsPlaceholder": "203.0.113.0/24",
-    "denyAgents": "拦截 user agent",
+    "denyAgents": "Block user agents",
     "denyAgentsPlaceholder": "python-requests",
-    "requireUa": "拒绝没有 User-Agent 的请求",
-    "invalidNumber": "速率和突发必须是数字。",
-    "previewNeedsRule": "请添加速率或拦截列表以预览其效果。",
-    "previewEmpty": "目前没有可重放的近期请求，因此没有可预览的内容。",
-    "previewResult": "本会拦截 {{total}} 个近期请求中的 {{blocked}} 个（{{percent}}%）",
-    "previewWindow": "最近 {{minutes}} 分钟内",
-    "topClients": "受影响最多的客户端：{{clients}}",
-    "enforceNeedsPreview": "上方预览加载完成后才能强制执行。",
+    "requireUa": "Turn away requests with no User-Agent",
+    "invalidNumber": "Rate and burst must be numbers.",
+    "previewNeedsRule": "Add a rate or a block list to preview its effect.",
+    "previewEmpty": "No recent requests are held to replay yet, so there is nothing to preview.",
+    "previewResult": "Would have blocked {{blocked}} of {{total}} recent requests ({{percent}}%)",
+    "previewWindow": "over the last {{minutes}} min",
+    "topClients": "Most affected clients: {{clients}}",
+    "enforceNeedsPreview": "Enforcing is available once the preview above has loaded.",
     "reasons": {
-      "rate_limit": "已限流",
-      "deny_cidr": "已拦截的地址",
-      "deny_user_agent": "已拦截的 user agent",
-      "missing_user_agent": "没有 User-Agent"
+      "rate_limit": "Rate limited",
+      "deny_cidr": "Blocked address",
+      "deny_user_agent": "Blocked user agent",
+      "missing_user_agent": "No User-Agent"
     },
-    "counters": "此时间范围内：允许 {{allowed}}，本会拦截 {{wouldBlock}}，已拦截 {{blocked}}。",
-    "failOpen_other": "因防御失败，有 {{count}} 个请求未经检查就被放行。",
+    "counters": "Allowed {{allowed}}, would block {{wouldBlock}}, blocked {{blocked}} in this window.",
     "status": {
-      "Off": "关闭",
-      "LogOnly": "仅统计",
-      "Enforcing": "强制执行中",
-      "Pending": "应用中",
-      "NoRoutes": "没有可保护的内容",
-      "ClientIPHidden": "客户端地址已隐藏",
-      "InvalidPolicy": "策略无效"
+      "Off": "Off",
+      "LogOnly": "Counting only",
+      "Enforcing": "Enforcing",
+      "Pending": "Applying",
+      "NoRoutes": "Nothing to protect",
+      "ClientIPHidden": "Client addresses hidden",
+      "InvalidPolicy": "Policy invalid"
     },
     "statusHint": {
-      "NoRoutes": "应用目前没有代理路由（已停止、休眠或是静态站点），因此策略无可应用之处。",
-      "ClientIPHidden": "前面的代理隐藏了访客地址，因此所有访客会共用同一个限制。请在入口设置中配置受信任的代理。"
+      "NoRoutes": "The app has no proxied route right now (stopped, asleep or a static site), so the policy has nothing to apply to.",
+      "ClientIPHidden": "A proxy in front hides visitor addresses, so every visitor would share one limit. Set the trusted proxies in the ingress settings."
     },
-    "save": "保存",
-    "saveLogOnly": "从仅记录开始",
-    "startEnforcing": "开始强制执行",
-    "saved": "滥用防御已保存（{{mode}}）。"
+    "save": "Save",
+    "saveLogOnly": "Start in log only",
+    "startEnforcing": "Start enforcing",
+    "saved": "Abuse defense saved ({{mode}}).",
+    "failOpen_other": "{{count}} requests were served unchecked because the defense failed."
   }
 }

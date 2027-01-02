@@ -1,47 +1,47 @@
 {
-  "title": "アプリ設定の違い",
-  "empty": "これらの環境にアプリはありません。",
-  "same": "設定は同じです。",
-  "none": "なし",
-  "open": "{{name}} を開く",
-  "copy": "ヘルスチェックを {{name}} にコピー",
+  "title": "App settings differences",
+  "empty": "No apps in these environments.",
+  "same": "Same settings.",
+  "none": "none",
+  "open": "Open {{name}}",
+  "copy": "Copy health check to {{name}}",
   "group": {
-    "look": "要確認",
-    "expected": "通常は意図的"
+    "look": "Worth a look",
+    "expected": "Usually on purpose"
   },
   "field": {
-    "health": "ヘルスチェック",
-    "health_config": "ヘルスチェックの詳細",
-    "memory": "メモリ上限",
-    "cpu": "CPU 上限",
-    "port": "ポート",
-    "strategy": "デプロイ方式",
-    "volumes": "片方だけのボリュームパス",
-    "processes": "片方だけのプロセス",
-    "env_keys": "片方だけの変数名",
-    "replicas": "レプリカ数",
-    "domains": "ドメイン",
-    "labels": "異なるラベル",
-    "host_port": "ホストポート"
+    "health": "Health check",
+    "health_config": "Health check details",
+    "memory": "Memory limit",
+    "cpu": "CPU limit",
+    "port": "Port",
+    "strategy": "Deploy strategy",
+    "volumes": "Volume paths only on one side",
+    "processes": "Processes only on one side",
+    "env_keys": "Variable names only on one side",
+    "replicas": "Replicas",
+    "domains": "Domains",
+    "labels": "Labels that differ",
+    "host_port": "Host port"
   },
   "status": {
-    "missing_in_a": "{{app}}: {{env}} に見つからないか、表示権限がありません。",
-    "missing_in_b": "{{app}}: {{env}} に見つからないか、表示権限がありません。",
-    "cannot_pair": "{{app}}: 同じ名前のアプリが複数あるため対応付けできません。"
+    "missing_in_a": "{{app}}: not found or not visible to you in {{env}}.",
+    "missing_in_b": "{{app}}: not found or not visible to you in {{env}}.",
+    "cannot_pair": "{{app}}: cannot pair, several apps share this name."
   },
   "refused": {
-    "protected_environment": "{{name}} は保護された環境にあります。ヘルスチェックはアプリのページで変更してください。",
-    "locked_app": "{{name}} はロックされています。先に解除してください。",
-    "no_write_access": "{{name}} を変更する権限がありません。"
+    "protected_environment": "{{name}} is in a protected environment, so change its health check on its own page.",
+    "locked_app": "{{name}} is locked. Unlock it first.",
+    "no_write_access": "You cannot change {{name}}."
   },
   "dialog": {
-    "title": "ヘルスチェックを {{name}} にコピー",
-    "subtitle": "{{source}} から {{target}} へ。",
-    "before": "現在",
-    "after": "変更後",
-    "portDiffers": "2 つのアプリはポートが異なります。プローブが合うか確認してください。",
-    "effect": "今は再デプロイも再起動もしません。readiness は次のデプロイから有効です。liveness はすぐに始まり、失敗が続くとアプリを再起動します。",
-    "cancel": "キャンセル",
-    "confirm": "{{name}} を変更"
+    "title": "Copy health check to {{name}}",
+    "subtitle": "From {{source}} onto {{target}}.",
+    "before": "Now",
+    "after": "After",
+    "portDiffers": "The two apps use different ports. Check that the probe fits.",
+    "effect": "No redeploy or restart now. Readiness gates the next deploy. A liveness check starts right away and restarts the app if it keeps failing.",
+    "cancel": "Cancel",
+    "confirm": "Change {{name}}"
   }
 }

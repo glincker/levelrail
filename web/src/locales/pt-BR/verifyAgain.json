@@ -1,5 +1,5 @@
 {
-  "button": "Verificar novamente",
-  "label": "Verificar novamente o backup de {{name}}",
-  "started": "Verificação iniciada"
+  "button": "Verify again",
+  "label": "Verify the backup of {{name}} again",
+  "started": "Verification started"
 }

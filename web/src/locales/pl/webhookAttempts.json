@@ -1,0 +1,23 @@
+{
+  "title": "Attempts",
+  "loading": "Loading attempts...",
+  "empty": "No attempts recorded.",
+  "outcome": {
+    "ok": "Delivered",
+    "failed": "HTTP error",
+    "error": "No response"
+  },
+  "attempt": "Attempt {{count}}",
+  "duration": "{{ms}} ms",
+  "redeliver": "Redeliver",
+  "queued": "Redelivery queued",
+  "gone": "That payload is no longer available.",
+  "redeliverFailed": "Redeliver failed: {{message}}",
+  "pausedHint": "Events that happen while this webhook is paused are not sent later.",
+  "rotate": {
+    "title": "Replace the secret of {{name}}?",
+    "description": "The old secret stops working at once. Your receiver rejects every delivery until you give it the new one, and rejected deliveries are not retried.",
+    "confirm": "Replace secret",
+    "pending": "Replacing..."
+  }
+}

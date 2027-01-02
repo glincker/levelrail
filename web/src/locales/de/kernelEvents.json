@@ -1,10 +1,10 @@
 {
-  "title": "Kernel-Fehler",
+  "title": "Kernel faults",
   "kind": {
-    "oom_kill": "Wegen Speichermangel beendet",
-    "disk_error": "Festplattenfehler",
-    "read_only_remount": "Dateisystem nur noch lesbar"
+    "oom_kill": "Out of memory kill",
+    "disk_error": "Disk error",
+    "read_only_remount": "Filesystem turned read-only"
   },
-  "seen_one": "{{count}}-mal gesehen",
-  "seen_other": "{{count}}-mal gesehen"
+  "seen_one": "Seen {{count}} time",
+  "seen_other": "Seen {{count}} times"
 }

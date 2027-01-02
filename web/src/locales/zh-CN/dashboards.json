@@ -1,34 +1,34 @@
 {
   "common": {
-    "cancel": "取消"
+    "cancel": "Cancel"
   },
   "grid": {
-    "label": "仪表盘小组件",
-    "controls": "{{title}} 的控件",
-    "moveEarlier": "将 {{title}} 前移",
-    "moveLater": "将 {{title}} 后移",
-    "size": "将 {{title}} 设为 {{size}} 大小",
-    "remove": "移除 {{title}}"
+    "label": "Dashboard widgets",
+    "controls": "Controls for {{title}}",
+    "moveEarlier": "Move {{title}} earlier",
+    "moveLater": "Move {{title}} later",
+    "size": "Make {{title}} size {{size}}",
+    "remove": "Remove {{title}}"
   },
   "widget": {
     "type": {
-      "metric_chart": "指标图表",
-      "request_percentiles": "请求延迟",
-      "error_rate": "错误率",
-      "log_tail": "日志尾部",
-      "deploy_timeline": "部署时间线",
-      "resource_counts": "资源数量",
-      "cost": "按标签统计的成本",
-      "alert_status": "告警状态",
-      "node_capacity": "节点容量",
-      "link": "链接",
-      "fleet_health": "集群健康",
-      "fleet_traffic": "集群流量",
-      "top_apps": "热门应用",
-      "deploy_activity": "部署活动",
-      "fleet_capacity": "集群容量",
-      "fleet_map": "集群地图",
-      "attention": "需要处理",
+      "metric_chart": "Metric chart",
+      "request_percentiles": "Request latency",
+      "error_rate": "Error rate",
+      "log_tail": "Log tail",
+      "deploy_timeline": "Deploy timeline",
+      "resource_counts": "Resource counts",
+      "cost": "Cost by tag",
+      "alert_status": "Alert status",
+      "node_capacity": "Node capacity",
+      "link": "Link",
+      "fleet_health": "Fleet health",
+      "fleet_traffic": "Fleet traffic",
+      "top_apps": "Top apps",
+      "deploy_activity": "Deploy activity",
+      "fleet_capacity": "Fleet capacity",
+      "fleet_map": "Fleet map",
+      "attention": "Needs attention",
       "cluster_health": "Cluster health",
       "cluster_nodes": "Cluster nodes",
       "cluster_workloads": "Workloads by state",
@@ -38,109 +38,109 @@
       "security_summary": "Security posture",
       "slo_summary": "Uptime and SLO",
       "cloud_summary": "Cloud accounts",
-      "security_findings": "按严重程度的发现",
-      "certs_expiring": "即将到期的证书",
-      "backup_runs": "最近的备份运行",
-      "cloud_resources": "云资源",
-      "saved_query": "已保存查询图表",
-      "quiet_apps": "静默应用",
-      "up_next": "即将执行"
+      "security_findings": "Findings by severity",
+      "certs_expiring": "Expiring certificates",
+      "backup_runs": "Recent backup runs",
+      "cloud_resources": "Cloud resources",
+      "saved_query": "Saved query chart",
+      "quiet_apps": "Quiet apps",
+      "up_next": "Up next"
     },
-    "noTraffic": "上一个窗口内没有请求。",
-    "p95": "p95 延迟",
-    "reqPerSec": "每秒请求数",
-    "errorShare": "4xx 和 5xx 占请求的比例",
-    "noLogs": "此范围内没有日志行。",
-    "noDeploys": "最近没有部署。",
+    "noTraffic": "No requests in the last window.",
+    "p95": "p95 latency",
+    "reqPerSec": "requests per second",
+    "errorShare": "4xx and 5xx share of requests",
+    "noLogs": "No log lines in this range.",
+    "noDeploys": "No recent deploys.",
     "count": {
-      "app": "应用",
-      "database": "数据库",
-      "node": "节点",
-      "domain": "域名"
+      "app": "Apps",
+      "database": "Databases",
+      "node": "Nodes",
+      "domain": "Domains"
     },
-    "noCost": "暂无成本数据。请在用量与成本中设置价格,以查看按标签统计的支出。",
-    "scopedCost": "所选范围内本月的支出",
-    "untagged": "无标签",
-    "rulesEnabled": "条告警规则已启用",
-    "noRules": "此应用尚无告警规则。",
-    "unknown": "未知",
+    "noCost": "No cost data yet. Set prices in Usage and cost to see spend by tag.",
+    "scopedCost": "Spend this month in the selected scope",
+    "untagged": "Untagged",
+    "rulesEnabled": "alert rules enabled",
+    "noRules": "This app has no alert rules yet.",
+    "unknown": "Unknown",
     "capacity": {
-      "disk": "磁盘已用",
-      "memory": "内存已用"
+      "disk": "Disk used",
+      "memory": "Memory used"
     }
   },
   "metric": {
     "cpu_percent": "CPU",
-    "memory_usage_bytes": "内存",
-    "network_rx_bytes": "网络入站",
-    "network_tx_bytes": "网络出站",
-    "disk_read_bytes": "磁盘读取",
-    "disk_write_bytes": "磁盘写入",
-    "disk_used_bytes": "磁盘已用",
-    "container_restart_count": "重启次数"
+    "memory_usage_bytes": "Memory",
+    "network_rx_bytes": "Network in",
+    "network_tx_bytes": "Network out",
+    "disk_read_bytes": "Disk read",
+    "disk_write_bytes": "Disk write",
+    "disk_used_bytes": "Disk used",
+    "container_restart_count": "Restarts"
   },
   "kind": {
-    "app": "应用",
-    "database": "数据库",
-    "node": "节点"
+    "app": "App",
+    "database": "Database",
+    "node": "Node"
   },
   "range": {
-    "15m": "最近 15 分钟",
-    "1h": "最近 1 小时",
-    "6h": "最近 6 小时",
-    "24h": "最近 24 小时",
-    "7d": "最近 7 天",
-    "30d": "最近 30 天"
+    "15m": "Last 15 minutes",
+    "1h": "Last hour",
+    "6h": "Last 6 hours",
+    "24h": "Last 24 hours",
+    "7d": "Last 7 days",
+    "30d": "Last 30 days"
   },
   "refresh": {
-    "0": "手动",
-    "15": "每 15 秒",
-    "30": "每 30 秒",
-    "60": "每分钟",
-    "300": "每 5 分钟"
+    "0": "Manual",
+    "15": "Every 15 seconds",
+    "30": "Every 30 seconds",
+    "60": "Every minute",
+    "300": "Every 5 minutes"
   },
   "toolbar": {
-    "range": "时间范围",
-    "refresh": "自动刷新",
-    "refreshNow": "刷新",
-    "addWidget": "添加小组件",
-    "shared": "与所有人共享",
-    "project": "项目",
-    "noProject": "无项目",
-    "isDefault": "项目默认",
-    "save": "保存更改",
-    "done": "完成编辑"
+    "range": "Time range",
+    "refresh": "Auto refresh",
+    "refreshNow": "Refresh",
+    "addWidget": "Add widget",
+    "shared": "Shared with everyone",
+    "project": "Project",
+    "noProject": "No project",
+    "isDefault": "Default for the project",
+    "save": "Save changes",
+    "done": "Done editing"
   },
   "add": {
-    "title": "添加小组件",
-    "description": "选择要显示的内容及其数据来源。",
-    "type": "小组件",
-    "kind": "数据来源",
-    "target": "资源",
-    "targetPlaceholder": "选择资源",
-    "metric": "指标",
-    "query": "日志筛选",
-    "queryPlaceholder": "要搜索的文本,可选",
-    "submit": "添加小组件",
-    "linkTitle": "标题",
-    "linkTitlePlaceholder": "运维手册",
-    "linkUrl": "地址",
-    "noTargets": "此类型的资源还没有。"
+    "title": "Add a widget",
+    "description": "Pick what to show and what it reads from.",
+    "type": "Widget",
+    "kind": "Reads from",
+    "target": "Resource",
+    "targetPlaceholder": "Choose a resource",
+    "metric": "Metric",
+    "query": "Log filter",
+    "queryPlaceholder": "Text to search for, optional",
+    "submit": "Add widget",
+    "linkTitle": "Title",
+    "linkTitlePlaceholder": "Runbook",
+    "linkUrl": "Address",
+    "noTargets": "Nothing of this kind exists yet."
   },
   "template": {
-    "label": "入门仪表盘",
-    "pickApp": "{{name}} 的应用",
+    "label": "Starter dashboards",
+    "pickApp": "App for {{name}}",
     "app-health": {
-      "name": "应用健康",
-      "description": "单个应用的 CPU、内存、延迟、错误、告警、部署和日志。"
+      "name": "App health",
+      "description": "CPU, memory, latency, errors, alerts, deploys and logs for one app."
     },
     "fleet-overview": {
-      "name": "集群概览",
-      "description": "你运行的应用、数据库、节点和域名数量。"
+      "name": "Fleet overview",
+      "description": "How many apps, databases, nodes and domains you run."
     },
     "cost": {
-      "name": "成本",
-      "description": "按标签统计的本月至今支出,以及其背后的资源用量。"
+      "name": "Cost",
+      "description": "Month to date spend by tag next to the resource use behind it."
     },
     "needs": "Connect {{source}} to use this",
     "suggest": "Add the {{name}} dashboard",
@@ -168,137 +168,133 @@
     },
     "aws": {
       "name": "Amazon Web Services",
-      "description": "你的 AWS 账号、状态以及其中的资源。"
+      "description": "Your AWS accounts, their status and the resources they hold."
     },
     "azure": {
       "name": "Azure",
-      "description": "你的 Azure 账号、状态以及其中的资源。"
+      "description": "Your Azure accounts, their status and the resources they hold."
     },
     "gcp": {
       "name": "Google Cloud",
-      "description": "你的 Google Cloud 账号、状态以及其中的资源。"
+      "description": "Your Google Cloud accounts, their status and the resources they hold."
     },
     "operations": {
-      "name": "运维",
-      "description": "健康状况、待处理事项、流量和最繁忙的应用。"
+      "name": "Operations",
+      "description": "Health, what needs attention, traffic and the busiest apps."
     },
     "leadership": {
-      "name": "管理层",
-      "description": "用平实语言概括健康、服务器、部署、备份和容量风险。"
+      "name": "Leadership",
+      "description": "A plain summary of health, servers, deploys, backups and capacity risk."
     },
     "capacity": {
-      "name": "容量",
-      "description": "CPU、内存和磁盘余量，以及占用最多的应用。"
+      "name": "Capacity",
+      "description": "CPU, memory and disk headroom and the apps using the most."
     },
-    "contents": "{{name}} 中的小组件",
-    "copyView": "此视图的副本",
-    "noApps": "你还没有应用。",
-    "goToApps": "前往应用列表"
+    "contents": "Widgets in {{name}}",
+    "copyView": "Copy of this view",
+    "noApps": "You have no apps yet.",
+    "goToApps": "Go to apps"
   },
   "empty": {
-    "widgetsTitle": "此仪表盘是空的",
-    "widgetsBody": "开启编辑并添加小组件即可开始。"
+    "widgetsTitle": "This dashboard is empty",
+    "widgetsBody": "Turn on Edit and add a widget to get started."
   },
   "toast": {
-    "saved": "仪表盘已保存",
-    "saveFailed": "无法保存仪表盘",
-    "imported": "已导入 {{name}}",
-    "importFailed": "无法导入仪表盘",
-    "deleted": "仪表盘已删除",
-    "deleteFailed": "无法删除仪表盘",
-    "created": "已创建 {{name}}",
-    "createFailed": "无法创建仪表盘",
+    "saved": "Dashboard saved",
+    "saveFailed": "Could not save the dashboard",
+    "imported": "Imported {{name}}",
+    "importFailed": "Could not import the dashboard",
+    "deleted": "Dashboard deleted",
+    "deleteFailed": "Could not delete the dashboard",
+    "created": "Created {{name}}",
+    "createFailed": "Could not create the dashboard",
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
     "quiet": {
-      "empty_one": "过去 {{count}} 天没有静默应用。",
-      "empty_other": "过去 {{count}} 天没有静默应用。",
-      "unknown": "流量未知",
-      "never": "从未部署",
-      "more": "另有 {{count}} 个",
-      "select": "选择 {{name}}",
-      "selectAll": "全选",
-      "clear": "清除选择",
-      "frees": "约释放 {{size}} 内存",
-      "undo": "撤销",
-      "sleep_one": "让 {{count}} 个应用休眠",
-      "sleep_other": "让 {{count}} 个应用休眠",
-      "slept_one": "已让 {{count}} 个应用休眠。",
-      "slept_other": "已让 {{count}} 个应用休眠。",
-      "woke_one": "已唤醒 {{count}} 个应用。",
-      "woke_other": "已唤醒 {{count}} 个应用。"
+      "unknown": "Traffic unknown",
+      "never": "Never deployed",
+      "more": "{{count}} more",
+      "select": "Select {{name}}",
+      "selectAll": "Select all",
+      "clear": "Clear",
+      "frees": "Frees about {{size}} of memory",
+      "undo": "Undo",
+      "empty_other": "No quiet apps in the last {{count}} days.",
+      "sleep_other": "Sleep {{count}} apps",
+      "slept_other": "Put {{count}} apps to sleep.",
+      "woke_other": "Woke {{count}} apps."
     },
     "upNext": {
-      "empty": "没有任何计划任务。"
+      "empty": "Nothing is scheduled."
     },
     "map": {
-      "online": "在线服务器：{{online}}/{{total}}",
-      "workloads": "应用和数据库：{{total}}",
-      "more": "其他服务器：{{total}}",
-      "open": "打开集群地图",
-      "empty": "暂无可显示的服务器。",
-      "noAccess": "您的角色无权查看服务器。",
-      "server": "服务器 {{index}}"
+      "online": "Servers online: {{online}} of {{total}}",
+      "workloads": "Apps and databases: {{total}}",
+      "more": "More servers: {{total}}",
+      "open": "Open fleet map",
+      "empty": "No servers to show yet.",
+      "noAccess": "Your role cannot see servers.",
+      "server": "Server {{index}}"
     },
-    "loadFailed": "无法加载此数据。",
+    "loadFailed": "Could not load this data.",
     "health": {
-      "empty": "暂无应用。",
-      "barLabel": "{{running}} 个运行中,{{failing}} 个失败,{{stopped}} 个已停止",
-      "running": "运行中",
-      "failing": "失败",
-      "stopped": "已停止",
-      "nodesOnline": "在线服务器"
+      "empty": "No apps yet.",
+      "barLabel": "{{running}} running, {{failing}} failing, {{stopped}} stopped",
+      "running": "Running",
+      "failing": "Failing",
+      "stopped": "Stopped",
+      "nodesOnline": "Servers online"
     },
     "traffic": {
-      "notConfigured": "未配置遥测。",
-      "empty": "最近一小时内没有请求。",
-      "requests": "请求数,最近一小时",
-      "errors": "5xx 错误",
-      "tooFew": "请求太少",
-      "p95": "p95 延迟",
-      "spark": "所有应用每秒请求数",
-      "emptyHint": "应用绑定域名并收到请求后，这里会显示流量。",
-      "emptyAction": "管理域名"
+      "notConfigured": "Telemetry is not configured.",
+      "empty": "No requests in the last hour.",
+      "requests": "Requests, last hour",
+      "errors": "5xx errors",
+      "tooFew": "Too few requests",
+      "p95": "p95 latency",
+      "spark": "Requests per second across all apps",
+      "emptyHint": "Traffic shows up once an app has a domain and gets requests.",
+      "emptyAction": "Manage domains"
     },
     "top": {
-      "sortBy": "排序依据",
+      "sortBy": "Sort by",
       "cpu": "CPU",
-      "memory": "内存",
-      "requests": "请求数",
-      "empty": "暂无可排名的内容。"
+      "memory": "Memory",
+      "requests": "Requests",
+      "empty": "Nothing to rank yet."
     },
     "deploys": {
-      "empty": "尚无已完成的部署。",
-      "summary": "24 小时内 {{day}} 次,7 天内 {{week}} 次(成功 {{ok}} 次,失败 {{failed}} 次)",
-      "succeeded": "成功",
-      "failed": "失败",
-      "sampled": "基于最需要关注的 {{count}} 个应用。"
+      "empty": "No finished deploys yet.",
+      "summary": "{{day}} in 24 hours, {{week}} in 7 days ({{ok}} succeeded, {{failed}} failed)",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "sampled": "Based on the {{count}} apps most in need of a look."
     },
     "capacity": {
-      "unavailable": "容量不可用。",
-      "empty": "尚无节点报告容量。",
+      "unavailable": "Capacity is not available.",
+      "empty": "No node reports capacity yet.",
       "cpu": "CPU",
-      "memory": "内存",
-      "disk": "磁盘"
+      "memory": "Memory",
+      "disk": "Disk"
     },
     "attention": {
-      "clear": "一切正常。没有需要处理的内容。",
-      "critical": "严重",
-      "warning": "警告",
-      "info": "提示",
-      "viewAll": "打开状态",
-      "more": "状态页还有 {{count}} 项",
+      "clear": "All clear. Nothing needs attention.",
+      "critical": "Critical",
+      "warning": "Warning",
+      "info": "Notice",
+      "viewAll": "Open status",
+      "more": "{{count}} more on Status",
       "plain": {
-        "refused": "无法连接。",
-        "timeout": "响应时间过长。",
-        "image": "无法下载镜像。",
-        "memory": "内存不足。",
-        "permission": "没有执行该操作的权限。",
-        "disk": "磁盘已满。",
-        "exit": "因错误而停止。",
-        "nameTaken": "另一个容器已使用该名称。",
-        "portTaken": "端口已被占用。"
+        "refused": "Could not connect to it.",
+        "timeout": "It took too long to respond.",
+        "image": "The image could not be downloaded.",
+        "memory": "It ran out of memory.",
+        "permission": "It was not allowed to do that.",
+        "disk": "The disk is full.",
+        "exit": "It stopped with an error.",
+        "nameTaken": "Another container already has its name.",
+        "portTaken": "The port is already in use."
       }
     }
   },
@@ -379,49 +375,49 @@
       }
     },
     "cloudResources": {
-      "empty": "尚未连接云账号。",
-      "volumes": "{{count}} 个卷",
-      "snapshots": "{{count}} 个快照",
-      "rds": "{{count}} 个数据库",
-      "cache": "{{count}} 个缓存",
-      "idle": "{{count}} 个闲置",
-      "resourceGroups": "{{count}} 个资源组",
-      "machines": "{{count}} 台机器",
-      "running": "{{count}} 台运行中",
-      "disks": "{{count}} 个磁盘",
-      "databases": "{{count}} 个数据库服务器",
-      "unsupported": "此提供商的资源数量暂不可用。",
-      "unreachable": "无法读取该账号。",
-      "truncated": "仅列出前几个账号。",
-      "regions": "{{count}} 个区域",
-      "regionFailed": "无法读取 {{region}}"
+      "empty": "No cloud accounts connected.",
+      "volumes": "{{count}} volumes",
+      "snapshots": "{{count}} snapshots",
+      "rds": "{{count}} databases",
+      "cache": "{{count}} caches",
+      "idle": "{{count}} idle",
+      "resourceGroups": "{{count}} resource groups",
+      "machines": "{{count}} machines",
+      "running": "{{count}} running",
+      "disks": "{{count}} disks",
+      "databases": "{{count}} database servers",
+      "unsupported": "Resource counts are not available for this provider yet.",
+      "unreachable": "Account could not be read.",
+      "truncated": "Only the first accounts are listed.",
+      "regions": "{{count}} regions",
+      "regionFailed": "{{region}} could not be read"
     },
     "findings": {
-      "empty": "还没有已扫描发布的应用。",
-      "clean": "没有未处理的发现。",
-      "secrets": "密钥 {{count}} 个",
-      "row": "严重 {{critical}},高 {{high}},密钥 {{secrets}}",
-      "truncated": "统计仅涵盖前面的应用。"
+      "empty": "No apps with a release scan yet.",
+      "clean": "No open findings.",
+      "secrets": "{{count}} secrets",
+      "row": "{{critical}} critical, {{high}} high, {{secrets}} secrets",
+      "truncated": "Counts cover the first apps only."
     },
     "certs": {
-      "none": "未来 {{count}} 天内没有证书到期。",
-      "label": "{{count}} 天内到期",
-      "daysLeft": "剩余 {{count}} 天"
+      "none": "No certificates expire in the next {{count}} days.",
+      "label": "Expiring in {{count}} days",
+      "daysLeft": "{{count}} days left"
     },
     "runs": {
-      "empty": "还没有备份运行。",
-      "succeeded": "成功 {{count}} 次",
-      "failed": "失败 {{count}} 次",
-      "restore": "恢复测试 {{total}} 项中 {{passed}} 项通过",
+      "empty": "No backup runs yet.",
+      "succeeded": "{{count}} succeeded",
+      "failed": "{{count}} failed",
+      "restore": "Restore tests {{passed}} of {{total}} passed",
       "status": {
-        "ok": "成功",
-        "warn": "进行中",
-        "fault": "失败"
+        "ok": "Succeeded",
+        "warn": "Running",
+        "fault": "Failed"
       }
     }
   },
   "markers": {
-    "deploy": "部署：{{title}}，{{time}}",
-    "change": "变更：{{title}}，{{time}}"
+    "deploy": "Deploy: {{title}} at {{time}}",
+    "change": "Change: {{title}} at {{time}}"
   }
 }

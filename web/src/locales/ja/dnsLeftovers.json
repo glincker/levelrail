@@ -1,44 +1,44 @@
 {
-  "find": "不要なレコードを探す",
+  "find": "Find leftover records",
   "destroyed": {
-    "find": "すべてのゾーンで削除済みサーバーを確認",
-    "title": "削除済みサーバーを指すレコード",
-    "checking": "すべてのゾーンを読み込んでいます。",
-    "none": "削除済みサーバーを指すレコードはありません。",
-    "zoneFailed": "{{zone}} を確認できませんでした: {{error}}"
+    "find": "Check all zones for destroyed servers",
+    "title": "Records pointing at destroyed servers",
+    "checking": "Reading every zone.",
+    "none": "No record points at a destroyed server.",
+    "zoneFailed": "{{zone}} could not be checked: {{error}}"
   },
-  "checking": "ゾーンとドメインを読み込んでいます。",
-  "failed": "確認できませんでした: {{error}}",
-  "title": "不要なレコード",
-  "summary_other": "アドレスレコード {{total}} 件中 {{count}} 件は、このサーバーか存在しない先を指し、何も配信していません。",
-  "addressUnknown": "このサーバーの公開アドレスが不明なため、このサーバーを指すレコードは報告されません。",
-  "select": "{{name}} {{type}} を選択",
-  "inUse": "使用中: {{count}}。",
-  "elsewhere": "他の宛先: {{count}}。",
-  "delete": "選択を削除 ({{count}})",
+  "checking": "Reading the zone and your domains.",
+  "failed": "Could not check: {{error}}",
+  "title": "Leftover records",
+  "addressUnknown": "No public address is known for this server, so no record is reported as pointing here.",
+  "select": "Select {{name}} {{type}}",
+  "inUse": "In use: {{count}}.",
+  "elsewhere": "Pointing elsewhere: {{count}}.",
+  "delete": "Delete selected ({{count}})",
   "reason": {
-    "nothing_serves": "このサーバーを指していますが、Levelrail はこの名前を配信していません。このサーバー上の別のプログラムが使っている可能性があります。",
-    "released_address": "ここで削除したサーバーを指しています。次にそのアドレスを取得した人がこの名前で配信できます。",
-    "target_missing": "参照先がこのゾーンにありません。プロバイダーがレコード外でこうした名前を配信する場合があるため、削除対象にしません。"
+    "nothing_serves": "Points to this server, but Levelrail does not serve this name. Another program here may still use it.",
+    "released_address": "Points to a server you deleted here. Whoever gets that address next can serve this name.",
+    "target_missing": "Its target is not in this zone. Not offered, because providers may serve such names outside their records."
   },
   "dialog": {
-    "title_other": "{{count}} 件のレコードを削除",
-    "lead": "これらのレコードと値を DNS プロバイダーから削除します。その時点で変更されたもの、使用中のものはスキップします。",
-    "backup": "最初にゾーンのコピー (JSON) を保存します。失敗した場合は何も削除しません。",
-    "close": "閉じる",
-    "cancel": "キャンセル",
-    "confirm": "削除する"
+    "lead": "These records and values are removed at your DNS provider. Records that changed or are in use by then are skipped.",
+    "backup": "A copy of the zone (JSON) is saved first. If that fails, nothing is deleted.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Delete records",
+    "title_other": "Delete {{count}} records"
   },
   "result": {
-    "deleted": "削除しました",
-    "changed": "値が変わったためスキップ",
-    "not_leftover": "不要ではなくなったためスキップ",
-    "not_found": "すでにありません",
-    "failed": "失敗",
-    "not_attempted": "未実行"
+    "deleted": "Deleted",
+    "changed": "Skipped, the value changed",
+    "not_leftover": "Skipped, no longer a leftover",
+    "not_found": "Already gone",
+    "failed": "Failed",
+    "not_attempted": "Not attempted"
   },
-  "notChecked": "未確認: すべての DNS アカウントを読み取れないため、何も提示しません。",
-  "zoneIsBase": "このゾーン全体の下に自動ホスト名が作成されるため、すべての名前が使用中とみなされます。",
-  "releasedReused": "削除したサーバーのアドレスは、ここに登録されていないお使いの別のマシンに、すでに割り当てられている可能性があります。削除する前に確認してください。",
-  "releasedNotChecked": "削除したサーバーを読み取れなかったため、そのレコードは対象に含まれません。"
+  "notChecked": "Not checked: not every DNS account can be read, so nothing is offered.",
+  "zoneIsBase": "Automatic host names are made under this whole zone, so every name counts as in use.",
+  "releasedReused": "The provider may already have given a deleted server's address to another machine of yours that is not registered here. Check before deleting.",
+  "releasedNotChecked": "Deleted servers could not be read, so their records are not offered.",
+  "summary_other": "{{count}} of {{total}} address records point here, at a deleted server or nowhere, and serve nothing."
 }

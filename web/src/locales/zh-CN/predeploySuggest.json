@@ -1,6 +1,6 @@
 {
-  "title": "此仓库包含数据库迁移（{{evidence}}）",
-  "hint": "将保存为部署前命令。下次部署前不会执行。如果数据库中有数据，请先演练。",
-  "use": "每次部署前运行",
-  "failed": "无法检查迁移。"
+  "title": "This repository has database migrations ({{evidence}})",
+  "hint": "Saved as the pre-deploy command. Nothing runs until the next deploy. Rehearse it first if the database holds data.",
+  "use": "Run it before each deploy",
+  "failed": "Could not check for migrations."
 }

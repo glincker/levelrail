@@ -1,207 +1,207 @@
 {
-  "shareOfBusiest": "{{name}}: доля от самой загруженной строки",
-  "title": "Трафик",
-  "subtitle": "Частота, ошибки и длительность запросов, обслуженных через ingress, без изменений в приложении.",
-  "windowLabel": "Временное окно",
+  "shareOfBusiest": "{{name}}: share of the busiest row",
+  "title": "Traffic",
+  "subtitle": "Rate, errors and duration for requests served through the ingress, with no app changes.",
+  "windowLabel": "Time window",
   "windows": {
-    "5m": "5 минут",
-    "1h": "1 час",
-    "24h": "24 часа",
-    "7d": "7 дней"
+    "5m": "5 minutes",
+    "1h": "1 hour",
+    "24h": "24 hours",
+    "7d": "7 days"
   },
   "audience": {
     "referrers": {
-      "title": "Топ источников переходов",
-      "hint": "Только хосты-источники. Пути и строки запроса никогда не сохраняются. «Прямой» означает отсутствие заголовка Referer.",
-      "label": "Источник",
-      "empty": "В этом окне пока нет данных об источниках."
+      "title": "Top referrers",
+      "hint": "Referring hosts only. Paths and query strings are never stored. Direct means no Referer header.",
+      "label": "Referrer",
+      "empty": "No referrer data in this window yet."
     },
     "countries": {
-      "title": "Топ стран",
-      "hint": "Приблизительная страна из заголовка CDN или базы GeoIP, никогда не сохраняется по клиентам.",
-      "label": "Страна",
-      "empty": "Нет данных о странах. Задайте базу GeoIP или доверенный заголовок страны на ingress, чтобы видеть, откуда приходит трафик."
+      "title": "Top countries",
+      "hint": "Coarse country from a CDN header or a GeoIP database, never stored per client.",
+      "label": "Country",
+      "empty": "No country data. Set a GeoIP database or a trusted country header on the ingress to see where traffic comes from."
     },
-    "requests": "Запросы",
-    "share": "Доля"
+    "requests": "Requests",
+    "share": "Share"
   },
   "markers": {
-    "hint": "Вертикальные линии отмечают деплои. Выберите одну, чтобы увидеть, что изменилось."
+    "hint": "Vertical lines mark deploys. Select one to see what changed."
   },
   "kpi": {
-    "rate": "Запросов в секунду",
-    "requests": "Запросов в окне: {{count}}",
-    "error5xx": "Ошибки сервера (5xx)",
-    "error4xx": "Ошибки клиента (4xx)",
+    "rate": "Requests per second",
+    "requests": "{{count}} requests in window",
+    "error5xx": "Server errors (5xx)",
+    "error4xx": "Client errors (4xx)",
     "p50": "p50",
     "p95": "p95",
-    "p99": "Задержка p99",
-    "upstreamErrors": "Сбоев апстрима: {{count}}"
+    "p99": "p99 latency",
+    "upstreamErrors": "{{count}} upstream failures"
   },
   "slo": {
-    "title": "Бюджет ошибок",
-    "objective": "{{objective}} цель {{target}}%",
-    "burn": "Скорость расхода",
-    "burnHint": "1,0x расходует бюджет ровно за период SLO",
-    "remaining": "Остаток бюджета",
-    "none": "Для этого приложения SLO не задан. Добавьте оповещение о расходе SLO, чтобы увидеть здесь бюджет ошибок.",
-    "noneAction": "Настроить оповещение SLO"
+    "title": "Error budget",
+    "objective": "{{objective}} target {{target}}%",
+    "burn": "Burn rate",
+    "burnHint": "1.0x spends the budget exactly over the SLO period",
+    "remaining": "Budget remaining",
+    "none": "No SLO is set for this app. Add an SLO burn alert to see the error budget here.",
+    "noneAction": "Set up an SLO alert"
   },
   "replicas": {
-    "title": "Реплики",
-    "hint": "Измеряется по адресу апстрима на ingress.",
-    "upstream": "Реплика",
-    "requests": "Запросы",
-    "rate": "Запр./с",
+    "title": "Replicas",
+    "hint": "Measured per upstream address at the ingress.",
+    "upstream": "Replica",
+    "requests": "Requests",
+    "rate": "Req/s",
     "error5xx": "5xx",
     "error4xx": "4xx",
     "p50": "p50",
     "p95": "p95",
     "p99": "p99",
-    "empty": "Данных по репликам пока нет. Они появятся, когда запросы дойдут до контейнера через ingress."
+    "empty": "No per replica data yet. It appears once requests reach a container through the ingress."
   },
   "routes": {
-    "title": "Самые медленные маршруты",
-    "topTitle": "Топ путей",
-    "topEmpty": "В этом окне нет запросов.",
-    "hint": "Самые медленные страницы и маршруты API. Статические файлы не учитываются.",
-    "route": "Маршрут",
-    "requests": "Запросы",
-    "avg": "Средняя длительность",
+    "title": "Slowest routes",
+    "topTitle": "Top paths",
+    "topEmpty": "No requests in this window.",
+    "hint": "Slowest pages and API routes. Static files are left out.",
+    "route": "Route",
+    "requests": "Requests",
+    "avg": "Avg duration",
     "error5xx": "5xx",
-    "empty": "Ни у одного маршрута в этом окне нет достаточно трафика для ранжирования.",
-    "kindTabs": "Тип маршрута",
+    "empty": "No route has enough traffic in this window to rank.",
+    "kindTabs": "Route kind",
     "kind": {
-      "page": "Страницы",
+      "page": "Pages",
       "api": "API",
-      "asset": "Ресурсы"
+      "asset": "Assets"
     },
     "topTitleByKind": {
-      "page": "Топ страниц",
-      "api": "Топ маршрутов API",
-      "asset": "Топ ресурсов"
+      "page": "Top pages",
+      "api": "Top API routes",
+      "asset": "Top assets"
     },
     "kindHint": {
-      "page": "Страницы, которые открывают люди. Идентификаторы и строки запроса никогда не сохраняются.",
-      "api": "Вызовы API, сгруппированные по маршруту. Идентификаторы и строки запроса никогда не сохраняются.",
-      "asset": "Статические файлы: скрипты, стили и изображения. Считаются отдельно, чтобы не заслонять ваши страницы."
+      "page": "Pages people visit. Ids and query strings are never stored.",
+      "api": "API calls, grouped by route. Ids and query strings are never stored.",
+      "asset": "Static files such as scripts, styles and images. Counted separately so they do not bury your pages."
     }
   },
   "samples": {
-    "title": "Медленные и неудачные запросы",
-    "hint": "Выборка запросов, которые завершились ошибкой или выполнялись медленно, хранится на узле, который их обслужил.",
-    "empty": "В этом окне не попало в выборку медленных или неудачных запросов.",
-    "requestId": "ID запроса"
+    "title": "Slow and failed requests",
+    "hint": "A sample of requests that failed or ran slow, kept on the node that served them.",
+    "empty": "No slow or failed requests were sampled in this window.",
+    "requestId": "Request id"
   },
   "empty": {
-    "title": "В этом окне нет трафика",
-    "description": "Запросы появятся здесь, когда приложение начнет обслуживать трафик через домен. Попробуйте более длинное окно или проверьте, что домен указывает на это приложение.",
-    "action": "Проверить домены"
+    "title": "No traffic in this window",
+    "description": "Requests show up here once the app is serving through a domain. Try a longer window or check that a domain points at this app.",
+    "action": "Check domains"
   },
   "upstream": {
-    "title": "Часть запросов осталась без ответа приложения",
-    "body": "Код 502 или 504 означает, что прокси не достучался до приложения: оно упало, ещё запускается, отвечает слишком медленно или слушает другой порт.",
-    "logs": "Открыть логи приложения"
+    "title": "Some requests got no answer from the app",
+    "body": "A 502 or 504 means the proxy could not reach the app: it crashed, is still starting, is too slow, or listens on another port.",
+    "logs": "Open app logs"
   },
   "refused": {
-    "title": "Часть запросов отклонена (403 или 429)",
-    "body": "Так может отвечать само приложение, а также правило файрвола, бан или лимит домена перед ним. Журнал запросов не записывает, что именно сработало, поэтому проверьте это, прежде чем что-то менять.",
-    "firewall": "Открыть файрвол",
-    "domains": "Открыть защиту домена"
+    "title": "Some requests were refused (403 or 429)",
+    "body": "The app itself can answer these, and so can a firewall rule, a ban or a domain limit in front of it. The request log does not record which one, so check before changing anything.",
+    "firewall": "Open firewall",
+    "domains": "Open domain protections"
   },
   "error": {
-    "title": "Трафик недоступен",
+    "title": "Traffic is unavailable",
     "description": "{{message}}",
-    "retry": "Повторить"
+    "retry": "Try again"
   },
   "charts": {
-    "title": "Графики в реальном времени"
+    "title": "Live charts"
   },
   "shield": {
-    "title": "Защита от ботов и злоупотреблений",
-    "action": "Настроить защиту",
-    "blocked_one": "{{count}} запрос отклонен",
-    "blocked_few": "{{count}} запроса отклонено",
-    "blocked_many": "{{count}} запросов отклонено",
-    "blocked_other": "{{count}} запроса отклонено",
-    "none": "В этом окне ничего не было отклонено. Добавьте лимиты на клиента и список блокировки ботов на странице домена, чтобы скраперы не расходовали трафик.",
+    "title": "Bot and abuse shield",
+    "action": "Adjust protections",
+    "none": "Nothing was turned away in this window. Add per-client limits and a bot blocklist on the domain page to keep scrapers from running up bandwidth.",
     "reasons": {
-      "rate_limit": "Ограничение частоты",
-      "concurrency": "Слишком много открытых запросов",
-      "bad_bot": "Вредоносный бот",
-      "body_too_large": "Слишком большое тело"
-    }
+      "rate_limit": "Rate limited",
+      "concurrency": "Too many open requests",
+      "bad_bot": "Bad bot",
+      "body_too_large": "Body too large"
+    },
+    "blocked_one": "{{count}} request turned away",
+    "blocked_few": "{{count}} requests turned away",
+    "blocked_many": "{{count}} requests turned away",
+    "blocked_other": "{{count}} requests turned away"
   },
   "spikes": {
-    "title": "Всплески ошибок",
-    "hint": "Отрезки, где доля ошибок сервера выделялась на фоне остального окна, сопоставленные с деплоем, начавшимся незадолго до этого.",
-    "none": "В этом окне нет всплесков ошибок.",
-    "peak": "Ошибок сервера на пике: {{rate}}",
-    "detail": "Неудачных запросов: {{errors}} из {{requests}}. Обычно для этого окна: {{baseline}}.",
-    "afterDeploy": "После деплоя {{image}} ({{time}})",
-    "noDeploy": "Нет недавнего деплоя",
-    "logs": "Логи за этот всплеск"
+    "title": "Error spikes",
+    "hint": "Stretches where the server error share stood out from the rest of the window, matched to the deploy that started shortly before.",
+    "none": "No error spikes in this window.",
+    "peak": "{{rate}} server errors at peak",
+    "detail": "{{errors}} of {{requests}} requests failed. Typical for this window: {{baseline}}.",
+    "afterDeploy": "After deploy {{image}} ({{time}})",
+    "noDeploy": "No recent deploy",
+    "logs": "Logs for this spike"
   },
   "abuse": {
-    "title": "Защита от злоупотреблений",
-    "subtitle": "Ограничьте, как быстро один клиент может обращаться к этому приложению, и отклоняйте известные плохие адреса и агенты. Начните с режима «только лог», чтобы увидеть, что было бы заблокировано.",
-    "loadError": "Не удалось загрузить защиту от злоупотреблений: {{message}}",
-    "modeLabel": "Режим",
+    "title": "Abuse defense",
+    "subtitle": "Limit how fast one client can hit this app and turn away known bad addresses and agents. Start in log only to see what would be blocked.",
+    "loadError": "Could not load the abuse defense: {{message}}",
+    "modeLabel": "Mode",
     "modes": {
-      "off": "Выкл.",
-      "log_only": "Только лог",
-      "enforce": "Принудительно"
+      "off": "Off",
+      "log_only": "Log only",
+      "enforce": "Enforce"
     },
     "modeHints": {
-      "off": "Ничего не проверяется.",
-      "log_only": "Считает, что было бы заблокировано, и ничего не блокирует.",
-      "enforce": "Отклоняет подходящие запросы. Ограничения частоты отвечают 429 с Retry-After."
+      "off": "Nothing is checked.",
+      "log_only": "Counts what would be blocked and blocks nothing.",
+      "enforce": "Turns matching requests away. Rate limits answer 429 with Retry-After."
     },
-    "rateLabel": "Запросов на клиента",
-    "rps": "В секунду",
-    "burst": "Всплеск",
-    "suggestionFromPeak": "Предложено по вашему пику в {{peak}} запросов в секунду: {{rps}} на клиента, всплеск {{burst}}.",
-    "suggestionDefault": "Нет недавнего трафика для расчета. Предлагаемое начало: {{rps}} на клиента, всплеск {{burst}}.",
-    "useSuggestion": "Применить предложение",
-    "denyCidrs": "Блокировать адреса",
+    "rateLabel": "Requests per client",
+    "rps": "Per second",
+    "burst": "Burst",
+    "suggestionFromPeak": "Suggested from your peak of {{peak}} requests per second: {{rps}} per client, burst {{burst}}.",
+    "suggestionDefault": "No recent traffic to size from. Suggested start: {{rps}} per client, burst {{burst}}.",
+    "useSuggestion": "Use suggestion",
+    "denyCidrs": "Block addresses",
     "denyCidrsPlaceholder": "203.0.113.0/24",
-    "denyAgents": "Блокировать user agent",
+    "denyAgents": "Block user agents",
     "denyAgentsPlaceholder": "python-requests",
-    "requireUa": "Отклонять запросы без User-Agent",
-    "invalidNumber": "Частота и всплеск должны быть числами.",
-    "previewNeedsRule": "Добавьте частоту или список блокировки, чтобы увидеть эффект.",
-    "previewEmpty": "Пока нет сохраненных недавних запросов для повтора, поэтому показывать нечего.",
-    "previewResult": "Было бы заблокировано {{blocked}} из {{total}} недавних запросов ({{percent}}%)",
-    "previewWindow": "за последние {{minutes}} мин",
-    "topClients": "Больше всего затронуты клиенты: {{clients}}",
-    "enforceNeedsPreview": "Принудительный режим доступен после загрузки превью выше.",
+    "requireUa": "Turn away requests with no User-Agent",
+    "invalidNumber": "Rate and burst must be numbers.",
+    "previewNeedsRule": "Add a rate or a block list to preview its effect.",
+    "previewEmpty": "No recent requests are held to replay yet, so there is nothing to preview.",
+    "previewResult": "Would have blocked {{blocked}} of {{total}} recent requests ({{percent}}%)",
+    "previewWindow": "over the last {{minutes}} min",
+    "topClients": "Most affected clients: {{clients}}",
+    "enforceNeedsPreview": "Enforcing is available once the preview above has loaded.",
     "reasons": {
-      "rate_limit": "Ограничение частоты",
-      "deny_cidr": "Заблокированный адрес",
-      "deny_user_agent": "Заблокированный user agent",
-      "missing_user_agent": "Нет User-Agent"
+      "rate_limit": "Rate limited",
+      "deny_cidr": "Blocked address",
+      "deny_user_agent": "Blocked user agent",
+      "missing_user_agent": "No User-Agent"
     },
-    "counters": "Пропущено {{allowed}}, было бы заблокировано {{wouldBlock}}, заблокировано {{blocked}} в этом окне.",
-    "failOpen_one": "{{count}} запрос обслужен без проверки из-за сбоя защиты.",
-    "failOpen_few": "{{count}} запроса обслужено без проверки из-за сбоя защиты.",
-    "failOpen_many": "{{count}} запросов обслужено без проверки из-за сбоя защиты.",
-    "failOpen_other": "{{count}} запроса обслужено без проверки из-за сбоя защиты.",
+    "counters": "Allowed {{allowed}}, would block {{wouldBlock}}, blocked {{blocked}} in this window.",
     "status": {
-      "Off": "Выкл.",
-      "LogOnly": "Только подсчет",
-      "Enforcing": "Действует",
-      "Pending": "Применяется",
-      "NoRoutes": "Нечего защищать",
-      "ClientIPHidden": "Адреса клиентов скрыты",
-      "InvalidPolicy": "Политика недействительна"
+      "Off": "Off",
+      "LogOnly": "Counting only",
+      "Enforcing": "Enforcing",
+      "Pending": "Applying",
+      "NoRoutes": "Nothing to protect",
+      "ClientIPHidden": "Client addresses hidden",
+      "InvalidPolicy": "Policy invalid"
     },
     "statusHint": {
-      "NoRoutes": "У приложения сейчас нет проксируемого маршрута (оно остановлено, спит или это статический сайт), поэтому политике не к чему применяться.",
-      "ClientIPHidden": "Прокси впереди скрывает адреса посетителей, поэтому все посетители делили бы один лимит. Задайте доверенные прокси в настройках ingress."
+      "NoRoutes": "The app has no proxied route right now (stopped, asleep or a static site), so the policy has nothing to apply to.",
+      "ClientIPHidden": "A proxy in front hides visitor addresses, so every visitor would share one limit. Set the trusted proxies in the ingress settings."
     },
-    "save": "Сохранить",
-    "saveLogOnly": "Начать с режима «только лог»",
-    "startEnforcing": "Включить принудительно",
-    "saved": "Защита от злоупотреблений сохранена ({{mode}})."
+    "save": "Save",
+    "saveLogOnly": "Start in log only",
+    "startEnforcing": "Start enforcing",
+    "saved": "Abuse defense saved ({{mode}}).",
+    "failOpen_one": "{{count}} request was served unchecked because the defense failed.",
+    "failOpen_few": "{{count}} requests were served unchecked because the defense failed.",
+    "failOpen_many": "{{count}} requests were served unchecked because the defense failed.",
+    "failOpen_other": "{{count}} requests were served unchecked because the defense failed."
   }
 }

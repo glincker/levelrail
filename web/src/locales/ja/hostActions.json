@@ -1,41 +1,41 @@
 {
-  "title": "サーバー操作",
-  "description": "このサーバーへの root 変更です。プレビューしてから確認します。",
-  "unavailable": "ここでは使用できません: {{reason}}",
-  "loadError": "サーバー操作を読み込めませんでした。",
-  "failed": "変更に失敗しました。",
-  "done": "完了しました。",
-  "preview": "プレビュー",
-  "confirmBody": "サーバー本体を変更します。実行中のアプリに影響する場合があります。",
-  "stepUp": "サーバーを変更するには本人確認をしてください。",
+  "title": "Server actions",
+  "description": "Root changes to this server. Preview first, then confirm.",
+  "unavailable": "Not available here: {{reason}}",
+  "loadError": "Could not load server actions.",
+  "failed": "The change failed.",
+  "done": "Done.",
+  "preview": "Preview",
+  "confirmBody": "This changes the server itself. Running apps may be affected.",
+  "stepUp": "Confirm it is you to change the server.",
   "power": {
-    "title": "再起動またはシャットダウン",
-    "delay": "遅延 (分)",
-    "reboot": "サーバーを再起動",
-    "shutdown": "サーバーをシャットダウン",
-    "cancel": "キャンセル",
+    "title": "Restart or shut down",
+    "delay": "Delay in minutes",
+    "reboot": "Restart server",
+    "shutdown": "Shut down server",
+    "cancel": "Cancel",
     "scheduled": {
-      "reboot": "{{at}} に再起動が予定されています。",
-      "shutdown": "{{at}} にシャットダウンが予定されています。"
+      "reboot": "A restart is scheduled for {{at}}.",
+      "shutdown": "A shutdown is scheduled for {{at}}."
     },
-    "skipBackup": "パッチ前の安全バックアップなしで再起動"
+    "skipBackup": "Restart without the patch safety backup"
   },
   "ssh": {
-    "title": "SSH パスワードログイン",
-    "apply": "パスワードログインを無効化",
-    "pending": "新しいターミナルを開いて鍵でログインしてから変更を保持してください。そうしない場合は自動的に元に戻ります。",
-    "keep": "変更を保持",
-    "undo": "元に戻す",
-    "applied": "パスワードログインの強化は有効です。",
-    "keys": "鍵を持つアカウント: {{accounts}}"
+    "title": "SSH password login",
+    "apply": "Turn off password login",
+    "pending": "Open a new terminal and log in with your key, then keep the change. It is undone on its own otherwise.",
+    "keep": "Keep the change",
+    "undo": "Undo",
+    "applied": "Password login hardening is on.",
+    "keys": "Accounts with a key: {{accounts}}"
   },
   "docker": {
     "configFile": "daemon.json",
-    "title": "Docker 設定",
-    "liveRestore": "Docker の再起動中もコンテナを動かし続ける",
-    "nofile": "開けるファイル数の上限",
-    "apply": "設定を適用",
-    "revert": "以前の設定に戻す",
-    "restartNeeded": "ファイル数の上限は次回の Docker 再起動後に反映されます。"
+    "title": "Docker settings",
+    "liveRestore": "Keep containers running while Docker restarts",
+    "nofile": "Open file limit",
+    "apply": "Apply settings",
+    "revert": "Restore previous settings",
+    "restartNeeded": "The file limit takes effect after the next Docker restart."
   }
 }

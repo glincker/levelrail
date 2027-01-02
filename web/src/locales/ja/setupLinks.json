@@ -1,8 +1,8 @@
 {
-  "addBackupTarget": "バックアップ先を追加",
-  "addStorage": "ストレージを追加",
-  "addServer": "サーバーを追加",
-  "createDatabase": "データベースを作成",
-  "addDomain": "ドメインを追加",
-  "addEnvironment": "環境を追加"
+  "addBackupTarget": "Add a backup target",
+  "addStorage": "Add storage",
+  "addServer": "Add a server",
+  "createDatabase": "Create a database",
+  "addDomain": "Add a domain",
+  "addEnvironment": "Add an environment"
 }

@@ -1,12 +1,12 @@
 {
-  "title": "Préparation de l'hôte",
-  "description": "Réglages du noyau, synchronisation de l'horloge et fin de support du système d'exploitation de cet hôte.",
-  "summary": "Avertissements : {{warnings}} sur {{total}} contrôles",
-  "attention_one": "{{count}} avertissement",
-  "attention_other": "{{count}} avertissements",
+  "title": "Host readiness",
+  "description": "Kernel settings, clock sync and OS support date of this host.",
+  "summary": "Warnings: {{warnings}} of {{total}} checks",
   "status": {
-    "ok": "Réussi",
-    "warn": "Avertissement",
-    "unknown": "Inconnu"
-  }
+    "ok": "Pass",
+    "warn": "Warning",
+    "unknown": "Unknown"
+  },
+  "attention_one": "{{count}} warning",
+  "attention_other": "{{count}} warnings"
 }

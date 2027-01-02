@@ -1,97 +1,97 @@
 {
-  "title": "Boîte de réception des webhooks",
-  "description": "Acceptez des webhooks signés pour cette application, conservez-les et renvoyez-les.",
+  "title": "Webhook inbox",
+  "description": "Accept signed webhooks for this app, keep them and send them again.",
   "empty": {
-    "title": "Aucun hook de réception",
-    "turnOn": "La boîte de réception est désactivée par défaut. Un administrateur de l’instance doit d’abord activer le réglage webhook_inbox.enabled.",
-    "url": "Les expéditeurs doivent utiliser l’URL de réception obtenue à la création d’un hook, pas l’adresse de l’application.",
-    "openSetting": "Ouvrir le réglage"
+    "title": "No inbox hooks yet",
+    "turnOn": "The inbox is off by default. An instance admin must turn on the webhook_inbox.enabled setting first.",
+    "url": "Senders must use the inbox URL you get when you create a hook, not the app’s own address.",
+    "openSetting": "Open setting"
   },
   "mode": {
-    "github": "Signature GitHub",
-    "timestamped": "Signature horodatée",
-    "stripe": "Signature Stripe",
-    "slack": "Signature Slack",
-    "gitlab": "Jeton de signature GitLab",
+    "github": "GitHub signature",
+    "timestamped": "Timestamped signature",
+    "stripe": "Stripe signature",
+    "slack": "Slack signature",
+    "gitlab": "GitLab signing token",
     "standard-webhooks": "Standard Webhooks"
   },
-  "disabled": "Désactivé",
-  "disable": "Désactiver",
-  "enable": "Activer",
-  "delete": "Supprimer",
-  "cancel": "Annuler",
-  "failed": "Échec de la modification",
-  "deleteTitle": "Supprimer {{name}} ?",
-  "deleteDescription": "Son URL cesse de fonctionner et les webhooks conservés sont supprimés.",
-  "replayTitle": "Renvoyer ce webhook ?",
-  "replayDescription": "{{app}} le reçoit à nouveau et peut répéter la même action.",
+  "disabled": "Disabled",
+  "disable": "Disable",
+  "enable": "Enable",
+  "delete": "Delete",
+  "cancel": "Cancel",
+  "failed": "Inbox change failed",
+  "deleteTitle": "Delete {{name}}?",
+  "deleteDescription": "Its URL stops working and its stored webhooks are removed.",
+  "replayTitle": "Send this webhook again?",
+  "replayDescription": "{{app}} receives it again and may repeat what it did the first time.",
   "create": {
-    "open": "Nouveau hook de réception",
-    "title": "Nouveau hook de réception",
-    "subtitle": "Chaque hook a sa propre URL et son secret de signature.",
-    "name": "Nom",
-    "nameHint": "Minuscules, chiffres et traits d’union",
-    "mode": "Type de signature",
-    "targetPath": "Chemin dans l’application",
-    "secret": "Secret de signature",
-    "secretHint": "Gardez la valeur générée ou collez celle de l’expéditeur. Stripe, Slack et GitLab fournissent la leur. Stripe l’affiche après l’ajout de l’URL : saisissez une valeur provisoire puis changez-la.",
-    "submit": "Créer le hook"
+    "open": "New inbox hook",
+    "title": "New inbox hook",
+    "subtitle": "Each hook gets its own URL and signing secret.",
+    "name": "Name",
+    "nameHint": "Lowercase letters, digits and dashes",
+    "mode": "Signature type",
+    "targetPath": "Path on the app",
+    "secret": "Signing secret",
+    "secretHint": "Keep the generated value or paste the one your sender gave you. Stripe, Slack and GitLab issue their own. Stripe shows it after you add the URL, so enter a placeholder and change it then.",
+    "submit": "Create hook"
   },
   "created": {
-    "title": "Copiez-les maintenant",
-    "subtitle": "Affichés une seule fois. Les expéditeurs doivent utiliser cette URL.",
-    "url": "URL de réception",
-    "secret": "Secret de signature",
-    "copy": "Copier : {{what}}",
-    "done": "Terminé"
+    "title": "Copy these now",
+    "subtitle": "They are shown once. Senders must use this inbox URL.",
+    "url": "Inbox URL",
+    "secret": "Signing secret",
+    "copy": "Copy {{what}}",
+    "done": "Done"
   },
   "deliveries": {
-    "show": "Livraisons",
-    "empty": "Aucun webhook reçu.",
-    "attempts": "Tentatives : {{count}}",
-    "view": "Voir",
-    "replay": "Renvoyer",
-    "sent": "Webhook envoyé à l’application",
-    "replayFailed": "Échec du renvoi"
+    "show": "Deliveries",
+    "empty": "No webhooks received yet.",
+    "attempts": "Attempts: {{count}}",
+    "view": "View",
+    "replay": "Replay",
+    "sent": "Webhook sent to the app",
+    "replayFailed": "Replay failed"
   },
   "payload": {
-    "title": "Webhook conservé",
-    "subtitle": "Les valeurs sensibles sont masquées.",
-    "binary": "Contenu binaire, non affiché."
+    "title": "Stored webhook",
+    "subtitle": "Sensitive values are masked.",
+    "binary": "Binary body, not shown."
   },
   "secret": {
-    "change": "Changer le secret",
-    "title": "Nouveau secret pour {{name}}",
-    "subtitle": "L’ancien secret cesse aussitôt de fonctionner.",
-    "submit": "Enregistrer le secret"
+    "change": "Change secret",
+    "title": "New secret for {{name}}",
+    "subtitle": "The old secret stops working right away.",
+    "submit": "Save secret"
   },
   "status": {
-    "pending": "En attente",
-    "delivered": "Livré"
+    "pending": "Pending",
+    "delivered": "Delivered"
   },
   "refusal": {
-    "line": "Dernier refus : {{reason}}. Nombre : {{count}}, {{when}}.",
+    "line": "Last refused: {{reason}}. Times: {{count}}, {{when}}.",
     "reason": {
-      "bad_signature": "signature non valide",
-      "headers_too_large": "en-têtes trop volumineux",
-      "body_too_large": "corps trop volumineux",
-      "rate_limited": "trop de requêtes",
-      "inbox_full": "boîte pleine",
-      "server_full": "stockage du serveur plein",
-      "secret_unavailable": "secret de signature indisponible"
+      "bad_signature": "bad signature",
+      "headers_too_large": "headers too large",
+      "body_too_large": "body too large",
+      "rate_limited": "too many requests",
+      "inbox_full": "inbox full",
+      "server_full": "server storage full",
+      "secret_unavailable": "signing secret unavailable"
     }
   },
   "path": {
-    "change": "Modifier le chemin",
-    "title": "Chemin de {{name}}",
-    "subtitle": "Les renvois et les tests utilisent ce chemin.",
-    "submit": "Enregistrer le chemin"
+    "change": "Edit path",
+    "title": "Path for {{name}}",
+    "subtitle": "Replays and test sends use this path.",
+    "submit": "Save path"
   },
   "test": {
-    "send": "Envoyer un test",
-    "title": "Envoyer un test à {{name}} ?",
-    "description": "{{app}} reçoit un exemple signé et peut agir en conséquence.",
-    "ok": "L’application a répondu {{code}}",
-    "failed": "Échec du test"
+    "send": "Send test",
+    "title": "Send a test to {{name}}?",
+    "description": "{{app}} receives a signed sample and may act on it.",
+    "ok": "The app answered {{code}}",
+    "failed": "Test send failed"
   }
 }

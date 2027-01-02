@@ -1,14 +1,14 @@
 {
-  "title": "Git 提交的机器人身份",
-  "description": "Levelrail 向已连接仓库写入提交和拉取请求时使用的作者。每个仓库可以有自己的身份。提交始终进入分支,代理的写入可以先挂起等待批准。",
-  "name": "名称",
-  "email": "邮箱",
-  "overrides": "按仓库设置身份",
-  "noOverrides": "没有覆盖项。所有仓库都使用上面的身份。",
-  "repo": "仓库",
+  "title": "Bot identity for git commits",
+  "description": "The author on commits and pull requests Levelrail writes to a connected repository. A repository can have its own identity. Commits always land on a branch, and an agent write can be held for approval.",
+  "name": "Name",
+  "email": "Email",
+  "overrides": "Per repository identity",
+  "noOverrides": "No overrides. Every repository uses the identity above.",
+  "repo": "Repository",
   "repoPlaceholder": "owner/repo",
-  "add": "添加",
-  "remove": "移除",
-  "save": "保存",
-  "saveFailed": "无法保存身份"
+  "add": "Add",
+  "remove": "Remove",
+  "save": "Save",
+  "saveFailed": "Could not save the identity"
 }

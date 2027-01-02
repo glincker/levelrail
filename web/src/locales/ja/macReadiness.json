@@ -1,5 +1,5 @@
 {
-  "title": "Mac サーバーの準備状況",
-  "description": "停電後にこの Mac が自動で復帰するかどうか。",
-  "toCheck": "要確認 {{count}} 件"
+  "title": "Mac server readiness",
+  "description": "Whether this Mac comes back on its own after a power cut.",
+  "toCheck": "{{count}} to check"
 }

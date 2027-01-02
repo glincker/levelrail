@@ -1,36 +1,36 @@
 {
-  "title": "4つの手順で{{provider}}を接続",
-  "stepApp": "OAuthアプリケーションのページを開き、アプリケーションを作成します。",
-  "openApp": "{{host}}のアプリケーションページを開く",
+  "title": "Connect {{provider}} in four steps",
+  "stepApp": "Open the OAuth application page and create an application.",
+  "openApp": "Open {{host}} application page",
   "appHint": {
-    "gitlab": "ユーザー設定のアプリケーションにあります。グループや管理者のアプリケーションも使えます。",
-    "gitea": "設定、アプリケーション、OAuth2アプリケーションの管理にあります。機密クライアントにチェックを入れます。",
-    "forgejo": "設定、アプリケーション、OAuth2アプリケーションの管理にあります。機密クライアントにチェックを入れます。",
-    "bitbucket": "ワークスペースを開き、設定、OAuthコンシューマー、コンシューマーを追加の順に進みます。プライベートコンシューマーにチェックを入れます。"
+    "gitlab": "Under User Settings, Applications. A group or admin application works too.",
+    "gitea": "Under Settings, Applications, Manage OAuth2 Applications. Tick Confidential Client.",
+    "forgejo": "Under Settings, Applications, Manage OAuth2 Applications. Tick Confidential Client.",
+    "bitbucket": "Open the workspace, then Settings, OAuth consumers, Add consumer. Tick This is a private consumer."
   },
-  "stepRedirect": "リダイレクトURI(コールバックURL)を次の値とまったく同じに設定します。",
-  "redirectLabel": "リダイレクトURI",
-  "copy": "コピー",
-  "copied": "コピーしました",
-  "copyFailed": "コピーできませんでした。URIを選択して手動でコピーしてください。",
-  "stepScopes": "次のスコープを選択します。",
-  "scopesLabel": "選択するスコープ",
-  "scopesNone": "このプロバイダーにはスコープの一覧がありません。求められたらリポジトリの読み取りと書き込みを許可してください。",
-  "stepPaste": "下にクライアントIDとシークレットを貼り付け、保存して認可します。",
+  "stepRedirect": "Set the redirect URI (callback URL) to exactly this value.",
+  "redirectLabel": "Redirect URI",
+  "copy": "Copy",
+  "copied": "Copied",
+  "copyFailed": "Could not copy. Select the URI and copy it by hand.",
+  "stepScopes": "Select these scopes.",
+  "scopesLabel": "Scopes to select",
+  "scopesNone": "This provider has no scope list. Grant repository read and write when it asks.",
+  "stepPaste": "Paste the client ID and secret below, then save and authorize.",
   "hint": {
-    "https": "このアドレスはHTTPSなので、プロバイダーはリダイレクトURIとして受け付けます。",
-    "loopback": "ローカルアドレスです。多くのプロバイダーは、このブラウザーからのテストに限り受け付けます。",
-    "insecure": "このアドレスは通常のHTTPで、多くのプロバイダーはリダイレクトURIとして拒否します。HTTPSを使うか、トークンで接続してください。"
+    "https": "This address is HTTPS, so the provider will accept it as a redirect URI.",
+    "loopback": "This is a local address. Most providers accept it for testing from this browser only.",
+    "insecure": "This address is plain HTTP and most providers refuse it as a redirect URI. Use HTTPS or connect with a token."
   },
   "fallback": {
-    "title": "ここではOAuthを使えませんか。",
-    "body": "トークンならリダイレクトURI、公開ドメイン、アプリケーションは不要です。",
-    "action": "代わりにトークンで接続"
+    "title": "Cannot use OAuth here?",
+    "body": "A token needs no redirect URI, no public domain and no application.",
+    "action": "Connect with a token instead"
   },
   "field": {
-    "empty": "この項目は必須です。",
-    "whitespace": "貼り付けた値のスペースや改行を取り除いてください。",
-    "unusual": "一般的な{{provider}}の値の形式ではありません。すべてコピーできているか確認してください。"
+    "empty": "This field is required.",
+    "whitespace": "Remove the spaces or line breaks from the pasted value.",
+    "unusual": "This does not look like a typical {{provider}} value. Check you copied the whole thing."
   },
   "name": {
     "gitlab": "GitLab",
@@ -41,126 +41,122 @@
     "azure_devops": "Azure DevOps"
   },
   "methods": {
-    "title": "接続方法",
-    "recommended": "おすすめ",
-    "selfManaged": "セルフマネージドのGitLabもどの方法でも使えます。接続パネルでベースURLを入力してください。",
+    "title": "Ways to connect",
+    "recommended": "Recommended",
+    "selfManaged": "Self-managed GitLab works with every method: enter your base URL in the connect panel.",
     "status": {
-      "connected": "接続済み",
-      "not_connected": "未接続",
-      "needs_attention": "要確認",
-      "expires_soon": "まもなく期限切れ"
+      "connected": "Connected",
+      "not_connected": "Not connected",
+      "needs_attention": "Needs attention",
+      "expires_soon": "Expires soon"
     },
     "oauth": {
-      "name": "OAuthアプリケーション",
-      "unlocks": "プロバイダー経由でサインインします。リポジトリ、Webhook、ステータス、コメントが使え、自動で更新されます。",
-      "action": "OAuthで接続"
+      "name": "OAuth application",
+      "unlocks": "Sign in through the provider. Unlocks repositories, webhooks, status and comments, and refreshes by itself.",
+      "action": "Connect with OAuth"
     },
     "token": {
-      "name": "アクセストークン",
-      "unlocks": "個人、プロジェクト、グループのトークンを貼り付けます。リダイレクトURIや公開ドメインは不要です。",
-      "action": "トークンで接続"
+      "name": "Access token",
+      "unlocks": "Paste a personal, project or group token. No redirect URI or public domain needed.",
+      "action": "Connect with a token"
     },
     "deploy_token": {
-      "name": "デプロイトークン",
-      "unlocks": "イメージのデプロイ用に、読み取り専用のレジストリプル(read_registry)ができます。",
-      "action": "レジストリ認証情報"
+      "name": "Deploy token",
+      "unlocks": "Read-only registry pulls (read_registry) for deploying images.",
+      "action": "Registry credentials"
     },
     "ci_job": {
-      "name": "CIジョブトークンまたはOIDC",
-      "unlocks": "保存したシークレットなしでパイプラインジョブがデプロイできます。",
-      "action": "CI信頼を設定"
+      "name": "CI job token or OIDC",
+      "unlocks": "Let pipeline jobs deploy without a stored secret.",
+      "action": "Set up CI trust"
     }
   },
   "access": {
-    "matrix": "アクセスとスコープ",
-    "allowed": "許可",
-    "notAllowed": "不許可",
-    "needsScope": "{{scope}}が必要",
-    "notReported": "未報告",
-    "scopesUnknown": "コントロールプレーンはこのアカウントの付与済みスコープをまだ報告しないため、各機能は未報告と表示されます。",
-    "scopes": "付与済みスコープ",
-    "sees": "参照できる範囲",
-    "projects_one": "{{count}}件のプロジェクト",
-    "projects_other": "{{count}}件のプロジェクト",
-    "expires": "トークンの有効期限",
-    "lastUsed": "最終使用",
-    "addScope": "スコープを追加",
-    "addScopeMissing": "スコープを拡張するエンドポイントが必要です。現状は再認可するか、スコープの多いトークンを追加してください。",
-    "rotate": "トークンをローテーション",
-    "addAnother": "別のアカウントを追加",
-    "inferred": "推定",
-    "rotateOauth": "OAuth 接続は自動で更新されるため、ローテーションするトークンはありません。",
-    "rotateUnsupported": "このプロバイダーではこの認証情報をローテーションできません。新しいトークンを追加し、古いものを切断してください。"
+    "matrix": "Access and scope",
+    "allowed": "Allowed",
+    "notAllowed": "Not allowed",
+    "needsScope": "Needs {{scope}}",
+    "notReported": "Not reported",
+    "scopesUnknown": "The control plane does not report the granted scopes for this account yet, so each feature shows Not reported.",
+    "scopes": "Granted scopes",
+    "sees": "Can see",
+    "expires": "Token expiry",
+    "lastUsed": "Last used",
+    "addScope": "Add scope",
+    "addScopeMissing": "Needs an endpoint that upgrades scopes. For now, re-authorize or add a token with more scopes.",
+    "rotate": "Rotate token",
+    "addAnother": "Add another account",
+    "inferred": "Inferred",
+    "rotateOauth": "OAuth connections renew themselves, so there is no token to rotate.",
+    "rotateUnsupported": "This provider cannot rotate this credential. Add a new token and disconnect the old one.",
+    "projects_other": "{{count}} projects"
   },
   "cap": {
-    "list_repos": "リポジトリの一覧",
-    "clone_sync": "クローンと同期",
-    "commit_status": "コミットステータス",
-    "mr_comments": "マージリクエストのコメントとプレビュー",
-    "registry_pull": "レジストリプル",
-    "import_group": "グループのインポート",
-    "register_webhook": "Webhookの自動登録",
-    "tag_push_trigger": "タグとプッシュのトリガー",
-    "deployments_report": "デプロイの報告"
+    "list_repos": "List repositories",
+    "clone_sync": "Clone and sync",
+    "commit_status": "Commit status",
+    "mr_comments": "Merge request comments and previews",
+    "registry_pull": "Registry pull",
+    "import_group": "Import a group",
+    "register_webhook": "Auto-register webhooks",
+    "tag_push_trigger": "Tag and push triggers",
+    "deployments_report": "Deployments reporting"
   },
   "next": {
-    "title": "追加できること",
+    "title": "What you can add",
     "import": {
-      "title": "リポジトリをインポート",
-      "body": "リポジトリやグループ全体を選んでアプリにします。",
-      "action": "ソースを開く"
+      "title": "Import repositories",
+      "body": "Pick repositories or a whole group and turn them into apps.",
+      "action": "Open sources"
     },
     "previews": {
-      "title": "マージリクエストのプレビューを有効化",
-      "body": "開いているマージリクエストごとにプレビューをデプロイします。",
-      "action": "ソースを開く"
+      "title": "Enable merge request previews",
+      "body": "Deploy a preview for each open merge request.",
+      "action": "Open sources"
     },
     "ci": {
-      "title": "CI信頼を追加",
-      "body": "パイプラインジョブが短期間のIDでデプロイできます。",
-      "action": "パイプラインを開く"
+      "title": "Add CI trust",
+      "body": "Let pipeline jobs deploy with a short-lived identity.",
+      "action": "Open pipelines"
     },
     "webhook": {
-      "title": "Webhookを追加",
-      "body": "デプロイとビルドのイベントを別のサービスに送ります。",
-      "action": "Webhookを開く"
+      "title": "Add a webhook",
+      "body": "Send deploy and build events to another service.",
+      "action": "Open webhooks"
     },
     "registry": {
-      "title": "レジストリを接続",
-      "body": "プライベートイメージ用のプル認証情報を保存します。",
-      "action": "レジストリ認証情報を開く"
+      "title": "Connect a registry",
+      "body": "Store pull credentials for private images.",
+      "action": "Open registry credentials"
     }
   },
   "credential": {
-    "noExpiry": "有効期限の報告なし",
-    "autoRenews": "自動更新",
-    "expiresInHours_one": "あと{{count}}時間で期限切れ",
-    "expiresInHours_other": "あと{{count}}時間で期限切れ",
-    "expiresInDays_one": "あと{{count}}日で期限切れ",
-    "expiresInDays_other": "あと{{count}}日で期限切れ",
-    "expired_one": "{{count}}日前に期限切れ",
-    "expired_other": "{{count}}日前に期限切れ",
-    "lastRefresh": "{{when}}に更新",
-    "refreshFailing": "更新に失敗しています",
-    "reauthorize": "再認可"
+    "noExpiry": "No expiry reported",
+    "autoRenews": "Auto-renews",
+    "lastRefresh": "Refreshed {{when}}",
+    "refreshFailing": "Refresh failing",
+    "reauthorize": "Re-authorize",
+    "expiresInHours_other": "Expires in {{count}} hours",
+    "expiresInDays_other": "Expires in {{count}} days",
+    "expired_other": "Expired {{count}} days ago"
   },
   "rotate": {
-    "title": "{{label}} のトークンをローテーションしますか?",
-    "description": "プロバイダー上のアクセストークンを置き換えます。",
-    "consequence": "GitLab が新しいトークンを発行し、古いトークンは直ちに使えなくなります。この接続を使うビルドとプルは自動で切り替わります。",
-    "confirm": "トークンをローテーション",
-    "pending": "ローテーション中",
-    "expiryLabel": "新しいトークンの有効期限 (YYYY-MM-DD)",
-    "expiryHint": "ローテーション期間 {{days}} 日から入力済みです。空にするとプロバイダーが決めます。",
+    "title": "Rotate the token for {{label}}?",
+    "description": "This replaces the access token on the provider.",
+    "consequence": "GitLab issues a new token and the old one stops working at once. Builds and pulls that use this connection switch over automatically.",
+    "confirm": "Rotate token",
+    "pending": "Rotating",
+    "expiryLabel": "New token expiry (YYYY-MM-DD)",
+    "expiryHint": "Prefilled from the {{days}} day rotation lifetime. Clear it to let the provider decide.",
     "errors": {
-      "noMasterKey": "ローテーションにはコントロールプレーンのマスターキーが必要です。暗号鍵で設定してから再試行してください。",
-      "provider": "プロバイダーがローテーションを完了しませんでした。現在のトークンは変わりません。少し待って再試行してください。",
-      "badDate": "YYYY-MM-DD 形式の日付を入力してください。"
+      "noMasterKey": "Rotation needs a master key on the control plane. Set one up under encryption keys, then try again.",
+      "provider": "The provider did not complete the rotation. The current token is unchanged, try again in a moment.",
+      "badDate": "Use a date in YYYY-MM-DD format."
     },
     "toast": {
-      "done": "トークンをローテーションしました",
-      "expires": "新しいトークンは {{date}} に期限切れになります。",
-      "noExpiry": "新しいトークンの有効期限はプロバイダーから報告されませんでした。"
+      "done": "Token rotated",
+      "expires": "New token expires {{date}}.",
+      "noExpiry": "The provider reported no expiry for the new token."
     }
   }
 }

@@ -1,0 +1,50 @@
+{
+  "title": "Clean stops",
+  "loadError": "Stop results could not be loaded: {{error}}",
+  "state": {
+    "forced": "Killed on {{forced}} of its last {{stops}} stops.",
+    "clean": "The last stop was clean.",
+    "no_data": "No stop recorded yet.",
+    "not_measured": "Not measured on this server."
+  },
+  "reason": {
+    "no_handler": "The app has no handler for the stop signal. It needs a small init process.",
+    "slow_handler": "The app needs more time to stop than it is given. A longer wait makes deploys longer.",
+    "shell_wrapper": "A shell runs the start command and does not pass the stop signal on. Put exec before the final command.",
+    "unknown": "The reason is not known, so nothing is changed automatically.",
+    "init_first": "The app did not stop when asked. As the first process it may ignore the signal, so a small init process is tried first.",
+    "unmeasured": "The longer wait has not been measured yet. Restart or deploy the app first."
+  },
+  "plan": {
+    "init": "Init process: {{from}} to {{to}}. The app restarts to measure.",
+    "stop_timeout": "Stop wait: {{from}} s to {{to}} s. The app restarts to measure."
+  },
+  "fix": "Fix and check",
+  "checking": "Checking the next stop",
+  "check": {
+    "checking": "Checking the next stop",
+    "fixed": "Stopped cleanly in {{seconds}} s.",
+    "put_back": "It was still killed, so the old value was put back.",
+    "kept": "The new setting is saved, but the check did not finish.",
+    "failed": "The check failed. Look at the app timeline."
+  },
+  "confirm": {
+    "title": "Fix and restart {{app}}?",
+    "replacements": "The container is replaced twice, three times if the old value is put back.",
+    "downtime": "An app with one replica is unavailable while it is replaced."
+  },
+  "list": {
+    "title": "How apps stop",
+    "loading": "Loading how apps stop",
+    "retry": "Try again",
+    "empty": "No app to show yet.",
+    "forced": "Forced on the last stop ({{forced}} of {{stops}})",
+    "clean": "Clean",
+    "no_data": "No stop recorded",
+    "not_measured": "Not measured",
+    "seconds": "{{seconds}} s",
+    "fix": "Fix on the app",
+    "fixName": "Fix how {{app}} stops",
+    "showMore": "Show {{count}} more"
+  }
+}

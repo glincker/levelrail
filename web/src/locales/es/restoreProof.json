@@ -1,30 +1,30 @@
 {
-  "title": "Última restauración probada",
+  "title": "Last proven restore",
   "state": {
-    "proven": "Probada",
-    "stale": "Desactualizada",
-    "failing": "Fallando",
-    "never": "Sin probar",
-    "none": "Sin datos",
-    "not_applicable": "No aplicable"
+    "proven": "Proven",
+    "stale": "Out of date",
+    "failing": "Failing",
+    "never": "Not proven",
+    "none": "No data",
+    "not_applicable": "Not applicable"
   },
   "kind": {
-    "volume": "Volumen",
-    "database": "Base de datos"
+    "volume": "Volume",
+    "database": "Database"
   },
-  "run": "Ejecutar simulacro",
-  "started": "Se iniciaron {{count}} simulacro(s) de restauración. Los resultados aparecen aquí.",
-  "startFailed": "No se pudo iniciar el simulacro de restauración.",
-  "summary": "Última restauración probada: {{date}}, {{proven}} de {{total}} recursos.",
-  "summaryNone": "Aún sin prueba completa, {{proven}} de {{total}} recursos probados.",
-  "localOnly": "Las pruebas de restauración necesitan un destino de copia remoto. Conecta uno aquí y elígelo para las copias de esta app.",
-  "noBackup": "El simulacro necesita al menos una copia de seguridad. Cree una ahora en la página de copias.",
-  "openBackups": "Abrir copias de seguridad",
-  "notMeasured": "sin medir",
-  "recovery": "Restaurado en {{value}}, medido {{age}}",
-  "recoveryNone": "Tiempo de restauración: sin medir",
-  "dataWindow": "Ventana de datos: {{value}}",
-  "appRecovery": "Tiempo de restauración de la app: {{value}}.",
-  "appRecoverySum": "Tiempo de restauración de la app: {{value}} (suma de restauraciones separadas).",
-  "appDataWindow": "Ventana de datos de la app: {{value}}."
+  "run": "Run drill",
+  "started": "Started {{count}} restore drill(s). Results appear here.",
+  "startFailed": "Could not start the restore drill.",
+  "summary": "Last proven restore: {{date}}, {{proven}} of {{total}} resources.",
+  "summaryNone": "No full proof yet, {{proven}} of {{total}} resources proven.",
+  "localOnly": "Restore drills need a remote backup target. Connect one here, then choose it for this app's backups.",
+  "noBackup": "A drill needs at least one backup. Back up now from the backups page.",
+  "openBackups": "Open backups",
+  "notMeasured": "not measured",
+  "recovery": "Restored in {{value}}, timed {{age}}",
+  "recoveryNone": "Restore time: not measured",
+  "dataWindow": "Data window: {{value}}",
+  "appRecovery": "App restore time: {{value}}.",
+  "appRecoverySum": "App restore time: {{value}} (added up from separate restores).",
+  "appDataWindow": "App data window: {{value}}."
 }

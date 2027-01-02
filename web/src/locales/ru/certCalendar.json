@@ -1,40 +1,40 @@
 {
-  "title": "Календарь истечения",
-  "save": "Сохранить",
+  "title": "Expiry calendar",
+  "save": "Save",
   "feed": {
-    "heading": "Лента календаря",
-    "name": "Название ленты",
-    "namePlaceholder": "Рабочий календарь",
-    "scope": "Уровень подробности",
+    "heading": "Calendar feed",
+    "name": "Feed name",
+    "namePlaceholder": "Work calendar",
+    "scope": "Feed detail",
     "scopes": {
-      "counts": "Только заголовки",
-      "names": "С именами хостов"
+      "counts": "Titles only",
+      "names": "With hostnames"
     },
     "scopeHelp": {
-      "counts": "События показывают только тип сертификата, без имён.",
-      "names": "События называют каждый сертификат и перечисляют его хосты."
+      "counts": "Events show the kind of certificate only, no names.",
+      "names": "Events name each certificate and list its hosts."
     },
-    "create": "Создать ленту",
-    "shownOnce": "Скопируйте этот адрес сейчас. Он показывается только один раз.",
-    "url": "Адрес ленты",
-    "copy": "Копировать",
-    "none": "Лент пока нет. Создайте ленту, чтобы подписаться в приложении календаря.",
-    "lastUsed": "Использована {{when}}",
-    "confirmTitle": "Отозвать ленту {{name}}?",
-    "confirmBody": "Её адрес перестанет работать. Подписанные календари перестанут обновляться без какого-либо предупреждения.",
-    "neverUsed": "Ещё не использовалась",
-    "revoke": "Отозвать ленту {{name}}"
+    "create": "Create feed",
+    "shownOnce": "Copy this address now. It is shown only once.",
+    "url": "Feed address",
+    "copy": "Copy",
+    "none": "No feeds yet. Create one to subscribe from a calendar app.",
+    "lastUsed": "Used {{when}}",
+    "confirmTitle": "Revoke feed {{name}}?",
+    "confirmBody": "Its address stops working. Every calendar subscribed to it stops updating, with no warning in the calendar.",
+    "neverUsed": "Not used yet",
+    "revoke": "Revoke feed {{name}}"
   },
   "alarms": {
-    "label": "Напоминания (за сколько дней до окончания)",
-    "help": "Через запятую, например 14, 3."
+    "label": "Reminders (days before expiry)",
+    "help": "Comma separated, for example 14, 3."
   },
   "digest": {
-    "heading": "Еженедельная сводка",
-    "enabled": "Отправлять еженедельную сводку",
-    "channels": "Куда отправлять",
-    "noChannels": "Нет включённых каналов уведомлений. Добавьте канал в разделе оповещений.",
-    "test": "Отправить тестовую сводку",
-    "tested": "Отправлено в каналов: {{sent}}, с ошибкой: {{failed}}"
+    "heading": "Weekly digest",
+    "enabled": "Send a weekly digest",
+    "channels": "Send to",
+    "noChannels": "No enabled notification channels. Add one under Alerts.",
+    "test": "Send a test digest",
+    "tested": "Sent to {{sent}} channels, {{failed}} failed"
   }
 }

@@ -1,79 +1,79 @@
 {
-  "title": "ダイナミックDNS",
-  "description": "パブリックIPが変わったときに、DNSレコードがこのサーバーを指し続けるようにします。変更はすぐに適用されます。",
+  "title": "Dynamic DNS",
+  "description": "Keeps a DNS record pointed at this server when its public IP changes. Changes apply immediately.",
   "status": {
-    "running": "実行中",
-    "failing": "失敗中",
-    "off": "オフ",
-    "label": "アップデーターの状態"
+    "running": "Running",
+    "failing": "Failing",
+    "off": "Off",
+    "label": "Updater status"
   },
   "source": {
-    "stored": "保存済み",
-    "default": "既定値を使用中"
+    "stored": "Saved",
+    "default": "Using defaults"
   },
-  "enabled": "有効",
+  "enabled": "Enabled",
   "provider": {
-    "label": "プロバイダー",
-    "generic": "汎用URL",
+    "label": "Provider",
+    "generic": "Generic URL",
     "duckdns": "DuckDNS",
-    "godaddy": "GoDaddy",
     "porkbun": "Porkbun",
-    "desec": "deSEC"
+    "desec": "deSEC",
+    "godaddy": "GoDaddy"
   },
   "domains": {
-    "label": "DuckDNSのドメイン",
+    "label": "DuckDNS domains",
     "placeholder": "myhome,office",
-    "placeholderGodaddy": "home.example.com",
-    "labelHosts": "更新するホスト名",
+    "labelHosts": "Hostnames to update",
     "placeholderPorkbun": "home.example.com",
-    "placeholderDesec": "home.example.dedyn.io"
+    "placeholderDesec": "home.example.dedyn.io",
+    "placeholderGodaddy": "home.example.com"
   },
   "target": {
-    "labelGeneric": "更新URL",
-    "labelDuckdns": "DuckDNSトークン",
-    "placeholder": "貼り付けて設定または置換",
-    "configured": "設定済み({{host}})",
-    "configuredNoHost": "設定済み",
-    "notConfigured": "未設定",
-    "clear": "削除",
-    "cleared": "認証情報を削除しました。",
-    "labelGodaddy": "GoDaddy キー:シークレット",
+    "labelGeneric": "Update URL",
+    "labelDuckdns": "DuckDNS token",
     "labelPorkbun": "Porkbun apikey:secretapikey",
-    "labelDesec": "deSEC API トークン"
+    "labelDesec": "deSEC API token",
+    "placeholder": "Paste to set or replace",
+    "configured": "Configured ({{host}})",
+    "configuredNoHost": "Configured",
+    "notConfigured": "Not configured",
+    "clear": "Clear",
+    "cleared": "Credential cleared.",
+    "labelGodaddy": "GoDaddy key:secret"
   },
   "advanced": {
-    "toggle": "詳細設定 (9)",
-    "interval": "確認間隔(秒)",
-    "timeout": "タイムアウト(秒)",
-    "minGap": "更新の最小間隔(秒)",
-    "reassert": "再送間隔(秒)",
-    "failAlertAfter": "失敗が続いたらアラート",
-    "quorum": "プローブのクォーラム",
-    "probeUrls": "プローブURL(1行に1件)",
-    "allowPrivate": "プライベートアドレスを許可",
-    "summary": "{{interval}}秒ごと、タイムアウト{{timeout}}秒、クォーラム{{quorum}}、{{failAlertAfter}}回失敗でアラート",
-    "allowInsecureHttp": "平文のHTTPを許可"
+    "toggle": "Advanced settings (9)",
+    "interval": "Check every (s)",
+    "timeout": "Timeout (s)",
+    "minGap": "Min gap between updates (s)",
+    "reassert": "Re-send every (s)",
+    "failAlertAfter": "Alert after failures",
+    "quorum": "Probe quorum",
+    "probeUrls": "Probe URLs (one per line)",
+    "allowPrivate": "Allow private addresses",
+    "summary": "Every {{interval}}s, timeout {{timeout}}s, quorum {{quorum}}, alert after {{failAlertAfter}} failures",
+    "allowInsecureHttp": "Allow plain HTTP"
   },
   "last": {
-    "title": "前回の確認",
-    "never": "まだ確認していません",
+    "title": "Last check",
+    "never": "No check yet",
     "ip": "IP {{ip}}",
-    "result": "結果: {{result}}",
-    "check": "{{when}}に確認",
-    "change": "{{when}}に変更",
-    "failures": "{{count}}回連続で失敗",
-    "alert": "アラート発生中"
+    "result": "Result: {{result}}",
+    "check": "checked {{when}}",
+    "change": "changed {{when}}",
+    "failures": "{{count}} failures in a row",
+    "alert": "Alert active"
   },
   "result": {
-    "ok": "正常",
-    "failing": "失敗中",
-    "pending": "保留中",
-    "not running": "停止中"
+    "ok": "ok",
+    "failing": "failing",
+    "pending": "pending",
+    "not running": "not running"
   },
-  "save": "保存",
-  "saving": "保存中...",
-  "saved": "ダイナミックDNSを保存しました。",
+  "save": "Save",
+  "saving": "Saving...",
+  "saved": "Dynamic DNS saved.",
   "error": {
-    "number": "1以上の整数を指定してください。"
+    "number": "Use whole numbers of 1 or more."
   }
 }

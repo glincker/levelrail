@@ -1,114 +1,114 @@
 {
-  "title": "Ёмкость",
+  "title": "Capacity",
   "sections": {
-    "label": "Разделы этой страницы",
-    "placement": "Размещение",
-    "drains": "Опустошения",
-    "maintenance": "Обслуживание",
-    "updates": "Обновления",
-    "history": "История",
-    "metrics": "Метрики"
+    "label": "Sections on this page",
+    "placement": "Placement",
+    "drains": "Drains",
+    "maintenance": "Maintenance",
+    "updates": "Updates",
+    "history": "History",
+    "metrics": "Metrics"
   },
-  "freeSpace": "Свободное место",
-  "waiting": "Ожидание первых показаний хоста с этого узла.",
-  "noReading": "Нет показаний",
-  "freePct": "{{pct}}% свободно",
-  "usedPct": "{{pct}}% занято",
+  "freeSpace": "Free space",
+  "waiting": "Waiting for the first host reading from this node.",
+  "noReading": "No reading",
+  "freePct": "{{pct}}% free",
+  "usedPct": "{{pct}}% used",
   "metrics": {
-    "disk": "Диск",
-    "inodes": "Иноды",
-    "memory": "Память",
+    "disk": "Disk",
+    "inodes": "Inodes",
+    "memory": "Memory",
     "swap": "Swap"
   },
   "levels": {
-    "warn": "Мало",
-    "critical": "Критично"
+    "warn": "Low",
+    "critical": "Critical"
   },
-  "blocked": "Новые сборки и деплои на этом узле заблокированы: {{reason}}. Работающая версия продолжает отвечать. Освободите место, чтобы снять блокировку.",
-  "cleanupUnsupported": "Очистка пока работает только на узле плоскости управления. Освободите место на этом узле напрямую.",
-  "dialogTitle": "Освободить место",
-  "dialogBody": "Проверьте, что будет удалено. Образы и тома для отката никогда не удаляются.",
-  "scanning": "Сканирование узла...",
-  "neverRemoved": "Никогда не удаляется",
-  "more": "и ещё {{count}}",
-  "cancel": "Отмена",
-  "confirm": "Освободить {{size}}",
-  "freeing": "Освобождение...",
-  "freed": "Освобождено {{size}}",
+  "blocked": "New builds and deploys on this node are blocked: {{reason}}. The running version keeps serving. Free up space to unblock.",
+  "cleanupUnsupported": "Cleanup runs on the control plane node only for now. Free up space on this node directly.",
+  "dialogTitle": "Free space",
+  "dialogBody": "Review what would be removed. Rollback images and volumes are never deleted.",
+  "scanning": "Scanning the node...",
+  "neverRemoved": "Never removed",
+  "more": "and {{count}} more",
+  "cancel": "Cancel",
+  "confirm": "Free {{size}}",
+  "freeing": "Freeing...",
+  "freed": "Freed {{size}}",
   "classes": {
     "dangling_images": {
-      "title": "Висячие образы",
-      "hint": "Слои образов без тегов, которые не использует ни один контейнер."
+      "title": "Dangling images",
+      "hint": "Untagged image layers no container uses."
     },
     "build_cache": {
-      "title": "Кэш сборок",
-      "hint": "Неиспользуемый кэш сборок старше лимита по возрасту или сверх бюджета."
+      "title": "Build cache",
+      "hint": "Idle build cache past its age limit or over budget."
     },
     "stopped_containers": {
-      "title": "Остановленные контейнеры",
-      "hint": "Завершённые контейнеры, которые больше не нужны ни одному приложению."
+      "title": "Stopped containers",
+      "hint": "Exited containers no app still wants."
     },
     "rollback_images": {
-      "title": "Образы, сохранённые для отката",
-      "hint": "Образы с тегами, которые могут понадобиться при откате."
+      "title": "Images kept for rollback",
+      "hint": "Tagged images that a rollback may need."
     },
     "orphaned_volumes": {
-      "title": "Осиротевшие тома",
-      "hint": "Показаны только для просмотра. Отсюда тома никогда не удаляются."
+      "title": "Orphaned volumes",
+      "hint": "Shown for review only. Volumes are never deleted from here."
     }
   },
-  "settings": "Пороги и автоочистка",
-  "settingsHint": "Оставьте поле пустым, чтобы использовать значение плоскости управления по умолчанию. Для диска, инодов и памяти значения указаны в процентах свободного места, для swap в процентах занятого.",
-  "useDefault": "По умолчанию",
+  "settings": "Thresholds and auto-clean",
+  "settingsHint": "Leave a field empty to use the control plane default. Disk, inode and memory values are percent free, swap is percent used.",
+  "useDefault": "Default",
   "fields": {
-    "diskWarn": "Предупреждение по диску (свободно %)",
-    "diskCrit": "Критично по диску (свободно %)",
-    "inodeWarn": "Предупреждение по инодам (свободно %)",
-    "inodeCrit": "Критично по инодам (свободно %)",
-    "memWarn": "Предупреждение по памяти (доступно %)",
-    "memCrit": "Критично по памяти (доступно %)",
-    "swapWarn": "Предупреждение по swap (занято %)",
-    "swapCrit": "Критично по swap (занято %)"
+    "diskWarn": "Disk warn (free %)",
+    "diskCrit": "Disk critical (free %)",
+    "inodeWarn": "Inodes warn (free %)",
+    "inodeCrit": "Inodes critical (free %)",
+    "memWarn": "Memory warn (available %)",
+    "memCrit": "Memory critical (available %)",
+    "swapWarn": "Swap warn (used %)",
+    "swapCrit": "Swap critical (used %)"
   },
-  "autoClean": "Автоочистка",
-  "autoCleanHint": "Когда на этом узле мало места, автоматически удалять висячие образы, неиспользуемый кэш сборок и остановленные контейнеры. По умолчанию выключена.",
-  "save": "Сохранить",
-  "saving": "Сохранение...",
-  "saved": "Настройки ёмкости сохранены",
-  "history": "История очистки",
-  "noRuns": "Очисток пока не было.",
+  "autoClean": "Auto-clean",
+  "autoCleanHint": "When this node is low on space, remove dangling images, idle build cache and stopped containers automatically. Off by default.",
+  "save": "Save",
+  "saving": "Saving...",
+  "saved": "Capacity settings saved",
+  "history": "Cleanup history",
+  "noRuns": "No cleanups yet.",
   "triggers": {
-    "manual": "вручную",
-    "auto": "авто"
+    "manual": "manual",
+    "auto": "auto"
   },
   "problems": {
-    "runFailed": "Ошибка: {{error}}",
-    "partial": "Освобождено {{size}}, но очистка не завершена: {{error}}",
-    "certsLoadFailed": "Не удалось загрузить сертификаты узлов",
-    "certsWhy_one": "{{count}} неудачная попытка, узнать причину",
-    "certsWhy_few": "{{count}} неудачные попытки, узнать причину",
-    "certsWhy_many": "{{count}} неудачных попыток, узнать причину",
-    "certsWhy_other": "{{count}} неудачных попыток, узнать причину"
+    "runFailed": "Failed: {{error}}",
+    "partial": "Freed {{size}}, but the cleanup did not finish: {{error}}",
+    "certsLoadFailed": "Could not load node certificates",
+    "certsWhy_one": "{{count}} failed attempt, see why",
+    "certsWhy_few": "{{count}} failed attempts, see why",
+    "certsWhy_many": "{{count}} failed attempts, see why",
+    "certsWhy_other": "{{count}} failed attempts, see why"
   },
   "scaleIn": {
-    "title": "Простаивающие узлы (предпросмотр сокращения)",
-    "description": "Облачные узлы, которые удалило бы сокращение. Отсюда ничего не уничтожается.",
-    "none": "Нет узлов, простаивающих {{minutes}} минут.",
-    "row": "Пул {{pool}}, простой {{minutes}} мин",
-    "price": "{{price}} в месяц",
-    "priceUnknown": "Цена неизвестна",
-    "saving": "Ежемесячная экономия: {{amount}}",
-    "unpriced": "(без цены: {{number}})",
-    "on": "Сокращение включено: находки записываются в журнал аудита.",
-    "off": "Сокращение выключено: показано, что было бы найдено сейчас.",
-    "settings": "Настройки сокращения",
-    "retry": "Повторить"
+    "title": "Idle nodes (scale-in preview)",
+    "description": "Cloud nodes a scale-in would remove. Nothing is destroyed from here.",
+    "none": "No node has been idle for {{minutes}} minutes.",
+    "row": "Pool {{pool}}, idle {{minutes}} min",
+    "price": "{{price}} per month",
+    "priceUnknown": "Price unknown",
+    "saving": "Monthly saving: {{amount}}",
+    "unpriced": "({{number}} without a price)",
+    "on": "Scale-in is on: findings are recorded in the audit log.",
+    "off": "Scale-in is off: this shows what it would find now.",
+    "settings": "Scale-in settings",
+    "retry": "Retry"
   },
-  "limitsState": "Диск: предупреждение при {{warn}}% свободно, критично при {{crit}}%.",
-  "autoCleanOn": "Автоочистка включена.",
-  "autoCleanOff": "Автоочистка выключена.",
-  "editLimits": "Изменить пороги",
-  "hideLimits": "Скрыть пороги",
-  "showHistory": "Показать историю",
-  "hideHistory": "Скрыть историю"
+  "limitsState": "Disk warns at {{warn}}% free, critical at {{crit}}%.",
+  "autoCleanOn": "Auto-clean is on.",
+  "autoCleanOff": "Auto-clean is off.",
+  "editLimits": "Edit limits",
+  "hideLimits": "Hide limits",
+  "showHistory": "Show history",
+  "hideHistory": "Hide history"
 }

@@ -1,0 +1,28 @@
+{
+  "title": "New database",
+  "subtitle": "Created next to {{app}} and connected to it.",
+  "engine": "Engine",
+  "name": "Database name",
+  "submit": "Create and connect",
+  "creating": "Creating...",
+  "connecting": "Connecting...",
+  "connectAgain": "Connect again",
+  "cancel": "Cancel",
+  "done": "Done",
+  "linkFailed": "The database exists but could not be connected: {{error}}",
+  "provisioning": "{{name}} is connected as {{envVar}}. Waiting for it to start...",
+  "ready": "{{name}} is running and connected as {{envVar}}.",
+  "problem": {
+    "required": "Enter a name.",
+    "reserved": "This name is reserved by the engine.",
+    "taken": "A database with this name already exists."
+  },
+  "section": "Database",
+  "add": "Add a database",
+  "afterCreate": {
+    "createFailed": "{{app}} was created, but its database was not: {{error}}",
+    "linkFailed": "{{app}} was created, but {{name}} could not be connected: {{error}}",
+    "retry": "The app is unchanged. Retry from its Integrations tab.",
+    "open": "Open Integrations"
+  }
+}

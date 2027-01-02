@@ -1,39 +1,39 @@
 {
-  "listLabel": "利用可能なバージョン",
-  "toggle": "利用可能なバージョンを表示",
+  "listLabel": "Available versions",
+  "toggle": "Show available versions",
   "group": {
-    "recommended": "推奨",
-    "stable": "安定版",
-    "lts": "長期サポート",
-    "prerelease": "プレリリース",
-    "eol": "サポート終了"
+    "recommended": "Recommended",
+    "stable": "Stable",
+    "lts": "Long-term support",
+    "prerelease": "Pre-release",
+    "eol": "End of life"
   },
   "badge": {
-    "stable": "安定版",
+    "stable": "Stable",
     "lts": "LTS",
     "rc": "RC",
-    "beta": "ベータ",
-    "eolSoon": "まもなくEOL",
+    "beta": "Beta",
+    "eolSoon": "EOL soon",
     "eol": "EOL"
   },
-  "eolOn": "{{date}}に終了",
-  "eolSoonOn": "{{date}}に終了予定",
-  "showPrerelease": "プレリリースを表示",
-  "sourceLabel": "ソース:",
+  "eolOn": "ended {{date}}",
+  "eolSoonOn": "ends {{date}}",
+  "showPrerelease": "Show pre-release",
+  "sourceLabel": "Source:",
   "origin": {
-    "live": "ライブデータ、{{when}}に確認",
-    "published": "公開カタログ、{{when}}に更新",
-    "direct": "レジストリから生成、{{when}}に更新",
-    "embedded": "組み込みカタログ、{{when}}に更新"
+    "live": "Live data, checked {{when}}",
+    "published": "Published catalog, updated {{when}}",
+    "direct": "Built from the registries, updated {{when}}",
+    "embedded": "Built-in catalog, updated {{when}}"
   },
-  "unknownAge": "不明な時点",
+  "unknownAge": "at an unknown time",
   "freshness": {
-    "aging": "カタログが古くなってきています。今すぐ確認してください",
-    "stale": "このカタログは古くなっています。新しいバージョンを確認してください。"
+    "aging": "Catalog is getting old, check now",
+    "stale": "This catalog is out of date. Check for new versions."
   },
-  "check": "新しいバージョンを確認",
-  "checking": "確認中...",
-  "checkedJustNow": "たった今確認しました。",
-  "checkFailed": "新しいバージョンを確認できませんでした: {{error}} 前回の一覧を引き続き表示しています。",
-  "checkDone": "バージョン一覧を更新しました。"
+  "check": "Check for new versions",
+  "checking": "Checking...",
+  "checkedJustNow": "Checked just now.",
+  "checkFailed": "Could not check for new versions: {{error}} The previous list is still shown.",
+  "checkDone": "Version list updated."
 }

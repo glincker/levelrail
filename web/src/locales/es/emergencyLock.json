@@ -1,51 +1,51 @@
 {
   "banner": {
-    "title": "El bloqueo de emergencia está activo. Los despliegues están congelados.",
-    "action": "Revisar y desbloquear"
+    "title": "Emergency lock is on. Deploys are frozen.",
+    "action": "Review and unlock"
   },
-  "lockedBy": "Bloqueado por {{who}} el {{at}}.",
-  "reason": "Motivo: {{reason}}",
-  "unknownActor": "un administrador",
+  "lockedBy": "Locked by {{who}} on {{at}}.",
+  "reason": "Reason: {{reason}}",
+  "unknownActor": "an administrator",
   "card": {
-    "title": "Bloqueo de emergencia",
-    "description": "Congela los despliegues y cierra de golpe todas las demás sesiones y los tokens de usuario, por ejemplo tras una credencial filtrada. Los rollbacks y los reinicios por salud siguen funcionando.",
-    "stateOff": "Sin bloqueo.",
-    "lock": "Bloquear esta instancia",
-    "unlock": "Levantar el bloqueo",
-    "docs": "Guía de acceso de emergencia",
-    "loadError": "No se pudo leer el estado del bloqueo.",
-    "resultOk": "Bloqueado. Se cerraron {{sessions}} sesiones ajenas y {{tokens}} tokens. Se conservaron {{kept}} tokens internos.",
-    "resultPartial": "Bloqueado, pero no todo se cerró: fallaron {{sessionFailures}} cierres de sesión y {{tokenFailures}} revocaciones de tokens. Los despliegues están congelados. Revoca el resto a mano y revisa el registro de auditoría.",
-    "unlockedNote": "Bloqueo levantado. Las sesiones y los tokens que cerró el bloqueo siguen revocados. Los push rechazados durante el bloqueo no se reenvían, así que haz push de nuevo. Los despliegues en cola antes del bloqueo se ejecutan ahora."
+    "title": "Emergency lock",
+    "description": "Freeze deploys and end every other session and user token at once, for example after a leaked credential. Rollbacks and health restarts keep working.",
+    "stateOff": "Not locked.",
+    "lock": "Lock this instance",
+    "unlock": "Lift the lock",
+    "docs": "Emergency access guide",
+    "loadError": "Could not read the lock state.",
+    "resultOk": "Locked. Ended {{sessions}} other sessions and {{tokens}} tokens. Kept {{kept}} internal tokens.",
+    "resultPartial": "Locked, but not everything ended: {{sessionFailures}} session removals and {{tokenFailures}} token revocations failed. Deploys are frozen. Revoke the rest by hand and check the audit log.",
+    "unlockedNote": "Lock lifted. Sessions and tokens the lock ended stay revoked. Pushes refused during the lock are not replayed, so push again. Deploys queued before the lock run now."
   },
   "dialog": {
-    "reasonLabel": "Motivo",
-    "reasonHint": "Se guarda en el registro de auditoría. Hasta {{max}} caracteres.",
-    "reasonPlaceholder": "Se reportó un token de deploy filtrado",
+    "reasonLabel": "Reason",
+    "reasonHint": "Recorded in the audit log. Up to {{max}} characters.",
+    "reasonPlaceholder": "Leaked deploy token reported",
     "lock": {
-      "title": "¿Bloquear esta instancia?",
-      "description": "Úsalo si sospechas de una credencial filtrada o de un intruso. Surte efecto de inmediato.",
-      "confirm": "Bloquear ahora",
-      "pending": "Bloqueando...",
-      "stepUp": "Confirma que eres tú para bloquear esta instancia.",
+      "title": "Lock this instance?",
+      "description": "Use this when you suspect a leaked credential or an intruder. It takes effect at once.",
+      "confirm": "Lock now",
+      "pending": "Locking...",
+      "stepUp": "Confirm it is you to lock this instance.",
       "effects": {
-        "deploys": "Los despliegues se congelan: se rechazan los despliegues nuevos, las actualizaciones de imagen, las aplicaciones de stack e IaC y los webhooks de push hasta que desbloquees.",
-        "keeps": "Los rollbacks y los reinicios por salud siguen funcionando.",
-        "sessions": "Todas las demás sesiones se cierran.",
-        "tokens": "Se acaban todos los tokens de usuario y de CI. Los tokens efímeros del propio plano de control se conservan.",
-        "actor": "Esta sesión sigue abierta."
+        "deploys": "Deploys freeze: new deploys, image updates, stack and IaC applies and push webhooks are refused until you unlock.",
+        "keeps": "Rollbacks and health restarts keep working.",
+        "sessions": "Every other session signs out.",
+        "tokens": "Every user token and CI token ends. The control plane's own short-lived tokens stay.",
+        "actor": "This session stays signed in."
       }
     },
     "unlock": {
-      "title": "¿Levantar el bloqueo de emergencia?",
-      "description": "Los despliegues vuelven a funcionar al confirmar.",
-      "confirm": "Desbloquear ahora",
-      "pending": "Desbloqueando...",
-      "stepUp": "Confirma que eres tú para levantar el bloqueo.",
+      "title": "Lift the emergency lock?",
+      "description": "Deploys work again once you confirm.",
+      "confirm": "Unlock now",
+      "pending": "Unlocking...",
+      "stepUp": "Confirm it is you to lift the lock.",
       "effects": {
-        "deploys": "Los despliegues vuelven a funcionar. Los que estaban en cola antes del bloqueo se ejecutan ahora.",
-        "revoked": "Las sesiones y los tokens que cerró el bloqueo siguen revocados.",
-        "pushes": "Los push rechazados durante el bloqueo no se reenvían. Haz push de nuevo."
+        "deploys": "Deploys work again. Deploys queued before the lock run now.",
+        "revoked": "Sessions and tokens the lock ended stay revoked.",
+        "pushes": "Pushes refused during the lock are not replayed. Push again."
       }
     }
   }

@@ -1,63 +1,63 @@
 {
-  "title": "{{client}} möchte diese Control Plane lesen",
-  "signedInAs": "Genehmigung als {{user}} auf {{host}}",
-  "instanceOnly": "Genehmigung auf {{host}}",
-  "redirectsTo": "Nach Ihrer Antwort kehrt Ihr Browser zurück zu",
+  "title": "{{client}} wants to read this control plane",
+  "signedInAs": "Approving as {{user}} on {{host}}",
+  "instanceOnly": "Approving on {{host}}",
+  "redirectsTo": "After you answer, your browser returns to",
   "access": {
-    "none": "Ihr Konto besitzt keinen der angeforderten Zugriffe, daher kann nichts gewährt werden.",
-    "read": "Schreibgeschützter Zugriff auf Ihre Ressourcen. Secrets und sensible Werte bleiben verborgen.",
-    "sensitive": "Schreibgeschützter Zugriff, einschließlich sensibler Werte.",
-    "trimmed": "Ein Teil der Anfrage wird ausgelassen, weil Ihr Konto ihn nicht besitzt."
+    "none": "Your account holds none of the requested access, so nothing can be granted.",
+    "read": "Read-only access to your resources. Secrets and sensitive values stay hidden.",
+    "sensitive": "Read-only access, including sensitive values.",
+    "trimmed": "Part of what it asked for is left out because your account does not hold it."
   },
   "facts": {
-    "never": "Er kann niemals etwas erstellen, ändern, deployen oder löschen.",
-    "permissions": "Er läuft als Sie, mit nicht mehr als Ihren eigenen Berechtigungen.",
-    "expiry": "Der Zugriff gilt {{access}} und verlängert sich bis zu {{refresh}}, sofern Sie ihn nicht widerrufen.",
-    "revoke": "Sie können den Client jederzeit unter Einstellungen, CLI-Zugriff entfernen."
+    "never": "It can never create, change, deploy or delete anything.",
+    "permissions": "It runs as you, with no more than your own permissions.",
+    "expiry": "Access lasts {{access}} and renews for up to {{refresh}} unless you revoke it.",
+    "revoke": "You can remove the client at any time from Settings, CLI access."
   },
-  "approve": "Genehmigen",
-  "deny": "Ablehnen",
-  "working": "In Arbeit",
+  "approve": "Approve",
+  "deny": "Deny",
+  "working": "Working",
   "duration": {
-    "minutes_one": "{{count}} Minute",
-    "minutes_other": "{{count}} Minuten",
-    "hours_one": "{{count}} Stunde",
-    "hours_other": "{{count}} Stunden",
-    "days_one": "{{count}} Tag",
-    "days_other": "{{count}} Tage"
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
   },
   "errors": {
-    "missing": "Dieser Link enthält keine Autorisierungsanfrage. Starten Sie die Verbindung erneut in Ihrem KI-Client.",
-    "featureOff": "Das Verbinden von KI-Clients ist deaktiviert. Aktivieren Sie Remote-MCP unter Einstellungen, Beta-Funktionen.",
-    "gone": "Diese Anfrage ist abgelaufen oder wurde bereits beantwortet. Starten Sie die Verbindung erneut in Ihrem KI-Client.",
-    "unavailable": "Die Remote-MCP-Anmeldung ist auf dieser Control Plane nicht verfügbar.",
-    "load": "Diese Anfrage konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und laden Sie neu.",
-    "decide": "Ihre Antwort konnte nicht aufgezeichnet werden."
+    "missing": "This link has no authorization request. Start the connection again from your AI client.",
+    "featureOff": "Connecting AI clients is switched off. Turn on remote MCP in Settings, Beta features.",
+    "gone": "This request has expired or was already answered. Start the connection again from your AI client.",
+    "unavailable": "Remote MCP sign-in is not available on this control plane.",
+    "load": "Could not load this request. Check your connection and reload.",
+    "decide": "Could not record your answer."
   },
   "clients": {
-    "title": "Verbundene KI-Clients",
-    "body": "Vorregistrierte Clients, die per Remote-MCP eine Verbindung anfordern dürfen.",
-    "add": "Client hinzufügen",
+    "title": "Connected AI clients",
+    "body": "Pre-registered clients that may ask to connect over remote MCP.",
+    "add": "Add client",
     "name": "Name",
-    "uris": "Redirect-URIs",
+    "uris": "Redirect URIs",
     "urisPlaceholder": "https://client.example/callback",
-    "create": "Erstellen",
-    "cancel": "Abbrechen",
-    "created": "Client erstellt",
-    "clientId": "Client-ID:",
-    "empty": "Keine vorregistrierten Clients.",
-    "loadError": "KI-Clients konnten nicht geladen werden.",
-    "remove": "{{name}} entfernen",
-    "confirmTitle": "{{name}} entfernen?",
-    "confirmBody": "Seine Zugriffstokens funktionieren sofort nicht mehr. Er kann später erneut hinzugefügt werden.",
-    "confirm": "Client entfernen",
-    "dismiss": "Schließen",
-    "serverUrl": "MCP-Serveradresse für den Client:"
+    "create": "Create",
+    "cancel": "Cancel",
+    "created": "Client created",
+    "clientId": "Client ID:",
+    "empty": "No pre-registered clients.",
+    "loadError": "Could not load AI clients.",
+    "remove": "Remove {{name}}",
+    "confirmTitle": "Remove {{name}}?",
+    "confirmBody": "Its access tokens stop working right away. It can be added again later.",
+    "confirm": "Remove client",
+    "dismiss": "Dismiss",
+    "serverUrl": "MCP server address for the client:"
   },
   "scopes": {
-    "heading": "Gewährter Zugriff",
-    "read": "Ressourcen und ihren Status lesen",
-    "sensitive": "Sensible Werte lesen, etwa Inhalte von Secrets"
+    "heading": "Access being granted",
+    "read": "Read resources and their status",
+    "sensitive": "Read sensitive values, such as secret contents"
   },
-  "approveSensitive": "Mit sensiblem Zugriff genehmigen"
+  "approveSensitive": "Approve with sensitive access"
 }

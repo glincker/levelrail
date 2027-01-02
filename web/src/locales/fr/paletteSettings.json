@@ -1,12 +1,12 @@
 {
   "items": {
     "email-log": {
-      "title": "Journal d'envoi des e-mails",
-      "description": "Chaque tentative d'envoi d'e-mail sortant avec son résultat."
+      "title": "Email delivery log",
+      "description": "Every outbound email attempt with its outcome."
     },
     "network-shares": {
-      "title": "Partages réseau",
-      "description": "Sources de volumes distantes que tout service d'app peut attacher."
+      "title": "Network shares",
+      "description": "Remote volume sources any app service can attach."
     }
   }
 }

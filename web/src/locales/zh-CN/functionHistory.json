@@ -1,16 +1,16 @@
 {
   "versions": {
-    "rollbackTitle": "将 {{name}} 回滚到 {{version}}?",
-    "rollbackBody": "线上流量会立即切换到此版本。",
-    "pinTitle": "将 {{name}} 固定到 {{version}}?",
-    "pinBody": "回滚到此版本并锁定发布,解锁前新构建会被暂缓。",
-    "log": "日志",
-    "logLabel": "打开 {{version}} 的部署日志"
+    "rollbackTitle": "Roll back {{name}} to {{version}}?",
+    "rollbackBody": "Live traffic moves to this version right away.",
+    "pinTitle": "Pin {{name}} to {{version}}?",
+    "pinBody": "Rolls back to this version and locks publishing, so new builds stay held until you unlock it.",
+    "log": "Log",
+    "logLabel": "Open the deploy log for {{version}}"
   },
   "calls": {
-    "filterLabel": "筛选调用",
-    "all": "全部调用",
-    "errors": "错误 ({{n}})",
-    "noErrors": "保留的历史记录中没有失败的调用。"
+    "filterLabel": "Filter calls",
+    "all": "All calls",
+    "errors": "Errors ({{n}})",
+    "noErrors": "No failed calls in the kept history."
   }
 }

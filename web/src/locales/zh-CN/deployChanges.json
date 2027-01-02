@@ -1,83 +1,83 @@
 {
   "slow": {
-    "title": "变慢的路由",
+    "title": "Slower routes",
     "state": {
-      "too_few_requests": "请求太少，无法比较。每个路由在前后各需要至少 {{value}} 个请求。",
-      "waiting": "仍在收集部署后的请求。",
-      "unavailable": "没有请求数据，因此未比较路由。"
+      "too_few_requests": "Too few requests to compare. A route needs at least {{value}} before and after.",
+      "waiting": "Still collecting requests after the deploy.",
+      "unavailable": "Request data is not available, so routes were not compared."
     },
-    "compared": "已比较路由：{{value}}。请求不足：{{skipped}}。",
-    "noneFound": "比较过的路由没有变慢。",
-    "percent": "慢 {{value}}%",
-    "times": "{{before}} ms 增至 {{after}} ms。",
-    "requests": "请求：之前 {{before}}，之后 {{after}}。"
+    "compared": "Routes compared: {{value}}. Too few requests: {{skipped}}.",
+    "noneFound": "No compared route got slower.",
+    "percent": "{{value}}% slower",
+    "times": "{{before}} ms to {{after}} ms.",
+    "requests": "Requests: {{before}} before, {{after}} after."
   },
   "api": {
-    "title": "API 变更",
-    "notRead": "此次部署尚未读取 API 文档。",
-    "read": "立即读取",
-    "reading": "读取中",
+    "title": "API changes",
+    "notRead": "No API document was read for this deploy.",
+    "read": "Read it now",
+    "reading": "Reading",
     "side": {
-      "no_document": "应用未提供 API 文档。",
-      "unreachable": "无法访问应用。",
-      "none": "未读取到任何内容。"
+      "no_document": "The app serves no API document.",
+      "unreachable": "The app could not be reached.",
+      "none": "Nothing was read."
     },
-    "breakingCount": "破坏性变更：{{value}}",
-    "breaking": "破坏性",
-    "noChanges": "API 文档没有变化。",
-    "truncated": "文档过大，未能完整比较。",
+    "breakingCount": "Breaking: {{value}}",
+    "breaking": "Breaking",
+    "noChanges": "The API document did not change.",
+    "truncated": "The document was too large to compare in full.",
     "kind": {
-      "endpoint_removed": "端点已移除",
-      "endpoint_added": "端点已添加",
-      "required_added": "新增必填输入",
-      "required_removed": "移除必填输入",
-      "response_removed": "响应已移除",
-      "response_added": "响应已添加"
+      "endpoint_removed": "Endpoint removed",
+      "endpoint_added": "Endpoint added",
+      "required_added": "Required input added",
+      "required_removed": "Required input removed",
+      "response_removed": "Response removed",
+      "response_added": "Response added"
     },
-    "download": "下载 API 文档",
-    "downloading": "正在下载"
+    "download": "Download API document",
+    "downloading": "Downloading"
   },
   "page": {
-    "title": "首页检查",
-    "run": "立即检查",
-    "running": "检查中",
+    "title": "Start page check",
+    "run": "Check now",
+    "running": "Checking",
     "state": {
-      "none": "此次部署尚未检查页面。",
-      "not_html": "首页不是 HTML 页面。",
-      "unreachable": "无法访问首页。"
+      "none": "This deploy has no page check yet.",
+      "not_html": "The start page is not an HTML page.",
+      "unreachable": "The start page could not be reached."
     },
-    "insecure": "https 页面中的不安全 http 地址：{{value}}",
-    "size": "页面及其自有文件：未压缩 {{total}}，其中 HTML {{html}}。",
-    "partial": "并非所有文件都已测量。外部：{{external}}，跳过：{{skipped}}。",
-    "files": "加载的文件：{{value}}",
-    "notMeasured": "未测量"
+    "insecure": "Insecure http addresses on an https page: {{value}}",
+    "size": "Page and its own files: {{total}} uncompressed, of which HTML {{html}}.",
+    "partial": "Not all files were measured. External: {{external}}, skipped: {{skipped}}.",
+    "files": "Files loaded: {{value}}",
+    "notMeasured": "not measured"
   },
   "impact": {
-    "title": "部署影响",
-    "rollback": "回滚",
+    "title": "Deploy impact",
+    "rollback": "Roll back",
     "verdict": {
-      "worse": "此次部署后变差:",
-      "ok": "没有明显变差。",
-      "not_enough_data": "数据不足,无法评判此次部署。"
+      "worse": "Worse after this deploy:",
+      "ok": "No clear change for the worse.",
+      "not_enough_data": "Not enough data to judge this deploy."
     },
     "reason": {
-      "errors": "错误",
-      "latency": "延迟",
+      "errors": "errors",
+      "latency": "latency",
       "cpu": "CPU",
-      "memory": "内存"
+      "memory": "memory"
     },
-    "measure": "指标",
-    "before": "部署前",
-    "after": "部署后",
+    "measure": "Measure",
+    "before": "Before",
+    "after": "After",
     "metric": {
-      "requests": "请求数",
-      "errors": "5xx 比例",
-      "p95": "p95 延迟",
+      "requests": "Requests",
+      "errors": "5xx rate",
+      "p95": "p95 latency",
       "cpu": "CPU",
-      "memory": "内存"
+      "memory": "Memory"
     },
-    "window": "比较部署前后各 {{value}} 分钟。",
-    "filling": "仍在收集部署后的数据。",
-    "notMeasured": "未测量"
+    "window": "Compares {{value}} minutes before and after the deploy.",
+    "filling": "Still collecting data after the deploy.",
+    "notMeasured": "not measured"
   }
 }

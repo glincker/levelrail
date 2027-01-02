@@ -1,26 +1,26 @@
 {
-  "title": "备份",
-  "description": "从服务器导出数据并存储到备份目标。恢复测试会将其中一份加载到临时数据库中。不会向源数据库写回任何内容。",
-  "noTargets": "请先添加备份目标。",
-  "target": "备份目标",
-  "schedule": "计划 (cron)",
-  "keep": "保留数量（0 表示全部保留）",
-  "save": "保存计划",
-  "saved": "备份计划已保存。",
-  "runNow": "立即备份",
-  "started": "备份已开始。",
-  "remove": "删除计划",
-  "testRestore": "测试恢复",
-  "noRuns": "暂无备份。",
+  "title": "Backups",
+  "description": "Dumps are taken from the server and stored on a backup target. A restore test loads one into a throwaway database. Nothing is written back to the source.",
+  "noTargets": "Add a backup target first.",
+  "target": "Backup target",
+  "schedule": "Schedule (cron)",
+  "keep": "Keep (0 keeps all)",
+  "save": "Save schedule",
+  "saved": "Backup schedule saved.",
+  "runNow": "Back up now",
+  "started": "Backup started.",
+  "remove": "Remove schedule",
+  "testRestore": "Test restore",
+  "noRuns": "No backups yet.",
+  "paused": "Paused",
   "status": {
-    "running": "进行中",
-    "succeeded": "成功",
-    "failed": "失败"
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed"
   },
   "test": {
-    "running": "恢复测试进行中",
-    "passed": "恢复测试通过",
-    "failed": "恢复测试失败"
-  },
-  "paused": "已暂停"
+    "running": "Restore test running",
+    "passed": "Restore test passed",
+    "failed": "Restore test failed"
+  }
 }

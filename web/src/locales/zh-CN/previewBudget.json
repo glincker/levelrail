@@ -1,8 +1,8 @@
 {
-  "edit": "编辑预算",
-  "memory": "内存预算 (MiB)",
-  "cpu": "CPU 预算 (毫核)",
-  "save": "保存",
-  "cancel": "取消",
-  "note": "0 表示不设预算。"
+  "edit": "Edit budgets",
+  "memory": "Memory budget (MiB)",
+  "cpu": "CPU budget (millicores)",
+  "save": "Save",
+  "cancel": "Cancel",
+  "note": "0 means no budget."
 }

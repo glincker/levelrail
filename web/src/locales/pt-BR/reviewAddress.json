@@ -1,6 +1,6 @@
 {
-  "pending": "um endereço automático",
-  "auto": "Este é o nome automático que o servidor atribui.",
-  "unknown": "Se este servidor tiver nomes automáticos, um será atribuído na implantação.",
-  "set": "Definir endereços automáticos"
+  "pending": "an automatic address",
+  "auto": "This is the automatic name the server attaches.",
+  "unknown": "If this server has automatic names, one is attached on deploy.",
+  "set": "Set automatic addresses"
 }

@@ -1,13 +1,13 @@
 {
-  "title": "存储预测",
-  "show": "显示",
-  "hide": "隐藏",
-  "target": "备份目标",
-  "keep": "如果只保留 N 个",
-  "now": "当前 {{size}}，每月约 {{price}}",
-  "collecting": "预测需要一周的样本。目前已有 {{days}} 天。",
-  "inDays": "{{days}} 天后：{{size}}，每月约 {{price}}",
-  "whatIf": "保留 {{keep}} 个将删除 {{number}} 个备份，释放 {{size}}。",
-  "capacity": "容量（GB）",
-  "untilFull": "按此速度约 {{days}} 天后存满。"
+  "title": "Storage forecast",
+  "show": "Show",
+  "hide": "Hide",
+  "target": "Backup target",
+  "keep": "What if I keep only N",
+  "capacity": "Capacity in GB",
+  "untilFull": "Full in about {{days}} days at this rate.",
+  "now": "Now {{size}}, about {{price}} per month",
+  "collecting": "A forecast needs a week of samples. {{days}} days so far.",
+  "inDays": "In {{days}} days: {{size}}, about {{price}} per month",
+  "whatIf": "Keeping {{keep}} would delete {{number}} backups and free {{size}}."
 }

@@ -1,22 +1,22 @@
 {
-  "header": "验证",
-  "none": "未验证",
-  "pass": "已验证",
-  "fail": "失败",
+  "header": "Verification",
+  "none": "Not verified",
+  "pass": "Verified",
+  "fail": "Failed",
   "checksum": {
-    "matched": "校验和一致",
-    "mismatch": "校验和不一致",
-    "unchecked": "未检查校验和"
+    "matched": "Checksum matched",
+    "mismatch": "Checksum mismatch",
+    "unchecked": "Checksum not checked"
   },
-  "probe": "{{tables}} 张表,约 {{rows}} 行",
-  "noProbe": "无探测",
+  "probe": "{{tables}} tables, ~{{rows}} rows",
+  "noProbe": "No probe",
   "duration": "{{ms}} ms",
   "load": {
-    "restores": "无法加载恢复历史:{{error}}",
-    "clones": "无法加载恢复到新数据库的记录:{{error}}",
-    "pitr": "无法加载时间点恢复记录:{{error}}",
-    "baseBackups": "无法加载基础备份:{{error}}",
-    "status": "无法确认时间点恢复是否已开启:{{error}}",
-    "retry": "重试"
+    "restores": "Could not load restore history: {{error}}",
+    "clones": "Could not load restores into new databases: {{error}}",
+    "pitr": "Could not load point-in-time restores: {{error}}",
+    "baseBackups": "Could not load base backups: {{error}}",
+    "status": "Could not check whether point-in-time restore is on: {{error}}",
+    "retry": "Try again"
   }
 }

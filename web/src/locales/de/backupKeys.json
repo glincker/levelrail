@@ -1,66 +1,66 @@
 {
   "useSavedKey": {
-    "action": "Gespeicherten Schlüssel nutzen",
-    "title": "Gespeicherter Schlüssel für „{{name}}“",
-    "description": "Dieses Ziel verwendet für den Bucket {{bucket}} den gespeicherten Schlüssel und verwirft seinen eigenen.",
-    "loading": "Gespeicherte Schlüssel werden geladen...",
-    "none": "Kein anderer gespeicherter Schlüssel passt zu diesem Ziel.",
-    "save": "Diesen Schlüssel verwenden",
-    "saved": "„{{name}}“ verwendet jetzt den gespeicherten Schlüssel."
+    "action": "Use saved key",
+    "title": "Saved key for \"{{name}}\"",
+    "description": "This target will use the saved key for bucket {{bucket}} and drop its own.",
+    "loading": "Loading saved keys...",
+    "none": "No other saved key works with this target.",
+    "save": "Use this key",
+    "saved": "\"{{name}}\" now uses the saved key."
   },
   "ownKeys": {
-    "action": "Eigene Schlüssel setzen",
-    "title": "Eigene Schlüssel für „{{name}}“",
-    "description": "Dieses Ziel verwendet für den Bucket {{bucket}} dann dieses Schlüsselpaar statt der gespeicherten Verbindung.",
-    "accessKeyId": "Zugriffsschlüssel-ID",
-    "secretAccessKey": "Geheimer Zugriffsschlüssel",
-    "writeOnly": "Schlüssel werden verschlüsselt gespeichert und nie wieder angezeigt.",
-    "cancel": "Abbrechen",
-    "save": "Schlüssel speichern",
-    "saving": "Wird gespeichert...",
-    "saved": "„{{name}}“ verwendet jetzt eigene Schlüssel.",
+    "action": "Set own keys",
+    "title": "Own keys for \"{{name}}\"",
+    "description": "This target will use this key pair for bucket {{bucket}} instead of the saved connection.",
+    "accessKeyId": "Access key ID",
+    "secretAccessKey": "Secret access key",
+    "writeOnly": "Keys are stored encrypted and never shown again.",
+    "cancel": "Cancel",
+    "save": "Save keys",
+    "saving": "Saving...",
+    "saved": "\"{{name}}\" now uses its own keys.",
     "source": {
-      "cloudAccount": "Schlüssel aus Cloud-Konto {{name}}",
-      "nodeProvider": "Schlüssel vom Node-Anbieter {{name}}",
-      "backupTarget": "Schlüssel aus Backup-Ziel {{name}}",
-      "saved": "Nutzt einen gespeicherten Schlüssel"
+      "cloudAccount": "Key from cloud account {{name}}",
+      "nodeProvider": "Key from node provider {{name}}",
+      "backupTarget": "Key from backup target {{name}}",
+      "saved": "Borrows a saved key"
     }
   },
   "recover": {
-    "label": "Fehlgeschlagene Sicherungen auf \"{{name}}\"",
-    "checking": "Suche nach fehlgeschlagenen Sicherungen auf \"{{name}}\"...",
-    "testFailed": "Der Test des Ziels schlägt weiterhin fehl, deshalb wurde nichts gestartet: {{detail}}",
-    "checkFailed": "Fehlgeschlagene Sicherungen konnten nicht geprüft werden: {{detail}}",
-    "failed_one": "Die letzte Sicherung von {{count}} Element ist auf diesem Ziel fehlgeschlagen.",
-    "failed_other": "Die letzte Sicherung von {{count}} Elementen ist auf diesem Ziel fehlgeschlagen.",
-    "run": "Jetzt sichern",
-    "retry": "Fehlgeschlagene erneut versuchen",
-    "progress": "{{done}} von {{total}} erledigt.",
-    "keepOpen": "Lassen Sie diese Seite geöffnet.",
+    "label": "Failed backups on \"{{name}}\"",
+    "checking": "Checking for failed backups on \"{{name}}\"...",
+    "testFailed": "The target still fails its test, so nothing was started: {{detail}}",
+    "checkFailed": "Could not check for failed backups: {{detail}}",
+    "run": "Back them up now",
+    "retry": "Try the failed ones again",
+    "progress": "{{done}} of {{total}} done.",
+    "keepOpen": "Keep this page open.",
     "kind": {
-      "database": "Datenbank",
-      "volume": "Volume",
-      "compose": "Compose-Datenbank"
+      "database": "database",
+      "volume": "volume",
+      "compose": "compose database"
     },
     "state": {
-      "waiting": "wartet",
-      "backingUp": "wird gesichert",
-      "succeeded": "gesichert",
-      "failed": "fehlgeschlagen",
-      "stillRunning": "läuft noch",
-      "alreadyRunning": "läuft bereits, nicht erneut gestartet",
-      "notNeeded": "nicht mehr nötig",
-      "notChecked": "nicht geprüft"
+      "waiting": "waiting",
+      "backingUp": "backing up",
+      "succeeded": "backed up",
+      "failed": "failed",
+      "stillRunning": "still running",
+      "alreadyRunning": "already running, not started again",
+      "notNeeded": "no longer needed",
+      "notChecked": "not checked"
     },
     "unchecked": {
-      "item": "Nicht geprüft: {{label}}: {{detail}}",
-      "compose": "Nicht geprüft: Compose-Datenbanken von {{label}}: {{detail}}",
-      "composeApps": "Nicht geprüft: Compose-Datenbanken: {{detail}}"
+      "item": "Not checked: {{label}}: {{detail}}",
+      "compose": "Not checked: compose databases of {{label}}: {{detail}}",
+      "composeApps": "Not checked: compose databases: {{detail}}"
     },
-    "everything": "Nach einem Ausfall wiederherstellen",
-    "leaveTitle": "Seite verlassen und Sichern stoppen?",
-    "leaveBody": "Es werden keine weiteren Backups gestartet. Ein laufendes läuft weiter.",
-    "stay": "Bleiben",
-    "leave": "Verlassen"
+    "everything": "Recover from an outage",
+    "leaveTitle": "Leave and stop backing up?",
+    "leaveBody": "No more backups will be started. One already running keeps going.",
+    "stay": "Stay",
+    "leave": "Leave",
+    "failed_one": "The last backup of {{count}} item failed on this target.",
+    "failed_other": "The last backup of {{count}} items failed on this target."
   }
 }

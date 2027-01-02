@@ -1,6 +1,6 @@
 {
-  "title": "Comprobaciones requeridas",
-  "loading": "Cargando comprobaciones...",
-  "empty": "Aún ninguna pipeline informa un estado de pull request.",
-  "hint": "Márcalas como requeridas en la protección de rama para que un pull request espere a la CI."
+  "title": "Required checks",
+  "loading": "Loading checks...",
+  "empty": "No pipeline reports a pull request status yet.",
+  "hint": "Mark these as required in branch protection so a pull request waits for CI."
 }

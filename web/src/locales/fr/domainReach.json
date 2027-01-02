@@ -1,87 +1,87 @@
 {
   "problems": {
-    "notResolving_one": "{{count}} domaine ne se résout pas",
-    "notResolving_other": "{{count}} domaines ne se résolvent pas",
-    "show": "Les afficher",
-    "zones_one": "{{count}} zone n'est pas déléguée",
-    "zones_other": "{{count}} zones ne sont pas déléguées",
-    "openDns": "Ouvrir le DNS",
-    "zonesUnknown": "La délégation des zones n'a pas été vérifiée."
+    "show": "Show them",
+    "openDns": "Open DNS",
+    "zonesUnknown": "Zone delegation was not checked.",
+    "notResolving_one": "{{count}} domain is not resolving",
+    "notResolving_other": "{{count}} domains are not resolving",
+    "zones_one": "{{count}} zone is not delegated",
+    "zones_other": "{{count}} zones are not delegated"
   },
-  "column": "Accès",
-  "title": "Comment les visiteurs arrivent ici",
-  "open": "{{domain}} : {{mode}}. Voir la raison et modifier",
-  "auto": "Automatique",
-  "override": "Mode d’accès",
-  "close": "Fermer",
-  "save": "Enregistrer",
-  "saved": "Mode enregistré",
-  "leaveTunnel": "Contacte une autorité de certification publique.",
-  "tunnelSettings": "Réglages du tunnel",
+  "column": "Reach",
+  "title": "How visitors reach this",
+  "open": "{{domain}}: {{mode}}. Show reason and change",
+  "auto": "Automatic",
+  "override": "Reach mode",
+  "close": "Close",
+  "save": "Save",
+  "saved": "Reach mode saved",
+  "leaveTunnel": "Contacts a public certificate authority.",
+  "tunnelSettings": "Tunnel settings",
   "mode": {
     "direct": "Direct",
     "tunnel": "Tunnel",
-    "dns01": "Certificat DNS",
-    "undetermined": "À vérifier",
-    "not_applicable": "Sans objet",
+    "dns01": "DNS certificate",
+    "undetermined": "Check needed",
+    "not_applicable": "Not applicable",
     "tailnet": "Tailnet"
   },
   "source": {
-    "override": "Choisi par vous"
+    "override": "Set by you"
   },
   "reason": {
-    "override": "Votre choix.",
-    "custom_certificate": "Certificat importé utilisé.",
-    "upstream_proxy": "Un proxy gère TLS.",
-    "connector_route": "Passe par votre tunnel.",
-    "existing_certificate": "Certificat public émis.",
-    "no_evidence": "Pas encore vérifié.",
-    "tailnet_address": "Adresse tailnet détectée.",
-    "behind_nat_dns_provider": "Derrière un NAT. La validation DNS utilise votre fournisseur DNS connecté.",
-    "ports_unreachable_dns_provider": "Les ports publics sont injoignables. La validation DNS est utilisée.",
-    "dns01_failed": "La validation DNS a échoué. Retour à la validation HTTP. Choisissez Automatique pour réessayer."
+    "override": "You chose this.",
+    "custom_certificate": "Uploaded certificate in use.",
+    "upstream_proxy": "A proxy handles TLS.",
+    "connector_route": "Routed through your tunnel.",
+    "existing_certificate": "Public certificate issued.",
+    "no_evidence": "Not checked yet.",
+    "tailnet_address": "Tailnet address detected.",
+    "behind_nat_dns_provider": "Behind NAT. DNS validation uses your connected DNS provider.",
+    "ports_unreachable_dns_provider": "Public ports are unreachable. DNS validation is used instead.",
+    "dns01_failed": "DNS validation failed. Switched back to HTTP validation. Choose Automatic to retry."
   },
   "help": {
-    "auto": "Détection automatique.",
-    "direct": "Les ports 80 et 443 arrivent ici.",
-    "tunnel": "Le tunnel présente le certificat.",
-    "dns01": "Certificat seul, pas d’accès.",
-    "tailnet": "Utilise l'adresse tailnet de ce serveur. Ne bloque pas les autres visiteurs."
+    "auto": "Detected automatically.",
+    "direct": "Ports 80 and 443 reach this server.",
+    "tunnel": "Your tunnel serves the certificate.",
+    "dns01": "Certificate only, not reachability.",
+    "tailnet": "Uses this server's tailnet address. Does not block other visitors."
   },
   "check": {
-    "run": "Vérifier les ports",
-    "running": "Vérification",
-    "notConfigured": "Définissez doctor.reachability_dialback_url pour tester.",
-    "failed": "La vérification a échoué : {{error}}",
-    "reachable": "Le port {{port}} répond",
-    "unreachable": "Le port {{port}} est fermé",
-    "unknown": "Port {{port}} : pas de réponse",
-    "not_checked": "Port {{port}} non testé",
-    "recommendTunnel": "Ports fermés. Utilisez un tunnel.",
-    "useTunnel": "Utiliser un tunnel"
+    "run": "Check ports",
+    "running": "Checking",
+    "notConfigured": "Set doctor.reachability_dialback_url to test.",
+    "failed": "The check failed: {{error}}",
+    "reachable": "Port {{port}} answers",
+    "unreachable": "Port {{port}} is closed",
+    "unknown": "Port {{port}}: no answer",
+    "not_checked": "Port {{port}} not tested",
+    "recommendTunnel": "Ports are closed. Use a tunnel.",
+    "useTunnel": "Use a tunnel"
   },
   "forward": {
-    "title": "Redirection du routeur",
-    "copy": "Copier {{value}}"
+    "title": "Router forwarding",
+    "copy": "Copy {{value}}"
   },
   "tls": {
     "badge": "Tunnel",
-    "hint": "Le tunnel présente le certificat public."
+    "hint": "The tunnel serves the public certificate."
   },
   "problem": {
-    "notResolving": "Le nom n’existe pas encore",
-    "elsewhere": "Pointe ailleurs",
-    "notInZones": "Hors de vos zones DNS",
-    "youHave": "Vous avez connecté {{zone}}.",
-    "publishHint": "Publiez via votre tunnel, sans enregistrement A.",
-    "addRecord": "Ajoutez cet enregistrement DNS.",
-    "use": "Utiliser {{domain}}",
-    "publish": "Publier",
-    "checkNow": "Vérifier",
-    "notConnected": "Compte {{provider}} non connecté",
-    "otherAccount": "Le DNS de {{zone}} est chez {{provider}}, sur un compte non connecté ici.",
-    "otherHost": "Le DNS de {{zone}} est chez {{provider}}. Ajoutez-y l'enregistrement.",
-    "fixHint": "Votre compte connecté gère cette zone."
+    "notResolving": "Name does not exist yet",
+    "elsewhere": "Points somewhere else",
+    "notInZones": "Not in your DNS zones",
+    "youHave": "You have {{zone}} connected.",
+    "publishHint": "Publish it through your tunnel, no A record needed.",
+    "addRecord": "Add this DNS record.",
+    "use": "Use {{domain}}",
+    "publish": "Publish",
+    "checkNow": "Check now",
+    "notConnected": "{{provider}} account not connected",
+    "otherAccount": "DNS for {{zone}} is at {{provider}}, in an account not connected here.",
+    "otherHost": "DNS for {{zone}} is at {{provider}}. Add the record there.",
+    "fixHint": "Your connected account holds this zone."
   },
-  "tailscaleSettings": "Réglages Tailscale"
+  "tailscaleSettings": "Tailscale settings"
 }

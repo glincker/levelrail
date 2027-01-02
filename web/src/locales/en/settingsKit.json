@@ -40,10 +40,10 @@
   "search": {
     "deployLabel": "Search deploy settings",
     "placeholder": "{{label}} (press /)",
-    "count_one": "{{count}} setting found",
-    "count_other": "{{count}} settings found",
     "empty": "No setting matches. Search everywhere with",
-    "results": "Matching settings"
+    "results": "Matching settings",
+    "count_one": "{{count}} setting found",
+    "count_other": "{{count}} settings found"
   },
   "palette": {
     "open": "{{setting}}: open setting"
@@ -206,16 +206,16 @@
       "probeCode": "{{target}} returns {{code}}",
       "probeError": "{{target}} fails: {{error}}",
       "crashloop": "Crash loop",
+      "afterDeploy": "Started after deploy {{id}}",
+      "deployFailed": "Last deploy failed",
+      "lastDeploy": "Last deploy {{time}}",
+      "log": "Last error: {{line}}",
       "restarts_one": "{{count}} restart since the container started",
       "restarts_other": "{{count}} restarts since the container started",
       "restartsDay_one": "{{count}} restart in the last 24 h",
       "restartsDay_other": "{{count}} restarts in the last 24 h",
-      "afterDeploy": "Started after deploy {{id}}",
-      "deployFailed": "Last deploy failed",
-      "lastDeploy": "Last deploy {{time}}",
       "advice_one": "{{count}} check to improve",
-      "advice_other": "{{count}} checks to improve",
-      "log": "Last error: {{line}}"
+      "advice_other": "{{count}} checks to improve"
     },
     "action": {
       "wake": "Wake now",

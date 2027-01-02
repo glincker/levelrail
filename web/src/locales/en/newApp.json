@@ -307,15 +307,14 @@
     "creating": "Creating the app and starting its first build...",
     "open": "Open {{name}} build",
     "creatingAll": "Creating apps...",
-    "createSelected_one": "Create an app for the selected package",
-    "createSelected_other": "Create an app for each selected package ({{count}})",
-    "createSelected_zero": "Create an app for each selected package",
     "analyzing": "Reading the package...",
     "envNeeded": "{{name}} needs these variables before it can start.",
     "createOne": "Create {{name}}",
     "skipEnv": "Skip for now",
     "skipHint": "If you skip, add them on the app, then redeploy.",
-    "envNote": "Packages with missing required variables ask for them before the app is created."
+    "envNote": "Packages with missing required variables ask for them before the app is created.",
+    "createSelected_one": "Create an app for the selected package",
+    "createSelected_other": "Create an app for each selected package ({{count}})"
   },
   "plan": {
     "title": "Import plan",
@@ -325,8 +324,6 @@
     "error": "Could not build the plan: {{message}}",
     "retry": "Try again",
     "empty": "No workspace packages were found, so there is nothing to plan. Configure this repository as a single app below.",
-    "summary_one": "{{count}} package, {{flagged}} with warnings. Nothing is created until you confirm.",
-    "summary_other": "{{count}} packages, {{flagged}} with warnings. Nothing is created until you confirm.",
     "none": "None",
     "columns": {
       "name": "Name",
@@ -369,8 +366,6 @@
       "includeRow": "Include {{name}}",
       "nameOf": "App name for {{directory}}",
       "portOf": "Port for {{name}}",
-      "envButton_one": "{{count}} variable",
-      "envButton_other": "{{count}} variables",
       "envTitle": "Environment variables for {{name}}",
       "envHint": "Values are sent once to create the app. Tick Secret to store a value encrypted. It is never shown again.",
       "envEmpty": "No variables yet.",
@@ -380,18 +375,12 @@
       "envRemove": "Remove variable",
       "envAdd": "Add variable",
       "envDone": "Done",
-      "review_one": "Check {{count}} app before creating",
-      "review_other": "Check {{count}} apps before creating",
       "checking": "Checking...",
       "reviewHint": "Nothing is created yet. The check lists every problem first.",
       "dryRunSummary": "{{create}} apps can be created. {{problems}} have problems and will be skipped. Nothing has been created.",
-      "create_one": "Create {{count}} app",
-      "create_other": "Create {{count}} apps",
       "creating": "Creating...",
       "backToEdit": "Back to editing",
       "resultsSummary": "{{created}} apps created, {{failed}} need attention.",
-      "retryFailed_one": "Retry {{count}} failed app",
-      "retryFailed_other": "Retry {{count}} failed apps",
       "deployError": "(first build: {{message}})",
       "error": "The import request failed: {{message}}",
       "status": {
@@ -402,13 +391,23 @@
         "would_create": "Ready"
       },
       "confirm": {
+        "description": "This creates more than {{above}} apps at once. Review the list, then confirm.",
         "title_one": "Create {{count}} app?",
         "title_other": "Create {{count}} apps?",
-        "description": "This creates more than {{above}} apps at once. Review the list, then confirm.",
         "confirm_one": "Create {{count}} app",
         "confirm_other": "Create {{count}} apps"
-      }
-    }
+      },
+      "envButton_one": "{{count}} variable",
+      "envButton_other": "{{count}} variables",
+      "review_one": "Check {{count}} app before creating",
+      "review_other": "Check {{count}} apps before creating",
+      "create_one": "Create {{count}} app",
+      "create_other": "Create {{count}} apps",
+      "retryFailed_one": "Retry {{count}} failed app",
+      "retryFailed_other": "Retry {{count}} failed apps"
+    },
+    "summary_one": "{{count}} package, {{flagged}} with warnings. Nothing is created until you confirm.",
+    "summary_other": "{{count}} packages, {{flagged}} with warnings. Nothing is created until you confirm."
   },
   "fields": {
     "basics": "Basics",
@@ -833,10 +832,10 @@
     "label": "Variables in KEY=value lines",
     "cancel": "Cancel",
     "badKey": "Variable names use letters, numbers and underscores, and cannot start with a number.",
-    "add_one": "Add {{count}} variable",
-    "add_other": "Add {{count}} variables",
     "added": "Added variables",
-    "remove": "Remove {{key}}"
+    "remove": "Remove {{key}}",
+    "add_one": "Add {{count}} variable",
+    "add_other": "Add {{count}} variables"
   },
   "buildLog": "Watch the build log",
   "k8sImport": {
@@ -891,8 +890,6 @@
     "notCopied": "Not copied",
     "copyData": "Copy volume data ({{volumes}})",
     "copyDataHelp": "The clone starts once the copy ends. A running app may be copied mid write; stop it first for a consistent copy.",
-    "copySecrets_one": "Copy {{count}} secret value",
-    "copySecrets_other": "Copy {{count}} secret values",
     "copySecretsHelp": "Re-encrypted for the clone, never shown. Off by default: names are copied, values stay empty.",
     "deriveDomains": "Derive new domains from {{domains}}",
     "deriveHelp": "Adds the new app name to the first label. Off by default: the clone starts with no domains.",
@@ -905,6 +902,8 @@
     "newNamePlaceholder": "e.g. web-staging",
     "cancel": "Cancel",
     "cloning": "Cloning...",
-    "cloneApp": "Clone app"
+    "cloneApp": "Clone app",
+    "copySecrets_one": "Copy {{count}} secret value",
+    "copySecrets_other": "Copy {{count}} secret values"
   }
 }

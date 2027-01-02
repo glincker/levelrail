@@ -1,13 +1,13 @@
 {
-  "title": "ジョブキャッシュボリューム",
-  "description": "このノードでパイプライン実行の間に保持されるキャッシュボリュームです。",
-  "total_other": "{{count}} 個のボリューム、合計 {{size}}",
-  "loading": "キャッシュボリュームを読み込み中...",
-  "empty": "ジョブキャッシュボリュームはまだありません。",
-  "inUse": "使用中",
-  "prune": "上限まで削減",
-  "pruneTitle": "ジョブキャッシュボリュームを整理しますか?",
-  "pruneConsequence": "合計が上限に収まるまで、古い未使用のボリュームを削除します。使用中のボリュームは残り、削除したキャッシュは次回の実行で再構築されます。",
-  "rootOnly": "キャッシュボリュームの整理は Root のみ可能です。",
-  "pruned_other": "{{count}} 個のボリュームを削除し、{{size}} を解放しました。"
+  "title": "Job cache volumes",
+  "description": "Cache volumes kept between pipeline runs on this node.",
+  "loading": "Loading cache volumes...",
+  "empty": "No job cache volumes yet.",
+  "inUse": "In use",
+  "prune": "Prune to cap",
+  "pruneTitle": "Prune job cache volumes?",
+  "pruneConsequence": "Old unused volumes are removed until the total fits the cap. Volumes in use are kept, and removed caches rebuild on the next run.",
+  "rootOnly": "Only Root can prune cache volumes.",
+  "total_other": "{{count}} volumes, {{size}} in total",
+  "pruned_other": "Removed {{count}} volumes and freed {{size}}."
 }

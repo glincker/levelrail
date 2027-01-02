@@ -1,23 +1,23 @@
 {
-  "title": "Expiração",
-  "description": "Para apps temporários e de demonstração. Um aviso é registrado {{notice}} horas antes, o app é parado na expiração e excluído {{grace}} horas depois. Apps com volumes, bancos de dados vinculados ou um ambiente protegido são apenas parados, a menos que excluir dados esteja ativado.",
-  "none": "Nenhuma expiração definida.",
+  "title": "Expiry",
+  "description": "For temporary and demo apps. A notice is written {{notice}} hours before, the app is stopped at the expiry, and deleted {{grace}} hours later. Apps with volumes, linked databases or a protected environment are only stopped unless delete data is set.",
+  "none": "No expiry set.",
   "state": {
-    "none": "Nenhuma expiração definida.",
-    "scheduled": "Expira em {{at}}.",
-    "noticed": "Expira em {{at}}. O aviso está no log de auditoria.",
-    "stopped": "Parado na expiração. Será excluído após {{after}}, a menos que seja limpo.",
-    "kept": "Parado na expiração e mantido."
+    "none": "No expiry set.",
+    "scheduled": "Expires {{at}}.",
+    "noticed": "Expires {{at}}. The notice is in the audit log.",
+    "stopped": "Stopped at expiry. Deleted after {{after}} unless cleared.",
+    "kept": "Stopped at expiry and kept."
   },
-  "kept": "Mantido, não excluído: {{reason}}.",
-  "clear": "Limpar expiração",
-  "atLabel": "Expira em",
-  "deleteData": "Excluir os dados também",
-  "confirmLabel": "Digite {{name}} para confirmar",
-  "save": "Salvar expiração",
-  "saved": "Expiração salva",
-  "cleared": "Expiração limpa, qualquer exclusão pendente foi cancelada",
-  "failed": "Falha ao alterar a expiração",
-  "hint": "Até {{days}} dias à frente. Limpar sempre cancela uma exclusão pendente; um app parado continua parado até ser iniciado.",
-  "deleteDisabled": "Exclusão desativada pelo operador: apps expirados são apenas parados."
+  "kept": "Kept, not deleted: {{reason}}.",
+  "clear": "Clear expiry",
+  "atLabel": "Expires at",
+  "deleteData": "Delete data too",
+  "confirmLabel": "Type {{name}} to confirm",
+  "save": "Save expiry",
+  "saved": "Expiry saved",
+  "cleared": "Expiry cleared, any pending delete is cancelled",
+  "failed": "Expiry change failed",
+  "hint": "Up to {{days}} days ahead. Clearing always cancels a pending delete; a stopped app stays stopped until started.",
+  "deleteDisabled": "Delete disabled by operator: expired apps are only stopped."
 }

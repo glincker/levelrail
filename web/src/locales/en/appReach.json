@@ -101,8 +101,6 @@
     "deploy_urls_not_covered": "Separate URLs of kept deploys are not covered."
   },
   "protection": {
-    "webOn_one": "The web firewall checks every request to your domains, with {{count}} rule on.",
-    "webOn_other": "The web firewall checks every request to your domains, with {{count}} rules on.",
     "webIdle": "The web firewall is running, but no rule, bot or ban protection is on.",
     "hostContainer": "This server runs in a container, so the host's own firewall cannot be read from here.",
     "hostMac": "The macOS firewall is not read or changed here.",
@@ -120,6 +118,8 @@
       "proxy_hidden": "A proxy in front hides visitor addresses until you list it as trusted, so address rules cannot tell visitors apart.",
       "docker_hidden": "The Docker engine here hides visitor addresses, so address rules cannot tell visitors apart."
     },
+    "webOn_one": "The web firewall checks every request to your domains, with {{count}} rule on.",
+    "webOn_other": "The web firewall checks every request to your domains, with {{count}} rules on.",
     "openPorts_one": "{{count}} app port skips the web firewall.",
     "openPorts_other": "{{count}} app ports skip the web firewall."
   }

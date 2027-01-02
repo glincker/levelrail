@@ -1,72 +1,72 @@
 {
   "dockerDegraded": {
-    "message": "Docker не отвечает. Деплои и контейнеры приостановлены.",
-    "recheck": "Проверить снова",
-    "rechecking": "Проверка...",
-    "details": "Состояние Docker",
-    "dismiss": "Скрыть, пока Docker не восстановится",
+    "message": "Docker is not responding. Deploys and containers are paused.",
+    "recheck": "Re-check now",
+    "rechecking": "Checking...",
+    "details": "Docker health",
+    "dismiss": "Dismiss until Docker recovers",
     "guide": "Troubleshooting guide"
   },
   "dockerHealth": {
-    "title": "Движок Docker",
-    "recheck": "Проверить снова",
-    "freeSpace": "Свободное место",
-    "summary": "Docker {{version}} на {{platform}}. Можно освободить {{reclaimable}} из {{total}}.",
+    "title": "Docker engine",
+    "recheck": "Re-check",
+    "freeSpace": "Free space",
+    "summary": "Docker {{version}} on {{platform}}. {{reclaimable}} of {{total}} can be reclaimed.",
     "status": {
       "ok": "OK",
-      "warn": "Требует внимания",
-      "fail": "Сбой",
-      "unknown": "Неизвестно"
+      "warn": "Needs attention",
+      "fail": "Failing",
+      "unknown": "Unknown"
     }
   },
   "policy": {
-    "title": "Политика подписей",
-    "validate": "Проверить",
-    "validating": "Проверка...",
-    "refLabel": "Ссылка на образ для проверки",
-    "refPlaceholder": "Необязательно: repo@sha256:... для проверки одного образа",
-    "error": "Не удалось проверить политику подписей.",
-    "valid": "Политика подписей работает.",
-    "invalid": "Политика подписей требует внимания.",
-    "fingerprint": "Ключ {{value}}.",
+    "title": "Signature policy",
+    "validate": "Validate",
+    "validating": "Validating...",
+    "refLabel": "Image reference to test",
+    "refPlaceholder": "Optional: repo@sha256:... to verify one image",
+    "error": "Could not validate the signature policy.",
+    "valid": "The signature policy is working.",
+    "invalid": "The signature policy needs attention.",
+    "fingerprint": "Key {{value}}.",
     "sample": {
-      "verified": "Тестовый образ подписан вашим ключом.",
-      "unsigned": "У тестового образа нет подписи.",
-      "failed": "Тестовый образ не прошёл проверку.",
-      "not_configured": "Открытый ключ не настроен.",
-      "no_registry_digest": "У тестового образа нет дайджеста в реестре для проверки."
+      "verified": "The sample image is signed by your key.",
+      "unsigned": "The sample image has no signature.",
+      "failed": "The sample image failed verification.",
+      "not_configured": "No public key is configured.",
+      "no_registry_digest": "The sample has no registry digest to verify."
     },
     "issues": {
-      "key_unreadable": "Файл открытого ключа не удалось прочитать, поэтому проверки подписей выключены. Исправьте путь к ключу и перезапустите.",
-      "enforce_without_key": "Принудительная проверка запрошена, но пригодного ключа нет, поэтому ничего не применяется. Укажите корректный файл открытого ключа.",
-      "key_without_enforcement": "Ключ загружен, но принудительная проверка выключена, поэтому неподписанные образы всё ещё можно продвигать.",
-      "sample_failed": "Тестовый образ не прошёл проверку вашим ключом."
+      "key_unreadable": "The public key file could not be read, so signature checks are off. Fix the key path and restart.",
+      "enforce_without_key": "Enforcement is requested but there is no usable key, so nothing is enforced. Set a valid public key file.",
+      "key_without_enforcement": "A key is loaded but enforcement is off, so unsigned images can still be promoted.",
+      "sample_failed": "The sample image did not verify against your key."
     }
   },
   "signatures": {
-    "enforce": "Для продвижения нужна действительная подпись образа.",
-    "off": "Проверки подписей выполняются по запросу."
+    "enforce": "Promotions require a valid image signature.",
+    "off": "Signature checks run on request."
   },
   "retention": {
-    "title": "Хранение образов",
-    "description": "Сколько последних образов деплоев это приложение хранит для отката. Очистка удалит более старые при следующем запуске.",
-    "keepLabel": "Сколько образов хранить",
-    "hint": "0 следует глобальной настройке, иначе {{min}} или больше.",
-    "preview": "Предпросмотр удаления",
-    "save": "Сохранить",
-    "saved": "Хранение образов сохранено",
-    "saveFailed": "Не удалось сохранить хранение образов",
-    "protected": "Это приложение находится в защищённом окружении {{env}}, поэтому хранит не меньше {{global}} образов.",
-    "wouldRemove_one": "Следующая очистка удалит {{count}} образ и освободит {{size}}.",
-    "wouldRemove_few": "Следующая очистка удалит {{count}} образа и освободит {{size}}.",
-    "wouldRemove_many": "Следующая очистка удалит {{count}} образов и освободит {{size}}.",
-    "wouldRemove_other": "Следующая очистка удалит {{count}} образа и освободит {{size}}.",
-    "alwaysKept": "Запущенный образ, закреплённые для отката, предыдущий успешный релиз, образы, общие с другими приложениями, и образы, нужные деплою в очереди или на удержании, сохраняются всегда.",
+    "title": "Image retention",
+    "description": "How many recent deploy images this app keeps for rollback. The cleanup removes older ones on its next run.",
+    "keepLabel": "Images to keep",
+    "hint": "0 follows the global setting, otherwise {{min}} or more.",
+    "preview": "Preview removals",
+    "save": "Save",
+    "saved": "Image retention saved",
+    "saveFailed": "Could not save image retention",
+    "protected": "This app is in the protected environment {{env}}, so it keeps at least {{global}} images.",
+    "alwaysKept": "The running image, rollback pins, the previous successful release, images shared with other apps and images a queued or held deploy needs are always kept.",
     "source": {
-      "app": "Хранит {{count}} новейших образов деплоев (задано для этого приложения).",
-      "app_default": "Хранит {{count}} новейших образов деплоев (значение по умолчанию для приложений).",
-      "global": "Хранит {{count}} новейших образов деплоев (глобальная настройка, {{global}})."
-    }
+      "app": "Keeps the newest {{count}} deploy images (set on this app).",
+      "app_default": "Keeps the newest {{count}} deploy images (the default for apps).",
+      "global": "Keeps the newest {{count}} deploy images (the global setting, {{global}})."
+    },
+    "wouldRemove_one": "The next cleanup would remove {{count}} image, freeing {{size}}.",
+    "wouldRemove_few": "The next cleanup would remove {{count}} images, freeing {{size}}.",
+    "wouldRemove_many": "The next cleanup would remove {{count}} images, freeing {{size}}.",
+    "wouldRemove_other": "The next cleanup would remove {{count}} images, freeing {{size}}."
   },
   "dockerProblem": {
     "meaning": "Deploys and containers are paused until Docker answers again.",
@@ -88,20 +88,20 @@
     "collapse": "Hide details"
   },
   "lost": {
-    "title": "Потерянные образы",
-    "checkNow": "Проверить сейчас",
-    "checking": "Проверка...",
-    "loadError": "Не удалось загрузить проверку образов.",
-    "retry": "Повторить",
-    "summary_one": "{{count}} образ больше не на сервере. Откройте приложение, чтобы пересобрать или откатить.",
-    "summary_other": "Образов больше нет на сервере: {{count}}. Откройте каждое приложение, чтобы пересобрать или откатить.",
-    "none": "Все образы на месте.",
-    "neverChecked": "Образы ещё не проверялись.",
-    "since": "Отсутствует с {{when}}",
-    "open": "Пересобрать или откатить",
-    "openFor": "Открыть деплои {{app}}",
-    "more": "Показать ещё {{count}}",
-    "summary_few": "Образов больше нет на сервере: {{count}}. Откройте каждое приложение, чтобы пересобрать или откатить.",
-    "summary_many": "Образов больше нет на сервере: {{count}}. Откройте каждое приложение, чтобы пересобрать или откатить."
+    "title": "Lost images",
+    "checkNow": "Check now",
+    "checking": "Checking...",
+    "loadError": "Could not load the image check.",
+    "retry": "Retry",
+    "none": "No images are missing.",
+    "neverChecked": "Images have not been checked yet.",
+    "since": "Missing since {{when}}",
+    "open": "Rebuild or roll back",
+    "openFor": "Open the deploys of {{app}}",
+    "more": "Show {{count}} more",
+    "summary_one": "{{count}} image is no longer on the server. Open the app to rebuild or roll back.",
+    "summary_few": "{{count}} images are no longer on the server. Open each app to rebuild or roll back.",
+    "summary_many": "{{count}} images are no longer on the server. Open each app to rebuild or roll back.",
+    "summary_other": "{{count}} images are no longer on the server. Open each app to rebuild or roll back."
   }
 }

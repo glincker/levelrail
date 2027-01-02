@@ -1,6 +1,6 @@
 {
-  "pending": "自動アドレス",
-  "auto": "これはサーバーが割り当てる自動名です。",
-  "unknown": "このサーバーで自動名が有効な場合、デプロイ時に割り当てられます。",
-  "set": "自動アドレスを設定"
+  "pending": "an automatic address",
+  "auto": "This is the automatic name the server attaches.",
+  "unknown": "If this server has automatic names, one is attached on deploy.",
+  "set": "Set automatic addresses"
 }

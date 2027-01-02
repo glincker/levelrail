@@ -1,12 +1,12 @@
 {
   "problems": {
+    "show": "Show them",
+    "openDns": "Open DNS",
+    "zonesUnknown": "Zone delegation was not checked.",
     "notResolving_one": "{{count}} domain is not resolving",
     "notResolving_other": "{{count}} domains are not resolving",
-    "show": "Show them",
     "zones_one": "{{count}} zone is not delegated",
-    "zones_other": "{{count}} zones are not delegated",
-    "openDns": "Open DNS",
-    "zonesUnknown": "Zone delegation was not checked."
+    "zones_other": "{{count}} zones are not delegated"
   },
   "column": "Reach",
   "title": "How visitors reach this",

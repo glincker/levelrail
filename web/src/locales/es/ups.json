@@ -1,22 +1,22 @@
 {
-  "title": "SAI",
-  "description": "Lee el estado de la batería desde un servidor NUT. Con la parada ordenada activada y la batería baja, las apps se detienen antes que sus bases de datos y vuelven a iniciarse cuando regresa la energía.",
+  "title": "UPS",
+  "description": "Reads battery state from a NUT server. When ordered stop is on and the battery runs low, apps stop before their databases and start again when power returns.",
   "phase": {
-    "disabled": "Sin supervisión",
-    "unknown": "No se puede leer el SAI. No se detendrá nada.",
-    "online": "Con alimentación de red",
-    "on_battery": "Con batería",
-    "stopping": "Deteniendo en orden",
-    "stopped": "Detenido por batería baja",
-    "restoring": "Iniciando de nuevo"
+    "disabled": "Not monitoring",
+    "unknown": "Cannot read the UPS. Nothing will be stopped.",
+    "online": "On line power",
+    "on_battery": "On battery",
+    "stopping": "Stopping in order",
+    "stopped": "Stopped on low battery",
+    "restoring": "Starting again"
   },
-  "charge": "Carga {{value}}%",
-  "runtime": "Quedan unos {{minutes}} min",
-  "held": "Se mantienen detenidas: {{names}}",
-  "restore": "Iniciarlas ahora",
-  "password": "Contraseña de NUT",
-  "passwordSet": "Hay una contraseña guardada. Escribe una nueva para reemplazarla.",
-  "save": "Guardar contraseña",
-  "saved": "Guardado",
-  "failed": "No se pudo guardar"
+  "charge": "Charge {{value}}%",
+  "runtime": "About {{minutes}} min left",
+  "held": "Held stopped: {{names}}",
+  "restore": "Start them now",
+  "password": "NUT password",
+  "passwordSet": "A password is saved. Type a new one to replace it.",
+  "save": "Save password",
+  "saved": "Saved",
+  "failed": "Could not save"
 }

@@ -1,17 +1,17 @@
 {
-  "title": "磁盘和网络",
+  "title": "Disk and network",
   "metric": {
-    "host_disk_busy_percent": "磁盘繁忙 (%)",
-    "host_disk_latency_ms": "磁盘延迟 (ms)",
-    "host_net_link_mbps": "链路速率 (Mbit/s)",
-    "host_net_errors_per_sec": "每秒网卡错误数",
-    "host_net_drops_per_sec": "每秒丢包数"
+    "host_disk_busy_percent": "Disk busy (%)",
+    "host_disk_latency_ms": "Disk latency (ms)",
+    "host_net_link_mbps": "Link speed (Mbit/s)",
+    "host_net_errors_per_sec": "Interface errors per second",
+    "host_net_drops_per_sec": "Dropped packets per second"
   },
   "warn": {
-    "host_disk_busy_percent": "连续 15 分钟达到或超过 {{threshold}}%",
-    "host_disk_latency_ms": "连续 15 分钟达到或超过 {{threshold}} ms",
-    "host_net_link_mbps": "低于 {{threshold}} Mbit/s,请检查网线和交换机端口",
-    "host_net_errors_per_sec": "每秒达到或超过 {{threshold}}",
-    "host_net_drops_per_sec": "每秒达到或超过 {{threshold}}"
+    "host_disk_busy_percent": "At or above {{threshold}}% for 15 minutes",
+    "host_disk_latency_ms": "At or above {{threshold}} ms for 15 minutes",
+    "host_net_link_mbps": "Below {{threshold}} Mbit/s, check the cable and switch port",
+    "host_net_errors_per_sec": "At or above {{threshold}} per second",
+    "host_net_drops_per_sec": "At or above {{threshold}} per second"
   }
 }

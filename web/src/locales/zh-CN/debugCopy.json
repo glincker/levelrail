@@ -1,23 +1,23 @@
 {
   "confirmRemove": {
-    "title": "移除此调试副本？",
-    "description": "该副本以及你在其中所做的任何更改都会被销毁。"
+    "title": "Remove this debug copy?",
+    "description": "The copy and anything you changed inside it are destroyed."
   },
-  "button": "调试此版本",
-  "title": "调试 {{name}}",
-  "description": "在此版本的副本中打开 Shell。副本只等待而不启动应用，您可以查看文件并手动运行启动命令。",
-  "factSame": "它使用应用的镜像、变量、密钥和网络。",
-  "factIsolated": "它没有域名、端口和存储卷，访客无法访问，已保存的数据也不受影响。",
-  "factLimit": "它有内存和时间限制，到时会被删除。",
-  "start": "启动副本并打开 Shell",
-  "starting": "正在启动副本...",
-  "existing": "正在运行的副本",
-  "expires": "将于 {{time}} 删除",
-  "terminal": "这是此调试副本中的真实 shell，而不是正在运行的应用。关闭此面板会结束 shell，副本会保留到到期为止。",
-  "open": "打开 Shell",
-  "remove": "删除副本",
-  "removing": "正在删除...",
-  "command": "应用的启动命令",
-  "copy": "复制",
-  "copied": "已复制"
+  "button": "Debug this version",
+  "title": "Debug {{name}}",
+  "description": "Opens a shell in a copy of this version that waits instead of starting the app, so you can look at files and run the start command by hand.",
+  "factSame": "It has the app's image, variables, secrets and network.",
+  "factIsolated": "It gets no domain, no ports and no volumes, so no visitor reaches it and stored data stays untouched.",
+  "factLimit": "It has a memory and time limit and is removed when its time is up.",
+  "start": "Start copy and open shell",
+  "starting": "Starting the copy...",
+  "existing": "Copies already running",
+  "expires": "Will be removed at {{time}}",
+  "terminal": "A real shell inside this debug copy, not the running app. Closing this panel ends the shell; the copy stays until its time is up.",
+  "open": "Open shell",
+  "remove": "Remove copy",
+  "removing": "Removing...",
+  "command": "The app starts with this command",
+  "copy": "Copy",
+  "copied": "Copied"
 }

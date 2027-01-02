@@ -1,7 +1,7 @@
 {
-  "title": "Por que os deploys falham",
-  "total": "{{count}} deploys com falha neste período.",
-  "truncated": "Apenas as falhas mais recentes são contadas.",
-  "other": "Outros",
-  "loadError": "Não foi possível carregar os motivos de falha."
+  "title": "Why deploys fail",
+  "total": "{{count}} failed deploys in this window.",
+  "truncated": "Only the newest failures are counted.",
+  "other": "Other",
+  "loadError": "Failure reasons could not be loaded."
 }

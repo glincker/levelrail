@@ -1,36 +1,36 @@
 {
-  "title": "Conecta {{provider}} en cuatro pasos",
-  "stepApp": "Abre la página de aplicaciones OAuth y crea una aplicación.",
-  "openApp": "Abrir la página de aplicaciones de {{host}}",
+  "title": "Connect {{provider}} in four steps",
+  "stepApp": "Open the OAuth application page and create an application.",
+  "openApp": "Open {{host}} application page",
   "appHint": {
-    "gitlab": "En Ajustes de usuario, Aplicaciones. También sirve una aplicación de grupo o de administrador.",
-    "gitea": "En Ajustes, Aplicaciones, Gestionar aplicaciones OAuth2. Marca Cliente confidencial.",
-    "forgejo": "En Ajustes, Aplicaciones, Gestionar aplicaciones OAuth2. Marca Cliente confidencial.",
-    "bitbucket": "Abre el espacio de trabajo, luego Ajustes, Consumidores OAuth, Añadir consumidor. Marca consumidor privado."
+    "gitlab": "Under User Settings, Applications. A group or admin application works too.",
+    "gitea": "Under Settings, Applications, Manage OAuth2 Applications. Tick Confidential Client.",
+    "forgejo": "Under Settings, Applications, Manage OAuth2 Applications. Tick Confidential Client.",
+    "bitbucket": "Open the workspace, then Settings, OAuth consumers, Add consumer. Tick This is a private consumer."
   },
-  "stepRedirect": "Define el URI de redirección (URL de callback) exactamente con este valor.",
-  "redirectLabel": "URI de redirección",
-  "copy": "Copiar",
-  "copied": "Copiado",
-  "copyFailed": "No se pudo copiar. Selecciona el URI y cópialo a mano.",
-  "stepScopes": "Selecciona estos permisos.",
-  "scopesLabel": "Permisos a seleccionar",
-  "scopesNone": "Este proveedor no tiene lista de permisos. Concede lectura y escritura de repositorios cuando lo pida.",
-  "stepPaste": "Pega abajo el ID de cliente y el secreto, luego guarda y autoriza.",
+  "stepRedirect": "Set the redirect URI (callback URL) to exactly this value.",
+  "redirectLabel": "Redirect URI",
+  "copy": "Copy",
+  "copied": "Copied",
+  "copyFailed": "Could not copy. Select the URI and copy it by hand.",
+  "stepScopes": "Select these scopes.",
+  "scopesLabel": "Scopes to select",
+  "scopesNone": "This provider has no scope list. Grant repository read and write when it asks.",
+  "stepPaste": "Paste the client ID and secret below, then save and authorize.",
   "hint": {
-    "https": "Esta dirección usa HTTPS, así que el proveedor la aceptará como URI de redirección.",
-    "loopback": "Es una dirección local. La mayoría de proveedores la aceptan solo para pruebas desde este navegador.",
-    "insecure": "Esta dirección es HTTP simple y la mayoría de proveedores la rechaza como URI de redirección. Usa HTTPS o conecta con un token."
+    "https": "This address is HTTPS, so the provider will accept it as a redirect URI.",
+    "loopback": "This is a local address. Most providers accept it for testing from this browser only.",
+    "insecure": "This address is plain HTTP and most providers refuse it as a redirect URI. Use HTTPS or connect with a token."
   },
   "fallback": {
-    "title": "¿No puedes usar OAuth aquí?",
-    "body": "Un token no necesita URI de redirección, dominio público ni aplicación.",
-    "action": "Conectar con un token"
+    "title": "Cannot use OAuth here?",
+    "body": "A token needs no redirect URI, no public domain and no application.",
+    "action": "Connect with a token instead"
   },
   "field": {
-    "empty": "Este campo es obligatorio.",
-    "whitespace": "Quita los espacios o saltos de línea del valor pegado.",
-    "unusual": "No parece un valor habitual de {{provider}}. Comprueba que copiaste todo."
+    "empty": "This field is required.",
+    "whitespace": "Remove the spaces or line breaks from the pasted value.",
+    "unusual": "This does not look like a typical {{provider}} value. Check you copied the whole thing."
   },
   "name": {
     "gitlab": "GitLab",
@@ -41,126 +41,126 @@
     "azure_devops": "Azure DevOps"
   },
   "methods": {
-    "title": "Formas de conectar",
-    "recommended": "Recomendado",
-    "selfManaged": "GitLab autoalojado funciona con todos los métodos: indica tu URL base en el panel de conexión.",
+    "title": "Ways to connect",
+    "recommended": "Recommended",
+    "selfManaged": "Self-managed GitLab works with every method: enter your base URL in the connect panel.",
     "status": {
-      "connected": "Conectado",
-      "not_connected": "No conectado",
-      "needs_attention": "Requiere atención",
-      "expires_soon": "Caduca pronto"
+      "connected": "Connected",
+      "not_connected": "Not connected",
+      "needs_attention": "Needs attention",
+      "expires_soon": "Expires soon"
     },
     "oauth": {
-      "name": "Aplicación OAuth",
-      "unlocks": "Inicia sesión con el proveedor. Habilita repositorios, webhooks, estados y comentarios, y se renueva sola.",
-      "action": "Conectar con OAuth"
+      "name": "OAuth application",
+      "unlocks": "Sign in through the provider. Unlocks repositories, webhooks, status and comments, and refreshes by itself.",
+      "action": "Connect with OAuth"
     },
     "token": {
-      "name": "Token de acceso",
-      "unlocks": "Pega un token personal, de proyecto o de grupo. No necesita URI de redirección ni dominio público.",
-      "action": "Conectar con un token"
+      "name": "Access token",
+      "unlocks": "Paste a personal, project or group token. No redirect URI or public domain needed.",
+      "action": "Connect with a token"
     },
     "deploy_token": {
-      "name": "Token de despliegue",
-      "unlocks": "Descargas de solo lectura del registro (read_registry) para desplegar imágenes.",
-      "action": "Credenciales del registro"
+      "name": "Deploy token",
+      "unlocks": "Read-only registry pulls (read_registry) for deploying images.",
+      "action": "Registry credentials"
     },
     "ci_job": {
-      "name": "Token de job de CI u OIDC",
-      "unlocks": "Permite que los jobs del pipeline desplieguen sin un secreto guardado.",
-      "action": "Configurar confianza de CI"
+      "name": "CI job token or OIDC",
+      "unlocks": "Let pipeline jobs deploy without a stored secret.",
+      "action": "Set up CI trust"
     }
   },
   "access": {
-    "matrix": "Acceso y permisos",
-    "allowed": "Permitido",
-    "notAllowed": "No permitido",
-    "needsScope": "Requiere {{scope}}",
-    "notReported": "No informado",
-    "scopesUnknown": "El plano de control aún no informa los permisos concedidos de esta cuenta, así que cada función muestra No informado.",
-    "scopes": "Permisos concedidos",
-    "sees": "Puede ver",
-    "projects_one": "{{count}} proyecto",
-    "projects_other": "{{count}} proyectos",
-    "expires": "Caducidad del token",
-    "lastUsed": "Último uso",
-    "addScope": "Añadir permiso",
-    "addScopeMissing": "Requiere un endpoint que amplíe permisos. Por ahora, reautoriza o añade un token con más permisos.",
-    "rotate": "Rotar token",
-    "addAnother": "Añadir otra cuenta",
-    "inferred": "Inferido",
-    "rotateOauth": "Las conexiones OAuth se renuevan solas, no hay token que rotar.",
-    "rotateUnsupported": "Este proveedor no puede rotar esta credencial. Añade un token nuevo y desconecta el anterior."
+    "matrix": "Access and scope",
+    "allowed": "Allowed",
+    "notAllowed": "Not allowed",
+    "needsScope": "Needs {{scope}}",
+    "notReported": "Not reported",
+    "scopesUnknown": "The control plane does not report the granted scopes for this account yet, so each feature shows Not reported.",
+    "scopes": "Granted scopes",
+    "sees": "Can see",
+    "expires": "Token expiry",
+    "lastUsed": "Last used",
+    "addScope": "Add scope",
+    "addScopeMissing": "Needs an endpoint that upgrades scopes. For now, re-authorize or add a token with more scopes.",
+    "rotate": "Rotate token",
+    "addAnother": "Add another account",
+    "inferred": "Inferred",
+    "rotateOauth": "OAuth connections renew themselves, so there is no token to rotate.",
+    "rotateUnsupported": "This provider cannot rotate this credential. Add a new token and disconnect the old one.",
+    "projects_one": "{{count}} project",
+    "projects_other": "{{count}} projects"
   },
   "cap": {
-    "list_repos": "Listar repositorios",
-    "clone_sync": "Clonar y sincronizar",
-    "commit_status": "Estado de commits",
-    "mr_comments": "Comentarios y vistas previas de merge requests",
-    "registry_pull": "Descarga del registro",
-    "import_group": "Importar un grupo",
-    "register_webhook": "Registrar webhooks automáticamente",
-    "tag_push_trigger": "Disparadores de etiquetas y push",
-    "deployments_report": "Informe de despliegues"
+    "list_repos": "List repositories",
+    "clone_sync": "Clone and sync",
+    "commit_status": "Commit status",
+    "mr_comments": "Merge request comments and previews",
+    "registry_pull": "Registry pull",
+    "import_group": "Import a group",
+    "register_webhook": "Auto-register webhooks",
+    "tag_push_trigger": "Tag and push triggers",
+    "deployments_report": "Deployments reporting"
   },
   "next": {
-    "title": "Qué puedes añadir",
+    "title": "What you can add",
     "import": {
-      "title": "Importar repositorios",
-      "body": "Elige repositorios o un grupo entero y conviértelos en apps.",
-      "action": "Abrir fuentes"
+      "title": "Import repositories",
+      "body": "Pick repositories or a whole group and turn them into apps.",
+      "action": "Open sources"
     },
     "previews": {
-      "title": "Activar vistas previas de merge requests",
-      "body": "Despliega una vista previa por cada merge request abierto.",
-      "action": "Abrir fuentes"
+      "title": "Enable merge request previews",
+      "body": "Deploy a preview for each open merge request.",
+      "action": "Open sources"
     },
     "ci": {
-      "title": "Añadir confianza de CI",
-      "body": "Permite que los jobs del pipeline desplieguen con una identidad de corta duración.",
-      "action": "Abrir pipelines"
+      "title": "Add CI trust",
+      "body": "Let pipeline jobs deploy with a short-lived identity.",
+      "action": "Open pipelines"
     },
     "webhook": {
-      "title": "Añadir un webhook",
-      "body": "Envía eventos de despliegue y build a otro servicio.",
-      "action": "Abrir webhooks"
+      "title": "Add a webhook",
+      "body": "Send deploy and build events to another service.",
+      "action": "Open webhooks"
     },
     "registry": {
-      "title": "Conectar un registro",
-      "body": "Guarda credenciales de descarga para imágenes privadas.",
-      "action": "Abrir credenciales del registro"
+      "title": "Connect a registry",
+      "body": "Store pull credentials for private images.",
+      "action": "Open registry credentials"
     }
   },
   "credential": {
-    "noExpiry": "Sin caducidad informada",
-    "autoRenews": "Se renueva sola",
-    "expiresInHours_one": "Caduca en {{count}} hora",
-    "expiresInHours_other": "Caduca en {{count}} horas",
-    "expiresInDays_one": "Caduca en {{count}} día",
-    "expiresInDays_other": "Caduca en {{count}} días",
-    "expired_one": "Caducó hace {{count}} día",
-    "expired_other": "Caducó hace {{count}} días",
-    "lastRefresh": "Renovada {{when}}",
-    "refreshFailing": "La renovación falla",
-    "reauthorize": "Reautorizar"
+    "noExpiry": "No expiry reported",
+    "autoRenews": "Auto-renews",
+    "lastRefresh": "Refreshed {{when}}",
+    "refreshFailing": "Refresh failing",
+    "reauthorize": "Re-authorize",
+    "expiresInHours_one": "Expires in {{count}} hour",
+    "expiresInHours_other": "Expires in {{count}} hours",
+    "expiresInDays_one": "Expires in {{count}} day",
+    "expiresInDays_other": "Expires in {{count}} days",
+    "expired_one": "Expired {{count}} day ago",
+    "expired_other": "Expired {{count}} days ago"
   },
   "rotate": {
-    "title": "¿Rotar el token de {{label}}?",
-    "description": "Esto sustituye el token de acceso en el proveedor.",
-    "consequence": "GitLab emite un token nuevo y el anterior deja de funcionar al instante. Las compilaciones y descargas de esta conexión cambian solas.",
-    "confirm": "Rotar token",
-    "pending": "Rotando",
-    "expiryLabel": "Caducidad del token nuevo (AAAA-MM-DD)",
-    "expiryHint": "Rellenada con la vida de rotación de {{days}} días. Vacíala para que decida el proveedor.",
+    "title": "Rotate the token for {{label}}?",
+    "description": "This replaces the access token on the provider.",
+    "consequence": "GitLab issues a new token and the old one stops working at once. Builds and pulls that use this connection switch over automatically.",
+    "confirm": "Rotate token",
+    "pending": "Rotating",
+    "expiryLabel": "New token expiry (YYYY-MM-DD)",
+    "expiryHint": "Prefilled from the {{days}} day rotation lifetime. Clear it to let the provider decide.",
     "errors": {
-      "noMasterKey": "La rotación necesita una clave maestra en el plano de control. Configura una en claves de cifrado y vuelve a intentarlo.",
-      "provider": "El proveedor no completó la rotación. El token actual no cambia, inténtalo de nuevo en un momento.",
-      "badDate": "Usa una fecha con formato AAAA-MM-DD."
+      "noMasterKey": "Rotation needs a master key on the control plane. Set one up under encryption keys, then try again.",
+      "provider": "The provider did not complete the rotation. The current token is unchanged, try again in a moment.",
+      "badDate": "Use a date in YYYY-MM-DD format."
     },
     "toast": {
-      "done": "Token rotado",
-      "expires": "El token nuevo caduca el {{date}}.",
-      "noExpiry": "El proveedor no informó caducidad para el token nuevo."
+      "done": "Token rotated",
+      "expires": "New token expires {{date}}.",
+      "noExpiry": "The provider reported no expiry for the new token."
     }
   }
 }

@@ -1,26 +1,26 @@
 {
-  "title": "Sauvegardes",
-  "description": "Les exports sont réalisés depuis le serveur et stockés sur une cible de sauvegarde. Un test de restauration en charge un dans une base jetable. Rien n'est réécrit dans la source.",
-  "noTargets": "Ajoutez d'abord une cible de sauvegarde.",
-  "target": "Cible de sauvegarde",
-  "schedule": "Planification (cron)",
-  "keep": "Conserver (0 garde tout)",
-  "save": "Enregistrer la planification",
-  "saved": "Planification des sauvegardes enregistrée.",
-  "runNow": "Sauvegarder maintenant",
-  "started": "Sauvegarde lancée.",
-  "remove": "Supprimer la planification",
-  "testRestore": "Tester la restauration",
-  "noRuns": "Aucune sauvegarde pour le moment.",
+  "title": "Backups",
+  "description": "Dumps are taken from the server and stored on a backup target. A restore test loads one into a throwaway database. Nothing is written back to the source.",
+  "noTargets": "Add a backup target first.",
+  "target": "Backup target",
+  "schedule": "Schedule (cron)",
+  "keep": "Keep (0 keeps all)",
+  "save": "Save schedule",
+  "saved": "Backup schedule saved.",
+  "runNow": "Back up now",
+  "started": "Backup started.",
+  "remove": "Remove schedule",
+  "testRestore": "Test restore",
+  "noRuns": "No backups yet.",
+  "paused": "Paused",
   "status": {
-    "running": "En cours",
-    "succeeded": "Réussie",
-    "failed": "Échouée"
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed"
   },
   "test": {
-    "running": "Test de restauration en cours",
-    "passed": "Test de restauration réussi",
-    "failed": "Test de restauration échoué"
-  },
-  "paused": "En pause"
+    "running": "Restore test running",
+    "passed": "Restore test passed",
+    "failed": "Restore test failed"
+  }
 }

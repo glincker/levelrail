@@ -1,378 +1,377 @@
 {
   "statusCheck": {
-    "checked": "检查时间:{{time}}",
-    "refresh": "刷新"
+    "checked": "Checked {{time}}",
+    "refresh": "Refresh"
   },
   "needsAttention": {
-    "askAi": "询问 AI",
-    "review": "查看",
-    "retryCopy": "重试复制",
-    "openDatabase": "打开数据库",
-    "runAgain": "重新运行",
-    "openTasks": "打开任务"
+    "askAi": "Ask AI",
+    "review": "Review",
+    "retryCopy": "Retry the copy",
+    "openDatabase": "Open database",
+    "runAgain": "Run again",
+    "openTasks": "Open tasks"
   },
   "fleet": {
     "reserved": {
-      "title": "预留与已用",
-      "subtitle": "{{active}} 个运行中的应用和数据库(含副本)所配置的限制。{{suspended}} 个已停止的未计入。",
+      "title": "Reserved versus used",
+      "subtitle": "Configured limits of {{active}} running apps and databases, replicas included. {{suspended}} stopped are left out.",
       "cpu": "CPU",
-      "memory": "内存",
-      "cores_other": "核",
-      "reserved": "预留",
-      "used": "当前已用",
-      "capacity": "容量",
-      "unknown": "未报告",
-      "cpuCapacityScope": "CPU 容量为控制面节点的核数。",
-      "capacityPartial": "{{total}} 个节点中有 {{known}} 个报告了容量。",
-      "reservedBar": "{{resource}}预留",
-      "usedBar": "{{resource}}已用",
+      "memory": "Memory",
+      "reserved": "Reserved",
+      "used": "Used now",
+      "capacity": "Capacity",
+      "unknown": "Not reported",
+      "cpuCapacityScope": "CPU capacity is the cores of the control plane node.",
+      "capacityPartial": "Capacity reported by {{known}} of {{total}} nodes.",
+      "reservedBar": "{{resource}} reserved",
+      "usedBar": "{{resource}} used",
       "verdict": {
-        "overCommitted": "承诺的资源比这台服务器拥有的多 {{amount}}",
-        "idle": "已预留但空闲",
-        "headroom": "余量充足",
-        "noLimits": "未设置限制",
-        "unknownCapacity": "容量未完全报告"
+        "overCommitted": "Promised more than this server has, by {{amount}}",
+        "idle": "Reserved but idle",
+        "headroom": "Healthy headroom",
+        "noLimits": "No limits set",
+        "unknownCapacity": "Capacity not fully reported"
       },
       "noLimit": {
-        "cpu_other": "{{count}} 个容器没有 CPU 限制,未计入。",
-        "memory_other": "{{count}} 个容器没有内存限制,未计入。"
+        "cpu_other": "{{count}} containers have no CPU limit and are not counted.",
+        "memory_other": "{{count}} containers have no memory limit and are not counted."
       },
-      "breakdown": "按分组的预留",
-      "groupBy": "分组依据",
+      "breakdown": "Reserved by group",
+      "groupBy": "Group by",
       "by": {
-        "project": "项目",
-        "environment": "环境"
+        "project": "Project",
+        "environment": "Environment"
       },
-      "colReserved": "预留",
-      "colUsed": "已用",
-      "pairHint": "CPU 核数 / 内存。",
-      "unsetInGroup_other": "{{count}} 个无限制",
-      "noProject": "无项目",
-      "noEnvironment": "无环境",
-      "topReservers": "预留最多的资源",
-      "noReservers": "尚无资源设置了限制。",
+      "colReserved": "Reserved",
+      "colUsed": "Used",
+      "pairHint": "CPU cores / memory.",
+      "noProject": "No project",
+      "noEnvironment": "No environment",
+      "topReservers": "Top reserving resources",
+      "noReservers": "No resource has a limit set yet.",
       "kind": {
-        "app": "应用",
-        "database": "数据库"
-      }
+        "app": "App",
+        "database": "Database"
+      },
+      "cores_other": "cores",
+      "unsetInGroup_other": "{{count}} without limits"
     },
     "storage": {
-      "title": "存储",
-      "scope": "卷大小涵盖控制面节点。备份大小涵盖所有节点。",
-      "databaseVolumes": "数据库卷",
-      "appVolumes": "应用卷",
-      "unknownSizes_other": "{{count}} 个卷大小未知",
-      "backups": "已存储的备份",
-      "backupCount_other": "{{count}} 个备份",
-      "total": "总计",
-      "totalHint": "卷加备份。",
-      "largestVolumes": "最大的卷",
-      "largestBackups": "最大的备份集",
-      "noVolumes": "未报告卷大小。",
-      "notReported": "未报告大小。",
-      "noBackups": "尚无成功的备份。"
+      "title": "Storage",
+      "scope": "Volume sizes cover the control plane node. Backup sizes cover every node.",
+      "databaseVolumes": "Database volumes",
+      "appVolumes": "App volumes",
+      "backups": "Backups stored",
+      "total": "Total",
+      "totalHint": "Volumes plus backups.",
+      "largestVolumes": "Largest volumes",
+      "largestBackups": "Largest backup sets",
+      "noVolumes": "No volume sizes reported.",
+      "notReported": "Size not reported.",
+      "noBackups": "No successful backups yet.",
+      "unknownSizes_other": "{{count}} volume sizes unknown",
+      "backupCount_other": "{{count}} backups"
     }
   },
   "status": {
-    "ok": "一切运行正常",
-    "incidents_other": "{{count}} 个事件"
+    "ok": "Everything is running",
+    "incidents_other": "{{count}} incidents"
   },
   "tiles": {
-    "appsRunning": "运行中的应用",
-    "requests": "请求数",
-    "errorRate": "失败的请求",
-    "noTraffic": "暂无访客",
-    "deploys24h": "更新,24 小时",
-    "gpus": "GPU",
-    "nodesOnline": "在线服务器",
-    "lastHour": "最近一小时,所有应用。",
-    "addDomain": "添加域名",
-    "deployApp": "部署应用",
-    "idle": "空闲"
+    "appsRunning": "Apps running",
+    "requests": "Requests",
+    "errorRate": "Failed requests",
+    "noTraffic": "No visitors yet",
+    "deploys24h": "Updates, 24 h",
+    "gpus": "GPUs",
+    "nodesOnline": "Servers online",
+    "lastHour": "Last hour, all apps.",
+    "addDomain": "Add a domain",
+    "deployApp": "Deploy an app",
+    "idle": "Idle"
   },
   "resources": {
-    "title": "资源",
-    "controlPlane": "控制面",
+    "title": "Resources",
+    "controlPlane": "Control plane",
     "cpu": "CPU",
-    "memory": "内存",
-    "disk": "磁盘",
-    "cpuOfCores": "{{cores}} 核中的 {{percent}}%",
-    "cpuContainers": "所有容器合计 {{percent}}%",
-    "noReadings": "此节点尚无主机读数。",
-    "memoryBreakdown": "内存分布",
+    "memory": "Memory",
+    "disk": "Disk",
+    "cpuOfCores": "{{percent}}% of {{cores}} cores",
+    "cpuContainers": "{{percent}}% across containers",
+    "noReadings": "No host readings from this node yet.",
+    "memoryBreakdown": "Memory breakdown",
     "segment": {
       "levelrail": "{{brand}}",
-      "apps": "应用",
-      "databases": "数据库",
-      "other": "其他容器",
-      "system": "系统",
-      "free": "空闲"
+      "apps": "Apps",
+      "databases": "Databases",
+      "other": "Other containers",
+      "system": "System",
+      "free": "Free"
     },
     "segmentHelp": {
-      "levelrail": "控制面和节点 Agent",
-      "apps": "你已部署应用的容器",
-      "databases": "你托管数据库的容器",
-      "other": "运行在此服务器上但不由 {{brand}} 管理",
-      "system": "内核、页缓存和其他进程",
-      "free": "仍可用的内存"
+      "levelrail": "The control plane and node agent",
+      "apps": "Containers of your deployed apps",
+      "databases": "Containers of your managed databases",
+      "other": "Running on this server but not managed by {{brand}}",
+      "system": "Kernel, page cache and other processes",
+      "free": "Memory still available"
     },
-    "notManaged": "不由 {{brand}} 管理",
-    "topConsumers": "消耗最多的项",
-    "sortBy": "排序依据",
+    "notManaged": "Not managed by {{brand}}",
+    "topConsumers": "Top consumers",
+    "sortBy": "Sort by",
     "sort": {
-      "memory": "内存",
+      "memory": "Memory",
       "cpu": "CPU"
     },
     "kind": {
-      "app": "应用",
-      "database": "数据库",
-      "other": "容器"
+      "app": "App",
+      "database": "Database",
+      "other": "Container"
     },
-    "requestTrend": "{{name}} 的请求趋势",
-    "viewAll_other": "查看全部 {{count}} 项",
-    "showLess": "收起",
-    "databasesLine_other": "{{count}} 个数据库",
-    "serversLine_other": "{{count}} 台服务器"
+    "requestTrend": "{{name}} request trend",
+    "showLess": "Show fewer",
+    "viewAll_other": "View all {{count}}",
+    "databasesLine_other": "{{count}} databases",
+    "serversLine_other": "{{count}} servers"
   },
   "recommendations": {
-    "line_other": "{{count}} 条建议"
+    "line_other": "{{count}} recommendations"
   },
   "usageDetails": {
-    "title": "用量详情"
+    "title": "Usage details"
   },
   "hero": {
-    "title": "仪表盘"
+    "title": "Dashboard"
   },
   "banners": {
-    "httpsTitle": "此仪表盘使用的是明文 HTTP",
-    "httpsDetail": "密码和会话以未加密方式传输。一键开启 HTTPS,无需 DNS。",
-    "httpsAction": "启用 HTTPS",
-    "doctorTitle_other": "Doctor 发现了 {{count}} 个问题",
-    "doctorDetail": "每个问题都有修复方法或下一步操作。",
-    "doctorAction": "打开 Doctor",
-    "nodesTitle_other": "{{count}} 个节点已离线",
-    "nodesDetail": "这台服务器上的应用继续运行,但无法更改,访客也无法通过其他服务器访问它们。",
-    "nodesAction": "查看节点"
+    "httpsTitle": "This dashboard is on plain HTTP",
+    "httpsDetail": "Passwords and sessions travel unencrypted. Turn on HTTPS in one click, no DNS needed.",
+    "httpsAction": "Enable HTTPS",
+    "doctorDetail": "Each one has a fix or a next step.",
+    "doctorAction": "Open Doctor",
+    "nodesDetail": "Apps on this server keep running, but you cannot change them, and visitors cannot reach them through the other servers.",
+    "nodesAction": "View nodes",
+    "doctorTitle_other": "Doctor found {{count}} problems",
+    "nodesTitle_other": "{{count}} nodes are offline"
   },
   "nextSteps": {
-    "title": "推荐的下一步",
-    "seeAll": "状态页",
-    "continue": "继续",
-    "setupProgress": "设置已就绪 {{percent}}%"
+    "title": "Recommended next steps",
+    "seeAll": "Status page",
+    "continue": "Continue",
+    "setupProgress": "Setup {{percent}}% ready"
   },
   "deploys": {
-    "title": "最近的部署",
-    "empty": "暂无部署。向已连接的仓库推送后,它们会显示在这里。",
-    "emptyScoped": "此范围内的应用暂无部署。",
+    "title": "Recent deploys",
+    "empty": "No deploys yet. Push to a connected repo and they show up here.",
+    "emptyScoped": "No deploys yet for the apps in this scope.",
     "status": {
-      "succeeded": "已部署",
-      "failed": "失败",
-      "running": "部署中",
-      "held": "已暂缓",
-      "awaiting_approval": "等待批准",
-      "superseded": "已被取代",
-      "queued": "排队中",
-      "canceled": "已取消",
-      "pending": "排队至节点恢复",
-      "refused": "已拒绝",
-      "rolled_back": "已回滚"
+      "succeeded": "Deployed",
+      "failed": "Failed",
+      "running": "Deploying",
+      "held": "Held",
+      "awaiting_approval": "Awaiting approval",
+      "superseded": "Superseded",
+      "queued": "Queued",
+      "canceled": "Canceled",
+      "pending": "Queued until node returns",
+      "refused": "Refused",
+      "rolled_back": "Rolled back"
     },
-    "new": "新",
-    "connectRepo": "连接仓库"
+    "new": "New",
+    "connectRepo": "Connect a repository"
   },
   "strip": {
-    "unchecked": "无法完成全部检查,状态未知",
-    "nodeOffline_other": "{{count}} 个节点离线:{{names}}",
-    "nodeOfflineMoreLabel_one": "另有 {{count}} 个离线节点,打开节点",
-    "nodeOfflineMoreLabel_other": "另有 {{count}} 个离线节点,打开节点",
-    "ok_other": "全部 {{count}} 个应用健康",
-    "issues_other": "{{count}} 项需要处理",
-    "causes_other": "{{count}} 个问题,源自 {{causes}} 个根本原因",
-    "details": "详情",
-    "notices_other": "{{count}} 条通知",
-    "warnings_other": "{{count}} 个警告",
-    "showSnoozed_other": "显示 {{count}} 个已延后"
+    "unchecked": "Could not check everything, health is unknown",
+    "details": "Details",
+    "nodeOffline_other": "{{count}} nodes offline: {{names}}",
+    "nodeOfflineMoreLabel_other": "{{count}} more offline nodes, open nodes",
+    "ok_other": "All {{count}} apps healthy",
+    "issues_other": "{{count}} things need attention",
+    "causes_other": "{{count}} issues from {{causes}} root causes",
+    "notices_other": "{{count}} notices",
+    "warnings_other": "{{count}} warnings",
+    "showSnoozed_other": "Show {{count}} snoozed"
   },
   "scope": {
-    "label": "正在显示 {{name}}",
-    "clear": "清除范围,显示所有项目",
-    "allProjects": "所有项目",
-    "instanceWide": "所有项目",
-    "instanceWideHint": "整个实例范围。不受你所选项目或环境的筛选。"
+    "label": "Showing {{name}}",
+    "clear": "Clear scope, show all projects",
+    "allProjects": "All projects",
+    "instanceWide": "All projects",
+    "instanceWideHint": "Instance-wide. Not filtered by the project or environment you picked."
   },
   "apps": {
-    "title": "应用",
-    "search": "搜索应用",
-    "none": "没有匹配的应用。",
-    "emptyScopedTitle": "{{scope}} 中暂无应用",
-    "emptyScopedBody": "在此处部署一个,它就会出现在此范围内,或切换到所有项目查看全部内容。",
-    "emptyScopedClear": "显示所有项目",
-    "viewAll": "查看全部 {{count}} 项",
+    "title": "Apps",
+    "search": "Search apps",
+    "none": "No apps match.",
+    "emptyScopedTitle": "No apps in {{scope}} yet",
+    "emptyScopedBody": "Deploy one here and it appears in this scope, or switch to all projects to see everything.",
+    "emptyScopedClear": "Show all projects",
+    "viewAll": "View all {{count}}",
     "view": {
-      "grid": "网格视图",
-      "list": "列表视图"
+      "grid": "Grid view",
+      "list": "List view"
     },
-    "open": "打开 {{domain}}",
-    "clearSearch": "清除搜索",
-    "logs": "{{name}} 的日志"
+    "open": "Open {{domain}}",
+    "clearSearch": "Clear search",
+    "logs": "Logs for {{name}}"
   },
   "widgets": {
-    "attention": "推荐的下一步",
-    "apps": "应用",
-    "activity": "最近的部署",
-    "fleet": "集群",
-    "resources": "资源",
-    "advisor": "资源顾问",
-    "alerts": "最近的告警",
-    "usage": "用量详情",
-    "sleep": "空闲时休眠"
+    "attention": "Recommended next steps",
+    "apps": "Apps",
+    "activity": "Recent deploys",
+    "fleet": "Fleet",
+    "resources": "Resources",
+    "advisor": "Resource advisor",
+    "alerts": "Recent alerts",
+    "usage": "Usage details",
+    "sleep": "Sleep when idle"
   },
   "customize": {
-    "edit": "自定义",
-    "done": "完成",
-    "reset": "重置布局",
-    "show": "显示 {{name}}",
-    "moveUp": "上移 {{name}}",
-    "moveDown": "下移 {{name}}",
-    "hide": "隐藏 {{name}}",
-    "toMore": "将 {{name}} 移到“更多”",
-    "toDashboard": "在概览中显示 {{name}}",
-    "toMoreShort": "移到更多",
-    "toDashboardShort": "显示",
-    "moreCards": "更多（{{count}}）"
+    "edit": "Customize",
+    "done": "Done",
+    "reset": "Reset layout",
+    "show": "Show {{name}}",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "hide": "Hide {{name}}",
+    "toMore": "Move {{name}} to More",
+    "toDashboard": "Show {{name}} on the dashboard",
+    "toMoreShort": "To More",
+    "toDashboardShort": "Show",
+    "moreCards": "More ({{count}})"
   },
   "newApp": {
-    "label": "新建应用",
-    "more": "更多部署方式",
+    "label": "New app",
+    "more": "More ways to deploy",
     "items": {
       "git": {
-        "title": "从 Git 仓库",
-        "hint": "每次推送都会构建并部署"
+        "title": "From a Git repo",
+        "hint": "Build and deploy on every push"
       },
       "image": {
-        "title": "从 Docker 镜像",
-        "hint": "拉取预构建镜像"
+        "title": "From a Docker image",
+        "hint": "Pull a prebuilt image"
       },
       "template": {
-        "title": "从模板",
-        "hint": "n8n、Gitea、MinIO 等"
+        "title": "From a template",
+        "hint": "n8n, Gitea, MinIO and more"
       },
       "compose": {
-        "title": "从 Docker Compose",
-        "hint": "部署文件中的每个服务"
+        "title": "From Docker Compose",
+        "hint": "Deploy every service in a file"
       },
       "database": {
-        "title": "数据库",
-        "hint": "Postgres、MySQL、Redis 等"
+        "title": "A database",
+        "hint": "Postgres, MySQL, Redis and more"
       }
     }
   },
   "copyRetry": {
-    "title": "重试向 {{name}} 的复制",
-    "description": "上一次的来源已填入。请再次输入密码,密码绝不会被存储。如果来源要求加密,复制会自动使用 TLS 重试。",
-    "loading": "正在加载上一次尝试...",
-    "missing": "此数据库没有可重试的复制。"
+    "title": "Retry the copy into {{name}}",
+    "description": "The previous source is filled in. Enter the password again. It is never stored. If the source requires encryption, the copy retries with TLS automatically.",
+    "loading": "Loading the previous attempt...",
+    "missing": "This database has no copy to retry."
   },
   "snooze": {
-    "label": "延后一天",
-    "done_other": "已将 {{count}} 项延后一天。",
-    "undo": "撤销"
+    "label": "Snooze for a day",
+    "undo": "Undo",
+    "done_other": "Snoozed {{count}} items for a day."
   },
   "tabs": {
-    "label": "仪表盘视图",
-    "start": "开始",
-    "metrics": "指标",
-    "more": "更多视图",
-    "hiddenSuffix": "{{name}}(已隐藏)",
-    "addTitle": "新建仪表盘",
-    "addDescription": "从现成的仪表盘开始,或从空白开始。",
-    "empty": "空白",
-    "metricsNote": "整个集群的汇总数据。自定义它即可创建你自己的副本。",
-    "customize": "自定义",
-    "emptyName": "未命名仪表盘",
-    "metricsEmptyTitle": "暂无指标",
-    "metricsEmptyBody": "第一个应用运行后会出现指标。部署一个即可在这里查看 CPU、内存和流量。",
-    "metricsEmptyAction": "部署你的第一个应用",
-    "actions": "{{name}} 的操作",
-    "add": "新建看板",
-    "moveLeft": "左移",
-    "moveRight": "右移",
-    "hide": "隐藏标签页",
-    "emptyHint": "从空白开始并添加组件。"
+    "label": "Dashboard views",
+    "start": "Start",
+    "metrics": "Metrics",
+    "more": "More views",
+    "hiddenSuffix": "{{name}} (hidden)",
+    "addTitle": "New dashboard",
+    "addDescription": "Start from a ready-made dashboard, or begin with an empty one.",
+    "empty": "Blank",
+    "metricsNote": "Fleet-wide totals. Customize it to make your own copy.",
+    "customize": "Customize",
+    "emptyName": "Untitled dashboard",
+    "metricsEmptyTitle": "No metrics yet",
+    "metricsEmptyBody": "Metrics appear once your first app is running. Deploy one to see CPU, memory and traffic here.",
+    "metricsEmptyAction": "Deploy your first app",
+    "actions": "Actions for {{name}}",
+    "add": "New board",
+    "moveLeft": "Move left",
+    "moveRight": "Move right",
+    "hide": "Hide tab",
+    "emptyHint": "Start empty and add widgets."
   },
   "manage": {
-    "import": "导入 YAML 或 JSON",
-    "importFile": "仪表盘 JSON 文件",
-    "edit": "编辑面板",
-    "doneEditing": "停止编辑",
-    "rename": "重命名",
-    "renameTitle": "重命名面板",
-    "name": "名称",
-    "export": "导出 JSON",
-    "delete": "删除",
-    "deleteTitle": "删除 {{name}}?",
-    "deleteBody": "该面板将对所有能看到它的人移除。已导出的 JSON 文件不受影响。",
-    "cancel": "取消",
-    "save": "保存",
+    "import": "Import YAML or JSON",
+    "importFile": "Dashboard file",
+    "edit": "Edit board",
+    "doneEditing": "Stop editing",
+    "rename": "Rename",
+    "renameTitle": "Rename board",
+    "name": "Name",
+    "export": "Export as JSON",
+    "delete": "Delete",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "The board is removed for everyone who can see it. Exported JSON files are not affected.",
+    "cancel": "Cancel",
+    "save": "Save",
     "exportYaml": "Export as YAML",
     "importPaste": "Paste YAML or JSON",
     "importChoose": "Choose file",
-    "importWidgets_other": "{{count}} widgets",
     "importRequires": "needs {{list}}",
     "importSubmit": "Import",
-    "importUrl": "或从 https 地址加载",
+    "importUrl": "Or load it from an https address",
     "importUrlPlaceholder": "https://example.com/board.yaml",
-    "importFetch": "加载",
-    "importHint": "粘贴、选择文件或从链接加载。"
+    "importFetch": "Load",
+    "importHint": "Paste, choose a file or load a link.",
+    "importWidgets_other": "{{count}} widgets"
   },
   "updateStrip": {
-    "label": "有可用更新",
-    "to": "到",
-    "behind_other": "落后 {{count}} 个版本",
-    "security": "包含安全修复",
-    "whatsNew": "新增内容",
-    "update": "更新",
-    "dismiss": "在下一个版本之前隐藏 {{version}}"
+    "label": "Update available",
+    "to": "to",
+    "security": "Includes a security fix",
+    "whatsNew": "What's new",
+    "update": "Update",
+    "dismiss": "Hide {{version}} until the next release",
+    "behind_other": "{{count}} releases behind"
   },
   "restoreDue": {
-    "title": "测试一次恢复",
-    "body": "尚未测试过任何恢复。",
-    "action": "测试恢复",
-    "dismiss": "忽略"
+    "title": "Test a restore",
+    "body": "No restore has been tested yet.",
+    "action": "Test a restore",
+    "dismiss": "Dismiss"
   },
   "phoneHome": {
-    "list": "应用状态",
+    "list": "Apps status",
     "tabs": {
-      "label": "主导航",
-      "apps": "应用",
-      "alerts": "告警",
-      "deploys": "部署",
-      "settings": "设置"
+      "label": "Main navigation",
+      "apps": "Apps",
+      "alerts": "Alerts",
+      "deploys": "Deploys",
+      "settings": "Settings"
     },
-    "lastDeploy": "部署于 {{when}}",
-    "neverDeployed": "从未部署",
+    "lastDeploy": "Deployed {{when}}",
+    "neverDeployed": "Never deployed",
     "health": {
-      "ready": "健康",
-      "notReady": "未就绪",
-      "unknown": "健康状态未知"
+      "ready": "Healthy",
+      "notReady": "Not ready",
+      "unknown": "Health unknown"
     },
-    "restart": "重启",
-    "redeploy": "重新部署",
-    "rollback": "回滚",
-    "restartTitle": "重启 {{name}}?",
-    "restartBody": "容器将逐个重启,可能出现短暂中断。",
-    "redeployTitle": "重新部署 {{name}}?",
-    "redeployBody": "重新构建并发布当前镜像。",
-    "rollbackTitle": "回滚 {{name}}?",
-    "rollbackBody": "回到 {{when}} 的版本。",
-    "rollbackNone": "没有可回滚的更早版本。",
-    "restarting": "正在重启“{{name}}”。",
-    "rollingBack": "正在回滚“{{name}}”。",
-    "rollbackWaiting": "“{{name}}”的回滚正在等待批准。",
-    "cancel": "取消"
+    "restart": "Restart",
+    "redeploy": "Redeploy",
+    "rollback": "Roll back",
+    "restartTitle": "Restart {{name}}?",
+    "restartBody": "Containers restart one by one. Expect a short blip.",
+    "redeployTitle": "Redeploy {{name}}?",
+    "redeployBody": "Builds and rolls out the current image again.",
+    "rollbackTitle": "Roll back {{name}}?",
+    "rollbackBody": "Goes back to the release from {{when}}.",
+    "rollbackNone": "No earlier release to roll back to.",
+    "restarting": "Restarting \"{{name}}\".",
+    "rollingBack": "Rolling back \"{{name}}\".",
+    "rollbackWaiting": "Rolling back \"{{name}}\" is waiting for approval.",
+    "cancel": "Cancel"
   },
   "mode": {
-    "title": "你如何使用 Levelrail？",
+    "title": "How do you use Levelrail?",
     "skip": "Skip",
     "none": "Not chosen yet",
     "current": "Current: {{mode}}",
@@ -382,285 +381,282 @@
     "applyMe": "Apply for me",
     "back": "Back",
     "diff": {
-      "reorder": "重新排列侧边栏、概览、设置和模板。",
+      "reorder": "Reorders the sidebar, dashboard, settings and templates.",
       "settings": "Sets defaults: {{keys}}",
-      "safe": "不会删除任何内容，你的选择保持不变。"
+      "safe": "Nothing is removed and your own choices stay."
     },
     "modes": {
       "server": {
-        "name": "服务器",
-        "hint": "供他人访问的应用和网站"
+        "name": "Server",
+        "hint": "Apps and sites that people reach"
       },
       "home": {
-        "name": "家庭实验室",
-        "hint": "家中的媒体、文件和工具"
+        "name": "Home lab",
+        "hint": "Media, files and tools at home"
       },
       "hybrid": {
-        "name": "全部",
-        "hint": "各取一些，不分先后"
+        "name": "Everything",
+        "hint": "A bit of each, nothing ranked first"
       },
       "computer": {
-        "name": "这台电脑",
-        "hint": "在本机开发和试用"
+        "name": "This computer",
+        "hint": "Building and trying things here"
       }
     },
     "detected": {
-      "title": "检测结果：{{mode}}",
-      "use": "使用{{mode}}",
-      "other": "选择其他",
-      "tag": "检测到",
-      "applied": "检测结果：{{mode}}。已为你应用。",
-      "undo": "撤销",
-      "keep": "保留"
+      "title": "Detected: {{mode}}",
+      "use": "Use {{mode}}",
+      "other": "Choose another",
+      "tag": "Detected",
+      "applied": "Detected: {{mode}}. Applied for you.",
+      "undo": "Undo",
+      "keep": "Keep"
     },
     "reason": {
-      "managed_vm": "Levelrail 运行在它于本机创建的专用虚拟机中。",
-      "local_mode": "Levelrail 以本地实例运行，只有本机可以打开。",
-      "kubernetes": "已连接 Kubernetes 集群。",
-      "git_sync": "堆栈从 Git 仓库保持同步。",
-      "several_public": "已连接多台服务器，且本服务器可从互联网访问。",
-      "several_home": "多台服务器连接在家庭网络中。",
-      "one_public": "一台拥有公网地址的服务器。",
-      "one_cloud": "一台位于云服务商的服务器。",
-      "one_home": "一台只有家庭网络地址的服务器。",
-      "unsure": "信息不足，无法判断运行位置。"
+      "managed_vm": "Levelrail runs in the private virtual machine it made on this computer.",
+      "local_mode": "Levelrail runs as a local instance that only this computer can open.",
+      "kubernetes": "A Kubernetes cluster is connected.",
+      "git_sync": "Stacks are kept in sync from a Git repository.",
+      "several_public": "Several servers are connected and this one is reachable from the internet.",
+      "several_home": "Several servers are connected on a home network.",
+      "one_public": "One server with a public internet address.",
+      "one_cloud": "One server at a cloud provider.",
+      "one_home": "One server with only a home network address.",
+      "unsure": "There is not enough to tell where this runs."
     },
-    "pickPrompt": "选择你使用 Levelrail 的方式，让重要内容排在前面。",
-    "addPack": "添加 {{name}} 仪表板"
+    "pickPrompt": "Pick how you use Levelrail to see what matters first.",
+    "addPack": "Add the {{name}} dashboard"
   },
   "quiet": {
-    "label": "通知",
-    "details": "详情",
-    "review": "查看",
-    "copied": "已复制",
+    "label": "Notices",
+    "details": "Details",
+    "review": "Review",
+    "copied": "Copied",
     "autoUpdate": {
-      "title": "自动更新已开启",
-      "line": "每晚执行，先备份，失败自动回滚。",
-      "dismiss": "关闭自动更新通知",
-      "window": "时间窗口",
-      "cron": "{{cron}}，{{minutes}} 分钟",
-      "channel": "渠道",
-      "turnOff": "关闭",
-      "copy": "复制命令"
+      "title": "Automatic updates on",
+      "line": "Nightly, backup first, rolls back on failure.",
+      "dismiss": "Dismiss the automatic updates notice",
+      "window": "Window",
+      "cron": "{{cron}}, {{minutes}} min",
+      "channel": "Channel",
+      "turnOff": "Turn off",
+      "copy": "Copy command"
     }
   },
   "staleData": {
-    "showing": "无法刷新。当前显示 {{time}} 的数据。"
+    "showing": "Could not refresh. Showing data from {{time}}."
   },
   "sleepCard": {
-    "title": "空闲时休眠",
-    "asleep_other": "{{count}} 个中有 {{sleeping}} 个休眠中",
-    "freed": "当前释放内存 {{size}}",
-    "partial": "（{{total}} 个中已测量 {{measured}} 个）",
-    "week": "过去 7 天应用累计休眠 {{duration}}",
-    "view": "查看休眠中的应用",
-    "suggestions_other": "{{count}} 个空闲应用待查看"
+    "title": "Sleep when idle",
+    "freed": "{{size}} of memory freed now",
+    "partial": "(measured on {{measured}} of {{total}})",
+    "week": "{{duration}} of app time asleep, last 7 days",
+    "view": "View sleeping apps",
+    "asleep_other": "{{sleeping}} of {{count}} asleep",
+    "suggestions_other": "{{count}} idle apps to review"
   },
   "updateCard": {
-    "label": "有可用更新",
-    "checking": "检查中",
-    "ready": "可以升级",
-    "warnings": "警告:{{count}}",
-    "blocked": "已阻止:{{reason}}",
-    "blockedGeneric": "已阻止:更新检查发现了问题",
-    "backupAge": "上次备份 {{age}}",
-    "noBackup": "尚无备份",
-    "disabledReason": "请先解决阻碍项",
-    "upgrade": "升级"
+    "label": "Update available",
+    "checking": "Checking",
+    "ready": "Ready to upgrade",
+    "warnings": "Warnings: {{count}}",
+    "blocked": "Blocked: {{reason}}",
+    "blockedGeneric": "Blocked: the update check found a problem",
+    "backupAge": "Last backup {{age}}",
+    "noBackup": "No backup yet",
+    "disabledReason": "Fix the blocker first",
+    "upgrade": "Upgrade"
   },
   "greeting": {
-    "morning": "早上好，{{name}}",
-    "afternoon": "下午好，{{name}}",
-    "evening": "晚上好，{{name}}",
-    "late": "夜深了还在忙，{{name}}",
-    "morningPlain": "早上好",
-    "afternoonPlain": "下午好",
-    "eveningPlain": "晚上好",
-    "latePlain": "夜深了还在忙",
-    "firstRun": "还没有应用。从下方上线第一个吧。",
-    "failing_other": "{{count}} 个应用出现故障",
-    "disk": "磁盘已用 {{percent}}%",
-    "backups_other": "{{count}} 个资源需要检查备份",
-    "more_other": "另有 {{count}} 项",
-    "running_other": "{{count}} 个应用中 {{running}} 个正在运行",
-    "deploys_other": "今天部署 {{count}} 次",
-    "updatedNow": "刚刚更新",
-    "updatedAgo_other": "{{count}} 分钟前更新",
-    "namePrompt": "该怎么称呼你？",
-    "nameSave": "保存",
-    "nameDismiss": "暂不"
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}",
+    "late": "Working late, {{name}}",
+    "morningPlain": "Good morning",
+    "afternoonPlain": "Good afternoon",
+    "eveningPlain": "Good evening",
+    "latePlain": "Working late",
+    "firstRun": "No apps yet. Get the first one live below.",
+    "disk": "Disk is {{percent}}% full",
+    "updatedNow": "Updated just now",
+    "namePrompt": "What should we call you?",
+    "nameSave": "Save",
+    "nameDismiss": "Not now",
+    "failing_other": "{{count}} apps are failing",
+    "backups_other": "{{count}} resources need a backup check",
+    "more_other": "and {{count}} more",
+    "running_other": "{{running}} of {{count}} apps running",
+    "deploys_other": "{{count}} deploys today",
+    "updatedAgo_other": "Updated {{count}} minutes ago"
   },
   "problems": {
     "run": {
-      "backupStarted": "正在备份 {{name}}",
-      "backupDone": "{{name}} 备份成功",
-      "backupFailed": "{{name}} 备份失败：{{error}}",
-      "drillStarted": "正在对 {{name}} 进行恢复演练",
-      "drillDone": "{{name}} 恢复演练通过",
-      "drillFailed": "{{name}} 恢复演练失败：{{error}}",
-      "noTarget": "{{name}} 没有备份目标。请打开数据库进行设置。",
-      "noBackup": "{{name}} 还没有可测试的成功备份。",
-      "slow": "仍在运行。打开 {{name}} 查看进度。",
-      "notRecorded": "服务器没有记录本次运行。请检查服务器日志。",
-      "taskStarted": "{{name}} 的任务正在运行",
-      "taskDone": "{{name}} 的任务已成功",
-      "taskFailed": "{{name}} 的任务失败：{{error}}"
+      "backupStarted": "Backup of {{name}} is running",
+      "backupDone": "Backup of {{name}} succeeded",
+      "backupFailed": "Backup of {{name}} failed: {{error}}",
+      "drillStarted": "Restore drill of {{name}} is running",
+      "drillDone": "Restore drill of {{name}} passed",
+      "drillFailed": "Restore drill of {{name}} failed: {{error}}",
+      "noTarget": "{{name}} has no backup target. Open the database and set one.",
+      "noBackup": "{{name}} has no successful backup to test yet.",
+      "slow": "Still running. Open {{name}} to follow it.",
+      "notRecorded": "The server recorded nothing for this run. Check the server logs.",
+      "taskStarted": "A task of {{name}} is running",
+      "taskDone": "The task of {{name}} succeeded",
+      "taskFailed": "The task of {{name}} failed: {{error}}"
     },
-    "critical": "严重",
-    "warning": "警告",
-    "actionFor": "{{action}}:{{title}}",
-    "logs": "打开 {{name}} 的日志",
-    "details": "详情:{{title}}",
-    "output": "服务器输出",
+    "critical": "Critical",
+    "warning": "Warning",
+    "actionFor": "{{action}}: {{title}}",
+    "logs": "Open logs for {{name}}",
+    "details": "Details: {{title}}",
+    "output": "Server output",
     "headline": {
-      "appsDiskFull_other": "磁盘已满:{{count}} 个应用受影响",
-      "appStart": "{{name}} 无法启动",
-      "appFailing": "{{name}} 运行异常",
-      "updateFailed": "{{name}} 的最近一次更新失败",
-      "copy_one": "数据复制失败",
-      "copy_other": "{{count}} 个数据库的数据复制失败",
-      "portTaken": "端口 {{port}} 被占用",
-      "runtime": "容器运行时仅尽力支持",
-      "diskFull": "磁盘快满了",
-      "diskLow": "磁盘空间不足",
-      "check": "{{name}} 需要检查",
-      "backup_one": "{{count}} 个资源没有备份",
-      "backup_other": "{{count}} 个资源没有备份",
-      "tokens": "过期的 API 令牌仍在使用",
-      "capacity": "{{name}} 空间不足",
+      "appStart": "{{name}} cannot start",
+      "appFailing": "{{name}} is failing",
+      "updateFailed": "The last update of {{name}} failed",
+      "portTaken": "Port {{port}} is taken",
+      "runtime": "Container runtime is best effort",
+      "diskFull": "Disk almost full",
+      "diskLow": "Disk space is low",
+      "check": "{{name}} needs a look",
+      "tokens": "Expired API tokens are still in use",
+      "capacity": "{{name}} is running low on room",
       "plain": "{{name}}",
-      "generic": "{{name}} 需要处理"
+      "generic": "{{name}} needs attention",
+      "appsDiskFull_other": "Disk full: {{count}} apps affected",
+      "copy_other": "Data copies failed on {{count}} databases",
+      "backup_other": "{{count}} resources are not backed up"
     },
     "why": {
-      "nameTaken": "旧容器已占用了它的名称。",
-      "portTaken": "它需要的端口被其他程序占用。",
-      "disk": "磁盘已满。",
-      "memory": "内存不足。",
-      "image": "无法下载它的镜像。",
-      "permission": "所需操作未获允许。",
-      "refused": "无法连接到它需要的服务。",
-      "timeout": "响应时间过长。",
-      "exit": "因错误而停止。",
-      "unknown": "报告了一个问题,详情中有完整输出。",
-      "copy": "数据没有复制过来。",
-      "port": "其他程序正在使用该端口,安全网站可能无法打开。",
-      "runtime": "适合开发,不适合生产服务器。",
-      "check": "一项配置检查未通过。",
-      "backup": "如果此服务器故障,将无法恢复。",
-      "tokens": "替换之前,客户端可能会停止工作。",
-      "capacity": "可用磁盘或内存不足。",
-      "node": "服务器已停止上报。",
-      "cert": "访问者可能会看到安全警告。",
-      "generic": "详情中有服务器上报的内容。",
-      "task": "某个定时任务持续失败。"
+      "nameTaken": "An older container already uses its name.",
+      "portTaken": "Another program already uses the port it needs.",
+      "disk": "The disk is full.",
+      "memory": "It ran out of memory.",
+      "image": "Its image could not be downloaded.",
+      "permission": "It was not allowed to do something it needs.",
+      "refused": "It could not connect to something it needs.",
+      "timeout": "It took too long to respond.",
+      "exit": "It stopped with an error.",
+      "unknown": "It reported a problem. Details has the full output.",
+      "copy": "The data was not copied over.",
+      "port": "Another program is using it, so secure sites may not load.",
+      "runtime": "Fine for development, not for a production server.",
+      "check": "A setup check did not pass.",
+      "backup": "Nothing would bring it back if this server failed.",
+      "tokens": "A client may stop working until you replace them.",
+      "capacity": "Free disk or memory is low.",
+      "node": "The server stopped reporting in.",
+      "cert": "Visitors may see a security warning.",
+      "generic": "Details has what the server reported.",
+      "task": "A scheduled task keeps failing."
     },
     "action": {
-      "backupNow": "立即备份",
-      "drill": "运行演练",
-      "recreate": "用新容器重启",
-      "restart": "重启",
-      "rollback": "回滚",
-      "redeploy": "重新部署",
-      "cleanup": "释放空间",
-      "seeCheck": "查看检查",
-      "backup": "设置备份",
-      "review": "查看",
-      "retryCopy": "重试复制",
-      "runTask": "重新运行"
+      "backupNow": "Back up now",
+      "drill": "Run drill",
+      "recreate": "Restart with a new container",
+      "restart": "Restart",
+      "rollback": "Roll back",
+      "redeploy": "Redeploy",
+      "cleanup": "Free up space",
+      "seeCheck": "See the check",
+      "backup": "Set up backups",
+      "review": "Review",
+      "retryCopy": "Retry copy",
+      "runTask": "Run again"
     }
   },
   "rail": {
-    "allRunning_other": "全部 {{count}} 个应用正在运行",
-    "problems": "需要你处理"
+    "problems": "Needs you",
+    "allRunning_other": "All {{count}} apps running"
   },
   "dock": {
-    "label": "概览操作",
+    "label": "Dashboard actions",
     "git": "Git",
-    "template": "模板",
+    "template": "Template",
     "compose": "Compose",
-    "more": "更多选项",
-    "showGuide": "显示设置指南",
-    "hideTrack": "隐藏运行概况",
-    "showTrack": "显示运行概况",
-    "hideHero": "隐藏问候语",
-    "showHero": "显示问候语"
+    "more": "More options",
+    "showGuide": "Show setup guide",
+    "hideTrack": "Hide running summary",
+    "showTrack": "Show running summary",
+    "hideHero": "Hide greeting",
+    "showHero": "Show greeting"
   },
   "runningSummary": {
-    "label": "当前运行中",
-    "apps_other": "{{count}} 个应用正在运行",
-    "databases_other": "{{count}} 个数据库正常",
-    "servers_other": "{{count}} 台服务器在线"
+    "label": "Running now",
+    "apps_other": "{{count}} apps running",
+    "databases_other": "{{count}} databases healthy",
+    "servers_other": "{{count}} servers online"
   },
   "follow": {
-    "follow": "关注",
-    "following": "已关注",
-    "title": "已关注的应用",
-    "enablePush": "在设置的通知渠道中开启浏览器推送，即可收到部署通知。"
+    "follow": "Follow",
+    "following": "Following",
+    "title": "Followed apps",
+    "enablePush": "Turn on browser push under Settings, Notification channels to get deploy notices."
   },
   "sinceVisit": {
-    "title": "自上次访问以来",
-    "deploys": "部署",
-    "failures": "失败",
-    "restarts": "重启",
-    "rollbacks": "回滚",
-    "alerts": "告警",
+    "title": "Since your last visit",
+    "deploys": "Deploys",
+    "failures": "Failures",
+    "restarts": "Restarts",
+    "rollbacks": "Rollbacks",
+    "alerts": "Alerts",
     "action": {
-      "logs": "查看失败原因",
-      "deploys": "打开部署",
-      "alerts": "打开告警"
+      "logs": "See what failed",
+      "deploys": "Open deploys",
+      "alerts": "Open alerts"
     },
     "row": {
-      "failed": "{{name}} 部署失败",
-      "deployed": "{{name}} 已部署",
-      "restarted": "{{name}} 已重启",
-      "rolledBack": "{{name}} 已回滚",
-      "alert": "告警:{{name}}"
+      "failed": "Deploy of {{name}} failed",
+      "deployed": "{{name}} was deployed",
+      "restarted": "{{name}} was restarted",
+      "rolledBack": "{{name}} was rolled back",
+      "alert": "Alert: {{name}}"
     }
   },
   "fixSafe": {
-    "button": "修复所有安全项 ({{count}})",
-    "title": "修复所有安全问题",
-    "description": "逐个执行,不会重启或重新部署任何内容。",
-    "confirm": "执行 {{count}} 项操作",
-    "pending": "执行中",
-    "close": "关闭",
+    "button": "Fix all safe ({{count}})",
+    "title": "Fix all safe problems",
+    "description": "These run one at a time. Nothing is restarted or redeployed.",
+    "confirm": "Run {{count}} actions",
+    "pending": "Running",
+    "close": "Close",
     "change": {
-      "backup-now": "立即备份 {{name}}",
-      "drill-now": "将 {{name}} 的最新备份恢复到临时副本",
-      "run-task": "运行一次 {{name}} 失败的计划任务"
+      "backup-now": "Back up {{name}} now",
+      "drill-now": "Restore the latest backup of {{name}} into a scratch copy",
+      "run-task": "Run the failing scheduled task of {{name}} once"
     },
     "state": {
-      "waiting": "等待中",
-      "running": "执行中",
-      "done": "完成",
-      "failed": "失败",
-      "slow": "仍在运行",
-      "busy": "已在运行"
+      "waiting": "Waiting",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "slow": "Still running",
+      "busy": "Already running"
     },
-    "copyNote": "复制重试需要密码,请在对应行中单独执行。"
+    "copyNote": "Copy retries need a password, so run those from their own row."
   },
   "swimlane": {
-    "title": "应用健康状况",
-    "windowLabel": "时间范围",
+    "title": "Fleet health",
+    "windowLabel": "Time window",
     "window": {
-      "day": "24 小时",
-      "week": "7 天"
+      "day": "24 hours",
+      "week": "7 days"
     },
     "status": {
-      "up": "正常",
-      "degraded": "性能下降",
-      "down": "故障",
-      "stopped": "已停止",
-      "unknown": "无数据"
+      "up": "Up",
+      "degraded": "Degraded",
+      "down": "Down",
+      "stopped": "Stopped",
+      "unknown": "No data"
     },
-    "segment": "{{name}}:{{status}},{{from}} 至 {{to}}",
+    "segment": "{{name}}: {{status}}, {{from}} to {{to}}",
     "marker": {
-      "deploy": "{{name}} 的部署,{{at}}",
-      "deploy_failed": "{{name}} 的部署失败,{{at}}",
-      "alert": "{{name}} 的告警 {{label}},{{at}}"
+      "deploy": "Deploy of {{name}}, {{at}}",
+      "deploy_failed": "Failed deploy of {{name}}, {{at}}",
+      "alert": "Alert {{label}} on {{name}}, {{at}}"
     },
-    "note": "“正常”表示没有记录到告警或重启。",
-    "truncated_one": "仅显示前 {{count}} 个应用。",
-    "truncated_other": "仅显示前 {{count}} 个应用。"
+    "note": "Up means no alert or restart was recorded.",
+    "truncated_other": "Showing the first {{count}} apps."
   }
 }

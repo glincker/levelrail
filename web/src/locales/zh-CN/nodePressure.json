@@ -1,34 +1,34 @@
 {
   "pressure": {
     "cpu": "CPU",
-    "disk": "磁盘",
-    "memory": "内存",
-    "heartbeat": "心跳",
-    "never": "从未",
-    "unknown": "未知",
-    "secondsAgo_other": "{{count}} 秒前",
-    "minutesAgo_other": "{{count}} 分钟前",
-    "hoursAgo_other": "{{count}} 小时前",
-    "alertMe": "提醒我",
-    "alertOn": "磁盘告警已开启",
-    "alertEnabled": "磁盘告警已开启",
-    "alertBannerNoPct": "任一节点磁盘接近满时提醒我",
-    "alertError": "无法开启磁盘告警",
-    "alertRootOnly": "只有 root 账户可以更改这些告警。"
+    "disk": "Disk",
+    "memory": "Memory",
+    "heartbeat": "Heartbeat",
+    "never": "never",
+    "unknown": "unknown",
+    "alertMe": "Alert me",
+    "alertOn": "Disk alert on",
+    "alertEnabled": "Disk alert turned on",
+    "alertBannerNoPct": "Alert me when a node disk is nearly full",
+    "alertError": "Could not turn on the disk alert",
+    "alertRootOnly": "Only a root account can change these alerts.",
+    "secondsAgo_other": "{{count}} s ago",
+    "minutesAgo_other": "{{count}} min ago",
+    "hoursAgo_other": "{{count}} h ago"
   },
   "processes": {
-    "title": "本服务器上占用内存的进程",
-    "description": "按内存排序的最大进程,以及 Docker 磁盘占用。",
-    "retry": "重试",
-    "unsupported": "此系统不支持列出进程。",
-    "shown": "显示 {{total}} 个进程中的 {{shown}} 个",
-    "disk": "Docker 磁盘占用",
+    "title": "What uses memory on this server",
+    "description": "Largest processes by memory, with Docker disk use.",
+    "retry": "Retry",
+    "unsupported": "Listing processes is not supported on this system.",
+    "shown": "Showing {{shown}} of {{total}} processes",
+    "disk": "Docker disk use",
     "parts": {
-      "images": "镜像",
-      "containers": "容器",
-      "volumes": "数据卷",
-      "build_cache": "构建缓存",
-      "reclaimable": "可回收"
+      "images": "Images",
+      "containers": "Containers",
+      "volumes": "Volumes",
+      "build_cache": "Build cache",
+      "reclaimable": "Reclaimable"
     }
   }
 }

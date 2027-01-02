@@ -1,16 +1,16 @@
 {
-  "setAndDeploy": "Задать SENTRY_DSN и развернуть заново",
-  "removeAndDeploy": "Убрать SENTRY_DSN и развернуть заново",
-  "confirm": "Применить",
-  "replace": "Заменить текущий SENTRY_DSN",
-  "cancel": "Отмена",
-  "redeploys": "После изменения приложение будет развернуто заново.",
-  "failed": "Не удалось изменить отслеживание ошибок.",
+  "setAndDeploy": "Set SENTRY_DSN and redeploy",
+  "removeAndDeploy": "Remove SENTRY_DSN and redeploy",
+  "confirm": "Apply",
+  "replace": "Replace the existing SENTRY_DSN",
+  "cancel": "Cancel",
+  "redeploys": "The app redeploys after the change.",
+  "failed": "Could not change error tracking.",
   "state": {
-    "will_add": "В приложение будет добавлен SENTRY_DSN.",
-    "will_update": "SENTRY_DSN получит новый ключ.",
-    "user_set": "У приложения уже есть SENTRY_DSN, указывающий в другое место.",
-    "will_remove": "SENTRY_DSN будет удален из приложения.",
-    "not_set": "У приложения нет SENTRY_DSN. Удаляется только ключ приема."
+    "will_add": "SENTRY_DSN will be added to the app.",
+    "will_update": "SENTRY_DSN will get a new key.",
+    "user_set": "The app already has a SENTRY_DSN that points elsewhere.",
+    "will_remove": "SENTRY_DSN will be removed from the app.",
+    "not_set": "The app has no SENTRY_DSN. Only the ingest key is dropped."
   }
 }

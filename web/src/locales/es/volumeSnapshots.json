@@ -1,24 +1,24 @@
 {
-  "title": "Instantáneas",
-  "volume": "Volumen",
-  "take": "Crear instantánea",
-  "rollback": "Revertir",
+  "title": "Instant snapshots",
+  "volume": "Volume",
+  "take": "Take snapshot",
+  "rollback": "Roll back",
   "dialog": {
-    "title": "Revertir el volumen",
-    "warning": "El volumen vuelve a este punto. Los cambios posteriores se pierden.",
-    "inUse": "Detén primero: {{names}}",
-    "destroys": "Se destruirán instantáneas más nuevas: {{names}}",
-    "confirm": "Escribe {{volume}} para confirmar",
-    "done": "Revertido.",
-    "close": "Cerrar"
+    "title": "Roll back volume",
+    "warning": "The volume returns to this point. Later changes are lost.",
+    "inUse": "Stop these first: {{names}}",
+    "destroys": "Newer snapshots will be destroyed: {{names}}",
+    "confirm": "Type {{volume}} to confirm",
+    "done": "Rolled back.",
+    "close": "Close"
   },
   "prune": {
-    "apply": "Eliminar",
-    "done": "Limpieza completada.",
-    "keep": "Instantáneas a conservar",
-    "nothing": "No hay nada que eliminar.",
-    "open": "Limpiar",
-    "title": "Limpiar instantáneas",
-    "warning": "Las instantáneas eliminadas y los datos reemplazados no se pueden recuperar."
+    "open": "Clean up",
+    "title": "Clean up snapshots",
+    "warning": "Deleted snapshots and replaced data cannot be brought back.",
+    "keep": "Snapshots to keep",
+    "nothing": "Nothing to delete.",
+    "apply": "Delete",
+    "done": "Cleaned up."
   }
 }

@@ -1,313 +1,313 @@
 {
-  "retry": "Повторить",
+  "retry": "Try again",
   "nav": {
-    "label": "Разделы CDN",
-    "overview": "Обзор",
-    "caches": "Кеши",
-    "redirects": "Редиректы",
-    "routing": "Правила маршрутизации"
+    "label": "CDN sections",
+    "overview": "Overview",
+    "caches": "Caches",
+    "redirects": "Redirects",
+    "routing": "Routing rules"
   },
   "window": {
-    "label": "Период",
-    "5m": "5 минут",
-    "1h": "1 час",
-    "24h": "24 часа"
+    "label": "Time range",
+    "5m": "5 minutes",
+    "1h": "1 hour",
+    "24h": "24 hours"
   },
   "overview": {
-    "title": "CDN и кеши",
-    "description": "Запросы, ошибки и попадания в кеш по всем приложениям, и какие из ваших серверов на них ответили."
+    "title": "CDN and caches",
+    "description": "Requests, errors and cache hits across every app, and which of your servers answered them."
   },
   "tiles": {
-    "requests": "Запросы",
-    "perSecond": "{{rate}} в секунду",
-    "requestsInfo": "Запросы, обработанные ingress за этот период, по метрикам запросов.",
-    "errors": "Ошибки сервера (5xx)",
-    "errorsInfo": "Доля запросов, на которые отвечено статусом 5xx, включая ошибки самого приложения.",
-    "hitRate": "Доля попаданий в кеш",
-    "hitRateInfo": "Попадания к сумме попаданий и промахов по кешируемым путям за последние {{minutes}} мин. Запросы, обходящие кеш, не учитываются.",
-    "hitRateSince": "Попадания к сумме попаданий и промахов по кешируемым путям. Считается в памяти с запуска ingress, поэтому сбрасывается при перезапуске.",
-    "saved": "Сэкономленный трафик",
-    "savedInfo": "Байты тел ответов, отданные из кеша вместо приложения, за последние {{minutes}} мин.",
-    "savedSince": "Байты тел ответов, отданные из кеша вместо приложения, с запуска ingress.",
-    "entries": "Объекты в кеше",
-    "memory": "Память кеша",
-    "memoryInfo": "Байты, удерживаемые в ingress, относительно лимита. При достижении лимита первыми удаляются самые старые и наименее используемые объекты.",
-    "none": "Нет данных"
+    "requests": "Requests",
+    "perSecond": "{{rate}} per second",
+    "requestsInfo": "Requests the ingress handled in this time range, from request metrics.",
+    "errors": "Server errors (5xx)",
+    "errorsInfo": "Share of requests answered with a 5xx status, including errors from the app.",
+    "hitRate": "Cache hit rate",
+    "hitRateInfo": "Hits over hits plus misses on cached paths, for the last {{minutes}} minutes. Requests that bypass the cache are not counted.",
+    "hitRateSince": "Hits over hits plus misses on cached paths. Counted in memory since the ingress started, so it resets on restart.",
+    "saved": "Bandwidth saved",
+    "savedInfo": "Response body bytes served from the cache instead of the app, for the last {{minutes}} minutes.",
+    "savedSince": "Response body bytes served from the cache instead of the app, since the ingress started.",
+    "entries": "Cached objects",
+    "memory": "Cache memory",
+    "memoryInfo": "Bytes held in the ingress against its cap. The oldest least used objects are dropped first when the cap is reached.",
+    "none": "No data"
   },
   "nodes": {
-    "title": "Откуда обслуживается трафик",
-    "help": "Запросы считаются по серверу, на котором работает каждое приложение. Местоположение посетителей не измеряется.",
-    "aria": "Доля запросов по серверам",
-    "local": "Этот сервер",
-    "apps_one": "{{count}} приложение",
-    "apps_few": "{{count}} приложения",
-    "apps_many": "{{count}} приложений",
-    "apps_other": "{{count}} приложения",
-    "noRegions": "Меток регионов пока нет. Добавьте метку серверу на странице «Узлы», чтобы увидеть ее здесь.",
-    "emptyTitle": "В этом периоде нет запросов",
-    "emptyBody": "Доли появятся, когда приложение за доменом начнет получать трафик.",
-    "emptyAction": "Открыть домены"
+    "title": "Where traffic is served from",
+    "help": "Requests are counted for the server each app runs on. Visitor location is not measured.",
+    "aria": "Share of requests by server",
+    "local": "This server",
+    "noRegions": "No region labels yet. Add one to a server on the Nodes page to see it here.",
+    "emptyTitle": "No requests in this time range",
+    "emptyBody": "Shares appear once an app behind a domain receives traffic.",
+    "emptyAction": "Open domains",
+    "apps_one": "{{count}} app",
+    "apps_few": "{{count}} apps",
+    "apps_many": "{{count}} apps",
+    "apps_other": "{{count}} apps"
   },
   "cacheCard": {
-    "title": "Кеш",
-    "help": "Попадания обслуживает ingress. Промахи уходят в приложение.",
-    "open": "Открыть кеши"
+    "title": "Cache",
+    "help": "Hits are answered by the ingress. Misses go to the app.",
+    "open": "Open caches"
   },
   "chart": {
-    "empty": "Активности кеша пока нет. Включите кеширование для домена, чтобы видеть здесь попадания и промахи.",
-    "aria": "Попаданий в кеш: {{hits}}, промахов: {{misses}} за последние {{minutes}} мин",
-    "span": "Последние {{minutes}} мин",
-    "hits": "Попадания",
-    "misses": "Промахи"
+    "empty": "No cache activity yet. Turn caching on for a domain to see hits and misses here.",
+    "aria": "{{hits}} cache hits and {{misses}} misses over the last {{minutes}} minutes",
+    "span": "Last {{minutes}} minutes",
+    "hits": "Hits",
+    "misses": "Misses"
   },
   "caches": {
-    "title": "Кеши",
-    "description": "Кеш ответов в ingress: насколько хорошо он работает для каждого приложения и как его очистить.",
-    "scopeTitle": "Где хранятся записи",
-    "scopeBody": "Один кеш в памяти ingress на этой плоскости управления обслуживает все приложения, включая приложения на других серверах. Очистка применяется там. Объекты помечаются заголовком ответа {{tag}}. Счетчики сбрасываются при перезапуске ingress, а кеша на границе для каждого сервера пока нет.",
-    "chartTitle": "Доля попаданий во времени",
-    "chartHelp": "Попадания и промахи кеша в минуту по всем приложениям.",
-    "tabApps": "Приложения",
-    "tabPurge": "Очистка",
-    "tabHistory": "История"
+    "title": "Caches",
+    "description": "The response cache in the ingress: how well it works for each app, and how to clear it.",
+    "scopeTitle": "Where entries live",
+    "scopeBody": "One in-memory cache in the ingress on this control plane serves every app, including apps on other servers. Purges apply there. Objects are tagged with the {{tag}} response header. Counters reset when the ingress restarts, and a per server edge cache is not available yet.",
+    "chartTitle": "Hit rate over time",
+    "chartHelp": "Cache hits and misses per minute across all apps.",
+    "tabApps": "Apps",
+    "tabPurge": "Purge",
+    "tabHistory": "History"
   },
   "apps": {
-    "app": "Приложение",
-    "cache": "Кеширование",
-    "onFor": "Включено для доменов: {{on}} из {{total}}",
-    "off": "Выкл.",
-    "requests": "Кешируемые запросы",
-    "hitRate": "Доля попаданий",
-    "saved": "Сэкономленный трафик",
-    "aria": "Доля попаданий в кеш по приложениям, сначала самые загруженные",
-    "emptyTitle": "Приложений пока нет",
-    "emptyBody": "Разверните приложение, назначьте ему домен и включите кеширование.",
-    "emptyAction": "Открыть приложения",
-    "why": "Почему не кешируется"
+    "app": "App",
+    "cache": "Caching",
+    "onFor": "On for {{on}} of {{total}} domains",
+    "off": "Off",
+    "requests": "Cacheable requests",
+    "hitRate": "Hit rate",
+    "saved": "Bandwidth saved",
+    "aria": "Cache hit rate by app, busiest first",
+    "emptyTitle": "No apps yet",
+    "emptyBody": "Deploy an app and give it a domain, then turn caching on.",
+    "emptyAction": "Open apps",
+    "why": "Why not cached"
   },
   "picker": {
-    "label": "Приложение"
+    "label": "App"
   },
   "purge": {
-    "scopeLegend": "Что очистить",
+    "scopeLegend": "What to purge",
     "scope": {
       "url": {
-        "title": "Один URL",
-        "help": "Путь и запрос, все варианты.",
-        "field": "Путь и запрос"
+        "title": "One URL",
+        "help": "A path and query, every variant.",
+        "field": "Path and query"
       },
       "prefix": {
-        "title": "Префикс пути",
-        "help": "Все под указанным путем.",
-        "field": "Префикс пути"
+        "title": "Path prefix",
+        "help": "Everything under a path.",
+        "field": "Path prefix"
       },
       "tag": {
-        "title": "Тег кеша",
-        "help": "Объекты, которые приложение пометило в заголовке ответа.",
-        "field": "Тег кеша"
+        "title": "Cache tag",
+        "help": "Objects your app tagged in a response header.",
+        "field": "Cache tag"
       },
       "all": {
-        "title": "Всё",
-        "help": "Очищает весь кеш для этой области.",
+        "title": "Everything",
+        "help": "Empties the whole cache for this scope.",
         "field": ""
       }
     },
-    "allNote": "Удаляет все кешированные ответы для {{target}}. Следующий запрос к каждому URL пойдет в приложение.",
-    "action": "Очистить",
-    "purging": "Очистка",
-    "done_one": "Удален {{count}} кешированный ответ.",
-    "done_few": "Удалено {{count}} кешированных ответа.",
-    "done_many": "Удалено {{count}} кешированных ответов.",
-    "done_other": "Удалено {{count}} кешированного ответа.",
-    "confirmTitle": "Очистить всё для {{target}}?",
-    "confirmBody": "Все кешированные ответы будут удалены из ingress.",
-    "consequenceOrigin": "Приложение снова будет получать все запросы, пока кеш не наполнится, так что ожидайте всплеск нагрузки.",
-    "consequenceUndo": "Это действие нельзя отменить. Оно записывается в историю очисток.",
-    "confirm": "Очистить всё"
+    "allNote": "Removes every cached response for {{target}}. The next request to each URL goes to the app.",
+    "action": "Purge",
+    "purging": "Purging",
+    "confirmTitle": "Purge everything for {{target}}?",
+    "confirmBody": "Every cached response is removed from the ingress.",
+    "consequenceOrigin": "The app receives all requests again until the cache refills, so expect a burst of load.",
+    "consequenceUndo": "This cannot be undone. It is recorded in the purge history.",
+    "confirm": "Purge everything",
+    "done_one": "Removed {{count}} cached response.",
+    "done_few": "Removed {{count}} cached responses.",
+    "done_many": "Removed {{count}} cached responses.",
+    "done_other": "Removed {{count}} cached responses."
   },
   "history": {
-    "aria": "Очистки кеша для {{app}}, сначала новые",
-    "when": "Когда",
-    "who": "Кто",
-    "domain": "Домен",
-    "scope": "Что",
-    "removed": "Удалено",
-    "emptyTitle": "Очисток пока нет",
-    "emptyBody": "Очистки из панели, CLI или API перечислены здесь с указанием, кто их запустил."
+    "aria": "Cache purges for {{app}}, newest first",
+    "when": "When",
+    "who": "Who",
+    "domain": "Domain",
+    "scope": "What",
+    "removed": "Removed",
+    "emptyTitle": "No purges yet",
+    "emptyBody": "Purges from the dashboard, CLI or API are listed here with who ran them."
   },
   "app": {
-    "subtitle": "Кешируйте статические файлы и другие безопасные ответы на ingress, чтобы повторные запросы не доходили до вашего приложения. Динамические страницы не кешируются, пока это не разрешит приложение или правило.",
-    "presetTitle": "Кешировать статические ресурсы",
-    "presetBody": "Добавляет одно правило для изображений, скриптов, стилей и шрифтов и включает кеширование. Собственный Cache-Control приложения по-прежнему главнее, а ответы с cookie никогда не сохраняются.",
-    "presetAction": "Кешировать статические ресурсы",
-    "presetApplying": "Применение",
-    "domain": "Домен",
-    "state": "Кеширование",
-    "on": "Вкл.",
-    "off": "Выкл.",
-    "rules": "Правила",
-    "edit": "Изменить",
-    "editRules": "Изменить правила",
-    "domainsAria": "Настройки кеша для доменов {{app}}",
-    "chartTitle": "Доля попаданий во времени",
-    "counts": "Попаданий: {{hits}}, промахов: {{misses}}, в обход: {{bypasses}} с запуска ingress.",
-    "noDomainsTitle": "У этого приложения нет домена",
-    "noDomainsBody": "Кеш работает перед доменами. Добавьте домен, чтобы начать кеширование.",
-    "noDomainsAction": "Добавить домен"
+    "subtitle": "Cache static files and other safe responses at the ingress so repeat requests never reach your app. Dynamic pages stay uncached unless your app or a rule allows it.",
+    "presetTitle": "Cache static assets",
+    "presetBody": "Adds one rule for images, scripts, styles and fonts, and turns caching on. Your app's own Cache-Control still wins, and responses with cookies are never stored.",
+    "presetAction": "Cache static assets",
+    "presetApplying": "Applying",
+    "domain": "Domain",
+    "state": "Caching",
+    "on": "On",
+    "off": "Off",
+    "rules": "Rules",
+    "edit": "Edit",
+    "editRules": "Edit rules",
+    "domainsAria": "Cache settings for the domains of {{app}}",
+    "chartTitle": "Hit rate over time",
+    "counts": "{{hits}} hits, {{misses}} misses, {{bypasses}} bypassed since the ingress started.",
+    "noDomainsTitle": "This app has no domain",
+    "noDomainsBody": "The cache sits in front of domains. Add one to start caching.",
+    "noDomainsAction": "Add a domain"
   },
   "controls": {
-    "domain": "Домен",
-    "app": "Приложение",
-    "open": "Открыть",
-    "docs": "Руководство по управлению трафиком",
+    "domain": "Domain",
+    "app": "App",
+    "open": "Open",
+    "docs": "Traffic controls guide",
     "tab": {
-      "redirects": "Редиректы",
-      "forwarding": "Переадресация путей",
-      "headers": "Заголовки"
+      "redirects": "Redirects",
+      "forwarding": "Path forwarding",
+      "headers": "Headers"
     },
     "redirects": {
-      "title": "Редиректы",
-      "description": "Принудительный HTTPS, выбор основного хоста и переадресация старых адресов. У каждого домена свои настройки.",
-      "aria": "Домены и их настройки редиректов"
+      "title": "Redirects",
+      "description": "Force HTTPS, pick a canonical host and forward old addresses. Each domain has its own settings.",
+      "aria": "Domains and their redirect settings"
     },
     "routing": {
-      "title": "Правила маршрутизации",
-      "description": "Направляйте пути в другое приложение или на URL и задавайте заголовки запросов и ответов. У каждого домена свои настройки.",
-      "aria": "Домены и их настройки маршрутизации"
+      "title": "Routing rules",
+      "description": "Send paths to another app or URL and set request and response headers. Each domain has its own settings.",
+      "aria": "Domains and their routing settings"
     },
-    "emptyTitle": "Пока нет доменов для настройки",
-    "emptyBody": "Сначала добавьте домен приложению. После этого здесь появятся его настройки редиректов и маршрутизации.",
-    "emptyAction": "Открыть домены"
+    "emptyTitle": "No domains to configure yet",
+    "emptyBody": "Add a domain to an app first. Its redirect and routing controls then appear here.",
+    "emptyAction": "Open domains"
   },
   "thirdParty": {
-    "title": "Если впереди стоит Cloudflare, Akamai или Fastly",
-    "headers": "Отправляйте из приложения Cache-Control (и заголовок тега, например Cache-Tag). Им следуют и CDN, и ingress.",
-    "clientIp": "Добавьте диапазоны адресов CDN в настройку доверенных прокси, чтобы IP посетителей, лимиты частоты и правила по странам использовали настоящий адрес клиента.",
-    "plugins": "Первичные интеграции для очистки CDN и управления трафиком планируются через систему плагинов. Сейчас ничего не подключено.",
-    "docs": "Читать руководство"
+    "title": "Using Cloudflare, Akamai or Fastly in front",
+    "headers": "Send Cache-Control (and a tag header such as Cache-Tag) from your app. Both the CDN and the ingress follow them.",
+    "clientIp": "Add the CDN's address ranges to the trusted proxies setting so visitor IPs, rate limits and country rules use the real client address.",
+    "plugins": "First party integrations for CDN purge and traffic steering are planned through the plugin system. Nothing is connected today.",
+    "docs": "Read the guide"
   },
   "banner": {
     "diagram": {
-      "origin": "Источник",
-      "edge": "Граница"
+      "origin": "Origin",
+      "edge": "Edge"
     }
   },
   "reasons": {
-    "column": "Почему не кешируется",
-    "none": "Ничто не блокирует кеш",
-    "fixVary": "Добавьте {{header}} в Vary",
-    "nextjsHelp": "Похоже на приложение Next.js. Пресет Next.js ключует кешированные страницы по заголовкам его роутера.",
-    "nextjsFix": "Применить пресет Next.js",
+    "column": "Why not cached",
+    "none": "Nothing is blocking the cache",
+    "fixVary": "Add {{header}} to Vary",
+    "nextjsHelp": "This looks like a Next.js app. The Next.js preset keys cached pages by its router headers.",
+    "nextjsFix": "Apply Next.js preset",
     "short": {
-      "vary_header": "Приложение варьирует ответ по {{header}}",
-      "set_cookie": "Ответы устанавливают cookie",
-      "private": "Ответы помечены как приватные",
-      "no_store": "Ответы запрещают хранение (no-store)",
-      "no_cache": "Ответы требуют повторной проверки (no-cache)",
-      "status_not_cached": "Статус ответа не кешируется",
-      "too_large": "Ответы слишком большие",
-      "range": "Запросы Range обходят кеш",
-      "authorization": "Запросы содержат учетные данные",
-      "cookie_request": "Запросы содержат cookie",
-      "upgrade": "Запросы Upgrade обходят кеш",
-      "other": "Другие причины"
+      "vary_header": "The app varies on {{header}}",
+      "set_cookie": "Responses set a cookie",
+      "private": "Responses are marked private",
+      "no_store": "Responses forbid storing (no-store)",
+      "no_cache": "Responses require revalidation (no-cache)",
+      "status_not_cached": "Response status is not cached",
+      "too_large": "Responses are too large",
+      "range": "Range requests skip the cache",
+      "authorization": "Requests carry credentials",
+      "cookie_request": "Requests carry cookies",
+      "upgrade": "Upgrade requests skip the cache",
+      "other": "Other reasons"
     },
     "long": {
-      "vary_header": "ответы варьируются по заголовку {{header}}, которого нет ни в одном правиле кеша, поэтому их нельзя безопасно сохранять.",
-      "set_cookie": "ответы устанавливают cookie, значит, они персональные и не сохраняются.",
-      "private": "ответы помечены приложением как приватные.",
-      "no_store": "запросы или ответы содержат no-store.",
-      "no_cache": "ответы содержат no-cache, поэтому их нужно каждый раз проверять в приложении.",
-      "status_not_cached": "у ответов был статус, который правило не кеширует. Добавьте статус в правило, чтобы кешировать его.",
-      "too_large": "ответы были больше лимита кеша на объект.",
-      "range": "запросы просили часть файла (Range), что никогда не кешируется.",
-      "authorization": "запросы содержали заголовок Authorization, поэтому никогда не кешируются.",
-      "cookie_request": "запросы содержали cookie. Включите кеширование с cookie в правиле, если страница одинакова для всех.",
-      "upgrade": "запросы просили сменить протокол (WebSocket), что никогда не кешируется.",
-      "other": "запросы не попали в кеш по менее распространенным причинам."
+      "vary_header": "responses vary on the {{header}} header, which no cache rule lists, so they cannot be stored safely.",
+      "set_cookie": "responses set a cookie, so they are personal and are not stored.",
+      "private": "responses are marked private by the app.",
+      "no_store": "requests or responses say no-store.",
+      "no_cache": "responses say no-cache, so they must be checked with the app every time.",
+      "status_not_cached": "responses had a status the rule does not cache. Add the status to the rule to cache it.",
+      "too_large": "responses were larger than the per object cache limit.",
+      "range": "requests asked for part of a file (Range), which is never cached.",
+      "authorization": "requests carried an Authorization header, so they are never cached.",
+      "cookie_request": "requests carried a cookie. Turn on caching with cookies in the rule if the page is the same for everyone.",
+      "upgrade": "requests asked to switch protocol (WebSocket), which is never cached.",
+      "other": "requests were left out of the cache for less common reasons."
     }
   },
   "proxy": {
-    "title": "Прокси Cloudflare",
-    "body": "Проксировать домены этого приложения через Cloudflare, когда Levelrail записывает их DNS-записи. Существующие записи изменятся при следующем запуске исправления DNS.",
-    "following": "Следует настройке сервера, сейчас: {{state}}.",
-    "override": "Задано только для этого приложения.",
-    "reset": "Следовать настройке сервера",
-    "on": "вкл.",
-    "off": "выкл.",
-    "check": "Проверить записи",
-    "fix": "Исправить",
-    "noRecords": "Записи DNS, созданные для этого приложения, не найдены.",
+    "title": "Cloudflare proxy",
+    "body": "Proxy this app's domains through Cloudflare when Levelrail writes their DNS records. Existing records change the next time the DNS fix runs.",
+    "following": "Following the server setting, now {{state}}.",
+    "override": "Set for this app only.",
+    "reset": "Follow the server setting",
+    "on": "on",
+    "off": "off",
+    "check": "Check records",
+    "fix": "Fix",
+    "noRecords": "No DNS records created for this app were found.",
     "result": {
-      "updated": "Обновлено",
-      "would_update": "Отличается от настройки",
-      "unchanged": "Совпадает",
-      "skipped": "Пропущено",
-      "error": "Ошибка"
+      "updated": "Updated",
+      "would_update": "Differs from the setting",
+      "unchanged": "Matches",
+      "skipped": "Skipped",
+      "error": "Failed"
     }
   },
   "edge": {
-    "title": "Граница",
-    "pipelineLabel": "Конвейер от Git до границы",
+    "title": "Edge",
+    "pipelineLabel": "Git to edge pipeline",
     "stage": {
       "git": "Git",
-      "build": "Сборка",
-      "deploy": "Деплой",
+      "build": "Build",
+      "deploy": "Deploy",
       "dns": "DNS",
-      "edge": "Граница"
+      "edge": "Edge"
     },
-    "noDeploy": "Деплоя пока нет",
-    "dns": "Управляемых записей: {{count}}",
-    "dnsNone": "Нет управляемых записей",
+    "noDeploy": "No deploy yet",
+    "dns": "{{count}} managed records",
+    "dnsNone": "No managed records",
     "health": {
-      "direct": "Напрямую",
-      "ok": "Через прокси",
-      "attention": "Требует внимания"
+      "direct": "Direct",
+      "ok": "Proxied",
+      "attention": "Needs attention"
     },
-    "cache": "Кеш: попаданий {{rate}}%, записей {{entries}}",
-    "lastPurge": "Последняя очистка {{when}} ({{scope}})",
-    "purgeFailed": "Очистка не удалась: {{error}}",
-    "override": "Граница принудительно {{state}} для этого приложения",
-    "overrideOn": "включена",
-    "overrideOff": "выключена",
-    "provider": "{{provider}}, зона {{zone}}, SSL {{mode}}",
-    "setup": "Настроить CDN",
-    "purges": "Недавние очистки",
-    "loading": "Загрузка состояния границы"
+    "cache": "Cache {{rate}}% hit, {{entries}} entries",
+    "lastPurge": "Last purge {{when}} ({{scope}})",
+    "purgeFailed": "Purge failed: {{error}}",
+    "override": "Edge forced {{state}} for this app",
+    "overrideOn": "on",
+    "overrideOff": "off",
+    "provider": "{{provider}} zone {{zone}}, SSL {{mode}}",
+    "setup": "Set up CDN",
+    "purges": "Recent purges",
+    "loading": "Loading edge status"
   },
   "setup": {
-    "title": "Настройка CDN",
-    "description": "Проверяет провайдера, режим SSL, DNS-проверку и план DNS. Сообщает об исправлениях и никогда не меняет настройки вашей зоны.",
-    "dryRun": "Пробный запуск",
-    "running": "Проверка...",
-    "apply": "Применить",
-    "applying": "Применение...",
-    "close": "Закрыть",
-    "provider": "Провайдер",
-    "providerAuto": "Определять автоматически",
-    "fix": "Исправить",
-    "applied": "Применено. Состояние границы вскоре обновится.",
-    "dryRunDone": "Только пробный запуск. Ничего не изменено.",
+    "title": "CDN setup",
+    "description": "Checks the provider, SSL mode, DNS challenge and DNS plan. It reports fixes and never changes your zone settings.",
+    "dryRun": "Run dry run",
+    "running": "Checking...",
+    "apply": "Apply",
+    "applying": "Applying...",
+    "close": "Close",
+    "provider": "Provider",
+    "providerAuto": "Detect automatically",
+    "fix": "Fix",
+    "applied": "Applied. The edge status refreshes shortly.",
+    "dryRunDone": "Dry run only. Nothing was changed.",
     "result": {
-      "ok": "Все проверки пройдены",
-      "warn": "Пройдено с предупреждениями",
-      "fail": "Сначала исправьте неудавшиеся шаги"
+      "ok": "All checks passed",
+      "warn": "Passed with warnings",
+      "fail": "Fix the failed steps first"
     },
     "status": {
       "ok": "OK",
-      "warn": "Предупреждение",
-      "fail": "Ошибка",
-      "skipped": "Пропущено"
+      "warn": "Warning",
+      "fail": "Failed",
+      "skipped": "Skipped"
     },
     "step": {
-      "provider": "Провайдер",
-      "ssl_mode": "Режим SSL",
-      "acme_dns01": "DNS-проверка ACME",
-      "client_address": "Адрес клиента",
-      "dns_plan": "План DNS",
-      "apply": "Применение",
-      "verify": "Проверка"
+      "provider": "Provider",
+      "ssl_mode": "SSL mode",
+      "acme_dns01": "ACME DNS challenge",
+      "client_address": "Client address",
+      "dns_plan": "DNS plan",
+      "apply": "Apply",
+      "verify": "Verify"
     },
-    "error": "Не удалось настроить CDN: {{message}}"
+    "error": "CDN setup failed: {{message}}"
   }
 }

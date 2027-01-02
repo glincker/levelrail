@@ -1,0 +1,125 @@
+{
+  "tabs": {
+    "label": "Backups sections",
+    "today": "Today",
+    "destinations": "Destinations",
+    "history": "History",
+    "settings": "Settings"
+  },
+  "strip": "Last {{days}} days: {{good}} with a good backup, {{failed}} with a failure",
+  "stripDay": "{{good}} succeeded, {{failed}} failed",
+  "lastRun": "Last backup {{date}}",
+  "noRun": "No backup yet",
+  "status": {
+    "failing": "Failing",
+    "unprotected": "Not protected",
+    "noBackup": "No backup",
+    "untested": "Not tested",
+    "stale": "Proof expired",
+    "localOnly": "Local copy only",
+    "proven": "Proven"
+  },
+  "proof": {
+    "failing": "The latest backup or restore test failed.",
+    "unprotected": "Nothing is scheduled for this data.",
+    "noBackup": "A schedule exists but no backup has run.",
+    "untested": "Backups exist, but none has been restored as a test.",
+    "stale": "The last restore test is too old to count.",
+    "localOnly": "Copies stay on a target that restore tests cannot read.",
+    "proven": "A restore test passed recently."
+  },
+  "verdict": {
+    "allGood": "Nothing needs you today.",
+    "worst": {
+      "failing_one": "{{count}} is failing.",
+      "failing_other": "{{count}} are failing.",
+      "unprotected_one": "{{count}} has no backup schedule.",
+      "unprotected_other": "{{count}} have no backup schedule.",
+      "noBackup_one": "{{count}} has not run yet.",
+      "noBackup_other": "{{count}} have not run yet.",
+      "untested_one": "{{count}} has never been restore tested.",
+      "untested_other": "{{count}} have never been restore tested.",
+      "stale_one": "{{count}} needs a fresh restore test.",
+      "stale_other": "{{count}} need a fresh restore test.",
+      "localOnly_one": "{{count}} has only a local copy.",
+      "localOnly_other": "{{count}} have only a local copy."
+    },
+    "heading_one": "{{proven}} of {{count}} has a proven restore.",
+    "heading_other": "{{proven}} of {{count}} have a proven restore."
+  },
+  "next": {
+    "title": "Do next",
+    "none": "Nothing to do right now.",
+    "failing": "{{name}} is failing. Run a new backup.",
+    "protect": "{{name}} has no schedule.",
+    "backupNow": "{{name}} has never been backed up.",
+    "testNow": "Test restores",
+    "testPartial": "Started {{started}} of {{total}} restore tests",
+    "controlPlane": "The Levelrail database itself is not backed up.",
+    "sameDisk": "Every copy is on this server's disk.",
+    "key": "The encryption key is not stored off this server.",
+    "addDestination": "Add destination",
+    "openSettings": "Open settings",
+    "test_one": "{{count}} backup has not been restore tested.",
+    "test_other": "{{count}} backups have not been restore tested.",
+    "testStarted_one": "{{count}} restore test started",
+    "testStarted_other": "{{count}} restore tests started",
+    "more_one": "{{count}} more job in the list",
+    "more_other": "{{count}} more jobs in the list"
+  },
+  "map": {
+    "title": "Where copies live",
+    "thisServer": "This server",
+    "sameDisk": "same disk",
+    "level": {
+      "locked": "Locked",
+      "versioned": "Versioned"
+    },
+    "manage": "Manage and test",
+    "holds_one": "{{count}} resource",
+    "holds_other": "{{count}} resources"
+  },
+  "panel": {
+    "encrypted": "Encrypted",
+    "backups": "Backups kept",
+    "places": "Copy places",
+    "openPage": "Open resource page",
+    "recent": "Recent runs",
+    "run": {
+      "succeeded": "Done",
+      "failed": "Failed",
+      "running": "Running",
+      "canceled": "Canceled"
+    }
+  },
+  "restore": {
+    "open": "Restore",
+    "title": "Restore data",
+    "what": "What do you want back?",
+    "search": "Search resources",
+    "nothing": "No successful backup to restore from yet.",
+    "change": "Change",
+    "when": "Restore as of",
+    "goal": "What should happen?",
+    "goals": {
+      "copy": "New copy",
+      "table": "One table",
+      "elsewhere": "Another app or server",
+      "replace": "Replace"
+    },
+    "goalHint": {
+      "copy": "Safe: the original stays as it is",
+      "table": "Bring back a single table",
+      "elsewhere": "Restore somewhere else",
+      "replace": "Overwrite what is there now"
+    },
+    "overwrites": "This overwrites the current data in {{name}} with the copy from {{date}}.",
+    "keeps": "{{name}} stays as it is. The copy from {{date}} is restored next to it.",
+    "size": "Backup size: {{size}}"
+  },
+  "bulk": {
+    "backUp": "Back up {{count}} now",
+    "started": "Backups started: {{count}}",
+    "failed": "Could not start: {{names}}"
+  }
+}

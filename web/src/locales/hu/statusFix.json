@@ -1,0 +1,274 @@
+{
+  "redeploy": {
+    "button": "Deploy again",
+    "label": "Deploy {{name}} again"
+  },
+  "queue": {
+    "button": "Resume",
+    "by": "Paused by {{actor}}",
+    "byWithReason": "Paused by {{actor}}: {{reason}}"
+  },
+  "task": {
+    "button": "Run again",
+    "label": "Run the task of {{name}} again",
+    "lastError": "Last error: {{error}}",
+    "started": "Run started"
+  },
+  "plugin": {
+    "button": "Restart",
+    "label": "Restart plugin {{name}}"
+  },
+  "rebuild": {
+    "button": "Rebuild all"
+  },
+  "channel": {
+    "button": "Send test",
+    "label": "Send a test to {{name}}",
+    "sent": "Test sent"
+  },
+  "protect": {
+    "button": "Protect all"
+  },
+  "webhook": {
+    "button": "Resend failed",
+    "label": "Resend the failed events of {{name}}"
+  },
+  "backup": {
+    "button": "Back up now",
+    "label": "Back up {{name}} now",
+    "started": "Backup started"
+  },
+  "agent": {
+    "button": "Update agent",
+    "queued": "Update queued",
+    "confirmTitle": "Update this agent?",
+    "confirmBody": "Queues one update for this server, even if updates are held for it. Automatic updates stay as they are."
+  },
+  "maintenance": {
+    "button": "End maintenance",
+    "label": "End maintenance on {{domain}}",
+    "confirmTitle": "End maintenance on {{domain}}?",
+    "confirmBody": "Visitors reach the app again instead of the maintenance page."
+  },
+  "pipeline": {
+    "button": "Run again",
+    "label": "Run pipeline {{name}} again",
+    "started": "Run started"
+  },
+  "sqlSchedule": {
+    "button": "Resume",
+    "label": "Resume the paused SQL schedule on {{name}}"
+  },
+  "statusWebhook": {
+    "button": "Resume",
+    "label": "Resume the status webhook {{name}}"
+  },
+  "patches": {
+    "button": "Apply patches",
+    "confirmTitle": "Apply database security patches?",
+    "confirmBody": "Each database listed with a new version is backed up, upgraded and restarted.",
+    "reading": "{{name}}: reading versions",
+    "unreadable": "{{name}}: skipped, could not read upgrades: {{error}}",
+    "line": "{{name}}: {{from}} to {{to}}",
+    "skip": {
+      "active": "{{name}}: skipped, an upgrade is already running",
+      "blocked": "{{name}}: skipped, blocked: {{detail}}",
+      "none": "{{name}}: skipped, no security patch on the current major version"
+    },
+    "failed": "Upgrades started: {{started}}. Not started: {{names}}",
+    "started_one": "{{count}} upgrade started",
+    "started_other": "{{count}} upgrades started"
+  },
+  "address": {
+    "button": "Fix address",
+    "label": "Fix the address of {{name}}"
+  },
+  "drain": {
+    "uncordon": "Uncordon",
+    "uncordonLabel": "Uncordon {{name}}",
+    "again": "Drain again",
+    "againLabel": "Drain {{name}} again",
+    "confirmTitle": "Uncordon {{name}}?",
+    "confirmBody": "The server accepts new apps and databases again. What already moved stays where it is."
+  },
+  "upgrade": {
+    "button": "Retry",
+    "label": "Retry the upgrade to {{version}}",
+    "confirmTitle": "Retry the upgrade to {{version}}?",
+    "confirmBody": "The control plane runs the upgrade again and restarts.",
+    "started": "Upgrade started",
+    "openUpdates": "Open Updates"
+  },
+  "indexes": {
+    "button": "Rebuild indexes",
+    "label": "Rebuild the indexes of {{name}}"
+  },
+  "copy": {
+    "button": "Recreate copy",
+    "label": "Recreate the read copy of {{name}}",
+    "working": "Recreating copy",
+    "confirmTitle": "Recreate the read copy of {{name}}?",
+    "confirmBody": "The copy is removed and added again on the same server. There is no redundancy until the new copy catches up.",
+    "started": "Read copy of {{name}} is being added",
+    "notRemoved": "The copy was not removed"
+  },
+  "tokens": {
+    "button": "Remove expired",
+    "confirmTitle": "Remove expired API tokens?",
+    "confirmBody": "These tokens are revoked. Requests with them are already rejected.",
+    "failed": "Removed: {{removed}}. Not removed: {{names}}",
+    "removed_one": "{{count}} token removed",
+    "removed_other": "{{count}} tokens removed"
+  },
+  "retryCert": {
+    "button": "Request again",
+    "pending": "Requesting...",
+    "requested": "Certificate requested."
+  },
+  "restoreTests": {
+    "button": "Run restore tests",
+    "started": "Restore tests started",
+    "running": "A restore test is already running",
+    "skipped": "Stored on this server, not testable: {{names}}",
+    "partial": "Started {{started}} of {{total}}. {{error}}"
+  },
+  "securityTxt": {
+    "button": "Extend one year",
+    "title": "Extend security.txt of {{domain}}?",
+    "description": "The Expires line changes to {{date}}. Nothing else in the file changes.",
+    "confirm": "Save new date",
+    "signed": "This file is PGP signed, so an edit would break the signature. Sign a new copy and save it on the domain page.",
+    "open": "Open the domain"
+  },
+  "stackSync": {
+    "button": "Check Git again",
+    "label": "Check Git again for stack {{name}}",
+    "confirmTitle": "Check and apply stack {{name}}?",
+    "confirmBody": "Apply is now on, so checking Git also applies the latest commit to the stack.",
+    "confirm": "Check and apply"
+  },
+  "pluginSource": {
+    "button": "Check source again",
+    "label": "Check plugin source {{name}} again"
+  },
+  "rollback": {
+    "button": "Roll back",
+    "label": "Roll back {{name}}",
+    "confirmTitle": "Roll back {{name}} to {{release}}?",
+    "confirmBody": "The app is redeployed with {{image}}, first deployed {{date}}. Its saved config is restored too, not only the image.",
+    "started": "Rollback started",
+    "pending": "Waiting for approval"
+  },
+  "rotateWebhook": {
+    "button": "Rotate secret",
+    "label": "Rotate the webhook secret for {{name}}"
+  },
+  "capacity": {
+    "open": "Open server",
+    "label": "Open server {{name}}"
+  },
+  "restartPending": {
+    "button": "Restart to apply",
+    "label": "Restart {{name}} to apply its saved changes",
+    "started": "Restart started"
+  },
+  "rehearsal": {
+    "button": "Run rehearsal",
+    "started": "Rehearsal started",
+    "running": "A rehearsal is already running"
+  },
+  "unusedToken": {
+    "button": "Revoke",
+    "label": "Revoke the unused token {{name}}",
+    "confirmTitle": "Revoke token {{name}}?",
+    "confirmBody": "Token {{id}} stops working at once. Anything still using it is rejected."
+  },
+  "pausedBackup": {
+    "button": "Resume backups",
+    "label": "Resume backups of {{name}}"
+  },
+  "pausedMonitor": {
+    "button": "Resume monitor",
+    "label": "Resume monitor {{name}}"
+  },
+  "disabledTask": {
+    "button": "Enable task",
+    "label": "Enable the task of {{name}}"
+  },
+  "sleepRun": {
+    "button": "Run again",
+    "label": "Run {{name}} again",
+    "title": "Run {{name}} again?",
+    "description": "This stops the apps in the schedule now. They stay stopped until they are woken."
+  },
+  "bucketResend": {
+    "button": "Resend failed",
+    "label": "Resend failed deliveries to {{name}}"
+  },
+  "logBudget": {
+    "button": "Double the budget",
+    "label": "Double the log budget of {{name}}",
+    "title": "Double the log budget of {{name}}?",
+    "description": "The budget changes from {{from}} MiB to {{to}} MiB. No logs are trimmed."
+  },
+  "swap": {
+    "button": "Add swap"
+  },
+  "missedLogs": {
+    "button": "Send missed lines",
+    "label": "Send the missed lines of {{name}}",
+    "title": "Send the missed lines of {{name}}?",
+    "description_one": "{{count}} line will be sent to {{host}}. Some lines may arrive twice.",
+    "description_other": "{{count}} lines will be sent to {{host}}. Some lines may arrive twice.",
+    "descriptionNoHost_one": "{{count}} line will be sent to the drain. Some lines may arrive twice.",
+    "descriptionNoHost_other": "{{count}} lines will be sent to the drain. Some lines may arrive twice."
+  },
+  "pipelineSync": {
+    "button": "Sync again",
+    "label": "Sync the pipelines of {{name}} again"
+  },
+  "bucketExpiry": {
+    "button": "Run expiry now",
+    "label": "Run expiry now for {{name}}",
+    "title": "Run expiry for {{name}} now?",
+    "description": "Objects older than the expiry rule will be deleted. This cannot be undone."
+  },
+  "functionQueue": {
+    "button": "Retry",
+    "label": "Retry the failed calls of {{name}}",
+    "queued_one": "{{count}} call queued again",
+    "queued_other": "{{count}} calls queued again"
+  },
+  "approval": {
+    "approve": "Approve",
+    "reject": "Reject",
+    "approveLabel": "Approve run {{number}} of {{name}}",
+    "rejectLabel": "Reject run {{number}} of {{name}}",
+    "approveTitle": "Approve run {{number}} of {{pipeline}}?",
+    "rejectTitle": "Reject run {{number}} of {{pipeline}}?",
+    "approveBody": "The run of {{name}} continues past this gate.",
+    "rejectBody": "The run of {{name}} stops at this gate.",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "mail": {
+    "button": "Retry",
+    "label": "Retry the stuck mail of {{name}}",
+    "sent_one": "{{count}} message sent again",
+    "sent_other": "{{count}} messages sent again"
+  },
+  "drainCredential": {
+    "button": "Update credential",
+    "label": "Update the log drain credential of {{name}}",
+    "title": "Update the log drain credential of {{name}}",
+    "destination": "Sink {{type}}, destination {{target}}",
+    "header": "Header {{name}}",
+    "user": "User {{name}}",
+    "replaces": "The stored credential is replaced and cannot be shown. All other settings stay.",
+    "field": "New credential",
+    "none": "This drain has no stored credential. Change its settings on the Integrations tab of the app.",
+    "changed": "The drain settings changed since you opened this. Check them and save again.",
+    "save": "Save credential",
+    "saved": "Credential saved"
+  }
+}

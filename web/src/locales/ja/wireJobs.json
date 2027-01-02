@@ -1,7 +1,7 @@
 {
-  "stop": "停止",
-  "stopTitle": "この実行を停止しますか?",
-  "stopBody": "コマンドは直ちに停止されます。完了した作業は元に戻りません。",
-  "stopConfirm": "実行を停止",
-  "stopping": "停止中"
+  "stop": "Stop",
+  "stopTitle": "Stop this run?",
+  "stopBody": "The command is stopped now. Work it already did is not undone.",
+  "stopConfirm": "Stop run",
+  "stopping": "Stopping"
 }

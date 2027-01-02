@@ -133,12 +133,12 @@
     "title": "What a pause would do",
     "description": "A preview of stopping every app in scope until the month ends. Nothing is changed.",
     "noApps": "No apps are in scope.",
-    "replicas_one": "{{count}} replica",
-    "replicas_other": "{{count}} replicas",
     "saves": "saves about {{value}}",
     "total": "{{replicas}} replicas would stop, saving about {{value}} over the remaining {{days}} days.",
     "noChanges": "A paused app answers with a maintenance page. Its containers stop only when the \"Spend cap pause stops containers\" setting (spend.pause_stops_apps, off by default) is on. This preview changes nothing.",
-    "close": "Close"
+    "close": "Close",
+    "replicas_one": "{{count}} replica",
+    "replicas_other": "{{count}} replicas"
   },
   "alertRule": {
     "name": "Spend cap alerts",

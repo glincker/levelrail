@@ -1,15 +1,15 @@
 {
-  "room": "Cabe mais {{count}}",
-  "memory": "{{amount}} MB livres",
-  "cpu": "{{amount}} núcleos livres",
-  "none": "Sem espaço",
-  "loading": "Carregando cotas",
-  "error": "Não foi possível carregar as cotas",
-  "retry": "Tentar de novo",
-  "largestFirst": "Maior memória reservada primeiro",
+  "room": "Room for {{count}} more",
+  "memory": "{{amount}} MB free",
+  "cpu": "{{amount}} cores free",
+  "none": "No room left",
+  "loading": "Loading quotas",
+  "error": "Quotas could not be loaded",
+  "retry": "Retry",
+  "largestFirst": "Largest reserved memory first",
   "reached": {
-    "explain": "Uma cota limita o que este escopo pode reservar. Libere recursos ou aumente o limite.",
-    "teamLink": "Abrir cotas da equipe",
-    "projectLink": "Abrir cotas de projetos"
+    "explain": "A quota limits what this scope can reserve. Free some or raise the limit.",
+    "teamLink": "Open team quotas",
+    "projectLink": "Open project quotas"
   }
 }

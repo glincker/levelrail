@@ -1,13 +1,13 @@
 {
-  "label": "Вкладки инспектора",
-  "summary": "Сводка",
+  "label": "Inspector tabs",
+  "summary": "Summary",
   "tab": {
-    "overview": "Обзор",
-    "deploys": "Развертывания",
-    "logs": "Журналы",
-    "environment": "Окружение",
-    "domains": "Домены",
-    "metrics": "Метрики",
-    "deploy-settings": "Настройки"
+    "overview": "Overview",
+    "deploys": "Deploys",
+    "logs": "Logs",
+    "environment": "Environment",
+    "domains": "Domains",
+    "metrics": "Metrics",
+    "deploy-settings": "Settings"
   }
 }

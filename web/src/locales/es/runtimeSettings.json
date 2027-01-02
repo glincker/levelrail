@@ -1,398 +1,398 @@
 {
-  "title": "Ajustes de ejecución",
-  "description": "Las protecciones vienen activadas por defecto. Cámbialas aquí, desde la CLI o la API; un valor guardado gana al entorno, que gana al valor por defecto.",
-  "loadError": "No se pudieron cargar los ajustes de ejecución: {{message}}",
-  "retry": "Reintentar",
+  "title": "Runtime settings",
+  "description": "Protections ship on by default. Change them here, from the CLI or the API; a saved value wins over the environment, which wins over the default.",
+  "loadError": "Could not load runtime settings: {{message}}",
+  "retry": "Try again",
   "empty": {
-    "title": "No hay ajustes de ejecución registrados",
-    "body": "Esta versión aún no tiene nada que configurar aquí. Recarga tras actualizar el plano de control."
+    "title": "No runtime settings registered",
+    "body": "This build has nothing to configure here yet. Reload after updating the control plane."
   },
-  "readOnly": "Solo un administrador puede cambiar estos ajustes. Aún puedes ver los valores actuales.",
+  "readOnly": "Only an administrator can change these settings. You can still see the current values.",
   "categories": {
-    "security": "Seguridad",
-    "networking": "Red",
-    "deploys": "Despliegues",
-    "observability": "Observabilidad",
+    "security": "Security",
+    "networking": "Networking",
+    "deploys": "Deploys",
+    "observability": "Observability",
     "experimental": "Experimental",
-    "retention": "Retención de datos"
+    "retention": "Data retention"
   },
   "source": {
-    "default": "Por defecto",
-    "env": "Definido por el entorno",
-    "saved": "Guardado"
+    "default": "Default",
+    "env": "Set by environment",
+    "saved": "Saved"
   },
   "badges": {
-    "restart": "Requiere reinicio",
-    "weakens": "Reduce la seguridad",
-    "security": "Ajuste de seguridad"
+    "restart": "Restart required",
+    "weakens": "Weakens security",
+    "security": "Security setting"
   },
   "options": {
-    "open": "Abierta (sin restricción)",
-    "none": "Ninguna (los pasos RUN no tienen red)",
-    "block-private": "Bloquear rangos privados (aún no aplicable)",
-    "read_only": "Solo lectura",
-    "read_write": "Lectura y escritura"
+    "open": "Open (no restriction)",
+    "none": "None (RUN steps have no network)",
+    "block-private": "Block private ranges (not enforceable yet)",
+    "read_only": "Read only",
+    "read_write": "Read and write"
   },
   "items": {
     "buildNetwork": {
-      "title": "Red de build",
-      "description": "Red para los pasos RUN de un build: open, none o block-private (reservado: los builds fallan hasta poder aplicarlo). Se lee en cada build."
+      "title": "Build network",
+      "description": "Network for RUN steps of a build: open, none, or block-private (reserved: builds fail until it can be enforced). Read on every build."
     },
     "placementScoreMode": {
-      "title": "Modo de puntuación de ubicación",
-      "description": "Cómo eligen nodo las nuevas cargas: spread deja libre el mayor margen en cada nodo, binpack llena el nodo más lleno que aún cabe. Se lee en cada ubicación."
+      "title": "Placement score mode",
+      "description": "How new workloads pick a node: spread keeps the most headroom free on each node, binpack fills the fullest node that still fits. Read on every placement."
     },
     "mcpDefaultTokenScope": {
-      "title": "Alcance de token por defecto",
-      "description": "Alcance de un token nuevo creado sin habilidades explícitas: read_only o read_write. Los tokens existentes conservan su alcance."
+      "title": "Default token scope",
+      "description": "Scope for a new token created without explicit abilities: read_only or read_write. Existing tokens keep their scope."
     },
     "lowFreeMb": {
-      "title": "Umbral de disco bajo",
-      "description": "Espacio libre en MiB del volumen de datos o Docker por debajo del cual la protección de disco avisa y alerta (64 a 1048576). El umbral crítico se limita a este valor si es mayor."
+      "title": "Low disk threshold",
+      "description": "Free space in MiB on the data or Docker volume below which the disk guard raises a low-disk warning and alert (64 to 1048576). Critical is clamped to this value when it is higher."
     },
     "criticalFreeMb": {
-      "title": "Umbral de disco crítico",
-      "description": "Espacio libre en MiB por debajo del cual se rechazan builds, descargas de imágenes y copias, y se libera la reserva (16 a 1048576). Un valor mayor que el umbral bajo se trata como igual."
+      "title": "Critical disk threshold",
+      "description": "Free space in MiB below which builds, image pulls and backups are refused and the disk reserve is released (16 to 1048576). A value above the low threshold is treated as equal to it."
     },
     "reserveMb": {
-      "title": "Tamaño de la reserva de disco",
-      "description": "Tamaño en MiB del archivo de reserva en el directorio de datos para que SQLite pueda confirmar con el disco lleno; se libera bajo el umbral crítico (0 a 4096, 0 la desactiva)."
+      "title": "Disk reserve size",
+      "description": "Size in MiB of the placeholder file kept in the data dir so SQLite can still commit when the disk fills; it is released below the critical threshold (0 to 4096, 0 turns the reserve off)."
     },
     "metricsRetention": {
-      "title": "Retención de métricas en bruto",
-      "description": "Cuánto se guardan las muestras de métricas de contenedores antes de que la limpieza las borre, de 1h a 8760h; los datos antiguos siguen en los niveles agregados."
+      "title": "Raw metrics retention",
+      "description": "How long raw container metric samples are kept before the prune job deletes them, from 1h to 8760h; older data stays available in the coarser rollup tiers."
     },
     "logsRetention": {
-      "title": "Retención de logs, trazas y errores",
-      "description": "Cuánto se guardan logs, trazas y errores de las apps antes de que la limpieza horaria los borre, de 1h a 8760h; el siguiente barrido usa el valor nuevo."
+      "title": "Log, trace and error retention",
+      "description": "How long stored app logs, traces and error events are kept before the hourly sweep deletes them, from 1h to 8760h; the next sweep uses a changed value."
     },
     "logBudgetMb": {
-      "title": "Presupuesto de logs por app",
-      "description": "Tamaño en MiB de logs que cada app puede guardar antes de recortar las líneas más antiguas; 0 es ilimitado, si no de 16 a 10485760. Un presupuesto propio de la app lo anula."
+      "title": "Default log budget per app",
+      "description": "Stored log size in MiB each app may use before the sweep trims its oldest lines; the default is 1024, 0 means unlimited, otherwise 16 to 10485760. A per-app budget overrides it."
     },
     "rawRetention": {
-      "title": "Retención de resultados en bruto de monitores",
-      "description": "Cuánto se guarda cada resultado de comprobación de un monitor antes de borrarlo, de 1h a 8760h; los resúmenes por hora tienen su propia ventana."
+      "title": "Monitor raw result retention",
+      "description": "How long each uptime monitor check result is kept before the prune job deletes it, from 1h to 8760h; hourly rollups are kept on their own window."
     },
     "webhookReplayProtection": {
-      "title": "Protección contra repetición de webhooks",
-      "description": "Ignora un cuerpo de webhook de git firmado que ya se entregó dentro de la ventana de repetición."
+      "title": "Webhook replay protection",
+      "description": "Ignore a signed git webhook body that was already delivered within the replay window."
     },
     "webhookReplayWindow": {
-      "title": "Ventana de repetición de webhooks",
-      "description": "Cuánto se recuerda un cuerpo de webhook firmado idéntico."
+      "title": "Webhook replay window",
+      "description": "How long an identical signed webhook body is remembered."
     },
     "auditSensitiveReads": {
-      "title": "Auditar lecturas sensibles",
-      "description": "Registra una entrada de auditoría cuando se leen logs, exportaciones de variables y otros datos sensibles."
+      "title": "Audit sensitive reads",
+      "description": "Record an audit entry when logs, env exports and other sensitive data are read."
     },
     "bindBlockCredentialDirs": {
-      "title": "Bloquear directorios de credenciales en bind mounts",
-      "description": "Rechaza bind mounts de .ssh, .aws, .kube y directorios de credenciales similares."
+      "title": "Block credential directories in bind mounts",
+      "description": "Refuse bind mounts of .ssh, .aws, .kube and similar credential directories."
     },
     "bindAllowedRoots": {
-      "title": "Raíces permitidas para bind mounts",
-      "description": "Si no está vacío, los bind mounts deben estar dentro de uno de estos directorios."
+      "title": "Allowed bind-mount roots",
+      "description": "When not empty, bind mounts must sit inside one of these directories."
     },
     "statusTimeout": {
-      "title": "Tiempo de espera del ping de estado de juegos",
-      "description": "Cuánto espera el ping de estado a que responda el puerto de un juego antes de marcarlo sin conexión. Los valores menores de 200ms suben a 200ms."
+      "title": "Game status ping timeout",
+      "description": "How long the game server status ping waits for a game port to answer before reporting it offline. Values under 200ms are raised to 200ms."
     },
     "statusCache": {
-      "title": "Caché del estado de juegos",
-      "description": "Cuánto se reutiliza una respuesta de estado de un servidor de juegos, para que muchos paneles y llamadas de la CLI hagan ping como máximo una vez en ese tiempo. 0s desactiva la caché."
+      "title": "Game status cache time",
+      "description": "How long one game server status answer is reused, so many dashboards and CLI calls ping a game port at most once in this time. 0s turns the cache off."
     },
     "trustLoopbackForwardedHeaders": {
-      "title": "Confiar en cabeceras reenviadas desde loopback",
-      "description": "Cree en X-Forwarded-For cuando la petición llega desde este host. Desactívalo si nada local hace de proxy hacia el plano de control."
+      "title": "Trust forwarded headers from loopback",
+      "description": "Believe X-Forwarded-For when the request arrives from this host. Turn off when nothing local proxies to the control plane."
     },
     "caSwitchRetryBase": {
-      "title": "Espera de reintento al cambiar de CA",
-      "description": "Primera espera antes de reintentar un cambio de autoridad certificadora que no se cargó; se duplica en cada fallo hasta el máximo."
+      "title": "CA switch retry delay",
+      "description": "First wait before retrying a certificate authority switch that failed to load; it doubles on each failure up to the maximum."
     },
     "caSwitchRetryMax": {
-      "title": "Espera máxima de reintento al cambiar de CA",
-      "description": "Límite superior de la espera entre reintentos de un cambio de autoridad certificadora fallido."
+      "title": "CA switch maximum retry delay",
+      "description": "Upper bound on the wait between retries of a failed certificate authority switch."
     },
     "sessionTtl": {
-      "title": "Duración de la sesión de la app de escritorio",
-      "description": "Cuánto es válida una sesión emitida a la app de escritorio antes de que deba canjear su token de nuevo."
+      "title": "Desktop app session lifetime",
+      "description": "How long a dashboard session issued to the desktop app stays valid before it must exchange its token again."
     },
     "revokedTokenDays": {
-      "title": "Eliminar tokens de API revocados tras",
-      "description": "Días que un token de API revocado sigue listado antes de que la limpieza lo quite. 0 los conserva siempre."
+      "title": "Delete revoked API tokens after",
+      "description": "Days a revoked API token stays listed before the cleanup removes it. 0 keeps them forever."
     },
     "expiredTokenDays": {
-      "title": "Eliminar tokens de API expirados tras",
-      "description": "Días que un token de API expirado sigue listado antes de que la limpieza lo quite. 0 los conserva siempre."
+      "title": "Delete expired API tokens after",
+      "description": "Days an expired API token stays listed before the cleanup removes it. 0 keeps them forever."
     },
     "jobMaxAttempts": {
-      "title": "Intentos de ping de tarea",
-      "description": "Cuántas veces se intenta el ping de latido de una tarea antes de abandonarlo."
+      "title": "Job ping attempts",
+      "description": "How many times a per-job heartbeat ping is tried before it is given up."
     },
     "jobBackoffBase": {
-      "title": "Espera de reintento del ping de tarea",
-      "description": "Primera espera antes de reintentar un ping fallido; se duplica en cada reintento hasta el máximo."
+      "title": "Job ping retry delay",
+      "description": "First wait before retrying a failed job ping; it doubles on each retry up to the maximum."
     },
     "jobBackoffMax": {
-      "title": "Espera máxima de reintento del ping de tarea",
-      "description": "Límite superior de la espera entre reintentos del ping de tarea."
+      "title": "Job ping maximum retry delay",
+      "description": "Upper bound on the wait between job ping retries."
     },
     "jobQueue": {
-      "title": "Tamaño de la cola de pings de tareas",
-      "description": "Cuántos pings pueden esperar a enviarse antes de descartar los nuevos. El cambio se aplica al instante."
+      "title": "Job ping queue size",
+      "description": "How many job pings may wait to be sent before new ones are dropped. A change applies at once."
     },
     "rateLimitReadRpm": {
-      "title": "Límite de lecturas de la API",
-      "description": "Lecturas por minuto permitidas por token de API, usuario o dirección de cliente. Lo que excede recibe HTTP 429 con Retry-After. Mínimo 60 para que el panel siga funcionando; el cambio se aplica al instante. No se puede desactivar."
+      "title": "API read rate limit",
+      "description": "Read requests per minute allowed for each API token, signed-in user or client address. Requests over the budget get HTTP 429 with a Retry-After header. Minimum 60 so the dashboard keeps working; a change applies at once and keeps each caller's current budget. A limit cannot be switched off: an environment value of 0 or below the minimum is raised to the minimum (older releases treated 0 as off)."
     },
     "rateLimitWriteRpm": {
-      "title": "Límite de escrituras de la API",
-      "description": "Escrituras y despliegues por minuto permitidos por token de API, usuario o dirección de cliente. Lo que excede recibe HTTP 429 con Retry-After. Mínimo 20; el cambio se aplica al instante. No se puede desactivar."
+      "title": "API write rate limit",
+      "description": "Write and deploy requests per minute allowed for each API token, signed-in user or client address. Requests over the budget get HTTP 429 with a Retry-After header. Minimum 20 so an operator cannot lock themselves out; a change applies at once. A limit cannot be switched off: an environment value of 0 or below the minimum is raised to the minimum (older releases treated 0 as off)."
     },
     "rateLimitRedeemRpm": {
-      "title": "Límite de restablecimiento de contraseña e invitaciones",
-      "description": "Solicitudes por minuto de restablecer contraseña y aceptar invitaciones desde una dirección de cliente. Lo que excede recibe HTTP 429. Mínimo 3; el cambio se aplica al instante. No se puede desactivar."
+      "title": "Password reset and invite redeem rate limit",
+      "description": "Password reset and invite accept requests per minute allowed from one client address. Requests over the budget get HTTP 429. Minimum 3; a change applies at once. A limit cannot be switched off: an environment value of 0 or below the minimum is raised to the minimum (older releases treated 0 as off)."
     },
     "engineRateLimitPerIp": {
-      "title": "Límite de inicio de sesión por dirección",
-      "description": "Solicitudes de credenciales (inicio de sesión, restablecimiento, MFA) por minuto desde una dirección antes de recibir HTTP 429. Frena el relleno de credenciales; no se puede desactivar y el mínimo es 10. Requiere reinicio."
+      "title": "Sign-in rate limit per address",
+      "description": "Credential requests (sign in, password reset, MFA) per minute allowed from one client address before it gets HTTP 429. This slows credential stuffing; it cannot be turned off and the minimum is 10 so an admin can still sign in. An environment value below 10 is raised to 10. Needs a restart because the auth library holds the budget."
     },
     "engineRateLimitPerEmail": {
-      "title": "Límite de inicio de sesión por cuenta",
-      "description": "Solicitudes de credenciales por minuto para una cuenta desde cualquier dirección antes de recibir HTTP 429. Frena los intentos dirigidos; no se puede desactivar y el mínimo es 10. Requiere reinicio."
+      "title": "Sign-in rate limit per account",
+      "description": "Credential requests per minute allowed for one account name from any address before it gets HTTP 429. This slows targeted password guessing; it cannot be turned off and the minimum is 10 so the owner can still sign in. An environment value below 10 is raised to 10. Needs a restart because the auth library holds the budget."
     },
     "maxBodyBytes": {
-      "title": "Límite del cuerpo de peticiones de la API",
-      "description": "Mayor cuerpo JSON en bytes que la API lee antes de cualquier manejador; uno mayor se corta con HTTP 413. Las subidas de código, pushes de git y subidas de assets tienen sus propios límites. Entre 1 MiB y 1 GiB."
+      "title": "API request body limit",
+      "description": "Largest JSON request body in bytes the API reads before any handler runs; a bigger body is cut off and the request fails with HTTP 413. Source uploads, git pushes and asset uploads have their own limits. Between 1 MiB and 1 GiB; a change applies to the next request."
     },
     "uploadMaxBytes": {
-      "title": "Límite de tamaño de subida de assets",
-      "description": "Mayor objeto de asset en bytes aceptado en una subida directa o prefirmada; uno mayor se rechaza con HTTP 413. Entre 1 MiB y 1 TiB. Se aplica a la siguiente subida."
+      "title": "Asset upload size limit",
+      "description": "Largest single asset object in bytes accepted by a direct or presigned upload; a bigger upload is refused with HTTP 413. Between 1 MiB and 1 TiB; direct uploads are exempt from the API request body limit and obey only this one. A change applies to the next upload."
     },
     "maxConcurrent": {
-      "title": "Despliegues simultáneos",
-      "description": "Cuántos despliegues pueden ejecutarse a la vez entre todas las apps; los demás esperan en cola. 0 significa sin límite."
+      "title": "Concurrent deploys",
+      "description": "How many deploys may run at once across all apps; extra deploys wait in the queue and start when one finishes. 0 means no limit. A change applies to the next queue decision."
     },
     "dependsOnTimeout": {
-      "title": "Espera de dependencias de Compose",
-      "description": "Cuánto espera un servicio de compose a que una dependencia depends_on arranque, pase su healthcheck o termine con 0 antes de que el despliegue falle, de 5s a 1h."
+      "title": "Compose dependency wait",
+      "description": "How long a compose service waits for a depends_on dependency to start, pass its health check or exit 0 before the deploy fails naming that dependency, from 5s to 1h; a change applies on the next reconcile pass."
     },
     "interval": {
-      "title": "Intervalo de limpieza",
-      "description": "Cada cuánto revisa la limpieza programada todos los tipos de datos. El mínimo es 15 minutos."
+      "title": "Cleanup interval",
+      "description": "How often the scheduled cleanup checks every data type. The minimum is 15 minutes."
     },
     "enabled": {
-      "title": "Ejecutar la limpieza de forma programada",
-      "description": "Desactiva por completo la limpieza programada. Las limpiezas manuales siguen funcionando."
+      "title": "Run cleanup on a schedule",
+      "description": "Turn the scheduled cleanup off entirely. Manual cleanups still work."
     },
     "memoryLimitMb": {
-      "title": "Límite de memoria de builds",
-      "description": "Memoria en MiB que puede usar un build (256 a 1048576). 0 es automático: 60 por ciento de la memoria del host, con reserva para el plano de control. El cambio se aplica al siguiente build."
+      "title": "Build memory limit",
+      "description": "Memory in MiB one build may use (256 to 1048576). 0 means auto: 60 percent of the host memory, at least 512 and always leaving a reserve for the control plane (APP_BUILD_MEMORY_PERCENT and APP_BUILD_MEMORY_RESERVE_MB tune the formula). The cap also limits swap, and Node builds get a matching --max-old-space-size. A change applies to the next build; running builds keep their limit. A saved per-app or global value from build limits still wins."
     },
     "auditLogDays": {
-      "title": "Conservar entradas del registro de auditoría durante",
-      "description": "Días que se conserva una entrada de auditoría antes de que la limpieza la quite. Las de inicio de sesión y políticas tienen una ventana más larga. 0 lo conserva todo."
+      "title": "Keep audit log entries for",
+      "description": "Days an audit log entry is kept before the cleanup removes it. Sign-in and policy entries follow their own, longer window. 0 keeps everything."
     },
     "auditSecurityDays": {
-      "title": "Conservar entradas de auditoría de seguridad durante",
-      "description": "Días que se conservan las entradas de inicio de sesión, step-up, tokens y políticas. Nunca menos que la ventana general. 0 las conserva siempre."
+      "title": "Keep security audit entries for",
+      "description": "Days sign-in, step-up, token and policy audit entries are kept. Never shorter than the general window. 0 keeps them forever."
     },
     "emailLogDays": {
-      "title": "Conservar el registro de entrega de correos durante",
-      "description": "Días que se conserva una fila del registro de entrega de correos. 0 las conserva siempre."
+      "title": "Keep the email delivery log for",
+      "description": "Days an email delivery log row is kept. 0 keeps them forever."
     },
     "webhookDeliveryDays": {
-      "title": "Conservar entregas de webhooks entrantes durante",
-      "description": "Días que se conserva una entrega de webhook de git recibida para diagnóstico. 0 las conserva siempre."
+      "title": "Keep inbound webhook deliveries for",
+      "description": "Days a received git webhook delivery is kept for troubleshooting. 0 keeps them forever."
     },
     "eventWebhookDays": {
-      "title": "Conservar entregas de webhooks de eventos durante",
-      "description": "Días que se conserva una entrega finalizada de webhook de evento saliente. 0 las conserva siempre."
+      "title": "Keep event webhook deliveries for",
+      "description": "Days a finished outbound event webhook delivery is kept. 0 keeps them forever."
     },
     "alertHistoryDays": {
-      "title": "Conservar el historial de alertas durante",
-      "description": "Días que se conserva una entrada del historial de alertas. 0 las conserva siempre."
+      "title": "Keep alert history for",
+      "description": "Days an alert history entry is kept. 0 keeps them forever."
     },
     "containersRestartPolicy": {
-      "title": "Política de reinicio de contenedores",
-      "description": "Política de reinicio de Docker para los contenedores de apps de larga duración, para que vuelvan tras reiniciar el host o Docker. Se aplica a los contenedores creados en el siguiente despliegue o recreación."
+      "title": "Container restart policy",
+      "description": "Docker restart policy for long-running app containers, so apps come back after a host reboot or Docker restart. Applies to containers created on the next deploy or recreate; existing containers keep their old policy."
     },
     "buildReuseUnchanged": {
-      "title": "Reutilizar la imagen con un commit sin cambios",
-      "description": "Al volver a desplegar el mismo commit con la misma configuración de compilación se reutiliza la imagen ya compilada en este nodo en lugar de recompilar. Las compilaciones sin caché, con secretos o con atestación siempre recompilan. El siguiente despliegue usa el valor cambiado."
+      "title": "Reuse the image for an unchanged commit",
+      "description": "Redeploying the same commit with the same build settings reuses the image already built on this node instead of rebuilding. A no-cache build, a build with secrets and an attested build always rebuild. The next deploy uses a changed value."
     },
     "buildRunnerMinDisk": {
-      "title": "Disco libre mínimo del runner de compilación",
-      "description": "Un nodo de compilación que informa de menos MiB de disco libre que este valor se omite en las nuevas compilaciones y se muestra como omitido en el panel de runners. 0 desactiva la comprobación. La siguiente compilación usa el valor cambiado."
+      "title": "Build runner minimum free disk",
+      "description": "A build node reporting less free disk than this many MiB is skipped for new builds and shown as skipped on the Runners panel. 0 turns the gate off. The next build uses a changed value."
     },
     "backupLocalRoot": {
-      "title": "Raíz de copias de seguridad locales",
-      "description": "Directorio absoluto del plano de control que limita los destinos de copia local. Si está vacío se usa backups/ dentro del directorio de datos. La siguiente copia o restauración usa el valor nuevo; las rutas de destino son relativas a esta raíz y no pueden salir de ella."
+      "title": "Local backup root",
+      "description": "Absolute directory on the control plane that confines local backup targets. Empty uses backups/ under the data directory. The next backup or restore uses a changed value; target paths stay relative to it and cannot leave it."
     },
     "outboundTimeout": {
-      "title": "Tiempo límite de solicitudes salientes",
-      "description": "Cuánto puede tardar una solicitud HTTP saliente del plano de control (metadatos de la nube, sondeos de modelos, comprobaciones de actualización) antes de cancelarse. La siguiente solicitud usa el valor cambiado."
+      "title": "Outbound request timeout",
+      "description": "How long an outbound HTTP request from the control plane (cloud metadata, model probes, upgrade checks) may take before it is cancelled. The next request uses a changed value."
     },
     "bootRechecks": {
-      "title": "Retrasos de reverificación al arrancar",
-      "description": "Desfases tras el arranque, separados por dos puntos (por ejemplo 3s:10s), en los que el plano de control ejecuta pasadas extra de reconciliación para corregir las rutas cuando Docker publica los puertos tarde tras reiniciar el host. Cada desfase es de al menos 1s. Se lee al arrancar."
+      "title": "Boot recheck delays",
+      "description": "Offsets after start, colon separated (for example 3s:10s), at which the control plane runs extra reconcile passes so routes are fixed when Docker publishes ports late after a host reboot. Each offset is at least 1s. Read at start."
     },
     "bootEventRecheck": {
-      "title": "Reverificación tras el primer evento al arrancar",
-      "description": "Tiempo tras el primer evento de Docker en el que el plano de control ejecuta una pasada de reconciliación más, de 1s a 1h. Se lee al arrancar."
+      "title": "Boot recheck after first event",
+      "description": "How long after the first Docker event the control plane runs one more reconcile pass, from 1s to 1h. Read at start."
     },
     "bootDeferredStages": {
-      "title": "Aplazar etapas de arranque no críticas",
-      "description": "Inicia el latido, el DNS dinámico, los monitores y el historial de disco después de que el listener HTTP esté activo, para que el panel responda antes. GET /readyz lista las etapas pendientes. Se lee al arrancar."
+      "title": "Defer non critical startup stages",
+      "description": "Start heartbeat, dynamic DNS, monitors and disk history after the HTTP listener is up so the dashboard answers sooner. GET /readyz lists the stages still pending. Read at start."
     },
     "metricsScrapeEnabled": {
-      "title": "Endpoint de scraping de Prometheus",
-      "description": "Sirve métricas de apps, bases de datos y nodos en formato de texto Prometheus en /metrics para un token de lectura. Desactivado, el endpoint responde 404."
+      "title": "Prometheus scrape endpoint",
+      "description": "Serve app, database and node metrics in Prometheus text format at /metrics for a read token. When off, the endpoint answers 404."
     },
     "envApplyOnSet": {
-      "title": "Aplicar cambios de entorno al guardar",
-      "description": "Si está activo, env set y env import reinician la app para que los valores nuevos lleguen al contenedor en ejecución, como si se pasara --apply. Usa --no-apply para dejar un cambio pendiente. Desactivado por defecto; el cambio se aplica al siguiente comando."
+      "title": "Apply env changes on set",
+      "description": "When on, env set and env import restart the app so the new values reach the running container, as if --apply was passed. Pass --no-apply to keep one change pending. Off by default; a change applies to the next command."
     },
     "maxReplicasPerService": {
-      "title": "Límite de réplicas por servicio",
-      "description": "Mayor número de réplicas que acepta la API para un servicio al crear, actualizar o escalar una app; un valor mayor se rechaza con HTTP 400. Entre 1 y 1000; el cambio se aplica a la siguiente petición y las apps en ejecución conservan su número."
+      "title": "Replica cap per service",
+      "description": "Largest replica count the API accepts for one service when an app is created, updated or scaled; a bigger count is refused with HTTP 400. Between 1 and 1000; a change applies to the next request, running apps keep their count."
     },
     "containersInspectTimeout": {
-      "title": "Tiempo límite de inspección de contenedores",
-      "description": "Cuánto espera la vista de contenedores de la app la inspección en vivo de un nodo (salud, reinicios, redes, montajes), de 1s a 2m. Si se agota, la vista responde igualmente con esos campos marcados como no disponibles. La siguiente petición usa el valor nuevo."
+      "title": "Container inspect timeout",
+      "description": "How long the app containers view waits for a node's live inspect (health, restarts, networks, mounts), from 1s to 2m. When it runs out the view still answers, with those fields marked unavailable. The next request uses a changed value."
     }
-  },
-  "row": {
-    "defaultHint": "Por defecto: {{value}}",
-    "envClamped": "Establecido en {{raw}} por {{env}}, ajustado al rango permitido: {{value}}",
-    "updatedBy": "Guardado por {{actor}}",
-    "on": "Activado",
-    "off": "Desactivado",
-    "listLabel": "{{title}}, una entrada por línea",
-    "save": "Guardar",
-    "saving": "Guardando",
-    "reset": "Restablecer valor por defecto",
-    "resetting": "Restableciendo",
-    "invalid": "Introduce un número entero.",
-    "envCopy": "Copiar {{env}}",
-    "envHint": "Variable de entorno: {{env}}",
-    "moreInfo": "More about {{title}}"
-  },
-  "toast": {
-    "saved": "{{title}} guardado.",
-    "reset": "{{title}} volvió a su valor por defecto.",
-    "saveError": "No se pudo guardar {{title}}: {{message}}",
-    "resetError": "No se pudo restablecer {{title}}: {{message}}"
-  },
-  "restart": {
-    "title_one": "Hace falta reiniciar para aplicar {{count}} cambio",
-    "title_other": "Hace falta reiniciar para aplicar {{count}} cambios",
-    "body": "Los valores guardados de los ajustes con reinicio se aplican la próxima vez que arranque el plano de control. Las apps en ejecución siguen sirviendo.",
-    "now": "Reiniciar ahora",
-    "confirmTitle": "¿Reiniciar el plano de control?",
-    "confirmBody": "El panel y la API no estarán disponibles un momento. Las apps en ejecución siguen sirviendo tráfico.",
-    "unsupported": "Esta instalación no puede reiniciarse sola. Reinicia tú el proceso del plano de control y vuelve a comprobar.",
-    "recheck": "Comprobar de nuevo",
-    "error": "No se pudo reiniciar: {{message}}"
-  },
-  "confirm": {
-    "turnOn": {
-      "title": "¿Activar {{title}}?",
-      "body": "{{title}} está desactivado de forma predeterminada porque abre más esta instalación. La activación se registra en el registro de auditoría con su nombre.",
-      "consequence": "Permanece abierto hasta que lo desactive.",
-      "action": "Activar"
-    },
-    "title": "¿Bajar esta protección?",
-    "body": "{{title}} protege esta instalación. El cambio queda en el registro de auditoría con tu nombre.",
-    "consequence": "Todo lo que dependía de ella queda expuesto hasta que la vuelvas a activar.",
-    "action": "Bajar protección",
-    "cancel": "Mantener protección"
-  },
-  "onboarding": {
-    "title": "Revisa tus valores de seguridad",
-    "intro": "Estas protecciones están activadas por defecto. Déjalas como están o cambia cualquiera ahora. Puedes volver a verlas en Ajustes.",
-    "safeDefault": "Valor seguro: {{value}}",
-    "ack": "Todo bien",
-    "acking": "Guardando",
-    "ackError": "No se pudo guardar tu revisión: {{message}}",
-    "openSettings": "Abrir todos los ajustes de seguridad"
-  },
-  "values": {
-    "true": "Activado",
-    "false": "Desactivado",
-    "empty": "ninguno"
-  },
-  "retention": {
-    "never": "No borrar nunca",
-    "days_one": "{{count}} día",
-    "days_other": "{{count}} días",
-    "year": "1 año",
-    "hours_one": "{{count}} hora",
-    "hours_other": "{{count}} horas"
-  },
-  "overview": {
-    "title": "Retención de datos",
-    "intro": "Cuánto tiempo se conserva cada tipo de historial. Las ventanas de tokens se cambian aquí y en Ajustes, tokens de API; el resto se define por variable de entorno o en su propia página.",
-    "open": "Abrir",
-    "policy": "Definido por la política de limpieza",
-    "items": {
-      "revokedTokens": "Tokens de API revocados",
-      "expiredTokens": "Tokens de API expirados",
-      "auditLog": "Registro de auditoría",
-      "emailLog": "Registro de correos",
-      "eventWebhooks": "Entregas de webhooks de eventos",
-      "webhookDeliveries": "Entregas de webhooks de git",
-      "alertHistory": "Historial de alertas",
-      "inboxArchive": "Elementos archivados de la bandeja",
-      "deployAttempts": "Intentos de despliegue antiguos",
-      "metricsAndLogs": "Métricas y logs",
-      "pipelineArtifacts": "Artefactos de pipelines"
-    }
-  },
-  "toolbar": {
-    "searchLabel": "Buscar ajustes",
-    "searchPlaceholder": "Buscar ajustes",
-    "changedOnly": "Cambiados respecto al valor por defecto",
-    "clear": "Quitar filtros",
-    "count": "{{shown}} de {{total}}",
-    "jumpLabel": "Ir a una categoría",
-    "noMatchTitle": "Ningún ajuste coincide",
-    "noMatchBody": "Prueba con una búsqueda más corta o quita los filtros para ver todos los ajustes.",
-    "allCategories": "Todas las categorías",
-    "weakerOnly": "Más débiles que el valor predeterminado ({{n}})"
-  },
-  "prometheus": {
-    "title": "Scraping de Prometheus",
-    "description": "Crea un token de solo lectura y apunta Prometheus a /metrics.",
-    "toggle": "Endpoint de métricas",
-    "create": "Crear token de scraping",
-    "creating": "Creando...",
-    "tokenOnce": "Copia este token ahora. Se muestra una sola vez y no se puede recuperar después.",
-    "tokenLabel": "Token de scraping",
-    "configLabel": "Trabajo de scraping",
-    "dismiss": "Listo, ocultar token",
-    "error": "No se pudo crear el token: {{message}}",
-    "saveError": "No se pudo guardar: {{message}}"
-  },
-  "category": {
-    "weaker": "{{count}} debilitados",
-    "settings_one": "{{count}} ajuste",
-    "settings_other": "{{count}} ajustes",
-    "show": "Ver ajustes",
-    "hide": "Ocultar ajustes",
-    "changed": "{{n}} modificados"
   },
   "units": {
     "bytes": "bytes",
     "mb": "MB",
     "kbPerSec": "KB/s",
     "percent": "%",
-    "seconds": "segundos",
-    "minutes": "minutos",
-    "hours": "horas",
-    "days": "días",
-    "perMinute": "por minuto",
-    "perHour": "por hora"
+    "seconds": "seconds",
+    "minutes": "minutes",
+    "hours": "hours",
+    "days": "days",
+    "perMinute": "per minute",
+    "perHour": "per hour"
+  },
+  "row": {
+    "defaultHint": "Default: {{value}}",
+    "envClamped": "Set to {{raw}} by {{env}}, adjusted to the allowed range: {{value}}",
+    "updatedBy": "Saved by {{actor}}",
+    "on": "On",
+    "off": "Off",
+    "listLabel": "{{title}}, one entry per line",
+    "save": "Save",
+    "saving": "Saving",
+    "reset": "Reset to default",
+    "resetting": "Resetting",
+    "invalid": "Enter a whole number.",
+    "envCopy": "Copy {{env}}",
+    "envHint": "Environment variable: {{env}}",
+    "moreInfo": "More about {{title}}"
+  },
+  "toast": {
+    "saved": "{{title}} saved.",
+    "reset": "{{title}} is back to its default.",
+    "saveError": "Could not save {{title}}: {{message}}",
+    "resetError": "Could not reset {{title}}: {{message}}"
+  },
+  "restart": {
+    "body": "Saved values for restart settings take effect the next time the control plane starts. Running apps keep serving.",
+    "now": "Restart now",
+    "confirmTitle": "Restart the control plane?",
+    "confirmBody": "The dashboard and API are unavailable for a short moment. Running apps keep serving traffic.",
+    "unsupported": "This install cannot restart itself. Restart the control plane process yourself, then check again.",
+    "recheck": "Check again",
+    "error": "Could not restart: {{message}}",
+    "title_one": "A restart is needed to apply {{count}} change",
+    "title_other": "A restart is needed to apply {{count}} changes"
+  },
+  "confirm": {
+    "turnOn": {
+      "title": "Turn on {{title}}?",
+      "body": "{{title}} is off by default because it opens this install to more. Turning it on is recorded in the audit log with your name.",
+      "consequence": "It stays open until you turn it off.",
+      "action": "Turn on"
+    },
+    "title": "Lower this protection?",
+    "body": "{{title}} protects this install. Changing it is recorded in the audit log with your name.",
+    "consequence": "Anything that relied on it is exposed until you turn it back on.",
+    "action": "Lower protection",
+    "cancel": "Keep protection"
+  },
+  "onboarding": {
+    "title": "Review your security defaults",
+    "intro": "These protections are on by default. Leave them as they are, or change any of them now. You can revisit them later in Settings.",
+    "safeDefault": "Safe default: {{value}}",
+    "ack": "Looks good",
+    "acking": "Saving",
+    "ackError": "Could not save your review: {{message}}",
+    "openSettings": "Open all security settings"
+  },
+  "values": {
+    "true": "On",
+    "false": "Off",
+    "empty": "none"
+  },
+  "retention": {
+    "never": "Never delete",
+    "year": "1 year",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours"
+  },
+  "overview": {
+    "title": "Data retention",
+    "intro": "How long each kind of history is kept. Token windows change here and in Settings, API tokens; the rest are set by environment variable or by their own page.",
+    "open": "Open",
+    "policy": "Set by the cleanup policy",
+    "items": {
+      "revokedTokens": "Revoked API tokens",
+      "expiredTokens": "Expired API tokens",
+      "auditLog": "Audit log",
+      "emailLog": "Email log",
+      "eventWebhooks": "Event webhook deliveries",
+      "webhookDeliveries": "Git webhook deliveries",
+      "alertHistory": "Alert history",
+      "inboxArchive": "Archived inbox items",
+      "deployAttempts": "Old deploy attempts",
+      "metricsAndLogs": "Metrics and logs",
+      "pipelineArtifacts": "Pipeline artifacts"
+    }
+  },
+  "toolbar": {
+    "searchLabel": "Search settings",
+    "searchPlaceholder": "Search settings",
+    "changedOnly": "Changed from default",
+    "clear": "Clear filters",
+    "count": "{{shown}} of {{total}}",
+    "jumpLabel": "Jump to a category",
+    "noMatchTitle": "No settings match",
+    "noMatchBody": "Try a shorter search, or clear the filters to see every setting.",
+    "allCategories": "All categories",
+    "weakerOnly": "Weaker than default ({{n}})"
+  },
+  "prometheus": {
+    "title": "Prometheus scrape",
+    "description": "Create a read-only token and point Prometheus at /metrics.",
+    "toggle": "Metrics scrape endpoint",
+    "create": "Create scrape token",
+    "creating": "Creating...",
+    "tokenOnce": "Copy this token now. It is shown once and cannot be retrieved later.",
+    "tokenLabel": "Scrape token",
+    "configLabel": "Scrape job",
+    "dismiss": "Done, hide token",
+    "error": "Could not create the token: {{message}}",
+    "saveError": "Could not save: {{message}}"
+  },
+  "category": {
+    "weaker": "{{count}} weakened",
+    "show": "Show settings",
+    "hide": "Hide settings",
+    "changed": "{{n}} changed",
+    "settings_one": "{{count}} setting",
+    "settings_other": "{{count}} settings"
   }
 }

@@ -1,112 +1,112 @@
 {
   "title": "Delivery",
   "category": {
-    "deploys": "Deployments",
+    "deploys": "Deploys",
     "builds": "Builds",
-    "statuses": "Status",
-    "previews": "Vorschauen",
-    "integrations": "Integrationen",
-    "other": "Sonstiges"
+    "statuses": "Statuses",
+    "previews": "Previews",
+    "integrations": "Integrations",
+    "other": "Other"
   },
   "status": {
-    "succeeded": "Erfolgreich",
-    "failed": "Fehlgeschlagen",
-    "in_progress": "Läuft",
-    "pending": "Ausstehend",
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "in_progress": "In progress",
+    "pending": "Pending",
     "info": "Info",
-    "unknown": "Unbekannt"
+    "unknown": "Unknown"
   },
   "health": {
-    "ok": "Gesund",
-    "degraded": "Eingeschränkt",
-    "needs_reconnect": "Neu verbinden",
-    "expired": "Abgelaufen",
-    "unknown": "Unbekannt"
+    "ok": "Healthy",
+    "degraded": "Degraded",
+    "needs_reconnect": "Needs reconnect",
+    "expired": "Expired",
+    "unknown": "Unknown"
   },
   "filters": {
-    "kind": "Nach Art filtern",
+    "kind": "Filter by kind",
     "status": "Status",
-    "search": "Zeitverlauf durchsuchen",
-    "searchPlaceholder": "Titel oder Details suchen",
+    "search": "Search the timeline",
+    "searchPlaceholder": "Search title or detail",
     "statusOption": {
-      "all": "Alle Status",
-      "failed": "Fehlgeschlagen",
-      "in_progress": "Läuft",
-      "succeeded": "Erfolgreich"
+      "all": "All statuses",
+      "failed": "Failed",
+      "in_progress": "In progress",
+      "succeeded": "Succeeded"
     }
   },
   "row": {
-    "openPreview": "Vorschau öffnen",
-    "openRun": "Lauf öffnen",
-    "openLink": "Link öffnen",
-    "openIntegrations": "Integrationen öffnen",
-    "postFailed": "Senden an die Forge fehlgeschlagen",
-    "noErrorDetail": "Es wurde kein Fehlerdetail erfasst."
+    "openPreview": "Open preview",
+    "openRun": "Open run",
+    "openLink": "Open link",
+    "openIntegrations": "Open Integrations",
+    "postFailed": "Post to the forge failed",
+    "noErrorDetail": "No error detail was recorded."
   },
   "header": {
-    "label": "Delivery-Übersicht",
-    "source": "Quelle",
-    "reporting": "Statusmeldung",
-    "lastDeploy": "Letztes Deployment",
-    "none": "Nicht verbunden",
-    "postFailing": "Das Senden des Commit-Status schlägt fehl. Die Forge zeigt möglicherweise einen veralteten Stand.",
-    "inherited": "Geerbt von {{org}}",
-    "overrides": "Überschreibt Standard von {{org}}",
-    "change": "Ändern",
-    "bind": "Binden",
-    "unbind": "Lösen",
-    "bindOther": "Verbindung binden",
-    "other": "Weitere Bindungen"
+    "label": "Delivery summary",
+    "source": "Source",
+    "reporting": "Status reporting",
+    "lastDeploy": "Last deploy",
+    "none": "None connected",
+    "postFailing": "Posting commit status is failing. The forge may show a stale state.",
+    "inherited": "Inherited from {{org}}",
+    "overrides": "Overrides {{org}} default",
+    "change": "Change",
+    "bind": "Bind",
+    "unbind": "Unbind",
+    "bindOther": "Bind a connection",
+    "other": "Other bindings"
   },
   "day": {
-    "today": "Heute",
-    "yesterday": "Gestern",
-    "unknown": "Unbekanntes Datum"
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "unknown": "Unknown date"
   },
-  "loadMore": "Mehr laden",
-  "retry": "Erneut versuchen",
+  "loadMore": "Load more",
+  "retry": "Retry",
   "empty": {
-    "title": "Noch keine Delivery-Aktivität",
-    "description": "Deployments, Forge-Status, Vorschauen und Verbindungsänderungen dieser App erscheinen hier."
+    "title": "No delivery activity yet",
+    "description": "Deploys, forge statuses, previews and connection changes for this app show up here."
   },
   "noMatch": {
-    "title": "Keine Treffer für diese Filter",
-    "description": "Versuche eine andere Art, einen anderen Status oder eine andere Suche.",
-    "clear": "Filter zurücksetzen"
+    "title": "Nothing matches these filters",
+    "description": "Try a different kind, status or search.",
+    "clear": "Clear filters"
   },
   "bind": {
-    "title": "{{name}} binden",
-    "titleGeneric": "Verbindung binden",
-    "description": "Wähle die Rolle dieser Verbindung. Der Server prüft Geltungsbereich und Regeln.",
-    "confirm": "Binden",
-    "binding": "Wird gebunden",
-    "toast": "{{name}} an {{app}} gebunden",
+    "title": "Bind {{name}}",
+    "titleGeneric": "Bind a connection",
+    "description": "Choose the role this connection fills. The server checks scope and rules.",
+    "confirm": "Bind",
+    "binding": "Binding",
+    "toast": "{{name}} bound to {{app}}",
     "app": "App",
-    "appPlaceholder": "App wählen",
-    "connection": "Verbindung",
-    "connectionPlaceholder": "Verbindung wählen",
-    "noConnections": "Keine Verbindung kann diese Rolle übernehmen",
-    "role": "Rolle",
+    "appPlaceholder": "Choose an app",
+    "connection": "Connection",
+    "connectionPlaceholder": "Choose a connection",
+    "noConnections": "No connection can fill this role",
+    "role": "Role",
     "roles": {
-      "source": "Quelle",
-      "deploy_report": "Deploy-Meldungen",
-      "registry_pull": "Registry-Pull",
-      "notify": "Benachrichtigungen",
+      "source": "Source",
+      "deploy_report": "Deploy reporting",
+      "registry_pull": "Registry pull",
+      "notify": "Notifications",
       "secrets": "Secrets",
       "dns": "DNS"
     },
-    "rules": "Regeln (optional)",
-    "rulesHint": "Ein JSON-Objekt, geprüft gegen die Rolle.",
-    "rulesInvalid": "Regeln müssen ein JSON-Objekt sein."
+    "rules": "Rules (optional)",
+    "rulesHint": "A JSON object, checked against the role.",
+    "rulesInvalid": "Rules must be a JSON object."
   },
   "unbind": {
-    "title": "{{name}} lösen",
-    "description": "Die App nutzt diese Verbindung nicht mehr für die Rolle. Die Verbindung selbst bleibt bestehen.",
-    "confirm": "Lösen",
-    "unbinding": "Wird gelöst",
-    "toast": "{{name}} von {{app}} gelöst",
-    "binding": "Bindung",
-    "pick": "Bindung wählen",
-    "noneForApp": "Diese App hat dafür keine Bindung"
+    "title": "Unbind {{name}}",
+    "description": "The app stops using this connection for the role. The connection itself stays.",
+    "confirm": "Unbind",
+    "unbinding": "Unbinding",
+    "toast": "{{name}} unbound from {{app}}",
+    "binding": "Binding",
+    "pick": "Choose a binding",
+    "noneForApp": "This app has no binding for it"
   }
 }

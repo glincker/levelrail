@@ -1,148 +1,148 @@
 {
-  "cronValues": "В выражении cron есть значение вне диапазона или неверный шаг",
+  "cronValues": "Cron expression has a value out of range or a bad step",
   "dbName": {
-    "format": "Используйте от 1 до 63 строчных латинских букв, цифр и дефисов, начиная с буквы.",
-    "canary": "Имена, оканчивающиеся на --canary, зарезервированы.",
-    "same": "Выберите имя, отличное от имени исходной базы данных.",
-    "taken": "База данных с таким именем уже существует."
+    "format": "Use 1 to 63 lowercase letters, digits and hyphens, starting with a letter.",
+    "canary": "Names ending in --canary are reserved.",
+    "same": "Choose a name different from the source database.",
+    "taken": "A database with this name already exists."
   },
   "role": {
-    "length": "Используйте от 3 до 40 символов.",
-    "format": "Используйте строчные латинские буквы, цифры и подчеркивания, начиная с буквы.",
-    "prefix": "Префиксы pg_ и tmp_ зарезервированы.",
-    "reserved": "Это имя зарезервировано.",
-    "taken": "Роль с таким именем уже существует."
+    "length": "Use 3 to 40 characters.",
+    "format": "Use lowercase letters, digits and underscores, starting with a letter.",
+    "prefix": "The pg_ and tmp_ prefixes are reserved.",
+    "reserved": "This name is reserved.",
+    "taken": "A role with this name already exists."
   },
   "form": {
-    "format": "Используйте от 1 до 63 строчных латинских букв, цифр, дефисов или подчеркиваний, начиная с буквы или цифры.",
-    "taken": "Форма с таким именем уже существует."
+    "format": "Use 1 to 63 lowercase letters, digits, dashes or underscores, starting with a letter or digit.",
+    "taken": "A form with that name already exists."
   },
   "tag": {
-    "format": "Используйте key или key:value: латинские буквы, цифры, . _ - (и / в значении). Ключ до 32 символов, значение до 64."
+    "format": "Use key or key:value with letters, digits, . _ - (and / in the value). Key up to 32, value up to 64 characters."
   },
   "bucket": {
-    "format": "Используйте от 2 до 63 строчных латинских букв, цифр или дефисов, начиная с буквы или цифры."
+    "format": "Use 2 to 63 lowercase letters, digits or dashes, starting with a letter or digit."
   },
   "pipeline": {
-    "format": "Используйте от 1 до 64 латинских букв, цифр, дефисов или подчеркиваний, начиная с буквы или цифры."
+    "format": "Use 1 to 64 letters, digits, dashes or underscores, starting with a letter or digit."
   },
   "modelKey": {
-    "format": "Используйте от 1 до 48 латинских букв, цифр, точек, дефисов или подчеркиваний, начиная с буквы или цифры."
+    "format": "Use 1 to 48 letters, digits, dots, dashes or underscores, starting with a letter or digit."
   },
   "source": {
-    "format": "Используйте от 1 до 40 строчных латинских букв, цифр или дефисов, без дефиса в начале и в конце."
+    "format": "Use 1 to 40 lowercase letters, digits or dashes, not starting or ending with a dash."
   },
   "image": {
-    "format": "Укажите имя[:тег] или имя@sha256:digest, имя репозитория строчными буквами, например nginx:1.27."
+    "format": "Use name[:tag] or name@sha256:digest, with a lowercase repository name, for example nginx:1.27."
   },
   "branch": {
-    "format": "Недопустимое имя ветки. Уберите пробелы, \"..\", \"-\" в начале и символы ~ ^ : ? * [ \\"
+    "format": "Not a valid branch name. Remove spaces, \"..\", a leading \"-\" and the characters ~ ^ : ? * [ \\"
   },
   "envKey": {
-    "equals": "Укажите здесь только имя, без \"=\". Значение вводится в поле значения."
+    "equals": "Put only the name here, without \"=\". The value goes in the value field."
   },
   "repoUrl": {
-    "scheme": "Начните с https:// (или используйте git@host:owner/repo для SSH)."
+    "scheme": "Start with https:// (or use git@host:owner/repo for SSH)."
   },
   "host": {
-    "url": "Укажите только имя хоста или IP-адрес, без http:// и пути.",
-    "user": "Уберите часть user@ и укажите пользователя в поле имени пользователя.",
-    "port": "Уберите :port и используйте поле порта.",
-    "space": "Уберите пробелы из адреса хоста."
+    "url": "Enter only a host name or IP address, without http:// or a path.",
+    "user": "Remove the user@ part and put the user in the username field.",
+    "port": "Remove :port here and use the port field.",
+    "space": "Remove the spaces from the host."
   },
   "sshUser": {
-    "format": "Имя пользователя не может содержать пробелы, \":\" или \"/\"."
+    "format": "Usernames cannot contain spaces, \":\" or \"/\"."
   },
   "s3": {
-    "endpoint": "Адрес должен начинаться с https:// или http://.",
-    "bucket": "Укажите только имя бакета, без s3://, косых черт и пробелов."
+    "endpoint": "Start the endpoint with https:// or http://.",
+    "bucket": "Enter only the bucket name, without s3://, slashes or spaces."
   },
   "cidr": {
-    "format": "Укажите диапазон, например 203.0.113.0/24 (для одного адреса добавьте /32)."
+    "format": "Use a range such as 203.0.113.0/24 (add /32 for one address)."
   },
   "dav": {
-    "pem": "Набор CA должен состоять из одного или нескольких PEM-сертификатов"
+    "pem": "The CA bundle must be one or more PEM certificates"
   },
   "paste": {
-    "status": "Распознано: {{what}}. Заполнено: {{fields}}.",
-    "undo": "Отменить",
-    "fill": "Заполнить",
-    "failed": "Не распознано. Принимаются {{accepts}}.",
-    "undone": "Отменено. Форма в прежнем виде.",
+    "status": "Recognized: {{what}}. Filled {{fields}}.",
+    "undo": "Undo",
+    "fill": "Fill",
+    "failed": "Not recognized. Accepts {{accepts}}.",
+    "undone": "Undone. The form is as it was.",
     "field": {
-      "engine": "движок",
-      "host": "хост",
-      "port": "порт",
-      "user": "пользователь",
-      "password": "пароль",
-      "database": "база данных",
-      "tls": "режим TLS",
-      "name": "имя",
+      "engine": "engine",
+      "host": "host",
+      "port": "port",
+      "user": "user",
+      "password": "password",
+      "database": "database",
+      "tls": "TLS mode",
+      "name": "name",
       "url": "URL",
-      "kind": "вид проверки",
-      "bucket": "бакет",
-      "region": "регион",
-      "endpoint": "эндпоинт",
-      "provider": "провайдер",
-      "accessKey": "ключ доступа",
-      "secretKey": "секретный ключ",
-      "accountId": "ID аккаунта",
-      "type": "тип",
+      "kind": "kind",
+      "bucket": "bucket",
+      "region": "region",
+      "endpoint": "endpoint",
+      "provider": "provider",
+      "accessKey": "access key",
+      "secretKey": "secret key",
+      "accountId": "account ID",
+      "type": "type",
       "ttl": "TTL",
-      "values": "значения",
-      "destination": "получатель"
+      "values": "values",
+      "destination": "destination"
     },
     "db": {
-      "label": "Вставьте строку подключения",
-      "accepts": "URL postgres, mysql, mariadb, mongodb, mongodb+srv, redis и rediss",
-      "what": "строка подключения {{engine}}",
-      "firstHost": "Использован только первый хост из списка.",
+      "label": "Paste a connection string",
+      "accepts": "postgres, mysql, mariadb, mongodb, mongodb+srv, redis and rediss URLs",
+      "what": "{{engine}} connection string",
+      "firstHost": "Only the first host of the list was used.",
       "why": {
-        "scheme": "Схема не соответствует поддерживаемой базе данных.",
-        "host": "Не удалось прочитать хост.",
-        "malformed": "Неверный URL. Закодируйте специальные символы пароля через проценты."
+        "scheme": "The scheme is not a supported database.",
+        "host": "The host could not be read.",
+        "malformed": "The URL is not valid. Percent-encode special characters in the password."
       }
     },
     "bucket": {
-      "label": "Вставьте URL бакета",
-      "accepts": "адреса s3:// и URL бакетов AWS, R2, B2, Wasabi, Google Cloud Storage, DigitalOcean, Hetzner, Scaleway, OVHcloud, Vultr или MinIO",
-      "what": "URL бакета {{provider}}",
-      "preview": "Провайдер {{provider}}, эндпоинт {{endpoint}}, бакет {{bucket}}, регион {{region}}",
-      "split": "Разложить по полям"
+      "label": "Paste a bucket URL",
+      "accepts": "s3:// addresses and bucket URLs from AWS, R2, B2, Wasabi, Google Cloud Storage, DigitalOcean, Hetzner, Scaleway, OVHcloud, Vultr or MinIO",
+      "what": "{{provider}} bucket URL",
+      "preview": "Provider {{provider}}, endpoint {{endpoint}}, bucket {{bucket}}, region {{region}}",
+      "split": "Split into fields"
     },
     "storage": {
-      "label": "Вставьте URL бакета или ключи",
-      "accepts": "строки вида AWS_ACCESS_KEY_ID, блок учётных данных AWS или URL бакета провайдера из этого списка",
-      "what": "учётные данные хранилища"
+      "label": "Paste a bucket URL or credentials",
+      "accepts": "AWS_ACCESS_KEY_ID style lines, an AWS credentials block or a bucket URL from a provider listed here",
+      "what": "storage credentials"
     },
     "monitor": {
-      "label": "Вставьте адрес",
-      "accepts": "URL http и https, host:port, адреса tcp:// и tls://, имена хостов и IP-адреса",
-      "what": "цель {{kind}}",
-      "offer": "Похоже на цель {{kind}}.",
-      "apply": "Применить"
+      "label": "Paste an address",
+      "accepts": "http and https URLs, host:port, tcp:// and tls:// addresses, and host names or IP addresses",
+      "what": "{{kind}} target",
+      "offer": "This looks like a {{kind}} target.",
+      "apply": "Use it"
     },
     "channel": {
-      "label": "Вставьте URL вебхука",
-      "accepts": "URL вебхуков Slack, Discord, Telegram, ntfy и других",
-      "what": "вебхук {{kind}}",
-      "whatUrl": "URL вебхука"
+      "label": "Paste a webhook URL",
+      "accepts": "Slack, Discord, Telegram, ntfy and other webhook URLs",
+      "what": "{{kind}} webhook",
+      "whatUrl": "webhook URL"
     },
     "dns": {
-      "label": "Вставьте запись",
-      "accepts": "строку файла зоны, скопированную строку таблицы, IP-адрес или значение SPF, DKIM или подтверждения сайта",
-      "what": "запись {{type}}",
+      "label": "Paste a record",
+      "accepts": "a zone file line, a copied table row, an IP address, or an SPF, DKIM or site verification value",
+      "what": "{{type}} record",
       "refused": {
-        "ttl": "Провайдер не допускает такой TTL, он не изменён.",
-        "apexCname": "Провайдер не допускает CNAME в корне зоны.",
-        "apexNs": "Записи NS в корне зоны нельзя изменить."
+        "ttl": "The TTL is not allowed by this provider and was left as it was.",
+        "apexCname": "This provider does not allow a CNAME on the zone root.",
+        "apexNs": "NS records on the zone root cannot be edited."
       }
     }
   },
-  "cronFields": "Cron-выражению нужно 5 полей: минута час день-месяца месяц день-недели",
-  "time": "Введите корректное время",
-  "backupTarget": "Выберите место резервного копирования",
-  "retention": "Срок хранения должен быть целым числом от 0",
-  "keyRequired": "Укажите ключ",
-  "duplicateKey": "Повторяющийся ключ"
+  "cronFields": "Cron expression needs 5 fields: minute hour day-of-month month day-of-week",
+  "time": "Enter a valid time",
+  "backupTarget": "Choose a backup target",
+  "retention": "Retention must be a whole number, 0 or more",
+  "keyRequired": "Key is required",
+  "duplicateKey": "Duplicate key"
 }

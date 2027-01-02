@@ -1,6 +1,6 @@
 {
-  "title": "Dieses Repository enthält Datenbankmigrationen ({{evidence}})",
-  "hint": "Wird als Pre-Deploy-Befehl gespeichert. Bis zum nächsten Deployment läuft nichts. Proben Sie ihn vorher, wenn die Datenbank Daten enthält.",
-  "use": "Vor jedem Deployment ausführen",
-  "failed": "Die Suche nach Migrationen ist fehlgeschlagen."
+  "title": "This repository has database migrations ({{evidence}})",
+  "hint": "Saved as the pre-deploy command. Nothing runs until the next deploy. Rehearse it first if the database holds data.",
+  "use": "Run it before each deploy",
+  "failed": "Could not check for migrations."
 }

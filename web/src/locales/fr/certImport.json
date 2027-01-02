@@ -1,47 +1,47 @@
 {
-  "open": "Importer plusieurs",
-  "title": "Importer des certificats",
-  "description": "Déposez un dossier ou plusieurs fichiers. Chaque clé est associée a son certificat et la chaîne est jointe.",
-  "reading": "Lecture des fichiers",
+  "open": "Import many",
+  "title": "Import certificates",
+  "description": "Drop a folder or many files. Each key is paired with its certificate and the chain is attached for you.",
+  "reading": "Reading files",
   "drop": {
-    "title": "Déposez ici un dossier ou plusieurs fichiers",
-    "hint": "PEM, DER, PKCS#7 et fichiers combines. Les clés restent dans cet onglet jusqu'à l'import.",
-    "folder": "Choisir un dossier",
-    "files": "Choisir des fichiers"
+    "title": "Drop a folder or many files here",
+    "hint": "PEM, DER, PKCS#7 and combined files. Keys stay in this browser tab until you import.",
+    "folder": "Choose a folder",
+    "files": "Choose files"
   },
-  "table": "Certificats proposés",
+  "table": "Proposed certificates",
   "col": {
-    "use": "Importer",
-    "name": "Nom",
-    "covers": "Couvre",
-    "expires": "Expire",
-    "key": "Clé associée",
-    "chain": "Chaîne complete"
+    "use": "Import",
+    "name": "Name",
+    "covers": "Covers",
+    "expires": "Expires",
+    "key": "Key matched",
+    "chain": "Chain complete"
   },
-  "use": "Importer {{name}}",
-  "rename": "Nom de {{name}}",
-  "yes": "Oui",
-  "no": "Non",
-  "none": "Aucun certificat trouvé dans ces fichiers.",
+  "use": "Import {{name}}",
+  "rename": "Name for {{name}}",
+  "yes": "Yes",
+  "no": "No",
+  "none": "No certificate was found in these files.",
   "hint": {
-    "noKey": "Aucune clé privée ne correspond à ce certificat. Ajoutez son fichier de clé.",
-    "noIssuer": "Le certificat émetteur manque. Ajoutez l'intermédiaire.",
-    "expired": "Ce certificat a expiré."
+    "noKey": "No private key matches this certificate. Add its key file to import it.",
+    "noIssuer": "The issuing certificate is missing. Add the intermediate file.",
+    "expired": "This certificate has expired."
   },
   "problem": {
-    "encrypted": "{{file}} : la clé est protégée par mot de passe. Retirez-le d'abord.",
-    "unsupported": "{{file}} : ce type de clé n'est pas pris en charge.",
-    "unreadable": "{{file}} : certificat ou clé illisible.",
-    "empty": "{{file}} : rien à importer."
+    "encrypted": "{{file}}: the key is password protected. Remove the password first.",
+    "unsupported": "{{file}}: this key type is not supported.",
+    "unreadable": "{{file}}: not a readable certificate or key.",
+    "empty": "{{file}}: nothing to import."
   },
-  "loneKeys_one": "{{count}} clé n'a pas de certificat et est ignoree.",
-  "loneKeys_other": "{{count}} clés n'ont pas de certificat et sont ignorees.",
-  "validateAll": "Tout valider",
-  "importN_one": "Importer {{count}}",
-  "importN_other": "Importer {{count}}",
-  "importing": "Import {{done}} sur {{total}}",
-  "imported": "Importé",
-  "failed": "Import impossible",
-  "summary": "{{ok}} importés, {{failed}} en échec",
-  "close": "Fermer"
+  "validateAll": "Validate all",
+  "importing": "Importing {{done}} of {{total}}",
+  "imported": "Imported",
+  "failed": "Could not import",
+  "summary": "{{ok}} imported, {{failed}} failed",
+  "close": "Close",
+  "loneKeys_one": "{{count}} key has no certificate and is ignored.",
+  "loneKeys_other": "{{count}} keys have no certificate and are ignored.",
+  "importN_one": "Import {{count}}",
+  "importN_other": "Import {{count}}"
 }

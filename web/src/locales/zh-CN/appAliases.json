@@ -1,18 +1,18 @@
 {
-  "title": "网络别名",
-  "description": "此应用额外响应的内部 DNS 名称。",
-  "empty": "还没有别名。",
+  "title": "Network aliases",
+  "description": "Extra internal DNS names this app answers to.",
+  "empty": "No aliases yet.",
   "placeholder": "alias-name",
-  "add": "添加",
-  "adding": "正在保存...",
-  "remove": "移除",
-  "removing": "正在移除...",
-  "removeTitle": "移除别名 {{name}}?",
-  "removeConsequence": "共享网络上的其他应用将无法再解析此名称。",
+  "add": "Add",
+  "adding": "Saving...",
+  "remove": "Remove",
+  "removing": "Removing...",
+  "removeTitle": "Remove alias {{name}}?",
+  "removeConsequence": "Other apps on shared networks stop resolving this name.",
   "problems": {
-    "empty": "名称必填。",
-    "wildcard": "不允许使用通配符。",
-    "label": "仅限小写字母、数字和连字符,且不能以连字符开头或结尾。",
-    "duplicate": "此别名已在列表中。"
+    "empty": "A name is required.",
+    "wildcard": "Wildcards are not allowed.",
+    "label": "Use lowercase letters, digits and hyphens, not starting or ending with a hyphen.",
+    "duplicate": "This alias is already listed."
   }
 }

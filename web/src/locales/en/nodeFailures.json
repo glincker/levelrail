@@ -4,11 +4,11 @@
     "revoked": "Cert revoked",
     "unknown": "Cert expiry unknown",
     "today": "Cert expires today",
-    "days_one": "Cert expires in {{count}} day",
-    "days_other": "Cert expires in {{count}} days",
     "agentOutdated": "Agent {{version}} outdated",
     "agentOutdatedUnknown": "Agent outdated, version unknown",
-    "agentMinimum": "Minimum supported agent version is {{version}}"
+    "agentMinimum": "Minimum supported agent version is {{version}}",
+    "days_one": "Cert expires in {{count}} day",
+    "days_other": "Cert expires in {{count}} days"
   },
   "connections": {
     "title": "Connection history",

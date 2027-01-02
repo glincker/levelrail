@@ -1358,15 +1358,15 @@
   "zonePicker": {
     "label": "Zones",
     "search": "Search zones",
-    "count_one": "{{count}} zone",
-    "count_other": "{{count}} zones",
     "all": "All zones",
     "noMatch": "No zones match",
     "status": {
       "active": "Active",
       "pending": "Pending",
       "inactive": "Inactive"
-    }
+    },
+    "count_one": "{{count}} zone",
+    "count_other": "{{count}} zones"
   },
   "accounts": {
     "title": "Accounts",
@@ -1438,11 +1438,7 @@
     "standalone": "Proxied domain",
     "map": "Map",
     "mapOne": "Map {{domain}}",
-    "mapAll_one": "Map {{count}} domain",
-    "mapAll_other": "Map all {{count}}",
     "records": "Records",
-    "more_one": "Show {{count}} more",
-    "more_other": "Show {{count}} more",
     "less": "Show fewer",
     "addDomain": "Manage domains",
     "state": {
@@ -1453,7 +1449,11 @@
       "missing": "No record",
       "conflict": "Points elsewhere",
       "unknown": "Not readable"
-    }
+    },
+    "mapAll_one": "Map {{count}} domain",
+    "mapAll_other": "Map all {{count}}",
+    "more_one": "Show {{count}} more",
+    "more_other": "Show {{count}} more"
   },
   "check": {
     "run": "Check",

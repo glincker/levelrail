@@ -1,110 +1,109 @@
 {
-  "title": "Simulacro de recuperación",
-  "run": "Ejecutar un simulacro",
-  "never": "Aún no se ha ejecutado ningún simulacro.",
-  "nothing": "Aún no hay nada que demostrar: este proyecto no tiene nada que recuperar desde una copia.",
-  "limits": "Las apps se prueban una tras otra, no juntas. DNS, certificados y servicios externos no se incluyen. El proyecto en producción no se toca.",
-  "unknown": "aún no se sabe",
-  "steps": "Pasos del simulacro",
-  "history": "Simulacros anteriores",
-  "historyRow": "{{when}}: {{status}}, {{proven}} demostrados, {{failed}} fallidos, {{notProven}} sin demostrar",
-  "copy": "Copiar informe",
-  "copied": "Copiado",
+  "title": "Recovery drill",
+  "run": "Run a recovery drill",
+  "never": "No drill has run yet.",
+  "nothing": "Nothing to prove yet: this project has nothing that can be brought back from a backup.",
+  "limits": "Apps are tested one after another, not together. DNS, certificates and outside services are not part of it. The live project is not touched.",
+  "unknown": "not known yet",
+  "steps": "Drill steps",
+  "history": "Earlier drills",
+  "historyRow": "{{when}}: {{status}}, {{proven}} proven, {{failed}} failed, {{notProven}} not proven",
+  "copy": "Copy report",
+  "copied": "Copied",
   "status": {
-    "running": "en curso",
-    "passed": "superado",
-    "failed": "fallido",
-    "cancelled": "cancelado",
-    "interrupted": "interrumpido"
+    "running": "running",
+    "passed": "passed",
+    "failed": "failed",
+    "cancelled": "cancelled",
+    "interrupted": "interrupted"
   },
   "itemState": {
-    "waiting": "en espera",
-    "running": "en curso",
-    "proven": "demostrado",
-    "failed": "fallido",
-    "not_proven": "sin demostrar"
+    "waiting": "waiting",
+    "running": "running",
+    "proven": "proven",
+    "failed": "failed",
+    "not_proven": "not proven"
   },
   "kind": {
     "app": "app",
-    "database": "base de datos",
-    "volume": "volumen"
+    "database": "database",
+    "volume": "volume"
   },
   "reason": {
-    "unknown": "sin motivo indicado",
-    "no_backup": "sin copia de seguridad",
-    "backup_target_not_drillable": "el destino de la copia no se puede probar",
-    "no_health_check": "sin comprobación de salud",
-    "external_database": "base de datos externa",
-    "other_server": "se ejecuta en otro servidor",
-    "no_access": "no tiene permiso para ejecutarlo",
-    "engine_unsupported": "motor no compatible",
-    "nothing_to_restore": "nada que restaurar",
-    "rehearsal_unavailable": "la aplicación no se puede iniciar en modo de prueba en este servidor",
-    "low_disk": "no hay suficiente espacio libre en disco",
-    "busy": "otro simulacro estaba usando el servidor",
-    "restore_failed": "no se pudo restaurar la copia de seguridad",
-    "unhealthy": "se inició, pero no llegó a estar en buen estado",
-    "run_error": "el simulacro tuvo un error",
-    "timed_out": "tardó demasiado",
-    "cancelled": "cancelado",
-    "interrupted": "interrumpido por un reinicio"
+    "unknown": "reason not given",
+    "no_backup": "no backup",
+    "backup_target_not_drillable": "backup target cannot be tested",
+    "no_health_check": "no health check",
+    "external_database": "external database",
+    "other_server": "runs on another server",
+    "no_access": "you may not run this",
+    "engine_unsupported": "engine not supported",
+    "nothing_to_restore": "nothing to restore",
+    "rehearsal_unavailable": "the app cannot be test started on this server",
+    "low_disk": "not enough free disk space",
+    "busy": "another drill was using the server",
+    "restore_failed": "the backup could not be restored",
+    "unhealthy": "started but did not become healthy",
+    "run_error": "the drill hit an error",
+    "timed_out": "took too long",
+    "cancelled": "cancelled",
+    "interrupted": "interrupted by a restart"
   },
-  "hours_one": "{{count}} hora",
-  "hours_other": "{{count}} horas",
   "sentence": {
-    "running": "Simulacro en curso: {{done}} de {{total}} terminados.",
-    "back": "{{back}} de {{total}} volvieron en {{time}}, medido uno tras otro.",
-    "backUnknownTime": "{{back}} de {{total}} volvieron, tiempo aún desconocido.",
-    "age": "Los datos más recientes tendrían {{age}} de antigüedad.",
-    "ageUnknown": "Antigüedad de los datos aún desconocida.",
-    "cancelled": "El último simulacro se canceló tras recuperar {{back}} de {{total}}.",
-    "interrupted": "El último simulacro se interrumpió tras recuperar {{back}} de {{total}}.",
-    "failed": "Fallidos: {{names}}.",
-    "notProven": "Sin demostrar: {{names}}.",
-    "allProven": "No quedó nada sin demostrar.",
-    "hidden": "Elementos que no puedes ver: {{count}}."
+    "running": "Drill running: {{done}} of {{total}} done.",
+    "back": "{{back}} of {{total}} came back in {{time}}, measured one after another.",
+    "backUnknownTime": "{{back}} of {{total}} came back, time not known yet.",
+    "age": "Newest data would be {{age}} old.",
+    "ageUnknown": "Data age not known yet.",
+    "cancelled": "The last drill was cancelled after {{back}} of {{total}} came back.",
+    "interrupted": "The last drill was interrupted after {{back}} of {{total}} came back.",
+    "failed": "Failed: {{names}}.",
+    "notProven": "Not proven: {{names}}.",
+    "allProven": "Nothing was left unproven.",
+    "hidden": "Items you cannot see: {{count}}."
   },
   "report": {
-    "title": "Simulacro de recuperación: {{project}}",
-    "restore": "restauración {{time}}",
-    "start": "arranque {{time}}",
-    "backup": "copia del {{at}}"
+    "title": "Recovery drill: {{project}}",
+    "restore": "restore {{time}}",
+    "start": "start {{time}}",
+    "backup": "backup from {{at}}"
   },
   "plan": {
-    "title": "Plan del simulacro",
-    "subtitle": "Qué se demostrará y qué no.",
-    "cost": "Disco necesario: {{disk}}. Tiempo aproximado: {{time}}.",
+    "title": "Recovery drill plan",
+    "subtitle": "What will be proven, and what cannot be.",
+    "cost": "Disk needed: {{disk}}. Rough time: {{time}}.",
     "method": {
-      "rehearsal": "Se demuestra arrancando una copia aislada desde la última copia.",
-      "backup_drill": "Se demuestra con una prueba de copia."
+      "rehearsal": "Proven by booting a sealed copy from the newest backup.",
+      "backup_drill": "Proven by a backup drill."
     },
-    "notProven": "Sin demostrar: {{reason}}",
-    "start": "Iniciar simulacro",
-    "cancel": "Cerrar"
+    "notProven": "Not proven: {{reason}}",
+    "start": "Start drill",
+    "cancel": "Close"
   },
   "blocked": {
-    "nothing_to_prove": "Aún no se puede demostrar nada. Configure primero una copia o una comprobación de salud.",
-    "drill_running": "Ya hay un simulacro en curso en este proyecto.",
-    "drill_running_elsewhere": "Hay otro simulacro en curso en este servidor.",
-    "no_access": "No puedes ejecutar todos los elementos de este simulacro. Pide a un administrador que lo inicie."
+    "nothing_to_prove": "Nothing can be proven yet. Set up a backup or a health check first.",
+    "drill_running": "A drill is already running for this project.",
+    "drill_running_elsewhere": "Another drill is running on this server.",
+    "no_access": "You may not run every item of this drill. Ask an administrator to start it."
   },
   "schedule": {
-    "label": "Repetir",
-    "off": "Desactivado",
-    "7d": "Cada 7 días",
-    "30d": "Cada 30 días",
-    "next": "Próxima ejecución: {{when}}",
-    "stopped": "Última ejecución programada: {{reason}}"
+    "label": "Repeat",
+    "off": "Off",
+    "7d": "Every 7 days",
+    "30d": "Every 30 days",
+    "next": "Next run: {{when}}",
+    "stopped": "Last scheduled run: {{reason}}"
   },
   "cancel": {
-    "button": "Cancelar simulacro",
-    "title": "¿Cancelar este simulacro?",
-    "body": "Se detiene durante o después del elemento actual. Lo no alcanzado queda sin demostrar.",
-    "keep": "Seguir ejecutando"
+    "button": "Cancel drill",
+    "title": "Cancel this drill?",
+    "body": "It stops after or during the current item. What was not reached counts as not proven.",
+    "keep": "Keep running"
   },
   "fix": {
-    "healthCheck": "Añadir una comprobación de salud a {{name}}",
-    "backup": "Configurar una copia para {{name}}"
+    "healthCheck": "Add a health check to {{name}}",
+    "backup": "Set up a backup for {{name}}"
   },
-  "hours_many": "{{count}} horas"
+  "hours_one": "{{count}} hour",
+  "hours_other": "{{count}} hours"
 }

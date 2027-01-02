@@ -1,25 +1,25 @@
 {
-  "title": "Confirmar acción",
-  "description": "Este enlace viene de una notificación. No ocurre nada hasta que lo confirme.",
-  "loading": "Comprobando el enlace",
-  "invalid": "Este enlace no es válido.",
-  "expired": "Este enlace ha caducado. Abra la aplicación para realizar la acción.",
-  "used": "Este enlace ya se ha usado.",
-  "off": "Los enlaces de acción están desactivados en esta instalación.",
+  "title": "Confirm action",
+  "description": "This link came from a notification. Nothing happens until you confirm.",
+  "loading": "Checking the link",
+  "invalid": "This link is not valid.",
+  "expired": "This link has expired. Open the app to act on it.",
+  "used": "This link was already used.",
+  "off": "Action links are turned off on this install.",
   "rollback": {
-    "heading": "Hacer rollback de {{app}}",
-    "summary": "Vuelva a desplegar la versión anterior {{image}} de {{app}} tras el despliegue fallido {{deploy}}.",
-    "noTarget": "No hay una versión anterior a la que hacer rollback.",
-    "confirm": "Hacer rollback",
-    "done": "Rollback iniciado."
+    "heading": "Roll back {{app}}",
+    "summary": "Redeploy the earlier release {{image}} for {{app}} after the failed deploy {{deploy}}.",
+    "noTarget": "There is no earlier release to roll back to.",
+    "confirm": "Roll back",
+    "done": "Rollback started."
   },
   "mute": {
-    "heading": "Silenciar una alerta de {{app}}",
-    "summary": "Silenciar la regla de alerta {{rule}} en {{app}} durante 1 hora.",
-    "reason": "Silenciada desde un enlace de notificación",
-    "confirm": "Silenciar durante 1 hora",
-    "done": "Alerta silenciada durante 1 hora."
+    "heading": "Mute an alert for {{app}}",
+    "summary": "Silence alert rule {{rule}} on {{app}} for 1 hour.",
+    "reason": "Muted from a notification link",
+    "confirm": "Mute for 1 hour",
+    "done": "Alert muted for 1 hour."
   },
-  "cancel": "Abrir la aplicación en su lugar",
-  "failed": "La acción falló: {{message}}"
+  "cancel": "Open the app instead",
+  "failed": "The action failed: {{message}}"
 }

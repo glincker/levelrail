@@ -37,7 +37,7 @@
     "dismiss": "忽略"
   },
   "deployHistory": {
-    "loadOlderFailed": "无法加载更早的部署",
+    "loadOlderFailed": "Could not load older deploys",
     "note": "备注",
     "filters": {
       "search": "搜索消息、提交、作者",
@@ -126,7 +126,7 @@
     "title": "部署历史",
     "emptyTitle": "尚无部署",
     "emptyHint": "部署现有的镜像标签，或从 git 源构建一个。",
-    "copyCommit": "复制提交 SHA"
+    "copyCommit": "Copy commit SHA"
   },
   "actions": {
     "copy": "复制",
@@ -231,10 +231,10 @@
   },
   "sessionEnded": {
     "notice": "由于会话已结束（例如升级或重启之后），你已退出登录。请重新登录以继续。API 令牌不受影响。",
-    "idle": "由于此浏览器一段时间未使用，您已退出登录。",
-    "lifetime": "由于本次登录已达到最长时间，您已退出登录。",
-    "evicted": "由于您的账户在过多位置登录，您已退出登录。",
-    "moved": "由于浏览器或网络发生变化，您已退出登录。"
+    "idle": "You were signed out because this browser was not used for a while.",
+    "lifetime": "You were signed out because this sign-in reached its maximum time.",
+    "evicted": "You were signed out because your account was signed in at too many places.",
+    "moved": "You were signed out because your browser or network changed."
   },
   "loadMore": {
     "showing": "显示 {{loaded}} / {{total}}",
@@ -243,13 +243,13 @@
     "moreAvailable": "已加载 {{count}} 行，还有更多"
   },
   "appsList": {
-    "showPreviews": "显示预览（{{total}}）",
-    "hidePreviews": "隐藏预览",
     "quick": {
       "open": "打开 {{domain}}",
       "redeploy": "重新部署 {{name}}",
       "logs": "{{name}} 的日志"
     },
+    "showPreviews": "显示预览（{{total}}）",
+    "hidePreviews": "隐藏预览",
     "title": "应用",
     "tableLabel": "应用",
     "colName": "名称",
@@ -260,7 +260,7 @@
     "colErrors": "错误",
     "colDeployed": "部署于",
     "colCost": "本月费用",
-    "colMemory": "内存",
+    "colMemory": "Memory",
     "colTls": "TLS",
     "tlsNone": "无域名",
     "tlsNoCert": "尚无证书",
@@ -296,6 +296,7 @@
     "noMatchTitle": "没有匹配的应用",
     "noMatchBody": "没有应用符合当前的状态和搜索条件。清除筛选即可查看全部 {{total}} 个。",
     "clearFilters": "清除筛选",
+    "moreActions": "更多操作",
     "errorBody": "无法加载应用列表。{{message}}",
     "retry": "重试",
     "banner": {
@@ -307,8 +308,7 @@
         "browser": "浏览器"
       }
     },
-    "noTraffic": "无流量",
-    "moreActions": "更多操作"
+    "noTraffic": "无流量"
   },
   "appAnalysis": {
     "confidence": "{{level}}置信度",
@@ -536,9 +536,9 @@
   },
   "shell": {
     "deploying": {
-      "label": "正在部署：{{count}}",
-      "title": "正在部署",
-      "scope": "所有项目和环境"
+      "label": "Deploying now: {{count}}",
+      "title": "Deploying now",
+      "scope": "All projects and environments"
     },
     "versionStatus": {
       "healthy": "已是最新",
@@ -585,8 +585,6 @@
         "security": "安全分区"
       },
       "tab": {
-        "updates": "更新",
-        "buildServer": "构建服务器",
         "apps": "应用",
         "projects": "项目",
         "templates": "模板",
@@ -594,6 +592,8 @@
         "variables": "变量",
         "sources": "来源",
         "gitWriteback": "Git 回写",
+        "updates": "更新",
+        "buildServer": "构建服务器",
         "pipelines": "流水线",
         "approvals": "审批",
         "databases": "数据库",
@@ -613,7 +613,7 @@
         "firewall": "防火墙",
         "nodes": "服务器",
         "privateNetworks": "专用网络",
-        "proxyRepos": "代理仓库",
+        "proxyRepos": "Proxy repositories",
         "topology": "拓扑",
         "certificates": "证书",
         "channels": "渠道",
@@ -625,7 +625,7 @@
         "credentials": "凭据",
         "usage": "用量",
         "costs": "成本",
-        "reliability": "可靠性",
+        "reliability": "Reliability",
         "advisor": "资源顾问",
         "resources": "资源",
         "security": "安全中心",
@@ -731,9 +731,6 @@
       "hubs": "服务中心"
     },
     "nav": {
-      "sandboxes": "沙盒",
-      "update-center": "更新中心",
-      "build-server": "构建服务器",
       "launch": "启动台",
       "dashboard": "仪表盘",
       "incidents": "事件",
@@ -742,6 +739,9 @@
       "apps": "应用",
       "deployments": "部署",
       "schedules": "定时计划",
+      "fleet": "机群",
+      "fleet-map": "集群地图",
+      "oncall": "值班",
       "projects": "项目",
       "template-sources": "模板来源",
       "templates": "模板",
@@ -757,7 +757,7 @@
       "loadbalancers": "负载均衡器",
       "firewall": "防火墙",
       "private-networks": "专用网络",
-      "proxy-repos": "代理仓库",
+      "proxy-repos": "Proxy repositories",
       "nodes": "服务器",
       "clusters": "Kubernetes",
       "network": "拓扑",
@@ -771,6 +771,8 @@
       "node-providers": "云提供商",
       "iam-policies": "IAM 策略",
       "models": "AI 模型",
+      "update-center": "更新中心",
+      "build-server": "构建服务器",
       "pipelines": "流水线",
       "approvals": "部署审批",
       "inbox": "收件箱",
@@ -784,13 +786,11 @@
       "pages": "页面",
       "storage": "存储",
       "assets": "资产",
+      "sandboxes": "沙盒",
       "mail": "邮件",
       "resource-advisor": "资源顾问",
       "usage": "用量与成本",
       "resources": "资源",
-      "fleet": "机群",
-      "fleet-map": "集群地图",
-      "oncall": "值班",
       "security": "安全",
       "console": "控制台",
       "integrations": "集成",
@@ -814,10 +814,10 @@
       "git-writeback": "Git 回写",
       "scanning": "镜像扫描",
       "bootstrap": "引导脚本",
-      "queues": "队列",
-      "forms": "表单提交",
-      "feature-flags": "功能开关",
-      "autoscaling": "自动扩缩容"
+      "queues": "Queues",
+      "forms": "Form submissions",
+      "feature-flags": "Feature flags",
+      "autoscaling": "Autoscaling"
     },
     "quickNav": {
       "label": "快速导航（按住 L）"
@@ -859,12 +859,12 @@
       "viewNode": "查看节点",
       "diskFull": "磁盘即将写满。",
       "diskFullDetail": "磁盘即将写满，{{detail}}。",
+      "more_one": "+{{count}} more",
       "more_other": "另外 {{count}} 条",
       "region": "通知",
       "details": "详情",
       "detailsOf": "详情：{{title}}",
-      "stale": "实时更新已中断。上次更新于 {{n}} 秒前。",
-      "more_one": "+{{count}} more"
+      "stale": "实时更新已中断。上次更新于 {{n}} 秒前。"
     },
     "notifications": {
       "markAllRead": "全部标为已读",
@@ -1352,15 +1352,15 @@
       "imageRetention": "删除此应用的旧镜像，保留你指定的数量。",
       "appExpiry": "在指定日期停止应用，宽限期过后删除。",
       "restartSchedule": "按 cron 或固定间隔重启应用。",
-      "ciTemplates": "提供适用于你的 CI 系统的流水线文件。",
       "startAfter": "先等待其他应用或数据库启动，然后再启动此应用。",
       "identity": "为此应用提供签名令牌，用于向 AWS、GCP、Azure 或 Vault 证明身份。",
-      "webhookInbox": "保存此应用的签名 Webhook，便于重新发送。",
+      "webhookInbox": "Keeps signed webhooks for this app so you can send them again.",
       "devices": "为应用提供 USB 无线电、摄像头或 GPU 渲染节点。",
-      "startCommand": "替换镜像启动时运行的程序和参数。",
-      "publishedPorts": "在服务器上发布额外的 TCP 或 UDP 端口，并设置监听位置。",
-      "dnsNames": "为此应用添加其他应用可在私有网络上解析的名称。",
-      "processUser": "设置进程的运行用户和起始目录。"
+      "ciTemplates": "提供适用于你的 CI 系统的流水线文件。",
+      "startCommand": "Replaces the program and arguments the image runs on start.",
+      "publishedPorts": "Publishes extra TCP or UDP ports on the server and sets where they listen.",
+      "dnsNames": "Gives this app extra names that other apps can resolve on the private network.",
+      "processUser": "Sets who the process runs as and where it starts."
     }
   },
   "cardSkeleton": {
@@ -1410,6 +1410,16 @@
     }
   },
   "projectsPage": {
+    "create": {
+      "trigger": "新建项目",
+      "title": "新建项目",
+      "description": "用于归类相关应用和数据库的名称。仅用于整理，不影响运行方式。",
+      "nameLabel": "名称",
+      "namePlaceholder": "例如 my-saas",
+      "submit": "创建项目",
+      "pending": "正在创建...",
+      "created": "项目“{{name}}”已创建。"
+    },
     "list": {
       "name": "名称",
       "created": "创建时间",
@@ -1438,16 +1448,6 @@
       "clone": "Clone",
       "delete": "Delete",
       "created": "Created {{when}}"
-    },
-    "create": {
-      "trigger": "新建项目",
-      "title": "新建项目",
-      "description": "用于归类相关应用和数据库的名称。仅用于整理，不影响运行方式。",
-      "nameLabel": "名称",
-      "namePlaceholder": "例如 my-saas",
-      "submit": "创建项目",
-      "pending": "正在创建...",
-      "created": "项目“{{name}}”已创建。"
     }
   },
   "apiError": {
@@ -1496,8 +1496,7 @@
       },
       "env": {
         "rename": "将键名改为字母、数字和下划线，然后重试。",
-        "pick_one": "该键只能作为普通变量或密钥之一保留。",
-        "pick_other": "该键只能作为普通变量或密钥之一保留。"
+        "pick_one": "该键只能作为普通变量或密钥之一保留。"
       },
       "services": {
         "rename": "服务名称请使用小写字母、数字和短横线。"
@@ -1524,6 +1523,7 @@
     "copied": "已复制",
     "generic": "服务器遇到错误。请重试。",
     "toastTitle": "操作未成功",
+    "whatThisMeans": "这意味着:",
     "friendly": {
       "generic": {
         "action": "请重试，如果仍然失败，请附上请求 ID。",
@@ -1649,8 +1649,7 @@
         "message": "此 token 仅限特定网络使用，而该请求来自其他地址。",
         "action": "请从允许的网络使用此 token，或让其所有者在“设置”的“Token”中编辑允许的网络。"
       }
-    },
-    "whatThisMeans": "这意味着:"
+    }
   },
   "notFound": {
     "requested": "请求的内容：{{name}}",
@@ -1758,9 +1757,9 @@
     "stillStoppingToast": "“{{name}}”仍在停止",
     "viewLogs": "查看日志",
     "starting": "正在启动“{{name}}”。",
+    "savedWaiting_one": "{{name}} started, {{count}} saved change still waits for a deploy.",
     "savedWaiting_other": "{{name}} 已启动,仍有 {{count}} 项已保存的更改等待部署。",
-    "deployNow": "部署",
-    "savedWaiting_one": "{{name}} started, {{count}} saved change still waits for a deploy."
+    "deployNow": "部署"
   },
   "resourceLabels": {
     "title": "标签",
@@ -2025,9 +2024,9 @@
     }
   },
   "language": {
-    "browserDefault": "浏览器默认",
-    "change": "更改语言，当前：{{language}}",
     "label": "语言",
+    "change": "更改语言，当前：{{language}}",
+    "browserDefault": "浏览器默认",
     "saveFailed": "无法保存您的语言设置。",
     "menuTitle": "语言",
     "useBrowser": "使用浏览器语言",
@@ -2127,7 +2126,7 @@
       "aws": "EC2 实例、安全组、VPC 和 Route 53 区域,只读。",
       "hetzner": "云服务器、防火墙、卷和 IP，电源操作先预览计划。",
       "digitalocean": "Droplet、域名与 DNS 记录、卷、防火墙、负载均衡器和 Kubernetes，变更先出计划。",
-      "instabox": "用于命令和预览的短期主机(测试版)"
+      "instabox": "Short-lived boxes for commands and previews (beta)"
     },
     "degraded": "性能下降",
     "connect": "连接",
@@ -2414,10 +2413,10 @@
   },
   "scheduleRetention": {
     "all": "保留所有备份",
-    "last_other": "保留最近 {{count}} 个备份",
-    "older_other": "删除超过 {{count}} 天的备份",
     "last_one": "keeping the last {{count}} backups",
-    "older_one": "deleting backups older than {{count}} days"
+    "last_other": "保留最近 {{count}} 个备份",
+    "older_one": "deleting backups older than {{count}} days",
+    "older_other": "删除超过 {{count}} 天的备份"
   },
   "flagsUi": {
     "disable": "停用 {{name}}",
@@ -2453,7 +2452,7 @@
     "saving": "保存中...",
     "creating": "创建中...",
     "saveChanges": "保存更改",
-    "rolloutEmpty": "请输入 0 到 100 的百分比。未保存任何内容。"
+    "rolloutEmpty": "Enter a percentage from 0 to 100. Nothing was saved."
   },
   "importEnv": {
     "variable": "变量",
@@ -2495,16 +2494,16 @@
     "databases": "数据库"
   },
   "uiKit": {
-    "exportEnv": "导出 .env",
-    "suggestions": "建议",
-    "comboSelect": "请选择...",
-    "comboSearch": "搜索...",
-    "comboEmpty": "没有结果。"
+    "exportEnv": "Export .env",
+    "suggestions": "Suggestions",
+    "comboSelect": "Select...",
+    "comboSearch": "Search...",
+    "comboEmpty": "No results."
   },
   "fileRead": {
-    "tooLarge": "{{name}} 过大，无法在此读取。",
-    "binary": "{{name}} 不是文本文件。",
-    "unreadable": "无法读取 {{name}}。",
-    "ignored": "未使用：{{names}}。"
+    "tooLarge": "{{name}} is too large to read here.",
+    "binary": "{{name}} is not a text file.",
+    "unreadable": "{{name}} could not be read.",
+    "ignored": "Not used: {{names}}."
   }
 }

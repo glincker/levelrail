@@ -1,11 +1,11 @@
 {
-  "title": "ログ量",
-  "hint": "バーをドラッグまたはクリックして期間を指定",
-  "errors": "エラー",
-  "warnings": "警告",
-  "other": "その他",
-  "bucketLabel": "{{time}}: {{total}} 行、エラー {{errors}}、警告 {{warnings}}",
-  "tableCaption": "時間帯ごとのログ行数",
-  "time": "時刻",
-  "total": "合計"
+  "title": "Log volume",
+  "hint": "Drag or click bars to set the time range",
+  "errors": "Errors",
+  "warnings": "Warnings",
+  "other": "Other",
+  "bucketLabel": "{{time}}: {{total}} lines, {{errors}} errors, {{warnings}} warnings",
+  "tableCaption": "Log lines per time slice",
+  "time": "Time",
+  "total": "Total"
 }

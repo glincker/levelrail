@@ -85,20 +85,20 @@
     "planFailed": "Could not read the records. {{message}}",
     "empty": "Nothing to add for this domain.",
     "blocked": "A record on this zone would hide the mail host. Fix it first.",
-    "add_one": "Add {{count}} record",
-    "add_other": "Add {{count}} records",
-    "addDiff_one": "Add {{count}}, review {{diff}} different",
-    "addDiff_other": "Add {{count}}, review {{diff}} different",
     "applying": "Adding records",
     "copy": "Copy records",
     "check": "Check records",
     "nothingDeleted": "Nothing is deleted.",
+    "applyFailed": "The records were not added.",
+    "recordsTitle": "DNS record to create",
+    "add_one": "Add {{count}} record",
+    "add_other": "Add {{count}} records",
+    "addDiff_one": "Add {{count}}, review {{diff}} different",
+    "addDiff_other": "Add {{count}}, review {{diff}} different",
     "confirmReplace_one": "This overwrites {{count}} existing record. Confirm to continue.",
     "confirmReplace_other": "This overwrites {{count}} existing records. Confirm to continue.",
     "confirmButton_one": "Yes, replace {{count}} and add",
-    "confirmButton_other": "Yes, replace {{count}} and add",
-    "applyFailed": "The records were not added.",
-    "recordsTitle": "DNS record to create"
+    "confirmButton_other": "Yes, replace {{count}} and add"
   },
   "manual": {
     "whereKnown": "Paste these in the {{provider}} DNS dashboard.",
@@ -129,11 +129,11 @@
   },
   "summary": {
     "label": "Records summary",
-    "toAdd_one": "{{count}} record to add",
-    "toAdd_other": "{{count}} records to add",
     "zone": "Zone file",
     "table": "Table",
-    "json": "JSON"
+    "json": "JSON",
+    "toAdd_one": "{{count}} record to add",
+    "toAdd_other": "{{count}} records to add"
   },
   "mode": {
     "label": "How to add",

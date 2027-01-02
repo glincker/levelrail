@@ -1,49 +1,48 @@
 {
   "certBadge": {
-    "expired": "証明書の期限切れ",
-    "revoked": "証明書は失効済み",
-    "unknown": "証明書の期限が不明",
-    "today": "証明書は今日で期限切れ",
-    "days_one": "証明書はあと {{count}} 日で期限切れ",
-    "days_other": "証明書はあと {{count}} 日で期限切れ",
-    "agentOutdated": "エージェント {{version}} は古いバージョンです",
-    "agentOutdatedUnknown": "古いエージェント (バージョン不明)",
-    "agentMinimum": "サポートされる最低エージェントバージョン: {{version}}"
+    "expired": "Cert expired",
+    "revoked": "Cert revoked",
+    "unknown": "Cert expiry unknown",
+    "today": "Cert expires today",
+    "agentOutdated": "Agent {{version}} outdated",
+    "agentOutdatedUnknown": "Agent outdated, version unknown",
+    "agentMinimum": "Minimum supported agent version is {{version}}",
+    "days_other": "Cert expires in {{count}} days"
   },
   "connections": {
-    "title": "接続履歴",
-    "loading": "接続履歴を読み込み中",
-    "unavailable": "現在、履歴を表示できません。",
-    "empty": "状態の変化はまだ記録されていません。",
-    "to": "から"
+    "title": "Connection history",
+    "loading": "Loading connection history",
+    "unavailable": "History is unavailable right now.",
+    "empty": "No status changes recorded yet.",
+    "to": "to"
   },
   "gpu": {
-    "ready": "利用可能",
-    "runtimeMissing": "NVIDIA ランタイムがありません",
-    "runtimeHint": "このサーバーに NVIDIA Container Toolkit をインストールして Docker を再起動すると、アプリとモデルが GPU を使えるようになります。",
-    "reserved": "予約済み GPU {{reserved}} / {{total}} (空き {{free}})",
-    "vram": "VRAM {{used}} / {{total}}",
-    "reservedBy": "予約元",
-    "driver": "ドライバー {{version}}"
+    "ready": "Ready",
+    "runtimeMissing": "NVIDIA runtime missing",
+    "runtimeHint": "Install the NVIDIA Container Toolkit on this server and restart Docker so apps and models can use the GPU.",
+    "reserved": "GPUs reserved {{reserved}} of {{total}} ({{free}} free)",
+    "vram": "VRAM {{used}} of {{total}}",
+    "reservedBy": "Reserved by",
+    "driver": "Driver {{version}}"
   },
   "history": {
-    "loadOlder": "以前の履歴を読み込む",
-    "loadFailed": "以前のイベントを読み込めませんでした。"
+    "loadOlder": "Load older",
+    "loadFailed": "Could not load older events."
   },
   "timeline": {
-    "title": "タイムライン",
-    "empty": "このノードではまだ何も起きていません。",
-    "loadFailed": "タイムラインを読み込めませんでした。",
+    "title": "Timeline",
+    "empty": "Nothing has happened to this node yet.",
+    "loadFailed": "Could not load the timeline.",
     "step": {
-      "unreachable": "ノードが応答しなくなりました",
-      "recovering": "ノードが復帰し、解除までの待機中です",
-      "resolved": "ノードが復旧し、障害を解除しました",
-      "lost": "ノードを喪失として記録しました",
-      "move": "{{name}} を {{target}} に移動しました",
-      "fail": "{{name}} を移動できませんでした",
-      "fence": "{{name}} の古いコピーを停止しました",
-      "wait": "{{name}} のためにノードの復帰を待機中",
-      "restore": "{{name}} を復元用に {{target}} へ配置しました"
+      "unreachable": "Node stopped answering",
+      "recovering": "Node is back, holding before it is cleared",
+      "resolved": "Node recovered, failure cleared",
+      "lost": "Node marked lost",
+      "move": "{{name}} moved to {{target}}",
+      "fail": "{{name}} could not be moved",
+      "fence": "Stale copy of {{name}} stopped",
+      "wait": "Waiting for the node to return for {{name}}",
+      "restore": "{{name}} placed on {{target}} for restore"
     }
   }
 }

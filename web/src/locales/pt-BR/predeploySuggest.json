@@ -1,6 +1,6 @@
 {
-  "title": "Este repositório tem migrações de banco de dados ({{evidence}})",
-  "hint": "Fica salvo como comando de pré-implantação. Nada roda até a próxima implantação. Ensaie antes se o banco tiver dados.",
-  "use": "Executar antes de cada implantação",
-  "failed": "Não foi possível verificar as migrações."
+  "title": "This repository has database migrations ({{evidence}})",
+  "hint": "Saved as the pre-deploy command. Nothing runs until the next deploy. Rehearse it first if the database holds data.",
+  "use": "Run it before each deploy",
+  "failed": "Could not check for migrations."
 }

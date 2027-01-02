@@ -1,22 +1,22 @@
 {
-  "title": "Schemaänderungen",
-  "failed": "Schemaänderungen konnten nicht geladen werden",
-  "none": "Keine Änderungen erfasst. Zuletzt gelesen {{when}}.",
-  "notRead": "Das Schema wurde noch nicht gelesen.",
-  "deploy": "nach Deploy von {{app}}",
+  "title": "Schema changes",
+  "failed": "Could not load schema changes",
+  "none": "No changes recorded. Last read {{when}}.",
+  "notRead": "The schema has not been read yet.",
+  "deploy": "after deploy of {{app}}",
   "kind": {
-    "added": "Hinzugefügt",
-    "removed": "Entfernt",
-    "changed": "Geändert"
+    "added": "Added",
+    "removed": "Removed",
+    "changed": "Changed"
   },
   "object": {
-    "schema": "Schema",
-    "table": "Tabelle",
-    "column": "Spalte",
-    "index": "Index",
-    "constraint": "Constraint",
-    "view": "View",
-    "sequence": "Sequenz",
-    "enum": "Enum"
+    "schema": "schema",
+    "table": "table",
+    "column": "column",
+    "index": "index",
+    "constraint": "constraint",
+    "view": "view",
+    "sequence": "sequence",
+    "enum": "enum"
   }
 }

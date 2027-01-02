@@ -190,8 +190,6 @@
   },
   "queue": {
     "title": "Queue",
-    "count_one": "{{count}} message waiting",
-    "count_other": "{{count}} messages waiting",
     "empty": "Nothing is waiting to be delivered.",
     "holdAll": "Hold all",
     "releaseAll": "Release all",
@@ -206,7 +204,9 @@
       "attempts": "Attempts",
       "next": "Next attempt",
       "error": "Last error"
-    }
+    },
+    "count_one": "{{count}} message waiting",
+    "count_other": "{{count}} messages waiting"
   },
   "domains": {
     "domain": "Domain",
@@ -455,13 +455,13 @@
     "source": "Source",
     "issuer": "Issuer",
     "expires": "Expires",
-    "daysLeft_one": "{{count}} day left",
-    "daysLeft_other": "{{count}} days left",
     "serial": "Serial",
     "fingerprint": "SHA-256",
     "selfSigned": "Self-signed",
     "notServed": "No certificate is served yet",
-    "probeError": "Probe failed: {{message}}"
+    "probeError": "Probe failed: {{message}}",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left"
   },
   "applied": {
     "title": "DNS records Levelrail added for {{domain}}",

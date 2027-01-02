@@ -1,12 +1,12 @@
 {
-  "title": "Облачное состояние в карантине",
-  "intro": "Эти облачные аккаунты заблокированы для этого стека, пока их не проверят.",
-  "since": "С {{when}}",
-  "release": "Снять",
-  "confirmTitle": "Снять карантин с {{account}}?",
-  "confirmBody": "Сначала проверьте облачный аккаунт. Введите имя стека {{name}} для подтверждения.",
-  "confirmLabel": "Имя стека",
-  "cancel": "Отмена",
-  "released": "Карантин снят",
-  "failed": "Не удалось снять карантин"
+  "title": "Quarantined cloud state",
+  "intro": "These cloud accounts are blocked for this stack until someone checks them.",
+  "since": "Since {{when}}",
+  "release": "Release",
+  "confirmTitle": "Release the quarantine on {{account}}?",
+  "confirmBody": "Check the cloud account first. Type the stack name {{name}} to confirm.",
+  "confirmLabel": "Stack name",
+  "cancel": "Cancel",
+  "released": "Quarantine released",
+  "failed": "Could not release the quarantine"
 }

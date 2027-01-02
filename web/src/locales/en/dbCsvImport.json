@@ -13,15 +13,15 @@
   "preview": "First rows of the file",
   "fills": "Table column for {{column}}",
   "skip": "Skip",
-  "status_one": "{{count}} row will be added in one transaction",
-  "status_other": "{{count}} rows will be added in one transaction",
   "noMatch": "Match at least one column.",
   "hint": "Nothing is changed until you import.",
   "cancel": "Cancel",
   "importing": "Importing...",
+  "doneUnknown": "File imported. The number of added rows is unknown.",
+  "status_one": "{{count}} row will be added in one transaction",
+  "status_other": "{{count}} rows will be added in one transaction",
   "import_one": "Import {{count}} row",
   "import_other": "Import {{count}} rows",
   "done_one": "{{count}} row added",
-  "done_other": "{{count}} rows added",
-  "doneUnknown": "File imported. The number of added rows is unknown."
+  "done_other": "{{count}} rows added"
 }

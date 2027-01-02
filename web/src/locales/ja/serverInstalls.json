@@ -1,27 +1,26 @@
 {
-  "cardTitle_one": "SSH インストール {{count}} 件",
-  "cardTitle_other": "SSH インストール {{count}} 件",
-  "cardDescription": "SSH でセットアップ中のサーバーと、失敗したインストールです。",
+  "cardDescription": "Servers being set up over SSH, and installs that failed.",
   "status": {
-    "connecting": "接続中",
-    "detecting": "サーバーを確認中",
-    "installing": "インストール中",
-    "enrolling": "参加を待機中",
-    "failed": "失敗"
+    "connecting": "Connecting",
+    "detecting": "Checking the server",
+    "installing": "Installing",
+    "enrolling": "Waiting to join",
+    "failed": "Failed"
   },
-  "reason": "理由: {{reason}}",
-  "log": "インストールログ",
-  "tryAgain": "再試行",
-  "dismiss": "閉じる",
-  "remove": "削除",
-  "loadError": "SSH インストールを読み込めませんでした: {{message}}",
+  "reason": "Reason: {{reason}}",
+  "log": "Install log",
+  "tryAgain": "Try again",
+  "dismiss": "Dismiss",
+  "remove": "Remove",
+  "loadError": "Could not load SSH installs: {{message}}",
   "hostKey": {
-    "title": "サーバーのホストキーが変わりました",
-    "body": "保存されているキーと異なるキーがサーバーから提示されました。承認する前に、サーバー上で新しいフィンガープリントを確認してください。",
-    "pinned": "保存済み",
-    "offered": "提示されたキー",
-    "confirm": "新しいフィンガープリントを確認しました",
-    "accept": "新しいキーを承認",
-    "stepUp": "新しいホストキーを承認するには本人確認が必要です。"
-  }
+    "title": "The server host key changed",
+    "body": "The server offered a different key than the one saved. Check the new fingerprint on the server before you accept it.",
+    "pinned": "Saved",
+    "offered": "Offered",
+    "confirm": "I verified the new fingerprint",
+    "accept": "Accept new key",
+    "stepUp": "Confirm your identity to accept the new host key."
+  },
+  "cardTitle_other": "{{count}} SSH installs"
 }

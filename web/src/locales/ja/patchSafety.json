@@ -1,5 +1,5 @@
 {
-  "label": "パッチ適用前にデータベースをバックアップ",
-  "hint": "すべてのバックアップが成功しない限りパッチは開始されません。",
-  "missing": "バックアップ先がありません: {{names}}。パッチはブロックされます。"
+  "label": "Back up databases before patching",
+  "hint": "A patch run does not start unless every backup succeeds.",
+  "missing": "No backup target: {{names}}. Patching is blocked."
 }

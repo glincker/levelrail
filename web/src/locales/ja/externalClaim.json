@@ -1,4 +1,4 @@
 {
-  "keep": "アプリとして保持",
-  "keepLabel": "{{name}} をアプリとして保持"
+  "keep": "Keep as app",
+  "keepLabel": "Keep {{name}} as an app"
 }

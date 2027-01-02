@@ -1,13 +1,13 @@
 {
-  "heading": "Plugins instalados",
-  "notRunning": "Parado",
-  "none": "Nenhum plugin de notificação está instalado.",
-  "browse": "Encontrar plugins de notificação",
-  "loadFailed": "Não foi possível listar os plugins instalados. Recarregue a página para tentar novamente.",
-  "credentialLabel": "Credencial para {{name}}",
-  "credentialHint": "O token ou a chave que este plugin precisa. Fica armazenado cifrado e só é entregue ao plugin quando uma mensagem é enviada.",
-  "stoppedHint": "Este plugin não está em execução, portanto as mensagens serão recusadas. Ative e aprove o plugin primeiro.",
-  "openPlugins": "Abrir plugins",
-  "lastTestOk": "Último teste entregue: {{when}}",
-  "lastTestFailed": "O último teste falhou ({{when}}): {{message}}"
+  "heading": "Installed plugins",
+  "notRunning": "Not running",
+  "none": "No notification plugin is installed.",
+  "browse": "Find notification plugins",
+  "loadFailed": "Installed plugins could not be listed. Reload the page to try again.",
+  "credentialLabel": "Credential for {{name}}",
+  "credentialHint": "The token or key this plugin needs. It is stored sealed and passed to the plugin only when a message is sent.",
+  "stoppedHint": "This plugin is not running, so messages will be refused. Enable and approve it first.",
+  "openPlugins": "Open Plugins",
+  "lastTestOk": "Last test delivered at {{when}}",
+  "lastTestFailed": "Last test failed at {{when}}: {{message}}"
 }

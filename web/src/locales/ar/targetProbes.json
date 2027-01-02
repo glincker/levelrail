@@ -1,0 +1,7 @@
+{
+  "failed": "Could not check the target",
+  "unchecked": "Not checked yet",
+  "ok": "Reachable",
+  "down": "Unreachable",
+  "checkNow": "Check now"
+}

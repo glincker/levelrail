@@ -1,310 +1,310 @@
 {
   "title": "Proxy",
-  "retry": "Réessayer",
-  "cancel": "Annuler",
+  "retry": "Try again",
+  "cancel": "Cancel",
   "stats": {
-    "domains": "Domaines",
+    "domains": "Domains",
     "targets": "Destinations",
-    "problems": "Problèmes"
+    "problems": "Problems"
   },
   "provider": {
-    "embedded": "Proxy intégré",
+    "embedded": "Built-in proxy",
     "traefik": "Traefik",
     "nginx": "nginx",
     "caddy": "Caddy",
     "haproxy": "HAProxy"
   },
   "map": {
-    "label": "Carte du trafic : d'internet à {{proxy}} vers {{count}} destinations, {{problems}} en difficulté",
+    "label": "Traffic map: internet to {{proxy}} to {{count}} destinations, {{problems}} with problems",
     "internet": "Internet",
-    "ports": "Ports 80 et 443",
-    "problem": "Problème",
-    "external": "Site externe",
-    "domains": "Domaines : {{count}}",
-    "empty": "Aucune destination",
-    "more": "+{{count}} autres",
+    "ports": "Ports 80 and 443",
+    "problem": "Problem",
+    "external": "Outside site",
+    "domains": "Domains: {{count}}",
+    "empty": "No destinations yet",
+    "more": "+{{count}} more",
     "app": "App"
   },
   "trace": {
-    "title": "Suivre une requête",
-    "method": "Méthode",
+    "title": "Trace a request",
+    "method": "Method",
     "url": "URL",
-    "run": "Suivre",
-    "invalid": "Saisissez un nom d'hôte ou une URL, par exemple app.example.com/chemin.",
-    "noRoute": "Aucune route ne répond pour {{host}}.",
-    "failed": "Le serveur n'a pas pu expliquer cette requête.",
-    "running": "Suivi en cours...",
+    "run": "Trace",
+    "invalid": "Enter a hostname or URL, such as app.example.com/path.",
+    "noRoute": "No route answers for {{host}}.",
+    "failed": "The server could not explain this request.",
+    "running": "Tracing...",
     "stage": {
-      "host": "Hôte",
-      "shield": "Protection",
-      "redirects": "Redirections",
-      "geo": "Pays",
-      "headers": "En-têtes",
+      "host": "Host",
+      "shield": "Shield",
+      "redirects": "Redirects",
+      "geo": "Countries",
+      "headers": "Headers",
       "cache": "Cache",
-      "forwarders": "Transfert"
+      "forwarders": "Forwarding"
     },
     "result": {
-      "target": "Arrive sur",
-      "redirect": "Redirige vers",
-      "stopped": "S'arrête au proxy"
+      "target": "Lands on",
+      "redirect": "Redirects to",
+      "stopped": "Stops at the proxy"
     },
-    "try": "Essayer",
-    "request": "Requête",
-    "matched": "Domaine correspondant",
-    "copy": "La même trace avec la CLI",
+    "try": "Try",
+    "request": "Request",
+    "matched": "Matched domain",
+    "copy": "Same trace from the CLI",
     "state": {
-      "pass": "Passe",
-      "guard": "Peut bloquer",
-      "redirect": "Redirige",
-      "block": "S'arrête ici"
+      "pass": "Passes",
+      "guard": "Can block",
+      "redirect": "Redirects",
+      "block": "Stops here"
     },
-    "clear": "Effacer"
+    "clear": "Clear"
   },
   "actions": {
     "route": {
-      "title": "Ajouter une route",
-      "text": "Envoyez un nom d'hôte vers un port, une adresse ou une application."
+      "title": "Add a route",
+      "text": "Send a hostname to a port, address or app."
     },
     "domain": {
-      "title": "Ajouter un domaine",
-      "text": "Pointez un nom d'hôte ici, avec l'aide DNS."
+      "title": "Add a domain",
+      "text": "Point a hostname here, with DNS help."
     },
     "certs": {
-      "title": "Certificats",
-      "text": "Consultez les expirations et importez les vôtres."
+      "title": "Certificates",
+      "text": "See expiry dates and upload your own."
     }
   },
   "dialog": {
-    "route": "Pointez un nouveau nom d'hôte vers un port, une adresse, une URL ou une application.",
-    "added": "{{domain}} ajouté"
+    "route": "Point a new hostname at a port, address, URL or app.",
+    "added": "{{domain}} added"
   },
   "routes": {
-    "label": "Routes par domaine",
-    "domain": "Domaine",
-    "target": "Cible",
-    "state": "État",
-    "certificate": "Certificat",
-    "emptyTitle": "Aucune route",
-    "emptyText": "Ajoutez un domaine : il apparaîtra ici avec sa cible et son état.",
+    "label": "Routes by domain",
+    "domain": "Domain",
+    "target": "Target",
+    "state": "State",
+    "certificate": "Certificate",
+    "emptyTitle": "No routes yet",
+    "emptyText": "Add a domain and it shows up here with its target and state.",
     "type": {
-      "app": "Application",
+      "app": "App",
       "standalone": "Direct",
-      "dashboard": "Tableau de bord"
+      "dashboard": "Dashboard"
     },
     "health": {
-      "ok": "Joignable",
-      "problem": "Problème",
-      "unknown": "Non vérifié"
+      "ok": "Reachable",
+      "problem": "Problem",
+      "unknown": "Not checked"
     },
     "tls": {
-      "healthy": "Valide",
-      "expiring_soon": "Expire bientôt",
-      "expired": "Expiré",
-      "none": "Non signalé"
+      "healthy": "Valid",
+      "expiring_soon": "Expiring soon",
+      "expired": "Expired",
+      "none": "None reported"
     },
-    "add": "Ajouter une route",
-    "expires": "Expire le {{date}}",
-    "search": "Rechercher des routes",
-    "filter": "Filtrer les routes",
-    "all": "Toutes ({{count}})",
-    "onlyProblems": "Problèmes ({{count}})",
-    "noMatch": "Aucune route ne correspond.",
-    "actionsFor": "Actions pour {{domain}}",
+    "add": "Add route",
+    "expires": "Expires {{date}}",
+    "search": "Search routes",
+    "filter": "Filter routes",
+    "all": "All ({{count}})",
+    "onlyProblems": "Problems ({{count}})",
+    "noMatch": "No route matches.",
+    "actionsFor": "Actions for {{domain}}",
     "menu": {
-      "open": "Ouvrir",
-      "test": "Tracer une requête",
-      "check": "Diagnostiquer",
-      "edit": "Modifier",
-      "paths": "Règles de chemin",
-      "logs": "Voir les requêtes",
-      "retry": "Réessayer le certificat",
-      "renew": "Renouveler le certificat",
-      "cli": "Copier les commandes CLI",
-      "remove": "Retirer"
+      "open": "Open",
+      "test": "Trace a request",
+      "check": "Diagnose",
+      "edit": "Edit",
+      "paths": "Path rules",
+      "logs": "View requests",
+      "retry": "Retry certificate",
+      "renew": "Renew certificate",
+      "cli": "Copy CLI commands",
+      "remove": "Remove"
     }
   },
   "software": {
-    "title": "Proxy frontal",
-    "preview": "Afficher les changements",
-    "verify": "Vérifier les routes",
-    "verified": "Domaines qui répondent : {{live}}/{{count}}",
-    "verifyFailed": "Impossible de vérifier les routes",
-    "builtinText": "Levelrail reprend les ports 80 et 443 et n'écrit plus ces réglages.",
+    "title": "Proxy in front",
+    "preview": "Show changes",
+    "verify": "Verify routes",
+    "verified": "Domains answering: {{live}}/{{count}}",
+    "verifyFailed": "Could not verify the routes",
+    "builtinText": "Levelrail takes ports 80 and 443 again and stops writing these settings.",
     "old": {
-      "provider": "Proxy actuel",
-      "directory": "Dossier de routes actuel"
+      "provider": "Current proxy",
+      "directory": "Current route folder"
     },
-    "loadFailed": "Impossible de lire la configuration du proxy.",
-    "unavailable": "Ce serveur ne propose pas encore la configuration du proxy. Mettez Levelrail à jour."
+    "loadFailed": "Could not read the proxy setup.",
+    "unavailable": "This server does not offer proxy setup yet. Update Levelrail to use it."
   },
   "problems": {
-    "title": "À traiter",
-    "none": "Toutes les routes semblent joignables.",
-    "unchecked": "Aucun problème trouvé. Pas encore vérifiées : {{total}}.",
-    "expired": "Le certificat a expiré.",
-    "unreachable": "Le proxy n'atteint pas cette application.",
-    "expiring": "Le certificat expire bientôt",
-    "more": "Et {{count}} de plus"
+    "title": "Needs attention",
+    "none": "Every route looks reachable.",
+    "unchecked": "No problems found. Not checked yet: {{total}}.",
+    "expired": "The certificate has expired.",
+    "unreachable": "The proxy cannot reach this app.",
+    "expiring": "Certificate expires soon",
+    "more": "And {{count}} more"
   },
   "hero": {
-    "nothing": "Rien n'est encore routé."
+    "nothing": "Nothing is routed yet."
   },
   "steps": {
-    "label": "Configurez votre première route",
+    "label": "Set up your first route",
     "domain": {
-      "title": "Ajoutez un nom d'hôte",
-      "text": "Choisissez l'application, le port ou le site à atteindre."
+      "title": "Add a hostname",
+      "text": "Choose the app, port or site it should reach."
     },
     "dns": {
-      "title": "Pointez le DNS ici",
-      "text": "Créez l'enregistrement chez votre fournisseur DNS."
+      "title": "Point DNS here",
+      "text": "Create the record at your DNS provider."
     },
     "trace": {
-      "title": "Suivez une requête",
-      "text": "Vérifiez les règles traversées et sa destination."
+      "title": "Trace a request",
+      "text": "Check which rules it passes and where it lands."
     }
   },
   "inFront": {
-    "active": "Actif",
+    "active": "Active",
     "does": {
-      "embedded": "Levelrail sert lui-même le trafic et les certificats. Rien à installer.",
-      "traefik": "Levelrail installe Traefik et garde ses routes alignées sur vos domaines.",
-      "nginx": "Levelrail écrit la configuration de site nginx pour vos domaines. Démarrez d'abord nginx vous-même.",
-      "caddy": "Vous exploitez Caddy. Levelrail fournit la configuration et vérifie qu’elle fonctionne.",
-      "haproxy": "Vous exploitez HAProxy. Levelrail fournit la configuration et vérifie qu’elle fonctionne."
+      "embedded": "Levelrail serves traffic and certificates itself. Nothing to install.",
+      "traefik": "Levelrail installs Traefik and keeps its routes in step with your domains.",
+      "nginx": "Levelrail writes nginx site config for your domains. Start nginx yourself first.",
+      "caddy": "You run Caddy. Levelrail gives you the config and checks that it works.",
+      "haproxy": "You run HAProxy. Levelrail gives you the config and checks that it works."
     },
-    "setupTitle": "Configurer {{proxy}}",
-    "inUse": "En service : {{proxy}}",
-    "switchBack": "Revenir au Caddy intégré",
-    "progress": "Progression",
+    "setupTitle": "Set up {{proxy}}",
+    "inUse": "In use: {{proxy}}",
+    "switchBack": "Switch back to built-in Caddy",
+    "progress": "Progress",
     "step": {
-      "preview": "Aperçu des changements",
-      "apply": "Appliquer",
-      "verify": "Vérifier",
-      "detect": "Détecter"
+      "preview": "Preview changes",
+      "apply": "Apply",
+      "verify": "Verify",
+      "detect": "Detect"
     },
-    "change": "Changer"
+    "change": "Change"
   },
   "cli": {
-    "title": "Commandes CLI pour {{domain}}"
+    "title": "CLI commands for {{domain}}"
   },
   "renew": {
-    "title": "Renouveler le certificat de {{domain}}",
-    "text": "Levelrail demandera un nouveau certificat à l’autorité de certification.",
-    "started": "Renouvellement demandé. L’état se met à jour à la délivrance."
+    "title": "Renew the certificate for {{domain}}",
+    "text": "Levelrail will request a new certificate from the certificate authority.",
+    "started": "Renewal requested. The certificate state updates when it is issued."
   },
-  "close": "Fermer",
+  "close": "Close",
   "retryCert": {
-    "title": "Réessayer le certificat de {{domain}}",
-    "text": "Levelrail vérifie ce domaine via le proxy et redemande le certificat.",
-    "done": "Nouvel essai envoyé. Consultez l’état du proxy."
+    "title": "Retry the certificate for {{domain}}",
+    "text": "Levelrail checks this domain through the proxy and asks for the certificate again.",
+    "done": "Retry sent. Check the proxy status for the result."
   },
   "remove": {
-    "title": "Retirer {{domain}}",
-    "appText": "Cela détache le nom d’hôte de {{app}}. L’application continue de fonctionner.",
-    "standaloneText": "Cela supprime la route vers {{target}}. La cible n’est pas modifiée.",
+    "title": "Remove {{domain}}",
+    "appText": "This detaches the hostname from {{app}}. The app keeps running.",
+    "standaloneText": "This deletes the route to {{target}}. The target itself is not touched.",
     "type": "Type",
-    "changed": "Cette route a changé depuis l’ouverture. Fermez et vérifiez à nouveau.",
-    "done": "{{domain}} a été retiré."
+    "changed": "This route changed since you opened this. Close and check it again.",
+    "done": "{{domain}} was removed."
   },
   "edit": {
-    "current": "Cible actuelle : {{target}}. Enregistrer la remplace.",
-    "title": "Modifier {{domain}}",
-    "onDomainPage": "Cette route appartient à {{app}}. Modifiez-la sur la page du domaine.",
-    "open": "Ouvrir la page du domaine"
+    "current": "Current target: {{target}}. Saving replaces it.",
+    "title": "Edit {{domain}}",
+    "onDomainPage": "This route belongs to {{app}}. Edit it on its domain page.",
+    "open": "Open domain page"
   },
   "add": {
-    "title": "Ajouter une route",
-    "subtitle": "Dirigez un nom d’hôte vers une application, un port de serveur ou une URL externe.",
+    "title": "Add a route",
+    "subtitle": "Send a hostname to an app, a port on a server or an outside URL.",
     "step": {
-      "address": "Adresse",
+      "address": "Address",
       "destination": "Destination",
-      "check": "Vérifier et enregistrer"
+      "check": "Check and save"
     },
-    "domain": "Nom d’hôte",
-    "dns": "Chez votre fournisseur DNS, ajoutez un enregistrement A (ou AAAA) pointant vers ce serveur. La vérification ci-dessous lit la réponse DNS en direct.",
-    "back": "Retour",
-    "next": "Suivant",
-    "save": "Enregistrer la route",
-    "saved": "{{domain}} est enregistré.",
-    "openDomain": "Ouvrir la page du domaine",
-    "checking": "Vérification de la destination...",
-    "checkFailed": "La vérification n’a pas pu s’exécuter. Revenez et réessayez.",
-    "checked": "Accepté : {{domain}} va vers {{url}}",
-    "https": "HTTPS est actif : Levelrail demande le certificat dès que le DNS pointe ici.",
-    "noTest": "La destination est contrôlée (autorisée et bien formée). Aucune requête n’est envoyée.",
-    "confirm": "Enregistrer quand même :"
+    "domain": "Hostname",
+    "dns": "At your DNS provider, add an A record (or AAAA) for this hostname that points at this server. The check below reads the live DNS answer.",
+    "back": "Back",
+    "next": "Next",
+    "save": "Save route",
+    "saved": "{{domain}} is saved.",
+    "openDomain": "Open domain page",
+    "checking": "Checking the destination...",
+    "checkFailed": "The check could not run. Go back and try again.",
+    "checked": "Accepted: {{domain}} goes to {{url}}",
+    "https": "HTTPS is on: Levelrail requests the certificate once DNS points here.",
+    "noTest": "This checks that the destination is allowed and well formed. It does not send a request to it.",
+    "confirm": "Save anyway:"
   },
   "logs": {
-    "appsOnly": "Seules les routes d’applications sont enregistrées. Le trafic des routes directes et du tableau de bord n’apparaît pas ici.",
-    "title": "Requêtes récentes",
-    "allDomains": "Tous les noms d’hôte",
-    "refresh": "Actualiser",
-    "failed": "Impossible de lire les requêtes.",
-    "empty": "Aucune requête enregistrée pour l’instant."
+    "appsOnly": "Only app routes are recorded. Traffic for direct and dashboard routes does not appear here.",
+    "title": "Recent requests",
+    "allDomains": "All hostnames",
+    "refresh": "Refresh",
+    "failed": "Could not read the requests.",
+    "empty": "No requests recorded yet."
   },
   "flow": {
-    "change": "Changer",
-    "back": "Retour",
-    "again": "Vérifier à nouveau",
-    "pass": "Répond en HTTPS",
-    "fail": "Pas de réponse",
-    "noDomain": "Ajoutez d'abord un domaine : {{proxy}} en a besoin d'au moins un à router.",
+    "change": "Change",
+    "back": "Back",
+    "again": "Check again",
+    "pass": "Answering over HTTPS",
+    "fail": "No answer",
+    "noDomain": "Add a domain first: {{proxy}} needs at least one to route.",
     "errors": {
-      "required": "Renseignez ce champ.",
-      "absolute": "Saisissez un chemin absolu qui commence par /.",
-      "dir": "Pas d'espace ni de .. dans le chemin.",
-      "host": "Saisissez un nom d'hôte ou une adresse sans http://.",
-      "address": "Saisissez un hôte ou hôte:port sans http://."
+      "required": "Fill in this field.",
+      "absolute": "Enter an absolute path that starts with /.",
+      "dir": "No spaces or .. in the path.",
+      "host": "Enter a host name or address without http://.",
+      "address": "Enter a host or host:port without http://."
     },
     "manual": {
       "step": {
-        "where": "Emplacement",
-        "config": "Configuration",
-        "verify": "Vérifier"
+        "where": "Where it runs",
+        "config": "Config",
+        "verify": "Check"
       },
-      "show": "Afficher la configuration",
-      "check": "Vérifier maintenant",
-      "waiting": "En attente de la configuration",
-      "where": "Où tourne {{proxy}} ?",
+      "show": "Show config",
+      "check": "Check it now",
+      "waiting": "Waiting for the config",
+      "where": "Where does {{proxy}} run?",
       "place": {
-        "this": "Sur ce serveur",
-        "other": "Sur un autre serveur",
-        "unsure": "Je ne sais pas"
+        "this": "On this server",
+        "other": "On another server",
+        "unsure": "Not sure"
       },
-      "address": "Adresse de ce serveur Levelrail",
-      "addressHint": "Telle que l'autre serveur l'atteint. Elle remplace l'adresse locale dans la configuration.",
-      "configLabel": "Configuration du proxy",
-      "file": "Ajoutez ceci au fichier de configuration de {{proxy}} :",
-      "pathLabel": "Chemin du fichier de configuration",
-      "reload": "Puis rechargez :",
-      "reloadLabel": "Commande de rechargement",
-      "usual": "Ce sont les emplacements habituels. Levelrail ne voit pas les fichiers de votre proxy.",
-      "empty": "Le serveur n'a renvoyé aucune configuration pour ces domaines.",
-      "limit": "Envoie une requête pour l'un de vos domaines via {{proxy}} et vérifie qu'elle atteint Levelrail. La configuration de {{proxy}} n'est pas lue.",
+      "address": "Address of this Levelrail server",
+      "addressHint": "As the other server reaches it. It replaces the local address in the config.",
+      "configLabel": "Proxy config",
+      "file": "Add this to the {{proxy}} config file:",
+      "pathLabel": "Config file path",
+      "reload": "Then reload it:",
+      "reloadLabel": "Reload command",
+      "usual": "These are the usual locations. Levelrail cannot see your proxy's files.",
+      "empty": "The server returned no config for these domains.",
+      "limit": "This sends one request through {{proxy}} for one of your domains and checks that it reaches Levelrail. It does not read the config of {{proxy}}.",
       "trustProxy": {
-        "change": "Réglage « Un proxy en amont termine TLS » : désactivé maintenant, activé ensuite. Ce serveur ne demandera plus de certificats. Cela désactive le HTTPS automatique et la redirection de HTTP vers HTTPS pour tous les domaines de ce serveur.",
-        "button": "Désactiver HTTPS pour tous les domaines et revérifier"
+        "change": "Setting \"A proxy in front terminates TLS\": off now, on after this. This server then stops requesting certificates. This turns off automatic HTTPS and the HTTP to HTTPS redirect for every domain on this server.",
+        "button": "Turn off HTTPS for all domains and check again"
       },
       "noUpstream": {
-        "title": "Pas encore de configuration",
-        "body": "Levelrail ne peut pas écrire la configuration de {{proxy}} tant que {{proxy}} n'a pas d'adresse pour joindre ce serveur. Le serveur indique :"
+        "title": "No config yet",
+        "body": "Levelrail cannot write a {{proxy}} config until {{proxy}} has an address that reaches this server. The server reported:"
       },
-      "proxyAddress": "Adresse de votre {{proxy}}",
-      "proxyAddressHint": "Hôte ou hôte:port, tel que ce serveur l'atteint. Le port par défaut est 443.",
-      "checkThrough": "Vérifier via {{proxy}}",
-      "passed": "Réussi et enregistré comme utilisé",
-      "failed": "Ne fonctionne pas encore"
+      "proxyAddress": "Address of your {{proxy}}",
+      "proxyAddressHint": "Host or host:port, as this server reaches it. The port defaults to 443.",
+      "checkThrough": "Check through {{proxy}}",
+      "passed": "Passed and saved as in use",
+      "failed": "Not working yet"
     },
     "managed": {
-      "found": "{{proxy}} a été trouvé. Vérifiez les changements avant toute écriture.",
-      "reviewFirst": "Affichez les changements avant d'appliquer."
+      "found": "{{proxy}} was found. Review the changes before anything is written.",
+      "reviewFirst": "Show the changes before applying."
     },
     "builtin": {
-      "already": "Le proxy intégré est déjà utilisé. Rien ne change.",
-      "advanced": "Réglages du proxy intégré"
+      "already": "The built-in proxy is already in use. Nothing changes.",
+      "advanced": "Built-in proxy settings"
     },
-    "failFix": "Pour corriger : pointez le DNS de ce domaine vers le proxy, ajoutez la configuration, rechargez le proxy puis vérifiez à nouveau.",
-    "failFixManaged": "Pour corriger : faites pointer le DNS de ce domaine vers le proxy, puis vérifiez à nouveau. Le proxy lit lui-même les fichiers de routes."
+    "failFix": "To fix: point this domain's DNS at the proxy, add the config, reload the proxy, then check again.",
+    "failFixManaged": "To fix: point this domain's DNS at the proxy, then check again. The proxy reads the route files by itself."
   }
 }

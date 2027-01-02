@@ -1,107 +1,106 @@
 {
-  "title": "Filas",
-  "unknown": "desconhecido",
-  "pausedUnknown": "Pausada: desconhecido",
-  "addWorker": "Adicionar um worker",
-  "declare": "Para adicionar um worker, declare-o em processes no arquivo do app.",
+  "title": "Queues",
+  "unknown": "unknown",
+  "pausedUnknown": "Paused: unknown",
+  "addWorker": "Add a worker",
+  "declare": "To add a worker, declare it under processes in the app file.",
   "count": {
-    "waiting": "Aguardando: {{value}}",
-    "active": "Ativos: {{value}}",
-    "delayed": "Adiados: {{value}}",
-    "failed": "Com falha: {{value}}",
-    "waiting_children": "Aguardando subtarefas: {{value}}",
-    "kept_completed": "Concluídos mantidos: {{value}}",
+    "waiting": "Waiting: {{value}}",
+    "active": "Active: {{value}}",
+    "delayed": "Delayed: {{value}}",
+    "failed": "Failed: {{value}}",
+    "waiting_children": "Waiting on children: {{value}}",
+    "kept_completed": "Kept completed: {{value}}",
     "workers": "Workers: {{value}}",
-    "oldest": "Espera mais antiga: {{value}}"
+    "oldest": "Oldest waiting: {{value}}"
   },
   "status": {
-    "paused": "Pausada, nenhum job é pego.",
-    "no_worker": "Nenhum worker está ativo.",
-    "not_processing": "Nenhum job está sendo processado.",
-    "has_failures": "Alguns jobs falharam."
+    "paused": "Paused, so no job is taken.",
+    "no_worker": "No worker is active.",
+    "not_processing": "No job is being worked on.",
+    "has_failures": "Some jobs have failed."
   },
   "state": {
-    "partial": "Só parte das chaves foi lida, filas ou números podem estar faltando.",
-    "suspended": "O banco está suspenso, as filas não são lidas.",
-    "unreachable": "Não foi possível acessar o banco.",
-    "unreadable": "Não foi possível ler as filas.",
-    "no_access": "Você não tem acesso a este banco.",
-    "external": "É um banco externo, as filas não são lidas."
+    "partial": "Only part of the keys were read, some queues or numbers may be missing.",
+    "suspended": "The database is suspended, its queues are not read.",
+    "unreachable": "The database could not be reached.",
+    "unreadable": "The queues could not be read.",
+    "no_access": "You do not have access to this database.",
+    "external": "This is an external database, its queues are not read."
   },
   "failures": {
-    "title": "Jobs com falha em {{queue}}",
-    "none": "Nenhum job com falha.",
-    "hidden": "Você não tem permissão para ver os detalhes das falhas.",
-    "noReason": "Motivo desconhecido",
-    "meta": "Tentativas: {{attempts}}, falha: {{when}}"
+    "title": "Failed jobs in {{queue}}",
+    "none": "No failed jobs.",
+    "hidden": "You do not have permission to see failure details.",
+    "noReason": "Reason unknown",
+    "meta": "Attempts: {{attempts}}, failed: {{when}}"
   },
-  "failedKept_one": "{{count}} job com falha mantido",
-  "failedKept_other": "{{count}} jobs com falha mantidos",
-  "failedKept_many": "{{count}} jobs com falha mantidos",
   "picker": {
-    "label": "Fila",
-    "choose": "Escolha uma fila",
-    "none": "Este app ainda não tem fila para escolher."
+    "label": "Queue",
+    "choose": "Choose a queue",
+    "none": "This app has no queue to choose yet."
   },
   "actions": {
-    "scale": "Escalar por esta fila",
-    "scaleNamed": "Escalar pela fila {{queue}}",
-    "scaleSaved": "Escalonamento salvo",
-    "alert": "Me avisar",
-    "alertNamed": "Me avisar sobre a fila {{queue}}"
+    "scale": "Scale on this queue",
+    "scaleNamed": "Scale on queue {{queue}}",
+    "scaleSaved": "Scaling saved",
+    "alert": "Alert me",
+    "alertNamed": "Alert me about queue {{queue}}"
   },
   "alert": {
     "queue_backlog": {
-      "threshold": "Jobs aguardando acima de",
-      "duration": "Por este tempo"
+      "threshold": "Waiting jobs above",
+      "duration": "For this long"
     },
     "queue_failures": {
-      "threshold": "Novos jobs com falha acima de",
-      "duration": "Contados em"
+      "threshold": "New failed jobs above",
+      "duration": "Counted within"
     }
   },
   "retry": {
-    "all": "Repetir com falha",
-    "allNamed": "Repetir os jobs com falha em {{queue}}",
-    "one": "Repetir",
-    "oneNamed": "Repetir o job {{id}}",
-    "titleOne": "Repetir o job {{id}}",
-    "titleAll": "Repetir os jobs com falha em {{queue}}",
-    "subtitle": "O comando abaixo é executado em uma cópia avulsa do app. Nada é executado até você confirmar.",
-    "cap": "Repete no máximo {{count}} jobs com falha por execução.",
-    "env": "Variáveis de conexão: {{names}}",
-    "command": "Comando",
-    "cancel": "Cancelar",
-    "close": "Fechar",
-    "confirm": "Executar repetição",
-    "running": "Repetição em andamento...",
-    "run": "Execução {{id}}",
-    "numbers": "Repetidos: {{retried}}. Erros: {{errors}}. Ainda com falha: {{remaining}}.",
+    "all": "Retry failed",
+    "allNamed": "Retry failed jobs in {{queue}}",
+    "one": "Retry",
+    "oneNamed": "Retry job {{id}}",
+    "titleOne": "Retry job {{id}}",
+    "titleAll": "Retry failed jobs in {{queue}}",
+    "subtitle": "This runs the command below in a one-off copy of the app. Nothing runs until you confirm.",
+    "cap": "Retries at most {{count}} failed jobs in one run.",
+    "env": "Connection variables: {{names}}",
+    "command": "Command",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Run retry",
+    "running": "Retry is running...",
+    "run": "Run {{id}}",
+    "numbers": "Retried: {{retried}}. Errors: {{errors}}. Still failed: {{remaining}}.",
     "result": {
-      "done": "Repetição concluída.",
-      "nothing_failed": "Não havia jobs com falha.",
-      "library_missing": "A imagem do app não tem a biblioteca de filas; nada foi repetido.",
-      "job_not_found": "O job não existe mais.",
-      "job_not_failed": "O job não está mais com falha.",
-      "connect_failed": "O app não conseguiu se conectar ao banco da fila.",
-      "failed": "A repetição falhou.",
-      "unknown": "A execução terminou sem resultado. Verifique antes de tentar de novo."
+      "done": "Retry finished.",
+      "nothing_failed": "There were no failed jobs.",
+      "library_missing": "The app image has no queue library, so nothing was retried.",
+      "job_not_found": "The job no longer exists.",
+      "job_not_failed": "The job is no longer in the failed state.",
+      "connect_failed": "The app could not connect to the queue database.",
+      "failed": "The retry failed.",
+      "unknown": "The run ended without a result. Check the run before trying again."
     }
   },
   "history": {
-    "title": "Histórico",
-    "window": "Período",
+    "title": "History",
+    "window": "Time range",
     "windows": {
-      "1h": "1 hora",
-      "6h": "6 horas",
-      "24h": "24 horas",
-      "168h": "7 dias"
+      "1h": "1 hour",
+      "6h": "6 hours",
+      "24h": "24 hours",
+      "168h": "7 days"
     },
-    "empty": "Ainda não há leituras.",
-    "depth": "Jobs ao longo do tempo",
-    "waiting": "Aguardando",
-    "active": "Ativos",
-    "failed": "Com falha",
-    "age": "Espera mais antiga (segundos)"
-  }
+    "empty": "No readings yet.",
+    "depth": "Jobs over time",
+    "waiting": "Waiting",
+    "active": "Active",
+    "failed": "Failed",
+    "age": "Oldest waiting (seconds)"
+  },
+  "failedKept_one": "{{count}} failed job kept",
+  "failedKept_other": "{{count}} failed jobs kept"
 }

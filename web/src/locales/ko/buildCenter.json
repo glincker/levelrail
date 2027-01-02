@@ -1,0 +1,189 @@
+{
+  "title": "Builds",
+  "subtitle": "The build queue and history across every app: what is waiting, what is running, how long builds take, how much the cache helps and how big the images are.",
+  "retry": "Try again",
+  "queueCancel": {
+    "action": "Cancel",
+    "label": "Cancel the build of {{app}}",
+    "title": "Cancel the build of {{app}}?",
+    "description": "This deploy stops. The version already running stays up.",
+    "confirm": "Cancel build",
+    "pending": "Canceling",
+    "keep": "Keep building",
+    "done": "Canceled the build of {{app}}."
+  },
+  "registryContents": {
+    "title": "Images in this registry",
+    "empty": "No images pushed yet.",
+    "noTags": "No tags.",
+    "copy": "Copy the reference for {{tag}}",
+    "copied": "Copied {{ref}}",
+    "copyFailed": "Could not copy the reference.",
+    "deploy": "Deploy",
+    "deployLabel": "Deploy {{tag}}",
+    "filter": "Filter images",
+    "noMatch": "No image matches."
+  },
+  "why": {
+    "action": "Why it failed",
+    "copy": "Copy error",
+    "copied": "Error copied"
+  },
+  "error": {
+    "title": "Could not load builds"
+  },
+  "node": {
+    "label": "Node",
+    "local": "This server"
+  },
+  "tiles": {
+    "queued": "Queued",
+    "running": "Running",
+    "finished": "Finished",
+    "failed": "Failed"
+  },
+  "limits": {
+    "perNode": "Up to {{count}} builds run at once on each node, the rest wait in the queue.",
+    "node": "{{node}}: {{running}} running, {{waiting}} waiting"
+  },
+  "platforms": {
+    "target": "Builds target {{platform}}, the platform of the build node.",
+    "singleOnly": "Multi-platform builds are not supported yet."
+  },
+  "columns": {
+    "build": "Build",
+    "status": "Status",
+    "duration": "Time",
+    "cache": "Cache",
+    "image": "Image",
+    "node": "Node and platform",
+    "actions": "Actions"
+  },
+  "status": {
+    "queued": "Queued",
+    "queuedAt": "Queued, #{{position}}",
+    "held": "Held",
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "canceled": "Canceled",
+    "superseded": "Superseded",
+    "stuck": "May be stuck"
+  },
+  "actions": {
+    "logs": "Logs",
+    "cancel": "Cancel",
+    "cancelStuck": "Cancel stuck build",
+    "cancelDone": "Build canceled",
+    "cancelFailed": "Could not cancel the build",
+    "retry": "Retry",
+    "retryDone": "Build restarted from the connected branch",
+    "retryFailed": "Could not retry the build",
+    "freeCache": "Free build cache"
+  },
+  "empty": {
+    "title": "No builds yet",
+    "description": "Builds appear here when an app deploys from a git source."
+  },
+  "cacheFull": {
+    "title": "A build ran out of disk space",
+    "description": "Idle build cache can be removed safely. Builds that are running keep their cache."
+  },
+  "cache": {
+    "title": "Build cache",
+    "prune": "Free idle cache",
+    "total": "Cache size",
+    "inUse": "In use",
+    "reclaimable": "Can be freed",
+    "records": "Records",
+    "largest": "Largest cache entries",
+    "errorTitle": "Could not load the build cache",
+    "unsupportedTitle": "Build cache not available",
+    "unsupported": "This node does not report its build cache yet."
+  },
+  "prune": {
+    "title": "Free idle build cache",
+    "loading": "Checking what can be freed.",
+    "description": "{{count}} cache records have been idle for {{hours}} hours or more. Removing them frees {{size}}.",
+    "consequences": "The next build of each app may take longer while its cache is rebuilt.",
+    "confirm": "Free {{size}}",
+    "pending": "Freeing cache",
+    "done": "Removed {{count}} cache records, freed {{size}}"
+  },
+  "banner": {
+    "description": "Builds turn your source into a runnable image. Queue, history and cache for every app land here after the first deploy.",
+    "diagram": {
+      "source": "source",
+      "build": "build",
+      "image": "image",
+      "cache": "cache"
+    }
+  },
+  "quota": {
+    "title": "Cache quota",
+    "errorTitle": "Could not load the cache quota",
+    "appQuota": "Per app quota",
+    "maxRecords": "Records per reclaim",
+    "off": "Off",
+    "restartNote": "The per app quota applies after the next build of each app, from the dashboard, the CLI or a push. Change it in Settings under build.cache_app_quota_gb.",
+    "empty": "No cache has been reclaimed yet.",
+    "col": {
+      "app": "App",
+      "trigger": "Trigger",
+      "when": "When",
+      "freed": "Freed",
+      "note": "Note"
+    },
+    "trigger": {
+      "auto": "After a build",
+      "manual": "Manual"
+    },
+    "note": {
+      "running": "Skipped, a build was running",
+      "bounded": "Record limit reached, the rest follows next build",
+      "partial": "Stopped early, what was freed is kept"
+    },
+    "gib_other": "{{count}} GiB"
+  },
+  "farm": {
+    "title": "Build farm, last {{hours}} hours",
+    "builds": "{{count}} builds, {{perHour}} per hour",
+    "waitP50": "Queue wait p50",
+    "waitP95": "Queue wait p95",
+    "cache": "Cache hit rate",
+    "cacheUnknown": "No data",
+    "peak": "Peak slots in use",
+    "slotsOf": "{{peak}} of {{total}} per node",
+    "chart": "Slots in use per hour, {{peak}} at the peak",
+    "seconds": "{{value}} s",
+    "sizeHint": "Peak close to the slot limit or a long p95 wait means the farm needs another node or more slots."
+  },
+  "search": {
+    "label": "Search builds",
+    "placeholder": "App, branch, commit or node",
+    "chip": "Search: {{value}}",
+    "none": "No builds match these filters."
+  },
+  "commit": {
+    "copy": "Copy commit {{sha}}",
+    "copied": "Commit copied"
+  },
+  "logDiff": {
+    "action": "Compare with last good build",
+    "loading": "Comparing logs",
+    "identical": "Same output as build {{id}}.",
+    "summary": "Compared with build {{id}}: {{added}} new lines, {{missing}} missing.",
+    "stage": "First stage that differs: {{stage}}",
+    "firstLine": "First new line (line {{line}})",
+    "packages": "Changed package versions",
+    "errors": "New errors",
+    "warnings": "New warnings"
+  },
+  "vulnFix": {
+    "action": "Fix vulnerable dependencies",
+    "loading": "Checking the repository",
+    "open": "Open pull request",
+    "opened": "Pull request #{{number}} opened",
+    "major": "Major version change, it can break behaviour."
+  }
+}

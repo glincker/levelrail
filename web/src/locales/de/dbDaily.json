@@ -1,29 +1,29 @@
 {
   "skippedBackup": {
-    "title": "Geplante Sicherung wurde nicht versucht",
-    "now": "Jetzt sichern",
-    "started": "Sicherung gestartet"
+    "title": "Scheduled backup was not attempted",
+    "now": "Back up now",
+    "started": "Backup started"
   },
   "reveal": {
-    "show": "Passwort anzeigen",
-    "hide": "Passwort verbergen",
-    "hint": "Solange es angezeigt wird, enthalten die kopierten Zeichenfolgen das Passwort. Es wird nach 30 Sekunden verborgen.",
-    "failed": "Das Passwort konnte nicht angezeigt werden"
+    "show": "Show password",
+    "hide": "Hide password",
+    "hint": "The copied strings include the password while it is shown. It hides after 30 seconds.",
+    "failed": "Could not show the password"
   },
   "row": {
-    "logs": "Protokolle",
-    "backups": "Sicherungen und Wiederherstellung",
-    "connectApp": "Mit einer App verbinden"
+    "logs": "Logs",
+    "backups": "Backups and restore",
+    "connectApp": "Connect to an app"
   },
   "backup": {
-    "failed": "Letzte Sicherung fehlgeschlagen",
-    "done": "Gesichert",
-    "none": "Noch keine Sicherung"
+    "failed": "Last backup failed",
+    "done": "Backed up",
+    "none": "No backup yet"
   },
   "header": {
-    "dataSize": "Datengröße",
-    "logs": "Protokolle",
-    "lastFailed": "Letzter Versuch fehlgeschlagen",
-    "openBackups": "Sicherungen öffnen"
+    "dataSize": "Data size",
+    "logs": "Logs",
+    "lastFailed": "Last attempt failed",
+    "openBackups": "Open backups"
   }
 }

@@ -1,6 +1,6 @@
 {
-  "title": "Erforderliche Checks",
-  "loading": "Lade Checks...",
-  "empty": "Noch keine Pipeline meldet einen Pull-Request-Status.",
-  "hint": "Markiere diese im Branch-Schutz als erforderlich, damit ein Pull Request auf die CI wartet."
+  "title": "Required checks",
+  "loading": "Loading checks...",
+  "empty": "No pipeline reports a pull request status yet.",
+  "hint": "Mark these as required in branch protection so a pull request waits for CI."
 }

@@ -1,22 +1,22 @@
 {
-  "header": "Проверка",
-  "none": "Не проверено",
-  "pass": "Проверено",
-  "fail": "Сбой",
+  "header": "Verification",
+  "none": "Not verified",
+  "pass": "Verified",
+  "fail": "Failed",
   "checksum": {
-    "matched": "Контрольная сумма совпала",
-    "mismatch": "Контрольная сумма не совпала",
-    "unchecked": "Контрольная сумма не проверена"
+    "matched": "Checksum matched",
+    "mismatch": "Checksum mismatch",
+    "unchecked": "Checksum not checked"
   },
-  "probe": "таблиц: {{tables}}, строк: ~{{rows}}",
-  "noProbe": "Без зонда",
-  "duration": "{{ms}} мс",
+  "probe": "{{tables}} tables, ~{{rows}} rows",
+  "noProbe": "No probe",
+  "duration": "{{ms}} ms",
   "load": {
-    "restores": "Не удалось загрузить историю восстановлений: {{error}}",
-    "clones": "Не удалось загрузить восстановления в новые базы данных: {{error}}",
-    "pitr": "Не удалось загрузить восстановления на момент времени: {{error}}",
-    "baseBackups": "Не удалось загрузить базовые резервные копии: {{error}}",
-    "status": "Не удалось проверить, включено ли восстановление на момент времени: {{error}}",
-    "retry": "Повторить"
+    "restores": "Could not load restore history: {{error}}",
+    "clones": "Could not load restores into new databases: {{error}}",
+    "pitr": "Could not load point-in-time restores: {{error}}",
+    "baseBackups": "Could not load base backups: {{error}}",
+    "status": "Could not check whether point-in-time restore is on: {{error}}",
+    "retry": "Try again"
   }
 }

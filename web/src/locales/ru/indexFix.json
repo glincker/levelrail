@@ -1,15 +1,15 @@
 {
-  "drop": "Удалить индекс",
-  "create": "Добавить индекс",
-  "confirm": "Нажмите еще раз, чтобы применить",
-  "started": "Запущено",
-  "undo": "Отменить",
-  "history": "Изменения индексов",
-  "failed": "Не удалось изменить индекс.",
+  "drop": "Drop index",
+  "create": "Add index",
+  "confirm": "Click again to apply",
+  "started": "Started",
+  "undo": "Undo",
+  "history": "Index changes",
+  "failed": "The index change failed.",
   "state": {
-    "running": "выполняется",
-    "succeeded": "готово",
-    "failed": "ошибка",
-    "undone": "отменено"
+    "running": "running",
+    "succeeded": "done",
+    "failed": "failed",
+    "undone": "undone"
   }
 }

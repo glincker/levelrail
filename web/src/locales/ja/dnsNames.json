@@ -1,13 +1,13 @@
 {
-  "title": "内部 DNS 名",
-  "tip": "プライベートネットワーク上で他のアプリがこの名前で接続できます。ベータ版。",
-  "empty": "追加の名前はありません。",
-  "name": "DNS 名 {{n}}",
-  "remove": "名前 {{n}} を削除",
-  "add": "名前を追加",
-  "save": "名前を保存",
-  "saving": "保存中",
-  "saved": "DNS 名を保存しました。",
-  "invalid": "小文字、数字、ハイフンを使い、ラベルはドットで区切ります。",
-  "duplicate": "この名前はすでに指定されています。"
+  "title": "Internal DNS names",
+  "tip": "Other apps can reach this one by these names on the private network. Beta.",
+  "empty": "No extra names.",
+  "name": "DNS name {{n}}",
+  "remove": "Remove name {{n}}",
+  "add": "Add name",
+  "save": "Save names",
+  "saving": "Saving",
+  "saved": "DNS names saved.",
+  "invalid": "Use lowercase letters, digits and hyphens, with dots between labels.",
+  "duplicate": "This name is already listed."
 }

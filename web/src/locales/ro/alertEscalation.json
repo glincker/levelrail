@@ -1,0 +1,30 @@
+{
+  "channelLabel": "Escalate to channel",
+  "channelNone": "No escalation",
+  "afterLabel": "If unread after (minutes)",
+  "afterHint": "Also sends the alert to this channel when nobody reads it in the Inbox in time.",
+  "invalidAfter": "Enter a whole number of minutes above zero.",
+  "needBoth": "Pick a channel and a delay together, or clear both.",
+  "noise": {
+    "countsInvalid": "Counts must be whole numbers, or blank for the default.",
+    "windowInvalid": "Flap window must look like 30m or 1h.",
+    "saved": "Noise settings for \"{{name}}\" saved.",
+    "openLabel": "Noise settings for {{name}}",
+    "button": "Noise",
+    "title": "Noise settings for “{{name}}”",
+    "subtitle": "Hold a rule back until its condition has held for several checks in a row, and mute it automatically when it fires and resolves over and over. Blank counts use the control plane defaults.",
+    "severity": "Severity",
+    "info": "info",
+    "warning": "warning",
+    "critical": "critical",
+    "consecutive": "Consecutive failing checks before firing",
+    "defaultPlaceholder": "default",
+    "flapping": "Flapping after N fires",
+    "within": "Within",
+    "windowPlaceholder": "default, e.g. 30m",
+    "labels": "Labels",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "save": "Save"
+  }
+}

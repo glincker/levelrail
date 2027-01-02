@@ -1,16 +1,16 @@
 {
-  "title": "Als Entwickler einrichten",
-  "loadError": "Ihre Einrichtung konnte nicht geladen werden.",
-  "done": "Erledigt",
-  "todo": "Offen",
-  "install": "Kommandozeilenwerkzeug installieren",
-  "run": "Führen Sie dies aus",
-  "noApps": "Noch sind keine Apps für Sie freigegeben. Fragen Sie Ihren Administrator.",
-  "dashboard": "Zum Dashboard",
+  "title": "Get set up as a developer",
+  "loadError": "Could not load your setup.",
+  "done": "Done",
+  "todo": "To do",
+  "install": "Install the command line tool",
+  "run": "Run this",
+  "noApps": "No apps are shared with you yet. Ask your administrator.",
+  "dashboard": "Go to the dashboard",
   "steps": {
-    "cli": "Im Terminal anmelden",
-    "apps": "Ihre Apps finden",
-    "preview": "Erste Vorschau bereitstellen",
-    "agent": "Coding-Agent verbinden"
+    "cli": "Sign in from your terminal",
+    "apps": "Find your apps",
+    "preview": "Deploy your first preview",
+    "agent": "Connect your coding agent"
   }
 }

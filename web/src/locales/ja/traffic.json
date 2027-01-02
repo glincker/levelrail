@@ -1,201 +1,201 @@
 {
   "status": {
-    "loading": "ステータスを読み込み中",
+    "loading": "Loading status",
     "label": {
-      "live": "公開中",
-      "going_live": "公開準備中",
-      "propagating": "反映中",
-      "waiting_for_dns": "DNS待ち",
-      "handled_by_proxy": "お使いのプロキシで処理",
-      "needs_attention": "要対応",
-      "expiring_soon": "まもなく期限切れ",
-      "paused": "一時停止中",
-      "not_set_up": "未設定"
+      "live": "Live",
+      "going_live": "Going live",
+      "propagating": "Propagating",
+      "waiting_for_dns": "Waiting for DNS",
+      "handled_by_proxy": "Handled by your proxy",
+      "needs_attention": "Needs attention",
+      "expiring_soon": "Expiring soon",
+      "paused": "Paused",
+      "not_set_up": "Not set up"
     },
     "reason": {
-      "runInProgress": "Levelrailがこのドメインを設定しています。",
-      "maintenance": "メンテナンスモードがオンのため、訪問者にはメンテナンスページが表示されます。",
-      "certExpired": "証明書の有効期限が切れています。",
-      "renewalStalled": "証明書が更新されていません。",
-      "acmeFailure": "認証局が証明書を発行できませんでした。",
-      "resolvesElsewhere": "このドメインは、別のサーバーを指しています。",
-      "routeError": "このドメインのルートを書き込めませんでした。",
-      "externalProxy": "このドメインはお使いのプロキシが配信しているため、Levelrailは証明書を確認しません。",
-      "routeMissing": "このドメインへのトラフィックをアプリに送るルートが、まだありません。",
-      "unconfigured": "このドメインには、まだ何も設定されていません。",
-      "noCheck": "このドメインは、まだ確認されていません。",
-      "notResolving": "DNSプロバイダーで、以下のレコードを追加してください。このページは自動で再確認します。",
-      "propagating": "レコードは存在します。一部のリゾルバーにはまだ反映されておらず、最大で数時間かかることがあります。",
-      "gettingCertificate": "証明書を取得しています。",
-      "certExpiring": "証明書がまもなく期限切れになりますが、正常に更新されていません。",
-      "live": "このドメインは、HTTPSでアプリに到達します。",
-      "livePrivate": "このドメインは、プライベート証明書でアプリに到達します。"
+      "runInProgress": "Levelrail is setting this domain up now.",
+      "maintenance": "Maintenance mode is on, visitors see the maintenance page.",
+      "certExpired": "The certificate has expired.",
+      "renewalStalled": "The certificate is not renewing.",
+      "acmeFailure": "The certificate authority could not issue a certificate.",
+      "resolvesElsewhere": "This domain points at a different server.",
+      "routeError": "The route for this domain could not be written.",
+      "externalProxy": "Your own proxy serves this domain, so Levelrail does not check its certificate.",
+      "routeMissing": "No route sends traffic for this domain to an app yet.",
+      "unconfigured": "Nothing is set up for this domain yet.",
+      "noCheck": "This domain has not been checked yet.",
+      "notResolving": "Add the record below at your DNS provider. This page checks again by itself.",
+      "propagating": "The record exists. Some resolvers have not seen it yet, which can take up to a few hours.",
+      "gettingCertificate": "Getting your certificate.",
+      "certExpiring": "The certificate expires soon and is not renewing healthily.",
+      "live": "This domain reaches your app over HTTPS.",
+      "livePrivate": "This domain reaches your app with a private certificate."
     },
     "action": {
-      "open_site": "サイトを開く",
-      "view_progress": "進捗を見る",
-      "check_again": "再確認",
-      "show_record": "レコードを表示",
-      "show_proxy_setup": "プロキシの設定を表示",
-      "fix": "修正する",
-      "renew": "今すぐ更新",
-      "turn_off": "オフにする",
-      "set_up": "設定"
+      "open_site": "Open site",
+      "view_progress": "View progress",
+      "check_again": "Check again",
+      "show_record": "Show record",
+      "show_proxy_setup": "Show proxy setup",
+      "fix": "Fix it",
+      "renew": "Renew now",
+      "turn_off": "Turn off",
+      "set_up": "Set up"
     }
   },
   "age": {
-    "seconds": "{{count}}秒",
-    "minutes": "{{count}}分",
-    "hours": "{{count}}時間",
-    "days": "{{count}}日"
+    "seconds": "{{count}} s",
+    "minutes": "{{count}} min",
+    "hours": "{{count}} h",
+    "days": "{{count}} d"
   },
   "steps": {
     "state": {
-      "todo": "未着手",
-      "active": "進行中",
-      "done": "完了",
-      "failed": "失敗",
-      "skipped": "スキップ"
+      "todo": "To do",
+      "active": "In progress",
+      "done": "Done",
+      "failed": "Failed",
+      "skipped": "Skipped"
     },
-    "position": "ステップ{{current}}/{{total}}、{{state}}"
+    "position": "Step {{current}} of {{total}}, {{state}}"
   },
   "copy": {
-    "copy": "コピー",
-    "copied": "コピーしました",
-    "copyLabel": "{{label}}をコピー",
-    "fallback": "選択したテキストをコピーするには、Ctrl+Cを押してください。"
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyLabel": "Copy {{label}}",
+    "fallback": "Press Ctrl+C to copy the selected text."
   },
   "help": {
-    "why": "なぜ?",
-    "learnMore": "詳細を見る"
+    "why": "Why?",
+    "learnMore": "Learn more"
   },
   "confirm": {
-    "intro": "この操作では次のことが行われます:",
-    "cancel": "キャンセル",
-    "typeToConfirm": "確認のため{{name}}と入力してください",
+    "intro": "This will:",
+    "cancel": "Cancel",
+    "typeToConfirm": "Type {{name}} to confirm",
     "kind": {
-      "create": "作成",
-      "update": "更新",
-      "delete": "削除"
+      "create": "Create",
+      "update": "Update",
+      "delete": "Remove"
     }
   },
   "diff": {
-    "setting": "設定",
-    "before": "変更前",
-    "after": "変更後",
-    "changed": "変更あり",
-    "showUnchanged_other": "変更のない{{count}}件を表示",
-    "hideUnchanged": "変更のない項目を隠す",
-    "empty": "変更はありません。",
-    "none": "なし"
+    "setting": "Setting",
+    "before": "Before",
+    "after": "After",
+    "changed": "Changed",
+    "hideUnchanged": "Hide unchanged",
+    "empty": "Nothing changes.",
+    "none": "none",
+    "showUnchanged_other": "Show {{count}} unchanged"
   },
   "resolvers": {
-    "caption": "各リゾルバーの応答",
-    "resolver": "リゾルバー",
-    "answer": "応答",
-    "match": "一致",
-    "matches": "一致",
-    "different": "不一致",
-    "noAnswer": "応答なし",
-    "lastChecked": "{{age}}前に確認",
-    "checkedJustNow": "たった今確認しました",
-    "recheck": "再確認",
-    "checking": "確認中...",
-    "empty": "応答したリゾルバーはまだありません。",
-    "emptyHint": "「再確認」を選択すると、今すぐリゾルバーに問い合わせます。"
+    "caption": "What each resolver answered",
+    "resolver": "Resolver",
+    "answer": "Answer",
+    "match": "Match",
+    "matches": "Matches",
+    "different": "Different",
+    "noAnswer": "No answer",
+    "lastChecked": "Last checked {{age}} ago",
+    "checkedJustNow": "Checked just now",
+    "recheck": "Check again",
+    "checking": "Checking...",
+    "empty": "No resolver has answered yet.",
+    "emptyHint": "Select \"Check again\" to ask the resolvers now."
   },
   "cert": {
-    "label": "証明書",
-    "none": "DNSがここを指すと、自動で発行されます。",
-    "issuing": "証明書を取得しています。",
-    "healthy_other": "Let's Encrypt、有効期限 {{date}}(あと{{count}}日)。自動で更新されます。",
-    "expiring_other": "有効期限 {{date}}(あと{{count}}日)。正常に更新されていません。",
-    "expired": "{{date}}に期限切れになりました。",
-    "stalled": "更新が止まっています。",
-    "internal": "プライベート証明書です。HTTPSを有効にすると信頼されます。",
-    "custom_other": "独自の証明書、有効期限 {{date}}(あと{{count}}日)。",
-    "customExpired": "独自の証明書、{{date}}に期限切れになりました。",
-    "renew": "今すぐ更新",
-    "useOwn": "独自の証明書を使う",
-    "replace": "置き換え",
+    "label": "Certificate",
+    "none": "Issued automatically once DNS points here.",
+    "issuing": "Getting your certificate.",
+    "expired": "Expired {{date}}.",
+    "stalled": "Renewal stalled.",
+    "internal": "Private certificate, trusted after you enable HTTPS.",
+    "customExpired": "Your own certificate, expired {{date}}.",
+    "renew": "Renew now",
+    "useOwn": "Use my own certificate",
+    "replace": "Replace",
     "acme": {
-      "open_port_80": "Let's Encryptが、このサーバーの80番ポートに到達できませんでした。このサーバーの80番ポートを開放してください。",
-      "fix_dns": "Let's Encryptがこのドメインを見つけられませんでした。DNSをこのサーバーに向けてください。",
-      "wait_rate_limit": "Let's Encryptが、このドメインの発行を一時停止しました。後でもう一度試します。",
-      "fix_caa": "CAAレコードがLet's Encryptをブロックしています。letsencrypt.orgを許可するCAAレコードを追加してください。",
-      "other_proxy": "このサーバー上の別のプロキシが、証明書チェックに応答しました。そのプロキシにTLSを終端させるか、このサーバーに80番と443番ポートを割り当ててください。",
-      "check_logs": "Let's Encryptが証明書を発行できませんでした。イングレスのログを確認してください。"
-    }
+      "open_port_80": "Let's Encrypt could not reach port 80 on this server. Open port 80 on this server.",
+      "fix_dns": "Let's Encrypt could not find this domain. Point its DNS at this server.",
+      "wait_rate_limit": "Let's Encrypt paused issuing for this domain. We try again later.",
+      "fix_caa": "A CAA record blocks Let's Encrypt. Add a CAA record that allows letsencrypt.org.",
+      "other_proxy": "Another proxy on this server answered the certificate check. Let that proxy terminate TLS, or give this server ports 80 and 443.",
+      "check_logs": "Let's Encrypt could not issue a certificate. Check the ingress logs."
+    },
+    "healthy_other": "Let's Encrypt, expires {{date}} (in {{count}} days). Renews by itself.",
+    "expiring_other": "Expires {{date}} (in {{count}} days) and is not renewing healthily.",
+    "custom_other": "Your own certificate, expires {{date}} (in {{count}} days)."
   },
   "progress": {
-    "title": "{{domain}}を設定中",
-    "done": "{{domain}}は公開中です",
-    "failed": "{{domain}}の設定が完了しませんでした",
-    "elapsed": "経過 {{age}}",
-    "updated": "{{age}}前に更新",
-    "undo": "公開を取り消す",
-    "openSite": "サイトを開く",
-    "openDoctor": "診断を開く",
-    "retry": "再試行",
-    "dismiss": "閉じる"
+    "title": "Setting up {{domain}}",
+    "done": "{{domain}} is live",
+    "failed": "Setting up {{domain}} did not finish",
+    "elapsed": "Elapsed {{age}}",
+    "updated": "Updated {{age}} ago",
+    "undo": "Undo go live",
+    "openSite": "Open site",
+    "openDoctor": "Open doctor",
+    "retry": "Retry",
+    "dismiss": "Dismiss"
   },
   "empty": {
     "domains": {
-      "title": "最初のドメインを追加",
-      "description": "ドメインをアプリに向けると、LevelrailがDNS、HTTPS、ルートを設定します。",
-      "action": "ドメインを追加"
+      "title": "Add your first domain",
+      "description": "Point a domain at an app and Levelrail sets up DNS, HTTPS and the route.",
+      "action": "Add domain"
     },
     "noApps": {
-      "title": "先にアプリをデプロイしてください",
-      "description": "ドメインは、トラフィックをアプリに送ります。"
+      "title": "Deploy an app first",
+      "description": "A domain sends traffic to an app."
     },
     "search": {
-      "title": "「{{query}}」に一致するドメインはありません",
-      "action": "検索をクリア"
+      "title": "No domains match \"{{query}}\"",
+      "action": "Clear search"
     },
     "zones": {
-      "title": "ゾーンを追加",
-      "description": "ゾーンを追加すると、LevelrailがDNSレコードを作成、修正できます。"
+      "title": "Add a zone",
+      "description": "Zones let Levelrail create and fix DNS records for you."
     },
     "soon": {
-      "title": "近日公開",
-      "description": "このページは開発中で、今後のリリースで表示されます。"
+      "title": "Arriving soon",
+      "description": "This page is being built and will show up in a later release."
     }
   },
   "nav": {
-    "traffic": "トラフィック",
-    "domains": "ドメイン",
+    "traffic": "Traffic",
+    "domains": "Domains",
     "dns": "DNS",
-    "proxy": "プロキシ",
-    "apps": "アプリ",
-    "domainsAttention_other": "対応が必要なドメイン{{count}}件",
-    "dnsAttention_other": "委任されていないゾーン{{count}}件",
-    "proxyAttention_other": "エラーのあるルート{{count}}件"
+    "proxy": "Proxy",
+    "apps": "Apps",
+    "domainsAttention_other": "{{count}} domains need attention",
+    "dnsAttention_other": "{{count}} zones not delegated",
+    "proxyAttention_other": "{{count}} routes with errors"
   },
   "palette": {
-    "addDomain": "ドメインを追加",
-    "verify": "{{domain}}を検証",
-    "doctor": "{{domain}}の診断を開く",
-    "dnsRecordsFor": "{{domain}}のDNSレコード",
-    "domainSettings": "ドメイン設定",
-    "checked": "{{domain}}を確認しました: {{result}}",
+    "addDomain": "Add domain",
+    "verify": "Verify {{domain}}",
+    "doctor": "Open doctor for {{domain}}",
+    "dnsRecordsFor": "DNS records for {{domain}}",
+    "domainSettings": "Domains settings",
+    "checked": "{{domain}} checked: {{result}}",
     "checkResult": {
-      "connected": "DNSがここを指しています",
-      "propagating": "反映中",
-      "not_resolving": "DNS待ち",
-      "resolves_elsewhere": "別のサーバーを指しています",
-      "unconfigured": "未設定"
+      "connected": "DNS points here",
+      "propagating": "propagating",
+      "not_resolving": "waiting for DNS",
+      "resolves_elsewhere": "points at another server",
+      "unconfigured": "not set up"
     }
   },
   "tab": {
-    "headers": "ヘッダー",
-    "forwarding": "転送",
-    "access": "アクセス",
-    "cache": "キャッシュ",
-    "ports": "ポート",
-    "redirects": "リダイレクト",
-    "activity": "アクティビティ",
-    "settings": "設定",
-    "add": "ゾーンを追加"
+    "headers": "Headers",
+    "forwarding": "Forwarding",
+    "access": "Access",
+    "cache": "Cache",
+    "ports": "Ports",
+    "redirects": "Redirects",
+    "activity": "Activity",
+    "settings": "Settings",
+    "add": "Add zone"
   }
 }

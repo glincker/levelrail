@@ -1,4 +1,4 @@
 {
-  "nothing": "这里没有命名卷,因此没有可备份的内容。仅复制命名卷。",
-  "skippedTitle": "未备份的主机文件夹"
+  "nothing": "No named volumes here, so there is nothing to back up. Only named volumes are copied.",
+  "skippedTitle": "Host folders not backed up"
 }

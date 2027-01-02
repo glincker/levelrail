@@ -1,35 +1,35 @@
 {
   "skew": {
-    "title_one": "{{count}} agente está atrás de {{version}}",
-    "title_other": "{{count}} agentes estão atrás de {{version}}",
-    "description": "Atualize nesta ordem: primeiro os nós isolados, depois os nós online e por último os nós offline.",
-    "step": "{{from}} para {{to}}",
+    "description": "Upgrade in this order: cordoned nodes first, then online nodes, offline nodes last.",
+    "step": "{{from}} to {{to}}",
     "notes": {
-      "cordoned": "isolado",
+      "cordoned": "cordoned",
       "offline": "offline"
     },
-    "howTo": "Baixe a nova imagem ou o novo binário do agente em cada nó e reinicie-o. A identidade registrada é mantida.",
+    "howTo": "Pull the new agent image or binary on each node and restart it. The enrolled identity is kept.",
     "autoUpdate": {
-      "on": "As atualizações automáticas do agente estão ativadas. Os agentes instalam sozinhos a versão do plano de controle.",
-      "off": "As atualizações automáticas do agente estão desativadas. Execute levelrail-agent self-update --apply em um nó ou ative nodes.agent_auto_update nas configurações."
+      "on": "Automatic agent updates are on. Agents install the control plane version themselves.",
+      "off": "Automatic agent updates are off. Run levelrail-agent self-update --apply on a node, or turn on nodes.agent_auto_update in settings."
     },
     "rollout": {
-      "staged": "Implantação em etapas: onda {{wave}} de {{waves}}, {{done}} de {{total}} nós usam a nova versão.",
-      "paused": "A implantação em etapas está pausada: {{reason}}.",
-      "aborted": "A implantação em etapas foi cancelada. Nenhum outro nó será atualizado para esta versão.",
-      "resumed": "A implantação em etapas foi retomada: {{done}} de {{total}} nós usam a nova versão."
+      "staged": "Staged rollout: wave {{wave}} of {{waves}}, {{done}} of {{total}} nodes run the new version.",
+      "paused": "Staged rollout is paused: {{reason}}.",
+      "aborted": "Staged rollout was aborted. No more nodes will update to this version.",
+      "resumed": "Staged rollout was resumed: {{done}} of {{total}} nodes run the new version."
     },
     "controls": {
-      "pause": "Pausar implantação",
-      "resume": "Retomar implantação",
-      "abort": "Parar implantação",
-      "confirmTitle": "Parar esta implantação?",
-      "confirmDescription": "Nenhum outro servidor será atualizado para esta versão até você retomar a implantação. Os já atualizados permanecem nela."
+      "pause": "Pause rollout",
+      "resume": "Resume rollout",
+      "abort": "Stop rollout",
+      "confirmTitle": "Stop this rollout?",
+      "confirmDescription": "No more servers will update to this version until you resume the rollout. Servers already updated stay on it."
     },
     "updateAnyway": {
-      "action": "Atualizar mesmo assim",
-      "queued": "Na fila para a próxima verificação do agente",
-      "disclaimer": "Ignora a janela de manutenção e a retenção. A atualização continua verificada por assinatura e é revertida em caso de falha."
-    }
+      "action": "Update anyway",
+      "queued": "Queued for the next agent check",
+      "disclaimer": "Skips the maintenance window and hold. The update is still signature verified and rolls back on failure."
+    },
+    "title_one": "{{count}} agent is behind {{version}}",
+    "title_other": "{{count}} agents are behind {{version}}"
   }
 }

@@ -1,34 +1,34 @@
 {
   "start": {
-    "button": "起動",
-    "label": "{{name}} を起動",
-    "started": "起動をリクエストしました"
+    "button": "Start",
+    "label": "Start {{name}}",
+    "started": "Start requested"
   },
   "deploy": {
-    "button": "今すぐデプロイ",
-    "label": "{{name}} を今すぐデプロイ",
-    "started": "デプロイを開始しました",
-    "confirmTitle": "{{name}} を今すぐデプロイしますか?",
-    "confirmBody": "スケジュールで実行されなかったイメージ {{image}} をデプロイします。"
+    "button": "Deploy now",
+    "label": "Deploy {{name}} now",
+    "started": "Deploy started",
+    "confirmTitle": "Deploy {{name}} now?",
+    "confirmBody": "Ships {{image}}, the image the schedule missed."
   },
   "open": {
-    "restore": "復元を開く",
-    "move": "アプリを開く",
-    "drive": "バックアップを開く",
-    "address": "ホームラボを開く",
-    "approval": "プロジェクトを開く",
-    "tokens": "トークンを開く",
+    "restore": "Open restore",
+    "move": "Open app",
+    "drive": "Open backups",
+    "address": "Open homelab",
+    "approval": "Open projects",
+    "tokens": "Open tokens",
     "label": "{{action}}: {{name}}",
-    "smoke": "チェック結果を見る",
-    "stack": "リビジョンを開く",
-    "publishLock": "公開ロックを確認",
-    "reboot": "サーバーを開く",
-    "security": "セキュリティを開く",
-    "repo": "ソースを開く",
-    "target": "バックアップ先を開く",
-    "disk": "ディスクを拡張",
-    "scale": "スケーリングを開く",
-    "promote": "アプリを開く",
-    "mail": "メールを開く"
+    "smoke": "Read checks",
+    "stack": "Open revision",
+    "publishLock": "Review publish lock",
+    "reboot": "Open server",
+    "security": "Open security",
+    "repo": "Open source",
+    "target": "Open backup targets",
+    "disk": "Grow disk",
+    "scale": "Open scaling",
+    "promote": "Open app",
+    "mail": "Open mail"
   }
 }

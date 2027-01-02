@@ -1,17 +1,17 @@
 {
-  "title": "Docker Engine 更新",
-  "subtitle": "在备份数据库后仅更新容器运行时。",
-  "check": "检查",
-  "checking": "检查中...",
-  "current": "容器运行时已是最新。",
-  "confirm": "输入 docker 以确认",
-  "start": "备份并更新",
-  "close": "关闭",
-  "started": "更新已开始，可在补丁记录中查看。",
-  "backingUp": "正在备份数据库...",
+  "title": "Docker Engine update",
+  "subtitle": "Only the container runtime is updated, after a database backup.",
+  "check": "Check",
+  "checking": "Checking...",
+  "current": "The container runtime is up to date.",
+  "confirm": "Type docker to confirm",
+  "start": "Back up and update",
+  "close": "Close",
+  "started": "Update started. Follow it in the patch runs.",
+  "backingUp": "Backing up databases...",
   "status": {
-    "ok": "正常",
-    "warn": "警告",
-    "block": "已阻止"
+    "ok": "OK",
+    "warn": "Warning",
+    "block": "Blocked"
   }
 }

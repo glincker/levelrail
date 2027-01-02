@@ -20,12 +20,6 @@
     "reclaimed": "Reclaimed so far: {{size}}",
     "lastPass": "Last pass {{when}} ({{trigger}}, {{size}})",
     "noPass": "No cleanup has run yet.",
-    "forecastRange_one": "At the current growth rate the disk is full in {{soonest}} to {{count}} day.",
-    "forecastRange_other": "At the current growth rate the disk is full in {{soonest}} to {{count}} days.",
-    "forecastAtLeast_one": "At the current growth rate the disk is full in {{count}} day or later.",
-    "forecastAtLeast_other": "At the current growth rate the disk is full in {{count}} days or later.",
-    "forecast_one": "At the current growth rate the disk is full in about {{count}} day.",
-    "forecast_other": "At the current growth rate the disk is full in about {{count}} days.",
     "trigger": {
       "scheduled": "scheduled",
       "manual": "manual",
@@ -33,7 +27,13 @@
       "auto_reclaim": "auto reclaim",
       "autopilot": "autopilot",
       "node_guardrail": "node guardrail"
-    }
+    },
+    "forecastRange_one": "At the current growth rate the disk is full in {{soonest}} to {{count}} day.",
+    "forecastRange_other": "At the current growth rate the disk is full in {{soonest}} to {{count}} days.",
+    "forecastAtLeast_one": "At the current growth rate the disk is full in {{count}} day or later.",
+    "forecastAtLeast_other": "At the current growth rate the disk is full in {{count}} days or later.",
+    "forecast_one": "At the current growth rate the disk is full in about {{count}} day.",
+    "forecast_other": "At the current growth rate the disk is full in about {{count}} days."
   },
   "pressure": {
     "title": "Disk space is below the budget",
@@ -52,9 +52,9 @@
     "runConfirm": "Delete now",
     "policyTitle": "Allow cleanup to delete?",
     "startsRemoving": "Scheduled passes will start removing unused data.",
+    "policyYes": "Save and allow removal",
     "startsVolumeDelete_one": "Orphaned volumes will be deleted after being held for {{count}} day. Their data cannot be restored.",
-    "startsVolumeDelete_other": "Orphaned volumes will be deleted after being held for {{count}} days. Their data cannot be restored.",
-    "policyYes": "Save and allow removal"
+    "startsVolumeDelete_other": "Orphaned volumes will be deleted after being held for {{count}} days. Their data cannot be restored."
   },
   "toast": {
     "previewed": "Preview ready, nothing was removed.",
@@ -170,14 +170,14 @@
     "pool": "Address pool: {{used}} of {{capacity}} in use ({{percent}}%), {{cidr}}",
     "poolOff": "Docker's default address pool is in use.",
     "empty": "No networks found.",
-    "attached_one": "{{count}} container",
-    "attached_other": "{{count}} containers",
     "foreign": "Another instance",
     "unused": "Unused",
     "removeUnused": "Remove unused",
     "nothing": "No unused networks to remove.",
     "confirmTitle": "Remove unused networks?",
     "confirmBody": "These networks will be removed if they are still empty.",
+    "attached_one": "{{count}} container",
+    "attached_other": "{{count}} containers",
     "removed_one": "Removed {{count}} network.",
     "removed_other": "Removed {{count}} networks."
   }

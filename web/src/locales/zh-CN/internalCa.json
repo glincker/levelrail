@@ -1,70 +1,70 @@
 {
   "internalCa": {
-    "title": "内部 CA",
-    "download": "下载 {{file}}",
-    "loading": "正在加载内部 CA",
-    "none": "尚无内部 CA。首个内部名称通过 HTTPS 提供时会创建。",
-    "expires": "为内部名称签发 HTTPS 证书。有效期至 {{date}}。",
-    "fingerprint": "SHA-256 指纹",
+    "title": "Internal CA",
+    "download": "Download {{file}}",
+    "loading": "Loading the internal CA",
+    "none": "No internal CA yet. It is created when the first internal name is served over HTTPS.",
+    "expires": "Signs HTTPS for internal names. Valid until {{date}}.",
+    "fingerprint": "SHA-256 fingerprint",
     "os": {
       "macos": "macOS",
-      "debian": "Debian 或 Ubuntu",
-      "fedora": "Fedora 或 RHEL",
-      "windows": "Windows（以管理员身份）"
+      "debian": "Debian or Ubuntu",
+      "fedora": "Fedora or RHEL",
+      "windows": "Windows (as administrator)"
     },
-    "firefox": "Firefox 使用独立的证书库：请在设置、证书、查看证书、证书颁发机构中导入该文件。",
+    "firefox": "Firefox keeps its own store: import the file under Settings, Certificates, View Certificates, Authorities.",
     "device": {
-      "open": "在设备上信任",
-      "title": "信任此证书",
-      "subtitle": "选择设备。该设备的浏览器将不再对您的内部名称发出警告。",
-      "pick": "设备",
-      "iphone": "iPhone、iPad",
+      "open": "Trust on a device",
+      "title": "Trust this certificate",
+      "subtitle": "Pick the device. Browsers on it stop warning about your internal names.",
+      "pick": "Device",
+      "iphone": "iPhone, iPad",
       "android": "Android",
       "windows": "Windows",
       "mac": "Mac",
       "linux": "Linux",
-      "compare": "信任之前，请将此指纹与设备上显示的指纹进行比较。",
-      "warning": "仅在您自己的设备上操作。控制此服务器的人将可以为该设备访问的任何网站签发证书。",
-      "qrLabel": "打开证书下载的二维码",
-      "qrLoading": "正在加载二维码",
-      "scan": "用相机扫描，或在设备上打开该地址。无需登录。",
-      "address": "供设备使用的地址",
-      "expires": "此链接在 {{time}} 之前有效。",
-      "newLink": "新链接",
-      "localOnly": "此页面通过本地地址打开，手机无法访问。请通过网络地址或域名打开控制台，或将下载的文件发送到设备。",
-      "plainHttp": "此地址使用未加密的 HTTP，网络中的其他人可能会替换证书。请通过 HTTPS 打开控制台，或在信任之前比较指纹。",
-      "linkFailed": "无法创建手机链接",
-      "retry": "重试",
+      "compare": "Compare this fingerprint with the one the device shows before you trust it.",
+      "warning": "Only do this on devices you own. Whoever controls this server can then sign a certificate for any site the device visits.",
+      "qrLabel": "QR code that opens the certificate download",
+      "qrLoading": "Loading the QR code",
+      "scan": "Scan with the camera, or open the address on the device. No sign-in needed.",
+      "address": "Address for the device",
+      "expires": "This link works until {{time}}.",
+      "newLink": "New link",
+      "localOnly": "This page is open on a local address, so a phone cannot reach it. Open the dashboard by its network address or domain, or send the downloaded file to the device.",
+      "plainHttp": "This address is plain HTTP, so someone on the network could swap the certificate. Open the dashboard over HTTPS, or compare the fingerprint before you trust it.",
+      "linkFailed": "Could not make a phone link",
+      "retry": "Try again",
       "steps": {
         "iphone": {
-          "1": "扫描二维码并轻点“允许”以下载描述文件。",
-          "2": "打开“设置”“通用”“VPN 与设备管理”，轻点描述文件。先不要安装。",
-          "3": "轻点“更多详细信息”，然后轻点证书。将其 SHA-256 与下方的值比较，仅在一致时安装。",
-          "4": "打开“设置”“通用”“关于本机”“证书信任设置”。",
-          "5": "为该证书启用完全信任。"
+          "1": "Scan the code and tap Allow to download the profile.",
+          "2": "Open Settings, General, VPN & Device Management and tap the profile. Do not install it yet.",
+          "3": "Tap More Details, then the certificate. Compare its SHA-256 with the one below and install only if they match.",
+          "4": "Open Settings, General, About, Certificate Trust Settings.",
+          "5": "Turn on full trust for the certificate."
         },
         "android": {
-          "1": "扫描二维码并下载文件。",
-          "2": "打开“设置”并搜索“CA 证书”。",
-          "3": "选择“仍然安装”并选取该文件。浏览器会使用它，部分应用不会。"
+          "1": "Scan the code and download the file.",
+          "2": "Open Settings and search for CA certificate.",
+          "3": "Choose Install anyway and pick the downloaded file. Browsers use it, some apps do not."
         },
         "windows": {
-          "1": "下载文件并双击它。",
-          "2": "选择“安装证书”，然后选择“本地计算机”。",
-          "3": "将其放入“受信任的根证书颁发机构”，然后重启浏览器。"
+          "1": "Download the file and double-click it.",
+          "2": "Choose Install Certificate, then Local Machine.",
+          "3": "Place it in Trusted Root Certification Authorities, then restart the browser."
         },
         "mac": {
-          "1": "下载描述文件并双击它。",
-          "2": "打开“系统设置”“通用”“设备管理”并安装。",
-          "3": "重启浏览器。"
+          "1": "Download the profile and double-click it.",
+          "2": "Open System Settings, General, Device Management and install it.",
+          "3": "Restart the browser."
         },
         "linux": {
-          "1": "在下载文件所在的文件夹中运行适用于您系统的命令，然后重启浏览器。"
+          "1": "Run the commands for your system in the folder with the downloaded file, then restart the browser."
         }
       },
-      "cliTrust": "或在该电脑上使用 CLI。它会显示每项更改并先询问。",
-      "cliLink": "或使用 CLI 输出链接",
-      "manual": "不使用 CLI 的命令"
+      "cliTrust": "Or use the CLI on that computer. It shows each change and asks first.",
+      "cliLink": "Or print the link with the CLI",
+      "manual": "Commands without the CLI"
     }
   }
 }

@@ -1,50 +1,50 @@
 {
-  "learnMore": "詳しく見る",
+  "learnMore": "Learn more",
   "terms": {
     "ingress": {
       "label": "Ingress",
-      "body": "入り口にあたるプロキシで、Webトラフィックを受けて適切なアプリに送ります。"
+      "body": "The front door: the proxy that receives web traffic and sends it to the right app."
     },
     "replica": {
-      "label": "レプリカ",
-      "body": "トラフィックを分担し、再起動に耐えるために並行して動くアプリの同一コピーです。"
+      "label": "Replicas",
+      "body": "Identical copies of your app running side by side to share traffic and survive a restart."
     },
     "volume": {
-      "label": "ボリューム",
-      "body": "コンテナより長く残るストレージで、再デプロイ後もファイルとデータが保持されます。"
+      "label": "Volume",
+      "body": "Storage that outlives the container, so files and data stay after a redeploy."
     },
     "cert": {
-      "label": "証明書",
-      "body": "ドメインがあなたのものであることを証明し、ブラウザがHTTPSを使えるようにするファイルです。自動で更新されます。"
+      "label": "Certificate",
+      "body": "The file that proves your domain is yours and lets browsers use HTTPS. It renews automatically."
     },
     "aRecord": {
       "label": "DNS",
-      "body": "AレコードなどのDNSレコードは、ドメイン名をこのサーバーのIPアドレスに向けます。"
+      "body": "DNS records, such as an A record, point your domain name at the IP address of this server."
     },
     "reconciler": {
       "label": "Reconciler",
-      "body": "指定した内容と実行中の状態を比較し、差分を修正するバックグラウンドのループです。"
+      "body": "The background loop that compares what you asked for with what is running and fixes any difference."
     },
     "agent": {
       "label": "Agent",
-      "body": "各ノード上でコントロールプレーンのためにコンテナを実行し、状態を報告する小さなプログラムです。"
+      "body": "The small program on each node that runs containers for the control plane and reports back."
     },
     "node": {
-      "label": "ノード",
-      "body": "アプリを実行するサーバーです。コントロールプレーンは1台または複数のノードを管理できます。"
+      "label": "Node",
+      "body": "A server that runs your apps. The control plane can manage one or many nodes."
     },
     "environment": {
-      "label": "環境",
-      "body": "本番やステージングのように、他と分けて管理するアプリと設定の名前付きのまとまりです。"
+      "label": "Environment",
+      "body": "A named set of apps and settings, such as production or staging, kept apart from the others."
     },
     "deployment": {
-      "label": "デプロイ",
-      "body": "アプリの新しいバージョンを公開する一連の流れです: ビルド、起動、ヘルスチェック、そしてトラフィックの切り替え。"
+      "label": "Deployment",
+      "body": "One rollout of a new version of your app: build, start, health check, then switch traffic."
     },
     "rollback": {
-      "label": "ロールバック",
-      "body": "新しいデプロイに問題があるとき、以前のデプロイに戻すことです。"
+      "label": "Rollback",
+      "body": "Going back to a previous deployment when the new one misbehaves."
     }
   },
-  "seeInGlossary": "用語集で見る"
+  "seeInGlossary": "See in glossary"
 }

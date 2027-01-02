@@ -1,9 +1,9 @@
 {
-  "builtOnSigned": "{{runner}} でビルド、署名済み",
-  "digest": "ダイジェスト",
-  "source": "ソース",
-  "trust": "ビルダーの信頼レベル",
-  "key": "鍵",
-  "signature": "署名",
-  "signedAt": "署名日時"
+  "builtOnSigned": "Built on {{runner}}, signed",
+  "digest": "Digest",
+  "source": "Source",
+  "trust": "Builder trust",
+  "key": "Key",
+  "signature": "Signature",
+  "signedAt": "Signed"
 }

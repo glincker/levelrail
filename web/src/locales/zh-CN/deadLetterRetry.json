@@ -1,10 +1,10 @@
 {
-  "all": "全部重试 ({{count}})",
-  "result": "已发送 {{sent}} 个，失败 {{failed}} 个",
-  "discardAll": "全部丢弃 ({{count}})",
-  "discardTitle": "丢弃所有失败调用？({{count}})",
-  "discardConsequence": "它们将从此列表中移除，且无法重试。",
-  "discardConfirm": "全部丢弃",
-  "discardPending": "丢弃中...",
-  "discardResult": "已丢弃 {{discarded}} 个，失败 {{failed}} 个"
+  "all": "Retry all ({{count}})",
+  "result": "{{sent}} sent, {{failed}} failed",
+  "discardAll": "Discard all ({{count}})",
+  "discardTitle": "Discard all dead letters ({{count}})?",
+  "discardConsequence": "They are removed from this list and cannot be retried.",
+  "discardConfirm": "Discard all",
+  "discardPending": "Discarding...",
+  "discardResult": "{{discarded}} discarded, {{failed}} failed"
 }

@@ -1,165 +1,163 @@
 {
   "explain": {
-    "toggle": "说明",
-    "loading": "正在加载说明...",
-    "why": "为什么重要",
-    "next": "下一步",
-    "fix": "类型化修复"
+    "toggle": "Explain",
+    "loading": "Loading the explanation...",
+    "why": "Why it matters",
+    "next": "Next step",
+    "fix": "Typed fix"
   },
   "risk": {
-    "safe": "安全",
-    "restarts": "会重启服务",
-    "exposes": "会开放访问",
-    "deletes": "删除数据"
+    "safe": "Safe",
+    "restarts": "Restarts a service",
+    "exposes": "Opens access",
+    "deletes": "Deletes data"
   },
   "confirmDelete": {
-    "title": "删除未使用的数据?",
-    "body": "这可能会移除不受任何应用管理的已停止容器、匿名卷和孤立的 Docker 数据。此操作无法撤销。"
+    "title": "Delete unused data?",
+    "body": "This can remove stopped containers not managed by an app, anonymous volumes and orphaned Docker data. It cannot be undone."
   },
   "kind": {
-    "auto": "一键修复",
-    "guided": "需要在服务器上操作一步",
-    "manual": "手动步骤"
+    "auto": "One click",
+    "guided": "Needs a step on the server",
+    "manual": "Manual step"
   },
-  "reversible": "可以撤销",
-  "irreversible": "无法撤销",
-  "willChange": "将更改的内容",
+  "reversible": "Can be undone",
+  "irreversible": "Cannot be undone",
+  "willChange": "What will change",
   "cli": {
-    "summary": "通过 CLI 修复",
-    "hint": "更喜欢终端？请在服务器上运行此命令，然后点击重新检查。"
+    "summary": "Fix via CLI",
+    "hint": "Prefer a terminal? Run this on the server, then use Re-check."
   },
   "pages": {
-    "builders": "打开构建器",
-    "deployments": "打开部署"
+    "builders": "Open builders",
+    "deployments": "Open deployments"
   },
-  "learnMore": "了解更多",
-  "copy": "复制",
-  "copied": "已复制",
-  "apply": "立即修复",
-  "applying": "应用中...",
-  "recheck": "重新检查",
-  "rechecking": "检查中...",
-  "confirmTitle": "应用此修复？",
-  "confirmBody": "{{title}}。请先查看列出的更改。",
-  "paramLabel": "公网地址",
-  "paramPlaceholder": "IP 地址或主机名",
-  "triedAt": "已于 {{at}} 尝试，仍被阻塞，原因：{{why}}",
-  "rateLimited": "过去一小时内已多次应用。请稍候再试。",
+  "learnMore": "Learn more",
+  "copy": "Copy",
+  "copied": "Copied",
+  "apply": "Fix now",
+  "applying": "Applying...",
+  "recheck": "Re-check",
+  "rechecking": "Checking...",
+  "confirmTitle": "Apply this fix?",
+  "confirmBody": "{{title}}. Review the changes listed first.",
+  "paramLabel": "Public address",
+  "paramPlaceholder": "IP address or hostname",
+  "triedAt": "Tried at {{at}}, still blocked because {{why}}",
+  "rateLimited": "Applied several times in the last hour. Waiting before trying again.",
   "outcome": {
-    "fixed": "已修复。检查现已通过。",
-    "still_failing": "仍然失败：{{detail}}",
-    "cannot_fix_here": "无法在此处修复：{{detail}}",
-    "skipped": "无需处理：{{detail}}"
+    "fixed": "Fixed. The check passes now.",
+    "still_failing": "Still failing: {{detail}}",
+    "cannot_fix_here": "Cannot be fixed from here: {{detail}}",
+    "skipped": "Nothing to do: {{detail}}"
   },
   "settingsHealth": {
-    "title": "设置健康状况",
-    "loading": "正在检查此实例...",
-    "summary": "{{total}} 项检查中有 {{failing}} 项需要处理",
-    "allGood": "没有需要处理的内容。",
+    "title": "Settings health",
+    "loading": "Checking this instance...",
+    "summary": "{{failing}} of {{total}} checks need attention",
+    "allGood": "Nothing needs attention.",
     "score": "{{passing}} of {{total}} passing",
-    "passingLine_one": "{{count}} check passing",
-    "passingLine_other": "{{count}} checks passing",
     "showPassing": "Show passing checks",
-    "hidePassing": "Hide passing checks"
+    "hidePassing": "Hide passing checks",
+    "passingLine_other": "{{count}} checks passing"
   },
-  "blockers_other": "{{count}} 个阻塞项，{{dependent}} 项依赖它们",
-  "showDependent": "显示依赖项检查",
-  "hideDependent": "隐藏依赖项检查",
+  "showDependent": "Show dependent checks",
+  "hideDependent": "Hide dependent checks",
   "stuck": {
-    "title": "为什么没有运行？",
-    "healthy": "已就绪，无需说明。",
-    "notReadyFor": "已有 {{duration}} 未就绪",
-    "notReadyYet": "未就绪",
-    "timeline": "状态时间线",
-    "noCauses": "暂时没有匹配的已知原因。请打开日志，然后重新检查。",
-    "confidenceHigh": "可能的原因",
-    "confidenceMedium": "或许的原因",
-    "evidence": "依据",
-    "recheck": "重新检查",
-    "retryDeploy": "重试部署",
-    "retrying": "重试中...",
-    "retryFailed": "重试失败：{{message}}",
-    "retryStarted": "部署已开始。",
-    "fixApplied": "修复已应用。",
-    "fixFailed": "修复失败：{{message}}",
-    "loadFailed": "无法加载诊断。",
-    "show": "显示详情",
-    "hide": "隐藏详情",
+    "title": "Why is this not running?",
+    "healthy": "Ready, nothing to explain.",
+    "notReadyFor": "Not ready for {{duration}}",
+    "notReadyYet": "Not ready",
+    "timeline": "Condition timeline",
+    "noCauses": "No known cause matches yet. Open the logs, then Re-check.",
+    "confidenceHigh": "Likely cause",
+    "confidenceMedium": "Possible cause",
+    "evidence": "Evidence",
+    "recheck": "Re-check",
+    "retryDeploy": "Retry deploy",
+    "retrying": "Retrying...",
+    "retryFailed": "Retry failed: {{message}}",
+    "retryStarted": "Deploy started.",
+    "fixApplied": "Fix applied.",
+    "fixFailed": "Fix failed: {{message}}",
+    "loadFailed": "Could not load the diagnosis.",
+    "show": "Show details",
+    "hide": "Hide details",
     "cause": {
       "DOCKER_UNREACHABLE": {
-        "title": "无法访问此服务器上的 Docker",
-        "hint": "Levelrail 无法与 Docker 通信，因此无法列出、启动或替换任何内容。请启动 Docker 后重新检查。"
+        "title": "Docker is not reachable on this server",
+        "hint": "Levelrail cannot talk to Docker, so nothing can be listed, started or replaced. Start Docker, then re-check."
       },
       "DISK_FULL": {
-        "title": "主机磁盘空间不足",
-        "hint": "磁盘保护正在拒绝新的拉取和构建，释放空间之前无法启动任何内容。"
+        "title": "The host is out of disk space",
+        "hint": "The disk guard is refusing new pulls and builds, so nothing can start until space is freed."
       },
       "NODE_OFFLINE": {
-        "title": "运行它的节点已离线",
-        "hint": "节点停止发送心跳，控制平面无法更改其上运行的任何内容。"
+        "title": "The node running this is offline",
+        "hint": "The node stopped sending heartbeats, so the control plane cannot change anything running on it."
       },
       "NODE_PENDING": {
-        "title": "节点尚未完成加入",
-        "hint": "节点已注册但还没有发送第一次心跳，或其 WireGuard 网格尚未正常。节点就绪后应用会自动启动。"
+        "title": "The node has not finished joining",
+        "hint": "The node was enrolled but has not sent its first heartbeat yet, or its WireGuard mesh is not healthy yet. The app starts on its own once the node is ready."
       },
       "PLACEMENT_IMPOSSIBLE": {
-        "title": "没有节点可以运行它",
-        "hint": "调度时未找到满足该资源约束的可用节点。"
+        "title": "No node can run this",
+        "hint": "Placement found no schedulable node that satisfies this resource's constraints."
       },
       "IMAGE_PULL_FAILED": {
-        "title": "无法拉取镜像",
-        "hint": "Docker 无法获取镜像：名称或标签错误、从未推送，或缺少镜像仓库凭据。"
+        "title": "The image could not be pulled",
+        "hint": "Docker could not fetch the image: the name or tag is wrong, it was never pushed, or registry credentials are missing."
       },
       "BUILD_OUT_OF_MEMORY": {
-        "title": "构建内存不足",
-        "hint": "构建因内存不足被终止。请调高 builds.memory_limit_mb、使用仅构建节点、增加 swap，或在其他地方构建。"
+        "title": "The build ran out of memory",
+        "hint": "The build was killed by the out of memory killer. Raise builds.memory_limit_mb, use a builds-only node, add swap, or build elsewhere."
       },
       "PORT_CONFLICT": {
-        "title": "端口已被占用",
-        "hint": "主机上的另一个容器或进程已占用该资源所需的端口。"
+        "title": "The port is already in use",
+        "hint": "Another container or process on the host already holds the port this resource needs."
       },
       "MISSING_SECRET": {
-        "title": "缺少必需的密钥或设置",
-        "hint": "工作负载需要的值未设置，因此会退出或无法启动。"
+        "title": "A required secret or setting is missing",
+        "hint": "The workload needs a value that is not set, so it exits or never starts."
       },
       "DEPENDENCY_NOT_READY": {
-        "title": "依赖项尚未就绪",
-        "hint": "该资源正在等待另一个尚未就绪的资源。如果原因是 DependencyTimeout，说明等待超过了 compose.depends_on_timeout：请检查依赖项的健康检查和日志，或调高该设置。"
+        "title": "A dependency is not ready",
+        "hint": "This resource waits on another resource that is not ready yet. If the reason is DependencyTimeout, the wait outlasted compose.depends_on_timeout: check the dependency's health check and logs, or raise the setting."
       },
       "CRASHLOOP": {
-        "title": "容器不断崩溃",
-        "hint": "容器反复启动、退出并重启，始终无法持续运行到就绪。"
+        "title": "The container keeps crashing",
+        "hint": "It starts, exits, and is restarted over and over, so it never stays up long enough to be ready."
       },
       "CONTAINER_EXITED": {
-        "title": "容器立即退出了",
-        "hint": "它在就绪之前自行停止，说明这是一个会结束的命令而不是服务。请检查镜像命令或入口点，或使用长期运行的命令。"
+        "title": "The container exited right away",
+        "hint": "It stopped by itself before it became ready, so it is a command that finishes, not a server. Check the image command or entrypoint, or use a long-running command."
       },
       "READINESS_FAILING": {
-        "title": "健康检查始终未通过",
-        "hint": "容器已启动，但就绪探测未及时成功：端口或路径错误，或启动缓慢。"
+        "title": "The health check never passes",
+        "hint": "The container started but its readiness probe did not succeed in time: wrong port or path, or a slow start."
       },
       "OPERATION_FAILED": {
-        "title": "上一次操作失败",
-        "hint": "协调器尝试创建、启动或替换该资源，但操作返回了错误。"
+        "title": "The last operation failed",
+        "hint": "The reconciler tried to create, start or replace this resource and the operation returned an error."
       },
       "NOT_RECONCILED_YET": {
-        "title": "尚未协调",
-        "hint": "该资源还没有记录任何状态。"
+        "title": "Not reconciled yet",
+        "hint": "No status has been recorded for this resource yet."
       }
     },
     "action": {
-      "freeSpace": "释放空间",
-      "openLogs": "打开日志",
-      "openNode": "打开节点",
-      "openNodes": "打开节点列表",
-      "checkRegistry": "检查镜像仓库凭据",
-      "openBuildSettings": "打开构建设置",
-      "editEnvironment": "编辑环境变量"
+      "freeSpace": "Free space",
+      "openLogs": "Open logs",
+      "openNode": "Open node",
+      "openNodes": "Open nodes",
+      "checkRegistry": "Check registry credentials",
+      "openBuildSettings": "Open build settings",
+      "editEnvironment": "Edit environment"
     }
   },
   "runtime": {
-    "engine": "引擎",
-    "support": "支持程度",
+    "engine": "Engine",
+    "support": "Support",
     "kind": {
       "docker": "Docker Engine",
       "podman": "Podman",
@@ -167,169 +165,170 @@
       "colima": "Colima",
       "orbstack": "OrbStack",
       "rancher-desktop": "Rancher Desktop",
-      "unknown": "未知引擎"
+      "unknown": "Unknown engine"
     },
     "level": {
-      "supported": "已支持",
-      "best-effort": "尽力支持",
-      "unverified": "未验证"
+      "supported": "Supported",
+      "best-effort": "Best effort",
+      "unverified": "Unverified"
     }
   },
   "diagnosis": {
-    "title": "为什么无法工作",
-    "crashloop": "此应用不断崩溃",
-    "deployFailed": "最近一次部署失败",
-    "noCause": "暂时没有匹配的已知原因。请查看日志行，然后重新检查。",
-    "openLogs": "打开日志",
-    "openDeployLogs": "查看构建日志",
-    "copy": "复制日志行",
-    "copied": "已复制",
-    "lastLine": "最后一行：",
-    "sectionLog": "失败日志",
-    "sectionTimeline": "状态时间线",
-    "sectionOthers": "其他可能的原因（{{count}}）",
-    "showing": "显示共 {{total}} 行中的最后 {{shown}} 行。",
-    "linesLabel": "失败容器的最后几行日志",
-    "noLines": "没有为此次失败捕获到日志行。",
-    "openFullLogs": "打开完整日志",
-    "crashSummary": "最近 {{minutes}} 分钟内重启 {{count}} 次。",
-    "sectionWarnings": "警告（{{count}}）"
+    "title": "Why this is not working",
+    "crashloop": "This app keeps crashing",
+    "deployFailed": "The latest deploy failed",
+    "noCause": "No known cause matches yet. Check the log lines, then Re-check.",
+    "openLogs": "Open logs",
+    "openDeployLogs": "View the build log",
+    "copy": "Copy lines",
+    "copied": "Copied",
+    "lastLine": "Last line:",
+    "sectionLog": "Failure log",
+    "sectionTimeline": "Condition timeline",
+    "sectionOthers": "Other possible causes ({{count}})",
+    "showing": "Showing the last {{shown}} of {{total}} lines.",
+    "linesLabel": "Last log lines of the failing container",
+    "noLines": "No log lines were captured for this failure.",
+    "openFullLogs": "Open full logs",
+    "crashSummary": "{{count}} restarts in the last {{minutes}} minutes.",
+    "sectionWarnings": "Warnings ({{count}})"
   },
   "fixShort": "Fix",
   "showDetails": "Show details",
   "hideDetails": "Hide details",
   "standing": {
-    "off": "自动已关闭",
-    "on": "自动已开启",
-    "applied": "已自动应用",
-    "refused": "自动应用被拒绝",
-    "stopped": "自动应用已停止",
-    "label": "自动应用：{{title}}"
+    "off": "Auto off",
+    "on": "Auto on",
+    "applied": "Auto applied",
+    "refused": "Auto refused",
+    "stopped": "Auto stopped",
+    "label": "Apply automatically: {{title}}"
   },
   "connect": {
-    "open": "连接数据库",
-    "database": "数据库",
-    "choose": "选择数据库",
-    "loading": "加载中...",
-    "none": "还没有可连接的托管数据库。请先创建一个。",
-    "adds": "将添加 {{envVar}}。",
-    "replacesValue": "将替换 {{envVar}}，当前值为 {{value}}。",
-    "replacesDatabase": "将替换 {{envVar}}，当前连接到 {{value}}。",
-    "replacesSecret": "将替换以 {{envVar}} 保存的密钥。",
-    "replacesHidden": "替换 {{envVar}}。当前值已隐藏，因此无法检测到期间对它的更改。",
-    "redeploy": "连接后重新部署",
-    "confirm": "连接",
-    "connecting": "连接中...",
-    "done": "数据库已连接。",
-    "freeSpace": "释放磁盘空间",
-    "packageRegistries": "打开软件包仓库",
-    "editCompose": "编辑 compose 文件"
+    "open": "Connect a database",
+    "database": "Database",
+    "choose": "Choose a database",
+    "loading": "Loading...",
+    "none": "No managed database to connect yet. Create one first.",
+    "adds": "Adds {{envVar}}.",
+    "replacesValue": "Replaces {{envVar}}, now set to {{value}}.",
+    "replacesDatabase": "Replaces {{envVar}}, now connected to {{value}}.",
+    "replacesSecret": "Replaces the secret stored as {{envVar}}.",
+    "replacesHidden": "Replaces {{envVar}}. Its current value is hidden, so a change made to it in the meantime is not detected.",
+    "redeploy": "Redeploy after connecting",
+    "confirm": "Connect",
+    "connecting": "Connecting...",
+    "done": "Database connected.",
+    "freeSpace": "Free up disk space",
+    "packageRegistries": "Open Package registries",
+    "editCompose": "Edit compose file"
   },
   "cta": {
     "channels": {
-      "message": "在添加通知渠道或邮件服务商之前，出现故障时无人会收到通知。",
-      "action": "添加通知渠道"
+      "message": "No one is told when something breaks until a channel or email provider exists.",
+      "action": "Add a notification channel"
     },
     "tokens": {
-      "message": "检查未使用、无所有者或永不过期的令牌，并吊销或替换。",
-      "action": "打开 API 令牌"
+      "message": "Review unused, ownerless or never-expiring tokens and revoke or replace them.",
+      "action": "Open API tokens"
     },
     "updates": {
-      "message": "查看新版本并在控制台中更新。",
-      "action": "打开更新页面"
+      "message": "Review the release and update from the dashboard.",
+      "action": "Open updates"
     },
     "port": {
-      "message": "此主机上该端口已被占用，通常是另一个 Web 服务器（nginx、Apache、旧的 Caddy）或残留进程。",
-      "action": "排查端口冲突"
+      "message": "Something else on this host already has this port bound, commonly another web server (nginx, Apache, a previous Caddy) or a leftover process.",
+      "action": "Diagnose the port conflict"
     },
     "registry": {
-      "message": "在此主机能通过 HTTPS 访问该镜像仓库之前，从它拉取或向它推送镜像的构建和部署都会失败。",
-      "action": "排查仓库连通性"
+      "message": "Builds and deploys that pull or push images against this registry will fail until this host can reach it over HTTPS.",
+      "action": "Diagnose registry reachability"
     },
     "agentAdvertise": {
-      "message": "远程代理通过此地址连接控制面。如果地址错误或无法访问，之后接入的每台服务器都会连接失败，并出现令人困惑的 TLS 错误。",
-      "action": "修正向代理公布的地址"
+      "message": "A remote agent dials this address to reach the control plane. If it is wrong or unreachable, every node enrolled after the mistake fails to connect with a confusing TLS error.",
+      "action": "Fix the agent advertise host"
     },
     "diskLatency": {
-      "message": "仅看剩余空间发现不了：磁盘可能空间充足，但写入很慢，导致部署和日志像是卡住了。",
-      "action": "排查磁盘写入缓慢"
+      "message": "Free disk space alone does not catch this: a disk can have plenty of room left and still write slowly enough to make deploys and log writes feel stuck.",
+      "action": "Diagnose slow disk writes"
     },
     "docker": {
-      "message": "控制面无法访问 Docker 守护进程。几乎总是此主机上套接字的权限问题，而不是 Docker 安装问题。",
-      "action": "修复 Docker 套接字访问权限"
+      "message": "The control plane can't reach the Docker daemon. This is almost always a socket permission problem on this host, not a Docker install issue.",
+      "action": "Fix Docker socket access"
     },
     "diskSpace": {
-      "message": "通常可以清理未使用的 Docker 镜像、已停止的容器和构建缓存来释放空间。",
-      "action": "清理 Docker 存储"
+      "message": "Unused Docker images, stopped containers, and build cache can often be cleaned up to reclaim space.",
+      "action": "Clean up Docker storage"
     },
     "dataDir": {
-      "message": "运行此进程的用户无法写入数据目录，通常是恢复或手动 chown 后权限或属主不匹配。",
-      "action": "修复数据目录权限"
+      "message": "The data directory isn't writable by the user running this process, usually a permissions or ownership mismatch after a restore or a manual chown.",
+      "action": "Fix data directory permissions"
     },
     "keyRotation": {
-      "message": "定期轮换可缩短泄露密钥的可用时间。",
-      "action": "如何轮换主密钥"
+      "message": "Rotating regularly limits how long a single exposed key stays useful.",
+      "action": "How to rotate the master key"
     },
     "secretBinding": {
-      "message": "部分密钥值早于插槽绑定功能。请在常规设置中绑定，或运行 rebind 命令。",
-      "action": "将密钥绑定到插槽"
+      "message": "Some secret values predate slot binding. Bind them from General settings, or run the rebind command.",
+      "action": "Binding secrets to their slot"
     },
     "gitConnections": {
-      "message": "有 Git 提供商需要重新连接。打开其设置页面并点击“重新连接”。",
-      "action": "打开 Git 集成"
+      "message": "A git provider needs to be reconnected. Open its settings page and press Reconnect.",
+      "action": "Open git integrations"
     },
     "staleSecrets": {
-      "message": "一个或多个密钥（应用级或共享）很久没有轮换了。每个应用以及每个项目、组织、环境都有自己的密钥卡片，可在其中设置新值。",
-      "action": "浏览项目和应用"
+      "message": "One or more secrets (per-app or shared) have not been rotated in a while. Each app and each project, organization or environment has its own Secrets card to set a fresh value.",
+      "action": "Browse projects and apps"
     },
     "runtimeBestEffort": {
-      "message": "此运行时在这里仅尽力支持。如果引擎不对，请将 APP_CONTAINER_RUNTIME_SOCKET 设为正确的套接字（Podman 需先启用 podman.socket），并在用于生产前核对绑定挂载的属主和 UID 映射。"
+      "message": "This runtime is best-effort here. If it is the wrong engine, set APP_CONTAINER_RUNTIME_SOCKET to the right socket (for Podman, enable podman.socket first), and verify bind-mount ownership and UID mapping before relying on it in production."
     },
     "runtimeSupported": {
-      "message": "受支持的环境是 Linux 上以 root 运行的 Docker Engine。"
+      "message": "Rootful Docker Engine on Linux is the supported setup."
     },
     "firewall": {
-      "open": "此主机的防火墙未按受支持的配置完全收紧。",
-      "undetermined": "无法确定此主机的防火墙状态。如果你使用其他防火墙（云安全组、firewalld），这是正常的。",
-      "action": "防火墙配置指南"
+      "open": "This host's firewall isn't fully locked down against the supported setup.",
+      "undetermined": "The firewall status of this host could not be determined. If you rely on a different firewall (cloud security groups, firewalld), this is expected.",
+      "action": "Firewall setup guide"
     }
   },
   "checkStatus": {
-    "ok": "正常",
-    "warn": "警告",
-    "fail": "失败",
-    "unknown": "未检查"
+    "ok": "OK",
+    "warn": "Warning",
+    "fail": "Failed",
+    "unknown": "Not checked"
   },
   "actions": {
-    "redeploy": "重新部署",
-    "redeployStarted": "已开始重新部署。",
-    "addLogin": "添加镜像仓库登录",
-    "loginSet": "已为此应用设置镜像仓库登录 {{name}}。",
-    "loginReplaces": "这将替换此应用的登录 {{current}}。",
-    "loginChanged": "登录 {{name}} 已保存但未设置：应用的登录在此期间已更改。",
-    "loginNotSet": "登录 {{name}} 已保存，但未能为此应用设置：{{error}}",
-    "poolerButton": "启用连接池",
-    "poolerTitle": "为 {{database}} 启用连接池？",
-    "poolerBody": "多个客户端将共享少量服务器连接。之后请重新部署应用。",
-    "poolerConfirm": "启用",
-    "poolerOn": "已为 {{database}} 启用连接池。",
-    "poolerAlready": "{{database}} 的连接池已启用。",
-    "cancel": "取消",
-    "generateKey": "生成 {{name}} 并保存为密钥",
-    "keySaved": "{{name}} 已保存为密钥。请妥善保留：以后更改会使会话和加密数据失效。",
-    "keyExists": "{{name}} 已设置，因此未被替换。",
-    "addVolume": "在 {{path}} 添加存储卷"
+    "redeploy": "Redeploy",
+    "redeployStarted": "Redeploy started.",
+    "addLogin": "Add registry login",
+    "loginSet": "Registry login {{name}} set on this app.",
+    "loginReplaces": "This replaces the login {{current}} on this app.",
+    "loginChanged": "Login {{name}} was saved but not set: the app's login changed in the meantime.",
+    "loginNotSet": "Login {{name}} was saved but not set on this app: {{error}}",
+    "poolerButton": "Turn on pooler",
+    "poolerTitle": "Turn on the pooler for {{database}}?",
+    "poolerBody": "Many clients will share a few server connections. Redeploy the app afterwards.",
+    "poolerConfirm": "Turn on",
+    "poolerOn": "Pooler turned on for {{database}}.",
+    "poolerAlready": "The pooler is already on for {{database}}.",
+    "cancel": "Cancel",
+    "generateKey": "Generate {{name}} and save as secret",
+    "keySaved": "{{name}} saved as a secret. Keep it: changing it later invalidates sessions and encrypted data.",
+    "keyExists": "{{name}} is already set, so it was not replaced.",
+    "addVolume": "Add a volume at {{path}}"
   },
   "causeUi": {
-    "high": "高置信度",
-    "possible": "可能原因",
-    "applied": "修复已应用。",
-    "hide": "隐藏预览",
-    "preview": "预览修复",
-    "valueFor": "{{field}} 的值",
-    "value": "值",
-    "redeploy": "应用后重新部署",
-    "applying": "正在应用...",
-    "apply": "应用修复"
-  }
+    "high": "High confidence",
+    "possible": "Possible cause",
+    "applied": "Fix applied.",
+    "hide": "Hide preview",
+    "preview": "Preview fix",
+    "valueFor": "Value for {{field}}",
+    "value": "Value",
+    "redeploy": "Redeploy after applying",
+    "applying": "Applying...",
+    "apply": "Apply fix"
+  },
+  "blockers_other": "{{count}} blockers, {{dependent}} depend on them"
 }

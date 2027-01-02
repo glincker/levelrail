@@ -1,13 +1,13 @@
 {
-  "title": "Contrôle de déploiement externe",
-  "help": "Interrogez votre propre vérification avant chaque mise en production. La requête est signée avec HMAC-SHA256. Les rollbacks ne sont jamais retenus.",
-  "url": "URL du contrôle",
-  "timeout": "Délai d'expiration (secondes)",
-  "onTimeout": "Si le contrôle ne répond pas",
-  "fail": "Bloquer le déploiement",
-  "pass": "Le laisser passer",
-  "save": "Enregistrer",
-  "remove": "Retirer",
-  "secret": "Secret de signature, affiché maintenant uniquement :",
-  "runs": "Réponses récentes"
+  "title": "External deploy gate",
+  "help": "Ask your own check before every deploy goes live. The request is signed with HMAC-SHA256. Rollbacks are never held.",
+  "url": "Gate URL",
+  "timeout": "Timeout (seconds)",
+  "onTimeout": "If the gate does not answer",
+  "fail": "Block the deploy",
+  "pass": "Let it through",
+  "save": "Save",
+  "remove": "Remove",
+  "secret": "Signing secret, shown only now:",
+  "runs": "Recent answers"
 }

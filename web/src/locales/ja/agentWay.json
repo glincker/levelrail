@@ -1,27 +1,27 @@
 {
-  "choose": "コーディングエージェントの接続方法を選んでください",
+  "choose": "How should your coding agent connect?",
   "cli": {
     "title": "CLI",
-    "badge": "推奨",
-    "tradeoff": "すべてのコマンドを利用でき、サーバーのメモリを増やしません。制限付きまたは読み取り専用のトークンで使えます。"
+    "badge": "Recommended",
+    "tradeoff": "Reaches every command and adds no server memory. Works with a limited or read-only token."
   },
   "mcp": {
     "title": "MCP",
-    "badge": "任意",
-    "tradeoff": "確認プロンプト付きの型付きツールです。",
-    "client": "MCP クライアント",
-    "localTitle": "ローカル MCP",
-    "localBody": "{{binary}} はお使いのコンピューターで動作し、サーバーのメモリを増やしません。有効化は不要です。トークンは APP_API_TOKEN に設定してください。",
-    "localLabel": "ローカル MCP 設定",
-    "install": "{{client}} に追加",
-    "installNote": "ローカルバイナリのインストールが必要です。リンクにトークンは含まれません。"
+    "badge": "Optional",
+    "tradeoff": "Typed tools with confirmation prompts.",
+    "client": "MCP client",
+    "localTitle": "Local MCP",
+    "localBody": "{{binary}} runs on your computer and adds no server memory. Nothing to enable. Set the token in APP_API_TOKEN.",
+    "localLabel": "Local MCP config",
+    "install": "Add to {{client}}",
+    "installNote": "Needs the local binary installed. No token is in the link."
   },
   "steps": {
-    "login": "ご自身でサインインします。このトークンはあなたの権限を持つため、エージェントには下で専用のトークンを渡してください。",
-    "loginLabel": "サインインコマンド",
-    "agent": "エージェントは読み取り専用トークンを要求します。ダッシュボードで人が承認します。",
-    "agentLabel": "エージェントのサインインコマンド",
-    "skills": "コマンドを理解できるようにエージェントスキルをインストールします。",
-    "skillsLabel": "スキルのインストールコマンド"
+    "login": "Sign yourself in. This token has your own access, so give the agent its own token below.",
+    "loginLabel": "Sign in command",
+    "agent": "The agent asks for a read-only token. A person approves it in the dashboard.",
+    "agentLabel": "Agent sign in command",
+    "skills": "Install the agent skills so it knows the commands.",
+    "skillsLabel": "Install skills command"
   }
 }

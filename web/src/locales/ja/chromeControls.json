@@ -1,22 +1,22 @@
 {
   "connection": {
-    "title": "コントロールプレーンに接続できません。再試行しています...",
-    "checking": "接続を確認しています。",
-    "attempts": "これまでの再接続回数: {{attempt}}。復旧するまでライブ更新は一時停止します。",
-    "retry": "今すぐ再試行",
-    "dismiss": "いったん閉じる"
+    "title": "Can't reach the control plane. Retrying...",
+    "checking": "Checking the connection now.",
+    "attempts": "Reconnect attempts so far: {{attempt}}. Live updates are paused until it is back.",
+    "retry": "Retry now",
+    "dismiss": "Dismiss for now"
   },
   "tags": {
-    "button": "タグ",
-    "clear": "フィルターを解除"
+    "button": "Tags",
+    "clear": "Clear filter"
   },
   "grafana": {
-    "view": "Grafana で表示"
+    "view": "View in Grafana"
   },
   "projectsTree": {
-    "expandProjects": "プロジェクトを展開",
-    "collapseProjects": "プロジェクトを折りたたむ",
-    "expandNamed": "{{name}} を展開",
-    "collapseNamed": "{{name}} を折りたたむ"
+    "expandProjects": "Expand projects",
+    "collapseProjects": "Collapse projects",
+    "expandNamed": "Expand {{name}}",
+    "collapseNamed": "Collapse {{name}}"
   }
 }

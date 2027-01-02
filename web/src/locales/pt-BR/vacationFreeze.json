@@ -1,15 +1,15 @@
 {
-  "title": "Congelamento de férias",
-  "description": "Um interruptor que segura deploys automáticos, jobs agendados e a reexecução de deploys retidos por um número de dias, e depois se desativa sozinho.",
-  "switchLabel": "Pausar deploys e jobs agendados",
-  "days": "Dias",
-  "reason": "Motivo (opcional)",
-  "reasonPlaceholder": "Fora até segunda-feira",
-  "daysInvalid": "Informe um número inteiro de dias.",
-  "on": "O congelamento de férias está ativo.",
-  "off": "Congelamento de férias encerrado.",
-  "rootOnly": "Somente administradores da instância podem alterar o congelamento de férias.",
-  "active_one": "Congelamento de férias ativo até {{until}} (resta 1 dia)",
-  "active_other": "Congelamento de férias ativo até {{until}} (restam {{count}} dias)",
-  "details": "Detalhes"
+  "title": "Vacation freeze",
+  "description": "One switch that holds automatic deploys, scheduled jobs and held-deploy replay for a number of days, then lifts itself.",
+  "switchLabel": "Pause deploys and scheduled jobs",
+  "days": "Days",
+  "reason": "Reason (optional)",
+  "reasonPlaceholder": "Away until Monday",
+  "daysInvalid": "Enter a whole number of days.",
+  "on": "Vacation freeze is on.",
+  "off": "Vacation freeze lifted.",
+  "rootOnly": "Only instance admins can change the vacation freeze.",
+  "details": "Details",
+  "active_one": "Vacation freeze on until {{until}} (1 day left)",
+  "active_other": "Vacation freeze on until {{until}} ({{count}} days left)"
 }

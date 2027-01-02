@@ -1,70 +1,70 @@
 {
   "internalCa": {
-    "title": "Внутренний ЦС",
-    "download": "Скачать {{file}}",
-    "loading": "Загрузка внутреннего ЦС",
-    "none": "Внутреннего ЦС пока нет. Он создаётся, когда первое внутреннее имя отдаётся по HTTPS.",
-    "expires": "Подписывает HTTPS для внутренних имён. Действует до {{date}}.",
-    "fingerprint": "Отпечаток SHA-256",
+    "title": "Internal CA",
+    "download": "Download {{file}}",
+    "loading": "Loading the internal CA",
+    "none": "No internal CA yet. It is created when the first internal name is served over HTTPS.",
+    "expires": "Signs HTTPS for internal names. Valid until {{date}}.",
+    "fingerprint": "SHA-256 fingerprint",
     "os": {
       "macos": "macOS",
-      "debian": "Debian или Ubuntu",
-      "fedora": "Fedora или RHEL",
-      "windows": "Windows (от имени администратора)"
+      "debian": "Debian or Ubuntu",
+      "fedora": "Fedora or RHEL",
+      "windows": "Windows (as administrator)"
     },
-    "firefox": "Firefox использует своё хранилище: импортируйте файл в разделе Настройки, Сертификаты, Просмотр сертификатов, Центры сертификации.",
+    "firefox": "Firefox keeps its own store: import the file under Settings, Certificates, View Certificates, Authorities.",
     "device": {
-      "open": "Доверять на устройстве",
-      "title": "Доверять этому сертификату",
-      "subtitle": "Выберите устройство. Его браузеры перестанут предупреждать о ваших внутренних именах.",
-      "pick": "Устройство",
+      "open": "Trust on a device",
+      "title": "Trust this certificate",
+      "subtitle": "Pick the device. Browsers on it stop warning about your internal names.",
+      "pick": "Device",
       "iphone": "iPhone, iPad",
       "android": "Android",
       "windows": "Windows",
       "mac": "Mac",
       "linux": "Linux",
-      "compare": "Перед установкой сравните этот отпечаток с тем, что показывает устройство.",
-      "warning": "Делайте это только на своих устройствах. Тот, кто управляет этим сервером, сможет подписать сертификат для любого сайта, который открывает устройство.",
-      "qrLabel": "QR-код, открывающий загрузку сертификата",
-      "qrLoading": "Загрузка QR-кода",
-      "scan": "Отсканируйте камерой или откройте адрес на устройстве. Вход не нужен.",
-      "address": "Адрес для устройства",
-      "expires": "Ссылка действует до {{time}}.",
-      "newLink": "Новая ссылка",
-      "localOnly": "Страница открыта по локальному адресу, телефон до неё не достучится. Откройте панель по сетевому адресу или домену либо отправьте скачанный файл на устройство.",
-      "plainHttp": "Этот адрес использует незашифрованный HTTP, и кто-то в сети может подменить сертификат. Откройте панель по HTTPS или сравните отпечаток, прежде чем доверять.",
-      "linkFailed": "Не удалось создать ссылку для телефона",
-      "retry": "Повторить",
+      "compare": "Compare this fingerprint with the one the device shows before you trust it.",
+      "warning": "Only do this on devices you own. Whoever controls this server can then sign a certificate for any site the device visits.",
+      "qrLabel": "QR code that opens the certificate download",
+      "qrLoading": "Loading the QR code",
+      "scan": "Scan with the camera, or open the address on the device. No sign-in needed.",
+      "address": "Address for the device",
+      "expires": "This link works until {{time}}.",
+      "newLink": "New link",
+      "localOnly": "This page is open on a local address, so a phone cannot reach it. Open the dashboard by its network address or domain, or send the downloaded file to the device.",
+      "plainHttp": "This address is plain HTTP, so someone on the network could swap the certificate. Open the dashboard over HTTPS, or compare the fingerprint before you trust it.",
+      "linkFailed": "Could not make a phone link",
+      "retry": "Try again",
       "steps": {
         "iphone": {
-          "1": "Отсканируйте код и нажмите «Разрешить», чтобы загрузить профиль.",
-          "2": "Откройте «Настройки», «Основные», «VPN и управление устройством» и нажмите профиль. Пока не устанавливайте его.",
-          "3": "Нажмите «Подробнее», затем сертификат. Сравните его SHA-256 со значением ниже и устанавливайте, только если они совпадают.",
-          "4": "Откройте «Настройки», «Основные», «Об этом устройстве», «Доверие сертификатам».",
-          "5": "Включите полное доверие для сертификата."
+          "1": "Scan the code and tap Allow to download the profile.",
+          "2": "Open Settings, General, VPN & Device Management and tap the profile. Do not install it yet.",
+          "3": "Tap More Details, then the certificate. Compare its SHA-256 with the one below and install only if they match.",
+          "4": "Open Settings, General, About, Certificate Trust Settings.",
+          "5": "Turn on full trust for the certificate."
         },
         "android": {
-          "1": "Отсканируйте код и скачайте файл.",
-          "2": "Откройте «Настройки» и найдите «Сертификат ЦС».",
-          "3": "Выберите «Всё равно установить» и укажите файл. Браузеры его используют, некоторые приложения нет."
+          "1": "Scan the code and download the file.",
+          "2": "Open Settings and search for CA certificate.",
+          "3": "Choose Install anyway and pick the downloaded file. Browsers use it, some apps do not."
         },
         "windows": {
-          "1": "Скачайте файл и дважды щёлкните по нему.",
-          "2": "Выберите «Установить сертификат», затем «Локальный компьютер».",
-          "3": "Поместите его в «Доверенные корневые центры сертификации» и перезапустите браузер."
+          "1": "Download the file and double-click it.",
+          "2": "Choose Install Certificate, then Local Machine.",
+          "3": "Place it in Trusted Root Certification Authorities, then restart the browser."
         },
         "mac": {
-          "1": "Скачайте профиль и дважды щёлкните по нему.",
-          "2": "Откройте «Системные настройки», «Основные», «Управление устройствами» и установите его.",
-          "3": "Перезапустите браузер."
+          "1": "Download the profile and double-click it.",
+          "2": "Open System Settings, General, Device Management and install it.",
+          "3": "Restart the browser."
         },
         "linux": {
-          "1": "Выполните команды для вашей системы в папке со скачанным файлом и перезапустите браузер."
+          "1": "Run the commands for your system in the folder with the downloaded file, then restart the browser."
         }
       },
-      "cliTrust": "Или используйте CLI на этом компьютере. Он покажет каждое изменение и сначала спросит.",
-      "cliLink": "Или выведите ссылку через CLI",
-      "manual": "Команды без CLI"
+      "cliTrust": "Or use the CLI on that computer. It shows each change and asks first.",
+      "cliLink": "Or print the link with the CLI",
+      "manual": "Commands without the CLI"
     }
   }
 }

@@ -1,13 +1,13 @@
 {
-  "title": "Transfert mensuel",
-  "used": "{{used}} Go utilisés sur cette période",
-  "forecast": "Prévision de {{forecast}} Go au {{date}}",
-  "allowance": "Quota (Go)",
-  "billingDay": "Jour de facturation",
-  "countBoth": "Compter aussi l’entrant",
-  "save": "Enregistrer",
-  "saved": "Quota enregistré",
-  "allowanceRule": "Saisissez un nombre entier de 0 à 1000000. 0 supprime le quota.",
-  "billingDayRule": "Saisissez un jour entier de 1 à 28.",
-  "failed": "Impossible d’enregistrer le quota"
+  "title": "Monthly transfer",
+  "used": "{{used}} GB used this period",
+  "forecast": "Forecast {{forecast}} GB by {{date}}",
+  "allowance": "Allowance (GB)",
+  "billingDay": "Billing day",
+  "countBoth": "Count incoming too",
+  "save": "Save",
+  "saved": "Saved the allowance",
+  "allowanceRule": "Enter a whole number from 0 to 1000000. 0 removes the allowance.",
+  "billingDayRule": "Enter a whole day from 1 to 28.",
+  "failed": "Could not save the allowance"
 }

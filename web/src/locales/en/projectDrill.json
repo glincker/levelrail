@@ -49,8 +49,6 @@
     "cancelled": "cancelled",
     "interrupted": "interrupted by a restart"
   },
-  "hours_one": "{{count}} hour",
-  "hours_other": "{{count}} hours",
   "sentence": {
     "running": "Drill running: {{done}} of {{total}} done.",
     "back": "{{back}} of {{total}} came back in {{time}}, measured one after another.",
@@ -105,5 +103,7 @@
   "fix": {
     "healthCheck": "Add a health check to {{name}}",
     "backup": "Set up a backup for {{name}}"
-  }
+  },
+  "hours_one": "{{count}} hour",
+  "hours_other": "{{count}} hours"
 }

@@ -1,13 +1,13 @@
 {
   "title": "GPU",
   "metric": {
-    "host_gpu_util_percent": "使用率 (%)",
-    "host_gpu_vram_percent": "メモリ使用率 (%)",
-    "host_gpu_temp_celsius": "温度 (°C)"
+    "host_gpu_util_percent": "Utilisation (%)",
+    "host_gpu_vram_percent": "Memory used (%)",
+    "host_gpu_temp_celsius": "Temperature (°C)"
   },
   "warn": {
-    "host_gpu_vram_percent": "GPU メモリが {{threshold}}% 以上です。モデルを読み込めない可能性があります",
-    "host_gpu_temp_celsius": "{{threshold}} °C 以上です。冷却を確認してください"
+    "host_gpu_vram_percent": "GPU memory at or above {{threshold}}%, models may fail to load",
+    "host_gpu_temp_celsius": "At or above {{threshold}} °C, check cooling"
   },
-  "holds": "{{name}} が {{mib}} MiB を使用中"
+  "holds": "{{name}} holds {{mib}} MiB"
 }

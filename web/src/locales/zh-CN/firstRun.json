@@ -1,7 +1,7 @@
 {
   "more": {
-    "show": "更多",
-    "hide": "收起",
-    "label": "关于入门的更多内容"
+    "show": "More",
+    "hide": "Less",
+    "label": "More about getting started"
   }
 }

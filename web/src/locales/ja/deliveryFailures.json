@@ -1,7 +1,7 @@
 {
-  "title": "デプロイが失敗する理由",
-  "total": "この期間の失敗したデプロイは {{count}} 件です。",
-  "truncated": "最新の失敗のみを集計しています。",
-  "other": "その他",
-  "loadError": "失敗の理由を読み込めませんでした。"
+  "title": "Why deploys fail",
+  "total": "{{count}} failed deploys in this window.",
+  "truncated": "Only the newest failures are counted.",
+  "other": "Other",
+  "loadError": "Failure reasons could not be loaded."
 }

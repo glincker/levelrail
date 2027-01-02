@@ -1,5 +1,5 @@
 {
-  "try": "Essayer dans un bac à sable",
-  "title": "Essayer l'image dans un bac à sable",
-  "note": "Seul le nom de l'image est envoyé à InstaBox, sans variables d'environnement, secrets ni volumes. Si la machine n'a pas Docker, modifiez la commande."
+  "try": "Try in a sandbox",
+  "title": "Try the image in a sandbox",
+  "note": "Only the image name is sent to InstaBox, no environment variables, secrets or volumes. If the box has no Docker, edit the command."
 }

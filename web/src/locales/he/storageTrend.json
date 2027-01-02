@@ -1,0 +1,50 @@
+{
+  "title": "Disk use over time",
+  "range": {
+    "label": "Range",
+    "days": "{{count}}d"
+  },
+  "chart": {
+    "label": "Used disk space over the last {{days}} days. Use the arrow keys to read each day."
+  },
+  "tooltip": {
+    "used": "Used",
+    "free": "Free",
+    "images": "Images",
+    "containers": "Containers",
+    "volumes": "Volumes",
+    "buildCache": "Build cache"
+  },
+  "forecast": {
+    "needsDays": "The fill date appears after {{count}} days of data.",
+    "flat": "Usage is flat or shrinking, so there is no fill date.",
+    "legend": "Projected",
+    "record_one": "{{within}} of {{count}} past {{days}}-day forecast held.",
+    "record_two": "{{within}} of {{count}} past {{days}}-day forecasts held.",
+    "record_other": "{{within}} of {{count}} past {{days}}-day forecasts held.",
+    "range_one": "Full in {{soonest}} to {{count}} day at the current rate",
+    "range_two": "Full in {{soonest}} to {{count}} days at the current rate",
+    "range_other": "Full in {{soonest}} to {{count}} days at the current rate",
+    "atLeast_one": "Full in {{count}} day or later at the current rate",
+    "atLeast_two": "Full in {{count}} days or later at the current rate",
+    "atLeast_other": "Full in {{count}} days or later at the current rate",
+    "full_one": "Full in about {{count}} day at the current rate",
+    "full_two": "Full in about {{count}} days at the current rate",
+    "full_other": "Full in about {{count}} days at the current rate"
+  },
+  "legend": {
+    "used": "Used"
+  },
+  "grew": {
+    "line": "Grew most: {{category}}, up {{amount}} since {{date}}.",
+    "cleanup": "Review cleanup",
+    "volumes": "Volumes hold app data, so check what your apps write."
+  },
+  "states": {
+    "loading": "Loading disk history",
+    "collecting": "Collecting data, the first trend appears after two days.",
+    "unavailable": "Disk history is not stored on this server, so there is no trend to show.",
+    "error": "Disk history could not be loaded.",
+    "retry": "Try again"
+  }
+}

@@ -1,291 +1,291 @@
 {
   "saveStatus": {
-    "saving": "正在保存",
-    "saved": "已保存",
-    "error": "无法保存"
+    "saving": "Saving",
+    "saved": "Saved",
+    "error": "Could not save"
   },
   "breadcrumb": {
-    "label": "面包屑导航"
+    "label": "Breadcrumb"
   },
   "pagination": {
-    "label": "分页",
-    "status": "第 {{page}} 页,共 {{count}} 页",
-    "previous": "上一页",
-    "next": "下一页"
+    "label": "Pagination",
+    "status": "Page {{page}} of {{count}}",
+    "previous": "Previous page",
+    "next": "Next page"
   },
   "stepper": {
-    "decrease": "减少",
-    "increase": "增加"
+    "decrease": "Decrease",
+    "increase": "Increase"
   },
   "chip": {
-    "remove": "移除 {{label}}"
+    "remove": "Remove {{label}}"
   },
   "timeRangeControls": {
-    "label": "时间范围",
-    "refresh": "刷新"
+    "label": "Time range",
+    "refresh": "Refresh"
   },
   "logToolbar": {
     "strip": {
-      "label": "这些行中的错误和警告",
-      "bar": "第 {{from}} 至 {{to}} 行：错误 {{errors}}，警告 {{warnings}}。跳转到该处。",
-      "errors": "错误 {{n}}",
-      "warnings": "警告 {{n}}"
+      "label": "Errors and warnings in these lines",
+      "bar": "Lines {{from}} to {{to}}: errors {{errors}}, warnings {{warnings}}. Jump there.",
+      "errors": "Errors {{n}}",
+      "warnings": "Warnings {{n}}"
     },
-    "level": "日志级别",
+    "level": "Log level",
     "levels": {
-      "all": "全部",
-      "errors": "错误",
-      "warnings": "警告",
-      "info": "信息",
-      "debug": "调试"
+      "all": "All",
+      "errors": "Errors",
+      "warnings": "Warnings",
+      "info": "Info",
+      "debug": "Debug"
     },
-    "filterPlaceholder": "筛选行，-词 可隐藏",
-    "filterLabel": "筛选日志行",
-    "jumpToError": "跳到第一个错误",
-    "copy": "复制",
-    "copied": "已复制",
-    "copiedAnnounce": "已复制到剪贴板",
-    "download": "下载",
-    "shownOf": "{{shown}} / {{total}} 行",
-    "wrap": "自动换行",
-    "copySelection": "复制所选内容",
-    "copyAll": "复制全部可见内容",
-    "noErrors": "这些行中没有错误",
-    "errorPosition": "第 {{position}} 个，共 {{total}} 个"
+    "filterPlaceholder": "Filter lines, -word hides",
+    "filterLabel": "Filter log lines",
+    "jumpToError": "Jump to first error",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copiedAnnounce": "Copied to clipboard",
+    "download": "Download",
+    "shownOf": "{{shown}} of {{total}} lines",
+    "wrap": "Wrap lines",
+    "copySelection": "Copy selection",
+    "copyAll": "Copy all visible",
+    "noErrors": "No errors in these lines",
+    "errorPosition": "{{position}} of {{total}}"
   },
   "filterChips": {
-    "group": "当前筛选条件",
-    "clearAll": "清除所有筛选条件",
-    "showing": "显示 {{shown}} / {{total}}",
-    "emptyTitle": "没有符合这些筛选条件的内容",
-    "emptyBody_other": "全部 {{count}} 项仍然存在。请移除某个筛选条件或全部清除。",
-    "status": "状态:{{value}}",
-    "search": "搜索:{{value}}",
-    "tag": "标签:{{value}}",
-    "environment": "环境:{{value}}",
-    "engine": "引擎:{{value}}",
-    "labels": "标签:{{value}}"
+    "group": "Active filters",
+    "clearAll": "Clear all filters",
+    "showing": "Showing {{shown}} of {{total}}",
+    "emptyTitle": "Nothing matches these filters",
+    "status": "Status: {{value}}",
+    "search": "Search: {{value}}",
+    "tag": "Tag: {{value}}",
+    "environment": "Environment: {{value}}",
+    "engine": "Engine: {{value}}",
+    "labels": "Labels: {{value}}",
+    "emptyBody_other": "All {{count}} items are still here. Remove a filter or clear them all."
   },
   "listKeys": {
-    "title": "键盘快捷键",
-    "down": "下一行",
-    "up": "上一行",
-    "select": "选择行",
-    "open": "打开行",
-    "filter": "聚焦到筛选框",
-    "hint": "显示或隐藏此面板",
-    "close": "隐藏键盘快捷键"
+    "title": "Keyboard shortcuts",
+    "down": "next row",
+    "up": "previous row",
+    "select": "select row",
+    "open": "open row",
+    "filter": "focus the filter",
+    "hint": "show or hide this",
+    "close": "Hide keyboard shortcuts"
   },
   "guidedEmpty": {
-    "viaCli": "或通过 CLI 完成",
-    "cliLabel": "CLI 命令"
+    "viaCli": "Or do it from the CLI",
+    "cliLabel": "CLI command"
   },
   "savedViews": {
-    "button": "视图",
-    "label": "已保存的视图",
-    "empty": "尚无已保存的视图。",
-    "apply": "应用视图 {{name}}",
-    "delete": "删除视图 {{name}}",
-    "deleted": "视图已删除",
-    "saved": "已保存视图 {{name}}",
-    "namePlaceholder": "将当前筛选条件另存为",
-    "shareTeam": "与我的团队共享",
-    "teamBadge": "团队",
-    "save": "保存视图"
+    "button": "Views",
+    "label": "Saved views",
+    "empty": "No saved views yet.",
+    "apply": "Apply view {{name}}",
+    "delete": "Delete view {{name}}",
+    "deleted": "View deleted",
+    "saved": "Saved view {{name}}",
+    "namePlaceholder": "Save current filters as",
+    "shareTeam": "Share with my team",
+    "teamBadge": "Team",
+    "save": "Save view"
   },
   "sidebarPrimary": "Primary",
-  "pasteField": "粘贴",
+  "pasteField": "Paste",
   "effects": {
-    "label": "视觉效果：{{name}}",
-    "menu": "视觉效果",
+    "label": "Visual effects: {{name}}",
+    "menu": "Visual effects",
     "full": {
-      "name": "完整",
-      "hint": "缓慢光影和流畅切换"
+      "name": "Full",
+      "hint": "Slow light and smooth steps"
     },
     "calm": {
-      "name": "平静",
-      "hint": "静态图片和短暂淡入"
+      "name": "Calm",
+      "hint": "Still pictures, short fades"
     },
     "simple": {
-      "name": "简洁",
-      "hint": "纯色页面，无效果"
+      "name": "Simple",
+      "hint": "Plain page, no effects"
     }
   },
   "appTerminal": {
-    "copyOutput": "复制输出",
-    "copied": "已复制",
-    "expand": "放大",
-    "shrink": "缩小",
-    "download": "下载输出",
-    "title": "交互式终端",
-    "description": "进入此应用运行中容器的真实 shell，带 PTY，方向键和 Ctrl-C 可用，终端尺寸随此面板调整。关闭页面即结束服务器上的 shell。",
-    "disabled": "此应用已禁用 shell/exec 访问。请先在上方的“Shell/exec 访问”卡片中重新启用，再启动会话。",
-    "idle": "未连接",
-    "connecting": "正在连接",
-    "open": "已连接",
-    "closed": "已断开",
-    "disconnect": "断开连接",
-    "start": "启动会话",
-    "reconnect": "重新连接",
-    "idleHint": "启动会话即可在此容器中打开 shell。shell 可以读取此应用的密钥，因此需要 root 权限。",
-    "region": "{{name}} 的交互式终端",
-    "failed": "终端连接失败。",
-    "ended": "会话已结束。"
+    "copyOutput": "Copy output",
+    "copied": "Copied",
+    "expand": "Expand",
+    "shrink": "Shrink",
+    "download": "Download output",
+    "title": "Interactive terminal",
+    "description": "A real shell inside this app's running container, with a PTY, working arrow keys and Ctrl-C, and a terminal that resizes with this panel. Closing this page ends the shell on the node.",
+    "disabled": "Shell/exec access is disabled for this app. Use the \"Shell/exec access\" card above to turn it back on before starting a session.",
+    "idle": "Not connected",
+    "connecting": "Connecting",
+    "open": "Connected",
+    "closed": "Disconnected",
+    "disconnect": "Disconnect",
+    "start": "Start session",
+    "reconnect": "Reconnect",
+    "idleHint": "Start a session to open a shell in this container. A shell can read this app's secrets, so it needs the root ability.",
+    "region": "Interactive terminal for {{name}}",
+    "failed": "The terminal connection failed.",
+    "ended": "Session ended."
   },
   "execAccess": {
-    "title": "Shell/exec 访问",
-    "enabled": "已启用",
-    "label": "Shell/exec 访问已启用",
-    "help": "下方的单次命令执行器和交互式终端是否允许访问该应用的容器。关闭后两者都会被阻止，即使令牌或会话原本拥有完全访问权限，适合锁定生产应用。重新启用需要单独的明确操作。",
-    "on": "已启用 Shell/exec 访问。",
-    "off": "已禁用 Shell/exec 访问。",
-    "failed": "无法更新 exec 访问设置。"
+    "title": "Shell/exec access",
+    "enabled": "Enabled",
+    "label": "Shell/exec access enabled",
+    "help": "Whether the one-off command runner and the interactive terminal below are allowed to reach this app's container at all. Turning this off blocks both even for a token or session that otherwise has full access, useful for locking down a production app. Re-enabling it is an explicit, separate step.",
+    "on": "Shell/exec access enabled.",
+    "off": "Shell/exec access disabled.",
+    "failed": "Could not update exec access."
   },
   "labelsEditor": {
-    "title": "自定义标签",
-    "reservedTip": "以 {{prefix}} 开头的键为平台保留。",
-    "empty": "未设置自定义标签。",
-    "keyPlaceholder": "键",
-    "valuePlaceholder": "值",
-    "keyLabel": "标签键",
-    "valueLabel": "标签值",
-    "remove": "删除标签",
-    "add": "添加标签",
-    "save": "保存标签",
-    "saving": "保存中...",
-    "saved": "标签已保存。",
-    "keyRequired": "键为必填项",
-    "keyDuplicate": "键重复",
-    "keyReserved": "为平台保留（{{prefix}}*）"
+    "title": "Custom labels",
+    "reservedTip": "Keys starting with {{prefix}} are reserved for the platform.",
+    "empty": "No custom labels set.",
+    "keyPlaceholder": "key",
+    "valuePlaceholder": "value",
+    "keyLabel": "Label key",
+    "valueLabel": "Label value",
+    "remove": "Remove label",
+    "add": "Add label",
+    "save": "Save labels",
+    "saving": "Saving...",
+    "saved": "Labels saved.",
+    "keyRequired": "Key is required",
+    "keyDuplicate": "Duplicate key",
+    "keyReserved": "Reserved for the platform ({{prefix}}*)"
   },
   "replicaPicker": {
-    "label": "副本",
-    "option": "副本 {{n}}",
-    "optionOn": "副本 {{n}}（{{node}}）",
-    "hint": "下方的终端和命令在此副本中运行。",
-    "shell": "终端",
-    "shellFor": "进入 {{container}} 的终端"
+    "label": "Replica",
+    "option": "Replica {{n}}",
+    "optionOn": "Replica {{n}} on {{node}}",
+    "hint": "The shell and command below run in this replica.",
+    "shell": "Shell",
+    "shellFor": "Shell into {{container}}"
   },
   "execPanel": {
-    "title": "运行一次性命令",
-    "summary": "在此应用当前运行的容器中执行，等待其结束（最长 30 秒），然后显示完整输出和退出码。",
-    "noShell": "此处不支持管道、重定向或通配符：如需使用，请输入 sh -c \"...\"，或使用上方的终端。",
-    "disabled": "此应用已禁用 shell/exec 访问。请先在上方的“Shell/exec 访问”卡片中重新启用，再运行命令。",
-    "quickPicks": "快捷命令：",
-    "listFiles": "列出文件",
-    "env": "环境变量",
-    "processes": "运行中的进程",
-    "disk": "磁盘用量",
-    "recent": "最近：",
-    "command": "命令",
-    "required": "请输入命令",
-    "run": "运行",
-    "running": "运行中...",
-    "exitCode": "退出码",
-    "truncated": "输出已截断",
-    "empty": "（空）",
-    "copy": "复制输出",
-    "copied": "已复制"
+    "title": "Run a one-off command",
+    "summary": "Runs inside this app's currently running container and waits for it to finish (up to 30 seconds), then shows its full output and exit code.",
+    "noShell": "No pipes, redirects, or globbing here: type sh -c \"...\" if you need any of those, or use the terminal above.",
+    "disabled": "Shell/exec access is disabled for this app. Use the \"Shell/exec access\" card above to turn it back on before running a command.",
+    "quickPicks": "Quick picks:",
+    "listFiles": "List files",
+    "env": "Environment variables",
+    "processes": "Running processes",
+    "disk": "Disk usage",
+    "recent": "Recent:",
+    "command": "Command",
+    "required": "Command is required",
+    "run": "Run",
+    "running": "Running...",
+    "exitCode": "Exit code",
+    "truncated": "output truncated",
+    "empty": "(empty)",
+    "copy": "Copy output",
+    "copied": "Copied"
   },
   "metricChart": {
-    "downloadCsv": "将 {{title}} 数据下载为 CSV"
+    "downloadCsv": "Download {{title}} data as CSV"
   },
   "created": {
-    "app": "应用“{{name}}”已创建。",
-    "database": "数据库“{{name}}”已创建。",
-    "autoPlaced": "已自动放置到节点“{{node}}”（简单分散调度）。"
+    "app": "App \"{{name}}\" created.",
+    "database": "Database \"{{name}}\" created.",
+    "autoPlaced": "Auto-placed on node \"{{node}}\" (simple spread scheduling)."
   },
   "cron": {
-    "daily": "每天",
-    "weekly": "每周",
-    "custom": "自定义 cron 表达式",
-    "weekday": "星期",
-    "time": "时间",
-    "expression": "Cron 表达式"
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "custom": "Custom cron expression",
+    "weekday": "Day of week",
+    "time": "Time",
+    "expression": "Cron expression"
   },
   "attempt": {
-    "running": "运行中",
-    "succeeded": "成功",
-    "failed": "失败"
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed"
   },
   "preflight": {
-    "pass": "通过",
-    "warn": "警告",
-    "fail": "失败",
-    "empty": "暂无可检查内容。请填写更多表单后重新运行。",
-    "results": "预检结果"
+    "pass": "Passed",
+    "warn": "Warning",
+    "fail": "Failed",
+    "empty": "Nothing to check yet. Fill in more of the form and run it again.",
+    "results": "Preflight results"
   },
   "volumeBackup": {
-    "scheduleSaved": "备份计划已保存。",
-    "scheduleSaveFailed": "无法保存备份计划。",
-    "scheduleRemoved": "备份计划已移除。",
-    "scheduleRemoveFailed": "无法移除备份计划。",
-    "runsOn": "按计划“{{schedule}}”运行，{{retention}}。",
-    "none": "此卷未配置定期备份。",
-    "verifyStarted": "校验已开始。",
-    "verifyStartedBody": "完成后徽章会自动更新。",
-    "verifyFailed": "无法开始校验。"
+    "scheduleSaved": "Backup schedule saved.",
+    "scheduleSaveFailed": "Could not save backup schedule.",
+    "scheduleRemoved": "Backup schedule removed.",
+    "scheduleRemoveFailed": "Could not remove backup schedule.",
+    "runsOn": "Runs on schedule \"{{schedule}}\", {{retention}}.",
+    "none": "No recurring backup configured for this volume.",
+    "verifyStarted": "Verification started.",
+    "verifyStartedBody": "The badge updates automatically once it finishes.",
+    "verifyFailed": "Could not start verification."
   },
   "container": {
-    "actionsFor": "{{name}} 的操作",
-    "stopped": "已停止“{{name}}”。",
-    "stop": "停止",
-    "remove": "移除",
-    "removeTitle": "移除“{{name}}”？",
-    "removeBody": "停止并删除此容器。它不受 Levelrail 管理，不会被重新创建。此操作无法撤销。",
-    "removed": "已移除容器“{{name}}”。",
-    "removing": "正在移除...",
-    "removeButton": "移除容器"
+    "actionsFor": "Actions for {{name}}",
+    "stopped": "Stopped \"{{name}}\".",
+    "stop": "Stop",
+    "remove": "Remove",
+    "removeTitle": "Remove “{{name}}”?",
+    "removeBody": "Stops and deletes this container. It is not managed by Levelrail, so nothing recreates it. This cannot be undone.",
+    "removed": "Removed container \"{{name}}\".",
+    "removing": "Removing...",
+    "removeButton": "Remove container"
   },
-  "cancel": "取消",
+  "cancel": "Cancel",
   "appPower": {
-    "waking": "正在唤醒“{{name}}”。",
-    "starting": "正在启动“{{name}}”。",
-    "stopping": "正在停止“{{name}}”。",
-    "wakingBusy": "唤醒中...",
-    "wakeNow": "立即唤醒",
-    "startingBusy": "启动中...",
-    "start": "启动",
-    "stoppingBusy": "停止中...",
-    "stop": "停止"
+    "waking": "Waking \"{{name}}\".",
+    "starting": "Starting \"{{name}}\".",
+    "stopping": "Stopping \"{{name}}\".",
+    "wakingBusy": "Waking...",
+    "wakeNow": "Wake now",
+    "startingBusy": "Starting...",
+    "start": "Start",
+    "stoppingBusy": "Stopping...",
+    "stop": "Stop"
   },
   "invite": {
-    "revoke": "撤销",
-    "title": "撤销对 {{email}} 的邀请？",
-    "body": "邀请链接将立即失效。此操作无法撤销。",
-    "revoked": "已撤销对 {{email}} 的邀请。",
-    "revoking": "正在撤销...",
-    "button": "撤销邀请"
+    "revoke": "Revoke",
+    "title": "Revoke invite for {{email}}?",
+    "body": "The invite link stops working immediately. This cannot be undone.",
+    "revoked": "Invite for {{email}} revoked.",
+    "revoking": "Revoking...",
+    "button": "Revoke invite"
   },
   "mesh": {
-    "requested": "已请求“{{name}}”的网格重新同步。",
-    "fleet": "整个集群会立即协调，而不只是此节点。",
-    "noNudger": "此控制平面未配置协调触发器；集群将在下次定时处理时收敛。",
-    "failed": "无法请求“{{name}}”重新加入网格。",
-    "requesting": "正在请求...",
-    "rejoin": "重新加入"
+    "requested": "Mesh resync requested for \"{{name}}\".",
+    "fleet": "The whole fleet reconciles right away, not just this node.",
+    "noNudger": "No reconcile nudger is configured on this control plane; the fleet converges on its next scheduled pass instead.",
+    "failed": "Could not request a mesh rejoin for \"{{name}}\".",
+    "requesting": "Requesting...",
+    "rejoin": "Rejoin"
   },
   "environment": {
-    "protected": "受保护",
-    "protect": "保护 {{name}}",
-    "unprotect": "取消保护 {{name}}",
-    "nowProtected": "环境“{{name}}”现已受保护。",
-    "nowUnprotected": "环境“{{name}}”已取消保护。",
-    "updateFailed": "无法更新环境。"
+    "protected": "Protected",
+    "protect": "Protect {{name}}",
+    "unprotect": "Unprotect {{name}}",
+    "nowProtected": "Environment \"{{name}}\" is now protected.",
+    "nowUnprotected": "Environment \"{{name}}\" is now unprotected.",
+    "updateFailed": "Could not update environment."
   },
   "envDiff": {
-    "unsaved": "未保存的更改",
-    "added": "新增",
-    "changed": "已更改",
-    "removed": "已删除",
-    "saved": "变量已保存。"
+    "unsaved": "Unsaved changes",
+    "added": "Added",
+    "changed": "Changed",
+    "removed": "Removed",
+    "saved": "Variables saved."
   },
   "org": {
-    "delete": "删除",
-    "title": "删除“{{name}}”？",
-    "body": "仅移除组织标签。其下项目照常运行，只是不再属于任何组织。此处无法撤销。",
-    "deleted": "组织“{{name}}”已删除。",
-    "deleting": "正在删除...",
-    "button": "删除组织"
+    "delete": "Delete",
+    "title": "Delete “{{name}}”?",
+    "body": "This removes the organization label only. Any projects filed under it keep running exactly as they are, they just become organization-less again. This cannot be undone from here.",
+    "deleted": "Organization \"{{name}}\" deleted.",
+    "deleting": "Deleting...",
+    "button": "Delete organization"
   }
 }

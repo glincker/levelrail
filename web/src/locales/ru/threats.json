@@ -1,15 +1,15 @@
 {
-  "title": "Подозрительные процессы",
-  "process": "{{name}} (PID {{pid}}), CPU {{cpu}}%",
-  "isolate": "Отключить сеть",
-  "stop": "Остановить контейнер",
-  "confirm": "Применить к {{name}}? Управляемое приложение запустится снова, если не остановить и само приложение.",
-  "failed": "Не удалось выполнить действие",
+  "title": "Suspicious processes",
+  "process": "{{name}} (PID {{pid}}), {{cpu}}% CPU",
+  "isolate": "Cut network",
+  "stop": "Stop container",
+  "confirm": "Apply this to {{name}}? A managed app is started again unless you also stop the app.",
+  "failed": "The action failed",
   "reason": {
-    "miner_name": "известное имя майнера",
-    "stratum_url": "адрес майнинг-пула",
-    "pool_port": "соединение с портом пула",
-    "runs_from_tmp": "запущен из временного каталога",
-    "sustained_cpu": "постоянно высокая нагрузка CPU"
+    "miner_name": "known miner name",
+    "stratum_url": "mining pool address",
+    "pool_port": "connected to a pool port",
+    "runs_from_tmp": "runs from a temp directory",
+    "sustained_cpu": "sustained high CPU"
   }
 }

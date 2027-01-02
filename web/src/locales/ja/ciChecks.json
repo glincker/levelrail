@@ -1,6 +1,6 @@
 {
-  "title": "必須チェック",
-  "loading": "チェックを読み込み中...",
-  "empty": "プルリクエストのステータスを報告するパイプラインはまだありません。",
-  "hint": "ブランチ保護でこれらを必須に設定すると、プルリクエストはCIを待ちます。"
+  "title": "Required checks",
+  "loading": "Loading checks...",
+  "empty": "No pipeline reports a pull request status yet.",
+  "hint": "Mark these as required in branch protection so a pull request waits for CI."
 }

@@ -1,15 +1,15 @@
 {
-  "drop": "Supprimer l'index",
-  "create": "Ajouter l'index",
-  "confirm": "Cliquez encore pour appliquer",
-  "started": "Lancé",
-  "undo": "Annuler",
-  "history": "Modifications d'index",
-  "failed": "La modification de l'index a échoué.",
+  "drop": "Drop index",
+  "create": "Add index",
+  "confirm": "Click again to apply",
+  "started": "Started",
+  "undo": "Undo",
+  "history": "Index changes",
+  "failed": "The index change failed.",
   "state": {
-    "running": "en cours",
-    "succeeded": "terminé",
-    "failed": "échec",
-    "undone": "annulé"
+    "running": "running",
+    "succeeded": "done",
+    "failed": "failed",
+    "undone": "undone"
   }
 }

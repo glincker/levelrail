@@ -1,5 +1,5 @@
 {
-  "add": "将 {{host}} 添加到 {{variable}}",
-  "applied": "已保存。重新部署后生效。",
-  "failed": "无法检查允许的主机。"
+  "add": "Add {{host}} to {{variable}}",
+  "applied": "Saved. Redeploy to apply.",
+  "failed": "Could not check the allowed hosts."
 }

@@ -1,22 +1,22 @@
 {
   "connection": {
-    "title": "Нет связи с управляющим сервером. Повторная попытка...",
-    "checking": "Проверяем соединение.",
-    "attempts": "Попыток переподключения: {{attempt}}. Обновления в реальном времени приостановлены, пока связь не восстановится.",
-    "retry": "Повторить сейчас",
-    "dismiss": "Скрыть пока"
+    "title": "Can't reach the control plane. Retrying...",
+    "checking": "Checking the connection now.",
+    "attempts": "Reconnect attempts so far: {{attempt}}. Live updates are paused until it is back.",
+    "retry": "Retry now",
+    "dismiss": "Dismiss for now"
   },
   "tags": {
-    "button": "Теги",
-    "clear": "Сбросить фильтр"
+    "button": "Tags",
+    "clear": "Clear filter"
   },
   "grafana": {
-    "view": "Открыть в Grafana"
+    "view": "View in Grafana"
   },
   "projectsTree": {
-    "expandProjects": "Развернуть проекты",
-    "collapseProjects": "Свернуть проекты",
-    "expandNamed": "Развернуть {{name}}",
-    "collapseNamed": "Свернуть {{name}}"
+    "expandProjects": "Expand projects",
+    "collapseProjects": "Collapse projects",
+    "expandNamed": "Expand {{name}}",
+    "collapseNamed": "Collapse {{name}}"
   }
 }

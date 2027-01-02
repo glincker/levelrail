@@ -1,27 +1,26 @@
 {
-  "cardTitle_one": "{{count}} 个 SSH 安装",
-  "cardTitle_other": "{{count}} 个 SSH 安装",
-  "cardDescription": "正在通过 SSH 配置的服务器，以及失败的安装。",
+  "cardDescription": "Servers being set up over SSH, and installs that failed.",
   "status": {
-    "connecting": "正在连接",
-    "detecting": "正在检查服务器",
-    "installing": "正在安装",
-    "enrolling": "等待加入",
-    "failed": "失败"
+    "connecting": "Connecting",
+    "detecting": "Checking the server",
+    "installing": "Installing",
+    "enrolling": "Waiting to join",
+    "failed": "Failed"
   },
-  "reason": "原因：{{reason}}",
-  "log": "安装日志",
-  "tryAgain": "重试",
-  "dismiss": "忽略",
-  "remove": "移除",
-  "loadError": "无法加载 SSH 安装：{{message}}",
+  "reason": "Reason: {{reason}}",
+  "log": "Install log",
+  "tryAgain": "Try again",
+  "dismiss": "Dismiss",
+  "remove": "Remove",
+  "loadError": "Could not load SSH installs: {{message}}",
   "hostKey": {
-    "title": "服务器主机密钥已更改",
-    "body": "服务器提供的密钥与已保存的不同。接受之前，请在服务器上核对新的指纹。",
-    "pinned": "已保存",
-    "offered": "服务器提供",
-    "confirm": "我已核对新指纹",
-    "accept": "接受新密钥",
-    "stepUp": "请验证身份以接受新的主机密钥。"
-  }
+    "title": "The server host key changed",
+    "body": "The server offered a different key than the one saved. Check the new fingerprint on the server before you accept it.",
+    "pinned": "Saved",
+    "offered": "Offered",
+    "confirm": "I verified the new fingerprint",
+    "accept": "Accept new key",
+    "stepUp": "Confirm your identity to accept the new host key."
+  },
+  "cardTitle_other": "{{count}} SSH installs"
 }

@@ -10,8 +10,6 @@
     "hours_one": "in {{count}} hour",
     "hours_other": "in {{count}} hours"
   },
-  "revokesIn_one": "Revokes in {{count}} hour",
-  "revokesIn_other": "Revokes in {{count}} hours",
   "policy": "Reminders {{windows}} days before expiry. A rotated token keeps working for {{grace}}.",
   "ability": {
     "read": "Read",
@@ -54,5 +52,7 @@
       "network": "Could not reach the server. Nothing was rotated, try again.",
       "generic": "Rotation failed: {{message}}"
     }
-  }
+  },
+  "revokesIn_one": "Revokes in {{count}} hour",
+  "revokesIn_other": "Revokes in {{count}} hours"
 }

@@ -1,36 +1,36 @@
 {
   "title": "Webhooks",
-  "description": "Chamadas HTTP assinadas quando um objeto é enviado ou excluído neste bucket.",
-  "loading": "Carregando webhooks...",
-  "empty": "Nenhum webhook ainda.",
-  "url": "URL do endpoint",
+  "description": "Signed HTTP calls when objects are uploaded or deleted in this bucket.",
+  "loading": "Loading webhooks...",
+  "empty": "No webhooks yet.",
+  "url": "Endpoint URL",
   "phUrl": "https://example.com/hooks",
-  "prefix": "Prefixo da chave",
+  "prefix": "Key prefix",
   "phPrefix": "uploads/",
-  "eventsLabel": "Eventos",
+  "eventsLabel": "Events",
   "events": {
-    "created": "Envio",
-    "deleted": "Exclusão"
+    "created": "Upload",
+    "deleted": "Delete"
   },
-  "add": "Adicionar webhook",
-  "adding": "Adicionando...",
-  "addTitle": "Adicionar webhook",
-  "needAbility": "Você precisa de acesso de escrita para alterar webhooks.",
-  "delete": "Excluir",
-  "deleteTitle": "Excluir este webhook?",
-  "deleteConsequence": "Os eventos deixam de ser enviados para esta URL e o registro de entregas é removido.",
-  "deleteLabel": "Excluir o webhook {{url}}",
+  "add": "Add webhook",
+  "adding": "Adding...",
+  "addTitle": "Add webhook",
+  "needAbility": "You need write access to change webhooks.",
+  "delete": "Delete",
+  "deleteTitle": "Delete this webhook?",
+  "deleteConsequence": "Events stop being sent to this URL and its delivery log is removed.",
+  "deleteLabel": "Delete webhook {{url}}",
   "secret": {
-    "once": "O segredo de assinatura só é exibido agora. Copie antes de fechar.",
-    "copy": "Copiar",
-    "copied": "Copiado",
-    "dismiss": "Concluir"
+    "once": "Signing secret. It is shown only now, so copy it before closing.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "dismiss": "Done"
   },
   "deliveries": {
-    "show": "Entregas",
-    "hide": "Ocultar",
-    "empty": "Nenhuma entrega ainda.",
-    "attempts_one": "{{count}} tentativa",
-    "attempts_other": "{{count}} tentativas"
+    "show": "Deliveries",
+    "hide": "Hide",
+    "empty": "No deliveries yet.",
+    "attempts_one": "{{count}} attempt",
+    "attempts_other": "{{count}} attempts"
   }
 }

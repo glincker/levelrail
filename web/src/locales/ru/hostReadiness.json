@@ -1,14 +1,14 @@
 {
-  "title": "Готовность хоста",
-  "description": "Настройки ядра, синхронизация времени и срок поддержки ОС этого хоста.",
-  "summary": "Предупреждения: {{warnings}} из {{total}} проверок",
-  "attention_one": "{{count}} предупреждение",
-  "attention_other": "Предупреждений: {{count}}",
+  "title": "Host readiness",
+  "description": "Kernel settings, clock sync and OS support date of this host.",
+  "summary": "Warnings: {{warnings}} of {{total}} checks",
   "status": {
-    "ok": "Пройдено",
-    "warn": "Предупреждение",
-    "unknown": "Неизвестно"
+    "ok": "Pass",
+    "warn": "Warning",
+    "unknown": "Unknown"
   },
-  "attention_few": "{{count}} предупреждения",
-  "attention_many": "{{count}} предупреждений"
+  "attention_one": "{{count}} warning",
+  "attention_few": "{{count}} warnings",
+  "attention_many": "{{count}} warnings",
+  "attention_other": "{{count}} warnings"
 }

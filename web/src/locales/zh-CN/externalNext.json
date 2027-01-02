@@ -1,17 +1,17 @@
 {
-  "title": "后续步骤",
+  "title": "Next steps",
   "domain": {
-    "why": "为它设置一个可通过 HTTPS 访问的地址。",
-    "action": "添加域名"
+    "why": "Give it an address people can reach, with HTTPS.",
+    "action": "Add a domain"
   },
   "backup": {
-    "why": "它的卷还没有任何副本。",
-    "action": "创建首个备份"
+    "why": "Its volumes have no copy yet.",
+    "action": "Take the first backup"
   },
-  "wontTitle": "Levelrail 不会做的事",
+  "wontTitle": "What Levelrail will not do",
   "wont": {
-    "containers": "创建、重建或删除其容器。",
-    "deploys": "部署新版本或回滚。",
-    "data": "移动或修改其数据。"
+    "containers": "Create, recreate or remove its containers.",
+    "deploys": "Deploy new versions or roll them back.",
+    "data": "Move or change its data."
   }
 }

@@ -1,14 +1,14 @@
 {
-  "title": "Git コミットのボット ID",
-  "description": "Levelrail が接続済みリポジトリに書き込むコミットとプルリクエストの作成者です。リポジトリごとに別の ID を設定できます。コミットは常にブランチに入り、エージェントによる書き込みは承認待ちにできます。",
-  "name": "名前",
-  "email": "メール",
-  "overrides": "リポジトリごとの ID",
-  "noOverrides": "上書きはありません。すべてのリポジトリが上の ID を使います。",
-  "repo": "リポジトリ",
+  "title": "Bot identity for git commits",
+  "description": "The author on commits and pull requests Levelrail writes to a connected repository. A repository can have its own identity. Commits always land on a branch, and an agent write can be held for approval.",
+  "name": "Name",
+  "email": "Email",
+  "overrides": "Per repository identity",
+  "noOverrides": "No overrides. Every repository uses the identity above.",
+  "repo": "Repository",
   "repoPlaceholder": "owner/repo",
-  "add": "追加",
-  "remove": "削除",
-  "save": "保存",
-  "saveFailed": "ID を保存できませんでした"
+  "add": "Add",
+  "remove": "Remove",
+  "save": "Save",
+  "saveFailed": "Could not save the identity"
 }

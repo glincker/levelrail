@@ -1,504 +1,504 @@
 {
   "email": {
-    "title": "邮件",
-    "description": "后端告警通知和密码重置邮件通过它发送。默认关闭；在保存之前，使用 APP_SMTP_* 环境变量启动的控制平面仍可正常工作。",
-    "helpLabel": "邮件通知帮助",
-    "backendLabel": "后端",
-    "backendNotConfigured": "未配置",
+    "title": "Email",
+    "description": "The backend alert notifications and password-reset emails are sent through. Off by default; a control plane started with APP_SMTP_* env vars still works until this is saved.",
+    "helpLabel": "Email notifications help",
+    "backendLabel": "Backend",
+    "backendNotConfigured": "Not configured",
     "smtp": {
       "label": "SMTP",
-      "presetsLabel": "为已知提供商快速填写",
-      "host": "主机",
-      "port": "端口",
-      "username": "用户名",
-      "from": "发件地址",
-      "password": "密码",
-      "passwordSet": "已配置密码。留空则保持不变。"
+      "presetsLabel": "Quick fill for a known provider",
+      "host": "Host",
+      "port": "Port",
+      "username": "Username",
+      "from": "From address",
+      "password": "Password",
+      "passwordSet": "A password is already configured. Leave blank to keep it."
     },
     "ses": {
       "label": "AWS SES",
-      "region": "区域",
-      "accessKeyId": "访问密钥 ID",
-      "from": "发件地址",
-      "secretAccessKey": "秘密访问密钥",
-      "secretSet": "已配置秘密密钥。留空则保持不变。",
-      "secretUnset": "尚未设置秘密密钥。"
+      "region": "Region",
+      "accessKeyId": "Access key ID",
+      "from": "From address",
+      "secretAccessKey": "Secret access key",
+      "secretSet": "A secret key is already configured. Leave blank to keep it.",
+      "secretUnset": "No secret key set yet."
     },
     "resend": {
       "label": "Resend",
-      "from": "发件地址",
-      "apiKey": "API 密钥"
+      "from": "From address",
+      "apiKey": "API key"
     },
-    "save": "保存",
-    "saving": "保存中...",
-    "saveSuccess": "邮件设置已保存。",
+    "save": "Save",
+    "saving": "Saving...",
+    "saveSuccess": "Email settings saved.",
     "test": {
-      "title": "发送测试邮件",
-      "description": "通过上方已保存的后端发送一封真实邮件，走的是告警通知和密码重置所用的同一路径。",
+      "title": "Send a test email",
+      "description": "Sends one real email through the saved backend above, the same path alert notifications and password resets use.",
       "placeholder": "you@yourdomain.com",
-      "send": "发送测试邮件",
-      "sending": "发送中...",
-      "success": "测试邮件已发送到 {{to}}。"
+      "send": "Send test email",
+      "sending": "Sending...",
+      "success": "Test email sent to {{to}}."
     },
-    "comingSoon": "更多通知选项即将在此推出：自定义邮件模板、发送速率限制，以及按告警设置的频率控制。",
-    "channelsCta": "想要的是 Slack、Discord 或 Webhook 通知？",
-    "channelsLink": "通知渠道",
+    "comingSoon": "More notification options are coming here: custom email templates, send-rate limiting, and per-alert frequency controls.",
+    "channelsCta": "Looking for Slack, Discord, or webhook notifications instead?",
+    "channelsLink": "Notification channels",
     "wizard": {
-      "intro": "密码重置和告警邮件通过 SMTP 服务器发出。请输入你的服务器信息并保存，然后在继续之前向真实收件箱发送一封测试邮件。",
-      "configured": "已保存的后端：{{backend}}。",
-      "others": "改用 AWS SES 或 Resend？"
+      "intro": "Password resets and alert emails go out through an SMTP server. Enter yours, save, then send a test to a real inbox before moving on.",
+      "configured": "Saved backend: {{backend}}.",
+      "others": "Using AWS SES or Resend instead?"
     }
   },
   "emailPage": {
-    "eyebrow": "通知",
-    "title": "邮件",
-    "description": "发送告警通知、邀请和密码重置链接的提供商。",
-    "help": "邮件通知指南",
+    "eyebrow": "Notifications",
+    "title": "Email",
+    "description": "The providers that send alert notifications, invites and password-reset links.",
+    "help": "Email notifications guide",
     "status": {
-      "none": "未配置"
+      "none": "Not configured"
     }
   },
   "emailDelivery": {
-    "title": "邮件投递",
+    "title": "Email delivery",
     "validation": {
-      "fromRequired": "发件地址为必填项",
-      "hostRequired": "主机为必填项",
-      "portRequired": "端口为必填项",
-      "regionRequired": "请选择 AWS 区域",
-      "accessKeyRequired": "访问密钥 ID 为必填项",
-      "smtpUsernameRequired": "SMTP 用户名为必填项",
-      "domainRequired": "发送域名为必填项",
-      "emailInvalid": "请输入有效的邮箱地址",
-      "hostBare": "只需输入主机名或 IP，不要包含协议、端口或空格"
+      "fromRequired": "A from address is required",
+      "hostRequired": "Host is required",
+      "portRequired": "Port is required",
+      "regionRequired": "Pick an AWS region",
+      "accessKeyRequired": "Access key ID is required",
+      "smtpUsernameRequired": "SMTP username is required",
+      "domainRequired": "Sending domain is required",
+      "emailInvalid": "Enter a valid email address",
+      "hostBare": "Enter only a host name or IP, without scheme, port or spaces"
     },
-    "secretSet": "已配置。留空则保持不变。",
-    "secretUnset": "尚未设置。",
-    "username": "用户名",
-    "password": "密码",
-    "apiKey": "API 密钥",
+    "secretSet": "Already configured. Leave blank to keep it.",
+    "secretUnset": "Not set yet.",
+    "username": "Username",
+    "password": "Password",
+    "apiKey": "API key",
     "providers": {
       "smtp": "SMTP",
-      "ses": "AWS SES（API）",
-      "ses_smtp": "AWS SES（SMTP）",
+      "ses": "AWS SES (API)",
+      "ses_smtp": "AWS SES (SMTP)",
       "resend": "Resend",
       "postmark": "Postmark",
       "sendgrid": "SendGrid",
       "mailgun": "Mailgun"
     },
     "sender": {
-      "title": "发件人",
-      "description": "邮件来自谁。所有提供商都使用这些设置。",
-      "fromName": "发件人名称",
-      "fromAddress": "发件地址",
-      "replyTo": "回复地址",
-      "envelopeFrom": "信封发件人",
-      "envelopeHelp": "退信发往的地址。留空则使用发件地址。",
-      "optional": "可选。"
+      "title": "Sender",
+      "description": "Who the mail comes from. Every provider uses these.",
+      "fromName": "From name",
+      "fromAddress": "From address",
+      "replyTo": "Reply-to address",
+      "envelopeFrom": "Envelope sender",
+      "envelopeHelp": "Where bounces go. Leave blank to use the from address.",
+      "optional": "Optional."
     },
     "provider": {
-      "title": "提供商",
-      "description": "邮件如何投递。请选择一个并填写其详情。"
+      "title": "Provider",
+      "description": "How mail is delivered. Pick one and fill in its details."
     },
     "smtp": {
-      "presets": "为已知中继快速填写",
-      "host": "主机",
+      "presets": "Quick fill for a known relay",
+      "host": "Host",
       "hostPlaceholder": "smtp.example.com",
-      "port": "端口"
+      "port": "Port"
     },
     "ses": {
-      "region": "区域",
-      "regionHelp": "你的发件人身份完成验证的 AWS 区域。",
-      "regionPlaceholder": "选择区域",
-      "accessKeyId": "访问密钥 ID",
-      "secretAccessKey": "秘密访问密钥"
+      "region": "Region",
+      "regionHelp": "The AWS region where your sender identity is verified.",
+      "regionPlaceholder": "Choose a region",
+      "accessKeyId": "Access key ID",
+      "secretAccessKey": "Secret access key"
     },
     "sesSmtp": {
-      "credentialsTitle": "SES SMTP 凭据不是你的 IAM 密钥",
-      "credentialsBody": "请在 SES 控制台（SMTP 设置）中创建 SMTP 凭据，并在此输入该用户名和密码。IAM 访问密钥会被拒绝。",
-      "derivedHost": "连接到 email-smtp.{{region}}.amazonaws.com。",
-      "port587": "587（STARTTLS）",
-      "port465": "465（TLS）"
+      "credentialsTitle": "SES SMTP credentials are not your IAM keys",
+      "credentialsBody": "Create SMTP credentials in the SES console (SMTP settings) and enter that username and password here. IAM access keys will be rejected.",
+      "derivedHost": "Connects to email-smtp.{{region}}.amazonaws.com.",
+      "port587": "587 (STARTTLS)",
+      "port465": "465 (TLS)"
     },
     "mailgun": {
-      "domain": "发送域名",
+      "domain": "Sending domain",
       "domainPlaceholder": "mg.example.com",
-      "region": "区域",
-      "us": "美国",
-      "eu": "欧洲"
+      "region": "Region",
+      "us": "United States",
+      "eu": "Europe"
     },
     "postmark": {
-      "token": "服务器令牌"
+      "token": "Server token"
     },
     "limits": {
-      "title": "投递限制",
-      "description": "保护你的提供商账户免受失控循环影响的上限。超过上限的发送会快速失败，并显示在日志中。",
-      "perMinute": "每分钟发送数",
-      "perDay": "每天发送数",
-      "zeroHelp": "0 表示使用服务器默认值，除非另行设置，否则默认值为不限制。"
+      "title": "Delivery limits",
+      "description": "Caps that protect your provider account from a runaway loop. Sends over the cap fail fast and show in the log.",
+      "perMinute": "Sends per minute",
+      "perDay": "Sends per day",
+      "zeroHelp": "0 uses the server default, which is unlimited unless set."
     },
     "security": {
-      "title": "安全",
-      "description": "与邮件服务器的连接如何受到保护。",
-      "tlsMode": "TLS 模式",
+      "title": "Security",
+      "description": "How the connection to the mail server is protected.",
+      "tlsMode": "TLS mode",
       "modes": {
-        "auto": "自动（提供时使用 STARTTLS）",
-        "starttls": "要求 STARTTLS",
-        "tls": "从一开始就使用 TLS（465 端口）",
-        "none": "不加密"
+        "auto": "Automatic (STARTTLS when offered)",
+        "starttls": "Require STARTTLS",
+        "tls": "TLS from the start (port 465)",
+        "none": "No encryption"
       },
-      "verify": "验证服务器证书",
-      "verifyOff": "证书检查已关闭。此服务器与邮件服务器之间的任何人都可以读取或更改你的邮件。仅在受信任的私有网络中这样做。",
-      "apiNote": "此提供商通过 HTTPS 并使用经验证的证书访问。这里无需配置任何内容。"
+      "verify": "Verify the server certificate",
+      "verifyOff": "Certificate checks are off. Anyone between this server and the mail server could read or change your mail. Only do this for a trusted private network.",
+      "apiNote": "This provider is reached over HTTPS with a verified certificate. There is nothing to configure here."
     },
     "status": {
-      "configured": "已配置",
-      "fromEnv": "SMTP 来自服务器环境变量",
-      "openLog": "投递日志",
-      "lastSuccess": "上次成功发送",
-      "lastFailure": "上次失败",
-      "never": "从未",
-      "sent24h": "24 小时内已发送",
-      "failed24h": "24 小时内失败",
-      "viewFailed": "查看发送失败的邮件"
+      "configured": "Configured",
+      "fromEnv": "SMTP from server environment",
+      "openLog": "Delivery log",
+      "lastSuccess": "Last successful send",
+      "lastFailure": "Last failure",
+      "never": "Never",
+      "sent24h": "Sent in 24 hours",
+      "failed24h": "Failed in 24 hours",
+      "viewFailed": "Show failed emails"
     },
     "test": {
-      "title": "发送测试邮件",
-      "description": "通过已保存的提供商发送一封真实邮件，走的是告警和密码重置所用的同一路径。地址留空则发送给你自己。",
-      "placeholder": "你自己的地址",
-      "send": "发送测试邮件",
-      "sending": "发送中...",
-      "success": "测试邮件已发送到 {{to}}。",
-      "response": "提供商：{{provider}}。消息 ID：{{id}}。",
-      "noId": "未返回",
-      "fix": "修复："
+      "title": "Send a test email",
+      "description": "Sends one real message through the saved provider, the same path alerts and password resets use. Leave the address blank to send to yourself.",
+      "placeholder": "Your own address",
+      "send": "Send test email",
+      "sending": "Sending...",
+      "success": "Test email sent to {{to}}.",
+      "response": "Provider: {{provider}}. Message id: {{id}}.",
+      "noId": "none returned",
+      "fix": "Fix:"
     },
     "failure": {
       "auth_failed": {
-        "title": "提供商拒绝了凭据",
-        "fix": "请重新输入密码或 API 密钥并再次保存。请检查该用户名是否属于同一个账户。",
-        "fixSesSmtp": "SES SMTP 凭据在 SES 控制台中生成，与 IAM 访问密钥不是一回事。请在那里创建 SMTP 凭据，并在此粘贴用户名和密码。"
+        "title": "The provider rejected the credentials",
+        "fix": "Re-enter the password or API key and save again. Check that the username belongs to the same account.",
+        "fixSesSmtp": "SES SMTP credentials are generated in the SES console and are not the same as IAM access keys. Create SMTP credentials there and paste the username and password here."
       },
       "sender_not_verified": {
-        "title": "发件地址未经验证",
-        "fix": "请在提供商控制台中验证发件地址或其整个域名，然后再次发送测试。"
+        "title": "The sender address is not verified",
+        "fix": "Verify the from address or its whole domain in the provider console, then send the test again."
       },
       "region_mismatch": {
-        "title": "发件人在另一个区域验证",
-        "fix": "请选择发件人身份完成验证的区域，或在所选区域中进行验证。"
+        "title": "Sender verified in a different region",
+        "fix": "Pick the region where the sender identity is verified, or verify it in the selected region."
       },
       "port_blocked": {
-        "title": "无法连接邮件服务器",
-        "fix": "请检查主机和端口。许多云会阻止 25 端口，因此请尝试 587 或 465，并检查此服务器前面的任何防火墙。"
+        "title": "Could not reach the mail server",
+        "fix": "Check the host and port. Many clouds block port 25, so try 587 or 465, and check any firewall in front of this server."
       },
       "tls_error": {
-        "title": "安全连接失败",
-        "fix": "请使 TLS 模式与端口匹配（587 使用 STARTTLS，465 使用 TLS）。对于使用自有证书的私有服务器，请在“安全”下关闭证书验证。"
+        "title": "The secure connection failed",
+        "fix": "Match the TLS mode to the port (STARTTLS on 587, TLS on 465). For a private server with its own certificate, turn off certificate verification under Security."
       },
       "rate_limited": {
-        "title": "发送被限流",
-        "fix": "提供商或此处设置的发送上限正在限流。请等待一分钟后重试，或在“投递限制”下提高上限。"
+        "title": "Sending is rate limited",
+        "fix": "The provider or the send cap set here is throttling. Wait a minute and retry, or raise the cap under Delivery limits."
       },
       "not_configured": {
-        "title": "尚未设置提供商",
-        "fix": "发送测试之前，请选择提供商、填写其详情并保存。"
+        "title": "No provider is set up",
+        "fix": "Choose a provider, fill in its details and save before sending a test."
       },
       "other": {
-        "title": "发送失败",
-        "fix": "请阅读下方的提供商响应。如果不清楚，请在提供商仪表盘中查看被拒绝的消息。"
+        "title": "The send failed",
+        "fix": "Read the provider response below. If it is unclear, check the provider dashboard for the rejected message."
       }
     },
     "domain": {
-      "title": "发件域名检查",
-      "description": "查找你的发件地址域名的 SPF、DKIM 和 DMARC，使邮件进入收件箱而不是垃圾邮件。",
-      "run": "检查域名",
-      "recheck": "重新检查",
-      "checking": "检查中...",
-      "checked": "已找到 {{domain}} 的记录。",
-      "pass": "通过",
-      "warn": "需要关注",
+      "title": "Sender domain check",
+      "description": "Looks up SPF, DKIM and DMARC for your from address domain, so mail lands in the inbox instead of spam.",
+      "run": "Check domain",
+      "recheck": "Check again",
+      "checking": "Checking...",
+      "checked": "Records found for {{domain}}.",
+      "pass": "Pass",
+      "warn": "Needs attention",
       "types": {
         "spf": "SPF",
         "dkim": "DKIM",
         "dmarc": "DMARC"
       },
       "codes": {
-        "spf_ok": "已发布 SPF 记录。",
-        "spf_missing": "没有 SPF 记录。请发布以 v=spf1 开头、并授权你的提供商的 TXT 记录。",
-        "spf_multiple": "存在多条 SPF 记录。请将它们合并为一条，接收方会拒绝重复的记录。",
-        "spf_permissive": "SPF 以 +all 结尾，这会授权任何发件人。请使用 ~all 或 -all。",
-        "spf_no_include": "SPF 不包含 {{include}}。请添加 include:{{include}}，除非你的提供商使用其自己的 return-path 域名。",
-        "dkim_found": "已发布 DKIM 密钥。",
-        "dkim_not_found": "在常见的 selector 上没有找到 DKIM 密钥。请添加你的提供商在其域名验证页面上显示的 DKIM 记录。",
-        "dmarc_ok": "已发布会隔离或拒绝的 DMARC 策略。",
-        "dmarc_monitor_only": "DMARC 处于监控模式（p=none）。在 SPF 和 DKIM 通过之后，请改为 quarantine 或 reject。",
-        "dmarc_missing": "没有 DMARC 记录。请在 _dmarc 处发布值为 v=DMARC1; p=none 的 TXT 记录，以开始监控。"
+        "spf_ok": "An SPF record is published.",
+        "spf_missing": "No SPF record. Publish a TXT record starting with v=spf1 that authorizes your provider.",
+        "spf_multiple": "More than one SPF record exists. Merge them into one, receivers reject duplicates.",
+        "spf_permissive": "SPF ends in +all, which authorizes any sender. Use ~all or -all.",
+        "spf_no_include": "SPF does not include {{include}}. Add include:{{include}} unless your provider uses its own return-path domain.",
+        "dkim_found": "A DKIM key is published.",
+        "dkim_not_found": "No DKIM key found at common selectors. Add the DKIM records your provider shows on its domain verification page.",
+        "dmarc_ok": "A DMARC policy that quarantines or rejects is published.",
+        "dmarc_monitor_only": "DMARC is in monitor mode (p=none). Move to quarantine or reject once SPF and DKIM pass.",
+        "dmarc_missing": "No DMARC record. Publish a TXT record at _dmarc with v=DMARC1; p=none to start monitoring."
       },
       "providerHints": {
-        "ses": "SES：在“已验证身份”下验证该域名，并发布它给出的三条 DKIM CNAME 记录。",
-        "ses_smtp": "SES：在“已验证身份”下验证该域名，并发布它给出的三条 DKIM CNAME 记录。",
-        "resend": "Resend：在“Domains”下添加该域名，并发布它列出的 SPF 和 DKIM 记录，然后等待其显示为 Verified。",
-        "postmark": "Postmark：在“Sender Signatures”下添加该域名，并发布它列出的 DKIM 和 Return-Path 记录。",
-        "sendgrid": "SendGrid：运行“Domain Authentication”，并发布它生成的 CNAME 记录。",
-        "mailgun": "Mailgun：添加发送域名，并发布其 DNS 页面上的 SPF、DKIM 和跟踪记录。"
+        "ses": "SES: verify the domain under Verified identities and publish the three DKIM CNAME records it gives you.",
+        "ses_smtp": "SES: verify the domain under Verified identities and publish the three DKIM CNAME records it gives you.",
+        "resend": "Resend: add the domain under Domains and publish the SPF and DKIM records it lists, then wait for it to show Verified.",
+        "postmark": "Postmark: add the domain under Sender Signatures and publish the DKIM and Return-Path records it lists.",
+        "sendgrid": "SendGrid: run Domain Authentication and publish the CNAME records it generates.",
+        "mailgun": "Mailgun: add the sending domain and publish the SPF, DKIM and tracking records from its DNS page."
       }
     },
     "log": {
-      "title": "邮件投递日志",
-      "description": "每一次出站邮件尝试及其结果。除非服务器设置为保留完整地址，否则收件人会被缩短显示。",
-      "back": "邮件设置",
-      "searchPlaceholder": "搜索收件人、消息 ID 或错误",
-      "allStatuses": "所有状态",
-      "allProviders": "所有提供商",
+      "title": "Email delivery log",
+      "description": "Every outbound email attempt with its outcome. Recipients are shortened unless the server is set to keep full addresses.",
+      "back": "Email settings",
+      "searchPlaceholder": "Search recipient, message id or error",
+      "allStatuses": "All statuses",
+      "allProviders": "All providers",
       "columns": {
-        "time": "时间",
-        "status": "状态",
-        "to": "收件人",
-        "provider": "提供商",
-        "kind": "类型"
+        "time": "Time",
+        "status": "Status",
+        "to": "To",
+        "provider": "Provider",
+        "kind": "Kind"
       },
       "statuses": {
-        "sent": "已发送",
-        "failed": "失败",
-        "bounced": "已退信"
+        "sent": "Sent",
+        "failed": "Failed",
+        "bounced": "Bounced"
       },
-      "noKind": "常规",
-      "emptyTitle": "还没有投递记录",
-      "emptyBody": "随着告警、密码重置和测试邮件发出，发送记录会显示在这里。请在设置页面发送一封测试邮件，即可看到第一行。",
-      "retry": "重试",
-      "detailTitle": "投递详情",
-      "attempts": "尝试次数",
-      "messageId": "提供商消息 ID",
-      "failureKind": "失败原因",
-      "error": "提供商响应"
+      "noKind": "General",
+      "emptyTitle": "No deliveries yet",
+      "emptyBody": "Sends appear here as alerts, password resets and test emails go out. Send a test email from the settings page to see the first row.",
+      "retry": "Retry",
+      "detailTitle": "Delivery detail",
+      "attempts": "Attempts",
+      "messageId": "Provider message id",
+      "failureKind": "Why it failed",
+      "error": "Provider response"
     },
     "reveal": {
-      "show": "显示",
-      "hide": "隐藏",
-      "copy": "复制",
-      "copied": "已复制",
-      "autoHide": "30 秒后自动隐藏。每次显示都会记录在审计日志中。",
-      "stepUp": "请使用你的密码和验证器代码确认是你本人，以显示此凭据。",
-      "needsTwoFactor": "显示凭据需要双重验证。请先在账户安全设置中设置它。",
-      "failed": "无法显示凭据。"
+      "show": "Reveal",
+      "hide": "Hide",
+      "copy": "Copy",
+      "copied": "Copied",
+      "autoHide": "Hides itself after 30 seconds. Every reveal is recorded in the audit log.",
+      "stepUp": "Confirm it is you with your password and authenticator code to reveal this credential.",
+      "needsTwoFactor": "Revealing a credential needs two-factor authentication. Set it up under account security first.",
+      "failed": "Could not reveal the credential."
     }
   },
   "emailBranding": {
-    "title": "品牌",
-    "description": "所有富文本邮件共享的徽标、强调色和页脚：密码重置、邀请、告警和公告。",
-    "logo": "徽标 URL",
-    "logoHint": "需为 https 图片 URL。服务器从不抓取该图片，因此远程徽标会告知其主机何时打开了邮件。",
-    "color": "强调色",
-    "colorHint": "六位十六进制值，例如 #107292。留空则使用品牌色。",
-    "footerText": "页脚文字",
-    "footerHint": "仅限纯文本。可用变量：{{variables}}。",
-    "address": "邮寄地址",
-    "links": "页脚链接",
-    "linkLabel": "标签",
-    "linkUrl": "https 链接",
-    "addLink": "添加链接",
-    "removeLink": "移除链接",
-    "poweredBy": "显示“由……提供支持”一行",
-    "save": "保存品牌设置",
-    "saving": "正在保存...",
-    "saved": "邮件品牌设置已保存。",
-    "preview": "预览",
-    "previewTitle": "邮件品牌预览",
-    "invalidHttps": "请使用完整的 https:// 地址。不接受纯 http 和其他协议。",
-    "invalidColor": "请使用六位十六进制颜色，例如 #107292。",
+    "title": "Branding",
+    "description": "The logo, accent color and footer every rich email shares: password resets, invites, alerts and announcements.",
+    "logo": "Logo URL",
+    "logoHint": "An https image URL. The server never fetches it, so a remote logo tells its host when a message is opened.",
+    "color": "Accent color",
+    "colorHint": "A six digit hex value such as #107292. Leave empty to use the brand color.",
+    "footerText": "Footer text",
+    "footerHint": "Plain text only. Variables: {{variables}}.",
+    "address": "Postal address",
+    "links": "Footer links",
+    "linkLabel": "Label",
+    "linkUrl": "https link",
+    "addLink": "Add link",
+    "removeLink": "Remove link",
+    "poweredBy": "Show the Powered by line",
+    "save": "Save branding",
+    "saving": "Saving...",
+    "saved": "Email branding saved.",
+    "preview": "Preview",
+    "previewTitle": "Email branding preview",
+    "invalidHttps": "Use a full https:// address. Plain http and other schemes are refused.",
+    "invalidColor": "Use a six digit hex color such as #107292.",
     "templates": {
-      "label": "从模板开始",
-      "dashboardLink": "打开控制面板",
+      "label": "Start from a template",
+      "dashboardLink": "Open the dashboard",
       "minimal": {
-        "name": "极简",
-        "text": "由 {{brand_name}} 发送。"
+        "name": "Minimal",
+        "text": "Sent by {{brand_name}}."
       },
       "standard": {
-        "name": "标准",
-        "text": "由 {{brand_name}} 从 {{instance_name}} 发送。有疑问？请发送至 {{support_email}}。{{year}}"
+        "name": "Standard",
+        "text": "Sent by {{brand_name}} from {{instance_name}}. Questions? Write to {{support_email}}. {{year}}"
       },
       "compliance": {
-        "name": "合规",
-        "text": "你收到此邮件，是因为 {{instance_name}} 上发生了相关活动。有疑问？请发送至 {{support_email}}。{{year}} {{brand_name}}",
-        "address": "{{brand_name}}，请将此行替换为你的邮寄地址"
+        "name": "Compliance",
+        "text": "You get this message because of activity on {{instance_name}}. Questions? Write to {{support_email}}. {{year}} {{brand_name}}",
+        "address": "{{brand_name}}, replace this line with your postal address"
       }
     }
   },
   "emailProviders": {
-    "title": "提供商",
-    "description": "主要提供商发送所有邮件。如果它失败，备份提供商会接管，直到主要提供商恢复。",
-    "loadError": "无法加载提供商：{{message}}",
-    "retry": "重试",
+    "title": "Providers",
+    "description": "The primary sends all mail. If it fails, a backup takes over until the primary recovers.",
+    "loadError": "Could not load the providers: {{message}}",
+    "retry": "Try again",
     "roles": {
-      "primary": "主要",
-      "backup": "备用"
+      "primary": "Primary",
+      "backup": "Backup"
     },
     "health": {
-      "healthy": "正常",
-      "failing": "故障",
-      "paused": "已暂停",
-      "untested": "尚未测试",
-      "none": "未设置"
+      "healthy": "Healthy",
+      "failing": "Failing",
+      "paused": "Paused",
+      "untested": "Not tested yet",
+      "none": "Not set up"
     },
-    "runningOnBackup": "正在使用备用提供商",
+    "runningOnBackup": "Running on backup",
     "status": {
-      "lastError": "最近一次错误",
-      "noError": "无"
+      "lastError": "Last error",
+      "noError": "None"
     },
     "row": {
-      "noFrom": "尚未设置发件地址",
-      "lastOk": "发送于 {{when}}",
-      "neverOk": "尚未发送",
-      "enabledLabel": "启用 {{name}}",
-      "edit": "编辑",
-      "editLabel": "编辑 {{name}}",
-      "test": "测试",
-      "testLabel": "通过 {{name}} 发送测试邮件",
-      "promote": "设为主要",
-      "promoteLabel": "将 {{name}} 设为主要提供商",
-      "promoted": "{{name}} 已成为主要提供商",
-      "remove": "移除",
-      "removeLabel": "移除 {{name}}",
-      "lastError": "最近一次错误：{{kind}}。运行测试以查看解决办法。"
+      "noFrom": "No sender address yet",
+      "lastOk": "Sent {{when}}",
+      "neverOk": "No send yet",
+      "enabledLabel": "Enable {{name}}",
+      "edit": "Edit",
+      "editLabel": "Edit {{name}}",
+      "test": "Test",
+      "testLabel": "Send a test through {{name}}",
+      "promote": "Make primary",
+      "promoteLabel": "Make {{name}} the primary",
+      "promoted": "{{name}} is now the primary",
+      "remove": "Remove",
+      "removeLabel": "Remove {{name}}",
+      "lastError": "Last error: {{kind}}. Run Test to see the fix."
     },
     "secret": {
-      "set": "设置",
-      "replace": "替换",
-      "replaceLabel": "替换 {{label}}",
-      "replaceHint": "输入新值。保存后会覆盖已存储的值。",
-      "keep": "保留已存储的值"
+      "set": "Set",
+      "replace": "Replace",
+      "replaceLabel": "Replace {{label}}",
+      "replaceHint": "Type the new value. The stored one is overwritten on save.",
+      "keep": "Keep the stored value"
     },
     "panel": {
-      "editTitle": "编辑{{role}}提供商",
-      "addTitle": "添加{{role}}提供商",
-      "backend": "提供商",
-      "name": "标签",
-      "fromOverride": "此提供商的发件地址",
-      "fromOverrideHelp": "可选。留空则以 {{from}} 发送。",
-      "fromOverrideNoShared": "除非在下方设置了发件地址，否则需要填写。",
-      "sesSmtpNote": "SES SMTP 凭据来自 SES 控制台（SMTP 设置），不是你的 IAM 密钥。",
-      "needsSender": "此提供商尚未设置发件地址。请先设置，再保存。",
-      "needsSenderLink": "前往发件人身份",
-      "save": "保存提供商",
-      "add": "添加提供商",
-      "cancel": "取消"
+      "editTitle": "Edit the {{role}} provider",
+      "addTitle": "Add the {{role}} provider",
+      "backend": "Provider",
+      "name": "Label",
+      "fromOverride": "From address for this provider",
+      "fromOverrideHelp": "Optional. Blank sends as {{from}}.",
+      "fromOverrideNoShared": "Needed unless you set a sender address below.",
+      "sesSmtpNote": "SES SMTP credentials come from the SES console (SMTP settings). They are not your IAM keys.",
+      "needsSender": "This provider has no sender address yet. Set one before saving.",
+      "needsSenderLink": "Go to Sender identity",
+      "save": "Save provider",
+      "add": "Add provider",
+      "cancel": "Cancel"
     },
     "remove": {
-      "title": "移除 {{name}}？",
-      "description": "该提供商及其已存储的凭据将被删除。",
-      "primaryWithBackup": "存在备用提供商时，无法移除主要提供商。请先将备用提供商设为主要，或移除备用提供商。",
-      "consequenceCredentials": "其凭据将被删除，且无法恢复。",
-      "consequenceNoFailover": "主要提供商出现故障时，邮件将没有备用方案。",
-      "consequenceNoMail": "在你添加提供商之前，告警、邀请和密码重置邮件将停止发送。",
-      "confirm": "移除提供商",
-      "removing": "移除中...",
-      "done": "已移除 {{name}}"
+      "title": "Remove {{name}}?",
+      "description": "The provider and its stored credentials are deleted.",
+      "primaryWithBackup": "The primary cannot be removed while a backup exists. Make the backup primary first, or remove the backup.",
+      "consequenceCredentials": "Its credentials are deleted and cannot be recovered.",
+      "consequenceNoFailover": "Mail no longer has a fallback if the primary fails.",
+      "consequenceNoMail": "Alerts, invites and password resets stop sending until you add a provider.",
+      "confirm": "Remove provider",
+      "removing": "Removing...",
+      "done": "{{name}} removed"
     },
     "add": {
       "primary": {
-        "title": "添加提供商",
-        "body": "选择告警、邀请和密码重置邮件的发送来源。",
-        "action": "添加提供商"
+        "title": "Add a provider",
+        "body": "Pick where alerts, invites and password resets are sent from.",
+        "action": "Add provider"
       },
       "backup": {
-        "title": "添加备用提供商",
-        "body": "如果主要提供商开始故障，邮件会自动切换到备用提供商。",
-        "action": "添加备用"
+        "title": "Add a backup provider",
+        "body": "Mail switches to it automatically if the primary starts failing.",
+        "action": "Add backup"
       }
     }
   },
   "emailSender": {
-    "title": "发件人身份与限额",
-    "optional": "可选",
+    "title": "Sender identity and limits",
+    "optional": "Optional",
     "fromPlaceholder": "noreply@your-domain.com",
-    "envelopePlaceholder": "可选，默认为发件地址",
-    "capsHelp": "发送上限：0 表示使用服务器默认值，除非另行设置，否则不限制。",
-    "useSuggestion": "建议值：{{value}}",
-    "useSuggestionLabel": "使用建议值 {{value}}",
-    "domainHint": "请确认 {{domain}} 已在你的提供商处通过验证。",
-    "mailgunMismatch": "{{domain}} 不属于你的 Mailgun 域名 {{mailgun}}，Mailgun 很可能会拒绝它。",
-    "domainHintLink": "检查 SPF、DKIM 和 DMARC"
+    "envelopePlaceholder": "Optional, defaults to the from address",
+    "capsHelp": "Send caps: 0 uses the server default, which is unlimited unless set.",
+    "useSuggestion": "Suggested: {{value}}",
+    "useSuggestionLabel": "Use the suggested value {{value}}",
+    "domainHint": "Make sure {{domain}} is verified with your provider.",
+    "mailgunMismatch": "{{domain}} is not under your Mailgun domain {{mailgun}}, so Mailgun will likely refuse it.",
+    "domainHintLink": "Check SPF, DKIM and DMARC"
   },
   "emailTest": {
-    "title": "投递检查",
-    "description": "仅通过一个提供商发送真实邮件（不进行故障转移），然后确认其发件域名已发布 SPF、DKIM 和 DMARC。",
-    "provider": "发送途径",
-    "to": "收件地址",
-    "domainFor": "{{name}} 的域名"
+    "title": "Delivery check",
+    "description": "Send a real message through one provider alone (no failover), then confirm its sender domain publishes SPF, DKIM and DMARC.",
+    "provider": "Send through",
+    "to": "Send to",
+    "domainFor": "Domain for {{name}}"
   },
   "emailPresets": {
-    "intro": "选择你的提供商，其连接详情会自动填入，你只需添加凭据和发件地址。",
-    "docs": "提供商文档",
+    "intro": "Pick your provider. Its connection details are filled in, you only add the credential and sender.",
+    "docs": "Provider docs",
     "items": {
       "resend": {
         "name": "Resend",
-        "bestFor": "使用已验证域名进行简单的 API 发送。",
-        "credentialHint": "在 Resend 控制台的 API Keys 下创建 API 密钥。"
+        "bestFor": "Simple API sending with a verified domain.",
+        "credentialHint": "Create an API key under API Keys in the Resend dashboard."
       },
       "ses": {
-        "name": "Amazon SES（API）",
-        "bestFor": "希望使用 IAM 密钥调用 SES API 的 AWS 账户。",
-        "credentialHint": "使用有权通过 SES 发送邮件的 IAM 访问密钥对应的密钥。"
+        "name": "Amazon SES (API)",
+        "bestFor": "AWS accounts that want the SES API with an IAM key.",
+        "credentialHint": "Use the secret of an IAM access key allowed to send with SES."
       },
       "ses_smtp": {
-        "name": "Amazon SES（SMTP）",
-        "bestFor": "更倾向于使用 SMTP 凭据的 AWS 账户。",
-        "credentialHint": "在 SES 控制台的 SMTP 设置下创建 SMTP 凭据。它们不是你的 IAM 密钥。"
+        "name": "Amazon SES (SMTP)",
+        "bestFor": "AWS accounts that prefer SMTP credentials.",
+        "credentialHint": "Create SMTP credentials in the SES console under SMTP settings. They are not your IAM keys."
       },
       "postmark": {
         "name": "Postmark",
-        "bestFor": "带有已验证发件人签名的事务性邮件。",
-        "credentialHint": "从你的 Postmark 服务器复制 Server API token。"
+        "bestFor": "Transactional mail with a verified sender signature.",
+        "credentialHint": "Copy the Server API token from your Postmark server."
       },
       "sendgrid": {
         "name": "SendGrid",
-        "bestFor": "已完成域名认证的现有 SendGrid 账户。",
-        "credentialHint": "在 Settings 下的 API Keys 中创建具有 Mail Send 权限的 API 密钥。"
+        "bestFor": "Existing SendGrid accounts with domain authentication.",
+        "credentialHint": "Create an API key with Mail Send access under Settings, API Keys."
       },
       "mailgun": {
         "name": "Mailgun",
-        "bestFor": "从你在 Mailgun 中验证过的域名发送。",
-        "credentialHint": "从 Mailgun 控制台复制一个发送用的 API 密钥，然后输入你的发送域名。"
+        "bestFor": "Sending from a domain you verified with Mailgun.",
+        "credentialHint": "Copy a sending API key from the Mailgun dashboard, then enter your sending domain."
       },
       "gmail": {
-        "name": "Google Workspace 或 Gmail",
-        "bestFor": "来自 Google 账户的低流量邮件。",
-        "credentialHint": "为该账户使用应用专用密码。用户名请填写完整的账户地址。"
+        "name": "Google Workspace or Gmail",
+        "bestFor": "Low volume mail from a Google account.",
+        "credentialHint": "Use an app password for the account. Set the username to the full account address."
       },
       "microsoft365": {
         "name": "Microsoft 365",
-        "bestFor": "来自 Microsoft 365 邮箱的低流量邮件。",
-        "credentialHint": "使用邮箱密码或应用专用密码。用户名请填写完整的邮箱地址。"
+        "bestFor": "Low volume mail from a Microsoft 365 mailbox.",
+        "credentialHint": "Use the mailbox password or app password. Set the username to the full mailbox address."
       },
       "brevo": {
         "name": "Brevo",
-        "bestFor": "通过 SMTP 中继发送的 Brevo 账户。",
-        "credentialHint": "在你的 Brevo 账户中创建 SMTP 密钥。用户名为你的 Brevo 登录名。"
+        "bestFor": "Brevo accounts that send through the SMTP relay.",
+        "credentialHint": "Create an SMTP key in your Brevo account. The username is your Brevo login."
       },
       "smtp": {
-        "name": "其他 SMTP 服务器",
-        "bestFor": "任何支持 SMTP 的邮件服务器或中继。",
-        "credentialHint": "使用你的邮件服务器提供的密码。"
+        "name": "Other SMTP server",
+        "bestFor": "Any mail server or relay that speaks SMTP.",
+        "credentialHint": "Use the password your mail server gives you."
       }
     },
     "ownMailServer": {
-      "name": "使用我的邮件服务器",
-      "bestFor": "通过邮件页面，以你自己的域名的 noreply 地址发送。"
+      "name": "Use my mail server",
+      "bestFor": "Send as noreply from your own domain through the Mail page."
     }
   },
   "senderAdvice": {
-    "domain": "{{service}} 仅从在该服务中验证过的域名发信，而 {{domain}} 是你的域名。",
-    "noDomain": "{{service}} 仅从在该服务中验证过的域名发信。此服务器还没有自己的域名，请输入你域名上的地址。",
-    "mailbox": "{{service}} 仅能以已登录的邮箱或其别名发信。",
-    "smtp": "大多数邮件服务器要求使用你登录时的地址。",
-    "subdomain": "使用 {{subdomain}} 这样的邮件子域名，可将 {{domain}} 的信誉隔离开。",
-    "rejected": "{{service}} 会拒绝来自 {{domain}} 的邮件：无法在该服务中验证此域名。",
-    "verify": "在 {{service}} 验证你的域名",
-    "preview": "收件箱中的显示效果"
+    "domain": "{{service}} only sends from a domain you verify there, and {{domain}} is yours.",
+    "noDomain": "{{service}} only sends from a domain you verify there. This server has no domain of its own yet, so type an address on yours.",
+    "mailbox": "{{service}} sends only as the signed in mailbox or one of its aliases.",
+    "smtp": "Most mail servers expect the address you sign in with.",
+    "subdomain": "A mail subdomain such as {{subdomain}} keeps the reputation of {{domain}} separate.",
+    "rejected": "{{service}} will reject mail from {{domain}}: you cannot verify that domain there.",
+    "verify": "Verify your domain at {{service}}",
+    "preview": "How the inbox shows it"
   },
   "paste": {
-    "label": "粘贴 SMTP 设置",
-    "accepts": "SMTP_HOST 形式的行，或 smtp:// 与 smtps:// URL",
-    "what": "SMTP 设置",
-    "fromLater": "发件人地址将在下一步填写。"
+    "label": "Paste SMTP settings",
+    "accepts": "SMTP_HOST style lines or an smtp:// or smtps:// URL",
+    "what": "SMTP settings",
+    "fromLater": "The From address is asked on the next step."
   }
 }

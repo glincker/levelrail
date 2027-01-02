@@ -1,363 +1,363 @@
 {
   "vaultDisconnect": {
-    "title": "Отключить Vault?",
-    "body": "Приложения, читающие переменные окружения из Vault, не смогут развернуться при следующем деплое. Сохранённые учётные данные будут удалены.",
-    "confirm": "Отключить"
+    "title": "Disconnect Vault?",
+    "body": "Apps that read environment variables from Vault will fail on their next deploy. The saved credential is removed.",
+    "confirm": "Disconnect"
   },
   "page": {
-    "title": "Центр безопасности",
-    "description": "Ваша оценка безопасности, что исправить в первую очередь, а также все сессии и устройства, которые имеют доступ к этой панели управления.",
+    "title": "Security center",
+    "description": "Your security score, what to fix first, and every session and device that can reach this control plane.",
     "tabs": {
-      "checklist": "Чек-лист",
-      "sessions": "Сессии и устройства",
-      "policy": "Политика",
-      "rotations": "Ротации секретов",
-      "compliance": "Соответствие",
-      "exposure": "Доступность из интернета",
-      "advisories": "Бюллетени",
-      "server": "Сервер",
-      "encryption": "Шифрование",
-      "reports": "Отчёты браузера"
+      "checklist": "Checklist",
+      "sessions": "Sessions and devices",
+      "policy": "Policy",
+      "rotations": "Secret rotations",
+      "compliance": "Compliance",
+      "exposure": "Exposure",
+      "advisories": "Advisories",
+      "server": "Server",
+      "encryption": "Encryption",
+      "reports": "Browser reports"
     },
-    "loadError": "Не удалось загрузить центр безопасности.",
-    "retry": "Повторить"
+    "loadError": "Could not load the security center.",
+    "retry": "Try again"
   },
   "score": {
-    "label": "Оценка безопасности",
-    "grade": "Оценка {{grade}}",
-    "generated": "Проверено {{time}}",
-    "failing": "Критических: {{critical}}, высоких: {{high}}, средних: {{medium}}, низких: {{low}}",
-    "passing": "Пройдено проверок: {{count}}",
-    "unknown": "Не удалось проверить: {{count}}",
-    "recommended": "Рекомендуемых шагов: {{count}}. Они не влияют на оценку, пока вы не развернете приложение",
-    "summaryOnly": "Полный чек-лист видят только администраторы. Попросите администратора проверить пункты, влияющие на эту оценку."
+    "label": "Security score",
+    "grade": "Grade {{grade}}",
+    "generated": "Checked {{time}}",
+    "failing": "{{critical}} critical, {{high}} high, {{medium}} medium, {{low}} low",
+    "passing": "{{count}} checks pass",
+    "unknown": "{{count}} could not be checked",
+    "recommended": "{{count}} recommended steps do not affect the score until you deploy an app",
+    "summaryOnly": "Only admins see the full checklist. Ask an admin to review the items behind this score."
   },
   "severity": {
-    "critical": "Критично",
-    "high": "Высокая",
-    "medium": "Средняя",
-    "low": "Низкая",
+    "critical": "Critical",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
     "info": "Info"
   },
   "status": {
-    "pass": "Пройдено",
-    "fail": "Исправить",
-    "recommended": "Рекомендуется",
-    "unknown": "Неизвестно"
+    "pass": "Pass",
+    "fail": "Fix this",
+    "recommended": "Recommended",
+    "unknown": "Unknown"
   },
   "supplyGate": {
     "blockOnHigh": {
-      "label": "Блокировать при высокой или критической",
-      "summary": "Задерживать релизы с серьезными находками.",
-      "detail": "Релиз с высокой или критической уязвимостью не выходит в работу. Предыдущий релиз продолжает работать, а деплой записывает причину. Если сбоит сам сканер, релиз разрешается."
+      "label": "Block on high or critical",
+      "summary": "Hold releases with serious findings.",
+      "detail": "A release with a high or critical vulnerability does not go live. The previous release keeps serving and the deploy records why. If the scanner itself fails, the release is allowed."
     }
   },
   "scanFailure": {
-    "label": "Если сканирование не удалось",
-    "open": "Открыто",
-    "closed": "Закрыто",
-    "openHint": "Открыто: релиз всё равно выходит, если сканер упал или не уложился во время. Действует для каждого приложения с блокирующим шлюзом.",
-    "closedHint": "Закрыто: релиз задерживается, если сканер упал или не уложился во время, а неизвестная серьёзность считается критической. Действует для каждого приложения с блокирующим шлюзом.",
-    "confirmWeaken": "Подтвердить более слабую настройку",
-    "saved": "Политика при сбое сканирования обновлена.",
-    "error": "Не удалось обновить политику при сбое сканирования."
+    "label": "If the scan fails",
+    "open": "Open",
+    "closed": "Closed",
+    "openHint": "Open: a release still goes live when the scanner fails or times out. Applies to every app with a blocking gate.",
+    "closedHint": "Closed: a release is held when the scanner fails or times out, and unknown severities count as critical. Applies to every app with a blocking gate.",
+    "confirmWeaken": "Confirm weaker setting",
+    "saved": "Scan failure policy updated.",
+    "error": "Could not update the scan failure policy."
   },
   "exceptions": {
-    "downloadVex": "Скачать VEX",
-    "vexError": "Не удалось скачать документ VEX",
-    "title": "Исключения CVE",
-    "hint": "Пропускают одну находку через шлюз для этого приложения. Каждому нужны владелец, причина и срок не более {{max}} дн.",
-    "loading": "Загрузка исключений",
-    "empty": "Исключений нет. Шлюз оценивает каждую находку.",
-    "expired": "Истекло",
-    "active": "Действует",
-    "until": "До {{date}}",
-    "expiredOn": "Истекло {{date}}",
-    "remove": "Удалить",
-    "removeLabel": "Удалить исключение {{id}}",
-    "formLabel": "Добавить исключение CVE",
-    "vulnId": "ID уязвимости",
+    "downloadVex": "Download VEX",
+    "vexError": "Could not download the VEX document",
+    "title": "CVE exceptions",
+    "hint": "Let one finding pass the gate for this app. Each needs an owner, a reason and an expiry of at most {{max}} days.",
+    "loading": "Loading exceptions",
+    "empty": "No exceptions. Every finding is judged by the gate.",
+    "expired": "Expired",
+    "active": "Active",
+    "until": "Until {{date}}",
+    "expiredOn": "Expired {{date}}",
+    "remove": "Remove",
+    "removeLabel": "Remove exception {{id}}",
+    "formLabel": "Add a CVE exception",
+    "vulnId": "Vulnerability ID",
     "vulnIdExample": "CVE-2024-12345",
-    "owner": "Владелец",
-    "reason": "Причина",
-    "days": "Истекает через (дн.)",
-    "daysInvalid": "Срок должен быть от 1 до {{max}} дн.",
-    "add": "Добавить исключение",
-    "added": "Исключение добавлено.",
-    "addError": "Не удалось добавить исключение.",
-    "removeError": "Не удалось удалить исключение."
+    "owner": "Owner",
+    "reason": "Reason",
+    "days": "Expires in (days)",
+    "daysInvalid": "Expiry must be between 1 and {{max}} days.",
+    "add": "Add exception",
+    "added": "Exception added.",
+    "addError": "Could not add the exception.",
+    "removeError": "Could not remove the exception."
   },
   "reach": {
-    "title": "Что доступно из интернета",
-    "description": "Каждый домен и опубликованный порт по приложениям и базам данных, с исправлением для того, что не должно быть открыто. Исправления используют те же элементы управления, что и страницы приложения, файервола и базы данных.",
-    "recheck": "Проверить снова",
-    "rechecking": "Проверка",
-    "recheckError": "Не удалось проверить снова.",
-    "loadError": "Не удалось загрузить отчет о доступности.",
-    "rulesUnreadable": "Правила файервола узла не удалось прочитать, поэтому ограниченный порт может показываться открытым.",
-    "clean": "Ничего опасного не доступно. Опубликованных портов, суженных правилами файервола: {{count}}.",
-    "subjects": "Приложения и базы данных",
-    "private": "Недоступно снаружи",
-    "fixed": "Исправлено. Отчет проверен заново.",
-    "stillFailing": "Изменение применено, но проблема осталась.",
-    "applyError": "Не удалось применить исправление.",
+    "title": "What the internet can reach",
+    "description": "Every domain and published port per app and database, with a fix for what should not be open. Fixes use the same controls as the app, firewall and database pages.",
+    "recheck": "Re-check",
+    "rechecking": "Checking",
+    "recheckError": "Could not re-check.",
+    "loadError": "Could not load the exposure report.",
+    "rulesUnreadable": "A node's firewall rules could not be read, so a restricted port may show as open.",
+    "clean": "Nothing risky is reachable. {{count}} published ports are narrowed by firewall rules.",
+    "subjects": "Apps and databases",
+    "private": "Not reachable from outside",
+    "fixed": "Fixed. The report was re-checked.",
+    "stillFailing": "The change was applied but the finding is still there.",
+    "applyError": "Could not apply the fix.",
     "severity": {
-      "high": "Высокая",
-      "medium": "Средняя",
-      "low": "Низкая",
-      "info": "Инфо"
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "info": "Info"
     },
     "type": {
-      "app": "Приложение",
-      "database": "База данных"
+      "app": "App",
+      "database": "Database"
     },
     "kinds": {
       "app_direct_port": {
-        "title": "{{name}} открыто на {{port}}",
-        "why": "Прямой порт обходит TLS, шлюзы входа и щит. Отдача через прокси закрывает порт.",
-        "fix": "Отдавать через прокси"
+        "title": "{{name}} is open on {{port}}",
+        "why": "A direct port skips TLS, sign-in gates and the shield. Serving it through the proxy closes the port.",
+        "fix": "Serve through the proxy"
       },
       "app_no_shield": {
-        "title": "У {{name}} нет щита на {{domain}}",
-        "why": "Без лимитов частоты один клиент может занять все ресурсы приложения.",
-        "fix": "Применить рекомендуемый щит"
+        "title": "{{name}} has no shield on {{domain}}",
+        "why": "Without rate limits one client can use all of the app's capacity.",
+        "fix": "Apply recommended shield"
       },
       "database_public": {
-        "title": "База данных {{name}} открыта в интернет на {{port}}",
-        "why": "Любой, кто найдет порт, может попытаться войти. Ограничьте доступ известными адресами или сделайте базу приватной.",
-        "fix": "Проверить доступ"
+        "title": "Database {{name}} is open to the internet on {{port}}",
+        "why": "Anyone who finds the port can try to sign in. Restrict it to known addresses or make it private.",
+        "fix": "Review access"
       },
       "port_exposed": {
-        "title": "{{container}} открыт на {{port}}",
-        "why": "Docker публикует порты в обход файервола хоста, поэтому до этого порта может добраться кто угодно.",
-        "fix": "Ограничить в файерволе"
+        "title": "{{container}} is open on {{port}}",
+        "why": "Docker publishes ports past the host firewall, so anyone can reach this one.",
+        "fix": "Restrict in firewall"
       },
       "docker_api": {
-        "title": "API Docker открыт на {{port}}",
-        "why": "Любой, кто до него дотянется, управляет всеми контейнерами на сервере.",
-        "fix": "Ограничить в файерволе"
+        "title": "The Docker API is open on {{port}}",
+        "why": "Anyone who reaches it controls every container on the server.",
+        "fix": "Restrict in firewall"
       }
     },
     "confirm": {
-      "title": "Закрыть прямой порт?",
-      "description": "Приложение будет пересоздано с тем же образом и станет доступно только через прокси. Все, что использует прямой адрес, перестанет работать.",
-      "confirm": "Закрыть порт",
-      "pending": "Применение"
+      "title": "Close the direct port?",
+      "description": "The app is recreated with the same image and is then reachable only through the proxy. Anything using the direct address stops working.",
+      "confirm": "Close the port",
+      "pending": "Applying"
     }
   },
   "checklist": {
-    "platform": "Платформа",
-    "account": "Ваш аккаунт",
-    "empty": "Пока нечего проверять.",
-    "count": "Затронуто: {{count}}",
-    "showPassing": "Показать пройденные проверки",
-    "hidePassing": "Скрыть пройденные проверки",
-    "fix": "Исправить",
-    "open": "Открыть",
-    "cli": "Через CLI",
-    "applied": "Изменение применено.",
-    "applyError": "Не удалось применить изменение."
+    "platform": "Platform",
+    "account": "Your account",
+    "empty": "Nothing to check yet.",
+    "count": "{{count}} affected",
+    "showPassing": "Show passing checks",
+    "hidePassing": "Hide passing checks",
+    "fix": "Fix",
+    "open": "Open",
+    "cli": "From the CLI",
+    "applied": "Change applied.",
+    "applyError": "Could not apply the change."
   },
   "items": {
     "admin_without_mfa": {
-      "title": "Администраторы без двухфакторной аутентификации или passkey",
-      "pass": "У каждого администратора есть двухфакторная аутентификация или passkey",
-      "why": "Одного утекшего пароля администратора достаточно для полного контроля над всеми приложениями и секретами."
+      "title": "Admins without two-factor or a passkey",
+      "pass": "Every admin has two-factor or a passkey",
+      "why": "A leaked admin password alone would give full control of every app and secret."
     },
     "account_flagged": {
-      "title": "Аккаунты, отмеченные для смены пароля",
-      "pass": "Нет аккаунтов, отмеченных для сброса пароля",
-      "why": "Кто-то сообщил о входе в эти аккаунты, который не был их владельцем."
+      "title": "Accounts flagged for a new password",
+      "pass": "No account is flagged for a password reset",
+      "why": "Someone reported a sign-in to these accounts that was not theirs."
     },
     "recovery_codes_missing": {
-      "title": "Аккаунты без оставшихся кодов восстановления",
-      "pass": "У каждого аккаунта с двухфакторной аутентификацией есть коды восстановления",
-      "why": "Потеря приложения-аутентификатора заблокирует эти аккаунты без возможности вернуться."
+      "title": "Accounts with no recovery codes left",
+      "pass": "Every two-factor account has recovery codes",
+      "why": "Losing the authenticator app would lock these accounts out with no way back in."
     },
     "no_admin_passkey": {
-      "title": "Ни у одного администратора нет passkey",
-      "pass": "У администраторов passkey: {{count}}",
-      "why": "Passkey нельзя выманить фишингом или использовать повторно, в отличие от паролей и кодов."
+      "title": "No admin has a passkey",
+      "pass": "Admins have {{count}} passkey(s)",
+      "why": "Passkeys cannot be phished or reused, unlike passwords and codes."
     },
     "token_root": {
-      "title": "API-токены с правом root",
-      "pass": "Нет API-токенов с правом root",
-      "why": "Токен root может все, что может администратор, включая выпуск новых токенов."
+      "title": "API tokens that hold root",
+      "pass": "No API token holds root",
+      "why": "A root token can do anything an admin can, including minting more tokens."
     },
     "token_no_expiry": {
-      "title": "API-токены без срока действия",
-      "pass": "У каждого API-токена есть срок действия",
-      "why": "Токен без срока действия продолжает работать, когда о нем уже никто не помнит."
+      "title": "API tokens that never expire",
+      "pass": "Every API token has an expiry",
+      "why": "A token without an expiry keeps working long after anyone remembers it exists."
     },
     "token_signin_approve": {
-      "title": "API-токены, которые могут подтверждать входы",
-      "pass": "Ни один API-токен не может подтверждать входы",
-      "why": "Такой токен может раскрывать коды входа и подтверждать новые браузеры для своего владельца."
+      "title": "API tokens that can approve sign-ins",
+      "pass": "No API token can approve sign-ins",
+      "why": "Such a token can reveal sign-in codes and approve new browsers for its owner."
     },
     "token_unused": {
-      "title": "API-токены, давно не используемые",
-      "pass": "Нет давно не используемых API-токенов",
-      "why": "Неиспользуемые токены это чистый риск: отзовите то, что больше не нужно."
+      "title": "API tokens unused for a long time",
+      "pass": "No long-unused API tokens",
+      "why": "Unused tokens are pure risk: revoke what nothing needs anymore."
     },
     "sessions_old": {
-      "title": "Старые сессии, в которых вход все еще выполнен",
-      "pass": "Старых сессий нет",
-      "why": "Долгоживущие сессии на забытых браузерах это легкий путь внутрь."
+      "title": "Old sessions still signed in",
+      "pass": "No old sessions",
+      "why": "Long-lived sessions on forgotten browsers are an easy way in."
     },
     "secret_reveal_allow": {
-      "title": "Значения секретов можно раскрыть без подтверждения",
-      "pass": "Для раскрытия значения секрета нужно подтверждение паролем или passkey",
-      "why": "При APP_SECRET_REVEAL=allow любой, у кого есть read:sensitive или украденная сессия, может прочитать все значения секретов. Установите step_up."
+      "title": "Secret values can be revealed without confirming",
+      "pass": "Revealing a secret value needs a password or passkey confirmation",
+      "why": "With APP_SECRET_REVEAL=allow, anyone holding read:sensitive or a stolen session can read every secret value. Set it to step_up."
     },
     "new_device_approval_off": {
-      "title": "Подтверждение нового браузера отключено",
-      "pass": "Подтверждение нового браузера включено",
-      "why": "Без него украденный пароль позволяет войти откуда угодно без дополнительной проверки."
+      "title": "New browser approval is off",
+      "pass": "New browser approval is on",
+      "why": "Without it, a stolen password signs in from anywhere with no second look."
     },
     "approval_password_only": {
-      "title": "Подтверждение нового браузера нужно только для входа по паролю",
-      "pass": "Подтверждение нового браузера нужно для любого способа входа",
-      "why": "Входы по passkey и OAuth из нового браузера сейчас пропускают шаг подтверждения."
+      "title": "Only password sign-ins need new browser approval",
+      "pass": "Every sign-in method needs new browser approval",
+      "why": "Passkey and OAuth sign-ins from a new browser skip the approval step today."
     },
     "code_login_admins": {
-      "title": "Администраторы могут входить по коду",
-      "pass": "Администраторы не могут входить по коду",
-      "why": "Код, отправленный в открытую сессию или на email, это более слабый путь в аккаунт администратора."
+      "title": "Admins can sign in with a code",
+      "pass": "Admins cannot sign in with a code",
+      "why": "A code sent to an open session or email is a weaker path into an admin account."
     },
     "public_exposure": {
-      "title": "Порты контейнеров открыты в интернет",
-      "pass": "Нет неограниченных публичных портов",
-      "why": "Docker публикует порты в обход файервола хоста, поэтому они доступны любому."
+      "title": "Container ports open to the internet",
+      "pass": "No unrestricted public ports",
+      "why": "Docker publishes ports past the host firewall, so these are reachable by anyone."
     },
     "docker_api_exposed": {
-      "title": "API Docker доступен из интернета",
-      "pass": "API Docker не открыт",
-      "why": "Доступ к API Docker без аутентификации это полный контроль над сервером."
+      "title": "The Docker API is reachable from the internet",
+      "pass": "The Docker API is not exposed",
+      "why": "Unauthenticated Docker API access is full control of the server."
     },
     "offbox_backup_off": {
-      "title": "Внешние резервные копии панели управления отключены",
-      "pass": "Зашифрованные внешние резервные копии включены",
-      "why": "Потеря этой машины означает потерю всех определений приложений, секретов и сертификатов."
+      "title": "Off-box control plane backups are off",
+      "pass": "Encrypted off-box backups are on",
+      "why": "Losing this machine would lose every app definition, secret and certificate."
     },
     "offsite_backup_unencrypted": {
-      "title": "Места хранения резервных копий без шифрования",
-      "pass": "Все места хранения резервных копий зашифрованы",
-      "why": "Копию без шифрования может прочитать любой, кто получит доступ к этому хранилищу. Включите шифрование в настройках места хранения резервных копий и создайте новую копию."
+      "title": "Backup destinations without encryption",
+      "pass": "Every backup destination is encrypted",
+      "why": "A copy stored unencrypted can be read by anyone who gets into that storage. Turn encryption on in the backup destination settings, then run a new backup."
     },
     "audit_anchor_off": {
-      "title": "Внешний якорь журнала аудита не настроен",
-      "pass": "Внешний якорь журнала аудита включен",
-      "why": "Без копии верхушки цепочки аудита вне этой машины тот, у кого здесь есть root, может переписать историю и пересоздать подписи незаметно."
+      "title": "No off-box audit log anchor is configured",
+      "pass": "An off-box audit log anchor is on",
+      "why": "Without a copy of the audit chain head outside this machine, someone with root here can rewrite history and re-sign it undetected."
     },
     "master_key_rotation": {
-      "title": "Мастер-ключ отсутствует или давно не ротировался",
-      "pass": "Мастер-ключ недавно ротирован",
-      "why": "Ротация мастер-ключа ограничивает то, что сможет расшифровать старая утекшая копия."
+      "title": "The master key is missing or overdue for rotation",
+      "pass": "The master key was rotated recently",
+      "why": "Rotating the master key limits what an old leaked copy can decrypt."
     },
     "secrets_old": {
-      "title": "Секреты старше {{detail}}",
-      "pass": "Устаревших секретов нет",
-      "why": "Старые секреты с большей вероятностью где-то утекли."
+      "title": "Secrets older than {{detail}}",
+      "pass": "No stale secrets",
+      "why": "Old secrets are more likely to have leaked somewhere along the way."
     },
     "tls_not_public": {
-      "title": "Домены без публично доверенного сертификата",
-      "pass": "У каждого домена есть публичный сертификат",
-      "why": "Браузеры предупреждают об этих доменах, и люди привыкают игнорировать предупреждения."
+      "title": "Domains without a publicly trusted certificate",
+      "pass": "Every domain has a public certificate",
+      "why": "Browsers warn on these domains, which trains people to click through warnings."
     },
     "hsts_off": {
-      "title": "HSTS отключен при наличии настоящих сертификатов",
-      "pass": "HSTS включен или пока не нужен",
-      "why": "Без HSTS первый визит по обычному HTTP можно перехватить и понизить уровень защиты."
+      "title": "HSTS is off while real certificates are in place",
+      "pass": "HSTS is on or not needed yet",
+      "why": "Without HSTS, a first visit over plain HTTP can be intercepted and downgraded."
     },
     "domains_unshielded": {
-      "title": "Домены без щита",
-      "pass": "У каждого маршрутизируемого домена есть щит",
-      "why": "Щит ограничивает запросы на посетителя и отсекает злоупотребляющих ботов, чтобы один шумный клиент не мешал остальным."
+      "title": "Domains without a shield",
+      "pass": "Every routed domain has a shield",
+      "why": "A shield caps requests per visitor and turns away abusive bots, so one noisy client cannot starve the rest."
     },
     "saml_open_domains": {
-      "title": "Подключения SAML, принимающие любой домен email",
-      "pass": "Каждое включенное подключение SAML ограничивает вход вашими доменами",
-      "why": "Без списка разрешенных доменов любой адрес, заявленный вашим провайдером удостоверений, может совпасть с аккаунтом здесь. Добавьте свои домены в настройках подключения."
+      "title": "SAML connections that accept any email domain",
+      "pass": "Every enabled SAML connection limits sign-in to your domains",
+      "why": "Without an allowed domain list, any address your identity provider asserts can match an account here. Add your domains in the connection settings."
     },
     "microsoft_no_tenant": {
-      "title": "Вход через Microsoft не привязан к одному тенанту",
-      "pass": "Вход через Microsoft выключен или привязан к вашему тенанту",
-      "why": "В общем тенанте любой каталог может заявить адрес email, поэтому новые аккаунты из него не создаются. Укажите ID тенанта в настройках провайдера Microsoft."
+      "title": "Microsoft sign-in is not tied to one tenant",
+      "pass": "Microsoft sign-in is off or tied to your tenant",
+      "why": "On the shared tenant any directory can assert an email address, so no new accounts are created from it. Set your tenant id in the Microsoft provider settings."
     },
     "agents_outdated": {
-      "title": "Агенты узлов старше минимальной версии",
-      "pass": "Все агенты узлов актуальны",
-      "why": "Старые агенты пропускают исправления безопасности, которых уже ожидает панель управления."
+      "title": "Node agents older than the minimum version",
+      "pass": "Every node agent is current",
+      "why": "Old agents miss security fixes that the control plane already expects."
     },
     "login_anomalies": {
-      "title": "Всплески неудачных входов",
-      "pass": "Нет всплесков неудачных входов",
-      "why": "Много неверных паролей за короткое время обычно означает, что кто-то подбирает пароль."
+      "title": "Bursts of failed sign-ins",
+      "pass": "No bursts of failed sign-ins",
+      "why": "Many wrong passwords in a short time usually means someone is guessing."
     },
     "own_mfa": {
-      "title": "В вашем аккаунте нет двухфакторной аутентификации или passkey",
-      "pass": "В вашем аккаунте есть двухфакторная аутентификация или passkey",
-      "why": "Для входа от вашего имени достаточно одного пароля."
+      "title": "Your account has no two-factor or passkey",
+      "pass": "Your account has two-factor or a passkey",
+      "why": "Your password alone is all it takes to sign in as you."
     },
     "own_recovery_codes": {
-      "title": "У вас не осталось кодов восстановления",
-      "pass": "У вас есть коды восстановления",
-      "why": "Без них потеря аутентификатора заблокирует вам доступ."
+      "title": "You have no recovery codes left",
+      "pass": "You have recovery codes",
+      "why": "Without them, losing your authenticator locks you out."
     },
     "own_account_flagged": {
-      "title": "Вашему аккаунту нужен новый пароль",
-      "pass": "Ваш аккаунт не отмечен",
-      "why": "О входе в ваш аккаунт сообщили, что это были не вы."
+      "title": "Your account needs a new password",
+      "pass": "Your account is not flagged",
+      "why": "A sign-in to your account was reported as not yours."
     },
     "agent_token_unnamed": {
-      "title": "У API-токенов с правом изменений нет имени агента",
-      "pass": "Каждый токен записи или деплоя помечен или проверен",
-      "why": "Токен без имени агента не подчиняется контролю ИИ, поэтому ИИ-инструмент с ним действует без ограничений по режиму и окружению."
+      "title": "API tokens that can change things have no agent name",
+      "pass": "Every write or deploy token is labelled or reviewed",
+      "why": "A token with no agent name is not governed by AI control, so an AI tool holding it acts with no mode or environment limits."
     },
     "ai_control_admin": {
-      "title": "Контроль ИИ в режиме администратора",
-      "pass": "Контроль ИИ ниже режима администратора",
-      "why": "Режим администратора позволяет агентам менять настройки и доступ, а не только приложения. Режима operate достаточно для повседневных деплоев."
+      "title": "AI control is in admin mode",
+      "pass": "AI control is below admin mode",
+      "why": "Admin mode lets agents change settings and access, not only apps. Operate mode covers day to day deploys."
     },
     "agent_tokens_production": {
-      "title": "Токены агентов могут менять прод",
-      "pass": "Ни один токен агента не может менять прод",
-      "why": "Пока контроль ИИ выше observe, токены агентов с правом записи или деплоя все еще могут дойти до маршрутов, которые защита прода не покрывает, например apply и окружения."
+      "title": "Agent tokens can change production",
+      "pass": "No agent token can change production",
+      "why": "While AI control is above observe, agent tokens that can write or deploy can still reach routes the production guard does not cover, such as apply and environments."
     },
     "prod_env_unprotected": {
-      "title": "Продакшен-окружения без защиты",
-      "pass": "Все продакшен-окружения защищены",
-      "why": "Защищенное окружение требует подтверждения, прежде чем в него попадут деплои, откаты и продвижения."
+      "title": "Production environments without protection",
+      "pass": "Every production environment is protected",
+      "why": "A protected environment asks for approval before deploys, rollbacks and promotions reach it."
     },
     "prod_apps_unguarded": {
-      "title": "Продакшен-приложения без действующей политики деплоя",
-      "pass": "У каждого продакшен-приложения есть действующая политика деплоя",
-      "why": "Правило в режиме warn только сообщает. Без правила в режиме enforce ничто не блокирует рискованный деплой в продакшен-приложение."
+      "title": "Production apps with no enforcing deploy policy",
+      "pass": "Every production app has an enforcing deploy policy",
+      "why": "A rule in warn mode only reports. Without a rule in enforce mode, nothing blocks a risky deploy to a production app."
     },
     "audit_sink_none": {
-      "title": "Журнал аудита никуда не отправляется",
-      "pass": "Журнал аудита пересылается во внешнее назначение",
-      "why": "Поток аудита вне этой машины сохраняет запись действий агентов и деплоев, даже если этот хост будет потерян."
+      "title": "The audit log is not sent anywhere",
+      "pass": "The audit log is forwarded to an external destination",
+      "why": "An audit stream outside this machine keeps a record of agent and deploy actions even if this host is lost."
     },
     "approval_without_session_allow": {
-      "title": "Входы без другой активной сессии разрешены",
-      "pass": "Входы без другой активной сессии ждут подтверждения",
-      "why": "Верный пароль сам по себе пускает внутрь, когда нет другой открытой сессии. Режим hold заставляет такие входы ждать подтверждения вне браузера."
+      "title": "Sign-ins with no other live session are allowed",
+      "pass": "Sign-ins with no other live session are held for approval",
+      "why": "A correct password alone lets someone in when no other session is open. Hold makes those sign-ins wait for approval from outside the browser."
     },
     "host_ssh_password_login": {
-      "title": "SSH на этом сервере принимает пароли",
-      "pass": "Вход по SSH с паролем выключен",
-      "why": "Пароли можно подобрать. Используйте ключи."
+      "title": "SSH accepts password logins on this server",
+      "pass": "SSH password login is off",
+      "why": "Passwords can be guessed. Use keys instead."
     },
     "host_ssh_root_login": {
-      "title": "SSH разрешает root вход с паролем",
-      "pass": "Root не может войти по SSH с паролем",
-      "why": "Подобранный пароль root даёт полный контроль над сервером."
+      "title": "SSH lets root log in with a password",
+      "pass": "Root cannot log in over SSH with a password",
+      "why": "A guessed root password gives full control of the server."
     },
     "host_security_updates_off": {
-      "title": "Автоматические обновления безопасности выключены",
-      "pass": "Автоматические обновления безопасности включены",
-      "why": "Известные уязвимости остаются открытыми до ручного исправления."
+      "title": "Automatic security updates are off",
+      "pass": "Automatic security updates are on",
+      "why": "Known holes stay open until someone patches by hand."
     },
     "tls_min_version_low": {
       "title": "Minimum TLS version is below 1.2",
@@ -381,393 +381,393 @@
     }
   },
   "actions": {
-    "set_policy": "Применить рекомендуемую политику",
-    "disable_code_login_admins": "Отключить вход по коду для администраторов",
-    "review_sessions": "Проверить сессии",
-    "enable_hsts": "Включить HSTS"
+    "set_policy": "Apply the recommended policy",
+    "disable_code_login_admins": "Turn off code sign-in for admins",
+    "review_sessions": "Review sessions",
+    "enable_hsts": "Enable HSTS"
   },
   "hsts": {
-    "title": "Включить HSTS",
-    "description": "Перед включением мы проверяем, что каждый публичный домен отдает публично доверенный сертификат.",
-    "probing": "Проверка сертификатов...",
-    "probeError": "Не удалось выполнить проверку сертификатов.",
-    "trusted": "Доверенный сертификат",
-    "notTrusted": "Самоподписанный, внутренний или недоступный по HTTPS",
-    "noDomains": "Публичные домены пока не настроены.",
-    "blocked": "HSTS остается выключенным, пока все домены не пройдут проверку. С самоподписанным сертификатом браузеры отклонят сайт без возможности обойти предупреждение.",
-    "warning": "HSTS охватывает поддомены, и браузеры запоминают его на 180 дней, поэтому для посетителей, которые его уже увидели, это нельзя отменить.",
-    "recheck": "Проверить снова",
-    "confirm": "Включить HSTS",
-    "enabled": "HSTS включен",
-    "enableError": "Не удалось включить HSTS"
+    "title": "Turn on HSTS",
+    "description": "We check that every public domain serves a publicly trusted certificate before this can be turned on.",
+    "probing": "Checking certificates...",
+    "probeError": "Could not run the certificate check.",
+    "trusted": "Trusted certificate",
+    "notTrusted": "Self-signed, internal or unreachable over HTTPS",
+    "noDomains": "No public domain is configured yet.",
+    "blocked": "HSTS stays off until every domain passes. With a self-signed certificate browsers would refuse the site with no way past the warning.",
+    "warning": "HSTS covers subdomains and browsers remember it for 180 days, so it cannot be undone for visitors who already saw it.",
+    "recheck": "Check again",
+    "confirm": "Turn on HSTS",
+    "enabled": "HSTS is on",
+    "enableError": "Could not turn on HSTS"
   },
   "sessions": {
-    "tableLabel": "Активные сессии",
-    "title": "Активные сессии",
-    "description": "Браузеры, в которых выполнен вход в этот аккаунт. Местоположение это сеть, которой принадлежит адрес, а не место.",
-    "viewing": "Просмотр аккаунта",
-    "self": "Ваш аккаунт",
-    "browser": "Браузер",
-    "network": "Сеть",
-    "created": "Вход выполнен",
-    "lastSeen": "Последняя активность",
-    "expires": "Истекает",
-    "expiresAt": "Истекает: {{time}}",
-    "noExpiry": "Бессрочно",
-    "current": "Этот браузер",
-    "revoke": "Выйти",
-    "revokeAria": "Завершить сессию {{id}}",
-    "revoked": "Сессия завершена.",
-    "revokeError": "Не удалось завершить эту сессию.",
-    "revokeOthers": "Завершить все остальные сессии",
-    "revokeOthersAdmin": "Завершить все сессии этого аккаунта",
-    "revokeOthersDone": "Завершено сессий: {{count}}. Доверенные браузеры и ожидающие входы тоже сброшены.",
-    "empty": "Активных сессий нет.",
-    "devicesTitle": "Доверенные браузеры",
-    "devicesDescription": "Браузеры, которые пропускают подтверждение нового браузера. Удалите те, которые не узнаете.",
-    "devicesEmpty": "Доверенных браузеров нет.",
-    "deviceRemove": "Удалить",
-    "deviceRemoved": "Браузер удален.",
-    "tokensTitle": "API-токены",
-    "tokensDescription": "Токены этого аккаунта с указанием, когда каждый использовался в последний раз.",
-    "tokensEmpty": "API-токенов нет.",
-    "neverUsed": "Не использовался",
-    "usedAgo": "Использован {{time}}",
-    "manageTokens": "Управление токенами",
-    "confirmTitle": "Завершить остальные сессии?",
-    "confirmBody": "Все остальные браузеры с входом в этот аккаунт будут разлогинены, а доверенные браузеры и ожидающие входы сброшены.",
-    "confirm": "Завершить",
-    "cancel": "Отмена",
-    "revokeTitle": "Завершить этот сеанс?",
-    "revokeConsequence": "Этот браузер сразу выйдет из системы и должен будет войти снова.",
-    "deviceTitle": "Удалить {{device}}?",
-    "deviceConsequence": "При следующем входе этот браузер придётся подтвердить снова."
+    "tableLabel": "Active sessions",
+    "title": "Active sessions",
+    "description": "Browsers signed in to this account. The location is the network the address belongs to, not a place.",
+    "viewing": "Viewing account",
+    "self": "Your account",
+    "browser": "Browser",
+    "network": "Network",
+    "created": "Signed in",
+    "lastSeen": "Last active",
+    "expires": "Expires",
+    "expiresAt": "Expires {{time}}",
+    "noExpiry": "Never expires",
+    "current": "This browser",
+    "revoke": "Sign out",
+    "revokeAria": "Sign out session {{id}}",
+    "revoked": "Session signed out.",
+    "revokeError": "Could not sign out that session.",
+    "revokeOthers": "Sign out all other sessions",
+    "revokeOthersAdmin": "Sign out every session of this account",
+    "revokeOthersDone": "Signed out {{count}} session(s). Trusted browsers and waiting sign-ins were reset too.",
+    "empty": "No active sessions.",
+    "devicesTitle": "Trusted browsers",
+    "devicesDescription": "Browsers that skip new browser approval. Remove any you do not recognise.",
+    "devicesEmpty": "No trusted browsers.",
+    "deviceRemove": "Remove",
+    "deviceRemoved": "Browser removed.",
+    "tokensTitle": "API tokens",
+    "tokensDescription": "Tokens owned by this account, with when each was last used.",
+    "tokensEmpty": "No API tokens.",
+    "neverUsed": "Never used",
+    "usedAgo": "Used {{time}}",
+    "manageTokens": "Manage tokens",
+    "confirmTitle": "Sign out other sessions?",
+    "confirmBody": "Every other browser signed in to this account is signed out, and trusted browsers and waiting sign-ins are reset.",
+    "confirm": "Sign them out",
+    "cancel": "Cancel",
+    "revokeTitle": "Sign out this session?",
+    "revokeConsequence": "That browser is signed out at once and has to sign in again.",
+    "deviceTitle": "Remove {{device}}?",
+    "deviceConsequence": "That browser has to be approved again the next time it signs in."
   },
   "policy": {
-    "title": "Политика безопасности",
-    "description": "Правила платформы для подтверждения входа и гигиены API-токенов. Изменения применяются сразу.",
-    "adminOnly": "Менять политику безопасности могут только администраторы.",
+    "title": "Security policy",
+    "description": "Platform rules for sign-in approval and API token hygiene. Changes apply right away.",
+    "adminOnly": "Only admins can change the security policy.",
     "source": {
-      "saved": "Сохранено здесь",
-      "env": "Из окружения",
-      "default": "По умолчанию"
+      "saved": "Saved here",
+      "env": "From the environment",
+      "default": "Default"
     },
-    "approvalScope": "Подтверждение нового браузера применяется к",
-    "scopePasswordOnly": "Только входам по паролю",
-    "scopeAllMethods": "Каждому способу входа (пароль, passkey, OAuth)",
-    "approvalOff": "Подтверждение нового браузера отключено на этом сервере, поэтому эта настройка не действует, пока его не включат обратно.",
-    "maxLifetime": "Максимальный срок жизни API-токена (дней, 0 без ограничения)",
-    "warnUnused": "Помечать токены, не используемые (дней, 0 чтобы отключить)",
-    "disableUnused": "Отключать токены, не используемые (дней, 0 чтобы отключить)",
-    "disableHint": "Токен сначала получает уведомление, а через {{days}} дн. отключается, если им не пользуются.",
-    "save": "Сохранить политику",
-    "saved": "Политика безопасности сохранена.",
-    "saveError": "Не удалось сохранить политику безопасности."
+    "approvalScope": "New browser approval applies to",
+    "scopePasswordOnly": "Password sign-ins only",
+    "scopeAllMethods": "Every sign-in method (password, passkey, OAuth)",
+    "approvalOff": "New browser approval is turned off on this server, so this setting has no effect until it is turned back on.",
+    "maxLifetime": "Longest API token lifetime (days, 0 for no limit)",
+    "warnUnused": "Flag tokens unused for (days, 0 to stop)",
+    "disableUnused": "Disable tokens unused for (days, 0 to stop)",
+    "disableHint": "A token gets a notice first and is disabled {{days}} days later unless it is used.",
+    "save": "Save policy",
+    "saved": "Security policy saved.",
+    "saveError": "Could not save the security policy."
   },
   "account": {
-    "title": "Требовать подтверждение новых браузеров для моего аккаунта",
-    "description": "Просить одну из ваших активных сессий подтверждать любой новый браузер, независимо от способа входа.",
-    "on": "Подтверждение требуется для каждого способа входа в вашем аккаунте.",
-    "off": "Ваш аккаунт следует политике платформы.",
-    "saveError": "Не удалось изменить эту настройку.",
-    "flagged": "О входе в ваш аккаунт сообщили, что это были не вы. Смените пароль сейчас, это снимет предупреждение."
+    "title": "Require approval for new browsers on my account",
+    "description": "Ask one of your signed-in sessions to approve any new browser, whatever sign-in method it uses.",
+    "on": "Approval required for every sign-in method on your account.",
+    "off": "Your account follows the platform policy.",
+    "saveError": "Could not change this setting.",
+    "flagged": "A sign-in to your account was reported as not yours. Change your password now; that clears this warning."
   },
   "alertPage": {
-    "title": "Это были не вы?",
-    "description": "Подтвердите, чтобы завершить сессию этого браузера, забыть ваши доверенные браузеры и отметить аккаунт для смены пароля.",
-    "confirm": "Это не я, завершить сессию",
-    "working": "Завершение сессии...",
-    "done": "Готово. Сессия этого браузера завершена, аккаунт отмечен. Войдите и смените пароль сейчас.",
-    "doneNoSession": "Готово. Эта сессия уже завершилась. Ваш аккаунт отмечен: войдите и смените пароль сейчас.",
-    "signIn": "Перейти ко входу",
-    "missing": "В этой ссылке нет токена. Откройте ссылку из письма снова.",
-    "error": "Эта ссылка недействительна, уже использована или истекла."
+    "title": "Was this sign-in not you?",
+    "description": "Confirm to sign out that browser, forget your trusted browsers and flag your account for a new password.",
+    "confirm": "It was not me, sign it out",
+    "working": "Signing it out...",
+    "done": "Done. That browser is signed out and your account is flagged. Sign in and change your password now.",
+    "doneNoSession": "Done. That session had already ended. Your account is flagged: sign in and change your password now.",
+    "signIn": "Go to sign in",
+    "missing": "This link is missing its token. Open the link from the email again.",
+    "error": "This link is invalid, already used or expired."
   },
   "advisories": {
-    "title": "Известные бюллетени",
-    "off": "Лента бюллетеней не настроена. Задайте APP_ADVISORY_FEED на сервере, чтобы включить ее.",
-    "unsigned": "без подписи",
-    "verified": "подписано, проверено",
-    "invalid": "подпись недействительна",
-    "feed": "Бюллетеней: {{count}}, {{signature}}",
-    "none": "Ни один запущенный образ не соответствует известному бюллетеню.",
-    "summary_one": "{{count}} запущенный образ соответствует известному бюллетеню",
-    "summary_few": "{{count}} запущенных образа соответствуют известному бюллетеню",
-    "summary_many": "{{count}} запущенных образов соответствуют известному бюллетеню",
-    "summary_other": "{{count}} запущенных образа соответствуют известному бюллетеню",
-    "fixedIn": "Исправлено в {{version}}",
-    "reference": "Ссылка",
-    "loadError": "Не удалось загрузить бюллетени."
+    "title": "Known advisories",
+    "off": "No advisory feed is configured. Set APP_ADVISORY_FEED on the server to turn this on.",
+    "unsigned": "unsigned",
+    "verified": "signed, verified",
+    "invalid": "signature invalid",
+    "feed": "{{count}} advisories, {{signature}}",
+    "none": "No running image matches a known advisory.",
+    "fixedIn": "Fixed in {{version}}",
+    "reference": "Reference",
+    "loadError": "Could not load advisories.",
+    "summary_one": "{{count}} running image matches a known advisory",
+    "summary_few": "{{count}} running images match a known advisory",
+    "summary_many": "{{count}} running images match a known advisory",
+    "summary_other": "{{count}} running images match a known advisory"
   },
   "imageScanning": {
     "page": {
-      "title": "Сканирование образов",
-      "description": "Политика сканирования по умолчанию для всего экземпляра."
+      "title": "Image scanning",
+      "description": "The default scan policy for the whole instance."
     },
     "scan": {
-      "label": "Сканировать образы на известные уязвимости"
+      "label": "Scan images for known vulnerabilities"
     },
     "gate": {
-      "label": "Шлюз деплоя",
+      "label": "Deploy gate",
       "options": {
-        "off": "Выкл.",
-        "warn": "Только предупреждать",
-        "block_on_critical": "Блокировать при критических",
-        "block_on_high": "Блокировать при высоких или критических"
+        "off": "Off",
+        "warn": "Warn only",
+        "block_on_critical": "Block on critical",
+        "block_on_high": "Block on high or critical"
       },
-      "needsScan": "Включите сканирование, чтобы использовать шлюз, отличный от «Выкл.»."
+      "needsScan": "Turn scanning on to use a gate other than Off."
     },
     "save": {
-      "action": "Сохранить политику",
-      "pending": "Сохранение",
-      "done": "Политика сохранена."
+      "action": "Save policy",
+      "pending": "Saving",
+      "done": "Policy saved."
     },
-    "inherit": "Приложения без собственной политики наследуют эту.",
-    "serverOff": "Сканирование уязвимостей отключено на этой панели управления, поэтому политика пока не действует.",
-    "rootOnly": "Менять эту политику может только аккаунт root.",
-    "loading": "Загрузка политики",
-    "error": "Не удалось загрузить политику сканирования."
+    "inherit": "Apps without their own policy inherit this one.",
+    "serverOff": "Vulnerability scanning is switched off on this control plane, so the policy has no effect yet.",
+    "rootOnly": "Only a root account can change this policy.",
+    "loading": "Loading the policy",
+    "error": "Could not load the scan policy."
   },
   "withoutSession": {
-    "title": "Входы без другой сессии",
-    "description": "Что происходит, когда верный пароль используют в новом браузере, а у аккаунта нет другой активной сессии для подтверждения.",
-    "allow": "Разрешить",
-    "hold": "Удержать",
-    "allowBody": "Разрешить: вход проходит сразу, если только сам аккаунт не запросил подтверждение. Это значение по умолчанию.",
-    "holdBody": "Удержать: вход ждет подтверждения токеном signin:approve, которым вы владеете, или командой на хосте. Уже доверенные браузеры продолжают входить.",
-    "safeguards": "Чтобы не заблокировать себя, для режима удержания нужен токен signin:approve, которым вы владеете, или ваше подтверждение, что вы можете выполнять команды на сервере. Браузер, из которого вы меняете настройку, остается доверенным.",
-    "reset": "Чтобы отменить это с сервера, выполните:",
-    "saved": "Настройка подтверждения входа сохранена.",
-    "saveError": "Не удалось сохранить эту настройку.",
-    "stepUp": "Подтвердите, что это вы, чтобы изменить обработку входов без другой сессии.",
-    "confirmTitle": "Удерживать входы без другой сессии?",
-    "confirmBody": "Верного пароля в новом браузере больше не хватит, если нет другой открытой сессии. Убедитесь, что существует хотя бы один способ подтверждения.",
-    "pathsTitle": "Способы подтвердить удержанный вход прямо сейчас",
-    "confirm": "Удерживать входы",
-    "confirming": "Сохранение...",
-    "hostAccess": "Я могу выполнять команды на сервере",
-    "noChannelFix": "Создайте токен signin:approve, которым вы владеете, или отметьте флажок, подтверждая, что можете выполнять команды на сервере.",
+    "title": "Sign-ins without another session",
+    "description": "What happens when a correct password is used on a new browser and the account has no other live session to approve it.",
+    "allow": "Allow",
+    "hold": "Hold",
+    "allowBody": "Allow: the sign-in goes straight in, unless the account asked for approval itself. This is the default.",
+    "holdBody": "Hold: the sign-in waits until it is approved by a signin:approve token you own or the host command. Browsers you already trust keep signing in.",
+    "safeguards": "To avoid a lockout, hold needs a signin:approve token you own, or your confirmation that you can run commands on the server. The browser you change it from stays trusted.",
+    "reset": "To undo it from the server, run:",
+    "saved": "Sign-in approval setting saved.",
+    "saveError": "Could not save this setting.",
+    "stepUp": "Confirm it's you to change how sign-ins without another session are handled.",
+    "confirmTitle": "Hold sign-ins without another session?",
+    "confirmBody": "A correct password will no longer be enough on a new browser when no other session is open. Make sure at least one way to approve exists.",
+    "pathsTitle": "Ways to approve a held sign-in right now",
+    "confirm": "Hold sign-ins",
+    "confirming": "Saving...",
+    "hostAccess": "I can run commands on the server",
+    "noChannelFix": "Create a signin:approve token you own, or tick the box to confirm you can run commands on the server.",
     "channel": {
-      "approve_token": "Токен signin:approve, которым вы владеете",
-      "host_command": "Команда approve-signin на сервере"
+      "approve_token": "A signin:approve token you own",
+      "host_command": "The approve-signin command on the server"
     }
   },
   "supplyRuntime": {
-    "sbomLabel": "Сканировать образы, развернутые из реестра",
-    "sbomHint": "При развертывании также создает перечень компонентов для готовых образов из реестра, сканирует их и проверяет как сборку. Образы за авторизацией реестра пропускаются. Действует для каждого приложения с включенным сканированием.",
-    "hoursLabel": "Повторно сканировать работающие релизы каждые (часы)",
-    "hoursHint": "0 отключает. Иначе каждое приложение с включенным сканированием повторно проверяется по сохраненному перечню компонентов примерно с этой частотой (макс. {{max}}), но не при загруженном хосте. Новые критические находки вызывают оповещение о новой критической уязвимости.",
-    "perPassLabel": "Приложений за проход",
-    "perPassHint": "Сколько приложений проверяет один обход, по одному, чтобы большой парк распределялся на несколько проходов (от 1 до {{max}}).",
-    "save": "Сохранить повторное сканирование",
-    "saved": "Настройка цепочки поставок сохранена.",
-    "error": "Не удалось сохранить настройку цепочки поставок."
+    "sbomLabel": "Scan images deployed from a registry",
+    "sbomHint": "Also generate a bill of materials for prebuilt registry images at deploy time, then scan and gate them like a build. Images behind a registry login are skipped. Applies to every app with scanning on.",
+    "hoursLabel": "Rescan running releases every (hours)",
+    "hoursHint": "0 keeps it off. Otherwise each app with scanning on is rescanned from its stored bill of materials about this often (max {{max}}), never while the host is busy. New critical findings raise the new critical alert.",
+    "perPassLabel": "Apps per pass",
+    "perPassHint": "How many apps one sweep rescans, one at a time, so a large fleet is spread over several passes (1 to {{max}}).",
+    "save": "Save rescan",
+    "saved": "Supply chain setting saved.",
+    "error": "Could not save the supply chain setting."
   },
   "host": {
-    "title": "Защита этого сервера",
-    "description": "Проверки SSH и автоматических обновлений безопасности на хосте панели управления только на чтение. Ничего не изменяется.",
-    "loadError": "Не удалось загрузить проверки сервера.",
-    "unavailable": "В этой установке проверки сервера недоступны.",
-    "planTitle": "План исправления (предпросмотр)",
-    "planEmpty": "Дополнительные шаги не нужны.",
-    "lockout": "Изменение настроек SSH может закрыть вам доступ. Не закрывайте текущий сеанс, сначала проверьте вход по ключу и имейте доступ к консоли провайдера.",
+    "title": "Harden this server",
+    "description": "Read only checks of SSH and automatic security updates on the control plane host. Nothing is changed.",
+    "loadError": "Could not load the server checks.",
+    "unavailable": "Server checks are not available on this install.",
+    "planTitle": "Fix plan (preview)",
+    "planEmpty": "No fix steps are needed.",
+    "lockout": "Changing SSH settings can lock you out. Keep your current session open, prove key login works first, and have provider console access.",
     "status": {
-      "pass": "Пройдено",
-      "fail": "Не пройдено",
-      "unknown": "Неизвестно"
+      "pass": "Pass",
+      "fail": "Fail",
+      "unknown": "Unknown"
     },
     "checks": {
-      "ssh_password_login": "Вход по SSH с паролем",
-      "ssh_root_login": "Вход root по SSH",
-      "unattended_security_updates": "Автоматические обновления безопасности"
+      "ssh_password_login": "SSH password login",
+      "ssh_root_login": "SSH root login",
+      "unattended_security_updates": "Automatic security updates"
     },
     "reasons": {
-      "unsupported_os": "Эта операционная система не поддерживается",
-      "unsupported_distro": "Этот дистрибутив Linux не поддерживается",
-      "container": "Из контейнера хост не виден",
-      "no_access": "Файл конфигурации недоступен для чтения",
-      "config_not_found": "Файл конфигурации не найден",
-      "config_not_parsed": "Конфигурацию не удалось разобрать однозначно",
-      "startup_options": "Служба SSH запускается с параметрами, перекрывающими файлы",
-      "match_block": "Блок Match меняет результат для части подключений",
-      "keyboard_interactive": "Режим keyboard-interactive всё ещё может запрашивать пароль",
-      "authentication_methods": "Задан AuthenticationMethods",
-      "distro_default": "Значение дистрибутива по умолчанию неизвестно",
-      "enabled": "Включено",
-      "disabled": "Выключено",
-      "not_installed": "Средство обновления не установлено",
-      "timer_unproven": "Не удалось подтвердить таймер обновлений",
-      "security_origin_unproven": "Не удалось подтвердить источник обновлений безопасности"
+      "unsupported_os": "This operating system is not supported",
+      "unsupported_distro": "This Linux distribution is not supported",
+      "container": "The control plane cannot see the host from a container",
+      "no_access": "A configuration file cannot be read",
+      "config_not_found": "A configuration file was not found",
+      "config_not_parsed": "The configuration could not be parsed with certainty",
+      "startup_options": "The SSH service is started with options that override the files",
+      "match_block": "A Match block changes the answer for some connections",
+      "keyboard_interactive": "Keyboard-interactive sign-in may still ask for a password",
+      "authentication_methods": "AuthenticationMethods is set",
+      "distro_default": "The distribution default is not known",
+      "enabled": "Enabled",
+      "disabled": "Switched off",
+      "not_installed": "The update tool is not installed",
+      "timer_unproven": "The update timer could not be confirmed",
+      "security_origin_unproven": "No security update source could be confirmed"
     },
     "steps": {
-      "ssh_inspect": "Проверьте действующие настройки SSH сами",
-      "ssh_verify_key": "Во втором терминале убедитесь, что вход по ключу работает",
-      "ssh_backup": "Сделайте резервную копию настроек SSH",
-      "ssh_write": "Запишите настройки в дополнительный файл, читаемый первым",
-      "ssh_edit": "Добавьте эти строки в начало настроек SSH",
-      "ssh_reload": "Проверьте конфигурацию и перезагрузите, не закрывая сеанс",
-      "ssh_confirm": "Откройте новый сеанс до закрытия этого",
-      "ssh_rollback": "Если новый сеанс не открылся, отмените изменение",
-      "updates_install": "Установите средство автоматических обновлений",
-      "updates_enable": "Включите автоматические обновления",
-      "updates_verify": "Проверьте настройку обновлений",
-      "updates_inspect": "Проверьте обновления безопасности сами"
+      "ssh_inspect": "Read the effective SSH settings yourself",
+      "ssh_verify_key": "From a second terminal, prove that key login works",
+      "ssh_backup": "Back up the SSH configuration",
+      "ssh_write": "Write the hardening settings to a drop-in that is read first",
+      "ssh_edit": "Add these lines at the top of the SSH configuration",
+      "ssh_reload": "Validate the configuration, then reload without closing your session",
+      "ssh_confirm": "Open a new session before closing this one",
+      "ssh_rollback": "If the new session fails, undo the change",
+      "updates_install": "Install the automatic update tool",
+      "updates_enable": "Turn on automatic updates",
+      "updates_verify": "Check the automatic update setup",
+      "updates_inspect": "Check automatic security updates yourself"
     }
   },
   "encryption": {
-    "description": "Что зашифровано прямо сейчас по данным рабочего состояния. «Неизвестно» означает, что защита может быть настроена, но здесь это ничем не подтверждается.",
-    "loadError": "Не удалось загрузить состояние шифрования.",
-    "empty": "Для этого пути нет данных.",
-    "open": "Открыть настройки",
-    "expires": "Сертификат истекает {{date}}",
-    "more": "Ещё не показано: {{count}}",
+    "description": "What is encrypted right now, read from live state. Unknown means a protection may be set up but nothing here proves it.",
+    "loadError": "Could not load the encryption state.",
+    "empty": "Nothing to report for this path.",
+    "open": "Open settings",
+    "expires": "Certificate expires {{date}}",
+    "more": "{{count}} more not shown",
     "states": {
-      "encrypted": "Зашифровано",
-      "not_encrypted": "Не зашифровано",
-      "unknown": "Неизвестно"
+      "encrypted": "Encrypted",
+      "not_encrypted": "Not encrypted",
+      "unknown": "Unknown"
     },
     "sections": {
-      "access": "Доступ к панели и API",
-      "ingress": "Сертификаты входящего трафика приложений",
-      "agents": "Управляющий узел и агенты",
-      "mesh": "Трафик приложений между узлами",
-      "same_host": "Трафик приложений на одном хосте",
-      "databases": "Подключения к базам данных",
-      "backups": "Хранилища резервных копий",
-      "secrets": "Хранимые секреты"
+      "access": "Dashboard and API access",
+      "ingress": "App ingress certificates",
+      "agents": "Control plane to agents",
+      "mesh": "Node to node app traffic",
+      "same_host": "Same host app traffic",
+      "databases": "Database connections",
+      "backups": "Backup targets",
+      "secrets": "Secrets at rest"
     },
     "items": {
-      "request": "Это подключение",
-      "same_host": "Приложения на одном хосте",
-      "values": "Сохранённые значения секретов",
-      "master_key": "Главный ключ"
+      "request": "This connection",
+      "same_host": "Apps on one host",
+      "values": "Stored secret values",
+      "master_key": "Master key"
     },
     "aspects": {
-      "transport": "передача",
-      "contents": "содержимое",
-      "values": "значения",
-      "master_key": "ключ"
+      "transport": "transport",
+      "contents": "contents",
+      "values": "values",
+      "master_key": "key"
     },
     "reasons": {
-      "source_unavailable": "Не удалось прочитать данные этого раздела.",
-      "access_tls": "Этот запрос пришёл на управляющий узел по TLS.",
-      "access_tls_local_proxy": "TLS-прокси на том же хосте получил этот запрос по HTTPS.",
-      "access_tls_remote_proxy": "Доверенный прокси сообщает о HTTPS со стороны клиента, но участок от прокси до управляющего узла не наблюдается.",
-      "access_plain": "Этот запрос пришёл на управляющий узел по открытому HTTP.",
-      "ingress_proxy_verified": "Недавняя проверка дошла до домена через ваш прокси и увидела действующий сертификат. Участок от прокси до входного шлюза не охвачен.",
-      "ingress_proxy_unverified": "TLS завершается на прокси, а недавней успешной проверки нет.",
-      "ingress_cert_acme": "Сохранён сертификат центра сертификации. Этот экран не проверяет, что реально отдаётся.",
-      "ingress_cert_internal": "Сохранён самоподписанный сертификат внутреннего издателя. Клиенты не могут его проверить, и этот экран не проверяет, что отдаётся.",
-      "ingress_cert_uploaded": "Есть загруженный сертификат. Этот экран не проверяет, что отдаётся.",
-      "ingress_cert_expired": "Сохранённый сертификат истёк.",
-      "ingress_no_cert": "Для этого домена сертификат не сохранён.",
-      "agent_mtls": "Агент в сети по каналу агентов с взаимным TLS.",
-      "agent_offline": "Узел не в сети, поэтому его канал нельзя наблюдать.",
-      "agent_cert_problem": "Узел в сети, но его записанный сертификат истёк или отозван.",
-      "mesh_off": "Сеть между узлами выключена, поэтому платформа не шифрует трафик между узлами.",
-      "mesh_handshake": "Есть недавнее рукопожатие WireGuard с этим узлом. Охвачен только трафик на адреса этой сети.",
-      "mesh_no_handshake": "Сеть включена, но недавнего рукопожатия с этим узлом нет.",
-      "same_host_isolated": "Приложения на одном хосте общаются через мостовые сети Docker. Они изолируют приложения, но не шифруют трафик.",
-      "db_no_tls_engine": "У этого движка здесь нет параметра TLS.",
-      "db_tls_off": "TLS для этой базы данных не включён.",
-      "db_tls_optional": "TLS предлагается, но незашифрованные подключения всё ещё принимаются.",
-      "db_tls_configured": "TLS настроен с самоподписанным сертификатом. Реальные подключения не проверяются, а клиенты шифруют без проверки сервера.",
-      "db_external_plain": "Подключение к этой внешней базе настроено без TLS.",
-      "db_external_configured": "Для этой внешней базы задан режим TLS. Этот экран не проверяет реальные подключения.",
-      "backup_tls_proven": "Адрес использует TLS или SSH, и резервное копирование или проверка хранилища прошли успешно.",
-      "backup_tls_configured": "Адрес использует TLS или SSH, но успешных копий или проверок не записано.",
-      "backup_plain": "Адрес использует открытый HTTP.",
-      "backup_share": "Ресурс NFS или SMB: Levelrail не видит, шифрует ли монтирование сетевой трафик.",
-      "backup_local": "Каталог на хосте: передачи по сети нет.",
-      "backup_scheme_unknown": "По адресу нельзя определить способ передачи.",
-      "backup_sealed": "Последний успешный дамп базы в этом хранилище зашифрован. Архивы томов и старые дампы не охвачены.",
-      "backup_seal_unproven": "Шифрование дампов включено, но недавнего зашифрованного дампа в этом хранилище не записано.",
-      "backup_unsealed": "Платформа не шифрует содержимое копий. Шифрование на стороне хранилища здесь не видно.",
-      "secrets_sealed": "Значения секретов шифруются перед записью в базу данных.",
-      "secrets_unconfigured": "Хранилище секретов на этом управляющем узле не настроено.",
-      "key_wrapped": "Хранимый главный ключ обёрнут внешней службой ключей.",
-      "key_plain": "Файл главного ключа на хосте не обёрнут: тот, кто прочитает его и базу, сможет расшифровать данные.",
-      "key_unknown": "Способ хранения главного ключа проверить нельзя (например, когда он берётся из окружения)."
+      "source_unavailable": "The data for this section could not be read.",
+      "access_tls": "This request reached the control plane over TLS.",
+      "access_tls_local_proxy": "A TLS proxy on the same host received this request over HTTPS.",
+      "access_tls_remote_proxy": "A trusted proxy reports HTTPS from the client, but the hop from that proxy to the control plane is not observed.",
+      "access_plain": "This request reached the control plane over plain HTTP.",
+      "ingress_proxy_verified": "A recent check reached this domain through your proxy and saw a certificate that has not expired. The proxy to ingress hop is not covered.",
+      "ingress_proxy_unverified": "TLS is terminated by a proxy and no recent successful check of it is recorded.",
+      "ingress_cert_acme": "A certificate from a certificate authority is stored. This view does not probe what is served.",
+      "ingress_cert_internal": "A self signed certificate from the internal issuer is stored. Clients cannot verify it, and this view does not probe what is served.",
+      "ingress_cert_uploaded": "An uploaded certificate is on file. This view does not probe what is served.",
+      "ingress_cert_expired": "The stored certificate has expired.",
+      "ingress_no_cert": "No certificate is stored for this domain.",
+      "agent_mtls": "The agent is online over the mutual TLS agent channel.",
+      "agent_offline": "The node is not online, so its channel cannot be observed.",
+      "agent_cert_problem": "The node is online but its recorded certificate is expired or revoked.",
+      "mesh_off": "The node mesh is off, so traffic between nodes is not encrypted by the platform.",
+      "mesh_handshake": "A recent WireGuard handshake with this peer. Only traffic sent to mesh addresses is covered.",
+      "mesh_no_handshake": "The mesh is on but there is no recent handshake with this peer.",
+      "same_host_isolated": "Apps on one host talk over Docker bridge networks. These isolate apps from each other but do not encrypt traffic.",
+      "db_no_tls_engine": "This engine has no TLS option here.",
+      "db_tls_off": "TLS is not enabled on this database.",
+      "db_tls_optional": "TLS is offered but plaintext connections are still accepted.",
+      "db_tls_configured": "TLS is configured with a self signed certificate. Live connections are not probed, and clients encrypt without verifying the server.",
+      "db_external_plain": "The connection to this external database is set to use no TLS.",
+      "db_external_configured": "A TLS mode is set for this external database. Live connections are not probed by this view.",
+      "backup_tls_proven": "The endpoint uses TLS or SSH and a backup or target check has succeeded against it.",
+      "backup_tls_configured": "The endpoint uses TLS or SSH, but no successful backup or target check is recorded.",
+      "backup_plain": "The endpoint uses plain HTTP.",
+      "backup_share": "An NFS or SMB share: Levelrail cannot see whether the mount encrypts network traffic.",
+      "backup_local": "A directory on the host: there is no network transport.",
+      "backup_scheme_unknown": "The transport cannot be told from the endpoint.",
+      "backup_sealed": "The newest successful database dump found on this target is encrypted. Volume archives and older dumps are not covered.",
+      "backup_seal_unproven": "Encrypted dumps are on, but no recent encrypted dump is recorded on this target.",
+      "backup_unsealed": "Backup contents are not encrypted by the platform. Storage side encryption is not visible here.",
+      "secrets_sealed": "Stored secret values are encrypted before they are written to the database.",
+      "secrets_unconfigured": "The secrets store is not configured on this control plane.",
+      "key_wrapped": "The master key at rest is wrapped by an external key service.",
+      "key_plain": "The master key file on the control plane host is not wrapped, so anyone who can read it and the database can decrypt.",
+      "key_unknown": "The way the master key is stored cannot be checked (for example when it comes from the environment)."
     },
     "fixes": {
-      "access_tls_remote_proxy": "Назначьте панели домен, который входной шлюз или ваш TLS-прокси отдаёт по HTTPS, и открывайте её только по этому адресу.",
-      "access_plain": "Назначьте панели домен, который входной шлюз или ваш TLS-прокси отдаёт по HTTPS, и открывайте её только по этому адресу.",
-      "ingress_proxy_unverified": "Добавьте домен и включите публичные сертификаты (ACME) или загрузите свой, затем проверьте клиентом отдаваемый сертификат.",
-      "ingress_cert_acme": "Добавьте домен и включите публичные сертификаты (ACME) или загрузите свой, затем проверьте клиентом отдаваемый сертификат.",
-      "ingress_cert_internal": "Добавьте домен и включите публичные сертификаты (ACME) или загрузите свой, затем проверьте клиентом отдаваемый сертификат.",
-      "ingress_cert_expired": "Добавьте домен и включите публичные сертификаты (ACME) или загрузите свой, затем проверьте клиентом отдаваемый сертификат.",
-      "ingress_no_cert": "Добавьте домен и включите публичные сертификаты (ACME) или загрузите свой, затем проверьте клиентом отдаваемый сертификат.",
-      "mesh_off": "Включите сеть между узлами на странице сети (нужен перезапуск) и разрешите её UDP-порт между хостами.",
-      "mesh_no_handshake": "Включите сеть между узлами на странице сети (нужен перезапуск) и разрешите её UDP-порт между хостами.",
-      "db_tls_off": "Включите TLS в настройках базы данных. Если есть необязательный режим, переходите на обязательный, когда клиенты будут готовы.",
-      "db_tls_optional": "Включите TLS в настройках базы данных. Если есть необязательный режим, переходите на обязательный, когда клиенты будут готовы.",
-      "backup_tls_configured": "Используйте адрес https, SFTP или WebDAV по https, затем запустите копирование или проверку хранилища.",
-      "backup_plain": "Используйте адрес https, SFTP или WebDAV по https, затем запустите копирование или проверку хранилища.",
-      "backup_scheme_unknown": "Используйте адрес https, SFTP или WebDAV по https, затем запустите копирование или проверку хранилища.",
-      "backup_unsealed": "Включите шифрование дампов для этого хранилища. Оно действует только на новые дампы баз.",
-      "key_plain": "Оберните главный ключ внешней службой ключей (см. документацию по безопасности).",
-      "key_unknown": "Оберните главный ключ внешней службой ключей (см. документацию по безопасности).",
-      "agent_offline": "Проверьте агента на этом узле.",
-      "agent_cert_problem": "Обновите сертификат агента или зарегистрируйте его заново.",
-      "db_external_plain": "Измените режим TLS внешней базы данных.",
-      "backup_seal_unproven": "Запустите резервное копирование базы в это хранилище."
+      "access_tls_remote_proxy": "Give the dashboard a domain served over HTTPS by the ingress or by your own TLS proxy, and open it only through that address.",
+      "access_plain": "Give the dashboard a domain served over HTTPS by the ingress or by your own TLS proxy, and open it only through that address.",
+      "ingress_proxy_unverified": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "ingress_cert_acme": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "ingress_cert_internal": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "ingress_cert_expired": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "ingress_no_cert": "Add the domain and turn on public certificates (ACME) or upload a certificate, then check the served certificate with a client.",
+      "mesh_off": "Turn on the node mesh on the Network page (a restart is needed) and allow its UDP port between hosts.",
+      "mesh_no_handshake": "Turn on the node mesh on the Network page (a restart is needed) and allow its UDP port between hosts.",
+      "db_tls_off": "Turn on TLS in the database settings. Where optional mode is offered, move to required once clients support it.",
+      "db_tls_optional": "Turn on TLS in the database settings. Where optional mode is offered, move to required once clients support it.",
+      "backup_tls_configured": "Use an https, SFTP or https WebDAV endpoint for this target, then run a backup or a target check.",
+      "backup_plain": "Use an https, SFTP or https WebDAV endpoint for this target, then run a backup or a target check.",
+      "backup_scheme_unknown": "Use an https, SFTP or https WebDAV endpoint for this target, then run a backup or a target check.",
+      "backup_unsealed": "Turn on encrypted dumps for this target. It applies to new database dumps only.",
+      "key_plain": "Wrap the master key with an external key service (see the security docs).",
+      "key_unknown": "Wrap the master key with an external key service (see the security docs).",
+      "agent_offline": "Check the agent on that node.",
+      "agent_cert_problem": "Renew or re-enroll the agent.",
+      "db_external_plain": "Change the TLS mode of the external database.",
+      "backup_seal_unproven": "Run a database backup to this target."
     }
   },
   "reports": {
-    "hint": "Нарушения политики безопасности контента, присланные браузерами с момента запуска панели управления.",
-    "failed": "Не удалось загрузить отчёты браузера.",
-    "loading": "Загрузка отчётов",
-    "empty": "Нарушений не зарегистрировано.",
-    "directive": "Директива",
-    "blocked": "Заблокированный источник",
-    "count": "Сообщения"
+    "hint": "Content security policy violations sent by browsers since the control plane started.",
+    "failed": "Could not load browser reports.",
+    "loading": "Loading reports",
+    "empty": "No violations reported.",
+    "directive": "Directive",
+    "blocked": "Blocked source",
+    "count": "Reports"
   },
   "supplyCard": {
     "gates": {
       "off": {
-        "label": "Только отчет",
-        "summary": "Сканировать и записывать, релизы не задерживать.",
-        "detail": "Каждая сборка сканируется, а счетчики показаны по деплоям, но релиз всегда выходит."
+        "label": "Report only",
+        "summary": "Scan and record, never hold a release.",
+        "detail": "Every build is scanned and the counts are shown per deploy, but a release always goes live."
       },
       "warn": {
-        "label": "Предупреждать",
-        "summary": "Выпускать, но помечать критические находки.",
-        "detail": "Релиз с критическими уязвимостями все равно выходит. Деплой помечается предупреждением с причиной."
+        "label": "Warn",
+        "summary": "Release anyway, flag critical findings.",
+        "detail": "A release with critical vulnerabilities still goes live. The deploy is marked with a warning and the reason."
       },
       "block_on_critical": {
-        "label": "Блокировать критические",
-        "summary": "Оставить в работе предыдущий релиз.",
-        "detail": "Релиз с критической уязвимостью не выходит. Предыдущий продолжает работать, а причина записывается в деплое. Если сбоит сам сканер, релиз разрешается."
+        "label": "Block on critical",
+        "summary": "Keep the previous release serving.",
+        "detail": "A release with a critical vulnerability does not go live. The previous release keeps serving and the deploy records why. If the scanner itself fails, the release is allowed."
       }
     },
-    "gateLabel": "Порог сканирования",
-    "aboutGate": "О режиме «{{gate}}»",
-    "title": "Цепочка поставок",
-    "aboutScanning": "О сканировании уязвимостей",
-    "aboutScanningBody": "Каждая сборка из Dockerfile может записывать перечень компонентов. При включенном сканировании контейнер-сканер проверяет его на известные уязвимости до выхода релиза.",
-    "description": "Сканируйте перечень компонентов каждого деплоя на известные уязвимости и при желании задерживайте релизы с критическими.",
-    "loading": "Загрузка настроек цепочки поставок",
-    "unavailable": "Обзор цепочки поставок недоступен в этой управляющей плоскости.",
-    "onToast": "Сканирование уязвимостей включено.",
-    "offToast": "Сканирование выключено.",
-    "updateFailed": "Не удалось обновить сканирование.",
-    "gateUpdated": "Порог сканирования обновлен.",
-    "gateFailed": "Не удалось обновить порог сканирования.",
-    "armed": "Обход включен для следующего релиза.",
-    "armFailed": "Не удалось включить обход.",
-    "serverOff": "Сканирование отключено на этом сервере. Задайте <code>APP_SCAN_ENABLED=true</code> и перезапустите управляющую плоскость.",
-    "noAttest": "Сборки пока не записывают перечень компонентов, поэтому сканировать нечего. Задайте <code>APP_BUILD_ATTEST=true</code> и перезапустите управляющую плоскость. Действует только для сборок из Dockerfile.",
-    "scanEach": "Сканировать каждый деплой",
-    "aboutCost": "О затратах на сканер",
-    "costBody": "По умолчанию выключено. Первое сканирование загружает образ сканера {{scanner}} ({{image}}, примерно 100 до 250 МБ, размер не измерялся) и базу уязвимостей, затем использует их повторно. Каждое сканирование идет в временном контейнере с лимитом 1 ГБ памяти, и деплой ждет его перед выходом.",
-    "uses": "Использует {{scanner}}, который загружается при первом сканировании.",
-    "turnOff": "Выключить",
-    "turnOn": "Включить",
-    "letThrough": "Пропустить следующий заблокированный релиз",
-    "aboutOverride": "Об обходе",
-    "overrideBody": "Действует для одного релиза и истекает через час. Причина записывается в ленте приложения.",
-    "armedReason": "Включено: {{reason}}",
-    "reasonPlaceholder": "Почему этот релиз можно выпустить",
-    "arm": "Включить обход"
+    "gateLabel": "Scan gate",
+    "aboutGate": "About {{gate}}",
+    "title": "Supply chain",
+    "aboutScanning": "About vulnerability scanning",
+    "aboutScanningBody": "Each Dockerfile build can record a software bill of materials. When scanning is on, a scanner container checks it for known vulnerabilities before the release goes live.",
+    "description": "Scan the software bill of materials of each deploy for known vulnerabilities, and optionally hold releases with critical ones.",
+    "loading": "Loading supply chain settings",
+    "unavailable": "Supply chain visibility is not available on this control plane.",
+    "onToast": "Vulnerability scanning on.",
+    "offToast": "Scanning turned off.",
+    "updateFailed": "Could not update scanning.",
+    "gateUpdated": "Scan gate updated.",
+    "gateFailed": "Could not update the scan gate.",
+    "armed": "Override armed for the next release.",
+    "armFailed": "Could not arm the override.",
+    "serverOff": "Scanning is switched off on this server. Set <code>APP_SCAN_ENABLED=true</code> and restart the control plane to allow it.",
+    "noAttest": "Builds do not record a software bill of materials yet, so there is nothing to scan. Set <code>APP_BUILD_ATTEST=true</code> and restart the control plane. It applies to Dockerfile builds only.",
+    "scanEach": "Scan each deploy",
+    "aboutCost": "About the scanner cost",
+    "costBody": "Off by default. The first scan pulls the {{scanner}} scanner image ({{image}}, roughly 100 to 250 MB, size not measured) and its vulnerability database, then reuses both. Each scan runs a short-lived container capped at 1 GB of memory, and a deploy waits for it before going live.",
+    "uses": "Uses {{scanner}}, downloaded on the first scan.",
+    "turnOff": "Turn off",
+    "turnOn": "Turn on",
+    "letThrough": "Let the next blocked release through",
+    "aboutOverride": "About the override",
+    "overrideBody": "Applies to one release and expires after an hour. Your reason is recorded in the app timeline.",
+    "armedReason": "Armed: {{reason}}",
+    "reasonPlaceholder": "Why this release may go live",
+    "arm": "Arm override"
   }
 }

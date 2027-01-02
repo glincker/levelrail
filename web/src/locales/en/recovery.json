@@ -7,13 +7,13 @@
     "unknown": "Cannot confirm"
   },
   "summary": {
+    "not_setup": "Nothing is backed up yet.",
+    "empty": "No databases or volumes are visible to check.",
+    "unchecked": "Some checks could not be confirmed, so this is not a clean result.",
     "ready_one": "{{count}} database or volume can be restored, and this server has an off-site backup.",
     "ready_other": "All {{count}} databases and volumes can be restored, and this server has an off-site backup.",
     "gaps_one": "{{count}} gap stands between you and a clean recovery.",
-    "gaps_other": "{{count}} gaps stand between you and a clean recovery.",
-    "not_setup": "Nothing is backed up yet.",
-    "empty": "No databases or volumes are visible to check.",
-    "unchecked": "Some checks could not be confirmed, so this is not a clean result."
+    "gaps_other": "{{count}} gaps stand between you and a clean recovery."
   },
   "loading": "Checking recovery readiness",
   "source": {
@@ -24,13 +24,7 @@
     "access": "Your permissions"
   },
   "unchecked": "Not checked: {{sources}}.",
-  "more_one": "{{count}} more gap",
-  "more_other": "{{count}} more gaps",
   "less": "Show fewer",
-  "showMore_one": "Show {{count}} more",
-  "showMore_other": "Show {{count}} more",
-  "gapsShort_one": "{{count}} gap",
-  "gapsShort_other": "{{count}} gaps",
   "expand": "Show gaps",
   "collapse": "Hide gaps",
   "extra": "+{{count}} more",
@@ -65,5 +59,11 @@
     "drill_overdue": "The control plane restore test is overdue"
   },
   "resilience": "Failure drill failed",
-  "rehydrate": "Last server recovery run: {{failed}} failed, {{blocked}} blocked"
+  "rehydrate": "Last server recovery run: {{failed}} failed, {{blocked}} blocked",
+  "more_one": "{{count}} more gap",
+  "more_other": "{{count}} more gaps",
+  "showMore_one": "Show {{count}} more",
+  "showMore_other": "Show {{count}} more",
+  "gapsShort_one": "{{count}} gap",
+  "gapsShort_other": "{{count}} gaps"
 }

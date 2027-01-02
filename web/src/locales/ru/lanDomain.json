@@ -1,25 +1,25 @@
 {
-  "title": "Доверенный HTTPS в локальной сети",
-  "description": "Приложения и панель под одним именем получают общедоступно доверенный сертификат и разрешаются в частный адрес этого сервера. Открывать порты в интернет не нужно.",
-  "domainLabel": "Домен LAN",
+  "title": "Trusted HTTPS on your local network",
+  "description": "Apps and the dashboard under one name get a publicly trusted certificate and resolve to this server's private address. No ports need to be open to the internet.",
+  "domainLabel": "LAN domain",
   "domainPlaceholder": "home.example.com",
-  "addressLabel": "Частный адрес",
-  "preview": "Предпросмотр записи",
-  "plan": "{{type}} {{name}} указывает на {{value}}",
-  "existing": "Существующая запись: {{type}} {{name}} указывает на {{value}}",
-  "confirm": "Создать и включить",
-  "replace": "Заменить существующую запись",
-  "loading": "Загрузка домена LAN",
-  "readOnly": "Изменить домен LAN может только учётная запись с правом root.",
-  "rebindingNote": "Если имена не разрешаются дома, ваш маршрутизатор может блокировать публичные DNS-ответы с частными адресами (защита от DNS rebinding). Разрешите этот домен в настройках маршрутизатора.",
+  "addressLabel": "Private address",
+  "preview": "Preview record",
+  "plan": "{{type}} {{name}} points to {{value}}",
+  "existing": "Existing record: {{type}} {{name}} points to {{value}}",
+  "confirm": "Create it and turn on",
+  "replace": "Replace the existing record",
+  "loading": "Loading LAN domain",
+  "readOnly": "Only an account with the root ability can change the LAN domain.",
+  "rebindingNote": "If names do not resolve at home, your router may block public DNS answers with private addresses (DNS rebinding protection). Allow this domain in the router settings.",
   "on": {
-    "record": "*.{{domain}} указывает на {{address}}",
-    "disable": "Выключить"
+    "record": "*.{{domain}} points to {{address}}",
+    "disable": "Turn off"
   },
   "certificate": {
-    "ok": "Сертификат в порядке",
-    "failing": "Проблема с сертификатом",
-    "unknown": "Сертификат ожидается",
-    "not_applicable": "Нет сертификата"
+    "ok": "Certificate ok",
+    "failing": "Certificate failing",
+    "unknown": "Certificate pending",
+    "not_applicable": "No certificate"
   }
 }

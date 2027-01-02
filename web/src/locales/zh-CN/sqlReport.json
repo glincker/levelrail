@@ -1,25 +1,25 @@
 {
-  "button": "发送结果",
-  "title": "发送结果",
-  "description": "将此查询的每次结果发送到通知渠道（聊天、邮件、Webhook）。",
-  "channel": "渠道",
-  "when": "发送时机",
-  "format": "格式",
-  "column": "列",
-  "operator": "运算符",
-  "value": "值",
-  "leaves": "查询结果会通过该渠道离开此服务器。",
-  "stale": "查询已更改，因此不会发送任何内容。请重新保存以确认。",
-  "last": "上次发送：{{status}}",
-  "stop": "停止发送",
-  "save": "保存",
+  "button": "Send results",
+  "title": "Send results",
+  "description": "Send each result of this query to a notification channel (chat, email, webhook).",
+  "channel": "Channel",
+  "when": "Send",
+  "format": "As",
+  "column": "Column",
+  "operator": "Operator",
+  "value": "Value",
+  "leaves": "Query results leave this server through the channel.",
+  "stale": "The query changed, so nothing is being sent. Save again to approve it.",
+  "last": "Last send: {{status}}",
+  "stop": "Stop sending",
+  "save": "Save",
   "whenOption": {
-    "rows": "当返回行时",
-    "always": "每次运行",
-    "match": "当某行匹配时"
+    "rows": "When it returns rows",
+    "always": "Every run",
+    "match": "When a row matches"
   },
   "formatOption": {
-    "table": "表格",
+    "table": "Table",
     "csv": "CSV"
   }
 }

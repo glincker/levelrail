@@ -1,12 +1,12 @@
 {
-  "interrupted": "可用区 {{zone}} 的排空未完成。尚未确认排空:{{names}}。请重新启动可用区排空以完成。",
-  "dismiss": "忽略",
+  "interrupted": "The drain of zone {{zone}} did not finish. Not confirmed drained: {{names}}. Start the zone drain again to finish.",
+  "dismiss": "Dismiss",
   "reboot": {
-    "loading": "正在检查此服务器上运行的内容",
-    "failed": "无法列出此服务器上运行的内容。",
-    "empty": "此服务器上没有运行任何应用或数据库。",
-    "title": "重启会使以下内容停止",
-    "hint": "在此服务器排空之前,更新会被拒绝。",
-    "openDrains": "打开排空"
+    "loading": "Checking what runs on this server",
+    "failed": "Could not list what runs on this server.",
+    "empty": "No apps or databases run on this server.",
+    "title": "A reboot takes these down",
+    "hint": "The update is refused until this server is drained.",
+    "openDrains": "Open Drains"
   }
 }

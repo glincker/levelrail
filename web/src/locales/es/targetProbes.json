@@ -1,7 +1,7 @@
 {
-  "failed": "No se pudo comprobar el destino",
-  "unchecked": "Aún sin comprobar",
-  "ok": "Accesible",
-  "down": "Inaccesible",
-  "checkNow": "Comprobar ahora"
+  "failed": "Could not check the target",
+  "unchecked": "Not checked yet",
+  "ok": "Reachable",
+  "down": "Unreachable",
+  "checkNow": "Check now"
 }

@@ -1,7 +1,7 @@
 {
-  "button": "回迁文件",
-  "title": "不使用 Levelrail 运行 {{app}}",
-  "subtitle": "按发现时状态生成的标准 Compose 文件。不包含机密值。",
-  "download": "下载",
-  "loadError": "无法生成文件"
+  "button": "Move-back files",
+  "title": "Run {{app}} without Levelrail",
+  "subtitle": "Plain Compose files for the containers as they were found. Secret values are not included.",
+  "download": "Download",
+  "loadError": "Could not build the files"
 }
