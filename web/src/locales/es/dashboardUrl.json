@@ -1,9 +1,9 @@
 {
-  "title": "URL del panel",
-  "description": "La dirección con la que los operadores acceden al panel. Usa una dirección https (por ejemplo, el dominio principal de arriba) para impedir el inicio de sesión por HTTP sin cifrar.",
-  "label": "URL pública del panel",
-  "help": "Guarda una URL https desde una pestaña ya abierta en esa URL para comprobar que funciona. Si falla, define APP_ALLOW_INSECURE_LOGIN=true en el plano de control y reinícialo.",
-  "save": "Guardar",
-  "saving": "Guardando...",
-  "saved": "URL del panel guardada."
+  "title": "Dashboard URL",
+  "description": "Where operators reach this dashboard. Set it to an https address (for example the primary domain above) to stop sign-in over plain HTTP.",
+  "label": "Public dashboard URL",
+  "help": "Save an https URL from a browser tab already open on that URL, so it is proven to work. Recovery if it breaks: set APP_ALLOW_INSECURE_LOGIN=true on the control plane and restart it.",
+  "save": "Save",
+  "saving": "Saving...",
+  "saved": "Dashboard URL saved."
 }
