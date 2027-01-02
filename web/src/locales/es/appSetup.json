@@ -1,78 +1,78 @@
 {
   "envHints": {
-    "title": "Variables de entorno",
-    "help": "Este repositorio documenta las variables que necesita. Completa cada una antes del primer despliegue.",
-    "scanning": "Leyendo el archivo de ejemplo de entorno del repositorio...",
-    "missing_one": "{{count}} variable obligatoria está vacía.",
-    "missing_other": "{{count}} variables obligatorias están vacías.",
-    "secretHint": "Almacenado cifrado",
-    "valueLabel": "Valor para {{name}}"
+    "title": "Environment variables",
+    "help": "This repository documents variables it needs. Fill each one before the first deploy.",
+    "scanning": "Reading the repository's example env file...",
+    "secretHint": "Stored encrypted",
+    "valueLabel": "Value for {{name}}",
+    "missing_one": "{{count}} required variable is empty.",
+    "missing_other": "{{count}} required variables are empty."
   },
   "nextStep": {
-    "dismiss": "Descartar esta sugerencia",
+    "dismiss": "Dismiss this suggestion",
     "app_domain": {
-      "title": "Tu app está en línea. Añade tu propio dominio.",
-      "body": "Apunta a esta app un nombre de host que sea tuyo para que la gente llegue a ella por su nombre.",
-      "cta": "Añadir un dominio"
+      "title": "Your app is live. Add your own domain.",
+      "body": "Point a hostname you own at this app so people reach it by name.",
+      "cta": "Add a domain"
     },
     "first_backup": {
-      "title": "Activa las copias de seguridad",
-      "body": "Haz una primera copia de seguridad para que un disco perdido no se lleve tus apps por delante.",
-      "cta": "Configurar copias de seguridad"
+      "title": "Turn on backups",
+      "body": "Take a first backup so a lost disk does not take your apps with it.",
+      "cta": "Set up backups"
     },
     "notifications": {
-      "title": "Añade un monitor y una alerta",
-      "body": "Entérate de un fallo o de una comprobación fallida antes que tus usuarios.",
-      "cta": "Configurar alertas"
+      "title": "Add a monitor and an alert",
+      "body": "Get told about a crash or a failing check before your users are.",
+      "cta": "Set up alerts"
     },
     "teammate": {
-      "title": "Invita a un compañero",
-      "body": "Da acceso a una segunda persona para que no seas el único que puede entrar.",
-      "cta": "Invitar a alguien"
+      "title": "Invite a teammate",
+      "body": "Give a second person access so you are not the only login.",
+      "cta": "Invite someone"
     }
   },
   "launch": {
-    "title": "Tu app está en vivo",
-    "body": "Ábrela o escanea el código para probarla en el móvil.",
-    "copy": "Copiar URL",
-    "copied": "Copiado",
-    "share": "Copiar enlace para compartir",
-    "shareText": "Prueba {{name}}:",
-    "dismiss": "Cerrar",
-    "qrLabel": "Código QR de la URL en vivo",
-    "qrLoading": "Cargando código QR"
+    "title": "Your app is live",
+    "body": "Open it, or scan the code to try it on your phone.",
+    "copy": "Copy URL",
+    "copied": "Copied",
+    "share": "Copy share link",
+    "shareText": "Try {{name}}:",
+    "dismiss": "Dismiss",
+    "qrLabel": "QR code for the live URL",
+    "qrLoading": "Loading QR code"
   },
   "nextSteps": {
-    "title": "Siguientes pasos",
-    "openUrl": "Abrir URL",
-    "addDomain": "Añadir dominio",
-    "turnOnAlert": "Activar alerta",
-    "setBackup": "Configurar copia",
-    "dismiss": "Descartar siguientes pasos",
-    "alertName": "Reinicios de {{name}}"
+    "title": "Next steps",
+    "openUrl": "Open URL",
+    "addDomain": "Add domain",
+    "turnOnAlert": "Turn on alert",
+    "setBackup": "Set backup",
+    "dismiss": "Dismiss next steps",
+    "alertName": "{{name}} restarts"
   },
   "envRows": {
-    "help": "Define lo que la app necesita antes de su primer arranque. Los valores secretos se guardan cifrados.",
-    "add": "Añadir variable",
-    "paste": "Pegar .env",
-    "pasteLabel": "Pega las líneas de .env",
-    "pasteAdd": "Añadir líneas",
-    "cancel": "Cancelar",
+    "help": "Set what the app needs before its first start. Secret values are stored encrypted.",
+    "add": "Add variable",
+    "paste": "Paste .env",
+    "pasteLabel": "Paste .env lines",
+    "pasteAdd": "Add lines",
+    "cancel": "Cancel",
     "unnamed": "variable {{row}}",
-    "nameLabel": "Nombre de la variable {{row}}",
-    "secret": "Secreto",
-    "secretLabel": "Guardar {{name}} como secreto",
-    "remove": "Quitar {{name}}",
-    "invalidName": "Usa letras, números, guiones bajos, puntos o guiones, sin empezar por un número.",
-    "duplicate": "Este nombre ya está en uso.",
-    "secretsOff": "Este servidor no puede guardar secretos porque no hay una clave maestra. Configúrala o desactiva Secreto.",
-    "skipped_one": "{{count}} línea omitida (línea {{lines}}).",
-    "skipped_other": "{{count}} líneas omitidas (líneas {{lines}}).",
-    "repeated_one": "{{count}} nombre aparece más de una vez, gana el último valor: {{keys}}.",
-    "repeated_other": "{{count}} nombres aparecen más de una vez, gana el último valor: {{keys}}."
+    "nameLabel": "Name of variable {{row}}",
+    "secret": "Secret",
+    "secretLabel": "Store {{name}} as a secret",
+    "remove": "Remove {{name}}",
+    "invalidName": "Use letters, numbers, underscores, dots or hyphens, not starting with a number.",
+    "duplicate": "This name is already used.",
+    "secretsOff": "This server cannot store secrets because no master key is set. Set one, or turn Secret off.",
+    "skipped_one": "{{count}} line skipped, not KEY=value (line {{lines}}).",
+    "skipped_other": "{{count}} lines skipped, not KEY=value (lines {{lines}}).",
+    "repeated_one": "{{count}} name is set more than once, the last value wins: {{keys}}.",
+    "repeated_other": "{{count}} names are set more than once, the last value wins: {{keys}}."
   },
   "nameCheck": {
-    "taken": "{{name}} ya está instalado. Elige otro nombre.",
-    "installsAs": "Se instalará como {{name}}."
+    "taken": "{{name}} is already installed. Pick another name.",
+    "installsAs": "Installs as {{name}}."
   }
 }
