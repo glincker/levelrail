@@ -1,10 +1,10 @@
 {
-  "pin": "Manter para sempre",
-  "unpin": "Liberar",
-  "pinHint": "Backups fixados nunca são podados nem excluídos",
-  "unpinHint": "Fixado: a retenção e a exclusão ignoram este backup",
-  "pinnedToast": "Backup fixado. A retenção nunca o removerá.",
-  "unpinnedToast": "Backup liberado. A retenção volta a se aplicar a ele.",
-  "pinFailed": "Não foi possível fixar o backup.",
-  "unpinFailed": "Não foi possível liberar o backup."
+  "pin": "Keep forever",
+  "unpin": "Release",
+  "pinHint": "Pinned backups are never pruned or deleted",
+  "unpinHint": "Pinned: retention and delete skip this backup",
+  "pinnedToast": "Backup pinned. Retention will never remove it.",
+  "unpinnedToast": "Backup unpinned. Retention applies to it again.",
+  "pinFailed": "Could not pin the backup.",
+  "unpinFailed": "Could not unpin the backup."
 }
