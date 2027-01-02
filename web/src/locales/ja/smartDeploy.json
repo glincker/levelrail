@@ -1,248 +1,248 @@
 {
   "waiting": {
-    "title": "デプロイは {{node}} を待っています。",
-    "body": "サーバーが復帰すると実行されます。デプロイ履歴からキャンセルできます。",
-    "offline": "このアプリのサーバーはオフラインです。デプロイは待機し、サーバーが復帰すると実行されます。"
+    "title": "Deploy is waiting for {{node}}.",
+    "body": "It runs when the server is back. You can cancel it from the deploy history.",
+    "offline": "The server of this app is offline. The deploy waits and runs when the server is back."
   },
-  "title": "デプロイ",
-  "description": "このアプリの新しいバージョンをデプロイします。",
+  "title": "Deploy",
+  "description": "Deploy a new version of this app.",
   "git": {
-    "headTitle": "{{branch}} の最新コミットをデプロイ",
-    "deployHead": "最新のコミットをデプロイ",
-    "deployBranch": "{{branch}} の先頭をデプロイ",
-    "starting": "ビルドを開始中",
-    "loading": "コミットを読み込み中",
-    "useImage": "代わりにイメージをデプロイ",
-    "statusUpToDate": "最新です。{{sha}} が公開中です",
-    "statusAhead_other": "公開中のものより {{count}} コミット先行しています",
-    "statusAheadUnknown": "公開中のものより新しい、または別のブランチから公開されています",
-    "statusNeverDeployed": "このソースのデプロイはまだ記録されていません",
-    "recent": "最近のコミット",
-    "deploy": "デプロイ",
-    "deployCommit": "コミット {{sha}} をデプロイ",
-    "redeploy": "再デプロイ",
-    "branch": "ブランチ",
-    "message": "このデプロイの理由（任意）",
-    "branchOther": "接続されているブランチではありません。pushによるデプロイは引き続き {{branch}} に従います。",
-    "noMessage": "コミットメッセージなし",
-    "refresh": "コミットを更新",
-    "noCommits": "このブランチにはまだコミットがありません。",
-    "degraded": "このホストはコミットの一覧を提供していないため、{{branch}} の先頭のみを表示しています。",
-    "loadFailed": "コミットを読み込めませんでした",
-    "retry": "再試行",
-    "connectedTo": "接続されているリポジトリ",
-    "buildWith": "ビルド方法",
+    "headTitle": "Deploy latest commit on {{branch}}",
+    "deployHead": "Deploy latest commit",
+    "deployBranch": "Deploy head of {{branch}}",
+    "starting": "Starting build",
+    "loading": "Loading commits",
+    "useImage": "Deploy an image instead",
+    "statusUpToDate": "Up to date, {{sha}} is live",
+    "statusAheadUnknown": "Newer than what is live, or live from another branch",
+    "statusNeverDeployed": "No deploy of this source recorded yet",
+    "recent": "Recent commits",
+    "deploy": "Deploy",
+    "deployCommit": "Deploy commit {{sha}}",
+    "redeploy": "Redeploy",
+    "branch": "Branch",
+    "message": "Reason for this deploy (optional)",
+    "branchOther": "Not the connected branch. Push deploys still follow {{branch}}.",
+    "noMessage": "No commit message",
+    "refresh": "Refresh commits",
+    "noCommits": "This branch has no commits yet.",
+    "degraded": "This host doesn't expose a commit list, so only the head of {{branch}} is shown.",
+    "loadFailed": "Could not load commits",
+    "retry": "Try again",
+    "connectedTo": "Connected repository",
+    "buildWith": "Builds with",
     "dockerfile": "Dockerfile {{path}}",
-    "contextDir": "{{dir}} から",
+    "contextDir": "from {{dir}}",
     "buildTypes": {
       "dockerfile": "Dockerfile",
-      "railpack": "自動検出(Railpack)",
-      "static": "静的サイト",
-      "image": "ビルド済みイメージ"
+      "railpack": "Auto-detect (Railpack)",
+      "static": "Static site",
+      "image": "Prebuilt image"
     },
     "status": {
-      "deployed": "公開中",
-      "failed": "失敗",
-      "running": "ビルド中",
-      "queued": "待機中",
-      "held": "保留中",
-      "succeeded": "ビルド済み",
-      "canceled": "キャンセル済み",
-      "superseded": "置き換え済み"
+      "deployed": "Live",
+      "failed": "Failed",
+      "running": "Building",
+      "queued": "Queued",
+      "held": "Held",
+      "succeeded": "Built",
+      "canceled": "Canceled",
+      "superseded": "Superseded"
     },
     "shortcuts": {
-      "title": "ショートカット",
-      "redeployLast": "最後に成功したものを再デプロイ",
-      "redeployLastHint": "ビルドせずに {{image}} を再実行します。",
-      "rollbackTo": "1つ前にロールバック",
-      "rollbackToHint": "{{image}} に戻します。",
-      "rollbackTitle": "{{image}} にロールバックしますか?",
-      "rollbackDescription": "アプリは、直前に成功したイメージを再び実行します。",
-      "rollbackConsequence": "前のリリースが正常になると、現在のリリースはリクエストの処理を停止します。",
-      "rollbackConfirm": "ロールバック",
-      "rollbackPending": "ロールバック中"
+      "title": "Shortcuts",
+      "redeployLast": "Redeploy last successful",
+      "redeployLastHint": "Re-run {{image}} without building.",
+      "rollbackTo": "Roll back to previous",
+      "rollbackToHint": "Go back to {{image}}.",
+      "rollbackTitle": "Roll back to {{image}}?",
+      "rollbackDescription": "The app will run the previous successful image again.",
+      "rollbackConsequence": "The current release stops serving once the previous one is healthy.",
+      "rollbackConfirm": "Roll back",
+      "rollbackPending": "Rolling back"
     },
     "toast": {
-      "started": "デプロイを開始しました。",
-      "startedFor": "{{sha}} をビルド中です。",
-      "approval": "デプロイは承認待ちです。",
-      "failed": "デプロイを開始できませんでした。"
+      "started": "Deploy started.",
+      "startedFor": "Building {{sha}}.",
+      "approval": "Deploy is waiting for approval.",
+      "failed": "Could not start the deploy."
     },
-    "viewLogs": "ビルドログを表示"
+    "viewLogs": "View build logs",
+    "statusAhead_other": "{{count}} commits ahead of what is live"
   },
   "suggestions": {
-    "title": "提案",
-    "dismiss": "提案を閉じる",
+    "title": "Suggestions",
+    "dismiss": "Dismiss suggestion",
     "head_failed_to_build": {
-      "title": "コミット {{sha}} のビルドに失敗しました",
-      "detail": "もう一度デプロイする前に、ビルドログを確認してください。",
-      "action": "ビルドログを開く"
+      "title": "Commit {{sha}} failed to build",
+      "detail": "Check the build log before deploying again.",
+      "action": "Open build log"
     },
     "webhook_signature_failing": {
-      "title": "pushのWebhookが拒否されています",
-      "detail": "最後のWebhook配信の署名が無効だったため、pushがデプロイされていません。",
-      "action": "ソース設定を開く"
+      "title": "Push webhooks are being rejected",
+      "detail": "The last webhook delivery had an invalid signature, so pushes are not deploying.",
+      "action": "Open source settings"
     },
     "fix_build_settings": {
-      "title": "ビルド設定を確認してください",
-      "detail": "モノレポのようです。または、前回のビルドがビルド構成で失敗しました。",
-      "action": "ビルド設定を開く"
+      "title": "Check the build settings",
+      "detail": "This looks like a monorepo, or the last build failed on build configuration.",
+      "action": "Open build settings"
     },
     "webhook_not_received": {
-      "title": "push時のデプロイをオンにする",
-      "detail": "このアプリにはまだWebhookの配信が届いていないため、pushでは自動的にデプロイされません。",
-      "action": "Webhookを設定"
+      "title": "Turn on deploy on push",
+      "detail": "No webhook delivery has reached this app yet, so pushes won't deploy on their own.",
+      "action": "Set up the webhook"
     },
     "release_trigger_only": {
-      "title": "デプロイはリリース時のみ行われます",
-      "detail": "新しいコミットは自動的にデプロイされません。準備ができたら、この一覧から1つをデプロイしてください。",
-      "action": "ソース設定を開く"
+      "title": "Deploys happen on releases only",
+      "detail": "New commits won't deploy automatically. Deploy one from this list when you are ready.",
+      "action": "Open source settings"
     },
     "enable_previews": {
-      "title": "すべてのプルリクエストをプレビュー",
-      "detail": "プルリクエストのイベントが届いています。プレビューを有効にすると、それぞれに公開URLが割り当てられます。",
-      "action": "プレビューを有効化",
-      "done": "プレビュー環境を有効にしました。"
+      "title": "Preview every pull request",
+      "detail": "Pull request events are arriving. Previews give each one a live URL.",
+      "action": "Enable previews",
+      "done": "Preview environments enabled."
     },
     "add_health_check": {
-      "title": "ヘルスチェックを追加",
-      "detail": "ヘルスチェックがない場合、起動してもリクエストを処理しないコンテナも、正常とみなされます。",
-      "action": "ヘルス設定を開く"
+      "title": "Add a health check",
+      "detail": "Without one, a container that starts but doesn't serve still counts as healthy.",
+      "action": "Open health settings"
     },
     "add_deploy_notifications": {
-      "title": "デプロイ完了時に通知を受け取る",
-      "detail": "このアプリのデプロイや失敗を通知する相手がいません。",
-      "action": "通知を設定"
+      "title": "Get notified when deploys finish",
+      "detail": "Nobody is notified when this app deploys or fails.",
+      "action": "Set up notifications"
     }
   },
   "approval": {
-    "protected": "{{environment}} は保護された環境です。ここでのイメージの再デプロイとロールバックは、デプロイ権限を持つ別のユーザーの承認を待ちます。",
-    "ack": "内容を理解したうえで続行します。"
+    "protected": "{{environment}} is a protected environment. Redeploys and rollbacks of images here wait for approval from another user with deploy rights.",
+    "ack": "I understand and want to proceed."
   },
   "image": {
-    "current": "現在のイメージ",
-    "imageLabel": "イメージ",
+    "current": "Current image",
+    "imageLabel": "Image",
     "placeholder": "registry.example.com/app:tag",
-    "suggestionsLabel": "最近のタグ",
-    "deploy": "イメージをデプロイ",
-    "deploying": "デプロイ中",
-    "advanced": "詳細設定",
-    "connectInstead": "代わりにgitリポジトリからデプロイ",
-    "required": "イメージの参照を入力してください。",
+    "suggestionsLabel": "Recent tags",
+    "deploy": "Deploy image",
+    "deploying": "Deploying",
+    "advanced": "Advanced",
+    "connectInstead": "Deploy from a git repository instead",
+    "required": "Enter an image reference.",
     "toast": {
-      "started": "デプロイを開始しました。",
-      "approval": "デプロイは承認待ちです。"
+      "started": "Deploy started.",
+      "approval": "Deploy is waiting for approval."
     }
   },
   "connect": {
-    "title": "このアプリのデプロイ元を選択",
-    "repoTitle": "リポジトリを接続",
-    "repoDescription": "pushのたびにビルドとデプロイができます。接続済みのプロバイダーからリポジトリを選ぶか、URLを貼り付けてください。",
-    "connect": "リポジトリを接続",
-    "connecting": "接続中",
-    "connected": "リポジトリを接続しました。",
-    "failed": "リポジトリを接続できませんでした。",
-    "orImage": "またはコンテナイメージをデプロイ",
-    "imageDescription": "ビルドとpushが済んでいるイメージを指定してください。"
+    "title": "Choose where this app deploys from",
+    "repoTitle": "Connect a repository",
+    "repoDescription": "Every push can build and deploy. Pick a repository from a connected provider or paste a URL.",
+    "connect": "Connect repository",
+    "connecting": "Connecting",
+    "connected": "Repository connected.",
+    "failed": "Could not connect the repository.",
+    "orImage": "Or deploy a container image",
+    "imageDescription": "Point at an image that is already built and pushed."
   },
   "pending": {
-    "title": "公開中のデプロイ以降の変更",
-    "none": "公開中のデプロイとの差分はありません。",
-    "empty": "なし",
-    "loadFailed": "保留中の変更を読み込めませんでした。",
+    "title": "Changes since the live deploy",
+    "none": "Nothing differs from the live deploy.",
+    "empty": "none",
+    "loadFailed": "Could not load the pending changes.",
     "env": {
-      "added": "環境変数を追加",
-      "removed": "環境変数を削除",
-      "changed": "環境変数を変更"
+      "added": "Env added",
+      "removed": "Env removed",
+      "changed": "Env changed"
     },
     "field": {
-      "image": "イメージ",
-      "image_digest": "イメージダイジェスト",
-      "commit_sha": "コミット",
-      "port": "ポート",
-      "host_port": "ホストポート",
-      "bind_address": "ネットワークインターフェース",
-      "domains": "ドメイン",
-      "strategy": "デプロイ戦略",
-      "replicas": "レプリカ",
-      "volumes": "ボリューム",
-      "bind_mounts": "ホストディレクトリ",
-      "published_ports": "公開ポート",
-      "labels": "ラベル"
+      "image": "Image",
+      "image_digest": "Image digest",
+      "commit_sha": "Commit",
+      "port": "Port",
+      "host_port": "Host port",
+      "bind_address": "Network interface",
+      "domains": "Domains",
+      "strategy": "Deploy strategy",
+      "replicas": "Replicas",
+      "volumes": "Volumes",
+      "bind_mounts": "Host directories",
+      "published_ports": "Published ports",
+      "labels": "Labels"
     }
   },
   "schedule": {
-    "toggle": "あとでスケジュール",
-    "whenLabel": "デプロイ日時",
-    "zone": "時刻はお使いのタイムゾーンです: {{zone}}",
-    "required": "日付と時刻を選択してください。",
-    "invalid": "その日付と時刻は無効です。",
-    "past": "未来の時刻を選択してください。",
-    "submit": "デプロイをスケジュール",
-    "submitting": "スケジュール中",
+    "toggle": "Schedule for later",
+    "whenLabel": "Deploy at",
+    "zone": "Times are in your timezone: {{zone}}",
+    "required": "Pick a date and time.",
+    "invalid": "That date and time is not valid.",
+    "past": "Pick a time in the future.",
+    "submit": "Schedule deploy",
+    "submitting": "Scheduling",
     "toast": {
-      "created": "デプロイをスケジュールしました。",
-      "failed": "デプロイをスケジュールできませんでした。",
-      "canceled": "スケジュールデプロイをキャンセルしました。",
-      "cancelFailed": "スケジュールデプロイをキャンセルできませんでした。",
-      "retried": "再度予約しました。数分後に実行されます。",
-      "updated": "スケジュール済みデプロイを更新しました。"
+      "created": "Deploy scheduled.",
+      "failed": "Could not schedule the deploy.",
+      "canceled": "Scheduled deploy canceled.",
+      "cancelFailed": "Could not cancel the scheduled deploy.",
+      "retried": "Scheduled again. It runs in a few minutes.",
+      "updated": "Scheduled deploy updated."
     },
     "list": {
-      "title": "スケジュールデプロイ",
-      "description": "実行を待っている1回限りのデプロイです。他のデプロイと同様に、デプロイ凍結、ゲート、承認が適用されます。",
-      "empty": "スケジュールされたものはありません。",
-      "image": "イメージ {{image}}",
-      "ref": "{{ref}} の最新コミット",
-      "promote": "{{image}} の昇格",
-      "promoteFrom": "{{app}} からの {{image}} の昇格",
-      "runsAt": "実行日時: {{when}}",
-      "cancel": "キャンセル",
-      "canceling": "キャンセル中",
-      "confirmTitle": "このスケジュールデプロイをキャンセルしますか?",
-      "confirmBody": "実行されなくなります。あらためてスケジュールできます。",
-      "confirmAction": "デプロイをキャンセル",
-      "confirmKeep": "残す",
-      "freezeSkip": "デプロイ凍結が {{until}} まで有効です。このデプロイはそれより前に予定されているため、スキップされます。",
-      "loadFailed": "スケジュールデプロイを読み込めませんでした。",
+      "title": "Scheduled deploys",
+      "description": "One-time deploys waiting to run. Like any deploy, they respect deploy freezes, gates and approvals.",
+      "empty": "Nothing scheduled.",
+      "image": "Image {{image}}",
+      "ref": "Latest commit on {{ref}}",
+      "promote": "Promotion of {{image}}",
+      "promoteFrom": "Promotion of {{image}} from {{app}}",
+      "runsAt": "Runs {{when}}",
+      "cancel": "Cancel",
+      "canceling": "Canceling",
+      "confirmTitle": "Cancel this scheduled deploy?",
+      "confirmBody": "It will not run. You can schedule it again.",
+      "confirmAction": "Cancel deploy",
+      "confirmKeep": "Keep it",
+      "freezeSkip": "A deploy freeze is active until {{until}}. This deploy is due before then and will be skipped.",
+      "loadFailed": "Could not load scheduled deploys.",
       "status": {
-        "pending": "保留中",
-        "running": "開始中",
-        "fired": "開始済み",
-        "pending_approval": "承認待ち",
-        "skipped_freeze": "スキップ、デプロイ凍結",
-        "missed": "実行漏れ",
-        "canceled": "キャンセル済み",
-        "failed": "失敗"
+        "pending": "Pending",
+        "running": "Starting",
+        "fired": "Started",
+        "pending_approval": "Waiting for approval",
+        "skipped_freeze": "Skipped, deploy freeze",
+        "missed": "Missed",
+        "canceled": "Canceled",
+        "failed": "Failed"
       },
-      "retry": "もう一度実行",
-      "edit": "編集"
+      "retry": "Run again",
+      "edit": "Edit"
     },
     "edit": {
-      "title": "スケジュール済みデプロイを編集",
-      "image": "イメージ",
-      "ref": "ブランチ、タグ、またはコミット",
-      "note": "あなたの権限で実行されます。デプロイに承認が必要な場合、予約した本人が日時のみ変更できます。それ以外はキャンセルして予約し直してください。",
-      "confirmTarget": "このデプロイは別の人がスケジュールしました。デプロイ内容を確認し、もう一度保存すると引き継ぎます。",
-      "save": "保存",
-      "saving": "保存中",
-      "close": "閉じる"
+      "title": "Edit scheduled deploy",
+      "image": "Image",
+      "ref": "Branch, tag or commit",
+      "note": "It will run with your permissions. If deploys need approval, only the time can change, by whoever scheduled it. Otherwise cancel it and schedule it again.",
+      "confirmTarget": "Someone else scheduled this deploy. Check what it deploys, then save again to take it over.",
+      "save": "Save",
+      "saving": "Saving",
+      "close": "Close"
     }
   },
   "pause": {
-    "volume": "短い停止があります。このアプリは永続ストレージに書き込むため、実行中のリリースを先に停止します。",
-    "port": "短い停止があります。このアプリは固定のホストポートを使うため、実行中のリリースを先に停止します。",
-    "recreate": "短い停止があります。このアプリは recreate 戦略を使うため、実行中のリリースを先に停止します。",
-    "lastStart": "前回の起動は約 {{seconds}} 秒でした。",
-    "held": "その間、ドメインへのリクエストは最大 {{seconds}} 秒待機します。"
+    "volume": "Short pause: the running release stops first because this app writes to persistent storage.",
+    "port": "Short pause: the running release stops first because this app holds a fixed host port.",
+    "recreate": "Short pause: the running release stops first because this app uses the recreate strategy.",
+    "lastStart": "Last start took about {{seconds}} s.",
+    "held": "Requests to its domain wait up to {{seconds}} s meanwhile."
   },
   "policyOverride": {
-    "blocked": "デプロイポリシーによりブロックされました",
-    "offer": "理由を入力して上書き",
-    "title": "デプロイポリシーの上書き",
-    "reason": "理由",
-    "hint": "アプリのタイムラインに記録されます。上書きには root 権限が必要です。",
-    "confirm": "上書きしてデプロイ",
-    "cancel": "キャンセル"
+    "blocked": "Blocked by a deploy policy",
+    "offer": "Override with a reason",
+    "title": "Override deploy policy",
+    "reason": "Reason",
+    "hint": "Recorded on the app timeline. Overriding needs root access.",
+    "confirm": "Override and deploy",
+    "cancel": "Cancel"
   }
 }
