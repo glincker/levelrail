@@ -1,78 +1,78 @@
 {
   "stage": {
-    "build": "Сборка",
-    "rollout": "Выкатка",
-    "readiness": "Готовность",
-    "healthCheck": "Проверка состояния",
-    "cutover": "Переключение",
-    "cleanup": "Очистка"
+    "build": "Build",
+    "rollout": "Roll out",
+    "readiness": "Readiness",
+    "healthCheck": "Health check",
+    "cutover": "Cutover",
+    "cleanup": "Cleanup"
   },
   "detail": {
-    "prebuilt": "Используется готовый образ, сборка не выполнялась.",
-    "buildFailed": "Сборка не удалась до начала выкатки.",
-    "notTracked": "Для прошлых попыток не отслеживается: статус согласования отражает только текущее состояние приложения.",
-    "neverHealthy": "Новый контейнер так и не прошел проверку состояния."
+    "prebuilt": "Using a pre-built image, no build step ran.",
+    "buildFailed": "The build failed before a roll out could start.",
+    "notTracked": "Not tracked for past attempts: reconcile status only reflects the app's current state.",
+    "neverHealthy": "The new container never passed its health check."
   },
   "hints": {
     "npm-registry-auth": {
-      "title": "Реестр пакетов отклонил учетные данные",
-      "hint": "Добавьте или обновите вход в разделе реестров пакетов в настройках учетных данных реестров и разверните заново."
+      "title": "Package registry rejected credentials",
+      "hint": "Add or update the login under Package registries in the registry credentials settings, then redeploy."
     },
     "npm-dependency-not-found": {
-      "title": "Не удалось разрешить зависимость",
-      "hint": "Проверьте имя и версию пакета в package.json и доступность частного реестра."
+      "title": "A dependency could not be resolved",
+      "hint": "Confirm the package name/version in package.json and that any private registry is reachable."
     },
     "pip-dependency-not-found": {
-      "title": "Не удалось разрешить зависимость Python",
-      "hint": "Проверьте имя пакета, закрепленную версию и доступность URL индекса."
+      "title": "A Python dependency could not be resolved",
+      "hint": "Confirm the package name/version pin and that the configured index URL is reachable."
     },
     "node-heap-oom": {
-      "title": "Сборке не хватило памяти",
-      "hint": "Процесс сборки исчерпал доступную память. Увеличьте память сборочного узла или упростите тяжелый шаг."
+      "title": "Build ran out of memory",
+      "hint": "The build process exhausted available memory. Increase the build node memory or trim a memory-heavy step."
     },
     "go-runtime-oom": {
-      "title": "Сборке не хватило памяти",
-      "hint": "Сборка Go исчерпала доступную память. Увеличьте память сборочного узла."
+      "title": "Build ran out of memory",
+      "hint": "The Go build process exhausted available memory. Increase the build node memory."
     },
     "disk-space": {
-      "title": "На сборочном узле закончилось место на диске",
-      "hint": "Освободите место на сборочном узле или уменьшите кэш или контекст сборки."
+      "title": "Build node ran out of disk space",
+      "hint": "Free disk space on the build node, or reduce build cache/context size."
     },
     "registry-auth": {
-      "title": "Реестр контейнеров отклонил учетные данные",
-      "hint": "Проверьте учетные данные реестра этого приложения и права токена на чтение (для отправки также на запись)."
+      "title": "Container registry rejected credentials",
+      "hint": "Check the registry credential attached to this app and that its token has pull (and, for pushes, write) access."
     },
     "image-not-found": {
-      "title": "Образ или тег не найден",
-      "hint": "Проверьте, что имя образа и тег есть в реестре (опечатка в строке FROM или тег не был отправлен)."
+      "title": "Image or tag not found",
+      "hint": "Confirm the image name and tag exist in the registry (a typo in a FROM line or a tag that was never pushed)."
     },
     "dockerfile-path": {
-      "title": "Dockerfile или контекст сборки не найден",
-      "hint": "Проверьте путь к Dockerfile и каталог контекста в app.yaml (пути относительно корня репозитория)."
+      "title": "Dockerfile or build context not found",
+      "hint": "Check the Dockerfile path and build context directory in app.yaml (paths are relative to the repo root)."
     },
     "oom-killed": {
-      "title": "Контейнер остановлен из-за нехватки памяти",
-      "hint": "Увеличьте лимит памяти в app.yaml (resources.memory) или уменьшите потребление при запуске."
+      "title": "Container was killed for running out of memory",
+      "hint": "Raise the memory limit in app.yaml (resources.memory) or reduce the process memory use at startup."
     },
     "missing-env-var": {
-      "title": "Отсутствует обязательная переменная окружения",
-      "hint": "Добавьте переменную на странице Environment (или отметьте ее обязательной в app.yaml) и разверните заново."
+      "title": "A required environment variable is missing",
+      "hint": "Add the variable on the Environment page (or mark it required in app.yaml), then redeploy."
     },
     "port-mismatch": {
-      "title": "Несовпадение порта",
-      "hint": "Убедитесь, что приложение слушает порт из app.yaml (на 0.0.0.0, а не 127.0.0.1) и что его никто не занимает."
+      "title": "Port mismatch",
+      "hint": "Make sure the app listens on the port declared in app.yaml (and on 0.0.0.0, not 127.0.0.1), and that nothing else binds it."
     },
     "health-check-timeout": {
-      "title": "Проверка состояния так и не пройдена",
-      "hint": "Убедитесь, что путь готовности быстро отвечает 2xx после запуска, и увеличьте тайм-аут, если приложение стартует медленно."
+      "title": "Health check never passed",
+      "hint": "Check that the readiness path returns 2xx quickly after start, and raise the timeout if the app boots slowly."
     },
     "dependency-install": {
-      "title": "Не удалось установить зависимости",
-      "hint": "Проверьте lockfile и версии пакетов и доступ сборочного узла к реестру пакетов."
+      "title": "Dependency install failed",
+      "hint": "Check the lockfile and package versions, and that the build node can reach the package registry."
     },
     "permission-denied": {
-      "title": "Шаг сборки получил ошибку доступа",
-      "hint": "Проверьте владельца и права файлов и инструкции USER в Dockerfile."
+      "title": "A build step hit a permission error",
+      "hint": "Check file ownership/permissions and any USER instruction in the Dockerfile."
     }
   }
 }
