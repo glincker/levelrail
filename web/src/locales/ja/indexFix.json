@@ -1,15 +1,15 @@
 {
-  "drop": "インデックスを削除",
-  "create": "インデックスを追加",
-  "confirm": "もう一度クリックして適用",
-  "started": "開始しました",
-  "undo": "元に戻す",
-  "history": "インデックスの変更",
-  "failed": "インデックスの変更に失敗しました。",
+  "drop": "Drop index",
+  "create": "Add index",
+  "confirm": "Click again to apply",
+  "started": "Started",
+  "undo": "Undo",
+  "history": "Index changes",
+  "failed": "The index change failed.",
   "state": {
-    "running": "実行中",
-    "succeeded": "完了",
-    "failed": "失敗",
-    "undone": "取り消し済み"
+    "running": "running",
+    "succeeded": "done",
+    "failed": "failed",
+    "undone": "undone"
   }
 }
