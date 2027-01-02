@@ -1,0 +1,18 @@
+{
+  "title": "Workload identity",
+  "description": "Gives this app short lived signed tokens so it can prove who it is to AWS, GCP, Azure or Vault without stored keys.",
+  "enable": "Issue identity tokens",
+  "notConfigured": "No reachable issuer URL. Set the dashboard URL or APP_OIDC_ISSUER_URL first.",
+  "needAudience": "Add an audience before turning this on.",
+  "audience": "Audience",
+  "audiences": "Audiences",
+  "audiencePlaceholder": "Audience, for example sts.amazonaws.com",
+  "add": "Add",
+  "remove": "Remove audience {{audience}}",
+  "issuer": "Issuer",
+  "subject": "Subject",
+  "mount": "Token path",
+  "trust": "Trust setup per provider",
+  "saved": "Identity settings saved",
+  "failed": "Identity change failed"
+}
