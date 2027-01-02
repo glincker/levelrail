@@ -1,80 +1,80 @@
 {
+  "index": {
+    "title": "Documentation",
+    "description": "Every guide bundled with this control plane, searchable and readable without an internet connection. Pick a task below, or search above.",
+    "more_one": "{{count}} more guide",
+    "more_other": "{{count}} more guides"
+  },
   "nav": {
-    "pinned": "Angeheftet",
-    "recentlyViewed": "Zuletzt angesehen",
-    "troubleshooting": "Fehlerbehebung",
-    "allPages": "Alle Seiten",
-    "docsSite": "Dokumentationsseite"
+    "pinned": "Pinned",
+    "recentlyViewed": "Recently viewed",
+    "troubleshooting": "Troubleshooting",
+    "allPages": "All pages",
+    "docsSite": "Docs site"
   },
   "pin": {
-    "label": "Seite anheften",
-    "tooltip": "Diese Seite zu Ihren Favoriten anheften"
+    "label": "Pin page",
+    "tooltip": "Pin this page to your favorites"
   },
   "unpin": {
-    "label": "Seite lösen",
-    "tooltip": "Diese Seite aus Ihren Favoriten entfernen"
+    "label": "Unpin page",
+    "tooltip": "Remove this page from your favorites"
   },
   "filter": {
-    "troubleshootingOnly": "Fehlerbehebung"
+    "troubleshootingOnly": "Troubleshooting"
   },
   "toolbar": {
-    "export": "Exportieren",
-    "copyMarkdown": "Seite als Markdown kopieren",
-    "viewSourceGitHub": "Quelle auf GitHub ansehen",
-    "openDocsSite": "Auf der Dokumentationsseite öffnen",
-    "copied": "Kopiert"
+    "export": "Export",
+    "copyMarkdown": "Copy page as Markdown",
+    "viewSourceGitHub": "View source on GitHub",
+    "openDocsSite": "Open on docs site",
+    "copied": "Copied"
   },
   "offlineNotice": {
-    "title": "Offline-Kopie",
-    "description": "Dies ist die in Ihren Server eingebaute Offline-Kopie für den Fall, dass Sie das Internet nicht erreichen. Die neueste Version dieser Seite finden Sie auf der Dokumentationsseite.",
-    "dismiss": "Schließen"
+    "title": "Offline copy",
+    "description": "This is the offline copy built into your server, for when you cannot reach the internet. The latest version of this page is on the docs site.",
+    "dismiss": "Dismiss"
   },
   "toc": {
-    "title": "Auf dieser Seite"
+    "title": "On this page"
   },
   "code": {
-    "copy": "Kopieren",
-    "copied": "Kopiert"
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "glossary": {
-    "title": "Glossar",
-    "description": "Einfache Erklärungen der Begriffe im Dashboard.",
-    "search": "Begriffe suchen",
-    "searchLabel": "Glossar durchsuchen",
-    "empty": "Keine Begriffe gefunden."
-  },
-  "index": {
-    "title": "Dokumentation",
-    "description": "Jede mit dieser Steuerungsebene mitgelieferte Anleitung, durchsuchbar und ohne Internetverbindung lesbar. Wählen Sie unten eine Aufgabe oder suchen Sie oben.",
-    "more_one": "{{count}} weitere Anleitung",
-    "more_other": "{{count}} weitere Anleitungen"
+    "title": "Glossary",
+    "description": "Plain definitions of the terms used across the dashboard.",
+    "search": "Search terms",
+    "searchLabel": "Search the glossary",
+    "empty": "No terms match your search."
   },
   "callout": {
-    "note": "Hinweis",
-    "tip": "Tipp",
-    "warning": "Warnung",
+    "note": "Note",
+    "tip": "Tip",
+    "warning": "Warning",
     "info": "Info"
   },
   "pager": {
-    "label": "Seitennavigation",
-    "previous": "Zurück",
-    "next": "Weiter"
+    "label": "Page navigation",
+    "previous": "Previous",
+    "next": "Next"
   },
   "feedback": {
-    "question": "War das hilfreich?",
-    "yes": "Ja",
-    "no": "Nein",
-    "thanks": "Danke für die Rückmeldung.",
-    "editOnGitHub": "Auf GitHub bearbeiten"
+    "question": "Was this helpful?",
+    "yes": "Yes",
+    "no": "No",
+    "thanks": "Thanks for the feedback.",
+    "editOnGitHub": "Edit on GitHub"
   },
   "search": {
-    "placeholder": "Dokumentation durchsuchen...",
-    "label": "Dokumentation durchsuchen",
-    "empty": "Keine Treffer für „{{query}}“. Versuche weniger oder andere Wörter oder durchsuche alle Seiten in der Seitenleiste."
+    "placeholder": "Search docs...",
+    "label": "Search docs",
+    "empty": "No docs match “{{query}}”. Try fewer or different words, or browse all pages in the sidebar."
   },
   "missing": {
-    "title": "Seite nicht gefunden",
-    "body": "{{path}} ist kein mitgeliefertes Dokument.",
-    "back": "Zurück zur Hilfe"
+    "title": "Page not found",
+    "body": "{{path}} is not a bundled doc.",
+    "back": "Back to Help"
   }
 }
