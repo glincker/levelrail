@@ -1,16 +1,13 @@
 {
-  "title": "队列",
-  "description": "所有应用的任务队列，失败的排在前面。",
-  "retry": "重试",
-  "checking_one": "仍在检查 {{count}} 个应用。",
-  "checking_other": "仍在检查 {{count}} 个应用。",
-  "failedApps_one": "无法读取 {{count}} 个应用。",
-  "failedApps_other": "无法读取 {{count}} 个应用。",
-  "unreadable_one": "{{count}} 个数据库无法读取。",
-  "unreadable_other": "{{count}} 个数据库无法读取。",
-  "unknown": "未知",
-  "failed": "失败：{{value}}",
-  "depth": "积压：{{value}}",
-  "emptyTitle": "没有队列",
-  "emptyDescription": "没有应用有可查看的队列。"
+  "title": "Queues",
+  "description": "Worker queues of every app, failures first.",
+  "retry": "Retry",
+  "unknown": "unknown",
+  "failed": "Failed: {{value}}",
+  "depth": "Depth: {{value}}",
+  "emptyTitle": "No queues",
+  "emptyDescription": "No app has a queue you can see.",
+  "checking_other": "Still checking {{count}} apps.",
+  "failedApps_other": "Could not read {{count}} apps.",
+  "unreadable_other": "{{count}} databases could not be read."
 }
