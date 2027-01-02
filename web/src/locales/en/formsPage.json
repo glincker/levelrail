@@ -2,12 +2,12 @@
   "title": "Form submissions",
   "description": "Newest entries from every site, spam left out.",
   "retry": "Retry",
-  "checking_one": "Still checking {{count}} app.",
-  "checking_other": "Still checking {{count}} apps.",
-  "failedReads_one": "{{count}} read failed.",
-  "failedReads_other": "{{count}} reads failed.",
   "emptyTitle": "No submissions yet",
   "emptyDescription": "Contact form entries show up here.",
   "deniedTitle": "No permission to read entries",
-  "deniedDescription": "Reading submissions needs permission for sensitive data."
+  "deniedDescription": "Reading submissions needs permission for sensitive data.",
+  "checking_one": "Still checking {{count}} app.",
+  "checking_other": "Still checking {{count}} apps.",
+  "failedReads_one": "{{count}} read failed.",
+  "failedReads_other": "{{count}} reads failed."
 }
