@@ -1,29 +1,29 @@
 {
   "skippedBackup": {
-    "title": "定期バックアップは実行されませんでした",
-    "now": "今すぐバックアップ",
-    "started": "バックアップを開始しました"
+    "title": "Scheduled backup was not attempted",
+    "now": "Back up now",
+    "started": "Backup started"
   },
   "reveal": {
-    "show": "パスワードを表示",
-    "hide": "パスワードを隠す",
-    "hint": "表示中はコピーする文字列にパスワードが含まれます。30秒後に非表示になります。",
-    "failed": "パスワードを表示できませんでした"
+    "show": "Show password",
+    "hide": "Hide password",
+    "hint": "The copied strings include the password while it is shown. It hides after 30 seconds.",
+    "failed": "Could not show the password"
   },
   "row": {
-    "logs": "ログ",
-    "backups": "バックアップと復元",
-    "connectApp": "アプリに接続"
+    "logs": "Logs",
+    "backups": "Backups and restore",
+    "connectApp": "Connect to an app"
   },
   "backup": {
-    "failed": "前回のバックアップは失敗しました",
-    "done": "バックアップ済み",
-    "none": "バックアップはまだありません"
+    "failed": "Last backup failed",
+    "done": "Backed up",
+    "none": "No backup yet"
   },
   "header": {
-    "dataSize": "データサイズ",
-    "logs": "ログ",
-    "lastFailed": "前回の試行は失敗しました",
-    "openBackups": "バックアップを開く"
+    "dataSize": "Data size",
+    "logs": "Logs",
+    "lastFailed": "Last attempt failed",
+    "openBackups": "Open backups"
   }
 }
