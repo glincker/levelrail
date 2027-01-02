@@ -1,42 +1,42 @@
 {
-  "title": "Sichere dein Konto mit 2FA",
+  "title": "Secure your account with 2FA",
   "slides": {
-    "label": "So funktioniert die Anmeldung mit 2FA",
-    "password": "Ein gestohlenes Passwort reicht nicht aus.",
-    "phone": "Dein Handy zeigt alle 30 Sekunden einen neuen Code.",
-    "done": "Code eingeben und du bist drin.",
-    "pause": "Animation anhalten",
-    "play": "Animation abspielen"
+    "label": "How two-factor sign-in works",
+    "password": "A stolen password is not enough to get in.",
+    "phone": "Your phone shows a new code every 30 seconds.",
+    "done": "Enter the code and you are in.",
+    "pause": "Pause animation",
+    "play": "Play animation"
   },
   "preview": {
-    "label": "Beispielcodes, nicht echt",
+    "label": "Example codes, not real",
     "app": "Authenticator",
     "account": {
       "google": "Google",
       "github": "GitHub"
     }
   },
-  "future": "Eine Authenticator-App kann künftig erforderlich werden.",
-  "remind": "In 1 Tag erinnern",
-  "setup": "Authenticator-App einrichten",
-  "codesLow_one": "Nur noch {{count}} Wiederherstellungscode",
-  "codesLow_other": "Noch {{count}} Wiederherstellungscodes",
-  "newCodes": "Neue Codes erstellen",
+  "future": "An authenticator app may be required in the future.",
+  "remind": "Remind me in 1 day",
+  "setup": "Set up authenticator app",
+  "newCodes": "Get new codes",
   "intro": {
-    "body": "Drei kurze Schritte, etwa eine Minute.",
+    "body": "Three quick steps, about a minute.",
     "app": {
-      "title": "Authenticator-App öffnen",
-      "body": "Auf deinem Handy oder in deinem Passwortmanager."
+      "title": "Open an authenticator app",
+      "body": "On your phone or in your password manager."
     },
     "scan": {
-      "title": "Scannen und bestätigen",
-      "body": "QR-Code scannen und die 6 angezeigten Ziffern eingeben."
+      "title": "Scan and confirm",
+      "body": "Scan a QR code, then type the 6 digits it shows."
     },
     "recovery": {
-      "title": "Wiederherstellungscodes sichern",
-      "body": "Damit kommst du rein, wenn du dein Handy verlierst."
+      "title": "Save your recovery codes",
+      "body": "They get you in if you lose your phone."
     },
-    "worksWith": "Funktioniert mit",
-    "continue": "Weiter"
-  }
+    "worksWith": "Works with",
+    "continue": "Continue"
+  },
+  "codesLow_one": "Only {{count}} recovery code left",
+  "codesLow_other": "{{count}} recovery codes left"
 }
