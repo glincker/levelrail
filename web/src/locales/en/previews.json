@@ -343,6 +343,14 @@
         "forbidden": "You do not have permission, so the run stopped.",
         "limited": "The server limits requests, so the run stopped. Try again shortly."
       },
+      "done": {
+        "extend_one": "{{count}} preview extended",
+        "extend_other": "{{count}} previews extended",
+        "stop_one": "{{count}} preview stopped",
+        "stop_other": "{{count}} previews stopped",
+        "remove_one": "{{count}} preview removed",
+        "remove_other": "{{count}} previews removed"
+      },
       "cannotStop_one": "{{count}} cannot be stopped",
       "cannotStop_other": "{{count}} cannot be stopped",
       "removeTitle_one": "Remove {{count}} preview?",
@@ -354,15 +362,7 @@
       "gone_one": "{{count}} preview was already gone",
       "gone_other": "{{count}} previews were already gone",
       "left_one": "{{count}} preview needs a look",
-      "left_other": "{{count}} previews need a look",
-      "done": {
-        "extend_one": "{{count}} preview extended",
-        "extend_other": "{{count}} previews extended",
-        "stop_one": "{{count}} preview stopped",
-        "stop_other": "{{count}} previews stopped",
-        "remove_one": "{{count}} preview removed",
-        "remove_other": "{{count}} previews removed"
-      }
+      "left_other": "{{count}} previews need a look"
     },
     "budgetChange": "Change the preview budgets"
   },
