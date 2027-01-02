@@ -8,8 +8,6 @@
   "readOnly": "Only the root user can see and change this list.",
   "download": "Download bundle",
   "expired": "Expired",
-  "daysLeft_one": "{{count}} day left",
-  "daysLeft_other": "{{count}} days left",
   "columns": {
     "name": "Name",
     "subject": "Subject",
@@ -54,5 +52,7 @@
   "emptyTitle": "No trusted CAs yet",
   "rowMore": "More actions for {{name}}",
   "noMatch": "No CA matches this filter.",
-  "listLabel": "Trusted CAs"
+  "listLabel": "Trusted CAs",
+  "daysLeft_one": "{{count}} day left",
+  "daysLeft_other": "{{count}} days left"
 }
