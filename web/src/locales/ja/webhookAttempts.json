@@ -1,23 +1,23 @@
 {
-  "title": "試行",
-  "loading": "試行を読み込み中...",
-  "empty": "記録された試行はありません。",
+  "title": "Attempts",
+  "loading": "Loading attempts...",
+  "empty": "No attempts recorded.",
   "outcome": {
-    "ok": "配信済み",
-    "failed": "HTTP エラー",
-    "error": "応答なし"
+    "ok": "Delivered",
+    "failed": "HTTP error",
+    "error": "No response"
   },
-  "attempt": "{{count}} 回目",
+  "attempt": "Attempt {{count}}",
   "duration": "{{ms}} ms",
-  "redeliver": "再配信",
-  "queued": "再配信を受け付けました",
-  "gone": "そのペイロードはもう利用できません。",
-  "redeliverFailed": "再配信に失敗しました: {{message}}",
-  "pausedHint": "この Webhook の一時停止中に発生したイベントは、後から送信されません。",
+  "redeliver": "Redeliver",
+  "queued": "Redelivery queued",
+  "gone": "That payload is no longer available.",
+  "redeliverFailed": "Redeliver failed: {{message}}",
+  "pausedHint": "Events that happen while this webhook is paused are not sent later.",
   "rotate": {
-    "title": "{{name}} のシークレットを置き換えますか?",
-    "description": "古いシークレットはすぐに無効になります。受信側に新しいシークレットを設定するまで、すべての配信が拒否され、拒否された配信は再試行されません。",
-    "confirm": "シークレットを置き換える",
-    "pending": "置き換え中..."
+    "title": "Replace the secret of {{name}}?",
+    "description": "The old secret stops working at once. Your receiver rejects every delivery until you give it the new one, and rejected deliveries are not retried.",
+    "confirm": "Replace secret",
+    "pending": "Replacing..."
   }
 }
