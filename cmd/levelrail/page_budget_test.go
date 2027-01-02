@@ -136,7 +136,8 @@ func TestPageRequestBudget(t *testing.T) {
 			if kb > page.Budget.ResponseKB {
 				t.Errorf("%.1f KB of responses, budget %.0f", kb, page.Budget.ResponseKB)
 			}
-			if limit := page.Budget.ServerMS * factor; ms > limit {
+			// The race detector slows the server several times over; counts and sizes still hold.
+			if limit := page.Budget.ServerMS * factor; !raceBuild && ms > limit {
 				t.Errorf("%.1f ms server time, budget %.0f (%s=%.2f)", ms, limit, envPageBudgetTimeFactor, factor)
 			}
 		})

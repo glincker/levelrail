@@ -33,6 +33,12 @@ if echo "$msg" | grep -qiE "^(Co-Authored-By|Claude-Session|Generated-By|Assiste
 	fail=1
 fi
 
+echo "commit-msg: human commit author"
+if git var GIT_AUTHOR_IDENT | grep -qiE 'noreply@anthropic\.com|^claude '; then
+	echo "commit author is an AI identity. Set user.name and user.email to your own."
+	fail=1
+fi
+
 if [ "$fail" -ne 0 ]; then
 	echo ""
 	echo "commit-msg checks failed, commit aborted."

@@ -30,7 +30,7 @@ func recoveryTimeline(history []store.PITRRestoreHistory, ownID string, backup s
 		if h.ID == ownID || strings.HasPrefix(h.Error, cloneNotePrefix) {
 			continue
 		}
-		if h.Status == store.BackupStatusRunning || h.ForkState == store.PITRForkOpen {
+		if h.Status == store.BackupStatusRunning || h.ForkState == store.PITRForkOpen || h.ForkState == store.PITRForkStopping {
 			return "", fmt.Errorf("point-in-time restore %s of %q is not settled yet, so it is not known which data is current. Wait for it to finish, or restart Levelrail if it was cut off", h.ID, backup.DatabaseName)
 		}
 		if h.ForkState == store.PITRForkUndone {
