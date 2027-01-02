@@ -1,446 +1,443 @@
 {
-  "title": "{{name}}: インフラ",
-  "description": "このプロジェクトのアプリ、データベース、ドメイン、ロードバランサー、ボリューム、ノードのつながりを、ドラッグ、移動、ズームで確認できます。位置はこのブラウザーに保存されます。",
-  "canvasLabel": "{{count}}件のリソースを表示するインフラキャンバス。リソースにフォーカスし、矢印キーで移動できます。",
+  "title": "{{name}}: Infrastructure",
+  "description": "Drag, pan and zoom how this project's apps, databases, domains, load balancers, volumes and nodes connect. Positions are remembered in this browser.",
+  "canvasLabel": "Infrastructure canvas with {{count}} resources. Focus a resource and use arrow keys to move it.",
   "empty": {
-    "title": "このプロジェクトにはまだ何もありません",
-    "description": "アプリまたはデータベースをこのプロジェクトに割り当てると、関係がここに表示されます。",
-    "action": "プロジェクトに戻る"
+    "title": "Nothing filed under this project yet",
+    "description": "Assign an app or database to this project to see how they relate here.",
+    "action": "Back to project"
   },
   "error": {
-    "title": "インフラグラフを読み込めませんでした"
+    "title": "Could not load the infrastructure graph"
   },
   "kind": {
-    "app": "アプリ",
-    "database": "データベース",
-    "volume": "ボリューム",
-    "domain": "ドメイン",
-    "load_balancer": "ロードバランサー",
-    "node": "ノード",
+    "app": "App",
+    "database": "Database",
+    "volume": "Volume",
+    "domain": "Domain",
+    "load_balancer": "Load balancer",
+    "node": "Node",
     "ingress": "Ingress",
     "cron": "Cron",
-    "pipeline": "パイプライン"
+    "pipeline": "Pipeline"
   },
   "edge": {
-    "database_binding": "データベース接続",
-    "depends_on": "依存先",
-    "volume_attachment": "ボリュームのアタッチ",
-    "egress_allow": "エグレス許可ルール",
-    "routing": "ルーティング",
-    "load_balances": "トラフィックの振り分け先",
-    "placed_on": "実行先",
-    "runs_for": "実行対象"
+    "database_binding": "Database connection",
+    "depends_on": "Depends on",
+    "volume_attachment": "Volume attachment",
+    "egress_allow": "Egress allow-rule",
+    "routing": "Routing",
+    "load_balances": "Balances traffic to",
+    "placed_on": "Runs on",
+    "runs_for": "Runs for"
   },
   "status": {
-    "healthy": "正常",
-    "deploying": "デプロイ中",
-    "failed": "失敗",
-    "idle": "状態なし",
-    "asleep": "スリープ中",
-    "draft": "下書き(未適用)",
+    "healthy": "Healthy",
+    "deploying": "Deploying",
+    "failed": "Failed",
+    "idle": "No status",
+    "asleep": "Asleep",
+    "draft": "Draft, not applied yet",
+    "ghost": "Not created yet",
     "cert": {
-      "healthy": "証明書は有効",
-      "expiring_soon": "証明書の期限が近い",
-      "expired": "証明書の期限切れ",
-      "no_certificate": "証明書なし"
+      "healthy": "Certificate valid",
+      "expiring_soon": "Certificate expiring",
+      "expired": "Certificate expired",
+      "no_certificate": "No certificate"
     },
-    "lastRun": "前回の実行: {{result}}",
-    "ghost": "まだ作成されていません"
+    "lastRun": "Last run: {{result}}"
   },
   "toolbar": {
-    "label": "キャンバスの操作",
-    "zoomIn": "拡大",
-    "zoomOut": "縮小",
-    "fit": "全体を表示",
-    "resetLayout": "レイアウトをリセット",
-    "infra": "インフラ",
-    "hidden_other": "画面外にさらに{{count}}件",
-    "zoomBar": "ズーム",
-    "zoomReset": "ズームを100%に戻す",
+    "label": "Canvas controls",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to view",
+    "resetLayout": "Reset layout",
+    "infra": "Infra",
+    "zoomBar": "Zoom",
+    "zoomReset": "Reset zoom to 100 percent",
     "zoomPercent": "{{percent}}%",
-    "fullscreen": "全画面",
-    "exitFullscreen": "全画面を終了",
-    "layoutLocalOnly": "このアカウントではレイアウトを保存できません。位置はこのブラウザーに残ります。",
-    "layoutSaveFailed": "レイアウトをアカウントに保存できませんでした。レイアウトをリセットして再試行してください。"
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "layoutLocalOnly": "Saved layouts are off for this account. Positions stay in this browser.",
+    "layoutSaveFailed": "Layout not saved to your account. Use Reset layout and try again.",
+    "hidden_other": "{{count}} more outside the view"
   },
   "tray": {
-    "label": "{{name}} がマウントしているボリューム",
-    "more": "+{{count}} 件"
+    "label": "Volumes mounted by {{name}}",
+    "more": "+{{count}} more"
   },
   "copy": {
-    "url": "{{name}} のURLをコピー",
-    "done": "{{name}} のURLをコピーしました"
+    "url": "Copy URL for {{name}}",
+    "done": "Copied URL for {{name}}"
   },
   "badge": {
-    "list": "このサービスのドメイン",
-    "label": "{{name}}、証明書: {{cert}}{{port}}。詳細を開く",
+    "list": "Domains on this service",
+    "label": "{{name}}, certificate: {{cert}}{{port}}. Open details",
     "cert": {
-      "valid": "有効",
-      "expiring": "まもなく期限切れ",
-      "failed": "期限切れまたは失敗",
-      "none": "証明書なし"
+      "valid": "Valid",
+      "expiring": "Expiring soon",
+      "failed": "Expired or failed",
+      "none": "No certificate"
     },
-    "more": "+{{count}} 件",
-    "popOut": "切り離す",
-    "dockBack": "戻す"
+    "more": "+{{count}} more",
+    "popOut": "Pop out",
+    "dockBack": "Dock back"
   },
   "dock": {
-    "label": "{{name}}、{{app}} に接続されたデータベース、{{status}}"
+    "label": "{{name}}, database docked under {{app}}, {{status}}"
   },
   "dependents": {
-    "title": "一緒に停止するもの",
-    "none": "表示できる範囲に依存するものはありません。",
-    "scope": "閲覧できるものだけを表示しています。",
-    "direct": "直接依存",
-    "indirect": "別のアプリ経由で依存"
+    "title": "What goes down with this",
+    "none": "Nothing you can see depends on this.",
+    "scope": "Only what you can see.",
+    "direct": "Needs it directly",
+    "indirect": "Needs it through another app"
   },
   "panel": {
-    "label": "{{name}}の詳細",
-    "close": "詳細を閉じる",
-    "connections": "接続",
-    "noConnections": "このリソースにはまだ何も接続されていません。",
-    "actions": "クイック操作",
-    "manage": "スケール変更と再起動",
-    "overview": "概要を開く",
-    "logs": "ログを見る",
-    "deploys": "デプロイとロールバック",
-    "domains": "ドメインを管理",
-    "metrics": "メトリクスを見る"
+    "label": "Details for {{name}}",
+    "close": "Close details",
+    "connections": "Connections",
+    "noConnections": "Nothing is connected to this resource yet.",
+    "actions": "Quick actions",
+    "manage": "Scale and restart",
+    "overview": "Open overview",
+    "logs": "View logs",
+    "deploys": "Deploys and rollback",
+    "domains": "Manage domains",
+    "metrics": "View metrics"
   },
-  "legend": "凡例",
+  "legend": "Legend",
   "export": {
-    "trigger": "エクスポート",
-    "copy": "{{format}} をコピー",
-    "download": "{{format}} をダウンロード",
-    "copyAll": "{{format}} をコピー (全プロジェクト)",
-    "downloadAll": "{{format}} をダウンロード (全プロジェクト)",
-    "copied": "トポロジーをコピーしました。",
-    "failed": "トポロジーをエクスポートできませんでした。"
+    "trigger": "Export",
+    "copy": "Copy {{format}}",
+    "download": "Download {{format}}",
+    "copyAll": "Copy {{format}}, all projects",
+    "downloadAll": "Download {{format}}, all projects",
+    "copied": "Topology copied.",
+    "failed": "Could not export the topology."
   },
-  "connectHandle": "データベースにドラッグして {{name}} を接続",
+  "connectHandle": "Drag to a database to connect {{name}}",
   "band": {
-    "edge": "エッジ",
-    "service": "サービス",
-    "data": "データ",
-    "host": "ホスト"
+    "edge": "Edge",
+    "service": "Services",
+    "data": "Data",
+    "host": "Hosts"
   },
   "facts": {
     "appKind": {
       "web": "Web",
       "api": "API",
-      "worker": "ワーカー",
+      "worker": "Worker",
       "cron": "Cron",
-      "database": "データベース",
-      "static": "静的"
+      "database": "Database",
+      "static": "Static"
     },
-    "replicas": "レプリカ: {{count}}",
-    "build": "ビルド {{time}}",
-    "noBackups": "バックアップなし",
-    "backups": "バックアップ {{schedule}}",
-    "volume": "ボリューム {{name}}",
-    "routesTo": "{{name}} へルーティング",
+    "replicas": "Replicas: {{count}}",
+    "build": "Build {{time}}",
+    "noBackups": "No backups",
+    "backups": "Backups {{schedule}}",
+    "volume": "Volume {{name}}",
+    "routesTo": "Routes to {{name}}",
     "rate": "{{rate}} req/s",
-    "backupsDaily": "毎日 {{time}} にバックアップ",
-    "backupsDays": "{{days}} {{time}} にバックアップ",
+    "backupsDaily": "Backups daily {{time}}",
+    "backupsDays": "Backups {{days}} {{time}}",
     "certSource": {
-      "own": "独自の証明書",
+      "own": "Own certificate",
       "acme": "ACME",
-      "internal": "内部CA",
-      "proxy": "プロキシ"
+      "internal": "Internal CA",
+      "proxy": "Proxy"
     },
-    "daysLeft_one": "残り{{count}}日",
-    "daysLeft_other": "残り{{count}}日",
-    "nextRun": "次回 {{time}}",
-    "lastRunAt": "前回 {{time}}"
+    "nextRun": "Next {{time}}",
+    "lastRunAt": "Last run {{time}}",
+    "daysLeft_other": "{{count}} days left"
   },
   "menu": {
-    "label": "{{name}} の操作",
-    "open": "開く",
-    "logs": "ログ",
-    "deploy": "デプロイ",
-    "restart": "再起動",
-    "settings": "設定",
-    "restarted": "{{name}} を再起動中",
-    "restartFailed": "再起動に失敗しました",
-    "logsAtFailure": "失敗時のログを開く",
-    "peekLogs": "ログをのぞく",
-    "quick": "クイック操作"
+    "label": "Actions for {{name}}",
+    "open": "Open",
+    "logs": "Logs",
+    "deploy": "Deploy",
+    "restart": "Restart",
+    "settings": "Settings",
+    "restarted": "Restarting {{name}}",
+    "restartFailed": "Restart failed",
+    "logsAtFailure": "Open logs at failure",
+    "peekLogs": "Peek logs",
+    "quick": "Quick actions"
   },
   "minimap": {
-    "label": "キャンバスの全体図",
-    "toggle": "全体マップを表示"
+    "label": "Canvas overview",
+    "toggle": "Show overview map"
   },
   "inspector": {
-    "move": "パネルを移動",
-    "moveHint": "ヘッダーをドラッグするか矢印キーを使用",
-    "pin": "パネルを固定",
-    "dock": "右にドッキング",
-    "expand": "パネルを広げる",
-    "narrow": "パネルを狭める"
+    "move": "Move panel",
+    "moveHint": "Drag the header or use the arrow keys",
+    "pin": "Pin panel",
+    "dock": "Dock to the right",
+    "expand": "Widen panel",
+    "narrow": "Narrow panel"
   },
   "create": {
-    "button": "作成",
-    "add": "キャンバスに追加",
-    "domain": "ドメインをルーティング",
-    "domainDrag": "アプリにドラッグ",
-    "domainFor": "またはアプリを選択"
+    "button": "Create",
+    "add": "Add to the canvas",
+    "domain": "Route a domain",
+    "domainDrag": "Drag onto an app",
+    "domainFor": "Or pick an app"
   },
   "mini": {
-    "label": "クイックナビゲーション",
-    "dashboard": "ダッシュボード",
-    "projects": "プロジェクト",
-    "apps": "アプリ",
-    "databases": "データベース"
+    "label": "Quick navigation",
+    "dashboard": "Dashboard",
+    "projects": "Projects",
+    "apps": "Apps",
+    "databases": "Databases"
   },
-  "hint": "ボックスをクリックで詳細、右クリックで操作、Ctrl または Cmd を押しながらスクロールでズーム。",
+  "hint": "Click a box for details. Right click for actions. Hold Ctrl or Cmd and scroll to zoom.",
   "stages": {
-    "label": "デプロイの手順",
-    "build": "ビルド",
-    "health": "ヘルスチェック",
-    "live": "公開",
+    "label": "Deploy steps",
+    "build": "Build",
+    "health": "Health check",
+    "live": "Live",
     "status": {
-      "pending": "待機中",
-      "running": "実行中",
-      "done": "完了",
-      "failed": "失敗",
-      "skipped": "スキップ"
+      "pending": "waiting",
+      "running": "in progress",
+      "done": "done",
+      "failed": "failed",
+      "skipped": "skipped"
     },
-    "failed": "前回のデプロイに失敗",
-    "rollback": "ロールバック",
-    "confirmRollback": "ロールバックを確定",
-    "rolledBack": "{{name}} をロールバック中",
-    "rollbackFailed": "ロールバックに失敗しました",
-    "pendingApproval": "承認待ち",
-    "viewApproval": "承認を表示",
-    "noPermission": "デプロイの権限がありません",
-    "rollingBack": "ロールバック中",
-    "retryRollback": "ロールバックを再試行",
-    "lastGood": "最後に成功したデプロイ {{time}}"
+    "failed": "Last deploy failed",
+    "rollback": "Roll back",
+    "confirmRollback": "Confirm roll back",
+    "rolledBack": "Rolling back {{name}}",
+    "rollbackFailed": "Roll back failed",
+    "pendingApproval": "Pending approval",
+    "viewApproval": "View approval",
+    "noPermission": "You do not have permission to deploy",
+    "rollingBack": "Rolling back",
+    "retryRollback": "Retry roll back",
+    "lastGood": "Last good deploy {{time}}"
   },
   "flows": {
-    "cancel": "キャンセル",
-    "connectTitle": "{{app}} を {{target}} に接続",
-    "envAdded": "{{app}} に追加する変数",
-    "masked": "値は非表示",
-    "envInvalid": "英字、数字、アンダースコアを使い、数字で始めないでください。",
-    "connectReview": "適用するとプランの確認が開きます。",
-    "connectDraft": "接続を下書きに追加します。",
-    "apply": "適用",
-    "addToDraft": "下書きに追加",
-    "domainTitle": "ドメインを {{app}} にルーティング",
-    "moveDomainTitle": "ドメインを {{app}} に移動",
-    "host": "ホスト名",
-    "hostInvalid": "app.example.com のような完全なホスト名を入力してください。",
-    "moveHint": "{{from}} から外し、{{to}} にルーティングします。",
-    "route": "ルーティング",
-    "domainAdded": "{{host}} は {{app}} にルーティングされます",
-    "domainFailed": "ドメインをルーティングできませんでした"
+    "cancel": "Cancel",
+    "connectTitle": "Connect {{app}} to {{target}}",
+    "envAdded": "Variable added to {{app}}",
+    "masked": "Value hidden",
+    "envInvalid": "Use letters, numbers and underscores, not starting with a number.",
+    "connectReview": "Apply opens the review with the plan.",
+    "connectDraft": "Adds the connection to the draft.",
+    "apply": "Apply",
+    "addToDraft": "Add to draft",
+    "domainTitle": "Route a domain to {{app}}",
+    "moveDomainTitle": "Move domain to {{app}}",
+    "host": "Hostname",
+    "hostInvalid": "Enter a full hostname, like app.example.com.",
+    "moveHint": "Removes it from {{from}}, then routes it to {{to}}.",
+    "route": "Route",
+    "domainAdded": "{{host}} now routes to {{app}}",
+    "domainFailed": "Could not route the domain"
   },
   "mapMode": {
-    "label": "マップモード",
-    "edit": "編集",
-    "locked": "ロック",
-    "wall": "ウォール",
-    "editHint": "編集: マップを変更",
-    "lockedHint": "ロック: 閲覧のみ",
-    "wallHint": "ウォール: 全画面表示",
-    "readOnly": "あなたのロールではこのマップを編集できません"
+    "label": "Map mode",
+    "edit": "Edit",
+    "locked": "Locked",
+    "wall": "Wall",
+    "editHint": "Edit: change the map",
+    "lockedHint": "Locked: view only",
+    "wallHint": "Wall: full screen display",
+    "readOnly": "Your role cannot edit this map"
   },
   "wall": {
-    "healthy": "{{total}} 件中 {{healthy}} 件が正常",
-    "failing": "障害: {{names}}",
-    "exit": "ウォールを終了"
+    "healthy": "{{healthy}} of {{total}} healthy",
+    "failing": "Failing: {{names}}",
+    "exit": "Exit wall"
   },
   "group": {
-    "members_other": "{{count}} 件",
-    "collapse": "グループ {{name}} を折りたたむ",
-    "expand": "グループ {{name}} を展開、{{members}}、{{status}}"
+    "collapse": "Collapse group {{name}}",
+    "expand": "Expand group {{name}}, {{members}}, {{status}}",
+    "members_other": "{{count}} members"
   },
   "focus": {
-    "open": "開く",
-    "panel": "{{name}} にフォーカス",
-    "popover": "{{name}} のクイックビュー"
+    "open": "Open",
+    "panel": "Focused {{name}}",
+    "popover": "Quick view of {{name}}"
   },
   "usage": {
-    "title": "色分け",
+    "title": "Tint by",
     "mode": {
-      "off": "オフ",
+      "off": "Off",
       "cpu": "CPU",
-      "memory": "メモリ",
-      "cost": "コスト",
-      "errors": "エラー",
-      "backups": "バックアップ"
+      "memory": "Memory",
+      "cost": "Cost",
+      "errors": "Errors",
+      "backups": "Backups"
     },
     "legend": {
-      "warn": "{{percent}}% 以上",
-      "critical": "{{percent}}% 以上(重大)"
+      "warn": "{{percent}}% or more",
+      "critical": "{{percent}}% or more, critical"
     },
     "level": {
-      "warn": "使用率が高い",
-      "critical": "使用率が重大"
+      "warn": "high usage",
+      "critical": "critical usage"
     },
     "lensLevel": {
       "cost": {
-        "warn": "コストが高い",
-        "critical": "コストが非常に高い"
+        "warn": "high cost",
+        "critical": "very high cost"
       },
       "errors": {
-        "warn": "サーバーエラーが発生",
-        "critical": "サーバーエラーが多発"
+        "warn": "some server errors",
+        "critical": "many server errors"
       },
       "backups": {
-        "ok": "バックアップは最新",
-        "warn": "バックアップがないか遅れています",
-        "critical": "バックアップに失敗"
+        "ok": "backup is current",
+        "warn": "backup missing or late",
+        "critical": "backup failed"
       }
     },
     "lensLegend": {
       "cost": {
-        "warn": "今月の支出の{{percent}}%以上",
-        "critical": "今月の支出の{{percent}}%以上"
+        "warn": "{{percent}}% or more of spend this month",
+        "critical": "{{percent}}% or more of spend this month"
       },
       "errors": {
-        "warn": "リクエストの{{percent}}%以上が失敗",
-        "critical": "リクエストの{{percent}}%以上が失敗"
+        "warn": "{{percent}}% or more requests fail",
+        "critical": "{{percent}}% or more requests fail"
       },
       "backups": {
-        "ok": "バックアップは最新",
-        "warn": "バックアップがないか遅れています",
-        "critical": "バックアップに失敗"
+        "ok": "Backup is current",
+        "warn": "Backup missing or late",
+        "critical": "Backup failed"
       }
     },
-    "untinted": "色なし: しきい値未満、またはデータなし"
+    "untinted": "Untinted: below the threshold or no data"
   },
   "layers": {
-    "title": "レイヤー",
+    "title": "Layers",
     "kind": {
-      "data": "データベースとボリューム",
-      "domains": "ドメインと証明書",
-      "network": "ネットワーク",
-      "jobs": "ジョブ",
-      "pipelines": "パイプライン",
-      "hosts": "ホスト"
+      "data": "Databases and volumes",
+      "domains": "Domains and certificates",
+      "network": "Network",
+      "jobs": "Jobs",
+      "pipelines": "Pipelines",
+      "hosts": "Hosts"
     },
-    "showEmpty": "空を表示",
-    "latency": "リクエストの遅延",
-    "chip_other": "{{count}} 件非表示",
-    "chipFailing_other": "{{count}} 件非表示、{{failing}} 件に障害",
-    "chipAction": "{{label}}。表示する",
-    "buttonHidden": "レイヤー、{{hidden}} 件非表示",
-    "buttonHiddenFailing": "レイヤー、{{hidden}} 件非表示、{{failing}} 件障害",
-    "showAll": "すべて表示"
+    "showEmpty": "Show empty",
+    "latency": "Request latency",
+    "chipAction": "{{label}}. Show them",
+    "buttonHidden": "Layers, {{hidden}} hidden",
+    "buttonHiddenFailing": "Layers, {{hidden}} hidden, {{failing}} failing",
+    "showAll": "Show all",
+    "chip_other": "{{count}} hidden",
+    "chipFailing_other": "{{count}} hidden, {{failing}} failing"
   },
   "latency": {
     "pill": "p95 {{ms}} ms",
-    "pillErr": "p95 {{ms}} ms、エラー {{percent}}%",
+    "pillErr": "p95 {{ms}} ms, {{percent}}% err",
     "pillMedian": "p50 {{p50}} ms / p95 {{ms}} ms",
-    "pillMedianErr": "p50 {{p50}} ms / p95 {{ms}} ms、エラー {{percent}}%",
+    "pillMedianErr": "p50 {{p50}} ms / p95 {{ms}} ms, {{percent}}% err",
     "level": {
-      "warn": "低速",
-      "critical": "非常に低速"
+      "warn": "slow",
+      "critical": "very slow"
     }
   },
   "announce": {
-    "failed": "失敗: {{names}}",
-    "recovered": "復旧: {{names}}",
-    "more_other": "{{names}} ほか{{count}}件"
+    "failed": "Failed: {{names}}",
+    "recovered": "Recovered: {{names}}",
+    "more_other": "{{names}} and {{count}} more"
   },
   "find": {
-    "label": "ノードを検索",
-    "placeholder": "ノードを検索",
-    "count": "{{current}} / {{total}}",
-    "none": "一致なし"
+    "label": "Find a node",
+    "placeholder": "Find a node",
+    "count": "{{current}} of {{total}}",
+    "none": "No match"
   },
   "alerts": {
-    "firing_one": "{{name}} で発生中のアラート {{count}} 件、アラートを開く",
-    "firing_other": "{{name}} で発生中のアラート {{count}} 件、アラートを開く"
+    "firing_other": "{{count}} firing alerts on {{name}}, open alerts"
   },
   "pressure": {
-    "label": "{{name}} のリソース逼迫",
-    "disk": "ディスク {{value}}",
-    "memory": "メモリ {{value}}",
-    "heartbeat": "最終確認 {{value}}",
-    "diskTip": "ディスク使用率は {{value}} です。",
-    "memoryTip": "メモリ使用率は {{value}} です。",
-    "heartbeatTip": "{{at}} からハートビートがありません ({{age}})。",
-    "setup": "{{label}}、アラートを設定",
-    "setupHint": "選択するとアラートを設定できます。"
+    "label": "Resource pressure on {{name}}",
+    "disk": "Disk {{value}}",
+    "memory": "Memory {{value}}",
+    "heartbeat": "Seen {{value}}",
+    "diskTip": "Disk is {{value}} full.",
+    "memoryTip": "Memory is {{value}} used.",
+    "heartbeatTip": "No heartbeat since {{at}} ({{age}}).",
+    "setup": "{{label}}, set up an alert",
+    "setupHint": "Select to set up an alert."
   },
   "backup": {
-    "age": "バックアップ {{age}}",
-    "none": "バックアップなし",
-    "failed": "バックアップ失敗",
-    "open": "{{name}}: {{detail}}、バックアップを開く",
-    "tipLast": "最終バックアップ {{time}}",
-    "tipSchedule": "スケジュール {{schedule}}",
-    "tipNoSchedule": "スケジュールなし",
-    "tipResult": "最終結果: {{result}}",
-    "resultOk": "成功",
-    "resultFailed": "失敗",
-    "tipVerified": "リストア検証済み {{time}}",
-    "tipNotVerified": "リストア未検証"
+    "age": "Backup {{age}}",
+    "none": "No backups",
+    "failed": "Backup failed",
+    "open": "{{name}}: {{detail}}, open backups",
+    "tipLast": "Last backup {{time}}",
+    "tipSchedule": "Schedule {{schedule}}",
+    "tipNoSchedule": "No schedule",
+    "tipResult": "Last result: {{result}}",
+    "resultOk": "succeeded",
+    "resultFailed": "failed",
+    "tipVerified": "Restore verified {{time}}",
+    "tipNotVerified": "Restore not verified"
   },
   "peek": {
-    "title": "ログ: {{name}}",
-    "label": "{{name}} のライブログ",
-    "follow": "追従",
-    "close": "ログプレビューを閉じる",
-    "lines": "最新のログ行",
-    "waiting": "出力を待っています",
-    "openFull": "ログ全体を開く",
-    "failed": "ログストリームを開けませんでした"
+    "title": "Logs: {{name}}",
+    "label": "Live logs for {{name}}",
+    "follow": "Follow",
+    "close": "Close log peek",
+    "lines": "Last log lines",
+    "waiting": "Waiting for output",
+    "openFull": "Open full logs",
+    "failed": "Could not open the log stream"
   },
   "saveTemplate": {
-    "trigger": "テンプレートとして保存",
-    "title": "このプロジェクトをテンプレートとして保存",
-    "description": "アプリ、イメージ、ポート、ボリューム名、通常の環境変数は保持されます。シークレットの値、ドメイン、データはコピーされません。",
-    "name": "テンプレート名",
-    "nameRequired": "名前を入力してください",
-    "submit": "テンプレートを保存",
-    "saving": "保存中...",
-    "cancel": "キャンセル",
-    "saved": "\"{{name}}\" をテンプレートとして保存しました。",
-    "view": "テンプレートを開く"
+    "trigger": "Save as template",
+    "title": "Save this project as a template",
+    "description": "Apps, images, ports, volume names and plain env vars are kept. Secret values, domains and data are never copied.",
+    "name": "Template name",
+    "nameRequired": "Enter a name",
+    "submit": "Save template",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "saved": "Saved \"{{name}}\" as a template.",
+    "view": "Open templates"
   },
   "views": {
-    "title": "ビュー",
-    "list": "保存済みビュー",
-    "empty": "保存済みビューはまだありません。現在のカメラとレイヤーを保存すると、いつでも戻れます。",
-    "emptyReadOnly": "保存済みビューはまだありません。",
-    "nameLabel": "ビュー名",
-    "save": "ビューを保存",
-    "defaultName": "ビュー {{n}}",
-    "switchTo": "ビュー {{name}} に切り替え",
-    "rename": "ビュー {{name}} の名前を変更",
-    "delete": "ビュー {{name}} を削除",
-    "renameLabel": "ビュー {{name}} の新しい名前",
-    "renameSave": "名前を保存",
-    "applied": "ビュー {{name}} に切り替えました",
-    "failed": "保存済みビューを更新できませんでした。",
-    "deleted": "ビューを削除しました"
+    "title": "Views",
+    "list": "Saved views",
+    "empty": "No saved views yet. Save the current camera and layers to jump back to it.",
+    "emptyReadOnly": "No saved views yet.",
+    "nameLabel": "View name",
+    "save": "Save view",
+    "defaultName": "View {{n}}",
+    "switchTo": "Switch to view {{name}}",
+    "rename": "Rename view {{name}}",
+    "delete": "Delete view {{name}}",
+    "renameLabel": "New name for view {{name}}",
+    "renameSave": "Save name",
+    "applied": "Switched to view {{name}}",
+    "failed": "Could not update saved views.",
+    "deleted": "View deleted"
   },
   "quick": {
-    "title": "{{name}} のクイック操作",
-    "description": "ログ、再起動、ロールバック、URL のコピー。",
-    "logs": "ログ",
-    "scale": "スケール",
-    "restart": "再起動",
-    "rollback": "ロールバック",
-    "noRollback": "戻れる以前のリリースがありません",
-    "copyUrl": "URL をコピー",
-    "copied": "URL をコピーしました",
-    "copyFailed": "URL をコピーできませんでした",
-    "restartTitle": "{{name}} を再起動しますか？",
-    "restartDescription": "現在のリリースでアプリを再起動します。",
-    "restartPending": "再起動中",
-    "restartConsequence": "再起動の間、アプリは一時的に利用できません。",
-    "redeploy": "再デプロイ",
-    "queueRestart": "再起動(レビュー用に下書きへ追加)",
-    "queueRedeploy": "再デプロイ(レビュー用に下書きへ追加)",
-    "queued": "{{action}}: 下書きに追加済み"
+    "title": "Quick actions for {{name}}",
+    "description": "Logs, restart, roll back or copy the URL.",
+    "logs": "Logs",
+    "scale": "Scale",
+    "restart": "Restart",
+    "rollback": "Roll back",
+    "noRollback": "No earlier release to roll back to",
+    "copyUrl": "Copy URL",
+    "copied": "URL copied",
+    "copyFailed": "Could not copy the URL",
+    "restartTitle": "Restart {{name}}?",
+    "restartDescription": "The app restarts with its current release.",
+    "restartPending": "Restarting",
+    "restartConsequence": "The app is briefly unavailable while it restarts.",
+    "redeploy": "Redeploy",
+    "queueRestart": "Restart (adds to the draft for review)",
+    "queueRedeploy": "Redeploy (adds to the draft for review)",
+    "queued": "{{action}}: queued in the draft"
   },
   "incident": {
-    "open_one": "{{name}} に未解決のインシデント {{count}} 件、インシデントを開く",
-    "open_other": "{{name}} に未解決のインシデント {{count}} 件、インシデントを開く"
+    "open_other": "{{count}} open incidents on {{name}}, open the latest"
   }
 }
