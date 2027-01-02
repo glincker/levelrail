@@ -1,653 +1,653 @@
 {
   "page": {
-    "title": "Configurez votre tableau de bord"
+    "title": "Set up your dashboard"
   },
   "rail": {
-    "label": "Étapes de configuration",
-    "progress": "Étape {{current}} sur {{total}} : {{name}}",
-    "done": "terminé",
+    "label": "Setup steps",
+    "progress": "Step {{current}} of {{total}}: {{name}}",
+    "done": "done",
     "groups": {
-      "you": "Vous",
-      "server": "Serveur",
-      "app": "Application",
-      "finish": "Fin",
-      "connect": "Connecter",
-      "protect": "Protéger",
-      "team": "Plus",
-      "extras": "Options"
+      "you": "You",
+      "server": "Server",
+      "app": "App",
+      "finish": "Finish",
+      "connect": "Connect",
+      "protect": "Protect",
+      "team": "More",
+      "extras": "Extras"
     },
-    "open": "non configuré"
+    "open": "not set up"
   },
   "steps": {
     "usage": {
       "label": "Usage",
-      "title": "Comment allez-vous utiliser Levelrail ?",
-      "description": "Seul l'ordre d'affichage change."
+      "title": "How will you use Levelrail?",
+      "description": "This only changes what comes first."
     },
     "profile": {
-      "label": "Profil",
-      "title": "Votre profil",
-      "description": "Comment votre nom et votre photo apparaissent pour votre équipe."
+      "label": "Profile",
+      "title": "Your profile",
+      "description": "How your name and picture show up for your team."
     },
     "preferences": {
-      "label": "Préférences",
-      "title": "L'apparence de Levelrail pour vous",
-      "description": "Les changements sont enregistrés aussitôt."
+      "label": "Preferences",
+      "title": "How Levelrail looks for you",
+      "description": "Changes save as you make them."
     },
     "finish": {
-      "label": "Terminer",
-      "title": "Votre configuration est terminée",
-      "description": "Ce qui tourne et ce que vous pouvez encore ajouter."
+      "label": "Finish",
+      "title": "You are set up",
+      "description": "What is running, and what you can still add."
     },
     "server": {
-      "label": "Serveur",
-      "title": "Vérification du serveur",
-      "description": "Ce dont le serveur a besoin avant la première application."
+      "label": "Server",
+      "title": "Server check",
+      "description": "What the server needs before the first app."
     },
     "timezone": {
-      "label": "Fuseau horaire",
-      "title": "Choisir le fuseau horaire du serveur",
-      "description": "Les mises à jour s'installent la nuit dans ce fuseau."
+      "label": "Time zone",
+      "title": "Set the server's time zone",
+      "description": "Updates install at night in this zone."
     },
     "address": {
-      "label": "Adresse",
-      "title": "Adresse et HTTPS",
-      "description": "Comment on accède à vos applications."
+      "label": "Address",
+      "title": "Address and HTTPS",
+      "description": "How people reach your apps."
     },
     "signin": {
-      "label": "Connexion",
-      "title": "Fournisseurs de connexion",
-      "description": "Laissez votre équipe se connecter avec un fournisseur d’identité."
+      "label": "Sign-in",
+      "title": "Sign-in providers",
+      "description": "Let your team sign in with an identity provider."
     },
     "email": {
-      "label": "E-mail",
-      "title": "E-mail sortant",
-      "description": "Pour les invitations, réinitialisations et alertes."
+      "label": "Email",
+      "title": "Outgoing email",
+      "description": "Used for invites, resets and alerts."
     },
     "backups": {
-      "label": "Sauvegardes",
-      "title": "Stockage des sauvegardes",
-      "description": "Choisissez où vos sauvegardes sont conservées."
+      "label": "Backups",
+      "title": "Backup storage",
+      "description": "Pick where your backups are kept."
     },
     "tour": {
-      "label": "Visite",
-      "title": "Une courte visite",
-      "description": "Où trouver les choses."
+      "label": "Tour",
+      "title": "A short tour",
+      "description": "Where to find things."
     },
     "intent": {
-      "label": "Départ",
-      "title": "Que voulez-vous faire tourner ?",
-      "description": "Nous ne demandons que ce que votre choix nécessite."
+      "label": "Start",
+      "title": "What do you want to run?",
+      "description": "We only ask what your choice needs."
     },
     "app": {
-      "label": "Votre app",
-      "title": "Mettez votre première application en ligne",
-      "description": "Nous détectons les réglages. Vous lancez le déploiement."
+      "label": "Your app",
+      "title": "Put your first app online",
+      "description": "We detect the settings. You press deploy."
     },
     "bring": {
-      "label": "Migration",
-      "title": "Apportez ce que vous hébergez déjà",
-      "description": "Choisissez où cela tourne aujourd’hui. Rien n’est arrêté ni modifié sans votre accord."
+      "label": "Move in",
+      "title": "Bring what you already host",
+      "description": "Pick where it runs today. Nothing is stopped or changed until you say so."
     },
     "extensions": {
       "label": "Extensions",
-      "title": "Ajouter des extensions",
-      "description": "Approuvez-en une et continuez. Elle s’installe en arrière-plan."
+      "title": "Add extensions",
+      "description": "Approve one and keep going. It installs in the background."
     },
     "git": {
       "label": "Git",
-      "title": "Connecter votre hébergeur Git",
-      "description": "Choisissez vos dépôts dans une liste et déployez à chaque push."
+      "title": "Connect your Git host",
+      "description": "Pick repositories from a list and deploy on every push."
     },
     "twofactor": {
-      "label": "Double authentification",
-      "title": "Protégez votre compte",
-      "description": "Un code de votre téléphone, en plus du mot de passe."
+      "label": "Two-factor",
+      "title": "Protect your account",
+      "description": "A code from your phone, next to your password."
     },
     "notifications": {
       "label": "Notifications",
-      "title": "Où vous prévenir ?",
-      "description": "Connectez une messagerie, une adresse e-mail ou un webhook."
+      "title": "Where should we reach you?",
+      "description": "Connect a chat, an email address or a webhook."
     },
     "updates": {
-      "label": "Mises à jour",
-      "title": "Garder ce serveur à jour",
-      "description": "Les nouvelles versions peuvent s’installer pendant votre sommeil."
+      "label": "Updates",
+      "title": "Keep this server up to date",
+      "description": "New releases can install themselves while you sleep."
     },
     "invite": {
-      "label": "Équipe",
-      "title": "Invitez votre équipe",
-      "description": "Envoyez un lien d’invitation avec le rôle adapté."
+      "label": "Team",
+      "title": "Invite your team",
+      "description": "Send an invite link with the role each person needs."
     },
     "agent": {
-      "label": "Outil d’IA",
-      "title": "Connecter votre outil d’IA",
-      "description": "Donnez à votre assistant de code son propre jeton limité."
+      "label": "AI tool",
+      "title": "Connect your AI tool",
+      "description": "Give your coding assistant its own limited token."
     },
     "cli": {
-      "label": "Ligne de commande",
-      "title": "Utilisez aussi votre terminal",
-      "description": "Déployez, lisez les journaux et gérez vos apps depuis votre ordinateur."
+      "label": "Command line",
+      "title": "Use your terminal too",
+      "description": "Deploy, read logs and manage apps from your own computer."
     },
     "live": {
-      "label": "App en ligne",
-      "title": "Votre app arrive",
-      "description": "Où l’ouvrir dès qu’elle répond."
+      "label": "Live app",
+      "title": "Your app is on its way",
+      "description": "Where to open it once it answers."
     },
     "extras": {
-      "label": "Options",
-      "title": "Protéger et étendre",
-      "description": "Tout est facultatif. Choisissez ce qu'il vous faut maintenant et ajoutez le reste quand vous voulez."
+      "label": "Extras",
+      "title": "Protect and extend",
+      "description": "All optional. Pick what you need now and add the rest whenever you like."
     }
   },
   "footer": {
-    "back": "Retour",
-    "skip": "Terminer plus tard",
-    "continue": "Continuer",
-    "finish": "Ouvrir le tableau de bord",
-    "dismiss": "Ne plus afficher",
-    "skipStep": "Plus tard",
-    "finishSetup": "Terminer la configuration",
-    "backToInvite": "Retour aux invitations",
-    "done": "Terminé"
+    "back": "Back",
+    "skip": "Finish later",
+    "continue": "Continue",
+    "finish": "Open the dashboard",
+    "dismiss": "Do not show this again",
+    "skipStep": "Do this later",
+    "finishSetup": "Finish setup",
+    "backToInvite": "Back to invites",
+    "done": "Done"
   },
   "moment": {
-    "ready": "Le tableau de bord vous attend.",
-    "line": "Déjà en place. Rien à faire ici.",
-    "change": "Vérifier ou modifier",
-    "summary": "Voir votre configuration"
+    "ready": "The dashboard is ready for you.",
+    "line": "Already in place. Nothing to do here.",
+    "change": "Review or change",
+    "summary": "See your setup"
   },
   "profile": {
-    "name": "Nom affiché",
-    "gravatar": "Utiliser Gravatar",
-    "gravatarHint": "Votre navigateur contacte gravatar.com.",
-    "nameEmpty": "Ajoutez un nom pour que votre équipe vous reconnaisse.",
-    "useName": "Utiliser {{name}}",
-    "photoHint": "Vous vous connectez en tant que {{username}}. Cliquez sur l’image pour la changer."
+    "name": "Display name",
+    "gravatar": "Use Gravatar",
+    "gravatarHint": "Your browser contacts gravatar.com.",
+    "nameEmpty": "Add a name so your team knows who you are.",
+    "useName": "Use {{name}}",
+    "photoHint": "You sign in as {{username}}. Click the picture to change it."
   },
   "preferences": {
-    "darkOrOled": "Sombre repose les yeux. OLED est un noir pur qui économise l’énergie des écrans OLED."
+    "darkOrOled": "Dark is easy on the eyes. OLED is true black and saves power on OLED screens."
   },
   "finish": {
-    "guide": "Guide de configuration",
-    "set": "Configuré",
-    "noApp": "Rien ne tourne encore. Mettez une première application en ligne quand vous voulez.",
-    "summary": "Votre configuration",
-    "summaryCount": "{{n}} options configurées sur {{total}}",
-    "add": "Ajouter",
-    "attention": "Votre serveur demande votre attention",
-    "attentionLine": "La configuration est enregistrée, mais les applications risquent de ne pas fonctionner tant que ce n’est pas corrigé.",
-    "fixServer": "Examiner et corriger"
+    "guide": "Follow the setup guide",
+    "set": "Set up",
+    "noApp": "Nothing is running yet. Put a first app online whenever you are ready.",
+    "summary": "Your setup",
+    "summaryCount": "{{n}} of {{total}} extras set up",
+    "add": "Add",
+    "attention": "Your server needs attention",
+    "attentionLine": "Setup is saved, but apps may not run until this is fixed.",
+    "fixServer": "Review and fix"
   },
   "card": {
-    "title": "Configurez votre tableau de bord",
-    "body": "Choisissez votre nom, votre apparence et votre langue. Cela prend environ 5 minutes.",
-    "start": "Commencer",
-    "resumeTitle": "Terminer la configuration",
-    "resumeBody": "Vous vous êtes arrêté à l'étape {{current}} sur {{total}}.",
-    "resume": "Continuer",
-    "dismiss": "Ne plus afficher"
+    "title": "Set up your dashboard",
+    "body": "Pick your name, look and language. It takes about 5 minutes.",
+    "start": "Start",
+    "resumeTitle": "Finish setting up",
+    "resumeBody": "You stopped at step {{current}} of {{total}}.",
+    "resume": "Continue",
+    "dismiss": "Do not show again"
   },
   "closed": {
-    "body": "La configuration est terminée. Vous pouvez la relancer quand vous voulez.",
-    "restart": "Relancer la configuration",
-    "dashboard": "Aller au tableau de bord"
+    "body": "Setup is finished. You can run it again whenever you like.",
+    "restart": "Run setup again",
+    "dashboard": "Go to the dashboard"
   },
   "unavailable": {
-    "body": "La configuration guidée n'est pas disponible sur ce serveur."
+    "body": "Guided setup is not available on this server."
   },
   "errors": {
-    "save": "Impossible d'enregistrer votre progression. Réessayez.",
-    "transition": "Ce déplacement n'est pas autorisé pour le moment. Rechargez la page et réessayez.",
-    "step": "Cette étape n’a pas pu se charger. Passez-la et configurez-la plus tard dans les réglages.",
-    "role": "Impossible de vérifier le rôle de votre compte.",
-    "retry": "Réessayer"
+    "save": "Could not save your progress. Try again.",
+    "transition": "That move is not allowed right now. Reload the page and try again.",
+    "step": "This step could not load. Skip it and set it up later in Settings.",
+    "role": "Could not check your account role.",
+    "retry": "Try again"
   },
   "sample": {
-    "starting": "Démarrage de {{name}}...",
-    "view": "Voir l'application"
+    "starting": "Starting {{name}}...",
+    "view": "View app"
   },
   "first": {
-    "title": "Déployez votre première application",
-    "next": "Suivant",
-    "back": "Retour",
-    "copy": "Copier l’adresse",
-    "copied": "Adresse copiée",
-    "unknownError": "Une erreur est survenue",
+    "title": "Deploy your first app",
+    "next": "Next",
+    "back": "Back",
+    "copy": "Copy address",
+    "copied": "Address copied",
+    "unknownError": "Something went wrong",
     "steps": {
       "source": "Source",
-      "domain": "Domaine",
-      "deploy": "Déployer"
+      "domain": "Domain",
+      "deploy": "Deploy"
     },
     "source": {
-      "title": "D’où vient votre application ?",
-      "kind": "Type de source",
-      "template": "Modèle de départ",
-      "image": "Image Docker",
-      "git": "Dépôt Git",
-      "templateHint": "Un petit serveur web qui démarre en une minute environ. Remplaçable à tout moment.",
+      "title": "Where does your app come from?",
+      "kind": "Source type",
+      "template": "Starter",
+      "image": "Docker image",
+      "git": "Git repo",
+      "templateHint": "A small web server that runs in about a minute. Replace it any time.",
       "imageLabel": "Image",
       "imagePlaceholder": "ghcr.io/org/app:latest",
-      "gitLabel": "URL du dépôt public",
+      "gitLabel": "Public repo URL",
       "gitPlaceholder": "https://github.com/org/app",
       "port": "Port",
-      "name": "Nom de l’application"
+      "name": "App name"
     },
     "domain": {
-      "title": "Où doit-elle être accessible ?",
-      "label": "Domaine (facultatif)",
-      "placeholder": "Laisser vide pour une URL avec port",
-      "invalid": "Saisissez un domaine valide, par exemple app.example.com",
-      "generated": "Généré à partir du domaine des applications de ce serveur. Modifiez-le ou effacez-le.",
-      "plain": "Aucun domaine d’applications n’est défini, elle s’ouvrira sur le port de ce serveur.",
-      "templateHint": "Le modèle s’ouvre à l’adresse de ce serveur. Vous pourrez ajouter un domaine plus tard depuis l’application."
+      "title": "Where should it live?",
+      "label": "Domain (optional)",
+      "placeholder": "Leave empty for a plain port URL",
+      "invalid": "Enter a valid domain, for example app.example.com",
+      "generated": "Generated from this server's apps domain. Edit or clear it.",
+      "plain": "No apps domain is set, so it opens on this server's port.",
+      "templateHint": "The starter opens on this server's address. Add a domain later from the app."
     },
     "deploy": {
-      "title": "Prêt à déployer",
-      "summary": "{{name}} sera accessible à {{where}}.",
-      "portUrl": "l’URL avec port de ce serveur",
-      "cta": "Déployer",
-      "running": "Déploiement...",
-      "retry": "Réessayer",
-      "failed": "Impossible de lancer le déploiement : {{message}}"
+      "title": "Ready to deploy",
+      "summary": "{{name}} will open at {{where}}.",
+      "portUrl": "this server's port URL",
+      "cta": "Deploy",
+      "running": "Deploying...",
+      "retry": "Try again",
+      "failed": "Could not start the deploy: {{message}}"
     }
   },
   "server": {
-    "checking": "Vérification du serveur...",
-    "failed": "La vérification n’a pas répondu à temps. Réessayez.",
-    "allGood": "Toutes les vérifications réussissent.",
-    "recheck": "Vérifier à nouveau",
-    "free": "{{size}} libres",
-    "busy": "{{percent}} % utilisés",
-    "cores": "Cœurs : {{n}}",
-    "factsLabel": "Ce serveur",
+    "checking": "Checking the server...",
+    "failed": "The check did not answer in time. Try again.",
+    "allGood": "All checks pass.",
+    "recheck": "Check again",
+    "free": "{{size}} free",
+    "busy": "{{percent}}% in use",
+    "cores": "Cores: {{n}}",
+    "factsLabel": "This server",
     "fact": {
-      "system": "Système",
-      "engine": "Moteur de conteneurs",
+      "system": "System",
+      "engine": "Container engine",
       "cpu": "CPU",
-      "memory": "Mémoire",
-      "disk": "Disque"
+      "memory": "Memory",
+      "disk": "Disk"
     },
-    "pass": "Réussi",
-    "notChecked": "Non vérifié",
-    "toReview": "À examiner : {{n}}",
-    "passed": "{{passed}} vérifications réussies sur {{total}}",
-    "showLess": "Afficher moins",
-    "noProblems": "Rien à corriger.",
-    "empty": "Le serveur n’a renvoyé aucune vérification. Réessayez.",
-    "healthy": "Rien à faire ici : {{n}} vérifications",
-    "showChecks": "Afficher les vérifications",
-    "showProblems": "Tout voir ({{n}})",
-    "ready": "Prêt pour votre première app",
-    "later": "Plus tard : {{step}}"
+    "pass": "Passed",
+    "notChecked": "Not checked",
+    "toReview": "Worth a look: {{n}}",
+    "passed": "{{passed}} of {{total}} checks pass",
+    "showLess": "Show fewer",
+    "noProblems": "Nothing needs fixing.",
+    "empty": "The server returned no checks. Try again.",
+    "healthy": "Nothing to do here: {{n}} checks",
+    "showChecks": "Show checks",
+    "showProblems": "Show everything to review ({{n}})",
+    "ready": "Ready for your first app",
+    "later": "Comes later: {{step}}"
   },
   "address": {
     "appsExample": "apps.example.com",
     "dashboardExample": "panel.example.com",
-    "lan": "Les apps fonctionnent sur {{host}} sans domaine.",
-    "tunnelHint": "Pas encore public. Ouvrez un tunnel, puis http://127.0.0.1:{{port}}.",
-    "tunnelLabel": "Commande de tunnel SSH",
+    "lan": "Apps work at {{host}} without a domain.",
+    "tunnelHint": "Not public yet. Tunnel in, then open http://127.0.0.1:{{port}}.",
+    "tunnelLabel": "SSH tunnel command",
     "tunnelHost": "<server-ip>",
     "tunnelUser": "<user>",
-    "method": "Comment publier le tableau de bord",
-    "domain": "Domaine",
+    "method": "How to publish the dashboard",
+    "domain": "Domain",
     "tunnel": "Cloudflare Tunnel",
-    "recommended": "Recommandé",
-    "nat": "Ce serveur est derrière un routeur ou un NAT, un tunnel fonctionne sans redirection de ports.",
-    "domainHint": "Chaque app reçoit un nom dessous",
-    "free": "Adresse gratuite",
-    "freeHint": "Créée depuis l’IP, sans DNS à régler",
-    "freeBody": "Une fois HTTPS activé, le tableau de bord répond à ce nom :",
-    "tunnelPick": "Aucun port ouvert, même derrière un routeur"
+    "recommended": "Recommended",
+    "nat": "This server is behind a router or NAT, so a tunnel works without port forwarding.",
+    "domainHint": "Every app gets a name under it",
+    "free": "Free address",
+    "freeHint": "Made from the server IP, no DNS to set",
+    "freeBody": "The dashboard is reachable at this name once HTTPS is on:",
+    "tunnelPick": "No open ports, works behind a router"
   },
   "backups": {
-    "provider": "Où envoyer les sauvegardes ?",
-    "providerHint": "Un stockage externe survit à la perte du serveur.",
-    "place": "Quel bucket ?",
-    "placeHint": "Utilisez-en un vide et privé, réservé aux sauvegardes.",
-    "keys": "Collez une clé d’accès",
-    "keysHint": "Elle doit seulement lire, écrire et supprimer dans ce bucket.",
-    "done": "Votre stockage de sauvegarde",
-    "doneHint": "Vérifiez que ce serveur peut y écrire.",
-    "test": "Vérifier l’accès",
-    "testing": "Vérification...",
-    "reachable": "Ce serveur peut l’utiliser.",
-    "protect": "Protéger mes données",
-    "unprotected": "Sans sauvegarde planifiée : {{total}}"
+    "provider": "Where should backups go?",
+    "providerHint": "Storage away from this server survives losing it.",
+    "place": "Which bucket?",
+    "placeHint": "Use an empty private one that only holds backups.",
+    "keys": "Paste an access key",
+    "keysHint": "It needs to read, write and delete in that bucket only.",
+    "done": "Your backup storage",
+    "doneHint": "Check that this server can write to it.",
+    "test": "Check access",
+    "testing": "Checking...",
+    "reachable": "This server can use it.",
+    "protect": "Protect my data",
+    "unprotected": "Without a backup schedule: {{total}}"
   },
   "tour": {
-    "apps": "Vos applications et bases de données sont dans la barre latérale.",
-    "search": "Appuyez sur Cmd ou Ctrl et K pour chercher ou aller partout.",
-    "help": "L’aide et la documentation sont en bas de la barre latérale.",
-    "logs": "Ouvrez une app pour voir ses déploiements, journaux et métriques.",
-    "templates": "Les modèles offrent des apps prêtes, du blog à la photothèque.",
-    "settings": "Profil, thème et langue se trouvent dans les paramètres."
+    "apps": "Your apps and databases are in the sidebar.",
+    "search": "Press Cmd or Ctrl and K to search or jump anywhere.",
+    "help": "Help and docs are a click away in the sidebar footer.",
+    "logs": "Open an app to see its deploys, logs and metrics.",
+    "templates": "Templates hold ready made apps, from blogs to photo libraries.",
+    "settings": "Your profile, theme and language live in Settings."
   },
   "intent": {
-    "recommended": "Recommandé",
+    "recommended": "Recommended",
     "code": {
-      "title": "Mon code",
-      "hint": "Choisissez un dépôt. Chaque push est mis en ligne."
+      "title": "My code",
+      "hint": "Pick a repository. Every push goes live."
     },
     "ready": {
-      "title": "Une application prête à l’emploi",
-      "hint": "Sites, photos, médias et plus en un clic."
+      "title": "A ready made app",
+      "hint": "Websites, photos, media and more in one click."
     },
     "hosted": {
-      "title": "Quelque chose que j’héberge déjà",
-      "hint": "Depuis une autre plateforme ou ce serveur."
+      "title": "Something I already host",
+      "hint": "Move it from another platform or this server."
     },
     "look": {
-      "title": "Juste regarder",
-      "hint": "Repérez les lieux. Déployez plus tard."
+      "title": "Just look around",
+      "hint": "See where things are. Deploy later."
     },
-    "path": "Votre configuration, étape par étape",
-    "optional": "puis des options facultatives"
+    "path": "Your setup, step by step",
+    "optional": "then extras you can skip"
   },
   "ready": {
-    "groupLabel": "Type d’application",
-    "appLabel": "Application",
+    "groupLabel": "Kind of app",
+    "appLabel": "App",
     "group": {
-      "web": "Site web",
-      "home": "Maison",
-      "developer": "Développement"
+      "web": "Website",
+      "home": "Home",
+      "developer": "Developer"
     },
-    "sample": "Page d’exemple",
+    "sample": "Sample page",
     "hint": {
-      "wordpress": "Sites et blogs",
-      "ghost": "Newsletters et articles",
-      "umami": "Statistiques web privées",
-      "jellyfin": "Films, séries et musique",
-      "immich": "Sauvegarde photo et vidéo",
-      "vaultwarden": "Gestionnaire de mots de passe",
-      "n8n": "Automatisation de flux",
-      "gitea": "Votre propre hébergeur git",
-      "uptime-kuma": "Surveillance de disponibilité",
-      "nginx": "En ligne en une minute environ"
+      "wordpress": "Sites and blogs",
+      "ghost": "Newsletters and posts",
+      "umami": "Private web analytics",
+      "jellyfin": "Films, series and music",
+      "immich": "Photo and video backup",
+      "vaultwarden": "Password manager",
+      "n8n": "Workflow automation",
+      "gitea": "Your own git host",
+      "uptime-kuma": "Uptime checks",
+      "nginx": "Running in about a minute"
     },
-    "deploy": "Déployer {{name}}",
-    "deploying": "Démarrage de {{name}}...",
-    "retry": "Réessayer",
-    "failed": "Impossible de lancer le déploiement : {{message}}",
-    "configure": "Configurer {{name}}",
-    "configureHint": "Il faut d’abord quelques réponses.",
-    "all": "Voir toutes les applications",
+    "deploy": "Deploy {{name}}",
+    "deploying": "Starting {{name}}...",
+    "retry": "Try again",
+    "failed": "Could not start the deploy: {{message}}",
+    "configure": "Set up {{name}}",
+    "configureHint": "It needs a few answers first.",
+    "all": "See every app",
     "fact": {
-      "memory": "{{size}} de mémoire conseillés",
-      "volume": "Conserve ses données sur un volume",
-      "database": "Utilise une base de données",
-      "license": "Licence : {{name}}"
+      "memory": "{{size}} memory recommended",
+      "volume": "Keeps its data on a volume",
+      "database": "Uses a database",
+      "license": "License: {{name}}"
     }
   },
   "app": {
-    "useReady": "Utiliser plutôt une application prête",
-    "useCode": "Utiliser plutôt mon code"
+    "useReady": "Use a ready made app instead",
+    "useCode": "Use my own code instead"
   },
   "bring": {
-    "where": "Où tournent vos applications aujourd’hui ?",
-    "found": "Trouvés : {{n}}",
+    "where": "Where do your apps run today?",
+    "found": "Found: {{n}}",
     "platform": {
-      "label": "Sur une autre plateforme",
-      "hint": "Importez applications, réglages et domaines.",
-      "title": "Quelle plateforme ?"
+      "label": "On another platform",
+      "hint": "Import apps, settings and domains.",
+      "title": "Which platform?"
     },
     "containers": {
-      "label": "Dans des conteneurs sur ce serveur",
-      "hint": "Ils continuent de tourner et s’affichent ici.",
-      "title": "Déjà en marche sur ce serveur"
+      "label": "In containers on this server",
+      "hint": "Keep them running and see them here.",
+      "title": "Already running on this server"
     },
     "folder": {
-      "label": "Dans un dossier de fichiers Compose",
-      "hint": "Indiquez-le et choisissez les projets.",
-      "title": "Quel dossier ?"
+      "label": "In a folder of Compose files",
+      "hint": "Point to it and pick the projects.",
+      "title": "Which folder?"
     }
   },
   "live": {
-    "qrLabel": "QR code pour ouvrir {{name}}",
-    "qrHint": "Scannez pour l’ouvrir sur votre téléphone",
-    "gone": "{{name}} n’est plus sur ce serveur.",
-    "starting": "Démarrage de {{name}}",
-    "wait": "Le démarrage continue si vous avancez. Le pied de page vous informe.",
-    "ready": "Elle tourne sur votre propre serveur."
+    "qrLabel": "QR code that opens {{name}}",
+    "qrHint": "Scan to open it on your phone",
+    "gone": "{{name}} is no longer on this server.",
+    "starting": "Starting {{name}}",
+    "wait": "It keeps going if you continue. The footer tells you how it does.",
+    "ready": "Running on your own server."
   },
   "return": {
-    "label": "Configuration",
-    "body": "Votre configuration vous attend.",
-    "back": "Revenir à la configuration"
+    "label": "Setup",
+    "body": "Your setup is waiting.",
+    "back": "Back to setup"
   },
   "field": {
-    "clear": "Effacer"
+    "clear": "Clear"
   },
   "appsDomain": {
-    "label": "Domaine de vos applications",
-    "hint": "Chaque nouvelle application reçoit son nom, par exemple {{example}}.",
-    "invalid": "Saisissez un domaine comme apps.example.com.",
-    "checking": "Vérification du DNS...",
-    "checkFailed": "Le DNS n’a pas pu être vérifié. Vous pouvez quand même enregistrer.",
-    "connected": "Le DNS pointe vers ce serveur.",
-    "elsewhere": "Le DNS pointe vers un autre serveur. Remplacez l’enregistrement par :",
-    "missing": "Pas encore d’enregistrement DNS. Ajoutez ceci chez votre fournisseur DNS :",
-    "save": "Enregistrer",
-    "saved": "Enregistré",
-    "watching": "Nous continuons de vérifier. Enregistrez le domaine et avancez.",
+    "label": "Domain for your apps",
+    "hint": "Each new app gets its own name, like {{example}}.",
+    "invalid": "Enter a domain such as apps.example.com.",
+    "checking": "Checking DNS...",
+    "checkFailed": "DNS could not be checked. You can still save.",
+    "connected": "DNS points to this server.",
+    "elsewhere": "DNS points to another server. Change the record to this:",
+    "missing": "No DNS record yet. Add this at your DNS provider:",
+    "save": "Save",
+    "saved": "Saved",
+    "watching": "We keep checking. Save the domain and move on.",
     "record": {
       "type": "Type",
-      "name": "Nom",
-      "value": "Valeur"
+      "name": "Name",
+      "value": "Value"
     },
-    "copyValue": "Copier {{value}}"
+    "copyValue": "Copy {{value}}"
   },
   "story": {
-    "live": "{{name}} est en ligne"
+    "live": "{{name}} is live"
   },
   "extensions": {
-    "installed": "Installée",
-    "installing": "Installation",
-    "add": "Ajouter",
-    "addName": "Ajouter {{name}}",
-    "noneTitle": "Aucune extension pour l’instant",
-    "noneBody": "Ajoutez une source dans Paramètres, Plugins. Ses extensions apparaîtront ici.",
-    "safe": "Vous voyez à quoi une extension peut accéder avant de l’approuver."
+    "installed": "Installed",
+    "installing": "Installing",
+    "add": "Add",
+    "addName": "Add {{name}}",
+    "noneTitle": "No extensions to show yet",
+    "noneBody": "Add a catalog source under Settings, Plugins. Its extensions then show up here.",
+    "safe": "You see what an extension may access before you approve it."
   },
   "tray": {
-    "title": "En arrière-plan",
-    "app": "Déployer {{name}}",
-    "dns": "DNS de {{domain}}",
-    "https": "Certificat HTTPS",
-    "extension": "Installer {{name}}",
-    "running": "{{n}} en cours",
-    "failed": "À vérifier",
+    "title": "In the background",
+    "app": "Deploy {{name}}",
+    "dns": "DNS for {{domain}}",
+    "https": "HTTPS certificate",
+    "extension": "Install {{name}}",
+    "running": "{{n}} running",
+    "failed": "Needs attention",
     "state": {
-      "running": "En cours",
-      "done": "Terminé",
-      "failed": "Échec"
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed"
     }
   },
   "git": {
-    "noDomain": "La plupart des hébergeurs vous renvoient ici après la connexion : il faut d’abord un domaine public. Un jeton fonctionne sans.",
-    "toAddress": "Définir un domaine",
-    "needsDomain": "Nécessite d’abord un domaine public.",
-    "accountsError": "Impossible de lire vos comptes Git"
+    "noDomain": "Most hosts send you back to this server after you sign in, so it needs a public domain first. A token works without one.",
+    "toAddress": "Set a domain",
+    "needsDomain": "Needs a public domain first.",
+    "accountsError": "Could not read your Git accounts"
   },
   "notifications": {
-    "connected": "Connectés",
-    "pick": "Choisir un service",
-    "test": "Envoyer un test",
-    "sent": "Test envoyé. Vérifiez sa réception.",
-    "destination": "Configurer {{service}}",
-    "guide": "Où le trouver dans {{service}}",
-    "connect": "Connecter",
-    "fieldsFailed": "Le formulaire n’a pas pu être chargé.",
-    "sendAll": "Envoyer les autres alertes vers {{name}}",
-    "sendingAllHere": "Les alertes sans autre route vont vers {{name}}."
+    "connected": "Connected",
+    "pick": "Pick a service",
+    "test": "Send test",
+    "sent": "Test sent. Check that it arrived.",
+    "destination": "Set up {{service}}",
+    "guide": "Where to find this in {{service}}",
+    "connect": "Connect",
+    "fieldsFailed": "The form could not be loaded.",
+    "sendAll": "Send all other alerts to {{name}}",
+    "sendingAllHere": "Alerts with no other route go to {{name}}."
   },
   "updates": {
-    "current": "Version actuelle : {{version}}",
-    "available": "{{version}} est disponible",
-    "lastCheck": "Dernière vérification",
-    "neverChecked": "Pas encore vérifié",
-    "checkNow": "Vérifier maintenant",
-    "checking": "Vérification...",
+    "current": "Running {{version}}",
+    "available": "{{version}} is available",
+    "lastCheck": "Last checked",
+    "neverChecked": "Not checked yet",
+    "checkNow": "Check now",
+    "checking": "Checking...",
     "levelHint": {
-      "patch": "Correctifs uniquement",
-      "any": "Correctifs et nouveautés"
+      "patch": "Fixes only",
+      "any": "Fixes and new features"
     },
-    "startIn": "Début ({{zone}})",
-    "turnOn": "Activer les mises à jour automatiques",
-    "turnOff": "Désactiver",
-    "save": "Enregistrer",
-    "on": "Mises à jour automatiques activées",
-    "next": "Prochaine fenêtre : {{when}}",
-    "backupTitle": "Sauvegardez d’abord",
-    "backupHint": "Enregistre les réglages et données de ce plan de contrôle.",
-    "backupNow": "Sauvegarder",
-    "backingUp": "Sauvegarde...",
-    "backupDone": "Sauvegarde enregistrée ({{size}})."
+    "startIn": "Start ({{zone}})",
+    "turnOn": "Turn on automatic updates",
+    "turnOff": "Turn off",
+    "save": "Save changes",
+    "on": "Automatic updates are on",
+    "next": "Next window: {{when}}",
+    "backupTitle": "Take a backup first",
+    "backupHint": "Saves settings and data of this control plane.",
+    "backupNow": "Back up now",
+    "backingUp": "Backing up...",
+    "backupDone": "Backup saved ({{size}})."
   },
   "invite": {
-    "pending": "En attente de réponse",
-    "listError": "Impossible de charger les invitations précédentes."
+    "pending": "Waiting for an answer",
+    "listError": "Could not load earlier invites."
   },
   "cli": {
-    "waiting": "En attente du terminal",
-    "agent": "Laissez un assistant de code utiliser ce serveur via MCP.",
-    "toAgent": "Configurer",
-    "names": "{{long}} et {{short}} fonctionnent tous les deux.",
-    "installDocs": "Guide de la CLI",
-    "agentDocs": "Guide des outils d'IA"
+    "waiting": "Waiting for your terminal",
+    "agent": "Let a coding assistant work with this server over MCP.",
+    "toAgent": "Set it up",
+    "names": "{{long}} and {{short}} both work.",
+    "installDocs": "CLI guide",
+    "agentDocs": "AI tool guide"
   },
   "wizard": {
-    "back": "Question précédente",
-    "progress": "Question {{current}} sur {{total}}",
-    "suggested": "Suggéré",
-    "connected": "Connecté",
-    "advanced": "Avancé",
-    "next": "Suivant",
-    "saveNext": "Enregistrer et tester",
-    "another": "En ajouter un autre"
+    "back": "Previous question",
+    "progress": "Question {{current}} of {{total}}",
+    "suggested": "Suggested",
+    "connected": "Connected",
+    "advanced": "Advanced",
+    "next": "Next",
+    "saveNext": "Save and test",
+    "another": "Add another"
   },
   "email": {
-    "provider": "Qui envoie vos e-mails ?",
-    "providerHint": "Choisissez le service que vous avez déjà. Nous remplissons ses paramètres.",
-    "credential": "Collez sa clé",
-    "sender": "Qui est l’expéditeur ?",
-    "test": "Envoyez-vous un test",
-    "to": "Envoyer le test à",
-    "change": "Modifier",
+    "provider": "Who sends your email?",
+    "providerHint": "Pick the service you already have. We fill in its connection details.",
+    "credential": "Paste its key",
+    "sender": "Who should it come from?",
+    "test": "Send yourself a test",
+    "to": "Send the test to",
+    "change": "Change",
     "short": {
       "ses": "Amazon SES",
       "gmail": "Google",
-      "gmailHint": "Workspace ou Gmail",
-      "smtp": "Autre SMTP"
+      "gmailHint": "Workspace or Gmail",
+      "smtp": "Other SMTP"
     },
     "way": {
-      "ses": "API avec clé IAM",
-      "ses_smtp": "Identifiants SMTP"
+      "ses": "API with an IAM key",
+      "ses_smtp": "SMTP credentials"
     }
   },
   "signin": {
-    "provider": "Quel compte votre équipe a-t-elle déjà ?",
-    "register": "Déclarez ce serveur chez {{provider}}",
-    "registerHint": "Créez une application OAuth chez {{provider}} et collez cette adresse comme URL de rappel.",
-    "console": "Ouvrir {{provider}}",
-    "registered": "J’ai les clés",
-    "keys": "Collez les clés de {{provider}}",
-    "turnOn": "Activer la connexion",
-    "done": "Votre équipe peut se connecter avec"
+    "provider": "Which account does your team already have?",
+    "register": "Tell {{provider}} about this server",
+    "registerHint": "Create an OAuth app at {{provider}} and paste this address as its callback URL.",
+    "console": "Open {{provider}}",
+    "registered": "I have the keys",
+    "keys": "Paste the keys from {{provider}}",
+    "turnOn": "Turn on sign-in",
+    "done": "Your team can sign in with"
   },
   "agent": {
-    "tool": "Quel outil d’IA utilisez-vous ?",
-    "access": "Que peut faire {{tool}} ?",
-    "accessHint": "Il reçoit son propre jeton, révocable à tout moment.",
-    "copied": "J’ai copié le jeton",
-    "connect": "Ajoutez-le à {{tool}}",
-    "connectHint": "Exécutez ceci là où vous utilisez l’outil. Cette page détecte le premier appel.",
-    "byHand": "L’ajouter à la main"
+    "tool": "Which AI tool do you use?",
+    "access": "What may {{tool}} do?",
+    "accessHint": "It gets its own token, which you can revoke at any time.",
+    "copied": "I copied the token",
+    "connect": "Add it to {{tool}}",
+    "connectHint": "Run this where you use the tool. This page notices the first call.",
+    "byHand": "Add it by hand instead"
   },
   "dashboardName": {
-    "label": "Adresse de ce tableau de bord",
-    "email": "E-mail pour les avis de certificat",
-    "hint": "Le certificat est demandé automatiquement dès que le DNS pointe ici."
+    "label": "Address of this dashboard",
+    "email": "Email for certificate notices",
+    "hint": "The certificate is requested on its own once DNS points here."
   },
   "move": {
-    "title": "Vérification de {{host}}",
-    "titleTunnel": "En attente d’un nom d’hôte public",
-    "ready": "{{host}} fonctionne",
-    "arrived": "Vous êtes sur {{host}}",
+    "title": "Checking {{host}}",
+    "titleTunnel": "Waiting for a public hostname",
+    "ready": "{{host}} works",
+    "arrived": "You are on {{host}}",
     "stage": {
       "tunnel": "Tunnel",
-      "route": "Nom d’hôte",
+      "route": "Hostname",
       "dns": "DNS",
-      "certificate": "Certificat",
-      "answers": "L’adresse répond"
+      "certificate": "Certificate",
+      "answers": "Address answers"
     },
     "state": {
-      "done": "Prêt",
-      "busy": "Vérification",
-      "failed": "À corriger",
-      "waiting": "En attente"
+      "done": "Ready",
+      "busy": "Checking",
+      "failed": "Needs a fix",
+      "waiting": "Waiting"
     },
-    "addRecord": "Ajoutez cet enregistrement chez votre fournisseur DNS :",
-    "addRoute": "Dans Cloudflare, ajoutez un nom d’hôte public à ce tunnel et faites-le pointer vers l’URL de service du tableau de bord ci-dessous.",
-    "pickRoute": "Aucun nom d’hôte du tunnel ne mène au tableau de bord. Dans Cloudflare, ajoutez-en un ou choisissez-en un et faites-le pointer vers l’URL de service du tableau de bord ci-dessous.",
+    "addRecord": "Add this record at your DNS provider:",
+    "addRoute": "In Cloudflare, add a public hostname to this tunnel and point it at the dashboard service URL below.",
+    "pickRoute": "None of the tunnel hostnames leads to the dashboard. In Cloudflare, add one or pick one and point it at the dashboard service URL below.",
     "reason": {
-      "dns_missing": "Aucun enregistrement DNS pour ce nom pour l’instant. Nous continuons à vérifier.",
-      "not_public": "Ce nom mène à une adresse privée, il ne peut donc pas être vérifié d’ici.",
-      "unreachable": "Pas encore de réponse sécurisée. Le certificat ou un pare-feu peut encore bloquer. Nous continuons à vérifier.",
-      "no_route": "Le tunnel n’a pas encore de route pour ce nom. Ajoutez le nom d’hôte public dans Cloudflare.",
-      "connector_down": "Cloudflare ne voit aucun connecteur actif pour ce nom.",
-      "origin_unreachable": "Le tunnel n’atteint pas le tableau de bord. Vérifiez l’URL de service du nom d’hôte.",
-      "other_server": "Autre chose répond à ce nom, pas ce serveur."
+      "dns_missing": "There is no DNS record for this name yet. We keep checking.",
+      "not_public": "This name leads to a private address, so it cannot be checked from here.",
+      "unreachable": "No secure answer yet. The certificate or a firewall may still be in the way. We keep checking.",
+      "no_route": "The tunnel has no route for this name yet. Add the public hostname in Cloudflare.",
+      "connector_down": "Cloudflare sees no running connector for this name.",
+      "origin_unreachable": "The tunnel cannot reach the dashboard. Check the service URL of the hostname.",
+      "other_server": "Something else answers at this name, not this server."
     },
     "failed": {
-      "save": "Votre progression n’a pas pu être enregistrée, vous restez donc ici. Réessayez.",
-      "check": "La nouvelle adresse ne répond plus. Nous continuons à vérifier.",
-      "link": "Le lien de connexion n’a pas pu être créé. Ouvrez l’adresse et connectez-vous avec votre mot de passe."
+      "save": "Your progress could not be saved, so you stay here. Try again.",
+      "check": "The new address stopped answering. We keep checking.",
+      "link": "The sign-in link could not be made. Open the address and sign in there with your password."
     },
-    "go": "Continuer sur la nouvelle adresse",
-    "moving": "Changement en cours...",
-    "retry": "Vérifier à nouveau",
-    "open": "Ouvrir et s’y connecter",
-    "stay": "Vous pouvez continuer ici et changer d’adresse plus tard.",
-    "signInNote": "Vous y confirmez la connexion une fois, puis la configuration reprend à cette étape. Vous pouvez aussi rester ici.",
-    "keep": "Utiliser cette adresse désormais",
-    "keepHint": "Les liens et la connexion utiliseront cette adresse, et la connexion en HTTP simple sera désactivée. Si elle cesse de fonctionner, connectez-vous sur le serveur par un tunnel SSH vers localhost, ou définissez-y APP_ALLOW_INSECURE_LOGIN=true et redémarrez.",
-    "kept": "C’est l’adresse de votre tableau de bord."
+    "go": "Continue on the new address",
+    "moving": "Moving...",
+    "retry": "Check again",
+    "open": "Open and sign in there",
+    "stay": "You can continue setup here and move later.",
+    "signInNote": "You confirm the sign-in once there, then setup goes on at this step. Staying here works too.",
+    "keep": "Use this address from now on",
+    "keepHint": "Links and sign-in then use this address, and sign-in over plain HTTP is turned off. If it ever stops working, sign in on the server through an SSH tunnel to localhost, or set APP_ALLOW_INSECURE_LOGIN=true there and restart.",
+    "kept": "This is the address of your dashboard."
   },
   "zone": {
-    "label": "Fuseau horaire",
-    "hour": "Heure de mise à jour",
-    "common": "Courants",
-    "all": "Tous les fuseaux",
-    "search": "Rechercher un fuseau",
-    "empty": "Aucun fuseau ne correspond",
-    "now": "Il est {{time}} à {{zone}}",
-    "preview": "Les mises à jour s'installent vers {{time}} {{zone}} ({{utc}} UTC)",
-    "custom": "Ce serveur utilise un planning personnalisé. Modifiez ses heures dans Réglages, Mises à jour.",
-    "off": "Les mises à jour automatiques sont désactivées. Cette heure s'appliquera après activation.",
-    "scope": "Ce fuseau appartient à ce serveur, il est le même pour toutes les personnes connectées.",
-    "save": "Enregistrer le fuseau",
-    "saved": "Fuseau enregistré",
-    "offer": "Les mises à jour s'exécutent à {{time}} UTC. Les exécuter à {{time}} {{zone}} ?",
-    "use": "Utiliser {{zone}}"
+    "label": "Time zone",
+    "hour": "Update time",
+    "common": "Common",
+    "all": "All time zones",
+    "search": "Search time zones",
+    "empty": "No time zone matches",
+    "now": "It is {{time}} in {{zone}}",
+    "preview": "Updates install around {{time}} {{zone}} ({{utc}} UTC)",
+    "custom": "This server uses a custom schedule. Change its hours in Settings, Updates.",
+    "off": "Automatic updates are off. This time applies once you turn them on.",
+    "scope": "This zone belongs to this server, so it is the same for everyone who signs in.",
+    "save": "Save time zone",
+    "saved": "Time zone saved",
+    "offer": "Updates run at {{time}} UTC. Run them at {{time}} {{zone}} instead?",
+    "use": "Use {{zone}}"
   },
   "extras": {
     "state": {
-      "done": "Terminé",
-      "running": "En cours",
-      "failed": "Échec",
-      "open": "Non configuré",
-      "checking": "Vérification"
+      "done": "Done",
+      "running": "Running",
+      "failed": "Failed",
+      "open": "Not set up",
+      "checking": "Checking"
     }
   },
   "whatsNew": {
-    "title": "Découvrez les nouveautés et terminez la configuration",
-    "body": "Sauvegardes, alertes, connexion et plus encore, chacun sur un écran guidé. Ce qui est déjà configuré est marqué comme terminé.",
-    "open": "Découvrir"
+    "title": "See what's new and finish your setup",
+    "body": "Backups, alerts, sign-in and more, one guided screen each. What you already set up is marked as done.",
+    "open": "Take a look"
   },
   "settings": {
-    "title": "Configuration guidée",
-    "body": "Reprenez la configuration ou ajoutez ce qui manque encore.",
-    "open": "Ouvrir"
+    "title": "Guided setup",
+    "body": "Go through setup again, or add what is still missing.",
+    "open": "Open"
   }
 }
