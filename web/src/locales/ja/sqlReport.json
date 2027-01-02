@@ -1,25 +1,25 @@
 {
-  "button": "結果を送信",
-  "title": "結果を送信",
-  "description": "このクエリの結果を通知チャネル（チャット、メール、Webhook）に送ります。",
-  "channel": "チャネル",
-  "when": "送信条件",
-  "format": "形式",
-  "column": "列",
-  "operator": "演算子",
-  "value": "値",
-  "leaves": "クエリ結果はチャネルを通じてこのサーバーの外に出ます。",
-  "stale": "クエリが変更されたため送信を停止しています。承認するには再度保存してください。",
-  "last": "前回の送信: {{status}}",
-  "stop": "送信を停止",
-  "save": "保存",
+  "button": "Send results",
+  "title": "Send results",
+  "description": "Send each result of this query to a notification channel (chat, email, webhook).",
+  "channel": "Channel",
+  "when": "Send",
+  "format": "As",
+  "column": "Column",
+  "operator": "Operator",
+  "value": "Value",
+  "leaves": "Query results leave this server through the channel.",
+  "stale": "The query changed, so nothing is being sent. Save again to approve it.",
+  "last": "Last send: {{status}}",
+  "stop": "Stop sending",
+  "save": "Save",
   "whenOption": {
-    "rows": "行が返ったとき",
-    "always": "毎回",
-    "match": "行が一致したとき"
+    "rows": "When it returns rows",
+    "always": "Every run",
+    "match": "When a row matches"
   },
   "formatOption": {
-    "table": "表",
+    "table": "Table",
     "csv": "CSV"
   }
 }
