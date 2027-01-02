@@ -1,0 +1,22 @@
+{
+  "title": "Standby copy",
+  "description": "Keeps a current encrypted copy of this control plane database at a second backup target. The master key is never included.",
+  "off": "Off",
+  "not_configured": "Not configured",
+  "pending": "Waiting for the first copy",
+  "fresh": "Current",
+  "stale": "Stale",
+  "failed": "Failed",
+  "target": "Destination",
+  "none": "Off",
+  "interval": "Interval (for example 5m)",
+  "staleAfter": "Stale after (for example 30m)",
+  "save": "Save",
+  "saved": "Standby copy saved",
+  "lastSync": "Last confirmed current: {{age}}",
+  "never": "Not confirmed yet",
+  "object": "Object: {{key}} ({{kb}} KB)",
+  "noTargets": "Add a backup target under Settings, Storage first.",
+  "restoreHint": "Restore it with \"restore --from s3://BUCKET/KEY --identity FILE\" on the server.",
+  "oldCopies": "Turning the standby copy off or pointing it at another target does not delete copies already written to the old target."
+}
