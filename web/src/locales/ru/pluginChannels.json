@@ -1,13 +1,13 @@
 {
-  "heading": "Установленные плагины",
-  "notRunning": "Не запущен",
-  "none": "Ни один плагин уведомлений не установлен.",
-  "browse": "Найти плагины уведомлений",
-  "loadFailed": "Не удалось получить список установленных плагинов. Обновите страницу, чтобы повторить.",
-  "credentialLabel": "Учётные данные для {{name}}",
-  "credentialHint": "Токен или ключ, который нужен этому плагину. Он хранится в зашифрованном виде и передаётся плагину только при отправке сообщения.",
-  "stoppedHint": "Этот плагин не запущен, поэтому сообщения будут отклонены. Сначала включите и одобрите его.",
-  "openPlugins": "Открыть плагины",
-  "lastTestOk": "Последняя проверка доставлена: {{when}}",
-  "lastTestFailed": "Последняя проверка не удалась ({{when}}): {{message}}"
+  "heading": "Installed plugins",
+  "notRunning": "Not running",
+  "none": "No notification plugin is installed.",
+  "browse": "Find notification plugins",
+  "loadFailed": "Installed plugins could not be listed. Reload the page to try again.",
+  "credentialLabel": "Credential for {{name}}",
+  "credentialHint": "The token or key this plugin needs. It is stored sealed and passed to the plugin only when a message is sent.",
+  "stoppedHint": "This plugin is not running, so messages will be refused. Enable and approve it first.",
+  "openPlugins": "Open Plugins",
+  "lastTestOk": "Last test delivered at {{when}}",
+  "lastTestFailed": "Last test failed at {{when}}: {{message}}"
 }
