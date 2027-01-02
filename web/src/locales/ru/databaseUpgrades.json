@@ -1,172 +1,172 @@
 {
-  "title": "Обновления",
-  "description": "Держите эту базу данных в актуальном состоянии. Перед каждым обновлением делается резервная копия, и его можно откатить.",
-  "loadFailed": "Не удалось загрузить информацию об обновлениях: {{error}}",
-  "unavailableTitle": "Обновления недоступны",
+  "title": "Upgrades",
+  "description": "Keep this database patched. Every upgrade takes a backup first and can be rolled back.",
+  "loadFailed": "Could not load upgrade information: {{error}}",
+  "unavailableTitle": "Upgrades are not available",
   "current": {
-    "title": "Текущая версия",
-    "engine": "Движок",
-    "version": "Версия",
-    "line": "Линейка релизов {{line}}",
-    "floating": "Эта база данных использует плавающий тег, поэтому точная версия может измениться при следующем перезапуске.",
-    "notComparable": "Эту версию не удалось сравнить с каталогом, поэтому цели обновления не предлагаются.",
-    "advisories": "Известные уведомления безопасности для этой версии",
-    "catalogUpdated": "Каталог обновлён {{date}}",
-    "blockersTitle": "Обновления заблокированы",
-    "manualReason": "Требуется ручное обновление",
-    "backupCtaTitle": "Настройте место для резервных копий, чтобы включить безопасные обновления",
-    "backupCtaButton": "Настроить хранилище копий",
-    "serverOfflineTitle": "Сервер не подключён",
-    "serverOfflineBody": "Эта база данных работает на сервере, который сейчас не подключён. Обновления снова станут доступны, когда он вернётся.",
-    "serverOfflineButton": "Открыть сервер"
+    "title": "Current version",
+    "engine": "Engine",
+    "version": "Version",
+    "line": "Release line {{line}}",
+    "floating": "This database follows a floating tag, so the exact version can change on the next restart.",
+    "notComparable": "This version could not be compared with the catalog, so no upgrade targets are offered.",
+    "advisories": "Known security advisories affecting this version",
+    "catalogUpdated": "Catalog updated {{date}}",
+    "blockersTitle": "Upgrades are blocked",
+    "manualReason": "Manual upgrade required",
+    "backupCtaTitle": "Set up a backup destination to enable safe upgrades",
+    "backupCtaButton": "Set up backup storage",
+    "serverOfflineTitle": "Server not connected",
+    "serverOfflineBody": "This database runs on a server that is not connected right now. Upgrades are possible again as soon as it is back.",
+    "serverOfflineButton": "Open server"
   },
   "support": {
-    "supported": "Поддерживается",
-    "eol_soon": "Скоро конец поддержки ({{date}})",
-    "eol_soonNoDate": "Скоро конец поддержки",
-    "eol": "Поддержка завершена",
-    "unknown": "Поддержка неизвестна"
+    "supported": "Supported",
+    "eol_soon": "End of life soon ({{date}})",
+    "eol_soonNoDate": "End of life soon",
+    "eol": "End of life",
+    "unknown": "Support unknown"
   },
   "targets": {
-    "tableLabel": "Цели обновления",
-    "title": "Доступные версии",
-    "description": "Патч-обновления и минорные обновления можно запустить отсюда. Мажорные обновления меняют формат данных на диске и защищены.",
-    "emptyTitle": "Нет доступных обновлений",
-    "empty": "У вас самая новая версия из известных каталогу.",
+    "tableLabel": "Upgrade targets",
+    "title": "Available versions",
+    "description": "Patch and minor upgrades can run from here. Major upgrades change the on-disk format and are guarded.",
+    "emptyTitle": "No upgrades available",
+    "empty": "You are on the newest version the catalog knows about.",
     "columns": {
-      "version": "Версия",
-      "kind": "Тип",
-      "details": "Детали",
-      "actions": "Действия"
+      "version": "Version",
+      "kind": "Type",
+      "details": "Details",
+      "actions": "Actions"
     },
     "kind": {
-      "patch": "Патч",
-      "minor": "Минорное",
-      "major": "Мажорное"
+      "patch": "Patch",
+      "minor": "Minor",
+      "major": "Major"
     },
-    "security": "Исправление безопасности",
-    "automatic": "Автоматически",
-    "eol": "Конец поддержки {{date}}",
-    "upgradeNow": "Обновить сейчас",
-    "majorHint": "Мажорные обновления выполняются через защищённый процесс, а не этой кнопкой."
+    "security": "Security fix",
+    "automatic": "Automatic",
+    "eol": "End of life {{date}}",
+    "upgradeNow": "Upgrade now",
+    "majorHint": "Major upgrades need the guarded major upgrade flow, not this button."
   },
   "dialog": {
-    "title": "Обновить {{name}} до {{version}}",
-    "description": "Сначала делается резервная копия. База данных перезапустится и ненадолго станет недоступна.",
-    "confirmLabel": "Введите {{name}} для подтверждения",
-    "linkedApps": "Во время обновления соединения этих приложений будут разорваны: {{apps}}.",
-    "linkedUnknown": "Не удалось проверить подключённые приложения. Во время обновления открытые соединения будут разорваны.",
-    "cancel": "Отмена",
-    "confirm": "Обновить",
-    "starting": "Запуск",
-    "toast": "Обновление до {{version}} запущено",
-    "failedToast": "Не удалось запустить обновление"
+    "title": "Upgrade {{name}} to {{version}}",
+    "description": "A backup is taken first. The database restarts and is briefly unavailable.",
+    "confirmLabel": "Type {{name}} to confirm",
+    "linkedApps": "Connections from these linked apps drop during the upgrade: {{apps}}.",
+    "linkedUnknown": "Linked apps could not be checked. Open connections drop during the upgrade.",
+    "cancel": "Cancel",
+    "confirm": "Upgrade",
+    "starting": "Starting",
+    "toast": "Upgrade to {{version}} started",
+    "failedToast": "Could not start the upgrade"
   },
   "policy": {
-    "title": "Автоматические обновления",
-    "description": "Выберите, что применять автоматически и когда.",
-    "inheritedNote": "Эта база данных использует политику платформы по умолчанию.",
-    "override": "Переопределить для этой базы данных",
-    "useDefault": "Использовать политику платформы",
-    "autoUpgrade": "Применять автоматически",
+    "title": "Automatic upgrades",
+    "description": "Choose what is applied on its own, and when.",
+    "inheritedNote": "This database uses the platform default policy.",
+    "override": "Override for this database",
+    "useDefault": "Use platform default",
+    "autoUpgrade": "Apply automatically",
     "auto": {
-      "off": "Выкл., обновлять вручную",
-      "patch": "Только патч-релизы",
-      "minor": "Патч-релизы и минорные"
+      "off": "Off, upgrade manually",
+      "patch": "Patch releases only",
+      "minor": "Patch and minor releases"
     },
-    "window": "Окно обслуживания",
+    "window": "Maintenance window",
     "preset": {
-      "daily": "Ежедневно в 03:00",
-      "sundays": "По воскресеньям в 03:00",
-      "custom": "Свой cron"
+      "daily": "Daily at 03:00",
+      "sundays": "Sundays at 03:00",
+      "custom": "Custom cron"
     },
-    "cron": "Выражение cron",
-    "duration": "Длина окна (часы)",
-    "timezone": "Часовой пояс",
-    "backupBefore": "Делать резервную копию перед обновлением",
-    "backupBeforeHint": "Всегда включено. Обновление не начнётся без свежей резервной копии.",
-    "verifyAfter": "Проверять после обновления",
-    "verifyAfterHint": "Восстановить резервную копию во временный контейнер и проверить, что она открывается.",
-    "revertOnFailure": "Откатывать при ошибке",
-    "revertOnFailureHint": "Автоматически вернуться к предыдущей версии, если обновление не удалось.",
-    "notify": "Оповещать эти каналы",
-    "noChannels": "Каналов оповещений пока нет.",
-    "nextWindow": "Следующее окно",
-    "windowOpen": "Окно обслуживания открыто сейчас",
-    "nextTarget": "Следующее автоматическое обновление",
-    "noNextTarget": "Автоматических обновлений в очереди нет.",
-    "save": "Сохранить политику",
-    "saving": "Сохранение",
-    "saved": "Политика обновлений сохранена",
-    "failedToast": "Не удалось сохранить политику"
+    "cron": "Cron expression",
+    "duration": "Window length (hours)",
+    "timezone": "Timezone",
+    "backupBefore": "Back up before upgrading",
+    "backupBeforeHint": "Always on. An upgrade never starts without a fresh backup.",
+    "verifyAfter": "Verify after upgrading",
+    "verifyAfterHint": "Restore the backup into a scratch container and check it opens.",
+    "revertOnFailure": "Roll back on failure",
+    "revertOnFailureHint": "Return to the previous version automatically if the upgrade fails.",
+    "notify": "Notify these channels",
+    "noChannels": "No notification channels exist yet.",
+    "nextWindow": "Next window",
+    "windowOpen": "A maintenance window is open now",
+    "nextTarget": "Next automatic upgrade",
+    "noNextTarget": "Nothing is queued for automatic upgrade.",
+    "save": "Save policy",
+    "saving": "Saving",
+    "saved": "Upgrade policy saved",
+    "failedToast": "Could not save the policy"
   },
   "history": {
-    "title": "История обновлений",
-    "emptyTitle": "Истории обновлений нет",
-    "empty": "Для этой базы данных обновления ещё не запускались.",
-    "active": "Идёт обновление",
-    "from": "{{from}} до {{to}}",
-    "backup": "Резервная копия {{id}}",
-    "started": "Начато {{date}}",
-    "finished": "Завершено {{date}}",
+    "title": "Upgrade history",
+    "emptyTitle": "No upgrade history",
+    "empty": "No upgrades have run for this database yet.",
+    "active": "Upgrade in progress",
+    "from": "{{from}} to {{to}}",
+    "backup": "Backup {{id}}",
+    "started": "Started {{date}}",
+    "finished": "Finished {{date}}",
     "source": {
-      "auto": "Автоматически",
-      "manual": "Вручную"
+      "auto": "Automatic",
+      "manual": "Manual"
     },
     "state": {
-      "pending": "Ожидает",
-      "backing_up": "Резервное копирование",
-      "upgrading": "Обновление",
-      "verifying": "Проверка",
-      "succeeded": "Успешно",
-      "reverted": "Откачено",
-      "failed": "Ошибка"
+      "pending": "Pending",
+      "backing_up": "Backing up",
+      "upgrading": "Upgrading",
+      "verifying": "Verifying",
+      "succeeded": "Succeeded",
+      "reverted": "Rolled back",
+      "failed": "Failed"
     },
     "revert": {
-      "image": "Откат по образу",
-      "volume_snapshot": "Откат из снимка тома",
-      "backup_restore": "Откат из резервной копии"
+      "image": "Rolled back by image",
+      "volume_snapshot": "Rolled back from volume snapshot",
+      "backup_restore": "Rolled back from backup restore"
     },
-    "reason": "Причина: {{reason}}",
-    "waitingServer": "Ожидание сервера с {{date}}. Обновление продолжится, когда он вернётся, данные останутся на месте."
+    "reason": "Reason: {{reason}}",
+    "waitingServer": "Waiting for the server since {{date}}. The upgrade continues when it is back, and your data stays in place."
   },
   "steps": {
     "backup": {
-      "title": "Сначала резервная копия",
-      "body": "Делается свежая резервная копия, чтобы всегда можно было вернуться к этим данным.",
-      "skipped": "Пропущено политикой. Включите резервную копию перед обновлением в карточке политики для надёжности."
+      "title": "Back up first",
+      "body": "A fresh backup is taken so you can always return to this exact data.",
+      "skipped": "Skipped by policy. Turn on backup before upgrade in the policy card to be safe."
     },
     "change": {
-      "title": "Смена версии",
-      "body": "База данных перезапустится на новой версии. Ожидайте короткий простой, пока она поднимается.",
+      "title": "Change the version",
+      "body": "The database restarts on the new version. Expect a short outage while it comes up.",
       "skipped": ""
     },
     "verify": {
-      "title": "Проверка",
-      "body": "Обновление проверяется восстановлением резервной копии и проверкой новой версии.",
-      "skipped": "Пропущено политикой. Пока вы не проверите, ничто не подтверждает, что новая версия работает."
+      "title": "Verify",
+      "body": "The upgrade is checked by restoring the backup and probing the new version.",
+      "skipped": "Skipped by policy. Nothing confirms the new version works until you check."
     },
-    "majorWarning": "Это скачок мажорной версии. Формат файлов данных меняется, и пути назад на месте нет. Сделайте и проверьте резервную копию, а также убедитесь, что ваше приложение поддерживает новую версию, прежде чем продолжить.",
-    "rollbackAuto": "Откат: если обновление не удастся, предыдущая версия восстановится автоматически. Ручного отката в один клик нет, поэтому для возврата позже восстановите резервную копию из шага 1.",
-    "rollbackManual": "Откат: автоматический возврат выключен, ручного отката в один клик нет. Если что-то пойдёт не так, восстановите резервную копию из шага 1. Включите откат при ошибке в карточке политики, чтобы получить автоматический путь."
+    "majorWarning": "This is a major version jump. Data files change format and there is no in-place way back. Take and test a backup, and check that your application supports the new version before continuing.",
+    "rollbackAuto": "Rollback: if the upgrade fails, the previous version is restored automatically. A manual one-click rollback is not offered, so restore from the step 1 backup if you need to go back later.",
+    "rollbackManual": "Rollback: automatic revert is off, and there is no manual one-click rollback. If something goes wrong, restore the step 1 backup. Turn on revert on failure in the policy card for an automatic path."
   },
   "strip": {
-    "label": "Обновления баз данных",
-    "waiting_one": "{{count}} база данных ждёт обновления",
-    "waiting_few": "{{count}} базы данных ждут обновления",
-    "waiting_many": "{{count}} баз данных ждут обновления",
-    "waiting_other": "{{count}} базы данных ждут обновления",
-    "security": "Исправление безопасности",
-    "more": "Показать ещё {{count}}"
+    "label": "Database upgrades",
+    "security": "Security fix",
+    "more": "Show {{count}} more",
+    "waiting_one": "{{count}} database has an upgrade waiting",
+    "waiting_few": "{{count}} databases have an upgrade waiting",
+    "waiting_many": "{{count}} databases have an upgrade waiting",
+    "waiting_other": "{{count}} databases have an upgrade waiting"
   },
   "catalog": {
-    "title": "Каталог версий",
-    "lastChecked": "Последняя проверка {{when}}",
-    "neverChecked": "Ещё не проверялся",
-    "remote": "Получать обновления каталога из интернета",
-    "remoteOn": "Обновления из интернета включены",
-    "remoteOff": "Обновления из интернета выключены",
-    "refresh": "Обновить сейчас",
-    "retry": "Повторить"
+    "title": "Version catalog",
+    "lastChecked": "Last checked {{when}}",
+    "neverChecked": "Not checked yet",
+    "remote": "Fetch catalog updates from the internet",
+    "remoteOn": "Remote updates are on",
+    "remoteOff": "Remote updates are off",
+    "refresh": "Refresh now",
+    "retry": "Retry"
   }
 }
