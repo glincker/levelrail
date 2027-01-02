@@ -161,11 +161,7 @@
     "restartNote": "Restarts one app at a time and stops if one does not come back healthy.",
     "noRestartNote": "Each app reads the file only after its next restart.",
     "specNote": "A later app.yaml deploy replaces the whole file list of an app.",
-    "action_one": "Copy to {{count}} app",
-    "action_other": "Copy to {{count}} apps",
     "keepOpen": "Keep this page open.",
-    "summary_one": "Copied to {{count}} app.",
-    "summary_other": "Copied to {{count}} apps.",
     "state": {
       "waiting": "Waiting",
       "copied": "Copied",
@@ -188,6 +184,10 @@
     "leaveTitle": "Stop copying?",
     "leaveBody": "Apps not reached yet will not be written. A request already sent can still finish.",
     "leave": "Stop and leave",
-    "stay": "Keep copying"
+    "stay": "Keep copying",
+    "action_one": "Copy to {{count}} app",
+    "action_other": "Copy to {{count}} apps",
+    "summary_one": "Copied to {{count}} app.",
+    "summary_other": "Copied to {{count}} apps."
   }
 }
