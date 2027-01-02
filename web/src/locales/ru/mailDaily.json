@@ -1,52 +1,52 @@
 {
-  "title": "Почта сегодня",
-  "path": "Путь сообщения",
-  "domains": "DNS по доменам",
-  "showWhy": "Показать причину",
+  "title": "Mail today",
+  "path": "Path of a message",
+  "domains": "DNS by domain",
+  "showWhy": "Show why",
   "verdict": {
-    "down": "Почтовый сервер не запущен",
-    "unknown": "Состояние очереди недоступно",
-    "stuck": "Застряло в очереди: {{total}}",
-    "blocked": "Исходящий порт 25 заблокирован",
-    "clear": "В очереди нет застрявших писем"
+    "down": "The mail server is not running",
+    "unknown": "Queue state not available",
+    "stuck": "Stuck in the queue: {{total}}",
+    "blocked": "Outbound port 25 is blocked",
+    "clear": "No mail is stuck in the queue"
   },
   "step": {
     "dns": "DNS",
-    "port25": "Исходящий порт 25",
-    "certificate": "Сертификат",
-    "inbox": "Входящие"
+    "port25": "Port 25 out",
+    "certificate": "Certificate",
+    "inbox": "Inbox"
   },
   "state": {
-    "ok": "Работает",
-    "bad": "Требует исправления",
-    "unknown": "Не проверено"
+    "ok": "Working",
+    "bad": "Needs a fix",
+    "unknown": "Not checked"
   },
   "fix": {
-    "dns": "Исправить DNS",
-    "port25": "Проверить сейчас",
-    "checking": "Проверка",
-    "certificate": "Исправить сертификат",
-    "inbox": "Добавить ящик"
+    "dns": "Fix DNS",
+    "port25": "Check now",
+    "checking": "Checking",
+    "certificate": "Fix certificate",
+    "inbox": "Add mailbox"
   },
   "dns": {
-    "checking": "Проверка",
-    "ok": "DNS в порядке",
-    "problems": "Проблемы: {{total}}",
-    "unknown": "Не проверено",
-    "open": "Открыть",
-    "openFor": "Открыть DNS для {{domain}}",
-    "recheck": "Проверить снова",
-    "recheckFor": "Повторно проверить DNS для {{domain}}",
-    "more": "Ещё доменов: {{total}}"
+    "checking": "Checking",
+    "ok": "DNS ok",
+    "problems": "Problems: {{total}}",
+    "unknown": "Not checked",
+    "open": "Open",
+    "openFor": "Open DNS for {{domain}}",
+    "recheck": "Check again",
+    "recheckFor": "Check DNS again for {{domain}}",
+    "more": "More domains: {{total}}"
   },
   "test": {
-    "to": "Отправить тест на",
+    "to": "Send a test to",
     "placeholder": "you@example.com",
-    "send": "Отправить тест",
-    "setUp": "Настройте почту платформы, чтобы отправить тест",
-    "needsRoot": "Отправить тест может только root-пользователь",
-    "invalid": "Введите полный адрес электронной почты",
-    "lastOk": "Последний тест доставлен на {{to}}",
-    "lastFail": "Последний тест на {{to}} не удался: {{message}}"
+    "send": "Send test",
+    "setUp": "Set up platform email to send a test",
+    "needsRoot": "Only a root user can send a test",
+    "invalid": "Enter a full email address",
+    "lastOk": "Last test reached {{to}}",
+    "lastFail": "Last test to {{to}} failed: {{message}}"
   }
 }
