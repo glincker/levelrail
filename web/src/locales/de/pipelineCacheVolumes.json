@@ -1,15 +1,15 @@
 {
-  "title": "Job-Cache-Volumes",
-  "description": "Cache-Volumes, die zwischen Pipeline-Läufen auf diesem Node bleiben.",
-  "total_one": "{{count}} Volume, insgesamt {{size}}",
-  "total_other": "{{count}} Volumes, insgesamt {{size}}",
-  "loading": "Cache-Volumes werden geladen...",
-  "empty": "Noch keine Job-Cache-Volumes.",
-  "inUse": "In Benutzung",
-  "prune": "Auf Limit kürzen",
-  "pruneTitle": "Job-Cache-Volumes bereinigen?",
-  "pruneConsequence": "Alte ungenutzte Volumes werden entfernt, bis die Gesamtgröße ins Limit passt. Volumes in Benutzung bleiben, entfernte Caches werden beim nächsten Lauf neu aufgebaut.",
-  "rootOnly": "Nur Root kann Cache-Volumes bereinigen.",
-  "pruned_one": "{{count}} Volume entfernt, {{size}} freigegeben.",
-  "pruned_other": "{{count}} Volumes entfernt, {{size}} freigegeben."
+  "title": "Job cache volumes",
+  "description": "Cache volumes kept between pipeline runs on this node.",
+  "loading": "Loading cache volumes...",
+  "empty": "No job cache volumes yet.",
+  "inUse": "In use",
+  "prune": "Prune to cap",
+  "pruneTitle": "Prune job cache volumes?",
+  "pruneConsequence": "Old unused volumes are removed until the total fits the cap. Volumes in use are kept, and removed caches rebuild on the next run.",
+  "rootOnly": "Only Root can prune cache volumes.",
+  "total_one": "{{count}} volume, {{size}} in total",
+  "total_other": "{{count}} volumes, {{size}} in total",
+  "pruned_one": "Removed {{count}} volume and freed {{size}}.",
+  "pruned_other": "Removed {{count}} volumes and freed {{size}}."
 }
