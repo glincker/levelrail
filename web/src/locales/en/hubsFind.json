@@ -2,8 +2,6 @@
   "variables": {
     "search": "Search variables or projects",
     "gapsOnly": "Only gaps",
-    "gaps_one": "{{count}} gap",
-    "gaps_other": "{{count}} gaps",
     "unavailable": "Unavailable",
     "noMatch": "Nothing matches.",
     "linkTo": "Link to {{key}}",
@@ -17,15 +15,17 @@
     "value": "Value of {{key}} in {{env}}",
     "save": "Save",
     "saving": "Saving",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "gaps_one": "{{count}} gap",
+    "gaps_other": "{{count}} gaps"
   },
   "sources": {
     "search": "Search providers",
     "attentionOnly": "Needs attention",
-    "attention_one": "{{count}} needs attention",
-    "attention_other": "{{count}} need attention",
     "noMatch": "Nothing matches.",
     "connect": "Connect",
-    "reconnect": "Reconnect"
+    "reconnect": "Reconnect",
+    "attention_one": "{{count}} needs attention",
+    "attention_other": "{{count}} need attention"
   }
 }
