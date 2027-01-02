@@ -1,0 +1,17 @@
+{
+  "title": "Feature flags",
+  "description": "See which flags are on in each app.",
+  "retry": "Retry",
+  "search": "Search by key",
+  "noMatch": "No flag matches the search.",
+  "on": "On, {{percent}}%",
+  "off": "Off",
+  "emptyTitle": "No feature flags",
+  "emptyDescription": "Create a flag on an app page.",
+  "checking_one": "Still checking {{count}} app.",
+  "checking_few": "Still checking {{count}} apps.",
+  "checking_other": "Still checking {{count}} apps.",
+  "failedApps_one": "Could not read {{count}} app.",
+  "failedApps_few": "Could not read {{count}} apps.",
+  "failedApps_other": "Could not read {{count}} apps."
+}
