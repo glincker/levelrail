@@ -170,8 +170,6 @@
       "cutover": "Cutover",
       "summary": "Result"
     },
-    "attempts_one": "tried {{count}} time",
-    "attempts_other": "tried {{count}} times",
     "pullProgress": "Image pull progress",
     "folded": {
       "image_pull_layer_one": "{{count}} layer",
@@ -180,7 +178,9 @@
       "readiness_probe_other": "{{count}} probe attempts",
       "docker_event_one": "{{count}} daemon event",
       "docker_event_other": "{{count}} daemon events"
-    }
+    },
+    "attempts_one": "tried {{count}} time",
+    "attempts_other": "tried {{count}} times"
   },
   "rollout": {
     "title": "Roll out timeline",
