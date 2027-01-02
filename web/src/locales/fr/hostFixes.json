@@ -1,69 +1,69 @@
 {
-  "checking": "Vérification...",
-  "working": "En cours...",
-  "typeToConfirm": "Saisissez {{word}} pour confirmer",
+  "checking": "Checking...",
+  "working": "Working...",
+  "typeToConfirm": "Type {{word}} to confirm",
   "volume": {
-    "failed": "Impossible de vérifier le propriétaire du volume",
-    "open": "Changer le propriétaire de {{volume}} et redéployer",
-    "apply": "Arrêter, changer le propriétaire, démarrer",
-    "plan": "{{files}} entrées appartiennent à {{uid}}:{{gid}}. L'application s'exécute en {{targetUid}}:{{targetGid}}. Elle est arrêtée pendant le changement.",
-    "fine": "Le propriétaire correspond déjà à l'utilisateur de l'application.",
-    "done": "Propriétaire modifié, l'application redémarre.",
-    "undo": "Annuler",
-    "undoPlan": "Rendre les fichiers à {{uid}}:{{gid}}.",
-    "mixed": "Les fichiers ont plusieurs propriétaires, l'annulation ne pourrait donc pas les rétablir. Utilisez la ligne de commande avec --allow-mixed pour les changer quand même."
+    "failed": "Could not check the volume owner",
+    "open": "Change owner of {{volume}} and redeploy",
+    "apply": "Stop, change owner, start",
+    "plan": "{{files}} entries are owned by {{uid}}:{{gid}}. The app runs as {{targetUid}}:{{targetGid}}. The app stops during the change.",
+    "fine": "The owner already matches the user the app runs as.",
+    "done": "Owner changed and the app is starting again.",
+    "undo": "Undo",
+    "undoPlan": "Give the files back to {{uid}}:{{gid}}.",
+    "mixed": "The files have several owners, so undo could not restore them. Use the command line with --allow-mixed to change them anyway."
   },
   "platform": {
-    "failed": "Impossible de vérifier le type de CPU",
-    "open": "Reconstruire pour le CPU de ce serveur",
-    "apply": "Reconstruire et déployer",
-    "plan": "Construire pour {{arch}} et redéployer.",
-    "done": "Déploiement d'une version pour {{arch}}."
+    "failed": "Could not check the CPU type",
+    "open": "Rebuild for this server's CPU",
+    "apply": "Rebuild and deploy",
+    "plan": "Build for {{arch}} and deploy again.",
+    "done": "Deploying a build for {{arch}}."
   },
   "health": {
-    "failed": "Impossible de sonder l'application",
-    "open": "Trouver un chemin de contrôle de santé",
-    "apply": "Utiliser ce chemin et redémarrer",
-    "plan": "{{path}} répond avec un statut de succès.",
-    "none": "Aucun chemin courant n'a répondu avec un statut de succès.",
-    "done": "Contrôle de santé défini sur {{path}}. Il est retiré s'il échoue après le redémarrage."
+    "failed": "Could not probe the app",
+    "open": "Find a health check path",
+    "apply": "Use this path and restart",
+    "plan": "{{path}} answers with a success status.",
+    "none": "No common path answered with a success status.",
+    "done": "Health check set to {{path}}. It is removed again if it fails after the restart."
   },
   "disk": {
-    "title": "Espace disque inutilisé",
-    "failed": "Impossible de lire la disposition du disque",
-    "open": "Chercher de l'espace inutilisé",
-    "apply": "Agrandir le disque",
-    "plan": "{{size}} sont inutilisés après {{device}}. L'agrandissement est irréversible.",
-    "done": "Le système de fichiers a été agrandi."
+    "title": "Unused disk space",
+    "failed": "Could not read the disk layout",
+    "open": "Check for unused space",
+    "apply": "Grow disk",
+    "plan": "{{size}} is unused behind {{device}}. Growing cannot be undone.",
+    "done": "The filesystem was grown."
   },
   "window": {
-    "title": "Mises à jour de sécurité hebdomadaires",
-    "failed": "Impossible de charger la fenêtre de mise à jour",
-    "hint": "Les mises à jour de sécurité s'installent seules pendant cette fenêtre. Les gels sont respectés.",
-    "hour": "Heure de début",
-    "reboot": "Redémarrer si nécessaire et si rien ne tourne sur ce serveur",
-    "save": "Enregistrer la fenêtre",
-    "off": "Désactiver",
-    "last": "Dernière exécution : {{status}} {{detail}}"
+    "title": "Weekly security updates",
+    "failed": "Could not load the update window",
+    "hint": "Security updates install on their own inside this window. Freeze windows are honored.",
+    "hour": "Start hour",
+    "reboot": "Reboot if needed and nothing runs on this server",
+    "save": "Save window",
+    "off": "Turn off",
+    "last": "Last run: {{status}} {{detail}}"
   },
   "gpu": {
-    "title": "NVIDIA Container Toolkit",
-    "failed": "Impossible de vérifier le toolkit",
-    "install": "Installer le toolkit de conteneurs",
-    "running": "Installation..."
+    "title": "NVIDIA container toolkit",
+    "failed": "Could not check the toolkit",
+    "install": "Install container toolkit",
+    "running": "Installing..."
   },
   "rename": {
-    "open": "Renommer...",
-    "title": "Renommer l'application",
-    "hint": "Aperçu uniquement. Rien n'est modifié.",
-    "newName": "Nouveau nom",
-    "preview": "Voir l'aperçu",
-    "failed": "Impossible de générer l'aperçu",
+    "open": "Rename...",
+    "title": "Rename app",
+    "hint": "Preview only. Nothing is changed.",
+    "newName": "New name",
+    "preview": "Preview rename",
+    "failed": "Could not preview the rename",
     "action": {
-      "copy": "Copié :",
-      "move": "Déplacé :",
-      "stays_behind": "Reste en place :",
-      "manual": "À faire à la main :"
+      "copy": "Copied:",
+      "move": "Moved:",
+      "stays_behind": "Stays behind:",
+      "manual": "Do by hand:"
     }
   }
 }
