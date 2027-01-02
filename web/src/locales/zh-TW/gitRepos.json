@@ -1,0 +1,205 @@
+{
+  "picker": {
+    "repositories": {
+      "searchPlaceholder": "Search repositories...",
+      "empty": "No repositories found.",
+      "noMatch": "No repositories match \"{{search}}\".",
+      "loadFailed": "Could not list repositories."
+    },
+    "projects": {
+      "searchPlaceholder": "Search projects...",
+      "empty": "No projects found.",
+      "noMatch": "No projects match \"{{search}}\".",
+      "loadFailed": "Could not list projects."
+    },
+    "refresh": "Refresh",
+    "refreshing": "Refreshing",
+    "refreshHint": "List the repositories again from the provider instead of using the saved list.",
+    "filters": {
+      "label": "Filters",
+      "allOwners": "All owners",
+      "hideArchived": "Hide archived",
+      "hideForks": "Hide forks",
+      "allAccounts": "All accounts"
+    },
+    "status": {
+      "showing": "Showing {{shown}} of {{total}}.",
+      "searchToNarrow": "Search or pick an owner to narrow the list.",
+      "loadedOf": "{{loaded}} loaded in total.",
+      "updated": "Updated {{time}}.",
+      "stale": "Saved list, refreshing in the background.",
+      "truncated": "This account has more than the {{cap}} repositories listed here. Search only covers the first {{cap}}; paste a repository URL to use one beyond that.",
+      "rateLimited": "The provider is rate limiting this control plane, so this is the saved list. Checking again after {{time}}.",
+      "rateLimitedEmpty": "The provider is rate limiting this control plane and there is no saved list yet. Try again after {{time}}.",
+      "rateLimitedNoTime": "The provider is rate limiting this control plane. Try again in a minute."
+    },
+    "loadMore": "Show more",
+    "loadingMore": "Loading",
+    "accountError": "Could not list {{account}}: {{error}}",
+    "badges": {
+      "archived": "Archived",
+      "fork": "Fork",
+      "private": "Private repository",
+      "running": "Running as {{name}}"
+    },
+    "retry": "Try again",
+    "account": "Account: {{name}}"
+  },
+  "connection": {
+    "label": "Connection health",
+    "healthy": "Healthy",
+    "providers": {
+      "github": "GitHub",
+      "gitlab": "GitLab",
+      "bitbucket": "Bitbucket",
+      "gitea": "Gitea",
+      "forgejo": "Forgejo",
+      "bitbucket_server": "Bitbucket Server",
+      "azure_devops": "Azure DevOps"
+    },
+    "needs_reauthorize": {
+      "title": "{{provider}} needs to be reconnected",
+      "body": "The authorization was revoked, expired or is no longer accepted, so repositories cannot be listed or cloned until you reconnect."
+    },
+    "revoked": {
+      "title": "The {{provider}} connection was removed",
+      "body": "The installation or authorization no longer exists on the provider. Reconnect to use it again."
+    },
+    "rate_limited": {
+      "title": "{{provider}} is rate limiting this control plane",
+      "body": "Saved lists are still shown. It will be checked again after {{time}}."
+    },
+    "reconnect": "Reconnect {{provider}}",
+    "detail": "{{detail}}"
+  },
+  "reliability": {
+    "urlWarning": {
+      "private_address": "This control plane's webhook address is private or local, so GitHub, GitLab and other git hosts cannot call it. Pushes will not arrive.",
+      "no_public_url": "This control plane has no public address yet, so git hosts have no webhook address to call. Pushes will not arrive."
+    },
+    "urlFixHint": "Set a public URL for webhooks below, then register the webhook again.",
+    "registration": {
+      "registered": "Webhook registered on the provider.",
+      "found": "Webhook found, not verified yet.",
+      "foundHint": "The next delivery from the git host verifies it.",
+      "failed": "The webhook was not registered on the provider: {{error}}",
+      "registering": "Registering",
+      "done": "Webhook registered.",
+      "failedToast": "Could not register the webhook.",
+      "missing": "The webhook has not been registered on the provider yet.",
+      "grant": "Grant this permission, then repair:",
+      "repair": "Repair webhook",
+      "reregister": "Re-register webhook",
+      "openSettings": "Open provider settings"
+    },
+    "poll": {
+      "last": "Last checked {{time}}.",
+      "never": "Not checked yet.",
+      "lastWebhook": "Last webhook {{time}}.",
+      "noWebhook": "No webhook has arrived yet.",
+      "error": "The last check failed: {{error}}",
+      "disabled": "Polling for missed pushes is off."
+    },
+    "connection": {
+      "needs_reconnect": "The account this repository was picked from was disconnected. The source stays, but webhooks and previews cannot use it until you connect an account on the same host again.",
+      "needs_reauthorize": "The account {{label}} needs to be reconnected before this source's webhooks and previews work.",
+      "revoked": "The account {{label}} was removed on the provider. Reconnect it to use this source again.",
+      "reconnect": "Reconnect {{provider}}"
+    }
+  },
+  "autoDeploy": {
+    "label": "Deploy on push",
+    "failed": "Could not change automatic deploys.",
+    "push": "On: every push to {{branch}} deploys.",
+    "release": "On: a tag push or published release deploys.",
+    "off": "Off: pushes do not deploy. Deploy from the dashboard, CLI or API."
+  },
+  "token": {
+    "action": "Replace token",
+    "title": "Replace access token",
+    "subtitle": "For {{app}}. Nothing is deployed and the other source settings stay.",
+    "label": "Access token",
+    "hint": "Needs read access to the repository.",
+    "cancel": "Cancel",
+    "save": "Save token",
+    "saving": "Saving...",
+    "saved": "Token saved."
+  },
+  "repair": {
+    "heading": "Needs repair",
+    "title": "Repair {{repo}}",
+    "subtitle": "Read the plan, then apply it. Nothing is deployed.",
+    "button": "Repair all",
+    "reconnect": "Reconnect",
+    "openApp": "Open {{app}}",
+    "nowAt": "It is now {{url}}.",
+    "stack": "Stack {{name}} cannot sync from {{url}} ({{code}}).",
+    "newAddress": "New repository address",
+    "branch": "Branch",
+    "guess": "This is only the same repository name in a connected account. Check that it is yours.",
+    "showPlan": "Show plan",
+    "cancel": "Cancel",
+    "done": "Close",
+    "old": "Now",
+    "new": "New",
+    "confirmUnproven": "Move this app although its last deployed commit was not found",
+    "deploy": "Deploy",
+    "deployStarted": "Deploy started",
+    "webhookFailed": "The webhook could not be registered. Open the app to register it.",
+    "cause": {
+      "repo_not_found_other": "{{count}} apps cannot read {{repo}}: it is gone or the login cannot see it.",
+      "branch_missing_other": "{{count}} apps follow branch {{branch}} of {{repo}}, which no longer exists.",
+      "login_refused_other": "{{repo}} refuses the login of {{count}} apps.",
+      "unreachable_other": "{{count}} apps cannot reach the host of {{repo}}.",
+      "webhook_missing_other": "{{count}} apps of {{repo}} have no push webhook.",
+      "repo_moved_other": "{{count}} apps still use the old address {{repo}}."
+    },
+    "commit": {
+      "found": "The last deployed commit exists there.",
+      "missing": "The last deployed commit is not there. It may be a different repository.",
+      "unknown": "The last deployed commit could not be checked.",
+      "never_deployed": "Never deployed from git, so there is nothing to compare."
+    },
+    "blocked": {
+      "not_allowed": "You may not change this app or a sibling it deploys.",
+      "locked": "The app is locked.",
+      "bind_mounts_need_root": "This app uses bind mounts, so an administrator has to move it.",
+      "ssh_needs_same_host": "An SSH address can only move within the same host.",
+      "connection_other_host": "That git connection belongs to another host.",
+      "needs_connection": "Connect an account on the new host first.",
+      "repo_not_readable": "The new repository cannot be read. It may not exist, or the login cannot see it.",
+      "login_refused": "The git host refused the login.",
+      "branch_missing": "The branch does not exist there. Default branch: {{branch}}",
+      "nothing_changes": "Nothing would change.",
+      "connection_unusable": "The connected account cannot be used right now. Reconnect it first.",
+      "app_access_off": "This app may not use the instance's connected accounts. Save a deploy token for it first.",
+      "changed": "The app changed since this plan was made. Show the plan again."
+    },
+    "status": {
+      "repointed": "Repaired",
+      "skipped": "Skipped",
+      "failed": "Failed"
+    },
+    "credential": {
+      "deploy_token": "Reads it with the app's saved token.",
+      "git_connection": "Reads it with the connected account.",
+      "github_app": "Reads it with the GitHub App.",
+      "ssh_key": "Reads it with the app's SSH key.",
+      "none": "Reads it without a login."
+    },
+    "apply_other": "Repair {{count}} apps",
+    "hidden_other": "{{count}} apps you cannot see also use this repository."
+  },
+  "sourceRows": {
+    "connectPrompt": "Connect {{name}} to pick a repository.",
+    "connect": "Connect",
+    "project": "Project",
+    "branch": "Branch",
+    "selectBranch": "Select a branch",
+    "searchBranches": "Search branches...",
+    "noBranchListing": "This GitLab connection doesn't support branch listing, so this is a text field prefilled with the project's default branch.",
+    "pasteUrl": "Paste a repository URL",
+    "deployToken": "Deploy token (optional, for a private repo)",
+    "pat": "Personal access token"
+  }
+}
