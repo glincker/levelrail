@@ -376,7 +376,8 @@
       "asleep": "休眠 {{hours}} 小时",
       "wakes_other": "唤醒 {{count}} 次",
       "saved": "节省 {{value}} GiB 小时",
-      "unknown": "节省量未知"
+      "unknown": "节省量未知",
+      "wakes_one": "{{count}} wake"
     },
     "title": "空闲休眠",
     "infoTipLabel": "关于休眠的应用",
@@ -1502,7 +1503,8 @@
     "override": "忽略冻结",
     "reasonLabel": "忽略冻结的原因",
     "reasonPlaceholder": "原因（记录在部署中）",
-    "applyEnv_other": "同时应用 {{count}} 项环境变量键变更"
+    "applyEnv_other": "同时应用 {{count}} 项环境变量键变更",
+    "applyEnv_one": "Also apply the {{count}} env key change"
   },
   "list": {
     "loading": "正在加载部署",

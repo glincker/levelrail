@@ -1,13 +1,14 @@
+# Synced by the Crowdin GitHub integration. Every English file is a source, so a new one needs no edit here.
+preserve_hierarchy: true
 files:
-  - source: /web/src/locales/en/common.json
+  - source: /web/src/locales/en/*.json
     translation: /web/src/locales/%two_letters_code%/%original_file_name%
+    type: i18next_json
+    # CI requires a shipped file to be complete, so partial files stay in Crowdin.
+    skip_untranslated_files: true
     languages_mapping:
       two_letters_code:
         pt-BR: pt-BR
+        pt-PT: pt-PT
         zh-CN: zh-CN
-  - source: /web/src/locales/en/deploys.json
-    translation: /web/src/locales/%two_letters_code%/%original_file_name%
-    languages_mapping:
-      two_letters_code:
-        pt-BR: pt-BR
-        zh-CN: zh-CN
+        zh-TW: zh-TW

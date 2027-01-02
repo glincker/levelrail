@@ -863,7 +863,8 @@
       "region": "お知らせ",
       "details": "詳細",
       "detailsOf": "詳細: {{title}}",
-      "stale": "ライブ更新は停止しています。最終更新は {{n}} 秒前です。"
+      "stale": "ライブ更新は停止しています。最終更新は {{n}} 秒前です。",
+      "more_one": "+{{count}} more"
     },
     "notifications": {
       "markAllRead": "すべて既読にする",
@@ -1758,7 +1759,8 @@
     "viewLogs": "ログを表示",
     "starting": "「{{name}}」を開始しています。",
     "savedWaiting_other": "{{name}} を起動しました。保存済みの変更 {{count}} 件がまだデプロイ待ちです。",
-    "deployNow": "デプロイ"
+    "deployNow": "デプロイ",
+    "savedWaiting_one": "{{name}} started, {{count}} saved change still waits for a deploy."
   },
   "resourceLabels": {
     "title": "ラベル",
@@ -2413,7 +2415,9 @@
   "scheduleRetention": {
     "all": "すべてのバックアップを保持",
     "last_other": "直近 {{count}} 件のバックアップを保持",
-    "older_other": "{{count}} 日より古いバックアップを削除"
+    "older_other": "{{count}} 日より古いバックアップを削除",
+    "last_one": "keeping the last {{count}} backups",
+    "older_one": "deleting backups older than {{count}} days"
   },
   "flagsUi": {
     "disable": "{{name}} を無効にする",

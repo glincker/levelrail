@@ -2,7 +2,7 @@ import i18next from 'i18next'
 import { describe, expect, it } from 'vitest'
 import en from '../locales/en/common.json'
 import { checkLanguage, languageDirs, LOCALES_DIR } from './localeCheck.mjs'
-import { SUPPORTED_LANGUAGES } from './supported'
+import { REGISTERED_LANGUAGES } from './supported'
 
 // A language folder that has not landed yet is simply absent here and falls back to en.
 const languages = languageDirs()
@@ -13,7 +13,7 @@ function only(problems: string[], re: RegExp): string[] {
 
 describe('locale folders', () => {
   it('are all registered as supported languages', () => {
-    expect(languages.filter((l) => !SUPPORTED_LANGUAGES.includes(l))).toEqual(
+    expect(languages.filter((l) => !REGISTERED_LANGUAGES.includes(l))).toEqual(
       [],
     )
   })
