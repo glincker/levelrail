@@ -1,29 +1,29 @@
 {
-  "cardTitle_one": "{{count}} установка по SSH",
-  "cardTitle_other": "{{count}} установок по SSH",
-  "cardTitle_few": "{{count}} установки по SSH",
-  "cardTitle_many": "{{count}} установок по SSH",
-  "cardDescription": "Серверы, настраиваемые по SSH, и неудачные установки.",
+  "cardDescription": "Servers being set up over SSH, and installs that failed.",
   "status": {
-    "connecting": "Подключение",
-    "detecting": "Проверка сервера",
-    "installing": "Установка",
-    "enrolling": "Ожидание подключения узла",
-    "failed": "Ошибка"
+    "connecting": "Connecting",
+    "detecting": "Checking the server",
+    "installing": "Installing",
+    "enrolling": "Waiting to join",
+    "failed": "Failed"
   },
-  "reason": "Причина: {{reason}}",
-  "log": "Журнал установки",
-  "tryAgain": "Повторить",
-  "dismiss": "Скрыть",
-  "remove": "Удалить",
-  "loadError": "Не удалось загрузить установки по SSH: {{message}}",
+  "reason": "Reason: {{reason}}",
+  "log": "Install log",
+  "tryAgain": "Try again",
+  "dismiss": "Dismiss",
+  "remove": "Remove",
+  "loadError": "Could not load SSH installs: {{message}}",
   "hostKey": {
-    "title": "Ключ хоста сервера изменился",
-    "body": "Сервер предложил ключ, отличный от сохранённого. Прежде чем принять его, проверьте новый отпечаток на сервере.",
-    "pinned": "Сохранённый",
-    "offered": "Предложенный",
-    "confirm": "Я проверил новый отпечаток",
-    "accept": "Принять новый ключ",
-    "stepUp": "Подтвердите личность, чтобы принять новый ключ хоста."
-  }
+    "title": "The server host key changed",
+    "body": "The server offered a different key than the one saved. Check the new fingerprint on the server before you accept it.",
+    "pinned": "Saved",
+    "offered": "Offered",
+    "confirm": "I verified the new fingerprint",
+    "accept": "Accept new key",
+    "stepUp": "Confirm your identity to accept the new host key."
+  },
+  "cardTitle_one": "{{count}} SSH install",
+  "cardTitle_few": "{{count}} SSH installs",
+  "cardTitle_many": "{{count}} SSH installs",
+  "cardTitle_other": "{{count}} SSH installs"
 }
