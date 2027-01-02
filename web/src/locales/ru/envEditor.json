@@ -1,256 +1,256 @@
 {
   "removeScoped": {
-    "title": "Удалить {{key}}?",
-    "previewBody": "{{key}} удаляется из переопределений предпросмотра. Новые предпросмотры получат унаследованное значение.",
-    "branchBody": "{{key}} удаляется для веток, подходящих под {{branch}}. Предпросмотры из них получат унаследованное значение. Секретное значение восстановить нельзя.",
-    "prBody": "{{key}} удаляется из предпросмотра PR #{{number}}, изменение вступит в силу при следующем деплое. Секретное значение восстановить нельзя.",
-    "confirm": "Удалить переменную"
+    "title": "Remove {{key}}?",
+    "previewBody": "{{key}} is removed from preview overrides. New previews use the inherited value.",
+    "branchBody": "{{key}} is removed for branches matching {{branch}}. Previews created from them use the inherited value. A secret value cannot be recovered.",
+    "prBody": "{{key}} is removed from the preview of PR #{{number}} and applies on the next deploy. A secret value cannot be recovered.",
+    "confirm": "Remove variable"
   },
-  "title": "Окружение",
-  "description": "Переменные, которые приложение читает при запуске. Чувствительные значения везде скрыты; чтобы показать значение, нужно подтвердить, что это вы, и это записывается в журнал аудита.",
-  "guide": "Руководство по секретам",
+  "title": "Environment",
+  "description": "Variables your app reads at start. Sensitive values stay masked everywhere; revealing one asks you to confirm it's you and is recorded in the audit log.",
+  "guide": "Secrets guide",
   "columns": {
-    "key": "Ключ",
-    "value": "Значение",
-    "type": "Тип",
-    "scope": "Область",
-    "actions": "Действия"
+    "key": "Key",
+    "value": "Value",
+    "type": "Type",
+    "scope": "Scope",
+    "actions": "Actions"
   },
   "types": {
-    "plain": "Обычная",
-    "secret": "Секрет",
+    "plain": "Plain",
+    "secret": "Secret",
     "vault": "Vault"
   },
   "scope": {
-    "own": "Собственное значение",
-    "inherited": "Из уровня: {{tier}}",
-    "overrides": "Переопределяет уровень: {{tier}}",
+    "own": "Own value",
+    "inherited": "From {{tier}}",
+    "overrides": "Overrides {{tier}}",
     "tiers": {
-      "organization": "организация",
-      "project": "проект",
-      "environment": "окружение"
+      "organization": "organization",
+      "project": "project",
+      "environment": "environment"
     }
   },
   "value": {
-    "masked": "Скрытое значение",
-    "secretStored": "Зашифровано, сохранено",
-    "secretNew": "Новое значение",
-    "empty": "Пусто",
-    "vaultPath": "Путь в Vault",
-    "vaultKey": "Поле",
-    "hidesIn": "Скроется через {{seconds}} с",
-    "replacePlaceholder": "Новое значение",
-    "valuePlaceholder": "Значение",
-    "retype": "Введите значение еще раз",
-    "retypeBlocked": "Перед проверкой введите значение еще раз или удалите переменную: {{keys}}."
+    "masked": "Hidden value",
+    "secretStored": "Encrypted, stored",
+    "secretNew": "New value",
+    "empty": "Empty",
+    "vaultPath": "Vault path",
+    "vaultKey": "Field",
+    "hidesIn": "Hides in {{seconds}}s",
+    "replacePlaceholder": "New value",
+    "valuePlaceholder": "Value",
+    "retype": "Type the value again",
+    "retypeBlocked": "Before review, type the value again or remove it: {{keys}}."
   },
   "sensitive": {
-    "badge": "Чувствительное",
-    "convertHint": "Похоже на учётные данные, хранящиеся открытым текстом"
+    "badge": "Sensitive",
+    "convertHint": "Looks like a credential stored as plain text"
   },
   "actions": {
-    "reveal": "Показать",
-    "hide": "Скрыть",
-    "copy": "Копировать",
-    "copied": "Скопировано в буфер обмена",
-    "replace": "Заменить",
-    "cancelReplace": "Оставить текущее",
-    "remove": "Удалить",
-    "undoRemove": "Отменить удаление",
-    "override": "Переопределить",
-    "rowMenu": "Действия для {{key}}",
-    "markSensitive": "Пометить как чувствительное",
-    "markPlain": "Показывать значение читателям",
-    "useAutomatic": "Использовать автоопределение",
-    "convert": "Преобразовать в секрет",
-    "rename": "Переименовать"
+    "reveal": "Reveal",
+    "hide": "Hide",
+    "copy": "Copy",
+    "copied": "Copied to clipboard",
+    "replace": "Replace",
+    "cancelReplace": "Keep current",
+    "remove": "Remove",
+    "undoRemove": "Undo remove",
+    "override": "Override",
+    "rowMenu": "Actions for {{key}}",
+    "markSensitive": "Mark as sensitive",
+    "markPlain": "Show value to readers",
+    "useAutomatic": "Use automatic detection",
+    "convert": "Convert to secret",
+    "rename": "Rename"
   },
   "drop": {
-    "hint": "Перетащите файл окружения на эту карточку, чтобы проверить его переменные перед сохранением.",
-    "release": "Отпустите, чтобы проверить переменные в этом файле.",
-    "tooLarge": "Этот файл слишком большой для импорта.",
-    "noVariables": "В этом файле не найдено переменных."
+    "hint": "Drag an env file onto this card to review its variables before saving.",
+    "release": "Release to review the variables in this file.",
+    "tooLarge": "That file is too large to import.",
+    "noVariables": "No variables found in that file."
   },
   "toolbar": {
-    "add": "Добавить переменную",
-    "bulk": "Редактировать как .env",
-    "table": "Редактировать как таблицу",
-    "import": "Импортировать файл .env",
-    "export": "Экспорт",
-    "exportMasked": "Экспорт со скрытыми значениями",
-    "exportFull": "Экспортировать все значения (.env)",
-    "exportFullJson": "Экспортировать все значения (JSON)",
-    "review": "Проверить изменения",
-    "discard": "Отменить",
-    "protection": "Защита"
+    "add": "Add variable",
+    "bulk": "Edit as .env",
+    "table": "Edit as table",
+    "import": "Import .env file",
+    "export": "Export",
+    "exportMasked": "Export with values masked",
+    "exportFull": "Export all values (.env)",
+    "exportFullJson": "Export all values (JSON)",
+    "review": "Review changes",
+    "discard": "Discard",
+    "protection": "Protection"
   },
   "add": {
-    "keyLabel": "Имя новой переменной",
-    "valueLabel": "Значение новой переменной",
-    "typeLabel": "Тип переменной",
-    "suggestSecret": "Это имя выглядит чувствительным. Сохраните его как секрет, чтобы значение хранилось в зашифрованном виде.",
-    "add": "Добавить",
-    "cancel": "Отмена",
-    "duplicate": "{{key}} уже существует",
-    "invalidKey": "Используйте буквы, цифры и подчёркивания, имя не должно начинаться с цифры",
-    "secretsOff": "Для секретов нужен мастер-ключ на панели управления"
+    "keyLabel": "New variable name",
+    "valueLabel": "New variable value",
+    "typeLabel": "Variable type",
+    "suggestSecret": "This name looks sensitive. Store it as a Secret so the value is encrypted at rest.",
+    "add": "Add",
+    "cancel": "Cancel",
+    "duplicate": "{{key}} already exists",
+    "invalidKey": "Use letters, digits and underscores, not starting with a digit",
+    "secretsOff": "Secrets need a master key on the control plane"
   },
   "bulk": {
-    "label": "Переменные в виде текста .env, по одному KEY=value на строку",
-    "hint": "Скрытые значения (••••••••) сохраняют то, что хранится. Удалите строку, чтобы убрать переменную. Переменные Vault редактируются в таблице.",
-    "apply": "Применить к таблице"
+    "label": "Variables as .env text, one KEY=value per line",
+    "hint": "Masked values (••••••••) keep what is stored. Delete a line to remove a variable. Vault variables are edited in the table.",
+    "apply": "Apply to table"
   },
   "review": {
-    "title": "Проверка изменений",
-    "description": "Ничего не сохраняется, пока вы не подтвердите. Чувствительные значения здесь никогда не показываются.",
-    "added": "Добавлено",
-    "changed": "Изменено",
-    "removed": "Удалено",
-    "hiddenValue": "значение скрыто",
-    "none": "Нет изменений для сохранения.",
-    "save": "Сохранить изменения",
-    "saving": "Сохранение...",
-    "back": "Назад к редактированию",
-    "rebuildNeeded": "Для этих ключей нужна пересборка, а не только перезапуск: {{keys}}",
+    "title": "Review changes",
+    "description": "Nothing is saved until you confirm. Sensitive values are never shown here.",
+    "added": "Added",
+    "changed": "Changed",
+    "removed": "Removed",
+    "hiddenValue": "value hidden",
+    "none": "No changes to save.",
+    "save": "Save changes",
+    "saving": "Saving...",
+    "back": "Back to editing",
+    "rebuildNeeded": "These keys need a rebuild, not only a restart: {{keys}}",
     "scan": {
-      "title": "Эти значения похожи на учётные данные",
-      "description": "Обычные переменные видны всем, кто может читать это приложение. Сохраните их как секреты, чтобы они оставались зашифрованными.",
+      "title": "These values look like credentials",
+      "description": "Plain variables are visible to anyone who can read this app. Store them as Secrets so they stay encrypted.",
       "finding": "{{key}}: {{rule}}",
-      "makeSecret": "Сохранить как секреты"
+      "makeSecret": "Store as secrets"
     }
   },
-  "saved": "Окружение сохранено.",
+  "saved": "Environment saved.",
   "redeploy": {
-    "title": "Нужен повторный деплой",
-    "description": "В работающем контейнере всё ещё старые значения. Перезапустите приложение, чтобы применить новые.",
-    "restart": "Перезапустить сейчас",
-    "restarting": "Перезапуск {{name}}."
+    "title": "Redeploy needed",
+    "description": "The running container still has the old values. Restart the app to apply them.",
+    "restart": "Restart now",
+    "restarting": "Restarting {{name}}."
   },
   "inherited": {
-    "title": "Унаследованные переменные",
-    "description": "Заданы на уровне организации, проекта или окружения. Переопределите переменную, чтобы дать этому приложению собственное значение."
+    "title": "Inherited variables",
+    "description": "Set on the organization, project or environment. Override one to give this app its own value."
   },
   "empty": {
-    "title": "Переменных пока нет",
-    "description": "Добавьте переменную или импортируйте файл .env. Значения, похожие на учётные данные, скрываются автоматически."
+    "title": "No variables yet",
+    "description": "Add a variable or import a .env file. Values that look like credentials are masked automatically."
   },
   "stepUp": {
-    "title": "Подтвердите, что это вы",
-    "descriptionReveal": "Показ {{key}} в приложении {{app}} записывается в журнал аудита. Повторно запрашивать подтверждение в течение {{minutes}} мин. не будем.",
-    "descriptionExport": "Экспорт всех значений {{app}} записывается в журнал аудита.",
-    "descriptionManage": "Чтобы сделать значения видимыми или показать секреты в {{app}}, нужно новое подтверждение.",
-    "password": "Пароль",
-    "code": "Код из приложения-аутентификатора",
-    "codeHint": "В вашей учётной записи включена двухфакторная аутентификация, поэтому введите также 6-значный код.",
-    "confirm": "Подтвердить",
-    "confirming": "Проверка...",
-    "passkey": "Использовать passkey",
-    "or": "или",
-    "invalid": "Неверный пароль или код.",
-    "locked": "Слишком много попыток. Подождите несколько минут и повторите.",
-    "noMethods": "У этой учётной записи нет пароля или passkey для подтверждения. Сначала задайте пароль в настройках учётной записи."
+    "title": "Confirm it's you",
+    "descriptionReveal": "Revealing {{key}} on {{app}} is recorded in the audit log. You won't be asked again for {{minutes}} minutes.",
+    "descriptionExport": "Exporting every value of {{app}} is recorded in the audit log.",
+    "descriptionManage": "Making values visible or revealing secrets on {{app}} needs a fresh confirmation.",
+    "password": "Password",
+    "code": "Authenticator code",
+    "codeHint": "Your account uses two-factor authentication, so enter the 6 digit code too.",
+    "confirm": "Confirm",
+    "confirming": "Checking...",
+    "passkey": "Use a passkey",
+    "or": "or",
+    "invalid": "That password or code is not correct.",
+    "locked": "Too many attempts. Wait a few minutes and try again.",
+    "noMethods": "This account has no password or passkey to confirm with. Set a password in your account settings first."
   },
   "policy": {
-    "disabledTitle": "Значения секретов на этом сервере только для записи",
-    "disabledBody": "Сервер запущен с APP_SECRET_REVEAL=disabled, поэтому никто не может прочитать сохранённое значение. Администратор может задать step_up, чтобы разрешить показ после подтверждения.",
-    "allowTitle": "Показ без подтверждения включён",
-    "allowBody": "APP_SECRET_REVEAL=allow позволяет любому с правом read:sensitive видеть значения без пароля. Вне одиночной админской лаборатории используйте step_up.",
-    "writeOnlyTitle": "Секреты этого приложения только для записи",
-    "writeOnlyBody": "Владелец приложения заблокировал показ и полный экспорт. Значения по-прежнему можно заменять.",
-    "writeOnlyToggle": "Секреты этого приложения только для записи",
-    "writeOnlyToggleHint": "Блокирует любой показ и полный экспорт значений этого приложения. Чтобы выключить, нужно подтвердить, что это вы.",
-    "invalidTitle": "Политика показа не распознана",
-    "invalidBody": "У APP_SECRET_REVEAL неизвестное значение, поэтому показ остаётся выключенным, пока это не исправят."
+    "disabledTitle": "Secret values are write-only on this server",
+    "disabledBody": "The server runs with APP_SECRET_REVEAL=disabled, so no one can read a stored value back. An administrator can set it to step_up to allow confirmed reveals.",
+    "allowTitle": "Reveal without confirmation is on",
+    "allowBody": "APP_SECRET_REVEAL=allow lets anyone with read:sensitive see values without a password. Use step_up outside a single admin lab.",
+    "writeOnlyTitle": "Secrets are write-only for this app",
+    "writeOnlyBody": "The app owner locked reveals and full exports. You can still replace values.",
+    "writeOnlyToggle": "Secrets are write-only for this app",
+    "writeOnlyToggleHint": "Blocks every reveal and full export of this app's values. Turning it off asks you to confirm it's you.",
+    "invalidTitle": "Reveal policy is not recognized",
+    "invalidBody": "APP_SECRET_REVEAL has an unknown value, so reveals stay off until it is fixed."
   },
   "convert": {
-    "title": "Преобразовать {{key}} в секрет?",
-    "description": "Значение переносится в зашифрованное хранилище на сервере и удаляется из обычных переменных. Через ваш браузер оно не проходит.",
-    "consequence": "Работающее приложение сохраняет старую переменную, пока вы не перезапустите или не развернёте его заново.",
-    "confirm": "Преобразовать",
-    "pending": "Преобразование...",
-    "done": "{{key}} теперь секрет."
+    "title": "Convert {{key}} to a secret?",
+    "description": "The value moves into encrypted storage on the server and is removed from plain variables. It never passes through your browser.",
+    "consequence": "The running app keeps the old variable until you restart or redeploy.",
+    "confirm": "Convert",
+    "pending": "Converting...",
+    "done": "{{key}} is now a secret."
   },
   "rename": {
-    "title": "Переименовать {{key}}",
-    "description": "Значение не меняется и переносится на сервере. Оно никогда не показывается.",
-    "label": "Новое имя",
-    "consequence": "Работающее приложение сохраняет старое имя, пока вы не перезапустите или не развернёте его заново. Обновите код, который его читает.",
-    "cancel": "Отмена",
-    "confirm": "Переименовать",
-    "pending": "Переименование...",
-    "done": "{{from}} теперь {{to}}.",
-    "locked": "Этот секрет заблокирован. Всё равно переименовать? Он сохранит значение и останется заблокированным.",
-    "confirmLocked": "Переименовать заблокированный секрет"
+    "title": "Rename {{key}}",
+    "description": "The value stays as it is and is moved on the server. It is never shown.",
+    "label": "New name",
+    "consequence": "The running app keeps the old name until you restart or redeploy. Update the code that reads it.",
+    "cancel": "Cancel",
+    "confirm": "Rename",
+    "pending": "Renaming...",
+    "done": "{{from}} is now {{to}}.",
+    "locked": "This secret is locked. Rename it anyway? It keeps its value and stays locked.",
+    "confirmLocked": "Rename locked secret"
   },
   "errors": {
-    "revealDisabled": "Показ значений отключён на этом сервере.",
-    "writeOnly": "Секреты этого приложения только для записи.",
-    "importFailed": "Не удалось прочитать этот файл."
+    "revealDisabled": "Reveal is turned off on this server.",
+    "writeOnly": "This app's secrets are write-only.",
+    "importFailed": "Could not read that file."
   },
   "advanced": {
-    "title": "Превью, ветки и сравнение окружений",
-    "description": "Значения только для превью-деплоев и сборок по веткам, а также сравнение с другими окружениями.",
-    "counts": "Переопределения предпросмотра: {{preview}}. Переопределения веток: {{branch}}.",
-    "show": "Показать переопределения",
-    "hide": "Скрыть переопределения"
+    "title": "Preview, branch and environment comparison",
+    "description": "Values used only by preview deployments and per-branch builds, plus a comparison with other environments.",
+    "counts": "Preview overrides: {{preview}}. Branch overrides: {{branch}}.",
+    "show": "Show overrides",
+    "hide": "Hide overrides"
   },
   "runLocally": {
-    "title": "Запустить локально",
-    "description": "Запускает команду на вашем компьютере с переменными этого приложения. Замените npm run dev своей командой.",
-    "withDatabases": "Запускает команду на вашем компьютере с переменными этого приложения и до её завершения открывает локальный порт к каждой связанной базе данных. Замените npm run dev своей командой.",
-    "secrets": "Секретные значения не передаются. Включите их один раз командой levelrail-cli env run --enable-secrets, затем добавьте --include-secrets. Потребуется ввести пароль, на диск ничего не записывается."
+    "title": "Run locally",
+    "description": "Runs a command on your computer with this app's variables. Replace npm run dev with your own command.",
+    "withDatabases": "Runs a command on your computer with this app's variables and opens a local port to each linked database until it ends. Replace npm run dev with your own command.",
+    "secrets": "Secret values are left out. Turn them on once with levelrail-cli env run --enable-secrets, then add --include-secrets. You are asked for your password and nothing is written to disk."
   },
   "bound": {
-    "title": "Подключённые ресурсы",
-    "description": "Переменные, добавляемые при запуске контейнера из связей с базами данных и привязок бакетов. Здесь только для чтения; меняйте их в базе данных или бакете.",
-    "key": "Ключ",
-    "source": "Источник",
-    "value": "Значение",
-    "database": "База данных {{name}} ({{field}})",
-    "bucket": "Бакет {{name}}",
-    "masked": "Скрыто",
-    "loadFailed": "Не удалось загрузить подключённые ресурсы.",
-    "retry": "Повторить"
+    "title": "Connected resources",
+    "description": "Variables injected at container start from database links and bucket bindings. Read only here; change them on the database or bucket.",
+    "key": "Key",
+    "source": "Source",
+    "value": "Value",
+    "database": "Database {{name}} ({{field}})",
+    "bucket": "Bucket {{name}}",
+    "masked": "Masked",
+    "loadFailed": "Could not load connected resources.",
+    "retry": "Retry"
   },
   "health": {
-    "title": "Состояние переменных",
-    "description": "Проблемы в переменных этого приложения и список добавленных, изменённых и удалённых переменных. Значения никогда не записываются.",
-    "recheck": "Проверить снова",
-    "loading": "Проверка переменных...",
-    "clean": "Проблем не найдено.",
-    "loadFailed": "Не удалось проверить переменные. Проверьте снова, чтобы повторить.",
-    "fixed": "Исправлено: {{key}}",
-    "historyTitle": "Последние изменения",
-    "historyEmpty": "Изменений пока не записано. Правки с этого момента появятся здесь.",
-    "byActor": "автор: {{actor}}",
+    "title": "Variable health",
+    "description": "Problems found in this app's variables, and which variables were added, changed or removed. Values are never recorded.",
+    "recheck": "Re-check",
+    "loading": "Checking variables...",
+    "clean": "No problems found.",
+    "loadFailed": "Could not check the variables. Re-check to try again.",
+    "fixed": "Fixed {{key}}",
+    "historyTitle": "Recent changes",
+    "historyEmpty": "No changes recorded yet. Edits from now on appear here.",
+    "byActor": "by {{actor}}",
     "kinds": {
-      "empty_value": "Пустое значение. Удалите переменную или задайте значение.",
-      "shadowed": "Приоритет у секрета или привязки к базе данных с тем же именем, поэтому это обычное значение никогда не используется.",
-      "case_duplicate": "Имена, различающиеся только регистром: {{detail}}. Большинство программ считает их разными переменными.",
-      "missing_secret": "У обязательного секрета пока нет значения. Задайте его в разделе секретов.",
-      "dangling_database": "Привязана к базе данных {{detail}}, которой больше нет."
+      "empty_value": "Empty value. Remove it or give it a value.",
+      "shadowed": "A secret or database binding with the same name wins, so this plain value is never used.",
+      "case_duplicate": "Names that differ only by case: {{detail}}. Most programs treat these as different variables.",
+      "missing_secret": "A required secret has no value yet. Set it in the secrets section.",
+      "dangling_database": "Bound to database {{detail}}, which no longer exists."
     },
     "fixes": {
-      "remove_key": "Удалить переменную",
-      "remove_database_ref": "Удалить привязку",
-      "set_secret": "Задайте значение выше",
-      "rename": "Переименуйте одну из них"
+      "remove_key": "Remove variable",
+      "remove_database_ref": "Remove binding",
+      "set_secret": "Set a value above",
+      "rename": "Rename one of them"
     },
     "actions": {
-      "added": "Добавлено",
-      "changed": "Изменено",
-      "removed": "Удалено"
+      "added": "Added",
+      "changed": "Changed",
+      "removed": "Removed"
     }
   },
   "buildTime": {
-    "badge": "Время сборки",
-    "tooltip": "Вшито в сборку. Для изменения нужна пересборка.",
-    "noticeTitle": "Нужна пересборка",
-    "noticeDescription": "{{keys}} вшито в сборку. Пересоберите приложение, чтобы применить изменение.",
-    "rebuild": "Пересобрать сейчас",
-    "started": "Пересборка «{{name}}» из исходников.",
-    "view": "Открыть сборку",
-    "noGitSource": "Git-источник не подключён. Запустите {{cliName}} deploy из папки проекта, чтобы применить изменение, или пересоберите образ там, где он собирается, потому что значение вшито в образ."
+    "badge": "Build time",
+    "tooltip": "Baked into the build. Changing it needs a rebuild.",
+    "noticeTitle": "Rebuild needed",
+    "noticeDescription": "{{keys}} is baked into the build. Rebuild the app to apply the change.",
+    "rebuild": "Rebuild now",
+    "started": "Rebuilding \"{{name}}\" from source.",
+    "view": "View build",
+    "noGitSource": "No git source is connected. Run {{cliName}} deploy from your project folder to apply this change, or rebuild the image where it is built, because the value is baked into the image."
   },
   "conflict": {
     "title": "The environment changed while you were editing",
@@ -265,189 +265,189 @@
     "restartNeeded": "Restart needed for the running app to pick this up."
   },
   "revisions": {
-    "title": "Предыдущие версии",
-    "version": "Версия {{rev}}",
-    "count_one": "{{count}} переменная",
-    "count_few": "{{count}} переменные",
-    "count_many": "{{count}} переменных",
-    "count_other": "{{count}} переменной",
-    "restore": "Восстановить",
-    "restoreVersion": "Восстановить версию {{rev}}",
-    "restoring": "Восстановление...",
-    "restored": "Версия {{rev}} восстановлена",
-    "confirmTitle": "Восстановить версию {{rev}}?",
-    "confirmBody": "Открытые переменные заменяются этим сохранённым набором, и приложение начинает использовать их. История сохраняется.",
-    "comparing": "Сравнение...",
-    "same": "Те же переменные, что и в последней версии.",
-    "hidden": "Изменённые значения скрыты, пока вы не подтвердите, что это вы.",
-    "showChanged": "Показать изменённые имена",
-    "unreadable": "Не удалось прочитать сохранённые значения, поэтому изменённые имена не показаны.",
-    "stepUp": "Подтвердите, что это вы, чтобы сравнить сохранённые значения {{app}}.",
+    "title": "Earlier versions",
+    "version": "Version {{rev}}",
+    "restore": "Restore",
+    "restoreVersion": "Restore version {{rev}}",
+    "restoring": "Restoring...",
+    "restored": "Restored version {{rev}}",
+    "confirmTitle": "Restore version {{rev}}?",
+    "confirmBody": "The plain variables are replaced with this saved set and the app picks them up. History is kept.",
+    "comparing": "Comparing...",
+    "same": "Same variables as the latest version.",
+    "hidden": "Changed values are hidden until you confirm it is you.",
+    "showChanged": "Show changed names",
+    "unreadable": "Saved values could not be read, so changed names are not listed.",
+    "stepUp": "Confirm it is you to compare saved values of {{app}}.",
     "diff": {
-      "added": "Добавлено",
-      "removed": "Удалено",
-      "changed": "Изменено"
-    }
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Changed"
+    },
+    "count_one": "{{count}} variable",
+    "count_few": "{{count}} variables",
+    "count_many": "{{count}} variables",
+    "count_other": "{{count}} variables"
   },
   "previewExclude": {
-    "label": "Не включать в превью",
-    "exclude": "Исключить",
-    "excluded": "{{key}} не попадает в новые превью",
-    "included": "{{key}} копируется в новые превью",
-    "hint": "Действует для превью, созданных начиная с этого момента. Удалите имя, чтобы снова копировать его.",
-    "current": "Сейчас исключены:",
-    "none": "Все переменные копируются в новые превью."
+    "label": "Keep out of previews",
+    "exclude": "Keep out",
+    "excluded": "{{key}} stays out of new previews",
+    "included": "{{key}} is copied to new previews",
+    "hint": "Applies to previews created from now on. Remove a name to copy it again.",
+    "current": "Kept out now:",
+    "none": "Every variable is copied to new previews."
   },
   "quickAdd": {
-    "label": "Быстро добавить",
-    "chip": "Добавить ключ {{key}}"
+    "label": "Quick add",
+    "chip": "Add key {{key}}"
   },
   "filter": {
-    "label": "Фильтр по имени",
-    "none": "Нет имён переменных, содержащих «{{query}}»."
+    "label": "Filter by name",
+    "none": "No variable name contains \"{{query}}\"."
   },
   "note": {
-    "add": "Добавить заметку",
-    "edit": "Изменить заметку",
-    "title": "Заметка о {{key}}",
-    "label": "Заметка",
-    "placeholder": "Что это и где взять значение",
-    "hint": "Заметку видят все, у кого есть доступ к приложению. Не указывайте здесь само значение. Очистите текст, чтобы удалить заметку.",
-    "save": "Сохранить заметку",
-    "saving": "Сохранение...",
-    "cancel": "Отмена"
+    "add": "Add note",
+    "edit": "Edit note",
+    "title": "Note on {{key}}",
+    "label": "Note",
+    "placeholder": "What it is and where to get it",
+    "hint": "Everyone who can see this app can read the note. Do not put the value here. Clear the text to remove the note.",
+    "save": "Save note",
+    "saving": "Saving...",
+    "cancel": "Cancel"
   },
   "requireRef": {
-    "title": "В этой среде нужны ссылки на секреты",
-    "make": "Сделать секретом",
-    "makeFor": "Сделать {{key}} секретом"
+    "title": "This environment requires secret references",
+    "make": "Make secret",
+    "makeFor": "Make {{key}} a secret"
   },
   "codeScan": {
-    "title": "Переменные, которые читает ваш код",
-    "description": "Сравните репозиторий с тем, что есть у этого приложения.",
-    "scan": "Сканировать код",
-    "scanning": "Сканирование...",
-    "clean": "Код и приложение совпадают.",
-    "truncated": "Репозиторий слишком велик для полного сканирования, неиспользуемые переменные не показаны.",
-    "missing": "не задана",
-    "unused": "не используется",
-    "value": "Значение для {{key}}",
-    "add": "Добавить",
-    "remove": "Удалить"
+    "title": "Variables your code reads",
+    "description": "Compare the repository with what this app has.",
+    "scan": "Scan the code",
+    "scanning": "Scanning...",
+    "clean": "The code and the app agree.",
+    "truncated": "The repository is too large to scan fully, unused variables are not listed.",
+    "missing": "not set",
+    "unused": "not used",
+    "value": "Value for {{key}}",
+    "add": "Add",
+    "remove": "Remove"
   },
   "appRefs": {
-    "title": "Сослаться на другое приложение",
-    "name": "Имя переменной",
-    "target": "Выберите адрес приложения",
-    "add": "Добавить"
+    "title": "Point at another app",
+    "name": "Variable name",
+    "target": "Pick an app address",
+    "add": "Add"
   },
   "cli": {
-    "title": "Команды CLI для переменных",
-    "export": "Экспорт в файл",
-    "import": "Импорт файла",
-    "edit": "Редактировать в своём редакторе",
-    "history": "История изменений"
+    "title": "CLI commands for variables",
+    "export": "Export to a file",
+    "import": "Import a file",
+    "edit": "Edit in your editor",
+    "history": "See change history"
   },
   "check": {
-    "quotes": "Кавычки входят в значение.",
-    "whitespace": "Пробелы и переводы строк в начале или конце входят в значение.",
-    "localhost": "Внутри контейнера это само приложение. Укажите адрес другого сервиса или подключите управляемую базу данных.",
-    "port": "Приложение настроено на порт {{port}}, этот PORT не совпадает.",
-    "placeholder": "Похоже на незаполненный шаблон.",
-    "clean": "Очистить",
-    "url_unencoded": "Пароль в этом URL нужно закодировать процентами.",
-    "encode": "Закодировать URL"
+    "quotes": "Quotes are part of the value.",
+    "whitespace": "Leading or trailing spaces or newlines are part of the value.",
+    "localhost": "Inside the container this is the app itself. Use the other service's address, or link a managed database.",
+    "port": "The app is configured for port {{port}}, so this PORT does not match.",
+    "placeholder": "This looks like a placeholder that was not filled in.",
+    "clean": "Clean up",
+    "url_unencoded": "The password in this URL needs percent-encoding.",
+    "encode": "Encode URL"
   },
   "delivery": {
-    "label": "Передавать как",
-    "env": "Переменная окружения",
-    "file": "Файл",
-    "path": "Путь к файлу:",
-    "variable": "{{variable}} содержит этот путь, если вы не задали эту переменную сами.",
-    "nextDeployFile": "Со следующего деплоя или перезапуска {{key}} больше не будет в окружении. Приложение должно читать файл.",
-    "nextDeployEnv": "Со следующего деплоя или перезапуска {{key}} снова будет переменной окружения.",
-    "requirements": "Деплой завершится ошибкой, если на сервере нет доступного для записи tmpfs для секретных файлов, приложение работает на удалённом сервере или Docker запущен без root или с пространствами имён пользователей. Причина указана в ошибке деплоя.",
-    "docs": "О секретах в виде файлов"
+    "label": "Deliver as",
+    "env": "Environment variable",
+    "file": "File",
+    "path": "File path:",
+    "variable": "{{variable}} holds this path, unless you set it yourself.",
+    "nextDeployFile": "From the next deploy or restart, {{key}} is no longer in the environment. The app must read the file.",
+    "nextDeployEnv": "From the next deploy or restart, {{key}} is an environment variable again.",
+    "requirements": "The deploy fails if the server has no writable tmpfs for secret files, the app runs on a remote server, or Docker is rootless or uses user namespaces. The deploy error names the cause.",
+    "docs": "About secrets delivered as files"
   },
   "warning": {
-    "title": "Сохранено с предупреждениями",
-    "loopback_host": "Адрес loopback. {{message}}",
-    "placeholder": "Похоже на шаблон. Он сохраняется как есть.",
-    "quoted": "Значение в кавычках. Они сохраняются как часть значения.",
-    "url_unencoded": "Пароль в этом URL нужно закодировать процентами."
+    "title": "Saved with warnings",
+    "loopback_host": "Loopback address. {{message}}",
+    "placeholder": "This looks like a placeholder. It is stored as is.",
+    "quoted": "Wrapped in quotes. They are stored as part of the value.",
+    "url_unencoded": "The password in this URL needs percent-encoding."
   },
   "lock": {
-    "badge": "Заблокирован",
-    "lock": "Заблокировать",
-    "unlock": "Разблокировать",
-    "confirmTitle": "Разблокировать {{key}}?",
-    "confirmDescription": "После этого его можно заменить или удалить без дополнительного подтверждения.",
-    "confirm": "Разблокировать секрет",
-    "pending": "Разблокировка..."
+    "badge": "Locked",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "confirmTitle": "Unlock {{key}}?",
+    "confirmDescription": "It can then be replaced or deleted without an extra confirmation.",
+    "confirm": "Unlock secret",
+    "pending": "Unlocking..."
   },
   "vaultRef": {
-    "open": "Из Vault",
-    "saveFirst": "Сначала сохраните или отмените изменения",
-    "title": "Переменная из Vault",
-    "description": "Значение читается из Vault при запуске приложения. Здесь сохраняются только путь и поле.",
-    "name": "Имя переменной",
-    "checking": "Проверка подключения к Vault...",
-    "notConnected": "Vault не подключен.",
-    "connect": "Подключить Vault",
-    "saving": "Добавление...",
-    "done": "{{key}} теперь читается из Vault.",
-    "removeTitle": "Удалить ссылку на Vault для {{key}}?",
-    "removeDescription": "После перезапуска или повторного развертывания приложение перестанет получать эту переменную. В Vault ничего не меняется.",
-    "removeConfirm": "Удалить ссылку",
-    "removing": "Удаление..."
+    "open": "From Vault",
+    "saveFirst": "Save or discard your changes first",
+    "title": "Variable from Vault",
+    "description": "The value is read from Vault when the app starts. Only the path and field are stored here.",
+    "name": "Variable name",
+    "checking": "Checking the Vault connection...",
+    "notConnected": "Vault is not connected.",
+    "connect": "Connect Vault",
+    "saving": "Adding...",
+    "done": "{{key}} now reads from Vault.",
+    "removeTitle": "Remove the Vault reference for {{key}}?",
+    "removeDescription": "The app no longer gets this variable after a restart or redeploy. Nothing changes in Vault.",
+    "removeConfirm": "Remove reference",
+    "removing": "Removing..."
   },
   "overrideForm": {
-    "envVar": "Переменная окружения",
-    "value": "Значение",
-    "save": "Сохранить",
-    "saving": "Сохранение...",
-    "keyRequired": "Укажите ключ",
-    "valueRequired": "Укажите значение"
+    "envVar": "Env var",
+    "value": "Value",
+    "save": "Save",
+    "saving": "Saving...",
+    "keyRequired": "Key is required",
+    "valueRequired": "Value is required"
   },
   "branchOverrides": {
-    "title": "Переопределения переменных для веток",
-    "description": "Заменяет значение переменной только когда предпросмотр создается из ветки, подходящей под шаблон ниже (точное имя или shell-шаблон вроде <code>release/*</code>). Имеет приоритет над переменными приложения и общими переопределениями предпросмотра. Работающее развертывание не меняется, а остальные ветки наследуют значения как обычно.",
-    "hidden": "скрыто",
-    "removeAria": "Удалить {{key}} для {{branch}}",
-    "pattern": "Ветка или шаблон",
-    "patternRequired": "Укажите шаблон ветки",
-    "valuePlaceholder": "значение для ветки",
-    "secret": "Хранить в зашифрованном виде (секрет); после сохранения не показывается",
-    "saved": "Переопределение для ветки сохранено."
+    "title": "Branch env overrides",
+    "description": "Replaces one env var's value only when a preview is created from a branch matching a pattern below (an exact branch name, or a shell glob like <code>release/*</code>), winning over both this app's own env and any unscoped preview env override. Never touches this app's own running deploy, and a non-matching branch inherits normally.",
+    "hidden": "hidden",
+    "removeAria": "Remove {{key}} for {{branch}}",
+    "pattern": "Branch or pattern",
+    "patternRequired": "Branch pattern is required",
+    "valuePlaceholder": "branch-specific value",
+    "secret": "Store encrypted (secret); never shown again once saved",
+    "saved": "Branch env override saved."
   },
   "previewOverrides": {
-    "title": "Переопределения переменных предпросмотра",
-    "description": "Заменяет значение переменной только при создании окружения предпросмотра для pull request и не затрагивает работающее развертывание. Остальные переменные наследуются как обычно.",
-    "removeAria": "Удалить {{key}}",
-    "value": "Значение только для предпросмотра",
-    "saved": "Переопределение предпросмотра сохранено."
+    "title": "Preview env overrides",
+    "description": "Replaces one env var's value only when a preview environment is created for a pull request, never touching this app's own running deploy. Every other env var still inherits normally.",
+    "removeAria": "Remove {{key}}",
+    "value": "Preview-only value",
+    "saved": "Preview env override saved."
   },
   "sharedChanged": {
-    "message": "Эти переменные изменились после открытия. Обновите их и сохраните снова.",
-    "reload": "Обновить"
+    "message": "These variables changed since you opened them. Reload, then save again.",
+    "reload": "Reload"
   },
   "form": {
-    "variableName": "Имя переменной",
-    "variableValue": "Значение переменной",
-    "valuePlaceholder": "значение",
-    "removeVariable": "Удалить переменную",
-    "inherited": "Унаследовано с общего уровня и не входит в собственные переменные приложения",
-    "addVariable": "Добавить переменную",
-    "sharedAria": "Сослаться на общую переменную",
-    "sharedPlaceholder": "Сослаться на общую переменную...",
-    "sharedSecret": ", секрет",
-    "save": "Сохранить переменные"
+    "variableName": "Variable name",
+    "variableValue": "Variable value",
+    "valuePlaceholder": "value",
+    "removeVariable": "Remove variable",
+    "inherited": "Inherited from a shared tier, not part of this app's own variables",
+    "addVariable": "Add variable",
+    "sharedAria": "Reference a shared variable",
+    "sharedPlaceholder": "Reference shared variable...",
+    "sharedSecret": ", secret",
+    "save": "Save variables"
   },
   "shared": {
-    "title": "Общие переменные окружения",
-    "empty": "Общие переменные окружения не заданы.",
-    "organization": "Наследуются всеми проектами этой организации и, следовательно, всеми их приложениями. Проект или приложение с тем же ключом переопределяет заданное здесь значение.",
-    "project": "Наследуются всеми приложениями проекта и переопределяют общие переменные организации. Окружение или приложение с тем же ключом переопределяет заданное здесь значение.",
-    "environment": "Наследуются всеми приложениями с этим окружением и переопределяют общие переменные проекта. Приложение с тем же ключом переопределяет заданное здесь значение."
+    "title": "Shared env vars",
+    "empty": "No shared env vars set.",
+    "organization": "Inherited by every project filed under this organization, and by extension every app in those projects. A project or app declaring the same key overrides the value set here.",
+    "project": "Inherited by every app filed under this project, overriding the owning organization's own shared env vars. An environment or app declaring the same key overrides the value set here.",
+    "environment": "Inherited by every app tagged with this environment, overriding the owning project's own shared env vars. An app declaring the same key overrides the value set here."
   }
 }
