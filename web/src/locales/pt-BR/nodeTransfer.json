@@ -1,13 +1,13 @@
 {
-  "title": "Transferência mensal",
-  "used": "{{used}} GB usados neste período",
-  "forecast": "Previsão de {{forecast}} GB até {{date}}",
-  "allowance": "Franquia (GB)",
-  "billingDay": "Dia de cobrança",
-  "countBoth": "Contar também a entrada",
-  "save": "Salvar",
-  "saved": "Franquia salva",
-  "allowanceRule": "Digite um número inteiro de 0 a 1000000. 0 remove a franquia.",
-  "billingDayRule": "Digite um dia inteiro de 1 a 28.",
-  "failed": "Não foi possível salvar a franquia"
+  "title": "Monthly transfer",
+  "used": "{{used}} GB used this period",
+  "forecast": "Forecast {{forecast}} GB by {{date}}",
+  "allowance": "Allowance (GB)",
+  "billingDay": "Billing day",
+  "countBoth": "Count incoming too",
+  "save": "Save",
+  "saved": "Saved the allowance",
+  "allowanceRule": "Enter a whole number from 0 to 1000000. 0 removes the allowance.",
+  "billingDayRule": "Enter a whole day from 1 to 28.",
+  "failed": "Could not save the allowance"
 }
