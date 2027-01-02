@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	charm.land/bubbletea/v2 v2.4.2
 	charm.land/lipgloss/v2 v2.1.2
-	filippo.io/age v1.3.2
+	filippo.io/age v1.4.0
 	github.com/Microsoft/go-winio v0.6.4
 	github.com/SherClockHolmes/webpush-go v1.4.0
 	github.com/alibabacloud-go/darabonba-openapi/v2 v2.2.8
