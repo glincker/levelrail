@@ -1,165 +1,165 @@
 {
   "breadcrumb": {
-    "settings": "Einstellungen",
-    "platform": "Plattform",
-    "label": "Brotkrümelnavigation"
+    "settings": "Settings",
+    "platform": "Platform",
+    "label": "Breadcrumb"
   },
   "overview": {
-    "title": "Plattform",
-    "description": "Wo dieser Server erreichbar ist und wie er Zertifikate erhält. Jede Kachel öffnet ihre eigene Seite.",
-    "tilesLabel": "Plattformstatus",
-    "open": "Öffnen",
-    "loading": "Wird geprüft",
+    "title": "Platform",
+    "description": "Where this server is reachable and how it gets certificates. Each tile opens its own page.",
+    "tilesLabel": "Platform status",
+    "open": "Open",
+    "loading": "Checking",
     "https": {
       "title": "HTTPS",
-      "off": "HTTPS nicht aktiviert",
-      "offLine": "Das Dashboard und Ihre Apps werden ohne vertrauenswürdiges Zertifikat ausgeliefert.",
-      "on": "HTTPS aktiviert",
-      "onLine": "{{domain}} wird über HTTPS ausgeliefert.",
-      "enable": "HTTPS aktivieren"
+      "off": "HTTPS not enabled",
+      "offLine": "The dashboard and your apps are served without a trusted certificate.",
+      "on": "HTTPS enabled",
+      "onLine": "Serving {{domain}} over HTTPS.",
+      "enable": "Enable HTTPS"
     },
     "ingress": {
       "title": "Ingress",
-      "healthy": "Ingress in Ordnung",
-      "healthyLine": "Die Ports 80 und 443 antworten auf {{host}}.",
-      "healthyNoHost": "Die Ports 80 und 443 antworten.",
-      "attention": "Ingress erfordert Aufmerksamkeit",
-      "attentionLine": "Öffnen Sie die Seite, um zu sehen, welcher Port oder welche Adresse das Problem ist."
+      "healthy": "Ingress healthy",
+      "healthyLine": "Ports 80 and 443 answer on {{host}}.",
+      "healthyNoHost": "Ports 80 and 443 answer.",
+      "attention": "Ingress needs attention",
+      "attentionLine": "Open the page to see which port or address is the problem."
     },
     "addresses": {
-      "title": "Adressen",
-      "set": "Dashboard-Adresse gesetzt",
+      "title": "Addresses",
+      "set": "Dashboard address set",
       "setLine": "{{url}}",
-      "unset": "Keine Dashboard-Adresse",
-      "unsetLine": "Legen Sie die öffentliche Adresse fest, über die Personen dieses Dashboard erreichen."
+      "unset": "No dashboard address",
+      "unsetLine": "Set the public address people use to reach this dashboard."
     },
     "dns": {
-      "title": "DNS-Anbieter",
-      "connected": "DNS: {{providers}} verbunden",
-      "connectedLine": "Records und DNS-01-Zertifikate können für Sie übernommen werden.",
-      "none": "Kein DNS-Anbieter verbunden",
-      "noneLine": "Verbinden Sie einen, um Wildcard-Zertifikate auszustellen und Records anzulegen."
+      "title": "DNS providers",
+      "connected": "DNS: {{providers}} connected",
+      "connectedLine": "Records and DNS-01 certificates can be handled for you.",
+      "none": "No DNS provider connected",
+      "noneLine": "Connect one to issue wildcard certificates and create records."
     },
     "search": {
-      "label": "Einstellungen durchsuchen",
-      "placeholder": "Plattformeinstellungen durchsuchen",
-      "hint": "Drücken Sie /, um zu suchen",
-      "results": "Ergebnisse der Plattformeinstellungen",
-      "empty": "Keine Plattformeinstellung passt zu \"{{query}}\".",
-      "count_one": "{{count}} Einstellung",
-      "count_other": "{{count}} Einstellungen",
-      "go": "{{title}} auf der Seite {{page}} öffnen"
+      "label": "Search settings",
+      "placeholder": "Search platform settings",
+      "hint": "Press / to search",
+      "results": "Platform settings results",
+      "empty": "No platform setting matches \"{{query}}\".",
+      "go": "Open {{title}} on the {{page}} page",
+      "count_one": "{{count}} setting",
+      "count_other": "{{count}} settings"
     }
   },
   "pages": {
     "https": {
       "title": "HTTPS",
-      "description": "Aktivieren Sie ein vertrauenswürdiges Zertifikat für das Dashboard und sehen Sie, wie es um das Zertifikat jeder Domain steht."
+      "description": "Turn on a trusted certificate for the dashboard and see how every domain's certificate is doing."
     },
     "ingress": {
       "title": "Ingress",
-      "description": "Wie Traffic diesen Server erreicht: der Proxy, seine Ports und eine Anleitung für den Betrieb hinter Ihrem eigenen Reverse-Proxy."
+      "description": "How traffic reaches this server: the proxy, its ports, and a guide for running behind your own reverse proxy."
     },
     "addresses": {
-      "title": "Adressen",
-      "description": "Die Dashboard-Adresse, die Basisdomain für Apps, automatische Fallback-Hostnamen und DNS-Automatisierung."
+      "title": "Addresses",
+      "description": "The dashboard address, the base domain for apps, automatic fallback hostnames and DNS automation."
     },
     "dnsProviders": {
-      "title": "DNS-Anbieter",
-      "description": "Verbinden Sie einen DNS-Anbieter, damit Zertifikate und Records für Sie übernommen werden."
+      "title": "DNS providers",
+      "description": "Connect a DNS provider so certificates and records are handled for you."
     }
   },
   "pageNames": {
     "https": "HTTPS",
     "ingress": "Ingress",
-    "addresses": "Adressen",
-    "dns-providers": "DNS-Anbieter"
+    "addresses": "Addresses",
+    "dns-providers": "DNS providers"
   },
   "index": {
     "enableHttps": {
-      "title": "HTTPS aktivieren",
-      "description": "Ein vertrauenswürdiges Zertifikat ausstellen und das Dashboard über HTTPS ausliefern."
+      "title": "Enable HTTPS",
+      "description": "Issue a trusted certificate and serve the dashboard over HTTPS."
     },
     "certificates": {
-      "title": "Zertifikatsübersicht",
-      "description": "Ablauf und Aussteller jedes Zertifikats, mit einem Link zum Zertifikatscenter."
+      "title": "Certificates summary",
+      "description": "Expiry and issuer of every certificate, with a link to the certificate center."
     },
     "ingressSettings": {
-      "title": "Ingress-Einstellungen",
-      "description": "Primäre Domain, ACME-E-Mail und HSTS."
+      "title": "Ingress settings",
+      "description": "Primary domain, ACME email and HSTS."
     },
     "dns01": {
-      "title": "DNS-Challenge für jeden Host",
-      "description": "Die DNS-01-Challenge für alle Zertifikate verwenden, für Server hinter CGNAT oder mit geschlossenem Port 80."
+      "title": "DNS challenge for every host",
+      "description": "Use the DNS-01 challenge for all certificates, for servers behind CGNAT or with port 80 closed."
     },
     "ddns": {
-      "title": "Dynamisches DNS",
-      "description": "Einen DNS-Namen auf die öffentliche IP dieses Servers zeigen lassen."
+      "title": "Dynamic DNS",
+      "description": "Keep a DNS name pointed at this server's public IP."
     },
     "ingressEdge": {
-      "title": "Ingress-Edge",
-      "description": "Der eingebaute Proxy und die Ports, auf denen er lauscht."
+      "title": "Ingress edge",
+      "description": "The built-in proxy and the ports it listens on."
     },
     "ingressDomain": {
-      "title": "Dashboard-Adresse",
-      "description": "Eine echte Domain für dieses Dashboard."
+      "title": "Dashboard address",
+      "description": "A real domain for this dashboard."
     },
     "ingressCerts": {
-      "title": "Zertifikatsausstellung",
-      "description": "Wer die Zertifikate deiner Domains signiert."
+      "title": "Certificate issuing",
+      "description": "Who signs the certificates your domains serve."
     },
     "ingressVisitors": {
-      "title": "Besucheradressen und Proxy",
-      "description": "Wie echte Client-Adresse und HTTPS diesen Server erreichen."
+      "title": "Visitor addresses and proxy",
+      "description": "How the real client address and HTTPS reach this server."
     },
     "ingressHeaders": {
-      "title": "Sicherheits-Header",
-      "description": "Header in den Antworten des Dashboards."
+      "title": "Security headers",
+      "description": "Headers sent with the dashboard's responses."
     },
     "connectivity": {
-      "title": "Ingress-Konnektivität",
-      "description": "Ob die Ports 80 und 443 auf der Adresse dieses Servers antworten."
+      "title": "Ingress connectivity",
+      "description": "Whether ports 80 and 443 answer on this server's address."
     },
     "reverseProxy": {
-      "title": "Reverse-Proxy-Anleitung",
-      "description": "Diese Plattform hinter Ihrem eigenen Reverse-Proxy betreiben."
+      "title": "Reverse proxy guide",
+      "description": "Run this platform behind your own reverse proxy."
     },
     "dashboardUrl": {
-      "title": "Dashboard-Adresse",
-      "description": "Die öffentliche URL, die in Links, E-Mails und Webhooks verwendet wird."
+      "title": "Dashboard address",
+      "description": "The public URL used in links, emails and webhooks."
     },
     "appsBaseDomain": {
-      "title": "Basisdomain der Apps",
-      "description": "Die Domain, auf der neue Apps eine Subdomain erhalten."
+      "title": "Apps base domain",
+      "description": "The domain new apps get a subdomain on."
     },
     "fallbackDomains": {
-      "title": "Fallback-Domains",
-      "description": "Automatische Hostnamen für Apps, die noch keine Domain haben."
+      "title": "Fallback domains",
+      "description": "Automatic hostnames for apps that have no domain yet."
     },
     "domainAutomation": {
-      "title": "Domain-Automatisierung",
-      "description": "DNS-Records für neue Domains automatisch anlegen."
+      "title": "Domain automation",
+      "description": "Create DNS records for new domains automatically."
     },
     "cloudflareDns": {
       "title": "Cloudflare DNS",
-      "description": "API-Token für DNS-Records und DNS-01-Zertifikate."
+      "description": "API token for DNS records and DNS-01 certificates."
     },
     "route53Dns": {
       "title": "Route 53 DNS",
-      "description": "AWS-Zugangsdaten für Records gehosteter Zonen."
+      "description": "AWS credentials for hosted zone records."
     },
     "googleCloudDns": {
       "title": "Google Cloud DNS",
-      "description": "Dienstkonto für Cloud-DNS-Zonen."
+      "description": "Service account for Cloud DNS zones."
     }
   },
   "strip": {
-    "label": "Plattformstatus",
-    "httpsOff": "HTTPS nicht aktiviert",
-    "httpsOn": "HTTPS aktiviert",
-    "enable": "HTTPS aktivieren",
-    "address": "Dashboard-Adresse",
-    "addressUnset": "Nicht gesetzt",
-    "manage": "Plattformeinstellungen"
+    "label": "Platform status",
+    "httpsOff": "HTTPS not enabled",
+    "httpsOn": "HTTPS enabled",
+    "enable": "Enable HTTPS",
+    "address": "Dashboard address",
+    "addressUnset": "Not set",
+    "manage": "Platform settings"
   }
 }
