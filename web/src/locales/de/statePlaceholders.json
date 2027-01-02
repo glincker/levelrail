@@ -1,585 +1,585 @@
 {
   "loadBalancers": {
-    "loadError": "Load Balancer konnten nicht geladen werden"
+    "loadError": "Could not load load balancers"
   },
   "loadBalancerPicker": {
-    "loadError": "Ihre Apps konnten nicht geladen werden",
-    "loadErrorHint": "Schließen Sie diesen Dialog und versuchen Sie es erneut."
+    "loadError": "Could not load your apps",
+    "loadErrorHint": "Close this dialog and try again."
   },
   "loadBalancerPage": {
-    "loadError": "Der Load Balancer konnte nicht geladen werden",
-    "statusError": "Der Upstream-Status konnte nicht geladen werden"
+    "loadError": "Could not load the load balancer",
+    "statusError": "Could not load upstream status"
   },
   "healthTimeline": {
-    "loadError": "Der Deploy-Verlauf konnte nicht geladen werden",
-    "loadErrorHint": "Die Zeitachse braucht ihn. Versuchen Sie es gleich noch einmal.",
-    "title": "Zustandsverlauf",
-    "sectionLabel": "Zustandsverlauf der App",
-    "range": "Zeitraum des Verlaufs",
-    "loading": "Verlauf wird geladen...",
-    "empty": "Keine Deployments, Neustarts oder Fehler in diesem Zeitraum.",
-    "now": "jetzt",
-    "hint": "Für Details mit der Maus über eine Markierung fahren oder sie fokussieren. Eingabetaste öffnet sie.",
-    "restartsUnavailable": "Neustartdaten sind nicht verfügbar (Telemetrie ist möglicherweise nicht eingerichtet), daher werden nur Deployments angezeigt.",
+    "loadError": "Could not load deploy history",
+    "loadErrorHint": "The timeline needs it. Try again in a moment.",
+    "title": "Health timeline",
+    "sectionLabel": "App health timeline",
+    "range": "Timeline range",
+    "loading": "Loading timeline...",
+    "empty": "No deploys, restarts, or errors in this window.",
+    "now": "now",
+    "hint": "Hover or focus a marker for details. Enter opens it.",
+    "restartsUnavailable": "Restart data is unavailable (telemetry may not be configured), so only deploys are shown.",
     "legend": {
-      "succeeded": "Deployment erfolgreich",
-      "failed": "Deployment fehlgeschlagen",
-      "restarts": "Container-Neustarts",
-      "window": "Fehlerzeitraum (fehlgeschlagenes Deployment oder Crashloop)"
+      "succeeded": "Deploy succeeded",
+      "failed": "Deploy failed",
+      "restarts": "Container restarts",
+      "window": "Error window (failed deploy or crashloop)"
     },
     "marker": {
-      "succeeded": "Deployment erfolgreich{{sha}} um {{time}}",
-      "failed": "Fehlgeschlagenes Deployment{{sha}} um {{time}}",
-      "running": "Deployment läuft{{sha}} seit {{time}}"
+      "succeeded": "Deploy succeeded{{sha}} at {{time}}",
+      "failed": "Failed deploy{{sha}} at {{time}}",
+      "running": "Deploy running{{sha}} at {{time}}"
     },
-    "restartAround_one": "{{count}} Container-Neustart gegen {{time}}",
-    "restartAround_other": "{{count}} Container-Neustarts gegen {{time}}",
-    "failedWindow": "Fehlgeschlagenes Deployment {{id}} um {{time}}",
-    "crashloop": "Crashloop: {{restarts}} Neustarts ab {{time}}",
-    "openLogs": "{{label}}. Logs öffnen.",
-    "openDeployLogs": "{{label}}. Deployment-Logs öffnen."
+    "failedWindow": "Failed deploy {{id}} at {{time}}",
+    "crashloop": "Crashloop: {{restarts}} restarts from {{time}}",
+    "openLogs": "{{label}}. Open logs.",
+    "openDeployLogs": "{{label}}. Open deploy logs.",
+    "restartAround_one": "{{count}} container restart around {{time}}",
+    "restartAround_other": "{{count}} container restarts around {{time}}"
   },
   "mesh": {
-    "title": "WireGuard-Mesh",
-    "loading": "Mesh-Status wird geladen...",
-    "disabledTitle": "Mesh-Netzwerk ist nicht aktiviert",
-    "disabledHint": "Setzen Sie APP_MESH_ENABLED=1 auf dieser Control Plane, um ihr WireGuard-Gerät und die Peer-Sichtbarkeit hochzufahren.",
-    "never": "Nie",
-    "secondsAgo": "vor {{count}} s",
-    "minutesAgo": "vor {{count}} Min.",
-    "noMeshAddress": "Noch keine Mesh-Adresse",
-    "notPeered": "Noch kein Peering",
-    "healthy": "In Ordnung",
-    "stale": "Veraltet",
-    "noLivePeer": "Kein Live-Peer-Eintrag",
+    "title": "WireGuard mesh",
+    "loading": "Loading mesh status...",
+    "disabledTitle": "Mesh networking is not enabled",
+    "disabledHint": "Set APP_MESH_ENABLED=1 on this control plane to bring up its WireGuard device and peer visibility.",
+    "never": "Never",
+    "secondsAgo": "{{count}}s ago",
+    "minutesAgo": "{{count}} min ago",
+    "noMeshAddress": "No mesh address yet",
+    "notPeered": "Not peered yet",
+    "healthy": "Healthy",
+    "stale": "Stale",
+    "noLivePeer": "No live peer entry",
     "backend": "Backend",
-    "unknown": "Unbekannt",
-    "meshAddress": "Mesh-Adresse",
-    "notAssigned": "Nicht zugewiesen",
-    "publicKey": "Öffentlicher Schlüssel",
-    "notGenerated": "Noch nicht erzeugt",
-    "endpoint": "Endpunkt",
-    "lastHandshake": "Letzter Handshake",
-    "rotationConfirmed": "Letzte Rotation bestätigt: gestartet {{started}}, bestätigt {{confirmed}}",
-    "rotationConfirmedNoTime": "Letzte Rotation bestätigt: gestartet {{started}}",
-    "rotationPending": "Letzte Rotation wird noch bestätigt: gestartet {{started}}",
-    "noPeers": "Noch keine Peers konfiguriert.",
-    "peersLabel": "Mesh-Peers",
-    "copyAddress": "Mesh-Adresse von {{name}} kopieren",
-    "staleHint": "Kein aktueller Handshake. Prüfen Sie, ob der Mesh-UDP-Port zwischen den Servern offen ist, und treten Sie dann erneut bei.",
-    "notPeeredHint": "Noch nicht verbunden. Prüfen Sie, ob der Server online ist, und treten Sie dann erneut bei.",
+    "unknown": "Unknown",
+    "meshAddress": "Mesh address",
+    "notAssigned": "Not assigned",
+    "publicKey": "Public key",
+    "notGenerated": "Not generated yet",
+    "endpoint": "Endpoint",
+    "lastHandshake": "Last handshake",
+    "rotationConfirmed": "Last rotation confirmed: started {{started}}, confirmed {{confirmed}}",
+    "rotationConfirmedNoTime": "Last rotation confirmed: started {{started}}",
+    "rotationPending": "Last rotation still confirming: started {{started}}",
+    "noPeers": "No peers configured yet.",
+    "peersLabel": "Mesh peers",
+    "copyAddress": "Copy mesh address of {{name}}",
+    "staleHint": "No recent handshake. Check that the mesh UDP port is open between the servers, then rejoin.",
+    "notPeeredHint": "Not connected yet. Check that the server is online, then rejoin.",
     "peer": "Peer",
-    "health": "Zustand",
-    "thisControlPlane": "(diese Control Plane)",
-    "noAddress": "Noch keine Mesh-Adresse",
-    "noEntry": "Kein aktiver Peer-Eintrag",
-    "peers": "Mesh-Peers",
-    "actions": "Aktionen"
+    "health": "Health",
+    "thisControlPlane": "(this control plane)",
+    "noAddress": "No mesh address yet",
+    "noEntry": "No live peer entry",
+    "peers": "Mesh peers",
+    "actions": "Actions"
   },
   "lb": {
     "header": {
-      "of": "von",
-      "healthy": "in Ordnung",
-      "aboutAlgorithm": "Zu diesem Algorithmus",
-      "checkNow": "Jetzt prüfen",
-      "checkNowCooldown": "Jetzt prüfen ({{seconds}} s)",
-      "export": "Exportieren",
-      "moreActions": "Weitere Aktionen",
-      "remove": "Load Balancer entfernen",
-      "removeHint": "Domains gehen zurück zu einem einzelnen Upstream"
+      "of": "of",
+      "healthy": "healthy",
+      "aboutAlgorithm": "About this algorithm",
+      "checkNow": "Check now",
+      "checkNowCooldown": "Check now ({{seconds}}s)",
+      "export": "Export",
+      "moreActions": "More actions",
+      "remove": "Remove load balancer",
+      "removeHint": "Domains go back to a single upstream"
     },
     "empty": {
-      "title": "Traffic auf Replikate verteilen",
-      "description": "Health-Checks, Wiederholungen und saubere Umschaltungen. Least Connections mit passiver Fehlererkennung ist ein guter Anfang. Fügen Sie einen aktiven Health-Check hinzu, sobald Ihre App einen ausliefert.",
-      "create": "Empfohlene Einrichtung erstellen",
-      "creating": "Wird erstellt",
-      "presets": "Oder mit einer Voreinstellung beginnen",
-      "diagram": "Empfohlene Einrichtung: Clients, Proxy, {{count}} Replikate",
+      "title": "Spread traffic across replicas",
+      "description": "Health checks, retries and clean cutovers. Least connections with passive failure detection is a good start. Add an active health check once your app serves one.",
+      "create": "Create recommended setup",
+      "creating": "Creating",
+      "presets": "Or start from a preset",
+      "diagram": "Recommended setup: clients, proxy, {{count}} replicas",
       "clients": "Clients",
       "proxy": "Proxy"
     },
     "remove": {
-      "title": "Load Balancer entfernen?",
-      "description": "Domains für {{app}} gehen zurück zu einem einzelnen Upstream. Laufende Replikate werden nicht angetastet.",
-      "cancel": "Abbrechen",
-      "confirm": "Entfernen"
+      "title": "Remove load balancer?",
+      "description": "Domains for {{app}} go back to a single upstream. Running replicas are not touched.",
+      "cancel": "Cancel",
+      "confirm": "Remove"
     },
     "metrics": {
-      "healthy": "In Ordnung",
-      "latency": "Latenz",
-      "latencyInfo": "Median des letzten Health-Checks über gesunde Replikate.",
-      "connections": "Verbindungen",
-      "connectionsInfo": "Aktuell offene Anfragen über alle Replikate."
+      "healthy": "Healthy",
+      "latency": "Latency",
+      "latencyInfo": "Median of the last health check across healthy replicas.",
+      "connections": "Connections",
+      "connectionsInfo": "Open requests right now, across all replicas."
     },
     "history": {
-      "none": "Noch keine Prüfungen aufgezeichnet",
-      "passed": "{{when}}: bestanden",
-      "passedIn": "{{when}}: bestanden in {{ms}}ms",
-      "failed": "{{when}}: fehlgeschlagen",
-      "failedReason": "{{when}}: fehlgeschlagen, {{reason}}",
-      "failedStatus": "{{when}}: fehlgeschlagen, Status {{status}}"
+      "none": "No checks recorded yet",
+      "passed": "{{when}}: passed",
+      "passedIn": "{{when}}: passed in {{ms}}ms",
+      "failed": "{{when}}: failed",
+      "failedReason": "{{when}}: failed, {{reason}}",
+      "failedStatus": "{{when}}: failed, status {{status}}"
     },
     "table": {
       "label": "Upstreams",
       "upstream": "Upstream",
       "status": "Status",
-      "latency": "Latenz",
+      "latency": "Latency",
       "traffic": "Traffic",
-      "conns": "Verb.",
-      "share": "Anteil",
-      "lastChecks": "Letzte 12 Prüfungen",
-      "latencyTrend": "Latenz der letzten 30 Minuten für {{dial}}",
-      "noData": "noch keine Daten",
-      "replica": "Replikat {{replica}}",
-      "checked": "geprüft",
-      "notChecked": "noch nicht geprüft",
-      "changed": "geändert",
-      "openConnections": "Offene Verbindungen",
-      "shareEstimated": "Geschätzter Anteil, nicht gemessen",
-      "shareMeasured": "Traffic-Anteil",
-      "actionsFor": "Aktionen für {{name}}",
-      "viewDetails": "Details ansehen",
-      "viewDetailsHint": "Prüfungen, Änderungen und Aktionen"
+      "conns": "Conns",
+      "share": "Share",
+      "lastChecks": "Last 12 checks",
+      "latencyTrend": "Latency over the last 30 minutes for {{dial}}",
+      "noData": "no data yet",
+      "replica": "replica {{replica}}",
+      "checked": "checked",
+      "notChecked": "not checked yet",
+      "changed": "changed",
+      "openConnections": "Open connections",
+      "shareEstimated": "Estimated share, not measured",
+      "shareMeasured": "Share of traffic",
+      "actionsFor": "Actions for {{name}}",
+      "viewDetails": "View details",
+      "viewDetailsHint": "Checks, changes and actions"
     },
     "drawer": {
-      "description": "Upstream-Details und Aktionen",
-      "trafficShare": "Traffic-Anteil",
-      "connections": "Verbindungen",
-      "failures": "Fehler",
-      "latency": "Latenz",
-      "replica": "Replikat",
+      "description": "Upstream details and actions",
+      "trafficShare": "Traffic share",
+      "connections": "Connections",
+      "failures": "Failures",
+      "latency": "Latency",
+      "replica": "Replica",
       "node": "Node",
-      "local": "lokal",
-      "checked": "Geprüft",
-      "actions": "Aktionen",
-      "recentChecks": "Letzte Prüfungen",
-      "passed": "Bestanden",
-      "failed": "Fehlgeschlagen",
-      "failedReason": "Fehlgeschlagen: {{reason}}",
-      "stateChanges": "Zustandsänderungen",
-      "noChanges": "Keine Änderungen aufgezeichnet.",
-      "transition": "{{from}} auf {{to}}"
+      "local": "local",
+      "checked": "Checked",
+      "actions": "Actions",
+      "recentChecks": "Recent checks",
+      "passed": "Passed",
+      "failed": "Failed",
+      "failedReason": "Failed: {{reason}}",
+      "stateChanges": "State changes",
+      "noChanges": "No changes recorded.",
+      "transition": "{{from}} to {{to}}"
     },
     "export": {
-      "formats": "Exportformat",
-      "cdkHint": "Dies ist eine Stack-Klasse. Fügen Sie sie einer CDK-App hinzu und instanziieren Sie sie im Einstiegspunkt Ihrer App, führen Sie dann cdk deploy aus.",
-      "copy": "Kopieren",
-      "copied": "Kopiert",
-      "download": "Herunterladen",
-      "contents": "Inhalt von {{file}}",
-      "applyWith": "Anwenden mit",
+      "formats": "Export format",
+      "cdkHint": "This is a stack class. Add it to a CDK app and instantiate it in your app entry point, then run cdk deploy.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "download": "Download",
+      "contents": "{{file}} contents",
+      "applyWith": "Apply with",
       "section": "Export",
-      "toggle": "Als Code exportieren"
+      "toggle": "Export as code"
     },
     "page": {
-      "loading": "Load Balancer wird geladen",
-      "reconcilerNote": "Der Ingress-Reconciler wendet es bei seinem nächsten Durchlauf an.",
-      "undo": "Rückgängig",
-      "saveError": "Der Load Balancer konnte nicht gespeichert werden.",
-      "applied": "Angewendet: {{title}}",
-      "applyError": "Der Vorschlag konnte nicht angewendet werden.",
-      "unknownError": "Unbekannt",
-      "checkFinished": "Prüfung beendet: {{ok}} von {{total}} bestanden",
-      "checkUnavailable": "Jetzt prüfen ist noch nicht verfügbar.",
-      "checkFailed": "Prüfung fehlgeschlagen.",
-      "adminError": "Der Upstream konnte nicht aktualisiert werden.",
-      "removed": "Load Balancer entfernt.",
-      "removedHint": "{{app}} routet wieder zu einem einzelnen Upstream.",
-      "removeError": "Der Load Balancer konnte nicht entfernt werden.",
-      "created": "Load Balancer erstellt.",
-      "saved": "Load Balancer gespeichert.",
-      "newTitle": "Neuer Load Balancer",
-      "newHint": "Prüfen Sie die Einstellungen und erstellen Sie ihn dann.",
-      "guide": "Anleitung zum Load Balancing"
+      "loading": "Loading load balancer",
+      "reconcilerNote": "The ingress reconciler applies it on its next pass.",
+      "undo": "Undo",
+      "saveError": "Could not save the load balancer.",
+      "applied": "Applied: {{title}}",
+      "applyError": "Could not apply the suggestion.",
+      "unknownError": "Unknown",
+      "checkFinished": "Check finished: {{ok}} of {{total}} passed",
+      "checkUnavailable": "Check now is not available yet.",
+      "checkFailed": "Check failed.",
+      "adminError": "Could not update the upstream.",
+      "removed": "Load balancer removed.",
+      "removedHint": "{{app}} routes to a single upstream again.",
+      "removeError": "Could not remove the load balancer.",
+      "created": "Load balancer created.",
+      "saved": "Load balancer saved.",
+      "newTitle": "New load balancer",
+      "newHint": "Review the settings, then create it.",
+      "guide": "Load balancing guide"
     },
     "algo": {
-      "label": "Balancing-Algorithmus",
-      "about": "Zu {{name}}",
-      "roundRobinUse": "Anfragen kosten etwa gleich viel.",
-      "roundRobinTradeoff": "Einfach und fair, ignoriert aber, wie ausgelastet ein Replikat ist.",
-      "leastConnUse": "Anfragen unterscheiden sich in ihrer Dauer.",
-      "leastConnTradeoff": "Gleicht die Last aus, etwas mehr Buchführung pro Anfrage.",
-      "ipHashUse": "Clients sollen ohne Cookies am selben Ort bleiben.",
-      "ipHashTradeoff": "Clients hinter einem Proxy oder CDN landen alle auf einem Replikat.",
-      "clientIpHashUse": "Sie möchten IP-Stickiness hinter einem CDN oder Proxy.",
-      "clientIpHashTradeoff": "Benötigt APP_INGRESS_TRUSTED_PROXIES, sonst entspricht es dem IP-Hash.",
-      "uriHashUse": "Replikate halten Caches pro Pfad.",
-      "uriHashTradeoff": "Häufige Pfade können ein Replikat überlasten.",
-      "cookieUse": "Sitzungen liegen im Speicher des Replikats.",
-      "cookieTradeoff": "Bindet einen Browser an ein Replikat, daher ist ungleiche Last möglich.",
-      "weightedUse": "Canaries oder Replikate unterschiedlicher Größe.",
-      "weightedTradeoff": "Sie pflegen die Gewichte von Hand.",
+      "label": "Balancing algorithm",
+      "about": "About {{name}}",
+      "roundRobinUse": "Requests cost about the same.",
+      "roundRobinTradeoff": "Simple and fair, but ignores how busy a replica is.",
+      "leastConnUse": "Requests vary in duration.",
+      "leastConnTradeoff": "Evens out load, slightly more bookkeeping per request.",
+      "ipHashUse": "You need clients to stay put without cookies.",
+      "ipHashTradeoff": "Clients behind one proxy or CDN all land on one replica.",
+      "clientIpHashUse": "You want IP stickiness behind a CDN or proxy.",
+      "clientIpHashTradeoff": "Needs APP_INGRESS_TRUSTED_PROXIES, else it matches IP hash.",
+      "uriHashUse": "Replicas keep per-path caches.",
+      "uriHashTradeoff": "Hot paths can overload one replica.",
+      "cookieUse": "Sessions live in replica memory.",
+      "cookieTradeoff": "Pins a browser to one replica, so uneven load is possible.",
+      "weightedUse": "Canaries or replicas of different sizes.",
+      "weightedTradeoff": "You maintain the weights by hand.",
       "round_robin": {
-        "label": "Round Robin",
-        "description": "Jede Anfrage geht der Reihe nach an das nächste Replikat."
+        "label": "Round robin",
+        "description": "Each request goes to the next replica in turn."
       },
       "least_conn": {
-        "label": "Least Connections",
-        "description": "An das Replikat mit den wenigsten aktiven Anfragen senden."
+        "label": "Least connections",
+        "description": "Send to the replica with the fewest active requests."
       },
       "ip_hash": {
-        "label": "IP-Hash",
-        "description": "Dieselbe Client-Adresse erreicht immer dasselbe Replikat."
+        "label": "IP hash",
+        "description": "The same client address always reaches the same replica."
       },
       "client_ip_hash": {
-        "label": "Client-IP-Hash",
-        "description": "Hasht die Client-IP nach der Behandlung vertrauenswürdiger Proxys, sodass sich Clients hinter einem CDN auf Replikate verteilen."
+        "label": "Client IP hash",
+        "description": "Hashes the client IP after trusted-proxy handling, so clients behind a CDN spread across replicas."
       },
       "uri_hash": {
-        "label": "URI-Hash",
-        "description": "Derselbe Pfad erreicht immer dasselbe Replikat (cachefreundlich)."
+        "label": "URI hash",
+        "description": "The same path always reaches the same replica (cache friendly)."
       },
       "cookie": {
-        "label": "Sticky-Cookie",
-        "description": "Ein Cookie bindet eine Browser-Sitzung an ein Replikat."
+        "label": "Sticky cookie",
+        "description": "A cookie pins a browser session to one replica."
       },
       "weighted": {
-        "label": "Gewichtet",
-        "description": "Geben Sie jedem Replikat einen Traffic-Anteil, nützlich für Canaries."
+        "label": "Weighted",
+        "description": "Give each replica a share of traffic, useful for canaries."
       }
     },
     "bar": {
-      "region": "Nicht gespeicherte Änderungen",
-      "risky": "Riskante Änderung",
-      "cancel": "Abbrechen",
-      "revert": "Zurücksetzen",
-      "saving": "Speichern",
-      "create": "Erstellen",
-      "save": "Speichern",
-      "confirmTitle": "Riskante Änderungen speichern?",
-      "confirmHint": "Diese wirken sofort auf Live-Traffic.",
-      "keepEditing": "Weiter bearbeiten",
-      "saveAnyway": "Trotzdem speichern"
+      "region": "Unsaved changes",
+      "risky": "Risky change",
+      "cancel": "Cancel",
+      "revert": "Revert",
+      "saving": "Saving",
+      "create": "Create",
+      "save": "Save",
+      "confirmTitle": "Save risky changes?",
+      "confirmHint": "These take effect on live traffic right away.",
+      "keepEditing": "Keep editing",
+      "saveAnyway": "Save anyway"
     },
     "configure": {
-      "section": "Konfigurieren",
-      "toggle": "Konfigurieren",
+      "section": "Configure",
+      "toggle": "Configure",
       "traffic": "Traffic",
-      "health": "Zustand",
-      "resilience": "Resilienz",
-      "cookieName": "Cookie-Name",
-      "cookieNameInfo": "Das Cookie, das einen Browser an ein Replikat bindet.",
-      "presets": "Voreinstellungen",
-      "about": "Zu {{name}}"
+      "health": "Health",
+      "resilience": "Resilience",
+      "cookieName": "Cookie name",
+      "cookieNameInfo": "The cookie that pins a browser to one replica.",
+      "presets": "Presets",
+      "about": "About {{name}}"
     },
     "health": {
-      "active": "Aktive Prüfungen",
-      "activeInfo": "Jedes Replikat in einem Intervall prüfen und keinen Traffic mehr an eines senden, das fehlschlägt.",
-      "path": "Pfad",
-      "pathInfo": "Die URL, die auf jedem Replikat geprüft wird. Sie sollte schnell antworten und nur von der App selbst abhängen.",
-      "status": "Erwarteter Status",
-      "statusInfo": "Der HTTP-Status, der als bestanden zählt. Leer akzeptiert jedes 2xx oder 3xx.",
-      "statusPlaceholder": "2xx oder 3xx",
-      "interval": "Intervall",
-      "intervalInfo": "Wie oft jedes Replikat geprüft wird.",
+      "active": "Active checks",
+      "activeInfo": "Probe every replica on an interval and stop sending traffic to one that fails.",
+      "path": "Path",
+      "pathInfo": "The URL probed on each replica. It should return quickly and only depend on the app itself.",
+      "status": "Expected status",
+      "statusInfo": "The HTTP status that counts as a pass. Blank accepts any 2xx or 3xx.",
+      "statusPlaceholder": "2xx or 3xx",
+      "interval": "Interval",
+      "intervalInfo": "How often each replica is probed.",
       "timeout": "Timeout",
-      "timeoutInfo": "Wie lange auf eine Antwort gewartet wird. Muss kürzer als das Intervall sein.",
-      "fails": "Fehler bis zur Markierung als ausgefallen",
-      "failsInfo": "Aufeinanderfolgende fehlgeschlagene Prüfungen, bevor ein Replikat den Pool verlässt.",
-      "passes": "Erfolge bis zur Erholung",
-      "passesInfo": "Aufeinanderfolgende bestandene Prüfungen, bevor ein Replikat dem Pool wieder beitritt.",
-      "passive": "Passive Prüfungen",
-      "passiveInfo": "Echte Anfragen beobachten. Ein Replikat, bei dem sie immer wieder fehlschlagen, wird eine Weile übersprungen, schneller als auf die nächste Prüfung zu warten.",
-      "maxFails": "Fehler vor dem Überspringen",
-      "maxFailsInfo": "Fehlgeschlagene Anfragen innerhalb des Fensters, die ein Überspringen auslösen.",
-      "skipFor": "Überspringen für",
-      "skipForInfo": "Wie lange ein fehlerhaftes Replikat übersprungen wird, und das Fenster, in dem Fehler gezählt werden."
+      "timeoutInfo": "How long to wait for a reply. Must be shorter than the interval.",
+      "fails": "Failures to mark down",
+      "failsInfo": "Consecutive failed probes before a replica leaves the pool.",
+      "passes": "Passes to recover",
+      "passesInfo": "Consecutive passing probes before a replica rejoins the pool.",
+      "passive": "Passive checks",
+      "passiveInfo": "Watch real requests. A replica that keeps failing them is skipped for a while, faster than waiting for the next probe.",
+      "maxFails": "Failures before skipping",
+      "maxFailsInfo": "Failed requests within the window that trigger a skip.",
+      "skipFor": "Skip for",
+      "skipForInfo": "How long a failing replica is skipped, and the window failures are counted in."
     },
     "resilience": {
-      "retries": "Wiederholungen",
-      "retriesInfo": "Eine fehlgeschlagene Anfrage auf einem anderen Replikat wiederholen, bevor aufgegeben wird. Für Streams, die sich nicht wiederholen lassen, ausschalten.",
-      "retryCountInfo": "Zusätzliche Versuche nach dem ersten. 0 bis 10.",
-      "giveUp": "Aufgeben nach",
-      "giveUpInfo": "Gesamtzeit, die für Wiederholungen einer Anfrage aufgewendet wird.",
-      "requestTimeout": "Anfrage-Timeout",
-      "requestTimeoutInfo": "Wie lange darauf gewartet wird, dass ein Replikat zu antworten beginnt, bevor die Anfrage fehlschlägt.",
-      "drain": "Beim Deploy leeren",
-      "drainInfo": "Wie lange offene Verbindungen enden dürfen, wenn ein Replikat bei einem Deploy ersetzt wird.",
-      "rate": "Ratenlimit",
-      "rateInfo": "Anfragen pro Client-Adresse begrenzen. Clients über dem Limit erhalten eine 429-Antwort.",
-      "rps": "Anfragen pro Sekunde",
-      "rpsInfo": "Dauerhaft erlaubte Rate für jede Client-Adresse.",
+      "retries": "Retries",
+      "retriesInfo": "Retry a failed request on another replica before giving up. Turn off for streams that cannot be replayed.",
+      "retryCountInfo": "Extra attempts after the first. 0 to 10.",
+      "giveUp": "Give up after",
+      "giveUpInfo": "Total time spent retrying one request.",
+      "requestTimeout": "Request timeout",
+      "requestTimeoutInfo": "How long to wait for a replica to start answering before failing the request.",
+      "drain": "Drain on deploy",
+      "drainInfo": "How long open connections may finish when a replica is replaced during a deploy.",
+      "rate": "Rate limit",
+      "rateInfo": "Cap requests per client address. Clients above the limit get a 429 response.",
+      "rps": "Requests per second",
+      "rpsInfo": "Sustained rate allowed for each client address.",
       "burst": "Burst",
-      "burstInfo": "Zusätzliche Anfragen, die bei einer kurzen Spitze erlaubt sind.",
-      "tls": "TLS zu Upstreams",
-      "tlsInfo": "Mit den Replikaten HTTPS statt einfachem HTTP sprechen.",
-      "serverName": "Servername",
-      "serverNameInfo": "Name, dem das Zertifikat der Replikate entsprechen muss.",
-      "skipVerify": "Verifizierung überspringen",
-      "skipVerifyInfo": "Jedes Zertifikat akzeptieren. Nur zum Testen: Es entfernt den Schutz vor Identitätsvortäuschung.",
-      "notVerified": "Zertifikate nicht verifiziert",
-      "verified": "Verifiziert"
+      "burstInfo": "Extra requests allowed in a short spike.",
+      "tls": "TLS to upstreams",
+      "tlsInfo": "Speak HTTPS to the replicas instead of plain HTTP.",
+      "serverName": "Server name",
+      "serverNameInfo": "Name the replicas certificate must match.",
+      "skipVerify": "Skip verification",
+      "skipVerifyInfo": "Accept any certificate. Only for testing: it removes protection against impersonation.",
+      "notVerified": "Certificates not verified",
+      "verified": "Verified"
     },
     "weights": {
-      "split": "Traffic-Aufteilung: {{parts}}",
-      "part": "Replikat {{index}} {{share}}%",
-      "title": "Traffic-Aufteilung",
-      "about": "Zu Gewichten",
-      "aboutBody": "Gewichte folgen dem Replikat-Index. Ein Replikat mit Gewicht 3 erhält dreimal so viel Traffic wie eines mit Gewicht 1.",
-      "replica": "Replikat {{index}}",
-      "weightFor": "Gewicht für Replikat {{index}}",
-      "slowStart": "Langsamer Start",
-      "slowStartInfo": "Ein neues Replikat steigt über diese Zeit von null auf sein Gewicht an, statt sofort seinen vollen Anteil zu übernehmen.",
-      "ramp": "Neue Replikate steigen über {{duration}} an"
+      "split": "Traffic split: {{parts}}",
+      "part": "replica {{index}} {{share}}%",
+      "title": "Traffic split",
+      "about": "About weights",
+      "aboutBody": "Weights follow replica index. A replica with weight 3 gets three times the traffic of one with weight 1.",
+      "replica": "Replica {{index}}",
+      "weightFor": "Weight for replica {{index}}",
+      "slowStart": "Slow start",
+      "slowStartInfo": "A new replica ramps from zero up to its weight over this time instead of taking its full share at once.",
+      "ramp": "New replicas ramp up over {{duration}}"
     },
     "topology": {
       "traffic": "Traffic",
-      "howToRead": "So lesen Sie das Diagramm",
-      "howToReadBody": "Die Liniendichte zeigt den Anteil jedes Replikats an den offenen Verbindungen. Schnellere Bewegung bedeutet niedrigere Latenz. Formen und Beschriftungen zeigen den Zustand: Ein Kreis mit Häkchen ist in Ordnung, ein Dreieck wird geleert, ein Quadrat ist ausgefallen.",
-      "motionOff": "Bewegung aus",
-      "pause": "Pausieren",
-      "play": "Abspielen",
-      "diagram": "Traffic von Clients über den Proxy zu {{total}} Upstreams, {{healthy}} in Ordnung",
-      "node": "{{name}}: {{label}}, {{reason}}. Details öffnen",
-      "replica": "Replikat {{replica}}",
-      "more": "+{{count}} weitere in der Tabelle unten",
+      "howToRead": "How to read the diagram",
+      "howToReadBody": "Line density shows each replica's share of open connections. Faster motion means lower latency. Shapes and labels show health: check circle is healthy, triangle is draining, square is down.",
+      "motionOff": "Motion off",
+      "pause": "Pause",
+      "play": "Play",
+      "diagram": "Traffic from clients through the proxy to {{total}} upstreams, {{healthy}} healthy",
+      "node": "{{name}}: {{label}}, {{reason}}. Open details",
+      "replica": "Replica {{replica}}",
+      "more": "+{{count}} more in the table below",
       "clients": "Clients",
       "proxy": "Proxy",
-      "noUpstreams": "Noch keine Upstreams",
-      "noUpstreamsHint": "Sie erscheinen, sobald Replikate starten.",
-      "allDown": "Nichts besteht die Prüfungen. Anfragen können fehlschlagen, bis sich ein Replikat erholt.",
-      "caption": "Upstream-Status",
+      "noUpstreams": "No upstreams yet",
+      "noUpstreamsHint": "They appear as replicas start.",
+      "allDown": "Nothing is passing checks. Requests may fail until a replica recovers.",
+      "caption": "Upstream status",
       "upstream": "Upstream",
-      "state": "Zustand",
-      "reason": "Grund",
-      "share": "Anteil",
-      "connections": "Verbindungen"
+      "state": "State",
+      "reason": "Reason",
+      "share": "Share",
+      "connections": "Connections"
     },
     "overview": {
-      "noMatch": "Keine Load Balancer passen zu diesem Filter",
-      "noMatchHint": "Leeren Sie die Suche oder wählen Sie einen anderen Zustand.",
-      "configure": "Einen Load Balancer konfigurieren",
-      "search": "Nach App-Name suchen",
-      "searchLabel": "Load Balancer suchen",
-      "state": "Zustand",
-      "all": "Alle",
-      "showing": "{{shown}} von {{total}} angezeigt (Limit {{limit}})",
-      "listLabel": "Load Balancer",
+      "noMatch": "No load balancers match this filter",
+      "noMatchHint": "Clear the search or pick another state.",
+      "configure": "Configure a load balancer",
+      "search": "Search by app name",
+      "searchLabel": "Search load balancers",
+      "state": "State",
+      "all": "All",
+      "showing": "Showing {{shown}} of {{total}} (limit {{limit}})",
+      "listLabel": "Load balancers",
       "app": "App",
-      "algorithm": "Algorithmus",
+      "algorithm": "Algorithm",
       "upstreams": "Upstreams",
-      "lastCheck": "Letzte Prüfung",
-      "notYet": "Noch nicht",
-      "secondsAgo": "vor {{count}} s",
-      "minutesAgo": "vor {{count}} Min.",
-      "hoursAgo": "vor {{count}} Std.",
-      "noneObserved": "Keine beobachtet",
-      "healthyOf": "{{healthy}} von {{total}} in Ordnung",
-      "stateBalancing": "Verteilt",
-      "stateDegraded": "Beeinträchtigt",
-      "stateNone": "Keine Upstreams",
-      "checksOff": "Health-Checks aus"
+      "lastCheck": "Last check",
+      "notYet": "Not yet",
+      "secondsAgo": "{{count}}s ago",
+      "minutesAgo": "{{count}}m ago",
+      "hoursAgo": "{{count}}h ago",
+      "noneObserved": "None observed",
+      "healthyOf": "{{healthy}} of {{total}} healthy",
+      "stateBalancing": "Balancing",
+      "stateDegraded": "Degraded",
+      "stateNone": "No upstreams",
+      "checksOff": "Health checks off"
     },
     "picker": {
-      "title": "Einen Load Balancer konfigurieren",
-      "description": "Wählen Sie die App, deren Replikate Sie verteilen möchten.",
-      "noApps": "Sie haben noch keine Apps",
-      "noAppsHint": "Ein Load Balancer verteilt Traffic auf die Replikate einer App, erstellen Sie daher zuerst eine App.",
-      "createApp": "App erstellen",
-      "search": "Apps suchen",
-      "noMatch": "Keine App passt zu dieser Suche",
-      "noMatchHint": "Versuchen Sie einen kürzeren oder anderen Namen.",
-      "truncated": "Es werden die ersten {{count}} Treffer angezeigt. Verfeinern Sie die Suche, um sie einzugrenzen."
+      "title": "Configure a load balancer",
+      "description": "Choose the app whose replicas you want to balance.",
+      "noApps": "You have no apps yet",
+      "noAppsHint": "A load balancer spreads traffic across an app's replicas, so create an app first.",
+      "createApp": "Create an app",
+      "search": "Search apps",
+      "noMatch": "No app matches that search",
+      "noMatchHint": "Try a shorter or different name.",
+      "truncated": "Showing the first {{count}} matches. Refine the search to narrow it down."
     },
     "preset": {
       "balanced": {
-        "name": "Ausgewogene Web-App",
-        "useWhen": "Eine typische zustandslose Web-App oder API."
+        "name": "Balanced web app",
+        "useWhen": "A typical stateless web app or API."
       },
       "sticky": {
-        "name": "Sticky Sessions",
-        "useWhen": "Sitzungen liegen im Speicher jedes Replikats."
+        "name": "Sticky sessions",
+        "useWhen": "Sessions live in memory on each replica."
       },
       "websockets": {
-        "name": "WebSockets und langlebig",
-        "useWhen": "Streams, Sockets oder Long Polling.",
-        "note": "Wiederholungen sind aus, weil hochgestufte Verbindungen nicht wiederholt werden können."
+        "name": "WebSockets and long-lived",
+        "useWhen": "Streams, sockets or long polling.",
+        "note": "Retries are off because upgraded connections cannot be replayed."
       },
       "cache": {
-        "name": "Cachefreundlich",
-        "useWhen": "Jedes Replikat hält einen warmen Cache pro Pfad."
+        "name": "Cache friendly",
+        "useWhen": "Each replica keeps a warm cache per path."
       },
       "canary": {
         "name": "Canary 90/10",
-        "useWhen": "Ein neues Release mit einem Teil des Traffics ausprobieren.",
-        "note": "Gewichte folgen dem Replikat-Index: Bei 2 Replikaten beträgt die Aufteilung 90/10."
+        "useWhen": "Try a new release on a slice of traffic.",
+        "note": "Weights follow replica index: with 2 replicas the split is 90/10."
       },
       "bluegreen": {
-        "name": "Blue-Green-Umschaltung",
-        "useWhen": "Releases mit einer schnellen, sauberen Übergabe tauschen."
+        "name": "Blue-green cutover",
+        "useWhen": "Swap releases with a fast, clean handover."
       },
       "apiguard": {
-        "name": "Public-API-Schutz",
-        "useWhen": "Eine API, die zum Internet hin offen ist."
+        "name": "Public API guard",
+        "useWhen": "An API exposed to the internet."
       }
     },
     "admin": {
-      "unsupported": "Benötigt eine neuere Control Plane",
+      "unsupported": "Needs a newer control plane",
       "active": {
-        "label": "Aktivieren",
-        "meaning": "Wieder in der Rotation und erhält neue Anfragen."
+        "label": "Enable",
+        "meaning": "Back in rotation and receiving new requests."
       },
       "draining": {
-        "label": "Leeren",
-        "meaning": "Offene Anfragen beenden, keine neuen senden."
+        "label": "Drain",
+        "meaning": "Finish open requests, send no new ones."
       },
       "disabled": {
-        "label": "Deaktivieren",
-        "meaning": "Aus der Rotation, bis Sie es wieder aktivieren."
+        "label": "Disable",
+        "meaning": "Out of rotation until you enable it again."
       }
     },
     "change": {
       "value": {
-        "off": "aus",
-        "unset": "nicht gesetzt",
-        "na": "n. v.",
-        "even": "gleichmäßig",
-        "noVerify": "keine Verifizierung",
-        "passive": "{{fails}} Fehler, {{skip}} überspringen",
-        "retries": "{{count}} innerhalb von {{within}}",
-        "rate": "{{rps}}/s, Burst {{burst}}"
+        "off": "off",
+        "unset": "unset",
+        "na": "n/a",
+        "even": "even",
+        "noVerify": "no verification",
+        "passive": "{{fails}} fails, skip {{skip}}",
+        "retries": "{{count}} within {{within}}",
+        "rate": "{{rps}}/s, burst {{burst}}"
       },
       "risk": {
-        "algorithm": "Clients wechseln möglicherweise zu einem anderen Replikat und verlieren Sitzungen im Speicher.",
-        "active": "Ausgefallene Replikate erhalten weiterhin Traffic.",
-        "rate": "Clients über dem Limit erhalten 429-Antworten.",
-        "tls": "Die Zertifikate der Replikate werden nicht verifiziert."
+        "algorithm": "Clients may move to a different replica and lose in-memory sessions.",
+        "active": "Failed replicas will keep receiving traffic.",
+        "rate": "Clients above the limit get 429 responses.",
+        "tls": "Certificates of replicas will not be verified."
       },
       "label": {
-        "algorithm": "Algorithmus",
+        "algorithm": "Algorithm",
         "cookie": "Cookie",
-        "weights": "Traffic-Aufteilung",
-        "active": "Health-Check",
-        "interval": "Prüfintervall",
-        "timeout": "Prüf-Timeout",
-        "passes": "Erfolge bis zur Erholung",
-        "fails": "Fehler bis zur Markierung als ausgefallen",
-        "status": "Erwarteter Status",
-        "passive": "Passive Prüfungen",
-        "retries": "Wiederholungen",
-        "slow": "Langsamer Start",
-        "drain": "Leeren",
-        "reqTimeout": "Anfrage-Timeout",
-        "rate": "Ratenlimit",
-        "tls": "Upstream-TLS"
+        "weights": "Traffic split",
+        "active": "Health check",
+        "interval": "Check interval",
+        "timeout": "Check timeout",
+        "passes": "Passes to recover",
+        "fails": "Failures to mark down",
+        "status": "Expected status",
+        "passive": "Passive checks",
+        "retries": "Retries",
+        "slow": "Slow start",
+        "drain": "Drain",
+        "reqTimeout": "Request timeout",
+        "rate": "Rate limit",
+        "tls": "Upstream TLS"
       }
     },
     "effect": {
-      "none": "Keine Änderungen.",
-      "split": "Neue Anfragen werden aufgeteilt: {{split}}.",
-      "follow": "Neue Anfragen folgen {{algo}}.",
-      "drain": "Deploys halten offene Streams für {{drain}}.",
-      "default": "Gilt für neue Anfragen; offene Verbindungen werden nicht getrennt."
+      "none": "No changes.",
+      "split": "New requests split {{split}}.",
+      "follow": "New requests follow {{algo}}.",
+      "drain": "Deploys keep open streams for {{drain}}.",
+      "default": "Applies to new requests; open connections are not cut."
     },
     "suggest": {
       "noHealth": {
-        "title": "Kein Health-Check",
-        "detail": "Ein ausgefallenes Replikat erhält weiterhin Traffic.",
-        "action": "/healthz-Prüfung hinzufügen"
+        "title": "No health check",
+        "detail": "A failed replica keeps receiving traffic.",
+        "action": "Add /healthz check"
       },
       "single": {
-        "title": "Ein Replikat, nichts zu verteilen",
-        "detail": "Betreiben Sie zwei Replikate für Failover.",
-        "action": "Replikate festlegen"
+        "title": "One replica, nothing to balance",
+        "detail": "Run two replicas for failover.",
+        "action": "Set replicas"
       },
       "flapping": {
-        "title": "Ein Upstream flattert",
-        "detail": "3 oder mehr Zustandswechsel in 10 Minuten.",
-        "action": "3 Fehler verlangen"
+        "title": "An upstream is flapping",
+        "detail": "3 or more state changes in 10 minutes.",
+        "action": "Require 3 failures"
       },
       "ipHash": {
-        "title": "IP-Hash hinter einem Proxy",
-        "detail": "Clients hinter einem CDN oder gemeinsamen Proxy landen auf einem Replikat.",
-        "action": "Sticky-Cookie verwenden"
+        "title": "IP hash behind a proxy",
+        "detail": "Clients behind a CDN or shared proxy land on one replica.",
+        "action": "Use sticky cookie"
       },
       "weights": {
-        "title": "Gewichte werden ignoriert",
-        "detail": "Nur der gewichtete Algorithmus verwendet sie.",
-        "action": "Gewichtet verwenden"
+        "title": "Weights are ignored",
+        "detail": "Only the weighted algorithm uses them.",
+        "action": "Use weighted"
       },
       "passive": {
-        "title": "Passive Prüfungen sind aus",
-        "detail": "Echte Anfragefehler könnten ein Replikat früher ausschließen.",
-        "action": "Aktivieren"
+        "title": "Passive checks are off",
+        "detail": "Real request failures could eject a replica sooner.",
+        "action": "Enable"
       },
       "slowStart": {
-        "title": "Kein langsamer Start",
-        "detail": "Ein neues Replikat erhält sofort seinen vollen Anteil.",
-        "action": "Über 30 s hochfahren"
+        "title": "No slow start",
+        "detail": "A new replica gets its full share at once.",
+        "action": "Ramp over 30s"
       },
       "drain": {
-        "title": "Deploys trennen offene Streams",
-        "detail": "Es ist keine Leerungszeit gesetzt.",
-        "action": "15 s leeren"
+        "title": "Deploys cut open streams",
+        "detail": "No drain time is set.",
+        "action": "Drain for 15s"
       },
       "timeout": {
-        "title": "Health-Timeout ist knapp",
-        "detail": "Prüfungen dauern bei p95 {{ms}}ms, der Timeout beträgt {{timeout}}.",
-        "action": "Auf {{next}} s erhöhen"
+        "title": "Health timeout is tight",
+        "detail": "Checks take {{ms}}ms at p95, timeout is {{timeout}}.",
+        "action": "Raise to {{next}}s"
       }
     },
     "import": {
-      "open": "Importieren",
-      "title": "Aus app.yaml importieren",
-      "description": "Fügen Sie eine app.yaml ein. Ihr loadbalancer-Block ersetzt die Konfiguration dieser App.",
+      "open": "Import",
+      "title": "Import from app.yaml",
+      "description": "Paste an app.yaml. Its loadbalancer block replaces the config of this app.",
       "yaml": "app.yaml",
-      "service": "Dienstname in der Datei (Standard {{app}})",
-      "submit": "Importieren",
-      "submitting": "Wird importiert...",
-      "cancel": "Abbrechen",
-      "done": "Load Balancer importiert"
+      "service": "Service name in the file (default {{app}})",
+      "submit": "Import",
+      "submitting": "Importing...",
+      "cancel": "Cancel",
+      "done": "Load balancer imported"
     },
     "state": {
-      "noUpstreams": "Keine Upstreams",
-      "balancing": "Verteilt",
-      "down": "Ausgefallen",
-      "degraded": "Eingeschränkt",
-      "disabled": "Deaktiviert",
-      "draining": "Wird geleert",
-      "unknown": "Unbekannt",
-      "healthy": "Fehlerfrei",
-      "disabledByOperator": "vom Betreiber deaktiviert",
-      "drainingNoConnections": "wird geleert, keine neuen Verbindungen",
-      "failingChecks": "Health-Checks schlagen fehl",
-      "notChecked": "Noch nicht geprüft",
-      "passingChecks": "Health-Checks erfolgreich"
+      "noUpstreams": "No upstreams",
+      "balancing": "Balancing",
+      "down": "Down",
+      "degraded": "Degraded",
+      "disabled": "Disabled",
+      "draining": "Draining",
+      "unknown": "Unknown",
+      "healthy": "Healthy",
+      "disabledByOperator": "disabled by operator",
+      "drainingNoConnections": "draining, no new connections",
+      "failingChecks": "Failing health checks",
+      "notChecked": "Not checked yet",
+      "passingChecks": "Passing health checks"
     }
   },
   "guided": {
     "databases": {
-      "title": "Noch keine Datenbanken",
-      "body": "Erstellen Sie auf einem Ihrer Nodes eine verwaltete Postgres-, MySQL-, Redis- oder MongoDB-Datenbank, bei der Backups und Zugangsdaten für Sie erledigt werden.",
-      "action": "Datenbank erstellen"
+      "title": "No databases yet",
+      "body": "Create a managed Postgres, MySQL, Redis or MongoDB database on one of your nodes, with backups and credentials handled for you.",
+      "action": "Create a database"
     },
     "builds": {
-      "title": "Noch keine Builds",
-      "body": "Builds erscheinen hier, wenn eine App aus einem Git-Repo oder einem Dockerfile deployt wird. Deployen Sie eine App, um den ersten zu starten.",
-      "action": "App deployen"
+      "title": "No builds yet",
+      "body": "Builds appear here when an app deploys from a Git repo or a Dockerfile. Deploy an app to start the first one.",
+      "action": "Deploy an app"
     },
     "backups": {
-      "title": "Noch nichts ist gesichert",
-      "body": "Fügen Sie eine Datenbank oder ein Volume zu einem Backup-Zeitplan hinzu oder verbinden Sie ein Backup-Ziel, dann erscheinen ihre Kopien hier.",
-      "action": "Backup-Ziele verwalten"
+      "title": "Nothing is backed up yet",
+      "body": "Add a database or volume to a backup schedule, or connect a backup target, and its copies show up here.",
+      "action": "Manage backup targets"
     },
     "firewall": {
-      "title": "Noch keine Firewall-Regeln",
-      "body": "Nur die Ports, die Ihre Apps veröffentlichen, sind offen. Fügen Sie eine Regel hinzu, um einen Port aus einem Quellbereich zu erlauben oder zu verweigern.",
-      "action": "Regel hinzufügen"
+      "title": "No firewall rules yet",
+      "body": "Only the ports your apps publish are open. Add a rule to allow or deny a port from a source range.",
+      "action": "Add a rule"
     },
     "alerts": {
-      "title": "Noch keine Alarme",
-      "body": "Alarme gehören zu einer App. Wählen Sie eine App und fügen Sie eine Regel für Crash-Loops, Domain-Zustand oder Zertifikatsablauf hinzu.",
-      "action": "App wählen"
+      "title": "No alerts yet",
+      "body": "Alerts belong to an app. Pick an app and add a rule for crash loops, domain health or certificate expiry.",
+      "action": "Choose an app"
     },
     "certificates": {
-      "title": "Noch keine Zertifikate",
-      "body": "Zertifikate werden automatisch ausgestellt, wenn Sie einer App eine Domain hinzufügen.",
-      "action": "Domain hinzufügen"
+      "title": "No certificates yet",
+      "body": "Certificates are issued automatically when you add a domain to an app.",
+      "action": "Add a domain"
     },
     "storage": {
-      "title": "Noch nichts gespeichert",
-      "body": "Images, Volumes und Caches erscheinen hier, sobald eine App auf diesem Node deployt wird.",
-      "action": "App deployen"
+      "title": "Nothing stored yet",
+      "body": "Images, volumes and caches show up here once an app deploys on this node.",
+      "action": "Deploy an app"
     }
   }
 }
