@@ -1,25 +1,25 @@
 {
-  "strip": "release，从旧到新",
-  "firstBad": "首个有问题的",
-  "live": "运行中",
+  "strip": "Releases, oldest first",
+  "firstBad": "First bad",
+  "live": "live",
   "status": {
-    "found": "某个 release 明显变差",
-    "recovered": "曾经变差，之后的某个 release 看起来又恢复正常",
-    "none_worse": "没有明显变差的 release",
-    "not_enough_data": "数据不足，无法判断"
+    "found": "A release made it clearly worse",
+    "recovered": "It got worse, and a later release looks good again",
+    "none_worse": "No release is clearly worse",
+    "not_enough_data": "Not enough data to tell"
   },
   "verdict": {
-    "good": "正常",
-    "worse": "变差",
-    "not_enough_data": "数据不足"
+    "good": "Good",
+    "worse": "Worse",
+    "not_enough_data": "Not enough data"
   },
   "rollback": {
-    "button": "回滚到 {{target}}",
-    "title": "回滚此 release？",
-    "consequence": "release {{target}} 会通过同样的就绪检查重新部署。",
-    "confirm": "回滚",
-    "pending": "正在回滚",
-    "started": "回滚已开始。",
-    "awaiting": "回滚正在等待审批。"
+    "button": "Roll back to {{target}}",
+    "title": "Roll back this release?",
+    "consequence": "Release {{target}} is redeployed through the same readiness gate.",
+    "confirm": "Roll back",
+    "pending": "Rolling back",
+    "started": "Rollback started.",
+    "awaiting": "Rollback is waiting for approval."
   }
 }
