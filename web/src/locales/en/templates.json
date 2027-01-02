@@ -193,8 +193,6 @@
   },
   "what": {
     "title": "What you will get",
-    "description_one": "One service, ready to run.",
-    "description_other": "{{count}} services, ready to run together.",
     "url": "Web address",
     "urlValue": "{{slug}}.<your server domain>",
     "ports": "Ports",
@@ -211,7 +209,9 @@
     "dependenciesNone": "None, it runs on its own",
     "backups": "Backups",
     "backupsVolumes": "Storage can be backed up and restored from the Backups page",
-    "backupsNone": "Nothing to back up"
+    "backupsNone": "Nothing to back up",
+    "description_one": "One service, ready to run.",
+    "description_other": "{{count}} services, ready to run together."
   },
   "form": {
     "title": "Set up and deploy",
@@ -275,8 +275,6 @@
   },
   "install": {
     "title": "What this installs",
-    "description_one": "One service will be created.",
-    "description_other": "{{count}} services will be created.",
     "volumes": "Volumes",
     "env": "Environment variables",
     "pin": {
@@ -288,18 +286,20 @@
       "generated": "generated",
       "required": "you provide",
       "optional": "optional"
-    }
+    },
+    "description_one": "One service will be created.",
+    "description_other": "{{count}} services will be created."
   },
   "trust": {
+    "digestHint": "The exact image content is fixed",
+    "tagHint": "A version tag can still be re-pushed upstream",
+    "floatingHint": "The latest tag or no tag. The image can change between deploys",
     "digest_one": "{{count}} image pinned by digest",
     "digest_other": "{{count}} images pinned by digest",
-    "digestHint": "The exact image content is fixed",
     "tag_one": "{{count}} image on a version tag",
     "tag_other": "{{count}} images on a version tag",
-    "tagHint": "A version tag can still be re-pushed upstream",
     "floating_one": "{{count}} image on a floating tag",
-    "floating_other": "{{count}} images on a floating tag",
-    "floatingHint": "The latest tag or no tag. The image can change between deploys"
+    "floating_other": "{{count}} images on a floating tag"
   },
   "stackFile": {
     "title": "View as stack file",
@@ -328,10 +328,6 @@
     "close": "Close",
     "accessDetails": "Access details",
     "toastDeployed": "\"{{name}}\" deployed",
-    "toastRunning_one": "{{count}} service running now.",
-    "toastRunning_other": "{{count}} services running now.",
-    "services_one": "{{count}} service starting",
-    "services_other": "{{count}} services starting",
     "progress": {
       "starting": "Starting: {{ready}} of {{total}} services ready",
       "ready": "Ready: all services are running",
@@ -339,7 +335,11 @@
       "failedReason": "{{service}} failed to start: {{reason}}",
       "logs": "View logs"
     },
-    "stillDeploying": "Another deploy is still starting. Try again in a moment."
+    "stillDeploying": "Another deploy is still starting. Try again in a moment.",
+    "toastRunning_one": "{{count}} service running now.",
+    "toastRunning_other": "{{count}} services running now.",
+    "services_one": "{{count}} service starting",
+    "services_other": "{{count}} services starting"
   },
   "access": {
     "title": "Access details",
@@ -347,8 +347,6 @@
     "open": "Open access details"
   },
   "wizard": {
-    "deployedUnder_one": "{{count}} service deployed under \"{{app}}\".",
-    "deployedUnder_other": "{{count}} services deployed under \"{{app}}\".",
     "created": "Created",
     "view": "View",
     "done": "Done",
@@ -367,7 +365,9 @@
       "entrypointSecret": "Secret used in the {{service}} entrypoint",
       "generated": "Generated on install: {{names}}",
       "missing": "Fill in the required values before deploying: {{keys}}"
-    }
+    },
+    "deployedUnder_one": "{{count}} service deployed under \"{{app}}\".",
+    "deployedUnder_other": "{{count}} services deployed under \"{{app}}\"."
   },
   "facts": {
     "license": {
