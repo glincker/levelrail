@@ -1,11 +1,11 @@
 {
-  "stillStarting": "起動中です。アドレスの応答を待っています",
-  "open": "開く",
-  "noGpu": "このアプリは GPU またはホストデバイスを必要としますが、選択したサーバーに GPU がありません。",
-  "noGpuAnywhere": "このアプリは GPU またはホストデバイスを必要としますが、使える GPU を持つサーバーがありません。",
-  "useNode": "{{name}} を使う",
-  "openNodes": "ノードを開く",
-  "diagnose": "診断",
-  "restart": "再起動",
-  "restarted": "再起動を依頼しました"
+  "stillStarting": "Still starting: waiting for the address to answer",
+  "open": "Open",
+  "noGpu": "This app asks for a GPU or host devices, and the picked server has no GPU.",
+  "noGpuAnywhere": "This app asks for a GPU or host devices, and no server has a free-to-use GPU.",
+  "useNode": "Use {{name}}",
+  "openNodes": "Open Nodes",
+  "diagnose": "Diagnose",
+  "restart": "Restart",
+  "restarted": "Restart requested"
 }
