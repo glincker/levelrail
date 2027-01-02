@@ -1,69 +1,69 @@
 {
-  "title": "クリーンアッププラン",
-  "description": "Levelrailが削除する内容を確認し、選択したものだけを適用します。",
+  "title": "Cleanup plan",
+  "description": "Review what Levelrail would remove, then apply only what you pick.",
   "tabs": {
-    "label": "クリーンアップのセクション",
-    "plan": "プラン",
-    "history": "履歴"
+    "label": "Cleanup sections",
+    "plan": "Plan",
+    "history": "History"
   },
   "stages": {
-    "containers": "コンテナ",
-    "images": "イメージ",
-    "build_cache": "ビルドキャッシュ",
-    "volumes": "ボリューム",
-    "deploy_attempts": "デプロイの試行",
-    "api_tokens": "APIトークン"
+    "containers": "Containers",
+    "images": "Images",
+    "build_cache": "Build cache",
+    "volumes": "Volumes",
+    "deploy_attempts": "Deploy attempts",
+    "api_tokens": "API tokens"
   },
-  "wholeStage": "まとめてクリーンアップされます。このステージのすべてを対象にするか、何も対象にしないかのどちらかです。",
-  "selectStage": "{{stage}}をすべて選択",
-  "selectRow": "{{name}} を選択",
+  "wholeStage": "Cleaned together, all of this stage or none.",
+  "selectStage": "Select all of {{stage}}",
+  "selectRow": "Select {{name}}",
   "locked": {
-    "database": "データベースのデータは自動的に削除されることはありません。",
-    "kept": "現時点では保持されます。",
-    "label": "ロック済み"
+    "database": "Database data is never removed automatically.",
+    "kept": "Kept for now.",
+    "label": "Locked"
   },
-  "stageNote": "実行されませんでした: {{reason}}",
-  "loading": "削除可能な項目を確認しています",
-  "empty": "削除が必要なものはありません。",
-  "error": "クリーンアッププランを読み込めませんでした。",
-  "retry": "再試行",
-  "selected": "{{count}} 件、{{size}} を選択中",
-  "none": "選択されていません",
-  "preview": "プレビュー",
-  "previewing": "プレビュー中",
-  "apply": "適用",
-  "applying": "適用中",
+  "stageNote": "Not run: {{reason}}",
+  "loading": "Checking what can be removed",
+  "empty": "Nothing needs removing.",
+  "error": "Could not load the cleanup plan.",
+  "retry": "Try again",
+  "selected": "{{size}} selected in {{count}} items",
+  "none": "Nothing selected",
+  "preview": "Preview",
+  "previewing": "Previewing",
+  "apply": "Apply",
+  "applying": "Applying",
   "confirm": {
-    "line": "{{count}} 件、{{size}} を今すぐ削除しますか?削除したデータは復元できません。",
-    "yes": "はい、削除します",
-    "cancel": "キャンセル"
+    "line": "Remove {{size}} in {{count}} items now? Deleted data cannot be restored.",
+    "yes": "Yes, delete",
+    "cancel": "Cancel"
   },
   "result": {
-    "previewed": "プレビュー: {{size}} を解放できます。",
-    "applied": "完了: {{size}} を解放しました。",
-    "ignoredTitle": "対象外",
-    "ignoredRow": "{{name}}({{stage}}): {{reason}}",
-    "failed": "実行中にエラーが報告されました: {{error}}"
+    "previewed": "Preview: {{size}} would be reclaimed.",
+    "applied": "Done: {{size}} reclaimed.",
+    "ignoredTitle": "Not touched",
+    "ignoredRow": "{{name}} ({{stage}}): {{reason}}",
+    "failed": "The run reported an error: {{error}}"
   },
   "history": {
-    "loading": "過去の実行を読み込み中",
-    "empty": "クリーンアップの実行はまだありません。",
-    "error": "クリーンアップ履歴を読み込めませんでした。",
-    "time": "時刻",
-    "by": "実行者",
-    "reclaimed": "解放量",
-    "mode": "モード",
-    "dryRun": "ドライラン",
-    "applied": "適用済み",
+    "loading": "Loading past runs",
+    "empty": "No cleanup runs yet.",
+    "error": "Could not load cleanup history.",
+    "time": "Time",
+    "by": "Started by",
+    "reclaimed": "Reclaimed",
+    "mode": "Mode",
+    "dryRun": "Dry run",
+    "applied": "Applied",
     "trigger": {
-      "scheduled": "スケジュール",
-      "manual": "手動",
-      "disk_fix": "ディスク修復"
+      "scheduled": "Scheduled",
+      "manual": "Manual",
+      "disk_fix": "Disk fix"
     },
     "kind": {
-      "user": "ユーザー",
-      "api_token": "APIトークン",
-      "schedule": "スケジュール"
+      "user": "user",
+      "api_token": "API token",
+      "schedule": "schedule"
     }
   }
 }
