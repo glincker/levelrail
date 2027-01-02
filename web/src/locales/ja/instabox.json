@@ -1,235 +1,235 @@
 {
-  "title": "サンドボックス",
-  "beta": "ベータ",
-  "loading": "読み込み中",
-  "loadError": "読み込めませんでした",
-  "retry": "再試行",
-  "cancel": "キャンセル",
-  "close": "閉じる",
+  "title": "Sandboxes",
+  "beta": "Beta",
+  "loading": "Loading",
+  "loadError": "Could not load",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "close": "Close",
   "connect": {
-    "title": "InstaBox を接続",
-    "billing": "ボックスは InstaBox のサーバー上で動作し、料金は InstaBox から請求されます。",
-    "name": "名前",
-    "apiKey": "API キー",
-    "getKey": "instabox.sh で API キーを取得",
-    "submit": "接続",
-    "pending": "接続中",
-    "keyHint": "キーは ibk_ で始まります。",
-    "keyFormat": "InstaBox のキーではないようです。ibk_ で始まり、空白は含みません。",
-    "checking": "InstaBox でキーを確認しています",
-    "factStored": "Levelrail は InstaBox でキーを確認し、暗号化して保存します。再表示はしません。",
-    "factExpiry": "ボックスは有効期間が終わると自動で削除されます。",
-    "factScopes": "キーに次の権限を付けてください:",
-    "stepKey": "API キーを作成",
-    "stepCard": "カードを追加",
-    "cardWhy": "カードのないアカウントでは、InstaBox はボックスを作成しません。",
-    "stepPaste": "キーをここに貼り付け"
+    "title": "Connect InstaBox",
+    "billing": "Boxes run on InstaBox's servers and their cost is billed by InstaBox.",
+    "name": "Name",
+    "apiKey": "API key",
+    "getKey": "Get an API key at instabox.sh",
+    "submit": "Connect",
+    "pending": "Connecting",
+    "keyHint": "Keys start with ibk_.",
+    "keyFormat": "That does not look like an InstaBox key. It starts with ibk_ and has no spaces.",
+    "checking": "Checking the key with InstaBox",
+    "factStored": "Levelrail checks the key with InstaBox, stores it encrypted and never shows it again.",
+    "factExpiry": "Every box is deleted automatically when its lifetime ends.",
+    "factScopes": "Give the key these scopes:",
+    "stepKey": "Create an API key",
+    "stepCard": "Add a card",
+    "cardWhy": "InstaBox does not create boxes for accounts without a card.",
+    "stepPaste": "Paste the key here"
   },
   "account": {
-    "select": "アカウント",
-    "connected": "{{name}} ({{login}}) として接続中",
-    "disconnect": "接続解除",
-    "disconnectTitle": "InstaBox の接続を解除しますか?",
-    "disconnectWhich": "アカウント: {{name}} ({{login}})",
-    "disconnectBoxes": "Levelrail は保存した API キーを削除します。期限まで動き続けないように、不要なボックスは先に削除してください。"
+    "select": "Account",
+    "connected": "Connected as {{name}} ({{login}})",
+    "disconnect": "Disconnect",
+    "disconnectTitle": "Disconnect InstaBox?",
+    "disconnectWhich": "Account: {{name}} ({{login}})",
+    "disconnectBoxes": "Levelrail forgets the stored API key. Delete boxes you no longer need first, so they do not keep running until they expire."
   },
-  "usage": "{{limit}} 件中 {{used}} 件のボックス",
-  "unmanaged": "外部で作成",
-  "expired": "期限切れ",
+  "usage": "{{used}} of {{limit}} boxes",
+  "unmanaged": "Created elsewhere",
+  "expired": "Expired",
   "left": {
-    "hours": "残り {{hours}} 時間 {{minutes}} 分",
-    "minutes": "残り {{minutes}} 分"
+    "hours": "{{hours}}h {{minutes}}m left",
+    "minutes": "{{minutes}}m left"
   },
   "newBox": {
-    "open": "新しいボックス",
-    "title": "新しいボックス",
-    "subtitle": "有効期間が終わるとボックスは削除されます。",
-    "name": "名前",
-    "lifetime": "有効期間",
+    "open": "New box",
+    "title": "New box",
+    "subtitle": "The box is removed when its lifetime ends.",
+    "name": "Name",
+    "lifetime": "Lifetime",
     "ttl": {
-      "30m": "30 分",
-      "1h": "1 時間",
-      "4h": "4 時間"
+      "30m": "30 minutes",
+      "1h": "1 hour",
+      "4h": "4 hours"
     },
-    "submit": "ボックスを作成",
-    "pending": "作成中",
-    "nameRule": "小文字、数字、ハイフンを 63 文字まで。"
+    "submit": "Create box",
+    "pending": "Creating",
+    "nameRule": "Lowercase letters, digits and hyphens, up to 63."
   },
   "exec": {
-    "run": "実行",
-    "running": "実行中",
-    "exitCode": "終了コード {{code}}",
-    "timedOut": "タイムアウト",
-    "truncated": "出力が長すぎるため省略されました。",
-    "stderr": "標準エラー",
-    "noOutput": "コマンドは何も出力しませんでした。"
+    "run": "Run",
+    "running": "Running",
+    "exitCode": "Exit code {{code}}",
+    "timedOut": "Timed out",
+    "truncated": "Output was cut because it is too long.",
+    "stderr": "Standard error",
+    "noOutput": "The command printed nothing."
   },
   "port": {
-    "range": "{{min}} から {{max}} までのポートを入力してください。",
-    "title": "ポートを開く",
-    "port": "ポート",
-    "access": "アクセス",
-    "private": "非公開",
-    "public": "公開",
-    "publicWarning": "リンクを知っているインターネット上の誰でもこのポートにアクセスできます。",
-    "submit": "開く",
-    "pending": "開いています",
-    "copy": "リンクをコピー",
-    "tokenNote": "このリンクにはアクセストークンが含まれます。信頼できる人にだけ共有してください。",
-    "opened": "このタブで開いたポート",
-    "linkShownOnce": "リンクは一度だけ表示されました。新しいリンクはポートを開き直すと表示されます。",
-    "closeAction": "閉じる",
-    "closeLabel": "ポート {{port}} を閉じる",
-    "closeTitle": "ポートを閉じる",
-    "closeBody": "ポート {{port}} へのリンクは使えなくなります。",
-    "closeConfirm": "ポートを閉じる"
+    "range": "Enter a port from {{min}} to {{max}}.",
+    "title": "Open a port",
+    "port": "Port",
+    "access": "Access",
+    "private": "Private",
+    "public": "Public",
+    "publicWarning": "Anyone on the internet who has the link can reach this port.",
+    "submit": "Open",
+    "pending": "Opening",
+    "copy": "Copy link",
+    "tokenNote": "This link contains an access token. Share it only with people you trust.",
+    "opened": "Ports opened in this tab",
+    "linkShownOnce": "The link was shown once. Open the port again for a new one.",
+    "closeAction": "Close",
+    "closeLabel": "Close port {{port}}",
+    "closeTitle": "Close port",
+    "closeBody": "The link to port {{port}} stops working.",
+    "closeConfirm": "Close port"
   },
   "delete": {
-    "label": "{{name}} を削除",
-    "action": "削除",
-    "title": "このボックスを削除しますか?",
-    "box": "ボックス {{name}}(現在 {{state}})",
-    "expiry": "削除しない場合の期限は {{when}} です",
-    "lost": "ファイルと実行中のプロセスは失われます。",
-    "unmanaged": "このボックスは Levelrail で作成されたものではありません。",
-    "confirm": "ボックスを削除"
+    "label": "Delete {{name}}",
+    "action": "Delete",
+    "title": "Delete this box?",
+    "box": "Box {{name}}, currently {{state}}",
+    "expiry": "It would otherwise expire on {{when}}",
+    "lost": "Its files and running processes are lost.",
+    "unmanaged": "This box was not created by Levelrail.",
+    "confirm": "Delete box"
   },
-  "stale": "最後に読み込んだ一覧を表示しています。{{error}}",
+  "stale": "Showing the last loaded list. {{error}}",
   "runner": {
-    "title": "新しいボックスでコマンドを実行",
-    "command": "実行するコマンド",
-    "run": "新しいボックスで実行",
+    "title": "Run a command in a new box",
+    "command": "Command to run",
+    "run": "Run in new box",
     "step": {
-      "create": "ボックスを作成中",
-      "run": "コマンドを実行中"
+      "create": "Creating box",
+      "run": "Running command"
     },
-    "examples": "例",
+    "examples": "Examples",
     "example": {
-      "script": "スクリプトを実行",
-      "machine": "マシンを確認",
-      "site": "ウェブサイトに接続"
+      "script": "Run a script",
+      "machine": "Look at the machine",
+      "site": "Reach a website"
     },
-    "keepFor": "ボックスの保持時間"
+    "keepFor": "Keep the box for"
   },
   "useCases": {
-    "title": "サンドボックスの活用予定",
-    "planned": "予定",
+    "title": "Where sandboxes will help",
+    "planned": "Planned",
     "restore": {
-      "title": "復元テスト",
-      "body": "使い捨てのボックスにバックアップを復元し、動くことを確認します。"
+      "title": "Restore drill",
+      "body": "Restore a backup into a throwaway box and check that it works."
     },
     "preview": {
-      "title": "エージェントのプレビュー",
-      "body": "AI エージェントにボックスを渡し、サーバーから離れた場所で変更を試します。"
+      "title": "Agent preview",
+      "body": "Give an AI agent a box to try changes away from your servers."
     },
     "compose": {
-      "title": "Compose のリハーサル",
-      "body": "デプロイ前に Compose ファイルをボックスで起動します。"
+      "title": "Compose rehearsal",
+      "body": "Start a compose file in a box before you deploy it."
     },
     "build": {
-      "title": "追加のビルドマシン",
-      "body": "サーバーが混んでいるとき、重いビルドをボックスに回します。"
+      "title": "Extra build machine",
+      "body": "Send a heavy build to a box when your server is busy."
     }
   },
   "hero": {
-    "title": "コマンドを隔離して実行",
-    "body": "InstaBox はコマンドを別のマシンで実行し、タイマーが終わるとそのマシンを削除します。",
-    "key": "API キーは暗号化して保存されます"
+    "title": "Run commands in isolation",
+    "body": "InstaBox runs your command on a separate machine. It deletes the machine when the timer ends.",
+    "key": "Your API key is stored encrypted"
   },
   "card": {
-    "title": "ボックスの作成には InstaBox へのカード登録が必要です",
-    "body": "キーは有効です。InstaBox のダッシュボードでカードを追加してから、ここでもう一度お試しください。",
-    "action": "カードを追加",
-    "nothingRan": "コマンドは実行されていません。",
-    "retryRun": "コマンドを再試行",
-    "check": "カードを追加したので再確認"
+    "title": "InstaBox needs a card before it creates boxes",
+    "body": "Your key works. Add a card in the InstaBox dashboard, then try again here.",
+    "action": "Add a card",
+    "nothingRan": "Your command did not run.",
+    "retryRun": "Try the command again",
+    "check": "I added a card, check again"
   },
   "target": {
-    "label": "ボックス一覧",
-    "new": "新しいボックス",
-    "newHint": "コマンド用に作成され、時間が来ると削除されます",
-    "full": "{{limit}} 個中 {{used}} 個のボックスを使用中です。既存のボックスを選ぶか、1 つ削除してください。",
-    "nextFree": "次のボックスは {{when}} に削除されます。",
-    "ended": "このボックスはもう存在しません。出力はページを離れるまで残ります。",
-    "useNew": "新しいボックスを使う",
-    "paused": "このボックスは一時停止中です。コマンドを実行するには再開してください。",
-    "unmanaged": "このボックスは Levelrail の外で作成されたため、ここではコマンドを実行できません。"
+    "label": "Your boxes",
+    "new": "New box",
+    "newHint": "Made for your command, deleted when its time is up",
+    "full": "All {{used}} of {{limit}} boxes are in use. Pick one of your boxes, or delete one.",
+    "nextFree": "The next one is deleted at {{when}}.",
+    "ended": "This box no longer exists. Its output stays here until you leave the page.",
+    "useNew": "Use a new box",
+    "paused": "This box is paused. Resume it to run commands.",
+    "unmanaged": "This box was created outside Levelrail, so you cannot run commands in it here."
   },
   "shell": {
-    "note": "コマンドは一度に 1 つずつ実行します。vim や top などの全画面プログラムや対話型プログラムは使えません。"
+    "note": "Runs one command at a time. Full-screen and interactive programs such as vim or top do not work here."
   },
   "plan": {
-    "title": "プランと使用量",
-    "inUse": "使用中",
-    "size": "最大ボックス",
+    "title": "Plan and usage",
+    "inUse": "In use",
+    "size": "Largest box",
     "cpu": "{{value}} vCPU",
-    "memory": "メモリ {{value}}",
-    "disk": "ディスク {{value}}",
-    "spent": "今期の利用額",
-    "spentUntil": "利用額（期間終了 {{when}}）",
-    "credits": "クレジット残高",
-    "starts": "使用した起動回数",
-    "of": "{{total}} 中 {{value}}",
-    "tier": "{{tier}} プラン",
-    "error": "プランを読み込めませんでした。"
+    "memory": "{{value}} memory",
+    "disk": "{{value}} disk",
+    "spent": "Spent this period",
+    "spentUntil": "Spent, period ends {{when}}",
+    "credits": "Credit left",
+    "starts": "Starts used",
+    "of": "{{value}} of {{total}}",
+    "tier": "{{tier}} plan",
+    "error": "The plan could not be loaded."
   },
   "template": {
-    "label": "テンプレート",
-    "default": "既定",
-    "none": "使用できるテンプレートがありません",
-    "error": "テンプレートを読み込めませんでした。新しいボックスには InstaBox の既定が使われます。",
+    "label": "Template",
+    "default": "Default",
+    "none": "No template available",
+    "error": "Templates could not be loaded. New boxes use the InstaBox default.",
     "reason": {
-      "plan": "ご利用のプランに含まれていません",
-      "restricted": "InstaBox により制限されています",
-      "other": "現在は起動できません"
+      "plan": "Not in your plan",
+      "restricted": "Restricted by InstaBox",
+      "other": "Cannot be started now"
     }
   },
   "power": {
-    "pause": "一時停止",
-    "resume": "再開",
-    "logs": "ログ",
-    "elsewhereTitle": "このボックスは外部で作成されました。続行しますか？",
-    "fork": "フォーク",
-    "snapshot": "スナップショットを保存"
+    "pause": "Pause",
+    "resume": "Resume",
+    "logs": "Logs",
+    "elsewhereTitle": "This box was made elsewhere. Continue?",
+    "fork": "Fork",
+    "snapshot": "Save snapshot"
   },
   "logs": {
-    "title": "{{name}} のログ",
-    "subtitle": "コンソール出力にはパスワードやトークンが含まれることがあります。",
-    "console": "コンソール",
-    "unavailable": "コンソールを利用できません。{{reason}}",
-    "truncated": "コンソールの末尾のみを表示しています。",
-    "empty": "コンソールは空です。",
-    "history": "このボックスの履歴",
-    "refresh": "更新"
+    "title": "Logs of {{name}}",
+    "subtitle": "Console output may contain passwords or tokens.",
+    "console": "Console",
+    "unavailable": "The console is not available. {{reason}}",
+    "truncated": "Only the end of the console is shown.",
+    "empty": "The console is empty.",
+    "history": "What happened to this box",
+    "refresh": "Refresh"
   },
   "snapshots": {
-    "title": "スナップショット",
-    "loadError": "スナップショットを読み込めませんでした。{{error}}",
-    "newBox": "ここから新しいボックス",
-    "delete": "削除",
-    "deleteLabel": "スナップショット {{name}} を削除",
-    "deleteTitle": "このスナップショットを削除しますか？",
-    "which": "スナップショット {{name}}",
-    "kept": "ここから作成したボックスは残ります。",
-    "deleteConfirm": "スナップショットを削除",
-    "elsewhereTitle": "このスナップショットから box を起動しますか?",
-    "elsewhere": "このスナップショットが Levelrail で作成した box のものか確認できません。ディスクに他人のデータが含まれている可能性があります。"
+    "title": "Snapshots",
+    "loadError": "Snapshots could not be loaded. {{error}}",
+    "newBox": "New box from this",
+    "delete": "Delete",
+    "deleteLabel": "Delete snapshot {{name}}",
+    "deleteTitle": "Delete this snapshot?",
+    "which": "Snapshot {{name}}",
+    "kept": "Boxes made from it are kept.",
+    "deleteConfirm": "Delete snapshot",
+    "elsewhereTitle": "Start a box from this snapshot?",
+    "elsewhere": "Levelrail cannot confirm that this snapshot comes from a box it created. Its disks may hold someone else's data."
   },
   "copy": {
-    "saveTitle": "{{name}} のスナップショットを保存",
-    "saveSubtitle": "スナップショットはディスクを保存します。メモリは保存されません。",
-    "save": "スナップショットを保存",
-    "saving": "保存中",
-    "forkTitle": "{{name}} をフォーク",
-    "forkSubtitle": "ディスクを新しいボックスにコピーします。このボックスは有効期間が終わると削除されます。",
-    "fork": "フォーク",
-    "forking": "フォーク中",
-    "restoreTitle": "{{name}} から新しいボックス",
-    "optionalName": "名前（任意）",
-    "snapshotNameRule": "英数字、'.'、'_'、'-' で最大128文字。sn_ や im_ で始めることはできません。"
+    "saveTitle": "Save a snapshot of {{name}}",
+    "saveSubtitle": "A snapshot keeps the disks, not the memory.",
+    "save": "Save snapshot",
+    "saving": "Saving",
+    "forkTitle": "Fork {{name}}",
+    "forkSubtitle": "Copies the disks into a new box that is deleted when its lifetime ends.",
+    "fork": "Fork",
+    "forking": "Forking",
+    "restoreTitle": "New box from {{name}}",
+    "optionalName": "Name (optional)",
+    "snapshotNameRule": "Letters, digits, '.', '_' or '-', up to 128. Not starting with sn_ or im_."
   },
   "snapshotPrompt": {
-    "text": "このボックスはまもなく削除されます。ディスクを残すにはスナップショットを保存してください。",
-    "action": "今すぐスナップショットを保存"
+    "text": "This box is deleted soon. Save a snapshot to keep its disks.",
+    "action": "Snapshot now"
   }
 }
