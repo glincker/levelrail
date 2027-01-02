@@ -1,30 +1,30 @@
 {
-  "title": "Última restauração comprovada",
+  "title": "Last proven restore",
   "state": {
-    "proven": "Comprovada",
-    "stale": "Desatualizada",
-    "failing": "Falhando",
-    "never": "Não comprovada",
-    "none": "Sem dados",
-    "not_applicable": "Não aplicável"
+    "proven": "Proven",
+    "stale": "Out of date",
+    "failing": "Failing",
+    "never": "Not proven",
+    "none": "No data",
+    "not_applicable": "Not applicable"
   },
   "kind": {
     "volume": "Volume",
-    "database": "Banco de dados"
+    "database": "Database"
   },
-  "run": "Executar simulação",
-  "started": "{{count}} simulação(ões) de restauração iniciada(s). Os resultados aparecem aqui.",
-  "startFailed": "Não foi possível iniciar a simulação de restauração.",
-  "summary": "Última restauração comprovada: {{date}}, {{proven}} de {{total}} recursos.",
-  "summaryNone": "Ainda sem prova completa, {{proven}} de {{total}} recursos comprovados.",
-  "localOnly": "Os testes de restauração precisam de um destino de backup remoto. Conecte um aqui e escolha-o para os backups deste app.",
-  "noBackup": "O teste de restauração precisa de pelo menos um backup. Faça um agora na página de backups.",
-  "openBackups": "Abrir backups",
-  "notMeasured": "não medido",
-  "recovery": "Restaurado em {{value}}, medido {{age}}",
-  "recoveryNone": "Tempo de restauração: não medido",
-  "dataWindow": "Janela de dados: {{value}}",
-  "appRecovery": "Tempo de restauração do app: {{value}}.",
-  "appRecoverySum": "Tempo de restauração do app: {{value}} (soma de restaurações separadas).",
-  "appDataWindow": "Janela de dados do app: {{value}}."
+  "run": "Run drill",
+  "started": "Started {{count}} restore drill(s). Results appear here.",
+  "startFailed": "Could not start the restore drill.",
+  "summary": "Last proven restore: {{date}}, {{proven}} of {{total}} resources.",
+  "summaryNone": "No full proof yet, {{proven}} of {{total}} resources proven.",
+  "localOnly": "Restore drills need a remote backup target. Connect one here, then choose it for this app's backups.",
+  "noBackup": "A drill needs at least one backup. Back up now from the backups page.",
+  "openBackups": "Open backups",
+  "notMeasured": "not measured",
+  "recovery": "Restored in {{value}}, timed {{age}}",
+  "recoveryNone": "Restore time: not measured",
+  "dataWindow": "Data window: {{value}}",
+  "appRecovery": "App restore time: {{value}}.",
+  "appRecoverySum": "App restore time: {{value}} (added up from separate restores).",
+  "appDataWindow": "App data window: {{value}}."
 }
