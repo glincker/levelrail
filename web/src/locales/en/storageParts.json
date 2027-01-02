@@ -23,8 +23,6 @@
     "usedNoBudget": "{{used}} used, no total budget",
     "overTrimming": "Over budget. The next sweep trims the oldest data.",
     "overWarn": "Over budget. Nothing is deleted until enforcement is on.",
-    "fullIn_one": "Full in about {{count}} day at the current rate.",
-    "fullIn_other": "Full in about {{count}} days at the current rate.",
     "perDay": "(+{{size}} a day)",
     "sources": {
       "metrics": "Metrics",
@@ -47,7 +45,9 @@
     "nothing": "Within budget: nothing would be trimmed.",
     "cut": "{{source}}: {{size}}, {{rows}} oldest rows",
     "unmet": "{{size}} stays because each source keeps a minimum.",
-    "cli": "CLI: settings telemetry storage"
+    "cli": "CLI: settings telemetry storage",
+    "fullIn_one": "Full in about {{count}} day at the current rate.",
+    "fullIn_other": "Full in about {{count}} days at the current rate."
   },
   "compact": {
     "button": "Compact database",
