@@ -1,514 +1,514 @@
 {
   "securityPage": {
     "sections": {
-      "sessionSummary": "{{username}}, connecté jusqu'à {{until}}",
-      "pairingsSummary": "{{count}} en attente",
-      "authEngineSummary": "{{count}} fonctions sur 3 disponibles"
+      "sessionSummary": "{{username}}, signed in until {{until}}",
+      "pairingsSummary": "{{count}} pending",
+      "authEngineSummary": "{{count}} of 3 features available"
     }
   },
   "general": {
     "sections": {
-      "index": "Aller à une section",
+      "index": "Jump to a section",
       "health": {
-        "title": "Santé",
-        "empty": "Aucune vérification signalée."
+        "title": "Health",
+        "empty": "No checks reported."
       },
       "platform": {
-        "title": "Plateforme"
+        "title": "Platform"
       },
       "features": {
-        "title": "Configuration des fonctionnalités",
-        "description": "Fonctionnalités backend facultatives et leur configuration sur cette instance.",
-        "keywords": "fonctionnalités secrets métriques journaux alertes docker",
-        "secrets": "Secrets (variables d'environnement chiffrées)",
-        "telemetry": "Métriques et journaux",
-        "alerts": "Règles d'alerte",
-        "docker": "Démon Docker",
-        "configured": "Configuré",
-        "notConfigured": "Non configuré",
-        "connected": "Connecté",
-        "notConnected": "Non connecté"
+        "title": "Feature configuration",
+        "description": "Optional backend features and whether this instance has them wired up.",
+        "keywords": "features secrets metrics logs alerts docker",
+        "secrets": "Secrets (encrypted env vars)",
+        "telemetry": "Metrics and logs",
+        "alerts": "Alert rules",
+        "docker": "Docker daemon",
+        "configured": "Configured",
+        "notConfigured": "Not configured",
+        "connected": "Connected",
+        "notConnected": "Not connected"
       },
       "mode": {
         "title": "Mode"
       },
       "appearance": {
-        "title": "Apparence"
+        "title": "Appearance"
       },
       "storage": {
-        "title": "Utilisation du disque",
-        "summary": "{{used}} sur {{total}} utilisés",
-        "dataDir": "Répertoire de données",
-        "unavailable": "Cette instance ne communique pas l’utilisation du disque.",
-        "free": "{{free}} libres",
-        "used": "{{used}} sur {{total}} utilisés ({{percent}} %)"
+        "title": "Disk usage",
+        "summary": "{{used}} of {{total}} used",
+        "dataDir": "Data directory",
+        "unavailable": "Disk usage is not reported by this instance.",
+        "free": "{{free}} free",
+        "used": "{{used}} of {{total}} used ({{percent}}%)"
       },
       "docker": {
-        "title": "Stockage Docker",
-        "summary": "{{total}} utilisés, {{reclaimable}} récupérables",
-        "keywords": "docker images conteneurs volumes cache build nettoyer disque",
-        "fallback": "Les détails d'utilisation sont indisponibles, mais le nettoyage fonctionne toujours.",
-        "cleanup": "Nettoyer Docker",
+        "title": "Docker storage",
+        "summary": "{{total}} used, {{reclaimable}} reclaimable",
+        "keywords": "docker images containers volumes build cache cleanup prune disk",
+        "fallback": "Usage details are unavailable, but cleanup still works.",
+        "cleanup": "Clean up Docker",
         "images": "Images",
-        "containers": "Conteneurs",
+        "containers": "Containers",
         "volumes": "Volumes",
-        "buildCache": "Cache de build",
-        "reclaimable": "{{size}} récupérables",
-        "note": "Récupérable compte tout ce que Docker juge inutilisé. Le nettoyage est plus prudent : il conserve les images taguées et les volumes nommés, et peut donc libérer moins."
+        "buildCache": "Build cache",
+        "reclaimable": "{{size}} reclaimable",
+        "note": "Reclaimable counts everything Docker considers unused. Clean up now is more careful: it keeps tagged images and named volumes, so it may free less."
       },
       "branding": {
-        "title": "Image de marque",
-        "summaryCustom": "Personnalisée : {{name}}",
-        "summaryDefault": "Marque par défaut",
-        "keywords": "marque nom logo couleur support documentation liens"
+        "title": "Branding",
+        "summaryCustom": "Custom: {{name}}",
+        "summaryDefault": "Default brand",
+        "keywords": "branding brand name logo color colour support docs links"
       },
       "deploy": {
-        "title": "URL de déploiement",
-        "keywords": "deploy url copies publique privée aperçu"
+        "title": "Deploy URLs",
+        "keywords": "deploy url copies public private preview"
       },
       "volumes": {
-        "title": "Volumes orphelins",
-        "description": "Volumes nommés dont l'application ou la base a été supprimée. \"Nettoyer maintenant\" ci-dessus n'y touche jamais ; examinez-les et supprimez-les ici.",
-        "none": "Aucun volume orphelin.",
-        "loadError": "Impossible de charger les volumes orphelins.",
-        "retry": "Réessayer",
-        "cleanup": "Nettoyer la sélection",
-        "cancel": "Annuler",
-        "delete": "Supprimer",
-        "deleting": "Suppression...",
-        "confirmIntro": "Cette action supprime définitivement :",
-        "confirmNote": "Chaque volume est revérifié juste avant sa suppression. S'il est de nouveau utilisé par une application ou une base de données, il est ignoré. Cette action est irréversible.",
-        "selected_one": "{{count}} sélectionné",
-        "selected_other": "{{count}} sélectionnés",
-        "found_one": "{{count}} volume orphelin trouvé",
-        "found_other": "{{count}} volumes orphelins trouvés",
-        "confirmTitle_one": "Supprimer {{count}} volume ?",
-        "confirmTitle_other": "Supprimer {{count}} volumes ?",
-        "issues_one": "Nettoyage terminé avec {{count}} problème. Supprimés : {{removed}}.",
-        "issues_other": "Nettoyage terminé avec {{count}} problèmes. Supprimés : {{removed}}.",
-        "removed_one": "{{count}} volume supprimé, {{size}} récupérés.",
-        "removed_other": "{{count}} volumes supprimés, {{size}} récupérés.",
-        "skipped_one": "{{count}} n'est plus orphelin, ignoré.",
-        "skipped_other": "{{count}} ne sont plus orphelins, ignorés."
+        "title": "Orphaned volumes",
+        "description": "Named volumes whose app or database was deleted. Never touched by \"Clean up now\" above; review and remove them here.",
+        "none": "No orphaned volumes.",
+        "loadError": "Could not load orphaned volumes.",
+        "retry": "Retry",
+        "cleanup": "Clean up selected",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "deleting": "Deleting...",
+        "confirmIntro": "This permanently deletes:",
+        "confirmNote": "Each one is re-checked right before deletion. If an app or database started using it again in the meantime, it is skipped. This cannot be undone.",
+        "selected_one": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "found_one": "{{count}} orphaned volume found",
+        "found_other": "{{count}} orphaned volumes found",
+        "confirmTitle_one": "Delete {{count}} volume?",
+        "confirmTitle_other": "Delete {{count}} volumes?",
+        "issues_one": "Clean up finished with {{count}} issue. Removed {{removed}}.",
+        "issues_other": "Clean up finished with {{count}} issues. Removed {{removed}}.",
+        "removed_one": "Removed {{count}} volume, reclaimed {{size}}.",
+        "removed_other": "Removed {{count}} volumes, reclaimed {{size}}.",
+        "skipped_one": "{{count}} no longer orphaned, skipped.",
+        "skipped_other": "{{count}} no longer orphaned, skipped."
       },
       "certificates": {
-        "title": "Certificats",
-        "none": "Aucun certificat émis pour l'instant",
-        "summary": "{{healthy}} sur {{total}} en bon état",
-        "attention": "{{count}} expirent bientôt ou ont expiré",
-        "manage": "Gérer"
+        "title": "Certificates",
+        "none": "No certificates issued yet",
+        "summary": "{{healthy}} of {{total}} healthy",
+        "attention": "{{count}} expiring or expired",
+        "manage": "Manage"
       },
       "secrets": {
-        "title": "Secrets et clés",
-        "summary": "Clé maître, clés de chiffrement et liaisons de secrets",
-        "keywords": "secrets clé maître rotation chiffrement clés liaisons",
-        "masterKey": "Clé principale",
-        "masterKeyHint": "Renouvelez la clé qui chiffre tous les secrets enregistrés.",
-        "masterKeyGuide": "Guide de rotation de la clé principale",
-        "binding": "Liaison des secrets à leur emplacement",
-        "bindingHint": "Une valeur liée ne se déchiffre que pour l’application et la clé où elle a été définie.",
-        "bindNow": "Lier maintenant",
-        "binding_busy": "Liaison...",
-        "legacy": "{{total}} non liés",
-        "allBound": "Tous liés",
-        "boundOf": "{{bound}} valeurs secrètes liées sur {{total}}",
-        "bound": "Valeurs liées : {{rebound}}.",
-        "boundPartial": "Valeurs liées : {{rebound}} ; échecs : {{failed}}."
+        "title": "Secrets and keys",
+        "summary": "Master key, encryption keys and secret bindings",
+        "keywords": "secrets master key rotate encryption keys bindings",
+        "masterKey": "Master key",
+        "masterKeyHint": "Rotate the key that encrypts every stored secret.",
+        "masterKeyGuide": "Master key rotation guide",
+        "binding": "Secret slot binding",
+        "bindingHint": "Bound values only decrypt for the app and key they were set on.",
+        "bindNow": "Bind now",
+        "binding_busy": "Binding...",
+        "legacy": "{{total}} legacy",
+        "allBound": "All bound",
+        "boundOf": "{{bound}} of {{total}} secret values bound",
+        "bound": "Bound {{rebound}} value(s).",
+        "boundPartial": "Bound {{rebound}} value(s), {{failed}} could not be bound."
       },
       "multiServer": {
-        "title": "Multiserveur",
-        "summary_one": "{{count}} serveur ajouté",
-        "summary_other": "{{count}} serveurs ajoutés",
-        "keywords": "plusieurs serveurs nœuds agent adresse réseau privé maillage panne politique déplacer copies",
-        "saved": "Enregistré",
-        "fromEnv": "Défini par {{envVar}}",
+        "title": "Multi-server",
+        "keywords": "multi server nodes agent address private network mesh failure policy move copies",
+        "saved": "Saved",
+        "fromEnv": "Set by {{envVar}}",
         "address": {
-          "title": "Adresse jointe par les serveurs",
-          "description": "Hôte auquel se connectent les nouveaux agents. Enregistrer vide revient à {{envVar}}."
+          "title": "Address servers dial",
+          "description": "Host new agents connect to. Saving it empty returns to {{envVar}}."
         },
         "network": {
-          "title": "Réseau privé",
-          "description": "Liaisons chiffrées entre vos serveurs.",
-          "on": "Activé",
-          "off": "Désactivé",
-          "checks": "Vérifications préalables",
-          "blocked": "Ce serveur ne peut pas encore l'exécuter. Voir les vérifications préalables.",
-          "restart": "Redémarrez le plan de contrôle pour appliquer.",
-          "enableTitle": "Activer le réseau privé ?",
-          "disableTitle": "Désactiver le réseau privé ?",
-          "enableBody": "Il démarre après le redémarrage du plan de contrôle.",
-          "disableBody_one": "{{count}} serveur ajouté peut perdre sa connexion.",
-          "disableBody_other": "{{count}} serveurs ajoutés peuvent perdre leur connexion.",
-          "enable": "Activer",
-          "disable": "Désactiver"
+          "title": "Private network",
+          "description": "Encrypted links between your servers.",
+          "on": "On",
+          "off": "Off",
+          "checks": "Readiness checks",
+          "blocked": "This server cannot run it yet. See the readiness checks.",
+          "restart": "Restart the control plane to apply.",
+          "enableTitle": "Turn on the private network?",
+          "disableTitle": "Turn off the private network?",
+          "enableBody": "It starts after the control plane restarts.",
+          "enable": "Turn on",
+          "disable": "Turn off",
+          "disableBody_one": "{{count}} added server may lose its connection.",
+          "disableBody_other": "{{count}} added servers may lose their connection."
         },
         "failure": {
-          "title": "Quand un serveur tombe",
-          "description": "Ce qui arrive aux applications et bases de données d'un serveur qui ne répond plus.",
-          "server": "Serveur",
-          "mode": "Politique de panne",
-          "default": "Utiliser la valeur par défaut",
-          "defaultNow": "Actuellement : {{mode}}. La valeur par défaut vient de {{envVar}} ou de la valeur intégrée.",
-          "noServers": "Ajoutez d'abord un serveur",
+          "title": "When a server fails",
+          "description": "What happens to apps and databases on a server that stops answering.",
+          "server": "Server",
+          "mode": "Failure policy",
+          "default": "Use the server default",
+          "defaultNow": "Currently: {{mode}}. The default comes from {{envVar}} or the built-in value.",
+          "noServers": "Add a server first",
           "modes": {
-            "off": "Ne rien faire",
-            "notify": "Me prévenir",
-            "auto": "Déplacer automatiquement"
+            "off": "Do nothing",
+            "notify": "Notify me",
+            "auto": "Move automatically"
           }
-        }
+        },
+        "summary_one": "{{count}} added server",
+        "summary_other": "{{count}} added servers"
       }
     },
     "tabs": {
-      "label": "Groupes de paramètres",
-      "overview": "Vue d’ensemble",
-      "preferences": "Préférences",
-      "branding": "Image de marque",
-      "storage": "Stockage",
-      "security": "Sécurité",
-      "attention": "à vérifier",
-      "unsaved": "modifications non enregistrées"
+      "label": "Settings groups",
+      "overview": "Overview",
+      "preferences": "Preferences",
+      "branding": "Branding",
+      "storage": "Storage",
+      "security": "Security",
+      "attention": "needs attention",
+      "unsaved": "unsaved changes"
     },
     "instance": {
       "version": "Version",
-      "releases": "Mises à jour",
-      "dashboardUrl": "URL du tableau de bord",
-      "unset": "Non définie",
-      "change": "Modifier",
-      "setUrl": "Définir l’URL",
-      "help": "Aide"
+      "releases": "Updates",
+      "dashboardUrl": "Dashboard URL",
+      "unset": "Not set",
+      "change": "Change",
+      "setUrl": "Set URL",
+      "help": "Help"
     },
-    "loadError": "Impossible de charger ces paramètres."
+    "loadError": "Could not load these settings."
   },
   "notificationsPage": {
     "sections": {
-      "index": "Sections de notification",
+      "index": "Notification sections",
       "channels": {
-        "title": "Canaux",
-        "summary_one": "{{count}} canal, {{enabled}} activé",
-        "summary_other": "{{count}} canaux, {{enabled}} activés",
-        "keywords": "webhook courriel email slack discord telegram notification alerte"
+        "title": "Channels",
+        "keywords": "webhook email slack discord telegram notify alert",
+        "summary_one": "{{count}} channel, {{enabled}} enabled",
+        "summary_other": "{{count}} channels, {{enabled}} enabled"
       },
       "heartbeat": {
-        "summary": "Ping externe vers un moniteur de votre choix",
-        "keywords": "heartbeat pulsation moniteur disponibilité alerte"
+        "summary": "Off-host ping to a monitor you choose",
+        "keywords": "heartbeat ping monitor uptime dead man alert"
       }
     }
   },
   "registriesPage": {
     "sections": {
-      "pageIndex": "Sections du registre",
+      "pageIndex": "Registry sections",
       "logins": {
-        "title": "Identifiants enregistrés",
-        "description": "Identifiants utilisés par vos builds et apps pour tirer depuis des registres privés.",
-        "summary_one": "{{count}} identifiant enregistré",
-        "summary_other": "{{count}} identifiants enregistrés",
-        "attention_one": "{{count}} identifiant expiré ou bientôt expiré",
-        "attention_other": "{{count}} identifiants expirés ou bientôt expirés"
+        "title": "Saved logins",
+        "description": "Credentials your builds and apps use to pull from private registries.",
+        "summary_one": "{{count}} saved login",
+        "summary_other": "{{count}} saved logins",
+        "attention_one": "{{count}} login expired or expiring",
+        "attention_other": "{{count}} logins expired or expiring"
       },
       "packages": {
-        "summary_one": "{{count}} registre de paquets",
-        "summary_other": "{{count}} registres de paquets"
+        "summary_one": "{{count}} package registry",
+        "summary_other": "{{count}} package registries"
       }
     }
   },
   "gitPage": {
     "sections": {
-      "pageIndex": "Sections Git",
-      "description": "Comptes connectés via {{host}}.",
-      "summary_one": "{{count}} compte",
-      "summary_other": "{{count}} comptes",
-      "attention_one": "{{count}} à reconnecter",
-      "attention_other": "{{count}} à reconnecter"
+      "pageIndex": "Git sections",
+      "description": "Accounts connected through {{host}}.",
+      "summary_one": "{{count}} account",
+      "summary_other": "{{count}} accounts",
+      "attention_one": "{{count}} needs reconnecting",
+      "attention_other": "{{count}} need reconnecting"
     }
   },
   "systemPage": {
     "sections": {
-      "index": "Aller à une section",
-      "groupSummary": "{{pass}} réussies, {{fix}} à corriger",
-      "resilienceSummary": "{{passed}} sur {{total}} réussis",
-      "loading": "Chargement",
+      "index": "Jump to a section",
+      "groupSummary": "{{pass}} passing, {{fix}} to fix",
+      "resilienceSummary": "{{passed}} of {{total}} passed",
+      "loading": "Loading",
       "keywords": {
-        "group": "doctor vérification diagnostic santé",
-        "reachability": "ports pare-feu joignable internet rappel",
-        "ups": "batterie nut alimentation arrêt onduleur",
-        "disk": "disque espace volume docker libre",
-        "resilience": "chaos récupération résilience rapport"
+        "group": "doctor check diagnostics health",
+        "reachability": "ports firewall reachable internet dialback",
+        "ups": "battery nut power shutdown",
+        "disk": "disk space volume docker free",
+        "resilience": "chaos recovery resilience report"
       }
     }
   },
   "page": {
-    "index": "Sections des mises à jour"
+    "index": "Update sections"
   },
   "agentsPage": {
     "sections": {
-      "index": "Sections des agents",
+      "index": "Agent sections",
       "signIn": {
-        "summary_one": "{{count}} connexion en attente",
-        "summary_other": "{{count}} connexions en attente"
+        "summary_one": "{{count}} sign-in waiting",
+        "summary_other": "{{count}} sign-ins waiting"
       },
       "identities": {
         "summary_one": "{{count}} agent",
         "summary_other": "{{count}} agents"
       },
       "connect": {
-        "summary": "Configuration du client, jeton et test de connexion"
+        "summary": "Client config, token and connection check"
       },
       "tokens": {
-        "title": "Jetons d'agent",
-        "description": "Jetons émis pour un agent IA. Chaque modification faite avec l'un d'eux est consignée sous le nom de l'agent dans le journal d'audit.",
-        "summary_one": "{{count}} jeton",
-        "summary_other": "{{count}} jetons"
+        "title": "Agent tokens",
+        "description": "Tokens issued to an AI agent. Every change made with one is recorded under the agent's name in the audit log.",
+        "summary_one": "{{count}} token",
+        "summary_other": "{{count}} tokens"
       }
     }
   },
   "aiControlPage": {
     "sections": {
-      "index": "Sections du contrôle IA",
+      "index": "AI control sections",
       "mode": {
-        "title": "Mode d'accès des agents",
-        "description": "Choisissez ce que les agents IA peuvent faire et dans quels environnements."
+        "title": "Agent access mode",
+        "description": "Choose what AI agents may do and in which environments."
       },
       "permissions": {
-        "title": "Autorisations des agents",
-        "description": "Limitez où les agents écrivent et quelles actions exigent une personne."
+        "title": "Agent permissions",
+        "description": "Limit where agents write and which actions need a person."
       }
     }
   },
   "aiAssistantPage": {
     "sections": {
-      "index": "Sections de l'assistant IA",
+      "index": "AI assistant sections",
       "providers": {
-        "title": "Fournisseurs",
-        "description": "Connectez un fournisseur et choisissez le modèle actif."
+        "title": "Providers",
+        "description": "Connect a provider and choose the active model."
       },
       "fallback": {
-        "summary_one": "{{count}} modèle de secours",
-        "summary_other": "{{count}} modèles de secours"
+        "summary_one": "{{count}} fallback model",
+        "summary_other": "{{count}} fallback models"
       },
       "usage": {
-        "summary": "Budget et usage mensuels de jetons"
+        "summary": "Monthly token budget and use"
       }
     }
   },
   "cliAccessPage": {
     "sections": {
-      "index": "Sections de l'accès CLI",
+      "index": "CLI access sections",
       "server": {
-        "summary": "Identité que la CLI mémorise à la connexion"
+        "summary": "Identity the CLI pins at sign-in"
       },
       "endpoints": {
-        "summary": "Endpoints d'API accessibles"
+        "summary": "Reachable API endpoints"
       },
       "requests": {
-        "title": "Demandes de connexion",
-        "description": "Approuvez ou refusez une CLI qui attend l'accès.",
-        "summary_one": "{{count}} demande en attente",
-        "summary_other": "{{count}} demandes en attente"
+        "title": "Sign-in requests",
+        "description": "Approve or deny a CLI that is waiting for access.",
+        "summary_one": "{{count}} request waiting",
+        "summary_other": "{{count}} requests waiting"
       },
       "setup": {
-        "summary": "Installer, pointer et se connecter"
+        "summary": "Install, point and sign in"
       },
       "clients": {
-        "summary": "Clients IA enregistrés"
+        "summary": "Registered AI clients"
       },
       "tokens": {
-        "summary_one": "{{count}} jeton",
-        "summary_other": "{{count}} jetons"
+        "summary_one": "{{count}} token",
+        "summary_other": "{{count}} tokens"
       }
     }
   },
   "controlPlaneBackupPage": {
     "sections": {
-      "index": "Sections de la sauvegarde du plan de contrôle",
+      "index": "Control plane backup sections",
       "snapshots": {
-        "summary": "{{count}} instantanés enregistrés",
-        "newest": "le plus récent : {{age}}",
-        "keywords": "instantané sauvegarde base de données restaurer télécharger vérifier exercice clé maître",
-        "title": "Sauvegardes du plan de contrôle",
-        "description": "Instantanés cohérents de la base de données de cette instance."
+        "summary": "{{count}} snapshots on file",
+        "newest": "newest {{age}}",
+        "keywords": "snapshot backup database restore download verify drill master key",
+        "title": "Control plane backups",
+        "description": "Consistent snapshots of this instance's own database."
       },
       "offbox": {
-        "summaryOn": "Sauvegardes externes activées",
-        "summaryOff": "Sauvegardes externes désactivées",
-        "keyUnconfirmed": "Enregistrement de la clé de récupération non confirmé",
-        "confirmStored": "Je l'ai stockée hors ligne",
-        "keywords": "reprise après sinistre chiffré séquestre clé restauration exercice destinataires réplique"
+        "summaryOn": "Off-box backups on",
+        "summaryOff": "Off-box backups off",
+        "keyUnconfirmed": "Recovery key not confirmed as saved",
+        "confirmStored": "I stored it offline",
+        "keywords": "disaster recovery encrypted escrow key restore drill game day recipients replica"
       },
       "runbook": {
-        "keywords": "runbook reprise étapes copier markdown sinistre"
+        "keywords": "runbook recovery steps copy markdown disaster"
       },
       "archives": {
-        "summary": "{{count}} lots d'archives",
-        "keywords": "archive anciennes lignes historique restaurer télécharger rétention lots"
+        "summary": "{{count}} archive bundles",
+        "keywords": "archive old rows history restore download retention bundles"
       },
       "standby": {
-        "keywords": "standby réplique synchroniser basculement second serveur"
+        "keywords": "standby replica sync failover second server"
       }
     },
-    "title": "Sauvegarde du plan de contrôle",
-    "description": "Snapshots de la base de données de cette instance, sauvegardes chiffrées hors machine, séquestre de clés et exercices de restauration.",
-    "helpLabel": "Guide de reprise après sinistre",
+    "title": "Control plane backup",
+    "description": "Snapshots of this instance's own database, off-box encrypted backups, key escrow, and restore drills.",
+    "helpLabel": "Disaster recovery guide",
     "backup": {
-      "neverVerified": "jamais vérifiée",
-      "verified": "vérifiée",
-      "verificationFailed": "échec de la vérification",
+      "neverVerified": "never verified",
+      "verified": "verified",
+      "verificationFailed": "verification failed",
       "sha256": "sha256",
-      "verifiedToast": "Sauvegarde vérifiée.",
-      "verifyFailedToast": "Échec de la vérification : {{detail}}",
-      "verifying": "Vérification...",
-      "verify": "Vérifier",
-      "download": "Télécharger",
-      "delete": "Supprimer",
-      "deleteTitle": "Supprimer la sauvegarde ?",
-      "deleteBody": "<name>{{name}}</name> est supprimée définitivement de ce serveur. Cette action est irréversible.",
-      "cancel": "Annuler",
-      "deletedToast": "Sauvegarde supprimée.",
-      "deleting": "Suppression...",
-      "createdToast": "Sauvegarde {{name}} créée.",
-      "backingUp": "Sauvegarde en cours...",
-      "backUpNow": "Sauvegarder maintenant",
-      "masterKeyTitle": "La clé maître n'est pas incluse dans une sauvegarde",
-      "masterKeyBody": "Les secrets du snapshot sont chiffrés avec elle : sans la même clé maître, une restauration les laisse illisibles. Conservez la clé séparément.",
-      "empty": "Aucune sauvegarde pour l'instant. Utilisez « Sauvegarder maintenant » pour créer la première."
+      "verifiedToast": "Backup verified.",
+      "verifyFailedToast": "Verification failed: {{detail}}",
+      "verifying": "Verifying...",
+      "verify": "Verify",
+      "download": "Download",
+      "delete": "Delete",
+      "deleteTitle": "Delete backup?",
+      "deleteBody": "<name>{{name}}</name> is permanently removed from this server. This cannot be undone.",
+      "cancel": "Cancel",
+      "deletedToast": "Backup deleted.",
+      "deleting": "Deleting...",
+      "createdToast": "Backup {{name}} created.",
+      "backingUp": "Backing up...",
+      "backUpNow": "Back up now",
+      "masterKeyTitle": "The master key is not included in a backup",
+      "masterKeyBody": "Secrets in the snapshot are encrypted with it, so a restore without the same master key leaves them unreadable. Store the key separately.",
+      "empty": "No backups yet. Use “Back up now” to take the first one."
     }
   },
   "backupTargetsPage": {
     "sections": {
-      "index": "Sections des cibles de sauvegarde",
+      "index": "Backup target sections",
       "targets": {
-        "title": "Cibles",
-        "description": "Où les sauvegardes sont stockées et testées.",
-        "keywords": "cible de sauvegarde s3 r2 bucket sftp disque local tester ajouter supprimer"
+        "title": "Targets",
+        "description": "Where backups are stored and tested.",
+        "keywords": "backup target s3 r2 bucket sftp local disk test add delete"
       },
       "local": {
-        "summary": "Dernière sauvegarde réussie : {{when}}",
-        "keywords": "disque local état espace faible ignoré conserver espace libre"
+        "summary": "Last good backup: {{when}}",
+        "keywords": "local disk status low disk skip keep floor free space"
       },
       "copies": {
-        "summaryOff": "Copies désactivées",
-        "keywords": "seconde copie répliquer externe miroir destination"
+        "summaryOff": "Copies off",
+        "keywords": "second copy replicate offsite mirror destination"
       },
       "peer": {
-        "summary": "Associer un autre serveur pour les copies",
-        "keywords": "serveur pair associer code révoquer client serveur à serveur"
+        "summary": "Pair another server for copies",
+        "keywords": "peer server pair code revoke client server to server"
       }
     },
     "rail": {
-      "overview": "Aperçu"
+      "overview": "Overview"
     }
   },
   "storagePage": {
     "sections": {
-      "index": "Sections du stockage",
+      "index": "Storage sections",
       "builtin": {
-        "keywords": "stockage objet intégré s3 minio buckets local bêta"
+        "keywords": "built-in object storage s3 minio buckets local beta"
       },
       "destinations": {
         "title": "Destinations",
-        "description": "Où envoyer les sauvegardes et les dumps.",
+        "description": "Where backups and dumps can be sent.",
         "summary": "{{count}} destinations",
-        "keywords": "destination s3 nœud disque stockage objet tester supprimer ajouter"
+        "keywords": "destination s3 node disk object storage test delete add"
       },
       "defaults": {
-        "summary": "{{set}} classes de données sur {{total}} définies",
-        "keywords": "destination par défaut sauvegardes dumps classe de données"
+        "summary": "{{set}} of {{total}} data classes set",
+        "keywords": "default destination backups dumps data class"
       },
       "logArchive": {
-        "summary": "Envoyer les journaux vers une archive",
-        "keywords": "archive des journaux rétention planification portée objets politique"
+        "summary": "Ship logs to an archive",
+        "keywords": "log archive retention schedule scope objects policy"
       }
     }
   },
   "drReportPage": {
     "sections": {
-      "index": "Sections du rapport de reprise",
+      "index": "Recovery report sections",
       "rehydrate": {
-        "summaryIdle": "Planifier ou lancer une reprise complète du serveur",
-        "keywords": "réhydrater reprise complète du serveur simulation plan sauvegardes anciennes restaurer"
+        "summaryIdle": "Plan or run a whole-server recovery",
+        "keywords": "rehydrate whole server recovery dry run plan stale backups restore"
       },
       "report": {
-        "title": "Dernier rapport",
-        "keywords": "rapport éléments état restaurable échoué bloqué ignoré"
+        "title": "Last report",
+        "keywords": "report items status restorable failed blocked skipped"
       }
     }
   },
   "databaseUpgradesPage": {
     "sections": {
       "policy": {
-        "keywords": "politique de mise à niveau base de données automatique fenêtre cron fuseau horaire vérifier annuler notifier",
-        "summaryDefault": "Valeur par défaut de la plateforme utilisée",
-        "summaryCustom": "Politique personnalisée enregistrée",
-        "summaryLoading": "Chargement de la politique"
+        "keywords": "database upgrade policy auto upgrade window cron timezone verify revert notify",
+        "summaryDefault": "Using the platform default",
+        "summaryCustom": "Custom policy saved",
+        "summaryLoading": "Loading policy"
       },
-      "index": "Aller à un réglage de mise à niveau"
+      "index": "Jump to an upgrade setting"
     }
   },
   "betaFeaturesPage": {
     "sections": {
-      "index": "Aller à un groupe de fonctions",
-      "groupSummary": "{{on}} sur {{total}} activées"
+      "index": "Jump to a feature group",
+      "groupSummary": "{{on}} of {{total}} on"
     }
   },
   "ssoPage": {
     "sections": {
-      "index": "Aller à une section d'authentification unique",
-      "samlSummary": "{{on}} sur {{total}} connectées",
-      "enforceOn": "SSO obligatoire pour se connecter",
-      "enforceOff": "Connexion par mot de passe toujours permise",
-      "certReady": "Certificat disponible",
-      "certNone": "Pas encore de certificat",
-      "samlKeywords": "saml connexion fournisseur d'identité idp métadonnées okta entra",
-      "oidcKeywords": "oidc openid connect politique émetteur domaine",
-      "mappingsKeywords": "mappage de groupes rôle équipe claim",
-      "enforceKeywords": "imposer sso obligatoire mot de passe secours root",
-      "scimKeywords": "scim provisionnement annuaire jeton rôle par défaut",
-      "certKeywords": "certificat du fournisseur de service sp saml signature",
-      "oidcSummary_one": "{{count}} politique",
-      "oidcSummary_other": "{{count}} politiques",
-      "mappingsSummary_one": "{{count}} mappage",
-      "mappingsSummary_other": "{{count}} mappages",
-      "scimSummary_one": "{{count}} jeton",
-      "scimSummary_other": "{{count}} jetons"
+      "index": "Jump to a single sign-on section",
+      "samlSummary": "{{on}} of {{total}} connected",
+      "enforceOn": "SSO required for sign-in",
+      "enforceOff": "Password sign-in still allowed",
+      "certReady": "Certificate available",
+      "certNone": "No certificate yet",
+      "samlKeywords": "saml connection identity provider idp metadata okta entra",
+      "oidcKeywords": "oidc openid connect policy issuer domain",
+      "mappingsKeywords": "group mapping role team claim",
+      "enforceKeywords": "enforce sso required password break glass root",
+      "scimKeywords": "scim provisioning directory token default role",
+      "certKeywords": "service provider certificate sp certificate saml signing",
+      "oidcSummary_one": "{{count}} policy",
+      "oidcSummary_other": "{{count}} policies",
+      "mappingsSummary_one": "{{count}} mapping",
+      "mappingsSummary_other": "{{count}} mappings",
+      "scimSummary_one": "{{count}} token",
+      "scimSummary_other": "{{count}} tokens"
     }
   },
   "sessionPolicyPage": {
     "sections": {
-      "index": "Aller à une section de la politique de session",
-      "recoverySummary": "Votre adresse est {{address}}",
-      "addressBlocked": "Votre adresse {{address}} n'est pas autorisée",
-      "recoveryKeywords": "récupération verrouillage adresse liste autorisée ip root",
-      "teamsTitle": "Politiques d'équipe",
-      "teamsSummary": "{{with}} équipes sur {{total}} ont une politique"
+      "index": "Jump to a session policy section",
+      "recoverySummary": "Your address is {{address}}",
+      "addressBlocked": "Your address {{address}} is not allowed",
+      "recoveryKeywords": "recovery lockout address allowlist ip root",
+      "teamsTitle": "Team policies",
+      "teamsSummary": "{{with}} of {{total}} teams have a policy"
     }
   },
   "oauthPage": {
     "sections": {
-      "index": "Aller à un fournisseur de connexion",
-      "providerKeywords": "{{provider}} oauth connexion client id secret callback"
+      "index": "Jump to a sign-in provider",
+      "providerKeywords": "{{provider}} oauth sign in client id secret callback"
     }
   },
   "mobileDevicesPage": {
     "sections": {
-      "index": "Aller à une section mobile",
-      "pairingSummary": "Code valable jusqu'à {{time}}",
-      "pairingKeywords": "appairage code lien qr téléphone",
-      "devicesKeywords": "appareils appairés téléphone révoquer expiré"
+      "index": "Jump to a mobile section",
+      "pairingSummary": "Code valid until {{time}}",
+      "pairingKeywords": "pair code link qr phone",
+      "devicesKeywords": "paired devices phone revoke expired"
     }
   },
   "pluginsPage": {
     "sections": {
-      "index": "Aller à une section de plugins",
-      "keysKeywords": "clés de confiance signature éditeur clé publique",
-      "marketplaceSummary": "Parcourir et installer des plugins",
-      "marketplaceKeywords": "place de marché catalogue installer source recherche",
-      "keysSummary_one": "{{count}} clé de confiance",
-      "keysSummary_other": "{{count}} clés de confiance",
-      "panelsSummary_one": "{{count}} panneau",
-      "panelsSummary_other": "{{count}} panneaux",
-      "installedSummary_one": "{{count}} plugin installé",
-      "installedSummary_other": "{{count}} plugins installés",
-      "needsReview_one": "{{count}} plugin à examiner",
-      "needsReview_other": "{{count}} plugins à examiner"
+      "index": "Jump to a plugin section",
+      "keysKeywords": "trusted keys signing signature publisher public key",
+      "marketplaceSummary": "Browse and install plugins",
+      "marketplaceKeywords": "marketplace catalog install source search",
+      "keysSummary_one": "{{count}} trusted key",
+      "keysSummary_other": "{{count}} trusted keys",
+      "panelsSummary_one": "{{count}} panel",
+      "panelsSummary_other": "{{count}} panels",
+      "installedSummary_one": "{{count}} plugin installed",
+      "installedSummary_other": "{{count}} plugins installed",
+      "needsReview_one": "{{count}} plugin needs review",
+      "needsReview_other": "{{count}} plugins need review"
     }
   }
 }
