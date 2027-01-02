@@ -1,151 +1,150 @@
 {
   "title": "Hub",
-  "description": "Qué se está ejecutando, qué espera y por qué, y qué cambió hace poco.",
+  "description": "What is running, what is waiting and why, and what changed recently.",
   "filters": {
-    "label": "Filtrar el hub",
+    "label": "Filter the hub",
     "app": "App",
-    "allApps": "Todas las apps",
-    "status": "Estado",
-    "allStatuses": "Cualquiera",
-    "kind": "Tipo",
-    "allKinds": "Todos",
-    "clear": "Borrar filtros",
-    "statusGroup": "Filtrar por estado"
+    "allApps": "All apps",
+    "status": "Status",
+    "allStatuses": "Any",
+    "kind": "Kind",
+    "allKinds": "All",
+    "clear": "Clear filters",
+    "statusGroup": "Filter by status"
   },
   "status": {
-    "running": "En curso",
-    "succeeded": "Listo",
-    "failed": "Fallido",
-    "cancelled": "Cancelado",
-    "canceled": "Cancelado",
-    "ready": "Listo",
-    "queued": "En cola",
-    "building": "Compilando",
-    "held": "Retenido",
-    "superseded": "Reemplazado",
-    "rolled_back": "Revertido",
-    "pending": "Pendiente",
-    "skipped": "Omitido"
+    "running": "Running",
+    "succeeded": "Ready",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "canceled": "Cancelled",
+    "ready": "Ready",
+    "queued": "Queued",
+    "building": "Building",
+    "held": "Held",
+    "superseded": "Superseded",
+    "rolled_back": "Rolled back",
+    "pending": "Pending",
+    "skipped": "Skipped"
   },
   "kind": {
-    "deploy": "Despliegue",
+    "deploy": "Deploy",
     "pipeline": "Pipeline"
   },
   "cache": {
-    "hit": "Caché acierto {{count}}",
-    "partial": "Caché parcial {{count}}",
-    "miss": "Caché fallo {{count}}",
-    "unknown": "Caché desconocido {{count}}"
+    "hit": "Cache hit {{count}}",
+    "partial": "Cache partial {{count}}",
+    "miss": "Cache miss {{count}}",
+    "unknown": "Cache unknown {{count}}"
   },
   "runs": {
-    "title": "Ejecuciones recientes"
+    "title": "Recent runs"
   },
-  "openRun": "Abrir ejecución",
-  "ranOn": "Ejecutado en {{node}}",
-  "stageProgress": "{{done}} de {{total}} etapas listas",
-  "noStages": "Aún sin etapas",
+  "openRun": "Open run",
+  "ranOn": "Ran on {{node}}",
+  "stageProgress": "{{done}} of {{total}} stages done",
+  "noStages": "No stages yet",
   "nodes": {
-    "title": "Nodos de compilación",
-    "none": "Aún no hay nodos de compilación.",
-    "slots": "{{used}} de {{total}} ranuras",
-    "waiting": "{{count}} en espera",
-    "elastic": "Elástico",
-    "picked": "Siguiente elegido"
+    "title": "Build nodes",
+    "none": "No build nodes yet.",
+    "slots": "{{used}} of {{total}} slots",
+    "waiting": "{{count}} waiting",
+    "elastic": "Elastic",
+    "picked": "Next pick"
   },
-  "loadMore": "Cargar más",
-  "retry": "Reintentar",
+  "loadMore": "Load more",
+  "retry": "Retry",
   "error": {
-    "title": "No se pudo cargar el hub"
+    "title": "Could not load the hub"
   },
   "empty": {
-    "title": "Aún no se ha ejecutado nada",
-    "description": "Los despliegues y las ejecuciones de pipelines aparecen aquí al iniciarse.",
-    "noMatch": "Ninguna ejecución coincide con estos filtros",
-    "noMatchHint": "Prueba otro estado o borra los filtros."
+    "title": "Nothing has run yet",
+    "description": "Deploys and pipeline runs show up here as they start.",
+    "noMatch": "No runs match these filters",
+    "noMatchHint": "Try another status or clear the filters."
   },
   "bucket": {
-    "running": "En curso",
-    "succeeded": "Listo",
-    "failed": "Fallido",
-    "cancelled": "Cancelado",
-    "other": "Otro"
+    "running": "Running",
+    "succeeded": "Ready",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "other": "Other"
   },
   "jobs": {
-    "toggle": "Trabajos ({{count}})",
-    "label": "Trabajos de {{app}}"
+    "toggle": "Jobs ({{count}})",
+    "label": "Jobs of {{app}}"
   },
   "views": {
-    "label": "Vista del hub",
-    "queue": "Cola",
-    "recent": "Ejecuciones",
-    "runners": "Ejecutores"
+    "label": "Hub view",
+    "queue": "Queue",
+    "recent": "Runs",
+    "runners": "Runners"
   },
   "queue": {
-    "title": "Cola",
-    "summary": "{{running}} en ejecución, {{waiting}} en espera, {{used}} de {{total}} ranuras de compilación en uso.",
-    "held": "La cola de compilación está retenida.",
-    "truncated": "Solo se muestra parte del trabajo pendiente.",
-    "empty": "Nada en ejecución ni en espera",
-    "emptyDescription": "Las compilaciones, despliegues y trabajos de pipeline aparecen aquí mientras no terminan.",
-    "noMatch": "Ningún trabajo coincide con estos filtros",
-    "cancel": "Cancelar",
-    "until": "hasta {{time}}",
+    "title": "Queue",
+    "summary": "{{running}} running, {{waiting}} waiting, {{used}} of {{total}} build slots in use.",
+    "held": "The build queue is held.",
+    "truncated": "Only part of the unfinished work is listed.",
+    "empty": "Nothing is running or waiting",
+    "emptyDescription": "Builds, deploys and pipeline jobs show up here while they are unfinished.",
+    "noMatch": "No work matches these filters",
+    "cancel": "Cancel",
+    "until": "until {{time}}",
     "type": {
-      "build": "Compilación",
-      "deploy": "Despliegue",
-      "pipeline_run": "Ejecución de pipeline",
-      "pipeline_job": "Trabajo de pipeline"
+      "build": "Build",
+      "deploy": "Deploy",
+      "pipeline_run": "Pipeline run",
+      "pipeline_job": "Pipeline job"
     },
     "state": {
-      "running": "En ejecución",
-      "waiting": "En espera"
+      "running": "Running",
+      "waiting": "Waiting"
     },
     "blocker": {
-      "node_offline": "Esperando a un servidor desconectado",
-      "slot": "Esperando una ranura de compilación",
-      "project_slot": "Esperando una ranura del proyecto",
-      "memory_pressure": "Retenido por presión de memoria",
-      "queue_paused": "La cola de compilación está retenida",
-      "freeze": "Ventana de congelación",
-      "approval": "Esperando aprobación",
-      "runner": "Esperando un ejecutor",
-      "app_busy": "Detrás del despliegue actual de esta app",
-      "concurrency": "Detrás de otra ejecución de su grupo de concurrencia",
-      "dependency": "Esperando trabajos anteriores",
-      "held": "Retenido",
-      "starting": "Iniciando"
+      "node_offline": "Waiting for an offline server",
+      "slot": "Waiting for a build slot",
+      "project_slot": "Waiting for a project build slot",
+      "memory_pressure": "Held by memory pressure",
+      "queue_paused": "Build queue is held",
+      "freeze": "Freeze window",
+      "approval": "Waiting for approval",
+      "runner": "Waiting for a runner",
+      "app_busy": "Behind this app's current deploy",
+      "concurrency": "Behind another run in its concurrency group",
+      "dependency": "Waiting for earlier jobs",
+      "held": "Held",
+      "starting": "Starting"
     },
     "filters": {
-      "blocker": "Bloqueo",
-      "project": "Proyecto",
-      "all": "Todos"
+      "blocker": "Blocker",
+      "project": "Project",
+      "all": "All"
     },
     "confirm": {
-      "title": "¿Cancelar el trabajo de {{app}}?",
-      "deploy": "El despliegue se detiene. Uno que ya recibe tráfico no se puede cancelar.",
-      "pipeline": "Se cancela la ejecución o el trabajo, junto con los trabajos que dependen de él.",
-      "confirm": "Cancelarlo",
-      "keep": "Dejar en marcha"
+      "title": "Cancel work on {{app}}?",
+      "deploy": "The deploy stops. One that already took traffic cannot be canceled.",
+      "pipeline": "The run or job is canceled, along with jobs that depend on it.",
+      "confirm": "Cancel it",
+      "keep": "Keep running"
     }
   },
   "runners": {
     "status": {
-      "ready": "Listo",
-      "busy": "Ocupado",
-      "offline": "Sin conexión",
-      "draining": "Vaciándose",
-      "pressure": "Bajo presión"
+      "ready": "Ready",
+      "busy": "Busy",
+      "offline": "Offline",
+      "draining": "Draining",
+      "pressure": "Under pressure"
     },
-    "jobs_one": "{{count}} trabajo de pipeline",
-    "jobs_other": "{{count}} trabajos de pipeline",
-    "jobs_many": "{{count}} trabajos de pipeline",
-    "pressure": "Presión: {{level}}",
-    "work": "Ejecutándose en {{name}}"
+    "pressure": "Pressure: {{level}}",
+    "work": "Running on {{name}}",
+    "jobs_one": "{{count}} pipeline job",
+    "jobs_other": "{{count}} pipeline jobs"
   },
   "actions": {
-    "logs": "Registros",
-    "retryStarted": "Se inició el reintento de {{app}}.",
-    "retryPending": "El reintento de {{app}} está esperando aprobación.",
-    "retryTooOld": "Esta ejecución es demasiado antigua para reintentarla aquí. Abre el historial de despliegues de la app."
+    "logs": "Logs",
+    "retryStarted": "Retry started for {{app}}.",
+    "retryPending": "Retry of {{app}} is waiting for approval.",
+    "retryTooOld": "This run is too old to retry here. Open the app's deploy history."
   }
 }
