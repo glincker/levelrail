@@ -393,8 +393,9 @@ jobs:
       - name: go test
         env:
           GO_TEST_FLAGS: ${{ matrix.flags }}
-          # Optimized, the internal/api test build needs about 20 GB and kills the runner.
-          GO_TEST_GCFLAGS: ${{ startsWith(matrix.lane, 'api-') && 'github.com/glincker/levelrail/internal/api=-N -l' || '' }}
+          # The internal/api test build peaked at 20 GB with default flags; these keep it near 13 GB.
+          GO_TEST_GCFLAGS: ${{ startsWith(matrix.lane, 'api-') && 'github.com/glincker/levelrail/internal/api=-N -l -dwarf=false -c=1' || '' }}
+          GOGC: ${{ startsWith(matrix.lane, 'api-') && '40' || '100' }}
           SHARD: ${{ matrix.shard }}
           TEST_NAME_FILTER: ${{ matrix.name_filter }}
           COVERPROFILE: coverage-${{ matrix.lane }}.out
