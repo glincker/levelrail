@@ -1,18 +1,18 @@
 {
-  "title": "Пользователь процесса",
-  "tip": "Переопределяет USER и WORKDIR образа.",
-  "imageDefault": "Значение образа",
-  "absolutePath": "Укажите абсолютный путь, начинающийся с /.",
-  "rootWarning": "Процесс работает от root и имеет полные права внутри контейнера.",
-  "save": "Сохранить",
-  "saving": "Сохранение",
-  "saved": "Пользователь процесса сохранён.",
+  "title": "Process user",
+  "tip": "Overrides the USER and WORKDIR of the image.",
+  "imageDefault": "Image default",
+  "absolutePath": "Enter an absolute path that starts with /.",
+  "rootWarning": "The process runs as root and has full rights inside the container.",
+  "save": "Save",
+  "saving": "Saving",
+  "saved": "Process user saved.",
   "user": {
-    "title": "Пользователь",
-    "help": "Имя или uid, при необходимости с :группой."
+    "title": "User",
+    "help": "Name or uid, optionally followed by :group."
   },
   "workingDir": {
-    "title": "Рабочий каталог",
-    "help": "Абсолютный путь, в котором запускается процесс."
+    "title": "Working directory",
+    "help": "Absolute path the process starts in."
   }
 }
