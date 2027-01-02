@@ -1,294 +1,294 @@
 {
   "saveStatus": {
-    "saving": "Сохранение",
-    "saved": "Сохранено",
-    "error": "Не удалось сохранить"
+    "saving": "Saving",
+    "saved": "Saved",
+    "error": "Could not save"
   },
   "breadcrumb": {
-    "label": "Навигационная цепочка"
+    "label": "Breadcrumb"
   },
   "pagination": {
-    "label": "Постраничная навигация",
-    "status": "Страница {{page}} из {{count}}",
-    "previous": "Предыдущая страница",
-    "next": "Следующая страница"
+    "label": "Pagination",
+    "status": "Page {{page}} of {{count}}",
+    "previous": "Previous page",
+    "next": "Next page"
   },
   "stepper": {
-    "decrease": "Уменьшить",
-    "increase": "Увеличить"
+    "decrease": "Decrease",
+    "increase": "Increase"
   },
   "chip": {
-    "remove": "Удалить {{label}}"
+    "remove": "Remove {{label}}"
   },
   "timeRangeControls": {
-    "label": "Период времени",
-    "refresh": "Обновить"
+    "label": "Time range",
+    "refresh": "Refresh"
   },
   "logToolbar": {
     "strip": {
-      "label": "Ошибки и предупреждения в этих строках",
-      "bar": "Строки с {{from}} по {{to}}: ошибок {{errors}}, предупреждений {{warnings}}. Перейти.",
-      "errors": "Ошибки: {{n}}",
-      "warnings": "Предупреждения: {{n}}"
+      "label": "Errors and warnings in these lines",
+      "bar": "Lines {{from}} to {{to}}: errors {{errors}}, warnings {{warnings}}. Jump there.",
+      "errors": "Errors {{n}}",
+      "warnings": "Warnings {{n}}"
     },
-    "level": "Уровень логов",
+    "level": "Log level",
     "levels": {
-      "all": "Все",
-      "errors": "Ошибки",
-      "warnings": "Предупреждения",
+      "all": "All",
+      "errors": "Errors",
+      "warnings": "Warnings",
       "info": "Info",
       "debug": "Debug"
     },
-    "filterPlaceholder": "Фильтр строк, -слово скрывает",
-    "filterLabel": "Фильтр строк лога",
-    "jumpToError": "К первой ошибке",
-    "copy": "Копировать",
-    "copied": "Скопировано",
-    "copiedAnnounce": "Скопировано в буфер обмена",
-    "download": "Скачать",
-    "shownOf": "{{shown}} из {{total}} строк",
-    "wrap": "Переносить строки",
-    "copySelection": "Копировать выделенное",
-    "copyAll": "Копировать все видимое",
-    "noErrors": "В этих строках ошибок нет",
-    "errorPosition": "{{position}} из {{total}}"
+    "filterPlaceholder": "Filter lines, -word hides",
+    "filterLabel": "Filter log lines",
+    "jumpToError": "Jump to first error",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copiedAnnounce": "Copied to clipboard",
+    "download": "Download",
+    "shownOf": "{{shown}} of {{total}} lines",
+    "wrap": "Wrap lines",
+    "copySelection": "Copy selection",
+    "copyAll": "Copy all visible",
+    "noErrors": "No errors in these lines",
+    "errorPosition": "{{position}} of {{total}}"
   },
   "filterChips": {
-    "group": "Активные фильтры",
-    "clearAll": "Сбросить все фильтры",
-    "showing": "Показано {{shown}} из {{total}}",
-    "emptyTitle": "Ничего не найдено по этим фильтрам",
-    "emptyBody_one": "На месте {{count}} элемент. Уберите фильтр или сбросьте все.",
-    "emptyBody_few": "На месте {{count}} элемента. Уберите фильтр или сбросьте все.",
-    "emptyBody_many": "На месте {{count}} элементов. Уберите фильтр или сбросьте все.",
-    "emptyBody_other": "На месте {{count}} элемента. Уберите фильтр или сбросьте все.",
-    "status": "Статус: {{value}}",
-    "search": "Поиск: {{value}}",
-    "tag": "Тег: {{value}}",
-    "environment": "Окружение: {{value}}",
-    "engine": "Движок: {{value}}",
-    "labels": "Метки: {{value}}"
+    "group": "Active filters",
+    "clearAll": "Clear all filters",
+    "showing": "Showing {{shown}} of {{total}}",
+    "emptyTitle": "Nothing matches these filters",
+    "status": "Status: {{value}}",
+    "search": "Search: {{value}}",
+    "tag": "Tag: {{value}}",
+    "environment": "Environment: {{value}}",
+    "engine": "Engine: {{value}}",
+    "labels": "Labels: {{value}}",
+    "emptyBody_one": "Your {{count}} item is still here. Remove a filter or clear them all.",
+    "emptyBody_few": "All {{count}} items are still here. Remove a filter or clear them all.",
+    "emptyBody_many": "All {{count}} items are still here. Remove a filter or clear them all.",
+    "emptyBody_other": "All {{count}} items are still here. Remove a filter or clear them all."
   },
   "listKeys": {
-    "title": "Горячие клавиши",
-    "down": "следующая строка",
-    "up": "предыдущая строка",
-    "select": "выбрать строку",
-    "open": "открыть строку",
-    "filter": "перейти к фильтру",
-    "hint": "показать или скрыть это окно",
-    "close": "Скрыть горячие клавиши"
+    "title": "Keyboard shortcuts",
+    "down": "next row",
+    "up": "previous row",
+    "select": "select row",
+    "open": "open row",
+    "filter": "focus the filter",
+    "hint": "show or hide this",
+    "close": "Hide keyboard shortcuts"
   },
   "guidedEmpty": {
-    "viaCli": "Или сделайте это через CLI",
-    "cliLabel": "Команда CLI"
+    "viaCli": "Or do it from the CLI",
+    "cliLabel": "CLI command"
   },
   "savedViews": {
-    "button": "Представления",
-    "label": "Сохраненные представления",
-    "empty": "Сохраненных представлений пока нет.",
-    "apply": "Применить представление {{name}}",
-    "delete": "Удалить представление {{name}}",
-    "deleted": "Представление удалено",
-    "saved": "Представление {{name}} сохранено",
-    "namePlaceholder": "Сохранить текущие фильтры как",
-    "shareTeam": "Поделиться с командой",
-    "teamBadge": "Команда",
-    "save": "Сохранить представление"
+    "button": "Views",
+    "label": "Saved views",
+    "empty": "No saved views yet.",
+    "apply": "Apply view {{name}}",
+    "delete": "Delete view {{name}}",
+    "deleted": "View deleted",
+    "saved": "Saved view {{name}}",
+    "namePlaceholder": "Save current filters as",
+    "shareTeam": "Share with my team",
+    "teamBadge": "Team",
+    "save": "Save view"
   },
   "sidebarPrimary": "Primary",
-  "pasteField": "Вставить",
+  "pasteField": "Paste",
   "effects": {
-    "label": "Визуальные эффекты: {{name}}",
-    "menu": "Визуальные эффекты",
+    "label": "Visual effects: {{name}}",
+    "menu": "Visual effects",
     "full": {
-      "name": "Полные",
-      "hint": "Медленный свет и плавные шаги"
+      "name": "Full",
+      "hint": "Slow light and smooth steps"
     },
     "calm": {
-      "name": "Спокойные",
-      "hint": "Неподвижные картинки, короткие переходы"
+      "name": "Calm",
+      "hint": "Still pictures, short fades"
     },
     "simple": {
-      "name": "Простой вид",
-      "hint": "Обычная страница без эффектов"
+      "name": "Simple",
+      "hint": "Plain page, no effects"
     }
   },
   "appTerminal": {
-    "copyOutput": "Копировать вывод",
-    "copied": "Скопировано",
-    "expand": "Развернуть",
-    "shrink": "Свернуть",
-    "download": "Скачать вывод",
-    "title": "Интерактивный терминал",
-    "description": "Настоящая оболочка внутри работающего контейнера приложения: PTY, работающие стрелки и Ctrl-C, размер терминала подстраивается под эту панель. При закрытии страницы оболочка на сервере завершается.",
-    "disabled": "Доступ shell/exec для этого приложения отключен. Включите его на карточке \"Доступ shell/exec\" выше, прежде чем начинать сеанс.",
-    "idle": "Не подключено",
-    "connecting": "Подключение",
-    "open": "Подключено",
-    "closed": "Отключено",
-    "disconnect": "Отключиться",
-    "start": "Начать сеанс",
-    "reconnect": "Подключиться снова",
-    "idleHint": "Начните сеанс, чтобы открыть оболочку в этом контейнере. Оболочка может читать секреты приложения, поэтому требуется право root.",
-    "region": "Интерактивный терминал приложения {{name}}",
-    "failed": "Не удалось подключиться к терминалу.",
-    "ended": "Сеанс завершен."
+    "copyOutput": "Copy output",
+    "copied": "Copied",
+    "expand": "Expand",
+    "shrink": "Shrink",
+    "download": "Download output",
+    "title": "Interactive terminal",
+    "description": "A real shell inside this app's running container, with a PTY, working arrow keys and Ctrl-C, and a terminal that resizes with this panel. Closing this page ends the shell on the node.",
+    "disabled": "Shell/exec access is disabled for this app. Use the \"Shell/exec access\" card above to turn it back on before starting a session.",
+    "idle": "Not connected",
+    "connecting": "Connecting",
+    "open": "Connected",
+    "closed": "Disconnected",
+    "disconnect": "Disconnect",
+    "start": "Start session",
+    "reconnect": "Reconnect",
+    "idleHint": "Start a session to open a shell in this container. A shell can read this app's secrets, so it needs the root ability.",
+    "region": "Interactive terminal for {{name}}",
+    "failed": "The terminal connection failed.",
+    "ended": "Session ended."
   },
   "execAccess": {
-    "title": "Доступ shell/exec",
-    "enabled": "Включён",
-    "label": "Доступ shell/exec включён",
-    "help": "Могут ли разовый запуск команд и интерактивный терминал ниже вообще обращаться к контейнеру этого приложения. Выключение блокирует и то и другое даже для токена или сессии с полным доступом, это удобно для защиты продакшен-приложения. Повторное включение делается отдельным явным действием.",
-    "on": "Доступ shell/exec включён.",
-    "off": "Доступ shell/exec выключен.",
-    "failed": "Не удалось изменить доступ exec."
+    "title": "Shell/exec access",
+    "enabled": "Enabled",
+    "label": "Shell/exec access enabled",
+    "help": "Whether the one-off command runner and the interactive terminal below are allowed to reach this app's container at all. Turning this off blocks both even for a token or session that otherwise has full access, useful for locking down a production app. Re-enabling it is an explicit, separate step.",
+    "on": "Shell/exec access enabled.",
+    "off": "Shell/exec access disabled.",
+    "failed": "Could not update exec access."
   },
   "labelsEditor": {
-    "title": "Пользовательские метки",
-    "reservedTip": "Ключи, начинающиеся с {{prefix}}, зарезервированы для платформы.",
-    "empty": "Пользовательских меток нет.",
-    "keyPlaceholder": "ключ",
-    "valuePlaceholder": "значение",
-    "keyLabel": "Ключ метки",
-    "valueLabel": "Значение метки",
-    "remove": "Удалить метку",
-    "add": "Добавить метку",
-    "save": "Сохранить метки",
-    "saving": "Сохранение...",
-    "saved": "Метки сохранены.",
-    "keyRequired": "Ключ обязателен",
-    "keyDuplicate": "Повторяющийся ключ",
-    "keyReserved": "Зарезервировано для платформы ({{prefix}}*)"
+    "title": "Custom labels",
+    "reservedTip": "Keys starting with {{prefix}} are reserved for the platform.",
+    "empty": "No custom labels set.",
+    "keyPlaceholder": "key",
+    "valuePlaceholder": "value",
+    "keyLabel": "Label key",
+    "valueLabel": "Label value",
+    "remove": "Remove label",
+    "add": "Add label",
+    "save": "Save labels",
+    "saving": "Saving...",
+    "saved": "Labels saved.",
+    "keyRequired": "Key is required",
+    "keyDuplicate": "Duplicate key",
+    "keyReserved": "Reserved for the platform ({{prefix}}*)"
   },
   "replicaPicker": {
-    "label": "Реплика",
-    "option": "Реплика {{n}}",
-    "optionOn": "Реплика {{n}} на {{node}}",
-    "hint": "Терминал и команда ниже выполняются в этой реплике.",
+    "label": "Replica",
+    "option": "Replica {{n}}",
+    "optionOn": "Replica {{n}} on {{node}}",
+    "hint": "The shell and command below run in this replica.",
     "shell": "Shell",
-    "shellFor": "Открыть shell в {{container}}"
+    "shellFor": "Shell into {{container}}"
   },
   "execPanel": {
-    "title": "Выполнить разовую команду",
-    "summary": "Команда выполняется в работающем контейнере приложения, ждет завершения (до 30 секунд) и показывает весь вывод и код выхода.",
-    "noShell": "Здесь нет конвейеров, перенаправлений и масок: введите sh -c \"...\", если они нужны, или используйте терминал выше.",
-    "disabled": "Доступ shell/exec для этого приложения отключен. Включите его на карточке \"Доступ shell/exec\" выше, прежде чем выполнять команду.",
-    "quickPicks": "Быстрый выбор:",
-    "listFiles": "Список файлов",
-    "env": "Переменные окружения",
-    "processes": "Запущенные процессы",
-    "disk": "Использование диска",
-    "recent": "Недавние:",
-    "command": "Команда",
-    "required": "Введите команду",
-    "run": "Выполнить",
-    "running": "Выполняется...",
-    "exitCode": "Код выхода",
-    "truncated": "вывод обрезан",
-    "empty": "(пусто)",
-    "copy": "Копировать вывод",
-    "copied": "Скопировано"
+    "title": "Run a one-off command",
+    "summary": "Runs inside this app's currently running container and waits for it to finish (up to 30 seconds), then shows its full output and exit code.",
+    "noShell": "No pipes, redirects, or globbing here: type sh -c \"...\" if you need any of those, or use the terminal above.",
+    "disabled": "Shell/exec access is disabled for this app. Use the \"Shell/exec access\" card above to turn it back on before running a command.",
+    "quickPicks": "Quick picks:",
+    "listFiles": "List files",
+    "env": "Environment variables",
+    "processes": "Running processes",
+    "disk": "Disk usage",
+    "recent": "Recent:",
+    "command": "Command",
+    "required": "Command is required",
+    "run": "Run",
+    "running": "Running...",
+    "exitCode": "Exit code",
+    "truncated": "output truncated",
+    "empty": "(empty)",
+    "copy": "Copy output",
+    "copied": "Copied"
   },
   "metricChart": {
-    "downloadCsv": "Скачать данные {{title}} в CSV"
+    "downloadCsv": "Download {{title}} data as CSV"
   },
   "created": {
-    "app": "Приложение «{{name}}» создано.",
-    "database": "База данных «{{name}}» создана.",
-    "autoPlaced": "Автоматически размещено на узле «{{node}}» (простое распределение)."
+    "app": "App \"{{name}}\" created.",
+    "database": "Database \"{{name}}\" created.",
+    "autoPlaced": "Auto-placed on node \"{{node}}\" (simple spread scheduling)."
   },
   "cron": {
-    "daily": "Ежедневно",
-    "weekly": "Еженедельно",
-    "custom": "Своё cron-выражение",
-    "weekday": "День недели",
-    "time": "Время",
-    "expression": "Cron-выражение"
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "custom": "Custom cron expression",
+    "weekday": "Day of week",
+    "time": "Time",
+    "expression": "Cron expression"
   },
   "attempt": {
-    "running": "Выполняется",
-    "succeeded": "Успешно",
-    "failed": "Ошибка"
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed"
   },
   "preflight": {
-    "pass": "Пройдено",
-    "warn": "Предупреждение",
-    "fail": "Ошибка",
-    "empty": "Пока нечего проверять. Заполните форму подробнее и запустите снова.",
-    "results": "Результаты предварительной проверки"
+    "pass": "Passed",
+    "warn": "Warning",
+    "fail": "Failed",
+    "empty": "Nothing to check yet. Fill in more of the form and run it again.",
+    "results": "Preflight results"
   },
   "volumeBackup": {
-    "scheduleSaved": "Расписание резервного копирования сохранено.",
-    "scheduleSaveFailed": "Не удалось сохранить расписание.",
-    "scheduleRemoved": "Расписание резервного копирования удалено.",
-    "scheduleRemoveFailed": "Не удалось удалить расписание.",
-    "runsOn": "Выполняется по расписанию «{{schedule}}», {{retention}}.",
-    "none": "Для этого тома не настроено регулярное копирование.",
-    "verifyStarted": "Проверка запущена.",
-    "verifyStartedBody": "Значок обновится автоматически после завершения.",
-    "verifyFailed": "Не удалось запустить проверку."
+    "scheduleSaved": "Backup schedule saved.",
+    "scheduleSaveFailed": "Could not save backup schedule.",
+    "scheduleRemoved": "Backup schedule removed.",
+    "scheduleRemoveFailed": "Could not remove backup schedule.",
+    "runsOn": "Runs on schedule \"{{schedule}}\", {{retention}}.",
+    "none": "No recurring backup configured for this volume.",
+    "verifyStarted": "Verification started.",
+    "verifyStartedBody": "The badge updates automatically once it finishes.",
+    "verifyFailed": "Could not start verification."
   },
   "container": {
-    "actionsFor": "Действия для {{name}}",
-    "stopped": "«{{name}}» остановлен.",
-    "stop": "Остановить",
-    "remove": "Удалить",
-    "removeTitle": "Удалить «{{name}}»?",
-    "removeBody": "Остановит и удалит контейнер. Он не управляется Levelrail и не будет создан заново. Отменить нельзя.",
-    "removed": "Контейнер «{{name}}» удалён.",
-    "removing": "Удаление...",
-    "removeButton": "Удалить контейнер"
+    "actionsFor": "Actions for {{name}}",
+    "stopped": "Stopped \"{{name}}\".",
+    "stop": "Stop",
+    "remove": "Remove",
+    "removeTitle": "Remove “{{name}}”?",
+    "removeBody": "Stops and deletes this container. It is not managed by Levelrail, so nothing recreates it. This cannot be undone.",
+    "removed": "Removed container \"{{name}}\".",
+    "removing": "Removing...",
+    "removeButton": "Remove container"
   },
-  "cancel": "Отмена",
+  "cancel": "Cancel",
   "appPower": {
-    "waking": "Пробуждение «{{name}}».",
-    "starting": "Запуск «{{name}}».",
-    "stopping": "Остановка «{{name}}».",
-    "wakingBusy": "Пробуждение...",
-    "wakeNow": "Разбудить",
-    "startingBusy": "Запуск...",
-    "start": "Запустить",
-    "stoppingBusy": "Остановка...",
-    "stop": "Остановить"
+    "waking": "Waking \"{{name}}\".",
+    "starting": "Starting \"{{name}}\".",
+    "stopping": "Stopping \"{{name}}\".",
+    "wakingBusy": "Waking...",
+    "wakeNow": "Wake now",
+    "startingBusy": "Starting...",
+    "start": "Start",
+    "stoppingBusy": "Stopping...",
+    "stop": "Stop"
   },
   "invite": {
-    "revoke": "Отозвать",
-    "title": "Отозвать приглашение для {{email}}?",
-    "body": "Ссылка-приглашение сразу перестанет работать. Отменить нельзя.",
-    "revoked": "Приглашение для {{email}} отозвано.",
-    "revoking": "Отзыв...",
-    "button": "Отозвать приглашение"
+    "revoke": "Revoke",
+    "title": "Revoke invite for {{email}}?",
+    "body": "The invite link stops working immediately. This cannot be undone.",
+    "revoked": "Invite for {{email}} revoked.",
+    "revoking": "Revoking...",
+    "button": "Revoke invite"
   },
   "mesh": {
-    "requested": "Запрошена ресинхронизация сети для «{{name}}».",
-    "fleet": "Сразу согласуется весь парк, а не только этот узел.",
-    "noNudger": "Триггер согласования не настроен; парк согласуется при следующем плановом проходе.",
-    "failed": "Не удалось запросить повторное подключение «{{name}}» к сети.",
-    "requesting": "Запрос...",
-    "rejoin": "Переподключить"
+    "requested": "Mesh resync requested for \"{{name}}\".",
+    "fleet": "The whole fleet reconciles right away, not just this node.",
+    "noNudger": "No reconcile nudger is configured on this control plane; the fleet converges on its next scheduled pass instead.",
+    "failed": "Could not request a mesh rejoin for \"{{name}}\".",
+    "requesting": "Requesting...",
+    "rejoin": "Rejoin"
   },
   "environment": {
-    "protected": "Защищено",
-    "protect": "Защитить {{name}}",
-    "unprotect": "Снять защиту с {{name}}",
-    "nowProtected": "Окружение «{{name}}» теперь защищено.",
-    "nowUnprotected": "Окружение «{{name}}» больше не защищено.",
-    "updateFailed": "Не удалось обновить окружение."
+    "protected": "Protected",
+    "protect": "Protect {{name}}",
+    "unprotect": "Unprotect {{name}}",
+    "nowProtected": "Environment \"{{name}}\" is now protected.",
+    "nowUnprotected": "Environment \"{{name}}\" is now unprotected.",
+    "updateFailed": "Could not update environment."
   },
   "envDiff": {
-    "unsaved": "Несохранённые изменения",
-    "added": "Добавлено",
-    "changed": "Изменено",
-    "removed": "Удалено",
-    "saved": "Переменные сохранены."
+    "unsaved": "Unsaved changes",
+    "added": "Added",
+    "changed": "Changed",
+    "removed": "Removed",
+    "saved": "Variables saved."
   },
   "org": {
-    "delete": "Удалить",
-    "title": "Удалить «{{name}}»?",
-    "body": "Удаляется только метка организации. Проекты продолжат работать без организации. Отменить здесь нельзя.",
-    "deleted": "Организация «{{name}}» удалена.",
-    "deleting": "Удаление...",
-    "button": "Удалить организацию"
+    "delete": "Delete",
+    "title": "Delete “{{name}}”?",
+    "body": "This removes the organization label only. Any projects filed under it keep running exactly as they are, they just become organization-less again. This cannot be undone from here.",
+    "deleted": "Organization \"{{name}}\" deleted.",
+    "deleting": "Deleting...",
+    "button": "Delete organization"
   }
 }
