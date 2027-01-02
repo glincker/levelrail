@@ -1,49 +1,49 @@
 {
   "page": {
-    "title": "タグ",
-    "description": "アプリをグループ化して絞り込むために付けるラベルです。"
+    "title": "Tags",
+    "description": "Labels you attach to apps to group and filter them."
   },
   "create": {
-    "label": "新規タグ",
+    "label": "New tag",
     "placeholder": "env:prod",
-    "submit": "タグを作成",
-    "pending": "作成中"
+    "submit": "Create tag",
+    "pending": "Creating"
   },
   "table": {
-    "label": "タグ",
-    "name": "名前",
-    "apps": "アプリ",
-    "resources": "リソース",
-    "created": "作成日",
-    "actions": "操作"
+    "label": "Tags",
+    "name": "Name",
+    "apps": "Apps",
+    "resources": "Resources",
+    "created": "Created",
+    "actions": "Actions"
   },
   "row": {
-    "showApps": "タグ {{name}} が付いたアプリを表示",
-    "hideApps": "タグ {{name}} が付いたアプリを隠す"
+    "showApps": "Show apps tagged {{name}}",
+    "hideApps": "Hide apps tagged {{name}}"
   },
   "rename": {
-    "action": "{{name}} の名前を変更",
-    "label": "{{name}} の新しい名前",
-    "save": "保存",
-    "cancel": "キャンセル"
+    "action": "Rename {{name}}",
+    "label": "New name for {{name}}",
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "delete": {
-    "action": "{{name}} を削除",
-    "title": "タグ {{name}} を削除しますか?",
-    "description": "このタグは、使用しているすべてのアプリから削除されます。",
-    "consequence": "アプリは引き続き実行されます。ラベルが外れるだけです。",
-    "confirm": "タグを削除",
-    "pending": "削除中"
+    "action": "Delete {{name}}",
+    "title": "Delete tag {{name}}?",
+    "description": "The tag is removed from every app that uses it.",
+    "consequence": "Apps keep running; only the label goes away.",
+    "confirm": "Delete tag",
+    "pending": "Deleting"
   },
   "apps": {
-    "loading": "アプリを読み込み中",
-    "empty": "このタグを使用しているアプリはまだありません。",
-    "error": "このタグのアプリを読み込めませんでした。",
-    "list": "タグ {{name}} が付いたアプリ"
+    "loading": "Loading apps",
+    "empty": "No apps use this tag yet.",
+    "error": "Could not load the apps for this tag.",
+    "list": "Apps tagged {{name}}"
   },
   "empty": {
-    "title": "タグはまだありません",
-    "description": "上でタグを作成するか、アプリの概要から追加して、アプリのグループ化を始めましょう。"
+    "title": "No tags yet",
+    "description": "Create a tag above, or add one from an app's overview, to start grouping apps."
   },
-  "error": "タグを読み込めませんでした。"
+  "error": "Could not load tags."
 }
