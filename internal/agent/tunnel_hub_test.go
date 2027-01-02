@@ -390,8 +390,11 @@ func TestTunnelCancelLeavesNoGoroutines(t *testing.T) {
 		for len(r.hub.stats().ActiveByNode) > 0 && time.Now().Before(deadline) {
 			time.Sleep(10 * time.Millisecond)
 		}
-		if st := r.hub.stats(); st.ActiveTunnels != 0 || len(r.hub.perNode) != 0 {
-			t.Fatalf("tunnels left after session end: %+v", st)
+		r.hub.mu.Lock()
+		perNode, perSvc := len(r.hub.perNode), len(r.hub.perSvc)
+		r.hub.mu.Unlock()
+		if st := r.hub.stats(); st.ActiveTunnels != 0 || perNode != 0 || perSvc != 0 {
+			t.Fatalf("tunnels left after session end: %+v (perNode=%d perSvc=%d)", st, perNode, perSvc)
 		}
 	}()
 	deadline := time.Now().Add(5 * time.Second)
