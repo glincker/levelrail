@@ -1,0 +1,26 @@
+{
+  "title": "Protected image tags",
+  "description": "Tags matching these globs are never removed by retention, prune or garbage collection.",
+  "loading": "Loading protected tags...",
+  "empty": "No protected tags yet.",
+  "scope": {
+    "label": "Scope",
+    "global": "Everywhere",
+    "app": "One app",
+    "repo": "Repository",
+    "appName": "App name",
+    "repoGlob": "Repository glob"
+  },
+  "pattern": "Tag glob",
+  "phPattern": "release-*",
+  "phApp": "web",
+  "phRepo": "ghcr.io/acme/*",
+  "add": "Protect",
+  "adding": "Protecting...",
+  "addTitle": "Protect a tag pattern",
+  "remove": "Stop protecting",
+  "removeTitle": "Stop protecting {{pattern}}?",
+  "removeLabel": "Stop protecting {{pattern}}",
+  "removeConsequence": "Images with a matching tag can be removed by the next retention or prune run.",
+  "needAbility": "You need write access to change protected tags."
+}
