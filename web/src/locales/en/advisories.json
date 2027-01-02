@@ -8,8 +8,6 @@
   "invalid": "Signature invalid",
   "fetched": "Last fetched {{when}}",
   "notFetched": "Not fetched yet",
-  "count_one": "{{count}} advisory",
-  "count_other": "{{count}} advisories",
   "feedError": "The feed could not be read: {{error}}",
   "unverifiedNote": "Matches are shown, but Refresh needs a verified feed.",
   "offTitle": "No advisory feed is configured",
@@ -52,5 +50,7 @@
   "reviewApprovals": "Open approvals",
   "dismiss": "Dismiss",
   "offHint": "Server setting:",
-  "docsLink": "Advisory feed docs"
+  "docsLink": "Advisory feed docs",
+  "count_one": "{{count}} advisory",
+  "count_other": "{{count}} advisories"
 }
