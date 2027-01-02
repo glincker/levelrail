@@ -605,18 +605,16 @@
     "firewall": "Firewall",
     "restart": "Restart",
     "stop": "Stop",
-    "adoptSelected_one": "Add {{count}} as node",
-    "adoptSelected_other": "Add {{count}} as nodes",
     "power": {
       "rebootTitle": "Restart {{name}}?",
       "stopTitle": "Stop {{name}}?",
       "body": "The machine is changed at the provider right away.",
       "nodeBody": "This machine backs the node {{node}}. Type the node name to confirm."
-    }
+    },
+    "adoptSelected_one": "Add {{count}} as node",
+    "adoptSelected_other": "Add {{count}} as nodes"
   },
   "adopt": {
-    "title_one": "Add {{count}} machine as a node",
-    "title_other": "Add {{count}} machines as nodes",
     "stepHostKey": "Step 1 of 2: confirm the host key",
     "stepProgress": "Step 2 of 2: adding the node",
     "noHostKey": "No host key was returned. Check that the machine is reachable on its SSH port.",
@@ -638,7 +636,9 @@
       "pending_host_key": "Needs host key",
       "failed": "Failed",
       "cancelled": "Cancelled"
-    }
+    },
+    "title_one": "Add {{count}} machine as a node",
+    "title_other": "Add {{count}} machines as nodes"
   },
   "firewall": {
     "title": "Firewall for {{name}}",
