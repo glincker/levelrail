@@ -1,79 +1,79 @@
 {
-  "service": "服务",
-  "title": "{{service}} 的运行时选项",
-  "description": "此服务可以设置的容器选项。其他一切,例如额外的 capability 或设备,均不可访问。",
+  "service": "Service",
+  "title": "Runtime options for {{service}}",
+  "description": "Container options this service may set. Everything else, such as extra capabilities or devices, stays out of reach.",
   "tmpfs": {
-    "label": "Tmpfs 挂载",
-    "hint": "每行一个,/path:size=64m。最多 {{max}} 个。"
+    "label": "Tmpfs mounts",
+    "hint": "One per line, /path:size=64m. Up to {{max}}."
   },
   "ulimits": {
-    "label": "Ulimit",
-    "hint": "每行一个,name=soft:hard。最多 {{max}} 个,可选 {{names}}。"
+    "label": "Ulimits",
+    "hint": "One per line, name=soft:hard. Up to {{max}} of {{names}}."
   },
   "extraHosts": {
-    "label": "额外主机",
-    "hint": "每行一个,hostname:ip。最多 {{max}} 个。"
+    "label": "Extra hosts",
+    "hint": "One per line, hostname:ip. Up to {{max}}."
   },
   "dns": {
-    "label": "DNS 服务器",
-    "hint": "每行一个 IP。最多 {{max}} 个。"
+    "label": "DNS servers",
+    "hint": "One IP per line. Up to {{max}}."
   },
   "sysctls": {
-    "label": "Sysctl",
-    "hint": "每行一个,key=value。允许:{{names}}。"
+    "label": "Sysctls",
+    "hint": "One per line, key=value. Allowed: {{names}}."
   },
   "stopTimeout": {
-    "label": "停止超时(秒)",
-    "hint": "最多 {{max}}。"
+    "label": "Stop timeout (s)",
+    "hint": "Up to {{max}}."
   },
   "pids": {
-    "label": "进程数限制",
-    "hint": "最多 {{max}}。"
+    "label": "Process limit",
+    "hint": "Up to {{max}}."
   },
   "init": {
-    "label": "Init 进程",
-    "hint": "以最小化的 init 作为 PID 1 运行。"
-  },
-  "badUlimit": "每行使用 name=soft 或 name=soft:hard。",
-  "badSysctl": "每行使用 key=value。",
-  "save": "保存",
-  "saving": "正在保存",
-  "saved": "运行时选项已保存",
-  "recreates": "保存会重建容器。",
-  "readOnly": "你需要敏感写入权限才能更改运行时选项。",
-  "overlap": {
-    "label": "重新部署期间",
-    "default": "跟随实例默认值",
-    "stop": "先停止旧容器(对数据库安全,有短暂中断)",
-    "keep": "在新容器就绪前保持旧容器运行(无中断)",
-    "instanceDefault": "实例默认值:{{value}}",
-    "stopShort": "先停止",
-    "keepShort": "保持运行",
-    "hint": "从下一次部署起生效。仅对带可写卷的单副本有意义。",
-    "warning": "仅适用于可以共享数据的应用。切勿用于数据库或消息代理:两个副本写入同一个卷可能损坏数据。"
-  },
-  "cpuShares": {
-    "hint": "相对权重，2 到 1024。",
-    "label": "CPU 份额"
-  },
-  "localOnly": "停止信号、TTY、日志、内存预留和 CPU 份额仅在控制平面服务器上生效。",
-  "logging": {
-    "defaultDriver": "默认驱动",
-    "hint": "日志驱动的轮转设置。",
-    "label": "容器日志",
-    "maxFiles": "最大文件数",
-    "maxSize": "最大大小"
-  },
-  "memory": {
-    "hint": "软性下限，例如 128m。",
-    "label": "内存预留"
+    "label": "Init process",
+    "hint": "Run a minimal init as PID 1."
   },
   "stopSignal": {
-    "hint": "例如 SIGINT。留空则使用镜像默认值。",
-    "label": "停止信号"
+    "label": "Stop signal",
+    "hint": "Such as SIGINT. Empty uses the image default."
+  },
+  "memory": {
+    "label": "Memory reservation",
+    "hint": "A soft minimum such as 128m."
+  },
+  "cpuShares": {
+    "label": "CPU shares",
+    "hint": "Relative weight, 2 to 1024."
+  },
+  "logging": {
+    "label": "Container logs",
+    "hint": "Rotation for the log driver.",
+    "defaultDriver": "Default driver",
+    "maxSize": "Max size",
+    "maxFiles": "Max files"
   },
   "tty": {
-    "label": "分配终端（TTY）"
+    "label": "Allocate a terminal (TTY)"
   },
-  "notApplied": "此应用运行在另一台服务器上，以下选项暂时不会下发到该服务器：{{keys}}。"
+  "localOnly": "Stop signal, TTY, logs, memory reservation and CPU shares apply on the control plane server only.",
+  "badUlimit": "Use name=soft or name=soft:hard on each line.",
+  "badSysctl": "Use key=value on each line.",
+  "save": "Save",
+  "saving": "Saving",
+  "saved": "Runtime options saved",
+  "recreates": "Saving recreates the container.",
+  "readOnly": "You need the sensitive write ability to change runtime options.",
+  "overlap": {
+    "label": "During a redeploy",
+    "default": "Follow the instance default",
+    "stop": "Stop the old container first (safe for databases, short gap)",
+    "keep": "Keep the old one running until the new one is ready (no gap)",
+    "instanceDefault": "instance default: {{value}}",
+    "stopShort": "stop first",
+    "keepShort": "keep running",
+    "hint": "Applies from the next deploy. It only matters for a single copy with a writable volume.",
+    "warning": "Only for apps that can share their data. Never use this for a database or message broker: two copies writing to one volume can corrupt it."
+  },
+  "notApplied": "This app runs on another server, which does not receive these options yet: {{keys}}."
 }
