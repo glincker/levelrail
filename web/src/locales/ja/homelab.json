@@ -1,187 +1,183 @@
 {
   "title": "Homelab",
-  "description": "サーバー、NAS、ネットワーク、バックアップ。",
-  "checking": "確認中...",
-  "partial": "一部のデータを読み込めませんでした。",
+  "description": "Your servers, NAS, network and backups.",
+  "checking": "Checking...",
+  "partial": "Some data did not load.",
   "verdict": {
-    "critical": "今すぐ対応",
-    "warning": "要確認",
-    "unknown": "データ不足",
-    "ok": "すべて正常"
+    "critical": "Act now",
+    "warning": "Needs a look",
+    "unknown": "Not enough data",
+    "ok": "All good"
   },
   "counts": {
-    "critical_one": "重大 {{count}} 件",
-    "critical_other": "重大 {{count}} 件",
-    "warning_one": "警告 {{count}} 件",
-    "warning_other": "警告 {{count}} 件"
+    "critical_other": "{{count}} critical",
+    "warning_other": "{{count}} warnings"
   },
   "group": {
     "nas": "NAS",
-    "servers": "サーバー",
-    "network": "ネットワーク"
+    "servers": "Servers",
+    "network": "Network"
   },
   "level": {
-    "ok": "正常",
-    "unknown": "不明",
-    "warning": "警告",
-    "critical": "重大"
+    "ok": "Healthy",
+    "unknown": "Unknown",
+    "warning": "Warning",
+    "critical": "Critical"
   },
   "add": {
-    "open": "追加",
-    "server": "サーバーを追加",
-    "nas": "NAS を追加",
-    "share": "共有を追加",
-    "target": "バックアップ先を追加",
-    "device": "ネットワーク機器を追加"
+    "open": "Add",
+    "server": "Add server",
+    "nas": "Add NAS",
+    "share": "Add share",
+    "target": "Add backup target",
+    "device": "Add network device"
   },
   "problem": {
     "systemPartition": {
-      "title": "{{disk}}: システムパーティション障害",
-      "hint": "今すぐバックアップし、ドライブを修復または交換してください",
-      "fix": "NAS を修復"
+      "title": "{{disk}}: system partition failed",
+      "hint": "Back up now, then repair or replace the drive",
+      "fix": "Repair NAS"
     },
     "disk": {
       "title": "{{disk}}: {{status}}",
-      "hint": "ドライブが障害を報告しています",
-      "fix": "ドライブを確認"
+      "hint": "The drive reports a fault",
+      "fix": "Check drive"
     },
     "volume": {
-      "title": "{{volume}} の使用率は {{percent}}% です",
-      "hint": "空き容量を確保するか容量を追加してください",
-      "fix": "NAS を開く"
+      "title": "{{volume}} is {{percent}}% full",
+      "hint": "Free up space or add capacity",
+      "fix": "Open NAS"
     },
     "noRedundancy": {
-      "title": "ドライブ1台、冗長性なし",
-      "hint": "ドライブが故障するとデータが失われます",
-      "fix": "バックアップ先を追加"
+      "title": "One drive, no redundancy",
+      "hint": "A drive failure loses the data",
+      "fix": "Add backup target"
     },
     "nasReported": {
-      "title": "NAS が障害を報告しています",
-      "hint": "NAS からの報告",
-      "fix": "NAS を開く"
+      "title": "The NAS reports a fault",
+      "hint": "Reported by the NAS",
+      "fix": "Open NAS"
     },
     "unreachable": {
-      "title": "NAS の状態を読み取れません",
-      "hint": "電源、ネットワーク、SNMP を確認してください",
-      "fix": "接続を確認"
+      "title": "NAS health could not be read",
+      "hint": "Check power, network and SNMP",
+      "fix": "Check connection"
     },
     "notMonitored": {
-      "title": "NAS は監視されていません",
-      "hint": "状態は不明です",
-      "fix": "SNMPv3 を接続"
+      "title": "NAS is not monitored",
+      "hint": "Its health is unknown",
+      "fix": "Connect SNMPv3"
     },
     "serverOffline": {
-      "title": "サーバーがオフラインです",
-      "hint": "電源とネットワークを確認してください",
-      "fix": "サーバーを開く"
+      "title": "Server is offline",
+      "hint": "Check power and network",
+      "fix": "Open server"
     },
     "serverCordoned": {
-      "title": "サーバーは新しいアプリを受け付けません",
-      "hint": "隔離 (cordon) されています",
-      "fix": "サーバーを開く"
+      "title": "Server takes no new apps",
+      "hint": "It is cordoned",
+      "fix": "Open server"
     },
     "serverPending": {
-      "title": "サーバーの参加が完了していません",
-      "hint": "セットアップを完了してください",
-      "fix": "セットアップを完了"
+      "title": "Server has not finished joining",
+      "hint": "Finish the setup",
+      "fix": "Finish setup"
     },
     "deviceOffline": {
-      "title": "デバイスがオフラインです",
-      "hint": "電源と配線を確認してください",
-      "fix": "管理画面を開く"
+      "title": "Device is offline",
+      "hint": "Check power and cabling",
+      "fix": "Open admin page"
     },
     "deviceCertExpired": {
-      "title": "証明書は {{date}} に失効しました",
-      "hint": "デバイスで更新してください",
-      "fix": "管理画面を開く"
+      "title": "Certificate ended on {{date}}",
+      "hint": "Renew it on the device",
+      "fix": "Open admin page"
     },
     "deviceCertExpiring": {
-      "title": "証明書は {{date}} に失効します",
-      "hint": "デバイスで更新してください",
-      "fix": "管理画面を開く"
+      "title": "Certificate ends on {{date}}",
+      "hint": "Renew it on the device",
+      "fix": "Open admin page"
     },
     "volumeState": {
       "title": "{{volume}}: {{status}}",
-      "hint": "ボリュームの修復が必要です",
-      "fix": "NAS を開く"
+      "hint": "The volume needs repair",
+      "fix": "Open NAS"
     }
   },
   "server": {
-    "online": "オンライン",
-    "offline": "オフライン",
-    "cordoned": "隔離中",
-    "pending": "保留中"
+    "online": "Online",
+    "offline": "Offline",
+    "cordoned": "Cordoned",
+    "pending": "Pending"
   },
   "meter": {
     "cpu": "CPU",
-    "memory": "メモリ",
-    "disk": "ディスク"
+    "memory": "Memory",
+    "disk": "Disk"
   },
-  "certEnds": "証明書の期限: {{date}}",
-  "noData": "データなし",
-  "notLoaded": "読み込めませんでした。",
-  "online": "オンライン",
-  "offline": "オフライン",
+  "certEnds": "Certificate ends {{date}}",
+  "noData": "No data",
+  "notLoaded": "Could not load this.",
+  "online": "Online",
+  "offline": "Offline",
   "kind": {
-    "router": "ルーター",
-    "switch": "スイッチ",
-    "access_point": "アクセスポイント",
+    "router": "Router",
+    "switch": "Switch",
+    "access_point": "Access point",
     "iot": "IoT",
-    "other": "その他"
+    "other": "Other"
   },
-  "noNas": "NAS はまだありません。",
-  "noServers": "サーバーはまだありません。",
-  "allServers": "すべてのサーバー",
-  "lastSeen": "最終確認",
+  "noNas": "No NAS yet.",
+  "noServers": "No servers yet.",
+  "allServers": "All servers",
+  "lastSeen": "Last seen",
   "map": {
-    "title": "バックアップの対象と保存先",
-    "sources": "バックアップ対象のデータ",
-    "nowhere": "バックアップなし",
-    "protected": "{{total}} 件中 {{protected}} 件を保護済み",
-    "last": "最新のバックアップ",
-    "empty": "バックアップ対象はまだありません。",
-    "more_one": "他 {{count}} 件",
-    "more_other": "他 {{count}} 件",
-    "protect_one": "{{count}} 件を保護",
-    "protect_other": "{{count}} 件を保護",
+    "title": "What backs up where",
+    "sources": "Backed up data",
+    "nowhere": "Not backed up",
+    "protected": "{{protected}} of {{total}} protected",
+    "last": "Last backup",
+    "empty": "Nothing to back up yet.",
     "state": {
-      "verified": "復元テスト済み",
-      "unverified": "復元テスト未実施",
-      "never_ran": "未実行",
-      "failing": "前回のバックアップが失敗",
-      "unprotected": "バックアップなし"
+      "verified": "Restore tested",
+      "unverified": "Restore not tested",
+      "never_ran": "Never ran",
+      "failing": "Last backup failed",
+      "unprotected": "Not backed up"
     },
     "issue": {
-      "failing": "前回のバックアップが失敗しました",
-      "failingNas": "これらのコピーは障害のある NAS 上にあります",
-      "neverRan": "一度も実行されていないバックアップがあります",
-      "sameDisk": "サーバーと同じディスクのため、実質的なコピーではありません",
-      "unprotected": "バックアップの予定がなく、障害時に失われます",
-      "unused": "ここにはまだ何もコピーされていません"
+      "failing": "The last backup failed",
+      "failingNas": "These copies sit on a failing NAS",
+      "neverRan": "Some backups never ran",
+      "sameDisk": "Same disk as the server, not a real copy",
+      "unprotected": "No backup schedule, a failure loses this",
+      "unused": "Nothing is copied here yet"
     },
     "fix": {
-      "failing": "バックアップを修正",
-      "failingNas": "2 つ目の保存先を追加",
-      "neverRan": "バックアップを実行",
-      "sameDisk": "別の保存先を追加"
-    }
+      "failing": "Fix backups",
+      "failingNas": "Add second target",
+      "neverRan": "Run backups",
+      "sameDisk": "Add another target"
+    },
+    "more_other": "+{{count}} more",
+    "protect_other": "Protect {{count}}"
   },
-  "noDevices": "ネットワーク機器はまだありません。",
-  "unknown": "未確認",
+  "noDevices": "No network devices yet.",
+  "unknown": "Not checked yet",
   "device": {
-    "addTitle": "ネットワーク機器を追加",
-    "editTitle": "ネットワーク機器を編集",
-    "subtitle": "Levelrail は応答の有無を確認します。スキャンは行いません。",
-    "name": "名前",
-    "address": "アドレス",
-    "addressHint": "IP アドレスまたはホスト名。:ポート は任意です。",
-    "kind": "種類",
-    "admin_url": "管理画面の URL（任意）",
-    "save": "保存",
-    "cancel": "キャンセル",
-    "remove": "削除",
-    "removeTitle": "{{name}} を削除しますか？",
-    "removeBody": "確認を停止します。機器自体には影響しません。",
-    "edit": "機器を編集"
+    "addTitle": "Add network device",
+    "editTitle": "Edit network device",
+    "subtitle": "Levelrail checks that it answers. Nothing is scanned.",
+    "name": "Name",
+    "address": "Address",
+    "addressHint": "IP address or host name, with an optional :port.",
+    "kind": "Type",
+    "admin_url": "Admin page URL (optional)",
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "removeTitle": "Remove {{name}}?",
+    "removeBody": "It is no longer checked. The device itself is not touched.",
+    "edit": "Edit device"
   }
 }
