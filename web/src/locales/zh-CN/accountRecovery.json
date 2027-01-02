@@ -1,92 +1,92 @@
 {
-  "title": "账户恢复",
-  "description": "忘记密码或丢失第二重验证时的回到账户的办法。验证码会发送到 {{email}}。",
-  "noEmail": "未登记邮箱",
-  "keywords": "恢复 锁定 邮件 otp 验证码 备份 管理员 重置 忘记 访问",
-  "listLabel": "恢复途径",
+  "title": "Account recovery",
+  "description": "Ways back in if you lose your password or second factor. Codes go to {{email}}.",
+  "noEmail": "no address on file",
+  "keywords": "recovery locked out lockout email otp code backup admin reset forgot access",
+  "listLabel": "Recovery paths",
   "level": {
-    "safe": "安全",
-    "at_risk": "有风险",
-    "exposed": "暴露"
+    "safe": "Safe",
+    "at_risk": "At risk",
+    "exposed": "Exposed"
   },
   "state": {
-    "ok": "就绪",
-    "missing": "缺失",
-    "warn": "需检查"
+    "ok": "Ready",
+    "missing": "Missing",
+    "warn": "Needs attention"
   },
-  "verifiedAt": "上次送达检查 {{at}}",
+  "verifiedAt": "Last delivery check {{at}}",
   "path": {
     "email_delivery": {
-      "title": "邮件送达",
-      "ok": "测试邮件已送达，登录验证码能到达你。",
-      "missing": "未设置邮件服务，验证码无法到达你。",
-      "warn": "邮件已设置，但从未确认送达。"
+      "title": "Email delivery",
+      "ok": "A test email arrived, so sign-in codes will reach you.",
+      "missing": "No email provider is set up, so no code can reach you.",
+      "warn": "Email is set up but delivery was never confirmed."
     },
     "account_email_verified": {
-      "title": "你的邮箱地址",
-      "ok": "地址已登记并确认。",
-      "missing": "你的账户没有邮箱地址。",
-      "warn": "你的地址尚未确认。"
+      "title": "Your email address",
+      "ok": "Your address is on file and confirmed.",
+      "missing": "Your account has no email address.",
+      "warn": "Your address is not confirmed yet."
     },
     "login_code_enabled": {
-      "title": "邮件验证码登录",
-      "ok": "可使用邮件发送的一次性验证码登录。",
-      "missing": "邮件验证码登录已关闭。",
-      "warn": "需要邮件送达正常。"
+      "title": "Sign-in by email code",
+      "ok": "You can sign in with a one-time code sent by email.",
+      "missing": "Email code sign-in is off.",
+      "warn": "Email code sign-in needs working email delivery."
     },
     "mfa_recovery_codes": {
-      "title": "恢复码",
-      "ok": "你持有未使用的第二重验证恢复码。",
-      "missing": "你没有第二重验证的恢复码。",
-      "warn": "恢复码所剩不多。"
+      "title": "Recovery codes",
+      "ok": "You hold unused recovery codes for your second factor.",
+      "missing": "You have no recovery codes for your second factor.",
+      "warn": "Only a few recovery codes are left."
     },
     "second_admin": {
-      "title": "第二位管理员",
-      "ok": "另一位管理员可以让你重新进入。",
-      "missing": "你是唯一的管理员。",
-      "warn": "另一位管理员也无法登录。"
+      "title": "A second administrator",
+      "ok": "Another administrator can let you back in.",
+      "missing": "You are the only administrator.",
+      "warn": "The other administrator cannot sign in either."
     },
     "host_recovery_documented": {
-      "title": "服务器访问",
-      "ok": "服务器所有者可以在主机上重置访问。",
-      "missing": "没有人确认过此服务器的主机访问。",
-      "warn": "主机访问未确认。"
+      "title": "Server access",
+      "ok": "The server owner can reset access from the host.",
+      "missing": "Nobody has confirmed host access to this server.",
+      "warn": "Host access is not confirmed."
     }
   },
   "fix": {
-    "send_test_email": "发送测试邮件",
-    "setup_email": "设置邮件",
-    "add_account_email": "添加邮箱",
-    "regenerate_recovery_codes": "获取新恢复码",
-    "enable_login_code": "开启",
-    "invite_second_admin": "邀请管理员"
+    "send_test_email": "Send test email",
+    "setup_email": "Set up email",
+    "add_account_email": "Add email",
+    "regenerate_recovery_codes": "Get new codes",
+    "enable_login_code": "Turn on",
+    "invite_second_admin": "Invite admin"
   },
   "testEmail": {
-    "notConfigured": "邮件尚未设置，请先设置。",
-    "noAccountEmail": "你的账户没有邮箱，请先添加。",
-    "sent": "已于 {{at}} 通过 {{provider}} 向 {{to}} 发送测试邮件。",
-    "stepUp": "发送测试邮件前请先确认是你本人。"
+    "notConfigured": "Email is not set up yet. Set it up first.",
+    "noAccountEmail": "Your account has no email address. Add one first.",
+    "sent": "Test email sent to {{to}} via {{provider}} on {{at}}.",
+    "stepUp": "Confirm it is you before a test email is sent."
   },
   "locked": {
-    "title": "如果你被锁在外面",
-    "body": "请以服务器所有者身份在服务器本机运行这些命令。",
-    "show": "显示主机命令（{{n}}）",
-    "temporary": "重置会提供一个临时密码，下次登录时会要求设置新密码。",
-    "twoFactorOn": "您的账户已启用双重身份验证，因此重置后登录仍会要求输入验证码。如果您丢失了身份验证器和恢复代码，请使用包含 --reset-2fa 的命令。",
-    "twoFactorOff": "您的账户未启用双重身份验证，因此重置后不会要求输入验证码。",
-    "oneCommand": "以下命令可让您重新登录：",
-    "lostCommand": "身份验证器和恢复代码也丢失了？以下命令还会移除双重身份验证："
+    "title": "If you are locked out",
+    "body": "Run these on the server itself, as the server owner.",
+    "show": "Show host commands ({{n}})",
+    "temporary": "A reset gives a temporary password, and the next sign-in asks for a new one.",
+    "twoFactorOn": "Two-factor authentication is on for your account, so sign-in also asks for a code after a reset. If you lose your authenticator and recovery codes, use the command that includes --reset-2fa.",
+    "twoFactorOff": "Two-factor authentication is off for your account, so a reset asks for no code.",
+    "oneCommand": "This command gets you back in:",
+    "lostCommand": "Also lost your authenticator and recovery codes? This one removes two-factor too:"
   },
   "banner": {
-    "at_risk": "你可能被锁在外面：缺少一个恢复步骤。",
-    "exposed": "忘记密码后你将无路可回。",
-    "fix": "立即修复"
+    "at_risk": "You could get locked out: one recovery step is missing.",
+    "exposed": "You have no way back in if you lose your password.",
+    "fix": "Fix now"
   },
   "palette": {
-    "label": "账户恢复"
+    "label": "Account recovery"
   },
   "accountGaps": {
-    "codesLow": "请在用完之前生成新的恢复代码。",
-    "moreTokens_other": "还有 {{count}} 个令牌未在此显示。"
+    "codesLow": "Generate new recovery codes before you run out.",
+    "moreTokens_other": "{{count}} more tokens are not shown here."
   }
 }
