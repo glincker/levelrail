@@ -1,24 +1,24 @@
 {
   "report": {
-    "download": "レポートをダウンロード"
+    "download": "Download report"
   },
   "schema": {
-    "markdown": "Markdown でエクスポート",
-    "mermaid": "Mermaid でエクスポート"
+    "markdown": "Export Markdown",
+    "mermaid": "Export Mermaid"
   },
   "estimate": {
-    "unknown": "復元時間: 不明です。このデータベースの過去の復元はありません",
-    "seconds": "過去の復元は約 {{value}} 秒でした（{{samples}} 件の中央値）",
-    "minutes": "過去の復元は約 {{value}} 分でした（{{samples}} 件の中央値）"
+    "unknown": "Restore time: unknown, no past restore of this database",
+    "seconds": "Past restores took about {{value}} s (median of {{samples}})",
+    "minutes": "Past restores took about {{value}} min (median of {{samples}})"
   },
   "days": {
-    "title": "過去 30 日間のバックアップ",
+    "title": "Backups, last 30 days",
     "state": {
-      "succeeded": "成功",
-      "mixed": "一部失敗",
-      "failed": "失敗のみ",
-      "running": "実行中",
-      "none": "実行なし"
+      "succeeded": "Succeeded",
+      "mixed": "Some failed",
+      "failed": "Failed only",
+      "running": "Running",
+      "none": "No run"
     }
   }
 }
