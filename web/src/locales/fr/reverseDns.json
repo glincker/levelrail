@@ -1,15 +1,15 @@
 {
-  "title": "DNS inverse",
-  "description": "Les destinataires rejettent souvent un serveur sans nom inverse.",
-  "host": "Nom d'hôte de messagerie",
-  "check": "Vérifier",
-  "current": "Nom inverse : {{name}}",
-  "none": "aucun",
-  "matches": "Correspond",
-  "forwardMissing": "Le nom ne pointe pas encore vers {{ip}}.",
-  "set": "Définir",
-  "confirmTitle": "Définir le DNS inverse ?",
-  "confirm": "{{ip}} répondra {{name}} sur {{server}}.",
-  "manual": "À régler chez le fournisseur propriétaire de l'adresse.",
-  "noAddress": "Aucune adresse publique trouvée."
+  "title": "Reverse DNS",
+  "description": "Mail receivers often reject a server whose address has no reverse name.",
+  "host": "Mail host name",
+  "check": "Check",
+  "current": "Reverse name: {{name}}",
+  "none": "none",
+  "matches": "Matches",
+  "forwardMissing": "The host name does not point at {{ip}} yet.",
+  "set": "Set",
+  "confirmTitle": "Set reverse DNS?",
+  "confirm": "{{ip}} will answer with {{name}} at {{server}}.",
+  "manual": "Set this at the provider that owns the address.",
+  "noAddress": "No public address was found."
 }
