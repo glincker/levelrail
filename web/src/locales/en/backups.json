@@ -254,10 +254,10 @@
     "headline": {
       "empty": "No databases or app volumes yet.",
       "allVerified": "Every resource is backed up and a restore has been proven.",
-      "someUnprotected_one": "{{count}} resource has no backup schedule.",
-      "someUnprotected_other": "{{count}} resources have no backup schedule.",
       "failing": "Backups are failing for {{failing}} of them. Fix those first.",
-      "unverified": "Backed up, but a restore has not been proven for every resource yet."
+      "unverified": "Backed up, but a restore has not been proven for every resource yet.",
+      "someUnprotected_one": "{{count}} resource has no backup schedule.",
+      "someUnprotected_other": "{{count}} resources have no backup schedule."
     },
     "protectEverything": "Protect everything",
     "lastVerified": "Last verified restore",
@@ -397,8 +397,6 @@
     "cronInvalid": "This is not a cron schedule: use 5 fields, for example 0 3 * * *.",
     "fixToContinue": "Fix the schedule or the number of backups to keep to continue.",
     "retain": "Backups to keep",
-    "includeScratch_one": "Also protect {{count}} scratch resource (previews and canaries)",
-    "includeScratch_other": "Also protect {{count}} scratch resources (previews and canaries)",
     "plan": "What will change",
     "planning": "Working out the plan...",
     "nothingToDo": "Every resource already has a schedule.",
@@ -408,16 +406,18 @@
     },
     "cancel": "Cancel",
     "applying": "Applying...",
+    "controlPlane": {
+      "off": "Levelrail itself: off-box copy is off",
+      "setUp": "Set up"
+    },
+    "includeScratch_one": "Also protect {{count}} scratch resource (previews and canaries)",
+    "includeScratch_other": "Also protect {{count}} scratch resources (previews and canaries)",
     "apply_one": "Protect {{count}} resource",
     "apply_other": "Protect {{count}} resources",
     "done_one": "{{count}} resource scheduled",
     "done_other": "{{count}} resources scheduled",
     "someFailed_one": "{{count}} could not be scheduled.",
-    "someFailed_other": "{{count}} could not be scheduled.",
-    "controlPlane": {
-      "off": "Levelrail itself: off-box copy is off",
-      "setUp": "Set up"
-    }
+    "someFailed_other": "{{count}} could not be scheduled."
   },
   "sameDisk": {
     "title": "If this server dies, backups die too.",
@@ -914,14 +914,14 @@
     "rpoHint": "Age of the oldest newest-backup across your resources.",
     "rtoHint": "Longest restore drill measured.",
     "notMeasured": "Not measured yet",
-    "overTarget_one": "{{count}} resource is over its target",
-    "overTarget_other": "{{count}} resources are over their target",
-    "unprotected_one": "{{count}} resource has no backup",
-    "unprotected_other": "{{count}} resources have no backup",
     "targetsHint": "Set targets in settings: backups.target_rpo_hours and backups.target_rto_minutes.",
     "loadFailed": "Could not load the recovery posture.",
     "rowRpo": "Data is {{age}} old, target {{target}}",
-    "rowRto": "Restore takes {{time}}, target {{target}}"
+    "rowRto": "Restore takes {{time}}, target {{target}}",
+    "overTarget_one": "{{count}} resource is over its target",
+    "overTarget_other": "{{count}} resources are over their target",
+    "unprotected_one": "{{count}} resource has no backup",
+    "unprotected_other": "{{count}} resources have no backup"
   },
   "drillAssert": {
     "label": "Check the restored data with a query",
@@ -1001,12 +1001,12 @@
     "saved": "Saved.",
     "toggle": "Copy often when it changes",
     "toggleHint": "Also copies the database between scheduled backups, only when it changed.",
-    "lossWindow_one": "A restore can lose up to {{count}} minute of writes.",
-    "lossWindow_other": "A restore can lose up to {{count}} minutes of writes.",
     "lastCopy": "Last copy",
     "noCopy": "No copy yet",
     "size": "Size",
-    "lastError": "Last copy failed: {{error}}"
+    "lastError": "Last copy failed: {{error}}",
+    "lossWindow_one": "A restore can lose up to {{count}} minute of writes.",
+    "lossWindow_other": "A restore can lose up to {{count}} minutes of writes."
   },
   "scheduleForm": {
     "targetsError": "Could not load backup targets, so the schedule cannot be shown.",
