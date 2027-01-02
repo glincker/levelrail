@@ -1,148 +1,148 @@
 {
-  "cronValues": "cron表达式中有超出范围的值或无效的步长",
+  "cronValues": "Cron expression has a value out of range or a bad step",
   "dbName": {
-    "format": "请使用1到63个小写字母、数字和连字符，并以字母开头。",
-    "canary": "以--canary结尾的名称为保留名称。",
-    "same": "请选择与源数据库不同的名称。",
-    "taken": "已存在同名数据库。"
+    "format": "Use 1 to 63 lowercase letters, digits and hyphens, starting with a letter.",
+    "canary": "Names ending in --canary are reserved.",
+    "same": "Choose a name different from the source database.",
+    "taken": "A database with this name already exists."
   },
   "role": {
-    "length": "请使用3到40个字符。",
-    "format": "请使用小写字母、数字和下划线，并以字母开头。",
-    "prefix": "pg_和tmp_前缀为保留前缀。",
-    "reserved": "该名称为保留名称。",
-    "taken": "已存在同名角色。"
+    "length": "Use 3 to 40 characters.",
+    "format": "Use lowercase letters, digits and underscores, starting with a letter.",
+    "prefix": "The pg_ and tmp_ prefixes are reserved.",
+    "reserved": "This name is reserved.",
+    "taken": "A role with this name already exists."
   },
   "form": {
-    "format": "请使用1到63个小写字母、数字、连字符或下划线，并以字母或数字开头。",
-    "taken": "已存在同名表单。"
+    "format": "Use 1 to 63 lowercase letters, digits, dashes or underscores, starting with a letter or digit.",
+    "taken": "A form with that name already exists."
   },
   "tag": {
-    "format": "请使用key或key:value格式，可用字母、数字和 . _ -（值中还可用 /）。键最多32个字符，值最多64个字符。"
+    "format": "Use key or key:value with letters, digits, . _ - (and / in the value). Key up to 32, value up to 64 characters."
   },
   "bucket": {
-    "format": "请使用2到63个小写字母、数字或连字符，并以字母或数字开头。"
+    "format": "Use 2 to 63 lowercase letters, digits or dashes, starting with a letter or digit."
   },
   "pipeline": {
-    "format": "请使用1到64个字母、数字、连字符或下划线，并以字母或数字开头。"
+    "format": "Use 1 to 64 letters, digits, dashes or underscores, starting with a letter or digit."
   },
   "modelKey": {
-    "format": "请使用1到48个字母、数字、点、连字符或下划线，并以字母或数字开头。"
+    "format": "Use 1 to 48 letters, digits, dots, dashes or underscores, starting with a letter or digit."
   },
   "source": {
-    "format": "请使用1到40个小写字母、数字或连字符，且不能以连字符开头或结尾。"
+    "format": "Use 1 to 40 lowercase letters, digits or dashes, not starting or ending with a dash."
   },
   "image": {
-    "format": "请使用 name[:tag] 或 name@sha256:digest 格式，仓库名须为小写，例如 nginx:1.27。"
+    "format": "Use name[:tag] or name@sha256:digest, with a lowercase repository name, for example nginx:1.27."
   },
   "branch": {
-    "format": "分支名无效。请删除空格、\"..\"、开头的 \"-\" 以及字符 ~ ^ : ? * [ \\"
+    "format": "Not a valid branch name. Remove spaces, \"..\", a leading \"-\" and the characters ~ ^ : ? * [ \\"
   },
   "envKey": {
-    "equals": "此处只填写名称，不要包含 \"=\"。值请填写在值字段中。"
+    "equals": "Put only the name here, without \"=\". The value goes in the value field."
   },
   "repoUrl": {
-    "scheme": "请以 https:// 开头（SSH 请使用 git@host:owner/repo）。"
+    "scheme": "Start with https:// (or use git@host:owner/repo for SSH)."
   },
   "host": {
-    "url": "只需输入主机名或 IP 地址，不要包含 http:// 或路径。",
-    "user": "请删除 user@ 部分，并在用户名字段中填写用户。",
-    "port": "请删除 :端口，改用端口字段。",
-    "space": "请删除主机中的空格。"
+    "url": "Enter only a host name or IP address, without http:// or a path.",
+    "user": "Remove the user@ part and put the user in the username field.",
+    "port": "Remove :port here and use the port field.",
+    "space": "Remove the spaces from the host."
   },
   "sshUser": {
-    "format": "用户名不能包含空格、\":\" 或 \"/\"。"
+    "format": "Usernames cannot contain spaces, \":\" or \"/\"."
   },
   "s3": {
-    "endpoint": "端点必须以 https:// 或 http:// 开头。",
-    "bucket": "只需输入存储桶名称，不要包含 s3://、斜杠或空格。"
+    "endpoint": "Start the endpoint with https:// or http://.",
+    "bucket": "Enter only the bucket name, without s3://, slashes or spaces."
   },
   "cidr": {
-    "format": "请使用类似 203.0.113.0/24 的网段（单个地址加 /32）。"
+    "format": "Use a range such as 203.0.113.0/24 (add /32 for one address)."
   },
   "dav": {
-    "pem": "CA 证书包必须是一个或多个 PEM 证书"
+    "pem": "The CA bundle must be one or more PEM certificates"
   },
   "paste": {
-    "status": "已识别：{{what}}。已填写 {{fields}}。",
-    "undo": "撤销",
-    "fill": "填写",
-    "failed": "无法识别。支持 {{accepts}}。",
-    "undone": "已撤销，表单已恢复原状。",
+    "status": "Recognized: {{what}}. Filled {{fields}}.",
+    "undo": "Undo",
+    "fill": "Fill",
+    "failed": "Not recognized. Accepts {{accepts}}.",
+    "undone": "Undone. The form is as it was.",
     "field": {
-      "engine": "引擎",
-      "host": "主机",
-      "port": "端口",
-      "user": "用户名",
-      "password": "密码",
-      "database": "数据库",
-      "tls": "TLS 模式",
-      "name": "名称",
+      "engine": "engine",
+      "host": "host",
+      "port": "port",
+      "user": "user",
+      "password": "password",
+      "database": "database",
+      "tls": "TLS mode",
+      "name": "name",
       "url": "URL",
-      "kind": "类型",
-      "bucket": "存储桶",
-      "region": "区域",
-      "endpoint": "端点",
-      "provider": "服务商",
-      "accessKey": "访问密钥",
-      "secretKey": "私有密钥",
-      "accountId": "账户 ID",
-      "type": "记录类型",
+      "kind": "kind",
+      "bucket": "bucket",
+      "region": "region",
+      "endpoint": "endpoint",
+      "provider": "provider",
+      "accessKey": "access key",
+      "secretKey": "secret key",
+      "accountId": "account ID",
+      "type": "type",
       "ttl": "TTL",
-      "values": "值",
-      "destination": "目标地址"
+      "values": "values",
+      "destination": "destination"
     },
     "db": {
-      "label": "粘贴连接字符串",
-      "accepts": "postgres、mysql、mariadb、mongodb、mongodb+srv、redis 和 rediss URL",
-      "what": "{{engine}} 连接字符串",
-      "firstHost": "仅使用了列表中的第一个主机。",
+      "label": "Paste a connection string",
+      "accepts": "postgres, mysql, mariadb, mongodb, mongodb+srv, redis and rediss URLs",
+      "what": "{{engine}} connection string",
+      "firstHost": "Only the first host of the list was used.",
       "why": {
-        "scheme": "该协议不是受支持的数据库。",
-        "host": "无法读取主机。",
-        "malformed": "URL 无效。请对密码中的特殊字符进行百分号编码。"
+        "scheme": "The scheme is not a supported database.",
+        "host": "The host could not be read.",
+        "malformed": "The URL is not valid. Percent-encode special characters in the password."
       }
     },
     "bucket": {
-      "label": "粘贴存储桶 URL",
-      "accepts": "s3:// 地址，以及 AWS、R2、B2、Wasabi、Google Cloud Storage、DigitalOcean、Hetzner、Scaleway、OVHcloud、Vultr 或 MinIO 的存储桶 URL",
-      "what": "{{provider}} 存储桶 URL",
-      "preview": "服务商 {{provider}}，端点 {{endpoint}}，存储桶 {{bucket}}，区域 {{region}}",
-      "split": "拆分到各字段"
+      "label": "Paste a bucket URL",
+      "accepts": "s3:// addresses and bucket URLs from AWS, R2, B2, Wasabi, Google Cloud Storage, DigitalOcean, Hetzner, Scaleway, OVHcloud, Vultr or MinIO",
+      "what": "{{provider}} bucket URL",
+      "preview": "Provider {{provider}}, endpoint {{endpoint}}, bucket {{bucket}}, region {{region}}",
+      "split": "Split into fields"
     },
     "storage": {
-      "label": "粘贴存储桶 URL 或凭据",
-      "accepts": "AWS_ACCESS_KEY_ID 形式的行、AWS 凭据块，或此处所列服务商的存储桶 URL",
-      "what": "存储凭据"
+      "label": "Paste a bucket URL or credentials",
+      "accepts": "AWS_ACCESS_KEY_ID style lines, an AWS credentials block or a bucket URL from a provider listed here",
+      "what": "storage credentials"
     },
     "monitor": {
-      "label": "粘贴地址",
-      "accepts": "http 和 https URL、host:port、tcp:// 和 tls:// 地址，以及主机名或 IP 地址",
-      "what": "{{kind}} 监控目标",
-      "offer": "这看起来是 {{kind}} 监控目标。",
-      "apply": "使用"
+      "label": "Paste an address",
+      "accepts": "http and https URLs, host:port, tcp:// and tls:// addresses, and host names or IP addresses",
+      "what": "{{kind}} target",
+      "offer": "This looks like a {{kind}} target.",
+      "apply": "Use it"
     },
     "channel": {
-      "label": "粘贴 Webhook URL",
-      "accepts": "Slack、Discord、Telegram、ntfy 等的 Webhook URL",
-      "what": "{{kind}} Webhook",
-      "whatUrl": "Webhook URL"
+      "label": "Paste a webhook URL",
+      "accepts": "Slack, Discord, Telegram, ntfy and other webhook URLs",
+      "what": "{{kind}} webhook",
+      "whatUrl": "webhook URL"
     },
     "dns": {
-      "label": "粘贴记录",
-      "accepts": "一行区域文件、复制的表格行、IP 地址，或 SPF、DKIM、站点验证值",
-      "what": "{{type}} 记录",
+      "label": "Paste a record",
+      "accepts": "a zone file line, a copied table row, an IP address, or an SPF, DKIM or site verification value",
+      "what": "{{type}} record",
       "refused": {
-        "ttl": "该服务商不允许此 TTL，保持原值。",
-        "apexCname": "该服务商不允许在根域上使用 CNAME。",
-        "apexNs": "根域上的 NS 记录无法编辑。"
+        "ttl": "The TTL is not allowed by this provider and was left as it was.",
+        "apexCname": "This provider does not allow a CNAME on the zone root.",
+        "apexNs": "NS records on the zone root cannot be edited."
       }
     }
   },
-  "cronFields": "Cron 表达式需要 5 个字段：分 时 日 月 星期",
-  "time": "请输入有效时间",
-  "backupTarget": "请选择备份目标",
-  "retention": "保留值必须是 0 或更大的整数",
-  "keyRequired": "键为必填项",
-  "duplicateKey": "键重复"
+  "cronFields": "Cron expression needs 5 fields: minute hour day-of-month month day-of-week",
+  "time": "Enter a valid time",
+  "backupTarget": "Choose a backup target",
+  "retention": "Retention must be a whole number, 0 or more",
+  "keyRequired": "Key is required",
+  "duplicateKey": "Duplicate key"
 }
