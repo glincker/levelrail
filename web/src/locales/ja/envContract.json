@@ -1,81 +1,81 @@
 {
-  "title": "環境変数コントラクト",
-  "description": "このアプリに必要なキーと各値の形式を定めます。デプロイのたびに事前チェックされます。表示されるのはキー名と理由だけで、値は表示されません。",
-  "loadFailed": "環境変数コントラクトを読み込めませんでした。",
+  "title": "Env contract",
+  "description": "The keys this app must have and the shape of each value. Checked before every deploy. Only key names and reasons are shown, never values.",
+  "loadFailed": "Could not load the env contract.",
   "focusNote": "{{key}}: {{reason}}",
   "mode": {
-    "off": "オフ",
-    "warn": "警告のみ",
-    "block": "デプロイをブロック",
-    "link": "コントラクトのモード: {{mode}}。設定を開きます。"
+    "off": "Off",
+    "warn": "Warn only",
+    "block": "Blocks deploys",
+    "link": "Contract mode: {{mode}}. Open the setting."
   },
   "kinds": {
-    "missing": "未設定",
-    "empty": "空",
-    "malformed": "形式不正",
-    "not_secret_but_sensitive": "シークレットではない"
+    "missing": "Missing",
+    "empty": "Empty",
+    "malformed": "Malformed",
+    "not_secret_but_sensitive": "Not a secret"
   },
   "fix": {
-    "missing": "キーを追加",
-    "empty": "値を設定",
-    "malformed": "値を修正",
-    "not_secret_but_sensitive": "シークレットに変換"
+    "missing": "Add key",
+    "empty": "Set value",
+    "malformed": "Fix value",
+    "not_secret_but_sensitive": "Convert to secret"
   },
   "violations": {
-    "title": "違反",
-    "loading": "環境変数を確認しています。",
-    "clean": "すべてのルールを満たしています。",
-    "noRules": "ルールがまだないため、確認する対象はありません。",
-    "loadFailed": "環境変数をコントラクトと照合できませんでした。"
+    "title": "Violations",
+    "loading": "Checking the env.",
+    "clean": "Every rule is met.",
+    "noRules": "No rules yet, so nothing to check.",
+    "loadFailed": "Could not check the env against the contract."
   },
   "rules": {
-    "title": "ルール",
-    "loading": "ルールを読み込んでいます。",
-    "empty": "ルールはまだありません。追加するとデプロイを確認できます。",
-    "required": "必須",
-    "optional": "任意",
-    "secret": "シークレット"
+    "title": "Rules",
+    "loading": "Loading rules.",
+    "empty": "No rules yet. Add one to start checking deploys.",
+    "required": "Required",
+    "optional": "Optional",
+    "secret": "Secret"
   },
   "source": {
-    "template": "テンプレート",
-    "import": "インポート",
-    "manual": "手動"
+    "template": "Template",
+    "import": "Import",
+    "manual": "Manual"
   },
   "formats": {
-    "any": "任意の値",
-    "nonempty": "空でない",
+    "any": "Any value",
+    "nonempty": "Not empty",
     "url": "URL",
-    "port": "ポート",
-    "int": "整数",
-    "bool": "真偽値",
-    "enum": "選択肢のいずれか"
+    "port": "Port",
+    "int": "Integer",
+    "bool": "Boolean",
+    "enum": "One of"
   },
   "edit": {
-    "title": "環境変数コントラクトを編集",
-    "open": "ルールを編集",
-    "key": "キー",
-    "format": "形式",
-    "enumOptions": "許可する値(カンマ区切り)",
-    "required": "必須",
-    "secret": "シークレット",
-    "remove": "ルール {{key}} を削除",
-    "add": "ルールを追加",
-    "empty": "ルールがありません。今保存するとコントラクトが空になります。",
-    "cancel": "キャンセル",
-    "save": "ルールを保存",
-    "saving": "保存中",
-    "saved": "環境変数コントラクトを保存しました。",
+    "title": "Edit env contract",
+    "open": "Edit rules",
+    "key": "Key",
+    "format": "Format",
+    "enumOptions": "Allowed values, comma separated",
+    "required": "Required",
+    "secret": "Secret",
+    "remove": "Remove rule {{key}}",
+    "add": "Add rule",
+    "empty": "No rules. Saving now clears the contract.",
+    "cancel": "Cancel",
+    "save": "Save rules",
+    "saving": "Saving",
+    "saved": "Env contract saved.",
     "problems": {
-      "key": "英字、数字、アンダースコアのみ使え、数字で始めることはできません。",
-      "duplicate": "このキーにはすでにルールがあります。",
-      "enum": "許可する値を1つ以上指定してください。"
+      "key": "Use letters, digits and underscores, not starting with a digit.",
+      "duplicate": "This key already has a rule.",
+      "enum": "List at least one allowed value."
     }
   },
   "failure": {
-    "title": "環境変数コントラクトによりブロックされました",
-    "fix": "環境変数エディタで修正"
+    "title": "Blocked by the env contract",
+    "fix": "Fix in env editor"
   },
   "cli": {
-    "summary": "CLIで確認"
+    "summary": "Check from the CLI"
   }
 }
