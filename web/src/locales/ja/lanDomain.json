@@ -1,25 +1,25 @@
 {
-  "title": "ローカルネットワークで信頼される HTTPS",
-  "description": "1 つの名前の下にあるアプリとダッシュボードは、公的に信頼される証明書を取得し、このサーバーのプライベートアドレスに解決されます。インターネットにポートを開く必要はありません。",
-  "domainLabel": "LAN ドメイン",
+  "title": "Trusted HTTPS on your local network",
+  "description": "Apps and the dashboard under one name get a publicly trusted certificate and resolve to this server's private address. No ports need to be open to the internet.",
+  "domainLabel": "LAN domain",
   "domainPlaceholder": "home.example.com",
-  "addressLabel": "プライベートアドレス",
-  "preview": "レコードをプレビュー",
-  "plan": "{{type}} {{name}} は {{value}} を指します",
-  "existing": "既存のレコード: {{type}} {{name}} は {{value}} を指しています",
-  "confirm": "作成して有効にする",
-  "replace": "既存のレコードを置き換える",
-  "loading": "LAN ドメインを読み込み中",
-  "readOnly": "LAN ドメインを変更できるのは root 権限を持つアカウントだけです。",
-  "rebindingNote": "自宅で名前解決できない場合、ルーターがプライベートアドレスを含む公開 DNS 応答をブロックしている可能性があります (DNS リバインディング保護)。ルーターの設定でこのドメインを許可してください。",
+  "addressLabel": "Private address",
+  "preview": "Preview record",
+  "plan": "{{type}} {{name}} points to {{value}}",
+  "existing": "Existing record: {{type}} {{name}} points to {{value}}",
+  "confirm": "Create it and turn on",
+  "replace": "Replace the existing record",
+  "loading": "Loading LAN domain",
+  "readOnly": "Only an account with the root ability can change the LAN domain.",
+  "rebindingNote": "If names do not resolve at home, your router may block public DNS answers with private addresses (DNS rebinding protection). Allow this domain in the router settings.",
   "on": {
-    "record": "*.{{domain}} は {{address}} を指します",
-    "disable": "無効にする"
+    "record": "*.{{domain}} points to {{address}}",
+    "disable": "Turn off"
   },
   "certificate": {
-    "ok": "証明書は正常",
-    "failing": "証明書に問題あり",
-    "unknown": "証明書を準備中",
-    "not_applicable": "証明書なし"
+    "ok": "Certificate ok",
+    "failing": "Certificate failing",
+    "unknown": "Certificate pending",
+    "not_applicable": "No certificate"
   }
 }
