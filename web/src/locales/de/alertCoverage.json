@@ -1,39 +1,39 @@
 {
-  "tab": "Abdeckung",
-  "title": "Erfahre ich davon?",
-  "description": "Wer benachrichtigt wird, wenn eine App oder Datenbank ausfällt.",
-  "loading": "Alarmabdeckung wird geladen",
-  "loadFailed": "Alarmabdeckung konnte nicht geladen werden",
-  "empty": "Noch keine Apps oder Datenbanken.",
-  "resource": "Ressource",
-  "enable": "Aktivieren",
-  "enableFor": "Alarm {{failure}} für {{name}} aktivieren",
-  "allCovered": "Jeder Ausfall erreicht jemanden.",
-  "gaps": "Niemand wird informiert: {{silent}} stumm, {{off}} aus.",
-  "onlyGaps": "Nur Lücken",
-  "sendTo": "Senden an",
-  "addChannel": "Benachrichtigungskanal hinzufügen, um Alarme zu aktivieren",
-  "note": "Stummschaltungen und Wartungsfenster werden nicht berücksichtigt. Ein Datenbankalarm gilt für alle Datenbanken.",
+  "tab": "Coverage",
+  "title": "Will I hear about it?",
+  "description": "Who is told when an app or database fails.",
+  "loading": "Loading alert coverage",
+  "loadFailed": "Could not load alert coverage",
+  "empty": "No apps or databases yet.",
+  "resource": "Resource",
+  "enable": "Enable",
+  "enableFor": "Enable {{failure}} alerts for {{name}}",
+  "allCovered": "Every failure reaches someone.",
+  "gaps": "Nobody is told: {{silent}} silent, {{off}} off.",
+  "onlyGaps": "Only gaps",
+  "sendTo": "Send to",
+  "addChannel": "Add a notification channel to enable alerts",
+  "note": "Silences and maintenance windows are not counted. Enabling a database alert covers every database.",
   "state": {
-    "covered": "Abgedeckt",
-    "silent": "Stumm",
-    "off": "Aus"
+    "covered": "Covered",
+    "silent": "Silent",
+    "off": "Off"
   },
   "type": {
     "app": "App",
-    "database": "Datenbank"
+    "database": "Database"
   },
   "failure": {
-    "down": "Ausgefallen",
-    "crash_loop": "Absturzschleife",
-    "deploy_failed": "Deployment fehlgeschlagen",
-    "backup_failed": "Backup fehlgeschlagen",
-    "disk": "Speicherplatz"
+    "down": "Down",
+    "crash_loop": "Crash loop",
+    "deploy_failed": "Deploy failed",
+    "backup_failed": "Backup failed",
+    "disk": "Disk"
   },
   "reason": {
-    "unsupported": "Nicht zutreffend",
-    "no_volume": "Kein Volume",
-    "no_schedule": "Kein Backup-Zeitplan",
-    "defaults_off": "Standardalarme sind deaktiviert"
+    "unsupported": "Does not apply",
+    "no_volume": "No volume",
+    "no_schedule": "No backup schedule",
+    "defaults_off": "Default alerts are turned off"
   }
 }
