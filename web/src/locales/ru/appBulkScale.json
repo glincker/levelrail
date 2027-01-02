@@ -1,15 +1,15 @@
 {
   "action": {
-    "scale": "Масштабировать",
-    "rollback": "Откатить"
+    "scale": "Scale",
+    "rollback": "Roll back"
   },
   "value": {
-    "scale": "Реплики (3) или мин-макс (2-6)"
+    "scale": "Replicas (3) or min-max (2-6)"
   },
   "hint": {
-    "scale": "Простое число задает реплики для приложений без автомасштабирования. Диапазон задает минимум и максимум автомасштабирования. Приложения другого типа пропускаются."
+    "scale": "A plain number sets replicas on apps without autoscale. A range sets the autoscale minimum and maximum. Apps of the other kind are skipped."
   },
   "warning": {
-    "rollback": "Это повторно развернет предыдущий релиз на {{count}} приложениях. Приложения без предыдущего релиза пропускаются, а приложения в защищенной среде ждут одобрения."
+    "rollback": "This redeploys the release before the current one on {{count}} apps. Apps without a previous release are skipped, and apps in a protected environment wait for approval."
   }
 }
