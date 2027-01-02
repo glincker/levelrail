@@ -3,10 +3,10 @@
     "title": "Environment variables",
     "help": "This repository documents variables it needs. Fill each one before the first deploy.",
     "scanning": "Reading the repository's example env file...",
-    "missing_one": "{{count}} required variable is empty.",
-    "missing_other": "{{count}} required variables are empty.",
     "secretHint": "Stored encrypted",
-    "valueLabel": "Value for {{name}}"
+    "valueLabel": "Value for {{name}}",
+    "missing_one": "{{count}} required variable is empty.",
+    "missing_other": "{{count}} required variables are empty."
   },
   "nextStep": {
     "dismiss": "Dismiss this suggestion",
