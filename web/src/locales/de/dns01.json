@@ -1,12 +1,12 @@
 {
-  "label": "DNS-Challenge für jeden Host verwenden",
-  "helper": "Für Server hinter CGNAT oder mit geschlossenem Port 80. Erfordert einen verbundenen DNS-Anbieter.",
-  "noProvider": "Es ist kein DNS-Anbieter verbunden.",
-  "connectProvider": "Einen verbinden",
-  "enableFailed": "DNS-Challenge konnte nicht aktiviert werden",
-  "disableFailed": "DNS-Challenge konnte nicht deaktiviert werden",
-  "saved": "DNS-Challenge für jeden Host ist aktiviert",
-  "savedOff": "DNS-Challenge für jeden Host ist deaktiviert",
-  "providerConnected": "Anbieter verbunden",
-  "providerMissing": "Kein Anbieter"
+  "label": "Use DNS challenge for every host",
+  "helper": "For servers behind CGNAT or with port 80 closed. Needs a connected DNS provider.",
+  "noProvider": "No DNS provider is connected.",
+  "connectProvider": "Connect one",
+  "enableFailed": "Could not enable DNS challenge",
+  "disableFailed": "Could not disable DNS challenge",
+  "saved": "DNS challenge for every host is on",
+  "savedOff": "DNS challenge for every host is off",
+  "providerConnected": "Provider connected",
+  "providerMissing": "No provider"
 }
