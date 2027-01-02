@@ -1,0 +1,17 @@
+{
+  "title": "Idle apps and databases",
+  "description": "Apps with no requests and databases with no linked app in the advisor window. Sleeping them frees their memory, and the saving uses your reference rates.",
+  "total": "About {{amount}} a month if all were asleep",
+  "saving": "{{amount}} a month",
+  "memory": "{{memory}} held",
+  "review": "Review advice",
+  "error": "Could not load idle apps: {{message}}",
+  "sleep": "Sleep",
+  "sleepLabel": "Sleep {{name}}",
+  "asleep": "Asleep",
+  "confirmTitle": "Sleep {{name}}?",
+  "confirmBody": "The database stops until you wake it. Connections from outside this server are not measured, so confirm nothing else uses it.",
+  "blockersTitle": "Sleep is blocked:",
+  "checking": "Checking whether it can sleep.",
+  "checkFailed": "Could not check whether it can sleep: {{message}}"
+}
