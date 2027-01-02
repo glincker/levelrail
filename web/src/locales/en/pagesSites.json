@@ -185,14 +185,14 @@
     "removeConfirm": "Remove domain"
   },
   "summary": {
-    "files_one": "{{count}} file",
-    "files_other": "{{count}} files",
     "index": "index.html found",
     "redirects": "_redirects found",
     "headers": "_headers found",
     "noIndex": "No index.html at the top level. The site root will show a 404.",
     "overLimit": "This is over the upload size limit and will be rejected.",
-    "skipped": "Hidden system files, .git and node_modules are skipped."
+    "skipped": "Hidden system files, .git and node_modules are skipped.",
+    "files_one": "{{count}} file",
+    "files_other": "{{count}} files"
   },
   "success": {
     "title": "{{name}} is published",
@@ -270,16 +270,16 @@
     "running": "Checking...",
     "failed": "Could not run the site check.",
     "allGood": "No problems found.",
-    "scanned_one": "{{count}} file scanned, {{size}}.",
-    "scanned_other": "{{count}} files scanned, {{size}}.",
     "truncated": "Large site: only part of it was scanned.",
-    "passing_one": "{{count}} passing check",
-    "passing_other": "{{count}} passing checks",
     "status": {
       "ok": "passing",
       "warn": "warning",
       "fail": "failing"
-    }
+    },
+    "scanned_one": "{{count}} file scanned, {{size}}.",
+    "scanned_other": "{{count}} files scanned, {{size}}.",
+    "passing_one": "{{count}} passing check",
+    "passing_other": "{{count}} passing checks"
   },
   "traffic": {
     "title": "Traffic",
