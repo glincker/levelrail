@@ -1,19 +1,18 @@
 {
-  "title": "Sem backup",
-  "setUp": "Configurar",
-  "review": "Revisar",
-  "controlPlane": "Dados do plano de controle",
-  "schedule": "Agendar",
-  "addDestination": "Adicionar destino",
-  "unscheduled_one": "{{count}} banco de dados ou volume sem backup agendado",
-  "unscheduled_many": "{{count}} bancos de dados e volumes sem backup agendado",
-  "unscheduled_other": "{{count}} bancos de dados e volumes sem backup agendado",
+  "title": "Not backed up",
+  "setUp": "Set up",
+  "review": "Review",
+  "controlPlane": "Control plane data",
+  "schedule": "Schedule them",
+  "addDestination": "Add a destination",
   "reason": {
-    "off": "backup configurado, mas desligado",
-    "not_configured": "não há backup fora do servidor",
-    "same_disk": "salvo apenas no disco deste servidor",
-    "failing": "os backups estão falhando",
-    "engine_unsupported": "não é possível fazer backup: engine não suportada",
-    "unmanaged": "executado por outra ferramenta e sem backup aqui"
-  }
+    "off": "has backups set up but switched off",
+    "not_configured": "has no off-server backup",
+    "same_disk": "is backed up only to this server's own disk",
+    "failing": "backups are failing",
+    "engine_unsupported": "cannot be backed up: engine not supported",
+    "unmanaged": "is run by another tool and not backed up here"
+  },
+  "unscheduled_one": "{{count}} database or volume has no backup schedule",
+  "unscheduled_other": "{{count}} databases and volumes have no backup schedule"
 }
