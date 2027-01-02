@@ -1,0 +1,83 @@
+{
+  "column": "Move apps",
+  "open": "Move apps here",
+  "title": "Move apps to this database",
+  "backTitle": "Move apps back",
+  "subtitle": "From {{from}} to {{to}}",
+  "checking": "Checking both databases and every linked app...",
+  "close": "Close",
+  "confirm": "Move apps",
+  "goBack": "Go back",
+  "tryLeft": "Try the remaining links again",
+  "keepOpen": "Keep this page open until the run ends.",
+  "planLabel": "Apps and variables that will move",
+  "none": "No app that you can see is linked to {{from}}.",
+  "noneMovable": "No app can be moved. See the reasons above.",
+  "notMoved": "Not moved: {{reason}}",
+  "typeName": "Type {{to}} to confirm",
+  "oneAtATime": "Each app restarts, one at a time. Until the last one is moved, apps write to both databases.",
+  "lost": "Data written to {{from}} since the backup is not in {{to}}.",
+  "kept": "{{from}} is kept, not deleted.",
+  "appYaml": "A later deploy of an app.yaml that names {{from}} moves that app back. Change it there too.",
+  "hidden": "Apps you cannot see are not listed.",
+  "unrestarted": "These apps are linked to {{to}} but have not restarted since their variables changed. Check them, then apply the pending changes on the app page:",
+  "unrestartedUnknown": "Could not check whether an app still waits for a restart.",
+  "progress": "Apps moved: {{done}} of {{total}}",
+  "unverified": "The server could not show its containers, so check by hand that it works.",
+  "goBackNote": "{{from}} is kept. Go back is offered only while this window is open. Data written to {{to}} stays there.",
+  "warning": {
+    "noRestore": "No finished restore between {{from}} and {{to}} was found. Check that {{to}} has the data these apps need.",
+    "versions": "The versions differ: {{engine}} {{fromVersion}} and {{toVersion}}.",
+    "backupSchedule": "{{from}} has a backup schedule and {{to}} has none."
+  },
+  "blocked": {
+    "managed": "it is managed by stack {{detail}}, change the database in its stack file",
+    "oneShot": "it runs to completion, so a restart would run its job again",
+    "stopped": "it is stopped, start it first",
+    "compose": "it is a service of compose stack {{detail}}, change the database in its compose file",
+    "pending": "it has saved changes that a restart would apply too ({{detail}}), apply them first"
+  },
+  "state": {
+    "waiting": "Waiting",
+    "moving": "Moving",
+    "moved": "Moved",
+    "unverified": "Moved, not verified",
+    "failed": "Failed",
+    "notStarted": "Not started",
+    "blocked": "Not moved"
+  },
+  "undo": {
+    "untouched": "The app was not changed.",
+    "restored": "The app was set back to {{from}} and a restart was requested. Check that it runs.",
+    "pendingChange": "The app was set back to {{from}} and was not restarted. It shows a pending change: apply it on the app page before you try again.",
+    "restartNeeded": "The app was set back to {{from}} but the restart failed. It may still run on {{to}} until you restart it.",
+    "mayChange": "The move gave no answer. The app points at {{from}} now, but its variable may still change to {{to}}. Check its variables before you apply a pending change or restart it.",
+    "stuck": "The app could not be set back. It may still point at {{to}}. Check its variables before you restart it."
+  },
+  "observed": {
+    "from": "{{envVar}} now points at {{from}}",
+    "to": "{{envVar}} now points at {{to}}",
+    "unknown": "{{envVar}}: could not read where it points"
+  },
+  "error": {
+    "same": "The old and the new database are the same.",
+    "engines": "{{from}} is {{fromEngine}} and {{to}} is {{toEngine}}. Apps can only move to the same engine.",
+    "oldServer": "This server cannot move database links yet. Upgrade it first.",
+    "notProvisioned": "{{to}} is not ready ({{status}}). Wait until it runs.",
+    "targetStopped": "{{to}} is stopped. Start it first.",
+    "targetNotReady": "{{to}} is not ready yet. Wait until it runs.",
+    "restoreUnfinished": "The restore into {{to}} is {{status}}, so no app was moved. Wait for it to succeed or restore again.",
+    "notLinked": "{{app}} no longer links {{envVar}} to {{from}}.",
+    "selectedBlocked": "{{app}} cannot be moved: {{detail}}",
+    "changed": "The databases or their links changed since the plan was shown, so nothing was moved. Read the new plan and confirm again.",
+    "nowBlocked": "Not changed: {{detail}}",
+    "cannotRestart": "Not changed, the app cannot be restarted now: {{detail}}",
+    "unreadable": "Could not read the state of the app: {{detail}}",
+    "linkFailed": "Moving {{envVar}} failed or gave no clear answer: {{detail}}",
+    "noNetwork": "The app runs on another server than {{to}} and there is no private network between them.",
+    "restartFailed": "The restart failed or gave no clear answer: {{detail}}",
+    "noRestart": "The server recorded no restart of the app.",
+    "deployFailed": "The app did not start on {{to}}: {{detail}}",
+    "timeout": "The app did not run on {{to}} in time."
+  }
+}
