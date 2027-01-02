@@ -1,69 +1,69 @@
 {
-  "title": "Plan de nettoyage",
-  "description": "Examinez ce que Levelrail supprimerait, puis appliquez uniquement ce que vous choisissez.",
+  "title": "Cleanup plan",
+  "description": "Review what Levelrail would remove, then apply only what you pick.",
   "tabs": {
-    "label": "Sections du nettoyage",
+    "label": "Cleanup sections",
     "plan": "Plan",
-    "history": "Historique"
+    "history": "History"
   },
   "stages": {
     "containers": "Containers",
     "images": "Images",
-    "build_cache": "Cache de build",
+    "build_cache": "Build cache",
     "volumes": "Volumes",
-    "deploy_attempts": "Tentatives de deploy",
-    "api_tokens": "Tokens d'API"
+    "deploy_attempts": "Deploy attempts",
+    "api_tokens": "API tokens"
   },
-  "wholeStage": "Nettoyés ensemble, toute cette étape ou rien.",
-  "selectStage": "Tout sélectionner dans {{stage}}",
-  "selectRow": "Sélectionner {{name}}",
+  "wholeStage": "Cleaned together, all of this stage or none.",
+  "selectStage": "Select all of {{stage}}",
+  "selectRow": "Select {{name}}",
   "locked": {
-    "database": "Les données des bases de données ne sont jamais supprimées automatiquement.",
-    "kept": "Conservé pour l'instant.",
-    "label": "Verrouillé"
+    "database": "Database data is never removed automatically.",
+    "kept": "Kept for now.",
+    "label": "Locked"
   },
-  "stageNote": "Non exécuté : {{reason}}",
-  "loading": "Recherche de ce qui peut être supprimé",
-  "empty": "Rien à supprimer.",
-  "error": "Impossible de charger le plan de nettoyage.",
-  "retry": "Réessayer",
-  "selected": "{{size}} sélectionnés dans {{count}} éléments",
-  "none": "Rien de sélectionné",
-  "preview": "Aperçu",
-  "previewing": "Aperçu en cours",
-  "apply": "Appliquer",
-  "applying": "Application",
+  "stageNote": "Not run: {{reason}}",
+  "loading": "Checking what can be removed",
+  "empty": "Nothing needs removing.",
+  "error": "Could not load the cleanup plan.",
+  "retry": "Try again",
+  "selected": "{{size}} selected in {{count}} items",
+  "none": "Nothing selected",
+  "preview": "Preview",
+  "previewing": "Previewing",
+  "apply": "Apply",
+  "applying": "Applying",
   "confirm": {
-    "line": "Supprimer {{size}} dans {{count}} éléments maintenant ? Les données supprimées ne peuvent pas être restaurées.",
-    "yes": "Oui, supprimer",
-    "cancel": "Annuler"
+    "line": "Remove {{size}} in {{count}} items now? Deleted data cannot be restored.",
+    "yes": "Yes, delete",
+    "cancel": "Cancel"
   },
   "result": {
-    "previewed": "Aperçu : {{size}} seraient récupérés.",
-    "applied": "Terminé : {{size}} récupérés.",
-    "ignoredTitle": "Non touchés",
-    "ignoredRow": "{{name}} ({{stage}}) : {{reason}}",
-    "failed": "L'exécution a signalé une erreur : {{error}}"
+    "previewed": "Preview: {{size}} would be reclaimed.",
+    "applied": "Done: {{size}} reclaimed.",
+    "ignoredTitle": "Not touched",
+    "ignoredRow": "{{name}} ({{stage}}): {{reason}}",
+    "failed": "The run reported an error: {{error}}"
   },
   "history": {
-    "loading": "Chargement des exécutions passées",
-    "empty": "Aucune exécution de nettoyage pour l'instant.",
-    "error": "Impossible de charger l'historique de nettoyage.",
-    "time": "Heure",
-    "by": "Lancé par",
-    "reclaimed": "Récupéré",
+    "loading": "Loading past runs",
+    "empty": "No cleanup runs yet.",
+    "error": "Could not load cleanup history.",
+    "time": "Time",
+    "by": "Started by",
+    "reclaimed": "Reclaimed",
     "mode": "Mode",
-    "dryRun": "Simulation",
-    "applied": "Appliqué",
+    "dryRun": "Dry run",
+    "applied": "Applied",
     "trigger": {
-      "scheduled": "Planifié",
-      "manual": "Manuel",
-      "disk_fix": "Correction du disque"
+      "scheduled": "Scheduled",
+      "manual": "Manual",
+      "disk_fix": "Disk fix"
     },
     "kind": {
-      "user": "utilisateur",
-      "api_token": "token d'API",
-      "schedule": "planification"
+      "user": "user",
+      "api_token": "API token",
+      "schedule": "schedule"
     }
   }
 }
