@@ -1,0 +1,92 @@
+{
+  "add": "Add domain",
+  "attachTitle": "Attach a domain",
+  "attachBody": "Create the DNS record and connect the hostname to an app.",
+  "hostname": "Hostname",
+  "app": "App",
+  "appPick": "Choose an app",
+  "target": {
+    "label": "Point to",
+    "serverIp": "This server's IP",
+    "tunnel": "Cloudflare tunnel",
+    "custom": "Custom target",
+    "customValue": "IP or hostname",
+    "tunnelPick": "Tunnel",
+    "noTunnels": "No tunnels found",
+    "service": "Service (optional)",
+    "tunnelPage": "Tunnel status and routes"
+  },
+  "proxied": "Proxied through Cloudflare",
+  "proxiedTunnel": "A tunnel is always routed through Cloudflare.",
+  "proxiedManual": "No DNS record is written here, so there is nothing to proxy.",
+  "proxiedTag": "proxied",
+  "noGrant": "You need the Cloudflare DNS write grant (and tunnels write for tunnels) to do this.",
+  "preview": "Preview",
+  "checking": "Checking",
+  "apply": "Apply",
+  "cancel": "Cancel",
+  "close": "Close",
+  "planTitle": "Planned changes",
+  "noRecordChanges": "No DNS records will be written.",
+  "manualTitle": "Create this record at your DNS provider",
+  "manualBody": "This zone is not in Cloudflare. Add these records yourself.",
+  "copy": "Copy {{value}}",
+  "attached": "{{host}} attached",
+  "stepsLabel": "Steps",
+  "step": {
+    "resolve_zone": "Find zone",
+    "tunnel_route": "Tunnel route",
+    "dns_record": "DNS record",
+    "app_domain": "App domain",
+    "cert": "Certificate"
+  },
+  "stepStatus": {
+    "done": "Done",
+    "planned": "Planned",
+    "skipped": "Skipped",
+    "failed": "Failed"
+  },
+  "detachRow": "Detach",
+  "detachTitle": "Detach {{host}}",
+  "detachBody": "Removes the hostname from {{app}}.",
+  "removeDns": "Also remove the DNS record",
+  "notManaged": "This record was not created by Levelrail.",
+  "force": "Remove it anyway",
+  "forceWarning": "This deletes a record Levelrail does not manage. It needs extra confirmation.",
+  "detach": "Detach",
+  "detached": "{{host}} detached",
+  "hostPlaceholder": "app.example.com",
+  "servicePlaceholder": "http://localhost:8080",
+  "route": {
+    "tunnel": "Tunnel: no open ports needed.",
+    "direct": "Public server: point DNS straight at it.",
+    "forward": "Behind NAT: forward ports 80 and 443 to this server.",
+    "dns": "Private address: the certificate needs DNS validation.",
+    "publish": "Publish through tunnel",
+    "replace": "Replace and publish",
+    "publishing": "Publishing",
+    "warn": "This replaces an existing record or connector.",
+    "old": "Old:",
+    "changed": "The plan changed. Review it and try again.",
+    "useTunnel": "Use the tunnel instead",
+    "useRecords": "Use DNS records instead"
+  },
+  "dnsHost": {
+    "at": "DNS for {{zone}} is hosted at {{provider}}.",
+    "connect": "Connect it to add records automatically"
+  },
+  "private": {
+    "choose": "Use a tailnet address",
+    "body": "The name leads to this server's tailnet address. This does not block visitors who reach the server another way. Add this record at your DNS provider. This server issues the certificate, so browsers warn until you trust it.",
+    "apply": "Use tailnet address",
+    "saving": "Saving",
+    "back": "Back to public access"
+  },
+  "smart": {
+    "suggested": "Suggested",
+    "zone": "Zone",
+    "use": "Use {{host}}",
+    "available": "available"
+  },
+  "addToApp": "Add domain to app"
+}
