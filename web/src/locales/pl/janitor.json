@@ -1,0 +1,196 @@
+{
+  "title": "Automatic cleanup",
+  "description": "Frees disk on this node on a schedule: unused containers and images, build cache over budget, orphaned volumes (held in quarantine first) and old failed deploy attempts. Rollback targets and volumes used by running apps are never removed.",
+  "loadError": "Could not load the cleanup status.",
+  "notConfigured": "Cleanup is not available on this control plane.",
+  "autoReclaimInactive": {
+    "title": "Auto reclaim will do nothing",
+    "body": "Auto reclaim is on but the cleanup policy is off, so nothing is reclaimed. Turn on the cleanup policy."
+  },
+  "mode": {
+    "off": "Off",
+    "preview": "Preview only",
+    "removing": "Removing"
+  },
+  "status": {
+    "title": "Disk and last pass",
+    "free": "{{free}} free of {{total}} ({{percent}}%)",
+    "freeUnknown": "Free space is not reported for this node.",
+    "budget": "Size-driven cleanup starts below {{percent}}% free.",
+    "reclaimed": "Reclaimed so far: {{size}}",
+    "lastPass": "Last pass {{when}} ({{trigger}}, {{size}})",
+    "noPass": "No cleanup has run yet.",
+    "trigger": {
+      "scheduled": "scheduled",
+      "manual": "manual",
+      "disk_fix": "disk fix",
+      "auto_reclaim": "auto reclaim",
+      "autopilot": "autopilot",
+      "node_guardrail": "node guardrail"
+    },
+    "forecastRange_one": "At the current growth rate the disk is full in {{soonest}} to {{count}} day.",
+    "forecastRange_few": "At the current growth rate the disk is full in {{soonest}} to {{count}} days.",
+    "forecastRange_many": "At the current growth rate the disk is full in {{soonest}} to {{count}} days.",
+    "forecastRange_other": "At the current growth rate the disk is full in {{soonest}} to {{count}} days.",
+    "forecastAtLeast_one": "At the current growth rate the disk is full in {{count}} day or later.",
+    "forecastAtLeast_few": "At the current growth rate the disk is full in {{count}} days or later.",
+    "forecastAtLeast_many": "At the current growth rate the disk is full in {{count}} days or later.",
+    "forecastAtLeast_other": "At the current growth rate the disk is full in {{count}} days or later.",
+    "forecast_one": "At the current growth rate the disk is full in about {{count}} day.",
+    "forecast_few": "At the current growth rate the disk is full in about {{count}} days.",
+    "forecast_many": "At the current growth rate the disk is full in about {{count}} days.",
+    "forecast_other": "At the current growth rate the disk is full in about {{count}} days."
+  },
+  "pressure": {
+    "title": "Disk space is below the budget",
+    "body": "Clean up now removes unused Docker data and old attempts. Anything still in use stays.",
+    "action": "Clean up now"
+  },
+  "actions": {
+    "preview": "Preview",
+    "runNow": "Run now",
+    "running": "Running"
+  },
+  "confirm": {
+    "runTitle": "Run cleanup now?",
+    "runConsequence": "The items listed below are deleted.",
+    "runLoading": "Checking what would be removed",
+    "runConfirm": "Delete now",
+    "policyTitle": "Allow cleanup to delete?",
+    "startsRemoving": "Scheduled passes will start removing unused data.",
+    "policyYes": "Save and allow removal",
+    "startsVolumeDelete_one": "Orphaned volumes will be deleted after being held for {{count}} day. Their data cannot be restored.",
+    "startsVolumeDelete_few": "Orphaned volumes will be deleted after being held for {{count}} days. Their data cannot be restored.",
+    "startsVolumeDelete_many": "Orphaned volumes will be deleted after being held for {{count}} days. Their data cannot be restored.",
+    "startsVolumeDelete_other": "Orphaned volumes will be deleted after being held for {{count}} days. Their data cannot be restored."
+  },
+  "toast": {
+    "previewed": "Preview ready, nothing was removed.",
+    "ran": "Cleanup finished, reclaimed {{size}}.",
+    "failed": "Cleanup finished with errors: {{error}}",
+    "saved": "Cleanup policy saved."
+  },
+  "report": {
+    "title": "What a pass does",
+    "empty": "Nothing to clean up.",
+    "more": "and {{count}} more",
+    "skipped": "Skipped: {{reason}}",
+    "failed": "Failed: {{error}}",
+    "previewNote": "Preview only, nothing was removed."
+  },
+  "stage": {
+    "containers": "Stopped containers",
+    "images": "Dangling images",
+    "build_cache": "Build cache",
+    "volumes": "Orphaned volumes",
+    "deploy_attempts": "Old deploy attempts",
+    "api_tokens": "Revoked and expired API tokens"
+  },
+  "stageHelp": {
+    "containers": "Stopped containers no app or database still wants. Runs when disk is short.",
+    "images": "Untagged images only. Tagged images, which include rollback targets, are never removed.",
+    "build_cache": "Idle build cache past the age limit, and more when the cache is over budget.",
+    "volumes": "Volumes no app uses are held in quarantine, then deleted only if you allow it. Database data is never removed.",
+    "deploy_attempts": "Failed, superseded and canceled attempts past retention. Succeeded attempts and rollback pins stay.",
+    "api_tokens": "Revoked or expired API tokens past their retention window. Active tokens are never removed. Set the windows under Settings, API tokens."
+  },
+  "action": {
+    "removed": "Removed",
+    "would_remove": "Would remove",
+    "quarantined": "Quarantined",
+    "would_quarantine": "Would quarantine",
+    "kept": "Kept"
+  },
+  "quarantine": {
+    "title": "Quarantined volumes",
+    "description": "Volumes nothing uses. They are only deleted after the hold ends and automatic deletion is on.",
+    "empty": "No volumes in quarantine.",
+    "ready": "Ready to delete",
+    "until": "Deletable {{date}}",
+    "deleteOff": "Automatic deletion is off",
+    "showAll": "Show all ({{n}})",
+    "showFewer": "Show fewer"
+  },
+  "policy": {
+    "title": "Policy",
+    "enabled": "Scheduled cleanup",
+    "enabledHelp": "Run passes in the background.",
+    "dryRun": "Preview only",
+    "dryRunHelp": "Scheduled passes report what they would do and remove nothing. Turn off to start removing.",
+    "interval": "Minutes between passes",
+    "budget": "Disk free budget (%)",
+    "budgetHelp": "Containers and images are cleaned only when free space falls below this.",
+    "cacheBudget": "Build cache budget (MB)",
+    "cacheBudgetHelp": "Over this size, idle cache is trimmed more deeply. 0 turns the budget off.",
+    "cacheAge": "Build cache max idle (hours)",
+    "quarantineDays": "Volume quarantine (days)",
+    "deleteVolumes": "Delete volumes after quarantine",
+    "deleteVolumesHelp": "Off keeps orphaned volumes listed forever. Database volumes are never deleted.",
+    "attemptDays": "Deploy attempt retention (days)",
+    "attemptKeep": "Newest attempts kept per app",
+    "keepImages": "Images to keep",
+    "keepImagesHelp": "One pattern per line, for example ghcr.io/acme/*. A matching image is never removed by a cleanup pass.",
+    "keepVolumes": "Volumes to keep",
+    "keepVolumesHelp": "One pattern per line, for example media-*. A matching volume is never removed by a cleanup pass.",
+    "stages": "Stages",
+    "save": "Save policy",
+    "rootOnly": "Only a root account can change the policy.",
+    "invalid": "Every number must be a whole number of at least 1."
+  },
+  "history": {
+    "title": "Reclaimed bytes history",
+    "empty": "No cleanup runs recorded yet.",
+    "row": "{{when}}, {{trigger}}",
+    "failed": "had errors"
+  },
+  "remote": {
+    "title": "Remote nodes",
+    "description": "The last preview pass on each remote node and whether any node holds unused images over its disk budget.",
+    "loading": "Loading",
+    "lastDry": "Last preview {{when}}, {{size}} could be freed",
+    "noDry": "No preview pass yet",
+    "empty": "No remote nodes joined.",
+    "status": {
+      "ok": "Within budget",
+      "warn": "Over budget",
+      "fail": "Over budget"
+    }
+  },
+  "autopilot": {
+    "title": "Disk autopilot",
+    "description": "When disk runs low, removes unused images and build cache only. Volumes and containers are never touched.",
+    "loadError": "Could not load the disk autopilot.",
+    "on": "On",
+    "off": "Off",
+    "free": "{{percent}}% free now. Acts below {{threshold}}% free.",
+    "lastRun": "Last run {{when}}, reclaimed {{size}}",
+    "neverRan": "It has not run yet.",
+    "previewFirst": "Preview first, then run.",
+    "runOff": "Turn the autopilot on to run it. Preview works while off.",
+    "planned": "{{kind}}: {{count}}, {{size}}",
+    "confirmTitle": "Run disk autopilot now?",
+    "confirmBody": "This deletes the unused images and build cache listed below."
+  },
+  "networks": {
+    "title": "Docker networks",
+    "description": "If a deploy fails with \"no free address pool\", remove unused networks to free addresses.",
+    "loadError": "Could not load Docker networks.",
+    "pool": "Address pool: {{used}} of {{capacity}} in use ({{percent}}%), {{cidr}}",
+    "poolOff": "Docker's default address pool is in use.",
+    "empty": "No networks found.",
+    "foreign": "Another instance",
+    "unused": "Unused",
+    "removeUnused": "Remove unused",
+    "nothing": "No unused networks to remove.",
+    "confirmTitle": "Remove unused networks?",
+    "confirmBody": "These networks will be removed if they are still empty.",
+    "attached_one": "{{count}} container",
+    "attached_few": "{{count}} containers",
+    "attached_many": "{{count}} containers",
+    "attached_other": "{{count}} containers",
+    "removed_one": "Removed {{count}} network.",
+    "removed_few": "Removed {{count}} networks.",
+    "removed_many": "Removed {{count}} networks.",
+    "removed_other": "Removed {{count}} networks."
+  }
+}
