@@ -1,9 +1,9 @@
 {
-  "pause": "Приостановить раскатку",
-  "resume": "Возобновить раскатку",
-  "pausedHint": "Остановлено перед волной {{wave}}. Возобновите или прервите с откатом.",
-  "pauseHint": "Пауза перед следующей волной; уже начатые волны завершатся.",
-  "failed": "Не удалось изменить раскатку",
-  "abort": "Прервать и откатить",
-  "abortHint": "Откатывает к предыдущему успешному деплою и снимает паузу."
+  "pause": "Pause rollout",
+  "resume": "Resume rollout",
+  "pausedHint": "Held before wave {{wave}}. Resume to continue, or abort to roll back.",
+  "pauseHint": "Pauses before the next wave; waves already started finish first.",
+  "failed": "Could not change the rollout",
+  "abort": "Abort and roll back",
+  "abortHint": "Rolls back to the previous succeeded deploy and releases the hold."
 }
