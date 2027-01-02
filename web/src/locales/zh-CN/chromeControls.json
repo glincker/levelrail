@@ -1,22 +1,22 @@
 {
   "connection": {
-    "title": "无法连接控制平面。正在重试...",
-    "checking": "正在检查连接。",
-    "attempts": "目前重连次数：{{attempt}}。恢复连接前，实时更新已暂停。",
-    "retry": "立即重试",
-    "dismiss": "暂时忽略"
+    "title": "Can't reach the control plane. Retrying...",
+    "checking": "Checking the connection now.",
+    "attempts": "Reconnect attempts so far: {{attempt}}. Live updates are paused until it is back.",
+    "retry": "Retry now",
+    "dismiss": "Dismiss for now"
   },
   "tags": {
-    "button": "标签",
-    "clear": "清除筛选"
+    "button": "Tags",
+    "clear": "Clear filter"
   },
   "grafana": {
-    "view": "在 Grafana 中查看"
+    "view": "View in Grafana"
   },
   "projectsTree": {
-    "expandProjects": "展开项目",
-    "collapseProjects": "收起项目",
-    "expandNamed": "展开 {{name}}",
-    "collapseNamed": "收起 {{name}}"
+    "expandProjects": "Expand projects",
+    "collapseProjects": "Collapse projects",
+    "expandNamed": "Expand {{name}}",
+    "collapseNamed": "Collapse {{name}}"
   }
 }
