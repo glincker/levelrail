@@ -1,37 +1,37 @@
 {
   "gallery": {
-    "title": "Wo sollen Backups gespeichert werden?"
+    "title": "Where should backups be stored?"
   },
-  "local": "Lokaler Datenträger",
-  "cancel": "Abbrechen",
-  "continue": "Weiter",
-  "testing": "Verbindung wird getestet",
-  "testOk": "Verbunden. Der Bucket ist mit diesen Zugangsdaten erreichbar.",
-  "testFailed": "Der Verbindungstest ist fehlgeschlagen: {{error}}",
-  "testAgain": "Erneut testen",
-  "removeAndEdit": "Entfernen und bearbeiten",
+  "local": "Local disk",
+  "cancel": "Cancel",
+  "continue": "Continue",
+  "testing": "Testing the connection",
+  "testOk": "Connected. The bucket is reachable with these credentials.",
+  "testFailed": "The connection test failed: {{error}}",
+  "testAgain": "Test again",
+  "removeAndEdit": "Remove and edit",
   "fields": {
     "name": "Name",
-    "accountId": "Konto-ID",
+    "accountId": "Account ID",
     "region": "Region",
-    "endpoint": "Endpunkt",
+    "endpoint": "Endpoint",
     "bucket": "Bucket",
-    "path": "Pfad",
-    "accessKey": "Zugriffsschlüssel-ID",
-    "secret": "Geheimer Zugriffsschlüssel"
+    "path": "Path",
+    "accessKey": "Access key ID",
+    "secret": "Secret access key"
   },
-  "secretNote": "Verschlüsselt gespeichert, nur einmal sichtbar. Nutzen Sie einen auf diesen Bucket beschränkten Schlüssel.",
-  "back": "Zurück",
-  "creating": "Wird erstellt",
-  "createAndTest": "Erstellen und testen",
+  "secretNote": "Stored encrypted, shown once. Use a key limited to this bucket.",
+  "back": "Back",
+  "creating": "Creating",
+  "createAndTest": "Create and test",
   "pause": {
-    "pause": "Zeitplan pausieren",
-    "resume": "Zeitplan fortsetzen",
-    "warning": "Dieser Zeitplan ist pausiert. Bis zum Fortsetzen laufen keine Backups.",
-    "confirmTitle": "Diesen Backup-Zeitplan pausieren?",
-    "confirmBody": "Während der Pause laufen keine Backups. Zeitplan, Ziel und Aufbewahrung bleiben erhalten.",
-    "pausedToast": "Backup-Zeitplan pausiert.",
-    "resumedToast": "Backup-Zeitplan fortgesetzt.",
-    "failed": "Der Backup-Zeitplan konnte nicht geändert werden."
+    "pause": "Pause schedule",
+    "resume": "Resume schedule",
+    "warning": "This schedule is paused. No backups run until you resume it.",
+    "confirmTitle": "Pause this backup schedule?",
+    "confirmBody": "No backups run while it is paused. The schedule, target and retention are kept.",
+    "pausedToast": "Backup schedule paused.",
+    "resumedToast": "Backup schedule resumed.",
+    "failed": "Could not change the backup schedule."
   }
 }
