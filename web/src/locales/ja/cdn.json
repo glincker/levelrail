@@ -1,307 +1,307 @@
 {
-  "retry": "再試行",
+  "retry": "Try again",
   "nav": {
-    "label": "CDNのセクション",
-    "overview": "概要",
-    "caches": "キャッシュ",
-    "redirects": "リダイレクト",
-    "routing": "ルーティングルール"
+    "label": "CDN sections",
+    "overview": "Overview",
+    "caches": "Caches",
+    "redirects": "Redirects",
+    "routing": "Routing rules"
   },
   "window": {
-    "label": "期間",
-    "5m": "5分",
-    "1h": "1時間",
-    "24h": "24時間"
+    "label": "Time range",
+    "5m": "5 minutes",
+    "1h": "1 hour",
+    "24h": "24 hours"
   },
   "overview": {
-    "title": "CDNとキャッシュ",
-    "description": "すべてのアプリにわたるリクエスト、エラー、キャッシュヒットと、どのサーバーが応答したかを確認できます。"
+    "title": "CDN and caches",
+    "description": "Requests, errors and cache hits across every app, and which of your servers answered them."
   },
   "tiles": {
-    "requests": "リクエスト",
-    "perSecond": "1秒あたり{{rate}}",
-    "requestsInfo": "この期間にイングレスが処理したリクエストです。リクエストメトリクスから算出しています。",
-    "errors": "サーバーエラー(5xx)",
-    "errorsInfo": "アプリからのエラーを含め、5xxのステータスで応答したリクエストの割合です。",
-    "hitRate": "キャッシュヒット率",
-    "hitRateInfo": "キャッシュ対象のパスでの、ヒット数をヒットとミスの合計で割った値です(過去{{minutes}}分間)。キャッシュを経由しなかったリクエストは含まれません。",
-    "hitRateSince": "キャッシュ対象のパスでの、ヒット数をヒットとミスの合計で割った値です。イングレスの起動以降、メモリ上で集計しているため、再起動するとリセットされます。",
-    "saved": "節約した帯域",
-    "savedInfo": "アプリではなくキャッシュから配信された、レスポンス本文のバイト数です(過去{{minutes}}分間)。",
-    "savedSince": "イングレスの起動以降に、アプリではなくキャッシュから配信された、レスポンス本文のバイト数です。",
-    "entries": "キャッシュされたオブジェクト",
-    "memory": "キャッシュのメモリ",
-    "memoryInfo": "上限に対して、イングレスが保持しているバイト数です。上限に達すると、最も古く、最も使われていないオブジェクトから削除されます。",
-    "none": "データなし"
+    "requests": "Requests",
+    "perSecond": "{{rate}} per second",
+    "requestsInfo": "Requests the ingress handled in this time range, from request metrics.",
+    "errors": "Server errors (5xx)",
+    "errorsInfo": "Share of requests answered with a 5xx status, including errors from the app.",
+    "hitRate": "Cache hit rate",
+    "hitRateInfo": "Hits over hits plus misses on cached paths, for the last {{minutes}} minutes. Requests that bypass the cache are not counted.",
+    "hitRateSince": "Hits over hits plus misses on cached paths. Counted in memory since the ingress started, so it resets on restart.",
+    "saved": "Bandwidth saved",
+    "savedInfo": "Response body bytes served from the cache instead of the app, for the last {{minutes}} minutes.",
+    "savedSince": "Response body bytes served from the cache instead of the app, since the ingress started.",
+    "entries": "Cached objects",
+    "memory": "Cache memory",
+    "memoryInfo": "Bytes held in the ingress against its cap. The oldest least used objects are dropped first when the cap is reached.",
+    "none": "No data"
   },
   "nodes": {
-    "title": "トラフィックの配信元",
-    "help": "リクエストは、各アプリが動作しているサーバーごとに集計されます。訪問者の場所は計測されません。",
-    "aria": "サーバーごとのリクエストの割合",
-    "local": "このサーバー",
-    "apps_other": "アプリ{{count}}件",
-    "noRegions": "リージョンのラベルはまだありません。ノードのページでサーバーに追加すると、ここに表示されます。",
-    "emptyTitle": "この期間にリクエストはありません",
-    "emptyBody": "ドメイン経由のアプリがトラフィックを受け取ると、割合が表示されます。",
-    "emptyAction": "ドメインを開く"
+    "title": "Where traffic is served from",
+    "help": "Requests are counted for the server each app runs on. Visitor location is not measured.",
+    "aria": "Share of requests by server",
+    "local": "This server",
+    "noRegions": "No region labels yet. Add one to a server on the Nodes page to see it here.",
+    "emptyTitle": "No requests in this time range",
+    "emptyBody": "Shares appear once an app behind a domain receives traffic.",
+    "emptyAction": "Open domains",
+    "apps_other": "{{count}} apps"
   },
   "cacheCard": {
-    "title": "キャッシュ",
-    "help": "ヒットはイングレスが応答し、ミスはアプリに渡されます。",
-    "open": "キャッシュを開く"
+    "title": "Cache",
+    "help": "Hits are answered by the ingress. Misses go to the app.",
+    "open": "Open caches"
   },
   "chart": {
-    "empty": "キャッシュのアクティビティはまだありません。ドメインでキャッシュをオンにすると、ヒットとミスがここに表示されます。",
-    "aria": "過去{{minutes}}分間のキャッシュヒット{{hits}}件とミス{{misses}}件",
-    "span": "過去{{minutes}}分間",
-    "hits": "ヒット",
-    "misses": "ミス"
+    "empty": "No cache activity yet. Turn caching on for a domain to see hits and misses here.",
+    "aria": "{{hits}} cache hits and {{misses}} misses over the last {{minutes}} minutes",
+    "span": "Last {{minutes}} minutes",
+    "hits": "Hits",
+    "misses": "Misses"
   },
   "caches": {
-    "title": "キャッシュ",
-    "description": "イングレス内のレスポンスキャッシュです。アプリごとの効き具合と、クリアの方法を確認できます。",
-    "scopeTitle": "エントリの保存場所",
-    "scopeBody": "このコントロールプレーンのイングレス内にある、メモリ上の単一のキャッシュが、ほかのサーバー上のアプリを含むすべてのアプリを処理します。パージはそこに適用されます。オブジェクトには、{{tag}}レスポンスヘッダーでタグが付けられます。カウンターはイングレスの再起動時にリセットされ、サーバーごとのエッジキャッシュは、まだ利用できません。",
-    "chartTitle": "ヒット率の推移",
-    "chartHelp": "すべてのアプリにわたる、1分あたりのキャッシュのヒットとミスです。",
-    "tabApps": "アプリ",
-    "tabPurge": "パージ",
-    "tabHistory": "履歴"
+    "title": "Caches",
+    "description": "The response cache in the ingress: how well it works for each app, and how to clear it.",
+    "scopeTitle": "Where entries live",
+    "scopeBody": "One in-memory cache in the ingress on this control plane serves every app, including apps on other servers. Purges apply there. Objects are tagged with the {{tag}} response header. Counters reset when the ingress restarts, and a per server edge cache is not available yet.",
+    "chartTitle": "Hit rate over time",
+    "chartHelp": "Cache hits and misses per minute across all apps.",
+    "tabApps": "Apps",
+    "tabPurge": "Purge",
+    "tabHistory": "History"
   },
   "apps": {
-    "app": "アプリ",
-    "cache": "キャッシュ",
-    "onFor": "{{total}}件のドメインのうち{{on}}件でオン",
-    "off": "オフ",
-    "requests": "キャッシュ可能なリクエスト",
-    "hitRate": "ヒット率",
-    "saved": "節約した帯域",
-    "aria": "アプリごとのキャッシュヒット率(アクセスが多い順)",
-    "emptyTitle": "アプリはまだありません",
-    "emptyBody": "アプリをデプロイしてドメインを割り当ててから、キャッシュをオンにしてください。",
-    "emptyAction": "アプリを開く",
-    "why": "キャッシュされない理由"
+    "app": "App",
+    "cache": "Caching",
+    "onFor": "On for {{on}} of {{total}} domains",
+    "off": "Off",
+    "requests": "Cacheable requests",
+    "hitRate": "Hit rate",
+    "saved": "Bandwidth saved",
+    "aria": "Cache hit rate by app, busiest first",
+    "emptyTitle": "No apps yet",
+    "emptyBody": "Deploy an app and give it a domain, then turn caching on.",
+    "emptyAction": "Open apps",
+    "why": "Why not cached"
   },
   "picker": {
-    "label": "アプリ"
+    "label": "App"
   },
   "purge": {
-    "scopeLegend": "パージする対象",
+    "scopeLegend": "What to purge",
     "scope": {
       "url": {
-        "title": "1つのURL",
-        "help": "パスとクエリ、すべてのバリエーションです。",
-        "field": "パスとクエリ"
+        "title": "One URL",
+        "help": "A path and query, every variant.",
+        "field": "Path and query"
       },
       "prefix": {
-        "title": "パスのプレフィックス",
-        "help": "パス以下のすべてです。",
-        "field": "パスのプレフィックス"
+        "title": "Path prefix",
+        "help": "Everything under a path.",
+        "field": "Path prefix"
       },
       "tag": {
-        "title": "キャッシュタグ",
-        "help": "アプリがレスポンスヘッダーでタグ付けしたオブジェクトです。",
-        "field": "キャッシュタグ"
+        "title": "Cache tag",
+        "help": "Objects your app tagged in a response header.",
+        "field": "Cache tag"
       },
       "all": {
-        "title": "すべて",
-        "help": "このスコープのキャッシュ全体を空にします。",
+        "title": "Everything",
+        "help": "Empties the whole cache for this scope.",
         "field": ""
       }
     },
-    "allNote": "{{target}}のキャッシュされたレスポンスをすべて削除します。以降は、各URLへの最初のリクエストがアプリに届きます。",
-    "action": "パージ",
-    "purging": "パージ中",
-    "done_other": "キャッシュされたレスポンスを{{count}}件削除しました。",
-    "confirmTitle": "{{target}}のすべてをパージしますか?",
-    "confirmBody": "キャッシュされたレスポンスが、すべてイングレスから削除されます。",
-    "consequenceOrigin": "キャッシュが再び蓄積されるまで、すべてのリクエストがアプリに届くため、負荷が急増することを想定してください。",
-    "consequenceUndo": "この操作は元に戻せません。パージの履歴に記録されます。",
-    "confirm": "すべてパージ"
+    "allNote": "Removes every cached response for {{target}}. The next request to each URL goes to the app.",
+    "action": "Purge",
+    "purging": "Purging",
+    "confirmTitle": "Purge everything for {{target}}?",
+    "confirmBody": "Every cached response is removed from the ingress.",
+    "consequenceOrigin": "The app receives all requests again until the cache refills, so expect a burst of load.",
+    "consequenceUndo": "This cannot be undone. It is recorded in the purge history.",
+    "confirm": "Purge everything",
+    "done_other": "Removed {{count}} cached responses."
   },
   "history": {
-    "aria": "{{app}}のキャッシュパージ(新しい順)",
-    "when": "日時",
-    "who": "実行者",
-    "domain": "ドメイン",
-    "scope": "対象",
-    "removed": "削除件数",
-    "emptyTitle": "パージはまだありません",
-    "emptyBody": "ダッシュボード、CLI、APIから実行したパージが、実行者とともにここに表示されます。"
+    "aria": "Cache purges for {{app}}, newest first",
+    "when": "When",
+    "who": "Who",
+    "domain": "Domain",
+    "scope": "What",
+    "removed": "Removed",
+    "emptyTitle": "No purges yet",
+    "emptyBody": "Purges from the dashboard, CLI or API are listed here with who ran them."
   },
   "app": {
-    "subtitle": "静的ファイルやその他の安全なレスポンスをイングレスでキャッシュし、繰り返しのリクエストがアプリに届かないようにします。動的なページは、アプリまたはルールで許可しない限り、キャッシュされません。",
-    "presetTitle": "静的アセットをキャッシュ",
-    "presetBody": "画像、スクリプト、スタイル、フォント用のルールを1つ追加し、キャッシュをオンにします。アプリ自身のCache-Controlが引き続き優先され、Cookie付きのレスポンスは保存されません。",
-    "presetAction": "静的アセットをキャッシュ",
-    "presetApplying": "適用中",
-    "domain": "ドメイン",
-    "state": "キャッシュ",
-    "on": "オン",
-    "off": "オフ",
-    "rules": "ルール",
-    "edit": "編集",
-    "editRules": "ルールを編集",
-    "domainsAria": "{{app}}のドメインのキャッシュ設定",
-    "chartTitle": "ヒット率の推移",
-    "counts": "イングレスの起動以降、ヒット{{hits}}件、ミス{{misses}}件、バイパス{{bypasses}}件です。",
-    "noDomainsTitle": "このアプリにはドメインがありません",
-    "noDomainsBody": "キャッシュはドメインの前段に置かれます。ドメインを追加して、キャッシュを始めましょう。",
-    "noDomainsAction": "ドメインを追加"
+    "subtitle": "Cache static files and other safe responses at the ingress so repeat requests never reach your app. Dynamic pages stay uncached unless your app or a rule allows it.",
+    "presetTitle": "Cache static assets",
+    "presetBody": "Adds one rule for images, scripts, styles and fonts, and turns caching on. Your app's own Cache-Control still wins, and responses with cookies are never stored.",
+    "presetAction": "Cache static assets",
+    "presetApplying": "Applying",
+    "domain": "Domain",
+    "state": "Caching",
+    "on": "On",
+    "off": "Off",
+    "rules": "Rules",
+    "edit": "Edit",
+    "editRules": "Edit rules",
+    "domainsAria": "Cache settings for the domains of {{app}}",
+    "chartTitle": "Hit rate over time",
+    "counts": "{{hits}} hits, {{misses}} misses, {{bypasses}} bypassed since the ingress started.",
+    "noDomainsTitle": "This app has no domain",
+    "noDomainsBody": "The cache sits in front of domains. Add one to start caching.",
+    "noDomainsAction": "Add a domain"
   },
   "controls": {
-    "domain": "ドメイン",
-    "app": "アプリ",
-    "open": "開く",
-    "docs": "トラフィック制御のガイド",
+    "domain": "Domain",
+    "app": "App",
+    "open": "Open",
+    "docs": "Traffic controls guide",
     "tab": {
-      "redirects": "リダイレクト",
-      "forwarding": "パスの転送",
-      "headers": "ヘッダー"
+      "redirects": "Redirects",
+      "forwarding": "Path forwarding",
+      "headers": "Headers"
     },
     "redirects": {
-      "title": "リダイレクト",
-      "description": "HTTPSの強制、正規ホストの指定、古いアドレスの転送を行えます。設定はドメインごとに行います。",
-      "aria": "ドメインとそのリダイレクト設定"
+      "title": "Redirects",
+      "description": "Force HTTPS, pick a canonical host and forward old addresses. Each domain has its own settings.",
+      "aria": "Domains and their redirect settings"
     },
     "routing": {
-      "title": "ルーティングルール",
-      "description": "パスを別のアプリやURLへ送り、リクエストとレスポンスのヘッダーを設定します。設定はドメインごとに行います。",
-      "aria": "ドメインとそのルーティング設定"
+      "title": "Routing rules",
+      "description": "Send paths to another app or URL and set request and response headers. Each domain has its own settings.",
+      "aria": "Domains and their routing settings"
     },
-    "emptyTitle": "設定できるドメインはまだありません",
-    "emptyBody": "先にアプリにドメインを追加してください。リダイレクトとルーティングの制御が、ここに表示されます。",
-    "emptyAction": "ドメインを開く"
+    "emptyTitle": "No domains to configure yet",
+    "emptyBody": "Add a domain to an app first. Its redirect and routing controls then appear here.",
+    "emptyAction": "Open domains"
   },
   "thirdParty": {
-    "title": "前段でCloudflare、Akamai、Fastlyを使っている場合",
-    "headers": "アプリからCache-Control(およびCache-Tagなどのタグヘッダー)を送信してください。CDNとイングレスの両方が、それに従います。",
-    "clientIp": "CDNのアドレス範囲を、信頼するプロキシの設定に追加してください。訪問者のIP、レート制限、国のルールが、本当のクライアントのアドレスを使うようになります。",
-    "plugins": "CDNのパージとトラフィックの誘導に対する、ファーストパーティの連携は、プラグインの仕組みを通して計画されています。現時点で接続されているものはありません。",
-    "docs": "ガイドを読む"
+    "title": "Using Cloudflare, Akamai or Fastly in front",
+    "headers": "Send Cache-Control (and a tag header such as Cache-Tag) from your app. Both the CDN and the ingress follow them.",
+    "clientIp": "Add the CDN's address ranges to the trusted proxies setting so visitor IPs, rate limits and country rules use the real client address.",
+    "plugins": "First party integrations for CDN purge and traffic steering are planned through the plugin system. Nothing is connected today.",
+    "docs": "Read the guide"
   },
   "banner": {
     "diagram": {
-      "origin": "オリジン",
-      "edge": "エッジ"
+      "origin": "Origin",
+      "edge": "Edge"
     }
   },
   "reasons": {
-    "column": "キャッシュされない理由",
-    "none": "キャッシュを妨げているものはありません",
-    "fixVary": "Varyに{{header}}を追加",
-    "nextjsHelp": "Next.jsアプリのようです。Next.jsプリセットは、ルーターのヘッダーをキーとして、キャッシュするページを区別します。",
-    "nextjsFix": "Next.jsプリセットを適用",
+    "column": "Why not cached",
+    "none": "Nothing is blocking the cache",
+    "fixVary": "Add {{header}} to Vary",
+    "nextjsHelp": "This looks like a Next.js app. The Next.js preset keys cached pages by its router headers.",
+    "nextjsFix": "Apply Next.js preset",
     "short": {
-      "vary_header": "アプリが{{header}}でVaryを指定している",
-      "set_cookie": "レスポンスがCookieを設定している",
-      "private": "レスポンスがprivateとマークされている",
-      "no_store": "レスポンスが保存を禁止している(no-store)",
-      "no_cache": "レスポンスが再検証を要求している(no-cache)",
-      "status_not_cached": "レスポンスのステータスがキャッシュ対象外",
-      "too_large": "レスポンスが大きすぎる",
-      "range": "Rangeリクエストはキャッシュを経由しない",
-      "authorization": "リクエストが認証情報を含んでいる",
-      "cookie_request": "リクエストがCookieを含んでいる",
-      "upgrade": "Upgradeリクエストはキャッシュを経由しない",
-      "other": "そのほかの理由"
+      "vary_header": "The app varies on {{header}}",
+      "set_cookie": "Responses set a cookie",
+      "private": "Responses are marked private",
+      "no_store": "Responses forbid storing (no-store)",
+      "no_cache": "Responses require revalidation (no-cache)",
+      "status_not_cached": "Response status is not cached",
+      "too_large": "Responses are too large",
+      "range": "Range requests skip the cache",
+      "authorization": "Requests carry credentials",
+      "cookie_request": "Requests carry cookies",
+      "upgrade": "Upgrade requests skip the cache",
+      "other": "Other reasons"
     },
     "long": {
-      "vary_header": "レスポンスが、どのキャッシュルールにも記載されていない{{header}}ヘッダーでVaryを指定しているため、安全に保存できません。",
-      "set_cookie": "レスポンスがCookieを設定しており、個人向けの内容のため、保存されません。",
-      "private": "レスポンスが、アプリによってprivateとマークされています。",
-      "no_store": "リクエストまたはレスポンスが、no-storeを指定しています。",
-      "no_cache": "レスポンスがno-cacheを指定しているため、毎回アプリに確認する必要があります。",
-      "status_not_cached": "レスポンスのステータスが、ルールでキャッシュ対象になっていません。キャッシュするには、そのステータスをルールに追加してください。",
-      "too_large": "レスポンスが、オブジェクトごとのキャッシュ上限より大きくなっています。",
-      "range": "リクエストがファイルの一部(Range)を要求しており、これはキャッシュされません。",
-      "authorization": "リクエストにAuthorizationヘッダーが含まれているため、キャッシュされません。",
-      "cookie_request": "リクエストにCookieが含まれています。ページが全員に同じ内容であれば、ルールでCookie付きのキャッシュをオンにしてください。",
-      "upgrade": "リクエストがプロトコルの切り替え(WebSocket)を求めており、これはキャッシュされません。",
-      "other": "リクエストが、あまり一般的でない理由でキャッシュの対象外になりました。"
+      "vary_header": "responses vary on the {{header}} header, which no cache rule lists, so they cannot be stored safely.",
+      "set_cookie": "responses set a cookie, so they are personal and are not stored.",
+      "private": "responses are marked private by the app.",
+      "no_store": "requests or responses say no-store.",
+      "no_cache": "responses say no-cache, so they must be checked with the app every time.",
+      "status_not_cached": "responses had a status the rule does not cache. Add the status to the rule to cache it.",
+      "too_large": "responses were larger than the per object cache limit.",
+      "range": "requests asked for part of a file (Range), which is never cached.",
+      "authorization": "requests carried an Authorization header, so they are never cached.",
+      "cookie_request": "requests carried a cookie. Turn on caching with cookies in the rule if the page is the same for everyone.",
+      "upgrade": "requests asked to switch protocol (WebSocket), which is never cached.",
+      "other": "requests were left out of the cache for less common reasons."
     }
   },
   "proxy": {
-    "title": "Cloudflareプロキシ",
-    "body": "LevelrailがDNSレコードを書き込むときに、このアプリのドメインをCloudflare経由のプロキシにします。既存のレコードは、次にDNSの修正を実行したときに変更されます。",
-    "following": "サーバーの設定に従っています。現在は{{state}}です。",
-    "override": "このアプリにのみ設定されています。",
-    "reset": "サーバーの設定に従う",
-    "on": "オン",
-    "off": "オフ",
-    "check": "レコードを確認",
-    "fix": "修正",
-    "noRecords": "このアプリ用に作成された DNS レコードはありません。",
+    "title": "Cloudflare proxy",
+    "body": "Proxy this app's domains through Cloudflare when Levelrail writes their DNS records. Existing records change the next time the DNS fix runs.",
+    "following": "Following the server setting, now {{state}}.",
+    "override": "Set for this app only.",
+    "reset": "Follow the server setting",
+    "on": "on",
+    "off": "off",
+    "check": "Check records",
+    "fix": "Fix",
+    "noRecords": "No DNS records created for this app were found.",
     "result": {
-      "updated": "更新済み",
-      "would_update": "設定と異なります",
-      "unchanged": "一致",
-      "skipped": "スキップ",
-      "error": "失敗"
+      "updated": "Updated",
+      "would_update": "Differs from the setting",
+      "unchanged": "Matches",
+      "skipped": "Skipped",
+      "error": "Failed"
     }
   },
   "edge": {
-    "title": "エッジ",
-    "pipelineLabel": "Gitからエッジまでのパイプライン",
+    "title": "Edge",
+    "pipelineLabel": "Git to edge pipeline",
     "stage": {
       "git": "Git",
-      "build": "ビルド",
-      "deploy": "デプロイ",
+      "build": "Build",
+      "deploy": "Deploy",
       "dns": "DNS",
-      "edge": "エッジ"
+      "edge": "Edge"
     },
-    "noDeploy": "デプロイはまだありません",
-    "dns": "管理対象のレコード{{count}}件",
-    "dnsNone": "管理対象のレコードはありません",
+    "noDeploy": "No deploy yet",
+    "dns": "{{count}} managed records",
+    "dnsNone": "No managed records",
     "health": {
-      "direct": "直接",
-      "ok": "プロキシ経由",
-      "attention": "要対応"
+      "direct": "Direct",
+      "ok": "Proxied",
+      "attention": "Needs attention"
     },
-    "cache": "キャッシュ ヒット率{{rate}}%、エントリ{{entries}}件",
-    "lastPurge": "最終パージ {{when}}({{scope}})",
-    "purgeFailed": "パージに失敗しました: {{error}}",
-    "override": "このアプリでは、エッジを強制的に{{state}}にしています",
-    "overrideOn": "オン",
-    "overrideOff": "オフ",
-    "provider": "{{provider}}のゾーン{{zone}}、SSL {{mode}}",
-    "setup": "CDNを設定",
-    "purges": "最近のパージ",
-    "loading": "エッジのステータスを読み込み中"
+    "cache": "Cache {{rate}}% hit, {{entries}} entries",
+    "lastPurge": "Last purge {{when}} ({{scope}})",
+    "purgeFailed": "Purge failed: {{error}}",
+    "override": "Edge forced {{state}} for this app",
+    "overrideOn": "on",
+    "overrideOff": "off",
+    "provider": "{{provider}} zone {{zone}}, SSL {{mode}}",
+    "setup": "Set up CDN",
+    "purges": "Recent purges",
+    "loading": "Loading edge status"
   },
   "setup": {
-    "title": "CDNの設定",
-    "description": "プロバイダー、SSLモード、DNSチャレンジ、DNSの計画を確認します。修正内容を報告するだけで、ゾーンの設定を変更することはありません。",
-    "dryRun": "ドライランを実行",
-    "running": "確認中...",
-    "apply": "適用",
-    "applying": "適用中...",
-    "close": "閉じる",
-    "provider": "プロバイダー",
-    "providerAuto": "自動で検出",
-    "fix": "修正",
-    "applied": "適用しました。エッジのステータスは、まもなく更新されます。",
-    "dryRunDone": "ドライランのみです。何も変更されていません。",
+    "title": "CDN setup",
+    "description": "Checks the provider, SSL mode, DNS challenge and DNS plan. It reports fixes and never changes your zone settings.",
+    "dryRun": "Run dry run",
+    "running": "Checking...",
+    "apply": "Apply",
+    "applying": "Applying...",
+    "close": "Close",
+    "provider": "Provider",
+    "providerAuto": "Detect automatically",
+    "fix": "Fix",
+    "applied": "Applied. The edge status refreshes shortly.",
+    "dryRunDone": "Dry run only. Nothing was changed.",
     "result": {
-      "ok": "すべてのチェックに合格しました",
-      "warn": "警告付きで合格しました",
-      "fail": "先に、失敗したステップを修正してください"
+      "ok": "All checks passed",
+      "warn": "Passed with warnings",
+      "fail": "Fix the failed steps first"
     },
     "status": {
       "ok": "OK",
-      "warn": "警告",
-      "fail": "失敗",
-      "skipped": "スキップ"
+      "warn": "Warning",
+      "fail": "Failed",
+      "skipped": "Skipped"
     },
     "step": {
-      "provider": "プロバイダー",
-      "ssl_mode": "SSLモード",
-      "acme_dns01": "ACMEのDNSチャレンジ",
-      "client_address": "クライアントのアドレス",
-      "dns_plan": "DNSの計画",
-      "apply": "適用",
-      "verify": "検証"
+      "provider": "Provider",
+      "ssl_mode": "SSL mode",
+      "acme_dns01": "ACME DNS challenge",
+      "client_address": "Client address",
+      "dns_plan": "DNS plan",
+      "apply": "Apply",
+      "verify": "Verify"
     },
-    "error": "CDNの設定に失敗しました: {{message}}"
+    "error": "CDN setup failed: {{message}}"
   }
 }
