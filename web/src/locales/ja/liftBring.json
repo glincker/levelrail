@@ -1,17 +1,17 @@
 {
-  "nothingYet": "適用するまで何も変わりません。",
-  "choiceFor": "{{name}} の扱い",
-  "containers_other": "コンテナ {{count}} 件",
+  "nothingYet": "Nothing changes until you apply.",
+  "choiceFor": "What happens to {{name}}",
   "changes": {
-    "manage": "移行手順で Levelrail に取り込みます。",
-    "watch": "状態、ログ、起動と停止を持つ外部アプリとして記録します。再起動もコピーもしません。",
-    "ignore": "そのままにします。何も記録しません。"
+    "manage": "Moves into Levelrail through the migration steps.",
+    "watch": "Recorded as an external app with state, logs, start and stop. Nothing is restarted or copied.",
+    "ignore": "Left as it is. Nothing is recorded."
   },
-  "record_other": "監視する {{count}} 件を記録",
-  "recording": "記録中...",
-  "recorded": "{{name}}: 記録しました。",
-  "failed": "{{name}}: 記録できませんでした。{{error}}",
-  "manageNext": "取り込む対象: {{names}}。",
-  "openMigrate": "移行を開く",
-  "review": "ここで動いているものを確認"
+  "recording": "Recording...",
+  "recorded": "{{name}}: recorded.",
+  "failed": "{{name}}: not recorded. {{error}}",
+  "manageNext": "To move in: {{names}}.",
+  "openMigrate": "Open migration",
+  "review": "Review what runs here",
+  "containers_other": "{{count}} containers",
+  "record_other": "Record {{count}} watched"
 }
