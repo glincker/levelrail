@@ -1,25 +1,25 @@
 {
-  "title": "Aún sin aplicar",
-  "open": "Abrir",
-  "openApp": "Abrir la app {{name}}",
-  "loadFailed": "No se pudo comprobar la desviación.",
+  "title": "Not live yet",
+  "open": "Open",
+  "openApp": "Open app {{name}}",
+  "loadFailed": "Could not check for drift.",
   "reason": {
-    "env_pending": "Las variables guardadas difieren del contenedor en ejecución.",
-    "secret_pending": "Un secreto cambió después de iniciar el contenedor.",
-    "config_pending": "Los ajustes guardados difieren del contenedor en ejecución.",
-    "route_missing": "El proxy no tiene archivo de ruta para este dominio.",
-    "route_stale": "El archivo de ruta del proxy difiere de los ajustes guardados.",
-    "route_error": "No se puede escribir o leer la ruta del proxy.",
-    "check_failed": "No se pudo comprobar, así que no se sabe si está sincronizado."
+    "env_pending": "Saved variables differ from the running container.",
+    "secret_pending": "A secret changed after the container started.",
+    "config_pending": "Saved settings differ from the running container.",
+    "route_missing": "The proxy has no route file for this domain.",
+    "route_stale": "The proxy route file differs from the saved settings.",
+    "route_error": "The proxy route cannot be written or read.",
+    "check_failed": "This could not be checked, so it is not known to be in sync."
   },
   "apply": {
-    "label": "Aplicar cambios",
-    "title": "¿Aplicar cambios a {{name}}?",
-    "consequence": "El contenedor de la app se vuelve a crear."
+    "label": "Apply changes",
+    "title": "Apply changes to {{name}}?",
+    "consequence": "The app's container is recreated."
   },
   "syncRoutes": {
-    "label": "Sincronizar rutas",
-    "title": "¿Sincronizar las rutas del proxy?",
-    "consequence": "Todos los archivos de ruta gestionados se reescriben con los ajustes guardados."
+    "label": "Sync routes",
+    "title": "Sync proxy routes?",
+    "consequence": "All managed proxy route files are rewritten from the saved settings."
   }
 }
