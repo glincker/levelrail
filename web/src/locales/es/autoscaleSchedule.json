@@ -1,23 +1,23 @@
 {
-  "title": "Mínimos programados",
-  "help": "Suba el mínimo de réplicas durante una franja horaria, por ejemplo los días laborables de 08:00 a 20:00. Fuera de todas las franjas vuelve a aplicarse el mínimo base.",
-  "add": "Añadir franja",
-  "remove": "Quitar franja {{n}}",
-  "window": "Franja {{n}}",
-  "days": "Días",
-  "start": "Desde",
-  "end": "Hasta",
-  "timezone": "Zona horaria",
-  "timezoneHelp": "Un nombre como Europe/Berlin. Si está vacío, se usa UTC.",
-  "min": "Mínimo durante la franja",
+  "title": "Scheduled minimums",
+  "help": "Raise the minimum replicas during a time window, for example on weekdays from 08:00 to 20:00. Outside every window the base minimum applies again.",
+  "add": "Add a window",
+  "remove": "Remove window {{n}}",
+  "window": "Window {{n}}",
+  "days": "Days",
+  "start": "From",
+  "end": "Until",
+  "timezone": "Time zone",
+  "timezoneHelp": "A name such as Europe/Berlin. Empty means UTC.",
+  "min": "Minimum during the window",
   "day": {
-    "mon": "Lun",
-    "tue": "Mar",
-    "wed": "Mié",
-    "thu": "Jue",
-    "fri": "Vie",
-    "sat": "Sáb",
-    "sun": "Dom"
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat",
+    "sun": "Sun"
   },
-  "error": "Revise las franjas: use horas como 08:00, un inicio y un fin distintos, una zona horaria conocida y un mínimo no mayor que el máximo."
+  "error": "Check the schedule windows: use times like 08:00, a different start and end, a known time zone, and a minimum no higher than the maximum."
 }
