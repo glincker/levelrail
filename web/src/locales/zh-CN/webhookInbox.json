@@ -1,97 +1,97 @@
 {
-  "title": "Webhook 收件箱",
-  "description": "接收发给此应用的签名 Webhook，保存并重新发送。",
+  "title": "Webhook inbox",
+  "description": "Accept signed webhooks for this app, keep them and send them again.",
   "empty": {
-    "title": "还没有接收钩子",
-    "turnOn": "收件箱默认关闭。实例管理员需要先开启 webhook_inbox.enabled 设置。",
-    "url": "发送方必须使用创建钩子时给出的收件箱 URL，而不是应用本身的地址。",
-    "openSetting": "打开设置"
+    "title": "No inbox hooks yet",
+    "turnOn": "The inbox is off by default. An instance admin must turn on the webhook_inbox.enabled setting first.",
+    "url": "Senders must use the inbox URL you get when you create a hook, not the app’s own address.",
+    "openSetting": "Open setting"
   },
   "mode": {
-    "github": "GitHub 签名",
-    "timestamped": "带时间戳的签名",
-    "stripe": "Stripe 签名",
-    "slack": "Slack 签名",
-    "gitlab": "GitLab 签名令牌",
+    "github": "GitHub signature",
+    "timestamped": "Timestamped signature",
+    "stripe": "Stripe signature",
+    "slack": "Slack signature",
+    "gitlab": "GitLab signing token",
     "standard-webhooks": "Standard Webhooks"
   },
-  "disabled": "已停用",
-  "disable": "停用",
-  "enable": "启用",
-  "delete": "删除",
-  "cancel": "取消",
-  "failed": "收件箱更改失败",
-  "deleteTitle": "删除 {{name}}？",
-  "deleteDescription": "其 URL 将失效，已保存的 Webhook 会被删除。",
-  "replayTitle": "重新发送此 Webhook？",
-  "replayDescription": "{{app}} 会再次收到它，可能重复第一次的操作。",
+  "disabled": "Disabled",
+  "disable": "Disable",
+  "enable": "Enable",
+  "delete": "Delete",
+  "cancel": "Cancel",
+  "failed": "Inbox change failed",
+  "deleteTitle": "Delete {{name}}?",
+  "deleteDescription": "Its URL stops working and its stored webhooks are removed.",
+  "replayTitle": "Send this webhook again?",
+  "replayDescription": "{{app}} receives it again and may repeat what it did the first time.",
   "create": {
-    "open": "新建接收钩子",
-    "title": "新建接收钩子",
-    "subtitle": "每个钩子都有自己的 URL 和签名密钥。",
-    "name": "名称",
-    "nameHint": "小写字母、数字和连字符",
-    "mode": "签名类型",
-    "targetPath": "应用上的路径",
-    "secret": "签名密钥",
-    "secretHint": "保留生成的值，或粘贴发送方提供的密钥。Stripe、Slack 和 GitLab 使用自己签发的密钥。Stripe 在添加 URL 后才显示密钥，请先填占位值，之后再更换。",
-    "submit": "创建钩子"
+    "open": "New inbox hook",
+    "title": "New inbox hook",
+    "subtitle": "Each hook gets its own URL and signing secret.",
+    "name": "Name",
+    "nameHint": "Lowercase letters, digits and dashes",
+    "mode": "Signature type",
+    "targetPath": "Path on the app",
+    "secret": "Signing secret",
+    "secretHint": "Keep the generated value or paste the one your sender gave you. Stripe, Slack and GitLab issue their own. Stripe shows it after you add the URL, so enter a placeholder and change it then.",
+    "submit": "Create hook"
   },
   "created": {
-    "title": "请立即复制",
-    "subtitle": "仅显示一次。发送方必须使用此收件箱 URL。",
-    "url": "收件箱 URL",
-    "secret": "签名密钥",
-    "copy": "复制{{what}}",
-    "done": "完成"
+    "title": "Copy these now",
+    "subtitle": "They are shown once. Senders must use this inbox URL.",
+    "url": "Inbox URL",
+    "secret": "Signing secret",
+    "copy": "Copy {{what}}",
+    "done": "Done"
   },
   "deliveries": {
-    "show": "投递记录",
-    "empty": "尚未收到 Webhook。",
-    "attempts": "尝试次数：{{count}}",
-    "view": "查看",
-    "replay": "重放",
-    "sent": "Webhook 已发送到应用",
-    "replayFailed": "重放失败"
+    "show": "Deliveries",
+    "empty": "No webhooks received yet.",
+    "attempts": "Attempts: {{count}}",
+    "view": "View",
+    "replay": "Replay",
+    "sent": "Webhook sent to the app",
+    "replayFailed": "Replay failed"
   },
   "payload": {
-    "title": "已保存的 Webhook",
-    "subtitle": "敏感值已打码。",
-    "binary": "二进制内容，不显示。"
+    "title": "Stored webhook",
+    "subtitle": "Sensitive values are masked.",
+    "binary": "Binary body, not shown."
   },
   "secret": {
-    "change": "更换密钥",
-    "title": "{{name}} 的新密钥",
-    "subtitle": "旧密钥会立即失效。",
-    "submit": "保存密钥"
+    "change": "Change secret",
+    "title": "New secret for {{name}}",
+    "subtitle": "The old secret stops working right away.",
+    "submit": "Save secret"
   },
   "status": {
-    "pending": "待处理",
-    "delivered": "已送达"
+    "pending": "Pending",
+    "delivered": "Delivered"
   },
   "refusal": {
-    "line": "最近一次拒绝：{{reason}}。次数：{{count}}，{{when}}。",
+    "line": "Last refused: {{reason}}. Times: {{count}}, {{when}}.",
     "reason": {
-      "bad_signature": "签名无效",
-      "headers_too_large": "请求头过大",
-      "body_too_large": "请求体过大",
-      "rate_limited": "请求过多",
-      "inbox_full": "收件箱已满",
-      "server_full": "服务器存储已满",
-      "secret_unavailable": "签名密钥不可用"
+      "bad_signature": "bad signature",
+      "headers_too_large": "headers too large",
+      "body_too_large": "body too large",
+      "rate_limited": "too many requests",
+      "inbox_full": "inbox full",
+      "server_full": "server storage full",
+      "secret_unavailable": "signing secret unavailable"
     }
   },
   "path": {
-    "change": "编辑路径",
-    "title": "{{name}} 的路径",
-    "subtitle": "重放和测试发送使用此路径。",
-    "submit": "保存路径"
+    "change": "Edit path",
+    "title": "Path for {{name}}",
+    "subtitle": "Replays and test sends use this path.",
+    "submit": "Save path"
   },
   "test": {
-    "send": "发送测试",
-    "title": "向 {{name}} 发送测试？",
-    "description": "{{app}} 会收到一个已签名的示例，并可能据此执行操作。",
-    "ok": "应用返回 {{code}}",
-    "failed": "测试发送失败"
+    "send": "Send test",
+    "title": "Send a test to {{name}}?",
+    "description": "{{app}} receives a signed sample and may act on it.",
+    "ok": "The app answered {{code}}",
+    "failed": "Test send failed"
   }
 }
