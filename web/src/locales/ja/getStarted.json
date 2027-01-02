@@ -1,382 +1,382 @@
 {
   "developerStart": {
-    "reopen": "開発者向けスタート：CLI、アプリ、プレビュー、エージェント設定"
+    "reopen": "Developer start: CLI, apps, previews and agent setup"
   },
   "page": {
-    "title": "はじめに",
-    "subtitle": "新規インストールから、公開済み、バックアップ済み、監視済みの最初のアプリまで、最短で進める手順です。",
-    "loadError": "セットアップガイドを読み込めませんでした: {{message}}",
-    "retry": "再試行",
-    "rootOnly": "セットアップガイドを変更できるのは、管理者のみです。以下の手順には、引き続き従えます。"
+    "title": "Get started",
+    "subtitle": "The quickest way from a fresh install to a first app that is live, backed up and monitored.",
+    "loadError": "Could not load the setup guide: {{message}}",
+    "retry": "Try again",
+    "rootOnly": "Only an administrator can change the setup guide. You can still follow the steps below."
   },
   "summary": {
-    "ready": "本番運用の準備が{{percent}}%完了",
-    "steps": "{{total}}ステップ中{{done}}ステップが完了",
-    "nextUp": "次のステップ",
-    "allDoneTitle": "すべての設定が完了しました",
-    "allDoneBody": "すべてのステップが完了またはスキップされました。選択内容を見直すには、ガイドをリセットしてください。",
-    "serverAddress": "このサーバーのアドレス: {{address}}",
-    "essentialTitle": "最初のアプリを公開",
-    "essentialHelp": "Gitのリンクまたはテンプレートからアプリを作成し、ブラウザーで開きます。"
+    "ready": "{{percent}}% ready for production",
+    "steps": "{{done}} of {{total}} steps done",
+    "nextUp": "Next up",
+    "allDoneTitle": "Everything is set up",
+    "allDoneBody": "Every step is done or skipped. Reset the guide to review your choices.",
+    "serverAddress": "This server's address: {{address}}",
+    "essentialTitle": "Ship your first app",
+    "essentialHelp": "Create an app from a git link or a template, then open it in your browser."
   },
   "actions": {
-    "skip": "スキップ",
-    "undo": "元に戻す",
-    "markDone": "完了にする",
-    "hide": "いったん隠す",
-    "show": "ガイドを表示",
-    "reset": "リセット",
-    "resetConfirmTitle": "セットアップガイドをリセットしますか?",
-    "resetConfirmBody": "スキップしたステップと、手動で完了にしたステップをすべてクリアし、ガイドを再び表示します。設定は変更されません。",
-    "hidden": "ガイドは非表示です。このページから再表示できます。",
-    "saveError": "ガイドを更新できませんでした: {{message}}"
+    "skip": "Skip",
+    "undo": "Undo",
+    "markDone": "Mark done",
+    "hide": "Hide for now",
+    "show": "Show the guide",
+    "reset": "Reset",
+    "resetConfirmTitle": "Reset the setup guide?",
+    "resetConfirmBody": "This clears every skipped and manually completed step and shows the guide again. Your configuration is not changed.",
+    "hidden": "The guide is hidden. You can bring it back from this page.",
+    "saveError": "Could not update the guide: {{message}}"
   },
   "meta": {
-    "adminStep": "この設定は管理者が行います。",
-    "minutes": "約{{count}}分",
-    "optional": "任意",
-    "progress": "{{total}}件中{{done}}件",
-    "blocked": "先に「{{step}}」を行ってください"
+    "adminStep": "An administrator sets this up.",
+    "minutes": "About {{count}} min",
+    "optional": "Optional",
+    "progress": "{{done}} of {{total}}",
+    "blocked": "Do \"{{step}}\" first"
   },
   "state": {
-    "todo": "未着手",
-    "in_progress": "進行中",
-    "done": "完了",
-    "skipped": "スキップ",
-    "not_applicable": "不要"
+    "todo": "To do",
+    "in_progress": "In progress",
+    "done": "Done",
+    "skipped": "Skipped",
+    "not_applicable": "Not needed"
   },
   "reason": {
-    "tls_terminated_upstream": "お使いのプロキシがTLSを終端するため、ここで管理される証明書はありません。",
-    "proxy_mode": "お使いのリバースプロキシ経由で配信されています。",
-    "unavailable": "現在、これを確認できませんでした。",
-    "http_only": "ダッシュボードのURLがプレーンなhttpを使っています。httpsに切り替えてください。",
-    "no_alert_rule": "チャンネルはありますが、アラートルールがありません。チャンネルを使うために、ルールを作成してください。",
-    "certificates_pending": "証明書の発行を待っています。",
-    "acme_disabled": "自動の証明書がオフになっています。",
-    "marked_done": "オペレーターが完了にしました。",
-    "access_incomplete": "まだ通過していない確認があります"
+    "tls_terminated_upstream": "Your proxy terminates TLS, so no certificate is managed here.",
+    "proxy_mode": "Served through your reverse proxy.",
+    "unavailable": "This could not be checked right now.",
+    "http_only": "The dashboard URL uses plain http. Switch it to https.",
+    "no_alert_rule": "You have a channel but no alert rule. Create a rule so the channel gets used.",
+    "certificates_pending": "Waiting for certificates to be issued.",
+    "acme_disabled": "Automatic certificates are turned off.",
+    "marked_done": "Marked done by an operator.",
+    "access_incomplete": "Some checks are not passing yet"
   },
   "steps": {
     "access": {
-      "title": "このサーバーへのアクセス方法を選ぶ",
-      "what": "サーバーの IP のみ、DNS レコードを使う独自ドメイン、または Cloudflare トンネルから選び、不足している項目を設定します。",
-      "why": "ダッシュボードと新しいアプリのアドレスはこの選択で決まります。",
-      "cta": "アクセスを設定"
+      "title": "Choose how this server is reached",
+      "what": "Pick server IP only, your own domain with DNS records, or a Cloudflare tunnel, then fix what is missing.",
+      "why": "Addresses for the dashboard and new apps follow from this choice.",
+      "cta": "Set up access"
     },
     "secure_admin": {
-      "title": "管理者アカウントを保護",
-      "what": "すべてのデプロイを管理するアカウントに、2つ目のサインイン確認を追加します。認証アプリのコード(2要素認証)か、パスキー(指紋、顔、デバイスのPIN)を使います。",
-      "why": "盗まれたパスワードだけで、サーバーに到達できてはいけません。",
-      "cta": "セキュリティを開く"
+      "title": "Secure the admin account",
+      "what": "Add a second sign-in check to the account that controls every deployment: an authenticator app code (two-factor) or a passkey (fingerprint, face or device PIN).",
+      "why": "A stolen password alone should not be enough to reach your servers.",
+      "cta": "Open security"
     },
     "sign_in_recovery": {
-      "title": "復旧手段を用意",
-      "what": "メールを接続するか、すでに信頼しているデバイスから新しいサインインを承認できるようにして、パスワードを忘れても再びサインインできるようにします。",
-      "why": "パスワードやパスキーを失った場合に、再びサインインするための手段です。",
-      "cta": "セキュリティを開く"
+      "title": "Set up a way back in",
+      "what": "Connect email, or approve new sign-ins from a device you already trust, so you can get back in if you lose your password.",
+      "why": "If you lose your password or passkey, this is how you get back in.",
+      "cta": "Open security"
     },
     "security_review": {
-      "title": "セキュリティの既定値を確認",
-      "what": "Webhookのリプレイ保護や、機密性の高い読み取りの監査など、既定でオンになっている保護を確認します。環境に合わないものは変更してください。",
-      "why": "既定値はほとんどのインストールで安全です。簡単に確認して、意図せずオフになっているものがないか確かめましょう。",
-      "cta": "既定値を確認"
+      "title": "Review your security defaults",
+      "what": "Look over the protections that are on by default, such as webhook replay protection and audit of sensitive reads. Change any that do not fit your setup.",
+      "why": "The defaults are safe for most installs. A quick review makes sure nothing is off by accident.",
+      "cta": "Review defaults"
     },
     "public_address": {
-      "title": "ダッシュボードのアドレスを設定してHTTPSをオンにする",
-      "what": "このダッシュボードを開くWebアドレスを選びます。無料の選択肢は、このサーバーのIPから作られるhttpsのアドレスで、本物の証明書が付き、DNS設定は不要です。",
-      "why": "HTTPSをオンにすると、プレーンなHTTPでのサインインは動作しなくなるため、早めに行ってください。",
-      "cta": "HTTPSを有効にする"
+      "title": "Set the dashboard address and turn on HTTPS",
+      "what": "Pick the web address you open this dashboard on. The free option is an https address built from this server's IP, with a real certificate and no DNS setup.",
+      "why": "Once HTTPS is on, signing in over plain HTTP stops working, so do this early.",
+      "cta": "Enable HTTPS"
     },
     "git_provider": {
-      "title": "Gitソースを接続するか、イメージをデプロイ",
-      "what": "GitHub、GitLab、Bitbucket、Giteaを連携すると、プッシュでアプリがデプロイされます。既製のコンテナイメージをデプロイする場合は、スキップしてください。",
-      "why": "リポジトリを連携すると、自動デプロイと、コミットに紐づくデプロイ履歴が得られます。",
-      "cta": "Gitを接続"
+      "title": "Connect a git source or deploy an image",
+      "what": "Link GitHub, GitLab, Bitbucket or Gitea so a push deploys your app. If you deploy a ready-made container image, skip this.",
+      "why": "Linked repositories give you automatic deploys and a deploy history tied to commits.",
+      "cta": "Connect git"
     },
     "connect_node": {
-      "title": "2台目のサーバーを接続",
-      "what": "別のマシンを追加して、アプリとデータベースを複数のサーバーに配置できるようにします。",
-      "why": "複数のサーバーに分散すると、1台の障害ですべてが止まることを防げます。",
-      "cta": "サーバーを接続"
+      "title": "Connect a second server",
+      "what": "Join another machine so apps and databases can be placed across servers.",
+      "why": "Spreading work over more than one server keeps a single failure from taking everything down.",
+      "cta": "Connect a server"
     },
     "first_app": {
-      "title": "最初のアプリをデプロイ",
-      "titleLive": "最初のアプリが稼働中です",
-      "what": "リポジトリ、コンテナイメージ、テンプレートからアプリを作成します。プラットフォームがビルドして起動し、httpsのアドレスを割り当てます。",
-      "why": "このサーバーで、ビルド、デプロイ、ロールバックの流れが動作することを確認できます。",
-      "cta": "アプリを作成"
+      "title": "Deploy your first app",
+      "titleLive": "Your first app is running",
+      "what": "Create an app from a repository, a container image or a template. The platform builds it, starts it and gives it an https address.",
+      "why": "It shows the build, deploy and rollback loop works on this server.",
+      "cta": "Create an app"
     },
     "app_domain": {
-      "title": "アプリを独自のドメインで公開",
-      "what": "アプリに独自のホスト名を割り当て、そのDNSレコード(ドメインレジストラのエントリ)をこのサーバーに向けます。",
-      "why": "ユーザーは、IPアドレスとポートではなく、名前でアプリにアクセスできます。",
-      "cta": "ドメインを追加"
+      "title": "Put the app on your domain",
+      "what": "Attach your own hostname to the app and point its DNS record (the entry at your domain registrar) at this server.",
+      "why": "People reach the app by name, not by an IP address and port.",
+      "cta": "Add a domain"
     },
     "dns": {
-      "title": "DNSプロバイダーまたはプロキシを接続",
-      "what": "CloudflareやRoute 53を通して、プラットフォームにDNSレコードを編集させるか、すでにあるリバースプロキシの背後で動かします。",
-      "why": "レコードや証明書を手作業でコピーする必要がなくなります。",
-      "cta": "DNSを接続"
+      "title": "Connect a DNS provider or proxy",
+      "what": "Let the platform edit DNS records for you through Cloudflare or Route 53, or run it behind a reverse proxy you already have.",
+      "why": "No more copying records and certificates by hand.",
+      "cta": "Connect DNS"
     },
     "tls": {
-      "title": "アプリのHTTPS証明書を確認",
-      "what": "すべてのドメインで、ブラウザーが信頼する証明書が提供され、自動で更新されることを確認します(TLSは、httpsの裏側にある暗号化です)。",
-      "why": "無効な証明書にはブラウザーが警告を出し、更新が黙って失敗すると、アプリが停止します。",
-      "cta": "証明書を確認"
+      "title": "Check the app's HTTPS certificate",
+      "what": "Confirm every domain serves a certificate browsers trust and that it renews on its own (TLS is the encryption behind https).",
+      "why": "Browsers warn on invalid certificates, and a silent renewal failure takes the app down.",
+      "cta": "Review certificates"
     },
     "backup_target": {
-      "title": "バックアップ先を追加",
-      "what": "このサーバーの外にあるストレージにバックアップを送信します。AWS S3、Backblaze B2、Cloudflare R2など、S3互換のサービスなら何でも使えます。",
-      "why": "同じディスク上のバックアップは、そのディスクが壊れると失われます。",
-      "cta": "バックアップ先を追加"
+      "title": "Add a backup target",
+      "what": "Send backups to storage that is not on this server. Any S3-compatible service works, such as AWS S3, Backblaze B2 or Cloudflare R2.",
+      "why": "A backup on the same disk does not survive the disk.",
+      "cta": "Add a target"
     },
     "first_backup": {
-      "title": "最初のバックアップを取る",
-      "what": "すべてのアプリ定義を保持する、プラットフォーム自身のデータベースのコピーを保存し、復旧できるようにします。",
-      "why": "そのデータベースが失われると、すべてのアプリ定義も失われます。",
-      "cta": "バックアップを作成"
+      "title": "Take the first backup",
+      "what": "Save a copy of the platform's own database, which holds every app definition, so you can recover it.",
+      "why": "If that database is lost, so is every app definition.",
+      "cta": "Create a backup"
     },
     "verified_restore": {
-      "title": "リストアを検証",
-      "what": "バックアップを検証して、復元できることを確認します。",
-      "why": "テストしていないバックアップは、希望にすぎず、バックアップではありません。",
-      "cta": "バックアップを検証"
+      "title": "Verify a restore",
+      "what": "Run a verification on a backup to prove it can be restored.",
+      "why": "An untested backup is a hope, not a backup.",
+      "cta": "Verify a backup"
     },
     "notifications": {
-      "title": "通知チャンネルとアラートルールを追加",
-      "what": "メール、Slack、Discord、Telegram、Webhookにアラートを送信し、そのチャンネルを使うアラートルールを作成します。",
-      "why": "クラッシュループや証明書の期限切れを、ユーザーより先に知ることができます。",
-      "cta": "チャンネルを追加"
+      "title": "Add a notification channel and alert rule",
+      "what": "Send alerts to email, Slack, Discord, Telegram or a webhook, then create an alert rule that uses the channel.",
+      "why": "You hear about a crashloop or an expiring certificate before your users do.",
+      "cta": "Add a channel"
     },
     "teammate": {
-      "title": "チームメイトを招待",
-      "what": "2人目にアクセス権を付与して、プラットフォームが1つのログインに依存しないようにします。",
-      "why": "あなたが不在のときに、ほかの人が代わりに対応できます。1人で運用する場合は、スキップしてください。",
-      "cta": "招待する"
+      "title": "Invite a teammate",
+      "what": "Give a second person access so the platform does not depend on one login.",
+      "why": "Someone else can step in when you are away. Skip this for a solo setup.",
+      "cta": "Invite someone"
     },
     "upgrades": {
-      "title": "アップグレードのポリシーを選ぶ",
-      "what": "プラットフォームの更新方法を決めます。時間帯を決めて自動で行うか、指示したときだけ行います。",
-      "why": "日中に予期しない再起動が起きることなく、セキュリティ修正が届きます。",
-      "cta": "ポリシーを選ぶ"
+      "title": "Choose an upgrade policy",
+      "what": "Decide how the platform updates itself: automatically in a time window, or only when you say so.",
+      "why": "Security fixes reach you without a surprise restart in the middle of the day.",
+      "cta": "Choose a policy"
     },
     "first_database": {
-      "title": "最初のデータベースを作成",
-      "what": "アプリを接続できるマネージドデータベースを追加します。",
-      "why": "ほとんどのアプリはデータの保存先が必要で、バックアップも組み込まれています。",
-      "cta": "データベースを作成"
+      "title": "Create your first database",
+      "what": "Add a managed database that your apps can link to.",
+      "why": "Most apps need somewhere to keep data, and backups come built in.",
+      "cta": "Create a database"
     },
     "connect_agent": {
-      "title": "AI エージェントを接続",
-      "what": "範囲を限定したトークンを AI ツールに渡し、このサーバーの確認と支援をできるようにします。",
-      "why": "設定した範囲内で、エージェントが障害を説明し変更を準備できます。",
-      "cta": "エージェントを接続"
+      "title": "Connect an AI agent",
+      "what": "Give your AI tool a scoped token so it can read and help with this server.",
+      "why": "Your agent can explain failures and prepare changes, within the limits you set.",
+      "cta": "Connect an agent"
     },
     "onboarding": {
-      "title": "オンボーディングを完了する",
-      "what": "アカウント向けの短いセットアップを進めます。",
-      "why": "好みの設定を行い、このサーバーでできることを確認できます。",
-      "cta": "オンボーディングを開く"
+      "title": "Complete onboarding",
+      "what": "Walk through the short setup made for your account.",
+      "why": "It sets your preferences and shows what this server can do.",
+      "cta": "Open onboarding"
     }
   },
   "chip": {
-    "label": "セットアップ{{percent}}%完了",
-    "firstApp": "最初のアプリ: {{total}}ステップ中{{done}}ステップ",
-    "cta": "セットアップを続ける",
-    "open": "セットアップガイドを開く",
-    "steps": "{{total}} 件中 {{done}} 件完了"
+    "label": "Setup {{percent}}% ready",
+    "firstApp": "First app: {{done}} of {{total}}",
+    "cta": "Continue setup",
+    "open": "Open the setup guide",
+    "steps": "{{done}} of {{total}} steps done"
   },
   "wizard": {
-    "continue": "本番運用前に残っていることを、「はじめに」のガイドで確認する"
+    "continue": "See what is left before production in the Get started guide"
   },
   "nav": {
-    "label": "はじめに"
+    "label": "Get started"
   },
   "hint": {
-    "line": "セットアップの一部: {{step}}。",
-    "cta": "ガイドを開く"
+    "line": "Part of setup: {{step}}.",
+    "cta": "Open the guide"
   },
   "sample": {
-    "cta": "サンプルアプリをデプロイ",
-    "creating": "デプロイ中...",
-    "created": "サンプルアプリを作成しました。まもなく公開されます。",
-    "exists": "サンプルアプリの名前はすでに使われています。",
-    "error": "サンプルアプリをデプロイできませんでした: {{message}}",
-    "open": "サンプルアプリを開く"
+    "cta": "Deploy a sample app",
+    "creating": "Deploying...",
+    "created": "Sample app created. It will be live in a moment.",
+    "exists": "The sample app name is already taken.",
+    "error": "Could not deploy the sample app: {{message}}",
+    "open": "Open sample app"
   },
   "sampleTemplate": {
-    "title": "サンプルアプリをデプロイ",
-    "description": "既定の設定で小さなPDFツールを起動します。後で削除できます。",
-    "cta": "サンプルアプリをデプロイ",
-    "creating": "デプロイ中...",
-    "open": "サンプルアプリを開く",
-    "pick": "別のテンプレートを選ぶ",
-    "error": "サンプルアプリをデプロイできませんでした: {{message}}",
-    "started": "サンプルアプリが起動しました。開いてアドレスを確認できます。"
+    "title": "Deploy a sample app",
+    "description": "Starts a small PDF toolkit with default settings. You can remove it later.",
+    "cta": "Deploy sample app",
+    "creating": "Deploying...",
+    "open": "Open sample app",
+    "pick": "Pick another template",
+    "error": "Could not deploy the sample app: {{message}}",
+    "started": "Sample app is running. Open it to get its address."
   },
   "first": {
     "import": {
-      "title": "別のプラットフォーム",
-      "description": "Coolify や Dokku などからアプリを順を追って移行します。",
-      "cta": "アプリをインポート"
+      "title": "Another platform",
+      "description": "Bring apps over from Coolify, Dokku and others, step by step.",
+      "cta": "Import apps"
     },
-    "title": "最初のアプリをデプロイ",
-    "titleLive": "最初のアプリが稼働中です",
-    "primary": "デプロイ方法を選ぶ",
-    "subtitle": "方法を選んでください。どれも、稼働中のアプリと、開けるリンクで終わります。",
+    "title": "Deploy your first app",
+    "titleLive": "Your first app is running",
+    "primary": "Choose how to deploy",
+    "subtitle": "Pick a path. Each one ends with a running app and a link you can open.",
     "sample": {
-      "title": "サンプルアプリ",
-      "description": "ワンクリックです。数メガバイトの{{image}}を実行し、{{path}}でヘルスチェックを行います。",
-      "cta": "サンプルアプリをデプロイ",
-      "creating": "作成中...",
-      "retry": "再試行"
+      "title": "Sample app",
+      "description": "One click. Runs {{image}}, a few megabytes, with a health check on {{path}}.",
+      "cta": "Deploy sample app",
+      "creating": "Creating...",
+      "retry": "Try again"
     },
     "template": {
-      "title": "テンプレートから",
-      "description": "カタログから、既製のサービスを選びます。",
-      "cta": "テンプレートを見る"
+      "title": "From a template",
+      "description": "Pick a ready-made service from the catalog.",
+      "cta": "Browse templates"
     },
     "repo": {
-      "title": "自分のリポジトリ",
-      "description": "リポジトリからビルドします。アプリ名はリポジトリから決まり、ビルドは自動で検出されます。",
-      "cta": "リポジトリをデプロイ"
+      "title": "Your own repo",
+      "description": "Build from a repository. The app name comes from the repo and the build is detected.",
+      "cta": "Deploy a repo"
     },
     "more": {
-      "import": "別のプラットフォームから移行しますか?インポートする",
-      "git": "GitHubを接続して、プッシュのたびにデプロイする"
+      "import": "Moving from another platform? Import it",
+      "git": "Connect GitHub to deploy on every push"
     },
     "url": {
-      "preview": "ドメインを設定しない場合、アプリには{{url}}のようなアドレスが割り当てられます。",
-      "previewLan": "ドメインがない場合は、ネットワーク内の {{host}} と割り当てられたポートでアプリを開きます。"
+      "preview": "With no domain set, the app gets an address like {{url}}.",
+      "previewLan": "With no domain set, open the app on your network at {{host}} and the port it is given."
     },
     "status": {
-      "liveDetail": "{{name}}はヘルスチェックに合格し、トラフィックを処理しています。",
-      "noAddress": "まだパブリックアドレスがありません。インターネットから到達するには、アプリのドメインタブでドメインを追加してください。",
-      "failed": "{{name}}は正常ではありません",
-      "diagnosing": "診断中...",
-      "deploying": "{{name}}をデプロイ中",
-      "deployingDetail": "{{status}}。イメージを取得し、コンテナを起動して、ヘルスチェックを待っています。",
-      "expectedWait": "証明書が発行されるまで、最大2分ほどかかる場合があります。",
-      "slow": "通常より時間がかかっています。回線が弱いと、大きなイメージは遅くなります。ログで状況を確認できます。",
-      "certNote": "HTTPSがオンになるまで、ブラウザーが証明書について警告を出すことがあります。",
-      "retry": "デプロイを再試行",
-      "openApp": "アプリを開く",
-      "viewLogs": "ログを見る",
-      "viewDeployLog": "デプロイログを表示",
-      "goLive": "ドメインを追加",
-      "done": "ダッシュボードへ移動"
+      "liveDetail": "{{name}} passed its health check and is serving traffic.",
+      "noAddress": "It has no public address yet. Add a domain on the app's Domains tab to reach it from the internet.",
+      "failed": "{{name}} is not healthy",
+      "diagnosing": "Diagnosing...",
+      "deploying": "Deploying {{name}}",
+      "deployingDetail": "{{status}}. Pulling the image, starting the container and waiting for the health check.",
+      "expectedWait": "This can take up to two minutes while the certificate is issued.",
+      "slow": "This is taking longer than usual. Large images are slow on a weak connection. The logs show what is happening.",
+      "certNote": "Your browser may warn about the certificate until HTTPS is on.",
+      "retry": "Retry deploy",
+      "openApp": "Open app",
+      "viewLogs": "View logs",
+      "viewDeployLog": "View deploy log",
+      "goLive": "Add a domain",
+      "done": "Go to the dashboard"
     },
-    "waysTitle": "別の方法でデプロイ",
+    "waysTitle": "Or deploy your own way",
     "popular": {
-      "title": "ワンクリックで使える",
-      "all": "すべてのテンプレート"
+      "title": "Ready in one click",
+      "all": "All templates"
     }
   },
   "more": {
-    "title": "本番運用に備える",
-    "help": "これらを行うと、実際のユーザー向けにサーバーがより安全になります。最初のデプロイを妨げるものはありません。",
-    "finished": "完了したステップ ({{count}})"
+    "title": "Get ready for production",
+    "help": "These make the server safer for real users. None of them blocks your first deploy.",
+    "finished": "Finished steps ({{count}})"
   },
   "nextRun": {
-    "title": "アプリの次のステップ",
-    "domain": "ドメインを追加",
-    "backup": "バックアップ先を追加",
-    "alert": "アラートルールを追加"
+    "title": "Next steps for your app",
+    "domain": "Add a domain",
+    "backup": "Add a backup target",
+    "alert": "Add an alert rule"
   },
   "strip": {
-    "title": "最初のアプリを公開",
-    "live": "アプリが公開されました",
-    "open": "開く",
-    "addDomain": "ドメインを追加",
-    "continue": "続ける",
-    "deploy": "サンプルアプリをデプロイ",
-    "deploying": "デプロイ中...",
-    "review": "確認",
-    "gitUrl": "またはGit URLをデプロイ",
-    "viewApp": "アプリを見る",
+    "title": "Get your first app live",
+    "live": "Your app is live",
+    "open": "Open",
+    "addDomain": "Add domain",
+    "continue": "Continue",
+    "deploy": "Deploy sample app",
+    "deploying": "Deploying...",
+    "review": "Review",
+    "gitUrl": "Or deploy a Git URL",
+    "viewApp": "View app",
     "steps": {
       "server": {
-        "title": "サーバーを確認",
-        "todo": "確認中...",
-        "done": "すべてのチェックに合格",
-        "attention": "確認が必要",
-        "failed": "チェックに失敗しました",
-        "working": "確認中...",
-        "error": "サーバーの確認が応答しませんでした",
-        "adminOnly": "管理者がサーバーを確認します"
+        "title": "Check the server",
+        "todo": "Checking...",
+        "done": "All checks pass",
+        "attention": "Needs a look",
+        "failed": "A check failed",
+        "working": "Checking...",
+        "error": "The server check did not answer",
+        "adminOnly": "An admin checks the server"
       },
       "domain": {
-        "title": "アドレス",
-        "todo": "自動生成のアドレスを使用",
-        "done": "ドメインを設定済み",
-        "working": "証明書を発行中",
-        "failed": "証明書の発行に失敗",
-        "attention": "確認が必要"
+        "title": "Address",
+        "todo": "A generated address is used",
+        "done": "Domain set",
+        "working": "Issuing the certificate",
+        "failed": "Certificate failed",
+        "attention": "Needs a look"
       },
       "deploy": {
-        "title": "デプロイ",
-        "todo": "サンプルアプリまたはGit URL",
-        "working": "アプリを起動中",
-        "done": "実行中",
-        "failed": "デプロイに失敗",
-        "attention": "確認が必要"
+        "title": "Deploy",
+        "todo": "Sample app or a Git URL",
+        "working": "Starting the app",
+        "done": "Running",
+        "failed": "Deploy failed",
+        "attention": "Needs a look"
       }
     }
   },
   "checklist": {
-    "title": "次のステップ",
-    "progress": "{{total}} 件中 {{done}} 件完了",
+    "title": "Next steps",
+    "progress": "{{done}} of {{total}} done",
     "state": {
-      "done": "完了",
-      "todo": "未完了",
-      "skipped": "スキップ"
+      "done": "Done",
+      "todo": "To do",
+      "skipped": "Skipped"
     }
   },
   "project": {
-    "title": "サンプルプロジェクト",
-    "description": "Sample project というプロジェクトに小さな Web アプリと連携した Postgres を作成します。",
-    "create": "サンプルプロジェクトを作成",
-    "finish": "サンプルプロジェクトを完成",
-    "creating": "作成中...",
-    "remove": "サンプルを削除",
-    "linked": "データベースを {{env}} として連携",
-    "taken": "未作成: {{names}} はサンプルプロジェクト外に既に存在します。",
-    "createError": "サンプルプロジェクトを作成できません: {{message}}",
-    "confirmTitle": "サンプルプロジェクトを削除しますか?",
-    "confirmBody": "{{app}}、{{database}} と、そのデータベースの全データを完全に削除します。元に戻せません。",
+    "title": "Sample project",
+    "description": "A small web app plus a linked Postgres database in a project named Sample project.",
+    "create": "Create sample project",
+    "finish": "Finish sample project",
+    "creating": "Creating...",
+    "remove": "Remove sample",
+    "linked": "Database linked as {{env}}",
+    "taken": "Not created: {{names}} already exists outside the sample project.",
+    "createError": "Could not create the sample project: {{message}}",
+    "confirmTitle": "Remove the sample project?",
+    "confirmBody": "This permanently deletes {{app}}, {{database}} and all data stored in that database. It cannot be undone.",
     "state": {
-      "live": "稼働中",
-      "failed": "失敗",
-      "deploying": "デプロイ中",
-      "created": "作成済み"
+      "live": "Live",
+      "failed": "Failed",
+      "deploying": "Deploying",
+      "created": "Created"
     }
   },
   "quickstart": {
-    "title": "最初のデプロイ",
-    "progress": "{{total}}件中{{done}}件",
-    "dismiss": "今後表示しない",
-    "skip": "スキップ",
-    "unskip": "元に戻す",
-    "optional": "任意",
-    "skippedCount_other": "{{count}}件スキップ済み",
+    "title": "First deploy",
+    "progress": "{{done}} of {{total}}",
+    "dismiss": "Hide for good",
+    "skip": "Skip",
+    "unskip": "Undo skip",
+    "optional": "Optional",
     "steps": {
-      "connect_source": "ソースを接続",
-      "first_deploy": "最初のアプリをデプロイ",
-      "open_app": "アプリを開く",
-      "connect_hub": "ハブを接続"
+      "connect_source": "Connect a source",
+      "first_deploy": "Deploy your first app",
+      "open_app": "Open your app",
+      "connect_hub": "Connect a hub"
     },
     "cta": {
-      "connect_source": "接続",
-      "first_deploy": "デプロイ",
-      "open_app": "開く",
-      "connect_hub": "接続"
+      "connect_source": "Connect",
+      "first_deploy": "Deploy",
+      "open_app": "Open",
+      "connect_hub": "Connect"
     },
-    "showAgain": "クイックスタートを再表示",
-    "shownAgain": "クイックスタートをダッシュボードに戻しました。",
-    "showAgainFailed": "クイックスタートを復元できませんでした。",
-    "showAgainHint": "最初のデプロイのチェックリストをダッシュボードに戻します。"
+    "showAgain": "Show quickstart again",
+    "shownAgain": "Quickstart is back on your dashboard.",
+    "showAgainFailed": "Could not restore the quickstart.",
+    "showAgainHint": "Bring back the first-deploy checklist on the dashboard.",
+    "skippedCount_other": "{{count}} skipped"
   },
   "bubble": {
-    "show": "セットアップの進捗を表示"
+    "show": "Show setup progress"
   }
 }
