@@ -1,9 +1,9 @@
 {
-  "title": "URL панели",
-  "description": "Адрес, по которому операторы открывают панель. Укажите https-адрес (например, основной домен выше), чтобы запретить вход по незашифрованному HTTP.",
-  "label": "Публичный URL панели",
-  "help": "Сохраняйте https-URL из вкладки, уже открытой по этому адресу, чтобы убедиться, что он работает. Если доступ потерян, задайте APP_ALLOW_INSECURE_LOGIN=true на управляющем узле и перезапустите его.",
-  "save": "Сохранить",
-  "saving": "Сохранение...",
-  "saved": "URL панели сохранен."
+  "title": "Dashboard URL",
+  "description": "Where operators reach this dashboard. Set it to an https address (for example the primary domain above) to stop sign-in over plain HTTP.",
+  "label": "Public dashboard URL",
+  "help": "Save an https URL from a browser tab already open on that URL, so it is proven to work. Recovery if it breaks: set APP_ALLOW_INSECURE_LOGIN=true on the control plane and restart it.",
+  "save": "Save",
+  "saving": "Saving...",
+  "saved": "Dashboard URL saved."
 }
