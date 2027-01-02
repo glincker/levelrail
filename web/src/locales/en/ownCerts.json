@@ -10,8 +10,6 @@
   "empty": "No certificate is uploaded yet. Upload one to serve every host it covers.",
   "readOnly": "Only the root user can see and change this list.",
   "expired": "Expired",
-  "daysLeft_one": "{{count}} day left",
-  "daysLeft_other": "{{count}} days left",
   "columns": {
     "name": "Name",
     "names": "Names covered",
@@ -165,12 +163,12 @@
   "row": {
     "unused": "Unused",
     "unusedHint": "Serves no host yet",
-    "hosts_one": "{{count}} host",
-    "hosts_other": "{{count}} hosts",
     "more": "More actions for {{name}}",
     "noMatch": "No certificate matches this filter.",
     "listLabel": "Uploaded certificates",
     "usedByDashboard": "Dashboard",
+    "hosts_one": "{{count}} host",
+    "hosts_other": "{{count}} hosts",
     "usedByDashboardApps_one": "Dashboard and {{count}} app host",
     "usedByApps_one": "{{count}} app host",
     "usedByDashboardApps_other": "Dashboard and {{count}} app hosts",
@@ -207,5 +205,7 @@
     "open": "Show hosts for {{label}}",
     "title": "Hosts served",
     "dashboard": "Dashboard"
-  }
+  },
+  "daysLeft_one": "{{count}} day left",
+  "daysLeft_other": "{{count}} days left"
 }
