@@ -1,13 +1,13 @@
 {
-  "open": "Сравнить схемы",
-  "title": "Сравнение двух схем",
-  "description": "Выберите две базы PostgreSQL, чтобы увидеть различия и скопировать SQL.",
-  "database": "Изменяемая база",
-  "with": "Привести к",
-  "swap": "Поменять местами",
-  "choose": "Выберите базу",
-  "tooFew": "Для сравнения нужны две базы PostgreSQL. Создайте или подключите ещё одну.",
-  "direction": "SQL приводит {{database}} к схеме {{with}}.",
-  "listFailed": "Не удалось загрузить базы: {{error}}",
-  "promote": "Сравнить схемы баз данных"
+  "open": "Compare schemas",
+  "title": "Compare two schemas",
+  "description": "Pick two PostgreSQL databases to see how they differ and copy the SQL.",
+  "database": "Database to change",
+  "with": "Should match",
+  "swap": "Swap",
+  "choose": "Choose a database",
+  "tooFew": "You need two PostgreSQL databases to compare. Create or connect another one.",
+  "direction": "The SQL makes {{database}} match {{with}}.",
+  "listFailed": "Could not load your databases: {{error}}",
+  "promote": "Compare database schemas"
 }
