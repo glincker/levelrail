@@ -1,126 +1,126 @@
 {
-  "title": "Таймлайн деплоев",
-  "subtitle": "Все деплои ваших приложений на одной временной оси. Выполняющиеся деплои обновляются вживую.",
+  "title": "Deploy timeline",
+  "subtitle": "Every deploy across your apps on one time axis. Running deploys update live.",
   "zoom": {
-    "label": "Период",
-    "1h": "1 час",
-    "24h": "24 часа",
-    "7d": "7 дней"
+    "label": "Time range",
+    "1h": "1 hour",
+    "24h": "24 hours",
+    "7d": "7 days"
   },
   "filters": {
-    "label": "Фильтры",
-    "app": "Приложение",
-    "allApps": "Все приложения",
-    "project": "Проект",
-    "allProjects": "Все проекты",
-    "node": "Узел",
-    "allNodes": "Все узлы",
-    "status": "Статус",
-    "allStatuses": "Все статусы",
-    "clear": "Сбросить фильтры"
+    "label": "Filters",
+    "app": "App",
+    "allApps": "All apps",
+    "project": "Project",
+    "allProjects": "All projects",
+    "node": "Node",
+    "allNodes": "All nodes",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "clear": "Clear filters"
   },
   "status": {
-    "building": "Сборка",
-    "queued": "В очереди",
-    "ready": "Готов",
-    "failed": "Ошибка",
-    "canceled": "Отменён",
-    "held": "Приостановлен",
-    "awaiting_approval": "Ждёт одобрения",
-    "rolled_back": "Откачен",
-    "superseded": "Заменён",
-    "refused": "Отклонён"
+    "building": "Building",
+    "queued": "Queued",
+    "ready": "Ready",
+    "failed": "Failed",
+    "canceled": "Canceled",
+    "held": "Held",
+    "awaiting_approval": "Awaiting approval",
+    "rolled_back": "Rolled back",
+    "superseded": "Superseded",
+    "refused": "Refused"
   },
   "stream": {
-    "connecting": "Подключение",
-    "live": "Вживую",
-    "reconnecting": "Переподключение"
+    "connecting": "Connecting",
+    "live": "Live",
+    "reconnecting": "Reconnecting"
   },
   "legend": {
-    "label": "Легенда",
-    "ready": "Готов",
-    "building": "Выполняется",
-    "failed": "Ошибка",
-    "rolledBack": "Откачен",
-    "canceled": "Отменён",
-    "alert": "Сработало оповещение",
-    "now": "Сейчас"
+    "label": "Legend",
+    "ready": "Ready",
+    "building": "In progress",
+    "failed": "Failed",
+    "rolledBack": "Rolled back",
+    "canceled": "Canceled",
+    "alert": "Alert fired",
+    "now": "Now"
   },
   "chart": {
-    "label": "Деплои по приложениям за выбранный период",
-    "laneLabel": "{{app}}, деплоев: {{count}}",
-    "barLabel": "{{app}}, {{status}}, начат {{when}}, {{duration}}. Открыть детали деплоя.",
-    "axisLabel": "Ось времени",
-    "alertLabel": "Сработало оповещение: {{rule}}, {{when}}",
-    "clusterLabel": "Деплоев рядом в {{app}}: {{count}}. Показать каждый деплой.",
+    "label": "Deploys by app over the selected time range",
+    "laneLabel": "{{app}}, {{count}} deploys",
+    "barLabel": "{{app}}, {{status}}, started {{when}}, {{duration}}. Open deploy details.",
+    "axisLabel": "Time axis",
+    "alertLabel": "Alert fired: {{rule}}, {{when}}",
+    "clusterLabel": "{{count}} deploys close together in {{app}}. Show each deploy.",
     "clusterChip": "+{{count}}",
-    "collapse": "Свернуть сгруппированные деплои",
-    "now": "Сейчас",
-    "latest": "Последний деплой: {{status}}",
-    "unknownProject": "Без проекта"
+    "collapse": "Collapse grouped deploys",
+    "now": "Now",
+    "latest": "Latest deploy: {{status}}",
+    "unknownProject": "No project"
   },
   "card": {
-    "title": "Детали деплоя",
-    "commit": "Коммит",
-    "noCommit": "Нет коммита",
-    "actor": "Инициатор",
-    "unknownActor": "Неизвестно",
-    "duration": "Длительность",
-    "running": "Выполняется",
-    "strategy": "Стратегия",
-    "noStrategy": "Не записана",
-    "trigger": "Триггер",
-    "environment": "Окружение",
-    "rollbackOf": "Откат к {{id}}",
-    "open": "Открыть деплой"
+    "title": "Deploy details",
+    "commit": "Commit",
+    "noCommit": "No commit",
+    "actor": "Actor",
+    "unknownActor": "Unknown",
+    "duration": "Duration",
+    "running": "Running",
+    "strategy": "Strategy",
+    "noStrategy": "Not recorded",
+    "trigger": "Trigger",
+    "environment": "Environment",
+    "rollbackOf": "Rolls back to {{id}}",
+    "open": "Open deploy"
   },
   "empty": {
-    "title": "В этом периоде нет деплоев",
-    "body": "За последние {{range}} с этими фильтрами ничего не развёрнуто. Выберите более длинный период или сбросьте фильтры.",
-    "action": "Показать 7 дней",
-    "sampleLabel": "Пример таймлайна"
+    "title": "No deploys in this range",
+    "body": "Nothing deployed in the last {{range}} with these filters. Try a longer range or clear the filters.",
+    "action": "Show 7 days",
+    "sampleLabel": "Sample timeline"
   },
   "error": {
-    "title": "Не удалось загрузить таймлайн деплоев",
-    "retry": "Повторить"
+    "title": "Could not load the deploy timeline",
+    "retry": "Try again"
   },
-  "loading": "Загрузка деплоев",
+  "loading": "Loading deploys",
   "more": {
-    "label": "Загрузить более ранние деплои",
-    "loading": "Загрузка",
-    "failed": "Не удалось загрузить ещё деплои. Повторите попытку."
+    "label": "Load earlier deploys",
+    "loading": "Loading",
+    "failed": "Could not load more deploys. Try again."
   },
-  "count": "Деплоев: {{deploys}}, приложений: {{apps}}",
+  "count": "{{deploys}} deploys across {{apps}} apps",
   "banner": {
-    "description": "Таймлайн всех деплоев по приложениям с отметками ошибок и откатов. Разверните приложение, и его линия появится здесь."
-  },
-  "appHistory": {
-    "title": "История",
-    "managedBy": "Управляется стеком {{stack}}",
-    "kind": {
-      "deploy": "Деплой",
-      "rollback": "Откат",
-      "restart": "Перезапуск"
-    },
-    "status": {
-      "running": "Выполняется",
-      "succeeded": "Успешно",
-      "failed": "Ошибка",
-      "held": "Приостановлен",
-      "awaiting_approval": "Ждёт одобрения",
-      "superseded": "Заменён",
-      "queued": "В очереди",
-      "canceled": "Отменён",
-      "pending": "Ожидает",
-      "refused": "Отклонён"
-    }
+    "description": "A timeline of every deploy per app, with failures and rollbacks marked. Deploy an app and its lane appears here."
   },
   "revertConfig": {
-    "action": "Вернуть конфигурацию к этой точке",
-    "title": "Вернуть конфигурацию к ревизии {{revision}}",
-    "disclaimer": "Меняются только настройки приложения: переменные окружения, масштаб, ресурсы, домены и проверки здоровья. Данные баз и тома не затрагиваются, значения секретов не восстанавливаются. Изменения переменных применяются при следующем перезапуске или деплое.",
-    "confirm": "Вернуть",
-    "pending": "Возврат",
-    "none": "Ничего не отличается от текущей конфигурации."
+    "action": "Revert config to here",
+    "title": "Revert config to revision {{revision}}",
+    "disclaimer": "Only app settings change: env, scale, resources, domains and health. Database data and volumes are not touched, and secret values are not restored. Env changes apply on the next restart or deploy.",
+    "confirm": "Revert",
+    "pending": "Reverting",
+    "none": "Nothing differs from the current config."
+  },
+  "appHistory": {
+    "title": "History",
+    "managedBy": "Managed by stack {{stack}}",
+    "kind": {
+      "deploy": "Deploy",
+      "rollback": "Rollback",
+      "restart": "Restart"
+    },
+    "status": {
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "held": "Held",
+      "awaiting_approval": "Awaiting approval",
+      "superseded": "Superseded",
+      "queued": "Queued",
+      "canceled": "Canceled",
+      "pending": "Pending",
+      "refused": "Refused"
+    }
   }
 }
