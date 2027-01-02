@@ -1,53 +1,53 @@
 {
   "banner": {
-    "title": "Test-Deployment",
-    "body": "Zum Ausprobieren der Vorlage deployt. Behalten Sie sie als dauerhafte App oder stoppen und löschen Sie sie, wenn Sie fertig sind. Bis dahin läuft sie wie jede andere App weiter.",
-    "keep": "Diese App behalten",
-    "delete": "Stoppen und löschen"
+    "title": "Trial deployment",
+    "body": "Deployed to try the template. Keep it as a permanent app, or stop and delete it once you're done. Until then it keeps running like any other app.",
+    "keep": "Keep this app",
+    "delete": "Stop & delete"
   },
   "dialog": {
-    "title": "{{name}} als dauerhafte App behalten",
-    "description": "Sie wird nicht mehr als Wegwerf-Test markiert und erscheint wie jede andere App, mit allen Diensten derselben App. Nichts wird neu gestartet und nichts wird gelöscht.",
-    "checklistTitle": "Was eine dauerhafte App haben sollte",
-    "checklistHint": "Richten Sie dies jetzt oder später ein; jeder Punkt öffnet die passende Seite.",
-    "cancel": "Abbrechen",
-    "confirm": "App behalten",
-    "keeping": "Wird behalten...",
-    "loading": "Wird geprüft...",
-    "done": "Erledigt",
-    "todo": "Nicht eingerichtet",
+    "title": "Keep {{name}} as a permanent app",
+    "description": "It stops being flagged as a throwaway trial and shows like every other app, with every service of the same app. Nothing restarts and nothing is deleted.",
+    "checklistTitle": "What a permanent app should have",
+    "checklistHint": "Set these up now or later; each opens the screen that does it.",
+    "cancel": "Cancel",
+    "confirm": "Keep app",
+    "keeping": "Keeping...",
+    "loading": "Checking...",
+    "done": "Done",
+    "todo": "Not set up",
     "items": {
       "domain": {
-        "label": "Eine eigene Domain",
-        "done": "Bedient {{domain}}",
-        "todo": "Bisher nur die generierte Adresse",
-        "action": "Domain hinzufügen"
+        "label": "A custom domain",
+        "done": "Serves {{domain}}",
+        "todo": "Only the generated address so far",
+        "action": "Add a domain"
       },
       "backup": {
-        "label": "Ein Backup-Zeitplan für ihre Volumes",
-        "done": "{{count}} von {{total}} Volumes geplant",
-        "todo": "Kein Volume hat einen Backup-Zeitplan",
-        "none": "Keine Volumes zu sichern",
-        "action": "Backups planen"
+        "label": "A backup schedule for its volumes",
+        "done": "{{count}} of {{total}} volumes scheduled",
+        "todo": "No volume has a backup schedule",
+        "none": "No volumes to back up",
+        "action": "Schedule backups"
       },
       "alert": {
-        "label": "Eine Alarmregel",
-        "done": "{{count}} Alarmregeln",
-        "todo": "Nichts benachrichtigt Sie, wenn sie ausfällt",
-        "action": "Alarmregel hinzufügen"
+        "label": "An alert rule",
+        "done": "{{count}} alert rules",
+        "todo": "Nothing notifies you when it breaks",
+        "action": "Add an alert rule"
       },
       "placement": {
-        "label": "Ein Projekt und eine Umgebung",
+        "label": "A project and environment",
         "done": "{{project}} / {{environment}}",
-        "projectOnly": "Projekt {{project}}, keine Umgebung",
-        "todo": "Noch in keinem Projekt",
-        "action": "Ablageort wählen"
+        "projectOnly": "Project {{project}}, no environment",
+        "todo": "Not in a project yet",
+        "action": "Choose where it lives"
       }
     }
   },
   "toast": {
-    "kept": "{{name}} ist jetzt eine dauerhafte App.",
-    "alreadyKept": "{{name}} wurde bereits behalten.",
-    "failed": "Die App konnte nicht behalten werden."
+    "kept": "{{name}} is now a permanent app.",
+    "alreadyKept": "{{name}} was already kept.",
+    "failed": "Could not keep the app."
   }
 }
