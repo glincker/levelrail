@@ -1,49 +1,49 @@
 {
   "page": {
     "title": "Tags",
-    "description": "Rótulos que você anexa a apps para agrupá-los e filtrá-los."
+    "description": "Labels you attach to apps to group and filter them."
   },
   "create": {
-    "label": "Nova tag",
+    "label": "New tag",
     "placeholder": "env:prod",
-    "submit": "Criar tag",
-    "pending": "Criando"
+    "submit": "Create tag",
+    "pending": "Creating"
   },
   "table": {
     "label": "Tags",
-    "name": "Nome",
+    "name": "Name",
     "apps": "Apps",
-    "resources": "Recursos",
-    "created": "Criada em",
-    "actions": "Ações"
+    "resources": "Resources",
+    "created": "Created",
+    "actions": "Actions"
   },
   "row": {
-    "showApps": "Mostrar apps com a tag {{name}}",
-    "hideApps": "Ocultar apps com a tag {{name}}"
+    "showApps": "Show apps tagged {{name}}",
+    "hideApps": "Hide apps tagged {{name}}"
   },
   "rename": {
-    "action": "Renomear {{name}}",
-    "label": "Novo nome para {{name}}",
-    "save": "Salvar",
-    "cancel": "Cancelar"
+    "action": "Rename {{name}}",
+    "label": "New name for {{name}}",
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "delete": {
-    "action": "Excluir {{name}}",
-    "title": "Excluir a tag {{name}}?",
-    "description": "A tag é removida de todos os apps que a usam.",
-    "consequence": "Os apps continuam rodando; só o rótulo desaparece.",
-    "confirm": "Excluir tag",
-    "pending": "Excluindo"
+    "action": "Delete {{name}}",
+    "title": "Delete tag {{name}}?",
+    "description": "The tag is removed from every app that uses it.",
+    "consequence": "Apps keep running; only the label goes away.",
+    "confirm": "Delete tag",
+    "pending": "Deleting"
   },
   "apps": {
-    "loading": "Carregando apps",
-    "empty": "Nenhum app usa esta tag ainda.",
-    "error": "Não foi possível carregar os apps desta tag.",
-    "list": "Apps com a tag {{name}}"
+    "loading": "Loading apps",
+    "empty": "No apps use this tag yet.",
+    "error": "Could not load the apps for this tag.",
+    "list": "Apps tagged {{name}}"
   },
   "empty": {
-    "title": "Nenhuma tag ainda",
-    "description": "Crie uma tag acima, ou adicione uma pela visão geral de um app, para começar a agrupar apps."
+    "title": "No tags yet",
+    "description": "Create a tag above, or add one from an app's overview, to start grouping apps."
   },
-  "error": "Não foi possível carregar as tags."
+  "error": "Could not load tags."
 }
