@@ -1,5 +1,51 @@
 # Changelog
 
+## [2.2.0](https://github.com/glincker/levelrail/compare/kit/v2.1.6...kit/v2.2.0) (2027-01-02)
+
+
+### Features
+
+* add Airflow, Blinko, Dispatcharr, Frigate, InvenTree, Lago, Martin, Rybbit and Swetrix templates ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+* alert coverage, disk map, server usage, fleet health, reliability and cost views ([075027d](https://github.com/glincker/levelrail/commit/075027d72e0ae9d16bd786fcdedf3546c904a16c))
+* API keys in front of apps with rate limits, quotas and rotation (beta) ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+* ask a database in plain language and get read-only SQL (beta) ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+* back up every database and run restore drills for every resource ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+* compose project networks created and shown on the app and in the CLI ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+* database schema export, restore estimate, backup days, reports and slow query trend ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+* deploy log search, image size history and delivery failures view ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+* explain routes, run smoke checks and set default alerts from MCP tools ([075027d](https://github.com/glincker/levelrail/commit/075027d72e0ae9d16bd786fcdedf3546c904a16c))
+* InstaBox temporary sandbox boxes with a provider hub (beta) ([075027d](https://github.com/glincker/levelrail/commit/075027d72e0ae9d16bd786fcdedf3546c904a16c))
+* keep proxy configuration in a git repository, with checks and history ([075027d](https://github.com/glincker/levelrail/commit/075027d72e0ae9d16bd786fcdedf3546c904a16c))
+* Levelrail v2.1.7 ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+* Levelrail v2.2.0: redesigned proxy, proxy as code, unified backups and InstaBox sandboxes ([#2135](https://github.com/glincker/levelrail/issues/2135)) ([075027d](https://github.com/glincker/levelrail/commit/075027d72e0ae9d16bd786fcdedf3546c904a16c))
+* one line reason for failed deploys, deploy safety checks and instant undo readiness ([075027d](https://github.com/glincker/levelrail/commit/075027d72e0ae9d16bd786fcdedf3546c904a16c))
+* pause all monitors, copy a monitor, stream events and export inventory ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+* preview, retry safely and schedule environment promotions from the CLI ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+* quiet apps, bulk preview teardown and preview budgets ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+* redesigned proxy page with route actions, request trace, path rules and guided setup ([075027d](https://github.com/glincker/levelrail/commit/075027d72e0ae9d16bd786fcdedf3546c904a16c))
+* rehearsed releases that require a passed restore first (beta) ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+* set up, check and restore every backup from one page, and import existing backups ([075027d](https://github.com/glincker/levelrail/commit/075027d72e0ae9d16bd786fcdedf3546c904a16c))
+* setup links, clearer errors, names instead of ids and faster polled reads ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+* sleep several apps at once and put idle databases to sleep ([075027d](https://github.com/glincker/levelrail/commit/075027d72e0ae9d16bd786fcdedf3546c904a16c))
+* terminal session recording and replay (beta) ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+* TLS report and check all domains ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+* webhook inbox with deploy hook request history and run again ([075027d](https://github.com/glincker/levelrail/commit/075027d72e0ae9d16bd786fcdedf3546c904a16c))
+
+
+### Bug Fixes
+
+* agent changes to proxy, certificates and standing fixes wait for approval when approvals are on ([075027d](https://github.com/glincker/levelrail/commit/075027d72e0ae9d16bd786fcdedf3546c904a16c))
+* compare fixed width timestamps when trimming by time ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+* compose env names, port variables, label lists, byte sizes and networks deploy as written ([075027d](https://github.com/glincker/levelrail/commit/075027d72e0ae9d16bd786fcdedf3546c904a16c))
+* keep read-only mounts with extra mode options read only ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+* point-in-time restore follows the right history after an interrupted attempt ([075027d](https://github.com/glincker/levelrail/commit/075027d72e0ae9d16bd786fcdedf3546c904a16c))
+* read-only remote MCP access is enforced by the server ([075027d](https://github.com/glincker/levelrail/commit/075027d72e0ae9d16bd786fcdedf3546c904a16c))
+
+
+### Performance
+
+* build gzip on demand from brotli assets to shrink the embedded dashboard ([8ae61fc](https://github.com/glincker/levelrail/commit/8ae61fc55041640f20df6ffa2dff9372513b494f))
+
 ## [2.1.6](https://github.com/glincker/levelrail/compare/kit/v2.0.2...kit/v2.1.6) (2026-12-31)
 
 
