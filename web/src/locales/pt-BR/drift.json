@@ -1,25 +1,25 @@
 {
-  "title": "Ainda não aplicado",
-  "open": "Abrir",
-  "openApp": "Abrir o app {{name}}",
-  "loadFailed": "Não foi possível verificar as diferenças.",
+  "title": "Not live yet",
+  "open": "Open",
+  "openApp": "Open app {{name}}",
+  "loadFailed": "Could not check for drift.",
   "reason": {
-    "env_pending": "As variáveis salvas diferem do contêiner em execução.",
-    "secret_pending": "Um segredo mudou depois que o contêiner iniciou.",
-    "config_pending": "As configurações salvas diferem do contêiner em execução.",
-    "route_missing": "O proxy não tem arquivo de rota para este domínio.",
-    "route_stale": "O arquivo de rota do proxy difere das configurações salvas.",
-    "route_error": "A rota do proxy não pode ser gravada ou lida.",
-    "check_failed": "Não foi possível verificar, então não se sabe se está sincronizado."
+    "env_pending": "Saved variables differ from the running container.",
+    "secret_pending": "A secret changed after the container started.",
+    "config_pending": "Saved settings differ from the running container.",
+    "route_missing": "The proxy has no route file for this domain.",
+    "route_stale": "The proxy route file differs from the saved settings.",
+    "route_error": "The proxy route cannot be written or read.",
+    "check_failed": "This could not be checked, so it is not known to be in sync."
   },
   "apply": {
-    "label": "Aplicar alterações",
-    "title": "Aplicar alterações em {{name}}?",
-    "consequence": "O contêiner do app é recriado."
+    "label": "Apply changes",
+    "title": "Apply changes to {{name}}?",
+    "consequence": "The app's container is recreated."
   },
   "syncRoutes": {
-    "label": "Sincronizar rotas",
-    "title": "Sincronizar as rotas do proxy?",
-    "consequence": "Todos os arquivos de rota gerenciados são reescritos a partir das configurações salvas."
+    "label": "Sync routes",
+    "title": "Sync proxy routes?",
+    "consequence": "All managed proxy route files are rewritten from the saved settings."
   }
 }
