@@ -1,15 +1,15 @@
 {
   "title": "Unraid",
-  "connect": "Conectar Unraid",
-  "url": "URL del servidor (https)",
-  "apiKey": "Clave de API",
-  "fingerprint": "Huella del certificado (opcional)",
-  "fingerprintHint": "Con un certificado autofirmado, pegue la huella del error tras comprobarla en el servidor.",
-  "disconnect": "Desconectar",
-  "disconnectConfirm": "¿Olvidar esta conexión de Unraid y su clave?",
+  "connect": "Connect Unraid",
+  "url": "Server URL (https)",
+  "apiKey": "API key",
+  "fingerprint": "Certificate fingerprint (optional)",
+  "fingerprintHint": "For a self-signed certificate, paste the fingerprint shown in the error after checking it on the server.",
+  "disconnect": "Disconnect",
+  "disconnectConfirm": "Forget this Unraid connection and its key?",
   "array": "Array {{state}}",
-  "parity": "Comprobación de paridad: {{status}}",
-  "healthy": "No se encontraron problemas",
-  "shares": "Recursos",
-  "useShare": "Usar un recurso como recurso de red"
+  "parity": "Parity check: {{status}}",
+  "healthy": "No problems found",
+  "shares": "Shares",
+  "useShare": "Use a share as a network share"
 }
