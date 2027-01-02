@@ -267,8 +267,6 @@
   "revisions": {
     "title": "Earlier versions",
     "version": "Version {{rev}}",
-    "count_one": "{{count}} variable",
-    "count_other": "{{count}} variables",
     "restore": "Restore",
     "restoreVersion": "Restore version {{rev}}",
     "restoring": "Restoring...",
@@ -285,7 +283,9 @@
       "added": "Added",
       "removed": "Removed",
       "changed": "Changed"
-    }
+    },
+    "count_one": "{{count}} variable",
+    "count_other": "{{count}} variables"
   },
   "previewExclude": {
     "label": "Keep out of previews",
