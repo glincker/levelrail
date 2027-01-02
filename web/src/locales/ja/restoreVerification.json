@@ -1,22 +1,22 @@
 {
-  "header": "検証",
-  "none": "未検証",
-  "pass": "検証済み",
-  "fail": "失敗",
+  "header": "Verification",
+  "none": "Not verified",
+  "pass": "Verified",
+  "fail": "Failed",
   "checksum": {
-    "matched": "チェックサム一致",
-    "mismatch": "チェックサム不一致",
-    "unchecked": "チェックサム未確認"
+    "matched": "Checksum matched",
+    "mismatch": "Checksum mismatch",
+    "unchecked": "Checksum not checked"
   },
-  "probe": "{{tables}} テーブル、約 {{rows}} 行",
-  "noProbe": "プローブなし",
+  "probe": "{{tables}} tables, ~{{rows}} rows",
+  "noProbe": "No probe",
   "duration": "{{ms}} ms",
   "load": {
-    "restores": "復元履歴を読み込めませんでした: {{error}}",
-    "clones": "新しいデータベースへの復元を読み込めませんでした: {{error}}",
-    "pitr": "ポイントインタイム復元を読み込めませんでした: {{error}}",
-    "baseBackups": "ベースバックアップを読み込めませんでした: {{error}}",
-    "status": "ポイントインタイム復元が有効かどうかを確認できませんでした: {{error}}",
-    "retry": "再試行"
+    "restores": "Could not load restore history: {{error}}",
+    "clones": "Could not load restores into new databases: {{error}}",
+    "pitr": "Could not load point-in-time restores: {{error}}",
+    "baseBackups": "Could not load base backups: {{error}}",
+    "status": "Could not check whether point-in-time restore is on: {{error}}",
+    "retry": "Try again"
   }
 }
