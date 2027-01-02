@@ -1,0 +1,1995 @@
+{
+  "dnsDisconnect": {
+    "title": "Disconnect {{provider}}?",
+    "body": "DNS records stop updating, and certificates that use DNS-01 through {{provider}} can no longer be issued or renewed. The saved credentials are removed.",
+    "confirm": "Disconnect"
+  },
+  "dnsElsewhere": "DNS for {{zone}} is at {{provider}}, in an account not connected here.",
+  "readOnlyNotice": "You have read-only access. Ask an admin for deploy access to change these settings.",
+  "authGate": {
+    "badgeOn": "Auth gate on",
+    "badgeOff": "No auth gate",
+    "setUp": "Add an auth gate",
+    "manage": "Manage",
+    "hide": "Hide",
+    "description": "Every request is checked by your auth service first. A 2xx answer lets it through; anything else (like a redirect to your login page) goes back to the visitor unchanged. Copies of the headers below sent by the visitor are always removed, so they cannot be spoofed.",
+    "enabled": "Gate enabled",
+    "urlLabel": "Auth service URL",
+    "urlHelp": "http or https, no username or password. Internal addresses are fine.",
+    "checkPathLabel": "Check path",
+    "copyHeadersLabel": "Headers to pass to the app",
+    "copyHeadersHelp": "Comma separated, up to 16. Copied from the auth response only when it answers 2xx.",
+    "timeoutLabel": "Timeout in seconds",
+    "timeoutHelp": "Leave blank to use the server default ({{seconds}}s). If the auth service is down or too slow, visitors get an error, never the app.",
+    "save": "Save",
+    "saving": "Saving...",
+    "remove": "Remove auth gate",
+    "removing": "Removing...",
+    "errors": {
+      "urlRequired": "Enter the URL of your auth service.",
+      "timeout": "The timeout must be a whole number of seconds."
+    },
+    "providerLabel": "Who checks visitors",
+    "providerExternal": "My auth service",
+    "providerBuiltin": "{{name}} sign-in",
+    "builtinHelp": "Visitors sign in with their {{name}} account (including passkeys and two-factor) and only the people below get through. The app receives X-User, X-Email and X-Name.",
+    "builtinUnavailable": "Set the platform primary domain first: visitors are sent to the dashboard to sign in.",
+    "allowLabel": "Allowed people",
+    "allowHelp": "Users by email, teams by name, or roles by name.",
+    "allowEmpty": "Nobody can get in until you add at least one user, team or role.",
+    "allowKindLabel": "Rule type",
+    "allowKind": {
+      "user": "User",
+      "team": "Team",
+      "role": "Role"
+    },
+    "allowPlaceholder": {
+      "user": "person@example.com",
+      "team": "Team name",
+      "role": "Role name"
+    },
+    "allowAdd": "Add",
+    "allowRemove": "Remove {{label}}",
+    "revokeSessions": "Sign out all visitors",
+    "revoking": "Signing out...",
+    "revoked": "Signed out {{count}} visitors.",
+    "extraHeadersLabel": "Extra headers to pass to the app",
+    "accessLog": {
+      "title": "Access log",
+      "show": "Show access log",
+      "hide": "Hide access log",
+      "rangeLabel": "Time range",
+      "range": {
+        "1h": "Last hour",
+        "24h": "Last 24 hours",
+        "7d": "Last 7 days"
+      },
+      "empty": "No sign-in activity in this time range.",
+      "loadError": "Could not load the access log.",
+      "anonymous": "Not signed in",
+      "columns": {
+        "time": "Time",
+        "user": "User",
+        "decision": "Decision",
+        "reason": "Reason",
+        "ip": "IP",
+        "count": "Requests"
+      },
+      "decision": {
+        "allowed": "Allowed",
+        "denied": "Denied",
+        "login_redirect": "Sent to sign in",
+        "token_issued": "Sign-in link issued",
+        "token_exchange": "Signed in",
+        "session_revoked": "Session ended"
+      }
+    },
+    "removeTitle": "Remove the sign-in gate from {{domain}}?",
+    "removeBody": "{{domain}} becomes public: visitors no longer have to sign in through this gate.",
+    "removeConfirm": "Make public",
+    "liveSessions_one": "{{count}} visitor signed in",
+    "liveSessions_few": "{{count}} visitors signed in",
+    "liveSessions_other": "{{count}} visitors signed in"
+  },
+  "wizard": {
+    "open": "Guided setup",
+    "close": "Close guide",
+    "title": "Add a domain, step by step",
+    "description": "Point a domain at this app and get a trusted certificate. Each step checks the real state, and nothing is saved until the last one.",
+    "step": {
+      "domain": "Domain",
+      "dns": "DNS record",
+      "port": "Container port",
+      "certificate": "Certificate"
+    },
+    "domain": {
+      "label": "Domain",
+      "placeholder": "app.example.com",
+      "invalid": "Enter a valid domain, for example app.example.com.",
+      "environmentLabel": "Environment",
+      "environmentDefault": "Default (all environments without their own set)",
+      "wwwPreset": "Also route {{www}} and redirect it to {{apex}}",
+      "apexPreset": "Also route {{apex}} and redirect it to {{www}}"
+    },
+    "dns": {
+      "propagation": "DNS changes usually show up within minutes, but can take a few hours depending on the record's TTL. This page re-checks on its own, so you can leave it open.",
+      "needDomain": "Enter a domain above to see the exact record to add."
+    }
+  },
+  "port": {
+    "description": "The ingress forwards requests to port {{port}} inside the container.",
+    "listening": "Verified: the container is listening on port {{port}}.",
+    "otherPort": "The container is listening on {{ports}}, not on port {{port}}. Requests would fail until the port matches.",
+    "useListening": "Use port {{port}}",
+    "notListening": "Nothing is listening on port {{port}} inside the running container yet. Check the app starts and binds to 0.0.0.0, not 127.0.0.1.",
+    "unknown": "Not verified: the app is not running yet, or exec access is off for it. The configured port is port {{port}}.",
+    "execDisabled": "Turn on exec access for this app to let the dashboard verify its listening port.",
+    "notRunning": "The app is not running, so its port cannot be verified yet.",
+    "recheck": "Check again",
+    "saved": "Port updated."
+  },
+  "certificate": {
+    "http01": "HTTP-01: the certificate is requested automatically once the domain resolves here. Ports 80 and 443 must reach this server from the internet.",
+    "dns01Private": "HTTP-01 cannot work: this server's address ({{host}}) is private, so no certificate authority can reach port 80. Use DNS-01 with a wildcard domain such as *.example.com.",
+    "dns01Wildcard": "Wildcard domains are validated with DNS-01, which needs a DNS provider connected.",
+    "upstreamProxy": "The reverse proxy in front of this server obtains and renews the certificate. Point the domain at this server; the proxy must route it here.",
+    "providerActive": "DNS-01 provider: {{provider}}. Certificates for wildcard domains are issued through it.",
+    "providerNone": "No DNS-01 provider is connected yet.",
+    "setupStep": "Next step: connect Cloudflare, Route53 or Google Cloud DNS on the Domains page, then add a wildcard domain for your zone.",
+    "openDomains": "Open Domains settings",
+    "connectivity": "Reachability from this server",
+    "portOpen": "Port {{port}} answers",
+    "portClosed": "Port {{port}} does not answer",
+    "connectivityNote": "This tests the address from the control plane. It cannot prove the port is open to the whole internet, but a port closed here is almost always closed there too.",
+    "stagingNote": "Staging certificates are platform-wide, not per app. To test without rate limits, turn on Let's Encrypt staging in the Domains settings first."
+  },
+  "save": {
+    "submit": "Add domain",
+    "submitting": "Adding...",
+    "done": "{{domain}} added.",
+    "redirectDone": "{{from}} now redirects to {{to}}.",
+    "failed": "Could not add the domain."
+  },
+  "googleCloudDns": {
+    "title": "Google Cloud DNS",
+    "description": "Manage records and issue wildcard certificates (DNS-01) through Cloud DNS. Paste a service account JSON key with the DNS Administrator role. If Cloudflare or Route53 is also enabled, they take precedence. Only tested against a local fake of the API.",
+    "enabledHint": "Use Cloud DNS for DNS records and wildcard certificates.",
+    "enabledLabel": "Google Cloud DNS enabled",
+    "project": "Project",
+    "clientEmail": "Service account",
+    "keyLabel": "Service account JSON key",
+    "keyPlaceholder": "Paste the contents of the JSON key file",
+    "keyPlaceholderSaved": "Paste a new key to replace the saved one",
+    "keySaved": "A key is saved. Leave this empty to keep it.",
+    "keyNone": "No key saved yet.",
+    "keyRequired": "A service account JSON key is required to enable Google Cloud DNS.",
+    "save": "Save",
+    "saving": "Saving...",
+    "test": "Test",
+    "testing": "Testing...",
+    "testOk": "Connected. Found {{count}} managed zone(s): {{zones}}",
+    "testFailed": "Could not list zones: {{error}}",
+    "disconnect": "Disconnect",
+    "saved": "Google Cloud DNS settings saved.",
+    "disconnected": "Google Cloud DNS disconnected."
+  },
+  "provider": {
+    "label": "DNS-01 provider",
+    "cloudflare": "Cloudflare",
+    "route53": "Route53",
+    "googleclouddns": "Google Cloud DNS",
+    "none": "None",
+    "noneHint": "Wildcard domains and private-address servers need one."
+  },
+  "acme": {
+    "title": "Certificate request failed",
+    "renewalTitle": "Certificate renewal failed",
+    "caError": "The certificate authority said",
+    "action": {
+      "open_port_80": "Next step: open ports 80 and 443 to the internet. Check your firewall, router port forward and cloud security group, then wait for the next attempt.",
+      "fix_dns": "Next step: point the domain's A or AAAA record at this server, and wait for DNS to propagate.",
+      "wait_rate_limit": "Next step: wait before retrying. The certificate authority is rate limiting this hostname, and each failed attempt counts against the limit.",
+      "fix_caa": "Next step: remove or edit the CAA record so it allows the certificate authority.",
+      "other_proxy": "Another service on this server answers port 80, most likely a reverse proxy such as Traefik or nginx. Either let that proxy issue the certificate and route this domain to Levelrail (see Run behind an existing proxy), or give Levelrail ports 80 and 443.",
+      "check_logs": "Next step: read the ingress logs for the full certificate authority response."
+    }
+  },
+  "environmentTabs": {
+    "label": "Environment",
+    "default": "Default",
+    "defaultHint": "Used by any environment that has no domain set of its own.",
+    "routingNow": "Routing now",
+    "active": "Active",
+    "activeHint": "This app is tagged with this environment, so this set is what the ingress routes.",
+    "inactiveHint": "Not routed right now. It starts routing when this app is moved into this environment.",
+    "empty": "No domains for this environment. The default set is used there.",
+    "addLabel": "Add a domain to this environment",
+    "add": "Add",
+    "remove": "Remove {{domain}}",
+    "saved": "Environment domains saved.",
+    "failed": "Could not save the environment domains.",
+    "loadFailed": "Could not load the environment domain sets."
+  },
+  "clone": {
+    "copyDomains": "Copy domains under new hostnames",
+    "copyDomainsHint": "A hostname can belong to only one app, so every copied hostname is rewritten.",
+    "mode": {
+      "prefix": "Add a prefix",
+      "replace": "Swap a parent domain"
+    },
+    "prefix": "Prefix",
+    "prefixPlaceholder": "uat.",
+    "find": "Replace this domain",
+    "findPlaceholder": "example.com",
+    "replace": "With",
+    "replacePlaceholder": "uat.example.com"
+  },
+  "connectivityCard": {
+    "title": "Reachability",
+    "description": "Whether ports 80 and 443 answer on this server's address, and which DNS-01 provider is connected.",
+    "check": "Check now",
+    "noHost": "No public address is known. Set APP_PUBLIC_HOST on the control plane.",
+    "private": "This server is on a private address. HTTP-01 cannot work here, use DNS-01 with a wildcard domain.",
+    "closed": "Port 80 or 443 does not answer. Open them in your firewall or forward them from your router.",
+    "ok": "Ports 80 and 443 answer from this server."
+  },
+  "searchVisibility": {
+    "hiddenBadge": "Hidden from search engines",
+    "visibleBadge": "Open to search engines",
+    "hide": "Hide from search engines",
+    "show": "Allow indexing",
+    "hiddenHelp": "{{domain}} sends a noindex header on every response and serves a disallow-all robots.txt. This is a request well-behaved crawlers honour, not access control: use basic auth to keep people out.",
+    "visibleHelp": "Search engines can index this domain. Hide it to keep consoles, staging and internal tools out of results."
+  },
+  "reverseProxy": {
+    "title": "Put the dashboard behind your existing proxy",
+    "description": "Something else already owns ports 80 and 443 on this server. Enter the domain you want for the dashboard and copy the exact configuration for that proxy.",
+    "holder": "Port {{port}} is published by {{container}} ({{image}}).",
+    "none": "Nothing else publishes port 80 or 443 on this server, so Levelrail's own ingress can serve the dashboard directly.",
+    "domain": "Dashboard domain",
+    "domainPlaceholder": "console.example.com",
+    "proxy": "Proxy",
+    "build": "Show configuration",
+    "verify": "Check it works",
+    "steps": "Steps",
+    "copy": "Copy",
+    "copied": "Copied",
+    "reachable": "Reachable: this domain serves the dashboard.",
+    "notReachable": "Not reachable yet.",
+    "error": "Could not build the configuration"
+  },
+  "hero": {
+    "reach": {
+      "ip": "Reached by server IP {{value}}",
+      "domain": "Reached at {{value}}",
+      "tunnel": "Reached through a Cloudflare tunnel"
+    },
+    "statsLabel": "Domain summary",
+    "statDomains": "Domains",
+    "statAttention": "Need attention",
+    "statExpiring": "Expiring soon",
+    "httpsOn": "On",
+    "httpsOff": "Off"
+  },
+  "next": {
+    "attentionBody": "A certificate, redirect or routing problem was found.",
+    "show": "Show them",
+    "httpsTitle": "Turn on HTTPS",
+    "dashboardTitle": "Give the dashboard its own domain",
+    "attentionTitle_one": "{{count}} domain needs attention",
+    "attentionTitle_few": "{{count}} domains need attention",
+    "attentionTitle_other": "{{count}} domains need attention"
+  },
+  "page": {
+    "title": "Domains",
+    "description": "Every domain routed to your apps.",
+    "helpLabel": "Domains and ingress guide",
+    "railLabel": "Server access",
+    "add": "Add domain",
+    "search": "Filter domains",
+    "tableLabel": "Domains",
+    "noMatch": "No domain matches \"{{query}}\"",
+    "noMatchBody": "Check the spelling or clear the filter.",
+    "clearSearch": "Clear filter",
+    "col": {
+      "health": "Health",
+      "domain": "Domain",
+      "app": "App",
+      "dns": "DNS",
+      "certificate": "Certificate",
+      "environment": "Environment",
+      "expires": "Expires",
+      "visibility": "Search",
+      "visibilityHint": "Let search engines index this domain"
+    },
+    "empty": {
+      "noAppsTitle": "No apps to route yet",
+      "noAppsBody": "A domain routes traffic to an app. Deploy an app first.",
+      "noAppsAction": "Deploy an app",
+      "title": "No domains yet",
+      "body": "Add one or more domains and point them at an app.",
+      "action": "Add domain"
+    },
+    "error": {
+      "title": "Could not load domains",
+      "retry": "Try again"
+    },
+    "dns": {
+      "connected": "Connected",
+      "not_resolving": "Not resolving",
+      "resolves_elsewhere": "Points elsewhere",
+      "unconfigured": "Unknown",
+      "checking": "Checking",
+      "notResolvingHint": "No DNS record found yet.",
+      "elsewhereHint": "Resolves somewhere else: {{hosts}}.",
+      "elsewhereHintNoHosts": "Resolves somewhere else.",
+      "privateHint": "This server is on a private address, so only DNS-01 can issue a certificate.",
+      "propagating": "Propagating",
+      "elsewhereShort": "Points to {{host}}",
+      "fix": "Fix DNS",
+      "fixLabel": "Show the DNS record to set for {{domain}}"
+    },
+    "cert": {
+      "none": "No certificate yet",
+      "internal": "Internal",
+      "failed": "Request failed",
+      "renewsAuto": "Renews automatically",
+      "renewsProxy": "Renews automatically via your proxy",
+      "renewsManual": "Uploaded certificate: renew it before it expires",
+      "expiresToday": "Expires today",
+      "fallback": "Untrusted certificate",
+      "fallbackHint": "Browsers will warn: a public certificate could not be issued and a temporary local one is in use. Renew the certificate once DNS points here.",
+      "expiryLine": "{{date}}, {{days}}",
+      "renew": "Renew",
+      "renewLabel": "Renew certificate for {{domain}}",
+      "renewTitle": "Renew the certificate for {{domain}}?",
+      "renewConsequence": "The stored certificate is removed and a new one requested. HTTPS can fail briefly until it is issued.",
+      "renewRequested": "Renewal requested for {{domain}}",
+      "daysLeft_one": "{{count}} day left",
+      "daysLeft_few": "{{count}} days left",
+      "daysLeft_other": "{{count}} days left",
+      "expiredAgo_one": "Expired {{count}} day ago",
+      "expiredAgo_few": "Expired {{count}} days ago",
+      "expiredAgo_other": "Expired {{count}} days ago"
+    },
+    "visibility": {
+      "toggle": "Allow search engines to index {{domain}}",
+      "visible": "Visible",
+      "hidden": "Hidden",
+      "failed": "Could not change search visibility for {{domain}}."
+    },
+    "row": {
+      "actions": "Actions for {{domain}}",
+      "manage": "Manage on the app",
+      "open": "Open {{domain}} in a new tab",
+      "dnsRecord": "Show DNS record",
+      "diagnose": "Diagnose",
+      "copy": "Copy domain",
+      "copied": "Domain copied",
+      "recheck": "Re-check DNS",
+      "automatic": "Automatic",
+      "wildcard": "Wildcard",
+      "wildcardHint": "Matches every single label under this domain. Exact domains on other apps still win.",
+      "details": "Domain settings",
+      "setPrimary": "Set as primary",
+      "move": "Move to another app",
+      "park": "Disconnect (park)",
+      "delete": "Delete domain",
+      "primary": "Primary",
+      "rename": "Rename"
+    },
+    "flag": {
+      "waf": "WAF enabled",
+      "redirect": "Redirect configured",
+      "maintenance": "Maintenance mode on",
+      "basicAuth": "Basic auth configured"
+    },
+    "dnsDialog": {
+      "title": "DNS record for {{domain}}",
+      "close": "Close"
+    },
+    "platform": {
+      "title": "Platform settings",
+      "summary": "Ingress, HTTPS, dashboard address and DNS providers.",
+      "httpsOff": "HTTPS not enabled",
+      "toggle": "Show platform settings"
+    },
+    "addDialog": {
+      "title": "Add domains",
+      "description": "Pick an app and list the domains that should route to it.",
+      "app": "App",
+      "appPlaceholder": "Choose an app",
+      "domains": "Domains",
+      "domainsPlaceholder": "app.example.com\nwww.example.com",
+      "domainsHint": "One per line, or separated by commas.",
+      "errors": {
+        "invalid": "Not a valid hostname",
+        "duplicate": "Duplicate",
+        "claimedHere": "Already added to this app",
+        "claimedOther": "Already routed to {{app}}",
+        "empty": "Enter at least one domain",
+        "appRequired": "Choose an app"
+      },
+      "submitting": "Adding...",
+      "noApps": "No apps yet. Deploy an app, then add domains to it.",
+      "resultsTitle": "Going live",
+      "resultsBody": "Each domain below shows its progress. Records are created for you when a DNS provider is connected.",
+      "added": "Added",
+      "failed": "Not added",
+      "verify": "Verify all",
+      "verifying": "Checking...",
+      "retryFailed": "Retry failed",
+      "showRecord": "Show record",
+      "hideRecord": "Hide record",
+      "done": "Done",
+      "summary": "{{ok}} added, {{failed}} not added.",
+      "ready_one": "{{count}} domain ready to add",
+      "ready_few": "{{count}} domains ready to add",
+      "ready_other": "{{count}} domains ready to add",
+      "submit_one": "Add {{count}} domain",
+      "submit_few": "Add {{count}} domains",
+      "submit_other": "Add {{count}} domains"
+    },
+    "fix": {
+      "useAcme": "Use automatic certificate",
+      "acmeDone": "{{domain}} now uses an automatic certificate.",
+      "uploadAgain": "Upload again",
+      "setPassword": "Set password",
+      "connectDns": "Connect DNS provider",
+      "checkTarget": "Check target",
+      "checkApp": "Open app"
+    },
+    "issue": {
+      "custom_cert_unresolved": "Uploaded certificate not in use, automatic issuance instead. Upload it again.",
+      "basic_auth_unresolved": "Not routed: the basic auth password could not be read. Set it again.",
+      "dns01_unavailable": "Wildcard certificate needs a DNS provider. Enable one under DNS settings.",
+      "target_unavailable": "Not routed: its target is unavailable."
+    },
+    "filter": {
+      "expiring": "Expiring",
+      "label": "Filter by status",
+      "all": "All",
+      "attention": "Needs attention",
+      "notResolving": "Not resolving",
+      "noCert": "No certificate"
+    },
+    "sort": {
+      "label": "Sort",
+      "attention": "Needs attention first",
+      "name": "Name",
+      "app": "App",
+      "expiry": "Expiry soonest"
+    },
+    "reach": {
+      "open": "Open",
+      "stopped": {
+        "text": "App is stopped",
+        "action": "Start it"
+      },
+      "not_resolving": {
+        "text": "DNS does not point here",
+        "action": "Fix DNS"
+      },
+      "not_routed": {
+        "text": "Proxy has no route yet",
+        "action": "Check the route"
+      },
+      "held_back": {
+        "text": "Held back by a safety rule",
+        "action": "See why"
+      }
+    },
+    "count_one": "{{count}} domain",
+    "count_few": "{{count}} domains",
+    "count_other": "{{count}} domains"
+  },
+  "ingressUpstream": {
+    "bannerTitle": "HTTPS is handled by your proxy",
+    "bannerBody": "This instance does not request certificates. Point your domains at the proxy host, and the proxy terminates TLS and forwards to this ingress.",
+    "trustedProxiesMissing": "No trusted proxy ranges are set (APP_INGRESS_TRUSTED_PROXIES), so forwarded protocol and host headers are ignored.",
+    "switchLabel": "TLS is terminated by a proxy in front",
+    "switchHelp": "Turn this on when Traefik, nginx or Caddy owns ports 80 and 443. This instance then never runs ACME and builds links with the public port.",
+    "acmeSkipped": "Certificate issuance is stored but skipped while a proxy handles HTTPS.",
+    "portLabel": "Public HTTPS port",
+    "portHelp": "If a proxy such as Traefik or nginx forwards to this ingress, enter the port clients use (usually 443) so links work. Set 443 when a router or NAS forwards 443 to a custom ingress port. Empty keeps the ingress listen port in redirects.",
+    "portInvalid": "Enter a port between 0 and 65535, or leave it blank.",
+    "switchHint": "On when Traefik, nginx or Caddy owns ports 80 and 443.",
+    "portHint": "Behind a proxy, enter the port clients use (usually 443)."
+  },
+  "acmeBlocked": {
+    "title": "Real certificates cannot be issued from here",
+    "body": "Certificate authorities check ports 80 and 443, and this ingress listens on {{http}} and {{https}}. If a proxy such as Traefik or nginx owns those ports, let it handle HTTPS for this domain and turn real certificates off here. Otherwise give Levelrail ports 80 and 443, or use a DNS-01 provider.",
+    "turnOff": "Let my proxy handle HTTPS",
+    "turningOff": "Turning off..."
+  },
+  "dnsCheck": {
+    "staleIpv6": {
+      "remove": "Remove the AAAA record",
+      "removeTitle": "Remove the leftover AAAA record?",
+      "removeDescription": "This deletes it from the {{provider}} zone of {{domain}}. IPv4 keeps working.",
+      "text": "IPv4 is right, but this AAAA record sends IPv6 visitors somewhere else. Delete it at your DNS provider.",
+      "type": "Type",
+      "value": "Value",
+      "recheck": "Check again"
+    },
+    "checking": "Checking...",
+    "checkedAt": "Checked at {{time}}",
+    "noAnswer": "no answer",
+    "copyField": "Copy {{label}}",
+    "fieldCopied": "{{label}} copied",
+    "propagatingHelp": "Public DNS already points this domain at this server. Some resolvers are still catching up; the list above shows which ones and when to try again.",
+    "notFoundHelp": "No resolver has this record yet. Check the record at your DNS provider (type, name, value), then give it a few minutes.",
+    "ttl": "(ttl {{seconds}}s)",
+    "groups": {
+      "authoritative": "Authoritative name servers (source of truth)",
+      "public": "Public resolvers",
+      "local": "This server's resolver"
+    },
+    "verdict": {
+      "dns_ready": "DNS is ready",
+      "public_ready": "Public DNS is ready",
+      "not_found": "Record not found",
+      "points_elsewhere": "Points elsewhere",
+      "unknown": "Not checked"
+    },
+    "retryAt": "This server's resolver is ready to retry at {{time}}.",
+    "countdown": "({{left}} left)",
+    "flushIntro": "To clear this server's DNS cache now, run this on the host:",
+    "copyFlush": "Copy the flush command",
+    "hints": {
+      "local_stale": "DNS is correct at the authoritative servers. This server's own resolver still holds the old answer; nothing else is blocked.",
+      "local_stale_long": "This server's own resolver holds the old answer longer than expected. DNS is correct, so visitors and certificates are not affected; flush the cache or restart the resolver.",
+      "was_cloudflare_proxy": "This domain was proxied by Cloudflare; your DNS now points straight at the server, so visitors reach the server directly (the origin IP is no longer hidden).",
+      "waiting": "The record has not appeared on the authoritative servers yet. New records usually show within a few minutes.",
+      "check_zone": "Check the record is in the right DNS zone and spelled exactly.",
+      "check_aaaa": "Check there is no AAAA record pointing somewhere else.",
+      "check_cname": "Check the apex is not a CNAME that your provider flattens to a different address.",
+      "check_nameservers": "Check another DNS provider is not authoritative: the name servers at your registrar must be the ones holding this record."
+    },
+    "certPending": "Waiting for certificate",
+    "recheck": "Recheck DNS",
+    "pill": {
+      "connected": "Connected",
+      "propagating": "Propagating",
+      "notResolving": "Not resolving yet",
+      "elsewhere": "Points elsewhere",
+      "unconfigured": "Unable to check"
+    },
+    "addOne": "Add this record at your registrar:",
+    "addMany": "Add one of these records at your registrar:",
+    "resolvesElsewhere": "it currently resolves somewhere else, double check the record you added.",
+    "inferredConnected": "This is a best guess based on how you reached this dashboard, not a confirmed address. Set <code>APP_PUBLIC_HOST</code> on the control plane to check against a confirmed one instead.",
+    "inferredOther": "This is only a best guess based on how you reached this dashboard, not a confirmed address. Set <code>APP_PUBLIC_HOST</code> on the control plane to check against a confirmed one instead."
+  },
+  "goLive": {
+    "loading": "Checking progress...",
+    "steps": {
+      "dns": "DNS record",
+      "counterpart": "www and apex pair",
+      "redirect": "Canonical redirect",
+      "proxy_route": "Proxy route",
+      "force_https": "Force HTTPS",
+      "propagation": "DNS propagation",
+      "certificate": "Certificate",
+      "http": "Site responds"
+    },
+    "state": {
+      "done": "done",
+      "pending": "will happen",
+      "skipped": "skipped",
+      "failed": "failed",
+      "manual": "manual step",
+      "conflict": "conflict"
+    },
+    "text": {
+      "dnsDone": "DNS record created at {{provider}}",
+      "propagatingSeen": "Waiting for DNS to propagate ({{resolver}} sees it)",
+      "propagatingWaiting": "Waiting for the record to show up in DNS",
+      "certDone": "Certificate issued by {{issuer}}, valid until {{date}}",
+      "skipped": "Skipped: {{reason}}"
+    },
+    "cloudflareBadge": "Created at Cloudflare",
+    "proxiedWarning": "The record is proxied by Cloudflare. Set the SSL/TLS mode to Full (strict) or visitors can hit redirect loops.",
+    "conflictHint": "A different record already exists for this name and was left alone. Remove it, or add the domain again with replace turned on.",
+    "connectCloudflare": "No DNS provider is connected, so add the record yourself.",
+    "connectCloudflareAction": "Connect Cloudflare to do this automatically.",
+    "openLive": "Open live site"
+  },
+  "baseDomain": {
+    "useDetected": "Use {{domain}}, already pointing here",
+    "stateOff": "Off: new apps get no automatic name.",
+    "stateOn": "On: new apps get a name under {{base}}.",
+    "title": "Apps base domain",
+    "description": "New apps without a domain get app-name.base-domain, and its DNS record is created for you.",
+    "label": "Base domain",
+    "save": "Save",
+    "saved": "Apps base domain saved",
+    "invalid": "Enter a hostname such as apps.example.com.",
+    "zoneChecking": "Looking for the zone at your DNS provider...",
+    "zoneNotFound": "No zone for this name at your DNS provider. Connect a provider that manages it first.",
+    "noProvider": "No DNS provider is connected yet.",
+    "noProviderAction": "Connect Cloudflare, Route53 or Google Cloud DNS below.",
+    "backfillHelp": "Apps that already exist keep their address. Give the ones without a domain a {{base}} address:",
+    "backfillPreview": "Preview existing apps",
+    "backfillNone": "Every app already has a domain.",
+    "wildcardHelp": "Point every {{base}} address at this server with one wildcard record:",
+    "wildcardPreview": "Preview wildcard record",
+    "wildcardApply": "Create wildcard record",
+    "wildcardReplace": "Replace the existing record",
+    "wildcardRecord": "Record: {{type}} {{name}} -> {{value}}",
+    "wildcardExisting": "Existing: {{type}} {{name}} -> {{value}}",
+    "wildcardConflict": "A different record already exists at this name and will not be overwritten unless you replace it.",
+    "zoneMatched": "Matched zone {{zone}} in {{provider}}",
+    "suggestions": "Zones your provider lists:",
+    "iamHint": "IAM actions needed: {{actions}}",
+    "copyIam": "Copy IAM actions",
+    "copy": "Copy",
+    "copied": "Copied",
+    "backfillApply_one": "Apply to {{count}} app",
+    "backfillApply_few": "Apply to {{count}} apps",
+    "backfillApply_other": "Apply to {{count}} apps"
+  },
+  "automation": {
+    "title": "Domain automation",
+    "description": "What happens on its own when you add a domain to an app.",
+    "saved": "Domain automation saved",
+    "previewList": "Planned steps",
+    "previewLabel": "What will happen when I add",
+    "previewRun": "Show plan",
+    "previewNeedsApp": "Create an app first to preview a plan.",
+    "previewTitle": "Adding {{domain}} will:",
+    "historyTitle": "Automation history",
+    "historyEmpty": "No automated runs yet.",
+    "auditLink": "Open audit log",
+    "undo": "Undo",
+    "undone": "undone",
+    "undoDone": "Undone: only what that run created was removed",
+    "toggles": {
+      "auto_dns": {
+        "label": "Create DNS records",
+        "help": "Needs a connected DNS provider. Existing records are never overwritten."
+      },
+      "auto_proxy_route": {
+        "label": "Create proxy routes",
+        "help": "Waits for the managed proxy to route the domain when that integration is on."
+      },
+      "force_https": {
+        "label": "Force HTTPS",
+        "help": "Send visitors to the secure address once a certificate is ready."
+      },
+      "attach_www_counterpart": {
+        "label": "Add the www or apex partner",
+        "help": "Adding example.com also adds www.example.com, and the other way round."
+      },
+      "wildcard_for_base_domain": {
+        "label": "Wildcard record for the base domain",
+        "help": "One record covers every app under the apps base domain."
+      },
+      "verify_after": {
+        "label": "Verify after adding",
+        "help": "Check DNS, the certificate and the site, and report each step."
+      }
+    },
+    "www": {
+      "label": "www policy",
+      "off": "Leave both addresses as they are",
+      "redirect_to_apex": "Redirect www to the apex",
+      "redirect_to_www": "Redirect the apex to www",
+      "help": "Needs the partner host, which is added for you when a redirect is chosen."
+    },
+    "dnsWriter": {
+      "label": "DNS record writer",
+      "builtIn": "The built-in client",
+      "plugin": "The {{name}} plugin",
+      "help": "Choose which one adds the DNS record when you fix a domain. Test a plugin on the Plugins page first.",
+      "managePlugins": "Manage DNS plugins",
+      "saved": "DNS record writer saved"
+    }
+  },
+  "standalone": {
+    "modeLabel": "What should this domain serve?",
+    "modeApp": "Route to an app",
+    "modeProxy": "Proxy to a port or URL",
+    "title": "Proxy a domain",
+    "editTitle": "Edit {{domain}}",
+    "description": "Serve a domain from any port on this server, an address on your network, an external URL, another app's port or a container. No app needed.",
+    "domain": "Domain",
+    "domainPlaceholder": "tools.example.com",
+    "target": "Target",
+    "targetMode": {
+      "port": "Port on this server",
+      "address": "Address",
+      "url": "URL",
+      "app": "App port",
+      "container": "Container"
+    },
+    "port": "Port",
+    "portPlaceholder": "3000",
+    "listening": "Listening on this server",
+    "listeningNone": "No listening ports detected. Type the port your service uses.",
+    "controlPort": "{{label}}",
+    "address": "Host and port",
+    "addressPlaceholder": "10.0.0.5:8080 or db.internal:5000",
+    "addressHint": "An IP or hostname on a private network or the mesh, with its port.",
+    "url": "URL",
+    "urlPlaceholder": "https://backend.example.org",
+    "urlHint": "TLS and the Host header follow the URL. A path becomes a prefix.",
+    "app": "App",
+    "appPlaceholder": "Choose an app",
+    "appPort": "Container port",
+    "appPortHint": "Empty uses the app's main port ({{port}}).",
+    "container": "Container",
+    "containerPlaceholder": "Choose a running container",
+    "containerPort": "Container port",
+    "noContainers": "No running containers found.",
+    "candidatesFailed": "Could not load containers, apps and ports.",
+    "preview": "Preview",
+    "previewEmpty": "Pick a target to see where traffic goes.",
+    "advanced": "Advanced options",
+    "upstreamTls": "Connect to the target over TLS",
+    "verifyTls": "Verify the target's certificate",
+    "verifyTlsHint": "Turn off for a self-signed certificate.",
+    "serverName": "TLS server name",
+    "serverNamePlaceholder": "backend.internal",
+    "hostHeader": "Host header",
+    "hostPreserve": "Keep the visitor's host",
+    "hostUpstream": "Use the target's host",
+    "hostCustom": "Custom",
+    "hostCustomPlaceholder": "internal.example.com",
+    "websocket": "Allow websockets",
+    "connectTimeout": "Connect timeout (seconds)",
+    "readTimeout": "Read timeout (seconds)",
+    "timeoutHint": "0 keeps the default.",
+    "stripPrefix": "Strip path prefix",
+    "stripPrefixPlaceholder": "/app",
+    "descriptionField": "Note",
+    "checking": "Checking the target...",
+    "confirmTitle": "This server will connect to an internal target",
+    "confirmCheck": "I understand. Route public traffic for this domain to it.",
+    "submit": "Add domain",
+    "save": "Save changes",
+    "saving": "Saving...",
+    "added": "{{domain}} now proxies to {{target}}",
+    "updated": "{{domain}} updated",
+    "removed": "{{domain}} removed",
+    "removeFailed": "Could not remove {{domain}}",
+    "resultTitle": "Make it live",
+    "resultBody": "Create the DNS record below, then the certificate is issued automatically.",
+    "unlinked": "Unlinked",
+    "unlinkedHint": "Not linked to any app. Traffic is proxied to this target.",
+    "edit": "Edit target",
+    "remove": "Remove domain",
+    "removeTitle": "Remove {{domain}}?",
+    "removeBody": "The route to {{target}} is removed on the next ingress pass. Its settings (auth, WAF, redirects) are removed too.",
+    "removeConfirm": "Remove",
+    "removing": "Removing...",
+    "pageDescription": "Traffic controls for {{domain}}, proxied to {{target}}. Changes apply on the next ingress pass.",
+    "doneLabel": "Done"
+  },
+  "serverAddress": {
+    "nasPorts": "Ports 80 and 443 belong to the NAS system. Levelrail listens on {{http}} (HTTP), {{https}} (HTTPS) and {{dashboard}} (dashboard).",
+    "nasTunnel": "Set up a tunnel",
+    "title": "Server address",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "none": "Not detected",
+    "copy": "Copy {{value}}",
+    "copied": "Copied",
+    "source": {
+      "override": "Set manually",
+      "detected": "Detected",
+      "env": "From configuration",
+      "none": "Unknown"
+    },
+    "nat": "This address is not on any network interface here, so the server sits behind NAT or a cloud address mapping. Forward public ports 80 and 443 to the ports this server uses for app traffic (on a NAS install: 80 to 18080 and 443 to 18443). Domains served through a tunnel need no forwarding.",
+    "upstream": "A proxy in front terminates TLS. Point DNS at that proxy, not at this server.",
+    "noneDetected": "No public address was detected. Set it below so DNS checks and records are right.",
+    "override": "Set the address manually",
+    "overrideHint": "Use this behind a load balancer or when detection is wrong.",
+    "save": "Save address",
+    "clear": "Use detection",
+    "saved": "Server address saved",
+    "saveFailed": "Could not save the address",
+    "recordsTitle": "DNS record to create",
+    "recordType": "Type",
+    "recordName": "Name",
+    "recordValue": "Value",
+    "orInstead": "or instead",
+    "recordsNone": "Set a public address to see the record to create.",
+    "dnsStatus": "DNS status",
+    "unset": "This server's public address is not set.",
+    "unsetLink": "Set server address",
+    "change": "Change",
+    "hideChange": "Cancel change"
+  },
+  "enforcement": {
+    "savedNotEnforced": "Saved, not enforced",
+    "proxy": {
+      "traefik": "Traefik",
+      "external": "your proxy"
+    },
+    "reason": {
+      "route_unverified": "{{proxy}} routes {{domain}}, and this server has not confirmed that {{proxy}} hands its requests to the built-in ingress. The setting is saved, but visitors may not get it. Verify the route to check again.",
+      "proxy_unmanaged": "{{proxy}} terminates TLS for {{domain}} with a configuration this server does not manage, so it cannot confirm the requests reach the built-in ingress. The setting is saved, but it is not reported as enforced.",
+      "not_routed": "{{domain}} is not routed yet, so the setting is saved but nothing is enforced."
+    },
+    "proxyPage": "Open the proxy page",
+    "docs": "Which controls work behind a proxy",
+    "flagTitle": "{{label}} (saved, not enforced)"
+  },
+  "maintenance": {
+    "on": "Maintenance mode on",
+    "off": "Not in maintenance",
+    "enable": "Enable maintenance mode",
+    "enabling": "Enabling...",
+    "end": "End maintenance",
+    "ending": "Ending...",
+    "activeHint": "Visitors to {{domain}} see a fixed maintenance page. The container keeps running; nothing here stops or restarts it.",
+    "options": "Page and schedule",
+    "hideOptions": "Hide",
+    "ends": "Ends {{date}}",
+    "healthOpen": "Uptime probes on the readiness path still reach the app",
+    "saved": "Maintenance settings saved",
+    "form": {
+      "title": "Page title",
+      "titlePlaceholder": "Down for maintenance",
+      "message": "Message",
+      "messagePlaceholder": "This site is temporarily unavailable. Check back soon.",
+      "plainText": "Plain text. Visitors see it as written, without formatting.",
+      "until": "End automatically at",
+      "untilHelp": "Optional. Creates a scheduled maintenance entry that also shows on the status page.",
+      "retryAfter": "Retry after (minutes)",
+      "retryAfterHelp": "Sent as Retry-After so clients and crawlers know when to come back. Default 5.",
+      "bypass": "Addresses that still reach the app",
+      "bypassHelp": "IP addresses or CIDR ranges, one per line, up to 32. Use your own address to check the site while it is down.",
+      "healthBypass": "Let uptime probes reach the readiness path",
+      "enable": "Enable maintenance with these settings",
+      "save": "Save settings",
+      "maxHours": "Switch off automatically after (hours)",
+      "maxHoursDefault": "Used when no end time is set. Leave empty for the server default of {{hours}} hours, 0 for no limit.",
+      "maxHoursNone": "Safety net when no end time is set. Leave empty for no limit, or enter hours.",
+      "maxHoursUntil": "Not needed: the end time above already ends maintenance."
+    },
+    "autoOffAt": "Switches off on its own at {{date}}",
+    "noAutoOff": "No automatic end, it stays on until you end it",
+    "bypassCount_one": "{{count}} address bypasses the page",
+    "bypassCount_few": "{{count}} addresses bypass the page",
+    "bypassCount_other": "{{count}} addresses bypass the page"
+  },
+  "shieldRecommended": {
+    "title": "Abuse protection",
+    "description": "Limit how much one visitor can cost this app. Domains that already have limits are never changed.",
+    "blockBots": "Also refuse known bad bots and AI scrapers",
+    "preview_button": "Preview",
+    "apply": "Turn on recommended limits",
+    "preview": "{{rate}} requests per minute and {{concurrent}} at once per visitor would be set on {{count}} domain(s).",
+    "skipped": "{{count}} domain(s) already have limits and stay as they are.",
+    "applied": "Recommended limits turned on for {{count}} domain(s).",
+    "blockedProxy": "A proxy sits in front of this server and hides visitor addresses, so a per-visitor limit would hit everyone. Set the trusted proxy list first."
+  },
+  "edge": {
+    "title": "Request limits and trusted proxies",
+    "description": "Caps on request size and slow clients, and which proxies in front of this server are trusted to report visitor addresses.",
+    "proxy": {
+      "none": "no proxy",
+      "cloudflare": "Cloudflare",
+      "coolify": "Coolify",
+      "traefik": "Traefik",
+      "proxy": "a reverse proxy"
+    },
+    "fix": {
+      "title": "{{proxy}} detected in front of this server",
+      "body": "Visitor addresses and forwarded headers are ignored until the proxy is trusted, so per-visitor limits would hit everyone.",
+      "rangesRotate": "This proxy uses public addresses that change over time. Trust its published ranges instead of one address.",
+      "manual": "No address is safe to trust automatically. Enter the proxy addresses below.",
+      "apply": "Trust {{value}}",
+      "recheck": "Re-check",
+      "done": "Trusted proxies saved. Limits now see real visitor addresses."
+    },
+    "trusted": {
+      "label": "Trusted proxies",
+      "help": "Comma separated addresses, CIDR ranges or private_ranges. Leave empty to trust none."
+    },
+    "limits": {
+      "body": "Request body cap",
+      "header": "Request header cap",
+      "readHeader": "Header read timeout",
+      "idle": "Idle connection timeout",
+      "help": "Leave blank for the default shown."
+    },
+    "unit": {
+      "mib": "MiB",
+      "kib": "KiB",
+      "seconds": "seconds"
+    },
+    "envLocked": "Set by an environment variable on the control plane, which takes priority.",
+    "badNumber": "Enter plain numbers, or leave a field blank for its default.",
+    "save": "Save limits",
+    "saving": "Saving...",
+    "saved": "Edge settings saved.",
+    "loadFailed": "Could not load the edge settings."
+  },
+  "diagnose": {
+    "title": "Diagnose {{domain}}",
+    "description": "Checks DNS, ports, the certificate and the last certificate error, and gives each problem a fix.",
+    "status": {
+      "healthy": "Everything checks out.",
+      "warnings": "It works, with things worth fixing.",
+      "problems": "Something is stopping this domain from working."
+    },
+    "propagation": {
+      "settled": "DNS settled",
+      "propagating": "DNS propagating",
+      "waiting": "Waiting for DNS"
+    },
+    "nextCheck": "Checking again in about {{seconds}}s.",
+    "recheck": "Re-check",
+    "tryAgain": "Try again",
+    "applying": "Applying...",
+    "applied": "{{label}}: done. Checking again.",
+    "fromTerminal": "From a terminal",
+    "copyCommand": "Copy the command",
+    "steps": "Steps",
+    "open": "Open {{label}}",
+    "copyRecord": "Copy the {{type}} record for {{name}}",
+    "nothingToFix": "Nothing to fix.",
+    "showPassed": "Show {{count}} other checks",
+    "hidePassed": "Hide other checks",
+    "notFound": "This domain is not attached to an app yet. Add it to an app first, then diagnose it.",
+    "failed": "Could not run the diagnosis: {{message}}",
+    "tls": {
+      "button": "Check TLS versions",
+      "running": "Checking TLS...",
+      "accepted": "accepted",
+      "refused": "refused",
+      "chain": "Served: {{subject}}, issued by {{issuer}}, expires {{date}}",
+      "failed": "TLS check failed: {{message}}"
+    },
+    "addAtProvider": "Add this record at your DNS provider.",
+    "running_one": "Checking... {{count}} result so far",
+    "running_few": "Checking... {{count}} results so far",
+    "running_other": "Checking... {{count}} results so far",
+    "evidence_one": "Evidence ({{count}} line)",
+    "evidence_few": "Evidence ({{count}} lines)",
+    "evidence_other": "Evidence ({{count}} lines)"
+  },
+  "appLimits": {
+    "title": "Request size cap",
+    "description": "Cap how large a request body this app accepts. Header size and timeouts apply to the whole server.",
+    "body": "Request body cap",
+    "help": "Blank uses the server value ({{instance}} MiB).",
+    "invalid": "Enter a size above zero, or leave it blank.",
+    "save": "Save cap",
+    "reset": "Use server value",
+    "saved": "Request size cap saved.",
+    "raise": "Raise limit to {{size}} MiB",
+    "refusedDomain": "The limit on {{domain}} refused them. Raise it in that domain's settings.",
+    "refusedCeiling": "This is already the largest size the server allows.",
+    "refused_one": "Uploads over {{size}} MiB were refused {{count}} time in the last {{hours}} hours.",
+    "refused_few": "Uploads over {{size}} MiB were refused {{count}} times in the last {{hours}} hours.",
+    "refused_other": "Uploads over {{size}} MiB were refused {{count}} times in the last {{hours}} hours.",
+    "refusedAtLeast_one": "Uploads over {{size}} MiB were refused at least {{count}} time in the last {{hours}} hours.",
+    "refusedAtLeast_few": "Uploads over {{size}} MiB were refused at least {{count}} times in the last {{hours}} hours.",
+    "refusedAtLeast_other": "Uploads over {{size}} MiB were refused at least {{count}} times in the last {{hours}} hours."
+  },
+  "editor": {
+    "title": "Domains",
+    "descriptionBefore": "Domains routed to this app through the ingress layer. Platform-wide ACME and primary domain settings live under ",
+    "descriptionLink": "Domains",
+    "descriptionAfter": ".",
+    "dnsHintLink": "DNS record types explained",
+    "dnsHint": "Point an A record at this server's IP address (or a CNAME at its hostname). A TLS certificate is issued automatically once it resolves.",
+    "empty": "No domains configured.",
+    "inputLabel": "Domain",
+    "inputPlaceholder": "app.example.com",
+    "remove": "Remove domain",
+    "removeWarning": "Saving removes {{domains}}. Visitors can no longer reach this app there, and settings of a removed domain are dropped.",
+    "tlsLabel": "TLS certificate:",
+    "provisioning": "Provisioning",
+    "add": "Add domain",
+    "save": "Save domains",
+    "saving": "Saving...",
+    "saved": "Domains saved.",
+    "errors": {
+      "required": "Domain is required",
+      "invalid": "Enter a valid domain, e.g. app.example.com"
+    },
+    "saveReport": {
+      "dns": "DNS record: {{state}}",
+      "envSkipped": "Domain env was not updated for {{names}}: you may not deploy them.",
+      "dnsRecord": "{{domain}} does not point here yet. Add this record: {{type}} {{name}} with value {{value}}.",
+      "port": "{{domain}}: the app seems to listen on {{port}}, the saved port is {{saved}}.",
+      "envHidden_one": "Domain env was not updated for {{count}} other service you cannot see.",
+      "envHidden_few": "Domain env was not updated for {{count}} other services you cannot see.",
+      "envHidden_other": "Domain env was not updated for {{count}} other services you cannot see."
+    }
+  },
+  "stepper": {
+    "title": "Domain setup steps",
+    "step": {
+      "domain": "Domain",
+      "records": "DNS records",
+      "check": "Live check",
+      "port": "Container port",
+      "certificate": "Certificate"
+    },
+    "port": {
+      "next": "Port is right, continue"
+    },
+    "domain": {
+      "label": "Domain",
+      "placeholder": "app.example.com",
+      "add": "Add and continue",
+      "invalid": "Enter a valid domain, e.g. app.example.com",
+      "offerPair": "Also want {{other}}? It can redirect here later.",
+      "useOther": "Use {{other}}",
+      "wildcard": "Wildcard domains need a DNS provider connected, because the certificate is proven through DNS."
+    },
+    "records": {
+      "providerLabel": "Where is your DNS hosted?",
+      "next": "I added the records"
+    },
+    "provider": {
+      "cloudflare": "Cloudflare",
+      "route53": "Route 53",
+      "namecheap": "Namecheap",
+      "other": "Other"
+    },
+    "hint": {
+      "cloudflare": "In Cloudflare, open DNS, then Records. Set the proxy to DNS only (grey cloud) until the certificate is issued.",
+      "route53": "In Route 53, open the hosted zone and create the record with a TTL of 300 or lower.",
+      "namecheap": "In Namecheap, open Advanced DNS and add the record. Host is the subdomain only.",
+      "namecheapApex": "Use @ as the host for the apex domain.",
+      "other": "Add the record where this domain's DNS is managed, usually your registrar. Names are shown in full."
+    },
+    "check": {
+      "expected": "Expected",
+      "resolved": "Resolved",
+      "none": "nothing yet",
+      "recheck": "Re-check",
+      "next": "Continue",
+      "propagation": "New records usually show within minutes but can take up to a few hours. This checks again on its own.",
+      "capped": "Automatic checking stopped. Press Re-check once your DNS change has had time to spread."
+    },
+    "cert": {
+      "pending": "Waiting for the certificate",
+      "issued": "Certificate issued",
+      "failed": "Certificate failed",
+      "off": "Certificates are off for this domain",
+      "reason": "Reason",
+      "logs": "Open logs"
+    }
+  },
+  "statusBar": {
+    "enableHttps": "Enable HTTPS",
+    "parked": "{{count}} parked",
+    "httpsLabel": "HTTPS",
+    "portsLabel": "Ports check",
+    "unknown": "Not checked yet",
+    "httpsTip": "Certificates are issued automatically once HTTPS is on.",
+    "portsTip": "Checks that ports 80 and 443 reach this server from the internet."
+  },
+  "cutover": {
+    "title": "Cutover checklist",
+    "loading": "Checking this server...",
+    "error": "Could not load the cutover checklist.",
+    "eta": "about {{minutes}} min",
+    "getCertificate": "Get certificate before switching DNS",
+    "revertChallenge": "Switch back to HTTP-01 for this domain",
+    "dns01ThisDomain": "Only this domain uses DNS-01 for its certificate. Other domains on this server keep their own challenge.",
+    "noProvider": "No DNS provider is connected, so HTTP-01 works only after the switch. Lower the record TTL to {{ttl}} seconds beforehand, or connect Cloudflare, Route53 or Google Cloud DNS.",
+    "runbook": "Certificate runbook",
+    "guide": "Move a domain with no downtime",
+    "ready": "Ready to switch: the app answers on this server for {{domain}} ({{cert}})",
+    "notReady": "Not ready to switch: the app does not answer on this server for {{domain}} yet",
+    "certReady": "certificate ready, no downtime expected",
+    "certPending": "certificate pending",
+    "proxied": "This name is proxied by Cloudflare. The cutover keeps working with the proxy on or off.",
+    "proxyDocs": "Cloudflare proxy docs",
+    "risk": {
+      "none": "No downtime expected",
+      "likely": "Downtime likely",
+      "unknown": "Downtime risk unknown"
+    },
+    "state": {
+      "pass": "passed",
+      "wait": "waiting",
+      "fail": "failed",
+      "skip": "not needed"
+    },
+    "steps": {
+      "app": "The app answers on this server",
+      "certificate": "The certificate is ready",
+      "current_dns": "Current DNS and TTL",
+      "switch_dns": "Switch DNS to this server",
+      "authoritative": "Verified from authoritative servers",
+      "live": "Verified end to end over the real name"
+    },
+    "verify": {
+      "loading": "Checking the live name...",
+      "error": "Could not check the live name.",
+      "recheck": "Check again",
+      "verdict": {
+        "PASS": "Ready",
+        "WARN": "Warnings",
+        "FAIL": "Failed"
+      }
+    }
+  },
+  "lifecycle": {
+    "pending": "Working...",
+    "park": {
+      "title": "Park {{domain}}?",
+      "body": "{{app}} stops serving this domain. It stays registered with its DNS and certificate state in the Parked group and can be attached to any app later.",
+      "keepsDnsCert": "DNS records and the automatic certificate state are kept too.",
+      "confirm": "Park domain",
+      "done": "{{domain}} is parked",
+      "savesSettings": "Parking saves this domain's own settings (WAF and rate limit, own certificate, basic auth, auth gate, maintenance, redirect, error pages, search visibility, traffic policies) with the parked domain. They are restored when it is attached.",
+      "staticNoSettings": "A static site keeps no per-domain settings, so nothing is saved with the parked domain."
+    },
+    "move": {
+      "title": "Move {{domain}}",
+      "body": "Move this domain from {{app}} to another app. A collision check runs first.",
+      "keepsSettings": "Moving keeps the domain's own settings: WAF, own certificate and basic auth go with it.",
+      "target": "Move to",
+      "check": "Check and move",
+      "confirm": "Confirm move",
+      "needsConfirm": "Traffic for this domain changes owner. Confirm to continue.",
+      "done": "{{domain}} moved to {{app}}",
+      "dropsSettings": "Moving to a static site drops this domain's own settings. DNS and certificate state are kept.",
+      "dropsWarning": "Static sites have no per-domain settings. WAF, own certificate, basic auth and other settings on this domain will be dropped."
+    },
+    "delete": {
+      "title": "Delete {{domain}}?",
+      "body": "Removes the domain from {{app}} entirely. Type the domain to confirm.",
+      "confirm": "Delete",
+      "done": "{{domain}} deleted",
+      "stopsTraffic": "Traffic to {{domain}} stops as soon as it is deleted. Visitors can no longer reach {{app}} at this address.",
+      "redirectsHere": "These hosts redirect here and will lead nowhere: {{hosts}}.",
+      "redirectsUnknown": "Could not check whether other hosts redirect to this domain.",
+      "dropsSettings": "Deleting removes this domain's own settings: WAF and rate limit, own certificate and basic auth are dropped."
+    },
+    "attach": {
+      "title": "Attach {{domain}}",
+      "body": "Choose the app that should serve this parked domain.",
+      "confirm": "Attach",
+      "done": "{{domain}} attached to {{app}}",
+      "settingsLegend": "Saved settings",
+      "restore": "Restore saved settings (default)",
+      "startFresh": "Start fresh and discard them",
+      "restored": "Restored: {{kinds}}",
+      "kinds": {
+        "domain_waf": "WAF",
+        "gate_access_rules": "rate limit",
+        "domain_tls_cert": "certificate",
+        "domain_basic_auth": "basic auth",
+        "domain_auth_gate": "auth gate",
+        "domain_maintenance": "maintenance",
+        "domain_redirect": "redirect",
+        "domain_error_page": "error pages",
+        "domain_search_visibility": "search visibility",
+        "domain_traffic_policies": "traffic policies"
+      },
+      "dropsWarning": "Static sites have no per-domain settings. The saved settings for this domain will be dropped, not restored."
+    },
+    "deleteParked": {
+      "title": "Delete parked domain {{domain}}?",
+      "body": "Forgets the domain and its parked DNS and certificate state. Type the domain to confirm."
+    },
+    "environment": {
+      "label": "Environment",
+      "default": "Default list"
+    },
+    "target": {
+      "apps": "Apps",
+      "staticSites": "Static sites"
+    },
+    "rename": {
+      "title": "Rename {{domain}}",
+      "body": "The command adds the new name, waits until it serves over HTTPS, moves the variables that hold the old name, restarts the app, waits until it is healthy, then redirects the old name and repoints its uptime monitors. It stops if it cannot prove the new name is as protected as the old one, or that it reaches this server.",
+      "newLabel": "New domain",
+      "dryRun": "The command below has --dry-run, which shows the plan and changes nothing. Remove it to rename.",
+      "copy": "Copy command"
+    }
+  },
+  "parked": {
+    "title": "Parked",
+    "hint": "Registered but routed by no app. Attach one to an app to serve it again.",
+    "from": "Parked from {{app}}",
+    "attach": "Attach",
+    "delete": "Delete {{domain}}",
+    "settingsSaved": "Settings saved",
+    "dns": {
+      "pointing": "DNS pointing",
+      "not_pointing": "DNS not pointing",
+      "unknown": "DNS unknown"
+    },
+    "tls": {
+      "pending": "Certificate pending",
+      "none": "No certificate"
+    },
+    "fromEnvironment": "Parked from {{app}} ({{environment}})",
+    "staticSite": "Static site"
+  },
+  "detail": {
+    "slowUpstream": "This app is answering slowly: 95% of requests take {{ms}} ms or more.",
+    "slowUpstreamLink": "See slow routes",
+    "description": "Settings for this domain on {{app}}.",
+    "allSettings": "All settings",
+    "routing": "Routing",
+    "security": "Security",
+    "pages": "Pages",
+    "tls": "TLS",
+    "breadcrumb": "Breadcrumb",
+    "back": "Domains",
+    "openDomain": "Open the page for {{domain}}",
+    "state": {
+      "live": "Live",
+      "waitingDns": "Waiting for DNS",
+      "wrongDns": "DNS points somewhere else",
+      "certFailed": "Certificate needs attention",
+      "issuing": "Issuing certificate",
+      "starting": "Almost live"
+    },
+    "resolvers": {
+      "label": "DNS answers by server",
+      "authoritative": "Your DNS host",
+      "state": {
+        "ok": "correct",
+        "pending": "no answer yet",
+        "wrong": "wrong value"
+      }
+    },
+    "provider": {
+      "generic": "Add this record where you manage your domain's DNS, usually your registrar or hosting provider.",
+      "cloudflare": "Your DNS looks like it is on Cloudflare. Add the record there and turn the orange cloud off until the certificate is issued.",
+      "route53": "Your DNS looks like it is on Amazon Route 53. Add the record in the hosted zone for this domain.",
+      "godaddy": "Your DNS looks like it is on GoDaddy. Add the record under DNS records for this domain.",
+      "namecheap": "Your DNS looks like it is on Namecheap. Add the record under Advanced DNS.",
+      "google": "Your DNS looks like it is on Google Cloud DNS. Add the record in this domain's zone.",
+      "open": "Open {{name}} DNS",
+      "name": {
+        "cloudflare": "Cloudflare",
+        "route53": "Route 53",
+        "godaddy": "GoDaddy",
+        "namecheap": "Namecheap",
+        "google": "Google"
+      }
+    },
+    "recordType": "Record type",
+    "field": {
+      "type": "Type",
+      "name": "Name",
+      "value": "Value"
+    },
+    "wrongValue": "Points to {{found}}, should be {{should}}.",
+    "sendAdmin": "Send to your DNS admin",
+    "adminCopied": "Message copied",
+    "adminMessage": "Hi, please add this DNS record so {{domain}} reaches our server.\n\nType: {{type}}\nName: {{domain}}\nValue: {{value}}\n\nIt can take a few minutes to show up. Thank you.",
+    "timeline": {
+      "label": "Certificate progress",
+      "dns": "DNS points here",
+      "requested": "Certificate requested",
+      "issued": "Certificate issued",
+      "expires": "Expires",
+      "done": "Done",
+      "todo": "Not yet"
+    },
+    "testIt": "Test it",
+    "redirect": "Redirect and www",
+    "danger": {
+      "title": "Danger zone",
+      "body": "Move this domain to another app, park it, or remove it. Visitors lose this address while it is away."
+    },
+    "dnsDetails": "DNS records and resolvers",
+    "protection": "Protection",
+    "delivery": "Delivery"
+  },
+  "waf": {
+    "add": "Add WAF / rate limit",
+    "edit": "Edit",
+    "close": "Close",
+    "summaryWaf": "WAF: {{mode}}",
+    "summaryWafOff": "WAF off",
+    "summaryRate": "Rate limit {{rps}}/s, burst {{burst}}",
+    "summaryRateOff": "No rate limit",
+    "badgeOn": "WAF/rate limit on",
+    "badgeOff": "Not protected",
+    "helpLabel": "WAF and rate limiting guide",
+    "wafLabel": "OWASP Coraza WAF",
+    "modeLabel": "Mode",
+    "modeDetect": "Detect (log only, recommended to start)",
+    "modeBlock": "Block (reject matching requests)",
+    "helpDetect": "Requests matching OWASP CRS rules are logged, never rejected. Switch to Block once you have reviewed logs for false positives.",
+    "helpBlock": "Requests matching OWASP CRS rules are rejected with an error.",
+    "rpsLabel": "Rate limit (requests/sec per IP)",
+    "rpsPlaceholder": "0 (disabled)",
+    "rpsHelp": "0 disables rate limiting for this domain.",
+    "burstLabel": "Burst allowance",
+    "burstPlaceholder": "0 (no extra burst)",
+    "burstHelp": "Requests allowed in a single second beyond the sustained rate above. Leave at 0 for a strict cap.",
+    "save": "Save",
+    "saving": "Saving...",
+    "turnOffTitle": "Turn off protection for {{domain}}?",
+    "turnOffBody": "The WAF and rate limit stop applying to this live domain.",
+    "turnOff": "Turn off",
+    "removing": "Removing..."
+  },
+  "bulk": {
+    "barLabel": "Bulk actions",
+    "clear": "Clear",
+    "selectAll": "Select all filtered domains",
+    "select": "Select",
+    "selectRow": "Select {{domain}}",
+    "blockedAutomatic": "Automatic hostnames cannot be parked or moved",
+    "blockedStandalone": "Standalone domains cannot be parked or moved",
+    "park": "Park",
+    "move": "Move to app",
+    "attach": "Attach",
+    "delete": "Delete",
+    "title": {
+      "park": "Park {{count}} domains",
+      "move": "Move {{count}} domains",
+      "attach": "Attach {{count}} parked domains",
+      "delete_parked": "Delete {{count}} parked domains"
+    },
+    "body": {
+      "park": "Each domain stops being served by its app and moves to the Parked group.",
+      "move": "Choose where these domains should go. A collision check runs first.",
+      "attach": "Choose the app or static site that should serve these parked domains.",
+      "delete_parked": "Forgets these domains and their parked DNS and certificate state. This cannot be undone."
+    },
+    "confirm": {
+      "park": "Park {{count}}",
+      "move": "Check and move {{count}}",
+      "attach": "Attach {{count}}",
+      "delete_parked": "Delete {{count}}"
+    },
+    "attachTo": "Attach to",
+    "parkKeeps": "Settings are saved with each parked domain, and DNS and certificate state are kept.",
+    "discard": "Start fresh and discard saved settings",
+    "previewLabel": "What will happen",
+    "preview": {
+      "park": "Park from {{app}}",
+      "move": "Move from {{from}} to {{to}}",
+      "attach": "Attach to {{app}}",
+      "delete": "Delete parked domain",
+      "noop": "Already there, skipped"
+    },
+    "resultsLabel": "Results",
+    "col": {
+      "domain": "Domain",
+      "result": "Result"
+    },
+    "status": {
+      "ok": "Done",
+      "failed": "Failed",
+      "needsConfirmation": "Needs confirmation",
+      "failedGeneric": "Failed",
+      "needsConfirmationBody": "Traffic for this domain changes owner. Confirm to continue.",
+      "okBody": "Done"
+    },
+    "summary": "{{ok}} done, {{failed}} failed, {{waiting}} need confirmation",
+    "cancel": "Cancel",
+    "done": "Close",
+    "selected_one": "{{count}} selected",
+    "selected_few": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "confirmThese_one": "Confirm this {{count}}",
+    "confirmThese_few": "Confirm these {{count}}",
+    "confirmThese_other": "Confirm these {{count}}"
+  },
+  "retention": {
+    "title": "Auto cleanup",
+    "summaryOff": "Off. Parked domains are kept until you delete them.",
+    "summaryOn": "Deletes parked domains after {{days}} days. Due now: {{due}}. Next run: {{next}}",
+    "preview": "Preview",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "turnOnDays": "Turn on at {{count}} days",
+    "close": "Close",
+    "previewTitle": "Preview auto cleanup",
+    "previewBody": "See which parked domains a retention period would delete.",
+    "daysLabel": "Retention period",
+    "custom": "Custom",
+    "customLabel": "Custom number of days",
+    "estimate": "Estimate from the parked list. The exact list is shown once cleanup is on.",
+    "exact": "Exact list from the server for the saved setting.",
+    "batchNote": "Each hourly run deletes at most {{limit}}, oldest first. The rest follow in later runs.",
+    "confirmBody": "{{due}} due now, {{first}} deleted in the first run (batch limit {{limit}}).",
+    "consequenceDns": "Only the parked registration is deleted. DNS records and certificates are not touched.",
+    "consequenceBatch": "At most {{limit}} domains are deleted per hourly run, oldest first.",
+    "offTitle": "Turn off auto cleanup?",
+    "offBody": "Parked domains will be kept until you delete them. Nothing is deleted by turning this off.",
+    "savedOff": "Auto cleanup off",
+    "saveFailed": "Could not save the setting",
+    "days_one": "{{count}} day",
+    "days_few": "{{count}} days",
+    "days_other": "{{count}} days",
+    "dueNow_one": "{{count}} domain would be deleted now.",
+    "dueNow_few": "{{count}} domains would be deleted now.",
+    "dueNow_other": "{{count}} domains would be deleted now.",
+    "age_one": "parked {{count}} day ago",
+    "age_few": "parked {{count}} days ago",
+    "age_other": "parked {{count}} days ago",
+    "confirmTitle_one": "Delete parked domains after {{count}} day?",
+    "confirmTitle_few": "Delete parked domains after {{count}} days?",
+    "confirmTitle_other": "Delete parked domains after {{count}} days?",
+    "savedOn_one": "Auto cleanup on: {{count}} day",
+    "savedOn_few": "Auto cleanup on: {{count}} days",
+    "savedOn_other": "Auto cleanup on: {{count}} days"
+  },
+  "reachability": {
+    "title": "Reachability",
+    "loading": "Checking ports",
+    "recheck": "Check again",
+    "copy": "Copy",
+    "copied": "Copied",
+    "forbidden": "You need read access to see the reachability check.",
+    "errorTitle": "Could not run the reachability check",
+    "errorBody": "The server did not answer. Try again in a moment.",
+    "dialbackError": "The internet check failed: {{error}}",
+    "firewall": "Local firewall: {{state}}",
+    "dialbackOn": "Internet check is on: a helper service dials this server's public IP and your open ports from outside.",
+    "dialbackOff": "Internet check is off, so only local checks ran. Turning it on sends this server's public IP and its port list to the URL you set in doctor.reachability_dialback_url.",
+    "settingLink": "Open runtime settings",
+    "pillOk": "Ports look reachable",
+    "pillWarn": "Port needs attention",
+    "openChecklist": "Open the checklist",
+    "listening": {
+      "yes": "Listening",
+      "no": "Not listening"
+    },
+    "external": {
+      "not_checked": "Not checked from outside",
+      "reachable": "Reachable from the internet",
+      "unreachable": "Blocked from the internet",
+      "unknown": "Unknown from outside"
+    },
+    "ports": {
+      "dashboard": "Dashboard",
+      "http": "HTTP",
+      "https": "HTTPS"
+    }
+  },
+  "watch": {
+    "state": {
+      "waiting_dns": "Waiting for DNS",
+      "propagating": "DNS propagating",
+      "waiting_certificate": "Waiting for the certificate",
+      "stalled": "Stalled, needs a look"
+    },
+    "nextInSeconds_one": "checking again in {{count}}s",
+    "nextInSeconds_few": "checking again in {{count}}s",
+    "nextInSeconds_other": "checking again in {{count}}s",
+    "nextInMinutes_one": "checking again in {{count}} min",
+    "nextInMinutes_few": "checking again in {{count}} min",
+    "nextInMinutes_other": "checking again in {{count}} min"
+  },
+  "rollback": {
+    "button": "Roll back this change",
+    "confirmTitle": "Roll back this DNS change?",
+    "confirm": "Roll back",
+    "pending": "Rolling back...",
+    "closed": "Rollback window closed",
+    "undone": "Already rolled back",
+    "consequenceRemove": "Records this change added are removed.",
+    "consequenceRestore": "Records this change replaced get their old value back.",
+    "consequenceSkip": "Records edited since are left alone.",
+    "outcomes": "Rollback results",
+    "skipped": "Changed since, left alone",
+    "minutesLeft_one": "Can be rolled back for {{count}} more minute",
+    "minutesLeft_few": "Can be rolled back for {{count}} more minutes",
+    "minutesLeft_other": "Can be rolled back for {{count}} more minutes",
+    "hoursLeft_one": "Can be rolled back for {{count}} more hour",
+    "hoursLeft_few": "Can be rolled back for {{count}} more hours",
+    "hoursLeft_other": "Can be rolled back for {{count}} more hours"
+  },
+  "firstRun": {
+    "label": "First steps",
+    "done": "Done",
+    "deploy": {
+      "title": "Deploy an app",
+      "body": "A domain points at an app, so deploy one first.",
+      "bodyDone": "An app is running."
+    },
+    "domain": {
+      "title": "Add your domain",
+      "body": "Point your own web address at the app.",
+      "action": "Add domain",
+      "bodyDone": "Your domain is added."
+    },
+    "https": {
+      "title": "Turn on HTTPS",
+      "body": "Certificates are issued for you once HTTPS is on.",
+      "bodyDone": "HTTPS is on."
+    }
+  },
+  "tabs": {
+    "label": "Domains and related",
+    "domains": "Domains",
+    "certificates": "Certificates",
+    "dns": "DNS"
+  },
+  "www": {
+    "title": "www address",
+    "help": "Make {{domain}} and www.{{domain}} both work, with one redirect.",
+    "choiceLabel": "What should happen",
+    "choice": {
+      "apex": "Send www visitors to {{domain}}",
+      "www": "Send {{domain}} visitors to www.{{domain}}",
+      "both": "Serve both, no redirect",
+      "apexOnly": "Only the main address"
+    },
+    "loading": "Reading your DNS records",
+    "error": "We could not read the DNS plan: {{message}}",
+    "retry": "Check again",
+    "records": "DNS records",
+    "col": {
+      "type": "Type",
+      "name": "Name",
+      "value": "Value",
+      "now": "Now"
+    },
+    "outcome": {
+      "created": "Will add",
+      "updated": "Will change",
+      "unchanged": "Already correct",
+      "conflict": "Different record exists"
+    },
+    "copy": "Copy {{value}}",
+    "copied": "Copied",
+    "redirect": "{{from}} will redirect to {{to}}.",
+    "noProvider": "No DNS provider is connected for this domain. Add these records where you manage DNS, then check again.",
+    "replaceWarning": "A different record already exists. Applying will replace it.",
+    "apply": "Apply for me",
+    "applyReplace": "Replace and apply",
+    "applying": "Applying",
+    "applyError": "Could not apply: {{message}}",
+    "applied": "Done. Both addresses are set up.",
+    "partial": "Some records were not applied.",
+    "result": {
+      "created": "Added",
+      "updated": "Changed",
+      "unchanged": "Already correct",
+      "conflict": "Left alone",
+      "failed": "Failed",
+      "not_attempted": "Not tried"
+    },
+    "redirectApplied": "The redirect is active.",
+    "connectTitle": "Connect www to this app",
+    "connectPointsHere": "www.{{domain}} already points to this server but is not connected to this app. Connect it and send www visitors to {{domain}}.",
+    "connectNeedsDns": "www.{{domain}} is not connected to this app yet. Add this CNAME where you manage DNS, then check again.",
+    "connectButton": "Connect www and redirect",
+    "connecting": "Connecting",
+    "otherOptions": "Choose another option",
+    "connectedRedirect": "www redirects to {{domain}}",
+    "connectedNoRedirect": "www is connected to this app",
+    "connectDone": "www is connected to this app.",
+    "state": {
+      "already_correct": "Already set",
+      "missing": "Not set"
+    }
+  },
+  "moreOptions": {
+    "title": "More options",
+    "activeLabel": "Options that are on",
+    "access": "Access",
+    "routing": "Routing",
+    "protection": "Protection and polish",
+    "chip": {
+      "basicAuth": "Basic auth",
+      "authGate": "Sign-in gate",
+      "redirect": "Redirect",
+      "maintenance": "Maintenance",
+      "waf": "WAF / rate limit",
+      "errorPages": "Custom error pages",
+      "hidden": "Hidden from search",
+      "ownCert": "Own certificate"
+    },
+    "links": {
+      "allSettings": "All settings",
+      "diagnose": "Diagnose",
+      "deploys": "App is not running, see deploys"
+    }
+  },
+  "readiness": {
+    "title": "Domain readiness",
+    "checkNow": "Check now",
+    "countdown": "Checking again in {{seconds}}s",
+    "allDone": "All set, no more checks needed.",
+    "step": {
+      "dns": "DNS points here",
+      "cert": "Certificate issued",
+      "site": "Site answering"
+    },
+    "say": {
+      "dns": {
+        "done": "Your domain points at this server.",
+        "progress": "Waiting for DNS. Add the record shown above.",
+        "blocked": "The domain points somewhere else. Fix the record shown above.",
+        "waiting": "Waiting for DNS."
+      },
+      "cert": {
+        "done": "Your certificate is ready.",
+        "progress": "Issuing your certificate, usually under a minute.",
+        "blocked": "Issuing failed. See the fix below.",
+        "waiting": "Starts once DNS points here."
+      },
+      "site": {
+        "done": "Your site is answering over HTTPS.",
+        "progress": "Waiting for the site to answer.",
+        "blocked": "The site is not answering. See below.",
+        "waiting": "Starts once the certificate is ready."
+      }
+    },
+    "ttl": "DNS changes can take up to {{time}} to reach everyone.",
+    "unit": {
+      "s_one": "{{count}} second",
+      "s_few": "{{count}} seconds",
+      "s_other": "{{count}} seconds",
+      "m_one": "{{count}} minute",
+      "m_few": "{{count}} minutes",
+      "m_other": "{{count}} minutes",
+      "h_one": "{{count}} hour",
+      "h_few": "{{count}} hours",
+      "h_other": "{{count}} hours"
+    },
+    "localLag": "Public DNS is already right. This server's own resolver may lag a little, which does not stop your site.",
+    "issuing": "Issuing your certificate. This page updates by itself.",
+    "issueFailed": "The certificate could not be issued. Check that the record points here and port 80 is open, then press Check now.",
+    "route": {
+      "404": "The route answers 404, which means the server is reachable but does not know this domain yet.",
+      "503": "The route answers 503, which means the server is reachable but the app behind it is not ready or not attached to this domain.",
+      "5xx": "The route answers a server error, which means the server is reachable but the app behind it is failing. Check the app logs."
+    },
+    "diagnose": "Why is it not answering?",
+    "expiresOn": "Certificate ready. Expires {{date}}"
+  },
+  "addWizard": {
+    "progress": "Step {{current}} of {{total}}",
+    "stepNames": {
+      "1": "Domain",
+      "2": "Point it here",
+      "3": "Going live"
+    },
+    "back": "Back",
+    "next": "Continue",
+    "advanced": "Advanced: add several domains at once",
+    "backToWizard": "Back to the guided setup",
+    "step1": {
+      "title": "Which domain and which app?",
+      "domainLabel": "Your domain",
+      "domainPlaceholder": "example.com",
+      "appLabel": "App",
+      "appPlaceholder": "Choose an app",
+      "kindApex": "This is a main domain. We will suggest connecting www too in the last step.",
+      "kindSubdomain": "This is a subdomain, it needs one record.",
+      "kindWww": "This is a www address.",
+      "adding": "Adding...",
+      "suggestions": "Suggested",
+      "preview": "{{domain}} will open {{app}}. Next: point the domain at this server."
+    },
+    "errors": {
+      "empty": "Type the domain you bought, for example example.com.",
+      "invalid": "That does not look like a domain. Use letters, numbers and dots, for example example.com.",
+      "wildcard": "A wildcard like *.example.com needs the advanced form. Use the link below, or type a single domain.",
+      "claimedHere": "This app already uses that domain. Pick another domain or open it from the list.",
+      "claimedOther": "The app {{app}} already uses that domain. Remove it there first, or pick another domain.",
+      "noApp": "Choose the app this domain should open.",
+      "addFailed": "We could not add the domain: {{message}}. Check the name and try again."
+    },
+    "step2": {
+      "title": "Point your domain here",
+      "intro": "Add this record where you bought {{domain}}. It tells the internet to send visitors to your server.",
+      "type": "Type",
+      "name": "Name",
+      "value": "Value",
+      "copy": "Copy {{label}}",
+      "copied": "{{label}} copied",
+      "loading": "Looking up your server address...",
+      "noRecords": "We could not find this server's public address. Open Domains settings and set the server address, then come back.",
+      "providerOn": "A DNS provider is connected, so we can add this record for you.",
+      "providerOff": "No DNS provider is connected. Add the record by hand at your registrar, it takes a minute to copy, then continue. Nothing is changed for you.",
+      "apply": "Add the record for me",
+      "applying": "Adding...",
+      "applied": "Record added. It can take a few minutes to spread.",
+      "applyFailed": "We could not add the record: {{message}}. Add it by hand with the values above, or check the provider connection.",
+      "continue": "I added it, continue"
+    },
+    "step3": {
+      "title": "Going live",
+      "waiting": "We check again by ourselves. You can leave this open.",
+      "doneTitle": "{{domain}} is live",
+      "doneBody": "Visitors can open your site over HTTPS.",
+      "open": "Open https://{{domain}}",
+      "addAnother": "Add another",
+      "finishLater": "Finish later",
+      "wwwTitle": "Also connect www",
+      "wwwBody": "Visitors often type www. One click connects it and sends them to {{domain}}."
+    }
+  },
+  "limits": {
+    "title": "Traffic limits",
+    "configured": "Configured",
+    "default": "Default",
+    "bodyLabel": "Max upload (MB)",
+    "readLabel": "Read timeout (s)",
+    "writeLabel": "Write timeout (s)",
+    "bodyHint": "Empty = no limit. {{min}} to {{max}} MB.",
+    "timeoutHint": "Empty = default. Up to {{max}} s.",
+    "save": "Save",
+    "reset": "Reset to default",
+    "saved": "Traffic limits saved",
+    "resetDone": "Traffic limits reset",
+    "note": "Applies on the next ingress reconcile."
+  },
+  "tuning": {
+    "title": "Proxy tuning",
+    "custom": "Custom",
+    "save": "Apply preset",
+    "saved": "Proxy tuning saved",
+    "note": "Applies on the next ingress reconcile. Timeouts stay under {{max}}s and streams under {{stream}}s.",
+    "preset": {
+      "default": {
+        "label": "Default",
+        "hint": "Ingress defaults, nothing tuned"
+      },
+      "api": {
+        "label": "API",
+        "hint": "Compressed text, one minute to answer"
+      },
+      "uploads": {
+        "label": "Long uploads",
+        "hint": "Five minutes for slow uploads and jobs"
+      },
+      "streaming": {
+        "label": "Live streams",
+        "hint": "Server-sent events, each chunk sent at once"
+      },
+      "websocket": {
+        "label": "WebSockets",
+        "hint": "Long-lived sockets that survive a reload"
+      }
+    },
+    "notApplied": "The ingress rejected this tuning, so the domain runs on the defaults. Pick another preset or reset it."
+  },
+  "tlsPolicy": {
+    "label": "Edge TLS policy",
+    "min": "TLS {{version}} or newer",
+    "profile": {
+      "modern": "Modern ciphers",
+      "compatible": "Compatible ciphers"
+    }
+  },
+  "loginGate": {
+    "title": "Require sign-in",
+    "description": "Visitors sign in with their account here before reaching any domain of this app.",
+    "inherited": "Inherited from the parent app.",
+    "allowLabel": "Who can sign in",
+    "allow": {
+      "app_viewers": "Anyone who can see this app",
+      "admins": "Admins only"
+    },
+    "unavailable": "Set the platform primary domain first. The sign-in page is served from it.",
+    "bypass": "This app also has ports open outside its domains. Those ports do not ask for sign-in.",
+    "badgeInherited": "Sign-in inherited from app"
+  },
+  "guestLink": {
+    "title": "Guest links",
+    "description": "Invite someone to this app only. They get no dashboard access.",
+    "label": "Who is it for",
+    "expires": "Expires after",
+    "duration": {
+      "1d": "1 day",
+      "7d": "7 days",
+      "30d": "30 days"
+    },
+    "create": "Create link",
+    "once": "Copy this link now. It is not shown again.",
+    "copy": "Copy",
+    "copied": "Link copied",
+    "until": "until {{date}}",
+    "revoke": "Revoke",
+    "revokeTitle": "Revoke the link for {{label}}?",
+    "revokeConsequence": "Anyone using this link is signed out at once."
+  },
+  "dashboardDomain": {
+    "title": "Dashboard domain",
+    "notSet": "Not set up",
+    "current": "Current address",
+    "needs": "Point a DNS record at this server and keep ports 80 and 443 open.",
+    "set": "Set dashboard domain",
+    "change": "Change",
+    "about": "The address you use to open this control panel.",
+    "field": "Domain",
+    "invalid": "Enter a valid domain name, for example panel.example.com.",
+    "save": "Save domain",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "saved": "Dashboard domain saved.",
+    "https": {
+      "issued": "HTTPS on",
+      "pending": "HTTPS pending",
+      "off": "HTTPS off",
+      "failed": "HTTPS failed"
+    },
+    "httpsSettings": "HTTPS settings",
+    "urlOffer": "Use it as the dashboard URL too, so passkeys and links follow it.",
+    "urlSkip": "Not now",
+    "urlUse": "Use as dashboard URL",
+    "urlSaved": "Dashboard URL saved."
+  },
+  "fixAll": {
+    "title": "Fix broken domains",
+    "group": {
+      "create": "New records",
+      "replace": "Replacements"
+    },
+    "old": "Old:",
+    "new": "New:",
+    "connector": "Replaces the tunnel connector.",
+    "exists": "Record already correct.",
+    "none": "Cannot fix here.",
+    "planning": "Checking...",
+    "cancelled": "Cancelled",
+    "result": {
+      "running": "Writing...",
+      "done": "Done",
+      "changed": "Changed, not written. Reopen to review."
+    },
+    "summary": "{{done}} done, {{failed}} failed",
+    "button_one": "Fix {{count}} broken domain",
+    "button_few": "Fix {{count}} broken domains",
+    "button_other": "Fix {{count}} broken domains",
+    "confirm_one": "Write {{count}} record",
+    "confirm_few": "Write {{count}} records",
+    "confirm_other": "Write {{count}} records"
+  },
+  "basicAuthRemove": {
+    "title": "Remove basic auth from {{domain}}?",
+    "body": "{{domain}} becomes public: visitors are no longer asked for a password.",
+    "confirm": "Make public"
+  },
+  "errorPages": {
+    "removed": "Error page for {{code}} removed"
+  },
+  "wellKnown": {
+    "row": "Public files",
+    "none": "No public files",
+    "expired": "security.txt expired",
+    "add": "Add file",
+    "manage": "Manage files",
+    "hide": "Hide",
+    "file": "File",
+    "content": "Contents",
+    "publicNote": "Anyone can read this file, even when the domain has sign-in or maintenance on.",
+    "save": "Save file",
+    "remove": "Remove file",
+    "removed": "{{file}} removed",
+    "served_one": "{{count}} file served",
+    "served_few": "{{count}} files served",
+    "served_other": "{{count}} files served"
+  },
+  "dnsHint": {
+    "label": "DNS status",
+    "checking": "Checking DNS…",
+    "here": "Points to this server.",
+    "elsewhere": "Points to {{actual}}, but this server is {{expected}}.",
+    "missing": "No record yet. Add:",
+    "unknown": "Cannot tell: the DNS lookup failed.",
+    "proxied": "Cannot tell: a proxy is in front of this name.",
+    "noAddress": "Cannot tell: this server's address is unknown.",
+    "copy": "Copy {{value}}",
+    "copied": "Copied",
+    "more_one": "{{count}} more name not checked.",
+    "more_few": "{{count}} more names not checked.",
+    "more_other": "{{count}} more names not checked."
+  },
+  "expiry": {
+    "today": "Today",
+    "label": "Certificate expiry over {{days}} days",
+    "mark": {
+      "ok_one": "{{domain}}: {{count}} day left",
+      "ok_few": "{{domain}}: {{count}} days left",
+      "ok_other": "{{domain}}: {{count}} days left",
+      "expiring_one": "{{domain}}: expiring soon, {{count}} day left",
+      "expiring_few": "{{domain}}: expiring soon, {{count}} days left",
+      "expiring_other": "{{domain}}: expiring soon, {{count}} days left",
+      "expired_one": "{{domain}}: expired {{count}} day ago",
+      "expired_few": "{{domain}}: expired {{count}} days ago",
+      "expired_other": "{{domain}}: expired {{count}} days ago"
+    },
+    "group": "{{count}} certificates, {{expired}} expired, {{expiring}} expiring soon",
+    "more": "and {{count}} more",
+    "days_one": "{{count}} day",
+    "days_few": "{{count}} days",
+    "days_other": "{{count}} days",
+    "summary_one": "Certificate expiry: {{count}} certificate, {{expiring}} expiring or expired",
+    "summary_few": "Certificate expiry: {{count}} certificates, {{expiring}} expiring or expired",
+    "summary_other": "Certificate expiry: {{count}} certificates, {{expiring}} expiring or expired"
+  },
+  "clientCert": {
+    "row": "Client certificate",
+    "on": "Client certificate required",
+    "off": "No client certificate",
+    "refused": "CA unreadable, all visitors refused",
+    "add": "Require a client certificate",
+    "manage": "Manage",
+    "close": "Hide",
+    "caLabel": "CA certificate (PEM)",
+    "help": "Only visitors with a certificate signed by this CA can connect. Paste public certificates, never a private key. The app's other addresses are not covered.",
+    "keyPasted": "This contains a private key. Paste only the CA certificate.",
+    "save": "Save",
+    "saving": "Saving...",
+    "remove": "Remove requirement",
+    "removeTitle": "Stop requiring a certificate on {{domain}}?",
+    "removeBody": "Anyone who can reach {{domain}} will be able to open it without a certificate.",
+    "confirmTitle": "Require a client certificate on {{domain}}?",
+    "confirmBody": "This turns on strict SNI for every domain on this server. A request whose TLS server name differs from its Host header, or that sends none (some outside proxies and health checks), is refused with 421.",
+    "pending": "Saved, but the edge has not applied it yet."
+  },
+  "checkAll": {
+    "button": "Check all domains",
+    "description": "Runs the diagnosis on every domain.",
+    "running": "Checked {{done}} of {{total}}",
+    "summary": "{{ready}} ready, {{failing}} failing",
+    "certificates": "Open TLS report in Certificates",
+    "copyPending": "Copy pending DNS records ({{count}})",
+    "copied": "Copied"
+  },
+  "errorPageControl": {
+    "none": "No custom error pages",
+    "manage": "Manage",
+    "add": "Add error page",
+    "hide": "Hide",
+    "remove": "Remove",
+    "statusCode": "Status code",
+    "chooseCode": "Choose a status code",
+    "html": "Custom HTML",
+    "htmlHint": "Served with the same status code, replacing whatever the backend (or Caddy itself, if the container is unreachable) would otherwise return.",
+    "saving": "Saving...",
+    "save": "Save",
+    "customPages_one": "{{count}} custom error page",
+    "customPages_few": "{{count}} custom error pages",
+    "customPages_other": "{{count}} custom error pages"
+  },
+  "redirectControl": {
+    "redirectingTo": "Redirecting to {{url}}",
+    "none": "No redirect",
+    "manage": "Manage",
+    "add": "Add redirect",
+    "hide": "Hide",
+    "targetUrl": "Target URL",
+    "targetHint": "Every request to {{domain}} is redirected here instead of reaching its container.",
+    "type": "Redirect type",
+    "permanent": "301 Permanent (recommended)",
+    "temporary": "302 Temporary",
+    "permanentHint": "Browsers and search engines remember this redirect and stop checking the original domain.",
+    "temporaryHint": "Browsers re-check the original domain on future visits, for a redirect you expect to undo.",
+    "saving": "Saving...",
+    "save": "Save",
+    "removing": "Removing...",
+    "removeTitle": "Remove the redirect for {{domain}}?",
+    "removeBody": "Visitors will reach the container again, and the target URL {{url}} is not kept.",
+    "remove": "Remove redirect"
+  },
+  "basicAuthUi": {
+    "usernameRequired": "A username is required.",
+    "passwordRequired": "A password is required the first time this domain is protected.",
+    "on": "Basic auth on",
+    "off": "Not protected",
+    "manage": "Manage",
+    "protect": "Protect with basic auth",
+    "hide": "Hide",
+    "username": "Username",
+    "password": "Password",
+    "choosePassword": "Choose a password",
+    "keepHelp": "A password is already set. Leave blank to keep it.",
+    "newHelp": "Anyone visiting this domain will be asked for these credentials.",
+    "saving": "Saving...",
+    "save": "Save",
+    "removing": "Removing...",
+    "remove": "Remove protection"
+  }
+}
