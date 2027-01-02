@@ -1,0 +1,8 @@
+{
+  "title": "Promote later, only if it stays healthy",
+  "when": "When",
+  "healthy": "Healthy for at least (minutes)",
+  "submit": "Schedule",
+  "done": "Scheduled. It is canceled and reported if the app turns unhealthy or is redeployed.",
+  "past": "Pick a time in the future."
+}
