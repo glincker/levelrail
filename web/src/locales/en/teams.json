@@ -13,14 +13,14 @@
     "defaultHint": "The default team is the instance itself. Instance admins manage its members on the Users page and here.",
     "eyebrow": "Access",
     "help": "Teams and roles guide",
-    "count_one": "{{count}} team",
-    "count_other": "{{count}} teams",
-    "memberCount_one": "{{count}} member",
-    "memberCount_other": "{{count}} members",
     "banner": {
       "title": "Everyone is in the default team",
       "body": "Create a team to give a group its own projects, environments, apps and databases, with its own owners and members."
-    }
+    },
+    "count_one": "{{count}} team",
+    "count_other": "{{count}} teams",
+    "memberCount_one": "{{count}} member",
+    "memberCount_other": "{{count}} members"
   },
   "roles": {
     "owner": "Owner",
