@@ -1,27 +1,27 @@
 {
-  "title": "サーバー情報",
-  "description": "このサーバーのみの情報です。他のサーバーは含みません。",
-  "unsupported": "このサーバーでは利用できません。",
+  "title": "Server facts",
+  "description": "This server only, not other servers.",
+  "unsupported": "Not available on this server.",
   "services": {
-    "title": "失敗したサービス",
-    "none": "失敗したサービスはありません。"
+    "title": "Failed services",
+    "none": "No failed services."
   },
   "conntrack": {
-    "title": "接続追跡",
-    "use": "{{limit}} 件中 {{used}} 件を使用中 ({{percent}}%)。"
+    "title": "Connection tracking",
+    "use": "{{used}} of {{limit}} entries used ({{percent}}%)."
   },
   "zombies": {
-    "title": "ゾンビプロセス",
-    "none": "ゾンビプロセスはありません。",
-    "parent": "{{name}} (PID {{pid}}): {{count}} 件が未回収"
+    "title": "Zombie processes",
+    "none": "No zombie processes.",
+    "parent": "{{name}} (PID {{pid}}): {{count}} not collected"
   },
   "folders": {
-    "title": "容量の大きいフォルダー",
-    "path": "スキャンするフォルダー",
-    "scan": "スキャン",
-    "scanning": "スキャン中...",
-    "total": "{{path}} は {{size}} を使用しています。",
-    "partial": "スキャンが途中で止まったため、表示のサイズは下限値です。",
-    "unreadable_other": "{{count}} 件のフォルダーを開けませんでした。"
+    "title": "Biggest folders",
+    "path": "Folder to scan",
+    "scan": "Scan",
+    "scanning": "Scanning...",
+    "total": "{{path}} uses {{size}}.",
+    "partial": "The scan stopped early, so these sizes are lower bounds.",
+    "unreadable_other": "{{count}} folders could not be opened."
   }
 }
