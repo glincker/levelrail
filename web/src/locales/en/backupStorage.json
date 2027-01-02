@@ -17,20 +17,12 @@
   "freed": "Freed {{size}}.",
   "versionedNote": "The bucket keeps old versions. Nothing is freed until a bucket lifecycle rule expires noncurrent versions.",
   "suspendedNote": "Versioning is suspended on this bucket. A delete can be final, and older versions may still use space.",
-  "summary_one": "{{count}} object, {{size}}, checked {{at}}",
-  "summary_other": "{{count}} objects, {{size}}, checked {{at}}",
-  "oldVersions_one": "{{count}} old version, {{size}}. Only a bucket rule can expire it.",
-  "oldVersions_other": "{{count}} old versions, {{size}}. Only a bucket rule can expire them.",
-  "planSummary_one": "{{count}} item will be removed, {{size}}. This cannot be undone.",
-  "planSummary_other": "{{count}} items will be removed, {{size}}. This cannot be undone.",
-  "removeLeftovers_one": "Delete {{count}} object",
-  "removeLeftovers_other": "Delete {{count}} objects",
   "missing": {
-    "title_one": "{{count}} backup is missing from the storage",
-    "title_other": "{{count}} backups are missing from the storage",
     "next": "They are recorded as succeeded but their files are gone, so they cannot be restored from here. Open each one and take a new backup now, or verify it.",
     "notChecked": "Missing backups were not checked because the storage was not listed to the end.",
-    "truncated": "Only the newest missing backups are shown."
+    "truncated": "Only the newest missing backups are shown.",
+    "title_one": "{{count}} backup is missing from the storage",
+    "title_other": "{{count}} backups are missing from the storage"
   },
   "fewer": {
     "title": "Keep fewer backups",
@@ -38,14 +30,14 @@
     "days": "Remove after days (0 is never)",
     "rule": "A backup is removed when it is beyond the newest to keep or older than the days, even if it is one of the newest. Backups on every target count, and only this target is shown. Daily, weekly and monthly volume rules apply first. Backups without an active schedule are never removed.",
     "preview": "Show what it frees",
+    "row": "{{deleted}} removed, {{kept}} stay, {{size}}",
+    "applyHint": "This is a preview. Change retention on each backup schedule to apply it.",
     "result_one": "{{count}} backup would be removed, {{size}}.",
     "result_other": "{{count}} backups would be removed, {{size}}.",
-    "row": "{{deleted}} removed, {{kept}} stay, {{size}}",
     "restored_one": "{{count}} kept because it was restored",
     "restored_other": "{{count}} kept because they were restored",
     "referenced_one": "{{count}} kept because a restore point, a deploy snapshot or an upgrade uses it",
-    "referenced_other": "{{count}} kept because a restore point, a deploy snapshot or an upgrade uses them",
-    "applyHint": "This is a preview. Change retention on each backup schedule to apply it."
+    "referenced_other": "{{count}} kept because a restore point, a deploy snapshot or an upgrade uses them"
   },
   "reason": {
     "no_record": "no record on this server, never removed",
@@ -82,5 +74,13 @@
     "price": "Price per GiB per month",
     "monthly": "About {{amount}} per month",
     "noPrice": "Enter a price to see the monthly cost"
-  }
+  },
+  "summary_one": "{{count}} object, {{size}}, checked {{at}}",
+  "summary_other": "{{count}} objects, {{size}}, checked {{at}}",
+  "oldVersions_one": "{{count}} old version, {{size}}. Only a bucket rule can expire it.",
+  "oldVersions_other": "{{count}} old versions, {{size}}. Only a bucket rule can expire them.",
+  "planSummary_one": "{{count}} item will be removed, {{size}}. This cannot be undone.",
+  "planSummary_other": "{{count}} items will be removed, {{size}}. This cannot be undone.",
+  "removeLeftovers_one": "Delete {{count}} object",
+  "removeLeftovers_other": "Delete {{count}} objects"
 }
