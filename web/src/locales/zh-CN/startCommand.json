@@ -1,23 +1,23 @@
 {
-  "title": "启动命令",
-  "tip": "每行一个参数，按原样传递，不经过 shell。",
-  "imageDefault": "使用镜像默认值。",
-  "programRequired": "程序名不能为空。",
-  "save": "保存",
-  "saving": "正在保存",
-  "saved": "启动命令已保存。",
+  "title": "Start command",
+  "tip": "Each row is one argument, passed as written without a shell.",
+  "imageDefault": "Using the image default.",
+  "programRequired": "The program name cannot be empty.",
+  "save": "Save",
+  "saving": "Saving",
+  "saved": "Start command saved.",
   "entrypoint": {
-    "title": "入口点",
-    "help": "启动容器的程序。",
-    "argument": "入口点参数 {{n}}",
-    "remove": "删除入口点参数 {{n}}",
-    "add": "添加入口点参数"
+    "title": "Entrypoint",
+    "help": "The program that starts the container.",
+    "argument": "Entrypoint argument {{n}}",
+    "remove": "Remove entrypoint argument {{n}}",
+    "add": "Add entrypoint argument"
   },
   "command": {
-    "title": "命令",
-    "help": "传给入口点的参数，或程序本身。",
-    "argument": "命令参数 {{n}}",
-    "remove": "删除命令参数 {{n}}",
-    "add": "添加命令参数"
+    "title": "Command",
+    "help": "Arguments passed to the entrypoint, or the program itself.",
+    "argument": "Command argument {{n}}",
+    "remove": "Remove command argument {{n}}",
+    "add": "Add command argument"
   }
 }
