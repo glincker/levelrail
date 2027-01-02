@@ -1,50 +1,50 @@
 {
-  "title": "Корректная остановка",
-  "loadError": "Не удалось загрузить результаты остановок: {{error}}",
+  "title": "Clean stops",
+  "loadError": "Stop results could not be loaded: {{error}}",
   "state": {
-    "forced": "Принудительно завершено при {{forced}} из последних {{stops}} остановок.",
-    "clean": "Последняя остановка прошла корректно.",
-    "no_data": "Остановки пока не записаны.",
-    "not_measured": "На этом сервере не измеряется."
+    "forced": "Killed on {{forced}} of its last {{stops}} stops.",
+    "clean": "The last stop was clean.",
+    "no_data": "No stop recorded yet.",
+    "not_measured": "Not measured on this server."
   },
   "reason": {
-    "no_handler": "Приложение не обрабатывает сигнал остановки. Ему нужен небольшой процесс init.",
-    "slow_handler": "Приложению нужно больше времени на остановку, чем отведено. Более долгое ожидание удлиняет деплой.",
-    "shell_wrapper": "Команду запуска выполняет оболочка и не передаёт сигнал остановки. Добавьте exec перед последней командой.",
-    "unknown": "Причина неизвестна, поэтому автоматически ничего не меняется.",
-    "init_first": "Приложение не остановилось по запросу. Будучи первым процессом, оно может игнорировать сигнал, поэтому сначала пробуется небольшой процесс init.",
-    "unmeasured": "Увеличенное ожидание ещё не измерено. Сначала перезапустите или задеплойте приложение."
+    "no_handler": "The app has no handler for the stop signal. It needs a small init process.",
+    "slow_handler": "The app needs more time to stop than it is given. A longer wait makes deploys longer.",
+    "shell_wrapper": "A shell runs the start command and does not pass the stop signal on. Put exec before the final command.",
+    "unknown": "The reason is not known, so nothing is changed automatically.",
+    "init_first": "The app did not stop when asked. As the first process it may ignore the signal, so a small init process is tried first.",
+    "unmeasured": "The longer wait has not been measured yet. Restart or deploy the app first."
   },
   "plan": {
-    "init": "Процесс init: {{from}} на {{to}}. Приложение перезапустится для измерения.",
-    "stop_timeout": "Ожидание остановки: {{from}} с на {{to}} с. Приложение перезапустится для измерения."
+    "init": "Init process: {{from}} to {{to}}. The app restarts to measure.",
+    "stop_timeout": "Stop wait: {{from}} s to {{to}} s. The app restarts to measure."
   },
-  "fix": "Исправить и проверить",
-  "checking": "Проверяется следующая остановка",
+  "fix": "Fix and check",
+  "checking": "Checking the next stop",
   "check": {
-    "checking": "Проверяется следующая остановка",
-    "fixed": "Корректно остановилось за {{seconds}} с.",
-    "put_back": "Приложение всё ещё завершается принудительно, прежнее значение восстановлено.",
-    "kept": "Новая настройка сохранена, но проверка не завершена.",
-    "failed": "Проверка не удалась. Посмотрите хронологию приложения."
+    "checking": "Checking the next stop",
+    "fixed": "Stopped cleanly in {{seconds}} s.",
+    "put_back": "It was still killed, so the old value was put back.",
+    "kept": "The new setting is saved, but the check did not finish.",
+    "failed": "The check failed. Look at the app timeline."
   },
   "confirm": {
-    "title": "Исправить и перезапустить {{app}}?",
-    "replacements": "Контейнер заменяется дважды, а при возврате старого значения трижды.",
-    "downtime": "Приложение с одной репликой недоступно во время замены."
+    "title": "Fix and restart {{app}}?",
+    "replacements": "The container is replaced twice, three times if the old value is put back.",
+    "downtime": "An app with one replica is unavailable while it is replaced."
   },
   "list": {
-    "title": "Как останавливаются приложения",
-    "loading": "Загрузка данных об остановках",
-    "retry": "Повторить",
-    "empty": "Пока нет приложений.",
-    "forced": "Последняя остановка принудительная ({{forced}} из {{stops}})",
-    "clean": "Чистая",
-    "no_data": "Остановок не было",
-    "not_measured": "Не измерено",
-    "seconds": "{{seconds}} с",
-    "fix": "Исправить в приложении",
-    "fixName": "Исправить остановку {{app}}",
-    "showMore": "Показать ещё {{count}}"
+    "title": "How apps stop",
+    "loading": "Loading how apps stop",
+    "retry": "Try again",
+    "empty": "No app to show yet.",
+    "forced": "Forced on the last stop ({{forced}} of {{stops}})",
+    "clean": "Clean",
+    "no_data": "No stop recorded",
+    "not_measured": "Not measured",
+    "seconds": "{{seconds}} s",
+    "fix": "Fix on the app",
+    "fixName": "Fix how {{app}} stops",
+    "showMore": "Show {{count}} more"
   }
 }
