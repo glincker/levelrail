@@ -1,136 +1,136 @@
 {
-  "title": "Integrationen",
+  "title": "Integrations",
   "channelKind": {
-    "generic": "Allgemeiner Webhook",
-    "email": "E-Mail",
-    "webpush": "Browser-Push"
+    "generic": "Generic webhook",
+    "email": "Email",
+    "webpush": "Browser push"
   },
-  "description": "Alle verbundenen Dienste mit Zustand und Ablauf, und wo du weitere hinzufügst.",
-  "retry": "Erneut versuchen",
-  "loadFailed": "Verbindungen konnten nicht geladen werden.",
+  "description": "Every connected service, its health and expiry, and where to add more.",
+  "retry": "Retry",
+  "loadFailed": "Could not load connections.",
   "connected": {
-    "title": "Verbunden"
+    "title": "Connected"
   },
   "empty": {
-    "title": "Noch nichts verbunden",
-    "description": "Verbinde unten im Katalog einen Git-Host, eine Registry oder einen Benachrichtigungskanal.",
-    "intro": "Verbinden Sie unten einen Git-Host, eine Registry oder einen Benachrichtigungskanal, um zu starten.",
-    "noMatch": "Keine Verbindung passt zu diesen Filtern."
+    "title": "Nothing connected yet",
+    "description": "Connect a git host, registry or notification channel from the catalogue below.",
+    "intro": "Connect a git host, registry or notification channel below to get started.",
+    "noMatch": "No connections match these filters."
   },
   "filters": {
-    "searchLabel": "Verbindungen durchsuchen",
-    "searchPlaceholder": "Nach Name, Konto oder Host suchen",
-    "kind": "Art",
-    "scope": "Bereich",
-    "health": "Zustand",
-    "allKinds": "Alle Arten",
-    "allScopes": "Alle Bereiche",
-    "allHealth": "Jeder Zustand",
-    "clear": "Filter zurücksetzen"
+    "searchLabel": "Search connections",
+    "searchPlaceholder": "Search by name, account or host",
+    "kind": "Kind",
+    "scope": "Scope",
+    "health": "Health",
+    "allKinds": "All kinds",
+    "allScopes": "All scopes",
+    "allHealth": "Any health",
+    "clear": "Clear filters"
   },
   "kinds": {
     "git": "Git",
     "registry": "Registries",
-    "notify": "Benachrichtigungen",
+    "notify": "Notifications",
     "secret": "Secrets",
     "dns": "DNS",
     "cloud": "Cloud",
     "webhook": "Webhooks"
   },
   "scopes": {
-    "instance": "Instanz",
-    "org": "Organisation",
+    "instance": "Instance",
+    "org": "Org",
     "app": "App"
   },
   "health": {
-    "ok": "Gesund",
-    "degraded": "Eingeschränkt",
-    "needs_reconnect": "Neu verbinden",
-    "expired": "Abgelaufen",
-    "unknown": "Nicht geprüft"
+    "ok": "Healthy",
+    "degraded": "Degraded",
+    "needs_reconnect": "Needs reconnect",
+    "expired": "Expired",
+    "unknown": "Not checked"
   },
   "authMethods": {
-    "app_install": "App-Installation",
+    "app_install": "App install",
     "oauth": "OAuth",
     "token": "Token",
-    "workload_identity": "Workload-Identität",
-    "url_secret": "Geheime URL"
+    "workload_identity": "Workload identity",
+    "url_secret": "Secret URL"
   },
   "categories": {
     "git": "Git",
     "registry": "Registries",
-    "notify": "Benachrichtigungen",
+    "notify": "Notifications",
     "secret": "Secrets",
     "dns": "DNS",
     "cloud": "Cloud",
     "webhook": "Webhooks",
-    "ci": "CI-Identität",
+    "ci": "CI identity",
     "observability": "Observability",
-    "addon": "App-Add-ons"
+    "addon": "App add-ons"
   },
   "methods": {
-    "one_click": "Ein Klick",
-    "guided_oauth": "Geführtes OAuth",
+    "one_click": "One click",
+    "guided_oauth": "Guided OAuth",
     "token": "Token",
-    "settings_page": "Einstellungsseite"
+    "settings_page": "Settings page"
   },
   "connect": {
-    "one_click": "Verbinden",
-    "guided_oauth": "Einrichten",
-    "token": "Token hinzufügen",
-    "settings_page": "Öffnen"
+    "one_click": "Connect",
+    "guided_oauth": "Set up",
+    "token": "Add token",
+    "settings_page": "Open"
   },
   "card": {
-    "lastUsed": "Genutzt {{when}}",
-    "neverUsed": "Nie genutzt",
-    "default": "Standard",
-    "manage": "Verwalten",
-    "reconnect": "Neu verbinden",
-    "manageNamed": "{{name}} verwalten",
-    "reconnectNamed": "{{name}} neu verbinden",
-    "bound_one": "{{count}} Bindung",
-    "bound_other": "{{count}} Bindungen",
-    "bind": "Binden",
-    "unbind": "Lösen",
-    "bindNamed": "{{name}} binden",
-    "unbindNamed": "{{name}} lösen",
-    "dates": "Termine setzen",
-    "datesNamed": "Termine für {{name}} setzen",
-    "rotateAfter": "Rotieren nach {{date}}"
+    "lastUsed": "Used {{when}}",
+    "neverUsed": "Never used",
+    "default": "Default",
+    "manage": "Manage",
+    "reconnect": "Reconnect",
+    "manageNamed": "Manage {{name}}",
+    "reconnectNamed": "Reconnect {{name}}",
+    "bind": "Bind",
+    "unbind": "Unbind",
+    "bindNamed": "Bind {{name}}",
+    "unbindNamed": "Unbind {{name}}",
+    "dates": "Set dates",
+    "datesNamed": "Set dates for {{name}}",
+    "rotateAfter": "Rotate after {{date}}",
+    "bound_one": "{{count}} binding",
+    "bound_other": "{{count}} bindings"
   },
   "expiry": {
-    "expiresToday": "Läuft heute ab",
-    "autoRenew": "erneuert sich automatisch",
-    "expiresInDays_one": "Läuft in {{count}} Tag ab",
-    "expiresInDays_other": "Läuft in {{count}} Tagen ab",
-    "expiredDaysAgo_one": "Vor {{count}} Tag abgelaufen",
-    "expiredDaysAgo_other": "Vor {{count}} Tagen abgelaufen"
+    "expiresToday": "Expires today",
+    "autoRenew": "auto renews",
+    "expiresInDays_one": "Expires in {{count}} day",
+    "expiresInDays_other": "Expires in {{count}} days",
+    "expiredDaysAgo_one": "Expired {{count}} day ago",
+    "expiredDaysAgo_other": "Expired {{count}} days ago"
   },
   "attention": {
-    "title_one": "{{count}} Verbindung braucht Aufmerksamkeit",
-    "title_other": "{{count}} Verbindungen brauchen Aufmerksamkeit"
+    "title_one": "{{count}} connection needs attention",
+    "title_other": "{{count}} connections need attention"
   },
   "catalog": {
-    "title": "Integration hinzufügen",
-    "description": "Jede Schaltfläche öffnet die Seite, die diese Verbindung verwaltet.",
-    "empty": "Keine Integrationen verfügbar.",
-    "loadFailed": "Der Katalog konnte nicht geladen werden.",
-    "connectNamed": "{{name}} verbinden"
+    "title": "Add an integration",
+    "description": "Each button opens the page that owns that connection.",
+    "empty": "No integrations are available.",
+    "loadFailed": "Could not load the catalogue.",
+    "connectNamed": "Connect {{name}}"
   },
   "wizard": {
     "title": "Integration",
-    "description": "Einen Git-Host, eine Registry, einen Benachrichtiger oder ein Cloud-Konto verbinden."
+    "description": "Connect a git host, registry, notifier or cloud account."
   },
   "infra": {
-    "title": "Cloud und Infrastruktur",
-    "cloud": "Cloud-Anbieter",
-    "cloudAll": "Cloud-Anbieter",
-    "manage": "Verwalten",
-    "manageNamed": "{{name}} verwalten",
+    "title": "Cloud and infrastructure",
+    "cloud": "Cloud providers",
+    "cloudAll": "Cloud providers",
+    "manage": "Manage",
+    "manageNamed": "Manage {{name}}",
     "status": {
-      "connected": "Verbunden",
-      "not_connected": "Nicht verbunden",
-      "test_failed": "Test fehlgeschlagen"
+      "connected": "Connected",
+      "not_connected": "Not connected",
+      "test_failed": "Test failed"
     },
     "providers": {
       "oracle": "Oracle Cloud",
@@ -141,109 +141,109 @@
       "digitalocean": "DigitalOcean"
     },
     "clusters": {
-      "title": "Kubernetes-Cluster",
-      "off": "Nicht aktiviert",
-      "connected_one": "{{count}} Cluster verbunden",
-      "connected_other": "{{count}} Cluster verbunden"
+      "title": "Kubernetes clusters",
+      "off": "Not enabled",
+      "connected_one": "{{count}} cluster connected",
+      "connected_other": "{{count}} clusters connected"
     },
     "links": {
       "git": {
         "title": "Git",
-        "hint": "GitHub, GitLab und andere Hosts"
+        "hint": "GitHub, GitLab and other hosts"
       },
       "dns": {
         "title": "DNS",
-        "hint": "Anbieter für deine Zonen"
+        "hint": "Providers that manage your zones"
       },
       "tunnels": {
-        "title": "Tunnel",
-        "hint": "Server ohne offene Ports erreichen"
+        "title": "Tunnels",
+        "hint": "Reach servers without open ports"
       },
       "notifications": {
-        "title": "Benachrichtigungen",
-        "hint": "Kanäle für Alarme und Ereignisse"
+        "title": "Notifications",
+        "hint": "Channels for alerts and events"
       }
     }
   },
   "fields": {
     "logDrain": {
       "type": {
-        "label": "Zieltyp",
-        "help": "Wohin die Logs gehen: HTTP-Endpunkt oder Syslog."
+        "label": "Sink type",
+        "help": "Where the logs are sent: an HTTP endpoint or syslog."
       },
       "target_http": {
-        "label": "Ziel-URL",
-        "help": "HTTP-URL, die den Log-Strom erhält."
+        "label": "Endpoint URL",
+        "help": "HTTP URL that receives the log stream."
       },
       "target_syslog": {
-        "label": "Ziel",
-        "help": "Syslog-Adresse als network://host:port. Leer lassen für lokales Syslog."
+        "label": "Syslog address",
+        "help": "Syslog address as network://host:port. Leave empty for local syslog."
       },
       "header_name": {
-        "label": "Name des Auth-Headers",
-        "help": "Optionaler Header, der mit jedem Batch gesendet wird, zum Beispiel Authorization oder X-Api-Key."
+        "label": "Auth header name",
+        "help": "Optional header sent with every batch, for example Authorization or X-Api-Key."
       },
       "header_value": {
-        "label": "Wert des Auth-Headers",
-        "help": "Verschlüsselt gespeichert und nie wieder angezeigt. Leer lassen, um den gespeicherten Wert zu behalten."
+        "label": "Auth header value",
+        "help": "Stored encrypted and never shown again. Leave blank to keep the stored value."
       },
       "enabled": {
-        "label": "Weiterleitung",
-        "help": "Weiterleitung ein- oder ausschalten, ohne die Einstellungen zu verlieren."
+        "label": "Forwarding",
+        "help": "Turn forwarding on or pause it without losing the settings."
       },
       "target_splunk": {
-        "label": "HEC-Endpunkt-URL",
-        "help": "URL des Splunk HTTP Event Collector. Der Ereignispfad wird ergänzt, falls er fehlt."
+        "label": "HEC endpoint URL",
+        "help": "Splunk HTTP Event Collector URL. The event path is added when missing."
       },
       "token": {
-        "label": "HEC-Token",
-        "help": "Verschlüsselt gespeichert und nie wieder angezeigt. Leer lassen, um den gespeicherten Wert zu behalten."
+        "label": "HEC token",
+        "help": "Stored encrypted and never shown again. Leave blank to keep the stored value."
       },
       "index": {
         "label": "Index",
-        "help": "Optionaler Splunk-Index für die Ereignisse."
+        "help": "Optional Splunk index for the events."
       },
       "target_elasticsearch": {
-        "label": "Cluster-URL",
-        "help": "Basis-URL von Elasticsearch oder OpenSearch. Der Bulk-Pfad wird ergänzt, falls er fehlt."
+        "label": "Cluster URL",
+        "help": "Elasticsearch or OpenSearch base URL. The bulk path is added when missing."
       },
       "username": {
-        "label": "Benutzername",
-        "help": "Benutzer für Basic Auth. Leer lassen, um die Zugangsdaten als API-Schlüssel zu senden."
+        "label": "Username",
+        "help": "Basic auth user. Leave empty to send the credential as an API key."
       },
       "credential": {
-        "label": "Passwort oder API-Schlüssel",
-        "help": "Verschlüsselt gespeichert und nie wieder angezeigt. Leer lassen, um den gespeicherten Wert zu behalten."
+        "label": "Password or API key",
+        "help": "Stored encrypted and never shown again. Leave blank to keep the stored value."
       },
       "index_elasticsearch": {
-        "label": "Indexname",
-        "help": "Name des Index oder Datenstroms, passend zu deiner Indexvorlage. {date} steht für den UTC-Tag. Leer verwendet den Standard."
+        "label": "Index name",
+        "help": "Index or data stream name, matching your index template. Use {date} for the UTC day. Empty uses the default."
       }
     },
     "notificationChannel": {
       "kind": {
-        "label": "Kanaltyp",
-        "help": "Wohin der Alarm oder Deploy-Hinweis gesendet wird."
+        "label": "Channel type",
+        "help": "Where the alert or deploy notice is sent."
       },
       "name": {
         "label": "Name",
-        "help": "Anzeigename im Dashboard und in der CLI."
+        "help": "Display name shown in the dashboard and the CLI."
       },
       "notify_url_webhook": {
-        "label": "Webhook-URL",
-        "help": "Gesendet werden: App-Name, Image/Tag, Erfolg oder Fehler sowie bei einem Fehler die Fehlermeldung. Sonst nichts über Ihre App."
+        "label": "Webhook URL",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "notify_url_email": {
-        "label": "E-Mail-Adresse für Benachrichtigungen",
-        "help": "Gesendet werden: App-Name, Image/Tag, Erfolg oder Fehler sowie bei einem Fehler die Fehlermeldung. Sonst nichts über Ihre App."
+        "label": "Notify email address",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "notify_url_ntfy": {
-        "label": "Topic-URL",
-        "help": "Gesendet werden: App-Name, Image/Tag, Erfolg oder Fehler sowie bei einem Fehler die Fehlermeldung. Sonst nichts über Ihre App."
+        "label": "Topic URL",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "notify_url_gotify": {
-        "label": "Endpunkt-URL für Nachrichten",
-        "help": "Gesendet werden: App-Name, Image/Tag, Erfolg oder Fehler sowie bei einem Fehler die Fehlermeldung. Sonst nichts über Ihre App."
+        "label": "Message endpoint URL",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "notify_url_matrix": {
         "label": "Matrix homeserver URL",
@@ -254,251 +254,251 @@
         "help": "Server URL with the bot email and API key as user:password, plus a stream and optional topic query parameter. Percent-encode the @ in the bot email."
       },
       "pushover_user_key": {
-        "label": "Pushover-User-Key",
-        "help": "Ihr User-Key aus dem Pushover-Dashboard."
+        "label": "Pushover User Key",
+        "help": "Your user key from the Pushover dashboard."
       },
       "pushover_api_token": {
-        "label": "Pushover-API-Token der Anwendung",
-        "help": "Gesendet werden: App-Name, Image/Tag, Erfolg oder Fehler sowie bei einem Fehler die Fehlermeldung. Sonst nichts über Ihre App."
+        "label": "Pushover Application API Token",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "pagerduty_routing_key": {
         "label": "Integration/Routing Key",
-        "help": "Gesendet werden: App-Name, Image/Tag, Erfolg oder Fehler sowie bei einem Fehler die Fehlermeldung. Sonst nichts über Ihre App."
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "resend_api_key": {
-        "label": "Resend-API-Key",
-        "help": "API-Schlüssel mit Berechtigung zum Senden von E-Mails."
+        "label": "Resend API Key",
+        "help": "API key with permission to send email."
       },
       "resend_to": {
-        "label": "Ziel-E-Mail-Adresse",
-        "help": "Adresse, die die Alarm-E-Mail erhält."
+        "label": "Destination email address",
+        "help": "Address that receives the alert email."
       },
       "resend_from": {
-        "label": "Absenderadresse (optional)",
-        "help": "Absender einer in Resend verifizierten Domain. Ohne Angabe wird onboarding@resend.dev verwendet."
+        "label": "From address (optional)",
+        "help": "Sender on a domain you verified in Resend. Left blank, onboarding@resend.dev is used."
       },
       "opsgenie_api_key": {
-        "label": "Opsgenie-API-Key",
-        "help": "Gesendet werden: App-Name, Image/Tag, Erfolg oder Fehler sowie bei einem Fehler die Fehlermeldung. Sonst nichts über Ihre App."
+        "label": "Opsgenie API Key",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "enabled": {
-        "label": "Zustellung",
-        "help": "Benachrichtigungen hier senden oder pausieren, ohne den Kanal zu löschen."
+        "label": "Delivery",
+        "help": "Send notifications here, or pause them without deleting the channel."
       },
       "notify_device_login": {
-        "label": "Hinweise zur Geräteanmeldung",
-        "help": "Hinweis nur mit Link, wenn eine CLI-Anmeldung auf Freigabe wartet. Der Code wird nie mitgesendet."
-      },
-      "notify_device_login_expired": {
-        "label": "Hinweise zu abgelaufener Geräteanmeldung",
-        "help": "Hinweis nur mit Link, wenn eine wartende CLI-Anmeldung ungenehmigt abläuft. Der Code wird nie mitgesendet."
+        "label": "Device login alerts",
+        "help": "Link-only notice when a CLI login is waiting for approval. The code is never included."
       },
       "message_template": {
         "label": "Message text",
         "help": "Replaces the text of deploy and alert messages. Variables: {{app}}, {{author}}, {{commit}}, {{url}}, {{status}}, {{image}}, {{error}}, {{rule}}, {{resource}}, {{value}}. Leave empty for the default message."
+      },
+      "notify_device_login_expired": {
+        "label": "Expired device login alerts",
+        "help": "Link-only notice when a pending CLI login expires unapproved. The code is never included."
       }
     },
     "dnsProvider": {
       "provider": {
-        "label": "Anbieter",
-        "help": "DNS-Anbieter, bei dem die Einträge Ihrer Domain liegen."
+        "label": "Provider",
+        "help": "DNS host that holds the records for your domain."
       },
       "cloudflare": {
         "token": {
-          "label": "Cloudflare-API-Token",
-          "help": "API-Token mit Berechtigung Zone:DNS:Edit, nicht der globale API-Schlüssel."
+          "label": "Cloudflare API token",
+          "help": "Scoped API token with Zone:DNS:Edit permission, not the global API key."
         }
       },
       "route53": {
         "access_key_id": {
-          "label": "AWS Access Key ID",
-          "help": "Access Key ID eines IAM-Benutzers mit Zugriff auf die Hosted Zone."
+          "label": "AWS access key ID",
+          "help": "Access key ID of an IAM user with access to the hosted zone."
         },
         "secret_access_key": {
-          "label": "AWS Secret Access Key",
-          "help": "Verschlüsselt gespeichert und nie wieder angezeigt."
+          "label": "AWS secret access key",
+          "help": "Stored encrypted and never shown again."
         },
         "region": {
           "label": "Region (optional)",
-          "help": "Ohne Angabe gilt die Standard-Regionskette des AWS SDK."
+          "help": "Left empty, the AWS SDK default region chain applies."
         },
         "hosted_zone_id": {
-          "label": "Hosted-Zone-ID (optional)",
-          "help": "Ohne Angabe wird die Zone über die passende Domain gefunden."
+          "label": "Hosted zone ID (optional)",
+          "help": "Left empty, the zone is found by matching the domain."
         }
       },
       "googlecloud": {
         "service_account_json": {
-          "label": "JSON-Schlüssel des Dienstkontos",
-          "help": "Benötigt Cloud-DNS-Administratorrechte. Nach dem Speichern nie wieder angezeigt."
+          "label": "Service account JSON key",
+          "help": "Needs Cloud DNS admin rights. Never shown again after saving."
         }
       }
     },
     "registryCredential": {
       "name": {
         "label": "Name",
-        "help": "In Listen angezeigt und in app.yaml per Name referenziert."
+        "help": "Shown in lists and referenced by name from app.yaml."
       },
       "registry_host": {
-        "label": "Registry-Host",
-        "help": "Hostname der Registry, zum Beispiel ghcr.io."
+        "label": "Registry host",
+        "help": "Hostname of the registry, for example ghcr.io."
       },
       "username": {
-        "label": "Benutzername",
-        "help": "Konto zum Abrufen privater Images."
+        "label": "Username",
+        "help": "Account used to pull private images."
       },
       "password": {
-        "label": "Passwort (oder Zugriffstoken)",
-        "help": "Verschluesselt gespeichert und nie wieder angezeigt."
+        "label": "Password (or access token)",
+        "help": "Stored encrypted and never shown again."
       },
       "expires_at": {
-        "label": "Laeuft ab (optional)",
-        "help": "Nur wenn das Ablaufdatum bekannt ist. Es kann nicht automatisch erkannt werden."
+        "label": "Expires (optional)",
+        "help": "Only if you already know the expiry. It cannot be detected automatically."
       }
     }
   },
   "logDrain": {
-    "advanced": "Erweitert: Auth-Header (2 Felder)",
+    "advanced": "Advanced: auth header (2 fields)",
     "typeSplunk": "Splunk HEC",
-    "splunkHint": "Jeder Stapel von Logzeilen wird als Splunk-HEC-Ereignisse gesendet.",
-    "typeElasticsearch": "Elasticsearch oder OpenSearch",
-    "elasticsearchHint": "Jeder Stapel von Logzeilen wird über die Bulk-API gesendet und bei Fehlern mit Backoff erneut versucht.",
-    "removeTitle": "Log-Weiterleitung entfernen?",
-    "removeBody": "Die Logs von {{app}} werden nicht mehr weitergeleitet. Der gespeicherte Token und Header-Wert gehen verloren.",
-    "removeConfirm": "Weiterleitung entfernen",
+    "splunkHint": "Each batch of log lines is sent as Splunk HEC events.",
+    "typeElasticsearch": "Elasticsearch or OpenSearch",
+    "elasticsearchHint": "Each batch of log lines is sent with the bulk API, retried with backoff on errors.",
+    "removeTitle": "Remove the log drain?",
+    "removeBody": "The logs of {{app}} stop being forwarded. The stored token and header value are lost.",
+    "removeConfirm": "Remove drain",
     "state": {
-      "ok": "Zustellung läuft",
-      "failing": "Fehlgeschlagen",
-      "no_data": "Noch nichts gesendet"
+      "ok": "Delivering",
+      "failing": "Failing",
+      "no_data": "No lines sent yet"
     },
-    "lastSuccess": "Letzte Zustellung {{when}}",
-    "linesLost_one": "{{count}} Zeile verloren",
-    "linesLost_other": "{{count}} Zeilen verloren",
-    "editSettings": "Einstellungen bearbeiten",
-    "sentTo": "Wird bereits an {{name}} gesendet",
-    "notSentTo": "Wird nicht an {{name}} gesendet",
-    "sendThere": "Diese App auch dorthin senden",
-    "useOnOthers": "Für andere Apps verwenden",
-    "applyHint": "Ersetzt vorhandene Log-Weiterleitungen dieser Apps.",
-    "selectAll": "Alle auswählen",
-    "apply": "Auf {{count}} anwenden",
-    "applying": "Wird angewendet...",
-    "applyClose": "Fertig",
-    "applied": "Weiterleitung für {{count}} Apps gesetzt.",
-    "applyFailed": "Weiterleitung nicht gesetzt für: {{apps}}",
-    "targetRequired": "Ziel erforderlich.",
-    "httpNeedsUrl": "Ein HTTP-Drain braucht eine URL, an die Logzeilen per POST gesendet werden.",
-    "saved": "Log-Drain gespeichert.",
-    "paused": "Log-Drain pausiert.",
-    "forwarding": "Die Logs von {{app}} werden jetzt an dieses Ziel weitergeleitet.",
-    "configuredNotSent": "Die Logs von {{app}} sind für dieses Ziel konfiguriert, werden aber derzeit nicht gesendet.",
-    "saveFailed": "Log-Drain konnte nicht gespeichert werden.",
-    "removed": "Log-Drain entfernt.",
-    "noLonger": "Die Logs von {{app}} werden nicht mehr extern weitergeleitet.",
-    "removeFailed": "Log-Drain konnte nicht entfernt werden.",
-    "title": "Log-Drain",
-    "description": "Leitet die Container-Logs dieser App zusätzlich zum integrierten Log-Speicher oben an einen externen HTTP-Endpunkt oder Syslog-Server weiter.",
-    "httpWebhook": "HTTP-Webhook",
+    "lastSuccess": "Last delivery {{when}}",
+    "editSettings": "Edit settings",
+    "sentTo": "Already sent to {{name}}",
+    "notSentTo": "Not sent to {{name}}",
+    "sendThere": "Send this app there too",
+    "useOnOthers": "Use it on other apps",
+    "applyHint": "This replaces any log drain those apps already have.",
+    "selectAll": "Select all",
+    "apply": "Apply to {{count}}",
+    "applying": "Applying...",
+    "applyClose": "Done",
+    "applied": "Drain set on {{count}} apps.",
+    "applyFailed": "Could not set the drain on: {{apps}}",
+    "targetRequired": "Target required.",
+    "httpNeedsUrl": "An HTTP drain needs a URL to POST log lines to.",
+    "saved": "Log drain saved.",
+    "paused": "Log drain paused.",
+    "forwarding": "{{app}}'s logs now forward to this sink.",
+    "configuredNotSent": "{{app}}'s logs are configured for, but not currently sent to, this sink.",
+    "saveFailed": "Could not save log drain.",
+    "removed": "Log drain removed.",
+    "noLonger": "{{app}}'s logs are no longer forwarded externally.",
+    "removeFailed": "Could not remove log drain.",
+    "title": "Log drain",
+    "description": "Forward this app's container logs to an external HTTP endpoint or syslog server, in addition to the built-in log store above.",
+    "httpWebhook": "HTTP webhook",
     "syslog": "Syslog",
-    "localSyslog": "lokaler Syslog-Daemon",
-    "updateFailed": "Log-Drain konnte nicht aktualisiert werden.",
-    "enabledAria": "Log-Drain aktiviert",
-    "sinkType": "Zieltyp",
-    "endpointUrl": "Endpunkt-URL",
-    "hecUrl": "HEC-Endpunkt-URL",
-    "clusterUrl": "Cluster-URL",
-    "syslogAddress": "Syslog-Adresse",
-    "authHeaderName": "Name des Auth-Headers",
-    "authHeaderValue": "Wert des Auth-Headers",
-    "username": "Benutzername",
-    "password": "Passwort oder API-Schlüssel",
-    "hecToken": "HEC-Token",
-    "indexName": "Indexname",
+    "localSyslog": "local syslog daemon",
+    "updateFailed": "Could not update log drain.",
+    "enabledAria": "Log drain enabled",
+    "sinkType": "Sink type",
+    "endpointUrl": "Endpoint URL",
+    "hecUrl": "HEC endpoint URL",
+    "clusterUrl": "Cluster URL",
+    "syslogAddress": "Syslog address",
+    "authHeaderName": "Auth header name",
+    "authHeaderValue": "Auth header value",
+    "username": "Username",
+    "password": "Password or API key",
+    "hecToken": "HEC token",
+    "indexName": "Index name",
     "index": "Index",
-    "udpPlaceholder": "udp://logs.example.com:514 (leer für lokal)",
-    "postedHint": "Jeder Stapel Logzeilen wird als JSON-Array per POST hierher gesendet.",
-    "syslogHint": "network://host:port, z. B. udp://logs.example.com:514. Leer lassen, um an den lokalen Syslog-Daemon dieses Nodes zu schreiben.",
-    "saving": "Wird gespeichert...",
-    "update": "Aktualisieren",
-    "save": "Speichern",
-    "removing": "Wird entfernt...",
-    "remove": "Entfernen"
+    "udpPlaceholder": "udp://logs.example.com:514 (blank for local)",
+    "postedHint": "Each batch of log lines is POSTed here as a JSON array.",
+    "syslogHint": "network://host:port, e.g. udp://logs.example.com:514. Leave blank to write to this node’s local syslog daemon.",
+    "saving": "Saving...",
+    "update": "Update",
+    "save": "Save",
+    "removing": "Removing...",
+    "remove": "Remove",
+    "linesLost_one": "{{count}} line lost",
+    "linesLost_other": "{{count}} lines lost"
   },
   "agentListing": {
-    "title": "Zum Coding-Agenten hinzufügen",
-    "description": "Kopiere eine fertige Konfiguration für den MCP-Server. Das Token ist ein Verweis auf eine Umgebungsvariable, nie ein Wert.",
+    "title": "Add to your coding agent",
+    "description": "Copy a ready config for the MCP server. The token is an environment variable reference, never a value.",
     "client": "Client",
-    "stdio": "Lokaler Server (stdio)",
-    "http": "Remote-Endpunkt (HTTP, braucht die Funktion mcp-http)",
-    "hint": "Dasselbe Snippet ausgeben: {{cli}} mcp print-config {{client}}"
+    "stdio": "Local server (stdio)",
+    "http": "Remote endpoint (HTTP, needs the mcp-http feature)",
+    "hint": "Print the same snippet with: {{cli}} mcp print-config {{client}}"
   },
   "dates": {
-    "title": "Termine für {{name}}",
-    "description": "Levelrail erinnert dich anhand dieser Termine. Beim Anbieter ändert sich nichts.",
-    "expires": "Läuft ab am",
-    "rotate": "Rotieren nach",
-    "clear": "Leeren",
-    "clearNamed": "{{field}} leeren",
-    "save": "Speichern",
-    "cancel": "Abbrechen"
+    "title": "Dates for {{name}}",
+    "description": "Levelrail reminds you by these dates. Nothing changes at the provider.",
+    "expires": "Expires on",
+    "rotate": "Rotate after",
+    "clear": "Clear",
+    "clearNamed": "Clear {{field}}",
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "browserPush": {
-    "label": "Browser-Push",
-    "enable": "Browser-Push aktivieren",
-    "enabling": "Wird aktiviert...",
-    "enabled": "In diesem Browser aktiviert",
-    "ready": "Bereit",
-    "noKey": "Browser-Push ist auf dieser Control Plane nicht eingerichtet (kein Master-Schlüssel gesetzt).",
-    "notConfigured": "Browser-Push ist auf dieser Control Plane nicht eingerichtet.",
-    "blocked": "Benachrichtigungen sind für diese Seite in den Browser-Einstellungen blockiert.",
-    "notGranted": "Die Benachrichtigungsberechtigung wurde nicht erteilt.",
-    "unusable": "Der Browser hat kein nutzbares Push-Abonnement geliefert.",
-    "hint": "Benachrichtigt diesen Browser auch ohne geöffneten oder fokussierten Dashboard-Tab. Funktioniert nur über HTTPS (oder localhost)."
+    "label": "Browser push",
+    "enable": "Enable browser push",
+    "enabling": "Enabling...",
+    "enabled": "Enabled on this browser",
+    "ready": "Ready",
+    "noKey": "Browser push is not configured on this control plane (no master key set).",
+    "notConfigured": "Browser push is not configured on this control plane.",
+    "blocked": "Notifications are blocked for this site in your browser settings.",
+    "notGranted": "Notification permission was not granted.",
+    "unusable": "Browser did not return a usable push subscription.",
+    "hint": "Notifies this browser even when no dashboard tab is open or focused. Works only over HTTPS (or localhost)."
   },
   "pushDevices": {
-    "title": "Geräte mit aktiviertem Push",
-    "loading": "Geräte werden geladen...",
-    "loadError": "Geräte konnten nicht geladen werden.",
-    "empty": "Noch keine Geräte. Öffnen Sie dieses Dashboard im Browser oder auf dem Telefon, das Benachrichtigungen erhalten soll, und aktivieren Sie dort Browser-Push.",
-    "unknown": "Unbekanntes Gerät",
-    "added": "Hinzugefügt am {{date}}",
-    "remove": "Entfernen",
-    "removeLabel": "{{device}} entfernen",
-    "confirmTitle": "Dieses Gerät entfernen?",
-    "confirmBody": "{{device}} erhält keine Push-Benachrichtigungen mehr. Aktivieren Sie Browser-Push dort erneut, um es wieder hinzuzufügen.",
-    "confirm": "Gerät entfernen",
-    "removing": "Wird entfernt..."
+    "title": "Devices with push enabled",
+    "loading": "Loading devices...",
+    "loadError": "Could not load devices.",
+    "empty": "No devices yet. Open this dashboard on the browser or phone that should get alerts, then enable browser push there.",
+    "unknown": "Unknown device",
+    "added": "Added {{date}}",
+    "remove": "Remove",
+    "removeLabel": "Remove {{device}}",
+    "confirmTitle": "Remove this device?",
+    "confirmBody": "{{device}} will stop getting push alerts. Enable browser push on it again to add it back.",
+    "confirm": "Remove device",
+    "removing": "Removing..."
   },
   "pushPrefs": {
-    "events": "Benachrichtige mich über",
+    "events": "Notify me about",
     "event": {
-      "alert": "Alarme",
-      "deploy": "Deployments",
+      "alert": "Alerts",
+      "deploy": "Deploys",
       "pipeline": "Pipelines",
-      "form": "Formulareingänge",
-      "server": "Server und Sicherheit"
+      "form": "Form submissions",
+      "server": "Server and security"
     },
-    "title": "Deine Browser-Benachrichtigungen",
-    "description": "Gilt nur für dich. Deployment-Freigaben und an dich gerichtete Hinweise kommen immer an.",
-    "severity": "Alarme ab",
+    "title": "Your browser notifications",
+    "description": "Only affects you. Deploy approvals and notices sent to you always arrive.",
+    "severity": "Alerts from",
     "level": {
-      "all": "Alle",
-      "warning": "Ab Warnung",
-      "critical": "Nur kritisch"
+      "all": "All",
+      "warning": "Warning and up",
+      "critical": "Critical only"
     },
-    "projects": "Projekte, über die ich informiert werde"
+    "projects": "Projects to notify me about"
   },
   "appCard": {
-    "title": "Drittanbieter-Tools",
-    "attach": "Integration anbinden",
-    "emptyTitle": "Keine Integrationen angebunden",
-    "emptyDescription": "Binde PostHog, Sentry und weitere ausgewählte Tools an, damit ihre Umgebungsvariablen beim Deploy automatisch gesetzt werden.",
-    "detached": "Integration getrennt.",
-    "detachedDescription": "Die Umgebungsvariablen von {{name}} werden beim nächsten Deploy von {{app}} entfernt.",
-    "detachFailed": "Integration konnte nicht getrennt werden.",
-    "detachTitle": "Integration trennen?",
-    "detachDescription": "{{app}} erhält die Umgebungsvariablen von {{name}} ab dem nächsten Containerstart nicht mehr. Bei {{name}} selbst ändert sich nichts.",
-    "detach": "Trennen",
-    "detaching": "Wird getrennt..."
+    "title": "Third-party tools",
+    "attach": "Attach integration",
+    "emptyTitle": "No integrations attached",
+    "emptyDescription": "Attach PostHog, Sentry, and other curated tools to inject their env vars automatically at deploy time.",
+    "detached": "Integration detached.",
+    "detachedDescription": "{{name}}'s env vars are removed at {{app}}'s next deploy.",
+    "detachFailed": "Could not detach integration.",
+    "detachTitle": "Detach integration?",
+    "detachDescription": "{{app}} stops receiving {{name}}'s env vars at its next container start. Nothing on {{name}}'s own side is changed.",
+    "detach": "Detach",
+    "detaching": "Detaching..."
   }
 }
