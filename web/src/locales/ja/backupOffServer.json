@@ -1,32 +1,32 @@
 {
   "restoreProof": {
-    "headline": "{{total}} 件中 {{count}} 件に最新の復元確認がありません",
-    "never": "未テスト",
-    "failed": "失敗 {{when}}",
-    "tested": "テスト済み {{when}}",
-    "run": "復元テストを実行",
-    "running": "復元テストは実行中です",
-    "seeAll": "すべて表示",
-    "allFresh": "すべての復元テストが最新です",
-    "runMany_other": "復元テストを {{count}} 件実行",
-    "board": "リソースごとの復元確認",
-    "noBackup": "バックアップなし",
-    "offServer": "外部コピーが必要",
+    "headline": "{{count}} of {{total}} without a fresh restore proof",
+    "never": "Never tested",
+    "failed": "Failed {{when}}",
+    "tested": "Tested {{when}}",
+    "run": "Run restore test",
+    "running": "A restore test is already running",
+    "seeAll": "See all",
+    "allFresh": "All restore tests are fresh",
+    "board": "Restore proof by resource",
+    "noBackup": "No backup yet",
+    "offServer": "Needs off-server copy",
     "extra": "+{{count}}",
-    "partial": "{{total}} 件中 {{started}} 件を開始しました。"
+    "partial": "Started {{started}} of {{total}}.",
+    "runMany_other": "Run {{count}} restore tests"
   },
   "offServer": {
-    "title": "リストアテストには外部コピーが必要です",
-    "body_other": "{{count}} 件のバックアップはこのサーバーにのみあります。外部の保存先を追加して、そこへ送ってください。",
-    "add": "外部の保存先を追加",
-    "subtitle": "リストアテストは、このサーバー外のストレージからバックアップを読み戻します。",
-    "needed": "外部の保存先が必要"
+    "title": "Restore tests need an off-server copy",
+    "add": "Add off-server target",
+    "subtitle": "Restore tests read backups back from storage outside this server.",
+    "needed": "Needs off-server target",
+    "body_other": "{{count}} backups are stored on this server only. Add an off-server target, then send them there."
   },
   "testAll": {
-    "button": "すべての復元をテスト",
-    "progress": "{{total}} 件中 {{done}} 件テスト済み",
-    "testing": "{{name}}: テスト中",
-    "passed": "{{name}}: 成功",
-    "failed": "{{name}}: 失敗、{{error}}"
+    "button": "Test every restore",
+    "progress": "{{done}} of {{total}} tested",
+    "testing": "{{name}}: testing",
+    "passed": "{{name}}: passed",
+    "failed": "{{name}}: failed, {{error}}"
   }
 }
