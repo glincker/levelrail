@@ -1,34 +1,34 @@
 {
   "start": {
-    "button": "Iniciar",
-    "label": "Iniciar {{name}}",
-    "started": "Inicio solicitado"
+    "button": "Start",
+    "label": "Start {{name}}",
+    "started": "Start requested"
   },
   "deploy": {
-    "button": "Desplegar ahora",
-    "label": "Desplegar {{name}} ahora",
-    "started": "Despliegue iniciado",
-    "confirmTitle": "¿Desplegar {{name}} ahora?",
-    "confirmBody": "Publica {{image}}, la imagen que la programación no desplegó."
+    "button": "Deploy now",
+    "label": "Deploy {{name}} now",
+    "started": "Deploy started",
+    "confirmTitle": "Deploy {{name}} now?",
+    "confirmBody": "Ships {{image}}, the image the schedule missed."
   },
   "open": {
-    "restore": "Abrir restauración",
-    "move": "Abrir aplicación",
-    "drive": "Abrir copias",
-    "address": "Abrir homelab",
-    "approval": "Abrir proyectos",
-    "tokens": "Abrir tokens",
+    "restore": "Open restore",
+    "move": "Open app",
+    "drive": "Open backups",
+    "address": "Open homelab",
+    "approval": "Open projects",
+    "tokens": "Open tokens",
     "label": "{{action}}: {{name}}",
-    "smoke": "Ver comprobaciones",
-    "stack": "Abrir revisión",
-    "publishLock": "Revisar bloqueo de publicación",
-    "reboot": "Abrir servidor",
-    "security": "Abrir seguridad",
-    "repo": "Abrir origen",
-    "target": "Abrir destinos de copia",
-    "disk": "Ampliar disco",
-    "scale": "Abrir escalado",
-    "promote": "Abrir la aplicación",
-    "mail": "Abrir correo"
+    "smoke": "Read checks",
+    "stack": "Open revision",
+    "publishLock": "Review publish lock",
+    "reboot": "Open server",
+    "security": "Open security",
+    "repo": "Open source",
+    "target": "Open backup targets",
+    "disk": "Grow disk",
+    "scale": "Open scaling",
+    "promote": "Open app",
+    "mail": "Open mail"
   }
 }
