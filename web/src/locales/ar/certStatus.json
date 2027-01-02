@@ -1,0 +1,22 @@
+{
+  "healthy": "Healthy",
+  "expiringSoon": "Expiring soon",
+  "expired": "Expired",
+  "renewalStalled": "Renewal stalled",
+  "stalledHint": "Renewal appears stalled: this certificate is expired, or has been expiring with no renewal for hours. Check that the domain resolves to this server and that ports 80 and 443 are reachable, then look at the ingress logs.",
+  "stalledHintCa": "{{hint}} The certificate authority said: {{reason}}",
+  "expiredToday": "expired today",
+  "expiresToday": "expires today",
+  "expiredAgo_zero": "expired {{count}} days ago",
+  "expiredAgo_one": "expired {{count}} day ago",
+  "expiredAgo_two": "expired {{count}} days ago",
+  "expiredAgo_few": "expired {{count}} days ago",
+  "expiredAgo_many": "expired {{count}} days ago",
+  "expiredAgo_other": "expired {{count}} days ago",
+  "expiresIn_zero": "expires in {{count}} days",
+  "expiresIn_one": "expires in {{count}} day",
+  "expiresIn_two": "expires in {{count}} days",
+  "expiresIn_few": "expires in {{count}} days",
+  "expiresIn_many": "expires in {{count}} days",
+  "expiresIn_other": "expires in {{count}} days"
+}
