@@ -1,11 +1,11 @@
 {
-  "title": "起動順序",
-  "description": "再起動後、このアプリはこれらの準備ができるまで最大{{seconds}}秒待ち、その後は起動します。",
-  "empty": "他のアプリやデータベースはまだありません。",
+  "title": "Start after",
+  "description": "After a reboot or restart this app waits until these are ready, for up to {{seconds}} seconds, then starts anyway.",
+  "empty": "No other apps or databases yet.",
   "state": {
-    "stopped": "停止中",
-    "missing": "見つかりません"
+    "stopped": "stopped",
+    "missing": "missing"
   },
-  "saved": "起動順序を保存しました",
-  "failed": "起動順序を変更できませんでした"
+  "saved": "Start order saved",
+  "failed": "Start order change failed"
 }
