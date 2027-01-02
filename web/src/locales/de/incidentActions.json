@@ -1,8 +1,8 @@
 {
-  "resolveTitle": "{{name}} beheben?",
-  "resolveBody": "Der Vorfall wird als behoben markiert. Wenn er veröffentlicht ist, ändert sich auch die öffentliche Statusseite.",
-  "resolveConfirm": "Vorfall beheben",
-  "postUpdate": "Öffentliches Update senden",
-  "noMatch": "Keine Vorfälle passen zu diesen Filtern.",
-  "clearFilters": "Filter zurücksetzen"
+  "resolveTitle": "Resolve {{name}}?",
+  "resolveBody": "The incident is marked resolved. If it is published, the public status page changes too.",
+  "resolveConfirm": "Resolve incident",
+  "postUpdate": "Post a public update",
+  "noMatch": "No incidents match these filters.",
+  "clearFilters": "Clear filters"
 }
