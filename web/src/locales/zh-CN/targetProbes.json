@@ -1,7 +1,7 @@
 {
-  "failed": "无法检查目标",
-  "unchecked": "尚未检查",
-  "ok": "可访问",
-  "down": "无法访问",
-  "checkNow": "立即检查"
+  "failed": "Could not check the target",
+  "unchecked": "Not checked yet",
+  "ok": "Reachable",
+  "down": "Unreachable",
+  "checkNow": "Check now"
 }
