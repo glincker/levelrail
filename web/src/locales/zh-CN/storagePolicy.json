@@ -1,53 +1,53 @@
 {
-  "label": "存储策略",
-  "needsAdmin": "需要管理员权限",
-  "applied": "已应用",
-  "save": "保存",
-  "saving": "正在保存",
-  "cancel": "取消",
-  "close": "关闭",
-  "range": "保存时服务器会检查允许的范围。",
-  "invalid": "请输入大于零的整数。",
-  "invalidGb": "请输入大于零的 GB 数。",
+  "label": "Storage policy",
+  "needsAdmin": "Needs admin",
+  "applied": "Applied",
+  "save": "Save",
+  "saving": "Saving",
+  "cancel": "Cancel",
+  "close": "Close",
+  "range": "The server checks the allowed range when you save.",
+  "invalid": "Enter a whole number above zero.",
+  "invalidGb": "Enter a number of GB above zero.",
   "cleanup": {
-    "title": "自动清理",
-    "on": "开",
-    "off": "关",
-    "dryRun": "开,试运行",
-    "what": "在可用空间不足时移除未使用的容器、镜像和构建缓存。试运行只会报告将要移除的内容。",
-    "enabled": "自动清理",
-    "dryRunField": "仅试运行",
-    "budget": "可用空间低于此值时开始清理",
-    "budgetUnit": "% 的磁盘可用",
-    "budgetValue": "可用空间低于 {{percent}}%"
+    "title": "Automatic cleanup",
+    "on": "On",
+    "off": "Off",
+    "dryRun": "On, dry run",
+    "what": "Removes unused containers, images and build cache when free space runs low. Dry run only reports what it would remove.",
+    "enabled": "Clean up automatically",
+    "dryRunField": "Dry run only",
+    "budget": "Start cleanup below this free space",
+    "budgetUnit": "% of the disk free",
+    "budgetValue": "below {{percent}}% free"
   },
   "keepImages": {
-    "title": "每个应用保留的最近镜像数",
-    "value_other": "每个应用 {{count}} 个镜像",
-    "field": "保留的镜像数",
-    "unit": "个镜像/应用",
-    "what": "镜像清理会移除每个应用较旧的镜像。正在使用的镜像和回滚固定的镜像始终保留。"
+    "title": "Keep last images per app",
+    "field": "Images to keep",
+    "unit": "images per app",
+    "what": "Older images of each app are removed by image cleanup. Live images and rollback pins are always kept.",
+    "value_other": "{{count}} images per app"
   },
   "cacheAge": {
-    "title": "构建缓存最长保留时间",
-    "hours_other": "{{count}} 小时",
-    "days_other": "{{count}} 天",
-    "field": "最长保留时间",
-    "unit": "小时",
-    "what": "超过此时间的构建缓存会被自动清理移除。"
+    "title": "Build cache max age",
+    "field": "Maximum age",
+    "unit": "hours",
+    "what": "Build cache older than this is removed by automatic cleanup.",
+    "hours_other": "{{count}} hours",
+    "days_other": "{{count}} days"
   },
   "lowDisk": {
-    "title": "磁盘不足警告",
-    "value": "可用空间低于 {{gb}} GB",
-    "field": "低于此值时警告",
-    "unit": "GB 可用",
-    "what": "可用空间低于此值时发出磁盘不足警告和告警。"
+    "title": "Low disk warning",
+    "value": "below {{gb}} GB free",
+    "field": "Warn below",
+    "unit": "GB free",
+    "what": "Raises a low disk warning and alert when free space drops under this."
   },
   "criticalDisk": {
-    "title": "磁盘严重不足阈值",
-    "value": "可用空间低于 {{gb}} GB",
-    "field": "低于此值为严重",
-    "unit": "GB 可用",
-    "what": "可用空间低于此值时,构建、镜像拉取和备份将被拒绝。"
+    "title": "Critical disk threshold",
+    "value": "below {{gb}} GB free",
+    "field": "Critical below",
+    "unit": "GB free",
+    "what": "Builds, image pulls and backups are refused below this free space."
   }
 }
