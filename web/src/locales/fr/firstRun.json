@@ -1,7 +1,7 @@
 {
   "more": {
-    "show": "Plus d'infos",
-    "hide": "Moins",
-    "label": "En savoir plus sur la prise en main"
+    "show": "More",
+    "hide": "Less",
+    "label": "More about getting started"
   }
 }
