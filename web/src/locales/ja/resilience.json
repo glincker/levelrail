@@ -1,165 +1,165 @@
 {
-  "title": "レジリエンスレポート",
-  "description": "使い捨てのローカルコンテナに対して実行した、各障害シナリオの直近の測定結果です。測定された数値のみを表示します。",
-  "loadError": "レジリエンスレポートを読み込めませんでした。",
-  "retry": "再確認",
+  "title": "Resilience report",
+  "description": "The last measured result of each failure scenario, run against throwaway local containers. Only measured numbers are shown.",
+  "loadError": "Could not load the resilience report.",
+  "retry": "Re-check",
   "status": {
-    "passed": "成功",
-    "failed": "失敗",
-    "skipped": "スキップ"
+    "passed": "Passed",
+    "failed": "Failed",
+    "skipped": "Skipped"
   },
   "scenario": {
-    "kill-container": "トラフィック中に配信中のコンテナを強制終了",
-    "daemon-unreachable": "デプロイ中にDocker APIに到達できない",
-    "control-plane-restart": "トラフィック中のコントロールプレーンの再起動",
-    "disk-pressure": "スクラッチボリュームが満杯",
-    "oom-during-readiness": "レディネス待機中のOOM強制終了",
-    "ingress-steady": "イングレスを通る、段階的に増加する定常負荷",
-    "deploy-latency": "イメージから配信開始までのデプロイレイテンシ",
-    "rollout-under-traffic": "トラフィック中の2レプリカのローリングデプロイ",
-    "ingress-concurrency": "固定の同時実行数でのイングレススループット",
-    "replica-failover": "トラフィック中に2つのレプリカのうち1つを強制終了"
+    "kill-container": "Kill the serving container under traffic",
+    "daemon-unreachable": "Docker API unreachable during a deploy",
+    "control-plane-restart": "Control plane restart under traffic",
+    "disk-pressure": "Scratch volume filled",
+    "oom-during-readiness": "OOM kill during the readiness wait",
+    "ingress-steady": "Rising steady load through the ingress",
+    "deploy-latency": "Deploy latency from image to serving",
+    "rollout-under-traffic": "Rolling deploy of two replicas under traffic",
+    "ingress-concurrency": "Ingress throughput at fixed concurrency",
+    "replica-failover": "Kill one of two replicas under traffic"
   },
   "metrics": {
-    "recovery": "復旧",
-    "errors": "失敗したリクエスト",
-    "ranAt": "測定日時"
+    "recovery": "Recovery",
+    "errors": "Failed requests",
+    "ranAt": "Measured"
   },
-  "notMeasured": "まだ測定されていません",
+  "notMeasured": "Not yet measured",
   "empty": {
-    "title": "カオステストの結果はまだ記録されていません",
-    "body": "Dockerのあるマシンでシナリオを実行して記録すると、各結果がここに表示されます。"
+    "title": "No chaos results recorded yet",
+    "body": "Run the scenarios on a machine with Docker and record them, and each result appears here."
   },
   "disk": {
-    "title": "ディスク容量ガード",
-    "description": "データディレクトリとDockerボリュームの空き容量です。クリティカルの下限を下回ると、ディスクが満杯になる前に、デプロイ、プル、バックアップが拒否されます。",
-    "loadError": "ディスクのステータスを読み込めませんでした。",
-    "refusing": "ボリュームがクリティカルの下限を下回っています。空き容量が確保されるまで、デプロイ、イメージのプル、バックアップは拒否されます。",
-    "freeAction": "今すぐ空き容量を確保",
-    "freeing": "クリーンアップ中",
-    "free": "{{total}} 中 {{free}} が空き",
-    "thresholds": "空きが {{low}} を下回ると警告し、{{critical}} を下回るとリスクのある操作を拒否します。",
+    "title": "Disk space guard",
+    "description": "Free space on the data directory and the Docker volume. Below the critical floor, deploys, pulls and backups are refused before they can fill the disk.",
+    "loadError": "Could not load disk status.",
+    "refusing": "A volume is below the critical floor. Deploys, image pulls and backups are refused until space is freed.",
+    "freeAction": "Free space now",
+    "freeing": "Cleaning up",
+    "free": "{{free}} free of {{total}}",
+    "thresholds": "Warns below {{low}} free, refuses risky operations below {{critical}}.",
     "volume": {
-      "data": "コントロールプレーンのデータ",
-      "docker": "Dockerストレージ"
+      "data": "Control plane data",
+      "docker": "Docker storage"
     },
     "level": {
-      "ok": "正常",
-      "low": "低",
-      "critical": "クリティカル",
-      "unknown": "不明"
+      "ok": "Healthy",
+      "low": "Low",
+      "critical": "Critical",
+      "unknown": "Unknown"
     },
     "toast": {
-      "freed": "クリーンアップが完了し、{{size}} を回収しました",
-      "errorTitle": "空き容量を確保できませんでした"
+      "freed": "Cleanup finished, {{size}} reclaimed",
+      "errorTitle": "Could not free space"
     }
   },
   "cli": {
-    "summary": "代わりにターミナルからシナリオを実行",
-    "note": "chaosliveタグ付きでビルドしたCLIと、ローカルのDockerデーモンが必要です。"
+    "summary": "Run the scenarios from a terminal instead",
+    "note": "Needs a CLI built with the chaoslive tag and a local Docker daemon."
   },
   "benchmarks": {
-    "title": "ベンチマーク",
-    "description": "bench chaos run の結果ファイルです。実行を表示して比較できるよう、結果を生成したホストとビルドとともに保存されます。",
-    "refresh": "更新",
-    "loadError": "ベンチマーク結果を読み込めませんでした。",
+    "title": "Benchmarks",
+    "description": "Results files from bench chaos run, kept with the host and build that produced them so runs can be shown and compared.",
+    "refresh": "Refresh",
+    "loadError": "Could not load benchmark results.",
     "standingCaveat": {
-      "title": "本番環境の容量を示す数値ではありません",
-      "body": "これらの実行は、負荷生成ツールとコントロールプレーンを1台のマシンで測定したものです。ホストがLinuxサーバーでない限り、Linuxの本番環境の数値ではありません。数値を引用する前に、各実行の注意事項をお読みください。"
+      "title": "Not production capacity numbers",
+      "body": "These runs measure a load generator and the control plane on one machine. Unless the host is a Linux server, they are NOT Linux production numbers. Read the caveats of each run before quoting a figure."
     },
-    "caveatsTitle": "最初にお読みください",
+    "caveatsTitle": "Read this first",
     "empty": {
-      "title": "保存されたベンチマークの実行はまだありません",
-      "body": "Dockerのあるマシンでシナリオを実行して結果ファイルをアップロードすると、各実行がここに表示されます。"
+      "title": "No benchmark runs stored yet",
+      "body": "Run the scenarios on a machine with Docker and upload the results file, and each run appears here."
     },
     "history": {
-      "title": "実行履歴",
-      "keep": "最新の {{count}} 件の実行を保持します。",
-      "nonLinux": "一部の実行はLinux以外のホストのものです。",
-      "select": "比較用に選択",
-      "selectRun": "実行 {{id}} を比較用に選択",
-      "when": "測定日時",
-      "build": "ビルド",
-      "host": "ホスト",
-      "result": "結果",
-      "actions": "操作",
-      "view": "表示",
-      "compare": "選択したものを比較",
-      "passed_other": "{{count}} 件成功",
-      "failed_other": "{{count}} 件失敗",
-      "repeat_other": "各 {{count}} 回実行",
-      "deleteRun": "実行 {{id}} を削除"
+      "title": "Run history",
+      "keep": "Keeps the newest {{count}} runs.",
+      "nonLinux": "Some runs are from non-Linux hosts.",
+      "select": "Select for compare",
+      "selectRun": "Select run {{id}} for compare",
+      "when": "Measured",
+      "build": "Build",
+      "host": "Host",
+      "result": "Result",
+      "actions": "Actions",
+      "view": "View",
+      "compare": "Compare selected",
+      "deleteRun": "Delete run {{id}}",
+      "passed_other": "{{count}} passed",
+      "failed_other": "{{count}} failed",
+      "repeat_other": "{{count}} runs each"
     },
     "groups": {
-      "failover": "フェイルオーバーと復旧",
-      "deploy": "デプロイ",
-      "rollout": "ロールアウト",
-      "throughput": "スループット"
+      "failover": "Failover and recovery",
+      "deploy": "Deploy",
+      "rollout": "Rollout",
+      "throughput": "Throughput"
     },
     "host": {
-      "title": "ホストとビルド",
-      "platform": "プラットフォーム",
-      "kernel": "カーネル",
-      "cpu": "CPUとコア数",
-      "memory": "メモリ",
-      "docker": "Dockerエンジン",
-      "load": "ロードアベレージ",
-      "loadValue": "開始時 {{start}}、終了時 {{end}}",
-      "version": "バージョン",
-      "commit": "コミット",
-      "runs": "シナリオごとの実行回数",
-      "note": "備考",
-      "unknown": "不明"
+      "title": "Host and build",
+      "platform": "Platform",
+      "kernel": "Kernel",
+      "cpu": "CPU and cores",
+      "memory": "Memory",
+      "docker": "Docker engine",
+      "load": "Load average",
+      "loadValue": "{{start}} at start, {{end}} at end",
+      "version": "Version",
+      "commit": "Commit",
+      "runs": "Runs per scenario",
+      "note": "Note",
+      "unknown": "unknown"
     },
     "table": {
-      "scenario": "シナリオ",
-      "run": "実行",
-      "status": "ステータス",
-      "summary": "発生したこと",
-      "metric": "メトリクス",
-      "runN": "実行 {{n}}"
+      "scenario": "Scenario",
+      "run": "Run",
+      "status": "Status",
+      "summary": "What happened",
+      "metric": "Metric",
+      "runN": "Run {{n}}"
     },
     "limits": {
-      "title": "上限の表",
-      "question": "質問",
-      "status": "ステータス"
+      "title": "Limits table",
+      "question": "Question",
+      "status": "Status"
     },
-    "method": "これらの数値の測定方法",
+    "method": "How these numbers were taken",
+    "allNumbers": "All numbers",
     "chart": {
-      "aria": "{{title}}、同時実行数ごとの1秒あたりのリクエスト数: {{summary}}",
-      "concurrency": "同時実行数",
-      "latency": "レイテンシ (ms)、{{axis}}別",
-      "latencyAria": "{{title}}、ステップごとのレイテンシ・パーセンタイル: {{summary}}",
-      "offeredRate": "想定レート (req/s)",
-      "rateAria": "{{title}}、想定レート別の毎秒リクエスト数: {{summary}}",
-      "throughput": "スループット (req/s)、{{axis}}別"
+      "aria": "{{title}}, requests per second by concurrency: {{summary}}",
+      "rateAria": "{{title}}, requests per second by offered rate: {{summary}}",
+      "latencyAria": "{{title}}, latency percentiles per step: {{summary}}",
+      "throughput": "Throughput (req/s) by {{axis}}",
+      "latency": "Latency (ms) by {{axis}}",
+      "concurrency": "concurrency",
+      "offeredRate": "offered rate (req/s)"
     },
     "compare": {
-      "title": "比較",
-      "base": "ベース",
-      "head": "ヘッド",
-      "runs_other": "{{count}} 回の実行",
-      "basis": "各値は、それぞれの側の実行の中央値です。{{noise}} パーセント未満の変化は同じとみなされます。",
-      "warningsTitle": "この比較を読む際の注意",
-      "statusTitle": "結果の変化",
-      "to": "から",
-      "delta": "変化",
-      "verdict": "判定",
-      "oneSided": "片側のみ",
+      "title": "Compare",
+      "base": "Base",
+      "head": "Head",
+      "basis": "Each value is the median over that side's runs. A change under {{noise}} percent reads as the same.",
+      "warningsTitle": "Be careful reading this comparison",
+      "statusTitle": "Outcome changes",
+      "to": "to",
+      "delta": "Change",
+      "verdict": "Verdict",
+      "oneSided": "one side only",
       "direction": {
-        "better": "改善",
-        "worse": "悪化",
-        "same": "同じ"
-      }
+        "better": "Better",
+        "worse": "Worse",
+        "same": "Same"
+      },
+      "runs_other": "{{count}} runs"
     },
     "confirmDelete": {
-      "title": "このベンチマークの実行を削除しますか?",
-      "body": "実行 {{id}} はすべてのユーザーから削除されます。アップロードした結果ファイルには影響しません。",
-      "confirm": "実行を削除"
+      "title": "Delete this benchmark run?",
+      "body": "Run {{id}} is removed for everyone. The results file you uploaded is not affected.",
+      "confirm": "Delete run"
     },
-    "deleted": "実行を削除しました",
-    "deleteFailed": "実行を削除できませんでした",
-    "allNumbers": "すべての数値",
-    "methodShow": "数値の測定方法を表示 ({{n}})"
+    "deleted": "Run deleted",
+    "deleteFailed": "Could not delete the run",
+    "methodShow": "Show how these numbers were taken ({{n}})"
   }
 }
