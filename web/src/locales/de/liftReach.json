@@ -1,47 +1,47 @@
 {
   "verdict": {
     "direct": {
-      "title": "Aus dem Internet erreichbar",
-      "body": "Richte den DNS-Eintrag deiner Domain auf diesen Server."
+      "title": "Reachable from the internet",
+      "body": "Point your domain DNS record at this server."
     },
     "forward_ports": {
-      "title": "Ports müssen weitergeleitet werden",
-      "body": "Gib die Ports 80 und 443 in Router oder Cloud-Firewall für diesen Server frei."
+      "title": "Ports need forwarding",
+      "body": "Allow ports 80 and 443 through your router or cloud firewall to this server."
     },
     "carrier_nat": {
-      "title": "Hinter Carrier-NAT oder einem Overlay-Netz",
-      "body": "Portweiterleitung funktioniert von einer 100.64.0.0/10-Adresse aus nicht. Nutze einen Tunnel."
+      "title": "Behind carrier NAT or an overlay network",
+      "body": "Router port forwarding will not work from a 100.64.0.0/10 address. Use a tunnel."
     },
     "not_listening": {
-      "title": "Ingress lauscht nicht",
-      "body": "Starte den Ingress, damit die Ports 80 und 443 auf diesem Server lauschen, und prüfe erneut."
+      "title": "Ingress is not listening",
+      "body": "Start the ingress so ports 80 and 443 listen on this server, then check again."
     },
     "not_checked": {
-      "title": "Von außen nicht bestätigt",
-      "body": "Die Ports lauschen hier. Erst eine externe Prüfung bestätigt, dass das Internet sie erreicht."
+      "title": "Not confirmed from outside",
+      "body": "The ports listen here. An outside check is needed to confirm the internet can reach them."
     }
   },
   "button": {
-    "showSteps": "Schritte zur Portweiterleitung zeigen",
-    "hideSteps": "Schritte zur Portweiterleitung ausblenden",
-    "tunnel": "Tunnel einrichten",
-    "recheck": "Erneut prüfen"
+    "showSteps": "Show port forwarding steps",
+    "hideSteps": "Hide port forwarding steps",
+    "tunnel": "Set up a tunnel",
+    "recheck": "Check again"
   },
   "steps": {
-    "open": "Öffne die Verwaltungsseite deines Routers und melde dich an.",
-    "find": "Suche die Seite für Portweiterleitung (auch NAT oder virtueller Server genannt).",
-    "add": "Lege für jede Zeile unten eine Regel an.",
-    "save": "Speichere die Regeln und prüfe dann von außen."
+    "open": "Open the admin page of your router and sign in.",
+    "find": "Find the port forwarding page (also called NAT or virtual server).",
+    "add": "Add one rule for each row below.",
+    "save": "Save the rules, then check from outside."
   },
   "check": {
-    "check": "Von außen prüfen",
-    "checking": "Wird geprüft...",
-    "notConfigured": "Kein externer Prüfdienst eingerichtet, die Ports wurden nicht geprüft.",
+    "check": "Check from outside",
+    "checking": "Checking...",
+    "notConfigured": "No outside check service is configured, so the ports were not checked.",
     "port": "Port {{port}}",
-    "reachable": "Erreichbar",
-    "unreachable": "Nicht erreichbar",
-    "unknown": "Unbekannt",
-    "failed": "Prüfung fehlgeschlagen: {{error}}",
-    "ddns": "Wechselt deine IP zu Hause? Dynamisches DNS einrichten"
+    "reachable": "Reachable",
+    "unreachable": "Not reachable",
+    "unknown": "Unknown",
+    "failed": "Check failed: {{error}}",
+    "ddns": "Home IP address changes? Set up dynamic DNS"
   }
 }
