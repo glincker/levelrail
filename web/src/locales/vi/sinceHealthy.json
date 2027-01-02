@@ -1,0 +1,24 @@
+{
+  "title": "What changed since it last worked",
+  "basis": {
+    "health_record": "Changes since it was last healthy, {{at}}.",
+    "last_successful_deploy": "Health is not recorded, so this starts at the last successful deploy, {{at}}.",
+    "not_recorded": "No healthy time or successful deploy is recorded, so all recorded changes are shown."
+  },
+  "empty": "No changes recorded.",
+  "note": {
+    "not_recorded": "{{source}}: not recorded.",
+    "trimmed": "{{source}}: history does not reach back that far.",
+    "not_permitted": "{{source}}: some or all hidden by your permissions."
+  },
+  "source": {
+    "deploys": "Deploys",
+    "app_events": "App events",
+    "env_changes": "Env changes",
+    "restarts": "Restarts",
+    "database_changes": "Database changes",
+    "domain_audit": "Domain changes",
+    "entries": "Entries"
+  },
+  "times_other": "{{count}} times"
+}
