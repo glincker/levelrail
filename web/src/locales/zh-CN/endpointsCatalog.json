@@ -1,8 +1,8 @@
 {
-  "title": "端点",
-  "copy": "复制 {{name}} 的 URL",
-  "loadError": "无法加载端点列表。",
-  "empty": "没有端点。",
-  "authNone": "无需令牌",
-  "authToken": "令牌"
+  "title": "Endpoints",
+  "copy": "Copy URL for {{name}}",
+  "loadError": "Could not load the endpoint list.",
+  "empty": "No endpoints are listed.",
+  "authNone": "No token",
+  "authToken": "Token"
 }
