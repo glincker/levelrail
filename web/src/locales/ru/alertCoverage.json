@@ -1,39 +1,39 @@
 {
-  "tab": "Покрытие",
-  "title": "Узнаю ли я об этом?",
-  "description": "Кого уведомят, когда приложение или база данных выйдет из строя.",
-  "loading": "Загрузка покрытия оповещений",
-  "loadFailed": "Не удалось загрузить покрытие оповещений",
-  "empty": "Пока нет приложений и баз данных.",
-  "resource": "Ресурс",
-  "enable": "Включить",
-  "enableFor": "Включить оповещения «{{failure}}» для {{name}}",
-  "allCovered": "Каждый сбой кто-то получит.",
-  "gaps": "Никто не узнает: без получателя {{silent}}, выключено {{off}}.",
-  "onlyGaps": "Только пробелы",
-  "sendTo": "Отправлять в",
-  "addChannel": "Добавьте канал уведомлений, чтобы включить оповещения",
-  "note": "Заглушения и окна обслуживания не учитываются. Оповещение для базы данных действует на все базы.",
+  "tab": "Coverage",
+  "title": "Will I hear about it?",
+  "description": "Who is told when an app or database fails.",
+  "loading": "Loading alert coverage",
+  "loadFailed": "Could not load alert coverage",
+  "empty": "No apps or databases yet.",
+  "resource": "Resource",
+  "enable": "Enable",
+  "enableFor": "Enable {{failure}} alerts for {{name}}",
+  "allCovered": "Every failure reaches someone.",
+  "gaps": "Nobody is told: {{silent}} silent, {{off}} off.",
+  "onlyGaps": "Only gaps",
+  "sendTo": "Send to",
+  "addChannel": "Add a notification channel to enable alerts",
+  "note": "Silences and maintenance windows are not counted. Enabling a database alert covers every database.",
   "state": {
-    "covered": "Покрыто",
-    "silent": "Без получателя",
-    "off": "Выключено"
+    "covered": "Covered",
+    "silent": "Silent",
+    "off": "Off"
   },
   "type": {
-    "app": "Приложение",
-    "database": "База данных"
+    "app": "App",
+    "database": "Database"
   },
   "failure": {
-    "down": "Недоступно",
-    "crash_loop": "Цикл перезапусков",
-    "deploy_failed": "Сбой развертывания",
-    "backup_failed": "Сбой резервной копии",
-    "disk": "Диск"
+    "down": "Down",
+    "crash_loop": "Crash loop",
+    "deploy_failed": "Deploy failed",
+    "backup_failed": "Backup failed",
+    "disk": "Disk"
   },
   "reason": {
-    "unsupported": "Не применимо",
-    "no_volume": "Нет тома",
-    "no_schedule": "Нет расписания копирования",
-    "defaults_off": "Стандартные оповещения выключены"
+    "unsupported": "Does not apply",
+    "no_volume": "No volume",
+    "no_schedule": "No backup schedule",
+    "defaults_off": "Default alerts are turned off"
   }
 }
