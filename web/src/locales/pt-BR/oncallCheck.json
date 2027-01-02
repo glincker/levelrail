@@ -1,31 +1,31 @@
 {
-  "title": "Um alerta vai chegar a alguém?",
+  "title": "Will a page reach someone?",
   "verdict": {
-    "reaches": "Chega a alguém",
-    "late": "Chega a alguém com atraso",
-    "nobody": "Não chega a ninguém"
+    "reaches": "Reaches someone",
+    "late": "Reaches someone late",
+    "nobody": "Reaches nobody"
   },
-  "span": "De {{from}} até {{until}}: {{verdict}}",
+  "span": "{{from}} to {{until}}: {{verdict}}",
   "issue": {
-    "empty_rotation": "Não há ninguém no rodízio.",
-    "no_steps": "A escala não tem etapas de escalonamento.",
-    "no_next": "Etapa {{step}}: um rodízio de uma pessoa não tem próximo.",
-    "person_removed": "Etapa {{step}}: {{name}} não está na lista de usuários.",
-    "person_unknown": "Etapa {{step}}: {{name}} não está na lista de usuários. Confira a grafia.",
-    "no_channel": "Etapa {{step}}: nenhum canal definido.",
-    "channel_missing": "Etapa {{step}}: o canal foi excluído.",
-    "channel_disabled": "Etapa {{step}}: o canal {{channel}} está desativado.",
-    "channel_failing": "Etapa {{step}}: as últimas entregas do canal {{channel}} falharam."
+    "empty_rotation": "Nobody is in the rotation.",
+    "no_steps": "The schedule has no escalation steps.",
+    "no_next": "Step {{step}}: there is no next person in a rotation of one.",
+    "person_removed": "Step {{step}}: {{name}} is not in the user list.",
+    "person_unknown": "Step {{step}}: {{name}} is not in the user list. Check the spelling.",
+    "no_channel": "Step {{step}}: no channel is set.",
+    "channel_missing": "Step {{step}}: the channel was deleted.",
+    "channel_disabled": "Step {{step}}: channel {{channel}} is disabled.",
+    "channel_failing": "Step {{step}}: the last deliveries of channel {{channel}} failed."
   },
-  "test": "Enviar teste",
-  "testSent": "Teste enviado",
-  "cover": "Cobrir",
-  "coverTitle": "Cobrir {{name}}",
-  "coverPlan": "De {{from}} até {{until}}, {{current}} está de plantão. A pessoa escolhida assume esse período.",
-  "noOne": "ninguém",
-  "person": "Pessoa",
-  "noChannelFor": "Nenhum canal alcançaria {{name}}. Defina primeiro um canal padrão na escala.",
-  "cancel": "Cancelar",
-  "covering": "Adicionando...",
-  "covered": "Substituição adicionada"
+  "test": "Send test",
+  "testSent": "Test sent",
+  "cover": "Cover",
+  "coverTitle": "Cover {{name}}",
+  "coverPlan": "From {{from}} until {{until}}, {{current}} is on call. The person you pick takes over for that time.",
+  "noOne": "nobody",
+  "person": "Person",
+  "noChannelFor": "No channel would reach {{name}}. Set a default channel on the schedule first.",
+  "cancel": "Cancel",
+  "covering": "Adding...",
+  "covered": "Override added"
 }
