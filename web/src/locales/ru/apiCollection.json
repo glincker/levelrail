@@ -1,10 +1,10 @@
 {
-  "menu": "Скачать коллекцию API",
-  "done_one": "Коллекция скачана: {{count}} запрос",
-  "done_few": "Коллекция скачана: {{count}} запросов",
-  "done_many": "Коллекция скачана: {{count}} запросов",
-  "done_other": "Коллекция скачана: {{count}} запросов",
-  "hint": "В ней нет токенов и примеров значений. Укажите учётные данные в своём API-клиенте.",
-  "truncated": "Сохранённый документ API был обрезан, часть операций отсутствует.",
-  "failed": "Не удалось скачать коллекцию API"
+  "menu": "Download API collection",
+  "hint": "It holds no token or example values. Set credentials in your API client.",
+  "truncated": "The stored API document was cut off, so some operations are missing.",
+  "failed": "Could not download the API collection",
+  "done_one": "Collection downloaded with {{count}} request",
+  "done_few": "Collection downloaded with {{count}} requests",
+  "done_many": "Collection downloaded with {{count}} requests",
+  "done_other": "Collection downloaded with {{count}} requests"
 }
