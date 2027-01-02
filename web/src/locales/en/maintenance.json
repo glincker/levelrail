@@ -91,12 +91,12 @@
     "failed": "The preview could not be loaded."
   },
   "appBanner": {
-    "title_one": "Maintenance is on for {{count}} domain of this app",
-    "title_other": "Maintenance is on for {{count}} of {{total}} domains of this app",
     "body": "Visitors get the maintenance page on those domains. Down, DNS, certificate and request error or latency alerts are muted, while CPU, memory, disk, restart and crash alerts still fire. A deploy completes without ending maintenance.",
     "end": "End for all domains",
     "ending": "Ending...",
-    "ended": "Maintenance ended for every domain of this app"
+    "ended": "Maintenance ended for every domain of this app",
+    "title_one": "Maintenance is on for {{count}} domain of this app",
+    "title_other": "Maintenance is on for {{count}} of {{total}} domains of this app"
   },
   "appToggle": {
     "title": "Maintenance for all domains",
