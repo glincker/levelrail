@@ -1,13 +1,13 @@
 {
-  "title": "Prévision de stockage",
-  "show": "Afficher",
-  "hide": "Masquer",
-  "target": "Cible de sauvegarde",
-  "keep": "Et si je n'en gardais que N",
-  "now": "Actuellement {{size}}, environ {{price}} par mois",
-  "collecting": "Une prévision nécessite une semaine de mesures. {{days}} jours pour l'instant.",
-  "inDays": "Dans {{days}} jours : {{size}}, environ {{price}} par mois",
-  "whatIf": "Conserver {{keep}} supprimerait {{number}} sauvegardes et libérerait {{size}}.",
-  "capacity": "Capacité en Go",
-  "untilFull": "Plein dans environ {{days}} jours à ce rythme."
+  "title": "Storage forecast",
+  "show": "Show",
+  "hide": "Hide",
+  "target": "Backup target",
+  "keep": "What if I keep only N",
+  "capacity": "Capacity in GB",
+  "untilFull": "Full in about {{days}} days at this rate.",
+  "now": "Now {{size}}, about {{price}} per month",
+  "collecting": "A forecast needs a week of samples. {{days}} days so far.",
+  "inDays": "In {{days}} days: {{size}}, about {{price}} per month",
+  "whatIf": "Keeping {{keep}} would delete {{number}} backups and free {{size}}."
 }
