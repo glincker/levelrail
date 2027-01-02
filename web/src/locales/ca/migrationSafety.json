@@ -1,0 +1,29 @@
+{
+  "title": "Migration safety",
+  "mode": "On deploy: {{mode}}",
+  "modes": {
+    "off": "Off",
+    "warn": "Warn",
+    "block": "Block"
+  },
+  "modeHelp": {
+    "off": "Pre-deploy commands are not checked.",
+    "warn": "Risky migrations are noted on the deploy, which still runs.",
+    "block": "Deploys with risky migrations are refused."
+  },
+  "change": "Change mode",
+  "sql": "Migration SQL to check",
+  "sqlHint": "The SQL is checked only. It is never run or stored.",
+  "dialect": "Dialect",
+  "check": "Check SQL",
+  "checking": "Checking...",
+  "clean": "No risky statements found.",
+  "truncated": "More findings are not shown.",
+  "severity": {
+    "critical": "Critical",
+    "warn": "Warning"
+  },
+  "line": "line {{line}}",
+  "safer": "Safer: {{safer}}",
+  "blockedTitle": "Migration safety stopped this deploy"
+}
