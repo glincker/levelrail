@@ -1,54 +1,54 @@
 {
   "title": {
-    "disable": "Désactiver {{name}} ?",
-    "remove": "Supprimer {{name}} ?"
+    "disable": "Disable {{name}}?",
+    "remove": "Remove {{name}}?"
   },
   "subtitle": {
-    "disable": "Le plugin est arrêté et garde son approbation.",
-    "remove": "Le plugin est arrêté et supprimé, avec ses réglages, ses secrets enregistrés et son approbation. Une réinstallation repart de zéro."
+    "disable": "The plugin stops and keeps its approval.",
+    "remove": "The plugin is stopped and deleted, with its settings, saved secret values and approval. Installing it again starts empty."
   },
-  "loading": "Vérification des usages",
-  "none": "Aucun usage de ce plugin n'a été trouvé.",
-  "notChecked": "Vérification impossible : {{list}}",
+  "loading": "Checking what uses it",
+  "none": "Nothing found that uses this plugin.",
+  "notChecked": "Could not check: {{list}}",
   "source": {
-    "channels": "canaux de notification",
-    "rules": "règles d'alerte",
-    "deploy_targets": "avis de déploiement",
-    "routes": "routes d'alerte",
-    "on_call": "plannings d'astreinte",
-    "dns": "réglage DNS",
-    "servers": "serveurs",
-    "panels": "panneaux du tableau de bord"
+    "channels": "notification channels",
+    "rules": "alert rules",
+    "deploy_targets": "deploy notices",
+    "routes": "alert routes",
+    "on_call": "on-call schedules",
+    "dns": "DNS setting",
+    "servers": "servers",
+    "panels": "dashboard panels"
   },
-  "channel": "Le canal {{name}} ne livre plus",
-  "channelOff": "Canal {{name}} (désactivé)",
-  "move": "Déplacer vers un autre canal",
-  "rule": "Règle d'alerte {{name}} de {{app}}",
-  "deploy": "Avis de déploiement de {{app}}",
-  "route": "Route d'alerte {{name}}",
-  "onCall": "Planning d'astreinte {{name}}",
-  "onCallNote": "Déplacer le canal ne modifie pas les plannings d'astreinte. Modifiez-les dans Astreinte.",
-  "deviceLogin": "Avis d'approbation de connexion",
-  "inlineRule": "La règle d'alerte {{name}} de {{app}} envoie par ce plugin. Donnez-lui un autre canal.",
-  "dns": "Les enregistrements DNS sont écrits par ce plugin.",
-  "useBuiltinDns": "Utiliser le DNS intégré",
-  "server": "Le serveur {{name}} a été créé par ce plugin, {{status}}, confirmé pour la dernière fois {{at}}. Supprimez-le d'abord ou gardez le plugin.",
-  "openServer": "Ouvrir le serveur",
-  "openServers": "Ouvrir les serveurs",
-  "panels": "Panneaux qui disparaissent : {{list}}",
-  "cancel": "Annuler",
+  "channel": "Channel {{name}} stops delivering",
+  "channelOff": "Channel {{name}} (turned off)",
+  "move": "Move to another channel",
+  "rule": "Alert rule {{name}} of {{app}}",
+  "deploy": "Deploy notices of {{app}}",
+  "route": "Alert route {{name}}",
+  "onCall": "On-call schedule {{name}}",
+  "onCallNote": "Moving the channel does not change on-call schedules. Edit those in On-call.",
+  "deviceLogin": "Sign-in approval notices",
+  "inlineRule": "Alert rule {{name}} of {{app}} sends through this plugin. Give it another channel.",
+  "dns": "DNS records are written through this plugin.",
+  "useBuiltinDns": "Use built-in DNS",
+  "server": "Server {{name}} was created by this plugin, {{status}}, last confirmed {{at}}. Delete it first, or keep the plugin.",
+  "openServer": "Open server",
+  "openServers": "Open servers",
+  "panels": "Dashboard panels that go away: {{list}}",
+  "cancel": "Cancel",
   "confirm": {
-    "disable": "Désactiver le plugin",
-    "remove": "Supprimer le plugin"
+    "disable": "Disable plugin",
+    "remove": "Remove plugin"
   },
   "anyway": {
-    "disable": "Désactiver quand même",
-    "remove": "Supprimer quand même"
+    "disable": "Disable anyway",
+    "remove": "Remove anyway"
   },
   "done": {
-    "disable": "{{name}} désactivé",
-    "remove": "{{name}} supprimé"
+    "disable": "{{name}} disabled",
+    "remove": "{{name}} removed"
   },
-  "unreadable": "Impossible de lire ce qui utilise ce plugin, quelque chose peut encore en dépendre.",
-  "retry": "Réessayer"
+  "unreadable": "Could not read what uses this plugin, so something may still depend on it.",
+  "retry": "Try again"
 }
