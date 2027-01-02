@@ -2,12 +2,12 @@
   "title": "GPU",
   "metric": {
     "host_gpu_util_percent": "Utilisation (%)",
-    "host_gpu_vram_percent": "Mémoire utilisée (%)",
-    "host_gpu_temp_celsius": "Température (°C)"
+    "host_gpu_vram_percent": "Memory used (%)",
+    "host_gpu_temp_celsius": "Temperature (°C)"
   },
   "warn": {
-    "host_gpu_vram_percent": "Mémoire GPU à {{threshold}} % ou plus, les modèles peuvent ne pas se charger",
-    "host_gpu_temp_celsius": "{{threshold}} °C ou plus, vérifiez le refroidissement"
+    "host_gpu_vram_percent": "GPU memory at or above {{threshold}}%, models may fail to load",
+    "host_gpu_temp_celsius": "At or above {{threshold}} °C, check cooling"
   },
-  "holds": "{{name}} occupe {{mib}} Mio"
+  "holds": "{{name}} holds {{mib}} MiB"
 }
