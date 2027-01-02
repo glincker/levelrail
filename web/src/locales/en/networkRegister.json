@@ -5,8 +5,6 @@
   "exportCsv": "Export CSV",
   "rootOnly": "Only an admin with root access can see the IP and port register.",
   "filter": "Filter by address, server, app or port",
-  "conflicts_one": "{{count}} conflict found.",
-  "conflicts_other": "{{count}} conflicts found.",
   "noConflicts": "No conflicts found.",
   "conflict": "Conflict",
   "addresses": "Addresses",
@@ -36,5 +34,7 @@
     "provisioned": "Cloud server",
     "interface": "Network interface"
   },
-  "conflictsOnly": "Conflicts only"
+  "conflictsOnly": "Conflicts only",
+  "conflicts_one": "{{count}} conflict found.",
+  "conflicts_other": "{{count}} conflicts found."
 }
