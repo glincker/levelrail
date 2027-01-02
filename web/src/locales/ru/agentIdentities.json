@@ -1,10 +1,10 @@
 {
   "card": {
-    "title": "Удостоверения агентов",
-    "description": "ИИ-агенты со своим владельцем, правами и сроком действия. Создавать и менять их может только вошедший пользователь.",
-    "create": "Новый агент",
-    "emptyTitle": "Удостоверений агентов пока нет",
-    "emptyDescription": "Создайте его, чтобы выдать ИИ-агенту собственный ограниченный токен со сроком действия."
+    "title": "Agent identities",
+    "description": "AI agents with their own owner, abilities and expiry. Only a signed-in person can create or change one.",
+    "create": "New agent",
+    "emptyTitle": "No agent identities yet",
+    "emptyDescription": "Create one to give an AI agent a limited, expiring token of its own."
   },
   "client": {
     "claude-code": "Claude Code",
@@ -13,263 +13,263 @@
     "grok": "Grok",
     "vscode": "VS Code",
     "windsurf": "Windsurf",
-    "other": "Другой"
+    "other": "Other"
   },
   "status": {
-    "active": "Активен",
-    "suspended": "Приостановлен",
-    "expired": "Истёк",
-    "revoked": "Отозван"
+    "active": "Active",
+    "suspended": "Suspended",
+    "expired": "Expired",
+    "revoked": "Revoked"
   },
   "production": {
-    "none": "Без доступа к production",
-    "pending": "Запрошен доступ к production",
-    "approved": "Доступ к production одобрен",
-    "waiting": "Ожидает одобрения администратора, не являющегося владельцем.",
-    "waitingOwn": "Вы владелец, поэтому доступ должен одобрить второй администратор."
+    "none": "No production reach",
+    "pending": "Production requested",
+    "approved": "Production approved",
+    "waiting": "Waiting for an admin other than the owner to approve production reach.",
+    "waitingOwn": "You own this agent, so a second admin has to approve production reach."
   },
   "row": {
-    "owner": "Владелец: {{name}}",
-    "expires": "Истекает",
-    "lastActive": "Последняя активность",
-    "never": "никогда",
-    "audit": "Журнал аудита",
-    "auditFor": "Журнал аудита: {{name}}",
-    "effective": "Действуют сейчас: {{list}}",
-    "nothing": "нет"
+    "owner": "Owner: {{name}}",
+    "expires": "Expires",
+    "lastActive": "Last active",
+    "never": "never",
+    "audit": "Audit log",
+    "auditFor": "Audit log for {{name}}",
+    "effective": "Effective now: {{list}}",
+    "nothing": "none"
   },
   "actions": {
-    "approve": "Одобрить production",
-    "newToken": "Новый токен",
-    "suspend": "Приостановить",
-    "resume": "Возобновить",
-    "removeProduction": "Убрать доступ к production",
-    "revoke": "Отозвать"
+    "approve": "Approve production",
+    "newToken": "New token",
+    "suspend": "Suspend",
+    "resume": "Resume",
+    "removeProduction": "Remove production reach",
+    "revoke": "Revoke"
   },
-  "resumeNote": "Если агента приостановил администратор, возобновить может только администратор. Иначе только владелец.",
+  "resumeNote": "If an administrator suspended this agent, only an administrator can resume it. Otherwise only the owner can.",
   "approve": {
-    "title": "Одобрить доступ к production для \"{{name}}\"?",
-    "consequence": "Агент сможет действовать с production-ресурсами в пределах своих прав."
+    "title": "Approve production reach for \"{{name}}\"?",
+    "consequence": "The agent can act on production resources within its abilities."
   },
   "newToken": {
-    "title": "Выпустить новый токен для \"{{name}}\"?",
-    "consequence": "Прежние токены этого агента сразу перестанут работать."
+    "title": "Issue a new token for \"{{name}}\"?",
+    "consequence": "Earlier tokens of this agent stop working immediately."
   },
   "removeProduction": {
-    "title": "Убрать доступ к production у \"{{name}}\"?",
-    "consequence": "Агент не сможет работать с production, пока второй администратор не одобрит снова."
+    "title": "Remove production reach from \"{{name}}\"?",
+    "consequence": "The agent can no longer touch production until a second admin approves again."
   },
   "revoke": {
-    "title": "Отозвать \"{{name}}\"?",
-    "consequence0": "Все его токены сразу перестанут работать.",
-    "consequence1": "Это нельзя отменить."
+    "title": "Revoke \"{{name}}\"?",
+    "consequence0": "All of its tokens stop working immediately.",
+    "consequence1": "This cannot be undone."
   },
   "create": {
-    "title": "Новое удостоверение агента",
-    "description": "Вы станете владельцем. Права агента не превышают ваши.",
-    "name": "Имя",
-    "client": "Клиент (заявлен самим)",
-    "lifetime": "Срок",
-    "serverDefault": "По умолчанию сервера",
-    "days_one": "{{count}} день",
-    "days_few": "{{count}} дня",
-    "days_many": "{{count}} дней",
-    "days_other": "{{count}} дня",
-    "abilities": "Права",
-    "abilitiesHint": "Агент никогда не получает root и запись секретов.",
-    "production": "Запросить доступ к production",
-    "productionHint": "Нужно одобрение второго администратора. Запросить можно только при создании.",
-    "submit": "Создать и выпустить токен",
-    "pending": "Создание..."
+    "title": "New agent identity",
+    "description": "You will own this agent. Its abilities can never exceed yours.",
+    "name": "Name",
+    "client": "Client (self declared)",
+    "lifetime": "Lifetime",
+    "serverDefault": "Server default",
+    "abilities": "Abilities",
+    "abilitiesHint": "Root and secret writes are never granted to an agent.",
+    "production": "Request production reach",
+    "productionHint": "A second admin must approve it. It can only be requested now, at creation.",
+    "submit": "Create and issue token",
+    "pending": "Creating...",
+    "days_one": "{{count}} day",
+    "days_few": "{{count}} days",
+    "days_many": "{{count}} days",
+    "days_other": "{{count}} days"
   },
   "issued": {
-    "title": "Токен агента",
-    "description": "Токен для \"{{name}}\".",
-    "once": "Скопируйте сейчас. Он показывается один раз.",
-    "tokenLabel": "Токен агента",
-    "envStep": "1. Задайте в оболочке, запускающей агента",
-    "envLabel": "Переменные окружения",
-    "connectStep": "2. Затем подключите и проверьте",
-    "connectLabel": "Команда подключения",
-    "safety": "Не вставляйте токен в запросы, чаты или файлы репозитория.",
-    "done": "Готово"
+    "title": "Agent token",
+    "description": "Token for \"{{name}}\".",
+    "once": "Copy it now. It is shown only once.",
+    "tokenLabel": "Agent token",
+    "envStep": "1. Set these in the shell that starts the agent",
+    "envLabel": "Environment variables",
+    "connectStep": "2. Then connect and check it",
+    "connectLabel": "Connect command",
+    "safety": "Do not paste the token into prompts, chat or files in a repository.",
+    "done": "Done"
   },
   "unenrolled": {
-    "title_one": "{{count}} токен агента без удостоверения",
-    "title_few": "{{count}} токена агентов без удостоверения",
-    "title_many": "{{count}} токенов агентов без удостоверения",
-    "title_other": "{{count}} токена агентов без удостоверения",
-    "description": "У этих старых токенов есть метка агента, но нет удостоверения. Создайте его, переведите агента на новый токен и отзовите старый.",
-    "badge": "Без удостоверения",
-    "enrol": "Создать удостоверение",
-    "enrolFor": "Создать удостоверение для {{name}}"
+    "description": "These older tokens carry an agent label but no identity. Create an identity, move the agent to its new token, then revoke the old one.",
+    "badge": "Unenrolled",
+    "enrol": "Create identity",
+    "enrolFor": "Create identity for {{name}}",
+    "title_one": "{{count}} unenrolled agent token",
+    "title_few": "{{count}} unenrolled agent tokens",
+    "title_many": "{{count}} unenrolled agent tokens",
+    "title_other": "{{count}} unenrolled agent tokens"
   },
   "signIn": {
-    "title": "Одобрить ИИ-агента",
-    "description": "Введите код, который показал агент. Проверьте, кто запрашивает, и выберите, что ему разрешено.",
-    "pageTitle": "Вход ИИ-агента",
-    "pageDescription": "ИИ-агент просит войти под собственной учётной записью. Одобрить можете только вы.",
-    "code": "Код от агента",
-    "check": "Проверить код",
-    "agent": "Агент",
-    "client": "Клиент",
-    "selfDeclared": "со слов агента",
-    "purpose": "Назначение",
-    "from": "Откуда",
-    "asked": "Запросил",
-    "askedNothing": "ничего конкретного",
-    "codeExpires": "Код истекает",
-    "otherNetwork": "Запрос пришёл из другой сети. Одобряйте, только если вы сами запустили этого агента.",
-    "otherNetworkShort": "Другая сеть",
-    "ceiling": "Можно выдать только те права, которые есть у вас. Root и запись секретов агенту не выдаются никогда.",
-    "approve": "Одобрить агента",
-    "deny": "Отклонить",
-    "approved": "Одобрено. Агент получит свой токен при следующей проверке.",
-    "denied": "Отклонено. Агент получил отказ.",
-    "waitingTitle_one": "{{count}} ИИ-агент ждёт входа",
-    "waitingTitle_few": "{{count}} ИИ-агента ждут входа",
-    "waitingTitle_many": "{{count}} ИИ-агентов ждут входа",
-    "waitingTitle_other": "{{count}} ИИ-агента ждут входа",
-    "waitingDescription": "Одобряйте только агента, которого запустили сами. Спросите у него код.",
-    "enterCode": "Ввести код"
+    "title": "Approve an AI agent",
+    "description": "Type the code the agent showed you. Check who asked, then choose what it may do.",
+    "pageTitle": "AI agent sign-in",
+    "pageDescription": "An AI agent asked to sign in as its own identity. Only you can approve it.",
+    "code": "Code from the agent",
+    "check": "Check code",
+    "agent": "Agent",
+    "client": "Client",
+    "selfDeclared": "self declared",
+    "purpose": "Purpose",
+    "from": "From",
+    "asked": "Asked for",
+    "askedNothing": "nothing specific",
+    "codeExpires": "Code expires",
+    "otherNetwork": "This request came from a different network than you. Approve it only if you started this agent yourself.",
+    "otherNetworkShort": "Other network",
+    "ceiling": "You can grant only abilities you hold. Root and secret writes are never granted to an agent.",
+    "approve": "Approve agent",
+    "deny": "Deny",
+    "approved": "Approved. The agent picks up its own token on its next check.",
+    "denied": "Denied. The agent was told no.",
+    "waitingDescription": "Approve only an agent you started. Ask it for the code it shows.",
+    "enterCode": "Enter a code",
+    "waitingTitle_one": "{{count}} AI agent waiting to sign in",
+    "waitingTitle_few": "{{count}} AI agents waiting to sign in",
+    "waitingTitle_many": "{{count}} AI agents waiting to sign in",
+    "waitingTitle_other": "{{count}} AI agents waiting to sign in"
   },
   "budget": {
-    "deploys": "Деплои сегодня: {{used}} из {{cap}}",
-    "deletes": "Удаления сегодня: {{used}} из {{cap}}",
-    "noCap": "без лимита",
-    "save": "Сохранить лимиты",
-    "onExceed": "Когда достигнут лимит",
+    "deploys": "Deploys today: {{used}} of {{cap}}",
+    "deletes": "Deletes today: {{used}} of {{cap}}",
+    "noCap": "no cap",
+    "save": "Save caps",
+    "onExceed": "When a cap is hit",
     "onExceedOption": {
-      "refuse": "Отклонить действие",
-      "hold": "Удержать до одобрения"
+      "refuse": "Refuse the action",
+      "hold": "Hold for approval"
     },
     "onExceedHint": {
-      "refuse": "Агент получает ошибку, действие не выполняется.",
-      "hold": "Действие ждёт в разделе Согласования, пока администратор не разрешит или не отклонит его."
+      "refuse": "The agent gets an error and the action does not run.",
+      "hold": "The action waits in Approvals until an admin releases or denies it."
     },
-    "resets": "Счётчики сбрасываются {{time}}."
+    "resets": "Counts reset {{time}}."
   },
   "sessionPlan": {
-    "title": "План отмены",
-    "hint": "Что потребуется, чтобы отменить каждый сеанс. Группировка приблизительная, отсюда ничего не выполняется.",
-    "loading": "Загрузка плана...",
-    "empty": "Нет изменений для отмены.",
-    "truncated": "В самом старом сеансе могут отсутствовать ранние шаги.",
+    "title": "Undo plan",
+    "hint": "What it would take to reverse each sitting. The grouping is a guess, and nothing is run from here.",
+    "loading": "Loading the undo plan...",
+    "empty": "No changes to reverse.",
+    "truncated": "The oldest sitting may be missing earlier steps.",
     "reversal": {
-      "exact": "Точно",
-      "restorePoint": "Точка восстановления",
-      "none": "Необратимо"
+      "exact": "Exact",
+      "restorePoint": "Restore point",
+      "none": "No way back"
     },
-    "order": "Выполняйте в этом порядке",
-    "covered": "Входит в шаг {{position}} выше",
+    "order": "Run in this order",
+    "covered": "Covered by step {{position}} above",
     "blocked": {
-      "incomplete_history": "Не отменяется: список более поздних изменений неполон",
-      "unknown_resource": "Не отменяется: неизвестно, что изменил этот шаг",
-      "unknown_time": "Не отменяется: порядок изменений неизвестен",
-      "later_change": "Не отменяется: ресурс потом изменил другой участник или более поздний сеанс",
-      "unmatched_change": "Не отменяется: более позднее изменение не удалось связать с ресурсом",
-      "irreversible": "Не отменяется: нет записей, позволяющих это отменить",
-      "no_start_state": "Не отменяется: для состояния до сеанса нет точки восстановления",
-      "reused": "Не отменяется: ресурс изменяли после удаления",
-      "deleted": "Не отменяется: ресурс удалён и не может быть восстановлен"
+      "incomplete_history": "Not reversed: the list of later changes is incomplete",
+      "unknown_resource": "Not reversed: what this step changed is unknown",
+      "unknown_time": "Not reversed: the order of changes is unknown",
+      "later_change": "Not reversed: the resource was changed again afterwards, by someone else or in a later sitting",
+      "unmatched_change": "Not reversed: a later change could not be matched to a resource",
+      "irreversible": "Not reversed: nothing recorded can reverse it",
+      "no_start_state": "Not reversed: the state before the sitting has no restore point",
+      "reused": "Not reversed: the resource was changed again after being deleted",
+      "deleted": "Not reversed: the resource was deleted and cannot be brought back"
     }
   },
   "timeline": {
-    "toggle": "Хронология",
-    "title": "Хронология агента {{name}}",
-    "rangeLabel": "Фильтр по периоду",
-    "empty": "За этот период для агента ничего не записано.",
-    "loading": "Загрузка хронологии...",
-    "loadOlder": "Загрузить более ранние записи",
-    "failed": "Не удалось загрузить хронологию.",
+    "toggle": "Timeline",
+    "title": "Timeline for {{name}}",
+    "rangeLabel": "Filter by time range",
+    "empty": "Nothing recorded for this agent in this range.",
+    "loading": "Loading timeline...",
+    "loadOlder": "Load older entries",
+    "failed": "Could not load the timeline.",
     "action": "{{method}} {{path}}",
-    "status": "Статус {{code}}",
+    "status": "Status {{code}}",
     "risk": {
-      "deploy": "Развёртывание",
-      "rollback": "Откат",
-      "delete": "Удаление",
-      "config": "Изменение конфигурации"
+      "deploy": "Deploy",
+      "rollback": "Rollback",
+      "delete": "Delete",
+      "config": "Config change"
     },
     "undo": {
-      "rollback": "Откатить",
-      "restore": "Восстановить"
+      "rollback": "Roll back",
+      "restore": "Restore"
     },
-    "undoFor": "{{undo}}: {{action}}"
+    "undoFor": "{{undo}} for {{action}}"
   },
   "held": {
-    "label": "Агент удержан",
-    "context": "{{agent}} достиг лимита: {{reason}}",
-    "forgeAccount": "Запись в {{provider}}, аккаунт: {{connection}}",
-    "forge": "Запись в {{provider}}",
-    "defaultAccount": "аккаунт по умолчанию"
+    "label": "Agent held",
+    "context": "{{agent}} hit its cap: {{reason}}",
+    "forgeAccount": "Writes to {{provider}} with account {{connection}}",
+    "forge": "Writes to {{provider}}",
+    "defaultAccount": "default account"
   },
   "tokensCard": {
-    "title": "Токены агентов",
-    "description": "Токены, отмеченные как выданные ИИ-агенту. Все изменения с ними записываются в журнал аудита под именем агента.",
-    "agent": "Агент",
-    "token": "Токен",
-    "abilities": "Права",
-    "lastUsed": "Последнее использование",
-    "never": "Никогда",
-    "status": "Статус",
-    "emptyTitle": "Токенов агентов пока нет",
-    "emptyBody": "Создайте токен с готовым набором прав и передайте его агенту через фрагмент подключения выше."
+    "title": "Agent tokens",
+    "description": "Tokens labeled as issued to an AI agent. Every change made with one is recorded under the agent's name in the audit log.",
+    "agent": "Agent",
+    "token": "Token",
+    "abilities": "Abilities",
+    "lastUsed": "Last used",
+    "never": "Never",
+    "status": "Status",
+    "emptyTitle": "No agent tokens yet",
+    "emptyBody": "Create one with a preset scope, then give it to your agent through the connect snippet above."
   },
   "tokenDialog": {
-    "trigger": "Создать токен агента",
-    "description": "Отзываемый ключ для одного ИИ-агента с готовым набором прав.",
-    "name": "Имя агента",
-    "about": "Об именах агентов",
-    "aboutText": "Показывается здесь и в каждой записи аудита этого токена.",
-    "placeholder": "например, Claude Code",
-    "scope": "Права",
-    "submit": "Создать токен"
+    "trigger": "Create agent token",
+    "description": "A revocable credential for one AI agent, scoped by a preset.",
+    "name": "Agent name",
+    "about": "About agent names",
+    "aboutText": "Shown here and on every audit log entry the token makes.",
+    "placeholder": "e.g. Claude Code",
+    "scope": "Scope",
+    "submit": "Create token"
   },
   "presets": {
     "observer": {
-      "label": "Только чтение",
-      "hint": "Смотрит приложения, логи, метрики и развёртывания. Ничего не меняет."
+      "label": "Read-only observer",
+      "hint": "Look at apps, logs, metrics and deploys. Cannot change anything."
     },
     "deployer": {
-      "label": "Развёртывание",
-      "hint": "Дополнительно запускает развёртывания и откаты."
+      "label": "Deployer",
+      "hint": "Also trigger deploys and rollbacks."
     },
     "operator": {
-      "label": "Полный оператор",
-      "hint": "Дополнительно меняет настройки, переменные окружения и секреты. Никогда не root."
+      "label": "Full operator",
+      "hint": "Also edit config, env vars and secrets. Never root."
     }
   },
   "modes": {
-    "atStart": "{{start}} при запуске, доступно {{all}}",
-    "about": "около {{tokens}}",
-    "range": "примерно от {{from}} до {{to}}",
+    "atStart": "{{start}} at start, {{all}} available",
+    "about": "about {{tokens}}",
+    "range": "about {{from}} to {{to}}",
     "agent-core": {
-      "label": "Ядро агента",
-      "hint": "Выпуск и отладка одного приложения. Наименьший расход контекста, по умолчанию."
+      "label": "Agent core",
+      "hint": "Ship and debug one app. Smallest context cost, the default."
     },
     "coding": {
-      "label": "Разработка",
-      "hint": "Сборка, развёртывание и предпросмотр одного приложения."
+      "label": "Coding",
+      "hint": "Build, deploy and preview one app."
     },
     "incident": {
-      "label": "Инцидент",
-      "hint": "Выяснить, почему приложение сбоит, затем перезапустить или возобновить его."
+      "label": "Incident",
+      "hint": "Find why an app is failing, then restart or resume it."
     },
     "review": {
-      "label": "Проверка",
-      "hint": "Только чтение: проверка развёртываний, сканирований и согласований."
+      "label": "Review",
+      "hint": "Read only: check deploys, scans and approvals."
     },
     "read-only": {
-      "label": "Только чтение",
-      "hint": "Все инструменты чтения, ничего не меняет состояние."
+      "label": "Read only",
+      "hint": "Every read tool, nothing that changes state."
     },
     "standard": {
-      "label": "Стандартный",
-      "hint": "Инструменты чтения и изменения, без разрушающих."
+      "label": "Standard",
+      "hint": "Read and mutating tools, no destructive ones."
     },
     "full": {
-      "label": "Полный",
-      "hint": "Все инструменты, включая разрушающие."
+      "label": "Full",
+      "hint": "Every tool, including destructive ones."
     }
   }
 }
