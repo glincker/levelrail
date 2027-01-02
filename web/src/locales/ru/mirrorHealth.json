@@ -1,13 +1,13 @@
 {
-  "title": "Состояние зеркал",
-  "channel": "Канал {{channel}}",
-  "refresh": "Проверить зеркала снова",
-  "loadError": "Не удалось проверить зеркала.",
-  "empty": "Резервные зеркала не настроены.",
-  "latency": "{{ms}} мс",
+  "title": "Mirror health",
+  "channel": "Channel {{channel}}",
+  "refresh": "Check mirrors again",
+  "loadError": "Could not check the mirrors.",
+  "empty": "No fallback mirrors are configured.",
+  "latency": "{{ms}} ms",
   "status": {
-    "ok": "Актуально",
-    "behind": "Отстаёт",
-    "down": "Недоступно"
+    "ok": "Current",
+    "behind": "Behind",
+    "down": "Unreachable"
   }
 }
