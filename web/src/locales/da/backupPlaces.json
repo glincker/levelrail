@@ -1,0 +1,28 @@
+{
+  "title": "Where your copies live",
+  "hint": "The server holding the data, then every place its newest backup is.",
+  "dataOn": "Data on",
+  "copiesLabel": "Backup copies",
+  "unknownServer": "Server unknown",
+  "unknownTarget": "Unknown destination",
+  "noCopyYet": "No backup copy yet",
+  "showAll": "Show all {{total}}",
+  "showLess": "Show fewer",
+  "site": {
+    "same": "Same server",
+    "otherServer": "Another server",
+    "offsite": "Off site",
+    "unknown": "Location unknown"
+  },
+  "status": {
+    "pending": "Waiting",
+    "copying": "Copying",
+    "failed": "Failed"
+  },
+  "exposure": {
+    "noCopy": "No copy",
+    "onlyHere": "Only on this server",
+    "onlyOne": "Only one copy",
+    "several": "2 or more places"
+  }
+}
