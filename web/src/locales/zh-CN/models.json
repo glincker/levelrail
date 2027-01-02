@@ -1,681 +1,681 @@
 {
   "deploy": {
-    "trigger": "部署模型",
-    "title": "部署模型",
-    "description": "在 GPU 节点上运行推理引擎，并暴露一个由 API 密钥保护的、兼容 OpenAI 的端点。",
+    "trigger": "Deploy model",
+    "title": "Deploy a model",
+    "description": "Runs an inference engine on a GPU node and exposes an OpenAI-compatible endpoint protected by an API key.",
     "sections": {
-      "basics": "运行什么",
-      "placement": "在哪里运行",
-      "advanced": "高级选项",
-      "advancedHint": "GPU、上下文长度、驻留方式、交换组和域名。默认值适合大多数模型。"
+      "basics": "What to run",
+      "placement": "Where to run it",
+      "advanced": "Advanced options",
+      "advancedHint": "GPUs, context length, residency, swap group and domain. The defaults suit most models."
     },
     "fields": {
-      "name": "名称",
-      "nameHint": "小写字母、数字和连字符。会用于端点 URL。",
+      "name": "Name",
+      "nameHint": "Lowercase letters, digits and hyphens. Used in the endpoint URL.",
       "namePlaceholder": "chat",
-      "engine": "引擎",
-      "model": "模型",
-      "modelHint": "引擎可以拉取的引用。可选择建议项，或粘贴你自己的。",
-      "modelSuggestions": "此引擎的建议项",
-      "node": "节点",
-      "localNode": "此主机",
-      "gpus": "GPU",
-      "gpusHint": "引擎可以使用多少块 GPU。“all”表示由引擎决定。",
+      "engine": "Engine",
+      "model": "Model",
+      "modelHint": "A reference the engine can pull. Pick a suggestion or paste your own.",
+      "modelSuggestions": "Suggestions for this engine",
+      "node": "Node",
+      "localNode": "This host",
+      "gpus": "GPUs",
+      "gpusHint": "How many GPUs the engine may use. \"all\" leaves it to the engine.",
       "gpusPlaceholder": "all",
-      "context": "上下文长度",
-      "contextHint": "每个请求的最大 token 数。留空则使用引擎默认值。",
-      "contextPlaceholder": "引擎默认值",
-      "quantization": "量化",
-      "quantizationHint": "可选。例如 awq、gptq 或 fp8。",
-      "residency": "驻留方式",
-      "residencyAlways": "始终加载",
-      "residencyOnDemand": "按需",
-      "residencyHint": "按需表示引擎空闲时停止，并在第一个请求到来时启动。",
-      "idleMinutes": "空闲分钟数",
-      "idleMinutesHint": "没有请求时，引擎保持加载的时长。",
-      "idlePlaceholder": "平台默认值",
-      "swapGroup": "交换组",
-      "swapGroupHint": "同一块 GPU 上使用相同名称的模型轮流使用：唤醒其中一个会停止当前驻留的模型以释放显存。",
-      "swapGroupPlaceholder": "无",
-      "domain": "域名",
-      "domainHint": "在你自己的主机名上提供该端点。",
+      "context": "Context length",
+      "contextHint": "Maximum tokens per request. Leave empty to use the engine default.",
+      "contextPlaceholder": "engine default",
+      "quantization": "Quantization",
+      "quantizationHint": "Optional. For example awq, gptq or fp8.",
+      "residency": "Residency",
+      "residencyAlways": "Always loaded",
+      "residencyOnDemand": "On demand",
+      "residencyHint": "On demand stops the engine when idle and starts it on the first request.",
+      "idleMinutes": "Idle minutes",
+      "idleMinutesHint": "How long the engine stays loaded without requests.",
+      "idlePlaceholder": "platform default",
+      "swapGroup": "Swap group",
+      "swapGroupHint": "Models sharing a name on the same GPU take turns: waking one stops the resident one to free VRAM.",
+      "swapGroupPlaceholder": "none",
+      "domain": "Domain",
+      "domainHint": "Serve the endpoint on your own hostname.",
       "domainPlaceholder": "llm.example.com",
-      "hfToken": "HuggingFace 令牌",
-      "hfTokenHint": "仅受限模型需要。加密存储，之后不再显示。"
+      "hfToken": "HuggingFace token",
+      "hfTokenHint": "Only needed for gated models. Stored encrypted, never shown again."
     },
     "nodeOption": {
-      "freeVram": "共 {{total}}，可用 {{free}}",
-      "noGpu": "未上报 GPU",
-      "gpuCount_other": "{{count}} 块 GPU"
+      "freeVram": "{{free}} free of {{total}}",
+      "noGpu": "No GPU reported",
+      "gpuCount_other": "{{count}} GPUs"
     },
     "summary": {
-      "ready": "将创建 {{name}}：{{engine}} 在 {{node}} 上提供 {{model}}。",
-      "incomplete": "请为模型命名并选择要运行的内容，以查看将创建什么。"
+      "ready": "Creates {{name}}: {{engine}} serving {{model}} on {{node}}.",
+      "incomplete": "Name the model and choose what to run to see what will be created."
     },
     "errors": {
-      "name": "请使用小写字母、数字或连字符。",
-      "model": "请选择或输入模型引用。",
-      "gpus": "请输入“all”或正数。",
-      "context": "请输入正数 token 数。",
-      "idle": "请输入正数分钟数。",
-      "swapGroup": "请使用小写字母、数字或连字符。"
+      "name": "Use lowercase letters, digits or hyphens.",
+      "model": "Choose or enter a model reference.",
+      "gpus": "Enter \"all\" or a positive number.",
+      "context": "Enter a positive number of tokens.",
+      "idle": "Enter a positive number of minutes.",
+      "swapGroup": "Use lowercase letters, digits or hyphens."
     },
     "actions": {
-      "cancel": "取消",
-      "deploy": "部署",
-      "deploying": "部署中..."
+      "cancel": "Cancel",
+      "deploy": "Deploy",
+      "deploying": "Deploying..."
     },
     "toast": {
-      "title": "正在部署“{{name}}”。",
-      "description": "引擎正在下载并加载模型。"
+      "title": "Deploying \"{{name}}\".",
+      "description": "The engine is downloading and loading the model."
     }
   },
   "empty": {
     "gpus": {
-      "title": "还没有 GPU 节点上报",
-      "description": "带有 NVIDIA GPU 和驱动的节点会连同其显存显示在这里。在 Ubuntu 节点上安装 NVIDIA 驱动和 nvidia-container-toolkit 后，一分钟内就会出现。"
+      "title": "No GPU node has reported in yet",
+      "description": "Nodes with an NVIDIA GPU and driver show up here with their VRAM. Install the NVIDIA driver and nvidia-container-toolkit on an Ubuntu node and it appears within a minute."
     },
     "models": {
-      "title": "还没有部署模型",
-      "description": "在 GPU 节点上部署 Ollama、vLLM 或 llama.cpp，即可获得带独立 API 密钥、兼容 OpenAI 的端点。"
+      "title": "No models deployed yet",
+      "description": "Deploy Ollama, vLLM or llama.cpp on a GPU node and get an OpenAI-compatible endpoint with its own API key."
     },
     "cache": {
-      "title": "还没有缓存内容",
-      "description": "下载的模型权重保存在这里，使重新部署启动更快。部署一个模型即可填充。"
+      "title": "Nothing cached yet",
+      "description": "Downloaded model weights are kept here so a redeploy starts fast. Deploy a model to fill it."
     },
     "sample": {
       "modelName": "chat",
       "engine": "Ollama",
-      "placement": "此主机",
-      "status": "就绪",
-      "vram": "24 GiB 显存",
-      "cacheLabel": "缓存的权重"
+      "placement": "This host",
+      "status": "Ready",
+      "vram": "24 GiB VRAM",
+      "cacheLabel": "Cached weights"
     }
   },
   "cpu": {
     "switch": {
-      "legend": "在哪里运行模型",
-      "gpu": "在 GPU 节点上",
-      "gpuHint": "在 NVIDIA GPU 上运行 Ollama、vLLM 或 llama.cpp。最适合大模型。",
-      "cpu": "在 CPU 上运行",
-      "cpuHint": "在此服务器的 CPU 和 RAM 上运行小模型，并设有硬性限制。无需 GPU。"
+      "legend": "Where to run the model",
+      "gpu": "On a GPU node",
+      "gpuHint": "Ollama, vLLM or llama.cpp on an NVIDIA GPU. Best for large models.",
+      "cpu": "Run on CPU",
+      "cpuHint": "A small model on this server's CPU and RAM, with hard limits. No GPU needed."
     },
     "deploy": {
-      "description": "在此服务器的 CPU 上运行小模型，设有硬性的 CPU 和内存限制，并提供由 API 密钥保护、兼容 OpenAI 的端点。",
-      "pick": "选择模型",
-      "catalogNote": "精选列表，验证于 {{date}}。速度和内存为估算值。部署时，你的服务器会直接从 Hugging Face 下载权重。",
-      "useCustom": "使用其他 Hugging Face 仓库",
-      "customRepo": "仓库",
-      "customRepoHint": "GGUF 仓库，可附带量化后缀。",
-      "customFile": "GGUF 文件",
-      "customFileHint": "当量化后缀恰好对应一个文件时可不填。",
-      "unload": "空闲时卸载",
-      "unloadHint": "一段时间没有请求后停止引擎并释放其内存。下一个请求会再次启动它。",
-      "warnTitle": "此模型会与你的服务器共享资源",
-      "warn": "这会占用此服务器最多 {{cpus}} 个 CPU 和 {{memory}} 内存，以及约 {{disk}} 磁盘。其他应用仍享有优先权。",
-      "diskUnknown": "若干 GB",
-      "submit": "在 CPU 上部署",
-      "toast": "正在从 Hugging Face 下载权重，随后加载模型。"
+      "description": "Runs a small model on this server's CPU with hard CPU and memory limits, and an OpenAI-compatible endpoint protected by an API key.",
+      "pick": "Choose a model",
+      "catalogNote": "Curated list verified on {{date}}. Speeds and memory are estimates. Your server downloads the weights directly from Hugging Face when you deploy.",
+      "useCustom": "Use another Hugging Face repository",
+      "customRepo": "Repository",
+      "customRepoHint": "A GGUF repository, optionally with a quantization suffix.",
+      "customFile": "GGUF file",
+      "customFileHint": "Optional when the quantization suffix picks exactly one file.",
+      "unload": "Unload when idle",
+      "unloadHint": "Stops the engine after a while without requests and frees its memory. The next request starts it again.",
+      "warnTitle": "This model shares your server",
+      "warn": "This uses up to {{cpus}} CPUs and {{memory}} of memory on this server and about {{disk}} of disk. Other apps keep priority.",
+      "diskUnknown": "some GB",
+      "submit": "Deploy on CPU",
+      "toast": "The weights are downloading from Hugging Face, then the model loads."
     },
     "license": {
-      "title": "许可证未经审核",
-      "generic": "此仓库不在精选列表中，其许可证未经审核。你需自行负责遵守该许可证。",
-      "ack": "我已阅读许可证，并对使用此模型承担责任。",
-      "required": "请确认许可证以继续。"
+      "title": "Licence not reviewed",
+      "generic": "This repository is not on the curated list and its licence was not reviewed. You are responsible for complying with it.",
+      "ack": "I have read the licence and accept responsibility for using this model.",
+      "required": "Acknowledge the licence to continue."
     },
     "tier": {
-      "light": "轻量",
-      "default": "推荐",
-      "plus": "增强"
+      "light": "Light",
+      "default": "Recommended",
+      "plus": "Plus"
     },
     "verdict": {
-      "fits_comfortably": "绰绰有余",
-      "tight": "较紧张",
-      "wont_fit": "放不下",
-      "unknown": "未知"
+      "fits_comfortably": "Fits comfortably",
+      "tight": "Tight",
+      "wont_fit": "Will not fit",
+      "unknown": "Unknown"
     },
     "card": {
-      "size": "{{params}}B 参数，{{quant}}",
-      "licenseTitle": "许可证（SPDX）",
-      "embedding": "嵌入",
-      "resources": "下载 {{download}}，约需 {{ram}} 内存",
-      "estimate": "约每秒 {{range}} 个 token（估算）",
-      "noEstimate": "速度未知"
+      "size": "{{params}}B parameters, {{quant}}",
+      "licenseTitle": "Licence (SPDX)",
+      "embedding": "Embeddings",
+      "resources": "{{download}} download, needs about {{ram}} of memory",
+      "estimate": "About {{range}} tokens per second (estimate)",
+      "noEstimate": "Speed unknown"
     },
     "limits": {
-      "cpu": "CPU 限制：{{value}}",
-      "cpuHint": "硬性上限。当其他应用需要 CPU 时，此模型的优先级较低。",
-      "memory": "内存限制：{{value}}",
-      "memoryHint": "硬性上限，且不使用 swap。至少始终保留 {{floor}} 给其他工作负载。"
+      "cpu": "CPU limit: {{value}}",
+      "cpuHint": "A hard cap. The model gets low priority when other apps need the CPU.",
+      "memory": "Memory limit: {{value}}",
+      "memoryHint": "A hard cap with no swap. At least {{floor}} always stays free for other workloads."
     },
     "fit": {
-      "speed": "预期速度：每秒 {{range}} 个 token。这是估算值，请运行基准测试获取真实数字。",
-      "disk": "下载约需 {{size}} 磁盘空间。",
-      "useSuggested": "使用"
+      "speed": "Expected speed: {{range}} tokens per second. This is an estimate, run the benchmark for the real number.",
+      "disk": "The download needs about {{size}} of disk.",
+      "useSuggested": "Use it"
     },
     "download": {
-      "label": "正在下载权重",
-      "value": "{{done}} / {{total}}（{{percent}}%）"
+      "label": "Downloading weights",
+      "value": "{{done}} of {{total}} ({{percent}}%)"
     },
     "benchmark": {
-      "title": "基准测试",
-      "run": "运行基准测试",
-      "running": "测量中...",
-      "done": "基准测试已完成。",
-      "failed": "基准测试失败。",
-      "hint": "运行几个简短的提示词，并在达到时间限制后停止。它会使用你分配给此模型的 CPU，且绝不会自动运行。",
-      "notReady": "请先加载模型。基准测试绝不会启动已停止的模型。",
-      "measured": "实测生成",
-      "estimated": "估算",
-      "noEstimate": "无",
-      "prompt": "提示词处理",
-      "ttft": "首个 token 耗时",
-      "tps": "{{value}} 个 token/秒",
-      "ms": "{{value}} 毫秒",
-      "memory": "内存峰值 {{peak}}，上限 {{limit}}。",
-      "truncated": "已在时间限制处停止。",
-      "onlyEstimate": "估算每秒 {{range}} 个 token。尚未实测。",
-      "none": "尚未测量。"
+      "title": "Benchmark",
+      "run": "Run benchmark",
+      "running": "Measuring...",
+      "done": "Benchmark finished.",
+      "failed": "Benchmark failed.",
+      "hint": "Runs a few short prompts and stops after a time limit. It uses the CPU you gave this model and never runs by itself.",
+      "notReady": "Load the model first. A benchmark never starts a stopped model.",
+      "measured": "Measured generation",
+      "estimated": "Estimate",
+      "noEstimate": "none",
+      "prompt": "Prompt processing",
+      "ttft": "Time to first token",
+      "tps": "{{value}} tokens/s",
+      "ms": "{{value}} ms",
+      "memory": "Peak memory {{peak}} of {{limit}}.",
+      "truncated": "Stopped at the time limit.",
+      "onlyEstimate": "Estimated {{range}} tokens per second. Not measured yet.",
+      "none": "Not measured yet."
     },
     "detail": {
-      "capsTitle": "资源限制",
-      "caps": "此模型最多可使用 {{cpus}} 个 CPU 和 {{memory}} 内存，不使用 swap，且优先级较低。如果服务器资源不足，会先停止此模型，再影响你的应用。",
-      "idleExplain": "空闲卸载：在按需驻留方式下，引擎会在空闲时间过后停止，并释放其内存和 CPU。已下载的权重保留在磁盘上，因此下一个请求只需等待模型重新加载。"
+      "capsTitle": "Resource limits",
+      "caps": "This model may use up to {{cpus}} CPUs and {{memory}} of memory, with no swap and low priority. If the server runs short, this model is stopped before your apps.",
+      "idleExplain": "Idle unload: with on demand residency the engine stops after the idle time and frees its memory and CPU. The downloaded weights stay on disk, so the next request only waits for the model to load again."
     }
   },
   "residencyCard": {
-    "title": "驻留方式",
-    "alwaysLoaded": "始终加载",
-    "onDemand": "按需",
-    "stateAsleep": "空闲，引擎已停止",
-    "stateWaking": "唤醒中",
-    "stateLoaded": "已加载",
-    "aboutResidency": "关于驻留方式",
-    "aboutResidencyBody": "按需表示引擎在空闲时间过后停止并释放其显存，在第一个请求到来时启动，该请求会等待引擎加载（最长为 APP_MODEL_WAKE_WAIT，之后返回带 Retry-After 的 503）。Ollama 会永久保持模型加载，因此通过停止容器来卸载它。",
-    "mode": "模式",
-    "idleMinutes": "空闲分钟数",
-    "idlePlaceholder": "{{minutes}}（默认）",
-    "save": "保存",
-    "saved": "驻留方式已保存。",
-    "saveFailed": "无法保存驻留方式。",
-    "wakeNow": "立即唤醒",
-    "wakeFailed": "无法唤醒。",
-    "sleepNow": "立即休眠",
-    "sleepFailed": "无法休眠。",
-    "notUsed": "进入空闲后未被使用。",
-    "swapGroup": "交换组",
-    "aboutSwap": "关于交换组",
-    "aboutSwapBody": "同一节点或 GPU 上使用相同名称的模型不能同时驻留。唤醒其中一个时，会先停止该组当前驻留的模型以释放显存。",
-    "groupName": "组名称",
-    "groupNone": "无",
-    "swapSaved": "交换组已保存。",
-    "swapSaveFailed": "无法保存交换组。",
-    "sharesGpu": "与以下模型共用 GPU：",
-    "lastUsedPrefix": "最近使用",
-    "stopsAfter": "空闲 {{minutes}} 分钟后停止。"
+    "title": "Residency",
+    "alwaysLoaded": "Always loaded",
+    "onDemand": "On demand",
+    "stateAsleep": "Idle, engine stopped",
+    "stateWaking": "Waking up",
+    "stateLoaded": "Loaded",
+    "aboutResidency": "About residency",
+    "aboutResidencyBody": "On demand stops the engine after the idle time, freeing its VRAM, and starts it on the first request, which waits while the engine loads (up to APP_MODEL_WAKE_WAIT, then a 503 with Retry-After). Ollama keeps models loaded forever, so the container is stopped to unload it.",
+    "mode": "Mode",
+    "idleMinutes": "Idle minutes",
+    "idlePlaceholder": "{{minutes}} (default)",
+    "save": "Save",
+    "saved": "Residency saved.",
+    "saveFailed": "Could not save residency.",
+    "wakeNow": "Wake now",
+    "wakeFailed": "Could not wake.",
+    "sleepNow": "Sleep now",
+    "sleepFailed": "Could not sleep.",
+    "notUsed": "Not used since it went idle.",
+    "swapGroup": "Swap group",
+    "aboutSwap": "About swap groups",
+    "aboutSwapBody": "Models sharing this name on the same node/GPU cannot both be resident. Waking one stops the group's current resident model first to free VRAM.",
+    "groupName": "Group name",
+    "groupNone": "none",
+    "swapSaved": "Swap group saved.",
+    "swapSaveFailed": "Could not save swap group.",
+    "sharesGpu": "Shares a GPU with:",
+    "lastUsedPrefix": "Last used",
+    "stopsAfter": "Stops after {{minutes}} idle minutes."
   },
   "endpoint": {
     "state": {
-      "unknown": "未检查",
-      "online": "在线",
-      "slow": "缓慢",
-      "unreachable": "休眠或无法访问",
-      "auth_failed": "凭据被拒绝",
-      "error": "错误"
+      "unknown": "Not checked",
+      "online": "Online",
+      "slow": "Slow",
+      "unreachable": "Asleep or unreachable",
+      "auth_failed": "Credential rejected",
+      "error": "Error"
     },
-    "stateWithLatency": "{{state}}，{{ms}} 毫秒",
-    "recheck": "重新检查",
-    "testing": "检查中",
-    "recheckFailed": "无法重新检查该端点。",
-    "testResult": "连接测试结果",
-    "modelsFound_other": "发现 {{count}} 个模型",
+    "stateWithLatency": "{{state}}, {{ms}} ms",
+    "recheck": "Re-check",
+    "testing": "Checking",
+    "recheckFailed": "Could not re-check the endpoint.",
+    "testResult": "Connection test result",
     "toast": {
-      "added": "端点 {{name}} 已注册。"
+      "added": "Endpoint {{name}} registered."
     },
     "add": {
-      "trigger": "添加端点",
-      "title": "添加推理端点",
-      "description": "使用你自己运行的模型服务器，例如 Ollama、LM Studio 或 Mac 上的 MLX 服务器。请求通过网关转发，并带有范围受限的密钥、限制和用量跟踪。",
-      "testConnection": "测试连接",
-      "submit": "注册端点",
-      "adding": "注册中",
-      "registerAnyway": "你仍然可以现在注册。Levelrail 会持续检查，并在它上线时告知你。"
+      "trigger": "Add endpoint",
+      "title": "Add an inference endpoint",
+      "description": "Use a model server you run yourself, such as Ollama, LM Studio or an MLX server on a Mac. Requests go through the gateway with scoped keys, limits and usage tracking.",
+      "testConnection": "Test connection",
+      "submit": "Register endpoint",
+      "adding": "Registering",
+      "registerAnyway": "You can still register it now. Levelrail keeps checking and shows when it comes online."
     },
     "fields": {
-      "url": "服务器地址",
-      "urlHint": "从控制平面可访问，例如 WireGuard mesh 地址。",
+      "url": "Server address",
+      "urlHint": "Reachable from the control plane, for example a WireGuard mesh address.",
       "urlPlaceholder": "http://100.64.0.7:11434",
-      "apiType": "API 类型",
-      "name": "名称",
-      "nameHint": "可选。留空则取自地址。",
+      "apiType": "API type",
+      "name": "Name",
+      "nameHint": "Optional. Taken from the address when empty.",
       "namePlaceholder": "mac-mini",
-      "credential": "API 密钥",
-      "credentialHint": "可选。加密存储。",
-      "credentialPlaceholder": "如果服务器没有密钥则留空"
+      "credential": "API key",
+      "credentialHint": "Optional. Stored encrypted.",
+      "credentialPlaceholder": "Leave empty if the server has none"
     },
     "apiType": {
       "ollama": {
         "label": "Ollama",
-        "hint": "模型列表取自 /api/tags。"
+        "hint": "Models are listed from /api/tags."
       },
       "openai": {
-        "label": "兼容 OpenAI",
-        "hint": "LM Studio、MLX、vLLM、llama.cpp 或云端 API。模型列表取自 /v1/models。"
+        "label": "OpenAI-compatible",
+        "hint": "LM Studio, MLX, vLLM, llama.cpp or a cloud API. Models are listed from /v1/models."
       }
     },
     "errors": {
-      "url": "请输入不含用户名或密码的 http 或 https 地址。",
-      "name": "请使用小写字母、数字或连字符。"
+      "url": "Enter an http or https address without a username or password.",
+      "name": "Use lowercase letters, digits or hyphens."
     },
     "health": {
-      "title": "健康状况",
-      "upstream": "服务器地址",
-      "apiType": "API 类型",
-      "lastChecked": "上次检查",
-      "privateOff": "此控制平面已关闭内部目标，因此只能访问公网 https 服务器。"
+      "title": "Health",
+      "upstream": "Server address",
+      "apiType": "API type",
+      "lastChecked": "Last checked",
+      "privateOff": "Internal destinations are off on this control plane, so only public https servers can be reached."
     },
     "models": {
-      "title": "服务器上的模型",
-      "none": "尚未列出任何模型。"
+      "title": "Models on the server",
+      "none": "No models listed yet."
     },
     "credential": {
-      "title": "API 密钥",
-      "set": "已存储一个密钥，并随发往此端点的每个请求一同发送。",
-      "notSet": "未存储密钥。请求将不带凭据发送。",
-      "remove": "移除密钥",
-      "removed": "密钥已移除。",
-      "saveFailed": "无法更新密钥。"
+      "title": "API key",
+      "set": "A key is stored and sent with every request to this endpoint.",
+      "notSet": "No key is stored. Requests are sent without credentials.",
+      "remove": "Remove key",
+      "removed": "Key removed.",
+      "saveFailed": "Could not update the key."
     },
     "routing": {
-      "title": "回退",
-      "description": "默认关闭。开启后，当此端点宕机或比预算慢时，请求会转到另一个模型。",
-      "fallback": "回退到",
-      "off": "关闭",
-      "modelId": "回退端点上的模型 ID",
-      "modelIdPlaceholder": "与回退模型相同",
-      "budget": "延迟预算（秒）",
-      "budgetPlaceholder": "无预算",
-      "save": "保存",
-      "saved": "回退已保存。",
-      "saveFailed": "无法保存回退。",
-      "hint": "预算是指收到首个响应字节的耗时。没有预算时，只有错误和端点不可达才会触发回退。",
-      "used_other": "目前已使用 {{count}} 次。"
+      "title": "Fallback",
+      "description": "Off by default. When on, requests go to another model while this endpoint is down or slower than the budget.",
+      "fallback": "Fall back to",
+      "off": "Off",
+      "modelId": "Model id on the fallback",
+      "modelIdPlaceholder": "Same as the fallback model",
+      "budget": "Latency budget (s)",
+      "budgetPlaceholder": "No budget",
+      "save": "Save",
+      "saved": "Fallback saved.",
+      "saveFailed": "Could not save the fallback.",
+      "hint": "The budget is the time to the first response bytes. Without a budget, only errors and an unreachable endpoint trigger the fallback.",
+      "used_other": "Used {{count}} times so far."
     },
     "fix": {
-      "saveAndCheck": "保存并检查",
-      "ollamaBind": "Ollama 默认只监听 localhost。请在服务器上将其绑定到网络地址：",
+      "saveAndCheck": "Save and check",
+      "ollamaBind": "Ollama only listens on localhost by default. On the server, bind it to the network address:",
       "check_port": {
-        "title": "该端口上没有响应",
-        "body": "请检查端口以及服务器是否在运行。Ollama 使用 11434，LM Studio 使用 1234。请选择匹配的 API 类型后再次测试。"
+        "title": "Nothing answered on that port",
+        "body": "Check the port and that the server is running. Ollama uses 11434, LM Studio 1234. Choose the matching API type and test again."
       },
       "check_network": {
-        "title": "服务器未在规定时间内响应",
-        "body": "这台机器可能处于休眠、已断网，或者防火墙可能阻止了此端口。请唤醒它，检查 mesh 或局域网连接以及防火墙，然后重新检查。"
+        "title": "The server did not answer in time",
+        "body": "The machine may be asleep, off the network, or a firewall may block this port. Wake it, check the mesh or LAN connection and the firewall, then re-check."
       },
       "check_host": {
-        "title": "无法解析主机名",
-        "body": "请检查拼写，或使用你 WireGuard mesh 或局域网上的 IP 地址，然后再次测试。"
+        "title": "The host name does not resolve",
+        "body": "Check the spelling, or use the IP address on your WireGuard mesh or LAN, then test again."
       },
       "use_other_address": {
-        "title": "该地址始终不被允许",
-        "body": "链路本地地址和云元数据地址不能用作推理端点。请改用这台机器的 mesh 或局域网地址。"
+        "title": "That address is never allowed",
+        "body": "Link-local and cloud metadata addresses cannot be used as an inference endpoint. Use the machine's mesh or LAN address instead."
       },
       "enable_internal": {
-        "title": "内部目标已关闭",
-        "body": "此地址是私有地址。运维人员必须在控制平面上通过 {{env}} 允许内部目标，重启后再重新检查。"
+        "title": "Internal destinations are off",
+        "body": "This address is private. An operator must allow internal destinations on the control plane with {{env}}, restart it, then re-check."
       },
       "set_credential": {
-        "title": "服务器拒绝了该凭据",
-        "body": "请输入服务器的 API 密钥。它会加密存储，且只发送到此端点。"
+        "title": "The server rejected the credential",
+        "body": "Enter the server's API key. It is stored encrypted and sent only to this endpoint."
       },
       "check_api_type": {
-        "title": "服务器的响应与此 API 类型不符",
-        "body": "请选择另一种 API 类型（Ollama 或兼容 OpenAI），然后再次测试。"
+        "title": "The server does not answer like this API type",
+        "body": "Pick the other API type (Ollama or OpenAI-compatible) and test again."
       },
       "use_http_or_trust": {
-        "title": "TLS 证书不受信任",
-        "body": "请使用受信任机构签发的证书，或使用你 mesh 上的私有 http 地址，然后重新检查。"
+        "title": "The TLS certificate is not trusted",
+        "body": "Use a certificate from a trusted authority, or a private http address on your mesh, then re-check."
       },
       "pull_model": {
-        "title": "服务器上还没有模型",
-        "body": "请在服务器上拉取或加载一个模型，然后重新检查以列出它。"
+        "title": "The server has no models yet",
+        "body": "Pull or load a model on the server, then re-check to list it."
       },
       "check_server": {
-        "title": "服务器报告了错误",
-        "body": "请查看服务器自身的日志，待其恢复正常后再重新检查。"
+        "title": "The server reported an error",
+        "body": "Look at the server's own log, then re-check once it is healthy."
       }
-    }
+    },
+    "modelsFound_other": "{{count}} models found"
   },
   "appCard": {
-    "title": "AI 模型",
-    "empty": "尚未连接模型。连接后，应用会以环境变量方式获得模型地址、名称和密钥。",
-    "attachLabel": "连接模型",
-    "choose": "选择模型",
-    "prefixRule": "以字母开头，仅使用 A 到 Z、0 到 9 和 _（最多 40 个字符）。",
-    "prefixLabel": "环境变量前缀",
-    "attach": "连接",
-    "attaching": "正在连接...",
-    "attached": "模型已连接。",
-    "attachedDescription": "应用将在下次容器启动时获得 {{vars}}。",
-    "attachFailed": "无法连接模型。",
-    "hint": "添加 <PREFIX>_BASE_URL、<PREFIX>_NAME 和 <PREFIX>_API_KEY。密钥以机密形式保存，永远不会显示。",
-    "noModels": "没有其他可连接的模型。请在 AI 模型页面部署一个。",
-    "noAccess": "你没有连接模型的权限。",
-    "detach": "断开连接",
-    "detaching": "正在断开...",
-    "detachTitle": "断开此模型？",
-    "detachDescription": "应用在下次容器启动时将不再获得 {{model}} 的环境变量，其密钥会被吊销。",
-    "detached": "模型已断开连接。",
-    "detachFailed": "无法断开模型。"
+    "title": "AI models",
+    "empty": "No models attached. Attach one to give this app its address, name and a key as env vars.",
+    "attachLabel": "Attach a model",
+    "choose": "Choose a model",
+    "prefixRule": "Start with a letter; use A to Z, 0 to 9 and _ (40 characters at most).",
+    "prefixLabel": "Env var prefix",
+    "attach": "Attach",
+    "attaching": "Attaching...",
+    "attached": "Model attached.",
+    "attachedDescription": "The app gets {{vars}} at its next container start.",
+    "attachFailed": "Could not attach the model.",
+    "hint": "Adds <PREFIX>_BASE_URL, <PREFIX>_NAME and <PREFIX>_API_KEY. The key is stored as a secret and never shown.",
+    "noModels": "No other models to attach. Deploy one from the AI models page.",
+    "noAccess": "You do not have access to attach models.",
+    "detach": "Detach",
+    "detaching": "Detaching...",
+    "detachTitle": "Detach this model?",
+    "detachDescription": "The app stops getting the env vars for {{model}} at its next container start, and its key is revoked.",
+    "detached": "Model detached.",
+    "detachFailed": "Could not detach the model."
   },
   "keyReveal": {
-    "title": "“{{name}}”的 API 密钥",
-    "description": "请立即复制此密钥。它不会再次显示；之后可以轮换以获取新密钥。",
-    "copy": "复制",
-    "keyCopied": "API 密钥已复制。",
-    "baseUrlCopied": "基础 URL 已复制。",
-    "tryIt": "试一试",
-    "baseUrl": "兼容 OpenAI 的基础 URL：",
-    "noHostname": "此模型还没有公共主机名。部署时设置域名，或将 APP_PUBLIC_HOST 设为公网 IP 即可免配置获得一个。",
-    "saved": "我已保存密钥"
+    "title": "API key for “{{name}}”",
+    "description": "Copy this key now. It is not shown again; you can rotate it later to get a new one.",
+    "copy": "Copy",
+    "keyCopied": "API key copied.",
+    "baseUrlCopied": "Base URL copied.",
+    "tryIt": "Try it",
+    "baseUrl": "OpenAI-compatible base URL:",
+    "noHostname": "This model has no public hostname yet. Set a domain when deploying, or set APP_PUBLIC_HOST to a public IP for a zero-config one.",
+    "saved": "I have saved the key"
   },
   "overview": {
-    "engine": "引擎",
-    "model": "模型",
-    "node": "节点",
-    "compute": "计算资源",
+    "engine": "Engine",
+    "model": "Model",
+    "node": "Node",
+    "compute": "Compute",
     "gpu": "GPU",
-    "contextLength": "上下文长度",
-    "engineDefault": "引擎默认值",
-    "quantization": "量化",
-    "fromModel": "取自模型",
-    "endpoint": "端点",
-    "copy": "复制",
-    "copyEndpoint": "复制端点 URL",
-    "endpointCopied": "端点 URL 已复制。",
-    "copyCurl": "复制 curl 示例",
-    "curlCopied": "curl 示例已复制。",
-    "apiKeyHint": "将 API_KEY 设为此模型的某个密钥（“密钥”标签页）。",
-    "pending": "引擎可访问后将显示端点。",
-    "deployed": "部署于"
+    "contextLength": "Context length",
+    "engineDefault": "engine default",
+    "quantization": "Quantization",
+    "fromModel": "from model",
+    "endpoint": "Endpoint",
+    "copy": "Copy",
+    "copyEndpoint": "Copy endpoint URL",
+    "endpointCopied": "endpoint URL copied.",
+    "copyCurl": "Copy curl example",
+    "curlCopied": "curl example copied.",
+    "apiKeyHint": "Set API_KEY to one of this model's keys (Keys tab).",
+    "pending": "The endpoint appears once the engine is reachable.",
+    "deployed": "Deployed"
   },
   "hfTokenReplace": {
-    "open": "替换 Hugging Face 令牌",
-    "title": "替换 Hugging Face 令牌",
-    "label": "新令牌",
-    "restarts": "模型服务器将使用新令牌重启。已保存的令牌永远不会显示。",
-    "submit": "替换并重启",
-    "cancel": "取消",
-    "saved": "令牌已替换，模型正在重启。"
+    "open": "Replace Hugging Face token",
+    "title": "Replace Hugging Face token",
+    "label": "New token",
+    "restarts": "The model server restarts with the new token. The stored token is never shown.",
+    "submit": "Replace and restart",
+    "cancel": "Cancel",
+    "saved": "Token replaced. The model is restarting."
   },
   "list": {
-    "title": "AI 模型",
-    "gpuNodes": "GPU 节点",
-    "models": "模型",
-    "cache": "模型缓存",
+    "title": "AI models",
+    "gpuNodes": "GPU nodes",
+    "models": "Models",
+    "cache": "Model cache",
     "columns": {
-      "model": "模型",
-      "engine": "引擎",
-      "placement": "部署位置",
-      "status": "状态",
-      "detail": "详情"
+      "model": "Model",
+      "engine": "Engine",
+      "placement": "Placement",
+      "status": "Status",
+      "detail": "Detail"
     },
-    "search": "按名称搜索模型",
-    "noMatch": "没有与“{{term}}”匹配的模型。"
+    "search": "Search models by name",
+    "noMatch": "No model matches \"{{term}}\"."
   },
   "row": {
-    "loaded": "已加载",
-    "idle": "空闲",
-    "deleting": "删除中",
-    "keysUsage": "密钥和用量",
-    "keysUsageOf": "{{name}} 的密钥和用量"
+    "loaded": "Loaded",
+    "idle": "Idle",
+    "deleting": "Deleting",
+    "keysUsage": "Keys and usage",
+    "keysUsageOf": "Keys and usage of {{name}}"
   },
   "detail": {
-    "backLink": "返回 AI 模型",
-    "gone": "模型 {{name}} 已删除。",
+    "backLink": "Back to AI models",
+    "gone": "Model {{name}} was deleted.",
     "tabs": {
-      "overview": "概览",
-      "keys": "密钥",
-      "usage": "用量",
-      "logs": "日志"
+      "overview": "Overview",
+      "keys": "Keys",
+      "usage": "Usage",
+      "logs": "Logs"
     }
   },
   "actions": {
-    "restart": "重启",
-    "restartOf": "重启 {{name}}",
-    "restarting": "正在重启 {{name}}。",
-    "restartFailed": "无法重启模型。",
-    "rotate": "轮换 API 密钥",
-    "rotateOf": "轮换 {{name}} 的 API 密钥",
-    "rotateTitle": "要轮换 {{name}} 的 API 密钥吗？",
-    "rotateNow": "将签发新密钥，仅显示一次。",
-    "rotateClients": "当前密钥立即失效。使用它的客户端会收到 401。",
-    "rotateNamed": "“密钥”标签页中的命名密钥继续有效。",
-    "rotateConfirm": "轮换密钥",
-    "rotating": "轮换中..."
+    "restart": "Restart",
+    "restartOf": "Restart {{name}}",
+    "restarting": "Restarting {{name}}.",
+    "restartFailed": "Could not restart model.",
+    "rotate": "Rotate API key",
+    "rotateOf": "Rotate API key of {{name}}",
+    "rotateTitle": "Rotate the API key of {{name}}?",
+    "rotateNow": "A new key is issued and shown once.",
+    "rotateClients": "The current key stops working at once. Clients using it get 401.",
+    "rotateNamed": "Named keys on the Keys tab keep working.",
+    "rotateConfirm": "Rotate key",
+    "rotating": "Rotating..."
   },
   "keys": {
-    "title": "API 密钥",
-    "about": "关于命名密钥",
-    "aboutText": "每个客户端都可以拥有自己的密钥，并单独设置限制和有效期。吊销其中一个不影响其他密钥。",
-    "name": "名称",
-    "status": "状态",
-    "models": "模型",
-    "limits": "限制",
-    "lastUsed": "上次使用",
-    "expires": "过期时间",
-    "by": "创建者：{{name}}",
-    "all": "全部",
-    "never": "从不",
-    "noLimits": "无限制",
-    "perMin": "{{n}} 请求/分钟",
-    "tokMin": "{{n}} token/分钟",
-    "tokDay": "{{n}} token/天",
-    "parallel": "并发 {{n}}",
-    "paths_other": "{{count}} 个路径",
-    "rotateOf": "轮换密钥 {{name}}",
-    "rotateTitle": "轮换",
-    "revokeOf": "吊销密钥 {{name}}",
-    "revokeNow": "吊销",
-    "revokeFailed": "无法吊销密钥。",
-    "rotateFailed": "无法轮换密钥。",
+    "title": "API keys",
+    "about": "About named keys",
+    "aboutText": "Each client can have its own key with its own limits and expiry. Revoking one does not affect the others.",
+    "name": "Name",
+    "status": "Status",
+    "models": "Models",
+    "limits": "Limits",
+    "lastUsed": "Last used",
+    "expires": "Expires",
+    "by": "by {{name}}",
+    "all": "All",
+    "never": "Never",
+    "noLimits": "No limits",
+    "perMin": "{{n}} req/min",
+    "tokMin": "{{n}} tok/min",
+    "tokDay": "{{n}} tok/day",
+    "parallel": "{{n}} parallel",
+    "rotateOf": "Rotate key {{name}}",
+    "rotateTitle": "Rotate",
+    "revokeOf": "Revoke key {{name}}",
+    "revokeNow": "Revoke",
+    "revokeFailed": "Could not revoke the key.",
+    "rotateFailed": "Could not rotate the key.",
     "state": {
-      "active": "有效",
-      "rotating": "轮换中",
-      "expired": "已过期",
-      "revoked": "已吊销"
-    }
+      "active": "Active",
+      "rotating": "Rotating",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "paths_other": "{{count}} paths"
   },
   "keyDialog": {
-    "rotateHeading": "要轮换密钥“{{name}}”吗？",
-    "revokeHeading": "要吊销密钥“{{name}}”吗？",
-    "rotateText": "将签发名称和限制相同的新密钥。请在旧密钥失效前切换客户端。",
-    "revokeText": "密钥立即失效且无法恢复。使用它的客户端会收到 401。",
-    "keepOld": "旧密钥继续有效时间",
-    "cancel": "取消",
-    "rotate": "轮换密钥",
-    "revoke": "吊销密钥",
+    "rotateHeading": "Rotate key “{{name}}”?",
+    "revokeHeading": "Revoke key “{{name}}”?",
+    "rotateText": "A new key is issued with the same name and limits. Clients must switch to it before the old key stops.",
+    "revokeText": "The key stops working at once and cannot be restored. Clients using it get 401.",
+    "keepOld": "Keep the old key valid for",
+    "cancel": "Cancel",
+    "rotate": "Rotate key",
+    "revoke": "Revoke key",
     "grace": {
-      "none": "立即失效",
-      "hour": "1 小时",
-      "day": "24 小时",
-      "week": "7 天"
+      "none": "None",
+      "hour": "1 hour",
+      "day": "24 hours",
+      "week": "7 days"
     }
   },
   "keyForm": {
-    "trigger": "新建密钥",
-    "title": "为“{{name}}”新建 API 密钥",
-    "description": "限制留空表示不限。密钥仅显示一次。",
-    "name": "名称",
-    "rpm": "请求数/分钟",
-    "rpmAbout": "关于每分钟请求数",
-    "rpmHelp": "硬性限制。超出的请求返回带 Retry-After 头的 429。留空表示不限。",
-    "tpm": "token/分钟",
-    "tpmAbout": "关于每分钟 token 数",
-    "tpmHelp": "软性限制，按已完成的响应计数。超限的请求仍会完成，之后的请求返回 429，直到该分钟结束。",
-    "tpd": "token/天",
-    "tpdAbout": "关于每天 token 数",
-    "tpdHelp": "滚动 24 小时窗口内的软性每日额度，按已完成的响应计数。留空表示不限。",
-    "parallel": "并发",
-    "parallelAbout": "关于并发请求",
-    "parallelHelp": "此密钥可同时执行的最大请求数。",
-    "softNote": "token 限制是软性的：按已计量的响应执行，因此单个请求可能超出。",
-    "expires": "有效期（天）",
-    "neverPlaceholder": "永不过期",
-    "paths": "允许的路径",
-    "models": "允许的模型名称",
-    "anyPlaceholder": "任意",
-    "submit": "创建密钥",
+    "trigger": "New key",
+    "title": "New API key for “{{name}}”",
+    "description": "Leave a limit empty for no limit. The key is shown once.",
+    "name": "Name",
+    "rpm": "Requests/min",
+    "rpmAbout": "About requests per minute",
+    "rpmHelp": "Hard limit. A request over it gets 429 with a Retry-After header. Empty means unlimited.",
+    "tpm": "Tokens/min",
+    "tpmAbout": "About tokens per minute",
+    "tpmHelp": "Soft limit, counted from finished responses. The request that crosses it still completes; later ones get 429 until the minute rolls over.",
+    "tpd": "Tokens/day",
+    "tpdAbout": "About tokens per day",
+    "tpdHelp": "Soft daily budget on a rolling 24 hour window, counted from finished responses. Empty means unlimited.",
+    "parallel": "Parallel",
+    "parallelAbout": "About parallel requests",
+    "parallelHelp": "Most requests this key may run at the same time.",
+    "softNote": "Token limits are soft: they are enforced from metered responses, so a request can overshoot them.",
+    "expires": "Expires in (days)",
+    "neverPlaceholder": "never",
+    "paths": "Allowed paths",
+    "models": "Allowed model names",
+    "anyPlaceholder": "any",
+    "submit": "Create key",
     "expiry": {
-      "never": "永不过期",
-      "week": "7 天",
-      "month": "30 天",
-      "quarter": "90 天",
-      "year": "1 年"
+      "never": "Never",
+      "week": "7 days",
+      "month": "30 days",
+      "quarter": "90 days",
+      "year": "1 year"
     }
   },
   "gpu": {
-    "nodeLabel": "GPU 节点 {{name}}",
-    "thisHost": "本机",
-    "count_other": "{{count}} 块 GPU",
-    "reserved": "已预留 {{n}}",
-    "free": "空闲 {{n}}",
-    "driver": "驱动 {{version}}",
-    "models_other": "{{count}} 个模型",
-    "runtimeMissing": "缺少 nvidia 运行时",
-    "ready": "就绪",
-    "vram": "显存 {{used}} / {{total}}",
-    "reservedBy": "预留者："
+    "nodeLabel": "GPU node {{name}}",
+    "thisHost": "this host",
+    "reserved": "{{n}} reserved",
+    "free": "{{n}} free",
+    "driver": "driver {{version}}",
+    "runtimeMissing": "nvidia runtime missing",
+    "ready": "ready",
+    "vram": "VRAM {{used}} of {{total}}",
+    "reservedBy": "Reserved by",
+    "count_other": "{{count}} GPUs",
+    "models_other": "{{count}} models"
   },
   "liveLog": {
-    "lines": "{{lines}} 行（近期内容，随后实时）",
-    "waiting": "正在等待引擎输出..."
+    "lines": "{{lines}} lines (recent context, then live)",
+    "waiting": "Waiting for engine output..."
   },
   "usage": {
-    "title": "用量",
-    "requests": "请求数",
-    "tokensInOut": "输入 / 输出 token",
-    "errorsLimited": "错误（限流）",
-    "avgFirstByte": "平均首字节",
-    "requestsAndErrors": "请求与错误",
-    "errors": "错误",
-    "tokens": "token",
-    "input": "输入",
-    "output": "输出",
-    "firstByte": "首字节时间",
-    "average": "平均",
-    "key": "密钥"
+    "title": "Usage",
+    "requests": "Requests",
+    "tokensInOut": "Tokens in / out",
+    "errorsLimited": "Errors (rate limited)",
+    "avgFirstByte": "Avg first byte",
+    "requestsAndErrors": "Requests and errors",
+    "errors": "Errors",
+    "tokens": "Tokens",
+    "input": "Input",
+    "output": "Output",
+    "firstByte": "Time to first byte",
+    "average": "Average",
+    "key": "Key"
   },
   "cache": {
     "state": {
-      "prunable": "可清理",
-      "inUse": "使用中",
-      "configured": "已配置",
-      "kept": "保留"
+      "prunable": "Prunable",
+      "inUse": "In use",
+      "configured": "Configured",
+      "kept": "Kept"
     },
-    "usedBy": "模型 {{model}}",
-    "noModel": "没有模型使用",
-    "duplicate": "与 {{volume}} 权重相同，只计一次",
-    "sizeUnknown": "大小未知",
-    "used": "使用于",
-    "lastUseUnknown": "上次使用时间未知",
-    "overDays": "超过 {{days}} 天",
-    "totals": "缓存 {{total}}，实际占用 {{unique}}",
-    "diskFree": "磁盘可用 {{size}}",
-    "nodeEmpty": "此节点没有缓存的模型权重。",
-    "retry": "重试",
-    "unusedMeans": "未使用指 {{days}} 天内没有使用过。",
-    "measured": "缓存如何计量"
+    "usedBy": "Model {{model}}",
+    "noModel": "No model uses this",
+    "duplicate": "same weights as {{volume}}, counted once",
+    "sizeUnknown": "size unknown",
+    "used": "Used",
+    "lastUseUnknown": "last use unknown",
+    "overDays": "over {{days}} days",
+    "totals": "{{total}} cached, {{unique}} unique",
+    "diskFree": "{{size}} disk free",
+    "nodeEmpty": "No model weights cached on this node.",
+    "retry": "Retry",
+    "unusedMeans": "Unused means no use for {{days}} days.",
+    "measured": "How the cache is measured"
   },
   "prune": {
-    "trigger": "清理未使用",
-    "title": "要清理未使用的模型权重吗？",
-    "description": "删除没有任何模型使用且超过 {{days}} 天未使用的缓存权重。已部署模型或运行中容器挂载的权重绝不会删除。之后再次部署该模型时会重新下载。",
-    "removedToast_other": "已删除 {{count}} 个缓存模型卷。",
-    "reclaimed": "已回收 {{size}}。",
-    "outcome_other": "已删除 {{count}} 个卷。",
-    "kept": "保留 {{count}} 个。",
-    "keptList": "未删除的卷",
-    "candidates": "将被删除的卷",
-    "checking": "正在检查将删除的内容...",
-    "nothing": "当前没有可清理的内容。",
-    "close": "关闭",
-    "cancel": "取消",
-    "removing": "删除中...",
-    "remove_other": "删除 {{count}} 个卷"
+    "trigger": "Prune unused",
+    "title": "Prune unused model weights?",
+    "description": "Removes cached weights that no model uses and that were unused for over {{days}} days. Weights of any deployed model, or mounted by a running container, are never removed. Removed weights download again if you deploy that model later.",
+    "reclaimed": "Reclaimed {{size}}.",
+    "kept": "Kept: {{count}}.",
+    "keptList": "Volumes that were not removed",
+    "candidates": "Volumes that would be removed",
+    "checking": "Checking what would be removed...",
+    "nothing": "Nothing to prune right now.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "removing": "Removing...",
+    "removedToast_other": "Removed {{count}} cached model volumes.",
+    "outcome_other": "Removed {{count}} volumes.",
+    "remove_other": "Remove {{count}} volumes"
   },
   "preflight": {
-    "label": "Hugging Face 检查",
-    "checking": "正在检查 Hugging Face",
-    "failed": "无法执行检查:{{error}}。仍然可以部署,引擎会自行下载权重。",
+    "label": "Hugging Face check",
+    "checking": "Checking Hugging Face",
+    "failed": "Could not run the check: {{error}}. You can still deploy; the engine downloads the weights itself.",
     "status": {
-      "ok": "已找到",
-      "gated": "受限访问",
-      "not_found": "未找到",
-      "rate_limited": "请求受限",
-      "unavailable": "无法访问 Hub",
-      "unsupported": "Hugging Face 上没有"
+      "ok": "Found",
+      "gated": "Gated",
+      "not_found": "Not found",
+      "rate_limited": "Rate limited",
+      "unavailable": "Hub unreachable",
+      "unsupported": "Not on Hugging Face"
     },
-    "gated": "受限",
-    "gatedAbout": "什么是受限仓库",
-    "gatedHelp": "发布者要求先在 Hugging Face 上接受许可才能下载。引擎需要一个已接受许可的账户的访问令牌。",
-    "license": "许可证:{{license}}",
-    "size_other": "{{size}},共 {{count}} 个文件",
-    "retryIn": "请在 {{seconds}} 秒后重试。",
-    "next": "下一步:{{step}}",
-    "willDownload": "将下载 {{label}},{{size}}",
-    "recommendedNotSelected": "推荐(尚未选择):{{label}},{{size}}",
+    "gated": "gated",
+    "gatedAbout": "What is a gated repository",
+    "gatedHelp": "The publisher requires you to accept a license on Hugging Face before downloading. The engine then needs an access token from an account that accepted it.",
+    "license": "License: {{license}}",
+    "retryIn": "Retry in {{seconds}}s.",
+    "next": "Next: {{step}}",
+    "willDownload": "Will download {{label}}, {{size}}",
+    "recommendedNotSelected": "Recommended, not yet selected: {{label}}, {{size}}",
     "fit": {
-      "fits": "放得下",
-      "tight": "很紧张",
-      "wont_fit": "放不下",
-      "unknown": "未知"
+      "fits": "Fits",
+      "tight": "Tight",
+      "wont_fit": "Won't fit",
+      "unknown": "Unknown"
     },
-    "fitTitle": "按节点空闲显存估算",
-    "quant": "量化",
-    "quantAbout": "什么是量化",
-    "quantHelp": "GGUF 是 llama.cpp 和 Ollama 加载的文件格式。Q4_K_M 之类的量化用更少的位存储权重:更小更快,精度略低。数字越大,质量保留越多,所需内存也越多。",
-    "recommended": "推荐",
+    "fitTitle": "Estimate against the node's free VRAM",
+    "quant": "Quantization",
+    "quantAbout": "What is a quantization",
+    "quantHelp": "GGUF is the file format llama.cpp and Ollama load. A quant such as Q4_K_M stores the weights in fewer bits: smaller and faster, slightly less accurate. Higher numbers keep more quality and need more memory.",
+    "recommended": "recommended",
     "disk": {
-      "ok": "磁盘充足",
-      "tight": "磁盘紧张",
-      "insufficient": "磁盘不足",
-      "unknown": "磁盘未知"
+      "ok": "Disk ok",
+      "tight": "Disk tight",
+      "insufficient": "Disk too small",
+      "unknown": "Disk unknown"
     },
-    "diskNeeds": "需要 {{required}},可用 {{free}}。"
+    "diskNeeds": "Needs {{required}}, {{free}} free.",
+    "size_other": "{{size}} in {{count}} files"
   },
   "fit": {
-    "title": "显存适配",
-    "perNode": "各节点显存适配",
+    "title": "VRAM fit",
+    "perNode": "VRAM fit per node",
     "verdict": {
-      "fits": "放得下",
-      "tight": "很紧张",
-      "wont_fit": "放不下",
-      "unknown": "未知"
+      "fits": "Fits",
+      "tight": "Tight",
+      "wont_fit": "Will not fit",
+      "unknown": "Unknown"
     },
-    "how": "{{name}} 的估算方式",
+    "how": "How {{name}} was estimated",
     "source": {
-      "exact": "权重按文件实际大小计算。",
-      "estimated": "权重根据模型名称估算。",
-      "unknown": "权重大小未知。"
+      "exact": "Weights from exact file sizes.",
+      "estimated": "Weights estimated from the model name.",
+      "unknown": "Weights size unknown."
     },
-    "contextAssumed": "未设置上下文长度:按 {{tokens}} 个令牌估算。",
-    "reserved": "包含为该节点上仍在加载的模型预留的显存。",
-    "noNodes": "还没有 GPU 节点上报,无法估算。",
-    "current": "当前",
-    "notSchedulable": "不可调度",
-    "estimateOnly": "仅为估算。{{note}}"
+    "contextAssumed": "No context length set: {{tokens}} tokens assumed.",
+    "reserved": "Includes VRAM reserved for models still loading on this node.",
+    "noNodes": "No GPU node has reported yet, so fit cannot be estimated.",
+    "current": "current",
+    "notSchedulable": "not schedulable",
+    "estimateOnly": "Estimate only. {{note}}"
   },
   "engine": {
-    "title": "引擎指标",
-    "about": "关于引擎指标",
+    "title": "Engine metrics",
+    "about": "About engine metrics",
     "health": {
-      "ok": "引擎正常",
-      "warn": "需要关注",
-      "unknown": "暂无数据"
+      "ok": "Engine healthy",
+      "warn": "Needs attention",
+      "unknown": "No data yet"
     },
-    "unavailable": "{{engine}} 不支持",
-    "noData": "无数据",
-    "window": "最近一小时,每隔几秒从引擎采集。"
+    "unavailable": "Not available for {{engine}}",
+    "noData": "no data",
+    "window": "Last hour, scraped from the engine every few seconds."
   }
 }
