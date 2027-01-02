@@ -1,6 +1,6 @@
 {
-  "title": "Berater",
-  "apply": "Anwenden",
-  "applyLabel": "Anwenden: {{title}}",
-  "all": "Alle Hinweise anzeigen"
+  "title": "Advisor",
+  "apply": "Apply",
+  "applyLabel": "Apply: {{title}}",
+  "all": "See all advice"
 }
