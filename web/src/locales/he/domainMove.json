@@ -1,0 +1,21 @@
+{
+  "export": "Export CSV",
+  "exporting": "Exporting...",
+  "move": "Move domain",
+  "title": "Move a domain",
+  "description": "Check what changes first, then confirm to switch the domain to another app.",
+  "domain": "Domain",
+  "pickDomain": "Pick a domain",
+  "target": "Move to app",
+  "pickTarget": "Pick an app",
+  "check": "Check",
+  "checking": "Checking...",
+  "needAbility": "Moving a domain needs the write:sensitive ability.",
+  "planFallback": "Traffic for {{domain}} moves from {{from}} to {{to}}.",
+  "done": "{{domain}} now points at its new app.",
+  "confirmTitle": "Move {{domain}} to {{to}}?",
+  "confirmConsequence": "Traffic for this domain stops reaching {{from}} right away.",
+  "apply": "Apply move",
+  "confirmApply": "Confirm move",
+  "close": "Close"
+}
