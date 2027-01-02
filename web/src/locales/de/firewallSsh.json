@@ -1,14 +1,14 @@
 {
-  "closeBody": "Datenverkehr zu diesem Port wird verworfen. Abgelehnt werden nur Regeln, die die Management-API, Agent-Verbindungen oder den Ingress schließen würden. SSH ist nicht geschützt.",
-  "restrictBody": "Datenverkehr von außerhalb dieses CIDR erreicht diesen Port nicht mehr. Abgelehnt werden nur Regeln, die die Management-API, Agent-Verbindungen oder den Ingress schließen würden. SSH ist nicht geschützt.",
-  "confirm": "Diese Regel kann SSH (TCP {{port}}) blockieren und mich vom Server aussperren. Trotzdem hinzufügen.",
-  "kept": "Der Server hält Port {{port}} für SSH, das Dashboard oder App-Verkehr offen. Eine Regel, die ihn schließt, kann dich aussperren; für Dashboard- und Verkehrsports wird sie abgelehnt.",
-  "confirmKept": "Diese Regel kann Port {{port}} schließen, den der Server offen hält, und mich aussperren. Trotzdem hinzufügen.",
+  "closeBody": "Traffic to this port will be dropped. Only rules that would close the management API, agent connections, or ingress are refused. SSH is not protected.",
+  "restrictBody": "Traffic from outside this CIDR will no longer reach this port. Only rules that would close the management API, agent connections, or ingress are refused. SSH is not protected.",
+  "confirm": "This rule can block SSH (TCP {{port}}) and lock me out of the server. Add it anyway.",
+  "kept": "The server keeps port {{port}} open for SSH, the dashboard or app traffic. A rule that closes it can lock you out, and for dashboard and traffic ports it is refused.",
+  "confirmKept": "This rule can close port {{port}}, which the server keeps open, and lock me out. Add it anyway.",
   "outcome": {
-    "unmanaged": "Die Firewall dieses Servers wird hier nicht verwaltet, die Regel wird also nicht angewendet.",
-    "off": "ufw ist auf diesem Server aus, es ändert sich also nichts, bis es eingeschaltet wird.",
-    "defaultAllow": "ufw lässt eingehenden Verkehr standardmäßig zu, andere Adressen erreichen Port {{port}} also weiterhin.",
-    "stillOpen": "Eine gespeicherte Regel erlaubt bereits allen den Zugriff auf Port {{port}}, diese Regel schränkt ihn also nicht ein.",
-    "only": "Nach den gespeicherten Regeln erreichen nur {{sources}} den Port {{port}} auf diesem Server. Außerhalb des Dashboards angelegte Regeln zählen nicht mit."
+    "unmanaged": "This server's firewall is not managed here, so the rule will not be applied.",
+    "off": "ufw is off on this server, so nothing changes until it is turned on.",
+    "defaultAllow": "ufw lets incoming traffic in by default, so other addresses can still reach port {{port}}.",
+    "stillOpen": "A saved rule already allows anyone to reach port {{port}}, so this does not narrow it.",
+    "only": "Going by the saved rules, only {{sources}} can reach port {{port}} on this server. Rules added outside the dashboard are not counted."
   }
 }
