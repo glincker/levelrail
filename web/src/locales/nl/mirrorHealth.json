@@ -1,0 +1,13 @@
+{
+  "title": "Mirror health",
+  "channel": "Channel {{channel}}",
+  "refresh": "Check mirrors again",
+  "loadError": "Could not check the mirrors.",
+  "empty": "No fallback mirrors are configured.",
+  "latency": "{{ms}} ms",
+  "status": {
+    "ok": "Current",
+    "behind": "Behind",
+    "down": "Unreachable"
+  }
+}
