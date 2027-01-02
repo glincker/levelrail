@@ -1,0 +1,8 @@
+{
+  "edit": "Edit budgets",
+  "memory": "Memory budget (MiB)",
+  "cpu": "CPU budget (millicores)",
+  "save": "Save",
+  "cancel": "Cancel",
+  "note": "0 means no budget."
+}
