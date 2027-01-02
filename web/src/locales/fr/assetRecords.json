@@ -1,46 +1,46 @@
 {
-  "title": "Fiche matériel",
-  "add": "Ajouter les détails",
-  "edit": "Modifier",
-  "save": "Enregistrer",
-  "cancel": "Annuler",
-  "empty": "Numéro de série, garantie, baie et responsable non renseignés.",
-  "allRecords": "Toutes les fiches",
-  "export": "Exporter en CSV",
-  "import": "Importer un CSV",
+  "title": "Asset record",
+  "add": "Add details",
+  "edit": "Edit",
+  "save": "Save",
+  "cancel": "Cancel",
+  "empty": "Serial number, warranty, rack and owner are not recorded.",
+  "allRecords": "All records",
+  "export": "Export CSV",
+  "import": "Import CSV",
   "warranty": {
-    "ended": "Garantie expirée le {{date}}",
-    "ending": "La garantie expire le {{date}}"
+    "ended": "Warranty ended on {{date}}",
+    "ending": "Warranty ends on {{date}}"
   },
   "field": {
-    "serial": "Numéro de série",
-    "purchased_on": "Date d'achat",
-    "warranty_until": "Garantie jusqu'au",
-    "rack": "Baie ou emplacement",
-    "owner": "Responsable",
-    "cost": "Coût"
+    "serial": "Serial number",
+    "purchased_on": "Purchased",
+    "warranty_until": "Warranty until",
+    "rack": "Rack or location",
+    "owner": "Owner",
+    "cost": "Cost"
   },
   "list": {
-    "title": "Fiches matériel",
-    "description": "Garantie, responsable et emplacement de chaque serveur et appareil.",
-    "inventory": "Inventaire des serveurs",
-    "rootOnly": "Seul un administrateur avec accès root peut voir les fiches matériel.",
-    "filter": "Filtrer par nom, numéro de série, responsable ou emplacement",
-    "name": "Nom",
+    "title": "Asset records",
+    "description": "Warranty, owner and location of every server and device.",
+    "inventory": "Server inventory",
+    "rootOnly": "Only an admin with root access can see asset records.",
+    "filter": "Filter by name, serial, owner or location",
+    "name": "Name",
     "kind": {
-      "server": "Serveur",
-      "device": "Équipement réseau"
+      "server": "Server",
+      "device": "Network device"
     },
     "chip": {
-      "all": "Tous",
-      "ended": "Expirée",
-      "ending": "Expire bientôt",
-      "ok": "Couvert",
-      "empty": "Sans date"
+      "all": "All",
+      "ended": "Ended",
+      "ending": "Ending soon",
+      "ok": "Covered",
+      "empty": "No date"
     },
-    "none": "Aucun serveur ni appareil pour le moment.",
-    "noMatch": "Aucun résultat.",
-    "imported_one": "{{count}} fiche importée.",
-    "imported_other": "{{count}} fiches importées."
+    "none": "No servers or devices yet.",
+    "noMatch": "Nothing matches.",
+    "imported_one": "Imported {{count}} record.",
+    "imported_other": "Imported {{count}} records."
   }
 }
