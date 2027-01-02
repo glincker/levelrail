@@ -1,17 +1,17 @@
 {
-  "title": "Обновление Docker Engine",
-  "subtitle": "Обновляется только среда контейнеров, после резервной копии баз.",
-  "check": "Проверить",
-  "checking": "Проверка...",
-  "current": "Среда контейнеров обновлена.",
-  "confirm": "Введите docker для подтверждения",
-  "start": "Скопировать и обновить",
-  "close": "Закрыть",
-  "started": "Обновление запущено. Следите в списке запусков.",
-  "backingUp": "Копирование баз данных...",
+  "title": "Docker Engine update",
+  "subtitle": "Only the container runtime is updated, after a database backup.",
+  "check": "Check",
+  "checking": "Checking...",
+  "current": "The container runtime is up to date.",
+  "confirm": "Type docker to confirm",
+  "start": "Back up and update",
+  "close": "Close",
+  "started": "Update started. Follow it in the patch runs.",
+  "backingUp": "Backing up databases...",
   "status": {
-    "ok": "ОК",
-    "warn": "Внимание",
-    "block": "Заблокировано"
+    "ok": "OK",
+    "warn": "Warning",
+    "block": "Blocked"
   }
 }
