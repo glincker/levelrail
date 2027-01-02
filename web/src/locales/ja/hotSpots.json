@@ -1,9 +1,9 @@
 {
-  "routesTitle": "呼び出しの多いAPIルート",
-  "statementsTitle": "負荷の高いデータベース文",
-  "noRoutes": "前回の起動またはリセット以降、APIリクエストはありません。",
-  "noStatements": "前回の起動またはリセット以降、計測された文はありません。",
-  "routeRow": "呼び出し{{count}}回、エラー{{errors}}件、平均{{avg}} ms、最大{{max}} ms、合計{{total}} ms",
-  "statementRow": "実行{{count}}回、平均{{avg}} ms、最大{{max}} ms、合計{{total}} ms",
-  "hint": "起動以降の合計時間順です。カウントをやり直すにはスローログを消去してください。"
+  "routesTitle": "Busiest API routes",
+  "statementsTitle": "Costliest database statements",
+  "noRoutes": "No API request has been served since the last start or reset.",
+  "noStatements": "No statement has been timed since the last start or reset.",
+  "routeRow": "{{count}} calls, {{errors}} errors, avg {{avg}} ms, max {{max}} ms, total {{total}} ms",
+  "statementRow": "{{count}} runs, avg {{avg}} ms, max {{max}} ms, total {{total}} ms",
+  "hint": "Ranked by total time since start. Clear the slow log to restart the counts."
 }
