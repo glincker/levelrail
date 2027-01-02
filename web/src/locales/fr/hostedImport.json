@@ -1,33 +1,33 @@
 {
-  "open": "Importer une base hébergée",
-  "title": "Importer depuis un Postgres hébergé",
-  "subtitle": "Copie vos données dans {{name}}.",
+  "open": "Import a hosted database",
+  "title": "Import from a hosted Postgres",
+  "subtitle": "Copies your data into {{name}}.",
   "url": {
-    "label": "URL de connexion source",
-    "hint": "postgres://user:password@host:port/database. Envoyée une fois, jamais enregistrée."
+    "label": "Source connection URL",
+    "hint": "postgres://user:password@host:port/database. Sent once, never saved."
   },
-  "frozen": "J'ai arrêté les écritures sur la source",
-  "allowLarge": "Importer même si la base dépasse la limite de taille",
-  "createRoles": "Créer les rôles manquants sur cette base",
-  "check": "Vérifier la source",
-  "checking": "Vérification...",
-  "run": "Lancer l'import",
-  "starting": "Démarrage...",
-  "cancel": "Annuler",
-  "close": "Fermer",
-  "failed": "La requête a échoué.",
-  "findings": "Résultats de la vérification préalable",
-  "ready": "Prêt à importer depuis {{source}}",
-  "blocked": "Corrigez les points bloquants pour {{source}}",
-  "replaces": "L'import remplace le contenu de {{name}}.",
+  "frozen": "I have stopped writes to the source",
+  "allowLarge": "Import even though the database is above the size limit",
+  "createRoles": "Create the missing roles on this database",
+  "check": "Check source",
+  "checking": "Checking...",
+  "run": "Run import",
+  "starting": "Starting...",
+  "cancel": "Cancel",
+  "close": "Close",
+  "failed": "The request failed.",
+  "findings": "Preflight results",
+  "ready": "Ready to import from {{source}}",
+  "blocked": "Fix the blocked items for {{source}}",
+  "replaces": "The import replaces the contents of {{name}}.",
   "severity": {
     "ok": "OK",
-    "warn": "Avertissement",
-    "block": "Bloqué"
+    "warn": "Warning",
+    "block": "Blocked"
   },
   "status": {
-    "copying": "Copie des données. Vous pouvez fermer cette fenêtre.",
-    "verified": "Dernier import vérifié. Tables contrôlées : {{tables}}",
-    "failed": "Le dernier import a échoué : {{reason}}"
+    "copying": "Copying data. You can close this window.",
+    "verified": "Last import verified. Tables checked: {{tables}}",
+    "failed": "Last import failed: {{reason}}"
   }
 }
