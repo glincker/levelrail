@@ -1,5 +1,5 @@
 {
-  "try": "在沙箱中试用",
-  "title": "在沙箱中试用镜像",
-  "note": "只会向 InstaBox 发送镜像名称，不发送环境变量、密钥或卷。如果沙箱中没有 Docker，请修改命令。"
+  "try": "Try in a sandbox",
+  "title": "Try the image in a sandbox",
+  "note": "Only the image name is sent to InstaBox, no environment variables, secrets or volumes. If the box has no Docker, edit the command."
 }
