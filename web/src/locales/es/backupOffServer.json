@@ -1,36 +1,34 @@
 {
   "restoreProof": {
-    "headline": "{{count}} de {{total}} sin una prueba de restauración reciente",
-    "never": "Nunca probado",
-    "failed": "Falló {{when}}",
-    "tested": "Probado {{when}}",
-    "run": "Ejecutar prueba de restauración",
-    "running": "Ya hay una prueba de restauración en curso",
-    "seeAll": "Ver todo",
-    "allFresh": "Todas las pruebas de restauración están al día",
-    "runMany_one": "Ejecutar {{count}} prueba de restauración",
-    "runMany_many": "Ejecutar {{count}} pruebas de restauración",
-    "runMany_other": "Ejecutar {{count}} pruebas de restauración",
-    "board": "Prueba de restauración por recurso",
-    "noBackup": "Aún sin copia",
-    "offServer": "Necesita copia externa",
+    "headline": "{{count}} of {{total}} without a fresh restore proof",
+    "never": "Never tested",
+    "failed": "Failed {{when}}",
+    "tested": "Tested {{when}}",
+    "run": "Run restore test",
+    "running": "A restore test is already running",
+    "seeAll": "See all",
+    "allFresh": "All restore tests are fresh",
+    "board": "Restore proof by resource",
+    "noBackup": "No backup yet",
+    "offServer": "Needs off-server copy",
     "extra": "+{{count}}",
-    "partial": "Iniciadas {{started}} de {{total}}."
+    "partial": "Started {{started}} of {{total}}.",
+    "runMany_one": "Run {{count}} restore test",
+    "runMany_other": "Run {{count}} restore tests"
   },
   "offServer": {
-    "title": "Las pruebas de restauración necesitan una copia externa",
-    "body_one": "{{count}} copia está solo en este servidor. Añade un destino externo y envíala allí.",
-    "body_many": "{{count}} copias están solo en este servidor. Añade un destino externo y envíalas allí.",
-    "body_other": "{{count}} copias están solo en este servidor. Añade un destino externo y envíalas allí.",
-    "add": "Añadir destino externo",
-    "subtitle": "Las pruebas de restauración leen las copias desde un almacenamiento fuera de este servidor.",
-    "needed": "Requiere destino externo"
+    "title": "Restore tests need an off-server copy",
+    "add": "Add off-server target",
+    "subtitle": "Restore tests read backups back from storage outside this server.",
+    "needed": "Needs off-server target",
+    "body_one": "{{count}} backup is stored on this server only. Add an off-server target, then send it there.",
+    "body_other": "{{count}} backups are stored on this server only. Add an off-server target, then send them there."
   },
   "testAll": {
-    "button": "Probar todas las restauraciones",
-    "progress": "{{done}} de {{total}} probadas",
-    "testing": "{{name}}: probando",
-    "passed": "{{name}}: correcta",
-    "failed": "{{name}}: fallida, {{error}}"
+    "button": "Test every restore",
+    "progress": "{{done}} of {{total}} tested",
+    "testing": "{{name}}: testing",
+    "passed": "{{name}}: passed",
+    "failed": "{{name}}: failed, {{error}}"
   }
 }
