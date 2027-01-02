@@ -1,44 +1,44 @@
 {
-  "title": "Надежность",
-  "description": "Доступность, развертывания, перезапуски после сбоев, оповещения и подтверждения восстановления по каждому приложению.",
-  "days_one": "{{count}} день",
-  "days_other": "{{count}} дня",
-  "print": "Печать",
-  "period": "С {{from}} по {{to}} (UTC)",
-  "notMonitored": "Нет на странице статуса",
-  "atLeast": "Не менее {{count}}",
-  "oom": "из них по нехватке памяти: {{count}}",
+  "title": "Reliability",
+  "description": "Uptime, deploys, crash restarts, alerts and restore proofs for each app.",
+  "print": "Print",
+  "period": "{{from}} to {{to}} (UTC)",
+  "notMonitored": "Not on status page",
+  "atLeast": "At least {{count}}",
+  "oom": "{{count}} out of memory",
   "empty": {
-    "title": "Нет приложений для отчета",
-    "description": "Разверните приложение, и его показатели появятся здесь."
+    "title": "No apps to report on",
+    "description": "Deploy an app and its numbers show up here."
   },
   "tiles": {
-    "uptime": "Доступность",
-    "deploySuccess": "Успешные развертывания",
-    "restarts": "Перезапуски после сбоев",
-    "alerts": "Оповещения",
-    "restores": "Подтвержденные восстановления"
+    "uptime": "Uptime",
+    "deploySuccess": "Deploy success",
+    "restarts": "Crash restarts",
+    "alerts": "Alerts",
+    "restores": "Restores proven"
   },
   "charts": {
-    "deploys": "Развертывания по дням",
-    "succeeded": "Успешные",
-    "failed": "Неудачные",
-    "incidents": "Перезапуски и оповещения по дням",
-    "uptimeByApp": "Доступность по приложениям",
-    "restoreProofs": "Подтверждения восстановления"
+    "deploys": "Deploys per day",
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "incidents": "Restarts and alerts per day",
+    "uptimeByApp": "Uptime by app",
+    "restoreProofs": "Restore proofs"
   },
   "state": {
-    "proven": "Подтверждено",
-    "stale": "Устарело",
-    "never": "Не проверялось",
-    "failing": "С ошибкой",
-    "none": "Нет данных для восстановления"
+    "proven": "Proven",
+    "stale": "Out of date",
+    "never": "Never tested",
+    "failing": "Failing",
+    "none": "No data to restore"
   },
   "columns": {
-    "app": "Приложение",
-    "deploys": "Развертывания",
-    "restore": "Подтверждение восстановления"
+    "app": "App",
+    "deploys": "Deploys",
+    "restore": "Restore proof"
   },
-  "days_few": "{{count}} дня",
-  "days_many": "{{count}} дней"
+  "days_one": "{{count}} day",
+  "days_few": "{{count}} days",
+  "days_many": "{{count}} days",
+  "days_other": "{{count}} days"
 }
