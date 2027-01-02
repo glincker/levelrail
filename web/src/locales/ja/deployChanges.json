@@ -1,83 +1,83 @@
 {
   "slow": {
-    "title": "遅くなったルート",
+    "title": "Slower routes",
     "state": {
-      "too_few_requests": "比較するにはリクエストが少なすぎます。各ルートには前後それぞれ {{value}} 件以上が必要です。",
-      "waiting": "デプロイ後のリクエストをまだ収集しています。",
-      "unavailable": "リクエストデータがないため、ルートは比較されていません。"
+      "too_few_requests": "Too few requests to compare. A route needs at least {{value}} before and after.",
+      "waiting": "Still collecting requests after the deploy.",
+      "unavailable": "Request data is not available, so routes were not compared."
     },
-    "compared": "比較したルート: {{value}}。リクエスト不足: {{skipped}}。",
-    "noneFound": "比較したルートで遅くなったものはありません。",
-    "percent": "{{value}}% 遅い",
-    "times": "{{before}} ms から {{after}} ms。",
-    "requests": "リクエスト: 前 {{before}}、後 {{after}}。"
+    "compared": "Routes compared: {{value}}. Too few requests: {{skipped}}.",
+    "noneFound": "No compared route got slower.",
+    "percent": "{{value}}% slower",
+    "times": "{{before}} ms to {{after}} ms.",
+    "requests": "Requests: {{before}} before, {{after}} after."
   },
   "api": {
-    "title": "API の変更",
-    "notRead": "このデプロイの API ドキュメントは読み込まれていません。",
-    "read": "今すぐ読み込む",
-    "reading": "読み込み中",
+    "title": "API changes",
+    "notRead": "No API document was read for this deploy.",
+    "read": "Read it now",
+    "reading": "Reading",
     "side": {
-      "no_document": "アプリは API ドキュメントを公開していません。",
-      "unreachable": "アプリに接続できませんでした。",
-      "none": "何も読み込まれませんでした。"
+      "no_document": "The app serves no API document.",
+      "unreachable": "The app could not be reached.",
+      "none": "Nothing was read."
     },
-    "breakingCount": "破壊的変更: {{value}}",
-    "breaking": "破壊的",
-    "noChanges": "API ドキュメントに変更はありません。",
-    "truncated": "ドキュメントが大きすぎるため、全体は比較されていません。",
+    "breakingCount": "Breaking: {{value}}",
+    "breaking": "Breaking",
+    "noChanges": "The API document did not change.",
+    "truncated": "The document was too large to compare in full.",
     "kind": {
-      "endpoint_removed": "エンドポイントを削除",
-      "endpoint_added": "エンドポイントを追加",
-      "required_added": "必須入力を追加",
-      "required_removed": "必須入力を削除",
-      "response_removed": "レスポンスを削除",
-      "response_added": "レスポンスを追加"
+      "endpoint_removed": "Endpoint removed",
+      "endpoint_added": "Endpoint added",
+      "required_added": "Required input added",
+      "required_removed": "Required input removed",
+      "response_removed": "Response removed",
+      "response_added": "Response added"
     },
-    "download": "API ドキュメントをダウンロード",
-    "downloading": "ダウンロード中"
+    "download": "Download API document",
+    "downloading": "Downloading"
   },
   "page": {
-    "title": "トップページのチェック",
-    "run": "今すぐチェック",
-    "running": "チェック中",
+    "title": "Start page check",
+    "run": "Check now",
+    "running": "Checking",
     "state": {
-      "none": "このデプロイのページチェックはまだありません。",
-      "not_html": "トップページは HTML ページではありません。",
-      "unreachable": "トップページに接続できませんでした。"
+      "none": "This deploy has no page check yet.",
+      "not_html": "The start page is not an HTML page.",
+      "unreachable": "The start page could not be reached."
     },
-    "insecure": "https ページ内の安全でない http アドレス: {{value}}",
-    "size": "ページと自身のファイル: 非圧縮で {{total}}、うち HTML {{html}}。",
-    "partial": "一部のファイルは計測されていません。外部: {{external}}、スキップ: {{skipped}}。",
-    "files": "読み込まれるファイル: {{value}}",
-    "notMeasured": "未計測"
+    "insecure": "Insecure http addresses on an https page: {{value}}",
+    "size": "Page and its own files: {{total}} uncompressed, of which HTML {{html}}.",
+    "partial": "Not all files were measured. External: {{external}}, skipped: {{skipped}}.",
+    "files": "Files loaded: {{value}}",
+    "notMeasured": "not measured"
   },
   "impact": {
-    "title": "デプロイの影響",
-    "rollback": "ロールバック",
+    "title": "Deploy impact",
+    "rollback": "Roll back",
     "verdict": {
-      "worse": "このデプロイ後に悪化:",
-      "ok": "明らかな悪化はありません。",
-      "not_enough_data": "このデプロイを判定するにはデータが不足しています。"
+      "worse": "Worse after this deploy:",
+      "ok": "No clear change for the worse.",
+      "not_enough_data": "Not enough data to judge this deploy."
     },
     "reason": {
-      "errors": "エラー",
-      "latency": "レイテンシ",
+      "errors": "errors",
+      "latency": "latency",
       "cpu": "CPU",
-      "memory": "メモリ"
+      "memory": "memory"
     },
-    "measure": "指標",
-    "before": "デプロイ前",
-    "after": "デプロイ後",
+    "measure": "Measure",
+    "before": "Before",
+    "after": "After",
     "metric": {
-      "requests": "リクエスト数",
-      "errors": "5xx の割合",
-      "p95": "p95 レイテンシ",
+      "requests": "Requests",
+      "errors": "5xx rate",
+      "p95": "p95 latency",
       "cpu": "CPU",
-      "memory": "メモリ"
+      "memory": "Memory"
     },
-    "window": "デプロイの前後 {{value}} 分を比較します。",
-    "filling": "デプロイ後のデータを収集中です。",
-    "notMeasured": "未計測"
+    "window": "Compares {{value}} minutes before and after the deploy.",
+    "filling": "Still collecting data after the deploy.",
+    "notMeasured": "not measured"
   }
 }
