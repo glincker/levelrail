@@ -1,11 +1,11 @@
 {
-  "title": "イメージを事前取得",
-  "node": "ノード",
-  "local": "このサーバー",
-  "image": "イメージ",
-  "pull": "事前取得",
-  "pulling": "取得中...",
-  "done": "{{ref}} をノードに取得しました。",
-  "rootOnly": "イメージの事前取得は Root のみ可能です。",
+  "title": "Pre-pull an image",
+  "node": "Node",
+  "local": "This server",
+  "image": "Image",
+  "pull": "Pre-pull",
+  "pulling": "Pulling...",
+  "done": "{{ref}} is ready on the node.",
+  "rootOnly": "Only Root can pre-pull images.",
   "imagePlaceholder": "nginx:1.27"
 }
