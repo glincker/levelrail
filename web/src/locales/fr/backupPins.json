@@ -1,10 +1,10 @@
 {
-  "pin": "Conserver définitivement",
-  "unpin": "Libérer",
-  "pinHint": "Les sauvegardes épinglées ne sont jamais purgées ni supprimées",
-  "unpinHint": "Épinglée : la rétention et la suppression ignorent cette sauvegarde",
-  "pinnedToast": "Sauvegarde épinglée. La rétention ne la supprimera jamais.",
-  "unpinnedToast": "Sauvegarde désépinglée. La rétention s'y applique de nouveau.",
-  "pinFailed": "Impossible d'épingler la sauvegarde.",
-  "unpinFailed": "Impossible de désépingler la sauvegarde."
+  "pin": "Keep forever",
+  "unpin": "Release",
+  "pinHint": "Pinned backups are never pruned or deleted",
+  "unpinHint": "Pinned: retention and delete skip this backup",
+  "pinnedToast": "Backup pinned. Retention will never remove it.",
+  "unpinnedToast": "Backup unpinned. Retention applies to it again.",
+  "pinFailed": "Could not pin the backup.",
+  "unpinFailed": "Could not unpin the backup."
 }
