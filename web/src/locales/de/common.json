@@ -37,7 +37,7 @@
     "dismiss": "Verwerfen"
   },
   "deployHistory": {
-    "loadOlderFailed": "Ältere Deployments konnten nicht geladen werden",
+    "loadOlderFailed": "Could not load older deploys",
     "note": "Notiz",
     "filters": {
       "search": "Nachricht, Commit oder Autor suchen",
@@ -126,7 +126,7 @@
     "title": "Deployment-Verlauf",
     "emptyTitle": "Noch keine Deployments",
     "emptyHint": "Stellen Sie ein vorhandenes Image-Tag bereit oder bauen Sie eines aus einer Git-Quelle.",
-    "copyCommit": "Commit-SHA kopieren"
+    "copyCommit": "Copy commit SHA"
   },
   "actions": {
     "copy": "Kopieren",
@@ -231,10 +231,10 @@
   },
   "sessionEnded": {
     "notice": "Sie wurden abgemeldet, weil Ihre Sitzung beendet wurde, etwa nach einem Update oder Neustart. Melden Sie sich erneut an, um fortzufahren. API-Tokens sind nicht betroffen.",
-    "idle": "Sie wurden abgemeldet, weil dieser Browser eine Weile nicht genutzt wurde.",
-    "lifetime": "Sie wurden abgemeldet, weil diese Anmeldung ihre maximale Dauer erreicht hat.",
-    "evicted": "Sie wurden abgemeldet, weil Ihr Konto an zu vielen Orten gleichzeitig angemeldet war.",
-    "moved": "Sie wurden abgemeldet, weil sich Ihr Browser oder Netzwerk geändert hat."
+    "idle": "You were signed out because this browser was not used for a while.",
+    "lifetime": "You were signed out because this sign-in reached its maximum time.",
+    "evicted": "You were signed out because your account was signed in at too many places.",
+    "moved": "You were signed out because your browser or network changed."
   },
   "loadMore": {
     "showing": "{{loaded}} von {{total}} angezeigt",
@@ -243,13 +243,13 @@
     "moreAvailable": "{{count}} geladen, weitere verfügbar"
   },
   "appsList": {
-    "showPreviews": "Vorschauen anzeigen ({{total}})",
-    "hidePreviews": "Vorschauen ausblenden",
     "quick": {
       "open": "{{domain}} öffnen",
       "redeploy": "{{name}} neu deployen",
       "logs": "Logs für {{name}}"
     },
+    "showPreviews": "Vorschauen anzeigen ({{total}})",
+    "hidePreviews": "Vorschauen ausblenden",
     "title": "Apps",
     "tableLabel": "Apps",
     "colName": "Name",
@@ -260,7 +260,7 @@
     "colErrors": "Fehler",
     "colDeployed": "Deployt",
     "colCost": "Kosten (Monat)",
-    "colMemory": "Arbeitsspeicher",
+    "colMemory": "Memory",
     "colTls": "TLS",
     "tlsNone": "Keine Domain",
     "tlsNoCert": "Noch kein Zertifikat",
@@ -296,6 +296,7 @@
     "noMatchTitle": "Keine Apps gefunden",
     "noMatchBody": "Keine App passt zum aktuellen Status und zur Suche. Setzen Sie die Filter zurück, um alle {{total}} zu sehen.",
     "clearFilters": "Filter zurücksetzen",
+    "moreActions": "Weitere Aktionen",
     "errorBody": "Die App-Liste konnte nicht geladen werden. {{message}}",
     "retry": "Erneut versuchen",
     "banner": {
@@ -307,8 +308,7 @@
         "browser": "Browser"
       }
     },
-    "noTraffic": "Kein Traffic",
-    "moreActions": "Weitere Aktionen"
+    "noTraffic": "Kein Traffic"
   },
   "appAnalysis": {
     "confidence": "{{level}} Zuverlässigkeit",
@@ -536,9 +536,9 @@
   },
   "shell": {
     "deploying": {
-      "label": "Wird gerade bereitgestellt: {{count}}",
-      "title": "Wird gerade bereitgestellt",
-      "scope": "Alle Projekte und Umgebungen"
+      "label": "Deploying now: {{count}}",
+      "title": "Deploying now",
+      "scope": "All projects and environments"
     },
     "versionStatus": {
       "healthy": "Aktuell",
@@ -613,7 +613,7 @@
         "firewall": "Firewall",
         "nodes": "Server",
         "privateNetworks": "Privates Netzwerk",
-        "proxyRepos": "Proxy-Repositorys",
+        "proxyRepos": "Proxy repositories",
         "topology": "Topologie",
         "certificates": "Zertifikate",
         "channels": "Kanäle",
@@ -625,7 +625,7 @@
         "credentials": "Zugangsdaten",
         "usage": "Nutzung",
         "costs": "Kosten",
-        "reliability": "Zuverlässigkeit",
+        "reliability": "Reliability",
         "advisor": "Ressourcenberater",
         "resources": "Ressourcen",
         "security": "Sicherheitszentrale",
@@ -757,7 +757,7 @@
       "loadbalancers": "Load Balancer",
       "firewall": "Firewall",
       "private-networks": "Privates Netzwerk",
-      "proxy-repos": "Proxy-Repositorys",
+      "proxy-repos": "Proxy repositories",
       "nodes": "Server",
       "clusters": "Kubernetes",
       "network": "Topologie",
@@ -814,9 +814,9 @@
       "git-writeback": "Git-Rückschreiben",
       "scanning": "Image-Scans",
       "bootstrap": "Bootstrap-Skripte",
-      "queues": "Warteschlangen",
-      "forms": "Formulareinsendungen",
-      "feature-flags": "Feature-Flags",
+      "queues": "Queues",
+      "forms": "Form submissions",
+      "feature-flags": "Feature flags",
       "autoscaling": "Autoscaling"
     },
     "quickNav": {
@@ -1354,13 +1354,13 @@
       "restartSchedule": "Startet die App nach einem Cron- oder Intervall-Zeitplan neu.",
       "startAfter": "Wartet auf andere Apps oder Datenbanken, bevor diese App startet.",
       "identity": "Gibt dieser App signierte Token, um sich gegenüber AWS, GCP, Azure oder Vault auszuweisen.",
-      "webhookInbox": "Speichert signierte Webhooks für diese App zum erneuten Senden.",
+      "webhookInbox": "Keeps signed webhooks for this app so you can send them again.",
       "devices": "Gibt dieser App einen USB-Funkmodul-, Kamera- oder GPU-Render-Knoten.",
       "ciTemplates": "Stellt Ihnen eine fertige Pipeline-Datei für Ihr CI-System bereit.",
-      "startCommand": "Ersetzt Programm und Argumente, die das Image beim Start ausführt.",
-      "publishedPorts": "Veröffentlicht zusätzliche TCP- oder UDP-Ports auf dem Server und legt fest, wo sie lauschen.",
-      "dnsNames": "Gibt dieser App zusätzliche Namen, die andere Apps im privaten Netz auflösen können.",
-      "processUser": "Legt Benutzer und Startverzeichnis des Prozesses fest."
+      "startCommand": "Replaces the program and arguments the image runs on start.",
+      "publishedPorts": "Publishes extra TCP or UDP ports on the server and sets where they listen.",
+      "dnsNames": "Gives this app extra names that other apps can resolve on the private network.",
+      "processUser": "Sets who the process runs as and where it starts."
     }
   },
   "cardSkeleton": {
@@ -1410,6 +1410,16 @@
     }
   },
   "projectsPage": {
+    "create": {
+      "trigger": "Neues Projekt",
+      "title": "Neues Projekt",
+      "description": "Ein Name, um zusammengehörige Apps und Datenbanken zu bündeln. Rein organisatorisch, am Betrieb ändert sich nichts.",
+      "nameLabel": "Name",
+      "namePlaceholder": "z. B. mein-saas",
+      "submit": "Projekt erstellen",
+      "pending": "Wird erstellt...",
+      "created": "Projekt \"{{name}}\" erstellt."
+    },
     "list": {
       "name": "Name",
       "created": "Erstellt",
@@ -1438,16 +1448,6 @@
       "clone": "Klonen",
       "delete": "Löschen",
       "created": "Erstellt {{when}}"
-    },
-    "create": {
-      "trigger": "Neues Projekt",
-      "title": "Neues Projekt",
-      "description": "Ein Name, um zusammengehörige Apps und Datenbanken zu bündeln. Rein organisatorisch, am Betrieb ändert sich nichts.",
-      "nameLabel": "Name",
-      "namePlaceholder": "z. B. mein-saas",
-      "submit": "Projekt erstellen",
-      "pending": "Wird erstellt...",
-      "created": "Projekt \"{{name}}\" erstellt."
     }
   },
   "apiError": {
@@ -1496,8 +1496,7 @@
       },
       "env": {
         "rename": "Benenne den Schlüssel mit Buchstaben, Ziffern und Unterstrichen und versuche es erneut.",
-        "pick_one": "Behalte den Schlüssel als normale Variable oder als Secret, nicht beides.",
-        "pick_other": "Behalte den Schlüssel als normale Variable oder als Secret, nicht beides."
+        "pick_one": "Behalte den Schlüssel als normale Variable oder als Secret, nicht beides."
       },
       "services": {
         "rename": "Verwende für den Dienstnamen Kleinbuchstaben, Ziffern und Bindestriche."
@@ -2127,7 +2126,7 @@
       "aws": "EC2-Instanzen, Sicherheitsgruppen, VPCs und Route-53-Zonen, nur lesend.",
       "hetzner": "Cloud-Server, Firewalls, Volumes und IPs, mit geplanten Power-Aktionen.",
       "digitalocean": "Droplets, Domains und DNS-Einträge, Volumes, Firewalls, Load Balancer und Kubernetes, mit geplanten Änderungen.",
-      "instabox": "Kurzlebige Boxen für Befehle und Vorschauen (Beta)"
+      "instabox": "Short-lived boxes for commands and previews (beta)"
     },
     "degraded": "Eingeschränkt",
     "connect": "Verbinden",
@@ -2453,7 +2452,7 @@
     "saving": "Wird gespeichert...",
     "creating": "Wird erstellt...",
     "saveChanges": "Änderungen speichern",
-    "rolloutEmpty": "Gib einen Prozentwert von 0 bis 100 ein. Nichts wurde gespeichert."
+    "rolloutEmpty": "Enter a percentage from 0 to 100. Nothing was saved."
   },
   "importEnv": {
     "variable": "Variable",
@@ -2495,16 +2494,16 @@
     "databases": "Datenbanken"
   },
   "uiKit": {
-    "exportEnv": ".env exportieren",
-    "suggestions": "Vorschläge",
-    "comboSelect": "Auswählen...",
-    "comboSearch": "Suchen...",
-    "comboEmpty": "Keine Ergebnisse."
+    "exportEnv": "Export .env",
+    "suggestions": "Suggestions",
+    "comboSelect": "Select...",
+    "comboSearch": "Search...",
+    "comboEmpty": "No results."
   },
   "fileRead": {
-    "tooLarge": "{{name}} ist zu groß, um hier gelesen zu werden.",
-    "binary": "{{name}} ist keine Textdatei.",
-    "unreadable": "{{name}} konnte nicht gelesen werden.",
-    "ignored": "Nicht verwendet: {{names}}."
+    "tooLarge": "{{name}} is too large to read here.",
+    "binary": "{{name}} is not a text file.",
+    "unreadable": "{{name}} could not be read.",
+    "ignored": "Not used: {{names}}."
   }
 }
