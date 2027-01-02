@@ -1,68 +1,68 @@
 {
-  "title": "轮换证书",
-  "description": "一次带预览地替换多个证书。每个证书单独检查，失败时单独回滚。",
-  "planning": "正在生成计划",
-  "select": "选择",
-  "cancelSelect": "取消",
-  "selectShown": "选择显示的 {{count}} 个",
-  "rotateSelected": "轮换 {{count}} 个",
-  "pick": "选择 {{domain}}",
+  "title": "Rotate certificates",
+  "description": "Replace many certificates in one previewed run. Each one is checked and rolled back on its own if it fails.",
+  "planning": "Building the plan",
+  "select": "Select",
+  "cancelSelect": "Cancel",
+  "selectShown": "Select {{count}} shown",
+  "rotateSelected": "Rotate {{count}}",
+  "pick": "Select {{domain}}",
   "menu": {
-    "rotate": "轮换此证书",
-    "rotateIssuer": "轮换此颁发者的全部证书"
+    "rotate": "Rotate this certificate",
+    "rotateIssuer": "Rotate all from this issuer"
   },
-  "alsoKey": "同时包含使用此密钥的全部",
-  "alsoIssuer": "同时包含此颁发者的全部",
+  "alsoKey": "Also everything using this key",
+  "alsoIssuer": "Also everything from this issuer",
   "group": {
     "reissue_acme": {
-      "title": "新的自动证书（{{count}}）",
-      "body": "删除已存储的证书，并立即申请新的。"
+      "title": "New automatic certificate ({{count}})",
+      "body": "The stored certificate is removed and a new one is requested right away."
     },
     "replace_upload": {
-      "title": "用新文件替换（{{count}}）",
-      "body": "在每个主机上做握手检查后切换，任一失败即回滚。"
+      "title": "Replace from new files ({{count}})",
+      "body": "Swapped with a handshake check on every host, and rolled back if one fails."
     },
     "company_ca_request": {
-      "title": "向你的 CA 申请（{{count}}）",
-      "body": "生成新密钥和签名请求。在你逐个完成之前不会有任何变化。"
+      "title": "Ask your CA ({{count}})",
+      "body": "A new key and signing request are made. Nothing changes until you complete each one."
     },
     "upload_needed": {
-      "title": "需要上传（{{count}}）",
-      "body": "这些主机证书是手动上传的。请为每个上传新证书。"
+      "title": "Upload needed ({{count}})",
+      "body": "These host certificates were uploaded by hand. Upload a new one for each."
     }
   },
   "risk": {
-    "low": "低风险",
-    "medium": "立即切换"
+    "low": "Low risk",
+    "medium": "Switches now"
   },
-  "haveFiles": "我有新文件",
-  "askCa": "改为向我的 CA 申请",
-  "certFile": "新证书",
-  "keyFile": "新私钥",
-  "filesMissing": "请先添加文件",
-  "hostsAtRisk": "将切换证书的主机（{{count}}）",
-  "keepGoing": "某个失败时继续",
-  "confirmLost": "允许部分主机停止提供服务",
-  "start": "轮换 {{count}} 个",
-  "close": "关闭",
+  "haveFiles": "I have new files",
+  "askCa": "Ask my CA instead",
+  "certFile": "New certificate",
+  "keyFile": "New private key",
+  "filesMissing": "Add the files first",
+  "hostsAtRisk": "Hosts that switch certificate ({{count}})",
+  "keepGoing": "Keep going when one fails",
+  "confirmLost": "Allow hosts to stop being served",
+  "start": "Rotate {{count}}",
+  "close": "Close",
   "jobStatus": {
-    "running": "正在轮换",
-    "done": "全部完成",
-    "needs_action": "已完成，部分步骤等你处理",
-    "failed": "失败后已停止"
+    "running": "Rotating",
+    "done": "All done",
+    "needs_action": "Done, some steps wait for you",
+    "failed": "Stopped after a failure"
   },
   "status": {
-    "planned": "等待中",
-    "running": "处理中",
-    "done": "完成",
-    "pending": "等你处理",
-    "failed": "失败",
-    "rolled_back": "已回滚",
-    "skipped": "未执行"
+    "planned": "Waiting",
+    "running": "Working",
+    "done": "Done",
+    "pending": "Waiting for you",
+    "failed": "Failed",
+    "rolled_back": "Rolled back",
+    "skipped": "Not run"
   },
-  "rolledBack": "已重新使用之前的证书",
+  "rolledBack": "the previous certificate is serving again",
   "task": {
-    "complete_request": "把请求发给你的 CA，然后完成它",
-    "upload_certificate": "为此主机上传新证书"
+    "complete_request": "send the request to your CA, then complete it",
+    "upload_certificate": "upload a new certificate for this host"
   }
 }
