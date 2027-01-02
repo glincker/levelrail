@@ -1,7 +1,7 @@
 {
-  "outsideLoadFailed": "外部イメージを確認できませんでした: {{message}}",
-  "cacheLoadFailed": "ビルダーのキャッシュを読み取れませんでした: {{message}}",
-  "retry": "再試行",
-  "localNode": "既定のノードに戻る",
-  "imageFrees": "削除すると約 {{size}} が解放されます。"
+  "outsideLoadFailed": "Could not check outside images: {{message}}",
+  "cacheLoadFailed": "Could not read the builder cache: {{message}}",
+  "retry": "Retry",
+  "localNode": "Back to the default node",
+  "imageFrees": "Removing it frees about {{size}}."
 }
