@@ -1,0 +1,32 @@
+{
+  "aws": {
+    "region": "Region",
+    "accessKeyId": "Access key ID",
+    "secretAccessKey": "Secret access key",
+    "sessionToken": "Session token (optional)",
+    "baseUrl": "Private endpoint URL (optional)",
+    "errRegion": "Enter a region such as us-east-1.",
+    "errKeys": "Enter the access key ID and the secret access key. Neither may contain a colon or a space.",
+    "keepHint": "Keys are write-only. Leave all three empty to keep the stored ones. Reference form:"
+  },
+  "r2": {
+    "trigger": "Use a Cloudflare R2 bucket",
+    "title": "Use a Cloudflare R2 bucket",
+    "description": "Turn a bucket in your connected Cloudflare account into a backup target.",
+    "formLabel": "R2 backup target",
+    "bucket": "Bucket",
+    "newBucket": "New bucket name",
+    "pickBucket": "Choose a bucket",
+    "targetName": "Target name",
+    "createBucket": "Create the bucket",
+    "ownKeys": "Use my own keys",
+    "accessKeyId": "Access key ID",
+    "secretAccessKey": "Secret access key",
+    "mintHint": "Without your own keys, Levelrail creates a token limited to this bucket.",
+    "errBucket": "A bucket name is 3 to 63 characters of lowercase letters, digits and hyphens.",
+    "errKeys": "Enter both the access key ID and the secret access key.",
+    "created": "Backup target \"{{name}}\" created.",
+    "saving": "Creating...",
+    "submit": "Create target"
+  }
+}
