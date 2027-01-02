@@ -1,32 +1,32 @@
 {
-  "title": "Relatório TLS",
-  "description": "Versões do protocolo, cadeia e dias restantes de cada domínio.",
-  "run": "Verificar todos os domínios",
-  "checking": "Verificando...",
-  "attention_one": "{{count}} precisa de atenção",
-  "attention_other": "{{count}} precisam de atenção",
-  "allGood": "Tudo certo",
-  "empty": "Nenhum domínio para verificar.",
-  "skipped_one": "{{count}} domínio a mais não foi verificado.",
-  "skipped_other": "{{count}} domínios a mais não foram verificados.",
-  "chain_one": "{{count}} certificado na cadeia",
-  "chain_other": "{{count}} certificados na cadeia",
-  "daysLeft_one": "{{count}} dia restante",
-  "daysLeft_other": "{{count}} dias restantes",
+  "title": "TLS report",
+  "description": "Protocol versions, chain and days left for every domain.",
+  "run": "Check all domains",
+  "checking": "Checking...",
+  "allGood": "All good",
+  "empty": "No domains to check.",
   "status": {
     "ok": "OK",
-    "warn": "Aviso",
-    "fail": "Corrigir já",
-    "unknown": "Sem resposta"
+    "warn": "Warning",
+    "fail": "Fix now",
+    "unknown": "No answer"
   },
   "fix": {
-    "unreachable": "Aponte o DNS para o seu servidor, abra a porta 443 e depois diagnostique o domínio.",
-    "expired": "Renove o certificado agora ou envie um novo.",
-    "expires_soon": "Confira se a renovação funciona ou envie um novo certificado.",
-    "legacy_protocol": "Desative TLS 1.0 e 1.1 no que responde por este domínio, como um CDN ou proxy.",
-    "below_policy": "O ingress exige TLS 1.3, mas este domínio aceita 1.2. Defina o mesmo mínimo no CDN ou proxy à frente.",
-    "no_tls13": "Ative o TLS 1.3 no que responde por este domínio.",
-    "self_signed": "Troque o certificado autoassinado por um de uma autoridade pública.",
-    "incomplete_chain": "Envie a cadeia completa, incluindo os certificados intermediários."
-  }
+    "unreachable": "Point DNS at your server and open port 443, then diagnose the domain.",
+    "expired": "Renew the certificate now, or upload a new one.",
+    "expires_soon": "Check that renewal works, or upload a new certificate.",
+    "legacy_protocol": "Turn off TLS 1.0 and 1.1 on whatever answers for this domain, such as a CDN or proxy.",
+    "below_policy": "The ingress requires TLS 1.3 but this domain accepts 1.2. Set the same minimum on the CDN or proxy in front.",
+    "no_tls13": "Enable TLS 1.3 on whatever answers for this domain.",
+    "self_signed": "Replace the self signed certificate with one from a public certificate authority.",
+    "incomplete_chain": "Upload the full chain, including the intermediate certificates."
+  },
+  "attention_one": "{{count}} needs attention",
+  "attention_other": "{{count}} need attention",
+  "skipped_one": "{{count}} more domain was not checked.",
+  "skipped_other": "{{count}} more domains were not checked.",
+  "chain_one": "{{count}} certificate in chain",
+  "chain_other": "{{count}} certificates in chain",
+  "daysLeft_one": "{{count}} day left",
+  "daysLeft_other": "{{count}} days left"
 }
