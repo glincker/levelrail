@@ -1,43 +1,43 @@
 {
   "title": "Add-ons",
-  "description": "Auf diesem Server installierte Pakete, etwa zusätzliche Oberflächensprachen.",
-  "tableLabel": "Installierte Add-ons",
+  "description": "Packs installed on this server, such as extra interface languages.",
+  "tableLabel": "Installed add-ons",
   "unavailable": {
-    "title": "Add-ons sind nicht verfügbar",
-    "description": "Sie sind auf diesem Server eventuell abgeschaltet, oder die Liste konnte nicht geladen werden."
+    "title": "Add-ons are not available",
+    "description": "They may be switched off on this server, or the list could not be loaded."
   },
   "empty": {
-    "title": "Keine Add-ons installiert",
-    "description": "Installierte Sprachpakete erscheinen hier und in der Sprachauswahl."
+    "title": "No add-ons installed",
+    "description": "Installed language packs appear here and in the language picker."
   },
   "columns": {
-    "id": "Paket",
-    "kind": "Art",
+    "id": "Pack",
+    "kind": "Kind",
     "version": "Version"
   },
-  "available": "Verfügbare Add-ons",
-  "revoked": "Widerrufen",
-  "updateAvailable": "Update verfügbar: {{version}}",
+  "available": "Available add-ons",
+  "revoked": "Revoked",
+  "updateAvailable": "Update available: {{version}}",
   "actions": {
-    "update": "Aktualisieren",
-    "updateNamed": "Aktualisieren: {{id}}",
-    "refresh": "Liste aktualisieren",
-    "refreshing": "Wird aktualisiert...",
-    "installFile": "Paketdatei installieren",
-    "install": "Installieren",
-    "installing": "Wird installiert...",
-    "rollback": "Zurücksetzen",
-    "installNamed": "Installieren: {{id}}",
-    "rollbackNamed": "Zurücksetzen: {{id}}"
+    "update": "Update",
+    "updateNamed": "Update {{id}}",
+    "refresh": "Refresh list",
+    "refreshing": "Refreshing...",
+    "installFile": "Install pack file",
+    "install": "Install",
+    "installing": "Installing...",
+    "rollback": "Roll back",
+    "installNamed": "Install {{id}}",
+    "rollbackNamed": "Roll back {{id}}"
   },
   "file": {
-    "title": "Signierte Paketdatei installieren",
-    "description": "Der Server prüft die Signatur, bevor etwas installiert wird.",
-    "label": "Signierte .pack.json-Datei",
-    "cancel": "Abbrechen"
+    "title": "Install a signed pack file",
+    "description": "The server checks the signature before anything is installed.",
+    "label": "Signed .pack.json file",
+    "cancel": "Cancel"
   },
   "rollback": {
-    "title": "{{id}} zurücksetzen?",
-    "description": "Die vorherige aufbewahrte Version dieses Pakets ersetzt die aktuelle."
+    "title": "Roll back {{id}}?",
+    "description": "The previous kept version of this pack replaces the current one."
   }
 }
