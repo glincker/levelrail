@@ -1,27 +1,27 @@
 {
-  "choose": "Como seu agente de código deve se conectar?",
+  "choose": "How should your coding agent connect?",
   "cli": {
     "title": "CLI",
-    "badge": "Recomendado",
-    "tradeoff": "Alcança todos os comandos e não adiciona memória no servidor. Funciona com um token limitado ou somente leitura."
+    "badge": "Recommended",
+    "tradeoff": "Reaches every command and adds no server memory. Works with a limited or read-only token."
   },
   "mcp": {
     "title": "MCP",
-    "badge": "Opcional",
-    "tradeoff": "Ferramentas tipadas com confirmações.",
-    "client": "Cliente MCP",
-    "localTitle": "MCP local",
-    "localBody": "{{binary}} roda no seu computador e não adiciona memória no servidor. Não há nada para ativar. Defina o token em APP_API_TOKEN.",
-    "localLabel": "Configuração do MCP local",
-    "install": "Adicionar ao {{client}}",
-    "installNote": "Requer o binário local instalado. O link não contém token."
+    "badge": "Optional",
+    "tradeoff": "Typed tools with confirmation prompts.",
+    "client": "MCP client",
+    "localTitle": "Local MCP",
+    "localBody": "{{binary}} runs on your computer and adds no server memory. Nothing to enable. Set the token in APP_API_TOKEN.",
+    "localLabel": "Local MCP config",
+    "install": "Add to {{client}}",
+    "installNote": "Needs the local binary installed. No token is in the link."
   },
   "steps": {
-    "login": "Entre com sua conta. Este token tem o seu acesso, então dê ao agente um próprio abaixo.",
-    "loginLabel": "Comando de login",
-    "agent": "O agente pede um token somente leitura. Uma pessoa aprova no painel.",
-    "agentLabel": "Comando de login do agente",
-    "skills": "Instale as habilidades do agente para ele conhecer os comandos.",
-    "skillsLabel": "Comando para instalar habilidades"
+    "login": "Sign yourself in. This token has your own access, so give the agent its own token below.",
+    "loginLabel": "Sign in command",
+    "agent": "The agent asks for a read-only token. A person approves it in the dashboard.",
+    "agentLabel": "Agent sign in command",
+    "skills": "Install the agent skills so it knows the commands.",
+    "skillsLabel": "Install skills command"
   }
 }
