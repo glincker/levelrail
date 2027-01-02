@@ -46,11 +46,11 @@
     "retry": "Try again"
   },
   "bulk": {
-    "selected_one": "{{count}} selected",
-    "selected_other": "{{count}} selected",
     "addTag": "Add tag",
     "removeTag": "Remove tag",
-    "clear": "Clear selection"
+    "clear": "Clear selection",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected"
   },
   "dialog": {
     "description": "Preview the change first. Nothing is written until you apply it.",
@@ -220,8 +220,6 @@
     "collecting": "Collecting",
     "notCollecting": "Not collecting",
     "cron": "Cron jobs",
-    "cronCount_one": "{{count}} job",
-    "cronCount_other": "{{count}} jobs",
     "noCron": "None",
     "manage": "Manage",
     "advisor": {
@@ -234,7 +232,9 @@
         "warn": "Warning",
         "error": "Error"
       }
-    }
+    },
+    "cronCount_one": "{{count}} job",
+    "cronCount_other": "{{count}} jobs"
   },
   "projectRestart": {
     "button": "Restart all",
@@ -260,9 +260,9 @@
   },
   "capacityHint": {
     "memory": "Node \"{{node}}\" currently has {{value}} memory in use.",
+    "cpu": "Node \"{{node}}\" currently has {{value}} CPU in use.",
     "memoryAcross_one": "Node \"{{node}}\" currently has {{value}} memory in use across {{count}} service.",
     "memoryAcross_other": "Node \"{{node}}\" currently has {{value}} memory in use across {{count}} services.",
-    "cpu": "Node \"{{node}}\" currently has {{value}} CPU in use.",
     "cpuAcross_one": "Node \"{{node}}\" currently has {{value}} CPU in use across {{count}} service.",
     "cpuAcross_other": "Node \"{{node}}\" currently has {{value}} CPU in use across {{count}} services."
   },
