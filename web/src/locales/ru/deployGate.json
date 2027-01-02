@@ -1,13 +1,13 @@
 {
-  "title": "Внешняя проверка деплоя",
-  "help": "Перед каждым выпуском деплоя запрашивается ваша собственная проверка. Запрос подписывается HMAC-SHA256. Откаты никогда не задерживаются.",
-  "url": "URL проверки",
-  "timeout": "Тайм-аут (секунды)",
-  "onTimeout": "Если проверка не отвечает",
-  "fail": "Блокировать деплой",
-  "pass": "Пропустить",
-  "save": "Сохранить",
-  "remove": "Удалить",
-  "secret": "Секрет подписи, показывается только сейчас:",
-  "runs": "Последние ответы"
+  "title": "External deploy gate",
+  "help": "Ask your own check before every deploy goes live. The request is signed with HMAC-SHA256. Rollbacks are never held.",
+  "url": "Gate URL",
+  "timeout": "Timeout (seconds)",
+  "onTimeout": "If the gate does not answer",
+  "fail": "Block the deploy",
+  "pass": "Let it through",
+  "save": "Save",
+  "remove": "Remove",
+  "secret": "Signing secret, shown only now:",
+  "runs": "Recent answers"
 }
