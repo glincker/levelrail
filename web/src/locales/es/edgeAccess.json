@@ -1,24 +1,24 @@
 {
-  "title": "Solicitudes",
-  "subtitle": "Las solicitudes más recientes que pasaron por el borde para esta aplicación, de la más nueva a la más antigua. Se guardan en memoria, así que un reinicio las borra.",
+  "title": "Requests",
+  "subtitle": "The most recent requests through the edge for this app, newest first. Kept in memory, so a restart clears them.",
   "filters": {
-    "minMs": "Más lentas que (ms)",
-    "path": "La ruta empieza con",
-    "errorsOnly": "Solo errores del servidor"
+    "minMs": "Slower than (ms)",
+    "path": "Path starts with",
+    "errorsOnly": "Server errors only"
   },
   "list": {
-    "empty": "Aún no hay solicitudes que coincidan. Envía tráfico a uno de los dominios de esta aplicación y aparecerán aquí en unos segundos.",
-    "loadError": "No se pudieron cargar las solicitudes: {{message}}",
-    "upstream": "Error del servidor de origen",
-    "emptyTitle": "Aún no hay solicitudes",
-    "emptyAction": "Revisar dominios"
+    "empty": "No matching requests yet. Send traffic to one of this app's domains and they appear here within seconds.",
+    "loadError": "Could not load requests: {{message}}",
+    "upstream": "Upstream error",
+    "emptyTitle": "No requests yet",
+    "emptyAction": "Check domains"
   },
   "actions": {
-    "logs": "Registros",
-    "logsFor": "Registros en torno a {{request}}",
-    "trace": "Traza",
-    "traceFor": "Traza de {{request}}",
-    "copyId": "Copiar ID de solicitud",
-    "copied": "Copiado"
+    "logs": "Logs",
+    "logsFor": "Logs around {{request}}",
+    "trace": "Trace",
+    "traceFor": "Trace for {{request}}",
+    "copyId": "Copy request ID",
+    "copied": "Copied"
   }
 }
