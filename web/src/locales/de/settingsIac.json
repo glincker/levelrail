@@ -1,403 +1,403 @@
 {
   "iacPage": {
-    "title": "Infrastruktur als Code",
-    "description": "Beschreiben Sie Projekte, Umgebungen, Apps, Domains und Datenbanken als YAML, prüfen Sie den Plan und wenden Sie ihn dann an.",
-    "filesTitle": "Ressourcendateien",
-    "filesDescription": "Ein oder mehrere YAML-Dokumente, getrennt durch ---. Dokumente enthalten nie Secret-Werte, sondern verweisen mit secretRef darauf.",
+    "title": "Infrastructure as code",
+    "description": "Describe projects, environments, apps, domains and databases as YAML, review the plan, then apply it.",
+    "filesTitle": "Resource files",
+    "filesDescription": "One or more YAML documents separated by ---. Documents never hold secret values, reference them with secretRef.",
     "yamlLabel": "YAML",
-    "upload": "Dateien hochladen",
-    "sourceLabel": "Quelle",
+    "upload": "Upload files",
+    "sourceLabel": "Source",
     "sourcePlaceholder": "infra-repo",
-    "sourceHint": "Kennzeichnet die Apps, die diese Anwendung erstellt, damit Prune sie später finden kann.",
-    "projectLabel": "Nur Projekt",
+    "sourceHint": "Tags the apps this apply creates so prune can find them later.",
+    "projectLabel": "Only project",
     "projectPlaceholder": "shop",
-    "prune": "Prune: Apps löschen, die diese Quelle erstellt hat und die Dateien nicht mehr deklarieren",
-    "pruneNeedsSource": "Prune braucht einen Quellnamen.",
-    "noDeploy": "Laufende Apps nicht neu starten, um Env-Änderungen anzuwenden",
-    "planning": "Plan wird erstellt...",
+    "prune": "Prune: delete apps this source created that the files no longer declare",
+    "pruneNeedsSource": "Prune needs a source name.",
+    "noDeploy": "Do not restart running apps to apply env changes",
+    "planning": "Planning...",
     "plan": "Plan",
-    "apply": "Anwenden",
-    "confirmTitle": "Diese Änderungen anwenden?",
-    "confirmSummary": "{{create}} zum Erstellen, {{update}} zum Aktualisieren, {{delete}} zum Löschen.",
-    "confirmNote": "Die Anwendung läuft nur weiter, wenn der Live-Zustand noch dem Plan entspricht, den Sie geprüft haben.",
-    "confirmDeletes": "Dies löscht {{count}} Ressource(n).",
-    "cancel": "Abbrechen",
+    "apply": "Apply",
+    "confirmTitle": "Apply these changes?",
+    "confirmSummary": "{{create}} to create, {{update}} to update, {{delete}} to delete.",
+    "confirmNote": "The apply only proceeds if live state still matches the plan you reviewed.",
+    "confirmDeletes": "This deletes {{count}} resource(s).",
+    "cancel": "Cancel",
     "planTitle": "Plan",
-    "resultTitle": "Ergebnis",
-    "resultCounts": "{{applied}} angewendet, {{failed}} fehlgeschlagen, {{skipped}} übersprungen",
+    "resultTitle": "Result",
+    "resultCounts": "{{applied}} applied, {{failed}} failed, {{skipped}} skipped",
     "banner": {
-      "description": "Beschreiben Sie Projekte, Apps, Domains und Datenbanken als YAML, prüfen Sie den Plan und wenden Sie ihn dann an.",
+      "description": "Describe projects, apps, domains and databases as YAML, review the plan, then apply.",
       "diagram": {
-        "host": "Host",
+        "host": "host",
         "docker": "Docker",
-        "ingress": "Ingress"
+        "ingress": "ingress"
       }
     },
-    "optionsTitle": "Optionen",
-    "optionsDescription": "Legen Sie fest, wie die Anwendung mit Apps umgeht, die sie bereits kennt.",
-    "filesChosen_one": "{{count}} Datei bereit",
-    "filesChosen_other": "{{count}} Dateien bereit",
-    "noFiles": "Fügen Sie unten YAML ein oder laden Sie Dateien hoch, um einen Plan zu erstellen.",
-    "planAgain": "Erneut planen",
-    "planFailed": "Der Plan konnte nicht erstellt werden. Korrigieren Sie die Dateien und planen Sie erneut.",
-    "applyFailed": "Die Anwendung wurde nicht abgeschlossen. Planen Sie erneut, um den aktuellen Zustand zu prüfen."
+    "optionsTitle": "Options",
+    "optionsDescription": "Control how the apply treats apps it already knows about.",
+    "noFiles": "Paste YAML below or upload files to plan.",
+    "planAgain": "Plan again",
+    "planFailed": "The plan could not be built. Fix the files and plan again.",
+    "applyFailed": "The apply did not finish. Plan again to review the current state.",
+    "filesChosen_one": "{{count}} file ready",
+    "filesChosen_other": "{{count}} files ready"
   },
   "iacExport": {
-    "title": "Exportieren",
-    "description": "Schreibt den Live-Zustand als Ressourcendateien. Lassen Sie beide Felder leer, um alles zu exportieren, was Sie lesen können.",
-    "project": "Projekt",
+    "title": "Export",
+    "description": "Write live state as resource files. Leave both fields empty for everything you can read.",
+    "project": "Project",
     "projectPlaceholder": "shop",
     "app": "App",
     "appPlaceholder": "web",
-    "includeValues": "Einfache Env-Werte einschließen",
-    "run": "Exportieren",
-    "running": "Wird exportiert...",
-    "download": "Herunterladen",
-    "copy": "Kopieren",
-    "copied": "Kopiert",
-    "warning": "Warnung: {{message}}",
-    "textLabel": "Exportierte Ressourcendateien",
-    "button": "Als Code exportieren",
-    "dialogTitle": "{{name}} als Code exportieren",
-    "dialogDescription": "Die Ressourcendatei für diese eine Ressource. Secret-Werte sind nie enthalten.",
-    "loading": "Wird exportiert...",
-    "empty": "Nichts zu exportieren.",
-    "studioButton": "Aktuellen Stand als Vorlage exportieren"
+    "includeValues": "Include plain env values",
+    "run": "Export",
+    "running": "Exporting...",
+    "download": "Download",
+    "copy": "Copy",
+    "copied": "Copied",
+    "warning": "warning: {{message}}",
+    "textLabel": "Exported resource files",
+    "button": "Export as code",
+    "dialogTitle": "Export {{name}} as code",
+    "dialogDescription": "The resource file for this one resource. Secret values are never included.",
+    "loading": "Exporting...",
+    "empty": "Nothing to export.",
+    "studioButton": "Export current as template"
   },
   "iacPlan": {
-    "summary": "{{create}} zum Erstellen, {{update}} zum Aktualisieren, {{delete}} zum Löschen, {{noop}} unverändert",
-    "summaryErrors": "{{create}} zum Erstellen, {{update}} zum Aktualisieren, {{delete}} zum Löschen, {{noop}} unverändert, {{error}} mit Fehlern",
-    "keptNote": "bleibt erhalten, nicht in den Dateien",
-    "denied": "verweigert",
-    "warning": "Warnung: {{message}}",
-    "matches": "Der Live-Zustand entspricht bereits den Dateien.",
+    "summary": "{{create}} to create, {{update}} to update, {{delete}} to delete, {{noop}} unchanged",
+    "summaryErrors": "{{create}} to create, {{update}} to update, {{delete}} to delete, {{noop}} unchanged, {{error}} with errors",
+    "keptNote": "kept, not in the files",
+    "denied": "denied",
+    "warning": "warning: {{message}}",
+    "matches": "Live state already matches the files.",
     "status": {
-      "applied": "angewendet",
-      "failed": "fehlgeschlagen",
-      "denied": "verweigert",
-      "skipped": "übersprungen",
-      "noop": "unverändert"
+      "applied": "applied",
+      "failed": "failed",
+      "denied": "denied",
+      "skipped": "skipped",
+      "noop": "unchanged"
     },
-    "fix": "Lösung: {{hint}}",
+    "fix": "Fix: {{hint}}",
     "codes": {
       "item_failed": {
-        "message": "Der Eintrag ist fehlgeschlagen.",
-        "fix": "Lesen Sie die Meldung in der Planzeile."
+        "message": "The item failed.",
+        "fix": "Read the message on the plan line."
       },
       "permission_denied": {
-        "message": "Das Token darf diese Ressource nicht ändern.",
-        "fix": "Verwenden Sie ein Token mit der nötigen Berechtigung oder entfernen Sie die Ressource aus den Dateien."
+        "message": "The token may not change this resource.",
+        "fix": "Use a token with the needed ability, or remove the resource from the files."
       },
       "protected_resource": {
-        "message": "Die Ressource ist vor dieser Änderung geschützt.",
-        "fix": "Heben Sie den Schutz auf oder deklarieren Sie die Ressource in den Dateien."
+        "message": "The resource is protected from this change.",
+        "fix": "Unprotect it, or declare it in the files."
       },
       "immutable_field": {
-        "message": "Ein Feld lässt sich nicht an Ort und Stelle ändern.",
-        "fix": "Erstellen Sie die Ressource bewusst neu oder setzen Sie das Feld auf den Live-Wert zurück."
+        "message": "A field cannot change in place.",
+        "fix": "Recreate the resource on purpose, or set the field back to the live value."
       },
       "synced_externally": {
-        "message": "Eine externe Quelle besitzt diese Ressource.",
-        "fix": "Ändern Sie sie an ihrer Quelle."
+        "message": "An outside source owns this resource.",
+        "fix": "Change it at its source."
       },
       "ref_project_missing": {
-        "message": "Das Projekt existiert nicht und ist nicht deklariert.",
-        "fix": "Fügen Sie ein Projektdokument hinzu oder korrigieren Sie den Namen."
+        "message": "The project does not exist and is not declared.",
+        "fix": "Add a Project document or fix the name."
       },
       "ref_environment_missing": {
-        "message": "Die Umgebung existiert nicht und ist nicht deklariert.",
-        "fix": "Fügen Sie ein Umgebungsdokument hinzu oder korrigieren Sie den Namen."
+        "message": "The environment does not exist and is not declared.",
+        "fix": "Add an Environment document or fix the name."
       },
       "ref_app_missing": {
-        "message": "Die App existiert nicht und ist nicht deklariert.",
-        "fix": "Fügen Sie das App-Dokument hinzu oder korrigieren Sie den Namen."
+        "message": "The app does not exist and is not declared.",
+        "fix": "Add the App document or fix the name."
       },
       "ref_secret_missing": {
-        "message": "Das Secret, auf das die Referenz zeigt, fehlt.",
-        "fix": "Erstellen Sie zuerst das Secret oder entfernen Sie existing: true."
+        "message": "The secret the reference points at is missing.",
+        "fix": "Create the secret first, or drop existing: true."
       },
       "schema_unknown_field": {
-        "message": "Ein Feld gehört nicht zum Schema dieser Art.",
-        "fix": "Prüfen Sie die Schreibweise anhand der Referenz oder entfernen Sie das Feld."
+        "message": "A field is not part of this kind's schema.",
+        "fix": "Check the spelling against the reference, or remove the field."
       },
       "plan_stale": {
-        "message": "Der Live-Zustand hat sich nach der Planung geändert.",
-        "fix": "Planen Sie erneut und wenden Sie den neuen Plan an."
+        "message": "The live state changed after the plan was made.",
+        "fix": "Run the plan again and apply the new one."
       },
       "stack_locked": {
-        "message": "Der Stack ist gegen manuelle Änderungen gesperrt.",
-        "fix": "Ändern Sie das Manifest und wenden Sie es an, oder bitten Sie einen Administrator."
+        "message": "The stack is locked against manual changes.",
+        "fix": "Change the manifest and apply it, or ask an administrator."
       },
       "prune_guard": {
-        "message": "Prune würde mehr löschen, als der Schutz erlaubt.",
-        "fix": "Prüfen Sie den Plan und bestätigen Sie das Massen-Prune, falls es beabsichtigt ist."
+        "message": "Prune would delete more than the guard allows.",
+        "fix": "Check the plan, then confirm the mass prune if intended."
       },
       "invalid_document": {
-        "message": "Das Dokument ist bei der Validierung fehlgeschlagen.",
-        "fix": "Lesen Sie die Problemzeilen für Datei, Zeile und Feld."
+        "message": "The document failed validation.",
+        "fix": "Read the issue lines for the file, line and field."
       },
       "invalid_name": {
-        "message": "Der Ressourcenname verletzt die Namensregel.",
-        "fix": "Verwenden Sie in metadata.name Kleinbuchstaben, Ziffern und Bindestriche."
+        "message": "The resource name breaks the naming rule.",
+        "fix": "Use lowercase letters, digits and hyphens in metadata.name."
       },
       "cron_schedule_invalid": {
-        "message": "Der Cron-Zeitplan ist ungültig.",
-        "fix": "Korrigieren Sie spec.schedule, zum Beispiel 0 3 * * *."
+        "message": "The cron schedule is not valid.",
+        "fix": "Fix spec.schedule, for example 0 3 * * *."
       },
       "cron_job_invalid": {
-        "message": "Der Cron-Job hat einen ungültigen Namen, Befehl, eine ungültige Zeitzone oder ein ungültiges Limit.",
-        "fix": "Lesen Sie die Problemzeile für das Feld und korrigieren Sie es."
+        "message": "The cron job has an invalid name, command, timezone or limit.",
+        "fix": "Read the issue line for the field and fix it."
       },
       "cron_http_invalid": {
-        "message": "Der http-Aufruf des Cron-Jobs ist ungültig.",
-        "fix": "Behalten Sie den Pfad auf der App bei und geben Sie jedem Header einen Wert oder eine secretRef."
+        "message": "The http call of the cron job is invalid.",
+        "fix": "Keep the path on the app, and give each header a value or a secretRef."
       },
       "alert_rule_invalid": {
-        "message": "Der Alarmregel fehlt eine Metrik, ein Vergleichsoperator oder ein Schwellenwert.",
-        "fix": "Setzen Sie alle drei, mit einem Vergleichsoperator von >, <, >= oder <=."
+        "message": "The alert rule lacks a metric, comparator or threshold.",
+        "fix": "Set all three, with a comparator of >, <, >= or <=."
       },
       "dns_name_invalid": {
-        "message": "Ein DNS-Name einer App ist kein einfacher Name, ist ein Wildcard oder überschreitet ein Limit.",
-        "fix": "Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche, zum Beispiel shop, innerhalb der Limits dns.internal_*."
+        "message": "An app DNS name is not a plain name, is a wildcard, or exceeds a limit.",
+        "fix": "Use lowercase letters, digits and hyphens, such as shop, within the dns.internal_* limits."
       },
       "dns_name_reserved": {
-        "message": "Der DNS-Name der App steht auf der Liste der reservierten Namen.",
-        "fix": "Wählen Sie einen anderen Namen."
+        "message": "The app DNS name is on the reserved list.",
+        "fix": "Pick another name."
       },
       "dns_name_conflict": {
-        "message": "Eine andere App verwendet diesen DNS-Namen bereits.",
-        "fix": "Wählen Sie einen Namen, den keine andere App verwendet."
+        "message": "Another app already uses this DNS name.",
+        "fix": "Pick a name no other app uses."
       },
       "git_connection_not_found": {
-        "message": "Ein Build nennt eine Git-Verbindung, die nicht existiert oder nicht eindeutig ist.",
-        "fix": "Verbinden Sie zuerst das Git-Konto oder geben Sie der Verbindung einen eindeutigen Namen."
+        "message": "A build names a git connection that does not exist or is not unique.",
+        "fix": "Connect the git account first, or give the connection a unique name."
       },
       "git_source_refused": {
-        "message": "Das angegebene Repository passt nicht zur Verbindung der laufenden App.",
-        "fix": "Lesen Sie den Grund und korrigieren Sie die Git-Verbindung, oder lassen Sie source weg, um die aktuelle Einrichtung zu behalten."
+        "message": "The declared repository does not fit how the live app is connected.",
+        "fix": "Read the reason, then fix the git connection, or leave the source out to keep the live setup."
       },
       "registry_credential_not_found": {
-        "message": "Ein Build nennt eine Registry-Zugangsdaten, die auf der Steuerungsebene nicht existieren.",
-        "fix": "Erstellen Sie die Zugangsdaten zuerst mit registry-credentials create oder korrigieren Sie den Namen."
+        "message": "A build names a registry credential that does not exist on the control plane.",
+        "fix": "Create the credential first with registry-credentials create, or fix the name."
       },
       "environment_protected": {
-        "message": "Eine App würde in eine geschützte Umgebung gebunden.",
-        "fix": "Heben Sie den Schutz der Umgebung auf oder deployen Sie über den regulären Freigabeweg."
+        "message": "An app would be bound into a protected environment.",
+        "fix": "Unprotect the environment, or deploy through the normal approval path."
       },
       "unavailable": {
-        "message": "Die Steuerungsebene stellt diese Art von Ressource nicht bereit.",
-        "fix": "Prüfen Sie, ob die Steuerungsebene eine Version läuft, die diese Art kennt."
+        "message": "The control plane does not serve this kind of resource.",
+        "fix": "Check that the control plane runs a version that knows the kind."
       },
       "read_failed": {
-        "message": "Der Live-Zustand der Ressource konnte nicht gelesen werden, daher ist kein Vergleich möglich.",
-        "fix": "Versuchen Sie es erneut. Tritt es wieder auf, prüfen Sie die Logs der Steuerungsebene."
+        "message": "The live state of the resource could not be read, so it cannot be compared.",
+        "fix": "Retry. If it repeats, check the control plane logs."
       },
       "schema_version_unsupported": {
-        "message": "Die Dokumentversion wird von dieser Steuerungsebene nicht gelesen.",
-        "fix": "Setzen Sie version: 1."
+        "message": "The document version is not one this control plane reads.",
+        "fix": "Set version: 1."
       },
       "ownership_conflict": {
-        "message": "Die Ressource gehört bereits einem anderen Stack oder einer anderen Quelle.",
-        "fix": "Wenden Sie sie aus dem Stack oder der Quelle an, die sie besitzt, oder geben Sie sie dort zuerst frei."
+        "message": "The resource is already owned by a different stack or source.",
+        "fix": "Apply it from the stack or source that owns it, or release it there first."
       },
       "plan_hash_version": {
-        "message": "Der übermittelte Plan-Hash hat die alte, nicht signierte Form, die diese Steuerungsebene nicht mehr akzeptiert.",
-        "fix": "Planen Sie erneut, um einen aktuellen Hash zu erhalten."
+        "message": "The submitted plan hash has the old unkeyed shape, which this control plane no longer accepts.",
+        "fix": "Run the plan again to get a current hash."
       },
       "stack_source_sync": {
-        "message": "Der Stack wird aus einer Quelle synchronisiert, daher wird eine direkte Anwendung abgelehnt.",
-        "fix": "Ändern Sie die Quelle, nicht den Stack."
+        "message": "The stack is synced from a source, so a direct apply is refused.",
+        "fix": "Change the source, not the stack."
       },
       "apply_disabled": {
-        "message": "Das Anwenden ist für diese Steuerungsebene oder diesen Stack ausgeschaltet.",
-        "fix": "Bitten Sie einen Administrator, es zu aktivieren."
+        "message": "Apply is switched off for this control plane or stack.",
+        "fix": "Ask an administrator to enable it."
       },
       "invalid_request": {
-        "message": "Die Anfrage selbst ist fehlerhaft, etwa ein fehlendes oder nicht lesbares Feld.",
-        "fix": "Korrigieren Sie die Anfrage und senden Sie sie erneut."
+        "message": "The request itself is malformed, for example a missing or unreadable field.",
+        "fix": "Fix the request and send it again."
       },
       "approval_pending": {
-        "message": "Ein Cloud-Plan würde den gespeicherten Engine-Plan einer Revision ersetzen, die auf Freigabe wartet.",
-        "fix": "Genehmigen oder lehnen Sie zuerst die genannte Revision ab, oder planen Sie mit supersede=true, um sie zu ersetzen."
+        "message": "A cloud plan would replace the saved engine plan of a revision awaiting approval.",
+        "fix": "Approve or reject the named revision first, or plan with supersede=true to retire it."
       },
       "plan_superseded": {
-        "message": "Ein späterer Plan hat den gespeicherten Engine-Plan ersetzt, den diese Freigabe nannte.",
-        "fix": "Planen Sie erneut und beantragen Sie eine neue Freigabe."
+        "message": "A later plan replaced the saved engine plan this approval named.",
+        "fix": "Plan again and request a new approval."
       },
       "interrupted": {
-        "message": "Die Steuerungsebene hat angehalten, während der Planauftrag lief.",
-        "fix": "Planen Sie erneut."
+        "message": "The control plane stopped while the plan job ran.",
+        "fix": "Plan again."
       },
       "plan_job_not_found": {
-        "message": "Für diesen Stack existiert kein Planauftrag mit dieser ID, oder er wurde nach Ablauf der Aufbewahrungsfrist entfernt.",
-        "fix": "Prüfen Sie die Auftrags-ID oder planen Sie erneut."
+        "message": "No plan job with this id exists for the stack, or it was removed after the retention window.",
+        "fix": "Check the job id, or plan again."
       },
       "plan_timeout": {
-        "message": "Der Planauftrag hat cloud.engine_timeout_seconds überschritten.",
-        "fix": "Planen Sie erneut oder erhöhen Sie cloud.engine_timeout_seconds."
+        "message": "The plan job ran past cloud.engine_timeout_seconds.",
+        "fix": "Plan again, or raise cloud.engine_timeout_seconds."
       },
       "sync_repo_unreachable": {
-        "message": "Das Git-Repository eines synchronisierten Stacks konnte nicht abgerufen werden oder seine Zugangsdaten waren nicht nutzbar.",
-        "fix": "Prüfen Sie die Repo-URL, den Branch und credential_ref und führen Sie dann eine Synchronisierung aus."
+        "message": "The git repository of a synced stack could not be fetched, or its credential could not be used.",
+        "fix": "Check the repo URL, branch and credential_ref, then run a sync refresh."
       },
       "sync_path_invalid": {
-        "message": "Der Synchronisierungspfad verlässt den Checkout, zeigt in .git oder enthält einen Symlink.",
-        "fix": "Verwenden Sie einen relativen Pfad ohne .. und ohne Symlinks."
+        "message": "The sync path leaves the checkout, points into .git, or holds a symlink.",
+        "fix": "Use a relative path with no .. and no symlinks."
       },
       "sync_limits_exceeded": {
-        "message": "Das Repository oder die Dateien unter dem Synchronisierungspfad überschreiten ein Größen- oder Dateianzahl-Limit.",
-        "fix": "Kürzen Sie den Pfad oder erhöhen Sie stacks.sync_max_repo_mb, stacks.sync_max_files oder stacks.sync_max_file_kb."
+        "message": "The repository or the files under the sync path passed a size or file count limit.",
+        "fix": "Trim the path, or raise stacks.sync_max_repo_mb, stacks.sync_max_files or stacks.sync_max_file_kb."
       },
       "sync_plan_failed": {
-        "message": "Die Dokumente unter dem Synchronisierungspfad wurden nicht validiert oder konnten nicht geplant werden.",
-        "fix": "Führen Sie den CLI-Plan auf demselben Commit aus, um jedes Problem zu sehen."
+        "message": "The documents under the sync path did not validate or could not be planned.",
+        "fix": "Run the CLI plan on the same commit to see each issue."
       },
       "compose_path_invalid": {
-        "message": "spec.compose.path ist absolut, enthält .., einen Backslash oder ein NUL-Byte oder führt über einen Symlink.",
-        "fix": "Verwenden Sie einen relativen Pfad innerhalb des Ordners, den Sie anwenden, zum Beispiel compose/shop.yaml."
+        "message": "spec.compose.path is absolute, holds .., a backslash or a NUL byte, or points through a symlink.",
+        "fix": "Use a relative path inside the folder you apply, such as compose/shop.yaml."
       },
       "compose_ref_missing": {
-        "message": "Eine App verweist auf eine Compose-Datei, die nicht mit der Anfrage gesendet wurde.",
-        "fix": "Wenden Sie aus dem Ordner an, der die Datei enthält, mit einer aktuellen CLI, und prüfen Sie den Pfad."
+        "message": "An App references a compose file that was not sent with the request.",
+        "fix": "Apply from the folder that holds the file with a current CLI, and check the path."
       },
       "compose_too_large": {
-        "message": "Eine Compose-Datei oder alle Compose-Dateien zusammen überschreiten die Größenobergrenze.",
-        "fix": "Teilen Sie das Projekt auf oder erhöhen Sie iac.compose_max_file_kb oder iac.compose_max_total_kb."
+        "message": "A compose file, or all compose files together, is over the size cap.",
+        "fix": "Split the project or raise iac.compose_max_file_kb or iac.compose_max_total_kb."
       },
       "compose_too_many_files": {
-        "message": "Die Anfrage enthält mehr Compose-Dateien als erlaubt.",
-        "fix": "Wenden Sie weniger Compose-Apps auf einmal an oder erhöhen Sie iac.compose_max_files."
+        "message": "The request holds more compose files than the cap.",
+        "fix": "Apply fewer compose Apps at once or raise iac.compose_max_files."
       },
       "compose_mode_conflict": {
-        "message": "Eine App setzt sowohl spec.compose als auch spec.service.",
-        "fix": "Behalten Sie eines: spec.compose für ein Compose-Projekt, spec.service für einen einzelnen Dienst."
+        "message": "An App sets both spec.compose and spec.service.",
+        "fix": "Keep one: spec.compose for a compose project, spec.service for a single service."
       },
       "compose_unsupported_key": {
-        "message": "Eine referenzierte Compose-Datei verwendet einen Schlüssel, den der strikte Modus ablehnt, etwa build, env_file, include, extends.file oder einen unbekannten Schlüssel der obersten Ebene.",
-        "fix": "Entfernen Sie den Schlüssel; legen Sie Werte in spec.compose.env ab und bauen Sie Images, bevor Sie anwenden."
+        "message": "A referenced compose file uses a key strict mode refuses, such as build, env_file, include, extends.file or an unknown top level key.",
+        "fix": "Remove the key; put values in spec.compose.env and build images before you apply."
       },
       "compose_rejected": {
-        "message": "Eine referenzierte Compose-Datei verletzt eine Schutzregel, etwa privileged, Host-Netzwerk, einen Bind-Mount, einen Socket-Mount oder einen riskanten extra_hosts-Eintrag. Die Meldung nennt die Regel.",
-        "fix": "Entfernen Sie die Einstellung, die die Regel nennt. IaC-Compose-Apps erhalten nie Host-Zugriff."
+        "message": "A referenced compose file breaks a guard rule, such as privileged, host networking, a bind mount, a socket mount or a risky extra_hosts entry. The message names the rule.",
+        "fix": "Remove the setting the rule names; IaC compose Apps never get host access."
       },
       "compose_secret_literal": {
-        "message": "Eine referenzierte Compose-Datei enthält etwas, das wie ein fest eingetragenes Secret aussieht. Die Meldung nennt Dienst und Schlüssel, nie den Wert.",
-        "fix": "Ersetzen Sie den Wert durch ${NAME} und deklarieren Sie NAME in spec.compose.env mit einer secretRef."
+        "message": "A referenced compose file holds what looks like a literal secret. The message names the service and key, never the value.",
+        "fix": "Replace the value with ${NAME} and declare NAME in spec.compose.env with a secretRef."
       },
       "compose_var_missing": {
-        "message": "Ein ${VAR} in einer referenzierten Compose-Datei ist in spec.compose.env nicht deklariert. Die Umgebung des Hosts wird nie gelesen.",
-        "fix": "Deklarieren Sie die Variable in spec.compose.env oder geben Sie ihr einen Standardwert mit ${VAR:-value}."
+        "message": "A ${VAR} in a referenced compose file is not declared in spec.compose.env. The host environment is never read.",
+        "fix": "Declare the variable in spec.compose.env, or give it a default with ${VAR:-value}."
       },
       "compose_no_deploy_unsupported": {
-        "message": "no_deploy wurde für einen Plan angefordert, der eine Compose-App enthält, und der Compose-Endpunkt deployt bei jedem Speichern.",
-        "fix": "Wenden Sie ohne no_deploy an oder lassen Sie die Compose-App aus dieser Anwendung heraus."
+        "message": "no_deploy was asked for a plan that holds a compose App, and the compose endpoint deploys on every save.",
+        "fix": "Apply without no_deploy, or leave the compose App out of this apply."
       },
       "compose_apply_failed": {
-        "message": "Eine Compose-App wurde deployt, danach ist das Setzen ihres Projekts, ihrer Umgebung oder Tags oder das Eintragen im Stack-Ledger fehlgeschlagen. Ein erstes Deployment wird über den Compose-Löschpfad wieder entfernt (benannte Volumes bleiben erhalten); ein erneutes Deployment läuft weiter.",
-        "fix": "Beheben Sie die im Fehler genannte Ursache, planen und wenden Sie dann erneut an. Nach einem fehlgeschlagenen erneuten Deployment zeigt der nächste Plan die Abweichung."
+        "message": "A compose App deployed, then setting its project, environment or tags, or recording it in the stack ledger, failed. A first deploy is removed again through the compose delete path (named volumes are kept); a redeploy is left running.",
+        "fix": "Fix the cause named in the error, then plan and apply again; after a failed redeploy the next plan shows the drift."
       },
       "sync_secret_in_repo": {
-        "message": "Ein synchronisiertes Dokument enthält einen fest eingetragenen Secret-Wert. Der Status nennt Datei und Zeile, nie den Wert.",
-        "fix": "Ersetzen Sie den festen Wert durch eine secretRef, setzen Sie den Wert über die Secrets-API und rotieren Sie dann die geleakten Zugangsdaten."
+        "message": "A synced document holds a literal secret value. The status names the file and line, never the value.",
+        "fix": "Replace the literal with a secretRef, set the value with the secrets API, then rotate the leaked credential."
       },
       "sync_disk_low": {
-        "message": "Der freie Speicher lag unter stacks.sync_min_free_mb, daher hat die Synchronisierung nichts abgerufen.",
-        "fix": "Schaffen Sie Speicherplatz auf dem Datenvolume der Steuerungsebene frei oder senken Sie die Einstellung."
+        "message": "Free disk was below stacks.sync_min_free_mb, so the sync fetched nothing.",
+        "fix": "Free disk on the control plane data volume or lower the setting."
       },
       "sync_apply_failed": {
-        "message": "Eine synchronisierte Anwendung wurde abgelehnt oder ist fehlgeschlagen, und der Stack blieb unverändert.",
-        "fix": "Führen Sie den Stack-Plan auf demselben Commit aus. Prüfen Sie die Stack-Sperre, geschützte Apps und die Einstellung zum Anwenden."
+        "message": "A sync apply was refused or failed and the stack was left unchanged.",
+        "fix": "Run the stack plan on the same commit; check the stack lock, protected apps and the apply setting."
       }
     }
   },
   "iacImport": {
-    "button": "YAML importieren",
-    "dialogTitle": "YAML für {{name}} importieren",
-    "dialogDescription": "Fügen Sie Ressourcen-YAML ein oder laden Sie sie hoch, prüfen Sie die Änderungen und wenden Sie sie dann an.",
-    "textLabel": "YAML zur Vorschau",
+    "button": "Import YAML",
+    "dialogTitle": "Import YAML for {{name}}",
+    "dialogDescription": "Paste or upload resource YAML, preview what would change, then apply it.",
+    "textLabel": "YAML to preview",
     "placeholder": "kind: App",
-    "preview": "Vorschau",
-    "previewing": "Wird geplant...",
-    "upload": "Datei hochladen",
-    "uploadLabel": "Eine YAML-Datei hochladen",
-    "cliNote": "Oder im Terminal anwenden:",
-    "apply": "Anwenden",
-    "applying": "Wird angewendet...",
-    "applied": "Angewendet: {{applied}}, fehlgeschlagen: {{failed}}.",
-    "confirmOthers": "Dies ändert auch anderes als {{name}}. Auch diese Änderungen anwenden?",
-    "confirmApply": "Alle Änderungen anwenden",
-    "previewAgain": "Erneut prüfen",
-    "cancel": "Abbrechen",
-    "loadCurrent": "Aktuelle App-Datei bearbeiten"
+    "preview": "Preview",
+    "previewing": "Planning...",
+    "upload": "Upload file",
+    "uploadLabel": "Upload a YAML file",
+    "cliNote": "Or apply from a terminal:",
+    "apply": "Apply",
+    "applying": "Applying...",
+    "applied": "Applied {{applied}}, failed {{failed}}.",
+    "confirmOthers": "This also changes things other than {{name}}. Apply these too?",
+    "confirmApply": "Apply all changes",
+    "previewAgain": "Preview again",
+    "cancel": "Cancel",
+    "loadCurrent": "Edit current app file"
   },
   "iacHelp": {
-    "hint": "Klicken Sie auf einen Schlüssel, um zu sehen, was er bewirkt.",
-    "default": "Standard: {{value}}."
+    "hint": "Click a key to see what it does.",
+    "default": "Default: {{value}}."
   },
   "iacStudio": {
-    "tabFiles": "Dateien",
+    "tabFiles": "Files",
     "tabStudio": "Studio",
-    "templates": "Vorlagen",
-    "use": "Verwenden",
-    "copy": "Kopieren",
-    "useNamed": "Vorlage {{name}} verwenden",
-    "copyNamed": "Vorlage {{name}} kopieren",
-    "editor": "Ressourcen-YAML",
+    "templates": "Templates",
+    "use": "Use",
+    "copy": "Copy",
+    "useNamed": "Use template {{name}}",
+    "copyNamed": "Copy template {{name}}",
+    "editor": "Resource YAML",
     "placeholder": "version: 1\nkind: App\nmetadata:\n  name: web",
-    "cloudNote": "Cloud-Arten werden abgelehnt, solange das Cloud-Feature nicht aktiv ist. Hier werden keine Cloud-Zugangsdaten eingegeben.",
+    "cloudNote": "Cloud kinds are rejected unless the cloud feature is on. No cloud credentials are entered here.",
     "planHash": "Plan",
     "beta": "Beta",
-    "codeDoc": "Fehlercode {{code}}, Referenz öffnen",
-    "applyDisabled": "Das Anwenden ist auf dieser Instanz ausgeschaltet. Pläne funktionieren weiterhin.",
-    "replan": "Erneut planen",
-    "viewLabel": "Editor-Ansicht",
-    "resultLabel": "Planergebnis",
-    "copyFailed": "Konnte nicht in die Zwischenablage kopiert werden",
+    "codeDoc": "Error code {{code}}, open the reference",
+    "applyDisabled": "Apply is switched off on this instance. Plans still work.",
+    "replan": "Plan again",
+    "viewLabel": "Editor view",
+    "resultLabel": "Plan result",
+    "copyFailed": "Could not copy to the clipboard",
     "viewYaml": "YAML",
-    "viewForm": "Formular",
-    "formLoading": "Formular wird geladen",
+    "viewForm": "Form",
+    "formLoading": "Loading the form",
     "stack": {
-      "title": "Stack-Verlauf",
+      "title": "Stack history",
       "pick": "Stack",
-      "none": "Noch keine Stacks. Revisionen erscheinen hier, sobald ein Stack angewendet wurde.",
-      "timeline": "Zeitleiste der Revisionen",
-      "noRevisions": "Noch keine Revisionen.",
-      "loadFailed": "Die Revisionen konnten nicht geladen werden.",
-      "driftNone": "Keine Abweichung von der zuletzt angewendeten Revision.",
-      "diffLive": "Mit dem Live-Zustand vergleichen"
+      "none": "No stacks yet. Revisions appear here once a stack is applied.",
+      "timeline": "Revision timeline",
+      "noRevisions": "No revisions yet.",
+      "loadFailed": "Could not load the revisions.",
+      "driftNone": "No drift from the last applied revision.",
+      "diffLive": "Compare with live state"
     },
     "planAction": {
-      "create": "Erstellen",
-      "update": "Aktualisieren",
-      "delete": "Löschen",
-      "noop": "Unverändert",
-      "error": "Fehler"
+      "create": "Create",
+      "update": "Update",
+      "delete": "Delete",
+      "noop": "Unchanged",
+      "error": "Error"
     },
-    "multiDoc": "Dieser Text enthält mehr als ein Dokument. Das Formular zeigt nur das erste, nur lesend. Bearbeiten Sie als YAML, um eines davon zu ändern.",
-    "parseLine": "Dieses Dokument lässt sich nicht lesen (Zeile {{line}}).",
-    "editAsYaml": "Als YAML bearbeiten",
-    "exportedNote": "Aus dem Live-Zustand exportiert. Secrets sind nie enthalten, sie werden als Referenzen exportiert.",
-    "copyYaml": "YAML kopieren",
-    "copied": "Kopiert",
+    "multiDoc": "This text has more than one document. The form shows the first one read only. Edit as YAML to change any of them.",
+    "parseLine": "This document does not parse (line {{line}}).",
+    "editAsYaml": "Edit as YAML",
+    "exportedNote": "Exported from live state. Secrets are never included, they are exported as references.",
+    "copyYaml": "Copy YAML",
+    "copied": "Copied",
     "localTemplates": {
       "cron-job": {
-        "title": "Cron-Job",
-        "description": "Führt zeitgesteuert einen Befehl aus oder ruft einen Pfad einer App auf."
+        "title": "Cron job",
+        "description": "Run a command or call a path on an app on a schedule."
       }
     }
   },
   "iacEstimate": {
-    "title": "Schätzung",
+    "title": "Estimate",
     "verdict": {
-      "fits": "Passt",
-      "does_not_fit": "Passt nicht",
-      "unknown": "Passung unbekannt"
+      "fits": "Fits",
+      "does_not_fit": "Does not fit",
+      "unknown": "Fit unknown"
     },
-    "added": "Zusätzlich: {{cpu}}m CPU, {{memory}} Speicher",
-    "nodes": "Platziert auf: {{names}}",
-    "perMonth": "{{amount}} pro Monat",
-    "fromTo": "{{before}} auf {{after}}",
-    "unsized": "Ohne Größe (keine CPU- und Speicherlimits): {{names}}",
-    "note": "Nur eine Schätzung, keine Rechnung. Deklarierte Limits mit Referenzpreisen und eine einfache Kapazitätsprüfung."
+    "added": "Added: {{cpu}}m CPU, {{memory}} memory",
+    "nodes": "Placed on: {{names}}",
+    "perMonth": "{{amount}} per month",
+    "fromTo": "{{before}} to {{after}}",
+    "unsized": "Not sized (no CPU and memory limits): {{names}}",
+    "note": "Estimate only, not a bill. Declared limits against reference rates, and a first fit capacity check."
   }
 }
