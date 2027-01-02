@@ -1,55 +1,55 @@
 {
   "badge": {
-    "ok": "有効",
-    "soon": "まもなく期限切れ",
-    "expired": "期限切れ"
+    "ok": "Valid",
+    "soon": "Expires soon",
+    "expired": "Expired"
   },
   "left": {
-    "days_other": "{{count}}日後",
-    "hours_other": "{{count}}時間後"
+    "days_other": "in {{count}} days",
+    "hours_other": "in {{count}} hours"
   },
-  "revokesIn_other": "{{count}}時間後に失効します",
-  "policy": "期限の{{windows}}日前に通知します。ローテーション後のトークンは{{grace}}の間、引き続き使えます。",
+  "policy": "Reminders {{windows}} days before expiry. A rotated token keeps working for {{grace}}.",
   "ability": {
-    "read": "読み取り",
-    "readSensitive": "機密の読み取り",
-    "write": "書き込み",
-    "writeSensitive": "機密の書き込み",
-    "deploy": "デプロイ",
+    "read": "Read",
+    "readSensitive": "Read sensitive",
+    "write": "Write",
+    "writeSensitive": "Write sensitive",
+    "deploy": "Deploy",
     "root": "Root",
-    "signInApprove": "サインインの承認",
-    "secretsReveal": "シークレットの表示"
+    "signInApprove": "Approve sign-ins",
+    "secretsReveal": "Reveal secrets"
   },
   "revoke": {
-    "lastUsedFrom": "最終使用は{{time}}、接続元は{{ip}}です。このリクエストを送った側は動作しなくなります。",
-    "lastUsed": "最終使用は{{time}}です。このリクエストを送った側は動作しなくなります。",
-    "neverUsed": "このトークンの使用は記録されていません。"
+    "lastUsedFrom": "Last used {{time}} from {{ip}}. Whatever made that request will stop working.",
+    "lastUsed": "Last used {{time}}. Whatever made that request will stop working.",
+    "neverUsed": "No use of this token has been recorded."
   },
   "rotate": {
-    "platformTooltip": "プラットフォームトークンは自動でローテーションされ、ここでは操作できません。",
-    "title": "{{name}} をローテーションしますか？",
-    "body": "同じ名前、権限、スコープで新しい有効期間のトークンを作成します。",
-    "grace": "古いトークンは{{grace}}の間は使えるため、呼び出し元を切り替えられます。その後、失効します。",
-    "noGrace": "古いトークンはすぐに失効します。",
-    "cli": "ターミナルから:",
-    "cancel": "キャンセル",
-    "confirm": "トークンをローテーション",
-    "pending": "ローテーション中...",
-    "doneTitle": "{{name}} の新しいトークン",
-    "doneBody": "古いトークンを使っているものを、このシークレットに更新してください。",
-    "warning": "今すぐトークンをコピーしてください。表示は一度だけで、後から取得できません。",
-    "secretLabel": "新しいトークンのシークレット",
-    "copy": "コピー",
-    "copied": "コピーしました",
-    "oldUntil": "古いトークンは{{time}}まで使えます。",
-    "oldRevoked": "古いトークンはすぐに失効しました。",
-    "done": "完了",
+    "platformTooltip": "Platform tokens rotate themselves and cannot be rotated here.",
+    "title": "Rotate {{name}}?",
+    "body": "A new token is created with the same name, abilities and scope, and a fresh lifetime.",
+    "grace": "The old token keeps working for {{grace}} so you can switch callers, then it is revoked.",
+    "noGrace": "The old token is revoked at once.",
+    "cli": "From a terminal:",
+    "cancel": "Cancel",
+    "confirm": "Rotate token",
+    "pending": "Rotating...",
+    "doneTitle": "New token for {{name}}",
+    "doneBody": "Update everything that uses the old token with this secret.",
+    "warning": "Copy this token now. It is shown once and cannot be retrieved later.",
+    "secretLabel": "New token secret",
+    "copy": "Copy",
+    "copied": "Copied",
+    "oldUntil": "The old token works until {{time}}.",
+    "oldRevoked": "The old token was revoked at once.",
+    "done": "Done",
     "errors": {
-      "forbidden": "プラットフォームトークンは自動でローテーションされ、ここでは操作できません。",
-      "conflict": "このトークンはすでに失効しているため、ローテーションするものがありません。一覧を更新しました。",
-      "notFound": "このトークンは存在しないか、他のユーザーのものです。",
-      "network": "サーバーに接続できませんでした。何もローテーションされていません。もう一度お試しください。",
-      "generic": "ローテーションに失敗しました: {{message}}"
+      "forbidden": "Platform tokens rotate themselves and cannot be rotated here.",
+      "conflict": "This token is already revoked, so there is nothing to rotate. The list was refreshed.",
+      "notFound": "This token no longer exists or belongs to someone else.",
+      "network": "Could not reach the server. Nothing was rotated, try again.",
+      "generic": "Rotation failed: {{message}}"
     }
-  }
+  },
+  "revokesIn_other": "Revokes in {{count}} hours"
 }
