@@ -1,6 +1,6 @@
 {
-  "badge": "Образ вырос на {{percent}}%",
-  "detail": "Образ на {{percent}}% больше предыдущего билда (было {{previous}}).",
-  "layer": "Самый большой рост: {{layer}} (+{{size}})",
-  "tuneHint": "Порог меняется параметром build.image_bloat_percent в разделе Настройки > Настройки среды выполнения."
+  "badge": "Image grew {{percent}}%",
+  "detail": "The image is {{percent}}% larger than the previous build ({{previous}} before).",
+  "layer": "Biggest growth: {{layer}} (+{{size}})",
+  "tuneHint": "Change the threshold with build.image_bloat_percent in Settings > Runtime settings."
 }
