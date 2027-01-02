@@ -85,13 +85,13 @@
       "actions": "Actions",
       "view": "View",
       "compare": "Compare selected",
+      "deleteRun": "Delete run {{id}}",
       "passed_one": "{{count}} passed",
       "passed_other": "{{count}} passed",
       "failed_one": "{{count}} failed",
       "failed_other": "{{count}} failed",
       "repeat_one": "{{count}} run each",
-      "repeat_other": "{{count}} runs each",
-      "deleteRun": "Delete run {{id}}"
+      "repeat_other": "{{count}} runs each"
     },
     "groups": {
       "failover": "Failover and recovery",
@@ -142,8 +142,6 @@
       "title": "Compare",
       "base": "Base",
       "head": "Head",
-      "runs_one": "{{count}} run",
-      "runs_other": "{{count}} runs",
       "basis": "Each value is the median over that side's runs. A change under {{noise}} percent reads as the same.",
       "warningsTitle": "Be careful reading this comparison",
       "statusTitle": "Outcome changes",
@@ -155,7 +153,9 @@
         "better": "Better",
         "worse": "Worse",
         "same": "Same"
-      }
+      },
+      "runs_one": "{{count}} run",
+      "runs_other": "{{count}} runs"
     },
     "confirmDelete": {
       "title": "Delete this benchmark run?",
