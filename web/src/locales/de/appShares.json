@@ -1,25 +1,25 @@
 {
-  "title": "Netzwerkfreigaben",
-  "description": "NFS- oder SMB-Freigaben, die auf dem Node dieser App in sie eingebunden werden. Änderungen gelten ab dem nächsten Deployment oder Neustart.",
-  "check": "Jetzt prüfen",
-  "checking": "Wird geprüft...",
-  "attach": "Freigabe anhängen",
-  "detach": "{{name}} trennen",
-  "attached": "Freigabe \"{{name}}\" angehängt.",
-  "detached": "Freigabe \"{{name}}\" getrennt.",
-  "register": "Zuerst eine Netzwerkfreigabe registrieren",
-  "selectShare": "Freigabe auswählen",
-  "readOnly": "Nur lesen",
-  "force": "Datenbank-Datenverzeichnis erlauben",
+  "title": "Network shares",
+  "description": "NFS or SMB shares mounted into this app on the node it runs on. Changes apply at the next deploy or restart.",
+  "check": "Check now",
+  "checking": "Checking...",
+  "attach": "Attach share",
+  "detach": "Detach {{name}}",
+  "attached": "Share \"{{name}}\" attached.",
+  "detached": "Share \"{{name}}\" detached.",
+  "register": "Register a network share first",
+  "selectShare": "Select a share",
+  "readOnly": "Read-only",
+  "force": "Allow a database data directory",
   "field": {
-    "name": "Name der Einbindung",
-    "share": "Freigabe",
-    "path": "Pfad im Container",
-    "subpath": "Unterordner (optional)"
+    "name": "Mount name",
+    "share": "Share",
+    "path": "Container path",
+    "subpath": "Subfolder (optional)"
   },
   "status": {
-    "ready": "Eingebunden",
-    "error": "Fehler",
-    "pending": "Nicht geprüft"
+    "ready": "Mounted",
+    "error": "Error",
+    "pending": "Not checked"
   }
 }
