@@ -1,53 +1,53 @@
 {
   "picker": {
     "repositories": {
-      "searchPlaceholder": "Поиск репозиториев...",
-      "empty": "Репозитории не найдены.",
-      "noMatch": "Нет репозиториев по запросу «{{search}}».",
-      "loadFailed": "Не удалось получить список репозиториев."
+      "searchPlaceholder": "Search repositories...",
+      "empty": "No repositories found.",
+      "noMatch": "No repositories match \"{{search}}\".",
+      "loadFailed": "Could not list repositories."
     },
     "projects": {
-      "searchPlaceholder": "Поиск проектов...",
-      "empty": "Проекты не найдены.",
-      "noMatch": "Нет проектов по запросу «{{search}}».",
-      "loadFailed": "Не удалось получить список проектов."
+      "searchPlaceholder": "Search projects...",
+      "empty": "No projects found.",
+      "noMatch": "No projects match \"{{search}}\".",
+      "loadFailed": "Could not list projects."
     },
-    "refresh": "Обновить",
-    "refreshing": "Обновление",
-    "refreshHint": "Заново запросить репозитории у провайдера вместо сохранённого списка.",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing",
+    "refreshHint": "List the repositories again from the provider instead of using the saved list.",
     "filters": {
-      "label": "Фильтры",
-      "allOwners": "Все владельцы",
-      "hideArchived": "Скрыть архивные",
-      "hideForks": "Скрыть форки",
-      "allAccounts": "Все аккаунты"
+      "label": "Filters",
+      "allOwners": "All owners",
+      "hideArchived": "Hide archived",
+      "hideForks": "Hide forks",
+      "allAccounts": "All accounts"
     },
     "status": {
-      "showing": "Показано {{shown}} из {{total}}.",
-      "searchToNarrow": "Воспользуйтесь поиском или выберите владельца, чтобы сузить список.",
-      "loadedOf": "Всего загружено: {{loaded}}.",
-      "updated": "Обновлено {{time}}.",
-      "stale": "Сохранённый список, обновляется в фоне.",
-      "truncated": "В этом аккаунте больше репозиториев, чем показано здесь ({{cap}}). Поиск охватывает только первые {{cap}}. Чтобы использовать другой репозиторий, вставьте его URL.",
-      "rateLimited": "Провайдер ограничивает частоту запросов от этой панели управления, поэтому показан сохранённый список. Повторная проверка после {{time}}.",
-      "rateLimitedEmpty": "Провайдер ограничивает частоту запросов от этой панели управления, а сохранённого списка пока нет. Повторите после {{time}}.",
-      "rateLimitedNoTime": "Провайдер ограничивает частоту запросов от этой панели управления. Повторите через минуту."
+      "showing": "Showing {{shown}} of {{total}}.",
+      "searchToNarrow": "Search or pick an owner to narrow the list.",
+      "loadedOf": "{{loaded}} loaded in total.",
+      "updated": "Updated {{time}}.",
+      "stale": "Saved list, refreshing in the background.",
+      "truncated": "This account has more than the {{cap}} repositories listed here. Search only covers the first {{cap}}; paste a repository URL to use one beyond that.",
+      "rateLimited": "The provider is rate limiting this control plane, so this is the saved list. Checking again after {{time}}.",
+      "rateLimitedEmpty": "The provider is rate limiting this control plane and there is no saved list yet. Try again after {{time}}.",
+      "rateLimitedNoTime": "The provider is rate limiting this control plane. Try again in a minute."
     },
-    "loadMore": "Показать ещё",
-    "loadingMore": "Загрузка",
-    "accountError": "Не удалось получить список для {{account}}: {{error}}",
+    "loadMore": "Show more",
+    "loadingMore": "Loading",
+    "accountError": "Could not list {{account}}: {{error}}",
     "badges": {
-      "archived": "Архивный",
-      "fork": "Форк",
-      "private": "Приватный репозиторий",
-      "running": "Запущен как {{name}}"
+      "archived": "Archived",
+      "fork": "Fork",
+      "private": "Private repository",
+      "running": "Running as {{name}}"
     },
-    "retry": "Повторить",
-    "account": "Аккаунт: {{name}}"
+    "retry": "Try again",
+    "account": "Account: {{name}}"
   },
   "connection": {
-    "label": "Состояние подключения",
-    "healthy": "Работает",
+    "label": "Connection health",
+    "healthy": "Healthy",
     "providers": {
       "github": "GitHub",
       "gitlab": "GitLab",
@@ -58,172 +58,172 @@
       "azure_devops": "Azure DevOps"
     },
     "needs_reauthorize": {
-      "title": "{{provider}}: нужно переподключение",
-      "body": "Авторизация отозвана, истекла или больше не принимается, поэтому репозитории нельзя перечислять или клонировать, пока вы не подключитесь заново."
+      "title": "{{provider}} needs to be reconnected",
+      "body": "The authorization was revoked, expired or is no longer accepted, so repositories cannot be listed or cloned until you reconnect."
     },
     "revoked": {
-      "title": "Подключение {{provider}} удалено",
-      "body": "Установка или авторизация больше не существует у провайдера. Подключитесь заново, чтобы снова использовать её."
+      "title": "The {{provider}} connection was removed",
+      "body": "The installation or authorization no longer exists on the provider. Reconnect to use it again."
     },
     "rate_limited": {
-      "title": "{{provider}} ограничивает частоту запросов от этой панели управления",
-      "body": "Сохранённые списки по-прежнему показываются. Повторная проверка после {{time}}."
+      "title": "{{provider}} is rate limiting this control plane",
+      "body": "Saved lists are still shown. It will be checked again after {{time}}."
     },
-    "reconnect": "Переподключить {{provider}}",
+    "reconnect": "Reconnect {{provider}}",
     "detail": "{{detail}}"
   },
   "reliability": {
     "urlWarning": {
-      "private_address": "Адрес вебхуков этой панели управления частный или локальный, поэтому GitHub, GitLab и другие git-хосты не могут до него достучаться. Пуши не будут приходить.",
-      "no_public_url": "У этой панели управления пока нет публичного адреса, поэтому git-хостам некуда отправлять вебхуки. Пуши не будут приходить."
+      "private_address": "This control plane's webhook address is private or local, so GitHub, GitLab and other git hosts cannot call it. Pushes will not arrive.",
+      "no_public_url": "This control plane has no public address yet, so git hosts have no webhook address to call. Pushes will not arrive."
     },
-    "urlFixHint": "Задайте публичный URL для вебхуков ниже, затем зарегистрируйте вебхук заново.",
+    "urlFixHint": "Set a public URL for webhooks below, then register the webhook again.",
     "registration": {
-      "registered": "Вебхук зарегистрирован у провайдера.",
-      "found": "Вебхук найден, но еще не проверен.",
-      "foundHint": "Следующая доставка от Git-хостинга подтвердит его.",
-      "failed": "Вебхук не удалось зарегистрировать у провайдера: {{error}}",
-      "registering": "Регистрация",
-      "done": "Вебхук зарегистрирован.",
-      "failedToast": "Не удалось зарегистрировать вебхук.",
-      "grant": "Предоставьте это разрешение, затем исправьте:",
-      "missing": "Webhook еще не зарегистрирован у провайдера.",
-      "repair": "Исправить webhook",
-      "reregister": "Зарегистрировать вебхук заново",
-      "openSettings": "Открыть настройки провайдера"
+      "registered": "Webhook registered on the provider.",
+      "found": "Webhook found, not verified yet.",
+      "foundHint": "The next delivery from the git host verifies it.",
+      "failed": "The webhook was not registered on the provider: {{error}}",
+      "registering": "Registering",
+      "done": "Webhook registered.",
+      "failedToast": "Could not register the webhook.",
+      "missing": "The webhook has not been registered on the provider yet.",
+      "grant": "Grant this permission, then repair:",
+      "repair": "Repair webhook",
+      "reregister": "Re-register webhook",
+      "openSettings": "Open provider settings"
     },
     "poll": {
-      "last": "Последняя проверка {{time}}.",
-      "never": "Ещё не проверялось.",
-      "lastWebhook": "Последний вебхук {{time}}.",
-      "noWebhook": "Вебхуков пока не было.",
-      "error": "Последняя проверка не удалась: {{error}}",
-      "disabled": "Опрос на пропущенные пуши выключен."
+      "last": "Last checked {{time}}.",
+      "never": "Not checked yet.",
+      "lastWebhook": "Last webhook {{time}}.",
+      "noWebhook": "No webhook has arrived yet.",
+      "error": "The last check failed: {{error}}",
+      "disabled": "Polling for missed pushes is off."
     },
     "connection": {
-      "needs_reconnect": "Аккаунт, из которого выбран этот репозиторий, отключён. Источник сохраняется, но вебхуки и превью не смогут его использовать, пока вы не подключите аккаунт на том же хосте.",
-      "needs_reauthorize": "Аккаунт {{label}} нужно переподключить, чтобы вебхуки и превью этого источника заработали.",
-      "revoked": "Аккаунт {{label}} удалён у провайдера. Переподключите его, чтобы снова использовать этот источник.",
-      "reconnect": "Переподключить {{provider}}"
+      "needs_reconnect": "The account this repository was picked from was disconnected. The source stays, but webhooks and previews cannot use it until you connect an account on the same host again.",
+      "needs_reauthorize": "The account {{label}} needs to be reconnected before this source's webhooks and previews work.",
+      "revoked": "The account {{label}} was removed on the provider. Reconnect it to use this source again.",
+      "reconnect": "Reconnect {{provider}}"
     }
   },
   "autoDeploy": {
-    "label": "Деплой при push",
-    "failed": "Не удалось изменить автоматический деплой.",
-    "push": "Включено: каждый push в {{branch}} запускает деплой.",
-    "release": "Включено: push тега или опубликованный релиз запускает деплой.",
-    "off": "Выключено: push не запускает деплой. Запускайте из панели, CLI или API."
-  },
-  "repair": {
-    "heading": "Требуется исправление",
-    "title": "Исправить {{repo}}",
-    "subtitle": "Прочитайте план, затем примените его. Развёртывание не выполняется.",
-    "button": "Исправить все",
-    "reconnect": "Переподключить",
-    "openApp": "Открыть {{app}}",
-    "nowAt": "Новый адрес: {{url}}.",
-    "stack": "Стек {{name}} не может синхронизироваться из {{url}} ({{code}}).",
-    "newAddress": "Новый адрес репозитория",
-    "branch": "Ветка",
-    "guess": "Совпадает только имя репозитория в подключённой учётной записи. Убедитесь, что это ваш репозиторий.",
-    "showPlan": "Показать план",
-    "apply_one": "Исправить приложений: {{count}}",
-    "apply_few": "Исправить {{count}} приложения",
-    "apply_many": "Исправить {{count}} приложений",
-    "apply_other": "Исправить приложений: {{count}}",
-    "cancel": "Отмена",
-    "done": "Закрыть",
-    "old": "Сейчас",
-    "new": "Будет",
-    "confirmUnproven": "Перенести приложение, хотя его последний развёрнутый коммит не найден",
-    "deploy": "Развернуть",
-    "deployStarted": "Развёртывание запущено",
-    "webhookFailed": "Не удалось зарегистрировать вебхук. Откройте приложение, чтобы зарегистрировать его.",
-    "hidden_one": "Этот репозиторий использует ещё {{count}} недоступное вам приложение.",
-    "hidden_few": "Этот репозиторий используют ещё {{count}} недоступных вам приложения.",
-    "hidden_many": "Этот репозиторий используют ещё {{count}} недоступных вам приложений.",
-    "hidden_other": "Недоступных вам приложений с этим репозиторием: {{count}}.",
-    "cause": {
-      "repo_not_found_one": "{{repo}} недоступен для чтения (удалён или не виден этому входу). Приложений: {{count}}.",
-      "repo_not_found_few": "{{repo}} недоступен для чтения (удалён или не виден этому входу). Приложений: {{count}}.",
-      "repo_not_found_many": "{{repo}} недоступен для чтения (удалён или не виден этому входу). Приложений: {{count}}.",
-      "repo_not_found_other": "{{repo}} недоступен для чтения (удалён или не виден этому входу). Приложений: {{count}}.",
-      "branch_missing_one": "Ветка {{branch}} в {{repo}} больше не существует. Приложений: {{count}}.",
-      "branch_missing_few": "Ветка {{branch}} в {{repo}} больше не существует. Приложений: {{count}}.",
-      "branch_missing_many": "Ветка {{branch}} в {{repo}} больше не существует. Приложений: {{count}}.",
-      "branch_missing_other": "Ветка {{branch}} в {{repo}} больше не существует. Приложений: {{count}}.",
-      "login_refused_one": "{{repo}} отклоняет вход. Приложений: {{count}}.",
-      "login_refused_few": "{{repo}} отклоняет вход. Приложений: {{count}}.",
-      "login_refused_many": "{{repo}} отклоняет вход. Приложений: {{count}}.",
-      "login_refused_other": "{{repo}} отклоняет вход. Приложений: {{count}}.",
-      "unreachable_one": "Хост {{repo}} недоступен. Приложений: {{count}}.",
-      "unreachable_few": "Хост {{repo}} недоступен. Приложений: {{count}}.",
-      "unreachable_many": "Хост {{repo}} недоступен. Приложений: {{count}}.",
-      "unreachable_other": "Хост {{repo}} недоступен. Приложений: {{count}}.",
-      "webhook_missing_one": "Нет push-вебхука для {{repo}}. Приложений: {{count}}.",
-      "webhook_missing_few": "Нет push-вебхука для {{repo}}. Приложений: {{count}}.",
-      "webhook_missing_many": "Нет push-вебхука для {{repo}}. Приложений: {{count}}.",
-      "webhook_missing_other": "Нет push-вебхука для {{repo}}. Приложений: {{count}}.",
-      "repo_moved_one": "Всё ещё используется старый адрес {{repo}}. Приложений: {{count}}.",
-      "repo_moved_few": "Всё ещё используется старый адрес {{repo}}. Приложений: {{count}}.",
-      "repo_moved_many": "Всё ещё используется старый адрес {{repo}}. Приложений: {{count}}.",
-      "repo_moved_other": "Всё ещё используется старый адрес {{repo}}. Приложений: {{count}}."
-    },
-    "commit": {
-      "found": "Последний развёрнутый коммит существует там.",
-      "missing": "Последнего развёрнутого коммита там нет. Возможно, это другой репозиторий.",
-      "unknown": "Не удалось проверить последний развёрнутый коммит.",
-      "never_deployed": "Из git ещё не развёртывалось, сравнивать не с чем."
-    },
-    "blocked": {
-      "not_allowed": "Вам нельзя изменять это приложение или развёртываемое вместе с ним.",
-      "locked": "Приложение заблокировано.",
-      "bind_mounts_need_root": "Приложение использует bind-монтирование, перенести его должен администратор.",
-      "ssh_needs_same_host": "SSH-адрес можно менять только в пределах одного хоста.",
-      "connection_other_host": "Это git-подключение относится к другому хосту.",
-      "needs_connection": "Сначала подключите учётную запись на новом хосте.",
-      "repo_not_readable": "Новый репозиторий не читается. Возможно, его нет или он не виден этому входу.",
-      "login_refused": "Git-хост отклонил вход.",
-      "branch_missing": "Такой ветки там нет. Ветка по умолчанию: {{branch}}",
-      "nothing_changes": "Ничего не изменится.",
-      "connection_unusable": "Подключённую учётную запись сейчас нельзя использовать. Сначала переподключите её.",
-      "app_access_off": "Это приложение не может использовать подключённые учётные записи сервера. Сначала сохраните для него токен развёртывания.",
-      "changed": "Приложение изменилось после составления плана. Откройте план ещё раз."
-    },
-    "status": {
-      "repointed": "Исправлено",
-      "skipped": "Пропущено",
-      "failed": "Ошибка"
-    },
-    "credential": {
-      "deploy_token": "Чтение с сохранённым токеном приложения.",
-      "git_connection": "Чтение через подключённую учётную запись.",
-      "github_app": "Чтение через GitHub App.",
-      "ssh_key": "Чтение с SSH-ключом приложения.",
-      "none": "Чтение без входа."
-    }
+    "label": "Deploy on push",
+    "failed": "Could not change automatic deploys.",
+    "push": "On: every push to {{branch}} deploys.",
+    "release": "On: a tag push or published release deploys.",
+    "off": "Off: pushes do not deploy. Deploy from the dashboard, CLI or API."
   },
   "token": {
-    "action": "Заменить токен",
-    "title": "Замена токена доступа",
-    "subtitle": "Для {{app}}. Ничего не развертывается, остальные настройки источника сохраняются.",
-    "label": "Токен доступа",
-    "hint": "Требуется доступ на чтение репозитория.",
-    "cancel": "Отмена",
-    "save": "Сохранить токен",
-    "saving": "Сохранение...",
-    "saved": "Токен сохранен."
+    "action": "Replace token",
+    "title": "Replace access token",
+    "subtitle": "For {{app}}. Nothing is deployed and the other source settings stay.",
+    "label": "Access token",
+    "hint": "Needs read access to the repository.",
+    "cancel": "Cancel",
+    "save": "Save token",
+    "saving": "Saving...",
+    "saved": "Token saved."
+  },
+  "repair": {
+    "heading": "Needs repair",
+    "title": "Repair {{repo}}",
+    "subtitle": "Read the plan, then apply it. Nothing is deployed.",
+    "button": "Repair all",
+    "reconnect": "Reconnect",
+    "openApp": "Open {{app}}",
+    "nowAt": "It is now {{url}}.",
+    "stack": "Stack {{name}} cannot sync from {{url}} ({{code}}).",
+    "newAddress": "New repository address",
+    "branch": "Branch",
+    "guess": "This is only the same repository name in a connected account. Check that it is yours.",
+    "showPlan": "Show plan",
+    "cancel": "Cancel",
+    "done": "Close",
+    "old": "Now",
+    "new": "New",
+    "confirmUnproven": "Move this app although its last deployed commit was not found",
+    "deploy": "Deploy",
+    "deployStarted": "Deploy started",
+    "webhookFailed": "The webhook could not be registered. Open the app to register it.",
+    "cause": {
+      "repo_not_found_one": "{{count}} app cannot read {{repo}}: it is gone or the login cannot see it.",
+      "repo_not_found_few": "{{count}} apps cannot read {{repo}}: it is gone or the login cannot see it.",
+      "repo_not_found_many": "{{count}} apps cannot read {{repo}}: it is gone or the login cannot see it.",
+      "repo_not_found_other": "{{count}} apps cannot read {{repo}}: it is gone or the login cannot see it.",
+      "branch_missing_one": "{{count}} app follows branch {{branch}} of {{repo}}, which no longer exists.",
+      "branch_missing_few": "{{count}} apps follow branch {{branch}} of {{repo}}, which no longer exists.",
+      "branch_missing_many": "{{count}} apps follow branch {{branch}} of {{repo}}, which no longer exists.",
+      "branch_missing_other": "{{count}} apps follow branch {{branch}} of {{repo}}, which no longer exists.",
+      "login_refused_one": "{{repo}} refuses the login of {{count}} app.",
+      "login_refused_few": "{{repo}} refuses the login of {{count}} apps.",
+      "login_refused_many": "{{repo}} refuses the login of {{count}} apps.",
+      "login_refused_other": "{{repo}} refuses the login of {{count}} apps.",
+      "unreachable_one": "{{count}} app cannot reach the host of {{repo}}.",
+      "unreachable_few": "{{count}} apps cannot reach the host of {{repo}}.",
+      "unreachable_many": "{{count}} apps cannot reach the host of {{repo}}.",
+      "unreachable_other": "{{count}} apps cannot reach the host of {{repo}}.",
+      "webhook_missing_one": "{{count}} app of {{repo}} has no push webhook.",
+      "webhook_missing_few": "{{count}} apps of {{repo}} have no push webhook.",
+      "webhook_missing_many": "{{count}} apps of {{repo}} have no push webhook.",
+      "webhook_missing_other": "{{count}} apps of {{repo}} have no push webhook.",
+      "repo_moved_one": "{{count}} app still uses the old address {{repo}}.",
+      "repo_moved_few": "{{count}} apps still use the old address {{repo}}.",
+      "repo_moved_many": "{{count}} apps still use the old address {{repo}}.",
+      "repo_moved_other": "{{count}} apps still use the old address {{repo}}."
+    },
+    "commit": {
+      "found": "The last deployed commit exists there.",
+      "missing": "The last deployed commit is not there. It may be a different repository.",
+      "unknown": "The last deployed commit could not be checked.",
+      "never_deployed": "Never deployed from git, so there is nothing to compare."
+    },
+    "blocked": {
+      "not_allowed": "You may not change this app or a sibling it deploys.",
+      "locked": "The app is locked.",
+      "bind_mounts_need_root": "This app uses bind mounts, so an administrator has to move it.",
+      "ssh_needs_same_host": "An SSH address can only move within the same host.",
+      "connection_other_host": "That git connection belongs to another host.",
+      "needs_connection": "Connect an account on the new host first.",
+      "repo_not_readable": "The new repository cannot be read. It may not exist, or the login cannot see it.",
+      "login_refused": "The git host refused the login.",
+      "branch_missing": "The branch does not exist there. Default branch: {{branch}}",
+      "nothing_changes": "Nothing would change.",
+      "connection_unusable": "The connected account cannot be used right now. Reconnect it first.",
+      "app_access_off": "This app may not use the instance's connected accounts. Save a deploy token for it first.",
+      "changed": "The app changed since this plan was made. Show the plan again."
+    },
+    "status": {
+      "repointed": "Repaired",
+      "skipped": "Skipped",
+      "failed": "Failed"
+    },
+    "credential": {
+      "deploy_token": "Reads it with the app's saved token.",
+      "git_connection": "Reads it with the connected account.",
+      "github_app": "Reads it with the GitHub App.",
+      "ssh_key": "Reads it with the app's SSH key.",
+      "none": "Reads it without a login."
+    },
+    "apply_one": "Repair {{count}} app",
+    "apply_few": "Repair {{count}} apps",
+    "apply_many": "Repair {{count}} apps",
+    "apply_other": "Repair {{count}} apps",
+    "hidden_one": "{{count}} app you cannot see also uses this repository.",
+    "hidden_few": "{{count}} apps you cannot see also use this repository.",
+    "hidden_many": "{{count}} apps you cannot see also use this repository.",
+    "hidden_other": "{{count}} apps you cannot see also use this repository."
   },
   "sourceRows": {
-    "connectPrompt": "Подключите {{name}}, чтобы выбрать репозиторий.",
-    "connect": "Подключить",
-    "project": "Проект",
-    "branch": "Ветка",
-    "selectBranch": "Выберите ветку",
-    "searchBranches": "Поиск веток...",
-    "noBranchListing": "Это подключение GitLab не поддерживает список веток, поэтому здесь текстовое поле с веткой проекта по умолчанию.",
-    "pasteUrl": "Вставьте URL репозитория",
-    "deployToken": "Токен развёртывания (необязательно, для приватного репозитория)",
-    "pat": "Персональный токен доступа"
+    "connectPrompt": "Connect {{name}} to pick a repository.",
+    "connect": "Connect",
+    "project": "Project",
+    "branch": "Branch",
+    "selectBranch": "Select a branch",
+    "searchBranches": "Search branches...",
+    "noBranchListing": "This GitLab connection doesn't support branch listing, so this is a text field prefilled with the project's default branch.",
+    "pasteUrl": "Paste a repository URL",
+    "deployToken": "Deploy token (optional, for a private repo)",
+    "pat": "Personal access token"
   }
 }
