@@ -1,37 +1,37 @@
 {
   "gallery": {
-    "title": "备份存储在哪里？"
+    "title": "Where should backups be stored?"
   },
-  "local": "本地磁盘",
-  "cancel": "取消",
-  "continue": "继续",
-  "testing": "正在测试连接",
-  "testOk": "已连接。可使用这些凭据访问该存储桶。",
-  "testFailed": "连接测试失败：{{error}}",
-  "testAgain": "重新测试",
-  "removeAndEdit": "移除并编辑",
+  "local": "Local disk",
+  "cancel": "Cancel",
+  "continue": "Continue",
+  "testing": "Testing the connection",
+  "testOk": "Connected. The bucket is reachable with these credentials.",
+  "testFailed": "The connection test failed: {{error}}",
+  "testAgain": "Test again",
+  "removeAndEdit": "Remove and edit",
   "fields": {
-    "name": "名称",
-    "accountId": "账户 ID",
-    "region": "区域",
-    "endpoint": "端点",
-    "bucket": "存储桶",
-    "path": "路径",
-    "accessKey": "访问密钥 ID",
-    "secret": "秘密访问密钥"
+    "name": "Name",
+    "accountId": "Account ID",
+    "region": "Region",
+    "endpoint": "Endpoint",
+    "bucket": "Bucket",
+    "path": "Path",
+    "accessKey": "Access key ID",
+    "secret": "Secret access key"
   },
-  "secretNote": "加密存储，仅显示一次。请使用仅限此存储桶的密钥。",
-  "back": "返回",
-  "creating": "创建中",
-  "createAndTest": "创建并测试",
+  "secretNote": "Stored encrypted, shown once. Use a key limited to this bucket.",
+  "back": "Back",
+  "creating": "Creating",
+  "createAndTest": "Create and test",
   "pause": {
-    "pause": "暂停计划",
-    "resume": "恢复计划",
-    "warning": "此计划已暂停。恢复之前不会执行任何备份。",
-    "confirmTitle": "暂停此备份计划？",
-    "confirmBody": "暂停期间不会执行备份。计划、备份目标和保留设置会保留。",
-    "pausedToast": "备份计划已暂停。",
-    "resumedToast": "备份计划已恢复。",
-    "failed": "无法更改备份计划。"
+    "pause": "Pause schedule",
+    "resume": "Resume schedule",
+    "warning": "This schedule is paused. No backups run until you resume it.",
+    "confirmTitle": "Pause this backup schedule?",
+    "confirmBody": "No backups run while it is paused. The schedule, target and retention are kept.",
+    "pausedToast": "Backup schedule paused.",
+    "resumedToast": "Backup schedule resumed.",
+    "failed": "Could not change the backup schedule."
   }
 }
