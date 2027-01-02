@@ -1,112 +1,112 @@
 {
-  "title": "Kapazität",
+  "title": "Capacity",
   "sections": {
-    "label": "Abschnitte dieser Seite",
-    "placement": "Platzierung",
-    "drains": "Entleerungen",
-    "maintenance": "Wartung",
+    "label": "Sections on this page",
+    "placement": "Placement",
+    "drains": "Drains",
+    "maintenance": "Maintenance",
     "updates": "Updates",
-    "history": "Verlauf",
-    "metrics": "Metriken"
+    "history": "History",
+    "metrics": "Metrics"
   },
-  "freeSpace": "Freier Speicherplatz",
-  "waiting": "Warten auf die erste Host-Messung von diesem Node.",
-  "noReading": "Keine Messung",
-  "freePct": "{{pct}} % frei",
-  "usedPct": "{{pct}} % belegt",
+  "freeSpace": "Free space",
+  "waiting": "Waiting for the first host reading from this node.",
+  "noReading": "No reading",
+  "freePct": "{{pct}}% free",
+  "usedPct": "{{pct}}% used",
   "metrics": {
-    "disk": "Datenträger",
+    "disk": "Disk",
     "inodes": "Inodes",
-    "memory": "Arbeitsspeicher",
+    "memory": "Memory",
     "swap": "Swap"
   },
   "levels": {
-    "warn": "Niedrig",
-    "critical": "Kritisch"
+    "warn": "Low",
+    "critical": "Critical"
   },
-  "blocked": "Neue Builds und Deployments auf diesem Node sind blockiert: {{reason}}. Die laufende Version liefert weiter aus. Schaffen Sie Platz, um die Blockade aufzuheben.",
-  "cleanupUnsupported": "Die Bereinigung läuft vorerst nur auf dem Node der Control Plane. Schaffen Sie auf diesem Node direkt Platz.",
-  "dialogTitle": "Speicherplatz freigeben",
-  "dialogBody": "Prüfen Sie, was entfernt würde. Rollback-Images und Volumes werden nie gelöscht.",
-  "scanning": "Der Node wird durchsucht...",
-  "neverRemoved": "Wird nie entfernt",
-  "more": "und {{count}} weitere",
-  "cancel": "Abbrechen",
-  "confirm": "{{size}} freigeben",
-  "freeing": "Wird freigegeben...",
-  "freed": "{{size}} freigegeben",
+  "blocked": "New builds and deploys on this node are blocked: {{reason}}. The running version keeps serving. Free up space to unblock.",
+  "cleanupUnsupported": "Cleanup runs on the control plane node only for now. Free up space on this node directly.",
+  "dialogTitle": "Free space",
+  "dialogBody": "Review what would be removed. Rollback images and volumes are never deleted.",
+  "scanning": "Scanning the node...",
+  "neverRemoved": "Never removed",
+  "more": "and {{count}} more",
+  "cancel": "Cancel",
+  "confirm": "Free {{size}}",
+  "freeing": "Freeing...",
+  "freed": "Freed {{size}}",
   "classes": {
     "dangling_images": {
-      "title": "Dangling Images",
-      "hint": "Nicht getaggte Image-Layer, die kein Container nutzt."
+      "title": "Dangling images",
+      "hint": "Untagged image layers no container uses."
     },
     "build_cache": {
-      "title": "Build-Cache",
-      "hint": "Ungenutzter Build-Cache jenseits seines Altersgrenzwerts oder über dem Budget."
+      "title": "Build cache",
+      "hint": "Idle build cache past its age limit or over budget."
     },
     "stopped_containers": {
-      "title": "Gestoppte Container",
-      "hint": "Beendete Container, die keine App mehr braucht."
+      "title": "Stopped containers",
+      "hint": "Exited containers no app still wants."
     },
     "rollback_images": {
-      "title": "Für Rollbacks aufbewahrte Images",
-      "hint": "Getaggte Images, die ein Rollback brauchen könnte."
+      "title": "Images kept for rollback",
+      "hint": "Tagged images that a rollback may need."
     },
     "orphaned_volumes": {
-      "title": "Verwaiste Volumes",
-      "hint": "Nur zur Prüfung angezeigt. Volumes werden von hier aus nie gelöscht."
+      "title": "Orphaned volumes",
+      "hint": "Shown for review only. Volumes are never deleted from here."
     }
   },
-  "settings": "Schwellenwerte und automatische Bereinigung",
-  "settingsHint": "Lassen Sie ein Feld leer, um den Standard der Control Plane zu verwenden. Werte für Datenträger, Inodes und Arbeitsspeicher sind Prozent frei, Swap ist Prozent belegt.",
-  "useDefault": "Standard",
+  "settings": "Thresholds and auto-clean",
+  "settingsHint": "Leave a field empty to use the control plane default. Disk, inode and memory values are percent free, swap is percent used.",
+  "useDefault": "Default",
   "fields": {
-    "diskWarn": "Datenträger-Warnung (frei %)",
-    "diskCrit": "Datenträger kritisch (frei %)",
-    "inodeWarn": "Inodes-Warnung (frei %)",
-    "inodeCrit": "Inodes kritisch (frei %)",
-    "memWarn": "Arbeitsspeicher-Warnung (verfügbar %)",
-    "memCrit": "Arbeitsspeicher kritisch (verfügbar %)",
-    "swapWarn": "Swap-Warnung (belegt %)",
-    "swapCrit": "Swap kritisch (belegt %)"
+    "diskWarn": "Disk warn (free %)",
+    "diskCrit": "Disk critical (free %)",
+    "inodeWarn": "Inodes warn (free %)",
+    "inodeCrit": "Inodes critical (free %)",
+    "memWarn": "Memory warn (available %)",
+    "memCrit": "Memory critical (available %)",
+    "swapWarn": "Swap warn (used %)",
+    "swapCrit": "Swap critical (used %)"
   },
-  "autoClean": "Automatische Bereinigung",
-  "autoCleanHint": "Wenn dieser Node wenig Speicherplatz hat, werden Dangling Images, ungenutzter Build-Cache und gestoppte Container automatisch entfernt. Standardmäßig aus.",
-  "save": "Speichern",
-  "saving": "Wird gespeichert...",
-  "saved": "Kapazitätseinstellungen gespeichert",
-  "history": "Bereinigungsverlauf",
-  "noRuns": "Noch keine Bereinigungen.",
+  "autoClean": "Auto-clean",
+  "autoCleanHint": "When this node is low on space, remove dangling images, idle build cache and stopped containers automatically. Off by default.",
+  "save": "Save",
+  "saving": "Saving...",
+  "saved": "Capacity settings saved",
+  "history": "Cleanup history",
+  "noRuns": "No cleanups yet.",
   "triggers": {
-    "manual": "manuell",
-    "auto": "automatisch"
+    "manual": "manual",
+    "auto": "auto"
   },
   "problems": {
-    "runFailed": "Fehlgeschlagen: {{error}}",
-    "partial": "{{size}} freigegeben, aber die Bereinigung wurde nicht abgeschlossen: {{error}}",
-    "certsLoadFailed": "Node-Zertifikate konnten nicht geladen werden",
-    "certsWhy_one": "{{count}} fehlgeschlagener Versuch, Grund ansehen",
-    "certsWhy_other": "{{count}} fehlgeschlagene Versuche, Grund ansehen"
+    "runFailed": "Failed: {{error}}",
+    "partial": "Freed {{size}}, but the cleanup did not finish: {{error}}",
+    "certsLoadFailed": "Could not load node certificates",
+    "certsWhy_one": "{{count}} failed attempt, see why",
+    "certsWhy_other": "{{count}} failed attempts, see why"
   },
   "scaleIn": {
-    "title": "Ungenutzte Nodes (Scale-in-Vorschau)",
-    "description": "Cloud-Nodes, die ein Scale-in entfernen würde. Von hier aus wird nichts gelöscht.",
-    "none": "Kein Node war {{minutes}} Minuten lang ungenutzt.",
-    "row": "Pool {{pool}}, {{minutes}} Min. ungenutzt",
-    "price": "{{price}} pro Monat",
-    "priceUnknown": "Preis unbekannt",
-    "saving": "Monatliche Ersparnis: {{amount}}",
-    "unpriced": "({{number}} ohne Preis)",
-    "on": "Scale-in ist aktiv: Funde werden im Audit-Log erfasst.",
-    "off": "Scale-in ist aus: Dies zeigt, was jetzt gefunden würde.",
-    "settings": "Scale-in-Einstellungen",
-    "retry": "Erneut versuchen"
+    "title": "Idle nodes (scale-in preview)",
+    "description": "Cloud nodes a scale-in would remove. Nothing is destroyed from here.",
+    "none": "No node has been idle for {{minutes}} minutes.",
+    "row": "Pool {{pool}}, idle {{minutes}} min",
+    "price": "{{price}} per month",
+    "priceUnknown": "Price unknown",
+    "saving": "Monthly saving: {{amount}}",
+    "unpriced": "({{number}} without a price)",
+    "on": "Scale-in is on: findings are recorded in the audit log.",
+    "off": "Scale-in is off: this shows what it would find now.",
+    "settings": "Scale-in settings",
+    "retry": "Retry"
   },
-  "limitsState": "Festplatte warnt bei {{warn}} % frei, kritisch bei {{crit}} %.",
-  "autoCleanOn": "Automatische Bereinigung ist an.",
-  "autoCleanOff": "Automatische Bereinigung ist aus.",
-  "editLimits": "Grenzwerte bearbeiten",
-  "hideLimits": "Grenzwerte ausblenden",
-  "showHistory": "Verlauf anzeigen",
-  "hideHistory": "Verlauf ausblenden"
+  "limitsState": "Disk warns at {{warn}}% free, critical at {{crit}}%.",
+  "autoCleanOn": "Auto-clean is on.",
+  "autoCleanOff": "Auto-clean is off.",
+  "editLimits": "Edit limits",
+  "hideLimits": "Hide limits",
+  "showHistory": "Show history",
+  "hideHistory": "Hide history"
 }
