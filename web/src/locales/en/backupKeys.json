@@ -31,8 +31,6 @@
     "checking": "Checking for failed backups on \"{{name}}\"...",
     "testFailed": "The target still fails its test, so nothing was started: {{detail}}",
     "checkFailed": "Could not check for failed backups: {{detail}}",
-    "failed_one": "The last backup of {{count}} item failed on this target.",
-    "failed_other": "The last backup of {{count}} items failed on this target.",
     "run": "Back them up now",
     "retry": "Try the failed ones again",
     "progress": "{{done}} of {{total}} done.",
@@ -61,6 +59,8 @@
     "leaveTitle": "Leave and stop backing up?",
     "leaveBody": "No more backups will be started. One already running keeps going.",
     "stay": "Stay",
-    "leave": "Leave"
+    "leave": "Leave",
+    "failed_one": "The last backup of {{count}} item failed on this target.",
+    "failed_other": "The last backup of {{count}} items failed on this target."
   }
 }
