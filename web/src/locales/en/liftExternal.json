@@ -7,11 +7,11 @@
   "unknown": "Backup state unknown",
   "never": "Never backed up",
   "today": "Backed up today",
-  "daysAgo_one": "Backed up {{count}} day ago",
-  "daysAgo_other": "Backed up {{count}} days ago",
   "newer": "Newer image available",
   "composeHint": "Run this in the folder of the compose file.",
   "pullHint": "Pull it, then recreate the container the way you started it.",
   "start": "Start",
-  "startApp": "Start {{name}}"
+  "startApp": "Start {{name}}",
+  "daysAgo_one": "Backed up {{count}} day ago",
+  "daysAgo_other": "Backed up {{count}} days ago"
 }
