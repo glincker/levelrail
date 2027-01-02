@@ -1,11 +1,11 @@
 {
-  "title": "Применить эти настройки к другим серверам",
-  "subtitle": "Метки, пороги, лимиты ёмкости и копия перед обновлением. До применения ничего не меняется.",
-  "choose": "Выбрать серверы",
-  "preview": "Предпросмотр",
-  "apply": "Применить",
-  "close": "Закрыть",
-  "applied": "применено",
-  "same": "Уже совпадает.",
-  "skipped": "пропущено"
+  "title": "Apply these settings to other servers",
+  "subtitle": "Labels, thresholds, capacity limits and backup before patching. Nothing changes until you apply.",
+  "choose": "Choose servers",
+  "preview": "Preview",
+  "apply": "Apply",
+  "close": "Close",
+  "applied": "applied",
+  "same": "Already the same.",
+  "skipped": "skipped"
 }
