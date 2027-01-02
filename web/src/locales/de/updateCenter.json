@@ -1,112 +1,112 @@
 {
-  "title": "Update-Zentrale",
-  "subtitle": "Sichere Updates hier anwenden. Größere Änderungen öffnen zuerst eine Vorschau.",
-  "source": "Quellseite öffnen",
-  "counts": "{{pending}} ausstehend, {{unknown}} unbekannt, {{checked}} geprüft",
-  "checkedAt": "Älteste Daten: {{when}}",
+  "title": "Update center",
+  "subtitle": "Apply safe updates here. Larger changes open a preview first.",
+  "source": "Open source page",
+  "counts": "{{pending}} pending, {{unknown}} unknown, {{checked}} checked",
+  "checkedAt": "Oldest data: {{when}}",
   "total": {
-    "pending_one": "{{count}} ausstehendes Update",
-    "pending_other": "{{count}} ausstehende Updates",
-    "unknown_one": "{{count}} konnte nicht geprüft werden",
-    "unknown_other": "{{count}} konnten nicht geprüft werden"
+    "pending_one": "{{count}} pending update",
+    "pending_other": "{{count}} pending updates",
+    "unknown_one": "{{count}} could not be checked",
+    "unknown_other": "{{count}} could not be checked"
   },
   "class": {
-    "platform": "Control Plane",
-    "agents": "Node-Agenten",
-    "os": "OS-Pakete",
-    "databases": "Datenbanken",
-    "images": "App-Images",
-    "templates": "Vorlagen"
+    "platform": "Control plane",
+    "agents": "Node agents",
+    "os": "OS packages",
+    "databases": "Databases",
+    "images": "App images",
+    "templates": "Templates"
   },
   "status": {
-    "pending": "Ausstehend",
-    "up_to_date": "Aktuell",
-    "unknown": "Unbekannt",
-    "none": "Nichts zu prüfen",
-    "no_access": "Kein Zugriff"
+    "pending": "Pending",
+    "up_to_date": "Up to date",
+    "unknown": "Unknown",
+    "none": "Nothing to check",
+    "no_access": "No access"
   },
   "risk": {
-    "high": "Hohes Risiko",
-    "medium": "Mittleres Risiko",
-    "unknown": "Unbekanntes Risiko",
-    "low": "Geringes Risiko"
+    "high": "High risk",
+    "medium": "Medium risk",
+    "unknown": "Unknown risk",
+    "low": "Low risk"
   },
   "undo": {
-    "restore_point": "Rückgängig: Wiederherstellungspunkt",
-    "backup": "Rückgängig: Backup",
-    "redeploy_previous": "Rückgängig: vorherige Version bereitstellen",
-    "none": "Nicht rückgängig zu machen",
-    "unknown": "Rückgängig unbekannt"
+    "restore_point": "Undo: restore point",
+    "backup": "Undo: backup",
+    "redeploy_previous": "Undo: redeploy previous",
+    "none": "No way to undo",
+    "unknown": "Undo unknown"
   },
   "filter": {
-    "class": "Klasse",
-    "allClasses_one": "Alle Klassen ({{count}})",
-    "allClasses_other": "Alle Klassen ({{count}})",
-    "risk": "Risiko",
-    "allRisks": "Alle Risiken"
+    "class": "Class",
+    "risk": "Risk",
+    "allRisks": "All risks",
+    "allClasses_one": "All classes ({{count}})",
+    "allClasses_other": "All classes ({{count}})"
   },
   "empty": {
-    "title": "Keine passenden ausstehenden Einträge",
-    "description": "Zu diesen Filtern steht nichts aus.",
-    "unchecked": "Einiges konnte nicht geprüft werden, daher heißt das nicht, dass alles aktuell ist.",
-    "clear": "Filter zurücksetzen"
+    "title": "No pending items match",
+    "description": "Nothing pending matches these filters.",
+    "unchecked": "Some things could not be checked, so this does not mean everything is up to date.",
+    "clear": "Clear filters"
   },
   "error": {
-    "title": "Updates konnten nicht geladen werden",
-    "retry": "Erneut versuchen"
+    "title": "Could not load updates",
+    "retry": "Retry"
   },
-  "checkNow": "Aktualisieren",
-  "checking": "Aktualisiere",
-  "learnMore": "Mehr erfahren",
+  "checkNow": "Refresh",
+  "checking": "Refreshing",
+  "learnMore": "Learn more",
   "upToDate": {
-    "title": "Alles aktuell",
-    "description": "Nichts wartet auf ein Update.",
-    "checked": "Alles aktuell. Zuletzt geprüft {{when}}."
+    "title": "All up to date",
+    "description": "Nothing is waiting to be updated.",
+    "checked": "All up to date. Last checked {{when}}."
   },
   "action": {
-    "apply": "Anwenden",
-    "applying": "Wird angewendet",
-    "preview": "Vorschau",
-    "confirmTitle": "{{name}} aktualisieren?",
-    "confirmBody": "Die App wird mit dem neueren Image neu bereitgestellt. Volume-Daten werden bei einem Rollback nicht wiederhergestellt.",
-    "planFailed": "Upgrade-Vorschau konnte nicht geladen werden: {{message}}"
+    "apply": "Apply",
+    "applying": "Applying",
+    "preview": "Preview",
+    "confirmTitle": "Update {{name}}?",
+    "confirmBody": "This redeploys the app with the newer image. Volume data is not restored if you roll back.",
+    "planFailed": "Could not load the upgrade preview: {{message}}"
   },
   "backup": {
-    "yes": "Sicherung vorhanden",
-    "no": "Keine Sicherung",
-    "no_data": "Keine Daten zu sichern",
-    "unknown": "Sicherung unbekannt"
+    "yes": "Backup exists",
+    "no": "No backup",
+    "no_data": "No data to back up",
+    "unknown": "Backup unknown"
   },
   "to": {
-    "newerImage": "neueres Image",
-    "inPreview": "in der Vorschau wählen"
+    "newerImage": "newer image",
+    "inPreview": "pick in preview"
   },
   "bulk": {
-    "button": "Alle mit geringem Risiko anwenden ({{total}})",
-    "title": "Updates mit geringem Risiko anwenden",
-    "subtitle": "Die Updates laufen nacheinander. Datenbanken starten neu und Apps werden neu bereitgestellt.",
-    "restartsDatabase": "Startet die Datenbank neu",
-    "redeploysApp": "Stellt die App neu bereit",
-    "skipped": "Nicht enthalten",
-    "checking": "Plan wird geprüft",
-    "confirm": "Anwenden ({{total}})",
-    "stop": "Nach diesem stoppen",
-    "close": "Schließen",
-    "changed": "Seit der Anzeige dieses Plans hat es sich geändert.",
+    "button": "Apply all low risk ({{total}})",
+    "title": "Apply low risk updates",
+    "subtitle": "Updates run one at a time. Databases restart and apps redeploy.",
+    "restartsDatabase": "Restarts the database",
+    "redeploysApp": "Redeploys the app",
+    "skipped": "Not included",
+    "checking": "Checking the plan",
+    "confirm": "Apply ({{total}})",
+    "stop": "Stop after this one",
+    "close": "Close",
+    "changed": "It changed since this plan was shown.",
     "status": {
-      "waiting": "Wartet",
-      "running": "Wird aktualisiert",
-      "done": "Aktualisiert",
-      "failed": "Fehlgeschlagen",
-      "skipped": "Nicht angewendet",
-      "pending": "Läuft noch",
-      "unknown": "Gestartet, Ergebnis unbekannt",
-      "notAttempted": "Nicht versucht"
+      "waiting": "Waiting",
+      "running": "Updating",
+      "done": "Updated",
+      "failed": "Failed",
+      "skipped": "Not applied",
+      "pending": "Still running",
+      "unknown": "Started, result unknown",
+      "notAttempted": "Not attempted"
     }
   },
   "agent": {
-    "title": "Agent auf {{name}} aktualisieren?",
-    "body": "{{current}} -> {{target}}. Wartungsfenster und Sperre werden übergangen. Der Agent startet neu und stellt bei einem Fehler die alte Version wieder her.",
-    "queued": "Vorgemerkt. Der Server aktualisiert sich bei der nächsten Prüfung."
+    "title": "Update the agent on {{name}}?",
+    "body": "{{current}} -> {{target}}. This skips the maintenance window and any hold. The agent restarts, and rolls back if the update fails.",
+    "queued": "Queued. The node updates on its next check."
   }
 }
