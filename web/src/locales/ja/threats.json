@@ -1,15 +1,15 @@
 {
-  "title": "不審なプロセス",
-  "process": "{{name}} (PID {{pid}})、CPU {{cpu}}%",
-  "isolate": "ネットワークを遮断",
-  "stop": "コンテナを停止",
-  "confirm": "{{name}} に適用しますか?管理対象アプリはアプリも停止しないと再起動されます。",
-  "failed": "操作に失敗しました",
+  "title": "Suspicious processes",
+  "process": "{{name}} (PID {{pid}}), {{cpu}}% CPU",
+  "isolate": "Cut network",
+  "stop": "Stop container",
+  "confirm": "Apply this to {{name}}? A managed app is started again unless you also stop the app.",
+  "failed": "The action failed",
   "reason": {
-    "miner_name": "既知のマイナー名",
-    "stratum_url": "マイニングプールのアドレス",
-    "pool_port": "プールのポートに接続中",
-    "runs_from_tmp": "一時ディレクトリから実行",
-    "sustained_cpu": "高い CPU 使用が継続"
+    "miner_name": "known miner name",
+    "stratum_url": "mining pool address",
+    "pool_port": "connected to a pool port",
+    "runs_from_tmp": "runs from a temp directory",
+    "sustained_cpu": "sustained high CPU"
   }
 }
