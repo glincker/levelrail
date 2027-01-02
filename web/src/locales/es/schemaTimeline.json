@@ -1,22 +1,22 @@
 {
-  "title": "Cambios de esquema",
-  "failed": "No se pudieron cargar los cambios de esquema",
-  "none": "No hay cambios registrados. Última lectura {{when}}.",
-  "notRead": "El esquema aún no se ha leído.",
-  "deploy": "tras el despliegue de {{app}}",
+  "title": "Schema changes",
+  "failed": "Could not load schema changes",
+  "none": "No changes recorded. Last read {{when}}.",
+  "notRead": "The schema has not been read yet.",
+  "deploy": "after deploy of {{app}}",
   "kind": {
-    "added": "Añadido",
-    "removed": "Eliminado",
-    "changed": "Modificado"
+    "added": "Added",
+    "removed": "Removed",
+    "changed": "Changed"
   },
   "object": {
-    "schema": "esquema",
-    "table": "tabla",
-    "column": "columna",
-    "index": "índice",
-    "constraint": "restricción",
-    "view": "vista",
-    "sequence": "secuencia",
+    "schema": "schema",
+    "table": "table",
+    "column": "column",
+    "index": "index",
+    "constraint": "constraint",
+    "view": "view",
+    "sequence": "sequence",
     "enum": "enum"
   }
 }
