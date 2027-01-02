@@ -1,0 +1,33 @@
+{
+  "title": "What you lose if this server dies",
+  "description": "A read only estimate from current capacity and restore tests. Moving a workload does not move its data: data comes back only from a backup.",
+  "loadFailed": "Could not load this report.",
+  "retry": "Retry",
+  "controlPlane": "Levelrail itself runs on this server. Nothing moves until the control plane is restored.",
+  "noWorkloads": "No apps or databases run here.",
+  "noData": "No app volumes, host paths or databases are stored here.",
+  "fitTitle": "Where workloads would fit",
+  "fits": "Fits on {{node}}",
+  "noRoom": "Does not fit: {{reason}}",
+  "dataTitle": "Data stored here",
+  "hostPath": "Host path of {{app}}",
+  "database": "Database",
+  "newestBackup": "Newest backup {{when}}",
+  "provenAt": "Restore last proven {{when}}",
+  "status": {
+    "proven": "Restore proven",
+    "stale": "Restore proof is out of date",
+    "failing": "Last restore test failed",
+    "never": "Never test restored",
+    "local_only": "Only a local copy, may be lost too",
+    "no_backup": "No backup",
+    "unknown": "Unknown"
+  },
+  "summary": {
+    "proven": "Proven: {{n}}",
+    "unproven": "Not proven: {{n}}",
+    "noBackup": "No backup: {{n}}",
+    "unknown": "Unknown: {{n}}"
+  },
+  "oldestProven": "Oldest proven data: newest backup {{when}}"
+}
