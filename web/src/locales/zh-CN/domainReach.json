@@ -1,85 +1,85 @@
 {
   "problems": {
-    "notResolving_other": "{{count}} 个域名无法解析",
-    "show": "查看",
-    "zones_other": "{{count}} 个区域尚未委派",
-    "openDns": "打开 DNS",
-    "zonesUnknown": "未检查区域委派。"
+    "show": "Show them",
+    "openDns": "Open DNS",
+    "zonesUnknown": "Zone delegation was not checked.",
+    "notResolving_other": "{{count}} domains are not resolving",
+    "zones_other": "{{count}} zones are not delegated"
   },
-  "column": "访问方式",
-  "title": "访问者如何到达",
-  "open": "{{domain}}:{{mode}}。查看原因并修改",
-  "auto": "自动",
-  "override": "访问模式",
-  "close": "关闭",
-  "save": "保存",
-  "saved": "访问模式已保存",
-  "leaveTunnel": "将联系公共证书颁发机构。",
-  "tunnelSettings": "隧道设置",
+  "column": "Reach",
+  "title": "How visitors reach this",
+  "open": "{{domain}}: {{mode}}. Show reason and change",
+  "auto": "Automatic",
+  "override": "Reach mode",
+  "close": "Close",
+  "save": "Save",
+  "saved": "Reach mode saved",
+  "leaveTunnel": "Contacts a public certificate authority.",
+  "tunnelSettings": "Tunnel settings",
   "mode": {
-    "direct": "直连",
-    "tunnel": "隧道",
-    "dns01": "DNS 证书",
-    "undetermined": "需要检查",
-    "not_applicable": "不适用",
+    "direct": "Direct",
+    "tunnel": "Tunnel",
+    "dns01": "DNS certificate",
+    "undetermined": "Check needed",
+    "not_applicable": "Not applicable",
     "tailnet": "Tailnet"
   },
   "source": {
-    "override": "手动设置"
+    "override": "Set by you"
   },
   "reason": {
-    "override": "由你选择。",
-    "custom_certificate": "正在使用上传的证书。",
-    "upstream_proxy": "代理处理 TLS。",
-    "connector_route": "经由你的隧道。",
-    "existing_certificate": "公共证书已签发。",
-    "no_evidence": "尚未检查。",
-    "tailnet_address": "检测到 tailnet 地址。",
-    "behind_nat_dns_provider": "位于 NAT 之后，使用已连接的 DNS 提供商进行 DNS 验证。",
-    "ports_unreachable_dns_provider": "公共端口不可达，改用 DNS 验证。",
-    "dns01_failed": "DNS 验证失败，已切回 HTTP 验证。选择「自动」可重试。"
+    "override": "You chose this.",
+    "custom_certificate": "Uploaded certificate in use.",
+    "upstream_proxy": "A proxy handles TLS.",
+    "connector_route": "Routed through your tunnel.",
+    "existing_certificate": "Public certificate issued.",
+    "no_evidence": "Not checked yet.",
+    "tailnet_address": "Tailnet address detected.",
+    "behind_nat_dns_provider": "Behind NAT. DNS validation uses your connected DNS provider.",
+    "ports_unreachable_dns_provider": "Public ports are unreachable. DNS validation is used instead.",
+    "dns01_failed": "DNS validation failed. Switched back to HTTP validation. Choose Automatic to retry."
   },
   "help": {
-    "auto": "自动判断。",
-    "direct": "80 和 443 端口直达本机。",
-    "tunnel": "证书由隧道提供。",
-    "dns01": "仅签发证书,不解决访问。",
-    "tailnet": "使用本服务器的 tailnet 地址，不会阻止其他访客。"
+    "auto": "Detected automatically.",
+    "direct": "Ports 80 and 443 reach this server.",
+    "tunnel": "Your tunnel serves the certificate.",
+    "dns01": "Certificate only, not reachability.",
+    "tailnet": "Uses this server's tailnet address. Does not block other visitors."
   },
   "check": {
-    "run": "检查端口",
-    "running": "检查中",
-    "notConfigured": "设置 doctor.reachability_dialback_url 后可测试。",
-    "failed": "检查失败:{{error}}",
-    "reachable": "端口 {{port}} 可访问",
-    "unreachable": "端口 {{port}} 已关闭",
-    "unknown": "端口 {{port}}:无响应",
-    "not_checked": "端口 {{port}} 未测试",
-    "recommendTunnel": "端口已关闭,请使用隧道。",
-    "useTunnel": "使用隧道"
+    "run": "Check ports",
+    "running": "Checking",
+    "notConfigured": "Set doctor.reachability_dialback_url to test.",
+    "failed": "The check failed: {{error}}",
+    "reachable": "Port {{port}} answers",
+    "unreachable": "Port {{port}} is closed",
+    "unknown": "Port {{port}}: no answer",
+    "not_checked": "Port {{port}} not tested",
+    "recommendTunnel": "Ports are closed. Use a tunnel.",
+    "useTunnel": "Use a tunnel"
   },
   "forward": {
-    "title": "路由器转发",
-    "copy": "复制 {{value}}"
+    "title": "Router forwarding",
+    "copy": "Copy {{value}}"
   },
   "tls": {
-    "badge": "隧道",
-    "hint": "公共证书由隧道提供。"
+    "badge": "Tunnel",
+    "hint": "The tunnel serves the public certificate."
   },
   "problem": {
-    "notResolving": "该域名尚不存在",
-    "elsewhere": "指向了其他地址",
-    "notInZones": "不在你的 DNS 区域内",
-    "youHave": "已连接的是 {{zone}}。",
-    "publishHint": "通过隧道发布,无需 A 记录。",
-    "addRecord": "添加这条 DNS 记录。",
-    "use": "使用 {{domain}}",
-    "publish": "发布",
-    "checkNow": "立即检查",
-    "notConnected": "{{provider}} 账户未连接",
-    "otherAccount": "{{zone}} 的 DNS 位于 {{provider}}，但该账户未在此连接。",
-    "otherHost": "{{zone}} 的 DNS 位于 {{provider}}。请在那里添加记录。",
-    "fixHint": "已连接的账户管理此区域。"
+    "notResolving": "Name does not exist yet",
+    "elsewhere": "Points somewhere else",
+    "notInZones": "Not in your DNS zones",
+    "youHave": "You have {{zone}} connected.",
+    "publishHint": "Publish it through your tunnel, no A record needed.",
+    "addRecord": "Add this DNS record.",
+    "use": "Use {{domain}}",
+    "publish": "Publish",
+    "checkNow": "Check now",
+    "notConnected": "{{provider}} account not connected",
+    "otherAccount": "DNS for {{zone}} is at {{provider}}, in an account not connected here.",
+    "otherHost": "DNS for {{zone}} is at {{provider}}. Add the record there.",
+    "fixHint": "Your connected account holds this zone."
   },
-  "tailscaleSettings": "Tailscale 设置"
+  "tailscaleSettings": "Tailscale settings"
 }
