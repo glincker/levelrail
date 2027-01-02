@@ -1,152 +1,152 @@
 {
-  "title": "So wird dieser Server erreicht",
-  "choose": "Diesen Weg nutzen",
-  "readOnly": "Nur ein Administrator kann das ändern.",
-  "records": "Anzulegende DNS-Einträge",
+  "title": "How this server is reached",
+  "choose": "Use this way",
+  "readOnly": "Only an administrator can change this.",
+  "records": "DNS records to create",
   "mode": {
     "ip": {
-      "name": "Server-IP",
-      "none": "Keine öffentliche Adresse erkannt",
-      "help": "Den Server über seine öffentliche Adresse erreichen. Gut zum Ausprobieren, nicht für Browser oder Anmeldung.",
-      "check": "Adresse prüfen"
+      "name": "Server IP",
+      "none": "No public address detected",
+      "help": "Reach the server by its public address. Good for a first try, not for browsers or sign-in.",
+      "check": "Check address"
     },
     "domain": {
-      "name": "Eigene Domain mit DNS",
-      "none": "Keine Domain gewählt",
-      "help": "DNS-Einträge auf diesen Server zeigen lassen, er stellt dann Zertifikate aus."
+      "name": "Your domain with DNS",
+      "none": "No domain chosen",
+      "help": "Point DNS records at this server and let it issue certificates."
     },
     "tunnel": {
-      "name": "Cloudflare-Tunnel",
-      "none": "Nicht eingerichtet",
-      "help": "Keine offenen Ports nötig: Cloudflare leitet den Verkehr über einen Connector auf diesem Server."
+      "name": "Cloudflare tunnel",
+      "none": "Not configured",
+      "help": "No open ports needed: Cloudflare forwards traffic through a connector on this server."
     }
   },
   "state": {
-    "ready": "Bereit",
-    "incomplete": "Einrichtung nötig",
-    "not_set_up": "Nicht eingerichtet"
+    "ready": "Ready",
+    "incomplete": "Needs setup",
+    "not_set_up": "Not set up"
   },
   "inUse": {
-    "chosen": "Aktiv",
-    "detected": "Aktiv (erkannt)"
+    "chosen": "In use",
+    "detected": "In use (detected)"
   },
   "checkState": {
-    "ok": "Erfüllt",
-    "missing": "Offen",
-    "warn": "Warnung"
+    "ok": "Passed",
+    "missing": "Not done",
+    "warn": "Warning"
   },
   "check": {
     "public_ip": {
-      "label": "Öffentliche Adresse",
-      "missing": "Keine öffentliche IP-Adresse erkannt. Oben eintragen."
+      "label": "Public address",
+      "missing": "No public IP address was detected. Set it above."
     },
     "encryption": {
-      "label": "Verschlüsselte Anmeldung",
-      "warn": "Eine IP-Adresse bekommt kein öffentliches Zertifikat, Browser vertrauen dem Dashboard daher nicht.",
-      "domain": "Domain nutzen",
-      "tunnel": "Tunnel nutzen"
+      "label": "Encrypted sign-in",
+      "warn": "An IP address cannot get a public certificate, so browsers do not trust the dashboard.",
+      "domain": "Use a domain",
+      "tunnel": "Use a tunnel"
     },
     "domain": {
       "label": "Domain",
-      "missing": "Keine Domain gewählt. Gib die Domain ein, unter der der Server antworten soll.",
-      "save": "Domain speichern",
+      "missing": "No domain is chosen. Enter the one this server should answer on.",
+      "save": "Save domain",
       "placeholder": "apps.example.com"
     },
     "dns": {
-      "label": "DNS-Einträge",
-      "ok": "{{domain}} zeigt auf diesen Server",
-      "missing": "{{domain}} zeigt noch nicht auf diesen Server. Lege die Einträge unten an.",
-      "recheck": "Erneut prüfen"
+      "label": "DNS records",
+      "ok": "{{domain}} points at this server",
+      "missing": "{{domain}} does not point at this server yet. Create the records below.",
+      "recheck": "Check again"
     },
     "primary_domain": {
-      "label": "Primäre Domain",
-      "missing": "Nicht auf {{domain}} gesetzt",
-      "fix": "Als primär setzen"
+      "label": "Primary domain",
+      "missing": "Not set to {{domain}}",
+      "fix": "Set as primary"
     },
     "dashboard_url": {
-      "label": "Dashboard-URL",
-      "fix": "Diese Adresse nutzen",
-      "open": "{{host}} öffnen, um sie zu setzen"
+      "label": "Dashboard URL",
+      "fix": "Use this address",
+      "open": "Open {{host}} to set it"
     },
     "tunnel_enabled": {
-      "label": "Cloudflare-Tunnel",
-      "ok": "Eingerichtet",
-      "missing": "Nicht eingerichtet. Connector-Token hinzufügen.",
-      "fix": "Tunnel einrichten"
+      "label": "Cloudflare tunnel",
+      "ok": "Configured",
+      "missing": "Not configured. Add the connector token.",
+      "fix": "Set up tunnel"
     },
     "connector": {
       "label": "Connector",
-      "ok": "Läuft",
-      "missing": "Der Connector ist nicht bereit.",
-      "fix": "Connector-Log lesen"
+      "ok": "Running",
+      "missing": "The connector is not ready.",
+      "fix": "Read connector log"
     },
     "public_hostname": {
-      "label": "Öffentlicher Hostname",
-      "warn": "Noch kein öffentlicher Hostname gesehen. Lege in Cloudflare einen an, der auf host.docker.internal zeigt.",
-      "hidden": "Nur für Administratoren sichtbar.",
-      "fix": "Tunnel-Einstellungen"
+      "label": "Public hostname",
+      "warn": "No public hostname seen yet. In Cloudflare, add one that points at host.docker.internal.",
+      "hidden": "Visible to administrators only.",
+      "fix": "Tunnel settings"
     }
   },
   "field": {
-    "dashboard_url": "Dashboard-URL",
-    "primary_domain": "Primäre Domain",
-    "apps_base_domain": "Domain für neue Apps"
+    "dashboard_url": "Dashboard URL",
+    "primary_domain": "Primary domain",
+    "apps_base_domain": "Domain for new apps"
   },
   "suggestion": {
-    "title": "Bessere Domain-Einstellungen erkannt",
-    "noted": "Zu deinen Domain-Einstellungen",
-    "apply": "Anwenden",
-    "dismiss": "Verwerfen",
-    "unset": "nicht gesetzt",
-    "to": "ändert sich zu"
+    "title": "Better domain settings detected",
+    "noted": "About your domain settings",
+    "apply": "Apply",
+    "dismiss": "Dismiss",
+    "unset": "not set",
+    "to": "changes to"
   },
   "why": {
-    "signedInTunnel": "Du bist unter diesem Host über den Cloudflare-Tunnel am Dashboard angemeldet.",
-    "signedIn": "Du bist unter diesem Host am Dashboard angemeldet.",
-    "tunnelRoute": "Der Cloudflare-Tunnel leitet diesen Hostnamen an diesen Server, und keine App nutzt ihn.",
-    "appsShare_one": "{{count}} Apps nutzen bereits Hostnamen unter dieser Domain, neue Apps bekämen auch einen.",
-    "appsShare_other": "{{count}} Apps nutzen bereits Hostnamen unter dieser Domain, neue Apps bekämen auch einen."
+    "signedInTunnel": "You are signed in to the dashboard at this host through the Cloudflare tunnel.",
+    "signedIn": "You are signed in to the dashboard at this host.",
+    "tunnelRoute": "The Cloudflare tunnel routes this hostname to this server and no app uses it.",
+    "appsShare_one": "{{count}} apps already use hostnames under this domain, so new apps would get one too.",
+    "appsShare_other": "{{count}} apps already use hostnames under this domain, so new apps would get one too."
   },
   "note": {
-    "signInFirst": "Öffne das Dashboard per https unter dem erkannten Host, um die Dashboard-URL zu setzen, damit die Anmeldung dort zuerst belegt ist.",
-    "passkeys": "Passkeys für die alte Dashboard-Adresse funktionieren unter der neuen nicht."
+    "signInFirst": "Open the dashboard over https at the detected host to set the dashboard URL, so sign-in there is proven first.",
+    "passkeys": "Passkeys registered on the old dashboard address will not work on the new one."
   },
   "apply": {
-    "title": "Domain-Einstellungen anwenden?",
-    "description": "Bestehende Apps behalten ihre Hostnamen.",
-    "confirm": "Anwenden",
-    "pending": "Wird angewendet...",
-    "changed": "Der Vorschlag hat sich geändert. Prüfe die neuen Werte und wende erneut an."
+    "title": "Apply domain settings?",
+    "description": "Existing apps keep their hostnames.",
+    "confirm": "Apply",
+    "pending": "Applying...",
+    "changed": "The suggestion changed. Review the new values, then apply again."
   },
   "cloudflareSource": {
-    "filterLabel": "Quelle",
-    "all": "Alle",
+    "filterLabel": "Source",
+    "all": "All",
     "levelrail": "Levelrail",
     "cloudflare": "Cloudflare",
     "badge": "Cloudflare",
-    "badgeTip": "Über deinen Cloudflare-Token verwaltet",
-    "hubLink": "In Cloudflare-Hub verwaltet",
-    "loading": "Cloudflare-Daten werden geladen",
-    "stale": "Gespeicherte Cloudflare-Daten",
-    "attachApp": "An App anhängen",
-    "openHub": "Im Cloudflare-Hub öffnen",
-    "nudge": "Verbinde Cloudflare, um Zonen und Einträge hier zu verwalten.",
-    "connect": "Cloudflare verbinden",
-    "dismiss": "Schließen",
+    "badgeTip": "Managed through your Cloudflare token",
+    "hubLink": "Managed in Cloudflare hub",
+    "loading": "Loading Cloudflare data",
+    "stale": "Showing saved Cloudflare data",
+    "attachApp": "Attach to app",
+    "openHub": "Open in Cloudflare hub",
+    "nudge": "Connect Cloudflare to manage zones and records here.",
+    "connect": "Connect Cloudflare",
+    "dismiss": "Dismiss",
     "reach": {
-      "zones_one": "{{count}} Cloudflare-Zone verfügbar",
-      "zones_other": "{{count}} Cloudflare-Zonen verfügbar",
-      "openDns": "DNS im Hub öffnen",
-      "openTunnels": "Tunnel im Hub öffnen",
-      "tunnelOk": "Tunnel gesund",
-      "tunnelAttention": "Tunnel braucht Aufmerksamkeit"
+      "openDns": "Open DNS in the hub",
+      "openTunnels": "Open tunnels in the hub",
+      "tunnelOk": "Tunnel healthy",
+      "tunnelAttention": "Tunnel needs attention",
+      "zones_one": "{{count}} Cloudflare zone available",
+      "zones_other": "{{count}} Cloudflare zones available"
     }
   },
   "strip": {
-    "label": "Wege zu diesem Server",
-    "connectTunnel": "Tunnel verbinden",
-    "addDomain": "Domain hinzufügen",
-    "pathLabel": "Weg des Datenverkehrs",
+    "label": "Routes into this server",
+    "connectTunnel": "Connect tunnel",
+    "addDomain": "Add domain",
+    "pathLabel": "Traffic path",
     "path": {
       "internet": "Internet",
       "edge": "Edge",
@@ -154,5 +154,5 @@
       "app": "App"
     }
   },
-  "localNamesHint": "Lokale Namen wie levelrail.corp oder app.lan gehen auch: Sie erhalten Ihr eigenes Zertifikat oder die interne CA, nie ein öffentliches."
+  "localNamesHint": "Local names such as levelrail.corp or app.lan work too: they get your own certificate or the internal CA, never a public one."
 }
