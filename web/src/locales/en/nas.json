@@ -108,8 +108,8 @@
       "summary": "Latest {{latest}}% used, range {{min}} to {{max}}%"
     },
     "alwaysReachable": "Reachable in every reading.",
+    "more": "and {{count}} earlier",
     "unreachable_one": "Unreachable {{count}} time",
-    "unreachable_other": "Unreachable {{count}} times",
-    "more": "and {{count}} earlier"
+    "unreachable_other": "Unreachable {{count}} times"
   }
 }
