@@ -1,96 +1,96 @@
 {
-  "title": "Règles de routage",
-  "description": "Redirections, réécritures et en-têtes avec lesquels ce site a été publié. Ils proviennent des fichiers _redirects et _headers du répertoire publié et de app.yaml, et ne changent qu'à un deploy.",
-  "loadFailed": "Impossible de charger les règles de routage.",
-  "retry": "Réessayer",
+  "title": "Routing rules",
+  "description": "Redirects, rewrites and headers this site was published with. They come from the _redirects and _headers files in the published directory and from app.yaml, and they change only when you deploy.",
+  "loadFailed": "Could not load the routing rules.",
+  "retry": "Try again",
   "notStatic": {
-    "title": "Cette app n'est pas un site statique",
-    "description": "Les règles de routage s'appliquent aux apps construites avec build.type: static. Les apps en container utilisent les contrôles de trafic de la page Domaines."
+    "title": "This app is not a static site",
+    "description": "Routing rules apply to apps built with build.type: static. Container apps use the traffic controls on the Domains page."
   },
   "notPublished": {
-    "title": "Publié avant l'existence des règles de routage",
-    "description": "Redeployez ce site pour activer _redirects, _headers et les options SPA, URL propres et 404. Rien n'est perdu : le site continue de servir ses fichiers comme avant."
+    "title": "Published before routing rules existed",
+    "description": "Deploy this site again to enable _redirects, _headers and the SPA, clean URL and 404 options. Nothing is lost: the site keeps serving its files as before."
   },
   "options": {
-    "title": "Options de service",
-    "spa": "Repli d'application monopage",
-    "cleanUrls": "URL propres",
-    "trailingSlash": "Barre oblique finale",
-    "notFound": "Page 404",
-    "on": "Activé",
-    "off": "Désactivé",
-    "slashOff": "Laisser tel que demandé",
-    "slashAdd": "Toujours ajouter",
-    "slashRemove": "Toujours retirer",
-    "defaultNotFound": "404.html si présent"
+    "title": "Serving options",
+    "spa": "Single page app fallback",
+    "cleanUrls": "Clean URLs",
+    "trailingSlash": "Trailing slash",
+    "notFound": "404 page",
+    "on": "On",
+    "off": "Off",
+    "slashOff": "Leave as requested",
+    "slashAdd": "Always add",
+    "slashRemove": "Always remove",
+    "defaultNotFound": "404.html when present"
   },
   "precedence": {
-    "title": "Ordre d'évaluation",
-    "body": "Les règles s'exécutent en premier, dans l'ordre, et la première correspondance l'emporte. Une règle est ignorée quand un fichier existe au chemin demandé, sauf si elle est forcée avec !. Ensuite les fichiers sont servis, puis le repli d'application monopage, puis la page 404."
+    "title": "Order of evaluation",
+    "body": "Rules run first, in order, and the first match wins. A rule is skipped when a file exists at the requested path unless it is forced with !. Then files are served, then the single page app fallback, then the 404 page."
   },
   "rules": {
-    "title": "Redirections et réécritures",
-    "label": "Règles de redirection et de réécriture",
-    "from": "De",
-    "to": "Vers",
-    "status": "Statut",
-    "source": "Définie dans",
-    "forced": "forcée",
-    "kindRewrite": "réécriture",
-    "kindRedirect": "redirection",
+    "title": "Redirects and rewrites",
+    "label": "Redirect and rewrite rules",
+    "from": "From",
+    "to": "To",
+    "status": "Status",
+    "source": "Defined in",
+    "forced": "forced",
+    "kindRewrite": "rewrite",
+    "kindRedirect": "redirect",
     "kindPage": "page",
     "empty": {
-      "title": "Aucune règle de redirection ou de réécriture",
-      "description": "Ajoutez un fichier _redirects au répertoire publié, ou une liste routes à app.yaml, puis deployez."
+      "title": "No redirect or rewrite rules",
+      "description": "Add a _redirects file to the published directory, or a routes list to app.yaml, and deploy."
     }
   },
   "headers": {
-    "title": "En-têtes de réponse",
-    "label": "Règles d'en-têtes",
-    "path": "Chemin",
-    "set": "Définit",
-    "remove": "Retire",
-    "source": "Définie dans",
+    "title": "Response headers",
+    "label": "Header rules",
+    "path": "Path",
+    "set": "Sets",
+    "remove": "Removes",
+    "source": "Defined in",
     "empty": {
-      "title": "Aucune règle d'en-têtes",
-      "description": "Ajoutez un fichier _headers au répertoire publié, ou une liste headers à app.yaml, puis deployez."
+      "title": "No header rules",
+      "description": "Add a _headers file to the published directory, or a headers list to app.yaml, and deploy."
     }
   },
   "problems": {
-    "title": "Problèmes trouvés à la publication de ce deploy",
-    "description": "Ces lignes ont été ignorées et ne sont pas appliquées. Corrigez-les dans votre dépôt et deployez à nouveau.",
-    "line": "ligne {{line}}",
-    "none": "Aucun problème trouvé."
+    "title": "Problems found when this deploy was published",
+    "description": "These lines were skipped and are not applied. Fix them in your repository and deploy again.",
+    "line": "line {{line}}",
+    "none": "No problems found."
   },
   "test": {
-    "title": "Tester une URL",
-    "description": "Passez une requête dans les règles et fichiers actifs et voyez lequel y répond.",
-    "pathLabel": "Chemin",
+    "title": "Test a URL",
+    "description": "Run a request through the live rules and files and see which one answers it.",
+    "pathLabel": "Path",
     "pathPlaceholder": "/old-page",
-    "queryLabel": "Chaîne de requête",
+    "queryLabel": "Query string",
     "queryPlaceholder": "id=42",
-    "run": "Tester",
-    "running": "Test en cours",
-    "result": "Résultat",
-    "redirectTo": "Redirige vers {{target}}",
-    "serves": "Sert {{file}}",
-    "plain": "Réponse simple sans page",
-    "matchedRule": "Règle : {{rule}}",
-    "noRule": "Aucune règle ne correspond, répondu par les fichiers et options",
-    "trace": "Étapes",
-    "headersApplied": "En-têtes ajoutés",
-    "invalidPath": "Saisissez un chemin commençant par /",
-    "failed": "Le test n'a pas pu s'exécuter."
+    "run": "Test",
+    "running": "Testing",
+    "result": "Result",
+    "redirectTo": "Redirects to {{target}}",
+    "serves": "Serves {{file}}",
+    "plain": "Plain response with no page",
+    "matchedRule": "Rule: {{rule}}",
+    "noRule": "No rule matched, answered by files and options",
+    "trace": "Steps",
+    "headersApplied": "Headers added",
+    "invalidPath": "Enter a path that starts with /",
+    "failed": "The test could not run."
   },
   "lint": {
-    "title": "Vérifier les règles avant de deployer",
-    "description": "Collez le contenu d'un fichier _redirects ou _headers pour voir comment il est analysé. Rien n'est deployé.",
+    "title": "Check rules before deploying",
+    "description": "Paste the contents of a _redirects or _headers file to see how it parses. Nothing is deployed.",
     "redirectsLabel": "_redirects",
     "headersLabel": "_headers",
-    "run": "Vérifier",
-    "running": "Vérification",
-    "ok": "{{rules}} règles et {{headers}} blocs d'en-têtes analysés sans problème.",
-    "withProblems": "{{rules}} règles et {{headers}} blocs d'en-têtes analysés, {{problems}} lignes ignorées.",
-    "failed": "La vérification n'a pas pu s'exécuter."
+    "run": "Check",
+    "running": "Checking",
+    "ok": "{{rules}} rules and {{headers}} header blocks parsed with no problems.",
+    "withProblems": "{{rules}} rules and {{headers}} header blocks parsed, {{problems}} lines skipped.",
+    "failed": "The check could not run."
   }
 }
