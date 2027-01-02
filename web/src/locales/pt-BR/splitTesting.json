@@ -1,90 +1,90 @@
 {
-  "title": "Teste A/B",
-  "description": "Envie uma parte dos visitantes deste app para um deploy de branch ou uma release retida. Cada visitante mantém a mesma variante por meio de um cookie, que só é definido enquanto um teste está em andamento.",
-  "nav": "Teste A/B",
-  "loading": "Carregando o teste A/B",
-  "loadError": "Não foi possível carregar o teste A/B: {{message}}",
-  "unsupportedTitle": "O teste A/B não está disponível para este app",
-  "unsupportedHelp": "Funciona para apps de container com um domínio. Sites estáticos ainda não são suportados.",
+  "title": "Split testing",
+  "description": "Send a share of this app's visitors to a branch deploy or a retained release. Each visitor keeps the same variant through a cookie, which is only set while a test runs.",
+  "nav": "Split testing",
+  "loading": "Loading split test",
+  "loadError": "Could not load the split test: {{message}}",
+  "unsupportedTitle": "Split testing is not available for this app",
+  "unsupportedHelp": "It works for container apps with a domain. Static sites are not supported yet.",
   "empty": {
-    "title": "Nenhum teste A/B em andamento",
-    "body": "Escolha um deploy de branch ou uma release retida, dê a ele uma parte dos visitantes e compare as contagens de requisições antes de promover a vencedora."
+    "title": "No split test is running",
+    "body": "Pick a branch deploy or a retained release, give it a share of visitors, and compare request counts before promoting the winner."
   },
   "start": {
-    "title": "Iniciar um teste A/B",
-    "kind": "Origem da variante",
-    "kindBranch": "Deploy de branch",
-    "kindRelease": "Release retida",
-    "branch": "Deploy de branch",
-    "branchPlaceholder": "Escolha um deploy de branch",
-    "noBranches": "Nenhum deploy de branch pronto. Ative os deploys de branch e envie uma branch primeiro.",
-    "release": "Nome do deploy da release",
+    "title": "Start a split test",
+    "kind": "Variant source",
+    "kindBranch": "Branch deploy",
+    "kindRelease": "Retained release",
+    "branch": "Branch deploy",
+    "branchPlaceholder": "Choose a branch deploy",
+    "noBranches": "No ready branch deploys. Enable branch deploys and push a branch first.",
+    "release": "Release deploy name",
     "releasePlaceholder": "web-3f2a9c",
-    "label": "Rótulo da variante",
-    "weight": "Parte dos visitantes (%)",
-    "cookieName": "Nome do cookie",
-    "cookieTtl": "Duração do cookie",
-    "cookieTtlHelp": "Como 720h. Deixe vazio para usar o padrão do servidor.",
-    "submit": "Iniciar teste",
-    "success": "Teste A/B iniciado",
-    "errorTitle": "Não foi possível iniciar o teste A/B"
+    "label": "Variant label",
+    "weight": "Share of visitors (%)",
+    "cookieName": "Cookie name",
+    "cookieTtl": "Cookie lifetime",
+    "cookieTtlHelp": "Such as 720h. Leave empty to use the server default.",
+    "submit": "Start test",
+    "success": "Split test started",
+    "errorTitle": "Could not start the split test"
   },
   "status": {
-    "running": "Em andamento",
-    "stopped": "Parado",
-    "live": "Ao vivo",
-    "ready": "Pronto",
-    "unavailable": "Indisponível"
+    "running": "Running",
+    "stopped": "Stopped",
+    "live": "Live",
+    "ready": "Ready",
+    "unavailable": "Unavailable"
   },
   "kind": {
-    "production": "Produção",
-    "branch": "Deploy de branch",
+    "production": "Production",
+    "branch": "Branch deploy",
     "release": "Release"
   },
   "table": {
-    "caption": "Variantes do teste A/B em andamento",
-    "variant": "Variante",
+    "caption": "Variants of the running split test",
+    "variant": "Variant",
     "status": "Status",
-    "weight": "Peso",
-    "requests": "Requisições",
-    "actions": "Ações",
-    "weightFor": "Parte dos visitantes de {{label}}",
-    "productionKeeps": "A produção mantém {{percent}}%",
-    "overshoot": "As variantes ocupam mais de 100%, reduza um peso.",
-    "saveWeights": "Salvar pesos",
-    "weightsSaved": "Pesos salvos",
-    "copyQa": "Copiar link de QA",
-    "qaCopied": "Link de QA copiado",
-    "qaHelp": "Abrir o link de QA força aquela variante no seu navegador e a mantém.",
-    "promote": "Promover",
-    "unavailableHelp": "Esta variante não está acessível, então os visitantes dela recebem a produção."
+    "weight": "Weight",
+    "requests": "Requests",
+    "actions": "Actions",
+    "weightFor": "Share of visitors for {{label}}",
+    "productionKeeps": "Production keeps {{percent}}%",
+    "overshoot": "The variants take more than 100%, lower a weight.",
+    "saveWeights": "Save weights",
+    "weightsSaved": "Weights saved",
+    "copyQa": "Copy QA link",
+    "qaCopied": "QA link copied",
+    "qaHelp": "Opening the QA link forces that variant for your browser and keeps it.",
+    "promote": "Promote",
+    "unavailableHelp": "This variant is not reachable, so its visitors are served production."
   },
   "stats": {
-    "title": "Requisições por hora",
-    "hour": "Hora",
-    "total": "{{count}} requisições desde o início do teste",
-    "none": "Nenhuma requisição contada ainda."
+    "title": "Requests per hour",
+    "hour": "Hour",
+    "total": "{{count}} requests since the test started",
+    "none": "No requests counted yet."
   },
   "cookie": {
-    "summary": "Cookie {{name}}, dura {{hours}} horas. Adicione ?{{param}}=<variant> a uma URL para forçar uma variante."
+    "summary": "Cookie {{name}}, lasts {{hours}} hours. Add ?{{param}}=<variant> to a URL to force a variant."
   },
   "stop": {
-    "button": "Parar teste",
-    "title": "Parar o teste A/B?",
-    "body": "Todos os visitantes voltam a receber a produção. As contagens de requisições são mantidas.",
-    "confirm": "Parar teste",
-    "success": "Teste A/B parado"
+    "button": "Stop test",
+    "title": "Stop the split test?",
+    "body": "Every visitor is served production again. Request counts are kept.",
+    "confirm": "Stop test",
+    "success": "Split test stopped"
   },
   "promote": {
-    "title": "Promover {{label}}?",
-    "body": "{{label}} se torna o deploy de produção pelo caminho normal de deploy, e depois o teste termina.",
-    "locked": "Isto é recusado enquanto a publicação estiver bloqueada para o app.",
-    "confirm": "Promover vencedora",
-    "success": "Vencedora promovida"
+    "title": "Promote {{label}}?",
+    "body": "{{label}} becomes the production deploy through the normal deploy path, then the test ends.",
+    "locked": "This is refused while publishing is locked for the app.",
+    "confirm": "Promote winner",
+    "success": "Winner promoted"
   },
   "ended": {
-    "title": "Último teste",
-    "reason": "Terminou: {{reason}}"
+    "title": "Last test",
+    "reason": "Ended: {{reason}}"
   },
-  "error": "Falha na ação do teste A/B"
+  "error": "Split test action failed"
 }
