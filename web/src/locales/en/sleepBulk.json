@@ -15,8 +15,6 @@
     "failed": "Failed"
   },
   "usedBy": "Used by {{names}}",
-  "hiddenDependents_one": "Also used by {{count}} app you cannot view",
-  "hiddenDependents_other": "Also used by {{count}} apps you cannot view",
   "summary": "{{done}} of {{total}} done",
   "checking": "Checking what would happen...",
   "working": "Working...",
@@ -75,5 +73,7 @@
     "showFewer": "Show fewer",
     "enabled": "Sleep when idle is on for {{count}}.",
     "failed": "{{name}}: {{message}}"
-  }
+  },
+  "hiddenDependents_one": "Also used by {{count}} app you cannot view",
+  "hiddenDependents_other": "Also used by {{count}} apps you cannot view"
 }
