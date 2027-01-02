@@ -1,5 +1,5 @@
 {
-  "label": "Sauvegarder les bases avant les correctifs",
-  "hint": "Les correctifs ne démarrent que si chaque sauvegarde réussit.",
-  "missing": "Aucune destination : {{names}}. Les correctifs sont bloqués."
+  "label": "Back up databases before patching",
+  "hint": "A patch run does not start unless every backup succeeds.",
+  "missing": "No backup target: {{names}}. Patching is blocked."
 }
