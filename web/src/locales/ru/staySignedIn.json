@@ -1,15 +1,15 @@
 {
-  "title": "Сохранение входа",
-  "toggle": "Оставаться в системе на этом устройстве",
-  "askAgain": "Повторный вход потребуется {{date}}.",
-  "askAgainIdle": "Повторный вход потребуется {{date}} или раньше, если не пользоваться: {{idle}}.",
-  "teamIdle": "Политика вашей команды завершает сеанс без использования: {{idle}}.",
-  "teamLifetime": "Политика вашей команды завершает сеанс через {{time}} после входа.",
-  "host": "Этот вход действует только на {{host}}.",
+  "title": "Staying signed in",
+  "toggle": "Keep me signed in on this device",
+  "askAgain": "You will be asked to sign in again on {{date}}.",
+  "askAgainIdle": "You will be asked to sign in again on {{date}}, or sooner after {{idle}} without use.",
+  "teamIdle": "Your team's policy signs you out after {{idle}} without use.",
+  "teamLifetime": "Your team's policy signs you out {{time}} after sign-in.",
+  "host": "This sign-in works only at {{host}}.",
   "confirm": {
-    "title": "Больше не сохранять вход на этом устройстве?",
-    "body": "Возможно, сеанс старше обычного предела, и отключение сразу завершит его.",
-    "action": "Отключить"
+    "title": "Stop keeping this device signed in?",
+    "body": "This session may be older than the normal limit, so turning this off may sign you out now.",
+    "action": "Turn off"
   },
-  "stepUp": "Подтвердите личность, чтобы оставаться в системе на этом устройстве."
+  "stepUp": "Confirm it is you to keep this device signed in."
 }
