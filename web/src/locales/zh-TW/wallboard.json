@@ -1,0 +1,21 @@
+{
+  "title": "Wall board",
+  "description": "A read-only screen of server, app and backup states. No sign-in, no addresses.",
+  "keywords": "wall board tv screen kiosk",
+  "name": "Screen name",
+  "create": "Create link",
+  "once": "Copy this link now, it is shown once:",
+  "expires": "expires {{date}}",
+  "revoke": "Revoke",
+  "failed": "That did not work",
+  "invalid": "This board link is not valid or has expired.",
+  "updated": "Updated {{time}}",
+  "stale": "(connection lost)",
+  "servers": "Servers",
+  "apps": "Apps",
+  "backups": "Backups",
+  "alerts": "Firing alerts",
+  "revokeTitle": "Revoke the link for {{name}}?",
+  "revokeBody": "Any screen using this link goes blank. You cannot restore the link.",
+  "count_other": "{{count}} links"
+}
