@@ -1,65 +1,65 @@
 {
   "useSavedKey": {
-    "action": "使用已保存的密钥",
-    "title": "“{{name}}”的已保存密钥",
-    "description": "此目标将对存储桶 {{bucket}} 使用已保存的密钥，并删除自己的密钥。",
-    "loading": "正在加载已保存的密钥...",
-    "none": "没有其他可用于此目标的已保存密钥。",
-    "save": "使用此密钥",
-    "saved": "“{{name}}”现在使用已保存的密钥。"
+    "action": "Use saved key",
+    "title": "Saved key for \"{{name}}\"",
+    "description": "This target will use the saved key for bucket {{bucket}} and drop its own.",
+    "loading": "Loading saved keys...",
+    "none": "No other saved key works with this target.",
+    "save": "Use this key",
+    "saved": "\"{{name}}\" now uses the saved key."
   },
   "ownKeys": {
-    "action": "设置独立密钥",
-    "title": "“{{name}}”的独立密钥",
-    "description": "此目标将对存储桶 {{bucket}} 使用这组密钥，而不再使用已保存的连接。",
-    "accessKeyId": "访问密钥 ID",
-    "secretAccessKey": "秘密访问密钥",
-    "writeOnly": "密钥以加密方式存储，之后不会再显示。",
-    "cancel": "取消",
-    "save": "保存密钥",
-    "saving": "正在保存...",
-    "saved": "“{{name}}”现在使用自己的密钥。",
+    "action": "Set own keys",
+    "title": "Own keys for \"{{name}}\"",
+    "description": "This target will use this key pair for bucket {{bucket}} instead of the saved connection.",
+    "accessKeyId": "Access key ID",
+    "secretAccessKey": "Secret access key",
+    "writeOnly": "Keys are stored encrypted and never shown again.",
+    "cancel": "Cancel",
+    "save": "Save keys",
+    "saving": "Saving...",
+    "saved": "\"{{name}}\" now uses its own keys.",
     "source": {
-      "cloudAccount": "密钥来自云账户 {{name}}",
-      "nodeProvider": "密钥来自节点提供商 {{name}}",
-      "backupTarget": "密钥来自备份目标 {{name}}",
-      "saved": "借用已保存的密钥"
+      "cloudAccount": "Key from cloud account {{name}}",
+      "nodeProvider": "Key from node provider {{name}}",
+      "backupTarget": "Key from backup target {{name}}",
+      "saved": "Borrows a saved key"
     }
   },
   "recover": {
-    "label": "\"{{name}}\" 上失败的备份",
-    "checking": "正在检查 \"{{name}}\" 上失败的备份...",
-    "testFailed": "该备份目标仍未通过测试，因此没有启动任何任务：{{detail}}",
-    "checkFailed": "无法检查失败的备份：{{detail}}",
-    "failed_other": "{{count}} 个项目的最近一次备份在此目标上失败。",
-    "run": "立即备份",
-    "retry": "重试失败项",
-    "progress": "已完成 {{done}}/{{total}}。",
-    "keepOpen": "请保持此页面打开。",
+    "label": "Failed backups on \"{{name}}\"",
+    "checking": "Checking for failed backups on \"{{name}}\"...",
+    "testFailed": "The target still fails its test, so nothing was started: {{detail}}",
+    "checkFailed": "Could not check for failed backups: {{detail}}",
+    "run": "Back them up now",
+    "retry": "Try the failed ones again",
+    "progress": "{{done}} of {{total}} done.",
+    "keepOpen": "Keep this page open.",
     "kind": {
-      "database": "数据库",
-      "volume": "卷",
-      "compose": "Compose 数据库"
+      "database": "database",
+      "volume": "volume",
+      "compose": "compose database"
     },
     "state": {
-      "waiting": "等待中",
-      "backingUp": "备份中",
-      "succeeded": "已备份",
-      "failed": "失败",
-      "stillRunning": "仍在运行",
-      "alreadyRunning": "已在运行，未重复启动",
-      "notNeeded": "不再需要",
-      "notChecked": "未检查"
+      "waiting": "waiting",
+      "backingUp": "backing up",
+      "succeeded": "backed up",
+      "failed": "failed",
+      "stillRunning": "still running",
+      "alreadyRunning": "already running, not started again",
+      "notNeeded": "no longer needed",
+      "notChecked": "not checked"
     },
     "unchecked": {
-      "item": "未检查：{{label}}：{{detail}}",
-      "compose": "未检查：{{label}} 的 Compose 数据库：{{detail}}",
-      "composeApps": "未检查：Compose 数据库：{{detail}}"
+      "item": "Not checked: {{label}}: {{detail}}",
+      "compose": "Not checked: compose databases of {{label}}: {{detail}}",
+      "composeApps": "Not checked: compose databases: {{detail}}"
     },
-    "everything": "故障恢复",
-    "leaveTitle": "离开并停止备份？",
-    "leaveBody": "不会再启动其他备份。正在运行的会继续。",
-    "stay": "留下",
-    "leave": "离开"
+    "everything": "Recover from an outage",
+    "leaveTitle": "Leave and stop backing up?",
+    "leaveBody": "No more backups will be started. One already running keeps going.",
+    "stay": "Stay",
+    "leave": "Leave",
+    "failed_other": "The last backup of {{count}} items failed on this target."
   }
 }
