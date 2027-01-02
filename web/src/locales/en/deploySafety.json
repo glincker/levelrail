@@ -3,10 +3,10 @@
     "title": "Readiness gate and watch",
     "rules": "Takes traffic after {{passes}} readiness passes in a row and {{stable}} running without a restart. The previous release drains for {{drain}}, then this one is watched for {{watch}}.",
     "pinned": "Pinned as rollback target {{ref}}, so image cleanup will never remove it.",
-    "hidden_one": "{{count}} earlier step is not shown.",
-    "hidden_other": "{{count}} earlier steps are not shown.",
     "empty": "No gate steps recorded yet. They appear once the new container starts.",
-    "unavailable": "The gate timeline is not available for this deploy."
+    "unavailable": "The gate timeline is not available for this deploy.",
+    "hidden_one": "{{count}} earlier step is not shown.",
+    "hidden_other": "{{count}} earlier steps are not shown."
   },
   "phase": {
     "readiness": "Readiness",
@@ -151,8 +151,6 @@
     "lock": "Lock publishing",
     "unlock": "Unlock publishing",
     "bannerTitle": "Publishing is locked",
-    "bannerBody_one": "{{by}} locked it. The live release stays pinned and {{count}} build is held.",
-    "bannerBody_other": "{{by}} locked it. The live release stays pinned and {{count}} builds are held.",
     "reason": "Reason: {{reason}}",
     "publish": "Publish",
     "publishNewest": "Publish newest",
@@ -160,7 +158,9 @@
     "rollbackLock": "Roll back and lock",
     "rollbackLockHint": "Redeploy this release and hold every later build",
     "held": "Held, not live",
-    "error": "Could not change the publish lock."
+    "error": "Could not change the publish lock.",
+    "bannerBody_one": "{{by}} locked it. The live release stays pinned and {{count}} build is held.",
+    "bannerBody_other": "{{by}} locked it. The live release stays pinned and {{count}} builds are held."
   },
   "rolloutState": {
     "title": "Rollout state",
@@ -172,10 +172,10 @@
     "holdLeft": "Hold ends in {{time}}",
     "flipped": "Flipped",
     "reverted": "Reverted",
-    "gateFailures_one": "{{count}} failed gate check",
-    "gateFailures_other": "{{count}} failed gate checks",
     "canary": "Canary {{weight}}% (stage {{stage}} of {{total}})",
-    "settings": "Deploy safety settings"
+    "settings": "Deploy safety settings",
+    "gateFailures_one": "{{count}} failed gate check",
+    "gateFailures_other": "{{count}} failed gate checks"
   },
   "explain": {
     "title": "Why did this fail",
