@@ -1,0 +1,33 @@
+{
+  "title": "Server inventory",
+  "description": "Operating system, kernel and size of every server.",
+  "addresses": "IP and port register",
+  "exportCsv": "Export CSV",
+  "exportJson": "Export JSON",
+  "rootOnly": "Only an admin with root access can see the server inventory.",
+  "filter": "Filter by name, OS, kernel or address",
+  "unknown": "Unknown",
+  "notReported": "Has not reported yet",
+  "empty": "No servers yet.",
+  "noMatch": "No server matches this filter.",
+  "support": {
+    "supported": "Supported until {{date}}",
+    "ending": "Support ends {{date}}",
+    "ended": "Support ended {{date}}",
+    "unknown": "Support date unknown"
+  },
+  "col": {
+    "server": "Server",
+    "os": "Operating system",
+    "kernel": "Kernel",
+    "cpu": "CPU cores",
+    "memory": "Memory",
+    "disk": "Disk",
+    "docker": "Docker",
+    "addresses": "Addresses"
+  },
+  "assets": "Asset records",
+  "eolWarning_one": "{{count}} server runs a release that is out of support or close to it.",
+  "eolWarning_few": "{{count}} servers run a release that is out of support or close to it.",
+  "eolWarning_other": "{{count}} servers run a release that is out of support or close to it."
+}
