@@ -1,22 +1,22 @@
 {
   "connection": {
-    "title": "Die Control Plane ist nicht erreichbar. Neuer Versuch...",
-    "checking": "Verbindung wird geprüft.",
-    "attempts": "Bisherige Verbindungsversuche: {{attempt}}. Live-Updates sind pausiert, bis sie wieder erreichbar ist.",
-    "retry": "Jetzt erneut versuchen",
-    "dismiss": "Vorerst ausblenden"
+    "title": "Can't reach the control plane. Retrying...",
+    "checking": "Checking the connection now.",
+    "attempts": "Reconnect attempts so far: {{attempt}}. Live updates are paused until it is back.",
+    "retry": "Retry now",
+    "dismiss": "Dismiss for now"
   },
   "tags": {
     "button": "Tags",
-    "clear": "Filter zurücksetzen"
+    "clear": "Clear filter"
   },
   "grafana": {
-    "view": "In Grafana ansehen"
+    "view": "View in Grafana"
   },
   "projectsTree": {
-    "expandProjects": "Projekte ausklappen",
-    "collapseProjects": "Projekte einklappen",
-    "expandNamed": "{{name}} ausklappen",
-    "collapseNamed": "{{name}} einklappen"
+    "expandProjects": "Expand projects",
+    "collapseProjects": "Collapse projects",
+    "expandNamed": "Expand {{name}}",
+    "collapseNamed": "Collapse {{name}}"
   }
 }
