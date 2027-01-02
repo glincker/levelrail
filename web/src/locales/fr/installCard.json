@@ -1,10 +1,10 @@
 {
-  "title": "Ajouter à l'écran d'accueil",
-  "install": "Installez le tableau de bord comme application pour y accéder d'un seul geste depuis votre téléphone.",
-  "installButton": "Ajouter à l'écran d'accueil",
-  "iosSteps": "Dans Safari, touchez le bouton Partager, puis choisissez Sur l'écran d'accueil.",
-  "pushTitle": "Activer les notifications",
-  "pushHint": "Recevez les avis de déploiement et d'alerte sur ce téléphone, même lorsque le tableau de bord est fermé.",
-  "menuInstall": "Installer l'application",
-  "dismiss": "Pas maintenant"
+  "title": "Add to home screen",
+  "install": "Install the dashboard as an app for one tap access from your phone.",
+  "installButton": "Add to home screen",
+  "iosSteps": "In Safari, tap the Share button, then choose Add to Home Screen.",
+  "pushTitle": "Turn on notifications",
+  "pushHint": "Get deploy and alert notices on this phone, even when the dashboard is closed.",
+  "menuInstall": "Install app",
+  "dismiss": "Not now"
 }
