@@ -1,403 +1,402 @@
 {
   "iacPage": {
-    "title": "基础设施即代码",
-    "description": "以 YAML 描述项目、环境、应用、域名和数据库，检查计划后再应用。",
-    "filesTitle": "资源文件",
-    "filesDescription": "一个或多个 YAML 文档，以 --- 分隔。文档中绝不保存密钥值，请使用 secretRef 引用。",
+    "title": "Infrastructure as code",
+    "description": "Describe projects, environments, apps, domains and databases as YAML, review the plan, then apply it.",
+    "filesTitle": "Resource files",
+    "filesDescription": "One or more YAML documents separated by ---. Documents never hold secret values, reference them with secretRef.",
     "yamlLabel": "YAML",
-    "upload": "上传文件",
-    "sourceLabel": "来源",
+    "upload": "Upload files",
+    "sourceLabel": "Source",
     "sourcePlaceholder": "infra-repo",
-    "sourceHint": "为此次应用创建的应用添加标签，以便之后 prune 能找到它们。",
-    "projectLabel": "仅限项目",
+    "sourceHint": "Tags the apps this apply creates so prune can find them later.",
+    "projectLabel": "Only project",
     "projectPlaceholder": "shop",
-    "prune": "清理（prune）：删除此来源创建、但文件已不再声明的应用",
-    "pruneNeedsSource": "清理需要一个来源名称。",
-    "noDeploy": "应用环境变更时不重启正在运行的应用",
-    "planning": "规划中...",
-    "plan": "计划",
-    "apply": "执行",
-    "confirmTitle": "确认执行这些更改？",
-    "confirmSummary": "创建 {{create}} 项，更新 {{update}} 项，删除 {{delete}} 项。",
-    "confirmNote": "只有实际状态仍与你审阅过的计划一致时，才会执行。",
-    "confirmDeletes": "此操作将删除 {{count}} 个资源。",
-    "cancel": "取消",
-    "planTitle": "计划",
-    "resultTitle": "结果",
-    "resultCounts": "已执行 {{applied}} 项，失败 {{failed}} 项，跳过 {{skipped}} 项",
+    "prune": "Prune: delete apps this source created that the files no longer declare",
+    "pruneNeedsSource": "Prune needs a source name.",
+    "noDeploy": "Do not restart running apps to apply env changes",
+    "planning": "Planning...",
+    "plan": "Plan",
+    "apply": "Apply",
+    "confirmTitle": "Apply these changes?",
+    "confirmSummary": "{{create}} to create, {{update}} to update, {{delete}} to delete.",
+    "confirmNote": "The apply only proceeds if live state still matches the plan you reviewed.",
+    "confirmDeletes": "This deletes {{count}} resource(s).",
+    "cancel": "Cancel",
+    "planTitle": "Plan",
+    "resultTitle": "Result",
+    "resultCounts": "{{applied}} applied, {{failed}} failed, {{skipped}} skipped",
     "banner": {
-      "description": "以 YAML 描述项目、应用、域名和数据库，审阅计划后再执行。",
+      "description": "Describe projects, apps, domains and databases as YAML, review the plan, then apply.",
       "diagram": {
-        "host": "主机",
+        "host": "host",
         "docker": "Docker",
-        "ingress": "入口"
+        "ingress": "ingress"
       }
     },
-    "optionsTitle": "选项",
-    "optionsDescription": "控制执行时如何处理已知的应用。",
-    "filesChosen_one": "{{count}} 个文件已就绪",
-    "filesChosen_other": "已准备 {{count}} 个文件",
-    "noFiles": "在下方粘贴 YAML，或上传文件以生成计划。",
-    "planAgain": "重新生成计划",
-    "planFailed": "无法生成计划。请修正文件后重新生成计划。",
-    "applyFailed": "执行未完成。请重新生成计划，以审阅当前状态。"
+    "optionsTitle": "Options",
+    "optionsDescription": "Control how the apply treats apps it already knows about.",
+    "noFiles": "Paste YAML below or upload files to plan.",
+    "planAgain": "Plan again",
+    "planFailed": "The plan could not be built. Fix the files and plan again.",
+    "applyFailed": "The apply did not finish. Plan again to review the current state.",
+    "filesChosen_other": "{{count}} files ready"
   },
   "iacExport": {
-    "title": "导出",
-    "description": "将实时状态写成资源文件。两个字段都留空即导出所有可读取的内容。",
-    "project": "项目",
+    "title": "Export",
+    "description": "Write live state as resource files. Leave both fields empty for everything you can read.",
+    "project": "Project",
     "projectPlaceholder": "shop",
-    "app": "应用",
+    "app": "App",
     "appPlaceholder": "web",
-    "includeValues": "包含明文环境变量值",
-    "run": "导出",
-    "running": "导出中...",
-    "download": "下载",
-    "copy": "复制",
-    "copied": "已复制",
-    "warning": "警告：{{message}}",
-    "textLabel": "导出的资源文件",
-    "button": "导出为代码",
-    "dialogTitle": "将 {{name}} 导出为代码",
-    "dialogDescription": "这是该单个资源的资源文件。密钥值绝不会包含在内。",
-    "loading": "导出中...",
-    "empty": "没有可导出的内容。",
-    "studioButton": "将当前状态导出为模板"
+    "includeValues": "Include plain env values",
+    "run": "Export",
+    "running": "Exporting...",
+    "download": "Download",
+    "copy": "Copy",
+    "copied": "Copied",
+    "warning": "warning: {{message}}",
+    "textLabel": "Exported resource files",
+    "button": "Export as code",
+    "dialogTitle": "Export {{name}} as code",
+    "dialogDescription": "The resource file for this one resource. Secret values are never included.",
+    "loading": "Exporting...",
+    "empty": "Nothing to export.",
+    "studioButton": "Export current as template"
   },
   "iacPlan": {
-    "summary": "待创建 {{create}} 项，待更新 {{update}} 项，待删除 {{delete}} 项，无变化 {{noop}} 项",
-    "summaryErrors": "待创建 {{create}} 项，待更新 {{update}} 项，待删除 {{delete}} 项，无变化 {{noop}} 项，{{error}} 项有错误",
-    "keptNote": "已保留，不在文件中",
-    "denied": "已拒绝",
-    "warning": "警告：{{message}}",
-    "matches": "实时状态已与文件一致。",
+    "summary": "{{create}} to create, {{update}} to update, {{delete}} to delete, {{noop}} unchanged",
+    "summaryErrors": "{{create}} to create, {{update}} to update, {{delete}} to delete, {{noop}} unchanged, {{error}} with errors",
+    "keptNote": "kept, not in the files",
+    "denied": "denied",
+    "warning": "warning: {{message}}",
+    "matches": "Live state already matches the files.",
     "status": {
-      "applied": "已执行",
-      "failed": "失败",
-      "denied": "已拒绝",
-      "skipped": "已跳过",
-      "noop": "无变化"
+      "applied": "applied",
+      "failed": "failed",
+      "denied": "denied",
+      "skipped": "skipped",
+      "noop": "unchanged"
     },
-    "fix": "解决办法：{{hint}}",
+    "fix": "Fix: {{hint}}",
     "codes": {
       "item_failed": {
-        "message": "该项失败。",
-        "fix": "查看计划行上的消息。"
+        "message": "The item failed.",
+        "fix": "Read the message on the plan line."
       },
       "permission_denied": {
-        "message": "该令牌无权修改此资源。",
-        "fix": "使用具备所需权限的令牌，或从文件中移除该资源。"
+        "message": "The token may not change this resource.",
+        "fix": "Use a token with the needed ability, or remove the resource from the files."
       },
       "protected_resource": {
-        "message": "该资源受保护，不能做此更改。",
-        "fix": "取消保护，或在文件中声明它。"
+        "message": "The resource is protected from this change.",
+        "fix": "Unprotect it, or declare it in the files."
       },
       "immutable_field": {
-        "message": "某个字段不能就地修改。",
-        "fix": "有意重建该资源，或把字段改回当前值。"
+        "message": "A field cannot change in place.",
+        "fix": "Recreate the resource on purpose, or set the field back to the live value."
       },
       "synced_externally": {
-        "message": "此资源由外部来源管理。",
-        "fix": "请在其来源处修改。"
+        "message": "An outside source owns this resource.",
+        "fix": "Change it at its source."
       },
       "ref_project_missing": {
-        "message": "项目不存在，也未声明。",
-        "fix": "添加 Project 文档或修正名称。"
+        "message": "The project does not exist and is not declared.",
+        "fix": "Add a Project document or fix the name."
       },
       "ref_environment_missing": {
-        "message": "环境不存在，也未声明。",
-        "fix": "添加 Environment 文档或修正名称。"
+        "message": "The environment does not exist and is not declared.",
+        "fix": "Add an Environment document or fix the name."
       },
       "ref_app_missing": {
-        "message": "应用不存在，也未声明。",
-        "fix": "添加 App 文档或修正名称。"
+        "message": "The app does not exist and is not declared.",
+        "fix": "Add the App document or fix the name."
       },
       "ref_secret_missing": {
-        "message": "引用指向的密钥不存在。",
-        "fix": "先创建该密钥，或去掉 existing: true。"
+        "message": "The secret the reference points at is missing.",
+        "fix": "Create the secret first, or drop existing: true."
       },
       "schema_unknown_field": {
-        "message": "某个字段不属于该类型的架构。",
-        "fix": "对照参考文档检查拼写，或移除该字段。"
+        "message": "A field is not part of this kind's schema.",
+        "fix": "Check the spelling against the reference, or remove the field."
       },
       "plan_stale": {
-        "message": "计划生成后，实际状态已发生变化。",
-        "fix": "重新运行计划并应用新计划。"
+        "message": "The live state changed after the plan was made.",
+        "fix": "Run the plan again and apply the new one."
       },
       "stack_locked": {
-        "message": "该堆栈已锁定，禁止手动更改。",
-        "fix": "修改清单后应用，或联系管理员。"
+        "message": "The stack is locked against manual changes.",
+        "fix": "Change the manifest and apply it, or ask an administrator."
       },
       "prune_guard": {
-        "message": "清理将删除超过保护阈值的内容。",
-        "fix": "检查计划，若确为有意操作再确认批量清理。"
+        "message": "Prune would delete more than the guard allows.",
+        "fix": "Check the plan, then confirm the mass prune if intended."
       },
       "invalid_document": {
-        "message": "文档未通过校验。",
-        "fix": "查看问题行中的文件、行号和字段。"
+        "message": "The document failed validation.",
+        "fix": "Read the issue lines for the file, line and field."
       },
       "invalid_name": {
-        "message": "资源名称不符合命名规则。",
-        "fix": "在 metadata.name 中使用小写字母、数字和连字符。"
+        "message": "The resource name breaks the naming rule.",
+        "fix": "Use lowercase letters, digits and hyphens in metadata.name."
       },
       "cron_schedule_invalid": {
-        "message": "定时表达式无效。",
-        "fix": "修正 spec.schedule，例如 0 3 * * *。"
+        "message": "The cron schedule is not valid.",
+        "fix": "Fix spec.schedule, for example 0 3 * * *."
       },
       "cron_job_invalid": {
-        "message": "定时任务的名称、命令、时区或限制无效。",
-        "fix": "查看问题行中的字段并修正。"
+        "message": "The cron job has an invalid name, command, timezone or limit.",
+        "fix": "Read the issue line for the field and fix it."
       },
       "cron_http_invalid": {
-        "message": "定时任务的 http 调用无效。",
-        "fix": "路径保持在应用上，并为每个请求头提供值或 secretRef。"
+        "message": "The http call of the cron job is invalid.",
+        "fix": "Keep the path on the app, and give each header a value or a secretRef."
       },
       "alert_rule_invalid": {
-        "message": "告警规则缺少指标、比较符或阈值。",
-        "fix": "三者都要设置，比较符为 >、<、>= 或 <=。"
+        "message": "The alert rule lacks a metric, comparator or threshold.",
+        "fix": "Set all three, with a comparator of >, <, >= or <=."
       },
       "dns_name_invalid": {
-        "message": "应用的 DNS 名称不是简单名称、是通配符或超出了限制。",
-        "fix": "使用小写字母、数字和连字符，例如 shop，并遵守 dns.internal_* 的限制。"
+        "message": "An app DNS name is not a plain name, is a wildcard, or exceeds a limit.",
+        "fix": "Use lowercase letters, digits and hyphens, such as shop, within the dns.internal_* limits."
       },
       "dns_name_reserved": {
-        "message": "应用的 DNS 名称在保留列表中。",
-        "fix": "请换一个名称。"
+        "message": "The app DNS name is on the reserved list.",
+        "fix": "Pick another name."
       },
       "dns_name_conflict": {
-        "message": "另一个应用已在使用此 DNS 名称。",
-        "fix": "请选择其他应用未使用的名称。"
+        "message": "Another app already uses this DNS name.",
+        "fix": "Pick a name no other app uses."
       },
       "git_connection_not_found": {
-        "message": "构建指定的 Git 连接不存在或名称不唯一。",
-        "fix": "请先连接 Git 账号，或为该连接设置唯一的名称。"
+        "message": "A build names a git connection that does not exist or is not unique.",
+        "fix": "Connect the git account first, or give the connection a unique name."
       },
       "git_source_refused": {
-        "message": "声明的仓库与运行中应用的连接不匹配。",
-        "fix": "请查看原因并修正 Git 连接，或省略 source 以保留当前设置。"
+        "message": "The declared repository does not fit how the live app is connected.",
+        "fix": "Read the reason, then fix the git connection, or leave the source out to keep the live setup."
       },
       "registry_credential_not_found": {
-        "message": "构建引用了控制平面上不存在的镜像仓库凭据。",
-        "fix": "请先用 registry-credentials create 创建该凭据，或修正名称。"
+        "message": "A build names a registry credential that does not exist on the control plane.",
+        "fix": "Create the credential first with registry-credentials create, or fix the name."
       },
       "environment_protected": {
-        "message": "应用将被绑定到受保护的环境。",
-        "fix": "取消环境保护，或通过正常审批流程部署。"
+        "message": "An app would be bound into a protected environment.",
+        "fix": "Unprotect the environment, or deploy through the normal approval path."
       },
       "unavailable": {
-        "message": "控制平面不提供此类资源。",
-        "fix": "请确认控制平面运行的版本支持该类型。"
+        "message": "The control plane does not serve this kind of resource.",
+        "fix": "Check that the control plane runs a version that knows the kind."
       },
       "read_failed": {
-        "message": "无法读取该资源的当前状态,因此无法比较。",
-        "fix": "请重试。若反复出现,请查看控制平面日志。"
+        "message": "The live state of the resource could not be read, so it cannot be compared.",
+        "fix": "Retry. If it repeats, check the control plane logs."
       },
       "schema_version_unsupported": {
-        "message": "文档的 version 不是此控制平面可读取的版本。",
-        "fix": "请设置 version: 1。"
+        "message": "The document version is not one this control plane reads.",
+        "fix": "Set version: 1."
       },
       "ownership_conflict": {
-        "message": "该资源已归属于另一个堆栈或来源。",
-        "fix": "请从拥有它的堆栈或来源应用,或先在那里释放它。"
+        "message": "The resource is already owned by a different stack or source.",
+        "fix": "Apply it from the stack or source that owns it, or release it there first."
       },
       "plan_hash_version": {
-        "message": "提交的计划哈希使用旧的无密钥格式,此控制平面不再接受。",
-        "fix": "请重新运行计划以获取当前哈希。"
+        "message": "The submitted plan hash has the old unkeyed shape, which this control plane no longer accepts.",
+        "fix": "Run the plan again to get a current hash."
       },
       "stack_source_sync": {
-        "message": "该堆栈从某个来源同步,因此直接应用被拒绝。",
-        "fix": "请修改来源,而不是堆栈。"
+        "message": "The stack is synced from a source, so a direct apply is refused.",
+        "fix": "Change the source, not the stack."
       },
       "apply_disabled": {
-        "message": "此控制平面或堆栈已关闭应用功能。",
-        "fix": "请联系管理员启用。"
+        "message": "Apply is switched off for this control plane or stack.",
+        "fix": "Ask an administrator to enable it."
       },
       "invalid_request": {
-        "message": "请求本身格式错误,例如缺少字段或字段无法读取。",
-        "fix": "请修正请求后重新发送。"
+        "message": "The request itself is malformed, for example a missing or unreadable field.",
+        "fix": "Fix the request and send it again."
       },
       "approval_pending": {
-        "message": "云计划会替换某个待审批修订已保存的引擎计划。",
-        "fix": "请先批准或拒绝所指修订,或使用 supersede=true 规划以废弃它。"
+        "message": "A cloud plan would replace the saved engine plan of a revision awaiting approval.",
+        "fix": "Approve or reject the named revision first, or plan with supersede=true to retire it."
       },
       "plan_superseded": {
-        "message": "后来的计划替换了此审批所指的已保存引擎计划。",
-        "fix": "请重新规划并申请新的审批。"
+        "message": "A later plan replaced the saved engine plan this approval named.",
+        "fix": "Plan again and request a new approval."
       },
       "interrupted": {
-        "message": "计划任务运行期间控制平面已停止。",
-        "fix": "请重新规划。"
+        "message": "The control plane stopped while the plan job ran.",
+        "fix": "Plan again."
       },
       "plan_job_not_found": {
-        "message": "该堆栈不存在此 ID 的计划任务,或已在保留期后被删除。",
-        "fix": "请检查任务 ID,或重新规划。"
+        "message": "No plan job with this id exists for the stack, or it was removed after the retention window.",
+        "fix": "Check the job id, or plan again."
       },
       "plan_timeout": {
-        "message": "计划任务运行超过了 cloud.engine_timeout_seconds。",
-        "fix": "请重新规划,或调高 cloud.engine_timeout_seconds。"
+        "message": "The plan job ran past cloud.engine_timeout_seconds.",
+        "fix": "Plan again, or raise cloud.engine_timeout_seconds."
       },
       "sync_repo_unreachable": {
-        "message": "无法获取已同步堆栈的 git 仓库,或无法使用其凭据。",
-        "fix": "请检查仓库 URL、分支和 credential_ref,然后执行同步刷新。"
+        "message": "The git repository of a synced stack could not be fetched, or its credential could not be used.",
+        "fix": "Check the repo URL, branch and credential_ref, then run a sync refresh."
       },
       "sync_path_invalid": {
-        "message": "同步路径超出检出目录、指向 .git 或包含符号链接。",
-        "fix": "请使用不含 .. 且不含符号链接的相对路径。"
+        "message": "The sync path leaves the checkout, points into .git, or holds a symlink.",
+        "fix": "Use a relative path with no .. and no symlinks."
       },
       "sync_limits_exceeded": {
-        "message": "仓库或同步路径下的文件超出了大小或数量限制。",
-        "fix": "请精简路径,或调高 stacks.sync_max_repo_mb、stacks.sync_max_files 或 stacks.sync_max_file_kb。"
+        "message": "The repository or the files under the sync path passed a size or file count limit.",
+        "fix": "Trim the path, or raise stacks.sync_max_repo_mb, stacks.sync_max_files or stacks.sync_max_file_kb."
       },
       "sync_plan_failed": {
-        "message": "同步路径下的文档未通过校验或无法规划。",
-        "fix": "请在同一提交上运行 CLI 计划以查看每个问题。"
+        "message": "The documents under the sync path did not validate or could not be planned.",
+        "fix": "Run the CLI plan on the same commit to see each issue."
       },
       "compose_path_invalid": {
-        "message": "spec.compose.path 是绝对路径、包含 ..、反斜杠或 NUL 字节,或经过符号链接。",
-        "fix": "请使用所应用文件夹内的相对路径,例如 compose/shop.yaml。"
+        "message": "spec.compose.path is absolute, holds .., a backslash or a NUL byte, or points through a symlink.",
+        "fix": "Use a relative path inside the folder you apply, such as compose/shop.yaml."
       },
       "compose_ref_missing": {
-        "message": "某个 App 引用了未随请求发送的 compose 文件。",
-        "fix": "请使用当前版本 CLI,在包含该文件的文件夹中应用,并检查路径。"
+        "message": "An App references a compose file that was not sent with the request.",
+        "fix": "Apply from the folder that holds the file with a current CLI, and check the path."
       },
       "compose_too_large": {
-        "message": "单个 compose 文件或全部文件合计超出大小上限。",
-        "fix": "请拆分项目,或调高 iac.compose_max_file_kb 或 iac.compose_max_total_kb。"
+        "message": "A compose file, or all compose files together, is over the size cap.",
+        "fix": "Split the project or raise iac.compose_max_file_kb or iac.compose_max_total_kb."
       },
       "compose_too_many_files": {
-        "message": "请求中的 compose 文件数量超过上限。",
-        "fix": "请一次应用更少的 compose App,或调高 iac.compose_max_files。"
+        "message": "The request holds more compose files than the cap.",
+        "fix": "Apply fewer compose Apps at once or raise iac.compose_max_files."
       },
       "compose_mode_conflict": {
-        "message": "某个 App 同时设置了 spec.compose 和 spec.service。",
-        "fix": "请只保留一个:compose 项目用 spec.compose,单个服务用 spec.service。"
+        "message": "An App sets both spec.compose and spec.service.",
+        "fix": "Keep one: spec.compose for a compose project, spec.service for a single service."
       },
       "compose_unsupported_key": {
-        "message": "被引用的 compose 文件使用了严格模式拒绝的键,例如 build、env_file、include、extends.file 或未知的顶层键。",
-        "fix": "请移除该键;把值放入 spec.compose.env,并在应用前构建镜像。"
+        "message": "A referenced compose file uses a key strict mode refuses, such as build, env_file, include, extends.file or an unknown top level key.",
+        "fix": "Remove the key; put values in spec.compose.env and build images before you apply."
       },
       "compose_rejected": {
-        "message": "被引用的 compose 文件违反了防护规则,例如 privileged、主机网络、绑定挂载、套接字挂载或有风险的 extra_hosts 条目。消息会指明具体规则。",
-        "fix": "请移除规则所指的设置;IaC 的 compose App 永远不会获得主机访问权限。"
+        "message": "A referenced compose file breaks a guard rule, such as privileged, host networking, a bind mount, a socket mount or a risky extra_hosts entry. The message names the rule.",
+        "fix": "Remove the setting the rule names; IaC compose Apps never get host access."
       },
       "compose_secret_literal": {
-        "message": "被引用的 compose 文件包含疑似明文密钥的内容。消息会指明服务和键,绝不显示值。",
-        "fix": "请把该值替换为 ${NAME},并在 spec.compose.env 中用 secretRef 声明 NAME。"
+        "message": "A referenced compose file holds what looks like a literal secret. The message names the service and key, never the value.",
+        "fix": "Replace the value with ${NAME} and declare NAME in spec.compose.env with a secretRef."
       },
       "compose_var_missing": {
-        "message": "被引用的 compose 文件中的 ${VAR} 未在 spec.compose.env 中声明。主机环境变量永远不会被读取。",
-        "fix": "请在 spec.compose.env 中声明该变量,或用 ${VAR:-value} 提供默认值。"
+        "message": "A ${VAR} in a referenced compose file is not declared in spec.compose.env. The host environment is never read.",
+        "fix": "Declare the variable in spec.compose.env, or give it a default with ${VAR:-value}."
       },
       "compose_no_deploy_unsupported": {
-        "message": "对包含 compose App 的计划请求了 no_deploy,而 compose 端点每次保存都会部署。",
-        "fix": "请不使用 no_deploy 应用,或在本次应用中排除该 compose App。"
+        "message": "no_deploy was asked for a plan that holds a compose App, and the compose endpoint deploys on every save.",
+        "fix": "Apply without no_deploy, or leave the compose App out of this apply."
       },
       "compose_apply_failed": {
-        "message": "compose App 已部署,但随后设置其项目、环境或标签,或把它记入堆栈账本时失败。首次部署会通过 compose 删除路径撤回(保留命名卷);重新部署则保持运行。",
-        "fix": "请修复错误中指出的原因,然后重新规划并应用;重新部署失败后,下一次计划会显示漂移。"
+        "message": "A compose App deployed, then setting its project, environment or tags, or recording it in the stack ledger, failed. A first deploy is removed again through the compose delete path (named volumes are kept); a redeploy is left running.",
+        "fix": "Fix the cause named in the error, then plan and apply again; after a failed redeploy the next plan shows the drift."
       },
       "sync_secret_in_repo": {
-        "message": "已同步的文档包含明文密钥值。状态会指明文件和行号,绝不显示值。",
-        "fix": "请把明文替换为 secretRef,通过密钥 API 设置该值,并轮换已泄露的凭据。"
+        "message": "A synced document holds a literal secret value. The status names the file and line, never the value.",
+        "fix": "Replace the literal with a secretRef, set the value with the secrets API, then rotate the leaked credential."
       },
       "sync_disk_low": {
-        "message": "可用磁盘低于 stacks.sync_min_free_mb,因此同步未获取任何内容。",
-        "fix": "请释放控制平面数据卷的磁盘空间,或调低该设置。"
+        "message": "Free disk was below stacks.sync_min_free_mb, so the sync fetched nothing.",
+        "fix": "Free disk on the control plane data volume or lower the setting."
       },
       "sync_apply_failed": {
-        "message": "同步应用被拒绝或失败,堆栈保持不变。",
-        "fix": "请在同一提交上运行堆栈计划;检查堆栈锁、受保护的应用和应用设置。"
+        "message": "A sync apply was refused or failed and the stack was left unchanged.",
+        "fix": "Run the stack plan on the same commit; check the stack lock, protected apps and the apply setting."
       }
     }
   },
   "iacImport": {
-    "button": "导入 YAML",
-    "dialogTitle": "为 {{name}} 导入 YAML",
-    "dialogDescription": "粘贴或上传资源 YAML，预览变化后即可应用。",
-    "textLabel": "待预览的 YAML",
+    "button": "Import YAML",
+    "dialogTitle": "Import YAML for {{name}}",
+    "dialogDescription": "Paste or upload resource YAML, preview what would change, then apply it.",
+    "textLabel": "YAML to preview",
     "placeholder": "kind: App",
-    "preview": "预览",
-    "previewing": "规划中...",
-    "upload": "上传文件",
-    "uploadLabel": "上传 YAML 文件",
-    "cliNote": "或在终端中应用:",
-    "apply": "应用",
-    "applying": "正在应用...",
-    "applied": "已应用 {{applied}}，失败 {{failed}}。",
-    "confirmOthers": "此操作还会更改 {{name}} 以外的内容。也要应用吗？",
-    "confirmApply": "应用所有更改",
-    "previewAgain": "重新预览",
-    "cancel": "取消",
-    "loadCurrent": "编辑当前应用文件"
+    "preview": "Preview",
+    "previewing": "Planning...",
+    "upload": "Upload file",
+    "uploadLabel": "Upload a YAML file",
+    "cliNote": "Or apply from a terminal:",
+    "apply": "Apply",
+    "applying": "Applying...",
+    "applied": "Applied {{applied}}, failed {{failed}}.",
+    "confirmOthers": "This also changes things other than {{name}}. Apply these too?",
+    "confirmApply": "Apply all changes",
+    "previewAgain": "Preview again",
+    "cancel": "Cancel",
+    "loadCurrent": "Edit current app file"
   },
   "iacHelp": {
-    "hint": "点击某个键即可查看其作用。",
-    "default": "默认值：{{value}}。"
+    "hint": "Click a key to see what it does.",
+    "default": "Default: {{value}}."
   },
   "iacStudio": {
-    "tabFiles": "文件",
+    "tabFiles": "Files",
     "tabStudio": "Studio",
-    "templates": "模板",
-    "use": "使用",
-    "copy": "复制",
-    "useNamed": "使用模板 {{name}}",
-    "copyNamed": "复制模板 {{name}}",
-    "editor": "资源 YAML",
+    "templates": "Templates",
+    "use": "Use",
+    "copy": "Copy",
+    "useNamed": "Use template {{name}}",
+    "copyNamed": "Copy template {{name}}",
+    "editor": "Resource YAML",
     "placeholder": "version: 1\nkind: App\nmetadata:\n  name: web",
-    "cloudNote": "未开启云功能时，云类型会被拒绝。此处不需要输入云凭据。",
-    "planHash": "计划",
-    "beta": "测试版",
-    "codeDoc": "错误代码 {{code}}，打开参考文档",
-    "applyDisabled": "此实例已关闭应用操作。计划仍然可用。",
-    "replan": "重新计划",
-    "viewLabel": "编辑器视图",
-    "resultLabel": "计划结果",
-    "copyFailed": "无法复制到剪贴板",
+    "cloudNote": "Cloud kinds are rejected unless the cloud feature is on. No cloud credentials are entered here.",
+    "planHash": "Plan",
+    "beta": "Beta",
+    "codeDoc": "Error code {{code}}, open the reference",
+    "applyDisabled": "Apply is switched off on this instance. Plans still work.",
+    "replan": "Plan again",
+    "viewLabel": "Editor view",
+    "resultLabel": "Plan result",
+    "copyFailed": "Could not copy to the clipboard",
     "viewYaml": "YAML",
-    "viewForm": "表单",
-    "formLoading": "正在加载表单",
+    "viewForm": "Form",
+    "formLoading": "Loading the form",
     "stack": {
-      "title": "Stack 历史",
+      "title": "Stack history",
       "pick": "Stack",
-      "none": "还没有 stack。应用 stack 后,修订会显示在这里。",
-      "timeline": "修订时间线",
-      "noRevisions": "还没有修订。",
-      "loadFailed": "无法加载修订。",
-      "driftNone": "与最近一次应用的修订没有偏差。",
-      "diffLive": "与实时状态比较"
+      "none": "No stacks yet. Revisions appear here once a stack is applied.",
+      "timeline": "Revision timeline",
+      "noRevisions": "No revisions yet.",
+      "loadFailed": "Could not load the revisions.",
+      "driftNone": "No drift from the last applied revision.",
+      "diffLive": "Compare with live state"
     },
     "planAction": {
-      "create": "创建",
-      "update": "更新",
-      "delete": "删除",
-      "noop": "无变化",
-      "error": "错误"
+      "create": "Create",
+      "update": "Update",
+      "delete": "Delete",
+      "noop": "Unchanged",
+      "error": "Error"
     },
-    "multiDoc": "此文本包含多个文档。表单以只读方式显示第一个。请使用 YAML 编辑以修改任何一个。",
-    "parseLine": "此文档无法解析（第 {{line}} 行）。",
-    "editAsYaml": "以 YAML 编辑",
-    "exportedNote": "已从实时状态导出。密钥不会被包含，而是以引用形式导出。",
-    "copyYaml": "复制 YAML",
-    "copied": "已复制",
+    "multiDoc": "This text has more than one document. The form shows the first one read only. Edit as YAML to change any of them.",
+    "parseLine": "This document does not parse (line {{line}}).",
+    "editAsYaml": "Edit as YAML",
+    "exportedNote": "Exported from live state. Secrets are never included, they are exported as references.",
+    "copyYaml": "Copy YAML",
+    "copied": "Copied",
     "localTemplates": {
       "cron-job": {
-        "title": "定时任务",
-        "description": "按计划运行命令，或调用应用上的路径。"
+        "title": "Cron job",
+        "description": "Run a command or call a path on an app on a schedule."
       }
     }
   },
   "iacEstimate": {
-    "title": "估算",
+    "title": "Estimate",
     "verdict": {
-      "fits": "容量足够",
-      "does_not_fit": "容量不足",
-      "unknown": "无法判断"
+      "fits": "Fits",
+      "does_not_fit": "Does not fit",
+      "unknown": "Fit unknown"
     },
-    "added": "新增：CPU {{cpu}}m，内存 {{memory}}",
-    "nodes": "放置于：{{names}}",
-    "perMonth": "每月 {{amount}}",
-    "fromTo": "从 {{before}} 到 {{after}}",
-    "unsized": "未设定规格（缺少 CPU 和内存限制）：{{names}}",
-    "note": "仅为估算，并非账单。基于声明的限制、参考价格和简单的容量检查。"
+    "added": "Added: {{cpu}}m CPU, {{memory}} memory",
+    "nodes": "Placed on: {{names}}",
+    "perMonth": "{{amount}} per month",
+    "fromTo": "{{before}} to {{after}}",
+    "unsized": "Not sized (no CPU and memory limits): {{names}}",
+    "note": "Estimate only, not a bill. Declared limits against reference rates, and a first fit capacity check."
   }
 }
