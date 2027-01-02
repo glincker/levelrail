@@ -1,49 +1,49 @@
 {
   "toolCall": {
-    "noArguments": "Aucun argument.",
-    "rejected": "Rejeté",
-    "checked": "Vérifié",
-    "approved": "Approuvé",
-    "confirmationRequired": "Confirmation requise",
-    "approve": "Approuver",
-    "reject": "Rejeter",
-    "actingAs": "Agit en tant que {{user}}",
-    "actingAsWithAbility": "Agit en tant que {{user}} avec {{abilities}}"
+    "noArguments": "No arguments.",
+    "rejected": "Rejected",
+    "checked": "Checked",
+    "approved": "Approved",
+    "confirmationRequired": "Confirmation required",
+    "approve": "Approve",
+    "reject": "Reject",
+    "actingAs": "Acting as {{user}}",
+    "actingAsWithAbility": "Acting as {{user}} with {{abilities}}"
   },
   "page": {
-    "title": "Assistant IA",
-    "description": "Lit les journaux, les métriques et l’historique des déploiements. Demande toujours avant de déployer, restaurer ou redémarrer.",
-    "noProvider": "Aucun fournisseur d’IA configuré",
-    "noProviderBody": "Ajoutez votre propre clé API dans les paramètres pour commencer à discuter.",
-    "configure": "Configurer l’assistant IA"
+    "title": "AI assistant",
+    "description": "Reads logs, metrics and deploy history. Always asks before deploying, rolling back or restarting anything.",
+    "noProvider": "No AI provider configured",
+    "noProviderBody": "Add your own API key in Settings to start chatting.",
+    "configure": "Configure AI assistant"
   },
   "off": {
-    "title": "L’assistant IA est désactivé",
+    "title": "The AI assistant is off",
     "points": {
-      "reads": "Il lit vos applications, journaux, métriques et déploiements pour expliquer ce qui a échoué.",
-      "confirms": "Il demande votre confirmation avant toute modification.",
-      "key": "Vous utilisez votre propre clé de fournisseur de modèles."
+      "reads": "It reads your apps, logs, metrics and deploy history to explain what went wrong.",
+      "confirms": "It asks for your confirmation before anything changes.",
+      "key": "You bring your own model provider key."
     },
-    "askAdmin": "Demandez à un administrateur de l’activer.",
-    "enable": "Activer l’assistant",
-    "enabling": "Activation",
-    "enabled": "Assistant IA activé",
-    "error": "Activation impossible : {{message}}",
-    "agents": "Connecter plutôt votre outil IA"
+    "askAdmin": "Ask an administrator to turn it on.",
+    "enable": "Turn on the assistant",
+    "enabling": "Turning on",
+    "enabled": "AI assistant turned on",
+    "error": "Could not turn it on: {{message}}",
+    "agents": "Connect your own AI tool instead"
   },
   "sandboxEnv": {
-    "label": "Variables d'environnement à remplacer",
-    "hint": "Un KEY=VALUE par ligne. Appliqué par-dessus les réglages copiés et jamais réaffiché.",
-    "invalid": "La ligne {{line}} doit être au format KEY=VALUE."
+    "label": "Environment overrides",
+    "hint": "One KEY=VALUE per line. Applied on top of the copied settings, and never shown again.",
+    "invalid": "Line {{line}} must be KEY=VALUE."
   },
   "modelGpu": {
-    "legend": "GPU précises",
-    "hint": "Ne rien cocher pour choisir par nombre.",
-    "option": "GPU {{index}}, {{name}}, {{free}} libres"
+    "legend": "Specific GPUs",
+    "hint": "Leave all unchecked to choose by count.",
+    "option": "GPU {{index}}, {{name}}, {{free}} free"
   },
   "composer": {
-    "placeholder": "Posez une question sur les logs, les métriques, l'historique des déploiements...",
+    "placeholder": "Ask about logs, metrics, deploy history...",
     "label": "Message",
-    "send": "Envoyer"
+    "send": "Send"
   }
 }
