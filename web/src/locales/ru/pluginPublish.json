@@ -1,15 +1,15 @@
 {
-  "title": "Опубликовать свой плагин",
-  "description": "Создайте, подпишите и добавьте плагин в индекс с помощью CLI. Все команды работают офлайн и без входа в систему.",
+  "title": "Publish your own",
+  "description": "Make, sign and list a plugin with the CLI. Every command runs offline, with no login.",
   "steps": {
-    "create": "Создать папку плагина",
-    "validate": "Проверить манифест, затем отправить образ и закрепить его дайджест",
-    "publisherKey": "Создать ключ издателя",
-    "sign": "Подписать манифест",
-    "rootKey": "Создать отдельный ключ для индекса",
-    "draft": "Начать черновик индекса",
-    "add": "Добавить плагин в черновик",
-    "signIndex": "Подписать индекс"
+    "create": "Create a plugin folder",
+    "validate": "Check the manifest, then push your image and pin its digest",
+    "publisherKey": "Make your publisher key",
+    "sign": "Sign the manifest",
+    "rootKey": "Make a separate key for your index",
+    "draft": "Start an index draft",
+    "add": "Add the plugin to the draft",
+    "signIndex": "Sign the index"
   },
-  "host": "Levelrail не размещает индексы. Раздавайте index.json и манифесты со своего веб-сервера по HTTPS, затем добавьте источник выше, указав открытый ключ вашего индекса."
+  "host": "Levelrail hosts no index. Serve index.json and each manifest from your own HTTPS web server, then add the source above with your index public key."
 }
