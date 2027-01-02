@@ -98,8 +98,6 @@
     "confirm": "Type {{zone}} to confirm replacing",
     "preview": "Preview",
     "apply": "Apply",
-    "appliedToast_one": "{{count}} change applied",
-    "appliedToast_other": "{{count}} changes applied",
     "failedToast": "Import failed",
     "exportLead": "Download every record set except provider managed NS and SOA.",
     "exportBind": "Zone file",
@@ -109,10 +107,12 @@
     "extraPlaceholder": "vpn, portal, _acme-challenge",
     "rescan": "Look up",
     "nothingFound": "No records found at the current name servers.",
-    "foundAt_one": "{{count}} record set found at {{servers}}",
-    "foundAt_other": "{{count}} record sets found at {{servers}}",
     "keep": "Import {{name}} {{type}}",
     "skip": "Skip",
+    "appliedToast_one": "{{count}} change applied",
+    "appliedToast_other": "{{count}} changes applied",
+    "foundAt_one": "{{count}} record set found at {{servers}}",
+    "foundAt_other": "{{count}} record sets found at {{servers}}",
     "importSelected_one": "Import {{count}} set",
     "importSelected_other": "Import {{count}} sets"
   },
@@ -130,8 +130,6 @@
     "search": "Search name or value",
     "typeFilter": "Record type",
     "allTypes": "All types",
-    "count_one": "{{count}} record set",
-    "count_other": "{{count}} record sets",
     "add": "Add record",
     "clear": "Clear filters",
     "emptyTitle": "No records yet",
@@ -153,9 +151,11 @@
     "edit": "Edit {{name}} {{type}}",
     "delete": "Delete {{name}} {{type}}",
     "deleteTitle": "Delete {{name}} {{type}}?",
+    "confirmDelete": "Delete",
+    "count_one": "{{count}} record set",
+    "count_other": "{{count}} record sets",
     "deleteLead_one": "The record is removed at the provider right away.",
-    "deleteLead_other": "All {{count}} values are removed at the provider right away.",
-    "confirmDelete": "Delete"
+    "deleteLead_other": "All {{count}} values are removed at the provider right away."
   },
   "record": {
     "addTitle": "Add record",
@@ -290,15 +290,11 @@
     "delete": "Delete zone",
     "deleteTitle": "Delete {{zone}}?",
     "deleteLead": "The zone and its name servers are removed at the provider. The domain stops resolving if it is still delegated here.",
-    "deleteHasRecords_one": "The zone still has {{count}} record set beyond NS and SOA. Export it first if you may need it.",
-    "deleteHasRecords_other": "The zone still has {{count}} record sets beyond NS and SOA. Export them first if you may need them.",
     "typeName": "Type {{zone}} to confirm",
     "force": "Delete the records too",
     "deletedToast": "Deleted {{zone}}",
     "deleteFailed": "Could not delete the zone",
     "recordsByType": "Records by type",
-    "total_one": "{{count}} set in total",
-    "total_other": "{{count}} sets in total",
     "lastChanged": "Last changed",
     "by": "by {{who}} ({{action}})",
     "noChanges": "No change made from here yet.",
@@ -308,7 +304,11 @@
       "delegation": "Delegation",
       "propagation": "Propagation",
       "health": "Health checks"
-    }
+    },
+    "deleteHasRecords_one": "The zone still has {{count}} record set beyond NS and SOA. Export it first if you may need it.",
+    "deleteHasRecords_other": "The zone still has {{count}} record sets beyond NS and SOA. Export them first if you may need them.",
+    "total_one": "{{count}} set in total",
+    "total_other": "{{count}} sets in total"
   },
   "recordsControl": {
     "recordType": "Record type",
@@ -331,8 +331,6 @@
     "statusUnknown": "Unverified",
     "title": "DNS records",
     "titleNoProvider": "DNS records: no provider",
-    "count_one": "{{count}} DNS record",
-    "count_other": "{{count}} DNS records",
     "titleForZone": "DNS records for {{zone}}",
     "closeAdd": "Close",
     "noProvider": "No DNS provider is connected for records. Connect Cloudflare DNS, Route53 DNS or Google Cloud DNS below to list and edit this zone's records here.",
@@ -352,7 +350,9 @@
       "mx": "Enter a priority and mail host, such as 10 mail.example.com.",
       "srv": "Enter priority, weight, port and target, such as 10 5 5060 sip.example.com.",
       "caa": "Enter flags, tag and value, such as 0 issue \"letsencrypt.org\"."
-    }
+    },
+    "count_one": "{{count}} DNS record",
+    "count_other": "{{count}} DNS records"
   },
   "banner": {
     "description": "Connect a DNS provider to manage zones and records here, and see when name server changes have propagated.",
@@ -383,11 +383,11 @@
     "docs": "{{provider}} DNS docs"
   },
   "verification": {
-    "ok_one": "Token accepted. {{count}} zone is visible.",
-    "ok_other": "Token accepted. {{count}} zones are visible.",
     "failedTitle": "The saved token cannot manage DNS yet",
     "missing": "Missing permissions:",
-    "fix": "Fix the token: edit it in your provider dashboard, add the permissions above, then paste it here and save again."
+    "fix": "Fix the token: edit it in your provider dashboard, add the permissions above, then paste it here and save again.",
+    "ok_one": "Token accepted. {{count}} zone is visible.",
+    "ok_other": "Token accepted. {{count}} zones are visible."
   },
   "emptyState": {
     "noProvider": {
