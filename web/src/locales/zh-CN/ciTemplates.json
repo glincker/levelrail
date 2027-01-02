@@ -1,9 +1,9 @@
 {
   "ciTemplates": {
-    "title": "适用于你 CI 的流水线文件",
-    "infoTipLabel": "关于 CI 流水线文件",
-    "description": "选择你的 CI,即可获得此应用的现成流水线文件。GitHub、GitLab 和 CircleCI 使用短期的身份令牌,因此不会存储任何长期有效的内容。Jenkins 和 Buildkite 使用只能读取和部署的部署者令牌。",
-    "providerLabel": "CI 提供方",
+    "title": "Pipeline file for your CI",
+    "infoTipLabel": "About CI pipeline files",
+    "description": "Pick your CI to get a ready pipeline file for this app. GitHub, GitLab and CircleCI use a short-lived identity token, so nothing long-lived is stored. Jenkins and Buildkite use a deployer token that can only read and deploy.",
+    "providerLabel": "CI provider",
     "providers": {
       "github": "GitHub Actions",
       "gitlab": "GitLab CI",
@@ -11,21 +11,21 @@
       "jenkins": "Jenkins",
       "buildkite": "Buildkite"
     },
-    "needsDomain": "尚未设置仪表盘 URL。请在设置中设置,以便你的 CI 能访问此控制面。",
-    "oidcNote": "请先在从 CI 部署中添加受信任的流水线,这样你的 CI 中就不会存储任何令牌。",
+    "needsDomain": "No dashboard URL is set yet. Set one in Settings so your CI can reach this control plane.",
+    "oidcNote": "Add a trusted pipeline in Deploy from CI first, then no token is stored in your CI.",
     "token": {
-      "create": "创建部署者令牌",
-      "label": "部署者令牌",
-      "shownOnce": "请立即复制。之后不会再显示。",
-      "errorTitle": "无法创建令牌。",
-      "helpScoped": "此文件读取已存储的令牌。该令牌限于此应用所在的项目,可以读取和部署该项目中的每个应用,但无法触及项目之外的任何内容。它只能:{{abilities}}。请将其作为密钥存储在你的 CI 中。",
-      "helpInstallWide": "此文件读取已存储的令牌。此应用不属于任何项目,因此该令牌可以部署此服务器上的任何应用,并且只能:{{abilities}}。建议优先使用 OIDC 流水线,或先将应用移入某个项目。",
-      "helpUnavailable": "此文件读取已存储的令牌。此服务器无法将令牌限定在应用所在的项目,因此该令牌可以部署此服务器上的任何应用,并且只能:{{abilities}}。建议优先使用 OIDC 流水线。",
-      "createInstallWide": "创建全安装范围的令牌",
-      "helpProjectMissing": "此文件读取已存储的令牌。该应用指定的项目已不存在,因此令牌无法限定在项目内,并可以部署此服务器上的任何应用。它只能:{{abilities}}。请先修复应用的项目,或优先使用 OIDC 流水线。"
+      "create": "Create deployer token",
+      "label": "Deployer token",
+      "shownOnce": "Copy this now. It is not shown again.",
+      "errorTitle": "Could not create the token.",
+      "helpScoped": "This file reads a stored token. The token is limited to this app's project and can read and deploy every app in that project, nothing outside it. It can only: {{abilities}}. Store it as a secret in your CI.",
+      "helpInstallWide": "This file reads a stored token. This app is in no project, so the token can deploy any app on this server and can only: {{abilities}}. Prefer an OIDC pipeline, or move the app into a project first.",
+      "helpUnavailable": "This file reads a stored token. This server cannot limit a token to the app's project, so the token can deploy any app on this server and can only: {{abilities}}. Prefer an OIDC pipeline.",
+      "createInstallWide": "Create install-wide token",
+      "helpProjectMissing": "This file reads a stored token. The app names a project that no longer exists, so the token cannot be limited to a project and can deploy any app on this server. It can only: {{abilities}}. Fix the app's project first, or prefer an OIDC pipeline."
     },
-    "apiUrl": "在你的 CI 中将 LEVELRAIL_API_URL 设为 {{url}}。",
-    "download": "下载文件",
-    "staticHint": "这是静态站点,流水线会用 Levelrail CLI 发布构建后的文件夹,不会构建镜像。"
+    "apiUrl": "Set LEVELRAIL_API_URL to {{url}} in your CI.",
+    "download": "Download file",
+    "staticHint": "This is a static site, so the pipeline publishes your built folder with the Levelrail CLI. No image is built."
   }
 }
