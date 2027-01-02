@@ -1,22 +1,22 @@
 {
-  "header": "Verificação",
-  "none": "Não verificado",
-  "pass": "Verificado",
-  "fail": "Falhou",
+  "header": "Verification",
+  "none": "Not verified",
+  "pass": "Verified",
+  "fail": "Failed",
   "checksum": {
-    "matched": "Checksum confere",
-    "mismatch": "Checksum diferente",
-    "unchecked": "Checksum não verificado"
+    "matched": "Checksum matched",
+    "mismatch": "Checksum mismatch",
+    "unchecked": "Checksum not checked"
   },
-  "probe": "{{tables}} tabelas, ~{{rows}} linhas",
-  "noProbe": "Sem sonda",
+  "probe": "{{tables}} tables, ~{{rows}} rows",
+  "noProbe": "No probe",
   "duration": "{{ms}} ms",
   "load": {
-    "restores": "Não foi possível carregar o histórico de restaurações: {{error}}",
-    "clones": "Não foi possível carregar as restaurações em novos bancos de dados: {{error}}",
-    "pitr": "Não foi possível carregar as restaurações para um ponto no tempo: {{error}}",
-    "baseBackups": "Não foi possível carregar os backups base: {{error}}",
-    "status": "Não foi possível verificar se a restauração para um ponto no tempo está ativa: {{error}}",
-    "retry": "Tentar novamente"
+    "restores": "Could not load restore history: {{error}}",
+    "clones": "Could not load restores into new databases: {{error}}",
+    "pitr": "Could not load point-in-time restores: {{error}}",
+    "baseBackups": "Could not load base backups: {{error}}",
+    "status": "Could not check whether point-in-time restore is on: {{error}}",
+    "retry": "Try again"
   }
 }
