@@ -1,62 +1,61 @@
 {
   "page": {
-    "title": "トラフィック",
-    "description": "このコントロールプレーンの組み込みイングレス経由でルーティングされているすべてのドメインについて、実際にどのノードが処理しているか、到達可能かどうかを表示します。"
+    "title": "Traffic",
+    "description": "Every domain routed through this control plane's embedded ingress, which node actually serves it, and whether it can be reached."
   },
   "table": {
-    "label": "ルーティングされたドメイン",
-    "domain": "ドメイン",
-    "app": "アプリ",
-    "node": "ノード",
-    "reachable": "到達可否",
-    "port": "ポート",
+    "label": "Routed domains",
+    "domain": "Domain",
+    "app": "App",
+    "node": "Node",
+    "reachable": "Reachable",
+    "port": "Port",
     "tls": "TLS"
   },
   "reachable": {
-    "yes": "到達可能",
-    "no": "到達不可"
+    "yes": "Reachable",
+    "no": "Unreachable"
   },
-  "unreachableBanner_one": "1 個のドメインに到達できません。そのアプリは別のノードで実行されており、このコントロールプレーンのイングレスから使用可能なWireGuardメッシュ経路がありません。ネットワークページでメッシュのステータスを確認してください。",
-  "unreachableBanner_other": "{{count}} 個のドメインに到達できません。それらのアプリは別のノードで実行されており、このコントロールプレーンのイングレスから使用可能なWireGuardメッシュ経路がありません。ネットワークページでメッシュのステータスを確認してください。",
   "fix": {
-    "explanation": "このアプリのノードへのWireGuardメッシュ経路が使用できないため、組み込みイングレスから到達できません。メッシュを修正するか、アプリをこのノードに戻してください。",
-    "moveHere": "このノードへ移動"
+    "explanation": "The WireGuard mesh path to this app's node is not usable, so the embedded ingress cannot reach it. Fix the mesh, or move the app back to this node.",
+    "moveHere": "Move to this node"
   },
   "tlsSource": {
     "acme": "ACME",
-    "custom": "カスタム"
+    "custom": "Custom"
   },
   "empty": {
-    "title": "ルーティングされたドメインはまだありません",
-    "description": "アプリのドメインタブからドメインを接続すると、そのトラフィック経路がここに表示されます。"
+    "title": "No domains routed yet",
+    "description": "Connect a domain from an app's Domains tab to see its traffic path here."
   },
   "automaticDomain": {
-    "badge": "自動",
-    "testHint": "公開ワイルドカードDNSサービスによる無料のテスト用アドレスです。そのサービスがお使いのネットワークで名前解決できる間のみ動作します。本番環境では独自のドメインを追加してください。",
-    "hint": "DNSの設定なしでアプリが動作するよう、このサーバーのIPからLevelrailが割り当てたアドレスです。置き換えるには、下に独自のドメインを追加してください。",
-    "open": "開く",
-    "tlsNote": "この自動URLは、ドメインでHTTPSを有効にするまで自己署名証明書を使用します。通常のhttpは、このURLへ308でリダイレクトされます。"
+    "badge": "Automatic",
+    "testHint": "Free test address from a public wildcard-DNS service. Works only while that service resolves on your network. Add your own domain for production.",
+    "hint": "Assigned by Levelrail from this server's IP so the app works with no DNS setup. Add your own domain below to replace it.",
+    "open": "Open",
+    "tlsNote": "This automatic URL uses a self-signed certificate until HTTPS is enabled under Domains. Plain http gets a 308 redirect to it."
   },
   "banner": {
-    "description": "このコントロールプレーン経由でルーティングされるドメインがここに表示され、各ドメインを処理するノードと、到達可能かどうかも確認できます。"
+    "description": "Domains routed through this control plane will appear here, with the node that serves each one and whether it can be reached."
   },
   "config": {
-    "title": "生成されたプロキシ設定",
-    "description": "ingress が配信するルートとアプリが公開するポートの読み取り専用ビューです。環境変数の値やシークレットは表示されません。",
-    "filter": "アプリまたはドメインで絞り込む",
-    "routes": "Caddy ルート",
-    "noRoutes": "ルートはありません",
-    "ports": "公開ポート",
-    "noPorts": "公開ポートはありません",
-    "kind": "種類",
-    "container": "コンテナポート",
-    "host": "ホストポート",
-    "protocol": "プロトコル",
-    "bind": "バインド",
-    "auto": "自動",
+    "title": "Generated proxy config",
+    "description": "Read-only view of the routes the ingress serves and the ports apps publish. Env values and secrets are never shown.",
+    "filter": "Filter by app or domain",
+    "routes": "Caddy routes",
+    "noRoutes": "No routes",
+    "ports": "Published ports",
+    "noPorts": "No published ports",
+    "kind": "Kind",
+    "container": "Container port",
+    "host": "Host port",
+    "protocol": "Protocol",
+    "bind": "Bind",
+    "auto": "auto",
     "kinds": {
-      "routed": "ルーティング",
-      "published": "公開ポート"
+      "routed": "Routed",
+      "published": "Published"
     }
-  }
+  },
+  "unreachableBanner_other": "{{count}} domains are unreachable: their apps run on other nodes and this control plane's ingress has no usable WireGuard mesh path to them. Check the mesh status on the Network page."
 }
