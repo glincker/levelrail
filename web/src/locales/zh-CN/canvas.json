@@ -1,724 +1,724 @@
 {
   "viewSwitch": {
-    "label": "视图",
-    "dashboard": "仪表板",
-    "canvas": "画布"
+    "label": "View",
+    "dashboard": "Dashboard",
+    "canvas": "Canvas"
   },
-  "title": "{{name}}：画布",
-  "description": "添加应用和数据库，并把它们连接起来。每项更改都是草稿，在保存之前，你会以计划的形式审阅。",
+  "title": "{{name}}: Canvas",
+  "description": "Add apps and databases and wire them together. Every change is a draft you review as a plan before anything is saved.",
   "beta": "Beta",
-  "link": "画布",
-  "loadError": "无法为画布加载此项目。请检查网络连接后重新加载。",
-  "asideLabel": "连接",
+  "link": "Canvas",
+  "loadError": "Could not load this project for the canvas. Check your connection and reload.",
+  "asideLabel": "Connections",
   "iacOff": {
-    "title": "平台即代码已关闭",
-    "description": "画布通过平台即代码 API 把你的草稿转成计划，因此必须先开启该功能，才能审阅或应用。",
-    "action": "打开 Beta 功能"
+    "title": "Platform as code is switched off",
+    "description": "Canvas turns your draft into a plan with the platform-as-code API, so that feature has to be on before you can review or apply.",
+    "action": "Open beta features"
   },
   "empty": {
-    "title": "此项目中还没有任何内容",
-    "description": "使用上方按钮添加应用或数据库，或将其拖到此区域。应用更改之前不会创建任何内容。"
+    "title": "Nothing in this project yet",
+    "description": "Add an app or a database with the buttons above, or drag one onto this area. Nothing is created until you apply."
   },
   "draft": {
-    "title": "草稿",
-    "count_other": "{{count}} 项待处理更改",
-    "remove": "从草稿中移除：{{label}}",
-    "review": "审阅更改",
-    "discard": "丢弃草稿",
-    "restored": "已恢复你未保存的草稿",
-    "details": "详情",
-    "conflict": "此草稿已在别处更改，显示的是最新版本。",
-    "saveFailed": "未保存：{{reason}}。你的更改已保留在此设备上。",
-    "noteLabel": "部署备注",
-    "notePlaceholder": "此次部署的备注(可选)",
-    "becomes": "变为",
+    "title": "Draft",
+    "remove": "Remove from draft: {{label}}",
+    "review": "Review changes",
+    "discard": "Discard draft",
+    "restored": "Restored your unsaved draft",
+    "details": "Details",
+    "conflict": "This draft changed elsewhere, showing the latest version.",
+    "saveFailed": "Not saved: {{reason}}. Your changes are kept on this device.",
+    "noteLabel": "Deploy note",
+    "notePlaceholder": "Note for this deploy (optional)",
+    "becomes": "becomes",
     "state": {
-      "absent": "不存在",
-      "added": "已添加",
-      "running": "运行中",
-      "removed": "已移除",
-      "connected": "已连接",
-      "disconnected": "未连接",
-      "unlinked": "未关联",
-      "linked": "已关联",
-      "unrouted": "无路由",
-      "routedElsewhere": "已路由到其他应用",
-      "routed": "路由到此处",
-      "restarted": "已重启",
-      "redeployed": "已重新部署"
-    }
+      "absent": "Not there",
+      "added": "Added",
+      "running": "Running",
+      "removed": "Removed",
+      "connected": "Connected",
+      "disconnected": "Not connected",
+      "unlinked": "Not linked",
+      "linked": "Linked",
+      "unrouted": "No route",
+      "routedElsewhere": "Routed to another app",
+      "routed": "Routed here",
+      "restarted": "Restarted",
+      "redeployed": "Redeployed"
+    },
+    "count_other": "{{count}} pending changes"
   },
   "appForm": {
-    "title": "添加应用",
-    "description": "运行预构建镜像的新应用。应用后它会加入此项目。",
-    "name": "名称",
-    "image": "镜像",
-    "imageHint": "例如 ghcr.io/acme/web:1.2.3",
-    "port": "端口",
-    "submit": "添加到草稿"
+    "title": "Add an app",
+    "description": "A new app that runs a prebuilt image. It joins this project when you apply.",
+    "name": "Name",
+    "image": "Image",
+    "imageHint": "For example ghcr.io/acme/web:1.2.3",
+    "port": "Port",
+    "submit": "Add to draft"
   },
   "databaseForm": {
-    "title": "添加数据库",
-    "description": "此项目中的托管数据库。应用时才会创建。",
-    "name": "名称",
-    "engine": "引擎",
-    "version": "版本（可选）",
-    "versionHint": "留空则使用引擎默认版本。",
-    "submit": "添加到草稿"
+    "title": "Add a database",
+    "description": "A managed database in this project. It is created when you apply.",
+    "name": "Name",
+    "engine": "Engine",
+    "version": "Version (optional)",
+    "versionHint": "Leave blank to use the engine default.",
+    "submit": "Add to draft"
   },
   "connect": {
-    "title": "将应用连接到数据库",
-    "app": "应用",
-    "database": "数据库",
-    "envVar": "环境变量（可选）",
-    "envVarHint": "留空则由服务器选择。",
-    "submit": "添加连接",
-    "choose": "选择",
-    "needBoth": "画布上至少需要一个应用和一个数据库才能连接它们。",
-    "exists": "这两项已经连接。"
+    "title": "Connect an app to a database",
+    "app": "App",
+    "database": "Database",
+    "envVar": "Environment variable (optional)",
+    "envVarHint": "Leave blank and the server picks one.",
+    "submit": "Add connection",
+    "choose": "Choose",
+    "needBoth": "You need at least one app and one database on the canvas to connect them.",
+    "exists": "These two are already connected."
   },
   "connections": {
-    "title": "连接",
-    "none": "还没有应用连接到数据库。",
-    "remove": "移除 {{app}} 到 {{database}} 的连接",
-    "more": "显示 {{shown}} / {{total}} 个连接。"
+    "title": "Connections",
+    "none": "No app is connected to a database yet.",
+    "remove": "Remove connection from {{app}} to {{database}}",
+    "more": "Showing {{shown}} of {{total}} connections."
   },
   "limits": {
-    "title": "暂不可在此编辑",
-    "body": "卷、域名、负载均衡器和依赖项。请在应用本身中更改这些内容。"
+    "title": "Not editable here yet",
+    "body": "Volumes, domains, load balancers and dependencies. Change those from the app itself."
   },
   "errors": {
-    "required": "此字段为必填项。",
-    "format": "请使用小写字母、数字和连字符，并以字母或数字开头和结尾。",
-    "taken": "画布上已存在同名的内容。",
-    "port": "请输入 1 到 65535 之间的端口。",
-    "envVar": "请使用字母、数字和下划线，且不能以数字开头。"
+    "required": "This field is required.",
+    "format": "Use lowercase letters, numbers and hyphens, starting and ending with a letter or number.",
+    "taken": "Something with this name already exists on the canvas.",
+    "port": "Enter a port between 1 and 65535.",
+    "envVar": "Use letters, numbers and underscores, not starting with a number."
   },
   "ops": {
-    "addApp": "添加应用 {{name}}（{{image}}）",
-    "addDatabase": "添加 {{engine}} 数据库 {{name}}",
-    "connect": "将 {{app}} 连接到 {{database}}",
-    "disconnect": "断开 {{app}} 与 {{database}} 的连接",
-    "removeApp": "移除应用 {{name}}",
-    "removeDatabase": "移除数据库 {{name}}",
-    "addTemplate": "从模板 {{template}} 添加 {{name}}",
-    "addServiceRef": "将 {{app}} 连接到 {{target}}",
-    "routeDomain": "将 {{host}} 路由到 {{app}}",
-    "restartApp": "重启应用 {{name}}",
-    "redeployApp": "重新部署应用 {{name}}"
+    "addApp": "Add app {{name}} ({{image}})",
+    "addDatabase": "Add {{engine}} database {{name}}",
+    "connect": "Connect {{app}} to {{database}}",
+    "disconnect": "Disconnect {{app}} from {{database}}",
+    "removeApp": "Remove app {{name}}",
+    "removeDatabase": "Remove database {{name}}",
+    "addTemplate": "Add {{name}} from template {{template}}",
+    "addServiceRef": "Wire {{app}} to {{target}}",
+    "routeDomain": "Route {{host}} to {{app}}",
+    "restartApp": "Restart app {{name}}",
+    "redeployApp": "Redeploy app {{name}}"
   },
   "review": {
-    "title": "审阅更改",
-    "description": "这是应用后会执行的操作。目前还没有任何更改。",
-    "descriptionApplied": "应用此草稿的结果。",
-    "planning": "正在生成计划...",
+    "title": "Review changes",
+    "description": "This is what applying would do. Nothing has been changed yet.",
+    "descriptionApplied": "The result of applying this draft.",
+    "planning": "Building the plan...",
     "planError": {
-      "title": "无法生成计划",
-      "retry": "重试",
-      "issuesNext": "请返回，修复或移除上面指出的项目，然后重新审阅。",
-      "generic": "请检查服务器是否可达，以及你是否对此项目有写入权限，然后重试。"
+      "title": "The plan could not be built",
+      "retry": "Try again",
+      "issuesNext": "Go back, fix or remove the item named above, then review again.",
+      "generic": "Check that the server is reachable and that you can write to this project, then try again."
     },
-    "serverChanges": "来自服务器的计划",
+    "serverChanges": "Plan from the server",
     "steps": {
-      "title": "连接更改",
-      "note": "这些会在上面的计划应用之后按此顺序运行。服务器不会预览它们。",
-      "connect": "将 {{app}} 以 {{envVar}} 连接到 {{database}}",
-      "connectAuto": "将 {{app}} 连接到 {{database}}",
-      "disconnect": "断开 {{app}} 与 {{database}} 的连接（{{envVar}}）",
-      "unsupported": "{{app}} 是通过其 app.yaml 而不是通过连接来访问 {{database}} 的，因此画布无法移除它。请改为编辑 app.yaml。",
-      "loading": "正在查找当前连接...",
-      "template": "将模板 {{templateId}} 安装为 {{name}}",
-      "serviceRef": "将 {{app}} 的 {{envVar}} 设为 {{target}} 的内部 URL",
-      "domain": "将 {{host}} 路由到 {{app}}",
-      "domainMove": "将 {{host}} 从 {{fromApp}} 移到 {{app}}",
-      "restart": "重启 {{app}}。重启期间会短暂不可用。",
-      "redeploy": "使用当前镜像重新部署 {{app}}。受保护的环境可能需要审批。",
-      "noAbility": "你的账号无权执行此操作。"
+      "title": "Connection changes",
+      "note": "These run after the plan above is applied, in this order. The server does not preview them.",
+      "connect": "Connect {{app}} to {{database}} as {{envVar}}",
+      "connectAuto": "Connect {{app}} to {{database}}",
+      "disconnect": "Disconnect {{app}} from {{database}} ({{envVar}})",
+      "unsupported": "{{app}} reaches {{database}} through its app.yaml, not a connection, so Canvas cannot remove it. Edit app.yaml instead.",
+      "loading": "Looking up current connections...",
+      "template": "Install template {{templateId}} as {{name}}",
+      "serviceRef": "Set {{envVar}} on {{app}} to the internal URL of {{target}}",
+      "domain": "Route {{host}} to {{app}}",
+      "domainMove": "Move {{host}} from {{fromApp}} to {{app}}",
+      "restart": "Restart {{app}}. It is briefly unavailable while it restarts.",
+      "redeploy": "Redeploy {{app}} with its current image. A protected environment may ask for approval.",
+      "noAbility": "Your account is not allowed to do this."
     },
-    "nothing": "没有可应用的内容。",
-    "apply": "应用",
-    "applying": "应用中...",
-    "back": "返回编辑",
+    "nothing": "Nothing to apply.",
+    "apply": "Apply",
+    "applying": "Applying...",
+    "back": "Back to editing",
     "applied": {
-      "title": "已应用",
-      "failed": "部分更改未能应用",
-      "failedNext": "失败步骤之后的内容均未运行。请修复下方指出的原因，然后重新审阅剩余的更改。",
-      "done": "完成"
+      "title": "Applied",
+      "failed": "Some changes did not apply",
+      "failedNext": "Nothing after the failed step ran. Fix the cause named below, then review the remaining changes again.",
+      "done": "Done"
     },
     "stepStatus": {
-      "applied": "已应用",
-      "failed": "失败：{{error}}",
-      "skipped": "已跳过",
-      "pending": "等待审批"
+      "applied": "Applied",
+      "failed": "Failed: {{error}}",
+      "skipped": "Skipped",
+      "pending": "Waiting for approval"
     },
     "removals": {
-      "title": "移除项",
-      "note": "其他更改应用后逐项删除，先应用后数据库。数据卷会保留，不会被清除。",
-      "app": "移除应用 {{name}}",
-      "database": "移除数据库 {{name}}",
-      "impact": "{{volumes}} 个卷，{{domains}} 个域名",
-      "type": "输入 {{name}} 以确认",
-      "dataKept": "数据会保留：已移除的项目可在“最近删除”中恢复。"
+      "title": "Removals",
+      "note": "These are deleted one by one after the other changes, apps before databases. Data volumes are kept, not erased.",
+      "app": "Remove app {{name}}",
+      "database": "Remove database {{name}}",
+      "impact": "Has {{volumes}} volume(s), {{domains}} domain(s)",
+      "type": "Type {{name}} to confirm",
+      "dataKept": "Data is kept: a removed item can be restored from Recently deleted."
     },
     "guard": {
-      "title": "已停止应用",
-      "body": "自审阅后计划或移除列表已更改：{{items}}。请关闭此对话框并重新审阅。"
+      "title": "Apply stopped",
+      "body": "The plan or removal list changed since you reviewed it: {{items}}. Close this dialog and review again."
     }
   },
   "toast": {
-    "applied": "画布更改已应用。",
-    "failed": "部分画布更改未能应用。"
+    "applied": "Canvas changes applied.",
+    "failed": "Some Canvas changes did not apply."
   },
   "palette": {
-    "label": "添加到草稿",
-    "hint": "拖到画布上，或直接点击。将应用上的加号拖到数据库即可连接。",
+    "label": "Add to draft",
+    "hint": "Drag onto the canvas, or click. Drag the plus on an app to a database to connect them.",
     "item": {
-      "app": "应用",
+      "app": "App",
       "postgres": "Postgres",
       "redis": "Redis",
       "mysql": "MySQL"
     },
     "add": {
-      "app": "添加应用",
-      "postgres": "添加 Postgres 数据库",
-      "redis": "添加 Redis 数据库",
-      "mysql": "添加 MySQL 数据库"
+      "app": "Add app",
+      "postgres": "Add Postgres database",
+      "redis": "Add Redis database",
+      "mysql": "Add MySQL database"
     },
-    "fromTemplate": "从模板添加",
-    "projectsInGroup": "分组内的项目"
+    "fromTemplate": "From template",
+    "projectsInGroup": "Projects in group"
   },
   "removed": {
-    "status": "将移除",
-    "remove": "移除",
-    "undo": "撤销移除",
-    "removeLabel": "将 {{name}} 加入移除队列",
-    "undoLabel": "撤销移除 {{name}}"
+    "status": "Removing",
+    "remove": "Remove",
+    "undo": "Undo remove",
+    "removeLabel": "Queue removal of {{name}}",
+    "undoLabel": "Undo removal of {{name}}"
   },
   "focus": {
-    "selected": "已选择 {{kind}} {{name}}",
-    "openTab": "打开 {{tab}}",
-    "open": "打开"
+    "selected": "Selected {{kind}} {{name}}",
+    "openTab": "Open {{tab}}",
+    "open": "Open"
   },
   "pending": {
-    "label": "待处理的画布草稿",
-    "open": "打开",
-    "apply": "应用",
-    "discardTitle": "放弃此草稿?",
-    "discardBody": "待处理的更改将被移除。尚未应用任何内容。",
-    "discardFailed": "无法放弃草稿,请重试。"
+    "label": "Pending canvas draft",
+    "open": "Open",
+    "apply": "Apply",
+    "discardTitle": "Discard this draft?",
+    "discardBody": "The pending changes are removed for everyone using your account. Nothing has been applied.",
+    "discardFailed": "Could not discard the draft. Try again."
   },
   "templatePicker": {
-    "title": "从模板添加",
-    "description": "从目录中选择模板。它会作为应用加入草稿，并在应用时安装。",
-    "search": "搜索模板",
-    "loadError": "无法加载模板目录。",
-    "list": "模板",
-    "empty": "没有匹配的模板。",
-    "name": "名称",
-    "submit": "添加到草稿"
+    "title": "Add from a template",
+    "description": "Pick a catalog template. It is added to the draft as an app and installs when you apply.",
+    "search": "Search templates",
+    "loadError": "Could not load the template catalog.",
+    "list": "Templates",
+    "empty": "No template matches.",
+    "name": "Name",
+    "submit": "Add to draft"
   },
   "shell": {
-    "switchToCanvas": "切换到 Canvas 模式",
-    "switchToClassic": "切换到经典模式",
+    "switchToCanvas": "Switch to Canvas mode",
+    "switchToClassic": "Switch to Classic mode",
     "dock": {
-      "label": "快速导航",
-      "projects": "项目",
-      "servers": "服务器",
-      "domains": "域名",
-      "account": "账户",
-      "classic": "经典模式",
-      "dashboards": "仪表盘"
+      "label": "Quick navigation",
+      "projects": "Projects",
+      "servers": "Servers",
+      "domains": "Domains",
+      "account": "Account",
+      "classic": "Classic mode",
+      "dashboards": "Dashboards"
     },
     "top": {
-      "projects": "项目",
-      "home": "首页",
-      "search": "搜索",
-      "switchProject": "切换项目",
-      "tabs": "项目分区"
+      "projects": "Projects",
+      "home": "Home",
+      "search": "Search",
+      "switchProject": "Switch project",
+      "tabs": "Project sections"
     },
     "tabs": {
-      "architecture": "架构",
-      "observability": "可观测性",
-      "logs": "日志",
-      "settings": "设置"
+      "architecture": "Architecture",
+      "observability": "Observability",
+      "logs": "Logs",
+      "settings": "Settings"
     },
     "offer": {
-      "title": "试试 Canvas 模式",
-      "body": "用项目墙和实时地图取代侧边栏。随时可从底部坞切换回来。",
-      "try": "试用 Canvas",
-      "dismiss": "关闭"
+      "title": "Try Canvas mode",
+      "body": "A project wall and a live map instead of the sidebar. Switch back any time from the dock.",
+      "try": "Try Canvas",
+      "dismiss": "Dismiss"
     },
     "panel": {
-      "app": "应用",
-      "noApps": "此项目还没有应用",
-      "noAppsBody": "在“架构”标签页添加应用后，它的日志和指标会显示在这里。",
-      "team": "团队:",
-      "noTeam": "无",
-      "appSettings": "应用设置"
+      "app": "App",
+      "noApps": "No apps in this project yet",
+      "noAppsBody": "Add an app from the Architecture tab and its logs and metrics show up here.",
+      "team": "Team:",
+      "noTeam": "None",
+      "appSettings": "App settings"
     },
     "hud": {
-      "menu": "画布菜单"
+      "menu": "Canvas menu"
     }
   },
   "wall": {
-    "title": "项目",
-    "search": "搜索项目、应用、数据库",
-    "sort": "项目排序",
+    "title": "Projects",
+    "search": "Search projects, apps, databases",
+    "sort": "Sort projects",
     "sorts": {
-      "name": "名称",
-      "newest": "最新",
-      "oldest": "最早"
+      "name": "Name",
+      "newest": "Newest",
+      "oldest": "Oldest"
     },
-    "layoutGrid": "网格",
-    "layoutList": "列表",
-    "mapLabel": "按层级的项目地图:边缘、服务、数据",
-    "mapError": "地图不可用",
-    "loading": "加载中",
-    "online": "{{total}} 个中 {{online}} 个在线",
+    "layoutGrid": "Grid",
+    "layoutList": "List",
+    "mapLabel": "Project map by level: edge, services, data",
+    "mapError": "Map unavailable",
+    "loading": "Loading",
+    "online": "{{online}} of {{total}} online",
     "empty": {
-      "title": "还没有项目",
-      "description": "创建第一个项目,即可在这里看到它的应用和数据库。",
-      "templates": "从模板开始"
+      "title": "No projects yet",
+      "description": "Create your first project to see its apps and databases on the wall.",
+      "templates": "Start from a template"
     },
     "noMatch": {
-      "title": "没有匹配的项目",
-      "description": "换个名称试试。",
-      "clear": "清除搜索"
+      "title": "No project matches",
+      "description": "Try another name.",
+      "clear": "Clear search"
     },
-    "lastDeploy": "最近部署 {{when}}",
-    "noDeploys": "尚无部署",
+    "lastDeploy": "Last deploy {{when}}",
+    "noDeploys": "No deploys yet",
     "groups": {
-      "title": "{{name}} 中的分组",
-      "description": "用于整理本项目应用和数据库的文件夹。删除分组不会删除其中的内容。",
-      "manage": "管理 {{name}} 的分组",
-      "nameLabel": "分组名称",
-      "namePlaceholder": "新分组名称",
-      "create": "添加分组",
-      "save": "保存",
-      "rename": "重命名 {{name}}",
-      "delete": "删除 {{name}}",
-      "deleteTitle": "删除分组 {{name}}?",
-      "deleteBody": "其中的应用和数据库会保留,变为未分组。",
-      "deleteConfirm": "删除分组",
-      "assign": "{{name}} 的分组",
-      "ungrouped": "未分组",
-      "filter": "按分组筛选",
-      "all": "全部分组",
-      "listLabel": "分组",
-      "resourcesLabel": "应用和数据库",
+      "title": "Groups in {{name}}",
+      "description": "Folders for apps and databases in this project. Deleting a group keeps what is inside it.",
+      "manage": "Manage groups for {{name}}",
+      "nameLabel": "Group name",
+      "namePlaceholder": "New group name",
+      "create": "Add group",
+      "save": "Save",
+      "rename": "Rename {{name}}",
+      "delete": "Delete {{name}}",
+      "deleteTitle": "Delete group {{name}}?",
+      "deleteBody": "Apps and databases in it are kept and become ungrouped.",
+      "deleteConfirm": "Delete group",
+      "assign": "Group for {{name}}",
+      "ungrouped": "No group",
+      "filter": "Filter by group",
+      "all": "All groups",
+      "listLabel": "Groups",
+      "resourcesLabel": "Apps and databases",
       "empty": {
-        "title": "还没有分组",
-        "description": "先在上方添加分组,再把应用和数据库归入其中。"
+        "title": "No groups yet",
+        "description": "Add a group above, then file apps and databases into it."
       },
       "kind": {
-        "app": "应用",
-        "database": "数据库"
+        "app": "App",
+        "database": "Database"
       },
-      "count_other": "{{count}} 项",
-      "more_other": "另有 {{count}} 项"
+      "count_other": "{{count}} items",
+      "more_other": "+{{count}} more"
     }
   },
   "sheet": {
-    "label": "{{name}} 详情",
-    "resize": "调整面板大小",
-    "pin": "固定面板",
-    "unpin": "取消固定面板",
-    "pinFull": "已达到固定面板上限",
-    "close": "关闭面板",
-    "closeTab": "关闭 {{name}} 标签页",
-    "stack": "已固定的面板",
-    "tabsLabel": "资源标签页",
-    "openClassic": "在经典页面中打开",
+    "label": "{{name}} details",
+    "resize": "Resize sheet",
+    "pin": "Pin sheet",
+    "unpin": "Unpin sheet",
+    "pinFull": "Pin limit reached",
+    "close": "Close sheet",
+    "closeTab": "Close {{name}} tab",
+    "stack": "Pinned sheets",
+    "tabsLabel": "Resource tabs",
+    "openClassic": "Open in classic page",
     "tab": {
-      "overview": "概览",
-      "deployments": "部署",
-      "variables": "变量",
-      "domains": "域名",
-      "metrics": "指标",
-      "console": "控制台",
-      "settings": "设置",
-      "data": "数据",
-      "credentials": "凭据",
-      "backups": "备份",
-      "extensions": "扩展",
-      "apps": "应用"
+      "overview": "Overview",
+      "deployments": "Deployments",
+      "variables": "Variables",
+      "domains": "Domains",
+      "metrics": "Metrics",
+      "console": "Console",
+      "settings": "Settings",
+      "data": "Data",
+      "credentials": "Credentials",
+      "backups": "Backups",
+      "extensions": "Extensions",
+      "apps": "Apps"
     },
     "reason": {
       "database": {
-        "data": "数据浏览器尚未放入此面板,请在经典页面中打开。",
-        "credentials": "凭据尚未放入此面板,请在经典页面中打开。",
-        "backups": "备份位于数据库设置中,请在经典页面中打开。",
-        "metrics": "数据库指标尚未放入此面板,请在经典页面中打开。",
-        "settings": "数据库设置尚未放入此面板,请在经典页面中打开。"
+        "data": "The data explorer is not in the sheet yet. Open it on the classic page.",
+        "credentials": "Credentials are not in the sheet yet. Open them on the classic page.",
+        "backups": "Backups live in the database settings. Open them on the classic page.",
+        "metrics": "Database metrics are not in the sheet yet. Open them on the classic page.",
+        "settings": "Database settings are not in the sheet yet. Open them on the classic page."
       }
     },
-    "allTabs": "所有标签页",
+    "allTabs": "All tabs",
     "server": {
-      "noApps": "此服务器上没有运行任何应用。",
-      "settingsHint": "服务器设置、标签和维护位于服务器页面。",
-      "openSettings": "打开服务器设置",
-      "notFound": "此服务器不在节点列表中。"
+      "noApps": "No apps run on this server.",
+      "settingsHint": "Server settings, labels and maintenance live on the server page.",
+      "openSettings": "Open server settings",
+      "notFound": "This server is not in the node list."
     }
   },
   "snapshot": {
-    "svg": "将地图保存为 SVG",
-    "png": "将地图保存为 PNG",
-    "failed": "无法导出地图。"
+    "svg": "Save map as SVG",
+    "png": "Save map as PNG",
+    "failed": "Could not export the map."
   },
   "health": {
-    "title": "健康状况(过去24小时)",
-    "bucket": "{{time}}:{{state}}",
-    "uptime": "可用率 {{percent}}%",
-    "noData": "暂无探测数据",
-    "summary_other": "过去24小时可用率 {{percent}}%,事件 {{count}} 起",
-    "summaryDown_other": "事件 {{count}} 起,24 小时内停机 {{minutes}} 分钟",
-    "noIncidents": "24 小时内没有事件",
-    "summaryNone": "过去24小时没有健康数据",
+    "title": "Health, last 24 hours",
+    "bucket": "{{time}}: {{state}}",
+    "uptime": "{{percent}}% up",
+    "noData": "No probe data yet",
+    "noIncidents": "No incidents in 24 h",
+    "summaryNone": "No health data in the last 24 hours",
     "state": {
-      "up": "正常",
-      "degraded": "降级",
-      "down": "宕机",
-      "deploying": "部署中",
-      "unknown": "未知"
-    }
+      "up": "Up",
+      "degraded": "Degraded",
+      "down": "Down",
+      "deploying": "Deploying",
+      "unknown": "Unknown"
+    },
+    "summary_other": "Up {{percent}} percent in the last 24 hours, {{count}} incidents",
+    "summaryDown_other": "{{count}} incidents, {{minutes}} min down in 24 h"
   },
   "compose": {
-    "open": "粘贴 compose",
-    "title": "粘贴 compose 文件",
-    "description": "请先在地图上查看每个服务。点击创建之前不会创建任何内容。",
-    "name": "堆栈名称",
-    "yaml": "Compose 文件",
+    "open": "Paste compose",
+    "title": "Paste a compose file",
+    "description": "See every service on the map first. Nothing is created until you press Create.",
+    "name": "Stack name",
+    "yaml": "Compose file",
     "placeholder": "services:\n  web:\n    image: nginx",
-    "file": "Compose 文件上传",
-    "chooseFile": "选择文件",
-    "dropHint": "或将 .yml 或 .yaml 文件拖放到此框中",
-    "fileType": "仅接受 .yml 和 .yaml 文件。",
-    "fileTooLarge": "该文件超过 {{kb}} KB。请只粘贴 compose 文件。",
-    "noServices": "此文件中没有可创建的服务。",
-    "preview": "在地图上预览",
-    "previewing": "读取中...",
-    "cancel": "取消",
-    "reviewLabel": "Compose 审核",
-    "reviewTitle_other": "compose 文件中的 {{count}} 个服务",
-    "notCreated": "尚未创建",
-    "create": "创建",
-    "creating": "创建中...",
-    "build": "从源代码构建",
-    "port": "端口 {{port}}",
-    "dependsOn": "在 {{list}} 之后",
-    "created": "堆栈已创建",
-    "nameTaken": "已存在名为 {{name}} 的堆栈，请选择新名称。",
-    "newName": "新堆栈名称",
-    "fileFailed": "已创建，但部分服务无法归入此项目。"
+    "file": "Compose file upload",
+    "chooseFile": "Choose file",
+    "dropHint": "or drop a .yml or .yaml file on the box",
+    "fileType": "Only .yml and .yaml files are accepted.",
+    "fileTooLarge": "That file is over {{kb}} KB. Paste only the compose file.",
+    "noServices": "This file has no services to create.",
+    "preview": "Preview on map",
+    "previewing": "Reading...",
+    "cancel": "Cancel",
+    "reviewLabel": "Compose review",
+    "notCreated": "Not created yet",
+    "create": "Create",
+    "creating": "Creating...",
+    "build": "built from source",
+    "port": "port {{port}}",
+    "dependsOn": "after {{list}}",
+    "created": "Stack created",
+    "nameTaken": "A stack named {{name}} exists. Pick a new name.",
+    "newName": "New stack name",
+    "fileFailed": "Created, but some services could not be filed under this project.",
+    "reviewTitle_other": "{{count}} services from your compose file"
   },
   "template": {
-    "open": "从模板创建",
-    "title": "从模板开始",
-    "description": "先在地图上查看它的服务。在你检查并点击部署之前不会部署任何内容。",
-    "pick": "模板",
-    "placeholder": "选择模板",
-    "noServices": "此模板没有可放置的服务。",
-    "failed": "无法读取模板。",
-    "reviewLabel": "模板审阅",
-    "reviewTitle_other": "{{name}}:{{count}} 个服务"
+    "open": "From a template",
+    "title": "Start from a template",
+    "description": "See its services on the map first. Nothing is deployed until you review and press Deploy.",
+    "pick": "Template",
+    "placeholder": "Choose a template",
+    "noServices": "This template has no services to place.",
+    "failed": "Could not read the template.",
+    "reviewLabel": "Template review",
+    "reviewTitle_other": "{{name}}: {{count}} services"
   },
   "zones": {
     "meshLines": {
-      "group": "专用网络连接",
-      "label": "{{a}} 到 {{b}}：{{status}}",
+      "group": "Private network links",
+      "label": "{{a}} to {{b}}: {{status}}",
       "status": {
-        "ok": "已连接",
-        "degraded": "不稳定",
-        "down": "已断开",
-        "unknown": "未知"
+        "ok": "connected",
+        "degraded": "degraded",
+        "down": "down",
+        "unknown": "unknown"
       }
     },
-    "viewLabel": "画布视图",
-    "viewMap": "关系图",
-    "viewServers": "服务器",
-    "thisServer": "当前服务器",
-    "controlPlane": "控制平面",
-    "gpus": "GPU:{{total}}",
+    "viewLabel": "Canvas view",
+    "viewMap": "Map",
+    "viewServers": "Servers",
+    "thisServer": "This server",
+    "controlPlane": "Control plane",
+    "gpus": "GPUs: {{total}}",
     "health": {
-      "healthy": "正常",
-      "attention": "需要关注",
-      "cordoned": "已封锁",
-      "offline": "离线",
-      "pending": "待处理",
-      "unknown": "未知"
+      "healthy": "Healthy",
+      "attention": "Needs attention",
+      "cordoned": "Cordoned",
+      "offline": "Offline",
+      "pending": "Pending",
+      "unknown": "Unknown"
     },
     "reserved": {
-      "cpu": "已预留 CPU",
-      "memory": "已预留内存"
+      "cpu": "CPU reserved",
+      "memory": "Memory reserved"
     },
-    "dropHere": "将应用或数据库拖到这里",
-    "empty": "本项目在此没有运行任何内容",
-    "moveNamed": "将 {{name}} 迁移到其他服务器",
-    "moveToServer": "迁移到服务器",
-    "otherProjects": "来自其他项目:{{total}}",
-    "links": "网格链路",
+    "dropHere": "Drop an app or database here",
+    "empty": "Nothing from this project runs here",
+    "moveNamed": "Move {{name}} to another server",
+    "moveToServer": "Move to server",
+    "otherProjects": "From other projects: {{total}}",
+    "links": "Mesh links",
     "link": {
-      "ok": "{{name}}:已连接",
-      "degraded": "{{name}}:质量下降",
-      "down": "{{name}}:已断开",
-      "unknown": "{{name}}:未知"
+      "ok": "{{name}}: connected",
+      "degraded": "{{name}}: degraded",
+      "down": "{{name}}: down",
+      "unknown": "{{name}}: unknown"
     },
-    "whatIf": "如果它宕机会怎样?",
-    "loading": "正在加载服务器...",
-    "loadError": "无法加载服务器视图:{{reason}}",
+    "whatIf": "What if it dies?",
+    "loading": "Loading servers...",
+    "loadError": "Could not load the servers view: {{reason}}",
     "stats": {
-      "servers": "服务器",
-      "clouds": "云",
-      "regions": "区域",
-      "workloads": "工作负载"
+      "servers": "Servers",
+      "clouds": "Clouds",
+      "regions": "Regions",
+      "workloads": "Workloads"
     },
     "risk": {
-      "replicas_one_zone": "{{name}} 的全部 {{replicas}} 个副本都在同一可用区。",
-      "replicas_one_provider": "{{name}} 的全部 {{replicas}} 个副本都在同一服务商。",
-      "noBackups": "{{name}} 没有备份",
-      "backupFailing": "{{name}} 的备份失败",
-      "workload": "{{name}} 需要关注",
-      "server": "{{name}} 状态异常",
-      "disk": "{{name}}: 磁盘已用 {{percent}}%",
-      "memory": "{{name}}: 内存已用 {{percent}}%",
-      "deployFailed": "{{name}} 的最近一次部署失败",
-      "volumeNoBackups": "{{name}} 没有备份",
-      "volumeBackupFailing": "{{name}} 的备份失败",
-      "domain": "域名 {{name}} 需要处理"
+      "replicas_one_zone": "All {{replicas}} replicas of {{name}} are in one zone.",
+      "replicas_one_provider": "All {{replicas}} replicas of {{name}} are with one provider.",
+      "noBackups": "{{name}} has no backups",
+      "backupFailing": "Backups of {{name}} are failing",
+      "workload": "{{name}} needs attention",
+      "server": "{{name}} is not healthy",
+      "disk": "{{name}}: disk {{percent}}% full",
+      "memory": "{{name}}: memory {{percent}}% used",
+      "deployFailed": "The last deploy of {{name}} failed",
+      "volumeNoBackups": "{{name}} has no backups",
+      "volumeBackupFailing": "Backups of {{name}} are failing",
+      "domain": "Domain {{name}} needs attention"
     },
-    "unlabeledCloud": "自管理",
-    "singleServer": "所有内容运行在一台服务器上。添加第二台服务器后即可迁移应用和数据库。",
-    "addServer": "添加服务器",
+    "unlabeledCloud": "Self-managed",
+    "singleServer": "Everything runs on one server. A second server lets you move apps and databases.",
+    "addServer": "Add a server",
     "move": {
-      "from": "来源:{{name}}。",
-      "checking": "正在检查能否迁移...",
-      "noCheck": "无法检查此次迁移：{{reason}}",
-      "cannot": "无法迁移到那里。",
-      "retryable": "问题可能会自行解决。请稍后重新检查。",
-      "again": "重新检查",
-      "offline": "迁移数据期间它将处于离线状态。",
-      "online": "它保持在线：新副本通过检查后才停止旧副本。",
+      "from": "From {{name}}.",
+      "checking": "Checking whether this can move...",
+      "noCheck": "Could not check this move: {{reason}}",
+      "cannot": "This cannot be moved there.",
+      "retryable": "This may clear up by itself. Check again in a moment.",
+      "again": "Check again",
+      "offline": "It will be offline while its data moves.",
+      "online": "It stays online: the new copy is checked before the old one stops.",
       "data": {
-        "volume_copy": "已存储的数据会复制到新服务器。",
-        "logical_dump_restore": "数据会先导出，再导入到新服务器上的新副本。"
+        "volume_copy": "Its stored data is copied to the new server.",
+        "logical_dump_restore": "Its data is exported, then loaded into a fresh copy on the new server."
       },
       "image_stream": {
-        "app": "该应用在本机构建，因此会传送到新服务器。",
-        "database": "数据库软件会传送到新服务器。"
+        "app": "The app was built here, so it is sent across to the new server.",
+        "database": "The database software is sent across to the new server."
       },
       "image_pull": {
-        "app": "新服务器会先下载该应用。",
-        "database": "新服务器会先下载数据库软件。"
+        "app": "The new server downloads the app first.",
+        "database": "The new server downloads the database software first."
       },
-      "size": "需要复制的数据：约 {{size}}。",
-      "sizeUnknown": "数据量暂时未知。"
+      "size": "Data to copy: about {{size}}.",
+      "sizeUnknown": "The amount of data is not known yet."
     },
     "failure": {
-      "title": "如果 {{name}} 宕机会怎样?",
-      "subtitle": "仅模拟,不会迁移任何内容。",
-      "running": "正在模拟...",
-      "summary": "受影响:{{displaced}}。无处可去:{{unplaced}}。",
-      "stays": "无法迁移:{{reason}}",
-      "movesTo": "将迁移到 {{name}}",
-      "close": "关闭"
+      "title": "What if {{name}} dies?",
+      "subtitle": "A dry run. Nothing is moved.",
+      "running": "Simulating...",
+      "summary": "Displaced: {{displaced}}. With nowhere to go: {{unplaced}}.",
+      "stays": "Cannot move: {{reason}}",
+      "movesTo": "Would move to {{name}}",
+      "close": "Close"
     },
     "headline": {
-      "ok": "一切正常",
-      "attention": "风险项: {{total}}",
-      "risks": "需要关注的内容"
+      "ok": "Everything is healthy",
+      "attention": "Things at risk: {{total}}",
+      "risks": "What needs attention"
     },
     "meter": {
       "cpu": "CPU",
-      "memory": "内存",
-      "disk": "磁盘",
-      "of": "{{used}} / {{total}}"
+      "memory": "Memory",
+      "disk": "Disk",
+      "of": "{{used}} of {{total}}"
     },
-    "serverCount": "服务器: {{total}}",
-    "addHint": "将应用分布到更多云和区域。",
-    "stage": "服务器画布。拖动可平移。",
+    "serverCount": "Servers: {{total}}",
+    "addHint": "Spread your apps across more clouds and regions.",
+    "stage": "Servers canvas. Drag to pan.",
     "zoom": {
-      "in": "放大",
-      "out": "缩小",
-      "fit": "适应屏幕"
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "fit": "Fit to screen"
     },
     "drag": {
-      "checking": "检查中...",
-      "accepts": "可迁移到此处",
-      "refuses": "无法迁移到此处",
-      "unknown": "无法检查"
+      "checking": "Checking...",
+      "accepts": "Can move here",
+      "refuses": "Cannot move here",
+      "unknown": "Could not check"
     },
-    "openNamed": "打开 {{name}}",
-    "moveShort": "迁移",
+    "openNamed": "Open {{name}}",
+    "moveShort": "Move",
     "action": {
-      "setUpBackups": "设置备份",
-      "fixBackups": "修复备份",
-      "freeSpace": "释放空间",
-      "open": "查看",
-      "seeDeploy": "查看部署"
+      "setUpBackups": "Set up backups",
+      "fixBackups": "Fix backups",
+      "freeSpace": "Free up space",
+      "open": "View",
+      "seeDeploy": "View deploy"
     },
-    "viewOverview": "概览",
+    "viewOverview": "Overview",
     "follow": {
-      "cancel": "取消迁移",
-      "cancelNamed": "取消迁移 {{name}}",
-      "cancelling": "正在取消...",
-      "cancelNote": "在新副本开始接管之前可以取消。",
-      "cancelled": "迁移已取消",
-      "cancelledHint": "{{name}} 仍在原服务器上。",
-      "steps": "步骤",
-      "history": "迁移记录",
-      "historyTitle": "迁移记录",
-      "historyHint": "服务器之间的近期迁移，最新的在前。",
-      "historyLoading": "正在加载迁移记录...",
-      "historyEmpty": "尚未迁移任何内容。",
-      "route": "从 {{from}} 到 {{to}}",
-      "toastCancelled": "已取消迁移 {{name}}。",
+      "cancel": "Cancel move",
+      "cancelNamed": "Cancel the move of {{name}}",
+      "cancelling": "Cancelling...",
+      "cancelNote": "You can cancel until the new copy starts to take over.",
+      "cancelled": "Move cancelled",
+      "cancelledHint": "{{name}} stayed on its original server.",
+      "steps": "Steps",
+      "history": "Move history",
+      "historyTitle": "Move history",
+      "historyHint": "Recent moves between your servers, newest first.",
+      "historyLoading": "Loading moves...",
+      "historyEmpty": "Nothing has been moved yet.",
+      "route": "{{from}} to {{to}}",
+      "toastCancelled": "Move of {{name}} cancelled.",
       "toast": {
-        "rolled_back": "{{name}} 的迁移已回滚。",
-        "failed": "{{name}} 的迁移失败。"
+        "rolled_back": "Move of {{name}} was rolled back.",
+        "failed": "Move of {{name}} failed."
       }
     },
-    "arrived": "刚刚添加",
+    "arrived": "Just added",
     "area": {
-      "ask": "如果它宕机了会怎样？{{name}}",
-      "lost": "丢失的服务器：{{names}}",
-      "controlPlane": "控制平面运行在这里。它宕机期间，任何内容都不会自动迁移。",
-      "summary": "保持停机：{{down}}。将迁移：{{moves}}。",
-      "nothing": "这些服务器上没有运行任何内容。",
-      "goesToo": "只能迁移到 {{name}}，但它也会丢失",
-      "approximate": "每台服务器单独模拟，因此其他服务器的空闲容量可能被重复计算。"
+      "ask": "What if it dies? {{name}}",
+      "lost": "Servers lost: {{names}}",
+      "controlPlane": "The control plane runs here. While it is down, nothing moves by itself.",
+      "summary": "Stays down: {{down}}. Would move: {{moves}}.",
+      "nothing": "Nothing runs on these servers.",
+      "goesToo": "Would only move to {{name}}, which is lost too",
+      "approximate": "Each server is simulated on its own, so free room on the others may be counted twice."
     },
     "trend": {
-      "cpu": "容器 CPU",
-      "memory": "容器内存",
-      "label": "{{name}} 趋势，当前 {{value}}"
+      "cpu": "Container CPU",
+      "memory": "Container memory",
+      "label": "{{name}} trend, now {{value}}"
     },
-    "rtt": "控制平面往返时间：{{ms}} 毫秒",
-    "drain": "排空",
-    "saving": "正在保存...",
+    "rtt": "Round trip from control plane: {{ms}} ms",
+    "drain": "Drain",
+    "saving": "Saving...",
     "pause": {
-      "trigger": "暂停",
-      "title": "暂停在 {{name}} 上新建部署？",
-      "preview": "此处继续运行的应用和数据库：{{total}}。不会迁移任何内容，也不会新增部署。"
+      "trigger": "Pause",
+      "title": "Pause new placements on {{name}}?",
+      "preview": "Apps and databases here that keep running: {{total}}. Nothing is moved and nothing new is placed."
     },
     "resume": {
-      "trigger": "恢复",
-      "title": "恢复在 {{name}} 上部署？",
-      "preview": "此处现有应用和数据库：{{total}}。可以再次新增部署，不会迁回任何内容。"
+      "trigger": "Resume",
+      "title": "Resume placements on {{name}}?",
+      "preview": "Apps and databases here now: {{total}}. New ones can be placed again. Nothing is moved back."
     },
     "many": {
-      "select": "选择 {{name}} 一起迁移",
-      "selected": "已选择：{{total}}",
-      "move": "一起迁移",
-      "clear": "清除选择",
-      "view": "查看批量迁移",
-      "title": "一次迁移多个",
-      "subtitle": "先逐个迁移数据库。遇到第一次拒绝即停止其余项目。",
-      "target": "迁移到",
-      "already": "已在该服务器上",
-      "blocked": "不会迁移：前面的项目被拒绝。",
-      "queued": "等待中",
-      "moving": "正在迁移...",
-      "moved": "已迁移",
-      "stopped": "在此停止：{{reason}}",
-      "cancelled": "已取消，其余项目未开始。",
-      "notMoved": "未迁移",
-      "start": "迁移 {{total}} 项",
-      "keepOpen": "可以关闭此窗口。离开服务器视图后，仍在等待的项目将不会开始。"
+      "select": "Select {{name}} to move together",
+      "selected": "Selected: {{total}}",
+      "move": "Move together",
+      "clear": "Clear selection",
+      "view": "See the group move",
+      "title": "Move several at once",
+      "subtitle": "Databases move first, one at a time. The first refusal stops the rest.",
+      "target": "Move to",
+      "already": "Already there",
+      "blocked": "Will not be moved: an earlier one is refused.",
+      "queued": "Waiting its turn",
+      "moving": "Moving...",
+      "moved": "Moved",
+      "stopped": "Stopped here: {{reason}}",
+      "cancelled": "Cancelled, so the rest were not started.",
+      "notMoved": "Not moved",
+      "start": "Move {{total}}",
+      "keepOpen": "You can close this window. Leaving the servers view stops the ones still waiting."
     }
   },
   "board": {
     "summary": {
-      "projects_other": "{{count}} 个项目",
-      "today_other": "今天部署 {{shown}} 次"
+      "projects_other": "{{count}} projects",
+      "today_other": "{{shown}} deploys today"
     },
-    "chart_other": "过去 {{days}} 天部署 {{count}} 次，失败 {{failed}} 次",
-    "chartDay_other": "{{date}}：部署 {{count}} 次，失败 {{failed}} 次",
-    "chartSummary_other": "{{days}} 天内部署 {{count}} 次",
-    "openMap": "打开拓扑图",
-    "mapEmpty": "还没有应用",
+    "openMap": "Open map",
+    "mapEmpty": "No apps yet",
     "view": {
-      "label": "自定义视图",
-      "summary": "摘要行",
-      "maps": "卡片缩略图",
-      "unassigned": "未归入项目",
-      "newTile": "新建项目卡片",
-      "activity": "最近活动"
+      "label": "Customize view",
+      "summary": "Summary line",
+      "maps": "Card maps",
+      "unassigned": "Not in a project",
+      "newTile": "New project tile",
+      "activity": "Recent activity"
     },
     "unassigned": {
-      "title_other": "{{count}} 个资源未归入项目",
-      "more_other": "另外 {{count}} 个"
+      "title_other": "{{count}} resources not in a project",
+      "more_other": "{{count}} more"
     },
     "tile": {
-      "text": "将另一个应用及其数据归为一组",
-      "repo": "从代码仓库部署",
-      "template": "从模板开始"
+      "text": "Group another app and its data",
+      "repo": "Deploy from a repository",
+      "template": "Start from a template"
     },
     "recent": {
-      "title": "最近活动"
+      "title": "Recent activity"
     },
     "status": {
-      "building": "构建中",
-      "queued": "排队中",
-      "ready": "已上线",
-      "failed": "失败",
-      "canceled": "已取消",
-      "held": "已暂停",
-      "awaiting_approval": "等待审批",
-      "rolled_back": "已回滚",
-      "superseded": "已被取代",
-      "refused": "已拒绝"
-    }
+      "building": "Building",
+      "queued": "Queued",
+      "ready": "Live",
+      "failed": "Failed",
+      "canceled": "Canceled",
+      "held": "Held",
+      "awaiting_approval": "Awaiting approval",
+      "rolled_back": "Rolled back",
+      "superseded": "Superseded",
+      "refused": "Refused"
+    },
+    "chart_other": "{{count}} deploys in the last {{days}} days, {{failed}} failed",
+    "chartDay_other": "{{date}}: {{count}} deploys, {{failed}} failed",
+    "chartSummary_other": "{{count}} deploys in {{days}} days"
   },
   "overview": {
     "headline": {
-      "empty": "尚未部署任何内容",
-      "ok": "一切运行正常",
-      "attention": "需要处理的事项：{{total}}",
-      "unknown": "部分检查不可用"
+      "empty": "Nothing is deployed yet",
+      "ok": "Everything looks healthy",
+      "attention": "Things that need attention: {{total}}",
+      "unknown": "Some checks are unavailable"
     },
-    "running": "运行中：{{total}} 个应用和数据库中的 {{running}} 个",
-    "loading": "正在加载概览...",
-    "loadError": "部分信息无法加载：{{reason}}",
-    "present": "演示",
-    "exitPresent": "退出演示",
-    "attention": "需要处理",
-    "seeMap": "在地图上查看",
-    "seeServers": "查看服务器",
+    "running": "Running: {{running}} of {{total}} apps and databases",
+    "loading": "Loading the overview...",
+    "loadError": "Some facts could not load: {{reason}}",
+    "present": "Present",
+    "exitPresent": "Exit presentation",
+    "attention": "Needs attention",
+    "seeMap": "See on map",
+    "seeServers": "See servers",
     "backups": {
-      "title": "备份",
-      "open": "打开备份",
-      "nothing": "这里没有需要备份的数据。",
-      "summary": "已备份：{{total}} 项中的 {{covered}} 项",
-      "verified": "已测试恢复",
-      "unverified": "尚未测试恢复",
-      "failing": "失败",
-      "missing": "未备份"
+      "title": "Backups",
+      "open": "Open backups",
+      "nothing": "Nothing here stores data to back up.",
+      "summary": "Backed up: {{covered}} of {{total}}",
+      "verified": "Restore tested",
+      "unverified": "Not yet restore tested",
+      "failing": "Failing",
+      "missing": "Not backed up"
     },
     "deploys": {
-      "title": "部署",
-      "none": "最近 {{days}} 天没有部署。",
-      "summary": "最近 {{days}} 天部署 {{total}} 次，失败 {{failed}} 次。",
+      "title": "Deploys",
+      "none": "No deploys in the last {{days}} days.",
+      "summary": "{{total}} deploys in the last {{days}} days, {{failed}} failed.",
       "status": {
-        "building": "构建中",
-        "queued": "排队中",
-        "ready": "已上线",
-        "failed": "失败",
-        "canceled": "已取消",
-        "held": "已暂停",
-        "awaiting_approval": "等待审批",
-        "rolled_back": "已回滚",
-        "superseded": "已替换",
-        "refused": "已拒绝"
+        "building": "Building",
+        "queued": "Queued",
+        "ready": "Live",
+        "failed": "Failed",
+        "canceled": "Canceled",
+        "held": "Held",
+        "awaiting_approval": "Waiting for approval",
+        "rolled_back": "Rolled back",
+        "superseded": "Replaced",
+        "refused": "Refused"
       }
     },
     "places": {
-      "title": "运行位置",
-      "counts": "服务器：{{servers}}。此处的应用和数据库：{{workloads}}。",
-      "cpu": "已预留 CPU",
-      "memory": "内存",
-      "disk": "磁盘",
-      "hint": "百分比显示各位置中占用最高的服务器。"
+      "title": "Where it runs",
+      "counts": "Servers: {{servers}}. Apps and databases here: {{workloads}}.",
+      "cpu": "CPU reserved",
+      "memory": "Memory",
+      "disk": "Disk",
+      "hint": "Percentages show the fullest server in each place."
     },
-    "retry": "重试"
+    "retry": "Retry"
   }
 }
