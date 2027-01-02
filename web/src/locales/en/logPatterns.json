@@ -1,8 +1,8 @@
 {
   "title": "New since the last deploy",
-  "count_one": "{{count}} line",
-  "count_other": "{{count}} lines",
   "alert": "Alert me",
   "mute": "Mute",
-  "failed": "Could not mute"
+  "failed": "Could not mute",
+  "count_one": "{{count}} line",
+  "count_other": "{{count}} lines"
 }
