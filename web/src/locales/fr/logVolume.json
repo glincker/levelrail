@@ -1,11 +1,11 @@
 {
-  "title": "Volume des journaux",
-  "hint": "Faites glisser ou cliquez sur les barres pour choisir la période",
-  "errors": "Erreurs",
-  "warnings": "Avertissements",
-  "other": "Autres",
-  "bucketLabel": "{{time}} : lignes {{total}}, erreurs {{errors}}, avertissements {{warnings}}",
-  "tableCaption": "Lignes de journal par tranche horaire",
-  "time": "Heure",
+  "title": "Log volume",
+  "hint": "Drag or click bars to set the time range",
+  "errors": "Errors",
+  "warnings": "Warnings",
+  "other": "Other",
+  "bucketLabel": "{{time}}: {{total}} lines, {{errors}} errors, {{warnings}} warnings",
+  "tableCaption": "Log lines per time slice",
+  "time": "Time",
   "total": "Total"
 }
