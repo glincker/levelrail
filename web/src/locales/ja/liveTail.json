@@ -1,24 +1,24 @@
 {
-  "mode": "表示",
-  "addApp": "アプリを追加",
-  "full": "上限は {{count}} 個です",
-  "filter": "行を絞り込む",
-  "pause": "一時停止",
-  "resume": "再開（新着 {{count}} 件）",
-  "retry": "再試行",
-  "remove": "{{app}} の追跡を停止",
-  "label": "ライブログ",
-  "empty": "最大 {{count}} 個のアプリを追加して、ログをまとめて追跡できます。",
-  "noMatch": "条件に一致する行はありません。",
-  "waiting": "最初の行を待っています。",
+  "mode": "View",
+  "addApp": "Add an app",
+  "full": "{{count}} apps is the limit",
+  "filter": "Filter lines",
+  "pause": "Pause",
+  "resume": "Resume ({{count}} new)",
+  "retry": "Retry",
+  "remove": "Stop following {{app}}",
+  "label": "Live logs",
+  "empty": "Add up to {{count}} apps to follow their logs together.",
+  "noMatch": "No lines match the filter.",
+  "waiting": "Waiting for the first line.",
   "modes": {
-    "search": "検索",
-    "live": "ライブ"
+    "search": "Search",
+    "live": "Live"
   },
   "state": {
-    "connecting": "接続中",
-    "open": "ライブ",
-    "reconnecting": "再接続中",
-    "closed": "停止"
+    "connecting": "Connecting",
+    "open": "Live",
+    "reconnecting": "Reconnecting",
+    "closed": "Stopped"
   }
 }
