@@ -106,16 +106,10 @@
     "health": "Health",
     "healthScore": "Health {{score}}",
     "healthPass": "Health OK",
-    "failing_one": "{{count}} failing check",
-    "failing_other": "{{count}} failing checks",
-    "warning_one": "{{count}} warning",
-    "warning_other": "{{count}} warnings",
     "resources": "Resources",
     "cpu": "CPU {{value}}%",
     "disk": "Disk {{size}}",
     "domains": "Domains",
-    "domainCount_one": "{{count}} domain",
-    "domainCount_other": "{{count}} domains",
     "noDomains": "Add a domain",
     "deploys": "Deploys",
     "deployLatest": "Deploy {{status}}",
@@ -131,6 +125,12 @@
       "canceled": "canceled",
       "refused": "refused",
       "pending": "pending"
-    }
+    },
+    "failing_one": "{{count}} failing check",
+    "failing_other": "{{count}} failing checks",
+    "warning_one": "{{count}} warning",
+    "warning_other": "{{count}} warnings",
+    "domainCount_one": "{{count}} domain",
+    "domainCount_other": "{{count}} domains"
   }
 }
