@@ -118,7 +118,9 @@
     "source": "実行元",
     "duration": "所要時間",
     "error": "エラー",
-    "openLogs": "デプロイログを開く"
+    "openLogs": "デプロイログを開く",
+    "copyImage": "イメージをコピー",
+    "copyCommit": "コミット SHA をコピー"
   },
   "dashboard": {
     "title": "メトリクス",
@@ -127,6 +129,8 @@
     "hint": "チャートを選択すると、その時点を調査できます。マーカーを選択すると、デプロイの詳細が表示されます。"
   },
   "range": {
+    "invalidTime": "有効な現地の日時を入力してください。",
+    "invalidOrder": "終了日時は開始日時より後にしてください。",
     "from": "開始",
     "to": "終了",
     "apply": "範囲を適用"
@@ -624,7 +628,8 @@
     "tooltip": "メモ: {{text}} ({{author}}、{{time}})",
     "byline": "{{author}}、{{time}}",
     "delete": "削除",
-    "deleteNote": "メモを削除: {{text}}"
+    "deleteNote": "メモを削除: {{text}}",
+    "deleted": "メモを削除しました"
   },
   "levelChips": {
     "filter": "ログレベルで絞り込む",

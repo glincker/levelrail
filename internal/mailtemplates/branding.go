@@ -7,8 +7,9 @@ import (
 	"net/url"
 	"os"
 	"regexp"
-	"strconv"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // FooterLink is one labelled https link in the email footer.
@@ -58,12 +59,7 @@ func LimitsFromEnv() BrandingLimits {
 }
 
 func envInt(name string, def int) int {
-	if v, ok := os.LookupEnv(name); ok {
-		if n, err := strconv.Atoi(strings.TrimSpace(v)); err == nil && n > 0 {
-			return n
-		}
-	}
-	return def
+	return envnum.IntPos(strings.TrimSpace(os.Getenv(name)), def)
 }
 
 var brandColorRe = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)

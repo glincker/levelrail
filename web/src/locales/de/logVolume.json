@@ -1,0 +1,11 @@
+{
+  "title": "Log-Volumen",
+  "hint": "Balken ziehen oder anklicken, um den Zeitraum festzulegen",
+  "errors": "Fehler",
+  "warnings": "Warnungen",
+  "other": "Sonstige",
+  "bucketLabel": "{{time}}: Zeilen {{total}}, Fehler {{errors}}, Warnungen {{warnings}}",
+  "tableCaption": "Logzeilen je Zeitabschnitt",
+  "time": "Zeit",
+  "total": "Gesamt"
+}

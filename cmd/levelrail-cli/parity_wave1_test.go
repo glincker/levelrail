@@ -19,7 +19,6 @@ func TestRun_ParityWave1Verbs(t *testing.T) {
 	}{
 		{"summary node-profile", []string{"summary", "node-profile", "n1"}, http.MethodGet, "/api/v1/nodes/n1/profile", ""},
 		{"summary connect-info", []string{"summary", "connect-info"}, http.MethodGet, "/api/v1/client/connect-info", ""},
-		{"summary app-login-delete", []string{"summary", "app-login-delete", "db", "shop"}, http.MethodDelete, "/api/v1/databases/db/app-logins/shop", ""},
 		{"limits bootstrap-show", []string{"limits", "bootstrap-show"}, http.MethodGet, "/api/v1/bootstrap-scripts/limits", ""},
 		{"summary slo", []string{"summary", "slo"}, http.MethodGet, "/api/v1/slo/summary", ""},
 		{"summary overview", []string{"summary", "overview"}, http.MethodGet, "/api/v1/overview", ""},
@@ -58,9 +57,12 @@ func TestRun_ParityWave1Verbs(t *testing.T) {
 }
 
 func TestRun_ParityWave1UnknownVerb(t *testing.T) {
-	var stdout, stderr bytes.Buffer
-	if code := run("levelrail-cli", []string{"summary", "nope"}, &stdout, &stderr, func(string) (string, bool) { return "", false }); code != exitUsage {
-		t.Fatalf("exit %d", code)
+	// Deleting an app login needs a typed confirmation, so only "databases users" offers it.
+	for _, args := range [][]string{{"summary", "nope"}, {"summary", "app-login-delete", "db", "shop"}} {
+		var stdout, stderr bytes.Buffer
+		if code := run("levelrail-cli", args, &stdout, &stderr, func(string) (string, bool) { return "", false }); code != exitUsage {
+			t.Fatalf("%v: exit %d, want %d", args, code, exitUsage)
+		}
 	}
 }
 

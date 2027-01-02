@@ -179,5 +179,39 @@
     "failed": "无法检查 DNS:{{message}}",
     "noRisks": "本次检查未发现故障转移风险,但这不代表故障转移一定有效。",
     "ttlUnknown": "记录的 TTL 未知。"
+  },
+  "issue": {
+    "dns_not_resolving": {
+      "title": "{{host}} 尚无法解析",
+      "hint": "在 DNS 记录指向此服务器之前，访问者无法访问。"
+    },
+    "unreachable": {
+      "title": "{{host}} 没有响应",
+      "hint": "域名可以解析，但 HTTPS 没有任何响应。"
+    },
+    "dns_drift": {
+      "title": "DNS 记录已更改",
+      "hint": "已发布的内容与 Levelrail 的预期不一致。"
+    },
+    "dns_not_proxied": {
+      "title": "流量未经代理",
+      "hint": "请求会直接到达你的服务器。"
+    },
+    "tunnel_unhealthy": {
+      "title": "隧道状态异常",
+      "hint": "经隧道的流量可能失败。"
+    },
+    "no_always_https": {
+      "title": "HTTP 未跳转到 HTTPS",
+      "hint": "访问者仍可不加密地打开网站。"
+    },
+    "cert_expired": {
+      "title": "证书已过期",
+      "hint": "续期之前浏览器会向访问者发出警告。"
+    },
+    "cert_expiring": {
+      "title": "证书即将过期",
+      "hint": "请在浏览器开始警告前续期。"
+    }
   }
 }

@@ -1,0 +1,15 @@
+{
+  "title": "Permanecer conectado",
+  "toggle": "Manter conectado neste dispositivo",
+  "askAgain": "Será pedido um novo acesso em {{date}}.",
+  "askAgainIdle": "Será pedido um novo acesso em {{date}}, ou antes após {{idle}} sem uso.",
+  "teamIdle": "A política da sua equipe desconecta você após {{idle}} sem uso.",
+  "teamLifetime": "A política da sua equipe desconecta você {{time}} depois do acesso.",
+  "host": "Este acesso funciona apenas em {{host}}.",
+  "confirm": {
+    "title": "Deixar de manter este dispositivo conectado?",
+    "body": "Esta sessão pode ser mais antiga que o limite normal, então desativar pode desconectar você agora.",
+    "action": "Desativar"
+  },
+  "stepUp": "Confirme sua identidade para manter este dispositivo conectado."
+}

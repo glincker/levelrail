@@ -71,7 +71,8 @@
     "noParameters": "Nenhum parâmetro foi definido.",
     "payload": "Corpo do webhook",
     "rerun": "Reexecução",
-    "payloadValue": "{{size}} ({{type}}), disponível para os jobs como PIPELINE_WEBHOOK_PAYLOAD, nunca executado"
+    "payloadValue": "{{size}} ({{type}}), disponível para os jobs como PIPELINE_WEBHOOK_PAYLOAD, nunca executado",
+    "copyCommit": "Copiar SHA do commit"
   },
   "report": {
     "reported": "Reportado ao {{provider}}",
@@ -370,6 +371,8 @@
     "body": "Mostra o status da execução e dos jobs sem login. Sem logs, segredos ou ações. Ele expira.",
     "create": "Criar link",
     "creating": "Criando...",
+    "revokeTitle": "Revogar todos os links de status?",
+    "revokeBody": "Todos os lugares onde um link de status está incorporado deixam de funcionar.",
     "revoke": "Revogar todos os links",
     "revoked": "Links revogados: {{count}}",
     "url": "URL do link de status",
@@ -664,7 +667,8 @@
     "started": "Iniciado",
     "duration": "Duração",
     "forge": "Status no forge",
-    "empty": "Nenhuma execução ainda."
+    "empty": "Nenhuma execução ainda.",
+    "loadMore": "Carregar mais"
   },
   "syncBar": {
     "connect": "Conecte um repositório git para manter os pipelines sincronizados com seu diretório de pipelines.",

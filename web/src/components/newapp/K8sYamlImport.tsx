@@ -9,6 +9,7 @@ import {
   type K8sImportResponse,
   type K8sSeverity,
 } from '../../queries/importK8s'
+import { useTextFilePick } from '../../hooks/useTextFilePick'
 
 const SEVERITY_STYLE: Record<K8sSeverity, string> = {
   blocker: 'text-destructive',
@@ -123,6 +124,7 @@ export function K8sYamlImport() {
   const [force, setForce] = useState(false)
   const preview = useImportK8s()
   const create = useImportK8s()
+  const picker = useTextFilePick()
   const plan = preview.data
   const done = create.data?.applied ? create.data : null
   const refused = create.data && !create.data.applied ? create.data : null
@@ -138,7 +140,9 @@ export function K8sYamlImport() {
     create.reset()
   }
   const load = (file: File | undefined) => {
-    if (file) void file.text().then(edit)
+    void picker.read(file).then((text) => {
+      if (text !== null) edit(text)
+    })
   }
 
   return (
@@ -178,6 +182,11 @@ export function K8sYamlImport() {
           }}
         />
       </label>
+      {picker.error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {picker.error}
+        </p>
+      ) : null}
       {done ? <Created report={done} /> : null}
       {!done && plan ? <Report report={refused ?? plan} /> : null}
       {refused?.issues?.map((issue) => (

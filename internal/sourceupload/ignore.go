@@ -2,6 +2,7 @@ package sourceupload
 
 import (
 	"bufio"
+	"fmt"
 	"os"
 	"path"
 	"path/filepath"
@@ -63,6 +64,8 @@ func editorConfig(rel string) bool {
 // envTemplates are .env.* files that carry no secrets by convention.
 var envTemplates = []string{".env.example", ".env.sample", ".env.template"}
 
+const maxIgnoreLine = 1 << 20
+
 // ignoreSet decides which paths are excluded from an archive.
 type ignoreSet struct {
 	defaults gitignore.Matcher
@@ -82,13 +85,14 @@ func newIgnoreSet(include []string) *ignoreSet {
 	return s
 }
 
-func (s *ignoreSet) addFile(absFile string, domain []string) {
+func (s *ignoreSet) addFile(absFile string, domain []string) error {
 	f, err := os.Open(absFile) //nolint:gosec // reads a .gitignore inside the directory being packed
 	if err != nil {
-		return
+		return nil
 	}
 	defer func() { _ = f.Close() }()
 	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 0, 4096), maxIgnoreLine)
 	added := false
 	for sc.Scan() {
 		line := strings.TrimRight(sc.Text(), "\r")
@@ -101,6 +105,11 @@ func (s *ignoreSet) addFile(absFile string, domain []string) {
 	if added {
 		s.matcher = gitignore.NewMatcher(s.patterns)
 	}
+	// Fail closed: patterns after an unreadable line would upload ignored files.
+	if err := sc.Err(); err != nil {
+		return fmt.Errorf("read %s: %w", absFile, err)
+	}
+	return nil
 }
 
 func (s *ignoreSet) included(rel string) bool {

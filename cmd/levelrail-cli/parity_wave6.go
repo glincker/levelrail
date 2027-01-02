@@ -12,7 +12,7 @@ import (
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
-// parityWave6Verbs adds the sign-in step up read, project templates and container file download.
+// parityWave6Verbs adds sign-in step up, project templates, container files, health, usage and AWS reads.
 func parityWave6Verbs() map[string]map[string]extraVerb {
 	// ref: 02a59185f7a5
 	return map[string]map[string]extraVerb{
@@ -23,8 +23,30 @@ func parityWave6Verbs() map[string]map[string]extraVerb {
 			"save-as-template": {custom: projectSaveAsTemplateVerb},
 		},
 		"apps": {
+			"deploy-impact":            {pv: pathVerb{mGet, "/api/v1/apps/%s/deploys/%s/impact", "<name> <deploy-id>", 2, "whether errors, latency, CPU or memory got worse after a deploy", false}},
+			"fleet-health":             {pv: pathVerb{mGet, "/api/v1/fleet/health", "", 0, "per app status with deploy and alert markers, window through --param", false}, params: true},
 			"container-files-download": {custom: containerFileDownloadVerb},
 			"badge-svg":                {pv: pathVerb{mGet, "/api/v1/apps/%s/badge.svg", "<name>", 1, "the app status badge as SVG text", false}},
+		},
+		"nodes": {
+			"app-usage":               {pv: pathVerb{mGet, "/api/v1/nodes/%s/app-usage", "<id>", 1, "what each app uses on one node", false}},
+			"aws-audit":               {pv: pathVerb{mGet, "/api/v1/cloud-accounts/%s/aws/audit", "<account-id>", 1, "AWS account audit findings", false}, params: true},
+			"aws-guard":               {pv: pathVerb{mGet, "/api/v1/cloud-accounts/%s/aws/guard", "<account-id>", 1, "AWS spend guard state", false}, params: true},
+			"aws-idle":                {pv: pathVerb{mGet, "/api/v1/cloud-accounts/%s/aws/idle", "<account-id>", 1, "idle AWS resources, suggestions only", false}, params: true},
+			"aws-ebs-volumes":         {pv: pathVerb{mGet, "/api/v1/cloud-accounts/%s/aws/ebs/volumes", "<account-id>", 1, "EBS volumes", false}, params: true},
+			"aws-ebs-snapshots":       {pv: pathVerb{mGet, "/api/v1/cloud-accounts/%s/aws/ebs/snapshots", "<account-id>", 1, "EBS snapshots", false}, params: true},
+			"aws-ecr-repositories":    {pv: pathVerb{mGet, "/api/v1/cloud-accounts/%s/aws/ecr/repositories", "<account-id>", 1, "ECR repositories", false}, params: true},
+			"aws-rds-instances":       {pv: pathVerb{mGet, "/api/v1/cloud-accounts/%s/aws/rds/instances", "<account-id>", 1, "RDS instances", false}, params: true},
+			"aws-rds-snapshots":       {pv: pathVerb{mGet, "/api/v1/cloud-accounts/%s/aws/rds/snapshots", "<account-id>", 1, "RDS snapshots", false}, params: true},
+			"aws-lightsail-instances": {pv: pathVerb{mGet, "/api/v1/cloud-accounts/%s/aws/lightsail/instances", "<account-id>", 1, "Lightsail instances", false}, params: true},
+			"aws-ssm-instances":       {pv: pathVerb{mGet, "/api/v1/cloud-accounts/%s/aws/ssm/instances", "<account-id>", 1, "instances reachable through SSM", false}, params: true},
+			"account-regions":         {pv: pathVerb{mGet, "/api/v1/cloud-accounts/%s/regions", "<account-id>", 1, "regions of a cloud account", false}, params: true},
+		},
+		"system": {
+			"disk-map": {pv: pathVerb{mGet, "/api/v1/system/disk/map", "", 0, "disk use per app and build cache", false}},
+		},
+		"registry": {
+			"proxy-repo-rotate-secret": {pv: pathVerb{mPost, "/api/v1/proxy-repos/%s/webhook-secret/rotate", "<name>", 1, "new webhook signing secret for a proxy repository, shown once", false}, ask: "rotate the webhook secret of"},
 		},
 	}
 }

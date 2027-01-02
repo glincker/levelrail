@@ -132,7 +132,12 @@ func runAIProviderIDCommand(prog, verb string, args []string, stdout, stderr io.
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	return writeResult(stdout, stderr, of, value, func() { plain(stdout) })
+	code := writeResult(stdout, stderr, of, value, func() { plain(stdout) })
+	// Only "test" returns this type.
+	if res, ok := value.(apiclient.AIProviderTestResource); ok && code == exitOK && !res.OK {
+		return exitCheckFailed
+	}
+	return code
 }
 
 func printAIProviders(out io.Writer, list []apiclient.AIProviderResource) {

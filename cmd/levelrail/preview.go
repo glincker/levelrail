@@ -164,12 +164,17 @@ func (r previewResolver) ResolveMeta(ctx context.Context, app, image string) (pr
 	if err != nil {
 		return preview.MetaTarget{}, fmt.Errorf("inspect container of %q: %w", app, err)
 	}
-	if state == nil || !state.Running || len(state.Ports) == 0 {
+	var binding docker.PortBinding
+	published := false
+	if state != nil && state.Running {
+		binding, published = application.AppBinding(state.Ports, svc)
+	}
+	if !published {
 		return preview.MetaTarget{}, skip(preview.ReasonUnreachable, "the app has no published port to read")
 	}
 	return preview.MetaTarget{
 		DeploymentID: id, Image: svc.Image,
-		Dial: "127.0.0.1:" + strconv.Itoa(state.Ports[0].HostPort),
+		Dial: "127.0.0.1:" + strconv.Itoa(binding.HostPort),
 		Host: application.ServiceAlias(svc), Port: svc.Port, Domains: svc.Domains,
 	}, nil
 }

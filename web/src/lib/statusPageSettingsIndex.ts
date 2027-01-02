@@ -32,7 +32,7 @@ export const STATUS_SETTINGS = [
     id: 'sp.components',
     key: 'components',
     group: 'content',
-    keywords: 'components groups apps checks services uptime',
+    keywords: 'components groups apps checks services uptime extra pages slug',
   },
   {
     id: 'sp.incidents',

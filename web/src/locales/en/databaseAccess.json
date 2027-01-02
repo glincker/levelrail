@@ -36,7 +36,8 @@
     "preset": {
       "read_only": "Read only",
       "read_write": "Read and write",
-      "owner": "Owner of this database"
+      "owner": "Owner of this database",
+      "app_database": "Owner of its own app database"
     },
     "presetHint": {
       "read_only": "Can read every table. Writes are refused even if a tool tries.",
@@ -70,7 +71,12 @@
     "disableConfirmTitle": "Disable {{name}}?",
     "disableConsequence": "{{name}} can no longer log in. Connected apps may lose access.",
     "copyName": "Copy username {{name}}",
-    "nameCopied": "Username copied"
+    "nameCopied": "Username copied",
+    "deleteData": "Also delete its database and data",
+    "deleteDataBody": "The database and everything in it are permanently deleted.",
+    "deleteDataType": "Type {{name}} to confirm",
+    "deleteDataConfirm": "Delete user and data",
+    "deleteDataToast": "{{name}} and its database were deleted."
   },
   "create": {
     "title": "Create a database user",

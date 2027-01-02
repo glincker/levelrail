@@ -17,6 +17,12 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
+import { getUserTimezone } from '@/lib/userPreferences'
+import {
+  browserTimeZone,
+  endOfDayInstant,
+  toLocalInputValue,
+} from '@/lib/zonedTime'
 import { useCreateRegistryCredential } from '../../queries/registryCredentials'
 import { useProbeRegistryCredential } from '../../queries/registryVendors'
 import type {
@@ -58,11 +64,25 @@ function knownVendor(id: string): KnownVendor {
   return id in AUTH_KEYS ? (id as KnownVendor) : 'generic'
 }
 
+// The zone expiry dates are shown in, so a picked day reads back as picked.
+function expiryZone(): string {
+  return getUserTimezone() || browserTimeZone()
+}
+
 // Expiry the form pre-fills for vendors whose passwords are short lived,
 // so the existing expiry reminder fires before a pull fails.
-function defaultExpiry(hours: number | undefined): string {
-  if (!hours) return ''
-  return new Date(Date.now() + hours * 3_600_000).toISOString().slice(0, 10)
+function defaultExpiry(hours: number): string {
+  return new Date(Date.now() + hours * 3_600_000).toISOString()
+}
+
+// An untouched short lived default is the real instant; a picked day runs to its end.
+function expiryToSend(
+  picked: string | null,
+  hours: number | undefined,
+): string | undefined {
+  if (picked === null) return hours ? defaultExpiry(hours) : undefined
+  if (!picked) return undefined
+  return new Date(endOfDayInstant(picked, expiryZone())).toISOString()
 }
 
 export function RegistryVendorForm({
@@ -78,9 +98,17 @@ export function RegistryVendorForm({
   const [host, setHost] = useState(vendor.default_host ?? '')
   const [username, setUsername] = useState(vendor.fixed_username ?? '')
   const [password, setPassword] = useState('')
-  const [expiresAt, setExpiresAt] = useState(
-    defaultExpiry(vendor.token_lifetime_hours),
+  const lifetime = vendor.token_lifetime_hours
+  const [picked, setPicked] = useState<string | null>(null)
+  const [shownDefault] = useState(() =>
+    lifetime
+      ? toLocalInputValue(
+          Date.parse(defaultExpiry(lifetime)),
+          expiryZone(),
+        ).slice(0, 10)
+      : '',
   )
+  const expiresAt = picked ?? shownDefault
   const [result, setResult] = useState<ConnectionTestResult | null>(null)
   const create = useCreateRegistryCredential()
   const probe = useProbeRegistryCredential()
@@ -113,7 +141,7 @@ export function RegistryVendorForm({
         registry_host: host.trim(),
         username: username.trim(),
         password,
-        expires_at: expiresAt ? new Date(expiresAt).toISOString() : undefined,
+        expires_at: expiryToSend(picked, lifetime),
       },
       {
         onSuccess: (created) => {
@@ -197,7 +225,7 @@ export function RegistryVendorForm({
             id={id('expires')}
             type="date"
             value={expiresAt}
-            onChange={(e) => setExpiresAt(e.target.value)}
+            onChange={(e) => setPicked(e.target.value)}
           />
           {vendor.token_lifetime_hours ? (
             <FieldDescription>

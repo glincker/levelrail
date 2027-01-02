@@ -10,8 +10,8 @@ import (
 )
 
 type getMigrationRehearsalInput struct {
-	Name string `json:"name" jsonschema:"app name"`
-	ID   string `json:"id,omitempty" jsonschema:"rehearsal id; empty lists the app's runs"`
+	Name string `json:"name" jsonschema:"app"`
+	ID   string `json:"id,omitempty" jsonschema:"rehearsal id; empty lists runs"`
 }
 
 type getMigrationRehearsalOutput struct {
@@ -36,7 +36,7 @@ func maskRehearsal(m apiclient.MigrationRehearsal) apiclient.MigrationRehearsal 
 func registerMigrationRehearsalTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_migration_rehearsal",
-		Description: "Read migration rehearsals run against a database copy: status, exit code, output, schema changes. Starts nothing.",
+		Description: "Migration rehearsals on a database copy: status, exit code, output, schema changes.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in getMigrationRehearsalInput) (*mcp.CallToolResult, getMigrationRehearsalOutput, error) {
 		if in.ID != "" {
 			m, err := client.GetMigrationRehearsal(ctx, in.Name, in.ID)

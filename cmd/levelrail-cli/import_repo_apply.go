@@ -133,7 +133,7 @@ func printRepoApply(out io.Writer, r apiclient.ImportRepoApplyResponse) {
 		if x.DeployError != "" {
 			detail = strings.TrimSpace(detail + " (deploy: " + x.DeployError + ")")
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", x.Name, x.Directory, x.Status, dash(detail))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", x.Name, x.Directory, x.Status, orDash(detail))
 	}
 	_ = tw.Flush()
 	keys := make([]string, 0, len(r.Counts))

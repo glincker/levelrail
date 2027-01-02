@@ -1,3 +1,4 @@
+import { formatTime } from '@/lib/formatDate'
 import { useEffect, useState } from 'react'
 import {
   CheckGlassIcon,
@@ -184,9 +185,10 @@ const STATIC_HINTS = new Set([
 function useRemainingMs(iso?: string): number {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
-    if (!iso) return undefined
+    if (!iso || Date.parse(iso) <= Date.now()) return undefined
     const id = setInterval(() => {
       setNow(Date.now())
+      if (Date.parse(iso) <= Date.now()) clearInterval(id)
     }, 1000)
     return () => {
       clearInterval(id)
@@ -295,7 +297,7 @@ function DnsResolverReport({ data }: { data: DomainCheckPanelData }) {
         {data.local_stale && data.retry_at ? (
           <p className="text-foreground" aria-live="off">
             {t('dnsCheck.retryAt', {
-              time: new Date(data.retry_at).toLocaleTimeString([], {
+              time: formatTime(data.retry_at, {
                 hour: '2-digit',
                 minute: '2-digit',
               }),

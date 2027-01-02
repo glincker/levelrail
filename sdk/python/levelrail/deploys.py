@@ -8,10 +8,13 @@ import threading
 import time
 from typing import Any, Dict, Iterator
 
+from .client import LevelrailError, is_transient
 from .pagination import read_sse
 
 OUTCOME_IN_PROGRESS = "in_progress"
 OUTCOME_HEALTHY = "healthy"
+# How long a follow rides out failed reads in a row, in seconds.
+FOLLOW_ERROR_GRACE = 120.0
 
 
 class DeployError(Exception):
@@ -59,17 +62,27 @@ def wait_for_deploy(
     timeout seconds. "latest" is resolved once, so a newer deploy cannot take over.
     """
     deadline = time.monotonic() + timeout
+    deploy: Dict[str, Any] = {"id": deploy_id}
     while True:
-        deploy = _get(client, app, deploy_id)
-        deploy_id = deploy.get("id") or deploy_id
-        if _done(deploy):
-            if deploy.get("outcome") != OUTCOME_HEALTHY:
-                raise DeployError(app, deploy)
-            return deploy
+        delay = interval
+        failure = None
+        try:
+            deploy = _get(client, app, deploy_id)
+        except LevelrailError as err:
+            if not is_transient(err):
+                raise
+            failure = err
+            delay = max(interval, getattr(err, "retry_after", None) or 0.0)
+        else:
+            deploy_id = deploy.get("id") or deploy_id
+            if _done(deploy):
+                if deploy.get("outcome") != OUTCOME_HEALTHY:
+                    raise DeployError(app, deploy)
+                return deploy
         left = deadline - time.monotonic()
         if left <= 0:
-            raise DeployTimeoutError(app, deploy, timeout)
-        time.sleep(min(interval, left))
+            raise DeployTimeoutError(app, deploy, timeout) from failure
+        time.sleep(min(delay, left))
 
 
 def _interrupt(resp: Any) -> None:
@@ -103,6 +116,7 @@ def follow_deploy_log(
     try:
         done = _done(deploy)
         last_line = last_poll = time.monotonic()
+        failing_since = None
         while True:
             try:
                 item = frames.get(timeout=min(interval, quiet))
@@ -123,7 +137,13 @@ def follow_deploy_log(
                     return
             elif now - last_poll >= interval:
                 last_poll = now
-                done = _done(_get(client, app, deploy_id))
+                try:
+                    done = _done(_get(client, app, deploy_id))
+                    failing_since = None
+                except LevelrailError as err:
+                    failing_since = failing_since or now
+                    if not is_transient(err) or now - failing_since > FOLLOW_ERROR_GRACE:
+                        raise
                 if done:
                     last_line = time.monotonic()
     finally:

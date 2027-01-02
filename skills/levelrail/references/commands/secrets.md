@@ -44,7 +44,7 @@ Subcommands: create, delete, list, test, update
 ```
 Usage:
   levelrail-cli secrets connection list [flags]
-  levelrail-cli secrets connection create NAME --type vault|doppler|infisical|onepassword|aws_secrets_manager|aws_parameter_store|azure_key_vault [config flags] (--credential-file PATH|- | --credential-ref NS/KEY)
+  levelrail-cli secrets connection create NAME --type vault|doppler|infisical|onepassword|aws_secrets_manager|aws_parameter_store|azure_key_vault|gcp_secret_manager|scaleway_secret_manager|phase [config flags] (--credential-file PATH|- | --credential-ref NS/KEY)
   levelrail-cli secrets connection update NAME [config flags] [--credential-file PATH|- | --credential-ref NS/KEY]
   levelrail-cli secrets connection update NAME --allow-prefix PATH --allow-env ENV [--clear-allow-lists]
   levelrail-cli secrets connection delete NAME [flags]
@@ -76,6 +76,9 @@ Usage:
   levelrail-cli secrets provider add NAME --type aws_secrets_manager --region REGION --access-key-id ID --secret-access-key-file PATH|- [--session-token-file PATH]
   levelrail-cli secrets provider add NAME --type aws_parameter_store --region REGION --access-key-id ID --secret-access-key-file PATH|- [--session-token-file PATH]
   levelrail-cli secrets provider add NAME --type azure_key_vault --project VAULT_NAME --tenant-id ID --client-id ID --client-secret-file PATH|-
+  levelrail-cli secrets provider add NAME --type gcp_secret_manager --project PROJECT_ID --provider-token-file KEY_JSON|-
+  levelrail-cli secrets provider add NAME --type scaleway_secret_manager --project PROJECT_ID --region fr-par [--path /dir] --provider-token-file PATH|-
+  levelrail-cli secrets provider add NAME --type phase --project APP_ID --environment ENV [--path /dir] [--base-url URL] --provider-token-file PATH|-
   levelrail-cli secrets provider add NAME --type onepassword --base-url CONNECT_URL [--project VAULT] --provider-token-file PATH|-
   levelrail-cli secrets provider add vault --type vault --address URL --provider-token-file PATH|-
   levelrail-cli secrets provider list [flags]
@@ -85,7 +88,8 @@ Usage:
 Connects read-only external secret providers. An app secret whose value is
 doppler://NAME/SECRET, infisical://NAME/[dir/]SECRET or
 op://NAME/[VAULT/]ITEM/FIELD, awssm://NAME/SECRET-ID, awsps://NAME/PARAMETER or
-azkv://NAME/SECRET is read live from the provider when its container is created. For onepassword, --environment is not used and --project is the
+azkv://NAME/SECRET, gcpsm://NAME/SECRET[/VERSION], scwsm://NAME/[dir/]SECRET or
+phase://NAME/[dir/]KEY is read live from the provider when its container is created. For onepassword, --environment is not used and --project is the
 default vault. For infisical, --client-id with --client-secret-file stores a machine
 identity instead of an access token. Credentials are stored encrypted and never
 shown. For Vault, NAME is ignored and the existing vault settings are used.

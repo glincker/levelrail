@@ -5,5 +5,11 @@
   "about": "About recent changes",
   "aboutBody": "Deploys (with digest and who), rollbacks, config, domain, scaling and load balancer changes, and env or secret key names. Values are never shown.",
   "empty": "Nothing changed on this app in that window.",
-  "more": "and {{count}} more"
+  "more": "and {{count}} more",
+  "guard": {
+    "ok": "Config change {{revision}} looks fine.",
+    "suspect": "Config change {{revision}} may have broken this app.",
+    "cannot_tell": "Cannot tell whether config change {{revision}} broke this app.",
+    "notFinal": "Not final yet."
+  }
 }

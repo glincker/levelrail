@@ -153,6 +153,19 @@
       "exact": "Exact",
       "restorePoint": "Restore point",
       "none": "No way back"
+    },
+    "order": "Run in this order",
+    "covered": "Covered by step {{position}} above",
+    "blocked": {
+      "incomplete_history": "Not reversed: the list of later changes is incomplete",
+      "unknown_resource": "Not reversed: what this step changed is unknown",
+      "unknown_time": "Not reversed: the order of changes is unknown",
+      "later_change": "Not reversed: the resource was changed again afterwards, by someone else or in a later sitting",
+      "unmatched_change": "Not reversed: a later change could not be matched to a resource",
+      "irreversible": "Not reversed: nothing recorded can reverse it",
+      "no_start_state": "Not reversed: the state before the sitting has no restore point",
+      "reused": "Not reversed: the resource was changed again after being deleted",
+      "deleted": "Not reversed: the resource was deleted and cannot be brought back"
     }
   },
   "timeline": {

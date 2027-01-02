@@ -1,6 +1,7 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -28,7 +29,7 @@ type envLintResult struct {
 
 func envLintUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s env lint <file>... [--format text|json|github]
+  %[1]s env lint <file>... [--format text|json|github] [--json]
 
 Checks dotenv style files offline: key names, duplicate keys, values the server
 would refuse, and values that look like credentials. Nothing is sent anywhere.
@@ -38,24 +39,24 @@ finding is reported, 2 when a file cannot be read.
 }
 
 func runEnvLint(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	var files []string
-	format := "text"
-	for i := 0; i < len(args); i++ {
-		a := args[i]
-		switch {
-		case a == "-h" || a == "--help":
+	for _, a := range args {
+		if a == "-h" || a == "--help" {
 			_, _ = fmt.Fprint(stdout, envLintUsage(prog))
 			return exitOK
-		case a == "--format" && i+1 < len(args):
-			format = args[i+1]
-			i++
-		case strings.HasPrefix(a, "--format="):
-			format = strings.TrimPrefix(a, "--format=")
-		case strings.HasPrefix(a, "-"):
-			return usageError(stderr, prog, fmt.Sprintf("unknown flag %s", a))
-		default:
-			files = append(files, a)
 		}
+	}
+	fs := flag.NewFlagSet("env lint", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	fs.Usage = func() { _, _ = fmt.Fprint(stderr, envLintUsage(prog)) }
+	formatFlag := fs.String("format", "text", "output format: "+envLintFormats)
+	jsonOut := fs.Bool("json", false, "print the findings as JSON to stdout and nothing else")
+	files, exitCode, ok := parseInterspersed(fs, args)
+	if !ok {
+		return exitCode
+	}
+	format := *formatFlag
+	if *jsonOut {
+		format = "json"
 	}
 	switch format {
 	case "text", "json", "github":

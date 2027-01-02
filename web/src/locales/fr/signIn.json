@@ -357,8 +357,9 @@
     "continue": "Continuer",
     "signingInAs": "Connexion en tant que <name>{{name}}</name>",
     "notYou": "Ce n'est pas vous ?",
-    "remember": "Rester connecté",
-    "rememberHint": "Dure {{days}}. Uniquement sur un appareil de confiance.",
+    "remember": "Rester connecté sur cet appareil",
+    "rememberHint": "Jusqu’à {{days}}. Désactivez cette option sur un ordinateur partagé.",
+    "rememberHintIdle": "Jusqu’à {{days}}, ou {{idle}} sans utilisation. Désactivez cette option sur un ordinateur partagé.",
     "change": "Modifier"
   },
   "otherWays": {

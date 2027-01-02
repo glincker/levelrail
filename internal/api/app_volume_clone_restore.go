@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/ids"
 )
@@ -124,6 +125,7 @@ func (rt *Router) handleVolumeCloneRestore(w http.ResponseWriter, r *http.Reques
 	}
 
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled the moment this handler returns, the same reasoning handleCloneRestore's own goroutine gives
+		defer safego.RecoverThen("volume clone restore", func() { rt.failVolumeCloneRestoreRun(historyID) })
 		if err := rt.volumeCloneRestoreRunner.RunVolumeCloneRestore(context.Background(), historyID, serviceName, volumeName, newVolumeName, req.BackupID); err != nil {
 			rt.logger.Error("api: volume clone restore run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("service", serviceName), slog.String("volume", volumeName))
 		}

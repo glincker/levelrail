@@ -187,7 +187,7 @@ func (rt *Router) watchAuthorization(r *http.Request, required string, resourceF
 func (rt *Router) watchGate(r *http.Request, revoked func(), allowed func(context.Context, *http.Request) bool) (stop func()) {
 	revoked = sync.OnceFunc(revoked)
 	stopLib := rt.watchLibSession(r, revoked)
-	probe := r.Clone(authMemoBypass(context.WithoutCancel(r.Context())))
+	probe := r.Clone(rt.withStreamSession(authMemoBypass(context.WithoutCancel(r.Context())), r))
 	done := make(chan struct{})
 	go func() {
 		ticker := time.NewTicker(streamRecheckInterval)
@@ -212,6 +212,37 @@ func (rt *Router) watchGate(r *http.Request, revoked func(), allowed func(contex
 			close(done)
 		}
 	}
+}
+
+type streamSessionKey struct{}
+
+// withStreamSession pins a stream's re-checks to the session id it opened
+// with, so they do not depend on the cookie staying the same.
+func (rt *Router) withStreamSession(ctx context.Context, r *http.Request) context.Context {
+	c, err := r.Cookie(sessionCookieName)
+	if err != nil {
+		return ctx
+	}
+	sid, ok := rt.sessionIDOf(c.Value)
+	if !ok {
+		return ctx
+	}
+	return context.WithValue(ctx, streamSessionKey{}, sid)
+}
+
+func streamSessionFrom(ctx context.Context) (string, bool) {
+	sid, ok := ctx.Value(streamSessionKey{}).(string)
+	return sid, ok
+}
+
+// liveSessionUser is the user of a live session, none when it cannot be checked.
+func (rt *Router) liveSessionUser(ctx context.Context, sessionID string) (string, bool) {
+	userID, ok, err := rt.libSessions.LiveSession(ctx, sessionID)
+	if err != nil {
+		rt.logger.Warn("api: stream session check failed", slog.String("error", err.Error()))
+		return "", false
+	}
+	return userID, ok
 }
 
 // withStreamReauth wraps a read-tier streaming handler so its request

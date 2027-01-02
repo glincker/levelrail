@@ -1,3 +1,4 @@
+import { formatTime } from '@/lib/formatDate'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -90,7 +91,7 @@ function InstallAgentBody() {
   const activeTab: OsTab =
     tab ?? (macos && looksLikeMac(navigator.userAgent) ? 'macos' : 'linux')
   const expires = mint.data
-    ? new Date(mint.data.expires_at).toLocaleTimeString([], {
+    ? formatTime(mint.data.expires_at, {
         hour: '2-digit',
         minute: '2-digit',
       })

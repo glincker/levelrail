@@ -235,6 +235,7 @@ const BRAND_ICON_NAME_LIST = [
   'truenas',
   'unraid',
   'qnap',
+  'instabox',
 ] as const
 
 export type BrandIconName = (typeof BRAND_ICON_NAME_LIST)[number]

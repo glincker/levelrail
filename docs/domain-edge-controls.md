@@ -14,6 +14,10 @@ Both are Caddy modules registered at build time, not separate containers. They a
 - WAF: OWASP Coraza with the stock OWASP Core Rule Set (`github.com/corazawaf/coraza-caddy/v2`)
 - Rate limiting: Caddy's `rate_limit` module (`github.com/mholt/caddy-ratelimit`)
 
+### Excluding rules
+
+A rule that matches your app's normal traffic can be turned off for one domain by its CRS id, shown in the ingress logs. Use `domains waf set APP DOMAIN --exclude-rules 942100,920350` or `excluded_rule_ids` on the domain's `waf` route. The list is replaced as a whole; an empty one removes all exclusions, and leaving it out keeps what is saved. Up to 100 ids.
+
 ### WAF modes: detect or block
 
 | Mode | Behavior | Default | Use case |
@@ -97,6 +101,8 @@ levelrail-cli domains maintenance clear web app.example.com   # also cancels the
 To put every domain of an app into maintenance at once, add `--app` and drop the domain: `levelrail-cli domains maintenance set --app web --for 2h`. It applies to all domains or none and reports the domain and stage that failed, with nothing changed. `GET`, `PUT` and `DELETE /api/v1/apps/{name}/maintenance` do the same over the API, and the app's pages show one app-level banner instead of one per domain. A deploy while an app is in maintenance completes and leaves maintenance on; the deploy sheet and the Deploy button say so.
 
 The API is `PUT /api/v1/apps/{name}/domains/{domain}/maintenance` with an optional JSON body of the fields above; an empty body keeps the default page. Running `set` again replaces the settings. On the dashboard, open the app's **Domains** tab and choose **Page and schedule** next to the maintenance toggle.
+
+Agents use the MCP tools `set_domain_maintenance`, `set_domain_redirect` and `set_domain_error_page`.
 
 ### What visitors get, and what it does not do
 

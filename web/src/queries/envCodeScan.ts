@@ -1,6 +1,6 @@
 // POST /api/v1/apps/{name}/env/code-scan (internal/api/env_code_scan.go) and the one click fixes.
 import type { EnvWarning } from './appPreviewEnv'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { appKeys } from './apps'
 import { useApiMutation } from './useApiMutation'
 
@@ -22,29 +22,14 @@ export type EnvCodeFix =
 
 const appPath = (app: string) => `/api/v1/apps/${encodeURIComponent(app)}`
 
-async function send(url: string, method: string, body?: unknown) {
-  const res = await fetch(url, {
-    method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `request failed: ${String(res.status)}`),
-    )
-  }
-  return res
-}
+const send = <T>(url: string, method: string, body?: unknown) =>
+  apiRequest<T>(url, { method, body, fallbackMessage: 'request failed' })
 
 export function useScanEnvCode(app: string) {
   return useApiMutation<EnvCodeScan, void>({
     meta: { errorToast: false },
     invalidate: [],
-    fn: async () => {
-      const res = await send(`${appPath(app)}/env/code-scan`, 'POST')
-      return (await res.json()) as EnvCodeScan
-    },
+    fn: () => send<EnvCodeScan>(`${appPath(app)}/env/code-scan`, 'POST'),
   })
 }
 
@@ -56,16 +41,13 @@ export function useFixEnvCode(app: string) {
     fn: async (fix) => {
       const secretURL = `${appPath(app)}/secrets/${encodeURIComponent(fix.key)}`
       if (fix.action === 'add') {
-        const res = await (fix.secret
-          ? send(secretURL, 'PUT', { value: fix.value })
-          : send(`${appPath(app)}/env`, 'PUT', {
+        type Reply = { warnings?: EnvWarning[] } | null
+        const reply = await (fix.secret
+          ? send<Reply>(secretURL, 'PUT', { value: fix.value })
+          : send<Reply>(`${appPath(app)}/env`, 'PUT', {
               set: { [fix.key]: fix.value },
             }))
-        if (res.status === 204) return undefined
-        const body = (await res.json().catch(() => null)) as {
-          warnings?: EnvWarning[]
-        } | null
-        return body?.warnings
+        return reply?.warnings
       } else {
         await (fix.secret
           ? send(secretURL, 'DELETE')

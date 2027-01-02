@@ -1,6 +1,13 @@
 'use client'
 
-import { useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import {
   CheckGlassIcon,
   ChevronDownGlassIcon,
@@ -59,31 +66,48 @@ export function SearchSelect({
 }: SearchSelectProps) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
-  const [highlighted, setHighlighted] = useState(0)
+  const [highlight, setHighlight] = useState<string>()
+  const [list, setList] = useState<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const listId = useId()
 
   const filtered = useMemo(() => {
     return options.filter((o) =>
-      matchesText(search, o.label, o.trailing ?? '', o.keywords ?? ''),
+      matchesText(
+        search,
+        o.label,
+        o.trailing ?? '',
+        o.keywords ?? '',
+        o.group ? (groupLabels?.[o.group] ?? o.group) : '',
+      ),
     )
-  }, [options, search])
+  }, [options, search, groupLabels])
 
   const selected = options.find((o) => o.value === value)
+  // Keep the same option active as live data changes its position.
+  const highlighted = Math.max(
+    0,
+    filtered.findIndex((o) => o.value === highlight),
+  )
   const optionId = (i: number) => `${listId}-opt-${i}`
+
+  useLayoutEffect(() => {
+    if (!open || !list) return
+    if (highlighted === 0) {
+      list.scrollTo?.({ top: 0 })
+      return
+    }
+    list.querySelectorAll('[role="option"]')[highlighted]?.scrollIntoView?.({
+      block: 'nearest',
+    })
+  }, [open, list, highlighted, search])
 
   const changeOpen = (next: boolean) => {
     setOpen(next)
     onOpenChange?.(next)
     if (next) {
       setSearch('')
-      setHighlighted(
-        Math.max(
-          options.findIndex((o) => o.value === value),
-          0,
-        ),
-      )
-      requestAnimationFrame(() => inputRef.current?.focus())
+      setHighlight(value)
     }
   }
 
@@ -95,22 +119,26 @@ export function SearchSelect({
 
   const move = (index: number) => {
     const next = Math.min(Math.max(index, 0), filtered.length - 1)
-    setHighlighted(next)
-    document.getElementById(optionId(next))?.scrollIntoView?.({
-      block: 'nearest',
-    })
+    setHighlight(filtered[next]?.value)
   }
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown') {
+    if (e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey) return
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
-      move(highlighted + 1)
-    } else if (e.key === 'ArrowUp') {
+      move(highlighted + (e.key === 'ArrowDown' ? 1 : -1))
+    } else if (e.key === 'PageDown' || e.key === 'PageUp') {
       e.preventDefault()
-      move(highlighted - 1)
+      const current = list?.querySelectorAll('[role="option"]')[highlighted]
+      if (!list || !current) return
+      const height = current.getBoundingClientRect().height
+      const step = height
+        ? Math.max(1, Math.floor(list.clientHeight / height))
+        : 1
+      move(highlighted + (e.key === 'PageDown' ? step : -step))
     } else if (e.key === 'Enter') {
       e.preventDefault()
-      commit(filtered[highlighted])
+      if (!e.repeat) commit(filtered[highlighted])
     }
   }
 
@@ -120,6 +148,12 @@ export function SearchSelect({
         id={id}
         role="combobox"
         aria-label={ariaLabel}
+        onKeyDown={(e) => {
+          if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+            e.preventDefault()
+            changeOpen(true)
+          }
+        }}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
@@ -140,10 +174,11 @@ export function SearchSelect({
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="w-(--anchor-width) min-w-72 p-1.5"
+        initialFocus={inputRef}
+        className="max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[min(18rem,var(--available-width))] p-1.5"
         onKeyDown={onKeyDown}
       >
-        <div className="relative mb-1.5">
+        <div className="relative mb-1.5 shrink-0">
           <SearchGlassIcon
             className="pointer-events-none absolute top-1/2 left-2 size-5 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
@@ -152,6 +187,9 @@ export function SearchSelect({
             ref={inputRef}
             value={search}
             role="searchbox"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
             aria-label={searchPlaceholder}
             aria-controls={listId}
             aria-activedescendant={
@@ -161,18 +199,22 @@ export function SearchSelect({
             className="h-8 pl-9 text-sm"
             onChange={(e) => {
               setSearch(e.target.value)
-              setHighlighted(0)
+              setHighlight(undefined)
             }}
           />
         </div>
         <div
+          ref={setList}
           id={listId}
           role="listbox"
           aria-label={ariaLabel ?? searchPlaceholder}
-          className="max-h-64 overflow-y-auto"
+          className="min-h-0 max-h-64 overflow-y-auto overscroll-contain"
         >
           {filtered.length === 0 ? (
-            <p className="px-2 py-3 text-center text-xs text-muted-foreground">
+            <p
+              role="status"
+              className="px-2 py-3 text-center text-xs text-muted-foreground"
+            >
               {emptyMessage}
             </p>
           ) : (
@@ -192,15 +234,17 @@ export function SearchSelect({
                   aria-selected={o.value === value}
                   tabIndex={-1}
                   onClick={() => commit(o)}
-                  onMouseEnter={() => setHighlighted(i)}
+                  onMouseMove={() => setHighlight(o.value)}
                   className={cn(
-                    'flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-sm',
+                    'flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-sm pointer-coarse:min-h-11',
                     i === highlighted && 'bg-muted',
                   )}
                 >
-                  <span className="min-w-0 flex-1 truncate">{o.label}</span>
+                  <span className="min-w-0 flex-1 wrap-anywhere">
+                    {o.label}
+                  </span>
                   {o.trailing ? (
-                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                    <span className="max-w-1/2 text-end text-xs wrap-anywhere text-muted-foreground tabular-nums">
                       {o.trailing}
                     </span>
                   ) : null}

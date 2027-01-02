@@ -1,5 +1,5 @@
 // Package secretprovider reads app secrets live from Doppler, Infisical, 1Password Connect, AWS Secrets Manager,
-// AWS Parameter Store or Azure Key Vault, read only, as a sibling of internal/vault. A provider value is never
+// AWS Parameter Store, Azure Key Vault, Google Secret Manager, Scaleway Secret Manager or Phase, read only, as a sibling of internal/vault. A provider value is never
 // persisted: it is read at container create time, kept only in a short
 // in-memory cache, and registered with the output masker.
 package secretprovider
@@ -35,12 +35,18 @@ const (
 	TypeAWSSM       = "aws_secrets_manager"
 	TypeAWSSSM      = "aws_parameter_store"
 	TypeAzureKV     = "azure_key_vault"
+	TypeGCPSM       = "gcp_secret_manager"
+	TypeScaleway    = "scaleway_secret_manager"
+	TypePhase       = "phase"
 	SchemeDoppler   = "doppler://"
 	SchemeInfisical = "infisical://"
 	SchemeOnePass   = "op://"
 	SchemeAWSSM     = "awssm://"
 	SchemeAWSSSM    = "awsps://"
 	SchemeAzureKV   = "azkv://"
+	SchemeGCPSM     = "gcpsm://"
+	SchemeScaleway  = "scwsm://"
+	SchemePhase     = "phase://"
 )
 
 // Errors a caller may match to explain a failed read.
@@ -57,6 +63,9 @@ var (
 var defaultBaseURLs = map[string]string{
 	TypeDoppler:   "https://api.doppler.com",
 	TypeInfisical: "https://app.infisical.com",
+	TypeGCPSM:     "https://secretmanager.googleapis.com",
+	TypeScaleway:  "https://api.scaleway.com",
+	TypePhase:     "https://api.phase.dev",
 }
 
 var namePattern = regexp.MustCompile(`^[a-z][a-z0-9_]{0,39}$`)
@@ -80,22 +89,35 @@ func (c Config) Validate() error {
 		return fmt.Errorf("name must be 1 to 40 lowercase letters, digits or underscores, starting with a letter")
 	}
 	switch c.Type {
-	case TypeDoppler, TypeInfisical, TypeOnePassword, TypeAWSSM, TypeAWSSSM, TypeAzureKV:
+	case TypeDoppler, TypeInfisical, TypeOnePassword, TypeAWSSM, TypeAWSSSM, TypeAzureKV, TypeGCPSM, TypeScaleway, TypePhase:
 	default:
-		return fmt.Errorf("type must be %q, %q, %q, %q, %q or %q", TypeDoppler, TypeInfisical, TypeOnePassword, TypeAWSSM, TypeAWSSSM, TypeAzureKV)
+		return fmt.Errorf("type must be %q, %q, %q, %q, %q, %q, %q, %q or %q", TypeDoppler, TypeInfisical, TypeOnePassword, TypeAWSSM, TypeAWSSSM, TypeAzureKV, TypeGCPSM, TypeScaleway, TypePhase)
 	}
 	if c.Type == TypeAWSSM || c.Type == TypeAWSSSM {
 		if !regionPattern.MatchString(c.Region) {
 			return fmt.Errorf("region is required for %s and must look like us-east-1", c.Type)
 		}
+	} else if c.Type == TypeScaleway {
+		if !scalewayRegionPattern.MatchString(c.Region) {
+			return fmt.Errorf("region is required for %s and must look like fr-par", c.Type)
+		}
 	} else if c.Region != "" {
-		return fmt.Errorf("region is only supported for %s and %s", TypeAWSSM, TypeAWSSSM)
+		return fmt.Errorf("region is only supported for %s, %s and %s", TypeAWSSM, TypeAWSSSM, TypeScaleway)
+	}
+	if c.Type == TypeScaleway && c.Project == "" {
+		return fmt.Errorf("project is required for %s (the Scaleway project ID)", c.Type)
+	}
+	if c.Type == TypePhase && (c.Project == "" || c.Environment == "") {
+		return fmt.Errorf("project and environment are required for %s (the Phase app ID and environment name)", c.Type)
+	}
+	if c.Type == TypeGCPSM && !gcpProjectPattern.MatchString(c.Project) {
+		return fmt.Errorf("project must be the Google Cloud project ID")
 	}
 	if c.Type == TypeAzureKV && !azureVaultPattern.MatchString(c.Project) {
 		return fmt.Errorf("project must be the key vault name: 3 to 24 letters, digits or dashes, starting with a letter")
 	}
 	// The host is derived from the region or vault name only.
-	if c.BaseURL != "" && (c.Type == TypeAWSSSM || c.Type == TypeAzureKV) {
+	if c.BaseURL != "" && (c.Type == TypeAWSSSM || c.Type == TypeAzureKV || c.Type == TypeGCPSM || c.Type == TypeScaleway) {
 		return fmt.Errorf("base_url is not supported for %s", c.Type)
 	}
 	if c.Type == TypeOnePassword && c.BaseURL == "" {
@@ -106,7 +128,7 @@ func (c Config) Validate() error {
 	}
 	if c.BaseURL != "" {
 		if c.Type == TypeDoppler {
-			return fmt.Errorf("base_url is only supported for Infisical, onepassword and %s", TypeAWSSM)
+			return fmt.Errorf("base_url is only supported for Infisical, onepassword, phase and %s", TypeAWSSM)
 		}
 		u, err := url.Parse(c.BaseURL)
 		if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" || u.User != nil {
@@ -146,13 +168,16 @@ func (r Ref) String() string {
 	if r.Type == TypeAzureKV {
 		return strings.TrimSuffix(SchemeAzureKV+r.Provider+"/"+r.Name+"/"+r.VersionID, "/")
 	}
+	if r.Type == TypeGCPSM {
+		return strings.TrimSuffix(SchemeGCPSM+r.Provider+"/"+r.Name+"/"+r.VersionID, "/")
+	}
 	if r.Type == TypeOnePassword {
 		if r.Vault == "" {
 			return fmt.Sprintf("%s%s/%s/%s", SchemeOnePass, r.Provider, r.Item, r.Name)
 		}
 		return fmt.Sprintf("%s%s/%s/%s/%s", SchemeOnePass, r.Provider, r.Vault, r.Item, r.Name)
 	}
-	return fmt.Sprintf("%s://%s/%s", r.Type, r.Provider, strings.TrimPrefix(strings.TrimSuffix(r.Path, "/")+"/"+r.Name, "/"))
+	return fmt.Sprintf("%s%s/%s", pathScheme(r.Type), r.Provider, strings.TrimPrefix(strings.TrimSuffix(r.Path, "/")+"/"+r.Name, "/"))
 }
 
 // ParseRef reports whether v is a provider reference and parses it.
@@ -174,12 +199,18 @@ func ParseRef(v string) (Ref, bool, error) {
 		return parseSSM(strings.TrimPrefix(v, SchemeAWSSSM))
 	case strings.HasPrefix(v, SchemeAzureKV):
 		return parseAzureKV(strings.TrimPrefix(v, SchemeAzureKV))
+	case strings.HasPrefix(v, SchemeGCPSM):
+		return parseGCPSM(strings.TrimPrefix(v, SchemeGCPSM))
+	case strings.HasPrefix(v, SchemeScaleway):
+		ref.Type, rest = TypeScaleway, strings.TrimPrefix(v, SchemeScaleway)
+	case strings.HasPrefix(v, SchemePhase):
+		ref.Type, rest = TypePhase, strings.TrimPrefix(v, SchemePhase)
 	default:
 		return Ref{}, false, nil
 	}
 	parts := strings.Split(rest, "/")
 	if len(parts) < 2 || parts[0] == "" || parts[len(parts)-1] == "" {
-		return Ref{}, true, fmt.Errorf("reference must look like %s<provider>/<SECRET_NAME>", ref.Type+"://")
+		return Ref{}, true, fmt.Errorf("reference must look like %s<provider>/<SECRET_NAME>", pathScheme(ref.Type))
 	}
 	if ref.Type == TypeDoppler && len(parts) != 2 {
 		return Ref{}, true, fmt.Errorf("doppler reference takes no path: doppler://<provider>/<SECRET_NAME>")
@@ -189,6 +220,17 @@ func ParseRef(v string) (Ref, bool, error) {
 		ref.Path = "/" + strings.Join(parts[1:len(parts)-1], "/")
 	}
 	return ref, true, nil
+}
+
+// pathScheme is the scheme of the types whose references are <provider>/[dir/]<name>.
+func pathScheme(typ string) string {
+	switch typ {
+	case TypeScaleway:
+		return SchemeScaleway
+	case TypePhase:
+		return SchemePhase
+	}
+	return typ + "://"
 }
 
 func parseOnePassword(rest string) (Ref, bool, error) {
@@ -302,6 +344,8 @@ func derivedBase(cfg Config, fallback string) (string, error) {
 		return "https://" + cfg.Project + ".vault.azure.net", nil
 	case azureLoginType:
 		return "https://login.microsoftonline.com", nil
+	case gcpLoginType:
+		return "https://oauth2.googleapis.com", nil
 	}
 	return fallback, nil
 }
@@ -396,12 +440,18 @@ func (r *Resolver) call(ctx context.Context, cfg Config, method, token, path str
 	}
 	if payload != nil {
 		contentType := "application/json"
-		if cfg.Type == azureLoginType {
+		if cfg.Type == azureLoginType || cfg.Type == gcpLoginType {
 			contentType = "application/x-www-form-urlencoded"
 		}
 		req.Header.Set("Content-Type", contentType)
 	}
-	if token != "" {
+	switch {
+	case token == "":
+	case cfg.Type == TypeScaleway:
+		req.Header.Set("X-Auth-Token", token)
+	case cfg.Type == TypePhase:
+		req.Header.Set("Authorization", phaseAuthorization(token))
+	default:
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
 	req.Header.Set("Accept", "application/json")
@@ -418,7 +468,7 @@ func (r *Resolver) call(ctx context.Context, cfg Config, method, token, path str
 	defer func() { _ = resp.Body.Close() }()
 	switch {
 	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden ||
-		(cfg.Type == azureLoginType && resp.StatusCode == http.StatusBadRequest):
+		((cfg.Type == azureLoginType || cfg.Type == gcpLoginType) && resp.StatusCode == http.StatusBadRequest):
 		return fmt.Errorf("%s: %w (HTTP %d)", cfg.Type, ErrUnauthorized, resp.StatusCode)
 	case resp.StatusCode == http.StatusNotFound:
 		return fmt.Errorf("%s: %w (HTTP 404)", cfg.Type, ErrNotFound)
@@ -635,6 +685,15 @@ func (r *Resolver) fetch(ctx context.Context, cfg Config, token string, ref Ref,
 	if cfg.Type == TypeAzureKV {
 		return r.fetchAzureKV(ctx, cfg, token, ref, t)
 	}
+	if cfg.Type == TypeGCPSM {
+		return r.fetchGCPSM(ctx, cfg, token, ref, t)
+	}
+	if cfg.Type == TypeScaleway {
+		return r.fetchScaleway(ctx, cfg, token, ref, t)
+	}
+	if cfg.Type == TypePhase {
+		return r.fetchPhase(ctx, cfg, token, ref, t)
+	}
 	if cfg.Type == TypeOnePassword {
 		return r.fetchOnePassword(ctx, cfg, token, ref, t)
 	}
@@ -657,7 +716,7 @@ func (r *Resolver) fetch(ctx context.Context, cfg Config, token string, ref Ref,
 		}
 		return "", fmt.Errorf("doppler: %w", ErrNotFound)
 	}
-	dir, err := infisicalPath(cfg.Path, ref.Path)
+	dir, err := narrowPath(cfg.Type, cfg.Path, ref.Path)
 	if err != nil {
 		return "", err
 	}
@@ -676,15 +735,15 @@ func (r *Resolver) fetch(ctx context.Context, cfg Config, token string, ref Ref,
 	return *out.Secret.Value, nil
 }
 
-// infisicalPath treats the provider's path as a limit set by root: a reference may only narrow it.
-func infisicalPath(limit, refPath string) (string, error) {
+// narrowPath treats the provider's path as a limit set by root: a reference may only narrow it.
+func narrowPath(typ, limit, refPath string) (string, error) {
 	base := path.Clean("/" + limit)
 	if refPath == "" {
 		return base, nil
 	}
 	p := path.Clean("/" + refPath)
 	if base != "/" && p != base && !strings.HasPrefix(p, base+"/") {
-		return "", fmt.Errorf("infisical: path %q is outside the provider's path %q", p, base)
+		return "", fmt.Errorf("%s: path %q is outside the provider's path %q", typ, p, base)
 	}
 	return p, nil
 }
@@ -707,6 +766,15 @@ func (r *Resolver) Test(ctx context.Context, cfg Config, token string, t Tunable
 	}
 	if cfg.Type == TypeAzureKV {
 		return r.testAzureKV(ctx, cfg, token, t)
+	}
+	if cfg.Type == TypeGCPSM {
+		return r.testGCPSM(ctx, cfg, token, t)
+	}
+	if cfg.Type == TypeScaleway {
+		return r.testScaleway(ctx, cfg, token, t)
+	}
+	if cfg.Type == TypePhase {
+		return r.testPhase(ctx, cfg, token, t)
 	}
 	if cfg.Type == TypeOnePassword {
 		return r.get(ctx, cfg, token, "/v1/vaults", nil, t, nil)

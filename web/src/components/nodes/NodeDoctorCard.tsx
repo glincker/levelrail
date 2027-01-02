@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LoadError } from '@/components/LoadError'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -20,7 +21,10 @@ const VARIANT: Record<
 export function NodeDoctorCard({ nodeId }: { nodeId: string }) {
   const { t } = useTranslation('nodes')
   const [open, setOpen] = useState(false)
-  const { data, isPending, isError } = useNodeDoctor(nodeId, open)
+  const { data, isPending, isError, error, refetch } = useNodeDoctor(
+    nodeId,
+    open,
+  )
   const onboarding = useNodeOnboarding(nodeId).data
   const os = onboarding?.os
   const eol = onboarding?.checks.find(
@@ -77,9 +81,11 @@ export function NodeDoctorCard({ nodeId }: { nodeId: string }) {
                 {t('doctor.running')}
               </p>
             ) : isError ? (
-              <p role="alert" className="text-sm text-muted-foreground">
-                {t('doctor.unavailable')}
-              </p>
+              <LoadError
+                title={t('doctor.unavailable')}
+                error={error}
+                onRetry={() => void refetch()}
+              />
             ) : (
               <ul className="space-y-2">
                 {data.checks.map((c) => (

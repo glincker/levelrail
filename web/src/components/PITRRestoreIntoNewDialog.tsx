@@ -22,6 +22,8 @@ interface PITRRestoreIntoNewDialogProps {
     | { has_base_backup: boolean; window_start?: string; window_end?: string }
     | undefined
   succeededBackups: BaseBackupHistoryRecord[]
+  // Opens the dialog with this time filled in.
+  restoreAt?: string
 }
 
 // MySQL and MariaDB restores never overwrite the source: they create a new
@@ -31,10 +33,15 @@ export function PITRRestoreIntoNewDialog({
   engine,
   pitrWindow,
   succeededBackups,
+  restoreAt,
 }: PITRRestoreIntoNewDialogProps) {
   const { t } = useTranslation('databases')
-  const [open, setOpen] = useState(false)
-  const [targetLocal, setTargetLocal] = useState('')
+  const [open, setOpen] = useState(
+    Boolean(restoreAt && pitrWindow?.has_base_backup),
+  )
+  const [targetLocal, setTargetLocal] = useState(
+    restoreAt ? isoToLocalInputValue(restoreAt) : '',
+  )
   const [newName, setNewName] = useState(`${databaseName}-restore`)
   const triggerRestore = useTriggerPITRRestore(databaseName)
 

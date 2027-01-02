@@ -18,6 +18,8 @@ var (
 	ErrParkedDomainNotFound = errors.New("store: parked domain not found")
 	// ErrDomainNotOnApp is returned when the app's default domain set lacks the domain.
 	ErrDomainNotOnApp = errors.New("store: domain is not in the app's domain list")
+	// ErrParkedDomainChanged is returned when the park's origin is not the one the caller authorized.
+	ErrParkedDomainChanged = errors.New("store: parked domain changed")
 	// ErrDomainOnApp is returned when the target app already has the domain.
 	ErrDomainOnApp = errors.New("store: domain is already on the app")
 )
@@ -35,6 +37,14 @@ type ParkedDomain struct {
 	ParkedAt       time.Time
 	// HasSettings is true when the park kept the domain's per-domain settings.
 	HasSettings bool
+}
+
+// ParkedOrigin is the target a parked domain left, as the caller authorized it.
+type ParkedOrigin struct{ From, Kind string }
+
+// Origin is p's recorded origin.
+func (p ParkedDomain) Origin() ParkedOrigin {
+	return ParkedOrigin{From: p.ParkedFrom, Kind: p.ParkedFromKind}
 }
 
 // ParkServiceDomain removes domain from app's default domain list and
@@ -104,6 +114,16 @@ func (db *DB) AttachParkedDomainInEnv(ctx context.Context, domain, app, envID st
 // AttachParkedDomainTo attaches a parked domain to dst, an app set or a
 // static site. Kept settings are restored only onto an app.
 func (db *DB) AttachParkedDomainTo(ctx context.Context, domain string, dst DomainTarget, restore bool) ([]string, error) {
+	return db.attachParkedDomain(ctx, domain, nil, dst, restore)
+}
+
+// AttachParkedDomainFrom is AttachParkedDomainTo that returns
+// ErrParkedDomainChanged unless the park still has origin.
+func (db *DB) AttachParkedDomainFrom(ctx context.Context, domain string, origin ParkedOrigin, dst DomainTarget, restore bool) ([]string, error) {
+	return db.attachParkedDomain(ctx, domain, &origin, dst, restore)
+}
+
+func (db *DB) attachParkedDomain(ctx context.Context, domain string, origin *ParkedOrigin, dst DomainTarget, restore bool) ([]string, error) {
 	dst.Kind = kindOrApp(dst.Kind)
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
@@ -111,12 +131,16 @@ func (db *DB) AttachParkedDomainTo(ctx context.Context, domain string, dst Domai
 	}
 	defer func() { _ = tx.Rollback() }()
 	var snap string
-	err = tx.QueryRowContext(ctx, `SELECT settings FROM parked_domains WHERE domain = ?`, domain).Scan(&snap)
+	var now ParkedOrigin
+	err = tx.QueryRowContext(ctx, `SELECT settings, parked_from, parked_from_kind FROM parked_domains WHERE domain = ?`, domain).Scan(&snap, &now.From, &now.Kind)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrParkedDomainNotFound
 	}
 	if err != nil {
 		return nil, fmt.Errorf("store: attach domain %q: %w", domain, err)
+	}
+	if origin != nil && *origin != now {
+		return nil, ErrParkedDomainChanged
 	}
 	if _, err := tx.ExecContext(ctx, `DELETE FROM parked_domains WHERE domain = ?`, domain); err != nil {
 		return nil, fmt.Errorf("store: attach domain %q: %w", domain, err)
@@ -179,6 +203,9 @@ func (db *DB) MoveServiceDomainBetween(ctx context.Context, domain, from, fromEn
 	}
 	// Before the row is re-pointed: it still names the team that handed out the keys.
 	if err := revokeKeysOfOtherTeamTx(ctx, tx, domain, toTeam); err != nil {
+		return err
+	}
+	if err := clearWAFExclusionsOfOtherTeamTx(ctx, tx, domain, toTeam); err != nil {
 		return err
 	}
 	res, err := tx.ExecContext(ctx, `UPDATE service_domains SET service_name = ?, team_id = ? WHERE domain = ? AND service_name = ?`, to, toTeam, domain, from)
@@ -249,6 +276,22 @@ func (db *DB) DeleteParkedDomain(ctx context.Context, domain string) error {
 		return ErrParkedDomainNotFound
 	}
 	return nil
+}
+
+// DeleteParkedDomainFrom is DeleteParkedDomain that returns
+// ErrParkedDomainChanged unless the park still has origin.
+func (db *DB) DeleteParkedDomainFrom(ctx context.Context, domain string, origin ParkedOrigin) error {
+	res, err := db.ExecContext(ctx, `DELETE FROM parked_domains WHERE domain = ? AND parked_from = ? AND parked_from_kind = ?`, domain, origin.From, origin.Kind)
+	if err != nil {
+		return fmt.Errorf("store: delete parked domain %q: %w", domain, err)
+	}
+	if n, _ := res.RowsAffected(); n > 0 {
+		return nil
+	}
+	if _, err := db.GetParkedDomain(ctx, domain); err != nil {
+		return err
+	}
+	return ErrParkedDomainChanged
 }
 
 func scanParkedDomain(r rowScanner) (ParkedDomain, error) {

@@ -140,7 +140,7 @@ func printDNSRecordSets(out io.Writer, sets []apiclient.DNSRecordSet) {
 		if s.Alias != nil {
 			vals = "alias " + s.Alias.DNSName
 		}
-		routing := dashIfEmpty(s.Routing)
+		routing := orDash(s.Routing)
 		if s.SetIdentifier != "" {
 			routing += " (" + s.SetIdentifier + ")"
 		}

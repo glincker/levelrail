@@ -1,7 +1,7 @@
 package main
 
 import (
-	"encoding/json"
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -9,58 +9,59 @@ import (
 )
 
 func TestRun_ListFilters(t *testing.T) {
+	const history = `[{"id":"ok1","status":"succeeded"},{"id":"bad1","status":"failed"}]`
 	tests := []struct {
-		name string
-		args []string
-		body string
-		want []string
-		not  []string
+		name, body, keep, drop string
+		args                   []string
 	}{
-		{
-			"nodes status, sort and local paging", []string{"nodes", "list", "--status", "ready", "--sort", "-name", "--limit", "1"},
-			`[{"id":"nd_a","name":"alpha","status":"ready"},{"id":"nd_z","name":"zulu","status":"ready"},{"id":"nd_off","name":"zz","status":"offline"}]`,
-			[]string{"nd_z"}, []string{"nd_a", "nd_off"},
-		},
-		{
-			"users status", []string{"users", "list", "--status", "disabled"},
-			`[{"id":"user_on","email":"a@example.com"},{"id":"user_off","email":"b@example.com","disabled":true}]`,
-			[]string{"user_off"}, []string{"user_on"},
-		},
-		{
-			"channels q and status", []string{"channels", "list", "--q", "ops", "--status", "failing"},
-			`[{"id":"chn_ok","name":"ops"},{"id":"chn_bad","name":"ops-bad","failing_streak":2},{"id":"chn_other","name":"dev","failing_streak":2}]`,
-			[]string{"chn_bad"}, []string{"chn_ok", "chn_other"},
-		},
-		{
-			"backup targets q and limit", []string{"backup-targets", "list", "--q", "prod", "--sort", "name", "--limit", "1"},
-			`[{"id":"bkt_b","name":"prod-b"},{"id":"bkt_a","name":"prod-a"},{"id":"bkt_c","name":"dev"}]`,
-			[]string{"bkt_a"}, []string{"bkt_b", "bkt_c"},
-		},
+		{"domains q", `[{"domain":"a.example.com","service_name":"web"},{"domain":"b.example.com","service_name":"api"}]`, "a.example.com", "b.example.com", []string{"domains", "list", "--q", "A.EX"}},
+		{"domains service", `[{"domain":"a.example.com","service_name":"web"},{"domain":"b.example.com","service_name":"api"}]`, "b.example.com", "a.example.com", []string{"domains", "list", "--service", "api"}},
+		{"apps image", `[{"name":"web","image":"nginx:1"},{"name":"worker","image":"busybox:1"}]`, "web", "worker", []string{"apps", "list", "--q", "nginx"}},
+		{"databases engine", `[{"name":"main","engine":"postgres"},{"name":"cache","engine":"redis"}]`, "cache", "main", []string{"databases", "list", "--engine", "redis"}},
+		{"registry q", `[{"id":"1","name":"ghcr-bot"},{"id":"2","name":"hub-bot"}]`, "ghcr-bot", "hub-bot", []string{"registry-credentials", "list", "--q", "ghcr"}},
+		{"restores status", history, "bad1", "ok1", []string{"backups", "restores", "db", "--status", "FAILED"}},
+		{"pitr restores status", history, "bad1", "ok1", []string{"pitr", "restores", "db", "--status", "failed"}},
+		{"clone restores status", history, "bad1", "ok1", []string{"backups", "clone-restores", "db", "--status", "failed"}},
+		{"volume backups status", history, "bad1", "ok1", []string{"app-volume-backups", "list", "web", "data", "--status", "failed"}},
+		{"tags unused", `[{"id":"1","name":"dead"},{"id":"2","name":"live","app_count":1}]`, "dead", "live", []string{"tags", "list", "--unused"}},
+		{"projects q", `[{"id":"p1","name":"shop"},{"id":"p2","name":"blog"}]`, "shop", "blog", []string{"apps", "projects", "list", "--q", "sho"}},
 	}
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-				w.Header().Set("Content-Type", "application/json")
-				_, _ = w.Write([]byte(tc.body))
+				_, _ = w.Write([]byte(tt.body))
 			}))
 			defer srv.Close()
-			for _, format := range []string{"table", "json"} {
-				args := append(append([]string{}, tc.args...), "--output", format, "--api-url", srv.URL)
+			for _, extra := range [][]string{nil, {"--json"}} {
+				args := append(append(append([]string{}, tt.args...), "--api-url", srv.URL), extra...)
 				stdout, _ := runCLIExpectOK(t, args)
-				if format == "json" && !json.Valid([]byte(stdout)) {
-					t.Errorf("invalid json: %q", stdout)
-				}
-				for _, s := range tc.want {
-					if !strings.Contains(stdout, s) {
-						t.Errorf("%s: missing %q in %q", format, s, stdout)
-					}
-				}
-				for _, s := range tc.not {
-					if strings.Contains(stdout, s) {
-						t.Errorf("%s: unexpected %q in %q", format, s, stdout)
-					}
+				if !strings.Contains(stdout, tt.keep) || strings.Contains(stdout, tt.drop) {
+					t.Errorf("%v: want %q and not %q, got %q", extra, tt.keep, tt.drop, stdout)
 				}
 			}
 		})
+	}
+}
+
+func TestRun_RegistryCredentialsList_Expiry(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`[{"id":"1","name":"old","expires_at":"2026-01-02T00:00:00Z","expiry_status":"expired"}]`))
+	}))
+	defer srv.Close()
+	stdout, _ := runCLIExpectOK(t, []string{"registry-credentials", "list", "--api-url", srv.URL})
+	if !strings.Contains(stdout, "2026-01-02 (EXPIRED)") {
+		t.Errorf("expired credential not marked: %q", stdout)
+	}
+}
+
+func TestRun_DashboardOpen_Print(t *testing.T) {
+	old := launchURL
+	t.Cleanup(func() { launchURL = old })
+	launchURL = func(context.Context, string) error { t.Error("--print opened a browser"); return nil }
+	for group, name := range map[string]string{"databases": "main", "nodes": "n1"} {
+		stdout, _ := runCLIExpectOK(t, []string{group, "open", name, "--print", "--api-url", "http://dash.example/"})
+		if want := "http://dash.example/" + group + "/" + name; strings.TrimSpace(stdout) != want {
+			t.Errorf("stdout = %q, want %q", stdout, want)
+		}
 	}
 }

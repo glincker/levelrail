@@ -424,7 +424,10 @@ export function ResendFailedDialog({
               </p>
             ) : rows ? (
               <>
-                <p className="font-medium">
+                <p
+                  role={tally(['failed', 'retrying']) > 0 ? 'alert' : undefined}
+                  className="font-medium"
+                >
                   {t('resend.summary', {
                     delivered: tally(['delivered']),
                     failed: tally(['failed', 'retrying']),
@@ -433,7 +436,9 @@ export function ResendFailedDialog({
                   })}
                 </p>
                 {tally(['stopped']) > 0 ? (
-                  <p className="text-destructive">{t('resend.stopped')}</p>
+                  <p role="alert" className="text-destructive">
+                    {t('resend.stopped')}
+                  </p>
                 ) : null}
               </>
             ) : null}

@@ -5,13 +5,13 @@ package failure
 import (
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/deploysafety"
 	"github.com/glincker/levelrail/internal/diagnose"
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/kit/untrusted"
 )
@@ -100,14 +100,11 @@ func docsBase() string {
 }
 
 func envInt(lookup func(string) (string, bool), key string, def int) int {
-	if lookup != nil {
-		if v, ok := lookup(key); ok {
-			if n, err := strconv.Atoi(strings.TrimSpace(v)); err == nil && n > 0 {
-				return n
-			}
-		}
+	if lookup == nil {
+		return def
 	}
-	return def
+	v, _ := lookup(key)
+	return envnum.IntPos(strings.TrimSpace(v), def)
 }
 
 // RolloutFailureReasons are the reconcile condition reasons that mean a

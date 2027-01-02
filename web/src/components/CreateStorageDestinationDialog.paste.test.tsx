@@ -18,6 +18,11 @@ vi.mock('../queries/storage', () => ({
     ],
   }),
   useTestStorageDestination: () => ({ mutate: vi.fn(), isPending: false }),
+  useCheckStorageDestination: () => ({
+    mutate: vi.fn(),
+    reset: vi.fn(),
+    isPending: false,
+  }),
   useCreateStorageDestination: () => ({
     mutate: vi.fn(),
     reset: vi.fn(),

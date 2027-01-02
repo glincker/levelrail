@@ -242,7 +242,7 @@ func CollapseRepeats(items []InboxItem) []InboxItem {
 }
 
 func sameInboxAlert(a, b InboxItem) bool {
-	return a.RuleID == b.RuleID && a.ResourceID == b.ResourceID && a.Event == b.Event &&
+	return a.RuleID == b.RuleID && a.ResourceID == b.ResourceID && a.App == b.App && a.Node == b.Node && a.Event == b.Event &&
 		a.Outcome == b.Outcome && a.Detail == b.Detail && a.Read == b.Read && a.Resolved == b.Resolved
 }
 

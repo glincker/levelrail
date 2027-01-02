@@ -60,6 +60,7 @@ import {
 } from './dnsSetup'
 import { useBoundedRecheck } from './useBoundedRecheck'
 import { useDnsFixAvailable } from './useDnsFixAvailable'
+import { useNow } from '../../hooks/useNow'
 
 // Public preset ids from internal/mailrecords/presets.go; the API owns the values.
 const PRESETS = [
@@ -91,11 +92,7 @@ export interface DomainDnsSetupProps {
 const errText = (e: unknown) => (e instanceof Error ? e.message : '')
 
 function useAgoSeconds(at: number | null): number | null {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 5000)
-    return () => window.clearInterval(id)
-  }, [])
+  const now = useNow(5000)
   return at ? Math.max(0, Math.round((now - at) / 1000)) : null
 }
 

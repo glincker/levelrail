@@ -40,7 +40,9 @@
   "unreadCount_other": "{{count}} 条未读",
   "empty": {
     "title": "没有需要你处理的内容",
-    "body": "警告级别及以上的新触发和恢复会显示在这里。调低下方的最低严重级别可以看到更多。"
+    "body": "警告级别及以上的新触发和恢复会显示在这里。调低下方的最低严重级别可以看到更多。",
+    "unreadTitle": "没有未读告警",
+    "unreadBody": "已读告警已隐藏。关闭“仅未读”即可查看。"
   },
   "event": {
     "fired": "已触发",
@@ -163,7 +165,9 @@
     "appFilter": "应用: {{name}}",
     "clearAppFilter": "清除 {{name}} 的筛选",
     "filteredLoadMore": "加载更多",
-    "filteredMoreBody": "已加载的告警中没有此应用的内容，更早的告警可能匹配。"
+    "filteredMoreBody": "已加载的告警中没有此应用的内容，更早的告警可能匹配。",
+    "loadFailed": "无法加载收件箱",
+    "partlyFailed": "部分来源加载失败，可能缺少事件"
   },
   "certCard": {
     "domain": "域名",

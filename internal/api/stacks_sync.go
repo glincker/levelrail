@@ -27,6 +27,7 @@ import (
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/stacksync"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/pathfilter"
 )
 
 const auditStackSyncSettings = "stack.sync_settings"
@@ -373,7 +374,7 @@ func (rt *Router) handlePutStackSync(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	in.StackSync.Apply, in.StackSync.Prune, in.StackSync.Deploy = *in.Apply, *in.Prune, *in.Deploy
-	clean, _ := iac.CleanSyncPath(in.Path)
+	clean, _ := pathfilter.CleanRepoPath(in.Path)
 	if code, err := in.Validate(); err != nil {
 		writeIaCError(w, http.StatusUnprocessableEntity, code, err.Error(), nil)
 		return

@@ -50,6 +50,8 @@
     "enable": "Ativar backups externos criptografados",
     "destination": "Destino dos backups",
     "noDestination": "Ainda não há destino de armazenamento. Adicione primeiro um bucket compatível com S3.",
+    "destinationsFailed": "Não foi possível carregar os destinos de armazenamento.",
+    "destinationsLoading": "Carregando destinos de armazenamento...",
     "openStorage": "Abrir Configurações, Armazenamento",
     "addStorage": "Adicionar armazenamento",
     "recipients": "Destinatários (chaves públicas age, uma por linha)",

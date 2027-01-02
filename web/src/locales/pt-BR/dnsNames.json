@@ -1,0 +1,13 @@
+{
+  "title": "Nomes DNS internos",
+  "tip": "Outros apps alcançam este por estes nomes na rede privada. Beta.",
+  "empty": "Nenhum nome extra.",
+  "name": "Nome DNS {{n}}",
+  "remove": "Remover nome {{n}}",
+  "add": "Adicionar nome",
+  "save": "Salvar nomes",
+  "saving": "Salvando",
+  "saved": "Nomes DNS salvos.",
+  "invalid": "Use letras minúsculas, dígitos e hifens, com pontos entre os rótulos.",
+  "duplicate": "Este nome já está na lista."
+}

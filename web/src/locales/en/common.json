@@ -37,6 +37,7 @@
     "dismiss": "Dismiss"
   },
   "deployHistory": {
+    "loadOlderFailed": "Could not load older deploys",
     "note": "Note",
     "filters": {
       "search": "Search message, commit, author",
@@ -124,7 +125,8 @@
     },
     "title": "Deploy history",
     "emptyTitle": "No deploys yet",
-    "emptyHint": "Deploy an existing image tag, or build one from a git source."
+    "emptyHint": "Deploy an existing image tag, or build one from a git source.",
+    "copyCommit": "Copy commit SHA"
   },
   "actions": {
     "copy": "Copy",
@@ -228,7 +230,11 @@
     "action": "Set up HTTPS"
   },
   "sessionEnded": {
-    "notice": "You were signed out because your session ended, for example after an upgrade or restart. Sign in again to continue. API tokens are not affected."
+    "notice": "You were signed out because your session ended, for example after an upgrade or restart. Sign in again to continue. API tokens are not affected.",
+    "idle": "You were signed out because this browser was not used for a while.",
+    "lifetime": "You were signed out because this sign-in reached its maximum time.",
+    "evicted": "You were signed out because your account was signed in at too many places.",
+    "moved": "You were signed out because your browser or network changed."
   },
   "loadMore": {
     "showing": "Showing {{loaded}} of {{total}}",
@@ -254,6 +260,7 @@
     "colErrors": "Errors",
     "colDeployed": "Deployed",
     "colCost": "Cost MTD",
+    "colMemory": "Memory",
     "colTls": "TLS",
     "tlsNone": "No domain",
     "tlsNoCert": "No certificate yet",
@@ -528,6 +535,11 @@
     }
   },
   "shell": {
+    "deploying": {
+      "label": "Deploying now: {{count}}",
+      "title": "Deploying now",
+      "scope": "All projects and environments"
+    },
     "versionStatus": {
       "healthy": "Up to date",
       "update": "Update available",
@@ -601,6 +613,7 @@
         "firewall": "Firewall",
         "nodes": "Servers",
         "privateNetworks": "Private network",
+        "proxyRepos": "Proxy repositories",
         "topology": "Topology",
         "certificates": "Certificates",
         "channels": "Channels",
@@ -612,6 +625,7 @@
         "credentials": "Credentials",
         "usage": "Usage",
         "costs": "Costs",
+        "reliability": "Reliability",
         "advisor": "Resource advisor",
         "resources": "Resources",
         "security": "Security center",
@@ -743,6 +757,7 @@
       "loadbalancers": "Load balancers",
       "firewall": "Firewall",
       "private-networks": "Private network",
+      "proxy-repos": "Proxy repositories",
       "nodes": "Servers",
       "clusters": "Kubernetes",
       "network": "Topology",
@@ -783,6 +798,7 @@
       "service-map": "Service map",
       "hubs": "All hubs",
       "hubs-cloudflare": "Cloudflare",
+      "hubs-instabox": "InstaBox",
       "hubs-hetzner": "Hetzner",
       "hubs-aws": "AWS",
       "hubs-inventory": "Inventory",
@@ -797,7 +813,11 @@
       "sources": "Sources",
       "git-writeback": "Git write-back",
       "scanning": "Image scanning",
-      "bootstrap": "Bootstrap scripts"
+      "bootstrap": "Bootstrap scripts",
+      "queues": "Queues",
+      "forms": "Form submissions",
+      "feature-flags": "Feature flags",
+      "autoscaling": "Autoscaling"
     },
     "quickNav": {
       "label": "Quick navigation (hold L)"
@@ -1334,8 +1354,13 @@
       "restartSchedule": "Restarts the app on a cron or interval schedule.",
       "startAfter": "Waits for other apps or databases before this app starts.",
       "identity": "Gives this app signed tokens to prove itself to AWS, GCP, Azure or Vault.",
+      "webhookInbox": "Keeps signed webhooks for this app so you can send them again.",
       "devices": "Gives this app a USB radio, camera or GPU render node.",
-      "ciTemplates": "Gives you a ready pipeline file for your CI system."
+      "ciTemplates": "Gives you a ready pipeline file for your CI system.",
+      "startCommand": "Replaces the program and arguments the image runs on start.",
+      "publishedPorts": "Publishes extra TCP or UDP ports on the server and sets where they listen.",
+      "dnsNames": "Gives this app extra names that other apps can resolve on the private network.",
+      "processUser": "Sets who the process runs as and where it starts."
     }
   },
   "cardSkeleton": {
@@ -2100,7 +2125,8 @@
       "cloudflare": "DNS, tunnels, R2, Pages, Workers, certificates and Access.",
       "aws": "EC2 instances, security groups, VPCs and Route 53 zones, read only.",
       "hetzner": "Cloud servers, firewalls, volumes and IPs, with planned power actions.",
-      "digitalocean": "Droplets, domains and DNS records, volumes, firewalls, load balancers and Kubernetes, with planned changes."
+      "digitalocean": "Droplets, domains and DNS records, volumes, firewalls, load balancers and Kubernetes, with planned changes.",
+      "instabox": "Short-lived boxes for commands and previews (beta)"
     },
     "degraded": "Degraded",
     "connect": "Connect",
@@ -2425,7 +2451,8 @@
     "percentageHelp": "Percent of callers this flag evaluates as on when enabled. Each caller lands consistently on the same side of the split across repeated calls.",
     "saving": "Saving...",
     "creating": "Creating...",
-    "saveChanges": "Save changes"
+    "saveChanges": "Save changes",
+    "rolloutEmpty": "Enter a percentage from 0 to 100. Nothing was saved."
   },
   "importEnv": {
     "variable": "Variable",
@@ -2465,5 +2492,18 @@
     "topology": "Topology",
     "apps": "Apps",
     "databases": "Databases"
+  },
+  "uiKit": {
+    "exportEnv": "Export .env",
+    "suggestions": "Suggestions",
+    "comboSelect": "Select...",
+    "comboSearch": "Search...",
+    "comboEmpty": "No results."
+  },
+  "fileRead": {
+    "tooLarge": "{{name}} is too large to read here.",
+    "binary": "{{name}} is not a text file.",
+    "unreadable": "{{name}} could not be read.",
+    "ignored": "Not used: {{names}}."
   }
 }

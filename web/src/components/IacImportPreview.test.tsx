@@ -1,19 +1,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import commonEn from '../locales/en/common.json'
 import settingsEn from '../locales/en/settings.json'
 import settingsIacEn from '../locales/en/settingsIac.json'
 import { IacImportPreview } from './IacImportPreview'
+import { oversizedFile, unreadableFile } from '../test/badFiles'
 
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
   ns: ['settings'],
   defaultNS: 'settings',
-  resources: { en: { settings: settingsEn, settingsIac: settingsIacEn } },
+  resources: {
+    en: { common: commonEn, settings: settingsEn, settingsIac: settingsIacEn },
+  },
   interpolation: { escapeValue: false },
 })
 
@@ -62,6 +66,22 @@ describe('IacImportPreview', () => {
     expect(fetchMock.mock.calls[1]?.[1]?.body as string).toContain(
       '"expected_plan_hash":"h"',
     )
+  })
+
+  it('keeps the text and says why when a file cannot be read', async () => {
+    setup()
+    await userEvent.click(screen.getByRole('button', { name: /import yaml/i }))
+    const box = screen.getByLabelText(/yaml to preview/i)
+    await userEvent.type(box, 'kind: App')
+    const input = screen.getByLabelText(settingsIacEn.iacImport.uploadLabel)
+    for (const [file, message] of [
+      [oversizedFile('big.yaml'), 'big.yaml is too large to read here.'],
+      [unreadableFile('gone.yaml'), 'gone.yaml could not be read.'],
+    ] as const) {
+      fireEvent.change(input, { target: { files: [file] } })
+      await screen.findByText(message)
+      expect(box).toHaveValue('kind: App')
+    }
   })
 
   it('renders plan errors inline', async () => {

@@ -345,12 +345,13 @@ Run preflight from the app overview ("Run preflight"), the create-app dialog ("C
 | Image | the registry has no such image or tag | the registry needs credentials, is rate limiting, or is unreachable |
 | Disk space | free space is below the image size times `APP_PREFLIGHT_DISK_FACTOR` (default 3) | free space is below `APP_PREFLIGHT_MIN_FREE_DISK_BYTES` (default 2 GiB) |
 | Memory limit | the limit exceeds the node's total memory | the limit is below `APP_PREFLIGHT_MIN_MEMORY_BYTES` (default 128 MiB) or above the memory currently free |
+| Server capacity | never | all replicas plus the limits of other apps on the server (or its measured memory use, if higher) exceed `APP_FIT_TIGHT_PERCENT` (default 80) or `APP_FIT_MAX_PERCENT` (default 100) of the server |
 | Git source | the branch does not exist or the host is unreachable | the repository is private (checked anonymously) or uses an SSH URL |
 | Required env | a required variable is not set (including variables declared with an empty value) | never |
 | Volumes and bind mounts | a bind mount path is relative or under a protected system path, or a volume path is not absolute | never |
 | GPU | the node has no free GPU for the request | never |
 
-Each check is bounded by `APP_PREFLIGHT_TIMEOUT` (default 8s). Image lookups are cached for `APP_PREFLIGHT_IMAGE_CACHE_TTL` (default 5m). Disk and memory are only known for the control plane's own node. A Cloudflare proxied domain is a warning, not a failure: it works with SSL mode Full (strict), or switch the record to DNS only until the certificate is issued.
+Each check is bounded by `APP_PREFLIGHT_TIMEOUT` (default 8s). Image lookups are cached for `APP_PREFLIGHT_IMAGE_CACHE_TTL` (default 5m). Disk space and the memory limit check only read the control plane's own node. Server capacity also covers other servers that report their size, and does not count database limits or compose services. A Cloudflare proxied domain is a warning, not a failure: it works with SSL mode Full (strict), or switch the record to DNS only until the certificate is issued.
 
 ### Failure diagnosis and one-click fixes
 

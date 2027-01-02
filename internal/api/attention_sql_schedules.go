@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -53,6 +54,60 @@ func (rt *Router) visibleSQLSchedules(r *http.Request) ([]store.DatabaseSQLSched
 	return out, nil
 }
 
+type sqlScheduleBatchStore interface {
+	CountDatabaseSQLRunFailuresFor(ctx context.Context, scheduleIDs []string, limit int) (map[string]int, error)
+	DatabaseSQLChangesInDoubt(ctx context.Context, scheduleIDs []string) (map[string]bool, error)
+}
+
+// sqlScheduleRunFacts reads the run history the attention items need. A schedule whose facts could not be read is left
+// out of both maps.
+func (rt *Router) sqlScheduleRunFacts(ctx context.Context, list []store.DatabaseSQLSchedule, threshold int) (map[string]int, map[string]bool) {
+	var paused, enabled []string
+	for _, s := range list {
+		switch {
+		case s.Enabled:
+			enabled = append(enabled, s.ID)
+		case s.PausedReason == sqlSchedulePausedBy:
+			paused = append(paused, s.ID)
+		}
+	}
+	failures, unsure := map[string]int{}, map[string]bool{}
+	if len(paused)+len(enabled) == 0 {
+		return failures, unsure
+	}
+	st := rt.sqlSchedules()
+	if batch, ok := st.(sqlScheduleBatchStore); ok {
+		if got, err := batch.DatabaseSQLChangesInDoubt(ctx, paused); err != nil {
+			rt.logger.Warn("api: attention feed: read last SQL runs", slog.String("error", err.Error()))
+		} else {
+			unsure = got
+		}
+		if got, err := batch.CountDatabaseSQLRunFailuresFor(ctx, enabled, threshold); err != nil {
+			rt.logger.Warn("api: attention feed: count failed SQL runs", slog.String("error", err.Error()))
+		} else {
+			failures = got
+		}
+		return failures, unsure
+	}
+	for _, id := range paused {
+		doubt, err := st.DatabaseSQLChangeInDoubt(ctx, id)
+		if err != nil {
+			rt.logger.Warn("api: attention feed: read last SQL run", slog.String("schedule_id", id), slog.String("error", err.Error()))
+			continue
+		}
+		unsure[id] = doubt
+	}
+	for _, id := range enabled {
+		n, err := st.CountDatabaseSQLRunFailures(ctx, id, threshold)
+		if err != nil {
+			rt.logger.Warn("api: attention feed: count failed SQL runs", slog.String("schedule_id", id), slog.String("error", err.Error()))
+			continue
+		}
+		failures[id] = n
+	}
+	return failures, unsure
+}
+
 // sqlScheduleAttentionItems raises one item per schedule that paused itself or keeps failing. It never carries the
 // statement or its rows.
 func (rt *Router) sqlScheduleAttentionItems(r *http.Request) []attention.Item {
@@ -63,6 +118,7 @@ func (rt *Router) sqlScheduleAttentionItems(r *http.Request) []attention.Item {
 	}
 	ctx := r.Context()
 	threshold := max(rt.runtimeSettings.Int(ctx, runtimesettings.KeySQLScheduleAttentionFailures), 1)
+	failures, unsure := rt.sqlScheduleRunFacts(ctx, list, threshold)
 	var items []attention.Item
 	for _, s := range list {
 		params := map[string]string{"database": s.DatabaseName, "schedule_id": s.ID, "name": s.Name}
@@ -70,12 +126,7 @@ func (rt *Router) sqlScheduleAttentionItems(r *http.Request) []attention.Item {
 		switch {
 		case !s.Enabled && s.PausedReason == sqlSchedulePausedBy:
 			// A change that was still going when the schedule was paused can end without a clear result.
-			unsure, err := rt.sqlSchedules().DatabaseSQLChangeInDoubt(ctx, s.ID)
-			if err != nil {
-				rt.logger.Warn("api: attention feed: read last SQL run", slog.String("schedule_id", s.ID), slog.String("error", err.Error()))
-				continue
-			}
-			if !unsure {
+			if !unsure[s.ID] {
 				continue
 			}
 			detail, params["reason"] = s.Name+": "+store.SQLSchedulePausedUnsure, "unsure"
@@ -85,11 +136,7 @@ func (rt *Router) sqlScheduleAttentionItems(r *http.Request) []attention.Item {
 				params["reason"] = "unsure"
 			}
 		default:
-			n, err := rt.sqlSchedules().CountDatabaseSQLRunFailures(ctx, s.ID, threshold)
-			if err != nil {
-				rt.logger.Warn("api: attention feed: count failed SQL runs", slog.String("schedule_id", s.ID), slog.String("error", err.Error()))
-				continue
-			}
+			n := failures[s.ID]
 			if n < threshold {
 				continue
 			}

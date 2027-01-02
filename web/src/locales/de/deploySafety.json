@@ -132,7 +132,9 @@
     "title": "Fixierte Rollback-Ziele",
     "empty": "Noch keine fixierten Releases. Ein Release wird fixiert, wenn es Traffic übernimmt.",
     "emptyTitle": "Keine fixierten Releases",
-    "live": "Live"
+    "live": "Live",
+    "unavailable": "Rollback nicht verfügbar",
+    "copyImage": "Image {{image}} kopieren"
   },
   "rollbackImage": {
     "protected": "Geschützt",

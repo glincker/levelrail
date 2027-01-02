@@ -71,6 +71,8 @@ func applyMigrationJournaled(ctx context.Context, client *Client, report *migrat
 			return secretsOutcome(a)
 		})
 		jr.runStep(ctx, client, rec, stepFiles, func() string { return applyFiles(ctx, client, name, a) })
+		jr.runStep(ctx, client, rec, stepRuntime, func() string { return applyRuntime(ctx, client, name, a) })
+		jr.runStep(ctx, client, rec, stepTags, func() string { return applyTags(ctx, client, name, a) })
 		jr.seal(ctx, client, rec)
 	}
 }
@@ -94,6 +96,9 @@ func migrationAppBody(a *mappedApp) appResource {
 	}
 	if h := a.Service.Hooks; h != nil {
 		body.Hooks = &apiclient.ServiceHooks{PreDeploy: h.PreDeploy, PostDeploy: h.PostDeploy}
+	}
+	for _, v := range a.Service.Volumes {
+		body.Volumes = append(body.Volumes, appVolumeResource{Name: v.Name, ContainerPath: v.Path})
 	}
 	return body
 }

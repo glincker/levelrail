@@ -66,6 +66,14 @@ export function LightsailCard({
   const list = useAwsLightsailInstances(id)
   const act = useAwsLightsailAction(id)
   const [deleting, setDeleting] = useState<string | null>(null)
+  const [asking, setAsking] = useState<{
+    kind: 'stop' | 'reboot'
+    name: string
+  } | null>(null)
+  const ask = (kind: 'stop' | 'reboot', name: string) => {
+    act.reset()
+    setAsking({ kind, name })
+  }
   const empty =
     list.data?.length === 0 ? t('services.lightsail.empty') : undefined
   return (
@@ -100,11 +108,10 @@ export function LightsailCard({
                 <Button
                   size="sm"
                   variant="outline"
+                  disabled={act.isPending}
                   onClick={() => {
-                    act.mutate({
-                      kind: i.state === 'running' ? 'stop' : 'start',
-                      name: i.name,
-                    })
+                    if (i.state === 'running') ask('stop', i.name)
+                    else act.mutate({ kind: 'start', name: i.name })
                   }}
                 >
                   {i.state === 'running'
@@ -115,8 +122,9 @@ export function LightsailCard({
                   <Button
                     size="sm"
                     variant="outline"
+                    disabled={act.isPending}
                     onClick={() => {
-                      act.mutate({ kind: 'reboot', name: i.name })
+                      ask('reboot', i.name)
                     }}
                   >
                     {t('services.lightsail.reboot')}
@@ -125,6 +133,7 @@ export function LightsailCard({
                 <Button
                   size="sm"
                   variant="outline"
+                  disabled={act.isPending}
                   onClick={() => {
                     act.mutate({ kind: 'snapshot', name: i.name })
                   }}
@@ -148,6 +157,29 @@ export function LightsailCard({
         ))}
       </ul>
       <StaticIps id={id} />
+      {asking === null ? null : (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setAsking(null)
+          }}
+          title={t(`services.lightsail.${asking.kind}Title`, {
+            name: asking.name,
+          })}
+          description={t(`services.lightsail.${asking.kind}Body`)}
+          confirmLabel={t(`services.lightsail.${asking.kind}`)}
+          tone="destructive"
+          pending={act.isPending}
+          error={act.isError ? messageOf(act.error) : null}
+          onConfirm={() => {
+            act.mutate(asking, {
+              onSuccess: () => {
+                setAsking(null)
+              },
+            })
+          }}
+        />
+      )}
       {deleting === null ? null : (
         <ConfirmDialog
           open

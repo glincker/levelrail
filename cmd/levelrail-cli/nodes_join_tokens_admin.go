@@ -20,7 +20,7 @@ func runNodesJoinTokens(prog string, args []string, stdout, stderr io.Writer, lo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list pending join tokens: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, toks, func() {
+	return renderOrFail(stdout, stderr, of, toks, func() {
 		if len(toks) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no pending join tokens")
 			return
@@ -28,11 +28,7 @@ func runNodesJoinTokens(prog string, args []string, stdout, stderr io.Writer, lo
 		for _, t := range toks {
 			_, _ = fmt.Fprintf(stdout, "%s  %s  expires %s\n", t.ID, t.Purpose, t.ExpiresAt.Format(time.RFC3339))
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // runNodesRevokeJoinToken implements "nodes revoke-join-token <id> | --all".
@@ -58,13 +54,9 @@ func runNodesRevokeJoinToken(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("revoke join tokens: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return renderOrFail(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "revoked %d pending join token(s)\n", res.Revoked)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func nodesJoinTokensUsage(prog string) string {

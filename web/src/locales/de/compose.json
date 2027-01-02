@@ -81,7 +81,20 @@
     "healthcheck": "Health-Check: {{command}}",
     "build": "aus Quellcode bauen (hier nicht unterstützt, verwenden Sie ein Git-Deployment)",
     "loadFailed": "Die Datei konnte nicht geprüft werden: {{message}}",
-    "sourceLine": "Zeile {{line}} Ihrer Datei:"
+    "sourceLine": "Zeile {{line}} Ihrer Datei:",
+    "doctor": {
+      "title": "Compose-Diagnose",
+      "blocking": "blockiert das Deployment",
+      "fixes": "Lösungen",
+      "fix": {
+        "use_image": "Ein fertiges Image verwenden",
+        "deploy_from_git": "Aus einem Git-Repository deployen, damit das Image gebaut werden kann",
+        "add_image": "Ein Image hinzufügen",
+        "use_named_volume": "Ein benanntes Volume verwenden",
+        "remove_mount": "Den Mount entfernen",
+        "remove_key": "Die Einstellung entfernen"
+      }
+    }
   },
   "install": {
     "title": "Installieren",
@@ -270,7 +283,8 @@
     "nameTaken": {
       "message": "{{name}} existiert bereits mit {{services}} Dienst(en). Beim Bereitstellen werden sie durch diese Datei ersetzt.",
       "use": "{{name}} verwenden",
-      "update": "Stack aktualisieren"
+      "update": "Stack aktualisieren",
+      "blocked": "{{name}} existiert bereits mit {{services}} Dienst(en). Wählen Sie einen anderen Namen."
     }
   },
   "upload": {
@@ -397,7 +411,6 @@
   "fields": {
     "nameRequired": "Name ist erforderlich",
     "bodyRequired": "Der Inhalt von compose.yaml ist erforderlich",
-    "readFailed": "Die Datei konnte nicht gelesen werden. Fügen Sie das YAML stattdessen direkt ein.",
     "replicas": "{{count}} Replikate",
     "alwaysPulls": "zieht immer die neueste Version",
     "view": "Ansehen",
@@ -418,8 +431,59 @@
     "insert": "In compose.yaml einfügen",
     "absolute": "Beide Pfade müssen absolut sein (mit „/“ beginnen)."
   },
+  "networkFix": {
+    "declare": "Netzwerk {{name}} deklarieren",
+    "hint": "Fügt das Netzwerk unter dem obersten Schlüssel networks hinzu. Prüfe die Datei und deploye dann."
+  },
   "pullPolicy": {
     "before": "Um bei jedem Deployment eines Dienstes das Image neu zu ziehen (nützlich für veränderliche Tags wie :latest), fügen Sie",
     "after": "unter diesem Dienst in der compose.yaml unten hinzu."
+  },
+  "choices": {
+    "open": "Portauswahl",
+    "title": "Portauswahl",
+    "description": "So ist jeder Port derzeit erreichbar. Beim Speichern wird die neueste Revision neu bereitgestellt.",
+    "noneSaved": "Kein Port ist veröffentlicht oder geroutet.",
+    "unsavedTitle": "Ports ohne gespeicherte Auswahl",
+    "unsavedHint": "Hier stehen auch übersprungene Ports. Mit der Einstellung aus der Datei stellen Sie einen wieder her, dann speichern.",
+    "restore": "Wie in der Datei verwenden",
+    "restoreFor": "{{port}} wie in der Datei verwenden",
+    "save": "Speichern und neu bereitstellen",
+    "saved": "Portauswahl gespeichert",
+    "saveHint": "Nicht geänderte Ports bleiben, wie sie sind.",
+    "modeLabel": "Erreichbarkeit von {{port}}",
+    "hostPortLabel": "Host-Port für {{port}}",
+    "bindLabel": "Wer {{port}} erreichen kann",
+    "domainLabel": "Domain für {{port}}",
+    "domainPlaceholder": "app.example.com (optional)",
+    "mode": {
+      "file": "Wie in der Datei",
+      "domain": "Domain",
+      "keep": "Port behalten",
+      "skip": "Überspringen"
+    },
+    "bind": {
+      "private": "Privat",
+      "public": "Öffentlich"
+    },
+    "suggested": "Vorschlag: {{mode}}",
+    "useSuggestion": "Vorschlag übernehmen",
+    "useSuggestionFor": "Vorschlag für {{port}} übernehmen",
+    "publicTitle": "Diesen Port für das Internet öffnen?",
+    "publicDescription": "Jeder, der diesen Server erreicht, kann sich mit {{port}} verbinden.",
+    "publicConfirm": "Öffentlich machen",
+    "verdict": {
+      "ok": "Bereit zur Bereitstellung",
+      "choice": "Einige Punkte brauchen Ihre Auswahl",
+      "blocked": "Blockiert, vor der Bereitstellung beheben"
+    },
+    "status": {
+      "choice": "Auswahl nötig",
+      "blocked": "Blockiert"
+    },
+    "itemsLabel": "Zu prüfen",
+    "portsLabel": "Ports",
+    "nextSteps": "Nächste Schritte",
+    "clear": "Meine Auswahl löschen"
   }
 }

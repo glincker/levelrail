@@ -212,6 +212,14 @@
     "webhookSilentDetail": "Ajoutez le webhook chez le fournisseur git avec les valeurs de la page source, ou enregistrez-le à nouveau.",
     "lbBackendDownTitle": "Un backend de {{name}} est hors service",
     "redisMemoryTitle": "{{name}} approche de sa limite de mémoire",
+    "reclaimOomTitle": "{{name}} a été arrêtée faute de mémoire depuis la baisse de sa limite",
+    "reclaimOomDetail": "Annuler dans la carte de mémoire récupérable rétablit la limite précédente.",
+    "sandboxExpiringTitle": "Le bac à sable {{name}} expire bientôt",
+    "sandboxExpiringDetail": "Expire le {{at}}. Ses données sont alors supprimées. Prolongez-le pour continuer.",
+    "webhookExpiringTitle": "Webhooks en attente pour {{name}} : {{count}}",
+    "webhookExpiringDetail": "Le plus ancien est abandonné le {{at}}. Rejouez avant cela ceux qu’il vous faut.",
+    "paramsStagedTitle": "Les changements de paramètres de {{name}} n’ont jamais été appliqués",
+    "paramsStagedDetail": "Préparés le {{date}}. Appliquez-les ou abandonnez-les.",
     "backupPausedTitle": "Les sauvegardes de {{name}} sont en pause",
     "backupPausedNever": "En pause et aucune sauvegarde réussie enregistrée. Reprenez la planification.",
     "backupPausedSince": "Dernière sauvegarde réussie : {{date}}. Reprenez la planification.",
@@ -327,7 +335,14 @@
     "cleared": "Résolue",
     "lasted": "Durée {{time}}",
     "silencedBy": "Mise en sourdine par {{who}}",
-    "sendFailed": "Message non remis : {{error}}"
+    "sendFailed": "Message non remis : {{error}}",
+    "loadMore": "Charger plus",
+    "csv": {
+      "title": "Titre",
+      "opened": "Ouvert",
+      "cleared": "Résolu",
+      "silencedBy": "Mis en sourdine par"
+    }
   },
   "delivery": {
     "title": "Alertes du serveur",

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { TrashGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { InfoTip } from '@/components/ui/info-tip'
 import { ModalFooter } from '@/components/ui/modal-shell'
 import { Switch } from '@/components/ui/switch'
@@ -54,6 +55,7 @@ export function TeamPolicyForm({
   const mfaId = useId()
   const save = useSaveSessionPolicy()
   const clear = useClearSessionPolicy()
+  const [confirmClear, setConfirmClear] = useState(false)
   const instance = useQuery(instanceSessionPolicyQueryOptions()).data
   const impact = useQuery(sessionPolicyImpactQueryOptions(teamId)).data
   const [draft, setDraft] = useState(() => teamDraftOf(policy))
@@ -190,14 +192,7 @@ export function TeamPolicyForm({
             type="button"
             variant="destructive"
             disabled={clear.isPending}
-            onClick={() =>
-              clear.mutate(teamId, {
-                onSuccess: () => {
-                  toast.add({ title: t('policy.cleared'), type: 'success' })
-                  onDone()
-                },
-              })
-            }
+            onClick={() => setConfirmClear(true)}
           >
             <TrashGlassIcon size="1.4em" aria-hidden="true" />
             {t('policy.clear')}
@@ -207,6 +202,25 @@ export function TeamPolicyForm({
           {t('policy.save')}
         </Button>
       </ModalFooter>
+      <ConfirmDialog
+        open={confirmClear}
+        onOpenChange={setConfirmClear}
+        title={t('policy.clearTitle')}
+        description={t('policy.clearBody')}
+        confirmLabel={t('policy.clear')}
+        tone="destructive"
+        pending={clear.isPending}
+        error={clear.error?.message ?? null}
+        onConfirm={() => {
+          clear.mutate(teamId, {
+            onSuccess: () => {
+              setConfirmClear(false)
+              toast.add({ title: t('policy.cleared'), type: 'success' })
+              onDone()
+            },
+          })
+        }}
+      />
     </form>
   )
 }

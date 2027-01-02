@@ -4,8 +4,21 @@
     "title": "Repetir contra el PR #{{number}}",
     "description": "Envía las peticiones GET capturadas a la app en producción y a la vista previa, sin la sesión del visitante. Inicie antes una captura en la app.",
     "run": "Comparar",
-    "summary": "{{differs}} de {{total}} peticiones difieren",
-    "row": "Producción {{live}} en {{liveMs}} ms, vista previa {{preview}} en {{previewMs}} ms"
+    "summary": "{{replayed}} repetidas, {{differs}} difieren, de {{eligible}} aptas",
+    "row": "Producción {{live}} en {{liveMs}} ms, vista previa {{preview}} en {{previewMs}} ms",
+    "coverage": "{{captured}} capturadas, {{compared}} comparadas, {{refused}} rechazadas por ambas, {{slower}} más lentas",
+    "verdict": {
+      "same": "Mismo comportamiento en las peticiones comparadas",
+      "different": "La vista previa se comporta distinto",
+      "inconclusive": "No concluyente: nada demostró que sean iguales"
+    },
+    "reason": {
+      "status": "El estado difiere",
+      "shape": "La estructura JSON difiere",
+      "content_type": "El tipo de contenido difiere",
+      "new_release_no_answer": "La vista previa no respondió"
+    },
+    "notCompared": "Sin comparar"
   },
   "reset": {
     "button": "Restablecer datos",

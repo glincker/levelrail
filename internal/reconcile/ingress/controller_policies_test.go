@@ -18,6 +18,7 @@ type policyFakeStore struct {
 	err  error
 	// foreign moves an app into another project.
 	foreign string
+	ownIPv6 string
 }
 
 func (p *policyFakeStore) OwnersOfApps(context.Context) (map[string]*store.ResourceOwner, error) {
@@ -118,6 +119,27 @@ func TestController_TrafficPolicies_CrossProjectRuleIsNotServed(t *testing.T) {
 	}
 	if _, ok := rec.find("a.example.com", store.DomainCondPathRuleRefused); ok {
 		t.Fatalf("conditions = %+v, want the item cleared once both apps share a project", rec.got)
+	}
+}
+
+func (p *policyFakeStore) GetServerAddressOverride(context.Context) (store.ServerAddressOverride, error) {
+	return store.ServerAddressOverride{IPv6: p.ownIPv6}, nil
+}
+
+func TestController_TrafficPolicies_OwnAddressIsNotServed(t *testing.T) {
+	rows := []store.DomainTrafficPolicy{{Domain: "a.example.com", Kind: "forwarders", Spec: []byte(`{"rules":[
+		{"match":{"kind":"prefix","path":"/own"},"action":"url","url":"http://203.0.113.5:9100"},
+		{"match":{"kind":"prefix","path":"/own6"},"action":"url","url":"http://[2606:4700::5]:9100"},
+		{"match":{"kind":"prefix","path":"/other"},"action":"url","url":"http://203.0.113.6:9100"}]}`)}}
+	c, applier := policyFixture(t, rows, nil)
+	c.publicHost = "203.0.113.5"
+	c.store.(*policyFakeStore).ownIPv6 = "2606:4700::5"
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatalf("Reconcile() error = %v", err)
+	}
+	a := routeJSON(t, applier, "a.example.com")
+	if strings.Contains(a, "203.0.113.5:9100") || strings.Contains(a, "2606:4700::5") || !strings.Contains(a, "203.0.113.6:9100") {
+		t.Fatalf("own addresses must answer 502 and the other one stay served: %s", a)
 	}
 }
 

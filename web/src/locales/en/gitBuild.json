@@ -132,7 +132,10 @@
     "source": "Check the source settings",
     "freeSpace": "Free up disk space",
     "snapshotSettings": "Open snapshot settings",
-    "retry": "Retry deploy"
+    "imageSigning": "Review image signing policy",
+    "retry": "Retry deploy",
+    "raiseMemory": "Raise memory to {{value}} and deploy again",
+    "raisingMemory": "Raising"
   },
   "fromCache": {
     "action": "Deploy from cache",

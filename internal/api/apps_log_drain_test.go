@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -339,5 +340,78 @@ func TestLogDrainElasticsearch_CredentialStoredNeverEchoedAndRulesHold(t *testin
 	}
 	if rec := put(`{"type":"splunk","target":"https://h.example.com:8088","enabled":true,"username":"u","token":"x"}`); rec.Code != http.StatusBadRequest {
 		t.Fatalf("username on splunk = %d, want 400", rec.Code)
+	}
+}
+
+func TestLogDrainCredentialRefusesADrainThatChanged(t *testing.T) {
+	setter := &fakeSecretSetter{}
+	rt, db := newTestRouterWithSecrets(t, setter)
+	cookie := loginTestSession(t, rt, db)
+	seedWebAppForTest(t, db)
+	put := func(body string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/log-drain?keep_unset=true", body))
+		return rec
+	}
+	if rec := put(`{"token":"t","expected_type":"splunk"}`); rec.Code != http.StatusConflict {
+		t.Fatalf("no drain yet = %d, want 409", rec.Code)
+	}
+	if rec := put(`{"type":"splunk","target":"https://h.example.com:8088","enabled":true,"token":"first"}`); rec.Code != http.StatusOK {
+		t.Fatalf("seed = %d %s", rec.Code, rec.Body.String())
+	}
+	setter.existsValues = map[string]bool{"logdrain:web/header": true}
+	before := len(setter.sets)
+	for name, body := range map[string]string{
+		"type":   `{"token":"t","expected_type":"elasticsearch","expected_target":"https://h.example.com:8088"}`,
+		"target": `{"token":"t","expected_type":"splunk","expected_target":"https://old.example.com:8088"}`,
+	} {
+		if rec := put(body); rec.Code != http.StatusConflict {
+			t.Errorf("stale %s = %d %s, want 409", name, rec.Code, rec.Body.String())
+		}
+	}
+	if len(setter.sets) != before {
+		t.Fatalf("a credential was written for a drain the caller did not see: %+v", setter.sets)
+	}
+	if rec := put(`{"token":"second","expected_type":"splunk","expected_target":"https://h.example.com:8088"}`); rec.Code != http.StatusOK {
+		t.Fatalf("matching = %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestLogDrainConcurrentWritesWithOneExpectationConflict(t *testing.T) {
+	setter := &fakeSecretSetter{}
+	rt, db := newTestRouterWithSecrets(t, setter)
+	cookie := loginTestSession(t, rt, db)
+	seedWebAppForTest(t, db)
+	request := func(body string) *http.Request {
+		return authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/log-drain", body)
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, request(`{"type":"splunk","target":"https://h.example.com:8088","token":"first"}`))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("seed = %d %s", rec.Code, rec.Body.String())
+	}
+
+	recs := []*httptest.ResponseRecorder{httptest.NewRecorder(), httptest.NewRecorder()}
+	reqs := []*http.Request{
+		request(`{"type":"splunk","target":"https://a.example.com:8088","token":"a","expected_target":"https://h.example.com:8088"}`),
+		request(`{"type":"splunk","target":"https://b.example.com:8088","token":"b","expected_target":"https://h.example.com:8088"}`),
+	}
+	handler := rt.Handler()
+	var wg sync.WaitGroup
+	for i := range reqs {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			handler.ServeHTTP(recs[i], reqs[i])
+		}()
+	}
+	wg.Wait()
+
+	a, b := recs[0].Code, recs[1].Code
+	if (a != http.StatusOK || b != http.StatusConflict) && (a != http.StatusConflict || b != http.StatusOK) {
+		t.Fatalf("statuses = %d and %d, want one 200 and one 409", a, b)
+	}
+	if len(setter.sets) != 2 {
+		t.Fatalf("the refused write stored a credential: %+v", setter.sets)
 	}
 }

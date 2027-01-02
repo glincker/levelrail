@@ -58,10 +58,8 @@ describe('BucketShareDialog', () => {
     const create = screen.getByRole('button', { name: 'Create link' })
     expect(create).toBeDisabled()
     await user.type(screen.getByLabelText('File key'), 'report.csv')
-    await user.selectOptions(
-      screen.getByLabelText('Link expires after'),
-      '86400',
-    )
+    await user.click(screen.getByLabelText('Link expires after'))
+    await user.click(await screen.findByRole('option', { name: /1 day|24/ }))
     await user.click(create)
     expect(
       await screen.findByText('https://s3.test/signed'),

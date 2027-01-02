@@ -12,6 +12,7 @@ from levelrail import Client, DeployError, DeployTimeoutError  # noqa: E402
 
 class Handler(BaseHTTPRequestHandler):
     release = threading.Event()
+    blips = 0
 
     def log_message(self, *args):
         pass
@@ -26,6 +27,14 @@ class Handler(BaseHTTPRequestHandler):
             Handler.release.wait(5)
             return
         app = self.path.split("/")[4]
+        if app == "blip":
+            Handler.blips += 1
+            if Handler.blips == 1:
+                self.send_response(502)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            app = "ok"
         outcome = {"ok": "healthy", "bad": "failed"}.get(app, "in_progress")
         raw = json.dumps({"id": "d1", "outcome": outcome, "failure": {"cause": "boom"}}).encode()
         self.send_response(200)
@@ -55,6 +64,11 @@ class DeployTest(unittest.TestCase):
         self.assertEqual(ctx.exception.reason, "boom")
         with self.assertRaises(DeployTimeoutError):
             self.client.wait_for_deploy("slow", timeout=0.05, interval=0.01)
+
+    def test_wait_rides_out_a_bad_gateway(self):
+        Handler.blips = 0
+        client = Client("http://127.0.0.1:%d" % self.srv.server_port, "tok", timeout=5, max_retries=0)
+        self.assertEqual(client.wait_for_deploy("blip", interval=0.01)["id"], "d1")
 
     def test_follow_ends_after_finished_and_quiet(self):
         lines = [e["line"] for e in self.client.follow_deploy_log("ok", interval=0.05, quiet=0.1)]

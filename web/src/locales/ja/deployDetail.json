@@ -544,6 +544,7 @@
     "copyId": "IDをコピー",
     "rollbackPrevious": "ロールバック",
     "rollbackPreviousWhy": "{{image}} を再び配信します。",
+    "instantUndoReady": "即時取り消しの準備完了",
     "reason": "理由: {{reason}}",
     "status": {
       "done": "完了",

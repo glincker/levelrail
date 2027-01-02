@@ -40,6 +40,8 @@ permissions:
 # Set the repo variable CI_PR_CACHE_SAVE=false to fall back to push-only saves.
 env:
   CI_SAVE_CACHE: ${{ github.event_name == 'push' || (github.event_name == 'pull_request' && vars.CI_PR_CACHE_SAVE != 'false' && startsWith(github.head_ref, 'release/') && github.event.pull_request.head.repo.full_name == github.repository) }}
+  # Size and count budgets: warn annotates, fail blocks. Set the repo variable to change it.
+  BUDGET_MODE: ${{ vars.BUDGET_MODE || 'warn' }}
 
 jobs:
   changes:
@@ -256,7 +258,11 @@ jobs:
     # regen builds its generators with -trimpath; the same flag on every go call
     # here (go test and go run too) lets one saved cache serve all of them.
     env:
-      GOFLAGS: -trimpath
+      # Unoptimized internal/api, as in the test lanes: optimized it runs the runner out of memory.
+      GOFLAGS: >-
+        -trimpath
+        '-gcflags=github.com/glincker/levelrail/internal/api=-N -l -dwarf=false -c=1'
+      GOGC: '40'
     steps:
       - name: Planning passed
         if: needs.plan.result != 'success'
@@ -289,6 +295,7 @@ jobs:
           REGEN_CACHE: 'off'
           # A cold cache builds every generator at once and runs the runner out of memory.
           REGEN_JOBS: '1'
+          CI_SWAP_GB: '32'
         run: scripts/ci-mem-guard.sh go run ./scripts/regen -check -all -generators-only
 
       # Generators need Go (and the runner's node); heavy, so skipped on drafts.
@@ -360,9 +367,9 @@ jobs:
       && needs.changes.outputs.draft != 'true'
       && needs.plan.outputs.has_tests == 'true'
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
-    # 5 min above the docker/rest lanes' own -timeout=27m (scripts/ci-go-plan.sh):
-    # enough slack for checkout/setup/teardown/upload around go test's own budget.
-    timeout-minutes: 32
+    # Well above the lanes' -timeout (scripts/ci-go-plan.sh): the internal/api lanes compile unoptimized.
+    # go test itself is still bounded by that flag.
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -388,13 +395,16 @@ jobs:
       - name: go test
         env:
           GO_TEST_FLAGS: ${{ matrix.flags }}
-          # Optimized, the internal/api test build needs about 20 GB and kills the runner.
-          GO_TEST_GCFLAGS: ${{ startsWith(matrix.lane, 'api-') && 'github.com/glincker/levelrail/internal/api=-N -l' || '' }}
+          # The internal/api test build peaked at 20 GB with default flags; these keep it near 13 GB.
+          GO_TEST_GCFLAGS: ${{ startsWith(matrix.lane, 'api-') && 'github.com/glincker/levelrail/internal/api=-N -l -dwarf=false -c=1' || '' }}
+          GOGC: ${{ startsWith(matrix.lane, 'api-') && '40' || '100' }}
           SHARD: ${{ matrix.shard }}
           TEST_NAME_FILTER: ${{ matrix.name_filter }}
           COVERPROFILE: coverage-${{ matrix.lane }}.out
           LANE: ${{ matrix.lane }}
           PACKAGES: ${{ matrix.packages }}
+          # Compiling the internal/api tests can outgrow 16 GB of RAM plus 8 GB of swap.
+          CI_SWAP_GB: ${{ startsWith(matrix.lane, 'api-') && '32' || '8' }}
         run: |
           read -r -a packages <<<"$PACKAGES"
           scripts/ci-mem-guard.sh scripts/ci-go-test.sh "$LANE" "${packages[@]}"
@@ -418,6 +428,18 @@ jobs:
           path: test-results/
           retention-days: 7
           overwrite: true
+
+      - name: Upload test results to Codecov
+        if: ${{ !cancelled() && env.CODECOV_TOKEN != '' }}
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          report_type: test_results
+          files: test-results/${{ matrix.lane }}/junit.xml
+          disable_search: true
+          fail_ci_if_error: false
 
   # Races in the packages a PR affects, without waiting for the Sunday sweep.
   # Not in ci-required. A change that affects everything, or more than
@@ -562,6 +584,10 @@ jobs:
           QUARANTINE: only
           RERUNS: '0'
         run: scripts/ci-go-test.sh quarantined ./...
+
+      - name: Flag quarantined failures
+        if: failure()
+        run: echo "::warning::quarantined tests failed (not blocking), see .github/flaky-tests.txt"
 
   # Informational: never runs on a PR, never a need of ci-required, and a
   # low number on main reports but does not fail the run.
@@ -746,6 +772,9 @@ jobs:
           # Trade CPU for memory: runners have been shut down mid-lint.
           GOGC: '50'
           GOMEMLIMIT: 12GiB
+          # Loading packages compiles internal/api; optimized, that alone exhausts the runner.
+          GOFLAGS: >-
+            '-gcflags=github.com/glincker/levelrail/internal/api=-N -l'
         run: |
           args=(-v --concurrency=2)
           if [ "$LINT" = changed ]; then
@@ -985,7 +1014,7 @@ jobs:
   # set runs only the tests whose module graph reaches a changed file (config,
   # lockfile and setup changes force the full run), split the same way.
   web-test:
-    name: Web tests (${{ matrix.shard }}/6)
+    name: Web tests (${{ matrix.shard }}/8)
     needs: changes
     if: >-
       ${{ !cancelled() && needs.changes.result == 'success'
@@ -997,7 +1026,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1022,11 +1051,24 @@ jobs:
           VITEST: ${{ needs.changes.outputs.vitest }}
           BASE: ${{ needs.changes.outputs.base }}
         run: |
+          report=(--reporter=default --reporter=github-actions --reporter=junit --outputFile.junit=junit.xml)
           if [ "$VITEST" = changed ]; then
-            npm exec --no -- vitest run --changed "$BASE" --shard=${{ matrix.shard }}/6 --passWithNoTests
+            npm exec --no -- vitest run --changed "$BASE" --shard=${{ matrix.shard }}/8 --passWithNoTests "${report[@]}"
           else
-            npm exec --no -- vitest run --shard=${{ matrix.shard }}/6
+            npm exec --no -- vitest run --shard=${{ matrix.shard }}/8 "${report[@]}"
           fi
+
+      - name: Upload test results to Codecov
+        if: ${{ !cancelled() && env.CODECOV_TOKEN != '' }}
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          report_type: test_results
+          files: web/junit.xml
+          disable_search: true
+          fail_ci_if_error: false
 
   # Runs install.sh end to end (install, re-run, upgrade, uninstall) in
   # systemd containers against a binary built from this commit.

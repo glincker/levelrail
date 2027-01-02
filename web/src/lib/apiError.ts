@@ -17,6 +17,8 @@ export interface ApiErrorFix {
 
 /** One deploy policy rule that blocked a deploy. */
 export interface ApiPolicyViolation {
+  /** Set when one deploy covers several services. */
+  service?: string
   code: string
   message: string
   next_action?: string

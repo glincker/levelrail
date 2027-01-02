@@ -66,6 +66,8 @@ function UploadForm({
   const [skipCheck, setSkipCheck] = useState(false)
   const [saved, setSaved] = useState<OwnCert | null>(null)
   const [fileNames, setFileNames] = useState<Partial<Record<Slot, string>>>({})
+  const [fileError, setFileError] = useState('')
+  const { t: tCommon } = useTranslation('common')
   const pending = validate.isPending || save.isPending
   const ready = cert.trim() !== '' && key.trim() !== ''
   const checked = result?.valid === true
@@ -155,6 +157,11 @@ function UploadForm({
     const sorted = await sortCertFiles(files, {
       cert: bad || slotErrors.cert.length > 0 ? undefined : cert,
     })
+    setFileError(
+      sorted.failed
+        .map((f) => tCommon(`fileRead.${f.reason}`, { name: f.name }))
+        .join(' '),
+    )
     for (const slot of SLOTS) {
       const next = sorted.values[slot]
       if (next !== undefined && next !== values[slot]) setters[slot](next)
@@ -210,6 +217,11 @@ function UploadForm({
           void takeFiles(files)
         }}
       />
+      {fileError ? (
+        <p role="alert" className="text-sm text-tone-danger">
+          {fileError}
+        </p>
+      ) : null}
       <ul className="grid items-start gap-2 sm:grid-cols-3">
         {SLOTS.map((slot) => (
           <FileTile

@@ -197,6 +197,8 @@ Run `clusters deploy` with an app name, a public image and the container port.
 levelrail-cli clusters deploy prod --app web --image nginx:1.27 --port 80 --replicas 2 --host web.example.com --namespace levelrail-managed
 ```
 
+Add `--cpu-request 100m` and `--memory-request 128Mi` to set what the pod reserves.
+
 Flags: `--app`, `--image` and `--port` are required. `--replicas`, `--host`, `--namespace`, `--env-file FILE` (KEY=VALUE lines, or `-` for stdin, values never printed), `--readiness-path PATH`, `--cpu`, `--memory` and `--allow-root` are optional. The dashboard form has the same fields.
 
 What Levelrail creates and enforces:

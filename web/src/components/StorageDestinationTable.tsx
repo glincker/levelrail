@@ -28,11 +28,10 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { toast } from '@/components/ui/toast'
-import { BrandTile } from './BrandLogoBadge'
+import { StoragePresetTile } from './BackupProviderTile'
 import { LoadError } from './LoadError'
 import { STORAGE_PRESET_LABEL } from '../lib/storageProviders'
 import { StorageTestResultDialog } from './StorageTestResultDialog'
-import { storagePresetBrand } from '../lib/providerBrands'
 import {
   logArchivePoliciesQueryOptions,
   useDeleteStorageDestination,
@@ -52,7 +51,7 @@ function describeProbe(result: StorageProbeResult): string {
     : `${result.message ?? i18n.t('settings:storageDestinations.probe.failed')} (${steps})`
 }
 
-function TestButton({ dest }: { dest: StorageDestination }) {
+export function TestButton({ dest }: { dest: StorageDestination }) {
   const { t } = useTranslation('settings')
   const test = useTestStorageDestination()
   const [failed, setFailed] = useState<StorageProbeResult | null>(null)
@@ -256,10 +255,9 @@ export function StorageDestinationTable({
           </Badge>
         ) : (
           <Badge variant="outline" className="gap-1.5">
-            <BrandTile
-              name={storagePresetBrand(d.preset)}
+            <StoragePresetTile
+              preset={d.preset}
               label={STORAGE_PRESET_LABEL[d.preset]}
-              size="xs"
             />
             {STORAGE_PRESET_LABEL[d.preset]}
           </Badge>

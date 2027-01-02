@@ -36,7 +36,7 @@ const jobsUsage = `Usage:
   %[1]s jobs logs <app> <job> [--run RUN_ID]
   %[1]s jobs enable <app> <job>
   %[1]s jobs disable <app> <job>
-  %[1]s jobs delete <app> <job>
+  %[1]s jobs delete <app> <job> [--yes]
   %[1]s jobs health [--app NAME]
   %[1]s jobs tune <app>/<job> [--yes] [--run] [--dry-run]
 
@@ -257,6 +257,10 @@ func runJobsVerb(prog, verb string, args []string, stdout, stderr io.Writer, loo
 		fs.BoolVar(&wait, "wait", false, "block until the run settles, print its output; exit 5 when it failed")
 		fs.DurationVar(&poll, "poll", 2*time.Second, "status poll interval with --wait")
 	}
+	var yes bool
+	if verb == "delete" {
+		fs.BoolVar(&yes, "yes", false, "delete without asking for confirmation")
+	}
 	fs.Usage = func() { _, _ = fmt.Fprintf(stderr, jobsUsage, prog) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -373,6 +377,9 @@ func runJobsVerb(prog, verb string, args []string, stdout, stderr io.Writer, loo
 		done := map[string]string{"enable": "enabled", "disable": "disabled", "pause": "paused", "resume": "resumed"}[verb]
 		return writeResult(stdout, stderr, of, job, func() { _, _ = fmt.Fprintf(stdout, "job %q %s\n", jobLabelOf(job), done) })
 	case "delete":
+		if err := confirmOnTerminal(os.Stdin, stderr, fmt.Sprintf("Delete job %q of %q and its history", pos[1], app), yes); err != nil {
+			return fail(err)
+		}
 		if err := client.DeleteJob(ctx, app, pos[1]); err != nil {
 			return fail(fmt.Errorf("delete job %q: %w", pos[1], err))
 		}

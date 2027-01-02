@@ -2,13 +2,16 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { throwIfHeld } from '../lib/heldAction'
 import { appKeys } from './apps'
 import type { ComposeDeployResponse } from './compose'
-import { composeKeys } from './composeStack'
+import { composeBody, composeKeys } from './composeStack'
+import type { PortChoice } from '../types/composeChoices'
 import { useApiMutation } from './useApiMutation'
 
 export interface ComposeEditInput {
   compose: string
   baseRevision: number
   profiles?: string[]
+  override?: { reason: string; codes: string[] }
+  choices?: PortChoice[]
 }
 
 export function composeEditUrl(appId: string, input: ComposeEditInput) {
@@ -16,6 +19,11 @@ export function composeEditUrl(appId: string, input: ComposeEditInput) {
     base_revision: String(input.baseRevision),
   })
   if (input.profiles?.length) query.set('profiles', input.profiles.join(','))
+  if (input.override) {
+    query.set('override_policy', 'true')
+    query.set('override_policy_reason', input.override.reason)
+    query.set('override_policy_codes', input.override.codes.join(','))
+  }
   return `/api/v1/apps/${encodeURIComponent(appId)}/compose?${query.toString()}`
 }
 
@@ -25,8 +33,7 @@ export function useEditCompose(appId: string) {
     fn: async (input: ComposeEditInput) => {
       const res = await fetch(composeEditUrl(appId, input), {
         method: 'POST',
-        headers: { 'Content-Type': 'text/yaml' },
-        body: input.compose,
+        ...composeBody(input.compose, input.choices),
       })
       if (!res.ok) {
         throw new ApiError(

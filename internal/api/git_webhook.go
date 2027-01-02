@@ -335,38 +335,54 @@ func (rt *Router) processPushEvent(ctx context.Context, name string, gs store.Gi
 	gateSHA := gateCommitSHA(body, ev)
 	if gs.WaitForCI && gateSHA == "" && strings.HasPrefix(ev.Ref, "refs/tags/") {
 		status, msg := rt.startGatedTagResolve(ctx, name, gs, ev)
-		rt.restoreHeadIfRefused(ctx, name, ev.After, prevHead, status)
+		rt.settleRefusedPush(ctx, name, gs, ev, prevHead, status, msg)
 		return status, msg
 	}
 	if ciGateApplies(gs, gateSHA) {
 		gev := gatedPushEvent(ev, gateSHA)
 		if status, msg, handled := rt.admitGitPushCheck(ctx, name, gev); handled {
+			rt.settleRefusedPush(ctx, name, gs, gev, prevHead, status, msg)
 			return status, msg
 		}
 		status, msg := rt.startGatedPush(ctx, name, gs, gev, gateSHA, prevHead)
-		rt.restoreHeadIfRefused(ctx, name, ev.After, prevHead, status)
+		rt.settleRefusedPush(ctx, name, gs, gev, prevHead, status, msg)
 		return status, msg
 	}
 	if status, msg, handled := rt.admitGitPush(ctx, name, ev); handled {
-		if holdCheckFailed(msg) {
-			rt.restoreHeadIfRefused(ctx, name, ev.After, prevHead, status)
-		}
+		rt.settleRefusedPush(ctx, name, gs, ev, prevHead, status, msg)
 		return status, msg
 	}
-	queued, msg, release := rt.queueIfBusy(ctx, name, gs, deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ev.After, CommitLabel: ev.After, CommitSHA: ev.After, Before: ev.Before, CommitAt: ev.HeadCommitAt, Branch: strings.TrimPrefix(ev.Ref, "refs/heads/")}, name+":"+ev.After)
+	handled, status, msg, release := rt.queueIfBusy(ctx, name, gs, deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ev.After, CommitLabel: ev.After, CommitSHA: ev.After, Before: ev.Before, CommitAt: ev.HeadCommitAt, Branch: strings.TrimPrefix(ev.Ref, "refs/heads/")}, name+":"+ev.After)
 	defer release()
-	if queued {
-		return http.StatusAccepted, msg
+	if handled {
+		rt.settleRefusedPush(ctx, name, gs, ev, prevHead, status, msg)
+		return status, msg
 	}
 	return rt.deployFromGitSource(withStartRelease(ctx, release), name, gs, ev.After, ev.After, rt.nextOrder(ctx, name, ev.After, ev.Before, ev.HeadCommitAt))
 }
 
-// restoreHeadIfRefused undoes noteGitHead when the gate refused the push (cap or
-// shutdown), because forges do not redeliver a 5xx; the poller then gates it.
-func (rt *Router) restoreHeadIfRefused(ctx context.Context, name, after, prevHead string, status int) {
-	if status >= http.StatusBadRequest {
-		rt.rollbackHead(ctx, name, after, prevHead)
+// settleRefusedPush keeps a refused push from getting lost, because forges do not redeliver a 5xx:
+// the poller takes it again from the restored head, and a push no poller covers is recorded as failed.
+func (rt *Router) settleRefusedPush(ctx context.Context, name string, gs store.GitSource, ev webhook.PushEvent, prevHead string, status int, msg string) {
+	if status < http.StatusBadRequest {
+		return
 	}
+	undo := rt.headRollback(name, gs, ev.Ref, ev.After, prevHead)
+	if undo == nil || !rt.gitPollConfig(ctx).Enabled {
+		commit := ev.After
+		if commit == "" {
+			commit = dockerSafeTag(strings.TrimPrefix(ev.Ref, "refs/tags/"))
+		}
+		rt.recordRefusedPush(ctx, name, commit, msg)
+	}
+	if undo != nil {
+		undo()
+	}
+}
+
+// recordRefusedPush adds a failed attempt that says why a webhook deploy did not start.
+func (rt *Router) recordRefusedPush(ctx context.Context, name, commit, msg string) {
+	rt.recordUndeployedCommit(ctx, name, commit, "not deployed: "+gatedRefusalReason(msg), store.DeployAttemptSourceWebhook)
 }
 
 // Routes GitHub's release event before ParsePushEventForProvider, since its payload is neither a push nor a pull_request.
@@ -497,11 +513,17 @@ func (rt *Router) processGitHubReleaseWebhookEvent(ctx context.Context, name str
 		// The tag is resolved inside the job and retried within the wait budget, so the
 		// forge gets its 202 at once and a tag that is not visible yet is not lost.
 		var pinned string
-		return rt.startGatedJob(ctx, ciGateJob{
+		status, msg := rt.startGatedJob(ctx, ciGateJob{
 			name: name, gs: gs, tag: rel.TagName, sha: "tag:" + rel.TagName, label: rel.TagName, ref: "refs/tags/" + rel.TagName,
 			resolve: rt.tagPinner(name, gs, rel.TagName, &pinned),
-			run:     func(c context.Context) { rt.deployReleaseTag(c, name, gs, rel.TagName, pinned) },
+			run: func(c context.Context) {
+				if status, msg := rt.deployReleaseTag(c, name, gs, rel.TagName, pinned); status >= http.StatusBadRequest {
+					rt.logger.Warn("api: ci gate: gated release not deployed", slog.String("name", name), slog.Int("status", status), slog.String("message", strings.TrimSpace(msg)))
+				}
+			},
 		})
+		rt.settleRefusedPush(ctx, name, gs, webhook.PushEvent{Ref: "refs/tags/" + rel.TagName}, "", status, msg)
+		return status, msg
 	}
 	// The commit is what a tag push of this release records, so both deploy once. A tag that cannot be
 	// resolved still deploys by name, because GitHub does not redeliver a failed delivery.
@@ -516,45 +538,62 @@ func (rt *Router) processGitHubReleaseWebhookEvent(ctx context.Context, name str
 // resolveReleaseTagSHA is a variable so tests can pin a tag without a git remote.
 var resolveReleaseTagSHA = resolveTagSHA
 
+const tagUnresolvedMessage = "deferred: the release tag could not be resolved, retry later\n"
+
 // deployReleaseTag deploys a published release. pinned, when set, is the tag's commit (the one
 // the CI gate approved, if gated) and is checked out instead of the movable tag.
 func (rt *Router) deployReleaseTag(ctx context.Context, name string, gs store.GitSource, tag, pinned string) (int, string) {
 	label := dockerSafeTag(tag)
-	ref := "refs/tags/" + tag
+	ref, commit := "refs/tags/"+tag, label
 	if pinned != "" {
-		ref = pinned
+		ref, commit = pinned, pinned
+	}
+	// No poller covers a tag, so a visible failed attempt is the retry cue.
+	refuse := func(status int, msg string) (int, string) {
+		if status >= http.StatusBadRequest {
+			rt.recordRefusedPush(ctx, name, commit, msg)
+		}
+		return status, msg
 	}
 	// A tag push and the release event of one annotated tag gate the same commit; the second must not deploy it again.
 	if pinned != "" {
 		rt.gitEnqueueMu.Lock()
-		state := rt.commitDeployState(ctx, name, pinned)
+		state, err := rt.commitDeployState(ctx, name, pinned)
 		rt.gitEnqueueMu.Unlock()
+		if err != nil {
+			return refuse(rt.orderCheckDeferred(name, err))
+		}
 		if state != "" {
 			return http.StatusOK, fmt.Sprintf("ignored: commit %s is already %s\n", webhookShortSHA(pinned), state)
 		}
 	}
 	if held, msg := rt.holdIfFrozen(ctx, name, deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ref, CommitLabel: label}, name+":"+label, store.DeployAttemptSourceWebhook); held {
 		if holdCheckFailed(msg) {
-			return http.StatusServiceUnavailable, msg
+			return refuse(http.StatusServiceUnavailable, msg)
 		}
 		return http.StatusAccepted, msg
 	}
 	tagReq := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ref, CommitLabel: label}
-	if _, protected, _ := rt.protectedEnvironmentOf(ctx, name); protected && pinned == "" {
+	_, protected, err := rt.protectedEnvironmentOf(ctx, name)
+	if err != nil {
+		rt.logger.Error("api: check environment protection failed", slog.String("name", name), slog.String("error", err.Error()))
+		return refuse(http.StatusServiceUnavailable, protectionUnreadableMessage)
+	}
+	if protected && pinned == "" {
 		sha, err := rt.pinTagSHA(ctx, name, gs.RepoURL, tag)
 		if err != nil {
 			rt.logger.Warn("api: git push webhook: resolve release tag failed", slog.String("name", name), slog.String("error", err.Error()))
-			return http.StatusServiceUnavailable, "deferred: the release tag could not be resolved, retry later\n"
+			return refuse(http.StatusServiceUnavailable, tagUnresolvedMessage)
 		}
 		tagReq.CheckoutRef = sha
 	}
 	if handled, status, hmsg := rt.holdIfProtected(ctx, name, tagReq, name+":"+label, store.DeployAttemptSourceWebhook, SystemApprovalActor); handled {
-		return status, hmsg
+		return refuse(status, hmsg)
 	}
-	queued, msg, release := rt.queueIfBusy(ctx, name, gs, deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ref, CommitLabel: label, CommitSHA: pinned}, name+":"+label)
+	handled, status, msg, release := rt.queueIfBusy(ctx, name, gs, deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ref, CommitLabel: label, CommitSHA: pinned}, name+":"+label)
 	defer release()
-	if queued {
-		return http.StatusAccepted, msg
+	if handled {
+		return refuse(status, msg)
 	}
 	return rt.deployFromGitSource(withStartRelease(ctx, release), name, gs, ref, label, rt.nextOrder(ctx, name, "", "", time.Time{}))
 }

@@ -606,5 +606,11 @@
     "saving": "保存中...",
     "save": "テンプレートを保存",
     "needValue_other": "値の入力が必要な環境変数が {{count}} 件あります"
+  },
+  "firstAnswer": {
+    "waiting": "最初の応答を待っています",
+    "answered": "{{seconds}} 秒後に {{path}} で応答しました",
+    "gaveUp": "まだ応答がありません: {{reason}}",
+    "noReason": "アプリが時間内に応答しませんでした"
   }
 }

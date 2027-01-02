@@ -1,13 +1,10 @@
 package deploy
 
 import (
-	"bufio"
-	"bytes"
 	"context"
 	"maps"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -15,6 +12,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/frameworks"
+	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/spec"
 )
 
@@ -23,7 +21,7 @@ const stepBuildEnv = "build env"
 // buildArgGitCommit matches the LEVELRAIL_GIT_COMMIT a running container gets.
 const buildArgGitCommit = "LEVELRAIL_GIT_COMMIT"
 
-var gitCommitSHA = regexp.MustCompile(`^[0-9a-f]{7,64}$`)
+var gitCommitSHA = lazyre.New(`^[0-9a-f]{7,64}$`)
 
 // systemEnvGate holds the live deploy.system_env reader, wired at boot.
 var systemEnvGate atomic.Pointer[func(context.Context) bool]
@@ -72,9 +70,8 @@ func dockerfileArgNames(path string) map[string]bool {
 		return nil
 	}
 	names := map[string]bool{}
-	sc := bufio.NewScanner(bytes.NewReader(raw))
-	for sc.Scan() {
-		fields := strings.Fields(sc.Text())
+	for _, line := range strings.Split(string(raw), "\n") {
+		fields := strings.Fields(line)
 		if len(fields) < 2 || !strings.EqualFold(fields[0], "ARG") {
 			continue
 		}

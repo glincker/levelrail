@@ -91,6 +91,7 @@ func (rt *Router) libraryDeviceToken(w http.ResponseWriter, r *http.Request, dev
 		rt.internalError(w, "api: device auth token: link failed", err)
 		return
 	}
+	rt.mailAccountChange(r.Context(), rec.OwnerLegacyID, accountEventTokenCreated)
 	writeJSON(w, http.StatusOK, createTokenResponse{tokenResource: toTokenResource(legacy), Token: raw})
 }
 

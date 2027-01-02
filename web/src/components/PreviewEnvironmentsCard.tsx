@@ -30,6 +30,7 @@ import { PrCommentCommandsSetting } from './PrCommentCommandsSetting'
 import { PreviewBulkClose } from './PreviewBulkClose'
 import { PreviewPrEnvEditor } from './PreviewPrEnvEditor'
 import { useGitSource } from '../queries/gitSources'
+import { LoadError } from './LoadError'
 import {
   useSetPreviewEnabled,
   useSetPreviewPostPRComments,
@@ -389,6 +390,11 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
               <LevelrailLoader size="row" decorative />
               {t('card.loading')}
             </p>
+          ) : previews.isLoadingError ? (
+            <LoadError
+              error={previews.error}
+              onRetry={() => void previews.refetch()}
+            />
           ) : previews.data && previews.data.length > 0 ? (
             <ul className="divide-y divide-border">
               {previews.data.map((preview) => (

@@ -125,6 +125,8 @@
     "lastSwept": "Última execução {{when}}"
   },
   "expiry": {
+    "lastRan": "Última execução {{when}}",
+    "lastError": "A última execução falhou: {{error}}",
     "title": "Regras de expiração",
     "hint": "As regras rodam na próxima execução agendada. Pré-visualize antes de salvar.",
     "prefix": "Prefixo da pasta",

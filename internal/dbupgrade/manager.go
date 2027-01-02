@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/footprint"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -184,10 +185,42 @@ func (m *Manager) startDriver(id string) {
 			delete(m.inflight, id)
 			m.mu.Unlock()
 		}()
+		defer safego.RecoverThen("database upgrade driver", func() { m.failPanicked(context.WithoutCancel(ctx), id) })
 		if err := m.Runner.Drive(ctx, id); err != nil && !errors.Is(err, context.Canceled) {
 			m.log().Error("dbupgrade: driver stopped", slog.String("run", id), slog.String("error", err.Error()))
 		}
 	}()
+}
+
+// failPanicked settles a run whose driver panicked according to how far the run had got.
+func (m *Manager) failPanicked(ctx context.Context, id string) {
+	run, err := m.Runner.Store.GetDBUpgradeRun(ctx, id)
+	if err == nil && !store.DBUpgradeTerminal(run.State) {
+		err = m.Runner.settlePanicked(ctx, &run)
+	}
+	if err != nil {
+		m.log().Error("dbupgrade: record panicked run failed", slog.String("run", id), slog.String("error", err.Error()))
+	}
+}
+
+func (r *Runner) settlePanicked(ctx context.Context, run *store.DBUpgradeRun) error {
+	msg := "the upgrade driver stopped unexpectedly"
+	if untouched(run) {
+		return r.finish(ctx, run, store.DBUpgradeStateFailed, joinReason(run.Reason, msg+"; nothing was changed"))
+	}
+	if run.Phase == PhaseSnapshot {
+		// abortBeforeBump removes the partial snapshot, so only the backup is named.
+		return r.abortBeforeBump(ctx, run, joinReason(run.Reason, msg+"; the pre-upgrade backup is "+run.BackupID))
+	}
+	reason := joinReason(run.Reason, msg+"; the pre-upgrade data is in "+keptData(run))
+	switch run.Phase {
+	case PhaseBump, PhaseHealth:
+		// The next tick drives the revert; a panic there ends the run below.
+		return r.beginRevert(ctx, run, reason)
+	case PhaseCleanup:
+		return r.finish(ctx, run, provenState(run), reason)
+	}
+	return r.finish(ctx, run, store.DBUpgradeStateFailed, reason)
 }
 
 // EffectivePolicy returns the database's own policy, or the platform default

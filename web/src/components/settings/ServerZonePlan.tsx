@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CircleCheckGlassIcon, ClockGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -29,6 +29,7 @@ import {
   useSetPolicy,
   type UpgradePolicy,
 } from '@/queries/upgradeSchedule'
+import { useNow } from '../../hooks/useNow'
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h)
 const TICK_MS = 30_000
@@ -45,11 +46,8 @@ export function ServerZonePlan({ policy }: { policy: UpgradePolicy }) {
     untouched ? detected : policy.timezone || policy.server_timezone,
   )
   const [hour, setHour] = useState(start.hour)
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), TICK_MS)
-    return () => clearInterval(timer)
-  }, [])
+  const nowMs = useNow(TICK_MS)
+  const now = useMemo(() => new Date(nowMs), [nowMs])
   const options = useMemo(() => {
     const all = supportedTimezones()
     const extra = [detected, zone].filter((z) => z && !all.includes(z))

@@ -425,7 +425,9 @@
       "placement": "Alocação",
       "status": "Status",
       "detail": "Detalhe"
-    }
+    },
+    "search": "Buscar modelos por nome",
+    "noMatch": "Nenhum modelo corresponde a \"{{term}}\"."
   },
   "row": {
     "loaded": "Carregado",

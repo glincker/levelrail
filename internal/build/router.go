@@ -299,11 +299,6 @@ func (r *Router) wireDriver() string {
 	return ""
 }
 
-// SelectedNode names the node the next build would run on, "" for the local one.
-func (r *Router) SelectedNode(ctx context.Context) string {
-	return r.Decide(ctx, "").Node
-}
-
 // Decide places a build of app and says why. A failure to list nodes means the
 // control plane, never a failed build.
 func (r *Router) Decide(ctx context.Context, app string) Decision {

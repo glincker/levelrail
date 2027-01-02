@@ -176,12 +176,13 @@
     "working": "Läuft",
     "warn": "Der bestehende Eintrag wird überschrieben.",
     "warnConnector": "Dabei wechselt dieser Server auch den Tunnel.",
-    "done": "Fertig. DNS wird geprüft.",
-    "slow": "Fertig. DNS wird noch aktualisiert.",
+    "done": "Eintrag gespeichert. Warten auf die DNS-Aktualisierung, das kann einige Minuten dauern.",
+    "slow": "Gespeichert, aber DNS ist noch nicht aktualisiert. Prüfen Sie in einigen Minuten erneut.",
     "exists": "Der Eintrag ist bereits vorhanden. Warte auf DNS.",
     "noProvider": "Kein verbundenes Konto kann Einträge für diese Zone schreiben.",
     "changed": "Der Plan hat sich seit der Prüfung geändert. Bitte erneut prüfen.",
     "refused": "Nicht veröffentlicht: {{reason}}",
-    "exposes": "Macht {{target}} öffentlich im Internet erreichbar."
+    "exposes": "Macht {{target}} öffentlich im Internet erreichbar.",
+    "checkNow": "Jetzt prüfen"
   }
 }

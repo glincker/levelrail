@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -30,10 +31,18 @@ type appResourceUsageResource struct {
 	NetworkTxBytes   *float64 `json:"network_tx_bytes,omitempty"`
 	DiskReadBytes    *float64 `json:"disk_read_bytes,omitempty"`
 	DiskWriteBytes   *float64 `json:"disk_write_bytes,omitempty"`
+	// Kind is "app" or "database", set only for ?include=databases.
+	Kind string `json:"kind,omitempty"`
 }
+
+const (
+	usageKindApp      = "app"
+	usageKindDatabase = "database"
+)
 
 // handleAppResourceUsage returns every app in one call, so the dashboard avoids per-app fetches.
 // Apps with no samples yet are included with absent fields, not dropped.
+// ?include=databases appends the databases the caller can read and sets kind on every row.
 func (rt *Router) handleAppResourceUsage(w http.ResponseWriter, r *http.Request) {
 	if rt.telemetry == nil {
 		writeError(w, http.StatusNotImplemented, "telemetry is not configured on this control plane")
@@ -58,7 +67,51 @@ func (rt *Router) handleAppResourceUsage(w http.ResponseWriter, r *http.Request)
 			out = append(out, u)
 		}
 	}
+	if slices.Contains(strings.Split(r.URL.Query().Get("include"), ","), "databases") {
+		dbs, err := rt.databaseResourceUsage(r)
+		if err != nil {
+			rt.internalError(w, "api: app resource usage: databases", err)
+			return
+		}
+		for i := range out {
+			out[i].Kind = usageKindApp
+		}
+		out = append(out, dbs...)
+	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// databaseResourceUsage returns the usage of the databases this caller can read.
+func (rt *Router) databaseResourceUsage(r *http.Request) ([]appResourceUsageResource, error) {
+	if rt.databases == nil {
+		return nil, nil
+	}
+	canSee, err := rt.databaseVisibilityFilter(r)
+	if err != nil {
+		return nil, err
+	}
+	dbs, err := rt.databases.ListDesiredDatabases(r.Context())
+	if err != nil {
+		return nil, err
+	}
+	dbs, err = rt.scopedDatabases(r, dbs)
+	if err != nil {
+		return nil, err
+	}
+	names := make([]string, 0, len(dbs))
+	for _, d := range dbs {
+		if canSee(d.Name) {
+			names = append(names, d.Name)
+		}
+	}
+	if len(names) == 0 {
+		return nil, nil
+	}
+	out := rt.latestResourceUsage(r.Context(), "database:", names)
+	for i := range out {
+		out[i].Kind = usageKindDatabase
+	}
+	return out, nil
 }
 
 // computeAppResourceUsage is unscoped so one cached result serves every caller, who then filter by visibility.
@@ -68,11 +121,19 @@ func (rt *Router) computeAppResourceUsage(ctx context.Context) ([]appResourceUsa
 		return nil, err
 	}
 
-	byName := make(map[string]*appResourceUsageResource, len(svcs))
+	names := make([]string, 0, len(svcs))
 	for _, svc := range svcs {
-		byName[svc.Name] = &appResourceUsageResource{Name: svc.Name}
+		names = append(names, svc.Name)
 	}
+	return rt.latestResourceUsage(ctx, "service:", names), nil
+}
 
+// latestResourceUsage joins the newest sample of each metric to names, sorted by name.
+func (rt *Router) latestResourceUsage(ctx context.Context, prefix string, names []string) []appResourceUsageResource {
+	byName := make(map[string]*appResourceUsageResource, len(names))
+	for _, n := range names {
+		byName[n] = &appResourceUsageResource{Name: n}
+	}
 	for _, metric := range resourceUsageMetrics {
 		samples, err := rt.latestByMetric(ctx, metric)
 		if err != nil {
@@ -81,13 +142,13 @@ func (rt *Router) computeAppResourceUsage(ctx context.Context) ([]appResourceUsa
 			continue
 		}
 		for _, s := range samples {
-			name, ok := strings.CutPrefix(s.ResourceID, "service:")
+			name, ok := strings.CutPrefix(s.ResourceID, prefix)
 			if !ok {
-				continue // not an app resource (e.g. a database's own resource_id)
+				continue // another kind of resource
 			}
 			usage, tracked := byName[name]
 			if !tracked {
-				continue // stale telemetry for an app that no longer exists
+				continue // stale telemetry, or not in names
 			}
 			value := s.Value
 			switch metric {
@@ -115,5 +176,5 @@ func (rt *Router) computeAppResourceUsage(ctx context.Context) ([]appResourceUsa
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 
-	return out, nil
+	return out
 }

@@ -362,6 +362,7 @@ func (rt *Router) resetLibPassword(w http.ResponseWriter, r *http.Request, req r
 	if err := rt.sessions.revokeAll(owner); err != nil {
 		rt.logger.Error("api: reset password: end late sessions failed", slog.String("user_id", owner), slog.String("error", err.Error()))
 	}
+	rt.mailOwnAccountChange(r, owner, accountEventPasswordChanged)
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -431,15 +432,22 @@ func (rt *Router) watchLibSession(r *http.Request, revoked func()) (stop func())
 	if !ok {
 		return func() {}
 	}
-	ctx, cancel := rt.libSessions.Watch(context.WithoutCancel(r.Context()), c.Value, authengine.StreamWatchInterval())
+	ctx, cancel := context.WithCancel(context.WithoutCancel(r.Context()))
 	go func() {
-		t := time.NewTicker(accessPolicyTouchEvery)
-		defer t.Stop()
-		for live := true; live; {
+		live := time.NewTicker(authengine.StreamWatchInterval())
+		defer live.Stop()
+		limits := time.NewTicker(accessPolicyTouchEvery)
+		defer limits.Stop()
+		for {
 			select {
 			case <-ctx.Done():
-				live = false
-			case <-t.C:
+				return
+			case <-live.C:
+				if _, ok := rt.liveSessionUser(ctx, info.SessionID); !ok && ctx.Err() == nil {
+					revoked()
+					return
+				}
+			case <-limits.C:
 				// The library only knows its own expiry, not a limit lowered since sign-in.
 				if rt.sessionPastLimits(ctx, info.LegacyUserID, info.SessionID) {
 					revoked()
@@ -447,9 +455,6 @@ func (rt *Router) watchLibSession(r *http.Request, revoked func()) (stop func())
 				}
 			}
 		}
-		if context.Cause(ctx) != nil && !errors.Is(context.Cause(ctx), context.Canceled) {
-			revoked()
-		}
 	}()
-	return func() { cancel(context.Canceled) }
+	return cancel
 }

@@ -1,0 +1,16 @@
+{
+  "title": "O que a plataforma fez (últimos 7 dias)",
+  "notMeasured": "não medido",
+  "atLeast": "Pelo menos {{value}}",
+  "gibHours": "{{value}} GiB-horas",
+  "idleSleeps": "Suspensões por inatividade",
+  "asleep": "Tempo suspenso",
+  "memory": "Memória não ocupada durante a suspensão",
+  "wakes": "Ativações sob demanda",
+  "wakeTime": "Tempo de ativação (p95)",
+  "unhealthyRestarts": "Reinícios após falhas de integridade",
+  "stoppedRestarts": "Reinícios de contêineres parados",
+  "rollbacks": "Reversões automáticas",
+  "proven": "Backups comprovados por restauração",
+  "requests": "Requisições atendidas ao ativar"
+}

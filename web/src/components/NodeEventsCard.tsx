@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -29,6 +30,16 @@ export function NodeEventsCard({ nodeId }: { nodeId: string }) {
     isFetchingNextPage,
     isFetchNextPageError,
   } = useNodeEvents(nodeId)
+  // Move focus to the first older event: the load button can disable or vanish.
+  const listRef = useRef<HTMLUListElement>(null)
+  const anchorRef = useRef<number | null>(null)
+  useEffect(() => {
+    const index = anchorRef.current
+    if (index === null || !data || data.length <= index) return
+    anchorRef.current = null
+    const item = listRef.current?.children[index]
+    if (item instanceof HTMLElement) item.focus()
+  }, [data])
 
   return (
     <Card>
@@ -53,11 +64,12 @@ export function NodeEventsCard({ nodeId }: { nodeId: string }) {
             {t('connections.empty')}
           </p>
         ) : (
-          <ul className="space-y-2">
+          <ul ref={listRef} className="space-y-2">
             {data.map((event, i) => (
               <li
                 key={`${event.created_at}-${event.to_status}-${i}`}
-                className="flex flex-wrap items-center gap-2 text-sm"
+                tabIndex={-1}
+                className="flex flex-wrap items-center gap-2 rounded-sm text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <Badge variant={STATUS_VARIANT[event.from_status]}>
                   {t(`nodes:status.${event.from_status}`)}
@@ -88,7 +100,10 @@ export function NodeEventsCard({ nodeId }: { nodeId: string }) {
             variant="ghost"
             className="mt-2"
             disabled={isFetchingNextPage}
-            onClick={() => void fetchNextPage()}
+            onClick={() => {
+              anchorRef.current = data?.length ?? null
+              void fetchNextPage()
+            }}
           >
             {t('history.loadOlder')}
           </Button>

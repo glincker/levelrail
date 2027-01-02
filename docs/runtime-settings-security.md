@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 326 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 343 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -90,6 +90,7 @@ description: The 326 runtime settings in the Security area, with defaults, range
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `auth.account_mail_hourly_limit` | `3` | Most mails one person gets per hour for one kind of sign-in change, such as a new token, from 1 to 100. One summary mail follows, then the rest of that hour is silent. | int; value must be between 1 and 100 |
 | `auth.engine_rate_limit_per_email` | `60` | Credential requests per minute allowed for one account name from any address before it gets HTTP 429. This slows targeted password guessing; it cannot be turned off and the minimum is 10 so the owner can still sign in. An environment value below 10 is raised to 10. Needs a restart because the auth library holds the budget. Weakening it asks for confirmation. | int; value must be between 10 and 100000; seed `APP_AUTH_ENGINE_RATE_LIMIT_PER_EMAIL`; needs a restart |
 | `auth.engine_rate_limit_per_ip` | `60` | Credential requests (sign in, password reset, MFA) per minute allowed from one client address before it gets HTTP 429. This slows credential stuffing; it cannot be turned off and the minimum is 10 so an admin can still sign in. An environment value below 10 is raised to 10. Needs a restart because the auth library holds the budget. Weakening it asks for confirmation. | int; value must be between 10 and 100000; seed `APP_AUTH_ENGINE_RATE_LIMIT_PER_IP`; needs a restart |
 | `auth.login_link_enabled` | `true` | Instance admins can make a single-use link that signs a person into the dashboard. Turning it off also stops outstanding links. | bool; any valid bool; seed `APP_AUTH_LOGIN_LINK_ENABLED` |
@@ -112,6 +113,7 @@ description: The 326 runtime settings in the Security area, with defaults, range
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `backup.azure_allow_private_networks` | `false` | Lets Azure Blob backup targets use plain http and private or loopback addresses. Metadata and link-local addresses stay refused. A change applies to the next request. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_BACKUP_AZURE_ALLOW_PRIVATE_NETWORKS` |
+| `backup.s3_allow_private_networks` | `false` | Lets the test of an unsaved S3 destination reach private and loopback addresses. Metadata and link-local addresses stay refused. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_BACKUP_S3_ALLOW_PRIVATE_NETWORKS` |
 | `backup.sftp_allow_private_networks` | `false` | Lets SFTP backup targets reach private and loopback addresses. Metadata and link-local addresses stay refused. A change applies to the next connection. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_BACKUP_SFTP_ALLOW_PRIVATE_NETWORKS` |
 | `backup.webdav_allow_private_networks` | `false` | Lets WebDAV backup targets use plain http and private or loopback addresses. Metadata and link-local addresses stay refused. A change applies to the next request. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_BACKUP_WEBDAV_ALLOW_PRIVATE_NETWORKS` |
 
@@ -305,6 +307,8 @@ description: The 326 runtime settings in the Security area, with defaults, range
 | --- | --- | --- | --- |
 | `git.github_shared_app_slug` | empty | URL name of the shared GitHub App, used to link to its installation page where repositories are granted. | string; any valid string; seed `APP_GITHUB_SHARED_APP_SLUG` |
 | `git.github_shared_client_id` | empty | Client ID of a public GitHub App with device flow enabled, used to sign in with GitHub without registering an App. No client secret or private key is needed. Empty hides the option. | string; any valid string; seed `APP_GITHUB_SHARED_CLIENT_ID` |
+| `git.history_read_attempts` | `3` | How many times a git push webhook tries to read the deploy history before it defers the delivery, from 1 to 10. Tag, release and first-push deliveries are not redelivered, so keep retries short. | int; value must be between 1 and 10; seed `APP_GIT_HISTORY_READ_ATTEMPTS` |
+| `git.history_read_delay` | `100ms` | Wait between attempts to read the deploy history during a git push webhook, from 0 to 5s. | duration; value must be a duration between 0s and 5s; seed `APP_GIT_HISTORY_READ_DELAY` |
 | `git.lfs_hosts` | empty | LFS objects download only from the repository's own host. List the storage hosts your git server redirects LFS downloads to (for example a CDN host). The app's credentials are never sent to them. Empty by default. Weakening it asks for confirmation. | string_list; colon separated list; seed `APP_GIT_LFS_HOSTS` |
 | `git.oauth_refresh_enabled` | `true` | Refresh git provider OAuth access tokens in the background before they expire, so authorized connections keep working without a reminder. Turn it off to refresh only when a request needs the credential. | bool; any valid bool; seed `APP_GIT_OAUTH_REFRESH_ENABLED` |
 | `git.oauth_refresh_failure_grace` | `30m` | How long a git provider can stay unreachable during a refresh before the connection raises an alert, from 1m to 24h. A revoked or expired authorization alerts at once. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_GIT_OAUTH_REFRESH_FAILURE_GRACE` |
@@ -529,7 +533,8 @@ description: The 326 runtime settings in the Security area, with defaults, range
 | `sessions.idle_timeout` | `8h` | Sign a dashboard session out after this long without a request, from 5m to 2160h. 2160h means no idle limit. Team session policies can only tighten it. Weakening it asks for confirmation. | duration; value must be a duration between 5m0s and 2160h0m0s; seed `APP_AUTH_ENGINE_SESSION_IDLE_TIMEOUT` |
 | `sessions.max_lifetime` | `24h` | Longest a dashboard session lasts after sign-in, however active, from 15m to 2160h (90 days). A shorter value also ends sessions that are already older. A longer value applies to new sign-ins. Team session policies can only tighten it. API tokens are not affected. Weakening it asks for confirmation. | duration; value must be a duration between 15m0s and 2160h0m0s; seed `APP_SESSION_TTL` |
 | `sessions.max_per_user` | `0` | Most dashboard sessions one person can hold at once, from 0 to 1000. Over the limit the oldest session is signed out. 0 means no limit. | int; value must be between 0 and 1000; seed `APP_SESSIONS_MAX_PER_USER` |
-| `sessions.remember_days` | `0` | Days a session lasts when the person ticks Keep me signed in, from 0 to 90. 0 hides the choice. A remembered session skips the instance idle timeout, but team policies still apply. Weakening it asks for confirmation. | int; value must be between 0 and 90; seed `APP_SESSIONS_REMEMBER_DAYS` |
+| `sessions.remember_days` | `30` | Days a session lasts when the person ticks Keep me signed in, from 0 to 90. 0 hides the choice. A remembered session uses sessions.remember_idle instead of the instance idle timeout, and team policies still apply. Weakening it asks for confirmation. | int; value must be between 0 and 90; seed `APP_SESSIONS_REMEMBER_DAYS` |
+| `sessions.remember_idle` | `168h` | Sign a kept session out after this long without a request, from 5m to 2160h. 2160h means no idle limit. Team session policies can only tighten it. Weakening it asks for confirmation. | duration; value must be a duration between 5m0s and 2160h0m0s; seed `APP_SESSIONS_REMEMBER_IDLE` |
 
 ## setup
 
@@ -638,3 +643,20 @@ description: The 326 runtime settings in the Security area, with defaults, range
 | --- | --- | --- | --- |
 | `vault.allow_private_address` | `true` | Allow the Vault address, which an admin sets, to resolve to a loopback or private network address, for a Vault or OpenBao on the same host or LAN. On by default; turn it off to refuse private addresses. Link-local, metadata, unspecified and multicast addresses are always blocked, and redirects to another host are never followed. | bool; any valid bool; seed `APP_VAULT_ALLOW_PRIVATE_ADDRESS` |
 | `vault.legacy_allowed_prefixes` | empty | Vault path prefixes an app env var may read with the platform credential through the legacy vault path and key form. Empty means only root may add one; paths an app already stored keep working. A prefix an owner adds lets writers use paths under it. Weakening it asks for confirmation. | string_list; colon separated list; seed `APP_VAULT_LEGACY_ALLOWED_PREFIXES` |
+
+## webhook_inbox
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `webhook_inbox.app_max_pending` | `1000` | Undelivered webhooks kept for one app. More are refused, none are evicted. | int; value must be between 1 and 100000; seed `APP_WEBHOOK_INBOX_APP_MAX_PENDING` |
+| `webhook_inbox.app_max_pending_bytes` | `67108864` | Bytes of undelivered webhooks kept for one app. More are refused. | int; value must be between 1048576 and 1073741824; seed `APP_WEBHOOK_INBOX_APP_MAX_PENDING_BYTES` |
+| `webhook_inbox.delivered_retention` | `72h` | How long a delivered webhook is kept. | duration; any valid duration; seed `APP_WEBHOOK_INBOX_DELIVERED_RETENTION` |
+| `webhook_inbox.delivery_timeout` | `30s` | How long one replay may take, waking the app included. | duration; any valid duration; seed `APP_WEBHOOK_INBOX_DELIVERY_TIMEOUT` |
+| `webhook_inbox.enabled` | `false` | Accept signed webhooks at a public address per app and keep them until they are sent to the app. Off answers 404. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_WEBHOOK_INBOX_ENABLED` |
+| `webhook_inbox.global_max_bytes` | `536870912` | Bytes of stored webhooks across all apps. More are refused. | int; value must be between 1048576 and 2147483647; seed `APP_WEBHOOK_INBOX_GLOBAL_MAX_BYTES` |
+| `webhook_inbox.max_body_bytes` | `1048576` | Largest webhook body accepted, in bytes. | int; value must be between 1024 and 16777216; seed `APP_WEBHOOK_INBOX_MAX_BODY_BYTES` |
+| `webhook_inbox.max_header_bytes` | `32768` | Largest total request header size accepted, in bytes. | int; value must be between 1024 and 1048576; seed `APP_WEBHOOK_INBOX_MAX_HEADER_BYTES` |
+| `webhook_inbox.pending_retention` | `336h` | How long a webhook that was never delivered is kept. | duration; any valid duration; seed `APP_WEBHOOK_INBOX_PENDING_RETENTION` |
+| `webhook_inbox.rate_per_hook_per_minute` | `60` | Requests per minute accepted by one hook. | int; value must be between 1 and 100000; seed `APP_WEBHOOK_INBOX_RATE_PER_HOOK` |
+| `webhook_inbox.rate_per_ip_per_minute` | `120` | Requests per minute accepted from one client address. | int; value must be between 1 and 100000; seed `APP_WEBHOOK_INBOX_RATE_PER_IP` |
+| `webhook_inbox.signature_tolerance` | `5m` | How far a signed timestamp may differ from the server clock. | duration; any valid duration; seed `APP_WEBHOOK_INBOX_SIGNATURE_TOLERANCE` |

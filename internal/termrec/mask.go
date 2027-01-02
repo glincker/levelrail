@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"regexp"
 	"strings"
+	"sync"
 
 	"github.com/glincker/levelrail/internal/secretmask"
 )
@@ -11,15 +12,21 @@ import (
 // lineCap forces out a line that never ends, such as a full screen program's redraws.
 const lineCap = 64 << 10
 
-var ansiSequence = regexp.MustCompile("\x1b(?:\\][^\x07\x1b]*(?:\x07|\x1b\\\\)?|\\[[0-?]*[ -/]*[@-~]|[PX^_][^\x1b]*(?:\x1b\\\\)?|[ -/]*[0-~])|[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+type maskPatterns struct {
+	ansiSequence, keyBegin, keyEnd, keyBody *regexp.Regexp
+}
 
-// A private key arrives one line at a time, so its body is recognised by what follows the header.
-var (
-	keyBegin = regexp.MustCompile(`-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----`)
-	keyEnd   = regexp.MustCompile(`-----END [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----`)
-	// Base64 behind an optional line number, quote or diff mark, a long base64 run, or an armor header.
-	keyBody = regexp.MustCompile(`^[\s\d:|>+"'*-]*[A-Za-z0-9+/=]*(?:\\n)?["',;\s]*$|[A-Za-z0-9+/=]{40,}|^\s*(?:Proc-Type|DEK-Info|Version|Comment|Hash|Charset): `)
-)
+// patterns compiles on the first recorded line, so startup pays nothing. A private key arrives
+// one line at a time, so its body is recognised by what follows the header.
+var patterns = sync.OnceValue(func() maskPatterns {
+	return maskPatterns{
+		ansiSequence: regexp.MustCompile("\x1b(?:\\][^\x07\x1b]*(?:\x07|\x1b\\\\)?|\\[[0-?]*[ -/]*[@-~]|[PX^_][^\x1b]*(?:\x1b\\\\)?|[ -/]*[0-~])|[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]"),
+		keyBegin:     regexp.MustCompile(`-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----`),
+		keyEnd:       regexp.MustCompile(`-----END [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----`),
+		// Base64 behind an optional line number, quote or diff mark, a long base64 run, or an armor header.
+		keyBody: regexp.MustCompile(`^[\s\d:|>+"'*-]*[A-Za-z0-9+/=]*(?:\\n)?["',;\s]*$|[A-Za-z0-9+/=]{40,}|^\s*(?:Proc-Type|DEK-Info|Version|Comment|Hash|Charset): `),
+	}
+})
 
 // masker turns raw terminal output into masked text, in whole lines. It is not safe for concurrent use.
 type masker struct {
@@ -93,11 +100,11 @@ func (m *masker) drain(all bool) string {
 func (m *masker) redact(line string) string {
 	body := strings.TrimRight(line, "\r\n")
 	eol := line[len(body):]
-	if m.privateKeyLine(ansiSequence.ReplaceAllString(body, "")) {
+	if m.privateKeyLine(patterns().ansiSequence.ReplaceAllString(body, "")) {
 		return secretmask.Marker + eol
 	}
 	body = secretmask.RedactText(body)
-	plain := ansiSequence.ReplaceAllString(body, "")
+	plain := patterns().ansiSequence.ReplaceAllString(body, "")
 	if plain != body && (m.reg.Mask(plain) != plain || secretmask.RedactText(plain) != plain) {
 		return secretmask.Marker + eol
 	}
@@ -107,8 +114,8 @@ func (m *masker) redact(line string) string {
 // privateKeyLine reports whether plain continues a private key begun on an earlier line. Text that
 // cannot be part of a key ends it, so a lone header does not hide the rest of the session.
 func (m *masker) privateKeyLine(plain string) bool {
-	begin, end := lastMatch(keyBegin, plain), lastMatch(keyEnd, plain)
-	inside := m.inKey && (end >= 0 || (begin < 0 && keyBody.MatchString(plain)))
+	begin, end := lastMatch(patterns().keyBegin, plain), lastMatch(patterns().keyEnd, plain)
+	inside := m.inKey && (end >= 0 || (begin < 0 && patterns().keyBody.MatchString(plain)))
 	m.inKey = begin > end || (inside && end < 0)
 	return inside
 }

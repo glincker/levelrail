@@ -48,6 +48,7 @@ type groupHTML struct {
 type incidentHTML struct {
 	IncidentView
 	Kind    string
+	Href    string
 	Updates []updateHTML
 }
 
@@ -57,8 +58,9 @@ type updateHTML struct {
 	Body   template.HTML
 }
 
-func newPageData(v View, heading string) pageData {
-	d := pageData{View: v, Heading: heading, SummaryPath: SummaryPath, FeedPath: FeedPath, AtomPath: AtomPath, HistoryPath: HistoryPath}
+func newPageData(base string, v View, heading string) pageData {
+	assets := assetPrefix(base)
+	d := pageData{View: v, Heading: heading, SummaryPath: assets + ".json", FeedPath: assets + ".rss", AtomPath: assets + ".atom", HistoryPath: base + "/history"}
 	d.CreditName, d.CreditURL = credit()
 	if accentRe.MatchString(v.Accent) {
 		// #nosec G203 -- the value matched a strict hex colour pattern
@@ -67,7 +69,8 @@ func newPageData(v View, heading string) pageData {
 	return d
 }
 
-func histURL(tab string, page int) string {
+// HistURL links one tab and page of this page's archive.
+func (d pageData) HistURL(tab string, page int) string {
 	q := url.Values{}
 	if tab != "" && tab != "all" {
 		q.Set("tab", tab)
@@ -76,9 +79,9 @@ func histURL(tab string, page int) string {
 		q.Set("page", strconv.Itoa(page))
 	}
 	if len(q) == 0 {
-		return HistoryPath
+		return d.HistoryPath
 	}
-	return HistoryPath + "?" + q.Encode()
+	return d.HistoryPath + "?" + q.Encode()
 }
 
 // groupComponents splits components into the ungrouped ones and one
@@ -157,6 +160,7 @@ form.subscribe label{display:block;font-weight:600;margin-bottom:6px}
 form.subscribe .fields{display:flex;gap:8px;flex-wrap:wrap}
 form.subscribe input[type=email]{flex:1;min-width:200px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
 form.subscribe button{font:inherit;font-weight:600;padding:8px 16px;border:1px solid var(--accent);border-radius:6px;background:transparent;color:var(--fg);cursor:pointer}
+svg.rt{display:block;width:100%;height:80px;margin:10px 0 4px}svg.rt polyline{stroke:var(--accent);stroke-width:2}
 .legend{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem}
 .meta{color:var(--muted);font-size:.85rem}
 .update{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
@@ -180,7 +184,7 @@ footer{margin-top:40px;color:var(--muted);font-size:.85rem}
 </html>
 {{end}}
 
-{{define "incident"}}<article class="card"><div class="row"><span class="name"><a href="{{incidentHref .ID}}">{{.Title}}</a></span><span class="badge {{if eq .Kind "maintenance"}}maintenance{{else if eq .Status "resolved"}}operational{{else}}outage{{end}}">{{label .Status}}</span></div>
+{{define "incident"}}<article class="card"><div class="row"><span class="name"><a href="{{.Href}}">{{.Title}}</a></span><span class="badge {{if eq .Kind "maintenance"}}maintenance{{else if eq .Status "resolved"}}operational{{else}}outage{{end}}">{{label .Status}}</span></div>
 <div class="meta">{{stamp .StartsAt}}{{if .EndsAt}} to {{stamp .EndsAt.UTC}}{{end}}{{if .Ongoing}} &middot; ongoing{{end}}{{if .Components}} &middot; {{range $i, $c := .Components}}{{if $i}}, {{end}}{{$c}}{{end}}{{end}}</div>
 {{range .Updates}}<div class="update"><div class="meta">{{label .Status}} &middot; {{.At}}</div>{{.Body}}</div>{{end}}</article>{{end}}
 
@@ -215,9 +219,9 @@ const pageMain = `{{define "page"}}{{template "top" .}}
 
 {{define "history"}}{{template "top" .}}
 <h2>History</h2>
-<nav class="tabs" aria-label="History filter"><a href="{{histURL "all" 1}}"{{if eq .Tab "all"}} class="on" aria-current="page"{{end}}>All</a><a href="{{histURL "incidents" 1}}"{{if eq .Tab "incidents"}} class="on" aria-current="page"{{end}}>Incidents</a><a href="{{histURL "maintenance" 1}}"{{if eq .Tab "maintenance"}} class="on" aria-current="page"{{end}}>Maintenance</a></nav>
+<nav class="tabs" aria-label="History filter"><a href="{{.HistURL "all" 1}}"{{if eq .Tab "all"}} class="on" aria-current="page"{{end}}>All</a><a href="{{.HistURL "incidents" 1}}"{{if eq .Tab "incidents"}} class="on" aria-current="page"{{end}}>Incidents</a><a href="{{.HistURL "maintenance" 1}}"{{if eq .Tab "maintenance"}} class="on" aria-current="page"{{end}}>Maintenance</a></nav>
 {{range .Entries}}{{template "incident" .}}{{else}}<p class="meta">Nothing to show in this period.</p>{{end}}
-{{if gt .Pages 1}}<nav class="pager" aria-label="Pages">{{if gt .Page 1}}<a href="{{histURL .Tab (dec .Page)}}" rel="prev">Newer</a>{{else}}<span></span>{{end}}<span class="meta">Page {{.Page}} of {{.Pages}}</span>{{if lt .Page .Pages}}<a href="{{histURL .Tab (inc .Page)}}" rel="next">Older</a>{{else}}<span></span>{{end}}</nav>{{end}}
+{{if gt .Pages 1}}<nav class="pager" aria-label="Pages">{{if gt .Page 1}}<a href="{{.HistURL .Tab (dec .Page)}}" rel="prev">Newer</a>{{else}}<span></span>{{end}}<span class="meta">Page {{.Page}} of {{.Pages}}</span>{{if lt .Page .Pages}}<a href="{{.HistURL .Tab (inc .Page)}}" rel="next">Older</a>{{else}}<span></span>{{end}}</nav>{{end}}
 {{template "foot" .}}{{end}}
 
 {{define "incidentpage"}}{{template "top" .}}
@@ -227,10 +231,9 @@ const pageMain = `{{define "page"}}{{template "top" .}}
 `
 
 var pageTemplate = template.Must(template.New("page").Funcs(pageFuncs).Funcs(template.FuncMap{
-	"incidentHref": func(id string) string { return IncidentDir + url.PathEscape(id) },
-	"inc":          func(n int) int { return n + 1 },
-	"dec":          func(n int) int { return n - 1 },
-	"problemDays":  problemDays,
+	"inc":         func(n int) int { return n + 1 },
+	"dec":         func(n int) int { return n - 1 },
+	"problemDays": problemDays,
 }).Parse(pageHead + pageMain))
 
 func execPage(name string, d pageData) ([]byte, error) {
@@ -242,9 +245,12 @@ func execPage(name string, d pageData) ([]byte, error) {
 }
 
 // RenderHTML renders the public page.
-func RenderHTML(v View) ([]byte, error) {
-	d := newPageData(v, v.Title)
-	d.Incidents, d.Maintenance = toHTML(v.Incidents, IncidentKind), toHTML(v.Maintenance, MaintenanceKind)
+func RenderHTML(v View) ([]byte, error) { return RenderHTMLAt(PagePath, v) }
+
+// RenderHTMLAt is RenderHTML for the page served under base.
+func RenderHTMLAt(base string, v View) ([]byte, error) {
+	d := newPageData(base, v, v.Title)
+	d.Incidents, d.Maintenance = toHTML(base, v.Incidents, IncidentKind), toHTML(base, v.Maintenance, MaintenanceKind)
 	d.Ungrouped, d.Groups = groupComponents(v.Components)
 	d.Since = sinceLine(v)
 	return execPage("page", d)
@@ -253,15 +259,20 @@ func RenderHTML(v View) ([]byte, error) {
 // RenderHistory renders one page of the incident and maintenance archive.
 // tab is "all", "incidents" or "maintenance"; page counts from 1.
 func RenderHistory(v View, tab string, page, size int) ([]byte, error) {
+	return RenderHistoryAt(PagePath, v, tab, page, size)
+}
+
+// RenderHistoryAt is RenderHistory for the page served under base.
+func RenderHistoryAt(base string, v View, tab string, page, size int) ([]byte, error) {
 	if size <= 0 {
 		size = 10
 	}
 	var all []incidentHTML
 	if tab != "maintenance" {
-		all = append(all, toHTML(v.Incidents, IncidentKind)...)
+		all = append(all, toHTML(base, v.Incidents, IncidentKind)...)
 	}
 	if tab != "incidents" {
-		all = append(all, toHTML(v.Maintenance, MaintenanceKind)...)
+		all = append(all, toHTML(base, v.Maintenance, MaintenanceKind)...)
 	}
 	if tab != "incidents" && tab != "maintenance" {
 		tab = "all"
@@ -281,7 +292,7 @@ func RenderHistory(v View, tab string, page, size int) ([]byte, error) {
 	if hi > len(all) {
 		hi = len(all)
 	}
-	d := newPageData(v, "History - "+v.Title)
+	d := newPageData(base, v, "History - "+v.Title)
 	d.Entries, d.Tab, d.Page, d.Pages = all[lo:hi], tab, page, pages
 	for i := range d.Entries {
 		d.Entries[i].Updates = nil
@@ -292,6 +303,11 @@ func RenderHistory(v View, tab string, page, size int) ([]byte, error) {
 // RenderIncident renders the permalink page for one incident or
 // maintenance entry. ok is false when the ID is unknown.
 func RenderIncident(v View, id string) (body []byte, ok bool, err error) {
+	return RenderIncidentAt(PagePath, v, id)
+}
+
+// RenderIncidentAt is RenderIncident for the page served under base.
+func RenderIncidentAt(base string, v View, id string) (body []byte, ok bool, err error) {
 	var found *incidentHTML
 	for _, list := range []struct {
 		in   []IncidentView
@@ -299,7 +315,7 @@ func RenderIncident(v View, id string) (body []byte, ok bool, err error) {
 	}{{v.Incidents, IncidentKind}, {v.Maintenance, MaintenanceKind}} {
 		for _, i := range list.in {
 			if i.ID == id {
-				h := toHTML([]IncidentView{i}, list.kind)[0]
+				h := toHTML(base, []IncidentView{i}, list.kind)[0]
 				found = &h
 			}
 		}
@@ -307,7 +323,7 @@ func RenderIncident(v View, id string) (body []byte, ok bool, err error) {
 	if found == nil {
 		return nil, false, nil
 	}
-	d := newPageData(v, found.Title+" - "+v.Title)
+	d := newPageData(base, v, found.Title+" - "+v.Title)
 	d.Incident = found
 	body, err = execPage("incidentpage", d)
 	return body, true, err
@@ -351,7 +367,7 @@ func problemDays(days []DayView) []DayView {
 	return out
 }
 
-func toHTML(in []IncidentView, kind string) []incidentHTML {
+func toHTML(base string, in []IncidentView, kind string) []incidentHTML {
 	out := make([]incidentHTML, 0, len(in))
 	for _, i := range in {
 		ups := make([]updateHTML, 0, len(i.Updates))
@@ -359,7 +375,7 @@ func toHTML(in []IncidentView, kind string) []incidentHTML {
 			u := i.Updates[j]
 			ups = append(ups, updateHTML{Status: u.Status, At: u.At.UTC().Format("2006-01-02 15:04 UTC"), Body: RenderMarkdownLite(u.Body)})
 		}
-		out = append(out, incidentHTML{IncidentView: i, Kind: kind, Updates: ups})
+		out = append(out, incidentHTML{IncidentView: i, Kind: kind, Href: base + "/incidents/" + url.PathEscape(i.ID), Updates: ups})
 	}
 	return out
 }

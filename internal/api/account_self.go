@@ -186,6 +186,7 @@ const (
 	accountEventEmailRequested      = "account.email_change_requested"
 	accountEventEmailChanged        = "account.email_changed"
 	accountEventSessionExtended     = "account.session_extended"
+	accountEventSessionRemember     = "account.session_remember_changed"
 	accountEventDeleted             = "account.deleted"
 )
 
@@ -245,7 +246,7 @@ func (rt *Router) accountEventMiddleware(next http.Handler) http.Handler {
 		next.ServeHTTP(rec, r)
 		if rec.status >= 200 && rec.status < 300 {
 			rt.recordAccountEvent(context.WithoutCancel(r.Context()), r, userID, action, rec.status)
-			rt.mailAccountChange(r.Context(), userID, action)
+			rt.mailOwnAccountChange(r, userID, action)
 		}
 	})
 }

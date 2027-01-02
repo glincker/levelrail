@@ -37,7 +37,7 @@ func (f *moveFake) serve(t *testing.T) *httptest.Server {
 		"/api/v1/backups/coverage":                         `{"resources":[{"kind":"volume","app_name":"web","name":"data"}]}`,
 		"/api/v1/apps/web/volumes/data/backup-schedule":    `{"target_id":"old","schedule":"0 2 * * *","retain":3,"sqlite_path":"app.db","continuous":true,"paused":true}`,
 		"/api/v1/apps":                                     `[{"name":"web"}]`,
-		"/api/v1/compose":                                  `[{"app_id":"shop"}]`,
+		"/api/v1/compose":                                  `{"stacks":[{"app_id":"shop"}]}`,
 		"/api/v1/apps/shop/compose-db-services":            `[{"service":"db","target_id":"old","schedule":"0 4 * * *","retain":5,"enabled":false}]`,
 		"/api/v1/settings/runtime/" + moveRetainDefaultKey: `{"value":` + f.retainSet + `}`,
 	}

@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
@@ -73,14 +74,14 @@ func OptionsFromEnv(lookup func(string) (string, bool)) Options {
 
 func envInt(lookup func(string) (string, bool), name string) (int, bool) {
 	v, ok := lookup(name)
-	n, err := strconv.Atoi(v)
-	return n, ok && err == nil && n > 0
+	n := envnum.IntPos(v, 0)
+	return n, ok && n > 0
 }
 
 func envDuration(lookup func(string) (string, bool), name string) (time.Duration, bool) {
 	v, ok := lookup(name)
-	d, err := time.ParseDuration(v)
-	return d, ok && err == nil && d > 0
+	d := envnum.DurationPos(v, 0)
+	return d, ok && d > 0
 }
 
 // ArchiveStore is the persistence surface the archiver needs.

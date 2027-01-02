@@ -3,7 +3,9 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"time"
@@ -105,7 +107,11 @@ type retryProvisionRequest struct {
 func (rt *Router) handleRetryDatabaseProvision(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 	var req retryProvisionRequest
-	_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&req)
+	// An empty body is a plain retry; a broken one must not drop the chosen fix.
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
 	if rt.provisionStore() == nil {
 		writeError(w, http.StatusNotImplemented, "provisioning progress is not available")
 		return

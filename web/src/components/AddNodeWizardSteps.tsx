@@ -3,6 +3,8 @@ import { ModalFooter } from '@/components/ui/modal-shell'
 import { StepHeader } from './addNode/WizardShell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { LoadError } from '@/components/LoadError'
+import { ApiError } from '@/lib/apiError'
 import { StatusPill } from './kit/StatusPill'
 import { WizardStepFooter } from './kit/WizardStepFooter'
 import type { NodeProvisionStatus } from '../types/nodeProvision'
@@ -71,6 +73,18 @@ export function BootstrapScriptSelect({
 }) {
   const { t } = useTranslation('nodes')
   const scripts = useQuery({ ...bootstrapScriptsQueryOptions(), retry: false })
+  const hidden =
+    scripts.error instanceof ApiError &&
+    (scripts.error.status === 403 || scripts.error.status === 404)
+  if (scripts.isLoadingError && !hidden) {
+    return (
+      <LoadError
+        title={t('wizard.cloud.scriptError')}
+        error={scripts.error}
+        onRetry={() => void scripts.refetch()}
+      />
+    )
+  }
   if (!scripts.data?.length) return null
   return (
     <Field>

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"os"
 	"strings"
@@ -399,6 +400,7 @@ func (rt *Router) flaggedAccountItems(r *http.Request, abilities []string) []att
 	callerID, _ := rt.currentSessionUserID(r)
 	rows, err := rt.security.ListUserSecuritySettings(r.Context())
 	if err != nil {
+		rt.logger.Warn("api: attention feed: list flagged accounts failed", slog.String("error", err.Error()))
 		return nil
 	}
 	var items []attention.Item

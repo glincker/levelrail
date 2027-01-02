@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useTextFilePick } from '../hooks/useTextFilePick'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -63,6 +64,7 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
   const { t: ti } = useTranslation('inlineSettings')
   const create = useCreateAppImportSession()
   const connect = useConnectAppImportSession()
+  const picker = useTextFilePick()
   const [url, setUrl] = useState(reconnect?.url ?? '')
   const [token, setToken] = useState('')
   const [mode, setMode] = useState<Mode>(
@@ -219,9 +221,16 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
             type="file"
             aria-label={t('appImport.connect.snapshotFile')}
             onChange={(e) => {
-              void e.target.files?.[0]?.text().then(setSnapshot)
+              void picker.read(e.target.files?.[0]).then((text) => {
+                if (text !== null) setSnapshot(text)
+              })
             }}
           />
+          {picker.error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {picker.error}
+            </p>
+          ) : null}
           <p className="text-xs text-muted-foreground">
             {t('appImport.connect.snapshotHelp')}
           </p>

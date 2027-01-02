@@ -170,6 +170,8 @@ export function DatabasesBulkBar({
   const [action, setAction] = useState<DbBulkAction | null>(null)
   const count = selected.length
   const queryClient = useQueryClient()
+  // A move or restart can drop rows from the filtered list; keep its dialog up.
+  const [fanoutOpen, setFanoutOpen] = useState(false)
   // Names are snapshotted so the results stay right after the selection clears.
   const [tagging, setTagging] = useState<{
     action: BulkTagAction
@@ -180,7 +182,9 @@ export function DatabasesBulkBar({
       <p role="status" aria-live="polite" className="sr-only">
         {count > 0 ? t('bulk.selected', { count }) : ''}
       </p>
-      {count > 0 ? (
+      {/* Extra scroll room so the fixed bar never covers the last row. */}
+      {count > 0 ? <div aria-hidden="true" className="h-16" /> : null}
+      {count > 0 || fanoutOpen ? (
         <div
           role="region"
           aria-label={t('bulk.region')}
@@ -221,7 +225,11 @@ export function DatabasesBulkBar({
               {t(value === 'add' ? 'bulk.addTag' : 'bulk.removeTag')}
             </Button>
           ))}
-          <DatabaseFanoutActions databases={selected} onApplied={onClear} />
+          <DatabaseFanoutActions
+            databases={selected}
+            onApplied={onClear}
+            onOpenChange={setFanoutOpen}
+          />
           <SleepBulkActions
             databases={selected.map((db) => db.name)}
             onApplied={onClear}

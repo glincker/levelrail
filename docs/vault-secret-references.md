@@ -17,6 +17,9 @@ An env var can point at a secret in an external Vault instead of holding a value
 | Infisical | Beta | Read only. Access token, one workspace and environment per provider. Cloud or self-hosted. |
 | 1Password | Beta | Read only, through a 1Password Connect server you run. Connect token, `op://` references. See [1Password Connect](#1password-connect). |
 | AWS Secrets Manager | Beta | Read only. Access key pair, one region per provider, `awssm://` references. See [AWS Secrets Manager](#aws-secrets-manager). |
+| Google Secret Manager | Beta | Read only. Service account key, one project per provider, `gcpsm://` references. See [Google Secret Manager](#google-secret-manager). |
+| Scaleway Secret Manager | Beta | Read only. API secret key, one project and region per provider, `scwsm://` references. See [Scaleway Secret Manager](#scaleway-secret-manager). |
+| Phase | Beta | Read only. Service account token, one app and environment per provider, `phase://` references. See [Phase](#phase). |
 
 The Vault Transit engine (Vault or OpenBao) can also wrap the master key. That is a separate feature, set with the `APP_VAULT_*` variables in [Environment variables](/environment-variables). It does not enable app references.
 
@@ -187,6 +190,46 @@ The form is `awssm://PROVIDER/SECRET_ID[#json-key][?version_stage=STAGE|version_
 Missing secrets, access denied and KMS decryption failures each fail the read with a short message that names the AWS error and never includes a value. Cache time, timeout, response limit and request rate come from the same runtime settings as the other providers.
 
 Status: Beta. Tested against a local stand-in server only, not yet against a real AWS account.
+
+## Google Secret Manager
+
+Levelrail signs a token request with the service account key and reads over the Secret Manager REST API. No Google SDK is used. Grant the account `roles/secretmanager.secretAccessor`, plus `roles/secretmanager.viewer` if you want the connection test to pass.
+
+```bash
+levelrail-cli secrets provider add google --type gcp_secret_manager --project my-project --provider-token-file key.json
+levelrail-cli apps secrets set web DB_PASSWORD gcpsm://google/db-password
+levelrail-cli apps secrets set web API_KEY gcpsm://google/api-key/3
+```
+
+The form is `gcpsm://PROVIDER/SECRET[/VERSION]`. Without a version the latest one is read. The `token_uri` in the key file is ignored: sign in always goes to `https://oauth2.googleapis.com`.
+
+Status: Beta. Tested against a local stand-in server only, not yet against a real Google Cloud project.
+
+## Scaleway Secret Manager
+
+Use an API secret key that may read secret values in the project.
+
+```bash
+levelrail-cli secrets provider add scw --type scaleway_secret_manager --project PROJECT_ID --region fr-par --provider-token-file -
+levelrail-cli apps secrets set web DB_PASSWORD scwsm://scw/app/db-password
+```
+
+The form is `scwsm://PROVIDER/[dir/]SECRET`. The latest enabled version is read. A `--path` on the provider is a limit: references can only point inside it.
+
+Status: Beta. Tested against a local stand-in server only, not yet against a real Scaleway account.
+
+## Phase
+
+Levelrail reads through the Phase public API, so the app in Phase needs server-side encryption (SSE) enabled. Use a service account token with access to the app.
+
+```bash
+levelrail-cli secrets provider add phase --type phase --project APP_ID --environment production --provider-token-file -
+levelrail-cli apps secrets set web API_KEY phase://phase/API_KEY
+```
+
+The form is `phase://PROVIDER/[dir/]KEY`. For a self-hosted Phase, add `--base-url https://phase.internal/service/public`. A `--path` on the provider is a limit: references can only point inside it.
+
+Status: Beta. Tested against a local stand-in server only, not yet against a real Phase instance.
 
 ## Named connection references
 

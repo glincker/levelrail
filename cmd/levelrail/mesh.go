@@ -292,7 +292,12 @@ func setupMesh(ctx context.Context, db *store.DB, b *brand.Brand, dataDir string
 		return nil, fmt.Errorf("bootstrap local node: %w", err)
 	}
 
-	device, err := network.NewDevice(ctx, network.SystemProbe{},
+	// Port 53 mesh DNS binds the mesh address, so only then is the device needed before the first peer.
+	newDevice := network.NewLazyDevice
+	if network.DNSPort(meshDNSAddr()) == dockerNameserverPort {
+		newDevice = network.NewDevice
+	}
+	device, err := newDevice(ctx, network.SystemProbe{},
 		network.WithLogger(logger), network.WithShortName(b.ShortName),
 		network.WithLinkConfigurator(network.SystemLinkConfigurator{}))
 	if err != nil {

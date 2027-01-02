@@ -60,9 +60,9 @@ func registerVolumeBackupTools(server *mcp.Server, client *apiclient.Client) {
 }
 
 type createVolumeBackupInput struct {
-	Name     string `json:"name" jsonschema:"app name"`
-	Volume   string `json:"volume" jsonschema:"volume name"`
-	TargetID string `json:"target_id,omitempty" jsonschema:"optional when only one exists"`
+	Name     string `json:"name"`
+	Volume   string `json:"volume"`
+	TargetID string `json:"target_id,omitempty" jsonschema:"optional if only one"`
 }
 
 type verifyBackupOutput struct {
@@ -71,8 +71,8 @@ type verifyBackupOutput struct {
 }
 
 type volumeBackupsInput struct {
-	Name   string `json:"name" jsonschema:"the app's name"`
+	Name   string `json:"name"`
 	Volume string `json:"volume" jsonschema:"the service volume's name"`
-	Limit  int    `json:"limit,omitempty" jsonschema:"max rows to return, default the server's own default"`
-	Before string `json:"before,omitempty" jsonschema:"only return backups started before this RFC3339 timestamp, for paging backward"`
+	Limit  int    `json:"limit,omitempty" jsonschema:"max rows"`
+	Before string `json:"before,omitempty" jsonschema:"only before this RFC3339 time (paging)"`
 }

@@ -17,9 +17,11 @@ Usage:
   levelrail-cli proxy apply
   levelrail-cli proxy verify [--domain D [--retry-cert]]
   levelrail-cli proxy disable
+  levelrail-cli proxy check --provider traefik|nginx|caddy|haproxy --address HOST[:PORT] [--domain D]
   levelrail-cli proxy import nginx <file or dir> [--out dir] [--app NAME=APP] [--strict] [--container C --cert-dir DIR --dynamic-dir DIR]
   levelrail-cli proxy import-nginx <file or dir> (same as proxy import nginx)
   levelrail-cli proxy import caddy <Caddyfile or dir> [--out dir] [--app NAME=APP] [--strict]
+  levelrail-cli proxy repo list|connect|show|check|releases|disconnect   proxy configuration kept in Git
   levelrail-cli proxy export (print the managed proxy as a ProxyIntegration document for apply)
 
 routes lists the domain to upstream routes this server manages for the detected proxy
@@ -33,6 +35,9 @@ setup detects the proxy that owns ports 80 and 443. For Traefik and nginx, --con
 this server write one route file per domain into the proxy's directory (nginx is checked
 with nginx -t and reloaded, and rolled back if it refuses). For caddy and haproxy it only
 prints the configuration to add by hand. Without --confirm it only prints what would change.
+check sends one request for an app domain through your own proxy at --address. Only when it
+reaches this server is that proxy saved as in use; otherwise it says why. disable clears it.
+
 --provider picks the proxy; auto (the default) uses the one detected.
 
 install starts a pinned Traefik container for you when none runs on this server, through the

@@ -1,0 +1,125 @@
+{
+  "tabs": {
+    "label": "Sections des sauvegardes",
+    "today": "Aujourd'hui",
+    "destinations": "Destinations",
+    "history": "Historique",
+    "settings": "Réglages"
+  },
+  "strip": "{{days}} derniers jours : {{good}} avec une sauvegarde réussie, {{failed}} avec un échec",
+  "stripDay": "{{good}} réussies, {{failed}} en échec",
+  "lastRun": "Dernière sauvegarde {{date}}",
+  "noRun": "Aucune sauvegarde",
+  "status": {
+    "failing": "En échec",
+    "unprotected": "Non protégé",
+    "noBackup": "Aucune sauvegarde",
+    "untested": "Non testé",
+    "stale": "Preuve périmée",
+    "localOnly": "Copie locale seule",
+    "proven": "Vérifié"
+  },
+  "proof": {
+    "failing": "La dernière sauvegarde ou le dernier test de restauration a échoué.",
+    "unprotected": "Rien n'est planifié pour ces données.",
+    "noBackup": "Une planification existe mais rien n'a tourné.",
+    "untested": "Des sauvegardes existent mais aucune n'a été restaurée en test.",
+    "stale": "Le dernier test de restauration est trop ancien.",
+    "localOnly": "Les copies sont sur une destination que les tests ne peuvent pas lire.",
+    "proven": "Un test de restauration a réussi récemment."
+  },
+  "verdict": {
+    "heading_one": "{{proven}} sur {{count}} a une restauration prouvée.",
+    "heading_other": "{{proven}} sur {{count}} ont une restauration prouvée.",
+    "allGood": "Rien à faire aujourd'hui.",
+    "worst": {
+      "failing_one": "{{count}} est en échec.",
+      "failing_other": "{{count}} sont en échec.",
+      "unprotected_one": "{{count}} n'a pas de planification.",
+      "unprotected_other": "{{count}} n'ont pas de planification.",
+      "noBackup_one": "{{count}} n'a jamais tourné.",
+      "noBackup_other": "{{count}} n'ont jamais tourné.",
+      "untested_one": "{{count}} n'a jamais été testé.",
+      "untested_other": "{{count}} n'ont jamais été testés.",
+      "stale_one": "{{count}} doit être retesté.",
+      "stale_other": "{{count}} doivent être retestés.",
+      "localOnly_one": "{{count}} n'a qu'une copie locale.",
+      "localOnly_other": "{{count}} n'ont qu'une copie locale."
+    }
+  },
+  "next": {
+    "title": "À faire",
+    "none": "Rien à faire pour l'instant.",
+    "failing": "{{name}} est en échec. Lancez une sauvegarde.",
+    "protect": "{{name}} n'a pas de planification.",
+    "backupNow": "{{name}} n'a jamais été sauvegardé.",
+    "test_one": "{{count}} sauvegarde n'a pas été testée.",
+    "test_other": "{{count}} sauvegardes n'ont pas été testées.",
+    "testNow": "Tester la restauration",
+    "testStarted_one": "{{count}} test lancé",
+    "testStarted_other": "{{count}} tests lancés",
+    "testPartial": "{{started}} tests lancés sur {{total}}",
+    "controlPlane": "La base de données de Levelrail n'est pas sauvegardée.",
+    "sameDisk": "Toutes les copies sont sur le disque de ce serveur.",
+    "key": "La clé de chiffrement n'est pas conservée hors du serveur.",
+    "addDestination": "Ajouter une destination",
+    "openSettings": "Ouvrir les réglages",
+    "more_one": "{{count}} autre tâche dans la liste",
+    "more_other": "{{count}} autres tâches dans la liste"
+  },
+  "map": {
+    "title": "Où sont les copies",
+    "thisServer": "Ce serveur",
+    "sameDisk": "même disque",
+    "level": {
+      "locked": "Verrouillé",
+      "versioned": "Versionné"
+    },
+    "holds_one": "{{count}} ressource",
+    "holds_other": "{{count}} ressources",
+    "manage": "Gérer et tester"
+  },
+  "panel": {
+    "encrypted": "Chiffré",
+    "backups": "Sauvegardes conservées",
+    "places": "Emplacements",
+    "openPage": "Ouvrir la page de la ressource",
+    "recent": "Exécutions récentes",
+    "run": {
+      "succeeded": "Terminée",
+      "failed": "Échec",
+      "running": "En cours",
+      "canceled": "Annulée"
+    }
+  },
+  "restore": {
+    "open": "Restaurer",
+    "title": "Restaurer des données",
+    "what": "Que voulez-vous récupérer ?",
+    "search": "Rechercher des ressources",
+    "nothing": "Aucune sauvegarde réussie à restaurer pour le moment.",
+    "change": "Modifier",
+    "when": "Restaurer à la date du",
+    "goal": "Que doit-il se passer ?",
+    "goals": {
+      "copy": "Nouvelle copie",
+      "table": "Une table",
+      "elsewhere": "Autre application ou serveur",
+      "replace": "Remplacer"
+    },
+    "goalHint": {
+      "copy": "Sûr : l'original reste intact",
+      "table": "Récupérer une seule table",
+      "elsewhere": "Restaurer ailleurs",
+      "replace": "Écraser les données actuelles"
+    },
+    "overwrites": "Les données actuelles de {{name}} seront écrasées par la copie du {{date}}.",
+    "keeps": "{{name}} reste intact. La copie du {{date}} est restaurée à côté.",
+    "size": "Taille de la sauvegarde : {{size}}"
+  },
+  "bulk": {
+    "backUp": "Sauvegarder {{count}} maintenant",
+    "started": "Sauvegardes lancées : {{count}}",
+    "failed": "Impossible de lancer : {{names}}"
+  }
+}

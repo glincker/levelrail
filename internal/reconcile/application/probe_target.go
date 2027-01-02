@@ -68,9 +68,13 @@ func runnableProbe(p *store.ServiceProbe, port int) *store.ServiceProbe {
 	return p
 }
 
-// probeTarget resolves what a probe dials. A port probe on a remote node
-// dials its mesh address: the control plane's loopback is the wrong host.
+// probeTarget resolves what a probe dials: its own port when it has one, else
+// port. A port probe on a remote node dials its mesh address: the control
+// plane's loopback is the wrong host.
 func (c *Controller) probeTarget(ctx context.Context, state *docker.ContainerState, p store.ServiceProbe, port int, nodeID string) (probe.Target, error) {
+	if p.Port > 0 && p.NeedsPort() {
+		port = p.Port
+	}
 	if !p.NeedsPort() {
 		t := probe.Target{ContainerID: state.ID}
 		// TCP fallback for shell-less images where exec cannot run. Port 0

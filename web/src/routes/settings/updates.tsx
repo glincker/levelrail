@@ -16,6 +16,7 @@ import {
 import { policyQueryOptions } from '../../queries/upgradeSchedule'
 import { UpdateStatusHeader } from '../../components/settings/updates/UpdateStatusHeader'
 import { PanelGrid } from '../../components/settings/updates/PanelGrid'
+import { NoticeChannelsCard } from '@/components/NoticeChannelsCard'
 import { UPDATE_STATUS_ID } from '../../lib/updatesAnchors'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import {
@@ -93,6 +94,12 @@ function UpdatesSettingsPage() {
           <UpdateStatusHeader initial={status} />
         </div>
         <PanelGrid status={status} />
+        <NoticeChannelsCard
+          settingKey="updates.release_notify_channels"
+          title={t('releaseNotify.title')}
+          description={t('releaseNotify.description')}
+          noChannels={t('releaseNotify.noChannels')}
+        />
       </div>
     </PageTemplate>
   )

@@ -6,7 +6,8 @@
     "network": "网络",
     "disk": "磁盘",
     "inOut": "入 {{rx}} / 出 {{tx}}",
-    "readWritten": "读取 {{read}} / 写入 {{written}}"
+    "readWritten": "读取 {{read}} / 写入 {{written}}",
+    "database": "数据库"
   },
   "stage": {
     "title": "快速导航",
@@ -57,7 +58,9 @@
     "delete": "删除此会话",
     "newChat": "新建对话",
     "emptyTitle": "询问有关你平台的问题",
-    "emptyDescription": "日志、指标、部署历史和崩溃循环诊断会自动读取。任何改变状态的操作（部署、回滚、重启）都会先等待你的批准。"
+    "emptyDescription": "日志、指标、部署历史和崩溃循环诊断会自动读取。任何改变状态的操作（部署、回滚、重启）都会先等待你的批准。",
+    "deleteTitle": "删除此对话?",
+    "deleteBody": "整个对话将被删除,且无法撤消。"
   },
   "env": {
     "notFound": "在项目“{{name}}”中未找到环境。",

@@ -90,7 +90,7 @@
     },
     "require_rehearsal": {
       "title": "Geprobte Wiederherstellung verlangen",
-      "hint": "Apps mit verknüpfter verwalteter Datenbank brauchen einen innerhalb des Zeitfensters bestandenen letzten Wiederherstellungs-Drill. Jetzt proben: levelrail-cli apps rehearse <app> --from-backup. Stunden leer lassen, um den Serverstandard zu nutzen.",
+      "hint": "Apps mit verknüpfter verwalteter Datenbank brauchen einen innerhalb des Zeitfensters bestandenen letzten Wiederherstellungs-Drill. Jetzt proben: über die Karte „Migration proben“ auf der App-Seite oder bei einem blockierten Deployment über die Schaltfläche zum Proben. Stunden leer lassen, um den Serverstandard zu nutzen.",
       "placeholder": "168"
     },
     "require_error_budget": {

@@ -10,6 +10,7 @@ const PREFERENCE_KEYS = new Set([
   'app-power:skip-restart-confirm',
   'app.recommended.dismissed.',
   'app.tabs.showAll',
+  'levelrail.remember.off',
   'apps.groupBy.v1',
   'apps.sortBy.v1',
   'apps.viewMode.v1',

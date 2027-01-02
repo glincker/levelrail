@@ -11,7 +11,7 @@ dist="${2:?usage: build-mcp-npm-packages.sh <tag> <dist-dir> <out-dir>}"
 out="${3:?usage: build-mcp-npm-packages.sh <tag> <dist-dir> <out-dir>}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 version="${tag#v}"
-keywords='"keywords": ["levelrail", "mcp", "mcp-server", "model-context-protocol", "self-hosted", "deploy", "devops"],'
+keywords='"keywords": ["levelrail", "mcp", "mcp-server", "model-context-protocol", "self-hosted", "deploy", "devops", "heroku-alternative", "netlify-alternative", "open-source"],'
 
 platforms="linux:amd64:linux:x64 linux:arm64:linux:arm64 darwin:amd64:darwin:x64 darwin:arm64:darwin:arm64 windows:amd64:win32:x64 windows:arm64:win32:arm64"
 
@@ -73,7 +73,7 @@ cat >"$main/package.json" <<EOF
   "name": "levelrail-mcp",
   "version": "${version}",
   "mcpName": "io.github.glincker/levelrail",
-  "description": "MCP server for Levelrail, a self-hosted deployment platform",
+  "description": "MCP server for Levelrail, the open source self-hosted PaaS: deploy apps, read logs and roll back from your AI agent",
   "license": "Apache-2.0",
   "repository": { "type": "git", "url": "git+https://github.com/glincker/levelrail.git", "directory": "deploy/packaging/npm" },
   "homepage": "https://levelrail.com",

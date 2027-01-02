@@ -51,5 +51,33 @@
     "partial": "Not all files were measured. External: {{external}}, skipped: {{skipped}}.",
     "files": "Files loaded: {{value}}",
     "notMeasured": "not measured"
+  },
+  "impact": {
+    "title": "Deploy impact",
+    "rollback": "Roll back",
+    "verdict": {
+      "worse": "Worse after this deploy:",
+      "ok": "No clear change for the worse.",
+      "not_enough_data": "Not enough data to judge this deploy."
+    },
+    "reason": {
+      "errors": "errors",
+      "latency": "latency",
+      "cpu": "CPU",
+      "memory": "memory"
+    },
+    "measure": "Measure",
+    "before": "Before",
+    "after": "After",
+    "metric": {
+      "requests": "Requests",
+      "errors": "5xx rate",
+      "p95": "p95 latency",
+      "cpu": "CPU",
+      "memory": "Memory"
+    },
+    "window": "Compares {{value}} minutes before and after the deploy.",
+    "filling": "Still collecting data after the deploy.",
+    "notMeasured": "not measured"
   }
 }

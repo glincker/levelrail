@@ -41,6 +41,8 @@ const (
 	CauseLoopbackOnly   = "LISTENS_ON_LOCALHOST"
 	CauseFileWatchLimit = "FILE_WATCH_LIMIT"
 	CauseNodeHeapLimit  = "NODE_HEAP_LIMIT"
+
+	CauseNetworkRefused = "NETWORK_REFUSED"
 )
 
 // Fix kinds.
@@ -143,6 +145,7 @@ var rules = []rule{
 	ruleLineEndings,
 	ruleWrongDockerfilePath,
 	ruleBuildStepFailed,
+	ruleUserNetworkRefused,
 	ruleSchemaMissing,
 	ruleHostRejected,
 	ruleDatabaseAccess,

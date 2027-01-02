@@ -1,13 +1,10 @@
 import type { ReactNode } from 'react'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
-import i18next from 'i18next'
-import { I18nextProvider, initReactI18next } from 'react-i18next'
+import { useSyncExternalStore } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import backupOrphansEn from '../../locales/en/backupOrphans.json'
-import backupsEn from '../../locales/en/backups.json'
-import commonEn from '../../locales/en/common.json'
+import { AllI18n } from '@/test/allI18n'
 import { shouldPromptForBackupTarget, Route } from './index'
 import type { Brand } from '../../types/brand'
 import type {
@@ -33,6 +30,22 @@ vi.mock('../../hooks/useBrand', () => ({
   }),
 }))
 
+const location = vi.hoisted(() => {
+  let search: { tab?: string } = {}
+  const listeners = new Set<() => void>()
+  return {
+    get: () => search,
+    set: (next: { tab?: string }) => {
+      search = next
+      listeners.forEach((l) => l())
+    },
+    subscribe: (l: () => void) => {
+      listeners.add(l)
+      return () => listeners.delete(l)
+    },
+  }
+})
+
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
   return {
@@ -40,23 +53,14 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
     Link: ({ to, children }: { to?: string; children?: ReactNode }) => (
       <a href={to}>{children}</a>
     ),
+    useSearch: () => useSyncExternalStore(location.subscribe, location.get),
+    useNavigate:
+      () =>
+      (opts: { search?: { tab?: string } }): Promise<void> => {
+        location.set(opts.search ?? {})
+        return Promise.resolve()
+      },
   }
-})
-
-const testI18n = i18next.createInstance()
-void testI18n.use(initReactI18next).init({
-  lng: 'en',
-  fallbackLng: 'en',
-  ns: ['backups', 'backupOrphans', 'common'],
-  defaultNS: 'backups',
-  resources: {
-    en: {
-      backups: backupsEn,
-      backupOrphans: backupOrphansEn,
-      common: commonEn,
-    },
-  },
-  interpolation: { escapeValue: false },
 })
 
 const PUBLIC_KEY = 'age1publickeyshouldneverprintinline'
@@ -203,13 +207,27 @@ function renderPage() {
   const queryClient = createTestQueryClient()
   const Page = Route.options.component!
   return render(
-    <I18nextProvider i18n={testI18n}>
+    <AllI18n>
       <QueryClientProvider client={queryClient}>
         <Page />
       </QueryClientProvider>
-    </I18nextProvider>,
+    </AllI18n>,
   )
 }
+
+async function openTab(name: string) {
+  const user = userEvent.setup()
+  const group = await screen.findByRole('radiogroup', {
+    name: 'Backups sections',
+  })
+  await user.click(within(group).getByRole('radio', { name }))
+}
+
+beforeEach(() => {
+  act(() => {
+    location.set({})
+  })
+})
 
 describe('recovery readiness anchor', () => {
   it('exists on the empty state, where the command palette links', async () => {
@@ -240,6 +258,7 @@ describe('backups page', () => {
   it('never shows an unproven resource as ready', async () => {
     stubFetch(coverage())
     renderPage()
+    await openTab('Settings')
 
     const section = await screen.findByRole('region', {
       name: 'Could you recover today?',
@@ -256,7 +275,7 @@ describe('backups page', () => {
     renderPage()
 
     expect(
-      await screen.findByRole('heading', { name: 'Set up backups' }),
+      await screen.findByRole('region', { name: 'Set up backups' }),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('radiogroup', { name: 'Provider' }),
@@ -277,31 +296,35 @@ describe('backups page', () => {
     expect(warning.closest('[role="alert"]')).not.toBeNull()
   })
 
-  it('leads with coverage and one action, and lists every resource with its state', async () => {
+  it('leads with the verdict, the next jobs and every resource with its state', async () => {
     stubFetch(coverage())
     renderPage()
 
     expect(
-      await screen.findByText('1 of 2 resources protected'),
+      await screen.findByRole('heading', {
+        name: '1 of 2 have a proven restore.',
+      }),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Protect everything' }),
     ).toBeInTheDocument()
     expect(screen.getByText('Not protected')).toBeInTheDocument()
-    expect(screen.getByText('Protected and verified')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Protect' })).toBeInTheDocument()
+    expect(screen.getByText('Proven')).toBeInTheDocument()
+    expect(screen.getByText('orders has no schedule.')).toBeInTheDocument()
+    expect(
+      screen.getAllByRole('button', { name: 'Protect' }).length,
+    ).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: 'Restore' })).toBeInTheDocument()
   })
 
-  it('stacks each resource as a card on narrow screens instead of a wide table', async () => {
+  it('lists resources as rows, not a wide table', async () => {
     stubFetch(coverage())
     renderPage()
-    await screen.findByText('1 of 2 resources protected')
+    await screen.findByRole('button', { name: 'Restore' })
 
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
-    const rows = screen
-      .getAllByRole('listitem')
-      .filter((el) => el.className.includes('md:grid-cols-'))
+    const list = document.getElementById('coverage-list')!
+    const rows = within(list).getAllByRole('listitem')
     expect(rows).toHaveLength(2)
     for (const row of rows) {
       expect(row.className).not.toMatch(/\bmin-w-\[/)
@@ -311,7 +334,10 @@ describe('backups page', () => {
   it('never prints the public key inline and offers a copy button in a disclosure', async () => {
     stubFetch(coverage())
     renderPage()
-    await screen.findByText('1 of 2 resources protected')
+    await openTab('Settings')
+    await screen.findByRole('button', {
+      name: 'I stored it off this server',
+    })
 
     expect(document.body).not.toHaveTextContent(PUBLIC_KEY)
     expect(
@@ -327,7 +353,8 @@ describe('backups page', () => {
     cov.encryption.key_stored_off_box = true
     stubFetch(cov)
     renderPage()
-    await screen.findByText('1 of 2 resources protected')
+    await openTab('Settings')
+    await screen.findByRole('heading', { name: 'Orphaned data' })
 
     expect(
       screen.queryByText(/not confirmed that the private key is stored/),
@@ -347,6 +374,7 @@ describe('backups page', () => {
       },
     ])
     renderPage()
+    await openTab('History')
 
     expect(
       await screen.findByRole('table', { name: 'Backup activity' }),
@@ -370,6 +398,7 @@ describe('backups page', () => {
       threshold_bytes: 1 << 30,
     })
     renderPage()
+    await openTab('Settings')
 
     const panel = (
       await screen.findByRole('heading', { name: 'Orphaned data' })

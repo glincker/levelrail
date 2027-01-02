@@ -22,7 +22,7 @@ func registerDeviceConfigTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 4b4c3b779116
 	addTool(server, &mcp.Tool{
 		Name:        "device_config_backups",
-		Description: "Router and switch config backups with last run and change state; optionally export one now.",
+		Description: "Router and switch config backups and changes; optionally export now.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deviceConfigsInput) (*mcp.CallToolResult, deviceConfigsOutput, error) {
 		var out deviceConfigsOutput
 		if in.RunID != "" {

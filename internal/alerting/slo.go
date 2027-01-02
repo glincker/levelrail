@@ -30,9 +30,6 @@ type SLOConfig struct {
 	LatencyMs float64 `json:"latency_ms,omitempty"`
 }
 
-// ErrorBudget is the allowed fraction of bad requests, 0.001 for a 99.9 target.
-func (c SLOConfig) ErrorBudget() float64 { return 1 - c.Target/100 }
-
 // Validate rejects a config that cannot yield a meaningful burn rate.
 func (c SLOConfig) Validate() error {
 	switch c.Objective {
@@ -48,17 +45,6 @@ func (c SLOConfig) Validate() error {
 		return errors.New("target must be at least 50 and below 100 (a percentage such as 99.9)")
 	}
 	return nil
-}
-
-func encodeSLO(c *SLOConfig) string {
-	if c == nil {
-		return ""
-	}
-	b, err := json.Marshal(c)
-	if err != nil {
-		return ""
-	}
-	return string(b)
 }
 
 func decodeSLO(raw string) *SLOConfig {

@@ -81,7 +81,20 @@
     "healthcheck": "健康检查：{{command}}",
     "build": "从源码构建（此处不支持，请使用 git 部署）",
     "loadFailed": "无法检查文件：{{message}}",
-    "sourceLine": "您文件的第 {{line}} 行："
+    "sourceLine": "您文件的第 {{line}} 行：",
+    "doctor": {
+      "title": "Compose 诊断",
+      "blocking": "阻止部署",
+      "fixes": "修复方式",
+      "fix": {
+        "use_image": "使用预构建镜像",
+        "deploy_from_git": "从 git 仓库部署以便构建镜像",
+        "add_image": "添加镜像",
+        "use_named_volume": "使用命名卷",
+        "remove_mount": "移除挂载",
+        "remove_key": "移除该设置"
+      }
+    }
   },
   "install": {
     "title": "安装",
@@ -268,7 +281,8 @@
     "nameTaken": {
       "message": "{{name}} 已存在，包含 {{services}} 个服务。部署会用此文件替换它们。",
       "use": "使用 {{name}}",
-      "update": "更新堆栈"
+      "update": "更新堆栈",
+      "blocked": "{{name}} 已存在，包含 {{services}} 个服务。请换一个名称。"
     }
   },
   "upload": {
@@ -395,7 +409,6 @@
   "fields": {
     "nameRequired": "名称为必填项",
     "bodyRequired": "必须填写 compose.yaml 内容",
-    "readFailed": "无法读取该文件。请直接粘贴 YAML。",
     "replicas": "{{count}} 个副本",
     "alwaysPulls": "始终拉取最新镜像",
     "view": "查看",
@@ -416,8 +429,59 @@
     "insert": "插入到 compose.yaml",
     "absolute": "两个路径都必须是绝对路径（以“/”开头）。"
   },
+  "networkFix": {
+    "declare": "声明网络 {{name}}",
+    "hint": "在顶层 networks 键下添加该网络。检查文件后再部署。"
+  },
   "pullPolicy": {
     "before": "要在每次部署服务时强制重新拉取镜像（适用于 :latest 这类可变标签），请在下方 compose.yaml 中该服务下添加",
     "after": "。"
+  },
+  "choices": {
+    "open": "端口设置",
+    "title": "端口设置",
+    "description": "各端口当前的访问方式。保存后将重新部署最新版本。",
+    "noneSaved": "没有已发布或已路由的端口。",
+    "unsavedTitle": "没有已保存选择的端口",
+    "unsavedHint": "已跳过的端口列在这里。选择按文件设置即可恢复，然后保存。",
+    "restore": "按文件设置",
+    "restoreFor": "{{port}} 按文件设置",
+    "save": "保存并重新部署",
+    "saved": "端口设置已保存",
+    "saveHint": "未更改的端口保持现状。",
+    "modeLabel": "{{port}} 的访问方式",
+    "hostPortLabel": "{{port}} 的主机端口",
+    "bindLabel": "谁可以访问 {{port}}",
+    "domainLabel": "{{port}} 的域名",
+    "domainPlaceholder": "app.example.com（可选）",
+    "mode": {
+      "file": "按文件设置",
+      "domain": "域名",
+      "keep": "保留端口",
+      "skip": "跳过"
+    },
+    "bind": {
+      "private": "私有",
+      "public": "公开"
+    },
+    "suggested": "建议：{{mode}}",
+    "useSuggestion": "采用建议",
+    "useSuggestionFor": "为 {{port}} 采用建议",
+    "publicTitle": "要将此端口开放到互联网吗？",
+    "publicDescription": "任何能访问此服务器的人都可以连接 {{port}}。",
+    "publicConfirm": "设为公开",
+    "verdict": {
+      "ok": "可以部署",
+      "choice": "有些项目需要您选择",
+      "blocked": "已阻止，请在部署前修复"
+    },
+    "status": {
+      "choice": "需要您选择",
+      "blocked": "已阻止"
+    },
+    "itemsLabel": "待检查项",
+    "portsLabel": "端口",
+    "nextSteps": "后续步骤",
+    "clear": "清除我的选择"
   }
 }

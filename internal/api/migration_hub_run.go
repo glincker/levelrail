@@ -121,6 +121,7 @@ func (rt *Router) handleApplyHubSession(w http.ResponseWriter, r *http.Request) 
 // hubEnsureTarget creates the managed database for an item when it does not
 // exist yet. An existing one is only reused if this migration created it.
 func (rt *Router) hubEnsureTarget(ctx context.Context, sess store.MigrationSession, it *store.MigrationItem) error {
+	defer lockAppName(it.TargetName)()
 	if live, err := rt.databases.GetDesiredDatabase(ctx, it.TargetName); err == nil {
 		if !it.CreatedTarget || live.Engine != sess.Engine || !rt.hubState.targetMatches(sess.ID, it.SourceDB, live.InstanceID) {
 			return errors.New(msgNameUnavailable)
@@ -128,6 +129,16 @@ func (rt *Router) hubEnsureTarget(ctx context.Context, sess store.MigrationSessi
 		return nil
 	} else if !errors.Is(err, store.ErrDatabaseNotFound) {
 		return fmt.Errorf("check database %q: %w", it.TargetName, err)
+	}
+	if other, err := rt.nameTakenByOtherKind(ctx, it.TargetName, store.NameKindDatabase, true); err != nil {
+		return fmt.Errorf("check name %q: %w", it.TargetName, err)
+	} else if other {
+		return errors.New(msgNameUnavailable)
+	}
+	if err := rt.clearStaleSecretNamespace(ctx, it.TargetName); errors.Is(err, errAppNameTaken) {
+		return errors.New(msgNameUnavailable)
+	} else if err != nil {
+		return err
 	}
 	d := store.DesiredDatabase{Name: it.TargetName, Engine: sess.Engine, Version: it.TargetVersion}
 	if err := rt.databases.SaveDesiredDatabase(ctx, d); err != nil {

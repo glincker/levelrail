@@ -1,3 +1,4 @@
+import { formatTime } from '@/lib/formatDate'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -31,7 +32,7 @@ export function NasPage({
   host,
   onSelect,
 }: Readonly<{ host?: string; onSelect: (host: string) => void }>) {
-  const { t, i18n } = useTranslation('nas')
+  const { t } = useTranslation('nas')
   const monitored = useNasHosts()
   const shares = useQuery(networkShareListQueryOptions())
   const targets = useQuery(backupTargetListQueryOptions())
@@ -171,9 +172,7 @@ export function NasPage({
                           ? `${String(system.temperature_c)} °C`
                           : null,
                         t('checkedAt', {
-                          time: new Date(reading.checked_at).toLocaleTimeString(
-                            i18n.language,
-                          ),
+                          time: formatTime(reading.checked_at),
                         }),
                       ]
                         .filter(Boolean)

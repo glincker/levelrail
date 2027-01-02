@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/collapsible'
 import { Input } from '@/components/ui/input'
 import { DeploySafetyOptions } from '../DeploySafetyOptions'
+import { TryInSandbox } from '../sandboxEntry/TryInSandbox'
 import { EMPTY_DEPLOY_SAFETY } from '../../lib/imageDigest'
 import { normalizeImageInput } from '../../lib/imageInput'
 import { imageRefProblem } from '../../lib/formChecks'
@@ -145,6 +146,7 @@ export function ImageDeployPanel({
           }}
         />
         {error ? <p className="text-xs text-destructive">{error}</p> : null}
+        <TryInSandbox image={image.trim()} />
       </div>
 
       {suggestions.length > 0 ? (
@@ -171,10 +173,13 @@ export function ImageDeployPanel({
         </div>
       ) : null}
 
-      <PendingChangesCard
-        appName={app.name}
-        image={image.trim() === current ? '' : image}
-      />
+      {/* Long image refs in the diff must wrap, not widen the sheet. */}
+      <div className="wrap-anywhere empty:hidden">
+        <PendingChangesCard
+          appName={app.name}
+          image={image.trim() === current ? '' : image}
+        />
+      </div>
 
       <Collapsible
         open={advancedOpen || frozenWithoutReason}

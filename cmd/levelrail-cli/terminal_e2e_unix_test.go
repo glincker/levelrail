@@ -18,6 +18,8 @@ import (
 	"testing"
 	"time"
 	"unicode/utf8"
+
+	"github.com/glincker/levelrail/internal/experimental"
 )
 
 const terminalWait = 20 * time.Second
@@ -157,6 +159,8 @@ func TestTerminalEndToEnd(t *testing.T) {
 	env := []string{
 		"HOME=" + dir, "PATH=" + dir + string(os.PathListSeparator) + os.Getenv("PATH"), "TERM=xterm",
 		"PAGER=" + filepath.Join(dir, "pager"), "LEVELRAIL_API_URL=" + srv.URL, "LEVELRAIL_TOKEN=test",
+		// The built CLI reads its own environment: no update prompt, and the gated command is switched on.
+		envNoUpdateCheck + "=1", experimental.EnvVar + "=" + string(experimental.GlobalEnvironments),
 	}
 
 	t.Run("dev shows its address while it runs", func(t *testing.T) {

@@ -212,7 +212,7 @@ func severityCell(st termStyle, sev string) string {
 func attentionUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s attention [flags]
-  %[1]s attention fix <id> [--dry-run] [--yes] [--target ID]
+  %[1]s attention fix <id> [--dry-run] [--yes] [--target ID] [--token-file F]
   %[1]s attention fix --all [--yes --plan HASH] [--target ID]
   %[1]s attention history [--open] [--limit N]
   %[1]s attention notify show|set
@@ -234,7 +234,7 @@ applies a safe automatic fix; for anything
 else it prints the next command. IDs are in the JSON output. "attention fix
 --all" prints one plan and its hash. With --yes --plan HASH it runs exactly that
 plan; with --yes alone it asks first. Restore drills, base image rebuilds,
-ending maintenance and cleanups that delete data are left for their own id. A source that cannot be read is
+ending maintenance, replacing a log drain credential and cleanups that delete data are left for their own id. A source that cannot be read is
 reported and the exit code is not 0.
 
 Flags:

@@ -1,9 +1,8 @@
 // Queries and mutations for /api/v1/system/telemetry/storage.
 
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 export type TelemetrySourceId =
   | 'metrics'
@@ -57,24 +56,14 @@ const BASE = '/api/v1/system/telemetry/storage'
 
 export const telemetryStorageKey = ['system', 'telemetry-storage'] as const
 
-async function json<T>(res: Response, what: string): Promise<T> {
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
-}
-
 export function useTelemetryStorage() {
   return useQuery({
     queryKey: telemetryStorageKey,
     queryFn: async ({ signal }) =>
-      json<TelemetryStorage>(
-        await fetch(BASE, { signal: readSignal(signal) }),
-        'load telemetry storage',
-      ),
+      apiRequest<TelemetryStorage>(BASE, {
+        signal,
+        fallbackMessage: 'load telemetry storage failed',
+      }),
     staleTime: 30_000,
   })
 }
@@ -84,16 +73,11 @@ export function usePreviewTelemetryStorage() {
     meta: { errorToast: false },
     invalidate: [],
     fn: async (budgetMB) =>
-      json<TelemetryPreview>(
-        await fetch(`${BASE}/preview`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(
-            budgetMB === undefined ? {} : { budget_mb: budgetMB },
-          ),
-        }),
-        'preview telemetry budget',
-      ),
+      apiRequest<TelemetryPreview>(`${BASE}/preview`, {
+        method: 'POST',
+        body: budgetMB === undefined ? {} : { budget_mb: budgetMB },
+        fallbackMessage: 'preview telemetry budget failed',
+      }),
   })
 }
 
@@ -102,10 +86,10 @@ export function useReclaimTelemetryStorage() {
     meta: { errorToast: false },
     invalidate: [[...telemetryStorageKey]],
     fn: async () =>
-      json<TelemetryReclaim>(
-        await fetch(`${BASE}/reclaim`, { method: 'POST' }),
-        'trim telemetry',
-      ),
+      apiRequest<TelemetryReclaim>(`${BASE}/reclaim`, {
+        method: 'POST',
+        fallbackMessage: 'trim telemetry failed',
+      }),
   })
 }
 

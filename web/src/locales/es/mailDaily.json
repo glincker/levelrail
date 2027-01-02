@@ -1,0 +1,52 @@
+{
+  "title": "Correo hoy",
+  "path": "Recorrido de un mensaje",
+  "domains": "DNS por dominio",
+  "showWhy": "Ver por qué",
+  "verdict": {
+    "down": "El servidor de correo no está en marcha",
+    "unknown": "Estado de la cola no disponible",
+    "stuck": "Atascados en la cola: {{total}}",
+    "blocked": "El puerto 25 de salida está bloqueado",
+    "clear": "No hay correo atascado en la cola"
+  },
+  "step": {
+    "dns": "DNS",
+    "port25": "Puerto 25 de salida",
+    "certificate": "Certificado",
+    "inbox": "Bandeja de entrada"
+  },
+  "state": {
+    "ok": "Funciona",
+    "bad": "Requiere arreglo",
+    "unknown": "Sin comprobar"
+  },
+  "fix": {
+    "dns": "Arreglar DNS",
+    "port25": "Comprobar ahora",
+    "checking": "Comprobando",
+    "certificate": "Arreglar certificado",
+    "inbox": "Añadir buzón"
+  },
+  "dns": {
+    "checking": "Comprobando",
+    "ok": "DNS correcto",
+    "problems": "Problemas: {{total}}",
+    "unknown": "Sin comprobar",
+    "open": "Abrir",
+    "openFor": "Abrir DNS de {{domain}}",
+    "recheck": "Comprobar de nuevo",
+    "recheckFor": "Comprobar de nuevo el DNS de {{domain}}",
+    "more": "Más dominios: {{total}}"
+  },
+  "test": {
+    "to": "Enviar una prueba a",
+    "placeholder": "you@example.com",
+    "send": "Enviar prueba",
+    "setUp": "Configura el correo de la plataforma para enviar una prueba",
+    "needsRoot": "Solo un usuario root puede enviar una prueba",
+    "invalid": "Introduce una dirección de correo completa",
+    "lastOk": "La última prueba llegó a {{to}}",
+    "lastFail": "La última prueba a {{to}} falló: {{message}}"
+  }
+}

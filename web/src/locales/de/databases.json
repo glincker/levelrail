@@ -588,6 +588,7 @@
         "toggle": "Beobachten und benachrichtigen",
         "every": "Alle",
         "when": "Benachrichtigen, wenn die erste Zelle",
+        "thresholdError": "Geben Sie eine Zahl ein.",
         "threshold": "Zahl",
         "save": "Beobachtung starten",
         "stop": "Beobachtung beenden",
@@ -1400,12 +1401,11 @@
       "connect": "Ein Ziel verbinden"
     },
     "schedule": {
-      "label": "Wie oft?",
-      "daily": "Jeden Tag um 03:00",
-      "weekly": "Jeden Sonntag um 03:00",
       "custom": "Eigener Zeitplan",
       "cronLabel": "Cron-Ausdruck",
-      "cronHint": "Fünf Felder: Minute, Stunde, Tag des Monats, Monat, Wochentag."
+      "cronHint": "Fünf Felder: Minute, Stunde, Tag des Monats, Monat, Wochentag.",
+      "size": "Etwa {{size}} pro Sicherung, nach der letzten.",
+      "sizeUnknown": "Die Größe ist nach dem ersten Lauf bekannt."
     },
     "retention": {
       "label": "Wie viele Backups behalten",
@@ -1414,8 +1414,12 @@
     "run": {
       "progress": "Das erste Backup läuft. Bei großen Datenbanken kann das einige Minuten dauern.",
       "done": "Erstes Backup abgeschlossen ({{size}}). Ihr Zeitplan ist aktiv.",
-      "failed": "Das erste Backup ist fehlgeschlagen: {{error}}"
+      "failed": "Das erste Backup ist fehlgeschlagen: {{error}}",
+      "pointInTimePending": "Die Point-in-time-Wiederherstellung wird aktiviert, sobald diese Sicherung fertig ist. Lass diesen Tab bis dahin geöffnet.",
+      "backupMissing": "die erste Sicherung wird nicht mehr aufgeführt, ihr Status ist daher unbekannt",
+      "pointInTimeFailed": "Die Sicherungen sind geplant, aber die Wiederherstellung auf einen Zeitpunkt wurde nicht eingeschaltet: {{error}}"
     },
+    "pointInTimeTitle": "Point-in-time-Wiederherstellung für {{name}} aktivieren?",
     "drill": {
       "none": "Wiederherstellungsübung: noch nicht ausgeführt. Eine Übung belegt, dass sich ein Backup wirklich wiederherstellen lässt.",
       "running": "Wiederherstellungsübung: läuft gerade.",
@@ -1946,6 +1950,12 @@
     "noBase": "noch kein Basis-Backup",
     "baseBackups": "Basis-Backups",
     "restoreHeading": "Auf einen Zeitpunkt wiederherstellen"
+  },
+  "pitrTimeline": {
+    "title": "Zeitleiste der Wiederherstellung",
+    "legend": "Farbige Zeiträume lassen sich wiederherstellen, gestrichelte nicht. Striche sind Basis-Backups, rote sind fehlgeschlagen.",
+    "pick": "Zeitpunkt der Wiederherstellung",
+    "restore": "Auf diesen Zeitpunkt wiederherstellen"
   },
   "createForm": {
     "nameRequired": "Name ist erforderlich",

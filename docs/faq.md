@@ -9,7 +9,7 @@ Levelrail, a self-hosted deployment platform, runs on your own Linux servers. Th
 
 ## What is Levelrail?
 
-Levelrail is a lightweight, self-hosted deployment platform. The control plane is one Go binary that idles at 348 MiB of RAM, v2.1.4 pre-release build on a 2 vCPU x86 VPS, measured 2026-12-28; your apps use their own resources on top. For the full list by area, see [All features](/features).
+Levelrail is a lightweight, self-hosted deployment platform. The control plane is one Go binary that uses about 288 MiB idle RSS (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on); your apps use their own resources on top. For the full list by area, see [All features](/features).
 
 ## Does Levelrail need Kubernetes?
 
@@ -21,7 +21,7 @@ Run the install script as root on a Linux server (amd64 or arm64, with systemd).
 
 ## How much memory does it use?
 
-About 348 MiB of RAM when idle (v2.1.4 pre-release build on a 2 vCPU x86 VPS, one run on 2026-12-28). The benchmark method is published so you can repeat it on your own hardware. See [Benchmarks](/benchmarks).
+About 288 MiB idle RSS (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on). The benchmark method is published so you can repeat it on your own hardware. See [Benchmarks](/benchmarks).
 
 ## How do I deploy with git push?
 
@@ -45,7 +45,7 @@ Yes, for six providers: Hetzner, DigitalOcean, AWS, Azure, GCP and Oracle Cloud.
 
 ## Which databases can it run?
 
-15 engines: Postgres, Redis, MySQL, MongoDB, DocumentDB, MariaDB, KeyDB, Dragonfly, Valkey, ClickHouse, Meilisearch, Qdrant, Typesense, Memcached and NATS JetStream. See [Managing databases](/managing-databases).
+16 engines: Postgres, Redis, MySQL, MongoDB, DocumentDB, MariaDB, KeyDB, Dragonfly, Valkey, ClickHouse, Meilisearch, Qdrant, Typesense, Memcached, NATS JetStream and RabbitMQ. See [Managing databases](/managing-databases).
 
 ## How do I back up and restore a Postgres database?
 
@@ -73,7 +73,7 @@ Passwords, passkeys, TOTP, OAuth with 20 providers plus generic OIDC (beta), IAM
 
 ## Does it work with coding agents?
 
-Yes. The MCP server exposes 282 tools, with a small core list by default and more through toolsets. Writes need explicit approval. The `levelrail-cli` command line and HTTP API cover the same operations. See [MCP](/mcp) and [CLI reference](/cli-reference).
+Yes. The MCP server exposes 378 tools, with a small core list by default and more through toolsets. Writes need explicit approval. The `levelrail-cli` command line and HTTP API cover the same operations. See [MCP](/mcp) and [CLI reference](/cli-reference).
 
 ## What does stable, beta and experimental mean?
 

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/iac"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -170,9 +171,25 @@ func (s *Syncer) pass(ctx context.Context) bool {
 		if rec.Config.WebhookOnly || !s.due(rec, lim) {
 			continue
 		}
-		s.SyncOne(ctx, rec)
+		s.syncRecovered(ctx, rec)
 	}
 	return true
+}
+
+// syncRecovered is one background run: a panic is stored and emitted as a failed sync.
+func (s *Syncer) syncRecovered(ctx context.Context, rec store.StackSyncRecord) {
+	defer safego.RecoverThen("stack sync", func() {
+		prev := rec.Status
+		st := prev
+		st.CheckedAt, st.Code, st.Detail = s.now().UTC(), iac.CodeSyncPlanFailed, "the sync stopped unexpectedly, see the control plane log"
+		if err := s.Store.SetStackSyncStatus(context.WithoutCancel(ctx), rec.StackID, st); err != nil {
+			s.logger().Warn("stack sync: save status failed", slog.String("stack", rec.StackName), slog.String("error", err.Error()))
+		}
+		if st.Code != prev.Code {
+			s.emit(ctx, EventFailed, rec, st)
+		}
+	})
+	s.SyncOne(ctx, rec)
 }
 
 func (s *Syncer) due(rec store.StackSyncRecord, lim Limits) bool {
@@ -233,7 +250,11 @@ func (s *Syncer) SyncOne(ctx context.Context, rec store.StackSyncRecord) store.S
 		s.logger().Warn("stack sync: save status failed", slog.String("stack", rec.StackName), slog.String("error", serr.Error()))
 	}
 	if s.Report != nil && st.LastSHA != "" {
-		s.Report(context.WithoutCancel(ctx), rec, prev, st)
+		// A panicking report must not replace the status saved above.
+		func() {
+			defer safego.Recover("stack sync report")
+			s.Report(context.WithoutCancel(ctx), rec, prev, st)
+		}()
 	}
 	return st
 }
@@ -280,7 +301,11 @@ func (s *Syncer) ApplyHeld(ctx context.Context, rec store.StackSyncRecord, commi
 	return st, err
 }
 
-func (s *Syncer) apply(ctx context.Context, rec store.StackSyncRecord, files []File, commit string, st *store.StackSyncStatus) error {
+func (s *Syncer) apply(ctx context.Context, rec store.StackSyncRecord, files []File, commit string, st *store.StackSyncStatus) (failed error) {
+	// A panic becomes a failed status, so the notified commit is still saved.
+	defer safego.RecoverThen("stack sync apply", func() {
+		failed = &CodedError{Code: iac.CodeSyncApplyFailed, Msg: "apply stopped", Detail: "the apply stopped unexpectedly, see the control plane log"}
+	})
 	out, err := s.Apply(ctx, rec, files, commit)
 	if err != nil {
 		var ce *CodedError

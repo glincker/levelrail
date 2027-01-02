@@ -6,6 +6,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import templatesEn from '../locales/en/templates.json'
+import composeEn from '../locales/en/compose.json'
 import { BrowseTemplatesFields } from './BrowseTemplatesFields'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -47,7 +48,7 @@ function fakeJsonResponse(body: unknown, status = 200): Response {
 const testI18n = createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
-  resources: { en: { templates: templatesEn } },
+  resources: { en: { templates: templatesEn, compose: composeEn } },
   defaultNS: 'templates',
   interpolation: { escapeValue: false },
 })
@@ -229,6 +230,9 @@ describe('BrowseTemplatesFields', () => {
             }),
           )
         }
+        if (url.endsWith('/apps/n8n/compose')) {
+          return Promise.resolve(fakeJsonResponse({}, 404))
+        }
         if (url.endsWith('/service-templates/n8n')) {
           return Promise.resolve(
             fakeJsonResponse({
@@ -264,6 +268,63 @@ describe('BrowseTemplatesFields', () => {
       await screen.findByRole('button', { name: templatesEn.wizard.deploy }),
     )
     expect(await screen.findByText('n8n-n8n is open')).toBeInTheDocument()
-    expect(posts).toEqual(['/api/v1/apps/n8n/compose?template=n8n'])
+    expect(posts).toEqual([
+      '/api/v1/apps/n8n/compose?template=n8n&create_only=true',
+    ])
+  })
+
+  it('blocks a deploy over a name that is already taken', async () => {
+    const writes: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        const url = input instanceof Request ? input.url : input.toString()
+        if (init?.method === 'POST') writes.push(url)
+        if (url.endsWith('/apps/n8n/compose')) {
+          return Promise.resolve(
+            fakeJsonResponse({
+              app_id: 'n8n',
+              services: [{ name: 'n8n-n8n' }],
+            }),
+          )
+        }
+        if (url.endsWith('/service-templates/n8n')) {
+          return Promise.resolve(
+            fakeJsonResponse({
+              id: 'n8n',
+              name: 'n8n',
+              slogan: 'Build automations.',
+              category: 'Automation',
+              compose: 'services:\n  n8n:\n    image: n8nio/n8n\n',
+              requirements: {
+                level: 'standard',
+                capabilities: [],
+                findings: [],
+                protections: [],
+              },
+            }),
+          )
+        }
+        return Promise.resolve(fakeJsonResponse({}, 404))
+      }),
+    )
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <BrowseTemplatesFields
+            open
+            onCreated={() => {}}
+            initialTemplateId="n8n"
+          />
+        </QueryClientProvider>
+      </I18nextProvider>,
+    )
+    expect(
+      await screen.findByText(/n8n already exists with 1 service/),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: templatesEn.wizard.deploy }),
+    ).toBeDisabled()
+    expect(writes).toEqual([])
   })
 })

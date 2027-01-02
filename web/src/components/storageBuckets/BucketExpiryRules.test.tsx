@@ -61,6 +61,26 @@ describe('BucketExpiryRules', () => {
     ).toBeInTheDocument()
   })
 
+  it('shows why a rule stopped working', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              rules: [{ ...rule, last_error: 'access denied' }],
+              max_rules: 10,
+            }),
+          ),
+        ),
+      ),
+    )
+    renderWithQueryI18n(<BucketExpiryRules bucket={bucket} />)
+    expect(
+      await screen.findByText('Last run failed: access denied'),
+    ).toBeInTheDocument()
+  })
+
   it('offers a retry after a load error', async () => {
     const fetchMock = vi
       .fn()

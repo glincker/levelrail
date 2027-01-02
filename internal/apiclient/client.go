@@ -54,6 +54,8 @@ type Client struct {
 	// rejectedFix is appended to the message of a 401 answered to a request that did carry a token.
 	rejectedFix string
 	retry       RetryPolicy
+	replayKey   func(path string, payload []byte) string
+	onReplay    func()
 	inProcess   bool
 	dryRun      bool
 	// timeoutSet records an explicit WithTimeout, which then bounds transfers too.
@@ -224,6 +226,10 @@ func (c *Client) doHeaders(ctx context.Context, method, path string, body, out a
 		}
 		payload = b
 	}
+	// Only the caller's own key permits a retry: an auto key dedupes a later run, it must not resend.
+	callerKey := idempotencyKeyFrom(ctx)
+	ctx = c.withReplayKey(ctx, method, path, payload)
+	autoKeyed := isAutoKeyed(ctx)
 	sleep := c.sleep
 	if sleep == nil {
 		sleep = sleepCtx
@@ -233,8 +239,11 @@ func (c *Client) doHeaders(ctx context.Context, method, path string, body, out a
 		h, err := c.doOnce(ctx, method, path, payload, out)
 		var apiErr *APIError
 		if err == nil || !errors.As(err, &apiErr) || attempt >= c.retry.MaxRetries ||
-			!retryableStatus(apiErr.StatusCode, method, idempotencyKeyFrom(ctx)) ||
-			!retrySafe(method, idempotencyKeyFrom(ctx)) {
+			!retryableStatus(apiErr.StatusCode, method, callerKey) ||
+			!retrySafe(method, callerKey) {
+			if err == nil && autoKeyed && h.Get(headerIdempotentReplayed) == "true" {
+				c.onReplay()
+			}
 			return h, err
 		}
 		delay := c.retry.retryDelay(apiErr.RetryAfter, attempt)
@@ -270,7 +279,12 @@ func (c *Client) doOnce(ctx context.Context, method, path string, payload []byte
 		req.Header.Set(headerContentType, contentTypeJSON)
 	}
 	if key := idempotencyKeyFrom(ctx); key != "" {
-		req.Header.Set(headerIdempotencyKey, key)
+		if isAutoKeyed(ctx) && !c.inProcess {
+			// net/http resends a POST with a canonical Idempotency-Key on a dropped connection, a lowercase name opts out.
+			req.Header[strings.ToLower(headerIdempotencyKey)] = []string{key}
+		} else {
+			req.Header.Set(headerIdempotencyKey, key)
+		}
 	}
 	if rev := ifMatchFrom(ctx); rev != "" {
 		req.Header.Set("If-Match", `"`+rev+`"`)
@@ -463,6 +477,7 @@ type ListAppsOptions struct {
 	Limit, Offset int
 	Environment   string
 	Tags          []string
+	AnyTag        bool // match any of Tags instead of all
 }
 
 // AppsPage is one page of GET /api/v1/apps, returned by ListAppsPage.
@@ -491,6 +506,9 @@ func (c *Client) ListAppsPage(ctx context.Context, opts ListAppsOptions) (AppsPa
 	}
 	for _, t := range opts.Tags {
 		q.Add("tag", t)
+	}
+	if opts.AnyTag {
+		q.Set("tag_match", "any")
 	}
 	if enc := q.Encode(); enc != "" {
 		path += "?" + enc
@@ -1497,14 +1515,8 @@ func (c *Client) SetDatabaseResources(ctx context.Context, name string, resource
 	return out, err
 }
 
-// SetDatabaseVersion calls PUT /api/v1/databases/{name}/version: a minor or
-// patch image change over the same data volume.
-func (c *Client) SetDatabaseVersion(ctx context.Context, name, version string) (DatabaseResource, error) {
-	return c.SetDatabaseVersionWith(ctx, name, version, false)
-}
-
-// SetDatabaseVersionWith is SetDatabaseVersion with drop_incompatible_params,
-// which removes running engine parameters the new version refuses.
+// SetDatabaseVersionWith calls PUT /api/v1/databases/{name}/version: a minor or patch image change
+// over the same data volume. dropIncompatibleParams removes engine parameters the new version refuses.
 func (c *Client) SetDatabaseVersionWith(ctx context.Context, name, version string, dropIncompatibleParams bool) (DatabaseResource, error) {
 	var out DatabaseResource
 	body := map[string]any{"version": version, "drop_incompatible_params": dropIncompatibleParams}
@@ -2120,9 +2132,11 @@ type ComposeStackListItem struct {
 
 // ListComposeStacks calls GET /api/v1/compose.
 func (c *Client) ListComposeStacks(ctx context.Context) ([]ComposeStackListItem, error) {
-	var out []ComposeStackListItem
+	var out struct {
+		Stacks []ComposeStackListItem `json:"stacks"`
+	}
 	err := c.do(ctx, http.MethodGet, "/api/v1/compose", nil, &out)
-	return out, err
+	return out.Stacks, err
 }
 
 // AuditAnchorHead calls GET /api/v1/audit-log/anchor, the signed chain head.
@@ -4726,15 +4740,8 @@ func (c *Client) ListOrphanedVolumes(ctx context.Context) ([]OrphanedVolumeResou
 	return out, err
 }
 
-// CleanupOrphanedVolumes calls POST
-// /api/v1/system/volumes/orphaned/cleanup: removes exactly the named
-// volumes, after the control plane re-confirms each one is still
-// genuinely orphaned.
-func (c *Client) CleanupOrphanedVolumes(ctx context.Context, names []string) (CleanupOrphanedVolumesResult, error) {
-	return c.CleanupOrphanedVolumesOn(ctx, "", names)
-}
-
-// CleanupOrphanedVolumesOn is CleanupOrphanedVolumes for the server nodeID.
+// CleanupOrphanedVolumesOn calls POST /api/v1/system/volumes/orphaned/cleanup: removes exactly the
+// named volumes on server nodeID, after the control plane re-confirms each is still orphaned.
 func (c *Client) CleanupOrphanedVolumesOn(ctx context.Context, nodeID string, names []string) (CleanupOrphanedVolumesResult, error) {
 	var out CleanupOrphanedVolumesResult
 	err := c.do(ctx, http.MethodPost, "/api/v1/system/volumes/orphaned/cleanup", CleanupOrphanedVolumesRequest{Names: names, NodeID: nodeID}, &out)
@@ -4917,6 +4924,13 @@ func (c *Client) ListAppResourceUsage(ctx context.Context) ([]AppResourceUsageRe
 	return out, err
 }
 
+// ListResourceUsageWithDatabases is ListAppResourceUsage plus the caller's databases, with Kind set on every row.
+func (c *Client) ListResourceUsageWithDatabases(ctx context.Context) ([]AppResourceUsageResource, error) {
+	var out []AppResourceUsageResource
+	err := c.do(ctx, http.MethodGet, "/api/v1/apps/resource-usage?include=databases", nil, &out)
+	return out, err
+}
+
 // QueryDatabaseMetrics calls GET /api/v1/databases/{name}/metrics?metric=&from=&to=&step=
 // (internal/api/database_metrics.go's handleQueryDatabaseMetrics), the
 // database-kind counterpart to QueryAppMetrics: same params, same
@@ -5082,7 +5096,7 @@ func streamSSE[T any](ctx context.Context, c *Client, method, path string, body 
 }
 
 // auditLogQuery builds GET /api/v1/audit-log's query string, shared by
-// ListAuditLog and DownloadAuditLogCSV so the CSV export can't drift
+// ListAuditLog and DownloadAuditLogCSVPage so the CSV export can't drift
 // from the JSON list's own filter params.
 func auditLogQuery(opts ListAuditLogOptions) url.Values {
 	q := url.Values{}
@@ -5094,6 +5108,9 @@ func auditLogQuery(opts ListAuditLogOptions) url.Values {
 	}
 	if opts.Path != "" {
 		q.Set("path", opts.Path)
+	}
+	if opts.PathUnder != "" {
+		q.Set("path_under", opts.PathUnder)
 	}
 	if opts.Method != "" {
 		q.Set("method", opts.Method)
@@ -5140,15 +5157,8 @@ func (c *Client) ListAuditLog(ctx context.Context, opts ListAuditLogOptions) ([]
 	return out, err
 }
 
-// DownloadAuditLogCSV calls GET /api/v1/audit-log?format=csv and returns the raw CSV bytes.
-// It bypasses do() because the body is passed through unmodified, not decoded as JSON.
-// is a CSV file to pass through unmodified, not a JSON value to decode.
-func (c *Client) DownloadAuditLogCSV(ctx context.Context, opts ListAuditLogOptions) ([]byte, error) {
-	data, _, err := c.DownloadAuditLogCSVPage(ctx, opts)
-	return data, err
-}
-
 // DownloadAuditLogCSVPage returns one CSV page and whether further matching rows exist (X-Audit-Truncated).
+// It bypasses do() because the CSV body is passed through unmodified, not decoded as JSON.
 func (c *Client) DownloadAuditLogCSVPage(ctx context.Context, opts ListAuditLogOptions) ([]byte, bool, error) {
 	q := auditLogQuery(opts)
 	q.Set("format", "csv")
@@ -5193,12 +5203,7 @@ func (c *Client) PurgeAuditLog(ctx context.Context) (PurgeAuditLogResult, error)
 	return out, err
 }
 
-// VerifyAuditLog calls GET /api/v1/audit-log/verify: walks the audit hash chain.
-func (c *Client) VerifyAuditLog(ctx context.Context) (AuditChainReport, error) {
-	return c.VerifyAuditLogRange(ctx, 0, 0)
-}
-
-// VerifyAuditLogRange verifies the chain and reports only the [from, to] sequence range (0 is open).
+// VerifyAuditLogRange verifies the audit hash chain and reports only the [from, to] sequence range (0 is open).
 func (c *Client) VerifyAuditLogRange(ctx context.Context, from, to int64) (AuditChainReport, error) {
 	var out AuditChainReport
 	path := "/api/v1/audit-log/verify"
@@ -5323,7 +5328,7 @@ func (c *Client) GetDeploy(ctx context.Context, name, deployID string) (DeployAt
 }
 
 // DownloadDeployLog returns one deploy attempt's full log as raw text.
-// It bypasses do() for the same reason as DownloadAuditLogCSV.
+// It bypasses do() for the same reason as DownloadAuditLogCSVPage.
 // not a JSON value to decode.
 func (c *Client) DownloadDeployLog(ctx context.Context, name, deployID string) ([]byte, error) {
 	path := "/api/v1/apps/" + PathEscape(name) + "/deploys/" + PathEscape(deployID) + "/logs/download"

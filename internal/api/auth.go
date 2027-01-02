@@ -427,6 +427,10 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 	next = rt.withBranchReadyGate(rt.withTeamGate(required, rt.withDomainClaimCaller(next)))
 	return func(w http.ResponseWriter, r *http.Request) {
 		rt.aliasLocalNodePath(r)
+		if readOnlyLimited(r.Context()) && !ReadOnlyAllows(r, required) {
+			writeError(w, http.StatusForbidden, "this connection is read only")
+			return
+		}
 		// A worker's in-process principal never falls through to header based sign-in.
 		if sc, ok := systemCallerFrom(r.Context()); ok {
 			rt.serveSystemCaller(w, r, sc, required, direct)
@@ -824,6 +828,9 @@ func (rt *Router) hasValidSession(r *http.Request) bool {
 // the user ID to load the account being changed, and the token so
 // revokeAllExcept can leave this one session alone.
 func (rt *Router) currentSessionUserID(r *http.Request) (userID string, ok bool) {
+	if sid, watched := streamSessionFrom(r.Context()); watched {
+		return rt.liveSessionUser(r.Context(), sid)
+	}
 	c, err := r.Cookie(sessionCookieName)
 	if err != nil {
 		return "", false
@@ -1007,7 +1014,7 @@ func (rt *Router) handleRegister(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusForbidden, "a valid setup token is required; print it on the server with the setup-token subcommand")
 		return
 	}
-	if msg := rt.passwordProblem(r.Context(), "password", req.Password); msg != "" {
+	if msg := rt.passwordProblem(r.Context(), "password", req.Password, req.Email); msg != "" {
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
@@ -1058,6 +1065,9 @@ func BootstrapAdmin(ctx context.Context, s AuthStore, username, password string)
 			return nil
 		}
 		return fmt.Errorf("api: bootstrap admin: save: %w", err)
+	}
+	if msg := WeakPasswordWarning(password, username); msg != "" {
+		slog.Warn("api: bootstrap admin has a weak password, change it after signing in", slog.String("reason", msg))
 	}
 	return nil
 }

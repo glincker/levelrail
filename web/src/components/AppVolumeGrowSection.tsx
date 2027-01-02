@@ -1,4 +1,4 @@
-import { NativeSelect } from '@/components/ui/native-select'
+import { OptionSelect } from '@/components/ui/option-select'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
@@ -104,18 +104,12 @@ export function AppVolumeGrowSection({
       <CardHeader>
         <CardTitle>{t('volumeGrow.title')}</CardTitle>
         {list.length > 1 ? (
-          <NativeSelect
+          <OptionSelect
             aria-label={t('volumeFiles.volume')}
-            className="w-fit"
             value={current.name}
-            onChange={(e) => setPicked(e.target.value)}
-          >
-            {list.map((v) => (
-              <option key={v.name} value={v.name}>
-                {v.name}
-              </option>
-            ))}
-          </NativeSelect>
+            onChange={setPicked}
+            options={list.map((v) => ({ value: v.name, label: v.name }))}
+          />
         ) : null}
       </CardHeader>
       <CardContent className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">

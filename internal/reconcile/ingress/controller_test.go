@@ -1088,3 +1088,21 @@ func TestAutoHostnames_LiveNameNeverTakesAChosenHost(t *testing.T) {
 		t.Errorf("a cap must not reach the dashboard host, got %v", got)
 	}
 }
+
+type lightOnlyStore struct{ *fakeStore }
+
+func (lightOnlyStore) ListDeployAttempts(context.Context, string) ([]store.DeployAttempt, error) {
+	return nil, errors.New("full history read")
+}
+
+func (l lightOnlyStore) ListDeployAttemptsLightByService(_ context.Context, names []string) (map[string][]store.DeployAttempt, error) {
+	return map[string][]store.DeployAttempt{names[0]: l.attempts[names[0]]}, nil
+}
+
+func TestDeployAttemptsReadWithoutSnapshots(t *testing.T) {
+	st := lightOnlyStore{&fakeStore{attempts: map[string][]store.DeployAttempt{"web": {{ID: "d1"}}}}}
+	c := &Controller{store: st, logger: slog.Default()}
+	if got, ok := c.deployAttempts(context.Background(), "web"); !ok || len(got) != 1 {
+		t.Fatalf("deployAttempts = %v, %v, want the light row", got, ok)
+	}
+}

@@ -238,6 +238,12 @@ func (db *DB) deleteAppRow(ctx context.Context, query, id string, keep func(cont
 	if _, err := tx.ExecContext(ctx, `DELETE FROM advisor_auto_apply WHERE app_name IN (SELECT name FROM desired_services WHERE app_id = ?)`, id); err != nil {
 		return 0, fmt.Errorf("advisor auto apply: %w", err)
 	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM squeeze_limits WHERE app_name IN (SELECT name FROM desired_services WHERE app_id = ?)`, id); err != nil {
+		return 0, fmt.Errorf("squeeze limit: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM wake_ahead_wakes WHERE service_name IN (SELECT name FROM desired_services WHERE app_id = ?)`, id); err != nil {
+		return 0, fmt.Errorf("wake ahead wakes: %w", err)
+	}
 	if keep != nil {
 		if held, err := keep(ctx, tx, id); err != nil || held {
 			return 0, err

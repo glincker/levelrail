@@ -1,0 +1,80 @@
+{
+  "title": "Repositórios de proxy",
+  "intro": "Verifica a configuração de proxy mantida no Git. Nada aqui altera o tráfego ativo nem grava no repositório.",
+  "connect": "Conectar repositório",
+  "cancel": "Cancelar",
+  "publicRepo": "Repositório público, sem conexão",
+  "loading": "Carregando",
+  "empty": "Nenhum repositório conectado ainda.",
+  "checkNow": "Verificar agora",
+  "checking": "Verificando",
+  "history": "Histórico",
+  "noHistory": "Nenhuma verificação registrada.",
+  "lastChecked": "Última verificação {{time}}",
+  "disconnect": "Desconectar",
+  "disconnectTitle": "Desconectar {{name}}?",
+  "disconnectRemoves": "Remove o vínculo com {{url}} e o histórico de verificações.",
+  "disconnectKeeps": "O repositório Git e o proxy em execução não são alterados.",
+  "verdict": {
+    "passed": "Aprovado",
+    "failed": "Reprovado",
+    "could_not_check": "Não foi possível verificar",
+    "none": "Não verificado"
+  },
+  "explain": {
+    "passed": "O proxy aceitou a configuração do último commit.",
+    "failed": "O último commit tem um problema que impediria o proxy de carregá-lo com segurança.",
+    "could_not_check": "A verificação não terminou, então este commit ainda não é bom nem ruim.",
+    "fetchFailed": "A última busca falhou. Confira o endereço, o branch e a conexão Git.",
+    "none": "Este repositório ainda não foi verificado.",
+    "branch_not_found": "A branch não existe neste repositório.",
+    "access_denied": "O repositório recusou as credenciais. Verifique a conexão Git.",
+    "repository_not_found": "Nenhum repositório foi encontrado neste endereço.",
+    "credential_unavailable": "Não foi possível usar a conexão Git. Reconecte e verifique novamente."
+  },
+  "field": {
+    "name": "Nome",
+    "repo_url": "Endereço do repositório (https)",
+    "branch": "Branch",
+    "path": "Pasta ou arquivo",
+    "engine": "Motor de proxy",
+    "connection": "Conexão Git"
+  },
+  "next": "Avançar",
+  "back": "Voltar",
+  "done": "Concluir",
+  "connectAndCheck": "Conectar e verificar",
+  "connectedButNotChecked": "O repositório está conectado. Use Verificar agora para tentar de novo.",
+  "copyForPr": "Copiar para o PR",
+  "rawOutput": "Saída do verificador",
+  "emptyHint": "Conecte um repositório e cada novo commit é verificado antes que alguém dependa dele.",
+  "step": {
+    "source": "Etapa {{current}} de {{total}}: onde está a configuração",
+    "target": "Etapa {{current}} de {{total}}: o que verificar",
+    "result": "Etapa {{current}} de {{total}}: primeira verificação"
+  },
+  "hint": {
+    "name": "Letras minúsculas, números e hifens.",
+    "path": "Deixe vazio para o repositório inteiro.",
+    "connection": "Apenas conexões para este host aparecem.",
+    "noConnection": "Nenhuma conexão git corresponde a este host, então o repositório precisa ser público."
+  },
+  "engine": {
+    "nginx": "Carregada pelo próprio nginx.",
+    "haproxy": "Carregada pelo próprio HAProxy.",
+    "traefik": "Somente leitura. Ainda não pode ser marcada como aprovada."
+  },
+  "invalid": {
+    "name": "Use letras minúsculas, números e hifens.",
+    "nameTaken": "Já existe um repositório conectado com este nome.",
+    "repo_url": "Use um endereço https sem usuário, senha ou consulta.",
+    "branch": "Este nome de branch não é permitido.",
+    "path": "Use um caminho dentro do repositório."
+  },
+  "trigger": {
+    "manual": "Manual",
+    "webhook": "Push",
+    "interval": "Agendada"
+  },
+  "standIns": "Verificado com endereços substitutos, estes nomes não foram resolvidos: {{names}}"
+}

@@ -3328,6 +3328,12 @@
           "minLength": 1,
           "type": "string"
         },
+        "port": {
+          "description": "Container port HTTP and TCP probes use instead of the service port.",
+          "maximum": 65535,
+          "minimum": 1,
+          "type": "integer"
+        },
         "scheme": {
           "description": "http or https.",
           "enum": [
@@ -3990,6 +3996,12 @@
           "$ref": "#/$defs/loadbalancer",
           "description": "Load balancing, health and timeout settings across replicas."
         },
+        "maxInFlight": {
+          "description": "Requests in flight allowed per replica; past it the ingress answers 503.",
+          "maximum": 1000000,
+          "minimum": 1,
+          "type": "integer"
+        },
         "next": {
           "additionalProperties": false,
           "description": "Next.js options.",
@@ -4194,6 +4206,13 @@
             "$ref": "#/$defs/toleration"
           },
           "type": "array"
+        },
+        "upstreamProtocol": {
+          "description": "How the ingress reaches this service: http, or h2c for gRPC without TLS.",
+          "enum": [
+            "http",
+            "h2c"
+          ]
         },
         "user": {
           "description": "Container user as a name or uid, optionally :group or :gid.",

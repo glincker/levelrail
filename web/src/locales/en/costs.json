@@ -1,4 +1,16 @@
 {
+  "feedback": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "noTargets": "No matching targets available.",
+    "targetsError": "Unable to load targets.",
+    "amountError": "Enter a positive amount.",
+    "thresholdsError": "Use positive whole percentages separated by commas.",
+    "total": "Total",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "monthError": "Choose a valid month up to the current month."
+  },
   "title": "Cost explorer",
   "description": "See where spend goes over time, what it is on track to reach this month, and which budgets are at risk. Figures use your own prices.",
   "error": "Could not load costs: {{message}}",
@@ -188,6 +200,7 @@
     "setPrices": "Set prices"
   },
   "monthly": {
+    "compare": "Compare with {{month}}",
     "title": "Monthly by project",
     "month": "Month",
     "csv": "Download CSV",

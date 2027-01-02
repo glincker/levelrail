@@ -39,6 +39,8 @@ type SnapshotData struct {
 	Fingerprint string          `json:"fingerprint"`
 	Ports       []int           `json:"ports"`
 	Config      json.RawMessage `json:"config"`
+	// Edge is nil in a snapshot saved by an older version.
+	Edge *EdgeSources `json:"edge,omitempty"`
 }
 
 // SnapshotStore keeps the last applied ingress config on disk, sealed with a

@@ -1,3 +1,5 @@
+import { LoadError } from '@/components/LoadError'
+import { isHiddenError } from '@/lib/attentionIncomplete'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DatabaseGlassIcon } from '@thesvg/ui-react'
@@ -28,13 +30,14 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 export function IntegrityCard() {
   const { t } = useTranslation('settings')
   const isRoot = useIsRoot()
-  const { data } = useIntegrity()
+  const { data, error, refetch } = useIntegrity()
   const check = useCheckIntegrity()
   const stage = useStageRestore()
   const cancel = useCancelRestore()
   const restart = useRestartControlPlane()
   const { data: restartInfo } = useSystemRestartInfo()
   const [target, setTarget] = useState<IntegrityCandidate | null>(null)
+  const [restarting, setRestarting] = useState(false)
   const gate = useStepUpGate((e) =>
     toast.add({
       title: e instanceof Error ? e.message : String(e),
@@ -42,6 +45,17 @@ export function IntegrityCard() {
     }),
   )
 
+  if (error && !data && !isHiddenError(error)) {
+    return (
+      <section className="rounded-lg border border-border p-4">
+        <LoadError
+          title={t('controlPlaneHealth.integrity.title')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
+      </section>
+    )
+  }
   if (!data) return null
 
   const runCheck = (full: boolean) =>
@@ -111,7 +125,7 @@ export function IntegrityCard() {
                     <Button
                       size="sm"
                       disabled={restart.isPending}
-                      onClick={() => restart.mutate()}
+                      onClick={() => setRestarting(true)}
                     >
                       {t('controlPlaneHealth.integrity.restartNow')}
                     </Button>
@@ -222,6 +236,20 @@ export function IntegrityCard() {
               setTarget(null)
             },
           )
+        }}
+      />
+      <ConfirmDialog
+        open={restarting && !!data.pending}
+        onOpenChange={setRestarting}
+        title={t('controlPlaneHealth.integrity.restartTitle', {
+          name: data.pending?.name ?? '',
+        })}
+        description={t('controlPlaneHealth.integrity.restartBody')}
+        confirmLabel={t('controlPlaneHealth.integrity.restartNow')}
+        tone="destructive"
+        onConfirm={() => {
+          setRestarting(false)
+          restart.mutate()
         }}
       />
       <StepUpDialog

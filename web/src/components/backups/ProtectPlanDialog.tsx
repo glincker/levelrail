@@ -1,4 +1,4 @@
-import { NativeSelect } from '@/components/ui/native-select'
+import { OptionSelect } from '@/components/ui/option-select'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -95,21 +95,14 @@ export function ProtectPlanDialog({ onClose }: { onClose: () => void }) {
             <Label htmlFor="protect-target">
               {t('readiness.protect.target')}
             </Label>
-            <NativeSelect
+            <OptionSelect
               id="protect-target"
               className="w-full"
               value={targetId || (report?.target?.id ?? '')}
-              onChange={(e) => {
-                setTargetId(e.target.value)
-              }}
-            >
-              <option value="">{t('readiness.protect.chooseTarget')}</option>
-              {targets.map((target) => (
-                <option key={target.id} value={target.id}>
-                  {target.name}
-                </option>
-              ))}
-            </NativeSelect>
+              onChange={setTargetId}
+              placeholder={t('readiness.protect.chooseTarget')}
+              options={targets.map((x) => ({ value: x.id, label: x.name }))}
+            />
           </div>
         ) : null}
         {error ? (

@@ -74,7 +74,7 @@ var quickstartCommands = map[string][]string{
 func printMeQuickstart(out io.Writer, prog string, q apiclient.MeQuickstart) {
 	_, _ = fmt.Fprintf(out, "%-16s %-6s %-8s %s\n", "STEP", "DONE", "SKIPPED", "OPEN")
 	for _, s := range q.Steps {
-		_, _ = fmt.Fprintf(out, "%-16s %-6t %-8t %s\n", s.ID, s.Done, s.Skipped, dashIfEmpty(s.Href))
+		_, _ = fmt.Fprintf(out, "%-16s %-6t %-8t %s\n", s.ID, s.Done, s.Skipped, orDash(s.Href))
 	}
 	next := "-"
 	if q.NextStep != nil {

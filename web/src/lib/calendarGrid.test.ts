@@ -6,7 +6,9 @@ describe('calendarDays', () => {
     const days = calendarDays(new Date(2026, 2, 15), 'month')
     expect(days.length % 7).toBe(0)
     expect(days[0]?.getDay()).toBe(1)
-    expect(days.some((d) => d.getMonth() === 2 && d.getDate() === 31)).toBe(true)
+    expect(days.some((d) => d.getMonth() === 2 && d.getDate() === 31)).toBe(
+      true,
+    )
     expect(calendarDays(new Date(2026, 2, 15), 'week')).toHaveLength(7)
   })
 

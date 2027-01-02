@@ -9,8 +9,8 @@ import (
 )
 
 type getBuildCacheInput struct {
-	AppName string `json:"app_name,omitempty" jsonschema:"app to show; omit for the global default and every per-app setting"`
-	Stats   bool   `json:"stats,omitempty" jsonschema:"also report the app's cache prefix object count, size and last export (needs app_name)"`
+	AppName string `json:"app_name,omitempty" jsonschema:"one app; omit for all settings"`
+	Stats   bool   `json:"stats,omitempty" jsonschema:"also report cache size (needs app_name)"`
 }
 
 type getBuildCacheOutput struct {
@@ -19,16 +19,16 @@ type getBuildCacheOutput struct {
 }
 
 type setBuildCacheInput struct {
-	AppName  string `json:"app_name,omitempty" jsonschema:"app to configure; omit to set the default for every app without its own setting"`
+	AppName  string `json:"app_name,omitempty" jsonschema:"app; omit for the global default"`
 	TargetID string `json:"target_id" jsonschema:"storage destination id"`
 	Mode     string `json:"mode,omitempty" jsonschema:"BuildKit cache export mode, min or max (default max)"`
-	Enabled  *bool  `json:"enabled,omitempty" jsonschema:"false keeps the setting but stops using the cache (default true)"`
+	Enabled  *bool  `json:"enabled,omitempty" jsonschema:"false stops using the cache (default true)"`
 }
 
 func registerBuildCacheTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_build_cache",
-		Description: "BuildKit remote cache settings per app or default: destination, export mode, last outcome, warning. stats adds bucket size.",
+		Description: "BuildKit cache settings and last outcome; stats adds size.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in getBuildCacheInput) (*mcp.CallToolResult, getBuildCacheOutput, error) {
 		settings, err := client.ListBuildCache(ctx)
 		if err != nil {
@@ -52,7 +52,7 @@ func registerBuildCacheTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "set_build_cache",
-		Description: "Point an app's BuildKit remote build cache (or the default) at a storage destination id. A cache failure never fails a build.",
+		Description: "Set the BuildKit cache destination for an app or the default.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in setBuildCacheInput) (*mcp.CallToolResult, apiclient.BuildCacheSetting, error) {
 		out, err := client.SetBuildCache(ctx, apiclient.BuildCacheRequest{AppName: in.AppName, TargetID: in.TargetID, Mode: in.Mode, Enabled: in.Enabled})
 		if err != nil {

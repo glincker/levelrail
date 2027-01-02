@@ -389,3 +389,16 @@ func TestRunner_PausedTickRecordsSkippedFreezeWithoutExec(t *testing.T) {
 		t.Fatal("a manual run must not be paused by a freeze")
 	}
 }
+
+func TestRunner_Run_PanicIsRecordedAsFailed(t *testing.T) {
+	apps := &fakeAppStore{svc: store.DesiredService{Name: "web", Image: "levelrail/web:1", ExecEnabled: true}}
+	runs := &fakeRunStore{}
+	// The nil embedded runtime panics on first use.
+	r := newTestRunner(apps, runs, struct{ docker.Runtime }{}, nil)
+
+	_ = r.Run(context.Background(), testTask())
+	got := runs.snapshot()
+	if len(got) != 1 || got[0].status != store.ScheduledTaskStatusFailed {
+		t.Fatalf("recorded runs = %+v, want one failed", got)
+	}
+}

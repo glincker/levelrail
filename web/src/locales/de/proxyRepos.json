@@ -1,0 +1,80 @@
+{
+  "title": "Proxy-Repositories",
+  "intro": "Prüft die in Git gepflegte Proxy-Konfiguration. Hier wird weder der laufende Verkehr geändert noch ins Repository geschrieben.",
+  "connect": "Repository verbinden",
+  "cancel": "Abbrechen",
+  "publicRepo": "Öffentliches Repository, keine Verbindung",
+  "loading": "Wird geladen",
+  "empty": "Noch kein Repository verbunden.",
+  "checkNow": "Jetzt prüfen",
+  "checking": "Wird geprüft",
+  "history": "Verlauf",
+  "noHistory": "Noch keine Prüfungen erfasst.",
+  "lastChecked": "Zuletzt geprüft {{time}}",
+  "disconnect": "Trennen",
+  "disconnectTitle": "{{name}} trennen?",
+  "disconnectRemoves": "Entfernt die Verknüpfung mit {{url}} und den Prüfverlauf.",
+  "disconnectKeeps": "Das Git-Repository und der laufende Proxy bleiben unberührt.",
+  "verdict": {
+    "passed": "Bestanden",
+    "failed": "Fehlgeschlagen",
+    "could_not_check": "Nicht prüfbar",
+    "none": "Ungeprüft"
+  },
+  "explain": {
+    "passed": "Der Proxy hat die Konfiguration des letzten Commits akzeptiert.",
+    "failed": "Der letzte Commit hat ein Problem, das ein sicheres Laden durch den Proxy verhindert.",
+    "could_not_check": "Die Prüfung wurde nicht abgeschlossen, dieser Commit ist also weder gut noch schlecht.",
+    "fetchFailed": "Der letzte Abruf ist fehlgeschlagen. Adresse, Branch und Git-Verbindung prüfen.",
+    "none": "Dieses Repository wurde noch nicht geprüft.",
+    "branch_not_found": "Dieser Branch existiert im Repository nicht.",
+    "access_denied": "Das Repository hat die Zugangsdaten abgelehnt. Prüfe die Git-Verbindung.",
+    "repository_not_found": "Unter dieser Adresse wurde kein Repository gefunden.",
+    "credential_unavailable": "Die Git-Verbindung konnte nicht verwendet werden. Verbinde sie neu und prüfe erneut."
+  },
+  "field": {
+    "name": "Name",
+    "repo_url": "Repository-Adresse (https)",
+    "branch": "Branch",
+    "path": "Ordner oder Datei",
+    "engine": "Proxy-Engine",
+    "connection": "Git-Verbindung"
+  },
+  "next": "Weiter",
+  "back": "Zurück",
+  "done": "Fertig",
+  "connectAndCheck": "Verbinden und prüfen",
+  "connectedButNotChecked": "Das Repository ist verbunden. Mit Jetzt prüfen erneut versuchen.",
+  "copyForPr": "Für PR kopieren",
+  "rawOutput": "Ausgabe der Prüfung",
+  "emptyHint": "Verbinde ein Repository, dann wird jeder neue Commit geprüft, bevor sich jemand darauf verlässt.",
+  "step": {
+    "source": "Schritt {{current}} von {{total}}: wo liegt die Konfiguration",
+    "target": "Schritt {{current}} von {{total}}: was geprüft wird",
+    "result": "Schritt {{current}} von {{total}}: erste Prüfung"
+  },
+  "hint": {
+    "name": "Kleinbuchstaben, Ziffern und Bindestriche.",
+    "path": "Leer lassen für das ganze Repository.",
+    "connection": "Es werden nur Verbindungen für diesen Host angezeigt.",
+    "noConnection": "Keine Git-Verbindung passt zu diesem Host, das Repository muss also öffentlich sein."
+  },
+  "engine": {
+    "nginx": "Wird von nginx selbst geladen.",
+    "haproxy": "Wird von HAProxy selbst geladen.",
+    "traefik": "Wird nur gelesen und kann noch nicht als bestanden gelten."
+  },
+  "invalid": {
+    "name": "Nur Kleinbuchstaben, Ziffern und Bindestriche verwenden.",
+    "nameTaken": "Ein Repository mit diesem Namen ist bereits verbunden.",
+    "repo_url": "Eine https-Adresse ohne Benutzername, Passwort oder Query verwenden.",
+    "branch": "Dieser Branch-Name ist nicht erlaubt.",
+    "path": "Einen Pfad innerhalb des Repositorys verwenden."
+  },
+  "trigger": {
+    "manual": "Manuell",
+    "webhook": "Push",
+    "interval": "Geplant"
+  },
+  "standIns": "Mit Ersatzadressen geprüft, diese Namen wurden nicht aufgelöst: {{names}}"
+}

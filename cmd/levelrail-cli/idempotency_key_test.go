@@ -98,6 +98,15 @@ func TestRun_DeployRepeatSendsAKeyOnlyInCI(t *testing.T) {
 	}
 }
 
+func TestIdempotencyKey_RetriedCIJobGetsANewKey(t *testing.T) {
+	for run, job := range map[string]string{"CI_PIPELINE_ID": "CI_JOB_ID", "CIRCLE_WORKFLOW_ID": "CIRCLE_BUILD_NUM", "BUILDKITE_BUILD_ID": "BUILDKITE_JOB_ID"} {
+		first := idempotencyKey(envOf(map[string]string{run: "7", job: "1"}), "restore", "main", "b")
+		if first == idempotencyKey(envOf(map[string]string{run: "7", job: "2"}), "restore", "main", "b") {
+			t.Errorf("%s: a retried job kept its key", run)
+		}
+	}
+}
+
 func TestRetryPolicyFromEnv(t *testing.T) {
 	d := retryPolicyFromEnv(envOf(nil))
 	if d.MaxRetries != defaultRetryMax || d.MaxWait != defaultMaxWait {

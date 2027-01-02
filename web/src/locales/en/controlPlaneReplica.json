@@ -50,6 +50,8 @@
     "enable": "Enable encrypted off-box backups",
     "destination": "Backup destination",
     "noDestination": "No storage destination yet. Add an S3 compatible bucket first.",
+    "destinationsFailed": "Could not load storage destinations.",
+    "destinationsLoading": "Loading storage destinations...",
     "openStorage": "Open Settings, Storage",
     "addStorage": "Add storage",
     "recipients": "Recipients (age public keys, one per line)",

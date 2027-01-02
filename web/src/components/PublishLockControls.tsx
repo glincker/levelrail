@@ -29,7 +29,7 @@ export function PublishLockBanner({ appName }: { appName: string }) {
   }
   const held = data.held_builds.length
   return (
-    <Alert className="border-tone-warning-border bg-tone-warning-soft">
+    <Alert variant="warning">
       <LockGlassIcon size="1.4em" />
       <AlertTitle>{t('publishLock.bannerTitle')}</AlertTitle>
       <AlertDescription>

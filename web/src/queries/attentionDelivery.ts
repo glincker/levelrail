@@ -1,7 +1,6 @@
 import { queryOptions, useQueryClient } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 // Mirrors internal/api's attention delivery and history resources.
 export interface AttentionDelivery {
@@ -35,35 +34,37 @@ export const attentionDeliveryKeys = {
   history: ['attention-history'] as const,
 }
 
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `request failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
-}
-
 export function attentionDeliveryQueryOptions() {
   return queryOptions({
     queryKey: attentionDeliveryKeys.delivery,
     queryFn: ({ signal }) =>
-      request<AttentionDelivery>('/api/v1/attention/delivery', {
-        signal: readSignal(signal),
+      apiRequest<AttentionDelivery>('/api/v1/attention/delivery', {
+        signal,
+        fallbackMessage: 'request failed',
       }),
     retry: false,
   })
 }
 
-export function attentionHistoryQueryOptions() {
-  return queryOptions({
-    queryKey: attentionDeliveryKeys.history,
+export const ATTENTION_HISTORY_PAGE = 100
+export const ATTENTION_HISTORY_MAX = 500
+
+export function attentionHistoryQueryOptions(
+  limit: number = ATTENTION_HISTORY_PAGE,
+) {
+  return queryOptions<AttentionHistoryEntry[]>({
+    queryKey:
+      limit === ATTENTION_HISTORY_PAGE
+        ? attentionDeliveryKeys.history
+        : [...attentionDeliveryKeys.history, limit],
+    placeholderData: (previous: AttentionHistoryEntry[] | undefined) =>
+      previous,
     queryFn: async ({ signal }) => {
-      const body = await request<{ items?: AttentionHistoryEntry[] }>(
-        '/api/v1/attention/history',
-        { signal: readSignal(signal) },
+      const body = await apiRequest<{ items?: AttentionHistoryEntry[] }>(
+        limit === ATTENTION_HISTORY_PAGE
+          ? '/api/v1/attention/history'
+          : `/api/v1/attention/history?limit=${limit}`,
+        { signal, fallbackMessage: 'request failed' },
       )
       return body.items ?? []
     },
@@ -76,15 +77,18 @@ export function useSendWarningsToChannel() {
   return useApiMutation({
     fn: async (channelId: string) => {
       const [delivery, channels] = await Promise.all([
-        request<AttentionDelivery>('/api/v1/attention/delivery'),
-        request<{ id: string }[]>('/api/v1/notification-channels'),
+        apiRequest<AttentionDelivery>('/api/v1/attention/delivery', {
+          fallbackMessage: 'request failed',
+        }),
+        apiRequest<{ id: string }[]>('/api/v1/notification-channels', {
+          fallbackMessage: 'request failed',
+        }),
       ])
       // Ids of deleted channels would make the server refuse the whole list.
       const known = new Set(channels.map((c) => c.id))
-      return request<AttentionDelivery>('/api/v1/attention/delivery', {
+      return apiRequest<AttentionDelivery>('/api/v1/attention/delivery', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: {
           enabled: true,
           channel_ids: [
             ...delivery.channel_ids.filter(
@@ -92,7 +96,8 @@ export function useSendWarningsToChannel() {
             ),
             channelId,
           ],
-        }),
+        },
+        fallbackMessage: 'request failed',
       })
     },
     invalidate: [],
@@ -106,10 +111,10 @@ export function useSaveAttentionDelivery() {
   const qc = useQueryClient()
   return useApiMutation({
     fn: (change: Partial<AttentionDelivery>) =>
-      request<AttentionDelivery>('/api/v1/attention/delivery', {
+      apiRequest<AttentionDelivery>('/api/v1/attention/delivery', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(change),
+        body: change,
+        fallbackMessage: 'request failed',
       }),
     invalidate: [],
     onSuccess: (data) => {

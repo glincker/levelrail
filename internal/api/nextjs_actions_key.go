@@ -4,11 +4,13 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/base64"
+	"errors"
 	"io"
 	"log/slog"
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -59,7 +61,8 @@ func (rt *Router) ensureNextActionsKey(ctx context.Context, req *deploy.Request,
 		}
 		svc = *cur
 	}
-	if rt.sharedEnvHasKey(ctx, svc, nextActionsKeyEnv) {
+	shared, sharedErr := rt.sharedEnvKeyState(ctx, svc, nextActionsKeyEnv)
+	if shared {
 		return
 	}
 	exists, err := rt.secrets.Exists(ctx, name, nextActionsKeyEnv)
@@ -68,6 +71,10 @@ func (rt *Router) ensureNextActionsKey(ctx context.Context, req *deploy.Request,
 		return
 	}
 	if !exists {
+		if sharedErr != nil {
+			rt.logger.Warn("api: next.js actions key skipped, shared variables unreadable", slog.String("name", name), slog.String("error", sharedErr.Error()))
+			return
+		}
 		raw := make([]byte, 32)
 		if _, err := io.ReadFull(rand.Reader, raw); err != nil {
 			rt.logger.Warn("api: next.js actions key generation failed", slog.String("name", name))
@@ -79,6 +86,9 @@ func (rt *Router) ensureNextActionsKey(ctx context.Context, req *deploy.Request,
 			return
 		}
 		rt.auditNextActionsKey(ctx, name)
+	} else if sharedErr != nil && !slices.ContainsFunc(svc.SecretEnv, func(ref store.SecretEnvRef) bool { return ref.Name == nextActionsKeyEnv }) {
+		// A shared value may own the name, so do not newly shadow it with the app key.
+		return
 	}
 	if req.Service.Env == nil {
 		req.Service.Env = map[string]spec.EnvVar{}
@@ -111,45 +121,49 @@ func nextMajorAtLeast(sourceDir, baseDir string, least int) bool {
 	return d.Next != nil && d.Next.Major >= least
 }
 
-// sharedEnvHasKey reports whether the organization, project or environment
-// tier already defines key, so a generated app secret never shadows it.
+// sharedEnvHasKey is sharedEnvKeyState for callers that only report: unreadable counts as unset.
 func (rt *Router) sharedEnvHasKey(ctx context.Context, svc store.DesiredService, key string) bool {
-	has := func(vars map[string]string, secretKeys []string, err error) bool {
+	ok, _ := rt.sharedEnvKeyState(ctx, svc, key)
+	return ok
+}
+
+// sharedEnvKeyState reports whether the organization, project or environment
+// tier already defines key; an error means it cannot tell.
+func (rt *Router) sharedEnvKeyState(ctx context.Context, svc store.DesiredService, key string) (bool, error) {
+	type varsFn = func(context.Context, string) (map[string]string, error)
+	type keysFn = func(context.Context, string) ([]string, error)
+	has := func(vars varsFn, secretKeys keysFn, id string) (bool, error) {
+		v, err := vars(ctx, id)
 		if err != nil {
-			return false
+			return false, err
 		}
-		if _, ok := vars[key]; ok {
-			return true
+		if _, ok := v[key]; ok {
+			return true, nil
 		}
-		for _, k := range secretKeys {
-			if k == key {
-				return true
-			}
+		k, err := secretKeys(ctx, id)
+		if err != nil {
+			return false, err
 		}
-		return false
+		return slices.Contains(k, key), nil
 	}
 	if svc.ProjectID != "" && rt.projects != nil {
-		if p, err := rt.projects.GetProject(ctx, svc.ProjectID); err == nil && p.OrgID != "" && rt.organizations != nil {
-			v, e := rt.organizations.ListOrganizationEnvVars(ctx, p.OrgID)
-			k, _ := rt.organizations.ListOrganizationSecretEnvKeys(ctx, p.OrgID)
-			if has(v, k, e) {
-				return true
+		p, err := rt.projects.GetProject(ctx, svc.ProjectID)
+		if err != nil && !errors.Is(err, store.ErrProjectNotFound) {
+			return false, err
+		}
+		if err == nil && p.OrgID != "" && rt.organizations != nil {
+			if ok, err := has(rt.organizations.ListOrganizationEnvVars, rt.organizations.ListOrganizationSecretEnvKeys, p.OrgID); ok || err != nil {
+				return ok, err
 			}
 		}
-		v, e := rt.projects.ListProjectEnvVars(ctx, svc.ProjectID)
-		k, _ := rt.projects.ListProjectSecretEnvKeys(ctx, svc.ProjectID)
-		if has(v, k, e) {
-			return true
+		if ok, err := has(rt.projects.ListProjectEnvVars, rt.projects.ListProjectSecretEnvKeys, svc.ProjectID); ok || err != nil {
+			return ok, err
 		}
 	}
 	if svc.EnvironmentID != "" && rt.environments != nil {
-		v, e := rt.environments.ListEnvironmentEnvVars(ctx, svc.EnvironmentID)
-		k, _ := rt.environments.ListEnvironmentSecretEnvKeys(ctx, svc.EnvironmentID)
-		if has(v, k, e) {
-			return true
-		}
+		return has(rt.environments.ListEnvironmentEnvVars, rt.environments.ListEnvironmentSecretEnvKeys, svc.EnvironmentID)
 	}
-	return false
+	return false, nil
 }
 
 // auditNextActionsKey records that a key was generated: app and secret name only, never the value.

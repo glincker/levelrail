@@ -106,7 +106,7 @@ func (w promotionWait) findReplayed(t promotionTarget, limit time.Time) (id stri
 	defer cancel()
 	oldest, newer := w.replay.window(t)
 	for {
-		if attempts, _, err := w.client.ListDeployAttemptsPage(ctx, t.app, apiclient.DeployAttemptFilter{Limit: replayHistoryRows}); err == nil {
+		if attempts, err := w.attemptsSince(ctx, t.app, oldest); err == nil {
 			if id, superseded = matchReplayed(attempts, t.image, oldest, newer); id != "" || superseded {
 				return id, superseded
 			}
@@ -117,6 +117,24 @@ func (w promotionWait) findReplayed(t promotionTarget, limit time.Time) (id stri
 		case <-time.After(waitPollInterval):
 		}
 	}
+}
+
+// attemptsSince reads newest first pages until one reaches back past oldest.
+func (w promotionWait) attemptsSince(ctx context.Context, app string, oldest time.Time) ([]deployAttemptResource, error) {
+	var rows []deployAttemptResource
+	filter := apiclient.DeployAttemptFilter{Limit: deployPollPage}
+	for range rolloutHistoryMaxPages {
+		page, next, err := w.client.ListDeployAttemptsPage(ctx, app, filter)
+		if err != nil {
+			return nil, fmt.Errorf("list deploy attempts for app %q: %w", app, err)
+		}
+		rows = append(rows, page...)
+		if next == "" || (len(page) > 0 && page[len(page)-1].StartedAt.Before(oldest)) {
+			break
+		}
+		filter.Cursor = next
+	}
+	return rows, nil
 }
 
 // matchReplayed scans attempts, newest first, down to oldest.

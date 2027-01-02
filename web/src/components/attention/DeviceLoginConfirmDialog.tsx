@@ -163,7 +163,9 @@ export function DeviceLoginConfirmDialog({
                   }}
                 >
                   <option value="">{t('deviceLogin.accessAsked')}</option>
-                  <option value="deploy">{t('deviceLogin.accessDeploy')}</option>
+                  <option value="deploy">
+                    {t('deviceLogin.accessDeploy')}
+                  </option>
                   <option value="read">{t('deviceLogin.accessRead')}</option>
                 </NativeSelect>
               </dd>

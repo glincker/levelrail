@@ -1,7 +1,11 @@
 package objectstore
 
 import (
+	"bytes"
 	"context"
+	"errors"
+	"log/slog"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/objectstore/objectstoretest"
@@ -43,6 +47,9 @@ func TestProbe(t *testing.T) {
 			res := Probe(context.Background(), newTestClient(t, srv, tt.bucket))
 			if res.OK != tt.wantOK || res.Reason != tt.wantReason || len(res.Steps) != tt.wantSteps {
 				t.Fatalf("got ok=%v reason=%q steps=%d msg=%q, want ok=%v reason=%q steps=%d", res.OK, res.Reason, len(res.Steps), res.Message, tt.wantOK, tt.wantReason, tt.wantSteps)
+			}
+			if tt.wantReason == ReasonUnknown && res.Message != unknownFailureMessage {
+				t.Fatalf("message = %q, want the fixed sentence", res.Message)
 			}
 			if len(srv.Keys()) != 0 {
 				t.Fatalf("probe left objects behind: %v", srv.Keys())
@@ -112,5 +119,27 @@ func TestTigrisPresetIsVirtualHosted(t *testing.T) {
 	p, ok := PresetByID(PresetTigris)
 	if !ok || p.PathStyle || p.NeedsEndpoint {
 		t.Fatalf("tigris preset = %+v, ok=%v", p, ok)
+	}
+}
+
+func TestClassifyUnknownLogsWithoutSecrets(t *testing.T) {
+	var buf bytes.Buffer
+	prev := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
+	defer slog.SetDefault(prev)
+
+	raw := errors.New(`odd failure: Get "https://user:hunter2@host.example/b?X-Amz-Signature=deadbeef": boom`)
+	reason, msg := Classify(raw)
+	if reason != ReasonUnknown || msg != unknownFailureMessage {
+		t.Fatalf("Classify = %q %q", reason, msg)
+	}
+	out := buf.String()
+	if !strings.Contains(out, "boom") {
+		t.Fatalf("raw error not logged: %s", out)
+	}
+	for _, secret := range []string{"hunter2", "deadbeef"} {
+		if strings.Contains(out, secret) {
+			t.Fatalf("log leaks %q: %s", secret, out)
+		}
 	}
 }

@@ -11,14 +11,14 @@ import (
 type scrubInput struct {
 	NodeID string `json:"node_id" jsonschema:"server id"`
 	Kind   string `json:"kind" jsonschema:"zfs or btrfs"`
-	Name   string `json:"name" jsonschema:"pool name or mount path from list_storage_pools"`
+	Name   string `json:"name" jsonschema:"pool or mount, from list_storage_pools"`
 }
 
 func registerStoragePoolTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 46cf02b1e451
 	addTool(server, &mcp.Tool{
 		Name:        "list_storage_pools",
-		Description: "ZFS pools and Btrfs filesystems of a server: state, error count, capacity and last scrub. Read only.",
+		Description: "A server's ZFS and Btrfs pools: state, errors, capacity, last scrub.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in diskHealthInput) (*mcp.CallToolResult, apiclient.StoragePools, error) {
 		r, err := client.ListStoragePools(ctx, in.NodeID)
 		if err != nil {

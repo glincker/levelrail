@@ -1,0 +1,11 @@
+{
+  "title": "Volume de logs",
+  "hint": "Arraste ou clique nas barras para definir o período",
+  "errors": "Erros",
+  "warnings": "Avisos",
+  "other": "Outros",
+  "bucketLabel": "{{time}}: linhas {{total}}, erros {{errors}}, avisos {{warnings}}",
+  "tableCaption": "Linhas de log por intervalo de tempo",
+  "time": "Horário",
+  "total": "Total"
+}

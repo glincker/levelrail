@@ -435,11 +435,11 @@ func (d *DockerRuntime) stop(ctx context.Context, rt docker.Runtime, name string
 	}
 	deadline := time.Now().Add(wait)
 	for {
-		st, err := rt.InspectByName(ctx, database.ContainerName(name))
+		gone, err := backup.ContainerGone(ctx, rt, database.ContainerName(name))
 		if err != nil {
-			return fmt.Errorf("inspect database container: %w", err)
+			return fmt.Errorf("wait for the database container to go: %w", err)
 		}
-		if st == nil { // A container that only stopped can still be restarted by Docker.
+		if gone { // A container that only stopped can still be restarted by Docker.
 			return nil
 		}
 		if !time.Now().Before(deadline) {

@@ -422,7 +422,9 @@
       "placement": "Ubicación",
       "status": "Estado",
       "detail": "Detalle"
-    }
+    },
+    "search": "Buscar modelos por nombre",
+    "noMatch": "Ningún modelo coincide con \"{{term}}\"."
   },
   "row": {
     "loaded": "Cargado",

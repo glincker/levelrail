@@ -111,8 +111,11 @@ func TestComposeDeployFolder(t *testing.T) {
 
 func TestComposeDeployFolderSendsNothing(t *testing.T) {
 	dir := composeProject(t)
-	srv := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
-		t.Errorf("unexpected request %s", r.URL.Path)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v1/compose/preview" {
+			t.Errorf("unexpected request %s", r.URL.Path)
+		}
+		_, _ = w.Write([]byte(`{"valid":true,"services":[]}`))
 	}))
 	defer srv.Close()
 	tests := []struct {
@@ -126,7 +129,6 @@ func TestComposeDeployFolderSendsNothing(t *testing.T) {
 		{"compose file outside", []string{"--dir", dir, "-f", "../compose.yaml"}, exitValidation, "no compose file to send"},
 		{"profiles", []string{"--dir", dir, "--profile-name", "debug"}, exitValidation, "do not work with --dir"},
 		{"missing folder", []string{"--dir", filepath.Join(dir, "nope")}, exitValidation, "not a directory"},
-		{"dry run without a folder", []string{"-f", "compose.yaml", "--dry-run"}, exitValidation, "add --dir"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

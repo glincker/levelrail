@@ -2,8 +2,9 @@ package sourcecache
 
 import (
 	"os"
-	"strconv"
 	"time"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Environment variables and defaults for the cache and the fetches that fill it.
@@ -70,17 +71,12 @@ func (c Config) withDefaults() Config {
 }
 
 func envInt64(key string, def int64) int64 {
-	v, err := strconv.ParseInt(os.Getenv(key), 10, 64)
-	if err != nil || v < 0 {
-		return def
+	if n := envnum.Int64(os.Getenv(key), def); n >= 0 {
+		return n
 	}
-	return v
+	return def
 }
 
 func envDuration(key string, def time.Duration) time.Duration {
-	d, err := time.ParseDuration(os.Getenv(key))
-	if err != nil || d <= 0 {
-		return def
-	}
-	return d
+	return envnum.DurationPos(os.Getenv(key), def)
 }

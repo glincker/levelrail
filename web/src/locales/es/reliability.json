@@ -1,0 +1,42 @@
+{
+  "title": "Fiabilidad",
+  "description": "Disponibilidad, despliegues, reinicios por fallo, alertas y pruebas de restauración de cada aplicación.",
+  "days_one": "{{count}} día",
+  "days_other": "{{count}} días",
+  "print": "Imprimir",
+  "period": "Del {{from}} al {{to}} (UTC)",
+  "notMonitored": "No está en la página de estado",
+  "atLeast": "Al menos {{count}}",
+  "oom": "{{count}} sin memoria",
+  "empty": {
+    "title": "No hay aplicaciones para el informe",
+    "description": "Despliega una aplicación y sus cifras aparecerán aquí."
+  },
+  "tiles": {
+    "uptime": "Disponibilidad",
+    "deploySuccess": "Despliegues correctos",
+    "restarts": "Reinicios por fallo",
+    "alerts": "Alertas",
+    "restores": "Restauraciones probadas"
+  },
+  "charts": {
+    "deploys": "Despliegues por día",
+    "succeeded": "Correctos",
+    "failed": "Fallidos",
+    "incidents": "Reinicios y alertas por día",
+    "uptimeByApp": "Disponibilidad por aplicación",
+    "restoreProofs": "Pruebas de restauración"
+  },
+  "state": {
+    "proven": "Probada",
+    "stale": "Desactualizada",
+    "never": "Nunca probada",
+    "failing": "Fallando",
+    "none": "Sin datos que restaurar"
+  },
+  "columns": {
+    "app": "Aplicación",
+    "deploys": "Despliegues",
+    "restore": "Prueba de restauración"
+  }
+}

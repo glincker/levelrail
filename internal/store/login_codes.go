@@ -35,6 +35,7 @@ const (
 	AuditActionNewDeviceDeny     = AuditActionFamilyNewDevice + ".denied"
 	AuditActionNewDeviceExpire   = AuditActionFamilyNewDevice + ".expired"
 	AuditActionNewDeviceReplace  = AuditActionFamilyNewDevice + ".superseded"
+	AuditActionNewDeviceNoCheck  = AuditActionFamilyNewDevice + ".approval_unchecked"
 	AuditActionSignInLinkMint    = "sign_in_link.created"
 	AuditActionSignInLinkUse     = "sign_in_link.redeemed"
 	AuditActionLoginLinkMint     = "login_link.created"

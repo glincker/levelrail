@@ -82,7 +82,12 @@
     "sleep": "Dormir quando ocioso",
     "startAfter": "Iniciar depois de",
     "identity": "Identidade de carga de trabalho",
-    "devices": "Dispositivos"
+    "webhookInbox": "Caixa de entrada de webhooks",
+    "devices": "Dispositivos",
+    "startCommand": "Comando de inicialização",
+    "publishedPorts": "Portas publicadas",
+    "dnsNames": "Nomes DNS internos",
+    "processUser": "Usuário do processo"
   },
   "chips": {
     "on": "Ativado",
@@ -254,7 +259,8 @@
       "retry": "Próxima tentativa em {{seconds}} s",
       "deploy": "O último deploy falhou",
       "log": "Erro nos logs",
-      "condition": "Não está pronto"
+      "condition": "Não está pronto",
+      "createFailedNext": "Corrija essa causa e reinicie o aplicativo."
     },
     "history": {
       "title": "Histórico de reinicializações",

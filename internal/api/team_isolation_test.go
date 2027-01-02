@@ -30,6 +30,7 @@ func TestTenantReportsShowOnlyOwnTeam(t *testing.T) {
 	}
 	for path, want := range map[string][]string{
 		"/api/v1/apps-quiet":         {appA},
+		"/api/v1/fleet/health":       {appA},
 		"/api/v1/inventory/export":   {appA, appA + ".example.com", dbA},
 		"/api/v1/domains/tls-report": {appA + ".example.com"},
 	} {

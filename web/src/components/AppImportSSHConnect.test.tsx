@@ -1,11 +1,13 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AppImportSSHConnect } from './AppImportSSHConnect'
+import commonEn from '../locales/en/common.json'
 import migrationEn from '../locales/en/migration.json'
+import { oversizedFile, unreadableFile } from '../test/badFiles'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 const testI18n = i18next.createInstance()
@@ -14,7 +16,7 @@ void testI18n.use(initReactI18next).init({
   fallbackLng: 'en',
   ns: ['migration'],
   defaultNS: 'migration',
-  resources: { en: { migration: migrationEn } },
+  resources: { en: { common: commonEn, migration: migrationEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -217,6 +219,22 @@ describe('AppImportSSHConnect', () => {
         name: 'This fingerprint matches my old server',
       }),
     ).not.toBeChecked()
+  })
+
+  it('keeps the typed key and says why a key file was not loaded', async () => {
+    stubFetch({})
+    const user = userEvent.setup()
+    renderConnect()
+    await fillLogin(user)
+    const input = screen.getByLabelText(migrationEn.appImport.ssh.keyFile)
+    for (const [file, message] of [
+      [oversizedFile('big_key'), 'big_key is too large to read here.'],
+      [unreadableFile('gone_key'), 'gone_key could not be read.'],
+    ] as const) {
+      fireEvent.change(input, { target: { files: [file] } })
+      await screen.findByText(message)
+      expect(screen.getByLabelText('Private key')).toHaveValue('KEY-MATERIAL')
+    }
   })
 
   it('warns loudly when host key verification is skipped', async () => {

@@ -4,9 +4,11 @@
 import {
   queryOptions,
   useMutation,
+  useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
+import { batchState, useAppNames } from './appFanOut'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest, readSignal } from '../lib/apiRequest'
 import { pollMs } from '../lib/pollTier'
@@ -101,6 +103,7 @@ export interface AutoscaleEvent {
 }
 
 export const autoscaleKeys = {
+  fleet: [...appKeys.all, 'fleet', 'autoscale'] as const,
   detail: (appName: string) =>
     [...appKeys.detail(appName), 'autoscale'] as const,
   history: (appName: string) =>
@@ -127,6 +130,16 @@ async function getAutoscale(
   if (res.status === 404) return null
   if (!res.ok) return fail(res, 'autoscale request')
   return (await res.json()) as Autoscale
+}
+
+async function getFleetAutoscale(
+  signal?: AbortSignal,
+): Promise<Record<string, Autoscale>> {
+  const body = await apiRequest<{ apps: Record<string, Autoscale> }>(
+    '/api/v1/apps-autoscale',
+    { fallbackMessage: 'autoscale request failed', signal },
+  )
+  return body.apps
 }
 
 async function putAutoscale(
@@ -181,6 +194,7 @@ export function useAutoscaleActions(appName: string) {
       queryKey: autoscaleKeys.history(appName),
     })
     void queryClient.invalidateQueries({ queryKey: appKeys.detail(appName) })
+    void queryClient.invalidateQueries({ queryKey: autoscaleKeys.fleet })
   }
   const save = useMutation<Autoscale, ApiError, AutoscalePolicyFields>({
     mutationFn: (body) => putAutoscale(appName, body),
@@ -197,4 +211,34 @@ export function useAutoscaleActions(appName: string) {
     },
   })
   return { save, clear }
+}
+
+export function atMaximum(policy: Autoscale): boolean {
+  return policy.current >= policy.effective_max
+}
+
+export function lastScaleAt(policy: Autoscale): string | undefined {
+  const times = [policy.last_scale_up, policy.last_scale_down].filter(
+    (t): t is string => !!t,
+  )
+  return times.sort((a, b) => Date.parse(b) - Date.parse(a))[0]
+}
+
+// Only apps with a policy are returned, those at their maximum first.
+export function useFleetAutoscale() {
+  const { apps, names } = useAppNames()
+  const fleet = useQuery({
+    queryKey: autoscaleKeys.fleet,
+    queryFn: ({ signal }) => getFleetAutoscale(signal),
+    retry: false,
+    staleTime: 60_000,
+  })
+  const policies = Object.entries(fleet.data ?? {})
+    .map(([app, status]) => ({ ...status, app }))
+    .sort(
+      (a, b) =>
+        Number(atMaximum(b)) - Number(atMaximum(a)) ||
+        a.app.localeCompare(b.app),
+    )
+  return { apps, policies, state: batchState(fleet, names.length) }
 }

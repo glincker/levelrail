@@ -9,6 +9,7 @@ import {
   type TimeRangeKey,
 } from '../../lib/timeRange'
 import { useModelLogSearch } from '../../queries/modelLogs'
+import { CustomRangePicker } from '../CustomRangePicker'
 import { LogTerminal } from '../LogTerminal'
 import { TimeRangeControls } from '../TimeRangeControls'
 
@@ -21,11 +22,12 @@ export function ModelLogSearch({ modelName }: { modelName: string }) {
   const [query, setQuery] = useState('')
   const [rangeKey, setRangeKey] = useState<TimeRangeKey>(DEFAULT_TIME_RANGE_KEY)
   const [refreshNonce, setRefreshNonce] = useState(0)
+  const [custom, setCustom] = useState<{ from: Date; to: Date } | null>(null)
   const q = useDebouncedValue(query, SEARCH_DEBOUNCE_MS).trim()
   const range = useMemo(
-    () => resolveTimeRange(rangeKey),
+    () => custom ?? resolveTimeRange(rangeKey),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rangeKey, refreshNonce],
+    [rangeKey, refreshNonce, custom],
   )
   const { data, isPending, error } = useModelLogSearch(modelName, {
     from: range.from,
@@ -49,13 +51,24 @@ export function ModelLogSearch({ modelName }: { modelName: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-sm font-semibold">{t('modelLogs.title')}</h3>
         <TimeRangeControls
-          rangeKey={rangeKey}
-          onRangeChange={setRangeKey}
+          rangeKey={custom ? 'custom' : rangeKey}
+          onRangeChange={(key) => {
+            setCustom(null)
+            setRangeKey(key)
+          }}
           onRefresh={() => {
             setRefreshNonce((n) => n + 1)
           }}
         />
       </div>
+      <CustomRangePicker
+        key={`${range.from.getTime()}-${range.to.getTime()}`}
+        from={range.from}
+        to={range.to}
+        onApply={(from, to) => {
+          setCustom({ from, to })
+        }}
+      />
       <Input
         type="search"
         value={query}

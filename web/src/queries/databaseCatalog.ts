@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
-import { ApiError, readErrorMessage } from '../lib/apiError'
-import { readSignal } from '../lib/apiRequest'
+import { CATALOG_STALE_MS } from '../lib/queryStale'
+import { apiRequest } from '@/lib/apiRequest'
 
 // Matches internal/dbupgrade's Status.
 export interface DatabaseCatalogStatus {
@@ -14,25 +14,15 @@ export interface DatabaseCatalogStatus {
 
 const KEY = ['database-catalog'] as const
 
-async function call(
-  url: string,
-  init?: RequestInit,
-): Promise<DatabaseCatalogStatus> {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `database catalog failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DatabaseCatalogStatus
-}
-
 export function useDatabaseCatalog() {
   return useQuery({
     queryKey: KEY,
+    staleTime: CATALOG_STALE_MS,
     queryFn: ({ signal }) =>
-      call('/api/v1/database-catalog', { signal: readSignal(signal) }),
+      apiRequest<DatabaseCatalogStatus>('/api/v1/database-catalog', {
+        signal,
+        fallbackMessage: 'database catalog failed',
+      }),
   })
 }
 
@@ -40,7 +30,11 @@ export function useRefreshDatabaseCatalog() {
   const queryClient = useQueryClient()
   return useApiMutation({
     meta: { errorToast: false },
-    fn: () => call('/api/v1/database-catalog/refresh', { method: 'POST' }),
+    fn: () =>
+      apiRequest<DatabaseCatalogStatus>('/api/v1/database-catalog/refresh', {
+        method: 'POST',
+        fallbackMessage: 'database catalog failed',
+      }),
     onSuccess: (data) => void queryClient.setQueryData(KEY, data),
     invalidate: [],
     invalidateOnError: [KEY],
@@ -52,10 +46,10 @@ export function useSetDatabaseCatalogRemote() {
   return useApiMutation({
     meta: { errorToast: false },
     fn: (remote_enabled: boolean) =>
-      call('/api/v1/settings/database-catalog', {
+      apiRequest<DatabaseCatalogStatus>('/api/v1/settings/database-catalog', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ remote_enabled }),
+        body: { remote_enabled },
+        fallbackMessage: 'database catalog failed',
       }),
     invalidate: [],
     onSuccess: (data) => void queryClient.setQueryData(KEY, data),

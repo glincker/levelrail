@@ -83,7 +83,7 @@ func runAppsArchiveSource(prog string, args []string, stdout, stderr io.Writer, 
 				_, _ = fmt.Fprintln(stdout, "no archive source")
 				return
 			}
-			_, _ = fmt.Fprintf(stdout, "%s %s%s %s (build %s)\nlast version: %s\nlast error: %s\n", v.Kind, v.URL, v.Repo, v.Asset, v.BuildType, dashIfEmpty(v.LastVersion), dashIfEmpty(v.LastError))
+			_, _ = fmt.Fprintf(stdout, "%s %s%s %s (build %s)\nlast version: %s\nlast error: %s\n", v.Kind, v.URL, v.Repo, v.Asset, v.BuildType, orDash(v.LastVersion), orDash(v.LastError))
 		case apiclient.ArchiveSourceDeploy:
 			_, _ = fmt.Fprintf(stdout, "deploy %s started for %s\n", v.DeployID, v.Version)
 		default:

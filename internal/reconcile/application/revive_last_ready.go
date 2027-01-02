@@ -70,7 +70,7 @@ func (c *Controller) reviveIfDead(ctx context.Context, targets []string, desired
 			return
 		}
 	}
-	attempts, err := hist.ListDeployAttempts(ctx, c.serviceName)
+	attempts, err := store.AttemptHistory(ctx, hist, c.serviceName)
 	if err != nil {
 		return
 	}

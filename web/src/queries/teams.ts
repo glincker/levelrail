@@ -129,13 +129,28 @@ export function teamInvitesQueryOptions(id: string, enabled: boolean) {
   })
 }
 
-export function teamEventsQueryOptions(id: string, enabled: boolean) {
-  return queryOptions({
-    queryKey: teamKeys.events(id),
+export const TEAM_EVENTS_PAGE = 50
+export const TEAM_EVENTS_MAX = 500
+
+export function teamEventsQueryOptions(
+  id: string,
+  enabled: boolean,
+  limit: number = TEAM_EVENTS_PAGE,
+) {
+  return queryOptions<TeamEventResource[]>({
+    queryKey:
+      limit === TEAM_EVENTS_PAGE
+        ? teamKeys.events(id)
+        : [...teamKeys.events(id), limit],
+    // Keep rows while loading more, never another team's.
+    placeholderData: (
+      previous: TeamEventResource[] | undefined,
+      last?: { queryKey: readonly unknown[] },
+    ) => (last?.queryKey.includes(id) ? previous : undefined),
     queryFn: ({ signal }) =>
       request<TeamEventResource[]>(
         'GET',
-        `${teamPath(id)}/events?limit=50`,
+        `${teamPath(id)}/events?limit=${limit}`,
         undefined,
         signal,
       ),

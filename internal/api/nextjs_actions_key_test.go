@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -148,4 +149,36 @@ func (f fakeEnvTier) ListEnvironmentEnvVars(context.Context, string) (map[string
 
 func (f fakeEnvTier) ListEnvironmentSecretEnvKeys(context.Context, string) ([]string, error) {
 	return nil, nil
+}
+
+type unreadableEnvTier struct{ EnvironmentStore }
+
+func (unreadableEnvTier) ListEnvironmentEnvVars(context.Context, string) (map[string]string, error) {
+	return nil, errors.New("read failed")
+}
+
+type oneApp struct {
+	AppStore
+	svc store.DesiredService
+}
+
+func (a oneApp) GetDesiredService(context.Context, string) (*store.DesiredService, error) {
+	return &a.svc, nil
+}
+
+func TestNextjsActionsKeyUnreadableSharedTier(t *testing.T) {
+	m := &memNextSecrets{vals: map[string]string{"web/" + nextActionsKeyEnv: "k"}}
+	mark := func(refs []store.SecretEnvRef) bool {
+		rt := &Router{secrets: m, logger: slog.Default(), environments: unreadableEnvTier{},
+			apps: oneApp{svc: store.DesiredService{Name: "web", EnvironmentID: "e1", SecretEnv: refs}}}
+		req := &deploy.Request{SourceDir: nextSource(t, "next")}
+		rt.ensureNextActionsKey(context.Background(), req, "web", "Next.js")
+		return req.Service.Env[nextActionsKeyEnv].Secret
+	}
+	if mark(nil) {
+		t.Fatal("unlisted app key marked while shared variables are unreadable")
+	}
+	if !mark([]store.SecretEnvRef{{Name: nextActionsKeyEnv}}) {
+		t.Fatal("listed app key dropped")
+	}
 }

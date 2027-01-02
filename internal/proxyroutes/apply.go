@@ -44,17 +44,35 @@ func Apply(d *Dir, want []File, keep map[string]bool) (ApplyResult, error) {
 	if err != nil {
 		return ApplyResult{}, err
 	}
+	return applyTo(d, have, foreign, want, keep), nil
+}
+
+// applyTo is Apply on an already read directory listing.
+func applyTo(d *Dir, have map[string][]byte, foreign []string, want []File, keep map[string]bool) ApplyResult {
 	res := ApplyResult{Foreign: foreign}
 	wanted := make(map[string]bool, len(want))
 	for _, f := range want {
 		wanted[f.Name] = true
 		out := Outcome{Domain: f.Domain, Name: f.Name}
-		if cur, ok := have[f.Name]; !ok || !bytes.Equal(cur, f.Content) {
+		if differs(have, f) {
 			out.Err = d.Write(f.Name, f.Content)
 			out.Changed = out.Err == nil
 		}
 		res.Files = append(res.Files, out)
 	}
+	for _, name := range unwanted(have, wanted, keep) {
+		res.Removed = append(res.Removed, Removal{Domain: d.DomainOf(name), Name: name, Err: d.Remove(name)})
+	}
+	return res
+}
+
+func differs(have map[string][]byte, f File) bool {
+	cur, ok := have[f.Name]
+	return !ok || !bytes.Equal(cur, f.Content)
+}
+
+// unwanted lists, sorted, the managed files to remove.
+func unwanted(have map[string][]byte, wanted, keep map[string]bool) []string {
 	names := make([]string, 0, len(have))
 	for name := range have {
 		if !wanted[name] && !keep[name] {
@@ -62,8 +80,5 @@ func Apply(d *Dir, want []File, keep map[string]bool) (ApplyResult, error) {
 		}
 	}
 	sort.Strings(names)
-	for _, name := range names {
-		res.Removed = append(res.Removed, Removal{Domain: d.DomainOf(name), Name: name, Err: d.Remove(name)})
-	}
-	return res, nil
+	return names
 }

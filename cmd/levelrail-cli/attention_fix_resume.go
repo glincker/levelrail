@@ -20,7 +20,7 @@ type oneCall struct {
 
 func applyOneCall(stderr io.Writer, it attention.Item, f attentionFixFlags, call oneCall) (any, func(io.Writer), error) {
 	// ref: b9fac82eee77
-	_, _ = fmt.Fprintln(stderr, call.plan)
+	_, _ = fmt.Fprintln(termWriter(stderr), call.plan)
 	if f.dryRun {
 		return actionOutput(actionResult{ID: it.ID, Status: actionDryRun, Detail: "nothing changed"})
 	}

@@ -11,7 +11,6 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
-	"strconv"
 	"syscall"
 	"time"
 
@@ -19,6 +18,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	"github.com/glincker/levelrail/internal/agent/migrationmode"
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/version"
 )
 
@@ -32,10 +32,7 @@ type settings struct {
 }
 
 func envInt(key string, def int) int {
-	if n, err := strconv.Atoi(os.Getenv(key)); err == nil && n > 0 {
-		return n
-	}
-	return def
+	return envnum.IntPos(os.Getenv(key), def)
 }
 
 func envOr(key, def string) string {
@@ -46,10 +43,7 @@ func envOr(key, def string) string {
 }
 
 func envDuration(key string, def time.Duration) time.Duration {
-	if d, err := time.ParseDuration(os.Getenv(key)); err == nil && d > 0 {
-		return d
-	}
-	return def
+	return envnum.DurationPos(os.Getenv(key), def)
 }
 
 func exeName() string {
@@ -61,10 +55,7 @@ func exeName() string {
 }
 
 func loadSettings() settings {
-	maxResp := int64(32 << 20)
-	if n, err := strconv.ParseInt(os.Getenv("APP_MIGRATE_MAX_RESPONSE"), 10, 64); err == nil && n > 0 {
-		maxResp = n
-	}
+	maxResp := envnum.Int64Pos(os.Getenv("APP_MIGRATE_MAX_RESPONSE"), 32<<20)
 	return settings{
 		addr:          os.Getenv("APP_CONTROL_PLANE_ADDR"),
 		token:         os.Getenv("APP_MIGRATION_TOKEN"),

@@ -1089,6 +1089,8 @@ func cloudAccountAuditDetail(a store.CloudAccount) map[string]any {
 
 // auditCloud writes one detail row beside the request row; details name scope and principals, never secrets.
 func (rt *Router) auditCloud(r *http.Request, action string, detail map[string]any) {
+	// The work already happened, so a caller that left must not drop the row.
+	r = r.WithContext(context.WithoutCancel(r.Context()))
 	id, err := store.NewAuditEntryID()
 	if err != nil {
 		return

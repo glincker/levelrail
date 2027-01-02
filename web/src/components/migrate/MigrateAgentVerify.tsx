@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
+import { LoadError } from '@/components/LoadError'
+import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import {
   useVerifyAgent,
@@ -126,6 +128,15 @@ export function MigrateAgentVerify({ sessionId }: { sessionId: string }) {
     )
   }
 
+  if (checklists.isError && !checklists.data) {
+    return (
+      <LoadError
+        error={checklists.error}
+        onRetry={() => void checklists.refetch()}
+      />
+    )
+  }
+  if (checklists.isPending) return <Skeleton className="h-16 w-full" />
   if (apps.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">{t('agent.noVolumes')}</p>

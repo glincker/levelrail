@@ -98,7 +98,7 @@ func runAppsSmokeVerb(prog, verb string, args []string, stdout, stderr io.Writer
 		}
 		res, err := waitDeploySmoke(ctx, client, name, sf.deploy, window)
 		if err != nil {
-			return fail(err)
+			return fail(fmt.Errorf("smoke result could not be read: %w", err))
 		}
 		if code := writeResult(stdout, stderr, of, res, func() { printDeploySmoke(stdout, res) }); code != exitOK {
 			return code
@@ -155,13 +155,21 @@ func runAppsSmokeVerb(prog, verb string, args []string, stdout, stderr io.Writer
 // pending and window is not over.
 func waitDeploySmoke(ctx context.Context, client *Client, app, deploy string, window time.Duration) (apiclient.DeploySmokeResource, error) {
 	deadline := time.Now().Add(window)
+	guard := newPollGuard()
 	for {
 		res, err := client.GetDeploySmoke(ctx, app, deploy)
-		if err != nil || res.State != "pending" || !time.Now().Before(deadline) {
-			return res, err
+		switch {
+		case err != nil:
+			if !time.Now().Before(deadline) || guard.failed(err) != nil {
+				return res, err
+			}
+		case res.State != "pending" || !time.Now().Before(deadline):
+			return res, nil
+		default:
+			guard.ok()
+			// Stay on the same deploy even if a newer one starts.
+			deploy = res.DeployID
 		}
-		// Stay on the same deploy even if a newer one starts.
-		deploy = res.DeployID
 		time.Sleep(min(smokePollInterval, time.Until(deadline)))
 	}
 }

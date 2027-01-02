@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { VariantProps } from 'class-variance-authority'
 import { Badge, type badgeVariants } from '@/components/ui/badge'
 import { secondsUntil } from '../../lib/watchTime'
 import { useDomainWatch, type WatchEntry } from '../../queries/domainsWatch'
+import { useNow } from '../../hooks/useNow'
 
 type Variant = VariantProps<typeof badgeVariants>['variant']
 
@@ -45,17 +45,8 @@ export function WatchChipView({
 // Hidden unless the server watches this hostname and it is not live yet.
 export function DomainWatchChip({ domain }: { domain: string }) {
   const entry = useDomainWatch(domain)
-  const [now, setNow] = useState(() => Date.now())
   const ticking = entry !== undefined && entry.state !== 'live'
-  useEffect(() => {
-    if (!ticking) return
-    const id = setInterval(() => {
-      setNow(Date.now())
-    }, 1000)
-    return () => {
-      clearInterval(id)
-    }
-  }, [ticking])
+  const now = useNow(1000, ticking)
   if (!entry) return null
   return <WatchChipView entry={entry} now={now} />
 }

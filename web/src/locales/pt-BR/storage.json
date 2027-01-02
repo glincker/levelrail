@@ -64,6 +64,14 @@
       "nothingToFree": "Nada a remover"
     }
   },
+  "places": {
+    "title": "Locais de armazenamento",
+    "manage": "Gerenciar",
+    "add": "Adicionar armazenamento",
+    "empty": "Nenhum armazenamento ainda. Adicione um bucket para backups e arquivos de logs.",
+    "overQuota": "Cota excedida",
+    "more": "mais {{count}}"
+  },
   "actions": {
     "terminal": "Executar em um terminal",
     "review": "Revisar limpeza"
@@ -141,7 +149,9 @@
     "starting": "Iniciando...",
     "dumpNow": "Despejar agora",
     "recent": "Execuções de arquivamento recentes",
-    "none": "Ainda não há execuções de arquivamento."
+    "none": "Ainda não há execuções de arquivamento.",
+    "showAll": "Mostrar tudo ({{n}})",
+    "showFewer": "Mostrar menos"
   },
   "archivePolicy": {
     "saved": "Política de arquivamento de logs salva.",

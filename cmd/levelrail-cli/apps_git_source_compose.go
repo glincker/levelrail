@@ -88,9 +88,5 @@ func runAppsGitSourceComposeDeploy(prog string, args []string, stdout, stderr io
 	human := func() {
 		_, _ = fmt.Fprintf(stdout, "compose app %q: deploy %s started\nfollow it with: %s apps deploys list %s\n", name, started.DeployID, prog, name)
 	}
-	if err := renderResult(stdout, of.Format, of.Query, started, human); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, started, human)
 }

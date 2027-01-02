@@ -1,9 +1,8 @@
 // Wire types, fetchers and hooks for job health (internal/api/job_health.go).
 
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 export type JobFinding =
   | 'out_of_memory'
@@ -83,32 +82,16 @@ export interface JobTuneResult {
 const STALE_MS = 60_000
 const jobHealthKey = ['job-health'] as const
 
-async function request<T>(
-  url: string,
-  what: string,
-  init?: RequestInit,
-): Promise<T> {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
-}
-
 /** Job health for one app, or for every visible app when app is empty. */
 export function useJobHealth(app: string) {
   return useQuery({
     queryKey: [...jobHealthKey, app],
     queryFn: async ({ signal }): Promise<JobHealth> => {
-      const body = await request<Partial<JobHealth>>(
+      const body = await apiRequest<Partial<JobHealth>>(
         app
           ? `/api/v1/jobs/health?app=${encodeURIComponent(app)}`
           : '/api/v1/jobs/health',
-        'check job health',
-        { signal: readSignal(signal) },
+        { signal, fallbackMessage: 'check job health failed' },
       )
       return {
         min_runs: body.min_runs ?? 0,
@@ -124,14 +107,9 @@ export function useApplyJobTune() {
   return useApiMutation({
     meta: { errorToast: false },
     fn: (body: { items: JobTuneItem[]; run?: boolean }) =>
-      request<{ applied: number; results: JobTuneResult[] }>(
+      apiRequest<{ applied: number; results: JobTuneResult[] }>(
         '/api/v1/jobs/health/apply',
-        'change job',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        },
+        { method: 'POST', body: body, fallbackMessage: 'change job failed' },
       ),
     invalidate: [jobHealthKey, ['apps']],
   })

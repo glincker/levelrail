@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
@@ -78,6 +79,31 @@ func TestHandleSearchAllLogs_LimitKeepsNewestAndCountsAll(t *testing.T) {
 	}
 	if got.Total != 15 || !got.Truncated || got.AppsSearched != 3 {
 		t.Errorf("total=%d truncated=%v searched=%d, want 15, true, 3", got.Total, got.Truncated, got.AppsSearched)
+	}
+}
+
+func TestHandleSearchAllLogs_NoAppSourceSkipsNoApps(t *testing.T) {
+	rt, db, _ := newTestRouterWithTelemetry(t)
+	cookie := loginTestSession(t, rt, db)
+	rt.runtimeSettings = runtimesettings.New(db, func(k string) (string, bool) {
+		return "1", k == "APP_LOG_SEARCH_ALL_MAX_APPS"
+	})
+	for _, n := range []string{"web", "api"} {
+		if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: n, Image: "img:1", Port: 3000}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/logs/search?source=hub", ""))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	var got allLogsResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.AppsSkipped != 0 || got.Truncated {
+		t.Errorf("skipped=%d truncated=%v, want 0, false", got.AppsSkipped, got.Truncated)
 	}
 }
 

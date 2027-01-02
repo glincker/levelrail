@@ -6,7 +6,8 @@
     "network": "Network",
     "disk": "Disk",
     "inOut": "{{rx}} in / {{tx}} out",
-    "readWritten": "{{read}} read / {{written}} written"
+    "readWritten": "{{read}} read / {{written}} written",
+    "database": "Database"
   },
   "stage": {
     "title": "Quick navigation",
@@ -57,7 +58,9 @@
     "delete": "Delete this session",
     "newChat": "New chat",
     "emptyTitle": "Ask about your platform",
-    "emptyDescription": "Logs, metrics, deploy history, and crashloop diagnosis are read automatically. Anything that changes state (deploy, rollback, restart) always waits for your approval first."
+    "emptyDescription": "Logs, metrics, deploy history, and crashloop diagnosis are read automatically. Anything that changes state (deploy, rollback, restart) always waits for your approval first.",
+    "deleteTitle": "Delete this chat?",
+    "deleteBody": "The whole conversation is removed. This cannot be undone."
   },
   "env": {
     "notFound": "Environment not found in project “{{name}}”.",

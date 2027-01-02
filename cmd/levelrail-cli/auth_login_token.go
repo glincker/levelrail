@@ -32,12 +32,8 @@ func runAuthLoginWithToken(prog, apiURLFlag, profileFlag string, stdin io.Reader
 	}
 	defer offerProfileDefault(prog, profile, serverInfo, stderr)
 	result := map[string]any{"profile": profile, "api_url": apiURL, "identity": info.Name, "kind": info.Kind, "scope": info.Abilities, "saved": true}
-	if err := renderResult(stdout, of.Format, of.Query, result, func() {
+	return renderOrFail(stdout, stderr, of, result, func() {
 		dir, _ := configDir(prog)
 		_, _ = fmt.Fprintf(stdout, "logged in as %q with the token from stdin, saved to %s/%s under profile %q\n", info.Name, dir, credentialsFileName, profile)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

@@ -43,7 +43,7 @@ Usage:
   levelrail-cli export destinations test <id> [flags]            send one probe and report the result
   levelrail-cli export destinations status <id> [flags]          show delivery state: last success, error, queue depth
   levelrail-cli export destinations enable|disable <id> [flags]  pause or resume delivery
-  levelrail-cli export destinations delete <id> [flags]          remove a destination and its stored secrets
+  levelrail-cli export destinations delete <id> [--yes] [flags]  remove a destination and its stored secrets
   levelrail-cli export audit [--from T] [--to T] [--format ndjson|csv] [flags]   download the audit log
 
 Kinds: logs_http, logs_loki, logs_otlp, logs_syslog, logs_newrelic, logs_datadog, logs_axiom,

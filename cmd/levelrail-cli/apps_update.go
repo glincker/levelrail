@@ -11,20 +11,24 @@ import (
 
 func appsUpdateUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s apps update <name> [--icon ICON] [--registry-credential NAME]
+  %[1]s apps update <name> [--icon ICON] [--registry-credential NAME] [--user USER] [--working-dir DIR]
 
 Changes app settings that are not part of a deploy. --icon sets the brand icon
 name shown for the app in lists (for example redis or nextjs); --icon "" clears it.
 --registry-credential sets the saved registry login the app pulls its image with,
 by name (see "%[1]s registry-credentials list"); --registry-credential "" clears it.
+--user (name or uid, optionally :group) and --working-dir (absolute path) override
+the image's own values and redeploy the app; "" returns to the image default.
 %[2]s`, prog, commonFlagsHelp)
 }
 
 func runAppsUpdate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	var icon, credential string
+	var icon, credential, user, workingDir string
 	c, code, ok := parseCLICall(prog, "apps update", appsUpdateUsage(prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&icon, "icon", "", "brand icon name for the app, empty to clear")
 		fs.StringVar(&credential, "registry-credential", "", "name of the saved registry login to pull the image with, empty to clear")
+		fs.StringVar(&user, "user", "", "user the container runs as, empty for the image default")
+		fs.StringVar(&workingDir, "working-dir", "", "working directory in the container, empty for the image default")
 	})
 	if !ok {
 		return code
@@ -41,10 +45,14 @@ func runAppsUpdate(prog string, args []string, stdout, stderr io.Writer, lookupE
 			fields.Icon = &icon
 		case "registry-credential":
 			fields.RegistryCredential = &credential
+		case "user":
+			fields.User = &user
+		case "working-dir":
+			fields.WorkingDir = &workingDir
 		}
 	})
-	if fields.Icon == nil && fields.RegistryCredential == nil {
-		return c.invalid("nothing to update: pass --icon or --registry-credential")
+	if fields == (apiclient.AppFieldsUpdate{}) {
+		return c.invalid("nothing to update: pass --icon, --registry-credential, --user or --working-dir")
 	}
 	name := rest[0]
 	updated, err := c.client.UpdateAppFields(context.Background(), name, fields)
@@ -57,6 +65,12 @@ func runAppsUpdate(prog string, args []string, stdout, stderr io.Writer, lookupE
 		}
 		if fields.RegistryCredential != nil {
 			printAppSetting(stdout, name, "registry credential", credential)
+		}
+		if fields.User != nil {
+			printAppSetting(stdout, name, "user", user)
+		}
+		if fields.WorkingDir != nil {
+			printAppSetting(stdout, name, "working directory", workingDir)
 		}
 	})
 }

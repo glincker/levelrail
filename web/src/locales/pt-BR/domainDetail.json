@@ -179,5 +179,39 @@
     "failed": "Não foi possível verificar o DNS: {{message}}",
     "noRisks": "Esta verificação não encontrou riscos de failover. Isso não prova que o failover funciona.",
     "ttlUnknown": "O TTL do registro é desconhecido."
+  },
+  "issue": {
+    "dns_not_resolving": {
+      "title": "{{host}} ainda não resolve",
+      "hint": "Os visitantes não conseguem acessar até que um registro DNS aponte para este servidor."
+    },
+    "unreachable": {
+      "title": "{{host}} não está respondendo",
+      "hint": "O nome resolve, mas nada respondeu por HTTPS."
+    },
+    "dns_drift": {
+      "title": "Os registros DNS mudaram",
+      "hint": "O que está publicado difere do que o Levelrail espera."
+    },
+    "dns_not_proxied": {
+      "title": "O tráfego não passa pelo proxy",
+      "hint": "As requisições chegam direto ao seu servidor."
+    },
+    "tunnel_unhealthy": {
+      "title": "O túnel não está saudável",
+      "hint": "O tráfego pelo túnel pode falhar."
+    },
+    "no_always_https": {
+      "title": "HTTP não redireciona para HTTPS",
+      "hint": "Os visitantes ainda podem carregar o site sem criptografia."
+    },
+    "cert_expired": {
+      "title": "O certificado expirou",
+      "hint": "Os navegadores vão alertar até que ele seja renovado."
+    },
+    "cert_expiring": {
+      "title": "O certificado expira em breve",
+      "hint": "Renove antes que os navegadores comecem a alertar."
+    }
   }
 }

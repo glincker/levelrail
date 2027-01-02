@@ -117,7 +117,7 @@ export function UpgradeLiveProgress({
       {calm ? (
         <p
           role="status"
-          className="flex items-center gap-2 rounded-lg border border-tone-info-border bg-tone-info-soft px-3 py-2 text-sm"
+          className="flex items-center gap-2 rounded-xl border border-tone-info-border bg-tone-info-soft px-3 py-2 text-sm"
         >
           <span
             aria-hidden
@@ -135,7 +135,7 @@ export function UpgradeLiveProgress({
       {slow ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-2 rounded-lg border border-tone-warning-border bg-tone-warning-soft px-3 py-2 text-sm"
+          className="flex flex-wrap items-center gap-2 rounded-xl border border-tone-warning-border bg-tone-warning-soft px-3 py-2 text-sm"
         >
           <TriangleAlertGlassIcon
             size="1.4em"
@@ -168,7 +168,7 @@ export function UpgradeLiveProgress({
       {stalled ? (
         <div
           role="alert"
-          className="space-y-3 rounded-lg border border-tone-warning-border bg-tone-warning-soft p-3 text-sm"
+          className="space-y-3 rounded-xl border border-tone-warning-border bg-tone-warning-soft p-3 text-sm"
         >
           <p className="flex items-center gap-2 font-medium text-tone-warning">
             <TriangleAlertGlassIcon size="1.4em" aria-hidden="true" />

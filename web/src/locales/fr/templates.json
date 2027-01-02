@@ -628,5 +628,11 @@
     "needValue_one": "{{count}} variable d’environnement nécessitera une valeur",
     "needValue_many": "{{count}} variables d’environnement nécessiteront une valeur",
     "needValue_other": "{{count}} variables d’environnement nécessiteront une valeur"
+  },
+  "firstAnswer": {
+    "waiting": "En attente de la première réponse",
+    "answered": "Répond sur {{path}} après {{seconds}} s",
+    "gaveUp": "Pas encore de réponse : {{reason}}",
+    "noReason": "l’application n’a pas répondu à temps"
   }
 }

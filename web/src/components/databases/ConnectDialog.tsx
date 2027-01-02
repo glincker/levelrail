@@ -49,6 +49,7 @@ import { ConnectCodeBlock } from './ConnectCodeBlock'
 import { CONNECT_MODE_ICONS, ConnectIcon } from './connectIcons'
 import { StackPicker } from './StackPicker'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { downloadContent as saveContent } from '../../lib/download'
 
 const HIDE_AFTER_MS = 30_000
 const DOWNLOADS: ConnectDownload[] = ['env', 'properties', 'yaml']
@@ -57,15 +58,6 @@ const MODES: ConnectMode[] = ['host', 'internal', 'remote']
 const MAX_PORT = 65535
 // Engines `databases pull` can load into a local container.
 const PULL_ENGINES = new Set(['postgres', 'mysql', 'mariadb'])
-
-function saveFile(filename: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.click()
-  URL.revokeObjectURL(url)
-}
 
 const FILENAMES: Partial<Record<ConnectFramework, string>> = {
   springYaml: 'application.yml',
@@ -180,7 +172,7 @@ export function ConnectDialog({
   const download = (kind: ConnectDownload) => {
     if (!input) return
     const text = downloadContent(kind, input)
-    if (text) saveFile(CONNECT_DOWNLOAD_FILES[kind], text)
+    if (text) saveContent(CONNECT_DOWNLOAD_FILES[kind], text)
   }
 
   const handleOpenChange = (next: boolean) => {

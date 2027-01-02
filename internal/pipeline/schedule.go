@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"slices"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -228,6 +229,8 @@ func (e *Engine) artifactsVolume(runID string) string {
 // attempt or process for this job. Best effort: it runs on paths where the
 // job's outcome is already decided.
 func (e *Engine) removeJobContainers(ctx context.Context, run store.PipelineRun, j store.PipelineJob) {
+	ctx, cancel := docker.DetachedContext(ctx)
+	defer cancel()
 	rt, err := e.cfg.Runtime(j.NodeID)
 	if err != nil {
 		return

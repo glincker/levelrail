@@ -50,6 +50,8 @@ type ServiceGPU struct {
 
 // ServiceProbe is one readiness or liveness check.
 type ServiceProbe struct {
+	// Port is the container port the check dials instead of the service port; 0 keeps the service port.
+	Port   int    `json:"port,omitempty"`
 	Path   string `json:"path"`
 	Scheme string `json:"scheme,omitempty"`
 	Host   string `json:"host,omitempty"`

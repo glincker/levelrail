@@ -6,7 +6,7 @@ import { AnimatedNumber } from '../kit/AnimatedNumber'
 import { formatRelative } from '../kit/formatRelative'
 import { StatusPill } from '../kit/StatusPill'
 import { TONE } from '../kit/tone'
-import { formatSize } from '../../lib/format'
+import { formatCount, formatSize } from '../../lib/format'
 import {
   CATEGORY_STYLE,
   groupTargets,
@@ -77,7 +77,7 @@ export function CleanupHero({
                 {reclaimable.rows > 0
                   ? t('target.usage', {
                       count: reclaimable.rows,
-                      rows: reclaimable.rows.toLocaleString(),
+                      rows: formatCount(reclaimable.rows),
                       size: formatSize(reclaimable.bytes),
                     })
                   : t('hero.reclaimableNone')}

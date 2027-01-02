@@ -24,6 +24,8 @@ type FormsStore interface {
 	ListFormSubmissions(ctx context.Context, formID string, q store.FormSubmissionQuery) ([]store.FormSubmission, error)
 	SetFormSubmissionSpam(ctx context.Context, formID string, id int64, spam bool, reason string) error
 	DeleteFormSubmission(ctx context.Context, formID string, id int64) error
+	ListFormSubmissionApps(ctx context.Context) ([]string, error)
+	ListRecentFormSubmissions(ctx context.Context, apps []string, limit int) ([]store.RecentFormSubmission, error)
 }
 
 func formsStoreOf(s Store) FormsStore {

@@ -27,11 +27,7 @@ func runRegistryCredentialsRepositories(prog string, args []string, stdout, stde
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list registry credential %q repositories: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, repos, func() { printRegistryRepositories(stdout, repos) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, repos, func() { printRegistryRepositories(stdout, repos) })
 }
 
 func registryCredentialsRepositoriesUsage(prog string) string {

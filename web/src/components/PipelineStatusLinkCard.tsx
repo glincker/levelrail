@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { LinkGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { TerminalCopyButton } from '@/components/ui/terminal-block'
 import { toast } from '@/components/ui/toast'
@@ -45,6 +47,7 @@ export function PipelineStatusLinkCard({
   const { t } = useTranslation('pipelines')
   const { create, revoke } = useStatusLink(app, runId)
   const { base } = useServerBase()
+  const [confirmRevoke, setConfirmRevoke] = useState(false)
   const link = create.data
   // Without a configured public URL the server returns a relative link.
   const href = link ? serverUrl(base, link.url || link.path) : ''
@@ -88,14 +91,30 @@ export function PipelineStatusLinkCard({
           size="sm"
           variant="destructive"
           disabled={revoke.isPending}
-          onClick={() =>
-            revoke.mutate(undefined, { onSuccess: () => create.reset() })
-          }
+          onClick={() => setConfirmRevoke(true)}
         >
           <TrashGlassIcon size="1.4em" aria-hidden="true" />
           {t('statusLink.revoke')}
         </Button>
       </div>
+      <ConfirmDialog
+        open={confirmRevoke}
+        onOpenChange={setConfirmRevoke}
+        title={t('statusLink.revokeTitle')}
+        description={t('statusLink.revokeBody')}
+        confirmLabel={t('statusLink.revoke')}
+        tone="destructive"
+        pending={revoke.isPending}
+        error={revoke.error?.message ?? null}
+        onConfirm={() => {
+          revoke.mutate(undefined, {
+            onSuccess: () => {
+              setConfirmRevoke(false)
+              create.reset()
+            },
+          })
+        }}
+      />
       {link ? (
         <div className="flex flex-wrap items-center gap-2">
           <Input

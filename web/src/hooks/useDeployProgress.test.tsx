@@ -124,6 +124,31 @@ describe('useDeployProgress', () => {
     expect(fetchMock.mock.calls.length).toBe(callsAfterConverged)
   })
 
+  it('does not poll while the tab is hidden', async () => {
+    const fetchMock = vi.fn((input: RequestInfo | URL) =>
+      Promise.resolve(
+        fakeJsonResponse(
+          requestUrlOf(input).includes('deploy-attempts')
+            ? [makeAttempt()]
+            : [makeCondition()],
+        ),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const visibility = vi
+      .spyOn(document, 'visibilityState', 'get')
+      .mockReturnValue('hidden')
+    vi.useFakeTimers()
+
+    renderProbe()
+
+    await vi.waitFor(() => screen.getByText('attempts:1'))
+    const callsAfterLoad = fetchMock.mock.calls.length
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(fetchMock.mock.calls.length).toBe(callsAfterLoad)
+    visibility.mockRestore()
+  })
+
   it('never polls when the latest attempt already converged on first load', async () => {
     const fetchMock = vi.fn((input: RequestInfo | URL) => {
       const url = requestUrlOf(input)

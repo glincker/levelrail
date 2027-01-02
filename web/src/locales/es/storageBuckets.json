@@ -125,6 +125,8 @@
     "lastSwept": "Última ejecución {{when}}"
   },
   "expiry": {
+    "lastRan": "Última ejecución {{when}}",
+    "lastError": "La última ejecución falló: {{error}}",
     "title": "Reglas de caducidad",
     "hint": "Las reglas se ejecutan en la siguiente pasada programada. Previsualiza antes de guardar.",
     "prefix": "Prefijo de carpeta",

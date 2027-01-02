@@ -145,7 +145,7 @@ func (w *Watcher) liveRelease(ctx context.Context, service, attemptID string) (*
 	if err != nil || sleep.Sleeping {
 		return nil, nil, err
 	}
-	attempts, err := w.Store.ListDeployAttempts(ctx, service)
+	attempts, err := store.AttemptHistory(ctx, w.Store, service)
 	if err != nil {
 		return nil, nil, err
 	}

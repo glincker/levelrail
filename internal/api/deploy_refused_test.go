@@ -32,3 +32,9 @@ func TestRecordRefusedAttemptStoresReasonAndCode(t *testing.T) {
 		t.Fatalf("outcome = %q, want refused", o)
 	}
 }
+
+func TestNodeCapacityRefusalReasonIsPlain(t *testing.T) {
+	if got := deploymentReasonText(errCodeNodeCapacity); got == errCodeNodeCapacity || got == "" {
+		t.Errorf("reason text = %q, want a plain message", got)
+	}
+}

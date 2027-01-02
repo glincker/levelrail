@@ -14,6 +14,7 @@ import { hostBrand } from '../../../lib/repoImport'
 import type { PreviewLanguage, RepoPreview } from '../../../queries/repoPreview'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { formatNumber } from '@/lib/formatDate'
+import { formatRelative } from '@/components/kit/formatRelative'
 
 const SEGMENT_FILL = [
   'fill-sky-500',
@@ -31,19 +32,6 @@ const SEGMENT_BG = [
   'bg-rose-500',
   'bg-slate-400',
 ]
-
-function relativeTime(iso: string, locale: string): string {
-  const then = new Date(iso).getTime()
-  if (Number.isNaN(then)) return ''
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
-  const mins = Math.round((then - Date.now()) / 60_000)
-  if (Math.abs(mins) < 60) return rtf.format(mins, 'minute')
-  const hours = Math.round(mins / 60)
-  if (Math.abs(hours) < 48) return rtf.format(hours, 'hour')
-  const days = Math.round(hours / 24)
-  if (Math.abs(days) < 60) return rtf.format(days, 'day')
-  return rtf.format(Math.round(days / 30), 'month')
-}
 
 function LanguageBar({ languages }: { languages: PreviewLanguage[] }) {
   const { t } = useTranslation('newApp')
@@ -121,7 +109,7 @@ export function RepoPreviewCard({
   branch: string
   children?: ReactNode
 }) {
-  const { t, i18n } = useTranslation('newApp')
+  const { t } = useTranslation('newApp')
   const commit = preview.last_commit
   return (
     <article className="min-w-0 space-y-4 rounded-lg border border-border bg-card p-4">
@@ -186,7 +174,7 @@ export function RepoPreviewCard({
           <span>
             {t('import.card.commitBy', {
               author: commit.author,
-              when: relativeTime(commit.at, i18n.language),
+              when: formatRelative(commit.at),
             })}
           </span>
         </p>

@@ -95,18 +95,27 @@ func runAppsBulk(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("bulk %s: %w", req.Action, err))
 		}
 		var targets []string
+		var refused []apiclient.BulkAppResult
 		for _, r := range plan.Results {
 			switch r.Status {
 			case "would_apply":
 				targets = append(targets, r.Name)
 			case "skipped":
 				skipped = append(skipped, r)
+			default:
+				refused = append(refused, r)
 			}
 		}
 		if len(targets) == 0 {
 			_, _ = fmt.Fprintln(stderr, "no apps to act on (all skipped, denied or missing)")
 			for _, r := range skipped {
 				_, _ = fmt.Fprintf(stderr, "%s skipped: %s\n", r.Name, r.Message)
+			}
+			for _, r := range refused {
+				_, _ = fmt.Fprintf(stderr, "%s %s: %s\n", r.Name, r.Status, r.Message)
+			}
+			if len(refused) > 0 {
+				return exitCheckFailed
 			}
 			return exitOK
 		}

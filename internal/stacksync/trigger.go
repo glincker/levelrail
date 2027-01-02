@@ -53,7 +53,7 @@ func (s *Syncer) drain(ctx context.Context, rec store.StackSyncRecord, apply boo
 	for {
 		run := rec
 		run.Config.Apply = run.Config.Apply && apply
-		s.SyncOne(ctx, run)
+		s.syncRecovered(ctx, run)
 		s.mu.Lock()
 		slot := s.slots[rec.StackID]
 		if slot == nil || slot.pending == nil {

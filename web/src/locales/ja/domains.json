@@ -707,6 +707,7 @@
     "containerPlaceholder": "実行中のコンテナを選択",
     "containerPort": "コンテナのポート",
     "noContainers": "実行中のコンテナが見つかりません。",
+    "candidatesFailed": "コンテナ、アプリ、ポートを読み込めませんでした。",
     "preview": "プレビュー",
     "previewEmpty": "宛先を選ぶと、トラフィックの行き先が表示されます。",
     "advanced": "詳細オプション",
@@ -1282,6 +1283,8 @@
     "burstHelp": "上の持続レートを超えて 1 秒間に許可されるリクエスト数です。厳密な上限にするには 0 のままにしてください。",
     "save": "保存",
     "saving": "保存中...",
+    "turnOffTitle": "{{domain}} の保護をオフにしますか？",
+    "turnOffBody": "この稼働中のドメインには WAF とレート制限が適用されなくなります。",
     "turnOff": "オフにする",
     "removing": "削除中..."
   },
@@ -1899,6 +1902,8 @@
     "saving": "保存中...",
     "save": "保存",
     "removing": "削除中...",
+    "removeTitle": "{{domain}} のリダイレクトを削除しますか？",
+    "removeBody": "訪問者は再びコンテナに到達し、転送先 URL {{url}} は保存されません。",
     "remove": "リダイレクトを削除"
   },
   "basicAuthUi": {

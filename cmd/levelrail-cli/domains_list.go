@@ -9,6 +9,8 @@ import (
 func runDomainsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains list", "print domains as a JSON array to stdout and nothing else", stderr)
 	lo := registerListOpts(fs)
+	q := fs.String("q", "", "only domains containing this text")
+	service := fs.String("service", "", "only domains whose service contains this text")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, domainsListUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -22,6 +24,9 @@ func runDomainsList(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list domains: %w", err))
 	}
+	domains = filterItems(domains, *q != "" || *service != "", func(d domainResource) bool {
+		return matchesText(*q, d.Domain) && matchesText(*service, d.ServiceName)
+	})
 	domains = applyListOpts(domains, lo)
 
 	return writeResult(stdout, stderr, of, domains, func() { printDomainsTable(stdout, domains) })
@@ -67,6 +72,8 @@ func domainsListUsage(prog string) string {
 Lists every service_domains row across every app in one call.
 
 Flags:
+  --q string               only domains containing this text (case-insensitive)
+  --service string         only domains whose service contains this text
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

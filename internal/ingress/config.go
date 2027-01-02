@@ -294,6 +294,8 @@ type Upstream struct {
 	// Dial is a host:port address, e.g. "127.0.0.1:8080". Caddy's own
 	// docs note this must resolve to exactly one socket, no port ranges.
 	Dial string `json:"dial"`
+	// MaxRequests, when positive, caps requests in flight on this upstream.
+	MaxRequests int `json:"max_requests,omitempty"`
 }
 
 // NewReverseProxyHandler builds the one handler shape this spike needs:

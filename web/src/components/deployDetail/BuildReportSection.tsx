@@ -6,6 +6,7 @@ import {
   type BuildReportRoute,
   type RouteKind,
 } from '../../queries/nextReport'
+import { formatCount } from '@/lib/format'
 
 const KIND_VARIANT: Record<
   RouteKind,
@@ -36,7 +37,7 @@ function barClass(value: number, max: number): string {
 }
 
 function kb(n: number): string {
-  return `${n.toLocaleString(undefined, { maximumFractionDigits: 1 })} kB`
+  return `${formatCount(n, { maximumFractionDigits: 1 })} kB`
 }
 
 export function BuildReportSection({

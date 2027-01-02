@@ -1,0 +1,24 @@
+{
+  "title": "自上次正常运行以来的变更",
+  "basis": {
+    "health_record": "自上次健康时间 {{at}} 以来的变更。",
+    "last_successful_deploy": "未记录健康状态，因此从最近一次成功部署 {{at}} 开始。",
+    "not_recorded": "没有记录健康时间或成功部署，因此显示所有已记录的变更。"
+  },
+  "empty": "没有记录到变更。",
+  "times_other": "{{count}} 次",
+  "note": {
+    "not_recorded": "{{source}}：未记录。",
+    "trimmed": "{{source}}：历史记录没有这么久远。",
+    "not_permitted": "{{source}}：因权限限制，部分或全部已隐藏。"
+  },
+  "source": {
+    "deploys": "部署",
+    "app_events": "应用事件",
+    "env_changes": "环境变量变更",
+    "restarts": "重启",
+    "database_changes": "数据库变更",
+    "domain_audit": "域名变更",
+    "entries": "条目"
+  }
+}

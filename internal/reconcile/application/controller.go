@@ -27,6 +27,7 @@ import (
 	"github.com/glincker/levelrail/internal/deploytrace"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/dockerguard"
+	"github.com/glincker/levelrail/internal/instantundo"
 	"github.com/glincker/levelrail/internal/integrations"
 	"github.com/glincker/levelrail/internal/meshpath"
 	"github.com/glincker/levelrail/internal/reconcile"
@@ -380,6 +381,8 @@ type Controller struct {
 	gateRecorder         GateRecorder
 	gateTick             time.Duration
 	drain                *DrainTracker
+	undo                 instantundo.Config
+	undoSwitch           func(context.Context) bool
 	sidecarsOn           bool // the service declares sidecars, so removing an app container also removes its companions
 	pinner               RollbackPinner
 	exitRecorder         ExitRecorder                        // nil is valid: exits are only reported, not captured
@@ -819,6 +822,7 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		return notReady("StoreError", err), fmt.Errorf("application/%s: get desired service: %w", c.serviceName, err)
 	}
 
+	c.readUndoSwitch(ctx)
 	c.preDeployPending = !desired.Suspended && desired.Hooks != nil && desired.Hooks.PreDeploy != "" && c.replicaIndexes.holdsPrimary()
 
 	if err := c.dropRevokedDevices(ctx, desired); err != nil {
@@ -889,6 +893,9 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 			return heldResult(), nil
 		}
 		c.restartBackoff.noteIdled(idled)
+		if idled, err = c.dropParked(ctx, idled); err != nil {
+			return notReady("SuspendFailed", err), fmt.Errorf("application/%s: suspend: remove parked release: %w", c.serviceName, err)
+		}
 		var napping []string
 		var dropped string
 		if desired.Suspended {
@@ -1220,6 +1227,9 @@ func (c *Controller) reconcileRecreate(ctx context.Context, targets []string, de
 	if err != nil {
 		return notReady("InspectFailed", err), fmt.Errorf("application/%s: list stale containers: %w", c.serviceName, err)
 	}
+	if stale, err = c.dropParked(ctx, stale); err != nil {
+		return notReady("CleanupFailed", err), fmt.Errorf("application/%s: remove parked containers: %w", c.serviceName, err)
+	}
 
 	if completed && len(stale) == 0 {
 		return ready(ReasonCompleted), nil
@@ -1391,6 +1401,7 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 	// Only a container missing before any drift repair counts as self-healed here.
 	unproven := index == 0 && c.unprovenRemoved
 	wasMissing := state == nil && !unproven
+	state, swapping := c.swapParked(ctx, target, state, desired)
 
 	// Without the released settings nothing can be rebuilt, so drift stays until the copy is readable or replaced.
 	if c.releasedErr == nil {
@@ -1491,7 +1502,8 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 		justDeployed = true
 		created = true
 	case !state.Running:
-		stoppedBefore := c.wasServing(ctx, state.ImageID, desired)
+		// Starting a parked release is a rollback, not a repair.
+		stoppedBefore := !swapping && c.wasServing(ctx, state.ImageID, desired)
 		if stoppedBefore {
 			if out, err := c.holdRepair(ctx, target, desired, healContainerStopped, "restart the stopped container"); err != nil {
 				return out, err
@@ -2076,7 +2088,9 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 	if spec.Files, err = c.resolveFiles(ctx, desired, env); err != nil {
 		return fmt.Errorf("resolve files: %w", err)
 	}
-	c.holdResolved(name, c.resolvedFingerprint(env, spec.Files))
+	resolved := c.resolvedFingerprint(env, spec.Files)
+	c.holdResolved(name, resolved)
+	c.recordCreated(name, resolved)
 	if c.instanceID != "" {
 		spec.Labels = mergeLabel(spec.Labels, appspec.InstanceLabelKey, c.instanceID)
 	}
@@ -3369,7 +3383,8 @@ func (c *Controller) waitReady(ctx context.Context, state *docker.ContainerState
 	// locally, the gRPC agent transport for a remote node; most test
 	// fakes don't, and gracefully just don't get the fast-fail below).
 	crashErr := make(chan error, 2)
-	if desired.Port > 0 && !cfg.IsExec() {
+	// An app with a health port may listen on it alone for a while, which is no mismatch.
+	if desired.Port > 0 && !cfg.IsExec() && len(healthPorts(desired)) == 0 {
 		go watchPortMismatch(probeCtx, c.runtime, state.ID, desired.Port, cfg.Interval, crashErr)
 	}
 	inspector, ok := c.runtime.(docker.ExitStateInspector)
@@ -3387,7 +3402,7 @@ func (c *Controller) waitReady(ctx context.Context, state *docker.ContainerState
 func (c *Controller) withPortHint(ctx context.Context, err error, state *docker.ContainerState, desired *store.DesiredService, cfg probe.Config) error {
 	var crash *readinessCrashError
 	var mismatch *portMismatchError
-	if err == nil || desired.Port <= 0 || cfg.IsExec() || errors.Is(err, errSuperseded) || errors.As(err, &crash) || errors.As(err, &mismatch) {
+	if err == nil || desired.Port <= 0 || cfg.IsExec() || len(healthPorts(desired)) > 0 || errors.Is(err, errSuperseded) || errors.As(err, &crash) || errors.As(err, &mismatch) {
 		return err
 	}
 	// The hint execs into the container after the budget ran out, so it gets the
@@ -3909,6 +3924,8 @@ func toContainerSpec(name string, desired *store.DesiredService) (docker.Contain
 			spec.Ports = append(spec.Ports, docker.PortBinding{ContainerPort: p.ContainerPort, HostPort: p.HostPort, HostIP: hostIP, Protocol: p.EffectiveProtocol()})
 		}
 	}
+	// After the main port, which applyMeshBind expects first.
+	spec.Ports = append(spec.Ports, healthPortBindings(desired)...)
 	if desired.Resources != nil {
 		spec.Resources = &docker.Resources{
 			MemoryBytes:     desired.Resources.MemoryBytes,

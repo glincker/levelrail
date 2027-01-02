@@ -41,8 +41,7 @@ func newCLIConsoleState() *cliConsoleState {
 }
 
 type cliConsoleCaller struct {
-	userID       string
-	sessionToken string
+	userID string
 }
 
 type cliConsoleCommandsResponse struct {
@@ -82,7 +81,7 @@ func (rt *Router) cliConsoleGate(w http.ResponseWriter, r *http.Request, require
 		writeCodedError(w, http.StatusForbidden, errCodeStepUpRequired, "confirm your password to open the CLI console")
 		return cliConsoleCaller{}, false
 	}
-	return cliConsoleCaller{userID: userID, sessionToken: c.Value}, true
+	return cliConsoleCaller{userID: userID}, true
 }
 
 // handleCLIConsoleCommands serves GET /api/v1/system/cli-console/commands.

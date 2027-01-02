@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { providerDisplayName } from '../../lib/nodeProviders/displayName'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -147,6 +148,7 @@ function Body({
   const { t: tx } = useTranslation('extensions')
   const { server } = presentation.terms
   const reason = t('readOnly')
+  const reasonId = useId()
   const gate = useCreateGate(hub.provider.id, hub.credential.stored)
   const canAdd = hub.actions.canAddServer && !gate.blocked
   const addLabel = t('add', { server })
@@ -172,8 +174,13 @@ function Body({
       triggerLabel={addLabel}
     />
   ) : (
-    <span title={reason}>
-      <Button disabled>{addLabel}</Button>
+    <span className="flex flex-wrap items-center gap-2">
+      <Button disabled aria-describedby={reasonId}>
+        {addLabel}
+      </Button>
+      <span id={reasonId} className="text-xs text-muted-foreground">
+        {reason}
+      </span>
     </span>
   )
   const sections = {
@@ -236,10 +243,16 @@ function ConnectCta({
   can: boolean
 }) {
   const { t } = useTranslation('hubs', { keyPrefix: 'providerHub' })
+  const reasonId = useId()
   if (!can)
     return (
-      <span title={reason}>
-        <Button disabled>{t('connect')}</Button>
+      <span className="flex flex-wrap items-center gap-2">
+        <Button disabled aria-describedby={reasonId}>
+          {t('connect')}
+        </Button>
+        <span id={reasonId} className="text-xs text-muted-foreground">
+          {reason}
+        </span>
       </span>
     )
   return (

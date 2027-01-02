@@ -45,4 +45,17 @@ describe('ApprovalComposeChange', () => {
     expect(await screen.findByText('Profiles: jobs')).toBeInTheDocument()
     expect(screen.queryByText(/change from/)).not.toBeInTheDocument()
   })
+
+  it('shows the port choices even without compose profiles', async () => {
+    renderWithQueryI18n(
+      <ApprovalComposeChange
+        approval={{ ...approval, port_choices: ['db 5432/tcp keep public'] }}
+      />,
+    )
+    expect(
+      await screen.findByText('db 5432/tcp keep public'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Port choices to apply:')).toBeInTheDocument()
+    expect(screen.queryByText(/Profiles/)).not.toBeInTheDocument()
+  })
 })

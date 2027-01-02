@@ -2,12 +2,14 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
 	"slices"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/autoscale"
 	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -267,6 +269,9 @@ func (rt *Router) admitComposeResize(w http.ResponseWriter, r *http.Request, app
 	if c := rt.autoscaleController(); c != nil {
 		if _, err := c.Store.GetAutoscalePolicy(r.Context(), existing.Name); err == nil {
 			writeError(w, http.StatusConflict, fmt.Sprintf("%s is autoscaled: change its min and max instead", existing.Name))
+			return false
+		} else if !errors.Is(err, autoscale.ErrNotFound) {
+			rt.internalError(w, "api: compose resize: read autoscale policy", err, slog.String("name", existing.Name))
 			return false
 		}
 	}

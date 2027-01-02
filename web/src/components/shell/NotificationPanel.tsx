@@ -29,6 +29,8 @@ const SEVERITY_DOT: Record<ShellNotification['severity'], string> = {
 // Popover body only, split out so the shell does not carry it before the bell opens.
 export function NotificationPanel({
   list,
+  incomplete = false,
+  onRetry,
   groups,
   unread,
   readIds: ids,
@@ -39,6 +41,8 @@ export function NotificationPanel({
   isSnoozed,
 }: {
   list: ShellNotification[]
+  incomplete?: boolean
+  onRetry?: () => void
   groups: ReturnType<typeof groupNotifications>
   unread: number
   readIds: ReturnType<typeof useReadIds>['ids']
@@ -54,6 +58,7 @@ export function NotificationPanel({
   const { t } = useTranslation('attention', { useSuspense: false })
   const { t: tShell } = useTranslation('common', { useSuspense: false })
   const { t: tInbox } = useTranslation('inbox', { useSuspense: false })
+  const { t: tDashboard } = useTranslation('dashboard', { useSuspense: false })
   return (
     <>
       <PopoverHeader className="flex-row items-center justify-between">
@@ -80,16 +85,30 @@ export function NotificationPanel({
           {t('setup.snoozedCount', { count: snoozedCount })}
         </Button>
       ) : null}
-      {groups.length === 0 ? (
-        <div className="flex flex-col items-center gap-1.5 px-2 py-6 text-center">
-          <CircleCheckGlassIcon
-            aria-hidden="true"
-            className="size-8 text-muted-foreground"
-          />
-          <p className="text-sm text-muted-foreground">
-            {tShell('shell.notifications.caughtUp')}
+      {incomplete ? (
+        <div className="flex flex-wrap items-center gap-2 px-2">
+          <p role="alert" className="text-sm text-tone-warning">
+            {tDashboard('strip.unchecked')}
           </p>
+          {onRetry ? (
+            <Button type="button" size="sm" variant="outline" onClick={onRetry}>
+              {tShell('routeError.unreachable.retry')}
+            </Button>
+          ) : null}
         </div>
+      ) : null}
+      {groups.length === 0 ? (
+        incomplete ? null : (
+          <div className="flex flex-col items-center gap-1.5 px-2 py-6 text-center">
+            <CircleCheckGlassIcon
+              aria-hidden="true"
+              className="size-8 text-muted-foreground"
+            />
+            <p className="text-sm text-muted-foreground">
+              {tShell('shell.notifications.caughtUp')}
+            </p>
+          </div>
+        )
       ) : (
         <div className="flex max-h-96 flex-col gap-2 overflow-y-auto">
           {groups.map((g) => (
@@ -108,7 +127,9 @@ export function NotificationPanel({
                       className="flex min-w-0 flex-1 items-start gap-2.5 rounded-lg px-2 py-2 hover:bg-muted"
                     >
                       <span
-                        aria-hidden="true"
+                        role="img"
+                        aria-label={tInbox(`severity.${n.severity}`)}
+                        title={tInbox(`severity.${n.severity}`)}
                         className={cn(
                           'mt-1.5 size-2 shrink-0 rounded-full',
                           set.has(n.id)

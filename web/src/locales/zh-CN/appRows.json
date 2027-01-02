@@ -178,6 +178,7 @@
     "choose": "选择 {{name}} 的图标",
     "label": "应用图标"
   },
+  "deployWarning": "部署警告",
   "imageUnverified": "镜像未验证",
   "statusChips": {
     "filter": "按状态筛选",

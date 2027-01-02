@@ -148,12 +148,12 @@ func (db *DB) PruneAttentionState(ctx context.Context, cutoff time.Time) error {
 
 // attentionTables back attention sources that have nothing to say while their table is empty.
 var attentionTables = []string{
-	"app_auto_promote", "app_volume_moves", "asset_records", "bucket_webhooks", "clone_restores", "compose_service_backups", "compose_stack_moves", "compose_update_policies", "database_major_upgrades",
+	"app_auto_promote", "app_volume_moves", "asset_records", "bucket_lifecycle_rules", "bucket_webhooks", "clone_restores", "compose_service_backups", "compose_stack_moves", "compose_update_policies", "database_major_upgrades",
 	"database_sql_schedules", "desired_databases", "env_changes", "external_apps", "external_database_backups", "iac_export_targets", "invites", "team_invites",
 	"log_archive_policies", "login_approvals", "login_code_challenges", "mail_backup_schedules", "monitors", "network_devices",
-	"node_baselines", "node_moves", "pitr_restore_history", "policy_exceptions", "project_drills", "project_drill_schedules", "registry_credentials", "resource_quotas", "restore_history", "scheduled_deploys", "scheduled_tasks",
-	"service_git_sources", "service_volume_backups", "silences", "sleep_schedules", "ssh_node_provisions", "stacks",
-	"token_hygiene_notices", "volume_clone_restores",
+	"node_baselines", "node_moves", "pipeline_sync", "pitr_restore_history", "policy_exceptions", "project_drills", "project_drill_schedules", "registry_credentials", "resource_quotas", "restore_history", "sandboxes", "scheduled_deploys", "scheduled_tasks",
+	"service_git_sources", "service_volume_backups", "silences", "sleep_schedules", "squeeze_limits", "ssh_node_provisions", "stacks",
+	"token_hygiene_notices", "volume_clone_restores", "webhook_inbox_deliveries",
 }
 
 // AttentionTablesWithRows reports, in one statement, which attention tables hold any row.

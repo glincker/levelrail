@@ -1,4 +1,4 @@
-import { ApiError, readErrorMessage } from '../../lib/apiError'
+import { apiRequest } from '../../lib/apiRequest'
 import { imageKeys } from '../../queries/imageInventory'
 import { useApiMutation } from '../../queries/useApiMutation'
 
@@ -18,18 +18,11 @@ export function useImagePrepull() {
     meta: { errorToast: false },
     invalidate: [imageKeys.all],
     fn: async (body) => {
-      const res = await fetch('/api/v1/images/prepull', {
+      return apiRequest<ImagePrepullResult>('/api/v1/images/prepull', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body,
+        fallbackMessage: 'pre-pull failed',
       })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `pre-pull failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as ImagePrepullResult
     },
   })
 }

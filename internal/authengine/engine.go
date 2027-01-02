@@ -162,6 +162,9 @@ func New(db *sql.DB, cfg Config) (*Engine, error) {
 		SecureCookie:                  strings.HasPrefix(base, "https://") || SecureCookieForced(),
 		SuppressSecureCookieWarning:   true,
 		SuppressTrustedProxiesWarning: true,
+		// Accounts here come from an administrator, an invite or a configured provider, never open
+		// signup, so a first password reset keeps the owner's second factors, links and tokens.
+		KeepCredentialsOnEmailVerification: true,
 		PasswordPolicy: theauth.PasswordPolicyConfig{
 			MinLength:         cfg.MinPasswordLen,
 			AllowLegacyBcrypt: true,

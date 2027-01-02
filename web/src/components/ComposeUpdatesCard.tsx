@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { LoadError } from './LoadError'
 import { CronPreview } from './CronPreview'
 import { parseCron } from '../lib/cronNext'
@@ -43,17 +43,12 @@ export type ComposeUpdates = {
   policy: UpdatePolicy
 }
 
-async function send<T>(url: string, method: string, body?: unknown) {
-  const res = await fetch(url, {
+const send = <T,>(url: string, method?: string, body?: unknown) =>
+  apiRequest<T>(url, {
     method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
+    body,
+    fallbackMessage: 'compose updates failed',
   })
-  if (!res.ok) {
-    throw new ApiError(res.status, await readErrorMessage(res, res.statusText))
-  }
-  return (await res.json()) as T
-}
 
 function PolicyForm({ url, policy }: { url: string; policy: UpdatePolicy }) {
   const { t } = useTranslation('compose')
@@ -138,7 +133,7 @@ export function ComposeUpdatesCard({ appId }: { appId: string }) {
   const url = `/api/v1/apps/${encodeURIComponent(appId)}/compose/updates`
   const check = useQuery({
     queryKey: ['composeUpdates', appId, url],
-    queryFn: () => send<ComposeUpdates>(url, 'GET'),
+    queryFn: () => send<ComposeUpdates>(url),
     enabled: false,
   })
   const data = check.data

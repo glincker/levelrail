@@ -95,6 +95,9 @@ func applyOAuth(tcfg *theauth.Config, cfg Config, db *sql.DB) *oauthRuntime {
 	rt.resolver = newProviderResolver(rt)
 	tcfg.LifecycleHooks = &theauth.LifecycleHooks{OnOAuthConflict: refuseEmailLink}
 	tcfg.ProviderResolver = rt.resolver
+	tcfg.ProviderResolverEmailTrust = emailTrusted
+	// Two-factor codes stay with the configured provider: the sign-in callback has no code step.
+	tcfg.SkipTOTPForFederatedSignin = true
 	tcfg.ProviderResolverTTL = oauthProviderTTL()
 	tcfg.OAuth = &theauth.OAuthConfig{
 		Signup:                  theauth.OAuthSignupOpen,

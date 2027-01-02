@@ -34,6 +34,7 @@ type fakeWorld struct {
 	calls      []string
 	upgrading  startorder.Ref
 	volumeWork startorder.Ref
+	restoring  startorder.Ref
 }
 
 var (
@@ -75,6 +76,9 @@ func (f *fakeWorld) DeleteUPSStopped(_ context.Context, ref startorder.Ref) erro
 func (f *fakeWorld) SetSuspended(_ context.Context, ref startorder.Ref, on bool) error {
 	if !on && ref == f.upgrading {
 		return store.ErrDatabaseUpgradeActive
+	}
+	if !on && ref == f.restoring {
+		return &store.DatabaseRestoreHeldError{SafetyVolume: "copy"}
 	}
 	if !on && ref == f.volumeWork {
 		return fmt.Errorf("%w: a restore waits", store.ErrStartHeldByVolumeWork)
@@ -170,8 +174,9 @@ func port(t *testing.T, addr string) int {
 
 func TestRestoreLeavesHeldWorkloadsAndContinues(t *testing.T) {
 	for name, world := range map[string]*fakeWorld{
-		"major upgrade": {upgrading: db},
-		"volume work":   {volumeWork: db},
+		"major upgrade":   {upgrading: db},
+		"volume work":     {volumeWork: db},
+		"cut off restore": {restoring: db},
 	} {
 		t.Run(name, func(t *testing.T) {
 			world.suspended = map[startorder.Ref]bool{db: true, web: true}

@@ -145,9 +145,7 @@ function FindMetrics({
       <button
         type="button"
         disabled={detect.isPending}
-        onClick={() =>
-          replaces ? setConfirming(true) : detect.mutate(false)
-        }
+        onClick={() => (replaces ? setConfirming(true) : detect.mutate(false))}
         className="h-8 rounded-lg border border-border px-3 text-sm font-medium disabled:opacity-50"
       >
         {detect.isPending ? t('appScrape.finding') : t('appScrape.find')}

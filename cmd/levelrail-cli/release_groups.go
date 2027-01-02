@@ -15,8 +15,8 @@ func releaseGroupsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s release-groups list
   %[1]s release-groups set <name> --apps api,worker,web [--health-timeout 300]
-  %[1]s release-groups run <name> [--ref api=v1.4] [--image worker=repo/worker:14] [--wait]
-  %[1]s release-groups deploy <name> --images api=repo/api:v2,web=repo/web:v2 [--wait]
+  %[1]s release-groups run <name> [--ref api=v1.4] [--image worker=repo/worker:14] [--wait [--timeout D]]
+  %[1]s release-groups deploy <name> --images api=repo/api:v2,web=repo/web:v2 [--wait [--timeout D]]
   %[1]s release-groups cancel <name> --run ID
   %[1]s release-groups history <name>
   %[1]s release-groups rollback <name> --run ID
@@ -25,8 +25,12 @@ func releaseGroupsUsage(prog string) string {
 --ref builds that git ref; every build finishes before anything is rolled out. --ref and --image
 repeat, and both take comma-separated pairs. --wait returns when the run ends or needs approval,
 and exits 5 when it did not succeed.
+--timeout stops waiting (default 1h); the run keeps going.
 `, prog)
 }
+
+// releaseGroupWaitTimeout is how long --wait follows a release group run.
+const releaseGroupWaitTimeout = time.Hour
 
 // runReleaseGroups dispatches "release-groups <verb>".
 func runReleaseGroups(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -55,6 +59,7 @@ func runReleaseGroups(prog string, args []string, stdout, stderr io.Writer, look
 	var healthTimeout int
 	var refPairs, imagePairs repeatedPairs
 	var wait bool
+	var timeout time.Duration
 	switch verb {
 	case "set":
 		fs.StringVar(&apps, "apps", "", "comma-separated apps in deploy order")
@@ -64,6 +69,7 @@ func runReleaseGroups(prog string, args []string, stdout, stderr io.Writer, look
 		fs.Var(&imagePairs, "image", "app=image, repeatable")
 		fs.Var(&refPairs, "ref", "app=git ref to build, repeatable")
 		fs.BoolVar(&wait, "wait", false, "wait for the run to finish")
+		fs.DurationVar(&timeout, "timeout", releaseGroupWaitTimeout, "with --wait, stop waiting after this long")
 	case "rollback", "cancel":
 		fs.StringVar(&runID, "run", "", "run id from history")
 	}
@@ -111,7 +117,7 @@ func runReleaseGroups(prog string, args []string, stdout, stderr io.Writer, look
 		var run apiclient.ReleaseGroupRun
 		run, err = client.StartReleaseGroupRun(ctx, name, imageMap, refMap)
 		if err == nil && wait {
-			run, err = waitReleaseGroupRun(ctx, client, name, run.ID)
+			run, err = waitReleaseGroupRun(ctx, client, name, run.ID, timeout)
 		}
 		out = run
 	}
@@ -147,11 +153,15 @@ func pairMap(flagName string, pairs []string) (map[string]string, error) {
 	return out, nil
 }
 
-func waitReleaseGroupRun(ctx context.Context, client *apiclient.Client, name, id string) (apiclient.ReleaseGroupRun, error) {
+func waitReleaseGroupRun(ctx context.Context, client *apiclient.Client, name, id string, timeout time.Duration) (apiclient.ReleaseGroupRun, error) {
+	deadline := time.Now().Add(timeout)
 	for {
 		r, err := client.GetReleaseGroupRun(ctx, name, id)
 		if err != nil || (r.Status != "running" && r.Status != "building") {
 			return r, err
+		}
+		if time.Now().After(deadline) {
+			return r, fmt.Errorf("release group run %s is still running after %s; it keeps running, check it with: %s release-groups history %s", id, timeout, cliProg, shellWord(name))
 		}
 		time.Sleep(2 * time.Second)
 	}

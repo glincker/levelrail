@@ -250,6 +250,7 @@
       "nav-hubs-hetzner": "接続した Hetzner プロジェクトのクラウドサーバー、ファイアウォール、ボリューム、IP。",
       "nav-hubs-aws": "接続済みAWSアカウントのEC2インスタンス、セキュリティグループ、VPC、Route 53ゾーン(読み取り専用)。",
       "nav-hubs-digitalocean": "接続済みDigitalOceanアカウントのDroplet、ドメイン、ボリューム、ファイアウォールなど。",
+      "nav-hubs-instabox": "InstaBox の短時間ボックス: コマンド実行とポート公開 (ベータ)。",
       "nav-hubs-cloudflare": "接続したトークンで使える Cloudflare 機能を確認します。",
       "nav-hubs-cloudflare-overview": "Cloudflare ハブのこのタブを開きます。",
       "nav-hubs-cloudflare-token": "Cloudflare ハブのこのタブを開きます。",

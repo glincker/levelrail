@@ -52,7 +52,10 @@
     "title": "或移入已有的资源",
     "move": "移到此处",
     "moveLabel": "将 {{name}} 移到此处",
-    "kind": { "app": "应用", "database": "数据库" }
+    "kind": {
+      "app": "应用",
+      "database": "数据库"
+    }
   },
   "deleteImpact": {
     "description": "应用和数据库会继续运行，但不再属于任何项目。下列设置会随项目一起删除。此处无法撤销。",

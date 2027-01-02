@@ -297,7 +297,8 @@ func (w *Watcher) trip(ctx context.Context, svc *store.DesiredService, attempt *
 	// An operator who rolled back chose this release: record the crash and
 	// keep the row as it is, so the choice stays visible whatever the
 	// auto-rollback setting is.
-	if w.operatorChose(ctx, attempt) {
+	chosen, choiceErr := w.operatorChose(ctx, attempt)
+	if chosen {
 		msg := "this release was chosen by an operator rollback, so it was not rolled back automatically"
 		w.record(ctx, attempt, deploysafety.PhaseRollback, deploysafety.StatusInfo, deploysafety.ReasonOperatorRollback, msg)
 		w.logger().Warn("deploywatch: operator rollback release tripped the watch", slog.String("service", svc.Name), slog.String("attempt_id", attempt.ID), slog.String("reason", reason))
@@ -324,6 +325,12 @@ func (w *Watcher) trip(ctx context.Context, svc *store.DesiredService, attempt *
 	// something outside the app, and walking further back would hide it.
 	if attempt.Source == store.DeployAttemptSourceAutoRollback {
 		w.notify(ctx, svc.Name, svc.Image, fmt.Sprintf("%s: %s; this release is already an automatic rollback, leaving it for an operator", reason, message))
+		return
+	}
+	if choiceErr != nil {
+		w.logger().Error("deploywatch: read operator choice failed", slog.String("service", svc.Name), slog.String("error", choiceErr.Error()))
+		w.record(ctx, attempt, deploysafety.PhaseRollback, deploysafety.StatusFailed, reason, "automatic rollback skipped: deploy history could not be read")
+		w.notify(ctx, svc.Name, svc.Image, fmt.Sprintf("%s: %s; deploy history could not be read, so it was not rolled back automatically", reason, message))
 		return
 	}
 	target, pin, err := w.rollbackTarget(ctx, svc, attempt)
@@ -375,20 +382,24 @@ func (w *Watcher) trip(ctx context.Context, svc *store.DesiredService, attempt *
 }
 
 // operatorChose reports whether attempt is an explicit operator rollback.
-func (w *Watcher) operatorChose(ctx context.Context, attempt *store.DeployAttempt) bool {
+func (w *Watcher) operatorChose(ctx context.Context, attempt *store.DeployAttempt) (bool, error) {
 	if attempt.Source == store.DeployAttemptSourceAutoRollback {
-		return false
+		return false, nil
 	}
-	attempts, err := w.Store.ListDeployAttempts(ctx, attempt.ServiceName)
+	// The attempt's own mark needs no history.
+	if changes.IsRollbackAttempt(*attempt, nil) {
+		return true, nil
+	}
+	attempts, err := store.AttemptHistory(ctx, w.Store, attempt.ServiceName)
 	if err != nil {
-		return false
+		return false, fmt.Errorf("list deploy attempts for %q: %w", attempt.ServiceName, err)
 	}
 	for i := range attempts {
 		if attempts[i].ID == attempt.ID {
-			return changes.IsRollbackAttempt(*attempt, attempts[i+1:])
+			return changes.IsRollbackAttempt(*attempt, attempts[i+1:]), nil
 		}
 	}
-	return false
+	return false, nil
 }
 
 // rollbackTarget is the newest still-succeeded pinned release other than
@@ -410,7 +421,7 @@ func (w *Watcher) rollbackTarget(ctx context.Context, svc *store.DesiredService,
 		}
 		return target, &pin, nil
 	}
-	attempts, err := w.Store.ListDeployAttempts(ctx, svc.Name)
+	attempts, err := store.AttemptHistory(ctx, w.Store, svc.Name)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -419,7 +430,12 @@ func (w *Watcher) rollbackTarget(ctx context.Context, svc *store.DesiredService,
 		if a.ID == attempt.ID || a.Status != store.DeployAttemptStatusSucceeded || a.Image == "" || docker.SameImageRef(a.Image, attempt.Image) {
 			continue
 		}
-		return &a, nil, nil
+		// The history row has no config snapshot, which the rollback restores.
+		full, err := w.Store.GetDeployAttempt(ctx, a.ID)
+		if err != nil {
+			return nil, nil, fmt.Errorf("load rollback target %s: %w", a.ID, err)
+		}
+		return full, nil, nil
 	}
 	return nil, nil, nil
 }

@@ -61,6 +61,34 @@ func (c *Client) RotateBuildHook(ctx context.Context, appName, id string) (Build
 	return out, err
 }
 
+// BuildHookRequestResource mirrors internal/api's buildHookRequestResource.
+type BuildHookRequestResource struct {
+	ID         string    `json:"id"`
+	ReceivedAt time.Time `json:"received_at"`
+	Outcome    string    `json:"outcome"`
+	Reason     string    `json:"reason,omitempty"`
+	Result     string    `json:"result,omitempty"`
+	Ref        string    `json:"ref,omitempty"`
+	SHA        string    `json:"sha,omitempty"`
+	ReplayOf   string    `json:"replay_of,omitempty"`
+}
+
+func buildHookRequestsPath(appName, id string) string {
+	return buildHooksPath(appName) + "/" + PathEscape(id) + "/requests"
+}
+
+// ListBuildHookRequests calls GET /api/v1/apps/{name}/build-hooks/{id}/requests.
+func (c *Client) ListBuildHookRequests(ctx context.Context, appName, id string) ([]BuildHookRequestResource, error) {
+	return getJSON[[]BuildHookRequestResource](ctx, c, buildHookRequestsPath(appName, id))
+}
+
+// RunBuildHookRequest calls POST /api/v1/apps/{name}/build-hooks/{id}/requests/{request}/run.
+func (c *Client) RunBuildHookRequest(ctx context.Context, appName, id, requestID string) (BuildHookRequestResource, error) {
+	var out BuildHookRequestResource
+	err := c.do(ctx, http.MethodPost, buildHookRequestsPath(appName, id)+"/"+PathEscape(requestID)+"/run", nil, &out)
+	return out, err
+}
+
 // RevokeBuildHook calls DELETE /api/v1/apps/{name}/build-hooks/{id}.
 func (c *Client) RevokeBuildHook(ctx context.Context, appName, id string) error {
 	return c.del(ctx, buildHooksPath(appName)+"/"+PathEscape(id))

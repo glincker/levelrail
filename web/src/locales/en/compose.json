@@ -81,7 +81,20 @@
     "healthcheck": "Health check: {{command}}",
     "build": "build from source (not supported here, use a git deploy)",
     "loadFailed": "Could not check the file: {{message}}",
-    "sourceLine": "Line {{line}} of your file:"
+    "sourceLine": "Line {{line}} of your file:",
+    "doctor": {
+      "title": "Compose doctor",
+      "blocking": "blocks deploy",
+      "fixes": "Fix options",
+      "fix": {
+        "use_image": "Use a prebuilt image",
+        "deploy_from_git": "Deploy from a git repository so the image can be built",
+        "add_image": "Add an image",
+        "use_named_volume": "Use a named volume",
+        "remove_mount": "Remove the mount",
+        "remove_key": "Remove the setting"
+      }
+    }
   },
   "install": {
     "title": "Install",
@@ -270,7 +283,8 @@
     "nameTaken": {
       "message": "{{name}} already exists with {{services}} service(s). Deploying replaces them with this file.",
       "use": "Use {{name}}",
-      "update": "Update stack"
+      "update": "Update stack",
+      "blocked": "{{name}} already exists with {{services}} service(s). Pick another name."
     }
   },
   "upload": {
@@ -397,7 +411,6 @@
   "fields": {
     "nameRequired": "Name is required",
     "bodyRequired": "A compose.yaml body is required",
-    "readFailed": "Could not read that file. Paste the YAML directly instead.",
     "replicas": "{{count}} replicas",
     "alwaysPulls": "always pulls latest",
     "view": "View",
@@ -418,8 +431,59 @@
     "insert": "Insert into compose.yaml",
     "absolute": "Both paths must be absolute (start with “/”)."
   },
+  "networkFix": {
+    "declare": "Declare network {{name}}",
+    "hint": "Adds the network under the top level networks key. Review the file, then deploy."
+  },
   "pullPolicy": {
     "before": "To force a fresh image pull on every deploy for a service (useful for a mutable tag like :latest), add",
     "after": "under that service in the compose.yaml below."
+  },
+  "choices": {
+    "open": "Port choices",
+    "title": "Port choices",
+    "description": "How each port is reached now. Saving redeploys the latest revision.",
+    "noneSaved": "No ports are published or routed.",
+    "unsavedTitle": "Ports with no saved choice",
+    "unsavedHint": "Skipped ports are listed here. Use the file setting to bring one back, then save.",
+    "restore": "Use as in the file",
+    "restoreFor": "Use as in the file for {{port}}",
+    "save": "Save and redeploy",
+    "saved": "Port choices saved",
+    "saveHint": "Ports you do not change stay as they are.",
+    "modeLabel": "How to reach {{port}}",
+    "hostPortLabel": "Host port for {{port}}",
+    "bindLabel": "Who can reach {{port}}",
+    "domainLabel": "Domain for {{port}}",
+    "domainPlaceholder": "app.example.com (optional)",
+    "mode": {
+      "file": "As in the file",
+      "domain": "Domain",
+      "keep": "Keep the port",
+      "skip": "Skip"
+    },
+    "bind": {
+      "private": "Private",
+      "public": "Public"
+    },
+    "suggested": "Suggested: {{mode}}",
+    "useSuggestion": "Use suggestion",
+    "useSuggestionFor": "Use suggestion for {{port}}",
+    "publicTitle": "Open this port to the internet?",
+    "publicDescription": "Anyone who can reach this server can connect to {{port}}.",
+    "publicConfirm": "Make public",
+    "verdict": {
+      "ok": "Ready to deploy",
+      "choice": "Some things need your choice",
+      "blocked": "Blocked, fix these before deploying"
+    },
+    "status": {
+      "choice": "Needs your choice",
+      "blocked": "Blocked"
+    },
+    "itemsLabel": "Things to check",
+    "portsLabel": "Ports",
+    "nextSteps": "Next steps",
+    "clear": "Clear my choices"
   }
 }

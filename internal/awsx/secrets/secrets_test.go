@@ -60,6 +60,23 @@ func TestSecretsManager(t *testing.T) {
 	}
 }
 
+func TestPagingStopsAtPageCap(t *testing.T) {
+	c, rec := awsxtest.New(t, func(awsxtest.Call, int) awsxtest.Reply {
+		return awsxtest.Reply{Body: `{"Parameters":[],"NextToken":"t"}`}
+	})
+	_, err := New(c).GetParametersByPath(context.Background(), "us-east-1", "/app", true)
+	if err == nil || len(rec.Calls()) != maxPages {
+		t.Fatalf("parameters: got %v after %d calls", err, len(rec.Calls()))
+	}
+	c, rec = awsxtest.New(t, func(awsxtest.Call, int) awsxtest.Reply {
+		return awsxtest.Reply{Body: `{"SecretList":[],"NextToken":"t"}`}
+	})
+	_, err = New(c).ListSecrets(context.Background(), "us-east-1")
+	if err == nil || len(rec.Calls()) != maxPages {
+		t.Fatalf("secrets: got %v after %d calls", err, len(rec.Calls()))
+	}
+}
+
 func TestRedact(t *testing.T) {
 	if got := Redact("a hunter2 b", "hunter2", ""); got != "a [redacted] b" {
 		t.Fatal(got)

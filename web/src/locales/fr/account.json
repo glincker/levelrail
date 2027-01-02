@@ -99,6 +99,7 @@
       "account_email_change_requested": "Changement d'e-mail demandé",
       "account_email_changed": "Adresse e-mail modifiée",
       "account_session_extended": "Session prolongée",
+      "account_session_remember_changed": "Option « Rester connecté » modifiée",
       "account_deleted": "Compte supprimé",
       "step_up_verified": "Identité reconfirmée",
       "step_up_failed": "Échec de la vérification d'identité",

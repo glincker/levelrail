@@ -13,7 +13,10 @@ func TestRun_NodesJoinToken(t *testing.T) {
 	var gotMethod, gotPath string
 	expires := time.Date(2026, 8, 15, 1, 0, 0, 0, time.UTC)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		gotMethod, gotPath = r.Method, r.URL.Path
+		// The install hint also reads the release version afterwards.
+		if r.URL.Path != "/api/v1/updates" {
+			gotMethod, gotPath = r.Method, r.URL.Path
+		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
 		_ = json.NewEncoder(w).Encode(createNodeJoinTokenResponse{Token: "ci-join-token-value", ExpiresAt: expires}) //nolint:gosec // test fixture value, not a real credential

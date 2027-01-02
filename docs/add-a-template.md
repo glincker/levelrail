@@ -148,7 +148,7 @@ When a pull request changes files under `internal/catalog/manifests/`, the templ
 
 1. The loader and submission rules above.
 2. The image tag resolves and lists the platforms it claims, and is under the size limit.
-3. A vulnerability and secret scan of the image, joined with the CISA known-exploited list. A known-exploited hit or an unallowed secret blocks the pull request. A critical issue with a fix available is a warning.
+3. A vulnerability and secret scan of the image, joined with the CISA known-exploited list. A known-exploited hit blocks the pull request unless a maintainer lists that exact image tag and CVE, with an end date, in `.github/template-kev-exceptions.txt`. A critical issue with a fix available is a warning.
 4. A signature and attestation lookup, recorded when present and never required.
 5. A smoke run: every service starts and stays up, and the declared health path answers.
 

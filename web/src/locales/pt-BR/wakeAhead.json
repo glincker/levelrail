@@ -1,0 +1,20 @@
+{
+  "title": "Relatório de ativação antecipada",
+  "readOnly": "Esta página apenas informa. O despertar antecipado fica desligado a menos que a configuração wake_ahead.enabled esteja ativa.",
+  "loadError": "Não foi possível carregar o relatório.",
+  "notEnough": "Histórico ainda insuficiente: {{recorded}} de {{needed}} dias registrados.",
+  "noPattern": "Nenhum horário de visita recorrente no histórico registrado.",
+  "pattern": "As visitas se repetem nestes horários.",
+  "zone": "Os horários são exibidos em {{zone}}.",
+  "daily": "Diariamente: visitas de {{start}} a {{end}}, horário de ativação antecipada {{wake}}",
+  "weekly": "Semanalmente, {{day}}: visitas de {{start}} a {{end}}, horário de ativação antecipada {{wake}}",
+  "days": "Dias com visita: {{hits}} de {{periods}}",
+  "weeks": "Semanas com visita: {{hits}} de {{periods}}",
+  "proofApp": "Ativações antecipadas deste app",
+  "proofFleet": "Ativações antecipadas de todos os apps",
+  "proofNoData": "Ainda não há dados suficientes: nenhuma ativação antecipada concluída.",
+  "proofCounts": "Aproveitadas: {{hits}}, perdidas: {{misses}}. Partidas a frio evitadas: {{avoided}}.",
+  "saved": "Espera medida economizada: {{time}} (ativações cronometradas: {{measured}}).",
+  "savedNoData": "Espera economizada: dados insuficientes.",
+  "openSetting": "Abrir configuração"
+}

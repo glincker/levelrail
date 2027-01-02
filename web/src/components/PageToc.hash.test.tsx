@@ -13,6 +13,20 @@ afterEach(() => {
 })
 
 describe('PageToc hash target', () => {
+  it('does not throw on a hash that is not a valid escape', () => {
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    )
+    window.location.hash = '#50%'
+    expect(() =>
+      render(<PageToc items={[{ id: 'backups', label: 'Backups' }]} />),
+    ).not.toThrow()
+  })
+
   it('scrolls back to it when late content moves it, until the reader acts', async () => {
     let resize = () => {}
     let connected = false

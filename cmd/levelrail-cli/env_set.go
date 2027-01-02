@@ -7,8 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -96,7 +98,7 @@ func runEnvSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		changed = true
 	}
 	// Env goes first in its own column-scoped call; references follow.
-	for _, k := range sortedRefKeys(refs) {
+	for _, k := range slices.Sorted(maps.Keys(refs)) {
 		if _, err := client.SetAppVaultEnv(ctx, name, k, refs[k]); err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("set secret reference %q for app %q: %w", k, name, err))
 		}

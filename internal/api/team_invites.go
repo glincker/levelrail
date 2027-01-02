@@ -499,7 +499,7 @@ func (rt *Router) precheckAccepter(r *http.Request, inv store.TeamInvite, req ac
 	if email == "" || !strings.Contains(email, "@") {
 		return http.StatusBadRequest, "email is required"
 	}
-	if msg := rt.passwordProblem(r.Context(), "password", req.Password); msg != "" {
+	if msg := rt.passwordProblem(r.Context(), "password", req.Password, email, req.DisplayName); msg != "" {
 		return http.StatusBadRequest, msg
 	}
 	if _, err := rt.auth.GetUserByEmail(r.Context(), email); err == nil {
@@ -558,7 +558,7 @@ func (rt *Router) inviteAccepter(r *http.Request, inv store.TeamInvite, req acce
 	if email == "" || !strings.Contains(email, "@") {
 		return accepter{}, http.StatusBadRequest, "email is required"
 	}
-	if msg := rt.passwordProblem(r.Context(), "password", req.Password); msg != "" {
+	if msg := rt.passwordProblem(r.Context(), "password", req.Password, email, req.DisplayName); msg != "" {
 		return accepter{}, http.StatusBadRequest, msg
 	}
 	if _, err := rt.auth.GetUserByEmail(r.Context(), email); err == nil {

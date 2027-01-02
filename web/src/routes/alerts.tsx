@@ -7,6 +7,7 @@ import { AlertInboxPanel } from '../components/AlertInboxPanel'
 import { AlertHistoryTable } from '../components/AlertHistoryTable'
 import { AlertSilencesPanel } from '../components/AlertSilencesPanel'
 import { AlertRoutingPanel } from '../components/alert-routing/AlertRoutingPanel'
+import { CoverageMatrix } from '../components/alerts/CoverageMatrix'
 import { MaintenanceWindowsPanel } from '../components/MaintenanceWindowsPanel'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { AckAlertPrompt } from '../components/inbox/AckAlertPrompt'
@@ -20,7 +21,8 @@ import { useAlertsPageState } from './alertsPageState'
 
 const TuningPanel = lazy(() => import('../components/alert-tuning/TuningPanel'))
 
-type SidePanel = 'defaults' | 'routing' | 'silences' | 'maintenance' | 'tuning'
+type SidePanel =
+  'coverage' | 'defaults' | 'routing' | 'silences' | 'maintenance' | 'tuning'
 
 // Platform-wide alert activity: what fired and what happened to each
 // notification, plus the silences and maintenance windows that mute
@@ -41,6 +43,7 @@ function AlertsPage() {
   const { t } = useTranslation('inbox')
   const { t: tr } = useTranslation('alertRouting')
   const { t: tt } = useTranslation('alertTuning')
+  const { t: tc } = useTranslation('alertCoverage')
   const { t: tOutage } = useTranslation('outageRecovery')
   const { state, unread, error, retry } = useAlertsPageState()
   const [panel, setPanel] = useState<SidePanel | null>(null)
@@ -102,6 +105,7 @@ function AlertsPage() {
           >
             {(
               [
+                ['coverage', tc('tab')],
                 ['defaults', t('defaults.tab')],
                 ['routing', tr('tab')],
                 ['silences', t('alertsPage.silences')],
@@ -123,6 +127,7 @@ function AlertsPage() {
               </Button>
             ))}
           </nav>
+          {panel === 'coverage' && <CoverageMatrix />}
           {panel === 'defaults' && <AlertDefaultsPanel />}
           {panel === 'routing' && <AlertRoutingPanel />}
           {panel === 'silences' && <AlertSilencesPanel />}
@@ -146,6 +151,7 @@ function AlertsPage() {
                 <Badge variant="muted">{unread}</Badge>
               ) : null}
             </TabsTrigger>
+            <TabsTrigger value="coverage">{tc('tab')}</TabsTrigger>
             <TabsTrigger value="history">{t('pageUi.history')}</TabsTrigger>
             <TabsTrigger value="routing">{tr('tab')}</TabsTrigger>
             <TabsTrigger value="silences">{t('pageUi.silences')}</TabsTrigger>
@@ -155,6 +161,9 @@ function AlertsPage() {
             <TabsTrigger value="defaults">{t('defaults.tab')}</TabsTrigger>
             <TabsTrigger value="tuning">{tt('tab')}</TabsTrigger>
           </TabsList>
+          <TabsContent value="coverage" className="pt-3">
+            <CoverageMatrix />
+          </TabsContent>
           <TabsContent value="defaults" className="pt-3">
             <AlertDefaultsPanel />
           </TabsContent>

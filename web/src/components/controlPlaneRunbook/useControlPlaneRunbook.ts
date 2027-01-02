@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../../lib/apiError'
+import { apiRequest } from '../../lib/apiRequest'
 
 // Matches drRunbookResponse in internal/api/dr_runbook.go.
 export interface ControlPlaneRunbook {
@@ -13,14 +13,9 @@ export function useControlPlaneRunbook(enabled: boolean) {
     enabled,
     retry: false,
     queryFn: async (): Promise<ControlPlaneRunbook> => {
-      const res = await fetch('/api/v1/control-plane/runbook')
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `fetch runbook failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as ControlPlaneRunbook
+      return apiRequest<ControlPlaneRunbook>('/api/v1/control-plane/runbook', {
+        fallbackMessage: 'fetch runbook failed',
+      })
     },
   })
 }

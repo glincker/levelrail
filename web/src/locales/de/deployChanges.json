@@ -51,5 +51,33 @@
     "partial": "Nicht alle Dateien wurden gemessen. Extern: {{external}}, übersprungen: {{skipped}}.",
     "files": "Geladene Dateien: {{value}}",
     "notMeasured": "nicht gemessen"
+  },
+  "impact": {
+    "title": "Auswirkung des Deployments",
+    "rollback": "Zurücksetzen",
+    "verdict": {
+      "worse": "Schlechter seit diesem Deployment:",
+      "ok": "Keine deutliche Verschlechterung.",
+      "not_enough_data": "Zu wenige Daten, um dieses Deployment zu bewerten."
+    },
+    "reason": {
+      "errors": "Fehler",
+      "latency": "Latenz",
+      "cpu": "CPU",
+      "memory": "Arbeitsspeicher"
+    },
+    "measure": "Messwert",
+    "before": "Vorher",
+    "after": "Nachher",
+    "metric": {
+      "requests": "Anfragen",
+      "errors": "5xx-Rate",
+      "p95": "p95-Latenz",
+      "cpu": "CPU",
+      "memory": "Arbeitsspeicher"
+    },
+    "window": "Vergleicht {{value}} Minuten vor und nach dem Deployment.",
+    "filling": "Nach dem Deployment werden noch Daten gesammelt.",
+    "notMeasured": "nicht gemessen"
   }
 }

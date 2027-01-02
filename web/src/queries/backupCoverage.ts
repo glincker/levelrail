@@ -27,11 +27,12 @@ export const backupCoverageKeys = {
 
 export async function fetchBackupCoverage(
   signal?: AbortSignal,
+  query = '',
 ): Promise<BackupCoverage> {
-  const body = await apiRequest<BackupCoverage>('/api/v1/backups/coverage', {
-    fallbackMessage: 'fetch backup coverage failed',
-    signal,
-  })
+  const body = await apiRequest<BackupCoverage>(
+    `/api/v1/backups/coverage${query}`,
+    { fallbackMessage: 'fetch backup coverage failed', signal },
+  )
   return {
     ...body,
     resources: body.resources ?? [],
@@ -48,6 +49,29 @@ export function backupCoverageQueryOptions() {
 
 export function useBackupCoverage(enabled = true) {
   return useQuery({ ...backupCoverageQueryOptions(), enabled })
+}
+
+export const COVERAGE_STRIP_DAYS = 14
+const RUNNING_POLL_MS = 5_000
+
+function hasRunningWork(data: BackupCoverage | undefined): boolean {
+  return (data?.resources ?? []).some(
+    (r) =>
+      r.days?.some((d) => d.running > 0) ||
+      r.places?.some((p) => p.status === 'copying'),
+  )
+}
+
+/** useBackupCoverageDays is coverage with the per day strip, polled while a run is active. */
+export function useBackupCoverageDays() {
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  const query = `?days=${String(COVERAGE_STRIP_DAYS)}&timezone=${encodeURIComponent(timezone)}`
+  return useQuery({
+    queryKey: [...backupCoverageKeys.coverage(), 'days', timezone],
+    queryFn: ({ signal }) => fetchBackupCoverage(signal, query),
+    refetchInterval: (q) =>
+      hasRunningWork(q.state.data) ? RUNNING_POLL_MS : false,
+  })
 }
 
 export async function postProtectAll(

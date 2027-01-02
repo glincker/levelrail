@@ -45,6 +45,8 @@ type advisorFindingResource struct {
 	SnoozedUntil string `json:"snoozed_until,omitempty"`
 	Appliable    bool   `json:"appliable"`
 	CanApply     bool   `json:"can_apply"`
+	// CanSleep is set on an idle database the caller may put to sleep.
+	CanSleep bool `json:"can_sleep,omitempty"`
 	// MonthlySavingUSD is the reference-rate price of the memory an idle app
 	// holds, which sleeping it frees. Absent for other finding kinds.
 	MonthlySavingUSD float64 `json:"monthly_saving_usd,omitempty"`
@@ -95,6 +97,13 @@ func applyAbility(f resourceadvisor.Finding) string {
 	return AbilityWrite
 }
 
+// canSleepFinding mirrors the ability POST /databases/{name}/sleep/now asks for.
+func canSleepFinding(f resourceadvisor.Finding, access advisorAccess) bool {
+	return f.Kind == resourceadvisor.KindIdleDatabase &&
+		f.Resource.Kind == resourceadvisor.ResourceDatabase &&
+		access.canWrite(f.Resource, AbilityWriteSensitive)
+}
+
 // visibleAdvisorFindings filters the cached analysis to the caller and
 // annotates dismissal state. hidden findings are dropped unless asked for.
 func (rt *Router) visibleAdvisorFindings(r *http.Request, all []resourceadvisor.Finding, includeHidden bool) ([]advisorFindingResource, error) {
@@ -122,6 +131,7 @@ func (rt *Router) visibleAdvisorFindings(r *http.Request, all []resourceadvisor.
 		}
 		fr := advisorFindingResource{Finding: f, Appliable: f.Action != nil && f.Action.Appliable()}
 		fr.CanApply = fr.Appliable && access.canWrite(f.Resource, applyAbility(f))
+		fr.CanSleep = canSleepFinding(f, access)
 		fr.MonthlySavingUSD, fr.SavingProvider = idleAppSaving(f, rates)
 		if hidden {
 			fr.State = st.State

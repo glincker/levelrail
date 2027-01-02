@@ -30,6 +30,7 @@ function ViolationList({ violations }: { violations: ApiPolicyViolation[] }) {
       {violations.map((v, i) => (
         // One rule can report the same code twice and the list never reorders.
         <li key={i}>
+          {v.service ? `${v.service}: ` : null}
           {v.message}. {v.next_action}
         </li>
       ))}

@@ -295,7 +295,7 @@ export function MongoDocuments({
       ) : err ? (
         <div
           role="alert"
-          className="space-y-1 rounded-lg border border-tone-danger-border bg-tone-danger-soft p-3 text-sm"
+          className="space-y-1 rounded-xl border border-tone-danger-border bg-tone-danger-soft p-3 text-sm"
         >
           <p className="font-medium">
             {rejected

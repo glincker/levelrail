@@ -49,6 +49,7 @@ GET    /api/v1/apps/{name}/domains/{domain}/policies           every section plu
 POST   /api/v1/apps/{name}/domains/{domain}/policies/preview   walk a request through draft rules
 GET/PUT/DELETE /api/v1/apps/{name}/domains/{domain}/headers
 GET/PUT/DELETE /api/v1/apps/{name}/domains/{domain}/forwarders
+POST   /api/v1/apps/{name}/domains/{domain}/forwarders/test    try an external target before saving
 GET/PUT/DELETE /api/v1/apps/{name}/domains/{domain}/geo
 GET/PUT/DELETE /api/v1/apps/{name}/domains/{domain}/shield
 POST/DELETE    /api/v1/apps/{name}/domains/{domain}/shield/under-attack
@@ -143,13 +144,26 @@ A forwarder sends requests that match a path somewhere other than the domain's a
 
 An `app` target uses the same upstream the app's own domain routes to; if that app is not running, the rule answers `502` with a plain explanation rather than falling back to the default app.
 
+### Redirects from an external target
+
+A `url` target knows nothing about your domain, so a redirect it sends would move the visitor to the target's own address. The ingress rewrites the `Location` header back onto your domain and matched path, for absolute, protocol relative and root relative values that point at the target (or at `host_value`) inside its base path. The rewritten value is a path without a host, so the visitor keeps the scheme and port they used. Redirects to any other host or outside the base path are passed on unchanged, and so is an `http` target's redirect to its own `https` address: use the `https` URL as the target instead. Page bodies are not rewritten, so absolute links inside HTML still point where the target wrote them.
+
+### Test a target before saving
+
+For a `url` target, **Test target** on the Forwarding tab (or `domains forwarders test`) sends one request to it the way the ingress would, without saving anything. It reports the status, the `Host` it sent, the address it asked for, any redirect and where your visitors would be sent, and a plain reason when the target is refused, does not resolve, fails TLS or answers with an error. The CLI exits non-zero when the test fails. The test obeys the same outbound rules as the ingress, waits at most 5 seconds, and is limited per user by the runtime setting `ingress.forwarder_tests_per_minute`.
+
+```bash
+levelrail-cli domains forwarders test my-app example.com --url https://docs.example.org --path /docs
+```
+
 ### Outbound safety
 
 An external URL is resolved and every address it resolves to is checked, both when you save and again on every ingress pass (cached for a minute), so a DNS record changed later to point at an internal address is caught. Refused targets:
 
-- loopback, unless `APP_FORWARDER_ALLOW_LOOPBACK=true`
+- loopback and this server's own addresses, unless `APP_FORWARDER_ALLOW_LOOPBACK=true`
 - private and carrier grade NAT ranges, unless `APP_FORWARDER_ALLOW_PRIVATE_NETWORKS=true`
 - link-local and cloud metadata addresses (`169.254.0.0/16`, `fe80::/10`, `fd00:ec2::/32`, `100.100.100.200`), always
+- IPv6 addresses with a zone, and the transition ranges `64:ff9b:1::/48` and `2001::/32`, always. NAT64 and 6to4 addresses follow the rule of the IPv4 address inside them.
 
 The ingress dials the checked address directly (with the original name for TLS), so a lookup at request time cannot be steered elsewhere. A rule whose target is refused answers `502`.
 

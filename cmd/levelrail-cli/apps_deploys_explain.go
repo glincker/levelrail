@@ -72,7 +72,7 @@ func printDeployExplanation(out io.Writer, prog, name string, d apiclient.Diagno
 				inputs = append(inputs, " --input "+ch.Field+"=VALUE")
 				continue
 			}
-			_, _ = fmt.Fprintf(out, "  - %s: %s\n  + %s: %s\n", ch.Field, dashIfEmpty(ch.From), ch.Field, ch.To)
+			_, _ = fmt.Fprintf(out, "  - %s: %s\n  + %s: %s\n", ch.Field, orDash(ch.From), ch.Field, ch.To)
 		}
 		if f.Hint != "" {
 			_, _ = fmt.Fprintf(out, "  %s\n", f.Hint)

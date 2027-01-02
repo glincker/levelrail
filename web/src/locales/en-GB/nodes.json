@@ -73,7 +73,6 @@
     "since": "Not seen since {{when}}"
   },
   "empty": {
-    "title": "Connect your first server",
     "body": "Link a machine, a cloud account or a cluster and place apps on it.",
     "connect": "Connect",
     "riderLabel": "Connect {{brand}}",

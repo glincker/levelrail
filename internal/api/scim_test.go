@@ -322,7 +322,8 @@ func TestSCIMKeepsRootOutOfProvisioning(t *testing.T) {
 	})
 }
 
-func TestSCIM_PatchEmailOnRootMemberRefused(t *testing.T) {
+// The auth library moves a sign-in email only for a directory with a proven domain, which the platform does not record.
+func TestSCIM_PatchEmailRefused(t *testing.T) {
 	h := newSCIMHarness(t)
 	ctx := context.Background()
 	cases := []struct {
@@ -332,8 +333,8 @@ func TestSCIM_PatchEmailOnRootMemberRefused(t *testing.T) {
 		wantCode int
 		want     string
 	}{
-		{name: "root member keeps its email", email: "rootish@example.com", root: true, wantCode: http.StatusConflict, want: "rootish@example.com"},
-		{name: "member email follows the directory", email: "member@example.com", wantCode: http.StatusOK, want: "renamed@example.com"},
+		{name: "root member keeps its email", email: "rootish@example.com", root: true, wantCode: http.StatusForbidden, want: "rootish@example.com"},
+		{name: "member keeps its email", email: "member@example.com", wantCode: http.StatusForbidden, want: "member@example.com"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

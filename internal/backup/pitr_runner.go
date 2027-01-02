@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -22,6 +23,11 @@ type PITRHistoryStore interface {
 	StartPITRRestoreHistory(ctx context.Context, h store.PITRRestoreHistory) error
 	FinishPITRRestoreHistory(ctx context.Context, id, status, errMsg, finishedAt string) error
 	UpdateDatabaseSuspended(ctx context.Context, name string, suspended bool) error
+	HoldPITRRestore(ctx context.Context, id, dataVolume, safetyVolume string) error
+	OpenPITRFork(ctx context.Context, id, databaseName, at string) error
+	UndoPITRFork(ctx context.Context, id, databaseName, at string) error
+	SettlePITRRestore(ctx context.Context, id string) error
+	ListPITRRestoreHistory(ctx context.Context, databaseName string) ([]store.PITRRestoreHistory, error)
 }
 
 const (
@@ -130,7 +136,7 @@ func (r *PITRRunner) RunPITRRestore(ctx context.Context, historyID, databaseName
 		return fmt.Errorf("backup: start pitr restore history %q: %w", historyID, err)
 	}
 
-	runErr := r.run(ctx, databaseName, containerName, dataVolumeName, baseBackupHistoryID, targetTime)
+	runErr := r.run(ctx, historyID, databaseName, containerName, dataVolumeName, baseBackupHistoryID, targetTime)
 
 	status := store.BackupStatusSucceeded
 	errMsg := ""
@@ -138,8 +144,7 @@ func (r *PITRRunner) RunPITRRestore(ctx context.Context, historyID, databaseName
 		status = store.BackupStatusFailed
 		errMsg = runErr.Error()
 	}
-	finishedAt := r.now().UTC().Format(time.RFC3339)
-	if err := r.Store.FinishPITRRestoreHistory(ctx, historyID, status, errMsg, finishedAt); err != nil {
+	if err := r.Store.FinishPITRRestoreHistory(context.WithoutCancel(ctx), historyID, status, errMsg, r.stamp()); err != nil {
 		return fmt.Errorf("backup: finish pitr restore history %q: %w", historyID, err)
 	}
 	return runErr
@@ -147,7 +152,7 @@ func (r *PITRRunner) RunPITRRestore(ctx context.Context, historyID, databaseName
 
 // run resolves and downloads the base backup (any failure here never
 // touches the live container), then runs the destructive phase.
-func (r *PITRRunner) run(ctx context.Context, databaseName, containerName, dataVolumeName, baseBackupHistoryID string, targetTime time.Time) error {
+func (r *PITRRunner) run(ctx context.Context, historyID, databaseName, containerName, dataVolumeName, baseBackupHistoryID string, targetTime time.Time) error {
 	bh, err := r.Store.GetBaseBackupHistory(ctx, baseBackupHistoryID)
 	if err != nil {
 		return fmt.Errorf("get base backup history %q: %w", baseBackupHistoryID, err)
@@ -162,6 +167,14 @@ func (r *PITRRunner) run(ctx context.Context, databaseName, containerName, dataV
 	// Recovery cannot stop before the backup is consistent, so refuse before anything is wiped.
 	if done, err := time.Parse(time.RFC3339, bh.FinishedAt); err == nil && targetTime.Before(done) {
 		return fmt.Errorf("target time %s is before base backup %q finished at %s", targetTime.UTC().Format(time.RFC3339), baseBackupHistoryID, bh.FinishedAt)
+	}
+
+	if err := r.refuseHeld(ctx, historyID, databaseName); err != nil {
+		return err
+	}
+	timeline, err := r.timelineFor(ctx, historyID, bh, targetTime)
+	if err != nil {
+		return err
 	}
 
 	dest, err := resolveTargetDestination(ctx, r.Store, r.Secrets, bh.TargetID)
@@ -187,13 +200,38 @@ func (r *PITRRunner) run(ctx context.Context, databaseName, containerName, dataV
 		_ = tar.Close()
 	}()
 
-	return r.destructivePhase(ctx, databaseName, containerName, dataVolumeName, tar, targetTime)
+	return r.destructivePhase(ctx, historyID, databaseName, containerName, dataVolumeName, tar, targetTime, timeline)
 }
+
+func (r *PITRRunner) timelineFor(ctx context.Context, historyID string, bh store.BaseBackupHistory, target time.Time) (string, error) {
+	history, err := r.Store.ListPITRRestoreHistory(ctx, bh.DatabaseName)
+	if err != nil {
+		return "", fmt.Errorf("list earlier restores of %q: %w", bh.DatabaseName, err)
+	}
+	return recoveryTimeline(history, historyID, bh, target)
+}
+
+// refuseHeld stops a restore while an earlier one left the data volume unsettled: the copy it would
+// take could be of incomplete data.
+func (r *PITRRunner) refuseHeld(ctx context.Context, historyID, databaseName string) error {
+	history, err := r.Store.ListPITRRestoreHistory(ctx, databaseName)
+	if err != nil {
+		return fmt.Errorf("list earlier restores of %q: %w", databaseName, err)
+	}
+	for _, h := range history {
+		if h.ID != historyID && h.HeldVolume != "" {
+			return fmt.Errorf("an earlier point-in-time restore of %q was cut off and is not settled, the data from before it is in volume %q: restart Levelrail to settle it first", databaseName, h.SafetyVolume)
+		}
+	}
+	return nil
+}
+
+func (r *PITRRunner) stamp() string { return r.now().UTC().Format(time.RFC3339) }
 
 // destructivePhase suspends, waits for teardown, restores, then
 // unconditionally clears Suspended again (defer): a failed attempt must
 // not leave the database suspended forever (ADR 016).
-func (r *PITRRunner) destructivePhase(ctx context.Context, databaseName, containerName, dataVolumeName string, tar io.Reader, targetTime time.Time) error {
+func (r *PITRRunner) destructivePhase(ctx context.Context, historyID, databaseName, containerName, dataVolumeName string, tar io.Reader, targetTime time.Time, timeline string) error {
 	if err := r.Store.UpdateDatabaseSuspended(ctx, databaseName, true); err != nil {
 		return fmt.Errorf("suspend database %q: %w", databaseName, err)
 	}
@@ -218,28 +256,42 @@ func (r *PITRRunner) destructivePhase(ctx context.Context, databaseName, contain
 		return fmt.Errorf("keep a copy of volume %q before restoring, nothing was changed: %w", dataVolumeName, err)
 	}
 	defer safety.remove()
+	if err := r.Store.HoldPITRRestore(ctx, historyID, dataVolumeName, safety.volume); err != nil {
+		return fmt.Errorf("record the copy of volume %q before restoring, nothing was changed: %w", dataVolumeName, err)
+	}
+	// Held until settled, so a panic cannot delete the copy or start the database.
+	safety.keep, held = true, true
 
-	restoreErr := r.applyRestore(ctx, databaseName, containerName, dataVolumeName, tar, targetTime)
+	settled := context.WithoutCancel(ctx)
+	restoreErr := r.applyRestore(ctx, historyID, databaseName, containerName, dataVolumeName, tar, targetTime, timeline)
 	if restoreErr == nil {
+		if err := r.Store.SettlePITRRestore(settled, historyID); err != nil {
+			held = false
+			return fmt.Errorf("the data was restored and the database runs, but that could not be recorded, restart Levelrail to settle it (the data from before is in volume %q): %w", safety.volume, err)
+		}
+		safety.keep, held = false, false
 		return nil
 	}
-	if err := r.rollbackData(context.WithoutCancel(ctx), databaseName, containerName, safety); err != nil {
+	if err := r.rollbackData(settled, historyID, databaseName, containerName, safety); err != nil {
 		// Starting a half restored volume could initialise an empty database over it.
-		safety.keep, held = true, true
 		return errors.Join(restoreErr, fmt.Errorf("could not put the previous data back, the database is left stopped and the old data is in volume %q: %w", safety.volume, err))
 	}
+	if err := r.Store.SettlePITRRestore(settled, historyID); err != nil {
+		return errors.Join(restoreErr, fmt.Errorf("the previous data was put back but that could not be recorded, the database is left stopped, restart Levelrail to settle it: %w", err))
+	}
+	safety.keep, held = false, false
 	return fmt.Errorf("%w (the data from before the restore was put back)", restoreErr)
 }
 
-func (r *PITRRunner) applyRestore(ctx context.Context, databaseName, containerName, dataVolumeName string, tar io.Reader, targetTime time.Time) error {
-	if err := r.Restorer.Restore(ctx, dataVolumeName, tar, targetTime); err != nil {
+func (r *PITRRunner) applyRestore(ctx context.Context, historyID, databaseName, containerName, dataVolumeName string, tar io.Reader, targetTime time.Time, timeline string) error {
+	if err := r.Restorer.Restore(ctx, dataVolumeName, tar, targetTime, timeline); err != nil {
 		return fmt.Errorf("restore data volume %q: %w", dataVolumeName, err)
 	}
 
 	// Clear now, ahead of the deferred clear: the waits below need the
 	// container actually coming back up. The deferred clear firing again
 	// on return is a harmless, idempotent no-op on top of this one.
-	if err := r.Store.UpdateDatabaseSuspended(ctx, databaseName, false); err != nil {
+	if err := r.Store.OpenPITRFork(ctx, historyID, databaseName, r.stamp()); err != nil {
 		return fmt.Errorf("unsuspend database %q: %w", databaseName, err)
 	}
 	r.nudge()
@@ -250,8 +302,8 @@ func (r *PITRRunner) applyRestore(ctx context.Context, databaseName, containerNa
 	return r.waitPromoted(ctx, containerName)
 }
 
-func (r *PITRRunner) rollbackData(ctx context.Context, databaseName, containerName string, safety *safetyCopy) error {
-	if err := r.Store.UpdateDatabaseSuspended(ctx, databaseName, true); err != nil {
+func (r *PITRRunner) rollbackData(ctx context.Context, historyID, databaseName, containerName string, safety *safetyCopy) error {
+	if err := r.Store.UndoPITRFork(ctx, historyID, databaseName, r.stamp()); err != nil {
 		return fmt.Errorf("suspend database %q: %w", databaseName, err)
 	}
 	r.nudge()
@@ -390,11 +442,11 @@ var pgCommitMarkerCmd = []string{"sh", "-c", `exec psql --no-password -U "$POSTG
 func (r *PITRRunner) waitContainerGone(ctx context.Context, containerName string) error {
 	deadline := time.Now().Add(r.teardownTimeout())
 	for {
-		state, err := r.Runtime.InspectByName(ctx, containerName)
+		gone, err := ContainerGone(ctx, r.Runtime, containerName)
 		if err != nil {
-			return fmt.Errorf("inspect %q while waiting for teardown: %w", containerName, err)
+			return fmt.Errorf("waiting for teardown: %w", err)
 		}
-		if state == nil {
+		if gone {
 			return nil
 		}
 		if !time.Now().Before(deadline) {
@@ -406,6 +458,22 @@ func (r *PITRRunner) waitContainerGone(ctx context.Context, containerName string
 		case <-time.After(r.pollInterval()):
 		}
 	}
+}
+
+// ContainerGone also looks for the container under the name it holds during a replace. That name
+// is checked twice, since a rename between two looks would hide it.
+func ContainerGone(ctx context.Context, rt docker.Runtime, name string) (bool, error) {
+	parked := database.ParkedContainerName(name)
+	for _, n := range []string{parked, name, parked} {
+		state, err := rt.InspectByName(ctx, n)
+		if err != nil {
+			return false, fmt.Errorf("inspect %q: %w", n, err)
+		}
+		if state != nil {
+			return false, nil
+		}
+	}
+	return true, nil
 }
 
 // WALFetching is the WALFetcher surface PITRRunner needs.

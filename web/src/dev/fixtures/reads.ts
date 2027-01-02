@@ -813,6 +813,8 @@ export function staticRead(data: ScenarioData, path: string): unknown {
       return { pools: [] }
     case '/api/v1/saved-views':
       return { views: [] }
+    case '/api/v1/alert-coverage':
+      return { failures: [], rows: [], silent: 0, off: 0 }
     case '/api/v1/alert-defaults':
     case '/api/v1/database-engines':
     case '/api/v1/nodes/join-tokens':

@@ -27,7 +27,7 @@ func runAdoptFolders(prog string, args []string, stdout, stderr io.Writer, looku
 		return reportError(stdout, stderr, *jsonOut, fmt.Errorf("adopt folders: %w", err))
 	}
 	if *jsonOut {
-		return emitJSON(stdout, stderr, scan)
+		return printJSONOrFail(stdout, stderr, scan)
 	}
 	_, _ = fmt.Fprintf(stdout, "%d compose projects under %s\n", len(scan.Projects), scan.Root)
 	for _, p := range scan.Projects {
@@ -114,14 +114,23 @@ func runAdoptMove(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return reportError(stdout, stderr, *jsonOut, fmt.Errorf("adopt move: %w", err))
 	}
+	code := exitOK
+	for _, v := range res.Volumes {
+		if v.Status == "failed" {
+			code = exitCheckFailed
+		}
+	}
 	if *jsonOut {
-		return emitJSON(stdout, stderr, res)
+		if c := printJSONOrFail(stdout, stderr, res); c != exitOK {
+			return c
+		}
+		return code
 	}
 	_, _ = fmt.Fprintf(stdout, "Created %s (stopped). Check it, then start it.\n", res.App)
 	for _, v := range res.Volumes {
 		_, _ = fmt.Fprintf(stdout, "  %s %s -> %s %s\n", v.Status, v.Source, v.Dest, v.Error)
 	}
-	return exitOK
+	return code
 }
 
 // adoptProjectPath resolves a project name from the list to its folder.

@@ -7,6 +7,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BuildPatchesEditor } from './BuildPatchesEditor'
 import type { BuildSettings } from './buildSettingsForm'
 import en from '../../locales/en/buildPatches.json'
+import commonEn from '../../locales/en/common.json'
+import { oversizedFile, unreadableFile } from '@/test/badFiles'
 
 vi.mock('@/components/ui/toast', () => ({ toast: { add: vi.fn() } }))
 vi.mock('../../hooks/useCanWriteSensitive', () => ({
@@ -17,9 +19,9 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['buildPatches'],
+  ns: ['buildPatches', 'common'],
   defaultNS: 'buildPatches',
-  resources: { en: { buildPatches: en } },
+  resources: { en: { buildPatches: en, common: commonEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -66,5 +68,28 @@ describe('BuildPatchesEditor', () => {
       patches: { name: string; diff: string }[]
     }
     expect(body.patches.map((p) => p.diff)).toEqual(['two', 'one'])
+  })
+
+  it('loads the good patches and names the ones it cannot read', async () => {
+    const user = userEvent.setup()
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <I18nextProvider i18n={testI18n}>
+          <BuildPatchesEditor appName="web" settings={settings} />
+        </I18nextProvider>
+      </QueryClientProvider>,
+    )
+    await user.upload(screen.getByLabelText('Add files'), [
+      new File(['two'], 'b.diff'),
+      oversizedFile('big.diff'),
+      unreadableFile('gone.diff'),
+    ])
+    expect(
+      await screen.findByText(
+        'big.diff is too large to read here. gone.diff could not be read.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Diff of patch 2')).toHaveValue('two')
+    expect(screen.queryByLabelText('Diff of patch 3')).not.toBeInTheDocument()
   })
 })

@@ -1,0 +1,15 @@
+{
+  "title": "Mantener la sesión",
+  "toggle": "Mantener la sesión iniciada en este dispositivo",
+  "askAgain": "Se le pedirá iniciar sesión de nuevo el {{date}}.",
+  "askAgainIdle": "Se le pedirá iniciar sesión de nuevo el {{date}}, o antes tras {{idle}} sin uso.",
+  "teamIdle": "La política de su equipo cierra la sesión tras {{idle}} sin uso.",
+  "teamLifetime": "La política de su equipo cierra la sesión {{time}} después de iniciarla.",
+  "host": "Este inicio de sesión solo funciona en {{host}}.",
+  "confirm": {
+    "title": "¿Dejar de mantener la sesión en este dispositivo?",
+    "body": "Puede que esta sesión supere el límite normal, así que desactivarlo podría cerrarla ahora.",
+    "action": "Desactivar"
+  },
+  "stepUp": "Confirme su identidad para mantener la sesión en este dispositivo."
+}

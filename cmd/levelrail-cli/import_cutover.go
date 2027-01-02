@@ -78,7 +78,7 @@ func cutoverPlanCmd(ctx context.Context, c *apiclient.Client, f importCutoverFla
 		return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("cutover plan: %w", err))
 	}
 	if f.jsonOut {
-		return emitJSON(stdout, stderr, plan)
+		return printJSONOrFail(stdout, stderr, plan)
 	}
 	printCutoverPlan(stdout, plan)
 	if plan.Verdict == "blocked" {
@@ -183,14 +183,6 @@ func cutoverConfirmCmd(ctx context.Context, c *apiclient.Client, f importCutover
 	return exitValidation
 }
 
-func emitJSON(stdout, stderr io.Writer, v any) int {
-	if err := writeJSONValue(stdout, v); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitNetwork
-	}
-	return exitOK
-}
-
 func printCutoverPlan(w io.Writer, p apiclient.ImportCutoverPlan) {
 	_, _ = fmt.Fprintf(w, "Cutover plan for %s: %s\n\n", p.App, p.Verdict)
 	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
@@ -221,7 +213,7 @@ func printCutoverPlan(w io.Writer, p apiclient.ImportCutoverPlan) {
 
 func printCutoverRun(stdout, stderr io.Writer, jsonOut bool, r apiclient.ImportCutoverRun) int {
 	if jsonOut {
-		code := emitJSON(stdout, stderr, r)
+		code := printJSONOrFail(stdout, stderr, r)
 		if code == exitOK && r.State == "failed" {
 			return exitValidation
 		}

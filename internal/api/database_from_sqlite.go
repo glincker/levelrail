@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/datamigrate"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -508,6 +509,14 @@ func (rt *Router) runSqliteMove(w http.ResponseWriter, r *http.Request, st Sqlit
 	}
 	res := toSqliteMoveResource(m)
 	go func() { //nolint:gosec // the copy must outlive this request
+		finallyRan := false
+		defer safego.RecoverThen("sqlite move", func() {
+			m.Phase, m.Detail = sqliteMoveFailed, panicRunMessage
+			rt.logPanicRowError(m.App, st.SaveAppSqliteMove(context.Background(), m))
+			if !finallyRan && hooks.finally != nil {
+				hooks.finally(context.Background())
+			}
+		})
 		ctx, cancel := context.WithTimeout(context.Background(), sqliteMoveStale)
 		defer cancel()
 		var detail string
@@ -522,6 +531,7 @@ func (rt *Router) runSqliteMove(w http.ResponseWriter, r *http.Request, st Sqlit
 			err = hooks.after(ctx)
 		}
 		if hooks.finally != nil {
+			finallyRan = true
 			hooks.finally(context.WithoutCancel(ctx))
 		}
 		m.Phase, m.Detail = done, detail

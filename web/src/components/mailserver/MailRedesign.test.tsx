@@ -5,6 +5,7 @@ import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import en from '../../locales/en/mailServer.json'
+import dailyEn from '../../locales/en/mailDaily.json'
 import { avatarTone } from './mailAvatar'
 import { MailPage } from './MailPage'
 import { MailWebmailButton } from './MailWebmailButton'
@@ -22,13 +23,16 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 }))
 vi.mock('@/components/shell/PageTemplate', () => ({
   PageTemplate: ({
+    status,
     actions,
     children,
   }: {
+    status: React.ReactNode
     actions: React.ReactNode
     children: React.ReactNode
   }) => (
     <div>
+      {status}
       {actions}
       {children}
     </div>
@@ -38,7 +42,7 @@ vi.mock('@/components/shell/PageTemplate', () => ({
 const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
   lng: 'en',
-  resources: { en: { mailServer: en } },
+  resources: { en: { mailServer: en, mailDaily: dailyEn } },
   defaultNS: 'mailServer',
   interpolation: { escapeValue: false },
 })
@@ -55,7 +59,12 @@ const box = (localpart: string, over: Record<string, unknown> = {}) => ({
 })
 
 function mockApi(
-  opts: { urls?: unknown; backups?: boolean; listStatus?: number } = {},
+  opts: {
+    urls?: unknown
+    backups?: boolean
+    listStatus?: number
+    dnsItems?: unknown[]
+  } = {},
 ) {
   vi.stubGlobal(
     'fetch',
@@ -83,7 +92,16 @@ function mockApi(
             created_at: '',
           },
         ])
-      if (url.includes('/mail/dns/check')) return json({ items: [] })
+      if (url.includes('/mail/dns/check'))
+        return json({ items: opts.dnsItems ?? [] })
+      if (url.includes('/mail/backup-schedule'))
+        return json({
+          app: 'mail',
+          enabled: false,
+          cron: '0 3 * * *',
+          keep: 7,
+          max_keep: 30,
+        })
       if (url.includes('/mail/backups'))
         return json({
           app: 'mail',
@@ -182,6 +200,25 @@ describe('Mail tabs', () => {
   })
 })
 
+describe('Daily panel', () => {
+  it('shows a domain with DNS problems and the send test setup on any tab', async () => {
+    mockApi({
+      dnsItems: [
+        { id: 'spf', name: '', type: 'TXT', value: '', status: 'fail' },
+      ],
+    })
+    renderPage({ tab: 'mailboxes' })
+    const panel = await screen.findByRole('region', { name: 'Mail today' })
+    expect(await within(panel).findByText('Problems: 1')).toBeTruthy()
+    expect(within(panel).getByText('SPF')).toBeTruthy()
+    expect(
+      within(panel).getByRole('button', {
+        name: 'Set up platform email to send a test',
+      }),
+    ).toBeTruthy()
+  })
+})
+
 describe('Mailbox list', () => {
   it('searches and filters by status', async () => {
     mockApi()
@@ -190,9 +227,9 @@ describe('Mailbox list', () => {
     await userEvent.type(screen.getByLabelText('Search mailboxes'), 'ann')
     expect(screen.queryByText('jo@example.com')).toBeNull()
     await userEvent.clear(screen.getByLabelText('Search mailboxes'))
-    await userEvent.selectOptions(
-      screen.getByLabelText('Filter by status'),
-      'suspended',
+    await userEvent.click(screen.getByLabelText('Filter by status'))
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'Suspended' }),
     )
     expect(screen.queryByText('jo@example.com')).toBeNull()
     expect(screen.getByText('ann@example.com')).toBeTruthy()
@@ -213,6 +250,31 @@ describe('Mailbox list', () => {
     )
     const confirm = await screen.findByRole('button', { name: 'Delete' })
     expect(confirm.hasAttribute('disabled')).toBe(true)
+  })
+
+  it('resets a password and suspends from the row without opening a menu', async () => {
+    mockApi()
+    renderPage({ tab: 'mailboxes' })
+    expect(
+      await screen.findByRole('button', {
+        name: 'Suspend: jo@example.com',
+      }),
+    ).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: 'Resume: ann@example.com' }),
+    ).toBeTruthy()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Reset password: jo@example.com' }),
+    )
+    expect(await screen.findByText('NewPw123')).toBeTruthy()
+  })
+
+  it('sets the backup schedule on the Backups tab itself', async () => {
+    mockApi()
+    renderPage({ tab: 'backups' })
+    expect(
+      await screen.findByRole('button', { name: 'Save schedule' }),
+    ).toBeTruthy()
   })
 
   it('adds a mailbox from the on-demand row with the install domain as a chip', async () => {
@@ -272,12 +334,10 @@ describe('Open webmail', () => {
 })
 
 describe('Overview all set', () => {
-  it('settles without a DNS report once everything exists, with DNS as its own chip', async () => {
+  it('settles once everything exists and checks domain DNS without a click', async () => {
     mockApi({ backups: true })
     renderPage({ tab: 'overview' })
     expect(await screen.findByText('All set')).toBeTruthy()
-    expect(screen.getByText('DNS: Not checked yet')).toBeTruthy()
-    await userEvent.click(screen.getByRole('button', { name: 'Check DNS' }))
     await waitFor(() =>
       expect(
         vi
@@ -291,10 +351,24 @@ describe('Overview all set', () => {
     )
   })
 
+  it('never says all set while a domain has DNS problems', async () => {
+    mockApi({
+      backups: true,
+      dnsItems: [
+        { id: 'spf', name: '', type: 'TXT', value: '', status: 'fail' },
+      ],
+    })
+    renderPage({ tab: 'overview' })
+    expect(
+      await screen.findByRole('heading', { name: en.next.step.verify }),
+    ).toBeTruthy()
+    expect(screen.queryByText('All set')).toBeNull()
+  })
+
   it('keeps asking for the next step while no backup exists', async () => {
     mockApi()
     renderPage({ tab: 'overview' })
-    expect(await screen.findByText('DNS: Not checked yet')).toBeTruthy()
+    expect(await screen.findByText('No backup yet')).toBeTruthy()
     expect(screen.queryByText('All set')).toBeNull()
   })
 })

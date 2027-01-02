@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/sheet'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { execAccessQueryOptions } from '@/queries/execAccess'
-import { AppTerminal } from '../AppTerminal'
+import { LazyAppTerminal } from '../LazyAppTerminal'
 
 // Drawer around the existing interactive terminal. The shell only opens on an
 // explicit click inside AppTerminal, never when the drawer opens.
@@ -42,7 +42,7 @@ export function ContainerTerminalSheet({
               <SheetDescription>{t('terminal.description')}</SheetDescription>
             </SheetHeader>
             <SheetBody>
-              <AppTerminal
+              <LazyAppTerminal
                 name={app}
                 execEnabled={access.data?.enabled ?? false}
               />

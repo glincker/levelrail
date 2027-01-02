@@ -12,7 +12,9 @@
     "client": "MCP 客户端",
     "localTitle": "本地 MCP",
     "localBody": "{{binary}} 在您的电脑上运行，不占用服务器内存。无需启用。请将令牌设置在 APP_API_TOKEN 中。",
-    "localLabel": "本地 MCP 配置"
+    "localLabel": "本地 MCP 配置",
+    "install": "添加到 {{client}}",
+    "installNote": "需要已安装本地可执行文件。链接中不含令牌。"
   },
   "steps": {
     "login": "请先登录您自己的账户。此令牌拥有您的权限，因此请在下方为代理单独申请令牌。",

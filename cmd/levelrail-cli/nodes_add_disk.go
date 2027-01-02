@@ -66,11 +66,7 @@ func runNodesAddDisk(prog string, args []string, stdout, stderr io.Writer, looku
 		}
 		res, human = plan, func() { printDiskPlan(stdout, plan, *confirm != "") }
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, human); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, res, human)
 }
 
 func printDiskPlan(w io.Writer, p apiclient.DiskPlan, done bool) {

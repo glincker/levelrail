@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/backoff"
 )
@@ -212,7 +213,11 @@ feed:
 func (o *OneShot) runCompletion(ctx context.Context, cancel context.CancelFunc, spec OneShotSpec, idx int, attempt AttemptFunc) {
 	for n := 1; ctx.Err() == nil; n++ {
 		o.update(func(s *OneShotSnapshot) { s.Active++ })
-		out := attempt(ctx, idx, n)
+		out := func() (out AttemptOutcome) {
+			// A panicked attempt counts as failed, so this worker keeps taking completions.
+			defer safego.RecoverThen("one-shot attempt", func() { out = AttemptOutcome{Status: store.ScheduledTaskStatusFailed} })
+			return attempt(ctx, idx, n)
+		}()
 		o.update(func(s *OneShotSnapshot) {
 			s.Active--
 			if out.RunID != "" {

@@ -45,7 +45,7 @@ func TestAccessRoles_Live_CustomRoleDeniedRealActionWithAudit(t *testing.T) {
 	}
 	roleID := decodeField(t, body, "id")
 
-	const email, password = "e2e-roles-viewer@example.com", "e2e-roles-viewer-correct-horse" //nolint:gosec // test fixture credential, not a real secret
+	const email, password = "e2e-roles-viewer@example.com", "violet-anchor-correct-horse" //nolint:gosec // test fixture credential, not a real secret
 	status, body = requestJSON(t, admin, http.MethodPost, server.URL+"/api/v1/auth/users",
 		`{"email":"`+email+`","password":"`+password+`","role_id":"`+roleID+`"}`)
 	if status != http.StatusCreated {
@@ -97,7 +97,7 @@ func TestAccessRoles_Live_AbilitiesEditAndDeleteWhileAssigned(t *testing.T) {
 		t.Fatalf("create role: status = %d, body = %s", status, body)
 	}
 	roleID := decodeField(t, body, "id")
-	const email, password = "e2e-roles-deployer@example.com", "e2e-roles-deployer-correct-horse" //nolint:gosec // test fixture credential, not a real secret
+	const email, password = "e2e-roles-deployer@example.com", "copper-lantern-correct-horse" //nolint:gosec // test fixture credential, not a real secret
 	status, body = requestJSON(t, admin, http.MethodPost, server.URL+"/api/v1/auth/users",
 		`{"email":"`+email+`","password":"`+password+`","role_id":"`+roleID+`"}`)
 	if status != http.StatusCreated {

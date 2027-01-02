@@ -85,7 +85,7 @@ func runSetupFlow(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	}
 	creds, err := readCredentialsFile(prog, profile)
 	if err == nil && creds.InstanceID != "" {
-		_, _ = fmt.Fprintf(stdout, "Pinned server %s (fingerprint %s)\n", target, creds.Fingerprint)
+		_, _ = fmt.Fprintf(stdout, "Pinned server %s (fingerprint %s)\n", apiclient.ShownURL(target), creds.Fingerprint)
 	}
 	printFirstRunLogo(prog, target, stdout, lookupEnv, tty)
 	switch {

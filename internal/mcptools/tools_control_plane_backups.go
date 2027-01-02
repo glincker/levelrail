@@ -37,7 +37,7 @@ func registerControlPlaneBackupTools(server *mcp.Server, client *apiclient.Clien
 
 	addTool(server, &mcp.Tool{
 		Name:        "verify_control_plane_backup",
-		Description: "Verify a control plane database snapshot by name with integrity checks. Restores nothing.",
+		Description: "Integrity check a control plane database snapshot. Restores nothing.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in controlPlaneBackupNameInput) (*mcp.CallToolResult, apiclient.ControlPlaneBackupVerification, error) {
 		res, err := client.VerifyControlPlaneBackup(ctx, in.Name)
 		if err != nil {
@@ -48,5 +48,5 @@ func registerControlPlaneBackupTools(server *mcp.Server, client *apiclient.Clien
 }
 
 type controlPlaneBackupNameInput struct {
-	Name string `json:"name" jsonschema:"snapshot name as returned by list_control_plane_backups"`
+	Name string `json:"name" jsonschema:"from list_control_plane_backups"`
 }

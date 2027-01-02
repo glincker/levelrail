@@ -50,6 +50,16 @@ func TestDescribeReturnsRecords(t *testing.T) {
 	}
 }
 
+func TestListCertificatesStopsAtPageCap(t *testing.T) {
+	c, rec := awsxtest.New(t, func(awsxtest.Call, int) awsxtest.Reply {
+		return awsxtest.Reply{Body: `{"CertificateSummaryList":[],"NextToken":"t"}`}
+	})
+	_, err := New(c, guard(false)).ListCertificates(context.Background(), "us-east-1")
+	if err == nil || len(rec.Calls()) != maxPages {
+		t.Fatalf("got %v after %d calls", err, len(rec.Calls()))
+	}
+}
+
 func TestListPagesAndErrorClass(t *testing.T) {
 	c, _ := awsxtest.New(t, func(_ awsxtest.Call, n int) awsxtest.Reply {
 		if n == 1 {

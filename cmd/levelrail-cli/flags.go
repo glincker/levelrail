@@ -46,7 +46,7 @@ func flagsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s flags create <app> --key KEY --name NAME [--description DESC] [--disabled] [--rollout PERCENT]
       [--env NAME=on|off] [--rule RULE] [flags]
-  %[1]s flags list <app> [flags]
+  %[1]s flags list [app] [flags]
   %[1]s flags get <app> <id> [flags]
   %[1]s flags set <app> <id> --name NAME [--description DESC] [--disabled] [--rollout PERCENT] [flags]
   %[1]s flags set <app> <id> [--env NAME=on|off|inherit] [--rule RULE] [--clear-rules] [flags]
@@ -220,12 +220,15 @@ func runFlagsList(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return exitCode
 	}
 
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	if fs.NArg() == 0 {
+		return runFlagsListAll(client, stdout, stderr, jsonOut, of)
+	}
 	appName, ok := requireOneArg(fs, stderr, prog, "flags list", "app name")
 	if !ok {
 		return exitUsage
 	}
 
-	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	flags, err := client.ListFeatureFlags(context.Background(), appName)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list feature flags for app %q: %w", appName, err))
@@ -256,7 +259,7 @@ func printFeatureFlagsTable(out io.Writer, flags []featureFlagResource) {
 
 func flagsListUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s flags list <app> [flags]
+  %[1]s flags list [app] [flags]
 
 Lists the feature flags owned by <app>.
 

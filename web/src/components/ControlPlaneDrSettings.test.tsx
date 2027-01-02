@@ -68,6 +68,24 @@ describe('ControlPlaneDrSettings', () => {
     ).toBeInTheDocument()
   })
 
+  it('shows a load error instead of offering to add storage', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new Error('down'))),
+    )
+    render(
+      <AllI18n>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <ControlPlaneDrSettings status={status} />
+        </QueryClientProvider>
+      </AllI18n>,
+    )
+    expect(
+      await screen.findByRole('button', { name: 'Retry' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add storage' })).toBeNull()
+  })
+
   it('saves the certificate choice', async () => {
     const fetchMock = vi.fn((_url: string, init?: RequestInit) =>
       Promise.resolve(

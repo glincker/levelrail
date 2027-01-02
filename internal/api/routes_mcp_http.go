@@ -9,6 +9,7 @@ import (
 func (rt *Router) registerMCPHTTPRoutes(mux *http.ServeMux) *mcpHTTP {
 	m := &mcpHTTP{
 		rt:           rt,
+		routes:       mux,
 		limit:        newAPIRateLimiter(envPositiveInt(envMCPHTTPRPM, mcpHTTPDefaultRPM)),
 		oauthLimit:   newAPIRateLimiter(envMCPOAuthTokenLimit()),
 		authzLimit:   newAPIRateLimiter(envMCPOAuthAuthorizeLimit()),

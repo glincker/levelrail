@@ -81,7 +81,20 @@
     "healthcheck": "Comprobación de salud: {{command}}",
     "build": "compilar desde el código (no se admite aquí, usa un despliegue desde git)",
     "loadFailed": "No se pudo comprobar el archivo: {{message}}",
-    "sourceLine": "Línea {{line}} de tu archivo:"
+    "sourceLine": "Línea {{line}} de tu archivo:",
+    "doctor": {
+      "title": "Diagnóstico de Compose",
+      "blocking": "bloquea el despliegue",
+      "fixes": "Soluciones posibles",
+      "fix": {
+        "use_image": "Usar una imagen ya construida",
+        "deploy_from_git": "Desplegar desde un repositorio git para construir la imagen",
+        "add_image": "Añadir una imagen",
+        "use_named_volume": "Usar un volumen con nombre",
+        "remove_mount": "Quitar el montaje",
+        "remove_key": "Quitar el ajuste"
+      }
+    }
   },
   "install": {
     "title": "Instalar",
@@ -270,7 +283,8 @@
     "nameTaken": {
       "message": "{{name}} ya existe con {{services}} servicio(s). Al desplegar se sustituyen por este archivo.",
       "use": "Usar {{name}}",
-      "update": "Actualizar stack"
+      "update": "Actualizar stack",
+      "blocked": "{{name}} ya existe con {{services}} servicio(s). Elige otro nombre."
     }
   },
   "upload": {
@@ -397,7 +411,6 @@
   "fields": {
     "nameRequired": "El nombre es obligatorio",
     "bodyRequired": "Se requiere el contenido de compose.yaml",
-    "readFailed": "No se pudo leer ese archivo. Pegue el YAML directamente.",
     "replicas": "{{count}} réplicas",
     "alwaysPulls": "siempre descarga la última",
     "view": "Ver",
@@ -418,8 +431,59 @@
     "insert": "Insertar en compose.yaml",
     "absolute": "Ambas rutas deben ser absolutas (empezar por «/»)."
   },
+  "networkFix": {
+    "declare": "Declarar la red {{name}}",
+    "hint": "Añade la red bajo la clave networks de nivel superior. Revisa el archivo y despliega."
+  },
   "pullPolicy": {
     "before": "Para forzar una descarga nueva de la imagen en cada despliegue de un servicio (útil para una etiqueta mutable como :latest), añada",
     "after": "bajo ese servicio en el compose.yaml de abajo."
+  },
+  "choices": {
+    "open": "Opciones de puertos",
+    "title": "Opciones de puertos",
+    "description": "Cómo se accede ahora a cada puerto. Al guardar se vuelve a desplegar la última revisión.",
+    "noneSaved": "No hay puertos publicados ni enrutados.",
+    "unsavedTitle": "Puertos sin elección guardada",
+    "unsavedHint": "Aquí aparecen los puertos omitidos. Usa el valor del archivo para recuperar uno y guarda.",
+    "restore": "Usar como en el archivo",
+    "restoreFor": "Usar {{port}} como en el archivo",
+    "save": "Guardar y volver a desplegar",
+    "saved": "Opciones de puertos guardadas",
+    "saveHint": "Los puertos que no cambie quedan como están.",
+    "modeLabel": "Cómo acceder a {{port}}",
+    "hostPortLabel": "Puerto del host para {{port}}",
+    "bindLabel": "Quién puede acceder a {{port}}",
+    "domainLabel": "Dominio para {{port}}",
+    "domainPlaceholder": "app.example.com (opcional)",
+    "mode": {
+      "file": "Como en el archivo",
+      "domain": "Dominio",
+      "keep": "Mantener el puerto",
+      "skip": "Omitir"
+    },
+    "bind": {
+      "private": "Privado",
+      "public": "Público"
+    },
+    "suggested": "Sugerido: {{mode}}",
+    "useSuggestion": "Usar sugerencia",
+    "useSuggestionFor": "Usar sugerencia para {{port}}",
+    "publicTitle": "¿Abrir este puerto a internet?",
+    "publicDescription": "Cualquiera que llegue a este servidor podrá conectarse a {{port}}.",
+    "publicConfirm": "Hacer público",
+    "verdict": {
+      "ok": "Listo para desplegar",
+      "choice": "Algunas cosas necesitan su elección",
+      "blocked": "Bloqueado, corríjalo antes de desplegar"
+    },
+    "status": {
+      "choice": "Requiere su elección",
+      "blocked": "Bloqueado"
+    },
+    "itemsLabel": "Cosas por revisar",
+    "portsLabel": "Puertos",
+    "nextSteps": "Siguientes pasos",
+    "clear": "Borrar mis elecciones"
   }
 }

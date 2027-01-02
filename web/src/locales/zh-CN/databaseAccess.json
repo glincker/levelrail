@@ -36,7 +36,8 @@
     "preset": {
       "read_only": "只读",
       "read_write": "读写",
-      "owner": "此数据库的所有者"
+      "owner": "此数据库的所有者",
+      "app_database": "其专属应用数据库的所有者"
     },
     "presetHint": {
       "read_only": "可以读取每张表。即使工具尝试写入也会被拒绝。",
@@ -70,7 +71,12 @@
     "disableConfirmTitle": "停用 {{name}}？",
     "disableConsequence": "{{name}} 将无法再登录。已连接的应用可能会失去访问权限。",
     "copyName": "复制用户名 {{name}}",
-    "nameCopied": "已复制用户名"
+    "nameCopied": "已复制用户名",
+    "deleteData": "同时删除其数据库和数据",
+    "deleteDataBody": "数据库及其中的所有内容将被永久删除。",
+    "deleteDataType": "输入 {{name}} 以确认",
+    "deleteDataConfirm": "删除用户和数据",
+    "deleteDataToast": "{{name}} 及其数据库已删除。"
   },
   "create": {
     "title": "创建数据库用户",

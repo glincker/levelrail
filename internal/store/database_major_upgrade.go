@@ -69,9 +69,9 @@ func (db *DB) majorUpgradeRefusal(ctx context.Context, res sql.Result, name stri
 	return refused
 }
 
-// databaseRestoreRunning takes the database name twice. An app volume restore leaves database_name empty.
+// databaseRestoreRunning also covers a cut off restore that is not settled. It takes the database name twice. An app volume restore leaves database_name empty.
 const databaseRestoreRunning = `(EXISTS (SELECT 1 FROM restore_history WHERE database_name = ? AND status = '` + BackupStatusRunning + `')
-	OR EXISTS (SELECT 1 FROM pitr_restore_history WHERE database_name = ? AND status = '` + BackupStatusRunning + `'))`
+	OR EXISTS (SELECT 1 FROM pitr_restore_history WHERE database_name = ? AND (status = '` + BackupStatusRunning + `' OR held_volume <> '')))`
 
 // majorUpgradeRunning takes the database name as its one argument.
 const majorUpgradeRunning = `EXISTS (SELECT 1 FROM database_major_upgrades WHERE database_name = ? AND status = '` + BackupStatusRunning + `')`

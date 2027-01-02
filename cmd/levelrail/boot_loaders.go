@@ -307,6 +307,7 @@ func loadBuilder(ctx context.Context, logger *slog.Logger, db *store.DB, telemet
 		deploy.WithPublishLocks(db),
 		deploy.WithVaultConfigChecker(db),
 		deploy.WithLoadBalancerStore(db),
+		deploy.WithUpstreamOptionsStore(db),
 		deploy.WithSpendCapStore(db),
 		deploy.WithAutoscaleStore(db, autoscale.CeilingFromEnv(autoscale.OSEnv)),
 		deploy.WithCanaryPolicyStore(db),

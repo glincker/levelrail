@@ -22,6 +22,8 @@ type sourceDeployFlags struct {
 	dockerfile     string
 	dockerfileFile string
 	contextFiles   stringListFlag
+	// message says why, kept as the deploy's note.
+	message string
 }
 
 // deployFromCache rebuilds the app from the control plane's source cache, the
@@ -36,7 +38,9 @@ func deployFromCache(prog string, client *Client, name, commit string, extra dep
 	if result.WaitingForNode != nil {
 		return reportNodeWait(prog, name, result.ID, *result.WaitingForNode, waiter != nil, stdout, stderr, of, result)
 	}
-	return accepted(waiter, stdout, stderr, of, result, result.ID, func() {
+	linked := linkedBuild{BuildTriggerResponse: result, WebURL: deployLink(client, name, result.ID)}
+	return accepted(waiter, stdout, stderr, of, linked, result.ID, func() {
+		defer printDashboardLink(stdout, linked.WebURL)
 		_, _ = fmt.Fprintf(stdout, "deploying app %q from the source cache, deploy attempt %q (follow with \"%s apps deploys logs %s %s\")\n", name, result.ID, prog, name, result.ID)
 	})
 }
@@ -65,15 +69,19 @@ func deployFromSource(prog string, client *Client, name string, f sourceDeployFl
 		Ref:     ref,
 		Build:   buildTriggerRequestBuild{Type: gs.BuildType, Path: gs.BuildPath, BaseDirectory: gs.BaseDirectory},
 		NoCache: f.noCache,
+		Message: f.message,
 	}
 	result, err := client.TriggerBuild(ctx, name, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy app %q from commit %s: %w", name, shortSHA(ref), err))
 	}
+	printDeployWarning(stderr, result.Warning)
 	if result.WaitingForNode != nil {
 		return reportNodeWait(prog, name, result.ID, *result.WaitingForNode, waiter != nil, stdout, stderr, of, result)
 	}
-	return accepted(waiter, stdout, stderr, of, result, result.ID, func() {
+	linked := linkedBuild{BuildTriggerResponse: result, WebURL: deployLink(client, name, result.ID)}
+	return accepted(waiter, stdout, stderr, of, linked, result.ID, func() {
+		defer printDashboardLink(stdout, linked.WebURL)
 		_, _ = fmt.Fprintf(stdout, "deploying %s of app %q, deploy attempt %q (follow with \"%s apps deploys logs %s %s\")\n", shortSHA(ref), name, result.ID, prog, name, result.ID)
 	})
 }
@@ -112,7 +120,7 @@ func printGitCommitsHuman(out io.Writer, cs apiclient.GitSourceCommits) {
 		if !c.AuthoredAt.IsZero() {
 			age = time.Since(c.AuthoredAt).Round(time.Minute).String()
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", shortSHA(c.SHA), age, dashIfEmpty(c.Author), dashIfEmpty(c.DeployStatus), dashIfEmpty(c.Message))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", shortSHA(c.SHA), age, orDash(c.Author), orDash(c.DeployStatus), orDash(c.Message))
 	}
 	_ = tw.Flush()
 	for _, s := range cs.Suggestions {

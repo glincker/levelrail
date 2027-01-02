@@ -325,7 +325,7 @@ func (c *CopyController) writePassfile(ctx context.Context, desired *store.Desir
 	if err != nil {
 		return c.execFailed("creating the credential helper", err)
 	}
-	defer func() { _ = c.cfg.Runtime.Remove(context.Background(), id, true) }()
+	defer func() { _ = docker.RemoveDetached(context.Background(), c.cfg.Runtime, id) }()
 	if err := c.cfg.Runtime.Start(ctx, id); err != nil {
 		return c.execFailed("starting the credential helper", err)
 	}

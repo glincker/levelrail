@@ -275,7 +275,7 @@ function MoveBody({ app, volumes }: { app: string; volumes: string[] }) {
 
 const SQLITE_FILE = /\.(db|sqlite|sqlite3)$/i
 
-// A volume that cannot be listed, or is listed only in part, may still hold one.
+// A volume listed only in part may still hold one; an unread one offers nothing.
 function useMayHoldSqlite(app: string, volumes: string[], enabled: boolean) {
   return useQueries({
     queries: volumes.map((volume) => ({
@@ -286,7 +286,6 @@ function useMayHoldSqlite(app: string, volumes: string[], enabled: boolean) {
     combine: (results) =>
       results.some(
         (r) =>
-          r.isError ||
           r.data?.truncated === true ||
           (Array.isArray(r.data?.entries) &&
             r.data.entries.some(

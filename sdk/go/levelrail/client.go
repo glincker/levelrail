@@ -10,8 +10,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -38,6 +40,7 @@ type Client struct {
 	frame   int
 	err     error
 	pin     string
+	retries int
 }
 
 // DefaultTimeout bounds one non-streaming call; DefaultMaxFrameBytes bounds
@@ -45,6 +48,11 @@ type Client struct {
 const (
 	DefaultTimeout       = 30 * time.Second
 	DefaultMaxFrameBytes = 4 << 20
+	// DefaultMaxRetries is how often a failed read is sent again.
+	DefaultMaxRetries = 2
+
+	retryBase = 250 * time.Millisecond
+	retryMax  = 30 * time.Second
 )
 
 // Option customizes a Client.
@@ -60,12 +68,16 @@ func WithTLSFingerprint(fp string) Option { return func(c *Client) { c.pin = tls
 // WithTimeout sets the per-call timeout of the default client (streams exempt).
 func WithTimeout(d time.Duration) Option { return func(c *Client) { c.timeout = d } }
 
+// WithMaxRetries sets how often a failed GET is sent again; 0 turns retries off.
+// Writes are never retried.
+func WithMaxRetries(n int) Option { return func(c *Client) { c.retries = n } }
+
 // WithMaxFrameBytes caps the bytes of one SSE frame before ReadSSE errors.
 func WithMaxFrameBytes(n int) Option { return func(c *Client) { c.frame = n } }
 
 // New returns a client for baseURL (for example https://control.example.com).
 func New(baseURL, token string, opts ...Option) *Client {
-	c := &Client{baseURL: strings.TrimRight(baseURL, "/"), token: token, timeout: DefaultTimeout, frame: DefaultMaxFrameBytes}
+	c := &Client{baseURL: strings.TrimRight(baseURL, "/"), token: token, timeout: DefaultTimeout, frame: DefaultMaxFrameBytes, retries: DefaultMaxRetries}
 	c.http = &http.Client{}
 	for _, o := range opts {
 		o(c)
@@ -114,6 +126,8 @@ type APIError struct {
 	Code      string
 	FixID     string
 	RequestID string
+	// RetryAfter is the wait the server asked for, zero when it named none.
+	RetryAfter time.Duration
 }
 
 func (e *APIError) Error() string { return fmt.Sprintf("levelrail: HTTP %d: %s", e.Status, e.Message) }
@@ -194,15 +208,57 @@ func (c *Client) request(ctx context.Context, opID string, params []string, q ur
 		cp.Timeout = 0
 		hc = &cp
 	}
-	resp, err := hc.Do(req)
-	if err != nil {
-		return nil, err
+	for attempt := 0; ; attempt++ {
+		resp, err := hc.Do(req)
+		if err == nil {
+			if resp.StatusCode/100 == 2 {
+				return resp, nil
+			}
+			err = readAPIError(resp)
+			_ = resp.Body.Close()
+		}
+		if op.Method != http.MethodGet || attempt >= c.retries || ctx.Err() != nil || !isTransient(err) {
+			return nil, err
+		}
+		wait := retryBase << attempt
+		var apiErr *APIError
+		if errors.As(err, &apiErr) && apiErr.RetryAfter > 0 {
+			wait = apiErr.RetryAfter
+		}
+		if wait > retryMax {
+			return nil, err
+		}
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(wait):
+		}
 	}
-	if resp.StatusCode/100 != 2 {
-		defer func() { _ = resp.Body.Close() }()
-		return nil, readAPIError(resp)
+}
+
+// isTransient reports whether a restarting server or proxy explains err.
+func isTransient(err error) bool {
+	var apiErr *APIError
+	if errors.As(err, &apiErr) {
+		switch apiErr.Status {
+		case http.StatusTooManyRequests, http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+			return true
+		}
+		return false
 	}
-	return resp, nil
+	var netErr net.Error
+	return errors.As(err, &netErr) || errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF)
+}
+
+// parseRetryAfter reads delta seconds or an HTTP date.
+func parseRetryAfter(v string) time.Duration {
+	if secs, err := strconv.Atoi(v); err == nil {
+		return max(0, time.Duration(secs)*time.Second)
+	}
+	if at, err := http.ParseTime(v); err == nil {
+		return max(0, time.Until(at))
+	}
+	return 0
 }
 
 func readAPIError(resp *http.Response) error {
@@ -222,7 +278,7 @@ func readAPIError(resp *http.Response) error {
 	if msg == "" {
 		msg = http.StatusText(resp.StatusCode)
 	}
-	apiErr := &APIError{Status: resp.StatusCode, Message: msg, Code: env.Code, RequestID: env.RequestID}
+	apiErr := &APIError{Status: resp.StatusCode, Message: msg, Code: env.Code, RequestID: env.RequestID, RetryAfter: parseRetryAfter(resp.Header.Get("Retry-After"))}
 	if env.Fix != nil {
 		apiErr.FixID = env.Fix.ID
 	}

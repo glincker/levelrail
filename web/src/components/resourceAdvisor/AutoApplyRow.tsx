@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/formatDate'
 import { useTranslation } from 'react-i18next'
 import { RewindGlassIcon } from '@thesvg/ui-react'
 import { Switch } from '@/components/ui/switch'
@@ -8,7 +9,7 @@ import {
 
 // Compact status of automatic apply for one app; renders nothing while the beta is off.
 export function AutoApplyRow({ name }: { name: string }) {
-  const { t, i18n } = useTranslation('resourceAdvisor')
+  const { t } = useTranslation('resourceAdvisor')
   const { data } = useAdvisorAutoApply(name)
   const setOptOut = useSetAdvisorOptOut(name)
   if (!data || (!data.enabled && !data.status)) return null
@@ -27,7 +28,7 @@ export function AutoApplyRow({ name }: { name: string }) {
           {data.status && data.applied_at
             ? t(`auto.status.${data.status}`, {
                 dimension: t(`auto.dimension.${data.dimension ?? 'memory'}`),
-                when: new Date(data.applied_at).toLocaleString(i18n.language),
+                when: formatDateTime(data.applied_at),
               })
             : t('auto.none')}
         </span>

@@ -71,6 +71,7 @@
     "restartSchedule": "Restart schedule",
     "startAfter": "Start after",
     "identity": "Workload identity",
+    "webhookInbox": "Webhook inbox",
     "devices": "Devices",
     "scheduled": "Scheduled deploys",
     "cancelSuperseded": "Cancel superseded deploys",
@@ -81,7 +82,11 @@
     "ciDeploy": "CI deploy trust",
     "ciTemplates": "CI pipeline files",
     "healthProbe": "Health probe",
-    "sleep": "Sleep when idle"
+    "sleep": "Sleep when idle",
+    "startCommand": "Start command",
+    "publishedPorts": "Published ports",
+    "dnsNames": "Internal DNS names",
+    "processUser": "Process user"
   },
   "chips": {
     "on": "On",
@@ -247,7 +252,8 @@
       "retry": "Next retry in {{seconds}} s",
       "deploy": "Last deploy failed",
       "log": "Error in the logs",
-      "condition": "Not ready"
+      "condition": "Not ready",
+      "createFailedNext": "Fix this cause, then restart the app."
     },
     "history": {
       "title": "Restart history",

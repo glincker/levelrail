@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/formatDate'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -8,7 +9,7 @@ import { useLatestOutage, useRunMissed } from '../../queries/outages'
 
 // The latest reboot, restart or uplink loss and what it left behind.
 export function OutageReport() {
-  const { t, i18n } = useTranslation('outages')
+  const { t } = useTranslation('outages')
   const { data } = useLatestOutage()
   const run = useRunMissed()
   const [preview, setPreview] = useState(false)
@@ -18,7 +19,13 @@ export function OutageReport() {
     `/api/v1/apps/${encodeURIComponent(app)}/scheduled-tasks/${encodeURIComponent(id)}/run`
   const backupPath = (database: string) =>
     `/api/v1/databases/${encodeURIComponent(database)}/backups`
+  const restartPath = (app: string) =>
+    `/api/v1/apps/${encodeURIComponent(app)}/restart`
   const missed = [
+    ...data.apps_not_back.map((app) => ({
+      label: t('restartApp', { name: app }),
+      path: restartPath(app),
+    })),
     ...data.missed_tasks.map((task) => ({
       label: t('task', { app: task.app, schedule: task.schedule }),
       path: taskPath(task.app, task.id),
@@ -69,6 +76,7 @@ export function OutageReport() {
       </a>
     ) : null
   const nothing =
+    !data.apps_unknown &&
     !data.apps_not_back.length &&
     !data.missed_tasks.length &&
     !data.missed_backups.length
@@ -78,11 +86,16 @@ export function OutageReport() {
       <h3 className="text-sm font-medium">{t(`kind.${data.kind}`)}</h3>
       <p className="text-sm text-muted-foreground">
         {t('when', {
-          from: new Date(data.started_at).toLocaleString(i18n.language),
+          from: formatDateTime(data.started_at),
           minutes: Math.round(data.duration_seconds / 60),
         })}
       </p>
       {nothing ? <p className="text-sm">{t('allBack')}</p> : null}
+      {data.apps_unknown ? (
+        <p role="alert" className="text-sm text-tone-warning">
+          {t('appsUnknown')}
+        </p>
+      ) : null}
       <ul className="space-y-2 text-sm">
         {data.apps_not_back.map((app) => (
           <li key={app} className="flex flex-wrap items-center gap-3">
@@ -90,6 +103,14 @@ export function OutageReport() {
               {t('notBack', { name: app })}
             </a>
             {logsLink(app)}
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={run.isPending}
+              onClick={() => start(restartPath(app))}
+            >
+              {t('restart')}
+            </Button>
           </li>
         ))}
         {data.missed_tasks.map((task) => (

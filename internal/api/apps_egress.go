@@ -90,11 +90,17 @@ func (rt *Router) handleSetAppEgressPolicy(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	// The sidecar shares the app's network namespace, so NET_ADMIN or NET_RAW could remove the rules.
-	if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil {
-		if elevated := elevatedCapsOf(svc.GrantedCaps); len(elevated) > 0 {
-			writeError(w, http.StatusConflict, "this app holds "+strings.Join(elevated, " and ")+", which could remove an egress policy; drop the capability first")
-			return
-		}
+	svc, err := rt.apps.GetDesiredService(r.Context(), name)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		writeError(w, http.StatusNotFound, "app not found")
+		return
+	} else if err != nil {
+		rt.internalError(w, "api: set app egress policy: load app failed", err, slog.String("name", name))
+		return
+	}
+	if elevated := elevatedCapsOf(svc.GrantedCaps); len(elevated) > 0 {
+		writeError(w, http.StatusConflict, "this app holds "+strings.Join(elevated, " and ")+", which could remove an egress policy; drop the capability first")
+		return
 	}
 
 	if err := rt.apps.UpdateServiceEgressPolicy(r.Context(), name, policy); errors.Is(err, store.ErrServiceNotFound) {

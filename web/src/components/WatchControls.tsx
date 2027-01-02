@@ -6,6 +6,7 @@ import { Progress } from '@/components/ui/progress'
 import { toast } from '@/components/ui/toast'
 import { useRollbackToDeploy } from '../queries/deployControl'
 import { useRollbackTargets, useStopWatch } from '../queries/deployGate'
+import { RollbackUnavailable } from './RollbackUnavailable'
 import type { WatchStatus } from '../types/deployGate'
 
 const SECONDS_PER_MINUTE = 60
@@ -69,7 +70,9 @@ export function WatchActions({ appName }: { appName: string }) {
   const { t } = useTranslation('deploySafety')
   const stop = useStopWatch(appName)
   const rollback = useRollbackToDeploy(appName)
-  const { data: targets } = useRollbackTargets(appName)
+  const targetsQuery = useRollbackTargets(appName)
+  const targets = targetsQuery.data
+  const targetsFailed = targetsQuery.isError && !targets
   const target = targets?.find((x) => !x.live)
 
   return (
@@ -94,6 +97,9 @@ export function WatchActions({ appName }: { appName: string }) {
       >
         {t('watch.stop')}
       </Button>
+      {targetsFailed ? (
+        <RollbackUnavailable onRetry={() => void targetsQuery.refetch()} />
+      ) : null}
       <ConfirmAction
         trigger={(open) => (
           <Button

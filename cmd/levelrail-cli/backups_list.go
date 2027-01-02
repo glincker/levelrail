@@ -47,14 +47,10 @@ func runBackupsList(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	history = applyListOpts(history, lo)
 
-	if err := renderResult(stdout, of.Format, of.Query, history, func() {
+	return renderOrFail(stdout, stderr, of, history, func() {
 		printBackupHistoryTable(stdout, history)
 		printBackupFailureHint(stdout, prog, history)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // printBackupHistoryTable prints a compact, aligned table of backup

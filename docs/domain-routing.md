@@ -265,6 +265,8 @@ A config reload (a new domain, a deploy cutover) does not cut open WebSockets, s
 
 Request limits and the trusted proxy list can also be changed without a restart: Domains, Platform settings, "Request limits and trusted proxies" in the dashboard, `levelrail-cli settings edge get|set|fix`, or `GET`/`PUT /api/v1/settings/ingress/edge` (changing needs root). A saved value applies on the next reconcile and an environment variable above, when set, wins and shows as locked. Trusting another proxy asks for confirmation (`--confirm-weakening`, or `confirm_weakening` in the API), and once `ingress.trusted_proxies` is saved in the runtime settings the list can only be changed there. Header size, the header read timeout and the idle timeout belong to the shared HTTP server, so they are instance wide. The request body cap can also be set per app: the Request size cap card on the app's Domains tab, `levelrail-cli ingress-limits show|set|clear APP`, or `GET`/`PUT /api/v1/apps/{name}/ingress-limits`. An app cap replaces the instance cap for that app's domains.
 
+The same command and route set how the ingress reaches an app. `--protocol h2c` (`upstream_protocol`, or `upstreamProtocol: h2c` in app.yaml) speaks cleartext HTTP/2 to the replicas, which gRPC servers without TLS need; websocket upgrades do not work over it. `--max-in-flight N` (`max_in_flight`, or `maxInFlight`) caps requests in flight on each replica. When every replica is at its cap the ingress answers 503 at once.
+
 Per-app monthly spend caps (warn at 50, 80 and 100 percent by default, with throttle or pause only when you opt in per app) are described in [Spend caps](/spend-caps); the cap card sits on the app's Deploys tab.
 
 ### Concurrent requests and body read time

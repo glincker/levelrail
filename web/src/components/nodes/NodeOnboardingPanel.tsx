@@ -211,7 +211,7 @@ function SlowJoinHints() {
   return (
     <div
       role="alert"
-      className="space-y-2 rounded-lg border border-tone-warning-border bg-tone-warning-soft p-3 text-sm"
+      className="space-y-2 rounded-xl border border-tone-warning-border bg-tone-warning-soft p-3 text-sm"
     >
       <p className="flex items-center gap-2 font-medium text-tone-warning">
         <TriangleAlertGlassIcon size="1.4em" aria-hidden="true" />

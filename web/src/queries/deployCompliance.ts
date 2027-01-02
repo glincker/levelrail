@@ -8,6 +8,7 @@ import type {
 } from '../types/deployCompliance'
 import { deployPolicyKeys, type PolicyRuleId } from './deployPolicies'
 import { useApiMutation } from './useApiMutation'
+import { CATALOG_STALE_MS } from '../lib/queryStale'
 
 const BASE = '/api/v1/deploy-policies'
 
@@ -20,6 +21,7 @@ export const complianceKeys = {
 export function usePolicyPresets() {
   return useQuery({
     queryKey: complianceKeys.presets(),
+    staleTime: CATALOG_STALE_MS,
     queryFn: async ({ signal }) => {
       const body = await apiRequest<{ presets: PolicyPreset[] }>(
         `${BASE}/presets`,

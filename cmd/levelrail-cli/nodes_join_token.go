@@ -43,21 +43,31 @@ func runNodesJoinToken(prog string, args []string, stdout, stderr io.Writer, loo
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("write cloud-config: %w", err))
 		}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+	return renderOrFail(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "join token value (shown once, not recoverable again): %s\n", created.Token)
 		_, _ = fmt.Fprintf(stdout, "expires at: %s\n", created.ExpiresAt.Format("2006-01-02T15:04:05Z07:00"))
 		if created.CAFingerprint != "" {
 			_, _ = fmt.Fprintf(stdout, "control plane CA fingerprint (set APP_CA_FINGERPRINT on the agent): %s\n", created.CAFingerprint)
 		}
+		_, _ = fmt.Fprintln(stdout)
+		opts := installAgentOpts{Name: req.NodeName, Version: agentReleaseVersion(client)}
 		if created.JoinCommands != nil {
-			_, _ = fmt.Fprintln(stdout)
-			printJoinCommands(stdout, created, installAgentOpts{Name: req.NodeName, Version: agentReleaseVersion(client)})
+			printJoinCommands(stdout, created, opts)
+		} else {
+			// Placeholders, so the token is shown only once above.
+			steps := created
+			steps.Token = "<JOIN_TOKEN>"
+			if steps.ControlPlaneAddr == "" {
+				steps.ControlPlaneAddr = "<CONTROL_PLANE_HOST:9443>"
+			}
+			printInstallAgentScript(stdout, steps, opts)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+		name := req.NodeName
+		if name == "" {
+			name = "<name>"
+		}
+		_, _ = fmt.Fprintf(stdout, "then wait for it: %s nodes wait %s --for online\n", prog, name)
+	})
 }
 
 func nodesJoinTokenUsage(prog string) string {

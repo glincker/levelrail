@@ -245,6 +245,7 @@ func settingsCopyProbeText(p store.ServiceProbe) string {
 			parts = append(parts, fmt.Sprintf("%s=%v", key, v))
 		}
 	}
+	add(p.Port != 0, "port", p.Port)
 	add(p.Path != "", "path", p.Path)
 	add(p.Scheme != "", "scheme", p.Scheme)
 	add(p.Host != "", "host", p.Host)

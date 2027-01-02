@@ -497,4 +497,56 @@ describe('SecretProvidersSection', () => {
       expect(screen.queryByText('secretBackend.warningsTitle')).toBeNull()
     })
   })
+
+  it('saves a Google service account key without environment or base URL', async () => {
+    const calls: RequestInit[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, init?: RequestInit) => {
+        if (init?.method === 'PUT') {
+          calls.push(init)
+          return Promise.resolve(new Response('{}'))
+        }
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              providers: [
+                {
+                  name: 'gc',
+                  type: 'gcp_secret_manager',
+                  project: 'my-project',
+                  environment: '',
+                  self_hosted: false,
+                  has_token: false,
+                  updated_at: '2026-11-07T00:00:00Z',
+                },
+              ],
+            }),
+          ),
+        )
+      }),
+    )
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <SecretProvidersSection />
+      </QueryClientProvider>,
+    )
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'secretProviders.edit' }),
+    )
+    expect(screen.queryByLabelText('secretProviders.envInfisical')).toBeNull()
+    expect(screen.queryByLabelText('secretProviders.baseUrl')).toBeNull()
+    fireEvent.change(screen.getByLabelText('secretProviders.gcpKey'), {
+      target: { value: '{"client_email":"a","private_key":"b"}' },
+    })
+    await userEvent.click(
+      screen.getByRole('button', { name: 'secretProviders.save' }),
+    )
+    await waitFor(() => expect(calls).toHaveLength(1))
+    expect(JSON.parse(calls[0]?.body as string)).toEqual({
+      type: 'gcp_secret_manager',
+      project: 'my-project',
+      token: '{"client_email":"a","private_key":"b"}',
+    })
+  })
 })

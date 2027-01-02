@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -176,5 +177,28 @@ func TestHandleListGitHubAppBranches_NotConnected(t *testing.T) {
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/github-app/repos/acme/widgets/branches", ""))
 	if rec.Code != http.StatusConflict {
 		t.Fatalf("status = %d, want 409, body = %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestAccountTokenDropsAdministration(t *testing.T) {
+	var asked cloneTokenRequest
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			_, _ = w.Write([]byte(`{"id":7,"permissions":{"administration":"write","contents":"read"}}`))
+			return
+		}
+		if err := json.NewDecoder(r.Body).Decode(&asked); err != nil {
+			t.Error(err)
+		}
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write([]byte(`{"token":"t","expires_at":"2030-01-01T00:00:00Z"}`))
+	}))
+	defer srv.Close()
+	rt := &Router{githubAppClient: &githubapp.Client{HTTP: srv.Client(), BaseURL: srv.URL}}
+	if _, err := rt.mintGitHubAppAccountToken(context.Background(), "https://github.com", "jwt", 7); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := asked.Permissions["administration"]; ok || asked.Permissions["contents"] != "read" || asked.Repositories != nil {
+		t.Fatalf("asked = %+v", asked)
 	}
 }

@@ -7,8 +7,9 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
 import { buildRunnerKeys } from './buildRunners'
+import { apiRequest } from '@/lib/apiRequest'
 
 export const BUILD_TRUST_TIERS = ['server', 'managed', 'personal'] as const
 export type BuildTrustTier = (typeof BUILD_TRUST_TIERS)[number]
@@ -29,16 +30,6 @@ export const environmentBuildersKeys = {
   one: (envId: string) => ['environment-builders', envId] as const,
 }
 
-async function json<T>(res: Response, what: string): Promise<T> {
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
-}
-
 function buildersUrl(envId: string): string {
   return `/api/v1/environments/${encodeURIComponent(envId)}/builders`
 }
@@ -47,10 +38,10 @@ export function environmentBuildersOptions(envId: string) {
   return queryOptions({
     queryKey: environmentBuildersKeys.one(envId),
     queryFn: async ({ signal }) =>
-      json<EnvironmentBuilders>(
-        await fetch(buildersUrl(envId), { signal }),
-        'fetch environment builders',
-      ),
+      apiRequest<EnvironmentBuilders>(buildersUrl(envId), {
+        signal,
+        fallbackMessage: 'fetch environment builders failed',
+      }),
     retry: false,
   })
 }
@@ -63,14 +54,11 @@ export function useSaveEnvironmentBuilders(envId: string) {
   const queryClient = useQueryClient()
   return useMutation<EnvironmentBuilders, ApiError, string[]>({
     mutationFn: async (allowed) =>
-      json<EnvironmentBuilders>(
-        await fetch(buildersUrl(envId), {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ allowed_builders: allowed }),
-        }),
-        'save environment builders',
-      ),
+      apiRequest<EnvironmentBuilders>(buildersUrl(envId), {
+        method: 'PUT',
+        body: { allowed_builders: allowed },
+        fallbackMessage: 'save environment builders failed',
+      }),
     onSuccess: (view) => {
       queryClient.setQueryData(environmentBuildersKeys.one(envId), view)
     },
@@ -85,14 +73,11 @@ export function useSetNodeBuildTrust() {
     { id: string; tier: BuildTrustTier }
   >({
     mutationFn: async ({ id, tier }) =>
-      json(
-        await fetch(`/api/v1/nodes/${encodeURIComponent(id)}/build-trust`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ build_trust: tier }),
-        }),
-        'set build trust',
-      ),
+      apiRequest(`/api/v1/nodes/${encodeURIComponent(id)}/build-trust`, {
+        method: 'PUT',
+        body: { build_trust: tier },
+        fallbackMessage: 'set build trust failed',
+      }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: buildRunnerKeys.all })
     },

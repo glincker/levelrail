@@ -35,6 +35,7 @@ import { passkeyBlock } from '../lib/passkeyHost'
 import { ResumedApprovalWait } from './ResumedApprovalWait'
 import { SignInOtherWays } from './SignInOtherWays'
 import { KeepSignedIn } from './signin/KeepSignedIn'
+import { useRememberCookie } from './signin/useRememberCookie'
 
 type Step =
   | { kind: 'username' }
@@ -89,6 +90,7 @@ export function SignInFlow({
   const { t } = useTranslation('signIn')
   const { t: tp } = useTranslation('passkeys')
   const options = useQuery(loginOptionsQueryOptions())
+  useRememberCookie(options.data?.remember_days ?? 0)
   const block = passkeyBlock(
     options.data,
     window.location.hostname,
@@ -359,7 +361,10 @@ export function SignInFlow({
               }}
             />
           </Field>
-          <KeepSignedIn days={options.data?.remember_days ?? 0} />
+          <KeepSignedIn
+            days={options.data?.remember_days ?? 0}
+            idle={options.data?.remember_idle}
+          />
           <Button
             type="submit"
             className="w-full gap-2 disabled:bg-foreground/10 disabled:text-muted-foreground disabled:opacity-100"

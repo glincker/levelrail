@@ -10,6 +10,8 @@ export interface OutageReportData {
   ended_at: string
   duration_seconds: number
   apps_not_back: string[]
+  // The saved app list could not be read, so "all back" is unknown.
+  apps_unknown?: boolean
   missed_tasks: { id: string; app: string; schedule: string }[]
   missed_backups: { database: string; schedule: string }[]
 }

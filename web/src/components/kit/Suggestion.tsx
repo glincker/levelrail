@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -29,7 +30,8 @@ export function Suggestion({
   actions,
   onDismiss,
 }: SuggestionProps) {
-  const t = TONE[tone]
+  const { t } = useTranslation('common')
+  const toneStyle = TONE[tone]
   const [busy, setBusy] = useState<number | null>(null)
   const anyPending = busy !== null || actions.some((a) => a.pending)
 
@@ -51,14 +53,14 @@ export function Suggestion({
     >
       <span
         aria-hidden="true"
-        className={cn('absolute inset-y-0 left-0 w-1', t.solid)}
+        className={cn('absolute inset-y-0 left-0 w-1', toneStyle.solid)}
       />
       {icon && (
         <span
           className={cn(
             'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5',
-            t.soft,
-            t.text,
+            toneStyle.soft,
+            toneStyle.text,
           )}
         >
           {icon}
@@ -93,7 +95,7 @@ export function Suggestion({
       {onDismiss && (
         <button
           type="button"
-          aria-label="Dismiss"
+          aria-label={t('draft.dismiss', { defaultValue: 'Dismiss' })}
           onClick={onDismiss}
           className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
         >

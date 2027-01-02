@@ -548,6 +548,7 @@
     "copyId": "Copiar ID",
     "rollbackPrevious": "Revertir",
     "rollbackPreviousWhy": "Volver a servir {{image}}.",
+    "instantUndoReady": "Deshacer instantáneo listo",
     "reason": "Motivo: {{reason}}",
     "status": {
       "done": "Completado",

@@ -37,6 +37,10 @@ export const APP_SETTINGS: readonly AppSettingEntry[] = [
   entry('build', 'buildCache', 'buildkit layers bucket'),
   entry('build', 'buildRunner', 'builder node placement'),
   entry('run', 'port', 'listen expose http', true),
+  entry('run', 'processUser', 'user uid group root working directory workdir'),
+  entry('run', 'dnsNames', 'internal dns name hostname alias mesh'),
+  entry('run', 'publishedPorts', 'published ports udp tcp bind address expose'),
+  entry('run', 'startCommand', 'start command entrypoint argv cmd'),
   entry('run', 'registryLogin', 'private image pull credential docker ghcr'),
   entry('run', 'strategy', 'rolling recreate blue-green replicas'),
   entry('run', 'rolloutPolicy', 'surge unavailable waves'),
@@ -67,6 +71,11 @@ export const APP_SETTINGS: readonly AppSettingEntry[] = [
   entry('automation', 'badge', 'readme status shield'),
   entry('automation', 'githubActions', 'workflow checks deployment'),
   entry('automation', 'ciDeploy', 'oidc trust token pipeline'),
+  entry(
+    'automation',
+    'webhookInbox',
+    'webhook inbox signed replay delivery github',
+  ),
   entry('automation', 'ciTemplates', 'gitlab circleci jenkins buildkite'),
 ]
 

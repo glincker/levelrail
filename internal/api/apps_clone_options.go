@@ -156,8 +156,9 @@ func (rt *Router) copyFileSecrets(ctx context.Context, from, to string, files []
 
 // unclonedEnvironmentFields adds what this caller may not carry over to the fixed list.
 func (rt *Router) unclonedEnvironmentFields(r *http.Request, sources []store.DesiredService) ([]string, error) {
-	var noFiles, noDatabases bool
+	var noFiles, noDatabases, fixedNetworks bool
 	for _, svc := range sources {
+		fixedNetworks = fixedNetworks || hasFixedNetworks(svc)
 		w, err := rt.allowedCloneWiring(r, svc)
 		if err != nil {
 			return nil, err
@@ -171,6 +172,9 @@ func (rt *Router) unclonedEnvironmentFields(r *http.Request, sources []store.Des
 	}
 	if noFiles {
 		out = append(out, "files")
+	}
+	if fixedNetworks {
+		out = append(out, "network_addresses")
 	}
 	return out, nil
 }
@@ -224,19 +228,52 @@ func (rt *Router) validateCloneEnvironment(ctx context.Context, source store.Des
 	return nil
 }
 
+// cloneTarget identifies a clone just saved, for rollbackCloneOf. The caller holds its name lock.
+func (rt *Router) cloneTarget(reqCtx context.Context, name string) (string, error) {
+	ctx := context.WithoutCancel(reqCtx)
+	saved, err := rt.apps.GetDesiredService(ctx, name)
+	if err != nil {
+		return "", fmt.Errorf("load clone %q: %w", name, err)
+	}
+	return rt.deleteTarget(ctx, *saved)
+}
+
+// rollbackCloneOf is rollbackClone for a caller that knows the group and the target the clone
+// was saved with, so an app that took the name since is left alone. An empty target keeps the app.
+func (rt *Router) rollbackCloneOf(reqCtx context.Context, name, appID, made string) {
+	rt.rollbackCloneGuarded(reqCtx, name, func(cur store.DesiredService) error {
+		target, err := rt.deleteTarget(context.WithoutCancel(reqCtx), cur)
+		if err != nil {
+			return err
+		}
+		if made == "" || target != made || cur.AppID != appID {
+			return errors.New("the name now belongs to another app")
+		}
+		return nil
+	})
+}
+
 // rollbackClone removes a partially created clone so a retry does not
-// conflict with it. Cleanup outlives a canceled request.
+// conflict with it. The delete erases its secrets under the name lock.
 func (rt *Router) rollbackClone(reqCtx context.Context, name string) {
+	rt.rollbackCloneGuarded(reqCtx, name, nil)
+}
+
+// rollbackCloneGuarded outlives a canceled request.
+func (rt *Router) rollbackCloneGuarded(reqCtx context.Context, name string, guard func(store.DesiredService) error) {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(reqCtx), cloneRollbackTimeout)
 	defer cancel()
-	if rt.secrets != nil && secrets.AppNamespace(name) == nil {
-		if err := rt.secrets.DeleteAll(ctx, name); err != nil {
-			rt.logger.Error("api: clone app: roll back secrets failed", slog.String("error", err.Error()), slog.String("new_name", name))
-		}
-	}
-	if _, err := rt.deleteApp(ctx, name); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
+	_, err := rt.deleteAppGuarded(ctx, name, guard)
+	if err != nil && !errors.Is(err, store.ErrServiceNotFound) {
 		rt.logger.Error("api: clone app: roll back failed", slog.String("error", err.Error()), slog.String("new_name", name))
 	}
+}
+
+// hasFixedNetworks reports addresses cloneRuntime drops.
+func hasFixedNetworks(svc store.DesiredService) bool {
+	return svc.Runtime != nil && slices.ContainsFunc(svc.Runtime.Networks, func(n spec.ServiceNetwork) bool {
+		return n.Subnet != "" || n.Gateway != "" || n.IPv4Address != ""
+	})
 }
 
 type clonePreviewResource struct {
@@ -298,6 +335,9 @@ func (rt *Router) handleClonePreview(w http.ResponseWriter, r *http.Request) {
 		} else {
 			res.WillNotCopy = append(res.WillNotCopy, "database connections (needs read:sensitive on the source app and write on the database)")
 		}
+	}
+	if hasFixedNetworks(*source) {
+		res.WillNotCopy = append(res.WillNotCopy, "fixed network subnets and addresses (the source holds them, set new ones on the copy)")
 	}
 	if len(source.DependsOn) > 0 {
 		res.WillNotCopy = append(res.WillNotCopy, "depends_on (the other services stay with the source stack)")

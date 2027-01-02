@@ -14,6 +14,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -226,6 +227,7 @@ func (rt *Router) handleMajorUpgrade(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	go func() { //nolint:gosec // deliberately not r.Context(): cancelled when the handler returns, same reasoning as handleTriggerRestore
+		defer safego.RecoverThen("major upgrade", func() { rt.failMajorUpgradeRun(id) })
 		if err := rt.majorUpgrader.RunMajorUpgrade(context.Background(), id, name, req.Version); err != nil {
 			rt.logger.Error("api: major upgrade failed", slog.String("error", err.Error()), slog.String("id", id), slog.String("database", name))
 		}
@@ -362,6 +364,7 @@ func (rt *Router) handleRollbackMajorUpgrade(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	go func() { //nolint:gosec // see handleMajorUpgrade
+		defer safego.RecoverThen("major upgrade rollback", func() { rt.failMajorUpgradeRun(u.ID) })
 		if err := rt.majorUpgrader.Rollback(context.Background(), u.ID); err != nil {
 			rt.logger.Error("api: major upgrade rollback failed", slog.String("error", err.Error()), slog.String("id", u.ID), slog.String("database", name))
 		}

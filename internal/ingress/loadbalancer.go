@@ -71,6 +71,7 @@ type HTTPTransport struct {
 	ResponseHeaderTimeout string             `json:"response_header_timeout,omitempty"`
 	ReadTimeout           string             `json:"read_timeout,omitempty"`
 	WriteTimeout          string             `json:"write_timeout,omitempty"`
+	Versions              []string           `json:"versions,omitempty"`
 }
 
 // LBRoute is one route's upstream pool and balancing settings. A

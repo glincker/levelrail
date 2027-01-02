@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/formatDate'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { SearchGlassIcon } from '@thesvg/ui-react'
@@ -68,7 +69,7 @@ export function DeployLogSearch({ appName }: { appName: string }) {
                     params={{ name: appName, deployId: m.deploy_id }}
                     className="text-primary underline-offset-2 hover:underline"
                   >
-                    {new Date(m.started_at).toLocaleString()}
+                    {formatDateTime(m.started_at)}
                   </Link>{' '}
                   <code className="font-mono break-all">{m.text}</code>
                 </li>

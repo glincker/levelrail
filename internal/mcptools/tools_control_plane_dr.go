@@ -23,7 +23,7 @@ type controlPlaneDrillOutput struct {
 func registerControlPlaneDRTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_control_plane_dr_status",
-		Description: "Control plane DR status: destination, schedule, retention, last backup and drill, escrow, checklist, warnings. No key material.",
+		Description: "Control plane DR schedule, last backup and drill, escrow, warnings.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, apiclient.ControlPlaneDR, error) {
 		st, err := client.GetControlPlaneDR(ctx)
 		if err != nil {
@@ -45,7 +45,7 @@ func registerControlPlaneDRTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_control_plane_drill_status",
-		Description: "Last automated restore drill of control plane backups: when it ran, passed or partial (checksum only), duration, next due.",
+		Description: "Last control plane restore drill (partial is checksum only) and next due.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, controlPlaneDrillOutput, error) {
 		st, err := client.GetControlPlaneDR(ctx)
 		if err != nil {

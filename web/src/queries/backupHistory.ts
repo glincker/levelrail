@@ -16,6 +16,7 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type QueryClient,
 } from '@tanstack/react-query'
 import type {
   BackupHistoryRecord,
@@ -83,6 +84,29 @@ export function backupHistoryListQueryOptions(databaseName: string) {
     queryFn: ({ signal }) =>
       fetchBackupHistory(databaseName, undefined, signal),
   })
+}
+
+// Resolves once that backup stops running: false when it is not listed, so its
+// state is unknown. Its own key keeps list invalidations from cancelling it.
+export async function waitForBackup(
+  queryClient: QueryClient,
+  databaseName: string,
+  id: string,
+): Promise<boolean> {
+  for (;;) {
+    const records = await queryClient.fetchQuery({
+      queryKey: [...backupHistoryKeys.list(databaseName), id],
+      queryFn: ({ signal }) =>
+        fetchBackupHistory(databaseName, undefined, signal),
+      staleTime: 0,
+      retry: 3,
+    })
+    const record = records.find((r) => r.id === id)
+    if (record?.status !== 'running') return record !== undefined
+    await new Promise((resolve) =>
+      setTimeout(resolve, RUNNING_POLL_INTERVAL_MS),
+    )
+  }
 }
 
 // Plain useQuery, not suspense/loader-primed: the same reasoning

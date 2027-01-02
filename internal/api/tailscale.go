@@ -455,7 +455,7 @@ func (rt *Router) tailscaleChanged(ctx context.Context, enabled bool) {
 		if enabled {
 			cond.Reason, cond.Message = tailscale.ReasonConnecting, "applying the new settings"
 		}
-		if err := st.UpsertConditions(ctx, tailscale.ControllerName, []reconcile.Condition{cond}); err != nil {
+		if err := storeCondition(ctx, st, tailscale.ControllerName, cond); err != nil {
 			rt.logger.Warn("api: reset tailscale status failed", slog.String("error", err.Error()))
 		}
 	}

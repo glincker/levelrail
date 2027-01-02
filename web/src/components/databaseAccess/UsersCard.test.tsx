@@ -21,6 +21,16 @@ vi.mock('../../queries/databaseAccess', () => ({
         connections: 0,
         connection_limit: 0,
       },
+      {
+        name: 'shop',
+        kind: 'user',
+        preset: 'app_database',
+        can_login: true,
+        expired: false,
+        protected: false,
+        connections: 0,
+        connection_limit: 0,
+      },
     ],
     isLoading: false,
     error: null,
@@ -41,6 +51,17 @@ void testI18n.use(initReactI18next).init({
 })
 
 describe('UsersCard', () => {
+  it('labels an app database login', () => {
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <UsersCard databaseName="main" onCredential={vi.fn()} />
+      </I18nextProvider>,
+    )
+    expect(
+      screen.getAllByText(accessEn.users.preset.app_database).length,
+    ).toBeGreaterThan(0)
+  })
+
   it('sends nothing until rotate and disable are confirmed', async () => {
     render(
       <I18nextProvider i18n={testI18n}>

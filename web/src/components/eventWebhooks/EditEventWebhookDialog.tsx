@@ -10,6 +10,7 @@ import {
   ModalHeader,
   ModalShell,
 } from '@/components/ui/modal-shell'
+import { useDiscardConfirm } from '@/hooks/useUnsavedGuard'
 import {
   useEventWebhookTypes,
   useUpdateEventWebhook,
@@ -31,6 +32,13 @@ export function EditEventWebhookDialog({
   const [name, setName] = useState(webhook.name)
   const [url, setUrl] = useState(webhook.url)
   const [events, setEvents] = useState(webhook.events.join(', '))
+
+  const discard = useDiscardConfirm(
+    name !== webhook.name ||
+      url !== webhook.url ||
+      events !== webhook.events.join(', '),
+    onClose,
+  )
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -55,7 +63,7 @@ export function EditEventWebhookDialog({
     <ModalShell
       open
       onOpenChange={(open) => {
-        if (!open) onClose()
+        if (!open) discard.requestClose()
       }}
       size="md"
       keepOpenOnOutsidePress
@@ -111,7 +119,11 @@ export function EditEventWebhookDialog({
           </Alert>
         ) : null}
         <ModalFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={discard.requestClose}
+          >
             {t('form.cancel')}
           </Button>
           <Button
@@ -122,6 +134,7 @@ export function EditEventWebhookDialog({
           </Button>
         </ModalFooter>
       </form>
+      {discard.node}
     </ModalShell>
   )
 }

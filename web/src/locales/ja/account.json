@@ -99,6 +99,7 @@
       "account_email_change_requested": "メールアドレスの変更を要求しました",
       "account_email_changed": "メールアドレスを変更しました",
       "account_session_extended": "セッションを継続",
+      "account_session_remember_changed": "サインイン状態の保持を変更",
       "account_deleted": "アカウントを削除しました",
       "step_up_verified": "本人確認を再実施しました",
       "step_up_failed": "本人確認に失敗しました",

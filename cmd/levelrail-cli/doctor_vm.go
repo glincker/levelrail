@@ -18,7 +18,7 @@ import (
 var vmHiddenChecks = map[string]bool{
 	"firewall": true, "host_swap": true, "port_http": true, "port_https": true, "network": true,
 	"ingress_reach": true, "ingress_edge": true, "ingress_survives": true, "dashboard_https": true,
-	"dns_domains": true, "host_readiness": true, "unit_protection": true, "cloud_provider": true,
+	"dns_domains": true, "host_readiness": true, "host_overcommit": true, "unit_protection": true, "cloud_provider": true,
 	"cloud_firewall_layers": true, "idle_reclaim_risk": true, "published_port_reachability": true,
 }
 

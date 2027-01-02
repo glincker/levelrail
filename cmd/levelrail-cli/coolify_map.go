@@ -5,7 +5,6 @@ import (
 	"net/url"
 	"path"
 	"regexp"
-	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -59,6 +58,7 @@ type mappedApp struct {
 	Files       []mappedFile     `json:"files,omitempty"`
 	Issues      []migrationIssue `json:"issues,omitempty"`
 	Blocking    bool             `json:"blocking"`
+	Tags        []string         `json:"tags,omitempty"`
 
 	// SecretsFile is set by writeMigrationFiles (file mode) when real env
 	// values were fetched and written to a companion file.
@@ -99,7 +99,10 @@ type mappedService struct {
 	StartCommand  string       `json:"start_command,omitempty"`
 	Hooks         *mappedHooks `json:"hooks,omitempty"`
 	// BuildTimeKeys names variables the source exposed to the build; values live only in EnvLiteral.
-	BuildTimeKeys []string `json:"build_time_keys,omitempty"`
+	BuildTimeKeys []string       `json:"build_time_keys,omitempty"`
+	Volumes       []mappedVolume `json:"volumes,omitempty"`
+	// Runtime holds the docker run options that app.yaml can express.
+	Runtime *spec.RuntimeOptions `json:"runtime,omitempty"`
 	// Previews is set only by the Dokploy mapper, applied through the preview policy route.
 	Previews *mappedPreviews `json:"previews,omitempty"`
 	// Ingress holds validated auth, redirect and header settings from the source proxy; no credential.
@@ -188,6 +191,8 @@ func mapCoolifyApplication(app coolifyApplication, envs []coolifyEnvVar, include
 	out.Service.EnvKeys, out.Service.EnvLiteral, out.Issues = mapEnv(envs, includeSecretValues, out.Issues)
 	out.Issues = mapBuildSettings(app, envs, &out.Service, out.Issues)
 	out.Issues = mapReportOnly(app, out.ServiceName, out.Issues)
+	out.Tags = platformimport.ParseSourceTags(app.Tags)
+	out.Issues = mapRunOptions(app.DockerRunOptions, &out.Service, out.Issues)
 	out.Service.Ingress, out.Issues = mapIngress(app, out.ServiceName, out.Service.Domains, out.Issues)
 	if app.PreviewsEnabled {
 		out.Service.Previews = &mappedPreviews{}
@@ -313,12 +318,7 @@ func mapBuildSettings(app coolifyApplication, envs []coolifyEnvVar, svc *mappedS
 			svc.BuildTimeKeys = append(svc.BuildTimeKeys, e.Key)
 		}
 	}
-	for _, e := range envs {
-		if slices.Contains(platformimport.NodePinKeys, e.Key) {
-			issues = appendIssue(issues, "node_version", issuePlanned, fmt.Sprintf("the source pins Node through %s: pin it in the repository with engines.node in package.json or a .node-version file, which Railpack reads", e.Key))
-			break
-		}
-	}
+	issues = mapNodePin(envs, svc, issues)
 	sort.Strings(svc.BuildTimeKeys)
 	if len(svc.BuildTimeKeys) > 0 {
 		issues = appendIssue(issues, "environment_variables", issuePlanned, fmt.Sprintf("build-time variable(s) %s are stored as secrets with build access on apply; declare each as a build secret (RUN --mount=type=secret) or ARG where the build reads it", strings.Join(svc.BuildTimeKeys, ", ")))
@@ -350,14 +350,11 @@ func mapStaticBuild(install, build, start, publish string, svc *mappedService, i
 
 // mapReportOnly lists settings with no direct field here, each with a reason, so none is dropped silently.
 func mapReportOnly(app coolifyApplication, serviceName string, issues []migrationIssue) []migrationIssue {
-	if strings.TrimSpace(app.DockerRunOptions) != "" {
-		issues = appendIssue(issues, "custom_docker_run_options", issueDropped, "custom docker run options are not copied: translate each option into app settings by hand")
-	}
 	if app.WebhookGithub != "" || app.WebhookGitlab != "" || app.WebhookBitbucket != "" || app.WebhookGitea != "" {
 		issues = appendIssue(issues, "deploy_webhook", issuePlanned, fmt.Sprintf("a deploy webhook secret is set in the source (never read into this report): run apps build-hooks create %s --name deploy, point the git host or CI at the new URL, then remove the old webhook", serviceName))
 	}
 	if tags := platformimport.ParseSourceTags(app.Tags); len(tags) > 0 {
-		issues = appendIssue(issues, "tags", issuePlanned, fmt.Sprintf("source tags %s have no tag field here: group the apps in one project or give them a shared name prefix", strings.Join(tags, ", ")))
+		issues = appendIssue(issues, "tags", issuePlanned, fmt.Sprintf("source tags %s are attached by --apply; in file mode add them with apps tag <name> <tag>", strings.Join(tags, ", ")))
 	}
 	return issues
 }

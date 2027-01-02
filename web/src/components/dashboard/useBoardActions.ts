@@ -9,14 +9,14 @@ import {
   useUpdateDashboard,
 } from '@/queries/customDashboards'
 import type { CustomDashboard, DashboardDoc } from '@/types/dashboards'
+import { downloadContent } from '../../lib/download'
 
 function download(name: string, ext: string, body: string, type: string) {
-  const url = URL.createObjectURL(new Blob([body], { type }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `${name.replace(/[^a-z0-9-]+/gi, '-').toLowerCase()}.${ext}`
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadContent(
+    `${name.replace(/[^a-z0-9-]+/gi, '-').toLowerCase()}.${ext}`,
+    body,
+    type,
+  )
 }
 
 /** Create, import, rename, export and delete saved boards, with the toasts the old Dashboards page showed. */

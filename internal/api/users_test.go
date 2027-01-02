@@ -494,3 +494,27 @@ func requestWithReadScopedToken(t *testing.T, db *store.DB, req *http.Request) *
 	req.Header.Set("Authorization", "Bearer "+plaintext)
 	return req
 }
+
+func TestHandleCreateUser_PasswordContainingDisplayNameRejected(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+
+	body := `{"email":"third@example.com","display_name":"Marigold","password":"marigold-passphrase-91","abilities":["read"]}`
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/auth/users", body))
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want 400, body = %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestWeakPasswordWarning(t *testing.T) {
+	t.Parallel()
+	for _, pw := range []string{"password123", "short"} {
+		if WeakPasswordWarning(pw, "admin") == "" {
+			t.Errorf("WeakPasswordWarning(%q) is empty", pw)
+		}
+	}
+	if msg := WeakPasswordWarning("correct-horse-battery-staple", "admin"); msg != "" {
+		t.Errorf("a strong password warned: %s", msg)
+	}
+}

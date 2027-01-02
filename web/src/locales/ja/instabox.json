@@ -1,0 +1,235 @@
+{
+  "title": "サンドボックス",
+  "beta": "ベータ",
+  "loading": "読み込み中",
+  "loadError": "読み込めませんでした",
+  "retry": "再試行",
+  "cancel": "キャンセル",
+  "close": "閉じる",
+  "connect": {
+    "title": "InstaBox を接続",
+    "billing": "ボックスは InstaBox のサーバー上で動作し、料金は InstaBox から請求されます。",
+    "name": "名前",
+    "apiKey": "API キー",
+    "getKey": "instabox.sh で API キーを取得",
+    "submit": "接続",
+    "pending": "接続中",
+    "keyHint": "キーは ibk_ で始まります。",
+    "keyFormat": "InstaBox のキーではないようです。ibk_ で始まり、空白は含みません。",
+    "checking": "InstaBox でキーを確認しています",
+    "factStored": "Levelrail は InstaBox でキーを確認し、暗号化して保存します。再表示はしません。",
+    "factExpiry": "ボックスは有効期間が終わると自動で削除されます。",
+    "factScopes": "キーに次の権限を付けてください:",
+    "stepKey": "API キーを作成",
+    "stepCard": "カードを追加",
+    "cardWhy": "カードのないアカウントでは、InstaBox はボックスを作成しません。",
+    "stepPaste": "キーをここに貼り付け"
+  },
+  "account": {
+    "select": "アカウント",
+    "connected": "{{name}} ({{login}}) として接続中",
+    "disconnect": "接続解除",
+    "disconnectTitle": "InstaBox の接続を解除しますか?",
+    "disconnectWhich": "アカウント: {{name}} ({{login}})",
+    "disconnectBoxes": "Levelrail は保存した API キーを削除します。期限まで動き続けないように、不要なボックスは先に削除してください。"
+  },
+  "usage": "{{limit}} 件中 {{used}} 件のボックス",
+  "unmanaged": "外部で作成",
+  "expired": "期限切れ",
+  "left": {
+    "hours": "残り {{hours}} 時間 {{minutes}} 分",
+    "minutes": "残り {{minutes}} 分"
+  },
+  "newBox": {
+    "open": "新しいボックス",
+    "title": "新しいボックス",
+    "subtitle": "有効期間が終わるとボックスは削除されます。",
+    "name": "名前",
+    "lifetime": "有効期間",
+    "ttl": {
+      "30m": "30 分",
+      "1h": "1 時間",
+      "4h": "4 時間"
+    },
+    "submit": "ボックスを作成",
+    "pending": "作成中",
+    "nameRule": "小文字、数字、ハイフンを 63 文字まで。"
+  },
+  "exec": {
+    "run": "実行",
+    "running": "実行中",
+    "exitCode": "終了コード {{code}}",
+    "timedOut": "タイムアウト",
+    "truncated": "出力が長すぎるため省略されました。",
+    "stderr": "標準エラー",
+    "noOutput": "コマンドは何も出力しませんでした。"
+  },
+  "port": {
+    "range": "{{min}} から {{max}} までのポートを入力してください。",
+    "title": "ポートを開く",
+    "port": "ポート",
+    "access": "アクセス",
+    "private": "非公開",
+    "public": "公開",
+    "publicWarning": "リンクを知っているインターネット上の誰でもこのポートにアクセスできます。",
+    "submit": "開く",
+    "pending": "開いています",
+    "copy": "リンクをコピー",
+    "tokenNote": "このリンクにはアクセストークンが含まれます。信頼できる人にだけ共有してください。",
+    "opened": "このタブで開いたポート",
+    "linkShownOnce": "リンクは一度だけ表示されました。新しいリンクはポートを開き直すと表示されます。",
+    "closeAction": "閉じる",
+    "closeLabel": "ポート {{port}} を閉じる",
+    "closeTitle": "ポートを閉じる",
+    "closeBody": "ポート {{port}} へのリンクは使えなくなります。",
+    "closeConfirm": "ポートを閉じる"
+  },
+  "delete": {
+    "label": "{{name}} を削除",
+    "action": "削除",
+    "title": "このボックスを削除しますか?",
+    "box": "ボックス {{name}}(現在 {{state}})",
+    "expiry": "削除しない場合の期限は {{when}} です",
+    "lost": "ファイルと実行中のプロセスは失われます。",
+    "unmanaged": "このボックスは Levelrail で作成されたものではありません。",
+    "confirm": "ボックスを削除"
+  },
+  "stale": "最後に読み込んだ一覧を表示しています。{{error}}",
+  "runner": {
+    "title": "新しいボックスでコマンドを実行",
+    "command": "実行するコマンド",
+    "run": "新しいボックスで実行",
+    "step": {
+      "create": "ボックスを作成中",
+      "run": "コマンドを実行中"
+    },
+    "examples": "例",
+    "example": {
+      "script": "スクリプトを実行",
+      "machine": "マシンを確認",
+      "site": "ウェブサイトに接続"
+    },
+    "keepFor": "ボックスの保持時間"
+  },
+  "useCases": {
+    "title": "サンドボックスの活用予定",
+    "planned": "予定",
+    "restore": {
+      "title": "復元テスト",
+      "body": "使い捨てのボックスにバックアップを復元し、動くことを確認します。"
+    },
+    "preview": {
+      "title": "エージェントのプレビュー",
+      "body": "AI エージェントにボックスを渡し、サーバーから離れた場所で変更を試します。"
+    },
+    "compose": {
+      "title": "Compose のリハーサル",
+      "body": "デプロイ前に Compose ファイルをボックスで起動します。"
+    },
+    "build": {
+      "title": "追加のビルドマシン",
+      "body": "サーバーが混んでいるとき、重いビルドをボックスに回します。"
+    }
+  },
+  "hero": {
+    "title": "コマンドを隔離して実行",
+    "body": "InstaBox はコマンドを別のマシンで実行し、タイマーが終わるとそのマシンを削除します。",
+    "key": "API キーは暗号化して保存されます"
+  },
+  "card": {
+    "title": "ボックスの作成には InstaBox へのカード登録が必要です",
+    "body": "キーは有効です。InstaBox のダッシュボードでカードを追加してから、ここでもう一度お試しください。",
+    "action": "カードを追加",
+    "nothingRan": "コマンドは実行されていません。",
+    "retryRun": "コマンドを再試行",
+    "check": "カードを追加したので再確認"
+  },
+  "target": {
+    "label": "ボックス一覧",
+    "new": "新しいボックス",
+    "newHint": "コマンド用に作成され、時間が来ると削除されます",
+    "full": "{{limit}} 個中 {{used}} 個のボックスを使用中です。既存のボックスを選ぶか、1 つ削除してください。",
+    "nextFree": "次のボックスは {{when}} に削除されます。",
+    "ended": "このボックスはもう存在しません。出力はページを離れるまで残ります。",
+    "useNew": "新しいボックスを使う",
+    "paused": "このボックスは一時停止中です。コマンドを実行するには再開してください。",
+    "unmanaged": "このボックスは Levelrail の外で作成されたため、ここではコマンドを実行できません。"
+  },
+  "shell": {
+    "note": "コマンドは一度に 1 つずつ実行します。vim や top などの全画面プログラムや対話型プログラムは使えません。"
+  },
+  "plan": {
+    "title": "プランと使用量",
+    "inUse": "使用中",
+    "size": "最大ボックス",
+    "cpu": "{{value}} vCPU",
+    "memory": "メモリ {{value}}",
+    "disk": "ディスク {{value}}",
+    "spent": "今期の利用額",
+    "spentUntil": "利用額（期間終了 {{when}}）",
+    "credits": "クレジット残高",
+    "starts": "使用した起動回数",
+    "of": "{{total}} 中 {{value}}",
+    "tier": "{{tier}} プラン",
+    "error": "プランを読み込めませんでした。"
+  },
+  "template": {
+    "label": "テンプレート",
+    "default": "既定",
+    "none": "使用できるテンプレートがありません",
+    "error": "テンプレートを読み込めませんでした。新しいボックスには InstaBox の既定が使われます。",
+    "reason": {
+      "plan": "ご利用のプランに含まれていません",
+      "restricted": "InstaBox により制限されています",
+      "other": "現在は起動できません"
+    }
+  },
+  "power": {
+    "pause": "一時停止",
+    "resume": "再開",
+    "logs": "ログ",
+    "elsewhereTitle": "このボックスは外部で作成されました。続行しますか？",
+    "fork": "フォーク",
+    "snapshot": "スナップショットを保存"
+  },
+  "logs": {
+    "title": "{{name}} のログ",
+    "subtitle": "コンソール出力にはパスワードやトークンが含まれることがあります。",
+    "console": "コンソール",
+    "unavailable": "コンソールを利用できません。{{reason}}",
+    "truncated": "コンソールの末尾のみを表示しています。",
+    "empty": "コンソールは空です。",
+    "history": "このボックスの履歴",
+    "refresh": "更新"
+  },
+  "snapshots": {
+    "title": "スナップショット",
+    "loadError": "スナップショットを読み込めませんでした。{{error}}",
+    "newBox": "ここから新しいボックス",
+    "delete": "削除",
+    "deleteLabel": "スナップショット {{name}} を削除",
+    "deleteTitle": "このスナップショットを削除しますか？",
+    "which": "スナップショット {{name}}",
+    "kept": "ここから作成したボックスは残ります。",
+    "deleteConfirm": "スナップショットを削除",
+    "elsewhereTitle": "このスナップショットから box を起動しますか?",
+    "elsewhere": "このスナップショットが Levelrail で作成した box のものか確認できません。ディスクに他人のデータが含まれている可能性があります。"
+  },
+  "copy": {
+    "saveTitle": "{{name}} のスナップショットを保存",
+    "saveSubtitle": "スナップショットはディスクを保存します。メモリは保存されません。",
+    "save": "スナップショットを保存",
+    "saving": "保存中",
+    "forkTitle": "{{name}} をフォーク",
+    "forkSubtitle": "ディスクを新しいボックスにコピーします。このボックスは有効期間が終わると削除されます。",
+    "fork": "フォーク",
+    "forking": "フォーク中",
+    "restoreTitle": "{{name}} から新しいボックス",
+    "optionalName": "名前（任意）",
+    "snapshotNameRule": "英数字、'.'、'_'、'-' で最大128文字。sn_ や im_ で始めることはできません。"
+  },
+  "snapshotPrompt": {
+    "text": "このボックスはまもなく削除されます。ディスクを残すにはスナップショットを保存してください。",
+    "action": "今すぐスナップショットを保存"
+  }
+}

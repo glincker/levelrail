@@ -70,7 +70,7 @@ func ListVolume(ctx context.Context, rt docker.Runtime, volume string, maxFiles 
 	if err != nil {
 		return listing, fmt.Errorf("backup: list volume %q: %w", volume, err)
 	}
-	defer func() { _ = rt.Remove(context.Background(), id, true) }()
+	defer func() { _ = docker.RemoveDetached(context.Background(), rt, id) }()
 
 	// A file name may hold a newline, so records start with a marker no file can guess.
 	marker, err := randomHelperSuffix()

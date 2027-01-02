@@ -6,7 +6,8 @@
     "network": "Red",
     "disk": "Disco",
     "inOut": "{{rx}} entrada / {{tx}} salida",
-    "readWritten": "{{read}} leído / {{written}} escrito"
+    "readWritten": "{{read}} leído / {{written}} escrito",
+    "database": "Base de datos"
   },
   "stage": {
     "title": "Navegación rápida",
@@ -57,7 +58,9 @@
     "delete": "Eliminar esta sesión",
     "newChat": "Chat nuevo",
     "emptyTitle": "Pregunta sobre tu plataforma",
-    "emptyDescription": "Los registros, las métricas, el historial de despliegues y el diagnóstico de reinicios en bucle se leen automáticamente. Todo lo que cambie el estado (desplegar, revertir, reiniciar) espera siempre tu aprobación."
+    "emptyDescription": "Los registros, las métricas, el historial de despliegues y el diagnóstico de reinicios en bucle se leen automáticamente. Todo lo que cambie el estado (desplegar, revertir, reiniciar) espera siempre tu aprobación.",
+    "deleteTitle": "¿Eliminar este chat?",
+    "deleteBody": "Se elimina toda la conversación. No se puede deshacer."
   },
   "env": {
     "notFound": "No se encontró el entorno en el proyecto “{{name}}”.",

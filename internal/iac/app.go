@@ -15,6 +15,7 @@ import (
 )
 
 type probeFields struct {
+	Port            int               `json:"port,omitempty" yaml:"port,omitempty"`
 	Path            string            `json:"path,omitempty" yaml:"path,omitempty"`
 	Scheme          string            `json:"scheme,omitempty" yaml:"scheme,omitempty"`
 	Host            string            `json:"host,omitempty" yaml:"host,omitempty"`
@@ -284,7 +285,7 @@ func probeFromSpec(p *spec.Probe) (*probeFields, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &probeFields{Path: p.Path, Scheme: p.Scheme, Host: p.Host, Headers: p.Headers, TLSSkipVerify: p.TLSSkipVerify, FollowRedirects: p.FollowRedirects,
+	return &probeFields{Port: p.Port, Path: p.Path, Scheme: p.Scheme, Host: p.Host, Headers: p.Headers, TLSSkipVerify: p.TLSSkipVerify, FollowRedirects: p.FollowRedirects,
 		ExpectedStatus: string(p.ExpectedStatus), Exec: []string(p.Exec), TCP: p.TCP, Interval: iv, Timeout: to, Failures: p.Failures}, nil
 }
 
@@ -320,7 +321,7 @@ func probeFromStore(p *store.ServiceProbe) *probeFields {
 	if p == nil {
 		return nil
 	}
-	return &probeFields{Path: p.Path, Scheme: p.Scheme, Host: p.Host, Headers: p.Headers, TLSSkipVerify: p.TLSSkipVerify, FollowRedirects: p.FollowRedirects,
+	return &probeFields{Port: p.Port, Path: p.Path, Scheme: p.Scheme, Host: p.Host, Headers: p.Headers, TLSSkipVerify: p.TLSSkipVerify, FollowRedirects: p.FollowRedirects,
 		ExpectedStatus: p.ExpectedStatus, Exec: p.Exec, TCP: p.TCP, Interval: fmtDuration(p.Interval), Timeout: fmtDuration(p.Timeout), Failures: p.Failures}
 }
 
@@ -383,7 +384,7 @@ func probeToStore(p *probeFields) *store.ServiceProbe {
 	}
 	iv, _ := time.ParseDuration(p.Interval)
 	to, _ := time.ParseDuration(p.Timeout)
-	return &store.ServiceProbe{Path: p.Path, Scheme: p.Scheme, Host: p.Host, Headers: p.Headers, TLSSkipVerify: p.TLSSkipVerify, FollowRedirects: p.FollowRedirects,
+	return &store.ServiceProbe{Port: p.Port, Path: p.Path, Scheme: p.Scheme, Host: p.Host, Headers: p.Headers, TLSSkipVerify: p.TLSSkipVerify, FollowRedirects: p.FollowRedirects,
 		ExpectedStatus: p.ExpectedStatus, Exec: p.Exec, TCP: p.TCP, Interval: iv, Timeout: to, Failures: p.Failures}
 }
 

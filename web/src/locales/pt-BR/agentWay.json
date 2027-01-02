@@ -12,7 +12,9 @@
     "client": "Cliente MCP",
     "localTitle": "MCP local",
     "localBody": "{{binary}} roda no seu computador e não adiciona memória no servidor. Não há nada para ativar. Defina o token em APP_API_TOKEN.",
-    "localLabel": "Configuração do MCP local"
+    "localLabel": "Configuração do MCP local",
+    "install": "Adicionar ao {{client}}",
+    "installNote": "Requer o binário local instalado. O link não contém token."
   },
   "steps": {
     "login": "Entre com sua conta. Este token tem o seu acesso, então dê ao agente um próprio abaixo.",

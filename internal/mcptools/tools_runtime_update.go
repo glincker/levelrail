@@ -10,7 +10,7 @@ import (
 
 type runtimeUpdateInput struct {
 	NodeID      string `json:"node_id" jsonschema:"server id"`
-	Confirm     string `json:"confirm" jsonschema:"the word docker, ask the user to type it"`
+	Confirm     string `json:"confirm" jsonschema:"the word docker, typed by the user"`
 	Fingerprint string `json:"fingerprint" jsonschema:"fingerprint returned by get_runtime_update"`
 }
 
@@ -22,7 +22,7 @@ func registerRuntimeUpdateTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 7ccb2285c733
 	addTool(server, &mcp.Tool{
 		Name:        "get_runtime_update",
-		Description: "Preview of a Docker Engine update on a server: packages and preflight checks. Read only.",
+		Description: "Preview a server's Docker Engine update: packages and preflight.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in diskHealthInput) (*mcp.CallToolResult, apiclient.RuntimeUpdate, error) {
 		r, err := client.GetRuntimeUpdate(ctx, in.NodeID)
 		if err != nil {
@@ -32,7 +32,7 @@ func registerRuntimeUpdateTools(server *mcp.Server, client *apiclient.Client) {
 	})
 	addTool(server, &mcp.Tool{
 		Name:        "start_runtime_update",
-		Description: "Back up databases, then update Docker Engine (may restart containers). Show the preview and get the user's typed confirmation first.",
+		Description: "Back up databases, then update Docker Engine (may restart containers). Needs typed confirmation.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in runtimeUpdateInput) (*mcp.CallToolResult, runtimeUpdateStarted, error) {
 		if err := client.StartRuntimeUpdate(ctx, in.NodeID, in.Confirm, in.Fingerprint); err != nil {
 			return nil, runtimeUpdateStarted{}, fmt.Errorf("start runtime update: %w", err)

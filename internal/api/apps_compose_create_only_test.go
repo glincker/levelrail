@@ -2,9 +2,12 @@ package api
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // A canvas paste must never replace an existing stack, and must be gated by its target project.
@@ -50,5 +53,47 @@ func TestComposeCreateOnlyAndProject(t *testing.T) {
 	}
 	if code := post("ghost", "?project_id=nope", pinned); code != http.StatusNotFound {
 		t.Fatalf("unknown project = %d, want 404", code)
+	}
+}
+
+type failingServiceLookup struct {
+	AppStore
+	name string
+}
+
+func (f failingServiceLookup) GetDesiredService(ctx context.Context, name string) (*store.DesiredService, error) {
+	if name == f.name {
+		return nil, errors.New("read failed")
+	}
+	return f.AppStore.GetDesiredService(ctx, name)
+}
+
+// A plain app holding the stack name, or a name the stack derives, must survive a create_only deploy.
+func TestComposeCreateOnlyKeepsPlainApps(t *testing.T) {
+	rt, db, cookie := newSafetyRouter(t, stubResolver{digest: "sha256:abc"})
+	ctx := context.Background()
+	for _, n := range []string{"solo", "pair-web"} {
+		if err := db.SaveDesiredService(ctx, store.DesiredService{Name: n, Image: "redis:7", Port: 80}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	post := func(app string) int {
+		return serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/"+app+"/compose?create_only=true", "services:\n  web:\n    image: nginx:1\n")).Code
+	}
+	for app, plain := range map[string]string{"solo": "solo", "pair": "pair-web"} {
+		if code := post(app); code != http.StatusConflict {
+			t.Errorf("%s = %d, want 409", app, code)
+		}
+		if svc, err := db.GetDesiredService(ctx, plain); err != nil || svc.Image != "redis:7" {
+			t.Errorf("%s = %v, %v, want it unchanged", plain, svc, err)
+		}
+	}
+
+	rt.apps = failingServiceLookup{AppStore: rt.apps, name: "blind-web"}
+	if code := post("blind"); code != http.StatusInternalServerError {
+		t.Errorf("unreadable name = %d, want 500", code)
+	}
+	if _, err := db.GetDesiredService(ctx, "blind-web"); !errors.Is(err, store.ErrServiceNotFound) {
+		t.Errorf("blind-web saved despite read failure: %v", err)
 	}
 }

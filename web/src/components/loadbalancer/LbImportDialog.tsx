@@ -45,7 +45,12 @@ export function LbImportDialog({
   }
 
   return (
-    <ModalShell open={open} onOpenChange={close} size="lg">
+    <ModalShell
+      open={open}
+      onOpenChange={close}
+      size="lg"
+      keepOpenOnOutsidePress={yaml !== '' || service !== ''}
+    >
       <div className="grid gap-4">
         <ModalHeader>
           <DialogTitle>{t('lb.import.title')}</DialogTitle>

@@ -198,6 +198,12 @@ func (d *Dir) Write(name string, content []byte) error {
 	if _, err := d.read(path); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return fmt.Errorf("%s: %w", name, err)
 	}
+	return d.replace(path, content)
+}
+
+// replace writes content to path through a temp file and a rename.
+func (d *Dir) replace(path string, content []byte) error {
+	name := filepath.Base(path)
 	tmp, err := os.CreateTemp(d.real, "."+d.ns.FilePrefix()+"*.tmp")
 	if err != nil {
 		return &NotWritableError{Dir: d.path, Reason: notWritableReason(d.path, err)}
@@ -227,6 +233,108 @@ func (d *Dir) Write(name string, content []byte) error {
 		return fmt.Errorf("rename into %s: %w", name, err)
 	}
 	done = true
+	return nil
+}
+
+// prevSuffix marks the hidden copy of a managed file's last loaded content.
+// The leading dot and the suffix keep proxies from including it.
+const prevSuffix = ".prev"
+
+// keepPrevious saves the content each name has now, so an interrupted change
+// can be undone by a later pass. A name without content was not there before.
+func (d *Dir) keepPrevious(names []string, have map[string][]byte) error {
+	if err := d.dropPrevious(); err != nil {
+		return err
+	}
+	for _, name := range names {
+		path, err := d.target(name)
+		if err != nil {
+			return err
+		}
+		content, ok := have[name]
+		if !ok {
+			content = []byte(d.ns.Header() + "\n")
+		}
+		if err := d.replace(filepath.Join(d.real, "."+filepath.Base(path)+prevSuffix), content); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// previous lists the saved copies by managed name; nil content means the
+// file did not exist.
+func (d *Dir) previous() (map[string][]byte, error) {
+	if err := d.recheck(); err != nil {
+		return nil, err
+	}
+	entries, err := os.ReadDir(d.real)
+	if err != nil {
+		return nil, fmt.Errorf("list %s: %w", d.path, err)
+	}
+	out := map[string][]byte{}
+	for _, e := range entries {
+		name, dot := strings.CutPrefix(e.Name(), ".")
+		name, suffix := strings.CutSuffix(name, prevSuffix)
+		if !dot || !suffix || !d.isManagedName(name) {
+			continue
+		}
+		body, err := d.read(filepath.Join(d.real, e.Name()))
+		if errors.Is(err, ErrForeignFile) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if string(body) == d.ns.Header()+"\n" {
+			body = nil
+		}
+		out[name] = body
+	}
+	return out, nil
+}
+
+// restorePrevious puts every saved copy back in place.
+func (d *Dir) restorePrevious(prev map[string][]byte) error {
+	var errs []error
+	for name, content := range prev {
+		if content == nil {
+			errs = append(errs, d.Remove(name))
+		} else {
+			errs = append(errs, d.Write(name, content))
+		}
+	}
+	return errors.Join(errs...)
+}
+
+// swapBackPrevious renames the saved copy of name over the live file.
+func (d *Dir) swapBackPrevious(name string) error {
+	if err := d.recheck(); err != nil {
+		return err
+	}
+	path, err := d.target(name)
+	if err != nil {
+		return err
+	}
+	if _, err := d.read(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("%s: %w", name, err)
+	}
+	if err := os.Rename(filepath.Join(d.real, "."+name+prevSuffix), path); err != nil {
+		return fmt.Errorf("restore %s: %w", name, err)
+	}
+	return nil
+}
+
+func (d *Dir) dropPrevious() error {
+	prev, err := d.previous()
+	if err != nil {
+		return err
+	}
+	for name := range prev {
+		if err := os.Remove(filepath.Join(d.real, "."+name+prevSuffix)); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("remove the previous copy of %s: %w", name, err)
+		}
+	}
 	return nil
 }
 

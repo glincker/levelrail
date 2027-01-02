@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Field, FieldError } from '@/components/ui/field'
 import { BetaBadge } from './BetaBadge'
 import { EnableClusterSetting } from './EnableClusterSetting'
 import { AgentManifestStep, type AgentManifest } from './AgentManifestStep'
@@ -145,7 +146,7 @@ export function AgentConnectForm({
       ) : null}
 
       <div className="grid gap-3 md:grid-cols-[minmax(0,12rem)_1fr]">
-        <div className="flex flex-col gap-1">
+        <Field className="gap-1">
           <Label htmlFor="agent-name">{t('connect.name')}</Label>
           <Input
             id="agent-name"
@@ -157,9 +158,11 @@ export function AgentConnectForm({
             }}
           />
           {taken ? (
-            <p className="text-xs text-destructive">{t('connect.nameTaken')}</p>
+            <FieldError className="text-xs">
+              {t('connect.nameTaken')}
+            </FieldError>
           ) : null}
-        </div>
+        </Field>
         <div className="flex flex-col gap-1">
           <Label htmlFor="agent-namespaces">{t('agent.namespaces')}</Label>
           <Input

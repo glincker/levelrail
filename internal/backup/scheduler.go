@@ -1,6 +1,7 @@
 package backup
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/base64"
@@ -271,12 +272,7 @@ func (s *Scheduler) now() time.Time {
 	return time.Now()
 }
 
-func (s *Scheduler) log() *slog.Logger {
-	if s.Logger != nil {
-		return s.Logger
-	}
-	return slog.Default()
-}
+func (s *Scheduler) log() *slog.Logger { return cmp.Or(s.Logger, slog.Default()) }
 
 // Tick evaluates every currently scheduled database once. Errors from an individual database
 // (an invalid cron string, RunBackup itself failing, a retention prune

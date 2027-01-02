@@ -49,12 +49,15 @@ describe('AppDeclaredNetworksCard', () => {
           ipv4_address: '172.28.5.10',
           aliases: ['front'],
           status: 'blocked',
-          attachments: [],
+          attachments: [
+            { container: 'web-old', ip: '', aliases: [], detached: true },
+          ],
         },
       ],
     })
     expect(await screen.findByText('172.28.5.10')).toBeInTheDocument()
     expect(screen.getByText('172.28.5.0/24')).toBeInTheDocument()
+    expect(screen.getByText(/web-old/)).toHaveTextContent('not joined')
     expect(screen.getByRole('alert')).toHaveTextContent(
       'subnet overlaps another network',
     )

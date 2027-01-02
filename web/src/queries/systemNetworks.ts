@@ -1,8 +1,7 @@
 // Docker networks of this server (internal/api/system_networks.go).
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 export interface SystemNetwork {
   name: string
@@ -36,23 +35,13 @@ export interface NetworkPruneResult {
 
 export const systemNetworksKeys = { all: ['system-networks'] as const }
 
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `networks request failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
-}
-
 export function useSystemNetworks() {
   return useQuery({
     queryKey: systemNetworksKeys.all,
     queryFn: ({ signal }) =>
-      request<SystemNetworks>('/api/v1/system/networks', {
-        signal: readSignal(signal),
+      apiRequest<SystemNetworks>('/api/v1/system/networks', {
+        signal,
+        fallbackMessage: 'networks request failed',
       }),
     retry: false,
   })
@@ -61,10 +50,10 @@ export function useSystemNetworks() {
 export function usePruneNetworks() {
   return useApiMutation<NetworkPruneResult, boolean>({
     fn: (dryRun) =>
-      request<NetworkPruneResult>('/api/v1/system/networks/prune', {
+      apiRequest<NetworkPruneResult>('/api/v1/system/networks/prune', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dry_run: dryRun }),
+        body: { dry_run: dryRun },
+        fallbackMessage: 'networks request failed',
       }),
     invalidate: (dryRun) => (dryRun ? [] : [systemNetworksKeys.all]),
   })

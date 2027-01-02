@@ -201,8 +201,10 @@ var (
 		"ingress.trusted_prox",      // who may name the visitor address, list and preset
 		"ingress.geoip_database",    // source of the country rules
 		"ingress.shield_bot_agents", // the bot list of every shielded domain
+		"instabox.",                 // sandbox box, exec and call-rate limits
 		"firewall.",                 // ports the host firewall keeps open
 		"security.",                 // the advisory feed and the key that signs it
+		"proxy.check_image_",        // the image a proxy configuration check runs
 		"networking.export_allow_",  // private network opt-ins of outbound requests
 		"networking.import_allow_",
 		"networking.notify_allow_",
@@ -210,6 +212,7 @@ var (
 		"tracking.allow_private_networks",
 		"providers.hostinger.api_base_url", // where the Hostinger account token is sent
 		// Opt-ins that let backups and SSH host key scans reach private addresses.
+		"backup.s3_allow_private_networks",
 		"backup.sftp_allow_private_networks",
 		"backup.webdav_allow_private_networks",
 		"backup.azure_allow_private_networks",

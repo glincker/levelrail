@@ -20,6 +20,7 @@
     "failedCalls": "Chamadas de função com falha",
     "buildQueue": "Mudanças na fila de build",
     "runHistory": "Histórico de execuções automáticas",
+    "teamActivity": "Atividade da equipe e silenciamentos encerrados",
     "usedLinks": "Links de acesso usados"
   }
 }

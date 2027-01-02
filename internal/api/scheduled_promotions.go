@@ -133,7 +133,7 @@ func (rt *Router) scheduleBulkPromotion(r *http.Request, s promotionSchedule, re
 }
 
 func (rt *Router) saveScheduledPromotion(r *http.Request, s promotionSchedule, res promoteResolution, image, releaseID string, includeEnv bool, batchID string) (store.ScheduledDeploy, error) {
-	snapshot, err := promoteEnvSnapshot(res.source, res.target, includeEnv)
+	snapshot, err := rt.promoteEnvSnapshot(r.Context(), res.source, res.target, includeEnv)
 	if err != nil {
 		return store.ScheduledDeploy{}, err
 	}
@@ -248,7 +248,8 @@ func (rt *Router) executeScheduledPromotion(ctx context.Context, d store.Schedul
 		return none, errors.New("condition failed: " + why)
 	}
 	next := target
-	if err := applyPromoteEnvSnapshot(&next, d.PromoteEnv); err != nil {
+	added, sensitive, err := applyPromoteEnvSnapshot(&next, d.PromoteEnv)
+	if err != nil {
 		return none, err
 	}
 	if promoteImageRef(target) == d.Image && maps.Equal(next.Env, target.Env) {
@@ -275,6 +276,9 @@ func (rt *Router) executeScheduledPromotion(ctx context.Context, d store.Schedul
 	var rel *store.Release
 	if d.ReleaseID != "" {
 		rel = &store.Release{ID: d.ReleaseID, ImageRef: d.Image}
+	}
+	if err := rt.protectPromotedEnv(ctx, res.source.Name, next.Name, added, sensitive); err != nil {
+		return none, err
 	}
 	res.target = next
 	// The env diff is already on the target, so applyPromotion must not compute a new one.

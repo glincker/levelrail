@@ -22,6 +22,7 @@
     "deployCommit": "部署提交 {{sha}}",
     "redeploy": "重新部署",
     "branch": "分支",
+    "message": "本次部署的原因（可选）",
     "branchOther": "不是已连接的分支。推送部署仍然跟随 {{branch}}。",
     "noMessage": "无提交说明",
     "refresh": "刷新提交",

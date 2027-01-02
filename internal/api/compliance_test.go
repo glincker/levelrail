@@ -106,3 +106,27 @@ func TestCompliance_EvidencePackDownloadAndVerify(t *testing.T) {
 		t.Fatalf("verify = %d %s", rec.Code, rec.Body)
 	}
 }
+
+func TestCompliance_CreateAccessReviewItemsErrorIsNot201(t *testing.T) {
+	t.Parallel()
+	db := openTestDB(t)
+	logger := slog.New(slog.NewTextHandler(discardWriter{}, nil))
+	rt := NewRouter(logger, testBrand(), db)
+	cookie := loginTestSession(t, rt, db)
+	signer := compliance.NewSigner([]byte("0123456789abcdef0123456789abcdef"))
+	rt.SetCompliance(compliance.NewService(context.Background(), db, t.TempDir(), signer, rt.ComplianceSecuritySnapshot, rt.ComplianceUserRemover(), logger))
+	// A nullable copy of the table lets a NULL column make the read after the insert fail.
+	for _, q := range []string{
+		`DROP TABLE access_review_items`,
+		`CREATE TABLE access_review_items (id, campaign_id, kind, subject_id, label, role, detail, last_active_at, decision, decided_by, decided_at, applied_at, apply_error)`,
+		`CREATE TRIGGER break_items AFTER INSERT ON access_review_items BEGIN UPDATE access_review_items SET detail = NULL; END`,
+	} {
+		if _, err := db.ExecContext(context.Background(), q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rec := complianceDo(t, rt, cookie, http.MethodPost, "/api/v1/compliance/access-reviews", `{"name":"Q4","due_days":7}`)
+	if rec.Code < http.StatusBadRequest {
+		t.Fatalf("create status = %d: %s", rec.Code, rec.Body)
+	}
+}

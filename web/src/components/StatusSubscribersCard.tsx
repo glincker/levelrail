@@ -5,6 +5,10 @@ import { TrashGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
+import { LoadError } from '@/components/LoadError'
+import { ListFilterInput } from '@/components/ListFilterInput'
+import { useListFilter } from '@/components/useListFilter'
+import { downloadCsv } from '@/lib/csvExport'
 import {
   STATUS_SUBSCRIBERS_EXPORT_URL,
   useDeleteStatusSubscriber,
@@ -15,14 +19,32 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 // Mailing list of the public status page: count, CSV export and removal.
 export function StatusSubscribersCard() {
   const { t } = useTranslation('statusPage')
-  const { data, isLoading, error } = useStatusSubscribers()
+  const { data, isLoading, error, refetch } = useStatusSubscribers()
   const del = useDeleteStatusSubscriber()
   const [removing, setRemoving] = useState<{
     id: string
     email: string
   } | null>(null)
+  const filter = useListFilter(data?.subscribers ?? [], (s) => s.email)
+  const statusLabel = (status: string) =>
+    status === 'confirmed'
+      ? t('subscribers.confirmed')
+      : t('subscribers.pending')
+  const exportShown = () =>
+    downloadCsv('status-subscribers.csv', [
+      [t('subscribers.email'), t('subscribers.status')],
+      ...filter.shown.map((s) => [s.email, statusLabel(s.status)]),
+    ])
   if (isLoading) return <ListSkeleton rows={2} />
-  if (error) return <p className="text-sm text-destructive">{error.message}</p>
+  if (error) {
+    return (
+      <LoadError
+        title={t('subscribers.title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   if (!data) return null
   const note = !data.enabled
     ? t('subscribers.off')
@@ -45,22 +67,41 @@ export function StatusSubscribersCard() {
               pending: data.pending,
             })}
           </span>
-          <a
-            href={STATUS_SUBSCRIBERS_EXPORT_URL}
-            download
-            className={buttonVariants({ variant: 'outline', size: 'sm' })}
-          >
-            {t('subscribers.export')}
-          </a>
+          {filter.query.trim() ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={filter.shown.length === 0}
+              onClick={exportShown}
+            >
+              {t('subscribers.exportShown')}
+            </Button>
+          ) : (
+            <a
+              href={STATUS_SUBSCRIBERS_EXPORT_URL}
+              download
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              {t('subscribers.export')}
+            </a>
+          )}
         </div>
       </div>
+      {filter.filterable || filter.query ? (
+        <ListFilterInput
+          value={filter.query}
+          onChange={filter.setQuery}
+          matched={filter.shown.length}
+        />
+      ) : null}
       {data.subscribers.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {t('subscribers.empty')}
         </p>
       ) : (
         <ul className="max-h-48 divide-y divide-border overflow-y-auto">
-          {data.subscribers.map((s) => (
+          {filter.shown.map((s) => (
             <li
               key={s.id}
               className="flex items-center justify-between gap-2 py-1.5"
@@ -72,9 +113,7 @@ export function StatusSubscribersCard() {
               />
               <span className="flex items-center gap-2">
                 <Badge variant={s.status === 'confirmed' ? 'success' : 'muted'}>
-                  {s.status === 'confirmed'
-                    ? t('subscribers.confirmed')
-                    : t('subscribers.pending')}
+                  {statusLabel(s.status)}
                 </Badge>
                 <Button
                   type="button"

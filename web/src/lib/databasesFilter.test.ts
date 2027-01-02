@@ -134,3 +134,20 @@ describe('databaseViewFilter', () => {
     expect(filtersFromSearch(parseDatabasesSearch(view))).toEqual(filters)
   })
 })
+
+describe('filterDatabases by address', () => {
+  const hosted = db({
+    name: 'warehouse',
+    version: '15.4',
+    external: {
+      host: 'db.internal',
+      port: 6432,
+    } as DatabaseListEntry['external'],
+  })
+
+  it.each(['15.4', 'db.internal', 'db.internal:6432'])('finds %s', (q) => {
+    expect(
+      filterDatabases([...rows, hosted], { ...EMPTY_DB_FILTERS, q }),
+    ).toEqual([hosted])
+  })
+})

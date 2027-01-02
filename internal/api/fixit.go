@@ -196,6 +196,7 @@ func (rt *Router) fixitFixes() []fixit.Fix {
 		rt.overdueBackupsFix(),
 		rt.swapFix(hostFn),
 		rt.sysctlFix(hostFn),
+		rt.overcommitFix(hostFn),
 		timeSyncFix(hostFn),
 		rt.buildQueueFix(),
 		rt.dualCopyFix(),

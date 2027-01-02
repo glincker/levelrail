@@ -173,6 +173,25 @@ describe('AgentConnectForm', () => {
   })
 })
 
+describe('taken cluster name', () => {
+  it('marks the name field invalid', async () => {
+    stub(true, () => json(200, {}))
+    const user = userEvent.setup()
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <I18nextProvider i18n={i18n}>
+          <ConnectClusterForm existing={['edge']} />
+        </I18nextProvider>
+      </QueryClientProvider>,
+    )
+    await user.type(screen.getByLabelText('Name'), 'edge')
+    expect(screen.getByLabelText('Name')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+  })
+})
+
 describe('AgentStatus', () => {
   const base = {
     server_version: '',

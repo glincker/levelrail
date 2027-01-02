@@ -26,6 +26,9 @@ type migrateCoolifyFlags struct {
 	domainSuffix        string
 	nodeMap             string
 	createWebhooks      bool
+	importBackups       bool
+	enableBackups       bool
+	s3Storages          string
 }
 
 // runMigrateCoolify implements "migrate coolify": writes app.yaml files and a report, or creates apps on a target with --apply.
@@ -63,6 +66,9 @@ func runMigrateCoolify(prog string, args []string, stdout, stderr io.Writer, loo
 	fs.BoolVar(&f.jsonOut, "json", false, "print the migration report as JSON to stdout and nothing else")
 	fs.StringVar(&f.nodeMap, "node-map", "", "comma-separated source-server=node pairs; --apply puts each app on the named node, unknown nodes are refused before anything is created")
 	fs.BoolVar(&f.createWebhooks, "create-webhooks", false, createWebhooksHelp)
+	fs.BoolVar(&f.importBackups, "import-backups", false, "also import database backup schedules and S3 destinations (created with --apply)")
+	fs.BoolVar(&f.enableBackups, "enable-backup-schedules", false, "keep imported schedules running when they were on in Coolify (default: imported paused)")
+	fs.StringVar(&f.s3Storages, "s3-storages", "", "JSON file of Coolify S3 storage UUID to endpoint, region, bucket and keys")
 	fs.StringVar(&journalFlag, "journal", "", journalFlagHelp)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, migrateCoolifyUsage(prog)) }
 
@@ -81,6 +87,17 @@ func runMigrateCoolify(prog string, args []string, stdout, stderr io.Writer, loo
 	}
 	if f.coolifyURL == "" || f.coolifyToken == "" {
 		return reportError(stdout, stderr, f.jsonOut, newValidationError("--url and --token (Coolify's own) are both required"))
+	}
+
+	if !f.importBackups && (f.enableBackups || f.s3Storages != "") {
+		return reportError(stdout, stderr, f.jsonOut, newValidationError("--enable-backup-schedules and --s3-storages need --import-backups"))
+	}
+	if f.importBackups && (f.dryRun || f.verify) {
+		return reportError(stdout, stderr, f.jsonOut, newValidationError("--import-backups is not part of --dry-run or --verify: run without --apply to see the plan"))
+	}
+	storages, err := readCoolifyS3Storages(f.s3Storages)
+	if err != nil {
+		return reportError(stdout, stderr, f.jsonOut, newValidationError("%s", err.Error()))
 	}
 
 	ctx := context.Background()
@@ -107,7 +124,21 @@ func runMigrateCoolify(prog string, args []string, stdout, stderr io.Writer, loo
 		report.Apps = append(report.Apps, fetchAndMapApplication(ctx, coolify, summary, f.includeSecretValues))
 	}
 
-	report.Apps = append(report.Apps, discoverCoolifyServices(ctx, f, lookupEnv, stderr)...)
+	services, disc, err := discoverCoolifyServices(ctx, f, lookupEnv)
+	switch {
+	case err != nil && f.importBackups:
+		return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("read coolify databases for --import-backups: %w", err))
+	case err != nil:
+		_, _ = fmt.Fprintf(stderr, "warning: could not read Coolify services, they are not included: %v\n", err)
+	}
+	report.Apps = append(report.Apps, services...)
+	if f.importBackups {
+		report.Backups = planCoolifyBackups(ctx, coolify, disc.Databases, storages, backupPlanOptionsFromEnv(ctx, f.enableBackups, lookupEnv), stderr)
+		report.Backups.FinishPlan(len(storages) > 0)
+		if report.Backups != nil && f.apply {
+			report.Backups.Creds = coolifyS3Credentials(storages)
+		}
+	}
 
 	return runMigrationPipeline(ctx, &report, migratePipelineFlags{
 		apply: f.apply, outDir: f.outDir, stageDir: f.stageDir, jsonOut: f.jsonOut,
@@ -117,23 +148,23 @@ func runMigrateCoolify(prog string, args []string, stdout, stderr io.Writer, loo
 	}, prog, stdout, stderr, lookupEnv)
 }
 
-// discoverCoolifyServices maps the one-click services Coolify runs. A read failure only
-// warns on stderr, so applications still migrate when the services read is not permitted.
-func discoverCoolifyServices(ctx context.Context, f migrateCoolifyFlags, lookupEnv func(string) (string, bool), stderr io.Writer) []mappedApp {
+// discoverCoolifyServices maps the one-click services Coolify runs, and returns the discovery
+// for the backup import. The caller decides whether a read failure stops the run.
+func discoverCoolifyServices(ctx context.Context, f migrateCoolifyFlags, lookupEnv func(string) (string, bool)) ([]mappedApp, *platformimport.Discovery, error) {
 	src, err := platformimport.NewCoolify(f.coolifyURL, f.coolifyToken, platformimport.ClientOptions{
 		Policy: platformimport.NetworkPolicy{AllowPrivate: f.allowPrivate, AllowLoopback: envIsTrue(lookupEnv, platformimport.AllowLoopbackEnv)}, Insecure: f.insecureTLS})
-	if err == nil {
-		var disc *platformimport.Discovery
-		if disc, err = src.Discover(ctx); err == nil {
-			out := make([]mappedApp, 0, len(disc.Services))
-			for _, svc := range disc.Services {
-				out = append(out, mapCoolifyService(svc, f.domainSuffix))
-			}
-			return out
-		}
+	if err != nil {
+		return nil, nil, err
 	}
-	_, _ = fmt.Fprintf(stderr, "warning: could not read Coolify services, they are not included: %v\n", err)
-	return nil
+	disc, err := src.Discover(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	out := make([]mappedApp, 0, len(disc.Services))
+	for _, svc := range disc.Services {
+		out = append(out, mapCoolifyService(svc, f.domainSuffix))
+	}
+	return out, disc, nil
 }
 
 // fetchAndMapApplication maps one Coolify application. A fetch failure is a blocking issue for that app only, not the whole command.
@@ -152,9 +183,14 @@ func fetchAndMapApplication(ctx context.Context, coolify *CoolifyClient, summary
 	}
 	st, err := coolify.ListStorages(ctx, summary.UUID)
 	if err != nil {
-		out.Issues = appendIssue(out.Issues, "file_storages", issueReview, "could not read file storages, copy config files by hand")
+		out.Issues = appendIssue(out.Issues, "volumes", issueReview, "could not read this app's storages, so no volume or config file was imported: check Persistent Storage in Coolify and recreate them before deploying")
 		return out
 	}
+	vols := make([]sourceVolume, 0, len(st.Persistent))
+	for _, p := range st.Persistent {
+		vols = append(vols, sourceVolume{Name: p.Name, HostPath: p.HostPath, ContainerPath: p.MountPath})
+	}
+	out.Service.Volumes, out.Issues = mapSourceVolumes(vols, out.Service.BuildType, out.Issues)
 	out.Files, out.Issues = mapFileStorages(st, includeSecretValues, out.Issues)
 	return out
 }
@@ -184,6 +220,11 @@ Flags:
   --only string                   limit --dry-run and --verify to these app names or Coolify ids
   --insecure-tls                  skip TLS verification of Coolify (--dry-run and --verify, and the services read)
   --allow-private                 allow a private-network Coolify address
+  --import-backups                also import database backup schedules and S3 destinations
+  --s3-storages string            with --import-backups, JSON file keyed by Coolify storage UUID: {"name","endpoint",
+                                  "region","bucket","access_key_id","secret_access_key"}; without an entry the
+                                  destination is listed with the command to create it
+  --enable-backup-schedules       keep imported schedules running when they were on (default: imported paused)
   --include-secret-values     fetch real env var values from Coolify (requires a Coolify token with the read:sensitive ability)
   --target-token string        Levelrail API token, --apply only (default: %[2]s env var, then the credentials file)
   --target-profile string      named credentials profile for the target Levelrail instance, --apply only

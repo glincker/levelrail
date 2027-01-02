@@ -21,6 +21,8 @@ func seedFullApp(t *testing.T, db *store.DB) store.DesiredService {
 		Env:              map[string]string{"MODE": "prod", "DB_PASSWORD": "hunter2"},
 		Command:          []string{"server", "--listen", ":8080"},
 		Entrypoint:       []string{"/bin/sh", "-c"},
+		User:             "1000:1000",
+		WorkingDir:       "/srv/app",
 		Labels:           map[string]string{"team": "core"},
 		Resources:        &store.ServiceResources{MemoryBytes: 256 << 20, NanoCPUs: 500_000_000},
 		Health:           &store.ServiceHealth{Readiness: &store.ServiceProbe{Path: "/ready"}},
@@ -196,5 +198,57 @@ func TestPreserveUnsentAppFields_PortChangeDropsHostGrants(t *testing.T) {
 		if !slices.Equal(desired.GrantedCaps, c.want) {
 			t.Errorf("%s: caps = %v, want %v", c.name, desired.GrantedCaps, c.want)
 		}
+	}
+}
+
+func TestAppsPutUserAndWorkingDirSetAndClear(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedFullApp(t, db)
+	for _, c := range []struct{ body, user, dir string }{
+		{`{"user":"app","working_dir":"/data"}`, "app", "/data"},
+		{`{"user":"","working_dir":""}`, "", ""},
+	} {
+		putFullApp(t, rt, cookie, c.body)
+		got, err := db.GetDesiredService(t.Context(), "full")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.User != c.user || got.WorkingDir != c.dir {
+			t.Fatalf("PUT %s stored user=%q working_dir=%q", c.body, got.User, got.WorkingDir)
+		}
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/full", `{"working_dir":"relative"}`))
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("relative working_dir = %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+// A compose empty entrypoint is stored as [""] and a later PUT copies it back.
+func TestAppsPutKeepsStoredEmptyEntrypoint(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	svc := seedFullApp(t, db)
+	svc.Entrypoint = []string{""}
+	if err := db.SaveDesiredService(t.Context(), svc); err != nil {
+		t.Fatal(err)
+	}
+
+	putFullApp(t, rt, cookie, `{"env":{"MODE":"dev"}}`)
+	got, err := db.GetDesiredService(t.Context(), "full")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(got.Entrypoint, []string{""}) || got.Env["MODE"] != "dev" {
+		t.Fatalf("entrypoint = %q env = %v", got.Entrypoint, got.Env)
+	}
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/full", `{"entrypoint":["","x"]}`))
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("empty program with arguments: status = %d body = %s", rec.Code, rec.Body.String())
 	}
 }

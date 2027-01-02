@@ -111,6 +111,47 @@ describe('CanaryCard', () => {
     })
   })
 
+  it('sends nothing for an empty share or a bad stage list', async () => {
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(json({ active: false, weight: 0 })),
+    )
+    const user = userEvent.setup()
+    renderCard()
+    await user.type(await screen.findByLabelText('Canary image'), 'nginx:2')
+    await user.clear(screen.getByLabelText('Traffic %'))
+    await user.click(screen.getByRole('button', { name: 'Start canary' }))
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Traffic share must be a whole number from 1 to 99.',
+    )
+    await user.type(screen.getByLabelText('Stages % (optional)'), '10,abc')
+    await user.click(screen.getByRole('button', { name: 'Start canary' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Stages must be')
+    expect(
+      fetchMock.mock.calls.some(
+        ([, init]) => (init as RequestInit | undefined)?.method === 'POST',
+      ),
+    ).toBe(false)
+  })
+
+  it('does not set an emptied share to 0 on a running canary', async () => {
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(json({ active: true, image: 'nginx:2', weight: 10 })),
+    )
+    const user = userEvent.setup()
+    renderCard()
+    await user.clear(await screen.findByLabelText('Traffic %'))
+    await user.click(screen.getByRole('button', { name: 'Set share' }))
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Traffic share must be a whole number from 0 to 99.',
+    )
+    expect(
+      fetchMock.mock.calls.every(
+        ([, init]) =>
+          ((init as RequestInit | undefined)?.method ?? 'GET') === 'GET',
+      ),
+    ).toBe(true)
+  })
+
   it('builds a git app from its branch and shows the build', async () => {
     fetchMock.mockImplementation(
       (_input: RequestInfo | URL, init?: RequestInit) =>

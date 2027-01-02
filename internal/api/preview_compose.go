@@ -269,6 +269,22 @@ func (rt *Router) deployPreviewCompose(ctx context.Context, appName, previewName
 	if err != nil {
 		return "", "", fmt.Errorf("load the services of %q: %w", appName, err)
 	}
+	protectFrom := make(map[string]string, len(members))
+	for _, m := range members {
+		protectFrom[previewName+strings.TrimPrefix(m.Name, appName)] = m.Name
+	}
+	// New copies are protected by the deploy as they are saved, earlier ones here.
+	copies, err := rt.composeMembers(ctx, previewName)
+	if err != nil && !errors.Is(err, store.ErrServiceNotFound) {
+		return "", "", fmt.Errorf("load earlier copies of %q: %w", previewName, err)
+	}
+	for _, m := range copies {
+		if source := protectFrom[m.Name]; source != "" {
+			if err := rt.protectPreviewCopy(ctx, m.Name, source); err != nil {
+				return "", "", err
+			}
+		}
+	}
 	project, err := rt.composeParentProject(members)
 	if err != nil {
 		return "", "", err
@@ -325,7 +341,7 @@ func (rt *Router) deployPreviewCompose(ctx context.Context, appName, previewName
 	rec := httptest.NewRecorder()
 	resp, ok := rt.lockedComposeDeploy(rec, req, previewName, fetched.body, composeDeployOpts{
 		source: store.ComposeRevisionSourceGit, actor: "preview", noCaller: true,
-		interpEnv: env, preview: p, built: fetched.built,
+		interpEnv: env, preview: p, built: fetched.built, protectFrom: protectFrom,
 	})
 	if !ok {
 		rt.dropUnusedPreviewBuilds(ctx, previewName, fetched.builtKeys(previewName))

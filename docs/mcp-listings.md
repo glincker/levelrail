@@ -51,11 +51,11 @@ The Claude Desktop bridge form, the Linux Claude Desktop path and how Claude Cod
 | Mode | Tools at session start | All tools |
 | --- | --- | --- |
 | `agent-core` | 15 | 15 |
-| `read-only` | 15 | 299 |
-| `standard` | 19 | 377 |
-| `full` | 21 | 407 |
+| `read-only` | 15 | 311 |
+| `standard` | 19 | 401 |
+| `full` | 21 | 431 |
 | `coding` | 19 | 19 |
-| `incident` | 20 | 20 |
+| `incident` | 21 | 21 |
 | `review` | 18 | 18 |
 
 These numbers are checked against the budget tests, so a listing never states a count the server does not have.

@@ -59,4 +59,27 @@ describe('PipelineRunsTable', () => {
 
     expect(screen.getByText('No runs match this filter.')).toBeInTheDocument()
   })
+
+  it('loads more runs by raising the limit', async () => {
+    const many = Array.from({ length: 50 }, (_, i) => ({
+      ...runs[0],
+      id: `r${i}`,
+      number: i,
+    }))
+    const fetch = vi.fn<typeof globalThis.fetch>(() =>
+      Promise.resolve(new Response(JSON.stringify(many))),
+    )
+    vi.stubGlobal('fetch', fetch)
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <PipelineRunsTable appName="web" />
+      </QueryClientProvider>,
+    )
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Load more' }),
+    )
+
+    expect(fetch.mock.calls.at(-1)?.[0]).toContain('limit=100')
+  })
 })

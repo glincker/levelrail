@@ -1,6 +1,7 @@
 import { lazy, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { LoadError } from '@/components/LoadError'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import {
   Sheet,
@@ -30,6 +31,7 @@ import { SettingSheet } from '../settingsKit/SettingSheet'
 import { BrandingForm, PageBasicsForm } from './PageBasicsForm'
 import { StatusHero } from './StatusHero'
 import { StatusLivePreview } from './StatusLivePreview'
+import { StatusPasswordForm } from './StatusPasswordForm'
 import { useStatusRowValues } from './useStatusRowValues'
 
 const Domain = lazy(() =>
@@ -38,6 +40,11 @@ const Domain = lazy(() =>
 const Components = lazy(() =>
   import('../StatusComponentsPanel').then((m) => ({
     default: m.StatusComponentsPanel,
+  })),
+)
+const ExtraPages = lazy(() =>
+  import('./StatusSubPagesSection').then((m) => ({
+    default: m.StatusSubPagesSection,
   })),
 )
 const Incidents = lazy(() =>
@@ -65,23 +72,33 @@ const Uptime = lazy(() =>
 )
 
 export function StatusSettingsHub() {
-  const { data, isLoading, error } = useStatusPageSettings()
+  const { data, isLoading, error, refetch } = useStatusPageSettings()
   if (isLoading) return <ListSkeleton rows={4} />
-  if (error || !data) return <Unavailable error={error} />
+  if (error || !data) {
+    return <Unavailable error={error} onRetry={() => void refetch()} />
+  }
   return <Loaded saved={data} />
 }
 
-function Unavailable({ error }: { error: Error | null }) {
+function Unavailable({
+  error,
+  onRetry,
+}: {
+  error: Error | null
+  onRetry: () => void
+}) {
   const { t } = useTranslation('statusPage')
-  const missing = error instanceof ApiError && error.status === 501
-  return (
-    <p
-      role="alert"
-      className="rounded-lg border border-border bg-card p-4 text-sm"
-    >
-      {missing ? t('unavailable') : error?.message}
-    </p>
-  )
+  if (error instanceof ApiError && error.status === 501) {
+    return (
+      <p
+        role="alert"
+        className="rounded-lg border border-border bg-card p-4 text-sm"
+      >
+        {t('unavailable')}
+      </p>
+    )
+  }
+  return <LoadError error={error} onRetry={onRetry} />
 }
 
 function Loaded({ saved }: { saved: StatusPageSettings }) {
@@ -118,13 +135,23 @@ function Loaded({ saved }: { saved: StatusPageSettings }) {
   function body(id: StatusSettingId) {
     switch (id) {
       case 'sp.publish':
-        return <PageBasicsForm {...formProps} />
+        return (
+          <div className="space-y-4">
+            <PageBasicsForm {...formProps} />
+            <StatusPasswordForm saved={saved} />
+          </div>
+        )
       case 'sp.branding':
         return <BrandingForm {...formProps} />
       case 'sp.domain':
         return <Domain />
       case 'sp.components':
-        return <Components />
+        return (
+          <div className="space-y-6">
+            <Components />
+            <ExtraPages />
+          </div>
+        )
       case 'sp.incidents':
         return <Incidents />
       case 'sp.subscribers':

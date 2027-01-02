@@ -98,6 +98,7 @@ export function CreateEventWebhookDialog() {
         if (!next) reset()
       }}
       size="md"
+      keepOpenOnOutsidePress={secret !== null || name !== '' || url !== ''}
       trigger={
         <DialogTrigger render={<Button />}>
           <PlusGlassIcon className="size-5" aria-hidden="true" />

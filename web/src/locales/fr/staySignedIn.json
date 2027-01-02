@@ -1,0 +1,15 @@
+{
+  "title": "Rester connecté",
+  "toggle": "Rester connecté sur cet appareil",
+  "askAgain": "Une nouvelle connexion vous sera demandée le {{date}}.",
+  "askAgainIdle": "Une nouvelle connexion vous sera demandée le {{date}}, ou plus tôt après {{idle}} sans utilisation.",
+  "teamIdle": "La politique de votre équipe vous déconnecte après {{idle}} sans utilisation.",
+  "teamLifetime": "La politique de votre équipe vous déconnecte {{time}} après la connexion.",
+  "host": "Cette connexion ne fonctionne qu’à l’adresse {{host}}.",
+  "confirm": {
+    "title": "Ne plus rester connecté sur cet appareil ?",
+    "body": "Cette session dépasse peut-être la limite normale : désactiver l’option peut vous déconnecter maintenant.",
+    "action": "Désactiver"
+  },
+  "stepUp": "Confirmez votre identité pour rester connecté sur cet appareil."
+}

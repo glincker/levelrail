@@ -227,7 +227,7 @@ func (rt *Router) handleCreateUser(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "email and password are required")
 		return
 	}
-	if msg := rt.passwordProblem(r.Context(), "password", req.Password); msg != "" {
+	if msg := rt.passwordProblem(r.Context(), "password", req.Password, req.Email, req.DisplayName); msg != "" {
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}

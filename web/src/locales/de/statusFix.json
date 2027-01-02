@@ -222,5 +222,53 @@
     "description_other": "{{count}} Zeilen werden an {{host}} gesendet. Manche Zeilen können doppelt ankommen.",
     "descriptionNoHost_one": "{{count}} Zeile wird an das Log-Ziel gesendet. Manche Zeilen können doppelt ankommen.",
     "descriptionNoHost_other": "{{count}} Zeilen werden an das Log-Ziel gesendet. Manche Zeilen können doppelt ankommen."
+  },
+  "pipelineSync": {
+    "button": "Erneut synchronisieren",
+    "label": "Pipelines von {{name}} erneut synchronisieren"
+  },
+  "bucketExpiry": {
+    "button": "Ablauf jetzt ausführen",
+    "label": "Ablauf für {{name}} jetzt ausführen",
+    "title": "Ablauf für {{name}} jetzt ausführen?",
+    "description": "Objekte, die älter als die Ablaufregel sind, werden gelöscht. Das lässt sich nicht rückgängig machen."
+  },
+  "functionQueue": {
+    "button": "Erneut versuchen",
+    "label": "Fehlgeschlagene Aufrufe von {{name}} erneut senden",
+    "queued_one": "{{count}} Aufruf wieder eingereiht",
+    "queued_other": "{{count}} Aufrufe wieder eingereiht"
+  },
+  "approval": {
+    "approve": "Genehmigen",
+    "reject": "Ablehnen",
+    "approveLabel": "Lauf {{number}} von {{name}} genehmigen",
+    "rejectLabel": "Lauf {{number}} von {{name}} ablehnen",
+    "approveTitle": "Lauf {{number}} von {{pipeline}} genehmigen?",
+    "rejectTitle": "Lauf {{number}} von {{pipeline}} ablehnen?",
+    "approveBody": "Der Lauf von {{name}} geht nach dieser Freigabe weiter.",
+    "rejectBody": "Der Lauf von {{name}} endet an dieser Freigabe.",
+    "approved": "Genehmigt",
+    "rejected": "Abgelehnt"
+  },
+  "mail": {
+    "button": "Erneut versuchen",
+    "label": "Hängende E-Mails von {{name}} erneut senden",
+    "sent_one": "{{count}} Nachricht erneut gesendet",
+    "sent_other": "{{count}} Nachrichten erneut gesendet"
+  },
+  "drainCredential": {
+    "button": "Zugangsdaten aktualisieren",
+    "label": "Zugangsdaten des Log-Drains von {{name}} aktualisieren",
+    "title": "Zugangsdaten des Log-Drains von {{name}} aktualisieren",
+    "destination": "Typ {{type}}, Ziel {{target}}",
+    "header": "Header {{name}}",
+    "user": "Benutzer {{name}}",
+    "replaces": "Die gespeicherten Zugangsdaten werden ersetzt und können nicht angezeigt werden. Alle anderen Einstellungen bleiben.",
+    "field": "Neue Zugangsdaten",
+    "none": "Dieser Drain hat keine gespeicherten Zugangsdaten. Ändern Sie die Einstellungen im Tab Integrationen der App.",
+    "changed": "Die Drain-Einstellungen wurden seit dem Öffnen geändert. Prüfen Sie sie und speichern Sie erneut.",
+    "save": "Zugangsdaten speichern",
+    "saved": "Zugangsdaten gespeichert"
   }
 }

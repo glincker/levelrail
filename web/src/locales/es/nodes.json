@@ -378,8 +378,8 @@
     "empty": "{{metric}}: aún sin historial"
   },
   "list": {
-    "title": "Nodos",
-    "tableLabel": "Nodos",
+    "title": "Servidores",
+    "tableLabel": "Servidores",
     "cardTitle": "Servidores",
     "description": "Servidores en los que este plano de control ubica apps y bases de datos.",
     "help": "Guía multinodo",
@@ -423,7 +423,8 @@
     "actions": "Acciones para {{name}}",
     "healthLabel": "Estado de {{name}}: {{status}}",
     "healthPressure": "Bajo carga",
-    "worker": "Trabajador"
+    "worker": "Trabajador",
+    "copyAddress": "Copiar la dirección de {{name}}"
   },
   "cordon": {
     "trigger": "Acordonar",
@@ -452,7 +453,9 @@
     "blockedTitle": "\"{{name}}\" todavía ejecuta cargas",
     "blockedDescription": "Vacía primero el servidor. Estas aplicaciones y bases de datos están en él.",
     "blockedList": "Cargas en este servidor",
-    "drainFirst": "Vaciar primero"
+    "drainFirst": "Vaciar primero",
+    "forceWarning": "Este nodo aún tiene limpieza de réplicas pendiente. Forzar descarta esos registros y pueden quedar contenedores en él.",
+    "forceConfirm": "Forzar eliminación"
   },
   "sshVerify": {
     "verifyButton": "Verificar servidor",
@@ -1153,7 +1156,10 @@
         "draining": "Drenando",
         "offline": "Sin conexión"
       }
-    }
+    },
+    "recentFailed_one": "{{count}} fallo reciente",
+    "recentFailed_many": "{{count}} fallos recientes",
+    "recentFailed_other": "{{count}} fallos recientes"
   },
   "installAgent": {
     "title": "Ejecuta compilaciones y apps en otra máquina",
@@ -1382,12 +1388,10 @@
     "fallback": "Falló el aprovisionamiento."
   },
   "empty": {
-    "title": "Conecta tu primer servidor",
     "body": "Enlaza una máquina, una cuenta en la nube o un clúster y coloca apps en él.",
     "connect": "Conectar",
     "riderLabel": "Conectar {{brand}}",
     "sceneLabel": "Órbita de los tipos de servidor que puedes conectar",
-    "add": "Añadir servidor",
     "cloudLink": "Conectar una nube",
     "tilesLabel": "Formas de conectar un servidor",
     "tile": {
@@ -1467,7 +1471,8 @@
       },
       "script": "Script de primer arranque",
       "scriptNone": "Ninguno",
-      "scriptHint": "Un script de arranque guardado que se ejecuta una vez en el servidor nuevo."
+      "scriptHint": "Un script de arranque guardado que se ejecuta una vez en el servidor nuevo.",
+      "scriptError": "No se pudieron cargar los scripts guardados"
     },
     "ssh": {
       "title": "Conectando por SSH",
@@ -1628,5 +1633,58 @@
         "several": "Hay varios bloques Host, pega solo uno."
       }
     }
+  },
+  "offlineHelp": {
+    "title": "Este nodo está sin conexión",
+    "lastSeen": "Visto por última vez: {{time}}.",
+    "lastSeenUnknown": "No hay registro de la última conexión.",
+    "body": "Compruebe que el servidor está encendido y alcanza este plano de control, y después lea el registro del agente. Si se perdió la identidad del agente, obtenga un nuevo comando de unión."
+  },
+  "serverUsage": {
+    "title": "Quién usa este servidor",
+    "memory": "Memoria",
+    "cpu": "CPU",
+    "other": "Otras apps",
+    "empty": "No hay uso de apps en las últimas 24 horas.",
+    "biggestUnlimited": "{{app}} usa la mayor memoria: {{used}}, sin límite.",
+    "biggestLimited": "{{app}} usa la mayor memoria: {{used}} de su límite de {{limit}}.",
+    "setLimit": "Poner un límite",
+    "changeLimit": "Cambiar límite"
+  },
+  "diskMap": {
+    "title": "Disco por app",
+    "empty": "Nada usa disco todavía.",
+    "split": "Imágenes {{images}}, volúmenes {{volumes}}, registros {{logs}}",
+    "reclaimImages": "Eliminar imágenes antiguas ({{size}})",
+    "trimLogs": "Recortar registros",
+    "buildCache": "Caché de compilación",
+    "reclaim": "Liberar",
+    "cancel": "Cancelar",
+    "confirmTitle": "¿Liberar espacio de {{name}}?",
+    "confirm": {
+      "images": "Elimina las imágenes sin usar de esta app y libera unos {{size}}.",
+      "logs": "Borra las líneas de registro antiguas que superan el presupuesto. No se pueden recuperar.",
+      "build_cache": "Vacía unos {{size}} de caché de compilación y también elimina las imágenes sin usar."
+    },
+    "done": "Espacio liberado para {{name}}",
+    "partial": "No se pudo medir: {{parts}}.",
+    "volumesLink": "Gestionar volúmenes",
+    "parts": {
+      "images": "imágenes",
+      "volumes": "volúmenes",
+      "logs": "registros",
+      "build_cache": "caché de compilación"
+    }
+  },
+  "temporaryBoxes": {
+    "title": "Cajas temporales",
+    "count_one": "{{count}} en ejecución",
+    "count_many": "{{count}} en ejecución",
+    "count_other": "{{count}} en ejecución",
+    "paused_one": "{{count}} en pausa",
+    "paused_many": "{{count}} en pausa",
+    "paused_other": "{{count}} en pausa",
+    "expiry": "Próxima expiración {{when}}",
+    "open": "Abrir sandboxes"
   }
 }

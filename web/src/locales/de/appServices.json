@@ -96,5 +96,6 @@
   "skeleton": {
     "title": "Dienste",
     "deploy": "Mehrere Dienste bereitstellen"
-  }
+  },
+  "replicasInvalid": "Gib eine ganze Zahl ab 1 ein."
 }

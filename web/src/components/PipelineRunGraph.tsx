@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useMemo, useRef, type KeyboardEvent } from 'react'
+import { cloneElement, useMemo, useRef, type KeyboardEvent } from 'react'
 import type { PipelineJob, PipelineStatus } from '../types/pipelines'
 import { baseJobName, formatDuration } from '../lib/pipelineStatus'
 import {
@@ -12,12 +12,17 @@ import {
 } from '../lib/pipelineGraph'
 import { cn } from '@/lib/utils'
 import { PipelineStatusIcon } from './PipelineStatusBadge'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 
 const ICON_TONE: Record<PipelineStatus, string> = {
-  succeeded: 'text-green-600 dark:text-green-500',
+  succeeded: 'text-tone-success',
   failed: 'text-destructive',
   running: 'text-primary',
-  waiting_approval: 'text-amber-600 dark:text-amber-500',
+  waiting_approval: 'text-tone-warning',
   queued: 'text-muted-foreground',
   pending: 'text-muted-foreground',
   cancelled: 'text-muted-foreground',
@@ -25,10 +30,10 @@ const ICON_TONE: Record<PipelineStatus, string> = {
 }
 
 const NODE_STROKE: Record<PipelineStatus, string> = {
-  succeeded: 'stroke-green-300 dark:stroke-green-800',
+  succeeded: 'stroke-tone-success-solid/50',
   failed: 'stroke-destructive/60',
-  running: 'stroke-primary/70 animate-pulse motion-reduce:animate-none',
-  waiting_approval: 'stroke-amber-400 dark:stroke-amber-700',
+  running: 'stroke-2 stroke-primary',
+  waiting_approval: 'stroke-tone-warning-solid/70',
   queued: 'stroke-border',
   pending: 'stroke-border',
   cancelled: 'stroke-border',
@@ -51,6 +56,7 @@ function MemberButton({
   width,
   selected,
   clipAt,
+  groupClipped,
   onSelect,
   onKeyDown,
 }: {
@@ -58,13 +64,16 @@ function MemberButton({
   width: number
   selected: boolean
   clipAt: number
+  /** The matrix group heading above this member is cut off. */
+  groupClipped: boolean
   onSelect: (key: string) => void
   onKeyDown: (e: KeyboardEvent<SVGGElement>, key: string) => void
 }) {
   const { t } = useTranslation('pipelines')
   const duration = formatDuration(member.job.started_at, member.job.finished_at)
   const cy = member.height / 2
-  return (
+  const clipped = member.label.length > clipAt || groupClipped
+  const trigger = (
     <g
       transform={`translate(0 ${member.y})`}
       role="button"
@@ -75,8 +84,10 @@ function MemberButton({
       className="group cursor-pointer outline-none"
       onClick={() => onSelect(member.key)}
       onKeyDown={(e) => onKeyDown(e, member.key)}
-    >
-      <title>{member.job.key}</title>
+    />
+  )
+  const body = (
+    <>
       <rect
         width={width}
         height={member.height}
@@ -115,7 +126,24 @@ function MemberButton({
       >
         {duration}
       </text>
-    </g>
+    </>
+  )
+  if (!clipped) {
+    return cloneElement(
+      trigger,
+      undefined,
+      <title>{member.job.key}</title>,
+      body,
+    )
+  }
+  // A native title would double the tooltip, so clipped names use only this.
+  return (
+    <Tooltip>
+      <TooltipTrigger render={trigger} tabIndex={0}>
+        {body}
+      </TooltipTrigger>
+      <TooltipContent className="break-all">{member.job.key}</TooltipContent>
+    </Tooltip>
   )
 }
 
@@ -138,6 +166,7 @@ function NodeView({
       width={node.width}
       selected={selected === m.key}
       clipAt={node.grouped ? 26 : 19}
+      groupClipped={node.grouped && node.label.length > 20}
       onSelect={onSelect}
       onKeyDown={onKeyDown}
     />

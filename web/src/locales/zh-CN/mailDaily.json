@@ -1,0 +1,52 @@
+{
+  "title": "今日邮件",
+  "path": "邮件的投递路径",
+  "domains": "各域名 DNS",
+  "showWhy": "查看原因",
+  "verdict": {
+    "down": "邮件服务器未运行",
+    "unknown": "无法读取队列状态",
+    "stuck": "队列中滞留:{{total}}",
+    "blocked": "出站 25 端口被阻止",
+    "clear": "队列中没有滞留邮件"
+  },
+  "step": {
+    "dns": "DNS",
+    "port25": "出站 25 端口",
+    "certificate": "证书",
+    "inbox": "收件箱"
+  },
+  "state": {
+    "ok": "正常",
+    "bad": "需要修复",
+    "unknown": "未检查"
+  },
+  "fix": {
+    "dns": "修复 DNS",
+    "port25": "立即检查",
+    "checking": "检查中",
+    "certificate": "修复证书",
+    "inbox": "添加邮箱"
+  },
+  "dns": {
+    "checking": "检查中",
+    "ok": "DNS 正常",
+    "problems": "问题:{{total}}",
+    "unknown": "未检查",
+    "open": "打开",
+    "openFor": "打开 {{domain}} 的 DNS",
+    "recheck": "重新检查",
+    "recheckFor": "重新检查 {{domain}} 的 DNS",
+    "more": "其他域名:{{total}}"
+  },
+  "test": {
+    "to": "测试邮件发送至",
+    "placeholder": "you@example.com",
+    "send": "发送测试",
+    "setUp": "设置平台邮件后即可发送测试",
+    "needsRoot": "只有 root 用户可以发送测试",
+    "invalid": "请输入完整的邮箱地址",
+    "lastOk": "上次测试已送达 {{to}}",
+    "lastFail": "上次发送到 {{to}} 的测试失败:{{message}}"
+  }
+}

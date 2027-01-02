@@ -1,0 +1,11 @@
+{
+  "title": "日志量",
+  "hint": "拖动或点击柱形以设置时间范围",
+  "errors": "错误",
+  "warnings": "警告",
+  "other": "其他",
+  "bucketLabel": "{{time}}：{{total}} 行，{{errors}} 个错误，{{warnings}} 个警告",
+  "tableCaption": "各时间段的日志行数",
+  "time": "时间",
+  "total": "总计"
+}

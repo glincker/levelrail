@@ -39,8 +39,12 @@ func planRollbackToDeploy(ctx context.Context, c *apiclient.Client, raw json.Raw
 	if d.Status != "succeeded" {
 		res.Blockers = append(res.Blockers, fmt.Sprintf("deploy %s is %s, only a succeeded attempt can be rolled back to", d.ID, d.Status))
 	}
-	if freeze, ferr := c.GetDeployFreeze(ctx, in.Name); ferr == nil && freeze.Status.Frozen && !in.OverrideFreeze {
-		res.Blockers = append(res.Blockers, "a deploy freeze window is active (override_freeze needs a reason)")
+	if !in.OverrideFreeze {
+		if freeze, ferr := c.GetDeployFreeze(ctx, in.Name); ferr != nil {
+			res.Blockers = append(res.Blockers, freezeUnknownBlocker)
+		} else if freeze.Status.Frozen {
+			res.Blockers = append(res.Blockers, "a deploy freeze window is active (override_freeze needs a reason)")
+		}
 	}
 	return res, nil
 }

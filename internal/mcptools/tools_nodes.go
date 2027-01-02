@@ -11,7 +11,7 @@ import (
 func registerNodeTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_nodes",
-		Description: "List every enrolled node: id, name, address, status, cordon state and accepted workload kinds (app, build).",
+		Description: "Nodes: id, name, address, status, cordon and workload kinds (app, build).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.NodeResource, error) {
 		nodes, err := client.ListNodes(ctx)
 		if err != nil {
@@ -22,7 +22,7 @@ func registerNodeTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_node",
-		Description: "Get one node's current state: address, status, schedulable/cordon state, accepted workload kinds, join/last-seen timestamps.",
+		Description: "A node's address, status, cordon, workload kinds, joined and last seen.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in nodeIDInput) (*mcp.CallToolResult, apiclient.NodeResource, error) {
 		node, err := client.GetNode(ctx, in.ID)
 		if err != nil {
@@ -33,7 +33,7 @@ func registerNodeTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_node_health",
-		Description: "Get one node's current reconcile conditions (type, status, reason, message) from the node health controller; not a history.",
+		Description: "Get one node's current health conditions (type, status, reason, message).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in nodeIDInput) (*mcp.CallToolResult, []apiclient.ConditionResource, error) {
 		conditions, err := client.GetNodeHealth(ctx, in.ID)
 		if err != nil {
@@ -44,7 +44,7 @@ func registerNodeTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_node_status_history",
-		Description: "A node's recent status transitions (from, to, timestamp), newest first. Current conditions: get_node_health.",
+		Description: "Node status transitions, newest first. Current conditions: get_node_health.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in nodeEventsInput) (*mcp.CallToolResult, []apiclient.NodeStatusEventResource, error) {
 		events, err := client.ListNodeEvents(ctx, in.ID, in.Limit)
 		if err != nil {
@@ -136,12 +136,12 @@ func newDrainNodeResult(d apiclient.NodeDrainResource) drainNodeResult {
 type movePreviewInput struct {
 	Kind string `json:"kind" jsonschema:"app or database"`
 	Name string `json:"name"`
-	Node string `json:"node_id,omitempty" jsonschema:"target node id, default scheduler's pick"`
+	Node string `json:"node_id,omitempty" jsonschema:"node id, default scheduled"`
 }
 
 type nodeEventsInput struct {
 	ID    string `json:"id" jsonschema:"the node's id, from list_nodes"`
-	Limit int    `json:"limit,omitempty" jsonschema:"max events to return, default the server's own default"`
+	Limit int    `json:"limit,omitempty" jsonschema:"max events"`
 }
 
 type nodeIDInput struct {

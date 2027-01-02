@@ -282,3 +282,28 @@ func TestControlPlaneCheckFailsClosedOnAPartialListing(t *testing.T) {
 		t.Fatal("a listing that lacks a container must refuse the target")
 	}
 }
+
+type standaloneOptionsStore struct{ *standaloneFakeStore }
+
+func (standaloneOptionsStore) ListAppUpstreamOptions(context.Context) ([]store.AppUpstreamOptions, error) {
+	return []store.AppUpstreamOptions{{App: "web", Protocol: ingress.ProtocolH2C, MaxInFlight: 7}}, nil
+}
+
+func TestStandaloneDomains_AppTargetKeepsUpstreamOptions(t *testing.T) {
+	web := store.DesiredService{Name: "web", Image: "img:v1", Port: 80}
+	rt := newFakeRuntime()
+	rt.seedRunning(application.ContainerName(web.Name, web.Image, ""), 34567)
+	st := standaloneOptionsStore{&standaloneFakeStore{fakeStore: &fakeStore{services: []store.DesiredService{web}},
+		standalone: []store.StandaloneDomain{{Domain: "app.example.com", Target: "app:web", WebSocket: true}}}}
+	applier := &fakeApplier{}
+	c := New(st, rt, applier, WithLogger(slog.New(slog.DiscardHandler)))
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	got := routeHosts(applier.routes(t))["app.example.com"]
+	for _, needle := range []string{`"max_requests":7`, `"h2c"`} {
+		if !strings.Contains(got, needle) {
+			t.Errorf("handle %s missing %s", got, needle)
+		}
+	}
+}

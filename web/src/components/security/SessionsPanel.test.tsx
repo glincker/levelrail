@@ -47,6 +47,17 @@ describe('SessionsPanel', () => {
     expect(screen.getByText(/10\.0\.0\.1.*Expires /)).toBeInTheDocument()
   })
 
+  it('offers a retry when sessions cannot load', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(Response.json({ error: 'boom' }, { status: 500 })),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    renderWithQueryI18n(<SessionsPanel />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }))
+    await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(1))
+  })
+
   it('asks before removing a trusted browser', async () => {
     const fetchMock = vi.fn((_url: string, init?: RequestInit) =>
       Promise.resolve(

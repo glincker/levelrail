@@ -119,6 +119,8 @@ func deploymentReasonText(code string) string {
 	switch code {
 	case "":
 		return ""
+	case errCodeNodeCapacity:
+		return "The server was out of room, so nothing was changed"
 	case store.DeployReasonFrozen:
 		return "Held by a freeze window until it ends"
 	case store.DeployReasonSuperseded:

@@ -10,5 +10,8 @@
   "sleepLabel": "让 {{name}} 休眠",
   "asleep": "已休眠",
   "confirmTitle": "让 {{name}} 休眠？",
-  "confirmBody": "数据库将停止，直到你唤醒它。来自本服务器之外的连接不会被统计，请确认没有其他使用方。"
+  "confirmBody": "数据库将停止，直到你唤醒它。来自本服务器之外的连接不会被统计，请确认没有其他使用方。",
+  "blockersTitle": "无法休眠:",
+  "checking": "正在检查能否休眠。",
+  "checkFailed": "无法检查能否休眠：{{message}}"
 }

@@ -27,7 +27,7 @@ const BLOCKER_KEYS = {
   backup_running: 'sleep.blocker.backup_running',
 } as const
 
-function Blocker({ blocker }: { blocker: DatabaseSleepBlocker }) {
+export function Blocker({ blocker }: { blocker: DatabaseSleepBlocker }) {
   const { t } = useTranslation('databases')
   const key = BLOCKER_KEYS[blocker.code as keyof typeof BLOCKER_KEYS]
   return (

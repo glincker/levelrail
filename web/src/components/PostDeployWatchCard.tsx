@@ -28,6 +28,7 @@ import {
   toDraft,
   toOverrides,
 } from '../lib/deploySafetyForm'
+import { LoadError } from './LoadError'
 
 const INHERIT = 'default'
 type ModeChoice = WatchMode | typeof INHERIT
@@ -40,7 +41,7 @@ function isMode(v: string | null): v is WatchMode {
 /** PostDeployWatchCard sets what happens when a new release misbehaves after it takes traffic. */
 export function PostDeployWatchCard({ appName }: { appName: string }) {
   const { t } = useTranslation('deploySafety')
-  const { data, isPending } = useDeploySafety(appName)
+  const { data, isPending, error, refetch } = useDeploySafety(appName)
 
   if (isPending) return <CardSkeleton titleWidth="w-48" rows={3} />
 
@@ -62,7 +63,9 @@ export function PostDeployWatchCard({ appName }: { appName: string }) {
             appName={appName}
             safety={data}
           />
-        ) : null}
+        ) : (
+          <LoadError error={error} onRetry={() => void refetch()} />
+        )}
       </CardContent>
     </Card>
   )

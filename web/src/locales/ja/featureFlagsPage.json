@@ -1,0 +1,15 @@
+{
+  "title": "機能フラグ",
+  "description": "アプリごとに有効なフラグを確認できます。",
+  "retry": "再試行",
+  "checking_one": "{{count}} 件のアプリを確認中です。",
+  "checking_other": "{{count}} 件のアプリを確認中です。",
+  "failedApps_one": "{{count}} 件のアプリを読み込めませんでした。",
+  "failedApps_other": "{{count}} 件のアプリを読み込めませんでした。",
+  "search": "キーで検索",
+  "noMatch": "一致するフラグはありません。",
+  "on": "オン {{percent}}%",
+  "off": "オフ",
+  "emptyTitle": "機能フラグはありません",
+  "emptyDescription": "アプリのページでフラグを作成してください。"
+}

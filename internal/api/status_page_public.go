@@ -43,6 +43,10 @@ type statusHostCache struct {
 	expires time.Time
 	// primary is the last dashboard domain read, for when the database stops answering.
 	primary string
+	// gate guards the optional public page password.
+	gate statusPasswordGate
+	// saveMu keeps one settings save from writing over the password of another.
+	saveMu sync.Mutex
 }
 
 func (c *statusHostCache) invalidate() {
@@ -238,22 +242,31 @@ func (rt *Router) handlePublicStatusBadge(w http.ResponseWriter, r *http.Request
 
 // servePublicStatus is the single public read path: opt-in, rate
 // limited, cacheable, and rendered only from statuspage.View.
-func (rt *Router) servePublicStatus(w http.ResponseWriter, r *http.Request, format string) {
+// allowPublicStatus applies the method, wiring and rate limit checks every
+// public status read shares. It reports false after writing the response.
+func (rt *Router) allowPublicStatus(w http.ResponseWriter, r *http.Request) bool {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		w.Header().Set("Allow", "GET, HEAD")
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-		return
+		return false
 	}
 	if rt.statusPage == nil || rt.statusView == nil {
 		http.NotFound(w, r)
-		return
+		return false
 	}
 	if rt.statusLimiter != nil {
 		if ok, retry := rt.statusLimiter.allow("status|" + clientIP(r)); !ok {
 			w.Header().Set("Retry-After", strconv.Itoa(int(retry.Seconds())+1))
 			http.Error(w, "too many requests", http.StatusTooManyRequests)
-			return
+			return false
 		}
+	}
+	return true
+}
+
+func (rt *Router) servePublicStatus(w http.ResponseWriter, r *http.Request, format string) {
+	if !rt.allowPublicStatus(w, r) {
+		return
 	}
 	enabled, err := rt.statusView.Enabled(r.Context())
 	if err != nil {
@@ -263,6 +276,10 @@ func (rt *Router) servePublicStatus(w http.ResponseWriter, r *http.Request, form
 	}
 	if !enabled {
 		http.NotFound(w, r)
+		return
+	}
+	protected, ok := rt.statusAccess(w, r)
+	if !ok {
 		return
 	}
 	var v statuspage.View
@@ -277,20 +294,26 @@ func (rt *Router) servePublicStatus(w http.ResponseWriter, r *http.Request, form
 		return
 	}
 
+	rt.writePublicStatus(w, r, format, v, statuspage.PagePath, protected)
+}
+
+// writePublicStatus renders v for the page at base in the asked format.
+func (rt *Router) writePublicStatus(w http.ResponseWriter, r *http.Request, format string, v statuspage.View, base string, protected bool) {
 	var (
 		body []byte
 		ctyp string
 		csp  = statusHTMLCSP(v.LogoURL)
 	)
+	var err error
 	switch format {
 	case "json":
 		body, err = json.Marshal(v)
 		ctyp = "application/json; charset=utf-8"
 	case "rss":
-		body, err = statuspage.RenderRSS(v, publicBaseURL(r))
+		body, err = statuspage.RenderRSSAt(base, v, publicBaseURL(r))
 		ctyp = "application/rss+xml; charset=utf-8"
 	case "atom":
-		body, err = statuspage.RenderAtom(v, publicBaseURL(r))
+		body, err = statuspage.RenderAtomAt(base, v, publicBaseURL(r))
 		ctyp, csp = "application/atom+xml; charset=utf-8", statusAssetCSP
 	case "badge":
 		body = renderStatusBadge(v, r.URL.Query().Get("component"), r.URL.Query().Get("window"))
@@ -301,20 +324,26 @@ func (rt *Router) servePublicStatus(w http.ResponseWriter, r *http.Request, form
 		ctyp, csp = "image/svg+xml", statusAssetCSP
 	case "history":
 		page, _ := strconv.Atoi(r.URL.Query().Get("page"))
-		body, err = statuspage.RenderHistory(v, r.URL.Query().Get("tab"), page, statuspage.TuningFromEnv().HistoryPage)
+		body, err = statuspage.RenderHistoryAt(base, v, r.URL.Query().Get("tab"), page, statuspage.TuningFromEnv().HistoryPage)
 		ctyp = "text/html; charset=utf-8"
 	case "incident":
 		var found bool
-		body, found, err = statuspage.RenderIncident(v, r.PathValue("id"))
+		body, found, err = statuspage.RenderIncidentAt(base, v, r.PathValue("id"))
 		if err == nil && !found {
 			http.NotFound(w, r)
 			return
 		}
 		ctyp = "text/html; charset=utf-8"
 	default:
-		body, err = statuspage.RenderHTML(v)
+		body, err = statuspage.RenderHTMLAt(base, v)
 		ctyp = "text/html; charset=utf-8"
-		if err == nil && rt.statusSubscriptionsOn(r.Context()) {
+		if err == nil {
+			if charts := rt.statusResponseCharts(r.Context(), v); charts != nil {
+				body = bytes.Replace(body, []byte("<footer>"), append(charts, []byte("<footer>")...), 1)
+			}
+		}
+		// Subscriptions belong to the default page.
+		if err == nil && base == statuspage.PagePath && rt.statusSubscriptionsOn(r.Context()) {
 			body = bytes.Replace(body, []byte("<footer>"), append(statusSubscribeForm(), []byte("<footer>")...), 1)
 			csp = strings.Replace(csp, "form-action 'none'", "form-action 'self'", 1)
 		}
@@ -332,6 +361,10 @@ func (rt *Router) servePublicStatus(w http.ResponseWriter, r *http.Request, form
 	h.Set("Cache-Control", "public, max-age="+strconv.Itoa(statusPageCacheSeconds))
 	h.Set("ETag", etag)
 	h.Set("Vary", "Host")
+	if protected {
+		h.Set("Cache-Control", "private, no-store")
+		h.Set("Vary", "Host, Authorization")
+	}
 	h.Set("Content-Security-Policy", csp)
 	if r.Header.Get("If-None-Match") == etag {
 		w.WriteHeader(http.StatusNotModified)

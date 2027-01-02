@@ -9,6 +9,8 @@ import { useVolumeCloneRestores } from '../queries/volumeCloneRestore'
 import { formatDate } from '../lib/format'
 import { appVolumePrefix, mountableLogicalName } from '../lib/volumeSwitch'
 import { RestoreStatusCell } from './RestoreStatusCell'
+import { useVolumeBackupHistory } from '../queries/volumeBackupHistory'
+import { VolumeCloneRestoreDialog } from './VolumeCloneRestoreDialog'
 import type { VolumeCloneRestoreRecord } from '../types/volumeCloneRestore'
 
 const VolumeSwitchDialog = lazy(() =>
@@ -29,6 +31,7 @@ export function VolumeCloneRestoreHistoryTable({
   const { t } = useTranslation('backups')
   const { data, isLoading, error } = useVolumeCloneRestores(appName, volumeName)
   const history = data ?? []
+  const { data: backups } = useVolumeBackupHistory(appName, volumeName)
   const [chosen, setChosen] = useState<VolumeCloneRestoreRecord>()
   const [switched, setSwitched] = useState(false)
 
@@ -136,6 +139,15 @@ export function VolumeCloneRestoreHistoryTable({
       </p>
     ) : null
 
+  // Only the newest attempt: an older failure may already be superseded.
+  const latest = history[0]
+  const retryBackup =
+    latest?.status === 'failed'
+      ? backups?.find(
+          (b) => b.id === latest.backup_history_id && b.status === 'succeeded',
+        )
+      : undefined
+
   // The dialog outlives the list: once switched, the old volume has no history to read.
   if (isLoading || history.length === 0) {
     return failure ?? dialog
@@ -152,6 +164,18 @@ export function VolumeCloneRestoreHistoryTable({
         columns={columns}
         getRowId={(r) => r.id}
         ariaLabel={t('tables.cloneVolumes')}
+        renderActions={
+          retryBackup
+            ? (r) =>
+                r.id === latest?.id ? (
+                  <VolumeCloneRestoreDialog
+                    appName={appName}
+                    volumeName={volumeName}
+                    backup={retryBackup}
+                  />
+                ) : null
+            : undefined
+        }
       />
       {dialog}
     </div>

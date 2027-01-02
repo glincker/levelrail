@@ -106,6 +106,7 @@ type ComposePreview struct {
 			Generated bool   `json:"generated,omitempty"`
 			Required  bool   `json:"required,omitempty"`
 		} `json:"env,omitempty"`
+		Ports []ComposePreviewPort `json:"ports,omitempty"`
 	} `json:"services"`
 	Profiles []string `json:"profiles,omitempty"`
 	Skipped  []string `json:"skipped_services,omitempty"`
@@ -115,6 +116,26 @@ type ComposePreview struct {
 		Message string `json:"message"`
 	} `json:"notices,omitempty"`
 	NeedsRoot bool `json:"needs_root,omitempty"`
+	// Verdict is ok, choice or blocked; empty from a server without port choices.
+	Verdict   string               `json:"verdict,omitempty"`
+	Items     []ComposeVerdictItem `json:"items,omitempty"`
+	NextSteps []ComposeNextStep    `json:"next_steps,omitempty"`
+	Findings  []ComposeFinding     `json:"findings,omitempty"`
+}
+
+// ComposeFinding mirrors one compose doctor finding.
+type ComposeFinding struct {
+	Code     string             `json:"code"`
+	Service  string             `json:"service,omitempty"`
+	Message  string             `json:"message"`
+	Blocking bool               `json:"blocking"`
+	Fixes    []ComposeDoctorFix `json:"fixes,omitempty"`
+}
+
+// ComposeDoctorFix is one change a person can choose for a finding.
+type ComposeDoctorFix struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
 }
 
 // TemplateInstallRequest is POST /api/v1/service-templates/{id}/install's body.
@@ -173,11 +194,11 @@ func profilesQuery(profiles []string) string {
 
 // DeployComposeStackOnNode is DeployComposeStack pinned to a node by name, id or label selector.
 func (c *Client) DeployComposeStackOnNode(ctx context.Context, name string, composeYAML []byte, profiles []string, node string) (ComposeStackDeploy, error) {
-	return c.DeployComposeStackWithVariables(ctx, name, composeYAML, profiles, node, nil)
+	return c.DeployComposeStackWithVariables(ctx, name, composeYAML, profiles, node, nil, nil)
 }
 
-// DeployComposeStackWithVariables also sends values for the file's ${VAR} forms.
-func (c *Client) DeployComposeStackWithVariables(ctx context.Context, name string, composeYAML []byte, profiles []string, node string, variables map[string]string) (ComposeStackDeploy, error) {
+// DeployComposeStackWithVariables also sends values for the file's ${VAR} forms and port choices.
+func (c *Client) DeployComposeStackWithVariables(ctx context.Context, name string, composeYAML []byte, profiles []string, node string, variables map[string]string, choices []ComposePortChoice) (ComposeStackDeploy, error) {
 	var out ComposeStackDeploy
 	q := url.Values{}
 	if len(profiles) > 0 {
@@ -192,27 +213,29 @@ func (c *Client) DeployComposeStackWithVariables(ctx context.Context, name strin
 	if len(q) > 0 {
 		path += "?" + q.Encode()
 	}
-	if len(variables) > 0 {
-		err := c.do(ctx, http.MethodPost, path, composeVariablesBody{ComposeYAML: string(composeYAML), Variables: variables}, &out)
+	path = policyOverridePath(ctx, path)
+	if len(variables) > 0 || len(choices) > 0 {
+		err := c.do(ctx, http.MethodPost, path, composeEnvelopeBody{ComposeYAML: string(composeYAML), Variables: variables, Choices: choices}, &out)
 		return out, err
 	}
 	err := c.postYAML(ctx, path, composeYAML, &out)
 	return out, err
 }
 
-// composeVariablesBody is the JSON form of a compose deploy.
-type composeVariablesBody struct {
-	ComposeYAML string            `json:"compose_yaml"`
-	Variables   map[string]string `json:"variables"`
+// composeEnvelopeBody is the JSON form of a compose deploy or preview.
+type composeEnvelopeBody struct {
+	ComposeYAML string              `json:"compose_yaml"`
+	Variables   map[string]string   `json:"variables,omitempty"`
+	Choices     []ComposePortChoice `json:"choices,omitempty"`
 }
 
-// DeployComposeWithVariables is DeployCompose with values for the file's ${VAR} forms.
-func (c *Client) DeployComposeWithVariables(ctx context.Context, name string, composeYAML []byte, variables map[string]string) (ComposeDeployResult, error) {
-	if len(variables) == 0 {
+// DeployComposeWithVariables is DeployCompose with values for the file's ${VAR} forms and port choices.
+func (c *Client) DeployComposeWithVariables(ctx context.Context, name string, composeYAML []byte, variables map[string]string, choices []ComposePortChoice) (ComposeDeployResult, error) {
+	if len(variables) == 0 && len(choices) == 0 {
 		return c.DeployCompose(ctx, name, composeYAML)
 	}
 	var out ComposeDeployResult
-	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/compose", composeVariablesBody{ComposeYAML: string(composeYAML), Variables: variables}, &out)
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/compose", composeEnvelopeBody{ComposeYAML: string(composeYAML), Variables: variables, Choices: choices}, &out)
 	return out, err
 }
 
@@ -246,10 +269,25 @@ func (c *Client) DeployComposeStack(ctx context.Context, name string, composeYAM
 	return out, err
 }
 
-// PreviewCompose calls POST /api/v1/compose/preview.
-func (c *Client) PreviewCompose(ctx context.Context, composeYAML []byte, profiles []string) (ComposePreview, error) {
+// PreviewCompose calls POST /api/v1/compose/preview; app "" previews a new stack.
+func (c *Client) PreviewCompose(ctx context.Context, composeYAML []byte, profiles []string, app string, choices []ComposePortChoice) (ComposePreview, error) {
 	var out ComposePreview
-	err := c.postYAML(ctx, composePreviewPath+profilesQuery(profiles), composeYAML, &out)
+	q := url.Values{}
+	if len(profiles) > 0 {
+		q.Set("profiles", strings.Join(profiles, ","))
+	}
+	if app != "" {
+		q.Set("app", app)
+	}
+	path := composePreviewPath
+	if len(q) > 0 {
+		path += "?" + q.Encode()
+	}
+	if len(choices) > 0 {
+		err := c.do(ctx, http.MethodPost, path, composeEnvelopeBody{ComposeYAML: string(composeYAML), Choices: choices}, &out)
+		return out, err
+	}
+	err := c.postYAML(ctx, path, composeYAML, &out)
 	return out, err
 }
 

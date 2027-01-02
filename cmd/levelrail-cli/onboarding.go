@@ -59,7 +59,7 @@ func runOnboarding(prog string, args []string, stdout, stderr io.Writer, lookupE
 
 func printMeOnboarding(out io.Writer, o apiclient.MeOnboarding) {
 	_, _ = fmt.Fprintf(out, "State: %s\nCurrent step: %s\nMilestone: %s\nNext milestone: %s\nEnabled: %t\n",
-		o.State, dashIfEmpty(o.CurrentStep), dashIfEmpty(o.Milestone), dashIfEmpty(o.NextMilestone), o.Enabled)
+		o.State, orDash(o.CurrentStep), orDash(o.Milestone), orDash(o.NextMilestone), o.Enabled)
 }
 
 func onboardingUsage(prog string) string {

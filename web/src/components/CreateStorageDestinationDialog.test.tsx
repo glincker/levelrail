@@ -6,6 +6,7 @@ import type { StorageProvider } from '../types/storage'
 
 const createMutate = vi.fn()
 const testMutate = vi.fn()
+const checkMutate = vi.fn()
 
 const providers: StorageProvider[] = [
   {
@@ -47,6 +48,11 @@ const providers: StorageProvider[] = [
 vi.mock('../queries/storage', () => ({
   useStorageProviders: () => ({ data: providers }),
   useTestStorageDestination: () => ({ mutate: testMutate, isPending: false }),
+  useCheckStorageDestination: () => ({
+    mutate: checkMutate,
+    reset: vi.fn(),
+    isPending: false,
+  }),
   useCreateStorageDestination: () => ({
     mutate: createMutate,
     reset: vi.fn(),
@@ -82,6 +88,7 @@ afterEach(() => {
   savedKey.useConnection = ''
   createMutate.mockReset()
   testMutate.mockReset()
+  checkMutate.mockReset()
 })
 
 function renderDialog() {
@@ -122,18 +129,30 @@ describe('CreateStorageDestinationDialog', () => {
     })
   })
 
-  it('keeps path style and the rest of the providers under Advanced', async () => {
+  it('lists every provider in one picker and keeps path style under Advanced', async () => {
     renderDialog()
     fireEvent.click(screen.getByRole('button', { name: 'Add destination' }))
     await screen.findByRole('radio', { name: /AWS S3/ })
     expect(
       screen.queryByRole('checkbox', { name: /virtual-hosted/ }),
     ).toBeNull()
+    expect(screen.getByRole('radio', { name: /Wasabi/ })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Advanced' }))
     expect(
       screen.getByRole('checkbox', { name: /virtual-hosted/ }),
     ).toBeTruthy()
-    expect(screen.getByRole('radio', { name: /Wasabi/ })).toBeTruthy()
+  })
+
+  it('tests the typed details without saving them', async () => {
+    renderDialog()
+    fireEvent.click(screen.getByRole('button', { name: 'Add destination' }))
+    await screen.findByRole('radio', { name: /AWS S3/ })
+    type('storage-bucket', 'logs')
+    type('storage-access-key', 'AKIA')
+    type('storage-secret-key', 'secret')
+    fireEvent.click(screen.getByRole('button', { name: 'Test connection' }))
+    expect(checkMutate.mock.calls[0]?.[0]).toMatchObject({ bucket: 'logs' })
+    expect(createMutate).not.toHaveBeenCalled()
   })
 
   it('switching to R2 swaps the suggested name and asks for the account id', async () => {

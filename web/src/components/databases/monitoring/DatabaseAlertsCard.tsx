@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { LoadError } from '@/components/LoadError'
 import { RelativeTime, StatusPill } from '@/components/kit'
 import { BackupNowButton } from '@/components/status/actions/RunOverdueBackupAction'
 import { cn } from '@/lib/utils'
@@ -70,11 +71,13 @@ export function DatabaseAlertsCardView({
   settings,
   loading,
   databaseName,
+  failure,
 }: {
   rows: DatabaseAlertRow[]
   settings: RuntimeSetting[]
   loading?: boolean
   databaseName?: string
+  failure?: { error: unknown; onRetry: () => void }
 }) {
   const { t } = useTranslation('dbMonitoring')
   const { t: tObs } = useTranslation('observability')
@@ -119,6 +122,8 @@ export function DatabaseAlertsCardView({
       <CardContent>
         {loading ? (
           <Skeleton className="h-16 w-full" />
+        ) : failure ? (
+          <LoadError error={failure.error} onRetry={failure.onRetry} />
         ) : rows.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('alerts.empty')}</p>
         ) : (
@@ -191,7 +196,8 @@ export function DatabaseAlertsCardView({
 }
 
 export function DatabaseAlertsCard({ databaseName }: { databaseName: string }) {
-  const { rows, isLoading } = useDatabaseAlerts(databaseName)
+  const { rows, isLoading, isError, error, refetch } =
+    useDatabaseAlerts(databaseName)
   const settings = useRuntimeSettings(THRESHOLD_SETTING_KEYS)
   return (
     <DatabaseAlertsCardView
@@ -199,6 +205,7 @@ export function DatabaseAlertsCard({ databaseName }: { databaseName: string }) {
       settings={settings.data?.settings ?? []}
       loading={isLoading}
       databaseName={databaseName}
+      failure={isError ? { error, onRetry: refetch } : undefined}
     />
   )
 }

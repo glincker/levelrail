@@ -46,18 +46,14 @@ func runAuthActivity(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("activity: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, feed, func() {
+	return renderOrFail(stdout, stderr, of, feed, func() {
 		for _, e := range feed.Entries {
 			_, _ = fmt.Fprintf(stdout, "%s  %-10s %-34s %d  %s\n", e.At.Format(time.RFC3339), e.Kind, activityLabel(e), e.StatusCode, e.RemoteAddr)
 		}
 		if feed.NextCursor != "" {
 			_, _ = fmt.Fprintf(stdout, "more: --cursor %s\n", feed.NextCursor)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func activityLabel(e apiclient.MyActivityEntry) string {
@@ -128,13 +124,9 @@ func runAuthPreferences(prog string, args []string, stdout, stderr io.Writer, lo
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("set preferences: %w", err))
 		}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, prefs, func() {
+	return renderOrFail(stdout, stderr, of, prefs, func() {
 		_, _ = fmt.Fprintf(stdout, "timezone:      %s\nlanguage:      %s\ntheme:         %s\nlanding_page:  %s\ngravatar:      %t\n", prefs.Timezone, prefs.Language, prefs.Theme, prefs.LandingPage, prefs.Gravatar)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func authPreferencesUsage(prog string) string {
@@ -191,13 +183,9 @@ func runAuthExport(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("write %s: %w", *out, err))
 	}
 	result := map[string]any{"file": *out, "size_bytes": len(data)}
-	if err := renderResult(stdout, of.Format, of.Query, result, func() {
+	return renderOrFail(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "wrote %s (%d bytes)\n", *out, len(data))
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func authExportUsage(prog string) string {

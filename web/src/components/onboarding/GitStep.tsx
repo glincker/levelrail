@@ -13,6 +13,7 @@ import {
 } from '../../lib/gitAccounts'
 import { ingressSettingsQueryOptions } from '../../queries/domains'
 import { useGitAccounts } from '../../queries/gitAccounts'
+import { LoadError } from '../LoadError'
 import { BrandTile } from '../BrandLogoBadge'
 import { useOnboardingFlow } from './onboardingContext'
 import { rise } from './rise'
@@ -35,7 +36,7 @@ const BRANDS: Record<(typeof GIT_HOSTS)[number], string> = {
 export default function GitStep() {
   const { t } = useTranslation(['onboarding', 'settings'])
   const { goTo } = useOnboardingFlow()
-  const { accounts, isLoading, isError } = useGitAccounts()
+  const { accounts, isLoading, isError, readError, refetch } = useGitAccounts()
   const ingress = useQuery(ingressSettingsQueryOptions())
   const [tokenOpen, setTokenOpen] = useState(false)
   const noDomain = ingress.isSuccess && !ingress.data.primary_domain
@@ -53,6 +54,13 @@ export default function GitStep() {
             {t('git.toAddress')}
           </Button>
         </div>
+      ) : null}
+      {readError ? (
+        <LoadError
+          title={t('git.accountsError')}
+          error={readError}
+          onRetry={refetch}
+        />
       ) : null}
       <ul className="grid gap-2 sm:grid-cols-2">
         {GIT_HOSTS.map((host, i) => {

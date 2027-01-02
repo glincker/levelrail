@@ -30,7 +30,7 @@ func runAgentsGuide(prog string, args []string, stdout, stderr io.Writer) int {
 	}
 	text := agentguide.Render(prog)
 	if *jsonOut {
-		return mcpWriteJSON(stdout, stderr, agentsGuideResult{Guide: text})
+		return printJSONOrFail(stdout, stderr, agentsGuideResult{Guide: text})
 	}
 	_, _ = fmt.Fprint(stdout, text)
 	return exitOK

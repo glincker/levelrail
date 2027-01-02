@@ -241,6 +241,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
     flush = false,
     tableId,
   } = props
+  const { t } = useTranslation('common')
   const [choices, setChoices] = useState<Record<string, boolean>>(() =>
     tableId ? loadTablePrefs(tableId).columns : {},
   )
@@ -389,14 +390,23 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
       <Table
         aria-label={ariaLabel}
         aria-rowcount={virtual ? rows.length + 1 : undefined}
-        containerClassName="overflow-visible"
+        containerClassName={cn(
+          'overflow-visible',
+          // The shared header fill is square and page coloured; follow the card.
+          !flush &&
+            '[&_thead_th]:bg-card [&_thead_th:first-child]:rounded-tl-(--glinr-radius-card) [&_thead_th:last-child]:rounded-tr-(--glinr-radius-card)',
+        )}
         className={horizontalScroll ? 'min-w-max' : 'table-fixed'}
       >
         <TableHeader className="sticky top-0 z-10 bg-card shadow-[inset_0_-1px_0_var(--glinr-border)]">
           <TableRow className="hover:bg-transparent">
             {leading ? (
               <TableHead className={cn('w-10 pl-4', leading.width)}>
-                {leading.header ?? <span className="sr-only">Select</span>}
+                {leading.header ?? (
+                  <span className="sr-only">
+                    {t('foundation.table.select', { defaultValue: 'Select' })}
+                  </span>
+                )}
               </TableHead>
             ) : null}
             {columns.map((c) => (
@@ -406,6 +416,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                 className={cn(
                   'text-xs font-medium text-muted-foreground',
                   c.align === 'end' && 'text-right',
+                  !horizontalScroll && 'whitespace-normal',
                   c.width,
                   columnClass(c.priority, choices[c.id]),
                 )}
@@ -424,7 +435,9 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                     : 'w-12'
                 }
               >
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">
+                  {t('foundation.table.actions', { defaultValue: 'Actions' })}
+                </span>
               </TableHead>
             ) : null}
           </TableRow>

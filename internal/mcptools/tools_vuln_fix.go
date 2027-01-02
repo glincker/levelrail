@@ -10,23 +10,23 @@ import (
 )
 
 type listVulnFixesInput struct {
-	App          string `json:"app" jsonschema:"app name"`
-	DeploymentID string `json:"deployment_id,omitempty" jsonschema:"scanned deployment; default is the last good one"`
+	App          string `json:"app"`
+	DeploymentID string `json:"deployment_id,omitempty" jsonschema:"deployment; default last good"`
 }
 
 type openVulnFixInput struct {
-	App          string `json:"app" jsonschema:"app name"`
+	App          string `json:"app"`
 	DeploymentID string `json:"deployment_id" jsonschema:"from list_vulnerability_fixes"`
 	Package      string `json:"package" jsonschema:"package to raise"`
 	Digest       string `json:"digest" jsonschema:"digest of that fix from list_vulnerability_fixes"`
-	Confirm      bool   `json:"confirm" jsonschema:"must be true after the user reviewed the change"`
+	Confirm      bool   `json:"confirm" jsonschema:"true after user review"`
 }
 
 func registerVulnFixTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 7a74bce32422
 	addTool(server, &mcp.Tool{
 		Name:        "list_vulnerability_fixes",
-		Description: "Vulnerable direct dependencies (npm, pip, Go) of an app and the one line manifest change that fixes each.",
+		Description: "An app's vulnerable direct npm, pip or Go dependencies and the manifest fix.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listVulnFixesInput) (*mcp.CallToolResult, apiclient.VulnFixes, error) {
 		out, err := client.GetVulnFixes(ctx, in.App, in.DeploymentID)
 		if err != nil {

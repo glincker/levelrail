@@ -44,6 +44,7 @@ import {
 } from '../activity/activityModel'
 import type { CloudflareTabProps } from '../tabRegistry'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { downloadBlob } from '../../../lib/download'
 
 const RANGES = ACTIVITY_RANGES
 
@@ -165,12 +166,7 @@ export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
     setExporting(true)
     exportActivity(filter, format)
       .then(({ blob, reason }) => {
-        const url = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = `cloudflare-activity.${format}`
-        a.click()
-        URL.revokeObjectURL(url)
+        downloadBlob(`cloudflare-activity.${format}`, blob)
         if (reason)
           toast.add({
             type: 'warning',

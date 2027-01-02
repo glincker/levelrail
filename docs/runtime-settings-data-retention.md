@@ -1,6 +1,6 @@
 ---
 title: "Data retention runtime settings"
-description: The 170 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
+description: The 171 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-data-retention"
 ---
 
@@ -281,8 +281,9 @@ description: The 170 runtime settings in the Data retention area, with defaults,
 | `retention.registry_keep_tags` | `0` | Older tags in the built-in registry are removed by cleanup. A tag an app uses is never removed. 0 keeps every tag. | int; must be 0 (no limit) or more |
 | `retention.restore_history_days` | `90` | Days a finished restore, point-in-time restore or backup drill record is kept. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365; seed `APP_RETENTION_RESTORE_HISTORY_DAYS` |
 | `retention.revoked_token_days` | `90` | Days a revoked API token stays listed before the cleanup removes it. 0 keeps them forever. | int; one of 0, 30, 60, 90, 365; seed `APP_RETENTION_REVOKED_TOKEN_DAYS` |
-| `retention.run_history_days` | `180` | Days finished log archive, sync, domain automation and fix runs and closed forge deployments are kept. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365 |
+| `retention.run_history_days` | `180` | Days finished log archive, sync, domain automation, fix and server recovery runs and closed forge deployments are kept. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365 |
 | `retention.status_incident_days` | `365` | Days a resolved incident or completed maintenance stays on the status page record. Open ones are never removed. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365; seed `APP_RETENTION_STATUS_INCIDENT_DAYS` |
+| `retention.team_activity_days` | `365` | Days a team activity entry, or an alert silence after it ended, is kept. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365; seed `APP_RETENTION_TEAM_ACTIVITY_DAYS` |
 | `retention.usage_cost_days` | `90` | Days a daily cost showback snapshot is kept. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365; seed `APP_RETENTION_USAGE_COST_DAYS` |
 | `retention.used_link_days` | `90` | Days a used, revoked or expired one-time sign-in link is kept. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365 |
 | `retention.webhook_delivery_days` | `30` | Days a received git webhook delivery is kept for troubleshooting. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365; seed `APP_WEBHOOK_DELIVERY_RETENTION_DAYS` |

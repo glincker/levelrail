@@ -46,9 +46,12 @@ type atomContent struct {
 
 // RenderAtom renders incidents and maintenance as an Atom 1.0 feed.
 // baseURL is the page's own origin, e.g. "https://status.example.com".
-func RenderAtom(v View, baseURL string) ([]byte, error) {
-	feed := atomFeed{Title: v.Title, ID: baseURL + PagePath, Author: atomAuthor{Name: v.Title},
-		Links: []atomLink{{Rel: "self", Type: "application/atom+xml", Href: baseURL + AtomPath}, {Rel: "alternate", Type: "text/html", Href: baseURL + PagePath}}}
+func RenderAtom(v View, baseURL string) ([]byte, error) { return RenderAtomAt(PagePath, v, baseURL) }
+
+// RenderAtomAt is RenderAtom for the page served under base.
+func RenderAtomAt(base string, v View, baseURL string) ([]byte, error) {
+	feed := atomFeed{Title: v.Title, ID: baseURL + base, Author: atomAuthor{Name: v.Title},
+		Links: []atomLink{{Rel: "self", Type: "application/atom+xml", Href: baseURL + assetPrefix(base) + ".atom"}, {Rel: "alternate", Type: "text/html", Href: baseURL + base}}}
 	updated := v.GeneratedAt
 	for _, group := range [][]IncidentView{v.Incidents, v.Maintenance} {
 		for _, i := range group {
@@ -56,7 +59,7 @@ func RenderAtom(v View, baseURL string) ([]byte, error) {
 			if lt.After(updated) || len(feed.Entries) == 0 && updated.IsZero() {
 				updated = lt
 			}
-			href := baseURL + IncidentDir + url.PathEscape(i.ID)
+			href := baseURL + base + "/incidents/" + url.PathEscape(i.ID)
 			feed.Entries = append(feed.Entries, atomEntry{
 				Title:   fmt.Sprintf("[%s] %s", statusLabel(i.Status), i.Title),
 				ID:      href,

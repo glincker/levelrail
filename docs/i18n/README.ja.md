@@ -1,9 +1,9 @@
 <!-- translated-from: README.md blob:9c8628fac3830f14aa121253e174862342344393 lang:ja -->
 <div align="center">
 <p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.png" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
-<h3>Levelrail：オープンソースのセルフホスト型 PaaS、Vercel と Coolify の代替</h3>
-<p><strong>自分のサーバー上に、自分だけのクラウドを。アプリ、データベース、AI ツールを git push 一回で公開できます。</strong><br>
-無料の HTTPS、マネージドデータベース、プレビュー環境、ロールバック、740+ のワンクリックアプリを、1 つの Go 製バイナリで。</p>
+<h3>Levelrail：オープンソースのセルフホスト型 PaaS、Vercel、Heroku、Netlify の代替</h3>
+<p><strong>自分のサーバーのためのデプロイプラットフォーム。git push でアプリを公開し、そのそばでデータベースを動かせます。</strong><br>
+Let's Encrypt による HTTPS、マネージドデータベース、プレビュー環境、ロールバック、740+ のワンクリックアプリを、1 つの Go 製バイナリで。</p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="GitHub スター数"></a>
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/github/downloads/glincker/levelrail/total?label=release%20downloads&amp;color=2f6feb" alt="Release downloads"></a>
@@ -47,7 +47,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>Levelrail は、アプリ、データベース、AI ツール、ドメインのための、あなた自身のセルフホスティングプラットフォームです。</strong><br />
 サーバーにインストールし、<code>git push</code> するかワンクリックアプリを選ぶだけで、HTTPS で公開されます。オープンソースの Go 製単一バイナリ（Apache 2.0）を、ダッシュボード、CLI、API、Terraform、MCP から操作できます。</p>
 
-<p align="center">740+ のワンクリックアプリ、15 のデータベースエンジン、282 の MCP ツール、アイドル時 348 MiB の RAM、1 ユーザーあたり $0</p>
+<p align="center">740+ のワンクリックアプリ、16 のデータベースエンジン、378 の MCP ツール、アイドル時 約 288 MiB の RAM (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on)、1 ユーザーあたり $0</p>
 
 <table>
   <tr>
@@ -105,16 +105,16 @@ or per app.
 
 What you get
 * Deploys from GitHub, GitLab, Bitbucket or Gitea, with previews and rollback
-* 740+ one-click apps and 15 database engines with backups and restore drills
+* 740+ one-click apps and 16 database engines with backups and restore drills
 * Database branches with data masking, a schema map and a SQL editor
 * Domains, wildcard certificates and DNS (Cloudflare, Route 53)
 * Metrics, logs, traces, alerts and a request inspector
 * Passkeys, OIDC, IAM and a hash-chained audit log
-* 282 MCP tools, so coding agents can deploy and operate it
+* 378 MCP tools, so coding agents can deploy and operate it
 * Dashboard, CLI, API, Terraform and OpenTofu
 
 Numbers
-* One Go binary, 348 MiB RAM at idle (v2.1.4 pre-release build, 2026-12-28)
+* One Go binary, about 288 MiB RAM at idle (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on)
 * Starts from 1 vCPU, 1 GB RAM
 * No per-seat price
 
@@ -318,7 +318,7 @@ flowchart LR
   </tr>
 </table>
 
-282 の [MCP ツール](../../docs/mcp.md)は、トークンの権限にスコープが限定され、書き込みは確認が必須で、監査されます。`npx skills add https://github.com/glincker/levelrail --skill levelrail` でスキルを追加し、エージェントにリポジトリのデプロイを頼んでください。エージェントでインストールするには、サーバー上でシェルコマンドを実行できる Claude Code、Cursor などのエージェントに、次の内容を貼り付けます。
+378 の [MCP ツール](../../docs/mcp.md)は、トークンの権限にスコープが限定され、書き込みは確認が必須で、監査されます。`npx skills add https://github.com/glincker/levelrail --skill levelrail` でスキルを追加し、エージェントにリポジトリのデプロイを頼んでください。エージェントでインストールするには、サーバー上でシェルコマンドを実行できる Claude Code、Cursor などのエージェントに、次の内容を貼り付けます。
 
 ```text
 Install Levelrail on this server: run `sudo sh install.sh` (download and verify it first, see [GitHub release](https://github.com/glincker/levelrail/releases/latest)).
@@ -339,14 +339,14 @@ Do not write any token or password to a file or into this chat.
 | **[Git push デプロイ](../../docs/deploying-apps.md)** | Dockerfile、Compose、Railpack ビルド、ヘルスチェック付きのリリース、ロールバック、カナリア、プルリクエストごとのプレビュー URL | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/github/default.svg" alt="GitHub" title="GitHub" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitlab/default.svg" alt="GitLab" title="GitLab" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/bitbucket/default.svg" alt="Bitbucket" title="Bitbucket" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitea/default.svg" alt="Gitea" title="Gitea" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20"> |
 | **[データベースとバックアップ](../../docs/managing-databases.md)** | 13 のエンジン、スケジュールバックアップ、リストアの訓練、プルリクエストごとのデータベースブランチ | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/postgresql/default.svg" alt="PostgreSQL" title="PostgreSQL" width="20" height="20"> <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mysql/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mysql/light.svg" alt="MySQL" title="MySQL" width="20" height="20"></picture> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mariadb/default.svg" alt="MariaDB" title="MariaDB" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mongodb/default.svg" alt="MongoDB" title="MongoDB" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/redis/default.svg" alt="Redis" title="Redis" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/aws-amazon-simple-storage-service/default.svg" alt="Amazon S3" title="Amazon S3" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/minio/default.svg" alt="MinIO" title="MinIO" width="20" height="20"> |
 | **[740+ のワンクリックアプリ](../../docs/template-catalog.md)** | Compose ファイルを書かずに、AI、分析、CMS、監視、開発者ツールをセルフホスト | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/postgresql/default.svg" alt="PostgreSQL" title="PostgreSQL" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/redis/default.svg" alt="Redis" title="Redis" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="20" height="20"> |
-| **[AI 対応](../../docs/cli-reference.md)** | 282 の MCP ツールにより、コーディングエージェントがあなたの権限ルールの下でデプロイとデバッグを実行 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/terraform/default.svg" alt="Terraform" title="Terraform" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/opentofu/default.svg" alt="OpenTofu" title="OpenTofu" width="20" height="20"> <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/light.svg" alt="MCP" title="MCP" width="20" height="20"></picture> |
+| **[AI 対応](../../docs/cli-reference.md)** | 378 の MCP ツールにより、コーディングエージェントがあなたの権限ルールの下でデプロイとデバッグを実行 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/terraform/default.svg" alt="Terraform" title="Terraform" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/opentofu/default.svg" alt="OpenTofu" title="OpenTofu" width="20" height="20"> <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/light.svg" alt="MCP" title="MCP" width="20" height="20"></picture> |
 | **[パスキーとアクセス制御](../../docs/identity-and-access.md)** | パスキー、TOTP、OAuth と OIDC、チーム、IAM ポリシー、デプロイの承認、ハッシュチェーン式の監査ログ | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/github/default.svg" alt="GitHub" title="GitHub" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitlab/default.svg" alt="GitLab" title="GitLab" width="20" height="20"> |
 | **[ドメインとエッジ](../../docs/domains-and-ingress.md)** | ワイルドカードを含む自動証明書、ファイアウォール、ボットリスト、リダイレクト、ドメインごとのヘッダー | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/letsencrypt/default.svg" alt="Let's Encrypt" title="Let's Encrypt" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cloudflare/default.svg" alt="Cloudflare" title="Cloudflare" width="20" height="20"> |
 | **[ポート開放不要](../../docs/cloudflare-tunnel.md)** | トークンを貼り付けるだけで Cloudflare Tunnel 経由で公開 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cloudflare/default.svg" alt="Cloudflare" title="Cloudflare" width="20" height="20"> |
 | **[どのクラウドでも、複数サーバー](../../docs/node-provisioning.md)** | 6 つのクラウドでノードを作成するか、任意の Linux ホストを参加させます。エージェントは NAT の内側からでも mTLS で外向きに接続します | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/hetzner/default.svg" alt="Hetzner" title="Hetzner" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/digitalocean/default.svg" alt="DigitalOcean" title="DigitalOcean" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/aws/default.svg" alt="AWS" title="AWS" width="20" height="20"> |
 | **[オブザーバビリティ](../../docs/observability.md)** | 別のスタックなしで、メトリクス、ログ検索、稼働監視、アラート、OTLP 取り込み、ステータスページ | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/prometheus/default.svg" alt="Prometheus" title="Prometheus" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/slack/default.svg" alt="Slack" title="Slack" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/discord/default.svg" alt="Discord" title="Discord" width="20" height="20"> |
 | **[アイドル時はスリープ](../../docs/sleep-when-idle.md)** | アイドル状態のアプリはメモリも CPU も使わず、次のリクエストで復帰します | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20"> |
-| **[軽量なコントロールプレーン](../../docs/performance.md)** | SQLite を使う単一の Go バイナリで、アイドル時は 348 MiB。メモリはアプリに回せます | CLI、HTTP API、Terraform、OpenTofu |
+| **[軽量なコントロールプレーン](../../docs/performance.md)** | SQLite を使う単一の Go バイナリで、アイドル時は約 288 MiB (v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on)。メモリはアプリに回せます | CLI、HTTP API、Terraform、OpenTofu |
 | **[簡単に移行](../../docs/migrate-to-levelrail.md)** | 現在使っているプラットフォーム向けのインポーターとガイド、[並べて比較](../../docs/comparison.md) | Coolify、Heroku、Vercel など |
 | **単一エディション** | Apache 2.0。有料プランもユーザー単位の課金もありません | |
 
@@ -391,7 +391,7 @@ Do not write any token or password to a file or into this chat.
 <details>
 <summary>データとバックアップ機能の一覧</summary>
 
-- 15 のデータベースエンジンに対応（Postgres、MySQL、MariaDB、MongoDB、Redis を含む）。
+- 16 のデータベースエンジンに対応（Postgres、MySQL、MariaDB、MongoDB、Redis を含む）。
 - S3 互換、R2、ローカルのターゲットへのバックアップ。[バックアップとストレージ](../../docs/backups-and-storage.md)を参照してください。
 - バックアップが機能することを証明するリストアの訓練。[バックアップが機能することを証明する](../../docs/prove-your-backups-work.md)を参照してください。
 - Postgres のポイントインタイムリカバリ。
@@ -426,7 +426,7 @@ Do not write any token or password to a file or into this chat.
 - CI パイプライン。[パイプライン](../../docs/pipelines.md)を参照してください。
 - アプリごとの 11 の連携：Sentry、PostHog、GlitchTip、OneUptime、Plausible、Datadog、Axiom、Better Stack、LogSnag、Bugsnag、New Relic。[アラート](../../docs/alerts.md)を参照してください。
 - 通知チャンネル用の署名付きプラグイン。[プラグイン](../../docs/plugins.md)を参照してください。
-- コーディングエージェント向けの 282 の MCP ツール。[MCP](../../docs/mcp.md)と[ツールの範囲](../../docs/mcp-tool-surface.md)を参照してください。
+- コーディングエージェント向けの 378 の MCP ツール。[MCP](../../docs/mcp.md)と[ツールの範囲](../../docs/mcp-tool-surface.md)を参照してください。
 - メールボックスと DNS レコード付きのメールサーバーテンプレート。[メールテンプレート](../../docs/mail-template.md)を参照してください。
 </details>
 
@@ -443,7 +443,7 @@ Do not write any token or password to a file or into this chat.
 | CLI | <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/light.svg" alt="Apple" title="Apple" width="20" height="20"></picture> `brew install levelrail`、`npx levelrail-cli --help` または `npm install --global levelrail-cli` | [インストール](../../docs/installing.md) |
 | HTTP API | Bearer トークン、`/api/v1` | [API リファレンス](../../docs/api-reference.md) |
 | Terraform と OpenTofu | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/terraform/default.svg" alt="Terraform" title="Terraform" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/opentofu/default.svg" alt="OpenTofu" title="OpenTofu" width="20" height="20"> `source = "glincker/levelrail"` | [Terraform プロバイダー](../../docs/terraform-provider.md) |
-| MCP とコーディングエージェント | <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/light.svg" alt="MCP" title="MCP" width="20" height="20"></picture> 282 ツール | [MCP](../../docs/mcp.md) |
+| MCP とコーディングエージェント | <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/light.svg" alt="MCP" title="MCP" width="20" height="20"></picture> 378 ツール | [MCP](../../docs/mcp.md) |
 | モバイル API | 設定の「ベータ機能」で有効化 | [モバイル API](../../docs/mobile-api.md) |
 | Mac 上のデスクトップランタイム | Mac 上のプライベート Linux VM | [デスクトップランタイム](../../docs/desktop-runtime.md) |
 
@@ -476,7 +476,7 @@ v2.x。Levelrail は、すでにお持ちの Kubernetes クラスターやクラ
 
 ### Coolify、Dokku、Dokploy の代替になりますか？
 
-どれも同じ課題、つまり自分のサーバーへのアプリのデプロイを解決します。Levelrail は単一の Go バイナリで、コントロールプレーンはアイドル時に 348 MiB を使います（v2.1.4 pre-release build, 2 vCPU x86 VPS, 2026-12-28）。データベース（バックアップとブランチ）、プレビュー環境、マルチノードエージェント、MCP サーバーも備えています。個別の比較：[Coolify](../../docs/coolify-alternative.md)、[Dokku](../../docs/dokku-alternative.md)、[Dokploy](../../docs/dokploy-alternative.md)。
+どれも同じ課題、つまり自分のサーバーへのアプリのデプロイを解決します。Levelrail は単一の Go バイナリで、コントロールプレーンはアイドル時に約 288 MiB を使います（v2.1.5, 2 vCPU 8 GB, 10 minutes after a restart, mesh on）。データベース（バックアップとブランチ）、プレビュー環境、マルチノードエージェント、MCP サーバーも備えています。個別の比較：[Coolify](../../docs/coolify-alternative.md)、[Dokku](../../docs/dokku-alternative.md)、[Dokploy](../../docs/dokploy-alternative.md)。
 
 ### Heroku、Vercel、Netlify、Railway の代わりになりますか？
 

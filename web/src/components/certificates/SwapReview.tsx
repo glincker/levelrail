@@ -28,7 +28,7 @@ export function SwapPreview({ preview }: { preview: OwnCertValidation }) {
   return (
     <div
       role="status"
-      className="max-h-40 space-y-1.5 overflow-y-auto rounded-md border border-tone-warning-border bg-tone-warning-soft p-3 text-xs"
+      className="max-h-40 space-y-1.5 overflow-y-auto rounded-xl border border-tone-warning-border bg-tone-warning-soft p-3 text-xs"
     >
       {lost.length > 0 ? (
         <p>

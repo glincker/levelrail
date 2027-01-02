@@ -19,5 +19,9 @@
   "role": {
     "root": "フルアクセスが必要",
     "deploy": "デプロイ権限が必要"
-  }
+  },
+  "copy": "コマンド {{name}} をコピー",
+  "duplicate": "複製",
+  "duplicateName": "{{name}} を複製",
+  "removed": "{{name}} を削除しました"
 }

@@ -1,6 +1,7 @@
 package alerting
 
 import (
+	"cmp"
 	"context"
 	"strings"
 	"time"
@@ -77,7 +78,7 @@ func (n *NoiseControl) cover(ctx context.Context, r Rule, app string, now time.T
 		return heldApp{}, false
 	}
 	if sc.nodeOffline {
-		return heldApp{app: app, outcome: OutcomeInhibited, detail: "node " + firstNonEmpty(sc.ac.NodeName, sc.ac.NodeID) + " is offline"}, true
+		return heldApp{app: app, outcome: OutcomeInhibited, detail: "node " + cmp.Or(sc.ac.NodeName, sc.ac.NodeID) + " is offline"}, true
 	}
 	if sc.sleeping {
 		return heldApp{app: app, outcome: OutcomeInhibited, detail: "app is asleep by design; sent if it is still firing after it wakes"}, true

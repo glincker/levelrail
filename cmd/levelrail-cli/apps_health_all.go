@@ -198,7 +198,7 @@ func printHealthPlan(out io.Writer, plan healthPlan) {
 		if detail == "" && len(r.Also) > 0 {
 			detail = "also answered: " + strings.Join(r.Also, ", ")
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", r.App, now, dashIfEmpty(r.Path), r.Result, dashIfEmpty(detail))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", r.App, now, orDash(r.Path), r.Result, orDash(detail))
 	}
 	_ = tw.Flush()
 }

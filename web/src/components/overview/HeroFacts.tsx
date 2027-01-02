@@ -23,7 +23,7 @@ import {
   MIN_SAMPLE_REQUESTS,
   TRAFFIC_WINDOW_MINUTES,
 } from './config'
-import { stateKey } from './deployState'
+import { rowView } from './deployState'
 import { formatRate } from './trafficFormat'
 import { usageRatio, type ResourceReading } from './useResourceReading'
 
@@ -86,6 +86,8 @@ function DeployFact({
 }: Readonly<{ app: string; latest?: DeployAttempt }>) {
   const { t } = useTranslation('appOverview')
   const status = latest?.status
+  // An image deploy is stored "succeeded" before its rollout ends; rowView knows that.
+  const state = latest ? rowView(latest, false).state : undefined
   return (
     <Fact
       app={app}
@@ -94,7 +96,7 @@ function DeployFact({
       tone={
         status === 'failed'
           ? 'danger'
-          : status === 'succeeded'
+          : state === 'succeeded'
             ? 'success'
             : status
               ? 'warning'
@@ -108,7 +110,7 @@ function DeployFact({
           t('heroFacts.never')
         )
       }
-      hint={latest ? t(`state.${stateKey(status)}`) : t('heroFacts.neverHint')}
+      hint={state ? t(`state.${state}`) : t('heroFacts.neverHint')}
     />
   )
 }

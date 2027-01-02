@@ -179,5 +179,39 @@
     "failed": "No se pudo comprobar el DNS: {{message}}",
     "noRisks": "Esta comprobación no encontró riesgos de conmutación. No demuestra que funcione.",
     "ttlUnknown": "No se conoce el TTL del registro."
+  },
+  "issue": {
+    "dns_not_resolving": {
+      "title": "{{host}} aún no resuelve",
+      "hint": "Los visitantes no podrán acceder hasta que un registro DNS apunte a este servidor."
+    },
+    "unreachable": {
+      "title": "{{host}} no responde",
+      "hint": "El nombre resuelve, pero nada respondió por HTTPS."
+    },
+    "dns_drift": {
+      "title": "Los registros DNS han cambiado",
+      "hint": "Lo publicado difiere de lo que Levelrail espera."
+    },
+    "dns_not_proxied": {
+      "title": "El tráfico no pasa por el proxy",
+      "hint": "Las solicitudes llegan directamente a su servidor."
+    },
+    "tunnel_unhealthy": {
+      "title": "El túnel no está en buen estado",
+      "hint": "El tráfico por el túnel puede fallar."
+    },
+    "no_always_https": {
+      "title": "HTTP no redirige a HTTPS",
+      "hint": "Los visitantes aún pueden cargar el sitio sin cifrado."
+    },
+    "cert_expired": {
+      "title": "El certificado ha caducado",
+      "hint": "Los navegadores avisarán hasta que se renueve."
+    },
+    "cert_expiring": {
+      "title": "El certificado caduca pronto",
+      "hint": "Renuévelo antes de que los navegadores avisen."
+    }
   }
 }

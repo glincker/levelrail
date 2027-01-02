@@ -7,11 +7,11 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
 import { topicPollMs } from '../lib/pollTier'
 import { deploymentKeys } from './deployments'
 import type { StepUpScope } from './envProtection'
-import { methodSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 export type BuildQueueState = 'running' | 'paused' | 'draining'
 export type BuildPhase = 'preparing' | 'held' | 'waiting' | 'building'
@@ -84,25 +84,17 @@ export const buildQueueKeys = {
   all: ['build-queue'] as const,
 }
 
-async function send<T>(
+function send<T>(
   url: string,
   body?: unknown,
   signal?: AbortSignal,
 ): Promise<T> {
-  const res = await fetch(url, {
+  return apiRequest<T>(url, {
     method: body === undefined ? 'GET' : 'POST',
-    headers:
-      body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal: methodSignal(body === undefined ? 'GET' : 'POST', signal),
+    body,
+    signal,
+    fallbackMessage: 'build queue request failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `build queue request failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
 }
 
 export function buildQueueOptions() {

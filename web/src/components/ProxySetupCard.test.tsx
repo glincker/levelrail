@@ -131,7 +131,8 @@ describe('ProxySetupCard', () => {
     })
     const fetchMock = stubFetch({
       [`GET ${BASE}`]: () => jsonResponse(data),
-      [`POST ${BASE}/verify`]: () => jsonResponse(proxyDomain()),
+      [`POST ${BASE}/verify`]: () =>
+        jsonResponse(proxyIntegration({ domains: [proxyDomain()] })),
     })
     renderWithProviders(<ProxySetupCard />)
     await user.click(await screen.findByRole('button', { name: 'Verify' }))

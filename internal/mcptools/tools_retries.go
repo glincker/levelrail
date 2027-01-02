@@ -9,7 +9,7 @@ import (
 )
 
 type retryBuildInput struct {
-	Name    string `json:"name" jsonschema:"app name"`
+	Name    string `json:"name" jsonschema:"app"`
 	BuildID string `json:"build_id" jsonschema:"failed deploy id"`
 }
 

@@ -16,16 +16,31 @@ import {
   ModalShell,
 } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
+import { ConfirmAction } from '@/components/ui/confirm-action'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { formatBytes } from '../../../lib/format'
-import { useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { databaseUpgradeKeys } from '../../../queries/databaseUpgrades'
 import { BackupTargetSetup } from './BackupTargetSetup'
+import { LossChoicePicker } from '../../backups/LossChoicePicker'
+import {
+  LOSS_CRON,
+  minutesBlock,
+  recoveryFor,
+  type Loss,
+} from '../../backups/lossChoice'
+import { useBackupCoverage } from '../../../queries/backupCoverage'
+import {
+  useEnableOplogCapture,
+  useOplogCapture,
+} from '../../../queries/oplogCapture'
+import { usePITRStatus, useSetBaseBackupSchedule } from '../../../queries/pitr'
 import { useBackupTargetsOptional } from '../../../queries/backupTargets'
 import {
   useBackupHistory,
   useTriggerBackup,
+  waitForBackup,
 } from '../../../queries/backupHistory'
 import { useBackupHealth } from '../../../queries/backupProtection'
 import { useSetDatabaseBackupSchedule } from '../../../queries/databases'
@@ -35,16 +50,15 @@ import {
   drillState,
   isTerminal,
   parseRetain,
-  presetToCron,
-  type SchedulePreset,
 } from './backupSetupHelpers'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 type Step = 'target' | 'schedule' | 'retention' | 'run'
 
 const STEPS: Step[] = ['target', 'schedule', 'retention', 'run']
-const PRESETS: SchedulePreset[] = ['daily', 'weekly', 'custom']
-const DEFAULT_RETAIN = '7'
+const DEFAULT_RETAIN = 7
+const HOURLY_RETAIN = 24
+const WEEKLY_CRON = '0 3 * * 0'
 
 function DrillStatus({ database }: { database: string }) {
   const { t } = useTranslation('databases')
@@ -134,7 +148,7 @@ export function BackupSetupDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const { t } = useTranslation(['databases', 'formChecks'])
+  const { t } = useTranslation(['databases', 'formChecks', 'oplog'])
   const targetList = useBackupTargetsOptional()
   const targets = targetList.data ?? []
   const queryClient = useQueryClient()
@@ -144,20 +158,83 @@ export function BackupSetupDialog({
   const history = useBackupHistory(database.name)
   const [step, setStep] = useState<Step>('target')
   const [targetId, setTargetId] = useState(targets[0]?.id ?? '')
-  const [preset, setPreset] = useState<SchedulePreset>('daily')
-  const [custom, setCustom] = useState('0 */6 * * *')
-  const [retain, setRetain] = useState(DEFAULT_RETAIN)
+  const [choice, setChoice] = useState<Loss | 'custom'>('day')
+  const [custom, setCustom] = useState(WEEKLY_CRON)
+  const [typedRetain, setRetain] = useState<string | null>(null)
   const [started, setStarted] = useState(false)
+  const coverage = useBackupCoverage()
+  const basePitr = useSetBaseBackupSchedule(database.name)
+  const oplog = useEnableOplogCapture(database.name)
+  const usesOplog = recoveryFor(database.engine) === 'oplog'
+  const capture = useOplogCapture(database.name, open && usesOplog)
 
-  const cron = presetToCron(preset, custom)
   const effectiveTarget = targetId || targets[0]?.id || ''
+  const blocked = minutesBlock(
+    database.engine,
+    database.node_is_local !== false,
+    targets.find((x) => x.id === effectiveTarget)?.provider,
+  )
+  const picked = choice === 'minutes' && blocked ? 'hour' : choice
+  const cron = picked === 'custom' ? custom.trim() : LOSS_CRON[picked]
+  const retain =
+    typedRetain ??
+    String(
+      picked === 'hour'
+        ? HOURLY_RETAIN
+        : coverage.data?.defaults.retain || DEFAULT_RETAIN,
+    )
+  const lastSize = history.data?.find(
+    (r) => r.status === 'succeeded',
+  )?.size_bytes
   const values = { targetId: effectiveTarget, cron, retain }
+  const pitr = usePITRStatus(
+    database.name,
+    open && !usesOplog && picked === 'minutes',
+  )
+  // Turning either on replaces the database container; unknown state counts as off.
+  const restarts =
+    picked === 'minutes' &&
+    (usesOplog ? capture.data?.enabled : pitr.data?.enabled) !== true
   const latest = started ? history.data?.[0] : undefined
   const finished = isTerminal(latest?.status)
 
   function next() {
     setStep(STEPS[STEPS.indexOf(step) + 1] ?? 'run')
   }
+
+  async function runFirst(targetId: string) {
+    const record = await trigger.mutateAsync(targetId)
+    setStarted(true)
+    toast.add({
+      title: t('backupSetup.saved', { name: database.name }),
+      type: 'success',
+    })
+    return record
+  }
+
+  // The dump ends before the container is replaced. One mutation, so closing
+  // the dialog does not drop the second half.
+  const pointInTime = useMutation({
+    mutationFn: async (targetId: string) => {
+      const record = await runFirst(targetId)
+      if (!(await waitForBackup(queryClient, database.name, record.id))) {
+        throw new Error(t('backupSetup.run.backupMissing'))
+      }
+      if (usesOplog) {
+        await oplog.mutateAsync({ target_id: targetId })
+      } else {
+        await basePitr.mutateAsync({ schedule: LOSS_CRON.minutes, targetId })
+      }
+    },
+    onError: (error) => {
+      toast.add({
+        title: t('backupSetup.run.pointInTimeFailed', {
+          error: error.message,
+        }),
+        type: 'error',
+      })
+    },
+  })
 
   function saveAndRun() {
     const keep = parseRetain(retain)
@@ -173,15 +250,12 @@ export function BackupSetupDialog({
       },
       {
         onSuccess: () => {
-          trigger.mutate(effectiveTarget, {
-            onSuccess: () => {
-              setStarted(true)
-              toast.add({
-                title: t('backupSetup.saved', { name: database.name }),
-                type: 'success',
-              })
-            },
-          })
+          if (picked === 'minutes') {
+            pointInTime.mutate(effectiveTarget)
+            return
+          }
+          // trigger.error already shows a refusal.
+          void runFirst(effectiveTarget).catch(() => undefined)
         },
       },
     )
@@ -280,27 +354,25 @@ export function BackupSetupDialog({
           ) : null}
 
           {step === 'schedule' ? (
-            <fieldset className="space-y-2">
-              <legend className="text-sm font-medium">
-                {t('backupSetup.schedule.label')}
-              </legend>
-              {PRESETS.map((p) => (
-                <label
-                  key={p}
-                  className="flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-2 text-sm"
-                >
-                  <input
-                    type="radio"
-                    name="backup-preset"
-                    checked={preset === p}
-                    onChange={() => {
-                      setPreset(p)
-                    }}
-                  />
-                  {t(`backupSetup.schedule.${p}`)}
-                </label>
-              ))}
-              {preset === 'custom' ? (
+            <div className="space-y-3">
+              <LossChoicePicker
+                engine={database.engine}
+                value={picked === 'custom' ? null : picked}
+                onChange={setChoice}
+                blocked={blocked}
+              />
+              <Button
+                type="button"
+                variant={picked === 'custom' ? 'default' : 'outline'}
+                size="sm"
+                aria-pressed={picked === 'custom'}
+                onClick={() => {
+                  setChoice('custom')
+                }}
+              >
+                {t('backupSetup.schedule.custom')}
+              </Button>
+              {picked === 'custom' ? (
                 <div className="space-y-1">
                   <Input
                     value={custom}
@@ -310,12 +382,6 @@ export function BackupSetupDialog({
                     aria-label={t('backupSetup.schedule.cronLabel')}
                     aria-invalid={!canSubmitStep('schedule', values)}
                   />
-                  {custom.trim() ? (
-                    <CronPreview
-                      cron={cron}
-                      timezone={database.backup_timezone ?? ''}
-                    />
-                  ) : null}
                   <p className="text-xs text-muted-foreground">
                     {t('backupSetup.schedule.cronHint')}
                   </p>
@@ -327,7 +393,21 @@ export function BackupSetupDialog({
                   ) : null}
                 </div>
               ) : null}
-            </fieldset>
+              {cron ? (
+                <CronPreview
+                  cron={cron}
+                  timezone={database.backup_timezone ?? ''}
+                  count={3}
+                />
+              ) : null}
+              <p className="text-xs text-muted-foreground">
+                {lastSize
+                  ? t('backupSetup.schedule.size', {
+                      size: formatBytes(lastSize),
+                    })
+                  : t('backupSetup.schedule.sizeUnknown')}
+              </p>
+            </div>
           ) : null}
 
           {step === 'retention' ? (
@@ -349,6 +429,18 @@ export function BackupSetupDialog({
 
           {step === 'run' ? (
             <div className="space-y-2">
+              {pointInTime.isPending && started ? (
+                <p className="text-sm text-muted-foreground">
+                  {t('backupSetup.run.pointInTimePending')}
+                </p>
+              ) : null}
+              {pointInTime.error ? (
+                <p className="text-sm text-destructive" role="alert">
+                  {t('backupSetup.run.pointInTimeFailed', {
+                    error: pointInTime.error.message,
+                  })}
+                </p>
+              ) : null}
               {runError ? (
                 <p className="text-sm text-destructive" role="alert">
                   {runError.message}
@@ -383,7 +475,31 @@ export function BackupSetupDialog({
               >
                 {t('backupSetup.cancel')}
               </Button>
-              {step === 'retention' ? (
+              {step === 'retention' && restarts ? (
+                <ConfirmAction
+                  title={t(
+                    usesOplog
+                      ? 'oplog:oplog.enableTitle'
+                      : 'backupSetup.pointInTimeTitle',
+                    { name: database.name },
+                  )}
+                  consequences={[t('oplog:oplog.enableRestart')]}
+                  confirmLabel={t('oplog:oplog.enableConfirm')}
+                  onConfirm={(close) => {
+                    close()
+                    saveAndRun()
+                  }}
+                  trigger={(openConfirm) => (
+                    <Button
+                      type="button"
+                      disabled={!canSubmitStep('retention', values)}
+                      onClick={openConfirm}
+                    >
+                      {t('backupSetup.saveAndRun')}
+                    </Button>
+                  )}
+                />
+              ) : step === 'retention' ? (
                 <Button
                   type="button"
                   disabled={!canSubmitStep('retention', values)}

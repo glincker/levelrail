@@ -2,9 +2,10 @@ package deploytimeline
 
 import (
 	"os"
-	"strconv"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Environment variables that tune the timeline. Each has a fallback so an
@@ -46,15 +47,9 @@ func ConfigFromEnv() Config {
 }
 
 func envDuration(name string, def time.Duration) time.Duration {
-	if d, err := time.ParseDuration(strings.TrimSpace(os.Getenv(name))); err == nil && d > 0 {
-		return d
-	}
-	return def
+	return envnum.DurationPos(strings.TrimSpace(os.Getenv(name)), def)
 }
 
 func envInt(name string, def int) int {
-	if n, err := strconv.Atoi(strings.TrimSpace(os.Getenv(name))); err == nil && n > 0 {
-		return n
-	}
-	return def
+	return envnum.IntPos(strings.TrimSpace(os.Getenv(name)), def)
 }

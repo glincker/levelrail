@@ -71,7 +71,8 @@
     "noParameters": "No parameters were set.",
     "payload": "Webhook body",
     "rerun": "Rerun",
-    "payloadValue": "{{size}} ({{type}}), available to jobs as PIPELINE_WEBHOOK_PAYLOAD, never executed"
+    "payloadValue": "{{size}} ({{type}}), available to jobs as PIPELINE_WEBHOOK_PAYLOAD, never executed",
+    "copyCommit": "Copy commit SHA"
   },
   "report": {
     "reported": "Reported to {{provider}}",
@@ -367,6 +368,8 @@
     "body": "Shows run and job status without signing in. No logs, secrets or actions. It expires.",
     "create": "Create link",
     "creating": "Creating...",
+    "revokeTitle": "Revoke all status links?",
+    "revokeBody": "Every place where a status link is embedded stops working.",
     "revoke": "Revoke all links",
     "revoked": "Revoked links: {{count}}",
     "url": "Status link URL",
@@ -661,7 +664,8 @@
     "started": "Started",
     "duration": "Duration",
     "forge": "Forge status",
-    "empty": "No runs yet."
+    "empty": "No runs yet.",
+    "loadMore": "Load more"
   },
   "syncBar": {
     "connect": "Connect a git repository to keep pipelines in sync with your pipeline directory.",

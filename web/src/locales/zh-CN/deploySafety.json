@@ -131,7 +131,9 @@
     "title": "已固定的回滚目标",
     "empty": "还没有已固定的版本。版本在接收流量时会被固定。",
     "emptyTitle": "没有已固定的版本",
-    "live": "线上"
+    "live": "线上",
+    "unavailable": "无法回滚",
+    "copyImage": "复制镜像 {{image}}"
   },
   "rollbackImage": {
     "protected": "受保护",

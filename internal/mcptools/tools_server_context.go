@@ -12,7 +12,7 @@ func registerServerContextTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 8fc81ce6ce3a
 	addTool(server, &mcp.Tool{
 		Name:        "get_server_context",
-		Description: "Start here: projects, apps, databases, domains, servers, backup age, problems, freezes, incidents, your permissions.",
+		Description: "Start here: resource names, backup age, problems, freezes, incidents, permissions.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, apiclient.ServerContext, error) {
 		out, err := client.GetServerContext(ctx)
 		if err != nil {

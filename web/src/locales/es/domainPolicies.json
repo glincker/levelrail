@@ -143,7 +143,9 @@
   "forwarders": {
     "title": "Reenviadores de ruta",
     "help": "Gana la primera regla que coincida. Las solicitudes que ninguna regla captura van a {{app}}.",
+    "helpDirect": "Gana la primera regla que coincida. Las solicitudes que ninguna regla captura van al destino de la ruta.",
     "empty": "No hay reenviadores. Todas las solicitudes van a la aplicación de este dominio.",
+    "emptyDirect": "No hay reglas de ruta. Todas las solicitudes van al destino de la ruta.",
     "ruleLabel": "Reenviador {{n}}",
     "matchKind": "Coincidencia",
     "prefix": "Prefijo de ruta",
@@ -171,6 +173,11 @@
     "timeout": "Tiempo límite (s)",
     "stripPrefix": "Quitar el prefijo coincidente",
     "websocket": "Permitir actualizaciones a WebSocket",
+    "test": "Probar destino",
+    "testing": "Probando…",
+    "shadowed": "Esta regla nunca se ejecuta: el reenviador {{n}} se queda con todas las solicitudes que coinciden con ella.",
+    "shadowedSame": "Esta regla nunca se ejecuta: coincide con las mismas solicitudes que el reenviador {{n}}. Quita una de las dos.",
+    "moveAbove": "Mover encima del reenviador {{n}}",
     "add": "Agregar reenviador",
     "headers": {
       "name": "Cabecera",

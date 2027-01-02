@@ -77,6 +77,8 @@ type MultiRequest struct {
 	ShapeService func(*spec.Service)
 	// TrackService, when set, opens one service's deploy record right before its deploy.
 	TrackService func(ctx context.Context, req Request) ServiceTrack
+	// AfterSave, when set, runs for each service before the next one deploys (see Request.AfterSave).
+	AfterSave func(ctx context.Context, name string) error
 }
 
 // ServiceTrack ties one service's deploy to the record a caller keeps for it.
@@ -303,6 +305,7 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 			ProjectID:      projectID,
 			LiveRoot:       req.LiveRoot,
 			specApproved:   req.AllowBindMounts,
+			AfterSave:      req.AfterSave,
 		}, req.TrackService, svcProgress, link)
 		if deployErr != nil {
 			outcomes = append(outcomes, ServiceOutcome{ServiceKey: key, ServiceName: svcName, Err: deployErr})

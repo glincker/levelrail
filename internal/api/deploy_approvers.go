@@ -352,6 +352,9 @@ func (rt *Router) withApproverCounts(ctx context.Context, a store.DeployApproval
 	res := toDeployApprovalResource(a)
 	res.Vulnerabilities = rt.approvalVulnReport(ctx, a)
 	res.ComposePath, res.Profiles, res.DeployedProfiles = rt.approvalComposeChange(ctx, a)
+	if req, ok := rt.heldRequestOf(ctx, a.HeldAttemptID); ok && len(req.PortChoices) > 0 {
+		res.PortChoices = portChoiceSummary(req.PortChoices)
+	}
 	vs, ok := rt.approvalVotes()
 	if !ok || a.Status != store.DeployApprovalStatusPending {
 		return res

@@ -466,7 +466,8 @@
   "git": {
     "noDomain": "Most hosts send you back to this server after you sign in, so it needs a public domain first. A token works without one.",
     "toAddress": "Set a domain",
-    "needsDomain": "Needs a public domain first."
+    "needsDomain": "Needs a public domain first.",
+    "accountsError": "Could not read your Git accounts"
   },
   "notifications": {
     "connected": "Connected",

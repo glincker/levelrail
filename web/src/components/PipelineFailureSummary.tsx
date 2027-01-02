@@ -28,7 +28,7 @@ export function PipelineFailureSummary({
   return (
     <div
       role="alert"
-      className="space-y-1 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm"
+      className="space-y-1 rounded-xl border border-destructive/40 bg-destructive/5 p-3 text-sm"
     >
       <p className="flex flex-wrap items-center gap-1.5 font-medium text-foreground">
         <CircleAlertGlassIcon

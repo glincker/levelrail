@@ -10,7 +10,7 @@ import (
 )
 
 type scanVEXInput struct {
-	App     string `json:"app" jsonschema:"app name"`
+	App     string `json:"app"`
 	Status  string `json:"status,omitempty" jsonschema:"affected (default) or not_affected"`
 	Product string `json:"product,omitempty" jsonschema:"package URL your scanner uses for the image"`
 }
@@ -23,7 +23,7 @@ func registerScanVEXTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 819d145d65d0
 	addTool(server, &mcp.Tool{
 		Name:        "get_scan_exceptions_vex",
-		Description: "OpenVEX document of an app's accepted vulnerability findings; expired exceptions are left out.",
+		Description: "OpenVEX of an app's accepted, unexpired vulnerability findings.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in scanVEXInput) (*mcp.CallToolResult, scanVEXOutput, error) {
 		raw, err := client.GetScanExceptionsVEX(ctx, in.App, in.Status, in.Product)
 		if err != nil {

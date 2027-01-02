@@ -54,6 +54,8 @@ export interface EdgeSettingsUpdate {
 export interface AppIngressLimits {
   max_body_bytes: number | null
   instance_max_body_bytes: number
+  upstream_protocol: 'http' | 'h2c'
+  max_in_flight: number
 }
 
 export const edgeKeys = {
@@ -147,6 +149,25 @@ export function useAppIngressLimitsSave(appName: string) {
         appPath(appName),
         'ingress limits save',
         json('PUT', { max_body_bytes: maxBodyBytes }),
+      ),
+    onSuccess: (data) => {
+      qc.setQueryData(edgeKeys.app(appName), data)
+    },
+  })
+}
+
+export type AppUpstreamUpdate = Partial<
+  Pick<AppIngressLimits, 'upstream_protocol' | 'max_in_flight'>
+>
+
+export function useAppUpstreamSave(appName: string) {
+  const qc = useQueryClient()
+  return useMutation<AppIngressLimits, ApiError, AppUpstreamUpdate>({
+    mutationFn: (body) =>
+      send<AppIngressLimits>(
+        appPath(appName),
+        'upstream options save',
+        json('PUT', body),
       ),
     onSuccess: (data) => {
       qc.setQueryData(edgeKeys.app(appName), data)

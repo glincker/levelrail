@@ -47,6 +47,7 @@ type InstanceSessionPolicy struct {
 	MaxLifetime  string            `json:"max_lifetime"`
 	IdleTimeout  string            `json:"idle_timeout"`
 	RememberDays int               `json:"remember_days"`
+	RememberIdle string            `json:"remember_idle"`
 	MaxSessions  int               `json:"max_concurrent_sessions"`
 	ExpiryNotice string            `json:"expiry_notice"`
 	Sources      map[string]string `json:"sources"`
@@ -59,6 +60,7 @@ type InstanceSessionPolicyRequest struct {
 	MaxLifetime  *string `json:"max_lifetime,omitempty"`
 	IdleTimeout  *string `json:"idle_timeout,omitempty"`
 	RememberDays *int    `json:"remember_days,omitempty"`
+	RememberIdle *string `json:"remember_idle,omitempty"`
 	MaxSessions  *int    `json:"max_concurrent_sessions,omitempty"`
 	ExpiryNotice *string `json:"expiry_notice,omitempty"`
 	Confirm      bool    `json:"confirm,omitempty"`

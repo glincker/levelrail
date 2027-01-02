@@ -12,6 +12,7 @@ Usage:
   levelrail-cli advisor summary                                              counts and the biggest savings
   levelrail-cli advisor apply <finding-id> [--yes] [--value N]               preview, then apply with --yes
   levelrail-cli advisor apply --kind idle --all [--yes]                      sleep every idle app the advisor found
+  levelrail-cli advisor apply --kind idle-database --all [--yes]             sleep every unused database it found
   levelrail-cli advisor dismiss <finding-id>                                 hide a finding until restored
   levelrail-cli advisor snooze <finding-id> [--for 7d]                       hide a finding for a while
   levelrail-cli advisor restore <finding-id>                                 show a dismissed or snoozed finding again

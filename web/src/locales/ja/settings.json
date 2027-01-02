@@ -1099,7 +1099,9 @@
       "confirmTitle": "{{name}} を復元しますか？",
       "confirmDescription": "スナップショットは、準備される前にもう一度検証されます。データベースが開く前に、次回の起動時に適用されます。",
       "consequenceKept": "現在のデータベースファイルは削除されず、その横に残されます。",
-      "consequenceRestart": "スナップショットの取得後に行われた変更は、復元されません。"
+      "consequenceRestart": "スナップショットの取得後に行われた変更は、復元されません。",
+      "restartTitle": "再起動して {{name}} を適用しますか?",
+      "restartBody": "コントロールプレーンを今すぐ再起動し、このスナップショットでデータベースを置き換えます。"
     },
     "guard": {
       "title": "再調整の保護",
@@ -1551,15 +1553,13 @@
     "table": {
       "label": "バックアップ先",
       "name": "名前",
-      "provider": "プロバイダー",
       "bucket": "バケット",
-      "region": "リージョン / エンドポイント",
       "connected": "接続済み",
       "test": "接続をテスト",
       "testing": "テスト中...",
       "testOk": "「{{name}}」への接続に成功しました。",
       "testFailed": "「{{name}}」への接続に失敗しました。",
-      "encryption": "ダンプの暗号化",
+      "protection": "保護",
       "drill": "復元ドリル",
       "drilling": "ドリル実行中...",
       "drillOk": "「{{name}}」は復元ドリルに合格しました。",
@@ -1568,7 +1568,7 @@
       "drillDeleteAllowedTitle": "「{{name}}」: この認証情報はバックアップを削除できます",
       "drillDeleteDenied": "テスト用サンプルを削除できなかったため、この認証情報ではバックアップを削除できない可能性があります。",
       "storage": "ストレージ",
-      "incremental": "ボリュームバックアップ"
+      "actions": "操作"
     },
     "encryption": {
       "on": "暗号化済み",
@@ -1901,7 +1901,9 @@
         "network_and_browser_changed": "このセッションへのサインイン後にネットワークとブラウザーが変わりました。"
       },
       "showAll": "{{total}} 件のセッションをすべて表示",
-      "showFewer": "表示を減らす"
+      "showFewer": "表示を減らす",
+      "kept": "サインインを保持中",
+      "until": "{{date}}までサインイン"
     },
     "tokens": {
       "title": "自分の API トークン",
@@ -3669,11 +3671,15 @@
     },
     "backdrop": {
       "title": "背景",
-      "description": "ブランドは、アプリの背後に柔らかい色のグラデーションを加えます。プレーンは、背景を完全に暗いまたは明るいままにします。",
+      "description": "ガラス調の背景を選びます。シンプルなスタイルでは単色になります。",
       "branded": "ブランドカラー",
       "brandedHint": "やわらかな色の重なり",
       "plain": "シンプル",
-      "plainHint": "重なりなし、単色の背景"
+      "plainHint": "重なりなし、単色の背景",
+      "horizon": "地平線",
+      "horizonHint": "下部にアクセントカラー",
+      "bloom": "光彩",
+      "bloomHint": "上部に柔らかな光"
     },
     "radius": {
       "title": "角の丸み",
@@ -3807,7 +3813,12 @@
     "tenantId": "テナント ID",
     "errVaultName": "3 から 24 文字の英数字またはハイフンでキー コンテナー名を入力してください。",
     "errAzureCreds": "テナント ID、クライアント ID、クライアント シークレットを入力してください (ID にコロンや空白は使えません)。",
-    "azureHint": "認証情報は書き込み専用です。保存済みの値を維持するには 3 つとも空欄にしてください。参照の形式:"
+    "azureHint": "認証情報は書き込み専用です。保存済みの値を維持するには 3 つとも空欄にしてください。参照の形式:",
+    "projectId": "プロジェクト ID",
+    "appId": "アプリ ID",
+    "gcpKey": "サービス アカウント キー (JSON)",
+    "errProjectId": "プロジェクト ID を入力してください。",
+    "errScalewayRegion": "fr-par のようなリージョンを入力してください。"
   },
   "secretBackend": {
     "warningsTitle": "接続に関する警告"
@@ -3994,6 +4005,7 @@
     "imported": "取り込みました。現在の写真になりました。",
     "paste": "貼り付け",
     "useGravatar": "自分の Gravatar を使う",
+    "gravatarNeedsHttps": "Gravatar には HTTPS が必要です。利用するには https でこのダッシュボードを開いてください。",
     "gravatarShort": "メールアドレスに紐づく画像を使います。",
     "gravatarStop": "Gravatar をオフにする",
     "gravatarTip": "Gravatar の仕組み",
@@ -4194,6 +4206,9 @@
     "testFirst": "保存前に接続をテスト（テストオブジェクトを書き込んで削除します）",
     "connecting": "接続中...",
     "connect": "接続",
+    "test": "接続をテスト",
+    "testing": "テスト中...",
+    "testPassed": "接続できました。まだ何も保存されていません。",
     "cancel": "キャンセル"
   },
   "githubCard": {

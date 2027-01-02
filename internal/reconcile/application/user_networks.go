@@ -184,6 +184,10 @@ func (c *Controller) removeStaleUserNetworks(ctx context.Context, appID string, 
 			}
 		}
 		if !gone {
+			// Same subnet under another name: only the gateway or the network name changed.
+			if slices.Contains(d.Subnets, want.Subnet) {
+				return removed, fmt.Errorf("subnet %s is held by this app's earlier network: the gateway (or name) cannot change while containers use the network, stop the app first", want.Subnet)
+			}
 			return removed, fmt.Errorf("subnet %s overlaps this app's earlier network %s, which a container still uses: stop the app first or choose a subnet that does not overlap", want.Subnet, strings.Join(d.Subnets, ", "))
 		}
 		removed = true

@@ -4,6 +4,7 @@ package runtimesettings
 const (
 	KeyAuthPasswordMinLength      = "auth.password_min_length"
 	KeyAuthPasswordRequireClasses = "auth.password_require_classes"
+	KeyAuthAccountMailHourlyLimit = "auth.account_mail_hourly_limit"
 )
 
 // PasswordMinLengthFloor is the weakest length any policy may reach, enforced in code as well.
@@ -12,6 +13,12 @@ const PasswordMinLengthFloor = 8
 const passwordMinLengthCeiling = 128
 
 func init() {
+	Register(Definition{
+		Key: KeyAuthAccountMailHourlyLimit, Category: CategorySecurity, Kind: KindInt, Default: "3",
+		Apply: ApplyLive, CheckValue: intRangeCheck(1, 100),
+		Title:       "Account change mails per hour",
+		Description: "Most mails one person gets per hour for one kind of sign-in change, such as a new token, from 1 to 100. One summary mail follows, then the rest of that hour is silent.",
+	})
 	Register(Definition{
 		Key: KeyAuthPasswordMinLength, Category: CategorySecurity, Kind: KindInt, Default: "8",
 		Apply: ApplyLive, CheckValue: intRangeCheck(PasswordMinLengthFloor, passwordMinLengthCeiling),

@@ -62,6 +62,7 @@ PackageVersion: ${version}
 PackageLocale: en-US
 Publisher: Glincker
 PublisherUrl: https://github.com/glincker
+PrivacyUrl: https://docs.levelrail.com/privacy
 PackageName: Levelrail CLI
 PackageUrl: https://levelrail.com
 License: Apache-2.0

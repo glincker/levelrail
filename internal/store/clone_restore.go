@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"time"
@@ -124,4 +125,18 @@ func (db *DB) countRows(ctx context.Context, query string, args ...any) (int, er
 		return 0, fmt.Errorf("store: count rows: %w", err)
 	}
 	return n, nil
+}
+
+// GetCloneRestore reads one row by id.
+func (db *DB) GetCloneRestore(ctx context.Context, id string) (CloneRestore, error) {
+	var h CloneRestore
+	err := db.QueryRowContext(ctx, `SELECT id, source_database_name, new_database_name, backup_history_id, status, error, started_at, finished_at FROM clone_restores WHERE id = ?`, id).
+		Scan(&h.ID, &h.SourceDatabaseName, &h.NewDatabaseName, &h.BackupHistoryID, &h.Status, &h.Error, &h.StartedAt, &h.FinishedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return h, ErrCloneRestoreNotFound
+	}
+	if err != nil {
+		return CloneRestore{}, fmt.Errorf("store: get clone_restores %q: %w", id, err)
+	}
+	return h, nil
 }

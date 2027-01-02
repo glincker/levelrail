@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Suggestion, type SuggestionProps } from './Suggestion'
 import { useReducedMotion } from './useReducedMotion'
 
@@ -40,6 +41,7 @@ function merge(
 }
 
 export function SuggestionList({ items, emptyLabel }: SuggestionListProps) {
+  const { t } = useTranslation('common')
   const reduced = useReducedMotion()
   const [state, setState] = useState<{
     src: SuggestionItem[]
@@ -74,7 +76,10 @@ export function SuggestionList({ items, emptyLabel }: SuggestionListProps) {
   }
 
   return (
-    <ul className="flex flex-col gap-2" aria-label="Suggestions">
+    <ul
+      className="flex flex-col gap-2"
+      aria-label={t('uiKit.suggestions', { defaultValue: 'Suggestions' })}
+    >
       {entries.map(({ item, exiting }) => (
         <li
           key={item.id}

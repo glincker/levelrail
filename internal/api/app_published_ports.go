@@ -290,6 +290,12 @@ func (rt *Router) checkPublishedPorts(ctx context.Context, appName string, previ
 		}
 	}
 	pinned := map[int]string{}
+	heldBefore := make(map[string]int, len(previous))
+	for _, p := range previous {
+		if p.HostPort != nil {
+			heldBefore[p.Name] = *p.HostPort
+		}
+	}
 	for _, svc := range next {
 		if svc.HostPort == nil {
 			continue
@@ -299,6 +305,11 @@ func (rt *Router) checkPublishedPorts(ctx context.Context, appName string, previ
 			return refusePort(http.StatusConflict, codePublishedPortConflict,
 				fmt.Sprintf("host port %d/tcp for service %q is already the host port of %q", *svc.HostPort, mine, svc.Name))
 		}
+		if heldBefore[svc.Name] == *svc.HostPort {
+			continue
+		}
+		// A newly pinned host port passes the same conflict checks as a published one.
+		want[store.PublishedPort{HostPort: *svc.HostPort, Protocol: spec.PortProtocolTCP}] = svc.Name
 	}
 	if len(want) == 0 && len(pinned) == 0 {
 		return nil

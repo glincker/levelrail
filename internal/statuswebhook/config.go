@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Environment variables that tune delivery. Every value has a default; none is a secret.
@@ -53,17 +55,11 @@ func ConfigFromEnv() Config {
 }
 
 func envInt(name string, def int) int {
-	if n, err := strconv.Atoi(strings.TrimSpace(os.Getenv(name))); err == nil && n > 0 {
-		return n
-	}
-	return def
+	return envnum.IntPos(strings.TrimSpace(os.Getenv(name)), def)
 }
 
 func envDur(name string, def time.Duration) time.Duration {
-	if d, err := time.ParseDuration(strings.TrimSpace(os.Getenv(name))); err == nil && d > 0 {
-		return d
-	}
-	return def
+	return envnum.DurationPos(strings.TrimSpace(os.Getenv(name)), def)
 }
 
 func envBool(name string) bool {

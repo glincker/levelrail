@@ -335,3 +335,14 @@ func (db *DB) LastComposeServiceBackupStart(ctx context.Context, app, service st
 	t, perr := time.Parse(time.RFC3339, at.String)
 	return t, at.Valid && perr == nil, nil
 }
+
+// GetComposeServiceBackupRun reads one row by id.
+func (db *DB) GetComposeServiceBackupRun(ctx context.Context, id string) (ComposeServiceBackupRun, error) {
+	var h ComposeServiceBackupRun
+	err := db.QueryRowContext(ctx, `SELECT id, app, service, target_id, status, object_key, size_bytes, checksum, error, started_at, finished_at FROM compose_service_backup_runs WHERE id = ?`, id).
+		Scan(&h.ID, &h.App, &h.Service, &h.TargetID, &h.Status, &h.ObjectKey, &h.SizeBytes, &h.Checksum, &h.Error, &h.StartedAt, &h.FinishedAt)
+	if err != nil {
+		return ComposeServiceBackupRun{}, fmt.Errorf("store: get compose_service_backup_runs %q: %w", id, err)
+	}
+	return h, nil
+}

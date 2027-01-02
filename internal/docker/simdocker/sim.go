@@ -123,13 +123,6 @@ func (r *Runtime) Containers() []docker.ContainerState {
 	return r.listLocked("")
 }
 
-// AddImage makes a tag visible to ListImages.
-func (r *Runtime) AddImage(repo string, img docker.ImageInfo) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	r.images[repo] = append(r.images[repo], img)
-}
-
 // Crash exits a running container, as the daemon would on its own.
 func (r *Runtime) Crash(name string, exitCode int) {
 	r.mu.Lock()

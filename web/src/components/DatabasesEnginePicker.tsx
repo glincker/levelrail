@@ -60,44 +60,44 @@ export function DatabasesEnginePicker({
   const engines = query.data?.length ? query.data : FALLBACK_ENGINES
   const entries = orderEngines(buildPickerEntries(engines, BRAND_ICON_NAMES))
   return (
-    <section aria-labelledby="db-engine-picker" className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h2 id="db-engine-picker" className="text-base font-semibold">
+    <div className="flex flex-col gap-4">
+      <DatabaseWhereItRuns />
+      <div className="space-y-2">
+        <h2 id="db-engine-picker" className="text-sm font-medium">
           {t('banner.pickEngine')}
         </h2>
-        <p className="max-w-prose text-sm text-muted-foreground">
-          {t('banner.whatFor')}
-        </p>
-      </div>
-      <DatabaseWhereItRuns />
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {entries.map((entry) => (
-          <li key={entry.key} className="flex">
-            <button
-              type="button"
-              onClick={() => {
-                onPick(entry.engineId)
-              }}
-              className="glinr-lift flex min-h-20 w-full items-center gap-3 p-3 text-left outline-none"
-            >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
-                <EngineMark
-                  engine={entry.brand ?? entry.engineId}
-                  className="size-6"
-                />
-              </span>
-              <span className="flex min-w-0 flex-col">
-                <span className="text-sm font-medium">{entry.label}</span>
-                <span className="line-clamp-2 text-xs text-muted-foreground">
-                  {isTaglineKey(entry.key)
-                    ? t(TAGLINE_KEYS[entry.key])
-                    : t('picker.genericTagline', { label: entry.label })}
+        <ul
+          aria-labelledby="db-engine-picker"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {entries.map((entry) => (
+            <li key={entry.key} className="flex">
+              <button
+                type="button"
+                onClick={() => {
+                  onPick(entry.engineId)
+                }}
+                className="glinr-lift flex min-h-20 w-full items-center gap-3 p-3 text-left outline-none"
+              >
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
+                  <EngineMark
+                    engine={entry.brand ?? entry.engineId}
+                    className="size-6"
+                  />
                 </span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+                <span className="flex min-w-0 flex-col">
+                  <span className="text-sm font-medium">{entry.label}</span>
+                  <span className="line-clamp-2 text-xs text-muted-foreground">
+                    {isTaglineKey(entry.key)
+                      ? t(TAGLINE_KEYS[entry.key])
+                      : t('picker.genericTagline', { label: entry.label })}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
       <ul className="flex flex-col gap-2 text-sm text-muted-foreground sm:flex-row sm:gap-6">
         {VALUE_POINTS.map(({ key, icon: Icon }) => (
           <li key={key} className="flex items-center gap-2">
@@ -106,6 +106,6 @@ export function DatabasesEnginePicker({
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   )
 }

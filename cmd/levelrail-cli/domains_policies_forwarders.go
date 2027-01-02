@@ -20,6 +20,8 @@ func runDomainsForwarders(prog string, args []string, stdout, stderr io.Writer, 
 			return runForwardersSet
 		case "add":
 			return runForwardersAdd
+		case "test":
+			return runForwardersTest
 		case "remove":
 			return runForwardersRemove
 		case "clear":
@@ -33,6 +35,7 @@ func domainsForwardersUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s domains forwarders show <app> <domain>
   %[1]s domains forwarders add <app> <domain> --path /api (--app NAME | --url URL | --redirect URL) [--header N=V] [--header-regex N=RE] [flags]
+  %[1]s domains forwarders test <app> <domain> --url URL [--path /docs] [flags]
   %[1]s domains forwarders remove <app> <domain> <number>
   %[1]s domains forwarders set <app> <domain> --file forwarders.json
   %[1]s domains forwarders clear <app> <domain>
@@ -221,4 +224,39 @@ func runForwardersClear(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	res, err := inv.client.ClearDomainForwarders(bg(), inv.app, inv.domain)
 	return forwardersResult(stdout, stderr, inv, res, err)
+}
+
+func runForwardersTest(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	var ff forwarderFlags
+	inv, code, ok := parsePolicyCall(prog, args, stderr, lookupEnv, policyCmdSpec{
+		label: "domains forwarders test", argsHelp: "<app> <domain>", summary: "Sends one request to an external target the way the rule would, without saving.", define: ff.define,
+	})
+	if !ok {
+		return code
+	}
+	if ff.f.Match.Path == "" {
+		ff.f.Match.Path = "/"
+	}
+	// Only an external URL can be tested; say so before contacting the server.
+	if ff.url == "" {
+		return usageError(stderr, prog, "--url is required: only an external target can be tested")
+	}
+	rule, err := ff.build()
+	if err != nil {
+		return usageError(stderr, prog, err.Error())
+	}
+	res, err := inv.client.TestDomainForwarder(bg(), inv.app, inv.domain, rule)
+	if err != nil {
+		return reportError(stdout, stderr, inv.jsonOut, fmt.Errorf("test forwarder for domain %q: %w", inv.domain, err))
+	}
+	code = writeResult(stdout, stderr, inv.of, res, func() {
+		_, _ = fmt.Fprintln(stdout, res.Message)
+		if res.URL != "" {
+			_, _ = fmt.Fprintf(stdout, "  GET %s (Host %s)\n", res.URL, res.Host)
+		}
+	})
+	if code == exitOK && !res.OK {
+		return exitCheckFailed
+	}
+	return code
 }

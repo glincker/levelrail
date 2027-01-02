@@ -13,6 +13,8 @@ func runDatabasesList(prog string, args []string, stdout, stderr io.Writer, look
 	var tags repeatedFlag
 	fs.Var(&tags, "tag", "only databases carrying this tag (one tag)")
 	lo := registerListOpts(fs)
+	q := fs.String("q", "", "only databases whose name contains this text")
+	engine := fs.String("engine", "", "only databases whose engine contains this text")
 	wo := registerWatch(fs, lookupEnv)
 	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s databases list [flags]\n\nLists every managed database the caller's token can read.\n\nFlags:\n", prog))
 
@@ -37,6 +39,9 @@ func runDatabasesList(prog string, args []string, stdout, stderr io.Writer, look
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list databases: %w", err))
 		}
+		dbs = filterItems(dbs, *q != "" || *engine != "", func(d databaseResource) bool {
+			return matchesText(*q, d.Name) && matchesText(*engine, d.Engine)
+		})
 		dbs = applyListOpts(dbs, lo)
 
 		return writeResult(stdout, stderr, of, dbs, func() { printDatabasesTable(stdout, dbs) })

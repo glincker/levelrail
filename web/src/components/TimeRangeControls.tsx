@@ -24,9 +24,10 @@ export function TimeRangeControls({
 }) {
   const { t } = useTranslation('uiShared')
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
       <SegmentedControl<TimeRangeKey | 'custom'>
         aria-label={t('timeRangeControls.label')}
+        className="max-w-full [&_label]:px-2 sm:[&_label]:px-3"
         value={rangeKey}
         options={OPTIONS}
         onValueChange={(key) => {

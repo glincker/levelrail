@@ -53,7 +53,7 @@ func registerDatabaseTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_external_databases",
-		Description: "Databases connected or adopted, not run here, with the last health probe. No password.",
+		Description: "Connected external databases with last health probe. No password.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.ExternalDatabase, error) {
 		databases, err := client.ListExternalDatabases(ctx)
 		if err != nil {

@@ -63,18 +63,12 @@ func splitPlacementOrder(v string) []string {
 }
 
 func printBuildPlacement(stdout io.Writer, p apiclient.BuildPlacement) {
-	dash := func(v string) string {
-		if v == "" {
-			return "-"
-		}
-		return v
-	}
-	_, _ = fmt.Fprintf(stdout, "Control plane builds: %s\nDefault build node: %s\n", p.ControlPlanePolicy, dash(p.DefaultNode))
+	_, _ = fmt.Fprintf(stdout, "Control plane builds: %s\nDefault build node: %s\n", p.ControlPlanePolicy, orDash(p.DefaultNode))
 	for _, n := range p.Nodes {
 		pos := "-"
 		if n.Listed {
 			pos = fmt.Sprint(n.Position)
 		}
-		_, _ = fmt.Fprintf(stdout, "  %-3s %-24s %-14s %-9s %-14s %d/%d slots\n", pos, n.Name, n.Kind, n.Status, dash(n.Arch), n.SlotsUsed, n.SlotsTotal)
+		_, _ = fmt.Fprintf(stdout, "  %-3s %-24s %-14s %-9s %-14s %d/%d slots\n", pos, n.Name, n.Kind, n.Status, orDash(n.Arch), n.SlotsUsed, n.SlotsTotal)
 	}
 }

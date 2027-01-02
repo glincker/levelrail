@@ -45,6 +45,9 @@ func secretsProviderUsage(prog string) string {
   %[1]s secrets provider add NAME --type aws_secrets_manager --region REGION --access-key-id ID --secret-access-key-file PATH|- [--session-token-file PATH]
   %[1]s secrets provider add NAME --type aws_parameter_store --region REGION --access-key-id ID --secret-access-key-file PATH|- [--session-token-file PATH]
   %[1]s secrets provider add NAME --type azure_key_vault --project VAULT_NAME --tenant-id ID --client-id ID --client-secret-file PATH|-
+  %[1]s secrets provider add NAME --type gcp_secret_manager --project PROJECT_ID --provider-token-file KEY_JSON|-
+  %[1]s secrets provider add NAME --type scaleway_secret_manager --project PROJECT_ID --region fr-par [--path /dir] --provider-token-file PATH|-
+  %[1]s secrets provider add NAME --type phase --project APP_ID --environment ENV [--path /dir] [--base-url URL] --provider-token-file PATH|-
   %[1]s secrets provider add NAME --type onepassword --base-url CONNECT_URL [--project VAULT] --provider-token-file PATH|-
   %[1]s secrets provider add vault --type vault --address URL --provider-token-file PATH|-
   %[1]s secrets provider list [flags]
@@ -54,7 +57,8 @@ func secretsProviderUsage(prog string) string {
 Connects read-only external secret providers. An app secret whose value is
 doppler://NAME/SECRET, infisical://NAME/[dir/]SECRET or
 op://NAME/[VAULT/]ITEM/FIELD, awssm://NAME/SECRET-ID, awsps://NAME/PARAMETER or
-azkv://NAME/SECRET is read live from the provider when its container is created. For onepassword, --environment is not used and --project is the
+azkv://NAME/SECRET, gcpsm://NAME/SECRET[/VERSION], scwsm://NAME/[dir/]SECRET or
+phase://NAME/[dir/]KEY is read live from the provider when its container is created. For onepassword, --environment is not used and --project is the
 default vault. For infisical, --client-id with --client-secret-file stores a machine
 identity instead of an access token. Credentials are stored encrypted and never
 shown. For Vault, NAME is ignored and the existing vault settings are used.
@@ -75,16 +79,16 @@ func runSecretsProviderAdd(prog string, args []string, stdout, stderr io.Writer,
 	var typeFlag, projectFlag, envFlag, pathFlag, baseURLFlag, tokenFileFlag, addressFlag, clientIDFlag, clientSecretFileFlag string
 	var regionFlag, accessKeyIDFlag, secretKeyFileFlag, sessionTokenFileFlag, tenantIDFlag string
 	fs.StringVar(&tenantIDFlag, "tenant-id", "", "Azure tenant ID for --type azure_key_vault (use with --client-id and --client-secret-file)")
-	fs.StringVar(&typeFlag, "type", "", "provider type: doppler, infisical, onepassword, aws_secrets_manager, aws_parameter_store, azure_key_vault or vault")
-	fs.StringVar(&projectFlag, "project", "", "Doppler project, Infisical workspace ID, default 1Password vault, or Azure key vault name")
+	fs.StringVar(&typeFlag, "type", "", "provider type: doppler, infisical, onepassword, aws_secrets_manager, aws_parameter_store, azure_key_vault, gcp_secret_manager, scaleway_secret_manager, phase or vault")
+	fs.StringVar(&projectFlag, "project", "", "Doppler project, Infisical workspace ID, default 1Password vault, Azure key vault name, Google or Scaleway project ID, or Phase app ID")
 	fs.StringVar(&envFlag, "environment", "", "Doppler config, or Infisical environment slug (not used by onepassword)")
-	fs.StringVar(&pathFlag, "path", "", "Infisical folder path (default /)")
-	fs.StringVar(&baseURLFlag, "base-url", "", "self-hosted Infisical URL, or the 1Password Connect URL (required); private addresses are allowed only here")
+	fs.StringVar(&pathFlag, "path", "", "Infisical, Scaleway or Phase folder path (default /)")
+	fs.StringVar(&baseURLFlag, "base-url", "", "self-hosted Infisical or Phase URL, or the 1Password Connect URL (required); private addresses are allowed only here")
 	fs.StringVar(&addressFlag, "address", "", "Vault address (--type vault)")
 	fs.StringVar(&tokenFileFlag, "provider-token-file", "", "file holding the provider token, or - for stdin; omit to keep the stored token")
 	fs.StringVar(&clientIDFlag, "client-id", "", "Infisical machine identity or Azure client ID (use with --client-secret-file)")
 	fs.StringVar(&clientSecretFileFlag, "client-secret-file", "", "file holding the Infisical or Azure client secret, or - for stdin")
-	fs.StringVar(&regionFlag, "region", "", "AWS region for the aws provider types, such as us-east-1")
+	fs.StringVar(&regionFlag, "region", "", "AWS or Scaleway region, such as us-east-1 or fr-par")
 	fs.StringVar(&accessKeyIDFlag, "access-key-id", "", "AWS access key ID (use with --secret-access-key-file)")
 	fs.StringVar(&secretKeyFileFlag, "secret-access-key-file", "", "file holding the AWS secret access key, or - for stdin")
 	fs.StringVar(&sessionTokenFileFlag, "session-token-file", "", "file holding an optional AWS session token")

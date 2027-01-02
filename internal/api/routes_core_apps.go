@@ -210,6 +210,8 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/build-hooks/{id}/rotate", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleRotateBuildHook))
 	mux.HandleFunc("PATCH /api/v1/apps/{name}/build-hooks/{id}", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleUpdateBuildHook))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/build-hooks/{id}", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleRevokeBuildHook))
+	mux.HandleFunc("GET /api/v1/apps/{name}/build-hooks/{id}/requests", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListBuildHookRequests))
+	mux.HandleFunc("POST /api/v1/apps/{name}/build-hooks/{id}/requests/{request}/run", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRunBuildHookRequest))
 	mux.HandleFunc("POST /api/v1/hooks/deploy/{id}/{token}", rt.handleBuildHookTrigger)
 	mux.HandleFunc("POST /api/v1/hooks/image-update/{name}/{token}", rt.handleImageUpdateWebhook)
 	mux.HandleFunc("GET /api/v1/vitals/snippet.js", rt.handleVitalsSnippet)
@@ -220,6 +222,7 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/vitals/rotate-key", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRotateVitalsKey))
 	mux.HandleFunc("POST /api/v1/forms/{app}/{name}", rt.handleFormSubmit)
 	mux.HandleFunc("OPTIONS /api/v1/forms/{app}/{name}", rt.handleFormPreflight)
+	mux.HandleFunc("GET /api/v1/apps-form-submissions", rt.requireAbility(AbilityRead, rt.handleFleetFormSubmissions))
 	mux.HandleFunc("GET /api/v1/apps/{name}/forms", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListForms))
 	mux.HandleFunc("POST /api/v1/apps/{name}/forms", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCreateForm))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/forms/{form}", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleUpdateForm))
@@ -234,6 +237,8 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/ci/oidc-exchange", rt.handleCIOIDCExchange)
 	mux.HandleFunc("GET /api/v1/hooks/wake", rt.handleWakeHook)
 	mux.HandleFunc("GET /api/v1/sleep", rt.requireAbility(AbilityRead, rt.handleSleepFleet))
+	// Idle apps that could give memory back, limited to the caller's teams. A dry run.
+	mux.HandleFunc("GET /api/v1/sleep/reclaimable", rt.requireAbility(AbilityRead, rt.handleSqueezeReport))
 	// Bulk sleep and wake: plan is a dry run; apply sends every item through its own single route, which authorizes it.
 	mux.HandleFunc("POST /api/v1/sleep/bulk/plan", rt.requireAbility(AbilityRead, rt.handlePlanSleepBulk))
 	mux.HandleFunc("POST /api/v1/sleep/bulk", rt.requireAbility(AbilityDeploy, rt.handleApplySleepBulk))
@@ -252,6 +257,12 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/sleep/overview", rt.requireAbility(AbilityRead, rt.handleSleepOverview))
 	mux.HandleFunc("GET /api/v1/apps/sleep/overview", rt.requireAbility(AbilityRead, rt.handleAppsSleepOverview))
 	mux.HandleFunc("GET /api/v1/apps/{name}/restarts", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppRestarts))
+	// Set an app's memory limit from the reclaim report; optional margin_percent. Refusals answer 409 with code squeeze_limit_refused.
+	mux.HandleFunc("POST /api/v1/apps/{name}/reclaim-limit", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleApplySqueezeLimit))
+	// Restore the memory limit the app had before the reclaim limit.
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/reclaim-limit", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleRevertSqueezeLimit))
+	// Repeating visit times of one app; it wakes nothing.
+	mux.HandleFunc("GET /api/v1/apps/{name}/wake-ahead", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppWakeAhead))
 	mux.HandleFunc("GET /api/v1/apps/{name}/sleep/history", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppSleepHistory))
 	mux.HandleFunc("GET /api/v1/apps/{name}/sleep", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppSleep))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/sleep", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetAppSleep))
@@ -451,6 +462,8 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/resource-recommendation", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppResourceRecommendation))
 
 	rt.registerAnalysisRoutes(mux)
+	rt.registerFirstAnswerRoutes(mux)
+	rt.registerSinceHealthyRoutes(mux)
 
 	// Read-only list of the app's release snapshots (app_releases.go),
 	// newest first, plus its current binding. AbilityRead, same

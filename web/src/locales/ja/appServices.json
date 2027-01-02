@@ -96,5 +96,6 @@
   "skeleton": {
     "title": "サービス",
     "deploy": "複数のサービスをデプロイ"
-  }
+  },
+  "replicasInvalid": "1 以上の整数を入力してください。"
 }

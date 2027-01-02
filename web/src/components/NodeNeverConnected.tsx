@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
 import { BroomGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { CheckLight } from '@/components/kit'
-import { CopyCommand } from '@/components/settings/CopyCommand'
-import { useBrand } from '@/hooks/useBrand'
+import { AgentLogCommand } from '@/components/nodes/AgentLogCommand'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -41,7 +40,6 @@ export function NodeNeverConnectedAlert({ node }: { node: NodeResource }) {
   const { t } = useTranslation('nodes')
   const navigate = useNavigate()
   const deleteNode = useDeleteNode()
-  const brand = useBrand()
   const [waitingFor, setWaitingFor] = useState('')
   const waiting = waitingFor === node.id
   const connected = Boolean(node.last_seen_at)
@@ -62,7 +60,6 @@ export function NodeNeverConnectedAlert({ node }: { node: NodeResource }) {
   if (!isNeverConnected(node)) {
     return null
   }
-  const agent = `${brand.ShortName.toLowerCase()}-agent`
   return (
     <Alert>
       <TriangleAlertGlassIcon
@@ -95,11 +92,8 @@ export function NodeNeverConnectedAlert({ node }: { node: NodeResource }) {
           </CheckLight>
         </ul>
       </AlertDescription>
-      <div className="mt-3 min-w-0">
-        <CopyCommand
-          label={t('neverConnected.logs')}
-          command={`journalctl -u ${agent} -n 50 || docker logs --tail 50 ${agent}`}
-        />
+      <div className="mt-3">
+        <AgentLogCommand />
       </div>
       {waiting ? (
         <p role="status" className="mt-3 text-sm text-muted-foreground">

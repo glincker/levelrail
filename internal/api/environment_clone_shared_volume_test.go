@@ -237,8 +237,31 @@ func TestHandleEnvironmentClone_FailedCloneDropsNewComposeApp(t *testing.T) {
 	if _, err := db.GetAppByName(context.Background(), "zine-qa"); !errors.Is(err, store.ErrAppNotFound) {
 		t.Errorf("empty compose app left behind: err = %v", err)
 	}
-	if _, err := db.GetAppByName(context.Background(), "shop-qa"); err != nil {
-		t.Errorf("compose app with cloned members was dropped: %v", err)
+	if _, err := db.GetAppByName(context.Background(), "shop-qa"); !errors.Is(err, store.ErrAppNotFound) {
+		t.Errorf("compose app of rolled back members left behind: err = %v", err)
+	}
+	services, err := db.ListDesiredServices(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, svc := range services {
+		if strings.HasPrefix(svc.Name, "shop-qa") {
+			t.Errorf("cloned app %q left behind", svc.Name)
+		}
+	}
+	envs, err := db.ListEnvironmentsByProject(context.Background(), "proj_1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(envs) != 1 {
+		t.Errorf("environments = %d, want only the source", len(envs))
+	}
+
+	if err := db.DeleteDesiredService(context.Background(), "zine-web"); err != nil {
+		t.Fatal(err)
+	}
+	if rec := postClone(t, rt, cookie, "/api/v1/environments/env_src/clone", `{"new_environment_name":"qa"}`); rec.Code != http.StatusCreated {
+		t.Fatalf("retry status = %d; body = %s", rec.Code, rec.Body.String())
 	}
 }
 

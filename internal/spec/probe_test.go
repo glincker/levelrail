@@ -55,6 +55,13 @@ func TestParse_ProbeFields(t *testing.T) {
 			health: "      readiness: { exec: [redis-cli, ping] }\n",
 			want:   Probe{Exec: ExecCommand{"redis-cli", "ping"}},
 		},
+		{
+			name:   "separate check port",
+			health: "      readiness: { path: /healthz, port: 9090 }\n",
+			want:   Probe{Path: "/healthz", Port: 9090},
+		},
+		{name: "port out of range", health: "      readiness: { path: /, port: 70000 }\n", wantErr: "schema validation"},
+		{name: "port on exec", health: "      readiness: { exec: [\"true\"], port: 9090 }\n", wantErr: "port"},
 		{name: "neither path nor exec", health: "      readiness: { interval: 5s }\n", wantErr: "schema validation"},
 		{name: "unknown key rejected", health: "      readiness: { path: /, follow_redirect: true }\n", wantErr: "schema validation"},
 		{name: "bad scheme", health: "      readiness: { path: /, scheme: ftp }\n", wantErr: "schema validation"},

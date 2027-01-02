@@ -2,6 +2,7 @@ package compose
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -18,10 +19,28 @@ var extendsConcatKeys = map[string]bool{
 	"dns_search": true, "tmpfs": true, "external_links": true,
 }
 
+// checkSingleDocument refuses a second YAML document, which decoding would
+// otherwise drop without a word. Syntax errors are left to the real decode.
+func checkSingleDocument(data []byte) error {
+	dec := yaml.NewDecoder(bytes.NewReader(data))
+	for i := 0; ; i++ {
+		var doc yaml.Node
+		if err := dec.Decode(&doc); err != nil {
+			return nil
+		}
+		if i > 0 && len(doc.Content) > 0 && doc.Content[0].Tag != "!!null" {
+			return errors.New("compose: more than one YAML document (---) is not supported, merge them into one file")
+		}
+	}
+}
+
 // resolveExtends merges every same-file extends: {service: x}, or its short
 // form extends: x, into its service and returns the rewritten document. An extends with file: is left
 // in place so the unsupported-key warning still fires for it.
 func resolveExtends(data []byte) ([]byte, error) {
+	if err := checkSingleDocument(data); err != nil {
+		return nil, err
+	}
 	if !bytes.Contains(data, []byte("extends")) {
 		return data, nil
 	}

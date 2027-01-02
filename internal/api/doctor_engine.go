@@ -87,6 +87,7 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 		one("dockerd_cpu", doctorGroupRuntime, rt.doctorCheckDockerdCPU),
 		one("fd_headroom", doctorGroupRuntime, rt.doctorCheckFDHeadroom),
 		many("host_readiness", doctorGroupHost, rt.doctorCheckHostReadiness),
+		many(overcommitCheckID, doctorGroupHost, rt.doctorCheckOvercommit),
 
 		one("disk_space", doctorGroupHost, func(context.Context) doctorCheckResource { return rt.doctorCheckDiskSpace() }),
 		one("inodes", doctorGroupHost, rt.doctorCheckInodes),
@@ -101,6 +102,7 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 		one("host_swap", doctorGroupHost, rt.doctorCheckNoSwap),
 		one("build_memory", doctorGroupHost, rt.doctorCheckBuildMemory),
 		one("low_memory_host", doctorGroupHost, rt.doctorCheckLowMemory),
+		one("old_platform", doctorGroupHost, rt.doctorCheckOldPlatform),
 		one("build_driver", doctorGroupHost, rt.doctorCheckBuildDriver),
 		one("build_runners_leftover", doctorGroupNodes, rt.doctorCheckBuildRunnersLeftover),
 		one("personal_builder_owner", doctorGroupHost, rt.doctorCheckPersonalBuilders),

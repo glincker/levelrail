@@ -69,6 +69,8 @@ type Server struct {
 	renewGrace   time.Duration
 	now          func() time.Time
 
+	// statusMu orders node status writes of one session against the next one's.
+	statusMu   sync.Mutex
 	sessionsMu sync.Mutex
 	sessions   map[string]*liveSession
 	tunnels    *tunnelHub
@@ -295,9 +297,6 @@ func (s *Server) Session(stream agentpb.AgentService_SessionServer) error {
 		}
 	}
 
-	if err := s.store.UpdateNodeStatus(ctx, nodeID, store.NodeStatusOnline); err != nil {
-		s.logger.Warn("agent: session: update node status failed", slog.String("node_id", nodeID), slog.String("error", err.Error()))
-	}
 	if err := s.store.TouchNodeLastSeen(ctx, nodeID); err != nil {
 		s.logger.Warn("agent: session: touch last seen failed", slog.String("node_id", nodeID), slog.String("error", err.Error()))
 	}
@@ -337,18 +336,19 @@ func (s *Server) Session(stream agentpb.AgentService_SessionServer) error {
 	live := s.trackSession(nodeID, m)
 	// Disconnect only reaches a tracked session, so the node is read again now that this one is.
 	if _, err := s.acceptedNode(ctx, nodeID, CertFingerprint(peerCert.Raw)); err != nil {
+		s.tunnels.closeOwner(m)
 		if s.untrackSession(nodeID, live) {
-			if serr := s.store.UpdateNodeStatus(context.Background(), nodeID, store.NodeStatusOffline); serr != nil {
-				s.logger.Warn("agent: session: mark node offline failed", slog.String("node_id", nodeID), slog.String("error", serr.Error()))
-			}
+			s.markOfflineUnlessReconnected(context.Background(), nodeID)
 		}
 		return err
 	}
+	s.markOnline(ctx, nodeID)
 	tp := newGRPCTransportWithCaps(m, caps)
 	tp.attachTunnels(s.tunnels, nodeID)
 	tp.fence = s.fence
 	tp.images = s.images
 	if !s.registerSession(nodeID, live, tp) {
+		s.tunnels.closeOwner(m)
 		return errSessionSuperseded
 	}
 	s.observeSession(ctx, nodeID)
@@ -368,9 +368,7 @@ func (s *Server) Session(stream agentpb.AgentService_SessionServer) error {
 		}
 		// The stream's context is already done here; the offline mark
 		// must still reach the store.
-		if err := s.store.UpdateNodeStatus(context.Background(), nodeID, store.NodeStatusOffline); err != nil {
-			s.logger.Warn("agent: session: mark node offline failed", slog.String("node_id", nodeID), slog.String("error", err.Error()))
-		}
+		s.markOfflineUnlessReconnected(context.Background(), nodeID)
 		s.logger.Info("agent: node disconnected", slog.String("node_id", nodeID))
 	}()
 
@@ -497,6 +495,30 @@ func (s *Server) registerSession(nodeID string, live *liveSession, tp Transport)
 	}
 	s.registry.Register(nodeID, tp)
 	return true
+}
+
+func (s *Server) markOnline(ctx context.Context, nodeID string) {
+	s.statusMu.Lock()
+	defer s.statusMu.Unlock()
+	if err := s.store.UpdateNodeStatus(ctx, nodeID, store.NodeStatusOnline); err != nil {
+		s.logger.Warn("agent: session: update node status failed", slog.String("node_id", nodeID), slog.String("error", err.Error()))
+	}
+}
+
+// markOfflineUnlessReconnected skips the write when a newer session was tracked after the old one was
+// untracked, so a late offline mark cannot replace that session's online one.
+func (s *Server) markOfflineUnlessReconnected(ctx context.Context, nodeID string) {
+	s.statusMu.Lock()
+	defer s.statusMu.Unlock()
+	s.sessionsMu.Lock()
+	_, reconnected := s.sessions[nodeID]
+	s.sessionsMu.Unlock()
+	if reconnected {
+		return
+	}
+	if err := s.store.UpdateNodeStatus(ctx, nodeID, store.NodeStatusOffline); err != nil {
+		s.logger.Warn("agent: session: mark node offline failed", slog.String("node_id", nodeID), slog.String("error", err.Error()))
+	}
 }
 
 // untrackSession reports whether live was still the node's current session, and if so drops its transport too.

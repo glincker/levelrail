@@ -16,6 +16,8 @@ import { Button } from '@/components/ui/button'
 import type { DeployTab } from '../../overview/DeploySheet'
 import { LazyDeploySheet } from '../../overview/LazyDeploySheet'
 import { PendingChangesNotice } from '../PendingChangesNotice'
+import { LoadError } from '../../LoadError'
+import { isHiddenError } from '../../../lib/attentionIncomplete'
 
 const DeployCandidateCard = lazy(() =>
   import('../../deployCandidate/DeployCandidateCard').then((m) => ({
@@ -29,8 +31,13 @@ export function DeploysTab({ name }: { name: string }) {
   const [tab, setTab] = useState<DeployTab | null>(null)
 
   const { data: app } = useApp(name)
-  const { data: activity } = useAppTimeline(name)
-  const { data: revisions } = useConfigRevisions(name)
+  const timeline = useAppTimeline(name)
+  const history = useConfigRevisions(name)
+  const activity = timeline.data
+  const revisions = history.data
+  const loadError = [timeline.error, history.error].find(
+    (e) => e !== null && e !== undefined && !isHiddenError(e),
+  )
 
   return (
     <div className="space-y-6">
@@ -39,6 +46,15 @@ export function DeploysTab({ name }: { name: string }) {
       <Suspense fallback={null}>
         <DeployCandidateCard appName={name} />
       </Suspense>
+      {loadError ? (
+        <LoadError
+          error={loadError}
+          onRetry={() => {
+            void timeline.refetch()
+            void history.refetch()
+          }}
+        />
+      ) : null}
       <AppHistoryTimeline
         appName={name}
         attempts={attempts}

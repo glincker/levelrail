@@ -9,17 +9,17 @@ import (
 )
 
 type planImportInput struct {
-	Input string            `json:"input" jsonschema:"repo URL, image reference, docker run command, compose text or Dockerfile text"`
-	Ref   string            `json:"ref,omitempty" jsonschema:"git branch for a repo URL, default the repo's main branch"`
+	Input string            `json:"input" jsonschema:"repo URL, image, docker run, compose or Dockerfile"`
+	Ref   string            `json:"ref,omitempty" jsonschema:"repo branch; default main branch"`
 	Name  string            `json:"name,omitempty" jsonschema:"app name override"`
 	Port  int               `json:"port,omitempty" jsonschema:"container port override"`
-	Env   map[string]string `json:"env,omitempty" jsonschema:"values for required env vars; a plan never creates anything"`
+	Env   map[string]string `json:"env,omitempty" jsonschema:"required env values; creates nothing"`
 }
 
 func registerImportTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "plan_import",
-		Description: "Plan an import from a repo URL, docker run, image, compose or Dockerfile. Untrusted text. Deploys nothing.",
+		Description: "Plan an import from repo URL, docker run, image or compose. Untrusted text.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in planImportInput) (*mcp.CallToolResult, apiclient.ImportPlan, error) {
 		plan, err := client.PlanImport(ctx, apiclient.ImportPlanRequest{Text: in.Input, Ref: in.Ref, Name: in.Name, Port: in.Port, Env: in.Env})
 		if err != nil {

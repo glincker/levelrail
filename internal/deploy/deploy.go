@@ -194,6 +194,9 @@ type Request struct {
 	// fields edited during a long build are not overwritten by the snapshot
 	// the request was built from.
 	RefreshDesired func(ctx context.Context, desired *store.DesiredService) error
+	// AfterSave, when set, runs right after the service row is saved; an error fails this deploy
+	// but keeps the row. It runs under the caller's locks, so it must not take one.
+	AfterSave func(ctx context.Context, name string) error
 	// Stored is the app Service was rebuilt from, so fields a spec cannot
 	// carry survive the save. Nil for a deploy of a user's own spec.
 	Stored *store.DesiredService
@@ -264,9 +267,10 @@ type Pipeline struct {
 
 	apps AppStore // nil is valid: every method except DeploySpec ignores it, see WithAppStore
 
-	loadBalancers LoadBalancerStore // nil is valid: the loadbalancer: block is then ignored
-	spendCaps     SpendCapStore     // nil is valid: the budget: block is then ignored
-	autoscale     AutoscaleStore    // nil is valid: the autoscale: block is then ignored
+	loadBalancers   LoadBalancerStore    // nil is valid: the loadbalancer: block is then ignored
+	upstreamOptions UpstreamOptionsStore // nil is valid: upstreamProtocol and maxInFlight are ignored
+	spendCaps       SpendCapStore        // nil is valid: the budget: block is then ignored
+	autoscale       AutoscaleStore       // nil is valid: the autoscale: block is then ignored
 
 	autoscaleCeiling int
 	canaryPolicies   CanaryPolicyStore  // nil is valid: strategy: canary and canary: are then ignored
@@ -640,7 +644,7 @@ func (p *Pipeline) finishDeploy(ctx context.Context, req Request, res *build.Res
 
 // saveLiveConfig writes the per-app blocks that only apply once a release is live.
 func (p *Pipeline) saveLiveConfig(ctx context.Context, req Request) error {
-	for _, save := range []func(context.Context, Request) error{p.saveLoadBalancer, p.saveSpendCap, p.saveAutoscale, p.saveCanaryPolicy, p.saveRolloutPolicy, p.saveJobs} {
+	for _, save := range []func(context.Context, Request) error{p.saveLoadBalancer, p.saveUpstreamOptions, p.saveSpendCap, p.saveAutoscale, p.saveCanaryPolicy, p.saveRolloutPolicy, p.saveJobs} {
 		if err := save(ctx, req); err != nil {
 			return err
 		}

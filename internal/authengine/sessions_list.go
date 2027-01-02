@@ -2,6 +2,7 @@ package authengine
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"time"
@@ -29,6 +30,30 @@ func (s *Sessions) SessionIDFor(ctx context.Context, token string) (string, bool
 		return "", false
 	}
 	return sid.String(), true
+}
+
+// LiveSession reports whether the session with this id still signs its user in,
+// for streams that outlive the token they opened with. It applies the same
+// revocation, expiry, second factor and disabled account gates as Resolve.
+func (s *Sessions) LiveSession(ctx context.Context, sessionID string) (legacyUserID string, ok bool, err error) {
+	var engine string
+	err = s.db.QueryRowContext(ctx, `SELECT user_id FROM theauth_sessions WHERE id = ? AND revoked_at IS NULL AND auth_level = 'full' AND expires_at > ?`,
+		sessionID, time.Now().UnixMicro()).Scan(&engine)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, fmt.Errorf("authengine: check session: %w", err)
+	}
+	legacy, err := s.legacyID(ctx, engine)
+	if err != nil || legacy == "" {
+		return "", false, err
+	}
+	disabled, _, err := accountGates(ctx, s.db, legacy)
+	if err != nil || disabled {
+		return "", false, err
+	}
+	return legacy, true, nil
 }
 
 // ListUserSessions lists a platform user's live sessions, newest first,

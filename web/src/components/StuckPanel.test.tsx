@@ -21,18 +21,22 @@ vi.mock('../queries/stuck', async (orig) => ({
   useStuck: () => ({ data: report, refetch: vi.fn(), isFetching: false }),
 }))
 
-async function setup(defaultOpen?: boolean) {
+async function renderPanel(defaultOpen?: boolean) {
   const i18n = i18next.createInstance()
   await i18n.use(initReactI18next).init({
     lng: 'en',
     resources: { en: { fixit: fixitEn } },
     interpolation: { escapeValue: false },
   })
-  render(
+  return render(
     <I18nextProvider i18n={i18n}>
       <StuckPanel kind="app" name="web" defaultOpen={defaultOpen} />
     </I18nextProvider>,
   )
+}
+
+async function setup(defaultOpen?: boolean) {
+  await renderPanel(defaultOpen)
   return screen.getByRole('button', { expanded: undefined })
 }
 
@@ -45,5 +49,14 @@ describe('StuckPanel defaultOpen', () => {
   it('stays collapsed on sub pages', async () => {
     const btn = await setup(false)
     expect(btn.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+describe('StuckPanel below the threshold', () => {
+  it('renders nothing without a cause', async () => {
+    report.stuck = false
+    const { container } = await renderPanel()
+    expect(container).toBeEmptyDOMElement()
+    report.stuck = true
   })
 })

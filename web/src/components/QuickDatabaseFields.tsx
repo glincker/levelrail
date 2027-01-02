@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { LoadError } from './LoadError'
 import { useDatabaseEnginesOptional } from '../queries/databaseEngines'
 import type { QuickDatabaseProblem } from '../lib/quickDatabase'
 
@@ -29,7 +30,8 @@ export function QuickDatabaseFields({
 }) {
   const { t } = useTranslation('quickDatabase')
   const id = useId()
-  const engines = useDatabaseEnginesOptional().data ?? []
+  const engineList = useDatabaseEnginesOptional()
+  const engines = engineList.data ?? []
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <Field>
@@ -41,7 +43,11 @@ export function QuickDatabaseFields({
             if (value) onEngineChange(value)
           }}
         >
-          <SelectTrigger id={`${id}-engine`} className="w-full">
+          <SelectTrigger
+            id={`${id}-engine`}
+            className="w-full"
+            aria-busy={engineList.isLoading}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -52,6 +58,12 @@ export function QuickDatabaseFields({
             ))}
           </SelectContent>
         </Select>
+        {engineList.isError && engineList.data === undefined ? (
+          <LoadError
+            error={engineList.error}
+            onRetry={() => void engineList.refetch()}
+          />
+        ) : null}
       </Field>
       <Field>
         <FieldLabel htmlFor={`${id}-name`}>{t('name')}</FieldLabel>

@@ -26,17 +26,13 @@ func runUsersRequirePasswordChange(prog string, args []string, stdout, stderr io
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set password change for %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, u, func() {
+	return renderOrFail(stdout, stderr, of, u, func() {
 		if u.MustChangePassword {
 			_, _ = fmt.Fprintf(stdout, "user %q must change their password before signing in again\n", u.Email)
 			return
 		}
 		_, _ = fmt.Fprintf(stdout, "user %q no longer has to change their password\n", u.Email)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func usersRequirePasswordChangeUsage(prog string) string {

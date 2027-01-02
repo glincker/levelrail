@@ -154,10 +154,19 @@ func (rt *Router) refuseDefaultEnvironmentDelete(w http.ResponseWriter, r *http.
 		return false
 	}
 	e, err := rt.environments.GetEnvironment(r.Context(), id)
-	if err != nil {
+	if errors.Is(err, store.ErrEnvironmentNotFound) {
 		return false
 	}
-	if def, err := s.DefaultEnvironmentID(r.Context(), e.ProjectID); err == nil && def == id {
+	if err != nil {
+		rt.internalError(w, "api: delete environment: load failed", err, slog.String("id", id))
+		return true
+	}
+	def, err := s.DefaultEnvironmentID(r.Context(), e.ProjectID)
+	if err != nil {
+		rt.internalError(w, "api: delete environment: default check failed", err, slog.String("id", id))
+		return true
+	}
+	if def == id {
 		writeError(w, http.StatusConflict, msgDefaultEnvironmentDeleteRefused)
 		return true
 	}

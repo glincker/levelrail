@@ -15,7 +15,7 @@ const (
 // results in item order. fn must only read.
 func parallelMap[T, R any](items []T, fn func(T) R) []R {
 	out := make([]R, len(items))
-	sem := make(chan struct{}, envIntDefault(os.LookupEnv, parallelReadsEnv, parallelReadsDefault))
+	sem := make(chan struct{}, envInt(os.LookupEnv, parallelReadsEnv, parallelReadsDefault))
 	var wg sync.WaitGroup
 	for i, item := range items {
 		sem <- struct{}{}

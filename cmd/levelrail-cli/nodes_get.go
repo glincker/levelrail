@@ -8,6 +8,7 @@ import (
 	"net/http"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/brand"
 )
 
 // runNodesGet implements "nodes get <id>": GET /api/v1/nodes/{id}.
@@ -148,5 +149,20 @@ func runNodesWait(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
+	if code != exitOK && !jsonOut {
+		printNodeWaitNext(stderr, prog, node)
+	}
 	return code
+}
+
+// printNodeWaitNext says where to look when a node did not come online.
+func printNodeWaitNext(out io.Writer, prog string, n apiclient.NodeResource) {
+	agent := "levelrail-agent"
+	if b, err := brand.LoadEmbedded(); err == nil {
+		agent = b.AgentName()
+	}
+	_, _ = fmt.Fprintf(out, "agent logs, on the new server: journalctl -u %[1]s -n 50 (or: docker logs %[1]s)\n", agent)
+	if n.StatusReason == nodeReasonEnrolledNeverConnected {
+		_, _ = fmt.Fprintf(out, "it enrolled but never connected; get a new join command: %s nodes reenroll-token %s\n", prog, n.ID)
+	}
 }

@@ -58,6 +58,7 @@ export function useExportDomains() {
     meta: { errorToast: false },
     invalidate: [],
     fn: async () => {
+      // Not apiRequest: the reply is a CSV file.
       const res = await fetch('/api/v1/domains/export')
       if (!res.ok) {
         throw new ApiError(

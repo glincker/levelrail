@@ -19,6 +19,7 @@ import type {
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
+import { CATALOG_STALE_MS } from '../lib/queryStale'
 
 export const integrationCatalogKeys = {
   all: ['integration-catalog'] as const,
@@ -45,6 +46,7 @@ export async function fetchIntegrationCatalog(
 export function integrationCatalogQueryOptions() {
   return queryOptions({
     queryKey: integrationCatalogKeys.all,
+    staleTime: CATALOG_STALE_MS,
     queryFn: ({ signal }) => fetchIntegrationCatalog(signal),
   })
 }

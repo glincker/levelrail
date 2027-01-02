@@ -416,7 +416,8 @@
     "renameLabel": "视图 {{name}} 的新名称",
     "renameSave": "保存名称",
     "applied": "已切换到视图 {{name}}",
-    "failed": "无法更新已保存的视图。"
+    "failed": "无法更新已保存的视图。",
+    "deleted": "已删除视图"
   },
   "quick": {
     "title": "{{name}} 的快捷操作",

@@ -34,7 +34,7 @@ func runBuildsLogDiff(prog string, args []string, stdout, stderr io.Writer, look
 		}
 		_, _ = fmt.Fprintf(stdout, "compared with build %s: %d new lines, %d missing\n", d.AgainstID, d.NewLines, d.MissingLines)
 		if s := d.FirstStage; s != nil {
-			_, _ = fmt.Fprintf(stdout, "first divergent stage: %s (%s, was %s)\n", s.Stage, s.After, buildOrDash(s.Before))
+			_, _ = fmt.Fprintf(stdout, "first divergent stage: %s (%s, was %s)\n", s.Stage, s.After, orDash(s.Before))
 		}
 		if f := d.FirstDivergence; f != nil {
 			_, _ = fmt.Fprintf(stdout, "\nfirst new line (line %d):\n", f.Line)
@@ -44,7 +44,7 @@ func runBuildsLogDiff(prog string, args []string, stdout, stderr io.Writer, look
 			_, _ = fmt.Fprintf(stdout, "  > %s\n", f.Text)
 		}
 		for _, p := range d.ChangedPackages {
-			_, _ = fmt.Fprintf(stdout, "package %s: %s -> %s\n", p.Name, buildOrDash(p.Before), buildOrDash(p.After))
+			_, _ = fmt.Fprintf(stdout, "package %s: %s -> %s\n", p.Name, orDash(p.Before), orDash(p.After))
 		}
 		for _, l := range d.NewErrors {
 			_, _ = fmt.Fprintf(stdout, "error: %s\n", l)

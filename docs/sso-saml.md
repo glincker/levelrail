@@ -101,6 +101,8 @@ An account with no other way to sign in (no password, passkey or linked provider
 
 Turning enforcement on is refused while an active non-root account has no linked identity, and the answer names those accounts. Have each one link first, bind the NameID as above, or disable the account.
 
+An account whose email address was already verified by another sign-in provider, such as Google, keeps using that provider: SAML sign-in to it is refused (`saml_invalid`).
+
 Levelrail decides which of these applies and prepares the account before the library runs, then checks that the library signed in exactly that account. If anything after that fails, an account created by this sign-in is removed again, so a refused sign-in never leaves an account or a session behind.
 
 **Allowed email domains** restrict every sign-in, linked or not, to those domains. A disabled account is refused.

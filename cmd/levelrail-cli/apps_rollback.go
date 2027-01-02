@@ -346,7 +346,10 @@ func resolveRollbackTarget(ctx context.Context, client *Client, prog, name, imag
 		}
 		known = append(known, img.Tag)
 	}
-	attempts, _ := client.ListDeployAttempts(ctx, name)
+	attempts, err := client.ListDeployAttempts(ctx, name)
+	if err != nil {
+		return "", fmt.Errorf("could not read the deploy history of app %q, nothing was rolled back: %w", name, err)
+	}
 	var newest *deployAttemptResource
 	for i := range attempts {
 		a := &attempts[i]

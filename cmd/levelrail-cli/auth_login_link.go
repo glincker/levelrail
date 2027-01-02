@@ -84,11 +84,7 @@ func runAuthLoginLink(prog string, args []string, stdout, stderr io.Writer, look
 			}
 		}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, result, text); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, result, text)
 }
 
 func authLoginLinkUsage(prog string) string {

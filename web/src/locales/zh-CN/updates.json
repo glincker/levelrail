@@ -984,5 +984,10 @@
       "notes": "通常在版本发布后不久提供。"
     },
     "count_other": "{{count}} 项待解决"
+  },
+  "releaseNotify": {
+    "title": "新版本通知",
+    "description": "每个新版本发送一条消息。",
+    "noChannels": "还没有服务器级通知渠道。"
   }
 }

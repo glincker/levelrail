@@ -19,19 +19,35 @@ func (restartingServer) InspectByName(_ context.Context, name string) (*docker.C
 	return &docker.ContainerState{ID: name, Name: name}, nil
 }
 
-func TestDockerRuntimeDoesNotCopyUnderARestartingContainer(t *testing.T) {
-	rt, _, _ := remoteFixture(nil)
-	rt.StopWait = time.Nanosecond
-	server := restartingServer{&fakeServer{}}
-	rt.Server = func(string) (VolumeRuntime, bool, error) { return server, true, nil }
-	touched := false
-	rt.WipeVolume = func(context.Context, docker.Runtime, string) error { touched = true; return nil }
-	rt.CopyVolume = func(context.Context, docker.Runtime, string, string) error { touched = true; return nil }
-	if err := rt.SnapshotData(context.Background(), "main", "snap"); err == nil || !strings.Contains(err.Error(), "not stopped") {
-		t.Errorf("SnapshotData() error = %v, want the container to count as not stopped", err)
+// parkedServer holds only the old container, parked by a replace that can still bring it back.
+type parkedServer struct{ *fakeServer }
+
+func (parkedServer) InspectByName(_ context.Context, name string) (*docker.ContainerState, error) {
+	if !strings.HasSuffix(name, ".prev") {
+		return nil, nil
 	}
-	if touched {
-		t.Error("a volume was touched while the container could still restart")
+	return &docker.ContainerState{ID: name, Name: name}, nil
+}
+
+func TestDockerRuntimeDoesNotCopyUnderAContainerThatCanReturn(t *testing.T) {
+	for name, server := range map[string]VolumeRuntime{
+		"restarting": restartingServer{&fakeServer{}},
+		"parked":     parkedServer{&fakeServer{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			rt, _, _ := remoteFixture(nil)
+			rt.StopWait = time.Nanosecond
+			rt.Server = func(string) (VolumeRuntime, bool, error) { return server, true, nil }
+			touched := false
+			rt.WipeVolume = func(context.Context, docker.Runtime, string) error { touched = true; return nil }
+			rt.CopyVolume = func(context.Context, docker.Runtime, string, string) error { touched = true; return nil }
+			if err := rt.SnapshotData(context.Background(), "main", "snap"); err == nil || !strings.Contains(err.Error(), "not stopped") {
+				t.Errorf("SnapshotData() error = %v, want the container to count as not stopped", err)
+			}
+			if touched {
+				t.Error("a volume was touched while the container could still return")
+			}
+		})
 	}
 }
 

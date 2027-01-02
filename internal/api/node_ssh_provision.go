@@ -15,6 +15,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/registrypin"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/sshprovision"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/version"
@@ -411,6 +412,10 @@ func (rt *Router) runSSHNodeProvisionCtx(parent context.Context, id string, cred
 	defer cancel()
 
 	var log logAccumulator
+	defer safego.RecoverThen("ssh node provision", func() {
+		log.add("failed: " + panicRunMessage)
+		rt.updateSSHNodeProvision(context.Background(), id, store.SSHNodeProvisionStatusFailed, "", "", log.String(), panicRunMessage)
+	})
 	provisioner := rt.sshProvisionerOrDefault()
 
 	host, err := provisioner.Provision(ctx, creds, params, func(e sshprovision.Event) {
@@ -425,23 +430,23 @@ func (rt *Router) runSSHNodeProvisionCtx(parent context.Context, id string, cred
 		// StepDone stays Installing here (no DetectedHost yet); Enrolling
 		// is set exactly once below, with the real host, to avoid a
 		// window where a reader sees Enrolling with blank detected_os/arch.
-		rt.updateSSHNodeProvision(ctx, id, status, "", "", log.String(), "", "")
+		rt.updateSSHNodeProvision(ctx, id, status, "", "", log.String(), "")
 	})
 
 	if err != nil {
 		log.add("failed: " + err.Error())
 		rt.recordSSHHostKeyMismatch(context.Background(), id, err)
-		rt.updateSSHNodeProvision(context.Background(), id, store.SSHNodeProvisionStatusFailed, host.OS, host.Arch, log.String(), "", err.Error())
+		rt.updateSSHNodeProvision(context.Background(), id, store.SSHNodeProvisionStatusFailed, host.OS, host.Arch, log.String(), err.Error())
 		return
 	}
-	rt.updateSSHNodeProvision(context.Background(), id, store.SSHNodeProvisionStatusEnrolling, host.OS, host.Arch, log.String(), "", "")
+	rt.updateSSHNodeProvision(context.Background(), id, store.SSHNodeProvisionStatusEnrolling, host.OS, host.Arch, log.String(), "")
 }
 
 // updateSSHNodeProvision persists a progress write, logging (not
 // panicking or blocking the goroutine on) a failure: this runs from a
 // background goroutine with nothing else to report a store error to.
-func (rt *Router) updateSSHNodeProvision(ctx context.Context, id, status, detectedOS, detectedArch, log, nodeID, failureReason string) {
-	if err := rt.sshProvisions.UpdateSSHNodeProvisionProgress(ctx, id, status, detectedOS, detectedArch, log, nodeID, failureReason, time.Now()); err != nil {
+func (rt *Router) updateSSHNodeProvision(ctx context.Context, id, status, detectedOS, detectedArch, log, failureReason string) {
+	if err := rt.sshProvisions.UpdateSSHNodeProvisionProgress(ctx, id, status, detectedOS, detectedArch, log, "", failureReason, time.Now()); err != nil {
 		rt.logger.Error("api: ssh node provision: update progress failed", slog.String("provision_id", id), slog.String("error", err.Error()))
 	}
 }

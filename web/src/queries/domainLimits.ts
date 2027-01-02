@@ -6,8 +6,8 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
-import { apiRequest, readSignal } from '../lib/apiRequest'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface DomainLimits {
   domain: string
@@ -65,30 +65,14 @@ function path(appName: string, domain: string): string {
   return `/api/v1/apps/${encodeURIComponent(appName)}/domains/${encodeURIComponent(domain)}/limits`
 }
 
-async function send(
-  url: string,
-  init: RequestInit | undefined,
-  what: string,
-): Promise<DomainLimits> {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DomainLimits
-}
-
 export function domainLimitsQueryOptions(appName: string, domain: string) {
   return queryOptions({
     queryKey: domainLimitsKeys.detail(appName, domain),
     queryFn: ({ signal }) =>
-      send(
-        path(appName, domain),
-        { signal: readSignal(signal) },
-        'fetch limits',
-      ),
+      apiRequest<DomainLimits>(path(appName, domain), {
+        signal,
+        fallbackMessage: 'fetch limits failed',
+      }),
     enabled: domain.length > 0,
     staleTime: 30_000,
   })
@@ -102,15 +86,11 @@ export function useSetDomainLimits(appName: string, domain: string) {
   const queryClient = useQueryClient()
   return useMutation<DomainLimits, ApiError, DomainLimitsInput>({
     mutationFn: (input) =>
-      send(
-        path(appName, domain),
-        {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(input),
-        },
-        'update limits',
-      ),
+      apiRequest<DomainLimits>(path(appName, domain), {
+        method: 'PUT',
+        body: input,
+        fallbackMessage: 'update limits failed',
+      }),
     onSuccess: (updated) => {
       queryClient.setQueryData(
         domainLimitsKeys.detail(appName, domain),
@@ -124,13 +104,10 @@ export function useResetDomainLimits(appName: string, domain: string) {
   const queryClient = useQueryClient()
   return useMutation<void, ApiError, void>({
     mutationFn: async () => {
-      const res = await fetch(path(appName, domain), { method: 'DELETE' })
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `reset limits failed: ${res.status}`),
-        )
-      }
+      await apiRequest(path(appName, domain), {
+        method: 'DELETE',
+        fallbackMessage: 'reset limits failed',
+      })
     },
     onSuccess: () =>
       queryClient.invalidateQueries({

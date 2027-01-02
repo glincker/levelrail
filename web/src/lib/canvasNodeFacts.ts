@@ -9,6 +9,7 @@ import type {
   ProjectTopologyNodeFacts,
   ProjectTopologyNodeKind,
 } from '../types/projectTopology'
+import { formatShortSeconds } from './format'
 
 // Everything a node card shows beyond its label, read from existing list endpoints only.
 export interface CanvasNodeFacts {
@@ -50,10 +51,7 @@ export function buildSeconds(
 }
 
 export function formatDuration(seconds: number): string {
-  if (seconds < 60) return `${seconds}s`
-  const m = Math.floor(seconds / 60)
-  const s = seconds % 60
-  return s === 0 ? `${m}m` : `${m}m ${s}s`
+  return formatShortSeconds(seconds, 'pair')
 }
 
 export function formatRate(perSec: number): string {

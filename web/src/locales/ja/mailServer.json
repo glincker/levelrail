@@ -1,6 +1,5 @@
 {
   "title": "メール",
-  "description": "独自のメールサーバー: メールボックス、DNS、バックアップ。",
   "eyebrow": "実験的",
   "install": {
     "title": "メールサーバーをインストール",
@@ -123,7 +122,6 @@
   },
   "mailboxes": {
     "title": "メールボックス",
-    "failed": "メールのリクエストに失敗しました。",
     "noUser": "なし",
     "needsWrite": "write:sensitive 権限が必要です。",
     "needsRoot": "この操作はrootユーザーのみ実行できます。",
@@ -234,8 +232,6 @@
     "next": "次回のバックアップ {{when}}",
     "off": "バックアップのスケジュールはありません",
     "loading": "スケジュールを読み込み中...",
-    "loadFailed": "スケジュールを読み込めませんでした",
-    "saveFailed": "スケジュールを保存できませんでした",
     "last": {
       "running": "スケジュールバックアップを実行中 ({{when}} から)",
       "succeeded": "前回のスケジュールバックアップは成功しました ({{when}})",
@@ -253,7 +249,6 @@
     "usage": "{{cap}} 中 {{used}} を使用",
     "usageLabel": "使用中のバックアップ容量",
     "notEncrypted": "バックアップには暗号化されていないメールが含まれてしまうため、サーバーに暗号化キーが設定されるまでオフになっています。",
-    "failed": "バックアップに失敗しました",
     "jobFailed": "最後のジョブが失敗しました: {{error}}",
     "verified": "検証済み",
     "unverified": "未検証",
@@ -407,16 +402,12 @@
     "details": "詳細",
     "hideDetails": "詳細を隠す",
     "chips": {
-      "dns": "DNS {{pass}}/{{total}}",
-      "dnsNone": "DNS: まだチェックされていません",
       "backup": "バックアップ {{when}}",
       "backupNone": "バックアップはまだありません",
       "queue": "{{count}} 件が待機中"
     },
     "statsLabel": "メールの概要",
-    "backupOpen": "バックアップを開く",
-    "checkDns": "DNSをチェック",
-    "checkFailed": "DNSのチェックに失敗しました"
+    "backupOpen": "バックアップを開く"
   },
   "mbx": {
     "search": "メールボックスを検索",
@@ -473,7 +464,6 @@
   "applied": {
     "title": "Levelrail が {{domain}} に追加した DNS レコード",
     "loading": "レコードを読み込んでいます...",
-    "failed": "レコードを読み込めませんでした: {{message}}",
     "none": "このドメインに Levelrail が追加したレコードはありません。",
     "by": "{{when}} {{actor}} が {{provider}} に追加"
   }

@@ -41,7 +41,7 @@ export const ACCENT_CHOICES = [...ACCENTS, 'custom'] as const
 export const GUTTERS = ['tight', 'normal', 'roomy'] as const
 export const RADII = ['sharp', 'normal', 'soft'] as const
 export const LOOKS = ['glass', 'restrained'] as const
-export const BACKDROPS = ['branded', 'plain'] as const
+export const BACKDROPS = ['branded', 'plain', 'horizon', 'bloom'] as const
 export const CONTRASTS = ['system', 'on', 'off'] as const
 export const LIST_KEYS = ['on', 'off'] as const
 // 'system-mono' is the bundled Geist Mono default; 'device-mono' is the OS monospace.

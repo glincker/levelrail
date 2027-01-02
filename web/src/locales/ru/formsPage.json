@@ -1,0 +1,17 @@
+{
+  "title": "Заявки из форм",
+  "description": "Новые заявки со всех сайтов, без спама.",
+  "retry": "Повторить",
+  "checking_one": "Проверяется ещё {{count}} приложение.",
+  "checking_other": "Проверяется ещё приложений: {{count}}.",
+  "checking_few": "Проверяется ещё приложений: {{count}}.",
+  "checking_many": "Проверяется ещё приложений: {{count}}.",
+  "failedReads_one": "Не удалась {{count}} загрузка.",
+  "failedReads_other": "Не удалось загрузок: {{count}}.",
+  "failedReads_few": "Не удалось загрузок: {{count}}.",
+  "failedReads_many": "Не удалось загрузок: {{count}}.",
+  "emptyTitle": "Заявок пока нет",
+  "emptyDescription": "Здесь появятся сообщения из контактных форм.",
+  "deniedTitle": "Нет прав на чтение заявок",
+  "deniedDescription": "Для чтения заявок нужно право на чувствительные данные."
+}

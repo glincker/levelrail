@@ -4,8 +4,9 @@ import {
   FolderGlassIcon,
   TerminalGlassIcon,
 } from '@thesvg/ui-react'
-import { backupTargetBrand } from '../lib/providerBrands'
+import { backupTargetBrand, storagePresetBrand } from '../lib/providerBrands'
 import type { BackupProvider } from '../types/backupTarget'
+import type { StoragePreset } from '../types/storage'
 import { BrandTile, type BrandTileSize } from './BrandLogoBadge'
 
 type Glyph = ComponentType<SVGProps<SVGSVGElement>>
@@ -18,6 +19,28 @@ const PROVIDER_GLYPH: Partial<Record<BackupProvider, Glyph>> = {
   sftp: TerminalGlassIcon,
   local: FolderGlassIcon,
   share: BlockStorageGlassIcon,
+}
+
+export function StoragePresetTile({
+  preset,
+  label,
+  size = 'xs',
+}: Readonly<{
+  preset: StoragePreset
+  label: string
+  size?: 'xs' | 'sm'
+}>) {
+  const name = storagePresetBrand(preset)
+  return (
+    <BrandTile name={name} label={label} size={size}>
+      {name ? undefined : (
+        <BlockStorageGlassIcon
+          className={size === 'xs' ? 'size-3.5' : 'size-5'}
+          aria-hidden="true"
+        />
+      )}
+    </BrandTile>
+  )
 }
 
 export function BackupProviderTile({

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -86,9 +87,18 @@ func runAppsStatus(prog string, args []string, stdout, stderr io.Writer, lookupE
 			_, _ = fmt.Fprintf(stdout, "\n%s\n", styleFor(stdout).paint(tone, line))
 		}
 		printStatusExtras(context.Background(), client, prog, name, stdout, conditions)
+		if createFailed(conditions) {
+			_, _ = fmt.Fprintf(stdout, "next: fix the cause in the Ready message, then run: %s apps restart %s\n", prog, name)
+		}
 		if failed {
 			_, _ = fmt.Fprintf(stdout, "next: %s apps diagnose %s --fix\n", prog, name)
 		}
+	})
+}
+
+func createFailed(conditions []conditionResource) bool {
+	return slices.ContainsFunc(conditions, func(c conditionResource) bool {
+		return c.Type == "Ready" && c.Status == "False" && c.Reason == "CreateFailed"
 	})
 }
 
@@ -113,7 +123,27 @@ func printStatusExtras(ctx context.Context, client *Client, prog, name string, o
 		}
 		_, _ = fmt.Fprintf(out, "\npending changes: %s (run: %s apps apply %s)\n", describePendingChanges(pending), prog, name)
 	}
-	if app, err := client.GetApp(ctx, name); err == nil && app.PreviousReleaseHeldUntil != "" {
+	app, err := client.GetApp(ctx, name)
+	if err != nil {
+		return
+	}
+	if app.PreviousReleaseHeldUntil != "" {
 		_, _ = fmt.Fprintf(out, "previous release held until %s (instant rollback target)\n", formatTimelineTime(app.PreviousReleaseHeldUntil))
 	}
+	if line := instantUndoLine(app.InstantUndo); line != "" {
+		_, _ = fmt.Fprintf(out, "instant undo: %s\n", line)
+	}
+}
+
+// instantUndoLine is "" when the server sent no fact.
+func instantUndoLine(u *apiclient.InstantUndoStatus) string {
+	switch {
+	case u == nil:
+		return ""
+	case !u.Ready:
+		return "not ready, " + asciiName(u.Reason, 2*statusWidth)
+	case u.HeldUntil == "":
+		return "ready"
+	}
+	return "ready until " + formatTimelineTime(u.HeldUntil)
 }

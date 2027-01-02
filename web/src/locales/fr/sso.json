@@ -192,9 +192,9 @@
       "teamRelaxed": "Se connecter environ une fois par mois.",
       "teamBalanced": "Se connecter une fois par semaine, jusqu'à 5 appareils.",
       "teamStrict": "Se connecter chaque jour, avec un second facteur.",
-      "instanceRelaxed": "Se connecter chaque semaine, ou chaque mois sur un appareil mémorisé.",
-      "instanceBalanced": "Se connecter une fois par jour.",
-      "instanceStrict": "Se connecter chaque jour, et après chaque pause."
+      "instanceRelaxed": "Une semaine à la fois, ou 90 jours en restant connecté.",
+      "instanceBalanced": "Une journée à la fois, ou 30 jours en restant connecté.",
+      "instanceStrict": "Une journée de travail, fin après 30 minutes d’inactivité, 3 appareils au plus."
     },
     "sentence": {
       "you": {
@@ -212,7 +212,8 @@
       "sessions": "Sessions par personne : {{max}}.",
       "mfa": "Un second facteur est exigé.",
       "networks": "Uniquement depuis {{list}}.",
-      "remember": "Rester connecté dure {{days}}."
+      "remember": "Rester connecté dure {{days}}.",
+      "rememberIdle": "Une session conservée prend fin après {{idle}} sans utilisation."
     },
     "instance": {
       "title": "Limites pour tous",
@@ -220,7 +221,7 @@
       "lifetimeInfo": "Durée maximale d'une session, même active. Une valeur plus courte met aussi fin aux sessions déjà plus anciennes. Les politiques d'équipe ne peuvent que la raccourcir.",
       "idleInfo": "Déconnecte une personne inactive pendant cette durée. Les politiques d'équipe ne peuvent que la raccourcir.",
       "remember": "Mémoriser cet appareil",
-      "rememberInfo": "Ajoute une case Rester connecté à la page de connexion. Une telle session dure ce temps et ignore le délai d'inactivité ci-dessus.",
+      "rememberInfo": "Ajoute la case Rester connecté à la page de connexion. Une session ouverte avec elle dure ce temps et suit sa propre limite d’inactivité.",
       "rememberShort": "Cette durée doit dépasser Rester connecté pendant.",
       "notice": "Avertir avant la déconnexion",
       "noticeInfo": "Délai avant lequel le tableau de bord avertit, pour rester connecté ou enregistrer son travail.",
@@ -231,7 +232,11 @@
       "confirm": "Enregistrer quand même",
       "reasonWeakens": "Les sessions peuvent durer plus longtemps ; un appareil perdu reste connecté plus longtemps.",
       "reasonEnds": "Sessions actives qui se terminent aussitôt : {{sessions}}.",
-      "reasonOwn": "La vôtre en fait partie : vous devrez vous reconnecter."
+      "reasonOwn": "La vôtre en fait partie : vous devrez vous reconnecter.",
+      "question": "Combien de temps les personnes doivent-elles rester connectées ?",
+      "details": "Détails",
+      "rememberIdle": "Limite d’inactivité en restant connecté",
+      "rememberIdleInfo": "Déconnecte une session conservée après cette durée sans utilisation. Les politiques d’équipe peuvent seulement la réduire."
     },
     "signOut": {
       "title": "Déconnecter maintenant",
@@ -279,6 +284,8 @@
     "save": "Enregistrer la politique",
     "saved": "Politique de session enregistrée",
     "clear": "Supprimer la politique",
+    "clearTitle": "Supprimer la politique de session de cette équipe ?",
+    "clearBody": "Ses membres reviennent aux limites communes à tous.",
     "cleared": "Politique de session supprimée",
     "sheetTitle": "Politique de session pour {{team}}",
     "summaryIdle": "inactivité {{value}}",

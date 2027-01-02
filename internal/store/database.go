@@ -459,6 +459,17 @@ func (db *DB) UpdateDatabaseSuspended(ctx context.Context, name string, suspende
 		return fmt.Errorf("store: update suspended for database %q: begin: %w", name, err)
 	}
 	defer func() { _ = tx.Rollback() }()
+	if err := setDatabaseSuspended(ctx, tx, name, suspended); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: update suspended for database %q: commit: %w", name, err)
+	}
+	passed()
+	return nil
+}
+
+func setDatabaseSuspended(ctx context.Context, tx *sql.Tx, name string, suspended bool) error {
 	res, err := tx.ExecContext(ctx, `
 		UPDATE desired_databases SET suspended = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
 	`, suspended, name)
@@ -478,19 +489,15 @@ func (db *DB) UpdateDatabaseSuspended(ctx context.Context, name string, suspende
 			return fmt.Errorf("store: end sleep of database %q: %w", name, err)
 		}
 	}
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("store: update suspended for database %q: commit: %w", name, err)
-	}
-	passed()
 	return nil
 }
 
-// StartDatabaseUnlessUpgrading clears Suspended for everyone but the upgrade runner. The upgrade
-// check is part of the update, so an attempt that opens meanwhile cannot be missed.
+// StartDatabaseUnlessUpgrading clears Suspended for everyone but the upgrade runner. The upgrade and
+// restore checks are part of the update, so an attempt that opens meanwhile cannot be missed.
 func (db *DB) StartDatabaseUnlessUpgrading(ctx context.Context, name string) error {
 	res, err := db.ExecContext(ctx, `
 		UPDATE desired_databases SET suspended = 0, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-		WHERE name = ? AND NOT `+databaseUpgradeOpen, name, name, name)
+		WHERE name = ? AND NOT `+databaseUpgradeOpen+` AND NOT `+databaseDataHeld, name, name, name, name)
 	if err != nil {
 		return fmt.Errorf("store: start database %q: %w", name, err)
 	}
@@ -507,6 +514,9 @@ func (db *DB) StartDatabaseUnlessUpgrading(ctx context.Context, name string) err
 	}
 	if !exists {
 		return ErrDatabaseNotFound
+	}
+	if err := db.databaseHoldError(ctx, name); err != nil {
+		return err
 	}
 	return ErrDatabaseUpgradeActive
 }
@@ -627,6 +637,7 @@ func (db *DB) DeleteDesiredDatabase(ctx context.Context, name string) error {
 		`DELETE FROM database_redis_acl WHERE database_name = ?`,
 		`DELETE FROM database_schema_state WHERE database_name = ?`,
 		`DELETE FROM database_schema_changes WHERE database_name = ?`,
+		`UPDATE pitr_restore_history SET held_volume = '', safety_volume = '' WHERE database_name = ?`,
 	} {
 		if _, err := tx.ExecContext(ctx, q, name); err != nil {
 			return fmt.Errorf("store: delete desired database %q: cleanup: %w", name, err)

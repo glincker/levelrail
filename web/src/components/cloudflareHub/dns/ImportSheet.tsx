@@ -20,6 +20,7 @@ import {
   type DnsImportResult,
   type ImportMode,
 } from '../../../queries/cloudflareDnsEditor'
+import { useTextFilePick } from '../../../hooks/useTextFilePick'
 import { PlanDiff } from './PlanDiff'
 
 export function ImportSheet({
@@ -29,6 +30,7 @@ export function ImportSheet({
 }: Readonly<{ zone: string; zoneName: string; onClose: () => void }>) {
   const { t } = useTranslation('cloudflareHub')
   const imp = useImportDns()
+  const picker = useTextFilePick()
   const [format, setFormat] = useState<DnsFormat>('bind')
   const [mode, setMode] = useState<ImportMode>('merge')
   const [content, setContent] = useState('')
@@ -82,9 +84,11 @@ export function ImportSheet({
   }
   const onFile = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
+    e.target.value = ''
     if (!file) return
-    setFormat(file.name.toLowerCase().endsWith('.json') ? 'json' : 'bind')
-    void file.text().then((text) => {
+    void picker.read(file).then((text) => {
+      if (text === null) return
+      setFormat(file.name.toLowerCase().endsWith('.json') ? 'json' : 'bind')
       setContent(text)
       reset()
     })
@@ -153,6 +157,11 @@ export function ImportSheet({
               reset()
             }}
           />
+          {picker.error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {picker.error}
+            </p>
+          ) : null}
           {error ? (
             <p role="alert" className="text-sm text-destructive">
               {error}

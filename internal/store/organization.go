@@ -125,6 +125,9 @@ func (db *DB) DeleteOrganization(ctx context.Context, id string) error {
 	if n == 0 {
 		return ErrOrganizationNotFound
 	}
+	if err := deleteServiceSecretsTx(ctx, tx, OrganizationEnvSecretsKey(id)); err != nil {
+		return err
+	}
 	if err := forgetBindingTarget(ctx, tx, BindingTargetOrg, id); err != nil {
 		return fmt.Errorf("store: delete organization %q: %w", id, err)
 	}

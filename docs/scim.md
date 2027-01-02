@@ -54,7 +54,7 @@ The last user holding `root` can never be deactivated or deleted through SCIM (t
 
 ## Groups and roles
 
-When a group's members change, or a group is deleted, everyone affected gets the role of their highest priority mapped group, or the default directory role when none matches. With no mappings configured, SCIM never changes roles and you manage them by hand. Profile email changes at the IdP do not rename the account here; the account keeps the email it was created with.
+When a group's members change, or a group is deleted, everyone affected gets the role of their highest priority mapped group, or the default directory role when none matches. With no mappings configured, SCIM never changes roles and you manage them by hand. Profile email changes at the IdP do not rename the account here; the account keeps the email it was created with. A `PATCH` that changes `userName` or the primary email of an active user is answered 403 `mutability` and changes nothing.
 
 ## IdP guides
 

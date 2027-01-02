@@ -106,3 +106,39 @@ func TestRun_AdvisorUsage(t *testing.T) {
 		t.Fatalf("unknown verb = %d", code)
 	}
 }
+
+func TestRun_AdvisorApplyIdleDatabases(t *testing.T) {
+	var slept []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/api/v1/resource-advisor/findings" {
+			var list apiclient.AdvisorFindings
+			for _, name := range []string{"busy", "spare"} {
+				list.Findings = append(list.Findings, apiclient.AdvisorFinding{Finding: resourceadvisor.Finding{
+					ID: "idle_database:database:" + name, Kind: resourceadvisor.KindIdleDatabase,
+					Resource: resourceadvisor.Ref{Kind: resourceadvisor.ResourceDatabase, Name: name},
+				}})
+			}
+			_ = json.NewEncoder(w).Encode(list)
+			return
+		}
+		if r.Method == http.MethodPost {
+			slept = append(slept, r.URL.Path)
+		}
+		if strings.Contains(r.URL.Path, "/busy/") {
+			_, _ = w.Write([]byte(`{"name":"busy","eligible":false,"blockers":[{"code":"linked","detail":"an app uses it"}]}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"name":"spare","eligible":true,"blockers":[]}`))
+	}))
+	defer srv.Close()
+	args := []string{"advisor", "apply", "--kind", "idle-database", "--all", "--api-url", srv.URL}
+	out, _ := runCLIExpectOK(t, args)
+	if len(slept) != 0 || !strings.Contains(out, "database:spare: would put to sleep") || !strings.Contains(out, "an app uses it") {
+		t.Fatalf("preview slept %v, output %q", slept, out)
+	}
+	out, _ = runCLIExpectOK(t, append(args, "--yes"))
+	if !slices.Equal(slept, []string{"/api/v1/databases/spare/sleep/now"}) || !strings.Contains(out, "database:spare: put to sleep") {
+		t.Fatalf("slept %v, output %q", slept, out)
+	}
+}

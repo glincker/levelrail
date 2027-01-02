@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"io"
@@ -165,7 +166,7 @@ func runAppsGitHubActionsReport(prog string, args []string, stdout, stderr io.Wr
 	app := rest[0]
 
 	env := func(k string) string { v, _ := lookupEnv(k); return v }
-	repo, sha := firstNonEmptyString(f.repo, env("GITHUB_REPOSITORY")), firstNonEmptyString(f.sha, env("GITHUB_SHA"))
+	repo, sha := cmp.Or(f.repo, env("GITHUB_REPOSITORY")), cmp.Or(f.sha, env("GITHUB_SHA"))
 	owner, name, found := strings.Cut(repo, "/")
 	ghToken := env("GITHUB_TOKEN")
 	if !found || owner == "" || name == "" || sha == "" || ghToken == "" {
@@ -185,7 +186,7 @@ func runAppsGitHubActionsReport(prog string, args []string, stdout, stderr io.Wr
 	if f.environment != "" {
 		settings.Environment = f.environment
 	}
-	serverURL := firstNonEmptyString(env("GITHUB_SERVER_URL"), defaultGitHubServerURL)
+	serverURL := cmp.Or(env("GITHUB_SERVER_URL"), defaultGitHubServerURL)
 	logURL := f.logURL
 	if logURL == "" && env("GITHUB_RUN_ID") != "" {
 		logURL = serverURL + "/" + repo + "/actions/runs/" + env("GITHUB_RUN_ID")

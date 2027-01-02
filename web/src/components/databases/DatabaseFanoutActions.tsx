@@ -175,13 +175,19 @@ function FanoutDialog({
 export function DatabaseFanoutActions({
   databases,
   onApplied,
+  onOpenChange,
 }: {
   databases: readonly DatabaseListEntry[]
   onApplied: () => void
+  onOpenChange?: (open: boolean) => void
 }) {
   const { t } = useTranslation('databasesFanout')
   const { can } = useAbilities()
   const [action, setAction] = useState<FanoutAction | null>(null)
+  const show = (next: FanoutAction | null) => {
+    setAction(next)
+    onOpenChange?.(next !== null)
+  }
   return (
     <>
       {can('write:sensitive') ? (
@@ -190,7 +196,7 @@ export function DatabaseFanoutActions({
           size="sm"
           variant="outline"
           onClick={() => {
-            setAction('restart')
+            show('restart')
           }}
         >
           <RotateCwGlassIcon size="1.4em" aria-hidden="true" />
@@ -203,7 +209,7 @@ export function DatabaseFanoutActions({
           size="sm"
           variant="outline"
           onClick={() => {
-            setAction('move')
+            show('move')
           }}
         >
           <FolderGlassIcon size="1.4em" aria-hidden="true" />
@@ -215,7 +221,7 @@ export function DatabaseFanoutActions({
           action={action}
           databases={databases}
           onClose={(applied) => {
-            setAction(null)
+            show(null)
             if (applied) onApplied()
           }}
         />

@@ -41,7 +41,7 @@ export function DeployCauseBanner({
     <div
       role="status"
       data-testid="deploy-cause-banner"
-      className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-tone-warning-border bg-tone-warning-soft px-3 py-2"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-tone-warning-border bg-tone-warning-soft px-3 py-2"
     >
       <p className="min-w-0 flex-1 text-sm break-words text-foreground">
         {pull ? t('deployCause.pull') : t('deployCause.platform', { cause })}

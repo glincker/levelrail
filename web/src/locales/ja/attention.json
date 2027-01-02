@@ -190,6 +190,14 @@
     "webhookSilentDetail": "ソースページの値を使って git プロバイダーに webhook を追加するか、登録し直してください。",
     "lbBackendDownTitle": "{{name}} のバックエンドが停止しています",
     "redisMemoryTitle": "{{name}} はメモリ上限に近づいています",
+    "reclaimOomTitle": "{{name}} は上限を下げた後にメモリ不足で強制終了されました",
+    "reclaimOomDetail": "回収可能メモリのカードで元に戻すと、以前の上限が復元されます。",
+    "sandboxExpiringTitle": "サンドボックス {{name}} はまもなく期限切れです",
+    "sandboxExpiringDetail": "{{at}} に期限切れとなり、データは削除されます。作業を続けるには延長してください。",
+    "webhookExpiringTitle": "{{name}} の待機中の Webhook: {{count}}",
+    "webhookExpiringDetail": "最も古いものは {{at}} に破棄されます。必要なものはそれまでに再送してください。",
+    "paramsStagedTitle": "{{name}} のパラメータ変更は適用されていません",
+    "paramsStagedDetail": "{{date}} に保留されました。適用するか破棄してください。",
     "backupPausedTitle": "{{name}} のバックアップは一時停止中です",
     "backupPausedNever": "一時停止中で、成功したバックアップの記録がありません。スケジュールを再開してください。",
     "backupPausedSince": "最後に成功したバックアップは {{date}} です。スケジュールを再開してください。",
@@ -299,7 +307,14 @@
     "cleared": "解消済み",
     "lasted": "継続時間 {{time}}",
     "silencedBy": "{{who}} が消音",
-    "sendFailed": "メッセージを配信できませんでした: {{error}}"
+    "sendFailed": "メッセージを配信できませんでした: {{error}}",
+    "loadMore": "さらに読み込む",
+    "csv": {
+      "title": "タイトル",
+      "opened": "発生",
+      "cleared": "解消",
+      "silencedBy": "ミュートしたユーザー"
+    }
   },
   "delivery": {
     "title": "サーバーの警告",

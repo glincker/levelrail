@@ -53,6 +53,8 @@ export interface TriggerBuildInput {
   noCache?: boolean
   /** The deploy attempt this build retries or rebuilds, recorded for rerun lineage. */
   rerunOf?: string
+  /** Says why, kept as the deploy's note. */
+  message?: string
 }
 
 // TriggerBuildResult mirrors internal/api/builds.go's own
@@ -67,6 +69,8 @@ export interface TriggerBuildResult {
   waiting_for_node?: NodeWait
   /** Set when the build connected a git source, or kept a different one. */
   git_source_note?: string
+  /** Set when the deploy message was not kept. */
+  warning?: string
 }
 
 export async function triggerBuild(
@@ -98,6 +102,7 @@ export async function triggerBuild(
         ...(input.uploadHash ? { upload_hash: input.uploadHash } : {}),
         ...(input.noCache ? { no_cache: true } : {}),
         ...(input.rerunOf ? { rerun_of: input.rerunOf } : {}),
+        ...(input.message ? { message: input.message } : {}),
         ...(input.imageRepo ? { image_repo: input.imageRepo } : {}),
         ...(Object.keys(build).length > 0 ? { build } : {}),
         ...(input.detectedFramework

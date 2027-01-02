@@ -1,6 +1,5 @@
 {
   "title": "E-mail",
-  "description": "Seu próprio servidor de e-mail: caixas de correio, DNS, backups.",
   "eyebrow": "Experimental",
   "install": {
     "title": "Instalar um servidor de e-mail",
@@ -123,7 +122,6 @@
   },
   "mailboxes": {
     "title": "Caixas de correio",
-    "failed": "A requisição de e-mail falhou.",
     "noUser": "Nenhum",
     "needsWrite": "Requer a permissão write:sensitive.",
     "needsRoot": "Somente um usuário root pode fazer isto.",
@@ -236,8 +234,6 @@
     "next": "Próximo backup {{when}}",
     "off": "Sem agendamento de backup",
     "loading": "Carregando o agendamento...",
-    "loadFailed": "Não foi possível carregar o agendamento",
-    "saveFailed": "Não foi possível salvar o agendamento",
     "last": {
       "running": "Backup agendado em execução desde {{when}}",
       "succeeded": "O último backup agendado foi concluído, {{when}}",
@@ -255,7 +251,6 @@
     "usage": "{{used}} de {{cap}} usados",
     "usageLabel": "Espaço de backup usado",
     "notEncrypted": "Os backups ficam desativados até o servidor ter uma chave de criptografia, porque eles conteriam e-mails sem criptografia.",
-    "failed": "O backup falhou",
     "jobFailed": "O último job falhou: {{error}}",
     "verified": "Verificado",
     "unverified": "Não verificado",
@@ -409,16 +404,12 @@
     "details": "Detalhes",
     "hideDetails": "Ocultar detalhes",
     "chips": {
-      "dns": "DNS {{pass}}/{{total}}",
-      "dnsNone": "DNS: ainda não verificado",
       "backup": "Backup {{when}}",
       "backupNone": "Nenhum backup ainda",
       "queue": "{{count}} na fila"
     },
     "statsLabel": "E-mail em resumo",
-    "backupOpen": "Abrir backups",
-    "checkDns": "Verificar DNS",
-    "checkFailed": "A verificação de DNS falhou"
+    "backupOpen": "Abrir backups"
   },
   "mbx": {
     "search": "Buscar caixas de correio",
@@ -477,7 +468,6 @@
   "applied": {
     "title": "Registros DNS que o Levelrail adicionou para {{domain}}",
     "loading": "Carregando registros...",
-    "failed": "Não foi possível carregar os registros: {{message}}",
     "none": "O Levelrail não adicionou registros para este domínio.",
     "by": "{{when}} por {{actor}} em {{provider}}"
   }

@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/reconcile"
 )
 
@@ -63,17 +63,11 @@ func metricsAddr() string {
 }
 
 func envDuration(name string, fallback time.Duration) time.Duration {
-	if d, err := time.ParseDuration(strings.TrimSpace(os.Getenv(name))); err == nil && d > 0 {
-		return d
-	}
-	return fallback
+	return envnum.DurationPos(strings.TrimSpace(os.Getenv(name)), fallback)
 }
 
 func envInt(name string, fallback int) int {
-	if n, err := strconv.Atoi(strings.TrimSpace(os.Getenv(name))); err == nil && n > 0 {
-		return n
-	}
-	return fallback
+	return envnum.IntPos(strings.TrimSpace(os.Getenv(name)), fallback)
 }
 
 // health reports whether the connector holds a connection to Cloudflare, not merely whether it runs.

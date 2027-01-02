@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ConfirmAction } from '@/components/ui/confirm-action'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
@@ -82,22 +83,32 @@ function DefaultsForm({ d }: { d: EnvironmentDefaults }) {
         <Button type="submit" size="sm" disabled={set.isPending}>
           {t('envDefaults.save')}
         </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={clear.isPending}
-          onClick={() => {
+        <ConfirmAction
+          trigger={(openConfirm) => (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={clear.isPending}
+              onClick={openConfirm}
+            >
+              {t('envDefaults.clear')}
+            </Button>
+          )}
+          title={t('envDefaults.clearTitle')}
+          consequences={[t('envDefaults.clearConsequence')]}
+          confirmLabel={t('envDefaults.clear')}
+          pending={clear.isPending}
+          onConfirm={(close) => {
             clear.mutate(undefined, {
               onSuccess: () => {
+                close()
                 toast.add({ title: t('envDefaults.cleared'), type: 'success' })
               },
               onError: fail,
             })
           }}
-        >
-          {t('envDefaults.clear')}
-        </Button>
+        />
       </div>
     </form>
   )

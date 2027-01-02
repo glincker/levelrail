@@ -285,7 +285,14 @@
     "quickShare": "Essai {{weight}} %",
     "quickStaged": "Par étapes {{stages}}",
     "summaryShare": "Envoie {{weight}} % des requêtes vers la nouvelle version. Vous la promouvez.",
-    "summaryStaged": "Passe par {{stages}} % et revient en arrière si erreurs ou latence montent."
+    "summaryStaged": "Passe par {{stages}} % et revient en arrière si erreurs ou latence montent.",
+    "invalid": {
+      "share": "La part de trafic doit être un nombre entier de 1 à 99.",
+      "setShare": "La part de trafic doit être un nombre entier de 0 à 99.",
+      "stages": "Les étapes doivent être des nombres entiers de 1 à 100, séparés par des virgules.",
+      "maxError": "La hausse maximale des erreurs doit être supérieure à 0 et au plus 100, ou rester vide.",
+      "maxP95": "Le ratio p95 maximal doit être supérieur à 1, ou rester vide."
+    }
   },
   "templateUpgrade": {
     "badge": "Mise à jour du modèle disponible",
@@ -626,6 +633,16 @@
       "copyFailed": "Impossible de copier dans le presse-papiers.",
       "allowSaved": "Liste d'autorisation enregistrée."
     },
+    "history": {
+      "button": "Historique",
+      "title": "Requêtes récentes",
+      "empty": "Aucune requête enregistrée.",
+      "accepted": "Acceptée",
+      "refused": "Refusée",
+      "runAgain": "Relancer",
+      "running": "Relance en cours.",
+      "loadError": "Impossible de charger les requêtes."
+    },
     "suggestLabel": "Noms suggérés",
     "suggest": {
       "cms": "publication-cms",
@@ -857,7 +874,8 @@
     "file": "Fichier Compose : {{path}}",
     "profiles": "Profils : {{names}}",
     "change": "Les profils passent de {{before}} à {{after}}",
-    "none": "aucun"
+    "none": "aucun",
+    "ports": "Choix de ports à appliquer :"
   },
   "approvalBanner": {
     "approved": "Approuvé : {{app}} cible désormais {{image}}.",
@@ -1287,6 +1305,10 @@
     "expectedStatus": "Statut attendu",
     "expectedStatusHelp": "Codes ou plages, p. ex. 200-399 ou 200,204.",
     "hostHeader": "En-tête Host",
+    "port": "Port du contrôle de santé",
+    "portHelp": "Seulement si le contrôle écoute sur un autre port que l'application. Vide : port de l'application.",
+    "tcpSummaryPort": "Connexion TCP au port {{port}}",
+    "httpSummaryPort": "{{scheme}} {{path}} sur le port {{port}}, attend {{status}}",
     "interval": "Intervalle (secondes)",
     "timeout": "Délai (secondes)",
     "failures": "Seuil d’échec",

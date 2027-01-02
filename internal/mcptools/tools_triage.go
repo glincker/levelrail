@@ -19,14 +19,14 @@ type quietAppsInput struct {
 }
 
 type searchDeployLogsInput struct {
-	App   string `json:"app" jsonschema:"app name"`
+	App   string `json:"app"`
 	Query string `json:"query" jsonschema:"2 to 200 characters, any case"`
 }
 
 func registerTriageTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_delivery_failures",
-		Description: "Why deploys failed in a window, by failure code, with apps hit.",
+		Description: "Failed deploys over a window by failure code, with the apps hit.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deliveryFailuresInput) (*mcp.CallToolResult, apiclient.DeliveryFailures, error) {
 		out, err := client.DeliveryFailures(ctx, in.App, in.Project, in.Window)
 		if err != nil {
@@ -59,7 +59,7 @@ func registerTriageTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "search_deploy_logs",
-		Description: "Find text in masked logs of an app's newest deploys. truncated means a cap cut it short.",
+		Description: "Find text in masked logs of recent deploys. truncated: a match or time cap hit.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in searchDeployLogsInput) (*mcp.CallToolResult, apiclient.DeployLogSearch, error) {
 		out, err := client.SearchDeployLogs(ctx, in.App, in.Query)
 		if err != nil {

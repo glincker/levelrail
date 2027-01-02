@@ -3,8 +3,9 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/glincker/levelrail/internal/apiclient"
 	"io"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // Clears the suspended flag set by apps stop, so the reconciler restarts the container.

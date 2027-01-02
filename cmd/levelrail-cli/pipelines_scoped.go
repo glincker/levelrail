@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"io"
@@ -263,7 +264,7 @@ func saveScopedPipeline(ctx context.Context, client *Client, s apiclient.Pipelin
 	if len(issues) > 0 {
 		return none, newValidationError("%s is not a valid pipeline: %s", file, issues[0])
 	}
-	name = firstNonEmptyString(name, def.Name, strings.TrimSuffix(filepath.Base(file), filepath.Ext(file)))
+	name = cmp.Or(name, def.Name, strings.TrimSuffix(filepath.Base(file), filepath.Ext(file)))
 	list, err := client.ListScopedPipelines(ctx, s)
 	if err != nil {
 		return none, err

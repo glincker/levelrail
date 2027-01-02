@@ -71,7 +71,8 @@
     "noParameters": "パラメーターは設定されていません。",
     "payload": "Webhookボディ",
     "rerun": "再実行",
-    "payloadValue": "{{size}}({{type}})。ジョブからは PIPELINE_WEBHOOK_PAYLOAD として参照でき、実行されることはありません"
+    "payloadValue": "{{size}}({{type}})。ジョブからは PIPELINE_WEBHOOK_PAYLOAD として参照でき、実行されることはありません",
+    "copyCommit": "コミット SHA をコピー"
   },
   "report": {
     "reported": "{{provider}}に報告済み",
@@ -364,6 +365,8 @@
     "body": "サインインせずに実行とジョブの状態を表示します。ログ、シークレット、操作は含みません。有効期限があります。",
     "create": "リンクを作成",
     "creating": "作成中...",
+    "revokeTitle": "すべてのステータスリンクを無効にしますか？",
+    "revokeBody": "ステータスリンクを埋め込んでいるすべての場所で使えなくなります。",
     "revoke": "すべてのリンクを取り消す",
     "revoked": "取り消したリンク: {{count}}",
     "url": "ステータスリンクの URL",
@@ -657,7 +660,8 @@
     "started": "開始",
     "duration": "所要時間",
     "forge": "フォージのステータス",
-    "empty": "実行はまだありません。"
+    "empty": "実行はまだありません。",
+    "loadMore": "さらに読み込む"
   },
   "syncBar": {
     "connect": "git リポジトリを接続すると、パイプラインディレクトリとパイプラインが同期されます。",

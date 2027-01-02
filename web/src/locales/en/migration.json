@@ -653,6 +653,16 @@
       "dokkuAppPlaceholder": "All apps"
     },
     "exit": {
+      "memory": {
+        "fits": "The apps fit in the available memory",
+        "does_not_fit": "The app memory limits exceed the available memory",
+        "unknown": "Whether the apps fit is unknown",
+        "limits": "App memory limits: {{limit}}, apps to move: {{apps}}.",
+        "available": "Available on this server now: {{available}}.",
+        "noLimit": "Apps without a memory limit: {{number}}.",
+        "databases": "Databases not counted: {{number}}.",
+        "caveat": "Only the control plane server is measured. Memory the old platform uses on this server is freed once you retire it."
+      },
       "title": "Exit report",
       "help": "What each resource becomes, what still needs you, the DNS switch order and the cutover checklist. Read only.",
       "show": "Show exit report",

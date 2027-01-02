@@ -37,7 +37,7 @@ export function StreamDropBanner({
     retryAt === null ? null : Math.max(0, Math.ceil((retryAt - now) / 1000))
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-tone-warning-border bg-tone-warning-soft px-3 py-2 text-sm">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-tone-warning-border bg-tone-warning-soft px-3 py-2 text-sm">
       <WifiOffGlassIcon className="size-5 shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         {/* Only the static text is live; the per-second countdown would be re-announced every tick. */}

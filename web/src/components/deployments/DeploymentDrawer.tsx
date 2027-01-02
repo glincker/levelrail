@@ -86,7 +86,7 @@ function FailureCard({ d }: { d: Deployment }) {
   )
   return (
     <Section title={t('drawer.whatWentWrong')}>
-      <div className="flex flex-col gap-2 rounded-lg border border-tone-danger-border bg-tone-danger-soft p-3">
+      <div className="flex flex-col gap-2 rounded-xl border border-tone-danger-border bg-tone-danger-soft p-3">
         {step && (
           <p className="text-sm font-medium text-tone-danger">
             {t('drawer.failedAtStep', { step })}

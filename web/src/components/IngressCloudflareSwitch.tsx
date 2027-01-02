@@ -1,3 +1,5 @@
+import { LoadError } from '@/components/LoadError'
+import { isHiddenError } from '@/lib/attentionIncomplete'
 import { BriefText } from '@/components/ui/brief-text'
 import { useTranslation } from 'react-i18next'
 import {
@@ -16,8 +18,19 @@ import { formatRelativeTime } from '@/lib/relativeTime'
 // card's Save form.
 export function IngressCloudflareSwitch() {
   const { t, i18n } = useTranslation('ingressProtection')
-  const { data } = useIngressCloudflare()
+  const { data, error, refetch } = useIngressCloudflare()
   const setPreset = useSetIngressCloudflare()
+  if (error && !data && !isHiddenError(error)) {
+    return (
+      <section className="rounded-lg border border-border p-4">
+        <LoadError
+          title={t('cloudflare.label')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
+      </section>
+    )
+  }
   if (!data) return null
   const on = data.preset === 'cloudflare'
   const interval = formatGoDuration(data.refresh_interval, i18n.language)

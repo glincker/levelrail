@@ -15,7 +15,7 @@ Recommended memory: about 2048 MiB.
 
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
-| `clickhouse` | `clickhouse:26.8.36.3` | none | `clickhouse-data -&#62; /var/lib/clickhouse` |
+| `clickhouse` | `clickhouse:26.8.61.11` | none | `clickhouse-data -&#62; /var/lib/clickhouse` |
 | `proxy` | `caddy:2.11.9-alpine` | 80 | none |
 | `redis` | `redis:7.4.12-alpine` | none | `redis-data -&#62; /data` |
 | `swetrix` | `swetrix/swetrix-fe:v5.5.4` | none | none |
@@ -78,9 +78,9 @@ See the [service template catalog](/templates-and-registry) for how templates wo
 ## More Analytics templates
 
 - [Ackee](/self-host/ackee)
-- [Dagster](/self-host/dagster)
 - [EmbyStat](/self-host/embystat)
 - [GoatCounter](/self-host/goatcounter)
 - [Liwan](/self-host/liwan)
+- [Matomo](/self-host/matomo)
 
 All templates are listed in the [self-host gallery](/self-host).

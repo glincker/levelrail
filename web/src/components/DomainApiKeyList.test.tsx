@@ -50,6 +50,20 @@ describe('DomainApiKeyList', () => {
     ).toHaveLength(0)
   })
 
+  it('says so while a key usage is loading', async () => {
+    let reads = 0
+    renderList(() => {
+      reads += 1
+      // The list answers; the usage read after it never settles.
+      return reads === 1
+        ? json([{ id: 'k1', name: 'partner', status: 'active' }])
+        : (new Promise(() => {}) as unknown as Response)
+    })
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Usage' }))
+    expect(document.querySelector('[data-slot="skeleton"]')).not.toBeNull()
+  })
+
   it('offers a retry when the list fails to load', async () => {
     let calls = 0
     renderList(() => {

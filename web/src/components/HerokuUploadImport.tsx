@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { useTextFilePick } from '../hooks/useTextFilePick'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { useImportConfigPlan } from '../queries/importConfig'
 import {
@@ -75,6 +77,9 @@ function ApplyResults({ results }: { results: IacItemResult[] }) {
 // server, shown as a dry run, and only then applied.
 export function HerokuUploadImport({ onUseToken }: { onUseToken: () => void }) {
   const t = useUntypedNamespaceT('migration')
+  const { t: tCommon } = useTranslation('common')
+  const picker = useTextFilePick()
+  const [ignored, setIgnored] = useState<string[]>([])
   const [procfile, setProcfile] = useState('')
   const [appJson, setAppJson] = useState('')
   const [stack, setStack] = useState('imported')
@@ -86,10 +91,12 @@ export function HerokuUploadImport({ onUseToken }: { onUseToken: () => void }) {
   const files = translate.data?.files
 
   async function onFiles(list: FileList | null) {
-    for (const f of Array.from(list ?? [])) {
-      const text = await f.text()
-      if (f.name === 'Procfile') setProcfile(text)
-      else if (f.name === 'app.json') setAppJson(text)
+    const all = Array.from(list ?? [])
+    const wanted = all.filter((f) => FILE_NAMES.some((n) => n === f.name))
+    setIgnored(all.filter((f) => !wanted.includes(f)).map((f) => f.name))
+    for (const { name, text } of await picker.readMany(wanted)) {
+      if (name === FILE_NAMES[0]) setProcfile(text)
+      else setAppJson(text)
     }
   }
 
@@ -133,6 +140,16 @@ export function HerokuUploadImport({ onUseToken }: { onUseToken: () => void }) {
             multiple
             onChange={(e) => void onFiles(e.target.files)}
           />
+          {picker.error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {picker.error}
+            </p>
+          ) : null}
+          {ignored.length > 0 ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              {tCommon('fileRead.ignored', { names: ignored.join(', ') })}
+            </p>
+          ) : null}
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">

@@ -10,5 +10,8 @@
   "sleepLabel": "Mettre {{name}} en veille",
   "asleep": "En veille",
   "confirmTitle": "Mettre {{name}} en veille ?",
-  "confirmBody": "La base s'arrête jusqu'à son réveil. Les connexions depuis l'extérieur de ce serveur ne sont pas mesurées : vérifiez que rien d'autre ne l'utilise."
+  "confirmBody": "La base s'arrête jusqu'à son réveil. Les connexions depuis l'extérieur de ce serveur ne sont pas mesurées : vérifiez que rien d'autre ne l'utilise.",
+  "blockersTitle": "La mise en veille est bloquée :",
+  "checking": "Vérification de la possibilité de mise en veille.",
+  "checkFailed": "Impossible de vérifier la mise en veille : {{message}}"
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Levelrail, LevelrailApiError, collect } from "../src/index.ts";
+import { Levelrail, LevelrailApiError, collect, parseSse } from "../src/index.ts";
 import { fakeServer, json } from "./helpers.ts";
 
 const fast = { retryBaseMs: 1, retryMaxMs: 50 };
@@ -107,6 +107,36 @@ test("paginates limit/offset until a short page", async () => {
   }
 });
 
+test("listAll follows X-Next-Cursor on a route that ignores offset", async () => {
+  const all = Array.from({ length: 250 }, (_, i) => ({ id: i }));
+  const s = await fakeServer((r, res) => {
+    const u = new URL(r.url, "http://x");
+    const start = Number(u.searchParams.get("cursor") ?? 0);
+    const end = start + Number(u.searchParams.get("limit"));
+    json(res, 200, all.slice(start, end), end < all.length ? { "x-next-cursor": String(end) } : {});
+  });
+  try {
+    const lr = new Levelrail({ baseUrl: s.baseUrl, token: "t", ...fast });
+    const got = await lr.listAll("handleListDeployAttempts", { path: { name: "web" } }, { pageSize: 100 });
+    assert.deepEqual(got, all);
+    assert.equal(s.seen.length, 3);
+  } finally {
+    await s.close();
+  }
+});
+
+test("listAll stops when a route ignores offset and sends no cursor", async () => {
+  const page = [{ id: 1 }, { id: 2 }];
+  const s = await fakeServer((_r, res) => json(res, 200, page));
+  try {
+    const lr = new Levelrail({ baseUrl: s.baseUrl, token: "t", ...fast });
+    assert.deepEqual(await lr.listAll("handleListApps", undefined, { pageSize: 2 }), page);
+    assert.equal(s.seen.length, 2);
+  } finally {
+    await s.close();
+  }
+});
+
 test("abort cancels an in-flight request", async () => {
   const s = await fakeServer(() => undefined);
   try {
@@ -158,4 +188,17 @@ test("requires a base URL and every path parameter", () => {
   assert.throws(() => new Levelrail({ baseUrl: "" }), /baseUrl/);
   const lr = new Levelrail({ baseUrl: "http://127.0.0.1:1", token: "t" });
   assert.throws(() => (lr.call as (id: string, a: object) => unknown)("handleGetDeploy", { path: { name: "x" } }), /deployId/);
+});
+
+test("parseSse treats a CRLF split across chunks as one newline", async () => {
+  const chunks = ["event: a\r", "\ndata: 1\r", "\n\r", "\n"];
+  const body = new ReadableStream<Uint8Array>({
+    start(c) {
+      for (const chunk of chunks) c.enqueue(new TextEncoder().encode(chunk));
+      c.close();
+    },
+  });
+  const events: unknown[] = [];
+  for await (const ev of parseSse(body)) events.push([ev.event, ev.data]);
+  assert.deepEqual(events, [["a", 1]]);
 });

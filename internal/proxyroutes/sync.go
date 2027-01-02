@@ -91,6 +91,10 @@ type SyncStore interface {
 	MarkProxyRouteFailed(ctx context.Context, domain, target, lastError string) error
 	DeleteProxyRouteStatus(ctx context.Context, domain string) error
 	SaveAuditEntry(ctx context.Context, e store.AuditEntry) error
+	// ProxyReloadPending names the container whose files changed on disk and
+	// have not been loaded yet, or "".
+	ProxyReloadPending(ctx context.Context) (string, error)
+	SetProxyReloadPending(ctx context.Context, container string) error
 }
 
 // Target is one domain this instance serves and where it goes.
@@ -133,6 +137,8 @@ type Syncer struct {
 
 	// mu serialises passes from the reconciler and the API on one directory.
 	mu sync.Mutex
+	// held is the last change set the proxy rejected; guarded by mu.
+	held *heldChange
 }
 
 // Item is one planned route.
@@ -345,9 +351,10 @@ func (s *Syncer) Sync(ctx context.Context) (Report, error) {
 	if !rep.Enabled {
 		return rep, s.disable(ctx, p, &rep)
 	}
+	rows := s.statusRows(ctx)
 	if p.Dir == nil {
 		for _, it := range p.Items {
-			s.markFailed(ctx, it.Target, p.DirErr.Error())
+			s.markFailed(ctx, rows, it.Target, p.DirErr.Error())
 			rep.Failed[it.Domain] = p.DirErr.Error()
 		}
 		return rep, p.DirErr
@@ -358,7 +365,7 @@ func (s *Syncer) Sync(ctx context.Context) (Report, error) {
 	for _, it := range p.Items {
 		if it.Err != nil {
 			rep.Failed[it.Domain] = it.Err.Error()
-			s.markFailed(ctx, it.Target, it.Err.Error())
+			s.markFailed(ctx, rows, it.Target, it.Err.Error())
 			if it.File != "" {
 				keep[it.File] = true
 			}
@@ -376,26 +383,102 @@ func (s *Syncer) Sync(ctx context.Context) (Report, error) {
 	if p.Provider.Mode() != "" && p.Provider.Kind() != KindTraefik && s.Exec == nil {
 		msg := "cannot reach the proxy container: Docker is not available to this process"
 		for _, it := range p.Items {
-			s.markFailed(ctx, it.Target, msg)
+			s.markFailed(ctx, rows, it.Target, msg)
 			rep.Failed[it.Domain] = msg
 		}
 		return rep, errors.New(msg)
 	}
-	have, _, err := p.Dir.Managed()
+	reloads := p.Provider.Kind() != KindTraefik && p.Provider.Mode() != ""
+	recovered := false
+	if reloads {
+		if recovered, err = s.recoverInterrupted(ctx, p); err != nil {
+			return rep, err
+		}
+	}
+	stored, err := s.Store.ProxyReloadPending(ctx)
 	if err != nil {
 		return rep, err
 	}
-	res, err := Apply(p.Dir, want, keep)
+	others := owedReloads(stored)
+	owed := recovered
+	if i := slices.Index(others, p.Settings.Container); reloads && i >= 0 {
+		owed = true
+		others = slices.Delete(others, i, i+1)
+	}
+	// The proxy used before still serves its old routes until it reloads.
+	others, err = s.settleReloads(ctx, others)
+	if err != nil {
+		s.warn(ctx, "reload the previous proxy", "", err)
+	}
+	withCurrent := append(slices.Clone(others), p.Settings.Container)
+	record := others
+	if owed {
+		record = withCurrent
+	}
+	if err := s.setOwed(ctx, record); err != nil {
+		return rep, err
+	}
+	have, foreign, err := p.Dir.Managed()
 	if err != nil {
 		return rep, err
 	}
-	rejected := s.checkAndReload(ctx, p, have, &res)
+	hash := changeHash(p.Settings.Container, want, keep)
+	held := s.heldRejection(hash)
+	if held != nil {
+		// Leave the directory as it is until the change or the interval does.
+		same := want[:0]
+		for _, f := range want {
+			if !differs(have, f) {
+				same = append(same, f)
+				continue
+			}
+			rep.Failed[f.Domain] = held.Error()
+			if it, ok := byName[f.Name]; ok {
+				s.markFailed(ctx, rows, it.Target, held.Error())
+				delete(byName, f.Name)
+			}
+		}
+		want = same
+		for name := range have {
+			keep[name] = true
+		}
+	}
+	// Recorded before writing, so a crash before the reload is retried.
+	if changed := changes(have, foreign, want, keep); reloads && len(changed) > 0 {
+		if err := p.Dir.keepPrevious(changed, have); err != nil {
+			for _, it := range byName {
+				s.markFailed(ctx, rows, it.Target, err.Error())
+				rep.Failed[it.Domain] = err.Error()
+			}
+			return rep, err
+		}
+		if err := s.setOwed(ctx, withCurrent); err != nil {
+			return rep, err
+		}
+	}
+	res := applyTo(p.Dir, have, foreign, want, keep)
+	rejected := s.checkAndReload(ctx, p, have, &res, owed)
+	if reloads {
+		if rejected == nil || !rejected.keepCopies {
+			if err := p.Dir.dropPrevious(); err != nil {
+				s.warn(ctx, "drop previous copies", "", err)
+			}
+		}
+		if rejected == nil || (!owed && !rejected.unsettled) {
+			if err := s.setOwed(ctx, others); err != nil {
+				s.warn(ctx, "clear pending reload", "", err)
+			}
+		}
+		if rejected != nil && res.changedAny() {
+			s.hold(hash, rejected)
+		}
+	}
 	if rejected != nil {
 		for _, o := range res.Files {
 			if o.Changed {
 				rep.Failed[o.Domain] = rejected.Error()
 				if _, ok := byName[o.Name]; ok {
-					s.markFailed(ctx, byName[o.Name].Target, rejected.Error())
+					s.markFailed(ctx, rows, byName[o.Name].Target, rejected.Error())
 				}
 			}
 		}
@@ -418,19 +501,25 @@ func (s *Syncer) Sync(ctx context.Context) (Report, error) {
 		}
 		if o.Err != nil {
 			rep.Failed[o.Domain] = o.Err.Error()
-			s.markFailed(ctx, it.Target, o.Err.Error())
+			s.markFailed(ctx, rows, it.Target, o.Err.Error())
 			continue
 		}
 		if o.Changed {
 			rep.Written = append(rep.Written, o.Domain)
 			s.audit(ctx, store.AuditActionProxyRouteWrite, o.Domain)
 		}
+		if r, ok := rows[o.Domain]; ok && !o.Changed && r.Written && r.Target == it.Key() && r.FileName == o.Name {
+			continue
+		}
 		if err := s.Store.MarkProxyRouteWritten(ctx, o.Domain, it.Key(), o.Name, now, o.Changed); err != nil {
 			s.warn(ctx, "mark written", o.Domain, err)
 		}
 	}
 	s.recordRemovals(ctx, res.Removed, &rep)
-	s.forgetUnrouted(ctx, p.Items)
+	s.forgetUnrouted(ctx, rows, p.Items)
+	if rejected == nil {
+		rejected = held
+	}
 	if rejected != nil {
 		return rep, rejected
 	}
@@ -442,31 +531,42 @@ func (s *Syncer) Sync(ctx context.Context) (Report, error) {
 
 // RejectedError is a proxy refusing the files that were written; they have
 // been rolled back. Its message is the proxy's own.
-type RejectedError struct{ Err error }
+type RejectedError struct {
+	Err error
+	// unsettled means the proxy may not match the restored files, so another
+	// reload is owed.
+	unsettled bool
+	// keepCopies means the rollback failed, so a later pass has to finish it.
+	keepCopies bool
+}
 
 func (e *RejectedError) Error() string { return e.Err.Error() }
 func (e *RejectedError) Unwrap() error { return e.Err }
 
 // checkAndReload validates what Apply wrote and reloads the proxy. When the
 // proxy rejects it, every change is undone and the proxy's own error is
-// returned; the proxy was never reloaded, so it keeps serving what it had.
-func (s *Syncer) checkAndReload(ctx context.Context, p Plan, have map[string][]byte, res *ApplyResult) *RejectedError {
-	if p.Provider.Kind() == KindTraefik || p.Provider.Mode() == "" || !res.changedAny() {
+// returned, so the files match what it keeps serving. owed forces the pass
+// when an earlier change was never loaded.
+func (s *Syncer) checkAndReload(ctx context.Context, p Plan, have map[string][]byte, res *ApplyResult, owed bool) *RejectedError {
+	if p.Provider.Kind() == KindTraefik || p.Provider.Mode() == "" || (!owed && !res.changedAny()) {
 		return nil
 	}
 	container := p.Settings.Container
+	unsettled, keepCopies := false, false
 	err := p.Provider.Validate(ctx, s.Exec, container)
 	if err == nil {
 		err = p.Provider.Reload(ctx, s.Exec, container)
+		unsettled = err != nil
 	}
 	if err == nil {
 		return nil
 	}
 	if rbErr := rollback(p.Dir, have, *res); rbErr != nil {
 		err = fmt.Errorf("%w (rolling back also failed: %w)", err, rbErr)
+		unsettled, keepCopies = true, true
 	}
 	s.warn(ctx, "proxy rejected routes", "", err)
-	return &RejectedError{Err: err}
+	return &RejectedError{Err: err, unsettled: unsettled, keepCopies: keepCopies}
 }
 
 func (r ApplyResult) changedAny() bool {
@@ -505,6 +605,12 @@ func rollback(d *Dir, have map[string][]byte, res ApplyResult) error {
 }
 
 func (s *Syncer) disable(ctx context.Context, p Plan, rep *Report) error {
+	rows := s.statusRows(ctx)
+	stored, err := s.Store.ProxyReloadPending(ctx)
+	if err != nil {
+		return err
+	}
+	owed := owedReloads(stored)
 	if p.Settings.DynamicDir != "" {
 		for _, prov := range Providers() {
 			if !Managed(prov) {
@@ -514,23 +620,38 @@ func (s *Syncer) disable(ctx context.Context, p Plan, rep *Report) error {
 			if err != nil {
 				continue
 			}
-			res, err := Apply(dir, nil, nil)
+			have, foreign, err := dir.Managed()
 			if err != nil {
 				return err
 			}
+			if c := p.Settings.Container; prov.Kind() != KindTraefik && len(have) > 0 && c != "" && !slices.Contains(owed, c) {
+				owed = append(owed, c)
+				if err := s.setOwed(ctx, owed); err != nil {
+					return err
+				}
+			}
+			res := applyTo(dir, have, foreign, nil, nil)
 			s.recordRemovals(ctx, res.Removed, rep)
-			if prov.Kind() != KindTraefik && len(res.Removed) > 0 && s.Exec != nil && p.Settings.Container != "" {
-				rerr := prov.Validate(ctx, s.Exec, p.Settings.Container)
-				if rerr == nil {
-					rerr = prov.Reload(ctx, s.Exec, p.Settings.Container)
-				}
-				if rerr != nil {
-					s.warn(ctx, "reload after removal", "", rerr)
-				}
+			if err := dir.dropPrevious(); err != nil {
+				s.warn(ctx, "drop previous copies", "", err)
 			}
 		}
 	}
-	s.forgetUnrouted(ctx, nil)
+	s.forgetUnrouted(ctx, rows, nil)
+	return s.reloadRemoved(ctx, owed)
+}
+
+// reloadRemoved loads the removal of the managed files; until it succeeds
+// the proxy still serves them and the next pass tries again.
+func (s *Syncer) reloadRemoved(ctx context.Context, owed []string) error {
+	left, err := s.settleReloads(ctx, owed)
+	if storeErr := s.setOwed(ctx, left); storeErr != nil {
+		return storeErr
+	}
+	if err != nil {
+		s.warn(ctx, "reload after removal", "", err)
+		return fmt.Errorf("proxyroutes: removed routes are still served: %w", err)
+	}
 	return nil
 }
 
@@ -545,26 +666,37 @@ func (s *Syncer) recordRemovals(ctx context.Context, removed []Removal, rep *Rep
 	}
 }
 
-func (s *Syncer) forgetUnrouted(ctx context.Context, items []Item) {
+// statusRows reads the stored route states once per pass.
+func (s *Syncer) statusRows(ctx context.Context) map[string]store.ProxyRouteStatus {
+	rows, err := s.Store.ListProxyRouteStatus(ctx)
+	if err != nil {
+		s.warn(ctx, "list status", "", err)
+	}
+	out := make(map[string]store.ProxyRouteStatus, len(rows))
+	for _, r := range rows {
+		out[r.Domain] = r
+	}
+	return out
+}
+
+func (s *Syncer) forgetUnrouted(ctx context.Context, rows map[string]store.ProxyRouteStatus, items []Item) {
 	routed := map[string]bool{}
 	for _, it := range items {
 		routed[it.Domain] = true
 	}
-	rows, err := s.Store.ListProxyRouteStatus(ctx)
-	if err != nil {
-		s.warn(ctx, "list status", "", err)
-		return
-	}
-	for _, r := range rows {
-		if !routed[r.Domain] {
-			if err := s.Store.DeleteProxyRouteStatus(ctx, r.Domain); err != nil {
-				s.warn(ctx, "forget status", r.Domain, err)
+	for domain := range rows {
+		if !routed[domain] {
+			if err := s.Store.DeleteProxyRouteStatus(ctx, domain); err != nil {
+				s.warn(ctx, "forget status", domain, err)
 			}
 		}
 	}
 }
 
-func (s *Syncer) markFailed(ctx context.Context, t Target, msg string) {
+func (s *Syncer) markFailed(ctx context.Context, rows map[string]store.ProxyRouteStatus, t Target, msg string) {
+	if r, ok := rows[t.Domain]; ok && !r.Written && !r.Delivered && r.Target == t.Key() && r.LastError == msg {
+		return
+	}
 	if err := s.Store.MarkProxyRouteFailed(ctx, t.Domain, t.Key(), msg); err != nil {
 		s.warn(ctx, "mark failed", t.Domain, err)
 	}

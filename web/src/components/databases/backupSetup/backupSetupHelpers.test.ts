@@ -4,16 +4,9 @@ import {
   drillState,
   isValidCron,
   parseRetain,
-  presetToCron,
 } from './backupSetupHelpers'
 
 describe('backupSetupHelpers', () => {
-  it('maps presets to cron', () => {
-    expect(presetToCron('daily', '')).toBe('0 3 * * *')
-    expect(presetToCron('weekly', '')).toBe('0 3 * * 0')
-    expect(presetToCron('custom', ' */15 * * * * ')).toBe('*/15 * * * *')
-  })
-
   it('validates cron field count', () => {
     expect(isValidCron('0 3 * * *')).toBe(true)
     expect(isValidCron('0 3 *')).toBe(false)

@@ -74,7 +74,7 @@ func runMailBroadcasts(prog, group string, args []string, stdout, stderr io.Writ
 		if subject == "" || body == "" {
 			return c.fail(fmt.Errorf("%s: --subject and a body (--body or --body-file) are required", label))
 		}
-		req := apiclient.MailBroadcastRequest{Subject: subject, Body: body, Audience: audience, Recipients: splitList(to), ScheduleAt: schedule}
+		req := apiclient.MailBroadcastRequest{Subject: subject, Body: body, Audience: audience, Recipients: splitCSV(to), ScheduleAt: schedule}
 		if dryRun {
 			plan, err := c.client.PlanMailBroadcast(ctx, req)
 			if err != nil {

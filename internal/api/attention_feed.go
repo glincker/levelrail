@@ -23,6 +23,8 @@ const (
 
 type attentionFeedResponse struct {
 	Items []attention.Item `json:"items"`
+	// Incomplete is true when a source could not be read, so a missing item proves nothing.
+	Incomplete bool `json:"incomplete"`
 }
 
 // handleAttentionFeed handles GET /api/v1/attention/feed: items from sources
@@ -35,17 +37,28 @@ func (rt *Router) handleAttentionFeed(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: attention feed: resolve caller abilities failed", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, attentionFeedResponse{Items: rt.attentionFeedItems(r, abilities, time.Now())})
+	items, incomplete := rt.attentionFeed(r, abilities, time.Now())
+	writeJSON(w, http.StatusOK, attentionFeedResponse{Items: items, Incomplete: incomplete})
 }
 
 // attentionSource reads one kind of attention item; it must not depend on another source having run.
 type attentionSource func(r *http.Request) []attention.Item
 
-// attentionFeedItems returns the caller's items, reused per caller scope for a few seconds.
-// Silences are applied on every call, so a new one takes effect at once.
+// attentionFeedItems is attentionFeed for callers that only show items.
 func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now time.Time) []attention.Item {
-	compute := func() []attention.Item { return rt.computeAttentionItems(r, abilities, now) }
-	var items []attention.Item
+	items, _ := rt.attentionFeed(r, abilities, now)
+	return items
+}
+
+// attentionFeed returns the caller's items, reused per caller scope for a few seconds.
+// Silences are applied on every call, so a new one takes effect at once.
+func (rt *Router) attentionFeed(r *http.Request, abilities []string, now time.Time) (items []attention.Item, incomplete bool) {
+	compute := func() ([]attention.Item, bool) {
+		// The counter is shared, so another request's failure can also mark this one: it errs toward incomplete.
+		before := rt.attentionReadFailures.Load()
+		found := rt.computeAttentionItems(r, abilities, now)
+		return found, rt.attentionReadFailures.Load() != before
+	}
 	ttl := rt.attentionCacheTTL(r.Context())
 	var scope [32]byte
 	cacheable := false
@@ -53,15 +66,15 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 		scope, cacheable = rt.attentionScopeKey(r, abilities)
 	}
 	if cacheable {
-		items = cachedAttention(r, attentionCacheKey{router: rt, scope: scope}, ttl, compute)
+		items, incomplete = cachedAttention(r, attentionCacheKey{router: rt, scope: scope}, ttl, compute)
 	} else {
-		items = compute()
+		items, incomplete = compute()
 	}
 	var silences []store.Silence
 	if rt.attentionPresence(r.Context()).any("silences") {
 		silences = rt.activeSilences(r.Context(), now)
 	}
-	return withoutSilenced(items, silences, now)
+	return withoutSilenced(items, silences, now), incomplete
 }
 
 // computeAttentionItems gathers every store-backed attention source for the caller.
@@ -200,7 +213,14 @@ func (rt *Router) computeAttentionItems(r *http.Request, abilities []string, now
 		has.when(func(r *http.Request) []attention.Item { return rt.composeUpdateAttentionItems(r, abilities) }, "compose_update_policies"),
 		has.when(func(r *http.Request) []attention.Item { return rt.bucketWebhookAttentionItems(r, abilities) }, "bucket_webhooks"),
 		has.when(func(r *http.Request) []attention.Item { return rt.autoPromoteAttentionItems(r, abilities) }, "app_auto_promote"),
+		has.when(func(r *http.Request) []attention.Item { return rt.bucketExpiryAttentionItems(r, abilities) }, "bucket_lifecycle_rules"),
+		has.when(func(r *http.Request) []attention.Item { return rt.pipelineSyncAttentionItems(r, abilities) }, "pipeline_sync"),
+		func(r *http.Request) []attention.Item { return rt.ddnsAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.restoreFailedAttentionItems(r, abilities, has, now) },
+		has.when(func(r *http.Request) []attention.Item { return rt.reclaimLimitAttentionItems(r, abilities) }, "squeeze_limits"),
+		has.when(func(r *http.Request) []attention.Item { return rt.sandboxExpiryAttentionItems(r, abilities, now) }, "sandboxes"),
+		has.when(func(r *http.Request) []attention.Item { return rt.webhookInboxAttentionItems(r, abilities, now) }, "webhook_inbox_deliveries"),
+		has.when(func(r *http.Request) []attention.Item { return rt.stagedParamsAttentionItems(r, abilities, now) }, "desired_databases"),
 	}
 	limit := rt.bulkLimit(r.Context(), runtimesettings.KeyDashboardCloudConcurrency)
 	return gatherAttention(r, limit, sources)
@@ -330,6 +350,7 @@ func (rt *Router) databaseAttentionItems(r *http.Request, abilities []string, no
 func (rt *Router) backupVerifyFailedItem(ctx context.Context, name string) (attention.Item, bool) {
 	history, err := rt.backupHistory.ListBackupHistory(ctx, name, attentionBackupLookback, nil)
 	if err != nil {
+		rt.logger.Warn("api: attention feed: list backup history failed", slog.String("database", name), slog.String("error", err.Error()))
 		return attention.Item{}, false
 	}
 	for _, h := range history {
@@ -337,7 +358,11 @@ func (rt *Router) backupVerifyFailedItem(ctx context.Context, name string) (atte
 			continue
 		}
 		checks, err := rt.backupVerifications.ListBackupVerifications(ctx, h.ID, 1)
-		if err != nil || len(checks) == 0 || checks[0].Status != store.BackupVerificationStatusFailed {
+		if err != nil {
+			rt.logger.Warn("api: attention feed: list backup verifications failed", slog.String("database", name), slog.String("error", err.Error()))
+			return attention.Item{}, false
+		}
+		if len(checks) == 0 || checks[0].Status != store.BackupVerificationStatusFailed {
 			return attention.Item{}, false
 		}
 		reason := checks[0].Error
@@ -368,7 +393,11 @@ func (rt *Router) backupOverdueItem(ctx context.Context, d store.DesiredDatabase
 		return attention.Item{}, false
 	}
 	history, err := rt.backupHistory.ListBackupHistory(ctx, d.Name, attentionBackupLookback, nil)
-	if err != nil || len(history) == 0 {
+	if err != nil {
+		rt.logger.Warn("api: attention feed: list backup history failed", slog.String("database", d.Name), slog.String("error", err.Error()))
+		return attention.Item{}, false
+	}
+	if len(history) == 0 {
 		return attention.Item{}, false
 	}
 	overdue, anchor, ok, err := alerting.BackupOverdue(history, d.BackupSchedule, d.BackupTimezone, grace, now)

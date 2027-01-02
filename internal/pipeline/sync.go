@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/lazyre"
+	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -36,6 +37,8 @@ const (
 )
 
 var syncNameRe = lazyre.New(`^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`)
+
+var syncURLUserinfoRe = lazyre.New(`(?i)(\bhttps?://)[^\s/"']*@`)
 
 // ErrSHAUnavailable means the requested commit could not be fetched, so the
 // definitions at that commit are unknown.
@@ -175,6 +178,7 @@ func (s *Syncer) sync(ctx context.Context, app, sha string) (SyncResult, error) 
 	res, err := s.run(ctx, app, sha, gs, state.RepoIsTruth)
 	state.LastSyncAt = s.cfg.Now().UTC()
 	if err != nil {
+		err = &redactedSyncError{err}
 		state.LastError = err.Error()
 	} else {
 		state.LastError, state.LastSHA = "", res.SHA
@@ -183,6 +187,18 @@ func (s *Syncer) sync(ctx context.Context, app, sha string) (SyncResult, error) 
 		s.cfg.Logger.Warn("pipeline sync: record outcome failed", slog.String("app", app), slog.String("error", serr.Error()))
 	}
 	return res, err
+}
+
+// redactedSyncError hides credentials in the text and keeps the chain for errors.Is.
+type redactedSyncError struct{ err error }
+
+func (e *redactedSyncError) Error() string { return RedactSyncError(e.err.Error()) }
+func (e *redactedSyncError) Unwrap() error { return e.err }
+
+// RedactSyncError removes credentials from a sync error. URL userinfo goes whole: git transports
+// hide only the password, and a token is often the username.
+func RedactSyncError(msg string) string {
+	return secretmask.RedactText(secretmask.Mask(syncURLUserinfoRe.ReplaceAllString(msg, "${1}")))
 }
 
 // SyncOnPush syncs the definitions at the pushed commit sha when ref is a push

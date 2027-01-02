@@ -81,7 +81,7 @@ func runAgentsDoctor(prog string, args []string, stdout, stderr io.Writer, looku
 		code = exitValidation
 	}
 	if *jsonOut {
-		if c := mcpWriteJSON(stdout, stderr, res); c != exitOK {
+		if c := printJSONOrFail(stdout, stderr, res); c != exitOK {
 			return c
 		}
 		return code

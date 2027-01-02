@@ -1,13 +1,15 @@
+import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { DeployAttempt } from '../types/deployAttempt'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { buttonVariants } from './ui/button'
+import { CopyButton } from '@/components/ui/copy-button'
 import { formatAttemptDuration } from '../lib/observabilityFormat'
 import { formatDateTime } from '@/lib/formatDate'
 
-function Row({ label, children }: { label: string; children: string }) {
+function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex justify-between gap-4 py-1.5 text-sm">
       <dt className="text-muted-foreground">{label}</dt>
@@ -56,10 +58,26 @@ export function DeployMarkerDetails({
               </DialogDescription>
             </ModalHeader>
             <dl className="divide-y divide-border">
-              <Row label={t('deployDetails.image')}>{attempt.image}</Row>
+              <Row label={t('deployDetails.image')}>
+                {attempt.image}
+                {attempt.image ? (
+                  <CopyButton
+                    value={attempt.image}
+                    variant="ghost"
+                    className="ml-1"
+                    aria-label={t('deployDetails.copyImage')}
+                  />
+                ) : null}
+              </Row>
               {attempt.commit_sha ? (
                 <Row label={t('deployDetails.commit')}>
                   {attempt.commit_sha.slice(0, 7)}
+                  <CopyButton
+                    value={attempt.commit_sha}
+                    variant="ghost"
+                    className="ml-1"
+                    aria-label={t('deployDetails.copyCommit')}
+                  />
                 </Row>
               ) : null}
               {attempt.source ? (

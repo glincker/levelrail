@@ -351,8 +351,9 @@
     "continue": "Weiter",
     "signingInAs": "Anmeldung als <name>{{name}}</name>",
     "notYou": "Nicht Sie?",
-    "remember": "Angemeldet bleiben",
-    "rememberHint": "Gilt {{days}}. Nur auf einem Gerät, dem Sie vertrauen.",
+    "remember": "Auf diesem Gerät angemeldet bleiben",
+    "rememberHint": "Höchstens {{days}}. Auf einem gemeinsam genutzten Computer deaktivieren.",
+    "rememberHintIdle": "Höchstens {{days}}, oder {{idle}} ohne Nutzung. Auf einem gemeinsam genutzten Computer deaktivieren.",
     "change": "Ändern"
   },
   "otherWays": {

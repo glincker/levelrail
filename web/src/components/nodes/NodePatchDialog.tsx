@@ -23,6 +23,7 @@ import {
   patchErrorMessage,
 } from './patchErrors'
 import { RebootAffectedList } from './RebootAffectedList'
+import { useNow } from '../../hooks/useNow'
 
 const CONFIRM_WORD = 'APPLY'
 
@@ -146,7 +147,6 @@ export default function NodePatchDialog({
   const [includeAll, setIncludeAll] = useState(false)
   const [reboot, setReboot] = useState(false)
   const [typed, setTyped] = useState('')
-  const [now, setNow] = useState(() => Date.now())
   const [started, setStarted] = useState<PatchRun | null>(null)
 
   const { mutate: runPreview } = preview
@@ -154,10 +154,7 @@ export default function NodePatchDialog({
     runPreview({ include_all: false, refresh: true })
   }, [runPreview])
 
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
-  }, [])
+  const now = useNow()
 
   const runs = useNodePatchRuns(nodeId, started !== null)
   const live = started

@@ -56,15 +56,8 @@ func printServerProfile(out io.Writer, p apiclient.ServerProfile) {
 		_, _ = fmt.Fprintf(out, "recommended: %s (this machine has little memory)\n", p.Recommended)
 	}
 	for _, i := range p.Profiles {
-		_, _ = fmt.Fprintf(out, "  %-9s mesh %-3s plugins %-3s experimental %-2d retention %dd\n", i.ID, yesNo(i.Mesh), yesNo(i.Plugins), i.Experimental, i.RetentionDays)
+		_, _ = fmt.Fprintf(out, "  %-9s mesh %-3s plugins %-3s experimental %-2d retention %dd\n", i.ID, onOffWord(i.Mesh), onOffWord(i.Plugins), i.Experimental, i.RetentionDays)
 	}
-}
-
-func yesNo(b bool) string {
-	if b {
-		return "on"
-	}
-	return "off"
 }
 
 func runSettingsProfileSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -103,4 +96,11 @@ func runSettingsProfileSet(prog string, args []string, stdout, stderr io.Writer,
 			_, _ = fmt.Fprintf(stdout, "profile is %s\n", res.Configured)
 		}
 	})
+}
+
+func onOffWord(b bool) string {
+	if b {
+		return "on"
+	}
+	return "off"
 }

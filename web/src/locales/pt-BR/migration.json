@@ -655,6 +655,16 @@
       "dokkuAppPlaceholder": "Todos os apps"
     },
     "exit": {
+      "memory": {
+        "fits": "Os apps cabem na memória disponível",
+        "does_not_fit": "Os limites de memória dos apps excedem a memória disponível",
+        "unknown": "Não se sabe se os apps cabem",
+        "limits": "Limites de memória dos apps: {{limit}}, apps a migrar: {{apps}}.",
+        "available": "Disponível agora neste servidor: {{available}}.",
+        "noLimit": "Apps sem limite de memória: {{number}}.",
+        "databases": "Bancos de dados não contados: {{number}}.",
+        "caveat": "Apenas o servidor do plano de controle é medido. A memória que a plataforma antiga usa neste servidor é liberada quando você a desativa."
+      },
       "title": "Relatório de saída",
       "help": "No que cada recurso se torna, o que ainda precisa de você, a ordem da troca de DNS e o checklist de cutover. Somente leitura.",
       "show": "Mostrar relatório de saída",

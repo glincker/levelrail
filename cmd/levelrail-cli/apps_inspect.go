@@ -170,7 +170,7 @@ func printEffectiveConfigTable(out io.Writer, eff apiclient.EffectiveConfig) {
 		tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KEY\tVALUE\tSECRET\tSOURCE")
 		for _, e := range eff.Env {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%t\t%s\n", oneLine(e.Key, 80), dashIfEmpty(oneLine(e.Value, 80)), e.Secret, dashIfEmpty(oneLine(e.Source, 40)))
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%t\t%s\n", oneLine(e.Key, 80), orDash(oneLine(e.Value, 80)), e.Secret, orDash(oneLine(e.Source, 40)))
 		}
 		_ = tw.Flush()
 	}
@@ -190,7 +190,7 @@ func printEffectiveSetting(out io.Writer, label string, s apiclient.EffectiveSet
 	if s.Value == "" && s.Source == "" {
 		return
 	}
-	_, _ = fmt.Fprintf(out, "%s: %s (%s)\n", safeTerminalText(label), dashIfEmpty(oneLine(s.Value, 120)), dashIfEmpty(safeTerminalText(s.Source)))
+	_, _ = fmt.Fprintf(out, "%s: %s (%s)\n", safeTerminalText(label), orDash(oneLine(s.Value, 120)), orDash(safeTerminalText(s.Source)))
 }
 
 // printInspectFields prints one "path: value" line per leaf; every byte from

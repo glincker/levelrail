@@ -22,6 +22,8 @@ type File struct {
 	Services map[string]Service
 	// dollarEscaped marks services whose argv held a "$$" escape, for Notices.
 	dollarEscaped map[string]bool
+	// literalEnv marks, per service, the env keys read from env_file, which are never interpolated.
+	literalEnv map[string]map[string]bool
 	// CapGrants lists, per service key, the cap_add values a manifest declared and
 	// the caller approved. Never read from YAML; unset means cap_add is rejected.
 	CapGrants map[string][]string
@@ -77,6 +79,9 @@ type File struct {
 	PromptedSealed func(serviceKey, key string) bool
 	// InterpWarnings collects names-only notes about unset variables.
 	InterpWarnings []string
+	filled         map[FieldRef]Filled
+	// bareEnv lists, per service, the environment names written with no value.
+	bareEnv map[string][]string
 }
 
 // Service is one entry under services:.
@@ -85,8 +90,10 @@ type Service struct {
 	Build       *rawBuild
 	Environment Environment
 	Ports       []Port
+	// chosen replaces the ports the file implies, set by ApplyChoices.
+	chosen      *portPlan
 	Volumes     []Volume
-	Labels      map[string]string
+	Labels      Labels
 	Networks    Networks
 	Restart     string
 	Healthcheck *Healthcheck
@@ -120,6 +127,9 @@ type Service struct {
 	Deploy *Deploy
 	// Scale is scale:, the short form of deploy.replicas.
 	Scale yamlScalarString
+	// scaleWritten and restartWritten are the text before variables filled the value: set means
+	// never expand it again, and messages quote this, never the value.
+	scaleWritten, restartWritten string
 	// Secrets/Configs are this service's own secrets:/configs: references
 	// (short string form or long {source, target,...} map form, either
 	// decodes fine into []any since only their presence matters here),
@@ -225,6 +235,8 @@ type Port struct {
 	ContainerPort int
 	// Protocol is empty for tcp (the default) or "udp".
 	Protocol string
+	// written is the entry as typed while it still holds variables.
+	written string
 }
 
 // rawBuild exists so Parse can detect and reject build:; never
@@ -256,6 +268,7 @@ func Parse(data []byte) (*File, error) {
 		SharedVolumes: sharedFromRaw(raw.Volumes),
 		HasConfigs:    len(raw.Configs) > 0,
 		Unsupported:   findUnsupported(data),
+		bareEnv:       bareEnvNames(data),
 	}
 	if f.ModelUses, err = parseModelUses(data); err != nil {
 		return nil, err
@@ -272,6 +285,13 @@ func Parse(data []byte) (*File, error) {
 		svc.DependsOnHealthy = healthy[name]
 		svc.DependsOnCompleted = completed[name]
 		svc.EnvFiles = envFiles[name]
+		// An empty entrypoint clears the image's, an empty command is unset.
+		if svc.Entrypoint != nil && len(svc.Entrypoint) == 0 {
+			svc.Entrypoint = Command{""}
+		}
+		if len(svc.Command) == 0 {
+			svc.Command = nil
+		}
 		f.Services[name] = Service(svc)
 	}
 	// A service others wait on with service_completed_successfully is a one-shot even when it omits restart.

@@ -10,59 +10,59 @@ import (
 )
 
 type modelNameInput struct {
-	Name string `json:"name" jsonschema:"the model's name"`
+	Name string `json:"name" jsonschema:"model name"`
 }
 
 type modelKeyInput struct {
-	Name  string `json:"name" jsonschema:"the model's name"`
+	Name  string `json:"name" jsonschema:"model name"`
 	KeyID string `json:"key_id" jsonschema:"the key id from list_model_keys"`
 }
 
 type modelLogsInput struct {
-	Name  string `json:"name" jsonschema:"the model's name"`
-	Since string `json:"since,omitempty" jsonschema:"how far back to search as a Go duration, e.g. 30m or 2h; defaults to 1h"`
+	Name  string `json:"name" jsonschema:"model name"`
+	Since string `json:"since,omitempty" jsonschema:"search window, e.g. 2h; default 1h"`
 	Query string `json:"query,omitempty" jsonschema:"optional full-text search phrase"`
-	Tail  int    `json:"tail,omitempty" jsonschema:"return only the last N entries; defaults to and is capped at 200"`
+	Tail  int    `json:"tail,omitempty" jsonschema:"last N entries, max 200 (default)"`
 }
 
 type deployModelInput struct {
 	Name          string   `json:"name" jsonschema:"model name: lowercase letters, digits and hyphens"`
 	Engine        string   `json:"engine" jsonschema:"inference engine: ollama, vllm or llamacpp"`
-	Model         string   `json:"model" jsonschema:"an Ollama tag (llama3.1:8b) or HuggingFace repo (meta-llama/Llama-3.1-8B-Instruct)"`
-	NodeID        string   `json:"node_id,omitempty" jsonschema:"GPU node to run on; empty means the control plane's own host"`
-	GPUCount      int      `json:"gpu_count,omitempty" jsonschema:"number of GPUs; 0 or -1 means all GPUs on the node"`
-	GPUDeviceIDs  []string `json:"gpu_device_ids,omitempty" jsonschema:"specific GPU indexes or UUIDs; overrides gpu_count"`
-	ContextLength int      `json:"context_length,omitempty" jsonschema:"maximum context length in tokens; 0 keeps the engine default"`
+	Model         string   `json:"model" jsonschema:"Ollama tag or HuggingFace repo"`
+	NodeID        string   `json:"node_id,omitempty" jsonschema:"GPU node; empty is control plane"`
+	GPUCount      int      `json:"gpu_count,omitempty" jsonschema:"GPU count; 0 or -1 is all"`
+	GPUDeviceIDs  []string `json:"gpu_device_ids,omitempty" jsonschema:"GPU indexes or UUIDs"`
+	ContextLength int      `json:"context_length,omitempty" jsonschema:"context tokens; 0 is engine default"`
 	Quantization  string   `json:"quantization,omitempty" jsonschema:"quantization method for vllm, e.g. awq"`
-	Domain        string   `json:"domain,omitempty" jsonschema:"hostname for the OpenAI-compatible endpoint"`
-	HFToken       string   `json:"hf_token,omitempty" jsonschema:"HuggingFace access token for gated models, stored encrypted and never returned"`
-	Residency     string   `json:"residency,omitempty" jsonschema:"always (default) or on_demand: stop when idle, start on first request"`
-	IdleTTLSecs   int      `json:"idle_ttl_seconds,omitempty" jsonschema:"with on_demand: idle seconds before stopping; 0 is the platform default"`
-	SwapGroup     string   `json:"swap_group,omitempty" jsonschema:"models sharing this name on a node/GPU are never resident together"`
+	Domain        string   `json:"domain,omitempty" jsonschema:"host for the OpenAI-compatible endpoint"`
+	HFToken       string   `json:"hf_token,omitempty" jsonschema:"HuggingFace token, stored encrypted"`
+	Residency     string   `json:"residency,omitempty" jsonschema:"always (default) or on_demand"`
+	IdleTTLSecs   int      `json:"idle_ttl_seconds,omitempty" jsonschema:"on_demand idle seconds; 0 is default"`
+	SwapGroup     string   `json:"swap_group,omitempty" jsonschema:"models in one group never co-reside"`
 }
 
 type modelUsageInput struct {
-	Name  string `json:"name" jsonschema:"the model's name"`
-	Since string `json:"since,omitempty" jsonschema:"how far back to report as a Go duration, e.g. 24h or 168h; defaults to 24h"`
+	Name  string `json:"name" jsonschema:"model name"`
+	Since string `json:"since,omitempty" jsonschema:"report window, e.g. 24h (default)"`
 }
 
 type preflightModelInput struct {
-	Repo    string `json:"repo" jsonschema:"HuggingFace repo id, owner/name, optionally with :quant"`
-	Engine  string `json:"engine,omitempty" jsonschema:"engine the model will run on: ollama, vllm or llamacpp"`
+	Repo    string `json:"repo" jsonschema:"HuggingFace owner/name[:quant]"`
+	Engine  string `json:"engine,omitempty" jsonschema:"ollama, vllm or llamacpp"`
 	Quant   string `json:"quant,omitempty" jsonschema:"GGUF quantization to check, for example Q4_K_M"`
 	File    string `json:"file,omitempty" jsonschema:"a single repository file to check"`
-	NodeID  string `json:"node_id,omitempty" jsonschema:"node to check fit and disk against; empty means the control plane's own host"`
-	HFToken string `json:"hf_token,omitempty" jsonschema:"HuggingFace token for gated or private repos; used once, never stored"`
+	NodeID  string `json:"node_id,omitempty" jsonschema:"node to check; empty is control plane"`
+	HFToken string `json:"hf_token,omitempty" jsonschema:"HuggingFace token, never stored"`
 }
 
 type modelActionResult struct {
-	OK bool `json:"ok" jsonschema:"true when the request was accepted"`
+	OK bool `json:"ok"`
 }
 
 func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_models",
-		Description: "AI models on GPU nodes: engine, model, node, reconcile status (Downloading, Loading, ModelLoaded, EngineCrashing) and progress.",
+		Description: "AI models on GPU nodes with engine, node, status and progress.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.ModelResource, error) {
 		out, err := client.ListModels(ctx)
 		if err != nil {
@@ -73,7 +73,7 @@ func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_model",
-		Description: "Get one AI model: status, reason, progress, OpenAI-compatible base URL and API key prefix (never the key).",
+		Description: "One AI model: status, progress, base URL, key prefix.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in modelNameInput) (*mcp.CallToolResult, apiclient.ModelResource, error) {
 		m, err := client.GetModel(ctx, in.Name)
 		if err != nil {
@@ -84,7 +84,7 @@ func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_gpu_nodes",
-		Description: "Nodes reporting NVIDIA GPUs: driver, per-GPU VRAM and utilization, runtime state and fix, running models, free GPUs.",
+		Description: "NVIDIA GPU nodes: driver, per-GPU VRAM and use, runtime fix, running models.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.GPUNodeResource, error) {
 		out, err := client.ListGPUNodes(ctx)
 		if err != nil {
@@ -95,7 +95,7 @@ func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_model_logs",
-		Description: "Search a model engine's stored logs in a time window (download and load progress included). Not a live tail: 200 entries max.",
+		Description: "Search a model's stored logs by time window (not live, 200 max).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in modelLogsInput) (*mcp.CallToolResult, []apiclient.LogEntryResource, error) {
 		window := defaultLogsWindow
 		if in.Since != "" {
@@ -115,7 +115,7 @@ func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "deploy_model",
-		Description: "Deploy a model container on a GPU node. Async: watch get_model until ModelLoaded. Returns base URL and a one-time API key.",
+		Description: "Deploy a model on a GPU node. Async: poll get_model. Returns URL and one-time key.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployModelInput) (*mcp.CallToolResult, apiclient.CreateModelResponse, error) {
 		out, err := client.CreateModel(ctx, apiclient.CreateModelRequest{
 			Name: in.Name, Engine: in.Engine, Model: in.Model, NodeID: in.NodeID, GPUCount: in.GPUCount,
@@ -131,7 +131,7 @@ func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "delete_model",
-		Description: "Delete an AI model. The container is removed asynchronously; the weights volume is kept, so a redeploy needs no download.",
+		Description: "Delete an AI model, async. Weights are kept.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in modelNameInput) (*mcp.CallToolResult, modelActionResult, error) {
 		if err := client.DeleteModel(ctx, in.Name); err != nil {
 			return nil, modelActionResult{}, fmt.Errorf("delete model %q: %w", in.Name, err)
@@ -141,7 +141,7 @@ func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "restart_model",
-		Description: "Recreate a model's engine container, for example after fixing the node's GPU runtime.",
+		Description: "Recreate a model's engine container, e.g. after a GPU runtime fix.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in modelNameInput) (*mcp.CallToolResult, modelActionResult, error) {
 		if err := client.RestartModel(ctx, in.Name); err != nil {
 			return nil, modelActionResult{}, fmt.Errorf("restart model %q: %w", in.Name, err)
@@ -151,7 +151,7 @@ func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "rotate_model_api_key",
-		Description: "Issue a new API key for a model, invalidating the old one immediately. The new key is returned once and cannot be retrieved again.",
+		Description: "Issue a new model API key, invalidating the old one at once. Returned only once.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in modelNameInput) (*mcp.CallToolResult, apiclient.ModelAPIKeyResource, error) {
 		out, err := client.RotateModelAPIKey(ctx, in.Name)
 		if err != nil {
@@ -162,7 +162,7 @@ func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_model_keys",
-		Description: "List a model's named API keys: prefix, status (active, rotating, expired, revoked), limits, expiry, last use. No key material.",
+		Description: "A model's API keys: prefix, status, limits, expiry, last use.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in modelNameInput) (*mcp.CallToolResult, []apiclient.ModelKeyResource, error) {
 		out, err := client.ListModelKeys(ctx, in.Name)
 		if err != nil {
@@ -173,7 +173,7 @@ func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "revoke_model_key",
-		Description: "Revoke one named API key of a model at once; its clients get 401 and it cannot be undone. Destructive.",
+		Description: "Revoke a model API key at once. Destructive.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in modelKeyInput) (*mcp.CallToolResult, modelActionResult, error) {
 		if err := client.RevokeModelKey(ctx, in.Name, in.KeyID); err != nil {
 			return nil, modelActionResult{}, fmt.Errorf("revoke key %q of model %q: %w", in.KeyID, in.Name, err)
@@ -183,7 +183,7 @@ func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_model_usage",
-		Description: "A model's gateway usage: requests, rate limits, tokens, latency, hourly and per-key.",
+		Description: "Model gateway requests, rate limits, tokens and latency, hourly and per key.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in modelUsageInput) (*mcp.CallToolResult, apiclient.ModelUsageReport, error) {
 		var since time.Duration
 		if in.Since != "" {
@@ -202,7 +202,7 @@ func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "preflight_model",
-		Description: "Check a HuggingFace repo before deploying: existence, gating, license, size, GGUF quantizations with fit verdicts.",
+		Description: "Check a HuggingFace repo: gating, license, size, GGUF quantization fit.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in preflightModelInput) (*mcp.CallToolResult, apiclient.ModelPreflightResult, error) {
 		out, err := client.PreflightModel(ctx, apiclient.ModelPreflightRequest{
 			Repo: in.Repo, Engine: in.Engine, Quant: in.Quant, File: in.File, NodeID: in.NodeID, HFToken: in.HFToken,
@@ -215,7 +215,7 @@ func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_model_cache",
-		Description: "Cached model weights per node: volume, owning model, size, last use, in use or prunable.",
+		Description: "Cached model weights per node: volume, model, size, last use, prunable.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, apiclient.ModelCacheReport, error) {
 		out, err := client.ListModelCache(ctx)
 		if err != nil {

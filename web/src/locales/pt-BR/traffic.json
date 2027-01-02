@@ -103,7 +103,8 @@
     "checkedJustNow": "Verificado agora mesmo",
     "recheck": "Verificar novamente",
     "checking": "Verificando...",
-    "empty": "Nenhum resolvedor respondeu ainda."
+    "empty": "Nenhum resolvedor respondeu ainda.",
+    "emptyHint": "Selecione \"Verificar novamente\" para consultar os resolvedores agora."
   },
   "cert": {
     "label": "Certificado",

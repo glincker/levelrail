@@ -50,7 +50,7 @@ func awsCommands() map[string]apiCmd {
 				}
 				req := apiclient.AWSConnectRequest{Region: region, RoleARN: roleARN, AllowNarrower: allowNarrower}
 				if keysFile != "" {
-					raw, err := readSecretFileOrStdin(keysFile)
+					raw, err := readSecretBlockOrStdin(keysFile)
 					if err != nil {
 						return nil, nil, err
 					}

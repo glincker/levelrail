@@ -50,7 +50,7 @@ func decodeAppUpdate(w http.ResponseWriter, r *http.Request, req *appResource) (
 // appUpdateFields lists the keys mergeOmittedAppFields can fill from storage.
 var appUpdateFields = []string{
 	"image", "port", "host_port", "published_ports", "bind_address", "domains", "env",
-	"resources", "health", "hooks", "strategy", "replicas", "icon", "next_cache", "next_image_cache", "labels", "command", "entrypoint", "tolerations", "affinity", "dns_names",
+	"resources", "health", "hooks", "strategy", "replicas", "icon", "next_cache", "next_image_cache", "labels", "command", "entrypoint", "user", "working_dir", "tolerations", "affinity", "dns_names",
 	"registry_credential",
 }
 
@@ -80,6 +80,8 @@ func mergeOmittedAppFields(req *appResource, existing store.DesiredService, sent
 	keep("labels", func() { req.Labels = existing.Labels })
 	keep("command", func() { req.Command = existing.Command })
 	keep("entrypoint", func() { req.Entrypoint = existing.Entrypoint })
+	keep("user", func() { req.User = existing.User })
+	keep("working_dir", func() { req.WorkingDir = existing.WorkingDir })
 	keep("tolerations", func() { req.Tolerations, _ = placement.DecodeRules(existing.Tolerations, nil) })
 	keep("dns_names", func() { req.DNSNames = existing.InternalDNSNames })
 	keep("affinity", func() { _, req.Affinity = placement.DecodeRules(nil, existing.Affinity) })
@@ -393,7 +395,7 @@ func (rt *Router) buildsStoredSource(ctx context.Context, name string, req trigg
 
 // updateChoosesRun reports whether a merged PUT changes code that runs inside the container.
 func updateChoosesRun(req appResource, existing store.DesiredService) bool {
-	if req.Image != existing.Image || !slices.Equal(req.Command, existing.Command) ||
+	if req.Image != existing.Image || req.User != existing.User || req.WorkingDir != existing.WorkingDir || !slices.Equal(req.Command, existing.Command) ||
 		(req.Entrypoint != nil && !slices.Equal(req.Entrypoint, existing.Entrypoint)) {
 		return true
 	}
@@ -476,7 +478,6 @@ func preserveUnsentAppFields(desired *store.DesiredService, existing store.Desir
 	if req.Entrypoint == nil {
 		desired.Entrypoint = existing.Entrypoint
 	}
-	desired.User, desired.WorkingDir = existing.User, existing.WorkingDir
 	desired.Runtime = existing.Runtime
 	desired.PullPolicy = existing.PullPolicy
 	desired.RegistryCredentialID = existing.RegistryCredentialID

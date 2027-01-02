@@ -4,6 +4,7 @@ import { useCloudflareHub } from '@/queries/cloudflareHub'
 import { useDoStatus } from '@/queries/digitaloceanHub'
 import { useHetznerStatus } from '@/queries/hetznerHub'
 import type { HubHealth } from '@/queries/hubs'
+import { useInstaboxAccounts } from '@/queries/instabox'
 
 export type HubStatus =
   'connected' | 'degraded' | 'not-connected' | 'loading' | 'error'
@@ -28,6 +29,7 @@ export interface HubDefinition {
     | 'hubs.summary.hetzner'
     | 'hubs.summary.aws'
     | 'hubs.summary.digitalocean'
+    | 'hubs.summary.instabox'
   /** Listed but not openable yet; leave unset until a provider is announced. */
   comingSoon?: boolean
   /** Probe used only when the hubs endpoint is missing or has no row for this hub. */
@@ -63,6 +65,13 @@ function useDoProbe(): HubStatus {
 }
 
 // Adding a provider is one entry here plus its route under /hubs.
+function useInstaboxProbe(): HubStatus {
+  const q = useInstaboxAccounts()
+  if (q.isPending) return 'loading'
+  if (q.isError) return 'error'
+  return q.data.length > 0 ? 'connected' : 'not-connected'
+}
+
 export const HUBS: readonly HubDefinition[] = [
   {
     id: 'cloudflare',
@@ -95,6 +104,14 @@ export const HUBS: readonly HubDefinition[] = [
     to: '/hubs/aws',
     summaryKey: 'hubs.summary.aws',
     useStatus: useAwsProbe,
+  },
+  {
+    id: 'instabox',
+    name: 'InstaBox',
+    brand: 'instabox',
+    to: '/hubs/instabox',
+    summaryKey: 'hubs.summary.instabox',
+    useStatus: useInstaboxProbe,
   },
 ]
 

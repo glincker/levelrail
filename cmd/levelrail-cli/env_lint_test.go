@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -46,5 +47,25 @@ func TestEnvLintCleanAndUnreadable(t *testing.T) {
 	}
 	if _, code := lintRun(filepath.Join(t.TempDir(), "missing")); code != exitValidation {
 		t.Fatalf("code = %d", code)
+	}
+}
+
+func TestEnvLintJSONFlag(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "sample.vars")
+	if err := os.WriteFile(file, []byte("OK=1\nOK=2\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{"--json", file}, {file, "--json"}, {"--format", "github", file, "--json"}} {
+		out, code := lintRun(args...)
+		var got []envLintResult
+		if err := json.Unmarshal([]byte(out), &got); err != nil {
+			t.Fatalf("%v: not JSON: %v: %q", args, err, out)
+		}
+		if code != exitCheckFailed || len(got) != 1 || got[0].File != file || len(got[0].Findings) != 1 || got[0].Findings[0].Code != "duplicate_key" {
+			t.Fatalf("%v: code=%d got=%+v", args, code, got)
+		}
+	}
+	if out, code := lintRun(file, "--nope"); code != exitUsage || !strings.Contains(out, "-nope") {
+		t.Fatalf("code=%d out=%q", code, out)
 	}
 }

@@ -57,6 +57,37 @@ function baseRequest(
   }
 }
 
+export function ProbeSteps({
+  steps,
+}: Readonly<{ steps: StorageProbeResult['steps'] }>) {
+  const { t } = useTranslation('settings')
+  return (
+    <ul className="space-y-1 text-sm">
+      {steps.map((s) => (
+        <li key={s.name} className="flex items-center gap-2">
+          {s.ok ? (
+            <CircleCheckGlassIcon
+              className="size-5 text-tone-success"
+              aria-hidden="true"
+            />
+          ) : (
+            <CircleXGlassIcon
+              className="size-5 text-destructive"
+              aria-hidden="true"
+            />
+          )}
+          {t('storageDestinations.test.step', {
+            name: s.name,
+            status: s.ok
+              ? t('storageDestinations.test.ok')
+              : t('storageDestinations.test.failed'),
+          })}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function StorageTestResultDialog({
   dest,
   initial,
@@ -140,29 +171,7 @@ export function StorageTestResultDialog({
       focusBody
     >
       <div className="grid gap-4">
-        <ul className="space-y-1 text-sm">
-          {result.steps.map((s) => (
-            <li key={s.name} className="flex items-center gap-2">
-              {s.ok ? (
-                <CircleCheckGlassIcon
-                  className="size-5 text-emerald-600"
-                  aria-hidden="true"
-                />
-              ) : (
-                <CircleXGlassIcon
-                  className="size-5 text-destructive"
-                  aria-hidden="true"
-                />
-              )}
-              {t('storageDestinations.test.step', {
-                name: s.name,
-                status: s.ok
-                  ? t('storageDestinations.test.ok')
-                  : t('storageDestinations.test.failed'),
-              })}
-            </li>
-          ))}
-        </ul>
+        <ProbeSteps steps={result.steps} />
         {fix ? (
           <Alert>
             <WrenchGlassIcon className="size-5" aria-hidden="true" />

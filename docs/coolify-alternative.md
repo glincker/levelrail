@@ -1,5 +1,5 @@
 ---
-title: "Coolify alternative: a self-hosted deploy platform"
+title: "Open source Coolify alternative, self-hosted"
 description: "Levelrail is an open source Coolify alternative: Docker Engine API instead of SSH, built-in metrics and logs, one-click rollback, read-only importer."
 "og:image": "https://docs.levelrail.com/public/og/coolify-alternative.png"
 "twitter:image": "https://docs.levelrail.com/public/og/coolify-alternative.png"

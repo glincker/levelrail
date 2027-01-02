@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/diskfree"
 )
 
 const (
@@ -282,7 +284,8 @@ func HostProbes() Probes {
 			return st.Mode().Perm(), nil
 		},
 		DiskFreeGB: func(path string) (float64, error) {
-			return diskFreeGB(path)
+			info, err := diskfree.Stat(path)
+			return float64(info.Free) / (1 << 30), err
 		},
 		MemoryMB: memoryMB,
 		LookupHost: func(ctx context.Context, host string) ([]string, error) {

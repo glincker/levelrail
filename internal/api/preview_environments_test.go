@@ -36,6 +36,20 @@ type sequencedBuilder struct {
 	calls     []deploy.Request
 	multiErr  error
 	multiOuts []deploy.ServiceOutcome
+	// onSaved sees each service once its row is saved and the request's hook ran.
+	onSaved func(name string)
+}
+
+func (s *sequencedBuilder) afterSave(ctx context.Context, hook func(context.Context, string) error, name string) error {
+	if hook != nil {
+		if err := hook(ctx, name); err != nil {
+			return err
+		}
+	}
+	if s.onSaved != nil {
+		s.onSaved(name)
+	}
+	return nil
 }
 
 func (s *sequencedBuilder) Deploy(ctx context.Context, req deploy.Request, _ func(build.ProgressEvent)) (string, error) {
@@ -48,6 +62,9 @@ func (s *sequencedBuilder) Deploy(ctx context.Context, req deploy.Request, _ fun
 		if err := s.db.SaveDesiredService(ctx, store.DesiredService{
 			Name: req.ServiceName, Image: s.tag, Port: req.Service.Port, Domains: req.Service.Domains, Labels: req.Service.Labels,
 		}); err != nil {
+			return "", err
+		}
+		if err := s.afterSave(ctx, req.AfterSave, req.ServiceName); err != nil {
 			return "", err
 		}
 	}
@@ -88,6 +105,10 @@ func (s *sequencedBuilder) DeploySpec(ctx context.Context, req deploy.MultiReque
 		if s.db != nil {
 			svcSpec := req.Services[k]
 			if err := s.db.SaveDesiredService(ctx, store.DesiredService{Name: svcName, Image: s.tag, Port: svcSpec.Port, Domains: svcSpec.Domains, Labels: svcSpec.Labels}); err != nil {
+				out = append(out, deploy.ServiceOutcome{ServiceKey: k, ServiceName: svcName, Err: err})
+				continue
+			}
+			if err := s.afterSave(ctx, req.AfterSave, svcName); err != nil {
 				out = append(out, deploy.ServiceOutcome{ServiceKey: k, ServiceName: svcName, Err: err})
 				continue
 			}

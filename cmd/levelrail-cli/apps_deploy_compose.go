@@ -52,7 +52,7 @@ func runAppsDeployCompose(prog string, args []string, stdout, stderr io.Writer, 
 	if err := wf.snapshot(client, name); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	result, err := client.DeployComposeWithVariables(context.Background(), name, data, variables)
+	result, err := client.DeployComposeWithVariables(context.Background(), name, data, variables, nil)
 	if err != nil {
 		printComposeFileWarnings(stderr, file, data)
 		printMissingVariables(stderr, prog+" apps deploy-compose "+name+" --file "+file, err)

@@ -89,6 +89,11 @@ func (rt *Router) handleBatchDeployAttempts(w http.ResponseWriter, r *http.Reque
 // perAppReadDecision applies both checks of GET /apps/{name}/deploy-attempts, the resource
 // gate and the handler's visibility rule, to one name at a time.
 func (rt *Router) perAppReadDecision(r *http.Request) (func(name string) (bool, error), error) {
+	return rt.perAppDecision(r, AbilityRead)
+}
+
+// perAppDecision is perAppReadDecision for a route gated on another read ability.
+func (rt *Router) perAppDecision(r *http.Request, ability string) (func(name string) (bool, error), error) {
 	principalType, principalID, abilities, err := rt.callerPrincipal(r)
 	if err != nil {
 		return nil, fmt.Errorf("resolve caller: %w", err)
@@ -102,7 +107,7 @@ func (rt *Router) perAppReadDecision(r *http.Request) (func(name string) (bool, 
 		return nil, fmt.Errorf("resolve caller visibility: %w", err)
 	}
 	return func(name string) (bool, error) {
-		allowed, hidden, err := rt.authorizeResourceInEnvironment(r.Context(), principalType, principalID, abilities, policies, AbilityRead, resourcePrefixApp+name)
+		allowed, hidden, err := rt.authorizeResourceInEnvironment(r.Context(), principalType, principalID, abilities, policies, ability, resourcePrefixApp+name)
 		if err != nil || !allowed || hidden {
 			return false, err
 		}

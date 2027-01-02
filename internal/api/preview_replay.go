@@ -8,10 +8,9 @@ import (
 	"slices"
 
 	"github.com/glincker/levelrail/internal/ingress"
-	"github.com/glincker/levelrail/internal/prpreview"
+	"github.com/glincker/levelrail/internal/rehearsal"
 	"github.com/glincker/levelrail/internal/reqinspect"
 	"github.com/glincker/levelrail/internal/runtimesettings"
-	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -46,11 +45,18 @@ type previewReplayItem struct {
 	ShapeAdded   []string `json:"shape_added,omitempty"`
 	ShapeRemoved []string `json:"shape_removed,omitempty"`
 	Differs      bool     `json:"differs"`
+	Reasons      []string `json:"reasons,omitempty"`
+	// Compared is false when the live app gave no answer or both sides refused.
+	Compared bool `json:"compared"`
+	Refused  bool `json:"refused,omitempty"`
+	Slower   bool `json:"slower,omitempty"`
 }
 
 type previewReplayResponse struct {
 	Items   []previewReplayItem `json:"items"`
 	Differs int                 `json:"differs"`
+	Verdict rehearsal.Verdict   `json:"verdict"`
+	Counts  rehearsal.Counts    `json:"counts"`
 }
 
 // handlePreviewReplay resends recently captured GET and HEAD requests of the
@@ -84,45 +90,39 @@ func (rt *Router) handlePreviewReplay(w http.ResponseWriter, r *http.Request) {
 	if rt.runtimeSettings != nil {
 		limit = rt.runtimeSettings.Int(ctx, KeyPreviewReplayMax)
 	}
-	records := replayCandidates(reqinspect.Default().Records(ctx, app), limit)
+	records := reqinspect.Default().Records(ctx, app)
 	if len(records) == 0 {
 		writeError(w, http.StatusConflict, "no captured GET requests: start a request capture on the app first")
 		return
 	}
-	gate := rt.previewReplayAuth(ctx, app)
-	ipHeaders := ingress.ClientIPHeadersFromEnv(os.Getenv)
-	out := previewReplayResponse{Items: make([]previewReplayItem, 0, len(records))}
-	for _, rec := range records {
-		if ctx.Err() != nil {
-			return
-		}
-		live, liveErr := reqinspect.Default().ReplaySafe(ctx, rec, reqinspect.SafeTarget{Owner: app}, ownerOf, ipHeaders...)
-		pre, preErr := reqinspect.Default().ReplaySafe(ctx, rec, reqinspect.SafeTarget{Owner: owner, Host: p.Domain, Auth: gate}, ownerOf, ipHeaders...)
-		item := previewReplayItem{Method: rec.Method, Path: secretmask.Mask(rec.Path), Live: replaySide(live, liveErr), Preview: replaySide(pre, preErr)}
-		if liveErr == nil && preErr == nil && !live.Truncated && !pre.Truncated {
-			item.ShapeAdded, item.ShapeRemoved = prpreview.ShapeDiff(prpreview.Shape(live.Body), prpreview.Shape(pre.Body))
-		}
-		item.Differs = liveErr != nil || preErr != nil || live.Status != pre.Status || len(item.ShapeAdded)+len(item.ShapeRemoved) > 0
-		if item.Differs {
-			out.Differs++
-		}
-		out.Items = append(out.Items, item)
+	report := rehearsal.Do(ctx, reqinspect.Default(), rehearsal.Run{
+		Records:         records,
+		Old:             reqinspect.SafeTarget{Owner: app},
+		New:             reqinspect.SafeTarget{Owner: owner, Host: p.Domain, Auth: rt.previewReplayAuth(ctx, app)},
+		OwnerOf:         ownerOf,
+		ClientIPHeaders: ingress.ClientIPHeadersFromEnv(os.Getenv),
+	}, rehearsal.OptionsFrom(ctx, rt.runtimeSettings, limit))
+	if ctx.Err() != nil {
+		return
 	}
-	writeJSON(w, http.StatusOK, out)
+	writeJSON(w, http.StatusOK, previewReplayFrom(report))
 }
 
-// replayCandidates keeps the newest distinct reads that reached the app.
-func replayCandidates(records []*reqinspect.Record, limit int) []*reqinspect.Record {
-	seen := map[string]bool{}
-	var out []*reqinspect.Record
-	for _, rec := range records {
-		key := rec.Method + " " + rec.Path + "?" + rec.RawQuery
-		if len(out) >= limit || seen[key] || rec.Replayed || rec.Rejected || rec.Upgrade ||
-			(rec.Method != http.MethodGet && rec.Method != http.MethodHead) {
-			continue
-		}
-		seen[key] = true
-		out = append(out, rec)
+func previewReplayFrom(report rehearsal.Report) previewReplayResponse {
+	out := previewReplayResponse{
+		Items:   make([]previewReplayItem, 0, len(report.Items)),
+		Differs: report.Counts.Differs,
+		Verdict: report.Verdict,
+		Counts:  report.Counts,
+	}
+	for _, i := range report.Items {
+		out.Items = append(out.Items, previewReplayItem{
+			Method: i.Method, Path: i.Path,
+			Live: previewReplaySide(i.Old), Preview: previewReplaySide(i.New),
+			ShapeAdded: i.ShapeAdded, ShapeRemoved: i.ShapeRemoved,
+			Differs: len(i.Reasons) > 0, Reasons: i.Reasons,
+			Compared: i.Compared, Refused: i.Refused, Slower: i.Slower,
+		})
 	}
 	return out
 }
@@ -139,11 +139,4 @@ func (rt *Router) previewReplayAuth(ctx context.Context, appName string) func(ht
 	}
 	value := "Basic " + base64.StdEncoding.EncodeToString([]byte(s.GateUsername+":"+password))
 	return func(h http.Header) { h.Set("Authorization", value) }
-}
-
-func replaySide(res reqinspect.ReplayResult, err error) previewReplaySide {
-	if err != nil {
-		return previewReplaySide{Error: err.Error()}
-	}
-	return previewReplaySide{Status: res.Status, DurationMs: res.DurationMs}
 }

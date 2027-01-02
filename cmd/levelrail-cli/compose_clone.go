@@ -15,7 +15,9 @@ func runComposeClone(prog string, args []string, stdout, stderr io.Writer, looku
 	var req apiclient.ComposeCloneRequest
 	var envFile string
 	var dryRun bool
-	cmd, code, ok := parseComposeCmd(prog, "compose clone", "compose clone <app> <new-name> [--domain-suffix S] [--copy-secrets] [--copy-data] [--relink-databases] [--env-file F] [--dry-run]", args, 2, stderr, lookupEnv, func(fs *flag.FlagSet) {
+	var policy composePolicyFlags
+	cmd, code, ok := parseComposeCmd(prog, "compose clone", "compose clone <app> <new-name> [--domain-suffix S] [--copy-secrets] [--copy-data] [--relink-databases] [--env-file F] [--dry-run] "+composePolicyUsage, args, 2, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		policy.register(fs)
 		fs.StringVar(&req.DomainSuffix, "domain-suffix", "", "give each domain of the copy this suffix on its first label; without it the copy has none")
 		fs.BoolVar(&req.CopySecrets, "copy-secrets", false, "carry variables, secret values and generated passwords")
 		fs.BoolVar(&req.CopyData, "copy-data", false, "copy volume data")
@@ -25,6 +27,9 @@ func runComposeClone(prog string, args []string, stdout, stderr io.Writer, looku
 	})
 	if !ok {
 		return code
+	}
+	if err := policy.validate(); err != nil {
+		return reportError(stdout, stderr, cmd.json, err)
 	}
 	app := cmd.args[0]
 	req.NewName = cmd.args[1]
@@ -62,7 +67,7 @@ func runComposeClone(prog string, args []string, stdout, stderr io.Writer, looku
 			}
 		})
 	}
-	res, err := cmd.client.CloneComposeStack(ctx, app, req)
+	res, err := cmd.client.CloneComposeStack(policy.context(ctx), app, req)
 	if err != nil {
 		return reportError(stdout, stderr, cmd.json, fmt.Errorf("clone stack: %w", err))
 	}

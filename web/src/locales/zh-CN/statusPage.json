@@ -90,6 +90,7 @@
     "unknown": "无法确认谁会收到邮件。"
   },
   "incidents": {
+    "spansPages": "这些组件位于不同的状态页面。标题和消息会显示在其中每个页面上。",
     "past": "历史公告 ({{total}})",
     "window": "时间窗口: {{start}} 至 {{end}}",
     "affectedList": "受影响组件: {{names}}",
@@ -189,9 +190,15 @@
     "confirmed": "已确认",
     "confirmTitle": "移除 {{email}}？",
     "confirmBody": "该地址将不再收到事件邮件。",
-    "confirmAction": "移除"
+    "confirmAction": "移除",
+    "exportShown": "导出当前显示",
+    "email": "邮箱",
+    "status": "状态"
   },
   "webhooks": {
+    "page": "状态页",
+    "mainPage": "主页面",
+    "onPage": "页面：{{title}}",
     "active": "活跃",
     "add": "添加 Webhook",
     "allEvents": "所有事件",
@@ -419,5 +426,36 @@
     "deleteWarn": "已发布的公告保持不变。",
     "status": "初始状态：{{status}}",
     "empty": "填写表单并命名后保存，以便日后复用。"
+  },
+  "password": {
+    "label": "页面密码",
+    "on": "访问者必须输入密码。输入新密码即可更改。",
+    "off": "任何拥有链接的人都可以查看该页面。8 到 72 个字符。",
+    "set": "设置密码",
+    "remove": "移除密码",
+    "saved": "密码已保存。",
+    "removed": "密码已移除。",
+    "tooLong": "密码超过 72 字节。带重音和非拉丁字母占多个字节。",
+    "plainHttp": "此页面使用未加密的 HTTP，密码在传输途中可能被读取。"
+  },
+  "subPages": {
+    "releaseTitle": "将 {{name}} 移到主页面?",
+    "releaseBody": "它将从 {{title}} 移出，其过往事件会显示在主状态页面上。",
+    "releaseConfirm": "移到主页面",
+    "heading": "额外的状态页面",
+    "intro": "每个附加页面都有自己的地址，只显示你移到该页面的组件。它没有邮件订阅，也没有自定义域名。",
+    "slug": "地址名称",
+    "slugHint": "小写字母、数字和连字符。",
+    "title": "标题",
+    "add": "添加页面",
+    "empty": "还没有额外页面。",
+    "published": "已发布",
+    "components": "{{title}} 上的组件",
+    "elsewhere": "在其他页面上",
+    "noComponents": "请先添加组件。",
+    "delete": "删除 {{title}}",
+    "deleteTitle": "删除状态页面",
+    "deleteBody": "删除 {{title}}？其公开地址将无法访问。",
+    "deleteBlocked": "请先取消勾选其组件，以免组件历史转到主页面。"
   }
 }

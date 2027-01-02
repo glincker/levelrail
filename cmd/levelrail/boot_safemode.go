@@ -83,11 +83,14 @@ func runSafeMode(ctx context.Context, stop context.CancelFunc, logger *slog.Logg
 	if restartSupervised(os.LookupEnv, fileExists) {
 		cfg.Restart = func() { restart.Store(true); stop() }
 	}
+	logger.Error("entering safe mode", slog.String("reason", entry.Reason), slog.String("detail", entry.Detail), slog.Int("failed_boots", entry.Failures))
+	routes, stopRoutes := startSafeModeRoutes(ctx, logger)
+	defer stopRoutes()
+	cfg.Routes = &routes
 	srv, err := safemode.New(cfg)
 	if err != nil {
 		return err
 	}
-	logger.Error("entering safe mode", slog.String("reason", entry.Reason), slog.String("detail", entry.Detail), slog.Int("failed_boots", entry.Failures))
 	serveErr := srv.Serve(ctx, httpAddr())
 	if restart.Load() {
 		return errRestartRequested

@@ -10,5 +10,8 @@
   "sleepLabel": "Dormir {{name}}",
   "asleep": "Dormida",
   "confirmTitle": "¿Dormir {{name}}?",
-  "confirmBody": "La base de datos se detiene hasta que la despiertes. No se miden las conexiones externas a este servidor, así que confirma que nada más la usa."
+  "confirmBody": "La base de datos se detiene hasta que la despiertes. No se miden las conexiones externas a este servidor, así que confirma que nada más la usa.",
+  "blockersTitle": "La suspensión está bloqueada:",
+  "checking": "Comprobando si puede suspenderse.",
+  "checkFailed": "No se pudo comprobar si puede suspenderse: {{message}}"
 }

@@ -7,11 +7,7 @@ import {
 } from '@thesvg/ui-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import {
-  DELIVERY_MAX,
-  DELIVERY_PAGE,
-  useWebhookDeliveries,
-} from '../queries/webhookDeliveries'
+import { useWebhookDeliveries } from '../queries/webhookDeliveries'
 import { useGitSource } from '../queries/gitSources'
 import { providerWebhooksUrl } from '../lib/webhookOutcome'
 import type { WebhookDelivery } from '../types/webhookDelivery'
@@ -26,17 +22,17 @@ function isFailedDelivery(d: WebhookDelivery): boolean {
 
 export function WebhookDeliveriesPanel({ app }: { app: AppDetail }) {
   const { t } = useTranslation('gitSource')
-  const [limit, setLimit] = useState(DELIVERY_PAGE)
-  const deliveries = useWebhookDeliveries(app.name, limit)
+  const deliveries = useWebhookDeliveries(app.name)
+  const all = deliveries.data?.pages.flat()
   const [failedOnly, setFailedOnly] = useState(false)
-  const failed = deliveries.data?.filter(isFailedDelivery) ?? []
+  const failed = all?.filter(isFailedDelivery) ?? []
   const showFailed = failedOnly && failed.length > 0
-  const rows = showFailed ? failed : (deliveries.data ?? [])
+  const rows = showFailed ? failed : (all ?? [])
   const source = useGitSource(app.name)
   const hooksUrl = source.data
     ? providerWebhooksUrl(
         source.data.repo_url,
-        deliveries.data?.find((d) => d.signature_valid)?.provider,
+        all?.find((d) => d.signature_valid)?.provider,
       )
     : null
 
@@ -95,21 +91,18 @@ export function WebhookDeliveriesPanel({ app }: { app: AppDetail }) {
           ) : null}
         </div>
 
-        <DeliveryStrip
-          deliveries={deliveries.data ?? []}
-          isFailed={isFailedDelivery}
-        />
+        <DeliveryStrip deliveries={all ?? []} isFailed={isFailedDelivery} />
 
         {deliveries.isLoading ? (
           <p className="text-sm text-muted-foreground">
             {t('deliveries.loading')}
           </p>
-        ) : deliveries.error ? (
+        ) : deliveries.error && !all ? (
           <LoadError
             error={deliveries.error}
             onRetry={() => void deliveries.refetch()}
           />
-        ) : deliveries.data && deliveries.data.length > 0 ? (
+        ) : all && all.length > 0 ? (
           <ul className="space-y-2">
             {rows.map((delivery) => (
               <WebhookDeliveryRow
@@ -125,17 +118,17 @@ export function WebhookDeliveriesPanel({ app }: { app: AppDetail }) {
             {t('deliveries.empty')}
           </p>
         )}
-        {limit < DELIVERY_MAX && deliveries.data?.length === limit ? (
+        {deliveries.hasNextPage ? (
           <Button
             type="button"
             size="sm"
             variant="outline"
             disabled={deliveries.isFetching}
             onClick={() => {
-              setLimit(DELIVERY_MAX)
+              void deliveries.fetchNextPage()
             }}
           >
-            {t('deliveries.showMore')}
+            {t('deliveries.loadOlder')}
           </Button>
         ) : null}
         {hooksUrl ? (

@@ -30,6 +30,7 @@ type instanceSessionLimits struct {
 	Lifetime     time.Duration
 	Idle         time.Duration // 0 means no idle limit
 	RememberDays int
+	RememberIdle time.Duration // idle limit of a remembered session, 0 means none
 	MaxPerUser   int
 	Notice       time.Duration
 }
@@ -55,12 +56,25 @@ func (rt *Router) sessionLimits(ctx context.Context) (instanceSessionLimits, err
 	if out.Idle >= runtimesettings.SessionLimitCeiling {
 		out.Idle = 0
 	}
+	out.RememberIdle, _ = time.ParseDuration(values[runtimesettings.KeySessionsRememberIdle])
+	if out.RememberIdle >= runtimesettings.SessionLimitCeiling {
+		out.RememberIdle = 0
+	}
 	out.Notice, _ = time.ParseDuration(values[runtimesettings.KeySessionsExpiryNotice])
 	days, _ := strconv.Atoi(values[runtimesettings.KeySessionsRememberDays])
 	out.RememberDays = runtimesettings.ClampLimit(runtimesettings.KeySessionsRememberDays, days)
+	// A default nobody chose must not lengthen sessions somebody shortened.
+	if rt.rememberDaysUnchosen(ctx) && (rt.runtimeSettings.Source(ctx, runtimesettings.KeySessionsMaxLifetime) != runtimesettings.SourceDefault ||
+		rt.runtimeSettings.Source(ctx, runtimesettings.KeySessionsIdleTimeout) != runtimesettings.SourceDefault) {
+		out.RememberDays = 0
+	}
 	perUser, _ := strconv.Atoi(values[runtimesettings.KeySessionsMaxPerUser])
 	out.MaxPerUser = runtimesettings.ClampLimit(runtimesettings.KeySessionsMaxPerUser, perUser)
 	return out, nil
+}
+
+func (rt *Router) rememberDaysUnchosen(ctx context.Context) bool {
+	return rt.runtimeSettings.Source(ctx, runtimesettings.KeySessionsRememberDays) == runtimesettings.SourceDefault
 }
 
 // remembers reports whether a remembered session gets more time than a normal one.
@@ -79,7 +93,7 @@ func (l instanceSessionLimits) lifetime(remembered bool) time.Duration {
 func (l instanceSessionLimits) policy(remembered bool) accesspolicy.Policy {
 	p := accesspolicy.Policy{IdleTimeout: l.Idle, MaxLifetime: l.lifetime(remembered), MaxSessions: l.MaxPerUser}
 	if remembered && l.remembers() {
-		p.IdleTimeout = 0
+		p.IdleTimeout = l.RememberIdle
 	}
 	return p
 }

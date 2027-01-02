@@ -1,0 +1,20 @@
+{
+  "title": "提前唤醒报告",
+  "readOnly": "此页面仅提供报告。只有开启 wake_ahead.enabled 设置后，才会提前唤醒。",
+  "loadError": "无法加载提前唤醒报告。",
+  "notEnough": "历史记录尚不足：已记录 {{recorded}} 天，需要 {{needed}} 天。",
+  "noPattern": "记录的历史中没有重复的访问时间。",
+  "pattern": "访问在以下时间重复出现。",
+  "zone": "时间按 {{zone}} 显示。",
+  "daily": "每天：{{start}} 至 {{end}} 有访问，提前唤醒时间 {{wake}}",
+  "weekly": "每周{{day}}：{{start}} 至 {{end}} 有访问，提前唤醒时间 {{wake}}",
+  "days": "有访问的天数：{{periods}} 天中的 {{hits}} 天",
+  "weeks": "有访问的周数：{{periods}} 周中的 {{hits}} 周",
+  "proofApp": "此应用的提前唤醒",
+  "proofFleet": "所有应用的提前唤醒",
+  "proofNoData": "数据尚不足：还没有已完成的提前唤醒。",
+  "proofCounts": "命中：{{hits}}，落空：{{misses}}。避免的冷启动：{{avoided}}。",
+  "saved": "实测节省的等待时间：{{time}}（已计时的唤醒：{{measured}}）。",
+  "savedNoData": "节省的等待时间：数据不足。",
+  "openSetting": "打开设置"
+}

@@ -321,7 +321,8 @@
     "reclaimable": "Etwa {{size}} ungenutzte Docker-Daten können freigegeben werden.",
     "risk": "Builds und Deployments können fehlschlagen, wenn der Platz ausgeht.",
     "seeUsage": "Speicherbelegung ansehen",
-    "dismiss": "Vorerst ausblenden"
+    "dismiss": "Vorerst ausblenden",
+    "meter": "{{percent}} % der Festplatte belegt"
   },
   "diskBudget": {
     "title": "Platz bis zum Budget freigeben",

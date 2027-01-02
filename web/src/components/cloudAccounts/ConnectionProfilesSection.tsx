@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useTextFilePick } from '../../hooks/useTextFilePick'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { ConfirmAction } from '@/components/ui/confirm-action'
@@ -31,18 +32,10 @@ import type {
   ProfileImportResult,
 } from '../../types/connectionProfiles'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { downloadContent } from '../../lib/download'
 
 const PROVIDERS = ['ssh', 'hostinger', 'oracle', 'aws'] as const
 const SEALED_MARK = '-----BEGIN AGE'
-
-function saveFile(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  a.click()
-  URL.revokeObjectURL(url)
-}
 
 function HeldBy({ p }: Readonly<{ p: ConnectionProfile }>) {
   const { t } = useTranslation('cloudAccounts')
@@ -224,6 +217,8 @@ function ImportDialog({
     imp.mutate({ ...input, overwrite, trustKeyId })
   }
 
+  const picker = useTextFilePick()
+
   return (
     <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
       <div className="grid gap-4">
@@ -244,9 +239,16 @@ function ImportDialog({
           aria-label={t('profiles.importFile')}
           className="text-xs"
           onChange={(e) => {
-            void e.target.files?.[0]?.text().then(setText)
+            void picker.read(e.target.files?.[0]).then((next) => {
+              if (next !== null) setText(next)
+            })
           }}
         />
+        {picker.error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {picker.error}
+          </p>
+        ) : null}
         {sealed ? (
           <Field>
             <FieldLabel>{t('profiles.passphrase')}</FieldLabel>
@@ -329,7 +331,7 @@ function SealedDialog({
               { passphrase, password },
               {
                 onSuccess: (r) => {
-                  saveFile('connection-profiles.sealed', r.sealed)
+                  downloadContent('connection-profiles.sealed', r.sealed)
                   setPassphrase('')
                   setPassword('')
                   onOpenChange(false)
@@ -489,7 +491,7 @@ export function ConnectionProfilesSection() {
               onClick={() => {
                 exportAll.mutate(undefined, {
                   onSuccess: (b) => {
-                    saveFile(
+                    downloadContent(
                       'connection-profiles.json',
                       JSON.stringify(b, null, 2),
                     )

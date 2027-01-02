@@ -5,7 +5,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"os"
 	"strings"
 	"text/tabwriter"
 
@@ -139,21 +138,14 @@ func (c dbAccessCall) validateAndPrint(ctx context.Context, id string, req apicl
 
 // readProviderCredential reads the credential from a file or stdin; an empty path means use the stored one.
 func readProviderCredential(path string, stdin io.Reader) (string, error) {
-	switch path {
-	case "":
+	if path == "" {
 		return "", nil
-	case "-":
-		raw, err := io.ReadAll(io.LimitReader(stdin, 1<<20))
-		if err != nil {
-			return "", fmt.Errorf("read credential from stdin: %w", err)
-		}
-		return strings.TrimSpace(string(raw)), nil
 	}
-	raw, err := os.ReadFile(path) //nolint:gosec // operator-chosen path to their own credential file
+	raw, err := readSecretPath(path, stdin, false)
 	if err != nil {
-		return "", fmt.Errorf("read key file: %w", err)
+		return "", fmt.Errorf("read credential: %w", err)
 	}
-	return strings.TrimSpace(string(raw)), nil
+	return strings.TrimSpace(raw), nil
 }
 
 func printProviderHelp(out io.Writer, h fielddesc.ProviderHelp) {

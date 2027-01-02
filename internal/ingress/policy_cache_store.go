@@ -10,6 +10,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/glincker/levelrail/internal/envread"
 )
 
 // EnvCacheMaxBytes caps the whole in-process response cache.
@@ -56,22 +58,8 @@ const (
 	maxCacheTagLen               = 128
 )
 
-func envInt(key string, def int) int {
-	if n, err := strconv.Atoi(strings.TrimSpace(os.Getenv(key))); err == nil && n > 0 {
-		return n
-	}
-	return def
-}
-
 // TopReasonCount is how many reasons the API lists per app.
-func TopReasonCount() int { return envInt(EnvCacheTopReasons, defaultCacheTopReasons) }
-
-func envDuration(key string, def time.Duration) time.Duration {
-	if d, err := time.ParseDuration(os.Getenv(key)); err == nil && d > 0 {
-		return d
-	}
-	return def
-}
+func TopReasonCount() int { return envread.Int(EnvCacheTopReasons, defaultCacheTopReasons) }
 
 // CacheTagHeaderName is the response header apps use to tag cached objects.
 func CacheTagHeaderName() string { return cacheTagHeader() }
@@ -122,7 +110,7 @@ func (e *cacheEntry) retained(now time.Time) bool {
 	if e.fresh(now) || e.servableStale(now) || e.servableOnError(now) {
 		return true
 	}
-	return e.hasValidator() && now.Before(e.expires.Add(envDuration(EnvCacheRevalidateWindow, defaultCacheRevalidateWindow)))
+	return e.hasValidator() && now.Before(e.expires.Add(envread.Duration(EnvCacheRevalidateWindow, defaultCacheRevalidateWindow)))
 }
 
 // CacheBucket is one minute of cache activity for the dashboard sparkline.
@@ -366,7 +354,7 @@ func (c *ResponseCache) recordReasons(host string, keys ...string) {
 	if d.reasons == nil {
 		d.reasons = map[string]uint64{}
 	}
-	limit := envInt(EnvCacheReasonKeys, defaultCacheReasonKeys)
+	limit := envread.Int(EnvCacheReasonKeys, defaultCacheReasonKeys)
 	for _, k := range keys {
 		if _, seen := d.reasons[k]; !seen && len(d.reasons) >= limit {
 			k = ReasonOther

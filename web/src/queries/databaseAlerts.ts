@@ -16,7 +16,14 @@ export function useDatabaseAlerts(database: string) {
   return {
     rows,
     firing: rows.filter((r) => r.state === 'firing'),
-    isLoading: defaults.isLoading,
-    isError: defaults.isError,
+    isLoading: defaults.isLoading || history.isLoading,
+    isError:
+      (defaults.isError && !defaults.data) ||
+      (history.isError && !history.data),
+    error: defaults.error ?? history.error,
+    refetch: () => {
+      void defaults.refetch()
+      void history.refetch()
+    },
   }
 }

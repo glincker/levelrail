@@ -21,6 +21,7 @@ import (
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploy/secretscan"
 	"github.com/glincker/levelrail/internal/diskguard"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -425,6 +426,12 @@ func TestComposeUploadWithholdsStoredValuesFromBuilds(t *testing.T) {
 	rt, db, cookie, _ := newQueueRouter(t)
 	b := &imageBuilder{fakeBuilder: newFakeBuilder("", nil)}
 	rt.builder = b
+	// The guard compares against what the last revision ran with, which is kept in the secrets store.
+	mk, err := secrets.GenerateMasterKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rt.secrets = secrets.NewManager(db, mk)
 	token := seedMatrixToken(t, db, "deploy-only", []string{AbilityDeploy})
 	const head = "services:\n  web:\n    build:\n      context: .\n"
 	const env = "    environment: {DB_PASSWORD: \"${DB_PASSWORD}\", REGION: eu}\n"

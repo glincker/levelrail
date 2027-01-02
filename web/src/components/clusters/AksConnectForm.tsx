@@ -1,9 +1,11 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useTextFilePick } from '../../hooks/useTextFilePick'
 import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Field, FieldError } from '@/components/ui/field'
 import { SecretInput } from '@/components/ui/secret-input'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
@@ -60,6 +62,7 @@ export function AksConnectForm({
 }>) {
   const { t } = useTranslation('clusters')
   const connect = useConnectCluster()
+  const caPick = useTextFilePick()
   const fileRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState('')
   const [nameTouched, setNameTouched] = useState(false)
@@ -89,8 +92,8 @@ export function AksConnectForm({
   const canSubmit = ready && !connect.isPending
 
   async function readFile(file: File | undefined) {
-    if (!file) return
-    setCa(await file.text())
+    const text = await caPick.read(file)
+    if (text !== null) setCa(text)
   }
 
   function submit(e: FormEvent) {
@@ -154,7 +157,7 @@ export function AksConnectForm({
       </div>
 
       <div className="grid gap-3 md:grid-cols-3">
-        <div className="flex flex-col gap-1">
+        <Field className="gap-1">
           <Label htmlFor="aks-name">{t('connect.name')}</Label>
           <Input
             id="aks-name"
@@ -167,9 +170,11 @@ export function AksConnectForm({
             }}
           />
           {taken ? (
-            <p className="text-xs text-destructive">{t('connect.nameTaken')}</p>
+            <FieldError className="text-xs">
+              {t('connect.nameTaken')}
+            </FieldError>
           ) : null}
-        </div>
+        </Field>
         <div className="flex flex-col gap-1 md:col-span-2">
           <Label htmlFor="aks-server">{t('aks.server')}</Label>
           <Input
@@ -232,6 +237,11 @@ export function AksConnectForm({
             setCa(e.target.value)
           }}
         />
+        {caPick.error ? (
+          <p role="alert" className="text-xs text-destructive">
+            {caPick.error}
+          </p>
+        ) : null}
         <p className="text-xs text-muted-foreground">{t('aks.caHint')}</p>
       </div>
 

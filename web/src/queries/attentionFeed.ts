@@ -21,19 +21,32 @@ export const attentionFeedKeys = {
   all: ['attention-feed'] as const,
 }
 
+export interface AttentionFeed {
+  items: AttentionFeedItem[]
+  // The server could not read every source.
+  incomplete: boolean
+}
+
 export async function fetchAttentionFeed(
   signal?: AbortSignal,
-): Promise<AttentionFeedItem[]> {
-  const body = await apiRequest<{ items?: AttentionFeedItem[] }>(
-    '/api/v1/attention/feed',
-    { fallbackMessage: 'fetch attention feed failed', signal },
-  )
-  return Array.isArray(body.items) ? body.items : []
+): Promise<AttentionFeed> {
+  const body = await apiRequest<{
+    items?: AttentionFeedItem[]
+    incomplete?: boolean
+  }>('/api/v1/attention/feed', {
+    fallbackMessage: 'fetch attention feed failed',
+    signal,
+  })
+  return {
+    items: Array.isArray(body.items) ? body.items : [],
+    incomplete: body.incomplete === true,
+  }
 }
 
 export function attentionFeedQueryOptions() {
   return queryOptions({
     queryKey: attentionFeedKeys.all,
     queryFn: ({ signal }) => fetchAttentionFeed(signal),
+    select: (feed) => feed.items,
   })
 }

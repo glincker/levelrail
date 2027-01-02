@@ -20,6 +20,24 @@ describe('lineDiff', () => {
     ])
   })
 
+  it('reads only the image key of the service itself, quoted or not', () => {
+    const file = (tag: string) => `"services":
+  web:
+    "image": "nginx:${tag}"
+    labels:
+      image: not-an-image
+    volumes:
+      - type: bind
+        source: ./a
+        target: /a
+    x-meta:
+      image: also-not
+`
+    expect(imageChanges(file('1.25'), file('1.27'))).toEqual([
+      { service: 'web', from: 'nginx:1.25', to: 'nginx:1.27' },
+    ])
+  })
+
   it('trims shared lines and gives up on a region too large to compare', () => {
     const shared = Array.from({ length: 10_000 }, (_, i) => `k${i}: v`)
     const file = (middle: string[]) =>

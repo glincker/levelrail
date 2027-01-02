@@ -3,13 +3,14 @@ package alerting
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 )
 
-// KindDeployFailed is platform-wide: it fires while any app has an unresolved failed deploy (fed by DeployDispatcher).
+// KindDeployFailed fires while any app, or the one app its rule is scoped to, has an unresolved failed deploy (fed by DeployDispatcher).
 const KindDeployFailed Kind = "deploy_failed"
 
 // DefaultDeployFailedWindow is how long a failed deploy keeps a deploy_failed rule firing when RestartWindow is unset.
@@ -80,6 +81,9 @@ func EvaluateDeployFailed(_ context.Context, src DeployFailureSource, r Rule, no
 	next := r
 	next.LastEvaluatedAt = &now
 	failures := src.RecentDeployFailures(now.Add(-window))
+	if app := r.scopedApp(); app != "" {
+		failures = slices.DeleteFunc(failures, func(f DeployFailure) bool { return f.AppName != app })
+	}
 	v := float64(len(failures))
 	next.LastValue = &v
 	next = advanceState(next, r, len(failures) > 0, r.ForDuration, now)

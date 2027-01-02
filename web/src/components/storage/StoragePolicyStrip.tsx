@@ -113,7 +113,7 @@ function NumberEditor({
   const invalidKey = whole ? 'invalid' : 'invalidGb'
 
   async function submit() {
-    if (parsed === null) return
+    if (parsed === null || pending) return
     setError(null)
     try {
       await save(parsed)

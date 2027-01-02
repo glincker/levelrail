@@ -11,7 +11,7 @@ import (
 func registerResourceRecommendationTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_resource_recommendation",
-		Description: "Suggest memory and CPU limits from an app's p95/p99 usage and current limits, weighing OOM kills heavily.",
+		Description: "Suggested memory and CPU limits from p95/p99 usage and OOM kills.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in resourceRecommendationInput) (*mcp.CallToolResult, apiclient.ResourceRecommendationResource, error) {
 		result, err := client.GetAppResourceRecommendation(ctx, in.Name)
 		if err != nil {
@@ -22,7 +22,7 @@ func registerResourceRecommendationTools(server *mcp.Server, client *apiclient.C
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_database_resource_recommendation",
-		Description: "Suggest memory and CPU limits for a managed database from its p95/p99 usage.",
+		Description: "Suggested memory and CPU limits from p95/p99 usage and OOM kills.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in databaseResourceRecommendationInput) (*mcp.CallToolResult, apiclient.ResourceRecommendationResource, error) {
 		result, err := client.GetDatabaseResourceRecommendation(ctx, in.Name)
 		if err != nil {
@@ -33,7 +33,7 @@ func registerResourceRecommendationTools(server *mcp.Server, client *apiclient.C
 }
 
 type resourceRecommendationInput struct {
-	Name string `json:"name" jsonschema:"the app's name"`
+	Name string `json:"name" jsonschema:"app"`
 }
 
 type databaseResourceRecommendationInput struct {

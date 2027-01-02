@@ -7,7 +7,7 @@ import (
 	"io"
 )
 
-// runAppVolumeBackupsSchedule dispatches set/clear for an app volume's backup schedule.
+// runAppVolumeBackupsSchedule dispatches show/set/clear for an app volume's backup schedule.
 func runAppVolumeBackupsSchedule(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) == 0 {
 		_, _ = fmt.Fprint(stderr, appVolumeBackupsScheduleUsage(prog))
@@ -18,6 +18,8 @@ func runAppVolumeBackupsSchedule(prog string, args []string, stdout, stderr io.W
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, appVolumeBackupsScheduleUsage(prog))
 		return exitOK
+	case "show":
+		return runAppVolumeBackupsScheduleShow(prog, args[1:], stdout, stderr, lookupEnv)
 	case "set":
 		return runAppVolumeBackupsScheduleSet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "clear":
@@ -36,6 +38,7 @@ func runAppVolumeBackupsSchedule(prog string, args []string, stdout, stderr io.W
 func appVolumeBackupsScheduleUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s app-volume-backups schedule set <app> <volume> [--target ID] --cron EXPR [flags]   configure a recurring backup
+  %[1]s app-volume-backups schedule show <app> <volume> [flags]                         show the schedule, last copy and last error
   %[1]s app-volume-backups schedule pause|resume <app> <volume> [flags]
   %[1]s app-volume-backups schedule clear <app> <volume> [flags]                        remove a recurring backup
 
@@ -181,4 +184,38 @@ func runAppVolumeBackupsSchedulePause(prog string, args []string, paused bool, s
 	return writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "backup schedule for %s/%s: %sd\n", rest[0], rest[1], verb)
 	})
+}
+
+func runAppVolumeBackupsScheduleShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	cmd := "app-volume-backups schedule show"
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, cmd, "print the schedule as JSON to stdout and nothing else", stderr)
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s %s <app> <volume> [flags]\n\nFlags:\n", prog, cmd))
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	rest, ok := requireArgs(fs, stderr, prog, cmd, "an app name and a volume name", 2)
+	if !ok {
+		return exitUsage
+	}
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	res, err := client.GetVolumeBackupSchedule(context.Background(), rest[0], rest[1])
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read backup schedule for %s/%s: %w", rest[0], rest[1], err))
+	}
+	return writeResult(stdout, stderr, of, res, func() { printVolumeBackupSchedule(stdout, res) })
+}
+
+func printVolumeBackupSchedule(w io.Writer, s volumeBackupScheduleResource) {
+	state := "active"
+	if s.Paused {
+		state = "paused"
+	}
+	_, _ = fmt.Fprintf(w, "%s/%s: %q (%s) %s, target %s, retain %d, retain_days %d\n", s.ServiceName, s.VolumeName, s.Schedule, scheduleZoneLabel(s.Timezone), state, orDash(s.TargetID), s.Retain, s.RetainDays)
+	if s.Continuous {
+		_, _ = fmt.Fprintf(w, "short-interval copies every %ds, last copy: %s\n", s.ContinuousIntervalSeconds, orDash(s.ContinuousLastCopyAt))
+	}
+	if s.ContinuousLastError != "" {
+		_, _ = fmt.Fprintf(w, "last copy error: %s\n", s.ContinuousLastError)
+	}
 }

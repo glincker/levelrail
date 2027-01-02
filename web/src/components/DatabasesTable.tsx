@@ -36,7 +36,7 @@ import { engineHasBackups } from '@/lib/databaseCatalog'
 import { defaultConnectUser } from '@/lib/databaseConnect'
 import { databaseHealth } from '@/lib/databaseHealth'
 import { buildSnippets } from '@/lib/databaseSnippets'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { databaseAccessKeys } from '../queries/databaseAccess'
 import { triggerBackup } from '../queries/backupHistory'
 import { useRetryProvision } from '../queries/databaseProvision'
@@ -57,6 +57,7 @@ import { DatabaseLocationBadge } from './DatabaseLocationBadge'
 import { DatabaseSizeTrend } from './databases/DatabaseSizeTrend'
 import { ManagedByStackTag } from './stacks/ManagedByStackNotice'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ConnectDrawer } from './databases/ConnectDrawer'
 
 const BackupCell = lazy(() => import('./databases/daily/BackupCell'))
 
@@ -71,18 +72,11 @@ function pageSize(): number {
   return Number.isInteger(raw) && raw > 0 ? raw : DEFAULT_PAGE_SIZE
 }
 
-async function fetchNetwork(name: string): Promise<DatabaseNetwork> {
-  const res = await fetch(
+const fetchNetwork = (name: string) =>
+  apiRequest<DatabaseNetwork>(
     `/api/v1/databases/${encodeURIComponent(name)}/network`,
+    { fallbackMessage: 'network failed' },
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `network failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as DatabaseNetwork
-}
 
 function toastError(err: unknown) {
   toast.add({
@@ -342,6 +336,11 @@ export function DatabasesTable({
                 </Badge>
               ) : null}
               <ManagedByStackTag stack={db.managed_by_stack} />
+              {db.provision_state ? null : (
+                <span className="relative z-10">
+                  <ConnectDrawer database={db} />
+                </span>
+              )}
             </span>
           </span>
         ),

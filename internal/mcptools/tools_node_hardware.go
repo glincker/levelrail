@@ -14,7 +14,7 @@ type hostIOInput struct {
 }
 
 type nodeHardwareInput struct {
-	NodeID  string `json:"node_id,omitempty" jsonschema:"server id; empty for the control plane with section kernel"`
+	NodeID  string `json:"node_id,omitempty" jsonschema:"server id; empty with section kernel"`
 	Section string `json:"section" jsonschema:"disk_health, gpu, host_io, kernel or transfer"`
 }
 
@@ -46,7 +46,7 @@ func nodeHardware(ctx context.Context, c *apiclient.Client, in nodeHardwareInput
 func registerNodeHardwareTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_node_hardware",
-		Description: "A server's disk SMART history, GPU, disk and link IO, kernel events (OOM, disk errors) or network transfer, by section. Read only.",
+		Description: "Server disk health, GPU, IO, kernel errors or network transfer, by section.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in nodeHardwareInput) (*mcp.CallToolResult, nodeHardwareOutput, error) {
 		data, err := nodeHardware(ctx, client, in)
 		if err != nil {

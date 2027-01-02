@@ -34,7 +34,7 @@ func runDomainsDNSZones(prog string, args []string, stdout, stderr io.Writer, lo
 		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "NAME\tID\tPROVIDER\tSTATUS\tDELEGATED\tNAMESERVERS")
 		for _, z := range out.Zones {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", z.Name, z.ID, z.Provider, dashIfEmpty(z.Status), dashIfEmpty(z.Delegated), strings.Join(z.NameServers, ","))
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", z.Name, z.ID, z.Provider, orDash(z.Status), orDash(z.Delegated), strings.Join(z.NameServers, ","))
 		}
 		_ = tw.Flush()
 	})
@@ -73,7 +73,7 @@ func runDomainsDNSZone(prog string, args []string, stdout, stderr io.Writer, loo
 
 func printDomainsDNSZone(out io.Writer, z apiclient.DNSZone) {
 	_, _ = fmt.Fprintf(out, "zone:        %s (%s, id %s)\nstatus:      %s\nnameservers: %s\ndelegated:   %s\n",
-		z.Name, z.Provider, z.ID, dashIfEmpty(z.Status), strings.Join(z.NameServers, ", "), dashIfEmpty(z.Delegated))
+		z.Name, z.Provider, z.ID, orDash(z.Status), strings.Join(z.NameServers, ", "), orDash(z.Delegated))
 	if z.DelegationReason != "" {
 		_, _ = fmt.Fprintf(out, "reason:      %s\n", z.DelegationReason)
 	}
@@ -116,7 +116,7 @@ func runDomainsDNSZoneRecords(prog string, args []string, stdout, stderr io.Writ
 			if rs.Proxied {
 				flags = append(flags, "proxied")
 			}
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\n", rs.Name, rs.Type, rs.TTL, strings.Join(rs.Values, " "), dashIfEmpty(strings.Join(flags, ",")))
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\n", rs.Name, rs.Type, rs.TTL, strings.Join(rs.Values, " "), orDash(strings.Join(flags, ",")))
 		}
 		_ = tw.Flush()
 	})

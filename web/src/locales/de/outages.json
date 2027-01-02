@@ -15,5 +15,13 @@
     "reboot": "Der Server wurde neu gestartet",
     "restart": "Levelrail war nicht erreichbar",
     "uplink": "Die Internetverbindung war unterbrochen"
+  },
+  "restart": "Neu starten",
+  "restartApp": "{{name}} neu starten",
+  "appsUnknown": "Die App-Liste konnte nicht gelesen werden. Ob alle wieder laufen, ist unbekannt.",
+  "notify": {
+    "title": "Nach Neustart benachrichtigen",
+    "description": "Eine Nachricht mit der Ausfallzeit und allen Apps senden, die nicht zurückgekommen sind.",
+    "noChannels": "Noch keine serverweiten Benachrichtigungskanäle."
   }
 }

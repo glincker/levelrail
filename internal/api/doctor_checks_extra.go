@@ -13,6 +13,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/attention"
 	"github.com/glincker/levelrail/internal/diskfree"
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/network"
 	"github.com/glincker/levelrail/internal/serverready"
 	"github.com/glincker/levelrail/internal/store"
@@ -160,10 +161,7 @@ func (rt *Router) doctorCheckOrphans(ctx context.Context) doctorCheckResource {
 }
 
 func envInt64(key string, def int64) int64 {
-	if n, err := strconv.ParseInt(os.Getenv(key), 10, 64); err == nil && n > 0 {
-		return n
-	}
-	return def
+	return envnum.Int64Pos(os.Getenv(key), def)
 }
 
 func (rt *Router) doctorLookup(ctx context.Context, host string) ([]string, error) {

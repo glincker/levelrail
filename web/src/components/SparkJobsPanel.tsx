@@ -29,13 +29,7 @@ import { SparkJobDialog } from './SparkJobDialog'
 import { SparkTerm } from './SparkTerm'
 import { formatDateTime } from '@/lib/formatDate'
 import { LoadError } from './LoadError'
-
-function formatDuration(ms: number): string {
-  if (ms < 1000) return `${ms} ms`
-  const s = ms / 1000
-  if (s < 60) return `${s.toFixed(1)} s`
-  return `${Math.floor(s / 60)} m ${Math.round(s % 60)} s`
-}
+import { formatShortMs } from '@/lib/format'
 
 function SparkLogDialog({
   appName,
@@ -154,7 +148,9 @@ function SparkRuns({
       header: t('history.columns.duration'),
       priority: 2,
       cell: (r) => (
-        <span className="text-xs">{formatDuration(r.duration_ms)}</span>
+        <span className="text-xs">
+          {formatShortMs(r.duration_ms, { minutes: true })}
+        </span>
       ),
     },
   ]

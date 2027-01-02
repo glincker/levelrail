@@ -1,3 +1,5 @@
+import { LoadError } from '@/components/LoadError'
+import { isHiddenError } from '@/lib/attentionIncomplete'
 import { useTranslation } from 'react-i18next'
 import { useOnScreen } from '../../hooks/useOnScreen'
 import { Sparkline } from '@/components/kit/Sparkline'
@@ -15,8 +17,19 @@ const COUNTERS = [
 export function DiskHealth({ nodeId }: Readonly<{ nodeId: string }>) {
   const { t } = useTranslation('diskHealth')
   const [ref, onScreen] = useOnScreen()
-  const { data } = useDiskHealth(nodeId, onScreen)
+  const { data, error, refetch } = useDiskHealth(nodeId, onScreen)
   const test = useStartSelfTest(nodeId)
+  if (error && !data && !isHiddenError(error)) {
+    return (
+      <section ref={ref} className="rounded-lg border border-border p-4">
+        <LoadError
+          title={t('title')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
+      </section>
+    )
+  }
   if (!data || data.disks.length === 0) return null
 
   return (

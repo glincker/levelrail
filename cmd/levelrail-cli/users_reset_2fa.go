@@ -29,13 +29,9 @@ func runUsersResetTwoFactor(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("reset two-factor for %q: %w", id, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return renderOrFail(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "two-factor authentication removed for user %q; their sessions and trusted browsers were revoked\n", id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func usersResetTwoFactorUsage(prog string) string {

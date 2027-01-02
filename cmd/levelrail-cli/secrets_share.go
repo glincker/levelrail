@@ -89,13 +89,9 @@ func runSecretsShareCreate(prog string, args []string, stdout, stderr io.Writer,
 		URL       string `json:"url"`
 		ExpiresAt string `json:"expires_at"`
 	}{res.ID, link, res.ExpiresAt}
-	if err := renderResult(stdout, of.Format, of.Query, view, func() {
+	return renderOrFail(stdout, stderr, of, view, func() {
 		_, _ = fmt.Fprintf(stdout, "%s\nPOST to it reveals the value once, expires %s (id %s)\n", link, res.ExpiresAt, res.ID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // parseShareTTLHours accepts 36h style durations and whole days such as 2d.
@@ -133,7 +129,7 @@ func runSecretsShareList(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list secret shares: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return renderOrFail(stdout, stderr, of, res, func() {
 		if len(res.Items) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no pending shares")
 			return
@@ -144,11 +140,7 @@ func runSecretsShareList(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", s.ID, s.Source, s.ExpiresAt)
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runSecretsShareRevoke(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

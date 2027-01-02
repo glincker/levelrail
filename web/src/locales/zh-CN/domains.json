@@ -707,6 +707,7 @@
     "containerPlaceholder": "选择运行中的容器",
     "containerPort": "容器端口",
     "noContainers": "未找到运行中的容器。",
+    "candidatesFailed": "无法加载容器、应用和端口。",
     "preview": "预览",
     "previewEmpty": "选择目标以查看流量去向。",
     "advanced": "高级选项",
@@ -1282,6 +1283,8 @@
     "burstHelp": "在上述持续速率之外,单秒内允许的请求数。保持为 0 表示严格上限。",
     "save": "保存",
     "saving": "正在保存...",
+    "turnOffTitle": "要关闭 {{domain}} 的防护吗？",
+    "turnOffBody": "WAF 和速率限制将不再应用于这个在线域名。",
     "turnOff": "关闭",
     "removing": "正在移除..."
   },
@@ -1899,6 +1902,8 @@
     "saving": "正在保存...",
     "save": "保存",
     "removing": "正在移除...",
+    "removeTitle": "要移除 {{domain}} 的重定向吗？",
+    "removeBody": "访问者将重新访问容器，目标网址 {{url}} 不会保留。",
     "remove": "移除重定向"
   },
   "basicAuthUi": {

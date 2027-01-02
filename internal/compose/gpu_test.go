@@ -61,7 +61,7 @@ func TestToDesiredServicesReplicas(t *testing.T) {
 	}{
 		{"no deploy block", "", 0, false},
 		{"replicas 3", "    deploy:\n      replicas: 3\n", 3, false},
-		{"replicas unset defers to store default", "    deploy:\n      replicas: 0\n", 0, false},
+		{"replicas zero is refused", "    deploy:\n      replicas: 0\n", 0, true},
 		{"negative replicas rejected", "    deploy:\n      replicas: -1\n", 0, true},
 	}
 	for _, tt := range tests {

@@ -64,6 +64,8 @@ export default function HistoryRulesCard({
         return t('rules.buildQueue')
       case 'data.run_history':
         return t('rules.runHistory')
+      case 'data.team_activity':
+        return t('rules.teamActivity')
       default:
         return t('rules.usedLinks')
     }

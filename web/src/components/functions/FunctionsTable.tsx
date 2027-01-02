@@ -8,10 +8,11 @@ import {
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
 import type { FunctionItem } from '../../queries/functions'
+import { formatCount, formatShortMs } from '@/lib/format'
 
 function formatMs(ms: number): string {
   if (ms <= 0) return '-'
-  return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`
+  return formatShortMs(ms)
 }
 
 export function FunctionsTable({ items }: Readonly<{ items: FunctionItem[] }>) {
@@ -62,7 +63,7 @@ export function FunctionsTable({ items }: Readonly<{ items: FunctionItem[] }>) {
         align: 'end',
         cell: (fn) => (
           <span className="tabular-nums">
-            {Math.round(fn.invocations).toLocaleString()}
+            {formatCount(Math.round(fn.invocations))}
           </span>
         ),
       },

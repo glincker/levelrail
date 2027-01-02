@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
+import commonEn from '../locales/en/common.json'
 import appRowsEn from '../locales/en/appRows.json'
 import newAppEn from '../locales/en/newApp.json'
 import newAppNoGitEn from '../locales/en/newAppNoGit.json'
@@ -14,6 +15,7 @@ void testI18n.use(initReactI18next).init({
   defaultNS: 'newApp',
   resources: {
     en: {
+      common: commonEn,
       newApp: newAppEn,
       newAppNoGit: newAppNoGitEn,
       appRows: appRowsEn,

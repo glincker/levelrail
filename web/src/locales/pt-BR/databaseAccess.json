@@ -36,7 +36,8 @@
     "preset": {
       "read_only": "Somente leitura",
       "read_write": "Leitura e escrita",
-      "owner": "Proprietário deste banco de dados"
+      "owner": "Proprietário deste banco de dados",
+      "app_database": "Proprietário do próprio banco de dados do app"
     },
     "presetHint": {
       "read_only": "Pode ler todas as tabelas. As escritas são recusadas mesmo que uma ferramenta tente.",
@@ -70,7 +71,12 @@
     "disableConfirmTitle": "Desativar {{name}}?",
     "disableConsequence": "{{name}} não poderá mais entrar. Os apps conectados podem perder o acesso.",
     "copyName": "Copiar o usuário {{name}}",
-    "nameCopied": "Usuário copiado"
+    "nameCopied": "Usuário copiado",
+    "deleteData": "Excluir também o banco de dados e os dados",
+    "deleteDataBody": "O banco de dados e todo o seu conteúdo são excluídos permanentemente.",
+    "deleteDataType": "Digite {{name}} para confirmar",
+    "deleteDataConfirm": "Excluir usuário e dados",
+    "deleteDataToast": "{{name}} e o banco de dados foram excluídos."
   },
   "create": {
     "title": "Criar um usuário de banco de dados",

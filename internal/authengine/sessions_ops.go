@@ -328,7 +328,10 @@ func (s *Sessions) RequestReset(ctx context.Context, email, ip string) error {
 // platform user it belonged to with the platform hash from before the redeem, so the host can mirror
 // the new hash only if nothing else changed it meanwhile.
 func (s *Sessions) ResetPassword(ctx context.Context, token, newPassword, ip string) (legacyUserID string, before *string, err error) {
-	owner, before := s.resetTokenOwner(ctx, token)
+	owner, before, err := s.resetTokenOwner(ctx, token)
+	if err != nil {
+		return "", nil, err
+	}
 	if _, err := s.call(ctx, routeReset, map[string]string{"token": token, "newPassword": newPassword}, callOpts{ip: ip}); err != nil {
 		return "", nil, err
 	}
@@ -351,16 +354,26 @@ func DropResetTokens(ctx context.Context, db *sql.DB, legacyUserID string) error
 	return nil
 }
 
-func (s *Sessions) resetTokenOwner(ctx context.Context, token string) (legacyUserID string, hash *string) {
-	err := s.db.QueryRowContext(ctx, `
+// ResetTokenOwner names the platform user a live reset link belongs to, or "" when the link is
+// unknown. It does not spend the link. An error means the owner could not be checked.
+func (s *Sessions) ResetTokenOwner(ctx context.Context, token string) (string, error) {
+	owner, _, err := s.resetTokenOwner(ctx, token)
+	return owner, err
+}
+
+func (s *Sessions) resetTokenOwner(ctx context.Context, token string) (legacyUserID string, hash *string, err error) {
+	err = s.db.QueryRowContext(ctx, `
 		SELECT m.legacy_id, u.password_hash FROM theauth_password_reset_tokens t
 		JOIN authengine_user_map m ON m.engine_id = t.user_id
 		LEFT JOIN users u ON u.id = m.legacy_id
 		WHERE t.token_hash = ?`, crypto.HashToken(token)).Scan(&legacyUserID, &hash)
-	if err != nil {
-		return "", nil
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil, nil
 	}
-	return legacyUserID, hash
+	if err != nil {
+		return "", nil, fmt.Errorf("authengine: reset token owner: %w", err)
+	}
+	return legacyUserID, hash, nil
 }
 
 // MailRelay forwards the library's outgoing mail to a host callback.

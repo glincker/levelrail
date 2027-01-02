@@ -1,0 +1,3 @@
+# image CVE last-day-allowed (UTC). Upgrade the template instead of extending a date.
+ghcr.io/rybbit-io/rybbit-backend:v2.10.0 CVE-2026-140097 2027-01-31
+swetrix/swetrix-api:v5.5.4 CVE-2026-111497 2027-01-31

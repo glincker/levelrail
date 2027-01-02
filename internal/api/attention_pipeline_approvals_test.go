@@ -40,6 +40,9 @@ func TestPipelineApprovalAttention(t *testing.T) {
 	if len(items) != 1 || items[0].Link != "/apps/web/pipelines/runs/r1" {
 		t.Fatalf("items = %+v, want only the unexpired run of the visible app", items)
 	}
+	if p := items[0].Params; p["name"] != "web" || p["run"] != "r1" || p["approval"] == "" || p["approval"] == "0" {
+		t.Fatalf("params = %v, want the app, run and gate to decide on", p)
+	}
 	if got := rt.pipelineApprovalAttentionItems(req, nil, now); got != nil {
 		t.Fatalf("without read ability items = %+v", got)
 	}

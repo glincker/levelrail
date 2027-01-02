@@ -280,8 +280,6 @@ POST /api/v1/system/encryption-keys/escrow-check
 POST /api/v1/system/images/integrity
 POST /api/v1/system/integrity/check
 POST /api/v1/system/private-access/revert
-POST /api/v1/system/proxy-integration/install
-POST /api/v1/system/proxy-integration/verify
 POST /api/v1/system/resilience/snapshot
 POST /api/v1/system/secrets/rebind
 POST /api/v1/system/telemetry/storage/preview
@@ -361,7 +359,6 @@ PUT /api/v1/external-apps/{name}/project
 PUT /api/v1/external-databases/{name}
 PUT /api/v1/external-databases/{name}/backup-schedule
 PUT /api/v1/firewall/exposure/restrictions/{protocol}/{port}
-PUT /api/v1/fixes/standing
 PUT /api/v1/github-app/manual
 PUT /api/v1/hetzner
 PUT /api/v1/instance/pipelines/{pname}

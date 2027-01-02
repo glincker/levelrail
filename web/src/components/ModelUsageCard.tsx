@@ -61,11 +61,12 @@ export function ModelUsageCard({ modelName }: { modelName: string }) {
     <section aria-label={tm('usage.title')} className="space-y-3">
       <div className="flex flex-wrap items-center justify-between">
         <h3 className="text-sm font-semibold">{tm('usage.title')}</h3>
-        <div className="flex gap-1">
+        <div role="group" aria-label={tm('usage.title')} className="flex gap-1">
           {WINDOWS.map((w) => (
             <Button
               key={w.hours}
               size="sm"
+              aria-pressed={hours === w.hours}
               variant={hours === w.hours ? 'secondary' : 'ghost'}
               onClick={() => {
                 setHours(w.hours)

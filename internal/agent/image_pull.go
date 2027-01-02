@@ -2,7 +2,6 @@ package agent
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"github.com/glincker/levelrail/internal/agent/agentpb"
@@ -14,7 +13,7 @@ import (
 const CapImagePull = "image_pull"
 
 // ErrImagePullUnsupported is returned when the node runtime cannot pull on request.
-var ErrImagePullUnsupported = errors.New("agent: this node's container runtime cannot pre-pull an image")
+var ErrImagePullUnsupported = fmt.Errorf("agent: this node's container runtime: %w", docker.ErrCannotPrePull)
 
 func executeImagePull(ctx context.Context, rt docker.Runtime, req *agentpb.PullImageRequest) error {
 	p, ok := rt.(docker.ImagePuller)
@@ -35,7 +34,7 @@ func (t *GRPCTransport) PullImage(ctx context.Context, ref string, auth *docker.
 		return err
 	}
 	if !t.caps.has(CapImagePull) {
-		return ErrAgentLacksCapability
+		return fmt.Errorf("%w: %w", ErrAgentLacksCapability, docker.ErrCannotPrePull)
 	}
 	req := &agentpb.PullImageRequest{Ref: ref}
 	if auth != nil {

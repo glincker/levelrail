@@ -655,6 +655,16 @@
       "dokkuAppPlaceholder": "Toutes les apps"
     },
     "exit": {
+      "memory": {
+        "fits": "Les applications tiennent dans la mémoire disponible",
+        "does_not_fit": "Les limites de mémoire des applications dépassent la mémoire disponible",
+        "unknown": "Impossible de savoir si les applications tiennent",
+        "limits": "Limites de mémoire des applications : {{limit}}, applications à migrer : {{apps}}.",
+        "available": "Disponible maintenant sur ce serveur : {{available}}.",
+        "noLimit": "Applications sans limite de mémoire : {{number}}.",
+        "databases": "Bases de données non comptées : {{number}}.",
+        "caveat": "Seul le serveur du plan de contrôle est mesuré. La mémoire utilisée par l’ancienne plateforme sur ce serveur est libérée quand vous la retirez."
+      },
       "title": "Rapport de sortie",
       "help": "Ce que devient chaque ressource, ce qui a encore besoin de vous, l'ordre de bascule DNS et la liste de contrôle de bascule. Lecture seule.",
       "show": "Afficher le rapport de sortie",

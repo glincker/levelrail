@@ -90,6 +90,7 @@
     "unknown": "Não foi possível verificar quem recebe e-mail."
   },
   "incidents": {
+    "spansPages": "Esses componentes estão em páginas de status diferentes. O título e as mensagens aparecerão em cada uma delas.",
     "past": "Comunicados anteriores ({{total}})",
     "window": "Janela: {{start}} a {{end}}",
     "affectedList": "Afetados: {{names}}",
@@ -189,9 +190,15 @@
     "confirmed": "Confirmado",
     "confirmTitle": "Remover {{email}}?",
     "confirmBody": "Este endereço deixa de receber e-mails de incidentes.",
-    "confirmAction": "Remover"
+    "confirmAction": "Remover",
+    "exportShown": "Exportar os exibidos",
+    "email": "E-mail",
+    "status": "Status"
   },
   "webhooks": {
+    "page": "Página de status",
+    "mainPage": "Página principal",
+    "onPage": "Página: {{title}}",
     "active": "Ativo",
     "add": "Adicionar webhook",
     "allEvents": "Todos os eventos",
@@ -419,5 +426,36 @@
     "deleteWarn": "Os anúncios publicados não mudam.",
     "status": "Abre com o status: {{status}}",
     "empty": "Preencha o formulário, dê um nome e salve para reutilizar."
+  },
+  "password": {
+    "label": "Senha da página",
+    "on": "Os visitantes precisam informar uma senha. Digite uma nova para alterá-la.",
+    "off": "Qualquer pessoa com o link pode ler a página. De 8 a 72 caracteres.",
+    "set": "Definir senha",
+    "remove": "Remover senha",
+    "saved": "Senha salva.",
+    "removed": "Senha removida.",
+    "tooLong": "A senha passa de 72 bytes. Letras acentuadas e não latinas contam mais de uma vez.",
+    "plainHttp": "Esta página usa HTTP sem criptografia, então a senha pode ser lida no caminho."
+  },
+  "subPages": {
+    "releaseTitle": "Mover {{name}} para a página principal?",
+    "releaseBody": "O componente sai de {{title}}. Os incidentes anteriores dele ficam visíveis na página de status principal.",
+    "releaseConfirm": "Mover para a página principal",
+    "heading": "Páginas de status extras",
+    "intro": "Cada página extra tem o próprio endereço e mostra apenas os componentes que você mover para ela. Ela não tem inscrições por e-mail nem domínio próprio.",
+    "slug": "Nome no endereço",
+    "slugHint": "Letras minúsculas, números e hifens.",
+    "title": "Título",
+    "add": "Adicionar página",
+    "empty": "Ainda não há páginas extras.",
+    "published": "Publicada",
+    "components": "Componentes em {{title}}",
+    "elsewhere": "em outra página",
+    "noComponents": "Adicione componentes primeiro.",
+    "delete": "Excluir {{title}}",
+    "deleteTitle": "Excluir página de status",
+    "deleteBody": "Excluir {{title}}? O endereço público deixa de funcionar.",
+    "deleteBlocked": "Desmarque os componentes primeiro, para que o histórico não passe para a página principal."
   }
 }

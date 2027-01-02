@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net/url"
+	"time"
 )
 
 // runNodesProvision implements "nodes provision": POST
@@ -21,6 +22,9 @@ func runNodesProvision(prog string, args []string, stdout, stderr io.Writer, loo
 	fs.StringVar(&role, "role", "general", "general or build")
 	fs.StringVar(&controlPlaneAddr, "control-plane-addr", "", "host:port the new server dials to reach this control plane's agent listener (default: this command's --api-url host, port 9443)")
 	fs.BoolVar(&allowSSHInbound, "allow-ssh-inbound", false, "aws only: open a dedicated security group's TCP 22 to this instance, off by default")
+	wait := fs.Bool("wait", false, "block until the server is ready or the provision fails")
+	timeoutFlag := fs.String("timeout", "15m", "with --wait, give up and exit 6 after this long")
+	poll := fs.Duration("poll-interval", opWaitPollInterval, "with --wait, how often to check")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, nodesProvisionUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -46,6 +50,15 @@ func runNodesProvision(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, newValidationError("--control-plane-addr could not be derived from --api-url, pass it explicitly"))
 	}
 
+	var waitLimit time.Duration
+	if *wait {
+		d, err := parseOpTimeout(*timeoutFlag)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		waitLimit = d
+	}
+
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
 	provisioned, err := client.CreateNodeProvision(context.Background(), createNodeProvisionRequest{
@@ -56,10 +69,49 @@ func runNodesProvision(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create node provision: %w", err))
 	}
 
+	if *wait {
+		return finishProvisionWait(prog, client, provisioned, waitLimit, *poll, stdout, stderr, jsonOut, of)
+	}
+
 	return writeResult(stdout, stderr, of, provisioned, func() {
 		_, _ = fmt.Fprintf(stdout, "provision %s created, status: %s\n", provisioned.ID, provisioned.Status)
 		_, _ = fmt.Fprintf(stdout, "poll with: %s nodes provisions show %s\n", prog, provisioned.ID)
 	})
+}
+
+func finishProvisionWait(prog string, client *Client, started nodeProvisionResource, timeout, poll time.Duration, stdout, stderr io.Writer, jsonOut bool, of outputFlags) int {
+	// The shared poller treats "succeeded" as done, so ready maps onto it.
+	final, code, err := waitForOperation(context.Background(), timeout, poll, started,
+		func(p nodeProvisionResource) string {
+			if p.Status == "ready" {
+				return "succeeded"
+			}
+			return p.Status
+		},
+		func(ctx context.Context) (nodeProvisionResource, bool, error) {
+			p, err := client.GetNodeProvision(ctx, started.ID)
+			return p, err == nil, err
+		})
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("follow node provision %q: %w", started.ID, err))
+	}
+	printed := writeResult(stdout, stderr, of, final, func() {
+		_, _ = fmt.Fprintf(stdout, "provision %s: %s\n", final.ID, waitedStatus(final.Status, code))
+		if code == exitOK {
+			return
+		}
+		if final.FailureReason != "" {
+			_, _ = fmt.Fprintf(stdout, "failure reason: %s\n", sanitizeServerText(final.FailureReason))
+		}
+		if final.Lifecycle != nil && final.Lifecycle.NextStep != "" {
+			_, _ = fmt.Fprintf(stdout, "next step: %s\n", sanitizeServerText(final.Lifecycle.NextStep))
+		}
+		_, _ = fmt.Fprintf(stdout, "details: %s nodes provisions show %s\n", prog, final.ID)
+	})
+	if printed != exitOK {
+		return printed
+	}
+	return code
 }
 
 // Derived from the API URL host plus the fixed agent port 9443; empty if the URL does not parse.
@@ -97,6 +149,9 @@ Flags:
   --token string                 API token (default: %[2]s env var, then the credentials file)
   --api-url string              control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string              named credentials profile to read (overrides APP_PROFILE, default "default")
+  --wait                          block until ready or failed; exit 0 ready, 5 failed, 6 timed out
+  --timeout duration            with --wait, give up after this long (default 15m)
+  --poll-interval duration      with --wait, how often to check
   --json                           print the new provision as JSON to stdout, nothing else
   --output string                 output format: json, ndjson, yaml, table, wide, text or name (default table; --json is shorthand for --output json)
   --query string                  JMESPath expression to filter the result before printing

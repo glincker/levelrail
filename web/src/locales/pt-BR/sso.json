@@ -192,9 +192,9 @@
       "teamRelaxed": "Entrar cerca de uma vez por mês.",
       "teamBalanced": "Entrar uma vez por semana, até 5 dispositivos.",
       "teamStrict": "Entrar a cada dia de trabalho, com segundo fator.",
-      "instanceRelaxed": "Entrar uma vez por semana, ou por mês em um dispositivo lembrado.",
-      "instanceBalanced": "Entrar uma vez por dia.",
-      "instanceStrict": "Entrar a cada dia de trabalho e após cada pausa."
+      "instanceRelaxed": "Uma semana por vez, ou 90 dias mantendo conectado.",
+      "instanceBalanced": "Um dia por vez, ou 30 dias mantendo conectado.",
+      "instanceStrict": "Um dia de trabalho, encerra após 30 minutos sem uso, no máximo 3 dispositivos."
     },
     "sentence": {
       "you": {
@@ -212,7 +212,8 @@
       "sessions": "Sessões por pessoa: {{max}}.",
       "mfa": "Um segundo fator é exigido.",
       "networks": "Somente de {{list}}.",
-      "remember": "Manter conectado dura {{days}}."
+      "remember": "Manter conectado dura {{days}}.",
+      "rememberIdle": "Uma sessão mantida termina após {{idle}} sem uso."
     },
     "instance": {
       "title": "Limites para todos",
@@ -220,7 +221,7 @@
       "lifetimeInfo": "O máximo que uma sessão dura, mesmo ativa. Um valor menor também encerra sessões que já passaram dele. Políticas de equipe só podem reduzi-lo.",
       "idleInfo": "Encerra a sessão de quem fica esse tempo sem usar o painel. Políticas de equipe só podem reduzi-lo.",
       "remember": "Lembrar este dispositivo",
-      "rememberInfo": "Adiciona a opção Manter conectado à página de login. Essa sessão dura esse tempo e ignora a inatividade acima.",
+      "rememberInfo": "Adiciona a caixa Manter conectado à página de acesso. Uma sessão iniciada com ela dura este tempo e tem seu próprio limite de inatividade.",
       "rememberShort": "Deve ser maior que Manter conectado por.",
       "notice": "Avisar antes de sair",
       "noticeInfo": "Com quanta antecedência o painel avisa, para continuar conectado ou salvar o trabalho.",
@@ -231,7 +232,11 @@
       "confirm": "Salvar mesmo assim",
       "reasonWeakens": "As sessões podem durar mais do que agora; um dispositivo perdido fica conectado por mais tempo.",
       "reasonEnds": "Sessões ativas que terminam agora: {{sessions}}.",
-      "reasonOwn": "A sua é uma delas: você terá de entrar de novo."
+      "reasonOwn": "A sua é uma delas: você terá de entrar de novo.",
+      "question": "Por quanto tempo as pessoas devem ficar conectadas?",
+      "details": "Detalhes",
+      "rememberIdle": "Limite de inatividade ao manter conectado",
+      "rememberIdleInfo": "Desconecta uma sessão mantida após este tempo sem uso. Políticas de equipe só podem encurtá-lo."
     },
     "signOut": {
       "title": "Encerrar sessões agora",
@@ -279,6 +284,8 @@
     "save": "Salvar política",
     "saved": "Política de sessão salva",
     "clear": "Remover política",
+    "clearTitle": "Remover a política de sessão desta equipe?",
+    "clearBody": "Os membros voltam a seguir os limites de todos.",
     "cleared": "Política de sessão removida",
     "sheetTitle": "Política de sessão de {{team}}",
     "summaryIdle": "inatividade {{value}}",

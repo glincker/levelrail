@@ -102,9 +102,11 @@ func waitForApps(ctx context.Context, c cliCall, wf *applyWaitFlags, lookupEnv f
 	}
 	done := map[string]appWaitResult{}
 	last := map[string]appWaitResult{}
+	var readErr error
 	for {
 		statuses, err := c.client.ListAppStatuses(ctx)
 		if err == nil {
+			readErr = nil
 			for _, e := range statuses {
 				last[e.Name] = settleApp(e)
 			}
@@ -112,6 +114,11 @@ func waitForApps(ctx context.Context, c cliCall, wf *applyWaitFlags, lookupEnv f
 				if r, ok := last[n]; ok && r.State != "" {
 					done[n] = r
 				}
+			}
+		} else if ctx.Err() == nil {
+			readErr = err
+			if !isTransientPollError(err) {
+				break
 			}
 		}
 		if len(done) == len(names) || planPollSleep(ctx, interval) != nil {
@@ -127,6 +134,9 @@ func waitForApps(ctx context.Context, c cliCall, wf *applyWaitFlags, lookupEnv f
 		r := appWaitResult{App: n, State: waitStateTimeout, Label: "not found"}
 		if l, ok := last[n]; ok {
 			r.Label = l.Label
+		}
+		if readErr != nil {
+			r.Message = "status could not be read: " + readErr.Error()
 		}
 		out = append(out, r)
 	}
@@ -165,6 +175,9 @@ func printWaitResults(w io.Writer, rs []appWaitResult) {
 			}
 		case waitStateTimeout:
 			line += ": still " + r.Label + " when the wait ended"
+			if r.Message != "" {
+				line += "; " + r.Message
+			}
 		}
 		_, _ = fmt.Fprintln(w, line)
 	}

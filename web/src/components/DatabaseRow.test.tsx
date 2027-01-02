@@ -95,3 +95,15 @@ describe('DatabaseRow', () => {
     expect(screen.getAllByText('db.example.com:5432').length).toBeGreaterThan(0)
   })
 })
+
+describe('DatabaseRow Connect', () => {
+  it('offers Connect once the database is provisioned', () => {
+    renderRow(makeDb())
+    expect(screen.getByRole('button', { name: 'Connect' })).toBeTruthy()
+  })
+
+  it('hides Connect while not provisioned', () => {
+    renderRow(makeDb({ provision_state: 'failed' }))
+    expect(screen.queryByRole('button', { name: 'Connect' })).toBeNull()
+  })
+})

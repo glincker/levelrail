@@ -3,12 +3,15 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"os"
 	"strconv"
 	"strings"
 	"time"
+
+	cerrdefs "github.com/containerd/errdefs"
 
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/docker"
@@ -81,6 +84,9 @@ type proxyContainerExec struct{ rt docker.Runtime }
 
 func (e proxyContainerExec) Exec(ctx context.Context, container string, cmd []string) (string, error) {
 	r, err := e.rt.Exec(ctx, container, cmd)
+	if cerrdefs.IsNotFound(err) {
+		return "", fmt.Errorf("%w: %w", proxyroutes.ErrContainerNotFound, err)
+	}
 	if err != nil {
 		return "", err
 	}

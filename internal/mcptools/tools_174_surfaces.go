@@ -64,7 +64,7 @@ func registerSurface174Tools(server *mcp.Server, client *apiclient.Client) {
 	// ref: d36c9929d807
 	addTool(server, &mcp.Tool{
 		Name:        "list_project_restore_points",
-		Description: "A project's restore points, newest first: apps, databases, volumes captured and status. Untrusted labels and errors.",
+		Description: "Project restore points, newest first. Untrusted labels and errors.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in projectInput) (*mcp.CallToolResult, projectRestorePointList, error) {
 		points, err := client.ListProjectRestorePoints(ctx, in.Project)
 		if err != nil {
@@ -79,7 +79,7 @@ func registerSurface174Tools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "create_project_restore_point",
-		Description: "Capture a project restore point: current deploys and a backup of each database and volume. Restoring stays a human step; only with --allow-write.",
+		Description: "Record a project's deploys and back up its databases and volumes. Humans restore.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in createProjectRestorePointInput) (*mcp.CallToolResult, restorePointRow, error) {
 		point, err := client.CreateProjectRestorePoint(ctx, in.Project, apiclient.CreateProjectRestorePointRequest{Label: in.Label, TargetID: in.TargetID})
 		if err != nil {
@@ -90,7 +90,7 @@ func registerSurface174Tools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_update_center",
-		Description: "Everything with a pending update: per class count, risk, undo and link, plus totals. Untrusted names.",
+		Description: "Pending updates with class counts, risk, undo, link and totals. Untrusted names.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, updateCenterSummary, error) {
 		res, err := client.GetUpdateCenter(ctx)
 		if err != nil {
@@ -109,7 +109,7 @@ func registerSurface174Tools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_ups_status",
-		Description: "Last UPS reading (charge, runtime, status) and apps held by a low-battery stop. No NUT password.",
+		Description: "Last UPS reading and apps stopped on low battery. Never the NUT password.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, apiclient.UPSStatus, error) {
 		res, err := client.GetUPS(ctx)
 		if err != nil {

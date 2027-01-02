@@ -68,6 +68,10 @@ func TestInstanceLimitsOnlyTighten(t *testing.T) {
 	if got.IdleTimeout != time.Hour || got.MaxLifetime != 48*time.Hour {
 		t.Fatalf("a remembered session escaped the team policy: %+v", got)
 	}
+	lim.RememberIdle = 168 * time.Hour
+	if got := (accesspolicy.Rules{IdleTimeout: 8 * time.Hour}).Tighten(lim.policy(true)); got.IdleTimeout != 8*time.Hour {
+		t.Fatalf("the longer kept idle beat the team policy: %+v", got)
+	}
 	lim.RememberDays = 0
 	if got := (accesspolicy.Rules{}).Tighten(lim.policy(true)); got.MaxLifetime != 24*time.Hour || got.IdleTimeout != 8*time.Hour {
 		t.Fatalf("remember turned off must fall back to the normal limits: %+v", got)
@@ -321,5 +325,112 @@ func TestSessionLinkIsNeverRemembered(t *testing.T) {
 	act, err := db.GetSessionActivity(ctx, info.SessionID)
 	if err != nil || act.Remembered || time.Until(info.ExpiresAt) > 25*time.Hour {
 		t.Fatalf("link session: %+v ends %v, %v", act, info.ExpiresAt, err)
+	}
+}
+
+func keepSession(t *testing.T, rt *Router, cookie *http.Cookie) {
+	t.Helper()
+	ctx := context.Background()
+	info, ok := rt.libSessions.Lookup(ctx, cookie.Value)
+	if !ok {
+		t.Fatal("no session")
+	}
+	if err := rt.libSessions.SetSessionExpiry(ctx, cookie.Value, time.Now().Add(30*24*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if !rt.markRemembered(ctx, info.LegacyUserID, cookie.Value, time.Now()) {
+		t.Fatal("not remembered")
+	}
+}
+
+func TestKeptSessionDefaults(t *testing.T) {
+	t.Parallel()
+	const day = 24 * time.Hour
+	for _, tc := range []struct {
+		name      string
+		age, idle time.Duration
+		code      string
+	}{
+		{"past the normal lifetime", 3 * day, 6 * day, ""},
+		{"idle too long", 9 * day, 8 * day, "session_idle_timeout"},
+		{"hard cap however active", 31 * day, time.Minute, "session_max_lifetime"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			rt, db := newTestRouter(t)
+			admin := loginTestSession(t, rt, db)
+			keepSession(t, rt, admin)
+			ageSessions(t, db, tc.age)
+			ageActivity(t, db, tc.idle)
+			rec := servePolicy(rt, authedRequest(t, admin, http.MethodGet, effectivePath, ""))
+			if tc.code == "" && rec.Code != http.StatusOK {
+				t.Fatalf("ended early: %d %s", rec.Code, rec.Body)
+			}
+			if tc.code != "" && (rec.Code != http.StatusUnauthorized || policyCode(rec) != tc.code) {
+				t.Fatalf("want %s: %d %s", tc.code, rec.Code, rec.Body)
+			}
+		})
+	}
+}
+
+func TestShortenedLimitsLeaveRememberingOff(t *testing.T) {
+	t.Parallel()
+	for _, key := range []string{runtimesettings.KeySessionsMaxLifetime, runtimesettings.KeySessionsIdleTimeout} {
+		t.Run(key, func(t *testing.T) {
+			t.Parallel()
+			rt, db := newTestRouter(t)
+			admin := loginTestSession(t, rt, db)
+			setSessionLimit(t, rt, key, "12h")
+			rec := servePolicy(rt, authedRequest(t, admin, http.MethodGet, instancePolicyPath, ""))
+			var page instanceSessionPolicyResource
+			if err := json.Unmarshal(rec.Body.Bytes(), &page); err != nil || rec.Code != http.StatusOK || page.RememberDays != 0 {
+				t.Fatalf("unchosen remember_days: %d %s %v", rec.Code, rec.Body, err)
+			}
+			setSessionLimit(t, rt, runtimesettings.KeySessionsRememberDays, 30)
+			if lim, err := rt.sessionLimits(context.Background()); err != nil || lim.RememberDays != 30 {
+				t.Fatalf("chosen remember_days: %+v %v", lim, err)
+			}
+		})
+	}
+}
+
+func TestEnvLifetimeLeavesRememberingOff(t *testing.T) {
+	t.Setenv("APP_SESSION_TTL", "12h")
+	rt, _ := newTestRouter(t)
+	lim, err := rt.sessionLimits(context.Background())
+	if err != nil || lim.Lifetime != 12*time.Hour || lim.RememberDays != 0 {
+		t.Fatalf("env lifetime: %+v %v", lim, err)
+	}
+}
+
+func TestLoweringAnIdleLimitAsksFirst(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name, body string
+		remembered bool
+	}{
+		{"idle_timeout", `{"idle_timeout":"1h"}`, false},
+		{"remember_idle", `{"remember_idle":"24h"}`, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			rt, db := newTestRouter(t)
+			admin := loginTestSession(t, rt, db)
+			setSessionLimit(t, rt, runtimesettings.KeySessionsRememberDays, 30)
+			other := sessionCookieForTest(t, rt, storeUserForTest(t, db, "idle@example.com").ID)
+			if tc.remembered {
+				keepSession(t, rt, other)
+				if _, err := db.ExecContext(context.Background(), `UPDATE session_activity SET last_seen_at = ? WHERE remembered = 1`, time.Now().Add(-48*time.Hour).Unix()); err != nil {
+					t.Fatal(err)
+				}
+			} else {
+				ageSessions(t, db, 2*time.Hour)
+			}
+			rec := servePolicy(rt, authedRequest(t, admin, http.MethodPut, instancePolicyPath, tc.body))
+			var c instanceSessionPolicyConflict
+			if err := json.Unmarshal(rec.Body.Bytes(), &c); err != nil || rec.Code != http.StatusConflict || c.EndsSessions != 1 {
+				t.Fatalf("no warning: %d %s %v", rec.Code, rec.Body, err)
+			}
+		})
 	}
 }

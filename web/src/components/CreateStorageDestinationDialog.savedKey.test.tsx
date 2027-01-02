@@ -10,6 +10,11 @@ vi.mock('../queries/storage', () => ({
     data: [{ id: 'aws', label: 'AWS S3', default_region: 'us-east-1' }],
   }),
   useTestStorageDestination: () => ({ mutate: vi.fn(), isPending: false }),
+  useCheckStorageDestination: () => ({
+    mutate: vi.fn(),
+    reset: vi.fn(),
+    isPending: false,
+  }),
   useCreateStorageDestination: () => ({
     mutate: createMutate,
     reset: vi.fn(),

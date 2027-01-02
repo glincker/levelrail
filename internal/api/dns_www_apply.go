@@ -103,6 +103,16 @@ func (rt *Router) handleApplyDomainWWW(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 
 	app := r.PathValue("name")
+	wwwHost := "www." + domain
+	// Read before anything is written: an unreadable app list cannot prove www is free.
+	foreignWWW, err := rt.domainOwner(ctx, wwwHost)
+	if err != nil {
+		rt.internalError(w, "api: www apply owner check failed", err, slog.String("domain", wwwHost))
+		return
+	}
+	if foreignWWW == app {
+		foreignWWW = ""
+	}
 	skipRedirect := req.Redirect != nil && !*req.Redirect
 	if skipRedirect {
 		st.res.Redirect = nil
@@ -117,11 +127,6 @@ func (rt *Router) handleApplyDomainWWW(w http.ResponseWriter, r *http.Request) {
 	out := wwwApplyResponse{Domain: domain, Provider: st.res.Provider, Zone: st.res.Zone, Mode: st.res.Mode,
 		Canonical: st.res.Canonical, Records: []wwwApplyRecord{}, Redirect: st.res.Redirect, Undo: []undoAction{}}
 	failed, conflicts := false, false
-	wwwHost := "www." + domain
-	foreignWWW := rt.domainOwner(ctx, wwwHost)
-	if foreignWWW == app {
-		foreignWWW = ""
-	}
 	for i, it := range st.items {
 		rec := wwwApplyRecord{wwwPlanRecord: st.res.Records[i], Result: it.Plan.Outcome}
 		// The www record is tracked under its own host so it never shares a key with the apex row.

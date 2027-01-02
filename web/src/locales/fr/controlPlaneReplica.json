@@ -50,6 +50,8 @@
     "enable": "Activer les sauvegardes externes chiffrées",
     "destination": "Destination des sauvegardes",
     "noDestination": "Aucune destination de stockage. Ajoutez d'abord un bucket compatible S3.",
+    "destinationsFailed": "Impossible de charger les destinations de stockage.",
+    "destinationsLoading": "Chargement des destinations de stockage...",
     "openStorage": "Ouvrir Paramètres, Stockage",
     "addStorage": "Ajouter un stockage",
     "recipients": "Destinataires (clés publiques age, une par ligne)",

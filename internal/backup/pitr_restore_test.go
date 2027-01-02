@@ -97,7 +97,7 @@ func TestContainerPITRRestorer_Restore_WipesExtractsAndConfigures(t *testing.T) 
 	r := &ContainerPITRRestorer{Runtime: rt}
 
 	target := time.Date(2026, 8, 14, 6, 30, 0, 0, time.UTC)
-	if err := r.Restore(context.Background(), "db-mydb-data", bytes.NewReader(make([]byte, 2*tarBlockBytes)), target); err != nil {
+	if err := r.Restore(context.Background(), "db-mydb-data", bytes.NewReader(make([]byte, 2*tarBlockBytes)), target, timelineCurrent); err != nil {
 		t.Fatalf("Restore() error = %v", err)
 	}
 
@@ -137,7 +137,7 @@ func TestContainerPITRRestorer_writeRecoveryConfig_ConfContent(t *testing.T) {
 	r := &ContainerPITRRestorer{Runtime: rt}
 
 	target := time.Date(2026, 8, 14, 6, 30, 15, 123456000, time.UTC)
-	if err := r.writeRecoveryConfig(context.Background(), "helper-1", target); err != nil {
+	if err := r.writeRecoveryConfig(context.Background(), "helper-1", target, timelineLatest); err != nil {
 		t.Fatalf("writeRecoveryConfig() error = %v", err)
 	}
 
@@ -173,7 +173,7 @@ func TestContainerPITRRestorer_Restore_ExtractFailure_StillRemovesHelper(t *test
 	rt := &recordingHelperRuntime{execInputErr: errors.New("extract failed")}
 	r := &ContainerPITRRestorer{Runtime: rt}
 
-	err := r.Restore(context.Background(), "db-mydb-data", bytes.NewReader(make([]byte, 2*tarBlockBytes)), time.Now())
+	err := r.Restore(context.Background(), "db-mydb-data", bytes.NewReader(make([]byte, 2*tarBlockBytes)), time.Now(), timelineLatest)
 	if err == nil {
 		t.Fatal("Restore() error = nil, want the extract failure")
 	}

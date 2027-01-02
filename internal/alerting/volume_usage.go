@@ -172,7 +172,7 @@ func ReadVolumeStatus(ctx context.Context, metrics MetricsSource, v VolumeRef, p
 	return s, nil
 }
 
-// EvaluateVolumeUsage fires while any volume breaches a limit and resolves once none do.
+// EvaluateVolumeUsage fires while any volume, of the scoped app when the rule has one, breaches a limit and resolves once none do.
 // A failing query is logged and the volume skipped; backups may be nil.
 func EvaluateVolumeUsage(ctx context.Context, vols VolumeSource, metrics MetricsSource, backups BackupSource, r Rule, p VolumePolicy, now time.Time, logger *slog.Logger) (Rule, []string, error) {
 	if logger == nil {
@@ -181,6 +181,9 @@ func EvaluateVolumeUsage(ctx context.Context, vols VolumeSource, metrics Metrics
 	all, err := vols.ListVolumes(ctx)
 	if err != nil {
 		return r, nil, fmt.Errorf("alerting: evaluate rule %q: list volumes: %w", r.ID, err)
+	}
+	if app := r.scopedApp(); app != "" {
+		all = slices.DeleteFunc(slices.Clone(all), func(v VolumeRef) bool { return v.App != app })
 	}
 	next := r
 	next.LastEvaluatedAt = &now

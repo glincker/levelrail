@@ -249,7 +249,7 @@ func (db *DB) ListGateEvents(ctx context.Context, attemptID string) ([]DeployGat
 // since, oldest first.
 func (db *DB) ListGateEventsSince(ctx context.Context, phase, status string, since time.Time) ([]DeployGateEvent, error) {
 	return db.queryGateEvents(ctx, "list gate events since", "phase = ? AND status = ? AND at >= ? ORDER BY at ASC, id ASC",
-		phase, status, since.UTC().Format(time.RFC3339Nano))
+		phase, status, since.UTC().Format(appEventTimeFormat))
 }
 
 // MarkRolloutFailureReason stamps reason onto the newest succeeded or
@@ -324,7 +324,7 @@ func (db *DB) DeployMissingCutover(ctx context.Context, serviceName, image strin
 			WHERE g.deploy_attempt_id = a.id AND g.phase = ? AND g.status = ?
 		)
 	`, serviceName, image, DeployAttemptStatusSucceeded, DeployAttemptStatusFailed,
-		since.UTC().Format(time.RFC3339Nano), "cutover", "passed").Scan(&missing)
+		since.UTC().Format(appEventTimeFormat), "cutover", "passed").Scan(&missing)
 	if err != nil {
 		return false, fmt.Errorf("store: check cutover for %q: %w", serviceName, err)
 	}

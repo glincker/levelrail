@@ -176,12 +176,13 @@
     "working": "Working",
     "warn": "This overwrites what is there now.",
     "warnConnector": "This also switches this server to another tunnel.",
-    "done": "Done. Checking DNS.",
-    "slow": "Done. DNS is still updating.",
+    "done": "Record saved. Waiting for DNS to update, which can take a few minutes.",
+    "slow": "Saved, but DNS has not updated yet. Check again in a few minutes.",
     "exists": "The record is already there. Waiting for DNS.",
     "noProvider": "No connected account can write records for this zone.",
     "changed": "The plan changed since you reviewed it. Review it again.",
     "refused": "Not published: {{reason}}",
-    "exposes": "Publishes {{target}} to the public internet."
+    "exposes": "Publishes {{target}} to the public internet.",
+    "checkNow": "Check now"
   }
 }

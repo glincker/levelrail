@@ -358,4 +358,12 @@ describe('MoveToNodeDialog', () => {
     expect(screen.getByText(/is still on its original node/)).toBeVisible()
     expect(screen.getByRole('button', { name: 'Retry move' })).toBeEnabled()
   })
+  it('says the node list failed to load instead of hiding it', async () => {
+    mockFetchRoutes({
+      'GET /api/v1/nodes': () => jsonResponse({ error: 'boom' }, 500),
+    })
+    renderDialog()
+    fireEvent.click(screen.getByText('Move'))
+    expect(await screen.findByTestId('api-error-alert')).toBeInTheDocument()
+  })
 })

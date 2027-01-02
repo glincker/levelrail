@@ -8,6 +8,7 @@ import { UploadStatus } from '../UploadStatus'
 import { ApiError } from '../../lib/apiError'
 import { useCreateApp } from '../../queries/apps'
 import { useImageUpload } from '../../queries/imageUpload'
+import { useReleaseNewAppGuard } from '../../hooks/useNewAppGuard'
 
 const DEFAULT_PORT = 80
 
@@ -15,6 +16,7 @@ const DEFAULT_PORT = 80
 export function ImageFileDrop() {
   const { t } = useTranslation('imageFile')
   const navigate = useNavigate()
+  const releaseGuard = useReleaseNewAppGuard()
   const upload = useImageUpload()
   const create = useCreateApp()
   const [file, setFile] = useState<File | null>(null)
@@ -122,6 +124,7 @@ export function ImageFileDrop() {
               { name, image: ref, port: Number(port) },
               {
                 onSuccess: (app) => {
+                  releaseGuard()
                   void navigate({
                     to: '/apps/$name',
                     params: { name: app.name },

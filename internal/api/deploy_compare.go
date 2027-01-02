@@ -411,6 +411,7 @@ func diffDeployCompareProbe(field string, from, to *store.ServiceProbe) []deploy
 		changes = append(changes, deployCompareField{Field: field + ".failures", From: strconv.Itoa(f.Failures), To: strconv.Itoa(t.Failures)})
 	}
 	for _, sub := range []struct{ name, from, to string }{
+		{"port", strconv.Itoa(f.Port), strconv.Itoa(t.Port)},
 		{"scheme", f.Scheme, t.Scheme},
 		{"host", f.Host, t.Host},
 		{"headers", fmt.Sprint(f.Headers), fmt.Sprint(t.Headers)},

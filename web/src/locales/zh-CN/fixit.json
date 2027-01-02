@@ -222,7 +222,8 @@
     "connecting": "连接中...",
     "done": "数据库已连接。",
     "freeSpace": "释放磁盘空间",
-    "packageRegistries": "打开软件包仓库"
+    "packageRegistries": "打开软件包仓库",
+    "editCompose": "编辑 compose 文件"
   },
   "cta": {
     "channels": {

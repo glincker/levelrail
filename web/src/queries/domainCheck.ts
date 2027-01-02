@@ -8,6 +8,10 @@
 import { queryOptions, useQuery, type QueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { readSignal } from '../lib/apiRequest'
+import { createLimiter } from '../lib/limitConcurrency'
+
+// A domain list mounts one check per row. "Check now" stays unqueued.
+const limitDomainCheck = createLimiter(4)
 
 export type DomainCheckStatus =
   | 'connected'
@@ -181,7 +185,10 @@ export function domainCheckQueryOptions(appName: string, domain: string) {
   return queryOptions({
     queryKey: domainCheckKeys.detail(appName, domain),
     queryFn: ({ signal }) =>
-      fetchDomainCheck(appName, domain, undefined, signal),
+      limitDomainCheck(
+        () => fetchDomainCheck(appName, domain, undefined, signal),
+        signal,
+      ),
     enabled: domain.length > 0,
   })
 }

@@ -26,9 +26,9 @@ export function Combobox({
   options,
   value,
   onValueChange,
-  placeholder = 'Select...',
-  searchPlaceholder = 'Search...',
-  emptyMessage = 'No results.',
+  placeholder,
+  searchPlaceholder,
+  emptyMessage,
   disabled,
   isLoading,
   id,
@@ -46,6 +46,12 @@ export function Combobox({
   triggerClassName?: string
 }>) {
   const { t } = useTranslation('common')
+  const placeholderText =
+    placeholder ?? t('uiKit.comboSelect', { defaultValue: 'Select...' })
+  const searchText =
+    searchPlaceholder ?? t('uiKit.comboSearch', { defaultValue: 'Search...' })
+  const emptyText =
+    emptyMessage ?? t('uiKit.comboEmpty', { defaultValue: 'No results.' })
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [highlighted, setHighlighted] = useState(0)
@@ -57,7 +63,7 @@ export function Combobox({
   }, [options, search])
 
   const selected = options.find((option) => option.value === value)
-  let triggerLabel = placeholder
+  let triggerLabel = placeholderText
   if (isLoading) {
     triggerLabel = `${t('loader.label')}...`
   } else if (selected) {
@@ -136,15 +142,15 @@ export function Combobox({
               setSearch(event.target.value)
               setHighlighted(0)
             }}
-            placeholder={searchPlaceholder}
-            aria-label={searchPlaceholder}
+            placeholder={searchText}
+            aria-label={searchText}
             className="h-7 pl-9 text-sm"
           />
         </div>
         <div ref={listRef} role="listbox" className="max-h-56 overflow-y-auto">
           {filtered.length === 0 ? (
             <p className="px-2 py-3 text-center text-xs text-muted-foreground">
-              {emptyMessage}
+              {emptyText}
             </p>
           ) : (
             filtered.map((option, index) => (

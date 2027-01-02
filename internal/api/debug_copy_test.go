@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -226,5 +227,13 @@ func TestDebugCopy_EndsWhenTheAppCouldNoLongerGetOne(t *testing.T) {
 				t.Errorf("sweep left %d (%d live), err %v", left, len(fake.live), err)
 			}
 		})
+	}
+}
+
+func TestDebugOriginalCommandDropsEmptyEntrypoint(t *testing.T) {
+	svc := &store.DesiredService{Entrypoint: []string{""}, Command: []string{"serve", "--now"}}
+	got := debugOriginalCommand(context.Background(), newFakeTTYAppRuntime(), svc, "x:1")
+	if !slices.Equal(got, []string{"serve", "--now"}) {
+		t.Fatalf("command = %q", got)
 	}
 }

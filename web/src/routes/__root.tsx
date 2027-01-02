@@ -341,7 +341,7 @@ function DashboardShell() {
   }
 
   return (
-    <SidebarProvider className="h-dvh overflow-hidden">
+    <SidebarProvider className="h-dvh overflow-hidden print:h-auto print:overflow-visible print:[&_[data-slot=sidebar]]:hidden print:[&_nav]:hidden print:[&_[data-slot=sidebar-inset]>header]:hidden">
       <PreferencesApplier />
       <AppearanceSyncApplier />
       {returning ? (
@@ -408,7 +408,7 @@ function DashboardShell() {
           <main
             id={MAIN_CONTENT_ID}
             tabIndex={-1}
-            className="relative mr-[var(--dock-push-r,0px)] mb-[var(--dock-push-b,0px)] min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-32 outline-none [view-transition-name:page-content] md:px-(--glinr-page-pad-x) md:pt-6 md:pb-32"
+            className="relative mr-[var(--dock-push-r,0px)] mb-[var(--dock-push-b,0px)] min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-32 outline-none [view-transition-name:page-content] md:px-(--glinr-page-pad-x) md:pt-6 md:pb-32 print:overflow-visible print:p-0"
           >
             <div
               aria-hidden="true"

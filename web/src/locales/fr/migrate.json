@@ -244,6 +244,7 @@
     "probeError": "Pas de réponse : {{error}}"
   },
   "adopt": {
+    "unreadable": "Conteneurs illisibles et absents de la liste : {{n}}. Le journal du serveur les nomme.",
     "loadError": "Impossible de lire les conteneurs de l'hôte",
     "intro": "Aperçu en lecture seule des conteneurs de ce serveur qui ne sont pas gérés ici. Rien n'est modifié. Conteneurs gérés exclus : {{n}}.",
     "rescan": "Analyser à nouveau",

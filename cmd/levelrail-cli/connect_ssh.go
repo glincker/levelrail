@@ -139,7 +139,7 @@ func runConnectSSH(prog, host string, o connectOptions, access string, stdout, s
 	}
 	saved, _ := readCredentialsFile(prog, o.profile)
 	if !sshProfileUsable(strings.TrimSpace(saved.APIURL)) {
-		return reportError(stdout, stderr, o.jsonOut, newValidationError("profile %q is signed in to %s, pick another with --profile", o.profile, saved.APIURL))
+		return reportError(stdout, stderr, o.jsonOut, newValidationError("profile %q is signed in to %s, pick another with --profile", o.profile, apiclient.ShownURL(saved.APIURL)))
 	}
 	local, err := sshLocalPort(host)
 	if err != nil {

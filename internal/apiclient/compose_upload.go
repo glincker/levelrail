@@ -46,7 +46,7 @@ func (c *Client) DeployComposeFolder(ctx context.Context, name string, d Compose
 	if err != nil {
 		return out, err
 	}
-	path := "/api/v1/apps/" + PathEscape(name) + "/compose/upload"
+	path := policyOverridePath(ctx, "/api/v1/apps/"+PathEscape(name)+"/compose/upload")
 	body := io.MultiReader(bytes.NewReader(head), &progressReader{r: d.Archive, fn: d.Progress}, bytes.NewReader(tail))
 	req, err := c.newRequest(ctx, http.MethodPost, path, body)
 	if err != nil {

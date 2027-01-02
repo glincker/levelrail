@@ -99,6 +99,7 @@
       "account_email_change_requested": "已请求更改邮箱",
       "account_email_changed": "邮箱地址已更改",
       "account_session_extended": "会话已续期",
+      "account_session_remember_changed": "“保持登录”设置已更改",
       "account_deleted": "账户已删除",
       "step_up_verified": "已重新确认身份",
       "step_up_failed": "身份检查失败",

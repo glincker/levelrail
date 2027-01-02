@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math/rand/v2"
+	"net/http"
 	"os"
 	"strconv"
 	"strings"
@@ -209,6 +210,12 @@ func (rt *Router) githubInstanceHost(ctx context.Context) string {
 	return repoURLHost(conn.InstanceURL)
 }
 
+// gitPollerFollows reports whether the poller watches gs. A compose source deploys from
+// webhooks and deploy-now only, and one head cannot stand for a pattern of branches.
+func gitPollerFollows(gs store.GitSource) bool {
+	return effectiveGitSourceTriggerMode(gs.TriggerMode) == spec.TriggerModePush && gs.BranchPattern == "" && gs.ComposePath == ""
+}
+
 // pollGitSource looks at one source's remote head. It never polls a source
 // whose auto-deploy is off (release mode), and records the poll either way.
 func (rt *Router) pollGitSource(ctx context.Context, cfg gitPollConfig, state *gitPollState, name string) {
@@ -216,8 +223,7 @@ func (rt *Router) pollGitSource(ctx context.Context, cfg gitPollConfig, state *g
 	if err != nil || gs == nil {
 		return
 	}
-	// A compose source deploys from webhooks and deploy-now only.
-	if effectiveGitSourceTriggerMode(gs.TriggerMode) != spec.TriggerModePush || gs.BranchPattern != "" || gs.ComposePath != "" {
+	if !gitPollerFollows(*gs) {
 		return
 	}
 	now := time.Now()
@@ -351,10 +357,19 @@ func (rt *Router) enqueuePolledHead(ctx context.Context, name string, gs store.G
 	if err != nil {
 		return fmt.Errorf("check pending deploys: %w", err)
 	}
-	if pending || rt.commitDeployState(ctx, name, head) != "" {
+	state, err := rt.commitDeployState(ctx, name, head)
+	if err != nil {
+		return fmt.Errorf("check deployed commit: %w", err)
+	}
+	if pending || state != "" {
 		return rt.gitRel.NoteGitSourceHead(ctx, name, head, time.Now(), false)
 	}
-	if reason := rt.staleGitDelivery(ctx, name, head, before, time.Time{}); reason != "" {
+	reason, err := rt.staleGitDelivery(ctx, name, head, before, time.Time{})
+	if err != nil {
+		// Leave the head unseen so the next poll retries.
+		return fmt.Errorf("check deploy order: %w", err)
+	}
+	if reason != "" {
 		rt.logger.Info("api: git poller: head is older than what is deployed or queued", slog.String("name", name), slog.String("reason", reason))
 		return rt.gitRel.NoteGitSourceHead(ctx, name, head, time.Now(), false)
 	}
@@ -366,7 +381,10 @@ func (rt *Router) enqueuePolledHead(ctx context.Context, name string, gs store.G
 		}
 		return rt.gitRel.NoteGitSourceHead(ctx, name, head, time.Now(), false)
 	}
-	if handled, _, _ := rt.holdIfProtected(ctx, name, hr, name+":"+head, store.DeployAttemptSourcePoll, SystemApprovalActor); handled {
+	if handled, status, msg := rt.holdIfProtected(ctx, name, hr, name+":"+head, store.DeployAttemptSourcePoll, SystemApprovalActor); handled {
+		if status >= http.StatusBadRequest {
+			return errors.New(strings.TrimSpace(msg))
+		}
 		return rt.gitRel.NoteGitSourceHead(ctx, name, head, time.Now(), false)
 	}
 	existing, err := rt.apps.GetDesiredService(ctx, name)

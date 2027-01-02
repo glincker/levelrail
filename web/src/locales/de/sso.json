@@ -191,9 +191,9 @@
       "teamRelaxed": "Etwa einmal im Monat anmelden.",
       "teamBalanced": "Einmal pro Woche anmelden, bis zu 5 Geräte.",
       "teamStrict": "Jeden Arbeitstag anmelden, mit zweitem Faktor.",
-      "instanceRelaxed": "Einmal pro Woche anmelden, auf gemerkten Geräten einmal im Monat.",
-      "instanceBalanced": "Einmal am Tag anmelden.",
-      "instanceStrict": "Jeden Arbeitstag und nach jeder Pause anmelden."
+      "instanceRelaxed": "Eine Woche am Stück, angemeldet bleibend 90 Tage.",
+      "instanceBalanced": "Einen Tag am Stück, angemeldet bleibend 30 Tage.",
+      "instanceStrict": "Ein Arbeitstag, Ende nach 30 Minuten Inaktivität, höchstens 3 Geräte."
     },
     "sentence": {
       "you": {
@@ -211,7 +211,8 @@
       "sessions": "Sitzungen pro Person: {{max}}.",
       "mfa": "Ein zweiter Faktor ist erforderlich.",
       "networks": "Nur von {{list}}.",
-      "remember": "Angemeldet bleiben gilt {{days}}."
+      "remember": "Angemeldet bleiben gilt {{days}}.",
+      "rememberIdle": "Eine angemeldet bleibende Sitzung endet nach {{idle}} ohne Nutzung."
     },
     "instance": {
       "title": "Limits für alle",
@@ -219,7 +220,7 @@
       "lifetimeInfo": "So lange dauert eine Sitzung nach der Anmeldung höchstens. Ein kürzerer Wert beendet auch ältere laufende Sitzungen. Teamrichtlinien können ihn nur verkürzen.",
       "idleInfo": "Meldet jemanden ab, der das Dashboard so lange nicht benutzt. Teamrichtlinien können den Wert nur verkürzen.",
       "remember": "Dieses Gerät merken",
-      "rememberInfo": "Zeigt auf der Anmeldeseite das Kästchen Angemeldet bleiben. Eine solche Sitzung dauert so lange und ignoriert das Leerlauf-Timeout oben.",
+      "rememberInfo": "Ergänzt die Anmeldeseite um das Kästchen „Angemeldet bleiben“. Eine so gestartete Sitzung dauert so lange und hat ein eigenes Inaktivitätslimit.",
       "rememberShort": "Dieser Wert muss länger sein als Angemeldet bleiben für.",
       "notice": "Vor der Abmeldung warnen",
       "noticeInfo": "Wie früh das Dashboard warnt, damit man angemeldet bleiben oder die Arbeit sichern kann.",
@@ -230,7 +231,11 @@
       "confirm": "Trotzdem speichern",
       "reasonWeakens": "Sitzungen können länger dauern als jetzt. Ein verlorenes Gerät bleibt länger angemeldet.",
       "reasonEnds": "Laufende Sitzungen, die sofort enden: {{sessions}}.",
-      "reasonOwn": "Ihre eigene Sitzung gehört dazu: Sie müssen sich neu anmelden."
+      "reasonOwn": "Ihre eigene Sitzung gehört dazu: Sie müssen sich neu anmelden.",
+      "question": "Wie lange sollen Personen angemeldet bleiben?",
+      "details": "Details",
+      "rememberIdle": "Inaktivitätslimit bei „Angemeldet bleiben“",
+      "rememberIdleInfo": "Meldet eine angemeldet bleibende Sitzung nach dieser Zeit ohne Nutzung ab. Teamrichtlinien können es nur verkürzen."
     },
     "signOut": {
       "title": "Jetzt abmelden",
@@ -278,6 +283,8 @@
     "save": "Richtlinie speichern",
     "saved": "Sitzungsrichtlinie gespeichert",
     "clear": "Richtlinie entfernen",
+    "clearTitle": "Sitzungsrichtlinie dieses Teams entfernen?",
+    "clearBody": "Für die Mitglieder gelten dann wieder die Grenzen für alle.",
     "cleared": "Sitzungsrichtlinie entfernt",
     "sheetTitle": "Sitzungsrichtlinie für {{team}}",
     "summaryIdle": "Leerlauf {{value}}",

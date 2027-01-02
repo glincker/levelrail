@@ -34,7 +34,7 @@ func (a *ContainerVolumeArchiver) Archive(ctx context.Context, volumeName string
 
 	rc, err := a.Runtime.Exec(ctx, id, volumeArchiveCmd)
 	if err != nil {
-		_ = a.Runtime.Remove(context.Background(), id, true)
+		_ = docker.RemoveDetached(context.Background(), a.Runtime, id)
 		return nil, fmt.Errorf("backup: archive volume %q: %w", volumeName, err)
 	}
 	return &removeContainerOnClose{ReadCloser: rc, runtime: a.Runtime, containerID: id}, nil
@@ -91,7 +91,7 @@ func (a *ContainerVolumeArchiver) ArchiveExcluding(ctx context.Context, volumeNa
 	cmd = append(cmd, "-C", volumeMountPath, ".")
 	rc, err := a.Runtime.Exec(ctx, id, cmd)
 	if err != nil {
-		_ = a.Runtime.Remove(context.Background(), id, true)
+		_ = docker.RemoveDetached(context.Background(), a.Runtime, id)
 		return nil, fmt.Errorf("backup: archive volume %q: %w", volumeName, err)
 	}
 	return &removeContainerOnClose{ReadCloser: rc, runtime: a.Runtime, containerID: id}, nil
@@ -147,7 +147,7 @@ func (r *removeContainerOnClose) Close() error {
 	// when its own ctx is most likely to already be near cancellation;
 	// removing the helper container must not be skipped just because of
 	// that timing.
-	if rmErr := r.runtime.Remove(context.Background(), r.containerID, true); rmErr != nil && err == nil {
+	if rmErr := docker.RemoveDetached(context.Background(), r.runtime, r.containerID); rmErr != nil && err == nil {
 		err = rmErr
 	}
 	return err

@@ -123,6 +123,21 @@ export function useCreateStorageDestination() {
   })
 }
 
+export function useCheckStorageDestination() {
+  return useMutation<
+    StorageProbeResult,
+    ApiError,
+    CreateStorageDestinationRequest
+  >({
+    mutationFn: (req) =>
+      requestJson<StorageProbeResult>(
+        '/api/v1/storage/destinations',
+        jsonInit('POST', { ...req, check_only: true }),
+        'check storage destination',
+      ),
+  })
+}
+
 export function useCreateNodeStorageDestination() {
   const queryClient = useQueryClient()
   return useMutation<

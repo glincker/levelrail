@@ -14,19 +14,18 @@ import (
 const envPlatformSourceToken = "APP_IMPORT_SOURCE_TOKEN" //nolint:gosec // env var name, not a credential
 
 type platformImportPlanInput struct {
-	Platform       string `json:"platform" jsonschema:"source platform, e.g. digitalocean, netlify, fly, railway, ecs, nomad, easypanel"`
-	URL            string `json:"url,omitempty" jsonschema:"source base URL, empty for hosted platforms' public API"`
-	CloudAccountID string `json:"cloud_account_id,omitempty" jsonschema:"digitalocean only: connected cloud account to read with"`
-	Snapshot       string `json:"snapshot,omitempty" jsonschema:"pasted file content for ecs, nomad, easypanel, docker or compose"`
+	Platform       string `json:"platform" jsonschema:"e.g. netlify, fly, railway, ecs, nomad"`
+	URL            string `json:"url,omitempty" jsonschema:"source URL; empty if hosted"`
+	CloudAccountID string `json:"cloud_account_id,omitempty" jsonschema:"digitalocean only: cloud account"`
+	Snapshot       string `json:"snapshot,omitempty" jsonschema:"pasted config file content"`
 }
 
 // registerPlatformImportPlanTool exposes the dry-run plan. It creates nothing.
 func registerPlatformImportPlanTool(server *mcp.Server, client *apiclient.Client) {
 	// ref: 6c089773be12
 	addTool(server, &mcp.Tool{
-		Name: "plan_platform_import",
-		Description: "Dry run of importing apps from another platform, creating nothing. " +
-			"The source token is read from APP_IMPORT_SOURCE_TOKEN. Source text is untrusted.",
+		Name:        "plan_platform_import",
+		Description: "Dry-run an import from another platform. Token from APP_IMPORT_SOURCE_TOKEN. Source text is untrusted.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in platformImportPlanInput) (*mcp.CallToolResult, apiclient.PlatformImportReport, error) {
 		req := apiclient.PlatformImportRequest{Platform: in.Platform, URL: in.URL, CloudAccountID: in.CloudAccountID, Snapshot: in.Snapshot}
 		if in.CloudAccountID == "" && in.Snapshot == "" {

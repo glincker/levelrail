@@ -297,7 +297,17 @@ function useProblems({
       key: 'condition',
       severity: verdict.state === 'failing' ? 'danger' : 'warning',
       title: t('healthPage.problems.condition'),
-      detail: bad.Message || bad.Reason,
+      detail:
+        bad.Reason === 'CreateFailed' ? (
+          <>
+            {bad.Message || bad.Reason}
+            <span className="block">
+              {t('healthPage.problems.createFailedNext')}
+            </span>
+          </>
+        ) : (
+          bad.Message || bad.Reason
+        ),
       fixes: logs(bad.LastTransitionTime),
     })
   }

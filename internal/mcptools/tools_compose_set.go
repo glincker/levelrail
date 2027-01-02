@@ -10,7 +10,7 @@ import (
 )
 
 type setComposeSizeInput struct {
-	Name        string `json:"name" jsonschema:"compose app name"`
+	Name        string `json:"name" jsonschema:"compose app"`
 	Service     string `json:"service" jsonschema:"service key"`
 	MemoryBytes int64  `json:"memory_bytes,omitempty" jsonschema:"0 uses the file"`
 	NanoCPUs    int64  `json:"nano_cpus,omitempty" jsonschema:"0 uses the file"`

@@ -16,6 +16,7 @@ import { RelativeTime } from '@/components/kit/RelativeTime'
 import { useRollbackTargets } from '../queries/deployGate'
 import { RollbackTargetBadge } from './RollbackTargetBadge'
 import { LoadError } from './LoadError'
+import { CopyButton } from '@/components/ui/copy-button'
 
 function PinnedRollbackButton({
   appName,
@@ -109,6 +110,11 @@ export function RollbackTargetsList({ appName }: { appName: string }) {
               <span className="font-mono text-xs break-all">
                 {target.image}
               </span>
+              <CopyButton
+                value={target.image}
+                variant="ghost"
+                aria-label={t('targets.copyImage', { image: target.image })}
+              />
               {target.live ? (
                 <Badge variant="success">{t('targets.live')}</Badge>
               ) : null}

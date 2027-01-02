@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
@@ -17,6 +17,7 @@ import {
 } from '../lib/logLevels'
 import type { LogEntry } from '../types/logs'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { AllI18n } from '../test/allI18n'
 
 function logEntry(message: string, level?: string): LogEntry {
   return {
@@ -213,4 +214,66 @@ describe('LogSearchPanel level filter', () => {
       ).toBe(true)
     })
   })
+
+  it('searches the absolute window picked', async () => {
+    const fetchMock = vi.fn<
+      (input: string, init?: RequestInit) => Promise<Response>
+    >(() =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ entries: ENTRIES, total: 5 }),
+      } as unknown as Response),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <AllI18n>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <LogSearchPanel appName="web" />
+        </QueryClientProvider>
+      </AllI18n>,
+    )
+    fireEvent.change(screen.getByLabelText('From'), {
+      target: { value: '2026-09-01T10:00' },
+    })
+    fireEvent.change(screen.getByLabelText('To'), {
+      target: { value: '2026-09-01T11:00' },
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Apply range' }))
+    const from = encodeURIComponent(new Date('2026-09-01T10:00').toISOString())
+    await vi.waitFor(() => {
+      expect(
+        fetchMock.mock.calls.some(([u]) => u.includes(`from=${from}`)),
+      ).toBe(true)
+    })
+    expect(
+      screen.getByRole('link', { name: /Download/ }).getAttribute('href'),
+    ).toContain(`from=${from}`)
+  })
+})
+
+it('updates search drafts on history navigation and does not commit the old query', async () => {
+  const onSearchChange = vi.fn()
+  const client = createTestQueryClient()
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() =>
+      Promise.resolve(new Response(JSON.stringify({ entries: [], items: [] }))),
+    ),
+  )
+  const view = (q: string) => (
+    <QueryClientProvider client={client}>
+      <LogSearchPanel
+        appName="web"
+        search={{ q }}
+        onSearchChange={onSearchChange}
+      />
+    </QueryClientProvider>
+  )
+  const { rerender } = render(view('older'))
+  const input = screen.getByRole('textbox', { name: 'explorer.searchLabel' })
+  await userEvent.type(input, '-draft')
+  rerender(view('newer'))
+  expect(input).toHaveValue('newer')
+  expect(onSearchChange).not.toHaveBeenCalled()
 })

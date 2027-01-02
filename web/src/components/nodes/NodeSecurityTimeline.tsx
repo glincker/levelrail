@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/formatDate'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -50,7 +51,7 @@ function EventRow({ e }: { e: NodeSecurityEvent }) {
             actor: e.actor ?? '',
             token: e.token_id ?? '',
             serial: e.serial ?? '',
-            expires: expires ? expires.toLocaleDateString() : '',
+            expires: expires ? formatDate(expires) : '',
           })}
           {e.count > 1 ? ` ×${e.count}` : ''}
         </p>

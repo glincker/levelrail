@@ -46,15 +46,7 @@ func runOpen(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 	if len(urls) == 0 {
 		return reportError(stdout, stderr, jsonOut, newValidationError("app %q has no public address yet; add one with \"%s apps domains add %s DOMAIN\"", name, prog, name))
 	}
-	return writeResult(stdout, stderr, of, urls, func() {
-		_, _ = fmt.Fprintln(stdout, strings.Join(urls, "\n"))
-		// Pipes and CI only want the text.
-		if target := browsableURL(urls); target != "" && !*printOnly && !ciMode && stdoutIsTerminal(stdout) {
-			if err := launchURL(context.Background(), target); err == nil {
-				_, _ = fmt.Fprintf(stderr, "opening %s\n", target)
-			}
-		}
-	})
+	return printAndOpen(stdout, stderr, of, urls, *printOnly)
 }
 
 func openUsage(prog string) string {

@@ -55,6 +55,7 @@ import { upgradeBlockers, type BlockerAction } from './upgradePoints'
 import { pastVersions } from './versionHistory'
 import { VersionTimeline, type TimelineNext } from './VersionTimeline'
 import { isDevelopmentVersion } from '../../../lib/versionLabel'
+import { useNow } from '../../../hooks/useNow'
 
 const RunningWorkNotice = lazy(() => import('../RunningWorkNotice'))
 
@@ -96,11 +97,7 @@ export function UpdateStatusHeader({ initial }: { initial: UpdateStatus }) {
   const upgradeStatus = useQuery(selfUpgradeStatusQueryOptions())
   const upgrade = useUpgradeStatus()
   const [manualCheckAt, setManualCheckAt] = useState<number | null>(null)
-  const [clock, setClock] = useState(() => Date.now())
-  useEffect(() => {
-    const id = window.setInterval(() => setClock(Date.now()), RELATIVE_TICK_MS)
-    return () => window.clearInterval(id)
-  }, [])
+  const clock = useNow(RELATIVE_TICK_MS)
 
   const status = query.data
   const edge = status.release_kind === 'edge_image'

@@ -8,10 +8,13 @@ export function ComposeNameTakenNotice({
   name,
   services,
   onUse,
+  blocked = false,
 }: {
   name: string
   services: number
   onUse: (name: string) => void
+  /** The caller refuses to deploy over the name instead of replacing it. */
+  blocked?: boolean
 }) {
   const { t } = useTranslation('compose')
   const other = `${name.slice(0, 61)}-2`
@@ -19,7 +22,12 @@ export function ComposeNameTakenNotice({
     <Alert>
       <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
       <AlertDescription>
-        <span>{t('wizard.nameTaken.message', { name, services })}</span>
+        <span>
+          {t(
+            blocked ? 'wizard.nameTaken.blocked' : 'wizard.nameTaken.message',
+            { name, services },
+          )}
+        </span>
         <Button
           type="button"
           variant="outline"

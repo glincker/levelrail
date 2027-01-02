@@ -8,13 +8,6 @@ import (
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
-func assetDash(s string) string {
-	if s == "" {
-		return "-"
-	}
-	return s
-}
-
 func printAssetBuckets(w io.Writer, list []apiclient.AssetBucket) {
 	if len(list) == 0 {
 		_, _ = fmt.Fprintln(w, "no asset buckets")
@@ -23,7 +16,7 @@ func printAssetBuckets(w io.Writer, list []apiclient.AssetBucket) {
 	tw := newStackTable(w)
 	_, _ = fmt.Fprintln(tw, "NAME\tVISIBILITY\tSERVING\tPRESET\tPREFIX\tID")
 	for _, b := range list {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", b.Name, b.Visibility, b.ServingMode, assetDash(b.Preset), assetDash(b.Prefix), b.ID)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", b.Name, b.Visibility, b.ServingMode, orDash(b.Preset), orDash(b.Prefix), b.ID)
 	}
 	_ = tw.Flush()
 }
@@ -34,15 +27,15 @@ func printAssetBucket(w io.Writer, b apiclient.AssetBucket) {
 		quota = humanBytes(b.QuotaBytes)
 	}
 	_, _ = fmt.Fprintf(w, "name:         %s\nid:           %s\nvisibility:   %s\nserving:      %s\ntarget:       %s (%s)\nprefix:       %s\nproject:      %s\npublic URL:   %s\nCDN URL:      %s\nreferrers:    %s\nquota:        %s\n",
-		b.Name, b.ID, b.Visibility, b.ServingMode, b.TargetID, assetDash(b.Preset), assetDash(b.Prefix), assetDash(b.ProjectID),
-		assetDash(b.PublicBaseURL), assetDash(b.CDNBaseURL), assetDash(strings.Join(b.ReferrerAllow, ", ")), quota)
+		b.Name, b.ID, b.Visibility, b.ServingMode, b.TargetID, orDash(b.Preset), orDash(b.Prefix), orDash(b.ProjectID),
+		orDash(b.PublicBaseURL), orDash(b.CDNBaseURL), orDash(strings.Join(b.ReferrerAllow, ", ")), quota)
 }
 
 func printAssetProbe(w io.Writer, p apiclient.AssetProbe) {
 	if p.OK {
 		_, _ = fmt.Fprintln(w, "probe passed")
 	} else {
-		_, _ = fmt.Fprintf(w, "probe failed: %s\n", assetDash(p.Message))
+		_, _ = fmt.Fprintf(w, "probe failed: %s\n", orDash(p.Message))
 	}
 	for _, s := range p.Steps {
 		mark := "ok"
@@ -52,7 +45,7 @@ func printAssetProbe(w io.Writer, p apiclient.AssetProbe) {
 		_, _ = fmt.Fprintf(w, "  %-10s %s\n", s.Name, strings.TrimSpace(mark))
 	}
 	if p.CORS != nil {
-		_, _ = fmt.Fprintf(w, "cors: %s for %s %s\n", p.CORS.Status, assetDash(p.CORS.Origin), p.CORS.Message)
+		_, _ = fmt.Fprintf(w, "cors: %s for %s %s\n", p.CORS.Status, orDash(p.CORS.Origin), p.CORS.Message)
 	}
 	if p.Exposure != nil {
 		_, _ = fmt.Fprintf(w, "exposure: %s anonymous read=%t status=%d %s\n", p.Exposure.URL, p.Exposure.Public, p.Exposure.Status, p.Exposure.Error)
@@ -81,7 +74,7 @@ func printAssetUsage(w io.Writer, name string, u apiclient.AssetUsage) {
 	if c.Estimated {
 		label = "Estimated cost"
 	}
-	_, _ = fmt.Fprintf(w, "\n%s per month (list prices as of %s, not your invoice), egress %.1f GB:\n", label, assetDash(c.PriceTableDate), c.EgressGB)
+	_, _ = fmt.Fprintf(w, "\n%s per month (list prices as of %s, not your invoice), egress %.1f GB:\n", label, orDash(c.PriceTableDate), c.EgressGB)
 	tw := newStackTable(w)
 	_, _ = fmt.Fprintln(tw, "PRESET\tSTORAGE\tEGRESS\tTOTAL")
 	for _, l := range append([]apiclient.AssetCostLine{c.Current}, c.Compare...) {
@@ -101,7 +94,7 @@ func printAssets(w io.Writer, page apiclient.AssetList) {
 	tw := newStackTable(w)
 	_, _ = fmt.Fprintln(tw, "KEY\tSIZE\tTYPE\tMODIFIED")
 	for _, a := range page.Assets {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", a.Key, humanBytes(a.Size), assetDash(a.ContentType), assetDash(a.LastModified))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", a.Key, humanBytes(a.Size), orDash(a.ContentType), orDash(a.LastModified))
 	}
 	_ = tw.Flush()
 	if page.Cursor != "" {
@@ -117,7 +110,7 @@ func printAssetURLs(w io.Writer, u apiclient.AssetURLs) {
 		_, _ = fmt.Fprintf(w, "CDN URL:    %s\n", u.CDNURL)
 	}
 	if u.PresignedURL != "" {
-		_, _ = fmt.Fprintf(w, "presigned URL (expires %s): %s\n", assetDash(u.PresignedExpires), u.PresignedURL)
+		_, _ = fmt.Fprintf(w, "presigned URL (expires %s): %s\n", orDash(u.PresignedExpires), u.PresignedURL)
 	}
 	for _, n := range u.Notes {
 		_, _ = fmt.Fprintf(w, "note: %s\n", n)

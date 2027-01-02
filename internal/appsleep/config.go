@@ -2,9 +2,9 @@ package appsleep
 
 import (
 	"os"
-	"strconv"
 	"time"
 
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/sleepbounds"
 )
 
@@ -107,7 +107,7 @@ func ConfigFromEnv(getenv func(string) string) Config {
 		WakeProbeInterval:       envDuration(getenv, EnvWakeProbeInterval, DefaultWakeProbeInterval),
 		RouteWait:               envDuration(getenv, EnvRouteWait, DefaultRouteWait),
 	}
-	if f, err := strconv.ParseFloat(getenv(EnvHoldHeadroom), 64); err == nil && f >= 1 {
+	if f := envnum.Float(getenv(EnvHoldHeadroom), 0); f >= 1 {
 		c.HoldHeadroom = f
 	}
 	return c.normalized()
@@ -139,15 +139,12 @@ func (c Config) HoldTimeout(p95Ms *int64) time.Duration {
 }
 
 func envInt64(getenv func(string) string, key string, def int64) int64 {
-	if n, err := strconv.ParseInt(getenv(key), 10, 64); err == nil && n >= 0 {
+	if n := envnum.Int64(getenv(key), def); n >= 0 {
 		return n
 	}
 	return def
 }
 
 func envDuration(getenv func(string) string, key string, def time.Duration) time.Duration {
-	if d, err := time.ParseDuration(getenv(key)); err == nil && d >= 0 {
-		return d
-	}
-	return def
+	return envnum.DurationNonNeg(getenv(key), def)
 }

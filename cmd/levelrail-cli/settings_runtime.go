@@ -269,7 +269,7 @@ func printRuntimeSettingsTable(out io.Writer, list runtimeSettingsListResource) 
 			mark = "*"
 			changed++
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", s.Key, formatRuntimeSettingValue(s.Value), s.Source, s.Apply, runtimeYesNo(s.PendingRestart), mark)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", s.Key, formatRuntimeSettingValue(s.Value), s.Source, s.Apply, yesNoWord(s.PendingRestart), mark)
 	}
 	_ = tw.Flush()
 	_, _ = fmt.Fprintf(out, "\n%d of %d changed from default (marked *).\n", changed, len(list.Settings))
@@ -284,7 +284,7 @@ func printRuntimeSettingHuman(out io.Writer, s runtimeSettingResource) {
 	_, _ = fmt.Fprintf(out, "default:          %s\n", formatRuntimeSettingValue(s.Default))
 	_, _ = fmt.Fprintf(out, "source:           %s\n", s.Source)
 	_, _ = fmt.Fprintf(out, "apply:            %s\n", s.Apply)
-	_, _ = fmt.Fprintf(out, "pending_restart:  %s\n", runtimeYesNo(s.PendingRestart))
+	_, _ = fmt.Fprintf(out, "pending_restart:  %s\n", yesNoWord(s.PendingRestart))
 }
 
 func formatRuntimeSettingValue(v any) string {
@@ -312,13 +312,6 @@ func formatRuntimeSettingValue(v any) string {
 	default:
 		return fmt.Sprint(t)
 	}
-}
-
-func runtimeYesNo(b bool) string {
-	if b {
-		return "yes"
-	}
-	return "no"
 }
 
 // runtimeSettingHints maps keys that look like runtime settings but live under

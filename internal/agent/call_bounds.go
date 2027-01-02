@@ -12,6 +12,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/agent/agentpb"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Env seeds for the bounds on one unary call to a node; the live values come
@@ -52,10 +53,7 @@ func SetCallBoundsSource(f func() CallBounds) {
 
 func envDuration(key string, fallback time.Duration) time.Duration {
 	// ref: 8ae450ef7236
-	if d, err := time.ParseDuration(os.Getenv(key)); err == nil && d > 0 {
-		return d
-	}
-	return fallback
+	return envnum.DurationPos(os.Getenv(key), fallback)
 }
 
 // currentBounds fills any unset value from env, then the default, so a zero

@@ -7,7 +7,12 @@ vi.mock('@tanstack/react-router', async () =>
   (await import('./testKit')).routerMock(),
 )
 const state = vi.hoisted(() => ({
-  r: {} as { items: unknown[]; isLoading: boolean },
+  r: {} as {
+    items: unknown[]
+    isLoading: boolean
+    incomplete?: boolean
+    refresh?: () => void
+  },
 }))
 vi.mock('@/queries/attention', () => ({ useAttentionItems: () => state.r }))
 vi.mock('@/components/status/actions/ItemFixAction', () => ({
@@ -30,6 +35,13 @@ describe('AttentionWidget', () => {
     expect(
       screen.getByText('All clear. Nothing needs attention.'),
     ).toBeInTheDocument()
+  })
+
+  it('gives no all clear when a source failed', () => {
+    state.r = { items: [], isLoading: false, incomplete: true }
+    renderWidget(<AttentionWidget />)
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(screen.queryByText('All clear. Nothing needs attention.')).toBeNull()
   })
 
   it('puts a raw error chain in plain words', () => {

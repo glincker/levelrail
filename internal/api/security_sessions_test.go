@@ -148,3 +148,30 @@ func TestAccountSecurity_TokenCannotTurnProtectionOff(t *testing.T) {
 		t.Fatalf("protection must stay on: %+v %v", s, err)
 	}
 }
+
+func TestSecuritySessions_EndsAtUsesTargetRules(t *testing.T) {
+	h := newCodeHarness(t, false)
+	other := &store.User{ID: "user_other", Email: "other@example.com", DisplayName: "Other", Abilities: []string{AbilityRead}, CreatedAt: time.Now()}
+	ctx := context.Background()
+	if err := h.db.CreateUser(ctx, *other); err != nil {
+		t.Fatal(err)
+	}
+	h.userSession()
+	theirs := sessionCookieForTest(t, h.rt, other.ID)
+	admin := adminSessionForTest(t, h)
+
+	_, list := listSessionsFor(t, h, theirs, "")
+	if s := list.Sessions[0]; s.Remembered || time.Until(s.EndsAt) > 8*time.Hour {
+		t.Fatalf("normal session ends at its idle limit: %+v", s)
+	}
+	if !h.rt.markRemembered(ctx, other.ID, theirs.Value, time.Now()) {
+		t.Fatal("not remembered")
+	}
+	if err := h.rt.libSessions.SetSessionExpiry(ctx, theirs.Value, time.Now().Add(30*24*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	_, list = listSessionsFor(t, h, admin, "?user_id="+other.ID)
+	if s := list.Sessions[0]; !s.Remembered || time.Until(s.EndsAt) < 6*24*time.Hour || time.Until(s.EndsAt) > 7*24*time.Hour {
+		t.Fatalf("kept session: %+v", s)
+	}
+}

@@ -42,9 +42,10 @@ func (rt *Router) handleAdoptDiscovery(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	hosts, err := inspector.InspectHostContainers(ctx, adoptEnvSecret)
 	self := readSelf()
+	unreadable := 0
 	if skipped := (*docker.UndecodableContainersError)(nil); errors.As(err, &skipped) && !maybeOwnContainer(self, skipped.IDs) {
 		rt.logger.Warn("api: adopt discovery skipped containers it cannot read", slog.Any("containers", skipped.IDs), slog.String("error", err.Error()))
-		err = nil
+		unreadable, err = len(skipped.IDs), nil
 	}
 	if err != nil {
 		rt.internalError(w, "api: adopt discovery failed", err)
@@ -52,6 +53,7 @@ func (rt *Router) handleAdoptDiscovery(w http.ResponseWriter, r *http.Request) {
 	}
 	rep := adopt.FindOwn(hosts, self).Hide(adopt.Build(hosts))
 	rt.markAdopted(ctx, &rep)
+	rep.Unreadable = unreadable
 	writeJSON(w, http.StatusOK, rep)
 }
 

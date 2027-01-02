@@ -87,6 +87,9 @@ func runBackupsRestoreAsNew(prog string, args []string, stdout, stderr io.Writer
 			func(r apiclient.CloneRestoreResource) listedAttempt { return listedAttempt{r.ID, r.Status, r.Error} },
 			func(ctx context.Context) ([]apiclient.CloneRestoreResource, error) {
 				return client.ListCloneRestores(ctx, name)
+			}, waitNext{
+				history: fmt.Sprintf("%s backups clone-restores %s", prog, name),
+				retry:   fmt.Sprintf("%s backups restore-as-new %s --backup %s --new-name %s", prog, name, backupID, newName),
 			})
 		if code == exitOK && !jsonOut && !wantsMachineOutput(fs) {
 			printLinkNext(context.Background(), client, prog, newName, stderr)

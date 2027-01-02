@@ -102,8 +102,12 @@ func printNodeProvisionsTable(out io.Writer, provisions []nodeProvisionResource)
 	_ = tw.Flush()
 	// A kept server is still billing, so its reason must not need a second command.
 	for _, p := range provisions {
-		if strings.Contains(p.FailureReason, "kept: ") {
-			_, _ = fmt.Fprintf(out, "%s: %s\n", p.ID, p.FailureReason)
+		failed := p.Status == "failed" && p.FailureReason != ""
+		if failed || strings.Contains(p.FailureReason, "kept: ") {
+			_, _ = fmt.Fprintf(out, "%s: %s\n", p.ID, sanitizeServerText(p.FailureReason))
+		}
+		if failed {
+			_, _ = fmt.Fprintf(out, "  details: nodes provisions show %s\n", p.ID)
 		}
 	}
 }

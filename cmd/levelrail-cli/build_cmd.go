@@ -112,6 +112,6 @@ func runBuildRepoCommand(prog, verb string, args []string, stdout, stderr io.Wri
 			_, _ = fmt.Fprintln(stdout, "no framework detected (pick a build type manually)")
 			return
 		}
-		_, _ = fmt.Fprintf(stdout, "detected: %s (provider: %s)\n", res.FrameworkName, dashIfEmpty(res.Provider))
+		_, _ = fmt.Fprintf(stdout, "detected: %s (provider: %s)\n", res.FrameworkName, orDash(res.Provider))
 	})
 }

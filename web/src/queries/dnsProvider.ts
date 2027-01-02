@@ -8,8 +8,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
-import { methodSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 export interface DnsProviderInfo {
   id: string
@@ -79,25 +78,18 @@ function basePath(app?: string): string {
     : '/api/v1/settings/dns-provider'
 }
 
-async function request<T>(
+function request<T>(
   path: string,
   method: string,
   body?: DnsProviderRequest,
   signal?: AbortSignal,
 ): Promise<T> {
-  const res = await fetch(path, {
+  return apiRequest<T>(path, {
     method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-    signal: methodSignal(method, signal),
+    body,
+    signal,
+    fallbackMessage: 'dns provider request failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `dns provider request failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
 }
 
 export function dnsProviderQueryOptions(app?: string) {

@@ -22,12 +22,31 @@ type PreviewReplayItem struct {
 	ShapeAdded   []string          `json:"shape_added,omitempty"`
 	ShapeRemoved []string          `json:"shape_removed,omitempty"`
 	Differs      bool              `json:"differs"`
+	Reasons      []string          `json:"reasons,omitempty"`
+	Compared     bool              `json:"compared"`
+	Refused      bool              `json:"refused,omitempty"`
+	Slower       bool              `json:"slower,omitempty"`
+}
+
+// PreviewReplayCounts are the numbers behind a replay verdict.
+type PreviewReplayCounts struct {
+	Captured int `json:"captured"`
+	Eligible int `json:"eligible"`
+	Selected int `json:"selected"`
+	Replayed int `json:"replayed"`
+	Compared int `json:"compared"`
+	Refused  int `json:"refused"`
+	Differs  int `json:"differs"`
+	Slower   int `json:"slower"`
 }
 
 // PreviewReplay is one replay run.
 type PreviewReplay struct {
 	Items   []PreviewReplayItem `json:"items"`
 	Differs int                 `json:"differs"`
+	// Verdict is same, different or inconclusive; empty from an older server.
+	Verdict string              `json:"verdict,omitempty"`
+	Counts  PreviewReplayCounts `json:"counts"`
 }
 
 // ReplayAgainstPreview replays recently captured reads of appName against its preview.

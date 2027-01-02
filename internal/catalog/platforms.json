@@ -585,15 +585,6 @@
       "checked_at": "2026-11-01T04:36:49Z"
     },
     {
-      "image": "dagster/dagster-celery-k8s",
-      "tag": "1.13.35",
-      "platforms": [
-        "linux/amd64",
-        "linux/arm64"
-      ],
-      "checked_at": "2026-12-28T18:21:09Z"
-    },
-    {
       "image": "databasus/databasus",
       "tag": "v3.78.0",
       "platforms": [
@@ -3367,15 +3358,6 @@
       "checked_at": "2026-12-09T08:13:34Z"
     },
     {
-      "image": "openproject/openproject",
-      "tag": "18.0.3",
-      "platforms": [
-        "linux/amd64",
-        "linux/arm64"
-      ],
-      "checked_at": "2026-12-28T18:21:09Z"
-    },
-    {
       "image": "orangehrm/orangehrm",
       "tag": "latest",
       "platforms": [
@@ -4957,10 +4939,6 @@
     "cyberchef": [
       "linux/amd64"
     ],
-    "dagster": [
-      "linux/amd64",
-      "linux/arm64"
-    ],
     "dashy": [
       "linux/amd64",
       "linux/arm64"
@@ -5944,10 +5922,6 @@
       "linux/riscv64"
     ],
     "openobserve": [
-      "linux/amd64",
-      "linux/arm64"
-    ],
-    "openproject": [
       "linux/amd64",
       "linux/arm64"
     ],

@@ -151,7 +151,21 @@ func restoreDomainSettingsTx(ctx context.Context, tx *sql.Tx, domain, raw string
 	if err := revokeKeysOfOtherTeamTx(ctx, tx, domain, snap.Team); err != nil {
 		return nil, err
 	}
+	if err := clearWAFExclusionsOfOtherTeamTx(ctx, tx, domain, snap.Team); err != nil {
+		return nil, err
+	}
 	return restored, nil
+}
+
+// clearWAFExclusionsOfOtherTeamTx drops the rule exclusions of domain unless team, which chose them,
+// owns the domain now. An unknown team counts as another one.
+func clearWAFExclusionsOfOtherTeamTx(ctx context.Context, tx *sql.Tx, domain, team string) error {
+	if _, err := tx.ExecContext(ctx, `UPDATE domain_waf SET excluded_rule_ids = '[]' WHERE domain = ?
+		AND NOT EXISTS (SELECT 1 FROM service_domains WHERE domain = ? AND team_id = ? AND team_id <> '')`,
+		domain, domain, team); err != nil {
+		return fmt.Errorf("store: clear waf exclusions of %q: %w", domain, err)
+	}
+	return nil
 }
 
 // revokeKeysOfOtherTeamTx revokes the live keys of domain unless team, which handed them out, owns

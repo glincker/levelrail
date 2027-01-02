@@ -13,6 +13,7 @@ import (
 
 	"golang.org/x/sync/singleflight"
 
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/gitprovider"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -46,15 +47,9 @@ type Config struct {
 // ConfigFromEnv reads the cache bounds from the environment.
 func ConfigFromEnv() Config {
 	c := Config{TTL: defaultCacheTTL, StaleMax: defaultCacheStaleMax, RefreshMin: defaultRefreshFloor, MaxItems: defaultListMax}
-	if d, err := time.ParseDuration(os.Getenv(envCacheTTL)); err == nil && d >= 0 {
-		c.TTL = d
-	}
-	if d, err := time.ParseDuration(os.Getenv(envCacheStaleMax)); err == nil && d >= 0 {
-		c.StaleMax = d
-	}
-	if d, err := time.ParseDuration(os.Getenv(envRefreshMin)); err == nil && d >= 0 {
-		c.RefreshMin = d
-	}
+	c.TTL = envnum.DurationNonNeg(os.Getenv(envCacheTTL), c.TTL)
+	c.StaleMax = envnum.DurationNonNeg(os.Getenv(envCacheStaleMax), c.StaleMax)
+	c.RefreshMin = envnum.DurationNonNeg(os.Getenv(envRefreshMin), c.RefreshMin)
 	if n, ok := envInt(envListMax); ok && n > 0 {
 		c.MaxItems = n
 	}

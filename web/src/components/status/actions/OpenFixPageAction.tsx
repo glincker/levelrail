@@ -17,6 +17,7 @@ const LABEL_KEY: Record<string, string> = {
   restore_failed: 'restore',
   move_failed: 'move',
   auto_promote_failed: 'promote',
+  mail_stuck: 'mail',
 }
 
 // These need a human judgment, so the button goes to the page where it is made.

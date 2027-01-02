@@ -121,6 +121,26 @@ func TestComposeMux_WebhookHandlerConfigured_ReceivesPost(t *testing.T) {
 	}
 }
 
+func TestComposeMux_RemoteMCPAndOAuthReachAPIHandler(t *testing.T) {
+	var hit string
+	apiHandler := http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { hit = r.URL.Path })
+	webHandler := http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})
+	mux := composeMux(apiHandler, nil, webHandler)
+	for path, want := range map[string]bool{
+		"/mcp": true, "/oauth/authorize": true, "/oauth/token": true,
+		"/.well-known/oauth-protected-resource":     true,
+		"/.well-known/oauth-protected-resource/mcp": true,
+		"/.well-known/oauth-authorization-server":   true,
+		"/oauth/consent": false, "/oauth/complete": false,
+	} {
+		hit = ""
+		mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, path, nil))
+		if (hit == path) != want {
+			t.Errorf("%s reached the API = %v, want %v", path, hit == path, want)
+		}
+	}
+}
+
 func TestComposeMux_RootAPIPathsReachAPIHandler(t *testing.T) {
 	for _, path := range []string{"/metrics", "/.well-known/jwks.json", ingressdriver.DiagnosticPath} {
 		t.Run(path, func(t *testing.T) {

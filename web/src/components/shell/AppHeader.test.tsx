@@ -51,6 +51,7 @@ vi.mock('../language/HeaderLanguageSelect', () => ({
 vi.mock('./NotificationCenter', () => ({ NotificationCenter: () => null }))
 vi.mock('../cli/CliStatusBadge', () => ({ CliStatusBadge: () => null }))
 vi.mock('../cli/CliModal', () => ({ CliModal: () => null }))
+vi.mock('./DeployingNowButton', () => ({ DeployingNowButton: () => null }))
 vi.mock('./InboxBadge', () => ({ InboxBadge: () => null }))
 vi.mock('./WhatsNewPanel', () => ({ WhatsNewPanel: () => null }))
 vi.mock('../CleanUpDockerDialog', () => ({ CleanUpDockerDialog: () => null }))

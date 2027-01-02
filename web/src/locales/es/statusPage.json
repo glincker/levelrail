@@ -90,6 +90,7 @@
     "unknown": "No se pudo comprobar quién recibe correo."
   },
   "incidents": {
+    "spansPages": "Estos componentes están en distintas páginas de estado. El título y los mensajes aparecerán en cada una de esas páginas.",
     "past": "Anuncios anteriores ({{total}})",
     "window": "Ventana: {{start}} a {{end}}",
     "affectedList": "Afectados: {{names}}",
@@ -189,9 +190,15 @@
     "confirmed": "Confirmado",
     "confirmTitle": "¿Quitar {{email}}?",
     "confirmBody": "Esta dirección dejará de recibir correos de incidentes.",
-    "confirmAction": "Quitar"
+    "confirmAction": "Quitar",
+    "exportShown": "Exportar los mostrados",
+    "email": "Correo",
+    "status": "Estado"
   },
   "webhooks": {
+    "page": "Página de estado",
+    "mainPage": "Página principal",
+    "onPage": "Página: {{title}}",
     "active": "Activo",
     "add": "Añadir webhook",
     "allEvents": "Todos los eventos",
@@ -419,5 +426,36 @@
     "deleteWarn": "Los anuncios publicados no cambian.",
     "status": "Se abre con el estado: {{status}}",
     "empty": "Rellena el formulario, ponle nombre y guárdalo para reutilizarlo."
+  },
+  "password": {
+    "label": "Contraseña de la página",
+    "on": "Los visitantes deben introducir una contraseña. Escribe una nueva para cambiarla.",
+    "off": "Cualquiera con el enlace puede leer la página. De 8 a 72 caracteres.",
+    "set": "Establecer contraseña",
+    "remove": "Quitar contraseña",
+    "saved": "Contraseña guardada.",
+    "removed": "Contraseña eliminada.",
+    "tooLong": "La contraseña supera los 72 bytes. Las letras acentuadas y no latinas cuentan más de una vez.",
+    "plainHttp": "Esta página usa HTTP sin cifrar, así que la contraseña se puede leer en el trayecto."
+  },
+  "subPages": {
+    "releaseTitle": "¿Mover {{name}} a la página principal?",
+    "releaseBody": "Saldrá de {{title}}. Sus incidentes anteriores serán visibles en la página de estado principal.",
+    "releaseConfirm": "Mover a la página principal",
+    "heading": "Páginas de estado adicionales",
+    "intro": "Cada página adicional tiene su propia dirección y muestra solo los componentes que muevas a ella. No tiene suscripciones por correo ni dominio propio.",
+    "slug": "Nombre en la dirección",
+    "slugHint": "Letras minúsculas, números y guiones.",
+    "title": "Título",
+    "add": "Añadir página",
+    "empty": "Aún no hay páginas adicionales.",
+    "published": "Publicada",
+    "components": "Componentes en {{title}}",
+    "elsewhere": "en otra página",
+    "noComponents": "Añada componentes primero.",
+    "delete": "Eliminar {{title}}",
+    "deleteTitle": "Eliminar página de estado",
+    "deleteBody": "¿Eliminar {{title}}? Su dirección pública dejará de funcionar.",
+    "deleteBlocked": "Desmarque primero sus componentes para que su historial no pase a la página principal."
   }
 }

@@ -19,5 +19,12 @@
   "summaryNone": "尚无完整验证,{{total}} 个资源中已验证 {{proven}} 个。",
   "localOnly": "恢复演练需要远程备份目标。请在此连接一个，然后为该应用的备份选择它。",
   "noBackup": "恢复演练至少需要一个备份。请在备份页面立即备份。",
-  "openBackups": "打开备份"
+  "openBackups": "打开备份",
+  "notMeasured": "未测量",
+  "recovery": "恢复耗时 {{value}}，测量于 {{age}}",
+  "recoveryNone": "恢复时间：未测量",
+  "dataWindow": "数据窗口：{{value}}",
+  "appRecovery": "应用恢复时间：{{value}}。",
+  "appRecoverySum": "应用恢复时间：{{value}}（由多次单独恢复相加）。",
+  "appDataWindow": "应用数据窗口：{{value}}。"
 }

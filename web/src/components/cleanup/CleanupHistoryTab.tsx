@@ -25,7 +25,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { formatAbsolute } from '../../lib/dateFormat'
-import { formatSize } from '../../lib/format'
+import { formatCount, formatSize } from '../../lib/format'
 import { groupRunsByDay, runsExportUrl } from '../../lib/cleanup'
 import { useCleanupOverview, useCleanupRuns } from '../../queries/cleanup'
 import type { CleanupRun, CleanupRunFilters } from '../../types/cleanup'
@@ -44,7 +44,7 @@ function useOutcome() {
   return (run: CleanupRun) => {
     const args = {
       count: run.rows,
-      rows: run.rows.toLocaleString(),
+      rows: formatCount(run.rows),
       size: formatSize(run.bytes),
     }
     if (run.rows === 0) {

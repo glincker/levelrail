@@ -56,7 +56,7 @@ func TestInterpolateRequiredErrorsWithoutValues(t *testing.T) {
 	}
 }
 
-func TestResolveMagicVarsInterpolatesEnvOnly(t *testing.T) {
+func TestResolveMagicVarsInterpolatesEnvAndCommand(t *testing.T) {
 	f, err := Parse([]byte("services:\n  web:\n    image: x:1\n    environment:\n      A: ${PORT:-8080}\n      B: ${NAME:?set NAME}\n      C: cost $$5 ${SERVICE_FQDN_WEB:-h}\n    command: [\"sh\", \"-c\", \"echo ${PORT:-1}\"]\n"))
 	if err != nil {
 		t.Fatal(err)
@@ -71,8 +71,8 @@ func TestResolveMagicVarsInterpolatesEnvOnly(t *testing.T) {
 	if env["A"] != "8080" || env["B"] != "n" || env["C"] != "cost $5 h" {
 		t.Fatalf("env = %v", env)
 	}
-	if got := f.Services["web"].Command[2]; got != "echo ${PORT:-1}" {
-		t.Fatalf("command must stay for the container shell, got %q", got)
+	if got := f.Services["web"].Command[2]; got != "echo 1" {
+		t.Fatalf("command is interpolated as Compose does, got %q", got)
 	}
 	f.InterpVars = nil
 	if _, _, err := ResolveMagicVars(mustParseReq(t), gen, per); err == nil || !strings.Contains(err.Error(), "set NAME") {
@@ -143,7 +143,11 @@ func TestInterpolateAuditMatrix(t *testing.T) {
 		{"${SET:-a}${EMPTY:-b}${UNSET-c}", "vbc"},
 		{"${UNSET:=d}", "${UNSET:=d}"},
 		{"price$", "price$"},
-		{"$SET", "$SET"},
+		{"$SET/$OTHER", "v/o"},
+		{"a $EMPTY b", "a  b"},
+		{"$UNSET $1 $@ $(x)", "$UNSET $1 $@ $(x)"},
+		{"$$SET", dollarSentinel + "SET"},
+		{"$SERVICE_PASSWORD_DB", "$SERVICE_PASSWORD_DB"},
 		{"${SET:?}", "v"},
 		{"${1BAD:-x}", "${1BAD:-x}"},
 		{"http://${UNSET:-localhost}:${PORT:-8080}/", "http://localhost:8080/"},

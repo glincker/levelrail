@@ -34,7 +34,6 @@
     "emptyAction": "Abrir ajustes de la fuente",
     "noTrust": "Esta versión no tiene claves de firma de anuncios, por lo que no se puede mostrar ningún aviso.",
     "stale": "La última fuente verificada ha caducado. No se muestra nada más reciente que ella.",
-    "lastError": "Último problema al descargar: {{message}}",
     "notices": "Avisos",
     "newsletter": "Boletín",
     "newsletterHint": "Lista discreta, nunca se muestra en el banner ni en la lista de atención.",
@@ -52,7 +51,20 @@
     "snoozed": "Pospuesto hasta {{date}}",
     "locked": "Permanece hasta instalar la actualización",
     "upgrade": "Abrir Actualizaciones",
-    "actionFailed": "No funcionó. Inténtelo de nuevo."
+    "actionFailed": "No funcionó. Inténtelo de nuevo.",
+    "fetchError": {
+      "fetch_failed": "No se pudo acceder al canal de anuncios. Se volverá a intentar más tarde.",
+      "fetch_status": "El servidor del canal de anuncios no está entregando el canal ahora. Se volverá a intentar más tarde.",
+      "bad_signature": "No se pudo verificar el canal de anuncios, así que no se muestra nada de él.",
+      "no_trusted_signature": "No se pudo verificar el canal de anuncios, así que no se muestra nada de él.",
+      "replay": "No se pudo verificar el canal de anuncios, así que no se muestra nada de él.",
+      "sequence_jump": "No se pudo verificar el canal de anuncios, así que no se muestra nada de él.",
+      "feed_expired": "No se pudo verificar el canal de anuncios, así que no se muestra nada de él.",
+      "too_large": "No se pudo leer el canal de anuncios, así que no se muestra nada de él.",
+      "bad_schema": "No se pudo leer el canal de anuncios, así que no se muestra nada de él.",
+      "bad_json": "No se pudo leer el canal de anuncios, así que no se muestra nada de él.",
+      "not_https": "La dirección del canal de anuncios debe empezar por https."
+    }
   },
   "card": {
     "title": "Anuncios",

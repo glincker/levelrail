@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isHiddenError } from '@/lib/attentionIncomplete'
+import { LoadError } from '@/components/LoadError'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { SlidersHorizontalGlassIcon } from '@thesvg/ui-react'
 import {
@@ -64,7 +66,17 @@ export function PreviewPolicyCard({ appName }: { appName: string }) {
   const policy = usePreviewPolicy(appName)
   const imageStatus = useImageStatus(appName)
 
-  if (!gitSource.data) return null
+  if (!gitSource.data) {
+    // 404 means no git source, so the card stays hidden.
+    if (!gitSource.error || isHiddenError(gitSource.error)) return null
+    return (
+      <LoadError
+        title={t('policy.title')}
+        error={gitSource.error}
+        onRetry={() => void gitSource.refetch()}
+      />
+    )
+  }
 
   return (
     <Card>

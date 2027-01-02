@@ -1,10 +1,8 @@
-import { lazy, Suspense, useState } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CircleCheckGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import { toast } from '@/components/ui/toast'
-import { checkMailDns, type MailCheckReport } from '@/queries/mailDns'
+import { useMailDnsChecks, type MailCheckReport } from '@/queries/mailDns'
 import { isMailUp, type MailStatus } from '@/queries/mailStatus'
 import { useMailBackups } from '../../queries/mailBackup'
 import {
@@ -14,7 +12,7 @@ import {
 } from '../../queries/mailMailboxes'
 import { MailChecklist } from './MailChecklist'
 import { MailNextStep } from './MailNextStep'
-import { nextStepOf } from './mailSetup'
+import { MAX_CHECKED_DOMAINS, mailDomainNames, nextStepOf } from './mailSetup'
 import { MailPortsCard } from './MailPortsCard'
 import type { MailTab } from './mailTabs'
 import { formatDate } from '@/lib/formatDate'
@@ -27,7 +25,8 @@ interface Props {
   status: MailStatus
   report: MailCheckReport | undefined
   domain: string
-  onReport: (r: MailCheckReport) => void
+  details: boolean
+  onDetails: (open: boolean) => void
   onPreview: () => void
   onTab: (tab: MailTab) => void
 }
@@ -40,13 +39,13 @@ export function MailOverview({
   status,
   report,
   domain,
-  onReport,
+  details,
+  onDetails,
   onPreview,
   onTab,
 }: Props) {
   const { t } = useTranslation('mailServer')
   const up = isMailUp(status)
-  const [details, setDetails] = useState(false)
   const backups = useMailBackups(up ? (status.app ?? '') : '').data
   const queue = useMailQueue(up).data
   const domains = useMailDomains(up).data
@@ -59,47 +58,25 @@ export function MailOverview({
           backups: backups.backups?.length ?? 0,
         }
       : undefined
-  const done = up && nextStepOf(status, report, facts) === null
-  const checkDomain = domain || status.domain || domains?.[0]?.domain || ''
-  const check = useMutation({
-    mutationFn: () => checkMailDns({ domain: checkDomain }),
-    onSuccess: onReport,
-    onError: (e) =>
-      toast.add({
-        title: e instanceof Error ? e.message : t('ov.checkFailed'),
-        type: 'error',
-      }),
-  })
-  const items = report?.items ?? []
-  const pass = items.filter((i) => i.status === 'pass').length
+  // Same live checks as the daily panel, so both agree on DNS problems.
+  const checks = useMailDnsChecks(
+    up
+      ? mailDomainNames(status, domains ?? []).slice(0, MAX_CHECKED_DOMAINS)
+      : [],
+  )
+  const failing = checks.find((q) =>
+    q.data?.items.some((i) => i.status === 'fail' || i.status === 'warn'),
+  )?.data
+  const shownReport = failing ?? report
+  const done =
+    up &&
+    !checks.some((q) => q.isPending) &&
+    nextStepOf(status, shownReport, facts) === null
   const last = backups?.backups?.[0]
   return (
     <div className="space-y-3">
       {up ? (
         <ul aria-label={t('ov.statsLabel')} className="flex flex-wrap gap-2">
-          <li>
-            <button
-              type="button"
-              className={chipClass}
-              onClick={() => onTab('domains')}
-            >
-              {report
-                ? t('ov.chips.dns', { pass, total: items.length })
-                : t('ov.chips.dnsNone')}
-            </button>
-          </li>
-          {!report && checkDomain ? (
-            <li>
-              <Button
-                size="xs"
-                variant="outline"
-                disabled={check.isPending}
-                onClick={() => check.mutate()}
-              >
-                {check.isPending ? t('dns.checking') : t('ov.checkDns')}
-              </Button>
-            </li>
-          ) : null}
           <li>
             <button
               type="button"
@@ -131,14 +108,14 @@ export function MailOverview({
               size="xs"
               variant="ghost"
               aria-expanded={details}
-              onClick={() => setDetails((v) => !v)}
+              onClick={() => onDetails(!details)}
             >
               {details ? t('ov.hideDetails') : t('ov.details')}
             </Button>
           </div>
           {details ? (
             <>
-              <MailChecklist report={report} status={status} />
+              <MailChecklist report={shownReport} status={status} />
               <MailPortsCard />
               {up ? (
                 <Suspense fallback={null}>
@@ -152,11 +129,11 @@ export function MailOverview({
         <>
           <MailNextStep
             status={status}
-            report={report}
+            report={shownReport}
             domain={domain}
             onPreview={onPreview}
           />
-          <MailChecklist report={report} status={status} />
+          <MailChecklist report={shownReport} status={status} />
           <MailPortsCard />
           {up ? (
             <Suspense fallback={null}>

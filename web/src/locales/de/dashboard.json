@@ -632,5 +632,71 @@
     "following": "Gefolgt",
     "title": "Gefolgte Apps",
     "enablePush": "Aktivieren Sie Browser-Push unter Einstellungen, Benachrichtigungskanäle, um Deploy-Meldungen zu erhalten."
+  },
+  "sinceVisit": {
+    "title": "Seit deinem letzten Besuch",
+    "deploys": "Deploys",
+    "failures": "Fehler",
+    "restarts": "Neustarts",
+    "rollbacks": "Rollbacks",
+    "alerts": "Alarme",
+    "action": {
+      "logs": "Fehler ansehen",
+      "deploys": "Deploys öffnen",
+      "alerts": "Alarme öffnen"
+    },
+    "row": {
+      "failed": "Deploy von {{name}} fehlgeschlagen",
+      "deployed": "{{name}} wurde deployt",
+      "restarted": "{{name}} wurde neu gestartet",
+      "rolledBack": "{{name}} wurde zurückgesetzt",
+      "alert": "Alarm: {{name}}"
+    }
+  },
+  "fixSafe": {
+    "button": "Alle sicheren beheben ({{count}})",
+    "title": "Alle sicheren Probleme beheben",
+    "description": "Diese laufen nacheinander. Nichts wird neu gestartet oder neu deployt.",
+    "confirm": "{{count}} Aktionen ausführen",
+    "pending": "Läuft",
+    "close": "Schließen",
+    "change": {
+      "backup-now": "{{name}} jetzt sichern",
+      "drill-now": "Letztes Backup von {{name}} in eine Testkopie wiederherstellen",
+      "run-task": "Fehlgeschlagene geplante Aufgabe von {{name}} einmal ausführen"
+    },
+    "state": {
+      "waiting": "Wartet",
+      "running": "Läuft",
+      "done": "Fertig",
+      "failed": "Fehlgeschlagen",
+      "slow": "Läuft noch",
+      "busy": "Läuft bereits"
+    },
+    "copyNote": "Kopierwiederholungen brauchen ein Passwort, starte sie daher in ihrer eigenen Zeile."
+  },
+  "swimlane": {
+    "title": "Flottenzustand",
+    "windowLabel": "Zeitfenster",
+    "window": {
+      "day": "24 Stunden",
+      "week": "7 Tage"
+    },
+    "status": {
+      "up": "Aktiv",
+      "degraded": "Beeinträchtigt",
+      "down": "Ausgefallen",
+      "stopped": "Gestoppt",
+      "unknown": "Keine Daten"
+    },
+    "segment": "{{name}}: {{status}}, {{from}} bis {{to}}",
+    "marker": {
+      "deploy": "Deployment von {{name}}, {{at}}",
+      "deploy_failed": "Fehlgeschlagenes Deployment von {{name}}, {{at}}",
+      "alert": "Alarm {{label}} bei {{name}}, {{at}}"
+    },
+    "note": "Aktiv bedeutet, dass kein Alarm und kein Neustart erfasst wurde.",
+    "truncated_one": "Nur die erste {{count}} App wird angezeigt.",
+    "truncated_other": "Nur die ersten {{count}} Apps werden angezeigt."
   }
 }

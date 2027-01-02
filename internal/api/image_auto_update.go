@@ -232,7 +232,11 @@ func (rt *Router) imageUpdateSkipReason(ctx context.Context, svc store.DesiredSe
 		return "built from source, redeploy from git instead"
 	case svc.Suspended:
 		return "app is stopped"
-	case rt.hasRunningDeployAttempt(ctx, svc.Name):
+	}
+	if running, err := rt.runningDeployAttempt(ctx, svc.Name); err != nil {
+		rt.logger.Warn("api: image update waiting, deploy history unreadable", slog.String("name", svc.Name), slog.String("error", err.Error()))
+		return "could not check for a running deploy"
+	} else if running {
 		return "a deploy is already running"
 	}
 	if st, ok := rt.apps.(appProtectionStore); ok {

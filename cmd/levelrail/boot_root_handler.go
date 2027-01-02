@@ -41,6 +41,7 @@ import (
 	"github.com/glincker/levelrail/internal/reconcile"
 	registryreconcile "github.com/glincker/levelrail/internal/reconcile/registry"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/sandbox"
 	"github.com/glincker/levelrail/internal/scheduledtask"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/selfupgrade"
@@ -291,6 +292,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			opts = append(opts, api.WithCloudflareHub(d.cloudflareHub))
 		}
 		opts = append(opts, api.WithHetznerHub(hetznerhub.New(secretsManager)))
+		opts = append(opts, api.WithSandboxHub(sandbox.NewService(api.SandboxHubStore(db), secretsManager, "")))
 		opts = append(opts, api.WithAWSHub(awshub.New(secretsManager, cloudconn.NewAWSProvider(cloudconn.AWSOptions{}))))
 		opts = append(opts, api.WithDigitalOceanHub(dohub.New(secretsManager, secrets.ErrValueNotFound)))
 		// Route53 DNS-01's access key pair (a second, independent ACME
@@ -374,6 +376,8 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			bootCtx = context.Background()
 		}
 		pitrRunner.RecoverInterruptedClones(bootCtx, logger, func(name string) string { return "db-" + name })
+		pitrRunner.RecoverHeldRestores(bootCtx, logger, func(name string) string { return "db-" + name })
+		prot := newBackupProtection(db, creds, client, routedStorage(agentRegistry), backupRunner, logger)
 		opts = append(opts,
 			api.WithBackupSecrets(secretsManager),
 			// Registry credentials (build.type: image's optional
@@ -426,7 +430,8 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 				Volumes:        client,
 				Identities:     backupIdentities(backupRunner),
 			}),
-			api.WithBackupProtection(newBackupProtection(db, creds, client, routedStorage(agentRegistry), backupRunner, logger), db),
+			api.WithBackupProtection(prot, db),
+			api.WithUpgradeRehearser(newUpgradeRehearsals(db, prot, logger)),
 			// Streams the object straight back rather than into a container's stdin.
 			api.WithBackupDownloader(&backup.DownloadRunner{
 				Store:      db,
@@ -582,6 +587,10 @@ func composeMux(apiHandler http.Handler, webhookHandler http.Handler, webHandler
 	mux.Handle("/readyz", apiHandler)
 	mux.Handle("/metrics", apiHandler)
 	mux.Handle("/.well-known/jwks.json", apiHandler)
+	// Exact paths only: /oauth/consent and /oauth/complete stay dashboard pages.
+	for _, path := range remoteMCPPaths {
+		mux.Handle(path, apiHandler)
+	}
 	mux.Handle("/api/", apiHandler)
 	mux.Handle("/ofrep/", apiHandler)
 	mux.Handle("/public/", apiHandler)
@@ -596,6 +605,13 @@ func composeMux(apiHandler http.Handler, webhookHandler http.Handler, webHandler
 	}
 	mux.Handle("/", webHandler)
 	return mux
+}
+
+// remoteMCPPaths are the remote MCP endpoint and its OAuth server, all served by the API router.
+var remoteMCPPaths = []string{
+	"/mcp", "/oauth/authorize", "/oauth/token",
+	"/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp",
+	"/.well-known/oauth-authorization-server",
 }
 
 // tokenPageHandler serves a page whose URL holds a token: not indexed, cached or sent as a referrer.

@@ -136,6 +136,7 @@ export function SaveAsTemplateDialog({
       open={open}
       onOpenChange={handleOpenChange}
       size="sm"
+      keepOpenOnOutsidePress={formState.isDirty && !saveAsTemplate.isSuccess}
       trigger={
         control?.hideTrigger ? null : (
           <DialogTrigger

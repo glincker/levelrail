@@ -7,6 +7,7 @@ type AppNetworkAttachment struct {
 	Container string   `json:"container"`
 	IP        string   `json:"ip"`
 	Aliases   []string `json:"aliases"`
+	Detached  bool     `json:"detached,omitempty"`
 }
 
 // AppNetwork mirrors internal/api's appNetworkResource.

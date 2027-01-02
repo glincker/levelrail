@@ -76,3 +76,46 @@ func TestRun_AppsUpgradeYesNeedsCapabilityAcceptance(t *testing.T) {
 		t.Fatalf("posted %q, want the plan's capabilities echoed", posted)
 	}
 }
+
+func TestRun_AppsUpgradeWaitExitReflectsRun(t *testing.T) {
+	tests := []struct {
+		name  string
+		reads []int // status of each run read; the last repeats
+		state string
+		want  int
+	}{
+		{"still watching at the timeout", []int{http.StatusOK}, "watching", exitDeployTimeout},
+		{"one bad gateway then success", []int{http.StatusBadGateway, http.StatusOK}, "succeeded", exitOK},
+		{"permanent read error", []int{http.StatusForbidden}, "succeeded", exitAPIError},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			reads := 0
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				switch {
+				case r.Method == http.MethodPost:
+					w.WriteHeader(http.StatusAccepted)
+					_ = json.NewEncoder(w).Encode(apiclient.TemplateUpgradeRun{AppID: "web", State: "watching"})
+				case strings.HasSuffix(r.URL.Path, "/run"):
+					status := tc.reads[min(reads, len(tc.reads)-1)]
+					reads++
+					if status != http.StatusOK {
+						w.WriteHeader(status)
+						return
+					}
+					_ = json.NewEncoder(w).Encode(apiclient.TemplateUpgradeRun{AppID: "web", State: tc.state})
+				default:
+					_ = json.NewEncoder(w).Encode(apiclient.TemplateUpgradePlan{AppID: "web", HasChanges: true})
+				}
+			}))
+			defer srv.Close()
+
+			var out, errOut bytes.Buffer
+			args := []string{"apps", "upgrade", "web", "--yes", "--interval", "5ms", "--wait-timeout", "300ms", "--api-retries", "0", "--api-url", srv.URL}
+			if code := run("levelrail-cli-test", args, &out, &errOut, envMap()); code != tc.want {
+				t.Fatalf("exit = %d, want %d (stdout=%q stderr=%q)", code, tc.want, out.String(), errOut.String())
+			}
+		})
+	}
+}

@@ -4,7 +4,7 @@ import { Button } from './ui/button'
 import { EmptyState } from './ui/empty-state'
 import type { TimeRangeKey } from '../lib/timeRange'
 
-const WIDEST_RANGE_KEY: TimeRangeKey = '7d'
+const WIDEST_RANGE_KEY: TimeRangeKey = '30d'
 
 // Shared zero-result state for LogSearchPanel and DatabaseLogSearchPanel:
 // both search the same shape of data (a query plus a time-range preset)
@@ -13,9 +13,9 @@ const WIDEST_RANGE_KEY: TimeRangeKey = '7d'
 // from which resource kind's name appears in the fallback sentence.
 export interface LogSearchState {
   query: string
-  rangeKey: TimeRangeKey
-  setQuery: (value: string) => void
-  setRangeKey: (value: TimeRangeKey) => void
+  rangeKey: TimeRangeKey | 'all' | 'custom'
+  filtered?: boolean
+  clear: () => void
 }
 
 export function LogSearchEmptyState({
@@ -25,18 +25,16 @@ export function LogSearchEmptyState({
   resourceKind: 'app' | 'database'
   search: LogSearchState
 }) {
-  const { query, rangeKey, setQuery, setRangeKey } = search
+  const { query, rangeKey, filtered, clear } = search
   const { t } = useTranslation('observability')
-  const canBroaden = query.trim() !== '' || rangeKey !== WIDEST_RANGE_KEY
-
-  function clearFilters() {
-    setQuery('')
-    setRangeKey(WIDEST_RANGE_KEY)
-  }
+  const canBroaden =
+    filtered ||
+    query.trim() !== '' ||
+    (rangeKey !== WIDEST_RANGE_KEY && rangeKey !== 'all')
 
   return (
     <EmptyState
-      className="py-8"
+      className="py-8 wrap-anywhere"
       icon={<SearchGlassIcon className="size-6" />}
       title={t('logSearchEmpty.title')}
       description={
@@ -46,7 +44,7 @@ export function LogSearchEmptyState({
       }
       action={
         canBroaden ? (
-          <Button size="sm" variant="outline" onClick={clearFilters}>
+          <Button size="sm" variant="outline" onClick={clear}>
             {t('logSearchEmpty.clear')}
           </Button>
         ) : undefined

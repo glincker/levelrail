@@ -61,9 +61,13 @@ func (r *Runner) fireFollowers(ctx context.Context, task store.ScheduledTask, ru
 // startFollower checks exec access at fire time for every mode, then starts the run.
 func (r *Runner) startFollower(ctx context.Context, task store.ScheduledTask) error {
 	trig := Trigger{Kind: store.ScheduledTaskTriggerChain}
-	svc, err := r.Apps.GetDesiredService(ctx, task.ServiceName)
+	var svc *store.DesiredService
+	err := r.retryClaimed(ctx, task, func(ctx context.Context) (err error) {
+		svc, err = r.Apps.GetDesiredService(ctx, task.ServiceName)
+		return err
+	})
 	if err != nil {
-		return fmt.Errorf("load app %q: %w", task.ServiceName, err)
+		return r.recordLoadFailure(ctx, task, fmt.Sprintf("load app %q: %v", task.ServiceName, err))
 	}
 	if !svc.ExecEnabled {
 		return r.settleWithoutRunning(ctx, task, trig, store.ScheduledTaskStatusFailed,
@@ -76,4 +80,52 @@ func (r *Runner) startFollower(ctx context.Context, task store.ScheduledTask) er
 	}
 	_, err = r.Start(ctx, task, trig.Kind)
 	return err
+}
+
+// finalAttemptTimeout bounds each store call made once shutdown has begun.
+const finalAttemptTimeout = 5 * time.Second
+
+// retryClaimed retries fn within the job retry limits: a claimed fire cannot be fired again.
+// Shutdown ends the wait, after which fn gets one last bounded attempt.
+func (r *Runner) retryClaimed(ctx context.Context, task store.ScheduledTask, fn func(context.Context) error) error {
+	stop := r.Shutdown
+	if stop == nil {
+		stop = context.Background()
+	}
+	waitCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	defer context.AfterFunc(stop, cancel)()
+	try := func() error {
+		if stop.Err() == nil {
+			return fn(ctx)
+		}
+		last, done := context.WithTimeout(ctx, finalAttemptTimeout)
+		defer done()
+		return fn(last)
+	}
+	err := try()
+	for attempt := 1; err != nil && attempt <= r.limits().MaxRetries && stop.Err() == nil; attempt++ {
+		if serr := r.sleep(waitCtx, r.backoff(task, attempt)); serr != nil && stop.Err() == nil {
+			break
+		}
+		err = try()
+	}
+	return err
+}
+
+// recordLoadFailure writes the failed run; the fixed run ID keeps retries from adding a second row.
+func (r *Runner) recordLoadFailure(ctx context.Context, task store.ScheduledTask, message string) error {
+	id, err := NewRunID()
+	if err != nil {
+		return err
+	}
+	now := r.now()
+	row := store.ScheduledTaskRun{
+		ID: id, TaskID: task.ID, ServiceName: task.ServiceName, Trigger: store.ScheduledTaskTriggerChain,
+		Status: store.ScheduledTaskStatusFailed, StartedAt: now, FinishedAt: &now, Mode: modeOf(task), Message: message,
+	}
+	if err := r.retryClaimed(ctx, task, func(ctx context.Context) error { return r.History.CreateScheduledTaskRun(ctx, row) }); err != nil {
+		return fmt.Errorf("scheduledtask: record failed chain run for %q: %w", task.ID, err)
+	}
+	return r.retryClaimed(ctx, task, func(ctx context.Context) error { return r.record(ctx, task.ID, row.Status, message) })
 }

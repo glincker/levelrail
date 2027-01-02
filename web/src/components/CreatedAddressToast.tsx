@@ -2,14 +2,16 @@ import { useTranslation } from 'react-i18next'
 import { buttonVariants, Button } from '@/components/ui/button'
 import { copyText } from '@/lib/clipboard'
 import type { AppDetail } from '../types/appDetail'
+import { useDomainUrl } from './overview/useAppUrl'
 
 const DNS_FAILED = new Set(['error', 'conflict'])
 
 /** The new app's address and whether DNS is set up, inside the create toast. */
 export function CreatedAddressToast({ app }: { app: AppDetail }) {
   const { t } = useTranslation('appRows')
+  const toUrl = useDomainUrl(Boolean(app.auto_domain))
   if (!app.auto_domain) return null
-  const url = `https://${app.auto_domain}`
+  const url = toUrl(app.auto_domain)
   const failed = app.dns ? DNS_FAILED.has(app.dns.dns) : false
   const link = buttonVariants({ variant: 'outline', size: 'sm' })
   return (

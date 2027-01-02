@@ -96,6 +96,30 @@ export function buildClientConfig(
   return JSON.stringify(doc, null, 2) + '\n'
 }
 
+function base64(text: string): string {
+  return btoa(String.fromCharCode(...new TextEncoder().encode(text)))
+}
+
+/** buildInstallURL returns a one click install link, or null when the client has none. The token stays an env reference. */
+export function buildInstallURL(
+  client: AgentClientId,
+  input: McpConfigInput,
+): string | null {
+  if (client !== 'cursor' && client !== 'vscode') return null
+  const parsed = JSON.parse(buildClientConfig(client, input)) as {
+    mcpServers?: Record<string, ServerEntry>
+    servers?: Record<string, ServerEntry>
+  }
+  const entry = (parsed.mcpServers ?? parsed.servers)?.[input.serverKey]
+  if (!entry) return null
+  if (client === 'vscode') {
+    const server = { name: input.serverKey, ...entry }
+    return `vscode:mcp/install?${encodeURIComponent(JSON.stringify(server))}`
+  }
+  const config = encodeURIComponent(base64(JSON.stringify(entry)))
+  return `cursor://anysphere.cursor-deeplink/mcp/install?name=${encodeURIComponent(input.serverKey)}&config=${config}`
+}
+
 /** buildRemoteClientConfig renders the streamable HTTP entry; keep in sync with remoteMCPJSON in cmd/levelrail-cli/mcp_printconfig.go. */
 export function buildRemoteClientConfig(
   client: AgentClientId,

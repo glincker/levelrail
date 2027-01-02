@@ -28,6 +28,7 @@
     "target": "Ouvrir les cibles de sauvegarde",
     "disk": "Agrandir le disque",
     "scale": "Ouvrir la mise à l’échelle",
-    "promote": "Ouvrir l’application"
+    "promote": "Ouvrir l’application",
+    "mail": "Ouvrir les e-mails"
   }
 }

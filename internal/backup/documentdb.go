@@ -120,7 +120,7 @@ func startDocumentDBTool(ctx context.Context, rt docker.Runtime, containerName s
 }
 
 func (t *documentDBTool) remove() {
-	_ = t.rt.Remove(context.Background(), t.id, true)
+	_ = docker.RemoveDetached(context.Background(), t.rt, t.id)
 	t.untrack()
 }
 

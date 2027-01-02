@@ -17,7 +17,7 @@ func mapCaproverApplication(app caproverAppDefinition, rootDomain string, includ
 	out.Service.Domains = mapCaproverDomains(app, out.ServiceName, rootDomain)
 	out.Service.Port = app.ContainerHTTPPort
 	out.Issues = mapCaproverPorts(app.Ports, out.Issues)
-	out.Issues = mapCaproverVolumes(app, out.Issues)
+	out.Service.Volumes, out.Issues = mapCaproverVolumes(app, out.Service.BuildType, out.Issues)
 	out.Issues = mapCaproverProxyFlags(app, out.Issues)
 	out.Issues = mapCaproverInstanceCount(app.InstanceCount, out.Issues)
 	out.Service.EnvKeys, out.Service.EnvLiteral, out.Issues = mapCaproverEnv(app.EnvVars, includeSecretValues, out.Issues)
@@ -63,21 +63,17 @@ func mapCaproverPorts(ports []caproverPort, issues []migrationIssue) []migration
 	return issues
 }
 
-// mapCaproverVolumes reports persistent volumes as dropped: app.yaml has
-// no service-level volume field, so a CapRover app with persistent data
-// needs its storage recreated manually before this app is deployed.
-func mapCaproverVolumes(app caproverAppDefinition, issues []migrationIssue) []migrationIssue {
+// mapCaproverVolumes imports named volumes and warns about anything it cannot carry.
+func mapCaproverVolumes(app caproverAppDefinition, buildType string, issues []migrationIssue) ([]mappedVolume, []migrationIssue) {
+	vols := make([]sourceVolume, 0, len(app.Volumes))
 	for _, v := range app.Volumes {
-		detail := fmt.Sprintf("persistent volume %s -> %s has no app.yaml equivalent and was dropped; recreate this storage manually before deploying", v.VolumeName, v.ContainerPath)
-		if v.HostPath != "" {
-			detail = fmt.Sprintf("bind mount %s -> %s has no app.yaml equivalent and was dropped; recreate this storage manually before deploying", v.HostPath, v.ContainerPath)
-		}
-		issues = appendIssue(issues, "volumes", issueDropped, detail)
+		vols = append(vols, sourceVolume{Name: v.VolumeName, HostPath: v.HostPath, ContainerPath: v.ContainerPath})
 	}
+	out, issues := mapSourceVolumes(vols, buildType, issues)
 	if app.HasPersistentData && len(app.Volumes) == 0 {
 		issues = appendIssue(issues, "volumes", issueReview, "hasPersistentData is set but no volumes were listed; check the CapRover dashboard for this app's persistent storage before deploying")
 	}
-	return issues
+	return out, issues
 }
 
 // mappedService has no replica field, so the generated app.yaml uses the default count.

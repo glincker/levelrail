@@ -79,15 +79,18 @@ func TestMapCaproverApplication(t *testing.T) {
 			},
 		},
 		{
-			name: "named volume is dropped",
+			name: "named volume is imported with a copy warning",
 			app: caproverAppDefinition{
 				AppName: "withdata", ContainerHTTPPort: 3000, HasPersistentData: true,
 				Volumes: []caproverVolume{{VolumeName: "withdata-data", ContainerPath: "/data"}},
 			},
 			rootDomain: "example.com",
 			check: func(t *testing.T, got mappedApp) {
-				assertHasIssue(t, got.Issues, "volumes", issueDropped, "a dropped issue naming the volume")
-				assertNoIssue(t, got.Issues, "volumes", issueBlocking, "no blocking issue for a volume with a Levelrail migration path")
+				assertHasIssue(t, got.Issues, "volumes", issueReview, "a review issue saying the volume is empty")
+				want := []mappedVolume{{Name: "withdata-data", Path: "/data"}}
+				if !reflect.DeepEqual(got.Service.Volumes, want) {
+					t.Errorf("Volumes = %+v, want %+v", got.Service.Volumes, want)
+				}
 			},
 		},
 		{

@@ -1,0 +1,235 @@
+{
+  "title": "Sandboxes",
+  "beta": "Beta",
+  "loading": "Carregando",
+  "loadError": "Não foi possível carregar",
+  "retry": "Tentar novamente",
+  "cancel": "Cancelar",
+  "close": "Fechar",
+  "connect": {
+    "title": "Conectar a InstaBox",
+    "billing": "As máquinas rodam nos servidores da InstaBox, e a InstaBox cobra o custo delas.",
+    "name": "Nome",
+    "apiKey": "Chave de API",
+    "getKey": "Obtenha uma chave de API em instabox.sh",
+    "submit": "Conectar",
+    "pending": "Conectando",
+    "keyHint": "As chaves começam com ibk_.",
+    "keyFormat": "Isso não parece uma chave da InstaBox. Ela começa com ibk_ e não tem espaços.",
+    "checking": "Verificando a chave na InstaBox",
+    "factStored": "O Levelrail verifica a chave na InstaBox, guarda-a criptografada e nunca mais a exibe.",
+    "factExpiry": "Cada máquina é excluída automaticamente quando a duração termina.",
+    "factScopes": "Dê estas permissões à chave:",
+    "stepKey": "Crie uma chave de API",
+    "stepCard": "Adicione um cartão",
+    "cardWhy": "A InstaBox não cria máquinas para contas sem cartão.",
+    "stepPaste": "Cole a chave aqui"
+  },
+  "account": {
+    "select": "Conta",
+    "connected": "Conectado como {{name}} ({{login}})",
+    "disconnect": "Desconectar",
+    "disconnectTitle": "Desconectar a InstaBox?",
+    "disconnectWhich": "Conta: {{name}} ({{login}})",
+    "disconnectBoxes": "O Levelrail esquece a chave de API salva. Exclua antes as máquinas que não precisa mais, para que não continuem rodando até expirar."
+  },
+  "usage": "{{used}} de {{limit}} máquinas",
+  "unmanaged": "Criada fora",
+  "expired": "Expirada",
+  "left": {
+    "hours": "restam {{hours}} h {{minutes}} min",
+    "minutes": "restam {{minutes}} min"
+  },
+  "newBox": {
+    "open": "Nova máquina",
+    "title": "Nova máquina",
+    "subtitle": "A máquina é removida quando o tempo de vida termina.",
+    "name": "Nome",
+    "lifetime": "Tempo de vida",
+    "ttl": {
+      "30m": "30 minutos",
+      "1h": "1 hora",
+      "4h": "4 horas"
+    },
+    "submit": "Criar máquina",
+    "pending": "Criando",
+    "nameRule": "Letras minúsculas, dígitos e hifens, até 63."
+  },
+  "exec": {
+    "run": "Executar",
+    "running": "Executando",
+    "exitCode": "Código de saída {{code}}",
+    "timedOut": "Tempo esgotado",
+    "truncated": "A saída foi cortada porque é longa demais.",
+    "stderr": "Erro padrão",
+    "noOutput": "O comando não imprimiu nada."
+  },
+  "port": {
+    "range": "Informe uma porta de {{min}} a {{max}}.",
+    "title": "Abrir uma porta",
+    "port": "Porta",
+    "access": "Acesso",
+    "private": "Privado",
+    "public": "Público",
+    "publicWarning": "Qualquer pessoa na internet com o link pode acessar esta porta.",
+    "submit": "Abrir",
+    "pending": "Abrindo",
+    "copy": "Copiar link",
+    "tokenNote": "Este link contém um token de acesso. Compartilhe apenas com pessoas de confiança.",
+    "opened": "Portas abertas nesta aba",
+    "linkShownOnce": "O link foi mostrado uma vez. Abra a porta novamente para obter outro.",
+    "closeAction": "Fechar",
+    "closeLabel": "Fechar a porta {{port}}",
+    "closeTitle": "Fechar porta",
+    "closeBody": "O link para a porta {{port}} deixará de funcionar.",
+    "closeConfirm": "Fechar porta"
+  },
+  "delete": {
+    "label": "Excluir {{name}}",
+    "action": "Excluir",
+    "title": "Excluir esta máquina?",
+    "box": "Máquina {{name}}, atualmente {{state}}",
+    "expiry": "Caso contrário, expiraria em {{when}}",
+    "lost": "Os arquivos e processos em execução são perdidos.",
+    "unmanaged": "Esta máquina não foi criada pelo Levelrail.",
+    "confirm": "Excluir máquina"
+  },
+  "stale": "Mostrando a última lista carregada. {{error}}",
+  "runner": {
+    "title": "Executar um comando em uma máquina nova",
+    "command": "Comando a executar",
+    "run": "Executar em máquina nova",
+    "step": {
+      "create": "Criando a máquina",
+      "run": "Executando o comando"
+    },
+    "examples": "Exemplos",
+    "example": {
+      "script": "Executar um script",
+      "machine": "Ver a máquina",
+      "site": "Acessar um site"
+    },
+    "keepFor": "Manter a máquina por"
+  },
+  "useCases": {
+    "title": "Onde as sandboxes vão ajudar",
+    "planned": "Planejado",
+    "restore": {
+      "title": "Teste de restauração",
+      "body": "Restaurar um backup em uma máquina descartável e conferir se funciona."
+    },
+    "preview": {
+      "title": "Prévia para agentes",
+      "body": "Dar a um agente de IA uma máquina para testar mudanças longe dos seus servidores."
+    },
+    "compose": {
+      "title": "Ensaio do Compose",
+      "body": "Subir um arquivo Compose em uma máquina antes de fazer o deploy."
+    },
+    "build": {
+      "title": "Máquina de build extra",
+      "body": "Enviar um build pesado para uma máquina quando seu servidor estiver ocupado."
+    }
+  },
+  "hero": {
+    "title": "Execute comandos de forma isolada",
+    "body": "A InstaBox executa seu comando em uma máquina separada e a exclui quando o tempo acaba.",
+    "key": "Sua chave de API é armazenada criptografada"
+  },
+  "card": {
+    "title": "A InstaBox exige um cartão antes de criar máquinas",
+    "body": "Sua chave funciona. Adicione um cartão no painel da InstaBox e tente novamente aqui.",
+    "action": "Adicionar um cartão",
+    "nothingRan": "Seu comando não foi executado.",
+    "retryRun": "Tentar o comando de novo",
+    "check": "Adicionei um cartão, verificar"
+  },
+  "target": {
+    "label": "Suas máquinas",
+    "new": "Nova máquina",
+    "newHint": "Criada para o seu comando e excluída quando o tempo acaba",
+    "full": "{{used}} de {{limit}} máquinas estão em uso. Escolha uma das suas ou exclua uma.",
+    "nextFree": "A próxima será excluída em {{when}}.",
+    "ended": "Esta máquina não existe mais. A saída fica aqui até você sair da página.",
+    "useNew": "Usar uma nova máquina",
+    "paused": "Esta máquina está pausada. Retome-a para executar comandos.",
+    "unmanaged": "Esta máquina foi criada fora do Levelrail, então você não pode executar comandos nela aqui."
+  },
+  "shell": {
+    "note": "Executa um comando por vez. Programas interativos ou de tela cheia, como vim ou top, não funcionam aqui."
+  },
+  "plan": {
+    "title": "Plano e uso",
+    "inUse": "Em uso",
+    "size": "Maior máquina",
+    "cpu": "{{value}} vCPU",
+    "memory": "{{value}} de memória",
+    "disk": "{{value}} de disco",
+    "spent": "Gasto neste período",
+    "spentUntil": "Gasto, o período termina em {{when}}",
+    "credits": "Crédito restante",
+    "starts": "Inícios usados",
+    "of": "{{value}} de {{total}}",
+    "tier": "Plano {{tier}}",
+    "error": "Não foi possível carregar o plano."
+  },
+  "template": {
+    "label": "Modelo",
+    "default": "Padrão",
+    "none": "Nenhum modelo disponível",
+    "error": "Não foi possível carregar os modelos. Novas máquinas usam o padrão da InstaBox.",
+    "reason": {
+      "plan": "Não incluído no seu plano",
+      "restricted": "Restrito pela InstaBox",
+      "other": "Não pode ser iniciado agora"
+    }
+  },
+  "power": {
+    "pause": "Pausar",
+    "resume": "Retomar",
+    "logs": "Logs",
+    "elsewhereTitle": "Esta máquina foi criada fora. Continuar?",
+    "fork": "Bifurcar",
+    "snapshot": "Salvar snapshot"
+  },
+  "logs": {
+    "title": "Logs de {{name}}",
+    "subtitle": "A saída do console pode conter senhas ou tokens.",
+    "console": "Console",
+    "unavailable": "O console não está disponível. {{reason}}",
+    "truncated": "Só o final do console é exibido.",
+    "empty": "O console está vazio.",
+    "history": "Histórico desta máquina",
+    "refresh": "Atualizar"
+  },
+  "snapshots": {
+    "title": "Snapshots",
+    "loadError": "Não foi possível carregar os snapshots. {{error}}",
+    "newBox": "Nova caixa a partir deste",
+    "delete": "Excluir",
+    "deleteLabel": "Excluir o snapshot {{name}}",
+    "deleteTitle": "Excluir este snapshot?",
+    "which": "Snapshot {{name}}",
+    "kept": "As caixas criadas a partir dele são mantidas.",
+    "deleteConfirm": "Excluir snapshot",
+    "elsewhereTitle": "Iniciar uma box a partir deste snapshot?",
+    "elsewhere": "O Levelrail não consegue confirmar que este snapshot vem de uma box criada por ele. Os discos podem conter dados de outra pessoa."
+  },
+  "copy": {
+    "saveTitle": "Salvar um snapshot de {{name}}",
+    "saveSubtitle": "Um snapshot guarda os discos, não a memória.",
+    "save": "Salvar snapshot",
+    "saving": "Salvando",
+    "forkTitle": "Bifurcar {{name}}",
+    "forkSubtitle": "Copia os discos para uma nova caixa que é excluída quando o tempo de vida termina.",
+    "fork": "Bifurcar",
+    "forking": "Bifurcando",
+    "restoreTitle": "Nova caixa a partir de {{name}}",
+    "optionalName": "Nome (opcional)",
+    "snapshotNameRule": "Letras, dígitos, '.', '_' ou '-', até 128. Sem começar com sn_ ou im_."
+  },
+  "snapshotPrompt": {
+    "text": "Esta máquina será excluída em breve. Salve um snapshot para manter os discos.",
+    "action": "Criar snapshot agora"
+  }
+}

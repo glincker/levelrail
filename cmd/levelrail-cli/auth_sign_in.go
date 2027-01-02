@@ -57,11 +57,7 @@ func runAuthCode(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if out.Approvals == nil {
 		out.Approvals = []apiclient.SignInApproval{}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, out, func() { printAuthCode(stdout, prog, out) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, out, func() { printAuthCode(stdout, prog, out) })
 }
 
 func printAuthCode(w io.Writer, prog string, out authCodeOutput) {
@@ -199,18 +195,14 @@ func runAuthDevices(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list trusted devices: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, devices, func() {
+	return renderOrFail(stdout, stderr, of, devices, func() {
 		if len(devices) == 0 {
 			_, _ = fmt.Fprintln(stdout, "No trusted browsers.")
 		}
 		for _, d := range devices {
 			_, _ = fmt.Fprintf(stdout, "%s  %s  %s  %s  last used %s\n", d.ID, classOrDash(d.DeviceClass), d.IP, d.Label, d.LastUsedAt.Local().Format(time.RFC822))
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // runAuthCodeLogin implements "auth code-login": show or set auth.code_login.
@@ -253,13 +245,9 @@ func runAuthCodeLogin(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("code login setting: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, s, func() {
+	return renderOrFail(stdout, stderr, of, s, func() {
 		_, _ = fmt.Fprintf(stdout, "admins:               %t\n", s.Admins)
 		_, _ = fmt.Fprintf(stdout, "others:               %t\n", s.Others)
 		_, _ = fmt.Fprintf(stdout, "new device approval:  %t\n", s.NewDeviceApproval)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

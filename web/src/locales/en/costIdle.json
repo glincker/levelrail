@@ -10,5 +10,8 @@
   "sleepLabel": "Sleep {{name}}",
   "asleep": "Asleep",
   "confirmTitle": "Sleep {{name}}?",
-  "confirmBody": "The database stops until you wake it. Connections from outside this server are not measured, so confirm nothing else uses it."
+  "confirmBody": "The database stops until you wake it. Connections from outside this server are not measured, so confirm nothing else uses it.",
+  "blockersTitle": "Sleep is blocked:",
+  "checking": "Checking whether it can sleep.",
+  "checkFailed": "Could not check whether it can sleep: {{message}}"
 }

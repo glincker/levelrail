@@ -19,6 +19,7 @@ import {
   parseAuditAnchors,
   type AuditAnchor,
 } from '../queries/auditLog'
+import { useTextFilePick } from '../hooks/useTextFilePick'
 import { formatDateTime } from '@/lib/formatDate'
 
 function Stat({ label, value }: { label: string; value: number }) {
@@ -37,6 +38,7 @@ type PickedFile =
 function AnchorTools() {
   const { t } = useTranslation('auditLog')
   const [picked, setPicked] = useState<PickedFile | null>(null)
+  const picker = useTextFilePick()
   const download = useMutation({
     meta: { errorToast: false },
     mutationFn: fetchAuditAnchorHead,
@@ -55,11 +57,14 @@ function AnchorTools() {
 
   async function pick(file: File | undefined) {
     check.reset()
+    picker.setError(null)
     if (!file) return setPicked(null)
     if (file.size > AUDIT_ANCHOR_MAX_BYTES) {
       return setPicked({ error: 'tooLarge' })
     }
-    const anchors = parseAuditAnchors(await file.text())
+    const text = await picker.read(file, AUDIT_ANCHOR_MAX_BYTES)
+    if (text === null) return setPicked(null)
+    const anchors = parseAuditAnchors(text)
     setPicked(anchors ? { name: file.name, anchors } : { error: 'unreadable' })
   }
 
@@ -107,6 +112,11 @@ function AnchorTools() {
       {picked && 'error' in picked ? (
         <p role="alert" className="text-destructive">
           {t(`anchor.${picked.error}`)}
+        </p>
+      ) : null}
+      {picker.error ? (
+        <p role="alert" className="text-destructive">
+          {picker.error}
         </p>
       ) : null}
       {failure ? (

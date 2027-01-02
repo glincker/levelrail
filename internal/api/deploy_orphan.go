@@ -47,11 +47,12 @@ func (rt *Router) interruptedDeployAttentionItems(r *http.Request, abilities []s
 	}
 	failed, err := rt.deployAttempts.ListFailedDeploysSince(r.Context(), time.Time{})
 	if err != nil {
-		rt.logger.Warn("api: attention: list failed deploys failed", slog.String("error", err.Error()))
+		rt.logger.Warn("api: attention feed: list failed deploys failed", slog.String("error", err.Error()))
 		return nil
 	}
 	canSee, err := rt.appVisibilityFilter(r)
 	if err != nil {
+		rt.logger.Warn("api: attention feed: app visibility failed", slog.String("error", err.Error()))
 		return nil
 	}
 	var out []attention.Item

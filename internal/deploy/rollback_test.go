@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -172,5 +173,30 @@ func TestPreviousKnownGoodImage(t *testing.T) {
 				t.Errorf("PreviousKnownGoodImage() = (%q, %t), want (%q, %t)", image, ok, tt.wantImage, tt.wantOK)
 			}
 		})
+	}
+}
+
+type refusingSignature struct{ err error }
+
+func (r refusingSignature) CheckImage(context.Context, string, string, string, string, *docker.RegistryAuth) error {
+	return r.err
+}
+
+func TestImageTriggerRecordsRefusedAutomaticDeploy(t *testing.T) {
+	refused := errors.New("image is not signed")
+	for _, automatic := range []bool{true, false} {
+		st := &fakeImageDeployStore{}
+		_, err := ImageTrigger{Store: st, Automatic: automatic, Signature: refusingSignature{refused}}.Deploy(
+			context.Background(), store.DesiredService{Name: "web", Image: "web:v1"}, "web:v2")
+		if !errors.Is(err, refused) || len(st.saved) != 0 {
+			t.Fatalf("automatic=%v: err = %v, saved = %v", automatic, err, st.saved)
+		}
+		want := 0
+		if automatic {
+			want = 1
+		}
+		if len(st.attempts) != want || len(st.finished) != want {
+			t.Errorf("automatic=%v: attempts = %v, finished = %v", automatic, st.attempts, st.finished)
+		}
 	}
 }

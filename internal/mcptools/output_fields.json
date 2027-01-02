@@ -27,6 +27,7 @@
   "catch_up",
   "catch_up_lookback_seconds",
   "command",
+  "command_withheld",
   "concurrency_policy",
   "consecutive_failures",
   "consecutive_missed",
@@ -141,7 +142,9 @@
  "approve_deploy_approval": [
   "app",
   "approval",
-  "cleanup"
+  "cleanup",
+  "teardown_pending",
+  "volumes_kept"
  ],
  "backups_health": [
   "by_state",
@@ -202,6 +205,7 @@
   "image",
   "image_digest",
   "live",
+  "note",
   "outcome",
   "outcome_reason",
   "phase",
@@ -273,6 +277,7 @@
   "bind_mounts",
   "command",
   "database_attachment",
+  "database_env",
   "deploy_attempt_id",
   "deploy_pause",
   "dns",
@@ -301,6 +306,7 @@
   "port",
   "preview",
   "preview_env_overrides",
+  "preview_of",
   "previous_release_held_until",
   "project_id",
   "published_ports",
@@ -327,8 +333,10 @@
   "tags",
   "target",
   "template_id",
+  "user",
   "vault_env",
   "volumes",
+  "working_dir",
   "workload"
  ],
  "clone_compose_stack": [
@@ -422,6 +430,7 @@
   "name",
   "notify_kind",
   "notify_url",
+  "own_enabled",
   "pending_since",
   "resource_id",
   "restart_count_threshold",
@@ -445,6 +454,7 @@
   "id",
   "matchers",
   "reason",
+  "source",
   "starts_at",
   "status"
  ],
@@ -482,6 +492,14 @@
   "test_detail",
   "test_status",
   "tested_at"
+ ],
+ "create_monitor": [
+  "enabled",
+  "id",
+  "interval_seconds",
+  "kind",
+  "name",
+  "target"
  ],
  "create_preview": [
   "domain",
@@ -544,6 +562,7 @@
   "bind_mounts",
   "command",
   "database_attachment",
+  "database_env",
   "deploy_attempt_id",
   "deploy_id",
   "deploy_pause",
@@ -574,6 +593,7 @@
   "port",
   "preview",
   "preview_env_overrides",
+  "preview_of",
   "previous_release_held_until",
   "project_id",
   "published_ports",
@@ -602,11 +622,13 @@
   "tags",
   "target",
   "template_id",
+  "user",
   "vault_env",
   "volumes",
   "wait",
   "wait_note",
   "waiting_for_node",
+  "working_dir",
   "workload"
  ],
  "deploy_archive_source": [
@@ -780,6 +802,7 @@
   "id",
   "matchers",
   "reason",
+  "source",
   "starts_at",
   "status"
  ],
@@ -872,6 +895,7 @@
   "bind_mounts",
   "command",
   "database_attachment",
+  "database_env",
   "deploy_attempt_id",
   "deploy_pause",
   "dns",
@@ -900,6 +924,7 @@
   "port",
   "preview",
   "preview_env_overrides",
+  "preview_of",
   "previous_release_held_until",
   "project_id",
   "published_ports",
@@ -926,8 +951,10 @@
   "tags",
   "target",
   "template_id",
+  "user",
   "vault_env",
   "volumes",
+  "working_dir",
   "workload"
  ],
  "get_app_egress_log": [
@@ -945,6 +972,7 @@
   "sensitive_keys"
  ],
  "get_app_git_source": [
+  "additional_services",
   "base_directory",
   "branch",
   "build_args",
@@ -968,6 +996,7 @@
   "report_status",
   "resolved_build",
   "service_name",
+  "services",
   "static_spa",
   "trigger_mode",
   "updated_at",
@@ -981,6 +1010,11 @@
  "get_app_hook_runs": [
   "post_deploy",
   "pre_deploy"
+ ],
+ "get_app_image_history": [
+  "app",
+  "points",
+  "warn_percent"
  ],
  "get_app_import_cutover_plan": [
   "app",
@@ -1212,6 +1246,7 @@
   "status",
   "subnet"
  ],
+ "get_compose_choices": [],
  "get_compose_move": [
   "app_id",
   "detail",
@@ -1251,6 +1286,7 @@
   "last_drill",
   "next_backup_at",
   "next_drill_at",
+  "readiness",
   "recipients",
   "replica",
   "retain_daily",
@@ -1382,6 +1418,9 @@
   "median_seconds",
   "samples"
  ],
+ "get_database_schema": [
+  "document"
+ ],
  "get_delivery_failures": [
   "apps_in_scope",
   "reasons",
@@ -1409,6 +1448,7 @@
   "image",
   "image_digest",
   "live",
+  "note",
   "outcome",
   "outcome_reason",
   "phase",
@@ -1445,6 +1485,7 @@
   "approved_by_type",
   "compose_path",
   "created_at",
+  "current_state_digest",
   "decided_at",
   "deployed_profiles",
   "environment_id",
@@ -1452,6 +1493,7 @@
   "held_path",
   "id",
   "image",
+  "port_choices",
   "profiles",
   "reason",
   "requested_by",
@@ -1550,6 +1592,17 @@
   "oom_killed",
   "summary",
   "verdict"
+ ],
+ "get_domain_api_keys": [
+  "gate",
+  "keys",
+  "usage"
+ ],
+ "explain_route": [
+  "errors",
+  "hops",
+  "steps",
+  "warnings"
  ],
  "get_domain_error_pages": [
   "domain",
@@ -2033,6 +2086,7 @@
   "catch_up",
   "catch_up_lookback_seconds",
   "command",
+  "command_withheld",
   "concurrency_policy",
   "consecutive_failures",
   "consecutive_missed",
@@ -2161,6 +2215,7 @@
  ],
  "get_system_doctor": [
   "checks",
+  "not_applicable",
   "ok",
   "silenced"
  ],
@@ -2363,6 +2418,7 @@
   "name",
   "notify_kind",
   "notify_url",
+  "own_enabled",
   "pending_since",
   "resource_id",
   "restart_count_threshold",
@@ -2386,6 +2442,7 @@
   "id",
   "matchers",
   "reason",
+  "source",
   "starts_at",
   "status"
  ],
@@ -2425,6 +2482,7 @@
   "checksum_sha256",
   "contents",
   "database_name",
+  "empty",
   "error",
   "failure_kind",
   "finished_at",
@@ -2612,6 +2670,15 @@
   "tls_enabled",
   "version"
  ],
+ "list_default_alerts": [
+  "enabled",
+  "firing",
+  "id",
+  "kind",
+  "lead_time",
+  "name",
+  "severity"
+ ],
  "list_deploy_approvals": [
   "action",
   "also_removes",
@@ -2622,6 +2689,7 @@
   "approved_by_type",
   "compose_path",
   "created_at",
+  "current_state_digest",
   "decided_at",
   "deployed_profiles",
   "environment_id",
@@ -2629,6 +2697,7 @@
   "held_path",
   "id",
   "image",
+  "port_choices",
   "profiles",
   "reason",
   "requested_by",
@@ -2658,6 +2727,7 @@
   "image",
   "image_digest",
   "live",
+  "note",
   "outcome",
   "outcome_reason",
   "phase",
@@ -2717,6 +2787,7 @@
   "issues",
   "kind",
   "maintenance_enabled",
+  "preview",
   "reachable_reason",
   "reachable_url",
   "service_name",
@@ -3056,6 +3127,7 @@
   "created_at",
   "error",
   "id",
+  "retry_of",
   "success",
   "trigger"
  ],
@@ -3147,6 +3219,12 @@
   "days",
   "truncated"
  ],
+ "list_recently_deleted": [
+  "deleted_at",
+  "expires_at",
+  "kind",
+  "name"
+ ],
  "list_registry_credential_repositories": [
   "repositories"
  ],
@@ -3187,6 +3265,7 @@
   "catch_up",
   "catch_up_lookback_seconds",
   "command",
+  "command_withheld",
   "concurrency_policy",
   "consecutive_failures",
   "consecutive_missed",
@@ -3263,6 +3342,22 @@
   "status",
   "title",
   "updates"
+ ],
+ "list_status_pages": [
+  "about",
+  "accent",
+  "component_ids",
+  "description",
+  "enabled",
+  "has_password",
+  "id",
+  "logo_url",
+  "noindex",
+  "powered_by",
+  "public_path",
+  "slug",
+  "title",
+  "website"
  ],
  "list_storage_buckets": [
   "apps",
@@ -3476,8 +3571,10 @@
   "mount_path"
  ],
  "plan_platform_import": [
+  "backups",
   "counts",
   "items",
+  "journal",
   "notes",
   "platform"
  ],
@@ -3546,6 +3643,7 @@
   "source_environment",
   "uncloned_fields"
  ],
+ "preview_compose": [],
  "preview_image_gc": [
   "candidates",
   "dry_run",
@@ -3591,6 +3689,7 @@
   "bind_mounts",
   "command",
   "database_attachment",
+  "database_env",
   "deploy_attempt_id",
   "deploy_id",
   "deploy_pause",
@@ -3621,6 +3720,7 @@
   "port",
   "preview",
   "preview_env_overrides",
+  "preview_of",
   "previous_release_held_until",
   "project_id",
   "published_ports",
@@ -3649,9 +3749,11 @@
   "tags",
   "target",
   "template_id",
+  "user",
   "vault_env",
   "volumes",
   "waiting_for_node",
+  "working_dir",
   "workload"
  ],
  "promote_canary": [
@@ -3742,6 +3844,7 @@
   "approved_by_type",
   "compose_path",
   "created_at",
+  "current_state_digest",
   "decided_at",
   "deployed_profiles",
   "environment_id",
@@ -3749,6 +3852,7 @@
   "held_path",
   "id",
   "image",
+  "port_choices",
   "profiles",
   "reason",
   "requested_by",
@@ -3774,8 +3878,10 @@
   "state"
  ],
  "replay_requests_against_preview": [
+  "counts",
   "differs",
-  "items"
+  "items",
+  "verdict"
  ],
  "request_secret": [
   "expires_at",
@@ -3818,6 +3924,7 @@
   "bind_mounts",
   "command",
   "database_attachment",
+  "database_env",
   "deploy_attempt_id",
   "deploy_pause",
   "dns",
@@ -3846,6 +3953,7 @@
   "port",
   "preview",
   "preview_env_overrides",
+  "preview_of",
   "previous_release_held_until",
   "project_id",
   "published_ports",
@@ -3872,8 +3980,10 @@
   "tags",
   "target",
   "template_id",
+  "user",
   "vault_env",
   "volumes",
+  "working_dir",
   "workload"
  ],
  "restart_database": [
@@ -3925,6 +4035,11 @@
   "source",
   "status"
  ],
+ "restore_recently_deleted": [
+  "approval_id",
+  "needs_attention",
+  "status"
+ ],
  "restore_volume_as_new": [
   "backup_at",
   "backup_id",
@@ -3948,6 +4063,11 @@
  "retry_database_provision": [
   "started"
  ],
+ "retry_notification_delivery": [
+  "channel_id",
+  "delivery_id",
+  "status"
+ ],
  "reverse_dns_check": [
   "addresses",
   "name"
@@ -3963,6 +4083,7 @@
   "bind_mounts",
   "command",
   "database_attachment",
+  "database_env",
   "deploy_attempt_id",
   "deploy_id",
   "deploy_pause",
@@ -3993,6 +4114,7 @@
   "port",
   "preview",
   "preview_env_overrides",
+  "preview_of",
   "previous_release_held_until",
   "project_id",
   "published_ports",
@@ -4021,9 +4143,11 @@
   "tags",
   "target",
   "template_id",
+  "user",
   "vault_env",
   "volumes",
   "waiting_for_node",
+  "working_dir",
   "workload"
  ],
  "rollback_app_to_deploy": [
@@ -4034,6 +4158,7 @@
   "bind_mounts",
   "command",
   "database_attachment",
+  "database_env",
   "deploy_attempt_id",
   "deploy_id",
   "deploy_pause",
@@ -4064,6 +4189,7 @@
   "port",
   "preview",
   "preview_env_overrides",
+  "preview_of",
   "previous_release_held_until",
   "project_id",
   "published_ports",
@@ -4092,9 +4218,11 @@
   "tags",
   "target",
   "template_id",
+  "user",
   "vault_env",
   "volumes",
   "waiting_for_node",
+  "working_dir",
   "workload"
  ],
  "rollback_release_group": [
@@ -4157,6 +4285,7 @@
   "catch_up",
   "catch_up_lookback_seconds",
   "command",
+  "command_withheld",
   "concurrency_policy",
   "consecutive_failures",
   "consecutive_missed",
@@ -4190,6 +4319,10 @@
   "updated_at",
   "warn_after_seconds"
  ],
+ "run_smoke_checks": [
+  "deploy_id",
+  "run"
+ ],
  "run_sqlite_move": [
   "database",
   "detail",
@@ -4215,6 +4348,7 @@
   "bind_mounts",
   "command",
   "database_attachment",
+  "database_env",
   "deploy_attempt_id",
   "deploy_id",
   "deploy_pause",
@@ -4245,6 +4379,7 @@
   "port",
   "preview",
   "preview_env_overrides",
+  "preview_of",
   "previous_release_held_until",
   "project_id",
   "published_ports",
@@ -4273,9 +4408,11 @@
   "tags",
   "target",
   "template_id",
+  "user",
   "vault_env",
   "volumes",
   "waiting_for_node",
+  "working_dir",
   "workload"
  ],
  "scrub_storage_pool": [
@@ -4383,6 +4520,7 @@
   "target_id",
   "updated_at"
  ],
+ "set_compose_choices": [],
  "set_compose_service_size": [
   "differs",
   "file",
@@ -4393,6 +4531,41 @@
   "paused",
   "schedule",
   "target_id"
+ ],
+ "set_default_alert": [
+  "enabled",
+  "firing",
+  "id",
+  "kind",
+  "lead_time",
+  "name",
+  "severity"
+ ],
+ "set_domain_error_page": [
+  "domain",
+  "pages"
+ ],
+ "set_domain_maintenance": [
+  "alerts_silenced",
+  "auto_off_at",
+  "bypass",
+  "bypass_health_check",
+  "domain",
+  "enabled",
+  "message",
+  "ongoing",
+  "retry_after_seconds",
+  "silence_id",
+  "started_at",
+  "title",
+  "until",
+  "window_id"
+ ],
+ "set_domain_redirect": [
+  "domain",
+  "enabled",
+  "status_code",
+  "target_url"
  ],
  "set_domain_wellknown_file": [
   "domain",
@@ -4447,6 +4620,11 @@
   "stale",
   "when"
  ],
+ "set_volume_backup_schedule": [
+  "paused",
+  "schedule",
+  "target_id"
+ ],
  "silence_alert_rule": [
   "broad",
   "can_change",
@@ -4457,6 +4635,7 @@
   "id",
   "matchers",
   "reason",
+  "source",
   "starts_at",
   "status"
  ],
@@ -4656,6 +4835,11 @@
   "ok",
   "status"
  ],
+ "test_notification_channel": [
+  "channel_id",
+  "delivery_id",
+  "status"
+ ],
  "test_storage_destination": [
   "fix",
   "message",
@@ -4695,6 +4879,7 @@
   "catch_up",
   "catch_up_lookback_seconds",
   "command",
+  "command_withheld",
   "concurrency_policy",
   "consecutive_failures",
   "consecutive_missed",

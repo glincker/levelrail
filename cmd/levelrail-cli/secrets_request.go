@@ -63,13 +63,9 @@ func runSecretsRequestCreate(prog string, args []string, stdout, stderr io.Write
 		URL       string `json:"url"`
 		ExpiresAt string `json:"expires_at"`
 	}{res.ID, client.PublicURL(ctx) + res.Path, res.ExpiresAt}
-	if err := renderResult(stdout, of.Format, of.Query, view, func() {
+	return renderOrFail(stdout, stderr, of, view, func() {
 		_, _ = fmt.Fprintf(stdout, "%s\nsend it to the person who has %s, it works once and expires %s (id %s)\n", view.URL, strings.Join(fields, ", "), view.ExpiresAt, view.ID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runSecretsRequestList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -91,7 +87,7 @@ func runSecretsRequestList(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list secret requests for %q: %w", rest[0], err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+	return renderOrFail(stdout, stderr, of, res, func() {
 		if len(res.Items) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no open requests")
 			return
@@ -102,11 +98,7 @@ func runSecretsRequestList(prog string, args []string, stdout, stderr io.Writer,
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", s.ID, strings.Join(s.Fields, ","), s.RequestedBy, s.ExpiresAt)
 		}
 		_ = tw.Flush()
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func runSecretsRequestRevoke(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -131,11 +123,7 @@ func runSecretsRequestRevoke(prog string, args []string, stdout, stderr io.Write
 		ID      string `json:"id"`
 		Revoked bool   `json:"revoked"`
 	}{rest[1], true}
-	if err := renderResult(stdout, of.Format, of.Query, view, func() {
+	return renderOrFail(stdout, stderr, of, view, func() {
 		_, _ = fmt.Fprintf(stdout, "request %s closed\n", view.ID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

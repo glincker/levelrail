@@ -107,6 +107,8 @@ func TestMailDeliveryExplainsAndNeverHidesAFailedRead(t *testing.T) {
 	items := rt.mailDeliveryAttentionItems(authedRequest(t, admin, http.MethodGet, "/", ""), []string{AbilityRoot}, time.Now())
 	if len(items) != 1 || items[0].Kind != attentionMailStuck || !strings.HasPrefix(items[0].Title, "3 ") {
 		t.Errorf("attention = %+v, want the three that are not on hold", items)
+	} else if c := items[0].Params["cause"]; !maildelivery.KnownCause(c) {
+		t.Errorf("cause param = %q, want one the retry call accepts", c)
 	}
 
 	e.err = errors.New("response too large")

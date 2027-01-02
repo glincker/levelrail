@@ -225,7 +225,9 @@ func (jr *jobRun) startService(ctx context.Context, rt ServiceRuntime, network s
 		return fmt.Errorf("create: %w", err)
 	}
 	if err := rt.Start(ctx, id); err != nil {
-		_ = rt.RemoveWithVolumes(context.WithoutCancel(ctx), id, true)
+		rmCtx, cancel := docker.DetachedContext(ctx)
+		defer cancel()
+		_ = rt.RemoveWithVolumes(rmCtx, id, true)
 		return fmt.Errorf("start: %w", err)
 	}
 	if err := jr.waitService(ctx, rt, id, cspec.Name, svc); err != nil {
@@ -329,6 +331,8 @@ func (jr *jobRun) logServiceTail(ctx context.Context, rt ServiceRuntime, contain
 
 // removeServices removes a job's service containers and network. Best effort and idempotent.
 func (e *Engine) removeServices(ctx context.Context, runID, jobID, nodeID string) {
+	ctx, cancel := docker.DetachedContext(ctx)
+	defer cancel()
 	e.removeServiceContainers(ctx, runID, jobID, nodeID)
 	e.removeServiceNetwork(ctx, runID, jobID, nodeID)
 }

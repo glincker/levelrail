@@ -13,7 +13,7 @@ const functionsKVUsage = `Usage:
   %[1]s functions kv list <name> [--prefix p] [--limit 100]
   %[1]s functions kv get <name> <key>
   %[1]s functions kv put <name> <key> <value|-> [--ttl 1h]   "-" reads the value from stdin
-  %[1]s functions kv delete <name> <key>
+  %[1]s functions kv delete <name> <key> [--yes]
   %[1]s functions kv export <name> --out <file.json> [--prefix p] [--force]   save keys and values, mode 0600
   %[1]s functions kv import <name> <file.json> [--replace] [--dry-run] [--yes]   plan, then add keys; never deletes
 
@@ -47,6 +47,7 @@ func runFunctionsKV(prog string, args []string, stdout, stderr io.Writer, lookup
 	prefix := fs.String("prefix", "", "only keys starting with this (list)")
 	limit := fs.Int("limit", 100, "most keys to list (list)")
 	ttl := fs.Duration("ttl", 0, "expire the key after this long, 0 keeps it (put)")
+	yes := fs.Bool("yes", false, "delete without asking for confirmation (delete)")
 	setUsage(fs, stderr, fmt.Sprintf(functionsKVUsage+"\nFlags:\n  --prefix p   only keys starting with p (list)\n  --limit N    most keys to list (list)\n  --ttl 1h     expire the key after this long (put)\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args[1:], apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -113,6 +114,9 @@ func runFunctionsKV(prog string, args []string, stdout, stderr io.Writer, lookup
 		_, _ = fmt.Fprintf(stdout, "stored %s\n", rest[1])
 		return exitOK
 	default:
+		if err := confirmOnTerminal(os.Stdin, stderr, fmt.Sprintf("Delete key %q of %q", rest[1], name), *yes); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
 		if err := client.DeleteFunctionKV(ctx, name, rest[1]); err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete key of %q: %w", name, err))
 		}

@@ -29,6 +29,11 @@ const KNOWN_CODES = [
   'docker_unreachable',
   'git_host_unreachable',
   'source_not_cached',
+  'build_step_failed',
+  'build_engine_unsupported',
+  'node_out_of_room',
+  'source_fetch_failed',
+  'image_signature_invalid',
 ]
 
 describe('failureActionFor', () => {
@@ -49,6 +54,20 @@ describe('failureActionFor', () => {
     expect(failureActionFor('platform_mismatch', 'web', 'd')?.href).toBe(
       '/apps/web/source#build-settings',
     )
+  })
+
+  it.each([
+    ['build_step_failed', '/apps/web/deploys/d/logs', 'deployLog'],
+    [
+      'build_engine_unsupported',
+      '/apps/web/source#build-settings',
+      'buildSettings',
+    ],
+    ['node_out_of_room', '/nodes', 'nodes'],
+    ['source_fetch_failed', '/apps/web/source', 'source'],
+    ['image_signature_invalid', '/projects', 'imageSigning'],
+  ])('sends %s to %s', (code, href, labelKey) => {
+    expect(failureActionFor(code, 'web', 'd')).toEqual({ href, labelKey })
   })
 
   it('returns nothing without an app', () => {

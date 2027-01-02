@@ -63,12 +63,12 @@ every time something new needs HTTPS and a database.
   side project needs ([templates-and-registry.md](/templates-and-registry)).
 - Nothing paywalled. OAuth sign-in, two-factor auth, audit logging, and
   scheduled backups with retention all ship in the same Apache 2.0 binary
-  ([comparison.md](/comparison#sso-audit-iam-and-backups-are-not-paywalled)),
+  ([comparison.md](/comparison#sso-audit-iam-and-backups-are-included)),
   so a project that grows past "just me" doesn't hit a feature wall.
 
 ### What should I verify before relying on it?
 
-- The measured idle footprint (348 MiB RSS on a 2 vCPU x86 VPS,
+- The measured idle footprint (about 288 MiB idle RSS,
   v2.1.4 pre-release build, measured 2026-12-28, [performance.md](/performance)) is one run on one
   server. Your apps add their own memory on top.
 - TLS defaults to an internal, self-signed issuer. The public ACME issuer
@@ -103,7 +103,7 @@ scoped access to only their own app, and keep a record of who deployed what.
 - A queryable audit log. Every mutating and sensitive request is
   recorded with actor, ability, method, path, and caller surface (CLI,
   dashboard, MCP, or API), exportable as CSV
-  ([comparison.md](/comparison#sso-audit-iam-and-backups-are-not-paywalled)).
+  ([comparison.md](/comparison#sso-audit-iam-and-backups-are-included)).
   An agency can use it to show a client what changed and who did it.
 - Organizational labels for grouping client work. Projects,
   organizations, and environments group apps and databases and layer shared
@@ -168,7 +168,7 @@ avoids.
   Vercel's own AI integrations feel limited. The same HTTP API surface is
   exposed to AI agents, and AI is never in the reconcile path
   ([comparison.md](/comparison#where-levelrail-differs), labeled beta,
-  282 tools in on-demand toolsets, in
+  378 tools in on-demand toolsets, in
   [feature-status.md](/feature-status#ai-assistant-mcp-server-and-in-app-chat)).
 
 ### What should I verify before relying on it?

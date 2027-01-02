@@ -141,3 +141,44 @@ describe('ResponsiveTable edge', () => {
     expect(box?.className).toContain('bg-card')
   })
 })
+
+describe('ResponsiveTable headers', () => {
+  const column = {
+    id: 'long',
+    header: 'A long column header',
+    cell: (r: Row) => r.name,
+  }
+
+  it('wraps in a fixed table so a long header is not cut off', () => {
+    const restore = stubLayoutSize(1000, 600)
+    render(
+      <ResponsiveTable
+        rows={rows}
+        getRowId={(r) => r.id}
+        ariaLabel="fixed"
+        columns={[column]}
+      />,
+    )
+    expect(
+      screen.getByRole('columnheader', { name: column.header }).className,
+    ).toContain('whitespace-normal')
+    restore()
+  })
+
+  it('stays on one line when the table scrolls sideways', () => {
+    const restore = stubLayoutSize(1000, 600)
+    render(
+      <ResponsiveTable
+        horizontalScroll
+        rows={rows}
+        getRowId={(r) => r.id}
+        ariaLabel="scrolling"
+        columns={[column]}
+      />,
+    )
+    expect(
+      screen.getByRole('columnheader', { name: column.header }).className,
+    ).not.toContain('whitespace-normal')
+    restore()
+  })
+})

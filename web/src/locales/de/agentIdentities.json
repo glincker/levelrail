@@ -153,6 +153,19 @@
       "exact": "Exakt",
       "restorePoint": "Wiederherstellungspunkt",
       "none": "Nicht umkehrbar"
+    },
+    "order": "In dieser Reihenfolge ausführen",
+    "covered": "In Schritt {{position}} oben enthalten",
+    "blocked": {
+      "incomplete_history": "Wird nicht rückgängig gemacht: Die Liste späterer Änderungen ist unvollständig",
+      "unknown_resource": "Wird nicht rückgängig gemacht: Unbekannt, was dieser Schritt geändert hat",
+      "unknown_time": "Wird nicht rückgängig gemacht: Die Reihenfolge der Änderungen ist unbekannt",
+      "later_change": "Wird nicht rückgängig gemacht: Die Ressource wurde danach erneut geändert, von jemand anderem oder in einer späteren Sitzung",
+      "unmatched_change": "Wird nicht rückgängig gemacht: Eine spätere Änderung ließ sich keiner Ressource zuordnen",
+      "irreversible": "Wird nicht rückgängig gemacht: Nichts Aufgezeichnetes kann dies umkehren",
+      "no_start_state": "Wird nicht rückgängig gemacht: Für den Stand vor der Sitzung gibt es keinen Wiederherstellungspunkt",
+      "reused": "Wird nicht rückgängig gemacht: Die Ressource wurde nach dem Löschen erneut geändert",
+      "deleted": "Wird nicht rückgängig gemacht: Die Ressource wurde gelöscht und lässt sich nicht zurückholen"
     }
   },
   "timeline": {

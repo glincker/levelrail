@@ -55,7 +55,12 @@ var agentRefusedReads = routeSet(
 	// Names every app's rules and how often they fired.
 	"GET /api/v1/alert-history/tuning",
 	"GET /api/v1/analysis/reports/{id}",
+	"GET /api/v1/apps-autoscale",
 	"GET /api/v1/apps-deploy-attempts",
+	// Deploy markers and status of every app, production included.
+	"GET /api/v1/fleet/health",
+	"GET /api/v1/apps-feature-flags",
+	"GET /api/v1/apps-form-submissions",
 	"GET /api/v1/costs/export",
 	// Per app memory use, refused like the app metrics list.
 	"GET /api/v1/fleet-audit/memory-plan",
@@ -127,6 +132,7 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/log-archive/objects/download",
 	"GET /api/v1/logs/access",
 	"GET /api/v1/logs/search",
+	"GET /api/v1/logs/volume",
 	"GET /api/v1/observability/errors",
 	"GET /api/v1/observability/errors/causes",
 	"GET /api/v1/mail/delivery",
@@ -331,6 +337,8 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/docker/health",
 	"GET /api/v1/system/control-plane-health",
 	"GET /api/v1/system/disk/history",
+	"GET /api/v1/system/disk/map",
+	"GET /api/v1/nodes/{id}/app-usage",
 	"GET /api/v1/system/doctor/stream",
 	"GET /api/v1/system/janitor/runs",
 	"GET /api/v1/system/secrets/binding",
@@ -341,6 +349,8 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/usage/report",
 	"GET /api/v2/databases",
 	// Plain reads (schedules, alert routing, previews, views, overviews) that agents may read through MCP tools.
+	"GET /api/v1/alert-coverage",
+	"GET /api/v1/reliability-report",
 	"GET /api/v1/alert-defaults",
 	"GET /api/v1/alert-defaults/cert-expiry/email",
 	"GET /api/v1/alert-defaults/digest-preview",

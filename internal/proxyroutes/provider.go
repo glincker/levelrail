@@ -18,6 +18,9 @@ type Exec interface {
 	Exec(ctx context.Context, container string, cmd []string) (string, error)
 }
 
+// ErrContainerNotFound is returned by Exec when the container no longer exists.
+var ErrContainerNotFound = errors.New("the proxy container no longer exists")
+
 // ExecError is a command that ran and exited non-zero; Output is what it
 // printed, verbatim.
 type ExecError struct {
@@ -123,7 +126,7 @@ func (p snippetProvider) Render(ns Namespace, r Route) ([]byte, error) {
 		fmt.Fprintf(&b, "%s {\n\treverse_proxy %s\n}\n", d, r.Upstream)
 	case KindHAProxy:
 		obj := strings.ReplaceAll(string(ns)+"_"+d, ".", "_")
-		fmt.Fprintf(&b, "# in your https frontend:\n\tacl %s_host hdr(host) -i %s\n\tuse_backend %s if %s_host\n\n", obj, d, obj, obj)
+		fmt.Fprintf(&b, "# in your https frontend:\n\tacl %s_host hdr(host),field(1,:) -i %s\n\tuse_backend %s if %s_host\n\n", obj, d, obj, obj)
 		fmt.Fprintf(&b, "backend %s\n\toption forwardfor\n\thttp-request set-header X-Forwarded-Proto https\n\thttp-request set-header X-Forwarded-Host %%[req.hdr(host)]\n\tserver upstream %s\n", obj, r.Upstream)
 	default:
 		return nil, fmt.Errorf("no snippet for %q", p.kind)

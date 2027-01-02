@@ -51,6 +51,12 @@ describe('AlertInboxPanel row actions', () => {
     expect(screen.getByRole('group')).toBeTruthy()
   })
 
+  it('names the severity dot so it is not colour only', () => {
+    items = [base]
+    renderWithQuery(<AlertInboxPanel />)
+    expect(screen.getByRole('img', { name: 'Warning' })).toBeTruthy()
+  })
+
   it('puts the target beside the rule name and the event in a badge', () => {
     items = [base]
     renderWithQuery(<AlertInboxPanel />)

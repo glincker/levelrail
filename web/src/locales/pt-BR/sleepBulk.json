@@ -40,7 +40,7 @@
   },
   "candidates": {
     "title": "Dormir quando ocioso",
-    "intro": "Apps que poderiam dormir e apps com suspensão ativa que não conseguem.",
+    "intro": "Escolha os apps que devem parar quando ninguém os usa. Eles liberam memória e acordam na próxima requisição.",
     "could": "Poderia dormir",
     "blocked": "Não pode dormir",
     "error": "Não foi possível carregar os candidatos: {{message}}",
@@ -61,6 +61,19 @@
       "dependency_of_other_apps": "Outros serviços dependem dele, então fica ativo enquanto eles estiverem.",
       "stateful_image": "Parece um banco de dados. Pará-lo pode derrubar conexões abertas.",
       "last_wake_failed": "O último despertar falhou."
-    }
+    },
+    "selectAll": "Selecionar tudo",
+    "select": "Selecionar {{name}}",
+    "idleAfter": "Dormir após",
+    "minutes": "{{count}} min",
+    "turnOn": "Ativar suspensão ({{count}})",
+    "turnOnBody": "Cada app para após {{minutes}} minutos sem requisições e acorda na próxima.",
+    "turnOnConfirm": "Ativar",
+    "sharedNote": "Vale para todos:",
+    "settings": "Configurações",
+    "showAll": "Mostrar todos os {{count}}",
+    "showFewer": "Mostrar menos",
+    "enabled": "Suspensão por inatividade ativada em {{count}}.",
+    "failed": "{{name}}: {{message}}"
   }
 }

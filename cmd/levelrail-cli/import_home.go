@@ -78,7 +78,7 @@ func runImportHome(prog, kind string, args []string, stdout, stderr io.Writer, l
 		rep.Apps[0].Name = *name
 	}
 	if *jsonOut && !*apply {
-		return emitJSON(stdout, stderr, rep)
+		return printJSONOrFail(stdout, stderr, rep)
 	}
 	if !*jsonOut {
 		printHomeReport(stdout, rep)
@@ -136,7 +136,7 @@ func applyHomeReport(prog string, rep homeimport.Report, apiURL, profile string,
 		results = append(results, result{App: a.Name, Revision: res.Revision})
 	}
 	if jsonOut {
-		code := emitJSON(stdout, stderr, results)
+		code := printJSONOrFail(stdout, stderr, results)
 		if failed && code == exitOK {
 			return exitAPIError
 		}

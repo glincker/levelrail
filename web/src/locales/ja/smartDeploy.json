@@ -22,6 +22,7 @@
     "deployCommit": "コミット {{sha}} をデプロイ",
     "redeploy": "再デプロイ",
     "branch": "ブランチ",
+    "message": "このデプロイの理由（任意）",
     "branchOther": "接続されているブランチではありません。pushによるデプロイは引き続き {{branch}} に従います。",
     "noMessage": "コミットメッセージなし",
     "refresh": "コミットを更新",

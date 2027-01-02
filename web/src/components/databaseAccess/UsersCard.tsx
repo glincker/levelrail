@@ -354,6 +354,9 @@ export function UsersCard({
       <DeleteUserDialog
         databaseName={databaseName}
         name={deleting}
+        appDatabase={
+          others.find((u) => u.name === deleting)?.preset === 'app_database'
+        }
         onClose={() => setDeleting(null)}
       />
     </>

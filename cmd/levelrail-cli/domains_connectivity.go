@@ -77,7 +77,7 @@ func runDomainsConnectivity(prog string, args []string, stdout, stderr io.Writer
 }
 
 func printConnectivityHuman(out io.Writer, r apiclient.IngressConnectivity) {
-	_, _ = fmt.Fprintf(out, "host:      %s\n", valueOrDash(r.Host))
+	_, _ = fmt.Fprintf(out, "host:      %s\n", orDash(r.Host))
 	_, _ = fmt.Fprintf(out, "addresses: %s\n", joinOrDash(r.Addresses))
 	for _, p := range r.Ports {
 		state := "closed or filtered"
@@ -88,13 +88,6 @@ func printConnectivityHuman(out io.Writer, r apiclient.IngressConnectivity) {
 	}
 	_, _ = fmt.Fprintf(out, "dns-01 provider: %s\n", dnsProviderText(r.DNSProvider))
 	_, _ = fmt.Fprintln(out, connectivityGuidanceText(r))
-}
-
-func valueOrDash(s string) string {
-	if s == "" {
-		return "-"
-	}
-	return s
 }
 
 func connectivityGuidanceText(r apiclient.IngressConnectivity) string {

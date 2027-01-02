@@ -4,8 +4,21 @@
     "title": "PR #{{number}} に再生",
     "description": "キャプチャした GET リクエストを、訪問者の認証情報なしで本番アプリとプレビューに送ります。先にアプリのリクエストキャプチャを開始してください。",
     "run": "比較を実行",
-    "summary": "{{total}}件中{{differs}}件に差異があります",
-    "row": "本番 {{live}}（{{liveMs}} ms）、プレビュー {{preview}}（{{previewMs}} ms）"
+    "summary": "対象 {{eligible}} 件中 {{replayed}} 件を再生、{{differs}} 件に差異",
+    "row": "本番 {{live}}（{{liveMs}} ms）、プレビュー {{preview}}（{{previewMs}} ms）",
+    "coverage": "キャプチャ {{captured}} 件、比較 {{compared}} 件、両方が拒否 {{refused}} 件、遅延 {{slower}} 件",
+    "verdict": {
+      "same": "比較したリクエストの動作は同じです",
+      "different": "プレビューの動作が異なります",
+      "inconclusive": "判定不能: 同一であることを確認できませんでした"
+    },
+    "reason": {
+      "status": "ステータスが異なります",
+      "shape": "JSON の構造が異なります",
+      "content_type": "コンテンツタイプが異なります",
+      "new_release_no_answer": "プレビューが応答しませんでした"
+    },
+    "notCompared": "比較対象外"
   },
   "reset": {
     "button": "データをリセット",

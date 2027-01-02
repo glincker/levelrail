@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/webhook"
 )
@@ -17,22 +19,23 @@ import (
 // commit was already deployed or queued for name, or "" when it may. Order is
 // proven from the push's own parent link or the host's commit timestamps; when
 // neither shows the delivery is older it proceeds (a force push, for one), and
-// the deploy-time ordering guard still applies.
-func (rt *Router) staleGitDelivery(ctx context.Context, name, sha, before string, commitAt time.Time) string {
+// the deploy-time ordering guard still applies. An error means order could not be checked.
+func (rt *Router) staleGitDelivery(ctx context.Context, name, sha, before string, commitAt time.Time) (string, error) {
 	if sha == "" || rt.deploySafety == nil {
-		return ""
+		return "", nil
 	}
-	for _, known := range rt.knownGitHeads(ctx, name) {
+	heads, listErr := rt.knownGitHeads(ctx, name)
+	for _, known := range heads {
 		if known.sha == "" || known.sha == sha {
 			continue
 		}
 		o := store.DeployOrder{Automatic: true, CommitSHA: sha, Before: before, CommitAt: commitAt}
 		c := store.DeployCursor{CommitSHA: known.sha, Before: known.before, CommitAt: known.at}
 		if err := deploy.CheckOrder(c, o); err != nil {
-			return err.Error()
+			return err.Error(), nil
 		}
 	}
-	return ""
+	return "", listErr
 }
 
 type knownGitHead struct {
@@ -42,16 +45,11 @@ type knownGitHead struct {
 }
 
 // knownGitHeads lists the commits already applied, running or queued for name:
-// the ones a late delivery must not overwrite.
-func (rt *Router) knownGitHeads(ctx context.Context, name string) []knownGitHead {
+// the ones a late delivery must not overwrite. The applied head is returned even with an error.
+func (rt *Router) knownGitHeads(ctx context.Context, name string) ([]knownGitHead, error) {
 	var out []knownGitHead
 	if rt.deployAttempts == nil {
-		return out
-	}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
-	if err != nil {
-		rt.logger.Warn("api: git order guard: list attempts failed", slog.String("name", name), slog.String("error", err.Error()))
-		return out
+		return out, nil
 	}
 	appliedSeen := false
 	if cur, ok := rt.deploySafety.(interface {
@@ -61,6 +59,14 @@ func (rt *Router) knownGitHeads(ctx context.Context, name string) []knownGitHead
 			out = append(out, knownGitHead{sha: c.CommitSHA, before: c.Before, at: c.CommitAt})
 			appliedSeen = true
 		}
+	}
+	var attempts []store.DeployAttempt
+	err := rt.retryHistoryRead(ctx, func() (err error) {
+		attempts, err = store.AttemptHistory(ctx, rt.deployAttempts, name)
+		return err
+	})
+	if err != nil {
+		return out, fmt.Errorf("list deploy attempts for %q: %w", name, err)
 	}
 	for _, a := range attempts {
 		switch a.Status {
@@ -78,7 +84,38 @@ func (rt *Router) knownGitHeads(ctx context.Context, name string) []knownGitHead
 			out = append(out, knownGitHead{sha: a.CommitSHA})
 		}
 	}
-	return out
+	return out, nil
+}
+
+const orderCheckFailedPrefix = "deferred: the deploy history could not be read"
+
+const (
+	defaultGitHistoryReadAttempts = 3
+	defaultGitHistoryReadDelay    = 100 * time.Millisecond
+)
+
+// retryHistoryRead retries read briefly: tag, release and first-push deliveries are not redelivered.
+func (rt *Router) retryHistoryRead(ctx context.Context, read func() error) error {
+	attempts, delay := defaultGitHistoryReadAttempts, defaultGitHistoryReadDelay
+	if rt.runtimeSettings != nil {
+		attempts = rt.runtimeSettings.Int(ctx, runtimesettings.KeyGitHistoryReadAttempts)
+		delay = rt.runtimeSettings.Duration(ctx, runtimesettings.KeyGitHistoryReadDelay)
+	}
+	err := read()
+	for i := 1; err != nil && i < attempts; i++ {
+		select {
+		case <-ctx.Done():
+			return errors.Join(err, ctx.Err())
+		case <-time.After(delay):
+		}
+		err = read()
+	}
+	return err
+}
+
+func (rt *Router) orderCheckDeferred(name string, err error) (int, string) {
+	rt.logger.Warn("api: git push webhook: order check failed", slog.String("name", name), slog.String("error", err.Error()))
+	return http.StatusServiceUnavailable, orderCheckFailedPrefix + ", retry later\n"
 }
 
 func staleDeliveryMessage(sha, reason string) string {
@@ -126,7 +163,12 @@ func (rt *Router) admitPushCheckLocked(ctx context.Context, name string, ev webh
 	if isWebhookReplay(ctx) {
 		return 0, "", false
 	}
-	switch rt.commitDeployState(ctx, name, ev.After) {
+	state, err := rt.commitDeployState(ctx, name, ev.After)
+	if err != nil {
+		status, msg := rt.orderCheckDeferred(name, err)
+		return status, msg, true
+	}
+	switch state {
 	case "deployed":
 		return http.StatusOK, fmt.Sprintf("ignored: commit %s is already deployed\n", webhookShortSHA(ev.After)), true
 	case "in flight":
@@ -134,11 +176,21 @@ func (rt *Router) admitPushCheckLocked(ctx context.Context, name string, ev webh
 	}
 	// A published release records the tag name, not the commit. A forced push moved the tag, so it deploys.
 	if tag, ok := strings.CutPrefix(ev.Ref, "refs/tags/"); ok && !ev.Forced {
-		if state := rt.commitDeployState(ctx, name, dockerSafeTag(tag)); state != "" {
+		state, err := rt.commitDeployState(ctx, name, dockerSafeTag(tag))
+		if err != nil {
+			status, msg := rt.orderCheckDeferred(name, err)
+			return status, msg, true
+		}
+		if state != "" {
 			return http.StatusOK, fmt.Sprintf("ignored: tag %s is already %s\n", truncatedRef(tag), state), true
 		}
 	}
-	if reason := rt.staleGitDelivery(ctx, name, ev.After, ev.Before, ev.HeadCommitAt); reason != "" {
+	reason, err := rt.staleGitDelivery(ctx, name, ev.After, ev.Before, ev.HeadCommitAt)
+	if err != nil {
+		status, msg := rt.orderCheckDeferred(name, err)
+		return status, msg, true
+	}
+	if reason != "" {
 		rt.logger.Info("api: git push webhook: delivery older than deployed commit", slog.String("name", name), slog.String("commit", webhookShortSHA(ev.After)), slog.String("reason", reason))
 		return http.StatusOK, staleDeliveryMessage(ev.After, reason), true
 	}

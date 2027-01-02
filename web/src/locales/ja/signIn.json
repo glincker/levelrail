@@ -345,8 +345,9 @@
     "continue": "続行",
     "signingInAs": "<name>{{name}}</name> としてサインイン",
     "notYou": "あなたではありませんか?",
-    "remember": "サインインしたままにする",
-    "rememberHint": "{{days}}有効です。信頼できるデバイスでのみ使ってください。",
+    "remember": "このデバイスでサインインしたままにする",
+    "rememberHint": "最長{{days}}です。共有のコンピューターではオフにしてください。",
+    "rememberHintIdle": "最長{{days}}、または未使用のまま{{idle}}までです。共有のコンピューターではオフにしてください。",
     "change": "変更"
   },
   "otherWays": {

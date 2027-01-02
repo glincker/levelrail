@@ -139,6 +139,7 @@ var allowlist = []AllowEntry{
 	{"docker-guard status", "read: reports status from the API"},
 	{"domains dns list", "read: lists records from the API"},
 	{"domains error-pages get", "read: shows one record from the API, secrets masked server side"},
+	{"domains explain", "read: previews routing through the API, changes nothing"},
 	{"domains forwarders show", "read: shows one record from the API, secrets masked server side"},
 	{"domains geo show", "read: shows one record from the API, secrets masked server side"},
 	{"domains go-live runs", "read: lists past events from the API"},

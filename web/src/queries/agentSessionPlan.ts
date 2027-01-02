@@ -13,10 +13,30 @@ export interface AgentSessionStep {
   note?: string
 }
 
+/** Step and covers index the sitting's steps. */
+export interface AgentUndoAction {
+  step: number
+  covers: number[]
+}
+
+export type AgentUndoBlockedCode =
+  | 'incomplete_history'
+  | 'unknown_resource'
+  | 'unknown_time'
+  | 'later_change'
+  | 'unmatched_change'
+  | 'irreversible'
+  | 'no_start_state'
+  | 'reused'
+  | 'deleted'
+
 export interface AgentSitting {
   started_at: string
   ended_at: string
   steps: AgentSessionStep[]
+  order: AgentUndoAction[]
+  skipped: { step: number; by: number }[]
+  blocked: { step: number; code: AgentUndoBlockedCode; reason: string }[]
 }
 
 export interface AgentSessionPlan {

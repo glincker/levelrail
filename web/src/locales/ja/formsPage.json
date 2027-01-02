@@ -1,0 +1,13 @@
+{
+  "title": "フォーム送信",
+  "description": "全サイトの新しい投稿。スパムは除きます。",
+  "retry": "再試行",
+  "checking_one": "{{count}} 件のアプリを確認中です。",
+  "checking_other": "{{count}} 件のアプリを確認中です。",
+  "failedReads_one": "{{count}} 件の読み込みに失敗しました。",
+  "failedReads_other": "{{count}} 件の読み込みに失敗しました。",
+  "emptyTitle": "まだ送信はありません",
+  "emptyDescription": "お問い合わせフォームの投稿がここに表示されます。",
+  "deniedTitle": "エントリを読む権限がありません",
+  "deniedDescription": "送信内容を読むには機密データの権限が必要です。"
+}

@@ -18,6 +18,7 @@ import (
 	"github.com/glincker/levelrail/internal/preflight"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
+	"github.com/glincker/levelrail/internal/willitfit"
 	"github.com/glincker/levelrail/kit/diskspace"
 	"github.com/glincker/levelrail/kit/netguard"
 )
@@ -269,6 +270,10 @@ func (rt *Router) preflightEnv(req preflight.Request, existing *store.DesiredSer
 		},
 	}
 	env.HideHostNumbers = !hostDetails
+	env.FitThresholds = rt.fitThresholds()
+	env.ServerFit = func(ctx context.Context, nodeID string) (willitfit.Server, error) {
+		return rt.preflightServerFit(ctx, nodeID, existing)
+	}
 	if rt.isLocalNode(req.NodeID) {
 		if d, ok := rt.dockerPruner.(imageVolumeLister); ok && hostDetails {
 			env.ImageVolumes = d.LocalImageVolumes
@@ -289,14 +294,18 @@ func (rt *Router) preflightEnv(req preflight.Request, existing *store.DesiredSer
 var errPortHolderHidden = errors.New("listeners outside your apps are only shown to members of the default team")
 
 // preflightHostDetails reports whether the caller may see the server's own listeners, image volumes and
-// disk and memory figures. An unknown caller may not.
+// disk and memory figures. An unknown caller may not, nor one who sees only part of the apps.
 func (rt *Router) preflightHostDetails(r *http.Request) bool {
 	member, err := rt.callerIsInstanceMember(r)
 	if err != nil {
 		rt.logger.Warn("api: preflight: caller team check failed", slog.String("error", err.Error()))
 		return false
 	}
-	return member
+	if !member {
+		return false
+	}
+	_, filtered, err := rt.callerAppAccess(r, AbilityRead)
+	return err == nil && !filtered
 }
 
 // preflightsPerMinute caps one caller's preflight runs, each of which probes outbound hosts.

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useTextFilePick } from '../../hooks/useTextFilePick'
 import { ModalFooter } from '@/components/ui/modal-shell'
 import {
   ChevronRightGlassIcon,
@@ -92,6 +93,8 @@ export function OracleCredentialForm({
   const [result, setResult] = useState<NodeProviderTestResult | null>(null)
   const [confirmDisconnect, setConfirmDisconnect] = useState(false)
   const [mode, setMode] = useState<'api_key' | 'session'>('api_key')
+  const keyPick = useTextFilePick()
+  const configPick = useTextFilePick()
   const fileRef = useRef<HTMLInputElement>(null)
   const configFileRef = useRef<HTMLInputElement>(null)
 
@@ -152,9 +155,9 @@ export function OracleCredentialForm({
   }
 
   async function loadConfigFile(file: File | undefined) {
-    if (!file) return
-    applyConfig(await file.text())
+    const text = await configPick.read(file)
     if (configFileRef.current) configFileRef.current.value = ''
+    if (text !== null) applyConfig(text)
   }
 
   function body(): Omit<SetNodeProviderCredentialInput, 'provider'> {
@@ -214,9 +217,9 @@ export function OracleCredentialForm({
   }
 
   async function loadKeyFile(file: File | undefined) {
-    if (!file) return
-    setPrivateKey(await file.text())
+    const text = await keyPick.read(file)
     if (fileRef.current) fileRef.current.value = ''
+    if (text !== null) setPrivateKey(text)
   }
 
   const error = createAccount.isError
@@ -335,6 +338,11 @@ export function OracleCredentialForm({
             placeholder={CONFIG_PLACEHOLDER}
             className="min-h-32 font-mono text-xs break-all"
           />
+          {configPick.error ? (
+            <p role="alert" className="text-xs text-destructive">
+              {configPick.error}
+            </p>
+          ) : null}
           {!showFields && configText.trim() === '' ? (
             <FieldDescription>
               {t('nodeOracle:form.configHelp')}
@@ -379,6 +387,11 @@ export function OracleCredentialForm({
             }
             className="min-h-32 font-mono text-xs break-all"
           />
+          {keyPick.error ? (
+            <p role="alert" className="text-xs text-destructive">
+              {keyPick.error}
+            </p>
+          ) : null}
           <FieldDescription>
             {errs.key
               ? t(errs.key)

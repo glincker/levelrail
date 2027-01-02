@@ -146,4 +146,36 @@ describe('StatusIncidentsPanel', () => {
     expect(await screen.findByText('Past announcements (1)')).toBeVisible()
     expect(screen.getByText('Old outage')).toBeVisible()
   })
+
+  it('warns when the picked components sit on different pages', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = input as string
+        if (url.endsWith('/components')) {
+          return Promise.resolve(
+            Response.json([
+              { id: 'c1', display_name: 'API gateway' },
+              { id: 'c2', display_name: 'Billing' },
+            ]),
+          )
+        }
+        if (url.endsWith('/pages')) {
+          return Promise.resolve(
+            Response.json([{ id: 'p1', component_ids: ['c2'] }]),
+          )
+        }
+        return Promise.resolve(Response.json([]))
+      }),
+    )
+    renderWithQuery(<StatusIncidentsPanel />)
+    await userEvent.click(
+      await screen.findByRole('checkbox', { name: 'API gateway' }),
+    )
+    expect(screen.queryByText(/different status pages/)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Billing' }))
+    expect(
+      await screen.findByText(/different status pages/),
+    ).toBeInTheDocument()
+  })
 })

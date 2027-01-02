@@ -31,7 +31,7 @@ export function HealthProbes({
         {t('healthPage.probes.title')}
       </h2>
       {app.health?.readiness ? null : (
-        <div className="m-3 flex flex-wrap items-center gap-2 rounded-md border border-tone-warning-border bg-tone-warning-soft p-3">
+        <div className="m-3 flex flex-wrap items-center gap-2 rounded-xl border border-tone-warning-border bg-tone-warning-soft p-3">
           <p className="min-w-0 flex-1 basis-52 text-sm">
             {t('healthPage.probes.noReadiness')}
           </p>

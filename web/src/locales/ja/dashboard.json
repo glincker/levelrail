@@ -596,5 +596,71 @@
     "following": "フォロー中",
     "title": "フォロー中のアプリ",
     "enablePush": "デプロイの通知を受け取るには、設定の通知チャンネルでブラウザのプッシュ通知を有効にしてください。"
+  },
+  "sinceVisit": {
+    "title": "前回の訪問以降",
+    "deploys": "デプロイ",
+    "failures": "失敗",
+    "restarts": "再起動",
+    "rollbacks": "ロールバック",
+    "alerts": "アラート",
+    "action": {
+      "logs": "失敗の内容を見る",
+      "deploys": "デプロイを開く",
+      "alerts": "アラートを開く"
+    },
+    "row": {
+      "failed": "{{name}} のデプロイに失敗しました",
+      "deployed": "{{name}} がデプロイされました",
+      "restarted": "{{name}} が再起動されました",
+      "rolledBack": "{{name}} がロールバックされました",
+      "alert": "アラート: {{name}}"
+    }
+  },
+  "fixSafe": {
+    "button": "安全な項目をすべて修復 ({{count}})",
+    "title": "安全な問題をすべて修復",
+    "description": "1 件ずつ実行します。再起動や再デプロイは行いません。",
+    "confirm": "{{count}} 件の操作を実行",
+    "pending": "実行中",
+    "close": "閉じる",
+    "change": {
+      "backup-now": "{{name}} を今すぐバックアップ",
+      "drill-now": "{{name}} の最新バックアップを検証用コピーに復元",
+      "run-task": "{{name}} の失敗している定期タスクを 1 回実行"
+    },
+    "state": {
+      "waiting": "待機中",
+      "running": "実行中",
+      "done": "完了",
+      "failed": "失敗",
+      "slow": "まだ実行中",
+      "busy": "すでに実行中"
+    },
+    "copyNote": "コピーの再試行にはパスワードが必要なため、各行から実行してください。"
+  },
+  "swimlane": {
+    "title": "フリートの状態",
+    "windowLabel": "期間",
+    "window": {
+      "day": "24時間",
+      "week": "7日間"
+    },
+    "status": {
+      "up": "稼働中",
+      "degraded": "低下",
+      "down": "障害",
+      "stopped": "停止中",
+      "unknown": "データなし"
+    },
+    "segment": "{{name}}: {{status}}、{{from}}から{{to}}まで",
+    "marker": {
+      "deploy": "{{name}}のデプロイ、{{at}}",
+      "deploy_failed": "{{name}}のデプロイ失敗、{{at}}",
+      "alert": "{{name}}のアラート {{label}}、{{at}}"
+    },
+    "note": "稼働中は、アラートや再起動が記録されていないことを示します。",
+    "truncated_one": "最初の{{count}}件のアプリを表示しています。",
+    "truncated_other": "最初の{{count}}件のアプリを表示しています。"
   }
 }

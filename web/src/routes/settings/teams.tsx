@@ -15,9 +15,8 @@ import { QuotaCard } from '../../components/teams/QuotaCard'
 import { TeamEventsCard } from '../../components/teams/TeamEventsCard'
 import { TeamInvitesCard } from '../../components/teams/TeamInvitesCard'
 import { TeamMembersCard } from '../../components/teams/TeamMembersCard'
-import { TeamRoleBadge } from '../../components/teams/TeamRoleBadge'
+import { TeamPicker } from '../../components/teams/TeamPicker'
 import { TeamSettingsCard } from '../../components/teams/TeamSettingsCard'
-import { TeamTabMeta } from '../../components/teams/TeamTabMeta'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { teamListQueryOptions, useCreateTeam } from '../../queries/teams'
 
@@ -120,30 +119,13 @@ function TeamsSettingsPage() {
         />
       ) : (
         <>
-          <div
-            className="flex flex-wrap gap-2"
-            role="tablist"
-            aria-label={t('page.pick')}
-          >
-            {teams.map((tm) => (
-              <Button
-                key={tm.id}
-                type="button"
-                role="tab"
-                aria-selected={tm.id === team.id}
-                variant="outline"
-                size="sm"
-                className="aria-selected:border-state-accent aria-selected:bg-state-selected"
-                onClick={() => {
-                  void navigate({ search: { team: tm.id }, replace: true })
-                }}
-              >
-                {tm.default ? t('page.defaultTeam') : tm.name}
-                {tm.role ? <TeamRoleBadge role={tm.role} /> : null}
-                <TeamTabMeta team={tm} />
-              </Button>
-            ))}
-          </div>
+          <TeamPicker
+            teams={teams}
+            selectedId={team.id}
+            onPick={(id) => {
+              void navigate({ search: { team: id }, replace: true })
+            }}
+          />
           {team.default && (
             <p className="text-sm text-muted-foreground">
               {t('page.defaultHint')}

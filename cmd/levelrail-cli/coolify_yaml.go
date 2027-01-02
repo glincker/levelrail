@@ -54,6 +54,21 @@ func buildAppYAML(m mappedApp) ([]byte, error) {
 		servicePairs = append(servicePairs, scalarNode("env"), envNode(svc.EnvKeys))
 	}
 
+	if len(svc.Volumes) > 0 {
+		seq := &yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq"}
+		for _, v := range svc.Volumes {
+			seq.Content = append(seq.Content, mappingNode(scalarNode("name"), scalarNode(v.Name), scalarNode("path"), scalarNode(v.Path)))
+		}
+		servicePairs = append(servicePairs, scalarNode("volumes"), seq)
+	}
+	if svc.Runtime != nil {
+		var rt yaml.Node
+		if err := rt.Encode(svc.Runtime); err != nil {
+			return nil, fmt.Errorf("render runtime options for %q: %w", m.ServiceName, err)
+		}
+		servicePairs = append(servicePairs, scalarNode("runtime"), &rt)
+	}
+
 	doc := mappingNode(
 		scalarNode("version"), intNode(1),
 		scalarNode("services"), mappingNode(

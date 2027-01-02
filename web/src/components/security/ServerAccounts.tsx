@@ -50,12 +50,14 @@ export function ServerAccounts({ nodeId }: Readonly<{ nodeId: string }>) {
           <Button
             size="sm"
             variant="outline"
+            disabled={act.isPending}
             onClick={() => run({ action: 'revert', undo_id: p.id })}
           >
             {t('revert')}
           </Button>
           <Button
             size="sm"
+            disabled={act.isPending}
             onClick={() => run({ action: 'confirm', undo_id: p.id })}
           >
             {t('confirm')}

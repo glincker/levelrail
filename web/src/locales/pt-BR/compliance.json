@@ -11,6 +11,8 @@
     "description": "Uma revisão lista cada usuário, participação em equipe, token de API e concessão de ambiente com a data da última atividade. Marque cada linha como manter ou revogar. As revogações são aplicadas quando você conclui a revisão e são gravadas no log de auditoria.",
     "name": "Nome (opcional)",
     "dueDays": "Prazo em dias",
+    "dueDaysError": "Informe um número inteiro de dias, 1 ou mais.",
+    "repeatDaysError": "Informe um número inteiro de dias, ou 0 para sob demanda.",
     "repeatDays": "Repetir a cada quantos dias (0 para sob demanda)",
     "start": "Iniciar revisão",
     "empty": "Ainda sem revisões de acesso. Inicie uma para registrar quem ainda precisa de acesso.",

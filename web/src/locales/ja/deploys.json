@@ -285,7 +285,14 @@
     "quickShare": "{{weight}}% テスト",
     "quickStaged": "段階的 {{stages}}",
     "summaryShare": "リクエストの {{weight}}% を新リリースに送ります。昇格は手動です。",
-    "summaryStaged": "{{stages}}% と段階的に進め、エラーや遅延が増えると戻します。"
+    "summaryStaged": "{{stages}}% と段階的に進め、エラーや遅延が増えると戻します。",
+    "invalid": {
+      "share": "トラフィックの割合は 1 から 99 の整数にしてください。",
+      "setShare": "トラフィックの割合は 0 から 99 の整数にしてください。",
+      "stages": "ステージは 1 から 100 の整数をカンマ区切りで入力してください。",
+      "maxError": "エラー増加の上限は 0 より大きく 100 以下にするか、空欄にしてください。",
+      "maxP95": "p95 比率の上限は 1 より大きくするか、空欄にしてください。"
+    }
   },
   "templateUpgrade": {
     "badge": "テンプレートの更新があります",
@@ -619,6 +626,16 @@
       "copyFailed": "クリップボードにコピーできませんでした。",
       "allowSaved": "許可リストを保存しました。"
     },
+    "history": {
+      "button": "履歴",
+      "title": "最近のリクエスト",
+      "empty": "記録されたリクエストはまだありません。",
+      "accepted": "受付",
+      "refused": "拒否",
+      "runAgain": "再実行",
+      "running": "再実行しています。",
+      "loadError": "リクエストを読み込めませんでした。"
+    },
     "suggestLabel": "名前の候補",
     "suggest": {
       "cms": "cms-publish",
@@ -850,7 +867,8 @@
     "file": "Compose ファイル: {{path}}",
     "profiles": "プロファイル: {{names}}",
     "change": "プロファイルの変更: {{before}} から {{after}}",
-    "none": "なし"
+    "none": "なし",
+    "ports": "適用されるポート設定:"
   },
   "approvalBanner": {
     "approved": "承認しました: {{app}} は {{image}} を対象にするようになりました。",
@@ -1279,6 +1297,10 @@
     "expectedStatus": "期待するステータス",
     "expectedStatusHelp": "コードまたは範囲。例: 200-399、200,204",
     "hostHeader": "Host ヘッダー",
+    "port": "ヘルスチェックのポート",
+    "portHelp": "チェックがアプリとは別のポートで待ち受ける場合のみ指定します。空欄ならアプリのポートを使います。",
+    "tcpSummaryPort": "ポート {{port}} への TCP 接続",
+    "httpSummaryPort": "{{scheme}} {{path}} (ポート {{port}})、期待値 {{status}}",
     "interval": "間隔（秒）",
     "timeout": "タイムアウト（秒）",
     "failures": "失敗しきい値",

@@ -39,7 +39,7 @@ func registerSQLReportTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "set_sql_report",
-		Description: "Send a read-only scheduled query's result to a notification channel. Data leaves the server.",
+		Description: "Send a scheduled read-only query's result to a channel. Data leaves the server.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in setSQLReportInput) (*mcp.CallToolResult, apiclient.SQLReport, error) {
 		if in.ChannelID == "" {
 			if err := client.DeleteSQLReport(ctx, in.Database, in.ScheduleID); err != nil {

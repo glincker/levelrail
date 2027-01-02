@@ -1,0 +1,30 @@
+{
+  "title": "Upgrade-Probelauf",
+  "description": "Stellt die neueste Sicherung in einer temporären Kopie wieder her, aktualisiert diese Kopie und entfernt sie danach. Diese Datenbank bleibt unberührt.",
+  "versionLabel": "Zielversion",
+  "start": "Probelauf starten",
+  "starting": "Wird gestartet...",
+  "cancel": "Probelauf abbrechen",
+  "rootOnly": "Nur ein Root-Benutzer kann einen Probelauf starten oder abbrechen.",
+  "empty": "Seit dem Start des Servers lief noch kein Probelauf.",
+  "status": {
+    "running": "Läuft",
+    "passed": "Bestanden",
+    "failed": "Fehlgeschlagen",
+    "refused": "Nicht gestartet"
+  },
+  "failedStep": "Fehlgeschlagen bei: {{step}}",
+  "step": {
+    "create_copy": "Kopie erstellen",
+    "restore_backup": "Sicherung wiederherstellen",
+    "upgrade": "Kopie aktualisieren",
+    "verify": "Kopie prüfen",
+    "cleanup": "Kopie entfernen"
+  },
+  "duration": {
+    "restore": "Wiederherstellung dauerte {{value}}",
+    "upgrade": "Upgrade dauerte {{value}}",
+    "total": "Gesamtdauer {{value}}"
+  },
+  "leftBehind": "Die Kopie {{copy}} existiert möglicherweise noch: {{error}}"
+}

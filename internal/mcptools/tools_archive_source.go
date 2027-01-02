@@ -10,7 +10,7 @@ import (
 )
 
 type setArchiveSourceInput struct {
-	Name      string `json:"name" jsonschema:"app name"`
+	Name      string `json:"name"`
 	Kind      string `json:"kind" jsonschema:"url or release"`
 	URL       string `json:"url,omitempty"`
 	SHA256    string `json:"sha256,omitempty" jsonschema:"required for kind url"`
@@ -23,7 +23,7 @@ func registerArchiveSourceTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 2e1e4c479f9d
 	addTool(server, &mcp.Tool{
 		Name:        "get_archive_source",
-		Description: "Where an app's release asset or archive URL comes from and the last version deployed.",
+		Description: "An app's release asset or archive URL and last deployed version.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, apiclient.ArchiveSource, error) {
 		res, err := client.GetArchiveSource(ctx, in.Name)
 		if err != nil {
@@ -33,7 +33,7 @@ func registerArchiveSourceTools(server *mcp.Server, client *apiclient.Client) {
 	})
 	addTool(server, &mcp.Tool{
 		Name:        "set_archive_source",
-		Description: "Set an app's archive source; a release source deploys each new release after checksum verification.",
+		Description: "Set an app's archive source; a release source deploys each new verified release.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in setArchiveSourceInput) (*mcp.CallToolResult, apiclient.ArchiveSource, error) {
 		res, err := client.SetArchiveSource(ctx, in.Name, apiclient.ArchiveSourceConfig{Kind: in.Kind, URL: in.URL, SHA256: in.SHA256, Repo: in.Repo, Asset: in.Asset, BuildType: in.BuildType})
 		if err != nil {

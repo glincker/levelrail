@@ -1,0 +1,80 @@
+{
+  "title": "プロキシリポジトリ",
+  "intro": "Git で管理するプロキシ設定を確認します。稼働中のトラフィックは変更せず、リポジトリにも書き込みません。",
+  "connect": "リポジトリを接続",
+  "cancel": "キャンセル",
+  "publicRepo": "公開リポジトリ（接続なし）",
+  "loading": "読み込み中",
+  "empty": "接続されたリポジトリはまだありません。",
+  "checkNow": "今すぐ確認",
+  "checking": "確認中",
+  "history": "履歴",
+  "noHistory": "確認の記録はまだありません。",
+  "lastChecked": "最終確認 {{time}}",
+  "disconnect": "接続解除",
+  "disconnectTitle": "{{name}} の接続を解除しますか？",
+  "disconnectRemoves": "{{url}} との連携と確認履歴を削除します。",
+  "disconnectKeeps": "Git リポジトリと稼働中のプロキシには影響しません。",
+  "verdict": {
+    "passed": "合格",
+    "failed": "不合格",
+    "could_not_check": "確認できず",
+    "none": "未確認"
+  },
+  "explain": {
+    "passed": "プロキシは最新コミットの設定を受け付けました。",
+    "failed": "最新コミットには、プロキシが安全に読み込めない問題があります。",
+    "could_not_check": "確認が完了しなかったため、このコミットの良否はまだ分かりません。",
+    "fetchFailed": "前回の取得に失敗しました。アドレス、ブランチ、Git 接続を確認してください。",
+    "none": "このリポジトリはまだ確認されていません。",
+    "branch_not_found": "このリポジトリにそのブランチはありません。",
+    "access_denied": "リポジトリが認証情報を拒否しました。Git 接続を確認してください。",
+    "repository_not_found": "このアドレスにリポジトリが見つかりません。",
+    "credential_unavailable": "Git 接続を使用できませんでした。再接続してもう一度確認してください。"
+  },
+  "field": {
+    "name": "名前",
+    "repo_url": "リポジトリのアドレス（https）",
+    "branch": "ブランチ",
+    "path": "フォルダまたはファイル",
+    "engine": "プロキシエンジン",
+    "connection": "Git 接続"
+  },
+  "next": "次へ",
+  "back": "戻る",
+  "done": "完了",
+  "connectAndCheck": "接続してチェック",
+  "connectedButNotChecked": "リポジトリは接続されました。「今すぐチェック」で再試行できます。",
+  "copyForPr": "PR 用にコピー",
+  "rawOutput": "チェッカーの出力",
+  "emptyHint": "リポジトリを接続すると、新しいコミットは利用される前にチェックされます。",
+  "step": {
+    "source": "ステップ {{current}}/{{total}}: 設定の場所",
+    "target": "ステップ {{current}}/{{total}}: チェック対象",
+    "result": "ステップ {{current}}/{{total}}: 初回チェック"
+  },
+  "hint": {
+    "name": "小文字の英字、数字、ハイフン。",
+    "path": "空欄ならリポジトリ全体です。",
+    "connection": "このホスト向けの接続のみ表示されます。",
+    "noConnection": "このホストに一致する Git 接続がないため、公開リポジトリである必要があります。"
+  },
+  "engine": {
+    "nginx": "nginx 本体で読み込みます。",
+    "haproxy": "HAProxy 本体で読み込みます。",
+    "traefik": "読み取りのみ。まだ合格にはできません。"
+  },
+  "invalid": {
+    "name": "小文字の英字、数字、ハイフンを使用してください。",
+    "nameTaken": "この名前のリポジトリは接続済みです。",
+    "repo_url": "ユーザー名、パスワード、クエリを含まない https アドレスを使用してください。",
+    "branch": "このブランチ名は使用できません。",
+    "path": "リポジトリ内のパスを指定してください。"
+  },
+  "trigger": {
+    "manual": "手動",
+    "webhook": "プッシュ",
+    "interval": "定期"
+  },
+  "standIns": "代替アドレスで確認しました。次の名前は解決していません: {{names}}"
+}

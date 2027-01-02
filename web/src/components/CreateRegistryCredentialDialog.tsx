@@ -44,6 +44,8 @@ import { PasteToFill, type PasteFilled } from './forms/PasteToFill'
 import { useRegistryCredentialFields } from '../queries/useBackupTargetFields'
 import { ApiError } from '../lib/apiError'
 import { useBrand } from '../hooks/useBrand'
+import { getUserTimezone } from '../lib/userPreferences'
+import { browserTimeZone, endOfDayInstant } from '../lib/zonedTime'
 import {
   useCreateRegistryCredential,
   useTestRegistryCredential,
@@ -357,7 +359,12 @@ export function CreateRegistryCredentialDialog({
         username: values.username.trim(),
         password: values.password,
         expires_at: values.expires_at
-          ? new Date(values.expires_at).toISOString()
+          ? new Date(
+              endOfDayInstant(
+                values.expires_at,
+                getUserTimezone() || browserTimeZone(),
+              ),
+            ).toISOString()
           : undefined,
       },
       { onSuccess: handleCreated },

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsFetching, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,7 @@ import {
   useCfFreshness,
 } from '../../queries/cloudflareFreshness'
 import { useCloudflareHub } from '../../queries/cloudflareHub'
+import { useNow } from '../../hooks/useNow'
 
 const TICK_MS = 30_000
 const CF_ROOTS = [['cloudflare'], ['cloudflare-hub']] as const
@@ -22,11 +23,7 @@ export function HubFreshness() {
     useIsFetching({ queryKey: ['cloudflare'] }) +
       useIsFetching({ queryKey: ['cloudflare-hub'] }) >
     0
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), TICK_MS)
-    return () => window.clearInterval(id)
-  }, [])
+  const now = useNow(TICK_MS)
   const fresh = useCfFreshness()
   const degraded = fresh.degraded
   // One quiet retry per degraded answer: Retry-After if sent, else the slow cache window.

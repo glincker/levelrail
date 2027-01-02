@@ -1,6 +1,5 @@
 {
   "title": "Mail",
-  "description": "Your own mail server: mailboxes, DNS, backups.",
   "eyebrow": "Experimental",
   "install": {
     "title": "Install a mail server",
@@ -123,7 +122,6 @@
   },
   "mailboxes": {
     "title": "Mailboxes",
-    "failed": "The mail request failed.",
     "noUser": "None",
     "needsWrite": "Needs the write:sensitive ability.",
     "needsRoot": "Only a root user can do this.",
@@ -235,8 +233,6 @@
     "next": "Next backup {{when}}",
     "off": "No backup schedule",
     "loading": "Loading schedule...",
-    "loadFailed": "Could not load the schedule",
-    "saveFailed": "Could not save the schedule",
     "last": {
       "running": "Scheduled backup running since {{when}}",
       "succeeded": "Last scheduled backup succeeded, {{when}}",
@@ -254,7 +250,6 @@
     "usage": "{{used}} of {{cap}} used",
     "usageLabel": "Backup space used",
     "notEncrypted": "Backups are off until the server has an encryption key, because they would hold unencrypted mail.",
-    "failed": "Backup failed",
     "jobFailed": "The last job failed: {{error}}",
     "verified": "Verified",
     "unverified": "Not verified",
@@ -408,16 +403,12 @@
     "details": "Details",
     "hideDetails": "Hide details",
     "chips": {
-      "dns": "DNS {{pass}}/{{total}}",
-      "dnsNone": "DNS: Not checked yet",
       "backup": "Backup {{when}}",
       "backupNone": "No backup yet",
       "queue": "{{count}} queued"
     },
     "statsLabel": "Mail at a glance",
-    "backupOpen": "Open backups",
-    "checkDns": "Check DNS",
-    "checkFailed": "DNS check failed"
+    "backupOpen": "Open backups"
   },
   "mbx": {
     "search": "Search mailboxes",
@@ -475,7 +466,6 @@
   "applied": {
     "title": "DNS records Levelrail added for {{domain}}",
     "loading": "Loading records...",
-    "failed": "Could not load the records: {{message}}",
     "none": "No records were added by Levelrail for this domain.",
     "by": "{{when}} by {{actor}} at {{provider}}"
   }

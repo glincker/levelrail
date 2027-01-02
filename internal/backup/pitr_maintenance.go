@@ -1,6 +1,7 @@
 package backup
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"io"
@@ -143,12 +144,7 @@ func (m *PITRMaintainer) deleteBaseBackup(ctx context.Context, h store.BaseBacku
 	return nil
 }
 
-func (m *PITRMaintainer) log() *slog.Logger {
-	if m.Logger != nil {
-		return m.Logger
-	}
-	return slog.Default()
-}
+func (m *PITRMaintainer) log() *slog.Logger { return cmp.Or(m.Logger, slog.Default()) }
 
 var lsnPattern = regexp.MustCompile(`^[0-9A-Fa-f]+/[0-9A-Fa-f]+$`)
 

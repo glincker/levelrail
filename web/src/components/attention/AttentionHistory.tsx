@@ -1,10 +1,15 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { ExportCsvButton } from '@/components/export/ExportCsvButton'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatAbsolute } from '@/lib/dateFormat'
-import { attentionHistoryQueryOptions } from '@/queries/attentionDelivery'
+import {
+  ATTENTION_HISTORY_MAX,
+  ATTENTION_HISTORY_PAGE,
+  attentionHistoryQueryOptions,
+} from '@/queries/attentionDelivery'
 
 const MINUTE = 60
 const HOUR = 60 * MINUTE
@@ -21,8 +26,9 @@ export function AttentionHistory() {
   const [open, setOpen] = useState(
     () => new URLSearchParams(window.location.search).get('tab') === 'history',
   )
-  const { data, error } = useQuery({
-    ...attentionHistoryQueryOptions(),
+  const [limit, setLimit] = useState(ATTENTION_HISTORY_PAGE)
+  const { data, error, isFetching } = useQuery({
+    ...attentionHistoryQueryOptions(limit),
     enabled: open,
   })
   return (
@@ -42,6 +48,25 @@ export function AttentionHistory() {
       ) : null}
       {open && data?.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('history.empty')}</p>
+      ) : null}
+      {open && data?.length ? (
+        <ExportCsvButton
+          filename="warning-history.csv"
+          rows={() => [
+            [
+              t('history.csv.title'),
+              t('history.csv.opened'),
+              t('history.csv.cleared'),
+              t('history.csv.silencedBy'),
+            ],
+            ...data.map((e) => [
+              e.title,
+              e.opened_at,
+              e.cleared_at ?? '',
+              e.silenced ? e.silenced_by || '-' : '',
+            ]),
+          ]}
+        />
       ) : null}
       {open && data?.length ? (
         <ul className="space-y-2">
@@ -73,6 +98,20 @@ export function AttentionHistory() {
             </li>
           ))}
         </ul>
+      ) : null}
+      {open && (data?.length ?? 0) >= limit && limit < ATTENTION_HISTORY_MAX ? (
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={isFetching}
+          onClick={() =>
+            setLimit((n) =>
+              Math.min(n + ATTENTION_HISTORY_PAGE, ATTENTION_HISTORY_MAX),
+            )
+          }
+        >
+          {t('history.loadMore')}
+        </Button>
       ) : null}
     </section>
   )

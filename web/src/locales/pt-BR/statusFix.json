@@ -224,5 +224,55 @@
     "descriptionNoHost_one": "{{count}} linha será enviada ao destino de logs. Algumas linhas podem chegar duas vezes.",
     "descriptionNoHost_many": "{{count}} linhas serão enviadas ao destino de logs. Algumas linhas podem chegar duas vezes.",
     "descriptionNoHost_other": "{{count}} linhas serão enviadas ao destino de logs. Algumas linhas podem chegar duas vezes."
+  },
+  "pipelineSync": {
+    "button": "Sincronizar novamente",
+    "label": "Sincronizar novamente os pipelines de {{name}}"
+  },
+  "bucketExpiry": {
+    "button": "Executar expiração agora",
+    "label": "Executar a expiração de {{name}} agora",
+    "title": "Executar a expiração de {{name}} agora?",
+    "description": "Objetos mais antigos que a regra de expiração serão excluídos. Não é possível desfazer."
+  },
+  "functionQueue": {
+    "button": "Tentar novamente",
+    "label": "Tentar novamente as chamadas com falha de {{name}}",
+    "queued_one": "{{count}} chamada recolocada na fila",
+    "queued_many": "{{count}} chamadas recolocadas na fila",
+    "queued_other": "{{count}} chamadas recolocadas na fila"
+  },
+  "approval": {
+    "approve": "Aprovar",
+    "reject": "Rejeitar",
+    "approveLabel": "Aprovar a execução {{number}} de {{name}}",
+    "rejectLabel": "Rejeitar a execução {{number}} de {{name}}",
+    "approveTitle": "Aprovar a execução {{number}} de {{pipeline}}?",
+    "rejectTitle": "Rejeitar a execução {{number}} de {{pipeline}}?",
+    "approveBody": "A execução de {{name}} continua após este controle.",
+    "rejectBody": "A execução de {{name}} para neste controle.",
+    "approved": "Aprovada",
+    "rejected": "Rejeitada"
+  },
+  "mail": {
+    "button": "Tentar novamente",
+    "label": "Tentar novamente os e-mails presos de {{name}}",
+    "sent_one": "{{count}} mensagem enviada novamente",
+    "sent_many": "{{count}} mensagens enviadas novamente",
+    "sent_other": "{{count}} mensagens enviadas novamente"
+  },
+  "drainCredential": {
+    "button": "Atualizar credencial",
+    "label": "Atualizar a credencial do dreno de logs de {{name}}",
+    "title": "Atualizar a credencial do dreno de logs de {{name}}",
+    "destination": "Tipo {{type}}, destino {{target}}",
+    "header": "Cabeçalho {{name}}",
+    "user": "Usuário {{name}}",
+    "replaces": "A credencial armazenada é substituída e não pode ser exibida. As outras configurações são mantidas.",
+    "field": "Nova credencial",
+    "none": "Este dreno não tem credencial armazenada. Altere as configurações na aba Integrações do app.",
+    "changed": "As configurações do dreno mudaram desde que você abriu isto. Confira e salve novamente.",
+    "save": "Salvar credencial",
+    "saved": "Credencial salva"
   }
 }

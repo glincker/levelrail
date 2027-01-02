@@ -1,5 +1,5 @@
 ---
-title: vs Coolify, Dokploy, CapRover, Dokku, and Kamal
+title: Levelrail vs Coolify, Dokploy, CapRover, Dokku and Kamal
 description: "Comparison of Levelrail with Coolify, Dokploy, CapRover, Dokku and Kamal: architecture, design differences and what ships without a paywall."
 "og:image": "https://docs.levelrail.com/public/og/comparison.png"
 "twitter:image": "https://docs.levelrail.com/public/og/comparison.png"
@@ -52,7 +52,7 @@ Kamal is a command line tool: no control plane, no database, no agent. It runs o
 - Rollback that survives cleanup. Prior images are pinned so garbage collection cannot remove a rollback target.
 - AI-ready, not AI-driven. An MCP server exposes the same API and permission model to agents, the tool list follows the token's abilities, writes are confirm-gated behind `--allow-write`, and AI is never in the reconcile path. For comparison, Coolify documents an MCP server that can inspect and operate resources, including lifecycle operations and creating or changing them, as the API token allows (see [their MCP page](https://coolify.io/docs/integrations/mcp)), and Dokploy has an MCP server repository under its organization (check its README for the current tool list). We found no MCP support in the public docs of CapRover or Dokku. Coolify wording checked 2026-12-30, the rest 2026-11-07.
 
-## SSO, audit, IAM and backups are not paywalled
+## SSO, audit, IAM and backups are included
 
 Levelrail has one edition. It is Apache 2.0 licensed, there is no license key, no enterprise tier and no feature gated behind a plan. Everything below ships in the same binary for everyone:
 

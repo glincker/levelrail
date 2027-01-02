@@ -8,9 +8,10 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"strconv"
 	"sync"
 	"time"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Environment variables that tune the gateway. A zero or negative value
@@ -104,42 +105,22 @@ func (l GatewayLimits) Summary() GatewayLimitsSummary {
 	}
 }
 
+func envFloat(name string, def float64) float64 {
+	return envnum.FloatNonNeg(os.Getenv(name), def)
+}
+
 func envInt64(name string, def int64) int64 {
-	v := os.Getenv(name)
-	if v == "" {
-		return def
-	}
-	n, err := strconv.ParseInt(v, 10, 64)
-	if err != nil {
-		return def
-	}
-	return n
+	return envnum.Int64(os.Getenv(name), def)
 }
 
 // envInt parses into 32 bits so an out of range override falls back to def
 // instead of wrapping on conversion.
 func envInt(name string, def int) int {
-	v := os.Getenv(name)
-	if v == "" {
-		return def
-	}
-	n, err := strconv.ParseInt(v, 10, 32)
-	if err != nil {
-		return def
-	}
-	return int(n)
+	return envnum.Int32(os.Getenv(name), def)
 }
 
 func envDuration(name string, def time.Duration) time.Duration {
-	v := os.Getenv(name)
-	if v == "" {
-		return def
-	}
-	d, err := time.ParseDuration(v)
-	if err != nil {
-		return def
-	}
-	return d
+	return envnum.Duration(os.Getenv(name), def)
 }
 
 // requestError is a client error with the HTTP status and OpenAI error code

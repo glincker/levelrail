@@ -99,7 +99,9 @@
     "empty": "No volumes in quarantine.",
     "ready": "Ready to delete",
     "until": "Deletable {{date}}",
-    "deleteOff": "Automatic deletion is off"
+    "deleteOff": "Automatic deletion is off",
+    "showAll": "Show all ({{n}})",
+    "showFewer": "Show fewer"
   },
   "policy": {
     "title": "Policy",

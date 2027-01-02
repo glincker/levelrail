@@ -5,6 +5,7 @@ import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import en from '../../locales/en/mailServer.json'
+import dailyEn from '../../locales/en/mailDaily.json'
 import dnsEn from '../../locales/en/dnsSetup.json'
 import { MailPage } from './MailPage'
 
@@ -17,15 +18,18 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 vi.mock('@/components/shell/PageTemplate', () => ({
   PageTemplate: ({
     title,
+    status,
     actions,
     children,
   }: {
     title: string
+    status?: React.ReactNode
     actions: React.ReactNode
     children: React.ReactNode
   }) => (
     <div>
       <h1>{title}</h1>
+      {status}
       {actions}
       {children}
     </div>
@@ -35,7 +39,9 @@ vi.mock('@/components/shell/PageTemplate', () => ({
 const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
   lng: 'en',
-  resources: { en: { mailServer: en, dnsSetup: dnsEn } },
+  resources: {
+    en: { mailServer: en, dnsSetup: dnsEn, mailDaily: dailyEn },
+  },
   defaultNS: 'mailServer',
   interpolation: { escapeValue: false },
 })

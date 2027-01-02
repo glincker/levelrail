@@ -53,7 +53,7 @@ func createVolumeHelper(ctx context.Context, rt docker.Runtime, volumeName, name
 		return "", fmt.Errorf("create helper container: %w", err)
 	}
 	if err := rt.Start(ctx, id); err != nil {
-		_ = rt.Remove(context.Background(), id, true)
+		_ = docker.RemoveDetached(context.Background(), rt, id)
 		return "", fmt.Errorf("start helper container: %w", err)
 	}
 	return id, nil

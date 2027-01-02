@@ -13,6 +13,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/nodemove"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -230,6 +231,7 @@ func (rt *Router) handleStartComposeMove(w http.ResponseWriter, r *http.Request)
 		defer mu.Unlock()
 		defer cancel(nil)
 		defer rt.composeMoveCancels.Delete(appID)
+		defer safego.RecoverThen("compose move", func() { rt.revertPanickedComposeMove(ctx, st, appID) })
 		rt.runComposeMove(ctx, moveCtx, st, move)
 	}()
 	writeJSON(w, http.StatusAccepted, toComposeMoveResource(move))
@@ -239,6 +241,31 @@ func (rt *Router) saveComposeMoveState(ctx context.Context, st composeMoveStore,
 	m.Phase = phase
 	if err := st.SaveComposeMove(ctx, *m); err != nil {
 		rt.logger.Error("api: compose move: save progress failed", slog.String("app", m.AppID), slog.String("error", err.Error()))
+	}
+}
+
+// panickedMoveStore records a clean revert as failed, and leaves a failed revert running so boot retries it.
+type panickedMoveStore struct{ composeMoveStore }
+
+func (s panickedMoveStore) SaveComposeMove(ctx context.Context, m store.ComposeMove) error {
+	switch m.Status {
+	case store.ComposeMoveReverted:
+		m.Status = store.ComposeMoveFailed
+	case store.ComposeMoveFailed:
+		m.Status, m.Phase = store.ComposeMoveRunning, composeMoveRevert
+	}
+	return s.composeMoveStore.SaveComposeMove(ctx, m)
+}
+
+// revertPanickedComposeMove reads the saved row, whose phase says what the panicked move had touched.
+func (rt *Router) revertPanickedComposeMove(ctx context.Context, st composeMoveStore, appID string) {
+	m, err := st.GetComposeMove(ctx, appID)
+	if err != nil {
+		rt.logger.Error("api: compose move: load panicked move failed", slog.String("app", appID), slog.String("error", err.Error()))
+		return
+	}
+	if m.Status == store.ComposeMoveRunning {
+		rt.revertComposeMove(ctx, panickedMoveStore{st}, m, panicRunMessage)
 	}
 }
 

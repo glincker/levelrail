@@ -57,7 +57,7 @@ describe('OplogCaptureCard', () => {
     expect(
       screen.queryByRole('button', { name: 'Restore into new database' }),
     ).not.toBeInTheDocument()
-    await screen.findByRole('option', { name: 'offsite' })
+    await screen.findByText('offsite')
     await user.click(screen.getByRole('button', { name: 'Enable capture' }))
     expect(calls.some((c) => c.method === 'POST')).toBe(false)
 

@@ -7,11 +7,11 @@ vi.mock('../../hooks/useAbilities', () => ({
   useAbilities: () => ({ role: 'admin', can: () => true }),
 }))
 
-function stubListing(name: string, status = 200) {
+function stubListing(name: string, status = 200, truncated = false) {
   const fetchMock = vi.fn(() =>
     Promise.resolve(
       Response.json(
-        { path: '', truncated: false, entries: [{ name, type: 'file' }] },
+        { path: '', truncated, entries: [{ name, type: 'file' }] },
         { status },
       ),
     ),
@@ -27,19 +27,23 @@ describe('SqliteMoveCard', () => {
     vi.unstubAllGlobals()
   })
 
-  it('renders nothing without a database file', async () => {
-    const fetchMock = stubListing('notes.txt')
+  it.each([
+    ['without a database file', 'notes.txt', 200],
+    ['when the host cannot list volume files', 'app.sqlite3', 501],
+    ['when the listing fails', 'app.sqlite3', 500],
+  ])('renders nothing %s', async (_name, file, status) => {
+    const fetchMock = stubListing(file, status)
     const { container } = renderWithQueryI18n(card())
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise((resolve) => setTimeout(resolve, 50))
     expect(container).toBeEmptyDOMElement()
   })
 
   it.each([
-    ['a database file exists', 'app.sqlite3', 200],
-    ['listing fails', 'notes.txt', 500],
-  ])('offers the move when %s', async (_name, file, status) => {
-    stubListing(file, status)
+    ['a database file exists', 'app.sqlite3', false],
+    ['the listing is truncated', 'notes.txt', true],
+  ])('offers the move when %s', async (_name, file, truncated) => {
+    stubListing(file, 200, truncated)
     renderWithQueryI18n(card())
     expect(await screen.findByRole('button')).toBeInTheDocument()
   })

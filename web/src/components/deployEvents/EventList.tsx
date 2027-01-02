@@ -1,3 +1,4 @@
+import { formatTime } from '@/lib/formatDate'
 import { logTone } from '../../lib/logTone'
 import { Summary } from '@/components/ui/summary'
 import type { ReactNode } from 'react'
@@ -47,7 +48,7 @@ function clock(at: string): string {
   const d = new Date(at)
   return Number.isNaN(d.getTime())
     ? at
-    : d.toLocaleTimeString(undefined, {
+    : formatTime(d, {
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',

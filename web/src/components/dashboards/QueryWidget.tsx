@@ -23,6 +23,7 @@ import {
 import { apiRequest } from '@/lib/apiRequest'
 import { chartSeries, chartTooltipStyle } from '@/lib/chartPalette'
 import { useSavedQueries } from '@/queries/databaseViewer'
+import { formatCount } from '@/lib/format'
 
 interface QueryChart {
   name: string
@@ -87,7 +88,7 @@ export function QueryWidget({
   if (chart === 'stat') {
     return (
       <p className="text-3xl font-semibold tabular-nums">
-        {data[0]?.value?.toLocaleString() ?? '-'}
+        {data[0]?.value != null ? formatCount(data[0].value) : '-'}
       </p>
     )
   }

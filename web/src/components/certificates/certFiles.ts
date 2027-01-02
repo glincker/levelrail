@@ -1,3 +1,5 @@
+import { readTextFile, type ReadTextFailure } from '../../lib/readTextFile'
+
 export type CertSlot = 'cert' | 'key' | 'chain'
 export type CertValues = Partial<Record<CertSlot, string>>
 
@@ -27,6 +29,11 @@ function slotOf(text: string, taken: CertValues): CertSlot {
   return 'cert'
 }
 
+export interface CertReadFailure {
+  name: string
+  reason: Exclude<ReadTextFailure, 'binary'>
+}
+
 /**
  * Sorts dropped files into slots. `current` holds only the slots worth keeping,
  * so a bad or non PEM certificate is replaced instead of pushing the next one to the chain.
@@ -34,14 +41,26 @@ function slotOf(text: string, taken: CertValues): CertSlot {
 export async function sortCertFiles(
   files: readonly File[],
   current: CertValues,
-): Promise<{ values: CertValues; names: CertValues }> {
+): Promise<{
+  values: CertValues
+  names: CertValues
+  failed: CertReadFailure[]
+}> {
   const taken: CertValues = {
     cert: isCertPem(current.cert ?? '') ? current.cert : undefined,
   }
   const values: CertValues = {}
   const names: CertValues = {}
+  const failed: CertReadFailure[] = []
   for (const file of files) {
-    for (const text of partsOf(await file.text())) {
+    const result = await readTextFile(file)
+    if (!result.ok && result.reason !== 'binary') {
+      failed.push({ name: file.name, reason: result.reason })
+      continue
+    }
+    // Binary DER or PFX still goes through, for the server's convert message.
+    const content = result.ok ? result.text : await file.text()
+    for (const text of partsOf(content)) {
       const slot = slotOf(text, taken)
       if (slot === 'cert' && !isCertPem(text) && isCertPem(taken.cert ?? '')) {
         continue
@@ -54,7 +73,7 @@ export async function sortCertFiles(
       names[slot] = append ? `${names[slot] ?? ''}, ${file.name}` : file.name
     }
   }
-  return { values, names }
+  return { values, names, failed }
 }
 
 interface Tlv {

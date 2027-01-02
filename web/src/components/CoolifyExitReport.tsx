@@ -6,9 +6,11 @@ import { Button } from '@/components/ui/button'
 import {
   useCoolifyExitReport,
   type CoolifyExitReport,
+  type ExitMemory,
   type ExitOutcome,
   type ExitRow,
 } from '../queries/coolifyExit'
+import { formatBytes } from '../lib/format'
 
 const outcomeVariant: Record<
   ExitOutcome,
@@ -49,6 +51,49 @@ function Row({ row }: { row: ExitRow }) {
   )
 }
 
+function Memory({ memory }: { memory: ExitMemory }) {
+  const { t } = useTranslation('migration')
+  return (
+    <Alert
+      variant={memory.verdict === 'does_not_fit' ? 'destructive' : 'default'}
+    >
+      <AlertDescription className="space-y-1">
+        <p className="font-medium">
+          {t(`appImport.exit.memory.${memory.verdict}`)}
+        </p>
+        <p>
+          {t('appImport.exit.memory.limits', {
+            limit: formatBytes(memory.limit_bytes),
+            apps: memory.apps,
+          })}
+        </p>
+        {memory.available_bytes ? (
+          <p>
+            {t('appImport.exit.memory.available', {
+              available: formatBytes(memory.available_bytes),
+            })}
+          </p>
+        ) : null}
+        {memory.apps_without_limit > 0 ? (
+          <p>
+            {t('appImport.exit.memory.noLimit', {
+              number: memory.apps_without_limit,
+            })}
+          </p>
+        ) : null}
+        {memory.databases > 0 ? (
+          <p>
+            {t('appImport.exit.memory.databases', {
+              number: memory.databases,
+            })}
+          </p>
+        ) : null}
+        <p>{t('appImport.exit.memory.caveat')}</p>
+      </AlertDescription>
+    </Alert>
+  )
+}
+
 function Body({ report }: { report: CoolifyExitReport }) {
   const { t } = useTranslation('migration')
   return (
@@ -61,6 +106,7 @@ function Body({ report }: { report: CoolifyExitReport }) {
         ))}
         <Badge variant="muted">{t(`appImport.exit.mode.${report.mode}`)}</Badge>
       </div>
+      {report.memory ? <Memory memory={report.memory} /> : null}
       {report.ready_to_retire ? (
         <Alert>
           <AlertDescription>{t('appImport.exit.ready')}</AlertDescription>

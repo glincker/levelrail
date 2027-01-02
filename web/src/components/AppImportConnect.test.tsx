@@ -1,11 +1,13 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AppImportConnect } from './AppImportConnect'
+import commonEn from '../locales/en/common.json'
 import migrationEn from '../locales/en/migration.json'
+import { oversizedFile, unreadableFile } from '../test/badFiles'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 function bodyOf(init: RequestInit | undefined): unknown {
@@ -18,7 +20,7 @@ void testI18n.use(initReactI18next).init({
   fallbackLng: 'en',
   ns: ['migration'],
   defaultNS: 'migration',
-  resources: { en: { migration: migrationEn } },
+  resources: { en: { common: commonEn, migration: migrationEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -83,6 +85,31 @@ describe('AppImportConnect source picker', () => {
       url: 'https://captain.example.com',
     })
     expect(fn).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the pasted snapshot and says why a file was not loaded', async () => {
+    const user = userEvent.setup()
+    renderConnect()
+    await user.click(
+      screen.getByRole('button', {
+        name: migrationEn.appImport.connect.mode.docker,
+      }),
+    )
+    const box = screen.getByLabelText(
+      migrationEn.appImport.connect.fileLabel.docker,
+    )
+    await user.type(box, 'snapshot')
+    const input = screen.getByLabelText(
+      migrationEn.appImport.connect.snapshotFile,
+    )
+    for (const [file, message] of [
+      [oversizedFile('big.json'), 'big.json is too large to read here.'],
+      [unreadableFile('gone.json'), 'gone.json could not be read.'],
+    ] as const) {
+      fireEvent.change(input, { target: { files: [file] } })
+      await screen.findByText(message)
+      expect(box).toHaveValue('snapshot')
+    }
   })
 
   it('shows the network options without opening anything', () => {

@@ -15,7 +15,7 @@ Usage:
   levelrail-cli storage add --name N --provider P --bucket B --access-key-id ID --secret-access-key KEY [flags]
   levelrail-cli storage add --name N --provider P --bucket B --use-connection REF [flags]
   levelrail-cli storage test <id>                       write, read back and delete a probe object
-  levelrail-cli storage delete <id>                     disconnect a destination
+  levelrail-cli storage delete <id> [--yes]             disconnect a destination
   levelrail-cli storage destinations ls|add|test|default   destination commands (add --node N for a node directory)
   levelrail-cli storage buckets <subcommand>            named buckets bound to apps (run "storage buckets help")
   levelrail-cli storage builtin status|enable|disable   object storage run by this server
@@ -186,7 +186,7 @@ Usage:
   levelrail-cli storage add --name N --provider P --bucket B --access-key-id ID --secret-access-key KEY [flags]
   levelrail-cli storage add --name N --provider P --bucket B --use-connection REF [flags]
   levelrail-cli storage test <id>                       write, read back and delete a probe object
-  levelrail-cli storage delete <id>                     disconnect a destination
+  levelrail-cli storage delete <id> [--yes]             disconnect a destination
   levelrail-cli storage destinations ls|add|test|default   destination commands (add --node N for a node directory)
   levelrail-cli storage buckets <subcommand>            named buckets bound to apps (run "storage buckets help")
   levelrail-cli storage builtin status|enable|disable   object storage run by this server
@@ -230,7 +230,7 @@ Usage:
   levelrail-cli storage add --name N --provider P --bucket B --access-key-id ID --secret-access-key KEY [flags]
   levelrail-cli storage add --name N --provider P --bucket B --use-connection REF [flags]
   levelrail-cli storage test <id>                       write, read back and delete a probe object
-  levelrail-cli storage delete <id>                     disconnect a destination
+  levelrail-cli storage delete <id> [--yes]             disconnect a destination
   levelrail-cli storage destinations ls|add|test|default   destination commands (add --node N for a node directory)
   levelrail-cli storage buckets <subcommand>            named buckets bound to apps (run "storage buckets help")
   levelrail-cli storage builtin status|enable|disable   object storage run by this server

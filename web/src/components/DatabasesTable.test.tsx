@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { QueryClientProvider } from '@tanstack/react-query'
+import { toast } from '@/components/ui/toast'
 import { createTestQueryClient } from '@/test/testQueryClient'
 import type { ReactNode } from 'react'
 import type { ActionMenuItem } from '@/components/kit'
@@ -13,7 +14,8 @@ import { DatabasesTable } from './DatabasesTable'
 const start = vi.fn(() => Promise.resolve())
 const retry = vi.fn(() => Promise.resolve())
 
-vi.mock('../queries/databases', () => ({
+vi.mock('../queries/databases', async (importOriginal) => ({
+  ...(await importOriginal()),
   useStartDatabase: () => ({ mutateAsync: start }),
   invalidateOneDatabase: () => Promise.resolve(),
 }))
@@ -109,5 +111,23 @@ describe('DatabasesTable row actions', () => {
     await waitFor(() => {
       expect(retry).toHaveBeenCalledWith({})
     })
+  })
+
+  it('toasts the server error when copying the connection fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ error: 'boom' }), { status: 500 }),
+        ),
+      ),
+    )
+    const add = vi.spyOn(toast, 'add')
+    fireEvent.click(screen.getByText('up:copy'))
+    await waitFor(() => {
+      expect(add).toHaveBeenCalledWith({ title: 'boom', type: 'error' })
+    })
+    add.mockRestore()
+    vi.unstubAllGlobals()
   })
 })

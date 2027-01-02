@@ -106,6 +106,12 @@ func ListCertificates(ctx context.Context, source CertSource, warningWindow time
 		return nil, fmt.Errorf("alerting: list cert storage keys: %w", err)
 	}
 
+	// Markers are read only when listed, so a certificate without one costs one read.
+	listed := make(map[string]bool, len(keys))
+	for _, key := range keys {
+		listed[key] = true
+	}
+
 	out := make([]CertInfo, 0, len(keys))
 	uploaded := map[string]CertInfo{}
 	for _, key := range keys {
@@ -123,20 +129,24 @@ func ListCertificates(ctx context.Context, source CertSource, warningWindow time
 			}
 			continue
 		}
-		cert, err := parseLeafCertificate(v.Value)
+		cert, err := leafCerts().parse(v.Value)
 		if err != nil {
 			logger.Warn("alerting: list certificates: parse stored certificate failed, skipping",
 				slog.String("key", key), slog.String("error", err.Error()))
 			continue
 		}
+		storedAt := v.ModifiedAt
+		if listed[store.CertIssuedMarkerKey(key)] {
+			storedAt = issuedMarker(ctx, source, key, v.ModifiedAt)
+		}
 		info := CertInfo{
 			Domain:    certDomain(cert, key),
-			SANs:      cert.DNSNames,
+			SANs:      slices.Clone(cert.DNSNames),
 			Issuer:    cert.Issuer.CommonName,
 			IssuerOrg: strings.Join(cert.Issuer.Organization, " "),
 			NotBefore: cert.NotBefore,
 			NotAfter:  cert.NotAfter,
-			StoredAt:  issuedMarker(ctx, source, key, v.ModifiedAt),
+			StoredAt:  storedAt,
 			Status:    CertExpiryStatus(cert.NotAfter, now, warningWindow),
 			Internal:  isInternalCert(cert, key),
 			OriginCA:  isOriginCACert(cert),

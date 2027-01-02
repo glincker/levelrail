@@ -110,31 +110,33 @@ func webhookShortSHA(sha string) string {
 // commitDeployState returns "deployed" or "in flight" when the newest
 // succeeded, queued or running attempt of name is for sha, else "". Only
 // the newest counts so re-pushing a commit after a rollback still deploys.
-func (rt *Router) commitDeployState(ctx context.Context, name, sha string) string {
+func (rt *Router) commitDeployState(ctx context.Context, name, sha string) (string, error) {
 	if sha == "" || rt.deployAttempts == nil {
-		return ""
+		return "", nil
 	}
 	state := ""
-	err := rt.walkDeployAttempts(ctx, name, func(a store.DeployAttempt) bool {
-		var found string
-		switch a.Status {
-		case store.DeployAttemptStatusSucceeded:
-			found = "deployed"
-		case store.DeployAttemptStatusQueued, store.DeployAttemptStatusRunning:
-			found = "in flight"
-		default:
-			return false
-		}
-		if a.CommitSHA == sha {
-			state = found
-		}
-		return true
+	err := rt.retryHistoryRead(ctx, func() error {
+		state = ""
+		return rt.walkDeployAttempts(ctx, name, func(a store.DeployAttempt) bool {
+			var found string
+			switch a.Status {
+			case store.DeployAttemptStatusSucceeded:
+				found = "deployed"
+			case store.DeployAttemptStatusQueued, store.DeployAttemptStatusRunning:
+				found = "in flight"
+			default:
+				return false
+			}
+			if a.CommitSHA == sha {
+				state = found
+			}
+			return true
+		})
 	})
 	if err != nil {
-		rt.logger.Warn("api: git push webhook: list attempts for dedupe failed", slog.String("error", err.Error()), slog.String("name", name))
-		return ""
+		return "", fmt.Errorf("list deploy attempts for %q: %w", name, err)
 	}
-	return state
+	return state, nil
 }
 
 // enqueueGitPushDeploy records the push as a queued attempt and returns
@@ -145,10 +147,11 @@ func (rt *Router) enqueueGitPushDeploy(ctx context.Context, name string, hr depl
 	compose := false
 	if errors.Is(err, store.ErrServiceNotFound) {
 		// A compose app queues under its app name; the queue's per-app slot serializes it.
-		if _, merr := rt.composeMembers(ctx, name); merr != nil {
+		_, merr := rt.composeMembers(ctx, name)
+		if errors.Is(merr, store.ErrServiceNotFound) {
 			return http.StatusNotFound, "app not found", true
 		}
-		existing, err, compose = &store.DesiredService{Name: name, AppID: name}, nil, true
+		existing, err, compose = &store.DesiredService{Name: name, AppID: name}, merr, true
 	}
 	if err != nil {
 		rt.logger.Error("api: git push webhook: load app failed", slog.String("error", err.Error()), slog.String("name", name))

@@ -17,6 +17,9 @@ var Service = awsx.Service{Name: "acm", Prefix: "acm", SigningName: "acm", Targe
 // ServiceName is the key used in the guard ServicesEnabled map.
 const ServiceName = "acm"
 
+// maxPages bounds ListCertificates so a service that keeps returning a token cannot loop forever.
+const maxPages = 20
+
 // ErrRefused wraps a guard refusal.
 var ErrRefused = errors.New("acm: create refused")
 
@@ -122,7 +125,7 @@ type Summary struct {
 func (c *Client) ListCertificates(ctx context.Context, region string) ([]Summary, error) {
 	var res []Summary
 	token := ""
-	for {
+	for page := 0; page < maxPages; page++ {
 		in := map[string]any{}
 		if token != "" {
 			in["NextToken"] = token
@@ -146,4 +149,5 @@ func (c *Client) ListCertificates(ctx context.Context, region string) ([]Summary
 		}
 		token = out.Next
 	}
+	return nil, fmt.Errorf("acm: more than %d pages of certificates", maxPages)
 }

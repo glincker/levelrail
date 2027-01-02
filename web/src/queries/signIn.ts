@@ -126,6 +126,7 @@ export function loginOptionsQueryOptions() {
         code_login: boolean
         trusted_device_days: number
         remember_days?: number
+        remember_idle?: string
         email_configured: boolean
         sso_auto_redirect?: boolean
         sso_provider?: string

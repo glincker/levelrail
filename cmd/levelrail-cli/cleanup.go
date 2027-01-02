@@ -226,7 +226,7 @@ func printCleanupRunsTable(out io.Writer, runs []apiclient.CleanupRunResource) {
 	tw := tabwriter.NewWriter(termWriter(out), 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tTARGET\tSTARTED\tDAYS\tDRY RUN\tROWS\tBYTES\tTRIGGER\tERROR")
 	for _, r := range runs {
-		_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\t%s\t%d\t%d\t%s\t%s\n", r.ID, r.Target, r.StartedAt, cleanupDaysLabel(r.Days), runtimeYesNo(r.DryRun), r.Rows, r.Bytes, r.Trigger, errorCell(r.Error))
+		_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\t%s\t%d\t%d\t%s\t%s\n", r.ID, r.Target, r.StartedAt, cleanupDaysLabel(r.Days), yesNoWord(r.DryRun), r.Rows, r.Bytes, r.Trigger, errorCell(r.Error))
 	}
 	_ = tw.Flush()
 }

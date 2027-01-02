@@ -61,6 +61,19 @@ The build receives `TRIGGER_TITLE`, `TRIGGER_BODY`, `TRIGGER_BRANCH` and `TRIGGE
 - An app with no git source accepts the call but records `failed: no git source connected`.
 - Each hook shows its last triggered time, run count and last result, plus its last call time, which also counts refused calls.
 
+## Request history
+
+Each hook keeps its recent calls: time, accepted or refused, why it was refused, the branch and commit, and the deploy result. Headers, bodies, tokens, signatures and source addresses are never stored. Only the first refusal per hook per minute is recorded, and calls with a wrong secret are not recorded.
+
+Dashboard: choose History on a hook. CLI:
+
+```sh
+levelrail-cli apps build-hooks requests my-site bh_AbC123
+levelrail-cli apps build-hooks run-again my-site bh_AbC123 bhr_XyZ789
+```
+
+API: `GET /api/v1/apps/{name}/build-hooks/{id}/requests` (read ability) and `POST .../requests/{request}/run` (deploy ability). Run again works on accepted calls only. It builds the recorded branch and commit, is filed under you, passes the same locks, freezes and approvals as a hook call, and shares the hook's per-minute limit. The `title` and `body` of the original call are not stored, so they are not passed again.
+
 ## Security
 
 - The secret is random, stored only as a hash, compared in constant time, and shown once. Rotate to replace it; the old URL stops working immediately. Revoke to delete the hook.
@@ -74,9 +87,11 @@ The build receives `TRIGGER_TITLE`, `TRIGGER_BODY`, `TRIGGER_BRANCH` and `TRIGGE
 | `APP_BUILD_HOOK_MAX_CIDRS` | 32 | Seeds the allowlist size setting |
 | `APP_BUILD_HOOK_AUTH_FAILURES_PER_MINUTE` | 30 | Requests per client address per minute, bounds secret guessing |
 | `APP_BUILD_HOOKS_MAX_PER_APP` | 20 | Hooks per app |
+| `APP_BUILD_HOOK_REQUESTS_KEEP` | 50 | Recorded calls kept per hook, at most 500 |
 | `APP_BUILD_HOOK_FIELD_MAX_BYTES` | 1024 | Longest title or body passed to the build |
 | `APP_BUILD_HOOK_BODY_MAX_BYTES` | 65536 | Most of the request body that is read |
 | `APP_BUILD_HOOK_TIMEOUT_SECONDS` | 1800 | Longest a triggered build may run |
+| `APP_BUILD_HOOK_SAVE_TIMEOUT_SECONDS` | 10 | Longest saving a run's outcome may take once it ended |
 
 ## Limits
 

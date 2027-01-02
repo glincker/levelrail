@@ -1,6 +1,7 @@
 package alerting
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"fmt"
@@ -8,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/footprint"
 )
 
@@ -29,24 +31,12 @@ type TidyConfig struct {
 	Interval             time.Duration
 }
 
-func envDuration(getenv func(string) string, key string, def time.Duration) time.Duration {
-	raw := strings.TrimSpace(getenv(key))
-	if raw == "" {
-		return def
-	}
-	d, err := time.ParseDuration(raw)
-	if err != nil || d < 0 {
-		return def
-	}
-	return d
-}
-
 // TidyConfigFromEnv reads the sweep settings, falling back to the defaults.
 func TidyConfigFromEnv(getenv func(string) string) TidyConfig {
 	c := TidyConfig{
-		ArchiveResolvedAfter: envDuration(getenv, EnvInboxAutoArchiveAfter, defaultInboxAutoArchiveAfter),
-		Retention:            envDuration(getenv, EnvInboxRetention, defaultInboxRetention),
-		Interval:             envDuration(getenv, EnvInboxTidyInterval, defaultInboxTidyInterval),
+		ArchiveResolvedAfter: envnum.DurationNonNeg(strings.TrimSpace(getenv(EnvInboxAutoArchiveAfter)), defaultInboxAutoArchiveAfter),
+		Retention:            envnum.DurationNonNeg(strings.TrimSpace(getenv(EnvInboxRetention)), defaultInboxRetention),
+		Interval:             envnum.DurationNonNeg(strings.TrimSpace(getenv(EnvInboxTidyInterval)), defaultInboxTidyInterval),
 	}
 	if c.Interval <= 0 {
 		c.Interval = defaultInboxTidyInterval
@@ -174,9 +164,4 @@ func (r *TidyRunner) Run(ctx context.Context) error {
 	}
 }
 
-func (r *TidyRunner) log() *slog.Logger {
-	if r.Logger != nil {
-		return r.Logger
-	}
-	return slog.Default()
-}
+func (r *TidyRunner) log() *slog.Logger { return cmp.Or(r.Logger, slog.Default()) }

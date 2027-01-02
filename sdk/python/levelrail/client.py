@@ -1,7 +1,10 @@
 """Hand-written client core. Standard library only, Python 3.9 compatible."""
 from __future__ import annotations
 
+import email.utils
+import http.client
 import json
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -10,6 +13,12 @@ from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
 from ._operations import OPERATIONS
 
 NEXT_CURSOR_HEADER = "X-Next-Cursor"
+# Longer than the server's largest stream heartbeat (5 minutes).
+STREAM_MIN_TIMEOUT = 360.0
+# Answers a restarting server or proxy gives.
+TRANSIENT_STATUSES = (429, 502, 503, 504)
+RETRY_BASE = 0.25
+RETRY_MAX = 30.0
 
 Object = Dict[str, Any]
 
@@ -21,13 +30,24 @@ class LevelrailError(Exception):
 class APIError(LevelrailError):
     """A non-2xx response. The message never echoes request bodies."""
 
-    def __init__(self, status: int, message: str, code: str = "", fix: Optional[Dict[str, Any]] = None, request_id: str = "") -> None:
+    def __init__(self, status: int, message: str, code: str = "", fix: Optional[Dict[str, Any]] = None, request_id: str = "", retry_after: Optional[float] = None) -> None:
         super().__init__("levelrail: HTTP %d: %s" % (status, message))
         self.status = status
         self.message = message
         self.code = code
         self.fix = fix
         self.request_id = request_id
+        self.retry_after = retry_after
+
+
+class NetworkError(LevelrailError):
+    """The request never got a full answer."""
+
+
+def is_transient(err: BaseException) -> bool:
+    if isinstance(err, APIError):
+        return err.status in TRANSIENT_STATUSES
+    return isinstance(err, NetworkError)
 
 
 def build_path(template: str, params: Sequence[str]) -> str:
@@ -57,10 +77,12 @@ def build_path(template: str, params: Sequence[str]) -> str:
 class Client:
     """Talks to one control plane with a bearer API token."""
 
-    def __init__(self, base_url: str, token: str, timeout: Optional[float] = 30.0) -> None:
+    def __init__(self, base_url: str, token: str, timeout: Optional[float] = 30.0, max_retries: int = 2) -> None:
         self._base_url = base_url.rstrip("/")
         self._token = token
         self.timeout = timeout
+        # Only GET is retried, never a write.
+        self.max_retries = max_retries
 
     def __repr__(self) -> str:
         # The token is never part of the repr.
@@ -74,6 +96,7 @@ class Client:
         body: Optional[Any],
         accept: str,
         idempotency_key: Optional[str],
+        timeout: Optional[float],
     ) -> Any:
         op = OPERATIONS.get(op_id)
         if op is None:
@@ -89,13 +112,27 @@ class Client:
         if idempotency_key:
             headers["Idempotency-Key"] = idempotency_key
         req = urllib.request.Request(url, data=data, headers=headers, method=op.method)
-        try:
-            return urllib.request.urlopen(req, timeout=self.timeout)  # noqa: S310
-        except urllib.error.HTTPError as err:
-            raise _api_error(err) from None
-        except urllib.error.URLError as err:
-            # Only the reason is kept, never the request.
-            raise LevelrailError("levelrail: request failed: %s" % (err.reason,)) from None
+        attempt = 0
+        while True:
+            try:
+                return urllib.request.urlopen(req, timeout=timeout)  # noqa: S310
+            except urllib.error.HTTPError as err:
+                failure: LevelrailError = _api_error(err)
+            except (OSError, http.client.HTTPException) as err:
+                # Only the reason is kept, never the request.
+                failure = NetworkError("levelrail: request failed: %s" % (getattr(err, "reason", err),))
+            wait = getattr(failure, "retry_after", None)
+            if wait is None:
+                wait = RETRY_BASE * (2 ** attempt)
+            if (
+                op.method != "GET"
+                or attempt >= self.max_retries
+                or wait > RETRY_MAX
+                or not is_transient(failure)
+            ):
+                raise failure from None
+            time.sleep(wait)
+            attempt += 1
 
     def invoke(
         self,
@@ -106,9 +143,14 @@ class Client:
         idempotency_key: Optional[str] = None,
     ) -> Tuple[Any, Mapping[str, str]]:
         """Call any operation by id. Returns the decoded JSON and the response headers."""
-        resp = self._open(op_id, params, query, body, "application/json", idempotency_key)
+        resp = self._open(
+            op_id, params, query, body, "application/json", idempotency_key, self.timeout
+        )
         with resp:
-            raw = resp.read()
+            try:
+                raw = resp.read()
+            except (OSError, http.client.HTTPException) as err:
+                raise NetworkError("levelrail: read response failed: %s" % (err,)) from None
             headers = dict(resp.headers.items())
         if not raw.strip():
             return None, headers
@@ -119,7 +161,8 @@ class Client:
 
     def open_stream(self, op_id: str, params: Sequence[str] = ()) -> Any:
         """Open a text/event-stream response. The caller closes it."""
-        return self._open(op_id, params, None, None, "text/event-stream", None)
+        timeout = None if self.timeout is None else max(self.timeout, STREAM_MIN_TIMEOUT)
+        return self._open(op_id, params, None, None, "text/event-stream", None, timeout)
 
     def list_apps(
         self, limit: int = 0, cursor: str = "", query: str = ""
@@ -146,6 +189,9 @@ class Client:
     def deploy_app(
         self, name: str, body: Optional[Object] = None, idempotency_key: Optional[str] = None
     ) -> Object:
+        """Deploy an image. body needs "image" or "release_id"."""
+        if not body or not (body.get("image") or body.get("release_id")):
+            raise LevelrailError('levelrail: deploy_app needs body={"image": ...} or a release_id')
         data, _ = self.invoke(
             "handleTriggerDeploy", [name], body=body, idempotency_key=idempotency_key
         )
@@ -156,7 +202,8 @@ class Client:
         return data
 
     def list_deploys(self, name: str) -> List[Object]:
-        data, _ = self.invoke("handleDeployHistory", [name])
+        """The newest page of deploy attempts. Each id works with rollback_app."""
+        data, _ = self.invoke("handleListDeployAttempts", [name])
         return data or []
 
     def get_env(self, name: str) -> List[Object]:
@@ -270,6 +317,20 @@ def _header(headers: Mapping[str, str], name: str) -> str:
     return ""
 
 
+def _retry_after(value: Optional[str]) -> Optional[float]:
+    """Retry-After is either delta seconds or an HTTP date."""
+    if not value:
+        return None
+    try:
+        return max(0.0, float(value))
+    except ValueError:
+        pass
+    try:
+        return max(0.0, email.utils.parsedate_to_datetime(value).timestamp() - time.time())
+    except (TypeError, ValueError):
+        return None
+
+
 def _api_error(err: urllib.error.HTTPError) -> APIError:
     try:
         raw = err.read(1 << 16).decode("utf-8", "replace").strip()
@@ -292,4 +353,4 @@ def _api_error(err: urllib.error.HTTPError) -> APIError:
                 request_id = parsed["request_id"]
     except ValueError:
         pass
-    return APIError(err.code, msg or (err.reason if isinstance(err.reason, str) else "") or "error", code, fix, request_id)
+    return APIError(err.code, msg or (err.reason if isinstance(err.reason, str) else "") or "error", code, fix, request_id, _retry_after(err.headers.get("Retry-After") if err.headers else None))

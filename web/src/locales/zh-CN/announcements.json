@@ -34,7 +34,6 @@
     "emptyAction": "打开订阅源设置",
     "noTrust": "此构建没有公告签名密钥，因此无法显示任何通知。",
     "stale": "上次验证过的订阅源已过期，不会显示比它更新的内容。",
-    "lastError": "上次获取出现问题：{{message}}",
     "notices": "通知",
     "newsletter": "简报",
     "newsletterHint": "安静的列表，不会出现在横幅或待处理列表中。",
@@ -52,7 +51,20 @@
     "snoozed": "稍后提醒至 {{date}}",
     "locked": "在安装更新之前一直保留",
     "upgrade": "打开更新",
-    "actionFailed": "操作未成功，请重试。"
+    "actionFailed": "操作未成功，请重试。",
+    "fetchError": {
+      "fetch_failed": "无法连接公告订阅源，稍后会重试。",
+      "fetch_status": "公告订阅源服务器目前没有提供订阅内容，稍后会重试。",
+      "bad_signature": "公告订阅源无法通过验证，因此不显示其中内容。",
+      "no_trusted_signature": "公告订阅源无法通过验证，因此不显示其中内容。",
+      "replay": "公告订阅源无法通过验证，因此不显示其中内容。",
+      "sequence_jump": "公告订阅源无法通过验证，因此不显示其中内容。",
+      "feed_expired": "公告订阅源无法通过验证，因此不显示其中内容。",
+      "too_large": "公告订阅源无法读取，因此不显示其中内容。",
+      "bad_schema": "公告订阅源无法读取，因此不显示其中内容。",
+      "bad_json": "公告订阅源无法读取，因此不显示其中内容。",
+      "not_https": "公告订阅源地址必须以 https 开头。"
+    }
   },
   "card": {
     "title": "公告",

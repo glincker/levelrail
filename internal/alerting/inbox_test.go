@@ -3,6 +3,7 @@ package alerting
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -178,5 +179,30 @@ func TestFormatDigestDashboardLink(t *testing.T) {
 	}
 	if got := FormatDigest(items, ""); strings.Contains(got, "Open:") {
 		t.Fatalf("digest = %q", got)
+	}
+}
+
+func TestDigestMarksTruncatedCounts(t *testing.T) {
+	db := newTestDB(t)
+	ctx := context.Background()
+	now := time.Date(2026, 10, 19, 9, 0, 0, 0, time.UTC)
+	if err := db.SaveNotificationChannel(ctx, NotificationChannel{ID: "chn_1", Name: "ops", Kind: NotifyGeneric, NotifyURL: "https://example.test/hook", Enabled: true}); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < inboxMaxLimit+1; i++ {
+		seedHistory(t, db, now.Add(-time.Duration(i)*time.Second), fmt.Sprintf("app%d", i), SeverityCritical, EventFired, OutcomeSent)
+	}
+	p := DefaultInboxPrefs("user:a")
+	p.DigestEnabled, p.DigestChannelID, p.DigestHour = true, "chn_1", 8
+	if err := db.SaveInboxPrefs(ctx, p, now); err != nil {
+		t.Fatal(err)
+	}
+	sender := &fakeDigestSender{}
+	r := &DigestRunner{DB: db, Sender: sender, Now: func() time.Time { return now }}
+	if _, err := r.RunOnce(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if len(sender.texts) != 1 || !strings.HasPrefix(sender.texts[0], "Daily alert digest: 200+ events") {
+		t.Fatalf("digests = %q", sender.texts)
 	}
 }

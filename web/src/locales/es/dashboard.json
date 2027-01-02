@@ -632,5 +632,71 @@
     "following": "Siguiendo",
     "title": "Apps seguidas",
     "enablePush": "Active las notificaciones push del navegador en Ajustes, Canales de notificación, para recibir avisos de despliegue."
+  },
+  "sinceVisit": {
+    "title": "Desde tu última visita",
+    "deploys": "Despliegues",
+    "failures": "Fallos",
+    "restarts": "Reinicios",
+    "rollbacks": "Reversiones",
+    "alerts": "Alertas",
+    "action": {
+      "logs": "Ver qué falló",
+      "deploys": "Abrir despliegues",
+      "alerts": "Abrir alertas"
+    },
+    "row": {
+      "failed": "Falló el despliegue de {{name}}",
+      "deployed": "{{name}} se desplegó",
+      "restarted": "{{name}} se reinició",
+      "rolledBack": "{{name}} se revirtió",
+      "alert": "Alerta: {{name}}"
+    }
+  },
+  "fixSafe": {
+    "button": "Corregir todo lo seguro ({{count}})",
+    "title": "Corregir todos los problemas seguros",
+    "description": "Se ejecutan de uno en uno. Nada se reinicia ni se vuelve a desplegar.",
+    "confirm": "Ejecutar {{count}} acciones",
+    "pending": "Ejecutando",
+    "close": "Cerrar",
+    "change": {
+      "backup-now": "Hacer copia de {{name}} ahora",
+      "drill-now": "Restaurar la última copia de {{name}} en una copia de prueba",
+      "run-task": "Ejecutar una vez la tarea programada fallida de {{name}}"
+    },
+    "state": {
+      "waiting": "En espera",
+      "running": "Ejecutando",
+      "done": "Hecho",
+      "failed": "Falló",
+      "slow": "Sigue en curso",
+      "busy": "Ya en curso"
+    },
+    "copyNote": "Los reintentos de copia necesitan contraseña, así que ejecútalos desde su fila."
+  },
+  "swimlane": {
+    "title": "Salud de la flota",
+    "windowLabel": "Intervalo de tiempo",
+    "window": {
+      "day": "24 horas",
+      "week": "7 días"
+    },
+    "status": {
+      "up": "Activa",
+      "degraded": "Degradada",
+      "down": "Caída",
+      "stopped": "Detenida",
+      "unknown": "Sin datos"
+    },
+    "segment": "{{name}}: {{status}}, de {{from}} a {{to}}",
+    "marker": {
+      "deploy": "Despliegue de {{name}}, {{at}}",
+      "deploy_failed": "Despliegue fallido de {{name}}, {{at}}",
+      "alert": "Alerta {{label}} en {{name}}, {{at}}"
+    },
+    "note": "Activa significa que no se registró ninguna alerta ni reinicio.",
+    "truncated_one": "Se muestra la primera {{count}} app.",
+    "truncated_other": "Se muestran las primeras {{count}} apps."
   }
 }

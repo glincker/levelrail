@@ -1,0 +1,18 @@
+{
+  "title": "Utilisateur du processus",
+  "tip": "Remplace USER et WORKDIR de l’image.",
+  "imageDefault": "Valeur de l’image",
+  "absolutePath": "Saisissez un chemin absolu commençant par /.",
+  "rootWarning": "Le processus s’exécute en root et a tous les droits dans le conteneur.",
+  "save": "Enregistrer",
+  "saving": "Enregistrement",
+  "saved": "Utilisateur du processus enregistré.",
+  "user": {
+    "title": "Utilisateur",
+    "help": "Nom ou uid, éventuellement suivi de :groupe."
+  },
+  "workingDir": {
+    "title": "Répertoire de travail",
+    "help": "Chemin absolu dans lequel le processus démarre."
+  }
+}

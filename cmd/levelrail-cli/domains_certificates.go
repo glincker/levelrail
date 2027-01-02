@@ -76,6 +76,11 @@ func printCertificatesTable(out io.Writer, certs []certificateResource) {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", c.Domain, c.TLSOwner, c.Status, c.Renewal, ocspCell(c.OCSPStatus), c.Issuer, c.NotAfter.Format("2006-01-02T15:04:05Z07:00"))
 	}
 	_ = tw.Flush()
+	for _, c := range certs {
+		if r := c.LastRenewal; r != nil && (r.Result == "failed" || r.Error != "") {
+			_, _ = fmt.Fprintf(out, "%s: renewal failed %s: %s\n", c.Domain, r.At.Format(time.RFC3339), orDash(r.Error))
+		}
+	}
 }
 
 // ocspCell shows "-" when the server reports no OCSP state (older control plane).

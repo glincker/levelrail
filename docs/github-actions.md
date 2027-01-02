@@ -162,6 +162,34 @@ Set two secrets in your GitHub repository or environment:
 - `LEVELRAIL_API_URL`: your control plane's base URL, for example the domain fronting it or `https://host:8080`.
 - `LEVELRAIL_API_TOKEN`: a token with the `read` and `deploy` abilities. Create it under **Settings > Tokens** or with `levelrail-cli tokens create --name github-actions --abilities read,deploy`. Storing it as a secret keeps it out of workflow logs.
 
+## Run jobs on your own node
+
+Levelrail can start a single use GitHub Actions runner for a queued job on one of your build nodes. It is off by default, takes private repositories only, and needs a connected GitHub App on github.com or GitHub Enterprise Server.
+
+1. In the GitHub App settings on GitHub, grant the repository permissions **Administration: read and write** and **Actions: read-only**, subscribe to the **Workflow job** event, then accept the new permissions on the installation. Levelrail needs the Actions permission to read the job before it starts a runner. It does not ask for these permissions when it creates the App.
+2. Choose a node for the jobs. It must be a Linux node that takes builds and does not run apps. The control plane server, cluster nodes and personal builders are refused.
+3. In the runtime settings, set `ci_runners.node` to that node's id and `ci_runners.repositories` to the repositories, as `owner/name`. Then turn on `ci_runners.enabled`.
+4. Ask for the label in the workflow:
+
+```yaml
+runs-on: [self-hosted, linux, ci-runner]
+```
+
+Each job gets its own container with no Docker socket, no mounts, no added privileges, and limits on CPU, memory, processes and time. The container holds only the single use runner config, never a token or the App key. Every start, finish and refusal is in the audit log.
+
+What does not work on these runners: Docker builds, service containers, `container:` jobs and `sudo`. Use [pipelines](/pipelines) for those.
+
+Know the limits before you turn it on:
+
+- Anyone who can change a workflow in a listed repository can run code on the build node. Keep GitHub's setting that runs workflows from fork pull requests off for these repositories.
+- Each job gets its own network, which is removed when the job ends. Jobs can reach the internet over IPv4. Private networks are blocked, as are the node address, its mesh address, the interface addresses it last reported and the address its agent connects from. IPv6 is off. A job is refused if the node has reported no interfaces, has no live agent session, or a reported list is full.
+- A floating or 1:1 NAT public address, and addresses added since the node last reported, are not covered and can be reached from a job. Firewall the public ports of the build node.
+- There is no disk limit per job, so watch free disk space on the node.
+- A job queued while Levelrail is down or restarting is not picked up. Re-run it from GitHub.
+- If Levelrail restarts while a runner is working, the container still stops at the time limit but stays on the node until you remove it. Runners started before the restart do not count toward the most at once.
+- Turning the feature off stops new runners. A job that is already running continues until it ends or reaches the time limit.
+- A delivery redelivered within the webhook replay window is ignored.
+
 ## Next steps
 
 <CardGroup cols={2}>

@@ -31,6 +31,7 @@ import {
   storageRowsSchema,
   volumesPayload,
 } from '../lib/createAppVolumes'
+import { useReleaseNewAppGuard } from '../hooks/useNewAppGuard'
 
 function requiredKeys(services: ImportService[]): string[] {
   const keys = new Set<string>()
@@ -68,6 +69,7 @@ export function ImportPlanPreview({
   const { t: tNew } = useTranslation('newApp')
   const [createdApp, setCreatedApp] = useState<string | null>(null)
   const navigate = useNavigate()
+  const releaseGuard = useReleaseNewAppGuard()
   const queryClient = useQueryClient()
   const [name, setName] = useState(plan.suggested_name)
   const single = plan.services.length === 1 ? plan.services[0] : undefined
@@ -126,11 +128,13 @@ export function ImportPlanPreview({
         type: 'success',
       })
       if (result.deployId) {
+        releaseGuard()
         void navigate({
           to: '/apps/$name/deploys/$deployId/logs',
           params: { name: result.appName, deployId: result.deployId },
         })
       } else {
+        releaseGuard()
         void navigate({ to: '/apps/$name', params: { name: result.appName } })
       }
     },
@@ -384,6 +388,7 @@ export function ImportPlanPreview({
             variant="outline"
             onClick={() => {
               onDeployed()
+              releaseGuard()
               void navigate({
                 to: '/apps/$name',
                 params: { name: createdApp },

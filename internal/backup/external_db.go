@@ -1,6 +1,7 @@
 package backup
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -89,12 +90,7 @@ func (e *ExternalDBRunner) now() time.Time {
 	return time.Now()
 }
 
-func (e *ExternalDBRunner) log() *slog.Logger {
-	if e.Logger != nil {
-		return e.Logger
-	}
-	return slog.Default()
-}
+func (e *ExternalDBRunner) log() *slog.Logger { return cmp.Or(e.Logger, slog.Default()) }
 
 func (e *ExternalDBRunner) acquire(name string) (func(), error) {
 	e.mu.Lock()

@@ -75,3 +75,13 @@ func TestAttentionFixOneCallKindsStayOutOfAll(t *testing.T) {
 		}
 	}
 }
+
+func TestAttentionFixPlanCannotDriveATerminal(t *testing.T) {
+	var seen []string
+	url := actionServer(t, map[string]string{"GET /api/v1/attention/feed": `{"items":[{"id":"sql_schedule_paused:s1","kind":"sql_schedule_paused",
+"subject":"pg","severity":"warning","params":{"database":"pg","schedule_id":"s1","name":"\u001b]0;title\u0007\u001b[2Jnightly"}}]}`}, &seen)
+	code, _, errOut := runCLI("attention", "fix", "sql_schedule_paused:s1", "--dry-run", "--api-url", url, "--token", "t")
+	if code != exitOK || !strings.Contains(errOut, "nightly") || strings.ContainsAny(errOut, "\x1b\x07") {
+		t.Fatalf("code %d err %q", code, errOut)
+	}
+}

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/url"
 	"path"
 	"strings"
@@ -394,7 +395,7 @@ func (r Routed) Check(ctx context.Context, dest Destination) error {
 	}
 }
 
-// Probe implements Prober for WebDAV, SFTP and Azure targets; other kinds report only latency.
+// Probe implements Prober; a local folder also reports free space, other kinds only latency.
 func (r Routed) Probe(ctx context.Context, dest Destination) (TestReport, error) {
 	if dest.IsShare() {
 		return r.shareProbe(ctx, dest)
@@ -427,5 +428,14 @@ func (r Routed) Probe(ctx context.Context, dest Destination) (TestReport, error)
 	if err := r.Test(ctx, dest); err != nil {
 		return TestReport{}, err
 	}
-	return TestReport{OK: true, LatencyMs: time.Since(start).Milliseconds()}, nil
+	rep := TestReport{OK: true, LatencyMs: time.Since(start).Milliseconds()}
+	if dest.IsLocal() {
+		if dir, err := r.localPath(dest, ""); err == nil {
+			if free, ok := freeBytes(dir); ok && free <= math.MaxInt64 {
+				n := int64(free)
+				rep.FreeBytes = &n
+			}
+		}
+	}
+	return rep, nil
 }

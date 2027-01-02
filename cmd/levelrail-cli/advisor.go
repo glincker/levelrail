@@ -53,6 +53,7 @@ func advisorUsage(prog string) string {
   %[1]s advisor summary                                              counts and the biggest savings
   %[1]s advisor apply <finding-id> [--yes] [--value N]               preview, then apply with --yes
   %[1]s advisor apply --kind idle --all [--yes]                      sleep every idle app the advisor found
+  %[1]s advisor apply --kind idle-database --all [--yes]             sleep every unused database it found
   %[1]s advisor dismiss <finding-id>                                 hide a finding until restored
   %[1]s advisor snooze <finding-id> [--for 7d]                       hide a finding for a while
   %[1]s advisor restore <finding-id>                                 show a dismissed or snoozed finding again

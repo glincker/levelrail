@@ -23,7 +23,7 @@ func runAuthLinked(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("linked accounts: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, accounts, func() {
+	return renderOrFail(stdout, stderr, of, accounts, func() {
 		for _, a := range accounts.Linked {
 			note := ""
 			if !a.ProviderEnabled {
@@ -48,11 +48,7 @@ func runAuthLinked(prog string, args []string, stdout, stderr io.Writer, lookupE
 		if len(accounts.Linked)+len(accounts.Available) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no sign-in providers are turned on")
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // runAuthLink implements "auth link <provider>". Consent happens in a browser, so it only opens the page.
@@ -79,16 +75,12 @@ func runAuthLink(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			opened = true
 		}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, map[string]string{"provider": provider, "url": page}, func() {
+	return renderOrFail(stdout, stderr, of, map[string]string{"provider": provider, "url": page}, func() {
 		if !opened {
 			_, _ = fmt.Fprintln(stdout, page)
 		}
 		_, _ = fmt.Fprintln(stderr, "The terminal cannot finish a browser consent: sign in to the dashboard there and choose Link.")
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // checkLinkProvider refuses a provider that cannot be linked. When the server's list cannot be

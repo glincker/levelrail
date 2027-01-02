@@ -3,12 +3,13 @@
 import {
   queryOptions,
   useMutation,
+  useQuery,
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
-import { ApiError, readErrorMessage } from '../lib/apiError'
-import { readSignal } from '../lib/apiRequest'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '@/lib/apiRequest'
 
 export interface BuildHook {
   id: string
@@ -47,41 +48,36 @@ export function splitCidrs(raw: string): string[] {
     .filter(Boolean)
 }
 
+export interface BuildHookRequest {
+  id: string
+  received_at: string
+  outcome: 'accepted' | 'refused'
+  reason?: string
+  result?: string
+  ref?: string
+  sha?: string
+  replay_of?: string
+}
+
 export const buildHookKeys = {
   list: (appName: string) =>
     [...appKeys.detail(appName), 'build-hooks'] as const,
+  requests: (appName: string, id: string) =>
+    [...appKeys.detail(appName), 'build-hooks', id, 'requests'] as const,
 }
 
 function base(appName: string) {
   return `/api/v1/apps/${encodeURIComponent(appName)}/build-hooks`
 }
 
-async function send(
-  url: string,
-  init: RequestInit | undefined,
-  failure: string,
-): Promise<Response> {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${failure}: ${res.status}`),
-    )
-  }
-  return res
-}
-
 export function buildHooksQueryOptions(appName: string) {
   return queryOptions({
     queryKey: buildHookKeys.list(appName),
     queryFn: async ({ signal }) =>
-      (await (
-        await send(
-          base(appName),
-          { signal: readSignal(signal) },
-          'fetch build hooks failed',
-        )
-      ).json()) as BuildHook[],
+      await apiRequest<BuildHook[]>(base(appName), {
+        signal,
+        fallbackMessage: 'fetch build hooks failed',
+      }),
   })
 }
 
@@ -99,17 +95,11 @@ export function useCreateBuildHook(appName: string) {
   const invalidate = useInvalidateHooks(appName)
   return useMutation<BuildHook, ApiError, CreateBuildHookInput>({
     mutationFn: async (input) =>
-      (await (
-        await send(
-          base(appName),
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(input),
-          },
-          'create build hook failed',
-        )
-      ).json()) as BuildHook,
+      await apiRequest<BuildHook>(base(appName), {
+        method: 'POST',
+        body: input,
+        fallbackMessage: 'create build hook failed',
+      }),
     onSuccess: () => void invalidate(),
   })
 }
@@ -118,17 +108,14 @@ export function useUpdateBuildHookAllowlist(appName: string) {
   const invalidate = useInvalidateHooks(appName)
   return useMutation<BuildHook, ApiError, UpdateBuildHookAllowlistInput>({
     mutationFn: async ({ id, ...body }) =>
-      (await (
-        await send(
-          `${base(appName)}/${encodeURIComponent(id)}`,
-          {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-          },
-          'update build hook failed',
-        )
-      ).json()) as BuildHook,
+      await apiRequest<BuildHook>(
+        `${base(appName)}/${encodeURIComponent(id)}`,
+        {
+          method: 'PATCH',
+          body: body,
+          fallbackMessage: 'update build hook failed',
+        },
+      ),
     onSuccess: () => void invalidate(),
   })
 }
@@ -137,13 +124,10 @@ export function useRotateBuildHook(appName: string) {
   const invalidate = useInvalidateHooks(appName)
   return useMutation<BuildHook, ApiError, string>({
     mutationFn: async (id) =>
-      (await (
-        await send(
-          `${base(appName)}/${encodeURIComponent(id)}/rotate`,
-          { method: 'POST' },
-          'rotate build hook failed',
-        )
-      ).json()) as BuildHook,
+      await apiRequest<BuildHook>(
+        `${base(appName)}/${encodeURIComponent(id)}/rotate`,
+        { method: 'POST', fallbackMessage: 'rotate build hook failed' },
+      ),
     onSuccess: () => void invalidate(),
   })
 }
@@ -152,12 +136,34 @@ export function useRevokeBuildHook(appName: string) {
   const invalidate = useInvalidateHooks(appName)
   return useMutation<void, ApiError, string>({
     mutationFn: async (id) => {
-      await send(
-        `${base(appName)}/${encodeURIComponent(id)}`,
-        { method: 'DELETE' },
-        'revoke build hook failed',
-      )
+      await apiRequest(`${base(appName)}/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        fallbackMessage: 'revoke build hook failed',
+      })
     },
+    onSuccess: () => void invalidate(),
+  })
+}
+
+export function useBuildHookRequests(appName: string, id: string) {
+  return useQuery({
+    queryKey: buildHookKeys.requests(appName, id),
+    queryFn: async ({ signal }) =>
+      await apiRequest<BuildHookRequest[]>(
+        `${base(appName)}/${encodeURIComponent(id)}/requests`,
+        { signal, fallbackMessage: 'fetch build hook requests failed' },
+      ),
+  })
+}
+
+export function useRunBuildHookRequest(appName: string, id: string) {
+  const invalidate = useInvalidateHooks(appName)
+  return useMutation<BuildHookRequest, ApiError, string>({
+    mutationFn: async (requestId) =>
+      await apiRequest<BuildHookRequest>(
+        `${base(appName)}/${encodeURIComponent(id)}/requests/${encodeURIComponent(requestId)}/run`,
+        { method: 'POST', fallbackMessage: 'run build hook request failed' },
+      ),
     onSuccess: () => void invalidate(),
   })
 }

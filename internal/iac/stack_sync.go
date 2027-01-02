@@ -3,10 +3,10 @@ package iac
 import (
 	"errors"
 	"net/url"
-	"path"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/lazyre"
+	"github.com/glincker/levelrail/kit/pathfilter"
 )
 
 // StackSync is the opt-in git source of a stack. Apply, prune and deploy on
@@ -45,7 +45,7 @@ func (s StackSync) Validate() (string, error) {
 		strings.Contains(b, "..") || strings.Contains(b, "//") || strings.HasSuffix(b, ".lock") {
 		return CodeInvalidRequest, errors.New("branch must be a plain branch name")
 	}
-	if _, err := CleanSyncPath(s.Path); err != nil {
+	if _, err := pathfilter.CleanRepoPath(s.Path); err != nil {
 		return CodeSyncPathInvalid, err
 	}
 	if s.CredentialRef != "" && !syncCredRe.MatchString(s.CredentialRef) {
@@ -61,26 +61,6 @@ func (s StackSync) Validate() (string, error) {
 		return CodeInvalidRequest, errors.New("interval_seconds must be from 0 to 86400")
 	}
 	return "", nil
-}
-
-// CleanSyncPath returns the slash path under the repository root; "" is the root.
-func CleanSyncPath(p string) (string, error) {
-	if strings.ContainsAny(p, "\\\x00") || strings.HasPrefix(p, "/") {
-		return "", errors.New("path must be relative to the repository root")
-	}
-	c := path.Clean("/" + p)[1:]
-	for _, seg := range strings.Split(p, "/") {
-		if seg == ".." {
-			return "", errors.New("path must not hold a parent segment")
-		}
-	}
-	if c == "." {
-		c = ""
-	}
-	if strings.HasPrefix(c, ".git/") || c == ".git" {
-		return "", errors.New("path must not point into .git")
-	}
-	return c, nil
 }
 
 func validSyncURL(raw string) error {

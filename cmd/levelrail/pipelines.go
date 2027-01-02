@@ -27,6 +27,7 @@ import (
 	"github.com/glincker/levelrail/internal/cleanup"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/frameworks"
 	"github.com/glincker/levelrail/internal/gitsshkey"
 	"github.com/glincker/levelrail/internal/oidc"
@@ -46,17 +47,11 @@ const gitSourceTokenKey = "deploy_token"
 const defaultPipelineAlertQueue = 64
 
 func envInt(name string, def int) int {
-	if v, err := strconv.Atoi(os.Getenv(name)); err == nil && v > 0 {
-		return v
-	}
-	return def
+	return envnum.IntPos(os.Getenv(name), def)
 }
 
 func envDuration(name string, def time.Duration) time.Duration {
-	if v, err := time.ParseDuration(os.Getenv(name)); err == nil && v > 0 {
-		return v
-	}
-	return def
+	return envnum.DurationPos(os.Getenv(name), def)
 }
 
 func pipelineServiceLimits(ctx context.Context, rs *runtimesettings.Service) pipeline.ServiceLimits {
@@ -773,10 +768,7 @@ func serveOIDCTokenRequests(ctx context.Context, addr string, engine *pipeline.E
 
 // Returns 0 when unset or invalid so api applies its default.
 func oidcJWKSRateLimit() int {
-	if v, err := strconv.Atoi(os.Getenv("APP_OIDC_JWKS_RATE_LIMIT_PER_MINUTE")); err == nil && v > 0 {
-		return v
-	}
-	return 0
+	return envnum.IntPos(os.Getenv("APP_OIDC_JWKS_RATE_LIMIT_PER_MINUTE"), 0)
 }
 
 // Order: APP_OIDC_ISSUER_URL, then APP_DASHBOARD_URL, then the public host over HTTPS. Empty means no issuer.

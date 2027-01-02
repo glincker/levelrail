@@ -399,6 +399,7 @@ func (rt *Router) issueMobileToken(w http.ResponseWriter, r *http.Request, ms mo
 		return
 	}
 	rt.recordMobileAudit(r, store.AuditActionMobilePaired, auditActorSession, ownerID, deviceID, http.StatusCreated)
+	rt.mailAccountChange(ctx, ownerID, accountEventTokenCreated)
 	writeJSON(w, http.StatusCreated, mobilePairResponse{Token: raw, TokenID: legacyID, DeviceID: deviceID, Abilities: abilities, ExpiresAt: expires, ServerURL: rt.mobileServerURL(r)})
 }
 

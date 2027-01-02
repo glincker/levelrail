@@ -42,7 +42,9 @@
   "unreadCount_many": "{{count}} non lues",
   "empty": {
     "title": "Rien ne vous attend",
-    "body": "Les nouveaux déclenchements et résolutions de niveau avertissement ou supérieur apparaîtront ici. Abaissez la gravité minimale ci-dessous pour en voir davantage."
+    "body": "Les nouveaux déclenchements et résolutions de niveau avertissement ou supérieur apparaîtront ici. Abaissez la gravité minimale ci-dessous pour en voir davantage.",
+    "unreadTitle": "Aucune alerte non lue",
+    "unreadBody": "Les alertes lues sont masquées. Désactivez « Non lues uniquement » pour les afficher."
   },
   "event": {
     "fired": "déclenchée",
@@ -177,7 +179,9 @@
     "appFilter": "App : {{name}}",
     "clearAppFilter": "Retirer le filtre pour {{name}}",
     "filteredLoadMore": "Charger plus",
-    "filteredMoreBody": "Rien pour cette app dans les alertes chargées. Des alertes plus anciennes peuvent correspondre."
+    "filteredMoreBody": "Rien pour cette app dans les alertes chargées. Des alertes plus anciennes peuvent correspondre.",
+    "loadFailed": "Impossible de charger la boîte de réception",
+    "partlyFailed": "Certaines sources n'ont pas pu être chargées, des événements peuvent manquer"
   },
   "certCard": {
     "domain": "Domaine",

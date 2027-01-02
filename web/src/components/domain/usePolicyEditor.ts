@@ -41,6 +41,9 @@ export function usePolicyEditor<K extends PolicyKind>(
     save,
     preview,
     errors,
+    // False while the preview still answers for an older draft.
+    previewCurrent:
+      debounced === draftState.draft && !preview.isPlaceholderData,
     method,
     setMethod,
     path,

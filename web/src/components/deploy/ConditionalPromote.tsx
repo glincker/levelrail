@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { useMinuteNow } from '../../hooks/useMinuteNow'
-import { ApiError, readErrorMessage } from '@/lib/apiError'
+import { ApiError } from '@/lib/apiError'
+import { apiRequest } from '@/lib/apiRequest'
 import { defaultScheduleWhen, validateScheduleAt } from '@/lib/scheduleAt'
 import { scheduledDeployKeys } from '@/queries/scheduledDeploys'
 import { randomId } from '../../lib/randomId'
@@ -32,30 +33,21 @@ export function ConditionalPromote({
   const at = validateScheduleAt(when, now)
   const schedule = useMutation<unknown, ApiError, void>({
     mutationFn: async () => {
-      const res = await fetch(
+      return apiRequest(
         `/api/v1/apps/${encodeURIComponent(appName)}/promote/conditional`,
         {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Idempotency-Key': randomId(),
-          },
-          body: JSON.stringify({
+          headers: { 'Idempotency-Key': randomId() },
+          body: {
             to,
             target,
             run_at: at.iso,
             healthy_minutes: minutes,
             confirm,
-          }),
+          },
+          fallbackMessage: 'schedule failed',
         },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `schedule failed: ${res.status}`),
-        )
-      }
-      return (await res.json()) as unknown
     },
     onSuccess: () =>
       queryClient.invalidateQueries({

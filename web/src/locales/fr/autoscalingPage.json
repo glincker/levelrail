@@ -1,0 +1,15 @@
+{
+  "title": "Mise à l’échelle automatique",
+  "description": "Applications en mise à l’échelle automatique, celles au maximum en premier.",
+  "retry": "Réessayer",
+  "checking_one": "Vérification de {{count}} application en cours.",
+  "checking_other": "Vérification de {{count}} applications en cours.",
+  "failedApps_one": "Impossible de lire {{count}} application.",
+  "failedApps_other": "Impossible de lire {{count}} applications.",
+  "atMaximum": "Au maximum",
+  "replicas": "{{current}} réplicas ({{min}} à {{max}})",
+  "lastScale": "Dernier ajustement : {{time}}",
+  "neverScaled": "Jamais ajusté",
+  "emptyTitle": "Aucune mise à l’échelle active",
+  "emptyDescription": "Activez-la depuis la page des ressources d’une application."
+}

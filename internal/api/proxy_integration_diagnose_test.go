@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -65,7 +66,16 @@ func TestProxyVerifyDiagnosesFallbackCertificate(t *testing.T) {
 func TestProxyVerifyRetryNudgesProxy(t *testing.T) {
 	env := newProxyTestEnv(t)
 	var retried []string
-	env.rt.proxyIntegration.retryCert = func(_ context.Context, domain string) error { retried = append(retried, domain); return nil }
+	env.rt.proxyIntegration.retryCert = func(_ context.Context, domain string, cooldown time.Duration) error {
+		if cooldown != 300*time.Second {
+			t.Errorf("cooldown = %s", cooldown)
+		}
+		if len(retried) > 0 {
+			return &proxyroutes.RetryCooldownError{Domain: domain, Wait: 90 * time.Second}
+		}
+		retried = append(retried, domain)
+		return nil
+	}
 	if code, body := env.do(t, http.MethodPost, "/api/v1/system/proxy-integration/setup", `{"confirm":true}`); code != http.StatusOK {
 		t.Fatalf("setup: %d %s", code, body)
 	}
@@ -74,5 +84,10 @@ func TestProxyVerifyRetryNudgesProxy(t *testing.T) {
 	}
 	if len(retried) != 1 || retried[0] != "app.example.com" {
 		t.Errorf("retried = %v", retried)
+	}
+	rec := httptest.NewRecorder()
+	env.rt.Handler().ServeHTTP(rec, authedRequest(t, env.cookie, http.MethodPost, "/api/v1/system/proxy-integration/verify?domain=app.example.com&retry=1", ""))
+	if rec.Code != http.StatusTooManyRequests || rec.Header().Get("Retry-After") != "90" {
+		t.Errorf("retry inside the cooldown: %d, Retry-After %q", rec.Code, rec.Header().Get("Retry-After"))
 	}
 }

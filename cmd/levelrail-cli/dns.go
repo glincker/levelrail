@@ -171,7 +171,7 @@ func printDNSZones(out io.Writer, l apiclient.DNSZonesList) {
 		if z.RecordCount != nil {
 			count = fmt.Sprint(*z.RecordCount)
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", z.Name, z.ID, z.Provider, dashIfEmpty(z.Status), count, strings.Join(z.NameServers, ","))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", z.Name, z.ID, z.Provider, orDash(z.Status), count, strings.Join(z.NameServers, ","))
 	}
 	_ = tw.Flush()
 }
@@ -185,7 +185,7 @@ func printDelegation(out io.Writer, d apiclient.DNSDelegation) {
 		if r.Error != "" {
 			ns = r.Error
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", r.Server, r.Verdict, dashIfEmpty(ns))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", r.Server, r.Verdict, orDash(ns))
 	}
 	_ = tw.Flush()
 	if len(d.Delegation.Elsewhere) > 0 {

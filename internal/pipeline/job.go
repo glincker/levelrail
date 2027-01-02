@@ -539,7 +539,7 @@ func (jr *jobRun) ensureContainer(ctx context.Context) (string, error) {
 		return "", fmt.Errorf("create job container: %w", err)
 	}
 	if err := jr.rt.Start(ctx, id); err != nil {
-		_ = jr.rt.Remove(context.WithoutCancel(ctx), id, true)
+		_ = docker.RemoveDetached(ctx, jr.rt, id)
 		e.removeServices(context.WithoutCancel(ctx), jr.run.ID, jr.row.ID, jr.row.NodeID)
 		return "", fmt.Errorf("start job container: %w", err)
 	}

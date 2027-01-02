@@ -30,7 +30,8 @@
     "protectedOff": "Environment \"{{name}}\" is no longer protected.",
     "updateFailed": "Could not update the environment.",
     "edit": "Edit",
-    "delete": "Delete"
+    "delete": "Delete",
+    "appsLink": "Show apps in {{name}} ({{count}})"
   },
   "form": {
     "createTitle": "Create environment",
@@ -300,7 +301,9 @@
     "update": "Update schedule",
     "remove": "Remove schedule",
     "empty": "Nothing to sleep yet.",
-    "covers": "Covers: {{names}}"
+    "covers": "Covers: {{names}}",
+    "removeTitle": "Remove the work hours?",
+    "removeConsequence": "Apps and databases here stop sleeping and waking on this schedule."
   },
   "sharedSecrets": {
     "project": "Encrypted values shared with every app filed under this project, resolved fresh at deploy time. There is no way to view a value once saved: this only writes a value, it never reads one back.",

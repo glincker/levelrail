@@ -72,6 +72,9 @@ type coverageRowResource struct {
 	// ProofState matches the per-app restore proof; ProofApps are the readable apps attached to a database.
 	ProofState string   `json:"proof_state,omitempty"`
 	ProofApps  []string `json:"proof_apps,omitempty"`
+	// Engine is set on database rows; Days only when asked for with ?days.
+	Engine string            `json:"engine,omitempty"`
+	Days   []store.BackupDay `json:"days,omitempty"`
 }
 
 type coveragePlaceResource struct {
@@ -391,6 +394,10 @@ func (rt *Router) handleBackupCoverage(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "backup coverage is not configured on this control plane")
 		return
 	}
+	window, ok := parseCoverageWindow(w, r)
+	if !ok {
+		return
+	}
 	rows, sum, hidden, err := rt.callerCoverage(r)
 	if err != nil {
 		rt.internalError(w, "api: backup coverage failed", err)
@@ -422,6 +429,11 @@ func (rt *Router) handleBackupCoverage(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: backup coverage: list attached apps failed", err)
 		return
 	}
+	engines, err := rt.coverageEngines(r.Context(), rows)
+	if err != nil {
+		rt.internalError(w, "api: backup coverage: list engines failed", err)
+		return
+	}
 	local := rt.localBackupTargetIDs(r.Context())
 	interval := time.Duration(rt.globalDrillHours(r.Context())) * time.Hour
 	now := time.Now()
@@ -436,17 +448,22 @@ func (rt *Router) handleBackupCoverage(w http.ResponseWriter, r *http.Request) {
 			resp.Summary.SingleCopy++
 		}
 		var attached []string
+		var engine string
 		if c.Kind == store.BackupResourceKindDatabase {
-			attached = proofApps[c.Name]
+			attached, engine = proofApps[c.Name], engines[c.Name]
 		}
 		resp.Resources = append(resp.Resources, coverageRowResource{
-			ProofState: coverageProofState(c, local, now, interval), ProofApps: attached,
+			ProofState: coverageProofState(c, local, now, interval), ProofApps: attached, Engine: engine,
 			LastDrillAt: c.LastDrillAt, LastDrillStatus: c.LastDrillStatus, Copies: held, Places: places,
 			Kind: c.Kind, AppName: c.AppName, Name: c.Name, Scratch: c.Scratch, State: c.State, Reason: c.Reason,
 			PrimaryAction: c.PrimaryAction, Schedule: c.Schedule, TargetID: c.TargetID, NextRun: c.NextRun,
 			LastBackupAt: c.LastBackupAt, LastBackupID: c.LastBackupID, LastVerifiedAt: c.LastVerifiedAt,
 			TotalBytes: c.TotalBytes, BackupCount: c.BackupCount, Encrypted: c.Encrypted, ProtectionLevel: c.ProtectionLevel,
 		})
+	}
+	if err := rt.addCoverageDays(r.Context(), window, resp.Resources); err != nil {
+		rt.internalError(w, "api: backup coverage: days failed", err)
+		return
 	}
 	if resp.Gaps, err = rt.coverageGaps(r, targets, hidden); err != nil {
 		rt.internalError(w, "api: backup coverage: list gaps failed", err)

@@ -15,7 +15,7 @@ type externalBackupsInput struct {
 type createExternalBackupInput struct {
 	Name          string `json:"name" jsonschema:"external database name"`
 	TargetID      string `json:"target_id,omitempty" jsonschema:"default: the scheduled or only target"`
-	RestoreTestID string `json:"restore_test_id,omitempty" jsonschema:"backup id to restore into a throwaway server instead of backing up"`
+	RestoreTestID string `json:"restore_test_id,omitempty" jsonschema:"test-restore this backup id instead"`
 }
 
 func registerExternalDatabaseBackupTools(server *mcp.Server, client *apiclient.Client) {
@@ -33,7 +33,7 @@ func registerExternalDatabaseBackupTools(server *mcp.Server, client *apiclient.C
 
 	addTool(server, &mcp.Tool{
 		Name:        "create_external_database_backup",
-		Description: "Back up an external database, or restore-test one backup. Poll list_external_database_backups.",
+		Description: "Back up or restore-test an external database. Poll list_external_database_backups.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in createExternalBackupInput) (*mcp.CallToolResult, apiclient.ExternalBackupRun, error) {
 		if in.RestoreTestID != "" {
 			out, err := client.TestExternalDatabaseBackup(ctx, in.Name, in.RestoreTestID)

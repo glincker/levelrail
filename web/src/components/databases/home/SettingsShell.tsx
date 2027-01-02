@@ -10,10 +10,17 @@ import { useDatabase } from '../../../queries/databases'
 import { MoveToProjectDialog } from '../../MoveToProjectDialog'
 import { ResourceLabelsCard } from '../../ResourceLabelsCard'
 import { DeleteDatabaseDialog } from '../../DeleteDatabaseDialog'
+import { engineHasBackups } from '@/lib/databaseCatalog'
 
 const UpgradesPanel = lazy(() =>
   import('../../databaseUpgrades/UpgradesPanel').then((m) => ({
     default: m.UpgradesPanel,
+  })),
+)
+
+const BackupsSection = lazy(() =>
+  import('../../BackupsSection').then((m) => ({
+    default: m.BackupsSection,
   })),
 )
 
@@ -122,7 +129,14 @@ export function SettingsShell({
       <div className="min-w-0">
         <Suspense fallback={null}>
           {section === 'general' ? <GeneralSection name={name} /> : null}
-          {section === 'backups' ? <UpgradesPanel databaseName={name} /> : null}
+          {section === 'backups' ? (
+            <div className="space-y-6">
+              {engineHasBackups(database.engine) ? (
+                <BackupsSection database={database} />
+              ) : null}
+              <UpgradesPanel databaseName={name} />
+            </div>
+          ) : null}
           {section === 'danger' ? <DangerSection name={name} /> : null}
         </Suspense>
       </div>

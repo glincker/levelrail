@@ -40,7 +40,7 @@ Run "levelrail-cli sso mappings <subcommand> --help" for its flags.
 
 ## levelrail-cli sso oidc
 
-Subcommands: evaluate, get, list, set
+Subcommands: evaluate, get, list, set, test
 
 ```
 Usage:
@@ -51,13 +51,14 @@ Subcommands:
   get
   list
   set
+  test
 
 Run "levelrail-cli sso oidc <subcommand> --help" for its flags.
 ```
 
 ## levelrail-cli sso saml
 
-Subcommands: bind, create, delete, get, import-metadata, list, metadata, update
+Subcommands: bind, create, delete, get, import-metadata, list, metadata, remove, test, update
 
 ```
 Usage:
@@ -71,6 +72,8 @@ Subcommands:
   import-metadata
   list
   metadata
+  remove
+  test
   update
 
 Run "levelrail-cli sso saml <subcommand> --help" for its flags.

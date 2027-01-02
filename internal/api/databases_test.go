@@ -1050,3 +1050,22 @@ func TestChildrenFirstOrdersByDepth(t *testing.T) {
 		t.Fatalf("order = %+v", got)
 	}
 }
+
+func TestHandleListDatabases_Search(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	mustCreateDatabase(t, rt, cookie, `{"name":"orders","engine":"redis","version":"7"}`)
+	mustCreateDatabase(t, rt, cookie, `{"name":"users","engine":"redis","version":"7"}`)
+
+	for query, want := range map[string]int{"?q=ORD": 1, "?q=redis": 2, "?q=none": 0, "": 2, "?limit=1&offset=1": 1} {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/databases"+query, ""))
+		var list []databaseResource
+		if err := json.Unmarshal(rec.Body.Bytes(), &list); err != nil {
+			t.Fatalf("%q: unmarshal: %v", query, err)
+		}
+		if len(list) != want {
+			t.Errorf("%q: got %d databases, want %d", query, len(list), want)
+		}
+	}
+}

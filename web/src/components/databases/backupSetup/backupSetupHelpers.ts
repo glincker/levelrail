@@ -2,17 +2,6 @@ import { parseCron } from '../../../lib/cronNext'
 import type { BackupStatus } from '../../../types/backupHistory'
 import type { DrillSummary } from '../../../types/backupProtection'
 
-export type SchedulePreset = 'daily' | 'weekly' | 'custom'
-
-const PRESET_CRON: Record<Exclude<SchedulePreset, 'custom'>, string> = {
-  daily: '0 3 * * *',
-  weekly: '0 3 * * 0',
-}
-
-export function presetToCron(preset: SchedulePreset, custom: string): string {
-  return preset === 'custom' ? custom.trim() : PRESET_CRON[preset]
-}
-
 export function isValidCron(expr: string): boolean {
   return parseCron(expr) !== null
 }

@@ -4,8 +4,21 @@
     "title": "对 PR #{{number}} 重放",
     "description": "将最近捕获的 GET 请求发送到线上应用和预览，不携带访问者的登录信息。请先为应用启动请求捕获。",
     "run": "开始对比",
-    "summary": "{{total}} 个请求中有 {{differs}} 个不同",
-    "row": "线上 {{live}}（{{liveMs}} 毫秒），预览 {{preview}}（{{previewMs}} 毫秒）"
+    "summary": "符合条件 {{eligible}} 个，已重放 {{replayed}} 个，{{differs}} 个不同",
+    "row": "线上 {{live}}（{{liveMs}} 毫秒），预览 {{preview}}（{{previewMs}} 毫秒）",
+    "coverage": "捕获 {{captured}} 个，对比 {{compared}} 个，双方均拒绝 {{refused}} 个，变慢 {{slower}} 个",
+    "verdict": {
+      "same": "已对比请求的行为一致",
+      "different": "预览的行为不同",
+      "inconclusive": "无法确定：未能证明两者一致"
+    },
+    "reason": {
+      "status": "状态码不同",
+      "shape": "JSON 结构不同",
+      "content_type": "内容类型不同",
+      "new_release_no_answer": "预览没有响应"
+    },
+    "notCompared": "未对比"
   },
   "reset": {
     "button": "重置数据",

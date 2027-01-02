@@ -21,7 +21,7 @@ import {
   useStartDebugCopy,
   type DebugCopy,
 } from '../../queries/debugCopy'
-import { AppTerminal } from '../AppTerminal'
+import { LazyAppTerminal } from '../LazyAppTerminal'
 
 export function DebugCopySheet({
   appName,
@@ -217,7 +217,7 @@ function ActiveCopy({
           </div>
         </div>
       ) : null}
-      <AppTerminal
+      <LazyAppTerminal
         name={copy.app}
         debugCopyId={copy.id}
         description={t('terminal')}

@@ -1003,5 +1003,10 @@
     "count_one": "1 item para corrigir",
     "count_many": "{{count}} itens para corrigir",
     "count_other": "{{count}} itens para corrigir"
+  },
+  "releaseNotify": {
+    "title": "Avisos de nova versão",
+    "description": "Enviar uma mensagem para cada nova versão.",
+    "noChannels": "Ainda não há canais de notificação para todo o servidor."
   }
 }

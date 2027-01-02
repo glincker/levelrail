@@ -410,12 +410,9 @@
     "destination": "Ziel",
     "addDestination": "Ein weiteres Ziel hinzufügen",
     "schedule": "Zeitplan und Aufbewahrung",
-    "choice": {
-      "daily": "Täglich um 03:00",
-      "sixHours": "Alle 6 Stunden",
-      "weekly": "Wöchentlich, sonntags 03:00"
-    },
     "cron": "Cron-Zeitplan",
+    "cronInvalid": "Das ist kein Cron-Zeitplan: 5 Felder verwenden, zum Beispiel 0 3 * * *.",
+    "fixToContinue": "Korrigiere den Zeitplan oder die Anzahl aufzubewahrender Backups, um fortzufahren.",
     "retain": "Aufzubewahrende Backups",
     "includeScratch_one": "Auch {{count}} temporäre Ressource schützen (Vorschauen und Canaries)",
     "includeScratch_other": "Auch {{count}} temporäre Ressourcen schützen (Vorschauen und Canaries)",
@@ -468,9 +465,6 @@
   },
   "firstRun": {
     "title": "Backups einrichten",
-    "description": "Verbinden Sie einen sicheren Ort für Backups, und von dort aus lässt sich jede Datenbank und jedes App-Volume schützen.",
-    "descriptionWithResources_one": "{{count}} Ressource hat kein Backup. Verbinden Sie einen sicheren Ort dafür und schützen Sie sie dann in einem Schritt.",
-    "descriptionWithResources_other": "{{count}} Ressourcen haben keine Backups. Verbinden Sie einen sicheren Ort dafür und schützen Sie sie dann alle in einem Schritt.",
     "step": {
       "destination": {
         "title": "Ein Ziel hinzufügen",
@@ -856,7 +850,8 @@
     "checkDomain": "Domain prüfen",
     "restoring": "{{count}} wird wiederhergestellt",
     "failedCount": "{{count}} fehlgeschlagen",
-    "allDone": "Alles fertig"
+    "allDone": "Alles fertig",
+    "runAgain": "Erneut ausführen (stellt alle Elemente als neue Kopien wieder her)"
   },
   "readiness": {
     "title": "Können Sie heute wiederherstellen?",
@@ -1075,9 +1070,25 @@
       "label": "Lokales Verzeichnis",
       "caption": "Auf diesem Server"
     },
-    "more": {
-      "label": "Weitere Anbieter",
-      "caption": "SFTP, NAS, anderes S3"
+    "custom": {
+      "label": "S3-kompatibel",
+      "caption": "MinIO, B2, Spaces und mehr"
+    },
+    "azure": {
+      "label": "Azure Blob",
+      "caption": "Speicherkonto"
+    },
+    "webdav": {
+      "label": "WebDAV",
+      "caption": "Nextcloud und andere"
+    },
+    "sftp": {
+      "label": "SFTP",
+      "caption": "Beliebiger SSH-Server"
+    },
+    "share": {
+      "label": "NAS-Freigabe",
+      "caption": "NFS oder SMB"
     }
   },
   "restoreCompare": {
@@ -1314,5 +1325,77 @@
     "verification": "Prüfung",
     "deletedTarget": "Gelöschtes Ziel",
     "title": "Backups"
+  },
+  "destinationTest": {
+    "testing": "Ziel wird getestet...",
+    "stale": "Die Angaben haben sich geändert. Bitte erneut testen.",
+    "passed": "Alles funktioniert ({{ms}} ms). Die Testdatei wurde entfernt.",
+    "failed": "Der Test ist fehlgeschlagen.",
+    "steps": {
+      "reach": "Server erreichen",
+      "sign_in": "Anmelden",
+      "write": "Testdatei schreiben",
+      "read_back": "Zurücklesen",
+      "delete": "Löschen"
+    },
+    "status": {
+      "ok": "bestanden",
+      "failed": "fehlgeschlagen",
+      "skipped": "nicht ausgeführt"
+    },
+    "test": "Testen",
+    "saveAnyway": "Trotzdem speichern",
+    "needPass": "Fehler beheben und erneut testen, oder als nicht funktionierend speichern.",
+    "needTest": "Testen Sie das Ziel vor dem Speichern.",
+    "savedBroken": "{{name}} wurde gespeichert und als nicht funktionierend markiert.",
+    "cloudDrive": "Google Drive, Dropbox oder OneDrive?",
+    "otherTypes": "Andere Zieltypen",
+    "reason": {
+      "untestable": "Dieser Zieltyp kann auf diesem Server nicht getestet werden.",
+      "address_private": "Diese Adresse liegt in einem privaten oder reservierten Netz und wird abgelehnt. Aktiviere {{setting}}, wenn sie dir gehört; Metadaten- und Link-Local-Adressen bleiben gesperrt.",
+      "host_key_mismatch": "Der Server hat einen anderen Host-Schlüssel als den gespeicherten vorgelegt. Scanne ihn erneut und prüfe den Fingerabdruck.",
+      "tls_untrusted": "Dem TLS-Zertifikat des Servers wird nicht vertraut.",
+      "not_allowed_write": "Der Schlüssel wird akzeptiert, darf hier aber keine Dateien schreiben.",
+      "not_allowed_read_back": "Der Schlüssel wird akzeptiert, darf hier aber keine Dateien lesen.",
+      "not_allowed_delete": "Der Schlüssel wird akzeptiert, darf hier aber keine Dateien löschen.",
+      "sign_in_refused": "Anmeldung abgelehnt: Prüfe Benutzername oder Zugriffsschlüssel und das Geheimnis.",
+      "region_wrong": "Die Anfrage wurde abgelehnt, meist weil der Bucket in einer anderen Region liegt.",
+      "bucket_missing": "Dieser Bucket oder Container existiert hier nicht: Prüfe den Namen.",
+      "not_storage_api": "Die Adresse hat nicht zurückgegeben, was geschrieben wurde: Prüfe, ob es die Speicher-API und keine Weboberfläche ist.",
+      "host_not_found": "Dieser Hostname wurde nicht gefunden.",
+      "no_answer": "Keine Antwort von dieser Adresse: Prüfe Host und Port.",
+      "folder_unwritable": "Der Ordner fehlt oder der Server kann nicht hineinschreiben.",
+      "share_mount": "Die Netzwerkfreigabe konnte nicht eingebunden werden: Prüfe die Freigabe.",
+      "folder_missing": "Dieser Ordner existiert nicht auf dem Server.",
+      "refused_write": "Das Ziel hat das Schreiben der Testdatei abgelehnt.",
+      "refused_read_back": "Das Ziel hat das Zurücklesen der Testdatei abgelehnt.",
+      "refused_delete": "Das Ziel hat das Löschen der Testdatei abgelehnt."
+    }
+  },
+  "loss": {
+    "question": "Wie viel darf verloren gehen?",
+    "day": {
+      "title": "Ein Tag",
+      "detail": "Eine Sicherung pro Nacht"
+    },
+    "hour": {
+      "title": "Eine Stunde",
+      "detail": "Eine Sicherung pro Stunde"
+    },
+    "minutes": {
+      "title": "Minuten",
+      "detail": "Nächtliche Basis plus Änderungsprotokoll"
+    },
+    "engine": {
+      "wal": "Postgres kann sein Write-Ahead-Log (WAL) übertragen, Minuten stellt also auf einen Zeitpunkt wieder her. Das beginnt nach der ersten Basissicherung um 03:00 und kann die Datenbank neu starten.",
+      "binlog": "Diese Datenbank kann ihr Binärlog (Binlog) übertragen, Minuten stellt also auf einen Zeitpunkt wieder her. Das beginnt nach der ersten Basissicherung um 03:00 und kann die Datenbank neu starten.",
+      "oplog": "MongoDB kann sein Oplog übertragen, Minuten stellt also auf einen Zeitpunkt wieder her. Das Einschalten startet die Datenbank neu.",
+      "snapshot": "Diese Engine erstellt nur Snapshots: Wiederhergestellt wird die letzte Sicherung. Minuten sind nicht möglich.",
+      "mixed": "Hier werden nur Sicherungen geplant. Minutengenaue Wiederherstellung wird je Datenbank eingeschaltet, nur für Postgres, MySQL, MariaDB und MongoDB."
+    },
+    "blocked": {
+      "remoteNode": "Minuten setzen voraus, dass die Datenbank auf dem Server der Steuerebene läuft.",
+      "needsS3": "Minuten setzen ein S3-kompatibles Ziel voraus."
+    }
   }
 }

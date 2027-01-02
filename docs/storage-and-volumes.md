@@ -119,6 +119,17 @@ What the SFTP target does:
 - **Atomic writes.** Objects are written to a `.partial` name and renamed into place. Interrupted uploads are not retried automatically; the next backup run starts again.
 - **Test connection** writes, reads back and deletes a small probe object and reports latency. Free space is shown only when the server supports the `statvfs@openssh.com` extension.
 
+## Test a destination before saving it
+
+The dashboard tests a destination while you set it up, and the same check runs from the command line with the flags of `backup-targets create`:
+
+```bash
+levelrail-cli backup-targets check --provider aws --region eu-central-1 \
+  --bucket my-backups --access-key-id AKIA... --secret-access-key ...
+```
+
+It connects, signs in, writes a small probe object, reads it back and deletes it, then reports which step failed. Nothing is saved. The test of an S3 destination refuses private addresses unless `backup.s3_allow_private_networks` is on.
+
 What is verified and what is not:
 
 - Verified by automated tests against an in-process SFTP server: upload, download, list, delete, the probe, password authentication, refusal of a changed host key, refusal of a missing pin, path traversal checks, private address refusal, and that credentials are not echoed.

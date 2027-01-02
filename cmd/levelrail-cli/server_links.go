@@ -269,9 +269,7 @@ func (c *serverLinkCmd) readInvitation(path string) (string, error) {
 	case "":
 		raw, err = promptHidden(c.stderr, "Invitation: ")
 	case "-":
-		var b []byte
-		b, err = io.ReadAll(io.LimitReader(stdinSource, 1<<16))
-		raw = string(b)
+		raw, err = readStdinSecret(stdinSource, false)
 	default:
 		raw, err = readSecretFileOrStdin(path)
 	}

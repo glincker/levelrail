@@ -1,4 +1,4 @@
-import { NativeSelect } from '@/components/ui/native-select'
+import { OptionSelect } from '@/components/ui/option-select'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BroomGlassIcon, TerminalGlassIcon } from '@thesvg/ui-react'
@@ -37,6 +37,10 @@ import {
 } from './storageData'
 import { MIN_FORECAST_DAYS } from './trendModel'
 
+// Select has no empty value, so the local server needs a stand-in.
+const LOCAL_NODE = 'local'
+
+const StoragePlacesPanel = lazy(() => import('./StoragePlacesPanel'))
 const UnsavedAppsSection = lazy(() => import('./UnsavedAppsSection'))
 const OutsideImagesCard = lazy(() => import('../images/OutsideImagesCard'))
 const LostImagesCard = lazy(() => import('../images/LostImagesCard'))
@@ -116,19 +120,17 @@ export function StorageHubPage({
     nodes && nodes.length > 0 ? (
       <label className="flex items-center gap-2 text-sm text-muted-foreground">
         {t('node.label')}
-        <NativeSelect
-          value={node}
-          onChange={(e) => {
-            setNode(e.target.value)
+        <OptionSelect
+          aria-label={t('node.label')}
+          value={node || LOCAL_NODE}
+          onChange={(next) => {
+            setNode(next === LOCAL_NODE ? '' : next)
           }}
-        >
-          <option value="">{t('node.local')}</option>
-          {nodes.map((n) => (
-            <option key={n.id} value={n.id}>
-              {n.name}
-            </option>
-          ))}
-        </NativeSelect>
+          options={[
+            { value: LOCAL_NODE, label: t('node.local') },
+            ...nodes.map((n) => ({ value: n.id, label: n.name })),
+          ]}
+        />
       </label>
     ) : null
 
@@ -210,7 +212,12 @@ export function StorageHubPage({
       actions={actions}
     >
       <div className="flex flex-col gap-4">
-        {overview}
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="min-w-0">{overview}</div>
+          <Suspense fallback={<Skeleton className="h-24 w-full" decorative />}>
+            <StoragePlacesPanel />
+          </Suspense>
+        </div>
         {local ? <StorageTrend /> : null}
         <VolumeUsageList />
         <Suspense fallback={null}>

@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 )
 
@@ -53,13 +54,9 @@ func LogDrainSecretService(app string) string { return "logdrain:" + app }
 // replace semantics, the same reasoning UpdateServiceStorageTarget
 // already establishes for storage_target_id. drain nil clears it.
 func (db *DB) UpdateServiceLogDrain(ctx context.Context, name string, drain *LogDrain) error {
-	var drainJSON sql.NullString
-	if drain != nil {
-		b, err := json.Marshal(drain)
-		if err != nil {
-			return fmt.Errorf("store: marshal log drain for service %q: %w", name, err)
-		}
-		drainJSON = sql.NullString{String: string(b), Valid: true}
+	drainJSON, err := logDrainColumn(name, drain)
+	if err != nil {
+		return err
 	}
 
 	res, err := db.ExecContext(ctx, `
@@ -76,4 +73,47 @@ func (db *DB) UpdateServiceLogDrain(ctx context.Context, name string, drain *Log
 		return ErrServiceNotFound
 	}
 	return nil
+}
+
+// ErrLogDrainChanged means the stored drain no longer matches the one the writer read.
+var ErrLogDrainChanged = errors.New("store: log drain changed since it was read")
+
+func logDrainColumn(name string, drain *LogDrain) (sql.NullString, error) {
+	if drain == nil {
+		return sql.NullString{}, nil
+	}
+	b, err := json.Marshal(drain)
+	if err != nil {
+		return sql.NullString{}, fmt.Errorf("store: marshal log drain for service %q: %w", name, err)
+	}
+	return sql.NullString{String: string(b), Valid: true}, nil
+}
+
+// SwapServiceLogDrain replaces prev with next in one statement, or returns ErrLogDrainChanged. nil means no drain.
+func (db *DB) SwapServiceLogDrain(ctx context.Context, name string, prev, next *LogDrain) error {
+	prevJSON, err := logDrainColumn(name, prev)
+	if err != nil {
+		return err
+	}
+	nextJSON, err := logDrainColumn(name, next)
+	if err != nil {
+		return err
+	}
+	res, err := db.ExecContext(ctx, `
+		UPDATE desired_services SET log_drain = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ? AND log_drain IS ?
+	`, nextJSON, name, prevJSON)
+	if err != nil {
+		return fmt.Errorf("store: swap log drain for service %q: %w", name, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("store: swap log drain for service %q: rows affected: %w", name, err)
+	}
+	if n > 0 {
+		return nil
+	}
+	if _, err := db.GetDesiredService(ctx, name); err != nil {
+		return err
+	}
+	return ErrLogDrainChanged
 }

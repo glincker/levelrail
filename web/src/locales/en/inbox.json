@@ -41,7 +41,9 @@
   "unreadCount_other": "{{count}} unread",
   "empty": {
     "title": "Nothing needs you",
-    "body": "New firings and resolutions at warning level or above will show up here. Lower the minimum severity below to see more."
+    "body": "New firings and resolutions at warning level or above will show up here. Lower the minimum severity below to see more.",
+    "unreadTitle": "No unread alerts",
+    "unreadBody": "Read alerts are hidden. Turn off Unread only to see them."
   },
   "event": {
     "fired": "fired",
@@ -170,7 +172,9 @@
     "appFilter": "App: {{name}}",
     "clearAppFilter": "Clear the filter for {{name}}",
     "filteredLoadMore": "Load more",
-    "filteredMoreBody": "Nothing from this app in the alerts loaded so far. Older alerts may match."
+    "filteredMoreBody": "Nothing from this app in the alerts loaded so far. Older alerts may match.",
+    "loadFailed": "Could not load the inbox",
+    "partlyFailed": "Some sources failed to load, events may be missing"
   },
   "certCard": {
     "domain": "Domain",

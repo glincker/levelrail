@@ -419,7 +419,9 @@
       "placement": "部署位置",
       "status": "状态",
       "detail": "详情"
-    }
+    },
+    "search": "按名称搜索模型",
+    "noMatch": "没有与“{{term}}”匹配的模型。"
   },
   "row": {
     "loaded": "已加载",

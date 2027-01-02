@@ -28,14 +28,10 @@ import type {
 import { ControlPlaneProtectRow } from './ControlPlaneProtectRow'
 import { CronPreview } from '../CronPreview'
 import { parseCron } from '../../lib/cronNext'
+import { LOSS_CRON } from './lossChoice'
+import { LossChoicePicker } from './LossChoicePicker'
 import { TargetSetupForm } from './TargetSetupForm'
 import { TruncatedText } from '@/components/ui/TruncatedText'
-
-const SCHEDULE_CHOICES = [
-  { id: 'daily', cron: '0 3 * * *' },
-  { id: 'sixHours', cron: '0 */6 * * *' },
-  { id: 'weekly', cron: '0 3 * * 0' },
-] as const
 
 function itemLabel(item: ProtectPlanItem): string {
   return item.app_name ? `${item.app_name}/${item.name}` : item.name
@@ -67,8 +63,15 @@ export function ProtectAllDialog({
 
   const effectiveTarget = targetId || targets[0]?.id || ''
   const effectiveSchedule = schedule || defaults.schedule
-  const retainValue = retain === '' ? defaults.retain : Number(retain)
+  const loss =
+    (['day', 'hour'] as const).find(
+      (l) => LOSS_CRON[l] === effectiveSchedule,
+    ) ?? null
+  // Seven hourly backups would only reach back seven hours.
+  const defaultRetain = loss === 'hour' ? 24 : defaults.retain
+  const retainValue = retain === '' ? defaultRetain : Number(retain)
   const retainValid = Number.isInteger(retainValue) && retainValue >= 0
+  const cronValid = parseCron(effectiveSchedule) !== null
   const request = {
     target_id: effectiveTarget,
     schedule: effectiveSchedule,
@@ -76,10 +79,11 @@ export function ProtectAllDialog({
     include_scratch: includeScratch,
   }
 
+  const canPlan = effectiveTarget !== '' && retainValid && cronValid
   const plan = useQuery({
     queryKey: [...backupCoverageKeys.all, 'plan', request],
     queryFn: () => postProtectAll({ ...request, apply: false }),
-    enabled: open && !adding && effectiveTarget !== '' && retainValid,
+    enabled: open && !adding && canPlan,
     staleTime: 0,
   })
 
@@ -250,24 +254,12 @@ export function ProtectAllDialog({
               <h3 id="protect-schedule" className="text-sm font-medium">
                 {t('protectAll.schedule')}
               </h3>
-              <div className="flex flex-wrap gap-2">
-                {SCHEDULE_CHOICES.map((c) => (
-                  <Button
-                    key={c.id}
-                    type="button"
-                    size="sm"
-                    variant={
-                      effectiveSchedule === c.cron ? 'default' : 'outline'
-                    }
-                    aria-pressed={effectiveSchedule === c.cron}
-                    onClick={() => {
-                      setSchedule(c.cron)
-                    }}
-                  >
-                    {t(`protectAll.choice.${c.id}`)}
-                  </Button>
-                ))}
-              </div>
+              <LossChoicePicker
+                value={loss}
+                onChange={(next) => {
+                  setSchedule(LOSS_CRON[next])
+                }}
+              />
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="protect-cron">{t('protectAll.cron')}</Label>
@@ -275,10 +267,23 @@ export function ProtectAllDialog({
                     id="protect-cron"
                     className="font-mono"
                     value={effectiveSchedule}
+                    aria-invalid={!cronValid}
+                    aria-describedby={
+                      cronValid ? undefined : 'protect-cron-error'
+                    }
                     onChange={(e) => {
                       setSchedule(e.target.value)
                     }}
                   />
+                  {cronValid ? null : (
+                    <p
+                      id="protect-cron-error"
+                      role="alert"
+                      className="text-xs text-destructive"
+                    >
+                      {t('protectAll.cronInvalid')}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="protect-retain">
@@ -288,7 +293,7 @@ export function ProtectAllDialog({
                     id="protect-retain"
                     type="number"
                     min={0}
-                    value={retain === '' ? String(defaults.retain) : retain}
+                    value={retain === '' ? String(defaultRetain) : retain}
                     onChange={(e) => {
                       setRetain(e.target.value)
                     }}
@@ -296,8 +301,12 @@ export function ProtectAllDialog({
                 </div>
               </div>
               {/* New schedules get no zone, which the scheduler reads as UTC. */}
-              {parseCron(effectiveSchedule) ? (
-                <CronPreview cron={effectiveSchedule} timezone="UTC" />
+              {cronValid ? (
+                <CronPreview
+                  cron={effectiveSchedule}
+                  timezone="UTC"
+                  count={3}
+                />
               ) : null}
               {scratchCount > 0 ? (
                 <div className="flex items-start gap-2">
@@ -316,49 +325,51 @@ export function ProtectAllDialog({
               ) : null}
             </section>
 
-            <section className="space-y-2" aria-labelledby="protect-plan">
-              <h3 id="protect-plan" className="text-sm font-medium">
-                {t('protectAll.plan')}
-              </h3>
-              {plan.isError ? (
-                <LoadError
-                  error={plan.error}
-                  onRetry={() => void plan.refetch()}
-                />
-              ) : plan.isPending ? (
-                <p className="text-sm text-muted-foreground">
-                  {t('protectAll.planning')}
-                </p>
-              ) : items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  {t('protectAll.nothingToDo')}
-                </p>
-              ) : (
-                <ul className="max-h-40 space-y-1 overflow-y-auto text-sm">
-                  {items.map((item) => (
-                    <li
-                      key={`${item.kind}:${itemLabel(item)}`}
-                      className="flex items-center justify-between gap-2 rounded border border-border px-2 py-1"
-                    >
-                      <TruncatedText
-                        as="span"
-                        text={itemLabel(item)}
-                        className="font-medium"
-                      />
-                      <span className="shrink-0 text-xs text-muted-foreground">
-                        {t(`protectAll.kind.${item.kind}`)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {failedSchedules}
-              {apply.isError ? (
-                <p role="alert" className="text-sm text-destructive">
-                  {apply.error.message}
-                </p>
-              ) : null}
-            </section>
+            {canPlan ? (
+              <section className="space-y-2" aria-labelledby="protect-plan">
+                <h3 id="protect-plan" className="text-sm font-medium">
+                  {t('protectAll.plan')}
+                </h3>
+                {plan.isError ? (
+                  <LoadError
+                    error={plan.error}
+                    onRetry={() => void plan.refetch()}
+                  />
+                ) : plan.isPending ? (
+                  <p className="text-sm text-muted-foreground">
+                    {t('protectAll.planning')}
+                  </p>
+                ) : items.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    {t('protectAll.nothingToDo')}
+                  </p>
+                ) : (
+                  <ul className="max-h-40 space-y-1 overflow-y-auto text-sm">
+                    {items.map((item) => (
+                      <li
+                        key={`${item.kind}:${itemLabel(item)}`}
+                        className="flex items-center justify-between gap-2 rounded border border-border px-2 py-1"
+                      >
+                        <TruncatedText
+                          as="span"
+                          text={itemLabel(item)}
+                          className="font-medium"
+                        />
+                        <span className="shrink-0 text-xs text-muted-foreground">
+                          {t(`protectAll.kind.${item.kind}`)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {failedSchedules}
+                {apply.isError ? (
+                  <p role="alert" className="text-sm text-destructive">
+                    {apply.error.message}
+                  </p>
+                ) : null}
+              </section>
+            ) : null}
           </>
         ) : null}
 
@@ -368,7 +379,13 @@ export function ProtectAllDialog({
           }}
         />
 
-        <ModalFooter>
+        <ModalFooter
+          status={
+            !isDone && !(cronValid && retainValid)
+              ? t('protectAll.fixToContinue')
+              : undefined
+          }
+        >
           {isDone ? (
             <>
               <Button
@@ -410,7 +427,7 @@ export function ProtectAllDialog({
                   apply.isPending ||
                   plan.isPending ||
                   items.length === 0 ||
-                  !retainValid
+                  !canPlan
                 }
                 onClick={run}
               >

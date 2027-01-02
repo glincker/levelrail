@@ -142,7 +142,7 @@ func registerStackTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "apply_stack",
-		Description: "Apply files to a stack. Needs confirm=true and write access; returns a summary, never secret values.",
+		Description: "Apply files to a stack. Needs confirm=true.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in applyStackInput) (*mcp.CallToolResult, stackRunOutput, error) {
 		if !in.Confirm {
 			return nil, stackRunOutput{}, errors.New("apply_stack needs confirm=true; run plan_stack first and review the changes")

@@ -42,7 +42,9 @@
   "unreadCount_other": "{{count}} não lidos",
   "empty": {
     "title": "Nada precisa de você",
-    "body": "Novos disparos e resoluções de nível aviso ou superior aparecerão aqui. Reduza a severidade mínima abaixo para ver mais."
+    "body": "Novos disparos e resoluções de nível aviso ou superior aparecerão aqui. Reduza a severidade mínima abaixo para ver mais.",
+    "unreadTitle": "Nenhum alerta não lido",
+    "unreadBody": "Os alertas lidos estão ocultos. Desative “Somente não lidos” para vê-los."
   },
   "event": {
     "fired": "disparado",
@@ -177,7 +179,9 @@
     "appFilter": "App: {{name}}",
     "clearAppFilter": "Remover o filtro de {{name}}",
     "filteredLoadMore": "Carregar mais",
-    "filteredMoreBody": "Nada deste app nos alertas carregados. Alertas mais antigos podem corresponder."
+    "filteredMoreBody": "Nada deste app nos alertas carregados. Alertas mais antigos podem corresponder.",
+    "loadFailed": "Não foi possível carregar a caixa de entrada",
+    "partlyFailed": "Algumas fontes não carregaram, podem faltar eventos"
   },
   "certCard": {
     "domain": "Domínio",

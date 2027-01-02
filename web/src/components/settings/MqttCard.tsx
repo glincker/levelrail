@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/formatDate'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
@@ -27,7 +28,7 @@ const MQTT_SETTINGS = [
 
 // Publisher of server, app, backup and UPS state for Home Assistant.
 export function MqttCard() {
-  const { t, i18n } = useTranslation('mqtt')
+  const { t } = useTranslation('mqtt')
   const status = useMqttStatus()
   const settings = useRuntimeSettings(MQTT_SETTINGS)
   const savePassword = useSetMqttPassword()
@@ -61,7 +62,7 @@ export function MqttCard() {
           {data.published_at ? (
             <span>
               {t('published', {
-                when: new Date(data.published_at).toLocaleString(i18n.language),
+                when: formatDateTime(data.published_at),
               })}
             </span>
           ) : null}

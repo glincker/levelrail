@@ -152,6 +152,10 @@ func (c *Controller) Tick(ctx context.Context) error {
 
 // Reconcile makes one decision for one app and applies it.
 func (c *Controller) Reconcile(ctx context.Context, p Policy, now time.Time) error {
+	if p.SchedulesUnreadable {
+		// Deciding without the schedules could scale below a scheduled minimum.
+		return errors.New("stored schedules are unreadable, replicas left alone")
+	}
 	current, suspended, err := c.Store.AutoscaleReplicas(ctx, p.App)
 	if errors.Is(err, ErrNotFound) {
 		return nil

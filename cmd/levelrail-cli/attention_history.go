@@ -37,14 +37,14 @@ func printAttentionHistory(out io.Writer, items []apiclient.AttentionHistoryEntr
 		return
 	}
 	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "STARTED\tCLEARED\tLASTED\tSEVERITY\tWARNING\tSILENCED BY")
+	_, _ = fmt.Fprintln(tw, "STARTED\tCLEARED\tLASTED\tSEVERITY\tWARNING\tSILENCED BY\tSEND ERROR")
 	for _, it := range items {
 		cleared := "open"
 		if it.ClearedAt != nil {
 			cleared = it.ClearedAt.Local().Format("2006-01-02 15:04")
 		}
 		lasted := (time.Duration(it.DurationSeconds) * time.Second).Round(time.Minute)
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", it.OpenedAt.Local().Format("2006-01-02 15:04"), cleared, lasted, it.Severity, it.Title, orDash(it.SilencedBy))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", it.OpenedAt.Local().Format("2006-01-02 15:04"), cleared, lasted, it.Severity, it.Title, orDash(it.SilencedBy), orDash(it.SendError))
 	}
 	_ = tw.Flush()
 }

@@ -11,6 +11,8 @@
     "description": "A review lists every user, team membership, API token and environment grant with when it was last active. Mark each row keep or revoke. Revocations apply when you complete the review and are written to the audit log.",
     "name": "Name (optional)",
     "dueDays": "Due in days",
+    "dueDaysError": "Enter a whole number of days, 1 or more.",
+    "repeatDaysError": "Enter a whole number of days, or 0 for on demand.",
     "repeatDays": "Repeat every days (0 for on demand)",
     "start": "Start review",
     "empty": "No access reviews yet. Start one to record who still needs access.",

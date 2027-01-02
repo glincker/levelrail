@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { LoadError } from './LoadError'
 
 type Size = { memory_bytes: number; nano_cpus: number; replicas: number }
@@ -27,13 +27,10 @@ export type ComposeOverride = {
 const MIB = 1024 * 1024
 const NANO = 1e9
 
-async function send<T>(url: string, init?: RequestInit) {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(res.status, await readErrorMessage(res, res.statusText))
-  }
-  return (await res.json()) as T
-}
+const send = <T,>(
+  url: string,
+  options?: { method?: string; body?: unknown; signal?: AbortSignal },
+) => apiRequest<T>(url, { ...options, fallbackMessage: 'compose sizes failed' })
 
 const field = (v: number, unit: number) => (v ? String(v / unit) : '')
 
@@ -49,8 +46,7 @@ function ServiceRow({ appId, row }: { appId: string; row: ComposeOverride }) {
         `/api/v1/apps/${encodeURIComponent(appId)}/compose/services/${encodeURIComponent(row.service)}/override`,
         {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(size),
+          body: size,
         },
       ),
     onSuccess: (res) => {

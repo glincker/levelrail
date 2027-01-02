@@ -27,12 +27,12 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (766 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (763 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
-| [AI](#ai) | 56 |
-| [Analytics](#analytics) | 16 |
+| [AI](#ai) | 55 |
+| [Analytics](#analytics) | 15 |
 | [Applications](#applications) | 59 |
 | [Automation](#automation) | 15 |
 | [Communication](#communication) | 37 |
@@ -45,7 +45,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (766 en
 | [IoT](#iot) | 5 |
 | [Media](#media) | 71 |
 | [Monitoring](#monitoring) | 58 |
-| [Productivity](#productivity) | 112 |
+| [Productivity](#productivity) | 111 |
 | [Security](#security) | 33 |
 | [Starter Kits](#starter-kits) | 7 |
 | [Storage](#storage) | 33 |
@@ -112,7 +112,6 @@ Generated from `internal/catalog.Templates` plus registry-only templates (766 en
 | [Text Embeddings Inference](https://huggingface.co/docs/text-embeddings-inference) | A lean server that turns text into embeddings with popular open models, on CPU with no extra setup. | `text-embeddings-inference` |  |  |
 | [Text Generation Inference](https://huggingface.co/docs/text-generation-inference) | Hugging Face's production inference server for transformer language models, with continuous batching and streaming. | `text-generation-inference` |  | Requires GPU |
 | [Unstructured](https://github.com/Unstructured-IO/unstructured-api) | An API that turns PDFs, Word files, and other documents into clean data for RAG pipelines. | `unstructured` |  |  |
-| [Vane](https://github.com/ItzCrazyKns/Vane#readme) | An answer engine that searches the web and replies with cited sources, with SearXNG built in. Add a model provider in the app after install. It has no login, so restrict access before exposing it. | `vane` | search, assistant |  |
 | [vLLM](https://docs.vllm.ai) | A fast, high-throughput inference server that exposes an OpenAI-compatible API for open-weight language models. | `vllm` |  | Requires GPU |
 | [Wyoming openWakeWord](https://github.com/rhasspy/wyoming-openwakeword#readme) | Local wake word detection over the Wyoming protocol for Home Assistant voice assistants, preloaded with the ok nabu model. | `wyoming-openwakeword` |  |  |
 | [Wyoming Piper](https://github.com/rhasspy/wyoming-piper#readme) | Fast local text to speech over the Wyoming protocol, used by Home Assistant voice assistants. Downloads the chosen voice on first start. | `wyoming-piper` |  |  |
@@ -123,7 +122,6 @@ Generated from `internal/catalog.Templates` plus registry-only templates (766 en
 | --- | --- | --- | --- | --- |
 | [Ackee](https://github.com/electerious/Ackee/blob/master/docs/Get%20started.md) | A self-hosted, privacy-friendly web analytics tool that tracks page views without cookies or personal data. MIT licensed. Runs with a MongoDB service. The admin password is generated for you and shown in the deployment variables. | `ackee` |  |  |
 | [Apache Superset](https://superset.apache.org/docs/intro) | A business intelligence platform for exploring data and building dashboards, with its metadata kept in SQLite. | `superset` | bi, dashboards, sql |  |
-| [Dagster](https://docs.dagster.io/) | A data orchestrator with a web interface and a scheduler daemon, with run history in Postgres. It starts with an empty project. The web page has no login, so restrict access before exposing it. | `dagster` | data, orchestration, pipelines |  |
 | [EmbyStat](https://github.com/mregni/EmbyStat) | Watch statistics and insight dashboards for your Emby or Jellyfin server. | `embystat` |  |  |
 | [GoatCounter](https://www.goatcounter.com/help) | A privacy-friendly, open-source web analytics platform that never tracks individual visitors. | `goatcounter` |  |  |
 | [Liwan](https://liwan.dev/guides/authentication/) | Lightweight privacy first web analytics with no cookies. One container with an embedded database, so there is no other service to run. | `liwan` |  |  |
@@ -751,7 +749,6 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Obsidian LiveSync (CouchDB)](https://github.com/vrtmrz/obsidian-livesync/blob/main/docs/setup_own_server.md) | A self-hosted CouchDB backend for the Obsidian LiveSync plugin, syncing your notes across devices. | `obsidian-livesync` |  |  |
 | [Ontime](https://docs.getontime.no) | A browser based scheduler for live events. Build a run of show, then share timers, cue sheets and countdown views with the crew on any screen. Keeps its project data in one volume. | `ontime` |  |  |
 | [openGym](https://github.com/DuarteSantos8/openGym/blob/main/docs/SELF_HOSTING.md) | A self-hosted gym and body weight tracker with routines, workout logging, progress charts and passkey sign-in. Runs a web service and an API that keeps its data in a named volume. Signup is open until you restrict it, and the first profile created becomes the admin. | `opengym` |  |  |
-| [OpenProject](https://www.openproject.org/docs/) | A project management tool with work packages, Gantt charts, boards, time tracking and a wiki. This is the all-in-one image, with its database inside the same container. | `openproject` | project-management, issue-tracking |  |
 | [osTicket](https://docs.osticket.com/en/latest/) | A widely used open-source support ticket system for teams handling customer requests. | `osticket` |  |  |
 | [Outline](https://docs.getoutline.com) | A fast, structured team wiki and knowledge base with real-time collaborative editing. | `outline` |  |  |
 | [PairDrop](https://github.com/schlagmichdoch/PairDrop) | An AirDrop-style app for sending files and messages between devices on the same network, from any browser. | `pairdrop` |  |  |

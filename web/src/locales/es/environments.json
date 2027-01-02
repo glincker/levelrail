@@ -30,7 +30,8 @@
     "protectedOff": "El entorno \"{{name}}\" ya no está protegido.",
     "updateFailed": "No se pudo actualizar el entorno.",
     "edit": "Editar",
-    "delete": "Eliminar"
+    "delete": "Eliminar",
+    "appsLink": "Ver las apps de {{name}} ({{count}})"
   },
   "form": {
     "createTitle": "Crear entorno",
@@ -300,7 +301,9 @@
     "update": "Actualizar horario",
     "remove": "Quitar horario",
     "empty": "Aún no hay nada que dormir.",
-    "covers": "Incluye: {{names}}"
+    "covers": "Incluye: {{names}}",
+    "removeTitle": "¿Quitar el horario de trabajo?",
+    "removeConsequence": "Las apps y bases de datos de aquí dejan de dormir y despertar según este horario."
   },
   "sharedSecrets": {
     "project": "Valores cifrados compartidos con todas las apps de este proyecto, resueltos en cada despliegue. Una vez guardado no se puede ver: solo se escribe, nunca se lee.",

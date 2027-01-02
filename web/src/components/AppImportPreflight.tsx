@@ -245,12 +245,17 @@ export function AppImportPreflight({
       ) : (
         <>
           <Mappings key={JSON.stringify(session.mappings)} session={session} />
-          <div className="flex flex-wrap items-center gap-2 text-sm">
+          <div
+            role="group"
+            aria-label={t('appImport.preflight.collision')}
+            className="flex flex-wrap items-center gap-2 text-sm"
+          >
             <span>{t('appImport.preflight.collision')}</span>
             {(['suffix', 'skip'] as const).map((c) => (
               <Button
                 key={c}
                 size="sm"
+                aria-pressed={session.collision === c}
                 variant={session.collision === c ? 'default' : 'outline'}
                 disabled={put.isPending}
                 onClick={() =>

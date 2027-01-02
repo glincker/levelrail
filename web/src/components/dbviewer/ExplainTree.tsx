@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { CodeBlock } from '@/components/ui/code-block'
 import { cn } from '@/lib/utils'
 import { parsePlan, type PlanNode } from '../../lib/sqlConsole/plan'
+import { formatCount } from '@/lib/format'
 
 // The explain route returns text, so the tree is parsed from it. If no
 // line carries a cost the raw text is shown instead.
@@ -78,7 +79,7 @@ function PlanItem({ node, root }: { node: PlanNode; root?: boolean }) {
           <span className="text-xs text-muted-foreground">
             {node.totalCost !== null
               ? t('viewer.console.explainTree.cost', {
-                  value: node.totalCost.toLocaleString(),
+                  value: formatCount(node.totalCost),
                 })
               : ''}
             {node.rows !== null

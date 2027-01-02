@@ -337,7 +337,7 @@ func TestAgentSafetySettingWrite_Auth(t *testing.T) {
 	if !agentSafetySettingWrite(http.MethodPut, runtimeSettingsPath+"linking.anything") {
 		t.Fatal("agents must not write linking settings")
 	}
-	for _, key := range []string{"backup.sftp_allow_private_networks", "backup.webdav_allow_private_networks", "git.ssh_scan_allow_internal"} {
+	for _, key := range []string{"backup.s3_allow_private_networks", "backup.sftp_allow_private_networks", "backup.webdav_allow_private_networks", "git.ssh_scan_allow_internal"} {
 		if !agentSafetySettingWrite(http.MethodPut, runtimeSettingsPath+key) || !agentSafetySettingWrite(http.MethodDelete, runtimeSettingsPath+key) {
 			t.Errorf("agents must not write %s", key)
 		}
@@ -365,6 +365,7 @@ func TestAgentSafetySettingWrite_EdgeAndNetworkKeys(t *testing.T) {
 		runtimesettings.KeyIngressBotAgents, runtimesettings.KeyFirewallSSHPorts, runtimesettings.KeyAdvisoryFeed, runtimesettings.KeyAdvisoryFeedKey,
 		runtimesettings.KeyExportAllowPrivate, runtimesettings.KeyImportAllowPrivate, runtimesettings.KeyImportAllowLoopback, runtimesettings.KeyNotifyAllowPrivate,
 		runtimesettings.KeyLANDNSAllowPrivate, runtimesettings.KeyTrackingAllowPrivate,
+		runtimesettings.KeyProxyCheckImageNginx, runtimesettings.KeyProxyCheckImageHAProxy,
 	} {
 		for _, m := range []string{http.MethodPut, http.MethodDelete} {
 			if !agentSafetySettingWrite(m, runtimeSettingsPath+key) {

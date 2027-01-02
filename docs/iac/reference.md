@@ -229,6 +229,7 @@ No fields.
 | `spec.service.jobs` | list of object | no | Cron-scheduled commands for this service. |
 | `spec.service.labels` | object | no | Extra Docker labels applied to the container. |
 | `spec.service.loadbalancer` | object | no | Load balancing, health and timeout settings across replicas. |
+| `spec.service.maxInFlight` | integer | no | Requests in flight allowed per replica; past it the ingress answers 503. |
 | `spec.service.next` | object | no | Next.js options. |
 | `spec.service.ordered` | object | no | Reserved, not yet scheduled. Settings for workload: ordered. |
 | `spec.service.perNode` | object | no | Settings for workload: per-node. |
@@ -247,6 +248,7 @@ No fields.
 | `spec.service.static` | object | no | Serving options for a static site. |
 | `spec.service.strategy` | `rolling`, `recreate`, `blue-green`, `canary` | no | Deploy strategy. Canary promotes through blue-green once the canary passes. |
 | `spec.service.tolerations` | list of object | no | Node taints this service may be placed despite. |
+| `spec.service.upstreamProtocol` | `http`, `h2c` | no | How the ingress reaches this service: http, or h2c for gRPC without TLS. |
 | `spec.service.user` | string | no | Container user as a name or uid, optionally :group or :gid. |
 | `spec.service.volumes` | list of object | no | Named volumes or host bind mounts to mount into the container. |
 | `spec.service.working_dir` | string | no | Absolute working directory that overrides the image's WORKDIR. |

@@ -617,5 +617,11 @@
     "save": "Save template",
     "needValue_one": "{{count}} env var will need a value",
     "needValue_other": "{{count}} env vars will need a value"
+  },
+  "firstAnswer": {
+    "waiting": "Waiting for the first answer",
+    "answered": "Answering at {{path}} after {{seconds}}s",
+    "gaveUp": "No answer yet: {{reason}}",
+    "noReason": "the app did not answer in time"
   }
 }

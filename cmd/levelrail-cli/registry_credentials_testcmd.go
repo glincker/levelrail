@@ -29,13 +29,9 @@ func runRegistryCredentialsTest(prog string, args []string, stdout, stderr io.Wr
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("test registry credential %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"ok": true}, func() {
+	return renderOrFail(stdout, stderr, of, map[string]bool{"ok": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "registry credential %q authenticated successfully\n", id)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func registryCredentialsTestUsage(prog string) string {

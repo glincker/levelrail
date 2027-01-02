@@ -81,3 +81,33 @@ func TestParkedDomain_StaticSites(t *testing.T) {
 		t.Fatalf("failed move was not rolled back: %v", svc.Domains)
 	}
 }
+
+func TestParkedDomain_ChangedOriginRefusesAttachAndDelete(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "img:v1", Port: 80, Domains: []string{"a.example.com"}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.ParkServiceDomain(ctx, "web", "a.example.com", "admin", ""); err != nil {
+		t.Fatal(err)
+	}
+	web := DomainTarget{Kind: DomainKindApp, Name: "web"}
+	for _, stale := range []ParkedOrigin{{From: "other", Kind: DomainKindApp}, {From: "web", Kind: DomainKindStaticSite}, {}} {
+		if _, err := db.AttachParkedDomainFrom(ctx, "a.example.com", stale, web, true); !errors.Is(err, ErrParkedDomainChanged) {
+			t.Fatalf("attach with %+v = %v, want ErrParkedDomainChanged", stale, err)
+		}
+		if err := db.DeleteParkedDomainFrom(ctx, "a.example.com", stale); !errors.Is(err, ErrParkedDomainChanged) {
+			t.Fatalf("delete with %+v = %v, want ErrParkedDomainChanged", stale, err)
+		}
+	}
+	p, err := db.GetParkedDomain(ctx, "a.example.com")
+	if err != nil {
+		t.Fatalf("park lost: %v", err)
+	}
+	if err := db.DeleteParkedDomainFrom(ctx, "a.example.com", p.Origin()); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.DeleteParkedDomainFrom(ctx, "a.example.com", p.Origin()); !errors.Is(err, ErrParkedDomainNotFound) {
+		t.Fatalf("second delete = %v, want ErrParkedDomainNotFound", err)
+	}
+}

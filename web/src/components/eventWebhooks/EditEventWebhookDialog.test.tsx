@@ -3,6 +3,20 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderWithQueryI18n } from '@/test/renderWithQuery'
 import { EditEventWebhookDialog } from './EditEventWebhookDialog'
 
+const saved = {
+  id: 'w',
+  name: 'siem',
+  url: 'https://example.test/old',
+  enabled: true,
+  events: ['apps.*'],
+  created_at: '2026-01-01T00:00:00Z',
+  updated_at: '2026-01-01T00:00:00Z',
+  pending: 0,
+  delivered: 0,
+  dead: 0,
+  last_status: 0,
+}
+
 describe('EditEventWebhookDialog', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -15,22 +29,7 @@ describe('EditEventWebhookDialog', () => {
     vi.stubGlobal('fetch', fetchMock)
     const onClose = vi.fn()
     renderWithQueryI18n(
-      <EditEventWebhookDialog
-        onClose={onClose}
-        webhook={{
-          id: 'w',
-          name: 'siem',
-          url: 'https://example.test/old',
-          enabled: true,
-          events: ['apps.*'],
-          created_at: '2026-01-01T00:00:00Z',
-          updated_at: '2026-01-01T00:00:00Z',
-          pending: 0,
-          delivered: 0,
-          dead: 0,
-          last_status: 0,
-        }}
-      />,
+      <EditEventWebhookDialog onClose={onClose} webhook={saved} />,
     )
     fireEvent.change(screen.getByLabelText('Endpoint URL'), {
       target: { value: 'https://example.test/new' },
@@ -48,5 +47,24 @@ describe('EditEventWebhookDialog', () => {
       url: 'https://example.test/new',
       events: [],
     })
+  })
+
+  it('asks before discarding an edit', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(Response.json({}))),
+    )
+    const onClose = vi.fn()
+    renderWithQueryI18n(
+      <EditEventWebhookDialog onClose={onClose} webhook={saved} />,
+    )
+    fireEvent.change(screen.getByLabelText('Endpoint URL'), {
+      target: { value: 'https://example.test/new' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(
+      await screen.findByRole('button', { name: 'Keep editing' }),
+    ).toBeVisible()
+    expect(onClose).not.toHaveBeenCalled()
   })
 })

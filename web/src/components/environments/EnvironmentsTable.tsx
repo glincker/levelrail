@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { PencilGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import {
@@ -89,7 +90,22 @@ export function EnvironmentsTable({
         header: t('settings.columns.apps'),
         priority: 2,
         align: 'end',
-        cell: (env) => <span className="tabular-nums">{env.app_count}</span>,
+        cell: (env) =>
+          env.app_count > 0 ? (
+            <Link
+              to="/apps"
+              search={{ env: env.name }}
+              className="tabular-nums underline underline-offset-4 hover:text-foreground"
+              aria-label={t('settings.appsLink', {
+                count: env.app_count,
+                name: env.name,
+              })}
+            >
+              {env.app_count}
+            </Link>
+          ) : (
+            <span className="tabular-nums">{env.app_count}</span>
+          ),
       },
       {
         id: 'databases',

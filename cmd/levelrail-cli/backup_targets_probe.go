@@ -41,6 +41,9 @@ func runBackupTargetsProbe(prog string, args []string, stdout, stderr io.Writer,
 			free = humanBytes(*res.FreeBytes)
 		}
 		_, _ = fmt.Fprintf(stdout, "ok: %t\nlatency: %d ms\nfree: %s\n", res.OK, res.LatencyMs, free)
+		if !res.OK {
+			_, _ = fmt.Fprintf(stdout, "see which step fails: %s backup-targets drill %s\n", prog, id)
+		}
 	})
 	if code == exitOK && !res.OK {
 		return exitCheckFailed

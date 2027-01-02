@@ -34,7 +34,6 @@
     "emptyAction": "Ouvrir les paramètres du flux",
     "noTrust": "Ce build ne contient aucune clé de signature d'annonces, aucun avis ne peut donc être affiché.",
     "stale": "Le dernier flux vérifié a expiré. Rien de plus récent n'est affiché.",
-    "lastError": "Problème lors de la dernière récupération : {{message}}",
     "notices": "Avis",
     "newsletter": "Newsletter",
     "newsletterHint": "Une liste discrète, jamais affichée dans la bannière ni dans la liste d'attention.",
@@ -52,7 +51,20 @@
     "snoozed": "Reporté jusqu'au {{date}}",
     "locked": "Reste jusqu'à l'installation de la mise à jour",
     "upgrade": "Ouvrir Mises à jour",
-    "actionFailed": "Cela n'a pas fonctionné. Réessayez."
+    "actionFailed": "Cela n'a pas fonctionné. Réessayez.",
+    "fetchError": {
+      "fetch_failed": "Impossible de joindre le flux d'annonces. Une nouvelle tentative aura lieu plus tard.",
+      "fetch_status": "Le serveur du flux d'annonces ne fournit pas le flux pour le moment. Une nouvelle tentative aura lieu plus tard.",
+      "bad_signature": "Le flux d'annonces n'a pas pu être vérifié, rien n'en est affiché.",
+      "no_trusted_signature": "Le flux d'annonces n'a pas pu être vérifié, rien n'en est affiché.",
+      "replay": "Le flux d'annonces n'a pas pu être vérifié, rien n'en est affiché.",
+      "sequence_jump": "Le flux d'annonces n'a pas pu être vérifié, rien n'en est affiché.",
+      "feed_expired": "Le flux d'annonces n'a pas pu être vérifié, rien n'en est affiché.",
+      "too_large": "Le flux d'annonces n'a pas pu être lu, rien n'en est affiché.",
+      "bad_schema": "Le flux d'annonces n'a pas pu être lu, rien n'en est affiché.",
+      "bad_json": "Le flux d'annonces n'a pas pu être lu, rien n'en est affiché.",
+      "not_https": "L'adresse du flux d'annonces doit commencer par https."
+    }
   },
   "card": {
     "title": "Annonces",

@@ -183,11 +183,18 @@ function CompleteForm({
   const [cert, setCert] = useState('')
   const [chain, setChain] = useState('')
   const [fileNames, setFileNames] = useState<CertValues>({})
+  const [fileError, setFileError] = useState('')
+  const { t: tCommon } = useTranslation('common')
 
   const takeFiles = async (files: File[]) => {
-    const { values, names } = await sortCertFiles(files, {
+    const { values, names, failed } = await sortCertFiles(files, {
       cert: complete.error ? undefined : cert,
     })
+    setFileError(
+      failed
+        .map((f) => tCommon(`fileRead.${f.reason}`, { name: f.name }))
+        .join(' '),
+    )
     if (values.cert !== undefined) setCert(values.cert)
     if (values.chain !== undefined) setChain(values.chain)
     setFileNames((prev) => ({ ...prev, ...names }))
@@ -221,6 +228,11 @@ function CompleteForm({
           void takeFiles(files)
         }}
       />
+      {fileError ? (
+        <p role="alert" className="text-sm text-tone-danger">
+          {fileError}
+        </p>
+      ) : null}
       <ul className="grid items-start gap-2 sm:grid-cols-2">
         <FileTile
           icon={CertificateGlassIcon}

@@ -147,7 +147,7 @@ levelrail-cli import apps --session SESSION_ID --rollback
 <span id="choose-to-stay-if" /><span id="common-problems-and-fixes" /><span id="what-if-something-goes-wrong-common-problems-and-fixes" /><span id="when-should-i-stay-where-i-am-choose-to-stay-if" />
 
 ## FAQ
-**Can I keep the stack as one unit?** Yes: `levelrail-cli apps deploy-compose NAME --file docker-compose.yml`, see [compose apps](/compose-apps).
+**Can I keep the stack as one unit?** Yes: `levelrail-cli compose deploy NAME -f docker-compose.yml`, see [compose apps](/compose-apps). Run `levelrail-cli compose preview -f docker-compose.yml` first, and [choose what happens to each port](/compose-apps#choose-what-happens-to-each-port) so a database is not opened by accident. Named volumes start empty.
 
 **The file is out of date** Snapshot the running containers, see [Docker snapshot](/migration-reference#no-api-token-claim-containers-from-a-docker-snapshot).
 

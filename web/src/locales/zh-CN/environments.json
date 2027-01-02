@@ -30,7 +30,8 @@
     "protectedOff": "环境“{{name}}”不再受保护。",
     "updateFailed": "无法更新环境。",
     "edit": "编辑",
-    "delete": "删除"
+    "delete": "删除",
+    "appsLink": "查看 {{name}} 中的应用 ({{count}})"
   },
   "form": {
     "createTitle": "创建环境",
@@ -292,7 +293,9 @@
     "update": "更新计划",
     "remove": "删除计划",
     "empty": "还没有可休眠的内容。",
-    "covers": "包含：{{names}}"
+    "covers": "包含：{{names}}",
+    "removeTitle": "移除工作时间？",
+    "removeConsequence": "此处的应用和数据库将不再按此计划休眠和唤醒。"
   },
   "sharedSecrets": {
     "project": "与该项目下所有应用共享的加密值，每次部署时重新解析。保存后无法查看：只写入，从不读回。",

@@ -41,7 +41,7 @@ export function LogDrainDeliveryStatus({
         ) : null}
       </div>
       {delivery.state === 'failing' ? (
-        <div className="space-y-2 rounded-md border border-tone-danger-border bg-tone-danger-soft p-3">
+        <div className="space-y-2 rounded-xl border border-tone-danger-border bg-tone-danger-soft p-3">
           {delivery.last_error ? (
             <p className="break-words text-tone-danger">
               {redactSecrets(delivery.last_error)}

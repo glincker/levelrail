@@ -4,7 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
-import { ApiError, readErrorMessage } from '@/lib/apiError'
+import { ApiError } from '@/lib/apiError'
+import { apiRequest } from '@/lib/apiRequest'
 
 interface Config {
   kind: 'url' | 'release'
@@ -30,20 +31,12 @@ const EMPTY: Config = {
   build_type: 'dockerfile',
 }
 
-async function request(path: string, method = 'GET', body?: unknown) {
-  const res = await fetch(path, {
+const request = (path: string, method?: string, body?: unknown) =>
+  apiRequest<unknown>(path, {
     method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
+    body,
+    fallbackMessage: 'archive source failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `archive source failed: ${res.status}`),
-    )
-  }
-  return res.status === 204 ? null : ((await res.json()) as unknown)
-}
 
 export function ArchiveSource({ appName }: { appName: string }) {
   const t = useUntypedNamespaceT('archiveSource')

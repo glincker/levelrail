@@ -27,6 +27,8 @@ The readiness list checks WireGuard support (kernel module, or wireguard-go with
 
 Enabling brings up the control plane's own WireGuard device, interface and mesh address, its own DNS server, and a self-peer entry for the local node.
 
+The WireGuard device and interface are created when the first other node joins, so a single server does not pay for them. If the mesh DNS server listens on port 53, they are created at startup.
+
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `APP_MESH_ENABLED` | off | Set to `1` to enable the mesh. |

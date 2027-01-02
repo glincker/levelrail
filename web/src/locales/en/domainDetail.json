@@ -179,5 +179,39 @@
     "failed": "Could not check DNS: {{message}}",
     "noRisks": "This check found no failover risks. It does not prove failover works.",
     "ttlUnknown": "The record TTL is not known."
+  },
+  "issue": {
+    "dns_not_resolving": {
+      "title": "{{host}} does not resolve yet",
+      "hint": "Visitors cannot reach it until a DNS record points to this server."
+    },
+    "unreachable": {
+      "title": "{{host}} is not answering",
+      "hint": "The name resolves, but nothing answered over HTTPS."
+    },
+    "dns_drift": {
+      "title": "DNS records have changed",
+      "hint": "What is published differs from what Levelrail expects."
+    },
+    "dns_not_proxied": {
+      "title": "Traffic is not proxied",
+      "hint": "Requests reach your server directly."
+    },
+    "tunnel_unhealthy": {
+      "title": "The tunnel is unhealthy",
+      "hint": "Traffic through the tunnel may fail."
+    },
+    "no_always_https": {
+      "title": "HTTP is not redirected to HTTPS",
+      "hint": "Visitors can still load the site without encryption."
+    },
+    "cert_expired": {
+      "title": "The certificate has expired",
+      "hint": "Browsers will warn visitors until it is renewed."
+    },
+    "cert_expiring": {
+      "title": "The certificate expires soon",
+      "hint": "Renew it before browsers start warning visitors."
+    }
   }
 }

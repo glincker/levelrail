@@ -117,7 +117,7 @@ func runDomainsAPIKeys(prog string, args []string, stdout, stderr io.Writer, loo
 			_, _ = fmt.Fprintln(tw, "ID\tNAME\tPREFIX\tSTATUS\tRPM\tDAILY\tEXPIRES\tLAST USED\tCREATED BY")
 			for _, k := range keys {
 				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", k.ID, k.Name, k.KeyPrefix, k.Status,
-					fmtLimit(k.RPM), fmtLimit(k.DailyQuota), fmtKeyTime(k.ExpiresAt), fmtKeyTime(k.LastUsedAt), dash(k.CreatedBy))
+					fmtLimit(k.RPM), fmtLimit(k.DailyQuota), fmtKeyTime(k.ExpiresAt), fmtKeyTime(k.LastUsedAt), orDash(k.CreatedBy))
 			}
 			_ = tw.Flush()
 		})

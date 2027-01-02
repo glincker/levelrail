@@ -1,6 +1,8 @@
 import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isHiddenError } from '@/lib/attentionIncomplete'
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -58,11 +60,20 @@ export function DatabasePoolerCard({
   database: DatabaseResource
 }) {
   const { t } = useTranslation('databases')
-  const { data } = useQuery(databasePoolerQuery(database.name))
+  const { data, error, refetch } = useQuery(databasePoolerQuery(database.name))
   const setPooler = useSetDatabasePooler(database.name)
   const [poolSize, setPoolSize] = useState<string | null>(null)
   const [maxConn, setMaxConn] = useState<string | null>(null)
 
+  if (!data && error && !isHiddenError(error)) {
+    return (
+      <LoadError
+        title={t('pooler.title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   if (!data?.supported) return null
 
   const blocked = !data.enabled && !data.image_configured

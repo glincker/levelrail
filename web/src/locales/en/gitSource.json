@@ -1,5 +1,6 @@
 {
   "connect": {
+    "planFailed": "Could not check what changes",
     "title": "Connect Git source",
     "intro": "Attach a repository to this app without recreating it. Pick a provider repo or paste a public URL, check the build, then link it or deploy right away.",
     "planTitle": "What changes",
@@ -62,7 +63,8 @@
     "rowsMissingName_other": "Rows {{rows}} are missing a service name.",
     "disconnectTitle": "Disconnect the git source?",
     "disconnectBody": "The stored token, webhook secret and source settings of {{app}} are removed, and pushes stop deploying.",
-    "disconnectConfirm": "Disconnect source"
+    "disconnectConfirm": "Disconnect source",
+    "disconnectRemoveWebhook": "Also remove the webhook at the Git provider"
   },
   "triggers": {
     "push": {
@@ -385,7 +387,6 @@
     "payloadEmpty": "(empty)",
     "rejectedHint": "The signature did not match, so nothing ran. Rotate the webhook secret above and paste the new one at your Git host.",
     "fixAtProvider": "Open it there",
-    "showMore": "Show older",
     "testHint": "To test or resend, open the provider's webhook settings. A GitHub App connection lists deliveries in the GitHub App's Advanced settings on GitHub instead.",
     "outcome": {
       "started": "Deploy started",
@@ -410,7 +411,8 @@
     "stripLabel": "Recent results, oldest to newest",
     "stripSummary": "Failed: {{failed}} of {{total}}, oldest to newest",
     "stripOk": "Succeeded, {{time}}",
-    "stripFailed": "Failed, {{time}}"
+    "stripFailed": "Failed, {{time}}",
+    "loadOlder": "Load older"
   },
   "testGate": {
     "action": "Run tests before deploys",

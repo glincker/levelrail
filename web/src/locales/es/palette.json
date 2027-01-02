@@ -250,6 +250,7 @@
       "nav-hubs-hetzner": "Servidores cloud, firewalls, volúmenes e IPs del proyecto Hetzner conectado.",
       "nav-hubs-aws": "Instancias EC2, grupos de seguridad, VPC y zonas de Route 53 de la cuenta de AWS conectada, solo lectura.",
       "nav-hubs-digitalocean": "Droplets, dominios, volúmenes, firewalls y más de la cuenta DigitalOcean conectada.",
+      "nav-hubs-instabox": "Máquinas temporales de InstaBox: ejecutar comandos y abrir puertos (beta).",
       "nav-hubs-cloudflare": "Mira qué funciones de Cloudflare permite el token conectado.",
       "nav-hubs-cloudflare-overview": "Abre esta pestaña del hub de Cloudflare.",
       "nav-hubs-cloudflare-token": "Abre esta pestaña del hub de Cloudflare.",

@@ -9,7 +9,16 @@ const KeyDBParamsMaxConnections = "databases.params_max_connections"
 // KeyDBParamsMaxMemoryMB caps memory parameters of a database that has no memory limit.
 const KeyDBParamsMaxMemoryMB = "databases.params_max_memory_mb"
 
+// KeyDBParamsStagedWarnDays is how old a staged change gets before it is listed under needs attention.
+const KeyDBParamsStagedWarnDays = "databases.params_staged_warn_days"
+
 func init() {
+	Register(Definition{
+		Key: KeyDBParamsStagedWarnDays, Category: CategoryDeploys, Kind: KindInt, Default: "7", Env: "APP_DB_PARAMS_STAGED_WARN_DAYS", Apply: ApplyLive,
+		CheckValue:  intRangeCheck(0, 365),
+		Title:       "Database parameters: unapplied warning",
+		Description: "A staged parameter change not applied after this many days is listed under needs attention, from 0 to 365. 0 turns it off.",
+	})
 	Register(Definition{
 		Key: KeyDBParamsMaxConnections, Category: CategoryDeploys, Kind: KindInt, Default: "5000", Env: "APP_DB_PARAMS_MAX_CONNECTIONS", Apply: ApplyLive,
 		CheckValue: intRangeCheck(10, 1_000_000),

@@ -4,6 +4,7 @@ import { SearchGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
+import { LoadError } from '@/components/LoadError'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import {
@@ -79,6 +80,8 @@ export function ConsoleSidebar({
         <h2 className="text-sm font-medium">{t('viewer.console.tabSaved')}</h2>
         {saved.isLoading ? (
           <Skeleton className="h-16 w-full" />
+        ) : saved.isError && !saved.data ? (
+          <LoadError error={saved.error} onRetry={() => void saved.refetch()} />
         ) : savedRows.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             {needle === ''
@@ -151,6 +154,11 @@ export function ConsoleSidebar({
         </div>
         {history.isLoading ? (
           <Skeleton className="h-16 w-full" />
+        ) : history.isError && !history.data ? (
+          <LoadError
+            error={history.error}
+            onRetry={() => void history.refetch()}
+          />
         ) : historyRows.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             {needle === ''

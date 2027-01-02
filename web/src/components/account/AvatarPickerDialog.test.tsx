@@ -77,6 +77,17 @@ describe('AvatarPickerDialog', () => {
     expect(screen.getByRole('tab', { name: 'From URL' })).toBeTruthy()
   })
 
+  it('says Gravatar needs HTTPS on a plain HTTP address', () => {
+    vi.stubGlobal('isSecureContext', false)
+    setup()
+    fireEvent.click(screen.getByRole('tab', { name: 'Gravatar' }))
+    expect(screen.getByText(/Gravatar needs HTTPS/)).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: settingsEn.avatarPicker.useGravatar }),
+    ).toHaveProperty('disabled', true)
+    vi.unstubAllGlobals()
+  })
+
   it('rejects a file type the browser cannot crop', async () => {
     setup()
     fireEvent.change(screen.getByTestId('avatar-picker-input'), {

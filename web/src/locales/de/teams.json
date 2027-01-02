@@ -101,7 +101,15 @@
   },
   "events": {
     "title": "Audit-Trail des Teams",
-    "empty": "Noch keine Änderungen an Mitgliedschaften aufgezeichnet."
+    "empty": "Noch keine Änderungen an Mitgliedschaften aufgezeichnet.",
+    "loadMore": "Mehr laden",
+    "csv": {
+      "time": "Zeit",
+      "actor": "Akteur",
+      "action": "Aktion",
+      "subject": "Betreff",
+      "detail": "Details"
+    }
   },
   "switcher": {
     "allTeams": "Alle Teams",
@@ -220,7 +228,9 @@
     "save": "Standardwerte speichern",
     "clear": "Standardwerte löschen",
     "saved": "Standardwerte der Umgebung gespeichert",
-    "cleared": "Standardwerte der Umgebung gelöscht"
+    "cleared": "Standardwerte der Umgebung gelöscht",
+    "clearTitle": "Standardwerte zurücksetzen?",
+    "clearConsequence": "Neue Apps in dieser Umgebung übernehmen diese Limits und Anforderungen nicht mehr."
   },
   "editAbilities": {
     "saved": "Berechtigungen von {{email}} aktualisiert.",

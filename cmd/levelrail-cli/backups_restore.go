@@ -154,6 +154,17 @@ func runBackupsRestore(prog string, args []string, stdout, stderr io.Writer, loo
 		if err := renderResult(stdout, of.Format, of.Query, final, func() {
 			_, _ = fmt.Fprintf(stdout, "restore %q of database %q from backup %q: %s\n", final.ID, name, backupID, waitedStatus(final.Status, code))
 			printWaitError(stdout, final.Error)
+			retry := fmt.Sprintf("%s backups restore %s --backup %s", prog, name, backupID)
+			for _, d := range databases {
+				retry += " --database " + quoteArgv([]string{d})
+			}
+			if safety {
+				retry += " --safety-backup"
+			}
+			if pauseApps {
+				retry += " --pause-apps"
+			}
+			printWaitNext(stdout, code, waitNext{history: fmt.Sprintf("%s backups restores %s", prog, name), retry: retry})
 		}); err != nil {
 			_, _ = fmt.Fprintln(stderr, err)
 			return exitCodeForError(err)

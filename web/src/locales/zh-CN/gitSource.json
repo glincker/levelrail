@@ -1,5 +1,6 @@
 {
   "connect": {
+    "planFailed": "无法检查会发生哪些变化",
     "title": "连接 Git 来源",
     "intro": "无需重新创建应用，即可为其关联仓库。选择提供商的仓库或粘贴公开 URL，检查构建，然后关联它或立即部署。",
     "planTitle": "将发生的更改",
@@ -57,7 +58,8 @@
     "rowsMissingName_other": "第 {{rows}} 行缺少服务名称。",
     "disconnectTitle": "断开 Git 源？",
     "disconnectBody": "{{app}} 已保存的令牌、Webhook 密钥和源设置将被删除，推送不再触发部署。",
-    "disconnectConfirm": "断开源"
+    "disconnectConfirm": "断开源",
+    "disconnectRemoveWebhook": "同时删除 Git 提供商处的 webhook"
   },
   "triggers": {
     "push": {
@@ -380,7 +382,6 @@
     "payloadEmpty": "（空）",
     "rejectedHint": "签名不匹配，因此未执行任何操作。请在上方轮换 Webhook 密钥，并将新密钥填到 Git 托管平台。",
     "fixAtProvider": "前往设置",
-    "showMore": "显示更早记录",
     "testHint": "如需测试或重新发送，请打开代码托管方的 Webhook 设置。使用 GitHub App 连接时，投递记录在 GitHub 上该 GitHub App 设置的 Advanced 页面。",
     "outcome": {
       "started": "已开始部署",
@@ -405,7 +406,8 @@
     "stripLabel": "最近结果（从旧到新）",
     "stripSummary": "失败：{{total}} 次中 {{failed}} 次（从旧到新）",
     "stripOk": "成功，{{time}}",
-    "stripFailed": "失败，{{time}}"
+    "stripFailed": "失败，{{time}}",
+    "loadOlder": "加载更早记录"
   },
   "testGate": {
     "action": "部署前运行测试",

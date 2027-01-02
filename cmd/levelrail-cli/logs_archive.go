@@ -17,6 +17,7 @@ func logsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s logs <app> [flags]                     an app's recent logs, the same as "apps logs <app>"
   %[1]s logs follow <app>... | --project NAME | --tag TAG   stream several apps live as one output
+  %[1]s logs volume [--q T] [--level L] [--app A]... [--since 1h]   matching lines per time bucket and level
   %[1]s logs usage                             stored log volume per app, noisiest first, with budget and forecast
   %[1]s logs archive set --target ID [--app NAME] [--interval 1h] [--retention-days N] [--disable]
   %[1]s logs archive status                    show every archive policy and its last run
@@ -75,6 +76,8 @@ func runLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAPICmd(prog, logsSearchCommand(), rest, stdout, stderr, lookupEnv)
 	case "find":
 		return runAPICmd(prog, logsFindCommand(), rest, stdout, stderr, lookupEnv)
+	case "volume":
+		return runAPICmd(prog, logsVolumeCommand(), rest, stdout, stderr, lookupEnv)
 	case "patterns":
 		return runLogsPatterns(prog, args[1:], stdout, stderr, lookupEnv)
 	case "failure":

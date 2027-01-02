@@ -143,7 +143,9 @@
   "forwarders": {
     "title": "Pfadweiterleitungen",
     "help": "Die erste passende Regel gewinnt. Anfragen, auf die keine Regel passt, gehen an {{app}}.",
+    "helpDirect": "Die erste passende Regel gewinnt. Anfragen, auf die keine Regel passt, gehen an das Ziel der Route.",
     "empty": "Keine Weiterleitungen. Jede Anfrage geht an die App dieser Domain.",
+    "emptyDirect": "Keine Pfadregeln. Jede Anfrage geht an das Ziel der Route.",
     "ruleLabel": "Weiterleitung {{n}}",
     "matchKind": "Übereinstimmung",
     "prefix": "Pfadpräfix",
@@ -171,6 +173,11 @@
     "timeout": "Zeitlimit (s)",
     "stripPrefix": "Das passende Präfix entfernen",
     "websocket": "WebSocket-Upgrades durchreichen",
+    "test": "Ziel testen",
+    "testing": "Test läuft…",
+    "shadowed": "Diese Regel wird nie ausgeführt: Weiterleitung {{n}} übernimmt alle Anfragen, auf die sie passt.",
+    "shadowedSame": "Diese Regel wird nie ausgeführt: Sie passt auf dieselben Anfragen wie Weiterleitung {{n}}. Entferne eine der beiden.",
+    "moveAbove": "Über Weiterleitung {{n}} verschieben",
     "add": "Weiterleitung hinzufügen",
     "headers": {
       "name": "Header",

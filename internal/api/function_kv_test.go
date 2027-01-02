@@ -155,3 +155,24 @@ func TestFunctionKVTokenWritersTakeTheAppLock(t *testing.T) {
 		})
 	}
 }
+
+func TestFunctionKVRefusesBadTTL(t *testing.T) {
+	rt, db, _ := newSafetyRouter(t, stubResolver{digest: newDigest})
+	tok := kvTestFunction(t, db, "fn-a")
+	call := func(method, query string) int {
+		return kvCall(rt, rt.handleFunctionKVEntry, method, "/api/v1/function-kv/entry?key=k"+query, tok, "v").Code
+	}
+	for _, q := range []string{"&ttl=abc", "&ttl=1h", "&ttl=-5", "&ttl=", "&ttl=0&ttl=abc", "&ttl=%zz"} {
+		if code := call(http.MethodPut, q); code != http.StatusBadRequest {
+			t.Errorf("put %q = %d, want 400", q, code)
+		}
+		if code := call(http.MethodGet, ""); code != http.StatusNotFound {
+			t.Errorf("put %q stored the key: get = %d", q, code)
+		}
+	}
+	for _, q := range []string{"", "&ttl=0", "&ttl=60"} {
+		if code := call(http.MethodPut, q); code != http.StatusNoContent {
+			t.Errorf("put %q = %d, want 204", q, code)
+		}
+	}
+}

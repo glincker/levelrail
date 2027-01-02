@@ -22,7 +22,7 @@ func registerConditionalPromoteTools(server *mcp.Server, client *apiclient.Clien
 	// ref: ca88059fc12a
 	addTool(server, &mcp.Tool{
 		Name:        "schedule_promote_if_healthy",
-		Description: "Promote an app at a later time, canceled and reported if it turns unhealthy or is redeployed first.",
+		Description: "Promote an app later; canceled if it turns unhealthy or is redeployed first.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in conditionalPromoteInput) (*mcp.CallToolResult, apiclient.DeployTriggerResult, error) {
 		res, err := client.SchedulePromotionIfHealthy(ctx, in.Name, apiclient.ConditionalPromoteRequest{
 			To: in.To, Target: in.Target, RunAt: in.RunAt, HealthyMinutes: in.HealthyMinutes, Confirm: in.Confirm,

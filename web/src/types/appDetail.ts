@@ -39,8 +39,10 @@ export interface ServiceProbe {
   follow_redirects?: boolean
   expected_status?: string
   exec?: string[]
-  // Healthy when a TCP connection to the service port opens.
+  // Healthy when a TCP connection to the probed port opens.
   tcp?: boolean
+  // Container port HTTP and TCP probes use; unset means the app port.
+  port?: number
   interval?: number
   timeout?: number
   failures?: number
@@ -95,6 +97,9 @@ export interface LogDrain {
 export interface LogDrainInput extends LogDrain {
   header_value?: string
   token?: string
+  // Refuse the write when the stored drain is no longer the one shown.
+  expected_type?: string
+  expected_target?: string
 }
 
 // Matches internal/api/apps.go's appResource exactly. `domains` and
@@ -141,6 +146,13 @@ export interface AppDetail {
   }
   /** When the held previous release is removed; absent when none is held. */
   previous_release_held_until?: string
+  /** Whether a rollback only has to start the parked release; single-app read only. */
+  instant_undo?: {
+    ready: boolean
+    code?: string
+    reason?: string
+    held_until?: string
+  }
   // Name of the stack managing this app, absent when none or iac is off.
   managed_by_stack?: string
   /** "per-node" runs one replica on every node. */
@@ -173,6 +185,13 @@ export interface AppDetail {
   secrets_write_only?: boolean
   // Start command override, empty or omitted runs the image's own.
   command?: string[]
+  // Entrypoint override, empty or omitted runs the image's own.
+  entrypoint?: string[]
+  // Extra internal DNS names under the mesh zone; [] clears them.
+  dns_names?: string[]
+  // Run-as user and working directory; empty follows the image.
+  user?: string
+  working_dir?: string
   /** Names of env vars backed by encrypted secret storage (values never returned). */
   secret_env?: string[]
   resources?: ServiceResources | null

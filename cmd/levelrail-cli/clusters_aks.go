@@ -54,11 +54,7 @@ func runClustersConnectAKS(prog, name string, f aksFlags, a apiFlagVals, stdout,
 	if err != nil {
 		return reportError(stdout, stderr, a.jsonOut, fmt.Errorf("connect cluster %q: %w", name, err))
 	}
-	if err := renderResult(stdout, a.of.Format, a.of.Query, res, func() {
+	return renderOrFail(stdout, stderr, a.of, res, func() {
 		printClustersTable(stdout, []apiclient.K8sClusterResource{res})
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

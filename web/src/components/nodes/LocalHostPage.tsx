@@ -10,6 +10,8 @@ import { formatBytes } from '../../lib/format'
 import type { NodeResourceUsage } from '../../types/fleetResourceUsage'
 import { PageBanner } from '../PageBanner'
 import { HostCPULine } from '../NodeUtilizationCells'
+import { AppUsageCard } from '../serverUsage/AppUsageCard'
+import { DiskMap } from '../serverUsage/DiskMap'
 import { NodeUsageGauges } from './NodeUsageGauges'
 import { LOCAL_NODE_ID } from './localNodeRow'
 
@@ -64,6 +66,9 @@ export function LocalHostPage({ usage }: { usage: NodeResourceUsage }) {
           </>
         }
       />
+
+      <AppUsageCard nodeId={LOCAL_NODE_ID} />
+      <DiskMap />
 
       <Card>
         <CardHeader>

@@ -148,7 +148,7 @@ func runModelsEndpointTest(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("test endpoint: %w", err))
 	}
-	return writeResult(stdout, stderr, of, res, func() {
+	code := writeResult(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "state:   %s (%d ms)\n", res.State, res.LatencyMS)
 		if d := res.Diagnosis; d != nil {
 			_, _ = fmt.Fprintf(stdout, "problem: %s (%s)\n", d.Message, d.Code)
@@ -157,6 +157,13 @@ func runModelsEndpointTest(prog string, args []string, stdout, stderr io.Writer,
 			_, _ = fmt.Fprintf(stdout, "models:  %s\n", strings.Join(res.Models, ", "))
 		}
 	})
+	switch res.State {
+	case "unreachable", "auth_failed", "error":
+		if code == exitOK {
+			return exitCheckFailed
+		}
+	}
+	return code
 }
 
 func runModelsEndpointRouting(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

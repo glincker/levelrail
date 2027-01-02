@@ -7,6 +7,7 @@ import {
 } from 'react'
 import type { AppRunStatus } from '../types/containerExit'
 import { parseLogTime } from '../lib/logTime'
+import { setVisibleInterval } from '../lib/pageVisibility'
 
 // Generic SSE log-tailing hook, shared by two real backends behind the
 // same wire contract: GET /api/v1/apps/{name}/deploys/{deployId}/logs
@@ -444,10 +445,10 @@ export function useLogStream(
     }
     void tick()
     if (closed) return
-    const id = window.setInterval(() => void tick(), POLL_INTERVAL_MS)
+    const stop = setVisibleInterval(() => void tick(), POLL_INTERVAL_MS)
     return () => {
       cancelled = true
-      window.clearInterval(id)
+      stop()
     }
   }, [polling, pollUrl, closed])
 

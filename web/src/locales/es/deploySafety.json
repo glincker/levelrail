@@ -132,7 +132,9 @@
     "title": "Destinos de reversión fijados",
     "empty": "Todavía no hay versiones fijadas. Una versión se fija cuando recibe tráfico.",
     "emptyTitle": "Sin versiones fijadas",
-    "live": "En vivo"
+    "live": "En vivo",
+    "unavailable": "Reversión no disponible",
+    "copyImage": "Copiar imagen {{image}}"
   },
   "rollbackImage": {
     "protected": "Protegida",

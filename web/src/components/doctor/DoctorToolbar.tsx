@@ -1,3 +1,4 @@
+import { formatTime } from '@/lib/formatDate'
 import { copyText } from '@/lib/clipboard'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon } from '@thesvg/ui-react'
@@ -76,7 +77,7 @@ export function DoctorToolbar({
           ? t('doctorPage.checking')
           : checkedAt
             ? t('doctorPage.lastChecked', {
-                time: checkedAt.toLocaleTimeString(),
+                time: formatTime(checkedAt),
               })
             : null}
       </span>

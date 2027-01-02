@@ -24,7 +24,8 @@ const (
 
 type parkedDomainStore interface {
 	ParkDomainFrom(ctx context.Context, src store.DomainTarget, domain, by, note string) error
-	AttachParkedDomainTo(ctx context.Context, domain string, dst store.DomainTarget, restore bool) ([]string, error)
+	AttachParkedDomainFrom(ctx context.Context, domain string, origin store.ParkedOrigin, dst store.DomainTarget, restore bool) ([]string, error)
+	DeleteParkedDomainFrom(ctx context.Context, domain string, origin store.ParkedOrigin) error
 	MoveDomainBetweenTargets(ctx context.Context, domain string, from, to store.DomainTarget) error
 	GetParkedDomain(ctx context.Context, domain string) (store.ParkedDomain, error)
 	ListParkedDomains(ctx context.Context) ([]store.ParkedDomain, error)
@@ -348,7 +349,11 @@ func (rt *Router) attachParkedDomain(w http.ResponseWriter, r *http.Request, st 
 		writeError(w, http.StatusBadRequest, "kind must be app or static_site")
 		return
 	}
-	if !rt.authorizeDomainTargets(w, r, store.DomainTarget{Kind: kind, Name: req.App}) || !rt.authorizeParkedOrigin(w, r, st, domain) {
+	if !rt.authorizeDomainTargets(w, r, store.DomainTarget{Kind: kind, Name: req.App}) {
+		return
+	}
+	origin, ok := rt.authorizeParkedOrigin(w, r, st, domain)
+	if !ok {
 		return
 	}
 	if kind == store.DomainKindApp && !rt.appHasHTTPPort(w, r, req.App,
@@ -368,7 +373,7 @@ func (rt *Router) attachParkedDomain(w http.ResponseWriter, r *http.Request, st 
 			note = "the settings kept by park were not restored: a static site has no per-domain settings"
 		}
 	}
-	restored, err := st.AttachParkedDomainTo(r.Context(), domain, side.target, !req.DiscardSettings)
+	restored, err := st.AttachParkedDomainFrom(r.Context(), domain, origin, side.target, !req.DiscardSettings)
 	if !rt.writeLifecycleError(w, r, err, domain) {
 		return
 	}
@@ -389,10 +394,11 @@ func (rt *Router) handleDeleteParkedDomain(w http.ResponseWriter, r *http.Reques
 
 // deleteParkedDomain is the delete core shared by the single and batch routes.
 func (rt *Router) deleteParkedDomain(w http.ResponseWriter, r *http.Request, st parkedDomainStore, domain string) {
-	if !rt.authorizeParkedOrigin(w, r, st, domain) {
+	origin, ok := rt.authorizeParkedOrigin(w, r, st, domain)
+	if !ok {
 		return
 	}
-	if !rt.writeLifecycleError(w, r, st.DeleteParkedDomain(r.Context(), domain), domain) {
+	if !rt.writeLifecycleError(w, r, st.DeleteParkedDomainFrom(r.Context(), domain, origin), domain) {
 		return
 	}
 	rt.recordDomainLifecycleAudit(r, auditActionParkedDeleted, domain)
@@ -416,6 +422,8 @@ func (rt *Router) writeLifecycleError(w http.ResponseWriter, r *http.Request, er
 		return true
 	case errors.Is(err, store.ErrParkedDomainNotFound):
 		writeError(w, http.StatusNotFound, "parked domain not found")
+	case errors.Is(err, store.ErrParkedDomainChanged):
+		writeError(w, http.StatusConflict, "parked domain changed, retry")
 	case errors.Is(err, store.ErrServiceNotFound):
 		writeError(w, http.StatusNotFound, "app not found")
 	case errors.Is(err, store.ErrEnvironmentNotFound):

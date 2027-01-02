@@ -4,10 +4,11 @@ import { UploadGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { LoadError } from '@/components/LoadError'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { NativeSelect } from '@/components/ui/native-select'
+import { OptionSelect } from '@/components/ui/option-select'
 import { RoleGate } from '@/components/ui/RoleGate'
 import { toast } from '@/components/ui/toast'
 import { ApiError } from '../../lib/apiError'
@@ -23,6 +24,9 @@ import {
 } from '../../queries/storageBuckets'
 import type { ObjectStorageSettings } from '../../types/storageBuckets'
 import { BuiltinBucketRow } from './BuiltinBucketRow'
+
+// App names never contain a space, so this cannot collide with one.
+const NO_APP = 'no app'
 
 function statusKey(s: ObjectStorageSettings) {
   if (!s.enabled) return 'builtin.statusOff'
@@ -86,20 +90,18 @@ function CreateForm({
       </div>
       <div className="space-y-1">
         <Label htmlFor="builtin-bucket-app">{t('builtin.app')}</Label>
-        <NativeSelect
+        <OptionSelect
           id="builtin-bucket-app"
-          value={app}
-          onChange={(e) => {
-            setApp(e.target.value)
+          className="w-48"
+          value={app || NO_APP}
+          onChange={(next) => {
+            setApp(next === NO_APP ? '' : next)
           }}
-        >
-          <option value="">{t('builtin.noApp')}</option>
-          {appNames.map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </NativeSelect>
+          options={[
+            { value: NO_APP, label: t('builtin.noApp') },
+            ...appNames.map((n) => ({ value: n, label: n })),
+          ]}
+        />
       </div>
       {app ? (
         <div className="space-y-1">
@@ -223,9 +225,15 @@ export function BuiltinStorageSection() {
             </AlertDescription>
           </Alert>
         ) : null}
-        {data?.enabled ? (
+        {buckets.isError && !buckets.data ? (
+          <LoadError
+            error={buckets.error}
+            onRetry={() => void buckets.refetch()}
+          />
+        ) : null}
+        {data?.enabled && buckets.data ? (
           <CreateForm
-            taken={new Set((buckets.data ?? []).map((b) => b.name))}
+            taken={new Set(buckets.data.map((b) => b.name))}
             appNames={appNames}
           />
         ) : null}
@@ -236,7 +244,7 @@ export function BuiltinStorageSection() {
             <BuiltinBucketRow key={b.id} bucket={b} appNames={appNames} />
           ))}
         </ul>
-      ) : data?.enabled && !buckets.isPending ? (
+      ) : data?.enabled && buckets.data ? (
         <p className="p-4 text-sm text-muted-foreground">
           {t('builtin.empty')}
         </p>

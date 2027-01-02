@@ -40,7 +40,7 @@
   },
   "candidates": {
     "title": "Sleep when idle",
-    "intro": "Apps that could sleep, and apps with sleep on that cannot.",
+    "intro": "Pick the apps that should stop when nothing uses them. They free memory and wake on the next request.",
     "could": "Could sleep",
     "blocked": "Cannot sleep",
     "error": "Could not load sleep candidates: {{message}}",
@@ -61,6 +61,19 @@
       "dependency_of_other_apps": "Other services depend on it, so it stays awake while they are.",
       "stateful_image": "This looks like a database. Stopping it can drop open connections.",
       "last_wake_failed": "The last wake failed."
-    }
+    },
+    "selectAll": "Select all",
+    "select": "Select {{name}}",
+    "idleAfter": "Sleep after",
+    "minutes": "{{count}} min",
+    "turnOn": "Turn on sleep ({{count}})",
+    "turnOnBody": "Each app stops after {{minutes}} minutes with no requests, and wakes on the next one.",
+    "turnOnConfirm": "Turn on",
+    "sharedNote": "Applies to all of these:",
+    "settings": "Settings",
+    "showAll": "Show all {{count}}",
+    "showFewer": "Show fewer",
+    "enabled": "Sleep when idle is on for {{count}}.",
+    "failed": "{{name}}: {{message}}"
   }
 }

@@ -97,9 +97,5 @@ func runVaultRotateCredential(prog string, args []string, stdout, stderr io.Writ
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rotate vault credential: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, settings, func() { printVaultSettings(stdout, settings) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, settings, func() { printVaultSettings(stdout, settings) })
 }

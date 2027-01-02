@@ -92,6 +92,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsIdentity(prog, args[1:], stdout, stderr, lookupEnv)
 	case "helpers":
 		return runAppsHelpers(prog, args[1:], stdout, stderr, lookupEnv)
+	case "inbox":
+		return runAppsInbox(prog, args[1:], stdout, stderr, lookupEnv)
 	case "devices":
 		return runAppsDevices(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restart-history":
@@ -128,6 +130,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAPICmd(prog, appsGitSourcesCommand(), args[1:], stdout, stderr, lookupEnv)
 	case "access-search":
 		return runAPICmd(prog, appsAccessSearchCommand(), args[1:], stdout, stderr, lookupEnv)
+	case "reclaim-limit":
+		return runAppsReclaimLimit(prog, args[1:], stdout, stderr, lookupEnv)
 	case "sleep":
 		return runAppsSleep(prog, args[1:], stdout, stderr, lookupEnv)
 	case "urls":
@@ -522,6 +526,12 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsVolumes(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "shares":
 		return runAppsShares(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "restore-proof":
+		return runAppsRestoreProof(prog, args[1:], stdout, stderr, lookupEnv)
+	case "change-guard":
+		return runAppsChangeGuard(prog, args[1:], stdout, stderr, lookupEnv)
+	case "since-healthy":
+		return runAppsSinceHealthy(prog, args[1:], stdout, stderr, lookupEnv)
 	case "integrations":
 		return runAppsIntegrations(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	default:
@@ -541,6 +551,9 @@ func appsUsage(prog string) string {
   %[1]s apps addresses [<app>] [--check] [--fix] [--yes]   find and fix wrong addresses between apps
   %[1]s apps listening-ports <app> [flags]   show which ports the running container listens on
   %[1]s apps next-advisor <app> [flags]   check a Next.js app's saved config and list what to fix
+  %[1]s apps restore-proof <app> [flags]   when each volume and database backup was last proven to restore
+  %[1]s apps change-guard <app> [flags]   whether the last config change broke the app
+  %[1]s apps since-healthy <app> [flags]   what changed since the app was last healthy
   %[1]s apps skew <name> [flags]      show skew protection and the held previous release
   %[1]s apps expiry <name> [--at TIME|--in DUR|--clear]   stop an app at a date, delete it after a grace period
   %[1]s apps instances restart <name> <id> [flags]   restart one instance of an app, leaving the others running
@@ -549,6 +562,7 @@ func appsUsage(prog string) string {
   %[1]s apps start-after <name> [--set REFS|--clear]   start this app only after other apps or databases
   %[1]s apps identity <name> [show|enable --audience AUD|disable]   give a running app signed identity tokens for cloud trust
   %[1]s apps helpers <name> [--add|--remove init|sidecar --name N]   init steps and sidecars
+  %[1]s apps inbox list|create|delete|test|deliveries|show|replay <name> ...   receive signed webhooks and replay them
   %[1]s apps devices <name> [--grant|--revoke PATH]   give an app a USB, video or GPU device (admin)
   %[1]s apps restart-history <name>     when the container restarted, exit code, out of memory
   %[1]s apps restart-schedule <name> [--schedule EXPR|--clear]   restart an app on a cron or interval schedule
@@ -585,14 +599,15 @@ func appsUsage(prog string) string {
   %[1]s apps publish <name> <deploy-id> [flags]     make one held build live
   %[1]s apps schedule set|get|history <name> [flags]   recurring redeploy of a branch's latest commit on a cron schedule
   %[1]s apps cancel-superseded enable|disable|status <name> [flags]   let a newer queued deploy replace older queued ones of the same branch
-  %[1]s apps autoscale show|set|clear|history <name> [flags]   scale replicas on CPU, memory or request load within a minimum and maximum
+  %[1]s apps autoscale list|show|set|clear|history [name] [flags]   scale replicas on CPU, memory or request load within a minimum and maximum
   %[1]s apps auto-rollback enable|disable|status <name> [flags]   opt an app into (or out of) automatic rollback when a crashloop alert fires
   %[1]s apps watch get|set|stop <name> [flags]   post-deploy watch: mode (off, notify, auto), window, thresholds, current state
   %[1]s apps tracking <verb> [flags]                       connect Sentry, GlitchTip, PostHog or Grafana, attach apps, see new errors per deploy
   %[1]s apps smoke get|set|off|run|result <name> [flags]   paths every new release must answer, with an alert or a rollback when one does not
   %[1]s apps deploy-safety show|set|targets <name> [flags]   readiness gate, drain and post-deploy watch thresholds, and pinned rollback targets
   %[1]s apps rollback-targets <name> [flags]                 pinned releases and whether each rollback image is protected, unprotected or gone
-  %[1]s apps sleep enable|disable|status|wake|now|history <name> [flags]   stop an idle app and wake it on the next request
+  %[1]s apps sleep enable|disable|status|wake|now|history|wake-ahead <name> [flags]   stop an idle app and wake it on the next request
+  %[1]s apps reclaim-limit apply|revert <name> [flags]   lower an idle app's memory limit from the reclaimable report, or restore it
   %[1]s apps sleep list [flags]       apps with sleep on, which are asleep, and the memory freed
   %[1]s apps urls <name> [flags]   where the app can be reached now: ports, local and LAN addresses, domains, internal DNS name
   %[1]s apps game-status <name> [flags]   game server online state, players, latency and the address players join
@@ -611,7 +626,7 @@ func appsUsage(prog string) string {
   %[1]s apps log-pipeline get|set|clear|preview <name> [flags]   redact, parse, drop or join log lines before they are stored
   %[1]s apps log-budget get|set|clear <name> [flags]   cap the log bytes kept for an app, oldest lines trimmed first
   %[1]s apps tracing enable|status|disable <name> [flags]   the app's OTLP ingest key and the env to set
-  %[1]s apps errors list|get|resolve|ignore|reopen <name> [fingerprint] [flags]   Sentry-compatible error issues grouped per app
+  %[1]s apps errors list|issues|get|resolve|ignore|reopen <name> [fingerprint] [flags]   Sentry-compatible error issues grouped per app
   %[1]s apps errors sourcemaps upload|list|delete <name> [flags]   source maps that make browser stacks readable
   %[1]s apps error-tracking enable|status|disable <name> [flags]   the app's Sentry DSN to set as SENTRY_DSN
   %[1]s apps candidate create|list|promote|discard <name> [flags]   try a new version on a private address, then make it live

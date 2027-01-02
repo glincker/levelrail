@@ -166,8 +166,9 @@ func checkBundleVersion(files map[string][]byte) (bundleManifest, error) {
 func parseBundleEnv(raw []byte) (map[string]string, []string, error) {
 	plain := map[string]string{}
 	var secrets []string
-	for i, line := range strings.Split(string(raw), "\n") {
-		line = strings.TrimRight(line, "\r")
+	lines := strings.Split(string(raw), "\n")
+	for i := 0; i < len(lines); i++ {
+		line := strings.TrimRight(lines[i], "\r")
 		if strings.TrimSpace(line) == "" || strings.HasPrefix(strings.TrimSpace(line), "#") {
 			continue
 		}
@@ -178,6 +179,23 @@ func parseBundleEnv(raw []byte) (map[string]string, []string, error) {
 		if v == appexport.SecretPlaceholder {
 			secrets = append(secrets, k)
 			continue
+		}
+		if rest, ok := strings.CutPrefix(v, "'"); ok && !strings.Contains(rest, "'") {
+			// The export writes a multi-line value inside one pair of single quotes.
+			parts, start := []string{strings.TrimPrefix(lines[i], k+"=")}, i
+			for {
+				if i++; i == len(lines) {
+					return nil, nil, fmt.Errorf("%w: %s line %d has an unterminated quote", errBundleInvalid, bundleEnvName, start+1)
+				}
+				parts = append(parts, lines[i])
+				if strings.Contains(lines[i], "'") {
+					break
+				}
+			}
+			v = strings.TrimRight(strings.Join(parts, "\n"), "\r")
+			if !strings.HasSuffix(v, "'") {
+				return nil, nil, fmt.Errorf("%w: %s line %d has text after the closing quote", errBundleInvalid, bundleEnvName, i+1)
+			}
 		}
 		plain[k] = dotenvUnquote(v)
 	}
@@ -321,7 +339,7 @@ func (rt *Router) handleImportAppBundle(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	sw := &bundleStatusWriter{ResponseWriter: w, code: http.StatusCreated}
-	_, ok = rt.deployComposeBody(sw, r, name, files[bundleComposeName], composeDeployOpts{source: store.ComposeRevisionSourceAPI, interpEnv: plain, suspended: !deployNow, nameLocked: true})
+	_, ok = rt.deployComposeBody(sw, r, name, files[bundleComposeName], composeDeployOpts{source: store.ComposeRevisionSourceAPI, interpEnv: plain, suspended: !deployNow, nameLocked: true, replacePlain: resp.Replaces})
 	// Audited on failure too: a failed import may have saved some services.
 	rt.auditAppImportBundle(r, resp, deployNow && ok, sw.code)
 	if !ok {
@@ -340,6 +358,14 @@ func (rt *Router) planBundleServices(w http.ResponseWriter, r *http.Request, nam
 		return nil, false
 	}
 	file.InterpVars = plain
+	skipped, err := file.ApplyProfiles(nil)
+	if err != nil {
+		writeError(w, http.StatusUnprocessableEntity, err.Error())
+		return nil, false
+	}
+	if len(skipped) > 0 {
+		resp.Warnings = append(resp.Warnings, "not started, these services need a compose profile: "+strings.Join(skipped, ", "))
+	}
 	if missing := compose.MissingRequired(file, file.InterpVars); len(missing) > 0 {
 		names := make([]string, len(missing))
 		for i, m := range missing {

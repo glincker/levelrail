@@ -2,11 +2,15 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Banner } from '@/components/ui/banner'
 import { useRollbackTargets } from '../queries/deployGate'
+import { RollbackUnavailable } from './RollbackUnavailable'
 
 /** RollbackTargetBanner warns when the newest release a rollback would reach has lost its image. */
 export function RollbackTargetBanner({ appName }: { appName: string }) {
   const { t } = useTranslation('deploySafety')
-  const { data } = useRollbackTargets(appName)
+  const { data, isError, refetch } = useRollbackTargets(appName)
+  if (isError && !data) {
+    return <RollbackUnavailable onRetry={() => void refetch()} />
+  }
   const newest = data?.find((item) => !item.live)
   if (newest?.state !== 'gone') return null
   return (

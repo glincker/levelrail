@@ -11,10 +11,12 @@ export function CronPreview({
   cron,
   timezone,
   now,
+  count = PREVIEW_COUNT,
 }: {
   cron: string
   timezone: string
   now?: number
+  count?: number
 }) {
   const { t, i18n } = useTranslation('jobs')
   const [mountedAt] = useState(() => Date.now())
@@ -22,8 +24,8 @@ export function CronPreview({
     const spec = parseCron(cron)
     const tz = timezone.trim() || 'UTC'
     if (!spec || !isValidTimeZone(tz)) return null
-    return nextRuns(spec, tz, now ?? mountedAt, PREVIEW_COUNT)
-  }, [cron, timezone, now, mountedAt])
+    return nextRuns(spec, tz, now ?? mountedAt, count)
+  }, [cron, timezone, now, mountedAt, count])
 
   if (runs === null) {
     return (

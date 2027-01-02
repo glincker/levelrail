@@ -70,8 +70,9 @@ func (m *approvalModeMemo) last() (string, bool) {
 
 // holdWithoutLiveSession reports whether a sign-in with no other live session
 // is held: the platform mode is hold, or the account asked for approval itself.
-func (rt *Router) holdWithoutLiveSession(ctx context.Context, userID string) bool {
-	mode := ""
+// r may be nil; it only fills in the audit row.
+func (rt *Router) holdWithoutLiveSession(ctx context.Context, r *http.Request, userID string) bool {
+	mode, known := "", true
 	p, _, err := rt.effectiveSecurityPolicy(ctx)
 	if err == nil {
 		mode = p.ApprovalWithoutSession
@@ -83,6 +84,8 @@ func (rt *Router) holdWithoutLiveSession(ctx context.Context, userID string) boo
 			mode = last
 		} else if seed, fromEnv := envApprovalWithoutSessionDefault(); fromEnv {
 			mode = seed
+		} else {
+			known = false
 		}
 	}
 	if mode == approvalWithoutSessionHold {
@@ -92,7 +95,24 @@ func (rt *Router) holdWithoutLiveSession(ctx context.Context, userID string) boo
 		return false
 	}
 	us, uerr := rt.security.GetUserSecuritySettings(ctx, userID)
-	return uerr == nil && us.RequireNewDeviceApproval
+	if uerr != nil {
+		return rt.holdOnUnknownChoice(ctx, r, userID, uerr)
+	}
+	if !known && !us.RequireNewDeviceApproval {
+		return rt.holdOnUnknownChoice(ctx, r, userID, err)
+	}
+	return us.RequireNewDeviceApproval
+}
+
+// holdOnUnknownChoice decides when a setting could not be read: it holds only when the
+// account can approve the sign-in itself, so a read error never locks it out.
+func (rt *Router) holdOnUnknownChoice(ctx context.Context, r *http.Request, userID string, cause error) bool {
+	hold := slices.Contains(rt.approvalChannels(ctx, userID), approvalChannelApproveToken)
+	rt.logger.Warn("api: approval setting unreadable", slog.String("user_id", userID), slog.Bool("held", hold), slog.String("error", cause.Error()))
+	if !hold {
+		rt.auditSignIn(ctx, r, anonymousSignIn(userID), store.AuditActionNewDeviceNoCheck, approvalAuditPrefix+"settings_unreadable", http.StatusOK)
+	}
+	return hold
 }
 
 // approvalChannels lists the out-of-band approval paths for a held sign-in

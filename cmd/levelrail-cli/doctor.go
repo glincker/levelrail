@@ -245,10 +245,6 @@ func doctorServerConfigured(tokenFlag, apiURLFlag, profileFlag, prog string, loo
 	return resolveToken(tokenFlag, lookupEnv, prog, resolveProfile(profileFlag, lookupEnv)) != ""
 }
 
-func finishDoctor(stdout, stderr io.Writer, of outputFlags, data any, report systemDoctorResource) int {
-	return finishDoctorExtras(stdout, stderr, of, data, report, doctorExtras{})
-}
-
 func finishDoctorExtras(stdout, stderr io.Writer, of outputFlags, data any, report systemDoctorResource, ex doctorExtras) int {
 	render := func() {
 		printSystemDoctorHuman(stdout, ex.Prog, applicableChecks(report))

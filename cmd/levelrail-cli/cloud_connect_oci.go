@@ -403,7 +403,7 @@ func runOCIPaste(ctx context.Context, prog string, o ociConnectOpts, stdout, std
 	}
 	if o.dryRun && !o.yes {
 		if o.jsonOut {
-			return ociWriteJSON(stdout, stderr, ociResult{DryRun: true, Connection: o.name, Region: o.region, CompartmentID: o.compartmentOCID})
+			return printJSONOrFail(stdout, stderr, ociResult{DryRun: true, Connection: o.name, Region: o.region, CompartmentID: o.compartmentOCID})
 		}
 		_, _ = fmt.Fprintln(stdout, "The credential is valid offline. Dry run: nothing was sent. Rerun with --yes to store it.")
 		return exitOK
@@ -502,26 +502,18 @@ type ociResult struct {
 	Notes             []string      `json:"notes,omitempty"`
 }
 
-func ociWriteJSON(stdout, stderr io.Writer, v any) int {
-	if err := writeJSONValue(stdout, v); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitNetwork
-	}
-	return exitOK
-}
-
 func ociPlanJSON(stdout, stderr io.Writer, o ociConnectOpts, steps []ociStep, notes []string) int {
 	res := ociResult{DryRun: true, Connection: o.name, Profile: o.profile, Region: o.region, Notes: notes}
 	for i, s := range steps {
 		res.Steps = append(res.Steps, ociPlanStep{Index: i + 1, Title: s.title, Command: "oci " + shellJoin(s.args)})
 	}
 	res.Steps = append(res.Steps, ociPlanStep{Index: len(steps) + 1, Title: "send the credential to Levelrail over the authenticated API, then wipe the local copy"})
-	return ociWriteJSON(stdout, stderr, res)
+	return printJSONOrFail(stdout, stderr, res)
 }
 
 func ociStored(stdout, stderr io.Writer, prog string, o ociConnectOpts, prefix, compartment string) int {
 	if o.jsonOut {
-		return ociWriteJSON(stdout, stderr, ociResult{Connection: o.name, Region: o.region, CompartmentID: compartment, FingerprintPrefix: prefix})
+		return printJSONOrFail(stdout, stderr, ociResult{Connection: o.name, Region: o.region, CompartmentID: compartment, FingerprintPrefix: prefix})
 	}
 	_, _ = fmt.Fprintf(stdout, "Stored connection %s (key fingerprint %s...)\n", o.name, prefix)
 	printOCINextSteps(stdout, prog, o.name)

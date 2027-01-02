@@ -75,6 +75,7 @@ var toolsetDescriptions = map[string]string{
 	"plugins":             "Plugin install and status.",
 	"previews":            "Preview environments.",
 	"registry":            "Registry credentials.",
+	"sandboxes":           "InstaBox sandbox boxes, Beta (root).",
 	"scheduled":           "Scheduled tasks.",
 	"search":              "Platform search and action search.",
 	"settings":            "Platform settings.",

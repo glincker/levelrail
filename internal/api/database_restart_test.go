@@ -4,7 +4,6 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
 	"time"
 
@@ -22,7 +21,7 @@ type restartRuntime struct {
 
 // Only the database container exists, no pooler.
 func (f *restartRuntime) InspectByName(_ context.Context, name string) (*docker.ContainerState, error) {
-	if strings.HasSuffix(name, "-pooler") {
+	if name != "db-main" {
 		return nil, nil
 	}
 	return &docker.ContainerState{ID: "old", Running: true}, nil

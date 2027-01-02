@@ -209,3 +209,21 @@ func TestCutoverTargetIPIsOwnOrPublic(t *testing.T) {
 		}
 	}
 }
+
+func TestDataCopyPanicReleasesClaim(t *testing.T) {
+	rt, db, _ := newSafetyRouter(t, stubResolver{digest: "sha256:abc"})
+	ctx := context.Background()
+	if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "main", Engine: "postgres", Version: "16"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.ClaimDatabaseDataImport(ctx, "main", "db.example.com", 5432, "shop", time.Now(), time.Hour); err != nil {
+		t.Fatal(err)
+	}
+	// The nil embedded runtime panics on first use.
+	rt.runDataCopy(&datamigrate.Copier{Runtime: struct{ docker.Runtime }{}},
+		datamigrate.Target{Name: "main", Engine: "postgres"}, datamigrate.Source{Host: "db.example.com", Port: 5432}, time.Minute)
+	row, ok, err := db.GetDatabaseDataImport(ctx, "main")
+	if err != nil || !ok || row.Status != store.DataImportFailed {
+		t.Fatalf("import after panic = %+v (found %v, err %v), want failed", row, ok, err)
+	}
+}

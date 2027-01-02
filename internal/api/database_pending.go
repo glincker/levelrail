@@ -258,6 +258,8 @@ func (rt *Router) handleDiscardPendingDatabase(w http.ResponseWriter, r *http.Re
 		writeError(w, http.StatusBadRequest, "discarding deletes the saved settings: send confirm true to proceed")
 		return
 	}
+	// Held from the pending check to the erase, so a same-name create is never what gets discarded.
+	defer lockAppName(name)()
 	d, ok := rt.pendingDatabaseOrWrite(w, r, name)
 	if !ok {
 		return
@@ -268,6 +270,9 @@ func (rt *Router) handleDiscardPendingDatabase(w http.ResponseWriter, r *http.Re
 		}
 		rt.internalError(w, "api: discard pending database failed", err, slog.String("name", name))
 		return
+	}
+	if err := rt.eraseDatabaseCredentials(context.WithoutCancel(r.Context()), name); err != nil {
+		rt.logger.Error("api: discard pending database: erase credentials failed", slog.String("error", err.Error()), slog.String("name", name))
 	}
 	rt.teardownDatabaseContainer(name, d.NodeID)
 	rt.nudgeReconciler()

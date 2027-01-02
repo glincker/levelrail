@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -24,6 +25,8 @@ type deploysWaitResult struct {
 	CrashLoop string `json:"crash_loop,omitempty"`
 	// URL is the app's public address, set for a healthy deploy.
 	URL string `json:"url,omitempty"`
+	// WebURL is the deploy's dashboard page.
+	WebURL string `json:"web_url,omitempty"`
 	// Smoke is the deploy's smoke result, absent when the app has no checks.
 	Smoke *apiclient.DeploySmokeResource `json:"smoke,omitempty"`
 }
@@ -105,6 +108,9 @@ func resolveDeployWait(prog string, client *Client, t deployWaitTarget, stderr i
 		frozenReason = activeFreezeReason(client, name)
 	}
 	out := deploysWaitResult{App: name, DeployID: res.Deploy.ID, Status: res.Deploy.Outcome, Failure: res.Deploy.Failure, Deploy: res.Deploy}
+	if out.DeployID != "" {
+		out.WebURL = deployLink(client, name, out.DeployID)
+	}
 	if !res.Done {
 		out.Status = "timeout"
 	}
@@ -131,12 +137,20 @@ func resolveDeployWait(prog string, client *Client, t deployWaitTarget, stderr i
 	}
 }
 
+// smokeStateUnreadable is set by the CLI, never by the server.
+const smokeStateUnreadable = "unreadable"
+
 // deploySmokeResult waits up to window for the deploy's smoke result. It is
-// nil when there is nothing to report or the lookup fails.
+// nil when there is nothing to report.
 func deploySmokeResult(ctx context.Context, client *Client, app, deployID string, window time.Duration) *apiclient.DeploySmokeResource {
 	res, err := waitDeploySmoke(ctx, client, app, deployID, window)
 	if err != nil {
-		return nil
+		var apiErr *apiclient.APIError
+		// An older server has no smoke endpoint.
+		if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound {
+			return nil
+		}
+		return &apiclient.DeploySmokeResource{DeployID: deployID, State: smokeStateUnreadable}
 	}
 	switch res.State {
 	case "passed", "failed", "skipped", "pending":
@@ -263,6 +277,7 @@ func activeFreezeReason(client *Client, name string) string {
 func printDeploysWaitHuman(w io.Writer, r deploysWaitResult, timeout string) {
 	if r.Status == "timeout" {
 		_, _ = fmt.Fprintf(w, "timed out after %s waiting for deploy %s of %q\n", timeout, r.DeployID, r.App)
+		printDashboardLink(w, r.WebURL)
 		return
 	}
 	_, _ = fmt.Fprintf(w, "deploy %s of %q: %s\n", r.DeployID, r.App, r.Status)
@@ -281,11 +296,16 @@ func printDeploysWaitHuman(w io.Writer, r deploysWaitResult, timeout string) {
 	if r.URL != "" {
 		_, _ = fmt.Fprintf(w, "url: %s\n", r.URL)
 	}
+	printDashboardLink(w, r.WebURL)
 }
 
 func printWaitSmoke(w io.Writer, app string, s apiclient.DeploySmokeResource) {
 	if s.State == "pending" {
 		_, _ = fmt.Fprintf(w, "smoke checks: still running, see apps smoke result %s\n", app)
+		return
+	}
+	if s.State == smokeStateUnreadable {
+		_, _ = fmt.Fprintf(w, "smoke result could not be read, see apps smoke result %s\n", app)
 		return
 	}
 	_, _ = fmt.Fprintf(w, "smoke checks: %s\n", s.State)

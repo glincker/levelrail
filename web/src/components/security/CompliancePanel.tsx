@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
-import { Field, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { FileArchiveGlassIcon, ShieldCheckGlassIcon } from '@thesvg/ui-react'
@@ -30,6 +30,11 @@ import { AccessReviewDetailView } from './AccessReviewDetail'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { LoadError } from '../LoadError'
 
+// NaN unless the text is digits only, so "abc", "1.5" and "" are refused.
+function wholeDays(text: string): number {
+  return /^\d+$/.test(text.trim()) ? Number(text) : Number.NaN
+}
+
 function ReviewsCard() {
   const { t } = useTranslation('compliance')
   const { data, error, refetch } = useQuery(accessReviewsQueryOptions())
@@ -38,18 +43,26 @@ function ReviewsCard() {
   const [dueDays, setDueDays] = useState('14')
   const [repeatDays, setRepeatDays] = useState('0')
   const [openId, setOpenId] = useState<string | null>(null)
+  const [submitted, setSubmitted] = useState(false)
+  const due = wholeDays(dueDays)
+  const repeat = wholeDays(repeatDays)
+  const dueBad = submitted && !(due >= 1)
+  const repeatBad = submitted && !(repeat >= 0)
   const onStart = (e: FormEvent) => {
     e.preventDefault()
+    setSubmitted(true)
+    if (!(due >= 1) || !(repeat >= 0)) return
     start.mutate(
       {
         name,
-        due_days: Number.parseInt(dueDays, 10) || 14,
-        repeat_days: Number.parseInt(repeatDays, 10) || 0,
+        due_days: due,
+        repeat_days: repeat,
       },
       {
         onSuccess: (r) => {
           setOpenId(r.id)
           setName('')
+          setSubmitted(false)
         },
         onError: (err) => toast.add({ title: err.message, type: 'error' }),
       },
@@ -77,8 +90,12 @@ function ReviewsCard() {
               id="review-due"
               inputMode="numeric"
               value={dueDays}
+              aria-invalid={dueBad}
               onChange={(e) => setDueDays(e.target.value)}
             />
+            {dueBad ? (
+              <FieldError>{t('review.dueDaysError')}</FieldError>
+            ) : null}
           </Field>
           <Field>
             <FieldLabel htmlFor="review-repeat">
@@ -88,8 +105,12 @@ function ReviewsCard() {
               id="review-repeat"
               inputMode="numeric"
               value={repeatDays}
+              aria-invalid={repeatBad}
               onChange={(e) => setRepeatDays(e.target.value)}
             />
+            {repeatBad ? (
+              <FieldError>{t('review.repeatDaysError')}</FieldError>
+            ) : null}
           </Field>
           <Button type="submit" disabled={start.isPending}>
             {t('review.start')}

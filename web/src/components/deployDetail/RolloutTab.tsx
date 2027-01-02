@@ -1,3 +1,4 @@
+import { formatTime } from '@/lib/formatDate'
 import { useState } from 'react'
 import { Summary } from '@/components/ui/summary'
 import { Button } from '@/components/ui/button'
@@ -49,7 +50,7 @@ const ICON_CLASS: Record<DeployStageStatus, string> = {
 function when(iso?: string): string | null {
   if (!iso) return null
   const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? null : d.toLocaleTimeString()
+  return Number.isNaN(d.getTime()) ? null : formatTime(d)
 }
 
 function RolloutRow({

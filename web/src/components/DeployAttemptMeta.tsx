@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { CommitGraphGlassIcon, GitBranchGlassIcon } from '@thesvg/ui-react'
 import type { DeployAttempt } from '../types/deployAttempt'
 import { formatDeployDuration } from '../lib/deployDuration'
@@ -6,6 +7,7 @@ import { deployCopyOf } from '../lib/deployCopy'
 import { RelativeTime } from './kit'
 import { RolloutChip } from './DeployDigestChips'
 import { formatDateTime } from '@/lib/formatDate'
+import { CopyButton } from '@/components/ui/copy-button'
 
 function durationSuffix(attempt: DeployAttempt): string {
   // A promote or rollback copies a finished build, so it has no duration of its own.
@@ -28,6 +30,7 @@ export function DeployAttemptMeta({
   /** The compact row already shows when and how long. */
   hideTime?: boolean
 }) {
+  const { t } = useTranslation('common')
   return (
     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground empty:hidden">
       {attempt.branch ? (
@@ -40,6 +43,11 @@ export function DeployAttemptMeta({
         <span className="inline-flex items-center gap-1 font-mono">
           <CommitGraphGlassIcon className="size-5" aria-hidden="true" />
           {attempt.commit_sha.slice(0, 7)}
+          <CopyButton
+            value={attempt.commit_sha}
+            variant="ghost"
+            aria-label={t('deployHistory.copyCommit')}
+          />
         </span>
       ) : null}
       {attempt.source ? (

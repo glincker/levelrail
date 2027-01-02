@@ -47,6 +47,7 @@ function getStoredTheme(): Theme {
 }
 
 function systemPrefersDark(): boolean {
+  if (typeof window.matchMedia !== 'function') return unsetDefault() === 'dark'
   return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
@@ -112,7 +113,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // preference flipping (light <-> dark) while the tab is open and
   // re-resolves without requiring a reload.
   useEffect(() => {
-    if (theme !== 'system') {
+    if (theme !== 'system' || typeof window.matchMedia !== 'function') {
       return
     }
     const media = window.matchMedia('(prefers-color-scheme: dark)')

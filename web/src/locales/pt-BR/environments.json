@@ -30,7 +30,8 @@
     "protectedOff": "O ambiente \"{{name}}\" não está mais protegido.",
     "updateFailed": "Não foi possível atualizar o ambiente.",
     "edit": "Editar",
-    "delete": "Excluir"
+    "delete": "Excluir",
+    "appsLink": "Ver os apps de {{name}} ({{count}})"
   },
   "form": {
     "createTitle": "Criar ambiente",
@@ -300,7 +301,9 @@
     "update": "Atualizar agendamento",
     "remove": "Remover agendamento",
     "empty": "Ainda não há nada para dormir.",
-    "covers": "Inclui: {{names}}"
+    "covers": "Inclui: {{names}}",
+    "removeTitle": "Remover o horário de trabalho?",
+    "removeConsequence": "Os apps e bancos de dados daqui deixam de dormir e acordar por este agendamento."
   },
   "sharedSecrets": {
     "project": "Valores criptografados compartilhados com todos os apps deste projeto, resolvidos a cada deploy. Depois de salvo, não dá para ver o valor: ele só é gravado, nunca lido de volta.",

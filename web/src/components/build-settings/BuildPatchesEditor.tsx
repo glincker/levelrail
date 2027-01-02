@@ -14,6 +14,7 @@ import { toast } from '@/components/ui/toast'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { useCanWriteSensitive } from '../../hooks/useCanWriteSensitive'
 import { useUnsavedGuard } from '../../hooks/useUnsavedGuard'
+import { useTextFilePick } from '../../hooks/useTextFilePick'
 import { useSaveBuildSettings } from './queries'
 import {
   byteLength,
@@ -38,6 +39,8 @@ export function BuildPatchesEditor({
   const save = useSaveBuildSettings(appName)
   const overrideFile = useRef<HTMLInputElement>(null)
   const patchFiles = useRef<HTMLInputElement>(null)
+  const overridePick = useTextFilePick()
+  const patchPick = useTextFilePick()
   const [override, setOverride] = useState(settings.dockerfile_override ?? '')
   const [drafts, setDrafts] = useState<PatchDraft[]>(() =>
     toDrafts(settings.patches),
@@ -81,18 +84,21 @@ export function BuildPatchesEditor({
   async function loadOverride(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     e.target.value = ''
-    if (file) setOverride(await file.text())
+    const text = await overridePick.read(file)
+    if (text !== null) setOverride(text)
   }
 
   async function loadPatches(e: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? [])
     e.target.value = ''
-    const loaded = await Promise.all(
-      files.map(async (f) => ({ name: f.name, diff: await f.text() })),
-    )
+    const loaded = await patchPick.readMany(files)
     setDrafts((list) => [
       ...list,
-      ...loaded.map((p, i) => ({ ...p, key: nextKey + i })),
+      ...loaded.map((p, i) => ({
+        name: p.name,
+        diff: p.text,
+        key: nextKey + i,
+      })),
     ])
     setNextKey((k) => k + loaded.length)
   }
@@ -176,6 +182,11 @@ export function BuildPatchesEditor({
           spellCheck={false}
           className="min-h-24 font-mono text-xs"
         />
+        {overridePick.error ? (
+          <p role="alert" className="text-xs text-destructive">
+            {overridePick.error}
+          </p>
+        ) : null}
         {overrideOver ? (
           <p role="alert" className="text-xs text-destructive">
             {t('overrideTooBig')}
@@ -223,6 +234,11 @@ export function BuildPatchesEditor({
             </div>
           ) : null}
         </div>
+        {patchPick.error ? (
+          <p role="alert" className="text-xs text-destructive">
+            {patchPick.error}
+          </p>
+        ) : null}
         {countOver ? (
           <p role="alert" className="text-xs text-destructive">
             {t('tooMany', { max: countMax })}

@@ -592,6 +592,7 @@
         "toggle": "Monitorar e alertar",
         "every": "A cada",
         "when": "Alertar quando a primeira célula for",
+        "thresholdError": "Informe um número.",
         "threshold": "Número",
         "save": "Começar a monitorar",
         "stop": "Parar de monitorar",
@@ -1408,12 +1409,11 @@
       "connect": "Conectar um destino"
     },
     "schedule": {
-      "label": "Com que frequência?",
-      "daily": "Todo dia às 03:00",
-      "weekly": "Todo domingo às 03:00",
       "custom": "Agendamento personalizado",
       "cronLabel": "Expressão cron",
-      "cronHint": "Cinco campos: minuto, hora, dia do mês, mês, dia da semana."
+      "cronHint": "Cinco campos: minuto, hora, dia do mês, mês, dia da semana.",
+      "size": "Cerca de {{size}} por backup, com base no último.",
+      "sizeUnknown": "O tamanho será conhecido após a primeira execução."
     },
     "retention": {
       "label": "Quantos backups manter",
@@ -1422,8 +1422,12 @@
     "run": {
       "progress": "Executando o primeiro backup. Isso pode levar alguns minutos em bancos de dados grandes.",
       "done": "Primeiro backup concluído ({{size}}). Seu agendamento está ativo.",
-      "failed": "O primeiro backup falhou: {{error}}"
+      "failed": "O primeiro backup falhou: {{error}}",
+      "pointInTimePending": "A recuperação point-in-time será ativada quando este backup terminar. Mantenha esta aba aberta até lá.",
+      "backupMissing": "o primeiro backup não está mais listado, por isso o estado é desconhecido",
+      "pointInTimeFailed": "Os backups foram agendados, mas a recuperação a um ponto no tempo não foi ativada: {{error}}"
     },
+    "pointInTimeTitle": "Ativar a recuperação point-in-time para {{name}}?",
     "drill": {
       "none": "Teste de restauração: ainda não executado. Um teste prova que um backup realmente pode ser restaurado.",
       "running": "Teste de restauração: em execução agora.",
@@ -1960,6 +1964,12 @@
     "noBase": "ainda sem backup base",
     "baseBackups": "Backups base",
     "restoreHeading": "Restaurar para um momento específico"
+  },
+  "pitrTimeline": {
+    "title": "Linha do tempo de recuperação",
+    "legend": "O trecho preenchido pode ser restaurado; o tracejado não. As marcas são backups base e as vermelhas falharam.",
+    "pick": "Momento a restaurar",
+    "restore": "Restaurar para este momento"
   },
   "createForm": {
     "nameRequired": "O nome é obrigatório",

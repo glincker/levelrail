@@ -136,11 +136,7 @@ func waitPatchRun(list func() ([]apiclient.NodePatchRun, error), run apiclient.N
 }
 
 func renderPatchResult(stdout, stderr io.Writer, of outputFlags, data any, human func()) int {
-	if err := renderResult(stdout, of.Format, of.Query, data, human); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, data, human)
 }
 
 func patchFlags(p apiclient.NodePatchPackage) string {

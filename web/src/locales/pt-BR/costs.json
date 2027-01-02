@@ -1,4 +1,16 @@
 {
+  "feedback": {
+    "loading": "Carregando…",
+    "retry": "Tentar novamente",
+    "noTargets": "Nenhum destino disponível.",
+    "targetsError": "Não foi possível carregar os destinos.",
+    "amountError": "Insira um valor positivo.",
+    "thresholdsError": "Use porcentagens inteiras positivas separadas por vírgulas.",
+    "total": "Total",
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "monthError": "Escolha o mês atual ou um mês anterior."
+  },
   "title": "Explorador de custos",
   "description": "Veja para onde vai o gasto ao longo do tempo, quanto ele deve chegar a este mês e quais orçamentos estão em risco. Os valores usam seus próprios preços.",
   "error": "Não foi possível carregar os custos: {{message}}",
@@ -189,6 +201,7 @@
     "setPrices": "Definir preços"
   },
   "monthly": {
+    "compare": "Comparar com {{month}}",
     "title": "Monthly by project",
     "month": "Month",
     "csv": "Download CSV",

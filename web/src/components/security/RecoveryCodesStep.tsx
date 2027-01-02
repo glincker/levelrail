@@ -8,17 +8,14 @@ import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { ModalFooter } from '@/components/ui/modal-shell'
+import { downloadContent } from '../../lib/download'
 
 function downloadCodes(codes: string[]) {
-  const url = URL.createObjectURL(
-    new Blob([`${codes.join('\n')}\n`], { type: 'text/plain' }),
-  )
-  const link = document.createElement('a')
-  link.href = url
   // Named by host so sets from several servers do not get mixed up.
-  link.download = `recovery-codes-${window.location.hostname}.txt`
-  link.click()
-  URL.revokeObjectURL(url)
+  downloadContent(
+    `recovery-codes-${window.location.hostname}.txt`,
+    `${codes.join('\n')}\n`,
+  )
 }
 
 interface RecoveryCodesStepProps {

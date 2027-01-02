@@ -51,5 +51,33 @@
     "partial": "一部のファイルは計測されていません。外部: {{external}}、スキップ: {{skipped}}。",
     "files": "読み込まれるファイル: {{value}}",
     "notMeasured": "未計測"
+  },
+  "impact": {
+    "title": "デプロイの影響",
+    "rollback": "ロールバック",
+    "verdict": {
+      "worse": "このデプロイ後に悪化:",
+      "ok": "明らかな悪化はありません。",
+      "not_enough_data": "このデプロイを判定するにはデータが不足しています。"
+    },
+    "reason": {
+      "errors": "エラー",
+      "latency": "レイテンシ",
+      "cpu": "CPU",
+      "memory": "メモリ"
+    },
+    "measure": "指標",
+    "before": "デプロイ前",
+    "after": "デプロイ後",
+    "metric": {
+      "requests": "リクエスト数",
+      "errors": "5xx の割合",
+      "p95": "p95 レイテンシ",
+      "cpu": "CPU",
+      "memory": "メモリ"
+    },
+    "window": "デプロイの前後 {{value}} 分を比較します。",
+    "filling": "デプロイ後のデータを収集中です。",
+    "notMeasured": "未計測"
   }
 }

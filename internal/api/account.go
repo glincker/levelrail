@@ -48,6 +48,10 @@ func (rt *Router) handleChangePassword(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: change password: load user failed", err)
 		return
 	}
+	if msg := rt.passwordProblem(r.Context(), "new password", req.NewPassword, user.Email, user.DisplayName); msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
 	if user.PasswordHash != nil {
 		if err := rt.stepUpAllowed(r, userID); err != nil {
 			rt.auditStepUpOutcome(r.Context(), r, userID, auditActionStepUpLocked, http.StatusTooManyRequests)

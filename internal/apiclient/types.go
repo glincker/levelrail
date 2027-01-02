@@ -44,6 +44,7 @@ type ServiceGPU struct {
 // ServiceProbe mirrors one of AppResource.Health's two probes (readiness
 // or liveness).
 type ServiceProbe struct {
+	Port            int               `json:"port,omitempty"`
 	Path            string            `json:"path"`
 	Scheme          string            `json:"scheme,omitempty"`
 	Host            string            `json:"host,omitempty"`
@@ -262,6 +263,8 @@ type AppResource struct {
 	ReplicaSpread *ReplicaSpreadNote `json:"replica_spread,omitempty"`
 	// DeployPause is set only when the next deploy will interrupt the app (GET only).
 	DeployPause *DeployPause `json:"deploy_pause,omitempty"`
+	// InstantUndo says whether a rollback only has to start the parked release (GET only).
+	InstantUndo *InstantUndoStatus `json:"instant_undo,omitempty"`
 	// Volumes mirrors internal/api's appResource.Volumes: this app's
 	// declared named Docker volumes, response-only (declared through
 	// app.yaml, not settable here).
@@ -275,6 +278,9 @@ type AppResource struct {
 	// image's own default CMD, response-only (declared through app.yaml's
 	// command: or a compose import, not settable here).
 	Command []string `json:"command,omitempty"`
+	// User and WorkingDir mirror internal/api's appResource; clear them with UpdateAppFields.
+	User       string `json:"user,omitempty"`
+	WorkingDir string `json:"working_dir,omitempty"`
 	// PullPolicy mirrors internal/api's appResource.PullPolicy: "always"
 	// forces a fresh image pull on every deploy, empty is the default
 	// pull-if-absent behavior. Response-only (declared through a compose
@@ -289,6 +295,14 @@ type AppResource struct {
 	// store.Tag attached to this app, response-only, set via POST/DELETE
 	// /api/v1/apps/{name}/tags (AttachAppTag/DetachAppTag).
 	Tags []string `json:"tags,omitempty"`
+}
+
+// InstantUndoStatus mirrors application.InstantUndoStatus.
+type InstantUndoStatus struct {
+	Ready     bool   `json:"ready"`
+	Code      string `json:"code,omitempty"`
+	Reason    string `json:"reason,omitempty"`
+	HeldUntil string `json:"held_until,omitempty"`
 }
 
 // TagResource mirrors internal/api's tagResource
@@ -466,6 +480,9 @@ type SetLogDrainRequest struct {
 	Token    string `json:"token,omitempty"`
 	Index    string `json:"index,omitempty"`
 	Username string `json:"username,omitempty"`
+	// ExpectedType and ExpectedTarget refuse the write when the stored drain differs.
+	ExpectedType   string `json:"expected_type,omitempty"`
+	ExpectedTarget string `json:"expected_target,omitempty"`
 }
 
 // BuildTriggerRequest mirrors internal/api's triggerBuildRequest
@@ -473,6 +490,8 @@ type SetLogDrainRequest struct {
 // rejects an empty one with 400), so every caller of TriggerBuild must
 // resolve a real ref before sending this, never leave it blank.
 type BuildTriggerRequest struct {
+	// Message says why, kept as the deploy's note.
+	Message   string                   `json:"message,omitempty"`
 	RepoURL   string                   `json:"repo_url"`
 	Ref       string                   `json:"ref"`
 	ImageRepo string                   `json:"image_repo,omitempty"`
@@ -527,6 +546,8 @@ type BuildTriggerRequestBuild struct {
 // a git-push-triggered deploy produces.
 type BuildTriggerResponse struct {
 	ID string `json:"id,omitempty"`
+	// Warning says the deploy message was not kept.
+	Warning string `json:"warning,omitempty"`
 	// Status is "queued" when the build waits behind another deploy.
 	Status        string `json:"status,omitempty"`
 	QueuePosition int    `json:"queue_position,omitempty"`
@@ -555,6 +576,8 @@ type BuildWebhookOutcome struct {
 // DeployTriggerRequest mirrors internal/api's deployTriggerRequest
 // (internal/api/deploys.go).
 type DeployTriggerRequest struct {
+	// Message says why, kept as the deploy's note.
+	Message string `json:"message,omitempty"`
 	Image   string `json:"image"`
 	Confirm bool   `json:"confirm,omitempty"`
 	// Pull re-resolves the tag and fails if the registry is unreachable.
@@ -590,6 +613,8 @@ type DeployTriggerResult struct {
 	WaitingForNode *NodeWait `json:"waiting_for_node,omitempty"`
 	// DeployID is the attempt this trigger created; empty from older servers.
 	DeployID string `json:"deploy_id,omitempty"`
+	// Warning is the server's note on an accepted deploy, such as a message it could not keep.
+	Warning string `json:"warning,omitempty"`
 	// Serving is "live" or "pending" for a Pages rollback; empty for other deploys.
 	Serving string `json:"serving,omitempty"`
 }
@@ -632,6 +657,8 @@ type DeployApprovalResource struct {
 	ComposePath      string   `json:"compose_path,omitempty"`
 	Profiles         []string `json:"profiles,omitzero"`
 	DeployedProfiles []string `json:"deployed_profiles,omitzero"`
+	// PortChoices is the port answers a held compose deploy would apply, one line each.
+	PortChoices []string `json:"port_choices,omitempty"`
 }
 
 // DeployApprovalListResult mirrors internal/api's
@@ -1265,6 +1292,7 @@ type DomainWAFResource struct {
 	RateLimitEnabled bool   `json:"rate_limit_enabled"`
 	RateLimitRPS     int    `json:"rate_limit_rps"`
 	RateLimitBurst   int    `json:"rate_limit_burst"`
+	ExcludedRuleIDs  []int  `json:"excluded_rule_ids"`
 }
 
 // SetDomainWAFRequest mirrors internal/api's setDomainWAFRequest.
@@ -1275,6 +1303,8 @@ type SetDomainWAFRequest struct {
 	WAFMode        string `json:"waf_mode,omitempty"`
 	RateLimitRPS   int    `json:"rate_limit_rps"`
 	RateLimitBurst int    `json:"rate_limit_burst"`
+	// ExcludedRuleIDs replaces the excluded rules; nil keeps the saved ones.
+	ExcludedRuleIDs *[]int `json:"excluded_rule_ids,omitempty"`
 }
 
 // DomainAuthGateResource mirrors internal/api's domainAuthGateResource.
@@ -1956,6 +1986,8 @@ type SetVolumeBackupScheduleRequest struct {
 	Continuous *bool  `json:"continuous,omitempty"`
 	// Timezone left out keeps the current zone; empty is UTC.
 	Timezone *string `json:"timezone,omitempty"`
+	// KeepRetention stops a zero Retain being replaced by the server default.
+	KeepRetention bool `json:"keep_retention,omitempty"`
 }
 
 // CloneRestoreResource mirrors internal/api's cloneRestoreResource
@@ -4758,6 +4790,7 @@ type MetricMarkerResource struct {
 // zero usage.
 type AppResourceUsageResource struct {
 	Name             string   `json:"name"`
+	Kind             string   `json:"kind,omitempty"`
 	CPUPercent       *float64 `json:"cpu_percent,omitempty"`
 	MemoryUsageBytes *float64 `json:"memory_usage_bytes,omitempty"`
 	MemoryLimitBytes *float64 `json:"memory_limit_bytes,omitempty"`
@@ -4859,7 +4892,7 @@ type AuditLogEntryResource struct {
 	Detail json.RawMessage `json:"detail,omitempty"`
 }
 
-// ListAuditLogOptions is ListAuditLog's and DownloadAuditLogCSV's shared
+// ListAuditLogOptions is ListAuditLog's and DownloadAuditLogCSVPage's shared
 // query input, mirroring GET /api/v1/audit-log's own ?limit/?before/
 // ?path/?method/?client_kind params (internal/api/audit.go). Zero values
 // omit the param, the same convention ListBackupsOptions establishes.
@@ -4867,6 +4900,7 @@ type ListAuditLogOptions struct {
 	Limit      int
 	Before     string
 	Path       string
+	PathUnder  string // the path and everything below it
 	Method     string
 	ClientKind string
 	Search     string // case-insensitive substring across actor, ability, method, path, remote addr

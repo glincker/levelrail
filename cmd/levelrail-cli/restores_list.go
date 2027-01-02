@@ -16,6 +16,8 @@ func restoresListUsage(prog, synopsis, what string) string {
 Lists %[6]s.
 
 Flags:
+  --status string          only attempts whose status matches (case-insensitive)
+  --limit int              show at most this many attempts
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")
@@ -46,6 +48,7 @@ func runRestoresList(prog, label, synopsis, what string, nargs int, args []strin
 	fetch func(context.Context, *Client, []string) ([]restoreHistoryResource, error)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the history as a JSON array to stdout and nothing else", stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, restoresListUsage(prog, synopsis, what)) }
+	lo := registerStatusLimit(fs)
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -61,6 +64,7 @@ func runRestoresList(prog, label, synopsis, what string, nargs int, args []strin
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list restores: %w", err))
 	}
+	history = applyListOpts(history, lo)
 	return writeResult(stdout, stderr, of, history, func() { printRestoreHistoryTable(stdout, history) })
 }
 
@@ -72,7 +76,7 @@ func printRestoreHistoryTable(out io.Writer, history []restoreHistoryResource) {
 	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tBACKUP\tSTATUS\tSTARTED\tFINISHED\tERROR")
 	for _, h := range history {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", h.ID, h.BackupHistoryID, h.Status, h.StartedAt, dashIfEmpty(h.FinishedAt), dashIfEmpty(h.Error))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", h.ID, h.BackupHistoryID, h.Status, h.StartedAt, orDash(h.FinishedAt), orDash(h.Error))
 	}
 	_ = tw.Flush()
 }
@@ -83,6 +87,7 @@ func runPITRRestores(prog string, args []string, stdout, stderr io.Writer, looku
 	fs.Usage = func() {
 		_, _ = fmt.Fprint(stderr, restoresListUsage(prog, "pitr restores <database>", "a database's point-in-time restore attempt history"))
 	}
+	lo := registerStatusLimit(fs)
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -98,6 +103,7 @@ func runPITRRestores(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list pitr restores for database %q: %w", name, err))
 	}
+	history = applyListOpts(history, lo)
 	return writeResult(stdout, stderr, of, history, func() {
 		if len(history) == 0 {
 			_, _ = fmt.Fprintln(stdout, "no point-in-time restores")
@@ -106,15 +112,8 @@ func runPITRRestores(prog string, args []string, stdout, stderr io.Writer, looku
 		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tBASE BACKUP\tTARGET TIME\tSTATUS\tSTARTED\tERROR")
 		for _, h := range history {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", h.ID, h.BaseBackupHistoryID, h.TargetTimestamp, h.Status, h.StartedAt, dashIfEmpty(h.Error))
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", h.ID, h.BaseBackupHistoryID, h.TargetTimestamp, h.Status, h.StartedAt, orDash(h.Error))
 		}
 		_ = tw.Flush()
 	})
-}
-
-func dashIfEmpty(s string) string {
-	if s == "" {
-		return "-"
-	}
-	return s
 }

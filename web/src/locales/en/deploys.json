@@ -285,7 +285,14 @@
     "quickShare": "{{weight}}% test",
     "quickStaged": "Staged {{stages}}",
     "summaryShare": "Sends {{weight}}% of requests to the new release. You promote it.",
-    "summaryStaged": "Steps through {{stages}}% and rolls back if errors or latency rise."
+    "summaryStaged": "Steps through {{stages}}% and rolls back if errors or latency rise.",
+    "invalid": {
+      "share": "Traffic share must be a whole number from 1 to 99.",
+      "setShare": "Traffic share must be a whole number from 0 to 99.",
+      "stages": "Stages must be whole numbers from 1 to 100, separated by commas.",
+      "maxError": "Max error rise must be above 0 and at most 100, or left empty.",
+      "maxP95": "Max p95 ratio must be above 1, or left empty."
+    }
   },
   "templateUpgrade": {
     "badge": "Template update available",
@@ -620,6 +627,16 @@
       "copyFailed": "Could not copy to the clipboard.",
       "allowSaved": "Allowlist saved."
     },
+    "history": {
+      "button": "History",
+      "title": "Recent requests",
+      "empty": "No requests recorded yet.",
+      "accepted": "Accepted",
+      "refused": "Refused",
+      "runAgain": "Run again",
+      "running": "Running again.",
+      "loadError": "Could not load the requests."
+    },
     "suggestLabel": "Suggested names",
     "suggest": {
       "cms": "cms-publish",
@@ -851,7 +868,8 @@
     "file": "Compose file: {{path}}",
     "profiles": "Profiles: {{names}}",
     "change": "Profiles change from {{before}} to {{after}}",
-    "none": "none"
+    "none": "none",
+    "ports": "Port choices to apply:"
   },
   "approvalBanner": {
     "approved": "Approved: {{app}} now targets {{image}}.",
@@ -1280,6 +1298,10 @@
     "expectedStatus": "Expected status",
     "expectedStatusHelp": "Codes or ranges, e.g. 200-399 or 200,204.",
     "hostHeader": "Host header",
+    "port": "Health check port",
+    "portHelp": "Only if the check listens on another port than the app. Empty uses the app port.",
+    "tcpSummaryPort": "TCP connect to port {{port}}",
+    "httpSummaryPort": "{{scheme}} {{path}} on port {{port}}, expects {{status}}",
     "interval": "Interval (seconds)",
     "timeout": "Timeout (seconds)",
     "failures": "Failure threshold",

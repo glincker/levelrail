@@ -2,9 +2,10 @@ package api
 
 import (
 	"os"
-	"strconv"
 	"sync"
 	"time"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Hub tuning, all overridable by environment.
@@ -19,24 +20,15 @@ const (
 )
 
 func envInt(name string, def int) int {
-	if n, err := strconv.Atoi(os.Getenv(name)); err == nil && n > 0 {
-		return n
-	}
-	return def
+	return envnum.IntPos(os.Getenv(name), def)
 }
 
 func envFloat(name string, def float64) float64 {
-	if f, err := strconv.ParseFloat(os.Getenv(name), 64); err == nil && f > 0 {
-		return f
-	}
-	return def
+	return envnum.FloatPos(os.Getenv(name), def)
 }
 
 func envDuration(name string, def time.Duration) time.Duration {
-	if d, err := time.ParseDuration(os.Getenv(name)); err == nil && d > 0 {
-		return d
-	}
-	return def
+	return envnum.DurationPos(os.Getenv(name), def)
 }
 
 type hubSecret struct {

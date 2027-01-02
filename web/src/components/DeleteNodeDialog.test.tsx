@@ -4,6 +4,7 @@ import { initReactI18next } from 'react-i18next'
 import { describe, expect, it, vi } from 'vitest'
 import nodeRetireEn from '../locales/en/nodeRetire.json'
 import nodesEn from '../locales/en/nodes.json'
+import { ApiError } from '../lib/apiError'
 import { DeleteNodeDialog } from './DeleteNodeDialog'
 
 void i18next.use(initReactI18next).init({
@@ -18,8 +19,18 @@ const resources = vi.hoisted(() => ({ current: {} }))
 vi.mock('../queries/nodeResources', () => ({
   useNodeResources: () => resources.current,
 }))
+const mutation = vi.hoisted(() => {
+  const current: { error?: Error } = {}
+  return { current, mutate: vi.fn() }
+})
 vi.mock('../queries/nodes', () => ({
-  useDeleteNode: () => ({ isPending: false, isError: false, reset: vi.fn() }),
+  useDeleteNode: () => ({
+    isPending: false,
+    isError: !!mutation.current.error,
+    error: mutation.current.error,
+    mutate: mutation.mutate,
+    reset: vi.fn(),
+  }),
   useNode: () => ({ data: undefined }),
 }))
 
@@ -57,5 +68,32 @@ describe('DeleteNodeDialog', () => {
     openDialog({})
     expect(screen.getByRole('alert')).toHaveTextContent('hetzner')
     provisions.current = []
+  })
+
+  it('offers force only for pending spread cleanup', () => {
+    mutation.current = {
+      error: new ApiError(
+        409,
+        'node "w1" still has spread cleanup pending; let the rollout finish, or retry with ?force=true to drop the cleanup rows',
+      ),
+    }
+    openDialog({})
+    fireEvent.click(
+      screen.getByRole('button', { name: nodesEn.delete.forceConfirm }),
+    )
+    expect(mutation.mutate).toHaveBeenCalledWith(
+      { id: 'n1', force: true },
+      expect.anything(),
+    )
+    mutation.current = {}
+  })
+
+  it('offers no force for another conflict', () => {
+    mutation.current = { error: new ApiError(409, 'node "w1" is busy') }
+    openDialog({})
+    expect(
+      screen.queryByRole('button', { name: nodesEn.delete.forceConfirm }),
+    ).not.toBeInTheDocument()
+    mutation.current = {}
   })
 })

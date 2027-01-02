@@ -29,6 +29,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { downloadContent } from '../lib/download'
 
 const RecordingNotice = lazy(() =>
   import('@/components/apps/RecordingNotice').then((m) => ({
@@ -152,14 +153,10 @@ export function AppTerminal({
   const downloadOutput = () => {
     const term = terminalRef.current
     if (!term) return
-    const url = URL.createObjectURL(
-      new Blob([sessionText(term)], { type: 'text/plain' }),
+    downloadContent(
+      logFileName(new Date(), `${name}-terminal`),
+      sessionText(term),
     )
-    const a = document.createElement('a')
-    a.href = url
-    a.download = logFileName(new Date(), `${name}-terminal`)
-    a.click()
-    URL.revokeObjectURL(url)
   }
 
   const start = useCallback(() => {

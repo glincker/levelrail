@@ -7,6 +7,7 @@ import (
 	"os"
 	"strconv"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -56,7 +57,7 @@ func (c *Controller) provisionBinlogVolume(ctx context.Context, volName string) 
 	if err != nil {
 		return fmt.Errorf("provision binlog volume: %w", err)
 	}
-	defer func() { _ = c.runtime.Remove(context.Background(), id, true) }()
+	defer func() { _ = docker.RemoveDetached(context.Background(), c.runtime, id) }()
 	cmd := []string{"chown", "-R", fmt.Sprintf("%d:%d", dbTLSUID, dbTLSGID), certsHelperMountPath}
 	rc, err := c.runtime.Exec(ctx, id, cmd)
 	if err != nil {

@@ -109,7 +109,8 @@ export function StatusDot({ status }: { status: AppStatusSummary }) {
   return (
     <span
       className={cn(
-        'relative size-2 shrink-0 rounded-full',
+        'size-2 shrink-0 rounded-full',
+        deploying && 'ring-2 ring-tone-warning-solid/25',
         deploying
           ? TONE.warning.solid
           : isAsleepStatus(status)
@@ -119,17 +120,7 @@ export function StatusDot({ status }: { status: AppStatusSummary }) {
       role="img"
       aria-label={label}
       title={label}
-    >
-      {deploying ? (
-        <span
-          aria-hidden="true"
-          className={cn(
-            'absolute inset-0 animate-ping rounded-full opacity-70 motion-reduce:animate-none',
-            TONE.warning.solid,
-          )}
-        />
-      ) : null}
-    </span>
+    />
   )
 }
 

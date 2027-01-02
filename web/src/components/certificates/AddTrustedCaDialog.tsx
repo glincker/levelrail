@@ -6,14 +6,16 @@ import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
+import { useTextFilePick } from '../../hooks/useTextFilePick'
 import { useAddTrustedCa, type TrustedCa } from '../../queries/trustedCas'
 import { DropZone, FileTile, PasteField, PasteToggle } from './CertDropZone'
 import { daysLeft, formatDay } from './trustedCaDates'
 
 function AddForm({ onDone }: { onDone: () => void }) {
   const formId = useId()
-  const { t, i18n } = useTranslation('trustedCas')
+  const { t } = useTranslation('trustedCas')
   const add = useAddTrustedCa()
+  const picker = useTextFilePick()
   const [name, setName] = useState('')
   const [pem, setPem] = useState('')
   const [fileName, setFileName] = useState<string>()
@@ -28,8 +30,8 @@ function AddForm({ onDone }: { onDone: () => void }) {
   }
 
   const takeFile = async (file: File | undefined) => {
-    if (!file) return
-    const text = await file.text()
+    const text = await picker.read(file)
+    if (!file || text === null) return
     setFileName(file.name)
     edit(() => {
       setPem(text)
@@ -83,6 +85,11 @@ function AddForm({ onDone }: { onDone: () => void }) {
           void takeFile(files[0])
         }}
       />
+      {picker.error ? (
+        <p role="alert" className="text-sm text-tone-danger">
+          {picker.error}
+        </p>
+      ) : null}
       <ul>
         <FileTile
           icon={CertificateGlassIcon}
@@ -127,7 +134,7 @@ function AddForm({ onDone }: { onDone: () => void }) {
           <dd className="break-all">{preview.subject}</dd>
           <dt className="text-muted-foreground">{t('columns.expires')}</dt>
           <dd>
-            {formatDay(preview.not_after, i18n.language)}{' '}
+            {formatDay(preview.not_after)}{' '}
             {t('daysLeft', { count: daysLeft(preview.not_after) })}
           </dd>
           <dt className="text-muted-foreground">{t('columns.fingerprint')}</dt>

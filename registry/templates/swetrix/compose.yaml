@@ -53,7 +53,7 @@ services:
             retries: 10
             start_period: 60s
     clickhouse:
-        image: clickhouse:26.8.36.3
+        image: clickhouse:26.8.61.11
         environment:
             CLICKHOUSE_DB: analytics
             CLICKHOUSE_USER: default

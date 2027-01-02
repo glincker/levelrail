@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/collapsible'
 import { toast } from '@/components/ui/toast'
 import { CleanUpDockerDialog } from '../CleanUpDockerDialog'
+import { CostIdleDatabaseSleep } from '../costs/CostIdleDatabaseSleep'
 import { ApplyFindingDialog } from './ApplyFindingDialog'
 import { EvidenceChart } from './EvidenceChart'
 import {
@@ -251,6 +252,9 @@ export function FindingCard({ finding: f }: { finding: AdvisorFinding }) {
           <Button size="sm" onClick={() => setApplyOpen(true)}>
             {t('finding.apply')}
           </Button>
+        ) : null}
+        {f.kind === 'idle_database' && f.can_sleep && !f.state ? (
+          <CostIdleDatabaseSleep name={f.resource.name} />
         ) : null}
         {f.action?.type === 'prune_docker' || f.kind === 'disk_forecast' ? (
           <CleanUpDockerDialog />

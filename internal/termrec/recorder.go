@@ -37,8 +37,7 @@ type Store interface {
 	FinishTerminalRecording(ctx context.Context, id, state string, exitCode, masked int, endedAt time.Time) error
 	GetTerminalRecording(ctx context.Context, id string) (store.TerminalRecording, error)
 	ListAppTerminalRecordings(ctx context.Context, app, incarnation string, limit int) ([]store.TerminalRecording, error)
-	ListTerminalRecordingApps(ctx context.Context) ([]string, error)
-	ListTerminalRecordings(ctx context.Context, apps []string, limit int) ([]store.TerminalRecording, error)
+	ListTerminalRecordings(ctx context.Context, limit, offset int) ([]store.TerminalRecording, error)
 	ListTerminalRecordingChunks(ctx context.Context, id string, after, limit int) ([]store.TerminalRecordingChunk, error)
 	DeleteTerminalRecording(ctx context.Context, id string) error
 }

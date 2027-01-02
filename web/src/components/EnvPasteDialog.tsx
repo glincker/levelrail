@@ -7,6 +7,7 @@ import {
   type EnvEntry,
   type EnvImportRow,
 } from '../lib/envParse'
+import { useTextFilePick } from '../hooks/useTextFilePick'
 import { EnvTextWarnings } from './env/EnvTextWarnings'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -95,6 +96,8 @@ export function EnvPasteDialog({
   const [conflict, setConflict] = useState<ConflictChoice>('overwrite')
   const [isDragging, setIsDragging] = useState(false)
   const [fileError, setFileError] = useState<string | undefined>()
+  const picker = useTextFilePick()
+  const readError = picker.error ?? fileError
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const rows = useMemo(
@@ -117,32 +120,27 @@ export function EnvPasteDialog({
   const reset = () => {
     setText('')
     setFileError(undefined)
+    picker.setError(null)
     setIsDragging(false)
     setConflict('overwrite')
   }
 
-  const importEnvFile = (file: File) => {
+  const importEnvFile = async (file: File) => {
     setFileError(undefined)
-    const reader = new FileReader()
-    reader.onload = () => {
-      const content = typeof reader.result === 'string' ? reader.result : ''
-      if (parseEnvBlock(content).length === 0) {
-        setFileError(t('paste.noPairs', { name: file.name }))
-        return
-      }
-      setText(content)
+    const content = await picker.read(file)
+    if (content === null) return
+    if (parseEnvBlock(content).length === 0) {
+      setFileError(t('paste.noPairs', { name: file.name }))
+      return
     }
-    reader.onerror = () => {
-      setFileError(t('paste.readError', { name: file.name }))
-    }
-    reader.readAsText(file)
+    setText(content)
   }
 
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault()
     setIsDragging(false)
     const file = e.dataTransfer.files?.[0]
-    if (file) importEnvFile(file)
+    if (file) void importEnvFile(file)
   }
 
   return (
@@ -153,6 +151,7 @@ export function EnvPasteDialog({
         if (!next) reset()
       }}
       size="md"
+      keepOpenOnOutsidePress={text !== ''}
       trigger={
         <DialogTrigger
           render={<Button type="button" variant="outline" size="sm" />}
@@ -203,14 +202,14 @@ export function EnvPasteDialog({
             aria-label={t('paste.upload')}
             onChange={(e) => {
               const file = e.target.files?.[0]
-              if (file) importEnvFile(file)
+              if (file) void importEnvFile(file)
               e.target.value = ''
             }}
           />
         </div>
-        {fileError ? (
+        {readError ? (
           <Alert variant="destructive">
-            <AlertDescription>{fileError}</AlertDescription>
+            <AlertDescription>{readError}</AlertDescription>
           </Alert>
         ) : null}
         <Textarea

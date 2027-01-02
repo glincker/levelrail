@@ -42,7 +42,7 @@ function CaRow({
   warnDays: number | undefined
   onRemove: (ca: TrustedCa) => void
 }) {
-  const { t, i18n } = useTranslation('trustedCas')
+  const { t } = useTranslation('trustedCas')
   const days = daysLeft(ca.not_after)
   const health = healthOf(days, warnDays)
   return (
@@ -78,7 +78,7 @@ function CaRow({
         days={days}
         tone={HEALTH_TONE[health]}
         label={days < 0 ? t('expired') : t('daysLeft', { count: days })}
-        date={formatDay(ca.not_after, i18n.language)}
+        date={formatDay(ca.not_after)}
       />
       <span className="ml-auto flex shrink-0 items-center">
         <RowMenu label={t('rowMore', { name: ca.name })}>

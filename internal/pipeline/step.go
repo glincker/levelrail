@@ -497,7 +497,7 @@ func (jr *jobRun) checkout(ctx context.Context, k int, url, token string) error 
 	if err != nil {
 		return fmt.Errorf("create checkout container: %w", err)
 	}
-	defer func() { _ = jr.rt.Remove(context.WithoutCancel(ctx), id, true) }()
+	defer func() { _ = docker.RemoveDetached(ctx, jr.rt, id) }()
 	if err := jr.rt.Start(ctx, id); err != nil {
 		return fmt.Errorf("start checkout container: %w", err)
 	}

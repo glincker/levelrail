@@ -7,9 +7,9 @@ import (
 	"net/url"
 	"os"
 	"path"
-	"strconv"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/importplan"
 	"github.com/glincker/levelrail/internal/repolayout"
 )
@@ -26,10 +26,7 @@ const (
 )
 
 func envInt(name string, def int) int {
-	if v, err := strconv.Atoi(os.Getenv(name)); err == nil && v > 0 {
-		return v
-	}
-	return def
+	return envnum.IntPos(os.Getenv(name), def)
 }
 
 // budget caps how many file bodies, and how many bytes of each, one

@@ -38,6 +38,7 @@ import {
 import { formatTime } from '@/lib/formatDate'
 import { formatSize } from '@/lib/format'
 import { SpinIcon } from '@/components/ui/levelrail-loader'
+import { useNow } from '../../hooks/useNow'
 
 // Fixes nothing can apply for the user: the label is shown as advice beside an honest Retry.
 const ADVICE_FIXES = [
@@ -155,7 +156,6 @@ export function ProvisioningView({
   stored?: PendingSettings
 }) {
   const { t } = useTranslation('databases')
-  const [now, setNow] = useState(() => Date.now())
   const [confirming, setConfirming] = useState<string | null>(null)
   const [editing, setEditing] = useState(false)
   const [raising, setRaising] = useState(false)
@@ -167,15 +167,7 @@ export function ProvisioningView({
   const copyTimer = useRef<number>(0)
   const calm = prefersReducedMotion()
   const active = attempt.status === 'in_progress'
-  useEffect(() => {
-    if (!active) return
-    const id = window.setInterval(() => {
-      setNow(Date.now())
-    }, 1000)
-    return () => {
-      window.clearInterval(id)
-    }
-  }, [active])
+  const now = useNow(1000, active)
 
   const current = attempt.steps.find((s) => s.status === 'started')
   const fixes = attempt.failure?.fixes?.length

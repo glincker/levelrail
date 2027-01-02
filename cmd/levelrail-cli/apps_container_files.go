@@ -19,7 +19,7 @@ func containerFilesUsage(prog string) string {
   %[1]s apps container-files <name> [--param path=/]                 list a folder
   %[1]s apps container-files put <name> <path> --from <local-file>   upload or replace a file
   %[1]s apps container-files mkdir <name> <path>                     create a folder
-  %[1]s apps container-files rm <name> <path> [--recursive]          delete a file or folder
+  %[1]s apps container-files rm <name> <path> [--recursive] [--yes]  delete a file or folder (asks on a terminal)
 
 Every form also takes --api-url, --token, --profile, --json, --output and --query.
 `, prog)
@@ -50,12 +50,13 @@ func runContainerFilesWrite(prog, verb string, args []string, stdout, stderr io.
 	label := "apps container-files " + verb
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the API result as JSON to stdout and nothing else", stderr)
 	var from string
-	var recursive bool
+	var recursive, yes bool
 	switch verb {
 	case "put":
 		fs.StringVar(&from, "from", "", "local file to upload")
 	case "rm":
 		fs.BoolVar(&recursive, "recursive", false, "delete a folder and everything in it")
+		fs.BoolVar(&yes, "yes", false, "delete without asking for confirmation")
 	}
 	setUsage(fs, stderr, fmt.Sprintf("%s\nFlags:\n", containerFilesUsage(prog)))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -83,8 +84,13 @@ func runContainerFilesWrite(prog, verb string, args []string, stdout, stderr io.
 	case "mkdir":
 		method, done, target = http.MethodPost, "created", target+"/mkdir"
 	case "rm":
+		question := fmt.Sprintf("Delete %s on %s", pos[1], pos[0])
 		if recursive {
 			query.Set("recursive", "true")
+			question = fmt.Sprintf("Delete %s and everything in it on %s", pos[1], pos[0])
+		}
+		if err := confirmOnTerminal(os.Stdin, stderr, question, yes); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
 		}
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)

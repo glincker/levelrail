@@ -135,7 +135,7 @@ func chatRequestBuilder(kind NotifyKind, target, text string) (func(context.Cont
 	if err != nil {
 		return nil, err
 	}
-	form := url.Values{"type": {"stream"}, "to": {t.stream}, "topic": {truncateChat(t.topic, 60)}, "content": {text}}.Encode()
+	form := url.Values{"type": {"stream"}, "to": {t.stream}, "topic": {truncateNotice(t.topic, 60)}, "content": {text}}.Encode()
 	return func(ctx context.Context) (*http.Request, error) {
 		req, err := http.NewRequestWithContext(ctx, http.MethodPost, t.base+"/api/v1/messages", strings.NewReader(form))
 		if err != nil {
@@ -164,13 +164,6 @@ func doChatRequest(ctx context.Context, client *http.Client, build func(context.
 		return &notifyHTTPError{statusCode: resp.StatusCode, retryAfter: parseRetryAfter(resp.Header)}
 	}
 	return nil
-}
-
-func truncateChat(s string, n int) string {
-	if len(s) <= n {
-		return s
-	}
-	return s[:n]
 }
 
 func notifyMatrix(ctx context.Context, client *http.Client, target string, ev Event) error {

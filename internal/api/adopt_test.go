@@ -47,6 +47,9 @@ func TestAdoptDiscoverySkipsUnreadableContainers(t *testing.T) {
 		if w.Code != tt.want {
 			t.Errorf("%s: code = %d, want %d: %s", name, w.Code, tt.want, w.Body)
 		}
+		if tt.want == http.StatusOK && !strings.Contains(w.Body.String(), `"unreadable":1`) {
+			t.Errorf("%s: unreadable count missing: %s", name, w.Body)
+		}
 	}
 }
 

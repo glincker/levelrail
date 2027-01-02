@@ -9,6 +9,7 @@ import type { ResolvedTimeRange } from '../lib/timeRange'
 import { formatDateTime } from '@/lib/formatDate'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
+import { useUndoable } from './ui/toast'
 
 // Adds notes to an app's charts and lists the ones inside the shown range.
 export function ChartNotesPanel({
@@ -28,7 +29,21 @@ export function ChartNotesPanel({
   const { data, error } = useChartNotes(appName)
   const create = useCreateChartNote(appName)
   const remove = useDeleteChartNote(appName)
+  const { t: tc } = useTranslation('common')
+  const undoable = useUndoable()
+  const [hidden, setHidden] = useState<string[]>([])
+  const unhide = (id: string) => setHidden((h) => h.filter((x) => x !== id))
+  const removeLater = (id: string) => {
+    setHidden((h) => [...h, id])
+    undoable({
+      title: t('chartNotes.deleted'),
+      undoLabel: tc('undo.action'),
+      onCommit: () => remove.mutate(id, { onSettled: () => unhide(id) }),
+      onUndo: () => unhide(id),
+    })
+  }
   const shown = (data?.notes ?? []).filter((n) => {
+    if (hidden.includes(n.id)) return false
     const at = Date.parse(n.at)
     return at >= range.from.getTime() && at <= range.to.getTime()
   })
@@ -105,9 +120,8 @@ export function ChartNotesPanel({
                 size="sm"
                 variant="ghost"
                 aria-label={t('chartNotes.deleteNote', { text: n.text })}
-                disabled={remove.isPending}
                 onClick={() => {
-                  remove.mutate(n.id)
+                  removeLater(n.id)
                 }}
               >
                 {t('chartNotes.delete')}

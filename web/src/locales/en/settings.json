@@ -1099,7 +1099,9 @@
       "confirmTitle": "Restore {{name}}?",
       "confirmDescription": "The snapshot is verified again before it is staged, and applied during the next start before the database opens.",
       "consequenceKept": "The current database file is kept beside it, not deleted.",
-      "consequenceRestart": "Changes made after the snapshot was taken are not in it."
+      "consequenceRestart": "Changes made after the snapshot was taken are not in it.",
+      "restartTitle": "Restart and apply {{name}}?",
+      "restartBody": "The control plane restarts now and replaces the database with this snapshot."
     },
     "guard": {
       "title": "Reconcile protection",
@@ -1553,15 +1555,13 @@
     "table": {
       "label": "Backup targets",
       "name": "Name",
-      "provider": "Provider",
       "bucket": "Bucket",
-      "region": "Region / endpoint",
       "connected": "Connected",
       "test": "Test connection",
       "testing": "Testing...",
       "testOk": "\"{{name}}\" connected successfully.",
       "testFailed": "\"{{name}}\" failed to connect.",
-      "encryption": "Dump encryption",
+      "protection": "Protection",
       "drill": "Restore drill",
       "drilling": "Drilling...",
       "drillOk": "\"{{name}}\" passed the restore drill.",
@@ -1570,7 +1570,7 @@
       "drillDeleteAllowedTitle": "\"{{name}}\": these credentials can erase backups",
       "drillDeleteDenied": "The drill sample could not be deleted, so these credentials may not be able to erase backups.",
       "storage": "Storage",
-      "incremental": "Volume backups"
+      "actions": "Actions"
     },
     "encryption": {
       "on": "Encrypted",
@@ -1903,7 +1903,9 @@
         "network_and_browser_changed": "The network and browser changed since this session signed in."
       },
       "showAll": "Show all {{total}} sessions",
-      "showFewer": "Show fewer"
+      "showFewer": "Show fewer",
+      "kept": "Kept signed in",
+      "until": "Signed in until {{date}}"
     },
     "tokens": {
       "title": "My API tokens",
@@ -3672,11 +3674,15 @@
     },
     "backdrop": {
       "title": "Background",
-      "description": "Branded adds a soft colour wash behind the app. Plain keeps the background fully dark or light.",
+      "description": "Choose a background for the glass look. Restrained uses a solid background.",
       "branded": "Branded",
       "brandedHint": "Soft colour wash",
       "plain": "Plain",
-      "plainHint": "No wash, solid background"
+      "plainHint": "No wash, solid background",
+      "horizon": "Horizon",
+      "horizonHint": "Accent along the bottom",
+      "bloom": "Bloom",
+      "bloomHint": "Soft light at the top"
     },
     "radius": {
       "title": "Corner roundness",
@@ -3810,7 +3816,12 @@
     "tenantId": "Tenant ID",
     "errVaultName": "Enter a key vault name of 3 to 24 letters, digits or dashes.",
     "errAzureCreds": "Enter the tenant ID, client ID and client secret (IDs cannot contain colons or spaces).",
-    "azureHint": "Credentials are write-only. Leave all three empty to keep the stored ones. Reference form:"
+    "azureHint": "Credentials are write-only. Leave all three empty to keep the stored ones. Reference form:",
+    "projectId": "Project ID",
+    "appId": "App ID",
+    "gcpKey": "Service account key (JSON)",
+    "errProjectId": "Enter the project ID.",
+    "errScalewayRegion": "Enter a region such as fr-par."
   },
   "secretBackend": {
     "warningsTitle": "Connection warnings"
@@ -3997,6 +4008,7 @@
     "imported": "Imported. This is your photo now.",
     "paste": "Paste",
     "useGravatar": "Use my Gravatar",
+    "gravatarNeedsHttps": "Gravatar needs HTTPS. Open this dashboard over https to use it.",
     "gravatarShort": "Use the picture linked to your email.",
     "gravatarStop": "Turn off Gravatar",
     "gravatarTip": "How Gravatar works",
@@ -4197,6 +4209,9 @@
     "testFirst": "Test the connection before saving (writes and deletes a probe object)",
     "connecting": "Connecting...",
     "connect": "Connect",
+    "test": "Test connection",
+    "testing": "Testing...",
+    "testPassed": "Connection works. Nothing is saved yet.",
     "cancel": "Cancel"
   },
   "githubCard": {

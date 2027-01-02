@@ -30,30 +30,33 @@ type rawFile struct {
 }
 
 type rawService struct {
-	Image       string            `yaml:"image"`
-	Build       *rawBuild         `yaml:"build"`
-	Environment Environment       `yaml:"environment"`
-	Ports       []Port            `yaml:"ports"`
-	Volumes     []Volume          `yaml:"volumes"`
-	Labels      map[string]string `yaml:"labels"`
-	Networks    Networks          `yaml:"networks"`
-	Restart     string            `yaml:"restart"`
-	Healthcheck *Healthcheck      `yaml:"healthcheck"`
-	DependsOn   DependsOn         `yaml:"depends_on"`
-	Command     Command           `yaml:"command"`
-	Entrypoint  Command           `yaml:"entrypoint"`
-	User        string            `yaml:"user"`
-	WorkingDir  string            `yaml:"working_dir"`
-	PullPolicy  string            `yaml:"pull_policy"`
-	Deploy      *Deploy           `yaml:"deploy"`
-	Scale       yamlScalarString  `yaml:"scale"`
-	Secrets     []any             `yaml:"secrets"`
-	Configs     []any             `yaml:"configs"`
-	Files       []spec.File       `yaml:"-"`
-	Profiles    []string          `yaml:"profiles"`
-	MemLimit    yamlScalarString  `yaml:"mem_limit"`
-	CPUs        yamlScalarString  `yaml:"cpus"`
-	ShmSize     yamlScalarString  `yaml:"shm_size"`
+	Image       string      `yaml:"image"`
+	Build       *rawBuild   `yaml:"build"`
+	Environment Environment `yaml:"environment"`
+	Ports       []Port      `yaml:"ports"`
+	chosen      *portPlan
+	Volumes     []Volume         `yaml:"volumes"`
+	Labels      Labels           `yaml:"labels"`
+	Networks    Networks         `yaml:"networks"`
+	Restart     string           `yaml:"restart"`
+	Healthcheck *Healthcheck     `yaml:"healthcheck"`
+	DependsOn   DependsOn        `yaml:"depends_on"`
+	Command     Command          `yaml:"command"`
+	Entrypoint  Command          `yaml:"entrypoint"`
+	User        string           `yaml:"user"`
+	WorkingDir  string           `yaml:"working_dir"`
+	PullPolicy  string           `yaml:"pull_policy"`
+	Deploy      *Deploy          `yaml:"deploy"`
+	Scale       yamlScalarString `yaml:"scale"`
+	// Set by resolving, never parsed. They mirror Service, which this converts to.
+	scaleWritten, restartWritten string
+	Secrets                      []any            `yaml:"secrets"`
+	Configs                      []any            `yaml:"configs"`
+	Files                        []spec.File      `yaml:"-"`
+	Profiles                     []string         `yaml:"profiles"`
+	MemLimit                     yamlScalarString `yaml:"mem_limit"`
+	CPUs                         yamlScalarString `yaml:"cpus"`
+	ShmSize                      yamlScalarString `yaml:"shm_size"`
 	// Allowlisted runtime tuning keys, mapped by runtimeFromService.
 	Tmpfs           stringList             `yaml:"tmpfs"`
 	Ulimits         map[string]spec.Ulimit `yaml:"ulimits"`
@@ -141,9 +144,18 @@ type Environment map[string]string
 func (e *Environment) UnmarshalYAML(node *yaml.Node) error {
 	switch node.Kind {
 	case yaml.MappingNode:
-		var m map[string]string
-		if err := node.Decode(&m); err != nil {
+		var values map[string]*string
+		if err := node.Decode(&values); err != nil {
 			return fmt.Errorf("environment: %w", err)
+		}
+		m := make(map[string]string, len(values))
+		for key, value := range values {
+			switch {
+			case value != nil:
+				m[key] = *value
+			case !isBareEnvName(key):
+				m[key] = ""
+			}
 		}
 		*e = m
 		return nil
@@ -154,8 +166,10 @@ func (e *Environment) UnmarshalYAML(node *yaml.Node) error {
 		}
 		m := make(map[string]string, len(items))
 		for _, item := range items {
-			key, value, _ := strings.Cut(item, "=")
-			m[key] = value
+			key, value, hasValue := strings.Cut(item, "=")
+			if hasValue || !isBareEnvName(key) {
+				m[key] = value
+			}
 		}
 		*e = m
 		return nil
@@ -228,7 +242,7 @@ func (d *DependsOn) UnmarshalYAML(node *yaml.Node) error {
 func (p *Port) UnmarshalYAML(node *yaml.Node) error {
 	switch node.Kind {
 	case yaml.ScalarNode:
-		return p.parsePortShortForm(node.Value)
+		return p.parseOrDefer(node.Value)
 	case yaml.MappingNode:
 		return p.parsePortLongForm(node)
 	default:
@@ -288,6 +302,16 @@ func (p *Port) parsePortLongForm(node *yaml.Node) error {
 	}
 	if raw.Target == "" {
 		return fmt.Errorf("ports: target is required")
+	}
+	if strings.Contains(string(raw.Target)+string(raw.Published), "$") {
+		short := string(raw.Target)
+		if raw.Published != "" {
+			short = string(raw.Published) + ":" + short
+		}
+		if raw.Protocol != "" {
+			short += "/" + raw.Protocol
+		}
+		return p.parseOrDefer(short)
 	}
 	target, err := parsePort(string(raw.Target))
 	if err != nil {
@@ -383,6 +407,9 @@ func (v *Volume) parseVolumeShortForm(raw string) error {
 	if strings.HasPrefix(left, ".") {
 		return fmt.Errorf("volumes: %q: relative bind-mount paths are not supported, use an absolute path", raw)
 	}
+	if strings.HasPrefix(left, "~") {
+		return fmt.Errorf("volumes: %q: home directory paths are not supported, use an absolute path", raw)
+	}
 	if strings.HasPrefix(left, "/") {
 		v.HostPath = left
 	} else {
@@ -420,7 +447,7 @@ func (v *Volume) parseVolumeLongForm(node *yaml.Node) error {
 		if raw.Source == "" {
 			return fmt.Errorf("volumes: target %q must be a named volume (set source:) or use type: bind with an absolute source path", raw.Target)
 		}
-		if strings.HasPrefix(raw.Source, "/") || strings.HasPrefix(raw.Source, ".") {
+		if strings.HasPrefix(raw.Source, "/") || strings.HasPrefix(raw.Source, ".") || strings.HasPrefix(raw.Source, "~") {
 			return fmt.Errorf("volumes: target %q: source %q looks like a path, set type: bind instead", raw.Target, raw.Source)
 		}
 		v.Name = raw.Source
@@ -454,6 +481,11 @@ type Command []string
 func (c *Command) UnmarshalYAML(node *yaml.Node) error {
 	switch node.Kind {
 	case yaml.ScalarNode:
+		// '' never becomes a shell call; Parse decides what empty means.
+		if node.Value == "" {
+			*c = Command{}
+			return nil
+		}
 		*c = []string{"/bin/sh", "-c", node.Value}
 		return nil
 	case yaml.SequenceNode:

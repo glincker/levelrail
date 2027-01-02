@@ -23,10 +23,13 @@ func TestListAppNetworks(t *testing.T) {
 		attached   bool
 		refusal    string
 		wantStatus string
+		previous   bool
 	}{
 		{name: "applied", attached: true, wantStatus: appNetworkApplied},
 		{name: "not yet joined", wantStatus: appNetworkPending},
 		{name: "refused", refusal: "networks.lan: subnet overlaps another network", wantStatus: appNetworkBlocked},
+		{name: "refused, previous release still serves", refusal: "networks.lan: subnet overlaps another network",
+			previous: true, wantStatus: appNetworkBlocked},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -51,7 +54,14 @@ func TestListAppNetworks(t *testing.T) {
 			if tc.attached {
 				state.Networks = []docker.ContainerNetwork{{Name: dockerName, IPAddress: "172.28.5.10"}}
 			}
-			fake := &fakeExecAppRuntime{listByPrefixResult: []docker.ContainerState{state}}
+			states := []docker.ContainerState{state}
+			if tc.previous {
+				states[0].Name = application.ContainerName("web", "img:v0", "")
+				// A sibling app sharing the prefix must never be listed.
+				states = append(states, docker.ContainerState{ID: "fedcba9876543210",
+					Name: application.ContainerName("web-api", "img:v1", ""), Running: true})
+			}
+			fake := &fakeExecAppRuntime{listByPrefixResult: states}
 			rt.execRuntime = func(string) (docker.Runtime, error) { return fake, nil }
 			if tc.refusal != "" {
 				err = db.UpsertConditions(ctx, applicationControllerName("web"), []reconcile.Condition{{
@@ -73,6 +83,12 @@ func TestListAppNetworks(t *testing.T) {
 			}
 			if tc.attached && (len(got.Networks[0].Attachments) != 1 || got.Networks[0].Attachments[0].IP != "172.28.5.10") {
 				t.Fatalf("attachments = %+v", got.Networks[0].Attachments)
+			}
+			if tc.previous {
+				a := got.Networks[0].Attachments
+				if len(a) != 1 || a[0].Container != states[0].Name || !a[0].Detached {
+					t.Fatalf("attachments = %+v", a)
+				}
 			}
 		})
 	}

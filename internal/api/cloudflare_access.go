@@ -354,7 +354,9 @@ func (rt *Router) handleListCloudflareAccessApps(w http.ResponseWriter, r *http.
 		return
 	}
 	rt.recordAccessInventory(r.Context(), apps, false)
-	if idps, ierr := ac.IDPs(r.Context()); ierr == nil {
+	if idps, ierr := ac.IDPs(r.Context()); ierr != nil {
+		out.Sources["cloudflare_idps"] = certSourceState(ierr)
+	} else {
 		out.IDPs = idps
 	}
 	sort.Slice(apps, func(i, j int) bool { return apps[i].Domain < apps[j].Domain })

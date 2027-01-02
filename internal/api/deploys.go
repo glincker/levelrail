@@ -37,6 +37,8 @@ func applicationControllerName(appName string) string {
 }
 
 type deployTriggerRequest struct {
+	// Message says why, kept as the deploy's note.
+	Message string `json:"message,omitempty"`
 	Image   string `json:"image"`
 	Confirm bool   `json:"confirm,omitempty"`
 	// Pull re-resolves the tag against the registry and fails rather than
@@ -254,6 +256,10 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		return
 	}
 	isRollback := rollbackTo != "" || req.Rollback
+	var msgOK bool
+	if r, msgOK = rt.withDeployMessage(w, r, req.Message); !msgOK {
+		return
+	}
 	if rt.refuseOfflineNode(r.Context(), w, existing, req.QueueWhileOffline && (isRollback || rt.deploySafety != nil)) {
 		return
 	}
@@ -349,7 +355,7 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		if lintNote != "" {
 			rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventMigrationCheck, Title: "Migration safety warning", Detail: lintNote})
 		}
-		writeJSON(w, http.StatusAccepted, deployTriggerResult{PendingApproval: &approval, Warning: req.imageWarning})
+		writeJSON(w, http.StatusAccepted, deployTriggerResult{PendingApproval: &approval, Warning: rt.deployWarning(r.Context(), name, "", req.imageWarning)})
 		return
 	}
 
@@ -376,10 +382,11 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 			rt.internalError(w, "api: queue deploy for offline node failed", err, slog.String("name", name))
 			return
 		}
-		finishSnapshot(r.Context(), rt.recordPendingAttempt(r.Context(), updated, req.Image, store.DeployAttemptSourceImage))
+		pendingID := rt.recordPendingAttempt(r.Context(), updated, req.Image, store.DeployAttemptSourceImage)
+		finishSnapshot(r.Context(), pendingID)
 		res := toAppResource(updated)
 		rt.attachSecretPolicy(r.Context(), &res, updated)
-		writeJSON(w, http.StatusAccepted, deployTriggerResult{appResource: &res, Warning: req.imageWarning})
+		writeJSON(w, http.StatusAccepted, deployTriggerResult{appResource: &res, Warning: rt.deployWarning(r.Context(), name, pendingID, req.imageWarning)})
 		return
 	}
 
@@ -428,7 +435,7 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		trigger = cdn.TriggerRollback
 	}
 	// Purged on accept so the edge stops serving the old release's pages as the swap starts.
-	writeJSON(w, http.StatusAccepted, deployTriggerResult{appResource: &res, DeployID: attemptID, CDNWarning: rt.deployPurgeWarning(r.Context(), name, trigger), Warning: req.imageWarning})
+	writeJSON(w, http.StatusAccepted, deployTriggerResult{appResource: &res, DeployID: attemptID, CDNWarning: rt.deployPurgeWarning(r.Context(), name, trigger), Warning: rt.deployWarning(r.Context(), name, attemptID, req.imageWarning)})
 }
 
 // recordOperatorRollback marks the newest attempt as an operator's choice so

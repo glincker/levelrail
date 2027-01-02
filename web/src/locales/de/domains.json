@@ -714,6 +714,7 @@
     "containerPlaceholder": "Laufenden Container auswählen",
     "containerPort": "Container-Port",
     "noContainers": "Keine laufenden Container gefunden.",
+    "candidatesFailed": "Container, Apps und Ports konnten nicht geladen werden.",
     "preview": "Vorschau",
     "previewEmpty": "Wähle ein Ziel, um zu sehen, wohin der Traffic geht.",
     "advanced": "Erweiterte Optionen",
@@ -1295,6 +1296,8 @@
     "burstHelp": "In einer einzelnen Sekunde zusätzlich erlaubte Anfragen über der oben genannten Dauerrate. Auf 0 lassen für eine strikte Obergrenze.",
     "save": "Speichern",
     "saving": "Wird gespeichert...",
+    "turnOffTitle": "Schutz für {{domain}} ausschalten?",
+    "turnOffBody": "WAF und Ratenbegrenzung gelten dann nicht mehr für diese aktive Domain.",
     "turnOff": "Ausschalten",
     "removing": "Wird entfernt..."
   },
@@ -1929,6 +1932,8 @@
     "saving": "Wird gespeichert...",
     "save": "Speichern",
     "removing": "Wird entfernt...",
+    "removeTitle": "Weiterleitung für {{domain}} entfernen?",
+    "removeBody": "Besucher erreichen wieder den Container, und die Ziel-URL {{url}} wird nicht gespeichert.",
     "remove": "Weiterleitung entfernen"
   },
   "basicAuthUi": {

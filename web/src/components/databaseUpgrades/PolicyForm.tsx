@@ -12,6 +12,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
+import { Skeleton } from '@/components/ui/skeleton'
+import { LoadError } from '../LoadError'
 import { useNotificationChannelsOptional } from '../../queries/notificationChannels'
 import type {
   AutoUpgradeLevel,
@@ -235,7 +237,14 @@ export function PolicyForm({
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">{t('policy.notify')}</legend>
-        {channelList.length === 0 ? (
+        {channels.isPending ? (
+          <Skeleton className="h-5 w-40" />
+        ) : channels.isError && channels.data === undefined ? (
+          <LoadError
+            error={channels.error}
+            onRetry={() => void channels.refetch()}
+          />
+        ) : channelList.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {t('policy.noChannels')} <NoChannelsLink />
           </p>

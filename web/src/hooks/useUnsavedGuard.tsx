@@ -1,12 +1,18 @@
 import { useEffect, useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRouter } from '@tanstack/react-router'
-import { UnsavedGuardDialog } from '@/components/UnsavedGuardDialog'
+import {
+  UnsavedGuardDialog,
+  type ShouldBlockNav,
+} from '@/components/UnsavedGuardDialog'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 // useUnsavedGuard(isDirty) blocks in-app nav and tab close while dirty; render the returned node.
 // Pass plain `isDirty` and reset() the form after a save so it re-baselines. A clean form is never blocked.
-export function useUnsavedGuard(isDirty: boolean): ReactElement | null {
+export function useUnsavedGuard(
+  isDirty: boolean,
+  shouldBlock?: ShouldBlockNav,
+): ReactElement | null {
   const router = useRouter({ warn: false })
 
   useEffect(() => {
@@ -21,7 +27,9 @@ export function useUnsavedGuard(isDirty: boolean): ReactElement | null {
   }, [isDirty])
 
   // No router (isolated component tests) means nothing to block; useBlocker needs one.
-  return router ? <UnsavedGuardDialog isDirty={isDirty} /> : null
+  return router ? (
+    <UnsavedGuardDialog isDirty={isDirty} shouldBlock={shouldBlock} />
+  ) : null
 }
 
 // For dialogs and in-page editors: closing asks first while dirty. Render `node` inside the dialog so it nests.

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Field, FieldError } from '@/components/ui/field'
 import { SecretInput } from '@/components/ui/secret-input'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Textarea } from '@/components/ui/textarea'
@@ -249,7 +250,7 @@ export function ConnectClusterForm({
       </div>
 
       <div className="grid gap-3 md:grid-cols-[minmax(0,12rem)_1fr_1fr]">
-        <div className="flex flex-col gap-1">
+        <Field className="gap-1">
           <Label htmlFor="cluster-name">{t('connect.name')}</Label>
           <Input
             id="cluster-name"
@@ -262,9 +263,11 @@ export function ConnectClusterForm({
             }}
           />
           {taken ? (
-            <p className="text-xs text-destructive">{t('connect.nameTaken')}</p>
+            <FieldError className="text-xs">
+              {t('connect.nameTaken')}
+            </FieldError>
           ) : null}
-        </div>
+        </Field>
         {mode === 'token' ? (
           <>
             <div className="flex flex-col gap-1">

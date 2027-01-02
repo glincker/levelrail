@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/formatDate'
 import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -67,7 +68,7 @@ export function WeeklyRebuild({ appName }: { appName: string }) {
       {data.enabled && data.next_fire_at ? (
         <p className="text-muted-foreground">
           {t('next', {
-            when: new Date(data.next_fire_at).toLocaleString(),
+            when: formatDateTime(data.next_fire_at),
           })}
         </p>
       ) : null}

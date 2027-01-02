@@ -422,7 +422,9 @@
       "placement": "Platzierung",
       "status": "Status",
       "detail": "Detail"
-    }
+    },
+    "search": "Modelle nach Name suchen",
+    "noMatch": "Kein Modell passt zu „{{term}}“."
   },
   "row": {
     "loaded": "Geladen",

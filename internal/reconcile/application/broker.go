@@ -20,6 +20,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/credbroker"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
 	"github.com/glincker/levelrail/internal/secretmask"
@@ -72,7 +73,7 @@ func (c *Controller) brokerMemory(ctx context.Context) int {
 			return n
 		}
 	}
-	return envInt(envBrokerMemoryMB, defaultBrokerMemMB)
+	return envnum.IntPos(os.Getenv(envBrokerMemoryMB), defaultBrokerMemMB)
 }
 
 // WithCredentialBroker enables per-app credential brokers: routes come from src, values from the secret resolver.
@@ -228,15 +229,8 @@ func brokerConfigHash(image string, port, memMiB int, appID string, routes []cre
 func brokerLimits(memMiB int) *docker.Resources {
 	return &docker.Resources{
 		MemoryBytes: int64(memMiB) << 20,
-		NanoCPUs:    int64(envInt(envBrokerCPUMilli, defaultBrokerCPUMill)) * 1_000_000,
+		NanoCPUs:    int64(envnum.IntPos(os.Getenv(envBrokerCPUMilli), defaultBrokerCPUMill)) * 1_000_000,
 	}
-}
-
-func envInt(key string, def int) int {
-	if n, err := strconv.Atoi(os.Getenv(key)); err == nil && n > 0 {
-		return n
-	}
-	return def
 }
 
 func brokerSidecarSpec(target, appID, appStarted, image string, port, memMiB int, routes []credbroker.Route, cfg string) (docker.ContainerSpec, error) {

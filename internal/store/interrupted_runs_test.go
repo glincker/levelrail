@@ -36,6 +36,10 @@ func TestRecoverInterruptedRuns(t *testing.T) {
 	must(db.StartBaseBackupHistory(ctx, BaseBackupHistory{ID: "r1", DatabaseName: "main", TargetID: "t", StartedAt: at}))
 	must(db.StartBackupDrill(ctx, BackupDrill{ID: "r1", BackupHistoryID: "b", ResourceKind: "database", StartedAt: at}))
 
+	must(db.StartBackupVerification(ctx, BackupVerification{ID: "r1", BackupHistoryID: "b", StartedAt: at}))
+	must(db.SavePredeploySnapshot(ctx, PredeploySnapshot{ID: "r1", App: "shop", DatabaseName: "main", Status: PredeploySnapshotSucceeded, CreatedAt: at}))
+	must(db.SetPredeploySnapshotRestore(ctx, "r1", "main-restored", PredeployRestoreRunning, ""))
+
 	settled, err := db.RecoverInterruptedRuns(ctx, time.Now())
 	must(err)
 	for _, table := range interruptedRunTables {
@@ -48,7 +52,11 @@ func TestRecoverInterruptedRuns(t *testing.T) {
 			t.Errorf("%s = %q %q %q", table.table, status, msg, finished)
 		}
 	}
-	var status string
+	var status, restoreErr string
+	must(db.QueryRowContext(ctx, `SELECT restore_status, restore_error FROM deploy_db_snapshots WHERE id = 'r1'`).Scan(&status, &restoreErr))
+	if settled["deploy_db_snapshots"] != 1 || status != PredeployRestoreFailed || restoreErr != RunInterruptedMessage {
+		t.Errorf("snapshot restore = %q %q", status, restoreErr)
+	}
 	must(db.QueryRowContext(ctx, `SELECT status FROM restore_history WHERE id = 'done'`).Scan(&status))
 	if status != BackupStatusSucceeded {
 		t.Errorf("finished restore became %q", status)

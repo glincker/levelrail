@@ -1,0 +1,16 @@
+{
+  "title": "Files d’attente",
+  "description": "Files de travail de toutes les applications, échecs en premier.",
+  "retry": "Réessayer",
+  "checking_one": "Vérification de {{count}} application en cours.",
+  "checking_other": "Vérification de {{count}} applications en cours.",
+  "failedApps_one": "Impossible de lire {{count}} application.",
+  "failedApps_other": "Impossible de lire {{count}} applications.",
+  "unreadable_one": "{{count}} base de données n’a pas pu être lue.",
+  "unreadable_other": "{{count}} bases de données n’ont pas pu être lues.",
+  "unknown": "inconnu",
+  "failed": "Échecs : {{value}}",
+  "depth": "En attente : {{value}}",
+  "emptyTitle": "Aucune file d’attente",
+  "emptyDescription": "Aucune application n’a de file visible."
+}

@@ -18,6 +18,7 @@ import {
   useCreateStatusWebhook,
   useDeleteStatusWebhook,
   useStatusWebhookAction,
+  useStatusSubPages,
   useStatusWebhookDeliveries,
   useStatusWebhooks,
   useTestStatusWebhook,
@@ -134,6 +135,10 @@ function WebhookRow({
   onSecret: (secret: string) => void
 }) {
   const { t } = useTranslation('statusPage')
+  const pages = useStatusSubPages()
+  const pageTitle = Array.isArray(pages.data)
+    ? pages.data.find((p) => p.id === hook.page_id)?.title
+    : undefined
   const [showLog, setShowLog] = useState(false)
   const [testNote, setTestNote] = useState('')
   const action = useStatusWebhookAction()
@@ -173,6 +178,11 @@ function WebhookRow({
             className="truncate text-xs text-muted-foreground"
           />
           <p className="text-xs text-muted-foreground">{events}</p>
+          {pageTitle ? (
+            <p className="text-xs text-muted-foreground">
+              {t('webhooks.onPage', { title: pageTitle })}
+            </p>
+          ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={hook.paused ? 'muted' : 'success'}>
@@ -286,7 +296,7 @@ export function StatusWebhooksPanel() {
   const { t } = useTranslation('statusPage')
   // Registry keys come from the server, so they cannot be checked at compile time.
   const tKey = t as (key: string) => string
-  const { data, isLoading, error } = useStatusWebhooks()
+  const { data, isLoading, error, refetch } = useStatusWebhooks()
   const create = useCreateStatusWebhook()
   const { data: descriptors } = useQuery({
     ...fieldDescriptorsQueryOptions(FIELD_RESOURCES.statusWebhook),
@@ -298,9 +308,14 @@ export function StatusWebhooksPanel() {
   const label = values.label ?? ''
   const [events, setEvents] = useState<string[]>([])
   const [secret, setSecret] = useState('')
+  const [pageId, setPageId] = useState('')
+  const pages = useStatusSubPages()
+  const subPages = Array.isArray(pages.data) ? pages.data : []
 
   if (isLoading) return <ListSkeleton rows={2} />
-  if (error) return <p className="text-sm text-destructive">{error.message}</p>
+  if (error) {
+    return <LoadError error={error} onRetry={() => void refetch()} />
+  }
 
   const toggle = (e: string) =>
     setEvents((cur) =>
@@ -310,12 +325,18 @@ export function StatusWebhooksPanel() {
   const submit = (ev: React.FormEvent) => {
     ev.preventDefault()
     create.mutate(
-      { url: url.trim(), label: label.trim(), events },
+      {
+        url: url.trim(),
+        label: label.trim(),
+        events,
+        ...(pageId ? { page_id: pageId } : {}),
+      },
       {
         onSuccess: (h) => {
           setSecret(h.signing_secret ?? '')
           setValues({})
           setEvents([])
+          setPageId('')
         },
       },
     )
@@ -374,6 +395,23 @@ export function StatusWebhooksPanel() {
             />
           </div>
         )}
+        {subPages.length > 0 ? (
+          <label className="flex flex-wrap items-center gap-2 text-sm">
+            {t('webhooks.page')}
+            <select
+              value={pageId}
+              onChange={(e) => setPageId(e.target.value)}
+              className="h-9 rounded-md border border-input bg-background px-2"
+            >
+              <option value="">{t('webhooks.mainPage')}</option>
+              {subPages.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
         <Button type="submit" disabled={create.isPending || url.trim() === ''}>
           <CirclePlusGlassIcon className="size-5" aria-hidden="true" />
           {t('webhooks.add')}

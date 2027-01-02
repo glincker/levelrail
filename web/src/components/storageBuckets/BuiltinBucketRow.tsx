@@ -9,7 +9,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
-import { NativeSelect } from '@/components/ui/native-select'
+import { OptionSelect } from '@/components/ui/option-select'
 import { RoleGate } from '@/components/ui/RoleGate'
 import { toast } from '@/components/ui/toast'
 import { useRotateBucketKey } from '../../queries/objectStorage'
@@ -120,20 +120,13 @@ export function BuiltinBucketRow({
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {free.length > 0 && !busy ? (
             <>
-              <NativeSelect
+              <OptionSelect
                 aria-label={t('builtin.bindApp', { name: bucket.name })}
                 value={app}
-                onChange={(e) => {
-                  setApp(e.target.value)
-                }}
-              >
-                <option value="">{t('builtin.choose')}</option>
-                {free.map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </NativeSelect>
+                onChange={setApp}
+                placeholder={t('builtin.choose')}
+                options={free.map((n) => ({ value: n, label: n }))}
+              />
               {app ? (
                 <Input
                   className="w-24"

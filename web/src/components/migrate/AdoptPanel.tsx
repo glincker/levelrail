@@ -272,6 +272,12 @@ export function HostContainers() {
           {t('adopt.rescan')}
         </Button>
       </div>
+      {!!q.data.unreadable && (
+        <Banner
+          variant="warning"
+          title={t('adopt.unreadable', { n: q.data.unreadable })}
+        />
+      )}
       {found.length > 0 && (
         <p className="text-sm font-medium">
           {t('adopt.choice.summary', {

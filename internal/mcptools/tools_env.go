@@ -13,22 +13,22 @@ import (
 const envDeployHint = "Call deploy_app (or restart_app) for the running container to pick this up."
 
 type setAppEnvInput struct {
-	Name   string `json:"name" jsonschema:"the app's name"`
+	Name   string `json:"name"`
 	Key    string `json:"key" jsonschema:"the environment variable name"`
 	Value  string `json:"value" jsonschema:"the value to store; never returned or logged"`
-	Secret bool   `json:"secret,omitempty" jsonschema:"store as a write-only encrypted secret, not a plain env var"`
+	Secret bool   `json:"secret,omitempty" jsonschema:"store as write-only secret"`
 	Force  bool   `json:"force,omitempty" jsonschema:"secret only: overwrite even if the key is locked"`
 	// ExpectedVersion is the env_version from get_app_env; a newer env is a conflict, nothing is changed.
-	ExpectedVersion *int `json:"expected_version,omitempty" jsonschema:"env_version read with get_app_env; if the env changed since, the call fails and changes nothing"`
+	ExpectedVersion *int `json:"expected_version,omitempty" jsonschema:"from get_app_env; stale fails"`
 }
 
 type unsetAppEnvInput struct {
-	Name   string `json:"name" jsonschema:"the app's name"`
+	Name   string `json:"name"`
 	Key    string `json:"key" jsonschema:"the environment variable name to remove"`
-	Secret bool   `json:"secret,omitempty" jsonschema:"remove a secret (and undeclare it) instead of a plain env var"`
+	Secret bool   `json:"secret,omitempty" jsonschema:"remove a secret, not a plain var"`
 	Force  bool   `json:"force,omitempty" jsonschema:"secret only: remove even if the key is locked"`
 	// ExpectedVersion is the env_version from get_app_env; a newer env is a conflict, nothing is changed.
-	ExpectedVersion *int `json:"expected_version,omitempty" jsonschema:"env_version read with get_app_env; if the env changed since, the call fails and changes nothing"`
+	ExpectedVersion *int `json:"expected_version,omitempty" jsonschema:"from get_app_env; stale fails"`
 }
 
 // EnvChangeResult reports which key changed, never any value.
@@ -43,7 +43,7 @@ type EnvChangeResult struct {
 func registerEnvTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "set_app_env",
-		Description: "Set one env var on an app. secret true encrypts it and makes it write-only. Applies on the next deploy_app or restart_app.",
+		Description: "Set an env var; secret=true is encrypted, write-only. Applies on deploy or restart.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in setAppEnvInput) (*mcp.CallToolResult, EnvChangeResult, error) {
 		res, err := setAppEnv(ctx, client, in)
 		if err != nil {
@@ -54,7 +54,7 @@ func registerEnvTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "unset_app_env",
-		Description: "Remove one env var (plain or secret) from an app. Desired state only: the container keeps it until deploy_app or restart_app.",
+		Description: "Remove an env var; the container keeps it until deploy_app or restart_app.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in unsetAppEnvInput) (*mcp.CallToolResult, EnvChangeResult, error) {
 		res, err := unsetAppEnv(ctx, client, in)
 		if err != nil {

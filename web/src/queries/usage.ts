@@ -6,7 +6,6 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import type {
   UsageBudget,
   UsageBudgets,
@@ -15,7 +14,7 @@ import type {
   UsageSettings,
   UsageSettingsUpdate,
 } from '../types/usage'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 export const usageKeys = {
   all: ['usage'] as const,
@@ -25,39 +24,14 @@ export const usageKeys = {
   budgets: () => [...usageKeys.all, 'budgets'] as const,
 }
 
-async function request<T>(
-  url: string,
-  init: RequestInit,
-  what: string,
-): Promise<T> {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  if (res.status === 204) return undefined as T
-  return (await res.json()) as T
-}
-
-function send(method: string, body: unknown): RequestInit {
-  return {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  }
-}
-
 export function usageReportQueryOptions(period: UsagePeriod) {
   return queryOptions({
     queryKey: usageKeys.report(period),
     queryFn: ({ signal }) =>
-      request<UsageReport>(
-        `/api/v1/usage/report?period=${period}`,
-        { signal: readSignal(signal) },
-        'fetch usage report',
-      ),
+      apiRequest<UsageReport>(`/api/v1/usage/report?period=${period}`, {
+        signal,
+        fallbackMessage: 'fetch usage report failed',
+      }),
     staleTime: 60_000,
   })
 }
@@ -72,11 +46,10 @@ export function useUsageSettings() {
   return useQuery({
     queryKey: usageKeys.settings(),
     queryFn: ({ signal }) =>
-      request<UsageSettings>(
-        '/api/v1/usage/settings',
-        { signal: readSignal(signal) },
-        'fetch usage prices',
-      ),
+      apiRequest<UsageSettings>('/api/v1/usage/settings', {
+        signal,
+        fallbackMessage: 'fetch usage prices failed',
+      }),
     retry: false,
     staleTime: 60_000,
   })
@@ -87,11 +60,11 @@ export function useSaveUsageSettings() {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: (update: UsageSettingsUpdate) =>
-      request<UsageSettings>(
-        '/api/v1/usage/settings',
-        send('PUT', update),
-        'save usage prices',
-      ),
+      apiRequest<UsageSettings>('/api/v1/usage/settings', {
+        method: 'PUT',
+        body: update,
+        fallbackMessage: 'save usage prices failed',
+      }),
     onSuccess: (data) => {
       qc.setQueryData(usageKeys.settings(), data)
       void qc.invalidateQueries({ queryKey: [...usageKeys.all, 'report'] })
@@ -106,11 +79,10 @@ export function useUsageBudgets() {
   return useQuery({
     queryKey: usageKeys.budgets(),
     queryFn: ({ signal }) =>
-      request<UsageBudgets>(
-        '/api/v1/usage/budgets',
-        { signal: readSignal(signal) },
-        'fetch budgets',
-      ),
+      apiRequest<UsageBudgets>('/api/v1/usage/budgets', {
+        signal,
+        fallbackMessage: 'fetch budgets failed',
+      }),
     staleTime: 60_000,
   })
 }
@@ -125,11 +97,11 @@ export function useSaveUsageBudget() {
       monthly: number
       warn_pct: number
     }) =>
-      request<UsageBudget>(
-        '/api/v1/usage/budgets',
-        send('PUT', b),
-        'save budget',
-      ),
+      apiRequest<UsageBudget>('/api/v1/usage/budgets', {
+        method: 'PUT',
+        body: b,
+        fallbackMessage: 'save budget failed',
+      }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: usageKeys.budgets() })
     },
@@ -140,11 +112,10 @@ export function useDeleteUsageBudget() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: string) =>
-      request<void>(
-        `/api/v1/usage/budgets/${encodeURIComponent(id)}`,
-        { method: 'DELETE' },
-        'delete budget',
-      ),
+      apiRequest<void>(`/api/v1/usage/budgets/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        fallbackMessage: 'delete budget failed',
+      }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: usageKeys.budgets() })
     },

@@ -308,7 +308,8 @@
     "reclaimable": "未使用の Docker データを約 {{size}} 回収できます。",
     "risk": "空きがなくなると、ビルドやデプロイが失敗する可能性があります。",
     "seeUsage": "ディスクの使用状況を見る",
-    "dismiss": "今は閉じる"
+    "dismiss": "今は閉じる",
+    "meter": "ディスクの{{percent}}%を使用中"
   },
   "diskBudget": {
     "title": "予算まで空き容量を確保",

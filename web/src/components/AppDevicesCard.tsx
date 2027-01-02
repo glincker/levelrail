@@ -87,6 +87,11 @@ export function AppDevicesCard({ appName }: { appName: string }) {
               >
                 {t('revoke')}
               </Button>
+              {!d.active && d.reason ? (
+                <p className="basis-full text-xs text-muted-foreground">
+                  {d.reason}
+                </p>
+              ) : null}
             </li>
           ))}
         </ul>

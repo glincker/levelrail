@@ -35,14 +35,38 @@ func mapDokployApplication(app dokployApplication, domains []dokployDomain, incl
 
 	out.RepoURL, out.Ref, out.Issues = mapDokployRepo(app, out.Issues)
 	out.Service.Domains, out.Service.Port, out.Issues = mapDokployDomains(domains, buildType, out.Issues)
+	if out.Service.Port == 0 && buildType != spec.BuildStatic {
+		out.Service.Port = 80
+		out.Issues = appendIssue(out.Issues, "port", issueReview, "Dokploy names no port for this app, 80 is assumed: set the port the app listens on")
+	}
 	out.Service.Memory, out.Issues = mapDokployMemory(app.MemoryLimit, out.Issues)
 	out.Service.CPU, out.Issues = mapDokployCPU(app.CPULimit, out.Issues)
 	out.Service.EnvKeys, out.Service.EnvLiteral, out.Issues = mapDokployEnv(app.Env, includeSecretValues, out.Issues)
 
 	out.Service.Previews, out.Issues = mapDokployPreviews(app, out.Issues)
 	out.Issues = mapDokployPolicies(app, &out)
+	mapDokployMounts(app.Mounts, includeSecretValues, &out)
 
 	return out
+}
+
+func mapDokployMounts(mounts []dokployAppMount, includeSecretValues bool, out *mappedApp) {
+	var vols []sourceVolume
+	var files coolifyStorageList
+	for _, m := range mounts {
+		switch m.Type {
+		case "volume":
+			vols = append(vols, sourceVolume{Name: m.VolumeName, ContainerPath: m.MountPath})
+		case "bind":
+			vols = append(vols, sourceVolume{HostPath: m.HostPath, ContainerPath: m.MountPath})
+		case "file":
+			files.Files = append(files.Files, coolifyFileStorage{MountPath: m.MountPath, Content: m.Content})
+		default:
+			out.Issues = appendIssue(out.Issues, "volumes", issueDropped, fmt.Sprintf("mount at %s has unknown type %q and was not imported", m.MountPath, m.Type))
+		}
+	}
+	out.Service.Volumes, out.Issues = mapSourceVolumes(vols, out.Service.BuildType, out.Issues)
+	out.Files, out.Issues = mapFileStorages(files, includeSecretValues, out.Issues)
 }
 
 // Only the limit maps onto the preview policy; the rest is reported so nothing drops silently.

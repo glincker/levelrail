@@ -100,6 +100,8 @@ export function NotificationCenter() {
         <Suspense fallback={null}>
           <NotificationPanel
             list={list}
+            incomplete={attention.incomplete}
+            onRetry={attention.refresh}
             groups={groups}
             unread={unread}
             readIds={ids}

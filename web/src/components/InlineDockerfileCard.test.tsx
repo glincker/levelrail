@@ -6,6 +6,8 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { InlineDockerfileCard } from './InlineDockerfileCard'
 import gitSourceEn from '../locales/en/gitSource.json'
+import commonEn from '../locales/en/common.json'
+import { oversizedFile, unreadableFile } from '@/test/badFiles'
 
 vi.mock('@/components/ui/toast', () => ({
   toast: { add: vi.fn() },
@@ -22,9 +24,9 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['gitSource'],
+  ns: ['gitSource', 'common'],
   defaultNS: 'gitSource',
-  resources: { en: { gitSource: gitSourceEn } },
+  resources: { en: { gitSource: gitSourceEn, common: commonEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -83,6 +85,20 @@ describe('InlineDockerfileCard', () => {
       },
     })
     expect(await screen.findByText(/att-1/)).toBeInTheDocument()
+  })
+
+  it('keeps the text and says why when a file cannot be read', async () => {
+    const user = userEvent.setup()
+    renderCard()
+    await user.type(screen.getByLabelText('Dockerfile'), 'FROM alpine')
+    for (const [file, message] of [
+      [oversizedFile('big'), 'big is too large to read here.'],
+      [unreadableFile('gone'), 'gone could not be read.'],
+    ] as const) {
+      await user.upload(screen.getByLabelText('Load from file'), file)
+      expect(await screen.findByText(message)).toBeInTheDocument()
+      expect(screen.getByLabelText('Dockerfile')).toHaveValue('FROM alpine')
+    }
   })
 
   it('shows the server message on 413', async () => {

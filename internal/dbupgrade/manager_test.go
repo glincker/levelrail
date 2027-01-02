@@ -3,6 +3,7 @@ package dbupgrade
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -192,4 +193,83 @@ func TestManagerPolicyAndOverview(t *testing.T) {
 	if hidden, _ := m.Summary(ctx, func(string) bool { return false }); len(hidden) != 0 {
 		t.Errorf("Summary(hidden) = %d items", len(hidden))
 	}
+}
+
+// panicRuntime panics in the named call.
+type panicRuntime struct {
+	*fakeRuntime
+	at string
+}
+
+func (p panicRuntime) Busy(ctx context.Context, name string) (string, error) {
+	if p.at == "Busy" {
+		panic("boom")
+	}
+	return p.fakeRuntime.Busy(ctx, name)
+}
+
+func (p panicRuntime) SnapshotData(ctx context.Context, name, volume string) error {
+	if p.at == "SnapshotData" {
+		panic("boom")
+	}
+	return p.fakeRuntime.SnapshotData(ctx, name, volume)
+}
+
+func (p panicRuntime) Health(ctx context.Context, db store.DesiredDatabase, v string, deep bool) (bool, string, error) {
+	if p.at == "Health" {
+		panic("boom")
+	}
+	return p.fakeRuntime.Health(ctx, db, v, deep)
+}
+
+func TestManagerDriverPanic(t *testing.T) {
+	drive := func(t *testing.T, m *Manager) {
+		t.Helper()
+		m.startDriver("dbu_test")
+		deadline := time.Now().Add(5 * time.Second)
+		for {
+			m.mu.Lock()
+			busy := m.inflight["dbu_test"]
+			m.mu.Unlock()
+			if !busy {
+				return
+			}
+			if time.Now().After(deadline) {
+				t.Fatal("driver never stopped")
+			}
+			time.Sleep(5 * time.Millisecond)
+		}
+	}
+	setup := func(t *testing.T, at string) (*Manager, *runnerFixture) {
+		t.Helper()
+		fx := newRunnerFixture(t, store.EnginePostgres)
+		fx.createRun(t, true)
+		fx.runner.Runtime = panicRuntime{fakeRuntime: fx.rt, at: at}
+		return &Manager{Runner: fx.runner, root: context.Background()}, fx
+	}
+
+	for at, want := range map[string]string{"Busy": "nothing was changed", "SnapshotData": "the version was not changed"} {
+		t.Run(at, func(t *testing.T) {
+			m, fx := setup(t, at)
+			drive(t, m)
+			if run := fx.final(t); run.State != store.DBUpgradeStateFailed || !strings.Contains(run.Reason, want) {
+				t.Fatalf("run = %s %q, want failed with %q", run.State, run.Reason, want)
+			}
+		})
+	}
+
+	t.Run("health then revert", func(t *testing.T) {
+		m, fx := setup(t, "Health")
+		drive(t, m)
+		run := fx.final(t)
+		if run.State != store.DBUpgradeStateVerifying || !strings.HasPrefix(run.Phase, "revert_") {
+			t.Fatalf("run = %s/%s %q, want a revert under way", run.State, run.Phase, run.Reason)
+		}
+		first := run.Reason
+		drive(t, m)
+		run = fx.final(t)
+		if run.State != store.DBUpgradeStateFailed || !strings.HasPrefix(run.Reason, first) || !strings.Contains(run.Reason, run.BackupID) {
+			t.Fatalf("run = %s %q, want failed keeping %q", run.State, run.Reason, first)
+		}
+	})
 }

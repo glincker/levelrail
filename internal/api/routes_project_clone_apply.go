@@ -154,6 +154,9 @@ func (rt *Router) applyProjectClone(r *http.Request, plan *projectClonePlan) (er
 			return fmt.Errorf("save app %q: %w", svc.Name, err)
 		}
 		created = append(created, svc.Name)
+		if err := rt.copyEnvSettings(ctx, plan.Apps[i].Source, svc.Name); err != nil {
+			return err
+		}
 		if err := rt.apps.UpdateServiceProject(ctx, svc.Name, id); err != nil {
 			return fmt.Errorf("file app %q: %w", svc.Name, err)
 		}
