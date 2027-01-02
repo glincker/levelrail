@@ -27,6 +27,16 @@ var destructiveVerbs = []string{
 
 // agentHostRoutes change the server, a volume, an index or saved data as root under a name no verb above matches.
 var agentHostRoutes = []string{
+	// A rehearsal restores a backup; sandbox calls spend money, run code or publish ports.
+	"POST /api/v1/databases/{name}/upgrade-rehearsal",
+	"POST /api/v1/sandbox/accounts",
+	"POST /api/v1/sandbox/accounts/{id}/boxes",
+	"POST /api/v1/sandbox/accounts/{id}/boxes/{box}/exec",
+	"POST /api/v1/sandbox/accounts/{id}/boxes/{box}/fork",
+	"POST /api/v1/sandbox/accounts/{id}/boxes/{box}/pause",
+	"POST /api/v1/sandbox/accounts/{id}/boxes/{box}/ports",
+	"POST /api/v1/sandbox/accounts/{id}/boxes/{box}/resume",
+	"POST /api/v1/sandbox/accounts/{id}/boxes/{box}/snapshots",
 	// A standing approval runs the fix later with no hold of its own.
 	"PUT /api/v1/fixes/standing",
 	"POST /api/v1/apps/{name}/volumes/{volume}/owner",

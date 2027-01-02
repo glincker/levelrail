@@ -201,6 +201,7 @@ var (
 		"ingress.trusted_prox",      // who may name the visitor address, list and preset
 		"ingress.geoip_database",    // source of the country rules
 		"ingress.shield_bot_agents", // the bot list of every shielded domain
+		"instabox.",                 // sandbox box, exec and call-rate limits
 		"firewall.",                 // ports the host firewall keeps open
 		"security.",                 // the advisory feed and the key that signs it
 		"proxy.check_image_",        // the image a proxy configuration check runs
