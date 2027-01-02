@@ -1,50 +1,50 @@
 {
-  "title": "Exporter",
-  "description": "Téléchargez {{name}} dans le format dont votre système a besoin.",
+  "title": "Export",
+  "description": "Download {{name}} in the format your system needs.",
   "formatLabel": "Format",
   "format": {
     "pem-bundle": {
-      "name": "Bundle PEM",
-      "hint": "Chaîne complète en fichier PEM, plus la clé dans un zip si elle est incluse."
+      "name": "PEM bundle",
+      "hint": "Full chain as a PEM file, plus the key in a zip when included."
     },
     "pfx": {
       "name": "PFX (PKCS#12)",
-      "hint": "Un fichier protégé par mot de passe avec clé et chaîne, pour Windows, IIS et les appliances."
+      "hint": "One password protected file with key and chain, for Windows, IIS and appliances."
     },
     "jks": {
-      "name": "Keystore Java (PKCS#12)",
-      "hint": "Un keystore .p12 que Java 9 et suivants lisent directement."
+      "name": "Java keystore (PKCS#12)",
+      "hint": "A .p12 keystore that Java 9 and later read directly."
     },
     "k8s-secret": {
-      "name": "Secret Kubernetes",
-      "hint": "Un manifeste Secret de type kubernetes.io/tls."
+      "name": "Kubernetes secret",
+      "hint": "A kubernetes.io/tls Secret manifest."
     }
   },
   "k8s": {
-    "name": "Nom du Secret",
-    "namePlaceholder": "Dérivé de l'hôte",
+    "name": "Secret name",
+    "namePlaceholder": "Derived from the host",
     "namespace": "Namespace"
   },
   "key": {
-    "toggle": "Inclure la clé privée",
-    "warning": "Toute personne détenant cette clé peut usurper votre site. L'export est journalisé et limité en fréquence. Gardez le fichier privé et supprimez-le ensuite.",
-    "confirm": "Saisissez {{name}} pour confirmer",
-    "off": "Seuls le certificat et sa chaîne sont exportés, sans clé."
+    "toggle": "Include the private key",
+    "warning": "Anyone with this key can impersonate your site. The export is logged and rate limited. Keep the file private and delete it when you are done.",
+    "confirm": "Type {{name}} to confirm",
+    "off": "Only the certificate and its chain are exported, no key."
   },
-  "cancel": "Annuler",
-  "download": "Télécharger",
-  "preparing": "Préparation...",
-  "done": "{{file}} exporté",
-  "button": "Exporter",
+  "cancel": "Cancel",
+  "download": "Download",
+  "preparing": "Preparing...",
+  "done": "Exported {{file}}",
+  "button": "Export",
   "password": {
-    "label": "Mot de passe",
-    "again": "Répétez le mot de passe",
-    "short": "Utilisez au moins {{count}} caractères.",
-    "mismatch": "Les mots de passe ne correspondent pas.",
+    "label": "Password",
+    "again": "Repeat the password",
+    "short": "Use at least {{count}} characters.",
+    "mismatch": "The passwords do not match.",
     "hint": {
-      "pfx": "Nécessaire pour ouvrir le fichier. Il n'est pas conservé.",
-      "jks": "Nécessaire pour ouvrir le keystore. Il n'est pas conservé."
+      "pfx": "Needed to open the file. It is not stored.",
+      "jks": "Needed to open the keystore. It is not stored."
     }
   },
-  "legacy": "Chiffrement ancien pour Java 8 et les anciennes appliances. Il repose sur RC2 ou 3DES, faibles, avec un MAC SHA1 : à réserver à Java 8 ou aux outils anciens."
+  "legacy": "Older encryption for Java 8 and old appliances. It uses weak RC2 or 3DES with a SHA1 MAC, so use it only for Java 8 or older tools."
 }
