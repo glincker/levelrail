@@ -43,7 +43,9 @@ type DB struct {
 func Open(ctx context.Context, path string) (*DB, error) {
 	dsn := dsn(path)
 
-	sqlDB, err := sql.Open("sqlite", dsn)
+	// Immediate: a deferred transaction that reads first fails with a busy
+	// snapshot that busy_timeout never retries, losing the batch.
+	sqlDB, err := sql.Open("sqlite", dsn+"&_txlock=immediate")
 	if err != nil {
 		return nil, fmt.Errorf("telemetry: open %s: %w", path, err)
 	}
