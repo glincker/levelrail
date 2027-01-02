@@ -1,8 +1,8 @@
 {
-  "title": "Portas do roteador",
-  "on": "O roteador encaminha as portas {{ports}} para {{ip}}.",
-  "off": "Peça ao roteador para encaminhar as portas {{ports}} para {{ip}}. O servidor ficará acessível pela internet.",
-  "manual": "Ou encaminhe as portas TCP {{ports}} para {{ip}} nas configurações do roteador ({{gateway}}).",
-  "open": "Abrir portas",
-  "close": "Fechar portas"
+  "title": "Router ports",
+  "on": "The router forwards ports {{ports}} to {{ip}}.",
+  "off": "Ask the router to forward ports {{ports}} to {{ip}}. This makes the server reachable from the internet.",
+  "manual": "Or forward TCP ports {{ports}} to {{ip}} in your router's settings ({{gateway}}).",
+  "open": "Open ports",
+  "close": "Close ports"
 }
