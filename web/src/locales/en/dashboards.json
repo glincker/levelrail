@@ -212,8 +212,6 @@
   },
   "fleet": {
     "quiet": {
-      "empty_one": "No quiet apps in the last {{count}} day.",
-      "empty_other": "No quiet apps in the last {{count}} days.",
       "unknown": "Traffic unknown",
       "never": "Never deployed",
       "more": "{{count}} more",
@@ -222,6 +220,8 @@
       "clear": "Clear",
       "frees": "Frees about {{size}} of memory",
       "undo": "Undo",
+      "empty_one": "No quiet apps in the last {{count}} day.",
+      "empty_other": "No quiet apps in the last {{count}} days.",
       "sleep_one": "Sleep {{count}} app",
       "sleep_other": "Sleep {{count}} apps",
       "slept_one": "Put {{count}} app to sleep.",
