@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 ARG VERSION=dev
 
-FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS web
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS web
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --ignore-scripts
@@ -42,7 +42,7 @@ RUN mkdir -p /engine-out && for f in levelrail-core levelrail-core.sig; do \
       if [ -f "/src/deploy/docker/engine/$f" ]; then cp -p "/src/deploy/docker/engine/$f" /engine-out/; fi; \
     done
 
-FROM gcr.io/distroless/static-debian12@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+FROM gcr.io/distroless/static-debian12@sha256:d75cdd72874d4790092fcb1b058493ecf6bb5bf2b2b897045b00ff01d91843f2
 # nonroot (uid/gid 65532): /var/run/docker.sock's host-side group varies
 # per install, so it can't be matched at build time. Grant access at run
 # time instead, e.g. `--group-add $(stat -c '%g' /var/run/docker.sock)`,
