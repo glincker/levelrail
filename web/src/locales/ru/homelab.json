@@ -1,195 +1,195 @@
 {
   "title": "Homelab",
-  "description": "Ваши серверы, NAS, сеть и резервные копии.",
-  "checking": "Проверка...",
-  "partial": "Часть данных не загрузилась.",
+  "description": "Your servers, NAS, network and backups.",
+  "checking": "Checking...",
+  "partial": "Some data did not load.",
   "verdict": {
-    "critical": "Действуйте сейчас",
-    "warning": "Проверьте",
-    "unknown": "Мало данных",
-    "ok": "Всё в порядке"
+    "critical": "Act now",
+    "warning": "Needs a look",
+    "unknown": "Not enough data",
+    "ok": "All good"
   },
   "counts": {
-    "critical_one": "Критично: {{count}}",
-    "critical_other": "Критично: {{count}}",
-    "warning_one": "Предупреждения: {{count}}",
-    "warning_other": "Предупреждения: {{count}}",
-    "critical_few": "Критично: {{count}}",
-    "critical_many": "Критично: {{count}}",
-    "warning_few": "Предупреждения: {{count}}",
-    "warning_many": "Предупреждения: {{count}}"
+    "critical_one": "{{count}} critical",
+    "critical_few": "{{count}} critical",
+    "critical_many": "{{count}} critical",
+    "critical_other": "{{count}} critical",
+    "warning_one": "{{count}} warning",
+    "warning_few": "{{count}} warnings",
+    "warning_many": "{{count}} warnings",
+    "warning_other": "{{count}} warnings"
   },
   "group": {
     "nas": "NAS",
-    "servers": "Серверы",
-    "network": "Сеть"
+    "servers": "Servers",
+    "network": "Network"
   },
   "level": {
-    "ok": "Исправно",
-    "unknown": "Неизвестно",
-    "warning": "Предупреждение",
-    "critical": "Критично"
+    "ok": "Healthy",
+    "unknown": "Unknown",
+    "warning": "Warning",
+    "critical": "Critical"
   },
   "add": {
-    "open": "Добавить",
-    "server": "Добавить сервер",
-    "nas": "Добавить NAS",
-    "share": "Добавить общую папку",
-    "target": "Добавить хранилище копий",
-    "device": "Добавить сетевое устройство"
+    "open": "Add",
+    "server": "Add server",
+    "nas": "Add NAS",
+    "share": "Add share",
+    "target": "Add backup target",
+    "device": "Add network device"
   },
   "problem": {
     "systemPartition": {
-      "title": "{{disk}}: сбой системного раздела",
-      "hint": "Сделайте копию и восстановите или замените диск",
-      "fix": "Восстановить NAS"
+      "title": "{{disk}}: system partition failed",
+      "hint": "Back up now, then repair or replace the drive",
+      "fix": "Repair NAS"
     },
     "disk": {
       "title": "{{disk}}: {{status}}",
-      "hint": "Диск сообщает о неисправности",
-      "fix": "Проверить диск"
+      "hint": "The drive reports a fault",
+      "fix": "Check drive"
     },
     "volume": {
-      "title": "{{volume}} заполнен на {{percent}}%",
-      "hint": "Освободите место или добавьте ёмкость",
-      "fix": "Открыть NAS"
+      "title": "{{volume}} is {{percent}}% full",
+      "hint": "Free up space or add capacity",
+      "fix": "Open NAS"
     },
     "noRedundancy": {
-      "title": "Один диск, без избыточности",
-      "hint": "При отказе диска данные будут потеряны",
-      "fix": "Добавить хранилище копий"
+      "title": "One drive, no redundancy",
+      "hint": "A drive failure loses the data",
+      "fix": "Add backup target"
     },
     "nasReported": {
-      "title": "NAS сообщает о неисправности",
-      "hint": "Сообщено NAS",
-      "fix": "Открыть NAS"
+      "title": "The NAS reports a fault",
+      "hint": "Reported by the NAS",
+      "fix": "Open NAS"
     },
     "unreachable": {
-      "title": "Не удалось прочитать состояние NAS",
-      "hint": "Проверьте питание, сеть и SNMP",
-      "fix": "Проверить подключение"
+      "title": "NAS health could not be read",
+      "hint": "Check power, network and SNMP",
+      "fix": "Check connection"
     },
     "notMonitored": {
-      "title": "NAS не отслеживается",
-      "hint": "Его состояние неизвестно",
-      "fix": "Подключить SNMPv3"
+      "title": "NAS is not monitored",
+      "hint": "Its health is unknown",
+      "fix": "Connect SNMPv3"
     },
     "serverOffline": {
-      "title": "Сервер не в сети",
-      "hint": "Проверьте питание и сеть",
-      "fix": "Открыть сервер"
+      "title": "Server is offline",
+      "hint": "Check power and network",
+      "fix": "Open server"
     },
     "serverCordoned": {
-      "title": "Сервер не принимает новые приложения",
-      "hint": "Он изолирован",
-      "fix": "Открыть сервер"
+      "title": "Server takes no new apps",
+      "hint": "It is cordoned",
+      "fix": "Open server"
     },
     "serverPending": {
-      "title": "Сервер не завершил присоединение",
-      "hint": "Завершите настройку",
-      "fix": "Завершить настройку"
+      "title": "Server has not finished joining",
+      "hint": "Finish the setup",
+      "fix": "Finish setup"
     },
     "deviceOffline": {
-      "title": "Устройство не в сети",
-      "hint": "Проверьте питание и кабели",
-      "fix": "Открыть панель администратора"
+      "title": "Device is offline",
+      "hint": "Check power and cabling",
+      "fix": "Open admin page"
     },
     "deviceCertExpired": {
-      "title": "Сертификат истёк {{date}}",
-      "hint": "Обновите его на устройстве",
-      "fix": "Открыть панель администратора"
+      "title": "Certificate ended on {{date}}",
+      "hint": "Renew it on the device",
+      "fix": "Open admin page"
     },
     "deviceCertExpiring": {
-      "title": "Сертификат истекает {{date}}",
-      "hint": "Обновите его на устройстве",
-      "fix": "Открыть панель администратора"
+      "title": "Certificate ends on {{date}}",
+      "hint": "Renew it on the device",
+      "fix": "Open admin page"
     },
     "volumeState": {
       "title": "{{volume}}: {{status}}",
-      "hint": "Том требует восстановления",
-      "fix": "Открыть NAS"
+      "hint": "The volume needs repair",
+      "fix": "Open NAS"
     }
   },
   "server": {
-    "online": "В сети",
-    "offline": "Не в сети",
-    "cordoned": "Изолирован",
-    "pending": "Ожидает"
+    "online": "Online",
+    "offline": "Offline",
+    "cordoned": "Cordoned",
+    "pending": "Pending"
   },
   "meter": {
     "cpu": "CPU",
-    "memory": "Память",
-    "disk": "Диск"
+    "memory": "Memory",
+    "disk": "Disk"
   },
-  "certEnds": "Сертификат действует до {{date}}",
-  "noData": "Нет данных",
-  "notLoaded": "Не удалось загрузить.",
-  "online": "В сети",
-  "offline": "Не в сети",
+  "certEnds": "Certificate ends {{date}}",
+  "noData": "No data",
+  "notLoaded": "Could not load this.",
+  "online": "Online",
+  "offline": "Offline",
   "kind": {
-    "router": "Маршрутизатор",
-    "switch": "Коммутатор",
-    "access_point": "Точка доступа",
+    "router": "Router",
+    "switch": "Switch",
+    "access_point": "Access point",
     "iot": "IoT",
-    "other": "Другое"
+    "other": "Other"
   },
-  "noNas": "NAS пока нет.",
-  "noServers": "Серверов пока нет.",
-  "allServers": "Все серверы",
-  "lastSeen": "Был в сети",
+  "noNas": "No NAS yet.",
+  "noServers": "No servers yet.",
+  "allServers": "All servers",
+  "lastSeen": "Last seen",
   "map": {
-    "title": "Что и куда копируется",
-    "sources": "Данные с копиями",
-    "nowhere": "Без копии",
-    "protected": "Защищено {{protected}} из {{total}}",
-    "last": "Последняя копия",
-    "empty": "Пока нечего копировать.",
-    "more_one": "Ещё {{count}}",
-    "more_other": "Ещё {{count}}",
-    "more_few": "Ещё {{count}}",
-    "more_many": "Ещё {{count}}",
-    "protect_one": "Защитить: {{count}}",
-    "protect_other": "Защитить: {{count}}",
-    "protect_few": "Защитить: {{count}}",
-    "protect_many": "Защитить: {{count}}",
+    "title": "What backs up where",
+    "sources": "Backed up data",
+    "nowhere": "Not backed up",
+    "protected": "{{protected}} of {{total}} protected",
+    "last": "Last backup",
+    "empty": "Nothing to back up yet.",
     "state": {
-      "verified": "Восстановление проверено",
-      "unverified": "Восстановление не проверено",
-      "never_ran": "Не запускалось",
-      "failing": "Последняя копия не удалась",
-      "unprotected": "Без копии"
+      "verified": "Restore tested",
+      "unverified": "Restore not tested",
+      "never_ran": "Never ran",
+      "failing": "Last backup failed",
+      "unprotected": "Not backed up"
     },
     "issue": {
-      "failing": "Последнее копирование не удалось",
-      "failingNas": "Эти копии лежат на неисправном NAS",
-      "neverRan": "Некоторые копии ни разу не запускались",
-      "sameDisk": "Тот же диск, что и у сервера, это не настоящая копия",
-      "unprotected": "Нет расписания, при сбое данные пропадут",
-      "unused": "Сюда пока ничего не копируется"
+      "failing": "The last backup failed",
+      "failingNas": "These copies sit on a failing NAS",
+      "neverRan": "Some backups never ran",
+      "sameDisk": "Same disk as the server, not a real copy",
+      "unprotected": "No backup schedule, a failure loses this",
+      "unused": "Nothing is copied here yet"
     },
     "fix": {
-      "failing": "Исправить копии",
-      "failingNas": "Добавить второе хранилище",
-      "neverRan": "Запустить копирование",
-      "sameDisk": "Добавить другое хранилище"
-    }
+      "failing": "Fix backups",
+      "failingNas": "Add second target",
+      "neverRan": "Run backups",
+      "sameDisk": "Add another target"
+    },
+    "more_one": "+{{count}} more",
+    "more_few": "+{{count}} more",
+    "more_many": "+{{count}} more",
+    "more_other": "+{{count}} more",
+    "protect_one": "Protect {{count}}",
+    "protect_few": "Protect {{count}}",
+    "protect_many": "Protect {{count}}",
+    "protect_other": "Protect {{count}}"
   },
-  "noDevices": "Сетевых устройств пока нет.",
-  "unknown": "Ещё не проверено",
+  "noDevices": "No network devices yet.",
+  "unknown": "Not checked yet",
   "device": {
-    "addTitle": "Добавить сетевое устройство",
-    "editTitle": "Изменить сетевое устройство",
-    "subtitle": "Levelrail проверяет, отвечает ли оно. Сканирование не выполняется.",
-    "name": "Имя",
-    "address": "Адрес",
-    "addressHint": "IP-адрес или имя хоста, можно с :портом.",
-    "kind": "Тип",
-    "admin_url": "URL страницы управления (необязательно)",
-    "save": "Сохранить",
-    "cancel": "Отмена",
-    "remove": "Удалить",
-    "removeTitle": "Удалить {{name}}?",
-    "removeBody": "Проверки прекратятся. Само устройство не изменится.",
-    "edit": "Изменить устройство"
+    "addTitle": "Add network device",
+    "editTitle": "Edit network device",
+    "subtitle": "Levelrail checks that it answers. Nothing is scanned.",
+    "name": "Name",
+    "address": "Address",
+    "addressHint": "IP address or host name, with an optional :port.",
+    "kind": "Type",
+    "admin_url": "Admin page URL (optional)",
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "removeTitle": "Remove {{name}}?",
+    "removeBody": "It is no longer checked. The device itself is not touched.",
+    "edit": "Edit device"
   }
 }
