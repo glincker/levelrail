@@ -6,8 +6,6 @@
   "none": "No app qualifies right now.",
   "candidates": "Apps that could give memory back",
   "upTo": "Up to {{value}} of {{used}}",
-  "skipped_one": "{{count}} app left alone",
-  "skipped_other": "{{count}} apps left alone",
   "reason": {
     "host_unknown": "The server memory reading is not available.",
     "no_swap": "This server has no swap space to reclaim into.",
@@ -42,5 +40,7 @@
   "margin": "Margin (%)",
   "changed": "{{app}}: memory limit changed from {{from}} to {{to}}.",
   "nextRestart": "It takes effect at the next deploy or restart.",
-  "appliedLimit": "Limit {{to}}, was {{from}}, set {{date}}"
+  "appliedLimit": "Limit {{to}}, was {{from}}, set {{date}}",
+  "skipped_one": "{{count}} app left alone",
+  "skipped_other": "{{count}} apps left alone"
 }
