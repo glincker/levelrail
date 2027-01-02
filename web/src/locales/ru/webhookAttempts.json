@@ -1,23 +1,23 @@
 {
-  "title": "Попытки",
-  "loading": "Загрузка попыток...",
-  "empty": "Попыток нет.",
+  "title": "Attempts",
+  "loading": "Loading attempts...",
+  "empty": "No attempts recorded.",
   "outcome": {
-    "ok": "Доставлено",
-    "failed": "Ошибка HTTP",
-    "error": "Нет ответа"
+    "ok": "Delivered",
+    "failed": "HTTP error",
+    "error": "No response"
   },
-  "attempt": "Попытка {{count}}",
-  "duration": "{{ms}} мс",
-  "redeliver": "Отправить снова",
-  "queued": "Повторная доставка в очереди",
-  "gone": "Эти данные больше недоступны.",
-  "redeliverFailed": "Не удалось отправить снова: {{message}}",
-  "pausedHint": "События, произошедшие пока вебхук приостановлен, не отправляются позже.",
+  "attempt": "Attempt {{count}}",
+  "duration": "{{ms}} ms",
+  "redeliver": "Redeliver",
+  "queued": "Redelivery queued",
+  "gone": "That payload is no longer available.",
+  "redeliverFailed": "Redeliver failed: {{message}}",
+  "pausedHint": "Events that happen while this webhook is paused are not sent later.",
   "rotate": {
-    "title": "Заменить секрет вебхука {{name}}?",
-    "description": "Старый секрет перестанет действовать сразу. Получатель будет отклонять все доставки, пока не получит новый, а отклонённые доставки не повторяются.",
-    "confirm": "Заменить секрет",
-    "pending": "Замена..."
+    "title": "Replace the secret of {{name}}?",
+    "description": "The old secret stops working at once. Your receiver rejects every delivery until you give it the new one, and rejected deliveries are not retried.",
+    "confirm": "Replace secret",
+    "pending": "Replacing..."
   }
 }
