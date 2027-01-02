@@ -1,79 +1,79 @@
 {
   "service": "Service",
-  "title": "Options d'exécution pour {{service}}",
-  "description": "Options de container que ce service peut définir. Tout le reste, comme les capacités ou périphériques supplémentaires, reste inaccessible.",
+  "title": "Runtime options for {{service}}",
+  "description": "Container options this service may set. Everything else, such as extra capabilities or devices, stays out of reach.",
   "tmpfs": {
-    "label": "Montages tmpfs",
-    "hint": "Un par ligne, /chemin:size=64m. Jusqu'à {{max}}."
+    "label": "Tmpfs mounts",
+    "hint": "One per line, /path:size=64m. Up to {{max}}."
   },
   "ulimits": {
     "label": "Ulimits",
-    "hint": "Un par ligne, nom=soft:hard. Jusqu'à {{max}} parmi {{names}}."
+    "hint": "One per line, name=soft:hard. Up to {{max}} of {{names}}."
   },
   "extraHosts": {
-    "label": "Hôtes supplémentaires",
-    "hint": "Un par ligne, nom_d'hôte:ip. Jusqu'à {{max}}."
+    "label": "Extra hosts",
+    "hint": "One per line, hostname:ip. Up to {{max}}."
   },
   "dns": {
-    "label": "Serveurs DNS",
-    "hint": "Une IP par ligne. Jusqu'à {{max}}."
+    "label": "DNS servers",
+    "hint": "One IP per line. Up to {{max}}."
   },
   "sysctls": {
     "label": "Sysctls",
-    "hint": "Un par ligne, clé=valeur. Autorisés : {{names}}."
+    "hint": "One per line, key=value. Allowed: {{names}}."
   },
   "stopTimeout": {
-    "label": "Délai d'arrêt (s)",
-    "hint": "Jusqu'à {{max}}."
+    "label": "Stop timeout (s)",
+    "hint": "Up to {{max}}."
   },
   "pids": {
-    "label": "Limite de processus",
-    "hint": "Jusqu'à {{max}}."
+    "label": "Process limit",
+    "hint": "Up to {{max}}."
   },
   "init": {
-    "label": "Processus init",
-    "hint": "Exécute un init minimal en tant que PID 1."
-  },
-  "badUlimit": "Utilisez nom=soft ou nom=soft:hard sur chaque ligne.",
-  "badSysctl": "Utilisez clé=valeur sur chaque ligne.",
-  "save": "Enregistrer",
-  "saving": "Enregistrement",
-  "saved": "Options d'exécution enregistrées",
-  "recreates": "L'enregistrement recrée le container.",
-  "readOnly": "Vous avez besoin de la capacité d'écriture sensible pour modifier les options d'exécution.",
-  "overlap": {
-    "label": "Pendant un redéploiement",
-    "default": "Suivre le réglage de l'instance",
-    "stop": "Arrêter d'abord l'ancien conteneur (sûr pour les bases de données, courte coupure)",
-    "keep": "Garder l'ancien actif jusqu'à ce que le nouveau soit prêt (sans coupure)",
-    "instanceDefault": "réglage de l'instance : {{value}}",
-    "stopShort": "arrêter d'abord",
-    "keepShort": "garder actif",
-    "hint": "S'applique dès le prochain déploiement. Ne compte que pour une seule copie avec un volume inscriptible.",
-    "warning": "Seulement pour les apps qui peuvent partager leurs données. Jamais pour une base de données ou un broker de messages : deux copies qui écrivent sur un volume peuvent le corrompre."
-  },
-  "cpuShares": {
-    "hint": "Poids relatif, de 2 à 1024.",
-    "label": "Parts CPU"
-  },
-  "localOnly": "Le signal d'arrêt, le TTY, les journaux, la réservation mémoire et les parts CPU s'appliquent uniquement au serveur du plan de contrôle.",
-  "logging": {
-    "defaultDriver": "Pilote par défaut",
-    "hint": "Rotation du pilote de journaux.",
-    "label": "Journaux du conteneur",
-    "maxFiles": "Fichiers max.",
-    "maxSize": "Taille max."
-  },
-  "memory": {
-    "hint": "Un minimum souple, par exemple 128m.",
-    "label": "Réservation mémoire"
+    "label": "Init process",
+    "hint": "Run a minimal init as PID 1."
   },
   "stopSignal": {
-    "hint": "Par exemple SIGINT. Vide : valeur par défaut de l'image.",
-    "label": "Signal d'arrêt"
+    "label": "Stop signal",
+    "hint": "Such as SIGINT. Empty uses the image default."
+  },
+  "memory": {
+    "label": "Memory reservation",
+    "hint": "A soft minimum such as 128m."
+  },
+  "cpuShares": {
+    "label": "CPU shares",
+    "hint": "Relative weight, 2 to 1024."
+  },
+  "logging": {
+    "label": "Container logs",
+    "hint": "Rotation for the log driver.",
+    "defaultDriver": "Default driver",
+    "maxSize": "Max size",
+    "maxFiles": "Max files"
   },
   "tty": {
-    "label": "Allouer un terminal (TTY)"
+    "label": "Allocate a terminal (TTY)"
   },
-  "notApplied": "Cette application s'exécute sur un autre serveur, qui ne reçoit pas encore ces options : {{keys}}."
+  "localOnly": "Stop signal, TTY, logs, memory reservation and CPU shares apply on the control plane server only.",
+  "badUlimit": "Use name=soft or name=soft:hard on each line.",
+  "badSysctl": "Use key=value on each line.",
+  "save": "Save",
+  "saving": "Saving",
+  "saved": "Runtime options saved",
+  "recreates": "Saving recreates the container.",
+  "readOnly": "You need the sensitive write ability to change runtime options.",
+  "overlap": {
+    "label": "During a redeploy",
+    "default": "Follow the instance default",
+    "stop": "Stop the old container first (safe for databases, short gap)",
+    "keep": "Keep the old one running until the new one is ready (no gap)",
+    "instanceDefault": "instance default: {{value}}",
+    "stopShort": "stop first",
+    "keepShort": "keep running",
+    "hint": "Applies from the next deploy. It only matters for a single copy with a writable volume.",
+    "warning": "Only for apps that can share their data. Never use this for a database or message broker: two copies writing to one volume can corrupt it."
+  },
+  "notApplied": "This app runs on another server, which does not receive these options yet: {{keys}}."
 }
