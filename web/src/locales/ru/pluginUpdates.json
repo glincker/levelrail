@@ -1,76 +1,76 @@
 {
   "progress": {
-    "label": "Ход установки",
+    "label": "Install progress",
     "steps": {
-      "downloading": "Загрузка описания",
-      "verifying": "Проверка подписи",
-      "installing": "Установка пакета",
-      "starting": "Запуск плагина"
+      "downloading": "Download the listing",
+      "verifying": "Verify the signature",
+      "installing": "Install the package",
+      "starting": "Start the plugin"
     },
     "states": {
-      "pending": "Ожидание",
-      "running": "Выполняется",
-      "done": "Готово",
-      "failed": "Ошибка",
-      "skipped": "Пропущено"
+      "pending": "Waiting",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "skipped": "Skipped"
     },
-    "failed": "Сбой на шаге: {{step}}",
-    "failedPlain": "Установка не удалась",
-    "restored": "Версия {{version}} восстановлена.",
-    "undoFailed": "Не всё удалось отменить. В сообщении выше указано, что сохранено сейчас.",
-    "unchanged": "Установленная версия не изменена.",
-    "undone": "Ничего лишнего не осталось.",
-    "lost": "Не удалось получить ход выполнения: {{message}}. Перезагрузите страницу, чтобы увидеть установленную версию.",
-    "background": "Закрытие этого окна не останавливает задачу.",
+    "failed": "Failed at: {{step}}",
+    "failedPlain": "The install failed",
+    "restored": "Version {{version}} is back in place.",
+    "undoFailed": "Not everything could be undone. The message above says what is stored now.",
+    "unchanged": "The installed version was not changed.",
+    "undone": "Nothing was left behind.",
+    "lost": "Could not read the progress: {{message}}. Reload the page to see which version is installed.",
+    "background": "Closing this window does not stop the job.",
     "next": {
-      "downloading": "Убедитесь, что управляющий сервер может подключиться к источнику, нажмите «Проверить снова» и повторите попытку.",
-      "verifying": "Нажмите «Проверить снова» в каталоге и заново просмотрите описание.",
-      "installing": "Проверьте доверенные ключи издателей на этой странице и повторите попытку.",
-      "starting": "Прежде чем снова пробовать эту версию, отправьте ошибку выше издателю."
+      "downloading": "Check that the control plane can reach the source, press Re-check, then try again.",
+      "verifying": "Press Re-check on the marketplace and review the listing again.",
+      "installing": "Check the trusted publisher keys on this page, then try again.",
+      "starting": "Send the error above to the publisher before you try this version again."
     }
   },
   "card": {
-    "title_one": "{{count}} обновление плагина",
-    "title_few": "{{count}} обновления плагинов",
-    "title_many": "{{count}} обновлений плагинов",
-    "title_other": "{{count}} обновления плагинов",
-    "version": "{{from}} → {{to}}",
-    "noChangelog": "Издатель не указал список изменений.",
-    "newAbilities": "Новые права",
-    "newHosts": "Новые хосты",
-    "removedAbilities": "Больше не запрашивается",
-    "removedHosts": "Хосты, которые больше не используются",
-    "same": "Ничего нового не запрашивает.",
-    "previewFailed": "Не удалось проверить изменения: {{message}}",
-    "review": "Просмотреть обновление",
-    "updateAll": "Обновить все",
-    "loadFailed": "Не удалось проверить обновления плагинов: {{message}}",
-    "retry": "Повторить",
-    "results": "Результаты",
+    "version": "{{from}} to {{to}}",
+    "noChangelog": "The publisher gave no change notes.",
+    "newAbilities": "New abilities",
+    "newHosts": "New hosts",
+    "removedAbilities": "No longer asks for",
+    "removedHosts": "Hosts no longer used",
+    "same": "Asks for nothing new.",
+    "previewFailed": "Could not check what changes: {{message}}",
+    "review": "Review update",
+    "updateAll": "Update all",
+    "loadFailed": "Could not check for plugin updates: {{message}}",
+    "retry": "Retry",
+    "results": "Results",
     "outcome": {
-      "updated": "Обновлено до {{version}}",
-      "failed": "Ошибка",
-      "skipped": "Пропущено"
-    }
+      "updated": "Updated to {{version}}",
+      "failed": "Failed",
+      "skipped": "Skipped"
+    },
+    "title_one": "{{count}} plugin update",
+    "title_few": "{{count}} plugin updates",
+    "title_many": "{{count}} plugin updates",
+    "title_other": "{{count}} plugin updates"
   },
   "dialog": {
-    "skip": "Пропустить",
-    "next": "Далее",
-    "close": "Закрыть",
-    "changed": "Описание изменилось после того, как вы его открыли. Просмотрите его снова перед подтверждением.",
-    "removedAccess": "Удалено: {{items}}",
-    "approveUpdate": "Одобрить и обновить",
-    "position": "Обновление {{current}} из {{total}}",
-    "retryHint": "Повторите попытку."
+    "skip": "Skip",
+    "next": "Next",
+    "close": "Close",
+    "changed": "The listing changed after you opened it. Review it again before you confirm.",
+    "removedAccess": "Removed: {{items}}",
+    "approveUpdate": "Approve and update",
+    "position": "Update {{current}} of {{total}}",
+    "retryHint": "Try again."
   },
   "tab": {
-    "publisher": "Издатель",
-    "allPublishers": "Все издатели"
+    "publisher": "Publisher",
+    "allPublishers": "All publishers"
   },
   "leftovers": {
-    "action": "Удалить остатки",
-    "confirm": "Удалить файлы и контейнеры, оставшиеся после неудачной установки {{name}}?",
-    "removed": "Удалено: {{items}}",
-    "none": "Удалять было нечего."
+    "action": "Remove leftovers",
+    "confirm": "Remove the files and containers left by the failed install of {{name}}?",
+    "removed": "Removed: {{items}}",
+    "none": "Nothing was left to remove."
   }
 }
