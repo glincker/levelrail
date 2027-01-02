@@ -1,190 +1,190 @@
 {
-  "title": "Compilaciones",
-  "subtitle": "La cola y el historial de compilaciones de todas las apps: qué está esperando, qué se está ejecutando, cuánto tardan las compilaciones, cuánto ayuda la caché y qué tamaño tienen las imágenes.",
-  "retry": "Reintentar",
+  "title": "Builds",
+  "subtitle": "The build queue and history across every app: what is waiting, what is running, how long builds take, how much the cache helps and how big the images are.",
+  "retry": "Try again",
   "queueCancel": {
-    "action": "Cancelar",
-    "label": "Cancelar la compilación de {{app}}",
-    "title": "¿Cancelar la compilación de {{app}}?",
-    "description": "Este despliegue se detiene. La versión en ejecución sigue activa.",
-    "confirm": "Cancelar compilación",
-    "pending": "Cancelando",
-    "keep": "Seguir compilando",
-    "done": "Se canceló la compilación de {{app}}."
+    "action": "Cancel",
+    "label": "Cancel the build of {{app}}",
+    "title": "Cancel the build of {{app}}?",
+    "description": "This deploy stops. The version already running stays up.",
+    "confirm": "Cancel build",
+    "pending": "Canceling",
+    "keep": "Keep building",
+    "done": "Canceled the build of {{app}}."
   },
   "registryContents": {
-    "title": "Imágenes en este registro",
-    "empty": "Todavía no se ha subido ninguna imagen.",
-    "noTags": "Sin etiquetas.",
-    "copy": "Copiar la referencia de {{tag}}",
-    "copied": "{{ref}} copiado",
-    "copyFailed": "No se pudo copiar la referencia.",
-    "deploy": "Desplegar",
-    "deployLabel": "Desplegar {{tag}}",
-    "filter": "Filtrar imágenes",
-    "noMatch": "Ninguna imagen coincide."
+    "title": "Images in this registry",
+    "empty": "No images pushed yet.",
+    "noTags": "No tags.",
+    "copy": "Copy the reference for {{tag}}",
+    "copied": "Copied {{ref}}",
+    "copyFailed": "Could not copy the reference.",
+    "deploy": "Deploy",
+    "deployLabel": "Deploy {{tag}}",
+    "filter": "Filter images",
+    "noMatch": "No image matches."
   },
   "why": {
-    "action": "Por qué falló",
-    "copy": "Copiar error",
-    "copied": "Error copiado"
+    "action": "Why it failed",
+    "copy": "Copy error",
+    "copied": "Error copied"
   },
   "error": {
-    "title": "No se pudieron cargar las compilaciones"
+    "title": "Could not load builds"
   },
   "node": {
-    "label": "Nodo",
-    "local": "Este servidor"
+    "label": "Node",
+    "local": "This server"
   },
   "tiles": {
-    "queued": "En cola",
-    "running": "En ejecución",
-    "finished": "Terminadas",
-    "failed": "Fallidas"
+    "queued": "Queued",
+    "running": "Running",
+    "finished": "Finished",
+    "failed": "Failed"
   },
   "limits": {
-    "perNode": "Se ejecutan hasta {{count}} compilaciones a la vez en cada nodo, el resto espera en la cola.",
-    "node": "{{node}}: {{running}} en ejecución, {{waiting}} en espera"
+    "perNode": "Up to {{count}} builds run at once on each node, the rest wait in the queue.",
+    "node": "{{node}}: {{running}} running, {{waiting}} waiting"
   },
   "platforms": {
-    "target": "Las compilaciones apuntan a {{platform}}, la plataforma del nodo de compilación.",
-    "singleOnly": "Las compilaciones multiplataforma aún no se admiten."
+    "target": "Builds target {{platform}}, the platform of the build node.",
+    "singleOnly": "Multi-platform builds are not supported yet."
   },
   "columns": {
-    "build": "Compilación",
-    "status": "Estado",
-    "duration": "Tiempo",
-    "cache": "Caché",
-    "image": "Imagen",
-    "node": "Nodo y plataforma",
-    "actions": "Acciones"
+    "build": "Build",
+    "status": "Status",
+    "duration": "Time",
+    "cache": "Cache",
+    "image": "Image",
+    "node": "Node and platform",
+    "actions": "Actions"
   },
   "status": {
-    "queued": "En cola",
-    "queuedAt": "En cola, n.º {{position}}",
-    "held": "Retenida",
-    "running": "En ejecución",
-    "succeeded": "Correcta",
-    "failed": "Fallida",
-    "canceled": "Cancelada",
-    "superseded": "Reemplazada",
-    "stuck": "Puede estar atascada"
+    "queued": "Queued",
+    "queuedAt": "Queued, #{{position}}",
+    "held": "Held",
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "canceled": "Canceled",
+    "superseded": "Superseded",
+    "stuck": "May be stuck"
   },
   "actions": {
     "logs": "Logs",
-    "cancel": "Cancelar",
-    "cancelStuck": "Cancelar la compilación atascada",
-    "cancelDone": "Compilación cancelada",
-    "cancelFailed": "No se pudo cancelar la compilación",
-    "retry": "Reintentar",
-    "retryDone": "Compilación reiniciada desde la rama conectada",
-    "retryFailed": "No se pudo reintentar la compilación",
-    "freeCache": "Liberar la caché de compilación"
+    "cancel": "Cancel",
+    "cancelStuck": "Cancel stuck build",
+    "cancelDone": "Build canceled",
+    "cancelFailed": "Could not cancel the build",
+    "retry": "Retry",
+    "retryDone": "Build restarted from the connected branch",
+    "retryFailed": "Could not retry the build",
+    "freeCache": "Free build cache"
   },
   "empty": {
-    "title": "Aún no hay compilaciones",
-    "description": "Las compilaciones aparecen aquí cuando una app se despliega desde un origen git."
+    "title": "No builds yet",
+    "description": "Builds appear here when an app deploys from a git source."
   },
   "cacheFull": {
-    "title": "Una compilación se quedó sin espacio en disco",
-    "description": "La caché de compilación inactiva se puede eliminar sin riesgo. Las compilaciones en ejecución conservan su caché."
+    "title": "A build ran out of disk space",
+    "description": "Idle build cache can be removed safely. Builds that are running keep their cache."
   },
   "cache": {
-    "title": "Caché de compilación",
-    "prune": "Liberar la caché inactiva",
-    "total": "Tamaño de la caché",
-    "inUse": "En uso",
-    "reclaimable": "Se puede liberar",
-    "records": "Registros",
-    "largest": "Entradas de caché más grandes",
-    "errorTitle": "No se pudo cargar la caché de compilación",
-    "unsupportedTitle": "Caché de compilación no disponible",
-    "unsupported": "Este nodo aún no informa de su caché de compilación."
+    "title": "Build cache",
+    "prune": "Free idle cache",
+    "total": "Cache size",
+    "inUse": "In use",
+    "reclaimable": "Can be freed",
+    "records": "Records",
+    "largest": "Largest cache entries",
+    "errorTitle": "Could not load the build cache",
+    "unsupportedTitle": "Build cache not available",
+    "unsupported": "This node does not report its build cache yet."
   },
   "prune": {
-    "title": "Liberar la caché de compilación inactiva",
-    "loading": "Comprobando qué se puede liberar.",
-    "description": "{{count}} registros de caché llevan {{hours}} horas o más inactivos. Eliminarlos libera {{size}}.",
-    "consequences": "La próxima compilación de cada app puede tardar más mientras se reconstruye su caché.",
-    "confirm": "Liberar {{size}}",
-    "pending": "Liberando la caché",
-    "done": "Se eliminaron {{count}} registros de caché y se liberaron {{size}}"
+    "title": "Free idle build cache",
+    "loading": "Checking what can be freed.",
+    "description": "{{count}} cache records have been idle for {{hours}} hours or more. Removing them frees {{size}}.",
+    "consequences": "The next build of each app may take longer while its cache is rebuilt.",
+    "confirm": "Free {{size}}",
+    "pending": "Freeing cache",
+    "done": "Removed {{count}} cache records, freed {{size}}"
   },
   "banner": {
-    "description": "Las compilaciones convierten tu código fuente en una imagen ejecutable. La cola, el historial y la caché de todas las apps llegan aquí tras el primer despliegue.",
+    "description": "Builds turn your source into a runnable image. Queue, history and cache for every app land here after the first deploy.",
     "diagram": {
-      "source": "origen",
-      "build": "compilación",
-      "image": "imagen",
-      "cache": "caché"
+      "source": "source",
+      "build": "build",
+      "image": "image",
+      "cache": "cache"
     }
   },
   "quota": {
-    "title": "Cuota de caché",
-    "errorTitle": "No se pudo cargar la cuota de caché",
-    "appQuota": "Cuota por app",
-    "maxRecords": "Registros por recuperación",
-    "gib_one": "{{count}} GiB",
-    "gib_other": "{{count}} GiB",
-    "off": "Desactivada",
-    "restartNote": "La cuota por app se aplica tras la próxima compilación de cada app, desde el panel, la CLI o un push. Cámbiala en Ajustes, en build.cache_app_quota_gb.",
-    "empty": "Aún no se ha recuperado ninguna caché.",
+    "title": "Cache quota",
+    "errorTitle": "Could not load the cache quota",
+    "appQuota": "Per app quota",
+    "maxRecords": "Records per reclaim",
+    "off": "Off",
+    "restartNote": "The per app quota applies after the next build of each app, from the dashboard, the CLI or a push. Change it in Settings under build.cache_app_quota_gb.",
+    "empty": "No cache has been reclaimed yet.",
     "col": {
       "app": "App",
-      "trigger": "Origen",
-      "when": "Cuándo",
-      "freed": "Liberado",
-      "note": "Nota"
+      "trigger": "Trigger",
+      "when": "When",
+      "freed": "Freed",
+      "note": "Note"
     },
     "trigger": {
-      "auto": "Tras una compilación",
+      "auto": "After a build",
       "manual": "Manual"
     },
     "note": {
-      "running": "Omitido, había una compilación en ejecución",
-      "bounded": "Se alcanzó el límite de registros, el resto sigue en la próxima compilación",
-      "partial": "Se detuvo antes de tiempo, lo liberado se conserva"
-    }
+      "running": "Skipped, a build was running",
+      "bounded": "Record limit reached, the rest follows next build",
+      "partial": "Stopped early, what was freed is kept"
+    },
+    "gib_one": "{{count}} GiB",
+    "gib_other": "{{count}} GiB"
   },
   "farm": {
-    "title": "Granja de builds, últimas {{hours}} horas",
-    "builds": "{{count}} builds, {{perHour}} por hora",
-    "waitP50": "Espera en cola p50",
-    "waitP95": "Espera en cola p95",
-    "cache": "Tasa de aciertos de caché",
-    "cacheUnknown": "Sin datos",
-    "peak": "Pico de slots en uso",
-    "slotsOf": "{{peak}} de {{total}} por nodo",
-    "chart": "Slots en uso por hora, {{peak}} en el pico",
+    "title": "Build farm, last {{hours}} hours",
+    "builds": "{{count}} builds, {{perHour}} per hour",
+    "waitP50": "Queue wait p50",
+    "waitP95": "Queue wait p95",
+    "cache": "Cache hit rate",
+    "cacheUnknown": "No data",
+    "peak": "Peak slots in use",
+    "slotsOf": "{{peak}} of {{total}} per node",
+    "chart": "Slots in use per hour, {{peak}} at the peak",
     "seconds": "{{value}} s",
-    "sizeHint": "Un pico cercano al límite de slots o una espera p95 larga indica que la granja necesita otro nodo o más slots."
+    "sizeHint": "Peak close to the slot limit or a long p95 wait means the farm needs another node or more slots."
   },
   "search": {
-    "label": "Buscar compilaciones",
-    "placeholder": "App, rama, commit o nodo",
-    "chip": "Búsqueda: {{value}}",
-    "none": "Ninguna compilación coincide con estos filtros."
+    "label": "Search builds",
+    "placeholder": "App, branch, commit or node",
+    "chip": "Search: {{value}}",
+    "none": "No builds match these filters."
   },
   "commit": {
-    "copy": "Copiar commit {{sha}}",
-    "copied": "Commit copiado"
+    "copy": "Copy commit {{sha}}",
+    "copied": "Commit copied"
   },
   "logDiff": {
-    "action": "Comparar con la última compilación correcta",
-    "loading": "Comparando registros",
-    "identical": "Misma salida que la compilación {{id}}.",
-    "summary": "Comparado con la compilación {{id}}: {{added}} líneas nuevas, {{missing}} ausentes.",
-    "stage": "Primera fase que difiere: {{stage}}",
-    "firstLine": "Primera línea nueva (línea {{line}})",
-    "packages": "Versiones de paquetes cambiadas",
-    "errors": "Errores nuevos",
-    "warnings": "Advertencias nuevas"
+    "action": "Compare with last good build",
+    "loading": "Comparing logs",
+    "identical": "Same output as build {{id}}.",
+    "summary": "Compared with build {{id}}: {{added}} new lines, {{missing}} missing.",
+    "stage": "First stage that differs: {{stage}}",
+    "firstLine": "First new line (line {{line}})",
+    "packages": "Changed package versions",
+    "errors": "New errors",
+    "warnings": "New warnings"
   },
   "vulnFix": {
-    "action": "Corregir dependencias vulnerables",
-    "loading": "Revisando el repositorio",
-    "open": "Abrir pull request",
-    "opened": "Pull request #{{number}} abierta",
-    "major": "Cambio de versión principal, puede romper el comportamiento."
+    "action": "Fix vulnerable dependencies",
+    "loading": "Checking the repository",
+    "open": "Open pull request",
+    "opened": "Pull request #{{number}} opened",
+    "major": "Major version change, it can break behaviour."
   }
 }
