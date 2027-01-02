@@ -1,17 +1,17 @@
 {
-  "title": "Siguientes pasos",
+  "title": "Next steps",
   "domain": {
-    "why": "Dale una dirección accesible, con HTTPS.",
-    "action": "Añadir un dominio"
+    "why": "Give it an address people can reach, with HTTPS.",
+    "action": "Add a domain"
   },
   "backup": {
-    "why": "Sus volúmenes aún no tienen copia.",
-    "action": "Hacer la primera copia"
+    "why": "Its volumes have no copy yet.",
+    "action": "Take the first backup"
   },
-  "wontTitle": "Lo que Levelrail no hará",
+  "wontTitle": "What Levelrail will not do",
   "wont": {
-    "containers": "Crear, recrear o eliminar sus contenedores.",
-    "deploys": "Desplegar versiones nuevas o revertirlas.",
-    "data": "Mover o modificar sus datos."
+    "containers": "Create, recreate or remove its containers.",
+    "deploys": "Deploy new versions or roll them back.",
+    "data": "Move or change its data."
   }
 }
