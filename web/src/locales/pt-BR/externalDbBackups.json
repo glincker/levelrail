@@ -1,26 +1,26 @@
 {
   "title": "Backups",
-  "description": "Os dumps são feitos pelo servidor e armazenados em um destino de backup. Um teste de restauração carrega um deles em um banco descartável. Nada é gravado de volta na origem.",
-  "noTargets": "Adicione primeiro um destino de backup.",
-  "target": "Destino de backup",
-  "schedule": "Agendamento (cron)",
-  "keep": "Manter (0 mantém todos)",
-  "save": "Salvar agendamento",
-  "saved": "Agendamento de backup salvo.",
-  "runNow": "Fazer backup agora",
-  "started": "Backup iniciado.",
-  "remove": "Remover agendamento",
-  "testRestore": "Testar restauração",
-  "noRuns": "Nenhum backup ainda.",
+  "description": "Dumps are taken from the server and stored on a backup target. A restore test loads one into a throwaway database. Nothing is written back to the source.",
+  "noTargets": "Add a backup target first.",
+  "target": "Backup target",
+  "schedule": "Schedule (cron)",
+  "keep": "Keep (0 keeps all)",
+  "save": "Save schedule",
+  "saved": "Backup schedule saved.",
+  "runNow": "Back up now",
+  "started": "Backup started.",
+  "remove": "Remove schedule",
+  "testRestore": "Test restore",
+  "noRuns": "No backups yet.",
+  "paused": "Paused",
   "status": {
-    "running": "Em andamento",
-    "succeeded": "Concluído",
-    "failed": "Falhou"
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed"
   },
   "test": {
-    "running": "Teste de restauração em andamento",
-    "passed": "Teste de restauração aprovado",
-    "failed": "Teste de restauração falhou"
-  },
-  "paused": "Pausado"
+    "running": "Restore test running",
+    "passed": "Restore test passed",
+    "failed": "Restore test failed"
+  }
 }
