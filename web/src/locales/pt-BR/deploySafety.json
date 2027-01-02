@@ -1,286 +1,283 @@
 {
   "gate": {
-    "title": "Gate de prontidão e monitoramento",
-    "rules": "Recebe tráfego após {{passes}} aprovações de prontidão seguidas e {{stable}} em execução sem reinício. A versão anterior é esvaziada por {{drain}} e depois esta é monitorada por {{watch}}.",
-    "pinned": "Fixada como alvo de rollback {{ref}}, então a limpeza de images nunca a removerá.",
-    "hidden_one": "{{count}} etapa anterior não é exibida.",
-    "hidden_many": "{{count}} etapas anteriores não são exibidas.",
-    "hidden_other": "{{count}} etapas anteriores não são exibidas.",
-    "empty": "Nenhuma etapa do gate registrada ainda. Elas aparecem quando o novo container inicia.",
-    "unavailable": "A linha do tempo do gate não está disponível para este deploy."
+    "title": "Readiness gate and watch",
+    "rules": "Takes traffic after {{passes}} readiness passes in a row and {{stable}} running without a restart. The previous release drains for {{drain}}, then this one is watched for {{watch}}.",
+    "pinned": "Pinned as rollback target {{ref}}, so image cleanup will never remove it.",
+    "empty": "No gate steps recorded yet. They appear once the new container starts.",
+    "unavailable": "The gate timeline is not available for this deploy.",
+    "hidden_one": "{{count}} earlier step is not shown.",
+    "hidden_other": "{{count}} earlier steps are not shown."
   },
   "phase": {
-    "readiness": "Prontidão",
-    "stability": "Janela de estabilidade",
+    "readiness": "Readiness",
+    "stability": "Stable window",
     "cutover": "Cutover",
-    "drain": "Esvaziamento",
-    "watch": "Monitoramento pós-deploy",
+    "drain": "Drain",
+    "watch": "Post-deploy watch",
     "rollback": "Rollback",
-    "pin": "Fixação de rollback",
-    "smoke": "Testes de fumaça"
+    "pin": "Rollback pin",
+    "smoke": "Smoke checks"
   },
   "stage": {
-    "pending": "Pendente",
-    "gating": "Passando pelo gate",
-    "gate_failed": "Falhou no gate",
-    "watching": "Monitorando",
-    "cleared": "Liberado",
-    "watch_failed": "Monitoramento disparado",
-    "rolled_back": "Rollback feito",
-    "watch_stopped": "Monitoramento parado"
+    "pending": "Pending",
+    "gating": "Passing the gate",
+    "gate_failed": "Failed the gate",
+    "watching": "Watching",
+    "cleared": "Cleared",
+    "watch_failed": "Watch tripped",
+    "rolled_back": "Rolled back",
+    "watch_stopped": "Watch stopped"
   },
   "settings": {
-    "title": "Segurança de deploy",
-    "infoTipLabel": "Sobre a segurança de deploy",
-    "description": "Uma nova versão só recebe tráfego depois que o probe de prontidão passa várias vezes seguidas e ela roda por uma janela estável sem reiniciar nem sofrer OOM kill. A versão anterior continua atendendo as requisições em andamento enquanto é esvaziada. Após o cutover, a versão é monitorada, e um crashloop, um OOM kill ou um pico de 5xx faz o rollback dela.",
-    "inheritHint": "Deixe um campo vazio para usar o padrão da plataforma exibido nele.",
-    "unavailable": "Não foi possível carregar as configurações de segurança de deploy.",
-    "save": "Salvar",
-    "reset": "Usar padrões da plataforma",
-    "on": "ativado",
-    "off": "desativado",
+    "title": "Deploy safety",
+    "infoTipLabel": "About deploy safety",
+    "description": "A new release takes traffic only after its readiness probe passes several times in a row and it runs for a stable window without restarting or being OOM-killed. The previous release keeps serving in-flight requests while it drains. After cutover the release is watched, and a crashloop, OOM kill or 5xx spike rolls it back.",
+    "inheritHint": "Leave a field empty to use the platform default shown in it.",
+    "unavailable": "Deploy safety settings could not be loaded.",
+    "save": "Save",
+    "reset": "Use platform defaults",
+    "on": "on",
+    "off": "off",
     "field": {
       "success_threshold": {
-        "label": "Aprovações de prontidão seguidas",
-        "hint": "Aprovações consecutivas do probe de prontidão antes de o tráfego mudar."
+        "label": "Readiness passes in a row",
+        "hint": "Consecutive readiness probe passes before traffic moves."
       },
       "stable_window": {
-        "label": "Janela de estabilidade",
-        "hint": "Por quanto tempo o novo container deve rodar sem reinício nem OOM kill, ex.: 10s."
+        "label": "Stable window",
+        "hint": "How long the new container must run with no restart or OOM kill, e.g. 10s."
       },
       "drain_timeout": {
-        "label": "Timeout de esvaziamento",
-        "hint": "Por quanto tempo a versão anterior continua atendendo após o cutover, ex.: 15s."
+        "label": "Drain timeout",
+        "hint": "How long the previous release keeps serving after cutover, e.g. 15s."
       },
       "watch_window": {
-        "label": "Janela de monitoramento",
-        "hint": "Por quanto tempo uma nova versão é monitorada após o cutover, ex.: 10m."
+        "label": "Watch window",
+        "hint": "How long a new release is watched after cutover, e.g. 10m."
       },
       "watch_latency_ratio": {
-        "label": "Múltiplo da latência p95 que conta como regressão",
-        "hint": "Comparado com a versão anterior. 0 desativa a verificação de latência."
+        "label": "p95 latency multiple that counts as a regression",
+        "hint": "Compared with the previous release. 0 turns the latency check off."
       },
       "watch_max_restarts": {
-        "label": "Reinícios que disparam o monitoramento",
-        "hint": "Reinícios do container dentro da janela de monitoramento que contam como crashloop."
+        "label": "Restarts that trip the watch",
+        "hint": "Container restarts inside the watch window that count as a crashloop."
       },
       "watch_error_rate": {
-        "label": "Proporção de 5xx que dispara o monitoramento (%)",
-        "hint": "Proporção de requisições respondidas com 5xx dentro da janela de monitoramento."
+        "label": "5xx share that trips the watch (%)",
+        "hint": "Share of requests answered with 5xx inside the watch window."
       },
       "watch_min_requests": {
-        "label": "Requisições antes de a proporção de 5xx contar",
-        "hint": "Poucas requisições não bastam para julgar uma versão."
+        "label": "Requests before the 5xx share counts",
+        "hint": "A handful of requests is not enough to judge a release."
       }
     },
     "autoRollback": {
-      "label": "Fazer rollback automaticamente quando o monitoramento disparar",
-      "hint": "Definido para este app.",
-      "inherited": "Seguindo o padrão da plataforma ({{value}})."
+      "label": "Roll back automatically when the watch trips",
+      "hint": "Set for this app.",
+      "inherited": "Following the platform default ({{value}})."
     },
     "toast": {
-      "saved": "Configurações de segurança de deploy salvas.",
-      "error": "Não foi possível salvar as configurações de segurança de deploy."
+      "saved": "Deploy safety settings saved.",
+      "error": "Could not save deploy safety settings."
     }
   },
   "autoRollback": {
-    "title": "Rollback automático",
-    "infoTipLabel": "Sobre o rollback automático",
-    "description": "Depois que uma versão recebe tráfego, ela é monitorada por uma janela. Um crashloop, um OOM kill ou um pico de 5xx é um sinal forte. Uma regressão de latência p95 em relação à versão anterior é um sinal fraco e nunca faz rollback, a menos que você opte por isso.",
-    "inheritHint": "Deixe um campo vazio para usar o padrão da plataforma exibido nele.",
+    "title": "Auto rollback",
+    "infoTipLabel": "About auto rollback",
+    "description": "After a release takes traffic it is watched for a window. A crashloop, OOM kill or a 5xx spike is a hard signal. A p95 latency regression against the previous release is a soft signal and never rolls back unless you opt in.",
+    "inheritHint": "Leave a field empty to use the platform default shown in it.",
     "mode": {
-      "label": "Modo",
-      "default": "Padrão da plataforma ({{value}})",
-      "off": "Desativado: não monitorar",
-      "notify": "Notificar: apenas alertar",
-      "auto": "Automático: alertar e fazer rollback"
+      "label": "Mode",
+      "default": "Platform default ({{value}})",
+      "off": "Off: do not watch",
+      "notify": "Notify: alert only",
+      "auto": "Auto: alert and roll back"
     },
     "soft": {
-      "label": "Permitir que uma regressão de latência também faça rollback",
-      "hint": "Só vale no modo automático. Caso contrário, uma regressão de latência apenas envia um alerta.",
-      "inherited": "Seguindo o padrão da plataforma ({{value}})."
+      "label": "Let a latency regression roll back too",
+      "hint": "Only applies in auto mode. Otherwise a latency regression only sends an alert.",
+      "inherited": "Following the platform default ({{value}})."
     },
-    "save": "Salvar",
-    "reset": "Usar padrões da plataforma",
+    "save": "Save",
+    "reset": "Use platform defaults",
     "toast": {
-      "saved": "Configurações de rollback automático salvas.",
-      "error": "Não foi possível salvar as configurações de rollback automático."
+      "saved": "Auto rollback settings saved.",
+      "error": "Could not save auto rollback settings."
     }
   },
   "watch": {
-    "watching": "Monitorando por {{window}} após o cutover, restam {{left}}.",
+    "watching": "Watching for {{window}} after cutover, {{left}} left.",
     "min": "{{count}} min",
     "sec": "{{count}} s",
-    "progress": "Progresso do monitoramento pós-deploy",
-    "tripped": "Monitoramento disparado: {{message}} ({{reason}}).",
-    "rolledBack": "Rollback feito automaticamente: {{message}} ({{reason}}).",
-    "stopped": "O monitoramento foi parado antes do fim da janela.",
-    "off": "O monitoramento pós-deploy está desativado para este app.",
-    "notice": "Atenção: {{message}}",
-    "stop": "Parar de monitorar",
-    "stopped_toast": "Monitoramento parado.",
-    "stopError": "Não foi possível parar o monitoramento.",
-    "rollbackNow": "Fazer rollback agora",
-    "rollbackTitle": "Fazer rollback desta versão?",
-    "rollbackDescription": "O tráfego volta para a versão anterior retida.",
-    "rollbackConsequence": "A versão anterior {{ref}} é implantada novamente pelo mesmo gate de prontidão.",
-    "rollbackConfirm": "Fazer rollback",
-    "rollbackPending": "Fazendo rollback",
-    "rollbackToast": "Rollback iniciado.",
-    "noTarget": "Ainda não há uma versão anterior retida para o rollback."
+    "progress": "Post-deploy watch progress",
+    "tripped": "Watch tripped: {{message}} ({{reason}}).",
+    "rolledBack": "Rolled back automatically: {{message}} ({{reason}}).",
+    "stopped": "The watch was stopped before the window ended.",
+    "off": "Post-deploy watch is off for this app.",
+    "notice": "Heads up: {{message}}",
+    "stop": "Stop watching",
+    "stopped_toast": "Watch stopped.",
+    "stopError": "Could not stop the watch.",
+    "rollbackNow": "Roll back now",
+    "rollbackTitle": "Roll back this release?",
+    "rollbackDescription": "Traffic moves back to the retained previous release.",
+    "rollbackConsequence": "The previous release {{ref}} is redeployed through the same readiness gate.",
+    "rollbackConfirm": "Roll back",
+    "rollbackPending": "Rolling back",
+    "rollbackToast": "Rollback started.",
+    "noTarget": "No retained earlier release to roll back to yet."
   },
   "targets": {
-    "title": "Alvos de rollback fixados",
-    "empty": "Nenhuma versão fixada ainda. Uma versão é fixada quando recebe tráfego.",
-    "emptyTitle": "Nenhuma versão fixada",
-    "live": "No ar",
-    "unavailable": "Rollback indisponível",
-    "copyImage": "Copiar imagem {{image}}"
+    "title": "Pinned rollback targets",
+    "empty": "No pinned releases yet. A release is pinned when it takes traffic.",
+    "emptyTitle": "No pinned releases",
+    "live": "Live",
+    "unavailable": "Rollback unavailable",
+    "copyImage": "Copy image {{image}}"
   },
   "rollbackImage": {
-    "protected": "Protegida",
-    "protectedHint": "Nem a limpeza de imagens nem um prune podem remover esta imagem de rollback.",
-    "unprotected": "Sem proteção",
-    "unprotectedHint": "Um prune de imagens no servidor pode remover esta imagem de rollback.",
-    "gone": "Imagem ausente",
-    "goneHint": "Algo fora do plano de controle removeu esta imagem.",
-    "bannerTitle": "O alvo de rollback mais recente sumiu",
-    "bannerBody": "Algo fora do plano de controle removeu a imagem da versão para a qual você voltaria. Reconstrua a partir do commit e verifique se há um prune agendado no servidor.",
-    "bannerAction": "Abrir esse deploy"
+    "protected": "Protected",
+    "protectedHint": "Image cleanup and image prunes cannot remove this rollback image.",
+    "unprotected": "Unprotected",
+    "unprotectedHint": "An image prune on the server can remove this rollback image.",
+    "gone": "Image gone",
+    "goneHint": "Something outside the control plane removed this image.",
+    "bannerTitle": "The newest rollback target is gone",
+    "bannerBody": "Something outside the control plane removed the image of the release you would roll back to. Rebuild it from its commit, and check the server for a scheduled prune.",
+    "bannerAction": "Open that deploy"
   },
   "publishLock": {
-    "lock": "Bloquear publicação",
-    "unlock": "Desbloquear publicação",
-    "bannerTitle": "A publicação está bloqueada",
-    "bannerBody_one": "{{by}} a bloqueou. A versão no ar continua fixada e {{count}} build está retido.",
-    "bannerBody_many": "{{by}} a bloqueou. A versão no ar continua fixada e {{count}} builds estão retidos.",
-    "bannerBody_other": "{{by}} a bloqueou. A versão no ar continua fixada e {{count}} builds estão retidos.",
-    "reason": "Motivo: {{reason}}",
-    "publish": "Publicar",
-    "publishNewest": "Publicar o mais recente",
-    "publishedToast": "Publicado. O build retido está entrando no ar.",
-    "rollbackLock": "Fazer rollback e bloquear",
-    "rollbackLockHint": "Refaz o deploy desta versão e retém todo build posterior",
-    "held": "Retido, fora do ar",
-    "error": "Não foi possível alterar o bloqueio de publicação."
+    "lock": "Lock publishing",
+    "unlock": "Unlock publishing",
+    "bannerTitle": "Publishing is locked",
+    "reason": "Reason: {{reason}}",
+    "publish": "Publish",
+    "publishNewest": "Publish newest",
+    "publishedToast": "Published. The held build is going live.",
+    "rollbackLock": "Roll back and lock",
+    "rollbackLockHint": "Redeploy this release and hold every later build",
+    "held": "Held, not live",
+    "error": "Could not change the publish lock.",
+    "bannerBody_one": "{{by}} locked it. The live release stays pinned and {{count}} build is held.",
+    "bannerBody_other": "{{by}} locked it. The live release stays pinned and {{count}} builds are held."
   },
   "rolloutState": {
-    "title": "Estado do rollout",
+    "title": "Rollout state",
     "traffic": {
-      "held": "Tráfego retido",
-      "flipped": "Tráfego alternado",
-      "reverted": "Tráfego revertido"
+      "held": "Traffic held",
+      "flipped": "Traffic flipped",
+      "reverted": "Traffic reverted"
     },
-    "holdLeft": "A retenção termina em {{time}}",
-    "flipped": "Alternado",
-    "reverted": "Revertido",
-    "gateFailures_one": "{{count}} verificação do gate com falha",
-    "gateFailures_many": "{{count}} verificações do gate com falha",
-    "gateFailures_other": "{{count}} verificações do gate com falha",
-    "canary": "Canary {{weight}}% (estágio {{stage}} de {{total}})",
-    "settings": "Configurações de segurança de deploy"
+    "holdLeft": "Hold ends in {{time}}",
+    "flipped": "Flipped",
+    "reverted": "Reverted",
+    "canary": "Canary {{weight}}% (stage {{stage}} of {{total}})",
+    "settings": "Deploy safety settings",
+    "gateFailures_one": "{{count}} failed gate check",
+    "gateFailures_other": "{{count}} failed gate checks"
   },
   "explain": {
-    "title": "Por que isto falhou",
-    "loading": "Carregando a explicação da falha",
-    "cause": "Causa:",
-    "hint": "Próximo passo:",
-    "evidence": "Evidências",
-    "lastLogs": "Últimas linhas de log",
-    "rolledBack": "Rollback feito",
+    "title": "Why did this fail",
+    "loading": "Loading the failure explanation",
+    "cause": "Cause:",
+    "hint": "Next step:",
+    "evidence": "Evidence",
+    "lastLogs": "Last log lines",
+    "rolledBack": "Rolled back",
     "verdict": {
-      "failed": "Falhou",
-      "rolled_back": "Rollback feito"
+      "failed": "Failed",
+      "rolled_back": "Rolled back"
     }
   },
   "freezeBanner": {
-    "title": "Congelamento de deploy ativo",
-    "titleUntil": "Congelamento de deploy ativo até {{when}}",
-    "body": "Um deploy manual agora ignora o congelamento. Diga o motivo; ele é registrado no deploy.",
-    "reasonLabel": "Motivo para ignorar o congelamento",
-    "reasonPlaceholder": "ex.: hotfix para um problema de segurança"
+    "title": "Deploy freeze active",
+    "titleUntil": "Deploy freeze active until {{when}}",
+    "body": "A manual deploy now overrides the freeze. Say why; the reason is recorded on the deploy.",
+    "reasonLabel": "Freeze override reason",
+    "reasonPlaceholder": "e.g. hotfix for a security issue"
   },
-  "pullFresh": "Exigir uma consulta nova ao registry: falhar em vez de fazer deploy da image em cache se o registry estiver inacessível.",
+  "pullFresh": "Require a fresh registry lookup: fail instead of deploying the cached image if the registry is unreachable.",
   "aiSummary": {
-    "title": "Resumo por IA",
-    "badge": "Escrito por IA, confira antes de agir",
-    "cause": "Causa:",
-    "next": "Próximo passo:",
-    "by": "Escrito por {{provider}}/{{model}}",
-    "failed": "Não foi possível resumir este deploy: {{error}}",
-    "none": "Ainda não há resumo. O final do log, com dados sensíveis ocultados, é enviado ao seu provedor de IA.",
-    "generate": "Resumir com IA",
-    "regenerate": "Resumir novamente",
-    "generating": "Resumindo",
-    "requestFailed": "A solicitação de resumo falhou. Tente novamente."
+    "title": "AI summary",
+    "badge": "AI written, check before acting",
+    "cause": "Cause:",
+    "next": "Next step:",
+    "by": "Written by {{provider}}/{{model}}",
+    "failed": "Could not summarize this deploy: {{error}}",
+    "none": "No summary yet. The redacted log tail is sent to your AI provider.",
+    "generate": "Summarize with AI",
+    "regenerate": "Summarize again",
+    "generating": "Summarizing",
+    "requestFailed": "The summary request failed. Try again."
   },
   "rollbackOffer": {
-    "button": "Voltar para {{ref}}",
-    "title": "Reverter este app?",
-    "description": "A saúde ficou vermelha após o último deploy. Volta à última versão boa.",
-    "consequence": "O app reimplanta {{ref}}. A versão com falha continua no histórico de deploys.",
-    "confirm": "Reverter",
-    "pending": "Revertendo"
+    "button": "Roll back to {{ref}}",
+    "title": "Roll back this app?",
+    "description": "Health went red after the latest deploy. Return to the last good release.",
+    "consequence": "The app redeploys {{ref}}. The failing release stays in deploy history.",
+    "confirm": "Roll back",
+    "pending": "Rolling back"
   },
   "rollbackConfirm": {
-    "title": "Reverter para {{ref}}?",
-    "description": "O app reimplanta esta versão anterior.",
-    "consequence": "O app reimplanta {{ref}}. As versões posteriores continuam no histórico de deploys.",
-    "confirm": "Reverter"
+    "title": "Roll back to {{ref}}?",
+    "description": "The app redeploys this earlier release.",
+    "consequence": "The app redeploys {{ref}}. Releases after it stay in deploy history.",
+    "confirm": "Roll back"
   },
   "smoke": {
-    "title": "Testes de fumaça",
-    "unavailable": "Não foi possível carregar os testes de fumaça.",
-    "retry": "Tentar novamente",
-    "run": "Verificar agora",
-    "running": "Verificando",
-    "edit": "Editar",
-    "setUp": "Configurar",
-    "answered": "{{code}} em {{ms}} ms",
-    "otherRelease": "Este deploy não é a versão ativa. A versão ativa respondeu:",
+    "title": "Smoke checks",
+    "unavailable": "Smoke checks could not be loaded.",
+    "retry": "Try again",
+    "run": "Check now",
+    "running": "Checking",
+    "edit": "Edit",
+    "setUp": "Set up",
+    "answered": "{{code}} in {{ms}} ms",
+    "otherRelease": "This deploy is not the live release. The live release answered:",
     "state": {
-      "passed": "Aprovado",
-      "failed": "Falhou",
-      "skipped": "Ignorado",
-      "pending": "Aguardando",
-      "off": "Desativado",
-      "none": "Não verificado"
+      "passed": "Passed",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "pending": "Waiting",
+      "off": "Off",
+      "none": "Not checked"
     },
     "hint": {
-      "off": "Liste os caminhos aos quais seu app deve responder após cada deploy. Uma falha envia um alerta ou reverte a versão.",
-      "waiting": "Ainda não há resultado para este deploy. Os testes rodam depois que uma versão recebe tráfego."
+      "off": "List the paths your app must answer after every deploy. A path that fails sends an alert or rolls the release back.",
+      "waiting": "No result for this deploy yet. Checks run after a release takes traffic."
     },
     "trigger": {
-      "auto": "Verificado após o deploy",
-      "manual": "Verificado manualmente"
+      "auto": "Checked after the deploy",
+      "manual": "Checked by hand"
     },
     "form": {
-      "subtitle": "Caminhos deste app solicitados após cada deploy.",
-      "enabled": "Verificar cada deploy",
-      "paths": "Caminhos e status esperado",
-      "path": "Caminho {{n}}",
-      "status": "Status esperado do caminho {{n}}",
-      "remove": "Remover o caminho {{n}}",
-      "contains": "Texto que a resposta do caminho {{n}} deve conter",
-      "containsPlaceholder": "A resposta contém (opcional)",
-      "containsHint": "Deixe o texto vazio para verificar só o status. Apps em um nó com agente informam a verificação de texto como ignorada.",
-      "add": "Adicionar um caminho",
-      "pathsHint": "Até {{max}} caminhos. Um status é um código, uma lista ou um intervalo, como 200 ou 200-399. Não coloque tokens em um caminho.",
-      "onFailure": "Quando um teste falha",
-      "notify": "Enviar um alerta",
-      "rollback": "Reverter para a versão anterior",
-      "onFailureHint": "Um app que não pode ser alcançado é ignorado e nunca revertido.",
-      "attempts": "Rodadas com falha até contar",
-      "attemptsHint": "Uma rodada a cada {{interval}}.",
-      "timeout": "Tempo limite por caminho",
-      "timeoutHint": "Por exemplo, 5s.",
-      "default": "Padrão",
-      "nextDeploy": "Vale a partir do próximo deploy.",
-      "cancel": "Cancelar",
-      "save": "Salvar",
-      "saving": "Salvando",
-      "saved": "Testes de fumaça salvos"
+      "subtitle": "Paths of this app that are requested after every deploy.",
+      "enabled": "Check every deploy",
+      "paths": "Paths and expected status",
+      "path": "Path {{n}}",
+      "status": "Expected status of path {{n}}",
+      "remove": "Remove path {{n}}",
+      "contains": "Text the body of path {{n}} must contain",
+      "containsPlaceholder": "Body contains (optional)",
+      "containsHint": "Leave the body text empty to check the status only. Apps on an agent node report skipped for a body text check.",
+      "add": "Add a path",
+      "pathsHint": "Up to {{max}} paths. A status is a code, a list or a range, such as 200 or 200-399. Do not put tokens in a path.",
+      "onFailure": "When a check fails",
+      "notify": "Send an alert",
+      "rollback": "Roll back to the previous release",
+      "onFailureHint": "An app that cannot be reached is skipped and never rolled back.",
+      "attempts": "Failed rounds before it counts",
+      "attemptsHint": "One round every {{interval}}.",
+      "timeout": "Time limit per path",
+      "timeoutHint": "For example 5s.",
+      "default": "Default",
+      "nextDeploy": "Applies from the next deploy.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving",
+      "saved": "Smoke checks saved"
     },
-    "offer": "Adicionar uma verificação smoke"
+    "offer": "Add a smoke check"
   }
 }
