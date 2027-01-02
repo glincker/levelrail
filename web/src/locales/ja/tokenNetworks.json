@@ -1,24 +1,24 @@
 {
   "field": {
-    "label": "許可するネットワーク",
+    "label": "Allowed networks",
     "placeholder": "203.0.113.0/24, 2001:db8::/32",
-    "hint": "任意です。CIDR またはアドレスをカンマで区切ります。空にするとすべてのアドレスを許可します。",
-    "invalid": "有効なアドレスまたは CIDR ではありません: {{entries}}",
-    "tooMany": "最大 {{max}} 件です。"
+    "hint": "Optional. Separate CIDRs or addresses with commas. Leave empty to allow any address.",
+    "invalid": "Not a valid address or CIDR: {{entries}}",
+    "tooMany": "At most {{max}} entries."
   },
   "badge": {
-    "label": "ネットワーク: {{count}}",
-    "title": "次の場所からのみ使えます: {{list}}"
+    "label": "Networks: {{count}}",
+    "title": "Only works from: {{list}}"
   },
   "edit": {
-    "button": "ネットワーク",
-    "aria": "{{name}} の許可ネットワークを編集",
-    "title": "{{name}} の許可ネットワーク",
-    "description": "このトークンは次のアドレスからのみ使えます。すべて許可するには空にしてください。",
-    "save": "保存",
-    "saving": "保存中...",
-    "cancel": "キャンセル",
-    "saved": "許可ネットワークを保存しました。",
-    "cleared": "ネットワーク制限を解除しました。"
+    "button": "Networks",
+    "aria": "Edit allowed networks for {{name}}",
+    "title": "Allowed networks for {{name}}",
+    "description": "The token only works from these addresses. Clear the field to allow any address.",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "saved": "Allowed networks saved.",
+    "cleared": "Network limit removed."
   }
 }
