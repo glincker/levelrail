@@ -1,206 +1,206 @@
 {
   "feedback": {
-    "loading": "Cargando…",
-    "retry": "Reintentar",
-    "noTargets": "No hay destinos disponibles.",
-    "targetsError": "No se pudieron cargar los destinos.",
-    "amountError": "Introduce un importe positivo.",
-    "thresholdsError": "Usa porcentajes enteros positivos separados por comas.",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "noTargets": "No matching targets available.",
+    "targetsError": "Unable to load targets.",
+    "amountError": "Enter a positive amount.",
+    "thresholdsError": "Use positive whole percentages separated by commas.",
     "total": "Total",
-    "previousMonth": "Mes anterior",
-    "nextMonth": "Mes siguiente",
-    "monthError": "Elige el mes actual o uno anterior."
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "monthError": "Choose a valid month up to the current month."
   },
-  "title": "Explorador de costes",
-  "description": "Consulta en qué se va el gasto con el tiempo, qué alcanzará este mes y qué presupuestos están en riesgo. Las cifras usan tus propios precios.",
-  "error": "No se pudieron cargar los costes: {{message}}",
+  "title": "Cost explorer",
+  "description": "See where spend goes over time, what it is on track to reach this month, and which budgets are at risk. Figures use your own prices.",
+  "error": "Could not load costs: {{message}}",
   "groupBy": {
-    "label": "Agrupar por",
+    "label": "Group by",
     "app": "App",
-    "project": "Proyecto",
-    "tag": "Etiqueta",
-    "node": "Nodo",
-    "kind": "Tipo de recurso"
+    "project": "Project",
+    "tag": "Tag",
+    "node": "Node",
+    "kind": "Resource kind"
   },
   "granularity": {
-    "label": "Granularidad",
-    "daily": "Diaria",
-    "monthly": "Mensual"
+    "label": "Granularity",
+    "daily": "Daily",
+    "monthly": "Monthly"
   },
   "period": {
-    "label": "Periodo",
-    "mtd": "Mes hasta hoy",
-    "30d": "Últimos 30 días",
-    "last_month": "Mes pasado"
+    "label": "Period",
+    "mtd": "Month to date",
+    "30d": "Last 30 days",
+    "last_month": "Last month"
   },
   "months": {
-    "label": "Meses",
-    "count_one": "{{count}} mes",
-    "count_other": "{{count}} meses"
+    "label": "Months",
+    "count_one": "{{count}} month",
+    "count_other": "{{count}} months"
   },
   "summary": {
-    "change": "{{value}} frente al periodo anterior",
-    "noChange": "No hay periodo anterior con el que comparar"
+    "change": "{{value}} vs previous period",
+    "noChange": "No previous period to compare"
   },
   "series": {
-    "other": "Otros",
-    "unassigned": "Sin asignar",
-    "untagged": "Sin etiqueta"
+    "other": "Other",
+    "unassigned": "Unassigned",
+    "untagged": "Untagged"
   },
   "kind": {
     "app": "Apps",
-    "database": "Bases de datos"
+    "database": "Databases"
   },
   "chart": {
-    "label": "Coste a lo largo del tiempo"
+    "label": "Cost over time"
   },
   "table": {
-    "label": "Ranking de costes",
-    "name": "Nombre",
-    "cost": "Coste",
-    "previous": "Anterior",
-    "change": "Cambio"
+    "label": "Cost ranking",
+    "name": "Name",
+    "cost": "Cost",
+    "previous": "Previous",
+    "change": "Change"
   },
   "forecast": {
-    "title": "Previsión de fin de mes",
-    "range": "Probablemente entre {{low}} y {{high}}",
-    "hint": "Proyectado a partir de los últimos días completos. El rango se amplía cuando el gasto diario es irregular.",
-    "chart": "Gasto acumulado este mes con el rango proyectado",
-    "bandName": "Rango",
-    "actual": "Gastado hasta ahora",
-    "projected": "Proyectado",
+    "title": "Month end forecast",
+    "range": "Likely between {{low}} and {{high}}",
+    "hint": "Projected from recent full days. The range widens when daily spend is uneven.",
+    "chart": "Cumulative spend this month with the projected range",
+    "bandName": "Range",
+    "actual": "Spent so far",
+    "projected": "Projected",
     "confidence": {
-      "low": "Confianza baja",
-      "medium": "Confianza media",
-      "high": "Confianza alta"
+      "low": "Low confidence",
+      "medium": "Medium confidence",
+      "high": "High confidence"
     }
   },
   "movers": {
-    "title": "Mayores cambios",
-    "description": "Los mayores aumentos frente al periodo anterior.",
-    "none": "Nada creció frente al periodo anterior.",
-    "up": "{{name}} sube {{amount}} ({{pct}})"
+    "title": "Top movers",
+    "description": "The largest increases against the previous period.",
+    "none": "Nothing grew against the previous period.",
+    "up": "{{name}} is up {{amount}} ({{pct}})"
   },
   "empty": {
-    "noData": "Aún no hay datos de coste para este periodo.",
-    "noTelemetryTitle": "Aún no hay datos de uso",
-    "noTelemetryDescription": "El coste se calcula a partir del uso medido. Aparece cuando se recogen métricas.",
-    "notConfiguredTitle": "Define tus precios primero",
-    "notConfiguredDescription": "Los costes son cero hasta que indiques a Levelrail lo que cuestan tus servidores o unidades.",
-    "configure": "Definir precios"
+    "noData": "No cost data for this period yet.",
+    "noTelemetryTitle": "No usage data yet",
+    "noTelemetryDescription": "Cost is derived from measured usage. It appears once metrics are being collected.",
+    "notConfiguredTitle": "Set your prices first",
+    "notConfiguredDescription": "Costs are zero until you tell Levelrail what your servers or units cost.",
+    "configure": "Set prices"
   },
   "budgets": {
-    "title": "Presupuestos",
-    "description": "Límites mensuales para un proyecto, una etiqueta o una app. Cada uno avisa una vez por umbral y puede pausar o limitar las apps afectadas al 100%.",
-    "empty": "Aún no hay presupuestos. Añade uno abajo para recibir avisos antes de que el gasto se dispare.",
-    "addTitle": "Añadir un presupuesto",
-    "name": "Nombre",
-    "scope": "Se aplica a",
+    "title": "Budgets",
+    "description": "Monthly limits for a project, a tag or an app. Each one alerts once per threshold and can pause or throttle the apps in scope at 100%.",
+    "empty": "No budgets yet. Add one below to get alerted before spend runs away.",
+    "addTitle": "Add a budget",
+    "name": "Name",
+    "scope": "Applies to",
     "scopes": {
-      "project": "Proyecto",
-      "tag": "Etiqueta",
+      "project": "Project",
+      "tag": "Tag",
       "app": "App"
     },
     "target": {
-      "project": "Proyecto",
-      "tag": "Nombre de la etiqueta",
+      "project": "Project",
+      "tag": "Tag name",
       "app": "App"
     },
-    "monthly": "Importe mensual",
-    "thresholds": "Avisar en (porcentaje)",
-    "action": "Al 100%",
+    "monthly": "Monthly amount",
+    "thresholds": "Alert at (percent)",
+    "action": "At 100%",
     "actions": {
-      "none": "Solo avisar",
-      "throttle": "Limitar el tráfico",
-      "pause": "Pausar las apps"
+      "none": "Alert only",
+      "throttle": "Throttle traffic",
+      "pause": "Pause the apps"
     },
-    "actionHint": "Limitar y pausar se levantan al subir el presupuesto o al cambiar de mes. Nunca se elimina nada.",
-    "create": "Crear presupuesto",
-    "created": "Presupuesto creado",
-    "error": "No se pudo guardar el presupuesto: {{message}}",
-    "remove": "Eliminar presupuesto {{name}}",
-    "spent": "{{spent}} de {{budget}}",
-    "forecast": "previsión {{mid}} ({{low}} a {{high}})",
-    "thresholdsLine": "Avisos al {{levels}} por ciento. Máximo alcanzado: {{reached}}",
-    "none": "ninguno",
+    "actionHint": "Throttle and pause are lifted when you raise the budget or the month rolls over. Nothing is ever deleted.",
+    "create": "Create budget",
+    "created": "Budget created",
+    "error": "Could not save the budget: {{message}}",
+    "remove": "Delete budget {{name}}",
+    "spent": "{{spent}} of {{budget}}",
+    "forecast": "forecast {{mid}} ({{low}} to {{high}})",
+    "thresholdsLine": "Alerts at {{levels}} percent. Highest reached: {{reached}}",
+    "none": "none",
     "state": {
-      "ok": "En camino",
-      "warn": "Aviso",
-      "over": "Presupuesto superado",
-      "forecast": "Previsión superada"
+      "ok": "On track",
+      "warn": "Warning",
+      "over": "Over budget",
+      "forecast": "Forecast over"
     },
     "enforced": {
-      "pause": "Apps pausadas",
-      "throttle": "Tráfico limitado"
+      "pause": "Apps paused",
+      "throttle": "Traffic throttled"
     },
-    "deleteTitle": "¿Eliminar el presupuesto {{name}}?",
-    "deleteDescription": "Se levanta cualquier pausa o límite que haya aplicado. El historial de gasto no se ve afectado.",
-    "delete": "Eliminar presupuesto",
-    "alertHint": "Los avisos pasan por tu regla de alerta de umbral de presupuesto. Añade una en Alertas si quieres notificaciones por correo, Slack o webhook."
+    "deleteTitle": "Delete budget {{name}}?",
+    "deleteDescription": "Any pause or throttle it applied is lifted. Spend history is not affected.",
+    "delete": "Delete budget",
+    "alertHint": "Alerts go through your budget threshold alert rule. Add one under Alerts if you want email, Slack or webhook notices."
   },
   "fix": {
-    "label": "Arreglar este presupuesto",
-    "raise": "Subir el presupuesto a {{amount}}",
-    "raised": "Presupuesto subido a {{amount}}",
-    "pause": "Pausar {{app}}",
-    "pauseTitle": "¿Pausar {{app}}?",
-    "pauseDescription": "La app deja de servir hasta que la inicies de nuevo. Sus datos se conservan.",
-    "pauseConfirm": "Pausar app",
-    "pausing": "Pausando",
-    "rightSize": "Ajustar el tamaño de las apps"
+    "label": "Fix this budget",
+    "raise": "Raise budget to {{amount}}",
+    "raised": "Budget raised to {{amount}}",
+    "pause": "Pause {{app}}",
+    "pauseTitle": "Pause {{app}}?",
+    "pauseDescription": "The app stops serving until you start it again. Its data is kept.",
+    "pauseConfirm": "Pause app",
+    "pausing": "Pausing",
+    "rightSize": "Right-size apps"
   },
   "appCaps": {
-    "title": "Límites por app",
-    "description": "Límites mensuales de egreso y coste definidos en cada app, con lo que se aplica ahora.",
-    "loadError": "No se pudieron cargar los límites de las apps: {{message}}",
-    "empty": "Ninguna app tiene límite todavía. Abre una app y define un límite mensual en su tarjeta de presupuesto.",
+    "title": "Per-app caps",
+    "description": "Monthly egress and cost caps set on each app, with what is enforced now.",
+    "loadError": "Could not load app caps: {{message}}",
+    "empty": "No app has a cap yet. Open an app and set a monthly cap on its budget card.",
     "app": "App",
-    "usage": "{{pct}}% del límite",
-    "ceiling": "Tope de coste",
-    "ceilingLabel": "Tope de coste de {{app}}",
-    "egressLabel": "Tope de salida en GiB de {{app}}",
+    "usage": "{{pct}}% of cap",
+    "ceiling": "Cost ceiling",
+    "ceilingLabel": "Cost ceiling for {{app}}",
+    "egressLabel": "Egress cap in GiB for {{app}}",
     "egressPlaceholder": "GiB",
-    "set": "Definir",
-    "saved": "Límite actualizado para {{app}}",
-    "saveFailed": "No se pudo actualizar el límite: {{message}}",
+    "set": "Set",
+    "saved": "Cap updated for {{app}}",
+    "saveFailed": "Could not update cap: {{message}}",
     "enforced": {
-      "none": "Dentro del límite",
-      "throttle": "Limitada",
-      "pause": "Pausada"
+      "none": "Within cap",
+      "throttle": "Throttled",
+      "pause": "Paused"
     },
-    "blocked": "Despliegues bloqueados",
-    "overridden": "Excepción activa",
-    "preview": "Simulación",
-    "override": "Excepción",
-    "edit": "Abrir app",
-    "forecast": "Se prevé que lo supere",
-    "stopped": "Detenida por el límite de gasto",
-    "since": "desde {{when}}",
-    "resume": "Reanudar",
-    "resumeTitle": "¿Reanudar {{app}}?",
-    "resumeWarning": "La aplicación arranca y vuelve a gastar, aunque alcanzó su límite.",
-    "reason": "Motivo",
-    "resumed": "{{app}} reanudada"
+    "blocked": "Deploys blocked",
+    "overridden": "Override active",
+    "preview": "Dry run",
+    "override": "Override",
+    "edit": "Open app",
+    "forecast": "Projected to exceed",
+    "stopped": "Stopped by spend cap",
+    "since": "since {{when}}",
+    "resume": "Resume",
+    "resumeTitle": "Resume {{app}}?",
+    "resumeWarning": "The app starts and spends again, although its cap is reached.",
+    "reason": "Reason",
+    "resumed": "{{app}} resumed"
   },
   "servers": {
     "title": "Servers",
-    "description": "Precio mensual de cada servidor por nube y región, repartido según lo que usan sus apps. Los servidores sin precio conocido se listan aparte y no se cuentan.",
+    "description": "Each server's monthly price by cloud and region, shared out by what its apps use. Servers with no known price are listed apart and not counted.",
     "caption": "Apps on {{name}} and their share of its bill",
     "app": "App",
     "share": "Share",
     "saving": "Monthly saving",
     "savingValue": "Save {{amount}} a month",
     "idle": "Idle",
-    "unknownTitle": "Precio desconocido",
-    "unknownPrice": "Desconocido",
-    "otherCurrency": "El proveedor indica {{amount}}, en otra moneda",
-    "total": "Total mensual de los servidores con precio",
-    "noCloud": "Sin nube registrada",
-    "noRegion": "Sin región registrada",
-    "setPrices": "Definir precios"
+    "unknownTitle": "Price unknown",
+    "unknownPrice": "Unknown",
+    "otherCurrency": "Provider lists {{amount}}, another currency",
+    "total": "Monthly total of priced servers",
+    "noCloud": "No cloud recorded",
+    "noRegion": "No region recorded",
+    "setPrices": "Set prices"
   },
   "monthly": {
-    "compare": "Comparar con {{month}}",
+    "compare": "Compare with {{month}}",
     "title": "Monthly by project",
     "month": "Month",
     "csv": "Download CSV",
@@ -211,8 +211,8 @@
     "error": "Could not load the monthly report."
   },
   "export": {
-    "label": "Exportar",
-    "csv": "Exportar CSV",
-    "json": "Exportar JSON"
+    "label": "Export",
+    "csv": "Export CSV",
+    "json": "Export JSON"
   }
 }
