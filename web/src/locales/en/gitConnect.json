@@ -80,8 +80,6 @@
     "scopesUnknown": "The control plane does not report the granted scopes for this account yet, so each feature shows Not reported.",
     "scopes": "Granted scopes",
     "sees": "Can see",
-    "projects_one": "{{count}} project",
-    "projects_other": "{{count}} projects",
     "expires": "Token expiry",
     "lastUsed": "Last used",
     "addScope": "Add scope",
@@ -90,7 +88,9 @@
     "addAnother": "Add another account",
     "inferred": "Inferred",
     "rotateOauth": "OAuth connections renew themselves, so there is no token to rotate.",
-    "rotateUnsupported": "This provider cannot rotate this credential. Add a new token and disconnect the old one."
+    "rotateUnsupported": "This provider cannot rotate this credential. Add a new token and disconnect the old one.",
+    "projects_one": "{{count}} project",
+    "projects_other": "{{count}} projects"
   },
   "cap": {
     "list_repos": "List repositories",
@@ -134,15 +134,15 @@
   "credential": {
     "noExpiry": "No expiry reported",
     "autoRenews": "Auto-renews",
+    "lastRefresh": "Refreshed {{when}}",
+    "refreshFailing": "Refresh failing",
+    "reauthorize": "Re-authorize",
     "expiresInHours_one": "Expires in {{count}} hour",
     "expiresInHours_other": "Expires in {{count}} hours",
     "expiresInDays_one": "Expires in {{count}} day",
     "expiresInDays_other": "Expires in {{count}} days",
     "expired_one": "Expired {{count}} day ago",
-    "expired_other": "Expired {{count}} days ago",
-    "lastRefresh": "Refreshed {{when}}",
-    "refreshFailing": "Refresh failing",
-    "reauthorize": "Re-authorize"
+    "expired_other": "Expired {{count}} days ago"
   },
   "rotate": {
     "title": "Rotate the token for {{label}}?",
