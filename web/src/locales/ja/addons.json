@@ -1,43 +1,43 @@
 {
-  "title": "アドオン",
-  "description": "このサーバーにインストールされたパック(追加の表示言語など)。",
-  "tableLabel": "インストール済みのアドオン",
+  "title": "Add-ons",
+  "description": "Packs installed on this server, such as extra interface languages.",
+  "tableLabel": "Installed add-ons",
   "unavailable": {
-    "title": "アドオンは利用できません",
-    "description": "このサーバーで無効になっているか、一覧を読み込めませんでした。"
+    "title": "Add-ons are not available",
+    "description": "They may be switched off on this server, or the list could not be loaded."
   },
   "empty": {
-    "title": "インストール済みのアドオンはありません",
-    "description": "インストール済みの言語パックはここと言語の選択に表示されます。"
+    "title": "No add-ons installed",
+    "description": "Installed language packs appear here and in the language picker."
   },
   "columns": {
-    "id": "パック",
-    "kind": "種類",
-    "version": "バージョン"
+    "id": "Pack",
+    "kind": "Kind",
+    "version": "Version"
   },
-  "available": "利用可能なアドオン",
-  "revoked": "失効",
-  "updateAvailable": "更新があります: {{version}}",
+  "available": "Available add-ons",
+  "revoked": "Revoked",
+  "updateAvailable": "Update available: {{version}}",
   "actions": {
-    "update": "更新",
-    "updateNamed": "更新: {{id}}",
-    "refresh": "一覧を更新",
-    "refreshing": "更新中...",
-    "installFile": "パックファイルをインストール",
-    "install": "インストール",
-    "installing": "インストール中...",
-    "rollback": "ロールバック",
-    "installNamed": "インストール: {{id}}",
-    "rollbackNamed": "ロールバック: {{id}}"
+    "update": "Update",
+    "updateNamed": "Update {{id}}",
+    "refresh": "Refresh list",
+    "refreshing": "Refreshing...",
+    "installFile": "Install pack file",
+    "install": "Install",
+    "installing": "Installing...",
+    "rollback": "Roll back",
+    "installNamed": "Install {{id}}",
+    "rollbackNamed": "Roll back {{id}}"
   },
   "file": {
-    "title": "署名付きパックファイルをインストール",
-    "description": "インストール前にサーバーが署名を確認します。",
-    "label": "署名付き .pack.json ファイル",
-    "cancel": "キャンセル"
+    "title": "Install a signed pack file",
+    "description": "The server checks the signature before anything is installed.",
+    "label": "Signed .pack.json file",
+    "cancel": "Cancel"
   },
   "rollback": {
-    "title": "{{id}} をロールバックしますか?",
-    "description": "保持されている前のバージョンが現在のバージョンを置き換えます。"
+    "title": "Roll back {{id}}?",
+    "description": "The previous kept version of this pack replaces the current one."
   }
 }
