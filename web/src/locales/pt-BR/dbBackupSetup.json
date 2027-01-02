@@ -1,37 +1,37 @@
 {
   "gallery": {
-    "title": "Onde guardar os backups?"
+    "title": "Where should backups be stored?"
   },
-  "local": "Disco local",
-  "cancel": "Cancelar",
-  "continue": "Continuar",
-  "testing": "Testando a conexão",
-  "testOk": "Conectado. O bucket está acessível com estas credenciais.",
-  "testFailed": "O teste de conexão falhou: {{error}}",
-  "testAgain": "Testar novamente",
-  "removeAndEdit": "Remover e editar",
+  "local": "Local disk",
+  "cancel": "Cancel",
+  "continue": "Continue",
+  "testing": "Testing the connection",
+  "testOk": "Connected. The bucket is reachable with these credentials.",
+  "testFailed": "The connection test failed: {{error}}",
+  "testAgain": "Test again",
+  "removeAndEdit": "Remove and edit",
   "fields": {
-    "name": "Nome",
-    "accountId": "ID da conta",
-    "region": "Região",
+    "name": "Name",
+    "accountId": "Account ID",
+    "region": "Region",
     "endpoint": "Endpoint",
     "bucket": "Bucket",
-    "path": "Caminho",
-    "accessKey": "ID da chave de acesso",
-    "secret": "Chave de acesso secreta"
+    "path": "Path",
+    "accessKey": "Access key ID",
+    "secret": "Secret access key"
   },
-  "secretNote": "Guardada criptografada e exibida uma vez. Use uma chave limitada a este bucket.",
-  "back": "Voltar",
-  "creating": "Criando",
-  "createAndTest": "Criar e testar",
+  "secretNote": "Stored encrypted, shown once. Use a key limited to this bucket.",
+  "back": "Back",
+  "creating": "Creating",
+  "createAndTest": "Create and test",
   "pause": {
-    "pause": "Pausar agendamento",
-    "resume": "Retomar agendamento",
-    "warning": "Este agendamento está pausado. Nenhum backup é executado até você retomá-lo.",
-    "confirmTitle": "Pausar este agendamento de backup?",
-    "confirmBody": "Nenhum backup é executado enquanto estiver pausado. O agendamento, o destino e a retenção são mantidos.",
-    "pausedToast": "Agendamento de backup pausado.",
-    "resumedToast": "Agendamento de backup retomado.",
-    "failed": "Não foi possível alterar o agendamento de backup."
+    "pause": "Pause schedule",
+    "resume": "Resume schedule",
+    "warning": "This schedule is paused. No backups run until you resume it.",
+    "confirmTitle": "Pause this backup schedule?",
+    "confirmBody": "No backups run while it is paused. The schedule, target and retention are kept.",
+    "pausedToast": "Backup schedule paused.",
+    "resumedToast": "Backup schedule resumed.",
+    "failed": "Could not change the backup schedule."
   }
 }
