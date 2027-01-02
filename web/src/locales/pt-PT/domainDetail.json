@@ -1,0 +1,217 @@
+{
+  "loading": "Loading domain",
+  "loadFailed": "Could not load this domain.",
+  "pendingChip": "Loading Cloudflare data",
+  "notFound": {
+    "title": "{{hostname}} was not found",
+    "back": "Back to domains"
+  },
+  "source": {
+    "levelrail": "Levelrail"
+  },
+  "overall": {
+    "ok": "Healthy",
+    "warn": "Needs attention",
+    "fail": "Issues found",
+    "checking": "Checking"
+  },
+  "state": {
+    "ok": "OK",
+    "warn": "Warning",
+    "fail": "Failing",
+    "checking": "Checking"
+  },
+  "on": "On",
+  "off": "Off",
+  "actions": {
+    "open": "Open site",
+    "attach": "Attach app",
+    "sync": "Sync",
+    "hub": "Manage in Cloudflare hub",
+    "more": "More actions",
+    "detach": "Detach"
+  },
+  "health": {
+    "title": "Health checks",
+    "dns": "DNS resolves",
+    "https": "HTTPS",
+    "cert": "Certificate",
+    "reachable": "Reachable",
+    "tunnel": "Tunnel",
+    "drift": "DNS drift",
+    "proxy": "Proxy",
+    "days": "{{n}} days left",
+    "latency": "{{ms}} ms",
+    "checking": "Checking"
+  },
+  "fix": {
+    "cert_expired": "Renew certificate",
+    "cert_expiring": "Renew certificate",
+    "dns_drift": "Review drift",
+    "dns_not_proxied": "Turn on proxy",
+    "tunnel_unhealthy": "Open tunnels",
+    "no_always_https": "Enable Always HTTPS",
+    "dns_not_resolving": "Fix DNS records",
+    "unreachable": "Open app"
+  },
+  "routing": {
+    "title": "Routing",
+    "app": "App",
+    "target": "Target",
+    "proxied": "Proxied",
+    "none": "Not attached",
+    "detach": "Detach",
+    "editDns": "Edit in DNS editor"
+  },
+  "dns": {
+    "title": "DNS records",
+    "empty": "No DNS records for this domain.",
+    "type": "Type",
+    "name": "Name",
+    "content": "Content",
+    "flags": "Flags",
+    "proxied": "Proxied",
+    "drift": "Drift",
+    "managedBy": "Managed by {{by}}",
+    "search": "Search name or content",
+    "filter": "Record type",
+    "all": "All",
+    "other": "Other",
+    "noMatch": "No record matches this filter.",
+    "ttl": "TTL",
+    "auto": "Auto",
+    "proxy": "Proxy",
+    "dnsOnly": "DNS only",
+    "records": "{{count}} records",
+    "expand": "Show records for {{name}}",
+    "collapse": "Hide records for {{name}}",
+    "copy": "Copy {{value}}",
+    "copied": "Copied",
+    "editRow": "Edit {{name}}",
+    "deleteRow": "Delete {{name}}",
+    "actions": "Actions",
+    "inline": {
+      "review": "Review change",
+      "apply": "Apply",
+      "fullEditor": "Open full editor",
+      "noGrant": "You lack the DNS write grant for this zone.",
+      "notEditable": "This record is not editable here.",
+      "form": "Edit {{name}} inline"
+    }
+  },
+  "cert": {
+    "title": "Certificate",
+    "issuer": "Issuer",
+    "kind": "Kind",
+    "expires": "Expires",
+    "autoRenew": "Auto renew",
+    "validity": "Certificate validity"
+  },
+  "security": {
+    "title": "Security",
+    "change": "Change in Cloudflare hub",
+    "ssl": "SSL mode",
+    "alwaysHttps": "Always HTTPS",
+    "minTls": "Minimum TLS",
+    "hsts": "HSTS"
+  },
+  "traffic": {
+    "title": "Zone traffic",
+    "requests": "Requests (24h)",
+    "cached": "Cached",
+    "errors": "5xx errors (24h)",
+    "chart": "Requests per hour for the whole zone"
+  },
+  "activity": {
+    "title": "Recent activity",
+    "all": "All activity",
+    "empty": "No recent activity for this domain."
+  },
+  "connect": {
+    "title": "Connect this domain to Cloudflare",
+    "cta": "Open Cloudflare hub",
+    "step1": "Add the site in Cloudflare and copy the two nameservers it shows.",
+    "step2": "Set those nameservers at your registrar.",
+    "step3": "Connect a token in the hub so Levelrail can sync the zone."
+  },
+  "tabs": {
+    "label": "Domain sections",
+    "overview": "Overview",
+    "dns": "DNS records",
+    "activity": "Activity",
+    "settings": "Settings"
+  },
+  "attention": {
+    "title": "Needs attention ({{count}})"
+  },
+  "tunnel": {
+    "title": "Tunnel",
+    "name": "Name",
+    "status": "Status",
+    "route": "Route",
+    "healthy": "Healthy",
+    "unhealthy": "Unhealthy",
+    "open": "Open tunnels"
+  },
+  "zone": {
+    "title": "Nameservers and plan",
+    "status": "Zone status",
+    "plan": "Plan",
+    "nameserver": "Nameserver"
+  },
+  "settings": {
+    "title": "Attachment",
+    "attachBody": "Attach this domain to an app so Levelrail routes traffic and issues its certificate.",
+    "detachBody": "Detaching stops routing traffic to the app. DNS records stay in place."
+  },
+  "urlSource": {
+    "label": "App URL",
+    "base": "Base domain *.{{base}}",
+    "own": "Own domain",
+    "keep": "Changing the base domain does not rename existing apps.",
+    "change": "Change base domain"
+  },
+  "pendingFailed": "Cloudflare data did not load",
+  "retry": "Retry",
+  "authority": {
+    "title": "Who answers DNS",
+    "loading": "Looking up name servers...",
+    "failed": "Could not check DNS: {{message}}",
+    "noRisks": "This check found no failover risks. It does not prove failover works.",
+    "ttlUnknown": "The record TTL is not known."
+  },
+  "issue": {
+    "dns_not_resolving": {
+      "title": "{{host}} does not resolve yet",
+      "hint": "Visitors cannot reach it until a DNS record points to this server."
+    },
+    "unreachable": {
+      "title": "{{host}} is not answering",
+      "hint": "The name resolves, but nothing answered over HTTPS."
+    },
+    "dns_drift": {
+      "title": "DNS records have changed",
+      "hint": "What is published differs from what Levelrail expects."
+    },
+    "dns_not_proxied": {
+      "title": "Traffic is not proxied",
+      "hint": "Requests reach your server directly."
+    },
+    "tunnel_unhealthy": {
+      "title": "The tunnel is unhealthy",
+      "hint": "Traffic through the tunnel may fail."
+    },
+    "no_always_https": {
+      "title": "HTTP is not redirected to HTTPS",
+      "hint": "Visitors can still load the site without encryption."
+    },
+    "cert_expired": {
+      "title": "The certificate has expired",
+      "hint": "Browsers will warn visitors until it is renewed."
+    },
+    "cert_expiring": {
+      "title": "The certificate expires soon",
+      "hint": "Renew it before browsers start warning visitors."
+    }
+  }
+}
