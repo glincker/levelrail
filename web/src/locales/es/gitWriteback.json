@@ -1,106 +1,106 @@
 {
-  "title": "Escritura en Git",
-  "description": "Edite un archivo de un repositorio conectado y guárdelo como commit en una rama, con un pull request si lo desea.",
+  "title": "Git write-back",
+  "description": "Edit a file in a connected repository and commit it to a branch, with a pull request if you want one.",
   "repo": {
-    "label": "Repositorio",
-    "change": "Cambiar",
-    "pick": "Elija un repositorio",
-    "host": "Servidor Git"
+    "label": "Repository",
+    "change": "Change",
+    "pick": "Pick a repository",
+    "host": "Git host"
   },
   "tree": {
-    "title": "Archivos",
-    "root": "Raíz del repositorio",
-    "up": "Subir una carpeta",
-    "empty": "Esta carpeta está vacía.",
-    "loading": "Cargando archivos",
-    "label": "Archivos del repositorio",
-    "open": "Abrir {{name}}"
+    "title": "Files",
+    "root": "Repository root",
+    "up": "Up one folder",
+    "empty": "This folder is empty.",
+    "loading": "Loading files",
+    "label": "Repository files",
+    "open": "Open {{name}}"
   },
   "file": {
-    "none": "Elija un archivo para editar.",
-    "notFound": "Ese archivo ya no está en esta rama.",
-    "loadFailed": "No se pudo cargar el archivo.",
-    "loading": "Cargando archivo",
-    "contentLabel": "Contenido del archivo",
-    "unchanged": "Todavía no hay cambios.",
-    "changed": "Editado"
+    "none": "Pick a file to edit.",
+    "notFound": "That file is no longer on this branch.",
+    "loadFailed": "The file could not be loaded.",
+    "loading": "Loading file",
+    "contentLabel": "File content",
+    "unchanged": "No changes yet.",
+    "changed": "Edited"
   },
   "form": {
-    "message": "Mensaje del commit",
-    "branch": "Rama",
-    "base": "Rama base",
-    "basePlaceholder": "Rama predeterminada",
-    "baseHint": "Déjelo vacío para usar la rama predeterminada del repositorio.",
-    "prTitle": "Título del pull request",
-    "author": "Commits como {{name}} <{{email}}>",
-    "limits": "Hasta {{files}} archivos, {{bytes}} bytes cada uno.",
-    "commitPr": "Confirmar y abrir PR",
-    "commitOnly": "Solo confirmar",
-    "committing": "Confirmando"
+    "message": "Commit message",
+    "branch": "Branch",
+    "base": "Base branch",
+    "basePlaceholder": "Default branch",
+    "baseHint": "Leave empty to use the repository default.",
+    "prTitle": "Pull request title",
+    "author": "Commits as {{name}} <{{email}}>",
+    "limits": "Up to {{files}} files, {{bytes}} bytes each.",
+    "commitPr": "Commit and open PR",
+    "commitOnly": "Commit only",
+    "committing": "Committing"
   },
   "result": {
-    "title": "Confirmado en {{branch}}",
-    "commit": "Ver el commit",
-    "pr": "Abrir el pull request n.º {{number}}",
-    "another": "Editar otro archivo"
+    "title": "Committed to {{branch}}",
+    "commit": "View commit",
+    "pr": "Open pull request #{{number}}",
+    "another": "Edit another file"
   },
   "held": {
-    "title": "Esperando aprobación",
-    "body": "Una persona aprobadora debe autorizar este commit antes de que se aplique. Todavía no se ha escrito nada.",
-    "link": "Abrir aprobaciones"
+    "title": "Waiting for approval",
+    "body": "An approver has to sign off before this commit lands. Nothing was written yet.",
+    "link": "Open approvals"
   },
   "needsApp": {
-    "title": "La GitHub App necesita acceso de escritura",
-    "body": "Los commits y los pull requests necesitan permiso de escritura para el contenido y los pull requests. Acepte la actualización de permisos en GitHub y vuelva a intentarlo.",
-    "settings": "Abrir la configuración de la GitHub App",
-    "docs": "Leer la guía",
-    "deployKey": "Una deploy key con acceso de escritura también funciona en lugar de la App.",
-    "connectionTitle": "La cuenta conectada no puede escribir",
-    "connections": "Abrir conexiones Git",
+    "title": "The GitHub App needs write access",
+    "body": "Commits and pull requests need contents and pull request write permission. Accept the permission update on GitHub, then try again.",
+    "settings": "Open GitHub App settings",
+    "docs": "Read the guide",
+    "deployKey": "A deploy key with write access also works instead of the App.",
+    "connectionTitle": "The connected account cannot write",
+    "connections": "Open git connections",
     "scopes": {
-      "bitbucket": "El token necesita acceso de escritura a repositorios y pull requests.",
-      "azureDevops": "El token necesita el permiso Code (read and write)."
+      "bitbucket": "The token needs write access to repositories and pull requests.",
+      "azureDevops": "The token needs the Code (read and write) scope."
     }
   },
   "refused": {
-    "title": "Commit rechazado",
-    "findings": "Posibles credenciales encontradas",
-    "findingLine": "{{path}} línea {{line}} ({{rule}})",
-    "findingsNote": "Los valores coincidentes nunca se muestran. Elimine el secreto y vuelva a intentarlo.",
+    "title": "Commit refused",
+    "findings": "Possible credentials found",
+    "findingLine": "{{path}} line {{line}} ({{rule}})",
+    "findingsNote": "Matched values are never shown. Remove the secret and try again.",
     "codes": {
-      "no_changes": "No hay cambios en el archivo.",
-      "too_many_files": "Hay demasiados archivos en un commit.",
-      "file_too_large": "El archivo es demasiado grande.",
-      "bad_path": "Esa ruta no está permitida.",
-      "duplicate_path": "La misma ruta aparece dos veces.",
-      "binary_content": "No se puede confirmar contenido binario aquí.",
-      "bad_branch": "Ese nombre de rama no es válido.",
-      "default_branch": "No se permiten commits en la rama predeterminada. Use una rama nueva.",
-      "no_message": "Se necesita un mensaje de commit.",
-      "secret_found": "Se encontró una credencial en el archivo."
+      "no_changes": "Nothing changed in the file.",
+      "too_many_files": "Too many files in one commit.",
+      "file_too_large": "The file is too large.",
+      "bad_path": "That path is not allowed.",
+      "duplicate_path": "The same path appears twice.",
+      "binary_content": "Binary content cannot be committed here.",
+      "bad_branch": "That branch name is not valid.",
+      "default_branch": "Commits to the default branch are not allowed. Use a new branch.",
+      "no_message": "A commit message is required.",
+      "secret_found": "A credential was found in the file."
     }
   },
   "error": {
-    "title": "No se pudo completar la solicitud"
+    "title": "Could not complete the request"
   },
   "export": {
-    "action": "Exportar a git...",
-    "title": "Exportar {{name}} a git",
-    "description": "Escribe la app como archivo en una rama nueva, como el bot. Los valores de entorno quedan como marcadores.",
-    "repo": "Repositorio (owner/name)",
-    "path": "Archivo",
-    "driftOnly": "Solo comparar, no escribir",
-    "openPr": "Abrir un pull request",
-    "run": "Exportar",
-    "compare": "Comparar",
+    "action": "Export to git...",
+    "title": "Export {{name}} to git",
+    "description": "Writes the app as a file on a new branch as the bot. Env values stay placeholders.",
+    "repo": "Repository (owner/name)",
+    "path": "File",
+    "driftOnly": "Compare only, write nothing",
+    "openPr": "Open a pull request",
+    "run": "Export",
+    "compare": "Compare",
     "state": {
-      "missing": "El archivo todavía no existe.",
-      "same": "El archivo ya coincide con la app en ejecución.",
-      "differs": "El archivo difiere de la app en ejecución.",
-      "unreadable": "No se pudo leer el archivo existente."
+      "missing": "The file does not exist yet.",
+      "same": "The file already matches the running app.",
+      "differs": "The file differs from the running app.",
+      "unreadable": "The existing file could not be read."
     },
-    "committed": "Se hizo commit de {{sha}} en {{branch}}.",
-    "nothing": "Nada que confirmar, el archivo ya coincide.",
-    "held": "En espera de aprobación."
+    "committed": "Committed {{sha}} to {{branch}}.",
+    "nothing": "Nothing to commit, the file already matches.",
+    "held": "Held for approval."
   }
 }
