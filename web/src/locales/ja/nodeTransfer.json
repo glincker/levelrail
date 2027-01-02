@@ -1,13 +1,13 @@
 {
-  "title": "月間転送量",
-  "used": "今期の使用量 {{used}} GB",
-  "forecast": "{{date}} までの予測 {{forecast}} GB",
-  "allowance": "上限 (GB)",
-  "billingDay": "請求基準日",
-  "countBoth": "受信も含める",
-  "save": "保存",
-  "saved": "上限を保存しました",
-  "allowanceRule": "0 から 1000000 の整数を入力してください。0 にすると上限が削除されます。",
-  "billingDayRule": "1 から 28 の整数の日を入力してください。",
-  "failed": "上限を保存できませんでした"
+  "title": "Monthly transfer",
+  "used": "{{used}} GB used this period",
+  "forecast": "Forecast {{forecast}} GB by {{date}}",
+  "allowance": "Allowance (GB)",
+  "billingDay": "Billing day",
+  "countBoth": "Count incoming too",
+  "save": "Save",
+  "saved": "Saved the allowance",
+  "allowanceRule": "Enter a whole number from 0 to 1000000. 0 removes the allowance.",
+  "billingDayRule": "Enter a whole day from 1 to 28.",
+  "failed": "Could not save the allowance"
 }
