@@ -1,12 +1,12 @@
 {
-  "interrupted": "Освобождение зоны {{zone}} не завершено. Не подтверждено освобождение: {{names}}. Запустите освобождение зоны ещё раз, чтобы завершить.",
-  "dismiss": "Скрыть",
+  "interrupted": "The drain of zone {{zone}} did not finish. Not confirmed drained: {{names}}. Start the zone drain again to finish.",
+  "dismiss": "Dismiss",
   "reboot": {
-    "loading": "Проверяем, что работает на этом сервере",
-    "failed": "Не удалось получить список того, что работает на этом сервере.",
-    "empty": "На этом сервере нет приложений и баз данных.",
-    "title": "Перезагрузка остановит следующее",
-    "hint": "Обновление будет отклонено, пока сервер не освобождён.",
-    "openDrains": "Открыть освобождения"
+    "loading": "Checking what runs on this server",
+    "failed": "Could not list what runs on this server.",
+    "empty": "No apps or databases run on this server.",
+    "title": "A reboot takes these down",
+    "hint": "The update is refused until this server is drained.",
+    "openDrains": "Open Drains"
   }
 }
