@@ -210,8 +210,6 @@
     "empty": "No revisions found.",
     "revision": "Revision {{n}}",
     "current": "Current",
-    "ready_one": "{{count}} ready",
-    "ready_other": "{{count}} ready",
     "undo": "Undo to this",
     "undoNamed": "Undo to revision {{n}}",
     "confirmTitle": "Roll back to revision {{n}}?",
@@ -223,7 +221,9 @@
       "locked": "Emergency lock is on. Release it before rolling back.",
       "gone": "That revision is gone from the cluster. Refresh the history.",
       "current": "That revision is already the current one."
-    }
+    },
+    "ready_one": "{{count}} ready",
+    "ready_other": "{{count}} ready"
   },
   "appTarget": {
     "legend": "Where it runs",
@@ -242,10 +242,10 @@
   },
   "appsSection": {
     "title": "Kubernetes",
-    "count_one": "{{count}} app",
-    "count_other": "{{count}} apps",
     "manage": "Manage clusters",
-    "notFound": "Not found"
+    "notFound": "Not found",
+    "count_one": "{{count}} app",
+    "count_other": "{{count}} apps"
   },
   "beta": {
     "label": "Beta",
