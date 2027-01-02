@@ -1,28 +1,28 @@
 {
-  "title": "Novo banco de dados",
-  "subtitle": "Criado junto de {{app}} e conectado a ele.",
-  "engine": "Mecanismo",
-  "name": "Nome do banco de dados",
-  "submit": "Criar e conectar",
-  "creating": "Criando...",
-  "connecting": "Conectando...",
-  "connectAgain": "Conectar novamente",
-  "cancel": "Cancelar",
-  "done": "Concluído",
-  "linkFailed": "O banco de dados existe, mas não pôde ser conectado: {{error}}",
-  "provisioning": "{{name}} está conectado como {{envVar}}. Aguardando iniciar...",
-  "ready": "{{name}} está em execução e conectado como {{envVar}}.",
+  "title": "New database",
+  "subtitle": "Created next to {{app}} and connected to it.",
+  "engine": "Engine",
+  "name": "Database name",
+  "submit": "Create and connect",
+  "creating": "Creating...",
+  "connecting": "Connecting...",
+  "connectAgain": "Connect again",
+  "cancel": "Cancel",
+  "done": "Done",
+  "linkFailed": "The database exists but could not be connected: {{error}}",
+  "provisioning": "{{name}} is connected as {{envVar}}. Waiting for it to start...",
+  "ready": "{{name}} is running and connected as {{envVar}}.",
   "problem": {
-    "required": "Digite um nome.",
-    "reserved": "Este nome é reservado pelo mecanismo.",
-    "taken": "Já existe um banco de dados com este nome."
+    "required": "Enter a name.",
+    "reserved": "This name is reserved by the engine.",
+    "taken": "A database with this name already exists."
   },
-  "section": "Banco de dados",
-  "add": "Adicionar um banco de dados",
+  "section": "Database",
+  "add": "Add a database",
   "afterCreate": {
-    "createFailed": "{{app}} foi criado, mas o banco de dados não: {{error}}",
-    "linkFailed": "{{app}} foi criado, mas não foi possível conectar {{name}}: {{error}}",
-    "retry": "O aplicativo continua igual. Tente de novo na aba de integrações dele.",
-    "open": "Abrir integrações"
+    "createFailed": "{{app}} was created, but its database was not: {{error}}",
+    "linkFailed": "{{app}} was created, but {{name}} could not be connected: {{error}}",
+    "retry": "The app is unchanged. Retry from its Integrations tab.",
+    "open": "Open Integrations"
   }
 }
