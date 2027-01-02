@@ -1,1 +1,4 @@
-{ "label": "每周重新构建(不使用缓存)", "next": "下次构建时间:{{when}}" }
+{
+    "label": "Rebuild every week (no cache)",
+    "next": "Next rebuild {{when}}"
+}
