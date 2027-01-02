@@ -23,17 +23,17 @@
     "node": "Server"
   },
   "summary": {
+    "saving": "About {{amount}} of memory to reclaim",
+    "reclaimable": "{{amount}} reclaimable",
+    "monthly": "About {{amount}} a month",
     "findings_one": "{{count}} finding",
     "findings_other": "{{count}} findings",
     "warnings_one": "{{count}} warning",
     "warnings_other": "{{count}} warnings",
     "actionable_one": "{{count}} can be applied here",
     "actionable_other": "{{count}} can be applied here",
-    "saving": "About {{amount}} of memory to reclaim",
     "pending_one": "Still collecting data for {{count}} resource",
-    "pending_other": "Still collecting data for {{count}} resources",
-    "reclaimable": "{{amount}} reclaimable",
-    "monthly": "About {{amount}} a month"
+    "pending_other": "Still collecting data for {{count}} resources"
   },
   "empty": {
     "title": "Nothing to tune right now",
@@ -105,8 +105,6 @@
     "memory": "Memory limit",
     "cpu": "CPU limit",
     "sleep": "Sleep when idle",
-    "sleepAfter_one": "After {{count}} idle minute",
-    "sleepAfter_other": "After {{count}} idle minutes",
     "never": "Never",
     "notSet": "Not set",
     "confirm": "Apply change",
@@ -116,7 +114,9 @@
     "error": "Could not prepare the preview: {{message}}",
     "failed": "Could not apply: {{message}}",
     "appliedLive": "Applied to {{name}} and updated on the running container",
-    "appliedSaved": "Saved for {{name}}; it takes effect on the next start or deploy"
+    "appliedSaved": "Saved for {{name}}; it takes effect on the next start or deploy",
+    "sleepAfter_one": "After {{count}} idle minute",
+    "sleepAfter_other": "After {{count}} idle minutes"
   },
   "panel": {
     "title": "Optimise",
@@ -160,15 +160,15 @@
   },
   "tile": {
     "title": "Resource advice",
-    "count_one": "{{count}} suggestion",
-    "count_other": "{{count}} suggestions",
     "open": "Review",
-    "none": "Nothing to tune right now"
+    "none": "Nothing to tune right now",
+    "count_one": "{{count}} suggestion",
+    "count_other": "{{count}} suggestions"
   },
   "hint": {
+    "open": "Optimise",
     "count_one": "{{count}} way to optimise {{name}}",
-    "count_other": "{{count}} ways to optimise {{name}}",
-    "open": "Optimise"
+    "count_other": "{{count}} ways to optimise {{name}}"
   },
   "settings": {
     "title": "Beta features",
@@ -196,12 +196,12 @@
   "sleepAll": {
     "button": "Sleep {{count}} idle apps",
     "title": "Sleep idle apps",
+    "confirm": "Sleep these apps",
+    "failed": "Could not update: {{names}}",
     "description_one": "Enable sleep when idle for {{count}} app. It wakes on the next request.",
     "description_other": "Enable sleep when idle for {{count}} apps. They wake on the next request.",
-    "confirm": "Sleep these apps",
     "done_one": "Sleep enabled for {{count}} app",
-    "done_other": "Sleep enabled for {{count}} apps",
-    "failed": "Could not update: {{names}}"
+    "done_other": "Sleep enabled for {{count}} apps"
   },
   "nodePrices": {
     "title": "Node prices",
