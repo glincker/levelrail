@@ -1,12 +1,12 @@
 {
-  "title": "Адрес сервера изменился с {{from}} на {{to}}",
+  "title": "This server moved from {{from}} to {{to}}",
   "steps": {
-    "pinned_address": "Сохранённый адрес LAN всё ещё указывает на старый.",
-    "lan_dns": "Локальных DNS-записей со старым адресом: {{count}}.",
-    "lan_domain_record": "Wildcard-записи домена LAN нужен новый адрес (настройте домен LAN заново).",
-    "lan_open_sources": "Диапазон сети изменился, приложения, открытые в вашу сеть, всё ещё разрешают старый (откройте их заново)."
+    "pinned_address": "The saved LAN address still points at the old one.",
+    "lan_dns": "{{count}} local DNS records point at the old address.",
+    "lan_domain_record": "The LAN domain wildcard record needs the new address (set up the LAN domain again).",
+    "lan_open_sources": "The network range changed, so apps opened to your network still allow the old one (reopen them)."
   },
-  "fixed": "Исправится при применении",
-  "manual": "Сделать вручную",
-  "apply": "Применить новый адрес"
+  "fixed": "Fixed by Apply",
+  "manual": "Do by hand",
+  "apply": "Apply new address"
 }
