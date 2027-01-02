@@ -1,31 +1,31 @@
 {
-  "title": "服务器清单",
-  "description": "每台服务器的操作系统、内核和配置。",
-  "addresses": "IP 与端口登记表",
-  "exportCsv": "导出 CSV",
-  "exportJson": "导出 JSON",
-  "rootOnly": "只有拥有 root 权限的管理员可以查看服务器清单。",
-  "filter": "按名称、系统、内核或地址筛选",
-  "unknown": "未知",
-  "notReported": "尚未上报",
-  "empty": "还没有服务器。",
-  "noMatch": "没有符合条件的服务器。",
-  "eolWarning_other": "{{count}} 台服务器使用的系统版本已停止支持或即将停止支持。",
+  "title": "Server inventory",
+  "description": "Operating system, kernel and size of every server.",
+  "addresses": "IP and port register",
+  "exportCsv": "Export CSV",
+  "exportJson": "Export JSON",
+  "rootOnly": "Only an admin with root access can see the server inventory.",
+  "filter": "Filter by name, OS, kernel or address",
+  "unknown": "Unknown",
+  "notReported": "Has not reported yet",
+  "empty": "No servers yet.",
+  "noMatch": "No server matches this filter.",
   "support": {
-    "supported": "支持至 {{date}}",
-    "ending": "支持将于 {{date}} 结束",
-    "ended": "支持已于 {{date}} 结束",
-    "unknown": "支持期限未知"
+    "supported": "Supported until {{date}}",
+    "ending": "Support ends {{date}}",
+    "ended": "Support ended {{date}}",
+    "unknown": "Support date unknown"
   },
   "col": {
-    "server": "服务器",
-    "os": "操作系统",
-    "kernel": "内核",
-    "cpu": "CPU 核心",
-    "memory": "内存",
-    "disk": "磁盘",
+    "server": "Server",
+    "os": "Operating system",
+    "kernel": "Kernel",
+    "cpu": "CPU cores",
+    "memory": "Memory",
+    "disk": "Disk",
     "docker": "Docker",
-    "addresses": "地址"
+    "addresses": "Addresses"
   },
-  "assets": "资产记录"
+  "assets": "Asset records",
+  "eolWarning_other": "{{count}} servers run a release that is out of support or close to it."
 }
