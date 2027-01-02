@@ -1,13 +1,13 @@
 {
-  "heading": "Installierte Plugins",
-  "notRunning": "Läuft nicht",
-  "none": "Es ist kein Benachrichtigungs-Plugin installiert.",
-  "browse": "Benachrichtigungs-Plugins suchen",
-  "loadFailed": "Die installierten Plugins konnten nicht aufgelistet werden. Lade die Seite neu, um es erneut zu versuchen.",
-  "credentialLabel": "Zugangsdaten für {{name}}",
-  "credentialHint": "Das Token oder der Schlüssel, den dieses Plugin braucht. Der Wert wird versiegelt gespeichert und nur beim Senden einer Nachricht an das Plugin übergeben.",
-  "stoppedHint": "Dieses Plugin läuft nicht, daher werden Nachrichten abgelehnt. Aktiviere und genehmige es zuerst.",
-  "openPlugins": "Plugins öffnen",
-  "lastTestOk": "Letzter Test zugestellt um {{when}}",
-  "lastTestFailed": "Letzter Test fehlgeschlagen um {{when}}: {{message}}"
+  "heading": "Installed plugins",
+  "notRunning": "Not running",
+  "none": "No notification plugin is installed.",
+  "browse": "Find notification plugins",
+  "loadFailed": "Installed plugins could not be listed. Reload the page to try again.",
+  "credentialLabel": "Credential for {{name}}",
+  "credentialHint": "The token or key this plugin needs. It is stored sealed and passed to the plugin only when a message is sent.",
+  "stoppedHint": "This plugin is not running, so messages will be refused. Enable and approve it first.",
+  "openPlugins": "Open Plugins",
+  "lastTestOk": "Last test delivered at {{when}}",
+  "lastTestFailed": "Last test failed at {{when}}: {{message}}"
 }
