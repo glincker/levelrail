@@ -37,7 +37,7 @@
     "dismiss": "Dispensar"
   },
   "deployHistory": {
-    "loadOlderFailed": "Não foi possível carregar deploys mais antigos",
+    "loadOlderFailed": "Could not load older deploys",
     "note": "Nota",
     "filters": {
       "search": "Buscar mensagem, commit, autor",
@@ -126,7 +126,7 @@
     "title": "Histórico de implantações",
     "emptyTitle": "Ainda não há implantações",
     "emptyHint": "Implante uma tag de imagem existente ou crie uma a partir de uma fonte git.",
-    "copyCommit": "Copiar SHA do commit"
+    "copyCommit": "Copy commit SHA"
   },
   "actions": {
     "copy": "Copiar",
@@ -198,7 +198,6 @@
     "expandJson": "Expandir JSON",
     "collapseJson": "Recolher JSON",
     "step": {
-      "matches_many": "{{count}} correspondências",
       "matches_one": "{{count}} correspondência",
       "matches_other": "{{count}} correspondências",
       "status": {
@@ -232,10 +231,10 @@
   },
   "sessionEnded": {
     "notice": "Você foi desconectado porque sua sessão terminou, por exemplo após uma atualização ou reinício. Faça login novamente para continuar. Os tokens de API não são afetados.",
-    "idle": "Você foi desconectado porque este navegador ficou um tempo sem uso.",
-    "lifetime": "Você foi desconectado porque este acesso atingiu o tempo máximo.",
-    "evicted": "Você foi desconectado porque sua conta estava conectada em lugares demais.",
-    "moved": "Você foi desconectado porque seu navegador ou sua rede mudou."
+    "idle": "You were signed out because this browser was not used for a while.",
+    "lifetime": "You were signed out because this sign-in reached its maximum time.",
+    "evicted": "You were signed out because your account was signed in at too many places.",
+    "moved": "You were signed out because your browser or network changed."
   },
   "loadMore": {
     "showing": "Mostrando {{loaded}} de {{total}}",
@@ -244,13 +243,13 @@
     "moreAvailable": "{{count}} carregadas, há mais"
   },
   "appsList": {
-    "showPreviews": "Mostrar prévias ({{total}})",
-    "hidePreviews": "Ocultar prévias",
     "quick": {
       "open": "Abrir {{domain}}",
       "redeploy": "Refazer o deploy de {{name}}",
       "logs": "Logs de {{name}}"
     },
+    "showPreviews": "Mostrar prévias ({{total}})",
+    "hidePreviews": "Ocultar prévias",
     "title": "Apps",
     "tableLabel": "Apps",
     "colName": "Nome",
@@ -261,16 +260,14 @@
     "colErrors": "Erros",
     "colDeployed": "Implantado",
     "colCost": "Custo no mês",
-    "colMemory": "Memória",
+    "colMemory": "Memory",
     "colTls": "TLS",
     "tlsNone": "Sem domínio",
     "tlsNoCert": "Ainda sem certificado",
     "selectApp": "Selecionar {{name}}",
     "count_one": "{{count}} app",
-    "count_many": "{{count}} apps",
     "count_other": "{{count}} apps",
     "count_filtered_one": "{{count}} de {{total}} app",
-    "count_filtered_many": "{{count}} de {{total}} apps",
     "count_filtered_other": "{{count}} de {{total}} apps",
     "selectAll": "Selecionar todos",
     "deselectAll": "Desmarcar todos",
@@ -299,6 +296,7 @@
     "noMatchTitle": "Nenhum app corresponde",
     "noMatchBody": "Nenhum app se ajusta ao status e à busca atuais. Limpe os filtros para ver todos os {{total}}.",
     "clearFilters": "Limpar filtros",
+    "moreActions": "Mais ações",
     "errorBody": "Não foi possível carregar a lista de apps. {{message}}",
     "retry": "Tentar novamente",
     "banner": {
@@ -310,8 +308,7 @@
         "browser": "navegador"
       }
     },
-    "noTraffic": "Sem tráfego",
-    "moreActions": "Mais ações"
+    "noTraffic": "Sem tráfego"
   },
   "appAnalysis": {
     "confidence": "Confiança {{level}}",
@@ -333,12 +330,10 @@
       "metric": "Métrica",
       "trend": "Tendência",
       "anomalies_one": "{{count}} anomalia",
-      "anomalies_many": "{{count}} anomalias",
       "anomalies_other": "{{count}} anomalias",
       "sizingChange": "{{current}} para {{suggested}}",
       "logLevel": "{{level}}: {{lines}} linhas, {{groups}} grupos",
       "restarts_one": "{{count}} reinício",
-      "restarts_many": "{{count}} reinícios",
       "restarts_other": "{{count}} reinícios",
       "dimension": {
         "memory": "Memória",
@@ -541,9 +536,9 @@
   },
   "shell": {
     "deploying": {
-      "label": "Implantando agora: {{count}}",
-      "title": "Implantando agora",
-      "scope": "Todos os projetos e ambientes"
+      "label": "Deploying now: {{count}}",
+      "title": "Deploying now",
+      "scope": "All projects and environments"
     },
     "versionStatus": {
       "healthy": "Atualizado",
@@ -590,8 +585,6 @@
         "security": "Seções de segurança"
       },
       "tab": {
-        "updates": "Atualizações",
-        "buildServer": "Servidor de build",
         "apps": "Apps",
         "projects": "Projetos",
         "templates": "Templates",
@@ -599,6 +592,8 @@
         "variables": "Variáveis",
         "sources": "Origens",
         "gitWriteback": "Escrita no Git",
+        "updates": "Atualizações",
+        "buildServer": "Servidor de build",
         "pipelines": "Pipelines",
         "approvals": "Aprovações",
         "databases": "Bancos de dados",
@@ -618,7 +613,7 @@
         "firewall": "Firewall",
         "nodes": "Servidores",
         "privateNetworks": "Rede privada",
-        "proxyRepos": "Repositórios de proxy",
+        "proxyRepos": "Proxy repositories",
         "topology": "Topologia",
         "certificates": "Certificados",
         "channels": "Canais",
@@ -630,7 +625,7 @@
         "credentials": "Credenciais",
         "usage": "Uso",
         "costs": "Custos",
-        "reliability": "Confiabilidade",
+        "reliability": "Reliability",
         "advisor": "Consultor de recursos",
         "resources": "Recursos",
         "security": "Central de segurança",
@@ -671,7 +666,6 @@
     "status": {
       "ok": "Tudo certo",
       "issues_one": "{{count}} problema",
-      "issues_many": "{{count}} problemas",
       "issues_other": "{{count}} problemas",
       "triggerLabel": "Status da plataforma: {{label}}",
       "title": "Status da plataforma",
@@ -737,9 +731,6 @@
       "hubs": "Hubs"
     },
     "nav": {
-      "sandboxes": "Sandboxes",
-      "update-center": "Central de atualizações",
-      "build-server": "Servidor de build",
       "launch": "Lançador",
       "dashboard": "Painel",
       "incidents": "Incidentes",
@@ -748,6 +739,9 @@
       "apps": "Apps",
       "deployments": "Deploys",
       "schedules": "Agendamentos",
+      "fleet": "Frota",
+      "fleet-map": "Mapa da frota",
+      "oncall": "Plantão",
       "projects": "Projetos",
       "template-sources": "Fontes de templates",
       "templates": "Templates",
@@ -763,7 +757,7 @@
       "loadbalancers": "Load balancers",
       "firewall": "Firewall",
       "private-networks": "Rede privada",
-      "proxy-repos": "Repositórios de proxy",
+      "proxy-repos": "Proxy repositories",
       "nodes": "Servidores",
       "clusters": "Kubernetes",
       "network": "Topologia",
@@ -777,6 +771,8 @@
       "node-providers": "Provedores de nuvem",
       "iam-policies": "Políticas de IAM",
       "models": "Modelos de IA",
+      "update-center": "Central de atualizações",
+      "build-server": "Servidor de build",
       "pipelines": "Pipelines",
       "approvals": "Aprovações de deploy",
       "inbox": "Caixa de entrada",
@@ -790,13 +786,11 @@
       "pages": "Páginas",
       "storage": "Armazenamento",
       "assets": "Assets",
+      "sandboxes": "Sandboxes",
       "mail": "E-mail",
       "resource-advisor": "Consultor de recursos",
       "usage": "Uso e custo",
       "resources": "Recursos",
-      "fleet": "Frota",
-      "fleet-map": "Mapa da frota",
-      "oncall": "Plantão",
       "security": "Segurança",
       "console": "Console",
       "integrations": "Integrações",
@@ -820,10 +814,10 @@
       "git-writeback": "Gravação no Git",
       "scanning": "Verificação de imagens",
       "bootstrap": "Scripts de inicialização",
-      "queues": "Filas",
-      "forms": "Envios de formulários",
+      "queues": "Queues",
+      "forms": "Form submissions",
       "feature-flags": "Feature flags",
-      "autoscaling": "Escalonamento automático"
+      "autoscaling": "Autoscaling"
     },
     "quickNav": {
       "label": "Navegação rápida (segure L)"
@@ -853,7 +847,6 @@
       "docs": "Documentação",
       "allNormal": "Tudo está funcionando",
       "issues_one": "{{count}} problema requer atenção",
-      "issues_many": "{{count}} problemas requerem atenção",
       "issues_other": "{{count}} problemas requerem atenção",
       "settings": "Configurações",
       "customize": "Personalizar barra lateral"
@@ -867,7 +860,6 @@
       "diskFull": "Disco quase cheio.",
       "diskFullDetail": "Disco quase cheio, {{detail}}.",
       "more_one": "Mais {{count}}",
-      "more_many": "Mais {{count}}",
       "more_other": "Mais {{count}}",
       "region": "Avisos",
       "details": "Detalhes",
@@ -1270,7 +1262,6 @@
   "pages": {
     "title": "Páginas",
     "count_one": "{{count}} página",
-    "count_many": "{{count}} páginas",
     "count_other": "{{count}} páginas",
     "noDomain": "sem domínio"
   },
@@ -1361,15 +1352,15 @@
       "imageRetention": "Apaga imagens antigas deste app, mantendo a quantidade escolhida.",
       "appExpiry": "Para o app na data escolhida e o apaga após um período de carência.",
       "restartSchedule": "Reinicia o app em um agendamento cron ou por intervalo.",
-      "ciTemplates": "Entrega um arquivo de pipeline pronto para o seu CI.",
       "startAfter": "Aguarda outros apps ou bancos de dados antes de iniciar este app.",
       "identity": "Dá a este app tokens assinados para se identificar na AWS, GCP, Azure ou Vault.",
-      "webhookInbox": "Guarda os webhooks assinados deste app para enviar de novo.",
+      "webhookInbox": "Keeps signed webhooks for this app so you can send them again.",
       "devices": "Dá ao app um rádio USB, uma câmera ou um nó de renderização de GPU.",
-      "startCommand": "Substitui o programa e os argumentos que a imagem executa ao iniciar.",
-      "publishedPorts": "Publica portas TCP ou UDP extras no servidor e define onde elas escutam.",
-      "dnsNames": "Dá a este app nomes extras que outros apps resolvem na rede privada.",
-      "processUser": "Define o usuário e a pasta em que o processo inicia."
+      "ciTemplates": "Entrega um arquivo de pipeline pronto para o seu CI.",
+      "startCommand": "Replaces the program and arguments the image runs on start.",
+      "publishedPorts": "Publishes extra TCP or UDP ports on the server and sets where they listen.",
+      "dnsNames": "Gives this app extra names that other apps can resolve on the private network.",
+      "processUser": "Sets who the process runs as and where it starts."
     }
   },
   "cardSkeleton": {
@@ -1411,7 +1402,6 @@
       "description": "Rótulos opcionais para agrupar um app com o banco de dados e o cache dele. Nada sobre como eles rodam muda.",
       "compactDescription": "Rótulos que agrupam apps e bancos de dados relacionados.",
       "count_one": "{{count}} projeto",
-      "count_many": "{{count}} projetos",
       "count_other": "{{count}} projetos",
       "diagram": {
         "project": "projeto",
@@ -1420,6 +1410,16 @@
     }
   },
   "projectsPage": {
+    "create": {
+      "trigger": "Novo projeto",
+      "title": "Novo projeto",
+      "description": "Um nome para agrupar apps e bancos de dados relacionados. Apenas organizacional, nada muda na execução.",
+      "nameLabel": "Nome",
+      "namePlaceholder": "ex.: meu-saas",
+      "submit": "Criar projeto",
+      "pending": "Criando...",
+      "created": "Projeto \"{{name}}\" criado."
+    },
     "list": {
       "name": "Nome",
       "created": "Criado em",
@@ -1448,16 +1448,6 @@
       "clone": "Clone",
       "delete": "Delete",
       "created": "Created {{when}}"
-    },
-    "create": {
-      "trigger": "Novo projeto",
-      "title": "Novo projeto",
-      "description": "Um nome para agrupar apps e bancos de dados relacionados. Apenas organizacional, nada muda na execução.",
-      "nameLabel": "Nome",
-      "namePlaceholder": "ex.: meu-saas",
-      "submit": "Criar projeto",
-      "pending": "Criando...",
-      "created": "Projeto \"{{name}}\" criado."
     }
   },
   "apiError": {
@@ -1506,8 +1496,7 @@
       },
       "env": {
         "rename": "Renomeie a chave com letras, números e sublinhados e tente novamente.",
-        "pick_one": "Mantenha a chave como variável comum ou como segredo, não os dois.",
-        "pick_other": "Mantenha a chave como variável comum ou como segredo, não os dois."
+        "pick_one": "Mantenha a chave como variável comum ou como segredo, não os dois."
       },
       "services": {
         "rename": "Use letras minúsculas, números e hífens no nome do serviço."
@@ -1534,6 +1523,7 @@
     "copied": "Copiado",
     "generic": "O servidor encontrou um erro. Tente novamente.",
     "toastTitle": "Isso não funcionou",
+    "whatThisMeans": "O que isso significa:",
     "friendly": {
       "generic": {
         "action": "Tente novamente e cite o ID da requisição se continuar falhando.",
@@ -1659,8 +1649,7 @@
         "message": "Este token está limitado a certas redes e a requisição veio de outro endereço.",
         "action": "Use o token a partir de uma rede permitida, ou peça ao dono dele que edite as redes permitidas em Configurações, Tokens."
       }
-    },
-    "whatThisMeans": "O que isso significa:"
+    }
   },
   "notFound": {
     "requested": "Solicitado: {{name}}",
@@ -1735,7 +1724,6 @@
   },
   "formErrorSummary": {
     "title_one": "{{count}} campo requer atenção",
-    "title_many": "{{count}} campos requerem atenção",
     "title_other": "{{count}} campos requerem atenção",
     "name": "Nome",
     "engine": "Mecanismo",
@@ -2036,9 +2024,9 @@
     }
   },
   "language": {
-    "browserDefault": "Padrão do navegador",
-    "change": "Alterar idioma, atual: {{language}}",
     "label": "Idioma",
+    "change": "Alterar idioma, atual: {{language}}",
+    "browserDefault": "Padrão do navegador",
     "saveFailed": "Não foi possível salvar seu idioma.",
     "menuTitle": "Idioma",
     "useBrowser": "Usar o idioma do navegador",
@@ -2138,7 +2126,7 @@
       "aws": "Instâncias EC2, grupos de segurança, VPCs e zonas do Route 53, somente leitura.",
       "hetzner": "Servidores cloud, firewalls, volumes e IPs, com ações de energia planejadas.",
       "digitalocean": "Droplets, domínios e registros DNS, volumes, firewalls, balanceadores e Kubernetes, com mudanças planejadas.",
-      "instabox": "Máquinas temporárias para comandos e prévias (beta)"
+      "instabox": "Short-lived boxes for commands and previews (beta)"
     },
     "degraded": "Degradado",
     "connect": "Conectar",
@@ -2426,10 +2414,8 @@
   "scheduleRetention": {
     "all": "mantendo todos os backups",
     "last_one": "mantendo o último {{count}} backup",
-    "last_many": "mantendo os últimos {{count}} backups",
     "last_other": "mantendo os últimos {{count}} backups",
     "older_one": "excluindo backups com mais de {{count}} dia",
-    "older_many": "excluindo backups com mais de {{count}} dias",
     "older_other": "excluindo backups com mais de {{count}} dias"
   },
   "flagsUi": {
@@ -2466,7 +2452,7 @@
     "saving": "Salvando...",
     "creating": "Criando...",
     "saveChanges": "Salvar alterações",
-    "rolloutEmpty": "Digite uma porcentagem de 0 a 100. Nada foi salvo."
+    "rolloutEmpty": "Enter a percentage from 0 to 100. Nothing was saved."
   },
   "importEnv": {
     "variable": "Variável",
@@ -2508,16 +2494,16 @@
     "databases": "Bancos de dados"
   },
   "uiKit": {
-    "exportEnv": "Exportar .env",
-    "suggestions": "Sugestões",
-    "comboSelect": "Selecionar...",
-    "comboSearch": "Buscar...",
-    "comboEmpty": "Nenhum resultado."
+    "exportEnv": "Export .env",
+    "suggestions": "Suggestions",
+    "comboSelect": "Select...",
+    "comboSearch": "Search...",
+    "comboEmpty": "No results."
   },
   "fileRead": {
-    "tooLarge": "{{name}} é grande demais para ser lido aqui.",
-    "binary": "{{name}} não é um arquivo de texto.",
-    "unreadable": "Não foi possível ler {{name}}.",
-    "ignored": "Não usados: {{names}}."
+    "tooLarge": "{{name}} is too large to read here.",
+    "binary": "{{name}} is not a text file.",
+    "unreadable": "{{name}} could not be read.",
+    "ignored": "Not used: {{names}}."
   }
 }
