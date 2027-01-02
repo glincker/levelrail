@@ -1,0 +1,270 @@
+{
+  "privateLink": "Private networks and rules",
+  "page": {
+    "title": "Network",
+    "description": "Where every app and database runs, and how they reach each other. Internal zone {{zone}}."
+  },
+  "summary": {
+    "nodes": "Servers",
+    "mesh": "Mesh",
+    "zone": "Internal zone",
+    "resources": "Apps and databases",
+    "meshOff": "Off",
+    "meshOn": "On",
+    "meshRestart": "Restart needed"
+  },
+  "group": {
+    "thisServer": "This server (control plane)",
+    "unplaced": "Unplaced",
+    "unplacedHint": "These resources are placed on a node this control plane does not know ({{ids}}). Move them to this server, or re-add the node.",
+    "moveHint": "Open an app or database and choose a node to move it to this server.",
+    "reAdd": "Re-add a node",
+    "empty": "Nothing runs here yet.",
+    "cordoned": "Cordoned",
+    "noMeshAddress": "Not on the mesh yet",
+    "viewNode": "Node details"
+  },
+  "resource": {
+    "app": "App",
+    "database": "Database",
+    "copy": "Copy internal address",
+    "copied": "Copied",
+    "local": "local",
+    "connectsTo": "Connects to {{database}}",
+    "noMeshAddress": "No mesh address",
+    "noMeshAddressHint": "This resource is on a node that has no mesh address, so other nodes cannot reach it."
+  },
+  "legend": {
+    "title": "How to read this page",
+    "server": "A server running Levelrail. The first card is the control plane itself.",
+    "internalName": "The internal name other apps use to reach this resource. Use the copy button to copy it in a connection string.",
+    "local": "Local means the resource is on this server and reachable directly, no mesh needed.",
+    "mesh": "With the mesh on, resources on other servers get a mesh address and the same internal name works across servers."
+  },
+  "empty": {
+    "title": "Nothing running yet",
+    "description": "Deploy an app or create a database and it appears here, grouped by the server it runs on.",
+    "action": "Go to apps"
+  },
+  "error": {
+    "load": "Could not load the network overview."
+  },
+  "mesh": {
+    "title": "Mesh networking",
+    "description": "A private WireGuard network between your servers, so apps and databases on different servers reach each other by internal name. You only need it when you manage more than one server.",
+    "state": {
+      "off": "Off",
+      "on": "On",
+      "enabling": "Restart needed",
+      "disabling": "Restart needed to turn off",
+      "error": "Could not start"
+    },
+    "pinned": "Set by {{envVar}} on the server. Unset it there to manage the mesh from here.",
+    "readiness": "Readiness",
+    "check": {
+      "wireguard": "WireGuard support",
+      "udp_port": "UDP port available",
+      "firewall": "Firewall",
+      "public_address": "Control plane public address",
+      "local_node": "This server as a node"
+    },
+    "status": {
+      "pass": "Ready",
+      "warn": "Check",
+      "fail": "Blocked"
+    },
+    "fix": "Fix: {{hint}}",
+    "enable": "Enable mesh",
+    "disable": "Disable mesh",
+    "enableTitle": "Enable mesh networking?",
+    "enableDescription": "The mesh is saved now and starts when the control plane restarts.",
+    "disableTitle": "Disable mesh networking?",
+    "disableDescription": "The mesh stops at the next control plane restart.",
+    "disableNodes": "{{count}} other node(s) are enrolled and reach this control plane over the mesh. Disabling disconnects them.",
+    "restartRequired": "Restart the control plane to apply this change.",
+    "restartCommand": "Run on the server:",
+    "saved": "Mesh setting saved",
+    "startError": "The mesh did not start: {{error}}",
+    "blocked": "Fix the blocked checks first, then enable the mesh.",
+    "rootOnly": "Only an administrator can change this.",
+    "otherNodes": "Other nodes enrolled: {{count}}",
+    "enableConsequence1": "This server opens a WireGuard interface and listens on a UDP port (51820 by default).",
+    "enableConsequence2": "Agents on other nodes connect to this control plane over the mesh.",
+    "enableConsequence3": "Apps and databases get internal addresses reachable across servers.",
+    "disableConsequence1": "Apps and databases on other servers lose their cross-server internal addresses.",
+    "disableConsequence2": "Everything on this server keeps working locally.",
+    "agentHost": "Address agents connect to",
+    "agentHostRule": "Enter a hostname or IP address only, without a scheme or port.",
+    "agentHostSave": "Save address",
+    "agentHostHint": "Public hostname or IP of this server, without a port. Applies right away. Leave empty to use the default."
+  },
+  "banner": {
+    "diagram": {
+      "app": "App",
+      "node": "Node",
+      "server": "Server"
+    }
+  },
+  "egress": {
+    "rules": {
+      "portsError": "Use a port such as 443 or a range such as 8000-8100.",
+      "portsPlaceholder": "443 or 8000-8100",
+      "portsLabel": "Allowed port or port range"
+    },
+    "report": {
+      "title": "Egress dry run",
+      "beta": "Beta",
+      "windowSaved": "Saved lookups since {{date}} (kept {{hours}} h).",
+      "windowMemory": "Lookups held in memory only, lost on restart.",
+      "namesOnly": "Verdicts compare names only, not ports.",
+      "portsLabel": "Port for added hosts",
+      "added": "{{host}}:{{ports}} added to the allowlist.",
+      "empty": {
+        "off": "DNS query visibility is off (setting dns.query_log_enabled).",
+        "countersOnly": "Query log privacy is counters_only, so no names are stored.",
+        "noPolicy": "This app has no egress allowlist, so nothing would be denied.",
+        "noNames": "No outbound lookups seen yet."
+      },
+      "columns": {
+        "name": "Name",
+        "count": "Lookups",
+        "firstSeen": "First seen",
+        "lastSeen": "Last seen",
+        "verdict": "Verdict"
+      },
+      "denied": "Would be denied",
+      "allowed": "Allowed",
+      "add": "Add to allowlist",
+      "addLabel": "Add {{host}} to the allowlist",
+      "truncated": "{{hidden}} more names not shown."
+    },
+    "log": {
+      "toggle": "Preview blocked lookups",
+      "blockedCount": "Would be denied: {{total}}",
+      "allowedCount": "Allowed: {{total}}",
+      "blockedOnly": "Blocked only",
+      "showAll": "Show all lookups",
+      "checkAgain": "Check again",
+      "chartLabel": "Allowed and blocked lookups over time",
+      "columns": {
+        "time": "Time",
+        "destination": "Destination",
+        "count": "Count"
+      },
+      "window": "Newest saved lookups, kept {{hours}} h.",
+      "empty": {
+        "off": {
+          "title": "Dry run log is off",
+          "body": "Set dns.query_log_retention_hours above 0 to save lookups."
+        },
+        "none": {
+          "title": "No lookups saved yet",
+          "body": "Lookups appear after the app resolves outbound names."
+        },
+        "clear": {
+          "title": "Nothing would be blocked",
+          "body": "Every saved lookup is on the allowlist."
+        }
+      },
+      "deniedCount": "Denied connections: {{total}}",
+      "deniedHint": "Dropped by destination address, whatever the app uses to resolve names.",
+      "deniedTitle": "Denied connections"
+    },
+    "proposal": {
+      "toggle": "Propose an allowlist from seen hosts",
+      "off": {
+        "query_log_off": "The DNS query log is off, so there are no hosts to propose.",
+        "privacy_counters_only": "The query log keeps counters only, so host names are not stored.",
+        "persistence_off": "The query log is not saved, so there is no history to read.",
+        "unavailable": "The DNS query log is not available."
+      },
+      "noData": "No outside hosts seen yet.",
+      "window": "Seen over {{hours}} hours of the last {{days}} days.",
+      "cannotSee": "Connections to bare IP addresses, ports, lookups outside the mesh DNS and other servers are not visible.",
+      "watching": "Still watching. The proposal is ready {{when}}.",
+      "unknown": "later",
+      "retentionShort": "The log keeps only {{hours}} hours, so rarely used hosts can be missing.",
+      "tick": "Allow {{host}}",
+      "portFor": "Ports for {{host}}",
+      "allowed": "Already allowed",
+      "lookups": "DNS lookups: {{total}}",
+      "truncated": "{{hidden}} more hosts are not shown.",
+      "skipped": "Left out: {{names}}",
+      "saveNote": "Port 443 is a guess, so check each port. Saving switches the policy to allowlist: anything not listed is blocked.",
+      "early": "Save although observation is not finished",
+      "save": "Allow ticked hosts",
+      "saved": "Egress allowlist saved"
+    },
+    "card": {
+      "title": "Outbound network",
+      "guide": "Egress allowlist guide",
+      "allowlistMode": "Allowlist mode",
+      "unrestricted": "Unrestricted egress",
+      "editRules": "Edit rules",
+      "restrict": "Restrict outbound traffic",
+      "clear": "Clear",
+      "clearTitle": "Remove the egress allowlist?",
+      "clearDescription": "{{app}} will go back to unrestricted outbound network access, reaching any host and port, the same as before this policy was configured. This changes real network behavior for the running container, not just a saved setting.",
+      "cancel": "Cancel",
+      "clearing": "Clearing...",
+      "clearAllowlist": "Clear allowlist",
+      "allowedHost": "Allowed host",
+      "removeRule": "Remove rule",
+      "addRule": "Add rule",
+      "editNote": "DNS lookups and loopback traffic always stay open, regardless of this list. After a deploy or restart, there is a brief window before the egress sidecar finishes attaching where outbound traffic is temporarily unrestricted.",
+      "saving": "Saving...",
+      "save": "Save allowlist",
+      "configuredNote": "DNS lookups and loopback traffic always stay open regardless of this list.",
+      "openNote": "This app can reach any host and port. Restrict it to an explicit allowlist to limit what it can reach outbound.",
+      "hostRequired": "Host is required",
+      "saved": "Egress allowlist saved.",
+      "savedDescription": "The reconciler will attach an egress sidecar to enforce it shortly.",
+      "saveFailed": "Could not save egress allowlist.",
+      "removed": "Egress restriction removed.",
+      "removedDescription": "{{app}} now has unrestricted outbound network access.",
+      "clearFailed": "Could not clear egress policy.",
+      "status": {
+        "enforced": "Enforced",
+        "notEnforced": "Not enforced",
+        "nothingRunning": "Nothing running to protect yet",
+        "notConfigured": "Not configured"
+      }
+    }
+  },
+  "serviceMap": {
+    "title": "Service map",
+    "description": "Calls between your apps, seen in stored traces.",
+    "window": "Time window",
+    "loadError": "Could not load the service map.",
+    "empty": "No calls between apps seen in this window. This is not a health signal.",
+    "truncated": "Only the newest {{limit}} inbound spans were read, so these figures are a sample.",
+    "note": "An edge needs tracing on both apps and trace context passed from caller to callee. Apps you cannot read are left out.",
+    "from": "Caller",
+    "to": "Callee",
+    "calls": "Calls",
+    "errorShare": "Error share",
+    "p95": "p95 latency",
+    "stateLabel": "State",
+    "state": {
+      "ok": "No errors seen",
+      "errors": "Errors",
+      "unknown": "Unknown"
+    },
+    "graphLabel": "Graph of calls between apps. The table below has the figures.",
+    "edgeSummary": "{{from}} calls {{to}}: {{state}}"
+  },
+  "serviceMapLink": "Service map",
+  "dnsLookups": {
+    "title": "Internal DNS lookups",
+    "off": "DNS lookup recording is off. Turn on dns.query_log_enabled in Runtime settings.",
+    "openSettings": "Open Runtime settings",
+    "empty": "No lookups recorded yet.",
+    "failing": "Failing lookups: {{apps}}",
+    "app": "App",
+    "queries": "Lookups",
+    "nxdomain": "Name not found",
+    "refused": "Refused",
+    "unknown": "Unknown source",
+    "loadError": "Could not load DNS lookups"
+  }
+}
