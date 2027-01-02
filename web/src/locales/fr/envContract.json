@@ -1,81 +1,81 @@
 {
-  "title": "Contrat d'environnement",
-  "description": "Les clés que cette app doit avoir et la forme de chaque valeur. Vérifié avant chaque déploiement. Seuls les noms de clés et les raisons sont affichés, jamais les valeurs.",
-  "loadFailed": "Impossible de charger le contrat d'environnement.",
-  "focusNote": "{{key}} : {{reason}}",
+  "title": "Env contract",
+  "description": "The keys this app must have and the shape of each value. Checked before every deploy. Only key names and reasons are shown, never values.",
+  "loadFailed": "Could not load the env contract.",
+  "focusNote": "{{key}}: {{reason}}",
   "mode": {
-    "off": "Désactivé",
-    "warn": "Avertir seulement",
-    "block": "Bloque les déploiements",
-    "link": "Mode du contrat : {{mode}}. Ouvrir le réglage."
+    "off": "Off",
+    "warn": "Warn only",
+    "block": "Blocks deploys",
+    "link": "Contract mode: {{mode}}. Open the setting."
   },
   "kinds": {
-    "missing": "Manquante",
-    "empty": "Vide",
-    "malformed": "Mal formée",
-    "not_secret_but_sensitive": "Pas un secret"
+    "missing": "Missing",
+    "empty": "Empty",
+    "malformed": "Malformed",
+    "not_secret_but_sensitive": "Not a secret"
   },
   "fix": {
-    "missing": "Ajouter la clé",
-    "empty": "Définir la valeur",
-    "malformed": "Corriger la valeur",
-    "not_secret_but_sensitive": "Convertir en secret"
+    "missing": "Add key",
+    "empty": "Set value",
+    "malformed": "Fix value",
+    "not_secret_but_sensitive": "Convert to secret"
   },
   "violations": {
     "title": "Violations",
-    "loading": "Vérification de l'environnement.",
-    "clean": "Toutes les règles sont respectées.",
-    "noRules": "Pas encore de règles, donc rien à vérifier.",
-    "loadFailed": "Impossible de vérifier l'environnement par rapport au contrat."
+    "loading": "Checking the env.",
+    "clean": "Every rule is met.",
+    "noRules": "No rules yet, so nothing to check.",
+    "loadFailed": "Could not check the env against the contract."
   },
   "rules": {
-    "title": "Règles",
-    "loading": "Chargement des règles.",
-    "empty": "Pas encore de règles. Ajoutez-en une pour vérifier les déploiements.",
-    "required": "Obligatoire",
-    "optional": "Facultative",
+    "title": "Rules",
+    "loading": "Loading rules.",
+    "empty": "No rules yet. Add one to start checking deploys.",
+    "required": "Required",
+    "optional": "Optional",
     "secret": "Secret"
   },
   "source": {
-    "template": "Modèle",
+    "template": "Template",
     "import": "Import",
-    "manual": "Manuelle"
+    "manual": "Manual"
   },
   "formats": {
-    "any": "Toute valeur",
-    "nonempty": "Non vide",
+    "any": "Any value",
+    "nonempty": "Not empty",
     "url": "URL",
     "port": "Port",
-    "int": "Entier",
-    "bool": "Booléen",
-    "enum": "L'une de"
+    "int": "Integer",
+    "bool": "Boolean",
+    "enum": "One of"
   },
   "edit": {
-    "title": "Modifier le contrat d'environnement",
-    "open": "Modifier les règles",
-    "key": "Clé",
+    "title": "Edit env contract",
+    "open": "Edit rules",
+    "key": "Key",
     "format": "Format",
-    "enumOptions": "Valeurs autorisées, séparées par des virgules",
-    "required": "Obligatoire",
+    "enumOptions": "Allowed values, comma separated",
+    "required": "Required",
     "secret": "Secret",
-    "remove": "Supprimer la règle {{key}}",
-    "add": "Ajouter une règle",
-    "empty": "Aucune règle. Enregistrer maintenant vide le contrat.",
-    "cancel": "Annuler",
-    "save": "Enregistrer les règles",
-    "saving": "Enregistrement",
-    "saved": "Contrat d'environnement enregistré.",
+    "remove": "Remove rule {{key}}",
+    "add": "Add rule",
+    "empty": "No rules. Saving now clears the contract.",
+    "cancel": "Cancel",
+    "save": "Save rules",
+    "saving": "Saving",
+    "saved": "Env contract saved.",
     "problems": {
-      "key": "Lettres, chiffres et tirets bas uniquement, sans commencer par un chiffre.",
-      "duplicate": "Cette clé a déjà une règle.",
-      "enum": "Indiquez au moins une valeur autorisée."
+      "key": "Use letters, digits and underscores, not starting with a digit.",
+      "duplicate": "This key already has a rule.",
+      "enum": "List at least one allowed value."
     }
   },
   "failure": {
-    "title": "Bloqué par le contrat d'environnement",
-    "fix": "Corriger dans l'éditeur d'environnement"
+    "title": "Blocked by the env contract",
+    "fix": "Fix in env editor"
   },
   "cli": {
-    "summary": "Vérifier avec la CLI"
+    "summary": "Check from the CLI"
   }
 }
