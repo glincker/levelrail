@@ -83,12 +83,12 @@
     "cancel": "Cancel",
     "generate": "Generate and download",
     "generating": "Generating...",
-    "downloaded_one": "Downloaded, encrypted to {{count}} recipient (fingerprint {{fingerprint}}).",
-    "downloaded_other": "Downloaded, encrypted to {{count}} recipients (fingerprint {{fingerprint}}).",
     "uploadedAs": "Also uploaded as {{key}}.",
     "notStored": "Not stored yet",
     "stored": "I stored it offline",
-    "confirmedToast": "Escrow confirmed as stored offline."
+    "confirmedToast": "Escrow confirmed as stored offline.",
+    "downloaded_one": "Downloaded, encrypted to {{count}} recipient (fingerprint {{fingerprint}}).",
+    "downloaded_other": "Downloaded, encrypted to {{count}} recipients (fingerprint {{fingerprint}})."
   },
   "checklist": {
     "title": "Set up disaster recovery ({{done}} of {{total}})",
@@ -102,12 +102,12 @@
   "purge": {
     "button": "Purge old entries",
     "title": "Purge old audit log entries?",
-    "body_one": "Deletes every audit log entry older than {{count}} day now, instead of waiting for the next automatic sweep. This cannot be undone.",
-    "body_other": "Deletes every audit log entry older than {{count}} days now, instead of waiting for the next automatic sweep. This cannot be undone.",
     "bodyUnknown": "Deletes every audit log entry older than the configured retention window now, instead of waiting for the next automatic sweep. This cannot be undone.",
     "cancel": "Cancel",
     "confirm": "Purge now",
     "purging": "Purging...",
+    "body_one": "Deletes every audit log entry older than {{count}} day now, instead of waiting for the next automatic sweep. This cannot be undone.",
+    "body_other": "Deletes every audit log entry older than {{count}} days now, instead of waiting for the next automatic sweep. This cannot be undone.",
     "purged_one": "Purged {{count}} audit log entry.",
     "purged_other": "Purged {{count}} audit log entries."
   },
