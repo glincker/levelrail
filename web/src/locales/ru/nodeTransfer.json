@@ -1,13 +1,13 @@
 {
-  "title": "Трафик за месяц",
-  "used": "Использовано {{used}} ГБ за период",
-  "forecast": "Прогноз {{forecast}} ГБ к {{date}}",
-  "allowance": "Лимит (ГБ)",
-  "billingDay": "День расчёта",
-  "countBoth": "Учитывать и входящий",
-  "save": "Сохранить",
-  "saved": "Лимит сохранён",
-  "allowanceRule": "Введите целое число от 0 до 1000000. 0 удаляет лимит.",
-  "billingDayRule": "Введите целый день от 1 до 28.",
-  "failed": "Не удалось сохранить лимит"
+  "title": "Monthly transfer",
+  "used": "{{used}} GB used this period",
+  "forecast": "Forecast {{forecast}} GB by {{date}}",
+  "allowance": "Allowance (GB)",
+  "billingDay": "Billing day",
+  "countBoth": "Count incoming too",
+  "save": "Save",
+  "saved": "Saved the allowance",
+  "allowanceRule": "Enter a whole number from 0 to 1000000. 0 removes the allowance.",
+  "billingDayRule": "Enter a whole day from 1 to 28.",
+  "failed": "Could not save the allowance"
 }
