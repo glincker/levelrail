@@ -1,49 +1,48 @@
 {
-  "title": "O que esta restauração faz",
-  "loading": "Verificando o backup...",
-  "loadFailed": "Não foi possível pré-visualizar esta restauração: {{error}}",
-  "size": "Tamanho do backup",
-  "age": "Criado",
-  "estimate": "Tempo estimado da restauração",
-  "target": "Armazenado em",
-  "encrypted": "Protegido com a chave da instância",
-  "overwrites": "Sobrescreve",
-  "safety": "Alternativa caso isto esteja errado",
-  "safetyNamed": "{{id}}, criado há {{age}}",
-  "safetyNone": "Nenhuma. Este é o único backup concluído, então nada pode desfazer esta restauração.",
-  "busy": "Uma importação ou restauração já está em execução neste banco de dados. Aguarde ela terminar.",
+  "title": "What this restore does",
+  "loading": "Checking the backup...",
+  "loadFailed": "Could not preview this restore: {{error}}",
+  "size": "Backup size",
+  "age": "Taken",
+  "estimate": "Expected restore time",
+  "target": "Stored on",
+  "encrypted": "Sealed with the instance key",
+  "overwrites": "Overwrites",
+  "safety": "Fallback if this is wrong",
+  "safetyNamed": "{{id}}, taken {{age}}",
+  "safetyNone": "None. This is the only succeeded backup, so nothing can undo this restore.",
+  "busy": "An import or restore is already running on this database. Wait for it to finish.",
   "contents": {
-    "title": "Bancos de dados neste backup",
-    "mainOnly": "Este backup contém apenas o banco de dados principal. Os outros bancos deste servidor não estão nele.",
+    "title": "Databases in this backup",
+    "mainOnly": "This backup holds the main database only. Other databases on this server are not in it.",
     "logins": "Logins: {{value}}",
-    "hint": "Todos são restaurados, a menos que você desmarque algum. Os bancos são salvos um após o outro, não no mesmo instante."
+    "hint": "All are restored unless you clear one. Databases are saved one after another, not at one instant."
   },
   "safetyBackup": {
-    "label": "Fazer antes um backup dos dados atuais",
-    "hint": "Se esse backup falhar, nada é restaurado."
+    "label": "Back up the current data first",
+    "hint": "If that backup fails, nothing is restored."
   },
   "pauseApps": {
-    "label_one": "Pausar o {{count}} app que usa este banco de dados durante a restauração",
-    "label_many": "Pausar os {{count}} apps que usam este banco de dados durante a restauração",
-    "label_other": "Pausar os {{count}} apps que usam este banco de dados durante a restauração",
-    "hint": "{{apps}}. Apps já parados continuam parados. Os apps pausados voltam a iniciar quando a restauração termina."
+    "hint": "{{apps}}. Apps already stopped stay stopped. Paused apps start again when the restore ends.",
+    "label_one": "Pause the {{count}} app that uses this database while restoring",
+    "label_other": "Pause the {{count}} apps that use this database while restoring"
   },
   "dialog": {
-    "trigger": "Restaurar",
-    "title": "Restaurar “{{target}}”?",
+    "trigger": "Restore",
+    "title": "Restore “{{target}}”?",
     "body": {
-      "database": "Isto sobrescreve os dados atuais de “{{target}}” com o conteúdo deste backup. Tudo o que foi gravado depois do backup é perdido para sempre. Não é possível desfazer.",
-      "volume": "Isto sobrescreve o conteúdo atual do volume “{{target}}” com o conteúdo deste backup. Tudo o que foi gravado depois do backup é perdido para sempre. Não é possível desfazer."
+      "database": "This overwrites the current data of “{{target}}” with the contents of this backup. Anything written since this backup was taken is permanently lost. This cannot be undone.",
+      "volume": "This overwrites the current volume contents of “{{target}}” with the contents of this backup. Anything written since this backup was taken is permanently lost. This cannot be undone."
     },
-    "confirmLabel": "Digite “{{target}}” para confirmar",
+    "confirmLabel": "Type “{{target}}” to confirm",
     "confirm": {
-      "database": "Restaurar banco de dados",
-      "volume": "Restaurar volume"
+      "database": "Restore database",
+      "volume": "Restore volume"
     },
-    "cancel": "Cancelar",
-    "starting": "Iniciando...",
-    "started": "Restauração iniciada.",
-    "startedHint": "O progresso e o resultado aparecem em Restores, mesmo que você saia desta página.",
-    "startFailed": "Não foi possível iniciar a restauração."
+    "cancel": "Cancel",
+    "starting": "Starting...",
+    "started": "Restore started.",
+    "startedHint": "Progress and result appear under Restores, even after you leave this page.",
+    "startFailed": "Could not start restore."
   }
 }
