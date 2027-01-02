@@ -1,27 +1,27 @@
 {
-  "title": "服务器信息",
-  "description": "仅此服务器，不包括其他服务器。",
-  "unsupported": "此服务器不支持。",
+  "title": "Server facts",
+  "description": "This server only, not other servers.",
+  "unsupported": "Not available on this server.",
   "services": {
-    "title": "失败的服务",
-    "none": "没有失败的服务。"
+    "title": "Failed services",
+    "none": "No failed services."
   },
   "conntrack": {
-    "title": "连接跟踪",
-    "use": "已使用 {{limit}} 个条目中的 {{used}} 个（{{percent}}%）。"
+    "title": "Connection tracking",
+    "use": "{{used}} of {{limit}} entries used ({{percent}}%)."
   },
   "zombies": {
-    "title": "僵尸进程",
-    "none": "没有僵尸进程。",
-    "parent": "{{name}}（PID {{pid}}）：{{count}} 个未回收"
+    "title": "Zombie processes",
+    "none": "No zombie processes.",
+    "parent": "{{name}} (PID {{pid}}): {{count}} not collected"
   },
   "folders": {
-    "title": "占用空间最大的文件夹",
-    "path": "要扫描的文件夹",
-    "scan": "扫描",
-    "scanning": "正在扫描...",
-    "total": "{{path}} 占用 {{size}}。",
-    "partial": "扫描提前停止，因此这些大小为下限值。",
-    "unreadable_other": "有 {{count}} 个文件夹无法打开。"
+    "title": "Biggest folders",
+    "path": "Folder to scan",
+    "scan": "Scan",
+    "scanning": "Scanning...",
+    "total": "{{path}} uses {{size}}.",
+    "partial": "The scan stopped early, so these sizes are lower bounds.",
+    "unreadable_other": "{{count}} folders could not be opened."
   }
 }
