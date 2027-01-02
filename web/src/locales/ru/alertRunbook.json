@@ -1,8 +1,8 @@
 {
   "label": "Runbook",
-  "fieldLabel": "Ссылка на runbook или заметка",
+  "fieldLabel": "Runbook link or note",
   "fieldPlaceholder": "https://wiki.example.com/runbooks/high-cpu",
-  "fieldHint": "Показывается в уведомлении и в элементе Входящих, чтобы ответственный знал, что делать.",
-  "tooLong": "Runbook может содержать не более {{max}} символов.",
-  "open": "Открыть runbook"
+  "fieldHint": "Shown in the notification and the Inbox item so the responder knows what to do.",
+  "tooLong": "The runbook can be at most {{max}} characters.",
+  "open": "Open runbook"
 }
