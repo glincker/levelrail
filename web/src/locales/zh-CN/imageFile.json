@@ -1,18 +1,18 @@
 {
   "card": {
-    "title": "镜像文件",
-    "hint": "docker save 归档,无需仓库"
+    "title": "Image file",
+    "hint": "A docker save archive, no registry"
   },
-  "hint": "上传 \"docker save\" 生成的 .tar 或 .tar.gz 文件,它会加载到本服务器。",
-  "choose": "选择或拖入文件",
-  "upload": "上传镜像",
-  "uploading": "上传中...",
-  "replace": "替换已有标签",
-  "loaded": "已加载 {{ref}}",
-  "name": "应用名称",
-  "port": "容器端口",
-  "create": "创建应用",
-  "progress": "正在上传：{{percent}}%",
-  "processing": "正在处理...",
-  "cancel": "取消"
+  "hint": "Upload a \"docker save\" .tar or .tar.gz. It is loaded onto this server.",
+  "choose": "Choose or drop a file",
+  "upload": "Upload image",
+  "uploading": "Uploading...",
+  "replace": "Replace existing tags",
+  "loaded": "Loaded {{ref}}",
+  "name": "App name",
+  "port": "Container port",
+  "create": "Create app",
+  "progress": "Uploading: {{percent}}%",
+  "processing": "Processing...",
+  "cancel": "Cancel"
 }
