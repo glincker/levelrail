@@ -1,0 +1,8 @@
+{
+  "failing": "{{affected}}/{{total}} apps failing",
+  "deploying": "{{affected}}/{{total}} apps updating",
+  "stopped": "{{affected}}/{{total}} apps stopped",
+  "asleep": "{{affected}}/{{total}} apps asleep",
+  "running": "{{affected}}/{{total}} apps healthy",
+  "empty": "No apps yet"
+}
