@@ -1,6 +1,6 @@
 {
-  "title": "マージ済みのプルリクエストに公開を通知",
-  "help": "本番デプロイが正常に完了すると、マージされたプルリクエストとそれがクローズするissueにコメントし、ロールバック時にも再度コメントします。コメントはリポジトリ上で公開されます。",
-  "label": "変更が公開されたらコメントする",
-  "error": "設定を変更できませんでした。"
+  "title": "Say it is live on merged pull requests",
+  "help": "After a healthy production deploy, comments on the merged pull request and the issues it closes, and again on rollback. Comments are public on your repository.",
+  "label": "Comment when changes go live",
+  "error": "Could not change the setting."
 }
