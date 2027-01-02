@@ -1,78 +1,78 @@
 {
   "envHints": {
-    "title": "Umgebungsvariablen",
-    "help": "Dieses Repository dokumentiert die Variablen, die es braucht. Fülle jede vor dem ersten Deployment aus.",
-    "scanning": "Die Beispiel-Umgebungsdatei des Repositorys wird gelesen...",
-    "missing_one": "{{count}} erforderliche Variable ist leer.",
-    "missing_other": "{{count}} erforderliche Variablen sind leer.",
-    "secretHint": "Verschlüsselt gespeichert",
-    "valueLabel": "Wert für {{name}}"
+    "title": "Environment variables",
+    "help": "This repository documents variables it needs. Fill each one before the first deploy.",
+    "scanning": "Reading the repository's example env file...",
+    "secretHint": "Stored encrypted",
+    "valueLabel": "Value for {{name}}",
+    "missing_one": "{{count}} required variable is empty.",
+    "missing_other": "{{count}} required variables are empty."
   },
   "nextStep": {
-    "dismiss": "Diesen Vorschlag ausblenden",
+    "dismiss": "Dismiss this suggestion",
     "app_domain": {
-      "title": "Deine App ist live. Füge deine eigene Domain hinzu.",
-      "body": "Richte einen Hostnamen, der dir gehört, auf diese App, damit Leute sie unter diesem Namen erreichen.",
-      "cta": "Domain hinzufügen"
+      "title": "Your app is live. Add your own domain.",
+      "body": "Point a hostname you own at this app so people reach it by name.",
+      "cta": "Add a domain"
     },
     "first_backup": {
-      "title": "Backups aktivieren",
-      "body": "Erstelle ein erstes Backup, damit ein defekter Datenträger deine Apps nicht mit sich reißt.",
-      "cta": "Backups einrichten"
+      "title": "Turn on backups",
+      "body": "Take a first backup so a lost disk does not take your apps with it.",
+      "cta": "Set up backups"
     },
     "notifications": {
-      "title": "Monitor und Alarm hinzufügen",
-      "body": "Erfahre von einem Absturz oder einer fehlgeschlagenen Prüfung, bevor deine Nutzer es merken.",
-      "cta": "Alarme einrichten"
+      "title": "Add a monitor and an alert",
+      "body": "Get told about a crash or a failing check before your users are.",
+      "cta": "Set up alerts"
     },
     "teammate": {
-      "title": "Teammitglied einladen",
-      "body": "Gib einer zweiten Person Zugang, damit du nicht der einzige Login bist.",
-      "cta": "Person einladen"
+      "title": "Invite a teammate",
+      "body": "Give a second person access so you are not the only login.",
+      "cta": "Invite someone"
     }
   },
   "launch": {
-    "title": "Deine App ist live",
-    "body": "Öffne sie oder scanne den Code, um sie auf dem Handy zu testen.",
-    "copy": "URL kopieren",
-    "copied": "Kopiert",
-    "share": "Link zum Teilen kopieren",
-    "shareText": "Probiere {{name}} aus:",
-    "dismiss": "Schließen",
-    "qrLabel": "QR-Code für die Live-URL",
-    "qrLoading": "QR-Code wird geladen"
+    "title": "Your app is live",
+    "body": "Open it, or scan the code to try it on your phone.",
+    "copy": "Copy URL",
+    "copied": "Copied",
+    "share": "Copy share link",
+    "shareText": "Try {{name}}:",
+    "dismiss": "Dismiss",
+    "qrLabel": "QR code for the live URL",
+    "qrLoading": "Loading QR code"
   },
   "nextSteps": {
-    "title": "Nächste Schritte",
-    "openUrl": "URL öffnen",
-    "addDomain": "Domain hinzufügen",
-    "turnOnAlert": "Alarm aktivieren",
-    "setBackup": "Backup einrichten",
-    "dismiss": "Nächste Schritte ausblenden",
-    "alertName": "{{name}} Neustarts"
+    "title": "Next steps",
+    "openUrl": "Open URL",
+    "addDomain": "Add domain",
+    "turnOnAlert": "Turn on alert",
+    "setBackup": "Set backup",
+    "dismiss": "Dismiss next steps",
+    "alertName": "{{name}} restarts"
   },
   "envRows": {
-    "help": "Legen Sie fest, was die App vor dem ersten Start braucht. Geheime Werte werden verschlüsselt gespeichert.",
-    "add": "Variable hinzufügen",
-    "paste": ".env einfügen",
-    "pasteLabel": ".env-Zeilen einfügen",
-    "pasteAdd": "Zeilen hinzufügen",
-    "cancel": "Abbrechen",
-    "unnamed": "Variable {{row}}",
-    "nameLabel": "Name der Variable {{row}}",
-    "secret": "Geheim",
-    "secretLabel": "{{name}} als Geheimnis speichern",
-    "remove": "{{name}} entfernen",
-    "invalidName": "Verwenden Sie Buchstaben, Ziffern, Unterstriche, Punkte oder Bindestriche, nicht mit einer Ziffer beginnend.",
-    "duplicate": "Dieser Name wird bereits verwendet.",
-    "secretsOff": "Dieser Server kann keine Geheimnisse speichern, da kein Hauptschlüssel gesetzt ist. Setzen Sie einen oder deaktivieren Sie Geheim.",
-    "skipped_one": "{{count}} Zeile übersprungen (Zeile {{lines}}).",
-    "skipped_other": "{{count}} Zeilen übersprungen (Zeilen {{lines}}).",
-    "repeated_one": "{{count}} Name kommt mehrfach vor, der letzte Wert gilt: {{keys}}.",
-    "repeated_other": "{{count}} Namen kommen mehrfach vor, der letzte Wert gilt: {{keys}}."
+    "help": "Set what the app needs before its first start. Secret values are stored encrypted.",
+    "add": "Add variable",
+    "paste": "Paste .env",
+    "pasteLabel": "Paste .env lines",
+    "pasteAdd": "Add lines",
+    "cancel": "Cancel",
+    "unnamed": "variable {{row}}",
+    "nameLabel": "Name of variable {{row}}",
+    "secret": "Secret",
+    "secretLabel": "Store {{name}} as a secret",
+    "remove": "Remove {{name}}",
+    "invalidName": "Use letters, numbers, underscores, dots or hyphens, not starting with a number.",
+    "duplicate": "This name is already used.",
+    "secretsOff": "This server cannot store secrets because no master key is set. Set one, or turn Secret off.",
+    "skipped_one": "{{count}} line skipped, not KEY=value (line {{lines}}).",
+    "skipped_other": "{{count}} lines skipped, not KEY=value (lines {{lines}}).",
+    "repeated_one": "{{count}} name is set more than once, the last value wins: {{keys}}.",
+    "repeated_other": "{{count}} names are set more than once, the last value wins: {{keys}}."
   },
   "nameCheck": {
-    "taken": "{{name}} ist bereits installiert. Wähle einen anderen Namen.",
-    "installsAs": "Wird als {{name}} installiert."
+    "taken": "{{name}} is already installed. Pick another name.",
+    "installsAs": "Installs as {{name}}."
   }
 }
