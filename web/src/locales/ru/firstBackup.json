@@ -1,9 +1,9 @@
 {
-  "intro": "Расписание задано. Первая копия создастся по расписанию, или запустите её сейчас.",
-  "runNow": "Создать копию сейчас",
-  "starting": "Запуск...",
-  "started": "Копирование запущено",
-  "waiting": "Ещё не запущено",
-  "retry": "Повторить неудачные",
-  "close": "Готово"
+  "intro": "Scheduled. The first backup runs on the schedule, or start it now.",
+  "runNow": "Back up now",
+  "starting": "Starting...",
+  "started": "Backup started",
+  "waiting": "Not started yet",
+  "retry": "Retry failed",
+  "close": "Done"
 }
