@@ -1,0 +1,50 @@
+{
+  "title": "Export",
+  "description": "Download {{name}} in the format your system needs.",
+  "formatLabel": "Format",
+  "format": {
+    "pem-bundle": {
+      "name": "PEM bundle",
+      "hint": "Full chain as a PEM file, plus the key in a zip when included."
+    },
+    "pfx": {
+      "name": "PFX (PKCS#12)",
+      "hint": "One password protected file with key and chain, for Windows, IIS and appliances."
+    },
+    "jks": {
+      "name": "Java keystore (PKCS#12)",
+      "hint": "A .p12 keystore that Java 9 and later read directly."
+    },
+    "k8s-secret": {
+      "name": "Kubernetes secret",
+      "hint": "A kubernetes.io/tls Secret manifest."
+    }
+  },
+  "k8s": {
+    "name": "Secret name",
+    "namePlaceholder": "Derived from the host",
+    "namespace": "Namespace"
+  },
+  "key": {
+    "toggle": "Include the private key",
+    "warning": "Anyone with this key can impersonate your site. The export is logged and rate limited. Keep the file private and delete it when you are done.",
+    "confirm": "Type {{name}} to confirm",
+    "off": "Only the certificate and its chain are exported, no key."
+  },
+  "cancel": "Cancel",
+  "download": "Download",
+  "preparing": "Preparing...",
+  "done": "Exported {{file}}",
+  "button": "Export",
+  "password": {
+    "label": "Password",
+    "again": "Repeat the password",
+    "short": "Use at least {{count}} characters.",
+    "mismatch": "The passwords do not match.",
+    "hint": {
+      "pfx": "Needed to open the file. It is not stored.",
+      "jks": "Needed to open the keystore. It is not stored."
+    }
+  },
+  "legacy": "Older encryption for Java 8 and old appliances. It uses weak RC2 or 3DES with a SHA1 MAC, so use it only for Java 8 or older tools."
+}
