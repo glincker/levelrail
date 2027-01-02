@@ -1,0 +1,65 @@
+{
+  "title": "Live activity",
+  "unsupported": "Live activity is available for Postgres, MySQL and MariaDB only.",
+  "noAccess": "You need query access to this database to see its sessions.",
+  "error": "Could not read the sessions: {{message}}",
+  "diagnosis": {
+    "blocked": "Session {{pid}} ({{app}}, {{age}}) is blocking others. Sessions waiting behind it: {{count}}.",
+    "idle_transaction": "Session {{pid}} ({{app}}) has held a transaction open for {{age}} without doing work.",
+    "connections": "{{percent}}% of connections are in use. {{app}} holds {{connections}}.",
+    "unknown": "It is unknown whether anything is blocked, because not every lock wait could be read."
+  },
+  "poolerHint": "A connection pooler would reduce the number of connections.",
+  "blindSpot": {
+    "row": "Row lock waits were not read: {{cause}}.",
+    "metadata": "Table metadata lock waits were not read: {{cause}}."
+  },
+  "cause": {
+    "no_grant": "this login has no right to read them",
+    "timeout": "the query took too long",
+    "unsupported": "this server does not publish them",
+    "disabled": "the server has lock reporting turned off",
+    "failed": "the query failed"
+  },
+  "missingGrants": "Missing rights: {{grants}}",
+  "blocking": "Who blocks whom",
+  "sessions": "Sessions",
+  "connections": "Connections: {{used}} of {{max}}",
+  "empty": "No sessions.",
+  "showMore": "Show more",
+  "truncated": "The session list is cut at the configured limit. Blockers are listed first.",
+  "byApp": "Connections by app",
+  "unknownBlocker": "A blocker with no session, such as a prepared transaction.",
+  "cancel": "Cancel",
+  "end": "End",
+  "confirm": {
+    "cancel": {
+      "title": "Cancel the statement of session {{pid}}?",
+      "body": "The running statement of {{app}} stops. The connection stays open."
+    },
+    "end": {
+      "title": "End session {{pid}}?",
+      "body": "The connection of {{app}} closes and its transaction is rolled back. A large rollback can take a long time."
+    }
+  },
+  "blockingAgain": "{{app}} is blocking again.",
+  "rollingBack": "Rolling back",
+  "protected": {
+    "replication": "Replication",
+    "backup": "Levelrail backup",
+    "maintenance": "Maintenance",
+    "levelrail": "Levelrail"
+  },
+  "viewBackups": "View backups",
+  "timeouts": {
+    "set": "Set session timeouts",
+    "undo": "Undo timeouts",
+    "title": "Change session timeouts",
+    "restart": "Applying restarts the database and closes every connection.",
+    "apply": "Apply and restart",
+    "default": "default",
+    "change": "{{old}} to {{next}}",
+    "otherStaged": "Other parameter changes are waiting. Apply or discard them on the Settings page first.",
+    "optional": "Also set {{name}} to {{value}} ms. It cancels every longer statement, including migrations, index builds and reports."
+  }
+}
