@@ -1,25 +1,25 @@
 {
-  "title": "Ещё не применено",
-  "open": "Открыть",
-  "openApp": "Открыть приложение {{name}}",
-  "loadFailed": "Не удалось проверить расхождения.",
+  "title": "Not live yet",
+  "open": "Open",
+  "openApp": "Open app {{name}}",
+  "loadFailed": "Could not check for drift.",
   "reason": {
-    "env_pending": "Сохранённые переменные отличаются от работающего контейнера.",
-    "secret_pending": "Секрет изменён после запуска контейнера.",
-    "config_pending": "Сохранённые настройки отличаются от работающего контейнера.",
-    "route_missing": "У прокси нет файла маршрута для этого домена.",
-    "route_stale": "Файл маршрута прокси отличается от сохранённых настроек.",
-    "route_error": "Маршрут прокси не удаётся записать или прочитать.",
-    "check_failed": "Проверить не удалось, поэтому синхронность не подтверждена."
+    "env_pending": "Saved variables differ from the running container.",
+    "secret_pending": "A secret changed after the container started.",
+    "config_pending": "Saved settings differ from the running container.",
+    "route_missing": "The proxy has no route file for this domain.",
+    "route_stale": "The proxy route file differs from the saved settings.",
+    "route_error": "The proxy route cannot be written or read.",
+    "check_failed": "This could not be checked, so it is not known to be in sync."
   },
   "apply": {
-    "label": "Применить",
-    "title": "Применить изменения к {{name}}?",
-    "consequence": "Контейнер приложения будет пересоздан."
+    "label": "Apply changes",
+    "title": "Apply changes to {{name}}?",
+    "consequence": "The app's container is recreated."
   },
   "syncRoutes": {
-    "label": "Синхронизировать маршруты",
-    "title": "Синхронизировать маршруты прокси?",
-    "consequence": "Все управляемые файлы маршрутов будут переписаны из сохранённых настроек."
+    "label": "Sync routes",
+    "title": "Sync proxy routes?",
+    "consequence": "All managed proxy route files are rewritten from the saved settings."
   }
 }
