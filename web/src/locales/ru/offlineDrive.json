@@ -1,11 +1,11 @@
 {
-  "title": "Диск резервных копий",
-  "unset": "Папка не задана. Подключите USB-диск и укажите папку диска резервных копий в настройках.",
-  "ready": "Диск на месте, копий: {{count}}.",
-  "unapproved": "Диск есть, но ещё не одобрен.",
-  "absent": "Диск не подключён.",
-  "lastSeen": "Последний раз виден {{when}}",
-  "sync": "Скопировать сейчас",
-  "requested": "Копирование запрошено",
-  "approve": "Использовать этот диск"
+  "title": "Backup drive",
+  "unset": "No folder is set. Mount a USB drive and set the backup drive folder in settings.",
+  "ready": "Drive is there with {{count}} backups.",
+  "unapproved": "A drive is there but not approved yet.",
+  "absent": "No drive is mounted.",
+  "lastSeen": "Last seen {{when}}",
+  "sync": "Copy now",
+  "requested": "Copy requested",
+  "approve": "Use this drive"
 }
