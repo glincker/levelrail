@@ -1,7 +1,7 @@
 {
-  "outsideLoadFailed": "无法检查外部镜像:{{message}}",
-  "cacheLoadFailed": "无法读取构建缓存:{{message}}",
-  "retry": "重试",
-  "localNode": "返回默认节点",
-  "imageFrees": "删除后约释放 {{size}}。"
+  "outsideLoadFailed": "Could not check outside images: {{message}}",
+  "cacheLoadFailed": "Could not read the builder cache: {{message}}",
+  "retry": "Retry",
+  "localNode": "Back to the default node",
+  "imageFrees": "Removing it frees about {{size}}."
 }
