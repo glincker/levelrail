@@ -1,11 +1,11 @@
 {
-  "title": "Запускать после",
-  "description": "После перезагрузки это приложение ждет готовности указанных ниже до {{seconds}} секунд, а затем запускается в любом случае.",
-  "empty": "Других приложений и баз данных пока нет.",
+  "title": "Start after",
+  "description": "After a reboot or restart this app waits until these are ready, for up to {{seconds}} seconds, then starts anyway.",
+  "empty": "No other apps or databases yet.",
   "state": {
-    "stopped": "остановлено",
-    "missing": "отсутствует"
+    "stopped": "stopped",
+    "missing": "missing"
   },
-  "saved": "Порядок запуска сохранен",
-  "failed": "Не удалось изменить порядок запуска"
+  "saved": "Start order saved",
+  "failed": "Start order change failed"
 }
