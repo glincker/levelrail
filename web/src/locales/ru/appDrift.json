@@ -1,12 +1,12 @@
 {
-  "field": "Поле",
-  "deployed": "Развернуто",
-  "saved": "Сохранено",
-  "empty": "нет",
+  "field": "Field",
+  "deployed": "Deployed",
+  "saved": "Saved",
+  "empty": "none",
   "env": {
-    "added": "переменная добавлена",
-    "removed": "переменная удалена",
-    "changed": "значение изменено"
+    "added": "variable added",
+    "removed": "variable removed",
+    "changed": "value changed"
   },
-  "deploy": "Открыть развертывания"
+  "deploy": "Open deploys"
 }
