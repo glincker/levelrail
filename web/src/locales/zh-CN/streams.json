@@ -1,43 +1,43 @@
 {
   "confirmRemove": {
-    "title": "删除端口 {{port}} 上的流？",
-    "body": "到主机端口 {{port}} 的连接将中断，应用会重启。",
-    "confirm": "删除流"
+    "title": "Remove the stream on port {{port}}?",
+    "body": "Connections to host port {{port}} stop, and the app restarts.",
+    "confirm": "Remove stream"
   },
-  "tableLabel": "转发的端口",
+  "tableLabel": "Forwarded ports",
   "page": {
-    "title": "流",
-    "description": "以原始 TCP 方式把主机端口转发到此应用的某个容器端口。暂不支持 UDP、TLS 终止和访问列表。",
-    "pendingNote": "添加到运行中应用的流会在其下次重启时生效，重启会自动进行。"
+    "title": "Streams",
+    "description": "Forward a host port to one of this app's container ports, as raw TCP. UDP, TLS termination, and access lists are not supported yet.",
+    "pendingNote": "A stream added to a running app takes effect on its next restart, which happens automatically."
   },
   "table": {
-    "hostPort": "主机端口",
-    "containerPort": "容器端口",
-    "protocol": "协议",
-    "created": "添加时间",
-    "actions": "操作"
+    "hostPort": "Host port",
+    "containerPort": "Container port",
+    "protocol": "Protocol",
+    "created": "Added",
+    "actions": "Actions"
   },
   "empty": {
-    "title": "尚未配置流",
-    "description": "添加一个流，把主机端口转发到此应用的某个容器端口。"
+    "title": "No streams configured",
+    "description": "Add a stream to forward a host port to one of this app's container ports."
   },
   "add": {
-    "trigger": "添加流",
-    "hostPortLabel": "主机端口",
+    "trigger": "Add stream",
+    "hostPortLabel": "Host port",
     "hostPortPlaceholder": "15432",
-    "containerPortLabel": "容器端口",
+    "containerPortLabel": "Container port",
     "containerPortPlaceholder": "5432",
-    "protocolLabel": "协议",
-    "submit": "添加流",
-    "submitting": "添加中..."
+    "protocolLabel": "Protocol",
+    "submit": "Add stream",
+    "submitting": "Adding..."
   },
   "remove": {
-    "trigger": "移除",
-    "removing": "移除中..."
+    "trigger": "Remove",
+    "removing": "Removing..."
   },
   "toast": {
-    "created": "已创建主机端口 {{hostPort}} 上的流。",
-    "removed": "流已移除。",
-    "errorTitle": "无法保存此流。"
+    "created": "Stream on host port {{hostPort}} created.",
+    "removed": "Stream removed.",
+    "errorTitle": "Could not save this stream."
   }
 }
