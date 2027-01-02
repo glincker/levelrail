@@ -1,11 +1,10 @@
 {
-  "title": "Fallos del kernel",
+  "title": "Kernel faults",
   "kind": {
-    "oom_kill": "Proceso eliminado por falta de memoria",
-    "disk_error": "Error de disco",
-    "read_only_remount": "Sistema de archivos en solo lectura"
+    "oom_kill": "Out of memory kill",
+    "disk_error": "Disk error",
+    "read_only_remount": "Filesystem turned read-only"
   },
-  "seen_one": "Visto {{count}} vez",
-  "seen_other": "Visto {{count}} veces",
-  "seen_many": "Visto {{count}} veces"
+  "seen_one": "Seen {{count}} time",
+  "seen_other": "Seen {{count}} times"
 }
