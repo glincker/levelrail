@@ -1,34 +1,34 @@
 {
   "common": {
-    "cancel": "Annuler"
+    "cancel": "Cancel"
   },
   "grid": {
-    "label": "Widgets du tableau de bord",
-    "controls": "Contrôles de {{title}}",
-    "moveEarlier": "Avancer {{title}}",
-    "moveLater": "Reculer {{title}}",
-    "size": "Donner à {{title}} la taille {{size}}",
-    "remove": "Retirer {{title}}"
+    "label": "Dashboard widgets",
+    "controls": "Controls for {{title}}",
+    "moveEarlier": "Move {{title}} earlier",
+    "moveLater": "Move {{title}} later",
+    "size": "Make {{title}} size {{size}}",
+    "remove": "Remove {{title}}"
   },
   "widget": {
     "type": {
-      "metric_chart": "Graphique de métrique",
-      "request_percentiles": "Latence des requêtes",
-      "error_rate": "Taux d'erreurs",
-      "log_tail": "Suivi des logs",
-      "deploy_timeline": "Chronologie des deploys",
-      "resource_counts": "Nombre de ressources",
-      "cost": "Coût par tag",
-      "alert_status": "Statut des alertes",
-      "node_capacity": "Capacité des nodes",
-      "link": "Lien",
-      "fleet_health": "Santé de la flotte",
-      "fleet_traffic": "Trafic de la flotte",
-      "top_apps": "Apps principales",
-      "deploy_activity": "Activité de deploy",
-      "fleet_capacity": "Capacité de la flotte",
-      "fleet_map": "Carte de la flotte",
-      "attention": "Nécessite votre attention",
+      "metric_chart": "Metric chart",
+      "request_percentiles": "Request latency",
+      "error_rate": "Error rate",
+      "log_tail": "Log tail",
+      "deploy_timeline": "Deploy timeline",
+      "resource_counts": "Resource counts",
+      "cost": "Cost by tag",
+      "alert_status": "Alert status",
+      "node_capacity": "Node capacity",
+      "link": "Link",
+      "fleet_health": "Fleet health",
+      "fleet_traffic": "Fleet traffic",
+      "top_apps": "Top apps",
+      "deploy_activity": "Deploy activity",
+      "fleet_capacity": "Fleet capacity",
+      "fleet_map": "Fleet map",
+      "attention": "Needs attention",
       "cluster_health": "Cluster health",
       "cluster_nodes": "Cluster nodes",
       "cluster_workloads": "Workloads by state",
@@ -38,109 +38,109 @@
       "security_summary": "Security posture",
       "slo_summary": "Uptime and SLO",
       "cloud_summary": "Cloud accounts",
-      "security_findings": "Constats par gravité",
-      "certs_expiring": "Certificats bientôt expirés",
-      "backup_runs": "Dernières sauvegardes",
-      "cloud_resources": "Ressources cloud",
-      "saved_query": "Graphique de requête enregistrée",
-      "quiet_apps": "Applications calmes",
-      "up_next": "À venir"
+      "security_findings": "Findings by severity",
+      "certs_expiring": "Expiring certificates",
+      "backup_runs": "Recent backup runs",
+      "cloud_resources": "Cloud resources",
+      "saved_query": "Saved query chart",
+      "quiet_apps": "Quiet apps",
+      "up_next": "Up next"
     },
-    "noTraffic": "Aucune requête dans la dernière fenêtre.",
-    "p95": "latence p95",
-    "reqPerSec": "requêtes par seconde",
-    "errorShare": "part des requêtes en 4xx et 5xx",
-    "noLogs": "Aucune ligne de log dans cette plage.",
-    "noDeploys": "Aucun deploy récent.",
+    "noTraffic": "No requests in the last window.",
+    "p95": "p95 latency",
+    "reqPerSec": "requests per second",
+    "errorShare": "4xx and 5xx share of requests",
+    "noLogs": "No log lines in this range.",
+    "noDeploys": "No recent deploys.",
     "count": {
       "app": "Apps",
-      "database": "Bases de données",
+      "database": "Databases",
       "node": "Nodes",
-      "domain": "Domaines"
+      "domain": "Domains"
     },
-    "noCost": "Aucune donnée de coût pour l'instant. Définissez les prix dans Usage et coût pour voir les dépenses par tag.",
-    "scopedCost": "Dépenses ce mois-ci dans la portée sélectionnée",
-    "untagged": "Sans tag",
-    "rulesEnabled": "règles d'alerte activées",
-    "noRules": "Cette app n'a pas encore de règles d'alerte.",
-    "unknown": "Inconnu",
+    "noCost": "No cost data yet. Set prices in Usage and cost to see spend by tag.",
+    "scopedCost": "Spend this month in the selected scope",
+    "untagged": "Untagged",
+    "rulesEnabled": "alert rules enabled",
+    "noRules": "This app has no alert rules yet.",
+    "unknown": "Unknown",
     "capacity": {
-      "disk": "Disque utilisé",
-      "memory": "Mémoire utilisée"
+      "disk": "Disk used",
+      "memory": "Memory used"
     }
   },
   "metric": {
     "cpu_percent": "CPU",
-    "memory_usage_bytes": "Mémoire",
-    "network_rx_bytes": "Réseau entrant",
-    "network_tx_bytes": "Réseau sortant",
-    "disk_read_bytes": "Lecture disque",
-    "disk_write_bytes": "Écriture disque",
-    "disk_used_bytes": "Disque utilisé",
-    "container_restart_count": "Redémarrages"
+    "memory_usage_bytes": "Memory",
+    "network_rx_bytes": "Network in",
+    "network_tx_bytes": "Network out",
+    "disk_read_bytes": "Disk read",
+    "disk_write_bytes": "Disk write",
+    "disk_used_bytes": "Disk used",
+    "container_restart_count": "Restarts"
   },
   "kind": {
     "app": "App",
-    "database": "Base de données",
+    "database": "Database",
     "node": "Node"
   },
   "range": {
-    "15m": "15 dernières minutes",
-    "1h": "Dernière heure",
-    "6h": "6 dernières heures",
-    "24h": "24 dernières heures",
-    "7d": "7 derniers jours",
-    "30d": "30 derniers jours"
+    "15m": "Last 15 minutes",
+    "1h": "Last hour",
+    "6h": "Last 6 hours",
+    "24h": "Last 24 hours",
+    "7d": "Last 7 days",
+    "30d": "Last 30 days"
   },
   "refresh": {
-    "0": "Manuel",
-    "15": "Toutes les 15 secondes",
-    "30": "Toutes les 30 secondes",
-    "60": "Toutes les minutes",
-    "300": "Toutes les 5 minutes"
+    "0": "Manual",
+    "15": "Every 15 seconds",
+    "30": "Every 30 seconds",
+    "60": "Every minute",
+    "300": "Every 5 minutes"
   },
   "toolbar": {
-    "range": "Plage de temps",
-    "refresh": "Actualisation auto",
-    "refreshNow": "Actualiser",
-    "addWidget": "Ajouter un widget",
-    "shared": "Partagé avec tout le monde",
-    "project": "Projet",
-    "noProject": "Aucun projet",
-    "isDefault": "Par défaut pour le projet",
-    "save": "Enregistrer les modifications",
-    "done": "Terminer la modification"
+    "range": "Time range",
+    "refresh": "Auto refresh",
+    "refreshNow": "Refresh",
+    "addWidget": "Add widget",
+    "shared": "Shared with everyone",
+    "project": "Project",
+    "noProject": "No project",
+    "isDefault": "Default for the project",
+    "save": "Save changes",
+    "done": "Done editing"
   },
   "add": {
-    "title": "Ajouter un widget",
-    "description": "Choisissez ce qu'il faut afficher et d'où cela provient.",
+    "title": "Add a widget",
+    "description": "Pick what to show and what it reads from.",
     "type": "Widget",
-    "kind": "Source",
-    "target": "Ressource",
-    "targetPlaceholder": "Choisir une ressource",
-    "metric": "Métrique",
-    "query": "Filtre de logs",
-    "queryPlaceholder": "Texte à rechercher, facultatif",
-    "submit": "Ajouter le widget",
-    "linkTitle": "Titre",
+    "kind": "Reads from",
+    "target": "Resource",
+    "targetPlaceholder": "Choose a resource",
+    "metric": "Metric",
+    "query": "Log filter",
+    "queryPlaceholder": "Text to search for, optional",
+    "submit": "Add widget",
+    "linkTitle": "Title",
     "linkTitlePlaceholder": "Runbook",
-    "linkUrl": "Adresse",
-    "noTargets": "Il n’existe encore rien de ce type."
+    "linkUrl": "Address",
+    "noTargets": "Nothing of this kind exists yet."
   },
   "template": {
-    "label": "Tableaux de bord de départ",
-    "pickApp": "App pour {{name}}",
+    "label": "Starter dashboards",
+    "pickApp": "App for {{name}}",
     "app-health": {
-      "name": "Santé de l'app",
-      "description": "CPU, mémoire, latence, erreurs, alertes, deploys et logs pour une app."
+      "name": "App health",
+      "description": "CPU, memory, latency, errors, alerts, deploys and logs for one app."
     },
     "fleet-overview": {
-      "name": "Vue d'ensemble de la flotte",
-      "description": "Combien d'apps, de bases de données, de nodes et de domaines vous exploitez."
+      "name": "Fleet overview",
+      "description": "How many apps, databases, nodes and domains you run."
     },
     "cost": {
-      "name": "Coût",
-      "description": "Dépenses du mois en cours par tag, à côté de l'utilisation des ressources qui les explique."
+      "name": "Cost",
+      "description": "Month to date spend by tag next to the resource use behind it."
     },
     "needs": "Connect {{source}} to use this",
     "suggest": "Add the {{name}} dashboard",
@@ -168,137 +168,137 @@
     },
     "aws": {
       "name": "Amazon Web Services",
-      "description": "Vos comptes AWS, leur état et les ressources qu'ils contiennent."
+      "description": "Your AWS accounts, their status and the resources they hold."
     },
     "azure": {
       "name": "Azure",
-      "description": "Vos comptes Azure, leur état et les ressources qu'ils contiennent."
+      "description": "Your Azure accounts, their status and the resources they hold."
     },
     "gcp": {
       "name": "Google Cloud",
-      "description": "Vos comptes Google Cloud, leur état et les ressources qu'ils contiennent."
+      "description": "Your Google Cloud accounts, their status and the resources they hold."
     },
     "operations": {
-      "name": "Exploitation",
-      "description": "Santé, points à traiter, trafic et applications les plus actives."
+      "name": "Operations",
+      "description": "Health, what needs attention, traffic and the busiest apps."
     },
     "leadership": {
-      "name": "Direction",
-      "description": "Résumé clair de la santé, des serveurs, des déploiements, des sauvegardes et du risque de capacité."
+      "name": "Leadership",
+      "description": "A plain summary of health, servers, deploys, backups and capacity risk."
     },
     "capacity": {
-      "name": "Capacité",
-      "description": "Marge CPU, mémoire et disque et applications les plus gourmandes."
+      "name": "Capacity",
+      "description": "CPU, memory and disk headroom and the apps using the most."
     },
-    "contents": "Widgets de {{name}}",
-    "copyView": "Copie de cette vue",
-    "noApps": "Vous n’avez pas encore d’application.",
-    "goToApps": "Voir les applications"
+    "contents": "Widgets in {{name}}",
+    "copyView": "Copy of this view",
+    "noApps": "You have no apps yet.",
+    "goToApps": "Go to apps"
   },
   "empty": {
-    "widgetsTitle": "Ce tableau de bord est vide",
-    "widgetsBody": "Activez Modifier et ajoutez un widget pour commencer."
+    "widgetsTitle": "This dashboard is empty",
+    "widgetsBody": "Turn on Edit and add a widget to get started."
   },
   "toast": {
-    "saved": "Tableau de bord enregistré",
-    "saveFailed": "Impossible d'enregistrer le tableau de bord",
-    "imported": "{{name}} importé",
-    "importFailed": "Impossible d'importer le tableau de bord",
-    "deleted": "Tableau de bord supprimé",
-    "deleteFailed": "Impossible de supprimer le tableau de bord",
-    "created": "{{name}} créé",
-    "createFailed": "Impossible de créer le tableau de bord",
+    "saved": "Dashboard saved",
+    "saveFailed": "Could not save the dashboard",
+    "imported": "Imported {{name}}",
+    "importFailed": "Could not import the dashboard",
+    "deleted": "Dashboard deleted",
+    "deleteFailed": "Could not delete the dashboard",
+    "created": "Created {{name}}",
+    "createFailed": "Could not create the dashboard",
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
     "quiet": {
-      "empty_one": "Aucune application calme sur le dernier {{count}} jour.",
-      "empty_other": "Aucune application calme sur les {{count}} derniers jours.",
-      "unknown": "Trafic inconnu",
-      "never": "Jamais déployée",
-      "more": "{{count}} de plus",
-      "select": "Sélectionner {{name}}",
-      "selectAll": "Tout sélectionner",
-      "clear": "Effacer la sélection",
-      "frees": "Libère environ {{size}} de mémoire",
-      "undo": "Annuler",
-      "sleep_one": "Mettre {{count}} application en veille",
-      "sleep_other": "Mettre {{count}} applications en veille",
-      "slept_one": "{{count}} application mise en veille.",
-      "slept_other": "{{count}} applications mises en veille.",
-      "woke_one": "{{count}} application réveillée.",
-      "woke_other": "{{count}} applications réveillées."
+      "unknown": "Traffic unknown",
+      "never": "Never deployed",
+      "more": "{{count}} more",
+      "select": "Select {{name}}",
+      "selectAll": "Select all",
+      "clear": "Clear",
+      "frees": "Frees about {{size}} of memory",
+      "undo": "Undo",
+      "empty_one": "No quiet apps in the last {{count}} day.",
+      "empty_other": "No quiet apps in the last {{count}} days.",
+      "sleep_one": "Sleep {{count}} app",
+      "sleep_other": "Sleep {{count}} apps",
+      "slept_one": "Put {{count}} app to sleep.",
+      "slept_other": "Put {{count}} apps to sleep.",
+      "woke_one": "Woke {{count}} app.",
+      "woke_other": "Woke {{count}} apps."
     },
     "upNext": {
-      "empty": "Rien n'est planifié."
+      "empty": "Nothing is scheduled."
     },
     "map": {
-      "online": "Serveurs en ligne : {{online}} sur {{total}}",
-      "workloads": "Applications et bases de données : {{total}}",
-      "more": "Autres serveurs : {{total}}",
-      "open": "Ouvrir la carte de la flotte",
-      "empty": "Aucun serveur à afficher pour le moment.",
-      "noAccess": "Votre rôle ne permet pas de voir les serveurs.",
-      "server": "Serveur {{index}}"
+      "online": "Servers online: {{online}} of {{total}}",
+      "workloads": "Apps and databases: {{total}}",
+      "more": "More servers: {{total}}",
+      "open": "Open fleet map",
+      "empty": "No servers to show yet.",
+      "noAccess": "Your role cannot see servers.",
+      "server": "Server {{index}}"
     },
-    "loadFailed": "Impossible de charger ces données.",
+    "loadFailed": "Could not load this data.",
     "health": {
-      "empty": "Aucune app pour l'instant.",
-      "barLabel": "{{running}} en marche, {{failing}} en échec, {{stopped}} arrêtées",
-      "running": "En marche",
-      "failing": "En échec",
-      "stopped": "Arrêtées",
-      "nodesOnline": "Serveurs en ligne"
+      "empty": "No apps yet.",
+      "barLabel": "{{running}} running, {{failing}} failing, {{stopped}} stopped",
+      "running": "Running",
+      "failing": "Failing",
+      "stopped": "Stopped",
+      "nodesOnline": "Servers online"
     },
     "traffic": {
-      "notConfigured": "La télémétrie n'est pas configurée.",
-      "empty": "Aucune requête dans la dernière heure.",
-      "requests": "Requêtes, dernière heure",
-      "errors": "Erreurs 5xx",
-      "tooFew": "Trop peu de requêtes",
-      "p95": "latence p95",
-      "spark": "Requêtes par seconde sur toutes les apps",
-      "emptyHint": "Le trafic apparaît dès qu'une application a un domaine et reçoit des requêtes.",
-      "emptyAction": "Gérer les domaines"
+      "notConfigured": "Telemetry is not configured.",
+      "empty": "No requests in the last hour.",
+      "requests": "Requests, last hour",
+      "errors": "5xx errors",
+      "tooFew": "Too few requests",
+      "p95": "p95 latency",
+      "spark": "Requests per second across all apps",
+      "emptyHint": "Traffic shows up once an app has a domain and gets requests.",
+      "emptyAction": "Manage domains"
     },
     "top": {
-      "sortBy": "Trier par",
+      "sortBy": "Sort by",
       "cpu": "CPU",
-      "memory": "Mémoire",
-      "requests": "Requêtes",
-      "empty": "Rien à classer pour l'instant."
+      "memory": "Memory",
+      "requests": "Requests",
+      "empty": "Nothing to rank yet."
     },
     "deploys": {
-      "empty": "Aucun deploy terminé pour l'instant.",
-      "summary": "{{day}} en 24 heures, {{week}} en 7 jours ({{ok}} réussis, {{failed}} échoués)",
-      "succeeded": "Réussis",
-      "failed": "Échoués",
-      "sampled": "Basé sur les {{count}} apps qui ont le plus besoin d'un coup d'œil."
+      "empty": "No finished deploys yet.",
+      "summary": "{{day}} in 24 hours, {{week}} in 7 days ({{ok}} succeeded, {{failed}} failed)",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "sampled": "Based on the {{count}} apps most in need of a look."
     },
     "capacity": {
-      "unavailable": "La capacité n'est pas disponible.",
-      "empty": "Aucun node ne signale encore sa capacité.",
+      "unavailable": "Capacity is not available.",
+      "empty": "No node reports capacity yet.",
       "cpu": "CPU",
-      "memory": "Mémoire",
-      "disk": "Disque"
+      "memory": "Memory",
+      "disk": "Disk"
     },
     "attention": {
-      "clear": "Tout est en ordre. Rien ne nécessite votre attention.",
-      "critical": "Critique",
-      "warning": "Avertissement",
-      "info": "Avis",
-      "viewAll": "Ouvrir le statut",
-      "more": "{{count}} de plus dans Statut",
+      "clear": "All clear. Nothing needs attention.",
+      "critical": "Critical",
+      "warning": "Warning",
+      "info": "Notice",
+      "viewAll": "Open status",
+      "more": "{{count}} more on Status",
       "plain": {
-        "refused": "Connexion impossible.",
-        "timeout": "La réponse a pris trop de temps.",
-        "image": "Impossible de télécharger l'image.",
-        "memory": "La mémoire a été épuisée.",
-        "permission": "L'action n'était pas autorisée.",
-        "disk": "Le disque est plein.",
-        "exit": "Arrêt sur une erreur.",
-        "nameTaken": "Un autre conteneur porte déjà son nom.",
-        "portTaken": "Le port est déjà utilisé."
+        "refused": "Could not connect to it.",
+        "timeout": "It took too long to respond.",
+        "image": "The image could not be downloaded.",
+        "memory": "It ran out of memory.",
+        "permission": "It was not allowed to do that.",
+        "disk": "The disk is full.",
+        "exit": "It stopped with an error.",
+        "nameTaken": "Another container already has its name.",
+        "portTaken": "The port is already in use."
       }
     }
   },
@@ -379,49 +379,49 @@
       }
     },
     "cloudResources": {
-      "empty": "Aucun compte cloud connecté.",
+      "empty": "No cloud accounts connected.",
       "volumes": "{{count}} volumes",
-      "snapshots": "{{count}} instantanés",
-      "rds": "{{count}} bases de données",
+      "snapshots": "{{count}} snapshots",
+      "rds": "{{count}} databases",
       "cache": "{{count}} caches",
-      "idle": "{{count}} inactifs",
-      "resourceGroups": "{{count}} groupes de ressources",
+      "idle": "{{count}} idle",
+      "resourceGroups": "{{count}} resource groups",
       "machines": "{{count}} machines",
-      "running": "{{count}} en cours",
-      "disks": "{{count}} disques",
-      "databases": "{{count}} serveurs de base de données",
-      "unsupported": "Les totaux de ressources ne sont pas encore disponibles pour ce fournisseur.",
-      "unreachable": "Le compte n'a pas pu être lu.",
-      "truncated": "Seuls les premiers comptes sont listés.",
-      "regions": "{{count}} régions",
-      "regionFailed": "{{region}} n'a pas pu être lue"
+      "running": "{{count}} running",
+      "disks": "{{count}} disks",
+      "databases": "{{count}} database servers",
+      "unsupported": "Resource counts are not available for this provider yet.",
+      "unreachable": "Account could not be read.",
+      "truncated": "Only the first accounts are listed.",
+      "regions": "{{count}} regions",
+      "regionFailed": "{{region}} could not be read"
     },
     "findings": {
-      "empty": "Aucune app avec analyse de release pour l'instant.",
-      "clean": "Aucun constat ouvert.",
+      "empty": "No apps with a release scan yet.",
+      "clean": "No open findings.",
       "secrets": "{{count}} secrets",
-      "row": "{{critical}} critiques, {{high}} élevées, {{secrets}} secrets",
-      "truncated": "Les totaux ne couvrent que les premières apps."
+      "row": "{{critical}} critical, {{high}} high, {{secrets}} secrets",
+      "truncated": "Counts cover the first apps only."
     },
     "certs": {
-      "none": "Aucun certificat n'expire dans les {{count}} prochains jours.",
-      "label": "Expirent sous {{count}} jours",
-      "daysLeft": "{{count}} jours restants"
+      "none": "No certificates expire in the next {{count}} days.",
+      "label": "Expiring in {{count}} days",
+      "daysLeft": "{{count}} days left"
     },
     "runs": {
-      "empty": "Aucune sauvegarde pour l'instant.",
-      "succeeded": "{{count}} réussies",
-      "failed": "{{count}} échouées",
-      "restore": "Tests de restauration {{passed}} sur {{total}} réussis",
+      "empty": "No backup runs yet.",
+      "succeeded": "{{count}} succeeded",
+      "failed": "{{count}} failed",
+      "restore": "Restore tests {{passed}} of {{total}} passed",
       "status": {
-        "ok": "Réussie",
-        "warn": "En cours",
-        "fault": "Échouée"
+        "ok": "Succeeded",
+        "warn": "Running",
+        "fault": "Failed"
       }
     }
   },
   "markers": {
-    "deploy": "Déploiement : {{title}} à {{time}}",
-    "change": "Modification : {{title}} à {{time}}"
+    "deploy": "Deploy: {{title}} at {{time}}",
+    "change": "Change: {{title}} at {{time}}"
   }
 }
