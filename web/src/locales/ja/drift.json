@@ -1,25 +1,25 @@
 {
-  "title": "未反映の変更",
-  "open": "開く",
-  "openApp": "アプリ {{name}} を開く",
-  "loadFailed": "差分を確認できませんでした。",
+  "title": "Not live yet",
+  "open": "Open",
+  "openApp": "Open app {{name}}",
+  "loadFailed": "Could not check for drift.",
   "reason": {
-    "env_pending": "保存した変数が実行中のコンテナと異なります。",
-    "secret_pending": "コンテナの起動後にシークレットが変更されました。",
-    "config_pending": "保存した設定が実行中のコンテナと異なります。",
-    "route_missing": "このドメインのルートファイルがプロキシにありません。",
-    "route_stale": "プロキシのルートファイルが保存した設定と異なります。",
-    "route_error": "プロキシのルートを読み書きできません。",
-    "check_failed": "確認できなかったため、同期されているかは不明です。"
+    "env_pending": "Saved variables differ from the running container.",
+    "secret_pending": "A secret changed after the container started.",
+    "config_pending": "Saved settings differ from the running container.",
+    "route_missing": "The proxy has no route file for this domain.",
+    "route_stale": "The proxy route file differs from the saved settings.",
+    "route_error": "The proxy route cannot be written or read.",
+    "check_failed": "This could not be checked, so it is not known to be in sync."
   },
   "apply": {
-    "label": "変更を適用",
-    "title": "{{name}} に変更を適用しますか?",
-    "consequence": "アプリのコンテナが再作成されます。"
+    "label": "Apply changes",
+    "title": "Apply changes to {{name}}?",
+    "consequence": "The app's container is recreated."
   },
   "syncRoutes": {
-    "label": "ルートを同期",
-    "title": "プロキシのルートを同期しますか?",
-    "consequence": "管理対象のルートファイルがすべて保存した設定から書き直されます。"
+    "label": "Sync routes",
+    "title": "Sync proxy routes?",
+    "consequence": "All managed proxy route files are rewritten from the saved settings."
   }
 }
