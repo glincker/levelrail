@@ -1,23 +1,23 @@
 {
-  "title": "尝试记录",
-  "loading": "正在加载尝试记录...",
-  "empty": "没有尝试记录。",
+  "title": "Attempts",
+  "loading": "Loading attempts...",
+  "empty": "No attempts recorded.",
   "outcome": {
-    "ok": "已送达",
-    "failed": "HTTP 错误",
-    "error": "无响应"
+    "ok": "Delivered",
+    "failed": "HTTP error",
+    "error": "No response"
   },
-  "attempt": "第 {{count}} 次尝试",
-  "duration": "{{ms}} 毫秒",
-  "redeliver": "重新投递",
-  "queued": "已排队重新投递",
-  "gone": "该负载已不可用。",
-  "redeliverFailed": "重新投递失败:{{message}}",
-  "pausedHint": "此 Webhook 暂停期间发生的事件之后不会补发。",
+  "attempt": "Attempt {{count}}",
+  "duration": "{{ms}} ms",
+  "redeliver": "Redeliver",
+  "queued": "Redelivery queued",
+  "gone": "That payload is no longer available.",
+  "redeliverFailed": "Redeliver failed: {{message}}",
+  "pausedHint": "Events that happen while this webhook is paused are not sent later.",
   "rotate": {
-    "title": "替换 {{name}} 的密钥？",
-    "description": "旧密钥立即失效。在接收端换上新密钥之前,它会拒绝所有投递,被拒绝的投递不会重试。",
-    "confirm": "替换密钥",
-    "pending": "正在替换..."
+    "title": "Replace the secret of {{name}}?",
+    "description": "The old secret stops working at once. Your receiver rejects every delivery until you give it the new one, and rejected deliveries are not retried.",
+    "confirm": "Replace secret",
+    "pending": "Replacing..."
   }
 }
