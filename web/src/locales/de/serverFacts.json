@@ -1,28 +1,28 @@
 {
-  "title": "Serverdaten",
-  "description": "Nur dieser Server, nicht andere Server.",
-  "unsupported": "Auf diesem Server nicht verfügbar.",
+  "title": "Server facts",
+  "description": "This server only, not other servers.",
+  "unsupported": "Not available on this server.",
   "services": {
-    "title": "Fehlgeschlagene Dienste",
-    "none": "Keine fehlgeschlagenen Dienste."
+    "title": "Failed services",
+    "none": "No failed services."
   },
   "conntrack": {
-    "title": "Verbindungsverfolgung",
-    "use": "{{used}} von {{limit}} Einträgen belegt ({{percent}} %)."
+    "title": "Connection tracking",
+    "use": "{{used}} of {{limit}} entries used ({{percent}}%)."
   },
   "zombies": {
-    "title": "Zombie-Prozesse",
-    "none": "Keine Zombie-Prozesse.",
-    "parent": "{{name}} (PID {{pid}}): {{count}} nicht eingesammelt"
+    "title": "Zombie processes",
+    "none": "No zombie processes.",
+    "parent": "{{name}} (PID {{pid}}): {{count}} not collected"
   },
   "folders": {
-    "title": "Größte Ordner",
-    "path": "Zu prüfender Ordner",
-    "scan": "Scannen",
-    "scanning": "Wird gescannt...",
-    "total": "{{path}} belegt {{size}}.",
-    "partial": "Der Scan wurde vorzeitig beendet, daher sind diese Größen untere Grenzwerte.",
-    "unreadable_one": "{{count}} Ordner konnte nicht geöffnet werden.",
-    "unreadable_other": "{{count}} Ordner konnten nicht geöffnet werden."
+    "title": "Biggest folders",
+    "path": "Folder to scan",
+    "scan": "Scan",
+    "scanning": "Scanning...",
+    "total": "{{path}} uses {{size}}.",
+    "partial": "The scan stopped early, so these sizes are lower bounds.",
+    "unreadable_one": "{{count}} folder could not be opened.",
+    "unreadable_other": "{{count}} folders could not be opened."
   }
 }
