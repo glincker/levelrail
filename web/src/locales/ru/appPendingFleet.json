@@ -1,13 +1,13 @@
 {
   "action": {
-    "apply-pending": "Применить ожидающие изменения"
+    "apply-pending": "Apply pending changes"
   },
   "banner": {
-    "title_one": "{{count}} приложение ждёт перезапуска, чтобы использовать ваши изменения.",
-    "title_few": "{{count}} приложения ждут перезапуска, чтобы использовать ваши изменения.",
-    "title_many": "{{count}} приложений ждут перезапуска, чтобы использовать ваши изменения.",
-    "title_other": "{{count}} приложений ждут перезапуска, чтобы использовать ваши изменения.",
-    "action": "Применить все",
-    "needsWrite": "Чтобы применить всё сразу, нужен доступ на запись. Примените изменения на странице каждого приложения."
+    "action": "Apply all",
+    "needsWrite": "Applying them all needs write access. Use Apply on each app page.",
+    "title_one": "{{count}} app waits for a restart to use your changes.",
+    "title_few": "{{count}} apps wait for a restart to use your changes.",
+    "title_many": "{{count}} apps wait for a restart to use your changes.",
+    "title_other": "{{count}} apps wait for a restart to use your changes."
   }
 }
