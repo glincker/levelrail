@@ -1,7 +1,7 @@
 {
   "more": {
-    "show": "詳細",
-    "hide": "閉じる",
-    "label": "はじめ方の詳細"
+    "show": "More",
+    "hide": "Less",
+    "label": "More about getting started"
   }
 }
