@@ -1,46 +1,46 @@
 {
-  "title": "Inventário de hubs",
-  "description": "O que roda e onde, em todos os hubs conectados. Somente leitura.",
+  "title": "Hub inventory",
+  "description": "What you run where, across every connected hub. Read only.",
   "filters": {
-    "label": "Filtros",
-    "allHubs": "Todos os hubs",
-    "unlinked": "Não vinculado",
-    "region": "Região",
-    "search": "Buscar"
+    "label": "Filters",
+    "allHubs": "All hubs",
+    "unlinked": "Not linked",
+    "region": "Region",
+    "search": "Search"
   },
   "summary": {
-    "label": "Resumo",
-    "total": "{{count}} objetos",
-    "cost": "Cerca de {{amount}} por mês",
-    "costUnknown": "Custo mensal não informado"
+    "label": "Summary",
+    "total": "{{count}} objects",
+    "cost": "About {{amount}} per month",
+    "costUnknown": "Monthly cost not reported"
   },
-  "partial": "Alguns hubs não puderam ser lidos",
+  "partial": "Some hubs could not be read",
   "partialItem": "{{hub}}: {{error}}",
-  "error": "Não foi possível carregar o inventário",
-  "empty": "Nenhum objeto encontrado. Conecte um hub ou limpe os filtros.",
+  "error": "Inventory could not be loaded",
+  "empty": "No objects match. Connect a hub or clear the filters.",
   "col": {
     "hub": "Hub",
-    "kind": "Tipo",
-    "name": "Nome",
-    "region": "Região",
-    "state": "Estado",
-    "address": "Endereço",
-    "labels": "Rótulos",
-    "cost": "Custo mensal",
-    "linked": "Vinculado"
+    "kind": "Kind",
+    "name": "Name",
+    "region": "Region",
+    "state": "State",
+    "address": "Address",
+    "labels": "Labels",
+    "cost": "Monthly cost",
+    "linked": "Linked"
   },
   "kind": {
-    "server": "Servidor",
+    "server": "Server",
     "firewall": "Firewall",
-    "network": "Rede",
+    "network": "Network",
     "volume": "Volume",
-    "dns_zone": "Zona DNS",
-    "load_balancer": "Balanceador de carga"
+    "dns_zone": "DNS zone",
+    "load_balancer": "Load balancer"
   },
   "linked": {
-    "add": "Adicionar como servidor",
-    "node": "Nó {{name}}",
+    "add": "Add as server",
+    "node": "Node {{name}}",
     "app": "App {{name}}",
-    "none": "Não vinculado"
+    "none": "Not linked"
   }
 }
