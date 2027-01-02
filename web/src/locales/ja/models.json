@@ -1,681 +1,681 @@
 {
   "deploy": {
-    "trigger": "モデルをデプロイ",
-    "title": "モデルをデプロイ",
-    "description": "GPUノード上で推論エンジンを実行し、APIキーで保護されたOpenAI互換のエンドポイントを公開します。",
+    "trigger": "Deploy model",
+    "title": "Deploy a model",
+    "description": "Runs an inference engine on a GPU node and exposes an OpenAI-compatible endpoint protected by an API key.",
     "sections": {
-      "basics": "実行するもの",
-      "placement": "実行する場所",
-      "advanced": "詳細オプション",
-      "advancedHint": "GPU、コンテキスト長、常駐、スワップグループ、ドメインです。既定値は、ほとんどのモデルに適しています。"
+      "basics": "What to run",
+      "placement": "Where to run it",
+      "advanced": "Advanced options",
+      "advancedHint": "GPUs, context length, residency, swap group and domain. The defaults suit most models."
     },
     "fields": {
-      "name": "名前",
-      "nameHint": "小文字、数字、ハイフンが使えます。エンドポイントのURLに使われます。",
+      "name": "Name",
+      "nameHint": "Lowercase letters, digits and hyphens. Used in the endpoint URL.",
       "namePlaceholder": "chat",
-      "engine": "エンジン",
-      "model": "モデル",
-      "modelHint": "エンジンが取得できる参照です。候補から選ぶか、独自のものを貼り付けてください。",
-      "modelSuggestions": "このエンジンの候補",
-      "node": "ノード",
-      "localNode": "このホスト",
-      "gpus": "GPU",
-      "gpusHint": "エンジンが使えるGPUの数です。「all」にすると、エンジンに任せます。",
+      "engine": "Engine",
+      "model": "Model",
+      "modelHint": "A reference the engine can pull. Pick a suggestion or paste your own.",
+      "modelSuggestions": "Suggestions for this engine",
+      "node": "Node",
+      "localNode": "This host",
+      "gpus": "GPUs",
+      "gpusHint": "How many GPUs the engine may use. \"all\" leaves it to the engine.",
       "gpusPlaceholder": "all",
-      "context": "コンテキスト長",
-      "contextHint": "1リクエストあたりの最大トークン数です。空欄にすると、エンジンの既定値を使います。",
-      "contextPlaceholder": "エンジンの既定値",
-      "quantization": "量子化",
-      "quantizationHint": "任意です。例: awq、gptq、fp8。",
-      "residency": "常駐",
-      "residencyAlways": "常に読み込む",
-      "residencyOnDemand": "オンデマンド",
-      "residencyHint": "オンデマンドでは、アイドル時にエンジンを停止し、最初のリクエストで起動します。",
-      "idleMinutes": "アイドル時間(分)",
-      "idleMinutesHint": "リクエストがないまま、エンジンが読み込まれた状態を保つ時間です。",
-      "idlePlaceholder": "プラットフォームの既定値",
-      "swapGroup": "スワップグループ",
-      "swapGroupHint": "同じGPU上で同じ名前を共有するモデルは、交代で動作します。1つを起動すると、VRAMを空けるために、常駐しているモデルが停止します。",
-      "swapGroupPlaceholder": "なし",
-      "domain": "ドメイン",
-      "domainHint": "独自のホスト名でエンドポイントを配信します。",
+      "context": "Context length",
+      "contextHint": "Maximum tokens per request. Leave empty to use the engine default.",
+      "contextPlaceholder": "engine default",
+      "quantization": "Quantization",
+      "quantizationHint": "Optional. For example awq, gptq or fp8.",
+      "residency": "Residency",
+      "residencyAlways": "Always loaded",
+      "residencyOnDemand": "On demand",
+      "residencyHint": "On demand stops the engine when idle and starts it on the first request.",
+      "idleMinutes": "Idle minutes",
+      "idleMinutesHint": "How long the engine stays loaded without requests.",
+      "idlePlaceholder": "platform default",
+      "swapGroup": "Swap group",
+      "swapGroupHint": "Models sharing a name on the same GPU take turns: waking one stops the resident one to free VRAM.",
+      "swapGroupPlaceholder": "none",
+      "domain": "Domain",
+      "domainHint": "Serve the endpoint on your own hostname.",
       "domainPlaceholder": "llm.example.com",
-      "hfToken": "HuggingFaceトークン",
-      "hfTokenHint": "アクセス制限のあるモデルにのみ必要です。暗号化して保存され、二度と表示されません。"
+      "hfToken": "HuggingFace token",
+      "hfTokenHint": "Only needed for gated models. Stored encrypted, never shown again."
     },
     "nodeOption": {
-      "freeVram": "{{total}}のうち{{free}}が空き",
-      "noGpu": "GPUは報告されていません",
-      "gpuCount_other": "GPU {{count}}基"
+      "freeVram": "{{free}} free of {{total}}",
+      "noGpu": "No GPU reported",
+      "gpuCount_other": "{{count}} GPUs"
     },
     "summary": {
-      "ready": "{{name}}を作成します。{{node}}で、{{engine}}が{{model}}を提供します。",
-      "incomplete": "モデルに名前を付け、実行するものを選ぶと、作成される内容が表示されます。"
+      "ready": "Creates {{name}}: {{engine}} serving {{model}} on {{node}}.",
+      "incomplete": "Name the model and choose what to run to see what will be created."
     },
     "errors": {
-      "name": "小文字、数字、ハイフンを使ってください。",
-      "model": "モデルの参照を選ぶか、入力してください。",
-      "gpus": "「all」または正の数を入力してください。",
-      "context": "正のトークン数を入力してください。",
-      "idle": "正の分数を入力してください。",
-      "swapGroup": "小文字、数字、ハイフンを使ってください。"
+      "name": "Use lowercase letters, digits or hyphens.",
+      "model": "Choose or enter a model reference.",
+      "gpus": "Enter \"all\" or a positive number.",
+      "context": "Enter a positive number of tokens.",
+      "idle": "Enter a positive number of minutes.",
+      "swapGroup": "Use lowercase letters, digits or hyphens."
     },
     "actions": {
-      "cancel": "キャンセル",
-      "deploy": "デプロイ",
-      "deploying": "デプロイ中..."
+      "cancel": "Cancel",
+      "deploy": "Deploy",
+      "deploying": "Deploying..."
     },
     "toast": {
-      "title": "「{{name}}」をデプロイしています。",
-      "description": "エンジンがモデルをダウンロードして読み込んでいます。"
+      "title": "Deploying \"{{name}}\".",
+      "description": "The engine is downloading and loading the model."
     }
   },
   "empty": {
     "gpus": {
-      "title": "GPUノードからの報告はまだありません",
-      "description": "NVIDIAのGPUとドライバーを持つノードが、VRAMとともにここに表示されます。Ubuntuのノードに、NVIDIAドライバーとnvidia-container-toolkitをインストールすると、1分以内に表示されます。"
+      "title": "No GPU node has reported in yet",
+      "description": "Nodes with an NVIDIA GPU and driver show up here with their VRAM. Install the NVIDIA driver and nvidia-container-toolkit on an Ubuntu node and it appears within a minute."
     },
     "models": {
-      "title": "デプロイされたモデルはまだありません",
-      "description": "GPUノードにOllama、vLLM、llama.cppをデプロイすると、専用のAPIキーを持つOpenAI互換のエンドポイントが得られます。"
+      "title": "No models deployed yet",
+      "description": "Deploy Ollama, vLLM or llama.cpp on a GPU node and get an OpenAI-compatible endpoint with its own API key."
     },
     "cache": {
-      "title": "キャッシュされたものはまだありません",
-      "description": "ダウンロードしたモデルの重みはここに保持され、再デプロイが速く始まります。モデルをデプロイして、蓄積してください。"
+      "title": "Nothing cached yet",
+      "description": "Downloaded model weights are kept here so a redeploy starts fast. Deploy a model to fill it."
     },
     "sample": {
       "modelName": "chat",
       "engine": "Ollama",
-      "placement": "このホスト",
-      "status": "準備完了",
-      "vram": "24 GiBのVRAM",
-      "cacheLabel": "キャッシュされた重み"
+      "placement": "This host",
+      "status": "Ready",
+      "vram": "24 GiB VRAM",
+      "cacheLabel": "Cached weights"
     }
   },
   "cpu": {
     "switch": {
-      "legend": "モデルを実行する場所",
-      "gpu": "GPUノード上",
-      "gpuHint": "NVIDIA GPU上のOllama、vLLM、llama.cppです。大きなモデルに最適です。",
-      "cpu": "CPUで実行",
-      "cpuHint": "このサーバーのCPUとRAMで動く小さなモデルで、厳格な上限があります。GPUは不要です。"
+      "legend": "Where to run the model",
+      "gpu": "On a GPU node",
+      "gpuHint": "Ollama, vLLM or llama.cpp on an NVIDIA GPU. Best for large models.",
+      "cpu": "Run on CPU",
+      "cpuHint": "A small model on this server's CPU and RAM, with hard limits. No GPU needed."
     },
     "deploy": {
-      "description": "このサーバーのCPU上で、CPUとメモリに厳格な上限を設けて小さなモデルを実行し、APIキーで保護されたOpenAI互換のエンドポイントを公開します。",
-      "pick": "モデルを選択",
-      "catalogNote": "{{date}}に検証済みの、厳選したリストです。速度とメモリは推定値です。デプロイすると、サーバーがHugging Faceから重みを直接ダウンロードします。",
-      "useCustom": "別のHugging Faceリポジトリを使う",
-      "customRepo": "リポジトリ",
-      "customRepoHint": "GGUFのリポジトリです。量子化のサフィックスを付けることもできます。",
-      "customFile": "GGUFファイル",
-      "customFileHint": "量子化のサフィックスで1つのファイルに絞り込める場合は、任意です。",
-      "unload": "アイドル時にアンロード",
-      "unloadHint": "しばらくリクエストがないとエンジンを停止し、メモリを解放します。次のリクエストで、再び起動します。",
-      "warnTitle": "このモデルはサーバーを共有します",
-      "warn": "このサーバーで、最大{{cpus}}個のCPUと{{memory}}のメモリ、およびおよそ{{disk}}のディスクを使います。ほかのアプリが優先されます。",
-      "diskUnknown": "数GB",
-      "submit": "CPUにデプロイ",
-      "toast": "Hugging Faceから重みをダウンロードしています。その後、モデルが読み込まれます。"
+      "description": "Runs a small model on this server's CPU with hard CPU and memory limits, and an OpenAI-compatible endpoint protected by an API key.",
+      "pick": "Choose a model",
+      "catalogNote": "Curated list verified on {{date}}. Speeds and memory are estimates. Your server downloads the weights directly from Hugging Face when you deploy.",
+      "useCustom": "Use another Hugging Face repository",
+      "customRepo": "Repository",
+      "customRepoHint": "A GGUF repository, optionally with a quantization suffix.",
+      "customFile": "GGUF file",
+      "customFileHint": "Optional when the quantization suffix picks exactly one file.",
+      "unload": "Unload when idle",
+      "unloadHint": "Stops the engine after a while without requests and frees its memory. The next request starts it again.",
+      "warnTitle": "This model shares your server",
+      "warn": "This uses up to {{cpus}} CPUs and {{memory}} of memory on this server and about {{disk}} of disk. Other apps keep priority.",
+      "diskUnknown": "some GB",
+      "submit": "Deploy on CPU",
+      "toast": "The weights are downloading from Hugging Face, then the model loads."
     },
     "license": {
-      "title": "ライセンスは未確認です",
-      "generic": "このリポジトリは厳選したリストにはなく、ライセンスも確認していません。ライセンスを遵守する責任は、あなたにあります。",
-      "ack": "ライセンスを読み、このモデルを使う責任を負うことに同意します。",
-      "required": "続けるには、ライセンスに同意してください。"
+      "title": "Licence not reviewed",
+      "generic": "This repository is not on the curated list and its licence was not reviewed. You are responsible for complying with it.",
+      "ack": "I have read the licence and accept responsibility for using this model.",
+      "required": "Acknowledge the licence to continue."
     },
     "tier": {
-      "light": "軽量",
-      "default": "推奨",
-      "plus": "プラス"
+      "light": "Light",
+      "default": "Recommended",
+      "plus": "Plus"
     },
     "verdict": {
-      "fits_comfortably": "余裕を持って収まります",
-      "tight": "ぎりぎりです",
-      "wont_fit": "収まりません",
-      "unknown": "不明"
+      "fits_comfortably": "Fits comfortably",
+      "tight": "Tight",
+      "wont_fit": "Will not fit",
+      "unknown": "Unknown"
     },
     "card": {
-      "size": "{{params}}Bパラメーター、{{quant}}",
-      "licenseTitle": "ライセンス(SPDX)",
-      "embedding": "埋め込み",
-      "resources": "ダウンロード{{download}}、メモリはおよそ{{ram}}が必要",
-      "estimate": "1秒あたり約{{range}}トークン(推定)",
-      "noEstimate": "速度は不明"
+      "size": "{{params}}B parameters, {{quant}}",
+      "licenseTitle": "Licence (SPDX)",
+      "embedding": "Embeddings",
+      "resources": "{{download}} download, needs about {{ram}} of memory",
+      "estimate": "About {{range}} tokens per second (estimate)",
+      "noEstimate": "Speed unknown"
     },
     "limits": {
-      "cpu": "CPU上限: {{value}}",
-      "cpuHint": "厳格な上限です。ほかのアプリがCPUを必要とするときは、このモデルの優先度が下がります。",
-      "memory": "メモリ上限: {{value}}",
-      "memoryHint": "スワップなしの厳格な上限です。ほかのワークロードのために、少なくとも{{floor}}が常に空いた状態に保たれます。"
+      "cpu": "CPU limit: {{value}}",
+      "cpuHint": "A hard cap. The model gets low priority when other apps need the CPU.",
+      "memory": "Memory limit: {{value}}",
+      "memoryHint": "A hard cap with no swap. At least {{floor}} always stays free for other workloads."
     },
     "fit": {
-      "speed": "想定される速度: 1秒あたり{{range}}トークン。これは推定値です。実際の数値は、ベンチマークで確認してください。",
-      "disk": "ダウンロードには、およそ{{size}}のディスクが必要です。",
-      "useSuggested": "使う"
+      "speed": "Expected speed: {{range}} tokens per second. This is an estimate, run the benchmark for the real number.",
+      "disk": "The download needs about {{size}} of disk.",
+      "useSuggested": "Use it"
     },
     "download": {
-      "label": "重みをダウンロード中",
-      "value": "{{total}}のうち{{done}}({{percent}}%)"
+      "label": "Downloading weights",
+      "value": "{{done}} of {{total}} ({{percent}}%)"
     },
     "benchmark": {
-      "title": "ベンチマーク",
-      "run": "ベンチマークを実行",
-      "running": "計測中...",
-      "done": "ベンチマークが完了しました。",
-      "failed": "ベンチマークに失敗しました。",
-      "hint": "短いプロンプトを数回実行し、制限時間で停止します。このモデルに割り当てたCPUを使い、自動で実行されることはありません。",
-      "notReady": "先にモデルを読み込んでください。ベンチマークが、停止中のモデルを起動することはありません。",
-      "measured": "計測した生成速度",
-      "estimated": "推定",
-      "noEstimate": "なし",
-      "prompt": "プロンプトの処理",
-      "ttft": "最初のトークンまでの時間",
-      "tps": "{{value}}トークン/秒",
+      "title": "Benchmark",
+      "run": "Run benchmark",
+      "running": "Measuring...",
+      "done": "Benchmark finished.",
+      "failed": "Benchmark failed.",
+      "hint": "Runs a few short prompts and stops after a time limit. It uses the CPU you gave this model and never runs by itself.",
+      "notReady": "Load the model first. A benchmark never starts a stopped model.",
+      "measured": "Measured generation",
+      "estimated": "Estimate",
+      "noEstimate": "none",
+      "prompt": "Prompt processing",
+      "ttft": "Time to first token",
+      "tps": "{{value}} tokens/s",
       "ms": "{{value}} ms",
-      "memory": "ピーク時のメモリ {{peak}}、上限{{limit}}。",
-      "truncated": "制限時間で停止しました。",
-      "onlyEstimate": "推定で1秒あたり{{range}}トークンです。まだ計測していません。",
-      "none": "まだ計測していません。"
+      "memory": "Peak memory {{peak}} of {{limit}}.",
+      "truncated": "Stopped at the time limit.",
+      "onlyEstimate": "Estimated {{range}} tokens per second. Not measured yet.",
+      "none": "Not measured yet."
     },
     "detail": {
-      "capsTitle": "リソースの上限",
-      "caps": "このモデルは、最大{{cpus}}個のCPUと{{memory}}のメモリを、スワップなし、低い優先度で使えます。サーバーのリソースが不足した場合は、アプリより先に、このモデルが停止されます。",
-      "idleExplain": "アイドル時のアンロード: オンデマンドの常駐では、アイドル時間が過ぎるとエンジンが停止し、メモリとCPUが解放されます。ダウンロードした重みはディスクに残るため、次のリクエストは、モデルの再読み込みを待つだけで済みます。"
+      "capsTitle": "Resource limits",
+      "caps": "This model may use up to {{cpus}} CPUs and {{memory}} of memory, with no swap and low priority. If the server runs short, this model is stopped before your apps.",
+      "idleExplain": "Idle unload: with on demand residency the engine stops after the idle time and frees its memory and CPU. The downloaded weights stay on disk, so the next request only waits for the model to load again."
     }
   },
   "residencyCard": {
-    "title": "常駐",
-    "alwaysLoaded": "常に読み込む",
-    "onDemand": "オンデマンド",
-    "stateAsleep": "アイドル、エンジンは停止中",
-    "stateWaking": "起動中",
-    "stateLoaded": "読み込み済み",
-    "aboutResidency": "常駐について",
-    "aboutResidencyBody": "オンデマンドでは、アイドル時間が過ぎるとエンジンを停止してVRAMを解放し、最初のリクエストで起動します。このリクエストは、エンジンの読み込みを待ちます(APP_MODEL_WAKE_WAITまで。その後はRetry-After付きの503を返します)。Ollamaはモデルを永久に読み込んだままにするため、アンロードするにはコンテナを停止します。",
-    "mode": "モード",
-    "idleMinutes": "アイドル時間(分)",
-    "idlePlaceholder": "{{minutes}}(既定値)",
-    "save": "保存",
-    "saved": "常駐の設定を保存しました。",
-    "saveFailed": "常駐の設定を保存できませんでした。",
-    "wakeNow": "今すぐ起動",
-    "wakeFailed": "起動できませんでした。",
-    "sleepNow": "今すぐスリープ",
-    "sleepFailed": "スリープさせられませんでした。",
-    "notUsed": "アイドルになってから、使われていません。",
-    "swapGroup": "スワップグループ",
-    "aboutSwap": "スワップグループについて",
-    "aboutSwapBody": "同じノードまたはGPU上でこの名前を共有するモデルは、同時に常駐できません。1つを起動すると、まずグループ内で現在常駐しているモデルを停止して、VRAMを空けます。",
-    "groupName": "グループ名",
-    "groupNone": "なし",
-    "swapSaved": "スワップグループを保存しました。",
-    "swapSaveFailed": "スワップグループを保存できませんでした。",
-    "sharesGpu": "GPUを共有するもの:",
-    "lastUsedPrefix": "最終使用",
-    "stopsAfter": "{{minutes}}分間アイドルが続くと停止します。"
+    "title": "Residency",
+    "alwaysLoaded": "Always loaded",
+    "onDemand": "On demand",
+    "stateAsleep": "Idle, engine stopped",
+    "stateWaking": "Waking up",
+    "stateLoaded": "Loaded",
+    "aboutResidency": "About residency",
+    "aboutResidencyBody": "On demand stops the engine after the idle time, freeing its VRAM, and starts it on the first request, which waits while the engine loads (up to APP_MODEL_WAKE_WAIT, then a 503 with Retry-After). Ollama keeps models loaded forever, so the container is stopped to unload it.",
+    "mode": "Mode",
+    "idleMinutes": "Idle minutes",
+    "idlePlaceholder": "{{minutes}} (default)",
+    "save": "Save",
+    "saved": "Residency saved.",
+    "saveFailed": "Could not save residency.",
+    "wakeNow": "Wake now",
+    "wakeFailed": "Could not wake.",
+    "sleepNow": "Sleep now",
+    "sleepFailed": "Could not sleep.",
+    "notUsed": "Not used since it went idle.",
+    "swapGroup": "Swap group",
+    "aboutSwap": "About swap groups",
+    "aboutSwapBody": "Models sharing this name on the same node/GPU cannot both be resident. Waking one stops the group's current resident model first to free VRAM.",
+    "groupName": "Group name",
+    "groupNone": "none",
+    "swapSaved": "Swap group saved.",
+    "swapSaveFailed": "Could not save swap group.",
+    "sharesGpu": "Shares a GPU with:",
+    "lastUsedPrefix": "Last used",
+    "stopsAfter": "Stops after {{minutes}} idle minutes."
   },
   "endpoint": {
     "state": {
-      "unknown": "未確認",
-      "online": "オンライン",
-      "slow": "低速",
-      "unreachable": "スリープ中、または到達不可",
-      "auth_failed": "認証情報が拒否されました",
-      "error": "エラー"
+      "unknown": "Not checked",
+      "online": "Online",
+      "slow": "Slow",
+      "unreachable": "Asleep or unreachable",
+      "auth_failed": "Credential rejected",
+      "error": "Error"
     },
-    "stateWithLatency": "{{state}}、{{ms}} ms",
-    "recheck": "再確認",
-    "testing": "確認中",
-    "recheckFailed": "エンドポイントを再確認できませんでした。",
-    "testResult": "接続テストの結果",
-    "modelsFound_other": "{{count}}個のモデルが見つかりました",
+    "stateWithLatency": "{{state}}, {{ms}} ms",
+    "recheck": "Re-check",
+    "testing": "Checking",
+    "recheckFailed": "Could not re-check the endpoint.",
+    "testResult": "Connection test result",
     "toast": {
-      "added": "エンドポイント{{name}}を登録しました。"
+      "added": "Endpoint {{name}} registered."
     },
     "add": {
-      "trigger": "エンドポイントを追加",
-      "title": "推論エンドポイントを追加",
-      "description": "Ollama、LM Studio、MacのMLXサーバーなど、自分で運用しているモデルサーバーを使います。リクエストは、スコープ付きのキー、制限、使用量の追跡を備えたゲートウェイを経由します。",
-      "testConnection": "接続をテスト",
-      "submit": "エンドポイントを登録",
-      "adding": "登録中",
-      "registerAnyway": "今すぐ登録することもできます。Levelrailは確認を続け、オンラインになると表示します。"
+      "trigger": "Add endpoint",
+      "title": "Add an inference endpoint",
+      "description": "Use a model server you run yourself, such as Ollama, LM Studio or an MLX server on a Mac. Requests go through the gateway with scoped keys, limits and usage tracking.",
+      "testConnection": "Test connection",
+      "submit": "Register endpoint",
+      "adding": "Registering",
+      "registerAnyway": "You can still register it now. Levelrail keeps checking and shows when it comes online."
     },
     "fields": {
-      "url": "サーバーのアドレス",
-      "urlHint": "コントロールプレーンから到達できるアドレスです(例: WireGuardメッシュのアドレス)。",
+      "url": "Server address",
+      "urlHint": "Reachable from the control plane, for example a WireGuard mesh address.",
       "urlPlaceholder": "http://100.64.0.7:11434",
-      "apiType": "APIの種類",
-      "name": "名前",
-      "nameHint": "任意です。空欄の場合は、アドレスから決まります。",
+      "apiType": "API type",
+      "name": "Name",
+      "nameHint": "Optional. Taken from the address when empty.",
       "namePlaceholder": "mac-mini",
-      "credential": "APIキー",
-      "credentialHint": "任意です。暗号化して保存されます。",
-      "credentialPlaceholder": "サーバーにない場合は空欄のままにしてください"
+      "credential": "API key",
+      "credentialHint": "Optional. Stored encrypted.",
+      "credentialPlaceholder": "Leave empty if the server has none"
     },
     "apiType": {
       "ollama": {
         "label": "Ollama",
-        "hint": "モデルは/api/tagsから一覧表示されます。"
+        "hint": "Models are listed from /api/tags."
       },
       "openai": {
-        "label": "OpenAI互換",
-        "hint": "LM Studio、MLX、vLLM、llama.cpp、またはクラウドAPIです。モデルは/v1/modelsから一覧表示されます。"
+        "label": "OpenAI-compatible",
+        "hint": "LM Studio, MLX, vLLM, llama.cpp or a cloud API. Models are listed from /v1/models."
       }
     },
     "errors": {
-      "url": "ユーザー名とパスワードを含まない、httpまたはhttpsのアドレスを入力してください。",
-      "name": "小文字、数字、ハイフンを使ってください。"
+      "url": "Enter an http or https address without a username or password.",
+      "name": "Use lowercase letters, digits or hyphens."
     },
     "health": {
-      "title": "ヘルス",
-      "upstream": "サーバーのアドレス",
-      "apiType": "APIの種類",
-      "lastChecked": "最終確認",
-      "privateOff": "このコントロールプレーンでは、内部の宛先がオフのため、パブリックなhttpsのサーバーにのみ到達できます。"
+      "title": "Health",
+      "upstream": "Server address",
+      "apiType": "API type",
+      "lastChecked": "Last checked",
+      "privateOff": "Internal destinations are off on this control plane, so only public https servers can be reached."
     },
     "models": {
-      "title": "サーバー上のモデル",
-      "none": "一覧表示されたモデルは、まだありません。"
+      "title": "Models on the server",
+      "none": "No models listed yet."
     },
     "credential": {
-      "title": "APIキー",
-      "set": "キーが保存されており、このエンドポイントへのすべてのリクエストとともに送信されます。",
-      "notSet": "キーは保存されていません。リクエストは、認証情報なしで送信されます。",
-      "remove": "キーを削除",
-      "removed": "キーを削除しました。",
-      "saveFailed": "キーを更新できませんでした。"
+      "title": "API key",
+      "set": "A key is stored and sent with every request to this endpoint.",
+      "notSet": "No key is stored. Requests are sent without credentials.",
+      "remove": "Remove key",
+      "removed": "Key removed.",
+      "saveFailed": "Could not update the key."
     },
     "routing": {
-      "title": "フォールバック",
-      "description": "既定ではオフです。オンにすると、このエンドポイントが停止している間や、予算より遅い間は、リクエストが別のモデルに送られます。",
-      "fallback": "フォールバック先",
-      "off": "オフ",
-      "modelId": "フォールバック先のモデルID",
-      "modelIdPlaceholder": "フォールバック先のモデルと同じ",
-      "budget": "レイテンシの予算(秒)",
-      "budgetPlaceholder": "予算なし",
-      "save": "保存",
-      "saved": "フォールバックを保存しました。",
-      "saveFailed": "フォールバックを保存できませんでした。",
-      "hint": "予算は、最初の応答バイトまでの時間です。予算がない場合は、エラーとエンドポイントへの到達不能のみが、フォールバックのきっかけになります。",
-      "used_other": "これまでに{{count}}回使用されました。"
+      "title": "Fallback",
+      "description": "Off by default. When on, requests go to another model while this endpoint is down or slower than the budget.",
+      "fallback": "Fall back to",
+      "off": "Off",
+      "modelId": "Model id on the fallback",
+      "modelIdPlaceholder": "Same as the fallback model",
+      "budget": "Latency budget (s)",
+      "budgetPlaceholder": "No budget",
+      "save": "Save",
+      "saved": "Fallback saved.",
+      "saveFailed": "Could not save the fallback.",
+      "hint": "The budget is the time to the first response bytes. Without a budget, only errors and an unreachable endpoint trigger the fallback.",
+      "used_other": "Used {{count}} times so far."
     },
     "fix": {
-      "saveAndCheck": "保存して確認",
-      "ollamaBind": "Ollamaは、既定ではlocalhostでのみ待ち受けます。サーバー上で、ネットワークアドレスにバインドしてください:",
+      "saveAndCheck": "Save and check",
+      "ollamaBind": "Ollama only listens on localhost by default. On the server, bind it to the network address:",
       "check_port": {
-        "title": "そのポートで応答するものがありません",
-        "body": "ポートと、サーバーが動作していることを確認してください。Ollamaは11434、LM Studioは1234を使います。対応するAPIの種類を選び、もう一度テストしてください。"
+        "title": "Nothing answered on that port",
+        "body": "Check the port and that the server is running. Ollama uses 11434, LM Studio 1234. Choose the matching API type and test again."
       },
       "check_network": {
-        "title": "サーバーが時間内に応答しませんでした",
-        "body": "マシンがスリープしているか、ネットワークから切断されているか、ファイアウォールがこのポートをブロックしている可能性があります。起動し、メッシュまたはLANの接続とファイアウォールを確認して、再確認してください。"
+        "title": "The server did not answer in time",
+        "body": "The machine may be asleep, off the network, or a firewall may block this port. Wake it, check the mesh or LAN connection and the firewall, then re-check."
       },
       "check_host": {
-        "title": "ホスト名が解決されません",
-        "body": "綴りを確認するか、WireGuardメッシュまたはLAN上のIPアドレスを使って、もう一度テストしてください。"
+        "title": "The host name does not resolve",
+        "body": "Check the spelling, or use the IP address on your WireGuard mesh or LAN, then test again."
       },
       "use_other_address": {
-        "title": "そのアドレスは、決して許可されません",
-        "body": "リンクローカルアドレスとクラウドのメタデータアドレスは、推論エンドポイントとして使えません。代わりに、そのマシンのメッシュまたはLANのアドレスを使ってください。"
+        "title": "That address is never allowed",
+        "body": "Link-local and cloud metadata addresses cannot be used as an inference endpoint. Use the machine's mesh or LAN address instead."
       },
       "enable_internal": {
-        "title": "内部の宛先がオフです",
-        "body": "このアドレスはプライベートです。オペレーターが、コントロールプレーンで{{env}}により内部の宛先を許可し、再起動してから、再確認する必要があります。"
+        "title": "Internal destinations are off",
+        "body": "This address is private. An operator must allow internal destinations on the control plane with {{env}}, restart it, then re-check."
       },
       "set_credential": {
-        "title": "サーバーが認証情報を拒否しました",
-        "body": "サーバーのAPIキーを入力してください。暗号化して保存され、このエンドポイントにのみ送信されます。"
+        "title": "The server rejected the credential",
+        "body": "Enter the server's API key. It is stored encrypted and sent only to this endpoint."
       },
       "check_api_type": {
-        "title": "サーバーが、このAPIの種類のようには応答しません",
-        "body": "もう一方のAPIの種類(OllamaまたはOpenAI互換)を選び、もう一度テストしてください。"
+        "title": "The server does not answer like this API type",
+        "body": "Pick the other API type (Ollama or OpenAI-compatible) and test again."
       },
       "use_http_or_trust": {
-        "title": "TLS証明書が信頼されていません",
-        "body": "信頼される認証局の証明書を使うか、メッシュ上のプライベートなhttpアドレスを使ってから、再確認してください。"
+        "title": "The TLS certificate is not trusted",
+        "body": "Use a certificate from a trusted authority, or a private http address on your mesh, then re-check."
       },
       "pull_model": {
-        "title": "サーバーには、まだモデルがありません",
-        "body": "サーバーでモデルを取得または読み込んでから、再確認して一覧表示してください。"
+        "title": "The server has no models yet",
+        "body": "Pull or load a model on the server, then re-check to list it."
       },
       "check_server": {
-        "title": "サーバーがエラーを報告しました",
-        "body": "サーバー自身のログを確認し、正常になってから、再確認してください。"
+        "title": "The server reported an error",
+        "body": "Look at the server's own log, then re-check once it is healthy."
       }
-    }
+    },
+    "modelsFound_other": "{{count}} models found"
   },
   "appCard": {
-    "title": "AIモデル",
-    "empty": "接続されたモデルはありません。接続すると、アドレス、名前、キーが環境変数としてアプリに渡されます。",
-    "attachLabel": "モデルを接続",
-    "choose": "モデルを選択",
-    "prefixRule": "先頭は英字にし、A から Z、0 から 9、_ を使ってください（最大 40 文字）。",
-    "prefixLabel": "環境変数の接頭辞",
-    "attach": "接続",
-    "attaching": "接続中...",
-    "attached": "モデルを接続しました。",
-    "attachedDescription": "次回のコンテナ起動時に {{vars}} がアプリに渡されます。",
-    "attachFailed": "モデルを接続できませんでした。",
-    "hint": "<PREFIX>_BASE_URL、<PREFIX>_NAME、<PREFIX>_API_KEY を追加します。キーはシークレットとして保存され、表示されません。",
-    "noModels": "接続できるモデルが他にありません。AIモデルのページからデプロイしてください。",
-    "noAccess": "モデルを接続する権限がありません。",
-    "detach": "接続を解除",
-    "detaching": "解除中...",
-    "detachTitle": "このモデルの接続を解除しますか？",
-    "detachDescription": "次回のコンテナ起動から {{model}} の環境変数は渡されなくなり、キーは失効します。",
-    "detached": "モデルの接続を解除しました。",
-    "detachFailed": "モデルの接続を解除できませんでした。"
+    "title": "AI models",
+    "empty": "No models attached. Attach one to give this app its address, name and a key as env vars.",
+    "attachLabel": "Attach a model",
+    "choose": "Choose a model",
+    "prefixRule": "Start with a letter; use A to Z, 0 to 9 and _ (40 characters at most).",
+    "prefixLabel": "Env var prefix",
+    "attach": "Attach",
+    "attaching": "Attaching...",
+    "attached": "Model attached.",
+    "attachedDescription": "The app gets {{vars}} at its next container start.",
+    "attachFailed": "Could not attach the model.",
+    "hint": "Adds <PREFIX>_BASE_URL, <PREFIX>_NAME and <PREFIX>_API_KEY. The key is stored as a secret and never shown.",
+    "noModels": "No other models to attach. Deploy one from the AI models page.",
+    "noAccess": "You do not have access to attach models.",
+    "detach": "Detach",
+    "detaching": "Detaching...",
+    "detachTitle": "Detach this model?",
+    "detachDescription": "The app stops getting the env vars for {{model}} at its next container start, and its key is revoked.",
+    "detached": "Model detached.",
+    "detachFailed": "Could not detach the model."
   },
   "keyReveal": {
-    "title": "「{{name}}」の API キー",
-    "description": "このキーを今すぐコピーしてください。再表示はされません。後でローテーションして新しいキーを取得できます。",
-    "copy": "コピー",
-    "keyCopied": "API キーをコピーしました。",
-    "baseUrlCopied": "ベース URL をコピーしました。",
-    "tryIt": "試してみる",
-    "baseUrl": "OpenAI 互換のベース URL:",
-    "noHostname": "このモデルにはまだ公開ホスト名がありません。デプロイ時にドメインを設定するか、APP_PUBLIC_HOST にパブリック IP を設定すると設定不要のホスト名が使えます。",
-    "saved": "キーを保存しました"
+    "title": "API key for “{{name}}”",
+    "description": "Copy this key now. It is not shown again; you can rotate it later to get a new one.",
+    "copy": "Copy",
+    "keyCopied": "API key copied.",
+    "baseUrlCopied": "Base URL copied.",
+    "tryIt": "Try it",
+    "baseUrl": "OpenAI-compatible base URL:",
+    "noHostname": "This model has no public hostname yet. Set a domain when deploying, or set APP_PUBLIC_HOST to a public IP for a zero-config one.",
+    "saved": "I have saved the key"
   },
   "overview": {
-    "engine": "エンジン",
-    "model": "モデル",
-    "node": "ノード",
-    "compute": "コンピュート",
+    "engine": "Engine",
+    "model": "Model",
+    "node": "Node",
+    "compute": "Compute",
     "gpu": "GPU",
-    "contextLength": "コンテキスト長",
-    "engineDefault": "エンジンの既定値",
-    "quantization": "量子化",
-    "fromModel": "モデルの設定",
-    "endpoint": "エンドポイント",
-    "copy": "コピー",
-    "copyEndpoint": "エンドポイント URL をコピー",
-    "endpointCopied": "エンドポイント URL をコピーしました。",
-    "copyCurl": "curl の例をコピー",
-    "curlCopied": "curl の例をコピーしました。",
-    "apiKeyHint": "API_KEY にはこのモデルのキーのいずれかを設定してください（キータブ）。",
-    "pending": "エンジンに到達できるようになるとエンドポイントが表示されます。",
-    "deployed": "デプロイ:"
+    "contextLength": "Context length",
+    "engineDefault": "engine default",
+    "quantization": "Quantization",
+    "fromModel": "from model",
+    "endpoint": "Endpoint",
+    "copy": "Copy",
+    "copyEndpoint": "Copy endpoint URL",
+    "endpointCopied": "endpoint URL copied.",
+    "copyCurl": "Copy curl example",
+    "curlCopied": "curl example copied.",
+    "apiKeyHint": "Set API_KEY to one of this model's keys (Keys tab).",
+    "pending": "The endpoint appears once the engine is reachable.",
+    "deployed": "Deployed"
   },
   "hfTokenReplace": {
-    "open": "Hugging Face トークンを置き換える",
-    "title": "Hugging Face トークンを置き換える",
-    "label": "新しいトークン",
-    "restarts": "モデルサーバーは新しいトークンで再起動します。保存済みのトークンは表示されません。",
-    "submit": "置き換えて再起動",
-    "cancel": "キャンセル",
-    "saved": "トークンを置き換えました。モデルを再起動しています。"
+    "open": "Replace Hugging Face token",
+    "title": "Replace Hugging Face token",
+    "label": "New token",
+    "restarts": "The model server restarts with the new token. The stored token is never shown.",
+    "submit": "Replace and restart",
+    "cancel": "Cancel",
+    "saved": "Token replaced. The model is restarting."
   },
   "list": {
-    "title": "AI モデル",
-    "gpuNodes": "GPU ノード",
-    "models": "モデル",
-    "cache": "モデルキャッシュ",
+    "title": "AI models",
+    "gpuNodes": "GPU nodes",
+    "models": "Models",
+    "cache": "Model cache",
     "columns": {
-      "model": "モデル",
-      "engine": "エンジン",
-      "placement": "配置先",
-      "status": "状態",
-      "detail": "詳細"
+      "model": "Model",
+      "engine": "Engine",
+      "placement": "Placement",
+      "status": "Status",
+      "detail": "Detail"
     },
-    "search": "名前でモデルを検索",
-    "noMatch": "「{{term}}」に一致するモデルはありません。"
+    "search": "Search models by name",
+    "noMatch": "No model matches \"{{term}}\"."
   },
   "row": {
-    "loaded": "読み込み済み",
-    "idle": "アイドル",
-    "deleting": "削除中",
-    "keysUsage": "キーと使用状況",
-    "keysUsageOf": "{{name}} のキーと使用状況"
+    "loaded": "Loaded",
+    "idle": "Idle",
+    "deleting": "Deleting",
+    "keysUsage": "Keys and usage",
+    "keysUsageOf": "Keys and usage of {{name}}"
   },
   "detail": {
-    "backLink": "AI モデルに戻る",
-    "gone": "モデル {{name}} は削除されました。",
+    "backLink": "Back to AI models",
+    "gone": "Model {{name}} was deleted.",
     "tabs": {
-      "overview": "概要",
-      "keys": "キー",
-      "usage": "使用状況",
-      "logs": "ログ"
+      "overview": "Overview",
+      "keys": "Keys",
+      "usage": "Usage",
+      "logs": "Logs"
     }
   },
   "actions": {
-    "restart": "再起動",
-    "restartOf": "{{name}} を再起動",
-    "restarting": "{{name}} を再起動しています。",
-    "restartFailed": "モデルを再起動できませんでした。",
-    "rotate": "API キーをローテーション",
-    "rotateOf": "{{name}} の API キーをローテーション",
-    "rotateTitle": "{{name}} の API キーをローテーションしますか？",
-    "rotateNow": "新しいキーが発行され、一度だけ表示されます。",
-    "rotateClients": "現在のキーはすぐに無効になります。使用しているクライアントには 401 が返ります。",
-    "rotateNamed": "キータブの名前付きキーは引き続き使えます。",
-    "rotateConfirm": "キーをローテーション",
-    "rotating": "ローテーション中..."
+    "restart": "Restart",
+    "restartOf": "Restart {{name}}",
+    "restarting": "Restarting {{name}}.",
+    "restartFailed": "Could not restart model.",
+    "rotate": "Rotate API key",
+    "rotateOf": "Rotate API key of {{name}}",
+    "rotateTitle": "Rotate the API key of {{name}}?",
+    "rotateNow": "A new key is issued and shown once.",
+    "rotateClients": "The current key stops working at once. Clients using it get 401.",
+    "rotateNamed": "Named keys on the Keys tab keep working.",
+    "rotateConfirm": "Rotate key",
+    "rotating": "Rotating..."
   },
   "keys": {
-    "title": "API キー",
-    "about": "名前付きキーについて",
-    "aboutText": "クライアントごとに、独自の上限と有効期限を持つキーを発行できます。1 つを失効させても他のキーには影響しません。",
-    "name": "名前",
-    "status": "状態",
-    "models": "モデル",
-    "limits": "上限",
-    "lastUsed": "最終使用",
-    "expires": "有効期限",
-    "by": "作成者: {{name}}",
-    "all": "すべて",
-    "never": "なし",
-    "noLimits": "上限なし",
-    "perMin": "{{n}} リクエスト/分",
-    "tokMin": "{{n}} トークン/分",
-    "tokDay": "{{n}} トークン/日",
-    "parallel": "同時 {{n}}",
-    "paths_other": "パス {{count}} 件",
-    "rotateOf": "キー {{name}} をローテーション",
-    "rotateTitle": "ローテーション",
-    "revokeOf": "キー {{name}} を失効",
-    "revokeNow": "失効",
-    "revokeFailed": "キーを失効できませんでした。",
-    "rotateFailed": "キーをローテーションできませんでした。",
+    "title": "API keys",
+    "about": "About named keys",
+    "aboutText": "Each client can have its own key with its own limits and expiry. Revoking one does not affect the others.",
+    "name": "Name",
+    "status": "Status",
+    "models": "Models",
+    "limits": "Limits",
+    "lastUsed": "Last used",
+    "expires": "Expires",
+    "by": "by {{name}}",
+    "all": "All",
+    "never": "Never",
+    "noLimits": "No limits",
+    "perMin": "{{n}} req/min",
+    "tokMin": "{{n}} tok/min",
+    "tokDay": "{{n}} tok/day",
+    "parallel": "{{n}} parallel",
+    "rotateOf": "Rotate key {{name}}",
+    "rotateTitle": "Rotate",
+    "revokeOf": "Revoke key {{name}}",
+    "revokeNow": "Revoke",
+    "revokeFailed": "Could not revoke the key.",
+    "rotateFailed": "Could not rotate the key.",
     "state": {
-      "active": "有効",
-      "rotating": "ローテーション中",
-      "expired": "期限切れ",
-      "revoked": "失効済み"
-    }
+      "active": "Active",
+      "rotating": "Rotating",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "paths_other": "{{count}} paths"
   },
   "keyDialog": {
-    "rotateHeading": "キー「{{name}}」をローテーションしますか？",
-    "revokeHeading": "キー「{{name}}」を失効させますか？",
-    "rotateText": "同じ名前と上限の新しいキーを発行します。古いキーが無効になる前にクライアントを切り替えてください。",
-    "revokeText": "キーはすぐに無効になり、元に戻せません。使用しているクライアントには 401 が返ります。",
-    "keepOld": "古いキーを有効に保つ期間",
-    "cancel": "キャンセル",
-    "rotate": "キーをローテーション",
-    "revoke": "キーを失効",
+    "rotateHeading": "Rotate key “{{name}}”?",
+    "revokeHeading": "Revoke key “{{name}}”?",
+    "rotateText": "A new key is issued with the same name and limits. Clients must switch to it before the old key stops.",
+    "revokeText": "The key stops working at once and cannot be restored. Clients using it get 401.",
+    "keepOld": "Keep the old key valid for",
+    "cancel": "Cancel",
+    "rotate": "Rotate key",
+    "revoke": "Revoke key",
     "grace": {
-      "none": "なし",
-      "hour": "1 時間",
-      "day": "24 時間",
-      "week": "7 日間"
+      "none": "None",
+      "hour": "1 hour",
+      "day": "24 hours",
+      "week": "7 days"
     }
   },
   "keyForm": {
-    "trigger": "新しいキー",
-    "title": "「{{name}}」の新しい API キー",
-    "description": "上限を空欄にすると無制限です。キーは一度だけ表示されます。",
-    "name": "名前",
-    "rpm": "リクエスト/分",
-    "rpmAbout": "1 分あたりのリクエスト数について",
-    "rpmHelp": "厳格な上限です。超えたリクエストには Retry-After ヘッダー付きの 429 が返ります。空欄は無制限です。",
-    "tpm": "トークン/分",
-    "tpmAbout": "1 分あたりのトークン数について",
-    "tpmHelp": "完了した応答から数える緩やかな上限です。超えたリクエストは完了し、以降は 1 分が経過するまで 429 になります。",
-    "tpd": "トークン/日",
-    "tpdAbout": "1 日あたりのトークン数について",
-    "tpdHelp": "完了した応答から数える、直近 24 時間の緩やかな予算です。空欄は無制限です。",
-    "parallel": "同時実行",
-    "parallelAbout": "同時リクエストについて",
-    "parallelHelp": "このキーで同時に実行できるリクエストの最大数です。",
-    "softNote": "トークン上限は緩やかです。計測済みの応答をもとに適用されるため、超過することがあります。",
-    "expires": "有効期限（日数）",
-    "neverPlaceholder": "無期限",
-    "paths": "許可するパス",
-    "models": "許可するモデル名",
-    "anyPlaceholder": "すべて",
-    "submit": "キーを作成",
+    "trigger": "New key",
+    "title": "New API key for “{{name}}”",
+    "description": "Leave a limit empty for no limit. The key is shown once.",
+    "name": "Name",
+    "rpm": "Requests/min",
+    "rpmAbout": "About requests per minute",
+    "rpmHelp": "Hard limit. A request over it gets 429 with a Retry-After header. Empty means unlimited.",
+    "tpm": "Tokens/min",
+    "tpmAbout": "About tokens per minute",
+    "tpmHelp": "Soft limit, counted from finished responses. The request that crosses it still completes; later ones get 429 until the minute rolls over.",
+    "tpd": "Tokens/day",
+    "tpdAbout": "About tokens per day",
+    "tpdHelp": "Soft daily budget on a rolling 24 hour window, counted from finished responses. Empty means unlimited.",
+    "parallel": "Parallel",
+    "parallelAbout": "About parallel requests",
+    "parallelHelp": "Most requests this key may run at the same time.",
+    "softNote": "Token limits are soft: they are enforced from metered responses, so a request can overshoot them.",
+    "expires": "Expires in (days)",
+    "neverPlaceholder": "never",
+    "paths": "Allowed paths",
+    "models": "Allowed model names",
+    "anyPlaceholder": "any",
+    "submit": "Create key",
     "expiry": {
-      "never": "無期限",
-      "week": "7 日",
-      "month": "30 日",
-      "quarter": "90 日",
-      "year": "1 年"
+      "never": "Never",
+      "week": "7 days",
+      "month": "30 days",
+      "quarter": "90 days",
+      "year": "1 year"
     }
   },
   "gpu": {
-    "nodeLabel": "GPU ノード {{name}}",
-    "thisHost": "このホスト",
-    "count_other": "GPU {{count}}基",
-    "reserved": "予約 {{n}}",
-    "free": "空き {{n}}",
-    "driver": "ドライバー {{version}}",
-    "models_other": "モデル {{count}} 個",
-    "runtimeMissing": "nvidia ランタイムがありません",
-    "ready": "準備完了",
-    "vram": "VRAM {{used}} / {{total}}",
-    "reservedBy": "予約元:"
+    "nodeLabel": "GPU node {{name}}",
+    "thisHost": "this host",
+    "reserved": "{{n}} reserved",
+    "free": "{{n}} free",
+    "driver": "driver {{version}}",
+    "runtimeMissing": "nvidia runtime missing",
+    "ready": "ready",
+    "vram": "VRAM {{used}} of {{total}}",
+    "reservedBy": "Reserved by",
+    "count_other": "{{count}} GPUs",
+    "models_other": "{{count}} models"
   },
   "liveLog": {
-    "lines": "{{lines}} 行（直近の出力とライブ）",
-    "waiting": "エンジンの出力を待っています..."
+    "lines": "{{lines}} lines (recent context, then live)",
+    "waiting": "Waiting for engine output..."
   },
   "usage": {
-    "title": "使用状況",
-    "requests": "リクエスト",
-    "tokensInOut": "入力 / 出力トークン",
-    "errorsLimited": "エラー（レート制限）",
-    "avgFirstByte": "最初のバイト（平均）",
-    "requestsAndErrors": "リクエストとエラー",
-    "errors": "エラー",
-    "tokens": "トークン",
-    "input": "入力",
-    "output": "出力",
-    "firstByte": "最初のバイトまでの時間",
-    "average": "平均",
-    "key": "キー"
+    "title": "Usage",
+    "requests": "Requests",
+    "tokensInOut": "Tokens in / out",
+    "errorsLimited": "Errors (rate limited)",
+    "avgFirstByte": "Avg first byte",
+    "requestsAndErrors": "Requests and errors",
+    "errors": "Errors",
+    "tokens": "Tokens",
+    "input": "Input",
+    "output": "Output",
+    "firstByte": "Time to first byte",
+    "average": "Average",
+    "key": "Key"
   },
   "cache": {
     "state": {
-      "prunable": "削除可能",
-      "inUse": "使用中",
-      "configured": "設定済み",
-      "kept": "保持"
+      "prunable": "Prunable",
+      "inUse": "In use",
+      "configured": "Configured",
+      "kept": "Kept"
     },
-    "usedBy": "モデル {{model}}",
-    "noModel": "使用しているモデルはありません",
-    "duplicate": "{{volume}} と同じ重みのため 1 回だけ計上",
-    "sizeUnknown": "サイズ不明",
-    "used": "使用",
-    "lastUseUnknown": "最終使用不明",
-    "overDays": "{{days}} 日超",
-    "totals": "キャッシュ {{total}}、実体 {{unique}}",
-    "diskFree": "ディスク空き {{size}}",
-    "nodeEmpty": "このノードにキャッシュされたモデルの重みはありません。",
-    "retry": "再試行",
-    "unusedMeans": "未使用は {{days}} 日間使われていないことを指します。",
-    "measured": "キャッシュの計測方法"
+    "usedBy": "Model {{model}}",
+    "noModel": "No model uses this",
+    "duplicate": "same weights as {{volume}}, counted once",
+    "sizeUnknown": "size unknown",
+    "used": "Used",
+    "lastUseUnknown": "last use unknown",
+    "overDays": "over {{days}} days",
+    "totals": "{{total}} cached, {{unique}} unique",
+    "diskFree": "{{size}} disk free",
+    "nodeEmpty": "No model weights cached on this node.",
+    "retry": "Retry",
+    "unusedMeans": "Unused means no use for {{days}} days.",
+    "measured": "How the cache is measured"
   },
   "prune": {
-    "trigger": "未使用を削除",
-    "title": "未使用のモデルの重みを削除しますか？",
-    "description": "どのモデルも使用しておらず、{{days}} 日を超えて未使用のキャッシュ済み重みを削除します。デプロイ済みモデルや実行中コンテナがマウントしている重みは削除されません。削除した重みは、そのモデルを再びデプロイすると再ダウンロードされます。",
-    "removedToast_other": "キャッシュ済みモデルのボリュームを {{count}} 個削除しました。",
-    "reclaimed": "{{size}} を回収しました。",
-    "outcome_other": "{{count}} 個のボリュームを削除しました。",
-    "kept": "保持: {{count}} 個。",
-    "keptList": "削除されなかったボリューム",
-    "candidates": "削除されるボリューム",
-    "checking": "削除対象を確認しています...",
-    "nothing": "現在削除するものはありません。",
-    "close": "閉じる",
-    "cancel": "キャンセル",
-    "removing": "削除中...",
-    "remove_other": "{{count}} 個のボリュームを削除"
+    "trigger": "Prune unused",
+    "title": "Prune unused model weights?",
+    "description": "Removes cached weights that no model uses and that were unused for over {{days}} days. Weights of any deployed model, or mounted by a running container, are never removed. Removed weights download again if you deploy that model later.",
+    "reclaimed": "Reclaimed {{size}}.",
+    "kept": "Kept: {{count}}.",
+    "keptList": "Volumes that were not removed",
+    "candidates": "Volumes that would be removed",
+    "checking": "Checking what would be removed...",
+    "nothing": "Nothing to prune right now.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "removing": "Removing...",
+    "removedToast_other": "Removed {{count}} cached model volumes.",
+    "outcome_other": "Removed {{count}} volumes.",
+    "remove_other": "Remove {{count}} volumes"
   },
   "preflight": {
-    "label": "Hugging Face の確認",
-    "checking": "Hugging Face を確認しています",
-    "failed": "確認を実行できませんでした: {{error}}。そのままデプロイできます。重みはエンジンが自分でダウンロードします。",
+    "label": "Hugging Face check",
+    "checking": "Checking Hugging Face",
+    "failed": "Could not run the check: {{error}}. You can still deploy; the engine downloads the weights itself.",
     "status": {
-      "ok": "見つかりました",
-      "gated": "アクセス制限あり",
-      "not_found": "見つかりません",
-      "rate_limited": "レート制限中",
-      "unavailable": "Hub に接続できません",
-      "unsupported": "Hugging Face にありません"
+      "ok": "Found",
+      "gated": "Gated",
+      "not_found": "Not found",
+      "rate_limited": "Rate limited",
+      "unavailable": "Hub unreachable",
+      "unsupported": "Not on Hugging Face"
     },
-    "gated": "アクセス制限",
-    "gatedAbout": "アクセス制限付きリポジトリとは",
-    "gatedHelp": "ダウンロードの前に、Hugging Face でライセンスに同意する必要があります。エンジンには、同意済みアカウントのアクセストークンが必要です。",
-    "license": "ライセンス: {{license}}",
-    "size_other": "{{size}}、{{count}} ファイル",
-    "retryIn": "{{seconds}} 秒後に再試行してください。",
-    "next": "次の手順: {{step}}",
-    "willDownload": "{{label}}({{size}})をダウンロードします",
-    "recommendedNotSelected": "推奨(未選択): {{label}}、{{size}}",
+    "gated": "gated",
+    "gatedAbout": "What is a gated repository",
+    "gatedHelp": "The publisher requires you to accept a license on Hugging Face before downloading. The engine then needs an access token from an account that accepted it.",
+    "license": "License: {{license}}",
+    "retryIn": "Retry in {{seconds}}s.",
+    "next": "Next: {{step}}",
+    "willDownload": "Will download {{label}}, {{size}}",
+    "recommendedNotSelected": "Recommended, not yet selected: {{label}}, {{size}}",
     "fit": {
-      "fits": "収まる",
-      "tight": "ぎりぎり",
-      "wont_fit": "収まらない",
-      "unknown": "不明"
+      "fits": "Fits",
+      "tight": "Tight",
+      "wont_fit": "Won't fit",
+      "unknown": "Unknown"
     },
-    "fitTitle": "ノードの空き VRAM からの推定",
-    "quant": "量子化",
-    "quantAbout": "量子化とは",
-    "quantHelp": "GGUF は llama.cpp と Ollama が読み込むファイル形式です。Q4_K_M などの量子化は重みを少ないビットで保存し、小さく高速になりますが精度は少し下がります。数字が大きいほど品質が保たれ、必要なメモリが増えます。",
-    "recommended": "推奨",
+    "fitTitle": "Estimate against the node's free VRAM",
+    "quant": "Quantization",
+    "quantAbout": "What is a quantization",
+    "quantHelp": "GGUF is the file format llama.cpp and Ollama load. A quant such as Q4_K_M stores the weights in fewer bits: smaller and faster, slightly less accurate. Higher numbers keep more quality and need more memory.",
+    "recommended": "recommended",
     "disk": {
-      "ok": "ディスクは十分",
-      "tight": "ディスク残りわずか",
-      "insufficient": "ディスク不足",
-      "unknown": "ディスク不明"
+      "ok": "Disk ok",
+      "tight": "Disk tight",
+      "insufficient": "Disk too small",
+      "unknown": "Disk unknown"
     },
-    "diskNeeds": "必要 {{required}}、空き {{free}}。"
+    "diskNeeds": "Needs {{required}}, {{free}} free.",
+    "size_other": "{{size}} in {{count}} files"
   },
   "fit": {
-    "title": "VRAM の適合",
-    "perNode": "ノードごとの VRAM 適合",
+    "title": "VRAM fit",
+    "perNode": "VRAM fit per node",
     "verdict": {
-      "fits": "収まる",
-      "tight": "ぎりぎり",
-      "wont_fit": "収まりません",
-      "unknown": "不明"
+      "fits": "Fits",
+      "tight": "Tight",
+      "wont_fit": "Will not fit",
+      "unknown": "Unknown"
     },
-    "how": "{{name}} の推定方法",
+    "how": "How {{name}} was estimated",
     "source": {
-      "exact": "重みは正確なファイルサイズに基づきます。",
-      "estimated": "重みはモデル名からの推定です。",
-      "unknown": "重みのサイズは不明です。"
+      "exact": "Weights from exact file sizes.",
+      "estimated": "Weights estimated from the model name.",
+      "unknown": "Weights size unknown."
     },
-    "contextAssumed": "コンテキスト長が未設定のため、{{tokens}} トークンを想定しています。",
-    "reserved": "このノードで読み込み中のモデル用に予約された VRAM を含みます。",
-    "noNodes": "GPU ノードからまだ報告がないため、推定できません。",
-    "current": "現在",
-    "notSchedulable": "スケジュール対象外",
-    "estimateOnly": "あくまで推定です。{{note}}"
+    "contextAssumed": "No context length set: {{tokens}} tokens assumed.",
+    "reserved": "Includes VRAM reserved for models still loading on this node.",
+    "noNodes": "No GPU node has reported yet, so fit cannot be estimated.",
+    "current": "current",
+    "notSchedulable": "not schedulable",
+    "estimateOnly": "Estimate only. {{note}}"
   },
   "engine": {
-    "title": "エンジンのメトリクス",
-    "about": "エンジンのメトリクスについて",
+    "title": "Engine metrics",
+    "about": "About engine metrics",
     "health": {
-      "ok": "エンジン正常",
-      "warn": "要確認",
-      "unknown": "データはまだありません"
+      "ok": "Engine healthy",
+      "warn": "Needs attention",
+      "unknown": "No data yet"
     },
-    "unavailable": "{{engine}} では利用できません",
-    "noData": "データなし",
-    "window": "直近 1 時間。数秒ごとにエンジンから取得しています。"
+    "unavailable": "Not available for {{engine}}",
+    "noData": "no data",
+    "window": "Last hour, scraped from the engine every few seconds."
   }
 }
