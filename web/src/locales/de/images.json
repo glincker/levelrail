@@ -1,70 +1,70 @@
 {
   "dockerDegraded": {
-    "message": "Docker antwortet nicht. Deploys und Container sind pausiert.",
-    "recheck": "Erneut prüfen",
-    "rechecking": "Wird geprüft...",
-    "details": "Docker-Zustand",
-    "dismiss": "Ausblenden, bis Docker sich erholt",
+    "message": "Docker is not responding. Deploys and containers are paused.",
+    "recheck": "Re-check now",
+    "rechecking": "Checking...",
+    "details": "Docker health",
+    "dismiss": "Dismiss until Docker recovers",
     "guide": "Troubleshooting guide"
   },
   "dockerHealth": {
-    "title": "Docker-Engine",
-    "recheck": "Erneut prüfen",
-    "freeSpace": "Freier Platz",
-    "summary": "Docker {{version}} auf {{platform}}. {{reclaimable}} von {{total}} lassen sich freigeben.",
+    "title": "Docker engine",
+    "recheck": "Re-check",
+    "freeSpace": "Free space",
+    "summary": "Docker {{version}} on {{platform}}. {{reclaimable}} of {{total}} can be reclaimed.",
     "status": {
       "ok": "OK",
-      "warn": "Erfordert Aufmerksamkeit",
-      "fail": "Fehlgeschlagen",
-      "unknown": "Unbekannt"
+      "warn": "Needs attention",
+      "fail": "Failing",
+      "unknown": "Unknown"
     }
   },
   "policy": {
-    "title": "Signaturrichtlinie",
-    "validate": "Validieren",
-    "validating": "Wird validiert...",
-    "refLabel": "Zu testende Image-Referenz",
-    "refPlaceholder": "Optional: repo@sha256:... um ein Image zu verifizieren",
-    "error": "Die Signaturrichtlinie konnte nicht validiert werden.",
-    "valid": "Die Signaturrichtlinie funktioniert.",
-    "invalid": "Die Signaturrichtlinie erfordert Aufmerksamkeit.",
-    "fingerprint": "Schlüssel {{value}}.",
+    "title": "Signature policy",
+    "validate": "Validate",
+    "validating": "Validating...",
+    "refLabel": "Image reference to test",
+    "refPlaceholder": "Optional: repo@sha256:... to verify one image",
+    "error": "Could not validate the signature policy.",
+    "valid": "The signature policy is working.",
+    "invalid": "The signature policy needs attention.",
+    "fingerprint": "Key {{value}}.",
     "sample": {
-      "verified": "Das Beispiel-Image ist mit Ihrem Schlüssel signiert.",
-      "unsigned": "Das Beispiel-Image hat keine Signatur.",
-      "failed": "Das Beispiel-Image hat die Verifizierung nicht bestanden.",
-      "not_configured": "Es ist kein öffentlicher Schlüssel konfiguriert.",
-      "no_registry_digest": "Das Beispiel hat keinen Registry-Digest zum Verifizieren."
+      "verified": "The sample image is signed by your key.",
+      "unsigned": "The sample image has no signature.",
+      "failed": "The sample image failed verification.",
+      "not_configured": "No public key is configured.",
+      "no_registry_digest": "The sample has no registry digest to verify."
     },
     "issues": {
-      "key_unreadable": "Die Datei mit dem öffentlichen Schlüssel konnte nicht gelesen werden, daher sind Signaturprüfungen aus. Korrigieren Sie den Schlüsselpfad und starten Sie neu.",
-      "enforce_without_key": "Durchsetzung ist angefordert, aber es gibt keinen nutzbaren Schlüssel, daher wird nichts durchgesetzt. Legen Sie eine gültige Datei mit dem öffentlichen Schlüssel fest.",
-      "key_without_enforcement": "Ein Schlüssel ist geladen, aber die Durchsetzung ist aus, daher können unsignierte Images weiterhin übernommen werden.",
-      "sample_failed": "Das Beispiel-Image wurde nicht gegen Ihren Schlüssel verifiziert."
+      "key_unreadable": "The public key file could not be read, so signature checks are off. Fix the key path and restart.",
+      "enforce_without_key": "Enforcement is requested but there is no usable key, so nothing is enforced. Set a valid public key file.",
+      "key_without_enforcement": "A key is loaded but enforcement is off, so unsigned images can still be promoted.",
+      "sample_failed": "The sample image did not verify against your key."
     }
   },
   "signatures": {
-    "enforce": "Übernahmen erfordern eine gültige Image-Signatur.",
-    "off": "Signaturprüfungen laufen auf Anfrage."
+    "enforce": "Promotions require a valid image signature.",
+    "off": "Signature checks run on request."
   },
   "retention": {
-    "title": "Image-Aufbewahrung",
-    "description": "Wie viele neue Deploy-Images diese App für Rollbacks behält. Die Bereinigung entfernt ältere bei ihrem nächsten Lauf.",
-    "keepLabel": "Zu behaltende Images",
-    "hint": "0 folgt der globalen Einstellung, sonst {{min}} oder mehr.",
-    "preview": "Entfernungen in der Vorschau ansehen",
-    "save": "Speichern",
-    "saved": "Image-Aufbewahrung gespeichert",
-    "saveFailed": "Die Image-Aufbewahrung konnte nicht gespeichert werden",
-    "protected": "Diese App liegt in der geschützten Umgebung {{env}}, daher behält sie mindestens {{global}} Images.",
-    "wouldRemove_one": "Die nächste Bereinigung würde {{count}} Image entfernen und {{size}} freigeben.",
-    "wouldRemove_other": "Die nächste Bereinigung würde {{count}} Images entfernen und {{size}} freigeben.",
-    "alwaysKept": "Das laufende Image, Rollback-Pins, das vorherige erfolgreiche Release, mit anderen Apps geteilte Images und Images, die ein eingereihter oder zurückgehaltener Deploy braucht, bleiben immer erhalten.",
+    "title": "Image retention",
+    "description": "How many recent deploy images this app keeps for rollback. The cleanup removes older ones on its next run.",
+    "keepLabel": "Images to keep",
+    "hint": "0 follows the global setting, otherwise {{min}} or more.",
+    "preview": "Preview removals",
+    "save": "Save",
+    "saved": "Image retention saved",
+    "saveFailed": "Could not save image retention",
+    "protected": "This app is in the protected environment {{env}}, so it keeps at least {{global}} images.",
+    "alwaysKept": "The running image, rollback pins, the previous successful release, images shared with other apps and images a queued or held deploy needs are always kept.",
     "source": {
-      "app": "Behält die neuesten {{count}} Deploy-Images (an dieser App gesetzt).",
-      "app_default": "Behält die neuesten {{count}} Deploy-Images (der Standard für Apps).",
-      "global": "Behält die neuesten {{count}} Deploy-Images (die globale Einstellung, {{global}})."
-    }
+      "app": "Keeps the newest {{count}} deploy images (set on this app).",
+      "app_default": "Keeps the newest {{count}} deploy images (the default for apps).",
+      "global": "Keeps the newest {{count}} deploy images (the global setting, {{global}})."
+    },
+    "wouldRemove_one": "The next cleanup would remove {{count}} image, freeing {{size}}.",
+    "wouldRemove_other": "The next cleanup would remove {{count}} images, freeing {{size}}."
   },
   "dockerProblem": {
     "meaning": "Deploys and containers are paused until Docker answers again.",
@@ -86,18 +86,18 @@
     "collapse": "Hide details"
   },
   "lost": {
-    "title": "Verlorene Images",
-    "checkNow": "Jetzt prüfen",
-    "checking": "Wird geprüft...",
-    "loadError": "Die Image-Prüfung konnte nicht geladen werden.",
-    "retry": "Erneut versuchen",
-    "summary_one": "{{count}} Image ist nicht mehr auf dem Server. Öffne die App, um neu zu bauen oder zurückzurollen.",
-    "summary_other": "{{count}} Images sind nicht mehr auf dem Server. Öffne jede App, um neu zu bauen oder zurückzurollen.",
-    "none": "Es fehlen keine Images.",
-    "neverChecked": "Die Images wurden noch nicht geprüft.",
-    "since": "Fehlt seit {{when}}",
-    "open": "Neu bauen oder zurückrollen",
-    "openFor": "Deployments von {{app}} öffnen",
-    "more": "{{count}} weitere anzeigen"
+    "title": "Lost images",
+    "checkNow": "Check now",
+    "checking": "Checking...",
+    "loadError": "Could not load the image check.",
+    "retry": "Retry",
+    "none": "No images are missing.",
+    "neverChecked": "Images have not been checked yet.",
+    "since": "Missing since {{when}}",
+    "open": "Rebuild or roll back",
+    "openFor": "Open the deploys of {{app}}",
+    "more": "Show {{count}} more",
+    "summary_one": "{{count}} image is no longer on the server. Open the app to rebuild or roll back.",
+    "summary_other": "{{count}} images are no longer on the server. Open each app to rebuild or roll back."
   }
 }
