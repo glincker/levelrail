@@ -1,11 +1,11 @@
 {
-  "title": "ホストの準備状況",
-  "description": "このホストのカーネル設定、時刻同期、OS のサポート期限。",
-  "summary": "警告: {{total}} 件中 {{warnings}} 件",
-  "attention_other": "警告 {{count}} 件",
+  "title": "Host readiness",
+  "description": "Kernel settings, clock sync and OS support date of this host.",
+  "summary": "Warnings: {{warnings}} of {{total}} checks",
   "status": {
-    "ok": "合格",
-    "warn": "警告",
-    "unknown": "不明"
-  }
+    "ok": "Pass",
+    "warn": "Warning",
+    "unknown": "Unknown"
+  },
+  "attention_other": "{{count}} warnings"
 }
