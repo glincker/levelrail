@@ -141,9 +141,9 @@
   "signers": {
     "link": "Manage trusted signers",
     "note": "Trusted signers, check timeout and cache are runtime settings.",
+    "noneWarning": "No trusted signer is configured, so every deploy would be refused. Add a signer first.",
     "count_one": "{{count}} trusted signer configured.",
-    "count_other": "{{count}} trusted signers configured.",
-    "noneWarning": "No trusted signer is configured, so every deploy would be refused. Add a signer first."
+    "count_other": "{{count}} trusted signers configured."
   },
   "trusted": {
     "title": "Trusted signers",
@@ -214,13 +214,13 @@
     "remove": "Remove exception",
     "removeTitle": "Remove this exception?",
     "removeBody": "The rule applies again at once.",
-    "fixTicked_one": "Fix {{count}} ticked app",
-    "fixTicked_other": "Fix {{count}} ticked apps",
     "noRules": "No rules are on, so nothing is checked.",
     "usePreset": "Start with a preset below.",
+    "egress": "Set outbound traffic for {{app}}",
+    "fixTicked_one": "Fix {{count}} ticked app",
+    "fixTicked_other": "Fix {{count}} ticked apps",
     "none_one": "No open findings, checked against {{count}} rule.",
-    "none_other": "No open findings, checked against {{count}} rules.",
-    "egress": "Set outbound traffic for {{app}}"
+    "none_other": "No open findings, checked against {{count}} rules."
   },
   "fix": {
     "subtitle": "Check what changes before applying.",
@@ -241,13 +241,13 @@
     "applying": "Applying...",
     "cancel": "Cancel",
     "close": "Close",
+    "changed": "The change is no longer the one you previewed. Review the new preview, then apply again.",
     "title_one": "Fix {{count}} app",
     "title_other": "Fix {{count}} apps",
     "apply_one": "Apply to {{count}} app",
     "apply_other": "Apply to {{count}} apps",
     "someFailed_one": "{{count}} app failed.",
-    "someFailed_other": "{{count}} apps failed.",
-    "changed": "The change is no longer the one you previewed. Review the new preview, then apply again."
+    "someFailed_other": "{{count}} apps failed."
   },
   "allow": {
     "title": "Allow {{app}} until a date",
