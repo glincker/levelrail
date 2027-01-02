@@ -1,27 +1,27 @@
 {
-  "runAll": "Ejecutar todo lo pendiente",
-  "runAllHint": "Se ejecutarán {{number}} trabajos ahora, uno tras otro.",
-  "someFailed": "No se pudieron iniciar {{number}} trabajos",
-  "logs": "Registros de {{name}}",
-  "when": "Desde {{from}}, durante unos {{minutes}} minutos.",
-  "allBack": "Todo ha vuelto y no se perdió nada.",
-  "notBack": "{{name}} no ha vuelto",
-  "task": "Tarea perdida de {{app}} ({{schedule}})",
-  "backup": "Copia perdida de {{name}}",
-  "run": "Ejecutar ahora",
-  "started": "Iniciado",
-  "failed": "No se pudo iniciar",
+  "runAll": "Run all missed",
+  "runAllHint": "{{number}} jobs will run now, one after another.",
+  "someFailed": "{{number}} jobs could not be started",
+  "logs": "Logs of {{name}}",
+  "when": "Since {{from}}, for about {{minutes}} minutes.",
+  "allBack": "Everything is back and nothing was missed.",
+  "notBack": "{{name}} is not back",
+  "task": "Missed job of {{app}} ({{schedule}})",
+  "backup": "Missed backup of {{name}}",
+  "run": "Run now",
+  "started": "Started",
+  "failed": "Could not start it",
   "kind": {
-    "reboot": "El servidor se reinició",
-    "restart": "Levelrail estuvo caído",
-    "uplink": "La conexión a internet estuvo caída"
+    "reboot": "The server rebooted",
+    "restart": "Levelrail was down",
+    "uplink": "The internet uplink was down"
   },
-  "restart": "Reiniciar",
-  "restartApp": "Reiniciar {{name}}",
-  "appsUnknown": "No se pudo leer la lista de aplicaciones, así que no se sabe si todas volvieron.",
+  "restart": "Restart",
+  "restartApp": "Restart {{name}}",
+  "appsUnknown": "The list of apps could not be read, so it is unknown whether all are back.",
   "notify": {
-    "title": "Avisar tras un reinicio",
-    "description": "Enviar un mensaje con el tiempo de inactividad y las apps que no volvieron.",
-    "noChannels": "Todavía no hay canales de notificación para todo el servidor."
+    "title": "Notify after a reboot or restart",
+    "description": "Send one message with the downtime and any apps that did not come back.",
+    "noChannels": "No server wide notification channels yet."
   }
 }
