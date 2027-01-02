@@ -1,24 +1,24 @@
 {
   "field": {
-    "label": "Réseaux autorisés",
+    "label": "Allowed networks",
     "placeholder": "203.0.113.0/24, 2001:db8::/32",
-    "hint": "Facultatif. Séparez les CIDR ou adresses par des virgules. Laissez vide pour autoriser toute adresse.",
-    "invalid": "Adresse ou CIDR non valide : {{entries}}",
-    "tooMany": "{{max}} entrées au maximum."
+    "hint": "Optional. Separate CIDRs or addresses with commas. Leave empty to allow any address.",
+    "invalid": "Not a valid address or CIDR: {{entries}}",
+    "tooMany": "At most {{max}} entries."
   },
   "badge": {
-    "label": "Réseaux : {{count}}",
-    "title": "Fonctionne uniquement depuis : {{list}}"
+    "label": "Networks: {{count}}",
+    "title": "Only works from: {{list}}"
   },
   "edit": {
-    "button": "Réseaux",
-    "aria": "Modifier les réseaux autorisés de {{name}}",
-    "title": "Réseaux autorisés de {{name}}",
-    "description": "Le token ne fonctionne que depuis ces adresses. Videz le champ pour autoriser toute adresse.",
-    "save": "Enregistrer",
-    "saving": "Enregistrement...",
-    "cancel": "Annuler",
-    "saved": "Réseaux autorisés enregistrés.",
-    "cleared": "Limite de réseau retirée."
+    "button": "Networks",
+    "aria": "Edit allowed networks for {{name}}",
+    "title": "Allowed networks for {{name}}",
+    "description": "The token only works from these addresses. Clear the field to allow any address.",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "saved": "Allowed networks saved.",
+    "cleared": "Network limit removed."
   }
 }
