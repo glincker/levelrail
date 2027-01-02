@@ -1,43 +1,42 @@
 {
-  "title": "Sécurisez votre compte avec la 2FA",
+  "title": "Secure your account with 2FA",
   "slides": {
-    "label": "Fonctionnement de la connexion 2FA",
-    "password": "Un mot de passe volé ne suffit pas pour entrer.",
-    "phone": "Votre téléphone affiche un nouveau code toutes les 30 secondes.",
-    "done": "Saisissez le code et vous êtes connecté.",
-    "pause": "Mettre l'animation en pause",
-    "play": "Lire l'animation"
+    "label": "How two-factor sign-in works",
+    "password": "A stolen password is not enough to get in.",
+    "phone": "Your phone shows a new code every 30 seconds.",
+    "done": "Enter the code and you are in.",
+    "pause": "Pause animation",
+    "play": "Play animation"
   },
   "preview": {
-    "label": "Codes d'exemple, non réels",
-    "app": "Authentificateur",
+    "label": "Example codes, not real",
+    "app": "Authenticator",
     "account": {
       "google": "Google",
       "github": "GitHub"
     }
   },
-  "future": "Une application d'authentification pourrait devenir obligatoire à l'avenir.",
-  "remind": "Me le rappeler dans 1 jour",
-  "setup": "Configurer l'application d'authentification",
-  "codesLow_one": "Plus que {{count}} code de récupération",
-  "codesLow_many": "{{count}} codes de récupération restants",
-  "codesLow_other": "{{count}} codes de récupération restants",
-  "newCodes": "Obtenir de nouveaux codes",
+  "future": "An authenticator app may be required in the future.",
+  "remind": "Remind me in 1 day",
+  "setup": "Set up authenticator app",
+  "newCodes": "Get new codes",
   "intro": {
-    "body": "Trois étapes rapides, environ une minute.",
+    "body": "Three quick steps, about a minute.",
     "app": {
-      "title": "Ouvrez une application d'authentification",
-      "body": "Sur votre téléphone ou dans votre gestionnaire de mots de passe."
+      "title": "Open an authenticator app",
+      "body": "On your phone or in your password manager."
     },
     "scan": {
-      "title": "Scannez et confirmez",
-      "body": "Scannez un QR code, puis saisissez les 6 chiffres affichés."
+      "title": "Scan and confirm",
+      "body": "Scan a QR code, then type the 6 digits it shows."
     },
     "recovery": {
-      "title": "Enregistrez vos codes de récupération",
-      "body": "Ils vous permettent d'entrer si vous perdez votre téléphone."
+      "title": "Save your recovery codes",
+      "body": "They get you in if you lose your phone."
     },
-    "worksWith": "Compatible avec",
-    "continue": "Continuer"
-  }
+    "worksWith": "Works with",
+    "continue": "Continue"
+  },
+  "codesLow_one": "Only {{count}} recovery code left",
+  "codesLow_other": "{{count}} recovery codes left"
 }
