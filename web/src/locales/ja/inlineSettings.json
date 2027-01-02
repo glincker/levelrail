@@ -1,48 +1,48 @@
 {
-  "change": "変更",
-  "changeLabel": "{{title}}を変更",
+  "change": "Change",
+  "changeLabel": "Change {{title}}",
   "dialog": {
-    "retry": "再試行",
-    "done": "完了"
+    "retry": "Try again",
+    "done": "Done"
   },
   "titles": {
-    "disk": "ディスク容量の上限",
-    "logs": "ログ予算",
-    "localBackups": "ローカルバックアップの上限",
-    "sshPorts": "SSH ポート",
-    "geoip": "GeoIP データベース",
-    "bots": "ボットリスト",
-    "secretReveal": "シークレットの表示",
-    "advisories": "セキュリティ勧告フィード",
-    "exportPrivate": "プライベートネットワークへのエクスポート",
-    "importPrivate": "プライベートネットワークからのインポート",
-    "trustedProxies": "信頼するプロキシ"
+    "disk": "disk space limits",
+    "logs": "log budgets",
+    "localBackups": "local backup limits",
+    "sshPorts": "SSH ports",
+    "geoip": "the GeoIP database",
+    "bots": "the bot list",
+    "secretReveal": "secret reveal",
+    "advisories": "the advisory feed",
+    "exportPrivate": "private network exports",
+    "importPrivate": "private network imports",
+    "trustedProxies": "trusted proxies"
   },
   "mesh": {
-    "off": "サーバー同士がプライベートに通信できないため、アプリは別のサーバーのデータベースを使えません。",
-    "pinned": "サーバーの {{envVar}} によりオフに固定されています。ここでオンにするには、サーバーで削除してください。"
+    "off": "Servers cannot reach each other privately, so an app cannot use a database on another server.",
+    "pinned": "{{envVar}} on the server keeps this off. Remove it there to turn it on here."
   },
   "session": {
-    "title": "あなたのセッション",
-    "hint": "サインイン中のすべてのブラウザを確認し、個別にサインアウトできます。",
-    "manage": "セッションを管理"
+    "title": "Your sessions",
+    "hint": "See every signed-in browser and sign any of them out.",
+    "manage": "Manage sessions"
   },
   "login": {
-    "secondFactorHint": "コードやパスキーがあれば、パスワードだけを知る人を防げます。",
-    "on": "オン",
-    "off": "オフ",
-    "setUpTwoFactor": "2 要素認証を設定",
-    "manageTwoFactor": "2 要素認証を管理",
-    "addPasskey": "パスキーを追加",
-    "managePasskeys": "パスキーを管理",
-    "manageProviders": "プロバイダーを管理"
+    "secondFactorHint": "A code or passkey stops someone who only has your password.",
+    "on": "On",
+    "off": "Off",
+    "setUpTwoFactor": "Set up two-factor",
+    "manageTwoFactor": "Manage two-factor",
+    "addPasskey": "Add a passkey",
+    "managePasskeys": "Manage passkeys",
+    "manageProviders": "Manage providers"
   },
   "preview": {
-    "run": "今すぐプレビュー",
-    "running": "確認中...",
-    "result": "{{size}} を解放できます"
+    "run": "Preview now",
+    "running": "Checking...",
+    "result": "{{size}} could be freed"
   },
   "trustedProxies": {
-    "managed": "ライブ設定として管理されています。「変更」からリストを編集できます。"
+    "managed": "Kept as a live setting. Use Change to edit the list."
   }
 }
