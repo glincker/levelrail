@@ -1,67 +1,67 @@
 {
-  "title": "Salir en vivo",
-  "pageTitle": "Salir en vivo: {{name}}",
-  "intro": "Una sola lista desde tu aplicación en ejecución hasta https en tu dominio. Cada paso muestra lo que se encontró y lo único que debes hacer a continuación.",
-  "domainLabel": "Dominio",
-  "noDomain": "Aún no hay dominio. Los primeros pasos funcionan sin uno.",
-  "loading": "Comprobando tu configuración",
-  "loadFailed": "No se pudo cargar la lista: {{message}}",
-  "retry": "Reintentar",
-  "recheck": "Comprobar de nuevo",
-  "openSite": "Abrir {{url}}",
+  "title": "Go live",
+  "pageTitle": "Go live: {{name}}",
+  "intro": "One checklist from your running app to https on your domain. Each step shows what was found and the one thing to do next.",
+  "domainLabel": "Domain",
+  "noDomain": "No domain yet. The first steps work without one.",
+  "loading": "Checking your setup",
+  "loadFailed": "The checklist could not be loaded: {{message}}",
+  "retry": "Retry",
+  "recheck": "Check again",
+  "openSite": "Open {{url}}",
   "state": {
-    "not_live": "No está en vivo",
-    "waiting_dns": "Esperando DNS",
-    "waiting_certificate": "Esperando el certificado",
-    "live": "En vivo",
-    "needs_attention": "Requiere atención"
+    "not_live": "Not live",
+    "waiting_dns": "Waiting for DNS",
+    "waiting_certificate": "Waiting for certificate",
+    "live": "Live",
+    "needs_attention": "Needs attention"
   },
   "status": {
-    "ok": "Hecho",
-    "warn": "Advertencia",
-    "fail": "Requiere acción",
-    "pending": "En espera",
-    "unknown": "Desconocido"
+    "ok": "Done",
+    "warn": "Warning",
+    "fail": "Needs action",
+    "pending": "Waiting",
+    "unknown": "Unknown"
   },
   "announce": "{{title}}: {{status}}",
-  "nextCheck": "Próxima comprobación {{time}}",
-  "copy": "Copiar",
-  "copied": "Copiado",
-  "copyValue": "Copiar {{label}}",
-  "blocked": "Aún no disponible: {{reason}}",
-  "actionFailed": "La acción falló: {{message}}",
+  "nextCheck": "Next check {{time}}",
+  "copy": "Copy",
+  "copied": "Copied",
+  "copyValue": "Copy {{label}}",
+  "blocked": "Not available yet: {{reason}}",
+  "actionFailed": "The action failed: {{message}}",
   "scope": {
-    "control_plane_host": "Se comprueba desde este servidor. No puede demostrar que el resto de internet llegue a él. Un certificado de Let's Encrypt es esa prueba, porque Let's Encrypt validó el dominio desde fuera."
+    "control_plane_host": "Checked from this server. It cannot prove the wider internet can reach it. A Let's Encrypt certificate is that proof, because Let's Encrypt validated the domain from outside."
   },
-  "records": "Registros por crear",
+  "records": "Records to create",
   "provider": {
-    "title": "Pasos del firewall de {{name}}",
-    "ports": "Abre estos puertos de entrada",
-    "docs": "Abrir la guía de {{name}}",
-    "portRule": "{{port}}/{{protocol}} desde {{source}}"
+    "title": "{{name}} firewall steps",
+    "ports": "Open these inbound ports",
+    "docs": "Open the {{name}} guide",
+    "portRule": "{{port}}/{{protocol}} from {{source}}"
   },
   "fix": {
-    "title": "¿Abrir los puertos 80 y 443?",
-    "description": "Esto cambia el firewall del host. Solo se abren estos puertos, no se toca ninguna otra regla y un firewall desactivado sigue desactivado.",
-    "willRun": "Se ejecutará: {{command}}",
-    "undo": "Para deshacer: {{command}}",
-    "notPersistent": "La regla se pierde al reiniciar a menos que guardes las reglas de tu firewall.",
-    "confirm": "Abrir puertos",
-    "pending": "Abriendo",
-    "refused": "No es automático: {{reason}}"
+    "title": "Open ports 80 and 443?",
+    "description": "This changes the host firewall. Only these ports are opened, no other rule is touched, and a disabled firewall stays disabled.",
+    "willRun": "Will run: {{command}}",
+    "undo": "Undo with: {{command}}",
+    "notPersistent": "The rule is lost on reboot unless you save your firewall rules.",
+    "confirm": "Open ports",
+    "pending": "Opening",
+    "refused": "Not automatic: {{reason}}"
   },
   "timeline": {
-    "title": "Actividad",
-    "empty": "Todavía no ha pasado nada.",
-    "scheduled": "Programado"
+    "title": "Activity",
+    "empty": "Nothing has happened yet.",
+    "scheduled": "Scheduled"
   },
   "badge": {
-    "link": "Abrir la lista para salir en vivo de {{domain}}"
+    "link": "Open the go live checklist for {{domain}}"
   },
   "cta": {
-    "title": "Tu aplicación está en ejecución: ponla en vivo en tu dominio",
-    "body": "Apunta un dominio a ella y obtén un certificado automático, con el estado en vivo en cada paso.",
-    "button": "Salir en vivo"
+    "title": "Your app is running: make it live on your domain",
+    "body": "Point a domain at it and get an automatic certificate, with live status at every step.",
+    "button": "Go live"
   },
-  "diagnoseLink": "Abrir la lista para salir en vivo"
+  "diagnoseLink": "Open the go live checklist"
 }
