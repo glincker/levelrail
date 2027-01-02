@@ -23,8 +23,6 @@
     "wait": "wait"
   },
   "previewLabel": "Deploy preview",
-  "previewChanges_one": "{{count}} would redeploy",
-  "previewChanges_other": "{{count}} would redeploy",
   "previewNone": "Nothing would change",
   "previewMore": "+{{count}} more",
   "previewChange_image": "image",
@@ -34,5 +32,7 @@
   "previewDetail_envAdded": "+{{count}} env",
   "previewDetail_envRemoved": "-{{count}} env",
   "previewDetail_envChanged": "~{{count}} env",
-  "previewDetail_ports": "port {{to}}"
+  "previewDetail_ports": "port {{to}}",
+  "previewChanges_one": "{{count}} would redeploy",
+  "previewChanges_other": "{{count}} would redeploy"
 }
