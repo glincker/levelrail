@@ -1,378 +1,377 @@
 {
   "statusCheck": {
-    "checked": "確認日時: {{time}}",
-    "refresh": "再読み込み"
+    "checked": "Checked {{time}}",
+    "refresh": "Refresh"
   },
   "needsAttention": {
-    "askAi": "AIに質問",
-    "review": "確認",
-    "retryCopy": "コピーを再試行",
-    "openDatabase": "データベースを開く",
-    "runAgain": "再実行",
-    "openTasks": "タスクを開く"
+    "askAi": "Ask AI",
+    "review": "Review",
+    "retryCopy": "Retry the copy",
+    "openDatabase": "Open database",
+    "runAgain": "Run again",
+    "openTasks": "Open tasks"
   },
   "fleet": {
     "reserved": {
-      "title": "予約量と使用量",
-      "subtitle": "実行中の {{active}} 件のアプリとデータベース(レプリカを含む)に設定された上限です。停止中の {{suspended}} 件は含まれません。",
+      "title": "Reserved versus used",
+      "subtitle": "Configured limits of {{active}} running apps and databases, replicas included. {{suspended}} stopped are left out.",
       "cpu": "CPU",
-      "memory": "メモリ",
-      "cores_other": "コア",
-      "reserved": "予約済み",
-      "used": "現在の使用量",
-      "capacity": "容量",
-      "unknown": "未報告",
-      "cpuCapacityScope": "CPU容量はコントロールプレーンノードのコア数です。",
-      "capacityPartial": "{{total}} 台中 {{known}} 台のノードが容量を報告しています。",
-      "reservedBar": "{{resource}}の予約量",
-      "usedBar": "{{resource}}の使用量",
+      "memory": "Memory",
+      "reserved": "Reserved",
+      "used": "Used now",
+      "capacity": "Capacity",
+      "unknown": "Not reported",
+      "cpuCapacityScope": "CPU capacity is the cores of the control plane node.",
+      "capacityPartial": "Capacity reported by {{known}} of {{total}} nodes.",
+      "reservedBar": "{{resource}} reserved",
+      "usedBar": "{{resource}} used",
       "verdict": {
-        "overCommitted": "このサーバーの容量を {{amount}} 超えて割り当てています",
-        "idle": "予約済みですが未使用です",
-        "headroom": "十分な余裕があります",
-        "noLimits": "上限が設定されていません",
-        "unknownCapacity": "容量が完全には報告されていません"
+        "overCommitted": "Promised more than this server has, by {{amount}}",
+        "idle": "Reserved but idle",
+        "headroom": "Healthy headroom",
+        "noLimits": "No limits set",
+        "unknownCapacity": "Capacity not fully reported"
       },
       "noLimit": {
-        "cpu_other": "{{count}} 個のコンテナにCPU上限がなく、集計に含まれていません。",
-        "memory_other": "{{count}} 個のコンテナにメモリ上限がなく、集計に含まれていません。"
+        "cpu_other": "{{count}} containers have no CPU limit and are not counted.",
+        "memory_other": "{{count}} containers have no memory limit and are not counted."
       },
-      "breakdown": "グループ別の予約量",
-      "groupBy": "グループ化",
+      "breakdown": "Reserved by group",
+      "groupBy": "Group by",
       "by": {
-        "project": "プロジェクト",
-        "environment": "環境"
+        "project": "Project",
+        "environment": "Environment"
       },
-      "colReserved": "予約済み",
-      "colUsed": "使用中",
-      "pairHint": "CPUコア数 / メモリ。",
-      "unsetInGroup_other": "上限なし {{count}} 件",
-      "noProject": "プロジェクトなし",
-      "noEnvironment": "環境なし",
-      "topReservers": "予約量の多いリソース",
-      "noReservers": "上限が設定されているリソースはまだありません。",
+      "colReserved": "Reserved",
+      "colUsed": "Used",
+      "pairHint": "CPU cores / memory.",
+      "noProject": "No project",
+      "noEnvironment": "No environment",
+      "topReservers": "Top reserving resources",
+      "noReservers": "No resource has a limit set yet.",
       "kind": {
-        "app": "アプリ",
-        "database": "データベース"
-      }
+        "app": "App",
+        "database": "Database"
+      },
+      "cores_other": "cores",
+      "unsetInGroup_other": "{{count}} without limits"
     },
     "storage": {
-      "title": "ストレージ",
-      "scope": "ボリュームのサイズはコントロールプレーンノードのものです。バックアップのサイズはすべてのノードを対象とします。",
-      "databaseVolumes": "データベースのボリューム",
-      "appVolumes": "アプリのボリューム",
-      "unknownSizes_other": "サイズ不明のボリューム {{count}} 件",
-      "backups": "保存済みバックアップ",
-      "backupCount_other": "バックアップ {{count}} 件",
-      "total": "合計",
-      "totalHint": "ボリュームとバックアップの合計です。",
-      "largestVolumes": "サイズの大きいボリューム",
-      "largestBackups": "サイズの大きいバックアップセット",
-      "noVolumes": "報告されたボリュームサイズはありません。",
-      "notReported": "サイズは未報告です。",
-      "noBackups": "成功したバックアップはまだありません。"
+      "title": "Storage",
+      "scope": "Volume sizes cover the control plane node. Backup sizes cover every node.",
+      "databaseVolumes": "Database volumes",
+      "appVolumes": "App volumes",
+      "backups": "Backups stored",
+      "total": "Total",
+      "totalHint": "Volumes plus backups.",
+      "largestVolumes": "Largest volumes",
+      "largestBackups": "Largest backup sets",
+      "noVolumes": "No volume sizes reported.",
+      "notReported": "Size not reported.",
+      "noBackups": "No successful backups yet.",
+      "unknownSizes_other": "{{count}} volume sizes unknown",
+      "backupCount_other": "{{count}} backups"
     }
   },
   "status": {
-    "ok": "すべて動いています",
-    "incidents_other": "インシデント {{count}} 件"
+    "ok": "Everything is running",
+    "incidents_other": "{{count}} incidents"
   },
   "tiles": {
-    "appsRunning": "実行中のアプリ",
-    "requests": "リクエスト",
-    "errorRate": "失敗したリクエスト",
-    "noTraffic": "まだ訪問者はいません",
-    "deploys24h": "更新、24時間",
-    "gpus": "GPU",
-    "nodesOnline": "オンラインのサーバー",
-    "lastHour": "直近1時間、全アプリ。",
-    "addDomain": "ドメインを追加",
-    "deployApp": "アプリをデプロイ",
-    "idle": "アイドル"
+    "appsRunning": "Apps running",
+    "requests": "Requests",
+    "errorRate": "Failed requests",
+    "noTraffic": "No visitors yet",
+    "deploys24h": "Updates, 24 h",
+    "gpus": "GPUs",
+    "nodesOnline": "Servers online",
+    "lastHour": "Last hour, all apps.",
+    "addDomain": "Add a domain",
+    "deployApp": "Deploy an app",
+    "idle": "Idle"
   },
   "resources": {
-    "title": "リソース",
-    "controlPlane": "コントロールプレーン",
+    "title": "Resources",
+    "controlPlane": "Control plane",
     "cpu": "CPU",
-    "memory": "メモリ",
-    "disk": "ディスク",
-    "cpuOfCores": "{{cores}} コア中 {{percent}}%",
-    "cpuContainers": "コンテナ全体で {{percent}}%",
-    "noReadings": "このノードからのホストの測定値はまだありません。",
-    "memoryBreakdown": "メモリの内訳",
+    "memory": "Memory",
+    "disk": "Disk",
+    "cpuOfCores": "{{percent}}% of {{cores}} cores",
+    "cpuContainers": "{{percent}}% across containers",
+    "noReadings": "No host readings from this node yet.",
+    "memoryBreakdown": "Memory breakdown",
     "segment": {
       "levelrail": "{{brand}}",
-      "apps": "アプリ",
-      "databases": "データベース",
-      "other": "その他のコンテナ",
-      "system": "システム",
-      "free": "空き"
+      "apps": "Apps",
+      "databases": "Databases",
+      "other": "Other containers",
+      "system": "System",
+      "free": "Free"
     },
     "segmentHelp": {
-      "levelrail": "コントロールプレーンとノードエージェント",
-      "apps": "デプロイ済みアプリのコンテナ",
-      "databases": "管理対象データベースのコンテナ",
-      "other": "このサーバー上で実行中ですが、{{brand}}では管理されていません",
-      "system": "カーネル、ページキャッシュ、その他のプロセス",
-      "free": "まだ利用可能なメモリ"
+      "levelrail": "The control plane and node agent",
+      "apps": "Containers of your deployed apps",
+      "databases": "Containers of your managed databases",
+      "other": "Running on this server but not managed by {{brand}}",
+      "system": "Kernel, page cache and other processes",
+      "free": "Memory still available"
     },
-    "notManaged": "{{brand}}の管理対象外",
-    "topConsumers": "消費量の多いもの",
-    "sortBy": "並べ替え",
+    "notManaged": "Not managed by {{brand}}",
+    "topConsumers": "Top consumers",
+    "sortBy": "Sort by",
     "sort": {
-      "memory": "メモリ",
+      "memory": "Memory",
       "cpu": "CPU"
     },
     "kind": {
-      "app": "アプリ",
-      "database": "データベース",
-      "other": "コンテナ"
+      "app": "App",
+      "database": "Database",
+      "other": "Container"
     },
-    "requestTrend": "{{name}} のリクエスト推移",
-    "viewAll_other": "{{count}} 件すべてを表示",
-    "showLess": "表示を減らす",
-    "databasesLine_other": "データベース {{count}} 件",
-    "serversLine_other": "サーバー {{count}} 台"
+    "requestTrend": "{{name}} request trend",
+    "showLess": "Show fewer",
+    "viewAll_other": "View all {{count}}",
+    "databasesLine_other": "{{count}} databases",
+    "serversLine_other": "{{count}} servers"
   },
   "recommendations": {
-    "line_other": "おすすめ {{count}} 件"
+    "line_other": "{{count}} recommendations"
   },
   "usageDetails": {
-    "title": "使用状況の詳細"
+    "title": "Usage details"
   },
   "hero": {
-    "title": "ダッシュボード"
+    "title": "Dashboard"
   },
   "banners": {
-    "httpsTitle": "このダッシュボードは暗号化されていないHTTPで提供されています",
-    "httpsDetail": "パスワードとセッションが暗号化されずに送信されます。DNSは不要で、ワンクリックでHTTPSを有効にできます。",
-    "httpsAction": "HTTPSを有効化",
-    "doctorTitle_other": "Doctorが {{count}} 件の問題を検出しました",
-    "doctorDetail": "それぞれに修正方法または次の手順があります。",
-    "doctorAction": "Doctorを開く",
-    "nodesTitle_other": "{{count}} 台のノードがオフラインです",
-    "nodesDetail": "このサーバー上のアプリは動作し続けますが、変更はできず、訪問者は他のサーバー経由でもアクセスできません。",
-    "nodesAction": "ノードを表示"
+    "httpsTitle": "This dashboard is on plain HTTP",
+    "httpsDetail": "Passwords and sessions travel unencrypted. Turn on HTTPS in one click, no DNS needed.",
+    "httpsAction": "Enable HTTPS",
+    "doctorDetail": "Each one has a fix or a next step.",
+    "doctorAction": "Open Doctor",
+    "nodesDetail": "Apps on this server keep running, but you cannot change them, and visitors cannot reach them through the other servers.",
+    "nodesAction": "View nodes",
+    "doctorTitle_other": "Doctor found {{count}} problems",
+    "nodesTitle_other": "{{count}} nodes are offline"
   },
   "nextSteps": {
-    "title": "おすすめの次のステップ",
-    "seeAll": "ステータスページ",
-    "continue": "続ける",
-    "setupProgress": "セットアップ {{percent}}% 完了"
+    "title": "Recommended next steps",
+    "seeAll": "Status page",
+    "continue": "Continue",
+    "setupProgress": "Setup {{percent}}% ready"
   },
   "deploys": {
-    "title": "最近のデプロイ",
-    "empty": "デプロイはまだありません。接続したリポジトリにpushすると、ここに表示されます。",
-    "emptyScoped": "このスコープのアプリのデプロイはまだありません。",
+    "title": "Recent deploys",
+    "empty": "No deploys yet. Push to a connected repo and they show up here.",
+    "emptyScoped": "No deploys yet for the apps in this scope.",
     "status": {
-      "succeeded": "デプロイ済み",
-      "failed": "失敗",
-      "running": "デプロイ中",
-      "held": "保留中",
-      "awaiting_approval": "承認待ち",
-      "superseded": "置き換え済み",
-      "queued": "待機中",
-      "canceled": "キャンセル済み",
-      "pending": "ノードの復帰まで待機中",
-      "refused": "拒否",
-      "rolled_back": "ロールバック済み"
+      "succeeded": "Deployed",
+      "failed": "Failed",
+      "running": "Deploying",
+      "held": "Held",
+      "awaiting_approval": "Awaiting approval",
+      "superseded": "Superseded",
+      "queued": "Queued",
+      "canceled": "Canceled",
+      "pending": "Queued until node returns",
+      "refused": "Refused",
+      "rolled_back": "Rolled back"
     },
-    "new": "新着",
-    "connectRepo": "リポジトリを接続"
+    "new": "New",
+    "connectRepo": "Connect a repository"
   },
   "strip": {
-    "unchecked": "一部を確認できないため、状態は不明です",
-    "nodeOffline_other": "{{count}} 台のノードがオフラインです: {{names}}",
-    "nodeOfflineMoreLabel_one": "ほか {{count}} 台のオフラインノード、ノードを開く",
-    "nodeOfflineMoreLabel_other": "ほか {{count}} 台のオフラインノード、ノードを開く",
-    "ok_other": "全 {{count}} 件のアプリが正常です",
-    "issues_other": "対応が必要な項目が {{count}} 件あります",
-    "causes_other": "{{causes}} 件の根本原因による {{count}} 件の問題",
-    "details": "詳細",
-    "notices_other": "お知らせ {{count}} 件",
-    "warnings_other": "警告 {{count}} 件",
-    "showSnoozed_other": "スヌーズ中の {{count}} 件を表示"
+    "unchecked": "Could not check everything, health is unknown",
+    "details": "Details",
+    "nodeOffline_other": "{{count}} nodes offline: {{names}}",
+    "nodeOfflineMoreLabel_other": "{{count}} more offline nodes, open nodes",
+    "ok_other": "All {{count}} apps healthy",
+    "issues_other": "{{count}} things need attention",
+    "causes_other": "{{count}} issues from {{causes}} root causes",
+    "notices_other": "{{count}} notices",
+    "warnings_other": "{{count}} warnings",
+    "showSnoozed_other": "Show {{count}} snoozed"
   },
   "scope": {
-    "label": "{{name}} を表示中",
-    "clear": "スコープを解除してすべてのプロジェクトを表示",
-    "allProjects": "すべてのプロジェクト",
-    "instanceWide": "すべてのプロジェクト",
-    "instanceWideHint": "インスタンス全体の値です。選択したプロジェクトや環境では絞り込まれません。"
+    "label": "Showing {{name}}",
+    "clear": "Clear scope, show all projects",
+    "allProjects": "All projects",
+    "instanceWide": "All projects",
+    "instanceWideHint": "Instance-wide. Not filtered by the project or environment you picked."
   },
   "apps": {
-    "title": "アプリ",
-    "search": "アプリを検索",
-    "none": "一致するアプリはありません。",
-    "emptyScopedTitle": "{{scope}} にはまだアプリがありません",
-    "emptyScopedBody": "ここでデプロイするとこのスコープに表示されます。すべてを表示するには、すべてのプロジェクトに切り替えてください。",
-    "emptyScopedClear": "すべてのプロジェクトを表示",
-    "viewAll": "{{count}} 件すべてを表示",
+    "title": "Apps",
+    "search": "Search apps",
+    "none": "No apps match.",
+    "emptyScopedTitle": "No apps in {{scope}} yet",
+    "emptyScopedBody": "Deploy one here and it appears in this scope, or switch to all projects to see everything.",
+    "emptyScopedClear": "Show all projects",
+    "viewAll": "View all {{count}}",
     "view": {
-      "grid": "グリッド表示",
-      "list": "リスト表示"
+      "grid": "Grid view",
+      "list": "List view"
     },
-    "open": "{{domain}} を開く",
-    "clearSearch": "検索をクリア",
-    "logs": "{{name}} のログ"
+    "open": "Open {{domain}}",
+    "clearSearch": "Clear search",
+    "logs": "Logs for {{name}}"
   },
   "widgets": {
-    "attention": "おすすめの次のステップ",
-    "apps": "アプリ",
-    "activity": "最近のデプロイ",
-    "fleet": "フリート",
-    "resources": "リソース",
-    "advisor": "リソースアドバイザー",
-    "alerts": "最近のアラート",
-    "usage": "使用状況の詳細",
-    "sleep": "アイドル時スリープ"
+    "attention": "Recommended next steps",
+    "apps": "Apps",
+    "activity": "Recent deploys",
+    "fleet": "Fleet",
+    "resources": "Resources",
+    "advisor": "Resource advisor",
+    "alerts": "Recent alerts",
+    "usage": "Usage details",
+    "sleep": "Sleep when idle"
   },
   "customize": {
-    "edit": "カスタマイズ",
-    "done": "完了",
-    "reset": "レイアウトをリセット",
-    "show": "{{name}} を表示",
-    "moveUp": "{{name}} を上へ移動",
-    "moveDown": "{{name}} を下へ移動",
-    "hide": "{{name}} を非表示",
-    "toMore": "{{name}} を「その他」に移動",
-    "toDashboard": "{{name}} をダッシュボードに表示",
-    "toMoreShort": "その他へ",
-    "toDashboardShort": "表示",
-    "moreCards": "その他 ({{count}})"
+    "edit": "Customize",
+    "done": "Done",
+    "reset": "Reset layout",
+    "show": "Show {{name}}",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "hide": "Hide {{name}}",
+    "toMore": "Move {{name}} to More",
+    "toDashboard": "Show {{name}} on the dashboard",
+    "toMoreShort": "To More",
+    "toDashboardShort": "Show",
+    "moreCards": "More ({{count}})"
   },
   "newApp": {
-    "label": "新規アプリ",
-    "more": "その他のデプロイ方法",
+    "label": "New app",
+    "more": "More ways to deploy",
     "items": {
       "git": {
-        "title": "Gitリポジトリから",
-        "hint": "pushのたびにビルドしてデプロイします"
+        "title": "From a Git repo",
+        "hint": "Build and deploy on every push"
       },
       "image": {
-        "title": "Dockerイメージから",
-        "hint": "ビルド済みのイメージをプルします"
+        "title": "From a Docker image",
+        "hint": "Pull a prebuilt image"
       },
       "template": {
-        "title": "テンプレートから",
-        "hint": "n8n、Gitea、MinIOなど"
+        "title": "From a template",
+        "hint": "n8n, Gitea, MinIO and more"
       },
       "compose": {
-        "title": "Docker Composeから",
-        "hint": "ファイル内のすべてのサービスをデプロイします"
+        "title": "From Docker Compose",
+        "hint": "Deploy every service in a file"
       },
       "database": {
-        "title": "データベース",
-        "hint": "Postgres、MySQL、Redisなど"
+        "title": "A database",
+        "hint": "Postgres, MySQL, Redis and more"
       }
     }
   },
   "copyRetry": {
-    "title": "{{name}} へのコピーを再試行",
-    "description": "前回のソースが入力されています。パスワードをもう一度入力してください。パスワードは保存されません。ソースが暗号化を必須とする場合、コピーは自動的にTLSで再試行されます。",
-    "loading": "前回の試行を読み込み中...",
-    "missing": "このデータベースには再試行できるコピーがありません。"
+    "title": "Retry the copy into {{name}}",
+    "description": "The previous source is filled in. Enter the password again. It is never stored. If the source requires encryption, the copy retries with TLS automatically.",
+    "loading": "Loading the previous attempt...",
+    "missing": "This database has no copy to retry."
   },
   "snooze": {
-    "label": "1日スヌーズ",
-    "done_other": "{{count}} 件を1日スヌーズしました。",
-    "undo": "元に戻す"
+    "label": "Snooze for a day",
+    "undo": "Undo",
+    "done_other": "Snoozed {{count}} items for a day."
   },
   "tabs": {
-    "label": "ダッシュボードのビュー",
-    "start": "スタート",
-    "metrics": "メトリクス",
-    "more": "その他のビュー",
-    "hiddenSuffix": "{{name}}(非表示)",
-    "addTitle": "新規ダッシュボード",
-    "addDescription": "既成のダッシュボードから始めるか、空のダッシュボードから始めます。",
-    "empty": "空白",
-    "metricsNote": "フリート全体の合計です。カスタマイズして自分用のコピーを作成できます。",
-    "customize": "カスタマイズ",
-    "emptyName": "無題のダッシュボード",
-    "metricsEmptyTitle": "メトリクスはまだありません",
-    "metricsEmptyBody": "最初のアプリが実行されるとメトリクスが表示されます。アプリをデプロイすると、CPU、メモリ、トラフィックがここに表示されます。",
-    "metricsEmptyAction": "最初のアプリをデプロイ",
-    "actions": "{{name}} の操作",
-    "add": "新しいボード",
-    "moveLeft": "左へ移動",
-    "moveRight": "右へ移動",
-    "hide": "タブを隠す",
-    "emptyHint": "空の状態から始めてウィジェットを追加します。"
+    "label": "Dashboard views",
+    "start": "Start",
+    "metrics": "Metrics",
+    "more": "More views",
+    "hiddenSuffix": "{{name}} (hidden)",
+    "addTitle": "New dashboard",
+    "addDescription": "Start from a ready-made dashboard, or begin with an empty one.",
+    "empty": "Blank",
+    "metricsNote": "Fleet-wide totals. Customize it to make your own copy.",
+    "customize": "Customize",
+    "emptyName": "Untitled dashboard",
+    "metricsEmptyTitle": "No metrics yet",
+    "metricsEmptyBody": "Metrics appear once your first app is running. Deploy one to see CPU, memory and traffic here.",
+    "metricsEmptyAction": "Deploy your first app",
+    "actions": "Actions for {{name}}",
+    "add": "New board",
+    "moveLeft": "Move left",
+    "moveRight": "Move right",
+    "hide": "Hide tab",
+    "emptyHint": "Start empty and add widgets."
   },
   "manage": {
-    "import": "YAMLまたはJSONをインポート",
-    "importFile": "ダッシュボードのJSONファイル",
-    "edit": "ボードを編集",
-    "doneEditing": "編集を終了",
-    "rename": "名前を変更",
-    "renameTitle": "ボードの名前を変更",
-    "name": "名前",
-    "export": "JSONをエクスポート",
-    "delete": "削除",
-    "deleteTitle": "{{name}} を削除しますか?",
-    "deleteBody": "このボードは、閲覧できるすべてのユーザーから削除されます。エクスポート済みのJSONファイルには影響しません。",
-    "cancel": "キャンセル",
-    "save": "保存",
+    "import": "Import YAML or JSON",
+    "importFile": "Dashboard file",
+    "edit": "Edit board",
+    "doneEditing": "Stop editing",
+    "rename": "Rename",
+    "renameTitle": "Rename board",
+    "name": "Name",
+    "export": "Export as JSON",
+    "delete": "Delete",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "The board is removed for everyone who can see it. Exported JSON files are not affected.",
+    "cancel": "Cancel",
+    "save": "Save",
     "exportYaml": "Export as YAML",
     "importPaste": "Paste YAML or JSON",
     "importChoose": "Choose file",
-    "importWidgets_other": "{{count}} widgets",
     "importRequires": "needs {{list}}",
     "importSubmit": "Import",
-    "importUrl": "または https アドレスから読み込む",
+    "importUrl": "Or load it from an https address",
     "importUrlPlaceholder": "https://example.com/board.yaml",
-    "importFetch": "読み込む",
-    "importHint": "貼り付け、ファイル選択、またはリンクから読み込みます。"
+    "importFetch": "Load",
+    "importHint": "Paste, choose a file or load a link.",
+    "importWidgets_other": "{{count}} widgets"
   },
   "updateStrip": {
-    "label": "アップデートがあります",
-    "to": "から",
-    "behind_other": "{{count}} リリース遅れ",
-    "security": "セキュリティ修正を含みます",
-    "whatsNew": "新機能",
-    "update": "アップデート",
-    "dismiss": "次のリリースまで {{version}} を非表示"
+    "label": "Update available",
+    "to": "to",
+    "security": "Includes a security fix",
+    "whatsNew": "What's new",
+    "update": "Update",
+    "dismiss": "Hide {{version}} until the next release",
+    "behind_other": "{{count}} releases behind"
   },
   "restoreDue": {
-    "title": "リストアをテスト",
-    "body": "復元テストはまだ行われていません。",
-    "action": "リストアをテスト",
-    "dismiss": "閉じる"
+    "title": "Test a restore",
+    "body": "No restore has been tested yet.",
+    "action": "Test a restore",
+    "dismiss": "Dismiss"
   },
   "phoneHome": {
-    "list": "アプリの状態",
+    "list": "Apps status",
     "tabs": {
-      "label": "メインナビゲーション",
-      "apps": "アプリ",
-      "alerts": "アラート",
-      "deploys": "デプロイ",
-      "settings": "設定"
+      "label": "Main navigation",
+      "apps": "Apps",
+      "alerts": "Alerts",
+      "deploys": "Deploys",
+      "settings": "Settings"
     },
-    "lastDeploy": "デプロイ {{when}}",
-    "neverDeployed": "未デプロイ",
+    "lastDeploy": "Deployed {{when}}",
+    "neverDeployed": "Never deployed",
     "health": {
-      "ready": "正常",
-      "notReady": "未準備",
-      "unknown": "状態不明"
+      "ready": "Healthy",
+      "notReady": "Not ready",
+      "unknown": "Health unknown"
     },
-    "restart": "再起動",
-    "redeploy": "再デプロイ",
-    "rollback": "ロールバック",
-    "restartTitle": "{{name}} を再起動しますか?",
-    "restartBody": "コンテナを順に再起動します。短い中断が起こる場合があります。",
-    "redeployTitle": "{{name}} を再デプロイしますか?",
-    "redeployBody": "現在のイメージを再ビルドして展開します。",
-    "rollbackTitle": "{{name}} をロールバックしますか?",
-    "rollbackBody": "{{when}} のリリースに戻します。",
-    "rollbackNone": "戻せる以前のリリースがありません。",
-    "restarting": "「{{name}}」を再起動しています。",
-    "rollingBack": "「{{name}}」をロールバックしています。",
-    "rollbackWaiting": "「{{name}}」のロールバックは承認待ちです。",
-    "cancel": "キャンセル"
+    "restart": "Restart",
+    "redeploy": "Redeploy",
+    "rollback": "Roll back",
+    "restartTitle": "Restart {{name}}?",
+    "restartBody": "Containers restart one by one. Expect a short blip.",
+    "redeployTitle": "Redeploy {{name}}?",
+    "redeployBody": "Builds and rolls out the current image again.",
+    "rollbackTitle": "Roll back {{name}}?",
+    "rollbackBody": "Goes back to the release from {{when}}.",
+    "rollbackNone": "No earlier release to roll back to.",
+    "restarting": "Restarting \"{{name}}\".",
+    "rollingBack": "Rolling back \"{{name}}\".",
+    "rollbackWaiting": "Rolling back \"{{name}}\" is waiting for approval.",
+    "cancel": "Cancel"
   },
   "mode": {
-    "title": "Levelrail をどのように使いますか？",
+    "title": "How do you use Levelrail?",
     "skip": "Skip",
     "none": "Not chosen yet",
     "current": "Current: {{mode}}",
@@ -382,285 +381,282 @@
     "applyMe": "Apply for me",
     "back": "Back",
     "diff": {
-      "reorder": "サイドバー、ダッシュボード、設定、テンプレートを並べ替えます。",
+      "reorder": "Reorders the sidebar, dashboard, settings and templates.",
       "settings": "Sets defaults: {{keys}}",
-      "safe": "削除されるものはなく、あなたの選択はそのまま残ります。"
+      "safe": "Nothing is removed and your own choices stay."
     },
     "modes": {
       "server": {
-        "name": "サーバー",
-        "hint": "他の人がアクセスするアプリやサイト"
+        "name": "Server",
+        "hint": "Apps and sites that people reach"
       },
       "home": {
-        "name": "ホームラボ",
-        "hint": "自宅のメディア、ファイル、ツール"
+        "name": "Home lab",
+        "hint": "Media, files and tools at home"
       },
       "hybrid": {
-        "name": "すべて",
-        "hint": "どれも少しずつ。優先順位はなし"
+        "name": "Everything",
+        "hint": "A bit of each, nothing ranked first"
       },
       "computer": {
-        "name": "このコンピューター",
-        "hint": "ここで開発して試す"
+        "name": "This computer",
+        "hint": "Building and trying things here"
       }
     },
     "detected": {
-      "title": "検出結果: {{mode}}",
-      "use": "{{mode}} を使う",
-      "other": "別のものを選ぶ",
-      "tag": "検出",
-      "applied": "検出結果: {{mode}}。自動で適用しました。",
-      "undo": "元に戻す",
-      "keep": "このままにする"
+      "title": "Detected: {{mode}}",
+      "use": "Use {{mode}}",
+      "other": "Choose another",
+      "tag": "Detected",
+      "applied": "Detected: {{mode}}. Applied for you.",
+      "undo": "Undo",
+      "keep": "Keep"
     },
     "reason": {
-      "managed_vm": "Levelrail はこのコンピューターに作成した専用の仮想マシンで動いています。",
-      "local_mode": "Levelrail はこのコンピューターだけが開けるローカルインスタンスとして動いています。",
-      "kubernetes": "Kubernetes クラスターが接続されています。",
-      "git_sync": "スタックは Git リポジトリから同期されています。",
-      "several_public": "複数のサーバーが接続され、このサーバーはインターネットから到達できます。",
-      "several_home": "複数のサーバーが家庭内ネットワークで接続されています。",
-      "one_public": "公開インターネットアドレスを持つサーバー 1 台です。",
-      "one_cloud": "クラウド事業者のサーバー 1 台です。",
-      "one_home": "家庭内ネットワークのアドレスだけを持つサーバー 1 台です。",
-      "unsure": "どこで動いているか判断する情報が足りません。"
+      "managed_vm": "Levelrail runs in the private virtual machine it made on this computer.",
+      "local_mode": "Levelrail runs as a local instance that only this computer can open.",
+      "kubernetes": "A Kubernetes cluster is connected.",
+      "git_sync": "Stacks are kept in sync from a Git repository.",
+      "several_public": "Several servers are connected and this one is reachable from the internet.",
+      "several_home": "Several servers are connected on a home network.",
+      "one_public": "One server with a public internet address.",
+      "one_cloud": "One server at a cloud provider.",
+      "one_home": "One server with only a home network address.",
+      "unsure": "There is not enough to tell where this runs."
     },
-    "pickPrompt": "Levelrail の使い方を選ぶと、重要なものが先に表示されます。",
-    "addPack": "{{name}} ダッシュボードを追加"
+    "pickPrompt": "Pick how you use Levelrail to see what matters first.",
+    "addPack": "Add the {{name}} dashboard"
   },
   "quiet": {
-    "label": "お知らせ",
-    "details": "詳細",
-    "review": "確認",
-    "copied": "コピーしました",
+    "label": "Notices",
+    "details": "Details",
+    "review": "Review",
+    "copied": "Copied",
     "autoUpdate": {
-      "title": "自動更新はオン",
-      "line": "毎晩実行。先にバックアップし、失敗時はロールバックします。",
-      "dismiss": "自動更新のお知らせを閉じる",
-      "window": "実行時間帯",
-      "cron": "{{cron}}、{{minutes}} 分",
-      "channel": "チャンネル",
-      "turnOff": "無効にする",
-      "copy": "コマンドをコピー"
+      "title": "Automatic updates on",
+      "line": "Nightly, backup first, rolls back on failure.",
+      "dismiss": "Dismiss the automatic updates notice",
+      "window": "Window",
+      "cron": "{{cron}}, {{minutes}} min",
+      "channel": "Channel",
+      "turnOff": "Turn off",
+      "copy": "Copy command"
     }
   },
   "staleData": {
-    "showing": "更新できませんでした。{{time}} 時点のデータを表示しています。"
+    "showing": "Could not refresh. Showing data from {{time}}."
   },
   "sleepCard": {
-    "title": "アイドル時スリープ",
-    "asleep_other": "{{count}} 件中 {{sleeping}} 件がスリープ中",
-    "freed": "現在 {{size}} のメモリを解放中",
-    "partial": "（{{total}} 件中 {{measured}} 件で計測）",
-    "week": "過去 7 日間のアプリのスリープ時間 {{duration}}",
-    "view": "スリープ中のアプリを表示",
-    "suggestions_other": "確認が必要なアイドルアプリ {{count}} 件"
+    "title": "Sleep when idle",
+    "freed": "{{size}} of memory freed now",
+    "partial": "(measured on {{measured}} of {{total}})",
+    "week": "{{duration}} of app time asleep, last 7 days",
+    "view": "View sleeping apps",
+    "asleep_other": "{{sleeping}} of {{count}} asleep",
+    "suggestions_other": "{{count}} idle apps to review"
   },
   "updateCard": {
-    "label": "アップデートがあります",
-    "checking": "確認中",
-    "ready": "アップグレード可能",
-    "warnings": "警告: {{count}} 件",
-    "blocked": "ブロック中: {{reason}}",
-    "blockedGeneric": "ブロック中: アップデートの確認で問題が見つかりました",
-    "backupAge": "最終バックアップ {{age}}",
-    "noBackup": "バックアップなし",
-    "disabledReason": "先にブロックを解消してください",
-    "upgrade": "アップグレード"
+    "label": "Update available",
+    "checking": "Checking",
+    "ready": "Ready to upgrade",
+    "warnings": "Warnings: {{count}}",
+    "blocked": "Blocked: {{reason}}",
+    "blockedGeneric": "Blocked: the update check found a problem",
+    "backupAge": "Last backup {{age}}",
+    "noBackup": "No backup yet",
+    "disabledReason": "Fix the blocker first",
+    "upgrade": "Upgrade"
   },
   "greeting": {
-    "morning": "おはようございます、{{name}}さん",
-    "afternoon": "こんにちは、{{name}}さん",
-    "evening": "こんばんは、{{name}}さん",
-    "late": "遅くまでお疲れさまです、{{name}}さん",
-    "morningPlain": "おはようございます",
-    "afternoonPlain": "こんにちは",
-    "eveningPlain": "こんばんは",
-    "latePlain": "遅くまでお疲れさまです",
-    "firstRun": "アプリはまだありません。下から最初のアプリを公開しましょう。",
-    "failing_other": "{{count}} 件のアプリが失敗しています",
-    "disk": "ディスク使用率 {{percent}}%",
-    "backups_other": "{{count}} 件のリソースでバックアップの確認が必要です",
-    "more_other": "ほか {{count}} 件",
-    "running_other": "{{count}} 件中 {{running}} 件のアプリが稼働中",
-    "deploys_other": "今日のデプロイ {{count}} 件",
-    "updatedNow": "たった今更新",
-    "updatedAgo_other": "{{count}} 分前に更新",
-    "namePrompt": "どのようにお呼びしますか？",
-    "nameSave": "保存",
-    "nameDismiss": "後で"
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}",
+    "late": "Working late, {{name}}",
+    "morningPlain": "Good morning",
+    "afternoonPlain": "Good afternoon",
+    "eveningPlain": "Good evening",
+    "latePlain": "Working late",
+    "firstRun": "No apps yet. Get the first one live below.",
+    "disk": "Disk is {{percent}}% full",
+    "updatedNow": "Updated just now",
+    "namePrompt": "What should we call you?",
+    "nameSave": "Save",
+    "nameDismiss": "Not now",
+    "failing_other": "{{count}} apps are failing",
+    "backups_other": "{{count}} resources need a backup check",
+    "more_other": "and {{count}} more",
+    "running_other": "{{running}} of {{count}} apps running",
+    "deploys_other": "{{count}} deploys today",
+    "updatedAgo_other": "Updated {{count}} minutes ago"
   },
   "problems": {
     "run": {
-      "backupStarted": "{{name}} をバックアップ中です",
-      "backupDone": "{{name}} のバックアップが成功しました",
-      "backupFailed": "{{name}} のバックアップに失敗しました: {{error}}",
-      "drillStarted": "{{name}} の復元テストを実行中です",
-      "drillDone": "{{name}} の復元テストに合格しました",
-      "drillFailed": "{{name}} の復元テストに失敗しました: {{error}}",
-      "noTarget": "{{name}} にはバックアップ先がありません。データベースを開いて設定してください。",
-      "noBackup": "{{name}} にはテストできる成功したバックアップがまだありません。",
-      "slow": "まだ実行中です。{{name}} を開いて確認してください。",
-      "notRecorded": "サーバーにこの実行の記録がありません。サーバーログを確認してください。",
-      "taskStarted": "{{name}} のタスクを実行中です",
-      "taskDone": "{{name}} のタスクは成功しました",
-      "taskFailed": "{{name}} のタスクは失敗しました: {{error}}"
+      "backupStarted": "Backup of {{name}} is running",
+      "backupDone": "Backup of {{name}} succeeded",
+      "backupFailed": "Backup of {{name}} failed: {{error}}",
+      "drillStarted": "Restore drill of {{name}} is running",
+      "drillDone": "Restore drill of {{name}} passed",
+      "drillFailed": "Restore drill of {{name}} failed: {{error}}",
+      "noTarget": "{{name}} has no backup target. Open the database and set one.",
+      "noBackup": "{{name}} has no successful backup to test yet.",
+      "slow": "Still running. Open {{name}} to follow it.",
+      "notRecorded": "The server recorded nothing for this run. Check the server logs.",
+      "taskStarted": "A task of {{name}} is running",
+      "taskDone": "The task of {{name}} succeeded",
+      "taskFailed": "The task of {{name}} failed: {{error}}"
     },
-    "critical": "重大",
-    "warning": "警告",
+    "critical": "Critical",
+    "warning": "Warning",
     "actionFor": "{{action}}: {{title}}",
-    "logs": "{{name}} のログを開く",
-    "details": "詳細: {{title}}",
-    "output": "サーバー出力",
+    "logs": "Open logs for {{name}}",
+    "details": "Details: {{title}}",
+    "output": "Server output",
     "headline": {
-      "appsDiskFull_other": "ディスク満杯: {{count}} 個のアプリに影響",
-      "appStart": "{{name}} を起動できません",
-      "appFailing": "{{name}} で障害が発生しています",
-      "updateFailed": "{{name}} の最新の更新に失敗しました",
-      "copy_one": "データのコピーに失敗しました",
-      "copy_other": "{{count}} 件のデータベースでデータのコピーに失敗しました",
-      "portTaken": "ポート {{port}} は使用中です",
-      "runtime": "コンテナランタイムは限定サポートです",
-      "diskFull": "ディスクがほぼ満杯です",
-      "diskLow": "ディスクの空きが少なくなっています",
-      "check": "{{name}} の確認が必要です",
-      "backup_one": "{{count}} 件のリソースがバックアップされていません",
-      "backup_other": "{{count}} 件のリソースがバックアップされていません",
-      "tokens": "期限切れの API トークンがまだ使われています",
-      "capacity": "{{name}} の空き容量が不足しています",
+      "appStart": "{{name}} cannot start",
+      "appFailing": "{{name}} is failing",
+      "updateFailed": "The last update of {{name}} failed",
+      "portTaken": "Port {{port}} is taken",
+      "runtime": "Container runtime is best effort",
+      "diskFull": "Disk almost full",
+      "diskLow": "Disk space is low",
+      "check": "{{name}} needs a look",
+      "tokens": "Expired API tokens are still in use",
+      "capacity": "{{name}} is running low on room",
       "plain": "{{name}}",
-      "generic": "{{name}} の対応が必要です"
+      "generic": "{{name}} needs attention",
+      "appsDiskFull_other": "Disk full: {{count}} apps affected",
+      "copy_other": "Data copies failed on {{count}} databases",
+      "backup_other": "{{count}} resources are not backed up"
     },
     "why": {
-      "nameTaken": "古いコンテナが同じ名前を使っています。",
-      "portTaken": "必要なポートを別のプログラムが使っています。",
-      "disk": "ディスクが満杯です。",
-      "memory": "メモリが不足しました。",
-      "image": "イメージをダウンロードできませんでした。",
-      "permission": "必要な操作が許可されませんでした。",
-      "refused": "必要な接続先に接続できませんでした。",
-      "timeout": "応答に時間がかかりすぎました。",
-      "exit": "エラーで停止しました。",
-      "unknown": "問題が報告されました。詳細で全出力を確認できます。",
-      "copy": "データはコピーされていません。",
-      "port": "別のプログラムが使用中のため、安全なサイトが表示されない可能性があります。",
-      "runtime": "開発には適していますが、本番サーバー向けではありません。",
-      "check": "セットアップのチェックに失敗しました。",
-      "backup": "このサーバーが故障すると復元できません。",
-      "tokens": "置き換えるまでクライアントが停止する可能性があります。",
-      "capacity": "ディスクかメモリの空きが少なくなっています。",
-      "node": "サーバーからの応答が途絶えています。",
-      "cert": "訪問者にセキュリティ警告が表示される可能性があります。",
-      "generic": "サーバーの報告内容は詳細で確認できます。",
-      "task": "スケジュールされたタスクが失敗し続けています。"
+      "nameTaken": "An older container already uses its name.",
+      "portTaken": "Another program already uses the port it needs.",
+      "disk": "The disk is full.",
+      "memory": "It ran out of memory.",
+      "image": "Its image could not be downloaded.",
+      "permission": "It was not allowed to do something it needs.",
+      "refused": "It could not connect to something it needs.",
+      "timeout": "It took too long to respond.",
+      "exit": "It stopped with an error.",
+      "unknown": "It reported a problem. Details has the full output.",
+      "copy": "The data was not copied over.",
+      "port": "Another program is using it, so secure sites may not load.",
+      "runtime": "Fine for development, not for a production server.",
+      "check": "A setup check did not pass.",
+      "backup": "Nothing would bring it back if this server failed.",
+      "tokens": "A client may stop working until you replace them.",
+      "capacity": "Free disk or memory is low.",
+      "node": "The server stopped reporting in.",
+      "cert": "Visitors may see a security warning.",
+      "generic": "Details has what the server reported.",
+      "task": "A scheduled task keeps failing."
     },
     "action": {
-      "backupNow": "今すぐバックアップ",
-      "drill": "テストを実行",
-      "recreate": "新しいコンテナで再起動",
-      "restart": "再起動",
-      "rollback": "ロールバック",
-      "redeploy": "再デプロイ",
-      "cleanup": "空き容量を確保",
-      "seeCheck": "チェックを見る",
-      "backup": "バックアップを設定",
-      "review": "確認",
-      "retryCopy": "コピーを再試行",
-      "runTask": "再実行"
+      "backupNow": "Back up now",
+      "drill": "Run drill",
+      "recreate": "Restart with a new container",
+      "restart": "Restart",
+      "rollback": "Roll back",
+      "redeploy": "Redeploy",
+      "cleanup": "Free up space",
+      "seeCheck": "See the check",
+      "backup": "Set up backups",
+      "review": "Review",
+      "retryCopy": "Retry copy",
+      "runTask": "Run again"
     }
   },
   "rail": {
-    "allRunning_other": "{{count}} 個のアプリすべてが稼働中",
-    "problems": "要対応"
+    "problems": "Needs you",
+    "allRunning_other": "All {{count}} apps running"
   },
   "dock": {
-    "label": "ダッシュボードの操作",
+    "label": "Dashboard actions",
     "git": "Git",
-    "template": "テンプレート",
+    "template": "Template",
     "compose": "Compose",
-    "more": "その他のオプション",
-    "showGuide": "セットアップガイドを表示",
-    "hideTrack": "稼働状況を非表示",
-    "showTrack": "稼働状況を表示",
-    "hideHero": "挨拶を非表示",
-    "showHero": "挨拶を表示"
+    "more": "More options",
+    "showGuide": "Show setup guide",
+    "hideTrack": "Hide running summary",
+    "showTrack": "Show running summary",
+    "hideHero": "Hide greeting",
+    "showHero": "Show greeting"
   },
   "runningSummary": {
-    "label": "現在稼働中",
-    "apps_other": "稼働中のアプリ {{count}} 個",
-    "databases_other": "正常なデータベース {{count}} 個",
-    "servers_other": "オンラインのサーバー {{count}} 台"
+    "label": "Running now",
+    "apps_other": "{{count}} apps running",
+    "databases_other": "{{count}} databases healthy",
+    "servers_other": "{{count}} servers online"
   },
   "follow": {
-    "follow": "フォロー",
-    "following": "フォロー中",
-    "title": "フォロー中のアプリ",
-    "enablePush": "デプロイの通知を受け取るには、設定の通知チャンネルでブラウザのプッシュ通知を有効にしてください。"
+    "follow": "Follow",
+    "following": "Following",
+    "title": "Followed apps",
+    "enablePush": "Turn on browser push under Settings, Notification channels to get deploy notices."
   },
   "sinceVisit": {
-    "title": "前回の訪問以降",
-    "deploys": "デプロイ",
-    "failures": "失敗",
-    "restarts": "再起動",
-    "rollbacks": "ロールバック",
-    "alerts": "アラート",
+    "title": "Since your last visit",
+    "deploys": "Deploys",
+    "failures": "Failures",
+    "restarts": "Restarts",
+    "rollbacks": "Rollbacks",
+    "alerts": "Alerts",
     "action": {
-      "logs": "失敗の内容を見る",
-      "deploys": "デプロイを開く",
-      "alerts": "アラートを開く"
+      "logs": "See what failed",
+      "deploys": "Open deploys",
+      "alerts": "Open alerts"
     },
     "row": {
-      "failed": "{{name}} のデプロイに失敗しました",
-      "deployed": "{{name}} がデプロイされました",
-      "restarted": "{{name}} が再起動されました",
-      "rolledBack": "{{name}} がロールバックされました",
-      "alert": "アラート: {{name}}"
+      "failed": "Deploy of {{name}} failed",
+      "deployed": "{{name}} was deployed",
+      "restarted": "{{name}} was restarted",
+      "rolledBack": "{{name}} was rolled back",
+      "alert": "Alert: {{name}}"
     }
   },
   "fixSafe": {
-    "button": "安全な項目をすべて修復 ({{count}})",
-    "title": "安全な問題をすべて修復",
-    "description": "1 件ずつ実行します。再起動や再デプロイは行いません。",
-    "confirm": "{{count}} 件の操作を実行",
-    "pending": "実行中",
-    "close": "閉じる",
+    "button": "Fix all safe ({{count}})",
+    "title": "Fix all safe problems",
+    "description": "These run one at a time. Nothing is restarted or redeployed.",
+    "confirm": "Run {{count}} actions",
+    "pending": "Running",
+    "close": "Close",
     "change": {
-      "backup-now": "{{name}} を今すぐバックアップ",
-      "drill-now": "{{name}} の最新バックアップを検証用コピーに復元",
-      "run-task": "{{name}} の失敗している定期タスクを 1 回実行"
+      "backup-now": "Back up {{name}} now",
+      "drill-now": "Restore the latest backup of {{name}} into a scratch copy",
+      "run-task": "Run the failing scheduled task of {{name}} once"
     },
     "state": {
-      "waiting": "待機中",
-      "running": "実行中",
-      "done": "完了",
-      "failed": "失敗",
-      "slow": "まだ実行中",
-      "busy": "すでに実行中"
+      "waiting": "Waiting",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "slow": "Still running",
+      "busy": "Already running"
     },
-    "copyNote": "コピーの再試行にはパスワードが必要なため、各行から実行してください。"
+    "copyNote": "Copy retries need a password, so run those from their own row."
   },
   "swimlane": {
-    "title": "フリートの状態",
-    "windowLabel": "期間",
+    "title": "Fleet health",
+    "windowLabel": "Time window",
     "window": {
-      "day": "24時間",
-      "week": "7日間"
+      "day": "24 hours",
+      "week": "7 days"
     },
     "status": {
-      "up": "稼働中",
-      "degraded": "低下",
-      "down": "障害",
-      "stopped": "停止中",
-      "unknown": "データなし"
+      "up": "Up",
+      "degraded": "Degraded",
+      "down": "Down",
+      "stopped": "Stopped",
+      "unknown": "No data"
     },
-    "segment": "{{name}}: {{status}}、{{from}}から{{to}}まで",
+    "segment": "{{name}}: {{status}}, {{from}} to {{to}}",
     "marker": {
-      "deploy": "{{name}}のデプロイ、{{at}}",
-      "deploy_failed": "{{name}}のデプロイ失敗、{{at}}",
-      "alert": "{{name}}のアラート {{label}}、{{at}}"
+      "deploy": "Deploy of {{name}}, {{at}}",
+      "deploy_failed": "Failed deploy of {{name}}, {{at}}",
+      "alert": "Alert {{label}} on {{name}}, {{at}}"
     },
-    "note": "稼働中は、アラートや再起動が記録されていないことを示します。",
-    "truncated_one": "最初の{{count}}件のアプリを表示しています。",
-    "truncated_other": "最初の{{count}}件のアプリを表示しています。"
+    "note": "Up means no alert or restart was recorded.",
+    "truncated_other": "Showing the first {{count}} apps."
   }
 }
