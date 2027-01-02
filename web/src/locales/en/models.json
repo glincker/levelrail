@@ -229,8 +229,6 @@
     "testing": "Checking",
     "recheckFailed": "Could not re-check the endpoint.",
     "testResult": "Connection test result",
-    "modelsFound_one": "{{count}} model found",
-    "modelsFound_other": "{{count}} models found",
     "toast": {
       "added": "Endpoint {{name}} registered."
     },
@@ -347,7 +345,9 @@
         "title": "The server reported an error",
         "body": "Look at the server's own log, then re-check once it is healthy."
       }
-    }
+    },
+    "modelsFound_one": "{{count}} model found",
+    "modelsFound_other": "{{count}} models found"
   },
   "appCard": {
     "title": "AI models",
@@ -475,8 +475,6 @@
     "tokMin": "{{n}} tok/min",
     "tokDay": "{{n}} tok/day",
     "parallel": "{{n}} parallel",
-    "paths_one": "{{count}} path",
-    "paths_other": "{{count}} paths",
     "rotateOf": "Rotate key {{name}}",
     "rotateTitle": "Rotate",
     "revokeOf": "Revoke key {{name}}",
@@ -488,7 +486,9 @@
       "rotating": "Rotating",
       "expired": "Expired",
       "revoked": "Revoked"
-    }
+    },
+    "paths_one": "{{count}} path",
+    "paths_other": "{{count}} paths"
   },
   "keyDialog": {
     "rotateHeading": "Rotate key “{{name}}”?",
@@ -541,17 +541,17 @@
   "gpu": {
     "nodeLabel": "GPU node {{name}}",
     "thisHost": "this host",
-    "count_one": "{{count}} GPU",
-    "count_other": "{{count}} GPUs",
     "reserved": "{{n}} reserved",
     "free": "{{n}} free",
     "driver": "driver {{version}}",
-    "models_one": "{{count}} model",
-    "models_other": "{{count}} models",
     "runtimeMissing": "nvidia runtime missing",
     "ready": "ready",
     "vram": "VRAM {{used}} of {{total}}",
-    "reservedBy": "Reserved by"
+    "reservedBy": "Reserved by",
+    "count_one": "{{count}} GPU",
+    "count_other": "{{count}} GPUs",
+    "models_one": "{{count}} model",
+    "models_other": "{{count}} models"
   },
   "liveLog": {
     "lines": "{{lines}} lines (recent context, then live)",
@@ -597,11 +597,7 @@
     "trigger": "Prune unused",
     "title": "Prune unused model weights?",
     "description": "Removes cached weights that no model uses and that were unused for over {{days}} days. Weights of any deployed model, or mounted by a running container, are never removed. Removed weights download again if you deploy that model later.",
-    "removedToast_one": "Removed {{count}} cached model volume.",
-    "removedToast_other": "Removed {{count}} cached model volumes.",
     "reclaimed": "Reclaimed {{size}}.",
-    "outcome_one": "Removed {{count}} volume.",
-    "outcome_other": "Removed {{count}} volumes.",
     "kept": "Kept: {{count}}.",
     "keptList": "Volumes that were not removed",
     "candidates": "Volumes that would be removed",
@@ -610,6 +606,10 @@
     "close": "Close",
     "cancel": "Cancel",
     "removing": "Removing...",
+    "removedToast_one": "Removed {{count}} cached model volume.",
+    "removedToast_other": "Removed {{count}} cached model volumes.",
+    "outcome_one": "Removed {{count}} volume.",
+    "outcome_other": "Removed {{count}} volumes.",
     "remove_one": "Remove {{count}} volume",
     "remove_other": "Remove {{count}} volumes"
   },
@@ -629,8 +629,6 @@
     "gatedAbout": "What is a gated repository",
     "gatedHelp": "The publisher requires you to accept a license on Hugging Face before downloading. The engine then needs an access token from an account that accepted it.",
     "license": "License: {{license}}",
-    "size_one": "{{size}} in {{count}} file",
-    "size_other": "{{size}} in {{count}} files",
     "retryIn": "Retry in {{seconds}}s.",
     "next": "Next: {{step}}",
     "willDownload": "Will download {{label}}, {{size}}",
@@ -652,7 +650,9 @@
       "insufficient": "Disk too small",
       "unknown": "Disk unknown"
     },
-    "diskNeeds": "Needs {{required}}, {{free}} free."
+    "diskNeeds": "Needs {{required}}, {{free}} free.",
+    "size_one": "{{size}} in {{count}} file",
+    "size_other": "{{size}} in {{count}} files"
   },
   "fit": {
     "title": "VRAM fit",
