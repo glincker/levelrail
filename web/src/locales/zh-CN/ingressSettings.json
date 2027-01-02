@@ -1,117 +1,117 @@
 {
   "ingressPage": {
-    "formLabel": "Ingress 设置",
-    "saved": "Ingress 设置已保存。",
+    "formLabel": "Ingress settings",
+    "saved": "Ingress settings saved.",
     "errors": {
-      "domainInvalid": "请输入有效域名，例如 dashboard.example.com",
-      "emailRequired": "启用 ACME 需要邮箱",
-      "emailInvalid": "请输入有效的邮箱地址"
+      "domainInvalid": "Enter a valid domain, e.g. dashboard.example.com",
+      "emailRequired": "An email is required to enable ACME",
+      "emailInvalid": "Enter a valid email address"
     },
     "domain": {
-      "title": "控制台地址",
-      "description": "为此控制台使用真实域名。",
-      "label": "主域名",
-      "hint": "在当前地址之外新增，不会替换。",
-      "info": "通过真实域名访问控制台。请将域名 DNS 指向此服务器，下方检查会显示是否解析到这里。",
-      "advertised": "对外地址:",
-      "copy": "复制对外地址",
-      "copied": "已复制",
-      "inferred": "根据当前连接推断",
-      "configured": "通过 APP_PUBLIC_HOST 配置",
+      "title": "Dashboard address",
+      "description": "A real domain for this dashboard.",
+      "label": "Primary domain",
+      "hint": "Added next to the current address, not instead of it.",
+      "info": "Routes the dashboard itself through a real domain. Point the domain's DNS at this server; the check below shows whether it resolves here.",
+      "advertised": "Advertised as:",
+      "copy": "Copy advertised host",
+      "copied": "Advertised host copied",
+      "inferred": "Inferred from your connection",
+      "configured": "Configured via APP_PUBLIC_HOST",
       "status": {
-        "connected": "已解析到此处",
-        "propagating": "传播中",
-        "not_resolving": "无法解析",
-        "resolves_elsewhere": "指向其他地址",
-        "unconfigured": "未检查"
+        "connected": "Resolves here",
+        "propagating": "Propagating",
+        "not_resolving": "Not resolving",
+        "resolves_elsewhere": "Points elsewhere",
+        "unconfigured": "Not checked"
       },
       "cert": {
-        "healthy": "证书有效",
-        "expiring_soon": "证书即将过期",
-        "expired": "证书已过期"
+        "healthy": "Certificate valid",
+        "expiring_soon": "Certificate expiring",
+        "expired": "Certificate expired"
       }
     },
     "certs": {
-      "title": "证书签发",
-      "description": "由谁为你的域名签发证书。",
+      "title": "Certificate issuing",
+      "description": "Who signs the certificates your domains serve.",
       "modeAcme": "Let's Encrypt",
-      "modeSelf": "自签名",
-      "modeProxy": "由代理处理 HTTPS",
-      "acmeLabel": "签发正式证书",
-      "acmeOn": "每个路由域名都会获得受信任的证书。",
-      "acmeOff": "域名使用离线自签名证书，浏览器会提示警告。",
-      "acmeInfo": "开启后，每个域名都会从 Let's Encrypt (或指定目录) 获取证书。域名需在 80 和 443 端口解析到此服务器，或使用 DNS 验证。",
-      "emailLabel": "联系邮箱",
-      "directoryLabel": "目录 URL (可选)",
-      "directoryHint": "留空使用 Let's Encrypt 正式环境。测试时用 staging 可避免频率限制。",
-      "useStaging": "使用 staging",
-      "useProduction": "使用正式环境"
+      "modeSelf": "Self-signed",
+      "modeProxy": "Proxy handles HTTPS",
+      "acmeLabel": "Issue real certificates",
+      "acmeOn": "Every routed domain gets a browser-trusted certificate.",
+      "acmeOff": "Domains use the offline self-signed issuer; browsers warn.",
+      "acmeInfo": "When on, every routed domain gets a certificate from Let's Encrypt (or the directory you set). The domain must resolve to this server on ports 80 and 443, or use the DNS challenge.",
+      "emailLabel": "Contact email",
+      "directoryLabel": "Directory URL (optional)",
+      "directoryHint": "Blank uses Let's Encrypt production. Staging avoids rate limits while testing.",
+      "useStaging": "Use staging",
+      "useProduction": "Use production"
     },
     "visitors": {
-      "title": "访客地址与代理",
-      "description": "真实客户端地址与 HTTPS 如何到达此服务器。"
+      "title": "Visitor addresses and proxy",
+      "description": "How the real client address and HTTPS reach this server."
     },
     "headers": {
-      "title": "安全响应头",
-      "description": "控制台响应附带的头。",
-      "hstsLabel": "启用 HSTS",
-      "hstsHint": "浏览器在 180 天内只使用 HTTPS。",
-      "hstsInfo": "让浏览器始终使用 HTTPS，即使是 http:// 链接。请在域名和证书稳定后再开启：之后出问题时，浏览器会在缓存过期前拒绝访问。",
-      "needsCert": "需要正式证书或处理 HTTPS 的代理。",
-      "turnOnCerts": "开启正式证书"
+      "title": "Security headers",
+      "description": "Headers sent with the dashboard's responses.",
+      "hstsLabel": "Enable HSTS",
+      "hstsHint": "Browsers stay on HTTPS for 180 days once they see it.",
+      "hstsInfo": "Tells browsers to always use HTTPS for this dashboard, even for a typed or bookmarked http:// link. Turn it on only once the domain and certificate are stable: if they break later, cached browsers refuse to fall back and lock you out until the cache expires.",
+      "needsCert": "Needs real certificates or a proxy that handles HTTPS.",
+      "turnOnCerts": "Turn on real certificates"
     },
     "bar": {
-      "label": "未保存的更改",
-      "unsaved": "你有未保存的更改。",
-      "discard": "放弃",
-      "save": "保存",
-      "saving": "保存中..."
+      "label": "Unsaved ingress changes",
+      "unsaved": "You have unsaved changes.",
+      "discard": "Discard",
+      "save": "Save",
+      "saving": "Saving..."
     },
     "cli": {
-      "title": "通过 CLI 管理 ingress",
-      "get": "查看设置",
-      "domain": "设置主域名",
-      "acme": "开启正式证书",
-      "dns01": "DNS 验证状态",
-      "cloudflare": "Cloudflare 访客地址",
-      "hsts": "开启 HSTS"
+      "title": "Ingress from the CLI",
+      "get": "Show the settings",
+      "domain": "Set the primary domain",
+      "acme": "Turn on real certificates",
+      "dns01": "DNS challenge state",
+      "cloudflare": "Cloudflare visitor addresses",
+      "hsts": "Turn on HSTS"
     },
     "suggest": {
-      "placeholder": "选择或输入域名",
-      "list": "推荐的域名",
-      "emailList": "推荐的地址",
-      "checking": "正在检查 DNS",
-      "live": "在用",
-      "addName": "补充名称",
-      "create": "创建：",
-      "copy": "复制 DNS 记录",
-      "copied": "已复制 DNS 记录",
+      "placeholder": "Pick or type a domain",
+      "list": "Suggested domains",
+      "emailList": "Suggested addresses",
+      "checking": "Checking DNS",
+      "live": "Live",
+      "addName": "Add a name",
+      "create": "Create:",
+      "copy": "Copy DNS record",
+      "copied": "DNS record copied",
       "verdict": {
-        "here": "已指向此处",
-        "elsewhere": "指向其他地方",
-        "missing": "没有 DNS 记录",
-        "unknown": "可解析"
+        "here": "Resolves here",
+        "elsewhere": "Points elsewhere",
+        "missing": "No DNS record",
+        "unknown": "Resolves"
       },
       "reason": {
-        "visiting": "当前正在访问",
-        "serverHost": "服务器地址",
-        "automatic": "自动地址",
-        "zone": "{{provider}} 区域",
-        "appsBase": "应用基础域名",
-        "previewZone": "预览区域",
-        "routed": "应用正在使用",
-        "account": "你的账户",
-        "firstAdmin": "首位管理员"
+        "visiting": "You are on it now",
+        "serverHost": "Server address",
+        "automatic": "Automatic address",
+        "zone": "{{provider}} zone",
+        "appsBase": "App base domain",
+        "previewZone": "Preview zone",
+        "routed": "Used by your apps",
+        "account": "Your account",
+        "firstAdmin": "First admin"
       }
     },
     "summary": {
-      "notSet": "未设置",
-      "proxy": "位于代理之后",
-      "direct": "直连",
-      "proxiesMissing": "缺少可信代理",
-      "hstsOn": "HSTS 已开启",
-      "hstsOff": "HSTS 已关闭"
+      "notSet": "Not set",
+      "proxy": "Behind a proxy",
+      "direct": "Direct",
+      "proxiesMissing": "Trusted proxies missing",
+      "hstsOn": "HSTS on",
+      "hstsOff": "HSTS off"
     },
-    "index": "Ingress 分区"
+    "index": "Ingress sections"
   }
 }
