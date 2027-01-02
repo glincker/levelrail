@@ -1,81 +1,81 @@
 {
   "title": "Sandboxes",
-  "description": "Copies éphémères d'une app ou d'un environnement sur une réf git. Elles expirent seules et suppriment ce qu'elles ont créé.",
-  "noUrls": "Aucune",
-  "logs": "Journaux",
-  "logsFor": "Journaux de {{name}}",
-  "connectFor": "Copier la commande shell pour {{name}}",
-  "expired": "Expiré",
+  "description": "Short-lived copies of an app or environment on a git ref. They expire on their own and remove what they created.",
+  "noUrls": "None",
+  "logs": "Logs",
+  "logsFor": "Logs for {{name}}",
+  "connectFor": "Copy shell command for {{name}}",
+  "expired": "Expired",
   "left": {
-    "days": "{{days}} j {{hours}} h restants",
-    "hours": "{{hours}} h {{minutes}} min restantes",
-    "minutes": "{{minutes}} min restantes"
+    "days": "{{days}}d {{hours}}h left",
+    "hours": "{{hours}}h {{minutes}}m left",
+    "minutes": "{{minutes}}m left"
   },
   "col": {
-    "name": "Nom",
+    "name": "Name",
     "source": "Source",
-    "ref": "Réf",
-    "status": "Statut",
-    "expires": "Expire",
-    "urls": "URL"
+    "ref": "Ref",
+    "status": "Status",
+    "expires": "Expires",
+    "urls": "URLs"
   },
   "status": {
-    "building": "En construction",
-    "ready": "Prêt",
-    "failed": "Échec",
-    "expired": "Expiré"
+    "building": "Building",
+    "ready": "Ready",
+    "failed": "Failed",
+    "expired": "Expired"
   },
   "empty": {
-    "title": "Aucune sandbox",
-    "description": "Créez-en une pour tester une branche ou un commit sans ouvrir de pull request."
+    "title": "No sandboxes",
+    "description": "Create one to try a branch or commit without opening a pull request."
   },
   "extend": {
-    "action": "Prolonger",
-    "title": "Prolonger \"{{name}}\"",
-    "description": "Les heures s'ajoutent à l'expiration actuelle, jusqu'au maximum du serveur.",
-    "hours": "Heures à ajouter",
-    "confirm": "Prolonger",
-    "pending": "Prolongation..."
+    "action": "Extend",
+    "title": "Extend \"{{name}}\"",
+    "description": "The hours are added to the current expiry, up to the server maximum.",
+    "hours": "Hours to add",
+    "confirm": "Extend",
+    "pending": "Extending..."
   },
   "delete": {
-    "action": "Supprimer",
-    "title": "Supprimer \"{{name}}\" ?",
-    "consequence": "Ses apps, son environnement et ses URL sont supprimés maintenant.",
-    "confirm": "Supprimer la sandbox",
-    "pending": "Suppression..."
+    "action": "Delete",
+    "title": "Delete \"{{name}}\"?",
+    "consequence": "Its apps, environment and URLs are removed now.",
+    "confirm": "Delete sandbox",
+    "pending": "Deleting..."
   },
   "create": {
-    "trigger": "Nouvelle sandbox",
-    "title": "Nouvelle sandbox",
-    "description": "Clonez une app ou un environnement sur une réf git. Elle expire seule.",
-    "formLabel": "Nouvelle sandbox",
+    "trigger": "New sandbox",
+    "title": "New sandbox",
+    "description": "Clone an app or environment onto a git ref. It expires on its own.",
+    "formLabel": "New sandbox",
     "source": "Source",
-    "sourcePlaceholder": "Choisir une source",
+    "sourcePlaceholder": "Choose a source",
     "sourceApp": "App {{name}}",
-    "sourceEnvironment": "Environnement {{name}}",
-    "ref": "Réf Git",
-    "name": "Nom (facultatif)",
-    "namePlaceholder": "Généré",
-    "ttlHours": "Durée de vie en heures",
-    "ttlPlaceholder": "Valeur du serveur",
-    "hint": "La réf est une branche, un tag ou un commit. Les valeurs secrètes ne sont jamais copiées.",
-    "errSource": "Choisissez une source.",
-    "errRef": "Saisissez une réf git.",
-    "errTtl": "La durée doit être un nombre d'heures positif.",
-    "creating": "Création...",
-    "submit": "Créer la sandbox",
-    "retry": "Réessayer"
+    "sourceEnvironment": "Environment {{name}}",
+    "ref": "Git ref",
+    "name": "Name (optional)",
+    "namePlaceholder": "Generated",
+    "ttlHours": "Lifetime in hours",
+    "ttlPlaceholder": "Server default",
+    "hint": "The ref is a branch, tag or commit. Secret values are never copied.",
+    "errSource": "Choose a source.",
+    "errRef": "Enter a git ref.",
+    "errTtl": "Lifetime must be a positive number of hours.",
+    "creating": "Creating...",
+    "submit": "Create sandbox",
+    "retry": "Try again"
   },
   "filter": {
-    "label": "Filtrer par nom",
-    "noMatch": "Aucun bac à sable ne correspond."
+    "label": "Filter by name",
+    "noMatch": "No sandboxes match."
   },
   "bulk": {
-    "action": "Supprimer les terminées ({{count}})",
-    "title": "Supprimer les sandboxes en échec et expirées ({{count}}) ?",
-    "consequence": "Leurs apps, environnements et URL sont supprimés maintenant.",
-    "confirm": "Supprimer les sandboxes",
-    "pending": "Suppression...",
-    "result": "{{deleted}} supprimées, {{failed}} en échec"
+    "action": "Delete finished ({{count}})",
+    "title": "Delete failed and expired sandboxes ({{count}})?",
+    "consequence": "Their apps, environments and URLs are removed now.",
+    "confirm": "Delete sandboxes",
+    "pending": "Deleting...",
+    "result": "{{deleted}} deleted, {{failed}} failed"
   }
 }
