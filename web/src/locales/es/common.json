@@ -10,8 +10,34 @@
     "about": "Qué significa este motivo",
     "next": "Siguiente paso:"
   },
+  "nodeSelect": {
+    "auto": "Automático (el menos cargado)",
+    "autoHint": "Automático la coloca en el nodo elegible con menos carga. Elige un nodo para fijarla ahí.",
+    "picker": {
+      "choose": "Elige un nodo",
+      "cost": "{{amount}}/mes",
+      "freeCpu": "{{value}} CPU libres",
+      "freeMemory": "{{value}} libres",
+      "search": "Buscar nodos",
+      "empty": "Ningun nodo coincide",
+      "local": "Este servidor",
+      "unmanaged": "Sin gestionar",
+      "health": {
+        "healthy": "Sano",
+        "offline": "Sin conexion",
+        "cordoned": "Acordonado",
+        "pending": "Pendiente"
+      }
+    }
+  },
+  "draft": {
+    "message": "Tienes un borrador sin guardar de {{time}}.",
+    "continue": "Continuar donde lo dejaste",
+    "startOver": "Empezar de nuevo",
+    "dismiss": "Descartar"
+  },
   "deployHistory": {
-    "loadOlderFailed": "No se pudieron cargar los despliegues anteriores",
+    "loadOlderFailed": "Could not load older deploys",
     "note": "Nota",
     "filters": {
       "search": "Buscar mensaje, commit, autor",
@@ -100,18 +126,26 @@
     "title": "Historial de despliegues",
     "emptyTitle": "Aún no hay despliegues",
     "emptyHint": "Despliegue una etiqueta de imagen existente o compile una desde una fuente git.",
-    "copyCommit": "Copiar SHA del commit"
+    "copyCommit": "Copy commit SHA"
   },
   "actions": {
     "copy": "Copiar",
     "copied": "Copiado",
     "retry": "Reintentar",
-    "closeToast": "Cerrar notificación",
     "backToApps": "Volver a las aplicaciones",
     "viewOverview": "Ver resumen",
     "viewApp": "Ver aplicación",
     "redeployCached": "Volver a desplegar la imagen en caché",
-    "viewDatabase": "Ver base de datos"
+    "viewDatabase": "Ver base de datos",
+    "closeToast": "Cerrar notificación"
+  },
+  "deployApprovalStatus": {
+    "all": "Todos",
+    "pending": "Pendiente",
+    "approving": "Aplicando",
+    "approved": "Aprobado",
+    "rejected": "Rechazado",
+    "expired": "Vencido"
   },
   "tableLabels": {
     "appServices": "Servicios de la aplicación",
@@ -197,10 +231,10 @@
   },
   "sessionEnded": {
     "notice": "Se cerró tu sesión porque terminó, por ejemplo tras una actualización o un reinicio. Inicia sesión de nuevo para continuar. Los tokens de API no se ven afectados.",
-    "idle": "Se cerró la sesión porque este navegador estuvo un tiempo sin usarse.",
-    "lifetime": "Se cerró la sesión porque este inicio de sesión alcanzó su duración máxima.",
-    "evicted": "Se cerró la sesión porque su cuenta estaba abierta en demasiados lugares.",
-    "moved": "Se cerró la sesión porque cambió su navegador o su red."
+    "idle": "You were signed out because this browser was not used for a while.",
+    "lifetime": "You were signed out because this sign-in reached its maximum time.",
+    "evicted": "You were signed out because your account was signed in at too many places.",
+    "moved": "You were signed out because your browser or network changed."
   },
   "loadMore": {
     "showing": "Mostrando {{loaded}} de {{total}}",
@@ -209,23 +243,24 @@
     "moreAvailable": "{{count}} cargadas, hay más"
   },
   "appsList": {
-    "showPreviews": "Mostrar vistas previas ({{total}})",
-    "hidePreviews": "Ocultar vistas previas",
     "quick": {
       "open": "Abrir {{domain}}",
       "redeploy": "Volver a desplegar {{name}}",
       "logs": "Registros de {{name}}"
     },
+    "showPreviews": "Mostrar vistas previas ({{total}})",
+    "hidePreviews": "Ocultar vistas previas",
     "title": "Aplicaciones",
     "tableLabel": "Aplicaciones",
     "colName": "Nombre",
     "colStatus": "Estado",
+    "colNode": "Nodo",
     "colTraffic": "Tráfico 1 h",
     "colP95": "p95",
     "colErrors": "Errores",
     "colDeployed": "Desplegada",
     "colCost": "Coste del mes",
-    "colMemory": "Memoria",
+    "colMemory": "Memory",
     "colTls": "TLS",
     "tlsNone": "Sin dominio",
     "tlsNoCert": "Aún sin certificado",
@@ -261,20 +296,19 @@
     "noMatchTitle": "Ninguna aplicación coincide",
     "noMatchBody": "Ninguna aplicación cumple el estado y la búsqueda actuales. Borra los filtros para ver las {{total}}.",
     "clearFilters": "Borrar filtros",
+    "moreActions": "Más acciones",
     "errorBody": "No se pudo cargar la lista de aplicaciones. {{message}}",
     "retry": "Reintentar",
     "banner": {
-      "compactDescription": "Todo lo que se ejecuta en este servidor.",
       "description": "Despliega desde un enlace de git, una imagen de contenedor o una plantilla, y ábrela en tu navegador.",
+      "compactDescription": "Todo lo que se ejecuta en este servidor.",
       "diagram": {
+        "git": "rama de git",
         "app": "aplicación",
-        "browser": "navegador",
-        "git": "rama de git"
+        "browser": "navegador"
       }
     },
-    "colNode": "Nodo",
-    "noTraffic": "Sin tráfico",
-    "moreActions": "Más acciones"
+    "noTraffic": "Sin tráfico"
   },
   "appAnalysis": {
     "confidence": "Confianza {{level}}",
@@ -283,11 +317,11 @@
     "loadFailed": "No se pudo cargar este informe.",
     "loading": "Cargando informe",
     "recommendations": "Recomendaciones",
-    "saving": "Ahorra unos ${{amount}}/mes",
     "status": {
       "complete": "Completo",
       "insufficient_data": "Datos insuficientes"
     },
+    "saving": "Ahorra unos ${{amount}}/mes",
     "timeline": "Cronología",
     "title": "Análisis",
     "view": "Ver informe",
@@ -311,6 +345,21 @@
         "rising": "al alza",
         "falling": "a la baja"
       }
+    }
+  },
+  "appReleases": {
+    "title": "Versiones",
+    "current": "Actual"
+  },
+  "appResourceTree": {
+    "title": "Recursos",
+    "groups": {
+      "databases": "Bases de datos",
+      "deployment": "Despliegue",
+      "domains": "Dominios",
+      "env": "Claves de entorno",
+      "replicas": "Réplicas",
+      "volumes": "Volúmenes"
     }
   },
   "appSectionHelp": "Lee la guía de esta página",
@@ -404,11 +453,92 @@
     "lockedOut": "¿Sin acceso? En el servidor, ejecuta",
     "emergencyDocs": "Acceso de emergencia"
   },
+  "appTabs": {
+    "sections": "Secciones de la aplicación",
+    "pages": "Páginas de {{section}}",
+    "showAll": "Mostrar todas las pestañas ({{count}} ocultas)",
+    "showLess": "Ocultar las pestañas que no aplican",
+    "groups": {
+      "deploy": "Despliegue",
+      "traffic": "Tráfico",
+      "config": "Configuración",
+      "observe": "Observar"
+    },
+    "items": {
+      "containers": "Contenedores",
+      "overview": "Resumen",
+      "deploys": "Despliegues",
+      "source": "Origen",
+      "delivery": "Entrega",
+      "previews": "Vistas previas",
+      "deploy-settings": "Ajustes de despliegue",
+      "pipelines": "Pipelines",
+      "go-live": "Publicar",
+      "domains": "Dominios",
+      "streams": "Streams",
+      "loadbalancer": "Balanceador de carga",
+      "network": "Red",
+      "cache": "Caché",
+      "forms": "Formularios",
+      "static-routes": "Reglas de enrutamiento",
+      "environment": "Entorno",
+      "services": "Servicios",
+      "resources": "Recursos",
+      "sleep": "Suspensión",
+      "volumes": "Volúmenes",
+      "health": "Salud",
+      "scheduled-tasks": "Tareas",
+      "feature-flags": "Indicadores de funciones",
+      "split-testing": "Pruebas A/B",
+      "integrations": "Integraciones",
+      "metrics": "Métricas",
+      "logs": "Registros",
+      "log-pipeline": "Pipeline de registros",
+      "requests": "Solicitudes",
+      "traffic": "Tráfico",
+      "traces": "Trazas",
+      "errors": "Errores",
+      "alerts": "Alertas",
+      "exec": "Exec"
+    },
+    "more": "Más",
+    "overview": "Resumen"
+  },
+  "recommended": {
+    "title": "Recomendado a continuación",
+    "dismiss": "Descartar: {{title}}",
+    "more": "+{{count}} más",
+    "less": "Mostrar menos",
+    "failed_deploy": {
+      "title": "Falló el último despliegue",
+      "button": "Ver el registro de compilación"
+    },
+    "add_domain": {
+      "title": "Aún no hay un dominio",
+      "button": "Agregar un dominio"
+    },
+    "enable_volume_backups": {
+      "title": "Haz copia de los datos de {{name}}",
+      "button": "Configurar copia"
+    },
+    "enable_backups": {
+      "title": "Una base de datos no tiene programación de copias de seguridad",
+      "button": "Activar copias de seguridad"
+    },
+    "add_health_check": {
+      "title": "Sin comprobación de salud",
+      "button": "Agregar una comprobación de salud"
+    },
+    "enable_previews": {
+      "title": "Las vistas previas están desactivadas para tus pull requests",
+      "button": "Activar vistas previas"
+    }
+  },
   "shell": {
     "deploying": {
-      "label": "Desplegando ahora: {{count}}",
-      "title": "Desplegando ahora",
-      "scope": "Todos los proyectos y entornos"
+      "label": "Deploying now: {{count}}",
+      "title": "Deploying now",
+      "scope": "All projects and environments"
     },
     "versionStatus": {
       "healthy": "Al día",
@@ -426,11 +556,6 @@
         "builds": "Compilaciones",
         "hub": "Hub"
       },
-      "cost": {
-        "label": "Secciones de uso y costes",
-        "usage": "Uso",
-        "costs": "Explorador de costes"
-      },
       "platform": {
         "label": "Secciones de la plataforma",
         "overview": "Resumen",
@@ -438,6 +563,82 @@
         "ingress": "Ingress",
         "addresses": "Direcciones",
         "dnsProviders": "Proveedores de DNS"
+      },
+      "cost": {
+        "label": "Secciones de uso y costes",
+        "usage": "Uso",
+        "costs": "Explorador de costes"
+      }
+    },
+    "navTabs": {
+      "group": {
+        "apps": "Secciones de apps",
+        "pipelines": "Secciones de pipelines",
+        "databases": "Secciones de bases de datos",
+        "storage": "Secciones de almacenamiento",
+        "domains": "Secciones de dominios",
+        "traffic": "Secciones de tráfico",
+        "servers": "Secciones de servidores",
+        "registry": "Secciones del registro",
+        "cost": "Secciones de uso y coste",
+        "alerts": "Secciones de alertas",
+        "security": "Secciones de seguridad"
+      },
+      "tab": {
+        "apps": "Apps",
+        "projects": "Proyectos",
+        "templates": "Plantillas",
+        "tags": "Etiquetas",
+        "variables": "Variables",
+        "sources": "Fuentes",
+        "gitWriteback": "Escritura en Git",
+        "updates": "Actualizaciones",
+        "buildServer": "Servidor de compilación",
+        "pipelines": "Pipelines",
+        "approvals": "Aprobaciones",
+        "databases": "Bases de datos",
+        "backups": "Copias de seguridad",
+        "storage": "Resumen",
+        "assets": "Recursos",
+        "networkShares": "Recursos de red",
+        "homelab": "Homelab",
+        "serverLinks": "Enlaces de servidores",
+        "nas": "NAS",
+        "domains": "Dominios",
+        "dns": "DNS",
+        "mail": "Correo",
+        "proxy": "Proxy",
+        "loadBalancers": "Balanceadores de carga",
+        "cdn": "CDN",
+        "firewall": "Cortafuegos",
+        "nodes": "Servidores",
+        "privateNetworks": "Red privada",
+        "proxyRepos": "Proxy repositories",
+        "topology": "Topologia",
+        "certificates": "Certificados",
+        "channels": "Canales",
+        "status": "Estado",
+        "alerts": "Alertas",
+        "providers": "Proveedores cloud",
+        "images": "Imágenes",
+        "registry": "Registro",
+        "credentials": "Credenciales",
+        "usage": "Uso",
+        "costs": "Costes",
+        "reliability": "Reliability",
+        "advisor": "Asesor de recursos",
+        "resources": "Recursos",
+        "security": "Centro de seguridad",
+        "iam": "Políticas IAM",
+        "imageScanning": "Escaneo de imágenes",
+        "bootstrapScripts": "Scripts de arranque",
+        "clusters": "Kubernetes",
+        "keys": "Claves y tokens",
+        "team": "Equipo",
+        "auditLog": "Registro de auditoría",
+        "incidents": "Incidentes",
+        "recover": "Recuperar",
+        "timeMachine": "Máquina del tiempo"
       }
     },
     "pins": {
@@ -506,9 +707,9 @@
     },
     "account": {
       "controlPlane": "Plano de control",
-      "signOut": "Cerrar sesión",
       "updateAvailable": "Actualización disponible: {{version}}",
-      "updateAvailableShort": "Actualización disponible"
+      "updateAvailableShort": "Actualización disponible",
+      "signOut": "Cerrar sesión"
     },
     "breadcrumb": {
       "label": "Ruta de navegación",
@@ -530,9 +731,6 @@
       "hubs": "Hubs"
     },
     "nav": {
-      "sandboxes": "Sandboxes",
-      "update-center": "Centro de actualizaciones",
-      "build-server": "Servidor de compilación",
       "launch": "Lanzador",
       "dashboard": "Panel",
       "incidents": "Incidentes",
@@ -541,6 +739,9 @@
       "apps": "Aplicaciones",
       "deployments": "Despliegues",
       "schedules": "Programaciones",
+      "fleet": "Flota",
+      "fleet-map": "Mapa de la flota",
+      "oncall": "Guardia",
       "projects": "Proyectos",
       "template-sources": "Fuentes de plantillas",
       "templates": "Plantillas",
@@ -556,7 +757,7 @@
       "loadbalancers": "Balanceadores de carga",
       "firewall": "Cortafuegos",
       "private-networks": "Redes privadas",
-      "proxy-repos": "Repositorios de proxy",
+      "proxy-repos": "Proxy repositories",
       "nodes": "Nodos",
       "clusters": "Kubernetes",
       "network": "Topología",
@@ -570,8 +771,12 @@
       "node-providers": "Proveedores de nube",
       "iam-policies": "Políticas de IAM",
       "models": "Modelos de IA",
+      "update-center": "Centro de actualizaciones",
+      "build-server": "Servidor de compilación",
       "pipelines": "Canalizaciones",
       "approvals": "Aprobaciones de despliegue",
+      "inbox": "Bandeja de entrada",
+      "errors": "Errores",
       "alerts": "Alertas",
       "query": "Consulta",
       "assistant": "Asistente de IA",
@@ -581,17 +786,13 @@
       "pages": "Páginas",
       "storage": "Almacenamiento",
       "assets": "Recursos estáticos",
+      "sandboxes": "Sandboxes",
       "mail": "Correo",
       "resource-advisor": "Asesor de recursos",
       "usage": "Uso y costo",
       "resources": "Recursos",
-      "fleet": "Flota",
-      "fleet-map": "Mapa de la flota",
-      "oncall": "Guardia",
       "security": "Centro de seguridad",
       "console": "Consola",
-      "inbox": "Bandeja de entrada",
-      "errors": "Errores",
       "integrations": "Integraciones",
       "integrations-aws-link": "Vincular cuenta AWS",
       "service-map": "Mapa de servicios",
@@ -613,10 +814,10 @@
       "git-writeback": "Escritura en Git",
       "scanning": "Análisis de imágenes",
       "bootstrap": "Scripts de arranque",
-      "queues": "Colas",
-      "forms": "Envíos de formularios",
+      "queues": "Queues",
+      "forms": "Form submissions",
       "feature-flags": "Feature flags",
-      "autoscaling": "Autoescalado"
+      "autoscaling": "Autoscaling"
     },
     "quickNav": {
       "label": "Navegación rápida (mantén L)"
@@ -628,6 +829,27 @@
       "wide": "Ancho",
       "full": "Ancho completo",
       "custom": "Ancho exacto"
+    },
+    "logoStatus": {
+      "healthy": "Todo está en buen estado",
+      "update": "Hay una actualización disponible",
+      "degraded": "Degradado: algunas comprobaciones requieren atención",
+      "incident": "Incidente: una comprobación de salud está fallando",
+      "busy": "Hay una actualización o reinicio en curso",
+      "unknown": "Estado desconocido"
+    },
+    "accountMenu": {
+      "account": "Ajustes de la cuenta",
+      "feedback": "Comentarios",
+      "theme": "Tema",
+      "changelog": "Novedades",
+      "help": "Ayuda",
+      "docs": "Documentación",
+      "allNormal": "Todo está funcionando",
+      "issues_one": "{{count}} problema requiere atención",
+      "issues_other": "{{count}} problemas requieren atención",
+      "settings": "Ajustes",
+      "customize": "Personalizar barra lateral"
     },
     "banner": {
       "dismiss": "Descartar",
@@ -690,108 +912,173 @@
       }
     },
     "navAttention": "{{count}} requieren atención",
-    "logoStatus": {
-      "healthy": "Todo está en buen estado",
-      "update": "Hay una actualización disponible",
-      "degraded": "Degradado: algunas comprobaciones requieren atención",
-      "incident": "Incidente: una comprobación de salud está fallando",
-      "busy": "Hay una actualización o reinicio en curso",
-      "unknown": "Estado desconocido"
-    },
-    "accountMenu": {
-      "account": "Ajustes de la cuenta",
-      "feedback": "Comentarios",
-      "theme": "Tema",
-      "changelog": "Novedades",
-      "help": "Ayuda",
-      "docs": "Documentación",
-      "allNormal": "Todo está funcionando",
-      "issues_one": "{{count}} problema requiere atención",
-      "issues_other": "{{count}} problemas requieren atención",
-      "settings": "Ajustes",
-      "customize": "Personalizar barra lateral"
-    },
     "headerMore": "Más controles de la cabecera",
-    "navTabs": {
-      "group": {
-        "apps": "Secciones de apps",
-        "pipelines": "Secciones de pipelines",
-        "databases": "Secciones de bases de datos",
-        "storage": "Secciones de almacenamiento",
-        "domains": "Secciones de dominios",
-        "traffic": "Secciones de tráfico",
-        "servers": "Secciones de servidores",
-        "registry": "Secciones del registro",
-        "cost": "Secciones de uso y coste",
-        "alerts": "Secciones de alertas",
-        "security": "Secciones de seguridad"
-      },
-      "tab": {
-        "updates": "Actualizaciones",
-        "buildServer": "Servidor de compilación",
-        "apps": "Apps",
-        "projects": "Proyectos",
-        "templates": "Plantillas",
-        "tags": "Etiquetas",
-        "variables": "Variables",
-        "sources": "Fuentes",
-        "gitWriteback": "Escritura en Git",
-        "pipelines": "Pipelines",
-        "approvals": "Aprobaciones",
-        "databases": "Bases de datos",
-        "backups": "Copias de seguridad",
-        "storage": "Resumen",
-        "assets": "Recursos",
-        "networkShares": "Recursos de red",
-        "homelab": "Homelab",
-        "serverLinks": "Enlaces de servidores",
-        "nas": "NAS",
-        "domains": "Dominios",
-        "dns": "DNS",
-        "mail": "Correo",
-        "proxy": "Proxy",
-        "loadBalancers": "Balanceadores de carga",
-        "cdn": "CDN",
-        "firewall": "Cortafuegos",
-        "nodes": "Servidores",
-        "privateNetworks": "Red privada",
-        "proxyRepos": "Repositorios de proxy",
-        "topology": "Topologia",
-        "certificates": "Certificados",
-        "channels": "Canales",
-        "status": "Estado",
-        "alerts": "Alertas",
-        "providers": "Proveedores cloud",
-        "images": "Imágenes",
-        "registry": "Registro",
-        "credentials": "Credenciales",
-        "usage": "Uso",
-        "costs": "Costes",
-        "reliability": "Fiabilidad",
-        "advisor": "Asesor de recursos",
-        "resources": "Recursos",
-        "security": "Centro de seguridad",
-        "iam": "Políticas IAM",
-        "imageScanning": "Escaneo de imágenes",
-        "bootstrapScripts": "Scripts de arranque",
-        "clusters": "Kubernetes",
-        "keys": "Claves y tokens",
-        "team": "Equipo",
-        "auditLog": "Registro de auditoría",
-        "incidents": "Incidentes",
-        "recover": "Recuperar",
-        "timeMachine": "Máquina del tiempo"
-      }
-    },
     "headerUtilities": "Más: novedades, chat, ayuda y tema",
     "chat": "Chat",
     "appsLoadError": "No se pudieron cargar las apps"
+  },
+  "cliConsole": {
+    "title": "Consola",
+    "description": "Ejecuta la CLI como tú. Cada comando queda auditado.",
+    "navLabel": "Consola",
+    "terminalLabel": "Terminal de la consola de la CLI",
+    "pressEnter": "Pulsa Enter para conectar. Se requiere una confirmación nueva.",
+    "connecting": "Conectando...",
+    "connected": "Conectado a {{server}}. Escribe help para listar los comandos.",
+    "disconnected": "Desconectado, pulsa Enter para reconectar",
+    "connectFailed": "No se pudo conectar, pulsa Enter para intentarlo de nuevo",
+    "connectFailedWith": "No se pudo conectar: {{message}}",
+    "reconnectHint": "Pulsa Enter para intentarlo de nuevo",
+    "stepUpCancelled": "Confirmación cancelada.",
+    "exitCode": "código de salida {{code}}",
+    "genericError": "Algo salió mal.",
+    "unknownCommand": "Comando desconocido: {{name}}",
+    "helpIntro": "Comandos disponibles (Tab completa, help <command> lista los subcomandos):",
+    "helpLocal": "También: help, clear. Ctrl+C cancela un comando en ejecución, Ctrl+L limpia la pantalla.",
+    "state": {
+      "idle": "Sin conexión",
+      "connecting": "Conectando",
+      "open": "Conectado",
+      "closed": "Desconectado"
+    },
+    "quick": {
+      "title": "Acciones rápidas",
+      "connectFirst": "Conecta la consola para ver las acciones rápidas.",
+      "groups": {
+        "overview": "Resumen",
+        "apps": "Aplicaciones",
+        "platform": "Plataforma"
+      },
+      "params": {
+        "app": "Aplicación",
+        "node": "Nodo",
+        "image": "Imagen a la que revertir"
+      },
+      "pick": "Elegir...",
+      "willRun": "Se ejecutará",
+      "incomplete": "Completa los campos de arriba",
+      "run": "Ejecutar",
+      "review": "Revisar",
+      "stop": "Detener",
+      "selectedApp": "Aplicación seleccionada",
+      "clearSelected": "Quitar la aplicación seleccionada",
+      "confirmTitle": "¿Ejecutar este comando?",
+      "actions": {
+        "status": {
+          "label": "Estado"
+        },
+        "version": {
+          "label": "Versión"
+        },
+        "appsList": {
+          "label": "Listar aplicaciones"
+        },
+        "deploysList": {
+          "label": "Listar despliegues"
+        },
+        "nodesList": {
+          "label": "Listar nodos"
+        },
+        "databasesList": {
+          "label": "Listar bases de datos"
+        },
+        "appStatus": {
+          "label": "Estado de la aplicación"
+        },
+        "appLogs": {
+          "label": "Registros de la aplicación"
+        },
+        "appDeploys": {
+          "label": "Despliegues de la aplicación"
+        },
+        "nodeGet": {
+          "label": "Detalles del nodo"
+        },
+        "appRestart": {
+          "label": "Reiniciar la aplicación"
+        },
+        "appRedeploy": {
+          "label": "Volver a desplegar la aplicación"
+        },
+        "appRollback": {
+          "label": "Revertir la aplicación",
+          "consequence": "La aplicación vuelve a apuntar a una imagen anterior y su contenedor se reemplaza."
+        },
+        "systemRestart": {
+          "label": "Reiniciar la plataforma",
+          "consequence": "El plano de control se reinicia y el panel no estará disponible hasta que vuelva."
+        }
+      }
+    },
+    "dock": {
+      "offTitle": "La consola está desactivada",
+      "offDescription": "La consola de la CLI es una función beta y está desactivada por defecto. Un administrador puede activarla en Ajustes, Funciones beta."
+    }
+  },
+  "dock": {
+    "region": "Panel del asistente",
+    "regionSide": "Panel lateral del asistente",
+    "header": "Encabezado del panel",
+    "moveHint": "Las flechas mueven el panel, Mayús para pasos más grandes, Inicio restablece su posición.",
+    "toggle": "Mostrar u ocultar el panel del asistente",
+    "toggleHint": "Panel del asistente (Ctrl+J, Ctrl+Mayús+M cambia el diseño)",
+    "launcher": "Abrir el panel del asistente",
+    "launcherUnread": "Abrir el panel del asistente, hay una respuesta nueva",
+    "unread": "Respuesta nueva",
+    "close": "Cerrar el panel",
+    "minimize": "Minimizar al lanzador",
+    "maximize": "Maximizar el panel",
+    "restore": "Restaurar el tamaño del panel",
+    "menu": "Diseño y opciones del panel",
+    "tabsLabel": "Pestañas del panel",
+    "resizeWidth": "Cambiar el ancho del panel",
+    "resizeHeight": "Cambiar la altura del panel",
+    "sheetHandle": "Arrastra hacia abajo para minimizar",
+    "mode": {
+      "float": "Ventana flotante",
+      "bottom": "Panel inferior",
+      "side": "Panel lateral derecho"
+    },
+    "push": "Empujar el contenido de la página",
+    "reset": "Restablecer posición y tamaño",
+    "tabs": {
+      "aiChat": "Chat de IA",
+      "console": "Consola"
+    },
+    "ai": {
+      "notConfiguredTitle": "No hay un proveedor de IA configurado",
+      "notConfiguredDescription": "Agrega una clave de API propia (BYOK) en Ajustes para empezar a chatear.",
+      "configure": "Configurar el asistente de IA",
+      "experimentalOffTitle": "El chat de IA está desactivado",
+      "experimentalOffDescription": "El chat de IA es una función beta y está desactivada por defecto. Un administrador puede activarla en Ajustes, Funciones beta, sin acceso al servidor.",
+      "enableInSettings": "Activar en Ajustes"
+    }
   },
   "login": {
     "signInTitle": "Iniciar sesión",
     "signInHint": "Introduce tus credenciales para continuar.",
     "setupTitle": "Configurar la cuenta de administrador",
     "setupHint": "Crea la primera cuenta de esta instancia. El registro es solo para la primera cuenta."
+  },
+  "localMode": {
+    "title": "Funcionando en este equipo",
+    "body": "Tus aplicaciones y datos se quedan en este equipo y solo este equipo puede abrirlos.",
+    "resetUnavailable": "El restablecimiento está disponible cuando la instancia se inició con el comando de desarrollo.",
+    "reset": "Restablecer",
+    "failed": "No se pudo iniciar el restablecimiento.",
+    "dialog": {
+      "title": "¿Restablecer esta instancia local?",
+      "description": "Se eliminan todas las aplicaciones, registros de bases de datos, secretos y ajustes, y la instancia empieza de cero.",
+      "consequence1": "Los contenedores ya creados siguen en ejecución hasta que los quites.",
+      "consequence2": "Se imprime un nuevo enlace de configuración en la terminal donde se ejecuta el comando de desarrollo.",
+      "confirm": "Restablecer instancia",
+      "resetting": "Restableciendo...",
+      "cancel": "Cancelar"
+    },
+    "titleHost": "Funcionando en este {{host}}",
+    "details": "Detalles",
+    "dataDir": "Carpeta de datos:",
+    "dataDirVm": "Carpeta de datos dentro de la máquina virtual privada:"
   },
   "controlPlaneRestart": {
     "action": "Reiniciar el plano de control",
@@ -839,10 +1126,10 @@
         "sso_no_email": "Tu proveedor de identidad no envió una dirección de correo, por lo que no se pudo asociar ninguna cuenta.",
         "account_disabled": "Esta cuenta está desactivada. Pide a un administrador que restablezca el acceso."
       },
-      "ssoCheck": "Continuar",
-      "ssoContinue": "Continuar con SSO",
-      "ssoContinueWith": "Continuar con SSO ({{name}})",
       "ssoEmail": "Correo de trabajo",
+      "ssoContinue": "Continuar con SSO",
+      "ssoCheck": "Continuar",
+      "ssoContinueWith": "Continuar con SSO ({{name}})",
       "ssoNoRoute": "No hay inicio de sesión único configurado para ese correo. Inicia sesión con tu contraseña o con otra opción."
     },
     "banner": {
@@ -861,6 +1148,80 @@
       "select": "Seleccionar",
       "columns": "Columns",
       "rowActions": "Acciones de {{name}}"
+    }
+  },
+  "confirmAction": {
+    "token": {
+      "trigger": "Revocar",
+      "title": "¿Revocar \"{{name}}\"?",
+      "consequence0": "Todo lo que use este token pierde el acceso de inmediato.",
+      "consequence1": "No se puede deshacer.",
+      "abilities": "Permisos: {{abilities}}",
+      "confirm": "Revocar token",
+      "pending": "Revocando...",
+      "success": "Token \"{{name}}\" revocado.",
+      "devFixture": "Los tokens de datos de prueba de desarrollo se vuelven a crear en el próximo inicio en modo de desarrollo, salvo que los quites del archivo de datos de prueba."
+    },
+    "alertRule": {
+      "trigger": "Eliminar",
+      "title": "¿Eliminar \"{{name}}\"?",
+      "confirm": "Eliminar regla",
+      "pending": "Eliminando...",
+      "success": "Regla de alerta \"{{name}}\" eliminada.",
+      "consequence0": "La regla deja de evaluarse y de notificar de inmediato.",
+      "consequence1": "No se puede deshacer."
+    },
+    "backupTarget": {
+      "trigger": "Eliminar",
+      "title": "¿Eliminar \"{{name}}\"?",
+      "confirm": "Eliminar",
+      "pending": "Eliminando...",
+      "success": "Destino de copias de seguridad \"{{name}}\" eliminado.",
+      "consequence0": "Se elimina la conexión con este bucket.",
+      "consequence1": "No se elimina nada de lo que ya se haya guardado allí como copia de seguridad.",
+      "consequence2": "No se puede deshacer.",
+      "error": "No se pudo eliminar \"{{name}}\"."
+    },
+    "networkShare": {
+      "trigger": "Eliminar",
+      "title": "¿Eliminar \"{{name}}\"?",
+      "confirm": "Eliminar",
+      "pending": "Eliminando...",
+      "success": "Recurso compartido de red \"{{name}}\" eliminado.",
+      "consequence0": "Cualquier volumen de aplicación que aún monte este recurso compartido no iniciará en su próximo despliegue.",
+      "consequence1": "No se puede deshacer.",
+      "error": "No se pudo eliminar \"{{name}}\"."
+    },
+    "registryCredential": {
+      "trigger": "Eliminar",
+      "title": "¿Eliminar \"{{name}}\"?",
+      "confirm": "Eliminar",
+      "pending": "Eliminando...",
+      "success": "Credencial de registro \"{{name}}\" eliminada.",
+      "consequence0": "Cualquier servicio que use esta credencial no podrá descargar una imagen privada en su próximo despliegue.",
+      "consequence1": "No se puede deshacer.",
+      "error": "No se pudo eliminar \"{{name}}\".",
+      "unused": "Ninguna aplicación la usa.",
+      "usedBy": "La usan {{apps}}. No podrán descargar su imagen privada en el próximo despliegue."
+    },
+    "model": {
+      "trigger": "Eliminar",
+      "title": "¿Eliminar \"{{name}}\"?",
+      "confirm": "Eliminar",
+      "pending": "Eliminando...",
+      "success": "Modelo \"{{name}}\" eliminado.",
+      "consequence0": "Se elimina el contenedor del motor y la clave de API deja de funcionar.",
+      "consequence1": "Los pesos descargados se conservan, así que volver a desplegar el mismo modelo no los descarga dos veces."
+    },
+    "featureFlag": {
+      "trigger": "Eliminar",
+      "title": "¿Eliminar \"{{name}}\"?",
+      "confirm": "Eliminar indicador",
+      "pending": "Eliminando...",
+      "success": "Indicador de función eliminado.",
+      "consequence0": "El indicador deja de resolverse de inmediato.",
+      "consequence1": "Cualquier aplicación que aún llame al endpoint de evaluación para él empieza a recibir un 404.",
+      "consequence2": "No se puede deshacer."
     }
   },
   "lockedOut": {
@@ -919,6 +1280,15 @@
       "credentials": "Credenciales de la aplicación"
     }
   },
+  "replicaNotice": {
+    "sameServer": "Las {{replicas}} réplicas se ejecutan en el mismo servidor. Más réplicas aportan capacidad y reparten la carga allí, pero no protegen la app si ese servidor se cae.",
+    "autoscaleOwned": "El autoescalado define el número de réplicas de esta app. Cambia la política de autoescalado, o quítala, para definir las réplicas a mano."
+  },
+  "templateDefaults": {
+    "strategyReason": "Definido por la plantilla: {{reason}}",
+    "recreateDowntime": "Recrear detiene el contenedor anterior antes de iniciar el nuevo, así que cada despliegue tiene una breve interrupción. Un despliegue que no pasa su comprobación de disponibilidad vuelve a la imagen anterior.",
+    "memoryNote": "Este límite es el doble de la memoria recomendada de la plantilla, para dejar margen. Edítalo aquí para cambiarlo."
+  },
   "boot": {
     "unreachableTitle": "No se puede contactar con el servidor",
     "unreachableBody": "No se pudo comprobar tu sesión. Asegúrate de que el servidor esté en marcha e inténtalo de nuevo.",
@@ -966,6 +1336,7 @@
       "safety": "Define cuánto tiempo debe mantenerse sana una nueva versión antes de retirar la anterior.",
       "watch": "Sigue vigilando una versión después de publicarla y revierte si empeora.",
       "autoRollback": "Vuelve a desplegar la última imagen que funcionaba cuando se dispara una alerta de reinicios en bucle.",
+      "predeploySnapshot": "Hace una copia de seguridad de las bases de datos vinculadas antes de cada despliegue, para que una reversión también pueda restaurar los datos.",
       "sloBurn": "Revierte automáticamente cuando el presupuesto de errores se consume demasiado rápido tras un despliegue.",
       "canary": "Envía una pequeña parte del tráfico a una nueva imagen antes de que lo reciban todos.",
       "freeze": "Bloquea los despliegues automáticos durante las ventanas que elijas, como un festivo.",
@@ -977,20 +1348,19 @@
       "githubActions": "Permite que un flujo de trabajo de GitHub Actions despliegue esta aplicación.",
       "ciDeploy": "Da a tu sistema de CI un token y un comando para desplegar esta aplicación.",
       "rolloutPolicy": "Limita cuántas réplicas pueden sobrar o no estar disponibles durante una actualización progresiva.",
-      "predeploySnapshot": "Hace una copia de seguridad de las bases de datos vinculadas antes de cada despliegue, para que una reversión también pueda restaurar los datos.",
       "buildRunner": "Elige en qué nodo de build se compila esta app, o deja que decida la estrategia global.",
       "imageRetention": "Borra imágenes antiguas de esta app y conserva las que elijas.",
       "appExpiry": "Detiene la app en la fecha elegida y la borra tras un periodo de gracia.",
       "restartSchedule": "Reinicia la app según un horario cron o por intervalo.",
-      "ciTemplates": "Te da un archivo de pipeline listo para tu sistema CI.",
       "startAfter": "Espera a otras apps o bases de datos antes de iniciar esta app.",
       "identity": "Da a esta app tokens firmados para identificarse ante AWS, GCP, Azure o Vault.",
-      "webhookInbox": "Guarda los webhooks firmados de esta app para reenviarlos.",
+      "webhookInbox": "Keeps signed webhooks for this app so you can send them again.",
       "devices": "Da a la app una radio USB, una cámara o un nodo de render de GPU.",
-      "startCommand": "Sustituye el programa y los argumentos que la imagen ejecuta al iniciar.",
-      "publishedPorts": "Publica puertos TCP o UDP adicionales en el servidor y define dónde escuchan.",
-      "dnsNames": "Da a esta app nombres adicionales que otras apps pueden resolver en la red privada.",
-      "processUser": "Define con qué usuario y en qué carpeta arranca el proceso."
+      "ciTemplates": "Te da un archivo de pipeline listo para tu sistema CI.",
+      "startCommand": "Replaces the program and arguments the image runs on start.",
+      "publishedPorts": "Publishes extra TCP or UDP ports on the server and sets where they listen.",
+      "dnsNames": "Gives this app extra names that other apps can resolve on the private network.",
+      "processUser": "Sets who the process runs as and where it starts."
     }
   },
   "cardSkeleton": {
@@ -1016,87 +1386,40 @@
     "region": "Código",
     "commandRegion": "Comando"
   },
-  "notFound": {
-    "requested": "Solicitado: {{name}}",
-    "causes": "Puede que se haya renombrado o eliminado, o que pertenezca a un proyecto o entorno distinto del seleccionado en el selector de la cabecera.",
-    "didYouMean": "Quisiste decir",
-    "resources": {
-      "app": {
-        "title": "App no encontrada",
-        "list": "Volver a las apps",
-        "create": "Desplegar una app nueva"
-      },
-      "database": {
-        "title": "Base de datos no encontrada",
-        "list": "Volver a las bases de datos"
-      },
-      "domain": {
-        "title": "Dominio no encontrado",
-        "list": "Volver a los dominios"
-      },
-      "template": {
-        "title": "Plantilla no encontrada",
-        "list": "Volver a las plantillas"
-      },
-      "project": {
-        "title": "Proyecto no encontrado",
-        "list": "Volver a los proyectos"
-      },
-      "generic": {
-        "title": "Página no encontrada",
-        "list": "Volver al panel"
+  "banners": {
+    "loadBalancers": {
+      "title": "Balanceadores de carga",
+      "description": "Reparte el tráfico de una aplicación entre sus réplicas con comprobaciones de salud y cambios graduales.",
+      "compactDescription": "Todas las aplicaciones que balancean tráfico, con la salud de los upstreams en vivo.",
+      "diagram": {
+        "browser": "navegador",
+        "balancer": "balanceador",
+        "server": "servidor"
+      }
+    },
+    "projects": {
+      "title": "Proyectos",
+      "description": "Etiquetas opcionales para agrupar una aplicación con su base de datos y su caché. No cambia nada de cómo se ejecutan.",
+      "compactDescription": "Etiquetas que agrupan aplicaciones y bases de datos relacionadas.",
+      "count_one": "{{count}} proyecto",
+      "count_other": "{{count}} proyectos",
+      "diagram": {
+        "project": "proyecto",
+        "members": "aplicaciones y bases de datos"
       }
     }
   },
-  "routeError": {
-    "generic": {
-      "title": "Algo salió mal",
-      "body": "Esta página tuvo un error inesperado. Reintentar suele resolverlo. Si persiste, copia los detalles y repórtalo.",
-      "retry": "Reintentar",
-      "home": "Volver al panel"
-    },
-    "updated": {
-      "title": "La aplicación se actualizó",
-      "body": "Esta pestaña sigue en la versión anterior. Recarga para obtener la nueva.",
-      "reload": "Recargar"
-    },
-    "unreachable": {
-      "title": "No se puede contactar con el plano de control",
-      "body": "El servidor no respondió o devolvió un error. Tus apps siguen funcionando. Comprueba que el plano de control esté activo y reintenta.",
-      "retry": "Reintentar"
-    },
-    "details": "Detalles",
-    "copy": "Copiar detalles",
-    "copied": "Copiado",
-    "report": "Reportar un problema",
-    "requestId": "ID de solicitud: {{id}}",
-    "detailsHeader": "Informe de error"
-  },
-  "secretInput": {
-    "show": "Mostrar valor",
-    "hide": "Ocultar valor",
-    "existing": "Definido. Déjalo en blanco para conservar el valor actual."
-  },
-  "lbTraffic": {
-    "title": "Tráfico",
-    "empty": "Sin datos de tráfico todavía",
-    "emptyHint": "Las tasas aparecen cuando pasan solicitudes por el ingress.",
-    "rps": "{{value}} sol/s",
-    "errors": "{{value}} de errores",
-    "p50": "p50 {{value}} ms",
-    "p95": "p95 {{value}} ms",
-    "sparkline": "Solicitudes por segundo en los últimos {{minutes}} minutos para {{dial}}"
-  },
-  "formErrorSummary": {
-    "title_one": "{{count}} campo necesita atención",
-    "title_other": "{{count}} campos necesitan atención",
-    "name": "Nombre",
-    "engine": "Motor",
-    "version": "Versión",
-    "envKey": "Nombre de variable, fila {{row}}",
-    "envValue": "Valor de variable, fila {{row}}"
-  },
   "projectsPage": {
+    "create": {
+      "trigger": "Nuevo proyecto",
+      "title": "Nuevo proyecto",
+      "description": "Un nombre para agrupar apps y bases de datos relacionadas. Solo organizativo, no cambia cómo se ejecutan.",
+      "nameLabel": "Nombre",
+      "namePlaceholder": "p. ej. mi-saas",
+      "submit": "Crear proyecto",
+      "pending": "Creando...",
+      "created": "Proyecto \"{{name}}\" creado."
+    },
     "list": {
       "name": "Nombre",
       "created": "Creado",
@@ -1125,16 +1448,6 @@
       "clone": "Clone",
       "delete": "Delete",
       "created": "Created {{when}}"
-    },
-    "create": {
-      "trigger": "Nuevo proyecto",
-      "title": "Nuevo proyecto",
-      "description": "Un nombre para agrupar apps y bases de datos relacionadas. Solo organizativo, no cambia cómo se ejecutan.",
-      "nameLabel": "Nombre",
-      "namePlaceholder": "p. ej. mi-saas",
-      "submit": "Crear proyecto",
-      "pending": "Creando...",
-      "created": "Proyecto \"{{name}}\" creado."
     }
   },
   "apiError": {
@@ -1183,8 +1496,7 @@
       },
       "env": {
         "rename": "Renombra la clave con letras, números y guiones bajos y vuelve a intentarlo.",
-        "pick_one": "Guarda la clave como variable normal o como secreto, no ambas.",
-        "pick_other": "Guarda la clave como variable normal o como secreto, no ambas."
+        "pick_one": "Guarda la clave como variable normal o como secreto, no ambas."
       },
       "services": {
         "rename": "Usa minúsculas, números y guiones en el nombre del servicio."
@@ -1202,16 +1514,17 @@
         "list": "Lista los entornos del proyecto y elige uno que exista."
       }
     },
-    "copied": "Copiado",
-    "copyRequestId": "Copiar ID de solicitud",
-    "fixFailed": "La corrección no funcionó.",
+    "recheckDocker": "Volver a comprobar Docker",
+    "rechecking": "Comprobando...",
     "fixing": "Corrigiendo...",
+    "fixFailed": "La corrección no funcionó.",
+    "requestId": "ID de solicitud: {{id}}",
+    "copyRequestId": "Copiar ID de solicitud",
+    "copied": "Copiado",
+    "generic": "Algo salió mal en el servidor.",
+    "toastTitle": "No se pudo completar",
+    "whatThisMeans": "Qué significa:",
     "friendly": {
-      "badToken": {
-        "action": "Crea un token nuevo con el acceso adecuado e inténtalo de nuevo.",
-        "message": "El token o las credenciales fueron rechazados o han caducado.",
-        "title": "Token rechazado"
-      },
       "generic": {
         "action": "Inténtalo de nuevo y cita el ID de solicitud si sigue fallando.",
         "title": "Algo salió mal"
@@ -1316,6 +1629,11 @@
         "message": "Todavía no hay un proveedor de correo configurado.",
         "action": "Añade uno en Ajustes, Correo, y reintenta."
       },
+      "badToken": {
+        "title": "Token rechazado",
+        "message": "El token o las credenciales fueron rechazados o han caducado.",
+        "action": "Crea un token nuevo con el acceso adecuado e inténtalo de nuevo."
+      },
       "appLocked": {
         "title": "La aplicación está bloqueada",
         "message": "Esta aplicación está bloqueada y rechaza los cambios.",
@@ -1331,461 +1649,142 @@
         "message": "Este token está limitado a ciertas redes y la solicitud llegó desde otra dirección.",
         "action": "Usa el token desde una red permitida, o pide a su propietario que edite las redes permitidas en Ajustes, Tokens."
       }
+    }
+  },
+  "notFound": {
+    "requested": "Solicitado: {{name}}",
+    "causes": "Puede que se haya renombrado o eliminado, o que pertenezca a un proyecto o entorno distinto del seleccionado en el selector de la cabecera.",
+    "didYouMean": "Quisiste decir",
+    "resources": {
+      "app": {
+        "title": "App no encontrada",
+        "list": "Volver a las apps",
+        "create": "Desplegar una app nueva"
+      },
+      "database": {
+        "title": "Base de datos no encontrada",
+        "list": "Volver a las bases de datos"
+      },
+      "domain": {
+        "title": "Dominio no encontrado",
+        "list": "Volver a los dominios"
+      },
+      "template": {
+        "title": "Plantilla no encontrada",
+        "list": "Volver a las plantillas"
+      },
+      "project": {
+        "title": "Proyecto no encontrado",
+        "list": "Volver a los proyectos"
+      },
+      "generic": {
+        "title": "Página no encontrada",
+        "list": "Volver al panel"
+      }
+    }
+  },
+  "routeError": {
+    "generic": {
+      "title": "Algo salió mal",
+      "body": "Esta página tuvo un error inesperado. Reintentar suele resolverlo. Si persiste, copia los detalles y repórtalo.",
+      "retry": "Reintentar",
+      "home": "Volver al panel"
     },
-    "generic": "Algo salió mal en el servidor.",
-    "recheckDocker": "Volver a comprobar Docker",
-    "rechecking": "Comprobando...",
+    "updated": {
+      "title": "La aplicación se actualizó",
+      "body": "Esta pestaña sigue en la versión anterior. Recarga para obtener la nueva.",
+      "reload": "Recargar"
+    },
+    "unreachable": {
+      "title": "No se puede contactar con el plano de control",
+      "body": "El servidor no respondió o devolvió un error. Tus apps siguen funcionando. Comprueba que el plano de control esté activo y reintenta.",
+      "retry": "Reintentar"
+    },
+    "details": "Detalles",
+    "copy": "Copiar detalles",
+    "copied": "Copiado",
+    "report": "Reportar un problema",
     "requestId": "ID de solicitud: {{id}}",
-    "toastTitle": "No se pudo completar",
-    "whatThisMeans": "Qué significa:"
+    "detailsHeader": "Informe de error"
+  },
+  "secretInput": {
+    "show": "Mostrar valor",
+    "hide": "Ocultar valor",
+    "existing": "Definido. Déjalo en blanco para conservar el valor actual."
+  },
+  "lbTraffic": {
+    "title": "Tráfico",
+    "empty": "Sin datos de tráfico todavía",
+    "emptyHint": "Las tasas aparecen cuando pasan solicitudes por el ingress.",
+    "rps": "{{value}} sol/s",
+    "errors": "{{value}} de errores",
+    "p50": "p50 {{value}} ms",
+    "p95": "p95 {{value}} ms",
+    "sparkline": "Solicitudes por segundo en los últimos {{minutes}} minutos para {{dial}}"
+  },
+  "formErrorSummary": {
+    "title_one": "{{count}} campo necesita atención",
+    "title_other": "{{count}} campos necesitan atención",
+    "name": "Nombre",
+    "engine": "Motor",
+    "version": "Versión",
+    "envKey": "Nombre de variable, fila {{row}}",
+    "envValue": "Valor de variable, fila {{row}}"
   },
   "appPower": {
     "releasedChanges": "\"{{name}}\" se inició y sus cambios guardados se publicaron sin aprobación.",
-    "applying": "Aplicando los cambios.",
-    "pending": "Trabajando...",
-    "restartConfirm": "Reiniciar",
-    "restartConsequencePolicy": "La política de reinicio la vuelve a levantar por sí sola si se cierra.",
-    "restartConsequenceRequests": "Las solicitudes en curso pueden fallar mientras vuelve.",
-    "restartDescription": "Los contenedores nuevos toman los ajustes guardados, así que la app se detiene brevemente, pero no se recompila nada: usa Volver a desplegar para publicar código nuevo.",
-    "restartFailed": "\"{{name}}\" no volvió a iniciar",
-    "restartSkip": "No volver a preguntar al reiniciar",
     "restartTitle": "¿Reiniciar {{name}}?",
-    "restarted": "\"{{name}}\" se reinició.",
-    "restarting": "Reiniciando...",
-    "starting": "Iniciando \"{{name}}\".",
-    "stillRestarting": "Sigue reiniciándose...",
-    "stillRestartingHint": "Aún no ha informado que esté sana. Revisa los registros.",
-    "stillRestartingToast": "\"{{name}}\" sigue reiniciándose",
-    "stillStoppingToast": "\"{{name}}\" sigue deteniéndose",
-    "stopConfirm": "Detener",
-    "stopConsequencePolicy": "La política de reinicio no la volverá a levantar. Se conservan la configuración, las variables de entorno y los dominios.",
-    "stopConsequenceRequests": "Las solicitudes en curso se descartan.",
-    "stopDescription": "La aplicación deja de atender tráfico hasta que la inicies de nuevo.",
+    "restartDescription": "Los contenedores nuevos toman los ajustes guardados, así que la app se detiene brevemente, pero no se recompila nada: usa Volver a desplegar para publicar código nuevo.",
+    "restartConsequenceRequests": "Las solicitudes en curso pueden fallar mientras vuelve.",
+    "restartConsequencePolicy": "La política de reinicio la vuelve a levantar por sí sola si se cierra.",
+    "restartConfirm": "Reiniciar",
+    "restartSkip": "No volver a preguntar al reiniciar",
     "stopTitle": "¿Detener {{name}}?",
-    "stopped": "\"{{name}}\" se detuvo.",
+    "stopDescription": "La aplicación deja de atender tráfico hasta que la inicies de nuevo.",
+    "stopConsequenceRequests": "Las solicitudes en curso se descartan.",
+    "stopConsequencePolicy": "La política de reinicio no la volverá a levantar. Se conservan la configuración, las variables de entorno y los dominios.",
+    "stopConfirm": "Detener",
+    "pending": "Trabajando...",
+    "applying": "Aplicando los cambios.",
+    "restarting": "Reiniciando...",
+    "stillRestarting": "Sigue reiniciándose...",
     "stopping": "Deteniendo...",
+    "restarted": "\"{{name}}\" se reinició.",
+    "stopped": "\"{{name}}\" se detuvo.",
+    "restartFailed": "\"{{name}}\" no volvió a iniciar",
+    "stillRestartingToast": "\"{{name}}\" sigue reiniciándose",
+    "stillRestartingHint": "Aún no ha informado que esté sana. Revisa los registros.",
+    "stillStoppingToast": "\"{{name}}\" sigue deteniéndose",
     "viewLogs": "Ver registros",
+    "starting": "Iniciando \"{{name}}\".",
     "savedWaiting_one": "{{name}} iniciada, {{count}} cambio guardado aún espera un despliegue.",
     "savedWaiting_other": "{{name}} iniciada, {{count}} cambios guardados aún esperan un despliegue.",
     "deployNow": "Desplegar"
   },
-  "appReleases": {
-    "current": "Actual",
-    "title": "Versiones"
-  },
-  "appResourceTree": {
-    "groups": {
-      "databases": "Bases de datos",
-      "deployment": "Despliegue",
-      "domains": "Dominios",
-      "env": "Claves de entorno",
-      "replicas": "Réplicas",
-      "volumes": "Volúmenes"
-    },
-    "title": "Recursos"
-  },
-  "appTabs": {
-    "groups": {
-      "config": "Configuración",
-      "deploy": "Despliegue",
-      "observe": "Observar",
-      "traffic": "Tráfico"
-    },
-    "items": {
-      "containers": "Contenedores",
-      "overview": "Resumen",
-      "deploys": "Despliegues",
-      "source": "Origen",
-      "delivery": "Entrega",
-      "previews": "Vistas previas",
-      "deploy-settings": "Ajustes de despliegue",
-      "pipelines": "Pipelines",
-      "go-live": "Publicar",
-      "domains": "Dominios",
-      "streams": "Streams",
-      "loadbalancer": "Balanceador de carga",
-      "network": "Red",
-      "cache": "Caché",
-      "forms": "Formularios",
-      "static-routes": "Reglas de enrutamiento",
-      "environment": "Entorno",
-      "services": "Servicios",
-      "resources": "Recursos",
-      "sleep": "Suspensión",
-      "volumes": "Volúmenes",
-      "health": "Salud",
-      "scheduled-tasks": "Tareas",
-      "feature-flags": "Indicadores de funciones",
-      "split-testing": "Pruebas A/B",
-      "integrations": "Integraciones",
-      "metrics": "Métricas",
-      "logs": "Registros",
-      "log-pipeline": "Pipeline de registros",
-      "requests": "Solicitudes",
-      "traffic": "Tráfico",
-      "traces": "Trazas",
-      "errors": "Errores",
-      "alerts": "Alertas",
-      "exec": "Exec"
-    },
-    "more": "Más",
-    "overview": "Resumen",
-    "pages": "Páginas de {{section}}",
-    "sections": "Secciones de la aplicación",
-    "showAll": "Mostrar todas las pestañas ({{count}} ocultas)",
-    "showLess": "Ocultar las pestañas que no aplican"
-  },
-  "banners": {
-    "loadBalancers": {
-      "compactDescription": "Todas las aplicaciones que balancean tráfico, con la salud de los upstreams en vivo.",
-      "description": "Reparte el tráfico de una aplicación entre sus réplicas con comprobaciones de salud y cambios graduales.",
-      "diagram": {
-        "balancer": "balanceador",
-        "browser": "navegador",
-        "server": "servidor"
-      },
-      "title": "Balanceadores de carga"
-    },
-    "projects": {
-      "compactDescription": "Etiquetas que agrupan aplicaciones y bases de datos relacionadas.",
-      "count_one": "{{count}} proyecto",
-      "count_other": "{{count}} proyectos",
-      "description": "Etiquetas opcionales para agrupar una aplicación con su base de datos y su caché. No cambia nada de cómo se ejecutan.",
-      "diagram": {
-        "members": "aplicaciones y bases de datos",
-        "project": "proyecto"
-      },
-      "title": "Proyectos"
-    }
-  },
-  "cliConsole": {
-    "connectFailed": "No se pudo conectar, pulsa Enter para intentarlo de nuevo",
-    "connectFailedWith": "No se pudo conectar: {{message}}",
-    "connected": "Conectado a {{server}}. Escribe help para listar los comandos.",
-    "connecting": "Conectando...",
-    "description": "Ejecuta la CLI como tú. Cada comando queda auditado.",
-    "disconnected": "Desconectado, pulsa Enter para reconectar",
-    "dock": {
-      "offDescription": "La consola de la CLI es una función beta y está desactivada por defecto. Un administrador puede activarla en Ajustes, Funciones beta.",
-      "offTitle": "La consola está desactivada"
-    },
-    "exitCode": "código de salida {{code}}",
-    "genericError": "Algo salió mal.",
-    "helpIntro": "Comandos disponibles (Tab completa, help <command> lista los subcomandos):",
-    "helpLocal": "También: help, clear. Ctrl+C cancela un comando en ejecución, Ctrl+L limpia la pantalla.",
-    "navLabel": "Consola",
-    "pressEnter": "Pulsa Enter para conectar. Se requiere una confirmación nueva.",
-    "quick": {
-      "actions": {
-        "appDeploys": {
-          "label": "Despliegues de la aplicación"
-        },
-        "appLogs": {
-          "label": "Registros de la aplicación"
-        },
-        "appRedeploy": {
-          "label": "Volver a desplegar la aplicación"
-        },
-        "appRestart": {
-          "label": "Reiniciar la aplicación"
-        },
-        "appRollback": {
-          "consequence": "La aplicación vuelve a apuntar a una imagen anterior y su contenedor se reemplaza.",
-          "label": "Revertir la aplicación"
-        },
-        "appStatus": {
-          "label": "Estado de la aplicación"
-        },
-        "appsList": {
-          "label": "Listar aplicaciones"
-        },
-        "databasesList": {
-          "label": "Listar bases de datos"
-        },
-        "deploysList": {
-          "label": "Listar despliegues"
-        },
-        "nodeGet": {
-          "label": "Detalles del nodo"
-        },
-        "nodesList": {
-          "label": "Listar nodos"
-        },
-        "status": {
-          "label": "Estado"
-        },
-        "systemRestart": {
-          "consequence": "El plano de control se reinicia y el panel no estará disponible hasta que vuelva.",
-          "label": "Reiniciar la plataforma"
-        },
-        "version": {
-          "label": "Versión"
-        }
-      },
-      "clearSelected": "Quitar la aplicación seleccionada",
-      "confirmTitle": "¿Ejecutar este comando?",
-      "connectFirst": "Conecta la consola para ver las acciones rápidas.",
-      "groups": {
-        "apps": "Aplicaciones",
-        "overview": "Resumen",
-        "platform": "Plataforma"
-      },
-      "incomplete": "Completa los campos de arriba",
-      "params": {
-        "app": "Aplicación",
-        "image": "Imagen a la que revertir",
-        "node": "Nodo"
-      },
-      "pick": "Elegir...",
-      "review": "Revisar",
-      "run": "Ejecutar",
-      "selectedApp": "Aplicación seleccionada",
-      "stop": "Detener",
-      "title": "Acciones rápidas",
-      "willRun": "Se ejecutará"
-    },
-    "reconnectHint": "Pulsa Enter para intentarlo de nuevo",
-    "state": {
-      "closed": "Desconectado",
-      "connecting": "Conectando",
-      "idle": "Sin conexión",
-      "open": "Conectado"
-    },
-    "stepUpCancelled": "Confirmación cancelada.",
-    "terminalLabel": "Terminal de la consola de la CLI",
-    "title": "Consola",
-    "unknownCommand": "Comando desconocido: {{name}}"
-  },
-  "confirmAction": {
-    "alertRule": {
-      "confirm": "Eliminar regla",
-      "consequence0": "La regla deja de evaluarse y de notificar de inmediato.",
-      "consequence1": "No se puede deshacer.",
-      "pending": "Eliminando...",
-      "success": "Regla de alerta \"{{name}}\" eliminada.",
-      "title": "¿Eliminar \"{{name}}\"?",
-      "trigger": "Eliminar"
-    },
-    "backupTarget": {
-      "confirm": "Eliminar",
-      "consequence0": "Se elimina la conexión con este bucket.",
-      "consequence1": "No se elimina nada de lo que ya se haya guardado allí como copia de seguridad.",
-      "consequence2": "No se puede deshacer.",
-      "error": "No se pudo eliminar \"{{name}}\".",
-      "pending": "Eliminando...",
-      "success": "Destino de copias de seguridad \"{{name}}\" eliminado.",
-      "title": "¿Eliminar \"{{name}}\"?",
-      "trigger": "Eliminar"
-    },
-    "featureFlag": {
-      "confirm": "Eliminar indicador",
-      "consequence0": "El indicador deja de resolverse de inmediato.",
-      "consequence1": "Cualquier aplicación que aún llame al endpoint de evaluación para él empieza a recibir un 404.",
-      "consequence2": "No se puede deshacer.",
-      "pending": "Eliminando...",
-      "success": "Indicador de función eliminado.",
-      "title": "¿Eliminar \"{{name}}\"?",
-      "trigger": "Eliminar"
-    },
-    "model": {
-      "confirm": "Eliminar",
-      "consequence0": "Se elimina el contenedor del motor y la clave de API deja de funcionar.",
-      "consequence1": "Los pesos descargados se conservan, así que volver a desplegar el mismo modelo no los descarga dos veces.",
-      "pending": "Eliminando...",
-      "success": "Modelo \"{{name}}\" eliminado.",
-      "title": "¿Eliminar \"{{name}}\"?",
-      "trigger": "Eliminar"
-    },
-    "networkShare": {
-      "confirm": "Eliminar",
-      "consequence0": "Cualquier volumen de aplicación que aún monte este recurso compartido no iniciará en su próximo despliegue.",
-      "consequence1": "No se puede deshacer.",
-      "error": "No se pudo eliminar \"{{name}}\".",
-      "pending": "Eliminando...",
-      "success": "Recurso compartido de red \"{{name}}\" eliminado.",
-      "title": "¿Eliminar \"{{name}}\"?",
-      "trigger": "Eliminar"
-    },
-    "registryCredential": {
-      "confirm": "Eliminar",
-      "consequence0": "Cualquier servicio que use esta credencial no podrá descargar una imagen privada en su próximo despliegue.",
-      "consequence1": "No se puede deshacer.",
-      "error": "No se pudo eliminar \"{{name}}\".",
-      "pending": "Eliminando...",
-      "success": "Credencial de registro \"{{name}}\" eliminada.",
-      "title": "¿Eliminar \"{{name}}\"?",
-      "trigger": "Eliminar",
-      "unused": "Ninguna aplicación la usa.",
-      "usedBy": "La usan {{apps}}. No podrán descargar su imagen privada en el próximo despliegue."
-    },
-    "token": {
-      "abilities": "Permisos: {{abilities}}",
-      "confirm": "Revocar token",
-      "consequence0": "Todo lo que use este token pierde el acceso de inmediato.",
-      "consequence1": "No se puede deshacer.",
-      "devFixture": "Los tokens de datos de prueba de desarrollo se vuelven a crear en el próximo inicio en modo de desarrollo, salvo que los quites del archivo de datos de prueba.",
-      "pending": "Revocando...",
-      "success": "Token \"{{name}}\" revocado.",
-      "title": "¿Revocar \"{{name}}\"?",
-      "trigger": "Revocar"
-    }
-  },
-  "deployApprovalStatus": {
-    "all": "Todos",
-    "approved": "Aprobado",
-    "approving": "Aplicando",
-    "expired": "Vencido",
-    "pending": "Pendiente",
-    "rejected": "Rechazado"
-  },
-  "dock": {
-    "ai": {
-      "configure": "Configurar el asistente de IA",
-      "enableInSettings": "Activar en Ajustes",
-      "experimentalOffDescription": "El chat de IA es una función beta y está desactivada por defecto. Un administrador puede activarla en Ajustes, Funciones beta, sin acceso al servidor.",
-      "experimentalOffTitle": "El chat de IA está desactivado",
-      "notConfiguredDescription": "Agrega una clave de API propia (BYOK) en Ajustes para empezar a chatear.",
-      "notConfiguredTitle": "No hay un proveedor de IA configurado"
-    },
-    "close": "Cerrar el panel",
-    "header": "Encabezado del panel",
-    "launcher": "Abrir el panel del asistente",
-    "launcherUnread": "Abrir el panel del asistente, hay una respuesta nueva",
-    "maximize": "Maximizar el panel",
-    "menu": "Diseño y opciones del panel",
-    "minimize": "Minimizar al lanzador",
-    "mode": {
-      "bottom": "Panel inferior",
-      "float": "Ventana flotante",
-      "side": "Panel lateral derecho"
-    },
-    "moveHint": "Las flechas mueven el panel, Mayús para pasos más grandes, Inicio restablece su posición.",
-    "push": "Empujar el contenido de la página",
-    "region": "Panel del asistente",
-    "regionSide": "Panel lateral del asistente",
-    "reset": "Restablecer posición y tamaño",
-    "resizeHeight": "Cambiar la altura del panel",
-    "resizeWidth": "Cambiar el ancho del panel",
-    "restore": "Restaurar el tamaño del panel",
-    "sheetHandle": "Arrastra hacia abajo para minimizar",
-    "tabs": {
-      "aiChat": "Chat de IA",
-      "console": "Consola"
-    },
-    "tabsLabel": "Pestañas del panel",
-    "toggle": "Mostrar u ocultar el panel del asistente",
-    "toggleHint": "Panel del asistente (Ctrl+J, Ctrl+Mayús+M cambia el diseño)",
-    "unread": "Respuesta nueva"
-  },
-  "draft": {
-    "continue": "Continuar donde lo dejaste",
-    "dismiss": "Descartar",
-    "message": "Tienes un borrador sin guardar de {{time}}.",
-    "startOver": "Empezar de nuevo"
-  },
-  "localMode": {
-    "body": "Tus aplicaciones y datos se quedan en este equipo y solo este equipo puede abrirlos.",
-    "dialog": {
-      "cancel": "Cancelar",
-      "confirm": "Restablecer instancia",
-      "consequence1": "Los contenedores ya creados siguen en ejecución hasta que los quites.",
-      "consequence2": "Se imprime un nuevo enlace de configuración en la terminal donde se ejecuta el comando de desarrollo.",
-      "description": "Se eliminan todas las aplicaciones, registros de bases de datos, secretos y ajustes, y la instancia empieza de cero.",
-      "resetting": "Restableciendo...",
-      "title": "¿Restablecer esta instancia local?"
-    },
-    "failed": "No se pudo iniciar el restablecimiento.",
-    "reset": "Restablecer",
-    "resetUnavailable": "El restablecimiento está disponible cuando la instancia se inició con el comando de desarrollo.",
-    "title": "Funcionando en este equipo",
-    "titleHost": "Funcionando en este {{host}}",
-    "details": "Detalles",
-    "dataDir": "Carpeta de datos:",
-    "dataDirVm": "Carpeta de datos dentro de la máquina virtual privada:"
-  },
-  "nodeSelect": {
-    "auto": "Automático (el menos cargado)",
-    "autoHint": "Automático la coloca en el nodo elegible con menos carga. Elige un nodo para fijarla ahí.",
-    "picker": {
-      "choose": "Elige un nodo",
-      "cost": "{{amount}}/mes",
-      "freeCpu": "{{value}} CPU libres",
-      "freeMemory": "{{value}} libres",
-      "search": "Buscar nodos",
-      "empty": "Ningun nodo coincide",
-      "local": "Este servidor",
-      "unmanaged": "Sin gestionar",
-      "health": {
-        "healthy": "Sano",
-        "offline": "Sin conexion",
-        "cordoned": "Acordonado",
-        "pending": "Pendiente"
-      }
-    }
-  },
-  "pinnedDigest": {
-    "copied": "Digest de la imagen copiado",
-    "copy": "Copiar el digest completo de la imagen",
-    "tip": "La aprobación despliega exactamente esta imagen aunque la etiqueta se mueva."
-  },
-  "recommended": {
-    "add_domain": {
-      "button": "Agregar un dominio",
-      "title": "Aún no hay un dominio"
-    },
-    "add_health_check": {
-      "button": "Agregar una comprobación de salud",
-      "title": "Sin comprobación de salud"
-    },
-    "dismiss": "Descartar: {{title}}",
-    "less": "Mostrar menos",
-    "more": "+{{count}} más",
-    "enable_volume_backups": {
-      "title": "Haz copia de los datos de {{name}}",
-      "button": "Configurar copia"
-    },
-    "enable_backups": {
-      "button": "Activar copias de seguridad",
-      "title": "Una base de datos no tiene programación de copias de seguridad"
-    },
-    "enable_previews": {
-      "button": "Activar vistas previas",
-      "title": "Las vistas previas están desactivadas para tus pull requests"
-    },
-    "failed_deploy": {
-      "button": "Ver el registro de compilación",
-      "title": "Falló el último despliegue"
-    },
-    "title": "Recomendado a continuación"
-  },
   "resourceLabels": {
-    "add": "Agregar etiqueta",
-    "cancel": "Cancelar",
+    "title": "Etiquetas",
     "description": "Pares de clave y valor de formato libre para agrupar y filtrar. No cambian cómo se ejecuta el recurso.",
-    "duplicate": "Cada clave se puede usar una sola vez.",
-    "edit": "Editar etiquetas",
     "empty": "Aún no hay etiquetas.",
-    "filterInvalid": "No se pudo leer ese selector.",
+    "edit": "Editar etiquetas",
+    "save": "Guardar etiquetas",
+    "saving": "Guardando...",
+    "cancel": "Cancelar",
+    "saved": "Etiquetas guardadas",
+    "keyPlaceholder": "clave",
+    "valuePlaceholder": "valor",
+    "add": "Agregar etiqueta",
+    "remove": "Quitar la etiqueta {{key}}",
+    "duplicate": "Cada clave se puede usar una sola vez.",
+    "incomplete": "Completa la clave y el valor, o quita la fila.",
     "filterLabel": "Filtrar por etiqueta",
     "filterButton": "Etiquetas",
     "filterPlaceholder": "env=prod,tier!=db",
-    "incomplete": "Completa la clave y el valor, o quita la fila.",
-    "keyPlaceholder": "clave",
-    "remove": "Quitar la etiqueta {{key}}",
-    "save": "Guardar etiquetas",
-    "saved": "Etiquetas guardadas",
-    "saving": "Guardando...",
-    "title": "Etiquetas",
-    "valuePlaceholder": "valor"
+    "filterInvalid": "No se pudo leer ese selector."
   },
-  "replicaNotice": {
-    "autoscaleOwned": "El autoescalado define el número de réplicas de esta app. Cambia la política de autoescalado, o quítala, para definir las réplicas a mano.",
-    "sameServer": "Las {{replicas}} réplicas se ejecutan en el mismo servidor. Más réplicas aportan capacidad y reparten la carga allí, pero no protegen la app si ese servidor se cae."
-  },
-  "templateDefaults": {
-    "memoryNote": "Este límite es el doble de la memoria recomendada de la plantilla, para dejar margen. Edítalo aquí para cambiarlo.",
-    "recreateDowntime": "Recrear detiene el contenedor anterior antes de iniciar el nuevo, así que cada despliegue tiene una breve interrupción. Un despliegue que no pasa su comprobación de disponibilidad vuelve a la imagen anterior.",
-    "strategyReason": "Definido por la plantilla: {{reason}}"
+  "pinnedDigest": {
+    "tip": "La aprobación despliega exactamente esta imagen aunque la etiqueta se mueva.",
+    "copy": "Copiar el digest completo de la imagen",
+    "copied": "Digest de la imagen copiado"
   },
   "visitors": {
     "title": "Visitantes",
@@ -2127,7 +2126,7 @@
       "aws": "Instancias EC2, grupos de seguridad, VPC y zonas de Route 53, solo lectura.",
       "hetzner": "Servidores cloud, firewalls, volúmenes e IPs, con acciones de energía planificadas.",
       "digitalocean": "Droplets, dominios y registros DNS, volúmenes, firewalls, balanceadores y Kubernetes, con cambios planificados.",
-      "instabox": "Máquinas temporales para comandos y vistas previas (beta)"
+      "instabox": "Short-lived boxes for commands and previews (beta)"
     },
     "degraded": "Degradado",
     "connect": "Conectar",
@@ -2415,10 +2414,8 @@
   "scheduleRetention": {
     "all": "se conservan todas las copias",
     "last_one": "se conserva la última {{count}} copia",
-    "last_many": "se conservan las últimas {{count}} copias",
     "last_other": "se conservan las últimas {{count}} copias",
     "older_one": "se eliminan las copias con más de {{count}} día",
-    "older_many": "se eliminan las copias con más de {{count}} días",
     "older_other": "se eliminan las copias con más de {{count}} días"
   },
   "flagsUi": {
@@ -2455,7 +2452,7 @@
     "saving": "Guardando...",
     "creating": "Creando...",
     "saveChanges": "Guardar cambios",
-    "rolloutEmpty": "Introduce un porcentaje de 0 a 100. No se ha guardado nada."
+    "rolloutEmpty": "Enter a percentage from 0 to 100. Nothing was saved."
   },
   "importEnv": {
     "variable": "Variable",
@@ -2497,16 +2494,16 @@
     "databases": "Bases de datos"
   },
   "uiKit": {
-    "exportEnv": "Exportar .env",
-    "suggestions": "Sugerencias",
-    "comboSelect": "Seleccionar...",
-    "comboSearch": "Buscar...",
-    "comboEmpty": "Sin resultados."
+    "exportEnv": "Export .env",
+    "suggestions": "Suggestions",
+    "comboSelect": "Select...",
+    "comboSearch": "Search...",
+    "comboEmpty": "No results."
   },
   "fileRead": {
-    "tooLarge": "{{name}} es demasiado grande para leerlo aquí.",
-    "binary": "{{name}} no es un archivo de texto.",
-    "unreadable": "No se pudo leer {{name}}.",
-    "ignored": "No se han usado: {{names}}."
+    "tooLarge": "{{name}} is too large to read here.",
+    "binary": "{{name}} is not a text file.",
+    "unreadable": "{{name}} could not be read.",
+    "ignored": "Not used: {{names}}."
   }
 }
