@@ -261,7 +261,8 @@ jobs:
       # Unoptimized internal/api, as in the test lanes: optimized it runs the runner out of memory.
       GOFLAGS: >-
         -trimpath
-        '-gcflags=github.com/glincker/levelrail/internal/api=-N -l'
+        '-gcflags=github.com/glincker/levelrail/internal/api=-N -l -dwarf=false -c=1'
+      GOGC: '40'
     steps:
       - name: Planning passed
         if: needs.plan.result != 'success'
@@ -294,6 +295,7 @@ jobs:
           REGEN_CACHE: 'off'
           # A cold cache builds every generator at once and runs the runner out of memory.
           REGEN_JOBS: '1'
+          CI_SWAP_GB: '32'
         run: scripts/ci-mem-guard.sh go run ./scripts/regen -check -all -generators-only
 
       # Generators need Go (and the runner's node); heavy, so skipped on drafts.
