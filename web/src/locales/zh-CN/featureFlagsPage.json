@@ -1,15 +1,13 @@
 {
-  "title": "功能开关",
-  "description": "查看各应用中哪些开关已开启。",
-  "retry": "重试",
-  "checking_one": "仍在检查 {{count}} 个应用。",
-  "checking_other": "仍在检查 {{count}} 个应用。",
-  "failedApps_one": "无法读取 {{count}} 个应用。",
-  "failedApps_other": "无法读取 {{count}} 个应用。",
-  "search": "按键名搜索",
-  "noMatch": "没有匹配的开关。",
-  "on": "开启 {{percent}}%",
-  "off": "关闭",
-  "emptyTitle": "没有功能开关",
-  "emptyDescription": "请在应用页面创建开关。"
+  "title": "Feature flags",
+  "description": "See which flags are on in each app.",
+  "retry": "Retry",
+  "search": "Search by key",
+  "noMatch": "No flag matches the search.",
+  "on": "On, {{percent}}%",
+  "off": "Off",
+  "emptyTitle": "No feature flags",
+  "emptyDescription": "Create a flag on an app page.",
+  "checking_other": "Still checking {{count}} apps.",
+  "failedApps_other": "Could not read {{count}} apps."
 }
