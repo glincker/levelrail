@@ -1,13 +1,13 @@
 {
-  "title": "外部部署门禁",
-  "help": "每次部署上线前先询问你自己的检查服务。请求使用 HMAC-SHA256 签名。回滚永远不会被拦截。",
-  "url": "门禁 URL",
-  "timeout": "超时时间（秒）",
-  "onTimeout": "门禁无响应时",
-  "fail": "阻止部署",
-  "pass": "放行",
-  "save": "保存",
-  "remove": "移除",
-  "secret": "签名密钥，仅此次显示：",
-  "runs": "最近的响应"
+  "title": "External deploy gate",
+  "help": "Ask your own check before every deploy goes live. The request is signed with HMAC-SHA256. Rollbacks are never held.",
+  "url": "Gate URL",
+  "timeout": "Timeout (seconds)",
+  "onTimeout": "If the gate does not answer",
+  "fail": "Block the deploy",
+  "pass": "Let it through",
+  "save": "Save",
+  "remove": "Remove",
+  "secret": "Signing secret, shown only now:",
+  "runs": "Recent answers"
 }
