@@ -1,106 +1,106 @@
 {
-  "title": "Écriture dans Git",
-  "description": "Modifiez un fichier d'un dépôt connecté et enregistrez-le dans une branche, avec une pull request si vous le souhaitez.",
+  "title": "Git write-back",
+  "description": "Edit a file in a connected repository and commit it to a branch, with a pull request if you want one.",
   "repo": {
-    "label": "Dépôt",
-    "change": "Modifier",
-    "pick": "Choisissez un dépôt",
-    "host": "Hébergeur Git"
+    "label": "Repository",
+    "change": "Change",
+    "pick": "Pick a repository",
+    "host": "Git host"
   },
   "tree": {
-    "title": "Fichiers",
-    "root": "Racine du dépôt",
-    "up": "Remonter d'un dossier",
-    "empty": "Ce dossier est vide.",
-    "loading": "Chargement des fichiers",
-    "label": "Fichiers du dépôt",
-    "open": "Ouvrir {{name}}"
+    "title": "Files",
+    "root": "Repository root",
+    "up": "Up one folder",
+    "empty": "This folder is empty.",
+    "loading": "Loading files",
+    "label": "Repository files",
+    "open": "Open {{name}}"
   },
   "file": {
-    "none": "Choisissez un fichier à modifier.",
-    "notFound": "Ce fichier n'existe plus sur cette branche.",
-    "loadFailed": "Le fichier n'a pas pu être chargé.",
-    "loading": "Chargement du fichier",
-    "contentLabel": "Contenu du fichier",
-    "unchanged": "Aucune modification pour le moment.",
-    "changed": "Modifié"
+    "none": "Pick a file to edit.",
+    "notFound": "That file is no longer on this branch.",
+    "loadFailed": "The file could not be loaded.",
+    "loading": "Loading file",
+    "contentLabel": "File content",
+    "unchanged": "No changes yet.",
+    "changed": "Edited"
   },
   "form": {
-    "message": "Message de commit",
-    "branch": "Branche",
-    "base": "Branche de base",
-    "basePlaceholder": "Branche par défaut",
-    "baseHint": "Laissez vide pour utiliser la branche par défaut du dépôt.",
-    "prTitle": "Titre de la pull request",
-    "author": "Commits au nom de {{name}} <{{email}}>",
-    "limits": "Jusqu'à {{files}} fichiers, {{bytes}} octets chacun.",
-    "commitPr": "Enregistrer et ouvrir une PR",
-    "commitOnly": "Enregistrer seulement",
-    "committing": "Enregistrement"
+    "message": "Commit message",
+    "branch": "Branch",
+    "base": "Base branch",
+    "basePlaceholder": "Default branch",
+    "baseHint": "Leave empty to use the repository default.",
+    "prTitle": "Pull request title",
+    "author": "Commits as {{name}} <{{email}}>",
+    "limits": "Up to {{files}} files, {{bytes}} bytes each.",
+    "commitPr": "Commit and open PR",
+    "commitOnly": "Commit only",
+    "committing": "Committing"
   },
   "result": {
-    "title": "Enregistré dans {{branch}}",
-    "commit": "Voir le commit",
-    "pr": "Ouvrir la pull request n° {{number}}",
-    "another": "Modifier un autre fichier"
+    "title": "Committed to {{branch}}",
+    "commit": "View commit",
+    "pr": "Open pull request #{{number}}",
+    "another": "Edit another file"
   },
   "held": {
-    "title": "En attente d'approbation",
-    "body": "Une personne approbatrice doit valider ce commit avant qu'il soit appliqué. Rien n'a encore été écrit.",
-    "link": "Ouvrir les approbations"
+    "title": "Waiting for approval",
+    "body": "An approver has to sign off before this commit lands. Nothing was written yet.",
+    "link": "Open approvals"
   },
   "needsApp": {
-    "title": "La GitHub App a besoin d'un accès en écriture",
-    "body": "Les commits et les pull requests nécessitent l'autorisation d'écriture sur le contenu et sur les pull requests. Acceptez la mise à jour des autorisations sur GitHub, puis réessayez.",
-    "settings": "Ouvrir les paramètres de la GitHub App",
-    "docs": "Lire le guide",
-    "deployKey": "Une deploy key avec accès en écriture fonctionne aussi à la place de l'App.",
-    "connectionTitle": "Le compte connecté ne peut pas écrire",
-    "connections": "Ouvrir les connexions Git",
+    "title": "The GitHub App needs write access",
+    "body": "Commits and pull requests need contents and pull request write permission. Accept the permission update on GitHub, then try again.",
+    "settings": "Open GitHub App settings",
+    "docs": "Read the guide",
+    "deployKey": "A deploy key with write access also works instead of the App.",
+    "connectionTitle": "The connected account cannot write",
+    "connections": "Open git connections",
     "scopes": {
-      "bitbucket": "Le jeton doit avoir un accès en écriture aux dépôts et aux pull requests.",
-      "azureDevops": "Le jeton doit avoir la portée Code (read and write)."
+      "bitbucket": "The token needs write access to repositories and pull requests.",
+      "azureDevops": "The token needs the Code (read and write) scope."
     }
   },
   "refused": {
-    "title": "Commit refusé",
-    "findings": "Identifiants possibles détectés",
-    "findingLine": "{{path}} ligne {{line}} ({{rule}})",
-    "findingsNote": "Les valeurs détectées ne sont jamais affichées. Supprimez le secret et réessayez.",
+    "title": "Commit refused",
+    "findings": "Possible credentials found",
+    "findingLine": "{{path}} line {{line}} ({{rule}})",
+    "findingsNote": "Matched values are never shown. Remove the secret and try again.",
     "codes": {
-      "no_changes": "Le fichier n'a pas changé.",
-      "too_many_files": "Trop de fichiers dans un seul commit.",
-      "file_too_large": "Le fichier est trop volumineux.",
-      "bad_path": "Ce chemin n'est pas autorisé.",
-      "duplicate_path": "Le même chemin apparaît deux fois.",
-      "binary_content": "Le contenu binaire ne peut pas être enregistré ici.",
-      "bad_branch": "Ce nom de branche n'est pas valide.",
-      "default_branch": "Les commits sur la branche par défaut ne sont pas autorisés. Utilisez une nouvelle branche.",
-      "no_message": "Un message de commit est requis.",
-      "secret_found": "Un identifiant a été trouvé dans le fichier."
+      "no_changes": "Nothing changed in the file.",
+      "too_many_files": "Too many files in one commit.",
+      "file_too_large": "The file is too large.",
+      "bad_path": "That path is not allowed.",
+      "duplicate_path": "The same path appears twice.",
+      "binary_content": "Binary content cannot be committed here.",
+      "bad_branch": "That branch name is not valid.",
+      "default_branch": "Commits to the default branch are not allowed. Use a new branch.",
+      "no_message": "A commit message is required.",
+      "secret_found": "A credential was found in the file."
     }
   },
   "error": {
-    "title": "Impossible de terminer la demande"
+    "title": "Could not complete the request"
   },
   "export": {
-    "action": "Exporter vers git...",
-    "title": "Exporter {{name}} vers git",
-    "description": "Écrit l'app comme fichier sur une nouvelle branche, en tant que bot. Les valeurs d'environnement restent des espaces réservés.",
-    "repo": "Dépôt (owner/name)",
-    "path": "Fichier",
-    "driftOnly": "Comparer seulement, rien écrire",
-    "openPr": "Ouvrir une pull request",
-    "run": "Exporter",
-    "compare": "Comparer",
+    "action": "Export to git...",
+    "title": "Export {{name}} to git",
+    "description": "Writes the app as a file on a new branch as the bot. Env values stay placeholders.",
+    "repo": "Repository (owner/name)",
+    "path": "File",
+    "driftOnly": "Compare only, write nothing",
+    "openPr": "Open a pull request",
+    "run": "Export",
+    "compare": "Compare",
     "state": {
-      "missing": "Le fichier n'existe pas encore.",
-      "same": "Le fichier correspond déjà à l'app en cours.",
-      "differs": "Le fichier diffère de l'app en cours.",
-      "unreadable": "Le fichier existant n'a pas pu être lu."
+      "missing": "The file does not exist yet.",
+      "same": "The file already matches the running app.",
+      "differs": "The file differs from the running app.",
+      "unreadable": "The existing file could not be read."
     },
-    "committed": "{{sha}} validé sur {{branch}}.",
-    "nothing": "Rien à valider, le fichier correspond déjà.",
-    "held": "En attente d'approbation."
+    "committed": "Committed {{sha}} to {{branch}}.",
+    "nothing": "Nothing to commit, the file already matches.",
+    "held": "Held for approval."
   }
 }
