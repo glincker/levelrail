@@ -1,109 +1,108 @@
 {
-  "title": "復旧訓練",
-  "run": "復旧訓練を実行",
-  "never": "訓練はまだ実行されていません。",
-  "nothing": "確認できるものがまだありません。このプロジェクトにはバックアップから復元するものがありません。",
-  "limits": "アプリは同時ではなく順番にテストします。DNS、証明書、外部サービスは対象外です。稼働中のプロジェクトには触れません。",
-  "unknown": "まだ不明",
-  "steps": "訓練の手順",
-  "history": "過去の訓練",
-  "historyRow": "{{when}}: {{status}}、確認 {{proven}}、失敗 {{failed}}、未確認 {{notProven}}",
-  "copy": "レポートをコピー",
-  "copied": "コピーしました",
+  "title": "Recovery drill",
+  "run": "Run a recovery drill",
+  "never": "No drill has run yet.",
+  "nothing": "Nothing to prove yet: this project has nothing that can be brought back from a backup.",
+  "limits": "Apps are tested one after another, not together. DNS, certificates and outside services are not part of it. The live project is not touched.",
+  "unknown": "not known yet",
+  "steps": "Drill steps",
+  "history": "Earlier drills",
+  "historyRow": "{{when}}: {{status}}, {{proven}} proven, {{failed}} failed, {{notProven}} not proven",
+  "copy": "Copy report",
+  "copied": "Copied",
   "status": {
-    "running": "実行中",
-    "passed": "成功",
-    "failed": "失敗",
-    "cancelled": "キャンセル",
-    "interrupted": "中断"
+    "running": "running",
+    "passed": "passed",
+    "failed": "failed",
+    "cancelled": "cancelled",
+    "interrupted": "interrupted"
   },
   "itemState": {
-    "waiting": "待機中",
-    "running": "実行中",
-    "proven": "確認済み",
-    "failed": "失敗",
-    "not_proven": "未確認"
+    "waiting": "waiting",
+    "running": "running",
+    "proven": "proven",
+    "failed": "failed",
+    "not_proven": "not proven"
   },
   "kind": {
-    "app": "アプリ",
-    "database": "データベース",
-    "volume": "ボリューム"
+    "app": "app",
+    "database": "database",
+    "volume": "volume"
   },
   "reason": {
-    "unknown": "理由は不明",
-    "no_backup": "バックアップなし",
-    "backup_target_not_drillable": "バックアップ先はテストできません",
-    "no_health_check": "ヘルスチェックなし",
-    "external_database": "外部データベース",
-    "other_server": "別のサーバーで稼働",
-    "no_access": "実行する権限がありません",
-    "engine_unsupported": "対応していないエンジン",
-    "nothing_to_restore": "復元するものがありません",
-    "rehearsal_unavailable": "このサーバーではアプリを試験起動できません",
-    "low_disk": "ディスクの空き容量が不足しています",
-    "busy": "別の訓練がサーバーを使用していました",
-    "restore_failed": "バックアップを復元できませんでした",
-    "unhealthy": "起動しましたが正常な状態になりませんでした",
-    "run_error": "訓練中にエラーが発生しました",
-    "timed_out": "時間がかかりすぎました",
-    "cancelled": "キャンセルされました",
-    "interrupted": "再起動により中断されました"
+    "unknown": "reason not given",
+    "no_backup": "no backup",
+    "backup_target_not_drillable": "backup target cannot be tested",
+    "no_health_check": "no health check",
+    "external_database": "external database",
+    "other_server": "runs on another server",
+    "no_access": "you may not run this",
+    "engine_unsupported": "engine not supported",
+    "nothing_to_restore": "nothing to restore",
+    "rehearsal_unavailable": "the app cannot be test started on this server",
+    "low_disk": "not enough free disk space",
+    "busy": "another drill was using the server",
+    "restore_failed": "the backup could not be restored",
+    "unhealthy": "started but did not become healthy",
+    "run_error": "the drill hit an error",
+    "timed_out": "took too long",
+    "cancelled": "cancelled",
+    "interrupted": "interrupted by a restart"
   },
-  "hours_one": "{{count}} 時間",
-  "hours_other": "{{count}} 時間",
   "sentence": {
-    "running": "訓練中: {{total}} 件中 {{done}} 件完了。",
-    "back": "{{total}} 件中 {{back}} 件が {{time}} で復旧しました (順番に計測)。",
-    "backUnknownTime": "{{total}} 件中 {{back}} 件が復旧しました。所要時間はまだ不明です。",
-    "age": "最新のデータは {{age}} 前のものになります。",
-    "ageUnknown": "データの古さはまだ不明です。",
-    "cancelled": "前回の訓練は {{total}} 件中 {{back}} 件復旧した時点でキャンセルされました。",
-    "interrupted": "前回の訓練は {{total}} 件中 {{back}} 件復旧した時点で中断されました。",
-    "failed": "失敗: {{names}}。",
-    "notProven": "未確認: {{names}}。",
-    "allProven": "未確認の項目はありません。",
-    "hidden": "表示できない項目: {{count}}。"
+    "running": "Drill running: {{done}} of {{total}} done.",
+    "back": "{{back}} of {{total}} came back in {{time}}, measured one after another.",
+    "backUnknownTime": "{{back}} of {{total}} came back, time not known yet.",
+    "age": "Newest data would be {{age}} old.",
+    "ageUnknown": "Data age not known yet.",
+    "cancelled": "The last drill was cancelled after {{back}} of {{total}} came back.",
+    "interrupted": "The last drill was interrupted after {{back}} of {{total}} came back.",
+    "failed": "Failed: {{names}}.",
+    "notProven": "Not proven: {{names}}.",
+    "allProven": "Nothing was left unproven.",
+    "hidden": "Items you cannot see: {{count}}."
   },
   "report": {
-    "title": "復旧訓練: {{project}}",
-    "restore": "復元 {{time}}",
-    "start": "起動 {{time}}",
-    "backup": "バックアップ {{at}}"
+    "title": "Recovery drill: {{project}}",
+    "restore": "restore {{time}}",
+    "start": "start {{time}}",
+    "backup": "backup from {{at}}"
   },
   "plan": {
-    "title": "復旧訓練の計画",
-    "subtitle": "確認できることと、できないこと。",
-    "cost": "必要なディスク: {{disk}}。目安の時間: {{time}}。",
+    "title": "Recovery drill plan",
+    "subtitle": "What will be proven, and what cannot be.",
+    "cost": "Disk needed: {{disk}}. Rough time: {{time}}.",
     "method": {
-      "rehearsal": "最新のバックアップから隔離コピーを起動して確認します。",
-      "backup_drill": "バックアップ訓練で確認します。"
+      "rehearsal": "Proven by booting a sealed copy from the newest backup.",
+      "backup_drill": "Proven by a backup drill."
     },
-    "notProven": "未確認: {{reason}}",
-    "start": "訓練を開始",
-    "cancel": "閉じる"
+    "notProven": "Not proven: {{reason}}",
+    "start": "Start drill",
+    "cancel": "Close"
   },
   "blocked": {
-    "nothing_to_prove": "まだ何も確認できません。先にバックアップかヘルスチェックを設定してください。",
-    "drill_running": "このプロジェクトは訓練を実行中です。",
-    "drill_running_elsewhere": "このサーバーで別の訓練が実行中です。",
-    "no_access": "この訓練の一部の項目を実行する権限がありません。管理者に開始を依頼してください。"
+    "nothing_to_prove": "Nothing can be proven yet. Set up a backup or a health check first.",
+    "drill_running": "A drill is already running for this project.",
+    "drill_running_elsewhere": "Another drill is running on this server.",
+    "no_access": "You may not run every item of this drill. Ask an administrator to start it."
   },
   "schedule": {
-    "label": "繰り返し",
-    "off": "オフ",
-    "7d": "7 日ごと",
-    "30d": "30 日ごと",
-    "next": "次回: {{when}}",
-    "stopped": "前回の定期実行: {{reason}}"
+    "label": "Repeat",
+    "off": "Off",
+    "7d": "Every 7 days",
+    "30d": "Every 30 days",
+    "next": "Next run: {{when}}",
+    "stopped": "Last scheduled run: {{reason}}"
   },
   "cancel": {
-    "button": "訓練をキャンセル",
-    "title": "この訓練をキャンセルしますか?",
-    "body": "現在の項目の途中か完了後に停止します。未実施分は未確認になります。",
-    "keep": "実行を続ける"
+    "button": "Cancel drill",
+    "title": "Cancel this drill?",
+    "body": "It stops after or during the current item. What was not reached counts as not proven.",
+    "keep": "Keep running"
   },
   "fix": {
-    "healthCheck": "{{name}} にヘルスチェックを追加",
-    "backup": "{{name}} のバックアップを設定"
-  }
+    "healthCheck": "Add a health check to {{name}}",
+    "backup": "Set up a backup for {{name}}"
+  },
+  "hours_other": "{{count}} hours"
 }
