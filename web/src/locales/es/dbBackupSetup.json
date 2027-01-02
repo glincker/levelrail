@@ -1,37 +1,37 @@
 {
   "gallery": {
-    "title": "¿Dónde se guardarán las copias de seguridad?"
+    "title": "Where should backups be stored?"
   },
-  "local": "Disco local",
-  "cancel": "Cancelar",
-  "continue": "Continuar",
-  "testing": "Probando la conexión",
-  "testOk": "Conectado. El bucket es accesible con estas credenciales.",
-  "testFailed": "La prueba de conexión falló: {{error}}",
-  "testAgain": "Probar de nuevo",
-  "removeAndEdit": "Quitar y editar",
+  "local": "Local disk",
+  "cancel": "Cancel",
+  "continue": "Continue",
+  "testing": "Testing the connection",
+  "testOk": "Connected. The bucket is reachable with these credentials.",
+  "testFailed": "The connection test failed: {{error}}",
+  "testAgain": "Test again",
+  "removeAndEdit": "Remove and edit",
   "fields": {
-    "name": "Nombre",
-    "accountId": "ID de cuenta",
-    "region": "Región",
+    "name": "Name",
+    "accountId": "Account ID",
+    "region": "Region",
     "endpoint": "Endpoint",
     "bucket": "Bucket",
-    "path": "Ruta",
-    "accessKey": "ID de clave de acceso",
-    "secret": "Clave de acceso secreta"
+    "path": "Path",
+    "accessKey": "Access key ID",
+    "secret": "Secret access key"
   },
-  "secretNote": "Se guarda cifrada y se muestra una vez. Usa una clave limitada a este bucket.",
-  "back": "Atrás",
-  "creating": "Creando",
-  "createAndTest": "Crear y probar",
+  "secretNote": "Stored encrypted, shown once. Use a key limited to this bucket.",
+  "back": "Back",
+  "creating": "Creating",
+  "createAndTest": "Create and test",
   "pause": {
-    "pause": "Pausar programación",
-    "resume": "Reanudar programación",
-    "warning": "Esta programación está en pausa. No se ejecutan copias de seguridad hasta que la reanudes.",
-    "confirmTitle": "¿Pausar esta programación de copias?",
-    "confirmBody": "No se ejecutan copias mientras está en pausa. Se conservan la programación, el destino y la retención.",
-    "pausedToast": "Programación de copias en pausa.",
-    "resumedToast": "Programación de copias reanudada.",
-    "failed": "No se pudo cambiar la programación de copias."
+    "pause": "Pause schedule",
+    "resume": "Resume schedule",
+    "warning": "This schedule is paused. No backups run until you resume it.",
+    "confirmTitle": "Pause this backup schedule?",
+    "confirmBody": "No backups run while it is paused. The schedule, target and retention are kept.",
+    "pausedToast": "Backup schedule paused.",
+    "resumedToast": "Backup schedule resumed.",
+    "failed": "Could not change the backup schedule."
   }
 }
