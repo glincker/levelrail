@@ -1,6 +1,6 @@
 {
-  "openApps": "アプリを開く",
-  "createProject": "プロジェクトを作成",
-  "createOrganization": "組織を作成",
-  "addServer": "サーバーを追加"
+  "openApps": "Open apps",
+  "createProject": "Create a project",
+  "createOrganization": "Create an organization",
+  "addServer": "Add a server"
 }
