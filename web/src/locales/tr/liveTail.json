@@ -1,0 +1,24 @@
+{
+  "mode": "View",
+  "addApp": "Add an app",
+  "full": "{{count}} apps is the limit",
+  "filter": "Filter lines",
+  "pause": "Pause",
+  "resume": "Resume ({{count}} new)",
+  "retry": "Retry",
+  "remove": "Stop following {{app}}",
+  "label": "Live logs",
+  "empty": "Add up to {{count}} apps to follow their logs together.",
+  "noMatch": "No lines match the filter.",
+  "waiting": "Waiting for the first line.",
+  "modes": {
+    "search": "Search",
+    "live": "Live"
+  },
+  "state": {
+    "connecting": "Connecting",
+    "open": "Live",
+    "reconnecting": "Reconnecting",
+    "closed": "Stopped"
+  }
+}
