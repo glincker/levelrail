@@ -1,7 +1,7 @@
 {
-  "title": "Почему деплои не удаются",
-  "total": "Неудачных деплоев за период: {{count}}.",
-  "truncated": "Учтены только самые новые сбои.",
-  "other": "Прочее",
-  "loadError": "Не удалось загрузить причины сбоев."
+  "title": "Why deploys fail",
+  "total": "{{count}} failed deploys in this window.",
+  "truncated": "Only the newest failures are counted.",
+  "other": "Other",
+  "loadError": "Failure reasons could not be loaded."
 }
