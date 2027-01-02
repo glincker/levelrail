@@ -1,173 +1,169 @@
 {
-  "title": "Rapport de résilience",
-  "description": "Le dernier résultat mesuré de chaque scénario de panne, exécuté sur des containers locaux jetables. Seuls les chiffres mesurés sont affichés.",
-  "loadError": "Impossible de charger le rapport de résilience.",
-  "retry": "Revérifier",
+  "title": "Resilience report",
+  "description": "The last measured result of each failure scenario, run against throwaway local containers. Only measured numbers are shown.",
+  "loadError": "Could not load the resilience report.",
+  "retry": "Re-check",
   "status": {
-    "passed": "Réussi",
-    "failed": "Échoué",
-    "skipped": "Ignoré"
+    "passed": "Passed",
+    "failed": "Failed",
+    "skipped": "Skipped"
   },
   "scenario": {
-    "kill-container": "Tuer le container qui sert sous trafic",
-    "daemon-unreachable": "API Docker injoignable pendant un deploy",
-    "control-plane-restart": "Redémarrage du plan de contrôle sous trafic",
-    "disk-pressure": "Volume temporaire saturé",
-    "oom-during-readiness": "Kill OOM pendant l'attente de disponibilité",
-    "ingress-steady": "Charge stable croissante via l'ingress",
-    "deploy-latency": "Latence de deploy de l'image jusqu'au service",
-    "rollout-under-traffic": "Deploy progressif de deux réplicas sous trafic",
-    "ingress-concurrency": "Débit de l'ingress à concurrence fixe",
-    "replica-failover": "Tuer un des deux réplicas sous trafic"
+    "kill-container": "Kill the serving container under traffic",
+    "daemon-unreachable": "Docker API unreachable during a deploy",
+    "control-plane-restart": "Control plane restart under traffic",
+    "disk-pressure": "Scratch volume filled",
+    "oom-during-readiness": "OOM kill during the readiness wait",
+    "ingress-steady": "Rising steady load through the ingress",
+    "deploy-latency": "Deploy latency from image to serving",
+    "rollout-under-traffic": "Rolling deploy of two replicas under traffic",
+    "ingress-concurrency": "Ingress throughput at fixed concurrency",
+    "replica-failover": "Kill one of two replicas under traffic"
   },
   "metrics": {
-    "recovery": "Récupération",
-    "errors": "Requêtes en échec",
-    "ranAt": "Mesuré"
+    "recovery": "Recovery",
+    "errors": "Failed requests",
+    "ranAt": "Measured"
   },
-  "notMeasured": "Pas encore mesuré",
+  "notMeasured": "Not yet measured",
   "empty": {
-    "title": "Aucun résultat de chaos enregistré pour l'instant",
-    "body": "Exécutez les scénarios sur une machine avec Docker et enregistrez-les, et chaque résultat apparaît ici."
+    "title": "No chaos results recorded yet",
+    "body": "Run the scenarios on a machine with Docker and record them, and each result appears here."
   },
   "disk": {
-    "title": "Protection de l'espace disque",
-    "description": "Espace libre sur le répertoire de données et le volume Docker. Sous le plancher critique, les deploys, pulls et sauvegardes sont refusés avant de pouvoir remplir le disque.",
-    "loadError": "Impossible de charger l'état du disque.",
-    "refusing": "Un volume est sous le plancher critique. Les deploys, pulls d'images et sauvegardes sont refusés tant que de l'espace n'est pas libéré.",
-    "freeAction": "Libérer de l'espace maintenant",
-    "freeing": "Nettoyage",
-    "free": "{{free}} libres sur {{total}}",
-    "thresholds": "Avertit sous {{low}} libres, refuse les opérations risquées sous {{critical}}.",
+    "title": "Disk space guard",
+    "description": "Free space on the data directory and the Docker volume. Below the critical floor, deploys, pulls and backups are refused before they can fill the disk.",
+    "loadError": "Could not load disk status.",
+    "refusing": "A volume is below the critical floor. Deploys, image pulls and backups are refused until space is freed.",
+    "freeAction": "Free space now",
+    "freeing": "Cleaning up",
+    "free": "{{free}} free of {{total}}",
+    "thresholds": "Warns below {{low}} free, refuses risky operations below {{critical}}.",
     "volume": {
-      "data": "Données du plan de contrôle",
-      "docker": "Stockage Docker"
+      "data": "Control plane data",
+      "docker": "Docker storage"
     },
     "level": {
-      "ok": "Sain",
-      "low": "Faible",
-      "critical": "Critique",
-      "unknown": "Inconnu"
+      "ok": "Healthy",
+      "low": "Low",
+      "critical": "Critical",
+      "unknown": "Unknown"
     },
     "toast": {
-      "freed": "Nettoyage terminé, {{size}} récupérés",
-      "errorTitle": "Impossible de libérer de l'espace"
+      "freed": "Cleanup finished, {{size}} reclaimed",
+      "errorTitle": "Could not free space"
     }
   },
   "cli": {
-    "summary": "Exécuter plutôt les scénarios depuis un terminal",
-    "note": "Nécessite une CLI compilée avec le tag chaoslive et un daemon Docker local."
+    "summary": "Run the scenarios from a terminal instead",
+    "note": "Needs a CLI built with the chaoslive tag and a local Docker daemon."
   },
   "benchmarks": {
     "title": "Benchmarks",
-    "description": "Fichiers de résultats de bench chaos run, conservés avec l'hôte et le build qui les ont produits afin que les exécutions puissent être affichées et comparées.",
-    "refresh": "Actualiser",
-    "loadError": "Impossible de charger les résultats de benchmark.",
+    "description": "Results files from bench chaos run, kept with the host and build that produced them so runs can be shown and compared.",
+    "refresh": "Refresh",
+    "loadError": "Could not load benchmark results.",
     "standingCaveat": {
-      "title": "Pas des chiffres de capacité de production",
-      "body": "Ces exécutions mesurent un générateur de charge et le plan de contrôle sur une seule machine. Sauf si l'hôte est un serveur Linux, ce ne sont PAS des chiffres de production Linux. Lisez les réserves de chaque exécution avant de citer un chiffre."
+      "title": "Not production capacity numbers",
+      "body": "These runs measure a load generator and the control plane on one machine. Unless the host is a Linux server, they are NOT Linux production numbers. Read the caveats of each run before quoting a figure."
     },
-    "caveatsTitle": "À lire d'abord",
+    "caveatsTitle": "Read this first",
     "empty": {
-      "title": "Aucune exécution de benchmark enregistrée pour l'instant",
-      "body": "Exécutez les scénarios sur une machine avec Docker et téléversez le fichier de résultats, et chaque exécution apparaît ici."
+      "title": "No benchmark runs stored yet",
+      "body": "Run the scenarios on a machine with Docker and upload the results file, and each run appears here."
     },
     "history": {
-      "title": "Historique des exécutions",
-      "keep": "Conserve les {{count}} exécutions les plus récentes.",
-      "nonLinux": "Certaines exécutions proviennent d'hôtes non Linux.",
-      "select": "Sélectionner pour comparer",
-      "selectRun": "Sélectionner l'exécution {{id}} pour comparer",
-      "when": "Mesuré",
+      "title": "Run history",
+      "keep": "Keeps the newest {{count}} runs.",
+      "nonLinux": "Some runs are from non-Linux hosts.",
+      "select": "Select for compare",
+      "selectRun": "Select run {{id}} for compare",
+      "when": "Measured",
       "build": "Build",
-      "host": "Hôte",
-      "result": "Résultat",
+      "host": "Host",
+      "result": "Result",
       "actions": "Actions",
-      "view": "Voir",
-      "compare": "Comparer la sélection",
-      "passed_one": "{{count}} réussi",
-      "passed_many": "{{count}} réussis",
-      "passed_other": "{{count}} réussis",
-      "failed_one": "{{count}} échoué",
-      "failed_many": "{{count}} échoués",
-      "failed_other": "{{count}} échoués",
-      "repeat_one": "{{count}} exécution chacun",
-      "repeat_many": "{{count}} exécutions chacun",
-      "repeat_other": "{{count}} exécutions chacun",
-      "deleteRun": "Supprimer l'exécution {{id}}"
+      "view": "View",
+      "compare": "Compare selected",
+      "deleteRun": "Delete run {{id}}",
+      "passed_one": "{{count}} passed",
+      "passed_other": "{{count}} passed",
+      "failed_one": "{{count}} failed",
+      "failed_other": "{{count}} failed",
+      "repeat_one": "{{count}} run each",
+      "repeat_other": "{{count}} runs each"
     },
     "groups": {
-      "failover": "Basculement et récupération",
+      "failover": "Failover and recovery",
       "deploy": "Deploy",
-      "rollout": "Déploiement progressif",
-      "throughput": "Débit"
+      "rollout": "Rollout",
+      "throughput": "Throughput"
     },
     "host": {
-      "title": "Hôte et build",
-      "platform": "Plateforme",
-      "kernel": "Noyau",
-      "cpu": "CPU et cœurs",
-      "memory": "Mémoire",
-      "docker": "Moteur Docker",
-      "load": "Charge moyenne",
-      "loadValue": "{{start}} au début, {{end}} à la fin",
+      "title": "Host and build",
+      "platform": "Platform",
+      "kernel": "Kernel",
+      "cpu": "CPU and cores",
+      "memory": "Memory",
+      "docker": "Docker engine",
+      "load": "Load average",
+      "loadValue": "{{start}} at start, {{end}} at end",
       "version": "Version",
       "commit": "Commit",
-      "runs": "Exécutions par scénario",
+      "runs": "Runs per scenario",
       "note": "Note",
-      "unknown": "inconnu"
+      "unknown": "unknown"
     },
     "table": {
-      "scenario": "Scénario",
-      "run": "Exécution",
-      "status": "Statut",
-      "summary": "Ce qui s'est passé",
-      "metric": "Métrique",
-      "runN": "Exécution {{n}}"
+      "scenario": "Scenario",
+      "run": "Run",
+      "status": "Status",
+      "summary": "What happened",
+      "metric": "Metric",
+      "runN": "Run {{n}}"
     },
     "limits": {
-      "title": "Tableau des limites",
+      "title": "Limits table",
       "question": "Question",
-      "status": "Statut"
+      "status": "Status"
     },
-    "method": "Comment ces chiffres ont été relevés",
+    "method": "How these numbers were taken",
+    "allNumbers": "All numbers",
     "chart": {
-      "aria": "{{title}}, requêtes par seconde selon la concurrence : {{summary}}",
-      "concurrency": "concurrence",
-      "latency": "Latence (ms) par {{axis}}",
-      "latencyAria": "{{title}}, centiles de latence par étape : {{summary}}",
-      "offeredRate": "débit proposé (req/s)",
-      "rateAria": "{{title}}, requêtes par seconde selon le débit proposé : {{summary}}",
-      "throughput": "Débit (req/s) par {{axis}}"
+      "aria": "{{title}}, requests per second by concurrency: {{summary}}",
+      "rateAria": "{{title}}, requests per second by offered rate: {{summary}}",
+      "latencyAria": "{{title}}, latency percentiles per step: {{summary}}",
+      "throughput": "Throughput (req/s) by {{axis}}",
+      "latency": "Latency (ms) by {{axis}}",
+      "concurrency": "concurrency",
+      "offeredRate": "offered rate (req/s)"
     },
     "compare": {
-      "title": "Comparer",
+      "title": "Compare",
       "base": "Base",
-      "head": "Tête",
-      "runs_one": "{{count}} exécution",
-      "runs_many": "{{count}} exécutions",
-      "runs_other": "{{count}} exécutions",
-      "basis": "Chaque valeur est la médiane des exécutions de ce côté. Une variation inférieure à {{noise}} pour cent est considérée comme identique.",
-      "warningsTitle": "Prudence dans la lecture de cette comparaison",
-      "statusTitle": "Changements de résultat",
-      "to": "vers",
-      "delta": "Variation",
+      "head": "Head",
+      "basis": "Each value is the median over that side's runs. A change under {{noise}} percent reads as the same.",
+      "warningsTitle": "Be careful reading this comparison",
+      "statusTitle": "Outcome changes",
+      "to": "to",
+      "delta": "Change",
       "verdict": "Verdict",
-      "oneSided": "un seul côté",
+      "oneSided": "one side only",
       "direction": {
-        "better": "Meilleur",
-        "worse": "Pire",
-        "same": "Identique"
-      }
+        "better": "Better",
+        "worse": "Worse",
+        "same": "Same"
+      },
+      "runs_one": "{{count}} run",
+      "runs_other": "{{count}} runs"
     },
     "confirmDelete": {
-      "title": "Supprimer cette exécution de benchmark ?",
-      "body": "L'exécution {{id}} est supprimée pour tout le monde. Le fichier de résultats que vous avez téléversé n'est pas affecté.",
-      "confirm": "Supprimer l'exécution"
+      "title": "Delete this benchmark run?",
+      "body": "Run {{id}} is removed for everyone. The results file you uploaded is not affected.",
+      "confirm": "Delete run"
     },
-    "deleted": "Exécution supprimée",
-    "deleteFailed": "Impossible de supprimer l'exécution",
-    "allNumbers": "Tous les nombres",
-    "methodShow": "Afficher la méthode de relevé ({{n}})"
+    "deleted": "Run deleted",
+    "deleteFailed": "Could not delete the run",
+    "methodShow": "Show how these numbers were taken ({{n}})"
   }
 }
