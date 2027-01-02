@@ -1,0 +1,17 @@
+{
+  "title": "Ask in plain language",
+  "toggle": "Allow for this database",
+  "sent": "Table names, column names and column types are sent to the AI provider. Row values are not.",
+  "sentTo": "Table names, column names and column types are sent to {{provider}}. Row values are not.",
+  "namesSensitive": "Names can themselves be sensitive.",
+  "questionSent": "Your question is sent too; only text shaped like a secret is masked.",
+  "noProvider": "Configure an AI provider to ask questions.",
+  "questionLabel": "Question about this database",
+  "placeholder": "How many orders were placed last week?",
+  "ask": "Write SQL",
+  "asking": "Writing…",
+  "noAnswer": "No query was written.",
+  "checkBeforeRun": "Check the SQL before you run it. Nothing has run.",
+  "truncated": "Only part of the schema fit: {{tables}} tables were described.",
+  "writesLocked": "Writes were locked again, so this query runs read only."
+}
