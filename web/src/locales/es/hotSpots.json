@@ -1,9 +1,9 @@
 {
-  "routesTitle": "Rutas de API más activas",
-  "statementsTitle": "Sentencias de base de datos más costosas",
-  "noRoutes": "Ninguna solicitud de API se ha atendido desde el último inicio o reinicio de contadores.",
-  "noStatements": "Ninguna sentencia se ha medido desde el último inicio o reinicio de contadores.",
-  "routeRow": "{{count}} llamadas, {{errors}} errores, media {{avg}} ms, máx. {{max}} ms, total {{total}} ms",
-  "statementRow": "{{count}} ejecuciones, media {{avg}} ms, máx. {{max}} ms, total {{total}} ms",
-  "hint": "Ordenado por tiempo total desde el inicio. Borre el log de lentitud para reiniciar los contadores."
+  "routesTitle": "Busiest API routes",
+  "statementsTitle": "Costliest database statements",
+  "noRoutes": "No API request has been served since the last start or reset.",
+  "noStatements": "No statement has been timed since the last start or reset.",
+  "routeRow": "{{count}} calls, {{errors}} errors, avg {{avg}} ms, max {{max}} ms, total {{total}} ms",
+  "statementRow": "{{count}} runs, avg {{avg}} ms, max {{max}} ms, total {{total}} ms",
+  "hint": "Ranked by total time since start. Clear the slow log to restart the counts."
 }
