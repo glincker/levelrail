@@ -1,15 +1,15 @@
 {
-  "title": "反向 DNS",
-  "description": "没有反向域名的服务器常被收件方拒收。",
-  "host": "邮件主机名",
-  "check": "检查",
-  "current": "反向域名：{{name}}",
-  "none": "无",
-  "matches": "匹配",
-  "forwardMissing": "该主机名尚未指向 {{ip}}。",
-  "set": "设置",
-  "confirmTitle": "设置反向 DNS？",
-  "confirm": "{{server}} 上的 {{ip}} 将返回 {{name}}。",
-  "manual": "请在拥有该地址的服务商处设置。",
-  "noAddress": "未找到公网地址。"
+  "title": "Reverse DNS",
+  "description": "Mail receivers often reject a server whose address has no reverse name.",
+  "host": "Mail host name",
+  "check": "Check",
+  "current": "Reverse name: {{name}}",
+  "none": "none",
+  "matches": "Matches",
+  "forwardMissing": "The host name does not point at {{ip}} yet.",
+  "set": "Set",
+  "confirmTitle": "Set reverse DNS?",
+  "confirm": "{{ip}} will answer with {{name}} at {{server}}.",
+  "manual": "Set this at the provider that owns the address.",
+  "noAddress": "No public address was found."
 }
