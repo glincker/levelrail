@@ -1,78 +1,78 @@
 {
   "stage": {
-    "build": "构建",
-    "rollout": "发布",
-    "readiness": "就绪检查",
-    "healthCheck": "健康检查",
-    "cutover": "切换",
-    "cleanup": "清理"
+    "build": "Build",
+    "rollout": "Roll out",
+    "readiness": "Readiness",
+    "healthCheck": "Health check",
+    "cutover": "Cutover",
+    "cleanup": "Cleanup"
   },
   "detail": {
-    "prebuilt": "使用预构建镜像，未执行构建步骤。",
-    "buildFailed": "构建失败，发布未能开始。",
-    "notTracked": "不记录历史尝试：同步状态仅反映应用当前状态。",
-    "neverHealthy": "新容器始终未通过健康检查。"
+    "prebuilt": "Using a pre-built image, no build step ran.",
+    "buildFailed": "The build failed before a roll out could start.",
+    "notTracked": "Not tracked for past attempts: reconcile status only reflects the app's current state.",
+    "neverHealthy": "The new container never passed its health check."
   },
   "hints": {
     "npm-registry-auth": {
-      "title": "软件包仓库拒绝了凭据",
-      "hint": "请在仓库凭据设置的软件包仓库中添加或更新登录信息，然后重新部署。"
+      "title": "Package registry rejected credentials",
+      "hint": "Add or update the login under Package registries in the registry credentials settings, then redeploy."
     },
     "npm-dependency-not-found": {
-      "title": "无法解析某个依赖",
-      "hint": "请确认 package.json 中的包名和版本，并确认私有仓库可访问。"
+      "title": "A dependency could not be resolved",
+      "hint": "Confirm the package name/version in package.json and that any private registry is reachable."
     },
     "pip-dependency-not-found": {
-      "title": "无法解析某个 Python 依赖",
-      "hint": "请确认包名和版本锁定，并确认配置的索引 URL 可访问。"
+      "title": "A Python dependency could not be resolved",
+      "hint": "Confirm the package name/version pin and that the configured index URL is reachable."
     },
     "node-heap-oom": {
-      "title": "构建内存不足",
-      "hint": "构建进程耗尽了可用内存。请增加构建节点内存或精简占用内存的步骤。"
+      "title": "Build ran out of memory",
+      "hint": "The build process exhausted available memory. Increase the build node memory or trim a memory-heavy step."
     },
     "go-runtime-oom": {
-      "title": "构建内存不足",
-      "hint": "Go 构建进程耗尽了可用内存。请增加构建节点内存。"
+      "title": "Build ran out of memory",
+      "hint": "The Go build process exhausted available memory. Increase the build node memory."
     },
     "disk-space": {
-      "title": "构建节点磁盘空间不足",
-      "hint": "请释放构建节点磁盘空间，或缩小构建缓存和上下文。"
+      "title": "Build node ran out of disk space",
+      "hint": "Free disk space on the build node, or reduce build cache/context size."
     },
     "registry-auth": {
-      "title": "容器仓库拒绝了凭据",
-      "hint": "请检查此应用绑定的仓库凭据，并确认令牌具有拉取权限（推送还需写入权限）。"
+      "title": "Container registry rejected credentials",
+      "hint": "Check the registry credential attached to this app and that its token has pull (and, for pushes, write) access."
     },
     "image-not-found": {
-      "title": "找不到镜像或标签",
-      "hint": "请确认仓库中存在该镜像名和标签（可能是 FROM 行拼写错误或标签从未推送）。"
+      "title": "Image or tag not found",
+      "hint": "Confirm the image name and tag exist in the registry (a typo in a FROM line or a tag that was never pushed)."
     },
     "dockerfile-path": {
-      "title": "找不到 Dockerfile 或构建上下文",
-      "hint": "请检查 app.yaml 中的 Dockerfile 路径和构建上下文目录（路径相对于仓库根目录）。"
+      "title": "Dockerfile or build context not found",
+      "hint": "Check the Dockerfile path and build context directory in app.yaml (paths are relative to the repo root)."
     },
     "oom-killed": {
-      "title": "容器因内存不足被终止",
-      "hint": "请在 app.yaml 中提高内存限制（resources.memory），或降低进程启动时的内存占用。"
+      "title": "Container was killed for running out of memory",
+      "hint": "Raise the memory limit in app.yaml (resources.memory) or reduce the process memory use at startup."
     },
     "missing-env-var": {
-      "title": "缺少必需的环境变量",
-      "hint": "请在 Environment 页面添加该变量（或在 app.yaml 中标记为必需），然后重新部署。"
+      "title": "A required environment variable is missing",
+      "hint": "Add the variable on the Environment page (or mark it required in app.yaml), then redeploy."
     },
     "port-mismatch": {
-      "title": "端口不匹配",
-      "hint": "请确认应用监听 app.yaml 中声明的端口（监听 0.0.0.0 而非 127.0.0.1），且没有其他进程占用。"
+      "title": "Port mismatch",
+      "hint": "Make sure the app listens on the port declared in app.yaml (and on 0.0.0.0, not 127.0.0.1), and that nothing else binds it."
     },
     "health-check-timeout": {
-      "title": "健康检查始终未通过",
-      "hint": "请确认就绪路径在启动后能很快返回 2xx；若应用启动较慢，请调高超时时间。"
+      "title": "Health check never passed",
+      "hint": "Check that the readiness path returns 2xx quickly after start, and raise the timeout if the app boots slowly."
     },
     "dependency-install": {
-      "title": "依赖安装失败",
-      "hint": "请检查 lockfile 和包版本，并确认构建节点能访问软件包仓库。"
+      "title": "Dependency install failed",
+      "hint": "Check the lockfile and package versions, and that the build node can reach the package registry."
     },
     "permission-denied": {
-      "title": "某个构建步骤遇到权限错误",
-      "hint": "请检查文件所有权和权限，以及 Dockerfile 中的 USER 指令。"
+      "title": "A build step hit a permission error",
+      "hint": "Check file ownership/permissions and any USER instruction in the Dockerfile."
     }
   }
 }
