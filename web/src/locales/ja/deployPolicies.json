@@ -1,149 +1,148 @@
 {
-  "title": "デプロイポリシー",
-  "description": "すべてのデプロイの前に、組織、プロジェクト、環境のスコープで確認されるガードレールです。ルールごとに、最も具体的なスコープが優先されます。",
-  "notConfigured": "このコントロールプレーンではデプロイポリシーを利用できません。",
-  "rootOnly": "デプロイポリシーを変更できるのはインスタンス管理者のみです。ドライランは引き続き実行できます。",
+  "title": "Deploy policies",
+  "description": "Guardrails checked before every deploy, at organization, project and environment scope. The most specific scope wins per rule.",
+  "notConfigured": "Deploy policies are not available on this control plane.",
+  "rootOnly": "Only instance admins can change deploy policies. You can still run a dry run.",
   "scope": {
-    "label": "スコープ",
-    "org": "組織",
-    "project": "プロジェクト",
-    "environment": "環境",
-    "idLabel": "プロジェクトまたは環境のID",
+    "label": "Scope",
+    "org": "Organization",
+    "project": "Project",
+    "environment": "Environment",
+    "idLabel": "Project or environment id",
     "idPlaceholder": "proj_123",
-    "pick": "名前で選択"
+    "pick": "Choose by name"
   },
   "mode": {
-    "off": "オフ",
-    "warn": "警告",
-    "enforce": "強制"
+    "off": "Off",
+    "warn": "Warn",
+    "enforce": "Enforce"
   },
-  "modeLabel": "{{rule}} のモード",
-  "valueLabel": "{{rule}} の値",
+  "modeLabel": "Mode for {{rule}}",
+  "valueLabel": "Value for {{rule}}",
   "rules": {
     "allowed_registries": {
-      "title": "許可するイメージレジストリ",
-      "hint": "カンマ区切りのホストを指定します。例: ghcr.io, docker.io。",
+      "title": "Allowed image registries",
+      "hint": "Comma separated hosts, for example ghcr.io, docker.io.",
       "placeholder": "ghcr.io, docker.io"
     },
     "require_readiness_probe": {
-      "title": "レディネスプローブを必須にする",
-      "hint": "アプリはデプロイ前にレディネスプローブを定義する必要があります。"
+      "title": "Require a readiness probe",
+      "hint": "Apps must define a readiness probe before they deploy."
     },
     "max_memory_mb": {
-      "title": "メモリ上限(MB)",
-      "hint": "メモリ上限のないアプリは上限を超えているものとみなされます。",
+      "title": "Memory ceiling (MB)",
+      "hint": "An app with no memory limit exceeds the ceiling.",
       "placeholder": "2048"
     },
     "max_cpu": {
-      "title": "CPU上限(コア)",
-      "hint": "CPU上限のないアプリは上限を超えているものとみなされます。",
+      "title": "CPU ceiling (cores)",
+      "hint": "An app with no CPU limit exceeds the ceiling.",
       "placeholder": "2"
     },
     "forbid_privileged": {
-      "title": "特権コンテナを禁止",
-      "hint": "特権モードを要求するアプリをブロックします。"
+      "title": "Forbid privileged containers",
+      "hint": "Blocks apps that ask for privileged mode."
     },
     "forbid_host_mounts": {
-      "title": "ホストのバインドマウントを禁止",
-      "hint": "許可したままにするパスのプレフィックスを、任意でカンマ区切りで指定します。",
+      "title": "Forbid host bind mounts",
+      "hint": "Optional comma separated path prefixes that stay allowed.",
       "placeholder": "/srv/data"
     },
     "required_labels": {
-      "title": "必須ラベル",
-      "hint": "すべてのアプリが設定する必要があるラベルのキーを、カンマ区切りで指定します。",
+      "title": "Required labels",
+      "hint": "Comma separated label keys every app must set.",
       "placeholder": "team, cost-center"
     },
     "max_replicas": {
-      "title": "レプリカ数の上限",
-      "hint": "1つのアプリが実行できるレプリカの最大数です。",
+      "title": "Replica ceiling",
+      "hint": "Most replicas one app may run.",
       "placeholder": "5"
     },
     "forbid_latest_tag": {
-      "title": "latest タグを禁止",
-      "hint": "タグなし、または latest タグのイメージをブロックします。ダイジェスト固定は通過します。"
+      "title": "Forbid the latest tag",
+      "hint": "Blocks images with no tag or the latest tag. A digest pin passes."
     },
     "require_image_digest": {
-      "title": "イメージダイジェストを必須にする",
-      "hint": "イメージは name@sha256:digest の形式で固定する必要があります。"
+      "title": "Require an image digest",
+      "hint": "Images must be pinned as name@sha256:digest."
     },
     "require_resource_limits": {
-      "title": "リソース上限を必須にする",
-      "hint": "アプリはメモリと CPU の両方の上限を設定する必要があります。"
+      "title": "Require resource limits",
+      "hint": "Apps must set both a memory and a CPU limit."
     },
     "require_image_signature": {
-      "title": "署名済みイメージを必須にする",
-      "hint": "ダイジェストで固定され、信頼できる署名者が署名したイメージだけがデプロイされます。"
+      "title": "Require a signed image",
+      "hint": "Only images pinned by digest and signed by a trusted signer deploy."
     },
     "require_provenance_commit_match": {
       "title": "Require provenance to match the commit",
       "hint": "Git built images whose attestation names another commit are blocked. Images without provenance pass."
     },
     "require_recent_backup": {
-      "title": "最近のバックアップを必須にする",
-      "hint": "ボリュームまたは接続済みデータベースを持つアプリは、期間内に成功したバックアップが必要です。時間を空欄にするとサーバーの既定値を使います。",
+      "title": "Require a recent backup",
+      "hint": "Apps with a volume or an attached database need a successful backup inside the window. Leave the hours empty to use the server default.",
       "placeholder": "24"
     },
     "require_proven_restore": {
-      "title": "実証済みの復元を必須にする",
-      "hint": "ボリュームまたは接続されたデータベースを持つアプリには、期間内に成功した復元ドリルが必要です。時間を空にするとサーバーの既定値を使います。",
+      "title": "Require a proven restore",
+      "hint": "Apps with a volume or an attached database need a passed restore drill inside the window. Leave the hours empty to use the server default.",
       "placeholder": "168"
     },
     "require_rehearsal": {
-      "title": "復元のリハーサルを必須にする",
-      "hint": "マネージドデータベースに接続されたアプリは、直近の復元ドリルが期間内に成功している必要があります。今すぐリハーサルするには、アプリのページの「マイグレーションのリハーサル」カード、またはブロックされたデプロイのリハーサルボタンを使います。時間を空にするとサーバーの既定値を使います。",
+      "title": "Require a rehearsed restore",
+      "hint": "Apps linked to a managed database need its newest restore drill to have passed inside the window. To rehearse now, use the Rehearse the migration card on the app page, or the Rehearse now button on a blocked deploy. Leave the hours empty to use the server default.",
       "placeholder": "168"
     },
     "require_error_budget": {
-      "title": "エラーバジェットを必須にする",
-      "hint": "アプリの SLO アラートルールがエラーバジェットを使い切っている間はリリースを保留します。残す必要がある最小の割合を指定するか、空欄でサーバーの既定値を使います。SLO のないアプリは影響を受けません。",
+      "title": "Require error budget",
+      "hint": "Holds releases while an SLO alert rule on the app has spent its error budget. Set the lowest percent that may be left, or leave empty to use the server default. Apps with no SLO are not affected.",
       "placeholder": "0"
     },
     "require_read_only_root": {
-      "title": "読み取り専用ファイルシステムを必須にする",
-      "hint": "コンテナは自身のファイルシステムに書き込めません。/tmp、/run、ボリュームは書き込み可能です。"
+      "title": "Require a read only filesystem",
+      "hint": "The container cannot write to its own filesystem. /tmp, /run and volumes stay writable."
     },
     "require_egress_policy": {
-      "title": "送信ポリシーを必須にする",
-      "hint": "アプリは許可リストで送信トラフィックを制限する必要があります。"
+      "title": "Require an egress policy",
+      "hint": "Apps must limit outbound traffic with an allowlist."
     },
     "refused_licenses": {
-      "title": "拒否するライセンス",
-      "hint": "SPDX ID をカンマ区切りで指定します。イメージの SBOM が必要で、SBOM のないイメージは通過します。",
+      "title": "Refused licenses",
+      "hint": "Comma separated SPDX ids. Needs an SBOM for the image; an image without one passes.",
       "placeholder": "GPL-3.0, AGPL-3.0"
     }
   },
-  "save": "ポリシーを保存",
-  "saved": "ポリシーを保存しました",
-  "clear": "スコープをクリア",
-  "cleared": "ポリシーをクリアしました",
+  "save": "Save policy",
+  "saved": "Policy saved",
+  "clear": "Clear scope",
+  "cleared": "Policy cleared",
   "clearConfirm": {
-    "title": "{{scope}} のポリシーを消去しますか?",
-    "body": "このスコープに保存されているすべてのルールが削除されます。他のスコープのルールは引き続き適用されます。"
+    "title": "Clear the policy for {{scope}}?",
+    "body": "Every rule stored for this scope is removed. Rules from other scopes still apply."
   },
-  "dryRun": "現在のアプリに対してドライラン",
-  "dryRunHint": "上記のルールを保存せずにプレビューします。",
+  "dryRun": "Dry run against current apps",
+  "dryRunHint": "Previews the rules above without saving them.",
   "stored": {
-    "title": "保存済みのポリシー",
-    "empty": "ポリシーはまだありません。上でルールを追加して保存するか、先にドライランを実行して、失敗する内容を確認してください。",
-    "edit": "編集"
+    "title": "Saved policies",
+    "empty": "No policies yet. Add a rule above and save it, or run a dry run first to see what would fail.",
+    "edit": "Edit"
   },
   "result": {
-    "summary": "{{checked}} 件のアプリを確認しました。{{failing}} 件がブロックされ、{{warning}} 件に警告があります。",
-    "clean": "すべてのアプリがこれらのルールに適合しています。",
-    "wouldFail": "ブロックされます",
-    "warns": "警告のみ",
-    "next": "次のアクション"
+    "summary": "{{checked}} apps checked, {{failing}} would be blocked, {{warning}} with warnings.",
+    "clean": "Every app passes these rules.",
+    "wouldFail": "Would be blocked",
+    "warns": "Warning only",
+    "next": "Next action"
   },
   "errors": {
-    "idRequired": "このスコープのプロジェクトまたは環境のIDを入力してください。",
-    "numberRequired": "{{rule}} には0より大きい数値が必要です。"
+    "idRequired": "Enter the project or environment id for this scope.",
+    "numberRequired": "{{rule}} needs a number above zero."
   },
   "signers": {
-    "link": "信頼できる署名者を管理",
-    "note": "署名者、検証のタイムアウト、キャッシュは実行時設定です。",
-    "count_one": "{{count}} trusted signer configured.",
-    "count_other": "{{count}} trusted signers configured.",
-    "noneWarning": "No trusted signer is configured, so every deploy would be refused. Add a signer first."
+    "link": "Manage trusted signers",
+    "note": "Trusted signers, check timeout and cache are runtime settings.",
+    "noneWarning": "No trusted signer is configured, so every deploy would be refused. Add a signer first.",
+    "count_other": "{{count}} trusted signers configured."
   },
   "trusted": {
     "title": "Trusted signers",
@@ -161,105 +160,99 @@
     "subjectLabel": "Exact identity",
     "subjectPlaceholder": "https://github.com/org/repo/.github/workflows/build.yml@refs/heads/main",
     "testLabel": "Image to test",
-    "confirmTitle": "この信頼済み署名者を削除しますか？",
-    "confirmBody": "{{signer}}: この署名者だけが署名したイメージは、検証に通らなくなります。",
+    "confirmTitle": "Remove this trusted signer?",
+    "confirmBody": "{{signer}}: images signed only by this signer will no longer pass verification.",
     "testPlaceholder": "ghcr.io/org/app@sha256:...",
     "test": "Test image"
   },
   "history": {
-    "summary": "過去 {{days}} 日: {{deploys}} 件のデプロイのうち {{flagged}} 件が指摘されていました。",
-    "scope": "過去のデプロイはイメージのルールのみで判定します: レジストリ、latest タグ、ダイジェスト。"
+    "summary": "Past {{days}} days: {{flagged}} of {{deploys}} deploys would have been flagged.",
+    "scope": "Past deploys are judged by image rules only: registry, latest tag and digest."
   },
   "presets": {
-    "title": "プリセットから始める",
-    "note": "プリセットは下のルールを入力して試行します。保存するまで何も変わりません。",
+    "title": "Start from a preset",
+    "note": "A preset fills the rules below and runs a dry run. Nothing changes until you save.",
     "start_safe": {
-      "title": "安全に始める",
-      "hint": "すべて警告のみで、何もブロックしません。"
+      "title": "Start safe",
+      "hint": "Everything warns, nothing is blocked."
     },
     "production": {
-      "title": "本番環境",
-      "hint": "一般的なリスクをブロックし、他は警告します。"
+      "title": "Production",
+      "hint": "Blocks the common risks and warns about the rest."
     },
     "strict": {
-      "title": "厳格",
-      "hint": "ほとんどのリスクをブロックします。新しいアプリには最初から制限、readiness プローブ、送信許可リストが必要になります。"
+      "title": "Strict",
+      "hint": "Blocks most risks. New apps then need limits, a readiness probe and an outbound allowlist from the start."
     },
-    "confirmTitle": "ルールを {{name}} に置き換えますか?",
-    "confirmBody": "下書きで次のルールが変わります。保存は別の操作です。",
-    "replace": "下書きを置き換える",
-    "change": "{{rule}}: {{from}} から {{to}}"
+    "confirmTitle": "Replace the rules with {{name}}?",
+    "confirmBody": "These rules change in the draft. Saving is still a separate step.",
+    "replace": "Replace draft",
+    "change": "{{rule}}: {{from}} to {{to}}"
   },
   "compliance": {
-    "title": "ルールに対するアプリの状況",
-    "project": "プロジェクトで絞り込む",
-    "allProjects": "すべてのプロジェクト",
-    "failed": "アプリを確認できませんでした。",
-    "counts": "確認 {{checked}} 件、ブロック {{failing}} 件、警告 {{warning}} 件、例外で許可 {{excepted}} 件。",
-    "rootOnly": "例外を許可できるのはインスタンス管理者のみです。",
+    "title": "Apps against your rules",
+    "project": "Filter by project",
+    "allProjects": "All projects",
+    "failed": "Could not check the apps.",
+    "counts": "{{checked}} apps checked, {{failing}} blocked, {{warning}} with warnings, {{excepted}} allowed by exception.",
+    "rootOnly": "Only instance admins can allow an exception.",
     "state": {
-      "enforce": "次のデプロイをブロック",
-      "warn": "警告",
-      "unknown": "未確認",
-      "allowed": "一時的に許可"
+      "enforce": "Blocks the next deploy",
+      "warn": "Warning",
+      "unknown": "Not checked",
+      "allowed": "Allowed for now"
     },
-    "allowed": "{{until}} まで許可 ({{who}}): {{reason}}",
-    "noFix": "自動修正できません: {{reason}}",
-    "fix": "修正",
-    "fixNamed": "{{app}} を修正: {{fix}}",
-    "tick": "{{fix}} の対象に {{app}} を選択",
-    "probe": "{{app}} のプローブを設定",
-    "allow": "期限付きで許可",
-    "allowNamed": "{{app}} の例外を許可: {{rule}}",
-    "remove": "例外を削除",
-    "removeTitle": "この例外を削除しますか?",
-    "removeBody": "ルールはすぐに再適用されます。",
-    "fixTicked_one": "選択した {{count}} 件を修正",
-    "fixTicked_other": "選択した {{count}} 件を修正",
-    "noRules": "有効なルールがないため、何も確認していません。",
-    "usePreset": "下のプリセットから始めてください。",
-    "none_one": "未対応の指摘はありません。{{count}} 件のルールで確認しました。",
-    "none_other": "未対応の指摘はありません。{{count}} 件のルールで確認しました。",
-    "egress": "{{app}} の送信トラフィックを設定"
+    "allowed": "Allowed until {{until}} by {{who}}: {{reason}}",
+    "noFix": "No automatic fix: {{reason}}",
+    "fix": "Fix",
+    "fixNamed": "Fix {{app}}: {{fix}}",
+    "tick": "Select {{app}} for {{fix}}",
+    "probe": "Set up a probe for {{app}}",
+    "allow": "Allow until",
+    "allowNamed": "Allow {{app}} to skip: {{rule}}",
+    "remove": "Remove exception",
+    "removeTitle": "Remove this exception?",
+    "removeBody": "The rule applies again at once.",
+    "noRules": "No rules are on, so nothing is checked.",
+    "usePreset": "Start with a preset below.",
+    "egress": "Set outbound traffic for {{app}}",
+    "fixTicked_other": "Fix {{count}} ticked apps",
+    "none_other": "No open findings, checked against {{count}} rules."
   },
   "fix": {
-    "subtitle": "適用前に変更内容を確認してください。",
+    "subtitle": "Check what changes before applying.",
     "kind": {
-      "limits": "リソース制限を設定",
-      "read_only_root": "ファイルシステムを読み取り専用にする",
-      "pin_digest": "実行中のイメージのダイジェストを固定",
-      "readiness": "readiness プローブを追加"
+      "limits": "set resource limits",
+      "read_only_root": "make the filesystem read only",
+      "pin_digest": "pin the running image digest",
+      "readiness": "add a readiness probe"
     },
-    "checking": "確認中...",
-    "change": "{{field}}: {{from}} から {{to}}",
-    "unset": "未設定",
-    "writable": "/tmp、/run、ボリュームは書き込み可能です。デプロイ後にクラッシュが続くとロールバックします。",
-    "restarts": "アプリを再起動します。",
-    "failed": "失敗しました: {{message}}",
-    "applied": "適用しました。",
-    "appliedDeploy": "適用し、デプロイを開始しました。",
-    "applying": "適用中...",
-    "cancel": "キャンセル",
-    "close": "閉じる",
-    "title_one": "{{count}} 件を修正",
-    "title_other": "{{count}} 件を修正",
-    "apply_one": "{{count}} 件に適用",
-    "apply_other": "{{count}} 件に適用",
-    "someFailed_one": "{{count}} 件が失敗しました。",
-    "someFailed_other": "{{count}} 件が失敗しました。",
-    "changed": "変更内容がプレビュー時と異なります。新しいプレビューを確認してから、もう一度適用してください。"
+    "checking": "Checking...",
+    "change": "{{field}}: {{from}} to {{to}}",
+    "unset": "not set",
+    "writable": "/tmp and /run stay writable, as do volumes. A crash loop after the deploy is rolled back.",
+    "restarts": "Restarts the app.",
+    "failed": "Failed: {{message}}",
+    "applied": "Applied.",
+    "appliedDeploy": "Applied, a deploy was started.",
+    "applying": "Applying...",
+    "cancel": "Cancel",
+    "close": "Close",
+    "changed": "The change is no longer the one you previewed. Review the new preview, then apply again.",
+    "title_other": "Fix {{count}} apps",
+    "apply_other": "Apply to {{count}} apps",
+    "someFailed_other": "{{count}} apps failed."
   },
   "allow": {
-    "title": "{{app}} を期限付きで許可",
-    "reason": "理由",
-    "until": "終了日",
-    "submit": "許可",
-    "days_one": "{{count}} 日",
-    "days_other": "{{count}} 日"
+    "title": "Allow {{app}} until a date",
+    "reason": "Reason",
+    "until": "Ends on",
+    "submit": "Allow",
+    "days_other": "{{count}} days"
   },
   "licenseFix": {
-    "allow": "期限付きで許可",
-    "hint": "パッケージを更新して再ビルドするか、",
-    "askAdmin": "管理者はこのルールを期限付きで許可できます。"
+    "allow": "Allow for a limited time",
+    "hint": "Upgrade the package and rebuild, or",
+    "askAdmin": "An admin can allow this rule for a limited time."
   }
 }
