@@ -1,70 +1,70 @@
 {
   "internalCa": {
-    "title": "CA interna",
-    "download": "Descargar {{file}}",
-    "loading": "Cargando la CA interna",
-    "none": "Aún no hay CA interna. Se crea cuando se sirve el primer nombre interno por HTTPS.",
-    "expires": "Firma HTTPS para nombres internos. Válida hasta {{date}}.",
-    "fingerprint": "Huella SHA-256",
+    "title": "Internal CA",
+    "download": "Download {{file}}",
+    "loading": "Loading the internal CA",
+    "none": "No internal CA yet. It is created when the first internal name is served over HTTPS.",
+    "expires": "Signs HTTPS for internal names. Valid until {{date}}.",
+    "fingerprint": "SHA-256 fingerprint",
     "os": {
       "macos": "macOS",
-      "debian": "Debian o Ubuntu",
-      "fedora": "Fedora o RHEL",
-      "windows": "Windows (como administrador)"
+      "debian": "Debian or Ubuntu",
+      "fedora": "Fedora or RHEL",
+      "windows": "Windows (as administrator)"
     },
-    "firefox": "Firefox usa su propio almacén: importe el archivo en Ajustes, Certificados, Ver certificados, Autoridades.",
+    "firefox": "Firefox keeps its own store: import the file under Settings, Certificates, View Certificates, Authorities.",
     "device": {
-      "open": "Confiar en un dispositivo",
-      "title": "Confiar en este certificado",
-      "subtitle": "Elija el dispositivo. Sus navegadores dejarán de avisar sobre sus nombres internos.",
-      "pick": "Dispositivo",
+      "open": "Trust on a device",
+      "title": "Trust this certificate",
+      "subtitle": "Pick the device. Browsers on it stop warning about your internal names.",
+      "pick": "Device",
       "iphone": "iPhone, iPad",
       "android": "Android",
       "windows": "Windows",
       "mac": "Mac",
       "linux": "Linux",
-      "compare": "Compare esta huella con la que muestra el dispositivo antes de confiar en él.",
-      "warning": "Hágalo solo en dispositivos propios. Quien controle este servidor podrá firmar certificados para cualquier sitio que visite el dispositivo.",
-      "qrLabel": "Código QR que abre la descarga del certificado",
-      "qrLoading": "Cargando el código QR",
-      "scan": "Escanee con la cámara o abra la dirección en el dispositivo. No hace falta iniciar sesión.",
-      "address": "Dirección para el dispositivo",
-      "expires": "Este enlace funciona hasta las {{time}}.",
-      "newLink": "Nuevo enlace",
-      "localOnly": "Esta página está abierta en una dirección local y un teléfono no puede acceder. Abra el panel por su dirección de red o dominio, o envíe el archivo descargado al dispositivo.",
-      "plainHttp": "Esta dirección usa HTTP sin cifrar y alguien en la red podría cambiar el certificado. Abra el panel por HTTPS o compare la huella antes de confiar en él.",
-      "linkFailed": "No se pudo crear el enlace para el teléfono",
-      "retry": "Reintentar",
+      "compare": "Compare this fingerprint with the one the device shows before you trust it.",
+      "warning": "Only do this on devices you own. Whoever controls this server can then sign a certificate for any site the device visits.",
+      "qrLabel": "QR code that opens the certificate download",
+      "qrLoading": "Loading the QR code",
+      "scan": "Scan with the camera, or open the address on the device. No sign-in needed.",
+      "address": "Address for the device",
+      "expires": "This link works until {{time}}.",
+      "newLink": "New link",
+      "localOnly": "This page is open on a local address, so a phone cannot reach it. Open the dashboard by its network address or domain, or send the downloaded file to the device.",
+      "plainHttp": "This address is plain HTTP, so someone on the network could swap the certificate. Open the dashboard over HTTPS, or compare the fingerprint before you trust it.",
+      "linkFailed": "Could not make a phone link",
+      "retry": "Try again",
       "steps": {
         "iphone": {
-          "1": "Escanee el código y toque Permitir para descargar el perfil.",
-          "2": "Abra Ajustes, General, VPN y gestión de dispositivos y toque el perfil. No lo instale todavía.",
-          "3": "Toque Más detalles y luego el certificado. Compare su SHA-256 con el de abajo e instálelo solo si coinciden.",
-          "4": "Abra Ajustes, General, Información, Ajustes de confianza de los certificados.",
-          "5": "Active la confianza total para el certificado."
+          "1": "Scan the code and tap Allow to download the profile.",
+          "2": "Open Settings, General, VPN & Device Management and tap the profile. Do not install it yet.",
+          "3": "Tap More Details, then the certificate. Compare its SHA-256 with the one below and install only if they match.",
+          "4": "Open Settings, General, About, Certificate Trust Settings.",
+          "5": "Turn on full trust for the certificate."
         },
         "android": {
-          "1": "Escanee el código y descargue el archivo.",
-          "2": "Abra Ajustes y busque certificado de CA.",
-          "3": "Elija Instalar de todos modos y seleccione el archivo. Los navegadores lo usan, algunas apps no."
+          "1": "Scan the code and download the file.",
+          "2": "Open Settings and search for CA certificate.",
+          "3": "Choose Install anyway and pick the downloaded file. Browsers use it, some apps do not."
         },
         "windows": {
-          "1": "Descargue el archivo y haga doble clic en él.",
-          "2": "Elija Instalar certificado y luego Equipo local.",
-          "3": "Colóquelo en Entidades de certificación raíz de confianza y reinicie el navegador."
+          "1": "Download the file and double-click it.",
+          "2": "Choose Install Certificate, then Local Machine.",
+          "3": "Place it in Trusted Root Certification Authorities, then restart the browser."
         },
         "mac": {
-          "1": "Descargue el perfil y haga doble clic en él.",
-          "2": "Abra Ajustes del Sistema, General, Gestión de dispositivos e instálelo.",
-          "3": "Reinicie el navegador."
+          "1": "Download the profile and double-click it.",
+          "2": "Open System Settings, General, Device Management and install it.",
+          "3": "Restart the browser."
         },
         "linux": {
-          "1": "Ejecute los comandos de su sistema en la carpeta del archivo descargado y reinicie el navegador."
+          "1": "Run the commands for your system in the folder with the downloaded file, then restart the browser."
         }
       },
-      "cliTrust": "O use la CLI en ese equipo. Muestra cada cambio y pregunta antes.",
-      "cliLink": "O muestre el enlace con la CLI",
-      "manual": "Comandos sin la CLI"
+      "cliTrust": "Or use the CLI on that computer. It shows each change and asks first.",
+      "cliLink": "Or print the link with the CLI",
+      "manual": "Commands without the CLI"
     }
   }
 }
