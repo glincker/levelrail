@@ -1,46 +1,46 @@
 {
-  "title": "Hub-Inventar",
-  "description": "Was läuft wo, über alle verbundenen Hubs. Nur lesend.",
+  "title": "Hub inventory",
+  "description": "What you run where, across every connected hub. Read only.",
   "filters": {
-    "label": "Filter",
-    "allHubs": "Alle Hubs",
-    "unlinked": "Nicht verknüpft",
+    "label": "Filters",
+    "allHubs": "All hubs",
+    "unlinked": "Not linked",
     "region": "Region",
-    "search": "Suchen"
+    "search": "Search"
   },
   "summary": {
-    "label": "Übersicht",
-    "total": "{{count}} Objekte",
-    "cost": "Etwa {{amount}} pro Monat",
-    "costUnknown": "Monatliche Kosten nicht gemeldet"
+    "label": "Summary",
+    "total": "{{count}} objects",
+    "cost": "About {{amount}} per month",
+    "costUnknown": "Monthly cost not reported"
   },
-  "partial": "Einige Hubs konnten nicht gelesen werden",
+  "partial": "Some hubs could not be read",
   "partialItem": "{{hub}}: {{error}}",
-  "error": "Inventar konnte nicht geladen werden",
-  "empty": "Keine Objekte gefunden. Verbinde einen Hub oder setze die Filter zurück.",
+  "error": "Inventory could not be loaded",
+  "empty": "No objects match. Connect a hub or clear the filters.",
   "col": {
     "hub": "Hub",
-    "kind": "Art",
+    "kind": "Kind",
     "name": "Name",
     "region": "Region",
-    "state": "Status",
-    "address": "Adresse",
+    "state": "State",
+    "address": "Address",
     "labels": "Labels",
-    "cost": "Monatskosten",
-    "linked": "Verknüpft"
+    "cost": "Monthly cost",
+    "linked": "Linked"
   },
   "kind": {
     "server": "Server",
     "firewall": "Firewall",
-    "network": "Netzwerk",
+    "network": "Network",
     "volume": "Volume",
-    "dns_zone": "DNS-Zone",
-    "load_balancer": "Load Balancer"
+    "dns_zone": "DNS zone",
+    "load_balancer": "Load balancer"
   },
   "linked": {
-    "add": "Als Server hinzufügen",
-    "node": "Knoten {{name}}",
+    "add": "Add as server",
+    "node": "Node {{name}}",
     "app": "App {{name}}",
-    "none": "Nicht verknüpft"
+    "none": "Not linked"
   }
 }
