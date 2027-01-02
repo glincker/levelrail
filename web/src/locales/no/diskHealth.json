@@ -1,0 +1,13 @@
+{
+  "title": "Disk health history",
+  "counter": {
+    "reallocated": "Reallocated sectors",
+    "pending": "Pending sectors",
+    "media_errors": "Media errors",
+    "percent_used": "Wear used (%)"
+  },
+  "test": {
+    "short": "Short test",
+    "long": "Long test"
+  }
+}
