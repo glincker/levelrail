@@ -1,218 +1,233 @@
 {
-  "title": "Formulare",
-  "description": "Sammeln Sie Einsendungen aus den HTML-Formularen Ihrer statischen Website. Jedes Formular erhält einen öffentlichen Endpunkt zum Senden.",
-  "loading": "Formulare werden geladen",
-  "loadError": "Formulare konnten nicht geladen werden.",
-  "retry": "Erneut versuchen",
-  "new": "Neues Formular",
+  "title": "Forms",
+  "description": "Collect submissions from the HTML forms on your static site. Each form gets a public endpoint to post to.",
+  "loading": "Loading forms",
+  "loadError": "Could not load forms.",
+  "retry": "Try again",
+  "new": "New form",
   "create": {
-    "title": "Neues Formular",
-    "description": "Wählen Sie einen kurzen Namen. Er wird Teil der Endpunktadresse und lässt sich später nicht ändern.",
-    "name": "Formularname",
+    "title": "New form",
+    "description": "Pick a short name. It becomes part of the endpoint address and cannot be changed later.",
+    "name": "Form name",
     "namePlaceholder": "contact",
-    "submit": "Formular erstellen",
-    "submitting": "Wird erstellt"
+    "submit": "Create form",
+    "submitting": "Creating"
+  },
+  "recipes": {
+    "title": "Start from a recipe (optional)",
+    "contact": {
+      "title": "Contact form to email",
+      "body": "Name, email and message. Notifies your email channel."
+    },
+    "newsletter": {
+      "title": "Newsletter signup",
+      "body": "One email field. Export the list as CSV."
+    },
+    "feedback": {
+      "title": "Feedback to Slack",
+      "body": "A message and optional email. Notifies your Slack channel."
+    }
   },
   "empty": {
-    "title": "Noch keine Formulare",
-    "description": "Erstellen Sie ein Formular, gestalten Sie seine Felder, fügen Sie das Snippet in Ihre Website ein, und Einsendungen landen hier.",
-    "cta": "Erstes Formular erstellen"
+    "title": "No forms yet",
+    "description": "Create a form, design its fields, paste the snippet into your site, and submissions land here.",
+    "cta": "Create your first form"
   },
-  "endpoint": "Endpunkt",
-  "snippet": "HTML-Snippet",
-  "copy": "Kopieren",
-  "copied": "Kopiert",
-  "copyFailed": "Kopieren nicht möglich",
-  "counts": "{{total}} Einsendungen, {{spam}} Spam",
+  "endpoint": "Endpoint",
+  "snippet": "HTML snippet",
+  "copy": "Copy",
+  "copied": "Copied",
+  "copyFailed": "Could not copy",
+  "counts": "{{total}} submissions, {{spam}} spam",
   "settings": {
-    "title": "Einstellungen",
-    "redirect": "Weiterleitung nach dem Absenden",
-    "redirectHint": "Browser werden nach dem Senden hierhin geleitet. Leer lassen, um eine einfache Dankeseite anzuzeigen.",
-    "honeypot": "Spam-Falle-Feld",
-    "honeypotHint": "Ein verstecktes Feld, das echte Besucher leer lassen. Einsendungen, die es ausfüllen, werden als Spam behalten und benachrichtigen Sie nie.",
-    "channels": "Bei neuen Einsendungen benachrichtigen",
-    "noChannels": "Es sind noch keine Benachrichtigungskanäle eingerichtet. Fügen Sie unter Alarme einen hinzu, um über neue Einsendungen informiert zu werden.",
-    "save": "Einstellungen speichern",
-    "saving": "Wird gespeichert",
-    "saved": "Formulareinstellungen gespeichert."
+    "title": "Settings",
+    "redirect": "Redirect after submit",
+    "redirectHint": "Browsers are sent here after a post. Leave empty to show a plain thank-you page.",
+    "honeypot": "Spam trap field",
+    "honeypotHint": "A hidden field real visitors leave empty. Posts that fill it are kept as spam and never notify you.",
+    "channels": "Notify on new submissions",
+    "noChannels": "No notification channels are set up yet. Add one under Alerts to be told about new submissions.",
+    "save": "Save settings",
+    "saving": "Saving",
+    "saved": "Form settings saved."
   },
   "delete": {
-    "button": "Formular löschen",
-    "title": "Dieses Formular löschen?",
-    "description": "Der Endpunkt nimmt sofort keine Einsendungen mehr an.",
-    "consequence": "Alle gespeicherten Einsendungen dieses Formulars werden gelöscht und lassen sich nicht wiederherstellen.",
-    "confirm": "Formular löschen",
-    "pending": "Wird gelöscht"
+    "button": "Delete form",
+    "title": "Delete this form?",
+    "description": "The endpoint stops accepting posts right away.",
+    "consequence": "All stored submissions for this form are deleted and cannot be recovered.",
+    "confirm": "Delete form",
+    "pending": "Deleting"
   },
-  "retention": "Einsendungen werden nach {{days}} Tagen gelöscht. Es wird nur ein gesalzener Hash der Absenderadresse gespeichert, nie die Adresse selbst.",
+  "retention": "Submissions are deleted after {{days}} days. Only a salted hash of the sender address is stored, never the address.",
   "inbox": {
-    "title": "Posteingang",
-    "search": "Einsendungen durchsuchen",
-    "filterAll": "Alle",
-    "filterInbox": "Kein Spam",
+    "title": "Inbox",
+    "search": "Search submissions",
+    "filterAll": "All",
+    "filterInbox": "Not spam",
     "filterSpam": "Spam",
-    "export": "CSV exportieren",
-    "loading": "Einsendungen werden geladen",
-    "loadError": "Einsendungen konnten nicht geladen werden.",
-    "emptyTitle": "Noch keine Einsendungen",
-    "emptyDescription": "Senden Sie etwas an den obigen Endpunkt oder schicken Sie einen Test von Ihrer Website, dann erscheint es hier.",
-    "noMatchTitle": "Nichts passt",
-    "noMatchDescription": "Versuchen Sie eine andere Suche oder einen anderen Filter.",
+    "export": "Export CSV",
+    "loading": "Loading submissions",
+    "loadError": "Could not load submissions.",
+    "emptyTitle": "No submissions yet",
+    "emptyDescription": "Post to the endpoint above, or send a test from your site, and it appears here.",
+    "noMatchTitle": "Nothing matches",
+    "noMatchDescription": "Try a different search or filter.",
     "spamBadge": "Spam",
-    "markSpam": "Als Spam markieren",
-    "markNotSpam": "Kein Spam",
-    "remove": "Löschen",
-    "actionFailed": "Diese Änderung wurde nicht gespeichert.",
-    "loadMore": "Mehr laden",
+    "markSpam": "Mark as spam",
+    "markNotSpam": "Not spam",
+    "remove": "Delete",
+    "actionFailed": "That change did not save.",
+    "loadMore": "Load more",
     "reason": {
-      "honeypot": "Hat die Spam-Falle ausgefüllt",
-      "too_many_links": "Zu viele Links",
-      "empty": "Keine Felder",
-      "manual": "Von Ihnen markiert"
+      "honeypot": "Filled the spam trap",
+      "too_many_links": "Too many links",
+      "empty": "No fields",
+      "manual": "Marked by you"
     },
     "testBadge": "Test",
     "bulk": {
-      "label": "Sammelaktionen",
-      "selectShown": "Alle angezeigten auswählen",
-      "select": "Einsendung {{id}} von {{time}} auswählen",
-      "selected": "{{selected}} von {{shown}} angezeigten ausgewählt.",
-      "moreNotLoaded": "Ältere Einsendungen sind nicht geladen und nicht enthalten.",
-      "deleteTitle_one": "{{count}} Einsendung aus {{form}} löschen?",
-      "deleteTitle_other": "{{count}} Einsendungen aus {{form}} löschen?",
-      "deleteBody": "Das kann nicht rückgängig gemacht werden.",
-      "deleteConfirm_one": "{{count}} Einsendung löschen",
-      "deleteConfirm_other": "{{count}} Einsendungen löschen",
-      "exportFirst": "Zuerst diese Suche als CSV exportieren",
+      "label": "Bulk actions",
+      "selectShown": "Select all shown",
+      "select": "Select submission {{id}} from {{time}}",
+      "selected": "{{selected}} of {{shown}} shown selected.",
+      "moreNotLoaded": "Older submissions are not loaded and not included.",
+      "deleteBody": "This cannot be undone.",
+      "exportFirst": "Export CSV of this search first",
       "title": {
-        "spam": "In {{form}} als Spam markieren",
-        "unspam": "In {{form}} als Kein Spam markieren",
-        "delete": "Aus {{form}} löschen"
+        "spam": "Marking as spam in {{form}}",
+        "unspam": "Marking as not spam in {{form}}",
+        "delete": "Deleting from {{form}}"
       },
-      "progress": "{{sent}} von {{total}} gesendet",
-      "keepOpen": "Lassen Sie diese Seite geöffnet, bis der Vorgang endet.",
+      "progress": "{{sent}} of {{total}} sent",
+      "keepOpen": "Keep this page open until the run ends.",
       "done": {
-        "spam_one": "{{count}} Einsendung als Spam markiert.",
-        "spam_other": "{{count}} Einsendungen als Spam markiert.",
-        "unspam_one": "{{count}} Einsendung als Kein Spam markiert.",
-        "unspam_other": "{{count}} Einsendungen als Kein Spam markiert.",
-        "delete_one": "{{count}} Einsendung gelöscht.",
-        "delete_other": "{{count}} Einsendungen gelöscht."
+        "spam_one": "Marked {{count}} submission as spam.",
+        "spam_other": "Marked {{count}} submissions as spam.",
+        "unspam_one": "Marked {{count}} submission as not spam.",
+        "unspam_other": "Marked {{count}} submissions as not spam.",
+        "delete_one": "Deleted {{count}} submission.",
+        "delete_other": "Deleted {{count}} submissions."
       },
-      "gone_one": "{{count}} war bereits entfernt und wird nicht mitgezählt.",
-      "gone_other": "{{count}} waren bereits entfernt und werden nicht mitgezählt.",
-      "left_one": "{{count}} wurde nicht bestätigt.",
-      "left_other": "{{count}} wurden nicht bestätigt.",
       "stopped": {
-        "auth": "Angehalten: Sie sind abgemeldet. Der Rest wurde nicht gesendet.",
-        "forbidden": "Angehalten: Sie dürfen dieses Formular nicht ändern. Der Rest wurde nicht gesendet.",
-        "limited": "Angehalten: zu viele Anfragen. Warten Sie kurz und versuchen Sie den Rest erneut."
+        "auth": "Stopped: you are signed out. The rest were not sent.",
+        "forbidden": "Stopped: you are not allowed to change this form. The rest were not sent.",
+        "limited": "Stopped: too many requests. Wait a moment, then try the rest again."
       },
       "state": {
-        "gone": "Bereits entfernt",
-        "refused": "Abgelehnt",
-        "unclear": "Unklar, prüfen Sie den Posteingang",
-        "notSent": "Nicht gesendet"
+        "gone": "Already gone",
+        "refused": "Refused",
+        "unclear": "Unclear, check the inbox",
+        "notSent": "Not sent"
       },
-      "item": "Einsendung {{id}}, {{time}}:",
-      "close": "Schließen",
-      "leaveTitle": "Vorgang anhalten?",
-      "leaveBody": "Noch nicht gesendete Anfragen werden nicht gesendet. Die laufende kann noch abgeschlossen werden.",
-      "leave": "Anhalten und verlassen",
-      "stay": "Weiterlaufen lassen"
+      "item": "Submission {{id}}, {{time}}:",
+      "close": "Close",
+      "leaveTitle": "Stop this run?",
+      "leaveBody": "Requests not sent yet will not be sent. The one in progress may still finish.",
+      "leave": "Stop and leave",
+      "stay": "Keep running",
+      "deleteTitle_one": "Delete {{count}} submission from {{form}}?",
+      "deleteTitle_other": "Delete {{count}} submissions from {{form}}?",
+      "deleteConfirm_one": "Delete {{count}} submission",
+      "deleteConfirm_other": "Delete {{count}} submissions",
+      "gone_one": "{{count}} was already gone and is not counted.",
+      "gone_other": "{{count}} were already gone and are not counted.",
+      "left_one": "{{count}} was not confirmed.",
+      "left_other": "{{count}} were not confirmed."
     }
   },
-  "betaHint": "Beta: Die Formularerfassung funktioniert, aber Designer und Limits ändern sich noch.",
-  "intro": "Statische Websites können keinen Servercode ausführen. Formulare geben Ihrer Website einen öffentlichen Endpunkt, der Einsendungen speichert.",
-  "howItWorks": "So funktioniert es",
+  "betaHint": "Beta: form capture works, but its designer and limits are still changing.",
+  "intro": "Static sites cannot run server code. Forms gives your site a public endpoint that stores submissions.",
+  "howItWorks": "How it works",
   "hero": {
-    "alt": "Ein Besucher füllt ein Formular auf Ihrer Website aus und klickt auf Senden. Die Einsendung wandert zu Ihrem Levelrail-Endpunkt, erscheint im Posteingang und löst eine Benachrichtigung aus.",
-    "caption": "Gestalten Sie ein Formular, fügen Sie es in Ihre statische Website ein und lesen Sie die Einsendungen hier.",
-    "site": "Ihre Website",
-    "endpoint": "Endpunkt",
-    "inbox": "Posteingang",
-    "notice": "Neue Einsendung"
+    "alt": "A visitor fills in a form on your site and presses Send. The submission travels to your Levelrail endpoint, appears in the inbox and triggers a notification.",
+    "caption": "Design a form, paste it into your static site, and read submissions here.",
+    "site": "Your site",
+    "endpoint": "Endpoint",
+    "inbox": "Inbox",
+    "notice": "New submission"
   },
   "steps": {
     "design": {
-      "title": "Formular gestalten",
-      "body": "Wählen Sie Felder, Beschriftungen und die Erfolgsmeldung."
+      "title": "Design your form",
+      "body": "Pick the fields, labels and success message."
     },
     "embed": {
-      "title": "Snippet in Ihre Website einfügen",
-      "body": "Kopieren Sie das HTML oder JavaScript in Ihre Seite."
+      "title": "Paste the snippet into your site",
+      "body": "Copy the HTML or JavaScript into your page."
     },
     "read": {
-      "title": "Einsendungen hier lesen",
-      "body": "Lassen Sie sich benachrichtigen, wenn jemand eine sendet."
+      "title": "Read submissions here",
+      "body": "Get notified when someone sends one."
     }
   },
   "notStatic": {
-    "title": "Formulare sind für statische Websites",
-    "description": "Diese App führt eigenen Servercode aus und kann Formularübermittlungen daher selbst verarbeiten. Formulare sammeln Einsendungen für Apps, die als statische Website deployt werden.",
-    "back": "Zurück zur App"
+    "title": "Forms are for static sites",
+    "description": "This app runs its own server code, so it can handle form posts itself. Forms collects submissions for apps that deploy as a static site.",
+    "back": "Back to the app"
   },
   "sections": {
     "design": {
-      "title": "Gestaltung",
-      "help": "Wählen Sie die Felder, die Besucher ausfüllen, und was sie nach dem Senden sehen."
+      "title": "Design",
+      "help": "Choose the fields visitors fill in and what they see after sending."
     },
     "embed": {
-      "title": "Einbetten",
-      "help": "Kopieren Sie dies in Ihre statische Website. Es folgt Ihrer Gestaltung, während Sie bearbeiten."
+      "title": "Embed",
+      "help": "Copy this into your static site. It follows your design as you edit."
     },
     "submissions": {
-      "title": "Einsendungen",
-      "help": "Alles, was Besucher senden, landet hier. Exportieren Sie es jederzeit als CSV."
+      "title": "Submissions",
+      "help": "Everything visitors send lands here. Export it as CSV any time."
     },
     "settings": {
-      "title": "Einstellungen",
-      "help": "Wohin Besucher danach gelangen, Spam-Schutz und wer benachrichtigt wird."
+      "title": "Settings",
+      "help": "Where visitors go afterwards, spam protection and who gets notified."
     }
   },
   "designer": {
-    "label": "Beschriftung",
-    "name": "Feldname",
-    "type": "Typ",
+    "label": "Label",
+    "name": "Field name",
+    "type": "Type",
     "types": {
       "text": "Text",
-      "email": "E-Mail",
-      "textarea": "Langer Text",
+      "email": "Email",
+      "textarea": "Long text",
       "select": "Dropdown",
-      "checkbox": "Kontrollkästchen",
-      "number": "Zahl",
-      "url": "Webadresse",
-      "hidden": "Versteckt"
+      "checkbox": "Checkbox",
+      "number": "Number",
+      "url": "Web address",
+      "hidden": "Hidden"
     },
-    "placeholder": "Platzhalter",
-    "minLength": "Mindestlänge",
-    "maxLength": "Höchstlänge",
-    "options": "Optionen",
-    "optionsHint": "Eine Option pro Zeile.",
-    "default": "Wert",
-    "required": "Pflichtfeld",
-    "moveUp": "Nach oben",
-    "moveDown": "Nach unten",
-    "remove": "Feld entfernen",
-    "addField": "Feld hinzufügen",
-    "customize": "Felder anpassen",
-    "usingDefault": "Dieses Formular verwendet die Standardfelder: Name, E-Mail und Nachricht. Passen Sie sie an, um Ihr eigenes zu gestalten.",
-    "success": "Erfolgsmeldung",
-    "successDefault": "Danke, Ihre Einsendung ist eingegangen.",
-    "successLabel": "Nach dem Senden",
-    "origins": "Erlaubte Websites (optional)",
-    "originsHint": "Eine Adresse pro Zeile, wie https://example.com. Browser auf anderen Websites werden abgewiesen. Leer erlaubt jede Website.",
-    "preview": "Live-Vorschau",
-    "send": "Senden",
-    "save": "Gestaltung speichern",
-    "saving": "Wird gespeichert",
-    "saved": "Formulargestaltung gespeichert.",
-    "reset": "Zurück zu den Standardfeldern"
+    "placeholder": "Placeholder",
+    "minLength": "Min length",
+    "maxLength": "Max length",
+    "options": "Options",
+    "optionsHint": "One option per line.",
+    "default": "Value",
+    "required": "Required",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove field",
+    "addField": "Add field",
+    "customize": "Customize fields",
+    "usingDefault": "This form uses the default fields: name, email and message. Customize them to design your own.",
+    "success": "Success message",
+    "successDefault": "Thanks, your submission was received.",
+    "successLabel": "After sending",
+    "origins": "Allowed sites (optional)",
+    "originsHint": "One address per line, like https://example.com. Browsers on other sites are refused. Empty allows any site.",
+    "preview": "Live preview",
+    "send": "Send",
+    "save": "Save design",
+    "saving": "Saving",
+    "saved": "Form design saved.",
+    "reset": "Back to default fields"
   },
   "embed": {
     "noPublicUrl": {
-      "title": "Es ist keine öffentliche URL festgelegt",
-      "body": "Es ist keine öffentliche URL festgelegt, daher funktioniert dieser Endpunkt nur von diesem Rechner aus. Besucher Ihrer Live-Website können ihn nicht erreichen.",
-      "fix": "Öffentliche URL festlegen"
+      "title": "No public URL is set",
+      "body": "No public URL is set, this endpoint only works from this machine. Visitors to your live site cannot reach it.",
+      "fix": "Set the public URL"
     },
     "variants": {
       "html": "HTML",
@@ -220,32 +235,17 @@
       "minimal": "Minimal"
     },
     "variantHint": {
-      "html": "HTML-Snippet",
-      "fetch": "HTML mit einem Fetch-Skript (bleibt auf der Seite)",
-      "minimal": "Minimales Markup (keine Beschriftungen, eigenes Styling mitbringen)"
+      "html": "HTML snippet",
+      "fetch": "HTML with a fetch script (stays on the page)",
+      "minimal": "Minimal markup (no labels, bring your own styling)"
     }
   },
   "test": {
-    "button": "Testeinsendung senden",
-    "sending": "Wird gesendet",
-    "sent": "Testeinsendung {{id}} gespeichert",
-    "ok": "Sie ist im Posteingang unten als Test markiert.",
-    "flagged": "Sie wurde als Spam markiert.",
-    "failed": "Der Test konnte nicht gesendet werden."
-  },
-  "recipes": {
-    "title": "Rezept zum Start (optional)",
-    "contact": {
-      "title": "Kontaktformular per E-Mail",
-      "body": "Name, E-Mail und Nachricht. Benachrichtigt Ihren E-Mail-Kanal."
-    },
-    "newsletter": {
-      "title": "Newsletter-Anmeldung",
-      "body": "Ein E-Mail-Feld. Liste als CSV exportieren."
-    },
-    "feedback": {
-      "title": "Feedback an Slack",
-      "body": "Eine Nachricht und optional E-Mail. Benachrichtigt Ihren Slack-Kanal."
-    }
+    "button": "Send a test submission",
+    "sending": "Sending",
+    "sent": "Test submission {{id}} stored",
+    "ok": "It is marked as a test in the inbox below.",
+    "flagged": "It was flagged as spam.",
+    "failed": "Could not send the test."
   }
 }
