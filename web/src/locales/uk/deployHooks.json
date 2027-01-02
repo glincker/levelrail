@@ -1,0 +1,21 @@
+{
+  "title": "Deploy hooks",
+  "description": "Shell commands run inside the container at deploy time. A failing pre-deploy hook blocks cutover; a failing post-deploy hook is reported but does not roll back an already-healthy deploy.",
+  "pre": {
+    "label": "Pre-deploy command",
+    "help": "Runs before the new container receives traffic. A nonzero exit code blocks the deploy.",
+    "lastRun": "Last pre-deploy run"
+  },
+  "post": {
+    "label": "Post-deploy command",
+    "help": "Runs once the new container is fully live. A nonzero exit code is reported but never undoes the deploy.",
+    "lastRun": "Last post-deploy run"
+  },
+  "neverRun": "{{label}}: never run yet.",
+  "success": "success",
+  "failed": "failed (exit {{code}})",
+  "ranAt": "at {{time}}",
+  "save": "Save deploy hooks",
+  "saving": "Saving...",
+  "saved": "Deploy hooks saved."
+}
