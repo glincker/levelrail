@@ -1,0 +1,81 @@
+{
+  "title": "Env contract",
+  "description": "The keys this app must have and the shape of each value. Checked before every deploy. Only key names and reasons are shown, never values.",
+  "loadFailed": "Could not load the env contract.",
+  "focusNote": "{{key}}: {{reason}}",
+  "mode": {
+    "off": "Off",
+    "warn": "Warn only",
+    "block": "Blocks deploys",
+    "link": "Contract mode: {{mode}}. Open the setting."
+  },
+  "kinds": {
+    "missing": "Missing",
+    "empty": "Empty",
+    "malformed": "Malformed",
+    "not_secret_but_sensitive": "Not a secret"
+  },
+  "fix": {
+    "missing": "Add key",
+    "empty": "Set value",
+    "malformed": "Fix value",
+    "not_secret_but_sensitive": "Convert to secret"
+  },
+  "violations": {
+    "title": "Violations",
+    "loading": "Checking the env.",
+    "clean": "Every rule is met.",
+    "noRules": "No rules yet, so nothing to check.",
+    "loadFailed": "Could not check the env against the contract."
+  },
+  "rules": {
+    "title": "Rules",
+    "loading": "Loading rules.",
+    "empty": "No rules yet. Add one to start checking deploys.",
+    "required": "Required",
+    "optional": "Optional",
+    "secret": "Secret"
+  },
+  "source": {
+    "template": "Template",
+    "import": "Import",
+    "manual": "Manual"
+  },
+  "formats": {
+    "any": "Any value",
+    "nonempty": "Not empty",
+    "url": "URL",
+    "port": "Port",
+    "int": "Integer",
+    "bool": "Boolean",
+    "enum": "One of"
+  },
+  "edit": {
+    "title": "Edit env contract",
+    "open": "Edit rules",
+    "key": "Key",
+    "format": "Format",
+    "enumOptions": "Allowed values, comma separated",
+    "required": "Required",
+    "secret": "Secret",
+    "remove": "Remove rule {{key}}",
+    "add": "Add rule",
+    "empty": "No rules. Saving now clears the contract.",
+    "cancel": "Cancel",
+    "save": "Save rules",
+    "saving": "Saving",
+    "saved": "Env contract saved.",
+    "problems": {
+      "key": "Use letters, digits and underscores, not starting with a digit.",
+      "duplicate": "This key already has a rule.",
+      "enum": "List at least one allowed value."
+    }
+  },
+  "failure": {
+    "title": "Blocked by the env contract",
+    "fix": "Fix in env editor"
+  },
+  "cli": {
+    "summary": "Check from the CLI"
+  }
+}
