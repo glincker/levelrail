@@ -1,46 +1,46 @@
 {
-  "title": "服务中心资源清单",
-  "description": "查看所有已连接服务中心里什么运行在哪里。只读。",
+  "title": "Hub inventory",
+  "description": "What you run where, across every connected hub. Read only.",
   "filters": {
-    "label": "筛选",
-    "allHubs": "全部服务中心",
-    "unlinked": "未关联",
-    "region": "区域",
-    "search": "搜索"
+    "label": "Filters",
+    "allHubs": "All hubs",
+    "unlinked": "Not linked",
+    "region": "Region",
+    "search": "Search"
   },
   "summary": {
-    "label": "概览",
-    "total": "共 {{count}} 个对象",
-    "cost": "每月约 {{amount}}",
-    "costUnknown": "未提供月度费用"
+    "label": "Summary",
+    "total": "{{count}} objects",
+    "cost": "About {{amount}} per month",
+    "costUnknown": "Monthly cost not reported"
   },
-  "partial": "部分服务中心无法读取",
-  "partialItem": "{{hub}}：{{error}}",
-  "error": "无法加载资源清单",
-  "empty": "没有匹配的对象。请连接服务中心或清除筛选。",
+  "partial": "Some hubs could not be read",
+  "partialItem": "{{hub}}: {{error}}",
+  "error": "Inventory could not be loaded",
+  "empty": "No objects match. Connect a hub or clear the filters.",
   "col": {
-    "hub": "服务中心",
-    "kind": "类型",
-    "name": "名称",
-    "region": "区域",
-    "state": "状态",
-    "address": "地址",
-    "labels": "标签",
-    "cost": "月费用",
-    "linked": "关联"
+    "hub": "Hub",
+    "kind": "Kind",
+    "name": "Name",
+    "region": "Region",
+    "state": "State",
+    "address": "Address",
+    "labels": "Labels",
+    "cost": "Monthly cost",
+    "linked": "Linked"
   },
   "kind": {
-    "server": "服务器",
-    "firewall": "防火墙",
-    "network": "网络",
-    "volume": "存储卷",
-    "dns_zone": "DNS 区域",
-    "load_balancer": "负载均衡器"
+    "server": "Server",
+    "firewall": "Firewall",
+    "network": "Network",
+    "volume": "Volume",
+    "dns_zone": "DNS zone",
+    "load_balancer": "Load balancer"
   },
   "linked": {
-    "add": "添加为服务器",
-    "node": "节点 {{name}}",
-    "app": "应用 {{name}}",
-    "none": "未关联"
+    "add": "Add as server",
+    "node": "Node {{name}}",
+    "app": "App {{name}}",
+    "none": "Not linked"
   }
 }
