@@ -1,22 +1,22 @@
 {
   "memory": {
-    "button": "{{size}} MiB に増やして再デプロイ",
-    "title": "{{app}} のメモリを増やしますか？",
-    "description": "メモリ上限を {{from}} MiB から {{to}} MiB に変更し、アプリを再デプロイします。",
-    "confirm": "増やして再デプロイ",
-    "pending": "変更中",
-    "done": "メモリを {{size}} MiB に増やしました。再デプロイ中です"
+    "button": "Raise to {{size}} MiB and redeploy",
+    "title": "Raise memory for {{app}}?",
+    "description": "The memory limit goes from {{from}} MiB to {{to}} MiB and the app redeploys.",
+    "confirm": "Raise and redeploy",
+    "pending": "Raising",
+    "done": "Memory raised to {{size}} MiB, redeploying"
   },
   "watch": {
-    "button_other": "{{count}} 件のドメインを監視",
-    "title_other": "{{count}} 件のドメインを監視しますか？",
-    "description": "それぞれに HTTPS モニターを追加します:",
-    "confirm": "モニターを追加",
-    "pending": "追加中",
-    "done_other": "モニターを {{count}} 件追加しました",
-    "auto": "新しいドメインも監視する",
-    "autoFailed": "モニターは追加されましたが、新しいドメインの監視を有効にできませんでした: {{message}}",
-    "failed": "{{name}} で停止しました: {{message}}",
-    "previews": "スキップ (プレビュー): {{names}}"
+    "description": "An HTTPS monitor is added for each:",
+    "confirm": "Add monitors",
+    "pending": "Adding",
+    "auto": "Watch new domains",
+    "autoFailed": "Monitors added, but watching new domains could not be turned on: {{message}}",
+    "failed": "Stopped at {{name}}: {{message}}",
+    "previews": "Skipped (preview): {{names}}",
+    "button_other": "Watch {{count}} domains",
+    "title_other": "Watch {{count}} domains?",
+    "done_other": "{{count}} monitors added"
   }
 }
