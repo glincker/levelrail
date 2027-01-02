@@ -1,34 +1,34 @@
 {
   "skew": {
-    "title_other": "{{count}} 台のエージェントが {{version}} より古い状態です",
-    "description": "次の順に更新してください。まず隔離済みノード、次にオンラインのノード、最後にオフラインのノードです。",
-    "step": "{{from}} から {{to}}",
+    "description": "Upgrade in this order: cordoned nodes first, then online nodes, offline nodes last.",
+    "step": "{{from}} to {{to}}",
     "notes": {
-      "cordoned": "隔離済み",
-      "offline": "オフライン"
+      "cordoned": "cordoned",
+      "offline": "offline"
     },
-    "howTo": "各ノードで新しいエージェントのイメージまたはバイナリを取得し、再起動してください。登録済みの ID は保持されます。",
+    "howTo": "Pull the new agent image or binary on each node and restart it. The enrolled identity is kept.",
     "autoUpdate": {
-      "on": "エージェントの自動更新は有効です。エージェントはコントロールプレーンのバージョンを自分でインストールします。",
-      "off": "エージェントの自動更新は無効です。ノードで levelrail-agent self-update --apply を実行するか、設定で nodes.agent_auto_update を有効にしてください。"
+      "on": "Automatic agent updates are on. Agents install the control plane version themselves.",
+      "off": "Automatic agent updates are off. Run levelrail-agent self-update --apply on a node, or turn on nodes.agent_auto_update in settings."
     },
     "rollout": {
-      "staged": "段階的ロールアウト: ウェーブ {{wave}}/{{waves}}、{{total}} ノード中 {{done}} ノードが新バージョンで動作中です。",
-      "paused": "段階的ロールアウトは一時停止中です: {{reason}}。",
-      "aborted": "段階的ロールアウトは中止されました。これ以上のノードはこのバージョンに更新されません。",
-      "resumed": "段階的ロールアウトを再開しました: {{total}} ノード中 {{done}} ノードが新バージョンで動作中です。"
+      "staged": "Staged rollout: wave {{wave}} of {{waves}}, {{done}} of {{total}} nodes run the new version.",
+      "paused": "Staged rollout is paused: {{reason}}.",
+      "aborted": "Staged rollout was aborted. No more nodes will update to this version.",
+      "resumed": "Staged rollout was resumed: {{done}} of {{total}} nodes run the new version."
     },
     "controls": {
-      "pause": "ロールアウトを一時停止",
-      "resume": "ロールアウトを再開",
-      "abort": "ロールアウトを中止",
-      "confirmTitle": "このロールアウトを中止しますか？",
-      "confirmDescription": "再開するまで、他のサーバーはこのバージョンに更新されません。更新済みのサーバーはそのままです。"
+      "pause": "Pause rollout",
+      "resume": "Resume rollout",
+      "abort": "Stop rollout",
+      "confirmTitle": "Stop this rollout?",
+      "confirmDescription": "No more servers will update to this version until you resume the rollout. Servers already updated stay on it."
     },
     "updateAnyway": {
-      "action": "今すぐ更新",
-      "queued": "次のエージェント確認で実行します",
-      "disclaimer": "メンテナンスウィンドウと保留を無視します。更新は引き続き署名検証され、失敗時はロールバックされます。"
-    }
+      "action": "Update anyway",
+      "queued": "Queued for the next agent check",
+      "disclaimer": "Skips the maintenance window and hold. The update is still signature verified and rolls back on failure."
+    },
+    "title_other": "{{count}} agents are behind {{version}}"
   }
 }
