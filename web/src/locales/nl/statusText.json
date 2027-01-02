@@ -1,0 +1,23 @@
+{
+  "healthy": "Healthy",
+  "attentionNeeded": "Attention needed",
+  "reconciling": "Reconciling",
+  "stopped": "Stopped",
+  "notDeployed": "Not deployed",
+  "noStatus": "No status yet",
+  "nodeOffline": "Node offline",
+  "asleep": "Asleep",
+  "startingUp": "Starting up",
+  "waitingStatus": "Waiting for first status",
+  "restartToApply": "Restart to apply changes",
+  "lastDeployFailed": "Running, last deploy failed",
+  "deploying": "Deploying",
+  "deployingPhase": "Deploying: {{phase}}",
+  "phase": {
+    "build": "building image",
+    "rollout": "rolling out",
+    "health": "checking health",
+    "cutover": "switching traffic",
+    "cleanup": "cleaning up"
+  }
+}
