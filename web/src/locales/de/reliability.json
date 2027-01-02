@@ -1,42 +1,42 @@
 {
-  "title": "Zuverlässigkeit",
-  "description": "Verfügbarkeit, Deployments, Absturzneustarts, Alarme und Wiederherstellungsnachweise je App.",
-  "days_one": "{{count}} Tag",
-  "days_other": "{{count}} Tage",
-  "print": "Drucken",
-  "period": "{{from}} bis {{to}} (UTC)",
-  "notMonitored": "Nicht auf der Statusseite",
-  "atLeast": "Mindestens {{count}}",
-  "oom": "{{count}} ohne Speicher",
+  "title": "Reliability",
+  "description": "Uptime, deploys, crash restarts, alerts and restore proofs for each app.",
+  "print": "Print",
+  "period": "{{from}} to {{to}} (UTC)",
+  "notMonitored": "Not on status page",
+  "atLeast": "At least {{count}}",
+  "oom": "{{count}} out of memory",
   "empty": {
-    "title": "Keine Apps für den Bericht",
-    "description": "Stelle eine App bereit, dann erscheinen ihre Zahlen hier."
+    "title": "No apps to report on",
+    "description": "Deploy an app and its numbers show up here."
   },
   "tiles": {
-    "uptime": "Verfügbarkeit",
-    "deploySuccess": "Erfolgreiche Deployments",
-    "restarts": "Absturzneustarts",
-    "alerts": "Alarme",
-    "restores": "Nachgewiesene Wiederherstellungen"
+    "uptime": "Uptime",
+    "deploySuccess": "Deploy success",
+    "restarts": "Crash restarts",
+    "alerts": "Alerts",
+    "restores": "Restores proven"
   },
   "charts": {
-    "deploys": "Deployments pro Tag",
-    "succeeded": "Erfolgreich",
-    "failed": "Fehlgeschlagen",
-    "incidents": "Neustarts und Alarme pro Tag",
-    "uptimeByApp": "Verfügbarkeit je App",
-    "restoreProofs": "Wiederherstellungsnachweise"
+    "deploys": "Deploys per day",
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "incidents": "Restarts and alerts per day",
+    "uptimeByApp": "Uptime by app",
+    "restoreProofs": "Restore proofs"
   },
   "state": {
-    "proven": "Nachgewiesen",
-    "stale": "Veraltet",
-    "never": "Nie getestet",
-    "failing": "Schlägt fehl",
-    "none": "Keine Daten zum Wiederherstellen"
+    "proven": "Proven",
+    "stale": "Out of date",
+    "never": "Never tested",
+    "failing": "Failing",
+    "none": "No data to restore"
   },
   "columns": {
     "app": "App",
-    "deploys": "Deployments",
-    "restore": "Wiederherstellungsnachweis"
-  }
+    "deploys": "Deploys",
+    "restore": "Restore proof"
+  },
+  "days_one": "{{count}} day",
+  "days_other": "{{count}} days"
 }
