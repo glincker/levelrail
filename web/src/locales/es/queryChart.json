@@ -1,13 +1,13 @@
 {
-  "failed": "No se pudo ejecutar la consulta",
-  "loading": "Cargando",
-  "noNumbers": "El resultado no tiene números para graficar.",
-  "savedQuery": "Consulta guardada",
-  "noSaved": "Guarda primero una consulta en la consola SQL.",
-  "chart": "Gráfico",
+  "failed": "The query could not run",
+  "loading": "Loading",
+  "noNumbers": "The result has no numbers to chart.",
+  "savedQuery": "Saved query",
+  "noSaved": "Save a query in the SQL console first.",
+  "chart": "Chart",
   "style": {
-    "line": "Líneas",
-    "bar": "Barras",
-    "stat": "Un número"
+    "line": "Line",
+    "bar": "Bar",
+    "stat": "Single number"
   }
 }
