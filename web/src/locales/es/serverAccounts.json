@@ -1,12 +1,12 @@
 {
-  "title": "Accesos al servidor",
-  "pending": "El cambio en {{name}} se deshace a las {{time}} si no confirmas que aún puedes iniciar sesión.",
-  "revert": "Deshacer ahora",
-  "confirm": "Mantener el cambio",
-  "admin": "administrador",
-  "seen": "visto por primera vez el {{date}}",
-  "lock": "Bloquear cuenta",
-  "remove": "Quitar clave",
-  "warning": "Esto cambia cómo puede iniciar sesión {{name}}. Se deshace solo si no lo confirmas.",
-  "failed": "El cambio falló"
+  "title": "Server logins",
+  "pending": "The change to {{name}} is undone at {{time}} unless you confirm you can still log in.",
+  "revert": "Undo now",
+  "confirm": "Keep the change",
+  "admin": "admin",
+  "seen": "first seen {{date}}",
+  "lock": "Lock account",
+  "remove": "Remove key",
+  "warning": "This changes how {{name}} can log in. It is undone automatically unless you confirm.",
+  "failed": "The change failed"
 }
