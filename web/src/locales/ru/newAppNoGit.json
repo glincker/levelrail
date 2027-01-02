@@ -1,7 +1,7 @@
 {
-  "urlTitle": "URL публичного репозитория",
+  "urlTitle": "Public repository URL",
   "connect": {
-    "title": "Нужны приватные репозитории или деплой при push?",
-    "reason": "Git-провайдер позволяет выбирать репозитории и развёртывать при каждом push. Всё остальное работает и без него."
+    "title": "Need private repositories or deploy on push?",
+    "reason": "A Git provider lets you pick from your repositories and redeploy on every push. Everything above works without one."
   }
 }
