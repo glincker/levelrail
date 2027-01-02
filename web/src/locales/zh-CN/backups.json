@@ -1,1401 +1,1392 @@
 {
-  "targetNameUnknown": "备份目标",
+  "targetNameUnknown": "Backup target",
   "cloneRestore": {
-    "openDatabase": "打开数据库"
+    "openDatabase": "Open database"
   },
   "appVolumes": {
-    "title": "卷备份",
-    "volume": "卷",
-    "deletedTarget": "已删除的备份目标",
-    "noBackups": "此卷尚未执行过备份。",
-    "none": "此应用没有命名卷。请先在上方挂载一个卷再进行备份。",
-    "includeExcluded_one": "包含已排除的 {{count}} 个路径",
-    "includeExcluded_other": "包含已排除的 {{count}} 个路径"
+    "title": "Volume backups",
+    "volume": "Volume",
+    "deletedTarget": "Deleted target",
+    "noBackups": "No backups triggered yet for this volume.",
+    "none": "This app has no named volumes. Attach one above to back it up.",
+    "includeExcluded_other": "Include the {{count}} excluded paths"
   },
   "hookOutput": {
-    "summary": "{{when}} 的钩子输出"
+    "summary": "Hook output from {{when}}"
   },
   "readinessCopy": {
-    "localWindow": "最新本地备份：{{window}}前",
-    "copyLag": "异地副本落后：{{window}}"
+    "localWindow": "Newest local backup: {{window}} old",
+    "copyLag": "Off-server copy behind: {{window}}"
   },
   "emptyBackup": {
-    "badge": "空备份，无文件",
-    "hint": "执行此备份时卷中没有文件，因此无法从中恢复任何内容。"
+    "badge": "Empty, no files",
+    "hint": "The volume held no files when this backup ran, so there is nothing to restore from it."
   },
   "sizeDrop": {
-    "badge": "比平常小 {{percent}}%",
-    "hint": "比之前的备份小很多。请在旧备份被删除前确认数据仍然存在。"
+    "badge": "{{percent}}% smaller than usual",
+    "hint": "Much smaller than the earlier backups. Check that the data is still there before old backups are removed."
   },
   "retryFailed": {
-    "button": "重试",
-    "started": "备份已开始。"
+    "button": "Try again",
+    "started": "Backup started."
   },
-  "volumeRestoreNote": "替换文件期间应用会停止，完成后重新启动。如果恢复失败，将放回当前文件。",
+  "volumeRestoreNote": "The app is stopped while files are replaced, then started again. If the restore fails, the current files are put back.",
   "health": {
-    "title": "备份健康状况",
-    "description": "所有已备份的数据库和应用卷，按应用分组。只有经证明可以成功恢复的备份才算数。",
-    "loadFailed": "无法加载备份健康状况：{{error}}",
-    "empty": "还没有已备份的资源。请在某个数据库或应用卷自己的页面中设置计划或触发备份。",
-    "databasesGroup": "数据库",
-    "appGroup": "应用 {{name}}",
+    "title": "Backup health",
+    "description": "Every backed up database and app volume, grouped by app. A backup only counts once a restore of it has been proven to work.",
+    "loadFailed": "Could not load backup health: {{error}}",
+    "empty": "No backed up resources yet. Schedule or trigger a backup from a database's or app volume's own page.",
+    "databasesGroup": "Databases",
+    "appGroup": "App {{name}}",
     "columns": {
-      "resource": "资源",
-      "state": "状态",
-      "lastBackup": "上次备份",
-      "lastRestore": "上次验证的恢复",
-      "size": "大小",
-      "nextRun": "下次运行",
-      "actions": "操作"
+      "resource": "Resource",
+      "state": "State",
+      "lastBackup": "Last backup",
+      "lastRestore": "Last verified restore",
+      "size": "Size",
+      "nextRun": "Next run",
+      "actions": "Actions"
     },
     "state": {
-      "healthy": "健康",
-      "warning": "需要关注",
-      "failing": "失败中",
-      "unverified": "已备份,尚未测试恢复",
-      "unprotected": "无备份"
+      "healthy": "Healthy",
+      "warning": "Needs attention",
+      "failing": "Failing",
+      "unverified": "Backed up, restore not tested",
+      "unprotected": "No backup"
     },
-    "never": "从未验证",
-    "none": "暂无",
-    "notScheduled": "未设置计划",
-    "encrypted": "已加密",
-    "notEncrypted": "未加密",
-    "backups": "{{count}} 个备份",
-    "restoreProven": "{{when}}已验证恢复",
-    "drillFailed": "上次演练失败",
-    "runDrill": "验证恢复",
-    "drillStarted": "恢复演练已开始",
-    "drillStartedDescription": "它会恢复到一个临时资源中，进行校验后销毁。结果会显示在演练历史中。",
-    "drillFailedToast": "无法开始恢复演练",
-    "restore": "恢复",
-    "restoreDatabase": "恢复选项",
-    "policy": "策略"
+    "never": "Never verified",
+    "none": "None yet",
+    "notScheduled": "Not scheduled",
+    "encrypted": "Encrypted",
+    "notEncrypted": "Not encrypted",
+    "backups": "{{count}} backups",
+    "restoreProven": "Restore proven {{when}}",
+    "drillFailed": "Last drill failed",
+    "runDrill": "Prove restore",
+    "drillStarted": "Restore drill started",
+    "drillStartedDescription": "It restores into a scratch resource, validates it and destroys it. Results appear in the drill history.",
+    "drillFailedToast": "Could not start the restore drill",
+    "restore": "Restore",
+    "restoreDatabase": "Restore options",
+    "policy": "Policy"
   },
   "encryption": {
-    "on": "新的卷备份会在上传之前先在此服务器上压缩并加密。公钥：{{key}}",
-    "off": "新的卷备份会被压缩但不会加密。任何有存储桶访问权限的人都可以读取它们。",
-    "keyHint": "请在此服务器之外保存一份密钥文件的副本（APP_BACKUP_ENCRYPTION_KEY_FILE，默认为数据目录中的 backup-encryption.key），否则灾难发生后将无法恢复加密备份。",
-    "column": "加密",
-    "badge": "已加密"
+    "on": "New volume backups are compressed and encrypted on this server before upload. Public key: {{key}}",
+    "off": "New volume backups are compressed but not encrypted. Anyone with bucket access can read them.",
+    "keyHint": "Keep a copy of the key file (APP_BACKUP_ENCRYPTION_KEY_FILE, default backup-encryption.key in the data directory) somewhere off this server, or encrypted backups cannot be restored after a disaster.",
+    "column": "Encryption",
+    "badge": "Encrypted"
   },
   "protection": {
-    "title": "存储桶保护",
-    "check": "检查存储桶",
-    "checking": "检查中...",
-    "checkFailed": "无法探测备份存储桶",
-    "locked": "对象锁定已开启",
-    "versioned": "版本控制已开启",
-    "open": "任何拥有该密钥的人都可以删除备份",
-    "probeError": "无法检查此存储桶：{{error}}",
-    "target": "目标 {{id}}"
+    "title": "Bucket protection",
+    "check": "Check buckets",
+    "checking": "Checking...",
+    "checkFailed": "Could not probe the backup buckets",
+    "locked": "Object lock is on",
+    "versioned": "Versioning is on",
+    "open": "Anyone with the key can delete backups",
+    "probeError": "Could not inspect this bucket: {{error}}",
+    "target": "Target {{id}}"
   },
   "restoreWizard": {
-    "title": "恢复 {{app}}/{{volume}}",
-    "description": "恢复始终写入一个新卷。现有的卷绝不会被覆盖。",
-    "stepBackup": "选择备份",
-    "backup": "备份",
-    "noBackups": "此卷没有可恢复的成功备份。",
-    "destination": "目标位置",
-    "sameApp": "在原卷旁边创建一个新卷",
-    "otherApp": "为另一个应用创建一个新卷",
-    "targetApp": "应用名称",
-    "targetAppHint": "卷的命名方式使得部署此应用时会挂载已恢复的数据。",
-    "node": "节点",
-    "sameNode": "与应用在同一节点",
-    "newName": "卷名称",
-    "newNameHint": "名称必须以 {{prefix}} 开头，否则恢复会被拒绝。留空会生成应用无法挂载的名称。",
-    "summary": "将备份 {{backup}} 恢复到 {{node}} 上的新卷 {{name}}。",
-    "generatedName": "一个自动生成的名称",
-    "next": "下一步",
-    "back": "返回",
-    "start": "开始恢复",
-    "cancel": "取消",
-    "started": "正在恢复到 {{name}}",
-    "startedDescription": "请在此卷的恢复历史中查看进度。",
-    "failed": "无法开始恢复",
-    "checkTitle": "恢复已开始。现在请检查你的应用。",
-    "checkOpen": "打开应用，确认它仍能正常加载。",
-    "checkData": "恢复完成后，确认数据已回到 {{name}}。",
-    "checkSwitch": "把应用指向 {{name}} (其卷设置)，然后重新部署，让它使用恢复后的数据。",
-    "checkLink": "打开应用",
-    "done": "完成"
+    "title": "Restore {{app}}/{{volume}}",
+    "description": "Restores always go into a new volume. The existing volume is never overwritten.",
+    "stepBackup": "Choose a backup",
+    "backup": "Backup",
+    "noBackups": "There is no succeeded backup of this volume to restore.",
+    "destination": "Destination",
+    "sameApp": "A new volume next to the original",
+    "otherApp": "A new volume for another app",
+    "targetApp": "App name",
+    "targetAppHint": "The volume is named so that deploying this app mounts the restored data.",
+    "node": "Node",
+    "sameNode": "Same node as the app",
+    "newName": "Volume name",
+    "newNameHint": "The name must start with {{prefix}} or the restore is refused. Empty generates a name the app cannot mount.",
+    "summary": "Restore backup {{backup}} into a new volume {{name}} on {{node}}.",
+    "generatedName": "a generated name",
+    "next": "Next",
+    "back": "Back",
+    "start": "Start restore",
+    "cancel": "Cancel",
+    "started": "Restoring into {{name}}",
+    "startedDescription": "Follow progress in the restore history of this volume.",
+    "failed": "Could not start the restore",
+    "checkTitle": "Restore started. Now check your app.",
+    "checkOpen": "Open your app and make sure it still loads.",
+    "checkData": "Once the restore finishes, confirm your data is back in {{name}}.",
+    "checkSwitch": "Point the app at {{name}} (its volume setting), then redeploy so it uses the restored data.",
+    "checkLink": "Open the app",
+    "done": "Done"
   },
   "useRestored": {
-    "title": "使用恢复的数据",
-    "confirm": "使用恢复的数据",
-    "close": "关闭",
-    "goBack": "切换回旧卷",
-    "restoring": "正在恢复到 {{name}}。完成后即可在应用中使用。",
-    "restoreFailed": "恢复失败，应用未更改。{{error}}",
-    "checking": "正在检查应用和恢复的卷...",
-    "explain": "{{app}} 将在 {{path}} 挂载恢复的卷并重启。",
-    "now": "当前",
-    "after": "之后",
-    "kept": "{{from}} 会保留，不会删除。你可以切换回去。",
-    "lost": "备份之后写入 {{from}} 的内容不在恢复的卷中。",
-    "schedule": "备份计划会复制到新卷，并在 {{from}} 上暂停。保留分级和钩子不会复制。",
-    "copyPaused": "{{from}} 的备份计划已暂停，因此 {{to}} 的备份也会暂停。应用使用 {{to}} 后，请在卷标签页中恢复。",
-    "declared": "警告：如果之后部署的 app.yaml 或 compose 文件声明了 {{from}}，旧卷会被重新挂载，且其备份计划仍处于暂停状态。请先在那里改名为 {{to}}。",
-    "ackDeclared": "没有 app.yaml 或 compose 文件仍声明 {{from}}，或者我已在那里改名。",
-    "working": "正在重启 {{app}} 并等待其运行。请保持此页面打开。",
-    "switched": "{{app}} 现在使用 {{name}} 运行。",
-    "unverified": "{{app}} 已设置为使用 {{name}} 并已重启，但服务器无法显示其容器挂载的是哪个卷。请手动检查。",
-    "scheduleNotCopied": "{{from}} 的备份计划已暂停，且未完整复制到 {{to}}。请检查或设置 {{to}} 的备份计划。",
-    "pausedSchedule": "{{volume}} 的备份计划仍处于暂停状态。应用使用该卷后，请在卷标签页中恢复。",
-    "backLater": "如需之后切换回去，请在应用的卷设置中移除恢复的卷，在 {{path}} 添加 {{from}}，然后重启应用。如果之前有备份计划，再恢复它。",
-    "wrongName": "应用无法挂载此名称。请使用以 {{prefix}} 开头的名称重新恢复。",
+    "title": "Use restored data",
+    "confirm": "Use restored data",
+    "close": "Close",
+    "goBack": "Go back to the old volume",
+    "restoring": "Restoring into {{name}}. You can use it in the app as soon as it finishes.",
+    "restoreFailed": "The restore failed, so the app was not changed. {{error}}",
+    "checking": "Checking the app and the restored volume...",
+    "explain": "{{app}} will mount the restored volume at {{path}} and restart.",
+    "now": "Now",
+    "after": "After",
+    "kept": "{{from}} is kept, not deleted. You can go back to it.",
+    "lost": "Anything written to {{from}} since the backup is not in the restored volume.",
+    "schedule": "The backup schedule is copied to the new volume and paused on {{from}}. Retention buckets and hooks are not copied.",
+    "copyPaused": "The backup schedule of {{from}} is paused, so backups of {{to}} are paused too. Once the app uses {{to}}, resume them on the app's Volumes tab.",
+    "declared": "Warning: a later deploy of an app.yaml or compose file that declares {{from}} mounts the old volume again and leaves its backup schedule paused. Rename it to {{to}} there first.",
+    "ackDeclared": "No app.yaml or compose file still declares {{from}}, or I renamed it there.",
+    "working": "Restarting {{app}} and waiting until it runs. Keep this page open.",
+    "switched": "{{app}} now runs on {{name}}.",
+    "unverified": "{{app}} was set to {{name}} and restarted, but the server could not show which volume its containers mount. Check it by hand.",
+    "scheduleNotCopied": "The backup schedule of {{from}} is paused and was not fully copied to {{to}}. Check or set the schedule of {{to}}.",
+    "pausedSchedule": "The backup schedule of {{volume}} is still paused. Resume it on the app's Volumes tab once the app uses that volume.",
+    "backLater": "To go back later, remove the restored volume in the app's volume settings, add {{from}} at {{path}} and restart the app. Then resume its backup schedule if it had one.",
+    "wrongName": "The app cannot mount this name. Restore again with a name that starts with {{prefix}}.",
     "refused": {
-      "name": "{{app}} 无法挂载名为 {{name}} 的卷。请重新恢复并保留建议的名称。",
-      "notAttached": "应用已不再使用此卷。",
-      "alreadyUsed": "应用已在使用 {{name}}。",
-      "stack": "{{app}} 属于某个 compose 堆栈，挂载哪个卷由其 compose 文件决定。",
-      "managed": "{{app}} 由堆栈文件管理。请在那里更改卷。",
-      "missing": "在此应用所在的服务器上未找到 {{name}}，或无法检查该服务器。应用未更改。",
-      "changed": "显示此内容后，应用的卷或服务器发生了变化。请关闭后重试。",
-      "spread": "{{app}} 运行在多台服务器上，而恢复的卷只在其中一台上。",
-      "stopped": "{{app}} 已停止。请先启动再重试。",
-      "oneShot": "{{app}} 是运行至完成的应用，切换会再次执行其任务。其卷未更改。",
-      "pending": "{{app}} 有已保存但尚未应用的更改，因此未更改其卷。请先应用这些更改，等应用运行后再重试。",
-      "unreadable": "你无权查看 {{app}} 可能所属的堆栈，因此未更改应用。请联系有权限的人。",
-      "notStarted": "应用未能使用 {{to}} 启动。{{detail}}",
-      "timeout": "应用未能及时使用 {{to}} 运行。",
-      "undone": "{{detail}} 应用已换回 {{from}}。",
-      "restartNeeded": "{{detail}} 应用已换回 {{from}}，但可能仍在使用 {{to}} 运行。请重启应用。",
-      "halfway": "{{detail}} 无法换回 {{from}}，应用下次重启时可能会挂载 {{to}}。请检查卷设置。"
+      "name": "{{app}} cannot mount a volume named {{name}}. Restore again and keep the suggested name.",
+      "notAttached": "The app no longer uses this volume.",
+      "alreadyUsed": "The app already uses {{name}}.",
+      "stack": "{{app}} belongs to a compose stack. Its compose file decides which volume it mounts.",
+      "managed": "{{app}} is managed by a stack file. Change the volume there.",
+      "missing": "{{name}} was not found on the server this app runs on, or that server could not be checked. The app was not changed.",
+      "changed": "The app's volumes or server changed since this was shown. Close and try again.",
+      "spread": "{{app}} runs on several servers, and the restored volume is only on one of them.",
+      "stopped": "{{app}} is stopped. Start it, then try again.",
+      "oneShot": "{{app}} runs to completion, so switching would run its job again. Its volume was not changed.",
+      "pending": "{{app}} has saved changes that are not applied yet, so its volume was not changed. Apply them, wait until the app runs, then try again.",
+      "unreadable": "You may not read a stack that {{app}} could belong to, so the app was not changed. Ask someone with access to it.",
+      "notStarted": "The app did not start on {{to}}. {{detail}}",
+      "timeout": "The app did not run on {{to}} in time.",
+      "undone": "{{detail}} The app was set back to {{from}}.",
+      "restartNeeded": "{{detail}} The app was set back to {{from}} but may still run on {{to}}. Restart it.",
+      "halfway": "{{detail}} {{from}} could not be put back, so the app may mount {{to}} at its next restart. Check its volume settings."
     }
   },
   "policy": {
-    "title": "{{app}}/{{volume}} 的备份策略",
-    "description": "保留数量会保留最近 N 天、N 周和 N 个月中每个周期的最新备份。钩子在应用容器内运行。",
-    "daily": "保留每日备份",
-    "weekly": "保留每周备份",
-    "monthly": "保留每月备份",
-    "retentionHint": "0 表示关闭该档位。数量会与计划自身的保留最近 N 个和保留时长限制叠加。",
-    "preHook": "备份前命令",
-    "preHookHint": "非零退出码会使备份失败，因此不一致的卷绝不会被归档。",
-    "hooksHidden": "钩子命令已隐藏，因为更改它们需要 write:sensitive 权限。",
-    "postHook": "备份后命令",
-    "pause": "在归档流式传输期间暂停应用",
-    "pauseHint": "冻结容器中的所有进程，使文件在归档过程中不会发生变化。在上传完成之前，应用不可用。",
-    "save": "保存策略",
-    "saved": "备份策略已保存",
-    "failed": "无法保存备份策略",
-    "loadFailed": "无法加载备份策略：{{error}}",
+    "title": "Backup policy for {{app}}/{{volume}}",
+    "description": "Retention counts keep the newest backup of each of the last N days, weeks and months. Hooks run inside the app container.",
+    "daily": "Keep daily",
+    "weekly": "Keep weekly",
+    "monthly": "Keep monthly",
+    "retentionHint": "0 turns a bucket off. Counts combine with the schedule's own keep-last and age limits.",
+    "preHook": "Command before backup",
+    "preHookHint": "A non-zero exit fails the backup, so an inconsistent volume is never archived.",
+    "hooksHidden": "Hook commands are hidden because changing them needs the write:sensitive ability.",
+    "postHook": "Command after backup",
+    "pause": "Pause the app while the archive streams",
+    "pauseHint": "Freezes every process in the container so files cannot change mid-archive. The app is unavailable until the upload finishes.",
+    "save": "Save policy",
+    "saved": "Backup policy saved",
+    "failed": "Could not save the backup policy",
+    "loadFailed": "Could not load the backup policy: {{error}}",
     "preview": {
-      "summary": "将删除 {{count}} 个备份，释放 {{size}}",
-      "delete": "将被删除",
-      "keep": "保留: {{why}}"
+      "summary": "{{count}} backups would be deleted, {{size}} freed",
+      "delete": "would be deleted",
+      "keep": "kept: {{why}}"
     },
-    "excludes": "不纳入备份",
-    "excludesHint": "每行一个文件夹或文件路径，相对于卷。* 是唯一的通配符。恢复会替换整个卷，这些文件将不复存在：只填写应用能够重新生成的内容。",
-    "excludesCheck": "检查大小",
-    "excludesChecking": "正在检查...",
-    "excludesResult": "将排除 {{total}} 中的 {{size}}",
-    "excludesNoMatch": "目前没有匹配项",
-    "excludesFiles": "{{count}} 个文件，{{size}}"
+    "excludes": "Leave out of backups",
+    "excludesHint": "One folder or file path per line, relative to the volume. * is the only wildcard. A restore replaces the whole volume, so these files are gone after it: list only what the app can rebuild.",
+    "excludesCheck": "Check size",
+    "excludesChecking": "Checking...",
+    "excludesResult": "Leaves out {{size}} of {{total}}",
+    "excludesNoMatch": "matches nothing right now",
+    "excludesFiles": "Files: {{count}}, {{size}}"
   },
   "drills": {
-    "title": "恢复演练",
-    "description": "恢复到临时资源的计划演练和手动演练。演练失败会触发 restore_drill_failed 告警。",
-    "empty": "还没有运行过演练。默认情况下，演练每周自动运行一次。",
-    "loadFailed": "无法加载演练：{{error}}",
+    "title": "Restore drills",
+    "description": "Scheduled and manual restores into scratch resources. A failed drill raises the restore_drill_failed alert.",
+    "empty": "No drills have run yet. Drills run automatically once a week by default.",
+    "loadFailed": "Could not load drills: {{error}}",
     "columns": {
-      "resource": "资源",
-      "trigger": "触发方式",
-      "result": "结果",
-      "checks": "检查项",
-      "took": "耗时",
-      "started": "开始时间"
+      "resource": "Resource",
+      "trigger": "Trigger",
+      "result": "Result",
+      "checks": "Checks",
+      "took": "Took",
+      "started": "Started"
     },
     "status": {
-      "running": "运行中",
-      "passed": "通过",
-      "failed": "失败",
-      "canceled": "已取消",
-      "unverified": "已恢复，内容未验证"
+      "running": "Running",
+      "passed": "Passed",
+      "failed": "Failed",
+      "canceled": "Canceled",
+      "unverified": "restored, content unverified"
     },
     "trigger": {
-      "manual": "手动",
-      "scheduled": "计划"
+      "manual": "Manual",
+      "scheduled": "Scheduled"
     },
     "check": {
-      "object": "对象存在",
-      "checksum": "校验和",
-      "restore": "已恢复",
-      "content": "内容"
+      "object": "Object present",
+      "checksum": "Checksum",
+      "restore": "Restored",
+      "content": "Content"
     },
-    "stage": "失败于{{stage}}",
-    "files": "{{count}} 个文件",
-    "tables": "{{count}} 张表",
-    "shortDescription": "恢复到临时资源可证明备份确实可用。",
-    "showAll": "显示全部 {{count}} 项",
-    "showLess": "显示更少",
-    "exportCsv": "导出 CSV",
-    "exporting": "正在导出...",
-    "exportFailed": "无法导出演练记录。"
+    "stage": "Failed at {{stage}}",
+    "files": "{{count}} files",
+    "tables": "{{count}} tables",
+    "shortDescription": "Restores into scratch resources prove a backup works.",
+    "showAll": "Show all {{count}}",
+    "showLess": "Show fewer",
+    "exportCsv": "Export CSV",
+    "exporting": "Exporting...",
+    "exportFailed": "Could not export drills."
   },
   "history": {
-    "title": "所有备份尝试",
-    "description": "所有数据库和应用卷的每一次尝试，最新的在前。"
+    "title": "All backup attempts",
+    "description": "Every attempt across every database and app volume, newest first."
   },
   "page": {
-    "title": "备份",
-    "helpLabel": "备份与存储指南",
-    "description": "哪些受到保护，哪些没有，以及一个修复它的地方。",
-    "loadFailed": "无法加载备份覆盖情况：{{error}}",
-    "loadFailedHint": "请检查服务器是否可达，然后重试。",
-    "retry": "重试",
-    "noResourcesTitle": "还没有需要备份的内容",
-    "noResourcesDescription": "数据库和应用卷在你创建后会立即显示在这里。",
-    "manageTargets": "管理备份目标"
+    "title": "Backups",
+    "helpLabel": "Backups and storage guide",
+    "description": "What is protected, what is not, and one place to fix it.",
+    "loadFailed": "Could not load backup coverage: {{error}}",
+    "loadFailedHint": "Check that the server is reachable, then try again.",
+    "retry": "Retry",
+    "noResourcesTitle": "Nothing to back up yet",
+    "noResourcesDescription": "Databases and app volumes show up here as soon as you create them.",
+    "manageTargets": "Manage backup targets"
   },
   "summary": {
-    "protected": "{{total}} 个资源中有 {{protected}} 个受到保护",
+    "protected": "{{protected}} of {{total}} resources protected",
     "headline": {
-      "empty": "还没有数据库或应用卷。",
-      "allVerified": "每个资源都已备份，并且已验证可以恢复。",
-      "someUnprotected_one": "有 {{count}} 个资源没有备份计划。",
-      "someUnprotected_other": "有 {{count}} 个资源没有备份计划。",
-      "failing": "其中有 {{failing}} 个的备份正在失败。请先修复这些。",
-      "unverified": "已备份，但尚未对每个资源验证恢复。"
+      "empty": "No databases or app volumes yet.",
+      "allVerified": "Every resource is backed up and a restore has been proven.",
+      "failing": "Backups are failing for {{failing}} of them. Fix those first.",
+      "unverified": "Backed up, but a restore has not been proven for every resource yet.",
+      "someUnprotected_other": "{{count}} resources have no backup schedule."
     },
-    "protectEverything": "保护所有资源",
-    "lastVerified": "上次验证的恢复",
-    "nextRun": "下次运行",
-    "storage": "已用存储",
-    "singleCopy": "仅有一份副本"
+    "protectEverything": "Protect everything",
+    "lastVerified": "Last verified restore",
+    "nextRun": "Next run",
+    "storage": "Storage used",
+    "singleCopy": "Only one copy"
   },
   "coverage": {
     "filter": {
-      "all": "全部 ({{n}})",
-      "unprotected": "未受保护 ({{n}})",
-      "noneUnprotected": "所有资源均已受保护。"
+      "all": "All ({{n}})",
+      "unprotected": "Not protected ({{n}})",
+      "noneUnprotected": "Everything is protected."
     },
     "state": {
-      "verified": "已保护且已验证",
-      "unverified": "已保护，未验证",
-      "never_ran": "已设置计划，从未运行",
-      "failing": "备份失败",
-      "unprotected": "未受保护"
+      "verified": "Protected and verified",
+      "unverified": "Protected, not verified",
+      "never_ran": "Scheduled, never ran",
+      "failing": "Backups failing",
+      "unprotected": "Not protected"
     },
-    "lastBackup": "上次备份",
-    "lastRestore": "已验证的恢复",
-    "nextRun": "下次运行",
-    "size": "大小",
-    "copies": "副本数",
-    "lastDrill": "最近一次演练",
-    "unknownPlace": "未知目标",
+    "lastBackup": "Last backup",
+    "lastRestore": "Verified restore",
+    "nextRun": "Next run",
+    "size": "Size",
+    "copies": "Copies",
+    "lastDrill": "Last drill",
+    "unknownPlace": "Unknown destination",
     "copyStatus": {
-      "pending": "{{name}}：等待中",
-      "copying": "{{name}}：复制中",
-      "failed": "{{name}}：复制失败"
+      "pending": "{{name}}: waiting",
+      "copying": "{{name}}: copying",
+      "failed": "{{name}}: copy failed"
     },
     "drill": {
-      "passed": "通过 {{date}}",
-      "failed": "失败 {{date}}"
+      "passed": "Passed {{date}}",
+      "failed": "Failed {{date}}"
     }
   },
   "row": {
     "kind": {
-      "database": "数据库",
-      "volume": "卷"
+      "database": "Database",
+      "volume": "Volume"
     },
-    "scratch": "临时",
-    "protect": "保护",
-    "protected": "{{name}} 已设置计划",
-    "protectFailed": "无法保护 {{name}}",
-    "backupNow": "立即备份",
-    "backupStarted": "已开始备份 {{name}}",
-    "backupFailed": "无法开始备份 {{name}}"
+    "scratch": "Scratch",
+    "protect": "Protect",
+    "protected": "{{name}} is now scheduled",
+    "protectFailed": "Could not protect {{name}}",
+    "backupNow": "Back up now",
+    "backupStarted": "Backup of {{name}} started",
+    "backupFailed": "Could not start a backup of {{name}}"
   },
   "target": {
-    "formLabel": "连接备份目标位置",
-    "providerLabel": "提供商",
-    "connected": "目标位置“{{name}}”已连接",
-    "connect": "连接目标位置",
-    "connecting": "连接中...",
+    "formLabel": "Connect a backup destination",
+    "providerLabel": "Provider",
+    "connected": "Destination \"{{name}}\" connected",
+    "connect": "Connect destination",
+    "connecting": "Connecting...",
     "preset": {
       "r2": {
         "name": "Cloudflare R2",
-        "hint": "无出站流量费用"
+        "hint": "No egress fees"
       },
       "b2": {
         "name": "Backblaze B2",
-        "hint": "廉价的冷存储"
+        "hint": "Cheap cold storage"
       },
       "wasabi": {
         "name": "Wasabi",
-        "hint": "按 TB 统一定价"
+        "hint": "Flat per-TB pricing"
       },
       "aws": {
         "name": "AWS S3",
-        "hint": "区域和密钥"
+        "hint": "Region and keys"
       },
       "gcs": {
         "name": "Google Cloud Storage",
-        "hint": "S3 互操作，HMAC 密钥"
+        "hint": "S3 interoperability, HMAC keys"
       },
       "spaces": {
         "name": "DigitalOcean Spaces",
-        "hint": "带 CDN 的 S3 兼容存储"
+        "hint": "S3-compatible storage with a CDN"
       },
       "hetzner": {
         "name": "Hetzner Object Storage",
-        "hint": "托管于欧盟，低成本"
+        "hint": "EU hosted, low cost"
       },
       "scaleway": {
         "name": "Scaleway",
-        "hint": "欧盟对象存储"
+        "hint": "EU object storage"
       },
       "ovh": {
         "name": "OVHcloud",
-        "hint": "S3 兼容，欧盟区域"
+        "hint": "S3 compatible, EU regions"
       },
       "vultr": {
         "name": "Vultr Object Storage",
-        "hint": "全球区域"
+        "hint": "Global regions"
       },
       "minio": {
         "name": "MinIO",
-        "hint": "你自己的 S3 服务器"
+        "hint": "Your own S3 server"
       },
       "local": {
-        "name": "本地磁盘",
-        "hint": "同一台机器，不安全"
+        "name": "Local disk",
+        "hint": "Same machine, not safe"
       }
     },
-    "fieldsUnavailable": "无法加载表单字段。请刷新页面后重试。",
-    "localRootHint": "存放在 {{root}} 之下。请输入其中的一个文件夹。",
-    "localWarning": "存放在这台机器自身磁盘上的备份会随机器一起丢失。它们能防范错误的部署或被删除的表，但无法防范磁盘损坏、勒索软件或被删除的服务器。请仅用于试用，之后再添加异地目标位置。",
+    "fieldsUnavailable": "The form fields could not be loaded. Reload the page and try again.",
+    "localRootHint": "Stored under {{root}}. Enter a folder inside it.",
+    "localWarning": "Backups stored on this machine's own disk are lost with the machine. They protect against a bad deploy or a deleted table, not against a dead disk, ransomware or a deleted server. Use this to try things out, then add an off-site destination.",
     "field": {
-      "name": "名称",
-      "bucket": "存储桶",
-      "region": "区域",
-      "endpoint": "端点",
-      "accessKeyId": "访问密钥 ID",
-      "secretAccessKey": "秘密访问密钥"
+      "name": "Name",
+      "bucket": "Bucket",
+      "region": "Region",
+      "endpoint": "Endpoint",
+      "accessKeyId": "Access key ID",
+      "secretAccessKey": "Secret access key"
     },
     "placeholder": {
-      "name": "例如 offsite-backups"
+      "name": "e.g. offsite-backups"
     },
-    "missing": "{{field}}为必填项。",
+    "missing": "{{field}} is required.",
     "savedKey": {
-      "label": "已保存的密钥",
-      "newKey": "输入新密钥",
-      "fullAccount": "这是完整的账户密钥。它可以访问所有存储桶，而不仅是此存储桶。",
-      "backupOnly": "这里只能复用已随备份目标保存的密钥。",
-      "createKey": "创建存储密钥"
+      "label": "Saved key",
+      "newKey": "Enter a new key",
+      "fullAccount": "This is a full account key. It reaches every bucket, not only this one.",
+      "backupOnly": "Only keys already saved with a backup destination can be reused here.",
+      "createKey": "Create a storage key"
     }
   },
   "protectAll": {
-    "title": "保护所有资源",
-    "description": "为每个没有备份的资源设置备份计划。在你应用之前不会有任何更改。",
-    "destination": "目标位置",
-    "addDestination": "添加另一个目标位置",
-    "schedule": "计划与保留",
-    "cron": "Cron 计划",
-    "cronInvalid": "这不是有效的 cron 计划：请使用 5 个字段，例如 0 3 * * *。",
-    "fixToContinue": "请先修正计划时间或备份保留数量。",
-    "retain": "保留的备份数",
-    "includeScratch_one": "同时保护 {{count}} 个临时资源（预览和金丝雀）",
-    "includeScratch_other": "同时保护 {{count}} 个临时资源（预览和金丝雀）",
-    "plan": "将发生的更改",
-    "planning": "正在生成计划...",
-    "nothingToDo": "每个资源都已有计划。",
+    "title": "Protect everything",
+    "description": "Schedule a backup for every resource that has none. Nothing changes until you apply.",
+    "destination": "Destination",
+    "addDestination": "Add another destination",
+    "schedule": "Schedule and retention",
+    "cron": "Cron schedule",
+    "cronInvalid": "This is not a cron schedule: use 5 fields, for example 0 3 * * *.",
+    "fixToContinue": "Fix the schedule or the number of backups to keep to continue.",
+    "retain": "Backups to keep",
+    "plan": "What will change",
+    "planning": "Working out the plan...",
+    "nothingToDo": "Every resource already has a schedule.",
     "kind": {
-      "database": "数据库",
-      "volume": "卷"
+      "database": "Database",
+      "volume": "Volume"
     },
-    "cancel": "取消",
-    "applying": "应用中...",
-    "apply_one": "保护 {{count}} 个资源",
-    "apply_other": "保护 {{count}} 个资源",
-    "done_one": "已为 {{count}} 个资源设置计划",
-    "done_other": "已为 {{count}} 个资源设置计划",
-    "someFailed_one": "有 {{count}} 个无法设置计划。",
-    "someFailed_other": "有 {{count}} 个无法设置计划。",
+    "cancel": "Cancel",
+    "applying": "Applying...",
     "controlPlane": {
-      "off": "Levelrail 本身：异机副本未开启",
-      "setUp": "去设置"
-    }
+      "off": "Levelrail itself: off-box copy is off",
+      "setUp": "Set up"
+    },
+    "includeScratch_other": "Also protect {{count}} scratch resources (previews and canaries)",
+    "apply_other": "Protect {{count}} resources",
+    "done_other": "{{count}} resources scheduled",
+    "someFailed_other": "{{count}} could not be scheduled."
+  },
+  "sameDisk": {
+    "title": "If this server dies, backups die too.",
+    "body": "Every backup target is on this server's own disk. Connect storage somewhere else to keep a copy that survives.",
+    "connect": "Connect storage"
   },
   "safety": {
-    "title": "加密与存储桶安全",
-    "encrypted": "已加密",
-    "notEncrypted": "未加密",
-    "copied": "公钥已复制",
-    "copyFailed": "无法复制公钥",
-    "keyDetails": "密钥详情与异地保存",
-    "keyHint": "请将私钥（APP_BACKUP_ENCRYPTION_KEY_FILE，默认为数据目录中的 backup-encryption.key）保存在密码管理器或另一台机器上。没有它，灾难发生后将无法恢复加密备份。",
-    "copyKey": "复制公钥",
-    "keyNotStored": "你尚未确认私钥已保存在此服务器之外。如果此服务器丢失，这些备份也会一并丢失。",
-    "ack": "我已将其保存在此服务器之外",
-    "ackFailed": "无法保存确认",
-    "later": "稍后提醒我"
+    "title": "Encryption and bucket safety",
+    "encrypted": "Encrypted",
+    "notEncrypted": "Not encrypted",
+    "copied": "Public key copied",
+    "copyFailed": "Could not copy the public key",
+    "keyDetails": "Key details and off-box storage",
+    "keyHint": "Keep the private key (APP_BACKUP_ENCRYPTION_KEY_FILE, default backup-encryption.key in the data directory) in a password manager or another machine. Without it, encrypted backups cannot be restored after a disaster.",
+    "copyKey": "Copy public key",
+    "keyNotStored": "You have not confirmed that the private key is stored off this server. If this server is lost, so are these backups.",
+    "ack": "I stored it off this server",
+    "ackFailed": "Could not save the confirmation",
+    "later": "Remind me later"
   },
   "deleteData": {
-    "label": "同时删除数据",
-    "databaseHint": "会连同数据库一起删除数据卷。如果不勾选，该卷会被保留，并列在“备份”页面的“孤立数据”下。",
-    "appHint": "会连同应用一起删除应用的卷。如果不勾选，它们会被保留，并列在“备份”页面的“孤立数据”下。",
-    "warning": "数据会被销毁，除非存在备份，否则无法恢复。",
-    "lastBackup": "上次成功备份：{{when}}",
-    "noBackup": "还没有成功的备份。",
-    "backupNow": "立即备份",
-    "running": "正在备份，完成后即可删除。",
-    "succeeded": "备份已完成。",
-    "failed": "备份失败。",
-    "waive": "不使用此备份，直接删除"
+    "label": "Also delete the data",
+    "databaseHint": "Removes the data volume with the database. Without this, the volume is kept and listed under Orphaned data on the Backups page.",
+    "appHint": "Removes the app's volumes with the app. Without this, they are kept and listed under Orphaned data on the Backups page.",
+    "warning": "The data is destroyed and cannot be recovered unless a backup exists.",
+    "lastBackup": "Last good backup: {{when}}",
+    "noBackup": "No good backup yet.",
+    "backupNow": "Back up now",
+    "running": "Backing up. Delete unlocks when it finishes.",
+    "succeeded": "Backup finished.",
+    "failed": "Backup failed.",
+    "waive": "Delete without this backup"
   },
   "firstRun": {
-    "title": "设置备份",
+    "title": "Set up backups",
     "step": {
       "destination": {
-        "title": "添加目标位置",
-        "hint": "兼容 S3 的存储桶"
+        "title": "Add a destination",
+        "hint": "An S3-compatible bucket"
       },
       "schedule": {
-        "title": "选择计划",
-        "hint": "每日备份是合理的默认选择"
+        "title": "Pick a schedule",
+        "hint": "Daily is a sound default"
       },
       "verify": {
-        "title": "验证恢复",
-        "hint": "能恢复的备份才算数"
+        "title": "Prove a restore",
+        "hint": "A backup counts once it restores"
       }
     }
   },
   "activity": {
-    "failedOnly": "仅失败",
-    "noFailed": "已加载的记录中没有失败的运行。",
-    "sizeChange": "与上次相比 {{change}}",
-    "title": "最近活动",
-    "subtitle": "每一次尝试，最新的在前",
-    "empty": "还没有运行过任何备份。",
-    "loadFailed": "无法加载更早的备份",
-    "deletedTarget": "已删除的目标",
-    "kind": "类型",
-    "resource": "资源",
-    "status": "状态",
-    "target": "目标",
-    "size": "大小",
-    "started": "开始时间",
-    "verification": "验证",
-    "actions": "操作",
-    "loading": "加载中...",
-    "loadOlder": "加载更早的备份",
-    "showAll": "显示全部活动",
-    "showLatest": "仅显示最新"
+    "failedOnly": "Failed only",
+    "noFailed": "No failed run in the loaded entries.",
+    "sizeChange": "{{change}} vs previous run",
+    "title": "Recent activity",
+    "subtitle": "Every attempt, newest first",
+    "empty": "No backup has run yet.",
+    "loadFailed": "Could not load older backups",
+    "deletedTarget": "Deleted target",
+    "kind": "Kind",
+    "resource": "Resource",
+    "status": "Status",
+    "target": "Target",
+    "size": "Size",
+    "started": "Started",
+    "verification": "Verification",
+    "actions": "Actions",
+    "loading": "Loading...",
+    "loadOlder": "Load older backups",
+    "showAll": "Show all activity",
+    "showLatest": "Show latest only"
   },
   "baseSchedule": {
-    "title": "基础备份计划",
-    "description": "按独立的 cron 进行基础备份，与转储计划无关。留空则在每次计划的转储之后进行一次。",
-    "cronLabel": "Cron 表达式",
+    "title": "Base backup schedule",
+    "description": "Take base backups on their own cron, independent of the dump schedule. Leave empty to take one after each scheduled dump.",
+    "cronLabel": "Cron expression",
     "cronPlaceholder": "0 3 * * 0",
-    "targetLabel": "备份目标 ID",
-    "targetPlaceholder": "默认使用数据库备份目标",
-    "save": "保存计划",
-    "saving": "保存中...",
-    "saved": "基础备份计划已保存。"
+    "targetLabel": "Backup target ID",
+    "targetPlaceholder": "Defaults to the database backup target",
+    "save": "Save schedule",
+    "saving": "Saving...",
+    "saved": "Base backup schedule saved."
   },
   "tables": {
-    "restores": "恢复",
-    "cloneDatabases": "作为新数据库恢复",
-    "cloneVolumes": "作为新卷恢复",
-    "pipelineRuns": "流水线运行",
-    "activity": "备份活动",
-    "snapshots": "备份",
-    "pitrBackups": "基础备份",
-    "pitrRestores": "时间点恢复"
+    "restores": "Restores",
+    "cloneDatabases": "Databases restored as new",
+    "cloneVolumes": "Volumes restored as new",
+    "pipelineRuns": "Pipeline runs",
+    "activity": "Backup activity",
+    "snapshots": "Backups",
+    "pitrBackups": "Base backups",
+    "pitrRestores": "Point-in-time restores"
   },
   "suggestion": {
-    "title": "为此数据库备份",
-    "description": "已连接目标位置，但此数据库没有计划。建议：{{schedule}}，保留最近 {{retain}} 个。",
-    "apply": "使用建议",
-    "applied": "已设置备份计划",
-    "failed": "无法设置备份计划"
+    "title": "Back this database up",
+    "description": "A destination is connected, but this database has no schedule. Suggested: {{schedule}}, keeping the last {{retain}}.",
+    "apply": "Use the suggestion",
+    "applied": "Backups scheduled",
+    "failed": "Could not schedule backups"
   },
   "banner": {
-    "description": "通过定期备份到你控制的存储来保护数据库和卷，然后验证它们可以恢复。",
+    "description": "Protect databases and volumes with scheduled backups to storage you control, then prove they restore.",
     "diagram": {
-      "database": "数据库",
-      "storage": "存储",
-      "schedule": "计划"
+      "database": "database",
+      "storage": "storage",
+      "schedule": "schedule"
     }
   },
   "volumeGrow": {
-    "title": "容量与增长",
-    "size": "所需大小",
+    "title": "Size and growth",
+    "size": "Requested size",
     "placeholder": "20G",
-    "check": "Check free disk",
-    "fits": "可在此节点容纳",
-    "noFit": "容量不足",
-    "used": "已用 {{value}}",
-    "free": "节点可用 {{value}}",
-    "growth": "需要 {{value}}",
-    "chart": "卷容量",
-    "usedLabel": "已用",
-    "range": "时间范围",
-    "grew": "本时段内增长 {{value}}",
-    "shrank": "本时段内减少 {{value}}"
+    "check": "Check room to grow",
+    "fits": "Fits on this node",
+    "noFit": "Does not fit",
+    "used": "Used {{value}}",
+    "free": "Node free {{value}}",
+    "growth": "Needs {{value}}",
+    "chart": "Volume size",
+    "usedLabel": "Used",
+    "range": "Time range",
+    "grew": "Up {{value}} in this window",
+    "shrank": "Down {{value}} in this window"
   },
   "volumeFiles": {
-    "title": "文件",
-    "volume": "卷",
-    "up": "上一级",
-    "upload": "上传文件",
-    "loading": "正在加载文件",
-    "empty": "此目录为空。",
-    "emptyHint": "应用写入此卷的文件会显示在这里。",
-    "truncated": "列表已被截断。请打开子目录查看其余内容。",
-    "download": "下载 {{name}}",
-    "delete": "删除 {{name}}",
-    "confirm": "确认",
-    "edit": "编辑 {{name}}",
-    "editing": "正在编辑 /{{path}}",
-    "editorLabel": "{{path}} 的内容",
-    "save": "保存",
-    "cancel": "取消",
-    "replacePrompt": "{{name}} 已存在。要替换吗?",
-    "replace": "替换",
-    "replaceManyPrompt": "其中 {{total}} 个文件已存在。要替换吗?",
-    "waiting": "此文件之后等待中的文件数: {{total}}",
-    "dropHint": "将文件拖放到此处上传",
-    "root": "卷根目录",
-    "filter": "筛选此文件夹",
-    "noMatch": "此文件夹中没有匹配项。",
-    "newFile": "新建文件",
-    "newFileDescription": "在此文件夹中创建。路径中的文件夹会自动创建。",
-    "newFilePath": "文件名或路径",
-    "newFileInvalid": "请使用不含 \"..\" 且不以斜杠结尾的相对路径。",
-    "newFileCheckFailed": "无法检查文件是否已存在: {{error}}",
-    "continue": "继续",
-    "downloadFolder": "下载文件夹",
-    "downloadFolderNamed": "下载文件夹 {{name}}",
-    "preparingFolder": "正在准备下载...",
-    "folderTooLarge": "这么大的文件夹可以用卷备份保存。"
+    "title": "Files",
+    "volume": "Volume",
+    "up": "Up",
+    "upload": "Upload file",
+    "loading": "Loading files",
+    "empty": "This directory is empty.",
+    "emptyHint": "Files the app writes to this volume appear here.",
+    "truncated": "Listing truncated. Open a subdirectory to see the rest.",
+    "download": "Download {{name}}",
+    "delete": "Delete {{name}}",
+    "confirm": "Confirm",
+    "edit": "Edit {{name}}",
+    "editing": "Editing /{{path}}",
+    "editorLabel": "Contents of {{path}}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "replacePrompt": "{{name}} already exists here. Replace it?",
+    "replace": "Replace",
+    "replaceManyPrompt": "{{total}} of these files already exist here. Replace them?",
+    "waiting": "Files waiting after this one: {{total}}",
+    "dropHint": "Drop files to upload them here",
+    "root": "Volume root",
+    "filter": "Filter this folder",
+    "noMatch": "Nothing in this folder matches.",
+    "newFile": "New file",
+    "newFileDescription": "Created in this folder. Folders in the path are made for you.",
+    "newFilePath": "File name or path",
+    "newFileInvalid": "Use a relative path without \"..\" that does not end in a slash.",
+    "newFileCheckFailed": "Could not check for an existing file: {{error}}",
+    "continue": "Continue",
+    "downloadFolder": "Download folder",
+    "downloadFolderNamed": "Download folder {{name}}",
+    "preparingFolder": "Preparing the download...",
+    "folderTooLarge": "Volume backups can save a folder of this size."
   },
   "composeDb": {
-    "title": "数据库备份",
-    "description": "在此 compose 应用中检测到的数据库服务。",
-    "loadFailed": "无法加载数据库服务：{{error}}",
-    "notScheduled": "未设置计划",
-    "scheduledSummary": "{{schedule}}，{{retention}}",
-    "paused": "已暂停",
-    "target": "目标",
-    "targetPlaceholder": "选择目标",
-    "enabled": "已启用",
-    "retain": "保留最近",
-    "retainDays": "最长保留（天）",
-    "save": "保存",
-    "saving": "保存中...",
-    "remove": "移除",
-    "removing": "移除中...",
-    "backUpNow": "立即备份",
-    "starting": "启动中...",
-    "noTargets": "还没有备份目标。",
-    "connectTarget": "在“设置”中连接存储桶",
-    "saved": "备份计划已保存。",
-    "saveFailed": "无法保存备份计划。",
-    "removed": "备份计划已移除。",
-    "removeFailed": "无法移除备份计划。",
-    "started": "备份已开始。",
-    "startFailed": "无法开始备份。",
-    "removeTitle": "移除 {{service}} 的备份计划？",
-    "removeDescription": "计划备份将停止。现有的备份会保留。",
-    "runs": "最近的运行",
-    "runsHide": "隐藏运行记录",
-    "noRuns": "还没有备份。",
-    "runsFailed": "无法加载运行记录：{{error}}",
+    "title": "Database backups",
+    "description": "Database services detected in this compose app.",
+    "loadFailed": "Could not load database services: {{error}}",
+    "notScheduled": "Not scheduled",
+    "scheduledSummary": "{{schedule}}, {{retention}}",
+    "paused": "Paused",
+    "target": "Target",
+    "targetPlaceholder": "Choose a target",
+    "enabled": "Enabled",
+    "retain": "Keep last",
+    "retainDays": "Max age (days)",
+    "save": "Save",
+    "saving": "Saving...",
+    "remove": "Remove",
+    "removing": "Removing...",
+    "backUpNow": "Back up now",
+    "starting": "Starting...",
+    "noTargets": "No backup targets yet.",
+    "connectTarget": "Connect a bucket in Settings",
+    "saved": "Backup schedule saved.",
+    "saveFailed": "Could not save backup schedule.",
+    "removed": "Backup schedule removed.",
+    "removeFailed": "Could not remove backup schedule.",
+    "started": "Backup started.",
+    "startFailed": "Could not start backup.",
+    "removeTitle": "Remove backup schedule for {{service}}?",
+    "removeDescription": "Scheduled backups stop. Existing backups are kept.",
+    "runs": "Recent runs",
+    "runsHide": "Hide runs",
+    "noRuns": "No backups yet.",
+    "runsFailed": "Could not load runs: {{error}}",
     "status": {
-      "running": "运行中",
-      "succeeded": "成功",
-      "failed": "失败"
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "failed": "Failed"
     },
-    "restore": "恢复",
-    "restoreNeedsRoot": "只有管理员可以恢复数据库备份。",
-    "restoreTitle": "从此备份恢复 {{service}}",
-    "restoreWarning": "这会原地替换线上数据库。会先对当前数据做一次安全转储，并显示在运行历史中。",
-    "restoreEngine": "引擎",
-    "restoreObject": "备份对象",
-    "restoreSize": "大小",
-    "restoreLoading": "正在检查备份...",
-    "restorePhraseLabel": "输入 {{phrase}} 以确认",
-    "restoreConfirm": "替换数据库",
-    "restoreStarting": "启动中...",
-    "restoreCancel": "取消",
-    "restoreClose": "关闭",
-    "restoreAccepted": "恢复已开始。安全转储：{{id}}。它在后台运行，请在运行历史和审计日志中查看结果。",
-    "pause": "暂停计划",
-    "resume": "恢复计划",
-    "pausedToast": "备份计划已暂停。",
-    "resumedToast": "备份计划已恢复。"
+    "restore": "Restore",
+    "restoreNeedsRoot": "Only an admin can restore a database backup.",
+    "restoreTitle": "Restore {{service}} from this backup",
+    "restoreWarning": "This replaces the live database in place. A safety dump of the current data is taken first and appears in run history.",
+    "restoreEngine": "Engine",
+    "restoreObject": "Backup object",
+    "restoreSize": "Size",
+    "restoreLoading": "Checking the backup...",
+    "restorePhraseLabel": "Type {{phrase}} to confirm",
+    "restoreConfirm": "Replace database",
+    "restoreStarting": "Starting...",
+    "restoreCancel": "Cancel",
+    "restoreClose": "Close",
+    "restoreAccepted": "Restore started. Safety dump: {{id}}. It runs in the background, so check run history and the audit log for the outcome.",
+    "pause": "Pause schedule",
+    "resume": "Resume schedule",
+    "pausedToast": "Backup schedule paused.",
+    "resumedToast": "Backup schedule resumed."
   },
   "sftpTarget": {
-    "host": "服务器",
-    "path": "远程目录",
-    "pathHint": "相对路径从 SSH 用户的登录目录开始。包含 .. 的路径会被拒绝。",
-    "username": "SSH 用户名",
-    "auth": "认证方式",
-    "authPassword": "密码",
-    "authKey": "私钥",
-    "password": "密码",
-    "privateKey": "私钥(PEM 或 OpenSSH 格式)",
-    "passphrase": "密钥口令(可选)",
-    "hostKeyTitle": "服务器主机密钥",
-    "hostKeyHint": "Levelrail 只会连接密钥与此处固定的密钥一致的服务器。请获取密钥,并将其指纹与服务器所有者提供的指纹进行比对。",
-    "fetchKey": "获取主机密钥",
-    "fetching": "获取中...",
-    "keyType": "密钥类型",
-    "fingerprint": "指纹",
-    "confirm": "我已与服务器核对此指纹"
+    "host": "Server",
+    "path": "Remote directory",
+    "pathHint": "Relative paths start in the login directory of the SSH user. Paths containing .. are refused.",
+    "username": "SSH username",
+    "auth": "Authentication",
+    "authPassword": "Password",
+    "authKey": "Private key",
+    "password": "Password",
+    "privateKey": "Private key (PEM or OpenSSH format)",
+    "passphrase": "Key passphrase (optional)",
+    "hostKeyTitle": "Server host key",
+    "hostKeyHint": "Levelrail only connects to a server whose key matches the one you pin here. Fetch the key, then compare its fingerprint with one you got from the server owner.",
+    "fetchKey": "Fetch host key",
+    "fetching": "Fetching...",
+    "keyType": "Key type",
+    "fingerprint": "Fingerprint",
+    "confirm": "I checked this fingerprint against the server"
   },
   "fields": {
     "backupTarget": {
       "name": {
-        "label": "名称",
-        "help": "在控制台和 CLI 中显示的名称。"
+        "label": "Name",
+        "help": "Display name shown in the dashboard and the CLI."
       },
       "provider": {
-        "label": "提供商",
-        "help": "备份的存储位置。"
+        "label": "Provider",
+        "help": "Where the backups are stored."
       },
       "s3": {
         "bucket": {
-          "label": "存储桶",
-          "help": "接收备份的存储桶名称。"
+          "label": "Bucket",
+          "help": "Name of the bucket that receives the backups."
         },
         "region": {
-          "label": "区域",
-          "help": "存储桶所在区域。自定义提供商必须填写。"
+          "label": "Region",
+          "help": "Region of the bucket. Custom providers require it."
         },
         "endpoint": {
-          "label": "端点",
-          "help": "兼容 S3 的端点 URL。R2 和自定义提供商必须填写。"
+          "label": "Endpoint",
+          "help": "S3-compatible endpoint URL. R2 and custom providers require it."
         },
         "access_key_id": {
-          "label": "访问密钥 ID",
-          "help": "凭据的访问密钥。"
+          "label": "Access key ID",
+          "help": "Access key of the credentials."
         },
         "secret_access_key": {
-          "label": "机密访问密钥",
-          "help": "加密保存,之后不会再显示。"
+          "label": "Secret access key",
+          "help": "Stored encrypted and never shown again."
         }
       },
       "custom": {
         "region": {
-          "label": "区域",
-          "help": "存储桶所在区域。自定义提供商必须填写。"
+          "label": "Region",
+          "help": "Region of the bucket. Custom providers require it."
         }
       },
       "local": {
         "path": {
-          "label": "目录",
-          "help": "控制平面备份根目录下的文件夹。"
+          "label": "Directory",
+          "help": "Folder under the backup root of the control plane."
         }
       },
       "webdav": {
         "endpoint": {
-          "label": "共享地址",
-          "help": "WebDAV 共享的 https 地址。"
+          "label": "Share URL",
+          "help": "https address of the WebDAV share."
         },
         "directory": {
-          "label": "远程目录",
-          "help": "共享中接收备份的目录。"
+          "label": "Remote directory",
+          "help": "Directory on the share that receives the backups."
         },
         "username": {
-          "label": "用户名",
-          "help": "用于登录的账户名。"
+          "label": "Username",
+          "help": "Account name used to sign in."
         },
         "password": {
-          "label": "密码",
-          "help": "加密保存,之后不会再显示。"
+          "label": "Password",
+          "help": "Stored encrypted and never shown again."
         },
         "ca_bundle": {
-          "label": "CA 证书包",
-          "help": "可选的受信任 PEM 证书。加密保存,之后不会再显示。"
+          "label": "CA bundle",
+          "help": "Optional PEM certificates to trust. Stored encrypted and never shown again."
         }
       },
       "sftp": {
         "endpoint": {
-          "label": "服务器",
-          "help": "SFTP 服务器的主机或 主机:端口。"
+          "label": "Server",
+          "help": "Host or HOST:PORT of the SFTP server."
         },
         "path": {
-          "label": "远程目录",
-          "help": "相对路径从登录目录开始。包含 .. 的路径会被拒绝。"
+          "label": "Remote directory",
+          "help": "Relative paths start in the login directory. Paths containing .. are refused."
         },
         "username": {
-          "label": "用户名",
-          "help": "用于登录的账户名。"
+          "label": "Username",
+          "help": "Account name used to sign in."
         },
         "auth": {
-          "label": "认证方式",
-          "help": "使用密码或私钥登录。"
+          "label": "Authentication",
+          "help": "Sign in with a password or a private key."
         },
         "password": {
-          "label": "密码",
-          "help": "加密保存,之后不会再显示。"
+          "label": "Password",
+          "help": "Stored encrypted and never shown again."
         },
         "private_key": {
-          "label": "私钥",
-          "help": "PEM 或 OpenSSH 格式的密钥。加密保存,之后不会再显示。"
+          "label": "Private key",
+          "help": "PEM or OpenSSH key. Stored encrypted and never shown again."
         },
         "private_key_passphrase": {
-          "label": "密钥口令",
-          "help": "仅加密密钥需要。加密保存,之后不会再显示。"
+          "label": "Key passphrase",
+          "help": "Only needed for an encrypted key. Stored encrypted and never shown again."
         },
         "host_key": {
-          "label": "主机密钥",
-          "help": "已固定的服务器密钥。请将其指纹与服务器所有者提供的核对。"
+          "label": "Host key",
+          "help": "Pinned server key. Compare its fingerprint with one from the server owner."
         }
       },
       "share": {
         "share_id": {
-          "label": "网络共享",
-          "help": "用于存放备份的已注册 NFS 或 SMB 共享。"
+          "label": "Network share",
+          "help": "Registered NFS or SMB share that stores the backups."
         },
         "folder": {
-          "label": "文件夹",
-          "help": "共享内的文件夹。留空则使用根目录。"
+          "label": "Folder",
+          "help": "Folder inside the share. Empty uses its root."
         }
       },
       "azure": {
         "container": {
-          "label": "容器",
-          "help": "接收备份的 Blob 容器，必须已经存在。"
+          "label": "Container",
+          "help": "Blob container that receives the backups. It must already exist."
         },
         "account": {
-          "label": "存储账户",
-          "help": "Azure 存储账户的名称。"
+          "label": "Storage account",
+          "help": "Name of the Azure storage account."
         },
         "key": {
-          "label": "账户密钥",
-          "help": "加密存储，之后不再显示。"
+          "label": "Account key",
+          "help": "Stored encrypted and never shown again."
         },
         "endpoint": {
-          "label": "Blob 服务 URL",
-          "help": "留空则使用 https://ACCOUNT.blob.core.windows.net。"
+          "label": "Blob service URL",
+          "help": "Leave empty for https://ACCOUNT.blob.core.windows.net."
         }
       }
     }
   },
   "restoreTest": {
-    "button": "测试恢复",
-    "neverRun": "上次恢复测试：从未运行",
-    "running": "恢复测试运行中",
-    "ok": "上次恢复测试：成功 {{when}}，{{seconds}} 秒，{{size}}",
-    "failed": "上次恢复测试：失败 {{when}}，{{seconds}} 秒",
-    "canceled": "上次恢复测试：已取消 {{when}}",
-    "startedTitle": "恢复测试已开始。",
-    "startedBody": "完成后结果会显示在此处。",
-    "startFailed": "无法开始恢复测试。",
-    "unverified": "{{when}}在 {{seconds}} 秒内完成恢复（{{size}}）。内容未验证：没有可比对的记录计数。"
-  },
-  "sameDisk": {
-    "title": "这台服务器出故障时，备份也会一起丢失。",
-    "body": "所有备份目标都在这台服务器自己的磁盘上。请连接其他位置的存储，以保留一份可幸存的副本。",
-    "connect": "连接存储"
+    "button": "Test restore",
+    "neverRun": "Last restore test: never run",
+    "running": "Restore test running",
+    "ok": "Last restore test: ok {{when}}, {{seconds}}s, {{size}}",
+    "failed": "Last restore test: failed {{when}}, {{seconds}}s",
+    "canceled": "Last restore test: canceled {{when}}",
+    "startedTitle": "Restore test started.",
+    "startedBody": "The result appears here once it finishes.",
+    "startFailed": "Could not start restore test.",
+    "unverified": "Restored {{when}} in {{seconds}} s ({{size}}). Content unverified: no recorded counts to compare."
   },
   "newServer": {
-    "open": "恢复到新服务器",
-    "title": "恢复到新服务器",
-    "description": "用最新备份恢复为新副本，不会覆盖任何内容。",
-    "stepProgress": "进度",
-    "app": "应用",
-    "appPlaceholder": "选择应用",
-    "noApps": "没有找到带有已备份数据的应用。",
-    "node": "节点",
-    "nodePlaceholder": "选择节点",
-    "noNodes": "没有其他可用节点。请先添加服务器，然后再回来。",
-    "nodeOffline": "{{name}} (离线)",
-    "review": "这些项目将恢复到 {{node}}。",
-    "reviewEmpty": "这个应用没有可恢复的内容。",
+    "open": "Restore to a new server",
+    "title": "Restore to a new server",
+    "description": "Latest backups, restored as new copies. Nothing is overwritten.",
+    "stepProgress": "Progress",
+    "app": "App",
+    "appPlaceholder": "Select an app",
+    "noApps": "No app with backed up data was found.",
+    "node": "Node",
+    "nodePlaceholder": "Select a node",
+    "noNodes": "No other node is available. Add a server first, then come back.",
+    "nodeOffline": "{{name}} (offline)",
+    "review": "These items will be restored onto {{node}}.",
+    "reviewEmpty": "There is nothing to restore for this app.",
     "kind": {
-      "volume": "卷",
-      "database": "数据库"
+      "volume": "Volume",
+      "database": "Database"
     },
     "status": {
-      "planned": "就绪",
-      "started": "恢复中",
-      "skipped": "已跳过",
-      "failed": "失败",
-      "done": "已完成"
+      "planned": "Ready",
+      "started": "Restoring",
+      "skipped": "Skipped",
+      "failed": "Failed",
+      "done": "Done"
     },
-    "asName": "恢复为 {{name}}",
-    "nothingRestorable": "没有项目拥有成功的备份，因此无法开始。",
-    "next": "检查",
-    "back": "返回",
-    "confirm": "立即恢复",
-    "cancel": "取消",
-    "done": "完成",
-    "planFailed": "无法规划恢复: {{error}}",
-    "startFailed": "无法开始恢复: {{error}}",
-    "openApp": "打开应用",
-    "checkDomain": "检查域名",
-    "restoring": "{{count}} 项恢复中",
-    "failedCount": "{{count}} 项失败",
-    "allDone": "全部完成",
-    "runAgain": "再次运行（将所有项目恢复为新副本）"
+    "asName": "restored as {{name}}",
+    "nothingRestorable": "No item has a succeeded backup, so there is nothing to start.",
+    "next": "Review",
+    "back": "Back",
+    "confirm": "Restore now",
+    "cancel": "Cancel",
+    "done": "Done",
+    "planFailed": "Could not plan the restore: {{error}}",
+    "startFailed": "Could not start the restore: {{error}}",
+    "openApp": "Open the app",
+    "checkDomain": "Check domain",
+    "restoring": "{{count}} restoring",
+    "failedCount": "{{count}} failed",
+    "allDone": "All done",
+    "runAgain": "Run again (restores every item as new copies)"
   },
   "readiness": {
-    "title": "今天能恢复吗？",
+    "title": "Could you recover today?",
     "verdict": {
-      "ready": "就绪",
-      "at_risk": "有风险",
-      "not_ready": "未就绪",
-      "unknown": "未知"
+      "ready": "Ready",
+      "at_risk": "At risk",
+      "not_ready": "Not ready",
+      "unknown": "Unknown"
     },
-    "counts": "{{total}} 个资源中有 {{ready}} 个就绪。",
-    "worstWindow": "如果此服务器丢失，已知的最大数据损失：{{window}}。",
-    "noWindow": "{{count}} 个没有确认能在此情况下保留的备份。",
-    "lossWindow": "数据损失窗口：{{window}}",
+    "counts": "{{ready}} of {{total}} resources are ready.",
+    "worstWindow": "Worst known data loss if this server were lost: {{window}}.",
+    "noWindow": "{{count}} without a backup known to survive that.",
+    "lossWindow": "Loss window: {{window}}",
     "window": {
-      "unknown": "未知",
-      "minutes": "{{count}} 分钟",
-      "hours": "{{count}} 小时",
-      "days": "{{count}} 天"
+      "unknown": "unknown",
+      "minutes": "{{count}} min",
+      "hours": "{{count}} h",
+      "days": "{{count}} days"
     },
-    "loadFailed": "无法加载恢复就绪状态：{{error}}",
-    "showAll": "显示全部 {{count}} 项",
-    "showFewer": "收起",
+    "loadFailed": "Could not load recovery readiness: {{error}}",
+    "showAll": "Show all {{count}}",
+    "showFewer": "Show fewer",
     "reason": {
-      "no_backup": "没有可用于恢复的成功备份",
-      "no_schedule": "没有备份计划",
-      "attempt_failed": "最近一次备份尝试失败",
-      "backup_time_unknown": "无法读取最近备份的时间",
-      "backup_stale": "最近的备份过旧",
-      "drill_failed": "最近一次恢复演练失败",
-      "drill_unsupported": "此目标无法运行恢复演练",
-      "never_verified": "尚未证明可以成功恢复",
-      "verify_time_unknown": "无法读取最近一次已验证恢复的时间",
-      "verify_stale": "最近一次已验证的恢复过旧",
-      "off_box_stale": "此服务器之外的最新副本过旧",
-      "off_box_unknown": "无法确认有备份存放在此服务器之外",
-      "no_off_box": "没有备份存放在此服务器之外",
-      "copy_failed": "最近备份的第二副本失败",
-      "copy_lagging": "第二副本进度落后",
-      "attempt_stuck": "备份运行时间过长，结果未知",
-      "key_unconfirmed": "尚未确认私钥已保存在此服务器之外",
-      "no_target": "没有可用的备份目标",
-      "no_off_box_target": "所选目标未将备份保存到本服务器之外"
+      "no_backup": "No successful backup to restore from",
+      "no_schedule": "No backup schedule",
+      "attempt_failed": "The latest backup attempt failed",
+      "backup_time_unknown": "The time of the latest backup cannot be read",
+      "backup_stale": "The latest backup is too old",
+      "drill_failed": "The last restore drill failed",
+      "drill_unsupported": "Restore drills cannot run on this target",
+      "never_verified": "No restore has been proven to work",
+      "verify_time_unknown": "The time of the last verified restore cannot be read",
+      "verify_stale": "The last verified restore is too old",
+      "off_box_stale": "The newest copy off this server is too old",
+      "off_box_unknown": "Cannot confirm a backup is stored away from this server",
+      "no_off_box": "No backup is stored away from this server",
+      "copy_failed": "The second copy of the latest backup failed",
+      "copy_lagging": "The second copy is lagging behind",
+      "attempt_stuck": "A backup has been running too long, its outcome is unknown",
+      "key_unconfirmed": "The encryption key is not confirmed as stored off this server",
+      "no_target": "No usable backup target",
+      "no_off_box_target": "The chosen target does not store backups away from this server"
     },
     "protect": {
-      "open": "修复未就绪项",
-      "title": "修复未就绪项",
-      "description": "预览将要创建的计划和恢复演练。每项操作都以您自己的权限发送。",
-      "target": "备份目标",
-      "chooseTarget": "选择目标",
-      "nothing": "没有需要创建的计划或演练。",
-      "gaps": "此操作无法解决",
-      "close": "关闭",
-      "apply": "应用方案",
+      "open": "Fix what is not ready",
+      "title": "Fix what is not ready",
+      "description": "Preview the schedules and restore drills to create. Each is sent with your own access.",
+      "target": "Backup target",
+      "chooseTarget": "Choose a target",
+      "nothing": "No schedule or drill to create.",
+      "gaps": "Not fixed by this",
+      "close": "Close",
+      "apply": "Apply plan",
       "action": {
-        "schedule": "安排备份",
-        "drill": "运行恢复演练"
+        "schedule": "Schedule backups",
+        "drill": "Run a restore drill"
       },
       "status": {
-        "planned": "计划中",
-        "created": "已完成",
-        "gap": "需要目标",
-        "denied": "已拒绝",
-        "failed": "失败",
-        "pending_approval": "等待审批"
+        "planned": "Planned",
+        "created": "Done",
+        "gap": "Needs a target",
+        "denied": "Denied",
+        "failed": "Failed",
+        "pending_approval": "Waiting for approval"
       }
     },
-    "addTarget": "添加备份目标",
-    "useOtherTarget": "更改目标或副本",
-    "latestBackup": "最新备份：",
-    "offBoxBackup": "最新异机副本："
+    "addTarget": "Add backup target",
+    "useOtherTarget": "Change target or copies",
+    "latestBackup": "Latest backup:",
+    "offBoxBackup": "Latest off-server copy:"
+  },
+  "posture": {
+    "title": "Recovery posture",
+    "description": "What a disaster would cost today, measured from your backups and restore drills.",
+    "rpo": "Data at risk (RPO)",
+    "rto": "Restore time (RTO)",
+    "rpoHint": "Age of the oldest newest-backup across your resources.",
+    "rtoHint": "Longest restore drill measured.",
+    "notMeasured": "Not measured yet",
+    "targetsHint": "Set targets in settings: backups.target_rpo_hours and backups.target_rto_minutes.",
+    "loadFailed": "Could not load the recovery posture.",
+    "rowRpo": "Data is {{age}} old, target {{target}}",
+    "rowRto": "Restore takes {{time}}, target {{target}}",
+    "overTarget_other": "{{count}} resources are over their target",
+    "unprotected_other": "{{count}} resources have no backup"
   },
   "drillAssert": {
-    "label": "用查询检查恢复后的数据",
-    "hint": "一条返回单个值的 SELECT，以只读方式在恢复副本上运行。条件不成立时演练失败。结果不会保存。",
-    "expected": "期望值",
-    "save": "保存检查",
-    "saved": "演练检查已保存",
-    "failed": "无法保存演练检查",
+    "label": "Check the restored data with a query",
+    "hint": "One SELECT returning a single value, run read-only against the restored copy. The drill fails when it does not hold. Results are not stored.",
+    "expected": "Expected value",
+    "save": "Save check",
+    "saved": "Drill check saved",
+    "failed": "Could not save the drill check",
     "op": {
-      "true": "返回真",
-      "equals": "等于",
-      "at_least": "至少为"
+      "true": "Returns true",
+      "equals": "Equals",
+      "at_least": "Is at least"
     }
   },
   "drillSchedule": {
-    "label": "恢复演练",
-    "none": "尚无演练",
-    "passed": "上次演练通过",
-    "failed": "上次演练失败",
-    "running": "演练进行中",
-    "canceled": "上次测试已取消",
-    "trend": "最近的恢复演练（从旧到新）",
-    "saveFailed": "无法保存演练计划。",
+    "label": "Restore drill",
+    "none": "No drill yet",
+    "passed": "Last drill passed",
+    "failed": "Last drill failed",
+    "running": "Drill running",
+    "canceled": "Last drill canceled",
+    "trend": "Recent restore drills, oldest first",
+    "saveFailed": "Could not save the drill schedule.",
     "choice": {
-      "default": "全局间隔",
-      "off": "关闭",
-      "every": "每 {{every}}"
+      "default": "Global interval",
+      "off": "Off",
+      "every": "Every {{every}}"
     }
   },
-  "posture": {
-    "title": "恢复状态",
-    "description": "根据备份和恢复演练测算，如果现在发生灾难会造成多大损失。",
-    "rpo": "面临风险的数据（RPO）",
-    "rto": "恢复时间（RTO）",
-    "rpoHint": "所有资源中最旧的最新备份的时间。",
-    "rtoHint": "已测量的最长恢复演练耗时。",
-    "notMeasured": "尚未测量",
-    "overTarget_one": "{{count}} 个资源超出目标",
-    "overTarget_other": "{{count}} 个资源超出目标",
-    "unprotected_one": "{{count}} 个资源没有备份",
-    "unprotected_other": "{{count}} 个资源没有备份",
-    "targetsHint": "在设置中配置目标：backups.target_rpo_hours 和 backups.target_rto_minutes。",
-    "loadFailed": "无法加载恢复状态。",
-    "rowRpo": "数据已有 {{age}}，目标 {{target}}",
-    "rowRto": "恢复需 {{time}}，目标 {{target}}"
-  },
-  "repositoryCheckFailed": "{{name}} 上的备份仓库检查失败：{{error}}",
+  "repositoryCheckFailed": "The backup repository check failed on {{name}}: {{error}}",
   "nasTarget": {
-    "title": "NAS 设置",
-    "otherBrand": "其他 NAS",
-    "chooseShare": "选择共享",
-    "noShares": "尚未注册网络共享。",
-    "addShare": "添加网络共享",
-    "testShare": "测试共享",
-    "shareOk": "服务器在共享端口上有响应。",
-    "smbWarning": "与 SMB 相比，restic 仓库放在 NFS 或 SFTP 上更安全。请使用专用的 NAS 用户：其密码会保存在 Docker 卷选项中。",
-    "sftpHint": "不需要共享？请选择 SFTP 并指向 NAS。",
-    "testOk": "已向“{{name}}”写入测试文件，读回后删除。",
-    "testFailed": "已保存“{{name}}”，但测试失败：{{error}}",
+    "title": "NAS setup",
+    "otherBrand": "Other NAS",
+    "chooseShare": "Choose a share",
+    "noShares": "No network share is registered yet.",
+    "addShare": "Add a network share",
+    "testShare": "Test share",
+    "shareOk": "The server answers on its share port.",
+    "smbWarning": "restic repositories are safer on NFS or SFTP than on SMB. Use a dedicated NAS user: its password is stored in the Docker volume options.",
+    "sftpHint": "No share needed? Choose SFTP and point it at the NAS.",
+    "testOk": "A test file was written to \"{{name}}\", read back and removed.",
+    "testFailed": "Saved \"{{name}}\", but the test failed: {{error}}",
     "steps": {
       "synology": {
-        "one": "控制面板，文件服务：启用 NFS、SMB 或 SFTP。",
-        "two": "为备份创建共享文件夹，并创建具有读写权限的专用用户。",
-        "three": "NFS：在文件夹上为本服务器添加权限规则，并将所有用户映射为 admin。"
+        "one": "Control Panel, File Services: turn on NFS, SMB or SFTP.",
+        "two": "Create a shared folder for backups and a dedicated user with read and write access.",
+        "three": "NFS: add a permission rule for this server on the folder and map all users to admin."
       },
       "truenas": {
-        "one": "为备份创建数据集。",
-        "two": "添加 NFS 或 SMB 共享，或为 SFTP 启用 SSH 服务。",
-        "three": "NFS：仅允许本服务器，并将所有用户映射为数据集所有者。"
+        "one": "Create a dataset for the backups.",
+        "two": "Add an NFS or SMB share, or turn on the SSH service for SFTP.",
+        "three": "NFS: allow only this server and map all users to the dataset owner."
       },
       "unraid": {
-        "one": "在 Shares 中为备份添加共享。",
-        "two": "在 Settings 中启用 NFS 或 SMB，并在导出规则中允许本服务器。",
-        "three": "使用 SFTP 时启用 SSH，并使用可访问该共享的用户。"
+        "one": "Add a share for the backups under Shares.",
+        "two": "Turn on NFS or SMB in Settings and allow this server in the export rule.",
+        "three": "For SFTP, turn on SSH and use a user with access to the share."
       },
       "qnap": {
-        "one": "控制面板，网络与文件服务：启用 NFS、SMB 或 SFTP。",
-        "two": "创建共享文件夹和专用用户。",
-        "three": "NFS：授予本服务器对该文件夹的读写权限。"
+        "one": "Control Panel, Network and File Services: turn on NFS, SMB or SFTP.",
+        "two": "Create a shared folder and a dedicated user.",
+        "three": "NFS: give this server read and write access to the folder."
       },
       "other": {
-        "one": "通过 NFS 或 SMB 导出文件夹，或启用 SFTP。",
-        "two": "为专用用户授予读写权限。",
-        "three": "将其注册为网络共享，然后测试。"
+        "one": "Export a folder over NFS or SMB, or turn on SFTP.",
+        "two": "Give a dedicated user read and write access.",
+        "three": "Register it as a network share, then test it."
       }
     },
-    "shareMounted": "共享已挂载：路径和登录均正常。"
+    "shareMounted": "The share mounted: path and sign in work."
   },
   "sqliteCopies": {
-    "title": "SQLite 数据库",
-    "pathLabel": "数据库文件",
-    "pathHint": "卷内路径。定时备份会以一致的方式复制此文件。",
-    "savePath": "保存路径",
-    "saved": "已保存。",
-    "toggle": "有变更时频繁复制",
-    "toggleHint": "在定时备份之间也会复制数据库，仅在内容变化时进行。",
-    "lossWindow_one": "恢复时最多可能丢失 {{count}} 分钟的写入。",
-    "lossWindow_other": "恢复时最多可能丢失 {{count}} 分钟的写入。",
-    "lastCopy": "上次复制",
-    "noCopy": "尚无副本",
-    "size": "大小",
-    "lastError": "上次复制失败：{{error}}"
+    "title": "SQLite database",
+    "pathLabel": "Database file",
+    "pathHint": "Path inside the volume. Scheduled backups copy this file consistently.",
+    "savePath": "Save path",
+    "saved": "Saved.",
+    "toggle": "Copy often when it changes",
+    "toggleHint": "Also copies the database between scheduled backups, only when it changed.",
+    "lastCopy": "Last copy",
+    "noCopy": "No copy yet",
+    "size": "Size",
+    "lastError": "Last copy failed: {{error}}",
+    "lossWindow_other": "A restore can lose up to {{count}} minutes of writes."
   },
   "scheduleForm": {
-    "targetsError": "无法加载备份目标，因此无法显示计划。",
-    "formLabel": "备份计划",
-    "advanced": "高级",
-    "timezoneLabel": "时区",
-    "timezoneHint": "留空则使用 UTC。",
-    "scheduleLabel": "备份频率",
-    "retentionLabel": "保留多少份备份",
+    "targetsError": "Could not load backup targets, so the schedule cannot be shown.",
+    "formLabel": "Backup schedule",
+    "advanced": "Advanced",
+    "timezoneLabel": "Time zone",
+    "timezoneHint": "Leave empty to use UTC.",
+    "scheduleLabel": "Backup frequency",
+    "retentionLabel": "How many backups to keep",
     "presets": {
       "nightly": {
-        "label": "每晚",
-        "caption": "每天 03:00"
+        "label": "Nightly",
+        "caption": "Every day at 03:00"
       },
       "sixHours": {
-        "label": "每 6 小时",
-        "caption": "每天四次"
+        "label": "Every 6 hours",
+        "caption": "Four runs a day"
       },
       "weekly": {
-        "label": "每周",
-        "caption": "周日 03:00"
+        "label": "Weekly",
+        "caption": "Sunday at 03:00"
       },
       "custom": {
-        "label": "自定义"
+        "label": "Custom"
       }
     },
     "retention": {
       "last7": {
-        "label": "最近 7 份",
-        "caption": "保留最新 7 份"
+        "label": "Last 7",
+        "caption": "Keep 7 newest"
       },
       "last30": {
-        "label": "最近 30 份",
-        "caption": "保留最新 30 份"
+        "label": "Last 30",
+        "caption": "Keep 30 newest"
       },
       "days30": {
-        "label": "30 天",
-        "caption": "删除更早的"
+        "label": "30 days",
+        "caption": "Delete older ones"
       },
       "all": {
-        "label": "全部保留",
-        "caption": "不清理"
+        "label": "Keep all",
+        "caption": "No cleanup"
       },
-      "customCaption": "在高级中设置"
+      "customCaption": "Set in Advanced"
     },
-    "removeTitle": "删除备份计划？",
-    "removeBody": "{{name}} 将不再自动备份。现有备份会保留。",
-    "removeConfirm": "删除计划"
+    "removeTitle": "Remove backup schedule?",
+    "removeBody": "There will be no more automatic backups for {{name}}. Existing backups are kept.",
+    "removeConfirm": "Remove schedule"
   },
   "providerPresets": {
-    "label": "常用目标",
+    "label": "Common destinations",
     "aws": {
       "label": "AWS S3",
-      "caption": "存储桶和密钥"
+      "caption": "Bucket and keys"
     },
     "r2": {
       "label": "Cloudflare R2",
-      "caption": "S3 API 令牌"
+      "caption": "S3 API token"
     },
     "local": {
-      "label": "本地目录",
-      "caption": "在此服务器上"
+      "label": "Local directory",
+      "caption": "On this server"
     },
     "custom": {
-      "label": "S3 兼容",
-      "caption": "MinIO、B2、Spaces 等"
+      "label": "S3 compatible",
+      "caption": "MinIO, B2, Spaces and more"
     },
     "azure": {
       "label": "Azure Blob",
-      "caption": "存储账户"
+      "caption": "Storage account"
     },
     "webdav": {
       "label": "WebDAV",
-      "caption": "Nextcloud 等"
+      "caption": "Nextcloud and others"
     },
     "sftp": {
       "label": "SFTP",
-      "caption": "任意 SSH 服务器"
+      "caption": "Any SSH server"
     },
     "share": {
-      "label": "NAS 共享",
-      "caption": "NFS 或 SMB"
+      "label": "NAS share",
+      "caption": "NFS or SMB"
     }
   },
   "restoreCompare": {
-    "title": "此次恢复会更改的内容",
-    "loading": "正在将备份与当前文件进行比较...",
-    "failed": "无法比较文件：{{error}}",
-    "retry": "重试",
-    "delete": "删除",
-    "overwrite": "覆盖",
-    "add": "新增",
-    "same": "当前文件已与此备份一致。",
-    "unchanged": "{{count}} 个文件保持不变。",
-    "leftOut": "此备份排除了 {{paths}}。其中 {{count}} 个当前文件（{{size}}）将被删除且无法找回。",
-    "acceptExcluded": "永久删除 {{paths}} 中的当前文件。此备份不包含这些文件。",
-    "incomplete": "读取期间文件发生了变化，因此可能有遗漏。",
-    "showFiles": "显示文件",
-    "truncated": "列表已截断。上方的总数是完整的。",
-    "showMore": "显示更多"
+    "title": "What this restore changes",
+    "loading": "Comparing the backup with the current files...",
+    "failed": "The files could not be compared: {{error}}",
+    "retry": "Try again",
+    "delete": "Delete",
+    "overwrite": "Overwrite",
+    "add": "Add",
+    "same": "The current files already match this backup.",
+    "unchanged": "Unchanged files: {{count}}.",
+    "leftOut": "This backup left out {{paths}}. The current files there ({{count}}, {{size}}) will be deleted and not come back.",
+    "acceptExcluded": "Delete the current files in {{paths}} for good. This backup does not contain them.",
+    "incomplete": "Files changed while they were read, so this can miss some.",
+    "showFiles": "Show files",
+    "truncated": "The list is cut. The totals above are complete.",
+    "showMore": "Show more"
   },
   "cancelRun": {
-    "canceled": "已取消",
-    "canceling": "正在取消...",
-    "keep": "继续运行",
+    "canceled": "Canceled",
+    "canceling": "Canceling...",
+    "keep": "Keep running",
     "backup": {
-      "action": "取消备份",
-      "title": "取消此备份？",
-      "body": "未完成的副本会被丢弃。已暂停的应用会恢复运行，其备份后命令仍会执行。"
+      "action": "Cancel backup",
+      "title": "Cancel this backup?",
+      "body": "The unfinished copy is thrown away. A paused app is resumed and its post-backup command still runs."
     },
     "restore": {
-      "action": "取消恢复",
-      "title": "取消此恢复？",
-      "body": "只能在恢复开始替换数据之前取消。在此之前没有任何更改。之后恢复会一直运行到结束。"
+      "action": "Cancel restore",
+      "title": "Cancel this restore?",
+      "body": "This works only until the restore starts to replace data. Until then nothing has changed. After that it runs to the end."
     },
     "drill": {
-      "action": "取消测试",
-      "title": "取消此恢复测试？",
-      "body": "测试副本会被删除。备份和线上数据不受影响。"
+      "action": "Cancel drill",
+      "title": "Cancel this restore drill?",
+      "body": "The test copy is deleted. The backup and your live data are not touched."
     }
   },
   "recipe": {
-    "title": "{{template}} 备份方案",
-    "description": "模板为此卷建议的设置。保存之前不会有任何更改。",
-    "use": "使用方案",
-    "used": "已填入下方。请检查命令，然后保存策略。",
-    "applied": "使用中",
-    "noAccess": "应用它需要此应用的 write:sensitive 权限。",
-    "offer": "{{template}} 为此卷提供了备份方案",
-    "review": "查看方案",
-    "include": "应用 {{template}} 备份方案",
-    "result": "备份方案：{{status}}。",
-    "excludes": "不包含",
-    "hooksWarning": "每次备份时，这些命令都会在应用容器内运行。",
-    "hooksKept": "保留您自己的钩子命令，不使用方案中的命令。",
-    "pause": "在归档流式传输期间暂停应用。",
-    "sqlite": "暂停可保持 SQLite 数据库一致：",
-    "afterRestore": "恢复之后",
+    "title": "{{template}} backup recipe",
+    "description": "Settings the template suggests for this volume. Nothing changes until you save.",
+    "use": "Use recipe",
+    "used": "Filled in below. Review the commands, then save the policy.",
+    "applied": "In use",
+    "noAccess": "Applying it needs the write:sensitive ability on this app.",
+    "offer": "{{template}} has a backup recipe for this volume",
+    "review": "Review recipe",
+    "include": "Apply the {{template}} backup recipe",
+    "result": "Backup recipe: {{status}}.",
+    "excludes": "Leaves out",
+    "hooksWarning": "These commands run inside the app container at every backup.",
+    "hooksKept": "Your own hook commands stay. The recipe's commands are not used.",
+    "pause": "Pauses the app while the archive streams.",
+    "sqlite": "Pausing keeps the SQLite database consistent:",
+    "afterRestore": "After a restore",
     "kind": {
-      "cache": "缓存",
-      "thumbnails": "缩略图",
-      "transcodes": "转码媒体",
-      "logs": "日志"
+      "cache": "cache",
+      "thumbnails": "thumbnails",
+      "transcodes": "converted media",
+      "logs": "logs"
     },
     "step": {
-      "immich_jobs": "在 Immich 的任务页面，对所有资源运行缩略图和视频转码任务。",
-      "nextcloud_maintenance": "关闭 Nextcloud 维护模式。备份是在该模式开启时创建的。",
-      "nextcloud_previews": "重新扫描 Nextcloud 应用数据，以便重新生成预览。"
+      "immich_jobs": "Run the thumbnail and video transcoding jobs for all assets on the Immich jobs page.",
+      "nextcloud_maintenance": "Turn Nextcloud maintenance mode off. The backup is taken while it is on.",
+      "nextcloud_previews": "Rescan the Nextcloud app data, so previews are built again."
     }
   },
   "errorHint": {
-    "credentials": "存储密钥或密钥凭据被拒绝。",
-    "bucket": "存储桶或容器不存在。",
-    "denied": "该存储账户无权执行此操作。",
-    "disk": "磁盘可用空间不足。",
-    "unreachable": "无法连接到备份目标。",
-    "link": "检查备份目标"
+    "credentials": "The storage key or secret was rejected.",
+    "bucket": "The bucket or container does not exist.",
+    "denied": "The storage account is not allowed to do this.",
+    "disk": "There is not enough free disk space.",
+    "unreachable": "The backup target could not be reached.",
+    "link": "Check backup targets"
   },
   "volumeRestore": {
-    "loadError": "无法加载到新卷的恢复记录: {{error}}",
-    "scheduleLoadError": "无法加载备份计划: {{error}}",
-    "retry": "重试",
-    "nextRun": "下次运行: {{when}}。"
+    "loadError": "Could not load restores into new volumes: {{error}}",
+    "scheduleLoadError": "Could not load the backup schedule: {{error}}",
+    "retry": "Try again",
+    "nextRun": "Next run {{when}}."
   },
   "createdTest": {
-    "ok": "“{{name}}”通过了连接测试。",
-    "failed": "已保存“{{name}}”，但连接测试失败：{{error}}。可在该目标上点击测试重试。",
-    "backUpHere": "将数据库备份到这里"
+    "ok": "\"{{name}}\" passed the connection test.",
+    "failed": "Saved \"{{name}}\", but the connection test failed: {{error}}. Use Test on the target to try again.",
+    "backUpHere": "Back up a database here"
   },
   "scheduleWords": {
-    "use": "使用 {{cron}}",
-    "hint": "也可以输入英文，例如 \"weekdays at 9:30\"。",
-    "unreadable": "无法识别该计划。请尝试 \"every 15 minutes\"、\"weekdays at 9:30\" 或 \"monthly on the 1st at 2am\"。",
-    "monthDay": "并非每个月都有这一天。最接近：\"monthly on the 28th\" 或 \"monthly on the 1st\"。",
-    "interval": "cron 无法精确表示。最接近：{{choices}}。"
+    "use": "Use {{cron}}",
+    "hint": "You can also type English words, such as \"weekdays at 9:30\".",
+    "unreadable": "Cannot read that schedule. Try \"every 15 minutes\", \"weekdays at 9:30\" or \"monthly on the 1st at 2am\".",
+    "monthDay": "Not every month has that day. Nearest: \"monthly on the 28th\" or \"monthly on the 1st\".",
+    "interval": "Cron cannot do that exactly. Nearest: {{choices}}."
   },
   "outcome": {
-    "base": "将把 {{name}} 备份到 {{target}}，下次时间 {{when}} ({{zone}})。",
-    "count": "保留份数：{{retain}}。",
-    "age": "超过以下天数的备份会被删除：{{days}}。",
-    "all": "保留所有备份。"
+    "base": "Will back up {{name}} to {{target}}, next on {{when}} ({{zone}}).",
+    "count": "Copies kept: {{retain}}.",
+    "age": "Copies older than this many days are deleted: {{days}}.",
+    "all": "Every copy is kept."
   },
   "databaseHistory": {
-    "empty": "此数据库尚无备份。请使用“{{action}}”创建第一个备份。",
-    "backUpNow": "立即备份",
-    "failedOnly": "仅失败项（{{count}}）"
+    "empty": "No backups yet for this database. Use \"{{action}}\" to take the first one.",
+    "backUpNow": "Back up now",
+    "failedOnly": "Failed only ({{count}})"
   },
   "deleteBackup": {
-    "button": "删除",
-    "title": "删除此备份？",
-    "subtitle": "此操作会永久删除这一个归档备份，包括存储的文件及其历史记录。其余备份历史和定期计划不受影响。此操作无法撤销。",
-    "cancel": "取消",
-    "deleting": "正在删除...",
-    "done": "备份已删除。",
-    "failed": "无法删除备份。"
+    "button": "Delete",
+    "title": "Delete this backup?",
+    "subtitle": "This permanently deletes this one archived backup, both the stored file and its history entry. The rest of this backup history and any recurring schedule are untouched. This cannot be undone.",
+    "cancel": "Cancel",
+    "deleting": "Deleting...",
+    "done": "Backup deleted.",
+    "failed": "Could not delete backup."
   },
   "verification": {
-    "verify": "验证",
-    "started": "已开始验证。",
-    "startedDescription": "完成后状态标记会自动更新。",
-    "failedToStart": "无法开始验证。",
-    "notVerified": "尚未验证",
-    "autoVerifying": "正在自动验证...",
-    "verifying": "正在验证...",
-    "failedAuto": "自动验证失败",
-    "failed": "验证失败",
-    "autoTitle": "在定时备份后已自动验证",
-    "autoVerified": "已自动验证",
-    "verified": "已验证"
+    "verify": "Verify",
+    "started": "Verification started.",
+    "startedDescription": "The badge updates automatically once it finishes.",
+    "failedToStart": "Could not start verification.",
+    "notVerified": "Not yet verified",
+    "autoVerifying": "Auto-verifying...",
+    "verifying": "Verifying...",
+    "failedAuto": "Failed auto-verification",
+    "failed": "Failed verification",
+    "autoTitle": "Verified automatically after the scheduled backup",
+    "autoVerified": "Auto-verified",
+    "verified": "Verified"
   },
   "cloneDialog": {
-    "button": "恢复为新实例",
-    "title": "恢复为新数据库",
-    "subtitle": "创建一个全新的数据库并将此备份恢复到其中。“{{name}}”的现有数据绝不会被改动。",
-    "nameLabel": "新数据库名称",
-    "namePlaceholder": "例如 {{name}}-staging",
-    "cancel": "取消",
-    "starting": "正在启动...",
-    "submit": "恢复为新数据库",
-    "started": "正在将备份恢复到 \"{{name}}\"。",
-    "startedDescription": "将创建并启动新数据库，待其运行后把此备份恢复进去。",
-    "failed": "无法开始恢复。"
+    "button": "Restore as new",
+    "title": "Restore as a new database",
+    "subtitle": "Creates a brand-new database and restores this backup into it. “{{name}}”’s own live data is never touched.",
+    "nameLabel": "New database name",
+    "namePlaceholder": "e.g. {{name}}-staging",
+    "cancel": "Cancel",
+    "starting": "Starting...",
+    "submit": "Restore as new database",
+    "started": "Restoring backup into \"{{name}}\".",
+    "startedDescription": "This creates and starts the new database, then restores this backup into it once it is up.",
+    "failed": "Could not start restore."
   },
   "volumeDialog": {
-    "button": "恢复为新卷",
-    "title": "恢复为新卷",
-    "subtitle": "创建一个全新的独立 Docker 卷并将此备份恢复到其中。“{{name}}”的现有内容绝不会被改动。新卷未挂载到任何应用：如需在别处使用，请按名称引用它。",
-    "nameLabel": "新卷名称（可选）",
-    "startedDescription": "将先创建新卷，再把此备份恢复进去。"
+    "button": "Restore as new volume",
+    "title": "Restore as a new volume",
+    "subtitle": "Creates a brand-new, standalone Docker volume and restores this backup into it. “{{name}}”’s own live contents are never touched. The new volume is not attached to any app: reference it by name to use it elsewhere.",
+    "nameLabel": "New volume name (optional)",
+    "startedDescription": "This creates the new volume, then restores this backup into it."
   },
   "providerPicker": {
-    "label": "存储提供商"
+    "label": "Storage provider"
   },
   "missingFields": {
-    "database": "数据库",
-    "appVolume": "应用卷",
-    "watches": "监视对象",
-    "chooseKind": "选择监视对象",
-    "noDatabases": "还没有数据库。请先在“数据库”页面创建一个。",
-    "chooseDatabase": "选择数据库",
-    "volume": "卷",
-    "noVolumes": "此应用未在 app.yaml 中声明任何命名卷。",
-    "chooseVolume": "选择卷",
-    "grace": "逾期宽限期（可选）",
-    "graceHint": "最后一次成功备份相对其计划最多可延迟多久才触发。留空则使用控制平面默认值（6h）。"
+    "database": "Database",
+    "appVolume": "App volume",
+    "watches": "Watches",
+    "chooseKind": "Choose what to watch",
+    "noDatabases": "No databases yet. Create one from the Databases page first.",
+    "chooseDatabase": "Choose a database",
+    "volume": "Volume",
+    "noVolumes": "This app has no named volumes declared in app.yaml.",
+    "chooseVolume": "Choose a volume",
+    "grace": "Overdue grace period (optional)",
+    "graceHint": "How long the last successful backup can trail its own schedule before this fires. Leave blank to use the control plane's default (6h)."
   },
   "scheduleFields": {
-    "runsOn": "按计划“{{schedule}}”运行，{{retention}}。",
-    "none": "此数据库未配置定期备份。",
-    "saved": "备份计划已保存。",
-    "saveFailed": "无法保存备份计划。",
-    "removed": "备份计划已移除。",
-    "removeFailed": "无法移除备份计划。",
-    "heading": "定时备份",
-    "removing": "正在移除...",
-    "remove": "移除计划",
-    "target": "备份目标",
-    "chooseTarget": "选择备份目标...",
-    "keepLast": "保留最近 N 个备份",
-    "noCountLimit": "0 表示不限制数量。",
-    "deleteOlder": "删除早于此天数的备份",
-    "noAgeLimit": "0 表示不限制时间。与上面的数量限制相互独立。",
-    "saving": "正在保存...",
-    "update": "更新计划",
-    "enable": "启用定时备份"
+    "runsOn": "Runs on schedule \"{{schedule}}\", {{retention}}.",
+    "none": "No recurring backup configured for this database.",
+    "saved": "Backup schedule saved.",
+    "saveFailed": "Could not save backup schedule.",
+    "removed": "Backup schedule removed.",
+    "removeFailed": "Could not remove backup schedule.",
+    "heading": "Scheduled backups",
+    "removing": "Removing...",
+    "remove": "Remove schedule",
+    "target": "Backup target",
+    "chooseTarget": "Choose a backup target...",
+    "keepLast": "Keep last N backups",
+    "noCountLimit": "0 means no limit on count.",
+    "deleteOlder": "Delete backups older than (days)",
+    "noAgeLimit": "0 means no age limit. Applies independently of the count above.",
+    "saving": "Saving...",
+    "update": "Update schedule",
+    "enable": "Enable scheduled backups"
   },
   "restoreColumns": {
-    "status": "状态",
-    "newDatabase": "新数据库",
-    "newVolume": "新卷",
-    "fromBackup": "来源备份",
-    "started": "开始时间",
-    "finished": "结束时间",
-    "asNewDatabase": "已恢复为新数据库",
-    "asNewVolume": "已恢复为新卷"
+    "status": "Status",
+    "newDatabase": "New database",
+    "newVolume": "New volume",
+    "fromBackup": "From backup",
+    "started": "Started",
+    "finished": "Finished",
+    "asNewDatabase": "Restored as new database",
+    "asNewVolume": "Restored as new volume"
   },
   "createDialog": {
-    "nameRequired": "名称为必填项",
-    "bucketRequired": "存储桶为必填项",
-    "shareRequired": "请选择网络共享",
-    "accessKeyRequired": "访问密钥 ID 为必填项",
-    "secretKeyRequired": "秘密访问密钥为必填项",
-    "privateKeyRequired": "私钥为必填项",
-    "hostKeyRequired": "请获取主机密钥并确认其指纹",
-    "pathDotDot": "路径不能包含 ..",
-    "pathInsideRoot": "路径必须位于允许的根目录内",
-    "endpointRequired": "R2、自定义和 SFTP 提供商必须填写端点",
-    "connected": "备份目标“{{name}}”已连接。",
-    "connectBucket": "连接存储桶",
-    "subtitle": "用作托管数据库备份目的地的 S3 兼容存储桶。",
-    "notConfiguredTitle": "此服务器未配置备份目标",
-    "notConfiguredBody": "控制平面启动时未设置 APP_MASTER_KEY，因此无法加密或存储存储桶凭据。请设置 APP_MASTER_KEY 并重启控制平面以启用此功能。",
-    "close": "关闭",
-    "fieldsFailed": "无法加载表单字段。请刷新页面后重试。",
-    "optional": "（可选）",
-    "hideValue": "隐藏值",
-    "showValue": "显示值",
-    "connecting": "正在连接..."
+    "nameRequired": "Name is required",
+    "bucketRequired": "Bucket is required",
+    "shareRequired": "Choose a network share",
+    "accessKeyRequired": "Access key ID is required",
+    "secretKeyRequired": "Secret access key is required",
+    "privateKeyRequired": "Private key is required",
+    "hostKeyRequired": "Fetch the host key and confirm its fingerprint",
+    "pathDotDot": "Path must not contain ..",
+    "pathInsideRoot": "Path must stay inside the allowed root",
+    "endpointRequired": "Endpoint is required for R2, custom and SFTP providers",
+    "connected": "Backup target \"{{name}}\" connected.",
+    "connectBucket": "Connect bucket",
+    "subtitle": "An S3-compatible bucket to use as a backup destination for managed databases.",
+    "notConfiguredTitle": "Backup targets are not configured on this server",
+    "notConfiguredBody": "The control plane was started without APP_MASTER_KEY set, so it cannot encrypt or store bucket credentials. Set APP_MASTER_KEY and restart the control plane to enable this.",
+    "close": "Close",
+    "fieldsFailed": "The form fields could not be loaded. Reload the page and try again.",
+    "optional": "(optional)",
+    "hideValue": "Hide value",
+    "showValue": "Show value",
+    "connecting": "Connecting..."
   },
   "section": {
-    "noTargets": "尚未连接任何备份目标。",
-    "connectBucket": "在设置中连接存储桶",
-    "started": "备份已开始。",
-    "startedDescription": "完成后此列表会自动更新。",
-    "startFailed": "无法开始备份。",
-    "target": "备份目标",
-    "chooseTarget": "选择备份目标...",
-    "starting": "正在开始...",
-    "download": "下载",
-    "loadOlderFailed": "无法加载更早的备份",
-    "status": "状态",
-    "columnTarget": "目标",
-    "size": "大小",
-    "startedAt": "开始时间",
-    "finishedAt": "完成时间",
-    "verification": "验证",
-    "deletedTarget": "已删除的目标",
-    "title": "备份"
+    "noTargets": "No backup targets connected yet.",
+    "connectBucket": "Connect a bucket in Settings",
+    "started": "Backup started.",
+    "startedDescription": "This list updates automatically once it finishes.",
+    "startFailed": "Could not start backup.",
+    "target": "Backup target",
+    "chooseTarget": "Choose a backup target...",
+    "starting": "Starting...",
+    "download": "Download",
+    "loadOlderFailed": "failed to load older backups",
+    "status": "Status",
+    "columnTarget": "Target",
+    "size": "Size",
+    "startedAt": "Started",
+    "finishedAt": "Finished",
+    "verification": "Verification",
+    "deletedTarget": "Deleted target",
+    "title": "Backups"
   },
   "destinationTest": {
-    "testing": "正在测试目标...",
-    "stale": "信息已更改，请重新测试。",
-    "passed": "一切正常（{{ms}} 毫秒）。测试文件已删除。",
-    "failed": "测试失败。",
+    "testing": "Testing the destination...",
+    "stale": "The details changed. Test again.",
+    "passed": "Everything works ({{ms}} ms). The test file was removed.",
+    "failed": "The test failed.",
     "steps": {
-      "reach": "连接服务器",
-      "sign_in": "登录",
-      "write": "写入测试文件",
-      "read_back": "读回",
-      "delete": "删除"
+      "reach": "Reach the server",
+      "sign_in": "Sign in",
+      "write": "Write a test file",
+      "read_back": "Read it back",
+      "delete": "Delete it"
     },
     "status": {
-      "ok": "通过",
-      "failed": "失败",
-      "skipped": "未执行"
+      "ok": "passed",
+      "failed": "failed",
+      "skipped": "not run"
     },
-    "test": "测试",
-    "saveAnyway": "仍然保存",
-    "needPass": "修复失败项后重新测试，或将其保存为不可用。",
-    "needTest": "保存前请先测试目标。",
-    "savedBroken": "{{name}} 已保存，并标记为不可用。",
-    "cloudDrive": "使用 Google Drive、Dropbox 或 OneDrive？",
-    "otherTypes": "其他目标类型",
+    "test": "Test",
+    "saveAnyway": "Save anyway",
+    "needPass": "Fix what failed and test again, or save it as not working.",
+    "needTest": "Test the destination before saving it.",
+    "savedBroken": "{{name}} was saved, marked as not working.",
+    "cloudDrive": "Using Google Drive, Dropbox or OneDrive?",
+    "otherTypes": "Other destination types",
     "reason": {
-      "untestable": "此服务器无法测试这种类型的目标。",
-      "address_private": "该地址位于私有或保留网络，已被拒绝。如果它属于你，请开启 {{setting}}；元数据和链路本地地址仍会被拒绝。",
-      "host_key_mismatch": "服务器提供的主机密钥与固定的不一致。请重新扫描并核对指纹。",
-      "tls_untrusted": "服务器的 TLS 证书不受信任。",
-      "not_allowed_write": "密钥已接受，但无权在此写入文件。",
-      "not_allowed_read_back": "密钥已接受，但无权在此读取文件。",
-      "not_allowed_delete": "密钥已接受，但无权在此删除文件。",
-      "sign_in_refused": "登录被拒绝：请检查用户名或访问密钥以及密钥值。",
-      "region_wrong": "请求被拒绝，通常是因为存储桶位于另一个区域。",
-      "bucket_missing": "此处不存在该存储桶或容器：请检查名称。",
-      "not_storage_api": "该地址没有返回写入的内容：请确认它是存储 API 而不是网页控制台。",
-      "host_not_found": "找不到该主机名。",
-      "no_answer": "该地址没有响应：请检查主机和端口。",
-      "folder_unwritable": "文件夹不存在，或服务器无法写入。",
-      "share_mount": "无法挂载网络共享：请检查共享。",
-      "folder_missing": "服务器上不存在该文件夹。",
-      "refused_write": "目标拒绝写入测试文件。",
-      "refused_read_back": "目标拒绝读回测试文件。",
-      "refused_delete": "目标拒绝删除测试文件。"
+      "untestable": "This destination type cannot be tested on this server.",
+      "address_private": "That address is on a private or reserved network and is refused. Turn on {{setting}} if it is yours; metadata and link-local addresses stay refused.",
+      "host_key_mismatch": "The server presented a different host key than the pinned one. Scan it again and check the fingerprint.",
+      "tls_untrusted": "The server's TLS certificate is not trusted.",
+      "not_allowed_write": "The key is accepted but is not allowed to write files here.",
+      "not_allowed_read_back": "The key is accepted but is not allowed to read files here.",
+      "not_allowed_delete": "The key is accepted but is not allowed to delete files here.",
+      "sign_in_refused": "The sign in was refused: check the username or access key and the secret.",
+      "region_wrong": "The request was refused, usually because the bucket is in another region.",
+      "bucket_missing": "That bucket or container does not exist here: check its name.",
+      "not_storage_api": "The address did not return what was written: check it is the storage API, not a web console.",
+      "host_not_found": "That host name could not be found.",
+      "no_answer": "No answer from that address: check the host and port.",
+      "folder_unwritable": "The folder is missing or the server cannot write to it.",
+      "share_mount": "The network share could not be mounted: check the share.",
+      "folder_missing": "That folder does not exist on the server.",
+      "refused_write": "The destination refused to write the test file.",
+      "refused_read_back": "The destination refused to read back the test file.",
+      "refused_delete": "The destination refused to delete the test file."
     }
   },
   "loss": {
-    "question": "最多能丢失多少数据？",
+    "question": "How much can you lose?",
     "day": {
-      "title": "一天",
-      "detail": "每晚备份一次"
+      "title": "A day",
+      "detail": "One backup a night"
     },
     "hour": {
-      "title": "一小时",
-      "detail": "每小时备份一次"
+      "title": "An hour",
+      "detail": "A backup every hour"
     },
     "minutes": {
-      "title": "几分钟",
-      "detail": "每晚基础备份加变更日志"
+      "title": "Minutes",
+      "detail": "Nightly base plus the change log"
     },
     "engine": {
-      "wal": "Postgres 可以传送预写日志 (WAL)，因此可恢复到某个时间点。首次 03:00 基础备份后生效，可能会重启数据库。",
-      "binlog": "此数据库可以传送二进制日志 (binlog)，因此可恢复到某个时间点。首次 03:00 基础备份后生效，可能会重启数据库。",
-      "oplog": "MongoDB 可以传送 oplog，因此可恢复到某个时间点。开启时会重启数据库。",
-      "snapshot": "此引擎只能做快照：恢复只能回到上一次备份，无法做到只丢几分钟。",
-      "mixed": "这里只设置备份。分钟级恢复需在每个数据库上单独开启，且仅支持 Postgres、MySQL、MariaDB 和 MongoDB。"
+      "wal": "Postgres can ship its write-ahead log (WAL), so minutes restores to a point in time. It starts after the first 03:00 base backup and may restart the database.",
+      "binlog": "This database can ship its binary log (binlog), so minutes restores to a point in time. It starts after the first 03:00 base backup and may restart the database.",
+      "oplog": "MongoDB can ship its oplog, so minutes restores to a point in time. Turning it on restarts the database.",
+      "snapshot": "This engine only takes snapshots: a restore goes back to the last backup. Minutes is not possible.",
+      "mixed": "This sets backups only. Recovery to the minute is turned on per database, and only for Postgres, MySQL, MariaDB and MongoDB."
     },
     "blocked": {
-      "remoteNode": "分钟级恢复要求数据库位于控制平面所在服务器。",
-      "needsS3": "分钟级恢复需要 S3 兼容的目标。"
+      "remoteNode": "Minutes needs the database on the control plane's own server.",
+      "needsS3": "Minutes needs an S3 compatible destination."
     }
   }
 }
