@@ -1,49 +1,49 @@
 {
   "certBadge": {
-    "expired": "Certificat expiré",
-    "revoked": "Certificat révoqué",
-    "unknown": "Expiration du certificat inconnue",
-    "today": "Le certificat expire aujourd'hui",
-    "days_one": "Le certificat expire dans {{count}} jour",
-    "days_other": "Le certificat expire dans {{count}} jours",
-    "agentOutdated": "Agent {{version}} obsolète",
-    "agentOutdatedUnknown": "Agent obsolète, version inconnue",
-    "agentMinimum": "Version d'agent minimale prise en charge : {{version}}"
+    "expired": "Cert expired",
+    "revoked": "Cert revoked",
+    "unknown": "Cert expiry unknown",
+    "today": "Cert expires today",
+    "agentOutdated": "Agent {{version}} outdated",
+    "agentOutdatedUnknown": "Agent outdated, version unknown",
+    "agentMinimum": "Minimum supported agent version is {{version}}",
+    "days_one": "Cert expires in {{count}} day",
+    "days_other": "Cert expires in {{count}} days"
   },
   "connections": {
-    "title": "Historique de connexion",
-    "loading": "Chargement de l'historique de connexion",
-    "unavailable": "L'historique est indisponible pour le moment.",
-    "empty": "Aucun changement d'état enregistré pour l'instant.",
-    "to": "vers"
+    "title": "Connection history",
+    "loading": "Loading connection history",
+    "unavailable": "History is unavailable right now.",
+    "empty": "No status changes recorded yet.",
+    "to": "to"
   },
   "gpu": {
-    "ready": "Prêt",
-    "runtimeMissing": "Runtime NVIDIA manquant",
-    "runtimeHint": "Installez NVIDIA Container Toolkit sur ce serveur et redémarrez Docker pour que les applications et les modèles puissent utiliser le GPU.",
-    "reserved": "GPU réservés : {{reserved}} sur {{total}} ({{free}} libres)",
-    "vram": "VRAM {{used}} sur {{total}}",
-    "reservedBy": "Réservé par",
-    "driver": "Pilote {{version}}"
+    "ready": "Ready",
+    "runtimeMissing": "NVIDIA runtime missing",
+    "runtimeHint": "Install the NVIDIA Container Toolkit on this server and restart Docker so apps and models can use the GPU.",
+    "reserved": "GPUs reserved {{reserved}} of {{total}} ({{free}} free)",
+    "vram": "VRAM {{used}} of {{total}}",
+    "reservedBy": "Reserved by",
+    "driver": "Driver {{version}}"
   },
   "history": {
-    "loadOlder": "Charger les plus anciens",
-    "loadFailed": "Impossible de charger les événements plus anciens."
+    "loadOlder": "Load older",
+    "loadFailed": "Could not load older events."
   },
   "timeline": {
-    "title": "Chronologie",
-    "empty": "Rien ne s'est encore passé sur ce nœud.",
-    "loadFailed": "Impossible de charger la chronologie.",
+    "title": "Timeline",
+    "empty": "Nothing has happened to this node yet.",
+    "loadFailed": "Could not load the timeline.",
     "step": {
-      "unreachable": "Le nœud ne répond plus",
-      "recovering": "Le nœud est de retour, délai avant clôture",
-      "resolved": "Nœud rétabli, panne clôturée",
-      "lost": "Nœud déclaré perdu",
-      "move": "{{name}} déplacé vers {{target}}",
-      "fail": "{{name}} n'a pas pu être déplacé",
-      "fence": "Copie obsolète de {{name}} arrêtée",
-      "wait": "Attente du retour du nœud pour {{name}}",
-      "restore": "{{name}} placé sur {{target}} pour restauration"
+      "unreachable": "Node stopped answering",
+      "recovering": "Node is back, holding before it is cleared",
+      "resolved": "Node recovered, failure cleared",
+      "lost": "Node marked lost",
+      "move": "{{name}} moved to {{target}}",
+      "fail": "{{name}} could not be moved",
+      "fence": "Stale copy of {{name}} stopped",
+      "wait": "Waiting for the node to return for {{name}}",
+      "restore": "{{name}} placed on {{target}} for restore"
     }
   }
 }
