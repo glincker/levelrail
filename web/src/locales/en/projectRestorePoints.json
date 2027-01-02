@@ -12,8 +12,6 @@
   "restoreDescription": "Every app, database and volume in the point is returned to the moment it was taken.",
   "restoreStops": "The project is stopped while it is restored, then started again.",
   "restoreSafety": "A safety restore point is taken first, so this restore can itself be undone.",
-  "items_one": "{{count}} item",
-  "items_other": "{{count}} items",
   "restoreStatus": "Restore {{status}}",
   "status": {
     "running": "Running",
@@ -38,5 +36,7 @@
   },
   "deleteTitle": "Delete restore point?",
   "deleteDescription": "The safety copy taken {{date}} is deleted for good. It holds:",
-  "deleteDescriptionEmpty": "The safety copy taken {{date}} is deleted for good. It captured nothing."
+  "deleteDescriptionEmpty": "The safety copy taken {{date}} is deleted for good. It captured nothing.",
+  "items_one": "{{count}} item",
+  "items_other": "{{count}} items"
 }
