@@ -1,13 +1,13 @@
 {
-  "title": "Envíos de formularios",
-  "description": "Las entradas más recientes de todos los sitios, sin spam.",
-  "retry": "Reintentar",
-  "checking_one": "Aún se comprueba {{count}} aplicación.",
-  "checking_other": "Aún se comprueban {{count}} aplicaciones.",
-  "failedReads_one": "Falló {{count}} lectura.",
-  "failedReads_other": "Fallaron {{count}} lecturas.",
-  "emptyTitle": "Aún no hay envíos",
-  "emptyDescription": "Aquí aparecen las entradas de los formularios de contacto.",
-  "deniedTitle": "Sin permiso para leer las entradas",
-  "deniedDescription": "Para leer los envíos hace falta permiso sobre datos sensibles."
+  "title": "Form submissions",
+  "description": "Newest entries from every site, spam left out.",
+  "retry": "Retry",
+  "emptyTitle": "No submissions yet",
+  "emptyDescription": "Contact form entries show up here.",
+  "deniedTitle": "No permission to read entries",
+  "deniedDescription": "Reading submissions needs permission for sensitive data.",
+  "checking_one": "Still checking {{count}} app.",
+  "checking_other": "Still checking {{count}} apps.",
+  "failedReads_one": "{{count}} read failed.",
+  "failedReads_other": "{{count}} reads failed."
 }
