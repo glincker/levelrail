@@ -1,0 +1,700 @@
+{
+  "logsAround": "Logs of {{app}} around this time",
+  "nodeMetrics": {
+    "title": "Server metrics",
+    "asOf": "As of {{time}}.",
+    "aboutLabel": "What these charts count",
+    "about": "CPU, memory, network and disk I/O add up the app containers on this server, not the whole host, and leave out databases. Disk space and host memory are real host readings, collected only on the control plane server.",
+    "percentUsed": "{{percent}}% used",
+    "percentAvailable": "{{percent}}% available",
+    "diskSpace": "Disk space",
+    "hostMemory": "Memory (host)",
+    "used": "Used",
+    "total": "Total",
+    "available": "Available",
+    "summed_one": "Summed across {{count}} container",
+    "summed_two": "Summed across {{count}} containers",
+    "summed_other": "Summed across {{count}} containers"
+  },
+  "chart": {
+    "noData": "No data in this range.",
+    "noContainers": "No app containers run on this server, so there is nothing to add up.",
+    "noHostData": "Host readings are collected only on the control plane server."
+  },
+  "compare": {
+    "toggle": "Compare to previous period",
+    "previousPeriod": "Previous period",
+    "previous5xx": "5xx, previous period",
+    "previousP95": "p95, previous period"
+  },
+  "charts": {
+    "cpu": "CPU",
+    "memory": "Memory",
+    "network": "Network I/O",
+    "disk": "Disk I/O",
+    "build": "Build duration",
+    "requestRate": "Request rate",
+    "requestRateHint": "Requests per second at the ingress",
+    "requests": "Requests",
+    "errorRate": "Error rate",
+    "errorRateHint": "Share of requests answered with 4xx and 5xx",
+    "latency": "Latency",
+    "latencyHint": "p95 {{p95}} ms over this range",
+    "memoryLimit": "limit {{limit}}, using {{usage}}",
+    "cpuUnit": "Percent of one core",
+    "cpuAlertLine": "Alert {{percent}}%"
+  },
+  "chartAlert": {
+    "button": "Alert me",
+    "buttonFor": "Alert me about {{chart}}",
+    "titleCpu": "CPU alert for {{app}}",
+    "titleMemory": "Memory alert for {{app}}",
+    "found": "Highest value from {{from}} to {{to}} was {{highest}}. The limit is set {{headroom}}% above it: {{limit}}.",
+    "capped": "Highest value from {{from}} to {{to}} was {{highest}}. The limit is held at {{limit}}, {{cap}}% of the memory limit ({{memoryLimit}}), so the alert can still fire.",
+    "none": {
+      "noData": "No limit is suggested: there are no readings from {{from}} to {{to}}. Enter one.",
+      "zero": "No limit is suggested: every reading from {{from}} to {{to}} is zero. Enter one.",
+      "fewPoints": "No limit is suggested: {{points}} readings from {{from}} to {{to}}, at least {{min}} are needed. Enter one.",
+      "shortRange": "No limit is suggested: the shown time ({{from}} to {{to}}) is under {{minutes}} minutes. Enter one."
+    },
+    "replicaNote": "With several copies of the app, the rule checks the busiest one. The chart shows their average.",
+    "platform": "A built-in CPU alert already watches every app at {{percent}}%.",
+    "limitCpu": "Limit (% of one core)",
+    "limitMemory": "Limit (MiB)",
+    "duration": "For at least",
+    "enterLimit": "Enter a limit above zero.",
+    "crossings": "Times the shown readings went above this limit: {{times}}",
+    "channel": "Notify channel",
+    "noChannelOption": "No channel",
+    "nobody": "Without a channel nobody would be told.",
+    "channelsUnknown": "Channels could not be read, so nobody may be told.",
+    "channelsLink": "Notification channels",
+    "exists": "This app already has a rule for this metric.",
+    "existingRule": "{{name}}: {{comparator}} {{limit}}",
+    "existingDisabled": "{{name}}: {{comparator}} {{limit}} (disabled)",
+    "openAlerts": "Open the app's alerts",
+    "checking": "Checking existing rules...",
+    "rulesError": "Existing rules could not be read, so nothing can be created: {{message}}",
+    "noPermission": "You do not have permission to manage alerts for this app.",
+    "unclear": "No clear answer. The rule list does not show the rule. You can try again.",
+    "foundAfter": "No clear answer, but the rule is there.",
+    "unread": "Unclear whether the rule was created. Check the rules again before another try.",
+    "checkAgain": "Check again",
+    "close": "Close",
+    "create": "Create rule",
+    "creating": "Creating...",
+    "created": "Alert rule \"{{name}}\" created."
+  },
+  "series": {
+    "CPU": "CPU",
+    "usage": "Usage",
+    "limit": "Limit",
+    "received": "Received",
+    "sent": "Sent",
+    "read": "Read",
+    "write": "Write",
+    "duration": "Duration"
+  },
+  "chartNotes": {
+    "label": "Chart note",
+    "placeholder": "Note on these charts, for example: sale started",
+    "addNow": "Add note now",
+    "addSelected": "Add note at selected time",
+    "tooltip": "Note: {{text}} ({{author}}, {{time}})",
+    "byline": "{{author}}, {{time}}",
+    "delete": "Delete",
+    "deleteNote": "Delete note: {{text}}",
+    "deleted": "Note deleted"
+  },
+  "markers": {
+    "deploy": "{{status}} deploy: {{image}}, started {{time}}",
+    "restart": "{{count}} container restart(s) at {{time}}",
+    "delta": "Average before {{before}}, after {{after}} ({{change}})"
+  },
+  "deployStatus": {
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "running": "Running",
+    "held": "Held (frozen)",
+    "awaiting_approval": "Awaiting approval",
+    "superseded": "Superseded",
+    "queued": "Queued",
+    "canceled": "Canceled",
+    "pending": "Queued until node returns",
+    "refused": "Refused"
+  },
+  "deployDetails": {
+    "title": "{{status}} deploy",
+    "image": "Image",
+    "commit": "Commit",
+    "source": "Triggered by",
+    "duration": "Duration",
+    "error": "Error",
+    "openLogs": "Open deploy logs",
+    "copyImage": "Copy image",
+    "copyCommit": "Copy commit SHA"
+  },
+  "dashboard": {
+    "title": "Metrics",
+    "summary": "As of {{time}}. {{deploys}} deploys in this range. Dashed lines mark deploys (green succeeded, red failed, gray running) and amber lines mark container restarts.",
+    "restarts": "Restarts: {{count}} in this range.",
+    "hint": "Select a chart to investigate that moment. Select a marker for the deploy details."
+  },
+  "range": {
+    "invalidTime": "Enter a valid local date and time.",
+    "invalidOrder": "The end must be later than the start.",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply range"
+  },
+  "requests": {
+    "unavailable": "Request metrics unavailable: {{message}}",
+    "empty": "No request traffic in this range. Request rate, error rate and latency appear here once the app receives requests through its domain."
+  },
+  "investigation": {
+    "title": "Investigation",
+    "heading": "Investigating {{time}}",
+    "window": "Window {{from}} to {{to}}, compared with the window before it.",
+    "viewLogs": "View logs at this time",
+    "clear": "Clear selection",
+    "beforeAfter": "Before and during",
+    "baseline": "Before",
+    "during": "During",
+    "metric": {
+      "rate": "Request rate",
+      "p50": "p50 latency",
+      "p95": "p95 latency",
+      "p99": "p99 latency",
+      "err4": "4xx rate",
+      "err5": "5xx rate"
+    },
+    "noTraffic": "No request traffic in this window.",
+    "topRoutes": "Top routes",
+    "noRoutes": "No routes recorded in this window.",
+    "routesUnavailable": "Per route statistics are not available on this control plane.",
+    "route": "Route",
+    "requests": "Requests",
+    "avg": "Avg",
+    "statusCodes": "Status codes",
+    "whatChanged": "What changed",
+    "noChanges": "Nothing changed around this time.",
+    "likelyCause": "Likely cause",
+    "aboutLikelyCause": "About likely cause",
+    "likelyCauseHelp": "A heuristic, not a diagnosis: the most recent change that took effect before the alert (a deploy, rollback, config, env, domain, scaling or load balancer change). Restarts and maintenance are never picked. Something earlier, or something outside this platform, can still be the real cause."
+  },
+  "logs": {
+    "serviceFilter": {
+      "label": "Service"
+    },
+    "container": "Container",
+    "allContainers": "All containers",
+    "stream": "Stream",
+    "anyStream": "stdout and stderr",
+    "minLevel": "Minimum level",
+    "anyLevel": "Any level",
+    "jsonFields": "JSON fields",
+    "fieldKey": "field.path",
+    "fieldOp": "Operator",
+    "fieldValue": "value",
+    "addFilter": "Add filter",
+    "removeFilter": "Remove filter {{filter}}",
+    "copyPermalink": "Copy permalink",
+    "copied": "Copied",
+    "matching": "matching \"{{query}}\"",
+    "output": "Log output",
+    "exitFullscreen": "Exit fullscreen",
+    "viewFullscreen": "View fullscreen"
+  },
+  "live": {
+    "pause": "Pause live tail",
+    "resume": "Resume ({{count}} new lines)"
+  },
+  "failure": {
+    "title": "Failure context",
+    "crashloopTitle": "This app is crashlooping",
+    "deployFailedTitle": "The latest deploy failed",
+    "deploySummary": "Deploy of {{image}} did not complete. These are the last lines of its output.",
+    "copy": "Copy lines",
+    "openDeployLogs": "Open deploy logs",
+    "openLogs": "Open full logs",
+    "noLines": "No log lines were captured for this failure.",
+    "lastLine": "Last line:",
+    "showing": "Showing the last {{shown}} of {{total}} lines.",
+    "linesLabel": "Last log lines of the failing container",
+    "expand": "Show details",
+    "collapse": "Hide details"
+  },
+  "containerExit": {
+    "exitedAt": "The container exited with code {{code}} at {{time}}",
+    "exited": "The container exited with code {{code}}",
+    "oomAt": "The container was killed for exceeding its memory limit at {{time}}",
+    "oom": "The container was killed for exceeding its memory limit",
+    "deployTitle": "Why this release stopped",
+    "deploySummary": "Container {{container}} stopped before it could serve. These are the last lines it printed.",
+    "noLines": "The container printed nothing before it stopped.",
+    "showing": "Last {{count}} lines",
+    "linesLabel": "Last lines the container printed",
+    "hint": "An image whose entrypoint needs a subcommand (for example serve) prints its help and exits 0 when none is given: set the command and redeploy."
+  },
+  "liveLogs": {
+    "replayNote": "Shows the last {{count}} lines, then new ones as they arrive.",
+    "searchOlder": "Search older lines",
+    "reconnect": "Reconnect now",
+    "lineCount": "{{count}} lines (recent context, then live)",
+    "lastOutput": "{{count}} lines: the last output of the stopped container",
+    "waiting": "Waiting for log output...",
+    "noContainer": "No container is running to produce logs: {{reason}}",
+    "viewDeploys": "Show last deploy log",
+    "neverDeployedTitle": "No logs yet",
+    "neverDeployedBody": "Logs appear after the first deploy.",
+    "neverDeployedAction": "Go to deploys"
+  },
+  "connection": {
+    "connecting": "Connecting...",
+    "open": "Live",
+    "error": "Reconnecting...",
+    "notRunning": "Not running",
+    "noContainer": "No container"
+  },
+  "databaseRule": {
+    "scope": "Watch",
+    "scopeApp": "This app",
+    "scopeHint": "Database metrics only exist for a database this app links. Choose it here, or the rule never fires.",
+    "kind": {
+      "database_disk_high": "Database disk high",
+      "database_connections_high": "Database connections high",
+      "database_down": "Database down",
+      "database_backup_stale": "Database backup stale"
+    },
+    "database": "Database",
+    "choose": "Choose a database",
+    "noDatabases": "No databases yet. Create one from the Databases page first.",
+    "thresholdPercent": "Alert at (percent)",
+    "thresholdHours": "Alert when the last good backup is older than (hours)",
+    "hint": {
+      "database_disk_high": "Fires while the data disk is at or above this percentage. Leave 0 for the default (85).",
+      "database_connections_high": "Fires while open connections are at or above this percentage of the limit. Leave 0 for the default (80).",
+      "database_down": "Fires while the database is not accepting connections.",
+      "database_backup_stale": "Fires when the newest successful backup is older than this. Leave 0 for the default (26 hours)."
+    }
+  },
+  "alertKinds": {
+    "whatToDo": "What to do",
+    "backup_failed": {
+      "label": "Backup failed",
+      "description": "Fires when a scheduled backup does not complete.",
+      "action": "Open the failed backup run to read its error, fix the cause, then run a backup to confirm it succeeds."
+    },
+    "deploy_failed": {
+      "label": "Deploy failed",
+      "description": "Fires when a deploy stops before the new release serves traffic.",
+      "action": "Read the deploy's logs to see why it stopped, fix the cause, then deploy again."
+    },
+    "monitor_down": {
+      "label": "Monitor down",
+      "description": "Fires when an uptime monitor stays down after its confirmation checks, and resolves once it has recovered.",
+      "action": "Open the monitor's results to see the failing reason, then fix the target or its network path."
+    },
+    "monitor_unknown": {
+      "label": "Monitor state unknown",
+      "description": "Fires when an uptime monitor goes several check rounds without enough location answers to judge it, and resolves once it can be judged again.",
+      "action": "Check that the monitor's nodes are online and their agents up to date, then open its location results."
+    },
+    "oom_killed": {
+      "label": "OOM killed",
+      "description": "Fires when the kernel kills this app's container for running out of memory, repeatedly inside the restart window.",
+      "action": "Raise the app's memory limit or fix the leak, then redeploy and watch the memory chart."
+    },
+    "database_down": {
+      "label": "Database down",
+      "description": "Fires while the database is not accepting connections.",
+      "action": "Check the database's logs and restart it if it has stopped."
+    },
+    "database_backup_stale": {
+      "label": "Database backup stale",
+      "description": "Fires when the newest successful backup is older than the limit you set.",
+      "action": "Check the database's backup schedule and recent backup runs, then run a backup now."
+    },
+    "database_disk_high": {
+      "label": "Database disk high",
+      "description": "Fires while the database's data disk is at or above the threshold.",
+      "action": "Free space on the data disk or grow it before the database runs out of room."
+    },
+    "database_connections_high": {
+      "label": "Database connections high",
+      "description": "Fires while open connections are close to the database's limit.",
+      "action": "Look for idle or leaked connections in your apps, or raise the connection limit."
+    },
+    "node_disk_space": {
+      "label": "Node disk space",
+      "description": "Fires when a node's disk is nearly full.",
+      "action": "Remove unused images and old logs on the node, or move workloads to another node."
+    },
+    "email_delivery_failing": {
+      "label": "Email delivery failing",
+      "description": "Fires while outbound emails keep failing to send.",
+      "action": "Check the email provider's settings and recent delivery errors, then send a test email."
+    },
+    "mesh_link_down": {
+      "label": "Private link down",
+      "description": "Fires when the private link between two servers stays down.",
+      "action": "Check that UDP 51820 is open between the two servers, then open Network to see which link is down."
+    },
+    "ups_on_battery": {
+      "label": "UPS on battery",
+      "description": "Fires while the UPS reports that the server is running on battery.",
+      "action": "Check the power supply. Ordered stop, when on, acts only once the battery runs low."
+    },
+    "cleanup_failing": {
+      "label": "Data cleanup failing",
+      "description": "Fires while scheduled or manual data cleanup runs keep failing.",
+      "action": "Open Cleanup, read the error on the failed run, then run that data type again."
+    },
+    "job_failing": {
+      "label": "Job failing",
+      "description": "Fires once per failing job on this app that has alert on failure turned on, rate limited per job.",
+      "action": "Open the job's run history to read the failed run's logs, fix the cause, then run it now to confirm."
+    },
+    "database_crash_loop": {
+      "label": "Database crash loop",
+      "description": "Fires while a database container keeps restarting.",
+      "action": "Open the database logs, fix the error that stops it from starting, then restart it."
+    },
+    "database_disk_growth": {
+      "label": "Database disk filling",
+      "description": "Fires when the last 7 days of growth say the data volume will fill within the warning or critical days.",
+      "action": "Delete data you no longer need or grow the data volume before it fills."
+    },
+    "database_connections_saturated": {
+      "label": "Database out of connections",
+      "description": "Fires while connections in use stay over the saturation percent of the database limit.",
+      "action": "Close idle or leaked connections, add a pooler or raise the connection limit."
+    },
+    "database_backup_missing": {
+      "label": "Database backup missing",
+      "description": "Fires when a database has no recent successful backup, or holds real data with no backup storage.",
+      "action": "Set up backup storage for the database, then run a backup now."
+    },
+    "database_cache_hit_low": {
+      "label": "Database cache hit ratio low",
+      "description": "Fires while the share of block reads served from cache stays under the limit.",
+      "action": "Give the database more memory or tune queries that scan large tables."
+    },
+    "database_long_queries": {
+      "label": "Database has long running queries",
+      "description": "Fires while statements keep running longer than the long query threshold.",
+      "action": "Open the active queries view and cancel or tune them."
+    },
+    "query_watch": {
+      "label": "Watched query condition",
+      "description": "Fires while a watched saved query meets its condition on the first cell of its first row.",
+      "action": "Open the database console, check the watched query and its current number, then fix the data or change the watch."
+    },
+    "volume_usage": {
+      "label": "App volume needs attention",
+      "description": "Fires when an app volume passes its size limit, is about to fill, grows too fast, stops reporting, or its backup is overdue.",
+      "action": "Free space in the volume, raise its budget, or check its node and backup schedule."
+    },
+    "secret_expiring": {
+      "label": "Secret expiring",
+      "description": "Fires once per secret at each warning step as an app secret nears its expiry date.",
+      "action": "Rotate the secret with its provider, store the new value, then set a new expiry date."
+    },
+    "cost_anomaly": {
+      "label": "Cost anomaly",
+      "description": "Fires when an app, or the total, costs far more today than its usual daily cost.",
+      "action": "Open the costs page to see the top driver, then check recent deploys, scaling and traffic for that app."
+    },
+    "cert_served_mismatch": {
+      "label": "Served certificate mismatch",
+      "description": "Fires while a routed host serves a certificate other than the expected one.",
+      "action": "Open Certificates, check the served status of the host, then run Fix my HTTPS."
+    }
+  },
+  "budgetThreshold": {
+    "hint": "Fires while any project or team budget (Usage and cost) has reached its warning level, gone over its limit, or is forecast to overrun this month. It notifies again only when a new level is crossed."
+  },
+  "alerts": {
+    "noChannelWarning": "No notification channel is set, so this rule will fire without notifying anyone. Choose a channel above, or connect one in Settings > Notification channels."
+  },
+  "explorer": {
+    "title": "Top error signatures",
+    "subtitle": "Similar error lines grouped together, with numbers, ids and timestamps ignored.",
+    "firstSeen": "first seen {{time}}",
+    "lastSeen": "last seen {{time}}",
+    "newBadge": "New",
+    "sparkline": "Trend of {{count}} occurrences over the selected range",
+    "viewLines": "View lines",
+    "alertOnThis": "Alert on this",
+    "noNew": "No new error types in this range.",
+    "empty": "No error lines in this range.",
+    "emptyHint": "Widen the time range or check back after the next deploy.",
+    "truncated": "Only the newest {{rows}} lines were read. Narrow the range for exact counts.",
+    "saved": "Saved",
+    "orderLabel": "Result order",
+    "orderNewest": "Newest",
+    "orderRelevance": "Relevance",
+    "savedHeading": "Saved queries",
+    "savedEmpty": "No saved queries for this app yet.",
+    "recent": "Recent",
+    "saveName": "Name for the current search",
+    "saveCurrent": "Save current search",
+    "saveNeedsFilter": "Add a search, level or field filter to save it.",
+    "shareWithTeam": "Share with everyone who can see this app",
+    "pinToApp": "Pin to this app",
+    "savedToast": "Query saved.",
+    "deleteSaved": "Delete saved query {{name}}",
+    "alertFromSearch": "Alert on this",
+    "alertTitle": "Create a log alert",
+    "alertDescription": "Fires when matching lines reach the threshold inside the window. Checked every minute from stored logs.",
+    "alertAnyLine": "Any line at or above {{level}}",
+    "alertDefaultName": "{{app}} log alert",
+    "alertName": "Name",
+    "alertMode": "Alert type",
+    "modeCount": "Matches at least",
+    "modeRate": "Lines per minute at least",
+    "alertThreshold": "Threshold",
+    "alertWindow": "Window",
+    "inWindow": "in {{window}}",
+    "cooldown": "Cooldown",
+    "channel": "Notification channel",
+    "channelNone": "No channel",
+    "cancel": "Cancel",
+    "createAlert": "Create alert",
+    "alertCreated": "Alert rule \"{{name}}\" created.",
+    "wrap": "Wrap",
+    "collapse": "Collapse",
+    "collapseHint": "Fold repeated lines into one row with a count. Turn off to see every raw line.",
+    "entryDetail": "Log line",
+    "copyLine": "Copy line",
+    "closeDetail": "Close detail",
+    "filterByField": "Filter by {{field}}",
+    "context": "Surrounding lines",
+    "loading": "Loading...",
+    "signatureFilter": "Showing lines of error signature {{id}}.",
+    "clearSignature": "Show all lines",
+    "tabErrors": "Errors",
+    "tabLive": "Live",
+    "tabSearch": "Search",
+    "tabArchive": "Archive",
+    "conditionPattern": "{{count}} or more lines matching {{what}} within {{minutes}} min",
+    "conditionRate": "More than {{rate}} lines per minute at {{level}} or above over {{minutes}} min",
+    "searchPlaceholder": "Search log messages...",
+    "searchLabel": "Search log messages",
+    "clearSearch": "Clear search",
+    "searchSyntax": "Syntax: \"exact phrase\", prefix*, a OR b, a NOT b, -word, ( ) to group.",
+    "occurrences_one": "{{count}} occurrence",
+    "occurrences_two": "{{count}} occurrences",
+    "occurrences_other": "{{count}} occurrences",
+    "onlyNew_one": "Only new ({{count}})",
+    "onlyNew_two": "Only new ({{count}})",
+    "onlyNew_other": "Only new ({{count}})",
+    "newErrorTypes_one": "{{count}} new error type since this deploy",
+    "newErrorTypes_two": "{{count}} new error types since this deploy",
+    "newErrorTypes_other": "{{count}} new error types since this deploy"
+  },
+  "slo": {
+    "title": "Service level objectives",
+    "availabilityObjective": "{{target}}% of requests succeed",
+    "latencyObjective": "{{target}}% of requests finish within {{ms}} ms",
+    "noTraffic": "No traffic",
+    "noTrafficHint": "No requests reached this app in the evaluation window, so there is nothing to measure yet.",
+    "paging": "Paging",
+    "burning": "Burning",
+    "healthy": "Healthy",
+    "firing": "Firing",
+    "budgetRemaining": "Error budget remaining",
+    "tierWindow": "{{name}} ({{long}} and {{short}})",
+    "burnRate": "{{rate}}x burn",
+    "burnRateTip": "Burn rate is how many times faster than sustainable your error budget is being spent: 1x uses exactly the budget over 30 days, 14.4x empties it in about two days.",
+    "aboutBudget": "About the error budget",
+    "budgetTip": "The share of allowed failures you have not used yet in the 30 day window. At a 99.9% target, 0.1% of requests may fail; when the budget hits zero the SLO is broken.",
+    "loadingPreview": "Loading preview...",
+    "previewUnavailable": "Preview unavailable until the target is valid and request metrics are being collected.",
+    "noRequestTraffic": "No request traffic recorded for this app yet, so nothing has burned. The rule starts evaluating as soon as requests arrive.",
+    "currentBurn": "Current burn rates",
+    "aboutBurn": "About burn rate",
+    "page": "Page",
+    "ticket": "Ticket",
+    "windowLine": "{{severity}} at {{factor}}x over {{long}} and {{short}}",
+    "intro": "Alerts when the app spends its 30 day error budget too fast, judged over two windows at once so a brief blip does not page anyone and a real outage does.",
+    "objective": "Objective",
+    "availability": "Availability (requests without a 5xx)",
+    "latency": "Latency (requests under a time limit)",
+    "target": "Target (% of good requests)",
+    "targetHint": "For example 99.9 allows one failed request in a thousand.",
+    "latencyLimit": "Latency limit (ms)",
+    "latencyHint": "Rounded down to the nearest histogram bound (5, 10, 25, 50, 100, 250, 500 ms, 1, 2.5, 5, 10 s)."
+  },
+  "appScrape": {
+    "title": "App metrics",
+    "subtitle": "Series scraped from the app's own metrics endpoint on its container.",
+    "metric": "Metric",
+    "pickMetric": "Pick a metric",
+    "range": "Range",
+    "empty": "No series stored yet. The first scrape runs on the next interval.",
+    "port": "Container port",
+    "path": "Path",
+    "save": "Save target",
+    "lastError": "Last scrape failed: {{error}}",
+    "invalidPort": "Enter a port from 1 to 65535.",
+    "invalidPath": "Use a plain path like /metrics.",
+    "find": "Find metrics",
+    "finding": "Looking...",
+    "found": "Found metrics on port {{port}} at {{path}} and saved it.",
+    "notRunning": "The app is not running.",
+    "noPorts": "There is no port to try.",
+    "notFound": "No metrics endpoint on these ports: {{ports}}.",
+    "replaceTitle": "Replace the scrape target?",
+    "replaceBody": "A found endpoint overwrites the current port and path.",
+    "replaceConfirm": "Replace target",
+    "hours_one": "Last {{count}} hour",
+    "hours_two": "Last {{count}} hours",
+    "hours_other": "Last {{count}} hours"
+  },
+  "replicas": {
+    "title": "Per replica",
+    "subtitle": "One replica near its limit hides in the app average above.",
+    "replica": "Replica {{index}}",
+    "cpu": "CPU",
+    "memory": "Memory"
+  },
+  "accessSearch": {
+    "downloadCsv": "Download CSV",
+    "downloadNdjson": "Download NDJSON",
+    "formLabel": "Request filters",
+    "status": "Status",
+    "anyStatus": "Any status",
+    "method": "Method",
+    "anyMethod": "Any method",
+    "path": "Path prefix",
+    "pathPlaceholder": "/api/",
+    "text": "Path contains",
+    "textPlaceholder": "Text in path",
+    "window": "Time window",
+    "search": "Search",
+    "privacyNote": "Recent requests kept in memory at the edge. Query strings are never recorded and client IPs are not shown.",
+    "loading": "Loading requests",
+    "empty": "No requests match these filters.",
+    "colTime": "Time",
+    "colStatus": "Status",
+    "colMethod": "Method",
+    "colApp": "App",
+    "colPath": "Host and path",
+    "colDuration": "ms",
+    "truncated": "The search stopped at its scan limit. Narrow the filters for a complete result.",
+    "newer": "Newer",
+    "older": "Older",
+    "tab": "Requests"
+  },
+  "databaseLogs": {
+    "download": "Download logs",
+    "liveTab": "Live",
+    "searchTab": "Search",
+    "title": "Log search",
+    "description": "Searches stored container log entries in the selected range. Not a live tail; see the Live tab for that.",
+    "searchPlaceholder": "Search log messages...",
+    "searchLabel": "Search log messages",
+    "clearSearch": "Clear search",
+    "entries": "Entries: {{total}}",
+    "matching": "Entries matching \"{{query}}\": {{total}}",
+    "lines": "Lines: {{total}} (recent context, then live)",
+    "empty": "No output yet. New lines appear here as they are written.",
+    "noContainer": "No container is running to produce logs: {{reason}}",
+    "troubleshoot": "View status to troubleshoot"
+  },
+  "logSearchEmpty": {
+    "title": "No log entries found",
+    "nothingMatched": "Nothing matched \"{{query}}\" in the selected time range.",
+    "noOutput": {
+      "app": "No log output was captured for this app in the selected time range.",
+      "database": "No log output was captured for this database in the selected time range."
+    },
+    "clear": "Clear filters"
+  },
+  "logFiles": {
+    "tab": "Files",
+    "explain": "Output an app writes to a file does not show in Logs. Pick a file to read its last lines.",
+    "pathLabel": "File path inside the container",
+    "show": "Show",
+    "follow": "Follow",
+    "none": "No log files were found. Type the path above.",
+    "noFind": "This image cannot be searched for files. Type the path above.",
+    "truncated": "Only the end of the file is shown.",
+    "empty": "The file is empty."
+  },
+  "modelLogs": {
+    "title": "Stored logs",
+    "searchLabel": "Search stored model logs",
+    "placeholder": "Search the logs",
+    "empty": "No log lines match in this time range.",
+    "trimmed": "Showing the newest {{shown}} of {{total}} matching lines."
+  },
+  "grafanaBundle": {
+    "download": "Download Grafana files",
+    "hint": "Data sources, a Prometheus remote read snippet and an app dashboard. They hold no token."
+  },
+  "export": {
+    "csv": "Export CSV",
+    "json": "Export JSON",
+    "empty": "No data in this range to export.",
+    "failed": "Export failed."
+  },
+  "levelChips": {
+    "filter": "Filter by log level",
+    "noLevel": "no level"
+  },
+  "fleetSummary": {
+    "title": "Fleet utilization",
+    "cpu": "CPU (sum of containers)",
+    "noData": "No data yet",
+    "memory": "Memory",
+    "disk": "Disk",
+    "noCapacity": "No capacity data",
+    "reporting": "({{reporting}}/{{total}} nodes reporting)",
+    "nodes_one": "{{count}} node",
+    "nodes_two": "{{count}} nodes",
+    "nodes_other": "{{count}} nodes",
+    "across_one": "across {{count}} node",
+    "across_two": "across {{count}} nodes",
+    "across_other": "across {{count}} nodes"
+  },
+  "alertHistory": {
+    "hideChanged": "Hide what changed before {{rule}} fired",
+    "showChanged": "Show what changed before {{rule}} fired",
+    "onNode": "on {{node}}",
+    "allOutcomes": "All outcomes",
+    "allEvents": "All events",
+    "time": "Time",
+    "rule": "Rule",
+    "app": "App",
+    "event": "Event",
+    "outcome": "Outcome",
+    "detail": "Detail"
+  },
+  "fleetResources": {
+    "title": "Fleet resource usage",
+    "totalCpu": "Total CPU",
+    "totalMemory": "Total memory",
+    "noData": "No data yet.",
+    "collecting": "Collecting data...",
+    "across_one": "Across {{count}} app",
+    "across_two": "Across {{count}} apps",
+    "across_other": "Across {{count}} apps"
+  },
+  "settingsCard": {
+    "remoteRead": "Remote read (Prometheus)",
+    "remoteReadDescription": "This control plane already answers Prometheus remote-read queries, so any Grafana instance you run, cloud-hosted or on your own network, can add it as a Prometheus data source.",
+    "remoteReadUrl": "Remote read URL",
+    "copied": "Copied",
+    "copy": "Copy",
+    "remoteReadHint": "In Grafana, add a Prometheus data source with this as the URL, query type \"remote read\".",
+    "tokenNotice": "This endpoint requires an API token scoped to at least <code>read</code>. Create one on the <tokens>Tokens</tokens> page and set it as Grafana's data source authorization header (Bearer). No token means this build has no auth gate on its own beyond that: don't expose it to an untrusted network without one.",
+    "urlInvalid": "Must be an absolute http:// or https:// URL",
+    "saved": "Observability settings saved.",
+    "dashboardTitle": "External dashboard",
+    "dashboardDescription": "Where your own Grafana (or other dashboard) lives. Once set, a \"View in Grafana\" link appears next to the metrics charts on app and node detail pages. This is a plain link, nothing is embedded here.",
+    "dashboardUrl": "Dashboard URL",
+    "dashboardHint": "Leave blank to hide the link. Points at an instance you run yourself, Grafana Cloud or self-hosted on your own network."
+  }
+}
