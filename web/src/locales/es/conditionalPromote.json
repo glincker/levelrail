@@ -1,8 +1,8 @@
 {
-  "title": "Promover más tarde, solo si se mantiene estable",
-  "when": "Cuándo",
-  "healthy": "Estable durante al menos (minutos)",
-  "submit": "Programar",
-  "done": "Programado. Se cancela y se informa si la app pierde estabilidad o se vuelve a desplegar.",
-  "past": "Elija una hora en el futuro."
+  "title": "Promote later, only if it stays healthy",
+  "when": "When",
+  "healthy": "Healthy for at least (minutes)",
+  "submit": "Schedule",
+  "done": "Scheduled. It is canceled and reported if the app turns unhealthy or is redeployed.",
+  "past": "Pick a time in the future."
 }
