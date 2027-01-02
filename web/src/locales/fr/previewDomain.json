@@ -1,89 +1,89 @@
 {
-  "title": "Domaine de prévisualisation",
-  "description": "Chaque prévisualisation reçoit automatiquement un nom HTTPS lisible sous un domaine qui vous appartient. Un enregistrement wildcard et un certificat couvrent le tout.",
-  "domainLabel": "Domaine de prévisualisation",
+  "title": "Preview domain",
+  "description": "Every preview gets a readable HTTPS name under one domain you own, created automatically. One wildcard record and one certificate cover them all.",
+  "domainLabel": "Preview domain",
   "domainPlaceholder": "preview.example.com",
-  "check": "Vérifier la connexion",
-  "checking": "Vérification",
-  "useZone": "Utiliser {{zone}} pour les prévisualisations",
-  "cancel": "Annuler",
-  "loading": "Chargement du domaine de prévisualisation",
-  "loadError": "Impossible de charger l'état du domaine de prévisualisation.",
-  "retry": "Réessayer",
-  "readOnly": "Seul un compte avec la capacité root peut modifier le domaine de prévisualisation.",
+  "check": "Check connection",
+  "checking": "Checking",
+  "useZone": "Use {{zone}} for previews",
+  "cancel": "Cancel",
+  "loading": "Loading preview domain",
+  "loadError": "Could not load the preview domain status.",
+  "retry": "Try again",
+  "readOnly": "Only an account with the root ability can change the preview domain.",
   "noCredential": {
-    "title": "Connecter Cloudflare ou Route53",
-    "body": "Les prévisualisations ont besoin d'un fournisseur DNS qui gère votre domaine, pour écrire un enregistrement wildcard et répondre au défi du certificat.",
-    "action": "Ouvrir les fournisseurs DNS"
+    "title": "Connect Cloudflare or Route53",
+    "body": "Previews need a DNS provider that manages your domain, to write one wildcard record and answer the certificate challenge.",
+    "action": "Open DNS providers"
   },
   "steps": {
-    "title": "Vérification de la connexion",
-    "credential": "Fournisseur DNS connecté",
-    "token": "Le jeton est valide",
-    "zones": "Les zones peuvent être listées",
-    "zone": "Zone trouvée pour ce domaine",
-    "dns_edit": "Les enregistrements peuvent être écrits"
+    "title": "Connection check",
+    "credential": "DNS provider connected",
+    "token": "Token is valid",
+    "zones": "Zones can be listed",
+    "zone": "Zone found for this domain",
+    "dns_edit": "Records can be written"
   },
   "stepState": {
-    "ok": "Réussi",
-    "failed": "Échec",
-    "skipped": "Ignoré"
+    "ok": "Passed",
+    "failed": "Failed",
+    "skipped": "Skipped"
   },
-  "nextAction": "Ensuite : {{action}}",
-  "zonesSeen": "Zones visibles par ce compte : {{zones}}",
-  "probeLeft": "Un enregistrement de test est resté : {{name}}. Supprimez-le chez votre fournisseur DNS.",
+  "nextAction": "Next: {{action}}",
+  "zonesSeen": "Zones this account can see: {{zones}}",
+  "probeLeft": "A test record was left behind: {{name}}. Remove it in your DNS provider.",
   "dryRun": {
-    "title": "Enregistrement qui sera créé",
-    "record": "{{type}} {{name}} pointe vers {{value}}",
-    "unchanged": "L'enregistrement wildcard existe déjà et correspond. Rien à créer.",
-    "confirm": "Le créer et activer les prévisualisations",
-    "failed": "L'enregistrement ne peut pas être créé."
+    "title": "Record that will be created",
+    "record": "{{type}} {{name}} points to {{value}}",
+    "unchanged": "The wildcard record already exists and matches. Nothing to create.",
+    "confirm": "Create it and turn on previews",
+    "failed": "The record cannot be created."
   },
   "conflict": {
-    "title": "Un autre enregistrement wildcard existe déjà",
-    "existing": "Existant : {{type}} {{name}} pointe vers {{value}}",
-    "replace": "Le remplacer",
-    "note": "Le remplacement change la destination de chaque nom sous ce domaine."
+    "title": "A different wildcard record already exists",
+    "existing": "Existing: {{type}} {{name}} points to {{value}}",
+    "replace": "Replace it",
+    "note": "Replacing changes where every name under this domain points."
   },
   "on": {
-    "domain": "Domaine",
-    "wildcard": "Enregistrement wildcard",
-    "wildcardOk": "{{name}} pointe vers {{value}}",
-    "wildcardMissing": "Manquant.",
-    "createWildcard": "Créer l’enregistrement générique",
-    "checkAgain": "Vérifier à nouveau",
-    "requested": "Demandé",
-    "certificate": "Certificat",
+    "domain": "Domain",
+    "wildcard": "Wildcard record",
+    "wildcardOk": "{{name}} points to {{value}}",
+    "wildcardMissing": "Missing.",
+    "createWildcard": "Create the wildcard record",
+    "checkAgain": "Check again",
+    "requested": "Requested",
+    "certificate": "Certificate",
     "cert": {
-      "ok": "Approuvé",
-      "failing": "En échec",
-      "unknown": "Vérification",
-      "not_applicable": "Sans objet"
+      "ok": "Trusted",
+      "failing": "Failing",
+      "unknown": "Checking",
+      "not_applicable": "Not applicable"
     },
-    "privateWarn": "Le wildcard pointe vers une adresse privée. Les prévisualisations ne se résolvent que sur les réseaux qui peuvent l'atteindre, et un routeur peut bloquer la réponse (protection contre le DNS rebinding).",
-    "nextActions": "Étapes suivantes",
-    "nameStyle": "Style de nom",
+    "privateWarn": "The wildcard points at a private address. Previews resolve only on networks that can route to it, and a router may block the answer (DNS rebind protection).",
+    "nextActions": "Next steps",
+    "nameStyle": "Name style",
     "style": {
-      "pr": "Numéro de pull request",
-      "branch": "Nom de branche",
-      "readable": "Mots lisibles"
+      "pr": "Pull request number",
+      "branch": "Branch name",
+      "readable": "Readable words"
     },
-    "styleSaved": "Style de nom enregistré. Il ne s'applique qu'aux nouvelles prévisualisations.",
-    "example": "Nom d'exemple (aperçu uniquement)",
-    "turnOff": "Désactiver",
-    "turnOffTitle": "Désactiver le domaine de prévisualisation ?",
-    "turnOffBody": "Levelrail ne supprime que l'enregistrement wildcard qu'il a créé. Les prévisualisations en cours gardent leur nom jusqu'à leur fermeture.",
-    "turnOffConfirm": "Désactiver"
+    "styleSaved": "Name style saved. It applies to new previews only.",
+    "example": "Example name (preview only)",
+    "turnOff": "Turn off",
+    "turnOffTitle": "Turn off the preview domain?",
+    "turnOffBody": "Levelrail removes only the wildcard record it created. Running previews keep their current name until they close.",
+    "turnOffConfirm": "Turn off"
   },
   "connect": {
-    "button": "Se connecter avec {{provider}}",
-    "checking": "Vérification de votre fournisseur DNS",
-    "redirecting": "Ouverture de {{provider}}",
-    "waiting": "En attente de la mise à jour DNS",
-    "done": "Le DNS est connecté",
-    "providerError": "Le fournisseur a signalé : {{message}}",
-    "privacy": "Facultatif. Le bouton envoie ce domaine et l'IP de votre serveur à levelrail.com, qui signe la demande. Aucun jeton n'est partagé.",
-    "conflictTitle": "Cela remplacera des enregistrements existants",
-    "replace": "Remplacer et continuer"
+    "button": "Connect with {{provider}}",
+    "checking": "Checking your DNS provider",
+    "redirecting": "Opening {{provider}}",
+    "waiting": "Waiting for DNS to update",
+    "done": "DNS is connected",
+    "providerError": "The provider reported: {{message}}",
+    "privacy": "Optional. Pressing the button sends this domain and your server IP to levelrail.com, which signs the request. No token is shared.",
+    "conflictTitle": "This will replace existing records",
+    "replace": "Replace and continue"
   }
 }
