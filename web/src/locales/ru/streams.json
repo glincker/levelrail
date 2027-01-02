@@ -1,43 +1,43 @@
 {
   "confirmRemove": {
-    "title": "Удалить поток на порту {{port}}?",
-    "body": "Соединения с портом {{port}} хоста прервутся, а приложение перезапустится.",
-    "confirm": "Удалить поток"
+    "title": "Remove the stream on port {{port}}?",
+    "body": "Connections to host port {{port}} stop, and the app restarts.",
+    "confirm": "Remove stream"
   },
-  "tableLabel": "Проброшенные порты",
+  "tableLabel": "Forwarded ports",
   "page": {
-    "title": "Потоки",
-    "description": "Пробросьте порт хоста на один из портов контейнера этого приложения как обычный TCP. UDP, терминирование TLS и списки доступа пока не поддерживаются.",
-    "pendingNote": "Поток, добавленный к работающему приложению, начнет действовать после его следующего перезапуска, который произойдет автоматически."
+    "title": "Streams",
+    "description": "Forward a host port to one of this app's container ports, as raw TCP. UDP, TLS termination, and access lists are not supported yet.",
+    "pendingNote": "A stream added to a running app takes effect on its next restart, which happens automatically."
   },
   "table": {
-    "hostPort": "Порт хоста",
-    "containerPort": "Порт контейнера",
-    "protocol": "Протокол",
-    "created": "Добавлен",
-    "actions": "Действия"
+    "hostPort": "Host port",
+    "containerPort": "Container port",
+    "protocol": "Protocol",
+    "created": "Added",
+    "actions": "Actions"
   },
   "empty": {
-    "title": "Потоки не настроены",
-    "description": "Добавьте поток, чтобы пробросить порт хоста на один из портов контейнера этого приложения."
+    "title": "No streams configured",
+    "description": "Add a stream to forward a host port to one of this app's container ports."
   },
   "add": {
-    "trigger": "Добавить поток",
-    "hostPortLabel": "Порт хоста",
+    "trigger": "Add stream",
+    "hostPortLabel": "Host port",
     "hostPortPlaceholder": "15432",
-    "containerPortLabel": "Порт контейнера",
+    "containerPortLabel": "Container port",
     "containerPortPlaceholder": "5432",
-    "protocolLabel": "Протокол",
-    "submit": "Добавить поток",
-    "submitting": "Добавление..."
+    "protocolLabel": "Protocol",
+    "submit": "Add stream",
+    "submitting": "Adding..."
   },
   "remove": {
-    "trigger": "Удалить",
-    "removing": "Удаление..."
+    "trigger": "Remove",
+    "removing": "Removing..."
   },
   "toast": {
-    "created": "Поток на порту хоста {{hostPort}} создан.",
-    "removed": "Поток удален.",
-    "errorTitle": "Не удалось сохранить этот поток."
+    "created": "Stream on host port {{hostPort}} created.",
+    "removed": "Stream removed.",
+    "errorTitle": "Could not save this stream."
   }
 }
