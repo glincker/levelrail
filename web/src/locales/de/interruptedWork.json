@@ -1,55 +1,55 @@
 {
   "panel": {
-    "title": "Durch einen Neustart abgebrochen",
-    "description": "Diese Apps sind gestoppt, bis du entscheidest, wie es weitergeht. Nichts wurde von selbst gestartet oder gelöscht.",
-    "decide": "Möglichkeiten ansehen",
-    "decideFor": "Möglichkeiten für {{app}} ansehen",
-    "notRead": "Durch einen Neustart abgebrochene Umzüge und Wiederherstellungen konnten nicht aufgelistet werden."
+    "title": "Work a restart cut off",
+    "description": "These apps are stopped until you decide how to go on. Nothing was started or deleted by itself.",
+    "decide": "See what can be done",
+    "decideFor": "See what can be done for {{app}}",
+    "notRead": "Moves and restores that a restart cut off could not be listed."
   },
   "happened": {
-    "move": "Ein Neustart hat den Umzug von {{app}} nach {{to}} abgebrochen, {{step}}. {{app}} ist gestoppt.",
-    "restore": "Ein Neustart hat die Wiederherstellung des Volumes {{volume}} von {{app}} abgebrochen. {{app}} ist gestoppt."
+    "move": "A restart cut off the move of {{app}} to {{to}} {{step}}. {{app}} is stopped.",
+    "restore": "A restart cut off the restore of volume {{volume}} of {{app}}. {{app}} is stopped."
   },
   "step": {
-    "copy": "während das Volume {{volume}} kopiert wurde",
-    "stop": "während die App gestoppt wurde",
-    "copied": "nachdem alle Volumes kopiert waren",
-    "other": "bevor er fertig war"
+    "copy": "while it copied the volume {{volume}}",
+    "stop": "while the app was being stopped",
+    "copied": "after every volume was copied",
+    "other": "before it was done"
   },
   "state": {
-    "source_complete": "Die Dateien auf {{from}} sind vollständig.",
-    "target_complete": "Die Dateien auf {{to}} sind vollständig, und die App ist bereits dort platziert.",
-    "placed_anew": "Die App wurde seitdem auf einem anderen Server platziert. Prüfe dort die Dateien, bevor du sie startest.",
-    "to_check": "Öffne den Eintrag, um zu sehen, wo die früheren Dateien sind.",
-    "copy_complete": "Das Volume ist vielleicht nur halb gefüllt. Die Dateien von vor der Wiederherstellung liegen vollständig auf {{copy}}.",
-    "untouched": "Der Abbruch kam vor der ersten Änderung, die Dateien sind also wie vorher.",
-    "restored_later": "Eine spätere Wiederherstellung dieses Volumes war erfolgreich, die Dateien sind also vollständig.",
-    "copy_unverified": "Das Volume ist vielleicht nur halb gefüllt. Eine Kopie der früheren Dateien liegt vielleicht auf {{copies}}, aber nichts belegt, dass sie vollständig ist. Sieh sie dir selbst an.",
-    "no_copy": "Das Volume ist vielleicht nur halb gefüllt, und es wurde keine Kopie der früheren Dateien gefunden.",
-    "volume_gone": "Das Volume gehört nicht mehr zur App.",
-    "not_checked": "Die Dateien konnten nicht geprüft werden, weil {{from}} nicht geantwortet hat. Das heißt nicht, dass Dateien fehlen."
+    "source_complete": "Its files on {{from}} are complete.",
+    "target_complete": "Its files on {{to}} are complete, and it is already placed there.",
+    "placed_anew": "It was placed on another server since. Check there which files it has before you start it.",
+    "to_check": "Open it to see where the earlier files are.",
+    "copy_complete": "The volume may be half filled. The files from before the restore are complete on {{copy}}.",
+    "untouched": "It was cut off before it changed anything, so the files are as they were before.",
+    "restored_later": "A later restore of this volume succeeded, so the files are complete.",
+    "copy_unverified": "The volume may be half filled. A copy of the earlier files may be on {{copies}}, but nothing proves that it is complete, so look at it by hand.",
+    "no_copy": "The volume may be half filled and no copy of the earlier files was found.",
+    "volume_gone": "The volume is no longer part of the app.",
+    "not_checked": "The files could not be looked at because {{from}} did not answer. That does not mean that files are missing."
   },
-  "wasStopped": "Die App war schon vorher gestoppt.",
+  "wasStopped": "It was already stopped before that.",
   "action": {
-    "start": "{{app}} mit den jetzigen Dateien starten",
-    "finish": "Den Umzug nach {{to}} abschließen. Jedes Volume wird von vorn kopiert.",
-    "put_back": "Die früheren Dateien auf Volume {{volume}} zurücklegen, dann {{app}} starten. Die Kopie bleibt erhalten.",
-    "again": "Volume {{volume}} erneut wiederherstellen, dann {{app}} starten"
+    "start": "Start {{app}} with the files it has now",
+    "finish": "Finish the move to {{to}}. Every volume is copied again from the start.",
+    "put_back": "Put the previous files back on volume {{volume}}, then start {{app}}. The copy is kept.",
+    "again": "Run the restore of volume {{volume}} again, then start {{app}}"
   },
   "dialog": {
-    "title": "Abgebrochenes abschließen oder rückgängig machen",
-    "busy": "Ein Umzug oder eine Wiederherstellung dieser App läuft. Warte, bis das beendet ist.",
-    "nothing": "Für diese App ist nichts mehr zu entscheiden.",
-    "noAction": "Von hier aus ist gerade nichts möglich.",
-    "risk": "Danach können Dateien fehlen.",
-    "leaveStopped": "App gestoppt lassen",
-    "readAgain": "Erneut ansehen",
-    "close": "Schließen",
-    "confirm": "Ausführen"
+    "title": "Finish or undo what was cut off",
+    "busy": "A move or restore of this app is running. Wait until it ends.",
+    "nothing": "Nothing of this app waits for a decision anymore.",
+    "noAction": "Nothing can be done from here right now.",
+    "risk": "Files may be missing afterwards.",
+    "leaveStopped": "Leave the app stopped",
+    "readAgain": "Look again",
+    "close": "Close",
+    "confirm": "Do it"
   },
   "run": {
-    "running": "Läuft. Du kannst dieses Fenster schließen.",
-    "done": "Fertig.",
-    "failed": "Das hat nicht geklappt."
+    "running": "Working on it. You can close this window.",
+    "done": "Done.",
+    "failed": "This did not work."
   }
 }
