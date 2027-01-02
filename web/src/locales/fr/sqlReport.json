@@ -1,25 +1,25 @@
 {
-  "button": "Envoyer les résultats",
-  "title": "Envoyer les résultats",
-  "description": "Envoyer chaque résultat de cette requête vers un canal de notification (chat, e-mail, webhook).",
-  "channel": "Canal",
-  "when": "Envoyer",
-  "format": "Format",
-  "column": "Colonne",
-  "operator": "Opérateur",
-  "value": "Valeur",
-  "leaves": "Les résultats quittent ce serveur par le canal.",
-  "stale": "La requête a changé, rien n'est envoyé. Enregistrez à nouveau pour l'approuver.",
-  "last": "Dernier envoi : {{status}}",
-  "stop": "Ne plus envoyer",
-  "save": "Enregistrer",
+  "button": "Send results",
+  "title": "Send results",
+  "description": "Send each result of this query to a notification channel (chat, email, webhook).",
+  "channel": "Channel",
+  "when": "Send",
+  "format": "As",
+  "column": "Column",
+  "operator": "Operator",
+  "value": "Value",
+  "leaves": "Query results leave this server through the channel.",
+  "stale": "The query changed, so nothing is being sent. Save again to approve it.",
+  "last": "Last send: {{status}}",
+  "stop": "Stop sending",
+  "save": "Save",
   "whenOption": {
-    "rows": "Quand des lignes sont renvoyées",
-    "always": "À chaque exécution",
-    "match": "Quand une ligne correspond"
+    "rows": "When it returns rows",
+    "always": "Every run",
+    "match": "When a row matches"
   },
   "formatOption": {
-    "table": "Tableau",
+    "table": "Table",
     "csv": "CSV"
   }
 }
