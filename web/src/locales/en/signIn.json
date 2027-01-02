@@ -45,8 +45,6 @@
     "codePlaceholder": "123456",
     "recoveryPlaceholder": "xxxx-xxxx-xxxx-xxxx",
     "codeRequired": "Enter a code",
-    "remember_one": "Remember this browser for {{count}} day",
-    "remember_other": "Remember this browser for {{count}} days",
     "rateLimited": "Too many attempts. Try again in {{wait}}.",
     "verify": "Verify",
     "verifying": "Verifying...",
@@ -59,7 +57,9 @@
     "cannot": "Cannot get a code?",
     "helpRecovery": "Use one of the recovery codes saved when two-factor was set up.",
     "helpAdmin": "Ask another administrator to remove two-factor from your account.",
-    "helpServer": "With access to the server, one command removes two-factor. Passkeys are kept."
+    "helpServer": "With access to the server, one command removes two-factor. Passkeys are kept.",
+    "remember_one": "Remember this browser for {{count}} day",
+    "remember_other": "Remember this browser for {{count}} days"
   },
   "requests": {
     "bannerTitle": "Someone is signing in to your account",
@@ -137,10 +137,6 @@
   "cliModal": {
     "badge": "Connect CLI",
     "badgeLabel": "Connect the command line tool. No CLI is connected yet.",
-    "badgeConnected_one": "{{count}} CLI",
-    "badgeConnected_other": "{{count}} CLIs",
-    "badgeLabelConnected_one": "Open the CLI command center. {{count}} CLI is connected.",
-    "badgeLabelConnected_other": "Open the CLI command center. {{count}} CLIs are connected.",
     "title": "Command line tool",
     "openAction": "Open CLI setup",
     "openKeywords": "cli terminal command line install connect pair token",
@@ -212,10 +208,10 @@
     },
     "subtitle": "Deploy, tail logs and manage apps from your terminal.",
     "status": {
-      "connected_one": "{{count}} connected",
-      "connected_other": "{{count}} connected",
       "none": "Not connected",
-      "loading": "Checking..."
+      "loading": "Checking...",
+      "connected_one": "{{count}} connected",
+      "connected_other": "{{count}} connected"
     },
     "loadingBody": "Loading the command line tool...",
     "started": {
@@ -256,7 +252,11 @@
       "expiredAt": "Expired",
       "unknown": "Not seen yet"
     },
-    "connectedToast": "CLI connected"
+    "connectedToast": "CLI connected",
+    "badgeConnected_one": "{{count}} CLI",
+    "badgeConnected_other": "{{count}} CLIs",
+    "badgeLabelConnected_one": "Open the CLI command center. {{count}} CLI is connected.",
+    "badgeLabelConnected_other": "Open the CLI command center. {{count}} CLIs are connected."
   },
   "request": {
     "headline": "Approve this sign-in?",
@@ -273,8 +273,6 @@
       "this-computer": "This computer",
       "local-network": "Local network"
     },
-    "expiresInMinutes_one": "Expires in about {{count}} minute",
-    "expiresInMinutes_other": "Expires in about {{count}} minutes",
     "risk": "Only approve if you started this sign-in. The number must match.",
     "numberPrompt": "Type the number shown in the window or terminal that is signing in",
     "notMe": "This wasn't me",
@@ -301,7 +299,9 @@
     "passkeyNeedsDomain": "Passkeys do not work on an IP address. Open this dashboard on localhost or over HTTPS to use one.",
     "row": "{{device}} ({{where}}) wants to sign in to your account",
     "review": "Review",
-    "deviceDesktop": "Desktop app"
+    "deviceDesktop": "Desktop app",
+    "expiresInMinutes_one": "Expires in about {{count}} minute",
+    "expiresInMinutes_other": "Expires in about {{count}} minutes"
   },
   "forgot": {
     "title": "Reset your password",
