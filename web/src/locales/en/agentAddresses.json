@@ -1,9 +1,5 @@
 {
   "title": "Addresses servers use",
-  "using_one": "{{count}} server still uses {{address}}. It keeps working, also after a restart.",
-  "using_other": "{{count}} servers still use {{address}}. They keep working, also after a restart.",
-  "unclear_one": "No server is seen on {{address}}, but {{count}} server cannot be checked.",
-  "unclear_other": "No server is seen on {{address}}, but {{count}} servers cannot be checked.",
   "unused": "Nobody uses {{address}}.",
   "allCurrent": "Every server uses the current address.",
   "forget": "Forget",
@@ -37,5 +33,9 @@
     "force": "Forget anyway",
     "cancel": "Cancel",
     "migration": "Running migration agents are not listed here. Start one again with a new command if it used this address."
-  }
+  },
+  "using_one": "{{count}} server still uses {{address}}. It keeps working, also after a restart.",
+  "using_other": "{{count}} servers still use {{address}}. They keep working, also after a restart.",
+  "unclear_one": "No server is seen on {{address}}, but {{count}} server cannot be checked.",
+  "unclear_other": "No server is seen on {{address}}, but {{count}} servers cannot be checked."
 }
