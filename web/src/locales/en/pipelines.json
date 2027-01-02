@@ -261,16 +261,10 @@
       "protectionUnknown": "protection not known",
       "otherEffects": "Also runs a command, backup or release",
       "pick": "Rerun {{run}}",
-      "canDeploy_one": "{{count}} selected run can deploy",
-      "canDeploy_other": "{{count}} selected runs can deploy",
-      "confirm_one": "Rerun {{count}} run",
-      "confirm_other": "Rerun {{count}} runs",
       "close": "Close",
       "check": "Check results",
       "progress": "{{sent}} of {{total}} handled.",
       "keepOpen": "Keep this page open.",
-      "finished_one": "{{count}} of {{total}} run started. Started does not mean passed.",
-      "finished_other": "{{count}} of {{total}} runs started. Started does not mean passed.",
       "waiting": "Waiting",
       "leftOut": {
         "newer": "Left out: a newer run of this pipeline exists",
@@ -302,7 +296,13 @@
       "leaveTitle": "Stop rerunning?",
       "leaveBody": "Runs not sent yet will not be started. A run already sent continues.",
       "leave": "Stop and leave",
-      "stay": "Stay"
+      "stay": "Stay",
+      "canDeploy_one": "{{count}} selected run can deploy",
+      "canDeploy_other": "{{count}} selected runs can deploy",
+      "confirm_one": "Rerun {{count}} run",
+      "confirm_other": "Rerun {{count}} runs",
+      "finished_one": "{{count}} of {{total}} run started. Started does not mean passed.",
+      "finished_other": "{{count}} of {{total}} runs started. Started does not mean passed."
     }
   },
   "runView": {
@@ -383,8 +383,6 @@
     "addHint": "Connect a Git source. Any token is sent to the server and not kept in this browser.",
     "adding": "Adding...",
     "name": "Name",
-    "added_one": "Repository added. Found {{count}} pipeline file.",
-    "added_other": "Repository added. Found {{count}} pipeline files.",
     "addedNoSync": "Repository added. Pipeline files were not read yet.",
     "emptyTitle": "Use Levelrail as a build server",
     "emptyBody": "Connect a repository to run its pipelines on your own nodes. You do not need a hosted app, and you can convert it to one later.",
@@ -402,7 +400,9 @@
     "removeTitle": "Remove {{name}}?",
     "removeBody": "Its pipelines and settings are removed. The Git repository itself is not touched.",
     "importHint": "Moving from GitHub Actions? Convert your workflows on your machine",
-    "importLabel": "Import command"
+    "importLabel": "Import command",
+    "added_one": "Repository added. Found {{count}} pipeline file.",
+    "added_other": "Repository added. Found {{count}} pipeline files."
   },
   "testReport": {
     "title": "Test results",
@@ -476,9 +476,9 @@
     "stageOrder": "Each stage waits for the ones before it.",
     "stale": "The YAML cannot be read right now. Showing the last readable design.",
     "canvas": "Pipeline jobs and their dependencies",
+    "yaml": "Pipeline YAML",
     "moreSteps_one": "+{{count}} more step",
-    "moreSteps_other": "+{{count}} more steps",
-    "yaml": "Pipeline YAML"
+    "moreSteps_other": "+{{count}} more steps"
   },
   "page": {
     "title": "Pipelines",
@@ -571,11 +571,11 @@
     "removeBody": "The job and its steps leave the YAML, and other jobs stop waiting for it.",
     "save": "Save pipeline",
     "saved": "Pipeline saved.",
-    "changes_one": "{{count}} change",
-    "changes_other": "{{count}} changes",
     "releaseTag": "Tag (optional)",
     "prerelease": "Prerelease",
-    "releaseHint": "Creates a draft GitHub release with notes from the commits. A person publishes it on GitHub. Without a tag it uses the tag that started the run. The GitHub App needs write access to contents."
+    "releaseHint": "Creates a draft GitHub release with notes from the commits. A person publishes it on GitHub. Without a tag it uses the tag that started the run. The GitHub App needs write access to contents.",
+    "changes_one": "{{count}} change",
+    "changes_other": "{{count}} changes"
   },
   "stepList": {
     "copied": "Link copied",
@@ -593,10 +593,6 @@
     "change": "Result",
     "steady": "No job started failing or got slower.",
     "failedStep": "at step {{step}}",
-    "newFailures_one": "{{count}} job started failing",
-    "newFailures_other": "{{count}} jobs started failing",
-    "slowerJobs_one": "{{count}} job got slower",
-    "slowerJobs_other": "{{count}} jobs got slower",
     "kind": {
       "newFailure": "Started failing",
       "slower": "Slower",
@@ -604,7 +600,11 @@
       "added": "New job",
       "removed": "Removed",
       "same": "No change"
-    }
+    },
+    "newFailures_one": "{{count}} job started failing",
+    "newFailures_other": "{{count}} jobs started failing",
+    "slowerJobs_one": "{{count}} job got slower",
+    "slowerJobs_other": "{{count}} jobs got slower"
   },
   "summaryTiles": {
     "label": "Pipeline summary",
