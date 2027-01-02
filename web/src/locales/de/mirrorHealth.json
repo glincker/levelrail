@@ -1,13 +1,13 @@
 {
-  "title": "Mirror-Status",
-  "channel": "Kanal {{channel}}",
-  "refresh": "Mirrors erneut prüfen",
-  "loadError": "Die Mirrors konnten nicht geprüft werden.",
-  "empty": "Keine Fallback-Mirrors eingerichtet.",
+  "title": "Mirror health",
+  "channel": "Channel {{channel}}",
+  "refresh": "Check mirrors again",
+  "loadError": "Could not check the mirrors.",
+  "empty": "No fallback mirrors are configured.",
   "latency": "{{ms}} ms",
   "status": {
-    "ok": "Aktuell",
-    "behind": "Veraltet",
-    "down": "Nicht erreichbar"
+    "ok": "Current",
+    "behind": "Behind",
+    "down": "Unreachable"
   }
 }
