@@ -1,11 +1,10 @@
 {
   "action": {
-    "apply-pending": "保留中の変更を適用"
+    "apply-pending": "Apply pending changes"
   },
   "banner": {
-    "title_one": "{{count}} 個のアプリが、変更を反映するための再起動を待っています。",
-    "title_other": "{{count}} 個のアプリが、変更を反映するための再起動を待っています。",
-    "action": "すべて適用",
-    "needsWrite": "一括適用には書き込み権限が必要です。各アプリのページで適用してください。"
+    "action": "Apply all",
+    "needsWrite": "Applying them all needs write access. Use Apply on each app page.",
+    "title_other": "{{count}} apps wait for a restart to use your changes."
   }
 }
