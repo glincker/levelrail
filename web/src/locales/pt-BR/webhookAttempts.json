@@ -1,23 +1,23 @@
 {
-  "title": "Tentativas",
-  "loading": "Carregando tentativas...",
-  "empty": "Nenhuma tentativa registrada.",
+  "title": "Attempts",
+  "loading": "Loading attempts...",
+  "empty": "No attempts recorded.",
   "outcome": {
-    "ok": "Entregue",
-    "failed": "Erro HTTP",
-    "error": "Sem resposta"
+    "ok": "Delivered",
+    "failed": "HTTP error",
+    "error": "No response"
   },
-  "attempt": "Tentativa {{count}}",
+  "attempt": "Attempt {{count}}",
   "duration": "{{ms}} ms",
-  "redeliver": "Reenviar",
-  "queued": "Reenvio na fila",
-  "gone": "Esse conteúdo não está mais disponível.",
-  "redeliverFailed": "Falha ao reenviar: {{message}}",
-  "pausedHint": "Eventos que acontecem enquanto este webhook está pausado não são enviados depois.",
+  "redeliver": "Redeliver",
+  "queued": "Redelivery queued",
+  "gone": "That payload is no longer available.",
+  "redeliverFailed": "Redeliver failed: {{message}}",
+  "pausedHint": "Events that happen while this webhook is paused are not sent later.",
   "rotate": {
-    "title": "Substituir o segredo de {{name}}?",
-    "description": "O segredo antigo deixa de funcionar na hora. Seu receptor vai rejeitar todas as entregas até receber o novo, e entregas rejeitadas não são repetidas.",
-    "confirm": "Substituir segredo",
-    "pending": "Substituindo..."
+    "title": "Replace the secret of {{name}}?",
+    "description": "The old secret stops working at once. Your receiver rejects every delivery until you give it the new one, and rejected deliveries are not retried.",
+    "confirm": "Replace secret",
+    "pending": "Replacing..."
   }
 }
