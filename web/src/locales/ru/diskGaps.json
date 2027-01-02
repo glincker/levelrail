@@ -1,7 +1,7 @@
 {
-  "outsideLoadFailed": "Не удалось проверить внешние образы: {{message}}",
-  "cacheLoadFailed": "Не удалось прочитать кэш сборщика: {{message}}",
-  "retry": "Повторить",
-  "localNode": "Вернуться к узлу по умолчанию",
-  "imageFrees": "Удаление освободит около {{size}}."
+  "outsideLoadFailed": "Could not check outside images: {{message}}",
+  "cacheLoadFailed": "Could not read the builder cache: {{message}}",
+  "retry": "Retry",
+  "localNode": "Back to the default node",
+  "imageFrees": "Removing it frees about {{size}}."
 }
