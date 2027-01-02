@@ -1,39 +1,39 @@
 {
-  "tab": "Cobertura",
-  "title": "¿Me enteraré?",
-  "description": "A quién se avisa cuando falla una app o una base de datos.",
-  "loading": "Cargando cobertura de alertas",
-  "loadFailed": "No se pudo cargar la cobertura de alertas",
-  "empty": "Aún no hay apps ni bases de datos.",
-  "resource": "Recurso",
-  "enable": "Activar",
-  "enableFor": "Activar alertas de {{failure}} para {{name}}",
-  "allCovered": "Cada fallo llega a alguien.",
-  "gaps": "Nadie se entera: {{silent}} sin destino, {{off}} desactivadas.",
-  "onlyGaps": "Solo huecos",
-  "sendTo": "Enviar a",
-  "addChannel": "Añade un canal de notificación para activar alertas",
-  "note": "No se cuentan los silencios ni las ventanas de mantenimiento. Activar una alerta de base de datos cubre todas.",
+  "tab": "Coverage",
+  "title": "Will I hear about it?",
+  "description": "Who is told when an app or database fails.",
+  "loading": "Loading alert coverage",
+  "loadFailed": "Could not load alert coverage",
+  "empty": "No apps or databases yet.",
+  "resource": "Resource",
+  "enable": "Enable",
+  "enableFor": "Enable {{failure}} alerts for {{name}}",
+  "allCovered": "Every failure reaches someone.",
+  "gaps": "Nobody is told: {{silent}} silent, {{off}} off.",
+  "onlyGaps": "Only gaps",
+  "sendTo": "Send to",
+  "addChannel": "Add a notification channel to enable alerts",
+  "note": "Silences and maintenance windows are not counted. Enabling a database alert covers every database.",
   "state": {
-    "covered": "Cubierta",
-    "silent": "Sin destino",
-    "off": "Desactivada"
+    "covered": "Covered",
+    "silent": "Silent",
+    "off": "Off"
   },
   "type": {
     "app": "App",
-    "database": "Base de datos"
+    "database": "Database"
   },
   "failure": {
-    "down": "Caída",
-    "crash_loop": "Bucle de reinicios",
-    "deploy_failed": "Despliegue fallido",
-    "backup_failed": "Copia fallida",
-    "disk": "Disco"
+    "down": "Down",
+    "crash_loop": "Crash loop",
+    "deploy_failed": "Deploy failed",
+    "backup_failed": "Backup failed",
+    "disk": "Disk"
   },
   "reason": {
-    "unsupported": "No aplica",
-    "no_volume": "Sin volumen",
-    "no_schedule": "Sin programación de copias",
-    "defaults_off": "Las alertas predeterminadas están desactivadas"
+    "unsupported": "Does not apply",
+    "no_volume": "No volume",
+    "no_schedule": "No backup schedule",
+    "defaults_off": "Default alerts are turned off"
   }
 }
