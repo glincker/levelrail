@@ -1,64 +1,64 @@
 {
   "page": {
-    "title": "Трафик",
-    "description": "Каждый домен, маршрутизируемый через встроенный ingress этой панели управления, узел, который его обслуживает, и доступен ли он."
+    "title": "Traffic",
+    "description": "Every domain routed through this control plane's embedded ingress, which node actually serves it, and whether it can be reached."
   },
   "table": {
-    "label": "Маршрутизируемые домены",
-    "domain": "Домен",
-    "app": "Приложение",
-    "node": "Узел",
-    "reachable": "Доступность",
-    "port": "Порт",
+    "label": "Routed domains",
+    "domain": "Domain",
+    "app": "App",
+    "node": "Node",
+    "reachable": "Reachable",
+    "port": "Port",
     "tls": "TLS"
   },
   "reachable": {
-    "yes": "Доступен",
-    "no": "Недоступен"
+    "yes": "Reachable",
+    "no": "Unreachable"
   },
-  "unreachableBanner_one": "Домен недоступен: его приложение работает на другом узле, а у ingress этой панели управления нет рабочего пути до него через mesh WireGuard. Проверьте статус mesh на странице «Сеть».",
-  "unreachableBanner_few": "{{count}} домена недоступны: их приложения работают на других узлах, а у ingress этой панели управления нет рабочего пути до них через mesh WireGuard. Проверьте статус mesh на странице «Сеть».",
-  "unreachableBanner_many": "{{count}} доменов недоступны: их приложения работают на других узлах, а у ingress этой панели управления нет рабочего пути до них через mesh WireGuard. Проверьте статус mesh на странице «Сеть».",
-  "unreachableBanner_other": "{{count}} домена недоступны: их приложения работают на других узлах, а у ingress этой панели управления нет рабочего пути до них через mesh WireGuard. Проверьте статус mesh на странице «Сеть».",
   "fix": {
-    "explanation": "Путь через mesh WireGuard до узла этого приложения не работает, поэтому встроенный ingress не может до него добраться. Почините mesh или верните приложение на этот узел.",
-    "moveHere": "Перенести на этот узел"
+    "explanation": "The WireGuard mesh path to this app's node is not usable, so the embedded ingress cannot reach it. Fix the mesh, or move the app back to this node.",
+    "moveHere": "Move to this node"
   },
   "tlsSource": {
     "acme": "ACME",
-    "custom": "Свой"
+    "custom": "Custom"
   },
   "empty": {
-    "title": "Маршрутизируемых доменов пока нет",
-    "description": "Подключите домен на вкладке «Домены» приложения, чтобы увидеть здесь путь его трафика."
+    "title": "No domains routed yet",
+    "description": "Connect a domain from an app's Domains tab to see its traffic path here."
   },
   "automaticDomain": {
-    "badge": "Автоматический",
-    "testHint": "Бесплатный тестовый адрес от публичного сервиса wildcard-DNS. Работает, только пока этот сервис резолвится в вашей сети. Для продакшена добавьте свой домен.",
-    "hint": "Назначен Levelrail по IP этого сервера, чтобы приложение работало без настройки DNS. Добавьте ниже свой домен, чтобы заменить его.",
-    "open": "Открыть",
-    "tlsNote": "Этот автоматический URL использует самоподписанный сертификат, пока HTTPS не включён в разделе «Домены». Обычный http получает редирект 308 на него."
+    "badge": "Automatic",
+    "testHint": "Free test address from a public wildcard-DNS service. Works only while that service resolves on your network. Add your own domain for production.",
+    "hint": "Assigned by Levelrail from this server's IP so the app works with no DNS setup. Add your own domain below to replace it.",
+    "open": "Open",
+    "tlsNote": "This automatic URL uses a self-signed certificate until HTTPS is enabled under Domains. Plain http gets a 308 redirect to it."
   },
   "banner": {
-    "description": "Домены, маршрутизируемые через эту панель управления, появятся здесь вместе с узлом, который обслуживает каждый из них, и признаком доступности."
+    "description": "Domains routed through this control plane will appear here, with the node that serves each one and whether it can be reached."
   },
   "config": {
-    "title": "Сгенерированная конфигурация прокси",
-    "description": "Просмотр (только чтение) маршрутов, которые обслуживает ingress, и портов, публикуемых приложениями. Значения переменных окружения и секреты не показываются.",
-    "filter": "Фильтр по приложению или домену",
-    "routes": "Маршруты Caddy",
-    "noRoutes": "Нет маршрутов",
-    "ports": "Опубликованные порты",
-    "noPorts": "Нет опубликованных портов",
-    "kind": "Тип",
-    "container": "Порт контейнера",
-    "host": "Порт хоста",
-    "protocol": "Протокол",
-    "bind": "Привязка",
-    "auto": "авто",
+    "title": "Generated proxy config",
+    "description": "Read-only view of the routes the ingress serves and the ports apps publish. Env values and secrets are never shown.",
+    "filter": "Filter by app or domain",
+    "routes": "Caddy routes",
+    "noRoutes": "No routes",
+    "ports": "Published ports",
+    "noPorts": "No published ports",
+    "kind": "Kind",
+    "container": "Container port",
+    "host": "Host port",
+    "protocol": "Protocol",
+    "bind": "Bind",
+    "auto": "auto",
     "kinds": {
-      "routed": "Маршрутизируется",
-      "published": "Опубликован"
+      "routed": "Routed",
+      "published": "Published"
     }
-  }
+  },
+  "unreachableBanner_one": "1 domain is unreachable: its app runs on another node and this control plane's ingress has no usable WireGuard mesh path to it. Check the mesh status on the Network page.",
+  "unreachableBanner_few": "{{count}} domains are unreachable: their apps run on other nodes and this control plane's ingress has no usable WireGuard mesh path to them. Check the mesh status on the Network page.",
+  "unreachableBanner_many": "{{count}} domains are unreachable: their apps run on other nodes and this control plane's ingress has no usable WireGuard mesh path to them. Check the mesh status on the Network page.",
+  "unreachableBanner_other": "{{count}} domains are unreachable: their apps run on other nodes and this control plane's ingress has no usable WireGuard mesh path to them. Check the mesh status on the Network page."
 }
