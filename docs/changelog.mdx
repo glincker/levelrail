@@ -4,6 +4,59 @@ description: Every Levelrail release with highlights, fixes and upgrade notes.
 "og:url": "https://docs.levelrail.com/changelog"
 ---
 
+<Update label="2.2.0" description="2027-01-02">
+**Features**
+
+* add Airflow, Blinko, Dispatcharr, Frigate, InvenTree, Lago, Martin, Rybbit and Swetrix templates
+* alert coverage, disk map, server usage, fleet health, reliability and cost views
+* API keys in front of apps with rate limits, quotas and rotation (beta)
+* ask a database in plain language and get read-only SQL (beta)
+* back up every database and run restore drills for every resource
+* compose project networks created and shown on the app and in the CLI
+* database schema export, restore estimate, backup days, reports and slow query trend
+* deploy log search, image size history and delivery failures view
+* explain routes, run smoke checks and set default alerts from MCP tools
+* InstaBox temporary sandbox boxes with a provider hub (beta)
+* keep proxy configuration in a git repository, with checks and history
+* Levelrail v2.1.7
+* Levelrail v2.2.0: redesigned proxy, proxy as code, unified backups and InstaBox sandboxes (#2135)
+* one line reason for failed deploys, deploy safety checks and instant undo readiness
+* pause all monitors, copy a monitor, stream events and export inventory
+* preview, retry safely and schedule environment promotions from the CLI
+* quiet apps, bulk preview teardown and preview budgets
+* redesigned proxy page with route actions, request trace, path rules and guided setup
+* rehearsed releases that require a passed restore first (beta)
+* set up, check and restore every backup from one page, and import existing backups
+* setup links, clearer errors, names instead of ids and faster polled reads
+* sleep several apps at once and put idle databases to sleep
+* terminal session recording and replay (beta)
+* TLS report and check all domains
+* webhook inbox with deploy hook request history and run again
+* **web:** turn on Crowdin languages as their translations arrive (#2137)
+
+
+**Bug Fixes**
+
+* agent changes to proxy, certificates and standing fixes wait for approval when approvals are on
+* **agent:** release tunnel slots atomically on close (#2140)
+* compare fixed width timestamps when trimming by time
+* compose env names, port variables, label lists, byte sizes and networks deploy as written
+* keep read-only mounts with extra mode options read only
+* point-in-time restore follows the right history after an interrupted attempt
+* read-only remote MCP access is enforced by the server
+* restore recovery safety and dependency updates for v2.2.0 (#2141)
+
+
+**Performance**
+
+* build gzip on demand from brotli assets to shrink the embedded dashboard
+
+
+**Documentation**
+
+* add TensorBlock MCP Index badge (#2127)
+</Update>
+
 <Update label="2.1.6" description="2026-12-31">
 **Features**
 
