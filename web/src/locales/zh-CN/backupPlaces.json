@@ -1,28 +1,28 @@
 {
-  "title": "副本存放位置",
-  "hint": "保存数据的服务器，以及最新备份所在的每个位置。",
-  "dataOn": "数据位于",
-  "copiesLabel": "备份副本",
-  "unknownServer": "服务器未知",
-  "unknownTarget": "未知目标",
-  "noCopyYet": "尚无备份副本",
-  "showAll": "显示全部 {{total}} 项",
-  "showLess": "收起",
+  "title": "Where your copies live",
+  "hint": "The server holding the data, then every place its newest backup is.",
+  "dataOn": "Data on",
+  "copiesLabel": "Backup copies",
+  "unknownServer": "Server unknown",
+  "unknownTarget": "Unknown destination",
+  "noCopyYet": "No backup copy yet",
+  "showAll": "Show all {{total}}",
+  "showLess": "Show fewer",
   "site": {
-    "same": "同一台服务器",
-    "otherServer": "另一台服务器",
-    "offsite": "异地",
-    "unknown": "位置未知"
+    "same": "Same server",
+    "otherServer": "Another server",
+    "offsite": "Off site",
+    "unknown": "Location unknown"
   },
   "status": {
-    "pending": "等待中",
-    "copying": "复制中",
-    "failed": "失败"
+    "pending": "Waiting",
+    "copying": "Copying",
+    "failed": "Failed"
   },
   "exposure": {
-    "noCopy": "没有副本",
-    "onlyHere": "仅在本服务器上",
-    "onlyOne": "只有一个副本",
-    "several": "2 个或更多位置"
+    "noCopy": "No copy",
+    "onlyHere": "Only on this server",
+    "onlyOne": "Only one copy",
+    "several": "2 or more places"
   }
 }
