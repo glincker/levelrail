@@ -1,0 +1,43 @@
+{
+  "title": "Image signing",
+  "description": "Check image signatures against trusted public keys before a deploy.",
+  "modeLabel": "Signature mode",
+  "mode": {
+    "default": "Default",
+    "off": "Off",
+    "warn": "Warn",
+    "enforce": "Enforce"
+  },
+  "effective": {
+    "off": "Off",
+    "warn": "Warn",
+    "enforce": "Enforce"
+  },
+  "instanceDefault": "instance default",
+  "keysTitle": "Trusted keys",
+  "noKeys": "No trusted keys yet.",
+  "copy": "Copy fingerprint",
+  "copied": "Copied",
+  "remove": "Remove key {{fingerprint}}",
+  "pendingKey": "new",
+  "addLabel": "Add public key",
+  "addPlaceholder": "-----BEGIN PUBLIC KEY-----",
+  "add": "Add key",
+  "badPem": "A public key starts with -----BEGIN PUBLIC KEY-----.",
+  "enforceNoKeys": "Enforce with no trusted keys would block every deploy. Add a key first.",
+  "save": "Save",
+  "checkLabel": "Check an image",
+  "checkPlaceholder": "ghcr.io/acme/app:1.2.0",
+  "verify": "Verify",
+  "verifying": "Checking...",
+  "verifiedWith": "Signature verified with key {{fingerprint}}.",
+  "verified": "Signature verified.",
+  "notVerified": "Not verified: {{reason}}",
+  "reasons": {
+    "no_signature": "The image has no signature.",
+    "bad_signature": "The signature does not match any trusted key.",
+    "digest_mismatch": "The signed digest does not match the image.",
+    "registry_error": "The registry could not be reached.",
+    "no_keys": "This project has no trusted keys."
+  }
+}
