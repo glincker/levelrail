@@ -1,180 +1,180 @@
 {
-  "title": "Cómo llegar a esta aplicación",
-  "description": "La mejor dirección para abrir primero, y otras formas de entrar.",
+  "title": "Where to reach this app",
+  "description": "The best address to open first, then other ways in.",
   "actions": {
-    "copy": "Copiar {{what}}",
-    "copied": "Copiado",
-    "open": "Abrir {{what}}",
-    "test": "Probar",
-    "testing": "Probando",
-    "allowNetwork": "Permitir acceso por red",
-    "change": "Cambiar puerto o exposición",
-    "openApp": "Abrir aplicación",
-    "copyUrl": "Copiar dirección",
-    "recheck": "Comprobar de nuevo",
-    "showDetails": "Mostrar detalles",
-    "hideDetails": "Ocultar detalles",
-    "openOnNetwork": "Abrir en esta red (IP y puerto)",
-    "addDomain": "Agregar un dominio"
+    "copy": "Copy {{what}}",
+    "copied": "Copied",
+    "open": "Open {{what}}",
+    "test": "Test",
+    "testing": "Testing",
+    "allowNetwork": "Allow network access",
+    "change": "Change port or exposure",
+    "openApp": "Open app",
+    "copyUrl": "Copy address",
+    "recheck": "Check again",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "openOnNetwork": "Open on this network (IP and port)",
+    "addDomain": "Add a domain"
   },
   "allow": {
-    "title": "¿Permitir el acceso por red?",
-    "description": "El puerto se publica en todas las interfaces y se abre en el firewall del host, de modo que otros dispositivos podrán llegar a esta aplicación por HTTP sin cifrar.",
-    "confirm": "Permitir acceso por red",
-    "pending": "Aplicando",
-    "none": "No cambiaría nada.",
-    "change": "{{what}}: {{from}} a {{to}}",
-    "plain_http": "HTTP sin cifrar: el tráfico no va cifrado y los controles de inicio de sesión configurados en el dominio no se aplican en este puerto.",
-    "recreates": "El contenedor se vuelve a crear con la nueva configuración.",
-    "done": "Acceso por red permitido",
-    "doneDescription": "La reconciliación se ejecuta en segundo plano."
+    "title": "Allow network access?",
+    "description": "The port is published on every interface and opened in the host firewall, so other devices can reach this app over plain HTTP.",
+    "confirm": "Allow network access",
+    "pending": "Applying",
+    "none": "Nothing would change.",
+    "change": "{{what}}: {{from}} to {{to}}",
+    "plain_http": "Plain HTTP: traffic is not encrypted and sign-in gates configured on the domain do not apply on this port.",
+    "recreates": "The container is recreated with the new settings.",
+    "done": "Network access allowed",
+    "doneDescription": "Reconcile runs in the background."
   },
   "errors": {
-    "load": "No se pudieron cargar las direcciones de la aplicación.",
-    "retry": "Reintentar"
+    "load": "Could not load the app addresses.",
+    "retry": "Retry"
   },
-  "empty": "Aún no hay direcciones. Despliega la aplicación para obtener una.",
+  "empty": "No addresses yet. Deploy the app to get one.",
   "badges": {
-    "attention": "{{count}} requieren atención",
-    "port": "puerto {{port}}",
-    "deployed": "Desplegada",
-    "nodeOffline": "Nodo anfitrión sin conexión desde",
-    "previousHeld": "Versión anterior retenida, eliminada",
-    "previousHeldTitle": "Versión anterior, retenida hasta {{time}}. Se conserva para que la reversión sea instantánea."
+    "attention": "{{count}} need attention",
+    "port": "port {{port}}",
+    "deployed": "Deployed",
+    "nodeOffline": "Host node offline since",
+    "previousHeld": "Previous release held, removed",
+    "previousHeldTitle": "Previous release, held until {{time}}. It stays so a rollback is instant."
   },
   "setup": {
-    "title": "Configuración recomendada",
-    "progress": "{{done}} de {{total}} completados",
-    "hide": "Ocultar para esta aplicación",
-    "show": "Mostrar la configuración recomendada"
+    "title": "Recommended setup",
+    "progress": "{{done}} of {{total}} done",
+    "hide": "Hide for this app",
+    "show": "Show recommended setup"
   },
   "traffic": {
-    "hint": "Aún no hay tráfico. Los gráficos aparecen cuando llega la primera solicitud."
+    "hint": "No traffic yet. Charts appear when the first request arrives."
   },
   "hero": {
-    "title": "Abre tu aplicación",
-    "stopped": "La aplicación no está en ejecución, así que esta dirección no responderá hasta que inicie.",
-    "fixTitle": "Esta dirección aún no responde desde el exterior. Elige una forma de entrar:",
-    "fixHint": "Abrir en esta red da una IP y un puerto que funcionan en tu red local sin necesidad de un dominio. Un dominio hace que la aplicación sea accesible desde internet."
+    "title": "Open your app",
+    "stopped": "The app is not running, so this address will not answer until it starts.",
+    "fixTitle": "This address does not answer from outside yet. Pick a way in:",
+    "fixHint": "Open on this network gives an IP and port that works on your local network without a domain. A domain makes the app reachable from the internet."
   },
   "status": {
-    "live": "En línea",
-    "down": "Sin respuesta",
-    "unchecked": "Sin comprobar",
-    "checking": "Comprobando",
-    "stopped": "Detenida",
-    "asleep": "Dormida"
+    "live": "Live",
+    "down": "Not answering",
+    "unchecked": "Not checked",
+    "checking": "Checking",
+    "stopped": "Not running",
+    "asleep": "Asleep"
   },
   "security": {
-    "secure": "Seguro",
-    "selfSigned": "Certificado autofirmado: el navegador mostrará una advertencia",
-    "plain": "Sin cifrar",
-    "pending": "Certificado pendiente"
+    "secure": "Secure",
+    "selfSigned": "Self-signed certificate: browser will warn",
+    "plain": "Not encrypted",
+    "pending": "Certificate pending"
   },
   "scope": {
-    "internet": "Cualquier persona en internet",
-    "network": "La misma red o VPN",
-    "server": "Solo este servidor",
-    "apps": "Otras aplicaciones de este servidor"
+    "internet": "Anyone on the internet",
+    "network": "Same network or VPN",
+    "server": "This server only",
+    "apps": "Other apps on this server"
   },
   "dot": {
-    "ok": "Responde",
-    "down": "No responde",
-    "unknown": "Sin comprobar"
+    "ok": "Answering",
+    "down": "Not answering",
+    "unknown": "Not checked yet"
   },
   "others": {
-    "title": "Otras formas de entrar",
-    "backup": "La dirección automática {{address}} sigue activa como respaldo.",
-    "domainDown": "Su dominio no respondió, así que la dirección automática se muestra primero."
+    "title": "Other ways in",
+    "backup": "The automatic address {{address}} stays on as a backup.",
+    "domainDown": "Your domain did not answer, so the automatic address is shown first."
   },
   "advanced": {
-    "title": "Avanzado: direcciones para otras aplicaciones y este servidor",
-    "hint": "Solo se necesita al conectar aplicaciones entre sí o al trabajar en el propio servidor.",
-    "noPublic": "Este servidor no tiene una dirección pública, así que la dirección de la red privada es la vía de acceso.",
-    "autoDown": "La dirección de prueba gratuita no respondió desde este servidor. Requiere DNS público y los puertos 80 y 443 abiertos, así que la dirección de arriba es la que debes usar.",
-    "show": "Ver direcciones ({{count}})",
-    "hide": "Ocultar direcciones"
+    "title": "Advanced: addresses for other apps and this server",
+    "hint": "Only needed when wiring apps together or working on the server itself.",
+    "noPublic": "This server has no public address, so the private network address is the way in.",
+    "autoDown": "The free test address did not answer from this server. It needs public DNS and open ports 80 and 443, so the address above is the one to use.",
+    "show": "Advanced addresses ({{count}})",
+    "hide": "Advanced addresses: hide"
   },
   "id": {
-    "domain": "Dominio",
-    "public": "Dirección pública",
-    "private": "Red privada",
-    "loopback": "Este servidor",
-    "internal": "Otras aplicaciones",
-    "container": "Puerto del contenedor",
-    "host": "Puerto del host"
+    "domain": "Domain",
+    "public": "Public address",
+    "private": "Private network",
+    "loopback": "This server",
+    "internal": "Other apps",
+    "container": "Container port",
+    "host": "Host port"
   },
   "note": {
-    "container": "El puerto en el que la aplicación escucha dentro de su contenedor.",
-    "host": "El puerto publicado en este servidor para el puerto del contenedor.",
-    "hostStopped": "La aplicación no está en ejecución, así que no se publica ningún puerto del host.",
-    "hostNone": "Aún no se publica ningún puerto del host. Vuelve a desplegar para publicar uno.",
-    "local": "Solo funciona cuando has iniciado sesión en este servidor.",
-    "localNone": "Disponible cuando la aplicación esté en ejecución.",
-    "private": "Solo funciona desde la misma red o por VPN.",
-    "privateLocalhost": "No es accesible desde la red: el puerto está enlazado a localhost.",
-    "privateRemote": "Esta aplicación se ejecuta en otro nodo. Abre ese nodo para ver sus direcciones de red.",
-    "public": "HTTP sin cifrar, cualquiera que conozca la dirección puede llegar a ella.",
-    "domain": "Se sirve a través del proxy con TLS.",
-    "domainAuto": "Dirección automática. Agrega tu propio dominio para tener un certificado de confianza.",
-    "internal": "Las demás aplicaciones de este servidor se conectan con este nombre y puerto, por ejemplo http://{{address}}."
+    "container": "The port the app listens on inside its container.",
+    "host": "The port published on this server for the container port.",
+    "hostStopped": "The app is not running, so no host port is published.",
+    "hostNone": "No host port is published yet. Redeploy to publish one.",
+    "local": "Works only when you are logged in on this server.",
+    "localNone": "Available once the app is running.",
+    "private": "Works only from the same network or over a VPN.",
+    "privateLocalhost": "Not reachable from the network: the port is bound to localhost.",
+    "privateRemote": "This app runs on another node. Open that node to see its network addresses.",
+    "public": "Plain HTTP, anyone who knows the address can reach it.",
+    "domain": "Served through the proxy with TLS.",
+    "domainAuto": "Automatic address. Add your own domain for a trusted certificate.",
+    "internal": "Other apps on this server connect with this name and port, for example http://{{address}}."
   },
   "test": {
-    "ok": "Respondió en {{ms}} ms",
-    "failed": "La aplicación no respondió en esta dirección. Puede que aún esté iniciando.",
+    "ok": "Answered in {{ms}} ms",
+    "failed": "The app did not answer on this address. It may still be starting.",
     "reason": {
-      "default": "La aplicación no respondió en esta dirección. Puede que aún esté iniciando.",
-      "container_not_running": "La aplicación no está en ejecución en este momento.",
-      "container_not_listening": "La aplicación no respondió en esta dirección. Puede que aún esté iniciando.",
-      "firewall_closed": "Esta dirección está bloqueada, muy probablemente por un firewall del servidor o del proveedor de alojamiento.",
-      "unreachable_from_host": "El proxy aún no responde en esta dirección.",
-      "tls_not_issued": "El certificado aún no es de confianza, así que los navegadores mostrarán una advertencia.",
-      "proxy_route_missing": "El proxy aún no tiene una ruta para esta dirección.",
-      "upstream_failing": "El proxy llegó al servidor, pero la aplicación detrás de él no responde.",
-      "app_error": "La aplicación respondió con un error."
+      "default": "The app did not answer on this address. It may still be starting.",
+      "container_not_running": "The app is not running right now.",
+      "container_not_listening": "The app did not answer on this address. It may still be starting.",
+      "firewall_closed": "This address is blocked, most likely by a firewall on the server or the hosting provider.",
+      "unreachable_from_host": "The proxy is not answering on this address yet.",
+      "tls_not_issued": "The certificate is not trusted yet, so browsers will show a warning.",
+      "proxy_route_missing": "The proxy has no route for this address yet.",
+      "upstream_failing": "The proxy reached the server but the app behind it is not responding.",
+      "app_error": "The app answered with an error."
     }
   },
   "static": {
-    "badge": "Sitio estático",
-    "manage": "Gestionar en Pages",
-    "primary": "Dirección activa",
-    "published": "Publicado",
-    "notPublished": "Aún no publicado",
-    "notPublishedHint": "Publica archivos para obtener una dirección activa.",
-    "publish": "Publicar en Pages",
-    "openSite": "Abrir sitio",
-    "updated": "Actualizado {{when}}",
-    "domains": "Dominios propios",
-    "addDomain": "Añadir dominio"
+    "badge": "Static site",
+    "manage": "Manage in Pages",
+    "primary": "Live address",
+    "published": "Published",
+    "notPublished": "Not published yet",
+    "notPublishedHint": "Publish files to get a live address.",
+    "publish": "Publish in Pages",
+    "openSite": "Open site",
+    "updated": "Updated {{when}}",
+    "domains": "Custom domains",
+    "addDomain": "Add domain"
   },
-  "noAddress": "Aún no hay dirección pública.",
-  "addDomain": "Añadir un dominio",
+  "noAddress": "No public address yet.",
+  "addDomain": "Add a domain",
   "via": {
-    "custom_domain": "Tu dominio",
-    "apps_domain": "Dominio de apps",
-    "auto_dns": "DNS automático",
-    "lan_name": "Nombre LAN",
-    "lan_domain": "Dominio LAN",
+    "custom_domain": "Your domain",
+    "apps_domain": "Apps domain",
+    "auto_dns": "Automatic DNS",
+    "lan_name": "LAN name",
+    "lan_domain": "LAN domain",
     "tailnet": "Tailnet",
-    "ip": "IP y puerto",
+    "ip": "IP and port",
     "localhost": "Localhost"
   },
   "next": {
-    "set_apps_domain": "Definir dominio de apps",
-    "open_on_network": "Abrir en mi red",
-    "publish_tunnel": "Publicar por túnel",
-    "add_domain": "Añadir dominio",
-    "start_app": "Iniciar app",
-    "turn_on_names": "Activar nombres automáticos"
+    "set_apps_domain": "Set apps domain",
+    "open_on_network": "Open on my network",
+    "publish_tunnel": "Publish through tunnel",
+    "add_domain": "Add a domain",
+    "start_app": "Start app",
+    "turn_on_names": "Turn on automatic names"
   },
   "temporary": {
-    "badge": "Temporal",
-    "off": "Dirección temporal desactivada",
-    "useDomain": "Usar mi dominio",
-    "remove": "Quitar",
-    "removing": "Quitando",
-    "turnOn": "Activar",
-    "confirmTitle": "¿Quitar la dirección temporal?",
-    "confirmText": "La dirección deja de responder y su certificado no se renueva. Puedes activarla de nuevo."
+    "badge": "Temporary",
+    "off": "Temporary address off",
+    "useDomain": "Use my domain",
+    "remove": "Remove",
+    "removing": "Removing",
+    "turnOn": "Turn on",
+    "confirmTitle": "Remove the temporary address?",
+    "confirmText": "The address stops answering and its certificate is not renewed. You can turn it on again."
   }
 }
