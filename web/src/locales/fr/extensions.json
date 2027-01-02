@@ -1,228 +1,228 @@
 {
   "sheet": {
-    "title": "Installer {{name}}",
-    "subtitle": "Ajoute {{name}} comme fournisseur de serveurs."
+    "title": "Install {{name}}",
+    "subtitle": "Adds {{name}} as a server provider."
   },
   "trust": {
-    "verified": "Vérifié",
-    "community": "Communauté",
-    "unverified": "Non vérifié"
+    "verified": "Verified",
+    "community": "Community",
+    "unverified": "Unverified"
   },
   "facts": {
-    "publisher": "Éditeur",
-    "size": "Taille",
-    "license": "Licence",
-    "unknown": "Non indiqué"
+    "publisher": "Publisher",
+    "size": "Size",
+    "license": "License",
+    "unknown": "Not listed"
   },
   "egress": {
-    "title": "Ne peut appeler que ces hôtes",
-    "none": "Aucun hôte sortant déclaré"
+    "title": "May call only these hosts",
+    "none": "No outbound hosts declared"
   },
   "credentials": {
-    "title": "Demandera",
+    "title": "Will ask for",
     "secret": "secret"
   },
-  "warning": "Ce fournisseur peut créer des serveurs facturés",
-  "readOnly": "Seul un administrateur peut installer des plugins de fournisseur.",
-  "install": "Installer",
-  "retry": "Réessayer",
-  "done": "Terminé",
+  "warning": "This provider can create billed servers",
+  "readOnly": "Only an admin can install provider plugins.",
+  "install": "Install",
+  "retry": "Retry",
+  "done": "Done",
   "progress": {
-    "title": "Progression de l'installation"
+    "title": "Install progress"
   },
   "steps": {
-    "downloading": "Téléchargement",
-    "verifying": "Vérification de la signature",
-    "starting": "Démarrage",
-    "health": "Contrôle de santé",
-    "ready": "Prêt"
+    "downloading": "Downloading",
+    "verifying": "Verifying signature",
+    "starting": "Starting",
+    "health": "Health check",
+    "ready": "Ready"
   },
   "state": {
-    "done": "terminé",
-    "active": "en cours",
-    "pending": "en attente",
-    "failed": "échoué"
+    "done": "done",
+    "active": "in progress",
+    "pending": "waiting",
+    "failed": "failed"
   },
   "failed": {
-    "generic": "L'installation n'a pas abouti."
+    "generic": "The install did not finish."
   },
   "tile": {
-    "review": "Examinez et installez ici.",
-    "needsNewer": "Nécessite une version plus récente de Levelrail"
+    "review": "Review and install here.",
+    "needsNewer": "Needs a newer Levelrail"
   },
   "providers": {
-    "title": "Fournisseurs plugin",
-    "listLabel": "Fournisseurs cloud en plugin",
+    "title": "Plugin providers",
+    "listLabel": "Plugin cloud providers",
     "badge": "Plugin",
-    "connect": "Connecter",
-    "update": "Mettre à jour",
-    "connected": "Connecté",
-    "notConnected": "Non connecté",
-    "connectFor": "Connecter {{name}}",
-    "installFor": "Installer {{name}}"
+    "connect": "Connect",
+    "update": "Update",
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "connectFor": "Connect {{name}}",
+    "installFor": "Install {{name}}"
   },
   "cred": {
-    "title": "Identifiants {{name}}",
-    "description": "Envoyés au serveur et conservés chiffrés. Les valeurs ne sont plus jamais affichées.",
-    "none": "Ce fournisseur ne demande aucun identifiant.",
-    "note": "Les secrets sont masqués et effacés après l'enregistrement.",
-    "save": "Enregistrer et connecter",
-    "saving": "Connexion",
-    "optional": "facultatif",
-    "fillRequired": "Remplissez les champs obligatoires pour enregistrer",
-    "modeLabel": "Type d'identifiants",
-    "recommended": "Recommandé",
-    "modeDocs": "Guide de configuration : {{name}}",
-    "test": "Tester la connexion",
-    "testing": "Test en cours",
-    "cancel": "Annuler",
-    "verified": "Vérifié.",
-    "connectedAs": "Connecté en tant que {{who}}",
-    "connected": "{{name}} connecté",
-    "openHub": "Ouvrir le hub",
+    "title": "{{name}} credentials",
+    "description": "Sent to the server and kept sealed. Values are never shown again.",
+    "none": "This provider asks for no credentials.",
+    "note": "Secrets are masked and cleared after saving.",
+    "save": "Save and connect",
+    "saving": "Connecting",
+    "optional": "optional",
+    "fillRequired": "Fill the required fields to save",
+    "modeLabel": "Credential type",
+    "recommended": "Recommended",
+    "modeDocs": "{{name}} setup guide",
+    "test": "Test connection",
+    "testing": "Testing",
+    "cancel": "Cancel",
+    "verified": "Verified.",
+    "connectedAs": "Connected as {{who}}",
+    "connected": "{{name}} connected",
+    "openHub": "Open hub",
     "fix": {
-      "mainAccount": "Créez un utilisateur RAM et utilisez sa clé, pas celle du compte principal.",
-      "permission": "Accordez à cette clé la permission manquante {{action}} puis testez à nouveau.",
-      "badKey": "Vérifiez l'ID et le secret de la clé, puis testez à nouveau.",
-      "network": "Le fournisseur est injoignable. Vérifiez le réseau du serveur et réessayez."
+      "mainAccount": "Create a RAM user and use its key, not the main account key.",
+      "permission": "Grant the missing permission {{action}} to this key and test again.",
+      "badKey": "Check the key ID and secret for typos, then test again.",
+      "network": "Could not reach the provider. Check the server network and try again."
     },
     "hint": {
-      "spaces": "Contient des espaces : collez uniquement la valeur.",
-      "trimmed": "Les espaces au début ou à la fin sont retirés à l'enregistrement.",
-      "looksSecret": "Cela ressemble à un secret, pas à un ID de clé.",
-      "looksId": "Cela ressemble à un ID de clé, pas à un secret."
+      "spaces": "Contains spaces: paste only the value.",
+      "trimmed": "Leading or trailing spaces are removed on save.",
+      "looksSecret": "This looks like a secret, not a key ID.",
+      "looksId": "This looks like a key ID, not a secret."
     },
-    "retry": "Réessayer",
-    "timeout": "Le test est resté sans réponse. Vérifiez le réseau du serveur et réessayez.",
-    "unknownField": "Ce plugin de fournisseur n'accepte pas ce champ. Mettez le plugin à jour.",
-    "contacting": "Connexion à {{name}}",
-    "stillWaiting": "Toujours en attente de {{name}}. Abandon après {{seconds}} s",
-    "seconds": "{{n}} s",
+    "retry": "Retry",
+    "timeout": "The test got no answer in time. Check the server network and retry.",
+    "unknownField": "This provider plugin does not accept that field. Update the plugin.",
+    "contacting": "Contacting {{name}}",
+    "stillWaiting": "Still waiting for {{name}}. Gives up after {{seconds}}s",
+    "seconds": "{{n}}s",
     "draft": {
-      "label": "Garder ma saisie si la page se recharge",
-      "off": "Non",
-      "tab": "Jusqu'à la fermeture de l'onglet",
+      "label": "Keep what I typed if this page reloads",
+      "off": "Off",
+      "tab": "Until I close this tab",
       "minutes": "{{n}} min",
-      "hours": "Appareil de confiance, {{n}} h",
-      "warning": "Conservé chiffré dans ce navigateur jusqu'à expiration. À utiliser uniquement sur un appareil de confiance.",
-      "restored": "Restauré depuis votre brouillon, expire dans {{n}} min",
-      "clear": "Effacer le brouillon",
-      "httpsOnly": "Les brouillons temporaires nécessitent HTTPS."
+      "hours": "Trusted device, {{n}} h",
+      "warning": "Kept encrypted in this browser until it expires. Use it only on a device you trust.",
+      "restored": "Restored from your draft, expires in {{n}} min",
+      "clear": "Clear draft",
+      "httpsOnly": "Timed drafts need HTTPS."
     }
   },
   "picker": {
-    "search": "Filtrer les fournisseurs",
-    "none": "Aucun fournisseur trouvé",
-    "billed": "Serveurs facturés",
+    "search": "Filter providers",
+    "none": "No provider matches",
+    "billed": "Billed servers",
     "groups": {
-      "connected": "Connectés",
-      "available": "Disponibles",
-      "installable": "Plugins à installer"
+      "connected": "Connected",
+      "available": "Available",
+      "installable": "Plugins you can install"
     },
     "chips": {
-      "connected": "Connecté",
+      "connected": "Connected",
       "plugin": "Plugin",
-      "install": "Installer",
-      "needsNewer": "Levelrail plus récent requis"
+      "install": "Install",
+      "needsNewer": "Needs newer Levelrail"
     }
   },
   "intro": {
-    "label": "Présentation de {{name}}",
+    "label": "{{name}} overview",
     "docs": "Docs",
-    "console": "Ouvrir la console",
-    "docsFor": "Documentation de {{name}}",
-    "consoleFor": "Ouvrir la console de {{name}}",
-    "scopes": "Le jeton requiert",
+    "console": "Open console",
+    "docsFor": "Docs for {{name}}",
+    "consoleFor": "Open the {{name}} console",
+    "scopes": "Token needs",
     "summary": {
-      "hetzner": "Serveurs cloud et bare metal européens.",
-      "vultr": "Calcul cloud mondial avec API.",
-      "linode": "Serveurs cloud d'Akamai.",
-      "digitalocean": "Droplets et services cloud gérés.",
-      "aws": "Calcul cloud d'Amazon Web Services.",
-      "azure": "Machines virtuelles du cloud Microsoft.",
-      "gcp": "Serveurs Google Cloud Compute Engine.",
-      "oracle": "Calcul Oracle Cloud Infrastructure.",
-      "custom": "Toute machine que vous gérez vous-même."
+      "hetzner": "European cloud and bare metal servers.",
+      "vultr": "Global cloud compute with an API.",
+      "linode": "Cloud servers from Akamai.",
+      "digitalocean": "Droplets and managed cloud services.",
+      "aws": "Amazon Web Services cloud compute.",
+      "azure": "Microsoft cloud virtual machines.",
+      "gcp": "Google Cloud Compute Engine servers.",
+      "oracle": "Oracle Cloud Infrastructure compute.",
+      "custom": "Any machine you manage yourself."
     },
-    "docsLabel": "Documentation {{name}}",
-    "consoleLabel": "Console {{name}}",
-    "newTab": "S'ouvre dans un nouvel onglet"
+    "docsLabel": "{{name}} docs",
+    "consoleLabel": "{{name}} console",
+    "newTab": "Opens in a new tab"
   },
   "hubActions": {
-    "menu": "Actions du fournisseur",
-    "noForm": "Ce fournisseur n'a pas de formulaire d'identifiants.",
+    "menu": "Provider actions",
+    "noForm": "This provider has no credential form to show.",
     "rotate": {
-      "menu": "Renouveler les identifiants",
-      "title": "Renouveler les identifiants {{name}}",
-      "subtitle": "Testez les nouvelles clés, puis enregistrez. Les serveurs en marche continuent.",
-      "saved": "Identifiants {{name}} renouvelés"
+      "menu": "Rotate credentials",
+      "title": "Rotate {{name}} credentials",
+      "subtitle": "Test the new keys first, then save. Running servers keep working.",
+      "saved": "{{name}} credentials rotated"
     },
     "update": {
-      "menu": "Mettre à jour les identifiants",
-      "title": "Mettre à jour les identifiants {{name}}",
-      "subtitle": "Testez les nouvelles valeurs, puis enregistrez.",
-      "saved": "Identifiants {{name}} mis à jour"
+      "menu": "Update credentials",
+      "title": "Update {{name}} credentials",
+      "subtitle": "Test the new values first, then save.",
+      "saved": "{{name}} credentials updated"
     },
     "disconnect": {
-      "menu": "Déconnecter",
-      "title": "Déconnecter {{name}} ?",
-      "stays": "Reste : les serveurs continuent de tourner et rien n'est supprimé chez le fournisseur.",
-      "stops": "S'arrête : création de serveurs et consultation des prix jusqu'à la reconnexion.",
-      "confirm": "Déconnecter",
-      "pending": "Déconnexion",
-      "done": "{{name}} déconnecté",
-      "fix": "Vérifiez la connexion et les droits, puis réessayez."
+      "menu": "Disconnect",
+      "title": "Disconnect {{name}}?",
+      "stays": "Stays: servers keep running and nothing is deleted at the provider.",
+      "stops": "Stops: provisioning new servers and price lookups until you connect again.",
+      "confirm": "Disconnect",
+      "pending": "Disconnecting",
+      "done": "{{name}} disconnected",
+      "fix": "Check your connection and permissions, then try again."
     },
     "uninstall": {
-      "menu": "Désinstaller le plugin",
-      "title": "Désinstaller le plugin {{name}} ?",
-      "body": "Cela retire le plugin de ce Levelrail.",
-      "stops": "La création de serveurs, les prix et la vérification des identifiants s'arrêtent.",
-      "credential": "L'identifiant enregistré n'est plus utilisable.",
-      "stays": "Les serveurs chez le fournisseur ne sont pas touchés.",
-      "confirm": "Désinstaller",
-      "pending": "Désinstallation",
-      "done": "Plugin {{name}} désinstallé",
-      "fix": "Vérifiez l'accès root, puis réessayez."
+      "menu": "Uninstall plugin",
+      "title": "Uninstall the {{name}} plugin?",
+      "body": "This removes the plugin from this Levelrail.",
+      "stops": "Provisioning, price lookups and credential checks stop.",
+      "credential": "The stored credential is no longer usable.",
+      "stays": "Servers at the provider are not touched.",
+      "confirm": "Uninstall",
+      "pending": "Uninstalling",
+      "done": "{{name}} plugin uninstalled",
+      "fix": "Check that you have root access, then try again."
     },
     "reason": {
-      "notConnected": "Connectez d'abord le fournisseur.",
-      "readOnly": "Votre rôle est en lecture seule.",
-      "inUse": "Des serveurs l'utilisent encore. Libérez-les d'abord."
+      "notConnected": "Connect the provider first.",
+      "readOnly": "Your role is read only.",
+      "inUse": "Servers still use it. Release them first."
     },
     "palette": {
-      "open": "Ouvrir le hub {{name}}",
-      "rotate": "Renouveler les identifiants {{name}}",
-      "update": "Mettre à jour les identifiants {{name}}",
-      "disconnect": "Déconnecter {{name}}",
-      "uninstall": "Désinstaller le plugin {{name}}",
-      "keywords": "fournisseur cloud identifiants clé jeton"
+      "open": "Open {{name}} hub",
+      "rotate": "Rotate {{name}} credentials",
+      "update": "Update {{name}} credentials",
+      "disconnect": "Disconnect {{name}}",
+      "uninstall": "Uninstall {{name}} plugin",
+      "keywords": "provider cloud credentials key token"
     }
   },
   "capabilities": {
-    "title": "Autorisations du compte",
-    "summary": "{{enabled}} sur {{total}} actives",
-    "cannotCreate": "Vous pouvez vous connecter, mais Levelrail ne peut pas créer de serveurs avec cette clé.",
-    "needs": "Nécessite",
-    "unlockedBy": "Débloqué par",
-    "recheck": "Revérifier les autorisations",
-    "copy": "Copier {{value}}",
-    "genericLabel": "Autre capacité",
-    "addBlocked": "Cette clé ne peut pas créer de serveurs.",
-    "fix": "Corriger les autorisations",
+    "title": "Account permissions",
+    "summary": "{{enabled}} of {{total}} enabled",
+    "cannotCreate": "You can connect, but Levelrail cannot create servers with this key.",
+    "needs": "Needs",
+    "unlockedBy": "Unlocked by",
+    "recheck": "Recheck permissions",
+    "copy": "Copy {{value}}",
+    "genericLabel": "Other capability",
+    "addBlocked": "This key cannot create servers.",
+    "fix": "Fix permissions",
     "label": {
-      "servers_create_delete": "Créer et supprimer des serveurs",
-      "account_network_prepare": "Préparer le réseau du compte",
-      "sizes_prices": "Lire les tailles et les prix",
-      "billing_read": "Lire la facturation",
-      "remote_setup": "Configurer les serveurs à distance",
-      "object_storage": "Stockage d'objets"
+      "servers_create_delete": "Create and delete servers",
+      "account_network_prepare": "Prepare account networking",
+      "sizes_prices": "Read sizes and prices",
+      "billing_read": "Read billing",
+      "remote_setup": "Set up servers remotely",
+      "object_storage": "Object storage"
     },
     "state": {
-      "enabled": "Active",
-      "partial": "Partielle",
-      "off": "Désactivée",
-      "unknown": "Non vérifié"
+      "enabled": "Enabled",
+      "partial": "Partial",
+      "off": "Off",
+      "unknown": "Not checked"
     }
   }
 }
