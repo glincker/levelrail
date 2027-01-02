@@ -1,8 +1,8 @@
 {
-  "title": "Points d'accès",
-  "copy": "Copier l'URL de {{name}}",
-  "loadError": "Impossible de charger la liste des points d'accès.",
-  "empty": "Aucun point d'accès listé.",
-  "authNone": "Sans jeton",
-  "authToken": "Jeton"
+  "title": "Endpoints",
+  "copy": "Copy URL for {{name}}",
+  "loadError": "Could not load the endpoint list.",
+  "empty": "No endpoints are listed.",
+  "authNone": "No token",
+  "authToken": "Token"
 }
