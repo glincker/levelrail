@@ -1,69 +1,69 @@
 {
-  "checking": "Проверка...",
-  "working": "Выполняется...",
-  "typeToConfirm": "Введите {{word}} для подтверждения",
+  "checking": "Checking...",
+  "working": "Working...",
+  "typeToConfirm": "Type {{word}} to confirm",
   "volume": {
-    "failed": "Не удалось проверить владельца тома",
-    "open": "Сменить владельца {{volume}} и развернуть заново",
-    "apply": "Остановить, сменить владельца, запустить",
-    "plan": "{{files}} объектов принадлежат {{uid}}:{{gid}}. Приложение работает как {{targetUid}}:{{targetGid}}. На время изменения оно будет остановлено.",
-    "fine": "Владелец уже совпадает с пользователем приложения.",
-    "done": "Владелец изменен, приложение запускается.",
-    "undo": "Отменить",
-    "undoPlan": "Вернуть файлы пользователю {{uid}}:{{gid}}.",
-    "mixed": "У файлов несколько владельцев, поэтому отмена не сможет их восстановить. Чтобы всё равно изменить их, используйте командную строку с --allow-mixed."
+    "failed": "Could not check the volume owner",
+    "open": "Change owner of {{volume}} and redeploy",
+    "apply": "Stop, change owner, start",
+    "plan": "{{files}} entries are owned by {{uid}}:{{gid}}. The app runs as {{targetUid}}:{{targetGid}}. The app stops during the change.",
+    "fine": "The owner already matches the user the app runs as.",
+    "done": "Owner changed and the app is starting again.",
+    "undo": "Undo",
+    "undoPlan": "Give the files back to {{uid}}:{{gid}}.",
+    "mixed": "The files have several owners, so undo could not restore them. Use the command line with --allow-mixed to change them anyway."
   },
   "platform": {
-    "failed": "Не удалось проверить тип CPU",
-    "open": "Пересобрать под CPU этого сервера",
-    "apply": "Пересобрать и развернуть",
-    "plan": "Собрать под {{arch}} и развернуть заново.",
-    "done": "Разворачивается сборка под {{arch}}."
+    "failed": "Could not check the CPU type",
+    "open": "Rebuild for this server's CPU",
+    "apply": "Rebuild and deploy",
+    "plan": "Build for {{arch}} and deploy again.",
+    "done": "Deploying a build for {{arch}}."
   },
   "health": {
-    "failed": "Не удалось опросить приложение",
-    "open": "Найти путь проверки состояния",
-    "apply": "Использовать этот путь и перезапустить",
-    "plan": "{{path}} отвечает успешным статусом.",
-    "none": "Ни один распространенный путь не ответил успешным статусом.",
-    "done": "Проверка состояния задана: {{path}}. Если после перезапуска она не пройдет, она будет удалена."
+    "failed": "Could not probe the app",
+    "open": "Find a health check path",
+    "apply": "Use this path and restart",
+    "plan": "{{path}} answers with a success status.",
+    "none": "No common path answered with a success status.",
+    "done": "Health check set to {{path}}. It is removed again if it fails after the restart."
   },
   "disk": {
-    "title": "Неиспользуемое место на диске",
-    "failed": "Не удалось прочитать разметку диска",
-    "open": "Найти неиспользуемое место",
-    "apply": "Расширить диск",
-    "plan": "После {{device}} свободно {{size}}. Расширение нельзя отменить.",
-    "done": "Файловая система расширена."
+    "title": "Unused disk space",
+    "failed": "Could not read the disk layout",
+    "open": "Check for unused space",
+    "apply": "Grow disk",
+    "plan": "{{size}} is unused behind {{device}}. Growing cannot be undone.",
+    "done": "The filesystem was grown."
   },
   "window": {
-    "title": "Еженедельные обновления безопасности",
-    "failed": "Не удалось загрузить окно обновлений",
-    "hint": "В это окно обновления безопасности устанавливаются сами. Периоды заморозки соблюдаются.",
-    "hour": "Час начала",
-    "reboot": "Перезагружать при необходимости, если на сервере ничего не запущено",
-    "save": "Сохранить окно",
-    "off": "Выключить",
-    "last": "Последний запуск: {{status}} {{detail}}"
+    "title": "Weekly security updates",
+    "failed": "Could not load the update window",
+    "hint": "Security updates install on their own inside this window. Freeze windows are honored.",
+    "hour": "Start hour",
+    "reboot": "Reboot if needed and nothing runs on this server",
+    "save": "Save window",
+    "off": "Turn off",
+    "last": "Last run: {{status}} {{detail}}"
   },
   "gpu": {
-    "title": "NVIDIA Container Toolkit",
-    "failed": "Не удалось проверить набор инструментов",
-    "install": "Установить инструменты контейнеров",
-    "running": "Установка..."
+    "title": "NVIDIA container toolkit",
+    "failed": "Could not check the toolkit",
+    "install": "Install container toolkit",
+    "running": "Installing..."
   },
   "rename": {
-    "open": "Переименовать...",
-    "title": "Переименование приложения",
-    "hint": "Только предпросмотр. Ничего не меняется.",
-    "newName": "Новое имя",
-    "preview": "Показать предпросмотр",
-    "failed": "Не удалось построить предпросмотр",
+    "open": "Rename...",
+    "title": "Rename app",
+    "hint": "Preview only. Nothing is changed.",
+    "newName": "New name",
+    "preview": "Preview rename",
+    "failed": "Could not preview the rename",
     "action": {
-      "copy": "Копируется:",
-      "move": "Переносится:",
-      "stays_behind": "Остается:",
-      "manual": "Вручную:"
+      "copy": "Copied:",
+      "move": "Moved:",
+      "stays_behind": "Stays behind:",
+      "manual": "Do by hand:"
     }
   }
 }
