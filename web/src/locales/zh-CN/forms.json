@@ -1,244 +1,244 @@
 {
-  "title": "表单",
-  "description": "收集你静态站点上 HTML 表单的提交内容。每个表单都会获得一个可供提交的公开端点。",
-  "loading": "正在加载表单",
-  "loadError": "无法加载表单。",
-  "retry": "重试",
-  "new": "新建表单",
+  "title": "Forms",
+  "description": "Collect submissions from the HTML forms on your static site. Each form gets a public endpoint to post to.",
+  "loading": "Loading forms",
+  "loadError": "Could not load forms.",
+  "retry": "Try again",
+  "new": "New form",
   "create": {
-    "title": "新建表单",
-    "description": "请选择一个简短的名称。它会成为端点地址的一部分，之后无法更改。",
-    "name": "表单名称",
+    "title": "New form",
+    "description": "Pick a short name. It becomes part of the endpoint address and cannot be changed later.",
+    "name": "Form name",
     "namePlaceholder": "contact",
-    "submit": "创建表单",
-    "submitting": "创建中"
+    "submit": "Create form",
+    "submitting": "Creating"
   },
-  "empty": {
-    "title": "还没有表单",
-    "description": "创建表单、设计字段，把代码片段粘贴到你的站点中，提交内容就会出现在这里。",
-    "cta": "创建你的第一个表单"
-  },
-  "endpoint": "端点",
-  "snippet": "HTML 代码片段",
-  "copy": "复制",
-  "copied": "已复制",
-  "copyFailed": "无法复制",
-  "counts": "{{total}} 条提交，{{spam}} 条垃圾信息",
-  "settings": {
-    "title": "设置",
-    "redirect": "提交后重定向",
-    "redirectHint": "浏览器在提交后会被送到这里。留空则显示一个简单的感谢页面。",
-    "honeypot": "垃圾信息陷阱字段",
-    "honeypotHint": "真实访客会留空的隐藏字段。填写了该字段的提交会被当作垃圾信息保留，且绝不会通知你。",
-    "channels": "有新提交时通知",
-    "noChannels": "尚未设置通知渠道。请在“告警”下添加一个，以便收到新提交的通知。",
-    "save": "保存设置",
-    "saving": "保存中",
-    "saved": "表单设置已保存。"
-  },
-  "delete": {
-    "button": "删除表单",
-    "title": "删除此表单？",
-    "description": "端点会立即停止接受提交。",
-    "consequence": "此表单已存储的所有提交内容都将被删除，且无法恢复。",
-    "confirm": "删除表单",
-    "pending": "删除中"
-  },
-  "retention": "提交内容会在 {{days}} 天后删除。只存储发送者地址的加盐哈希，绝不存储地址本身。",
-  "inbox": {
-    "title": "收件箱",
-    "search": "搜索提交内容",
-    "filterAll": "全部",
-    "filterInbox": "非垃圾信息",
-    "filterSpam": "垃圾信息",
-    "export": "导出 CSV",
-    "loading": "正在加载提交内容",
-    "loadError": "无法加载提交内容。",
-    "emptyTitle": "还没有提交内容",
-    "emptyDescription": "向上方的端点提交内容，或从你的站点发送一次测试，它就会出现在这里。",
-    "noMatchTitle": "没有匹配项",
-    "noMatchDescription": "请尝试其他搜索或筛选条件。",
-    "spamBadge": "垃圾信息",
-    "markSpam": "标记为垃圾信息",
-    "markNotSpam": "不是垃圾信息",
-    "remove": "删除",
-    "actionFailed": "该更改未能保存。",
-    "loadMore": "加载更多",
-    "reason": {
-      "honeypot": "填写了垃圾信息陷阱",
-      "too_many_links": "链接过多",
-      "empty": "没有字段",
-      "manual": "由你标记"
+  "recipes": {
+    "title": "Start from a recipe (optional)",
+    "contact": {
+      "title": "Contact form to email",
+      "body": "Name, email and message. Notifies your email channel."
     },
-    "testBadge": "测试",
-    "bulk": {
-      "label": "批量操作",
-      "selectShown": "选择当前显示的全部",
-      "select": "选择 {{time}} 的提交 {{id}}",
-      "selected": "已选择显示的 {{shown}} 条中的 {{selected}} 条。",
-      "moreNotLoaded": "更早的提交尚未加载，不包含在内。",
-      "deleteTitle_other": "从 {{form}} 删除 {{count}} 条提交？",
-      "deleteBody": "此操作无法撤销。",
-      "deleteConfirm_other": "删除 {{count}} 条提交",
-      "exportFirst": "先将当前搜索结果导出为 CSV",
-      "title": {
-        "spam": "正在 {{form}} 中标记为垃圾信息",
-        "unspam": "正在 {{form}} 中取消垃圾标记",
-        "delete": "正在从 {{form}} 删除"
-      },
-      "progress": "已发送 {{sent}}/{{total}}",
-      "keepOpen": "完成前请保持此页面打开。",
-      "done": {
-        "spam_other": "已将 {{count}} 条提交标记为垃圾信息。",
-        "unspam_other": "已取消 {{count}} 条提交的垃圾标记。",
-        "delete_other": "已删除 {{count}} 条提交。"
-      },
-      "gone_other": "{{count}} 条早已不存在，未计入。",
-      "left_other": "{{count}} 条未得到确认。",
-      "stopped": {
-        "auth": "已停止：你已退出登录。其余未发送。",
-        "forbidden": "已停止：你无权修改此表单。其余未发送。",
-        "limited": "已停止：请求过多。请稍后再处理其余项。"
-      },
-      "state": {
-        "gone": "已不存在",
-        "refused": "被拒绝",
-        "unclear": "结果不明，请检查收件箱",
-        "notSent": "未发送"
-      },
-      "item": "提交 {{id}}，{{time}}：",
-      "close": "关闭",
-      "leaveTitle": "停止本次操作？",
-      "leaveBody": "尚未发送的请求将不再发送。正在进行的请求仍可能完成。",
-      "leave": "停止并离开",
-      "stay": "继续执行"
+    "newsletter": {
+      "title": "Newsletter signup",
+      "body": "One email field. Export the list as CSV."
+    },
+    "feedback": {
+      "title": "Feedback to Slack",
+      "body": "A message and optional email. Notifies your Slack channel."
     }
   },
-  "betaHint": "Beta：表单收集功能可用，但其设计器和限制仍在变化。",
-  "intro": "静态站点无法运行服务端代码。表单功能为你的站点提供一个存储提交内容的公开端点。",
-  "howItWorks": "工作原理",
+  "empty": {
+    "title": "No forms yet",
+    "description": "Create a form, design its fields, paste the snippet into your site, and submissions land here.",
+    "cta": "Create your first form"
+  },
+  "endpoint": "Endpoint",
+  "snippet": "HTML snippet",
+  "copy": "Copy",
+  "copied": "Copied",
+  "copyFailed": "Could not copy",
+  "counts": "{{total}} submissions, {{spam}} spam",
+  "settings": {
+    "title": "Settings",
+    "redirect": "Redirect after submit",
+    "redirectHint": "Browsers are sent here after a post. Leave empty to show a plain thank-you page.",
+    "honeypot": "Spam trap field",
+    "honeypotHint": "A hidden field real visitors leave empty. Posts that fill it are kept as spam and never notify you.",
+    "channels": "Notify on new submissions",
+    "noChannels": "No notification channels are set up yet. Add one under Alerts to be told about new submissions.",
+    "save": "Save settings",
+    "saving": "Saving",
+    "saved": "Form settings saved."
+  },
+  "delete": {
+    "button": "Delete form",
+    "title": "Delete this form?",
+    "description": "The endpoint stops accepting posts right away.",
+    "consequence": "All stored submissions for this form are deleted and cannot be recovered.",
+    "confirm": "Delete form",
+    "pending": "Deleting"
+  },
+  "retention": "Submissions are deleted after {{days}} days. Only a salted hash of the sender address is stored, never the address.",
+  "inbox": {
+    "title": "Inbox",
+    "search": "Search submissions",
+    "filterAll": "All",
+    "filterInbox": "Not spam",
+    "filterSpam": "Spam",
+    "export": "Export CSV",
+    "loading": "Loading submissions",
+    "loadError": "Could not load submissions.",
+    "emptyTitle": "No submissions yet",
+    "emptyDescription": "Post to the endpoint above, or send a test from your site, and it appears here.",
+    "noMatchTitle": "Nothing matches",
+    "noMatchDescription": "Try a different search or filter.",
+    "spamBadge": "Spam",
+    "markSpam": "Mark as spam",
+    "markNotSpam": "Not spam",
+    "remove": "Delete",
+    "actionFailed": "That change did not save.",
+    "loadMore": "Load more",
+    "reason": {
+      "honeypot": "Filled the spam trap",
+      "too_many_links": "Too many links",
+      "empty": "No fields",
+      "manual": "Marked by you"
+    },
+    "testBadge": "Test",
+    "bulk": {
+      "label": "Bulk actions",
+      "selectShown": "Select all shown",
+      "select": "Select submission {{id}} from {{time}}",
+      "selected": "{{selected}} of {{shown}} shown selected.",
+      "moreNotLoaded": "Older submissions are not loaded and not included.",
+      "deleteBody": "This cannot be undone.",
+      "exportFirst": "Export CSV of this search first",
+      "title": {
+        "spam": "Marking as spam in {{form}}",
+        "unspam": "Marking as not spam in {{form}}",
+        "delete": "Deleting from {{form}}"
+      },
+      "progress": "{{sent}} of {{total}} sent",
+      "keepOpen": "Keep this page open until the run ends.",
+      "done": {
+        "spam_other": "Marked {{count}} submissions as spam.",
+        "unspam_other": "Marked {{count}} submissions as not spam.",
+        "delete_other": "Deleted {{count}} submissions."
+      },
+      "stopped": {
+        "auth": "Stopped: you are signed out. The rest were not sent.",
+        "forbidden": "Stopped: you are not allowed to change this form. The rest were not sent.",
+        "limited": "Stopped: too many requests. Wait a moment, then try the rest again."
+      },
+      "state": {
+        "gone": "Already gone",
+        "refused": "Refused",
+        "unclear": "Unclear, check the inbox",
+        "notSent": "Not sent"
+      },
+      "item": "Submission {{id}}, {{time}}:",
+      "close": "Close",
+      "leaveTitle": "Stop this run?",
+      "leaveBody": "Requests not sent yet will not be sent. The one in progress may still finish.",
+      "leave": "Stop and leave",
+      "stay": "Keep running",
+      "deleteTitle_other": "Delete {{count}} submissions from {{form}}?",
+      "deleteConfirm_other": "Delete {{count}} submissions",
+      "gone_other": "{{count}} were already gone and are not counted.",
+      "left_other": "{{count}} were not confirmed."
+    }
+  },
+  "betaHint": "Beta: form capture works, but its designer and limits are still changing.",
+  "intro": "Static sites cannot run server code. Forms gives your site a public endpoint that stores submissions.",
+  "howItWorks": "How it works",
   "hero": {
-    "alt": "访客在你的站点上填写表单并点击发送。提交内容传送到你的 Levelrail 端点，出现在收件箱中，并触发一条通知。",
-    "caption": "设计表单，粘贴到你的静态站点，然后在这里查看提交内容。",
-    "site": "你的站点",
-    "endpoint": "端点",
-    "inbox": "收件箱",
-    "notice": "新提交"
+    "alt": "A visitor fills in a form on your site and presses Send. The submission travels to your Levelrail endpoint, appears in the inbox and triggers a notification.",
+    "caption": "Design a form, paste it into your static site, and read submissions here.",
+    "site": "Your site",
+    "endpoint": "Endpoint",
+    "inbox": "Inbox",
+    "notice": "New submission"
   },
   "steps": {
     "design": {
-      "title": "设计你的表单",
-      "body": "选择字段、标签和成功消息。"
+      "title": "Design your form",
+      "body": "Pick the fields, labels and success message."
     },
     "embed": {
-      "title": "把代码片段粘贴到你的站点",
-      "body": "将 HTML 或 JavaScript 复制到你的页面中。"
+      "title": "Paste the snippet into your site",
+      "body": "Copy the HTML or JavaScript into your page."
     },
     "read": {
-      "title": "在这里查看提交内容",
-      "body": "有人提交时收到通知。"
+      "title": "Read submissions here",
+      "body": "Get notified when someone sends one."
     }
   },
   "notStatic": {
-    "title": "表单适用于静态站点",
-    "description": "此应用运行自己的服务端代码，因此可以自行处理表单提交。表单功能为以静态站点方式部署的应用收集提交内容。",
-    "back": "返回应用"
+    "title": "Forms are for static sites",
+    "description": "This app runs its own server code, so it can handle form posts itself. Forms collects submissions for apps that deploy as a static site.",
+    "back": "Back to the app"
   },
   "sections": {
     "design": {
-      "title": "设计",
-      "help": "选择访客要填写的字段，以及发送后他们看到的内容。"
+      "title": "Design",
+      "help": "Choose the fields visitors fill in and what they see after sending."
     },
     "embed": {
-      "title": "嵌入",
-      "help": "将此内容复制到你的静态站点。它会随你的编辑同步更新。"
+      "title": "Embed",
+      "help": "Copy this into your static site. It follows your design as you edit."
     },
     "submissions": {
-      "title": "提交内容",
-      "help": "访客发送的所有内容都会出现在这里。随时可以导出为 CSV。"
+      "title": "Submissions",
+      "help": "Everything visitors send lands here. Export it as CSV any time."
     },
     "settings": {
-      "title": "设置",
-      "help": "访客之后前往的页面、垃圾信息防护，以及谁会收到通知。"
+      "title": "Settings",
+      "help": "Where visitors go afterwards, spam protection and who gets notified."
     }
   },
   "designer": {
-    "label": "标签",
-    "name": "字段名称",
-    "type": "类型",
+    "label": "Label",
+    "name": "Field name",
+    "type": "Type",
     "types": {
-      "text": "文本",
-      "email": "邮箱",
-      "textarea": "长文本",
-      "select": "下拉菜单",
-      "checkbox": "复选框",
-      "number": "数字",
-      "url": "网址",
-      "hidden": "隐藏"
+      "text": "Text",
+      "email": "Email",
+      "textarea": "Long text",
+      "select": "Dropdown",
+      "checkbox": "Checkbox",
+      "number": "Number",
+      "url": "Web address",
+      "hidden": "Hidden"
     },
-    "placeholder": "占位文字",
-    "minLength": "最小长度",
-    "maxLength": "最大长度",
-    "options": "选项",
-    "optionsHint": "每行一个选项。",
-    "default": "值",
-    "required": "必填",
-    "moveUp": "上移",
-    "moveDown": "下移",
-    "remove": "移除字段",
-    "addField": "添加字段",
-    "customize": "自定义字段",
-    "usingDefault": "此表单使用默认字段：姓名、邮箱和留言。自定义它们即可设计你自己的表单。",
-    "success": "成功消息",
-    "successDefault": "谢谢，我们已收到你的提交。",
-    "successLabel": "发送之后",
-    "origins": "允许的站点（可选）",
-    "originsHint": "每行一个地址，例如 https://example.com。来自其他站点的浏览器会被拒绝。留空则允许任何站点。",
-    "preview": "实时预览",
-    "send": "发送",
-    "save": "保存设计",
-    "saving": "保存中",
-    "saved": "表单设计已保存。",
-    "reset": "恢复默认字段"
+    "placeholder": "Placeholder",
+    "minLength": "Min length",
+    "maxLength": "Max length",
+    "options": "Options",
+    "optionsHint": "One option per line.",
+    "default": "Value",
+    "required": "Required",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove field",
+    "addField": "Add field",
+    "customize": "Customize fields",
+    "usingDefault": "This form uses the default fields: name, email and message. Customize them to design your own.",
+    "success": "Success message",
+    "successDefault": "Thanks, your submission was received.",
+    "successLabel": "After sending",
+    "origins": "Allowed sites (optional)",
+    "originsHint": "One address per line, like https://example.com. Browsers on other sites are refused. Empty allows any site.",
+    "preview": "Live preview",
+    "send": "Send",
+    "save": "Save design",
+    "saving": "Saving",
+    "saved": "Form design saved.",
+    "reset": "Back to default fields"
   },
   "embed": {
     "noPublicUrl": {
-      "title": "未设置公开 URL",
-      "body": "未设置公开 URL，此端点只能在本机使用。你线上站点的访客无法访问它。",
-      "fix": "设置公开 URL"
+      "title": "No public URL is set",
+      "body": "No public URL is set, this endpoint only works from this machine. Visitors to your live site cannot reach it.",
+      "fix": "Set the public URL"
     },
     "variants": {
       "html": "HTML",
       "fetch": "JavaScript",
-      "minimal": "精简"
+      "minimal": "Minimal"
     },
     "variantHint": {
-      "html": "HTML 代码片段",
-      "fetch": "带 fetch 脚本的 HTML（停留在当前页面）",
-      "minimal": "精简标记（无标签，需自行添加样式）"
+      "html": "HTML snippet",
+      "fetch": "HTML with a fetch script (stays on the page)",
+      "minimal": "Minimal markup (no labels, bring your own styling)"
     }
   },
   "test": {
-    "button": "发送测试提交",
-    "sending": "发送中",
-    "sent": "测试提交 {{id}} 已存储",
-    "ok": "它在下方收件箱中被标记为测试。",
-    "flagged": "它被标记为垃圾信息。",
-    "failed": "无法发送测试。"
-  },
-  "recipes": {
-    "title": "从模板开始 (可选)",
-    "contact": {
-      "title": "联系表单转邮件",
-      "body": "姓名、邮箱和留言。通知你的邮件渠道。"
-    },
-    "newsletter": {
-      "title": "订阅通讯",
-      "body": "只有一个邮箱字段。可将名单导出为 CSV。"
-    },
-    "feedback": {
-      "title": "反馈发送到 Slack",
-      "body": "一条留言和可选的邮箱。通知你的 Slack 频道。"
-    }
+    "button": "Send a test submission",
+    "sending": "Sending",
+    "sent": "Test submission {{id}} stored",
+    "ok": "It is marked as a test in the inbox below.",
+    "flagged": "It was flagged as spam.",
+    "failed": "Could not send the test."
   }
 }
