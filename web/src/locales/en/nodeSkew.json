@@ -1,7 +1,5 @@
 {
   "skew": {
-    "title_one": "{{count}} agent is behind {{version}}",
-    "title_other": "{{count}} agents are behind {{version}}",
     "description": "Upgrade in this order: cordoned nodes first, then online nodes, offline nodes last.",
     "step": "{{from}} to {{to}}",
     "notes": {
@@ -30,6 +28,8 @@
       "action": "Update anyway",
       "queued": "Queued for the next agent check",
       "disclaimer": "Skips the maintenance window and hold. The update is still signature verified and rolls back on failure."
-    }
+    },
+    "title_one": "{{count}} agent is behind {{version}}",
+    "title_other": "{{count}} agents are behind {{version}}"
   }
 }
