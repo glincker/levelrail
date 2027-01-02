@@ -1,25 +1,25 @@
 {
-  "strip": "Releases, de la plus ancienne à la plus récente",
-  "firstBad": "Première défaillante",
-  "live": "en production",
+  "strip": "Releases, oldest first",
+  "firstBad": "First bad",
+  "live": "live",
   "status": {
-    "found": "Une release a nettement dégradé la situation",
-    "recovered": "La situation s'est dégradée, puis une release ultérieure semble de nouveau bonne",
-    "none_worse": "Aucune release n'est nettement pire",
-    "not_enough_data": "Pas assez de données pour conclure"
+    "found": "A release made it clearly worse",
+    "recovered": "It got worse, and a later release looks good again",
+    "none_worse": "No release is clearly worse",
+    "not_enough_data": "Not enough data to tell"
   },
   "verdict": {
-    "good": "Bonne",
-    "worse": "Pire",
-    "not_enough_data": "Pas assez de données"
+    "good": "Good",
+    "worse": "Worse",
+    "not_enough_data": "Not enough data"
   },
   "rollback": {
-    "button": "Rollback vers {{target}}",
-    "title": "Faire un rollback de cette release ?",
-    "consequence": "La release {{target}} est redéployée en passant la même vérification de disponibilité.",
-    "confirm": "Rollback",
-    "pending": "Rollback en cours",
-    "started": "Rollback démarré.",
-    "awaiting": "Le rollback attend une approbation."
+    "button": "Roll back to {{target}}",
+    "title": "Roll back this release?",
+    "consequence": "Release {{target}} is redeployed through the same readiness gate.",
+    "confirm": "Roll back",
+    "pending": "Rolling back",
+    "started": "Rollback started.",
+    "awaiting": "Rollback is waiting for approval."
   }
 }
