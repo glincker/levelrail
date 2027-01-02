@@ -1,280 +1,280 @@
 {
   "gate": {
-    "title": "就绪门槛与观察",
-    "rules": "在连续 {{passes}} 次就绪检查通过，并且无重启运行 {{stable}} 之后才接收流量。上一个版本会排空 {{drain}}，随后对此版本观察 {{watch}}。",
-    "pinned": "已固定为回滚目标 {{ref}}，因此镜像清理绝不会将其删除。",
-    "hidden_other": "有 {{count}} 个较早的步骤未显示。",
-    "empty": "尚无门槛步骤记录。新容器启动后就会出现。",
-    "unavailable": "此次部署没有门槛时间线。"
+    "title": "Readiness gate and watch",
+    "rules": "Takes traffic after {{passes}} readiness passes in a row and {{stable}} running without a restart. The previous release drains for {{drain}}, then this one is watched for {{watch}}.",
+    "pinned": "Pinned as rollback target {{ref}}, so image cleanup will never remove it.",
+    "empty": "No gate steps recorded yet. They appear once the new container starts.",
+    "unavailable": "The gate timeline is not available for this deploy.",
+    "hidden_other": "{{count}} earlier steps are not shown."
   },
   "phase": {
-    "readiness": "就绪",
-    "stability": "稳定窗口",
-    "cutover": "切换",
-    "drain": "排空",
-    "watch": "部署后观察",
-    "rollback": "回滚",
-    "pin": "回滚固定",
-    "smoke": "冒烟检查"
+    "readiness": "Readiness",
+    "stability": "Stable window",
+    "cutover": "Cutover",
+    "drain": "Drain",
+    "watch": "Post-deploy watch",
+    "rollback": "Rollback",
+    "pin": "Rollback pin",
+    "smoke": "Smoke checks"
   },
   "stage": {
-    "pending": "待处理",
-    "gating": "正在通过门槛",
-    "gate_failed": "未通过门槛",
-    "watching": "观察中",
-    "cleared": "已通过",
-    "watch_failed": "观察触发",
-    "rolled_back": "已回滚",
-    "watch_stopped": "观察已停止"
+    "pending": "Pending",
+    "gating": "Passing the gate",
+    "gate_failed": "Failed the gate",
+    "watching": "Watching",
+    "cleared": "Cleared",
+    "watch_failed": "Watch tripped",
+    "rolled_back": "Rolled back",
+    "watch_stopped": "Watch stopped"
   },
   "settings": {
-    "title": "部署安全",
-    "infoTipLabel": "关于部署安全",
-    "description": "新版本只有在其就绪探针连续多次通过，并在稳定窗口内运行且没有重启或被 OOM 终止之后，才会接收流量。上一个版本在排空期间继续处理进行中的请求。切换之后会对该版本进行观察，崩溃循环、OOM 终止或 5xx 激增都会触发回滚。",
-    "inheritHint": "留空的字段使用其中显示的平台默认值。",
-    "unavailable": "无法加载部署安全设置。",
-    "save": "保存",
-    "reset": "使用平台默认值",
-    "on": "开",
-    "off": "关",
+    "title": "Deploy safety",
+    "infoTipLabel": "About deploy safety",
+    "description": "A new release takes traffic only after its readiness probe passes several times in a row and it runs for a stable window without restarting or being OOM-killed. The previous release keeps serving in-flight requests while it drains. After cutover the release is watched, and a crashloop, OOM kill or 5xx spike rolls it back.",
+    "inheritHint": "Leave a field empty to use the platform default shown in it.",
+    "unavailable": "Deploy safety settings could not be loaded.",
+    "save": "Save",
+    "reset": "Use platform defaults",
+    "on": "on",
+    "off": "off",
     "field": {
       "success_threshold": {
-        "label": "连续就绪通过次数",
-        "hint": "流量切换之前，就绪探针需要连续通过的次数。"
+        "label": "Readiness passes in a row",
+        "hint": "Consecutive readiness probe passes before traffic moves."
       },
       "stable_window": {
-        "label": "稳定窗口",
-        "hint": "新容器必须在没有重启或 OOM 终止的情况下运行多久，例如 10s。"
+        "label": "Stable window",
+        "hint": "How long the new container must run with no restart or OOM kill, e.g. 10s."
       },
       "drain_timeout": {
-        "label": "排空超时",
-        "hint": "切换之后上一个版本继续提供服务的时长，例如 15s。"
+        "label": "Drain timeout",
+        "hint": "How long the previous release keeps serving after cutover, e.g. 15s."
       },
       "watch_window": {
-        "label": "观察窗口",
-        "hint": "切换之后对新版本观察多久，例如 10m。"
+        "label": "Watch window",
+        "hint": "How long a new release is watched after cutover, e.g. 10m."
       },
       "watch_latency_ratio": {
-        "label": "视为退化的 p95 延迟倍数",
-        "hint": "与上一个版本相比。0 表示关闭延迟检查。"
+        "label": "p95 latency multiple that counts as a regression",
+        "hint": "Compared with the previous release. 0 turns the latency check off."
       },
       "watch_max_restarts": {
-        "label": "触发观察的重启次数",
-        "hint": "观察窗口内，被视为崩溃循环的容器重启次数。"
+        "label": "Restarts that trip the watch",
+        "hint": "Container restarts inside the watch window that count as a crashloop."
       },
       "watch_error_rate": {
-        "label": "触发观察的 5xx 占比（%）",
-        "hint": "观察窗口内以 5xx 响应的请求占比。"
+        "label": "5xx share that trips the watch (%)",
+        "hint": "Share of requests answered with 5xx inside the watch window."
       },
       "watch_min_requests": {
-        "label": "5xx 占比生效前所需的请求数",
-        "hint": "寥寥几个请求不足以判断一个版本。"
+        "label": "Requests before the 5xx share counts",
+        "hint": "A handful of requests is not enough to judge a release."
       }
     },
     "autoRollback": {
-      "label": "观察触发时自动回滚",
-      "hint": "为此应用设置。",
-      "inherited": "沿用平台默认值（{{value}}）。"
+      "label": "Roll back automatically when the watch trips",
+      "hint": "Set for this app.",
+      "inherited": "Following the platform default ({{value}})."
     },
     "toast": {
-      "saved": "部署安全设置已保存。",
-      "error": "无法保存部署安全设置。"
+      "saved": "Deploy safety settings saved.",
+      "error": "Could not save deploy safety settings."
     }
   },
   "autoRollback": {
-    "title": "自动回滚",
-    "infoTipLabel": "关于自动回滚",
-    "description": "版本接收流量之后，会在一个窗口内被观察。崩溃循环、OOM 终止或 5xx 激增是硬性信号。相比上一个版本的 p95 延迟退化是软性信号，除非你选择开启，否则绝不会触发回滚。",
-    "inheritHint": "留空的字段使用其中显示的平台默认值。",
+    "title": "Auto rollback",
+    "infoTipLabel": "About auto rollback",
+    "description": "After a release takes traffic it is watched for a window. A crashloop, OOM kill or a 5xx spike is a hard signal. A p95 latency regression against the previous release is a soft signal and never rolls back unless you opt in.",
+    "inheritHint": "Leave a field empty to use the platform default shown in it.",
     "mode": {
-      "label": "模式",
-      "default": "平台默认值（{{value}}）",
-      "off": "关闭：不观察",
-      "notify": "通知：仅告警",
-      "auto": "自动：告警并回滚"
+      "label": "Mode",
+      "default": "Platform default ({{value}})",
+      "off": "Off: do not watch",
+      "notify": "Notify: alert only",
+      "auto": "Auto: alert and roll back"
     },
     "soft": {
-      "label": "延迟退化时也回滚",
-      "hint": "仅在自动模式下生效。否则延迟退化只会发送告警。",
-      "inherited": "沿用平台默认值（{{value}}）。"
+      "label": "Let a latency regression roll back too",
+      "hint": "Only applies in auto mode. Otherwise a latency regression only sends an alert.",
+      "inherited": "Following the platform default ({{value}})."
     },
-    "save": "保存",
-    "reset": "使用平台默认值",
+    "save": "Save",
+    "reset": "Use platform defaults",
     "toast": {
-      "saved": "自动回滚设置已保存。",
-      "error": "无法保存自动回滚设置。"
+      "saved": "Auto rollback settings saved.",
+      "error": "Could not save auto rollback settings."
     }
   },
   "watch": {
-    "watching": "切换后观察 {{window}}，剩余 {{left}}。",
-    "min": "{{count}} 分钟",
-    "sec": "{{count}} 秒",
-    "progress": "部署后观察进度",
-    "tripped": "观察已触发：{{message}}（{{reason}}）。",
-    "rolledBack": "已自动回滚：{{message}}（{{reason}}）。",
-    "stopped": "观察在窗口结束前已停止。",
-    "off": "此应用已关闭部署后观察。",
-    "notice": "请注意：{{message}}",
-    "stop": "停止观察",
-    "stopped_toast": "观察已停止。",
-    "stopError": "无法停止观察。",
-    "rollbackNow": "立即回滚",
-    "rollbackTitle": "回滚此版本？",
-    "rollbackDescription": "流量会切回保留的上一个版本。",
-    "rollbackConsequence": "上一个版本 {{ref}} 会经由相同的就绪门槛重新部署。",
-    "rollbackConfirm": "回滚",
-    "rollbackPending": "回滚中",
-    "rollbackToast": "回滚已开始。",
-    "noTarget": "还没有可回滚到的已保留早期版本。"
+    "watching": "Watching for {{window}} after cutover, {{left}} left.",
+    "min": "{{count}} min",
+    "sec": "{{count}} s",
+    "progress": "Post-deploy watch progress",
+    "tripped": "Watch tripped: {{message}} ({{reason}}).",
+    "rolledBack": "Rolled back automatically: {{message}} ({{reason}}).",
+    "stopped": "The watch was stopped before the window ended.",
+    "off": "Post-deploy watch is off for this app.",
+    "notice": "Heads up: {{message}}",
+    "stop": "Stop watching",
+    "stopped_toast": "Watch stopped.",
+    "stopError": "Could not stop the watch.",
+    "rollbackNow": "Roll back now",
+    "rollbackTitle": "Roll back this release?",
+    "rollbackDescription": "Traffic moves back to the retained previous release.",
+    "rollbackConsequence": "The previous release {{ref}} is redeployed through the same readiness gate.",
+    "rollbackConfirm": "Roll back",
+    "rollbackPending": "Rolling back",
+    "rollbackToast": "Rollback started.",
+    "noTarget": "No retained earlier release to roll back to yet."
   },
   "targets": {
-    "title": "已固定的回滚目标",
-    "empty": "还没有已固定的版本。版本在接收流量时会被固定。",
-    "emptyTitle": "没有已固定的版本",
-    "live": "线上",
-    "unavailable": "无法回滚",
-    "copyImage": "复制镜像 {{image}}"
+    "title": "Pinned rollback targets",
+    "empty": "No pinned releases yet. A release is pinned when it takes traffic.",
+    "emptyTitle": "No pinned releases",
+    "live": "Live",
+    "unavailable": "Rollback unavailable",
+    "copyImage": "Copy image {{image}}"
   },
   "rollbackImage": {
-    "protected": "受保护",
-    "protectedHint": "镜像清理和 prune 都无法删除此回滚镜像。",
-    "unprotected": "未受保护",
-    "unprotectedHint": "服务器上的镜像 prune 可能删除此回滚镜像。",
-    "gone": "镜像丢失",
-    "goneHint": "控制平面之外的某个操作删除了此镜像。",
-    "bannerTitle": "最新的回滚目标已丢失",
-    "bannerBody": "控制平面之外的某个操作删除了你要回滚到的版本的镜像。请从对应提交重新构建，并检查服务器上是否有定时 prune。",
-    "bannerAction": "打开该部署"
+    "protected": "Protected",
+    "protectedHint": "Image cleanup and image prunes cannot remove this rollback image.",
+    "unprotected": "Unprotected",
+    "unprotectedHint": "An image prune on the server can remove this rollback image.",
+    "gone": "Image gone",
+    "goneHint": "Something outside the control plane removed this image.",
+    "bannerTitle": "The newest rollback target is gone",
+    "bannerBody": "Something outside the control plane removed the image of the release you would roll back to. Rebuild it from its commit, and check the server for a scheduled prune.",
+    "bannerAction": "Open that deploy"
   },
   "publishLock": {
-    "lock": "锁定发布",
-    "unlock": "解锁发布",
-    "bannerTitle": "发布已锁定",
-    "bannerBody_other": "{{by}} 将其锁定。线上版本保持固定，{{count}} 个构建被挂起。",
-    "reason": "原因：{{reason}}",
-    "publish": "发布",
-    "publishNewest": "发布最新构建",
-    "publishedToast": "已发布。挂起的构建正在上线。",
-    "rollbackLock": "回滚并锁定",
-    "rollbackLockHint": "重新部署此版本，并挂起之后的所有构建",
-    "held": "已挂起，未上线",
-    "error": "无法更改发布锁定。"
+    "lock": "Lock publishing",
+    "unlock": "Unlock publishing",
+    "bannerTitle": "Publishing is locked",
+    "reason": "Reason: {{reason}}",
+    "publish": "Publish",
+    "publishNewest": "Publish newest",
+    "publishedToast": "Published. The held build is going live.",
+    "rollbackLock": "Roll back and lock",
+    "rollbackLockHint": "Redeploy this release and hold every later build",
+    "held": "Held, not live",
+    "error": "Could not change the publish lock.",
+    "bannerBody_other": "{{by}} locked it. The live release stays pinned and {{count}} builds are held."
   },
   "rolloutState": {
-    "title": "发布状态",
+    "title": "Rollout state",
     "traffic": {
-      "held": "流量已挂起",
-      "flipped": "流量已切换",
-      "reverted": "流量已切回"
+      "held": "Traffic held",
+      "flipped": "Traffic flipped",
+      "reverted": "Traffic reverted"
     },
-    "holdLeft": "挂起将在 {{time}} 后结束",
-    "flipped": "已切换",
-    "reverted": "已切回",
-    "gateFailures_other": "{{count}} 次门槛检查失败",
-    "canary": "金丝雀 {{weight}}%（第 {{stage}} 阶段，共 {{total}} 阶段）",
-    "settings": "部署安全设置"
+    "holdLeft": "Hold ends in {{time}}",
+    "flipped": "Flipped",
+    "reverted": "Reverted",
+    "canary": "Canary {{weight}}% (stage {{stage}} of {{total}})",
+    "settings": "Deploy safety settings",
+    "gateFailures_other": "{{count}} failed gate checks"
   },
   "explain": {
-    "title": "为什么失败",
-    "loading": "正在加载失败说明",
-    "cause": "原因：",
-    "hint": "下一步：",
-    "evidence": "依据",
-    "lastLogs": "最后几行日志",
-    "rolledBack": "已回滚",
+    "title": "Why did this fail",
+    "loading": "Loading the failure explanation",
+    "cause": "Cause:",
+    "hint": "Next step:",
+    "evidence": "Evidence",
+    "lastLogs": "Last log lines",
+    "rolledBack": "Rolled back",
     "verdict": {
-      "failed": "失败",
-      "rolled_back": "已回滚"
+      "failed": "Failed",
+      "rolled_back": "Rolled back"
     }
   },
   "freezeBanner": {
-    "title": "部署冻结生效中",
-    "titleUntil": "部署冻结生效至 {{when}}",
-    "body": "现在手动部署会覆盖冻结。请说明原因；该原因会记录在此次部署上。",
-    "reasonLabel": "冻结覆盖原因",
-    "reasonPlaceholder": "例如：修复安全问题的热修复"
+    "title": "Deploy freeze active",
+    "titleUntil": "Deploy freeze active until {{when}}",
+    "body": "A manual deploy now overrides the freeze. Say why; the reason is recorded on the deploy.",
+    "reasonLabel": "Freeze override reason",
+    "reasonPlaceholder": "e.g. hotfix for a security issue"
   },
-  "pullFresh": "要求重新查询镜像仓库：如果仓库不可达，则失败，而不是部署缓存的镜像。",
+  "pullFresh": "Require a fresh registry lookup: fail instead of deploying the cached image if the registry is unreachable.",
   "aiSummary": {
-    "title": "AI 总结",
-    "badge": "由 AI 撰写，操作前请核实",
-    "cause": "原因：",
-    "next": "下一步：",
-    "by": "由 {{provider}}/{{model}} 撰写",
-    "failed": "无法总结此次部署：{{error}}",
-    "none": "尚无总结。脱敏后的日志末尾会发送给您的 AI 提供商。",
-    "generate": "用 AI 总结",
-    "regenerate": "重新总结",
-    "generating": "正在总结",
-    "requestFailed": "总结请求失败，请重试。"
+    "title": "AI summary",
+    "badge": "AI written, check before acting",
+    "cause": "Cause:",
+    "next": "Next step:",
+    "by": "Written by {{provider}}/{{model}}",
+    "failed": "Could not summarize this deploy: {{error}}",
+    "none": "No summary yet. The redacted log tail is sent to your AI provider.",
+    "generate": "Summarize with AI",
+    "regenerate": "Summarize again",
+    "generating": "Summarizing",
+    "requestFailed": "The summary request failed. Try again."
   },
   "rollbackOffer": {
-    "button": "回滚到 {{ref}}",
-    "title": "回滚此应用?",
-    "description": "最近一次部署后健康状态变红。返回上一个正常版本。",
-    "consequence": "应用将重新部署 {{ref}}。失败的版本保留在部署历史中。",
-    "confirm": "回滚",
-    "pending": "正在回滚"
+    "button": "Roll back to {{ref}}",
+    "title": "Roll back this app?",
+    "description": "Health went red after the latest deploy. Return to the last good release.",
+    "consequence": "The app redeploys {{ref}}. The failing release stays in deploy history.",
+    "confirm": "Roll back",
+    "pending": "Rolling back"
   },
   "rollbackConfirm": {
-    "title": "回滚到 {{ref}}?",
-    "description": "应用将重新部署这个较早的版本。",
-    "consequence": "应用将重新部署 {{ref}}。之后的版本保留在部署历史中。",
-    "confirm": "回滚"
+    "title": "Roll back to {{ref}}?",
+    "description": "The app redeploys this earlier release.",
+    "consequence": "The app redeploys {{ref}}. Releases after it stay in deploy history.",
+    "confirm": "Roll back"
   },
   "smoke": {
-    "title": "冒烟检查",
-    "unavailable": "无法加载冒烟检查。",
-    "retry": "重试",
-    "run": "立即检查",
-    "running": "正在检查",
-    "edit": "编辑",
-    "setUp": "设置",
-    "answered": "{{code}}，{{ms}} 毫秒",
-    "otherRelease": "此部署不是当前运行的版本。当前运行的版本响应如下：",
+    "title": "Smoke checks",
+    "unavailable": "Smoke checks could not be loaded.",
+    "retry": "Try again",
+    "run": "Check now",
+    "running": "Checking",
+    "edit": "Edit",
+    "setUp": "Set up",
+    "answered": "{{code}} in {{ms}} ms",
+    "otherRelease": "This deploy is not the live release. The live release answered:",
     "state": {
-      "passed": "通过",
-      "failed": "失败",
-      "skipped": "已跳过",
-      "pending": "等待中",
-      "off": "已关闭",
-      "none": "未检查"
+      "passed": "Passed",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "pending": "Waiting",
+      "off": "Off",
+      "none": "Not checked"
     },
     "hint": {
-      "off": "列出应用在每次部署后必须响应的路径。检查失败时会发送告警或回滚版本。",
-      "waiting": "此部署暂无结果。版本开始接收流量后才会运行检查。"
+      "off": "List the paths your app must answer after every deploy. A path that fails sends an alert or rolls the release back.",
+      "waiting": "No result for this deploy yet. Checks run after a release takes traffic."
     },
     "trigger": {
-      "auto": "部署后检查",
-      "manual": "手动检查"
+      "auto": "Checked after the deploy",
+      "manual": "Checked by hand"
     },
     "form": {
-      "subtitle": "每次部署后请求的本应用路径。",
-      "enabled": "检查每次部署",
-      "paths": "路径和预期状态码",
-      "path": "路径 {{n}}",
-      "status": "路径 {{n}} 的预期状态码",
-      "remove": "移除路径 {{n}}",
-      "contains": "路径 {{n}} 的响应正文必须包含的文本",
-      "containsPlaceholder": "正文包含（可选）",
-      "containsHint": "正文文本留空则只检查状态。代理节点上的应用会将正文文本检查报告为已跳过。",
-      "add": "添加路径",
-      "pathsHint": "最多 {{max}} 个路径。状态码可以是单个代码、列表或范围，例如 200 或 200-399。请勿在路径中放入令牌。",
-      "onFailure": "检查失败时",
-      "notify": "发送告警",
-      "rollback": "回滚到上一个版本",
-      "onFailureHint": "无法访问的应用会被跳过，绝不会回滚。",
-      "attempts": "连续失败多少轮才算失败",
-      "attemptsHint": "每 {{interval}} 一轮。",
-      "timeout": "每个路径的时间限制",
-      "timeoutHint": "例如 5s。",
-      "default": "默认",
-      "nextDeploy": "从下次部署开始生效。",
-      "cancel": "取消",
-      "save": "保存",
-      "saving": "正在保存",
-      "saved": "冒烟检查已保存"
+      "subtitle": "Paths of this app that are requested after every deploy.",
+      "enabled": "Check every deploy",
+      "paths": "Paths and expected status",
+      "path": "Path {{n}}",
+      "status": "Expected status of path {{n}}",
+      "remove": "Remove path {{n}}",
+      "contains": "Text the body of path {{n}} must contain",
+      "containsPlaceholder": "Body contains (optional)",
+      "containsHint": "Leave the body text empty to check the status only. Apps on an agent node report skipped for a body text check.",
+      "add": "Add a path",
+      "pathsHint": "Up to {{max}} paths. A status is a code, a list or a range, such as 200 or 200-399. Do not put tokens in a path.",
+      "onFailure": "When a check fails",
+      "notify": "Send an alert",
+      "rollback": "Roll back to the previous release",
+      "onFailureHint": "An app that cannot be reached is skipped and never rolled back.",
+      "attempts": "Failed rounds before it counts",
+      "attemptsHint": "One round every {{interval}}.",
+      "timeout": "Time limit per path",
+      "timeoutHint": "For example 5s.",
+      "default": "Default",
+      "nextDeploy": "Applies from the next deploy.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving",
+      "saved": "Smoke checks saved"
     },
-    "offer": "添加冒烟检查"
+    "offer": "Add a smoke check"
   }
 }
