@@ -1,6 +1,6 @@
 {
-  "openApps": "Открыть приложения",
-  "createProject": "Создать проект",
-  "createOrganization": "Создать организацию",
-  "addServer": "Добавить сервер"
+  "openApps": "Open apps",
+  "createProject": "Create a project",
+  "createOrganization": "Create an organization",
+  "addServer": "Add a server"
 }
