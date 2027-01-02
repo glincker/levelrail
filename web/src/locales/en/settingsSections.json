@@ -117,8 +117,6 @@
       },
       "multiServer": {
         "title": "Multi-server",
-        "summary_one": "{{count}} added server",
-        "summary_other": "{{count}} added servers",
         "keywords": "multi server nodes agent address private network mesh failure policy move copies",
         "saved": "Saved",
         "fromEnv": "Set by {{envVar}}",
@@ -137,10 +135,10 @@
           "enableTitle": "Turn on the private network?",
           "disableTitle": "Turn off the private network?",
           "enableBody": "It starts after the control plane restarts.",
-          "disableBody_one": "{{count}} added server may lose its connection.",
-          "disableBody_other": "{{count}} added servers may lose their connection.",
           "enable": "Turn on",
-          "disable": "Turn off"
+          "disable": "Turn off",
+          "disableBody_one": "{{count}} added server may lose its connection.",
+          "disableBody_other": "{{count}} added servers may lose their connection."
         },
         "failure": {
           "title": "When a server fails",
@@ -155,7 +153,9 @@
             "notify": "Notify me",
             "auto": "Move automatically"
           }
-        }
+        },
+        "summary_one": "{{count}} added server",
+        "summary_other": "{{count}} added servers"
       }
     },
     "tabs": {
@@ -184,9 +184,9 @@
       "index": "Notification sections",
       "channels": {
         "title": "Channels",
+        "keywords": "webhook email slack discord telegram notify alert",
         "summary_one": "{{count}} channel, {{enabled}} enabled",
-        "summary_other": "{{count}} channels, {{enabled}} enabled",
-        "keywords": "webhook email slack discord telegram notify alert"
+        "summary_other": "{{count}} channels, {{enabled}} enabled"
       },
       "heartbeat": {
         "summary": "Off-host ping to a monitor you choose",
