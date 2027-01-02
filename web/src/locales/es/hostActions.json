@@ -1,41 +1,41 @@
 {
-  "title": "Acciones del servidor",
-  "description": "Cambios de root en este servidor. Primero previsualiza y luego confirma.",
-  "unavailable": "No disponible aquí: {{reason}}",
-  "loadError": "No se pudieron cargar las acciones del servidor.",
-  "failed": "El cambio falló.",
-  "done": "Hecho.",
-  "preview": "Vista previa",
-  "confirmBody": "Esto cambia el propio servidor. Las apps en ejecución pueden verse afectadas.",
-  "stepUp": "Confirma que eres tú para cambiar el servidor.",
+  "title": "Server actions",
+  "description": "Root changes to this server. Preview first, then confirm.",
+  "unavailable": "Not available here: {{reason}}",
+  "loadError": "Could not load server actions.",
+  "failed": "The change failed.",
+  "done": "Done.",
+  "preview": "Preview",
+  "confirmBody": "This changes the server itself. Running apps may be affected.",
+  "stepUp": "Confirm it is you to change the server.",
   "power": {
-    "title": "Reiniciar o apagar",
-    "delay": "Retraso en minutos",
-    "reboot": "Reiniciar servidor",
-    "shutdown": "Apagar servidor",
-    "cancel": "Cancelar",
+    "title": "Restart or shut down",
+    "delay": "Delay in minutes",
+    "reboot": "Restart server",
+    "shutdown": "Shut down server",
+    "cancel": "Cancel",
     "scheduled": {
-      "reboot": "Hay un reinicio programado para {{at}}.",
-      "shutdown": "Hay un apagado programado para {{at}}."
+      "reboot": "A restart is scheduled for {{at}}.",
+      "shutdown": "A shutdown is scheduled for {{at}}."
     },
-    "skipBackup": "Reiniciar sin la copia de seguridad previa a parches"
+    "skipBackup": "Restart without the patch safety backup"
   },
   "ssh": {
-    "title": "Acceso SSH con contraseña",
-    "apply": "Desactivar acceso con contraseña",
-    "pending": "Abre una terminal nueva, entra con tu clave y conserva el cambio. Si no, se deshace solo.",
-    "keep": "Conservar el cambio",
-    "undo": "Deshacer",
-    "applied": "El endurecimiento del acceso con contraseña está activo.",
-    "keys": "Cuentas con clave: {{accounts}}"
+    "title": "SSH password login",
+    "apply": "Turn off password login",
+    "pending": "Open a new terminal and log in with your key, then keep the change. It is undone on its own otherwise.",
+    "keep": "Keep the change",
+    "undo": "Undo",
+    "applied": "Password login hardening is on.",
+    "keys": "Accounts with a key: {{accounts}}"
   },
   "docker": {
     "configFile": "daemon.json",
-    "title": "Ajustes de Docker",
-    "liveRestore": "Mantener los contenedores mientras Docker se reinicia",
-    "nofile": "Límite de archivos abiertos",
-    "apply": "Aplicar ajustes",
-    "revert": "Restaurar ajustes anteriores",
-    "restartNeeded": "El límite de archivos se aplica tras el próximo reinicio de Docker."
+    "title": "Docker settings",
+    "liveRestore": "Keep containers running while Docker restarts",
+    "nofile": "Open file limit",
+    "apply": "Apply settings",
+    "revert": "Restore previous settings",
+    "restartNeeded": "The file limit takes effect after the next Docker restart."
   }
 }
