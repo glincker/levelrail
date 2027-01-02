@@ -3,14 +3,14 @@
     "eyebrow": "Security",
     "title": "Single sign-on",
     "description": "Let people sign in through your identity provider with SAML 2.0, map directory groups to roles, and decide whether local passwords still work.",
-    "connectedCount_one": "{{count}} connection on",
-    "connectedCount_other": "{{count}} connections on",
     "addConnection": "Add SAML connection",
     "setupBanner": {
       "title": "Finish setup first",
       "masterKey": "SAML needs the control plane master key to keep its signing key. Configure the master key, then come back.",
       "baseUrl": "SAML needs an https dashboard URL, because identity providers post sign-in responses to it. Set one under Settings, General."
-    }
+    },
+    "connectedCount_one": "{{count}} connection on",
+    "connectedCount_other": "{{count}} connections on"
   },
   "list": {
     "title": "SAML connections",
