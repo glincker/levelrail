@@ -1,92 +1,92 @@
 {
-  "title": "アカウントの復旧",
-  "description": "パスワードや第2要素を失っても戻れる手段です。コードは {{email}} に届きます。",
-  "noEmail": "アドレス未登録",
-  "keywords": "復旧 ロックアウト メール otp コード バックアップ 管理者 リセット 忘れた アクセス",
-  "listLabel": "復旧手段",
+  "title": "Account recovery",
+  "description": "Ways back in if you lose your password or second factor. Codes go to {{email}}.",
+  "noEmail": "no address on file",
+  "keywords": "recovery locked out lockout email otp code backup admin reset forgot access",
+  "listLabel": "Recovery paths",
   "level": {
-    "safe": "安全",
-    "at_risk": "危険あり",
-    "exposed": "無防備"
+    "safe": "Safe",
+    "at_risk": "At risk",
+    "exposed": "Exposed"
   },
   "state": {
-    "ok": "準備完了",
-    "missing": "未設定",
-    "warn": "要確認"
+    "ok": "Ready",
+    "missing": "Missing",
+    "warn": "Needs attention"
   },
-  "verifiedAt": "最後の配信確認 {{at}}",
+  "verifiedAt": "Last delivery check {{at}}",
   "path": {
     "email_delivery": {
-      "title": "メール配信",
-      "ok": "テストメールが届いたので、サインインコードも届きます。",
-      "missing": "メールの送信設定がなく、コードは届きません。",
-      "warn": "メールは設定済みですが、配信は未確認です。"
+      "title": "Email delivery",
+      "ok": "A test email arrived, so sign-in codes will reach you.",
+      "missing": "No email provider is set up, so no code can reach you.",
+      "warn": "Email is set up but delivery was never confirmed."
     },
     "account_email_verified": {
-      "title": "あなたのメールアドレス",
-      "ok": "アドレスは登録・確認済みです。",
-      "missing": "アカウントにメールアドレスがありません。",
-      "warn": "アドレスがまだ確認されていません。"
+      "title": "Your email address",
+      "ok": "Your address is on file and confirmed.",
+      "missing": "Your account has no email address.",
+      "warn": "Your address is not confirmed yet."
     },
     "login_code_enabled": {
-      "title": "メールコードでのサインイン",
-      "ok": "メールで届くワンタイムコードでサインインできます。",
-      "missing": "メールコードでのサインインはオフです。",
-      "warn": "メール配信が動作している必要があります。"
+      "title": "Sign-in by email code",
+      "ok": "You can sign in with a one-time code sent by email.",
+      "missing": "Email code sign-in is off.",
+      "warn": "Email code sign-in needs working email delivery."
     },
     "mfa_recovery_codes": {
-      "title": "復旧コード",
-      "ok": "第2要素の未使用の復旧コードがあります。",
-      "missing": "第2要素の復旧コードがありません。",
-      "warn": "復旧コードの残りがわずかです。"
+      "title": "Recovery codes",
+      "ok": "You hold unused recovery codes for your second factor.",
+      "missing": "You have no recovery codes for your second factor.",
+      "warn": "Only a few recovery codes are left."
     },
     "second_admin": {
-      "title": "2人目の管理者",
-      "ok": "別の管理者があなたを戻せます。",
-      "missing": "管理者があなた1人だけです。",
-      "warn": "もう1人の管理者もサインインできません。"
+      "title": "A second administrator",
+      "ok": "Another administrator can let you back in.",
+      "missing": "You are the only administrator.",
+      "warn": "The other administrator cannot sign in either."
     },
     "host_recovery_documented": {
-      "title": "サーバーへのアクセス",
-      "ok": "サーバーの所有者がホストからアクセスをリセットできます。",
-      "missing": "このサーバーのホストアクセスを確認した人はいません。",
-      "warn": "ホストアクセスは未確認です。"
+      "title": "Server access",
+      "ok": "The server owner can reset access from the host.",
+      "missing": "Nobody has confirmed host access to this server.",
+      "warn": "Host access is not confirmed."
     }
   },
   "fix": {
-    "send_test_email": "テストメールを送信",
-    "setup_email": "メールを設定",
-    "add_account_email": "メールを追加",
-    "regenerate_recovery_codes": "新しいコードを取得",
-    "enable_login_code": "オンにする",
-    "invite_second_admin": "管理者を招待"
+    "send_test_email": "Send test email",
+    "setup_email": "Set up email",
+    "add_account_email": "Add email",
+    "regenerate_recovery_codes": "Get new codes",
+    "enable_login_code": "Turn on",
+    "invite_second_admin": "Invite admin"
   },
   "testEmail": {
-    "notConfigured": "メールがまだ設定されていません。先に設定してください。",
-    "noAccountEmail": "アカウントにメールアドレスがありません。先に追加してください。",
-    "sent": "{{at}} に {{provider}} 経由で {{to}} へテストメールを送信しました。",
-    "stepUp": "テストメールを送る前に本人確認をしてください。"
+    "notConfigured": "Email is not set up yet. Set it up first.",
+    "noAccountEmail": "Your account has no email address. Add one first.",
+    "sent": "Test email sent to {{to}} via {{provider}} on {{at}}.",
+    "stepUp": "Confirm it is you before a test email is sent."
   },
   "locked": {
-    "title": "ロックアウトされたとき",
-    "body": "サーバー所有者として、サーバー上で次を実行してください。",
-    "show": "ホストのコマンドを表示 ({{n}})",
-    "temporary": "リセットすると一時パスワードが発行され、次回のサインイン時に新しいパスワードを求められます。",
-    "twoFactorOn": "お使いのアカウントでは二要素認証が有効なため、リセット後のサインインでもコードが必要です。認証アプリとリカバリーコードを失った場合は、--reset-2fa を含むコマンドを使ってください。",
-    "twoFactorOff": "お使いのアカウントでは二要素認証が無効なため、リセット後にコードは求められません。",
-    "oneCommand": "次のコマンドでアクセスを回復できます。",
-    "lostCommand": "認証アプリとリカバリーコードも紛失した場合は、こちらで二要素認証も解除します。"
+    "title": "If you are locked out",
+    "body": "Run these on the server itself, as the server owner.",
+    "show": "Show host commands ({{n}})",
+    "temporary": "A reset gives a temporary password, and the next sign-in asks for a new one.",
+    "twoFactorOn": "Two-factor authentication is on for your account, so sign-in also asks for a code after a reset. If you lose your authenticator and recovery codes, use the command that includes --reset-2fa.",
+    "twoFactorOff": "Two-factor authentication is off for your account, so a reset asks for no code.",
+    "oneCommand": "This command gets you back in:",
+    "lostCommand": "Also lost your authenticator and recovery codes? This one removes two-factor too:"
   },
   "banner": {
-    "at_risk": "ロックアウトの恐れがあります。復旧手順が1つ足りません。",
-    "exposed": "パスワードを失うと戻る手段がありません。",
-    "fix": "今すぐ修正"
+    "at_risk": "You could get locked out: one recovery step is missing.",
+    "exposed": "You have no way back in if you lose your password.",
+    "fix": "Fix now"
   },
   "palette": {
-    "label": "アカウントの復旧"
+    "label": "Account recovery"
   },
   "accountGaps": {
-    "codesLow": "使い切る前に新しい復旧コードを生成してください。",
-    "moreTokens_other": "ほかに {{count}} 件のトークンはここに表示されていません。"
+    "codesLow": "Generate new recovery codes before you run out.",
+    "moreTokens_other": "{{count}} more tokens are not shown here."
   }
 }
