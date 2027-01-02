@@ -1,13 +1,13 @@
 {
-  "title": "История состояния дисков",
+  "title": "Disk health history",
   "counter": {
-    "reallocated": "Переназначенные секторы",
-    "pending": "Ожидающие секторы",
-    "media_errors": "Ошибки носителя",
-    "percent_used": "Износ (%)"
+    "reallocated": "Reallocated sectors",
+    "pending": "Pending sectors",
+    "media_errors": "Media errors",
+    "percent_used": "Wear used (%)"
   },
   "test": {
-    "short": "Короткий тест",
-    "long": "Длинный тест"
+    "short": "Short test",
+    "long": "Long test"
   }
 }
