@@ -1,165 +1,165 @@
 {
-  "title": "韧性报告",
-  "description": "每个故障场景最近一次测得的结果,在一次性的本地容器上运行。只显示实测数值。",
-  "loadError": "无法加载韧性报告。",
-  "retry": "重新检查",
+  "title": "Resilience report",
+  "description": "The last measured result of each failure scenario, run against throwaway local containers. Only measured numbers are shown.",
+  "loadError": "Could not load the resilience report.",
+  "retry": "Re-check",
   "status": {
-    "passed": "通过",
-    "failed": "失败",
-    "skipped": "已跳过"
+    "passed": "Passed",
+    "failed": "Failed",
+    "skipped": "Skipped"
   },
   "scenario": {
-    "kill-container": "在有流量时杀掉提供服务的容器",
-    "daemon-unreachable": "部署期间 Docker API 不可达",
-    "control-plane-restart": "在有流量时重启控制面",
-    "disk-pressure": "临时卷被写满",
-    "oom-during-readiness": "就绪等待期间 OOM 被杀",
-    "ingress-steady": "通过入口的稳步上升负载",
-    "deploy-latency": "从镜像到提供服务的部署延迟",
-    "rollout-under-traffic": "在有流量时对两个副本滚动部署",
-    "ingress-concurrency": "固定并发下的入口吞吐量",
-    "replica-failover": "在有流量时杀掉两个副本之一"
+    "kill-container": "Kill the serving container under traffic",
+    "daemon-unreachable": "Docker API unreachable during a deploy",
+    "control-plane-restart": "Control plane restart under traffic",
+    "disk-pressure": "Scratch volume filled",
+    "oom-during-readiness": "OOM kill during the readiness wait",
+    "ingress-steady": "Rising steady load through the ingress",
+    "deploy-latency": "Deploy latency from image to serving",
+    "rollout-under-traffic": "Rolling deploy of two replicas under traffic",
+    "ingress-concurrency": "Ingress throughput at fixed concurrency",
+    "replica-failover": "Kill one of two replicas under traffic"
   },
   "metrics": {
-    "recovery": "恢复时间",
-    "errors": "失败的请求",
-    "ranAt": "测量时间"
+    "recovery": "Recovery",
+    "errors": "Failed requests",
+    "ranAt": "Measured"
   },
-  "notMeasured": "尚未测量",
+  "notMeasured": "Not yet measured",
   "empty": {
-    "title": "尚未记录任何混沌测试结果",
-    "body": "在装有 Docker 的机器上运行这些场景并记录,每个结果都会显示在这里。"
+    "title": "No chaos results recorded yet",
+    "body": "Run the scenarios on a machine with Docker and record them, and each result appears here."
   },
   "disk": {
-    "title": "磁盘空间保护",
-    "description": "数据目录和 Docker 卷的可用空间。低于严重下限时,部署、拉取和备份会在填满磁盘之前被拒绝。",
-    "loadError": "无法加载磁盘状态。",
-    "refusing": "有卷低于严重下限。在释放空间之前,部署、镜像拉取和备份会被拒绝。",
-    "freeAction": "立即释放空间",
-    "freeing": "正在清理",
-    "free": "总计 {{total}},可用 {{free}}",
-    "thresholds": "可用空间低于 {{low}} 时警告,低于 {{critical}} 时拒绝有风险的操作。",
+    "title": "Disk space guard",
+    "description": "Free space on the data directory and the Docker volume. Below the critical floor, deploys, pulls and backups are refused before they can fill the disk.",
+    "loadError": "Could not load disk status.",
+    "refusing": "A volume is below the critical floor. Deploys, image pulls and backups are refused until space is freed.",
+    "freeAction": "Free space now",
+    "freeing": "Cleaning up",
+    "free": "{{free}} free of {{total}}",
+    "thresholds": "Warns below {{low}} free, refuses risky operations below {{critical}}.",
     "volume": {
-      "data": "控制面数据",
-      "docker": "Docker 存储"
+      "data": "Control plane data",
+      "docker": "Docker storage"
     },
     "level": {
-      "ok": "健康",
-      "low": "偏低",
-      "critical": "严重",
-      "unknown": "未知"
+      "ok": "Healthy",
+      "low": "Low",
+      "critical": "Critical",
+      "unknown": "Unknown"
     },
     "toast": {
-      "freed": "清理完成,已回收 {{size}}",
-      "errorTitle": "无法释放空间"
+      "freed": "Cleanup finished, {{size}} reclaimed",
+      "errorTitle": "Could not free space"
     }
   },
   "cli": {
-    "summary": "改为在终端运行这些场景",
-    "note": "需要使用 chaoslive 标签构建的 CLI 和本地 Docker 守护进程。"
+    "summary": "Run the scenarios from a terminal instead",
+    "note": "Needs a CLI built with the chaoslive tag and a local Docker daemon."
   },
   "benchmarks": {
-    "title": "基准测试",
-    "description": "来自 bench chaos run 的结果文件,与产生它们的主机和构建一起保存,以便展示和比较运行结果。",
-    "refresh": "刷新",
-    "loadError": "无法加载基准测试结果。",
+    "title": "Benchmarks",
+    "description": "Results files from bench chaos run, kept with the host and build that produced them so runs can be shown and compared.",
+    "refresh": "Refresh",
+    "loadError": "Could not load benchmark results.",
     "standingCaveat": {
-      "title": "不是生产容量数据",
-      "body": "这些运行测量的是一台机器上的负载生成器和控制面。除非主机是 Linux 服务器,否则它们不是 Linux 生产环境的数据。引用任何数字之前,请先阅读每次运行的注意事项。"
+      "title": "Not production capacity numbers",
+      "body": "These runs measure a load generator and the control plane on one machine. Unless the host is a Linux server, they are NOT Linux production numbers. Read the caveats of each run before quoting a figure."
     },
-    "caveatsTitle": "请先阅读",
+    "caveatsTitle": "Read this first",
     "empty": {
-      "title": "尚未存储任何基准测试运行",
-      "body": "在装有 Docker 的机器上运行这些场景并上传结果文件,每次运行都会显示在这里。"
+      "title": "No benchmark runs stored yet",
+      "body": "Run the scenarios on a machine with Docker and upload the results file, and each run appears here."
     },
     "history": {
-      "title": "运行历史",
-      "keep": "保留最新的 {{count}} 次运行。",
-      "nonLinux": "部分运行来自非 Linux 主机。",
-      "select": "选择以比较",
-      "selectRun": "选择运行 {{id}} 以比较",
-      "when": "测量时间",
-      "build": "构建",
-      "host": "主机",
-      "result": "结果",
-      "actions": "操作",
-      "view": "查看",
-      "compare": "比较所选项",
-      "passed_other": "{{count}} 个通过",
-      "failed_other": "{{count}} 个失败",
-      "repeat_other": "每个运行 {{count}} 次",
-      "deleteRun": "删除运行 {{id}}"
+      "title": "Run history",
+      "keep": "Keeps the newest {{count}} runs.",
+      "nonLinux": "Some runs are from non-Linux hosts.",
+      "select": "Select for compare",
+      "selectRun": "Select run {{id}} for compare",
+      "when": "Measured",
+      "build": "Build",
+      "host": "Host",
+      "result": "Result",
+      "actions": "Actions",
+      "view": "View",
+      "compare": "Compare selected",
+      "deleteRun": "Delete run {{id}}",
+      "passed_other": "{{count}} passed",
+      "failed_other": "{{count}} failed",
+      "repeat_other": "{{count}} runs each"
     },
     "groups": {
-      "failover": "故障转移与恢复",
-      "deploy": "部署",
-      "rollout": "发布",
-      "throughput": "吞吐量"
+      "failover": "Failover and recovery",
+      "deploy": "Deploy",
+      "rollout": "Rollout",
+      "throughput": "Throughput"
     },
     "host": {
-      "title": "主机与构建",
-      "platform": "平台",
-      "kernel": "内核",
-      "cpu": "CPU 和核数",
-      "memory": "内存",
-      "docker": "Docker 引擎",
-      "load": "平均负载",
-      "loadValue": "开始时 {{start}},结束时 {{end}}",
-      "version": "版本",
-      "commit": "提交",
-      "runs": "每个场景的运行次数",
-      "note": "备注",
-      "unknown": "未知"
+      "title": "Host and build",
+      "platform": "Platform",
+      "kernel": "Kernel",
+      "cpu": "CPU and cores",
+      "memory": "Memory",
+      "docker": "Docker engine",
+      "load": "Load average",
+      "loadValue": "{{start}} at start, {{end}} at end",
+      "version": "Version",
+      "commit": "Commit",
+      "runs": "Runs per scenario",
+      "note": "Note",
+      "unknown": "unknown"
     },
     "table": {
-      "scenario": "场景",
-      "run": "运行",
-      "status": "状态",
-      "summary": "发生了什么",
-      "metric": "指标",
-      "runN": "第 {{n}} 次运行"
+      "scenario": "Scenario",
+      "run": "Run",
+      "status": "Status",
+      "summary": "What happened",
+      "metric": "Metric",
+      "runN": "Run {{n}}"
     },
     "limits": {
-      "title": "限制表",
-      "question": "问题",
-      "status": "状态"
+      "title": "Limits table",
+      "question": "Question",
+      "status": "Status"
     },
-    "method": "这些数据是如何得到的",
+    "method": "How these numbers were taken",
+    "allNumbers": "All numbers",
     "chart": {
-      "aria": "{{title}},按并发数统计的每秒请求数:{{summary}}",
-      "concurrency": "并发数",
-      "latency": "延迟 (ms)，按{{axis}}",
-      "latencyAria": "{{title}}，各步骤的延迟百分位：{{summary}}",
-      "offeredRate": "提供速率 (req/s)",
-      "rateAria": "{{title}}，按提供速率的每秒请求数：{{summary}}",
-      "throughput": "吞吐量 (req/s)，按{{axis}}"
+      "aria": "{{title}}, requests per second by concurrency: {{summary}}",
+      "rateAria": "{{title}}, requests per second by offered rate: {{summary}}",
+      "latencyAria": "{{title}}, latency percentiles per step: {{summary}}",
+      "throughput": "Throughput (req/s) by {{axis}}",
+      "latency": "Latency (ms) by {{axis}}",
+      "concurrency": "concurrency",
+      "offeredRate": "offered rate (req/s)"
     },
     "compare": {
-      "title": "比较",
-      "base": "基准",
-      "head": "目标",
-      "runs_other": "{{count}} 次运行",
-      "basis": "每个值是该侧各次运行的中位数。低于 {{noise}}% 的变化视为相同。",
-      "warningsTitle": "阅读此比较时请谨慎",
-      "statusTitle": "结果变化",
-      "to": "变为",
-      "delta": "变化",
-      "verdict": "结论",
-      "oneSided": "仅一侧有数据",
+      "title": "Compare",
+      "base": "Base",
+      "head": "Head",
+      "basis": "Each value is the median over that side's runs. A change under {{noise}} percent reads as the same.",
+      "warningsTitle": "Be careful reading this comparison",
+      "statusTitle": "Outcome changes",
+      "to": "to",
+      "delta": "Change",
+      "verdict": "Verdict",
+      "oneSided": "one side only",
       "direction": {
-        "better": "更好",
-        "worse": "更差",
-        "same": "相同"
-      }
+        "better": "Better",
+        "worse": "Worse",
+        "same": "Same"
+      },
+      "runs_other": "{{count}} runs"
     },
     "confirmDelete": {
-      "title": "删除此基准测试运行?",
-      "body": "运行 {{id}} 将对所有人移除。你上传的结果文件不受影响。",
-      "confirm": "删除运行"
+      "title": "Delete this benchmark run?",
+      "body": "Run {{id}} is removed for everyone. The results file you uploaded is not affected.",
+      "confirm": "Delete run"
     },
-    "deleted": "运行已删除",
-    "deleteFailed": "无法删除运行",
-    "allNumbers": "所有数字",
-    "methodShow": "显示数据的测量方法（{{n}}）"
+    "deleted": "Run deleted",
+    "deleteFailed": "Could not delete the run",
+    "methodShow": "Show how these numbers were taken ({{n}})"
   }
 }
