@@ -1,32 +1,32 @@
 {
-  "title": "Serverinventar",
-  "description": "Betriebssystem, Kernel und Größe jedes Servers.",
-  "addresses": "IP- und Portverzeichnis",
-  "exportCsv": "CSV exportieren",
-  "exportJson": "JSON exportieren",
-  "rootOnly": "Nur ein Admin mit Root-Zugriff kann das Serverinventar sehen.",
-  "filter": "Nach Name, Betriebssystem, Kernel oder Adresse filtern",
-  "unknown": "Unbekannt",
-  "notReported": "Noch keine Meldung",
-  "empty": "Noch keine Server.",
-  "noMatch": "Kein Server passt zu diesem Filter.",
-  "eolWarning_one": "{{count}} Server nutzt eine Version ohne Support oder kurz vor dem Supportende.",
-  "eolWarning_other": "{{count}} Server nutzen eine Version ohne Support oder kurz vor dem Supportende.",
+  "title": "Server inventory",
+  "description": "Operating system, kernel and size of every server.",
+  "addresses": "IP and port register",
+  "exportCsv": "Export CSV",
+  "exportJson": "Export JSON",
+  "rootOnly": "Only an admin with root access can see the server inventory.",
+  "filter": "Filter by name, OS, kernel or address",
+  "unknown": "Unknown",
+  "notReported": "Has not reported yet",
+  "empty": "No servers yet.",
+  "noMatch": "No server matches this filter.",
   "support": {
-    "supported": "Unterstützt bis {{date}}",
-    "ending": "Support endet am {{date}}",
-    "ended": "Support endete am {{date}}",
-    "unknown": "Supportende unbekannt"
+    "supported": "Supported until {{date}}",
+    "ending": "Support ends {{date}}",
+    "ended": "Support ended {{date}}",
+    "unknown": "Support date unknown"
   },
   "col": {
     "server": "Server",
-    "os": "Betriebssystem",
+    "os": "Operating system",
     "kernel": "Kernel",
-    "cpu": "CPU-Kerne",
-    "memory": "Arbeitsspeicher",
-    "disk": "Festplatte",
+    "cpu": "CPU cores",
+    "memory": "Memory",
+    "disk": "Disk",
     "docker": "Docker",
-    "addresses": "Adressen"
+    "addresses": "Addresses"
   },
-  "assets": "Inventardaten"
+  "assets": "Asset records",
+  "eolWarning_one": "{{count}} server runs a release that is out of support or close to it.",
+  "eolWarning_other": "{{count}} servers run a release that is out of support or close to it."
 }
