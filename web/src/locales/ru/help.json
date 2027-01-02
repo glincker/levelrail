@@ -1,82 +1,82 @@
 {
+  "index": {
+    "title": "Documentation",
+    "description": "Every guide bundled with this control plane, searchable and readable without an internet connection. Pick a task below, or search above.",
+    "more_one": "{{count}} more guide",
+    "more_few": "{{count}} more guides",
+    "more_many": "{{count}} more guides",
+    "more_other": "{{count}} more guides"
+  },
   "nav": {
-    "pinned": "Закрепленные",
-    "recentlyViewed": "Недавно просмотренные",
-    "troubleshooting": "Устранение неполадок",
-    "allPages": "Все страницы",
-    "docsSite": "Сайт документации"
+    "pinned": "Pinned",
+    "recentlyViewed": "Recently viewed",
+    "troubleshooting": "Troubleshooting",
+    "allPages": "All pages",
+    "docsSite": "Docs site"
   },
   "pin": {
-    "label": "Закрепить страницу",
-    "tooltip": "Добавить эту страницу в избранное"
+    "label": "Pin page",
+    "tooltip": "Pin this page to your favorites"
   },
   "unpin": {
-    "label": "Открепить страницу",
-    "tooltip": "Убрать эту страницу из избранного"
+    "label": "Unpin page",
+    "tooltip": "Remove this page from your favorites"
   },
   "filter": {
-    "troubleshootingOnly": "Устранение неполадок"
+    "troubleshootingOnly": "Troubleshooting"
   },
   "toolbar": {
-    "export": "Экспорт",
-    "copyMarkdown": "Копировать страницу как Markdown",
-    "viewSourceGitHub": "Исходник на GitHub",
-    "openDocsSite": "Открыть на сайте документации",
-    "copied": "Скопировано"
+    "export": "Export",
+    "copyMarkdown": "Copy page as Markdown",
+    "viewSourceGitHub": "View source on GitHub",
+    "openDocsSite": "Open on docs site",
+    "copied": "Copied"
   },
   "offlineNotice": {
-    "title": "Офлайн-копия",
-    "description": "Это офлайн-копия, встроенная в ваш сервер, на случай когда нет доступа к интернету. Актуальная версия страницы на сайте документации.",
-    "dismiss": "Закрыть"
+    "title": "Offline copy",
+    "description": "This is the offline copy built into your server, for when you cannot reach the internet. The latest version of this page is on the docs site.",
+    "dismiss": "Dismiss"
   },
   "toc": {
-    "title": "На этой странице"
+    "title": "On this page"
   },
   "code": {
-    "copy": "Копировать",
-    "copied": "Скопировано"
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "glossary": {
-    "title": "Глоссарий",
-    "description": "Простые определения терминов, которые встречаются в панели.",
-    "search": "Поиск терминов",
-    "searchLabel": "Поиск по глоссарию",
-    "empty": "Подходящих терминов нет."
-  },
-  "index": {
-    "title": "Документация",
-    "description": "Все руководства, входящие в эту панель управления: их можно искать и читать без подключения к интернету. Выберите задачу ниже или выполните поиск выше.",
-    "more_one": "ещё {{count}} руководство",
-    "more_few": "ещё {{count}} руководства",
-    "more_many": "ещё {{count}} руководств",
-    "more_other": "ещё {{count}} руководства"
+    "title": "Glossary",
+    "description": "Plain definitions of the terms used across the dashboard.",
+    "search": "Search terms",
+    "searchLabel": "Search the glossary",
+    "empty": "No terms match your search."
   },
   "callout": {
-    "note": "Примечание",
-    "tip": "Совет",
-    "warning": "Предупреждение",
-    "info": "Информация"
+    "note": "Note",
+    "tip": "Tip",
+    "warning": "Warning",
+    "info": "Info"
   },
   "pager": {
-    "label": "Навигация по страницам",
-    "previous": "Назад",
-    "next": "Далее"
+    "label": "Page navigation",
+    "previous": "Previous",
+    "next": "Next"
   },
   "feedback": {
-    "question": "Эта страница была полезна?",
-    "yes": "Да",
-    "no": "Нет",
-    "thanks": "Спасибо за отзыв.",
-    "editOnGitHub": "Изменить на GitHub"
+    "question": "Was this helpful?",
+    "yes": "Yes",
+    "no": "No",
+    "thanks": "Thanks for the feedback.",
+    "editOnGitHub": "Edit on GitHub"
   },
   "search": {
-    "placeholder": "Поиск по документации...",
-    "label": "Поиск по документации",
-    "empty": "По запросу «{{query}}» ничего не найдено. Попробуйте меньше или других слов или откройте все страницы в боковой панели."
+    "placeholder": "Search docs...",
+    "label": "Search docs",
+    "empty": "No docs match “{{query}}”. Try fewer or different words, or browse all pages in the sidebar."
   },
   "missing": {
-    "title": "Страница не найдена",
-    "body": "{{path}} не входит в поставляемую документацию.",
-    "back": "Назад к справке"
+    "title": "Page not found",
+    "body": "{{path}} is not a bundled doc.",
+    "back": "Back to Help"
   }
 }
