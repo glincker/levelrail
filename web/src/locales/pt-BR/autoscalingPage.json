@@ -1,15 +1,15 @@
 {
-  "title": "Escalonamento automático",
-  "description": "Aplicativos com escalonamento automático, os no máximo primeiro.",
-  "retry": "Tentar novamente",
-  "checking_one": "Ainda verificando {{count}} aplicativo.",
-  "checking_other": "Ainda verificando {{count}} aplicativos.",
-  "failedApps_one": "Não foi possível ler {{count}} aplicativo.",
-  "failedApps_other": "Não foi possível ler {{count}} aplicativos.",
-  "atMaximum": "No máximo",
-  "replicas": "{{current}} réplicas ({{min}} a {{max}})",
-  "lastScale": "Último escalonamento: {{time}}",
-  "neverScaled": "Nunca escalonou",
-  "emptyTitle": "Nenhum aplicativo escala sozinho",
-  "emptyDescription": "Ative na página de recursos de um aplicativo."
+  "title": "Autoscaling",
+  "description": "Apps that autoscale, those at maximum first.",
+  "retry": "Retry",
+  "atMaximum": "At maximum",
+  "replicas": "{{current}} replicas ({{min}} to {{max}})",
+  "lastScale": "Last scaled {{time}}",
+  "neverScaled": "Never scaled",
+  "emptyTitle": "No app autoscales",
+  "emptyDescription": "Turn it on from the resources page of an app.",
+  "checking_one": "Still checking {{count}} app.",
+  "checking_other": "Still checking {{count}} apps.",
+  "failedApps_one": "Could not read {{count}} app.",
+  "failedApps_other": "Could not read {{count}} apps."
 }
