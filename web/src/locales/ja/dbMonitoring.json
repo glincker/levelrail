@@ -1,152 +1,152 @@
 {
-  "title": "モニタリング",
-  "asOf": "{{time}} に更新",
-  "refresh": "更新",
-  "autoRefresh": "自動更新",
-  "chartLabel": "{{title}} のグラフ（データ点 {{count}} 件）",
+  "title": "Monitoring",
+  "asOf": "Updated {{time}}",
+  "refresh": "Refresh",
+  "autoRefresh": "Auto refresh",
+  "chartLabel": "{{title}} chart with {{count}} data points",
   "tabs": {
-    "aria": "モニタリングのセクション",
-    "metrics": "メトリクス",
-    "slow": "スロークエリ",
-    "logs": "ログ",
-    "active": "アクティブなクエリ",
-    "perf": "クエリのパフォーマンス",
-    "soon": "まだ収集されていません",
-    "soonBadge": "近日対応"
+    "aria": "Monitoring sections",
+    "metrics": "Metrics",
+    "slow": "Slow queries",
+    "logs": "Logs",
+    "active": "Active queries",
+    "perf": "Query performance",
+    "soon": "Not collected yet",
+    "soonBadge": "Soon"
   },
   "instance": {
-    "label": "インスタンス",
-    "active": "稼働中",
-    "stopped": "停止中",
-    "provisioning": "プロビジョニング中"
+    "label": "Instance",
+    "active": "Active",
+    "stopped": "Stopped",
+    "provisioning": "Provisioning"
   },
   "range": {
-    "label": "期間",
-    "custom": "カスタム",
-    "from": "開始",
-    "to": "終了",
-    "apply": "適用",
+    "label": "Time range",
+    "custom": "Custom",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
     "errors": {
-      "invalid": "有効な開始と終了を入力してください。",
-      "order": "開始は終了より前にしてください。",
-      "future": "終了は未来にできません。",
-      "tooLong": "この期間は保持期間の上限を超えています。"
+      "invalid": "Enter a valid start and end.",
+      "order": "The start must be before the end.",
+      "future": "The end cannot be in the future.",
+      "tooLong": "That range is longer than the retention limit."
     }
   },
   "export": {
-    "label": "メトリクスをエクスポート",
-    "csv": "CSVでエクスポート",
+    "label": "Export metrics",
+    "csv": "Export CSV",
     "json": "JSON"
   },
   "stats": {
-    "label": "サマリー",
-    "none": "データなし",
-    "ofLimit": "上限 {{limit}}",
-    "delta": "前の期間比 {{sign}}{{value}}%",
-    "noPrevious": "前の期間なし"
+    "label": "Summary",
+    "none": "No data",
+    "ofLimit": "of {{limit}}",
+    "delta": "{{sign}}{{value}}% vs previous",
+    "noPrevious": "No previous period"
   },
   "charts": {
     "cpu": "CPU",
-    "memory": "メモリ",
-    "network": "ネットワークI/O",
-    "disk": "ディスクI/O",
-    "connections": "接続数",
-    "dbSize": "データベースサイズ",
-    "cacheHit": "キャッシュヒット率",
-    "deadlocks": "デッドロック",
-    "rows": "挿入・更新・削除された行",
-    "longQueries": "長時間実行クエリ"
+    "memory": "Memory",
+    "network": "Network I/O",
+    "disk": "Disk I/O",
+    "connections": "Connections",
+    "dbSize": "Database size",
+    "cacheHit": "Cache hit rate",
+    "deadlocks": "Deadlocks",
+    "rows": "Rows inserted, updated, deleted",
+    "longQueries": "Long running queries"
   },
   "series": {
     "cpu": "CPU",
-    "usage": "使用量",
-    "limit": "上限",
-    "received": "受信",
-    "sent": "送信",
-    "read": "読み取り",
-    "write": "書き込み",
-    "inUse": "使用中",
-    "max": "上限",
-    "hitRate": "ヒット率",
-    "longRunning": "長時間実行"
+    "usage": "Usage",
+    "limit": "Limit",
+    "received": "Received",
+    "sent": "Sent",
+    "read": "Read",
+    "write": "Write",
+    "inUse": "In use",
+    "max": "Maximum",
+    "hitRate": "Hit rate",
+    "longRunning": "Long running"
   },
   "states": {
     "stopped": {
-      "title": "データベースは停止中です",
-      "body": "停止中はメトリクスを収集しません。再開するには起動してください。",
-      "chart": "エンドポイント停止中: 停止"
+      "title": "Database is stopped",
+      "body": "Metrics are not collected while the database is stopped. Start it to resume.",
+      "chart": "Endpoint inactive: stopped"
     },
     "provisioning": {
-      "title": "データベースをプロビジョニング中です",
-      "body": "コンテナーが起動するとメトリクスの収集が始まります。",
-      "chart": "エンドポイント停止中: プロビジョニング中"
+      "title": "Database is provisioning",
+      "body": "Metrics begin once the container is running.",
+      "chart": "Endpoint inactive: provisioning"
     },
     "failed": {
-      "title": "プロビジョニングに失敗しました",
-      "body": "コンテナーが起動しなかったため、計測するものがありません。",
-      "chart": "エンドポイント停止中: プロビジョニング失敗"
+      "title": "Provisioning failed",
+      "body": "The container never started, so there is nothing to measure.",
+      "chart": "Endpoint inactive: provisioning failed"
     },
     "restarting": {
-      "title": "最近再起動しました",
-      "body": "復旧するまで値に欠落が表示されることがあります。"
+      "title": "Database restarted recently",
+      "body": "Readings may show a gap while it comes back."
     },
     "noData": {
-      "title": "まだデータがありません",
-      "body": "この期間にサンプルはありません。データベースが稼働するとサンプルが数秒ごとに届きます。",
-      "chart": "この期間にサンプルなし"
+      "title": "No data yet",
+      "body": "No samples in this range. Samples arrive every few seconds once the database runs.",
+      "chart": "No samples in this range"
     },
     "notCollected": {
-      "title": "未収集",
-      "body": "このエンジンはまだこの系列を報告しません。"
+      "title": "Not collected",
+      "body": "This engine does not report this series yet."
     }
   },
   "actions": {
-    "start": "データベースを起動",
-    "starting": "起動中",
-    "viewProgress": "進行状況を見る"
+    "start": "Start database",
+    "starting": "Starting",
+    "viewProgress": "View progress"
   },
   "alerts": {
-    "title": "アラート",
-    "editThresholds": "しきい値を編集",
-    "allRules": "アラートルール",
-    "empty": "データベースの状態ルールはまだ設定されていません。",
-    "scopeNote": "これらのルールはすべてのデータベースを監視します。発生中のルールは、最新のアラートに含まれる名前でこのデータベースに対応付けられます。",
-    "since": "開始",
-    "unattributed": "(このサーバー上のいずれかのデータベースが対象)",
-    "firingChip_other": "{{count}} 件のアラートが発生中",
+    "title": "Alerts",
+    "editThresholds": "Edit thresholds",
+    "allRules": "Alert rules",
+    "empty": "No database health rules are set up yet.",
+    "scopeNote": "These rules watch every database. A firing rule is matched to this one by the name in its latest alert.",
+    "since": "since",
+    "unattributed": "(applies to a database on this server)",
     "action": {
-      "logs": "ログを表示",
-      "storage": "ストレージを確認",
-      "memory": "メモリを調整",
-      "activity": "アクティビティを表示"
+      "logs": "View logs",
+      "storage": "Check storage",
+      "memory": "Adjust memory",
+      "activity": "See activity"
     },
     "state": {
-      "ok": "正常",
-      "firing": "発生中",
-      "off": "オフ"
+      "ok": "OK",
+      "firing": "Firing",
+      "off": "Off"
     },
     "severity": {
-      "warning": "警告",
-      "critical": "重大"
+      "warning": "Warning",
+      "critical": "Critical"
     },
     "chips": {
-      "diskWarn": "残り{{value}}日で警告",
-      "diskCritical": "残り{{value}}日で重大",
-      "holdFor": "{{value}}継続",
-      "connections": "接続の{{value}}%超",
-      "backupWindow": "{{value}}バックアップなし",
-      "unprotected": "{{value}} MB超で未保護",
-      "cacheHit": "キャッシュヒット {{value}}% 未満",
-      "longQueries": "長時間クエリ {{value}} 件以上"
-    }
+      "diskWarn": "Warn at {{value}} days left",
+      "diskCritical": "Critical at {{value}} days left",
+      "holdFor": "Held for {{value}}",
+      "connections": "Over {{value}}% of connections",
+      "backupWindow": "No backup for {{value}}",
+      "unprotected": "Unprotected over {{value}} MB",
+      "cacheHit": "Cache hit below {{value}}%",
+      "longQueries": "{{value}} or more long queries"
+    },
+    "firingChip_other": "{{count}} alerts firing"
   },
   "growth": {
-    "title": "テーブルとインデックスの増加",
-    "range": "増加履歴の期間",
-    "days": "{{count}}日",
-    "chart": "テーブルとインデックスのサイズ",
-    "tables": "テーブル",
-    "indexes": "インデックス",
-    "empty": "サイズ履歴はまだありません。サイズは{{minutes}}分ごとに記録されます。"
+    "title": "Table and index growth",
+    "range": "Growth history range",
+    "days": "{{count}}d",
+    "chart": "Size of tables and indexes",
+    "tables": "Tables",
+    "indexes": "Indexes",
+    "empty": "No size history yet. Sizes are sampled every {{minutes}} minutes."
   }
 }
