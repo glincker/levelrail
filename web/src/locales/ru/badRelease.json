@@ -1,25 +1,25 @@
 {
-  "strip": "Релизы, от старых к новым",
-  "firstBad": "Первый плохой",
-  "live": "активен",
+  "strip": "Releases, oldest first",
+  "firstBad": "First bad",
+  "live": "live",
   "status": {
-    "found": "Один из релизов явно стал хуже",
-    "recovered": "Стало хуже, но более поздний релиз снова выглядит хорошо",
-    "none_worse": "Ни один релиз явно не хуже",
-    "not_enough_data": "Недостаточно данных для вывода"
+    "found": "A release made it clearly worse",
+    "recovered": "It got worse, and a later release looks good again",
+    "none_worse": "No release is clearly worse",
+    "not_enough_data": "Not enough data to tell"
   },
   "verdict": {
-    "good": "Хорошо",
-    "worse": "Хуже",
-    "not_enough_data": "Недостаточно данных"
+    "good": "Good",
+    "worse": "Worse",
+    "not_enough_data": "Not enough data"
   },
   "rollback": {
-    "button": "Откатить до {{target}}",
-    "title": "Откатить этот релиз?",
-    "consequence": "Релиз {{target}} будет развернут повторно через ту же проверку готовности.",
-    "confirm": "Откатить",
-    "pending": "Откатываем",
-    "started": "Откат запущен.",
-    "awaiting": "Откат ждет одобрения."
+    "button": "Roll back to {{target}}",
+    "title": "Roll back this release?",
+    "consequence": "Release {{target}} is redeployed through the same readiness gate.",
+    "confirm": "Roll back",
+    "pending": "Rolling back",
+    "started": "Rollback started.",
+    "awaiting": "Rollback is waiting for approval."
   }
 }
