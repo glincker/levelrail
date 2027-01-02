@@ -95,8 +95,23 @@ run "data-rewriting migration is a full run" - "scope=all" has:api-1 -- internal
 run "web only has no go lanes" - "scope=none" "has_tests=false" -- web/src/App.tsx
 run "moved packaging and release-please files plan no go lanes" - "scope=none" "has_tests=false" -- .github/release-please/release-please-config.json deploy/packaging/nfpm/agent.yaml
 run "image Dockerfile change runs the module guard" - "scope=some" "has_tests=true" -- deploy/docker/Dockerfile.levelrail
+run "full run shards rest" "CI_REST_SHARDS=3" has:rest has:rest-2 has:rest-3 lacks:rest-4 check:"Test (rest-2)" check:"Test (rest-3)" -- go.mod
+run "one rest shard keeps one lane" "CI_REST_SHARDS=1" has:rest lacks:rest-2 -- go.mod
+run "small change stays in one lane" "CI_SMALL_LANE_MAX=1000" has:rest lacks:rest-2 lacks:docker -- internal/spec/discover.go
 
 collect
+
+# Across all lanes of a full run every package appears exactly once (api shards count once).
+checks=$((checks + 1))
+planned="$(CI_REST_SHARDS=3 scripts/ci-go-plan.sh --full 2>/dev/null | sed -n 's/^matrix=//p' |
+	jq -r '.include | unique_by(if .lane | startswith("api-") then "api" else .lane end)[].packages | split(" ")[]' |
+	LC_ALL=C sort)"
+all_pkgs="$(go list -e -f '{{.ImportPath}}' ./... | LC_ALL=C sort)"
+if [ "$planned" != "$all_pkgs" ]; then
+	echo "FAIL rest shards: planned packages differ from ./... (< planned, > ./...)"
+	diff <(echo "$planned") <(echo "$all_pkgs")
+	fail=1
+fi
 
 # Whole-tree scanners are selected by any non-test Go change, never by docs.
 expect_pkg() { # label want(yes|no) pkg path...

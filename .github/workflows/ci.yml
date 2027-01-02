@@ -42,6 +42,7 @@ env:
   CI_SAVE_CACHE: ${{ github.event_name == 'push' || (github.event_name == 'pull_request' && vars.CI_PR_CACHE_SAVE != 'false' && startsWith(github.head_ref, 'release/') && github.event.pull_request.head.repo.full_name == github.repository) }}
   # Size and count budgets: warn annotates, fail blocks. Set the repo variable to change it.
   BUDGET_MODE: ${{ vars.BUDGET_MODE || 'warn' }}
+  SLOW_TESTS_COUNT: ${{ vars.CI_SLOW_TESTS_COUNT || '20' }}
 
 jobs:
   changes:
@@ -177,6 +178,7 @@ jobs:
         env:
           GO_FULL: ${{ needs.changes.outputs.go_full }}
           BASE: ${{ needs.changes.outputs.base }}
+          CI_REST_SHARDS: ${{ vars.CI_REST_SHARDS || '3' }}
         run: |
           if [ "$GO_FULL" = true ]; then
             scripts/ci-go-plan.sh --full 2>summary.txt | tee -a "$GITHUB_OUTPUT"
@@ -221,6 +223,7 @@ jobs:
           scripts/test-ci-go-plan.sh
           scripts/test-ci-changes.sh
           scripts/test-ci-required-verdict.sh
+          scripts/test-ci-slow-tests.sh
 
       - name: go build
         if: needs.plan.outputs.scope != 'none'
@@ -361,7 +364,7 @@ jobs:
 
   # Lanes come from scripts/ci-go-plan.sh: internal/api sharded by test
   # name when it is affected, Docker-backed packages with bounded -p, the
-  # rest in one lane, and a single merged lane when few packages are
+  # rest split by package across CI_REST_SHARDS lanes, and a single merged lane when few packages are
   # affected. These lanes use -short without -race (test-race below adds it
   # on PRs); nightly.yml has the thorough run. scripts/ci-go-test.sh reruns failed tests at most twice.
   test-go:
@@ -415,6 +418,10 @@ jobs:
         run: |
           read -r -a packages <<<"$PACKAGES"
           scripts/ci-mem-guard.sh scripts/ci-go-test.sh "$LANE" "${packages[@]}"
+
+      - name: Slowest tests and packages
+        if: always()
+        run: scripts/ci-slow-tests.sh "test-results/${{ matrix.lane }}/junit.xml" >> "$GITHUB_STEP_SUMMARY"
 
       # overwrite: a re-run of this job replaces its own artifact instead of
       # failing on the name. 7 days: "re-run failed jobs" reuses sibling
@@ -493,6 +500,10 @@ jobs:
             exit 0
           fi
           scripts/ci-mem-guard.sh scripts/ci-go-test.sh race "${packages[@]}"
+
+      - name: Slowest tests and packages
+        if: always()
+        run: scripts/ci-slow-tests.sh "test-results/race/junit.xml" >> "$GITHUB_STEP_SUMMARY"
 
   # Required check names from before the lanes were split: each passes only
   # if its planned lanes passed.
@@ -591,6 +602,10 @@ jobs:
           QUARANTINE: only
           RERUNS: '0'
         run: scripts/ci-go-test.sh quarantined ./...
+
+      - name: Slowest tests and packages
+        if: always()
+        run: scripts/ci-slow-tests.sh "test-results/quarantined/junit.xml" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Flag quarantined failures
         if: failure()

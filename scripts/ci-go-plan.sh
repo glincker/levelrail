@@ -19,11 +19,18 @@
 #
 # CI_SMALL_LANE_MAX (default 8): at or under this many non-api packages,
 # docker-backed and plain packages share one lane instead of two.
+# CI_REST_SHARDS (default 3): lanes (rest, rest-2, ...) the rest group splits into.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
 small_max="${CI_SMALL_LANE_MAX:-8}"
+rest_shards="${CI_REST_SHARDS:-3}"
+[[ "$rest_shards" =~ ^[1-9][0-9]*$ ]] || {
+	echo "ci-go-plan.sh: CI_REST_SHARDS must be a positive integer" >&2
+	exit 2
+}
+heavy_file=scripts/ci-heavy-packages.txt
 api_pkg="github.com/glincker/levelrail/internal/api"
 api_shards=4
 flaky_file=.github/flaky-tests.txt
@@ -132,8 +139,22 @@ else
 		rest_checks+=("Test (docker)")
 	fi
 	if [ "${#rest[@]}" -gt 0 ]; then
-		lane rest "$(join "${rest[@]}")" "" "-short -timeout=27m" rest true
-		rest_checks+=("Test (rest)")
+		n=1
+		[ "${#rest[@]}" -gt "$small_max" ] && n="$rest_shards"
+		# Heavy packages go first so dealing round-robin spreads them across shards.
+		mapfile -t ordered < <({
+			sed -n '/^[^#]/s|^|github.com/glincker/levelrail/|p' "$heavy_file" |
+				grep -xF -f <(printf '%s\n' "${rest[@]}") || true
+			printf '%s\n' "${rest[@]}"
+		} | awk '!seen[$0]++')
+		for i in $(seq 1 "$n"); do
+			mapfile -t shard_pkgs < <(printf '%s\n' "${ordered[@]}" | awk -v i="$i" -v n="$n" '(NR - 1) % n == i - 1')
+			[ "${#shard_pkgs[@]}" -gt 0 ] || continue
+			name=rest
+			[ "$i" -gt 1 ] && name="rest-$i"
+			lane "$name" "$(join "${shard_pkgs[@]}")" "" "-short -timeout=27m" rest true
+			rest_checks+=("Test ($name)")
+		done
 	fi
 fi
 
