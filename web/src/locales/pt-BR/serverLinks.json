@@ -1,145 +1,145 @@
 {
   "peer": {
-    "title": "Apps do outro lado",
-    "reported": "informado pelo outro servidor",
-    "serverVersion": "versão {{version}}",
-    "unreachable": "Inacessível: o outro servidor não está conectado agora.",
-    "stale": "Resposta antiga de {{at}}. Pode ter mudado.",
-    "none": "Nenhum app é compartilhado com você.",
-    "truncated": "Nem todos os apps estão listados.",
+    "title": "Their apps",
+    "reported": "reported by the other server",
+    "serverVersion": "version {{version}}",
+    "unreachable": "Unreachable: the other server is not connected right now.",
+    "stale": "Old answer from {{at}}. It may have changed.",
+    "none": "No apps are shared with you.",
+    "truncated": "Not all apps are listed.",
     "health": {
-      "down": "Fora do ar",
-      "degraded": "Degradado",
-      "unknown": "Desconhecido",
-      "stopped": "Parado",
-      "healthy": "Saudável"
+      "down": "Down",
+      "degraded": "Degraded",
+      "unknown": "Unknown",
+      "stopped": "Stopped",
+      "healthy": "Healthy"
     },
     "deploy": {
-      "running": "Deploy em andamento",
-      "succeeded": "Último deploy concluído",
-      "failed": "Último deploy falhou"
+      "running": "Deploy running",
+      "succeeded": "Last deploy succeeded",
+      "failed": "Last deploy failed"
     }
   },
-  "title": "Vínculos de servidores",
-  "description": "Conecte este servidor a outro servidor Levelrail e escolha o que ele pode ver.",
-  "loading": "Carregando",
-  "cancel": "Cancelar",
-  "close": "Fechar",
-  "compare": "Comparar frase",
-  "unknownPeer": "o outro servidor",
-  "lastSeen": "Visto pela última vez {{at}}",
-  "stepUp": "Confirme que é você para mudar o que um servidor vinculado pode fazer.",
+  "title": "Server links",
+  "description": "Connect this server to another Levelrail server and choose what it may see.",
+  "loading": "Loading",
+  "cancel": "Cancel",
+  "close": "Close",
+  "compare": "Compare phrase",
+  "unknownPeer": "the other server",
+  "lastSeen": "Last seen {{at}}",
+  "stepUp": "Confirm it is you to change what a linked server can do.",
   "field": {
-    "name": "Nome neste servidor"
+    "name": "Name on this server"
   },
   "state": {
-    "pending": "Aguardando confirmação",
-    "active": "Vinculado",
-    "suspended": "Suspenso",
-    "revoked": "Revogado"
+    "pending": "Waiting for confirmation",
+    "active": "Linked",
+    "suspended": "Suspended",
+    "revoked": "Revoked"
   },
   "role": {
-    "dial": "Você se conecta a {{peer}}",
-    "listen": "{{peer}} se conecta a você"
+    "dial": "You connect to {{peer}}",
+    "listen": "{{peer}} connects to you"
   },
   "confirmed": {
     "here": {
-      "yes": "Você confirmou",
-      "no": "Você não confirmou"
+      "yes": "You confirmed",
+      "no": "You have not confirmed"
     },
     "there": {
-      "yes": "O outro servidor confirmou",
-      "no": "O outro servidor não confirmou"
+      "yes": "Other server confirmed",
+      "no": "Other server has not confirmed"
     }
   },
   "action": {
-    "compare": "Comparar frase",
-    "access": "Acesso",
-    "suspend": "Suspender",
-    "resume": "Retomar",
-    "revoke": "Revogar",
-    "cancelInvite": "Cancelar convite"
+    "compare": "Compare phrase",
+    "access": "Access",
+    "suspend": "Suspend",
+    "resume": "Resume",
+    "revoke": "Revoke",
+    "cancelInvite": "Cancel invitation"
   },
   "actionFor": {
-    "compare": "Comparar a frase de {{name}}",
-    "access": "Alterar o acesso de {{name}}",
-    "suspend": "Suspender {{name}}",
-    "resume": "Retomar {{name}}",
-    "revoke": "Revogar {{name}}"
+    "compare": "Compare phrase for {{name}}",
+    "access": "Change access for {{name}}",
+    "suspend": "Suspend {{name}}",
+    "resume": "Resume {{name}}",
+    "revoke": "Revoke {{name}}"
   },
   "grants": {
-    "legend": "Projetos visíveis",
-    "hint": "Somente leitura. Nada é compartilhado até você escolher um projeto.",
-    "none": "Ainda não há projetos.",
-    "loadError": "Não foi possível carregar os projetos.",
-    "nothing": "Nenhum projeto compartilhado",
-    "chip": "{{project}}: somente leitura"
+    "legend": "Projects it can see",
+    "hint": "Read only. Nothing is shared until you pick a project.",
+    "none": "No projects yet.",
+    "loadError": "Projects could not be loaded.",
+    "nothing": "No projects shared",
+    "chip": "{{project}}: read only"
   },
   "invite": {
-    "open": "Criar convite",
-    "title": "Criar convite",
-    "subtitle": "Gere um código de uso único para o outro servidor.",
-    "copyNow": "Copie agora. Ele é mostrado só uma vez.",
-    "defaultName": "Segundo servidor",
-    "address": "Endereço que o outro servidor usa para chegar a este",
-    "addressHint": "Host e porta, por exemplo home.example.com:7443.",
-    "submit": "Criar",
-    "code": "Convite de uso único",
-    "expires": "Válido até {{at}}."
+    "open": "Create invitation",
+    "title": "Create invitation",
+    "subtitle": "Make a one-time code for the other server.",
+    "copyNow": "Copy it now. It is shown only once.",
+    "defaultName": "Second server",
+    "address": "Address the other server uses to reach this one",
+    "addressHint": "Host and port, for example home.example.com:7443.",
+    "submit": "Create",
+    "code": "One-time invitation",
+    "expires": "Valid until {{at}}."
   },
   "accept": {
-    "open": "Aceitar convite",
-    "title": "Aceitar convite",
-    "subtitle": "Cole o código criado no outro servidor.",
-    "defaultName": "Outro servidor",
-    "code": "Código do convite",
-    "submit": "Aceitar"
+    "open": "Accept invitation",
+    "title": "Accept invitation",
+    "subtitle": "Paste the code made on the other server.",
+    "defaultName": "Other server",
+    "code": "Invitation code",
+    "submit": "Accept"
   },
   "pairing": {
-    "title": "Compare a frase",
-    "subtitle": "Os dois servidores devem mostrar as mesmas palavras.",
-    "phrase": "Frase de pareamento",
-    "peer": "Identifica-se como {{name}}, chave",
-    "matches": "O outro servidor mostra as mesmas palavras",
-    "mismatch": "Se as palavras forem diferentes, feche e revogue.",
-    "waiting": "Aguardando o outro servidor usar o convite.",
-    "confirm": "Confirmar"
+    "title": "Compare the phrase",
+    "subtitle": "Both servers must show the same words.",
+    "phrase": "Pairing phrase",
+    "peer": "Calls itself {{name}}, key",
+    "matches": "The other server shows the same words",
+    "mismatch": "If the words differ, close and revoke.",
+    "waiting": "Waiting for the other server to use the invitation.",
+    "confirm": "Confirm"
   },
   "access": {
-    "title": "O que {{name}} pode ver",
-    "save": "Salvar acesso"
+    "title": "What {{name}} can see",
+    "save": "Save access"
   },
   "revoke": {
-    "title": "Revogar {{name}}?",
-    "body": "A conexão é encerrada de vez. Para vincular de novo, crie um novo convite."
+    "title": "Revoke {{name}}?",
+    "body": "The connection closes for good. To link again, create a new invitation."
   },
   "withdraw": {
-    "title": "Cancelar o convite para {{name}}?",
-    "body": "O código de convite deixa de funcionar. Crie um novo para vincular novamente.",
-    "keep": "Manter"
+    "title": "Cancel the invitation for {{name}}?",
+    "body": "The invitation code stops working. Create a new one to link again.",
+    "keep": "Keep it"
   },
   "blocked": {
     "locked": {
-      "title": "O bloqueio de emergência está ativo",
-      "body": "Os vínculos ainda podem ser reduzidos, suspensos e revogados. Nada novo pode ser adicionado."
+      "title": "Emergency lock is on",
+      "body": "Links can still be reduced, suspended and revoked. Nothing new can be added."
     },
     "off": {
-      "title": "A vinculação está desativada",
-      "body": "Ative para criar ou aceitar convites.",
-      "action": "Abrir a configuração"
+      "title": "Linking is turned off",
+      "body": "Turn it on to create or accept invitations.",
+      "action": "Open the setting"
     },
     "missing": {
-      "title": "A vinculação não está disponível",
-      "body": "O componente de vinculação está desativado ou não instalado neste servidor."
+      "title": "Linking is not available",
+      "body": "The linking component is off or not installed on this server."
     },
     "other": {
-      "title": "Vinculação indisponível"
+      "title": "Linking is unavailable"
     }
   },
   "empty": {
-    "title": "Vincule dois servidores em três passos",
-    "one": "Crie um convite em um servidor.",
-    "two": "Aceite no outro.",
-    "three": "Confira se a frase é igual e confirme nos dois."
+    "title": "Link two servers in three steps",
+    "one": "Create an invitation on one server.",
+    "two": "Accept it on the other.",
+    "three": "Check the phrase matches and confirm on both."
   }
 }
