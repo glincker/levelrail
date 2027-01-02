@@ -1,23 +1,23 @@
 {
-  "title": "Срок действия",
-  "description": "Для временных и демо-приложений. Уведомление записывается за {{notice}} ч до окончания, приложение останавливается по истечении срока и удаляется спустя {{grace}} ч. Приложения с томами, связанными базами данных или защищённым окружением только останавливаются, если не включено удаление данных.",
-  "none": "Срок не задан.",
+  "title": "Expiry",
+  "description": "For temporary and demo apps. A notice is written {{notice}} hours before, the app is stopped at the expiry, and deleted {{grace}} hours later. Apps with volumes, linked databases or a protected environment are only stopped unless delete data is set.",
+  "none": "No expiry set.",
   "state": {
-    "none": "Срок не задан.",
-    "scheduled": "Истекает {{at}}.",
-    "noticed": "Истекает {{at}}. Уведомление есть в журнале аудита.",
-    "stopped": "Остановлено по истечении срока. Будет удалено через {{after}}, если не сбросить срок.",
-    "kept": "Остановлено по истечении срока и сохранено."
+    "none": "No expiry set.",
+    "scheduled": "Expires {{at}}.",
+    "noticed": "Expires {{at}}. The notice is in the audit log.",
+    "stopped": "Stopped at expiry. Deleted after {{after}} unless cleared.",
+    "kept": "Stopped at expiry and kept."
   },
-  "kept": "Сохранено, не удалено: {{reason}}.",
-  "clear": "Сбросить срок",
-  "atLabel": "Истекает",
-  "deleteData": "Удалить и данные",
-  "confirmLabel": "Введите {{name}} для подтверждения",
-  "save": "Сохранить срок",
-  "saved": "Срок сохранён",
-  "cleared": "Срок сброшен, отложенное удаление отменено",
-  "failed": "Не удалось изменить срок",
-  "hint": "До {{days}} дн. вперёд. Сброс всегда отменяет отложенное удаление; остановленное приложение остаётся остановленным, пока вы его не запустите.",
-  "deleteDisabled": "Удаление отключено оператором: просроченные приложения только останавливаются."
+  "kept": "Kept, not deleted: {{reason}}.",
+  "clear": "Clear expiry",
+  "atLabel": "Expires at",
+  "deleteData": "Delete data too",
+  "confirmLabel": "Type {{name}} to confirm",
+  "save": "Save expiry",
+  "saved": "Expiry saved",
+  "cleared": "Expiry cleared, any pending delete is cancelled",
+  "failed": "Expiry change failed",
+  "hint": "Up to {{days}} days ahead. Clearing always cancels a pending delete; a stopped app stays stopped until started.",
+  "deleteDisabled": "Delete disabled by operator: expired apps are only stopped."
 }
