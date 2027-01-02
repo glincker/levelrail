@@ -1,6 +1,6 @@
 {
-  "title": "このリポジトリにはデータベースのマイグレーションがあります（{{evidence}}）",
-  "hint": "デプロイ前コマンドとして保存します。次のデプロイまで実行されません。データがある場合は先にリハーサルしてください。",
-  "use": "デプロイのたびに実行する",
-  "failed": "マイグレーションを確認できませんでした。"
+  "title": "This repository has database migrations ({{evidence}})",
+  "hint": "Saved as the pre-deploy command. Nothing runs until the next deploy. Rehearse it first if the database holds data.",
+  "use": "Run it before each deploy",
+  "failed": "Could not check for migrations."
 }
