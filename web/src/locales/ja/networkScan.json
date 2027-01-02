@@ -1,10 +1,10 @@
 {
-  "open": "ネットワークをスキャン",
-  "title": "ネットワーク上の機器",
-  "body": "このサーバーのプライベートネットワークで Web ポートを探します。追加する機器にチェックを入れてください。",
-  "scanning": "スキャン中です。最大 1 分かかります。",
-  "none": "Web ポートで応答した機器はありません。",
-  "partial": "時間制限でスキャンを終了したため、表示されていない機器がある可能性があります。",
-  "added": "追加済み",
-  "add": "選択した {{count}} 件を追加"
+  "open": "Scan network",
+  "title": "Devices on your network",
+  "body": "Looks for web ports on this server's private networks. Tick the ones to add.",
+  "scanning": "Scanning, this can take up to a minute.",
+  "none": "Nothing answered on a web port.",
+  "partial": "The scan stopped at its time limit, so some devices may be missing.",
+  "added": "Already added",
+  "add": "Add {{count}} selected"
 }
