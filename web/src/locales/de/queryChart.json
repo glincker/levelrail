@@ -1,13 +1,13 @@
 {
-  "failed": "Die Abfrage konnte nicht ausgeführt werden",
-  "loading": "Lädt",
-  "noNumbers": "Das Ergebnis enthält keine Zahlen für ein Diagramm.",
-  "savedQuery": "Gespeicherte Abfrage",
-  "noSaved": "Speichere zuerst eine Abfrage in der SQL-Konsole.",
-  "chart": "Diagramm",
+  "failed": "The query could not run",
+  "loading": "Loading",
+  "noNumbers": "The result has no numbers to chart.",
+  "savedQuery": "Saved query",
+  "noSaved": "Save a query in the SQL console first.",
+  "chart": "Chart",
   "style": {
-    "line": "Linie",
-    "bar": "Balken",
-    "stat": "Einzelne Zahl"
+    "line": "Line",
+    "bar": "Bar",
+    "stat": "Single number"
   }
 }
