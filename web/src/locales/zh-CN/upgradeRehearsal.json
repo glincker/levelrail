@@ -1,30 +1,30 @@
 {
-  "title": "升级演练",
-  "description": "将最新备份恢复到一个临时副本，升级该副本后将其删除。当前数据库不受影响。",
-  "versionLabel": "目标版本",
-  "start": "开始演练",
-  "starting": "正在开始...",
-  "cancel": "取消演练",
-  "rootOnly": "只有 root 用户可以开始或取消演练。",
-  "empty": "服务器启动以来尚未运行过演练。",
+  "title": "Upgrade rehearsal",
+  "description": "Restores the latest backup into a temporary copy, upgrades that copy and then removes it. This database is not touched.",
+  "versionLabel": "Target version",
+  "start": "Start rehearsal",
+  "starting": "Starting...",
+  "cancel": "Cancel rehearsal",
+  "rootOnly": "Only a root user can start or cancel a rehearsal.",
+  "empty": "No rehearsal has run since the server started.",
   "status": {
-    "running": "运行中",
-    "passed": "通过",
-    "failed": "失败",
-    "refused": "未开始"
+    "running": "Running",
+    "passed": "Passed",
+    "failed": "Failed",
+    "refused": "Not started"
   },
-  "failedStep": "失败步骤：{{step}}",
+  "failedStep": "Failed at: {{step}}",
   "step": {
-    "create_copy": "创建副本",
-    "restore_backup": "恢复备份",
-    "upgrade": "升级副本",
-    "verify": "检查副本",
-    "cleanup": "删除副本"
+    "create_copy": "creating the copy",
+    "restore_backup": "restoring the backup",
+    "upgrade": "upgrading the copy",
+    "verify": "checking the copy",
+    "cleanup": "removing the copy"
   },
   "duration": {
-    "restore": "恢复耗时 {{value}}",
-    "upgrade": "升级耗时 {{value}}",
-    "total": "总耗时 {{value}}"
+    "restore": "Restore took {{value}}",
+    "upgrade": "Upgrade took {{value}}",
+    "total": "Total time {{value}}"
   },
-  "leftBehind": "副本 {{copy}} 可能仍然存在：{{error}}"
+  "leftBehind": "The copy {{copy}} may still exist: {{error}}"
 }
