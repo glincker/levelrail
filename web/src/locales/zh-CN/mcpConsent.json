@@ -1,60 +1,60 @@
 {
-  "title": "{{client}} 想要读取此控制面",
-  "signedInAs": "以 {{user}} 身份在 {{host}} 上批准",
-  "instanceOnly": "在 {{host}} 上批准",
-  "redirectsTo": "你回应后,浏览器将返回到",
+  "title": "{{client}} wants to read this control plane",
+  "signedInAs": "Approving as {{user}} on {{host}}",
+  "instanceOnly": "Approving on {{host}}",
+  "redirectsTo": "After you answer, your browser returns to",
   "access": {
-    "none": "你的账户不具备任何所请求的权限,因此无法授予任何内容。",
-    "read": "对你的资源的只读访问。密钥和敏感值保持隐藏。",
-    "sensitive": "只读访问,包括敏感值。",
-    "trimmed": "它请求的部分权限已被省略,因为你的账户不具备这些权限。"
+    "none": "Your account holds none of the requested access, so nothing can be granted.",
+    "read": "Read-only access to your resources. Secrets and sensitive values stay hidden.",
+    "sensitive": "Read-only access, including sensitive values.",
+    "trimmed": "Part of what it asked for is left out because your account does not hold it."
   },
   "facts": {
-    "never": "它永远不能创建、更改、部署或删除任何内容。",
-    "permissions": "它以你的身份运行,权限不超过你自己的权限。",
-    "expiry": "访问有效期为 {{access}},除非你撤销,否则最多可续期 {{refresh}}。",
-    "revoke": "你可以随时在设置的 CLI 访问中移除该客户端。"
+    "never": "It can never create, change, deploy or delete anything.",
+    "permissions": "It runs as you, with no more than your own permissions.",
+    "expiry": "Access lasts {{access}} and renews for up to {{refresh}} unless you revoke it.",
+    "revoke": "You can remove the client at any time from Settings, CLI access."
   },
-  "approve": "批准",
-  "deny": "拒绝",
-  "working": "处理中",
+  "approve": "Approve",
+  "deny": "Deny",
+  "working": "Working",
   "duration": {
-    "minutes_other": "{{count}} 分钟",
-    "hours_other": "{{count}} 小时",
-    "days_other": "{{count}} 天"
+    "minutes_other": "{{count}} minutes",
+    "hours_other": "{{count}} hours",
+    "days_other": "{{count}} days"
   },
   "errors": {
-    "missing": "此链接不包含授权请求。请从你的 AI 客户端重新发起连接。",
-    "featureOff": "连接 AI 客户端已关闭。请在设置的 Beta 功能中开启远程 MCP。",
-    "gone": "此请求已过期或已被回应。请从你的 AI 客户端重新发起连接。",
-    "unavailable": "此控制面不支持远程 MCP 登录。",
-    "load": "无法加载此请求。请检查网络连接后刷新。",
-    "decide": "无法记录你的回应。"
+    "missing": "This link has no authorization request. Start the connection again from your AI client.",
+    "featureOff": "Connecting AI clients is switched off. Turn on remote MCP in Settings, Beta features.",
+    "gone": "This request has expired or was already answered. Start the connection again from your AI client.",
+    "unavailable": "Remote MCP sign-in is not available on this control plane.",
+    "load": "Could not load this request. Check your connection and reload.",
+    "decide": "Could not record your answer."
   },
   "clients": {
-    "title": "已连接的 AI 客户端",
-    "body": "可以通过远程 MCP 请求连接的预注册客户端。",
-    "add": "添加客户端",
-    "name": "名称",
-    "uris": "重定向 URI",
+    "title": "Connected AI clients",
+    "body": "Pre-registered clients that may ask to connect over remote MCP.",
+    "add": "Add client",
+    "name": "Name",
+    "uris": "Redirect URIs",
     "urisPlaceholder": "https://client.example/callback",
-    "create": "创建",
-    "cancel": "取消",
-    "created": "客户端已创建",
-    "clientId": "客户端 ID:",
-    "empty": "没有预注册的客户端。",
-    "loadError": "无法加载 AI 客户端。",
-    "remove": "移除 {{name}}",
-    "confirmTitle": "移除 {{name}}?",
-    "confirmBody": "其访问令牌将立即失效。以后可以重新添加。",
-    "confirm": "移除客户端",
-    "dismiss": "关闭",
-    "serverUrl": "供客户端使用的 MCP 服务器地址："
+    "create": "Create",
+    "cancel": "Cancel",
+    "created": "Client created",
+    "clientId": "Client ID:",
+    "empty": "No pre-registered clients.",
+    "loadError": "Could not load AI clients.",
+    "remove": "Remove {{name}}",
+    "confirmTitle": "Remove {{name}}?",
+    "confirmBody": "Its access tokens stop working right away. It can be added again later.",
+    "confirm": "Remove client",
+    "dismiss": "Dismiss",
+    "serverUrl": "MCP server address for the client:"
   },
   "scopes": {
-    "heading": "将授予的权限",
-    "read": "读取资源及其状态",
-    "sensitive": "读取敏感值,例如密钥内容"
+    "heading": "Access being granted",
+    "read": "Read resources and their status",
+    "sensitive": "Read sensitive values, such as secret contents"
   },
-  "approveSensitive": "批准并授予敏感访问"
+  "approveSensitive": "Approve with sensitive access"
 }
