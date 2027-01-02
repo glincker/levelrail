@@ -1,5 +1,5 @@
 {
-  "try": "In einer Sandbox testen",
-  "title": "Image in einer Sandbox testen",
-  "note": "Nur der Image-Name wird an InstaBox gesendet, keine Umgebungsvariablen, Secrets oder Volumes. Falls die Box kein Docker hat, ändern Sie den Befehl."
+  "try": "Try in a sandbox",
+  "title": "Try the image in a sandbox",
+  "note": "Only the image name is sent to InstaBox, no environment variables, secrets or volumes. If the box has no Docker, edit the command."
 }
