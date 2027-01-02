@@ -1,125 +1,114 @@
 {
   "tabs": {
-    "label": "备份分区",
-    "today": "今天",
-    "destinations": "存储位置",
-    "history": "历史",
-    "settings": "设置"
+    "label": "Backups sections",
+    "today": "Today",
+    "destinations": "Destinations",
+    "history": "History",
+    "settings": "Settings"
   },
-  "strip": "最近 {{days}} 天: {{good}} 天备份成功, {{failed}} 天出现失败",
-  "stripDay": "成功 {{good}}, 失败 {{failed}}",
-  "lastRun": "上次备份 {{date}}",
-  "noRun": "尚无备份",
+  "strip": "Last {{days}} days: {{good}} with a good backup, {{failed}} with a failure",
+  "stripDay": "{{good}} succeeded, {{failed}} failed",
+  "lastRun": "Last backup {{date}}",
+  "noRun": "No backup yet",
   "status": {
-    "failing": "失败中",
-    "unprotected": "未保护",
-    "noBackup": "无备份",
-    "untested": "未测试",
-    "stale": "验证已过期",
-    "localOnly": "仅本地副本",
-    "proven": "已验证"
+    "failing": "Failing",
+    "unprotected": "Not protected",
+    "noBackup": "No backup",
+    "untested": "Not tested",
+    "stale": "Proof expired",
+    "localOnly": "Local copy only",
+    "proven": "Proven"
   },
   "proof": {
-    "failing": "最近一次备份或恢复测试失败。",
-    "unprotected": "这些数据没有任何计划。",
-    "noBackup": "已有计划,但还没有运行过备份。",
-    "untested": "已有备份,但从未做过恢复测试。",
-    "stale": "上次恢复测试时间过久。",
-    "localOnly": "副本所在位置无法用于恢复测试。",
-    "proven": "近期恢复测试已通过。"
+    "failing": "The latest backup or restore test failed.",
+    "unprotected": "Nothing is scheduled for this data.",
+    "noBackup": "A schedule exists but no backup has run.",
+    "untested": "Backups exist, but none has been restored as a test.",
+    "stale": "The last restore test is too old to count.",
+    "localOnly": "Copies stay on a target that restore tests cannot read.",
+    "proven": "A restore test passed recently."
   },
   "verdict": {
-    "heading_one": "共 {{count}} 项,其中 {{proven}} 项恢复已验证。",
-    "heading_other": "共 {{count}} 项,其中 {{proven}} 项恢复已验证。",
-    "allGood": "今天无需处理。",
+    "allGood": "Nothing needs you today.",
     "worst": {
-      "failing_one": "{{count}} 项正在失败。",
-      "failing_other": "{{count}} 项正在失败。",
-      "unprotected_one": "{{count}} 项没有备份计划。",
-      "unprotected_other": "{{count}} 项没有备份计划。",
-      "noBackup_one": "{{count}} 项尚未运行。",
-      "noBackup_other": "{{count}} 项尚未运行。",
-      "untested_one": "{{count}} 项从未做过恢复测试。",
-      "untested_other": "{{count}} 项从未做过恢复测试。",
-      "stale_one": "{{count}} 项需要重新测试。",
-      "stale_other": "{{count}} 项需要重新测试。",
-      "localOnly_one": "{{count}} 项只有本地副本。",
-      "localOnly_other": "{{count}} 项只有本地副本。"
-    }
+      "failing_other": "{{count}} are failing.",
+      "unprotected_other": "{{count}} have no backup schedule.",
+      "noBackup_other": "{{count}} have not run yet.",
+      "untested_other": "{{count}} have never been restore tested.",
+      "stale_other": "{{count}} need a fresh restore test.",
+      "localOnly_other": "{{count}} have only a local copy."
+    },
+    "heading_other": "{{proven}} of {{count}} have a proven restore."
   },
   "next": {
-    "title": "下一步",
-    "none": "目前没有待办。",
-    "failing": "{{name}} 备份失败,请重新备份。",
-    "protect": "{{name}} 没有计划。",
-    "backupNow": "{{name}} 从未备份过。",
-    "test_one": "{{count}} 个备份未做恢复测试。",
-    "test_other": "{{count}} 个备份未做恢复测试。",
-    "testNow": "测试恢复",
-    "testStarted_one": "已启动 {{count}} 个恢复测试",
-    "testStarted_other": "已启动 {{count}} 个恢复测试",
-    "testPartial": "已启动 {{started}}/{{total}} 个恢复测试",
-    "controlPlane": "Levelrail 自身的数据库没有备份。",
-    "sameDisk": "所有副本都在本服务器磁盘上。",
-    "key": "加密密钥未保存到服务器之外。",
-    "addDestination": "添加存储位置",
-    "openSettings": "打开设置",
-    "more_one": "列表中还有 {{count}} 项",
-    "more_other": "列表中还有 {{count}} 项"
+    "title": "Do next",
+    "none": "Nothing to do right now.",
+    "failing": "{{name}} is failing. Run a new backup.",
+    "protect": "{{name}} has no schedule.",
+    "backupNow": "{{name}} has never been backed up.",
+    "testNow": "Test restores",
+    "testPartial": "Started {{started}} of {{total}} restore tests",
+    "controlPlane": "The Levelrail database itself is not backed up.",
+    "sameDisk": "Every copy is on this server's disk.",
+    "key": "The encryption key is not stored off this server.",
+    "addDestination": "Add destination",
+    "openSettings": "Open settings",
+    "test_other": "{{count}} backups have not been restore tested.",
+    "testStarted_other": "{{count}} restore tests started",
+    "more_other": "{{count}} more jobs in the list"
   },
   "map": {
-    "title": "副本存放位置",
-    "thisServer": "本服务器",
-    "sameDisk": "同一磁盘",
+    "title": "Where copies live",
+    "thisServer": "This server",
+    "sameDisk": "same disk",
     "level": {
-      "locked": "已锁定",
-      "versioned": "版本控制"
+      "locked": "Locked",
+      "versioned": "Versioned"
     },
-    "holds_one": "{{count}} 个资源",
-    "holds_other": "{{count}} 个资源",
-    "manage": "管理和测试"
+    "manage": "Manage and test",
+    "holds_other": "{{count}} resources"
   },
   "panel": {
-    "encrypted": "已加密",
-    "backups": "保留的备份",
-    "places": "副本位置",
-    "openPage": "打开资源页面",
-    "recent": "最近运行",
+    "encrypted": "Encrypted",
+    "backups": "Backups kept",
+    "places": "Copy places",
+    "openPage": "Open resource page",
+    "recent": "Recent runs",
     "run": {
-      "succeeded": "完成",
-      "failed": "失败",
-      "running": "运行中",
-      "canceled": "已取消"
+      "succeeded": "Done",
+      "failed": "Failed",
+      "running": "Running",
+      "canceled": "Canceled"
     }
   },
   "restore": {
-    "open": "恢复",
-    "title": "恢复数据",
-    "what": "要找回什么？",
-    "search": "搜索资源",
-    "nothing": "还没有可用于恢复的成功备份。",
-    "change": "更换",
-    "when": "恢复到时间点",
-    "goal": "要怎么处理？",
+    "open": "Restore",
+    "title": "Restore data",
+    "what": "What do you want back?",
+    "search": "Search resources",
+    "nothing": "No successful backup to restore from yet.",
+    "change": "Change",
+    "when": "Restore as of",
+    "goal": "What should happen?",
     "goals": {
-      "copy": "新副本",
-      "table": "单个表",
-      "elsewhere": "其他应用或服务器",
-      "replace": "替换"
+      "copy": "New copy",
+      "table": "One table",
+      "elsewhere": "Another app or server",
+      "replace": "Replace"
     },
     "goalHint": {
-      "copy": "安全：原数据保持不变",
-      "table": "只找回一个表",
-      "elsewhere": "恢复到其他位置",
-      "replace": "覆盖现有数据"
+      "copy": "Safe: the original stays as it is",
+      "table": "Bring back a single table",
+      "elsewhere": "Restore somewhere else",
+      "replace": "Overwrite what is there now"
     },
-    "overwrites": "此操作将用 {{date}} 的副本覆盖 {{name}} 的现有数据。",
-    "keeps": "{{name}} 保持不变。{{date}} 的副本会恢复到旁边。",
-    "size": "备份大小：{{size}}"
+    "overwrites": "This overwrites the current data in {{name}} with the copy from {{date}}.",
+    "keeps": "{{name}} stays as it is. The copy from {{date}} is restored next to it.",
+    "size": "Backup size: {{size}}"
   },
   "bulk": {
-    "backUp": "立即备份 {{count}} 项",
-    "started": "已开始备份:{{count}}",
-    "failed": "无法开始:{{names}}"
+    "backUp": "Back up {{count}} now",
+    "started": "Backups started: {{count}}",
+    "failed": "Could not start: {{names}}"
   }
 }
