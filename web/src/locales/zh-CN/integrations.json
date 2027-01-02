@@ -1,132 +1,132 @@
 {
-  "title": "集成",
+  "title": "Integrations",
   "channelKind": {
-    "generic": "通用 Webhook",
-    "email": "电子邮件",
-    "webpush": "浏览器推送"
+    "generic": "Generic webhook",
+    "email": "Email",
+    "webpush": "Browser push"
   },
-  "description": "查看所有已连接的服务、其状态和到期时间，以及添加更多服务的位置。",
-  "retry": "重试",
-  "loadFailed": "无法加载连接。",
+  "description": "Every connected service, its health and expiry, and where to add more.",
+  "retry": "Retry",
+  "loadFailed": "Could not load connections.",
   "connected": {
-    "title": "已连接"
+    "title": "Connected"
   },
   "empty": {
-    "title": "尚未连接任何服务",
-    "description": "从下方目录连接 Git 主机、镜像仓库或通知渠道。",
-    "intro": "在下方连接 Git 主机、镜像仓库或通知渠道即可开始。",
-    "noMatch": "没有符合这些筛选条件的连接。"
+    "title": "Nothing connected yet",
+    "description": "Connect a git host, registry or notification channel from the catalogue below.",
+    "intro": "Connect a git host, registry or notification channel below to get started.",
+    "noMatch": "No connections match these filters."
   },
   "filters": {
-    "searchLabel": "搜索连接",
-    "searchPlaceholder": "按名称、账号或主机搜索",
-    "kind": "类型",
-    "scope": "范围",
-    "health": "状态",
-    "allKinds": "所有类型",
-    "allScopes": "所有范围",
-    "allHealth": "任意状态",
-    "clear": "清除筛选"
+    "searchLabel": "Search connections",
+    "searchPlaceholder": "Search by name, account or host",
+    "kind": "Kind",
+    "scope": "Scope",
+    "health": "Health",
+    "allKinds": "All kinds",
+    "allScopes": "All scopes",
+    "allHealth": "Any health",
+    "clear": "Clear filters"
   },
   "kinds": {
     "git": "Git",
-    "registry": "镜像仓库",
-    "notify": "通知",
-    "secret": "密钥",
+    "registry": "Registries",
+    "notify": "Notifications",
+    "secret": "Secrets",
     "dns": "DNS",
-    "cloud": "云",
-    "webhook": "Webhook"
+    "cloud": "Cloud",
+    "webhook": "Webhooks"
   },
   "scopes": {
-    "instance": "实例",
-    "org": "组织",
-    "app": "应用"
+    "instance": "Instance",
+    "org": "Org",
+    "app": "App"
   },
   "health": {
-    "ok": "正常",
-    "degraded": "降级",
-    "needs_reconnect": "需要重新连接",
-    "expired": "已过期",
-    "unknown": "未检查"
+    "ok": "Healthy",
+    "degraded": "Degraded",
+    "needs_reconnect": "Needs reconnect",
+    "expired": "Expired",
+    "unknown": "Not checked"
   },
   "authMethods": {
-    "app_install": "应用安装",
+    "app_install": "App install",
     "oauth": "OAuth",
-    "token": "令牌",
-    "workload_identity": "工作负载身份",
-    "url_secret": "密钥 URL"
+    "token": "Token",
+    "workload_identity": "Workload identity",
+    "url_secret": "Secret URL"
   },
   "categories": {
     "git": "Git",
-    "registry": "镜像仓库",
-    "notify": "通知",
-    "secret": "密钥",
+    "registry": "Registries",
+    "notify": "Notifications",
+    "secret": "Secrets",
     "dns": "DNS",
-    "cloud": "云",
-    "webhook": "Webhook",
-    "ci": "CI 身份",
-    "observability": "可观测性",
-    "addon": "应用附加组件"
+    "cloud": "Cloud",
+    "webhook": "Webhooks",
+    "ci": "CI identity",
+    "observability": "Observability",
+    "addon": "App add-ons"
   },
   "methods": {
-    "one_click": "一键",
-    "guided_oauth": "引导式 OAuth",
-    "token": "令牌",
-    "settings_page": "设置页面"
+    "one_click": "One click",
+    "guided_oauth": "Guided OAuth",
+    "token": "Token",
+    "settings_page": "Settings page"
   },
   "connect": {
-    "one_click": "连接",
-    "guided_oauth": "设置",
-    "token": "添加令牌",
-    "settings_page": "打开"
+    "one_click": "Connect",
+    "guided_oauth": "Set up",
+    "token": "Add token",
+    "settings_page": "Open"
   },
   "card": {
-    "lastUsed": "{{when}}使用过",
-    "neverUsed": "从未使用",
-    "default": "默认",
-    "manage": "管理",
-    "reconnect": "重新连接",
-    "manageNamed": "管理 {{name}}",
-    "reconnectNamed": "重新连接 {{name}}",
-    "bound_other": "{{count}} 个绑定",
-    "bind": "绑定",
-    "unbind": "解绑",
-    "bindNamed": "绑定 {{name}}",
-    "unbindNamed": "解绑 {{name}}",
-    "dates": "设置日期",
-    "datesNamed": "设置 {{name}} 的日期",
-    "rotateAfter": "{{date}} 之后轮换"
+    "lastUsed": "Used {{when}}",
+    "neverUsed": "Never used",
+    "default": "Default",
+    "manage": "Manage",
+    "reconnect": "Reconnect",
+    "manageNamed": "Manage {{name}}",
+    "reconnectNamed": "Reconnect {{name}}",
+    "bind": "Bind",
+    "unbind": "Unbind",
+    "bindNamed": "Bind {{name}}",
+    "unbindNamed": "Unbind {{name}}",
+    "dates": "Set dates",
+    "datesNamed": "Set dates for {{name}}",
+    "rotateAfter": "Rotate after {{date}}",
+    "bound_other": "{{count}} bindings"
   },
   "expiry": {
-    "expiresToday": "今天到期",
-    "autoRenew": "自动续期",
-    "expiresInDays_other": "{{count}} 天后到期",
-    "expiredDaysAgo_other": "{{count}} 天前已过期"
+    "expiresToday": "Expires today",
+    "autoRenew": "auto renews",
+    "expiresInDays_other": "Expires in {{count}} days",
+    "expiredDaysAgo_other": "Expired {{count}} days ago"
   },
   "attention": {
-    "title_other": "{{count}} 个连接需要处理"
+    "title_other": "{{count}} connections need attention"
   },
   "catalog": {
-    "title": "添加集成",
-    "description": "每个按钮都会打开管理该连接的页面。",
-    "empty": "暂无可用集成。",
-    "loadFailed": "无法加载目录。",
-    "connectNamed": "连接 {{name}}"
+    "title": "Add an integration",
+    "description": "Each button opens the page that owns that connection.",
+    "empty": "No integrations are available.",
+    "loadFailed": "Could not load the catalogue.",
+    "connectNamed": "Connect {{name}}"
   },
   "wizard": {
-    "title": "集成",
-    "description": "连接 Git 主机、镜像仓库、通知服务或云账号。"
+    "title": "Integration",
+    "description": "Connect a git host, registry, notifier or cloud account."
   },
   "infra": {
-    "title": "云与基础设施",
-    "cloud": "云服务商",
-    "cloudAll": "云服务商",
-    "manage": "管理",
-    "manageNamed": "管理 {{name}}",
+    "title": "Cloud and infrastructure",
+    "cloud": "Cloud providers",
+    "cloudAll": "Cloud providers",
+    "manage": "Manage",
+    "manageNamed": "Manage {{name}}",
     "status": {
-      "connected": "已连接",
-      "not_connected": "未连接",
-      "test_failed": "测试失败"
+      "connected": "Connected",
+      "not_connected": "Not connected",
+      "test_failed": "Test failed"
     },
     "providers": {
       "oracle": "Oracle Cloud",
@@ -137,108 +137,108 @@
       "digitalocean": "DigitalOcean"
     },
     "clusters": {
-      "title": "Kubernetes 集群",
-      "off": "未启用",
-      "connected_other": "已连接 {{count}} 个集群"
+      "title": "Kubernetes clusters",
+      "off": "Not enabled",
+      "connected_other": "{{count}} clusters connected"
     },
     "links": {
       "git": {
         "title": "Git",
-        "hint": "GitHub、GitLab 和其他托管服务"
+        "hint": "GitHub, GitLab and other hosts"
       },
       "dns": {
         "title": "DNS",
-        "hint": "管理你的区域的服务商"
+        "hint": "Providers that manage your zones"
       },
       "tunnels": {
-        "title": "隧道",
-        "hint": "无需开放端口即可访问服务器"
+        "title": "Tunnels",
+        "hint": "Reach servers without open ports"
       },
       "notifications": {
-        "title": "通知",
-        "hint": "告警和事件的通知渠道"
+        "title": "Notifications",
+        "hint": "Channels for alerts and events"
       }
     }
   },
   "fields": {
     "logDrain": {
       "type": {
-        "label": "目标类型",
-        "help": "日志发送到哪里:HTTP 端点或 syslog。"
+        "label": "Sink type",
+        "help": "Where the logs are sent: an HTTP endpoint or syslog."
       },
       "target_http": {
-        "label": "目标 URL",
-        "help": "接收日志流的 HTTP 地址。"
+        "label": "Endpoint URL",
+        "help": "HTTP URL that receives the log stream."
       },
       "target_syslog": {
-        "label": "目标",
-        "help": "network://主机:端口 形式的 syslog 地址。留空使用本机 syslog。"
+        "label": "Syslog address",
+        "help": "Syslog address as network://host:port. Leave empty for local syslog."
       },
       "header_name": {
-        "label": "认证请求头名称",
-        "help": "随每批日志一起发送的可选请求头，例如 Authorization 或 X-Api-Key。"
+        "label": "Auth header name",
+        "help": "Optional header sent with every batch, for example Authorization or X-Api-Key."
       },
       "header_value": {
-        "label": "认证请求头的值",
-        "help": "加密存储，不会再次显示。留空则保留已存储的值。"
+        "label": "Auth header value",
+        "help": "Stored encrypted and never shown again. Leave blank to keep the stored value."
       },
       "enabled": {
-        "label": "转发",
-        "help": "开启或暂停转发,设置不会丢失。"
+        "label": "Forwarding",
+        "help": "Turn forwarding on or pause it without losing the settings."
       },
       "target_splunk": {
-        "label": "HEC 端点 URL",
-        "help": "Splunk HTTP Event Collector 的 URL。缺少事件路径时会自动补上。"
+        "label": "HEC endpoint URL",
+        "help": "Splunk HTTP Event Collector URL. The event path is added when missing."
       },
       "token": {
-        "label": "HEC 令牌",
-        "help": "加密存储，不会再次显示。留空则保留已存储的值。"
+        "label": "HEC token",
+        "help": "Stored encrypted and never shown again. Leave blank to keep the stored value."
       },
       "index": {
-        "label": "索引",
-        "help": "事件写入的 Splunk 索引（可选）。"
+        "label": "Index",
+        "help": "Optional Splunk index for the events."
       },
       "target_elasticsearch": {
-        "label": "集群 URL",
-        "help": "Elasticsearch 或 OpenSearch 的基础 URL。缺少 bulk 路径时会自动补上。"
+        "label": "Cluster URL",
+        "help": "Elasticsearch or OpenSearch base URL. The bulk path is added when missing."
       },
       "username": {
-        "label": "用户名",
-        "help": "基本认证用户名。留空则将凭据作为 API 密钥发送。"
+        "label": "Username",
+        "help": "Basic auth user. Leave empty to send the credential as an API key."
       },
       "credential": {
-        "label": "密码或 API 密钥",
-        "help": "加密存储，不会再次显示。留空则保留已存储的值。"
+        "label": "Password or API key",
+        "help": "Stored encrypted and never shown again. Leave blank to keep the stored value."
       },
       "index_elasticsearch": {
-        "label": "索引名称",
-        "help": "索引或数据流名称，需与索引模板匹配。{date} 表示 UTC 日期。留空使用默认值。"
+        "label": "Index name",
+        "help": "Index or data stream name, matching your index template. Use {date} for the UTC day. Empty uses the default."
       }
     },
     "notificationChannel": {
       "kind": {
-        "label": "渠道类型",
-        "help": "告警或部署通知的发送目标。"
+        "label": "Channel type",
+        "help": "Where the alert or deploy notice is sent."
       },
       "name": {
-        "label": "名称",
-        "help": "在控制台和 CLI 中显示的名称。"
+        "label": "Name",
+        "help": "Display name shown in the dashboard and the CLI."
       },
       "notify_url_webhook": {
         "label": "Webhook URL",
-        "help": "发送内容：应用名称、镜像/标签、成功或失败，失败时还包括错误信息。不会发送应用的其他任何信息。"
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "notify_url_email": {
-        "label": "通知邮箱地址",
-        "help": "发送内容：应用名称、镜像/标签、成功或失败，失败时还包括错误信息。不会发送应用的其他任何信息。"
+        "label": "Notify email address",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "notify_url_ntfy": {
-        "label": "主题 URL",
-        "help": "发送内容：应用名称、镜像/标签、成功或失败，失败时还包括错误信息。不会发送应用的其他任何信息。"
+        "label": "Topic URL",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "notify_url_gotify": {
-        "label": "消息接口 URL",
-        "help": "发送内容：应用名称、镜像/标签、成功或失败，失败时还包括错误信息。不会发送应用的其他任何信息。"
+        "label": "Message endpoint URL",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "notify_url_matrix": {
         "label": "Matrix homeserver URL",
@@ -249,251 +249,250 @@
         "help": "Server URL with the bot email and API key as user:password, plus a stream and optional topic query parameter. Percent-encode the @ in the bot email."
       },
       "pushover_user_key": {
-        "label": "Pushover 用户密钥",
-        "help": "Pushover 控制台中显示的用户密钥。"
+        "label": "Pushover User Key",
+        "help": "Your user key from the Pushover dashboard."
       },
       "pushover_api_token": {
-        "label": "Pushover 应用 API 令牌",
-        "help": "发送内容：应用名称、镜像/标签、成功或失败，失败时还包括错误信息。不会发送应用的其他任何信息。"
+        "label": "Pushover Application API Token",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "pagerduty_routing_key": {
-        "label": "集成/路由密钥",
-        "help": "发送内容：应用名称、镜像/标签、成功或失败，失败时还包括错误信息。不会发送应用的其他任何信息。"
+        "label": "Integration/Routing Key",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "resend_api_key": {
-        "label": "Resend API 密钥",
-        "help": "具有发送邮件权限的 API 密钥。"
+        "label": "Resend API Key",
+        "help": "API key with permission to send email."
       },
       "resend_to": {
-        "label": "目标邮箱地址",
-        "help": "接收告警邮件的地址。"
+        "label": "Destination email address",
+        "help": "Address that receives the alert email."
       },
       "resend_from": {
-        "label": "发件地址（可选）",
-        "help": "Resend 中已验证域名下的发件地址。留空则使用 onboarding@resend.dev。"
+        "label": "From address (optional)",
+        "help": "Sender on a domain you verified in Resend. Left blank, onboarding@resend.dev is used."
       },
       "opsgenie_api_key": {
-        "label": "Opsgenie API 密钥",
-        "help": "发送内容：应用名称、镜像/标签、成功或失败，失败时还包括错误信息。不会发送应用的其他任何信息。"
+        "label": "Opsgenie API Key",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "enabled": {
-        "label": "投递",
-        "help": "开启或暂停通知投递，不会删除该渠道。"
+        "label": "Delivery",
+        "help": "Send notifications here, or pause them without deleting the channel."
       },
       "notify_device_login": {
-        "label": "设备登录提醒",
-        "help": "CLI 登录等待批准时发送仅含链接的提醒，不包含验证码。"
-      },
-      "notify_device_login_expired": {
-        "label": "设备登录过期提醒",
-        "help": "待批准的 CLI 登录未经批准即过期时发送仅含链接的提醒，不包含验证码。"
+        "label": "Device login alerts",
+        "help": "Link-only notice when a CLI login is waiting for approval. The code is never included."
       },
       "message_template": {
         "label": "Message text",
         "help": "Replaces the text of deploy and alert messages. Variables: {{app}}, {{author}}, {{commit}}, {{url}}, {{status}}, {{image}}, {{error}}, {{rule}}, {{resource}}, {{value}}. Leave empty for the default message."
+      },
+      "notify_device_login_expired": {
+        "label": "Expired device login alerts",
+        "help": "Link-only notice when a pending CLI login expires unapproved. The code is never included."
       }
     },
     "dnsProvider": {
       "provider": {
-        "label": "服务商",
-        "help": "保存域名记录的 DNS 服务商。"
+        "label": "Provider",
+        "help": "DNS host that holds the records for your domain."
       },
       "cloudflare": {
         "token": {
-          "label": "Cloudflare API 令牌",
-          "help": "具有 Zone:DNS:Edit 权限的限定范围 API 令牌，而非全局 API 密钥。"
+          "label": "Cloudflare API token",
+          "help": "Scoped API token with Zone:DNS:Edit permission, not the global API key."
         }
       },
       "route53": {
         "access_key_id": {
-          "label": "AWS 访问密钥 ID",
-          "help": "对托管区域有访问权限的 IAM 用户的访问密钥 ID。"
+          "label": "AWS access key ID",
+          "help": "Access key ID of an IAM user with access to the hosted zone."
         },
         "secret_access_key": {
-          "label": "AWS 私有访问密钥",
-          "help": "加密保存，保存后不再显示。"
+          "label": "AWS secret access key",
+          "help": "Stored encrypted and never shown again."
         },
         "region": {
-          "label": "区域（可选）",
-          "help": "留空则使用 AWS SDK 的默认区域查找规则。"
+          "label": "Region (optional)",
+          "help": "Left empty, the AWS SDK default region chain applies."
         },
         "hosted_zone_id": {
-          "label": "托管区域 ID（可选）",
-          "help": "留空则根据域名自动匹配区域。"
+          "label": "Hosted zone ID (optional)",
+          "help": "Left empty, the zone is found by matching the domain."
         }
       },
       "googlecloud": {
         "service_account_json": {
-          "label": "服务账号 JSON 密钥",
-          "help": "需要 Cloud DNS 管理员权限。保存后不再显示。"
+          "label": "Service account JSON key",
+          "help": "Needs Cloud DNS admin rights. Never shown again after saving."
         }
       }
     },
     "registryCredential": {
       "name": {
-        "label": "名称",
-        "help": "显示在列表中，并在 app.yaml 中按名称引用。"
+        "label": "Name",
+        "help": "Shown in lists and referenced by name from app.yaml."
       },
       "registry_host": {
-        "label": "镜像仓库主机",
-        "help": "镜像仓库的主机名，例如 ghcr.io。"
+        "label": "Registry host",
+        "help": "Hostname of the registry, for example ghcr.io."
       },
       "username": {
-        "label": "用户名",
-        "help": "用于拉取私有镜像的账户。"
+        "label": "Username",
+        "help": "Account used to pull private images."
       },
       "password": {
-        "label": "密码(或访问令牌)",
-        "help": "加密存储，之后不会再显示。"
+        "label": "Password (or access token)",
+        "help": "Stored encrypted and never shown again."
       },
       "expires_at": {
-        "label": "过期时间(可选)",
-        "help": "仅在已知过期时间时填写，无法自动检测。"
+        "label": "Expires (optional)",
+        "help": "Only if you already know the expiry. It cannot be detected automatically."
       }
     }
   },
   "logDrain": {
-    "advanced": "高级：认证请求头（2 个字段）",
+    "advanced": "Advanced: auth header (2 fields)",
     "typeSplunk": "Splunk HEC",
-    "splunkHint": "每批日志行以 Splunk HEC 事件形式发送。",
-    "typeElasticsearch": "Elasticsearch 或 OpenSearch",
-    "elasticsearchHint": "每批日志行通过 bulk API 发送，出错时按退避策略重试。",
-    "removeTitle": "删除日志转发？",
-    "removeBody": "{{app}} 的日志将不再转发。已保存的令牌和请求头的值会丢失。",
-    "removeConfirm": "删除转发",
+    "splunkHint": "Each batch of log lines is sent as Splunk HEC events.",
+    "typeElasticsearch": "Elasticsearch or OpenSearch",
+    "elasticsearchHint": "Each batch of log lines is sent with the bulk API, retried with backoff on errors.",
+    "removeTitle": "Remove the log drain?",
+    "removeBody": "The logs of {{app}} stop being forwarded. The stored token and header value are lost.",
+    "removeConfirm": "Remove drain",
     "state": {
-      "ok": "正在投递",
-      "failing": "投递失败",
-      "no_data": "尚未发送任何日志"
+      "ok": "Delivering",
+      "failing": "Failing",
+      "no_data": "No lines sent yet"
     },
-    "lastSuccess": "上次投递 {{when}}",
-    "linesLost_one": "丢失 {{count}} 行",
-    "linesLost_other": "丢失 {{count}} 行",
-    "editSettings": "编辑设置",
-    "sentTo": "已发送到 {{name}}",
-    "notSentTo": "未发送到 {{name}}",
-    "sendThere": "也将此应用发送到那里",
-    "useOnOthers": "用于其他应用",
-    "applyHint": "这会替换这些应用已有的日志转发。",
-    "selectAll": "全选",
-    "apply": "应用到 {{count}} 个",
-    "applying": "正在应用...",
-    "applyClose": "完成",
-    "applied": "已为 {{count}} 个应用设置转发。",
-    "applyFailed": "以下应用设置失败：{{apps}}",
-    "targetRequired": "必须填写目标地址。",
-    "httpNeedsUrl": "HTTP 日志外发需要一个用于 POST 日志行的 URL。",
-    "saved": "日志外发已保存。",
-    "paused": "日志外发已暂停。",
-    "forwarding": "{{app}} 的日志现在会转发到此接收端。",
-    "configuredNotSent": "{{app}} 的日志已配置此接收端，但当前未发送。",
-    "saveFailed": "无法保存日志外发。",
-    "removed": "日志外发已移除。",
-    "noLonger": "{{app}} 的日志不再向外部转发。",
-    "removeFailed": "无法移除日志外发。",
-    "title": "日志外发",
-    "description": "除上方内置日志存储外，将此应用的容器日志转发到外部 HTTP 端点或 syslog 服务器。",
-    "httpWebhook": "HTTP Webhook",
+    "lastSuccess": "Last delivery {{when}}",
+    "editSettings": "Edit settings",
+    "sentTo": "Already sent to {{name}}",
+    "notSentTo": "Not sent to {{name}}",
+    "sendThere": "Send this app there too",
+    "useOnOthers": "Use it on other apps",
+    "applyHint": "This replaces any log drain those apps already have.",
+    "selectAll": "Select all",
+    "apply": "Apply to {{count}}",
+    "applying": "Applying...",
+    "applyClose": "Done",
+    "applied": "Drain set on {{count}} apps.",
+    "applyFailed": "Could not set the drain on: {{apps}}",
+    "targetRequired": "Target required.",
+    "httpNeedsUrl": "An HTTP drain needs a URL to POST log lines to.",
+    "saved": "Log drain saved.",
+    "paused": "Log drain paused.",
+    "forwarding": "{{app}}'s logs now forward to this sink.",
+    "configuredNotSent": "{{app}}'s logs are configured for, but not currently sent to, this sink.",
+    "saveFailed": "Could not save log drain.",
+    "removed": "Log drain removed.",
+    "noLonger": "{{app}}'s logs are no longer forwarded externally.",
+    "removeFailed": "Could not remove log drain.",
+    "title": "Log drain",
+    "description": "Forward this app's container logs to an external HTTP endpoint or syslog server, in addition to the built-in log store above.",
+    "httpWebhook": "HTTP webhook",
     "syslog": "Syslog",
-    "localSyslog": "本地 syslog 守护进程",
-    "updateFailed": "无法更新日志外发。",
-    "enabledAria": "启用日志外发",
-    "sinkType": "接收端类型",
-    "endpointUrl": "端点 URL",
-    "hecUrl": "HEC 端点 URL",
-    "clusterUrl": "集群 URL",
-    "syslogAddress": "Syslog 地址",
-    "authHeaderName": "认证请求头名称",
-    "authHeaderValue": "认证请求头值",
-    "username": "用户名",
-    "password": "密码或 API 密钥",
-    "hecToken": "HEC 令牌",
-    "indexName": "索引名称",
-    "index": "索引",
-    "udpPlaceholder": "udp://logs.example.com:514（本地请留空）",
-    "postedHint": "每批日志行以 JSON 数组形式 POST 到此处。",
-    "syslogHint": "格式为 network://host:port，例如 udp://logs.example.com:514。留空则写入本节点的本地 syslog 守护进程。",
-    "saving": "正在保存...",
-    "update": "更新",
-    "save": "保存",
-    "removing": "正在移除...",
-    "remove": "移除"
+    "localSyslog": "local syslog daemon",
+    "updateFailed": "Could not update log drain.",
+    "enabledAria": "Log drain enabled",
+    "sinkType": "Sink type",
+    "endpointUrl": "Endpoint URL",
+    "hecUrl": "HEC endpoint URL",
+    "clusterUrl": "Cluster URL",
+    "syslogAddress": "Syslog address",
+    "authHeaderName": "Auth header name",
+    "authHeaderValue": "Auth header value",
+    "username": "Username",
+    "password": "Password or API key",
+    "hecToken": "HEC token",
+    "indexName": "Index name",
+    "index": "Index",
+    "udpPlaceholder": "udp://logs.example.com:514 (blank for local)",
+    "postedHint": "Each batch of log lines is POSTed here as a JSON array.",
+    "syslogHint": "network://host:port, e.g. udp://logs.example.com:514. Leave blank to write to this node’s local syslog daemon.",
+    "saving": "Saving...",
+    "update": "Update",
+    "save": "Save",
+    "removing": "Removing...",
+    "remove": "Remove",
+    "linesLost_other": "{{count}} lines lost"
   },
   "agentListing": {
-    "title": "添加到你的编码代理",
-    "description": "复制现成的 MCP 服务器配置。令牌是环境变量引用，不是具体值。",
-    "client": "客户端",
-    "stdio": "本地服务器 (stdio)",
-    "http": "远程端点 (HTTP，需要 mcp-http 功能)",
-    "hint": "用命令打印同一份配置: {{cli}} mcp print-config {{client}}"
+    "title": "Add to your coding agent",
+    "description": "Copy a ready config for the MCP server. The token is an environment variable reference, never a value.",
+    "client": "Client",
+    "stdio": "Local server (stdio)",
+    "http": "Remote endpoint (HTTP, needs the mcp-http feature)",
+    "hint": "Print the same snippet with: {{cli}} mcp print-config {{client}}"
   },
   "dates": {
-    "title": "{{name}} 的日期",
-    "description": "Levelrail 会根据这些日期提醒你。服务商处不会有任何变化。",
-    "expires": "到期日",
-    "rotate": "轮换日期",
-    "clear": "清除",
-    "clearNamed": "清除{{field}}",
-    "save": "保存",
-    "cancel": "取消"
+    "title": "Dates for {{name}}",
+    "description": "Levelrail reminds you by these dates. Nothing changes at the provider.",
+    "expires": "Expires on",
+    "rotate": "Rotate after",
+    "clear": "Clear",
+    "clearNamed": "Clear {{field}}",
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "browserPush": {
-    "label": "浏览器推送",
-    "enable": "启用浏览器推送",
-    "enabling": "正在启用...",
-    "enabled": "已在此浏览器启用",
-    "ready": "就绪",
-    "noKey": "此控制面未配置浏览器推送（未设置主密钥）。",
-    "notConfigured": "此控制面未配置浏览器推送。",
-    "blocked": "浏览器设置中已屏蔽此网站的通知。",
-    "notGranted": "未授予通知权限。",
-    "unusable": "浏览器未返回可用的推送订阅。",
-    "hint": "即使没有打开或聚焦控制台标签页，也会通知此浏览器。仅在 HTTPS（或 localhost）下可用。"
+    "label": "Browser push",
+    "enable": "Enable browser push",
+    "enabling": "Enabling...",
+    "enabled": "Enabled on this browser",
+    "ready": "Ready",
+    "noKey": "Browser push is not configured on this control plane (no master key set).",
+    "notConfigured": "Browser push is not configured on this control plane.",
+    "blocked": "Notifications are blocked for this site in your browser settings.",
+    "notGranted": "Notification permission was not granted.",
+    "unusable": "Browser did not return a usable push subscription.",
+    "hint": "Notifies this browser even when no dashboard tab is open or focused. Works only over HTTPS (or localhost)."
   },
   "pushDevices": {
-    "title": "已启用推送的设备",
-    "loading": "正在加载设备...",
-    "loadError": "无法加载设备。",
-    "empty": "还没有设备。请在需要接收提醒的浏览器或手机上打开此控制台，然后在那里启用浏览器推送。",
-    "unknown": "未知设备",
-    "added": "添加于 {{date}}",
-    "remove": "移除",
-    "removeLabel": "移除 {{device}}",
-    "confirmTitle": "移除此设备？",
-    "confirmBody": "{{device}} 将不再收到推送提醒。如需重新添加，请在该设备上再次启用浏览器推送。",
-    "confirm": "移除设备",
-    "removing": "正在移除..."
+    "title": "Devices with push enabled",
+    "loading": "Loading devices...",
+    "loadError": "Could not load devices.",
+    "empty": "No devices yet. Open this dashboard on the browser or phone that should get alerts, then enable browser push there.",
+    "unknown": "Unknown device",
+    "added": "Added {{date}}",
+    "remove": "Remove",
+    "removeLabel": "Remove {{device}}",
+    "confirmTitle": "Remove this device?",
+    "confirmBody": "{{device}} will stop getting push alerts. Enable browser push on it again to add it back.",
+    "confirm": "Remove device",
+    "removing": "Removing..."
   },
   "pushPrefs": {
-    "events": "通知内容",
+    "events": "Notify me about",
     "event": {
-      "alert": "告警",
-      "deploy": "部署",
-      "pipeline": "流水线",
-      "form": "表单提交",
-      "server": "服务器与安全"
+      "alert": "Alerts",
+      "deploy": "Deploys",
+      "pipeline": "Pipelines",
+      "form": "Form submissions",
+      "server": "Server and security"
     },
-    "title": "你的浏览器通知",
-    "description": "仅影响你自己。部署审批和发给你的通知始终会送达。",
-    "severity": "告警级别",
+    "title": "Your browser notifications",
+    "description": "Only affects you. Deploy approvals and notices sent to you always arrive.",
+    "severity": "Alerts from",
     "level": {
-      "all": "全部",
-      "warning": "警告及以上",
-      "critical": "仅严重"
+      "all": "All",
+      "warning": "Warning and up",
+      "critical": "Critical only"
     },
-    "projects": "需要通知我的项目"
+    "projects": "Projects to notify me about"
   },
   "appCard": {
-    "title": "第三方工具",
-    "attach": "添加集成",
-    "emptyTitle": "尚未添加集成",
-    "emptyDescription": "添加 PostHog、Sentry 等精选工具,部署时自动注入它们的环境变量。",
-    "detached": "已移除集成。",
-    "detachedDescription": "{{name}} 的环境变量将在 {{app}} 下次部署时移除。",
-    "detachFailed": "无法移除集成。",
-    "detachTitle": "要移除集成吗?",
-    "detachDescription": "{{app}} 在下次容器启动时将不再接收 {{name}} 的环境变量。{{name}} 侧不做任何更改。",
-    "detach": "移除",
-    "detaching": "正在移除..."
+    "title": "Third-party tools",
+    "attach": "Attach integration",
+    "emptyTitle": "No integrations attached",
+    "emptyDescription": "Attach PostHog, Sentry, and other curated tools to inject their env vars automatically at deploy time.",
+    "detached": "Integration detached.",
+    "detachedDescription": "{{name}}'s env vars are removed at {{app}}'s next deploy.",
+    "detachFailed": "Could not detach integration.",
+    "detachTitle": "Detach integration?",
+    "detachDescription": "{{app}} stops receiving {{name}}'s env vars at its next container start. Nothing on {{name}}'s own side is changed.",
+    "detach": "Detach",
+    "detaching": "Detaching..."
   }
 }
