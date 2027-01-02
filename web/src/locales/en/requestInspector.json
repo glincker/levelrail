@@ -17,12 +17,12 @@
   "state": {
     "off": "Capture is off. Secrets are masked and nothing is written to disk.",
     "waiting": "Waiting for traffic.",
+    "expired": "Capture ended. What it recorded stays readable for a short time.",
+    "noPermission": "You need the read:sensitive ability on this app to see captured requests.",
     "capturing_one": "{{count}} request captured.",
     "capturing_other": "{{count}} requests captured.",
-    "expired": "Capture ended. What it recorded stays readable for a short time.",
     "dropped_one": "{{count}} older request dropped.",
-    "dropped_other": "{{count}} older requests dropped.",
-    "noPermission": "You need the read:sensitive ability on this app to see captured requests."
+    "dropped_other": "{{count}} older requests dropped."
   },
   "table": {
     "method": "Method",
