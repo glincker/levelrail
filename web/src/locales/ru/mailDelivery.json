@@ -1,126 +1,126 @@
 {
-  "title": "Доставка",
-  "unreadable": "Не удалось прочитать очередь почты, поэтому неизвестно, есть ли застрявшие письма.",
-  "readAgain": "Прочитать снова",
-  "needsWrite": "Ваша роль не может управлять очередью почты.",
-  "needsRoot": "Менять записи DNS здесь может только администратор экземпляра.",
-  "nothingStuck": "Застрявших писем нет.",
-  "stuck": "Застряло: {{total}}, сгруппировано по причине.",
-  "truncated": "Прочитаны только первые письма: {{total}}.",
-  "checkNow": "Проверить сейчас",
-  "checking": "Проверка",
-  "follow": "Покинули очередь: {{left}}, снова не доставлены: {{failed}}, ещё отправляются: {{open}}.",
-  "wentWrong": "{{target}}: раньше было верно, теперь ошибка.",
-  "messages": "Застряло: {{total}}",
-  "held": "Удержано: {{total}}",
-  "to": "Кому: {{domains}}.",
-  "since": "Ждёт с {{time}}.",
-  "lastTry": "Последняя попытка для {{total}}: после ещё одной ошибки письма вернутся отправителю.",
-  "retryFrom": "Недавно отправлено повторно. Следующая попытка с {{time}}.",
-  "findFix": "Найти решение",
-  "sendAgain": "Отправить снова: {{total}}",
-  "sendLastTry": "Отправить в последний раз: {{total}}",
-  "sendAgainFor": "{{cause}}: отправить снова ({{total}})",
-  "giveUp": "Отказаться: {{total}}",
-  "giveUpFor": "{{cause}}: отказаться ({{total}})",
-  "answers": "Ответы принимающих серверов",
-  "neverChecked": "Записи DNS, обратное имя и порт 25 ещё не проверялись.",
-  "checkedAt": "Проверено {{time}}.",
-  "partial": "Проверены не все домены отправителя.",
-  "fixDns": "Исправить записи DNS для {{domain}}",
-  "setReverse": "Укажите обратное имя для {{address}}:",
-  "copy": "Копировать",
-  "close": "Закрыть",
-  "cancel": "Отмена",
-  "reading": "Чтение",
+  "title": "Delivery",
+  "unreadable": "The mail queue could not be read, so it is not known whether mail is stuck.",
+  "readAgain": "Read again",
+  "needsWrite": "Your role cannot act on the mail queue.",
+  "needsRoot": "Only an instance admin can change DNS records here.",
+  "nothingStuck": "No message is stuck.",
+  "stuck": "{{total}} stuck, grouped by cause.",
+  "truncated": "Only the first {{total}} queued messages were read.",
+  "checkNow": "Check now",
+  "checking": "Checking",
+  "follow": "{{left}} left the queue, {{failed}} failed again, {{open}} still being sent.",
+  "wentWrong": "{{target}} was right and is now wrong.",
+  "messages": "{{total}} stuck",
+  "held": "{{total}} on hold",
+  "to": "To {{domains}}.",
+  "since": "Waiting since {{time}}.",
+  "lastTry": "Last try for {{total}}: after one more failure they go back to the sender.",
+  "retryFrom": "Sent again a short while ago. Next retry from {{time}}.",
+  "findFix": "Find the fix",
+  "sendAgain": "Send {{total}} again",
+  "sendLastTry": "Send {{total}} one last time",
+  "sendAgainFor": "{{cause}}: send {{total}} again",
+  "giveUp": "Give up on {{total}}",
+  "giveUpFor": "{{cause}}: give up on {{total}}",
+  "answers": "Answers of the receiving servers",
+  "neverChecked": "DNS records, reverse name and port 25 have not been checked yet.",
+  "checkedAt": "Checked {{time}}.",
+  "partial": "Not every sending domain was checked.",
+  "fixDns": "Fix DNS records of {{domain}}",
+  "setReverse": "Set the reverse name of {{address}} to:",
+  "copy": "Copy",
+  "close": "Close",
+  "cancel": "Cancel",
+  "reading": "Reading",
   "cause": {
     "port_blocked": {
-      "title": "Принимающий сервер недоступен",
-      "next": "Проверьте порт 25. Если он закрыт, попросите хостинг открыть его."
+      "title": "Receiving server not reachable",
+      "next": "Check port 25. If it is blocked, ask your server host to open it."
     },
     "reverse_name": {
-      "title": "Обратное имя отсутствует или неверно",
-      "next": "Укажите обратное имя DNS у компании, где размещён сервер, и отправьте снова."
+      "title": "Reverse name missing or wrong",
+      "next": "Set the reverse DNS name at the company that hosts the server, then send again."
     },
     "spf": {
-      "title": "Отправитель не подтверждён (SPF)",
-      "next": "Получатель не смог подтвердить, что сервер может отправлять от имени домена. Добавьте недостающие записи DNS и отправьте снова."
+      "title": "Sender not confirmed (SPF)",
+      "next": "The receiver could not confirm this server may send for the domain. Add the missing DNS records, then send again."
     },
     "dkim": {
-      "title": "Подпись отклонена (DKIM)",
-      "next": "Добавьте запись DKIM и отправьте снова."
+      "title": "Signature refused (DKIM)",
+      "next": "Add the DKIM record, then send again."
     },
     "dmarc": {
-      "title": "Правило домена не выполнено (DMARC)",
-      "next": "Исправьте SPF и DKIM домена отправителя и отправьте снова."
+      "title": "Domain rule not met (DMARC)",
+      "next": "Fix SPF and DKIM of the sending domain, then send again."
     },
     "block_list": {
-      "title": "Адрес сервера в списке блокировки",
-      "next": "Попросите список из ответа удалить адрес и отправьте снова."
+      "title": "Server address on a block list",
+      "next": "Ask the list named in the answer to remove the address, then send again."
     },
     "greylisting": {
-      "title": "Получатель просит повторить позже",
-      "next": "Ничего делать не нужно: следующая попытка обычно проходит."
+      "title": "Receiver asks to come back later",
+      "next": "Nothing to do: the next attempt normally goes through."
     },
     "unknown_address": {
-      "title": "Адрес не существует",
-      "next": "Уточните адрес у отправителя или откажитесь от письма."
+      "title": "Address does not exist",
+      "next": "Check the address with the sender, or give up on the message."
     },
     "mailbox_full": {
-      "title": "Ящик переполнен",
-      "next": "Подождите, пока получатель освободит место, или откажитесь от письма."
+      "title": "Mailbox full",
+      "next": "Wait until the recipient makes room, or give up on the message."
     },
     "certificate": {
-      "title": "Не удалось защищённое соединение",
-      "next": "Прочитайте ответ: не подходит сертификат или правило шифрования."
+      "title": "Secure connection failed",
+      "next": "Read the answer: a certificate or encryption rule of one side does not fit."
     },
     "rate_limit": {
-      "title": "Получатель ограничивает этот сервер",
-      "next": "Некоторое время отправляйте меньше писем. Почтовый сервер повторит сам."
+      "title": "Receiver limits this server",
+      "next": "Send less mail for a while. The mail server tries again by itself."
     },
     "unknown": {
-      "title": "Другой ответ",
-      "next": "Прочитайте ответ принимающего сервера."
+      "title": "Other answer",
+      "next": "Read the answer of the receiving server."
     }
   },
   "drop": {
-    "title": "Отказаться от писем",
-    "subtitle": "Это нельзя отменить.",
-    "warning": "Из очереди будет удалено писем: {{total}}. Каждый отправитель получит уведомление об ошибке.",
-    "skipped": "Больше не застряли и останутся как есть: {{total}}.",
-    "done": "Удалено писем: {{total}}. Почтовый сервер уведомит каждого отправителя."
+    "title": "Give up on messages",
+    "subtitle": "This cannot be undone.",
+    "warning": "{{total}} messages are removed from the queue. Each sender gets a failure notice.",
+    "skipped": "{{total}} are no longer stuck and stay as they are.",
+    "done": "Gave up on {{total}} messages. The mail server tells each sender."
   },
   "dns": {
-    "subtitle": "Сравните старые и новые значения перед применением.",
-    "apply": "Применить записи",
-    "applied": "Записано записей: {{total}}. До получателей изменения DNS могут дойти не сразу.",
-    "nothing": "Записи в зоне уже верны.",
-    "old": "Старое",
-    "new": "Новое",
-    "replace": "Заменить старое значение",
-    "undelegated": "Домен ещё не использует этого провайдера DNS, поэтому записи не будут видны.",
-    "sendDomain": "{{cause}}: отправить снова почту {{domain}}",
+    "subtitle": "Compare the old and new values before you apply them.",
+    "apply": "Apply records",
+    "applied": "{{total}} records written. DNS can take a while to reach the receivers.",
+    "nothing": "The records in the zone are already right.",
+    "old": "Old",
+    "new": "New",
+    "replace": "Replace the old value",
+    "undelegated": "This domain does not use this DNS provider yet, so the records will not be seen.",
+    "sendDomain": "{{cause}}: send the mail of {{domain}} again",
     "action": {
-      "add": "Добавить",
-      "unchanged": "Без изменений",
-      "replace": "Заменить",
-      "refused": "Нужно ваше согласие"
+      "add": "Add",
+      "unchanged": "Unchanged",
+      "replace": "Replace",
+      "refused": "Needs your yes"
     }
   },
   "status": {
     "pass": "OK",
-    "warn": "Проверьте",
-    "fail": "Ошибка",
-    "unknown": "Неизвестно",
-    "skipped": "Пропущено"
+    "warn": "Check",
+    "fail": "Wrong",
+    "unknown": "Not known",
+    "skipped": "Skipped"
   },
   "check": {
-    "mx": "Запись MX",
-    "spf": "Запись SPF",
-    "dkim": "Запись DKIM",
-    "dmarc": "Запись DMARC",
-    "reverse_name": "Обратное имя",
-    "port25": "Порт 25",
-    "block_list": "Список блокировки"
+    "mx": "MX record",
+    "spf": "SPF record",
+    "dkim": "DKIM record",
+    "dmarc": "DMARC record",
+    "reverse_name": "Reverse name",
+    "port25": "Port 25",
+    "block_list": "Block list"
   }
 }
