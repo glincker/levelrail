@@ -1,46 +1,45 @@
 {
-  "title": "資産台帳",
-  "add": "詳細を追加",
-  "edit": "編集",
-  "save": "保存",
-  "cancel": "キャンセル",
-  "empty": "シリアル番号、保証、ラック、担当者は未登録です。",
-  "allRecords": "すべての台帳",
-  "export": "CSV を書き出す",
-  "import": "CSV を取り込む",
+  "title": "Asset record",
+  "add": "Add details",
+  "edit": "Edit",
+  "save": "Save",
+  "cancel": "Cancel",
+  "empty": "Serial number, warranty, rack and owner are not recorded.",
+  "allRecords": "All records",
+  "export": "Export CSV",
+  "import": "Import CSV",
   "warranty": {
-    "ended": "保証は {{date}} に終了しました",
-    "ending": "保証は {{date}} に終了します"
+    "ended": "Warranty ended on {{date}}",
+    "ending": "Warranty ends on {{date}}"
   },
   "field": {
-    "serial": "シリアル番号",
-    "purchased_on": "購入日",
-    "warranty_until": "保証期限",
-    "rack": "ラックまたは設置場所",
-    "owner": "担当者",
-    "cost": "費用"
+    "serial": "Serial number",
+    "purchased_on": "Purchased",
+    "warranty_until": "Warranty until",
+    "rack": "Rack or location",
+    "owner": "Owner",
+    "cost": "Cost"
   },
   "list": {
-    "title": "資産台帳",
-    "description": "すべてのサーバーと機器の保証、担当者、設置場所。",
-    "inventory": "サーバー一覧",
-    "rootOnly": "資産台帳は root 権限を持つ管理者のみ閲覧できます。",
-    "filter": "名前、シリアル番号、担当者、場所で絞り込み",
-    "name": "名前",
+    "title": "Asset records",
+    "description": "Warranty, owner and location of every server and device.",
+    "inventory": "Server inventory",
+    "rootOnly": "Only an admin with root access can see asset records.",
+    "filter": "Filter by name, serial, owner or location",
+    "name": "Name",
     "kind": {
-      "server": "サーバー",
-      "device": "ネットワーク機器"
+      "server": "Server",
+      "device": "Network device"
     },
     "chip": {
-      "all": "すべて",
-      "ended": "期限切れ",
-      "ending": "まもなく期限",
-      "ok": "保証あり",
-      "empty": "日付なし"
+      "all": "All",
+      "ended": "Ended",
+      "ending": "Ending soon",
+      "ok": "Covered",
+      "empty": "No date"
     },
-    "none": "サーバーや機器はまだありません。",
-    "noMatch": "該当なし。",
-    "imported_one": "{{count}} 件を取り込みました。",
-    "imported_other": "{{count}} 件を取り込みました。"
+    "none": "No servers or devices yet.",
+    "noMatch": "Nothing matches.",
+    "imported_other": "Imported {{count}} records."
   }
 }
