@@ -1,18 +1,18 @@
 {
-  "title": "Benutzer und Arbeitsverzeichnis",
-  "tip": "Überschreibt USER und WORKDIR des Images.",
-  "imageDefault": "Standard des Images",
-  "absolutePath": "Gib einen absoluten Pfad ein, der mit / beginnt.",
-  "rootWarning": "Der Prozess läuft als root und hat im Container volle Rechte.",
-  "save": "Speichern",
-  "saving": "Wird gespeichert",
-  "saved": "Prozessbenutzer gespeichert.",
+  "title": "Process user",
+  "tip": "Overrides the USER and WORKDIR of the image.",
+  "imageDefault": "Image default",
+  "absolutePath": "Enter an absolute path that starts with /.",
+  "rootWarning": "The process runs as root and has full rights inside the container.",
+  "save": "Save",
+  "saving": "Saving",
+  "saved": "Process user saved.",
   "user": {
-    "title": "Benutzer",
-    "help": "Name oder UID, optional mit :Gruppe."
+    "title": "User",
+    "help": "Name or uid, optionally followed by :group."
   },
   "workingDir": {
-    "title": "Arbeitsverzeichnis",
-    "help": "Absoluter Pfad, in dem der Prozess startet."
+    "title": "Working directory",
+    "help": "Absolute path the process starts in."
   }
 }
