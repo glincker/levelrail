@@ -1,61 +1,61 @@
 {
   "page": {
-    "title": "流量",
-    "description": "通过此控制面内置入口路由的所有域名、实际提供服务的节点,以及能否访问。"
+    "title": "Traffic",
+    "description": "Every domain routed through this control plane's embedded ingress, which node actually serves it, and whether it can be reached."
   },
   "table": {
-    "label": "已路由的域名",
-    "domain": "域名",
-    "app": "应用",
-    "node": "节点",
-    "reachable": "可达",
-    "port": "端口",
+    "label": "Routed domains",
+    "domain": "Domain",
+    "app": "App",
+    "node": "Node",
+    "reachable": "Reachable",
+    "port": "Port",
     "tls": "TLS"
   },
   "reachable": {
-    "yes": "可达",
-    "no": "不可达"
+    "yes": "Reachable",
+    "no": "Unreachable"
   },
-  "unreachableBanner_other": "{{count}} 个域名不可达:其应用运行在其他节点上,而此控制面的入口没有可用的 WireGuard mesh 路径通向它们。请在网络页面查看 mesh 状态。",
   "fix": {
-    "explanation": "通往此应用所在节点的 WireGuard mesh 路径不可用,因此内置入口无法访问它。请修复 mesh,或将应用移回此节点。",
-    "moveHere": "移到此节点"
+    "explanation": "The WireGuard mesh path to this app's node is not usable, so the embedded ingress cannot reach it. Fix the mesh, or move the app back to this node.",
+    "moveHere": "Move to this node"
   },
   "tlsSource": {
     "acme": "ACME",
-    "custom": "自定义"
+    "custom": "Custom"
   },
   "empty": {
-    "title": "尚无已路由的域名",
-    "description": "在应用的域名标签页中连接域名后,即可在此查看其流量路径。"
+    "title": "No domains routed yet",
+    "description": "Connect a domain from an app's Domains tab to see its traffic path here."
   },
   "automaticDomain": {
-    "badge": "自动",
-    "testHint": "来自公共通配 DNS 服务的免费测试地址。仅在该服务能在你的网络中解析时可用。生产环境请添加你自己的域名。",
-    "hint": "由 Levelrail 根据此服务器的 IP 分配,因此无需配置 DNS 应用即可使用。在下方添加你自己的域名即可替换它。",
-    "open": "打开",
-    "tlsNote": "在域名中启用 HTTPS 之前,此自动 URL 使用自签名证书。普通 http 请求会被 308 重定向到它。"
+    "badge": "Automatic",
+    "testHint": "Free test address from a public wildcard-DNS service. Works only while that service resolves on your network. Add your own domain for production.",
+    "hint": "Assigned by Levelrail from this server's IP so the app works with no DNS setup. Add your own domain below to replace it.",
+    "open": "Open",
+    "tlsNote": "This automatic URL uses a self-signed certificate until HTTPS is enabled under Domains. Plain http gets a 308 redirect to it."
   },
   "banner": {
-    "description": "通过此控制面路由的域名会显示在这里,包括提供服务的节点以及能否访问。"
+    "description": "Domains routed through this control plane will appear here, with the node that serves each one and whether it can be reached."
   },
   "config": {
-    "title": "生成的代理配置",
-    "description": "只读查看 ingress 提供的路由和应用发布的端口。环境变量值和机密永远不会显示。",
-    "filter": "按应用或域名筛选",
-    "routes": "Caddy 路由",
-    "noRoutes": "没有路由",
-    "ports": "已发布端口",
-    "noPorts": "没有已发布的端口",
-    "kind": "类型",
-    "container": "容器端口",
-    "host": "主机端口",
-    "protocol": "协议",
-    "bind": "绑定",
-    "auto": "自动",
+    "title": "Generated proxy config",
+    "description": "Read-only view of the routes the ingress serves and the ports apps publish. Env values and secrets are never shown.",
+    "filter": "Filter by app or domain",
+    "routes": "Caddy routes",
+    "noRoutes": "No routes",
+    "ports": "Published ports",
+    "noPorts": "No published ports",
+    "kind": "Kind",
+    "container": "Container port",
+    "host": "Host port",
+    "protocol": "Protocol",
+    "bind": "Bind",
+    "auto": "auto",
     "kinds": {
-      "routed": "已路由",
-      "published": "已发布"
+      "routed": "Routed",
+      "published": "Published"
     }
-  }
+  },
+  "unreachableBanner_other": "{{count}} domains are unreachable: their apps run on other nodes and this control plane's ingress has no usable WireGuard mesh path to them. Check the mesh status on the Network page."
 }
