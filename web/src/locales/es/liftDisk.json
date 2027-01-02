@@ -1,5 +1,5 @@
 {
-  "fullIn": "Se llenará en unos {{days}} días al ritmo actual.",
-  "review": "Revisar limpieza",
-  "buys": "Al crecimiento actual, esto da unos {{days}} días más."
+  "fullIn": "Full in about {{days}} days at the current rate.",
+  "review": "Review cleanup",
+  "buys": "At the current growth this buys about {{days}} more days."
 }
