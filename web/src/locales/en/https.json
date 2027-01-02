@@ -266,12 +266,12 @@
       "other": "Signed by a public certificate authority."
     },
     "badge": {
-      "days_one": "{{count}} day left",
-      "days_other": "{{count}} days left",
       "expired": "expired",
       "renewed": "Renewed {{date}}",
       "renewalFailed": "Last renewal failed {{date}}",
-      "retrying": "Retrying {{date}}"
+      "retrying": "Retrying {{date}}",
+      "days_one": "{{count}} day left",
+      "days_other": "{{count}} days left"
     }
   },
   "portEditor": {
@@ -389,18 +389,18 @@
       "nextRetry": "Next retry",
       "ocsp": "Revocation",
       "names": "Names covered",
-      "namesCount_one": "{{count}} name covered",
-      "namesCount_other": "{{count}} names covered",
       "connected": "Connected in Levelrail",
       "app": "App {{name}}",
       "openDomain": "Open domain",
       "noApps": "No app uses this certificate.",
       "dnsSource": "DNS source",
       "alerts": "Expiry alerts",
-      "alertsCount_one": "Expiry alerts go to {{count}} channel",
-      "alertsCount_other": "Expiry alerts go to {{count}} channels",
       "manageAlerts": "Manage",
-      "libraryServed": "Served by the library certificate {{name}}"
+      "libraryServed": "Served by the library certificate {{name}}",
+      "namesCount_one": "{{count}} name covered",
+      "namesCount_other": "{{count}} names covered",
+      "alertsCount_one": "Expiry alerts go to {{count}} channel",
+      "alertsCount_other": "Expiry alerts go to {{count}} channels"
     },
     "cli": {
       "title": "Do it from the CLI",
@@ -440,8 +440,6 @@
       "no_responder": "No responder (the CA publishes none)"
     },
     "offlineHint": "Works with no internet: names covered here skip Let's Encrypt.",
-    "daysLeft_one": "{{count}} day left",
-    "daysLeft_other": "{{count}} days left",
     "timeline": {
       "label": "Expiry timeline",
       "filterLabel": "Filter by health",
@@ -449,17 +447,15 @@
       "later": "Later",
       "marker": "{{name}}, expires {{when}}",
       "urgentExpired": "{{name}} has expired",
-      "urgentSoon_one": "{{name}}: {{count}} day left",
-      "urgentSoon_other": "{{name}}: {{count}} days left",
       "health": {
         "expired": "Expired",
         "expiring": "Expiring",
         "healthy": "Healthy",
         "unused": "Unused"
-      }
+      },
+      "urgentSoon_one": "{{name}}: {{count}} day left",
+      "urgentSoon_other": "{{name}}: {{count}} days left"
     },
-    "yearsLeft_one": "{{count}} year left",
-    "yearsLeft_other": "{{count}} years left",
     "renew": {
       "now": "Renew now",
       "pending": "Requesting...",
@@ -489,14 +485,16 @@
       "title": "Renew the certificate for {{domain}}?",
       "description": "The current certificate is removed first, for every name on it, and only then is a new one requested. If the request fails, HTTPS stops working until one is issued.",
       "confirm": "Remove and renew"
-    }
+    },
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "yearsLeft_one": "{{count}} year left",
+    "yearsLeft_other": "{{count}} years left"
   },
   "httpsFix": {
     "useTunnel": "Use a Cloudflare Tunnel instead",
     "title": "Fix my HTTPS",
     "checking": "Checking HTTPS",
-    "summary_one": "{{count}} problem found, {{passed}} checks passed",
-    "summary_other": "{{count}} problems found, {{passed}} checks passed",
     "severity": {
       "ok": "Passed",
       "warn": "Warning",
@@ -506,26 +504,22 @@
     "willWrite": "This will be written:",
     "wholeZone": "This changes the whole Cloudflare zone {{zone}}. Affected hosts:",
     "replaces": "Replaces {{values}} with:",
-    "apply": "Write it"
+    "apply": "Write it",
+    "summary_one": "{{count}} problem found, {{passed}} checks passed",
+    "summary_other": "{{count}} problems found, {{passed}} checks passed"
   },
   "served": {
     "title": "Served certificates",
     "allOk": "All as expected",
-    "problems_one": "{{count}} host differs",
-    "problems_other": "{{count}} hosts differ",
     "checkedAt": "Checked {{when}}.",
     "never": "No check has run yet.",
     "loading": "Loading the last check",
-    "every_one": "Runs every {{count}} minute.",
-    "every_other": "Runs every {{count}} minutes.",
     "scheduleOff": "The schedule is off.",
     "settings": "Settings",
     "save": "Save",
     "checkNow": "Check now",
     "checking": "Checking",
     "cooldown": "A check ran less than a minute ago. Try again shortly.",
-    "skipped_one": "{{count}} host over the limit was skipped.",
-    "skipped_other": "{{count}} hosts over the limit were skipped.",
     "expected": "Expected",
     "served": "Served",
     "detail": "Detail",
@@ -543,6 +537,12 @@
       "library": "Own certificate",
       "automatic": "Automatic"
     },
+    "problems_one": "{{count}} host differs",
+    "problems_other": "{{count}} hosts differ",
+    "every_one": "Runs every {{count}} minute.",
+    "every_other": "Runs every {{count}} minutes.",
+    "skipped_one": "{{count}} host over the limit was skipped.",
+    "skipped_other": "{{count}} hosts over the limit were skipped.",
     "expiringCount_one": "{{count}} host expires soon",
     "expiringCount_other": "{{count}} hosts expire soon"
   },
