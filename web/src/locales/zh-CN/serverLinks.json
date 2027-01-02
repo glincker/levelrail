@@ -1,145 +1,145 @@
 {
   "peer": {
-    "title": "对方的应用",
-    "reported": "由对方服务器上报",
-    "serverVersion": "版本 {{version}}",
-    "unreachable": "无法访问:对方服务器当前未连接。",
-    "stale": "这是 {{at}} 的旧结果,情况可能已经改变。",
-    "none": "没有与你共享的应用。",
-    "truncated": "未列出全部应用。",
+    "title": "Their apps",
+    "reported": "reported by the other server",
+    "serverVersion": "version {{version}}",
+    "unreachable": "Unreachable: the other server is not connected right now.",
+    "stale": "Old answer from {{at}}. It may have changed.",
+    "none": "No apps are shared with you.",
+    "truncated": "Not all apps are listed.",
     "health": {
-      "down": "宕机",
-      "degraded": "降级",
-      "unknown": "未知",
-      "stopped": "已停止",
-      "healthy": "正常"
+      "down": "Down",
+      "degraded": "Degraded",
+      "unknown": "Unknown",
+      "stopped": "Stopped",
+      "healthy": "Healthy"
     },
     "deploy": {
-      "running": "部署进行中",
-      "succeeded": "上次部署成功",
-      "failed": "上次部署失败"
+      "running": "Deploy running",
+      "succeeded": "Last deploy succeeded",
+      "failed": "Last deploy failed"
     }
   },
-  "title": "服务器互联",
-  "description": "将此服务器连接到另一台 Levelrail 服务器,并选择对方可查看的内容。",
-  "loading": "加载中",
-  "cancel": "取消",
-  "close": "关闭",
-  "compare": "核对短语",
-  "unknownPeer": "对方服务器",
-  "lastSeen": "上次在线 {{at}}",
-  "stepUp": "请确认身份后再更改互联服务器的权限。",
+  "title": "Server links",
+  "description": "Connect this server to another Levelrail server and choose what it may see.",
+  "loading": "Loading",
+  "cancel": "Cancel",
+  "close": "Close",
+  "compare": "Compare phrase",
+  "unknownPeer": "the other server",
+  "lastSeen": "Last seen {{at}}",
+  "stepUp": "Confirm it is you to change what a linked server can do.",
   "field": {
-    "name": "在本服务器上的名称"
+    "name": "Name on this server"
   },
   "state": {
-    "pending": "等待确认",
-    "active": "已互联",
-    "suspended": "已暂停",
-    "revoked": "已撤销"
+    "pending": "Waiting for confirmation",
+    "active": "Linked",
+    "suspended": "Suspended",
+    "revoked": "Revoked"
   },
   "role": {
-    "dial": "本机连接到 {{peer}}",
-    "listen": "{{peer}} 连接到本机"
+    "dial": "You connect to {{peer}}",
+    "listen": "{{peer}} connects to you"
   },
   "confirmed": {
     "here": {
-      "yes": "你已确认",
-      "no": "你尚未确认"
+      "yes": "You confirmed",
+      "no": "You have not confirmed"
     },
     "there": {
-      "yes": "对方已确认",
-      "no": "对方尚未确认"
+      "yes": "Other server confirmed",
+      "no": "Other server has not confirmed"
     }
   },
   "action": {
-    "compare": "核对短语",
-    "access": "访问权限",
-    "suspend": "暂停",
-    "resume": "恢复",
-    "revoke": "撤销",
-    "cancelInvite": "取消邀请"
+    "compare": "Compare phrase",
+    "access": "Access",
+    "suspend": "Suspend",
+    "resume": "Resume",
+    "revoke": "Revoke",
+    "cancelInvite": "Cancel invitation"
   },
   "actionFor": {
-    "compare": "核对 {{name}} 的短语",
-    "access": "更改 {{name}} 的访问权限",
-    "suspend": "暂停 {{name}}",
-    "resume": "恢复 {{name}}",
-    "revoke": "撤销 {{name}}"
+    "compare": "Compare phrase for {{name}}",
+    "access": "Change access for {{name}}",
+    "suspend": "Suspend {{name}}",
+    "resume": "Resume {{name}}",
+    "revoke": "Revoke {{name}}"
   },
   "grants": {
-    "legend": "对方可查看的项目",
-    "hint": "只读。在选择项目之前不会共享任何内容。",
-    "none": "还没有项目。",
-    "loadError": "无法加载项目。",
-    "nothing": "未共享任何项目",
-    "chip": "{{project}}:只读"
+    "legend": "Projects it can see",
+    "hint": "Read only. Nothing is shared until you pick a project.",
+    "none": "No projects yet.",
+    "loadError": "Projects could not be loaded.",
+    "nothing": "No projects shared",
+    "chip": "{{project}}: read only"
   },
   "invite": {
-    "open": "创建邀请",
-    "title": "创建邀请",
-    "subtitle": "为对方服务器生成一次性代码。",
-    "copyNow": "请立即复制,它只显示一次。",
-    "defaultName": "第二台服务器",
-    "address": "对方访问本服务器所用的地址",
-    "addressHint": "主机和端口,例如 home.example.com:7443。",
-    "submit": "创建",
-    "code": "一次性邀请",
-    "expires": "有效期至 {{at}}。"
+    "open": "Create invitation",
+    "title": "Create invitation",
+    "subtitle": "Make a one-time code for the other server.",
+    "copyNow": "Copy it now. It is shown only once.",
+    "defaultName": "Second server",
+    "address": "Address the other server uses to reach this one",
+    "addressHint": "Host and port, for example home.example.com:7443.",
+    "submit": "Create",
+    "code": "One-time invitation",
+    "expires": "Valid until {{at}}."
   },
   "accept": {
-    "open": "接受邀请",
-    "title": "接受邀请",
-    "subtitle": "粘贴在对方服务器上生成的代码。",
-    "defaultName": "对方服务器",
-    "code": "邀请代码",
-    "submit": "接受"
+    "open": "Accept invitation",
+    "title": "Accept invitation",
+    "subtitle": "Paste the code made on the other server.",
+    "defaultName": "Other server",
+    "code": "Invitation code",
+    "submit": "Accept"
   },
   "pairing": {
-    "title": "核对短语",
-    "subtitle": "两台服务器必须显示相同的词语。",
-    "phrase": "配对短语",
-    "peer": "对方自称 {{name}},密钥",
-    "matches": "对方服务器显示相同的词语",
-    "mismatch": "如果词语不同,请关闭并撤销。",
-    "waiting": "正在等待对方服务器使用邀请。",
-    "confirm": "确认"
+    "title": "Compare the phrase",
+    "subtitle": "Both servers must show the same words.",
+    "phrase": "Pairing phrase",
+    "peer": "Calls itself {{name}}, key",
+    "matches": "The other server shows the same words",
+    "mismatch": "If the words differ, close and revoke.",
+    "waiting": "Waiting for the other server to use the invitation.",
+    "confirm": "Confirm"
   },
   "access": {
-    "title": "{{name}} 可查看的内容",
-    "save": "保存权限"
+    "title": "What {{name}} can see",
+    "save": "Save access"
   },
   "revoke": {
-    "title": "撤销 {{name}}?",
-    "body": "连接将永久关闭。如需重新互联,请创建新的邀请。"
+    "title": "Revoke {{name}}?",
+    "body": "The connection closes for good. To link again, create a new invitation."
   },
   "withdraw": {
-    "title": "取消给 {{name}} 的邀请?",
-    "body": "邀请码将失效。如需重新连接,请创建新的邀请。",
-    "keep": "保留"
+    "title": "Cancel the invitation for {{name}}?",
+    "body": "The invitation code stops working. Create a new one to link again.",
+    "keep": "Keep it"
   },
   "blocked": {
     "locked": {
-      "title": "紧急锁定已开启",
-      "body": "仍可缩减、暂停和撤销互联,但不能新增。"
+      "title": "Emergency lock is on",
+      "body": "Links can still be reduced, suspended and revoked. Nothing new can be added."
     },
     "off": {
-      "title": "互联功能已关闭",
-      "body": "开启后才能创建或接受邀请。",
-      "action": "打开设置"
+      "title": "Linking is turned off",
+      "body": "Turn it on to create or accept invitations.",
+      "action": "Open the setting"
     },
     "missing": {
-      "title": "互联功能不可用",
-      "body": "本服务器上的互联组件已关闭或未安装。"
+      "title": "Linking is not available",
+      "body": "The linking component is off or not installed on this server."
     },
     "other": {
-      "title": "暂时无法互联"
+      "title": "Linking is unavailable"
     }
   },
   "empty": {
-    "title": "三步连接两台服务器",
-    "one": "在一台服务器上创建邀请。",
-    "two": "在另一台上接受。",
-    "three": "确认短语一致,并在两端都确认。"
+    "title": "Link two servers in three steps",
+    "one": "Create an invitation on one server.",
+    "two": "Accept it on the other.",
+    "three": "Check the phrase matches and confirm on both."
   }
 }
