@@ -396,6 +396,10 @@ func (f *File) networkMemberships(network string, def networkDef, declared bool)
 			}
 		}
 		if m.IPv4Address != "" {
+			// A count that does not parse is reported by the translation.
+			if n, err := replicasForService(f.Services[svc], f.InterpVars); err == nil && n > 1 {
+				errs = append(errs, fmt.Errorf("service %q: ipv4_address cannot be combined with more than one replica", svc))
+			}
 			if other := holders[m.IPv4Address]; other != "" {
 				errs = append(errs, fmt.Errorf("%s.ipv4_address: already used by service %q", at, other))
 			}

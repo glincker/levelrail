@@ -115,6 +115,11 @@ func (t ImageTrigger) Deploy(ctx context.Context, existing store.DesiredService,
 
 	if hook := t.signatureHook(); hook != nil {
 		if err := checkResolvedImage(ctx, hook, existing.Name, "", resolution, auth, t.Source == store.DeployAttemptSourceAutoRollback); err != nil {
+			if t.Automatic || t.Source == store.DeployAttemptSourceAutoRollback {
+				refused := existing
+				resolution.apply(&refused)
+				t.recordRefused(ctx, refused, resolution, 0, err, logger)
+			}
 			return store.DesiredService{}, err
 		}
 	}
@@ -137,6 +142,9 @@ func (t ImageTrigger) Deploy(ctx context.Context, existing store.DesiredService,
 	// Content that already ran is a way back, so it is exempt like it is from the snapshot.
 	if hook := t.policyHook(); hook != nil && t.needsSnapshot(ctx, resolution.Digest) {
 		if err := hook.AdmitResolvedImage(ctx, updated); err != nil {
+			if t.Automatic {
+				t.recordRefused(ctx, updated, resolution, 0, err, logger)
+			}
 			return store.DesiredService{}, fmt.Errorf("deploy: trigger image deploy for %q: %w", existing.Name, err)
 		}
 	}
@@ -236,6 +244,10 @@ func SucceededDigest(attempts []store.DeployAttempt, digest string) bool {
 
 // recordRefused leaves a failed attempt behind, so a deploy no person was watching still shows why it stopped.
 func (t ImageTrigger) recordRefused(ctx context.Context, svc store.DesiredService, res ImageResolution, seq int64, cause error, logger *slog.Logger) {
+	if t.Store == nil {
+		logger.Warn("deploy: refused deploy not recorded, no store", slog.String("name", svc.Name))
+		return
+	}
 	source := t.Source
 	if source == "" {
 		source = store.DeployAttemptSourceImage

@@ -520,6 +520,15 @@ func dropAppRevisions(ctx context.Context, tx *sql.Tx, name string) error {
 	if _, err := tx.ExecContext(ctx, `DELETE FROM advisor_auto_apply WHERE app_name = ?`, name); err != nil {
 		return fmt.Errorf("advisor auto apply: %w", err)
 	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM squeeze_limits WHERE app_name = ?`, name); err != nil {
+		return fmt.Errorf("squeeze limit: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM wake_ahead_wakes WHERE service_name = ?`, name); err != nil {
+		return fmt.Errorf("wake ahead wakes: %w", err)
+	}
+	if err := dropWebhookInboxTx(ctx, tx, name); err != nil {
+		return err
+	}
 	// Old waiting work must not hold the next app or stack service of this name.
 	const note = "cut off by a control plane restart, the app was deleted afterwards"
 	if err := errors.Join(endInterruptedMoves(ctx, tx, name, note), endInterruptedRestores(ctx, tx, name, "", note)); err != nil {

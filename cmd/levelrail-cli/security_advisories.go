@@ -63,7 +63,7 @@ func printAdvisories(w io.Writer, mode string, res apiclient.AdvisoriesResource)
 	}
 	_, _ = fmt.Fprintln(tw, "APP\tIMAGE\tDIGEST\tADVISORY\tSEVERITY\tFIXED IN\tFIX")
 	for _, m := range res.Matches {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", m.App, m.Image, dash(m.Digest), m.AdvisoryID, m.Severity, dash(m.FixedIn), m.Hint)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", m.App, m.Image, orDash(m.Digest), m.AdvisoryID, m.Severity, orDash(m.FixedIn), m.Hint)
 	}
 }
 

@@ -1,0 +1,12 @@
+{
+  "title": "Host-Bereitschaft",
+  "description": "Kernel-Einstellungen, Zeitsynchronisierung und Supportende des Betriebssystems dieses Hosts.",
+  "summary": "Warnungen: {{warnings}} von {{total}} Prüfungen",
+  "attention_one": "{{count}} Warnung",
+  "attention_other": "{{count}} Warnungen",
+  "status": {
+    "ok": "Bestanden",
+    "warn": "Warnung",
+    "unknown": "Unbekannt"
+  }
+}

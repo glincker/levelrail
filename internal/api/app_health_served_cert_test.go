@@ -27,6 +27,14 @@ func (f fakeProxyRouteStatuses) SaveProxyRouteVerification(context.Context, stor
 	return nil
 }
 
+func (f fakeProxyRouteStatuses) ProxyInUse(context.Context) (store.ProxyInUse, error) {
+	return store.ProxyInUse{}, nil
+}
+
+func (f fakeProxyRouteStatuses) SetProxyInUse(context.Context, store.ProxyInUse) error {
+	return nil
+}
+
 func TestClassifyServedCert(t *testing.T) {
 	now := time.Date(2026, 10, 11, 0, 0, 0, 0, time.UTC)
 	window := 14 * 24 * time.Hour

@@ -124,7 +124,8 @@
     "submit": "Ajouter le widget",
     "linkTitle": "Titre",
     "linkTitlePlaceholder": "Runbook",
-    "linkUrl": "Adresse"
+    "linkUrl": "Adresse",
+    "noTargets": "Il n’existe encore rien de ce type."
   },
   "template": {
     "label": "Tableaux de bord de départ",
@@ -190,7 +191,9 @@
       "description": "Marge CPU, mémoire et disque et applications les plus gourmandes."
     },
     "contents": "Widgets de {{name}}",
-    "copyView": "Copie de cette vue"
+    "copyView": "Copie de cette vue",
+    "noApps": "Vous n’avez pas encore d’application.",
+    "goToApps": "Voir les applications"
   },
   "empty": {
     "widgetsTitle": "Ce tableau de bord est vide",
@@ -213,7 +216,18 @@
       "empty_other": "Aucune application calme sur les {{count}} derniers jours.",
       "unknown": "Trafic inconnu",
       "never": "Jamais déployée",
-      "more": "{{count}} de plus"
+      "more": "{{count}} de plus",
+      "select": "Sélectionner {{name}}",
+      "selectAll": "Tout sélectionner",
+      "clear": "Effacer la sélection",
+      "frees": "Libère environ {{size}} de mémoire",
+      "undo": "Annuler",
+      "sleep_one": "Mettre {{count}} application en veille",
+      "sleep_other": "Mettre {{count}} applications en veille",
+      "slept_one": "{{count}} application mise en veille.",
+      "slept_other": "{{count}} applications mises en veille.",
+      "woke_one": "{{count}} application réveillée.",
+      "woke_other": "{{count}} applications réveillées."
     },
     "upNext": {
       "empty": "Rien n'est planifié."

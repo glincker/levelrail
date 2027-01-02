@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	backupbusy "github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -238,6 +239,7 @@ func (rt *Router) handleTriggerRestore(w http.ResponseWriter, r *http.Request) {
 			// Deferred last so apps come back before the database is released.
 			defer pause.resume(context.WithoutCancel(runCtx), historyID)
 		}
+		defer safego.RecoverThen("database restore", func() { rt.failRestoreRun(historyID) })
 		if err := rt.restoreRunner.RunRestore(runCtx, historyID, name, req.BackupID, db.Engine, containerName); err != nil {
 			rt.logger.Error("api: restore run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("database", name))
 		}

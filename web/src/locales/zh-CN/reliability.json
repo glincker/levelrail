@@ -1,0 +1,42 @@
+{
+  "title": "可靠性",
+  "description": "每个应用的可用率、部署、崩溃重启、告警和恢复验证。",
+  "days_one": "{{count}} 天",
+  "days_other": "{{count}} 天",
+  "print": "打印",
+  "period": "{{from}} 至 {{to}} (UTC)",
+  "notMonitored": "未列入状态页",
+  "atLeast": "至少 {{count}}",
+  "oom": "其中内存不足 {{count}}",
+  "empty": {
+    "title": "没有可统计的应用",
+    "description": "部署应用后，其数据会显示在这里。"
+  },
+  "tiles": {
+    "uptime": "可用率",
+    "deploySuccess": "部署成功率",
+    "restarts": "崩溃重启",
+    "alerts": "告警",
+    "restores": "已验证的恢复"
+  },
+  "charts": {
+    "deploys": "每日部署",
+    "succeeded": "成功",
+    "failed": "失败",
+    "incidents": "每日重启和告警",
+    "uptimeByApp": "各应用可用率",
+    "restoreProofs": "恢复验证"
+  },
+  "state": {
+    "proven": "已验证",
+    "stale": "已过期",
+    "never": "从未测试",
+    "failing": "失败中",
+    "none": "无可恢复数据"
+  },
+  "columns": {
+    "app": "应用",
+    "deploys": "部署",
+    "restore": "恢复验证"
+  }
+}

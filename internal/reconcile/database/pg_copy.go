@@ -353,7 +353,7 @@ func (c *CopyController) prepareNode(ctx context.Context, names copyNames, versi
 	if err != nil {
 		return fmt.Errorf("provision copy certs: %w", err)
 	}
-	defer func() { _ = c.cfg.Runtime.Remove(context.Background(), id, true) }()
+	defer func() { _ = docker.RemoveDetached(context.Background(), c.cfg.Runtime, id) }()
 	archive, err := tlsTarArchive(c.cfg.TLS, tlsOwner(store.EnginePostgres, version))
 	if err != nil {
 		return fmt.Errorf("provision copy certs: %w", err)
@@ -585,7 +585,7 @@ func (c *CopyController) hasStandbyData(ctx context.Context, desired *store.Desi
 	if err != nil {
 		return false, fmt.Errorf("create standby probe: %w", err)
 	}
-	defer func() { _ = c.cfg.Runtime.Remove(context.Background(), id, true) }()
+	defer func() { _ = docker.RemoveDetached(context.Background(), c.cfg.Runtime, id) }()
 	if err := c.cfg.Runtime.Start(ctx, id); err != nil {
 		return false, fmt.Errorf("start standby probe: %w", err)
 	}

@@ -17,6 +17,7 @@ import {
   type ImportPlan,
   type ImportPlanRequest,
 } from '../queries/imports'
+import { useTextFilePick } from '../hooks/useTextFilePick'
 
 const MAX_UPLOAD_BYTES = 512 * 1024
 
@@ -43,6 +44,7 @@ export function ImportFrontDoor({
   const { t } = useTranslation('databases')
   const [text, setText] = useState(initialText)
   const [fileError, setFileError] = useState<string | null>(null)
+  const picker = useTextFilePick()
   const fileRef = useRef<HTMLInputElement>(null)
   const guess = guessImportSource(text)
 
@@ -61,12 +63,15 @@ export function ImportFrontDoor({
 
   function onFile(file: File | undefined) {
     setFileError(null)
+    picker.setError(null)
     if (!file) return
     if (file.size > MAX_UPLOAD_BYTES) {
       setFileError(t('wizard.fileTooLarge'))
       return
     }
-    void file.text().then(setText)
+    void picker.read(file, MAX_UPLOAD_BYTES).then((next) => {
+      if (next !== null) setText(next)
+    })
   }
 
   return (
@@ -141,9 +146,9 @@ export function ImportFrontDoor({
           </button>
         ))}
       </div>
-      {fileError ? (
+      {(fileError ?? picker.error) ? (
         <Alert variant="destructive">
-          <AlertDescription>{fileError}</AlertDescription>
+          <AlertDescription>{fileError ?? picker.error}</AlertDescription>
         </Alert>
       ) : null}
       {plan.isError ? (

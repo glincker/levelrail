@@ -2,6 +2,8 @@ package compose
 
 import (
 	"fmt"
+	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/spec"
@@ -40,13 +42,26 @@ type Notice struct {
 //   - depends_on: (NoticeLevelNote): parses into DependsOn and IS
 //     enforced as start order; condition: service_healthy additionally
 //     waits for the dependency's readiness condition.
+//   - ports: (NoticeLevelWarning): tcp ports neither routed nor published.
 func (f *File) Notices() []Notice {
 	var notices []Notice
 	for _, name := range sortedServiceNames(f) {
 		svc := f.Services[name]
-		if n, ok := restartNotice(name, svc.Restart); ok {
+		// Notices can run before ResolveMagicVars, so restart is expanded here when that has not.
+		restart, written := svc.Restart, svc.restartWritten
+		if written == "" {
+			written = restart
+			if expanded, err := interpolateValue(restart, f.InterpVars, func(string) {}); err == nil {
+				restart = unescapeDollar(expanded)
+			}
+		}
+		if n, ok := restartNotice(name, restart, written); ok {
 			notices = append(notices, n)
 		}
+		if n, ok := droppedPortsNotice(name, svc); ok {
+			notices = append(notices, n)
+		}
+		notices = append(notices, f.bareEnvNotices(name)...)
 		if keys := appliedRuntimeKeys(svc); len(keys) > 0 {
 			notices = append(notices, Notice{Level: NoticeLevelNote, Service: name,
 				Message: strings.Join(keys, ", ") + ": applied when the app runs on the local server, not on other nodes"})
@@ -101,18 +116,45 @@ func (f *File) declaresDependsOn() bool {
 	return false
 }
 
+// droppedPortsNotice names the tcp ports that are neither routed nor published.
+func droppedPortsNotice(service string, svc Service) (Notice, bool) {
+	// Ports chosen by the user are not dropped silently.
+	if svc.chosen != nil {
+		return Notice{}, false
+	}
+	plan, err := servicePorts(svc)
+	if err != nil {
+		return Notice{}, false
+	}
+	var dropped []string
+	for _, p := range svc.Ports {
+		port := strconv.Itoa(p.ContainerPort)
+		if p.Protocol == spec.PortProtocolUDP || p.ContainerPort == plan.main ||
+			slices.Contains(svc.PublishedTCP, p.ContainerPort) || slices.Contains(dropped, port) {
+			continue
+		}
+		dropped = append(dropped, port)
+	}
+	if len(dropped) == 0 {
+		return Notice{}, false
+	}
+	return Notice{Level: NoticeLevelWarning, Service: service, Message: fmt.Sprintf(
+		"ports: only %d is routed, tcp %s is not published; list it under x-levelrail-published-ports to publish it",
+		plan.main, strings.Join(dropped, ", "))}, true
+}
+
 // restartNotice explains what an explicit restart: value does here. always and
 // unless-stopped match the platform's own keep-running default, so they need none.
-func restartNotice(service, raw string) (Notice, bool) {
-	policy, err := spec.ParseRestartPolicy(raw)
+func restartNotice(service, value, written string) (Notice, bool) {
+	policy, err := spec.ParseRestartPolicy(value)
 	switch {
 	case err != nil:
-		return Notice{Level: NoticeLevelWarning, Message: fmt.Sprintf("service %q: restart: %q is not a recognized policy and is ignored; the service is kept running like restart: always", service, raw)}, true
+		return Notice{Level: NoticeLevelWarning, Message: fmt.Sprintf("service %q: restart: %q is not a recognized policy and is ignored; the service is kept running like restart: always", service, written)}, true
 	case policy == "" || policy == store.RestartPolicyAlways || policy == store.RestartPolicyUnlessStopped:
 		return Notice{}, false
 	case strings.HasPrefix(policy, store.RestartPolicyOnFailure+":"):
-		return Notice{Level: NoticeLevelNote, Message: fmt.Sprintf("service %q: restart: %q runs it to completion: exit code 0 marks it done and it is not restarted; a nonzero exit is restarted with crash backoff (N is accepted and ignored, there is no retry cap)", service, raw)}, true
+		return Notice{Level: NoticeLevelNote, Message: fmt.Sprintf("service %q: restart: %q runs it to completion: exit code 0 marks it done and it is not restarted; a nonzero exit is restarted with crash backoff (N is accepted and ignored, there is no retry cap)", service, written)}, true
 	default:
-		return Notice{Level: NoticeLevelNote, Message: fmt.Sprintf("service %q: restart: %q runs it to completion: exit code 0 marks it done and it is not restarted; a nonzero exit is restarted with crash backoff", service, raw)}, true
+		return Notice{Level: NoticeLevelNote, Message: fmt.Sprintf("service %q: restart: %q runs it to completion: exit code 0 marks it done and it is not restarted; a nonzero exit is restarted with crash backoff", service, written)}, true
 	}
 }

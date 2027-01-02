@@ -7,6 +7,7 @@ import type {
   IncidentDraftInput,
 } from '../types/incident'
 import { topicPollMs } from '../lib/pollTier'
+import { downloadBlob } from '../lib/download'
 
 export const incidentKeys = {
   all: ['incidents'] as const,
@@ -51,13 +52,7 @@ export async function downloadIncidentCase(id: string): Promise<void> {
       await readErrorMessage(res, `export failed: ${String(res.status)}`),
     )
   }
-  const url = URL.createObjectURL(await res.blob())
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `incident-${id}-case.json`
-  link.click()
-  // Revoking at once can cancel the download in some browsers.
-  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  downloadBlob(`incident-${id}-case.json`, await res.blob(), 60_000)
 }
 
 export function useIncidents() {

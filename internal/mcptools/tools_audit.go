@@ -14,7 +14,7 @@ import (
 func registerAuditTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_audit_log",
-		Description: "List recorded write, deploy and root requests, newest first. Filter: q, agent, status=failed.",
+		Description: "Recorded write, deploy and root requests, newest first. q, agent, status=failed.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in auditLogInput) (*mcp.CallToolResult, []apiclient.AuditLogEntryResource, error) {
 		entries, err := client.ListAuditLog(ctx, apiclient.ListAuditLogOptions{
 			Limit:      in.Limit,
@@ -40,7 +40,7 @@ type auditLogInput struct {
 	Before string `json:"before,omitempty" jsonschema:"RFC3339"`
 	Path   string `json:"path,omitempty" jsonschema:"only this request path"`
 	Method string `json:"method,omitempty" jsonschema:"only this HTTP method, e.g. POST"`
-	Query  string `json:"q,omitempty" jsonschema:"case-insensitive substring of actor, ability, method, path or address"`
+	Query  string `json:"q,omitempty" jsonschema:"matches actor, ability, method, path"`
 	Status string `json:"status,omitempty" jsonschema:"failed: only status 400 and up"`
 	Agent  string `json:"agent,omitempty" jsonschema:"only tokens labeled with this agent name"`
 	Since  string `json:"since,omitempty"`

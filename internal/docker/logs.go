@@ -3,6 +3,7 @@ package docker
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -84,25 +85,28 @@ func (c *Client) Logs(ctx context.Context, containerID string, follow bool, sinc
 		_ = stderrW.CloseWithError(copyErr)
 	}()
 
+	maxLine := logMaxLine()
 	var wg sync.WaitGroup
 	wg.Add(2)
 	scan := func(stream string, r io.Reader) {
 		defer wg.Done()
-		scanner := bufio.NewScanner(r)
-		scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024) // allow log lines up to 1MB
-		for scanner.Scan() {
-			ts, message := parseLogLine(scanner.Text())
+		err := readLines(r, maxLine, func(line string, truncated bool) bool {
+			ts, message := parseLogLine(line)
+			if truncated {
+				message = strings.ToValidUTF8(message, "") + truncatedMark
+			}
 			select {
 			case out <- LogLine{Stream: stream, Timestamp: ts, Message: message}:
+				return true
 			case <-reader.ctx.Done():
-				return
+				return false
 			}
-		}
+		})
 		// A cancelled ctx tears the pipe down from the copy goroutine
 		// above, which surfaces here as a read error too; that's a clean
 		// shutdown, not a failure worth reporting, so it's the only case
 		// deliberately not sent to errCh.
-		if err := scanner.Err(); err != nil && reader.ctx.Err() == nil {
+		if err != nil && reader.ctx.Err() == nil {
 			select {
 			case errCh <- fmt.Errorf("docker: scan %s logs for %s: %w", stream, containerID, err):
 			default: // the other stream's scan goroutine already reported one
@@ -127,6 +131,38 @@ func (c *Client) Logs(ctx context.Context, containerID string, follow bool, sinc
 	}()
 
 	return out, errCh
+}
+
+const truncatedMark = " [truncated]"
+
+// readLines emits each line of r until emit returns false, cutting one longer than maxLine.
+func readLines(r io.Reader, maxLine int, emit func(line string, truncated bool) bool) error {
+	br := bufio.NewReaderSize(r, 64*1024)
+	var line []byte
+	truncated := false
+	for {
+		chunk, err := br.ReadSlice('\n')
+		if err == nil {
+			chunk = chunk[:len(chunk)-1]
+		}
+		if room := maxLine - len(line); len(chunk) > room {
+			chunk, truncated = chunk[:room], true
+		}
+		line = append(line, chunk...)
+		if errors.Is(err, bufio.ErrBufferFull) {
+			continue
+		}
+		if (err == nil || len(line) > 0) && !emit(strings.TrimSuffix(string(line), "\r"), truncated) {
+			return nil
+		}
+		line, truncated = line[:0], false
+		if errors.Is(err, io.EOF) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+	}
 }
 
 // parseLogLine splits one line of Docker's log output requested with

@@ -34,7 +34,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `app-types` | apply, check, list |
 | `app-volume-backups` | clone-restores, delete, download, list, pin, restore, restore-as-new, restores, schedule, trigger, unpin, verifications, verify |
 | `apply` |  |
-| `apps` | abuse, access, access-search, addresses, agent-context, agent-safe, alert-history, alerts, aliases, allow-host, analyze, api-changes, api-collection, apply, archive-source, at, attestation, audit, auto-host, auto-promote, auto-rollback, auto-rollback-slo-burn, auto-update, autoscale, backups, badge, badge-svg, base-image, branch-deploys, branch-env, broker, buckets, build-cache, build-hooks, build-limits, build-settings, build-speed, build-stats, builds, bulk, bundle, canary, cancel-superseded, candidate, cdn, changes, chart-notes, ci, clear-environment, clear-node, clear-project, clone, commands, compose-service, connect, connections, console, container-changes, container-files, container-files-download, containers, contexts, copy-settings, cost, create, database, debug, delete, deploy, deploy-attempts, deploy-compose, deploy-notify-targets, deploy-safety, deploy-search, deploy-spec, deploys, detect, devices, diagnose, diff, disconnect, dockerfile, domains, drift, egress, env, environments, error-tracking, errors, exec, exec-access, expiry, export, files, find-bad-release, follow, follows, freeze, from-run, game-status, get, git-source, git-sources, github-actions, group, guest-link, health, health-detect, health-score, helpers, hook-runs, identity, image-history, images, import-bundle, import-repos, incident, init, inspect, integrations, kafka, keep, links, list, listening-ports, load-check, loadbalancer-import, lock, log-budget, log-drain, log-files, log-pipeline, login-gate, logs, maintenance, metrics, models, move-env, moves, network, next-advisor, next-cache, next-image-cache, office-hours, open, open-network, organizations, overview, pending-changes, placement, plan, pr-env, predeploy-suggest, preflight, preview-env, preview-policy, previews, processes, projects, promote, promote-if-healthy, protect, publish, queues, quiet, rebuild-platform, rebuild-schedule, recently-deleted, registry-login, rehearse, rename, repair, requests, resource-recommendation, resource-usage, restart, restart-history, restart-schedule, restore, revert, revert-to, rollback, run, runtime, runtimes, save-as-template, sbom, sbom-diff, scale, scan, scheduled-tasks, secrets, self-heal, set, set-environment, set-node, set-project, settings, shipped-comments, show, skew, sleep, smoke, split, start, start-after, start-order, status, status-link-create, status-link-revoke, stop, stops, storage, streams, summary, tag, template-upgrade, test-gate, timeline, traces, tracing, tracking, tree, unfollow, unlock, unprotect, unsaved, untag, update, upgrade, upgrade-plan, urls, validate, validate-spec, vault-env, visitors, visual-compare, vitals, volumes, vuln-fix, wait, watch, webhook-deliveries |
+| `apps` | abuse, access, access-search, addresses, agent-context, agent-safe, alert-history, alerts, aliases, allow-host, analyze, api-changes, api-collection, apply, archive-source, at, attestation, audit, auto-host, auto-promote, auto-rollback, auto-rollback-slo-burn, auto-update, autoscale, backups, badge, badge-svg, base-image, branch-deploys, branch-env, broker, buckets, build-cache, build-hooks, build-limits, build-settings, build-speed, build-stats, builds, bulk, bundle, canary, cancel-superseded, candidate, cdn, changes, chart-notes, ci, clear-environment, clear-node, clear-project, clone, commands, compose-service, connect, connections, console, container-changes, container-files, container-files-download, containers, contexts, copy-settings, cost, create, database, debug, delete, deploy, deploy-attempts, deploy-compose, deploy-notify-targets, deploy-safety, deploy-search, deploy-spec, deploys, detect, devices, diagnose, diff, disconnect, dockerfile, domains, drift, egress, env, environments, error-tracking, errors, exec, exec-access, expiry, export, files, find-bad-release, follow, follows, freeze, from-run, game-status, get, git-source, git-sources, github-actions, group, guest-link, health, health-detect, health-score, helpers, hook-runs, identity, image-history, images, import-bundle, import-repos, incident, init, inspect, integrations, kafka, keep, links, list, listening-ports, load-check, loadbalancer-import, lock, log-budget, log-drain, log-files, log-pipeline, login-gate, logs, maintenance, metrics, models, move-env, moves, network, networks, next-advisor, next-cache, next-image-cache, office-hours, open, open-network, organizations, overview, pending-changes, placement, plan, pr-env, predeploy-suggest, preflight, preview-env, preview-policy, previews, processes, projects, promote, promote-if-healthy, protect, publish, queues, quiet, rebuild-platform, rebuild-schedule, recently-deleted, registry-login, rehearse, rename, repair, requests, resource-recommendation, resource-usage, restart, restart-history, restart-schedule, restore, revert, revert-to, rollback, run, runtime, runtimes, save-as-template, sbom, sbom-diff, scale, scan, scheduled-tasks, secrets, self-heal, set, set-environment, set-node, set-project, settings, shipped-comments, show, skew, sleep, smoke, split, start, start-after, start-order, status, status-link-create, status-link-revoke, stop, stops, storage, streams, summary, tag, template-upgrade, terminal-recordings, test-gate, timeline, traces, tracing, tracking, tree, unfollow, unlock, unprotect, unsaved, untag, update, upgrade, upgrade-plan, urls, validate, validate-spec, vault-env, visitors, visual-compare, vitals, volumes, vuln-fix, wait, watch, webhook-deliveries |
 | `archive` | browse, create, delete, download, ls, policy, restore, verify |
 | `assets` | buckets, ls, rm, upload, url, usage |
 | `attention` | fix, history, notify |
@@ -82,8 +82,8 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `costs` | anomalies, budgets, explore, export |
 | `cp` |  |
 | `dashboards` | create, delete, export, import, import-url, list, show |
-| `databases` | access, adopt, advisor, audit, branch, branch-capabilities, catalog, clear-node, clear-project, clone, collation, connect, connection-string, create, delete, drill-assert, dynamo, engine-stats, explorer, export, extensions, external-backups, external-parse, from-sqlite, get, grant-delete, growth, import, import-csv, import-hosted, index-fix, key, keys, link, link-login, links, lint, list, logs, maintain, major-upgrade, major-upgrade-discard, major-upgrade-rollback, major-upgrades, masking, metrics, mongo, move-env, network, notes, params, pending-settings, pooler, probe, provision-discard, provision-retry, provision-stream, public-access, query, query-chart, query-history, redis, redis-usage, replica, resource-recommendation, restore-preview, restore-test, retire, rotate-password, rows, saved-queries, schema, schema-history, sessions, set-node, set-project, set-resources, set-version, sleep, slow-queries, sql-report, sql-schedules, start, status, stop, switch, table-rows, table-structure, tag, tags, tunnel, unblock, untag, upgrade-now, upgrade-policy, upgrades, users, versions, wake |
-| `db` | access, adopt, advisor, audit, branch, branch-capabilities, catalog, clear-node, clear-project, clone, collation, connect, connection-string, create, delete, drill-assert, dynamo, engine-stats, explorer, export, extensions, external-backups, external-parse, from-sqlite, get, grant-delete, growth, import, import-csv, import-hosted, index-fix, key, keys, link, link-login, links, lint, list, logs, maintain, major-upgrade, major-upgrade-discard, major-upgrade-rollback, major-upgrades, masking, metrics, mongo, move-env, network, notes, params, pending-settings, pooler, probe, provision-discard, provision-retry, provision-stream, public-access, query, query-chart, query-history, redis, redis-usage, replica, resource-recommendation, restore-preview, restore-test, retire, rotate-password, rows, saved-queries, schema, schema-history, sessions, set-node, set-project, set-resources, set-version, sleep, slow-queries, sql-report, sql-schedules, start, status, stop, switch, table-rows, table-structure, tag, tags, tunnel, unblock, untag, upgrade-now, upgrade-policy, upgrades, users, versions, wake |
+| `databases` | access, adopt, advisor, ask, audit, backup-days, branch, branch-capabilities, catalog, clear-node, clear-project, clone, collation, connect, connection-string, create, delete, drill-assert, dynamo, engine-stats, explorer, export, extensions, external-backups, external-parse, from-sqlite, get, grant-delete, growth, import, import-csv, import-hosted, index-fix, key, keys, link, link-login, links, lint, list, logs, maintain, major-upgrade, major-upgrade-discard, major-upgrade-rollback, major-upgrades, masking, metrics, mongo, move-env, network, notes, params, pending-settings, pooler, probe, provision-discard, provision-retry, provision-stream, public-access, query, query-chart, query-history, redis, redis-usage, replica, report, resource-recommendation, restore-estimate, restore-preview, restore-test, retire, rotate-password, rows, saved-queries, schema, schema-export, schema-history, sessions, set-node, set-project, set-resources, set-version, sleep, slow-queries, sql-report, sql-schedules, start, status, stop, switch, table-rows, table-structure, tag, tags, tunnel, unblock, untag, upgrade-now, upgrade-policy, upgrades, users, versions, wake |
+| `db` | access, adopt, advisor, ask, audit, backup-days, branch, branch-capabilities, catalog, clear-node, clear-project, clone, collation, connect, connection-string, create, delete, drill-assert, dynamo, engine-stats, explorer, export, extensions, external-backups, external-parse, from-sqlite, get, grant-delete, growth, import, import-csv, import-hosted, index-fix, key, keys, link, link-login, links, lint, list, logs, maintain, major-upgrade, major-upgrade-discard, major-upgrade-rollback, major-upgrades, masking, metrics, mongo, move-env, network, notes, params, pending-settings, pooler, probe, provision-discard, provision-retry, provision-stream, public-access, query, query-chart, query-history, redis, redis-usage, replica, report, resource-recommendation, restore-estimate, restore-preview, restore-test, retire, rotate-password, rows, saved-queries, schema, schema-export, schema-history, sessions, set-node, set-project, set-resources, set-version, sleep, slow-queries, sql-report, sql-schedules, start, status, stop, switch, table-rows, table-structure, tag, tags, tunnel, unblock, untag, upgrade-now, upgrade-policy, upgrades, users, versions, wake |
 | `delete` |  |
 | `delivery-failures` |  |
 | `delivery-metrics` |  |
@@ -100,7 +100,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `docker-guard` | set, status |
 | `docs` |  |
 | `doctor` | client, cloud, disk, explain, macos, node, paths, reachability, selftest, system-check-run, system-checks |
-| `domains` | activity, add, attach, auth-gate, backfill-base-domain, base-wildcard, basic-auth, batch, cache, cert, certificates, changes, check, check-all, client-cert, cloudflare-dns, connect, connectivity, cutover, detach, diagnose, dns, dns-connect, dns-status, doctor, error-pages, fix-dns, fix-https, forwarders, geo, go-live, google-cloud-dns, headers, lan, lan-dns, lan-names, limits, list, maintenance, move, move-all, open-ports, park, parked, ports, preview-domain, provider, publish, published, reach, redirect, redirects, rename, reverse-dns, rollback, route53-dns, search-visibility, security-headers, shield, standalone, standalone-candidates, standalone-validate, summary, tls-cert, tls-check, tuning, unpublish, waf, well-known, www-apply, www-plan |
+| `domains` | activity, add, api-keys, attach, auth-gate, backfill-base-domain, base-wildcard, basic-auth, batch, cache, cert, certificates, changes, check, check-all, client-cert, cloudflare-dns, connect, connectivity, cutover, detach, diagnose, dns, dns-connect, dns-status, doctor, error-pages, fix-dns, fix-https, forwarders, geo, go-live, google-cloud-dns, headers, lan, lan-dns, lan-names, limits, list, maintenance, move, move-all, open-ports, park, parked, ports, preview-domain, provider, publish, published, reach, redirect, redirects, rename, reverse-dns, rollback, route53-dns, search-visibility, security-headers, shield, standalone, standalone-candidates, standalone-validate, summary, tls-cert, tls-check, tls-report, tuning, unpublish, waf, well-known, www-apply, www-plan |
 | `drift` | fix |
 | `edit` |  |
 | `email` | check-domain, groups, log, send, settings, templates, test, tokens |
@@ -114,10 +114,11 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `external-apps` | backup, claim, download, get, list, logs, release, restart, set-project, start, stop, volumes |
 | `feedback` |  |
 | `fields` |  |
+| `file-check` | baseline, compare |
 | `firewall` | allow, delete, deny, edge-series, exposure, ingress, list, restrict, unrestrict |
 | `fixes` | apply, list, preview |
 | `flags` | create, delete, get, list, set |
-| `forms` | create, delete, export, fields, list, remove, snippet, spam, submissions, test, unspam, update |
+| `forms` | create, delete, export, fields, list, recent, remove, snippet, spam, submissions, test, unspam, update |
 | `freeze` | active, create, delete, list |
 | `functions` | capture, copy-settings, delete, deploy, dev, init, invocations, invoke, kv, list, queue, runtimes, triggers |
 | `get` |  |
@@ -157,7 +158,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `me` | appearance, template-favorites |
 | `members` | leave, list, remove, set-role |
 | `metrics` | grafana, investigate, query, top |
-| `migrate` | agent, app-session-cutover, app-session-cutover-verify, app-session-events, app-session-volumes, caprover, checklist, coolify, cutover, db-copy, db-status, dokploy, exit-report, hub, plan, server, status, step, volumes |
+| `migrate` | agent, app-session-cutover, app-session-cutover-verify, app-session-events, app-session-volumes, caprover, checklist, coolify, cpanel, cutover, db-copy, db-status, dokploy, exit-report, hub, plan, server, status, step, volumes |
 | `mobile` | devices, pair |
 | `models` | benchmark, cache, catalog, delete, deploy, endpoint, fit, get, gpus, keys, list, logs, metrics, preflight, residency, restart, rotate-key, sleep, swap-group, usage, wake |
 | `monitors` | create, delete, edit, list, pause, results, resume, rotate-token, update |
@@ -212,6 +213,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `roles` | create, delete, list, update |
 | `rollback` |  |
 | `rollout` | abort, history, pause, restart, resume, set, state, status, undo, waves |
+| `sandbox` | account, box, snapshot, template |
 | `sandboxes` | create, extend, get, list, rm, wait |
 | `schedules` | pressure, spread |
 | `schema` |  |
@@ -236,7 +238,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `status-page` | badge, component, components, domain, get, group, incidents, preview, set, subscriber, subscribers, template, templates, uptime-report, webhook, webhooks |
 | `status-reasons` |  |
 | `storage` | add, buckets, builtin, delete, destinations, list, providers, test |
-| `summary` | app-login-create, app-login-delete, backup-status, backups, backups-fleet, build-farm, changes, client-capabilities, cloud, cloud-access, cloud-resources, cloudflare, connect-info, csp-reports, digitalocean-oauth, existing-databases, expiring-certs, findings, go-live, home, host-readiness, mobile, node-inventory, node-profile, observability, pipelines, security, session-policy-impact, sleep, slo, snmp-history, storage, usage |
+| `summary` | app-login-create, backup-status, backups, backups-fleet, build-farm, changes, client-capabilities, cloud, cloud-access, cloud-resources, cloudflare, connect-info, csp-reports, digitalocean-oauth, existing-databases, expiring-certs, findings, go-live, home, host-readiness, mobile, node-inventory, node-profile, observability, pipelines, security, session-policy-impact, sleep, slo, snmp-history, storage, usage |
 | `supply-chain` | gate, search |
 | `swap` |  |
 | `system` | address, cli-console-commands, cli-console-session, context, db-space, disk, dr-key-create, endpoints, engine, health, host-facts, integrity, local-mode, local-mode-reset, mac-readiness, mirrors, mode-suggestion, mqtt, networks, outages, private-access-apply, processes, provider-status, proxmox, restart, slow-statements, syslog, truenas, unraid, ups, wallboards |
@@ -564,7 +566,7 @@ levelrail-cli apps clone <name> <new-name> [flags]
 levelrail-cli apps delete <name> [flags]
 ```
 
-- `apps create --repo` accepts `ssh://` URLs as well as https. `apps create` registers an existing image or triggers a real build from a git repository. A build with a repository and ref also connects that repository as the app's git source (push trigger) and registers its push webhook, so no separate `apps git-source set` is needed; an existing source for a different repository is kept and the response says so; `--file` reads an [app spec](/app-spec-reference), `--interactive` runs a step-by-step wizard. Required flags missing outside `--interactive` fail with an error instead of prompting. Flags-only creates can set health with `--readiness-path|exec|preset|interval|timeout|expected-status`, the same `--liveness-*` set plus `--liveness-failures`, and `--ready-timeout`; they follow the same rules as `apps health set`.
+- `apps create --repo` accepts `ssh://` URLs as well as https. `apps create` registers an existing image or triggers a real build from a git repository. A build with a repository and ref also connects that repository as the app's git source (push trigger) and registers its push webhook, so no separate `apps git-source set` is needed; an existing source for a different repository is kept and the response says so; `--file` reads an [app spec](/app-spec-reference), `--interactive` runs a step-by-step wizard. Required flags missing outside `--interactive` fail with an error instead of prompting. Flags-only creates can set health with `--readiness-path|exec|preset|port|interval|timeout|expected-status`, the same `--liveness-*` set plus `--liveness-failures`, and `--ready-timeout`; they follow the same rules as `apps health set`.
 - `apps create --wait [--timeout D]` follows the first deploy of an image or git app, then the certificate with `--https`, and prints the URL: exit 0 healthy, 7 failed or timed out, with the known fix printed for a failure. With `--json` the result is the deploy result, as for `apps deploys wait`. On the `--image` path a left out `--port` is read from the image when it declares exactly one, and the new-app preflight (image, domain, host port) runs before anything is created; `--skip-preflight` creates anyway.
 - A failed latest deploy in `apps status` ends with `next: levelrail-cli apps diagnose <name> --fix`. A failed `apps deploys wait` prints the same fix commands as `apps deploy --wait`, without asking.
 - `apps status` shows an app's current reconcile conditions; `apps overview` shows CPU, memory, traffic and errors for every app (or the names given) in one request; `apps network` shows the live traffic path (container port, host port, running).
@@ -573,6 +575,8 @@ levelrail-cli apps delete <name> [flags]
 - `apps create --file` sends a service's `published_ports` (container_port, host_port, protocol tcp or udp). `apps get`, `apps list` and `apps deploy-compose` show them as `53/udp`, and `--json` carries `published_ports`. Refusals print the server message plus a hint.
 - `apps init` writes a starter `app.yaml` offline. Optional field names and hints are read from the embedded schema, and the result is validated before it is written. It refuses to overwrite a file unless `--force` is set.
 - `apps from-run` sends a pasted `docker run` line or compose snippet (argument, `--file` or `--file -` for stdin) to the same plan preview the dashboard uses and prints the plan and warnings; `--json` prints them as JSON. Nothing is created without `--create`, which asks first unless `--yes` is set. It refuses to create while the plan has blocking warnings or missing required env (`--env KEY=VALUE`); `--allow-warnings` overrides blocking warnings only. Host mounts, the Docker socket, privileged, capabilities, devices and host namespaces are always refused.
+- `apps list --any-tag` with repeated `--tag` keeps apps that carry any of them, not all.
+- `templates deploy`, `apps from-run --create` and `import` never replace an app: a taken name is refused.
 - `apps validate-spec <app> --file PATH|-` sends the file to the server and checks it with the deploy-time rules, without deploying or saving. It prints one `error path: message` line per issue and exits 2 when invalid. Files over 1 MiB are rejected before any request. `--json` prints the raw response.
 - `apps listening-ports <app>` shows whether the running container listens on the configured port. It reads the container socket table, so it needs exec enabled for the app; otherwise the note column says why and the verdict is `unknown`.
 - `apps next-advisor <app>` checks the saved config of a Next.js app (shared cache, skew protection, build memory, web vitals) and prints one row per finding with its fix. It needs no build; for other apps it says Next.js was not detected. `--json` prints the raw response.
@@ -682,7 +686,7 @@ levelrail-cli apps deploy <app> (--latest | --commit SHA) --no-cache [flags]   (
 levelrail-cli apps deploy <app> (--dockerfile-file PATH | --dockerfile -) [--context-file PATH ...] [flags]   (build a pasted Dockerfile with no git repository; context files are relative, symlinks refused)
 levelrail-cli apps cancel-superseded enable|disable|status <app-name> [flags]
 levelrail-cli apps auto-rollback enable|disable|status <app-name> [flags]
-levelrail-cli apps autoscale show|set|clear|history <app-name> [flags]
+levelrail-cli apps autoscale list|show|set|clear|history [app-name] [flags]
 levelrail-cli apps cdn get|set|resync <app-name> [flags]   (set takes --proxied on|off|inherit and re-syncs existing DNS records; resync takes --dry-run)
 levelrail-cli apps abuse get|set|dry-run <app-name> [flags]
 levelrail-cli functions init|deploy|list|runtimes|invoke|delete [flags]
@@ -708,11 +712,13 @@ levelrail-cli apps auto-rollback-slo-burn status <app-name> [flags]
 - `apps timeline` shows what happened to an app, newest first: deploys, rollbacks, restarts, env, secret and config changes (key names only, never values), scaling, stop and start, commit statuses posted to the git forge (pipeline runs and MR or PR previews) and connection bindings.
 - `apps image-history` lists the image size of each successful deploy and the change from the one before. It shows 20 deploys unless `--limit` is set (the API caps it at 100), and leaves out deploys with no known size.
 - `apps deploy-search` searches the logs of an app's recent deploys for `--match` (2 to 200 characters). Masked values are never matched, and the output says when results were cut short.
+- `apps autoscale list` shows every app with an autoscale policy. `forms recent` shows the newest form submissions across apps, spam left out (`--limit` caps the count).
 - `apps quiet` lists apps with no deploy and no web traffic for the last `--days` days (default is the `apps.quiet_days` setting). An app without a domain or without telemetry is reported as unknown with the reason. The list can be truncated.
 - `delivery-failures` groups why deploys failed across the apps you can read, with a count, the last time and the apps for each reason. The window defaults to `30d`. `--app` and `--project` cannot be combined.
 - `apps diagnose` explains a failed deploy or crashloop. `--fix` previews the best fix, asks, applies it, redeploys and follows the deploy (preview only without a terminal unless `--yes`; non-zero when no fix exists or the deploy still fails; a healthy app prints `nothing to fix` and exits 0, with `healthy` true in JSON). `--apply-fix N` applies one numbered fix. A failed `apps deploy --wait` offers the same fix. `apps repair` keeps a session for a failed deploy: approve a typed fix, redeploy and report `fixed` only when the new release is healthy (see [Deploy failures](/deploy-failures#repair-a-failed-deploy)). With `--wait` it exits 0 fixed, 5 not fixed, 6 still pending at the timeout. `apps preflight` runs pre-deploy checks (DNS, ports, disk, image, env).
 - `apps start --wait` blocks until the app is ready and `apps stop --wait` until it has stopped: exit 0 done, 5 failed, 6 timed out. It cannot be combined with `--queue-while-offline`.
 - `apps container-changes <app>` lists changed files and a read-only root suggestion; `--apply` and `--undo` set and revert it. See [Container changes](/container-changes).
+- `apps networks <app>` lists the networks the app declares, their subnet, what each running container joined and why a release is blocked.
 - `apps deploy`, `apps rollback`, `apps restart`, `apps start` and `apps stop` exit non-zero with code `node_offline` when the app's node is offline, naming the node and the fix (bring it back, or `apps move` / `nodes drain`). With `--queue-while-offline`, `apps deploy` leaves the app unchanged and the deploy waits until the node is back (cancel it with `apps deploys cancel`; with `--wait` the command exits 7 because nothing was deployed), and the other commands record a `pending` attempt that the node applies when it returns. See [Multi-node](/multi-node#what-an-offline-node-means-for-its-apps).
 - `apps upgrade-plan` prints what moving a template app to the current catalog entry would change (risk, image, env, volume and port changes, blockers) and changes nothing. `apps upgrade` shows the same plan until `--yes` is given, then applies it, follows the release and reports a rollback if one happened; `--no-wait` returns once it has started. See `docs/template-upgrades.md`.
 - `apps freeze` manages deploy freeze windows: a window starts at every match of a 5 field cron expression, evaluated in `--timezone` (default UTC), and lasts `--duration`. While one is active, webhook, pipeline and released deploys are held and run when the window ends; a manual deploy needs `apps deploy --override-freeze --override-reason TEXT`. `set` replaces the app's windows with the one given. Fleet-wide windows are under `settings deploy-freeze`.
@@ -787,6 +793,7 @@ levelrail-cli apps export <name> [--format compose] [--out DIR|-] [flags]
 levelrail-cli apps import-bundle <file|-> [--name NAME] [--dry-run] [--deploy] [--replace --confirm NAME] [flags]
 levelrail-cli apps logs <name> [flags]
 levelrail-cli apps metrics <name> --metric NAME [flags]
+levelrail-cli apps errors issues <name> [flags]
 levelrail-cli apps requests <name> [flags]
 levelrail-cli apps requests start <app> [--for 15m] [flags]
 levelrail-cli apps requests stop <app> [flags]
@@ -815,6 +822,7 @@ levelrail-cli apps scheduled-tasks delete <app> <id> [flags]
 - `apps debug` opens a shell in a copy of an app that will not start and removes the copy when the shell ends (`--keep` leaves it until its time limit). See [Debug a version that will not start](/deploying-apps-operate#debug-a-version-that-will-not-start).
 - `apps console <app>` opens the console the app's template declares (Minecraft: `rcon-cli`) through the same exec path. With no command it opens a terminal; with `-- list` it runs once and prints the output. Templates that declare no console are refused with a pointer to `apps exec`. The console reads its credentials from the container's environment, nothing secret is passed on the command line.
 - `apps tunnel <app> [--service s] [--port p] [--local-port n]` listens on 127.0.0.1 and relays to a private container port, see [app tunnel](/app-tunnel).
+- `apps errors issues` lists the repository issues already opened from an app's errors, with their links.
 - `apps logs` searches an app's stored log entries (`--since 10m`, `--tail N` or `-n N`, `--service S`), or streams live with `--follow`. `--since-deploy` starts at the latest successful deploy (not with `--since` or `--from`, and it works with `--follow`); an app with no successful deploy is an error. On a terminal with no search flag it follows live by default; `--no-follow` and piped or `--json` output give stored entries. For a capped excerpt see `logs query` under [Logs](#logs).
 - `apps requests` shows request rate, errors and latency from the ingress; `apps resource-usage` ranks every app by latest CPU, memory, network and disk usage. The table columns are NAME, CPU, MEMORY, NET RX, NET TX, DISK R and DISK W; DISK R and DISK W are the app's disk read and write rates, and a column shows `-` when no sample exists yet.
 - `apps requests start|stop|list|show|replay` captures the requests hitting one app for a limited time and replays one of them, see [request inspector](/request-inspector). With only an app name, `apps requests` shows the traffic series.
@@ -834,7 +842,7 @@ levelrail-cli apps scheduled-tasks delete <app> <id> [flags]
 
 ```
 levelrail-cli apps health get <name> [flags]
-levelrail-cli apps health set <name> --probe readiness|liveness (--path PATH | --exec CMD | --preset NAME) [--scheme https] [--host HOST] [--tls-skip-verify] [--follow-redirects true|false] [--expected-status 200-399] [--interval 5s] [--timeout 2s] [--failures 3] [--ready-timeout 90s] [flags]
+levelrail-cli apps health set <name> --probe readiness|liveness (--path PATH | --exec CMD | --preset NAME) [--port 9090] [--scheme https] [--host HOST] [--tls-skip-verify] [--follow-redirects true|false] [--expected-status 200-399] [--interval 5s] [--timeout 2s] [--failures 3] [--ready-timeout 90s] [flags]
 levelrail-cli apps health clear <name> [--probe readiness|liveness] [flags]
 levelrail-cli apps health discover <name>
 levelrail-cli apps volumes get <name> [flags]
@@ -863,7 +871,7 @@ levelrail-cli apps build-limits show|set|reset
 levelrail-cli apps build-cache remove <name>|--global
 ```
 
-- `apps health set` sets one probe and keeps the other. A probe is an HTTP(S) check or a command run inside the container (exit 0 is healthy). `--preset` fills path, interval, timeout and failures from a shortcut (`healthz`, `health`, `api-health`, `ping`, `status`, `up`, `actuator`, `readyz`; the list is served by `GET /api/v1/health-presets`, which the dashboard buttons also read); explicit flags win. `apps health discover` probes well-known paths and reports what each one did. `apps health set` and `apps health clear --probe` refuse to write if the health config changed after they read it; run the command again.
+- `apps health set` sets one probe and keeps the other. A probe is an HTTP(S) check or a command run inside the container (exit 0 is healthy). `--port` checks a container port other than the app port (not with `--exec`). `--preset` fills path, interval, timeout and failures from a shortcut (`healthz`, `health`, `api-health`, `ping`, `status`, `up`, `actuator`, `readyz`; the list is served by `GET /api/v1/health-presets`, which the dashboard buttons also read); explicit flags win. `apps health discover` probes well-known paths and reports what each one did. `apps health set` and `apps health clear --probe` refuse to write if the health config changed after they read it; run the command again.
 - `apps volumes` manages named Docker volumes outside a redeploy. The name is lowercase letters, numbers and hyphens starting with a letter; the path is where it mounts in the container.
 - `apps storage set` attaches a connected bucket as object storage and injects its credentials as `S3_*` env vars at container create time. See [Object storage](/object-storage).
 - `apps build-cache` configures the BuildKit remote cache on a storage destination. `--global` applies to every app without its own setting. `clear` is bounded per call; run it again while it reports more to delete. A cache problem never fails a build.
@@ -1084,6 +1092,23 @@ levelrail-cli apps clear-environment <name> [flags]
 - `apps environments clone-preview` shows what cloning would create without applying it; `env-diff` diffs two environments' resolved effective env vars.
 - `apps projects groups` manages folders for apps and databases inside one project, used by [Canvas mode](/canvas-mode). `<group>` is a name or an id; a name that matches more than one group is refused, so use the id. Deleting a group keeps its apps and databases.
 - `apps projects topology` prints a diagram ready graph of a project's apps, databases and volumes. See [Projects and organizations](/projects-and-organizations).
+
+## System file check {#file-check}
+
+```
+levelrail-cli file-check baseline [--baseline FILE] [--json]
+levelrail-cli file-check compare  [--baseline FILE] [--json]
+```
+
+Runs on the server you want to check, without an API login. `baseline` records hashes and permissions of a short list of system files; `compare` lists what was added, removed or changed and exits 1 when something differs, so cron can run it. No file contents are stored. Set `APP_FILE_CHECK_PATHS` to change the list and take a new baseline afterwards.
+
+## cPanel backup preview {#cpanel}
+
+```
+levelrail-cli migrate cpanel backup.tar.gz [--json]
+```
+
+Lists the sites, databases and mailboxes in a cPanel account backup and what cannot be moved. It reads the file locally and changes nothing.
 
 ## Tags
 
@@ -2080,6 +2105,7 @@ Declarative host firewall rules, reconciled onto the control plane's local `ufw`
 
 ```
 levelrail-cli firewall status [flags]
+levelrail-cli firewall protection [flags]
 levelrail-cli firewall enable [--dry-run] [flags]
 levelrail-cli firewall disable [--dry-run] [flags]
 levelrail-cli firewall exposure [--node N] [--probe] [flags]
@@ -2125,13 +2151,13 @@ levelrail-cli security reachability [--recheck] [--fix ID] [flags]
 
 ```
 levelrail-cli flags create <app> --key KEY --name NAME [--description DESC] [--disabled] [--rollout PERCENT] [flags]
-levelrail-cli flags list <app> [flags]
+levelrail-cli flags list [app] [flags]
 levelrail-cli flags get <app> <id> [flags]
 levelrail-cli flags set <app> <id> --name NAME [--description DESC] [--disabled] [--rollout PERCENT] [flags]
 levelrail-cli flags delete <app> <id> [flags]
 levelrail-cli flags evaluate [key] [--targeting-key ID] [--environment NAME] [--attr NAME=VALUE] [flags]
 ```
-A boolean, plus an optional gradual rollout percentage, that the app's own code reads live through `GET /api/v1/flags/evaluate/{key}` with a read scoped API token. Changes take effect immediately with no redeploy. The key is globally unique across the control plane and cannot change after create.
+A boolean, plus an optional gradual rollout percentage, that the app's own code reads live through `GET /api/v1/flags/evaluate/{key}` with a read scoped API token. Changes take effect immediately with no redeploy. The key is globally unique across the control plane and cannot change after create. `flags list` with no app lists the flags of every app you can read.
 
 ## Apply, diff and export {#apply-diff-and-export}
 
@@ -2171,7 +2197,7 @@ See [Multi-node](/multi-node).
 levelrail-cli nodes list [flags]
 levelrail-cli nodes get <id> [flags]
 levelrail-cli nodes wait <id> --for online [--timeout 5m] [--json]
-levelrail-cli nodes delete <id> [--yes] [flags]
+levelrail-cli nodes delete <id> [--yes] [--force [--confirm <id>]] [flags]
 levelrail-cli nodes join-token [flags]
 levelrail-cli nodes reenroll-token <id> [flags]
 levelrail-cli nodes revoke-cert <id> [flags]
@@ -2193,6 +2219,7 @@ levelrail-cli nodes labels <id> [key=value ...] [flags]
 levelrail-cli nodes label <id> <amd64|arm64|key[=value]|-key> ... [flags]
 levelrail-cli nodes taint <id> [key[=value]:Effect ...] [flags]
 levelrail-cli nodes placement app|database NAME [key=value ...] [flags]
+levelrail-cli nodes apply-settings <source-node-id> --to id1,id2 [--sections labels] [--apply] [flags]
 levelrail-cli nodes connectivity [flags]
 levelrail-cli nodes workloads <id> --accepts-app=BOOL --accepts-build=BOOL [flags]
 levelrail-cli nodes health <id> [flags]
@@ -2226,6 +2253,7 @@ levelrail-cli nodes ssh-provisions list|show <id> [flags]
 - `delete` fails while the node still has placements; drain it first. `join-token` mints a one-time enrollment token, shown once. `reenroll-token` mints a one-time token that re-issues a node's agent certificate, keeping its identity, and prints the command to run on the node. `revoke-cert` revokes the certificate and closes the node's session; only a re-enroll token brings it back. `security` prints how the control plane verifies the node (CA and certificate fingerprints, renewal schedule and last failure, 24 hour check counts) and its recent security events; `cert renew` asks a connected node to renew its certificate now. `cert drill` rotates one node's certificate end to end (preflight, renewal request, new certificate, node still online), prints each step and exits non-zero on a failure. The old certificate is never revoked, so a failed drill changes nothing; wait time is `APP_NODE_CERT_DRILL_TIMEOUT` (30s).
 - `cordon` marks a node unschedulable without evacuating it; `uncordon` reverses that; `drain` moves every service and database off a node.
 - `list` shows each node's certificate state and days left (CERT) and agent version (AGENT); `get` adds expiry, last renewal, key origin, platform and commit.
+- `apply-settings` copies labels, thresholds, guardrails and patch safety from one server to others; it previews unless `--apply` is given and exits 1 when a target reports an error.
 - `resource-usage` shows every node's latest CPU, memory and disk usage plus a fleet rollup; `capacity-forecast` projects disk and memory usage forward, roughly how many days until full.
 - `mesh` shows the live WireGuard mesh state and peers; `rotate-key` rotates a node's WireGuard key; `rejoin-mesh` forces an immediate resync for a stuck peer.
 - `providers` manages cloud provider credentials (Hetzner, DigitalOcean) and `provision` creates a server at a provider and enrolls it as a node; `ssh-provision` adopts a machine you already have over SSH. `provisions` and `ssh-provisions` track either through to enrollment. See [Multi-cloud provisioning](/multi-cloud-provisioning).
@@ -2489,7 +2517,7 @@ levelrail-cli audit-log [flags]
 levelrail-cli audit-purge [flags]
 ```
 
-`audit-log` lists every recorded write, deploy and root tier request plus automatic certificate renewals, newest first. Read only requests are not recorded. It needs an admin or root scoped token. Flags: `--limit N`, `--before RFC3339`, `--path`, `--method`, `--client-kind cli|dashboard|mcp|api`, `--agent <name>` (entries made with a token labeled with that agent name), `--search <text>` (case-insensitive substring across actor, ability, method, path and remote address), `--resource domain:<name>|zone:<name>|app:<name>` (one resource's own trail), `--actions <prefixes>` (comma separated action prefixes such as `dns_record.,proxy_route.,domain.`), `--failed` (status 400 or higher), `--csv` (or `--format csv`) with `--output-file FILE`, `--follow` with `--interval D` (print new entries until Ctrl-C). `--agent`, `--search` and `--failed` are applied server side and carry into csv exports.
+`audit-log` lists every recorded write, deploy and root tier request plus automatic certificate renewals, newest first. Read only requests are not recorded. It needs an admin or root scoped token. Flags: `--limit N`, `--before RFC3339`, `--path`, `--method`, `--client-kind cli|dashboard|mcp|api`, `--agent <name>` (entries made with a token labeled with that agent name), `--search <text>` (case-insensitive substring across actor, ability, method, path and remote address), `--resource domain:<name>|zone:<name>|app:<name>` (one resource's own trail), `--actions <prefixes>` (comma separated action prefixes such as `dns_record.,proxy_route.,domain.`), `--failed` (status 400 or higher), `--csv` (or `--format csv`) with `--output-file FILE`, `--follow` with `--interval D` (print new entries until Ctrl-C). `--agent`, `--search` and `--failed` are applied server side and carry into csv exports. `--path-under <path>` shows that request path and everything below it, in exports too.
 
 `audit-purge` deletes every entry older than the retention window (`APP_AUDIT_LOG_RETENTION_DAYS`, default 90 days) right now instead of waiting for the automatic sweep. Security-family entries are kept for `APP_AUDIT_LOG_SECURITY_RETENTION_DAYS` (default 365). It needs an admin or root scoped token.
 
@@ -2778,11 +2806,14 @@ levelrail-cli import cutover plan|run|status|rollback|confirm-dns --session ID -
 levelrail-cli import config [dir] [--out FILE] [--strict] [--json]
 levelrail-cli import config [dir] --emit stack --out DIR [--stack NAME] [--image-repo REPO] [--service S] [--db-version postgres=16]
 levelrail-cli import takeover plan|run|status|rollback [flags]
+levelrail-cli import adopt move <path> <project> --yes [--name app] [flags]
 ```
 
 `import` classifies its input (a GitHub, GitLab, Gitea or Bitbucket repo URL, a `docker run` command, an image reference, a docker-compose.yml or a Dockerfile) and prints a deployment plan. Nothing is created unless `--deploy` is given. `--file -` reads from stdin. `--env KEY=VALUE` is repeatable, and a required variable with no value blocks `--deploy`.
 
 `import <repo-url> --analyze` prints what the New app wizard would suggest (stack, build, port, health path, env variable names, databases) with the evidence for each, and creates nothing. `--apply` creates the suggested databases, the app, the connections, the repository link and the first build; `--base-directory`, `--dockerfile`, `--build-type`, `--name`, `--port` and `--env` override suggestions. See [New app wizard](/new-app-wizard).
+
+`import adopt move` creates a compose project from a folder on the server as a stopped app and copies its volumes. It exits 1 when a volume copy fails. Instance admin only.
 
 `import platform` reads apps, databases and settings from another platform (read only) and creates them here. Use `--dry-run` first. Databases and volumes are created empty; data is not migrated. Re-running skips what was already imported. The source token is read from `APP_IMPORT_SOURCE_TOKEN`, `--token-stdin` or `--token` (which lands in shell history). Other flags: `--only`, `--collision suffix|skip`, `--insecure-tls`, `--allow-private`, `--allow-loopback`. See [migrating from Coolify, Dokploy or CapRover](/migration-agent).
 
@@ -2931,7 +2962,8 @@ levelrail-cli cloud spend <account> --instance-type T [--region R]
 levelrail-cli compose deploy <app> -f compose.yaml [--env-file FILE] [--profile-name P]... [--wait] [--timeout D] [flags]
 levelrail-cli compose deploy <app> --dir DIR [-f FILE] [--env-file FILE] [--dry-run] [--yes] [--wait] [--timeout D] [flags]
 levelrail-cli compose list [flags]
-levelrail-cli compose preview -f compose.yaml [--profile-name P]... [flags]
+levelrail-cli compose preview -f compose.yaml [--app NAME] [--profile-name P]... [--port CHOICE]... [--choices FILE] [flags]
+levelrail-cli compose choices <app> [--port CHOICE]... [--choices FILE] [flags]
 levelrail-cli compose status <app> [flags]
 levelrail-cli compose revisions <app> [flags]
 levelrail-cli compose logs <app> [--service S] [--since 1h] [--tail N] [-f] [flags]
@@ -2945,11 +2977,13 @@ levelrail-cli compose schedules run|runs|pause|resume|rm <app> <service> <id|nam
 - `deploy` deploys or updates a stack and records a numbered revision; `-f -` reads stdin. `--profile-name` enables services behind compose `profiles:`. `--wait` polls every service until it is running or failed and exits 5 if one fails or is still pending after `--timeout` (default 5m, env `LEVELRAIL_APPLY_WAIT_TIMEOUT`, poll pause `LEVELRAIL_APPLY_WAIT_INTERVAL`); with `--json` the output is `{"result": ..., "wait": [...]}`.
 - `deploy --dir` uploads a project folder, builds its `build:` services on the server and deploys the stack. Env files, private keys and credential files are never sent. `--dry-run` lists the files and changes nothing, and `--yes` skips the prompt. On a terminal without `--yes`, `--json` or `--env-file`, a refused deploy that names unset variables offers the ones found in the folder's `.env` (also from `up`): names only are shown, the default is no, and only those names are sent. See [Deploy a compose project from a local folder](/compose-apps#deploy-a-compose-project-from-a-local-folder).
 - `list` (alias `ls`) shows every app deployed from a compose file with its phase, service count and latest revision.
-- `preview` asks the server to parse and check a file without saving anything, lists each service with its generated and required env vars, and exits with code 2 when the file would be rejected.
+- `preview` asks the server to check a file without saving anything. It lists each service with its generated and required env vars, the verdict, the port table, problems with fixes and next steps, and exits with code 2 when the file is invalid or blocked. `--app` keeps that app's current port choices.
+- `choices` shows how an app's ports are published and routed now. With `--port` or `--choices` it applies your answers and redeploys. `deploy` takes the same two flags. See [Choose what happens to each port](/compose-apps#choose-what-happens-to-each-port).
 - `status` prints the stack phase and each service's ready state with the reconciler's reason.
 - `logs` merges recent lines from every service, or hands one service to `apps logs` with `--service`, where `-f` follows it.
 - `redeploy` recreates every service's containers, or one service's.
 - `rollback` re-applies an earlier compose file (default: the one before the latest) as a new revision.
+- `deploy`, `edit` and `clone` take `--override-policy --override-policy-reason TEXT --override-policy-codes CODE,CODE` to pass a [deploy policy](/deploy-policies) block (needs root). `rollback` does not.
 - `down` removes every service and its containers; named volumes and generated secrets are kept unless you pass `--volumes`.
 - `schedules` runs a command on a cron schedule inside one service's running container. `run` starts it now, `runs` prints the history with exit codes, `pause` and `resume` toggle it.
 

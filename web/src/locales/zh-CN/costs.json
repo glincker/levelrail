@@ -1,4 +1,16 @@
 {
+  "feedback": {
+    "loading": "正在加载…",
+    "retry": "重试",
+    "noTargets": "没有可用的目标。",
+    "targetsError": "无法加载目标。",
+    "amountError": "请输入大于零的金额。",
+    "thresholdsError": "请输入用英文逗号分隔的正整数百分比。",
+    "total": "合计",
+    "previousMonth": "上个月",
+    "nextMonth": "下个月",
+    "monthError": "请选择本月或更早的月份。"
+  },
   "title": "成本分析",
   "description": "查看支出随时间的去向、本月预计达到多少，以及哪些预算有风险。数据按你自己设定的价格计算。",
   "error": "无法加载成本：{{message}}",
@@ -187,6 +199,7 @@
     "setPrices": "设置价格"
   },
   "monthly": {
+    "compare": "与 {{month}} 对比",
     "title": "Monthly by project",
     "month": "Month",
     "csv": "Download CSV",

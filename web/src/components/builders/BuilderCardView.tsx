@@ -100,6 +100,11 @@ export function BuilderCardView({
             })}
           />
         </div>
+        {b.recent_failed > 0 ? (
+          <Badge variant="warning">
+            {t('builders.recentFailed', { count: b.recent_failed })}
+          </Badge>
+        ) : null}
         {b.arch ? <Badge variant="muted">{b.arch}</Badge> : null}
       </div>
       <div className="flex items-center gap-3">

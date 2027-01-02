@@ -48,11 +48,11 @@ type samlFlow struct {
 	requestID    string
 	testUser     string
 	// Set only for an account-settings link: who started it, from which session.
-	linkUserID  string
-	sessionHash string
-	nonce       string
-	returnTo    string
-	expires     time.Time
+	linkUserID string
+	sessionID  string
+	nonce      string
+	returnTo   string
+	expires    time.Time
 }
 
 func newSAMLFlowStore() *samlFlowStore { return &samlFlowStore{pending: map[string]samlFlow{}} }

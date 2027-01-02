@@ -27,7 +27,7 @@ var profileTools = map[string]map[string]struct{}{
 	),
 	ProfileIncident: toolSet(
 		"get_attention", "list_apps", "get_app_status", "failure_context", "investigate_app",
-		"diagnose_app_failure", "query_logs", "get_app_logs", "search_all_logs", "log_signatures",
+		"diagnose_app_failure", "query_logs", "get_app_logs", "search_all_logs", "log_volume", "log_signatures",
 		"get_app_timeline", "get_deploy_timeline", "get_deploy_why", "list_deploys", "get_deploy",
 		"get_outage_report", "restart_app", "resume_app", "rollback_app", "wait_for_deploy",
 	),

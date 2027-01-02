@@ -126,7 +126,7 @@ func forwardStep(fw *Forwarders, method, path string) Step {
 			}
 		}
 	}
-	return Step{Stage: KindForwarders, Outcome: "proxied to this domain's app", Final: true}
+	return Step{Stage: KindForwarders, Outcome: "proxied to the route's target", Final: true}
 }
 
 // ForwardedPath is the path the upstream sees after strip and rewrite.

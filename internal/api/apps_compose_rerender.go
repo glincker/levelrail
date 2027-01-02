@@ -151,22 +151,15 @@ func (rt *Router) composeAutoHosts(ctx context.Context, appID string, keys []str
 }
 
 // composeRuntimeDomains is what SERVICE_URL and SERVICE_FQDN resolve to for
-// services the file gives no domain: the member's own domain, else its
-// automatic address.
-func (rt *Router) composeRuntimeDomains(ctx context.Context, appID string, file *compose.File, previous []store.DesiredService) map[string]string {
+// services the file gives no domain: their automatic address. A member's own domain is merged over it.
+func (rt *Router) composeRuntimeDomains(ctx context.Context, appID string, file *compose.File) map[string]string {
 	var webKeys []string
 	for key, svc := range file.Services {
 		if len(svc.Ports) > 0 {
 			webKeys = append(webKeys, key)
 		}
 	}
-	out := rt.composeAutoHosts(ctx, appID, webKeys)
-	for _, m := range previous {
-		if len(m.Domains) > 0 {
-			out[strings.TrimPrefix(m.Name, appID+"-")] = m.Domains[0]
-		}
-	}
-	return out
+	return rt.composeAutoHosts(ctx, appID, webKeys)
 }
 
 // specRuntimeDomains is composeRuntimeDomains for a spec deploy, which names

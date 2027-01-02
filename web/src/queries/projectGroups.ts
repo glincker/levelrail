@@ -2,9 +2,8 @@
 // and PUT .../members (internal/api/project_groups.go).
 
 import { queryOptions, useQueries, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
-import { methodSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 export type ProjectGroupKind = 'app' | 'database'
 
@@ -29,28 +28,18 @@ function base(projectId: string): string {
   return `/api/v1/projects/${encodeURIComponent(projectId)}/groups`
 }
 
-async function send<T>(
+function send<T>(
   url: string,
   method: string,
   body?: unknown,
   signal?: AbortSignal,
 ): Promise<T> {
-  const res = await fetch(url, {
+  return apiRequest<T>(url, {
     method,
-    headers:
-      body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal: methodSignal(method, signal),
+    body,
+    signal,
+    fallbackMessage: 'project groups failed',
   })
-  if (!res.ok) {
-    // 409 and 422 carry the server's own cap or conflict wording.
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `project groups failed: ${res.status}`),
-    )
-  }
-  if (res.status === 204) return undefined as T
-  return (await res.json()) as T
 }
 
 export async function fetchProjectGroups(

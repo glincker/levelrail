@@ -14,7 +14,7 @@ import (
 func registerScheduledTaskTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_scheduled_tasks",
-		Description: "List an app's scheduled tasks: command, cron, enabled, last run (status, exit code, consecutive failures).",
+		Description: "Scheduled tasks: command, cron, enabled, last run and failures.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, []apiclient.ScheduledTaskResource, error) {
 		tasks, err := client.ListScheduledTasks(ctx, in.Name)
 		if err != nil {
@@ -60,7 +60,7 @@ func registerScheduledTaskTools(server *mcp.Server, client *apiclient.Client) {
 }
 
 type runScheduledTaskInput struct {
-	Name string `json:"name" jsonschema:"the app's name that owns the task"`
+	Name string `json:"name" jsonschema:"app name that owns the task"`
 	ID   string `json:"id"`
 }
 
@@ -84,7 +84,7 @@ type scheduledTaskOutput struct {
 }
 
 type scheduledTaskInput struct {
-	Name string `json:"name" jsonschema:"the app's name that owns the task"`
+	Name string `json:"name" jsonschema:"app name that owns the task"`
 	ID   string `json:"id" jsonschema:"the scheduled task's id"`
 	Runs int    `json:"runs,omitempty" jsonschema:"max 50"`
 }

@@ -31,6 +31,8 @@ func TestRun_ComposeDeployWait(t *testing.T) {
 				current := `{"id":"new","status":"succeeded","outcome":"` + tc.outcome + `"}`
 				body := `[]`
 				switch {
+				case r.URL.Path == "/api/v1/compose/preview":
+					body = `{"valid":true,"services":[]}`
 				case r.Method == http.MethodPost:
 					deployed.Store(true)
 					body = `{"app_id":"stack","services":[{"name":"stack-web"}]}`

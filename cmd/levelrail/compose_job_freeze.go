@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"time"
 
@@ -21,6 +22,10 @@ type composeJobStore interface {
 // unknown freeze is the worse mistake for a stack.
 func composeJobFreezeReason(ctx context.Context, db composeJobStore, logger *slog.Logger, member string, now time.Time) string {
 	svc, err := db.GetDesiredService(ctx, member)
+	if err != nil && !errors.Is(err, store.ErrServiceNotFound) {
+		logger.Warn("compose schedule: freeze check failed, tick skipped", slog.String("service", member), slog.String("error", err.Error()))
+		return "skipped: freeze check failed"
+	}
 	if err != nil || svc == nil || svc.AppID == "" || svc.AppID == svc.Name {
 		return ""
 	}

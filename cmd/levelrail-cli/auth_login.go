@@ -244,7 +244,7 @@ func runAuthLogin(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if !printToken {
 		shown.Token = ""
 	}
-	if err := renderResult(stdout, of.Format, of.Query, shown, func() {
+	return renderOrFail(stdout, stderr, of, shown, func() {
 		dir, _ := configDir(prog)
 		_, _ = fmt.Fprintf(stdout, "logged in as %q\n", loginResp.Username)
 		printDashboardAddress(stdout, apiURL, created.Token)
@@ -252,11 +252,7 @@ func runAuthLogin(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		if printToken {
 			_, _ = fmt.Fprintf(stdout, "token value (shown once, not recoverable again): %s\n", created.Token)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // typedServerURL is the address given on this command line as <url> or --api-url, "" when neither.
@@ -310,10 +306,10 @@ func askServerURL(prog string, canAsk bool, stdin io.Reader, stderr io.Writer) (
 func checkIsLevelrail(prog, apiURL string) (*instanceInfo, error) {
 	info, err := apiclient.FetchInstanceInfo(context.Background(), nil, apiURL)
 	if err != nil {
-		return nil, fmt.Errorf("cannot reach a Levelrail server at %s: %w", apiURL, err)
+		return nil, fmt.Errorf("cannot reach a Levelrail server at %s: %w", apiclient.ShownURL(apiURL), err)
 	}
 	if info == nil {
-		return nil, newValidationError("%s does not answer as a Levelrail server, check the address. For a server too old to identify itself: %s login --api-url %s", apiURL, prog, apiURL)
+		return nil, newValidationError("%s does not answer as a Levelrail server, check the address. For a server too old to identify itself: %s login --api-url %s", apiclient.ShownURL(apiURL), prog, apiclient.ShownURL(apiURL))
 	}
 	return info, nil
 }
@@ -334,18 +330,14 @@ func cleartextRefusal(prog, apiURL, profile string, refusal error) error {
 	return withGuidance(newValidationError("%s", refusal.Error()), "",
 		fmt.Sprintf("%s login https://%s%s", prog, host, suffix),
 		// --device because a password session cookie is not sent back over plain http.
-		fmt.Sprintf("%s login %s --insecure-http --device%s   # only on a private network you trust", prog, apiURL, suffix))
+		fmt.Sprintf("%s login %s --insecure-http --device%s   # only on a private network you trust", prog, apiclient.ShownURL(apiURL), suffix))
 }
 
 // reportReused tells the caller an existing login was kept, so nothing new was created on the server.
 func reportReused(st sessionStatus, stdout, stderr io.Writer, of outputFlags) int {
-	if err := renderResult(stdout, of.Format, of.Query, st, func() {
+	return renderOrFail(stdout, stderr, of, st, func() {
 		_, _ = fmt.Fprintf(stdout, "already signed in as %q on profile %q (%s), reusing the saved login: no new session, no approval needed. Pass --force to sign in again.\n", st.Identity, st.Profile, st.APIURL)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // requireHumanForLogin refuses to prompt when nobody is at the terminal, naming the command a person runs instead.
@@ -354,7 +346,7 @@ func requireHumanForLogin(prog, profile, apiURL string, sf sessionFlags, stdin i
 		return nil
 	}
 	return newValidationError("no valid credential for profile %q and this is not a terminal, so no login can be started here. A person must run: %s. Or paste a one-time code from the dashboard's \"Connect CLI\" button: %s login --api-url %s --profile %s --code XXXX-XXXX. State as JSON: %s whoami --json",
-		profile, loginFix(prog, profile, apiURL), prog, apiURL, profile, prog)
+		profile, loginFix(prog, profile, apiURL), prog, apiclient.ShownURL(apiURL), profile, prog)
 }
 
 // expiryString is the RFC3339 form credentials store, empty when the token never expires.

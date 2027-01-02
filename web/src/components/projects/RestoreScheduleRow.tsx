@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { formatDateTime } from '@/lib/formatDate'
 import { useTranslation } from 'react-i18next'
+import { isHiddenError } from '@/lib/attentionIncomplete'
+import { LoadError } from '@/components/LoadError'
 import { ClockGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -95,8 +97,18 @@ function Editor({
 export function RestoreScheduleRow({
   projectId,
 }: Readonly<{ projectId: string }>) {
+  const { t } = useTranslation('projectRestorePoints')
   const q = useRestoreSchedule(projectId)
-  if (!q.data) return null
+  if (!q.data) {
+    if (!q.error || isHiddenError(q.error)) return null
+    return (
+      <LoadError
+        title={t('schedule.title')}
+        error={q.error}
+        onRetry={() => void q.refetch()}
+      />
+    )
+  }
   const d = q.data
   // Re-key on the saved values so the form resets after a successful save.
   return (

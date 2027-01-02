@@ -78,6 +78,9 @@ func runAppVolumeBackupsRestoreAsNew(prog string, args []string, stdout, stderr 
 			},
 			func(ctx context.Context) ([]apiclient.VolumeCloneRestoreResource, error) {
 				return client.ListVolumeCloneRestores(ctx, name, volume)
+			}, waitNext{
+				history: fmt.Sprintf("%s app-volume-backups clone-restores %s %s", prog, name, volume),
+				retry:   fmt.Sprintf("%s app-volume-backups restore-as-new %s %s --backup %s", prog, name, volume, backupID),
 			})
 	}
 
@@ -366,6 +369,10 @@ func restoreAndSwitchVolume(client *Client, o volumeSwitchOptions, stdout, stder
 				_, _ = fmt.Fprintf(stdout, "  %s\n", final.Error)
 			}
 			_, _ = fmt.Fprintf(stdout, "app %q was not changed and still uses %q\n", o.app, plan.from)
+			printWaitNext(stdout, code, waitNext{
+				history: fmt.Sprintf("%s app-volume-backups clone-restores %s %s", o.prog, o.app, o.volume),
+				retry:   fmt.Sprintf("%s app-volume-backups restore-as-new %s %s --backup %s --switch", o.prog, o.app, o.volume, o.backupID),
+			})
 		}); printed != exitOK {
 			return printed
 		}

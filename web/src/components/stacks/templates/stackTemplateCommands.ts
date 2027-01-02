@@ -1,4 +1,5 @@
 import { cliCommand, type ClientBrand } from '../../../lib/cliCommand'
+import { downloadContent } from '../../../lib/download'
 import type { StackTemplateFile } from '../../../types/stackTemplates'
 
 const SAFE = /^[A-Za-z0-9_@%+=:,./-]+$/
@@ -35,14 +36,5 @@ export function joinStackTemplateFiles(
 export function downloadStackTemplateFiles(
   files: readonly StackTemplateFile[],
 ): void {
-  for (const f of files) {
-    const url = URL.createObjectURL(
-      new Blob([f.content], { type: 'text/plain' }),
-    )
-    const a = document.createElement('a')
-    a.href = url
-    a.download = f.name
-    a.click()
-    URL.revokeObjectURL(url)
-  }
+  for (const f of files) downloadContent(f.name, f.content)
 }

@@ -142,6 +142,7 @@ function BrowserBody({ appName, volumeName, backupId }: Props) {
             type="button"
             variant="destructive"
             size="sm"
+            disabled={restore.isPending}
             onClick={() => {
               restore.mutate({ path: target, overwrite: true })
             }}

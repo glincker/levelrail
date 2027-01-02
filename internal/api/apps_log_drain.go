@@ -1,12 +1,14 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
 	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
 
 	"github.com/glincker/levelrail/internal/fielddesc"
 	"github.com/glincker/levelrail/internal/store"
@@ -48,6 +50,39 @@ type setLogDrainRequest struct {
 	Index string `json:"index,omitempty"`
 	// Username switches an elasticsearch drain to basic auth, with Token as the password.
 	Username string `json:"username,omitempty"`
+	// ExpectedType and ExpectedTarget are what the caller was shown; a stored drain that differs refuses the write.
+	ExpectedType   store.LogDrainType `json:"expected_type,omitempty"`
+	ExpectedTarget string             `json:"expected_target,omitempty"`
+}
+
+const logDrainChangedMessage = "the log drain changed since it was read, reload and try again"
+
+// logDrainWrites makes the expectation check, credential write and row update one step, so a refused write stores nothing.
+var logDrainWrites sync.Mutex
+
+type logDrainSwapper interface {
+	SwapServiceLogDrain(ctx context.Context, name string, prev, next *store.LogDrain) error
+}
+
+var _ logDrainSwapper = (*store.DB)(nil)
+
+// saveLogDrain writes next only while the stored drain is still prev.
+func (rt *Router) saveLogDrain(ctx context.Context, name string, prev, next *store.LogDrain) error {
+	if s, ok := rt.apps.(logDrainSwapper); ok {
+		return s.SwapServiceLogDrain(ctx, name, prev, next)
+	}
+	return rt.apps.UpdateServiceLogDrain(ctx, name, next)
+}
+
+// logDrainAsExpected compares against the target as this caller sees it, which may be redacted.
+func (rt *Router) logDrainAsExpected(r *http.Request, req setLogDrainRequest, d *store.LogDrain) bool {
+	if req.ExpectedType == "" && req.ExpectedTarget == "" {
+		return true
+	}
+	if d == nil || (req.ExpectedType != "" && req.ExpectedType != d.Type) {
+		return false
+	}
+	return req.ExpectedTarget == "" || req.ExpectedTarget == rt.notifyTargetFor(r, "", d.Target)
 }
 
 // usesDrainToken is true for the sinks whose credential is the write only token.
@@ -160,6 +195,9 @@ func (rt *Router) handleSetAppLogDrain(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	logDrainWrites.Lock()
+	defer logDrainWrites.Unlock()
+
 	// Check the app first so no secret is written for a name that does not exist.
 	svc, err := rt.apps.GetDesiredService(r.Context(), name)
 	if errors.Is(err, store.ErrServiceNotFound) {
@@ -167,6 +205,10 @@ func (rt *Router) handleSetAppLogDrain(w http.ResponseWriter, r *http.Request) {
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: set app log drain failed", err, slog.String("name", name))
+		return
+	}
+	if !rt.logDrainAsExpected(r, req, svc.LogDrain) {
+		writeError(w, http.StatusConflict, logDrainChangedMessage)
 		return
 	}
 	if r.URL.Query().Get(queryKeepUnset) == "true" {
@@ -190,8 +232,11 @@ func (rt *Router) handleSetAppLogDrain(w http.ResponseWriter, r *http.Request) {
 	} else if !rt.applyLogDrainHeader(w, r, name, &drain, req, svc.LogDrain) {
 		return
 	}
-	if err := rt.apps.UpdateServiceLogDrain(r.Context(), name, &drain); errors.Is(err, store.ErrServiceNotFound) {
+	if err := rt.saveLogDrain(r.Context(), name, svc.LogDrain, &drain); errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
+		return
+	} else if errors.Is(err, store.ErrLogDrainChanged) {
+		writeError(w, http.StatusConflict, logDrainChangedMessage)
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: set app log drain failed", err, slog.String("name", name))
@@ -309,6 +354,8 @@ func checkElasticsearchDrain(req setLogDrainRequest) string {
 // store and live tail untouched.
 func (rt *Router) handleClearAppLogDrain(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
+	logDrainWrites.Lock()
+	defer logDrainWrites.Unlock()
 
 	if rt.secrets != nil {
 		if err := rt.secrets.DeleteAll(r.Context(), store.LogDrainSecretService(name)); err != nil {

@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/humanfmt"
 	"github.com/glincker/levelrail/internal/platformimport"
 )
 
@@ -71,6 +72,61 @@ type Report struct {
 	Notes     []string        `json:"notes,omitempty"`
 	// ReadyToRetire is true only when every resource is imported and none needs a person.
 	ReadyToRetire bool `json:"ready_to_retire"`
+	// Memory is set by the caller from FitMemory, which needs the host's free memory.
+	Memory *MemoryFit `json:"memory,omitempty"`
+}
+
+// Verdicts of MemoryFit.
+const (
+	Fits        = "fits"
+	DoesNotFit  = "does_not_fit"
+	FitsUnknown = "unknown"
+)
+
+// MemoryFit compares the memory limits of the apps to move with the server's available memory.
+type MemoryFit struct {
+	Verdict          string `json:"verdict"`
+	LimitBytes       int64  `json:"limit_bytes"`
+	Apps             int    `json:"apps"`
+	AppsWithoutLimit int    `json:"apps_without_limit"`
+	Databases        int    `json:"databases"`
+	AvailableBytes   int64  `json:"available_bytes,omitempty"`
+}
+
+// FitMemory sums app limits per replica. available is 0 when unreadable. Verdict is "fits"
+// only when every need is known; in verify mode staged apps already use memory, so it stays unknown.
+func FitMemory(d *platformimport.Discovery, plan *platformimport.Plan, mode string, available int64) *MemoryFit {
+	m := &MemoryFit{Verdict: FitsUnknown, AvailableBytes: max(available, 0)}
+	left := map[string]bool{}
+	for _, it := range plan.Report.Items {
+		if it.Status == platformimport.StatusUnsupported || it.Status == platformimport.StatusSkipped {
+			left[it.Kind+"/"+it.SourceID] = true
+		}
+	}
+	for _, a := range d.Apps {
+		if left["app/"+a.SourceID] {
+			continue
+		}
+		m.Apps++
+		if a.MemoryBytes <= 0 {
+			m.AppsWithoutLimit++
+			continue
+		}
+		m.LimitBytes += a.MemoryBytes * int64(max(a.Replicas, 1))
+	}
+	for _, db := range d.Databases {
+		if !left["database/"+db.SourceID] {
+			m.Databases++
+		}
+	}
+	switch {
+	case mode != ModeDryRun || available <= 0:
+	case m.LimitBytes > available:
+		m.Verdict = DoesNotFit
+	case m.Apps > 0 && m.AppsWithoutLimit == 0 && m.Databases == 0:
+		m.Verdict = Fits
+	}
+	return m
 }
 
 // Build assembles the report. plan must come from platformimport.BuildPlan over d.
@@ -142,7 +198,7 @@ func appSubRows(a platformimport.App, it platformimport.Item) []Row {
 		}
 		reason := "the volume is created empty at " + v.ContainerPath
 		if v.SizeBytes > 0 {
-			reason += " (" + humanBytes(v.SizeBytes) + " to copy)"
+			reason += " (" + humanfmt.Bytes(v.SizeBytes) + " to copy)"
 		}
 		rows = append(rows, Row{Kind: "volume", Name: a.Name + "/" + name, Target: target, Outcome: Manual, Reasons: []string{reason},
 			Next: []string{"copy the data with: migrate volumes --source user@host, then confirm the file and byte counts match"}})
@@ -263,17 +319,4 @@ func nonEmpty(s string) []string {
 		return nil
 	}
 	return []string{s}
-}
-
-func humanBytes(n int64) string {
-	const unit = 1024
-	if n < unit {
-		return fmt.Sprintf("%d B", n)
-	}
-	div, exp := int64(unit), 0
-	for m := n / unit; m >= unit; m /= unit {
-		div *= unit
-		exp++
-	}
-	return fmt.Sprintf("%.1f %ciB", float64(n)/float64(div), "KMGTPE"[exp])
 }

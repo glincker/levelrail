@@ -6,10 +6,10 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { readSignal } from '../lib/apiRequest'
-import { nextPollInterval } from '../lib/proxyIntegration'
+import { findProxyDomain, nextPollInterval } from '../lib/proxyIntegration'
 
 export type ProxyKind = 'traefik' | 'nginx' | 'caddy' | 'haproxy' | 'none'
 export type ProxyProviderKind =
@@ -101,6 +101,25 @@ export interface ProxyStep {
   detail: string
 }
 
+// A hand configured proxy that last passed a check.
+export interface ProxyInUse {
+  provider: ProxyProviderKind
+  address: string
+  checked_at: string
+}
+
+export interface ProxyCheckRequest {
+  provider: ProxyProviderKind
+  address: string
+}
+
+export interface ProxyCheckResult {
+  ok: boolean
+  code?: string
+  message: string
+  warning?: string
+}
+
 export interface ProxyIntegration {
   detected: DetectedProxy
   settings: ProxySettings
@@ -109,6 +128,7 @@ export interface ProxyIntegration {
   steps: ProxyStep[]
   provider?: ProxyProviderKind
   providers?: ProxyProvider[]
+  in_use?: ProxyInUse
 }
 
 export interface ProxySetupRequest {
@@ -133,19 +153,23 @@ export const proxyIntegrationKeys = {
 
 const BASE = '/api/v1/system/proxy-integration'
 
+async function readJson<T>(res: Response, action: string): Promise<T> {
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `${action} failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as T
+}
+
 // 404 and 501 mean this server version has no proxy integration: null, not an error.
 export async function fetchProxyIntegration(
   signal?: AbortSignal,
 ): Promise<ProxyIntegration | null> {
   const res = await fetch(BASE, { signal: readSignal(signal) })
   if (res.status === 404 || res.status === 501) return null
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `proxy integration failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ProxyIntegration
+  return readJson<ProxyIntegration>(res, 'proxy integration')
 }
 
 export function proxyIntegrationQueryOptions() {
@@ -157,38 +181,64 @@ export function proxyIntegrationQueryOptions() {
   })
 }
 
-// Polls only while a domain is not live, and at most MAX_POLLS times.
+// Polls only while a domain is not live, and at most MAX_POLLS times. The
+// budget counts finished fetches: refetchInterval runs far more often than that.
 export function useProxyIntegration() {
-  const polls = useRef(0)
+  const queryClient = useQueryClient()
+  const fetchCount = () => {
+    const state = queryClient.getQueryState(proxyIntegrationKeys.all)
+    return (state?.dataUpdateCount ?? 0) + (state?.errorUpdateCount ?? 0)
+  }
+  const [mountedAt] = useState(fetchCount)
+  const baseline = useRef(mountedAt)
   const query = useQuery({
     ...proxyIntegrationQueryOptions(),
     refetchInterval: (q) => {
-      const next = nextPollInterval(q.state.data, polls.current)
-      if (next !== false) polls.current += 1
-      return next
+      const fetches = q.state.dataUpdateCount + q.state.errorUpdateCount
+      // The first load is not a poll.
+      return nextPollInterval(q.state.data, fetches - baseline.current - 1)
     },
   })
   return {
     ...query,
     restartPolling: () => {
-      polls.current = 0
+      baseline.current = fetchCount()
     },
   }
 }
 
-async function post<T>(path: string, body?: unknown): Promise<T> {
+async function send<T>(
+  method: 'POST' | 'PUT',
+  path: string,
+  body?: unknown,
+  action = 'proxy integration',
+): Promise<T> {
   const res = await fetch(path, {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `proxy integration failed: ${res.status}`),
-    )
-  }
-  return (await res.json().catch(() => ({}))) as T
+  return readJson<T>(res, action)
+}
+
+// Verify answers with the whole integration. No domain verifies every route.
+export function verifyProxyRoutes(
+  domain?: string,
+  retry = false,
+): Promise<ProxyIntegration> {
+  const query = domain
+    ? `?domain=${encodeURIComponent(domain)}${retry ? '&retry=1' : ''}`
+    : ''
+  return send('POST', `${BASE}/verify${query}`)
+}
+
+async function verifyDomain(
+  domain: string,
+  retry = false,
+): Promise<ProxyDomain> {
+  const row = findProxyDomain(await verifyProxyRoutes(domain, retry), domain)
+  if (!row) throw new ApiError(404, `${domain} is not routed by this instance`)
+  return row
 }
 
 function useInvalidating<V, R>(fn: (vars: V) => Promise<R>) {
@@ -203,43 +253,53 @@ function useInvalidating<V, R>(fn: (vars: V) => Promise<R>) {
 
 export function useSetupProxyIntegration() {
   return useInvalidating<ProxySetupRequest, ProxySetupResult>((req) =>
-    post(`${BASE}/setup`, req),
+    send('POST', `${BASE}/setup`, req),
+  )
+}
+
+// Partial update: the server keeps every ingress field that is not sent.
+export function useTrustProxyTLS() {
+  return useInvalidating<void, unknown>(() =>
+    send(
+      'PUT',
+      '/api/v1/settings/ingress',
+      { tls_terminated_upstream: true },
+      'update ingress settings',
+    ),
   )
 }
 
 export function useApplyProxyIntegration() {
-  return useInvalidating<void, ProxyIntegration>(() => post(`${BASE}/apply`))
+  return useInvalidating<void, ProxyIntegration>(() =>
+    send('POST', `${BASE}/apply`),
+  )
+}
+
+// Sends one request through the user's own proxy; a pass saves it as in use.
+export function useCheckProxy() {
+  return useInvalidating<ProxyCheckRequest, ProxyCheckResult>((req) =>
+    send('POST', `${BASE}/check`, req, 'proxy check'),
+  )
 }
 
 export function useVerifyProxyDomain() {
-  return useInvalidating<string, ProxyDomain>((domain) =>
-    post(`${BASE}/verify?domain=${encodeURIComponent(domain)}`),
-  )
+  return useInvalidating<string, ProxyDomain>((domain) => verifyDomain(domain))
 }
 
 // Makes the proxy re-attempt a failed certificate request, then verifies.
 export function useRetryProxyCert() {
   return useInvalidating<string, ProxyDomain>((domain) =>
-    post(`${BASE}/verify?domain=${encodeURIComponent(domain)}&retry=1`),
+    verifyDomain(domain, true),
   )
 }
 
 export function useUpdateProxySettings() {
-  return useInvalidating<ProxySettings, ProxySettings>(async (settings) => {
-    const res = await fetch('/api/v1/settings/proxy-integration', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(settings),
-    })
-    if (!res.ok) {
-      throw new ApiError(
-        res.status,
-        await readErrorMessage(
-          res,
-          `save proxy settings failed: ${res.status}`,
-        ),
-      )
-    }
-    return (await res.json()) as ProxySettings
-  })
+  return useInvalidating<ProxySettings, ProxySettings>((settings) =>
+    send(
+      'PUT',
+      '/api/v1/settings/proxy-integration',
+      settings,
+      'save proxy settings',
+    ),
+  )
 }

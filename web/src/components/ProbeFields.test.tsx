@@ -25,6 +25,7 @@ const probe = {
   intervalSeconds: '15',
   timeoutSeconds: '4',
   failures: '',
+  port: '',
 }
 
 function Harness() {

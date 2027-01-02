@@ -257,11 +257,13 @@ func freezeOverrideNoteFrom(ctx context.Context) string {
 const (
 	freezeCheckFailedPrefix = "refused: the deploy freeze could not be checked,"
 	serverCheckFailedPrefix = "refused: the app's server could not be checked,"
+	emergencyLockRefusal    = "refused: deploys are locked by an emergency lock,"
+	queueFailedPrefix       = "deferred: the deploy could not be queued behind the running one"
 )
 
-// holdCheckFailed reports whether holdIfFrozen refused because it could not decide, so the caller retries later.
+// holdCheckFailed reports whether a deploy was refused because its state could not be read or saved, so the caller retries later.
 func holdCheckFailed(msg string) bool {
-	return strings.HasPrefix(msg, freezeCheckFailedPrefix) || strings.HasPrefix(msg, serverCheckFailedPrefix)
+	return strings.HasPrefix(msg, freezeCheckFailedPrefix) || strings.HasPrefix(msg, serverCheckFailedPrefix) || strings.HasPrefix(msg, orderCheckFailedPrefix) || strings.HasPrefix(msg, queueFailedPrefix)
 }
 
 // holdIfFrozen parks an automatic git deploy during a freeze window, or while its server is offline. origin is required: it and the
@@ -269,7 +271,7 @@ func holdCheckFailed(msg string) bool {
 func (rt *Router) holdIfFrozen(ctx context.Context, name string, req deploy.HeldRequest, image, origin string) (bool, string) {
 	// A lock refuses the push instead of holding it, so an unlock never replays it; a saved override does not apply.
 	if rt.emergencyLockedNow(ctx) {
-		return true, "refused: deploys are locked by an emergency lock, push again after it is lifted\n"
+		return true, emergencyLockRefusal + " push again after it is lifted\n"
 	}
 	// Before the override check: a freeze override never covers a protected app.
 	if !req.LostImage {

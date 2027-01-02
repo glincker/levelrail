@@ -347,3 +347,19 @@ func TestRunRecoverAdmin_UnknownNameNeedsCreate(t *testing.T) {
 		t.Fatalf("typo created a user: %v", err)
 	}
 }
+
+func TestRunRecoverAdmin_WarnsOnWeakOperatorPasswordWithoutPrintingIt(t *testing.T) {
+	ctx := context.Background()
+	dbPath := filepath.Join(t.TempDir(), "levelrail.db")
+	var stdout bytes.Buffer
+
+	err := runRecoverAdmin(ctx, slog.New(slog.DiscardHandler), []string{"--username", "admin", "--create", "--password", "password123"}, &stdout, func(ctx context.Context) (*store.DB, error) {
+		return store.Open(ctx, dbPath)
+	})
+	if err != nil {
+		t.Fatalf("a weak password must warn, not refuse: %v", err)
+	}
+	if !strings.Contains(stdout.String(), "warning: weak password") || strings.Contains(stdout.String(), "password123") {
+		t.Errorf("stdout = %q", stdout.String())
+	}
+}

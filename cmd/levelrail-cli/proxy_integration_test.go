@@ -96,3 +96,38 @@ func TestProxyIntegrationCLIRejectsUnknownFlag(t *testing.T) {
 		t.Errorf("error line or help pointer missing: %s", stderr.String())
 	}
 }
+
+func TestProxyCheckCLI(t *testing.T) {
+	for _, tc := range []struct {
+		name, reply string
+		want        int
+		wantOut     []string
+	}{
+		{"passes", `{"ok":true,"message":"Levelrail answered."}`, exitOK, []string{"in use: Levelrail answered."}},
+		{"fails", `{"ok":false,"code":"proxy_no_route","message":"No route."}`, exitCheckFailed, []string{"not working (proxy_no_route): No route."}},
+		{"loops", `{"ok":false,"code":"redirect_loop","message":"Loop."}`, exitCheckFailed, []string{"fix: levelrail-cli-test settings ingress set --tls-terminated-upstream", "false -> true"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var got proxyCall
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				b, _ := io.ReadAll(r.Body)
+				got = proxyCall{r.Method, r.URL.RequestURI(), string(b)}
+				_, _ = io.WriteString(w, tc.reply)
+			}))
+			defer srv.Close()
+			var stdout, stderr bytes.Buffer
+			code := run("levelrail-cli-test", []string{"proxy", "check", "--provider", "nginx", "--address", "10.0.0.5", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+			if code != tc.want {
+				t.Fatalf("exit = %d, want %d: %s", code, tc.want, stderr.String())
+			}
+			if want := (proxyCall{"POST", "/api/v1/system/proxy-integration/check", `{"provider":"nginx","address":"10.0.0.5"}`}); got != want {
+				t.Errorf("call = %+v", got)
+			}
+			for _, w := range tc.wantOut {
+				if !strings.Contains(stdout.String(), w) {
+					t.Errorf("stdout lacks %q: %s", w, stdout.String())
+				}
+			}
+		})
+	}
+}

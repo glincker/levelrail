@@ -407,7 +407,9 @@
       "deleteSnapshotBody": "Excluir o snapshot {{id}}? Esta ação não pode ser desfeita.",
       "useInLevelrail": "Usar no Levelrail",
       "connected": "Abrir o banco {{name}}",
-      "connectedNote": "A senha fica na AWS, então adicione-a ao banco antes de conectar."
+      "connectedNote": "A senha fica na AWS, então adicione-a ao banco antes de conectar.",
+      "stopTitle": "Parar {{name}}?",
+      "stopBody": "O banco de dados fica offline até ser iniciado novamente."
     },
     "elasticache": {
       "title": "Caches (ElastiCache)",
@@ -419,7 +421,9 @@
       "delete": "Excluir",
       "deleteTitle": "Excluir este cache",
       "deleteBody": "Isso remove o cache e seus dados. Digite o nome para confirmar. Um snapshot final mantém uma cópia.",
-      "finalSnapshot": "Nome do snapshot final (opcional)"
+      "finalSnapshot": "Nome do snapshot final (opcional)",
+      "rebootTitle": "Reiniciar {{name}}?",
+      "rebootBody": "Os dados mantidos em memória neste nó são perdidos."
     },
     "lightsail": {
       "title": "Servidores simples (Lightsail)",
@@ -434,7 +438,11 @@
       "staticIps": "IPs estáticos",
       "noStaticIps": "Nenhum IP estático nesta região.",
       "heldBy": "Em uso por {{name}}",
-      "unattached": "Sem vínculo"
+      "unattached": "Sem vínculo",
+      "stopTitle": "Parar {{name}}?",
+      "stopBody": "O servidor fica offline até você iniciá-lo novamente.",
+      "rebootTitle": "Reiniciar {{name}}?",
+      "rebootBody": "O servidor fica indisponível enquanto reinicia."
     },
     "ebs": {
       "title": "Volumes e snapshots (EBS)",

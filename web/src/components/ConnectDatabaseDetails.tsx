@@ -120,6 +120,9 @@ export function ConnectDatabaseDetails({
       <div className="space-y-1">
         <Label htmlFor="ext-name">{t('external.connect.fields.name')}</Label>
         <Input
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
           id="ext-name"
           value={form.name}
           onChange={(e) => {
@@ -157,6 +160,10 @@ export function ConnectDatabaseDetails({
         <div className="space-y-1">
           <Label htmlFor="ext-host">{t('external.connect.fields.host')}</Label>
           <Input
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            inputMode="url"
             id="ext-host"
             value={form.host}
             onChange={(e) => {
@@ -167,6 +174,9 @@ export function ConnectDatabaseDetails({
         <div className="space-y-1">
           <Label htmlFor="ext-port">{t('external.connect.fields.port')}</Label>
           <Input
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
             id="ext-port"
             inputMode="numeric"
             value={form.port}
@@ -185,6 +195,9 @@ export function ConnectDatabaseDetails({
           {t('external.connect.fields.network')}
         </Label>
         <Input
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
           id="ext-network"
           value={form.network}
           onChange={(e) => {
@@ -200,6 +213,9 @@ export function ConnectDatabaseDetails({
         <div className="space-y-1">
           <Label htmlFor="ext-user">{t('external.connect.fields.user')}</Label>
           <Input
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
             id="ext-user"
             autoComplete="off"
             value={form.username}
@@ -213,6 +229,9 @@ export function ConnectDatabaseDetails({
             {t('external.connect.fields.password')}
           </Label>
           <Input
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
             id="ext-password"
             type="password"
             autoComplete="new-password"
@@ -233,6 +252,9 @@ export function ConnectDatabaseDetails({
             {t('external.connect.fields.database')}
           </Label>
           <Input
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
             id="ext-database"
             value={form.database}
             onChange={(e) => {

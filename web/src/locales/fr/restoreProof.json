@@ -19,5 +19,12 @@
   "summaryNone": "Pas encore de preuve complète, {{proven}} ressources sur {{total}} prouvées.",
   "localOnly": "Les tests de restauration exigent une destination de sauvegarde distante. Connectez-en une ici, puis choisissez-la pour les sauvegardes de cette application.",
   "noBackup": "Le test de restauration nécessite au moins une sauvegarde. Lancez-en une depuis la page des sauvegardes.",
-  "openBackups": "Ouvrir les sauvegardes"
+  "openBackups": "Ouvrir les sauvegardes",
+  "notMeasured": "non mesuré",
+  "recovery": "Restauré en {{value}}, mesuré {{age}}",
+  "recoveryNone": "Temps de restauration : non mesuré",
+  "dataWindow": "Fenêtre de données : {{value}}",
+  "appRecovery": "Temps de restauration de l'app : {{value}}.",
+  "appRecoverySum": "Temps de restauration de l'app : {{value}} (somme de restaurations séparées).",
+  "appDataWindow": "Fenêtre de données de l'app : {{value}}."
 }

@@ -246,7 +246,7 @@ func (rt *Router) handleUnlinkProvider(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rt.recordAccountActionDetail(r, userID, viaSession, accountEventProviderUnlinked, http.StatusNoContent, provider)
-	rt.mailAccountChange(r.Context(), userID, accountEventProviderUnlinked)
+	rt.mailOwnAccountChange(r, userID, accountEventProviderUnlinked)
 	w.WriteHeader(http.StatusNoContent)
 }
 

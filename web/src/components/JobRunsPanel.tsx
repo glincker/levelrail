@@ -1,3 +1,4 @@
+import { ExportCsvButton } from '@/components/export/ExportCsvButton'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ClockGlassIcon } from '@thesvg/ui-react'
 import { useState, type ReactElement } from 'react'
@@ -48,6 +49,7 @@ import { JobStatusBadge } from './JobStatusBadge'
 import { activeClient } from '../lib/cliCommand'
 import { commandToDisplay, shellScript } from '../lib/jobForm'
 import { formatDateTime } from '@/lib/formatDate'
+import { formatShortMs } from '@/lib/format'
 
 const STATUSES: ScheduledTaskRunStatus[] = [
   'running',
@@ -227,13 +229,6 @@ function RerunDialog({ appName, run }: { appName: string; run: JobRun }) {
   )
 }
 
-function formatDuration(ms: number): string {
-  if (ms < 1000) return `${ms} ms`
-  const s = ms / 1000
-  if (s < 60) return `${s.toFixed(1)} s`
-  return `${Math.floor(s / 60)} m ${Math.round(s % 60)} s`
-}
-
 const BAR_WIDTH = 8
 const BAR_GAP = 3
 const TREND_HEIGHT = 40
@@ -276,13 +271,15 @@ function DurationTrend({ runs }: { runs: JobRun[] }) {
               height={h}
               className={BAR_CLASS[r.status] ?? 'fill-muted-foreground'}
             >
-              <title>{`${formatDateTime(new Date(r.started_at))}: ${formatDuration(r.duration_ms)}`}</title>
+              <title>{`${formatDateTime(new Date(r.started_at))}: ${formatShortMs(r.duration_ms, { minutes: true })}`}</title>
             </rect>
           )
         })}
       </svg>
       <figcaption className="text-xs text-muted-foreground">
-        {t('history.trendCaption', { max: formatDuration(max) })}
+        {t('history.trendCaption', {
+          max: formatShortMs(max, { minutes: true }),
+        })}
       </figcaption>
     </figure>
   )
@@ -473,7 +470,9 @@ export function JobRunsPanel({
       priority: 3,
       cell: (run) => (
         <span className="text-xs">
-          {run.status === 'running' ? '-' : formatDuration(run.duration_ms)}
+          {run.status === 'running'
+            ? '-'
+            : formatShortMs(run.duration_ms, { minutes: true })}
         </span>
       ),
     },
@@ -603,6 +602,38 @@ export function JobRunsPanel({
           </Select>
         </form>
       </div>
+
+      {runs.length > 0 ? (
+        <div className="mt-3 flex justify-end">
+          <ExportCsvButton
+            filename={`${appName}-job-runs.csv`}
+            rows={() => [
+              [
+                t('history.columns.job'),
+                t('history.columns.status'),
+                t('history.columns.started'),
+                t('history.columns.trigger'),
+                t('history.columns.duration'),
+                t('history.columns.exit'),
+                t('history.columns.attempts'),
+                t('history.columns.node'),
+              ],
+              ...runs.map((r) => [
+                r.job_name || r.task_id,
+                t(`status.${r.status}`),
+                r.started_at,
+                t(`trigger.${r.trigger}`),
+                r.status === 'running'
+                  ? ''
+                  : formatShortMs(r.duration_ms, { minutes: true }),
+                r.exit_code === undefined ? '' : String(r.exit_code),
+                String(r.attempts),
+                r.node_id || t('localNode'),
+              ]),
+            ]}
+          />
+        </div>
+      ) : null}
 
       <DurationTrend runs={runs} />
 

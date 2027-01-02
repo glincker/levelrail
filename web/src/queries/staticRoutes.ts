@@ -2,8 +2,8 @@
 // (internal/api/static_routes.go), plus the test-a-URL and lint calls.
 
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
-import { methodSignal } from '../lib/apiRequest'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '@/lib/apiRequest'
 
 export interface StaticRule {
   source: string
@@ -69,26 +69,18 @@ export const staticRoutesKeys = {
 const base = (app: string) =>
   `/api/v1/apps/${encodeURIComponent(app)}/static-routes`
 
-async function send<T>(
+function send<T>(
   url: string,
   what: string,
   body?: unknown,
   signal?: AbortSignal,
 ): Promise<T> {
-  const res = await fetch(url, {
+  return apiRequest<T>(url, {
     method: body === undefined ? 'GET' : 'POST',
-    headers:
-      body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal: methodSignal(body === undefined ? 'GET' : 'POST', signal),
+    body,
+    signal,
+    fallbackMessage: `${what} failed`,
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
 }
 
 export function useStaticRoutes(app: string) {

@@ -79,3 +79,12 @@ func TestEndpointAndCreds(t *testing.T) {
 		t.Fatal("secret printed")
 	}
 }
+
+func TestDefaultOptionsMaxAttempts(t *testing.T) {
+	for in, want := range map[string]int{"": 3, "7": 7, "0": 3, "-1": 3, "99999999999999999999": 3, "x": 3} {
+		t.Setenv("APP_AWSX_MAX_ATTEMPTS", in)
+		if got := awsx.DefaultOptions(awsx.Credentials{}).MaxAttempts; got != want {
+			t.Errorf("APP_AWSX_MAX_ATTEMPTS=%q: MaxAttempts = %d, want %d", in, got, want)
+		}
+	}
+}

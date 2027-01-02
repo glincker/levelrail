@@ -1,0 +1,11 @@
+{
+  "title": "Volumen de registros",
+  "hint": "Arrastra o pulsa las barras para fijar el intervalo",
+  "errors": "Errores",
+  "warnings": "Advertencias",
+  "other": "Otros",
+  "bucketLabel": "{{time}}: líneas {{total}}, errores {{errors}}, advertencias {{warnings}}",
+  "tableCaption": "Líneas de registro por tramo de tiempo",
+  "time": "Hora",
+  "total": "Total"
+}

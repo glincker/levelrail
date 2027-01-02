@@ -1,15 +1,21 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { AllI18n } from '@/test/allI18n'
+import { renderWithQueryI18n } from '@/test/renderWithQuery'
 import type { CoverageRow, CoverageState } from '../../types/backupCoverage'
 import { CoverageList } from './CoverageList'
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>,
 }))
-vi.mock('./CoverageRowActions', () => ({ CoverageRowActions: () => null }))
+vi.mock('./CoverageRowActions', () => ({
+  CoverageRowActions: () => null,
+  ProtectButton: () => null,
+  DatabaseBackupNow: () => null,
+  VolumeBackupNow: () => null,
+  ProveRestoreButton: () => null,
+}))
 vi.mock('./drillRefusal', () => ({
   useDrillRefusedTargetIds: () => new Set<string>(),
 }))
@@ -25,9 +31,9 @@ const row = (name: string, state: CoverageState): CoverageRow => ({
 })
 
 function renderList(rows: CoverageRow[]) {
-  render(<CoverageList rows={rows} targets={[]} onNeedTarget={() => {}} />, {
-    wrapper: AllI18n,
-  })
+  renderWithQueryI18n(
+    <CoverageList rows={rows} targets={[]} onNeedTarget={() => {}} />,
+  )
 }
 
 describe('CoverageList filters', () => {

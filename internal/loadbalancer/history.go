@@ -2,8 +2,9 @@ package loadbalancer
 
 import (
 	"os"
-	"strconv"
 	"time"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // HistoryConfig bounds the in-memory per-upstream history.
@@ -30,17 +31,11 @@ func HistoryConfigFromEnv() HistoryConfig {
 }
 
 func envInt(key string, def int) int {
-	if n, err := strconv.Atoi(os.Getenv(key)); err == nil && n > 0 {
-		return n
-	}
-	return def
+	return envnum.IntPos(os.Getenv(key), def)
 }
 
 func envDuration(key string, def time.Duration) time.Duration {
-	if d, err := time.ParseDuration(os.Getenv(key)); err == nil && d > 0 {
-		return d
-	}
-	return def
+	return envnum.DurationPos(os.Getenv(key), def)
 }
 
 // CheckRecord is one health probe outcome.

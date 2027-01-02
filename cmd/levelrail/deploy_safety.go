@@ -13,6 +13,7 @@ import (
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/dockerguard"
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	registryreconcile "github.com/glincker/levelrail/internal/reconcile/registry"
@@ -76,17 +77,14 @@ func deployMaxConcurrent(logger *slog.Logger) int {
 // or invalid. "0" is a valid value.
 // envIntOr and envFloatOr read a non-negative number, falling back to def on an unset or bad value.
 func envIntOr(name string, def int) int {
-	if n, err := strconv.Atoi(os.Getenv(name)); err == nil && n >= 0 {
+	if n := envnum.Int(os.Getenv(name), def); n >= 0 {
 		return n
 	}
 	return def
 }
 
 func envFloatOr(name string, def float64) float64 {
-	if f, err := strconv.ParseFloat(os.Getenv(name), 64); err == nil && f >= 0 {
-		return f
-	}
-	return def
+	return envnum.FloatNonNeg(os.Getenv(name), def)
 }
 
 func envDurationOr(logger *slog.Logger, name string, def time.Duration) time.Duration {

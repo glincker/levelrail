@@ -3,10 +3,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
+import { DialogTrigger } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Textarea } from '@/components/ui/textarea'
-import { ApiError, readErrorMessage } from '../../lib/apiError'
+import { apiRequest } from '../../lib/apiRequest'
 
 type Field = {
   key: string
@@ -32,13 +33,10 @@ type Result = {
   message?: string
 }
 
-async function send<T>(url: string, init?: RequestInit) {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(res.status, await readErrorMessage(res, res.statusText))
-  }
-  return (await res.json()) as T
-}
+const send = <T,>(
+  url: string,
+  options?: { method?: string; body?: unknown; signal?: AbortSignal },
+) => apiRequest<T>(url, { ...options, fallbackMessage: 'reconfigure failed' })
 
 export function ReconfigureDialog({ appId }: { appId: string }) {
   const { t } = useTranslation('compose')
@@ -57,13 +55,12 @@ export function ReconfigureDialog({ appId }: { appId: string }) {
     mutationFn: (dryRun: boolean) =>
       send<Result>(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: {
           env,
           domains,
           revision: form.data?.revision,
           dry_run: dryRun,
-        }),
+        },
       }),
     onSuccess: (res) => {
       if (res.applied) void queryClient.invalidateQueries()
@@ -89,9 +86,11 @@ export function ReconfigureDialog({ appId }: { appId: string }) {
       title={t('reconfigure.title', { app: appId })}
       subtitle={t('reconfigure.description')}
       trigger={
-        <Button type="button" size="sm" variant="outline">
+        <DialogTrigger
+          render={<Button type="button" size="sm" variant="outline" />}
+        >
           {t('reconfigure.open')}
-        </Button>
+        </DialogTrigger>
       }
     >
       <div className="space-y-3 text-sm">

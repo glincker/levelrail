@@ -79,11 +79,6 @@ type Thresholds struct {
 	BlockPct   int `json:"block_pct,omitempty"`
 }
 
-// ThresholdsFromPressure maps a ladder config (read from live settings by the caller) onto the guard thresholds.
-func ThresholdsFromPressure(c diskpressure.Config, reserveMB int) Thresholds {
-	return Thresholds{LowFree: c.WarnFree, CriticalFree: c.BlockFree, Reserve: int64(reserveMB) * mib, WarnPct: c.WarnPct, PreviewPct: c.PreviewPct, BlockPct: c.BlockPct}
-}
-
 // ThresholdsFromEnv reads the thresholds, falling back to defaults on unset or invalid values.
 func ThresholdsFromEnv(lookup func(string) (string, bool)) Thresholds {
 	read := func(name string, def int64) int64 {
@@ -366,14 +361,6 @@ func (g *Guard) syncReserve(st Status) {
 	if err := writeReserve(g.reserve, th.Reserve); err != nil {
 		g.logger.Warn("diskguard: could not create the disk reserve", slog.String("error", err.Error()))
 	}
-}
-
-// ReleaseReserve drops the reserve now, for a caller that just saw ENOSPC.
-func (g *Guard) ReleaseReserve() bool {
-	if g == nil || g.reserve == "" {
-		return false
-	}
-	return os.Remove(g.reserve) == nil
 }
 
 func writeReserve(path string, size int64) (err error) {

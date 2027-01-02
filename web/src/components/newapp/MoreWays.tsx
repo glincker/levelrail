@@ -23,6 +23,7 @@ import { ImageFileDrop } from './ImageFileDrop'
 import { K8sYamlImport } from './K8sYamlImport'
 import { K8sClusterImport } from './K8sClusterImport'
 import { SectionHeading } from './SectionHeading'
+import { useReleaseNewAppGuard } from '../../hooks/useNewAppGuard'
 
 type WayKey = Exclude<MoreWay, 'none'>
 
@@ -58,6 +59,7 @@ export function MoreWays({
 }) {
   const { t } = useTranslation(['newApp', 'imageFile'])
   const navigate = useNavigate()
+  const releaseGuard = useReleaseNewAppGuard()
   const [localOpen, setLocalOpen] = useState<WayKey | null>(defaultOpen)
   const open: WayKey | null = onOpenChange
     ? openProp === 'none'
@@ -75,6 +77,7 @@ export function MoreWays({
       type: 'success',
     })
     if (result.deployId) {
+      releaseGuard()
       void navigate({
         to: '/apps/$name/deploys/$deployId/logs',
         params: { name: appName, deployId: result.deployId },

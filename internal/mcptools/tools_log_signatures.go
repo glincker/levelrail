@@ -10,10 +10,10 @@ import (
 )
 
 type logSignaturesInput struct {
-	App      string `json:"app" jsonschema:"app name"`
+	App      string `json:"app"`
 	Since    string `json:"since,omitempty" jsonschema:"duration like 24h or RFC3339; default 1h"`
 	Level    string `json:"level,omitempty" jsonschema:"minimum level, default error"`
-	Baseline bool   `json:"baseline,omitempty" jsonschema:"mark signatures absent from the window before"`
+	Baseline bool   `json:"baseline,omitempty" jsonschema:"mark signatures new in this window"`
 }
 
 type logSignatureOut struct {

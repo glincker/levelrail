@@ -94,25 +94,26 @@ export function NoticeRow({
       role={layout === 'alone' ? alone : undefined}
       data-notice={spec.kind}
       className={cn(
-        'text-sm text-foreground',
-        tone.soft,
+        'rounded-xl border bg-card text-sm text-card-foreground',
         tone.border,
-        row
-          ? 'border-b px-4 max-sm:px-3 md:px-6'
-          : 'rounded-lg border px-3 py-1',
+        row ? 'px-3 shadow-card max-sm:px-2.5' : 'px-3 py-1',
       )}
     >
       <div
         className={cn(
-          'flex items-center gap-2',
+          'flex items-center gap-2.5',
           row
-            ? 'min-h-12 py-1 max-sm:gap-1.5 max-sm:[&_[data-slot=button]]:px-1.5 max-sm:[&_[data-slot=button]]:text-xs'
-            : 'min-h-10 flex-wrap',
+            ? 'min-h-14 py-2 max-sm:gap-1.5 max-sm:[&_[data-slot=button]]:px-1.5 max-sm:[&_[data-slot=button]]:text-xs'
+            : 'min-h-11 flex-wrap',
         )}
       >
         <span
           aria-hidden="true"
-          className={cn('flex shrink-0 [&_svg]:size-5', tone.text)}
+          className={cn(
+            'flex size-8 shrink-0 items-center justify-center rounded-full max-sm:size-7 [&_svg]:size-4.5',
+            tone.soft,
+            tone.text,
+          )}
         >
           {spec.icon}
         </span>
@@ -166,9 +167,11 @@ export function NoticeRow({
         ) : null}
         {trailing}
       </div>
-      {spec.note ? <div className="pb-1.5 pl-7">{spec.note}</div> : null}
+      {spec.note ? (
+        <div className="pb-2 pl-10.5 max-sm:pl-8.5">{spec.note}</div>
+      ) : null}
       {!row && spec.details ? (
-        <div className="space-y-2 pb-1.5 pl-7 text-foreground/80">
+        <div className="space-y-2 pb-2 pl-10.5 text-foreground/80 max-sm:pl-8.5">
           {spec.details}
         </div>
       ) : null}

@@ -58,7 +58,7 @@ func runSwap(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		rep.Applied = true
 	}
 	if jsonOut || of.Format != outputTable {
-		return emitJSON(stdout, stderr, rep)
+		return printJSONOrFail(stdout, stderr, rep)
 	}
 	printSwapReport(stdout, prog, rep, *apply)
 	if perr != nil {

@@ -6,6 +6,7 @@ export interface DeclaredNetworkAttachment {
   container: string
   ip: string
   aliases: string[] | null
+  detached?: boolean
 }
 
 export interface DeclaredNetwork {

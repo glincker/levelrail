@@ -20,6 +20,14 @@ type fakeSyncStore struct {
 	sites    []store.StaticSite
 	status   map[string]store.ProxyRouteStatus
 	audits   []string
+	pending  string
+	writes   int
+}
+
+func (f *fakeSyncStore) ProxyReloadPending(context.Context) (string, error) { return f.pending, nil }
+func (f *fakeSyncStore) SetProxyReloadPending(_ context.Context, c string) error {
+	f.pending = c
+	return nil
 }
 
 func newFakeSyncStore(dir string) *fakeSyncStore {
@@ -49,10 +57,12 @@ func (f *fakeSyncStore) ListProxyRouteStatus(context.Context) ([]store.ProxyRout
 	return out, nil
 }
 func (f *fakeSyncStore) MarkProxyRouteWritten(_ context.Context, domain, target, name string, _ time.Time, _ bool) error {
+	f.writes++
 	f.status[domain] = store.ProxyRouteStatus{Domain: domain, Target: target, FileName: name, Written: true}
 	return nil
 }
 func (f *fakeSyncStore) MarkProxyRouteFailed(_ context.Context, domain, target, msg string) error {
+	f.writes++
 	f.status[domain] = store.ProxyRouteStatus{Domain: domain, Target: target, LastError: msg}
 	return nil
 }

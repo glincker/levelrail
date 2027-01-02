@@ -85,8 +85,7 @@ func Scan(ctx context.Context, root string, opts Options) (Plan, error) {
 			return rerr
 		}
 		if rel == "." {
-			set.addFile(filepath.Join(p, ".gitignore"), nil)
-			return nil
+			return set.addFile(filepath.Join(p, ".gitignore"), nil)
 		}
 		rel = filepath.ToSlash(rel)
 		if set.excluded(rel, d.IsDir()) {
@@ -99,8 +98,7 @@ func Scan(ctx context.Context, root string, opts Options) (Plan, error) {
 			return nil
 		}
 		if d.IsDir() {
-			set.addFile(filepath.Join(p, ".gitignore"), strings.Split(rel, "/"))
-			return nil
+			return set.addFile(filepath.Join(p, ".gitignore"), strings.Split(rel, "/"))
 		}
 		if !d.Type().IsRegular() {
 			return nil

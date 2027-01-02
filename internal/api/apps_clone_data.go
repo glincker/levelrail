@@ -198,11 +198,11 @@ func (rt *Router) rollbackNewClone(reqCtx context.Context, name string) {
 }
 
 // copyCloneData streams each source volume, mounted read only, into the clone's
-// and then starts the clone. A failure leaves it stopped. false means a response was written.
-func (rt *Router) copyCloneData(w http.ResponseWriter, r *http.Request, source store.DesiredService, newName string, plan *cloneDataPlan) bool {
+// and then starts the clone, whose target is made. A failure leaves it stopped. false means a response was written.
+func (rt *Router) copyCloneData(w http.ResponseWriter, r *http.Request, source store.DesiredService, newName, made string, plan *cloneDataPlan) bool {
 	// Same check the import route makes, now that the new app exists.
 	if !rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusForbidden, msgCloneDataPerm+" on the new app"), appRef(newName)) {
-		rt.rollbackClone(r.Context(), newName)
+		rt.rollbackCloneOf(r.Context(), newName, "", made)
 		return false
 	}
 	for _, v := range plan.volumes {

@@ -63,7 +63,7 @@ func runAppsSecretsLeaks(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list secret findings for app %q: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, leaks, func() {
+	return renderOrFail(stdout, stderr, of, leaks, func() {
 		next := func(apiclient.SecretLeak) string { return "-" }
 		if len(leaks) > 0 {
 			// The hint is extra: a caller who may not read the app's secret names still gets the list.
@@ -72,11 +72,7 @@ func runAppsSecretsLeaks(prog string, args []string, stdout, stderr io.Writer, l
 			}
 		}
 		printSecretLeaksHuman(stdout, leaks, next)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 func printSecretLeaksHuman(w io.Writer, leaks []apiclient.SecretLeak, next func(apiclient.SecretLeak) string) {

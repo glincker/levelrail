@@ -72,3 +72,18 @@ export function methodSignal(
 ): AbortSignal | undefined {
   return !method || method === 'GET' ? readSignal(signal) : undefined
 }
+
+// apiRequest for modules whose error text is just the method and path.
+export function methodRequest<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
+  return apiRequest<T>(path, {
+    method,
+    body,
+    signal,
+    fallbackMessage: `${method} ${path} failed`,
+  })
+}

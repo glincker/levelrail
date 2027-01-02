@@ -1,5 +1,6 @@
 import type { ExternalApp } from '../../queries/externalApps'
 import type { StandaloneDomain } from '../../queries/standaloneDomains'
+import { domainUrl } from '../overview/useAppUrl'
 
 export interface ExternalPort {
   /** Standalone domain target, container:NAME:PORT. */
@@ -43,9 +44,10 @@ export function externalUrl(
   app: ExternalApp,
   domains: StandaloneDomain[],
   hostname: string,
+  toUrl: (domain: string) => string = domainUrl,
 ): string | undefined {
   const [domain] = externalDomains(app, domains)
-  if (domain) return `https://${domain.domain}`
+  if (domain) return toUrl(domain.domain)
   const port = externalPorts(app).find((p) => p.hostPort > 0)
   return port ? `http://${hostname}:${port.hostPort}` : undefined
 }

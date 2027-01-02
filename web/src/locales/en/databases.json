@@ -588,6 +588,7 @@
         "toggle": "Watch and alert",
         "every": "Every",
         "when": "Alert when the first cell is",
+        "thresholdError": "Enter a number.",
         "threshold": "Number",
         "save": "Start watching",
         "stop": "Stop watching",
@@ -1400,12 +1401,11 @@
       "connect": "Connect a destination"
     },
     "schedule": {
-      "label": "How often?",
-      "daily": "Every day at 03:00",
-      "weekly": "Every Sunday at 03:00",
       "custom": "Custom schedule",
       "cronLabel": "Cron expression",
-      "cronHint": "Five fields: minute, hour, day of month, month, day of week."
+      "cronHint": "Five fields: minute, hour, day of month, month, day of week.",
+      "size": "About {{size}} per backup, based on the last one.",
+      "sizeUnknown": "Backup size is known after the first run."
     },
     "retention": {
       "label": "How many backups to keep",
@@ -1414,8 +1414,12 @@
     "run": {
       "progress": "Running the first backup. This can take a few minutes for large databases.",
       "done": "First backup finished ({{size}}). Your schedule is active.",
-      "failed": "The first backup failed: {{error}}"
+      "failed": "The first backup failed: {{error}}",
+      "pointInTimePending": "Point-in-time recovery turns on after this backup finishes. Keep this tab open until then.",
+      "backupMissing": "the first backup is no longer listed, so its state is unknown",
+      "pointInTimeFailed": "Backups are scheduled, but point-in-time recovery was not turned on: {{error}}"
     },
+    "pointInTimeTitle": "Turn on point-in-time recovery for {{name}}?",
     "drill": {
       "none": "Restore drill: not run yet. A drill proves a backup can really be restored.",
       "running": "Restore drill: running now.",
@@ -1946,6 +1950,12 @@
     "noBase": "no base backup yet",
     "baseBackups": "Base backups",
     "restoreHeading": "Restore to a point in time"
+  },
+  "pitrTimeline": {
+    "title": "Recovery timeline",
+    "legend": "Shaded time can be restored. Dashed time cannot. Marks are base backups, red ones failed.",
+    "pick": "Time to restore to",
+    "restore": "Restore to this time"
   },
   "createForm": {
     "nameRequired": "Name is required",

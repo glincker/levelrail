@@ -27,7 +27,7 @@ import type {
   StackSettingsInput,
 } from '../types/stacks'
 import { pollMs } from '@/lib/pollTier'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 export const stackKeys = {
   all: ['stacks'] as const,
@@ -41,29 +41,6 @@ export const stackKeys = {
 }
 
 const base = (name: string) => `/api/v1/stacks/${encodeURIComponent(name)}`
-
-async function request<T>(
-  url: string,
-  init: RequestInit | undefined,
-  what: string,
-): Promise<T> {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${String(res.status)}`),
-    )
-  }
-  return (await res.json().catch(() => ({}))) as T
-}
-
-function json(method: string, body: unknown): RequestInit {
-  return {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  }
-}
 
 // An apply or an approval finishes elsewhere, so poll until the status settles.
 export function stackRefetchMs(
@@ -79,11 +56,10 @@ export function stacksQueryOptions() {
     queryKey: stackKeys.list(),
     queryFn: async ({ signal }) =>
       (
-        await request<StackList>(
-          '/api/v1/stacks',
-          { signal: readSignal(signal) },
-          'list stacks',
-        )
+        await apiRequest<StackList>('/api/v1/stacks', {
+          signal,
+          fallbackMessage: 'list stacks failed',
+        })
       ).stacks,
   })
 }
@@ -92,7 +68,10 @@ export function stackQueryOptions(name: string) {
   return queryOptions({
     queryKey: stackKeys.detail(name),
     queryFn: ({ signal }) =>
-      request<Stack>(base(name), { signal: readSignal(signal) }, 'load stack'),
+      apiRequest<Stack>(base(name), {
+        signal,
+        fallbackMessage: 'load stack failed',
+      }),
     refetchInterval: (q) => stackRefetchMs(q.state.data?.latest_status),
   })
 }
@@ -101,11 +80,10 @@ export function stackHistoryQueryOptions(name: string) {
   return queryOptions({
     queryKey: stackKeys.history(name),
     queryFn: ({ signal }) =>
-      request<StackHistory>(
-        `${base(name)}/revisions?limit=100`,
-        { signal: readSignal(signal) },
-        'load revisions',
-      ),
+      apiRequest<StackHistory>(`${base(name)}/revisions?limit=100`, {
+        signal,
+        fallbackMessage: 'load revisions failed',
+      }),
     refetchInterval: (q) =>
       stackRefetchMs(
         (q.state.data?.revisions ?? []).reduce<
@@ -122,11 +100,10 @@ export function stackRevisionQueryOptions(name: string, n: number) {
   return queryOptions({
     queryKey: stackKeys.revision(name, n),
     queryFn: ({ signal }) =>
-      request<StackRevisionDetail>(
-        `${base(name)}/revisions/${String(n)}`,
-        { signal: readSignal(signal) },
-        'load revision',
-      ),
+      apiRequest<StackRevisionDetail>(`${base(name)}/revisions/${String(n)}`, {
+        signal,
+        fallbackMessage: 'load revision failed',
+      }),
   })
 }
 
@@ -138,10 +115,9 @@ export function stackDiffQueryOptions(
   return queryOptions({
     queryKey: stackKeys.diff(name, n, against),
     queryFn: ({ signal }) =>
-      request<StackDiff>(
+      apiRequest<StackDiff>(
         `${base(name)}/revisions/${String(n)}/diff?against=${String(against)}`,
-        { signal: readSignal(signal) },
-        'load diff',
+        { signal, fallbackMessage: 'load diff failed' },
       ),
   })
 }
@@ -169,11 +145,12 @@ export function stackRollbackPlanQueryOptions(name: string, n: number | null) {
     gcTime: 0,
     staleTime: 0,
     queryFn: ({ signal }) =>
-      request<StackDiff>(
-        `${base(name)}/revisions/${String(n)}/rollback`,
-        { ...json('POST', { dry_run: true }), signal },
-        'preview rollback',
-      ),
+      apiRequest<StackDiff>(`${base(name)}/revisions/${String(n)}/rollback`, {
+        method: 'POST',
+        body: { dry_run: true },
+        signal,
+        fallbackMessage: 'preview rollback failed',
+      }),
   })
 }
 
@@ -187,10 +164,13 @@ export function useRollbackStack(name: string) {
       revision: number
       planHash?: string
     }) =>
-      request<StackRollbackResult>(
+      apiRequest<StackRollbackResult>(
         `${base(name)}/revisions/${String(revision)}/rollback`,
-        json('POST', planHash ? { expected_plan_hash: planHash } : {}),
-        'roll back',
+        {
+          method: 'POST',
+          body: planHash ? { expected_plan_hash: planHash } : {},
+          fallbackMessage: 'roll back failed',
+        },
       ),
     onSuccess: invalidate,
   })
@@ -201,12 +181,15 @@ export function usePinStack(name: string) {
   return useMutation({
     mutationFn: (revision: number | null) =>
       revision === null
-        ? request<unknown>(`${base(name)}/pin`, { method: 'DELETE' }, 'unpin')
-        : request<unknown>(
-            `${base(name)}/pin`,
-            json('PUT', { revision }),
-            'pin',
-          ),
+        ? apiRequest<unknown>(`${base(name)}/pin`, {
+            method: 'DELETE',
+            fallbackMessage: 'unpin failed',
+          })
+        : apiRequest<unknown>(`${base(name)}/pin`, {
+            method: 'PUT',
+            body: { revision },
+            fallbackMessage: 'pin failed',
+          }),
     onSuccess: invalidate,
   })
 }
@@ -215,7 +198,10 @@ export function useUnlockStack(name: string) {
   const invalidate = useInvalidateStacks()
   return useMutation({
     mutationFn: () =>
-      request<unknown>(`${base(name)}/unlock`, { method: 'POST' }, 'unlock'),
+      apiRequest<unknown>(`${base(name)}/unlock`, {
+        method: 'POST',
+        fallbackMessage: 'unlock failed',
+      }),
     onSuccess: invalidate,
   })
 }
@@ -260,7 +246,11 @@ export function useUpdateStackSettings(name: string) {
   const invalidate = useInvalidateStacks()
   return useMutation({
     mutationFn: (input: StackSettingsInput) =>
-      request<Stack>(base(name), json('PATCH', input), 'save stack settings'),
+      apiRequest<Stack>(base(name), {
+        method: 'PATCH',
+        body: input,
+        fallbackMessage: 'save stack settings failed',
+      }),
     onSuccess: invalidate,
   })
 }
@@ -270,13 +260,18 @@ export function useApproveStack(name: string) {
   const invalidate = useInvalidateStacks()
   return useMutation({
     mutationFn: ({ revision, secrets, expectedPlanHash }: StackApproveInput) =>
-      request<StackApproveResult>(
+      apiRequest<StackApproveResult>(
         `${base(name)}/revisions/${String(revision)}/approve`,
-        json('POST', {
-          ...(secrets && Object.keys(secrets).length > 0 ? { secrets } : {}),
-          ...(expectedPlanHash ? { expected_plan_hash: expectedPlanHash } : {}),
-        }),
-        'approve',
+        {
+          method: 'POST',
+          body: {
+            ...(secrets && Object.keys(secrets).length > 0 ? { secrets } : {}),
+            ...(expectedPlanHash
+              ? { expected_plan_hash: expectedPlanHash }
+              : {}),
+          },
+          fallbackMessage: 'approve failed',
+        },
       ),
     onSuccess: invalidate,
   })
@@ -286,10 +281,13 @@ export function useRejectStack(name: string) {
   const invalidate = useInvalidateStacks()
   return useMutation({
     mutationFn: ({ revision, reason }: StackRejectInput) =>
-      request<StackRejectResult>(
+      apiRequest<StackRejectResult>(
         `${base(name)}/revisions/${String(revision)}/reject`,
-        json('POST', reason ? { reason } : {}),
-        'reject',
+        {
+          method: 'POST',
+          body: reason ? { reason } : {},
+          fallbackMessage: 'reject failed',
+        },
       ),
     onSuccess: invalidate,
   })

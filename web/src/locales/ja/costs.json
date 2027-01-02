@@ -1,4 +1,16 @@
 {
+  "feedback": {
+    "loading": "読み込み中…",
+    "retry": "再試行",
+    "noTargets": "選択できる対象がありません。",
+    "targetsError": "対象を読み込めませんでした。",
+    "amountError": "正の金額を入力してください。",
+    "thresholdsError": "正の整数のパーセント値をカンマで区切って入力してください。",
+    "total": "合計",
+    "previousMonth": "前月",
+    "nextMonth": "翌月",
+    "monthError": "今月またはそれ以前の月を選択してください。"
+  },
   "title": "コストエクスプローラー",
   "description": "支出が時間とともにどこへ向かっているか、今月の見込み額、リスクのある予算を確認できます。金額は、あなたが設定した単価に基づきます。",
   "error": "コストを読み込めませんでした: {{message}}",
@@ -187,6 +199,7 @@
     "setPrices": "料金を設定"
   },
   "monthly": {
+    "compare": "{{month}} と比較",
     "title": "Monthly by project",
     "month": "Month",
     "csv": "Download CSV",

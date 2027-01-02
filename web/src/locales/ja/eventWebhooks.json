@@ -57,7 +57,8 @@
     "deleteDescription": "配信ログと署名シークレットが削除されます。イベントの送信はただちに止まります。",
     "deleteConfirm": "Webhookを削除",
     "deleting": "削除中",
-    "lastError": "直近の配信が失敗しました: {{message}}"
+    "lastError": "直近の配信が失敗しました: {{message}}",
+    "copyUrl": "{{name}} の URL をコピー"
   },
   "deliveries": {
     "loading": "配信履歴を読み込み中",

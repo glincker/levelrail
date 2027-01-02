@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { isHiddenError } from '../lib/attentionIncomplete'
 import { buildInboxEntries, type InboxEntry } from '../lib/inboxEntries'
 import { pollUnlessMissing } from '../lib/pollUnlessMissing'
 import { attentionFeedQueryOptions } from './attentionFeed'
@@ -16,6 +17,10 @@ export function useInboxEntries(archived = false): {
   isPending: boolean
   hasMore: boolean
   loadMore: () => void
+  // The first failure that is not a hidden source; allFailed when nothing was read.
+  error: Error | null
+  allFailed: boolean
+  refetch: () => void
 } {
   const { t } = useTranslation('inbox', { useSuspense: false })
   const opts = {
@@ -47,7 +52,16 @@ export function useInboxEntries(archived = false): {
     state: state.data,
     t: (key, o) => t(key, { ...o, defaultValue: key }),
   })
+  const sources = [alerts, failed, approvals, previews, signIns, feed, upgrades]
+  const broken = sources.filter(
+    (q) => q.error !== null && !isHiddenError(q.error),
+  )
   return {
+    error: broken[0]?.error ?? null,
+    allFailed: broken.length > 0 && sources.every((q) => q.isError),
+    refetch: () => {
+      for (const q of [...sources, state]) void q.refetch()
+    },
     entries,
     isPending: alerts.isPending && state.isPending,
     hasMore: alerts.hasNextPage,

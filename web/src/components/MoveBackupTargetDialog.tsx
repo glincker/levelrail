@@ -2,6 +2,13 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
 import {
   useBackupTargetsOptional,
@@ -67,6 +74,8 @@ function MoveBody({
     ? [...plan.databases, ...plan.volumes, ...plan.compose]
     : []
 
+  const others = (targets.data ?? []).filter((o) => o.id !== target.id)
+
   const loadPlan = (next: string) => {
     setPlan(null)
     move.reset()
@@ -111,27 +120,31 @@ function MoveBody({
 
   return (
     <div className="flex flex-col gap-3 text-sm">
-      <label className="flex flex-col gap-1">
-        {t('moveBackupTarget.destination', { defaultValue: 'Move to' })}
-        <select
-          className="rounded-md border border-input bg-background px-2 py-1.5"
+      <div className="flex flex-col gap-1">
+        <span id="move-backup-target-to">
+          {t('moveBackupTarget.destination', { defaultValue: 'Move to' })}
+        </span>
+        <Select
           value={to}
-          onChange={(e) => {
-            preview(e.target.value)
+          onValueChange={(value) => {
+            preview(typeof value === 'string' ? value : '')
           }}
         >
-          <option value="">
-            {t('moveBackupTarget.pick', { defaultValue: 'Pick a target' })}
-          </option>
-          {(targets.data ?? [])
-            .filter((o) => o.id !== target.id)
-            .map((o) => (
-              <option key={o.id} value={o.id}>
+          <SelectTrigger aria-labelledby="move-backup-target-to">
+            <SelectValue>
+              {others.find((o) => o.id === to)?.name ??
+                t('moveBackupTarget.pick', { defaultValue: 'Pick a target' })}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {others.map((o) => (
+              <SelectItem key={o.id} value={o.id}>
                 {o.name}
-              </option>
+              </SelectItem>
             ))}
-        </select>
-      </label>
+          </SelectContent>
+        </Select>
+      </div>
       {targets.isError ? (
         <LoadError
           error={targets.error}

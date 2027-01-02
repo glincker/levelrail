@@ -5,7 +5,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"os"
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -115,17 +114,11 @@ func runDatabasesRedisWrite(prog string, args []string, stdout, stderr io.Writer
 }
 
 func readRedisValueFile(flagName, path string) (string, error) {
-	var b []byte
-	var err error
-	if path == "-" {
-		b, err = io.ReadAll(os.Stdin)
-	} else {
-		b, err = os.ReadFile(path) //nolint:gosec // the operator names their own file
-	}
+	v, err := readSecretFileOrStdin(path)
 	if err != nil {
 		return "", fmt.Errorf("read --%s: %w", flagName, err)
 	}
-	return string(b), nil
+	return v, nil
 }
 
 func printRedisInfo(out io.Writer, v apiclient.RedisInfo) {

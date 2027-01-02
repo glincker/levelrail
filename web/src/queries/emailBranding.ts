@@ -7,8 +7,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
-import { methodSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 export const emailBrandingKey = ['email-settings', 'branding'] as const
 
@@ -35,28 +34,18 @@ export interface EmailBrandingPreview {
   text: string
 }
 
-async function send<T>(
+function send<T>(
   method: 'GET' | 'PUT' | 'POST',
   path: string,
   body?: EmailBranding,
   signal?: AbortSignal,
 ): Promise<T> {
-  const res = await fetch(path, {
+  return apiRequest<T>(path, {
     method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-    signal: methodSignal(method, signal),
+    body,
+    signal,
+    fallbackMessage: 'email branding request failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `email branding request failed: ${res.status}`,
-      ),
-    )
-  }
-  return (await res.json()) as T
 }
 
 export function emailBrandingQueryOptions() {

@@ -1,34 +1,31 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { QueryClientProvider } from '@tanstack/react-query'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createTestQueryClient } from '@/test/testQueryClient'
-import { AllI18n } from '@/test/allI18n'
+import { describe, expect, it, vi } from 'vitest'
+import { renderWithQueryI18n } from '@/test/renderWithQuery'
 import { LbImportDialog } from './LbImportDialog'
 
-afterEach(() => vi.unstubAllGlobals())
+const pressOutside = () =>
+  userEvent.click(
+    document.querySelector<HTMLElement>('[data-slot="dialog-overlay"]')!,
+  )
 
-describe('LbImportDialog', () => {
-  it('posts the pasted file for the named service and closes', async () => {
-    const fetchMock = vi.fn(() =>
-      Promise.resolve(new Response('{}', { status: 200 })),
-    )
-    vi.stubGlobal('fetch', fetchMock)
+describe('LbImportDialog outside press', () => {
+  it('closes while empty', async () => {
     const onOpenChange = vi.fn()
-    render(
-      <QueryClientProvider client={createTestQueryClient()}>
-        <AllI18n>
-          <LbImportDialog appName="web" open onOpenChange={onOpenChange} />
-        </AllI18n>
-      </QueryClientProvider>,
+    renderWithQueryI18n(
+      <LbImportDialog appName="web" open onOpenChange={onOpenChange} />,
     )
-    await userEvent.type(screen.getByLabelText('app.yaml'), 'services: x')
-    await userEvent.type(screen.getByLabelText(/Service name/), 'api')
-    await userEvent.click(screen.getByRole('button', { name: 'Import' }))
+    await pressOutside()
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
-    expect(fetchMock).toHaveBeenCalledWith(
-      '/api/v1/apps/web/loadbalancer/import?service=api',
-      expect.objectContaining({ method: 'POST', body: 'services: x' }),
+  })
+
+  it('keeps typed text', async () => {
+    const onOpenChange = vi.fn()
+    renderWithQueryI18n(
+      <LbImportDialog appName="web" open onOpenChange={onOpenChange} />,
     )
+    await userEvent.type(screen.getAllByRole('textbox')[0]!, 'a: 1')
+    await pressOutside()
+    expect(onOpenChange).not.toHaveBeenCalled()
   })
 })

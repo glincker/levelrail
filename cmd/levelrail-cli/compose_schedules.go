@@ -65,7 +65,7 @@ func runComposeSchedules(prog string, args []string, stdout, stderr io.Writer, l
 				if r.ExitCode != nil {
 					exit = fmt.Sprint(*r.ExitCode)
 				}
-				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%dms\t%s\n", r.ID, r.Trigger, r.Status, exit, r.StartedAt.Format("2006-01-02 15:04:05"), r.DurationMS, dashIfEmpty(r.Message))
+				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%dms\t%s\n", r.ID, r.Trigger, r.Status, exit, r.StartedAt.Format("2006-01-02 15:04:05"), r.DurationMS, orDash(r.Message))
 			}
 			_ = tw.Flush()
 		})
@@ -81,7 +81,7 @@ func runComposeSchedules(prog string, args []string, stdout, stderr io.Writer, l
 		case "run":
 			var started apiclient.ComposeScheduleStarted
 			if started, err = cmd.client.RunComposeSchedule(ctx, app, svc, id); err == nil {
-				msg = fmt.Sprintf("started run %s; follow it with: %s compose schedules runs %s %s %s", dashIfEmpty(started.RunID), prog, app, svc, id)
+				msg = fmt.Sprintf("started run %s; follow it with: %s compose schedules runs %s %s %s", orDash(started.RunID), prog, app, svc, id)
 			}
 		case "pause", "resume":
 			err, msg = cmd.client.SetComposeScheduleEnabled(ctx, app, svc, id, verb == "resume"), verb+"d "+id
@@ -140,7 +140,7 @@ func printComposeSchedules(out io.Writer, list []apiclient.ComposeSchedule) {
 	tw := tabwriter.NewWriter(termWriter(out), 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "SERVICE\tID\tNAME\tSCHEDULE\tENABLED\tLAST STATUS\tCOMMAND")
 	for _, s := range list {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\t%s\t%s\n", s.Service, s.ID, dashIfEmpty(s.Name), s.Schedule, s.Enabled, dashIfEmpty(s.LastRunStatus), flattenCell(strings.Join(s.Command, " ")))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\t%s\t%s\n", s.Service, s.ID, orDash(s.Name), s.Schedule, s.Enabled, orDash(s.LastRunStatus), flattenCell(strings.Join(s.Command, " ")))
 	}
 	_ = tw.Flush()
 }

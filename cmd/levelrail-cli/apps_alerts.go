@@ -127,9 +127,9 @@ func printAlertRulesTable(out io.Writer, prog, app string, rules []alertRuleReso
 		return
 	}
 	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "ID\tNAME\tKIND\tCONDITION\tENABLED\tFIRING")
+	_, _ = fmt.Fprintln(tw, "ID\tNAME\tKIND\tCONDITION\tENABLED\tFIRING\tEVALUATED")
 	for _, r := range rules {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\t%t\n", r.ID, r.Name, r.Kind, alertRuleCondition(r), r.Enabled, r.Firing)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\t%t\t%s\n", r.ID, r.Name, r.Kind, alertRuleCondition(r), r.Enabled, r.Firing, fmtSeen(r.LastEvaluatedAt))
 	}
 	_ = tw.Flush()
 }

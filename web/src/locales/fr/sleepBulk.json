@@ -40,7 +40,7 @@
   },
   "candidates": {
     "title": "Mise en veille en cas d'inactivité",
-    "intro": "Applications qui pourraient dormir, et applications avec veille activée qui ne le peuvent pas.",
+    "intro": "Choisissez les applications à arrêter quand personne ne les utilise. Elles libèrent de la mémoire et se réveillent à la requête suivante.",
     "could": "Pourrait dormir",
     "blocked": "Ne peut pas dormir",
     "error": "Impossible de charger les candidates : {{message}}",
@@ -61,6 +61,19 @@
       "dependency_of_other_apps": "D’autres services en dépendent, elle reste éveillée tant qu’ils le sont.",
       "stateful_image": "Cela ressemble à une base de données. L’arrêter peut couper des connexions.",
       "last_wake_failed": "Le dernier réveil a échoué."
-    }
+    },
+    "selectAll": "Tout sélectionner",
+    "select": "Sélectionner {{name}}",
+    "idleAfter": "Veille après",
+    "minutes": "{{count}} min",
+    "turnOn": "Activer la veille ({{count}})",
+    "turnOnBody": "Chaque application s'arrête après {{minutes}} minutes sans requête et se réveille à la suivante.",
+    "turnOnConfirm": "Activer",
+    "sharedNote": "Valable pour toutes :",
+    "settings": "Réglages",
+    "showAll": "Afficher les {{count}}",
+    "showFewer": "Afficher moins",
+    "enabled": "Veille en cas d'inactivité activée pour {{count}}.",
+    "failed": "{{name}} : {{message}}"
   }
 }

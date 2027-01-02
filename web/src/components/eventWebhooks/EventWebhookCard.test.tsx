@@ -4,6 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderInRouter } from '../../test/renderInRouter'
 import { EventWebhookCard } from './EventWebhookCard'
 
+const copyText = vi.hoisted(() => vi.fn(() => Promise.resolve()))
+vi.mock('@/lib/clipboard', () => ({ copyText }))
+
 describe('EventWebhookCard', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -92,5 +95,16 @@ describe('EventWebhookCard', () => {
       <EventWebhookCard webhook={{ ...paused, enabled: true }} />,
     )
     expect(screen.queryByText(/are not sent later/)).not.toBeInTheDocument()
+  })
+
+  it('copies the webhook URL', async () => {
+    await renderInRouter(<EventWebhookCard webhook={paused} />)
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Copy URL of siem' }),
+    )
+    expect(copyText).toHaveBeenCalledWith(
+      'https://example.test/events',
+      expect.any(Function),
+    )
   })
 })

@@ -316,6 +316,7 @@ func (rt *Router) mintAgentToken(ctx context.Context, a store.Agent) (raw, token
 		}
 		return "", "", fmt.Errorf("save: %w", err)
 	}
+	rt.mailAccountChange(ctx, a.OwnerUserID, accountEventTokenCreated)
 	return raw, legacyID, nil
 }
 

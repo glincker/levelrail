@@ -149,11 +149,7 @@ func usersOffboardID(ctx context.Context, client *Client, who string) (string, e
 }
 
 func usersOffboardRender(stdout, stderr io.Writer, of outputFlags, doc usersOffboardDoc, plain func()) int {
-	if err := renderResult(stdout, of.Format, of.Query, doc, plain); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, doc, plain)
 }
 
 func usersOffboardWord(code string) string {

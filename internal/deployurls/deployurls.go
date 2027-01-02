@@ -68,6 +68,7 @@ const (
 	DefaultMinFreeMB   = 1024
 	DefaultMaxMemPct   = 25
 	keyLen             = 7
+	attemptPage        = 50
 )
 
 var previewName = regexp.MustCompile(`-pr-\d+$`)
@@ -232,7 +233,9 @@ type Store interface {
 	DeleteAppSleep(ctx context.Context, serviceName string) error
 	// DeleteAppSleepIfOrphan deletes only while no desired service has the name.
 	DeleteAppSleepIfOrphan(ctx context.Context, serviceName string) error
-	ListDeployAttempts(ctx context.Context, serviceName string) ([]store.DeployAttempt, error)
+	// ListDeployAttemptsPage returns newest first attempts without config snapshots.
+	ListDeployAttemptsPage(ctx context.Context, serviceName string, after *store.DeployAttemptKey, limit int) ([]store.DeployAttempt, error)
+	GetDeployAttempt(ctx context.Context, id string) (*store.DeployAttempt, error)
 	ListRollbackPins(ctx context.Context, serviceName string) ([]store.RollbackPin, error)
 	SetAppSleepIdle(ctx context.Context, serviceName string, minutes int, now time.Time) error
 	SetAppSleepHold(ctx context.Context, serviceName string, hold bool, now time.Time) error
@@ -395,15 +398,15 @@ func (s *Syncer) removeRow(ctx context.Context, r store.DeployURL) bool {
 func (s *Syncer) syncApp(ctx context.Context, app store.DesiredService, have map[string]store.DeployURL) (bool, error) {
 	var wanted []Wanted
 	if s.Config.Keep > 0 && s.mode != ModeOff && !app.Suspended && ExcludeReason(app) == "" {
-		attempts, err := s.Store.ListDeployAttempts(ctx, app.Name)
-		if err != nil {
-			return false, fmt.Errorf("list attempts: %w", err)
-		}
 		pins, err := s.Store.ListRollbackPins(ctx, app.Name)
 		if err != nil {
 			return false, fmt.Errorf("list pins: %w", err)
 		}
-		wanted = capCopies(Plan(app, attempts, pins, s.Config.Keep), s.Config.MaxCopies)
+		planned, err := s.planNewest(ctx, app, pins)
+		if err != nil {
+			return false, err
+		}
+		wanted = capCopies(planned, s.Config.MaxCopies)
 	}
 	want := map[string]bool{}
 	changed := false
@@ -441,6 +444,25 @@ func (s *Syncer) syncApp(ctx context.Context, app store.DesiredService, have map
 		}
 	}
 	return changed, nil
+}
+
+// planNewest reads pages of history until Plan has Keep entries or history ends.
+func (s *Syncer) planNewest(ctx context.Context, app store.DesiredService, pins []store.RollbackPin) ([]Wanted, error) {
+	var attempts []store.DeployAttempt
+	var after *store.DeployAttemptKey
+	for {
+		page, err := s.Store.ListDeployAttemptsPage(ctx, app.Name, after, attemptPage)
+		if err != nil {
+			return nil, fmt.Errorf("list attempts: %w", err)
+		}
+		attempts = append(attempts, page...)
+		planned := Plan(app, attempts, pins, s.Config.Keep)
+		if len(planned) >= s.Config.Keep || len(page) < attemptPage {
+			return planned, nil
+		}
+		key := store.KeyOf(page[len(page)-1])
+		after = &key
+	}
 }
 
 // loadOptOuts reads the apps that opted out of automatic hostnames; a store
@@ -510,6 +532,12 @@ func (s *Syncer) create(ctx context.Context, app store.DesiredService, w Wanted,
 	if err != nil {
 		return err
 	}
+	// The history pages carry no config snapshot, which Clone restores from.
+	full, err := s.Store.GetDeployAttempt(ctx, w.Attempt.ID)
+	if err != nil {
+		return fmt.Errorf("get attempt: %w", err)
+	}
+	w.Attempt = *full
 	svc := Clone(app, w, host, shared)
 	// One write, so a reconcile landing before the stop cannot start a container.
 	save := s.Store.SaveSuspendedDesiredService

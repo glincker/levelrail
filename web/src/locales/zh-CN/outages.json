@@ -15,5 +15,13 @@
     "reboot": "服务器重启过",
     "restart": "Levelrail 曾停止运行",
     "uplink": "互联网连接曾中断"
+  },
+  "restart": "重启",
+  "restartApp": "重启 {{name}}",
+  "appsUnknown": "无法读取应用列表，因此无法确认是否全部恢复。",
+  "notify": {
+    "title": "重启后通知",
+    "description": "发送一条消息，包含停机时长和未恢复的应用。",
+    "noChannels": "还没有服务器级通知渠道。"
   }
 }

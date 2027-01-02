@@ -130,14 +130,22 @@ func TestResolveMagicVars_DollarEscapeEdges(t *testing.T) {
 			t.Fatalf("got %q %q", s.Entrypoint, s.Healthcheck.Test)
 		}
 	})
-	t.Run("user supplied sentinel is stripped everywhere", func(t *testing.T) {
+	t.Run("user supplied sentinel is refused everywhere", func(t *testing.T) {
 		in := `"\u0000$\u0000"`
-		f := resolveBody(t, "services:\n  a:\n    image: x:1\n    user: "+in+"\n    working_dir: "+in+"\n    entrypoint: ["+in+"]\n    command: ["+in+"]\n    healthcheck:\n      test: [\"CMD-SHELL\", "+in+"]\n")
-		s := f.Services["a"]
-		for _, v := range []string{s.User, s.WorkingDir, s.Entrypoint[0], s.Command[0], s.Healthcheck.Test[1]} {
-			if strings.ContainsRune(v, 0) {
-				t.Errorf("value %q still carries a NUL", v)
+		for _, field := range []string{"user: " + in, "working_dir: " + in, "entrypoint: [" + in + "]", "command: [" + in + "]"} {
+			f, err := Parse([]byte("services:\n  a:\n    image: x:1\n    " + field + "\n"))
+			if err != nil {
+				t.Fatal(err)
 			}
+			gen := func(string, string, int) (string, error) { return "SECRET", nil }
+			if _, _, err := ResolveMagicVars(f, gen, func(string, string, string) error { return nil }); err == nil || !strings.Contains(err.Error(), "NUL") {
+				t.Errorf("%s: err = %v, want the NUL refused", field, err)
+			}
+		}
+		// healthcheck.test takes no variables, so its NUL is stripped.
+		hc := resolveBody(t, "services:\n  a:\n    image: x:1\n    healthcheck:\n      test: [\"CMD-SHELL\", "+in+"]\n")
+		if v := hc.Services["a"].Healthcheck.Test[1]; strings.ContainsRune(v, 0) {
+			t.Errorf("value %q still carries a NUL", v)
 		}
 	})
 	t.Run("probe exec argv is unescaped", func(t *testing.T) {

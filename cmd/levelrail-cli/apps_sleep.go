@@ -28,6 +28,8 @@ func runAppsSleep(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runAppsSleepList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "suggest":
 		return runAppsSleepSuggest(prog, args[1:], stdout, stderr, lookupEnv)
+	case "wake-ahead":
+		return runAppsSleepWakeAhead(prog, args[1:], stdout, stderr, lookupEnv)
 	case "history":
 		return runAppsSleepHistory(prog, args[1:], stdout, stderr, lookupEnv)
 	case "enable", "disable", "status", "wake", "now":
@@ -48,6 +50,7 @@ func appsSleepUsage(prog string) string {
   %[1]s apps sleep status <app-name>                 show the setting, awake or asleep since when, last slept and woke, sleeps per day, wake p50 and p95, and measured savings over 7 and 30 days
   %[1]s apps sleep suggest <app-name>                whether the app sat idle long enough to be worth sleeping, and the command to turn it on
   %[1]s apps sleep history <app-name> [--since 7d] [--limit N]   when the app slept and woke, and why
+  %[1]s apps sleep wake-ahead <app-name>             repeating visit times a wake could run ahead of
   %[1]s apps sleep now <app-name>                    put the app to sleep now instead of waiting for the idle time
   %[1]s apps sleep wake <app-name>                   start a sleeping app now
 

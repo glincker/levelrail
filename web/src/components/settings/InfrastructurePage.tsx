@@ -34,6 +34,7 @@ import { IacTemplateStrip } from '../iac/IacTemplateStrip'
 import { IacExportCard } from '../../components/IacExportCard'
 import { IacPlanView, IacResultView } from '../../components/IacPlanView'
 import { IacIssuesError, useApplyIac, usePlanIac } from '../../queries/iac'
+import { useTextFilePick } from '../../hooks/useTextFilePick'
 import type { IacFile, IacPlan, IacRequest } from '../../queries/iac'
 
 const pastedName = 'pasted.yaml'
@@ -42,6 +43,7 @@ export function InfrastructurePage() {
   const { t } = useTranslation('settingsIac')
   const planIac = usePlanIac()
   const applyIac = useApplyIac()
+  const picker = useTextFilePick()
 
   const [pasted, setPasted] = useState('')
   const [uploaded, setUploaded] = useState<IacFile[]>([])
@@ -72,11 +74,11 @@ export function InfrastructurePage() {
 
   async function handleUpload(e: ChangeEvent<HTMLInputElement>) {
     const picked = Array.from(e.target.files ?? [])
-    const read = await Promise.all(
-      picked.map(async (f) => ({ name: f.name, content: await f.text() })),
-    )
-    setUploaded(read)
     e.target.value = ''
+    const read = await picker.readMany(picked)
+    if (read.length > 0) {
+      setUploaded(read.map(({ name, text }) => ({ name, content: text })))
+    }
   }
 
   function handlePlan() {
@@ -190,6 +192,11 @@ export function InfrastructurePage() {
                   ? `${t('iacPage.filesChosen', { count: uploaded.length })}: ${uploaded.map((f) => f.name).join(', ')}`
                   : t('iacPage.noFiles')}
               </p>
+              {picker.error ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {picker.error}
+                </p>
+              ) : null}
               <div className="flex flex-wrap gap-2">
                 <Button type="button" disabled={!canPlan} onClick={handlePlan}>
                   {planIac.isPending

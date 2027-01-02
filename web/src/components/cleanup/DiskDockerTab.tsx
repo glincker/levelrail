@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { LoadError } from '@/components/LoadError'
 import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
@@ -189,6 +190,7 @@ const QUARANTINE_SHOWN = 50
 
 function QuarantineCard({ status }: { status: JanitorStatus }) {
   const { t } = useTranslation('janitor')
+  const [showAll, setShowAll] = useState(false)
   return (
     <Card>
       <CardHeader>
@@ -202,7 +204,10 @@ function QuarantineCard({ status }: { status: JanitorStatus }) {
           </p>
         ) : (
           <ul className="divide-y divide-border">
-            {status.quarantine.slice(0, QUARANTINE_SHOWN).map((q) => (
+            {(showAll
+              ? status.quarantine
+              : status.quarantine.slice(0, QUARANTINE_SHOWN)
+            ).map((q) => (
               <li
                 key={q.name}
                 className="flex flex-wrap items-center gap-2 py-2 text-sm"
@@ -228,11 +233,17 @@ function QuarantineCard({ status }: { status: JanitorStatus }) {
           </ul>
         )}
         {status.quarantine.length > QUARANTINE_SHOWN ? (
-          <p className="pt-2 text-xs text-muted-foreground">
-            {t('report.more', {
-              count: status.quarantine.length - QUARANTINE_SHOWN,
-            })}
-          </p>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            aria-expanded={showAll}
+            onClick={() => setShowAll((v) => !v)}
+          >
+            {showAll
+              ? t('quarantine.showFewer')
+              : t('quarantine.showAll', { n: status.quarantine.length })}
+          </Button>
         ) : null}
       </CardContent>
     </Card>
@@ -361,7 +372,17 @@ export function DiskDockerTab() {
             key={JSON.stringify(data.policy)}
             policy={data.policy}
           />
-          <HistoryCard runs={runs.data ?? []} />
+          {runs.isError && !runs.data ? (
+            <LoadError
+              title={t('history.title')}
+              error={runs.error}
+              onRetry={() => void runs.refetch()}
+            />
+          ) : runs.data ? (
+            <HistoryCard runs={runs.data} />
+          ) : (
+            <Skeleton className="h-24 w-full" />
+          )}
           <Suspense fallback={<Skeleton className="h-24 w-full" />}>
             <RemoteNodesCard />
           </Suspense>

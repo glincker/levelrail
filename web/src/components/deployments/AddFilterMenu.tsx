@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CheckGlassIcon,
@@ -68,6 +68,24 @@ function isSelected(f: DeploymentFilters, key: FilterKey, v: string): boolean {
   return f[key] === v
 }
 
+// role="menu" promises arrow key movement between its items.
+function moveMenuFocus(e: KeyboardEvent<HTMLElement>) {
+  const items = [
+    ...e.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]'),
+  ]
+  const at = items.indexOf(document.activeElement as HTMLElement)
+  const next: Record<string, number> = {
+    ArrowDown: (at + 1) % items.length,
+    ArrowUp: at <= 0 ? items.length - 1 : at - 1,
+    Home: 0,
+    End: items.length - 1,
+  }
+  const to = next[e.key]
+  if (to === undefined) return
+  e.preventDefault()
+  items[to]?.focus()
+}
+
 function OptionButton({
   selected,
   label,
@@ -121,11 +139,14 @@ export function AddFilterMenu({
   const { t } = useTranslation('deploys')
   const [key, setKey] = useState<FilterKey | null>(null)
   const [typed, setTyped] = useState('')
+  // The group last drilled into, so going back returns focus to it.
+  const [lastKey, setLastKey] = useState<FilterKey | null>(null)
 
   const changeOpen = (next: boolean) => {
     if (!next) {
       setKey(null)
       setTyped('')
+      setLastKey(null)
     }
     onOpenChange(next)
   }
@@ -165,6 +186,7 @@ export function AddFilterMenu({
           <div
             role="menu"
             aria-label={t('deployList.filterBy')}
+            onKeyDown={moveMenuFocus}
             className="flex flex-col"
           >
             {FILTER_ORDER.map((k) => (
@@ -172,8 +194,10 @@ export function AddFilterMenu({
                 key={k}
                 type="button"
                 role="menuitem"
+                autoFocus={k === lastKey}
                 onClick={() => {
                   setKey(k)
+                  setLastKey(k)
                 }}
                 className="rounded-md px-2 py-1.5 text-left text-sm outline-none hover:bg-muted focus-visible:bg-muted"
               >
@@ -207,6 +231,7 @@ export function AddFilterMenu({
           <div className="flex flex-col gap-1">
             <button
               type="button"
+              autoFocus={!canType}
               onClick={() => {
                 setKey(null)
                 setTyped('')
@@ -240,6 +265,7 @@ export function AddFilterMenu({
             <div
               role="menu"
               aria-label={FILTER_LABEL[key]}
+              onKeyDown={moveMenuFocus}
               className="flex max-h-64 flex-col overflow-y-auto"
             >
               {shown.length === 0 && (

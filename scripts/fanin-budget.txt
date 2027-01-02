@@ -11,7 +11,7 @@ internal/autoscale 263
 internal/baseimage 35
 internal/bindaddr 263
 internal/bindmount 266
-internal/brand 293
+internal/brand 294
 internal/build 49
 internal/build/buildkitd 53
 internal/build/cachebudget 54
@@ -48,6 +48,7 @@ internal/docker 279
 internal/dockerguard 98
 internal/edgefw 27
 internal/email 46
+internal/envnum 300
 internal/envredact 92
 internal/envsensitive 128
 internal/experimental 42
@@ -61,7 +62,7 @@ internal/gpu 250
 internal/identity 250
 internal/imageupdate 37
 internal/keyfile 43
-internal/lazyre 317
+internal/lazyre 318
 internal/loadbalancer 263
 internal/lognorm 41
 internal/mailtemplates 29
@@ -81,7 +82,7 @@ internal/platformimport 54
 internal/plugin/pluginpb 29
 internal/policy 254
 internal/probemark 254
-internal/queueview 254
+internal/queueview 255
 internal/quota 250
 internal/reconcile 252
 internal/reconcile/database 50
@@ -118,6 +119,6 @@ kit/probe 263
 kit/semver 50
 kit/ticker 39
 kit/timeutil 251
-kit/untrusted 65
+kit/untrusted 244
 kit/upgrade 38
 registry 28

@@ -63,12 +63,7 @@ func hintSource(client *apiclient.Client, text string) ([]string, func(context.C
 	switch {
 	case strings.Contains(text, appNotFoundText):
 		return []string{"app", "app_name", "name"}, func(ctx context.Context) ([]string, error) {
-			apps, err := client.ListApps(ctx)
-			names := make([]string, 0, len(apps))
-			for _, a := range apps {
-				names = append(names, a.Name)
-			}
-			return names, err
+			return listAppNames(ctx, client)
 		}
 	case strings.Contains(text, databaseNotFoundText):
 		return []string{"database", "database_name", "name"}, func(ctx context.Context) ([]string, error) {
@@ -137,4 +132,13 @@ func nameDistance(a, b string) int {
 		prev = cur
 	}
 	return prev[len(b)]
+}
+
+func listAppNames(ctx context.Context, client *apiclient.Client) ([]string, error) {
+	apps, err := client.ListApps(ctx)
+	names := make([]string, 0, len(apps))
+	for _, a := range apps {
+		names = append(names, a.Name)
+	}
+	return names, err
 }

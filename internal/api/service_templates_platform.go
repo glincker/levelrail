@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"runtime"
 	"sort"
@@ -103,7 +104,8 @@ func (rt *Router) refuseIfTeardownPending(w http.ResponseWriter, r *http.Request
 	}
 	rows, err := src.ListPendingTeardowns(r.Context())
 	if err != nil {
-		return false
+		rt.internalError(w, "api: install template: list pending removals failed", err, slog.String("name", name))
+		return true
 	}
 	for _, p := range rows {
 		if p.Name == name {

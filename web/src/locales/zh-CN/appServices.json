@@ -96,5 +96,6 @@
   "skeleton": {
     "title": "服务",
     "deploy": "部署多个服务"
-  }
+  },
+  "replicasInvalid": "请输入不小于 1 的整数。"
 }

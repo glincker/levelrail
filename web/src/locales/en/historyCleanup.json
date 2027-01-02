@@ -20,6 +20,7 @@
     "failedCalls": "Failed function calls",
     "buildQueue": "Build queue changes",
     "runHistory": "Automation run history",
+    "teamActivity": "Team activity and ended silences",
     "usedLinks": "Used sign-in links"
   }
 }

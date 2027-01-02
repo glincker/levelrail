@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -228,7 +229,34 @@ func (h *Handler) stream(w http.ResponseWriter, resp *http.Response, d Decision,
 		}
 		_ = rc.Flush()
 	}
+	err := sc.Err()
+	// A canceled context is the normal end of a follow (idle or lifetime limit).
+	if err == nil || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		return
+	}
+	slog.Error("k8srelay: stream ended early", slog.String("verb", d.Verb), slog.String("error", err.Error()))
+	if errors.Is(err, bufio.ErrTooLong) {
+		writeLineTooLong(w, d.Verb)
+		_ = rc.Flush()
+	}
 }
+
+// writeLineTooLong tells the client the stream was cut, without any of the oversized line.
+func writeLineTooLong(w io.Writer, verb string) {
+	if verb == "log" {
+		_, _ = io.WriteString(w, logTruncatedMarker+"\n")
+		return
+	}
+	_ = json.NewEncoder(w).Encode(map[string]any{
+		"type": "ERROR",
+		"object": map[string]any{
+			"kind": "Status", "apiVersion": "v1", "status": "Failure",
+			"code": http.StatusBadGateway, "reason": "relay_line_too_large", "message": "relay_line_too_large",
+		},
+	})
+}
+
+const logTruncatedMarker = "[relay: log truncated, a line exceeded the size limit]"
 
 func writeStatus(w http.ResponseWriter, code int, reason string) {
 	w.Header().Set("Content-Type", "application/json")

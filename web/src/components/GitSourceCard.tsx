@@ -1,6 +1,8 @@
 import { LoadError } from '@/components/LoadError'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { lazy, Suspense, useState } from 'react'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
+import { lazy, Suspense, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GitBranchGlassIcon } from '@thesvg/ui-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -12,6 +14,8 @@ import {
   useGitSource,
 } from '../queries/gitSources'
 import { ApiError } from '../lib/apiError'
+import { leftovers } from '../queries/removalPlan'
+import { toastLeftovers } from './apps/removalToast'
 import {
   emptyForm,
   formFromResource,
@@ -99,6 +103,8 @@ export function GitSourceCard({ app }: { app: AppDetail }) {
   )
   const [rowsError, setRowsError] = useState<string | null>(null)
   const [confirmingDisconnect, setConfirmingDisconnect] = useState(false)
+  const [removeWebhook, setRemoveWebhook] = useState(true)
+  const removeWebhookId = useId()
 
   const notConnected =
     query.error instanceof ApiError && query.error.status === 404
@@ -175,8 +181,9 @@ export function GitSourceCard({ app }: { app: AppDetail }) {
   }
 
   function disconnect() {
-    deleteGitSource.mutate(undefined, {
-      onSuccess: () => {
+    deleteGitSource.mutate(removeWebhook, {
+      onSuccess: (results) => {
+        toastLeftovers(app.name, leftovers(results))
         setConfirmingDisconnect(false)
         setJustConnected(null)
         toast.add({ title: t('card.disconnected'), type: 'success' })
@@ -263,6 +270,7 @@ export function GitSourceCard({ app }: { app: AppDetail }) {
                 if (query.data) startEdit(formFromResource(query.data))
               }}
               onDisconnect={() => {
+                setRemoveWebhook(true)
                 setConfirmingDisconnect(true)
               }}
             />
@@ -288,7 +296,20 @@ export function GitSourceCard({ app }: { app: AppDetail }) {
         tone="destructive"
         pending={deleteGitSource.isPending}
         onConfirm={disconnect}
-      />
+      >
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id={removeWebhookId}
+            checked={removeWebhook}
+            onCheckedChange={(checked) => {
+              setRemoveWebhook(checked === true)
+            }}
+          />
+          <Label htmlFor={removeWebhookId}>
+            {t('card.disconnectRemoveWebhook')}
+          </Label>
+        </div>
+      </ConfirmDialog>
     </Card>
   )
 }

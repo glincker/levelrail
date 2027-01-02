@@ -421,7 +421,8 @@
     "renameLabel": "New name for view {{name}}",
     "renameSave": "Save name",
     "applied": "Switched to view {{name}}",
-    "failed": "Could not update saved views."
+    "failed": "Could not update saved views.",
+    "deleted": "View deleted"
   },
   "quick": {
     "title": "Quick actions for {{name}}",

@@ -209,15 +209,41 @@ func (db *DB) SetSessionRemembered(ctx context.Context, sessionID, userID string
 	return nil
 }
 
-// CountSessionsOlderThan counts live full sessions past the given lifetimes, remembered ones against their own.
-func (db *DB) CountSessionsOlderThan(ctx context.Context, now time.Time, normal, remembered time.Duration) (int, error) {
+// ClearSessionRemembered turns "Keep me signed in" off for one session.
+func (db *DB) ClearSessionRemembered(ctx context.Context, sessionID string) error {
+	if _, err := db.ExecContext(ctx, `UPDATE session_activity SET remembered = 0 WHERE session_id = ?`, sessionID); err != nil {
+		return fmt.Errorf("store: forget remembered session: %w", err)
+	}
+	return nil
+}
+
+// SessionCutoffs are the limits one kind of session is counted against. An Idle of 0 means none.
+type SessionCutoffs struct {
+	Lifetime time.Duration
+	Idle     time.Duration
+}
+
+// CountSessionsPastLimits counts live full sessions past the given limits, remembered ones against their own.
+func (db *DB) CountSessionsPastLimits(ctx context.Context, now time.Time, normal, remembered SessionCutoffs) (int, error) {
+	if err := db.FlushTouches(ctx); err != nil {
+		return 0, fmt.Errorf("store: flush session activity: %w", err)
+	}
+	// A cutoff of 0 matches no session.
+	idleBefore := func(d time.Duration) int64 {
+		if d <= 0 {
+			return 0
+		}
+		return now.Add(-d).Unix()
+	}
 	var n int
 	err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM theauth_sessions s LEFT JOIN session_activity a ON a.session_id = s.id
 		WHERE s.revoked_at IS NULL AND s.expires_at > ? AND s.auth_level IN ('', 'full')
-		AND s.created_at < CASE WHEN COALESCE(a.remembered, 0) = 1 THEN ? ELSE ? END`,
-		now.UnixMicro(), now.Add(-remembered).UnixMicro(), now.Add(-normal).UnixMicro()).Scan(&n)
+		AND (s.created_at < CASE WHEN COALESCE(a.remembered, 0) = 1 THEN ? ELSE ? END
+		OR COALESCE(a.last_seen_at, s.created_at / 1000000) < CASE WHEN COALESCE(a.remembered, 0) = 1 THEN ? ELSE ? END)`,
+		now.UnixMicro(), now.Add(-remembered.Lifetime).UnixMicro(), now.Add(-normal.Lifetime).UnixMicro(),
+		idleBefore(remembered.Idle), idleBefore(normal.Idle)).Scan(&n)
 	if err != nil {
-		return 0, fmt.Errorf("store: count sessions past a lifetime: %w", err)
+		return 0, fmt.Errorf("store: count sessions past a limit: %w", err)
 	}
 	return n, nil
 }

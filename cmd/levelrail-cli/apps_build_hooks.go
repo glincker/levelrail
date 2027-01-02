@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// runAppsBuildHooks dispatches "apps build-hooks list|create|allow|rotate|revoke": the CLI for /api/v1/apps/{name}/build-hooks.
+// runAppsBuildHooks dispatches "apps build-hooks list|create|allow|rotate|revoke|requests|run-again": the CLI for /api/v1/apps/{name}/build-hooks.
 func runAppsBuildHooks(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) == 0 {
 		_, _ = fmt.Fprint(stderr, appsBuildHooksUsage(prog))
@@ -18,7 +18,7 @@ func runAppsBuildHooks(prog string, args []string, stdout, stderr io.Writer, loo
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, appsBuildHooksUsage(prog))
 		return exitOK
-	case "list", "create", "allow", "rotate", "revoke":
+	case "list", "create", "allow", "rotate", "revoke", "requests", "run-again":
 		return runAppsBuildHooksVerb(prog, args[0], args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown apps build-hooks subcommand %q\n\n", prog, args[0])
@@ -34,6 +34,8 @@ func appsBuildHooksUsage(prog string) string {
   %[1]s apps build-hooks allow <app-name> <hook-id> --allow-cidrs LIST|--allow-any [flags]   set which source addresses may call the hook
   %[1]s apps build-hooks rotate <app-name> <hook-id> [flags]      replace a hook's secret, the old URL stops working
   %[1]s apps build-hooks revoke <app-name> <hook-id> [flags]      delete a hook
+  %[1]s apps build-hooks requests <app-name> <hook-id> [flags]    list the hook's recent calls and why any were refused
+  %[1]s apps build-hooks run-again <app-name> <hook-id> <request-id> [flags]   run an accepted call again
 
 POST to the hook URL (no auth header) to build and deploy the app's git source.
 An optional JSON body {"title": "...", "body": "..."} reaches the build as the
@@ -51,8 +53,11 @@ func runAppsBuildHooksVerb(prog, verb string, args []string, stdout, stderr io.W
 	allowCIDRs := fs.String("allow-cidrs", "", "comma-separated CIDRs or addresses that may call the hook (create, allow)")
 	allowAny := fs.Bool("allow-any", false, "clear the allowlist so any source may call the hook (allow)")
 	wantArgs, argsLabel, usageArgs := 1, "an app name", "<app-name>"
-	if verb == "rotate" || verb == "revoke" || verb == "allow" {
+	switch verb {
+	case "rotate", "revoke", "allow", "requests":
 		wantArgs, argsLabel, usageArgs = 2, "an app name and a hook id", "<app-name> <hook-id>"
+	case "run-again":
+		wantArgs, argsLabel, usageArgs = 3, "an app name, a hook id and a request id", "<app-name> <hook-id> <request-id>"
 	}
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s %s [flags]\n\n", prog, label, usageArgs)
@@ -99,6 +104,14 @@ func runAppsBuildHooksVerb(prog, verb string, args []string, stdout, stderr io.W
 		result, plain = h, func() {
 			_, _ = fmt.Fprintf(stdout, "hook %s (%s)\nURL (shown once):\n  POST %s%s\n", h.Name, h.ID, client.PublicURL(ctx), h.Path)
 		}
+	case "requests":
+		var reqs []buildHookRequestResource
+		reqs, err = client.ListBuildHookRequests(ctx, appName, rest[1])
+		result, plain = reqs, func() { printBuildHookRequests(stdout, reqs) }
+	case "run-again":
+		var req buildHookRequestResource
+		req, err = client.RunBuildHookRequest(ctx, appName, rest[1], rest[2])
+		result, plain = req, func() { _, _ = fmt.Fprintf(stdout, "running again as %s\n", req.ID) }
 	case "allow":
 		var h buildHookResource
 		h, err = client.SetBuildHookAllowedCIDRs(ctx, appName, rest[1], cidrs)
@@ -137,6 +150,20 @@ func printBuildHooks(out io.Writer, prog, app string, hooks []buildHookResource)
 		if h.LastRefusal != "" {
 			_, _ = fmt.Fprintf(out, "    last refusal: %s\n", h.LastRefusal)
 		}
+	}
+}
+
+func printBuildHookRequests(out io.Writer, reqs []buildHookRequestResource) {
+	if len(reqs) == 0 {
+		_, _ = fmt.Fprintln(out, "no requests recorded")
+		return
+	}
+	for _, r := range reqs {
+		detail := r.Result
+		if r.Reason != "" {
+			detail = r.Reason
+		}
+		_, _ = fmt.Fprintf(out, "%s  %s  %s  ref=%s  sha=%s  %s\n", r.ID, r.ReceivedAt.Format(time.RFC3339), r.Outcome, r.Ref, r.SHA, detail)
 	}
 }
 

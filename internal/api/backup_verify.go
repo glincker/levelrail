@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -116,6 +117,7 @@ func (rt *Router) handleVerifyBackup(w http.ResponseWriter, r *http.Request) {
 	checkedBy := rt.checkedByFromRequest(r)
 
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled the moment this handler returns, which would abort the verification within microseconds of starting it, the same reasoning handleTriggerBackup's own goroutine gives
+		defer safego.RecoverThen("backup verification", func() { rt.failBackupVerification(historyID, verificationID) })
 		if err := rt.backupVerifier.VerifyBackup(context.Background(), verificationID, historyID, db.Engine, checkedBy); err != nil {
 			rt.logger.Error("api: backup verification failed", slog.String("error", err.Error()), slog.String("id", verificationID), slog.String("backup_id", historyID))
 		}

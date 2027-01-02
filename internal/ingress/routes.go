@@ -103,6 +103,9 @@ type ProxyRoute struct {
 	Hidden bool
 	// MaxBodyBytes, when positive, replaces the instance request body cap for these hosts.
 	MaxBodyBytes int64
+	// UpstreamProtocol is "" or ProtocolH2C; MaxInFlight caps requests per replica when positive.
+	UpstreamProtocol string
+	MaxInFlight      int
 	// ReadTimeout and WriteTimeout, when positive, bound reads from and writes
 	// to the upstream connection for these hosts (the domain's own limits).
 	ReadTimeout  time.Duration
@@ -157,6 +160,8 @@ type WAFConfig struct {
 	// RateLimitRPS are treated as "no extra burst allowance" by
 	// NewRateLimitHandler.
 	RateLimitBurst int
+	// ExcludedRuleIDs are CRS rule ids not applied to this domain.
+	ExcludedRuleIDs []int
 }
 
 // CorazaWAFHandler is Caddy's OWASP Coraza WAF handler
@@ -192,14 +197,23 @@ SecRuleEngine %s
 // match) versus DetectionOnly (log on match, never reject); see
 // docs/domains-and-ingress.md for why detection-only is this platform's
 // recommended first-enable default.
-func NewCorazaWAFHandler(blocking bool) CorazaWAFHandler {
+func NewCorazaWAFHandler(blocking bool, excluded ...int) CorazaWAFHandler {
 	engine := "DetectionOnly"
 	if blocking {
 		engine = "On"
 	}
+	directives := fmt.Sprintf(corazaWAFDirectives, engine)
+	if len(excluded) > 0 {
+		// After the includes: a rule can only be removed once it is loaded.
+		ids := make([]string, len(excluded))
+		for i, id := range excluded {
+			ids[i] = strconv.Itoa(id)
+		}
+		directives += "SecRuleRemoveById " + strings.Join(ids, " ") + "\n"
+	}
 	return CorazaWAFHandler{
 		Handler:      "waf",
-		Directives:   fmt.Sprintf(corazaWAFDirectives, engine),
+		Directives:   directives,
 		LoadOWASPCRS: true,
 	}
 }
@@ -1026,6 +1040,10 @@ func proxyHandle(opts *RoutesOptions, i int, r ProxyRoute) ([]any, error) {
 			handle[len(handle)-1] = rp
 		}
 	}
+	if rp, ok := handle[len(handle)-1].(ReverseProxyHandler); ok {
+		applyUpstreamLimits(&rp, r.UpstreamProtocol, r.MaxInFlight)
+		handle[len(handle)-1] = rp
+	}
 	if len(r.RequestHeaders) > 0 {
 		if rp, ok := handle[len(handle)-1].(ReverseProxyHandler); ok {
 			rp.setRequestHeaders(r.RequestHeaders)
@@ -1079,7 +1097,7 @@ func proxyHandle(opts *RoutesOptions, i int, r ProxyRoute) ([]any, error) {
 			wafHandle = append(wafHandle, NewRateLimitHandler(zonePrefix, r.WAF.RateLimitRPS, r.WAF.RateLimitBurst))
 		}
 		if r.WAF.Enabled {
-			wafHandle = append(wafHandle, NewCorazaWAFHandler(r.WAF.Blocking))
+			wafHandle = append(wafHandle, NewCorazaWAFHandler(r.WAF.Blocking, r.WAF.ExcludedRuleIDs...))
 		}
 		handle = append(wafHandle, handle...)
 	}

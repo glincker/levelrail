@@ -50,6 +50,12 @@ import { RunSleepScheduleAction } from './RunSleepScheduleAction'
 import { AddSwapAction } from './AddSwapAction'
 import { RaiseLogBudgetAction } from './RaiseLogBudgetAction'
 import { SendMissedLogsAction } from './SendMissedLogsAction'
+import { SyncPipelineAction } from './SyncPipelineAction'
+import { RunBucketExpiryAction } from './RunBucketExpiryAction'
+import { RetryFunctionQueueAction } from './RetryFunctionQueueAction'
+import { ApprovePipelineAction } from './ApprovePipelineAction'
+import { RetryMailAction } from './RetryMailAction'
+import { UpdateLogDrainAction } from './UpdateLogDrainAction'
 import type { FixActionProps } from './shared'
 
 /** One in-place fix per attention feed kind (internal/attention). */
@@ -119,9 +125,15 @@ export const FIX_ACTIONS: Partial<
   log_budget_near: RaiseLogBudgetAction,
   host_pressure: AddSwapAction,
   log_drain_missed: SendMissedLogsAction,
+  log_drain_failing: UpdateLogDrainAction,
   backup_verify_failed: VerifyBackupAction,
   sql_schedule_failing: RunSqlScheduleAction,
   schedule_failing: RunScheduleAction,
+  pipeline_sync_failing: SyncPipelineAction,
+  bucket_expiry_failing: RunBucketExpiryAction,
+  function_queue: RetryFunctionQueueAction,
+  pipeline_approval: ApprovePipelineAction,
+  mail_stuck: RetryMailAction,
 }
 
 // ref: cead6c4a7e89

@@ -296,11 +296,11 @@ func deploymentWhere(f DeploymentFilter, withCursor bool) (string, []any, error)
 	}
 	if !f.Since.IsZero() {
 		conds = append(conds, "d.started_at >= ?")
-		args = append(args, f.Since.UTC().Format(time.RFC3339Nano))
+		args = append(args, f.Since.UTC().Format(appEventTimeFormat))
 	}
 	if !f.Until.IsZero() {
 		conds = append(conds, "d.started_at <= ?")
-		args = append(args, f.Until.UTC().Format(time.RFC3339Nano))
+		args = append(args, f.Until.UTC().Format(appEventTimeFormat))
 	}
 	if q := strings.TrimSpace(f.Query); q != "" {
 		esc := likeEscape(q)

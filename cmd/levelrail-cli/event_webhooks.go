@@ -233,9 +233,14 @@ func runEventWebhookDeliveries(prog string, args []string, stdout, stderr io.Wri
 			return
 		}
 		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
-		_, _ = fmt.Fprintln(tw, "ID\tEVENT\tSTATE\tATTEMPTS\tHTTP\tWHEN\tERROR")
+		_, _ = fmt.Fprintln(tw, "ID\tEVENT\tSTATE\tATTEMPTS\tHTTP\tWHEN\tNEXT\tERROR")
 		for _, d := range ds {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%d\t%s\t%s\n", d.ID, d.EventType, d.State, d.Attempts, d.ResponseStatus, d.UpdatedAt, dash(d.LastError))
+			// A delivered or dead row keeps its old attempt time.
+			next := "-"
+			if d.State == "pending" {
+				next = orDash(d.NextAttemptAt)
+			}
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%d\t%s\t%s\t%s\n", d.ID, d.EventType, d.State, d.Attempts, d.ResponseStatus, d.UpdatedAt, next, orDash(d.LastError))
 		}
 		_ = tw.Flush()
 	})

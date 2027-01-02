@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-const httpsWaitPoll = 3 * time.Second
+var httpsWaitPoll = 3 * time.Second
 
 // runSettingsIngressHTTPS implements "settings ingress https [status|enable]":
 // the CLI counterpart of the dashboard's one-click Enable HTTPS card.
@@ -51,12 +51,17 @@ func runSettingsIngressHTTPS(prog string, args []string, stdout, stderr io.Write
 
 func waitForHTTPS(ctx context.Context, client *Client, status httpsStatusResource, wait time.Duration) (httpsStatusResource, error) {
 	deadline := time.Now().Add(wait)
+	guard := newPollGuard()
 	for status.State == "pending" && time.Now().Before(deadline) {
 		time.Sleep(httpsWaitPoll)
 		next, err := client.GetHTTPSStatus(ctx)
 		if err != nil {
-			return status, err
+			if err = guard.failed(err); err != nil {
+				return status, err
+			}
+			continue
 		}
+		guard.ok()
 		status = next
 	}
 	return status, nil

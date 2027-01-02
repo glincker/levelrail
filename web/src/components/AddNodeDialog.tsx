@@ -1,3 +1,4 @@
+import { formatTime } from '@/lib/formatDate'
 import { BriefText } from '@/components/ui/brief-text'
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -204,7 +205,7 @@ export function ManualEnrollFields({
       mesh: effectiveMesh,
       version: updates.data?.current_version,
     })
-    const expires = new Date(created.expires_at).toLocaleTimeString([], {
+    const expires = formatTime(created.expires_at, {
       hour: '2-digit',
       minute: '2-digit',
     })

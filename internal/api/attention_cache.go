@@ -24,9 +24,10 @@ type attentionCacheKey struct {
 type attentionCacheEntry struct {
 	done chan struct{}
 	// Written before done closes, read only after.
-	items   []attention.Item
-	ok      bool
-	expires time.Time
+	items      []attention.Item
+	incomplete bool
+	ok         bool
+	expires    time.Time
 }
 
 func (e *attentionCacheEntry) stale(now time.Time) bool {
@@ -77,6 +78,9 @@ func (rt *Router) attentionScopeKey(r *http.Request, abilities []string) (key [s
 	cookie := ""
 	if ck, err := r.Cookie(sessionCookieName); err == nil {
 		cookie = ck.Value
+		if sid, ok := rt.sessionIDOf(cookie); ok {
+			cookie = sid
+		}
 	}
 	bearerValue, _ := bearerToken(r)
 	userID, _ := rt.currentSessionUserID(r)
@@ -102,7 +106,7 @@ func (rt *Router) attentionScopeKey(r *http.Request, abilities []string) (key [s
 }
 
 // cachedAttention computes once per key per ttl; concurrent callers of one key wait for the first.
-func cachedAttention(r *http.Request, key attentionCacheKey, ttl time.Duration, compute func() []attention.Item) []attention.Item {
+func cachedAttention(r *http.Request, key attentionCacheKey, ttl time.Duration, compute func() ([]attention.Item, bool)) (items []attention.Item, incomplete bool) {
 	for {
 		now := time.Now()
 		attentionCache.Lock()
@@ -122,16 +126,16 @@ func cachedAttention(r *http.Request, key attentionCacheKey, ttl time.Duration, 
 		select {
 		case <-e.done:
 			if e.ok {
-				return slices.Clone(e.items)
+				return slices.Clone(e.items), e.incomplete
 			}
 		case <-r.Context().Done():
-			return []attention.Item{}
+			return []attention.Item{}, true
 		}
 	}
 }
 
 // fillAttention drops the entry after a panic or a cancelled request, whose items may be partial.
-func fillAttention(r *http.Request, key attentionCacheKey, e *attentionCacheEntry, ttl time.Duration, compute func() []attention.Item) []attention.Item {
+func fillAttention(r *http.Request, key attentionCacheKey, e *attentionCacheEntry, ttl time.Duration, compute func() ([]attention.Item, bool)) (items []attention.Item, incomplete bool) {
 	defer func() {
 		if !e.ok {
 			attentionCache.Lock()
@@ -140,9 +144,9 @@ func fillAttention(r *http.Request, key attentionCacheKey, e *attentionCacheEntr
 		}
 		close(e.done)
 	}()
-	items := compute()
+	items, incomplete = compute()
 	if r.Context().Err() == nil {
-		e.items, e.expires, e.ok = slices.Clone(items), time.Now().Add(ttl), true
+		e.items, e.incomplete, e.expires, e.ok = slices.Clone(items), incomplete, time.Now().Add(ttl), true
 	}
-	return items
+	return items, incomplete
 }

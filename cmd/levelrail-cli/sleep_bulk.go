@@ -251,6 +251,11 @@ func runSleepScheduleEdit(fs *flag.FlagSet, patch apiclient.SleepSchedulePatch, 
 
 func printSleepSchedule(w io.Writer, s apiclient.SleepSchedule) {
 	_, _ = fmt.Fprintf(w, "%s %s (%s) sleep=%q wake=%q apps=%s databases=%s\n", s.ID, s.Name, s.Timezone, s.SleepCron, s.WakeCron, strings.Join(s.Apps, ","), strings.Join(s.Databases, ","))
+	if !s.Enabled {
+		_, _ = fmt.Fprintln(w, "  paused")
+	} else {
+		_, _ = fmt.Fprintf(w, "  next sleep %s, next wake %s\n", orDash(s.NextSleep), orDash(s.NextWake))
+	}
 	if s.LastResult != "" {
 		_, _ = fmt.Fprintf(w, "  last run %s: %s\n", s.LastRunAt, s.LastResult)
 	}

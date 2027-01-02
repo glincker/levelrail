@@ -41,7 +41,7 @@ function BudgetFixes({ b }: { b: CostBudgetStatus }) {
   const update = useUpdateCostBudget()
   const stop = useStopApp()
   const [pauseTarget, setPauseTarget] = useState<string | null>(null)
-  const pausable = b.enforced === 'pause' ? [] : b.apps
+  const pausable = b.enforced === 'pause' ? [] : (b.apps ?? [])
   return (
     <div
       className="flex flex-wrap items-center gap-2"
@@ -75,7 +75,11 @@ function BudgetFixes({ b }: { b: CostBudgetStatus }) {
           key={app}
           size="sm"
           variant="outline"
-          onClick={() => setPauseTarget(app)}
+          disabled={stop.isPending}
+          onClick={() => {
+            stop.reset()
+            setPauseTarget(app)
+          }}
         >
           {t('fix.pause', { app })}
         </Button>
@@ -124,11 +128,11 @@ function BudgetRow({ b }: { b: CostBudgetStatus }) {
             text={b.name}
             className="truncate text-sm font-medium"
           />
-          <p className="truncate text-xs text-muted-foreground">
+          <p className="text-xs wrap-anywhere text-muted-foreground">
             {t(`budgets.scopes.${b.scope}`)}: {b.scope_value}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {b.enforced ? (
             <Badge variant="destructive">
               {b.enforced === 'pause'
@@ -143,13 +147,23 @@ function BudgetRow({ b }: { b: CostBudgetStatus }) {
             size="icon"
             variant="ghost"
             aria-label={t('budgets.remove', { name: b.name })}
-            onClick={() => setConfirm(true)}
+            onClick={() => {
+              remove.reset()
+              setConfirm(true)
+            }}
           >
             <TrashGlassIcon size="1.4em" />
           </Button>
         </div>
       </div>
-      <Progress value={Math.min(100, b.pct)} />
+      <Progress
+        aria-label={b.name}
+        aria-valuetext={t('budgets.spent', {
+          spent: formatMoney(b.spent, b.currency),
+          budget: formatMoney(b.monthly, b.currency),
+        })}
+        value={Math.min(100, b.pct)}
+      />
       <p className="text-xs text-muted-foreground">
         {t('budgets.spent', {
           spent: formatMoney(b.spent, b.currency),
@@ -164,7 +178,7 @@ function BudgetRow({ b }: { b: CostBudgetStatus }) {
       </p>
       <p className="text-xs text-muted-foreground">
         {t('budgets.thresholdsLine', {
-          levels: b.thresholds.join(', '),
+          levels: (b.thresholds ?? []).join(', ') || t('budgets.none'),
           reached: b.highest > 0 ? b.highest : t('budgets.none'),
         })}
       </p>
@@ -189,7 +203,14 @@ function BudgetRow({ b }: { b: CostBudgetStatus }) {
 // Named monthly budgets with alert thresholds, a 100% action and one click fixes.
 export function CostBudgetsPanel() {
   const { t } = useTranslation('costs')
-  const { data, isError, error, refetch } = useCostBudgets()
+  const { data, isPending, isError, error, refetch } = useCostBudgets()
+  if (isPending) {
+    return (
+      <p className="text-sm text-muted-foreground" role="status">
+        {t('budgets.title')} · {t('feedback.loading')}
+      </p>
+    )
+  }
   if (isError && !data) {
     // 403: not an instance admin, so budgets stay hidden.
     if (error instanceof ApiError && [401, 403].includes(error.status)) {

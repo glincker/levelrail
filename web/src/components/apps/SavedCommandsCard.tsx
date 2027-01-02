@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/formatDate'
 import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -7,9 +8,11 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { CodeBlock } from '@/components/ui/code-block'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { CopyButton } from '@/components/ui/copy-button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
+import { useUndoable } from '@/components/ui/toast'
 import { Textarea } from '@/components/ui/textarea'
 import {
   appCommandRunsQueryOptions,
@@ -23,10 +26,24 @@ export function SavedCommandsCard({ appName }: { appName: string }) {
   const { t } = useTranslation('savedCommands')
   const { data, error, refetch } = useQuery(appCommandsQueryOptions(appName))
   const { save, remove, run } = useAppCommandActions(appName)
-  const [adding, setAdding] = useState(false)
+  const [form, setForm] = useState<{ from?: AppCommand } | null>(null)
   const [asking, setAsking] = useState<AppCommand | null>(null)
   const [history, setHistory] = useState<string | null>(null)
   const failure = run.error ?? remove.error
+  const { t: tc } = useTranslation('common')
+  const undoable = useUndoable()
+  const [hidden, setHidden] = useState<string[]>([])
+  const shown = data?.filter((c) => !hidden.includes(c.name))
+  const unhide = (name: string) => setHidden((h) => h.filter((x) => x !== name))
+  const removeLater = (name: string) => {
+    setHidden((h) => [...h, name])
+    undoable({
+      title: t('removed', { name }),
+      undoLabel: tc('undo.action'),
+      onCommit: () => remove.mutate(name, { onSettled: () => unhide(name) }),
+      onUndo: () => unhide(name),
+    })
+  }
 
   const start = (c: AppCommand) => {
     if (c.confirm) setAsking(c)
@@ -37,7 +54,7 @@ export function SavedCommandsCard({ appName }: { appName: string }) {
     <section className="space-y-3 rounded-lg border border-border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold">{t('title')}</h2>
-        <Button size="sm" variant="outline" onClick={() => setAdding(true)}>
+        <Button size="sm" variant="outline" onClick={() => setForm({})}>
           {t('add')}
         </Button>
       </div>
@@ -49,11 +66,11 @@ export function SavedCommandsCard({ appName }: { appName: string }) {
       {error ? (
         <LoadError error={error} onRetry={() => void refetch()} />
       ) : null}
-      {data && data.length === 0 ? (
+      {shown && shown.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('empty')}</p>
       ) : null}
       <ul className="space-y-2">
-        {data?.map((c) => (
+        {shown?.map((c) => (
           <li key={c.name} className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <Button
@@ -79,10 +96,27 @@ export function SavedCommandsCard({ appName }: { appName: string }) {
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => remove.mutate(c.name)}
+                onClick={() => removeLater(c.name)}
               >
                 {t('remove')}
               </Button>
+              {c.command ? (
+                <>
+                  <CopyButton
+                    value={c.command}
+                    variant="ghost"
+                    aria-label={t('copy', { name: c.name })}
+                  />
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-label={t('duplicateName', { name: c.name })}
+                    onClick={() => setForm({ from: c })}
+                  >
+                    {t('duplicate')}
+                  </Button>
+                </>
+              ) : null}
             </div>
             {history === c.name ? (
               <CommandHistory appName={appName} name={c.name} />
@@ -108,10 +142,11 @@ export function SavedCommandsCard({ appName }: { appName: string }) {
           setAsking(null)
         }}
       />
-      {adding ? (
+      {form ? (
         <AddCommandModal
-          onClose={() => setAdding(false)}
-          onSave={(c) => save.mutate(c, { onSuccess: () => setAdding(false) })}
+          from={form.from}
+          onClose={() => setForm(null)}
+          onSave={(c) => save.mutate(c, { onSuccess: () => setForm(null) })}
           pending={save.isPending}
           error={save.error?.message}
         />
@@ -121,7 +156,7 @@ export function SavedCommandsCard({ appName }: { appName: string }) {
 }
 
 function CommandHistory({ appName, name }: { appName: string; name: string }) {
-  const { t, i18n } = useTranslation('savedCommands')
+  const { t } = useTranslation('savedCommands')
   const query = useQuery(appCommandRunsQueryOptions(appName, name))
   const { data } = query
   if (query.isError && !data) {
@@ -136,8 +171,8 @@ function CommandHistory({ appName, name }: { appName: string; name: string }) {
     <ul className="space-y-1 text-xs text-muted-foreground">
       {data.map((r) => (
         <li key={r.id}>
-          {new Date(r.started_at).toLocaleString(i18n.language)} ·{' '}
-          {t('result', { code: r.exit_code })} · {r.actor}
+          {formatDateTime(r.started_at)} · {t('result', { code: r.exit_code })}{' '}
+          · {r.actor}
         </li>
       ))}
     </ul>
@@ -145,11 +180,13 @@ function CommandHistory({ appName, name }: { appName: string; name: string }) {
 }
 
 function AddCommandModal({
+  from,
   onClose,
   onSave,
   pending,
   error,
 }: {
+  from?: AppCommand
   onClose: () => void
   onSave: (c: {
     name: string
@@ -162,9 +199,9 @@ function AddCommandModal({
 }) {
   const { t } = useTranslation('savedCommands')
   const [name, setName] = useState('')
-  const [command, setCommand] = useState('')
-  const [confirm, setConfirm] = useState(true)
-  const [deployRole, setDeployRole] = useState(false)
+  const [command, setCommand] = useState(from?.command ?? '')
+  const [confirm, setConfirm] = useState(from?.confirm ?? true)
+  const [deployRole, setDeployRole] = useState(from?.run_ability === 'deploy')
   return (
     <ModalShell
       open

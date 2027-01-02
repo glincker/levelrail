@@ -24,6 +24,7 @@
     "deployCommit": "Fazer deploy do commit {{sha}}",
     "redeploy": "Refazer deploy",
     "branch": "Branch",
+    "message": "Motivo deste deploy (opcional)",
     "branchOther": "Não é a branch conectada. Os deploys por push continuam seguindo {{branch}}.",
     "noMessage": "Sem mensagem de commit",
     "refresh": "Atualizar commits",

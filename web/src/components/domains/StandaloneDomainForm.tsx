@@ -15,6 +15,7 @@ import {
   targetString,
   type AdvancedDraft,
   type TargetDraft,
+  type TargetMode,
 } from '../../lib/standaloneDomain'
 import {
   StandaloneConfirmationError,
@@ -34,16 +35,20 @@ const VALIDATE_DELAY_MS = 400
 
 export function StandaloneDomainForm({
   initial,
+  initialMode,
   onSaved,
 }: {
   initial?: StandaloneDomain
+  initialMode?: TargetMode
   onSaved: (d: StandaloneDomain) => void
 }) {
   const { t } = useTranslation('domains')
   const editing = initial !== undefined
   const [domain, setDomain] = useState(initial?.domain ?? '')
   const [draft, setDraft] = useState<TargetDraft>(
-    initial ? draftFromTarget(initial.target) : EMPTY_TARGET,
+    initial
+      ? draftFromTarget(initial.target)
+      : { ...EMPTY_TARGET, mode: initialMode ?? EMPTY_TARGET.mode },
   )
   const [adv, setAdv] = useState<AdvancedDraft>(
     initial ? advancedFrom(initial) : DEFAULT_ADVANCED,
@@ -101,6 +106,10 @@ export function StandaloneDomainForm({
           {t('standalone.domain')}
         </FieldLabel>
         <Input
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          inputMode="url"
           id="standalone-domain"
           className="font-mono"
           value={domain}

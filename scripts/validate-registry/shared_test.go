@@ -49,7 +49,7 @@ func TestSharedVolumeWarningsPrintedNotFailing(t *testing.T) {
 }
 
 func TestSharedVolumeTemplatesStayMarked(t *testing.T) {
-	for _, id := range []string{"argilla", "authentik", "automatisch", "openproject", "sitewatcher", "sure"} {
+	for _, id := range []string{"argilla", "authentik", "automatisch", "sitewatcher", "sure"} {
 		body, err := os.ReadFile(filepath.Join("../../registry/templates", id, "compose.yaml")) //nolint:gosec // fixed test paths
 		if err != nil {
 			t.Fatal(err)

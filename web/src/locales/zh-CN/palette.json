@@ -250,6 +250,7 @@
       "nav-hubs-hetzner": "已连接 Hetzner 项目的云服务器、防火墙、卷和 IP。",
       "nav-hubs-aws": "已连接 AWS 账户的 EC2 实例、安全组、VPC 和 Route 53 区域,只读。",
       "nav-hubs-digitalocean": "已连接 DigitalOcean 账户的 Droplet、域名、卷、防火墙等。",
+      "nav-hubs-instabox": "InstaBox 短期主机:运行命令并开放端口(测试版)。",
       "nav-hubs-cloudflare": "查看已连接令牌可使用的 Cloudflare 功能。",
       "nav-hubs-cloudflare-overview": "打开 Cloudflare 中心的此标签页。",
       "nav-hubs-cloudflare-token": "打开 Cloudflare 中心的此标签页。",

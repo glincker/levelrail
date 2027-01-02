@@ -9,11 +9,11 @@ import (
 )
 
 type listAllPipelineRunsInput struct {
-	Status   string `json:"status,omitempty" jsonschema:"running, failed, succeeded, cancelled, waiting_approval, or held"`
+	Status   string `json:"status,omitempty" jsonschema:"running, failed, succeeded, cancelled, waiting_approval, held"`
 	App      string `json:"app,omitempty" jsonschema:"only runs of this app"`
 	Pipeline string `json:"pipeline,omitempty" jsonschema:"only runs of this pipeline name"`
 	Trigger  string `json:"trigger,omitempty" jsonschema:"push, pull_request, tag, manual, schedule, or api"`
-	Limit    int    `json:"limit,omitempty" jsonschema:"maximum runs to return, newest first (default 50)"`
+	Limit    int    `json:"limit,omitempty" jsonschema:"max runs, newest first (default 50)"`
 	Cursor   string `json:"cursor,omitempty" jsonschema:"next_cursor from a previous call"`
 }
 
@@ -25,7 +25,7 @@ type allPipelineRunsOutput struct {
 func registerPipelineOverviewTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_all_pipeline_runs",
-		Description: "Recent pipeline runs across readable apps, newest first: app, status, trigger, ref, duration, approval wait.",
+		Description: "Recent pipeline runs: app, status, trigger, ref, duration, approval wait.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listAllPipelineRunsInput) (*mcp.CallToolResult, allPipelineRunsOutput, error) {
 		page, err := client.ListAllPipelineRuns(ctx, apiclient.PipelineRunsQuery{
 			Status: in.Status, App: in.App, Pipeline: in.Pipeline, Trigger: in.Trigger, Cursor: in.Cursor, Limit: in.Limit,

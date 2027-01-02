@@ -28,17 +28,7 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { activeClient } from '../../lib/cliCommand'
-
-function saveBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  URL.revokeObjectURL(url)
-}
+import { downloadBlob } from '../../lib/download'
 
 // Secret values need a step-up grant per app, so the dialog walks the
 // project's apps in order and retries until the server lets the export through.
@@ -81,7 +71,7 @@ export function ExportProjectDialog({
   const runArchive = () => {
     archive.mutate(projectId, {
       onSuccess: ({ blob, filename }) => {
-        saveBlob(blob, filename)
+        downloadBlob(filename, blob)
         toast.add({ title: t('done'), type: 'success' })
         setOpen(false)
       },
@@ -95,7 +85,7 @@ export function ExportProjectDialog({
       {
         onSuccess: ({ blob, filename }) => {
           setStepIndex(null)
-          saveBlob(blob, filename)
+          downloadBlob(filename, blob)
           toast.add({ title: t('done'), type: 'success' })
           setOpen(false)
         },

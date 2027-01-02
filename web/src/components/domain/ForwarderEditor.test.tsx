@@ -1,19 +1,21 @@
 import { useState } from 'react'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ForwarderEditor } from './ForwarderEditor'
-import { renderWithProviders } from './testUtils'
+import { jsonResponse, renderWithProviders } from './testUtils'
 import type { Forwarder } from '../../queries/domainPolicyTypes'
 
 function Harness({
   initial,
   errors = {},
   onState,
+  target,
 }: {
   initial: Forwarder[]
   errors?: Record<string, string>
   onState?: (r: Forwarder[]) => void
+  target?: { app: string; domain: string }
 }) {
   const [rules, setRules] = useState(initial)
   return (
@@ -26,6 +28,7 @@ function Harness({
       errors={errors}
       apps={['api', 'web']}
       max={5}
+      target={target}
     />
   )
 }
@@ -97,6 +100,24 @@ describe('ForwarderEditor', () => {
   })
 })
 
+describe('ForwarderEditor on a direct route', () => {
+  it('says unmatched requests go to the route target, not an app', () => {
+    renderWithProviders(
+      <ForwarderEditor
+        rules={[]}
+        onChange={() => {}}
+        errors={{}}
+        apps={[]}
+        max={5}
+        direct
+      />,
+    )
+    expect(
+      screen.getByText(/Every request goes to the route target/),
+    ).toBeInTheDocument()
+  })
+})
+
 describe('ForwarderEditor header conditions', () => {
   it('adds a header condition and flags a bad name', async () => {
     const user = userEvent.setup()
@@ -109,5 +130,55 @@ describe('ForwarderEditor header conditions', () => {
     await user.type(screen.getByLabelText('Header'), 'bad name')
     expect(screen.getByText(/Header names use letters/)).toBeInTheDocument()
     expect(state[0]?.match.headers?.[0]?.name).toBe('bad name')
+  })
+})
+
+describe('ForwarderEditor target test', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const target = { app: 'web', domain: 'a.example.com' }
+  const rule: Forwarder = {
+    match: { kind: 'prefix', path: '/docs' },
+    action: 'url',
+    url: 'https://docs.example.org',
+  }
+
+  it('sends the rule as drafted and drops the answer once it changes', async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({
+        ok: false,
+        message: 'The target answered 404.',
+        url: 'https://docs.example.org:443/docs',
+        host: 'a.example.com',
+      }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    renderWithProviders(<Harness initial={[rule]} target={target} />)
+
+    await user.click(screen.getByRole('button', { name: 'Test target' }))
+    expect(
+      await screen.findByText('The target answered 404.'),
+    ).toBeInTheDocument()
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('/api/v1/apps/web/domains/a.example.com/forwarders/test')
+    expect(JSON.parse(init.body as string)).toEqual(rule)
+
+    await user.type(screen.getByLabelText('URL'), '/v2')
+    expect(screen.queryByText('The target answered 404.')).toBeNull()
+  })
+
+  it('shows why the server refused to test', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(jsonResponse({ error: 'rule is not valid' }, 400)),
+    )
+    renderWithProviders(<Harness initial={[rule]} target={target} />)
+    await user.click(screen.getByRole('button', { name: 'Test target' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'rule is not valid',
+    )
   })
 })

@@ -62,3 +62,36 @@ func TestDeployFollowLog(t *testing.T) {
 		t.Fatalf("lines = %v", lines)
 	}
 }
+
+func TestDeployWaitAndFollowRideOutBlips(t *testing.T) {
+	var polls atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/logs") {
+			w.Header().Set("Content-Type", "text/event-stream")
+			w.(http.Flusher).Flush()
+			<-r.Context().Done()
+			return
+		}
+		switch polls.Add(1) {
+		case 1:
+			_, _ = fmt.Fprint(w, `{"id":"d1","outcome":"in_progress"}`)
+		case 2:
+			w.WriteHeader(http.StatusBadGateway)
+		default:
+			_, _ = fmt.Fprint(w, `{"id":"d1","outcome":"healthy"}`)
+		}
+	}))
+	t.Cleanup(srv.Close)
+	c := New(srv.URL, "tok", WithMaxRetries(0))
+
+	d, err := c.WaitForDeploy(context.Background(), "web", "", WaitOptions{Interval: time.Millisecond, Timeout: 5 * time.Second})
+	if err != nil || d.Outcome != OutcomeHealthy {
+		t.Fatalf("wait: %+v %v", d, err)
+	}
+	polls.Store(0)
+	for _, err := range c.FollowDeployLog(context.Background(), "web", "", FollowOptions{Interval: time.Millisecond, Quiet: 10 * time.Millisecond}) {
+		if err != nil {
+			t.Fatalf("follow: %v", err)
+		}
+	}
+}

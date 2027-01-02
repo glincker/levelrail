@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -175,15 +176,8 @@ func (rt *Router) handleSetSharedEnvSecret(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	// overwriteLocked is always true: shared env var secrets have no
-	// per-key lock concept (unlike per-app secrets' SetSecretLock), so
-	// there is never a guard here to bypass.
-	if err := rt.secrets.SetValueGuarded(r.Context(), scope.namespace(id), key, req.Value, true); err != nil {
+	if err := rt.saveSharedSecret(r.Context(), scope, id, key, req.Value); err != nil {
 		rt.internalError(w, "api: set "+scope.label+" secret env var failed", err, slog.String("id", id), slog.String("key", key))
-		return
-	}
-	if err := scope.markSecret(r.Context(), id, key); err != nil {
-		rt.internalError(w, "api: mark "+scope.label+" secret env var failed", err, slog.String("id", id), slog.String("key", key))
 		return
 	}
 	if !unchanged && !rt.sharedKeysMarked(w, r, scope.label, id, []string{key}) {
@@ -191,6 +185,55 @@ func (rt *Router) handleSetSharedEnvSecret(w http.ResponseWriter, r *http.Reques
 	}
 
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// saveSharedSecret seals value and marks key secret; the caller holds sharedEnvWriteMu.
+// An owner deleted in between fails the mark, and then the sealed value is erased again.
+func (rt *Router) saveSharedSecret(ctx context.Context, scope sharedEnvSecretScope, id, key, value string) error {
+	// overwriteLocked is always true: shared secrets have no per-key lock to bypass.
+	if err := rt.secrets.SetValueGuarded(ctx, scope.namespace(id), key, value, true); err != nil {
+		return fmt.Errorf("seal value: %w", err)
+	}
+	err := scope.markSecret(ctx, id, key)
+	if err == nil {
+		return nil
+	}
+	err = fmt.Errorf("mark secret: %w", err)
+	if eerr := rt.eraseUnmarkedSharedSecret(context.WithoutCancel(ctx), scope, id, key); eerr != nil {
+		err = errors.Join(err, fmt.Errorf("erase unmarked value: %w", eerr))
+	}
+	return err
+}
+
+type sharedSecretEraser interface {
+	secretValueDeleter
+	DeleteServiceSecrets(ctx context.Context, serviceName string) error
+}
+
+// eraseUnmarkedSharedSecret removes a value whose key is not marked, and the data key once the owner
+// is gone and holds nothing else. A key that was already marked is live and stays.
+func (rt *Router) eraseUnmarkedSharedSecret(ctx context.Context, scope sharedEnvSecretScope, id, key string) error {
+	eraser, ok := rt.apps.(sharedSecretEraser)
+	if !ok {
+		return errors.New("secret deletion is not supported by this store")
+	}
+	marked, err := scope.listKeys(ctx, id)
+	if err != nil || slices.Contains(marked, key) {
+		return err
+	}
+	ns := scope.namespace(id)
+	if _, err := eraser.DeleteSecretValue(ctx, ns, key); err != nil {
+		return err
+	}
+	err = scope.load(ctx, id)
+	if !errors.Is(err, scope.notFound) {
+		return err
+	}
+	left, err := rt.secrets.ListKeys(ctx, ns)
+	if err != nil || len(left) > 0 {
+		return err
+	}
+	return eraser.DeleteServiceSecrets(ctx, ns)
 }
 
 // sharedSecretUnchanged reports whether key is already an active secret of the

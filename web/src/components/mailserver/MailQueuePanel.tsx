@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useErrorText } from '@/lib/errorText'
 import { PauseGlassIcon, PlayGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { useCanWriteSensitive } from '../../hooks/useCanWriteSensitive'
@@ -22,10 +23,10 @@ export function MailQueuePanel() {
   const canWrite = useCanWriteSensitive()
   const invalidate = useInvalidateMail()
   const [error, setError] = useState<string | null>(null)
+  const errorText = useErrorText()
   const onError = useCallback(
-    (e: unknown) =>
-      setError(e instanceof Error ? e.message : t('mailboxes.failed')),
-    [t],
+    (e: unknown) => setError(errorText(e).message),
+    [errorText],
   )
   const gate = useStepUpGate(onError)
   if (q.isError && isHiddenQueueError(q.error)) return null

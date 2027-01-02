@@ -124,7 +124,8 @@
     "submit": "Widget hinzufügen",
     "linkTitle": "Titel",
     "linkTitlePlaceholder": "Runbook",
-    "linkUrl": "Adresse"
+    "linkUrl": "Adresse",
+    "noTargets": "Von dieser Art gibt es noch nichts."
   },
   "template": {
     "label": "Start-Dashboards",
@@ -190,7 +191,9 @@
       "description": "Reserven bei CPU, Speicher und Festplatte sowie die größten Verbraucher."
     },
     "contents": "Widgets in {{name}}",
-    "copyView": "Kopie dieser Ansicht"
+    "copyView": "Kopie dieser Ansicht",
+    "noApps": "Du hast noch keine Apps.",
+    "goToApps": "Zu den Apps"
   },
   "empty": {
     "widgetsTitle": "Dieses Dashboard ist leer",
@@ -213,7 +216,18 @@
       "empty_other": "Keine ruhigen Apps in den letzten {{count}} Tagen.",
       "unknown": "Traffic unbekannt",
       "never": "Nie bereitgestellt",
-      "more": "{{count}} weitere"
+      "more": "{{count}} weitere",
+      "select": "{{name}} auswählen",
+      "selectAll": "Alle auswählen",
+      "clear": "Auswahl aufheben",
+      "frees": "Gibt etwa {{size}} Arbeitsspeicher frei",
+      "undo": "Rückgängig",
+      "sleep_one": "{{count}} App schlafen legen",
+      "sleep_other": "{{count}} Apps schlafen legen",
+      "slept_one": "{{count}} App schlafen gelegt.",
+      "slept_other": "{{count}} Apps schlafen gelegt.",
+      "woke_one": "{{count}} App aufgeweckt.",
+      "woke_other": "{{count}} Apps aufgeweckt."
     },
     "upNext": {
       "empty": "Nichts ist geplant."

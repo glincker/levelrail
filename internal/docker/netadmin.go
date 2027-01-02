@@ -75,12 +75,6 @@ func (c *Client) networkLabels(name string) map[string]string {
 	return labels
 }
 
-// WithNetworkPool sets the pool explicitly (tests, embedders); NewClient
-// otherwise reads APP_NETWORK_POOL.
-func WithNetworkPool(p NetworkPool) ClientOption {
-	return func(c *Client) { c.pool = &p }
-}
-
 func poolFromEnv(lookup func(string) (string, bool), kind RuntimeKind) *NetworkPool {
 	v, _ := lookup(EnvNetworkPool)
 	if strings.TrimSpace(v) == "" && kind == RuntimeKindPodman {

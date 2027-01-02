@@ -416,7 +416,8 @@
     "renameLabel": "ビュー {{name}} の新しい名前",
     "renameSave": "名前を保存",
     "applied": "ビュー {{name}} に切り替えました",
-    "failed": "保存済みビューを更新できませんでした。"
+    "failed": "保存済みビューを更新できませんでした。",
+    "deleted": "ビューを削除しました"
   },
   "quick": {
     "title": "{{name}} のクイック操作",

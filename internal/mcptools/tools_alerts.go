@@ -25,7 +25,7 @@ func registerAlertTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "copy_alert_rules",
-		Description: "Add an app's alert rules to other apps; existing ones are skipped. dry_run previews.",
+		Description: "Copy an app's alert rules to other apps, skipping existing. dry_run previews.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in copyAlertRulesInput) (*mcp.CallToolResult, apiclient.CopyAlertRulesResult, error) {
 		out, err := client.CopyAlertRules(ctx, in.Name, in.Targets, in.DryRun)
 		if err != nil {
@@ -36,7 +36,7 @@ func registerAlertTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_slo_status",
-		Description: "An app's error budget and burn rate per alert tier (availability, or latency with latency_ms).",
+		Description: "Error budget and burn rate per tier (availability, or latency with latency_ms).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in sloStatusInput) (*mcp.CallToolResult, *apiclient.SLOPreviewResource, error) {
 		cfg := apiclient.AlertSLOConfig{Objective: "availability", Target: in.Target, LatencyMs: in.LatencyMs}
 		if in.LatencyMs > 0 {
@@ -88,7 +88,7 @@ type copyAlertRulesInput struct {
 }
 
 type sloStatusInput struct {
-	Name      string  `json:"name" jsonschema:"the app's name"`
-	Target    float64 `json:"target,omitempty" jsonschema:"SLO target as a percentage of good requests (default 99.9)"`
-	LatencyMs float64 `json:"latency_ms,omitempty" jsonschema:"latency SLO: a request is good within this many milliseconds"`
+	Name      string  `json:"name" jsonschema:"app"`
+	Target    float64 `json:"target,omitempty" jsonschema:"SLO good-request percent (default 99.9)"`
+	LatencyMs float64 `json:"latency_ms,omitempty" jsonschema:"latency SLO in ms"`
 }

@@ -15,6 +15,7 @@ import (
 
 const (
 	lbListDefaultLimit = 100
+	lbReasonUnreadable = "UnreadableConfig"
 )
 
 // Summary states for GET /api/v1/loadbalancers.
@@ -35,6 +36,8 @@ type loadBalancerSummary struct {
 	LastCheck         *time.Time `json:"last_check,omitempty"`
 	ConfigUpdatedAt   string     `json:"config_updated_at"`
 	ActiveHealthCheck bool       `json:"active_health_check"`
+	// Error marks a row whose stored config cannot be read; saving it again repairs it.
+	Error string `json:"error,omitempty"`
 }
 
 type loadBalancerListResponse struct {
@@ -124,7 +127,13 @@ func (rt *Router) handleListLoadBalancers(w http.ResponseWriter, r *http.Request
 		}
 		var cfg loadbalancer.Config
 		if err := json.Unmarshal([]byte(row.Config), &cfg); err != nil {
-			rt.logger.Warn("api: skip undecodable load balancer config", slog.String("app", row.Service), slog.String("error", err.Error()))
+			rt.logger.Warn("api: undecodable load balancer config", slog.String("app", row.Service), slog.String("error", err.Error()))
+			if wantState == "" || wantState == lbStateNone {
+				items = append(items, loadBalancerSummary{
+					App: row.Service, Service: row.Service, State: lbStateNone, ConfigUpdatedAt: row.UpdatedAt,
+					Reason: lbReasonUnreadable, Error: "stored config is unreadable, save it again",
+				})
+			}
 			continue
 		}
 		var obs *loadbalancer.Observation

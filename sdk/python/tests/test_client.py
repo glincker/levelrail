@@ -3,11 +3,12 @@ import os
 import sys
 import threading
 import unittest
+from unittest import mock
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from levelrail import APIError, Client, read_sse  # noqa: E402
+from levelrail import APIError, Client, LevelrailError, read_sse  # noqa: E402
 
 SECRET = "s3cret-value"
 
@@ -39,6 +40,8 @@ class Handler(BaseHTTPRequestHandler):
             if "cursor=c1" in self.path:
                 return self._send(200, [{"name": "b"}], {"X-Next-Cursor": "c2"})
             return self._send(200, [{"name": "a"}], {"X-Next-Cursor": "c1"})
+        if path == "/api/v1/apps/web/deploy-attempts":
+            return self._send(200, [{"id": "d1"}])
         if path == "/api/v1/events/changes":
             frames = b'event: ping\ndata: {"heartbeat_ms": 5}\n\ndata: {"topics": ["apps"]}\n\n'
             return self._send(200, frames, ctype="text/event-stream")
@@ -65,6 +68,27 @@ class ClientTest(unittest.TestCase):
         names = [a["name"] for a in self.client.all_apps(limit=1)]
         self.assertEqual(names, ["a", "b", "c"])
         self.assertEqual(Handler.seen[-1][2], "Bearer tok-123")
+
+    def test_list_deploys_returns_attempts(self):
+        self.assertEqual(self.client.list_deploys("web"), [{"id": "d1"}])
+        self.assertEqual(Handler.seen[-1][1], "/api/v1/apps/web/deploy-attempts")
+
+    def test_deploy_app_without_image_sends_nothing(self):
+        before = len(Handler.seen)
+        for body in (None, {}, {"confirm": True}):
+            with self.assertRaisesRegex(LevelrailError, "image"):
+                self.client.deploy_app("web", body)
+        self.assertEqual(len(Handler.seen), before)
+
+    def test_stream_outlives_request_timeout(self):
+        with mock.patch("urllib.request.urlopen") as urlopen:
+            self.client.open_stream("handleChangesStream")
+            stream = urlopen.call_args.kwargs["timeout"]
+            urlopen.return_value.read.return_value = b""
+            urlopen.return_value.headers = {}
+            self.client.health()
+            self.assertEqual(urlopen.call_args.kwargs["timeout"], 5)
+        self.assertGreater(stream, 300)
 
     def test_changes_stream(self):
         evs = list(self.client.changes())

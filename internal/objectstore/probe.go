@@ -9,13 +9,16 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
+	"regexp"
 	"strings"
 
 	"github.com/aws/smithy-go"
 	smithyhttp "github.com/aws/smithy-go/transport/http"
 
+	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/kit/netguard"
 )
 
@@ -188,8 +191,15 @@ func Classify(err error) (string, string) {
 	if errors.As(err, &opErr) || errors.As(err, &dnsErr) {
 		return ReasonUnreachable, "could not connect to the endpoint: check the endpoint host and port"
 	}
-	return ReasonUnknown, "storage request failed: " + truncate(err.Error(), 300)
+	// SDK text can carry signed URLs and endpoint bodies, so it goes to the log only.
+	logged := urlQuery.ReplaceAllString(secretmask.RedactText(err.Error()), "")
+	slog.Default().Warn("objectstore: unclassified storage error", slog.String("error", truncate(logged, 300)))
+	return ReasonUnknown, unknownFailureMessage
 }
+
+const unknownFailureMessage = "storage request failed: see the server log for details"
+
+var urlQuery = regexp.MustCompile(`\?[^\s"]*`)
 
 func truncate(s string, n int) string {
 	if len(s) <= n {

@@ -122,7 +122,6 @@
     "upload": ".env ファイルをアップロード",
     "content": ".env の内容を貼り付け",
     "noPairs": "{{name}} に key=value の組がありません。",
-    "readError": "{{name}} を読み込めませんでした。",
     "preview": "インポートのプレビュー",
     "key": "キー",
     "value": "値",

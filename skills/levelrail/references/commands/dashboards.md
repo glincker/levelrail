@@ -13,7 +13,7 @@ Usage:
   levelrail-cli dashboards create --name NAME [--template KEY --target NAME] [--scope user|shared] [--project ID] [--default] [flags]
   levelrail-cli dashboards export <id|name> [flags]        print the portable document (JSON, or YAML with --format yaml), ready to commit to git
   levelrail-cli dashboards import <file|-> [--scope user|shared] [--project ID] [flags]   create a dashboard from an exported JSON or YAML document
-  levelrail-cli dashboards delete <id|name> [flags]        delete a dashboard
+  levelrail-cli dashboards delete <id|name> [--yes] [flags] delete a dashboard
 
 Templates: app-health, fleet-overview, cost. App templates need --target APP.
 

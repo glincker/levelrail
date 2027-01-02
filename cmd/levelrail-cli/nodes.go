@@ -20,6 +20,8 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return exitOK
 	case "list":
 		return runNodesList(prog, rest, stdout, stderr, lookupEnv)
+	case "open":
+		return runDashboardOpen(prog, "nodes", "node id", rest, stdout, stderr, lookupEnv)
 	case "bmc":
 		return runNodesBMC(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
 	case "get":
@@ -30,6 +32,8 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runNodesImport(prog, rest, stdout, stderr, lookupEnv)
 	case "assets":
 		return runNodesAssets(prog, rest, stdout, stderr, lookupEnv)
+	case "reclaimable":
+		return runSqueezeReport(prog, rest, stdout, stderr, lookupEnv)
 	case "addresses":
 		return runNodesAddresses(prog, rest, stdout, stderr, lookupEnv)
 	case "join-token":
@@ -237,7 +241,9 @@ func nodesUsage(prog string) string {
   %[1]s nodes domains                                               capacity per provider, region and zone, and single-domain warnings
   %[1]s nodes bmc <node> [flags]                                    power, sensors and event log of the management controller
   %[1]s nodes guardrails set <node> [--disk-warn-free-pct N] [--auto-clean=BOOL] [flags]   change a node's disk, inode, memory and swap thresholds
+  %[1]s nodes reclaimable [flags]                                   idle apps that could give memory back (dry run)
   %[1]s nodes get <id> [flags]                                      show one node
+  %[1]s nodes open <id> [--print]                                    open its dashboard page
   %[1]s nodes delete <id> [flags]                                    delete a node (fails if it still has placements, drain first)
   %[1]s nodes import --provider NAME --instance-id ID [--name N] [--mesh]   mint a join token for an existing cloud instance, nothing on the instance is changed
   %[1]s nodes join-token [create] [--builder] [flags]                 mint a one-time enrollment token, shown once

@@ -30,6 +30,7 @@ func TestRefusedLicenses(t *testing.T) {
 		"(MIT OR Zlib) GPL-3.0":           true,
 		"MIT) GPL-3.0":                    true,
 		"GPL-3.0 WITH":                    true,
+		"MIT GPL-3.0-only":                true,
 	} {
 		if got := licenseRefused(license, refused); got != want {
 			t.Errorf("licenseRefused(%q) = %v, want %v", license, got, want)

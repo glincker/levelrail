@@ -1,3 +1,4 @@
+import { formatTime } from '@/lib/formatDate'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
@@ -195,7 +196,7 @@ export function DatabaseMetricsDashboard({
           </h2>
           {emptyReason ? null : (
             <p className="mt-1 text-xs text-muted-foreground">
-              {t('metrics.asOf', { time: range.to.toLocaleTimeString() })}
+              {t('metrics.asOf', { time: formatTime(range.to) })}
             </p>
           )}
         </div>

@@ -2,9 +2,9 @@
 // only travels in the create and apply request bodies, never the query cache.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
 import type { CopyTable } from './migration'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_2000_MS = 2000
@@ -132,31 +132,14 @@ export const hubKeys = {
   one: (id: string) => ['migration', 'hub', 'session', id] as const,
 }
 
-async function send<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `request failed: ${res.status}`),
-    )
-  }
-  if (res.status === 204) return undefined as T
-  return (await res.json()) as T
-}
-
-function json(method: string, body: unknown): RequestInit {
-  return {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  }
-}
-
 export function useHubSessions() {
   return useQuery({
     queryKey: hubKeys.list,
     queryFn: ({ signal }) =>
-      send<HubSession[]>(base, { signal: readSignal(signal) }),
+      apiRequest<HubSession[]>(base, {
+        signal,
+        fallbackMessage: 'request failed',
+      }),
   })
 }
 
@@ -164,9 +147,10 @@ export function useHubLocalSources() {
   return useQuery({
     queryKey: ['migration', 'hub', 'local-sources'] as const,
     queryFn: ({ signal }) =>
-      send<HubLocalSource[]>(`${base.replace('/sessions', '')}/local-sources`, {
-        signal: readSignal(signal),
-      }),
+      apiRequest<HubLocalSource[]>(
+        `${base.replace('/sessions', '')}/local-sources`,
+        { signal, fallbackMessage: 'request failed' },
+      ),
   })
 }
 
@@ -175,8 +159,9 @@ export function useHubSession(id: string | null) {
     queryKey: hubKeys.one(id ?? ''),
     enabled: id !== null,
     queryFn: ({ signal }) =>
-      send<HubSession>(`${base}/${encodeURIComponent(id ?? '')}`, {
-        signal: readSignal(signal),
+      apiRequest<HubSession>(`${base}/${encodeURIComponent(id ?? '')}`, {
+        signal,
+        fallbackMessage: 'request failed',
       }),
     refetchInterval: (q) => (q.state.data?.running ? POLL_2000_MS : false),
   })
@@ -200,7 +185,12 @@ function useSessionMutation<V>(
 
 export function useCreateHubSession() {
   return useSessionMutation<HubSource>(
-    (src) => send<HubSession>(base, json('POST', src)),
+    (src) =>
+      apiRequest<HubSession>(base, {
+        method: 'POST',
+        body: src,
+        fallbackMessage: 'request failed',
+      }),
     () => null,
   )
 }
@@ -208,10 +198,11 @@ export function useCreateHubSession() {
 export function useSelectHubItems() {
   return useSessionMutation<{ id: string; items: HubSelection[] }>(
     ({ id, items }) =>
-      send<HubSession>(
-        `${base}/${encodeURIComponent(id)}/selection`,
-        json('PUT', { items }),
-      ),
+      apiRequest<HubSession>(`${base}/${encodeURIComponent(id)}/selection`, {
+        method: 'PUT',
+        body: { items },
+        fallbackMessage: 'request failed',
+      }),
     (v) => v.id,
   )
 }
@@ -219,10 +210,11 @@ export function useSelectHubItems() {
 export function useApplyHubSession() {
   return useSessionMutation<{ id: string; password?: string }>(
     ({ id, password }) =>
-      send<HubSession>(
-        `${base}/${encodeURIComponent(id)}/apply`,
-        json('POST', { password: password || undefined }),
-      ),
+      apiRequest<HubSession>(`${base}/${encodeURIComponent(id)}/apply`, {
+        method: 'POST',
+        body: { password: password || undefined },
+        fallbackMessage: 'request failed',
+      }),
     (v) => v.id,
   )
 }
@@ -230,10 +222,11 @@ export function useApplyHubSession() {
 export function useSetHubStep() {
   return useSessionMutation<{ id: string; step: HubStep }>(
     ({ id, step }) =>
-      send<HubSession>(
-        `${base}/${encodeURIComponent(id)}/step`,
-        json('PUT', { step }),
-      ),
+      apiRequest<HubSession>(`${base}/${encodeURIComponent(id)}/step`, {
+        method: 'PUT',
+        body: { step },
+        fallbackMessage: 'request failed',
+      }),
     (v) => v.id,
   )
 }
@@ -242,7 +235,10 @@ export function useDeleteHubSession() {
   const qc = useQueryClient()
   return useMutation<void, ApiError, string>({
     mutationFn: (id) =>
-      send<void>(`${base}/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+      apiRequest<void>(`${base}/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        fallbackMessage: 'request failed',
+      }),
     onSuccess: () => qc.invalidateQueries({ queryKey: hubKeys.list }),
   })
 }
@@ -252,9 +248,9 @@ export function useHubConnection(id: string, db: string, enabled: boolean) {
     queryKey: ['migration', 'hub', 'connection', id, db] as const,
     enabled,
     queryFn: ({ signal }) =>
-      send<HubConnection>(
+      apiRequest<HubConnection>(
         `${base}/${encodeURIComponent(id)}/items/${encodeURIComponent(db)}/connection`,
-        { signal: readSignal(signal) },
+        { signal, fallbackMessage: 'request failed' },
       ),
   })
 }
@@ -262,9 +258,9 @@ export function useHubConnection(id: string, db: string, enabled: boolean) {
 export function useRevealHubConnection() {
   return useMutation<HubConnection, ApiError, { id: string; db: string }>({
     mutationFn: ({ id, db }) =>
-      send<HubConnection>(
+      apiRequest<HubConnection>(
         `${base}/${encodeURIComponent(id)}/items/${encodeURIComponent(db)}/reveal`,
-        { method: 'POST' },
+        { method: 'POST', fallbackMessage: 'request failed' },
       ),
   })
 }

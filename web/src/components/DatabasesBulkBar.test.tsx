@@ -7,6 +7,11 @@ import type { DatabaseListEntry } from '../types/databaseDetail'
 import { planBulk } from '../lib/databasesFilter'
 import { toItemResult } from '../queries/databasesBulk'
 import { DatabasesBulkBar } from './DatabasesBulkBar'
+import { BulkResultList } from './databases/BulkResultList'
+
+vi.mock('../hooks/useAbilities', () => ({
+  useAbilities: () => ({ can: (a: string) => a === 'write' }),
+}))
 
 function db(over: Partial<DatabaseListEntry>): DatabaseListEntry {
   return {
@@ -49,9 +54,51 @@ describe('DatabasesBulkBar', () => {
     )
   })
 
+  it('adds scroll room only while the bar shows', () => {
+    const { container } = renderBar([db({ name: 'a' })])
+    expect(
+      container.querySelector('div[aria-hidden="true"].h-16'),
+    ).not.toBeNull()
+  })
+
   it('renders no bar when nothing is selected', () => {
-    renderBar([])
+    const { container } = renderBar([])
+    expect(container.querySelector('div[aria-hidden="true"].h-16')).toBeNull()
     expect(screen.queryByRole('region')).toBeNull()
+  })
+
+  it('keeps the move dialog when the selection empties under it', async () => {
+    const client = new QueryClient()
+    const bar = (selected: DatabaseListEntry[]) => (
+      <QueryClientProvider client={client}>
+        <DatabasesI18n>
+          <DatabasesBulkBar selected={selected} onClear={vi.fn()} />
+        </DatabasesI18n>
+      </QueryClientProvider>
+    )
+    const view = render(bar([db({ name: 'a' })]))
+    fireEvent.click(screen.getByRole('button', { name: 'Move to project' }))
+    await screen.findByRole('dialog')
+    view.rerender(bar([]))
+    expect(screen.getByRole('dialog')).toHaveTextContent('a')
+  })
+
+  it('lists failed results before successful ones', () => {
+    render(
+      <DatabasesI18n>
+        <BulkResultList
+          results={[
+            { name: 'good', status: 'ok' },
+            { name: 'passed-over', status: 'skipped' },
+            { name: 'broken', status: 'error' },
+          ]}
+        />
+      </DatabasesI18n>,
+    )
+    const rows = screen.getAllByRole('listitem').map((li) => li.textContent)
+    expect(rows[0]).toContain('broken')
+    expect(rows[1]).toContain('passed-over')
+    expect(rows[2]).toContain('good')
   })
 
   it('plans skips before any call', () => {

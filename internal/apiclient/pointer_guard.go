@@ -136,9 +136,9 @@ func (m PointerMismatch) NextCommand() string {
 		return fmt.Sprintf("edit %s so %s, or pass --api-url to %s", m.Path, m.repair(), prog)
 	}
 	if m.SavedURL != "" {
-		return fmt.Sprintf("%s auth login --reauth --profile %s --api-url %s", prog, shellArg(m.Profile), shellArg(m.PointerURL))
+		return fmt.Sprintf("%s auth login --reauth --profile %s --api-url %s", prog, shellArg(m.Profile), shellArg(ShownURL(m.PointerURL)))
 	}
-	return fmt.Sprintf("%s auth login --profile %s --api-url %s", prog, shellArg(m.Profile), shellArg(m.PointerURL))
+	return fmt.Sprintf("%s auth login --profile %s --api-url %s", prog, shellArg(m.Profile), shellArg(ShownURL(m.PointerURL)))
 }
 
 // repair names what to change in a pointer file that was refused.
@@ -167,10 +167,10 @@ func (m PointerMismatch) Error() string {
 	}
 	if m.SavedURL != "" {
 		return fmt.Sprintf("the repo pointer address %s differs from the address saved for profile %q (%s); %s. Pass --api-url %s to use it for one command, or save it on the profile with: %s",
-			m.PointerURL, m.Profile, m.SavedURL, rule, shellArg(m.PointerURL), m.NextCommand())
+			ShownURL(m.PointerURL), m.Profile, ShownURL(m.SavedURL), rule, shellArg(ShownURL(m.PointerURL)), m.NextCommand())
 	}
 	return fmt.Sprintf("the repo pointer address %s (from %s) is not saved in any profile; %s. Pass --api-url %s to use it for one command, or save it with: %s",
-		m.PointerURL, m.Path, rule, shellArg(m.PointerURL), m.NextCommand())
+		ShownURL(m.PointerURL), m.Path, rule, shellArg(ShownURL(m.PointerURL)), m.NextCommand())
 }
 
 // refusingTransport fails every request before it reaches the network.

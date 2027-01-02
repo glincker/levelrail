@@ -6,7 +6,6 @@ package build
 // database placement. Router (router.go) is what acts on the answer.
 
 import (
-	"errors"
 	"fmt"
 	"slices"
 	"sort"
@@ -235,13 +234,6 @@ type Decision struct {
 	// Arch is the "os/arch" the build targets when known, set only on a fallback.
 	Arch string
 }
-
-// ErrNoBuildNodeAvailable is no longer returned by SelectBuildNode: the
-// build-node-routing initiative made falling back to the local node the
-// default instead (SelectBuildNode's own doc comment). Kept as an
-// exported sentinel in case anything outside this package still
-// references it.
-var ErrNoBuildNodeAvailable = errors.New("build: no build-capable node is currently online")
 
 // SelectBuildNode picks which node a build should run on, given every
 // known node. AcceptsBuildWorkloads is a routing preference, not a hard

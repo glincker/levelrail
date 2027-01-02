@@ -51,5 +51,33 @@
     "partial": "并非所有文件都已测量。外部：{{external}}，跳过：{{skipped}}。",
     "files": "加载的文件：{{value}}",
     "notMeasured": "未测量"
+  },
+  "impact": {
+    "title": "部署影响",
+    "rollback": "回滚",
+    "verdict": {
+      "worse": "此次部署后变差:",
+      "ok": "没有明显变差。",
+      "not_enough_data": "数据不足,无法评判此次部署。"
+    },
+    "reason": {
+      "errors": "错误",
+      "latency": "延迟",
+      "cpu": "CPU",
+      "memory": "内存"
+    },
+    "measure": "指标",
+    "before": "部署前",
+    "after": "部署后",
+    "metric": {
+      "requests": "请求数",
+      "errors": "5xx 比例",
+      "p95": "p95 延迟",
+      "cpu": "CPU",
+      "memory": "内存"
+    },
+    "window": "比较部署前后各 {{value}} 分钟。",
+    "filling": "仍在收集部署后的数据。",
+    "notMeasured": "未测量"
   }
 }

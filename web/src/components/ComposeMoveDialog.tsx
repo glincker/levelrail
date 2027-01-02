@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
+import { DialogTrigger } from '@/components/ui/dialog'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import { useNodeListOptional } from '../queries/nodes'
 import { DatabaseLinkList, type DatabaseLinkPlan } from './ComposeCloneDialog'
 
@@ -24,13 +26,10 @@ type ComposeMove = { status: string; phase?: string; detail?: string }
 
 const POLL_MS = 3000
 
-async function send<T>(url: string, init?: RequestInit) {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(res.status, await readErrorMessage(res, res.statusText))
-  }
-  return (await res.json()) as T
-}
+const send = <T,>(
+  url: string,
+  options?: { method?: string; body?: unknown; signal?: AbortSignal },
+) => apiRequest<T>(url, { ...options, fallbackMessage: 'compose move failed' })
 
 export function ComposeMoveDialog({ appId }: { appId: string }) {
   const { t } = useTranslation('compose')
@@ -49,8 +48,7 @@ export function ComposeMoveDialog({ appId }: { appId: string }) {
     mutationFn: () =>
       send<ComposeMove>(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ node_id: target }),
+        body: { node_id: target },
       }),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ['composeMove', appId] }),
@@ -86,9 +84,11 @@ export function ComposeMoveDialog({ appId }: { appId: string }) {
       title={t('move.title', { app: appId })}
       subtitle={t('move.description')}
       trigger={
-        <Button type="button" size="sm" variant="outline">
+        <DialogTrigger
+          render={<Button type="button" size="sm" variant="outline" />}
+        >
           {t('move.open')}
-        </Button>
+        </DialogTrigger>
       }
     >
       <div className="space-y-3 text-sm">

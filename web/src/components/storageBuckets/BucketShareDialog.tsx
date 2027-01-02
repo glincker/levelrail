@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
-import { NativeSelect } from '@/components/ui/native-select'
+import { OptionSelect } from '@/components/ui/option-select'
 import { copyText } from '@/lib/clipboard'
 import { formatDateTime } from '@/lib/formatDate'
 import { usePresignBucketObject } from '../../queries/storageBuckets'
@@ -76,19 +76,19 @@ export function BucketShareDialog({
         </label>
         <label className="grid gap-1 text-sm">
           {t('share.expiry')}
-          <NativeSelect
+          <OptionSelect
+            aria-label={t('share.expiry')}
+            className="w-full"
             value={String(seconds)}
-            onChange={(e) => {
-              setSeconds(Number(e.target.value))
+            onChange={(next) => {
+              setSeconds(Number(next))
               presign.reset()
             }}
-          >
-            {EXPIRY.map((o) => (
-              <option key={o.seconds} value={o.seconds}>
-                {t(o.label)}
-              </option>
-            ))}
-          </NativeSelect>
+            options={EXPIRY.map((o) => ({
+              value: String(o.seconds),
+              label: t(o.label),
+            }))}
+          />
         </label>
         {link ? (
           <div className="grid gap-1">

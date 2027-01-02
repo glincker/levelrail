@@ -168,7 +168,7 @@ export function AdvisoriesPanel() {
       {outcome ? (
         <div
           role="status"
-          className="flex flex-wrap items-center gap-3 rounded-lg border border-tone-info-border bg-tone-info-soft px-3 py-2 text-sm"
+          className="flex flex-wrap items-center gap-3 rounded-xl border border-tone-info-border bg-tone-info-soft px-3 py-2 text-sm"
         >
           <span>
             {t(outcome.kind === 'pending' ? 'pending' : 'done', {

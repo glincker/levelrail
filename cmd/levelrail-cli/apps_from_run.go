@@ -299,8 +299,8 @@ func createFromRunPlan(ctx context.Context, client *Client, text string, plan ap
 		if _, h := fromRunBlocks(final); len(h) > 0 {
 			return "", newValidationError("refusing to create: the plan asks for host level access (%s)", strings.Join(h, "; "))
 		}
-		if _, err := client.DeployCompose(ctx, target, []byte(final.ComposeYAML)); err != nil {
-			return "", fmt.Errorf("deploy compose to app %q: %w", target, err)
+		if _, err := client.CreateCompose(ctx, target, []byte(final.ComposeYAML), ""); err != nil {
+			return "", fmt.Errorf("deploy compose to app %q: %w", target, createOnlyError(err, target))
 		}
 		return target, nil
 	}

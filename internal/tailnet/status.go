@@ -122,11 +122,11 @@ func readSocket(ctx context.Context, path string) (Status, error) {
 	}
 	res, err := (&http.Client{Transport: tr}).Do(req)
 	if err != nil {
-		return Status{}, fmt.Errorf("tailnet: status socket: %w", err)
+		return Status{}, fmt.Errorf("tailnet: status socket %s: %w (check that tailscaled is running and this user can read the socket)", path, err)
 	}
 	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode != http.StatusOK {
-		return Status{}, fmt.Errorf("tailnet: status socket answered %d", res.StatusCode)
+		return Status{}, fmt.Errorf("tailnet: status socket answered %d (check the tailscaled logs and that this user may read its status)", res.StatusCode)
 	}
 	return ParseStatus(res.Body)
 }

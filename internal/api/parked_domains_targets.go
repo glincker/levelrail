@@ -53,13 +53,22 @@ func (rt *Router) authorizeDomainTargets(w http.ResponseWriter, r *http.Request,
 }
 
 // authorizeParkedOrigin gates attach and delete of a parked row on the
-// target it left. A row with no recorded origin is not gated.
-func (rt *Router) authorizeParkedOrigin(w http.ResponseWriter, r *http.Request, st parkedDomainStore, domain string) bool {
+// target it left, and returns that origin for the write to compare. A row with
+// no recorded origin is not gated.
+func (rt *Router) authorizeParkedOrigin(w http.ResponseWriter, r *http.Request, st parkedDomainStore, domain string) (store.ParkedOrigin, bool) {
 	p, err := st.GetParkedDomain(r.Context(), domain)
-	if err != nil || p.ParkedFrom == "" {
-		return true
+	if errors.Is(err, store.ErrParkedDomainNotFound) {
+		writeError(w, http.StatusNotFound, "parked domain not found")
+		return store.ParkedOrigin{}, false
 	}
-	return rt.authorizeDomainTargets(w, r, store.DomainTarget{Kind: kindOrAppName(p.ParkedFromKind), Name: p.ParkedFrom})
+	if err != nil {
+		rt.internalError(w, "api: get parked domain", err, slog.String("domain", domain))
+		return store.ParkedOrigin{}, false
+	}
+	if p.ParkedFrom == "" {
+		return p.Origin(), true
+	}
+	return p.Origin(), rt.authorizeDomainTargets(w, r, store.DomainTarget{Kind: kindOrAppName(p.ParkedFromKind), Name: p.ParkedFrom})
 }
 
 // resolveDomainTarget validates kind and name and resolves the environment

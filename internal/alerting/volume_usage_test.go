@@ -76,3 +76,12 @@ func TestEvaluateVolumeUsageForecastGrowthAndStale(t *testing.T) {
 		t.Fatalf("stale: %v", notices)
 	}
 }
+
+func TestEvaluateVolumeUsageScopedToOneApp(t *testing.T) {
+	vols := fakeVolumes{{ID: "web/data", App: "web"}, {ID: "api/data", App: "api"}}
+	r := Rule{ID: "r1", Kind: KindVolumeUsage, ResourceID: "service:api"}
+	_, notices, err := EvaluateVolumeUsage(context.Background(), vols, &fakeVolumeMetrics{used: 91, total: 100}, nil, r, VolumePolicy{ThresholdPercent: 90, SampleInterval: time.Hour}, time.Now(), nil)
+	if err != nil || len(notices) != 1 || !strings.HasPrefix(notices[0], "api/data:") {
+		t.Fatalf("notices = %v, %v", notices, err)
+	}
+}

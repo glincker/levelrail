@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../../../lib/apiError'
+import { apiRequest } from '../../../lib/apiRequest'
 import { useApiMutation } from '../../../queries/useApiMutation'
 
 export interface AppLink {
@@ -21,22 +21,21 @@ function linksUrl(name: string): string {
   return `/api/v1/apps/${encodeURIComponent(name)}/links`
 }
 
-async function parse(res: Response, what: string): Promise<AppLinksResource> {
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${String(res.status)}`),
-    )
-  }
-  return (await res.json()) as AppLinksResource
-}
+const request = (
+  url: string,
+  what: string,
+  options?: { method?: string; body?: unknown; signal?: AbortSignal },
+) =>
+  apiRequest<AppLinksResource>(url, {
+    ...options,
+    fallbackMessage: `${what} failed`,
+  })
 
 export function appLinksQueryOptions(name: string) {
   return queryOptions({
     queryKey: keyFor(name),
     retry: false,
-    queryFn: async ({ signal }) =>
-      parse(await fetch(linksUrl(name), { signal }), 'fetch links'),
+    queryFn: ({ signal }) => request(linksUrl(name), 'fetch links', { signal }),
   })
 }
 
@@ -48,14 +47,7 @@ export function useAddAppLink(name: string) {
   return useApiMutation<AppLinksResource, { label: string; url: string }>({
     meta: { errorToast: false },
     fn: async (body) =>
-      parse(
-        await fetch(linksUrl(name), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        }),
-        'add link',
-      ),
+      request(linksUrl(name), 'add link', { method: 'POST', body }),
     invalidate: [keyFor(name)],
   })
 }
@@ -64,10 +56,9 @@ export function useRemoveAppLink(name: string) {
   return useApiMutation<AppLinksResource, number>({
     meta: { errorToast: false },
     fn: async (id) =>
-      parse(
-        await fetch(`${linksUrl(name)}/${String(id)}`, { method: 'DELETE' }),
-        'remove link',
-      ),
+      request(`${linksUrl(name)}/${String(id)}`, 'remove link', {
+        method: 'DELETE',
+      }),
     invalidate: [keyFor(name)],
   })
 }

@@ -1,4 +1,5 @@
 import { isHeld } from '../lib/heldAction'
+import { useTextFilePick } from '../hooks/useTextFilePick'
 import { PendingApprovalNotice } from './PendingApprovalNotice'
 import { useEffect, useRef, useState, useId } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -37,6 +38,8 @@ import { NodePicker } from './NodePicker'
 import { NodeTargetChip } from './NodeTargetChip'
 import { useNodeParam } from '../hooks/useNodeParam'
 import { ComposePreviewPanel } from './ComposePreviewPanel'
+import { useComposeCheck } from '../hooks/useComposeCheck'
+import type { PortChoice } from '../types/composeChoices'
 import { TemplateDeployProgress } from './templates/TemplateDeployProgress'
 import { useTranslation } from 'react-i18next'
 import i18n from 'i18next'
@@ -127,6 +130,9 @@ function BindMountHelper({ onInsert }: { onInsert: (line: string) => void }) {
             {t('bindMount.hostPath')}
           </FieldLabel>
           <Input
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
             id="bind-mount-host-path"
             placeholder="/srv/myapp/data"
             value={hostPath}
@@ -140,6 +146,9 @@ function BindMountHelper({ onInsert }: { onInsert: (line: string) => void }) {
             {t('bindMount.containerPath')}
           </FieldLabel>
           <Input
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
             id="bind-mount-container-path"
             placeholder="/data"
             value={containerPath}
@@ -235,9 +244,10 @@ export function CreateComposeFields({
   const formId = useId()
   const deployCompose = useDeployCompose()
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [fileError, setFileError] = useState<string | null>(null)
+  const picker = useTextFilePick()
   const [missing, setMissing] = useState<ComposeMissingVariable[]>([])
   const [variables, setVariables] = useState<Record<string, string>>({})
+  const [choices, setChoices] = useState<PortChoice[]>([])
   const target = useNodeParam(nodeParam)
   const [pickedNode, setNodeId] = useState<string | undefined>()
   const nodeId = pickedNode ?? (target.status === 'ready' ? target.node.id : '')
@@ -260,6 +270,7 @@ export function CreateComposeFields({
       deployCompose.reset()
       setMissing([])
       setVariables({})
+      setChoices([])
     }
     // Only reacting to the dialog's open transition, not to reset/
     // deployCompose identity churn on every render.
@@ -286,6 +297,8 @@ export function CreateComposeFields({
     existing.data && typedName === watch('name').trim()
       ? existing.data
       : undefined
+  const composeYaml = watch('compose')
+  const { blocked } = useComposeCheck(composeYaml, choices, taken?.app_id)
 
   const onSubmit = handleSubmit((values) => {
     deployCompose.mutate(
@@ -295,6 +308,7 @@ export function CreateComposeFields({
         nodeId: nodeId || undefined,
         variables: missing.length > 0 ? variables : undefined,
         projectId: defaultCreateProject() || undefined,
+        choices,
       },
       {
         onSuccess: clearDraft,
@@ -326,15 +340,9 @@ export function CreateComposeFields({
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    file
-      .text()
-      .then((text) => {
-        setValue('compose', text, { shouldValidate: true })
-        setFileError(null)
-      })
-      .catch(() => {
-        setFileError(t('fields.readFailed'))
-      })
+    void picker.read(file).then((text) => {
+      if (text !== null) setValue('compose', text, { shouldValidate: true })
+    })
   }
 
   if (deployCompose.isSuccess) {
@@ -452,6 +460,9 @@ export function CreateComposeFields({
       <Field>
         <FieldLabel htmlFor="compose-app-name">{t('fields.name')}</FieldLabel>
         <Input
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
           id="compose-app-name"
           placeholder={t('fields.namePlaceholder')}
           {...register('name')}
@@ -503,6 +514,8 @@ export function CreateComposeFields({
           />
         </div>
         <Textarea
+          autoCapitalize="off"
+          autoCorrect="off"
           id="compose-yaml"
           className="min-h-48 font-mono text-xs"
           placeholder={COMPOSE_PLACEHOLDER}
@@ -510,10 +523,18 @@ export function CreateComposeFields({
           {...register('compose')}
         />
         <FieldError errors={[formState.errors.compose]} />
-        {fileError ? <FieldHint>{fileError}</FieldHint> : null}
+        {picker.error ? <FieldHint>{picker.error}</FieldHint> : null}
       </Field>
 
-      <ComposePreviewPanel composeYaml={watch('compose')} />
+      <ComposePreviewPanel
+        composeYaml={composeYaml}
+        app={taken?.app_id}
+        choices={choices}
+        onChoicesChange={setChoices}
+        onComposeChange={(next) => {
+          setValue('compose', next, { shouldValidate: true })
+        }}
+      />
 
       <BindMountHelper onInsert={handleInsertLine} />
       <PullPolicyHelper onInsert={handleInsertLine} />
@@ -537,7 +558,9 @@ export function CreateComposeFields({
         <Button
           type="submit"
           form={formId}
-          disabled={deployCompose.isPending || target.status === 'loading'}
+          disabled={
+            deployCompose.isPending || target.status === 'loading' || blocked
+          }
         >
           {deployCompose.isPending
             ? t('fields.deploying')

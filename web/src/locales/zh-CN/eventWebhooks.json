@@ -57,7 +57,8 @@
     "deleteDescription": "其投递日志和签名密钥将被删除。事件会立即停止发送。",
     "deleteConfirm": "删除 Webhook",
     "deleting": "删除中",
-    "lastError": "最近一次投递失败：{{message}}"
+    "lastError": "最近一次投递失败：{{message}}",
+    "copyUrl": "复制 {{name}} 的 URL"
   },
   "deliveries": {
     "loading": "正在加载投递记录",

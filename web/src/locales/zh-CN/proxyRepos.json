@@ -1,0 +1,80 @@
+{
+  "title": "代理仓库",
+  "intro": "检查保存在 Git 中的代理配置。此处不会更改线上流量，也不会写入仓库。",
+  "connect": "连接仓库",
+  "cancel": "取消",
+  "publicRepo": "公开仓库，无需连接",
+  "loading": "加载中",
+  "empty": "尚未连接任何仓库。",
+  "checkNow": "立即检查",
+  "checking": "检查中",
+  "history": "历史记录",
+  "noHistory": "暂无检查记录。",
+  "lastChecked": "上次检查 {{time}}",
+  "disconnect": "断开连接",
+  "disconnectTitle": "要断开 {{name}} 吗？",
+  "disconnectRemoves": "将删除与 {{url}} 的关联及其检查历史。",
+  "disconnectKeeps": "Git 仓库和运行中的代理不受影响。",
+  "verdict": {
+    "passed": "通过",
+    "failed": "未通过",
+    "could_not_check": "无法检查",
+    "none": "未检查"
+  },
+  "explain": {
+    "passed": "代理接受了最新提交的配置。",
+    "failed": "最新提交存在问题，代理无法安全加载。",
+    "could_not_check": "检查未完成，因此暂时无法判断该提交是否正确。",
+    "fetchFailed": "上次拉取失败。请检查地址、分支和 Git 连接。",
+    "none": "该仓库尚未检查。",
+    "branch_not_found": "此仓库中不存在该分支。",
+    "access_denied": "仓库拒绝了凭据。请检查 Git 连接。",
+    "repository_not_found": "在此地址未找到仓库。",
+    "credential_unavailable": "无法使用该 Git 连接。请重新连接后再检查。"
+  },
+  "field": {
+    "name": "名称",
+    "repo_url": "仓库地址（https）",
+    "branch": "分支",
+    "path": "文件夹或文件",
+    "engine": "代理引擎",
+    "connection": "Git 连接"
+  },
+  "next": "下一步",
+  "back": "上一步",
+  "done": "完成",
+  "connectAndCheck": "连接并检查",
+  "connectedButNotChecked": "仓库已连接。点击“立即检查”重试。",
+  "copyForPr": "复制到 PR",
+  "rawOutput": "检查器输出",
+  "emptyHint": "连接仓库后，每个新提交在被依赖之前都会先经过检查。",
+  "step": {
+    "source": "第 {{current}}/{{total}} 步：配置在哪里",
+    "target": "第 {{current}}/{{total}} 步：检查什么",
+    "result": "第 {{current}}/{{total}} 步：首次检查"
+  },
+  "hint": {
+    "name": "小写字母、数字和连字符。",
+    "path": "留空表示整个仓库。",
+    "connection": "仅列出此主机的连接。",
+    "noConnection": "没有匹配此主机的 Git 连接，因此仓库必须是公开的。"
+  },
+  "engine": {
+    "nginx": "由 nginx 本身加载。",
+    "haproxy": "由 HAProxy 本身加载。",
+    "traefik": "只读。目前无法标记为通过。"
+  },
+  "invalid": {
+    "name": "请使用小写字母、数字和连字符。",
+    "nameTaken": "已连接同名仓库。",
+    "repo_url": "请使用不含用户名、密码或查询参数的 https 地址。",
+    "branch": "不允许使用此分支名。",
+    "path": "请使用仓库内的路径。"
+  },
+  "trigger": {
+    "manual": "手动",
+    "webhook": "推送",
+    "interval": "定时"
+  },
+  "standIns": "使用占位地址进行了检查，以下名称未解析：{{names}}"
+}

@@ -9,6 +9,8 @@ import (
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/glincker/levelrail/internal/safego"
 )
 
 // Install job states and the stage names an install walks through.
@@ -261,9 +263,17 @@ func (j *InstallJobs) run(ctx context.Context, e *jobEntry, req MarketInstallReq
 		cur = name
 		j.advance(e, name)
 	}
-	res, err := j.mk.installStaged(ctx, req, actor, o)
+	res, err := j.installRecovered(ctx, req, actor, o)
 	j.finish(e, cur, err, rolled, actor)
 	return res, err
+}
+
+// installRecovered turns a panic into a failed install, so the job ends and the server stays up.
+func (j *InstallJobs) installRecovered(ctx context.Context, req MarketInstallRequest, actor string, o installOpts) (res MarketInstallResult, err error) {
+	defer safego.RecoverThen("plugin install", func() {
+		err = errors.New("plugin: the install stopped unexpectedly, check the plugin list before retrying")
+	})
+	return j.mk.installStaged(ctx, req, actor, o)
 }
 
 func (j *InstallJobs) advance(e *jobEntry, name string) {

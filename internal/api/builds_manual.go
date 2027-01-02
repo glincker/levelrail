@@ -12,6 +12,7 @@ import (
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/gitprovider/reporef"
 	"github.com/glincker/levelrail/internal/lazyre"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -98,6 +99,13 @@ func (rt *Router) beginManualBuild(ctx context.Context, existing store.DesiredSe
 
 // runManualBuild fetches, builds and deploys m, then finishes its attempt.
 func (rt *Router) runManualBuild(m manualBuildRun) {
+	defer safego.RecoverThen("manual build", func() {
+		// A panic after the attempt was finished must not overwrite its result.
+		if a, err := rt.deployAttempts.GetDeployAttempt(context.Background(), m.id); err == nil && a.Status != store.DeployAttemptStatusRunning {
+			return
+		}
+		m.finish(errors.New(panicRunMessage))
+	})
 	ctx := rt.cancels.Bind(context.Background(), m.id) //nolint:gosec // deliberately not the request context: it ends when the handler returns, which would abort the build
 	buildReq, id, name := m.buildReq, m.id, m.name
 	if m.guard != nil {

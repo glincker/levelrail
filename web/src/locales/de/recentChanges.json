@@ -5,5 +5,11 @@
   "about": "Über letzte Änderungen",
   "aboutBody": "Deployments (mit Digest und Person), Rollbacks, Änderungen an Konfiguration, Domains, Skalierung und Load Balancer sowie Namen von Variablen oder Secrets. Werte werden nie angezeigt.",
   "empty": "In diesem Zeitraum hat sich an der App nichts geändert.",
-  "more": "und {{count}} weitere"
+  "more": "und {{count}} weitere",
+  "guard": {
+    "ok": "Konfigurationsänderung {{revision}} sieht in Ordnung aus.",
+    "suspect": "Konfigurationsänderung {{revision}} hat diese App möglicherweise beschädigt.",
+    "cannot_tell": "Es lässt sich nicht sagen, ob Konfigurationsänderung {{revision}} diese App beschädigt hat.",
+    "notFinal": "Noch nicht endgültig."
+  }
 }

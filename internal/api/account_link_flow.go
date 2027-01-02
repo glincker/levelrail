@@ -156,7 +156,12 @@ func (rt *Router) handleOAuthLinkBegin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	verifier := oauth2.GenerateVerifier()
-	state, err := rt.oauthState.create(provider, oauthPurposeLink, userID, hashToken(session.Value), nonce, verifier)
+	sid, ok := rt.sessionIDOf(session.Value)
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "your sign-in ended, sign in again")
+		return
+	}
+	state, err := rt.oauthState.create(provider, oauthPurposeLink, userID, sid, nonce, verifier)
 	if err != nil {
 		rt.internalError(w, "api: oauth link start: generate state failed", err)
 		return
@@ -216,8 +221,11 @@ func (rt *Router) linkCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	session, err := r.Cookie(sessionCookieName)
-	if !signedIn || err != nil || userID != st.linkUserID ||
-		subtle.ConstantTimeCompare([]byte(hashToken(session.Value)), []byte(st.sessionHash)) != 1 {
+	if !signedIn || err != nil || userID != st.linkUserID {
+		fail("invalid_state")
+		return
+	}
+	if sid, ok := rt.sessionIDOf(session.Value); !ok || sid != st.sessionID {
 		fail("invalid_state")
 		return
 	}
@@ -289,7 +297,7 @@ func (rt *Router) linkCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rt.recordAccountActionDetail(r, userID, true, accountEventProviderLinked, http.StatusFound, provider)
-	rt.mailAccountChange(ctx, userID, accountEventProviderLinked)
+	rt.mailOwnAccountChange(r, userID, accountEventProviderLinked)
 	http.Redirect(w, r, linkAccountsPath+"?"+url.Values{"linked": {provider}}.Encode(), http.StatusFound)
 }
 
@@ -402,10 +410,15 @@ func (rt *Router) beginSAMLLink(w http.ResponseWriter, r *http.Request, userID, 
 		rt.internalError(w, "api: saml link start: generate nonce failed", err)
 		return
 	}
+	sid, ok := rt.sessionIDOf(sessionToken)
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "your sign-in ended, sign in again")
+		return
+	}
 	now := time.Now()
 	if !rt.samlFlows.put(hashToken(secret), samlFlow{
 		connectionID: c.ID, requestID: requestID, linkUserID: userID,
-		sessionHash: hashToken(sessionToken), nonce: nonce, expires: now.Add(samlRequestTTL),
+		sessionID: sid, nonce: nonce, expires: now.Add(samlRequestTTL),
 	}, now) {
 		writeError(w, http.StatusTooManyRequests, "too many sign-in attempts, try again shortly")
 		return
@@ -432,7 +445,7 @@ func (rt *Router) acceptSAMLLink(w http.ResponseWriter, r *http.Request, c store
 		return
 	}
 	provider := samlLinkPrefix + c.ID
-	state, err := rt.oauthState.create(provider, oauthPurposeLink, flow.linkUserID, flow.sessionHash, flow.nonce, ident.NameID)
+	state, err := rt.oauthState.create(provider, oauthPurposeLink, flow.linkUserID, flow.sessionID, flow.nonce, ident.NameID)
 	if err != nil {
 		fail(samlErrInternal, err.Error())
 		return
@@ -483,6 +496,6 @@ func (rt *Router) finishSAMLLink(w http.ResponseWriter, r *http.Request, user st
 	}
 	provider := samlLinkPrefix + c.ID
 	rt.recordAccountActionDetail(r, user.ID, true, accountEventProviderLinked, http.StatusFound, provider)
-	rt.mailAccountChange(ctx, user.ID, accountEventProviderLinked)
+	rt.mailOwnAccountChange(r, user.ID, accountEventProviderLinked)
 	http.Redirect(w, r, linkAccountsPath+"?"+url.Values{"linked": {provider}}.Encode(), http.StatusFound)
 }

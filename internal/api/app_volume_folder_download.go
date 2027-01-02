@@ -46,6 +46,7 @@ func (rt *Router) downloadVolumeFolder(w http.ResponseWriter, r *http.Request, n
 	}
 	defer rt.folderDownloads.Add(-1)
 	if rt.folderDownloads.Add(1) > int64(volumefiles.FolderDownloads()) {
+		w.Header().Set("Retry-After", "30")
 		writeError(w, http.StatusTooManyRequests, "too many folder downloads are running, try again when one ends")
 		return
 	}

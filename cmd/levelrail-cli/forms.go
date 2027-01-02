@@ -6,8 +6,9 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"maps"
 	"os"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"text/tabwriter"
@@ -18,16 +19,17 @@ import (
 func formsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s forms list <app>
+  %[1]s forms recent [--limit N]
   %[1]s forms create <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL,...]
   %[1]s forms update <app> <name> [--redirect-url URL] [--honeypot FIELD] [--notify CHANNEL,...]
   %[1]s forms snippet <app> <name>
   %[1]s forms fields get <app> <name>
   %[1]s forms fields set <app> <name> --file schema.json
   %[1]s forms test <app> <name>
-  %[1]s forms delete <app> <name>
+  %[1]s forms delete <app> <name> [--yes]
   %[1]s forms submissions <app> <name> [--search TEXT] [--spam true|false] [--limit N]
   %[1]s forms spam|unspam <app> <name> <submission-id>
-  %[1]s forms remove <app> <name> <submission-id>
+  %[1]s forms remove <app> <name> <submission-id> [--yes]
   %[1]s forms export <app> <name> [--search TEXT] [--spam true|false]
 
 schema.json holds {"fields":[{"name","type","label","required","placeholder","min_length","max_length","options"}],
@@ -52,6 +54,7 @@ type formsCall struct {
 	notify, search, spamIn string
 	limit                  int
 	file                   string
+	yes                    bool
 }
 
 func parseFormsCall(prog, label string, args []string, stderr io.Writer, lookupEnv func(string) (string, bool), wantArgs int) (formsCall, int, bool) {
@@ -64,6 +67,7 @@ func parseFormsCall(prog, label string, args []string, stderr io.Writer, lookupE
 	fs.StringVar(&c.spamIn, "spam", "", "only spam (true) or only non-spam (false) submissions")
 	fs.StringVar(&c.file, "file", "", "path to a schema JSON file (forms fields set)")
 	fs.IntVar(&c.limit, "limit", 0, "maximum submissions to list")
+	fs.BoolVar(&c.yes, "yes", false, "delete without asking for confirmation (delete, remove)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, formsUsage(prog)) }
 	token, apiURL, profile, jsonOut, of, code, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiP, profileP, jsonP, outP, queryP}, prog, stderr)
 	if !ok {
@@ -114,6 +118,8 @@ func runForms(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, formsUsage(prog))
 		return exitOK
+	case "recent":
+		return runFormsRecent(prog, rest, stdout, stderr, lookupEnv)
 	case "list":
 		return runFormsList(prog, rest, stdout, stderr, lookupEnv)
 	case "create", "update":
@@ -209,6 +215,9 @@ func runFormsDelete(prog string, args []string, stdout, stderr io.Writer, lookup
 	if !ok {
 		return code
 	}
+	if err := confirmOnTerminal(os.Stdin, stderr, fmt.Sprintf("Delete form %q and its submissions", c.args[1]), c.yes); err != nil {
+		return reportError(stdout, stderr, c.jsonO, err)
+	}
 	if err := c.client.DeleteForm(bg(), c.args[0], c.args[1]); err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("delete form: %w", err))
 	}
@@ -241,7 +250,7 @@ func runFormsSubmissions(prog, verb string, args []string, stdout, stderr io.Wri
 				tag = " [spam]"
 			}
 			_, _ = fmt.Fprintf(stdout, "#%d %s%s\n", s.ID, s.CreatedAt.Format("2006-01-02 15:04"), tag)
-			for _, k := range sortedFieldKeys(s.Fields) {
+			for _, k := range slices.Sorted(maps.Keys(s.Fields)) {
 				_, _ = fmt.Fprintf(stdout, "  %s: %s\n", k, s.Fields[k])
 			}
 		}
@@ -267,6 +276,9 @@ func runFormsSubmissionAction(prog, verb string, args []string, stdout, stderr i
 	case "unspam":
 		err = c.client.MarkFormSubmissionSpam(bg(), app, name, id, false)
 	default:
+		if err := confirmOnTerminal(os.Stdin, stderr, fmt.Sprintf("Delete submission %d of form %q", id, name), c.yes); err != nil {
+			return reportError(stdout, stderr, c.jsonO, err)
+		}
 		err = c.client.DeleteFormSubmission(bg(), app, name, id)
 	}
 	if err != nil {
@@ -274,15 +286,6 @@ func runFormsSubmissionAction(prog, verb string, args []string, stdout, stderr i
 	}
 	_, _ = fmt.Fprintf(stdout, "submission %d: %s done\n", id, verb)
 	return exitOK
-}
-
-func sortedFieldKeys(m map[string]string) []string {
-	keys := make([]string, 0, len(m))
-	for k := range m {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	return keys
 }
 
 func runFormsFields(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

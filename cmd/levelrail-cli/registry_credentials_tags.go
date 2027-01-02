@@ -28,11 +28,7 @@ func runRegistryCredentialsTags(prog string, args []string, stdout, stderr io.Wr
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list registry credential %q tags for %q: %w", id, repository, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, tags, func() { printRegistryTags(stdout, tags) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, tags, func() { printRegistryTags(stdout, tags) })
 }
 
 func registryCredentialsTagsUsage(prog string) string {

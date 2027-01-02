@@ -129,10 +129,14 @@ func (rt *Router) gitPushBlockedReason(ctx context.Context, name string) string 
 	}
 	if rt.deploySafety != nil {
 		st, err := deploy.CheckFreeze(ctx, rt.deploySafety, name, time.Now())
-		if err == nil && !st.Frozen {
+		if err != nil {
+			rt.logger.Error("api: git push: freeze check failed", slog.String("name", name), slog.String("error", err.Error()))
+			return "freeze check unavailable, push again"
+		}
+		if !st.Frozen {
 			st = rt.composeMemberFreeze(ctx, name, st)
 		}
-		if err == nil && st.Frozen {
+		if st.Frozen {
 			return (&deploy.FrozenError{Status: st}).Error() + ". Push again when the freeze ends."
 		}
 	}

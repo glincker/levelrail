@@ -90,6 +90,7 @@
     "unknown": "Could not check who gets emailed."
   },
   "incidents": {
+    "spansPages": "These components are on different status pages. The title and messages will show on each of those pages.",
     "past": "Past announcements ({{total}})",
     "window": "Window: {{start}} to {{end}}",
     "affectedList": "Affected: {{names}}",
@@ -189,9 +190,15 @@
     "confirmed": "Confirmed",
     "confirmTitle": "Remove {{email}}?",
     "confirmBody": "This address stops receiving incident mail.",
-    "confirmAction": "Remove"
+    "confirmAction": "Remove",
+    "exportShown": "Export shown",
+    "email": "Email",
+    "status": "Status"
   },
   "webhooks": {
+    "page": "Status page",
+    "mainPage": "Main page",
+    "onPage": "Page: {{title}}",
     "active": "Active",
     "add": "Add webhook",
     "allEvents": "All events",
@@ -419,5 +426,36 @@
     "deleteWarn": "Published announcements stay unchanged.",
     "status": "Opens with status: {{status}}",
     "empty": "Fill in the form, name it, then save it to reuse later."
+  },
+  "password": {
+    "label": "Page password",
+    "on": "Visitors must enter a password. Type a new one to change it.",
+    "off": "Anyone with the link can read the page. 8 to 72 characters.",
+    "set": "Set password",
+    "remove": "Remove password",
+    "saved": "Password saved.",
+    "removed": "Password removed.",
+    "tooLong": "The password is longer than 72 bytes. Accented and non-Latin letters count for more than one.",
+    "plainHttp": "This page is on plain HTTP, so the password can be read on the way."
+  },
+  "subPages": {
+    "releaseTitle": "Move {{name}} to the main page?",
+    "releaseBody": "It leaves {{title}}. Its past incidents become visible on the main status page.",
+    "releaseConfirm": "Move to main page",
+    "heading": "Extra status pages",
+    "intro": "Each extra page has its own address and shows only the components you move to it. It has no email subscriptions or custom domain.",
+    "slug": "Address name",
+    "slugHint": "Lower case letters, numbers and dashes.",
+    "title": "Title",
+    "add": "Add page",
+    "empty": "No extra pages yet.",
+    "published": "Published",
+    "components": "Components on {{title}}",
+    "elsewhere": "on another page",
+    "noComponents": "Add components first.",
+    "delete": "Delete {{title}}",
+    "deleteTitle": "Delete status page",
+    "deleteBody": "Delete {{title}}? Its public address stops working.",
+    "deleteBlocked": "Untick its components first, so their history does not move to the main page."
   }
 }

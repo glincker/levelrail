@@ -31,8 +31,9 @@ export function costMonthlyUrl(month: string, csv: boolean): string {
   return `/api/v1/costs/monthly${s ? `?${s}` : ''}`
 }
 
-export function useCostMonthly(month: string) {
+export function useCostMonthly(month: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ['costs', 'monthly', month],
     queryFn: async ({ signal }): Promise<CostMonthly> => {
       return apiRequest<CostMonthly>(costMonthlyUrl(month, false), {

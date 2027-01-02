@@ -50,6 +50,8 @@
     "enable": "启用加密的异地备份",
     "destination": "备份目标",
     "noDestination": "还没有存储目标。请先添加兼容 S3 的存储桶。",
+    "destinationsFailed": "无法加载存储目标。",
+    "destinationsLoading": "正在加载存储目标...",
     "openStorage": "打开设置中的存储",
     "addStorage": "添加存储",
     "recipients": "接收方（age 公钥，每行一个）",

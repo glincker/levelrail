@@ -3,8 +3,8 @@
 // never put in the query cache.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
-import { readSignal } from '../lib/apiRequest'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '@/lib/apiRequest'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_3000_MS = 3000
@@ -105,23 +105,13 @@ export const migrationKeys = {
   copies: ['migration', 'database-copies'] as const,
 }
 
-async function send<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `request failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
-}
-
 export function useDatabaseCopies() {
   return useQuery({
     queryKey: migrationKeys.copies,
     queryFn: ({ signal }) =>
-      send<DatabaseCopy[]>('/api/v1/imports/platform/databases', {
-        signal: readSignal(signal),
+      apiRequest<DatabaseCopy[]>('/api/v1/imports/platform/databases', {
+        signal,
+        fallbackMessage: 'request failed',
       }),
     refetchInterval: (q) =>
       q.state.data?.some((d) => d.status === 'copying') ? POLL_3000_MS : false,
@@ -136,13 +126,9 @@ export function useStartDatabaseCopy() {
     { name: string; source: CopySource }
   >({
     mutationFn: ({ name, source }) =>
-      send<DatabaseCopy>(
+      apiRequest<DatabaseCopy>(
         `/api/v1/imports/platform/databases/${encodeURIComponent(name)}/copy`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(source),
-        },
+        { method: 'POST', body: source, fallbackMessage: 'request failed' },
       ),
     onSuccess: (_copy, { name }) => {
       void queryClient.invalidateQueries({
@@ -163,8 +149,9 @@ export function useCutoverCheck() {
       const q = new URLSearchParams()
       if (targetIp) q.set('target_ip', targetIp)
       const qs = q.toString()
-      return send<CutoverReport>(
+      return apiRequest<CutoverReport>(
         `/api/v1/migration/cutover${verify ? '/verify' : ''}${qs ? `?${qs}` : ''}`,
+        { fallbackMessage: 'request failed' },
       )
     },
   })
@@ -173,8 +160,9 @@ export function useCutoverCheck() {
 export function useVolumeGuide() {
   return useMutation<VolumeGuideResponse, ApiError, { source: string }>({
     mutationFn: ({ source }) =>
-      send<VolumeGuideResponse>(
+      apiRequest<VolumeGuideResponse>(
         `/api/v1/migration/volumes?source=${encodeURIComponent(source)}`,
+        { fallbackMessage: 'request failed' },
       ),
   })
 }

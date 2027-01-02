@@ -131,3 +131,17 @@ func TestReadSSEOversizedFrameErrors(t *testing.T) {
 		t.Fatalf("want ErrFrameTooLarge, got %v", got)
 	}
 }
+
+func TestReadSSELargeDataLineParses(t *testing.T) {
+	want := strings.Repeat("x", 2<<20)
+	var got string
+	for ev, err := range ReadSSE(strings.NewReader("data: " + want + "\n\n")) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		got = ev.Data
+	}
+	if got != want {
+		t.Fatalf("data length = %d, want %d", len(got), len(want))
+	}
+}

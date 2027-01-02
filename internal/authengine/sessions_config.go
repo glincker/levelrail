@@ -3,11 +3,12 @@ package authengine
 import (
 	"context"
 	"os"
-	"strconv"
 	"strings"
 	"time"
 
 	theauth "github.com/glincker/theauth-go/v2"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Environment variables for the sessions area. Every default matches the
@@ -59,27 +60,11 @@ type SessionsHooks struct {
 }
 
 func envDuration(name string, def time.Duration) time.Duration {
-	raw := strings.TrimSpace(os.Getenv(name))
-	if raw == "" {
-		return def
-	}
-	d, err := time.ParseDuration(raw)
-	if err != nil || d < 0 {
-		return def
-	}
-	return d
+	return envnum.DurationNonNeg(strings.TrimSpace(os.Getenv(name)), def)
 }
 
 func envPositiveInt(name string, def int) int {
-	raw := strings.TrimSpace(os.Getenv(name))
-	if raw == "" {
-		return def
-	}
-	n, err := strconv.Atoi(raw)
-	if err != nil || n <= 0 {
-		return def
-	}
-	return n
+	return envnum.IntPos(strings.TrimSpace(os.Getenv(name)), def)
 }
 
 // StreamWatchInterval is how often a live stream re-validates its session.

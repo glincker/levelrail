@@ -65,7 +65,7 @@ func (r *PITRRunner) RunPITRCloneRestore(ctx context.Context, historyID, sourceN
 
 	runErr := r.clone(ctx, historyID, pitrClone{sourceName, newName, baseBackupHistoryID, sourceContainer, newContainer, target})
 
-	status, errMsg := store.BackupStatusSucceeded, ""
+	status, errMsg := store.BackupStatusSucceeded, cloneNote(newName, cloneDone)
 	if runErr != nil {
 		status, errMsg = store.BackupStatusFailed, runErr.Error()+cloneLeftover(newName)
 	}
@@ -96,6 +96,11 @@ func (r *PITRRunner) clone(ctx context.Context, historyID string, c pitrClone) (
 	}
 	if c.target.Before(settled) {
 		return fmt.Errorf("target time %s is before base backup %q finished at %s", c.target.UTC().Format(time.RFC3339), bh.ID, settled.UTC().Format(time.RFC3339))
+	}
+
+	timeline, err := r.timelineFor(ctx, historyID, bh, c.target)
+	if err != nil {
+		return err
 	}
 
 	dataVolume := "db-" + c.newName + "-data"
@@ -144,7 +149,9 @@ func (r *PITRRunner) clone(ctx context.Context, historyID string, c pitrClone) (
 		}
 		for _, name := range created {
 			if name == stagingVolume {
-				_ = vols.RemoveVolume(cleanupCtx, name)
+				rmCtx, cancel := docker.DetachedContext(cleanupCtx)
+				_ = vols.RemoveVolume(rmCtx, name)
+				cancel()
 			}
 		}
 	}()
@@ -183,7 +190,7 @@ func (r *PITRRunner) clone(ctx context.Context, historyID string, c pitrClone) (
 		return fmt.Errorf("create volume %q: %w", dataVolume, err)
 	}
 	created = append(created, dataVolume)
-	if err := r.populateClone(ctx, mounts, tar, c.target); err != nil {
+	if err := r.populateClone(ctx, mounts, tar, c.target, timeline); err != nil {
 		return fmt.Errorf("fill data volume %q: %w", dataVolume, err)
 	}
 
@@ -200,7 +207,7 @@ func (r *PITRRunner) clone(ctx context.Context, historyID string, c pitrClone) (
 	if err := r.waitClonePromoted(ctx, c.newContainer, c.sourceName); err != nil {
 		return err
 	}
-	if err := r.drain(ctx, c.newContainer, []string{"sh", "-c", cloneAdoptScript, "sh", c.sourceName}); err != nil {
+	if err := drainExec(ctx, r.Runtime, c.newContainer, []string{"sh", "-c", cloneAdoptScript, "sh", c.sourceName}); err != nil {
 		return fmt.Errorf("rename the restored role and database to %q: %w", c.newName, err)
 	}
 	return nil
@@ -220,7 +227,10 @@ func (r *PITRRunner) discardClone(ctx context.Context, vols cloneVolumes, c pitr
 	}
 	var errs []error
 	for _, name := range created {
-		if err := vols.RemoveVolume(ctx, name); err != nil {
+		rmCtx, cancel := docker.DetachedContext(ctx)
+		err := vols.RemoveVolume(rmCtx, name)
+		cancel()
+		if err != nil {
 			errs = append(errs, fmt.Errorf("cleanup: remove volume %q: %w", name, err))
 		}
 	}
@@ -234,7 +244,7 @@ var cloneFillCmd = []string{"sh", "-c", fmt.Sprintf(
 	volumeMountPath, cloneWALDir, cloneRemoteWALMount, cloneLocalWALMount, postgresContainerUID, postgresContainerGID,
 )}
 
-func (r *PITRRunner) populateClone(ctx context.Context, mounts []docker.VolumeMount, tar io.Reader, target time.Time) error {
+func (r *PITRRunner) populateClone(ctx context.Context, mounts []docker.VolumeMount, tar io.Reader, target time.Time, timeline string) error {
 	suffix, err := randomHelperSuffix()
 	if err != nil {
 		return fmt.Errorf("generate helper container name: %w", err)
@@ -248,11 +258,11 @@ func (r *PITRRunner) populateClone(ctx context.Context, mounts []docker.VolumeMo
 	if err != nil {
 		return fmt.Errorf("create helper container: %w", err)
 	}
-	defer func() { _ = r.Runtime.Remove(context.WithoutCancel(ctx), id, true) }()
+	defer func() { _ = docker.RemoveDetached(ctx, r.Runtime, id) }()
 	if err := r.Runtime.Start(ctx, id); err != nil {
 		return fmt.Errorf("start helper container: %w", err)
 	}
-	rc, err := r.Runtime.ExecWithInput(ctx, id, cloneFillCmd, tar)
+	rc, err := r.Runtime.ExecWithInput(ctx, id, cloneFillCmd, completeTarTail(tar))
 	if err != nil {
 		return fmt.Errorf("extract base backup: %w", err)
 	}
@@ -262,7 +272,7 @@ func (r *PITRRunner) populateClone(ctx context.Context, mounts []docker.VolumeMo
 		return fmt.Errorf("extract base backup: %w", err)
 	}
 	// The clone never archives, so it cannot add to any WAL history.
-	return writePITRRecoveryFiles(ctx, r.Runtime, id, pitrRecoveryConf(cloneWALDir, target)+"archive_mode = 'off'\n")
+	return writePITRRecoveryFiles(ctx, r.Runtime, id, pitrRecoveryConf(cloneWALDir, target, timeline)+"archive_mode = 'off'\n")
 }
 
 // cloneRecoveryCheck connects as the source's role: the new one does not exist yet.
@@ -311,13 +321,3 @@ q -U "$POSTGRES_USER" -c "DROP ROLE levelrail_pitr_adopt"
 rm -rf "$PGDATA/` + cloneWALDir + `"
 : > "$PGDATA/` + pitrConfFile + `"
 `
-
-func (r *PITRRunner) drain(ctx context.Context, containerName string, cmd []string) error {
-	rc, err := r.Runtime.Exec(ctx, containerName, cmd)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = rc.Close() }()
-	_, err = io.Copy(io.Discard, rc)
-	return err
-}

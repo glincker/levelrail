@@ -46,6 +46,9 @@ func (p *Pipeline) BuildService(ctx context.Context, req Request, progress func(
 	}
 	tag := req.ImageRepo + ":" + req.CommitSHA
 	args := req.Service.Build.Args
+	if dockerfileArgNames(dockerfilePathOrDefault(root, dockerfile))[buildArgGitCommit] {
+		args = withCommitBuildArg(ctx, args, req.CommitSHA)
+	}
 	emitBuildEnvKeys(progress, "dockerfile", args, 0)
 	settings := buildSettingsHash("dockerfile", filepath.Join(req.Service.Build.BaseDirectory, req.Service.Build.Path), req.Target, sortedPairs(args), p.platformKey(ctx, req.ServiceName))
 	res, reused := p.reusableBuild(ctx, tag, settings, req.NoCache, false)

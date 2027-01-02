@@ -51,11 +51,23 @@ import {
 import { STORAGE_PRESET_LABEL } from '../lib/storageProviders'
 import { PasteToFill, type PasteFilled } from './forms/PasteToFill'
 import { usePasteT } from './forms/usePasteT'
-import type { BackupProvider } from '../types/backupTarget'
+import type {
+  BackupProvider,
+  BackupTarget,
+  CreateBackupTargetRequest,
+} from '../types/backupTarget'
+import { DestinationActions } from './backups/destination/DestinationActions'
+import { DestinationTest } from './backups/destination/DestinationTest'
+import { useDestinationCheck } from './backups/destination/useDestinationCheck'
 
 // SFTP and share helpers load on demand, to keep the page chunk in budget.
 const NasGuide = lazy(() =>
   import('./NasGuide').then((m) => ({ default: m.NasGuide })),
+)
+const ConnectCloudDriveDialog = lazy(() =>
+  import('./backups/ConnectCloudDriveDialog').then((m) => ({
+    default: m.ConnectCloudDriveDialog,
+  })),
 )
 const SftpHostKeyCheck = lazy(() =>
   import('./SftpHostKeyCheck').then((m) => ({ default: m.SftpHostKeyCheck })),
@@ -222,9 +234,17 @@ const defaultValues: CreateBackupTargetFormValues = {
   incremental_volumes: false,
 }
 
-// Providers offered as one-click cards; everything else sits behind "More".
-const COMMON_PROVIDERS = ['aws', 'r2', 'local'] as const
-const MORE_PRESET_ID = 'more'
+// One tile per provider that is set up with details typed here; cloud drives sign in instead.
+const TILE_PROVIDERS = [
+  'aws',
+  'r2',
+  'custom',
+  'azure',
+  'local',
+  'share',
+  'sftp',
+  'webdav',
+] as const
 
 const ENDPOINT_PLACEHOLDER: Record<BackupProvider, string> = {
   aws: '',
@@ -241,6 +261,60 @@ const ENDPOINT_PLACEHOLDER: Record<BackupProvider, string> = {
   onedrive: '',
 }
 
+function buildRequest(
+  values: CreateBackupTargetFormValues,
+  incrementalAllowed: boolean,
+): CreateBackupTargetRequest {
+  const sftpCredentials =
+    values.provider === 'sftp'
+      ? {
+          host_key: values.host_key ?? '',
+          ...(values.auth === 'key'
+            ? {
+                private_key: values.private_key ?? '',
+                ...(values.private_key_passphrase
+                  ? { private_key_passphrase: values.private_key_passphrase }
+                  : {}),
+              }
+            : {}),
+        }
+      : {}
+  return {
+    ...sftpCredentials,
+    ...(values.incremental_volumes && incrementalAllowed
+      ? { incremental_volumes: true }
+      : {}),
+    name: values.name.trim(),
+    provider: values.provider,
+    ...(values.provider === 'share' ? { share_id: values.share_id } : {}),
+    bucket: values.bucket.trim(),
+    ...(!keyless(values.provider) &&
+    values.provider !== 'sftp' &&
+    values.provider !== 'azure' &&
+    values.provider !== 'webdav' &&
+    values.region?.trim()
+      ? { region: values.region.trim() }
+      : {}),
+    ...(values.provider !== 'aws' &&
+    !keyless(values.provider) &&
+    values.endpoint?.trim()
+      ? { endpoint: values.endpoint.trim() }
+      : {}),
+    ...(values.provider === 'webdav' && values.ca_bundle?.trim()
+      ? { ca_bundle: values.ca_bundle.trim() + '\n' }
+      : {}),
+    ...(values.use_connection ? { use_connection: values.use_connection } : {}),
+    access_key_id: needsNoTypedKey(values)
+      ? ''
+      : (values.access_key_id ?? '').trim(),
+    secret_access_key:
+      needsNoTypedKey(values) ||
+      (values.provider === 'sftp' && values.auth === 'key')
+        ? ''
+        : (values.secret_access_key ?? ''),
+  }
+}
+
 // Connects a new S3-compatible bucket as a backup destination. POST
 // /api/v1/backup-targets (handleCreateBackupTarget) requires
 // write:sensitive, same ability PUT /apps/{name}/secrets/{key} needs:
@@ -251,7 +325,13 @@ const ENDPOINT_PLACEHOLDER: Record<BackupProvider, string> = {
 // error, not something the UI pre-empts by hiding buttons).
 export function CreateBackupTargetDialog({
   onBackUpHere,
+  triggerLabel,
+  onCreated,
 }: Readonly<{
+  /** Lets a wizard pick the new destination straight away. */
+  onCreated?: (target: BackupTarget) => void
+  /** Replaces the default text of the button that opens the dialog. */
+  triggerLabel?: string
   /** Offered on the tested toast; pages that already show a schedule form omit it. */
   onBackUpHere?: () => void
 }> = {}) {
@@ -261,7 +341,6 @@ export function CreateBackupTargetDialog({
   // formChecks is listed so the schema's validation messages are loaded.
   const { t: tb } = useTranslation(['backups', 'formChecks'])
   const tPreset = useUntypedNamespaceT('backups')
-  const [showMore, setShowMore] = useState(false)
   const fieldSet = useQuery({
     ...backupTargetFieldsQueryOptions(),
     retry: false,
@@ -319,9 +398,19 @@ export function CreateBackupTargetDialog({
       typeof v === 'string' ? v : '',
     ]),
   )
-  const errorMessages = Object.fromEntries(
-    Object.entries(formState.errors).map(([k, e]) => [k, e.message]),
-  )
+  // Incremental is left out of the test: it changes nothing about reaching the destination.
+  const draft = createBackupTargetSchema.safeParse({
+    ...watch(),
+    name: watch('name') || 'check',
+  })
+  const draftRequest = draft.success ? buildRequest(draft.data, false) : null
+  const check = useDestinationCheck(draftRequest)
+  const errorMessages: Record<string, string | undefined> = {
+    ...check.fieldErrors,
+    ...Object.fromEntries(
+      Object.entries(formState.errors).map(([k, e]) => [k, e.message]),
+    ),
+  }
 
   function setField(key: string, value: string) {
     setValue(key as keyof CreateBackupTargetFormValues, value, {
@@ -331,11 +420,9 @@ export function CreateBackupTargetDialog({
 
   function fillFromBucketUrl(url: BucketUrl): PasteFilled {
     const before = getValues()
-    const wasMore = showMore
     const provider =
       url.preset === 'aws' || url.preset === 'r2' ? url.preset : 'custom'
     const name = before.name || url.bucket
-    setShowMore(false)
     setValue('provider', provider)
     setValue('endpoint', url.endpoint)
     if (url.bucket) setField('bucket', url.bucket)
@@ -352,7 +439,6 @@ export function CreateBackupTargetDialog({
       what: tp('bucket.what', { provider: STORAGE_PRESET_LABEL[url.preset] }),
       fields: filled.map((f) => tp(`field.${f}`)),
       undo: () => {
-        setShowMore(wasMore)
         for (const key of [
           'provider',
           'endpoint',
@@ -399,7 +485,6 @@ export function CreateBackupTargetDialog({
     if (!next) {
       reset(defaultValues)
       setRevealSecret(false)
-      setShowMore(false)
       setPicked(null)
       createBackupTarget.reset()
     }
@@ -460,70 +545,31 @@ export function CreateBackupTargetDialog({
     )
   }
 
+  function createTarget(values: CreateBackupTargetFormValues) {
+    createBackupTarget.mutate(buildRequest(values, incrementalAllowed), {
+      onSuccess: (created) => {
+        handleOpenChange(false)
+        toast.add({
+          title: tb('createDialog.connected', { name: created.name }),
+          type: 'success',
+        })
+        testCreated(created, values.provider)
+        onCreated?.(created)
+      },
+    })
+  }
+
+  // Enter on an untested form tests it instead of saving.
   const onSubmit = handleSubmit((values) => {
-    const sftpCredentials =
-      values.provider === 'sftp'
-        ? {
-            host_key: values.host_key ?? '',
-            ...(values.auth === 'key'
-              ? {
-                  private_key: values.private_key ?? '',
-                  ...(values.private_key_passphrase
-                    ? { private_key_passphrase: values.private_key_passphrase }
-                    : {}),
-                }
-              : {}),
-          }
-        : {}
-    createBackupTarget.mutate(
-      {
-        ...sftpCredentials,
-        ...(values.incremental_volumes && incrementalAllowed
-          ? { incremental_volumes: true }
-          : {}),
-        name: values.name.trim(),
-        provider: values.provider,
-        ...(values.provider === 'share' ? { share_id: values.share_id } : {}),
-        bucket: values.bucket.trim(),
-        ...(!keyless(values.provider) &&
-        values.provider !== 'sftp' &&
-        values.provider !== 'azure' &&
-        values.provider !== 'webdav' &&
-        values.region?.trim()
-          ? { region: values.region.trim() }
-          : {}),
-        ...(values.provider !== 'aws' &&
-        !keyless(values.provider) &&
-        values.endpoint?.trim()
-          ? { endpoint: values.endpoint.trim() }
-          : {}),
-        ...(values.provider === 'webdav' && values.ca_bundle?.trim()
-          ? { ca_bundle: values.ca_bundle.trim() + '\n' }
-          : {}),
-        ...(values.use_connection
-          ? { use_connection: values.use_connection }
-          : {}),
-        access_key_id: needsNoTypedKey(values)
-          ? ''
-          : (values.access_key_id ?? '').trim(),
-        secret_access_key:
-          needsNoTypedKey(values) ||
-          (values.provider === 'sftp' && values.auth === 'key')
-            ? ''
-            : (values.secret_access_key ?? ''),
-      },
-      {
-        onSuccess: (created) => {
-          handleOpenChange(false)
-          toast.add({
-            title: tb('createDialog.connected', { name: created.name }),
-            type: 'success',
-          })
-          testCreated(created, values.provider)
-        },
-      },
-    )
+    if (!check.passed) check.run()
+    else createTarget(values)
   })
+
+  function runTest() {
+    if (draftRequest) check.run()
+    // Shows each missing detail under its field.
+    else void handleSubmit(() => undefined)()
+  }
 
   const notConfigured =
     createBackupTarget.isError &&
@@ -542,7 +588,7 @@ export function CreateBackupTargetDialog({
           handleOpenChange(true)
         }}
       >
-        {tb('createDialog.connectBucket')}
+        {triggerLabel ?? tb('createDialog.connectBucket')}
       </Button>
       <ModalShell
         open={open}
@@ -630,49 +676,30 @@ export function CreateBackupTargetDialog({
                   // The dialog has one optional region input for every S3 style provider.
                   if (f.id === 'custom.region') return null
                   if (f.id === 'provider') {
-                    const isCommon = (
-                      COMMON_PROVIDERS as readonly string[]
-                    ).includes(watchedProvider)
-                    const selectedCard =
-                      showMore || !isCommon ? MORE_PRESET_ID : watchedProvider
                     return (
                       <Field key={f.id}>
-                        <FieldLabel htmlFor="backup-target-provider">
-                          {t(f.label_key)}
-                        </FieldLabel>
+                        <FieldLabel>{t(f.label_key)}</FieldLabel>
                         <PresetCards
                           ariaLabel={tPreset('providerPresets.label')}
                           className="grid-cols-2 sm:grid-cols-4 lg:grid-cols-4"
-                          value={selectedCard}
+                          value={watchedProvider}
                           onChange={(id) => {
-                            if (id === MORE_PRESET_ID) {
-                              setShowMore(true)
-                              return
-                            }
-                            setShowMore(false)
                             setValue(
                               'provider',
                               id as CreateBackupTargetFormValues['provider'],
                             )
                           }}
-                          cards={[
-                            ...COMMON_PROVIDERS.map((id) => ({
-                              id,
-                              label: tPreset(`providerPresets.${id}.label`),
-                              caption: tPreset(`providerPresets.${id}.caption`),
-                              icon: (
-                                <BackupProviderTile
-                                  provider={id}
-                                  label={PROVIDER_LABEL[id]}
-                                />
-                              ),
-                            })),
-                            {
-                              id: MORE_PRESET_ID,
-                              label: tPreset('providerPresets.more.label'),
-                              caption: tPreset('providerPresets.more.caption'),
-                            },
-                          ]}
+                          cards={TILE_PROVIDERS.map((id) => ({
+                            id,
+                            label: tPreset(`providerPresets.${id}.label`),
+                            caption: tPreset(`providerPresets.${id}.caption`),
+                            icon: (
+                              <BackupProviderTile
+                                provider={id}
+                                label={PROVIDER_LABEL[id]}
+                              />
+                            ),
+                          }))}
                         />
                         {watchedProvider === 'r2' ? (
                           <R2BackupTargetDialog
@@ -681,42 +708,12 @@ export function CreateBackupTargetDialog({
                             }}
                           />
                         ) : null}
-                        {selectedCard === MORE_PRESET_ID ? (
-                          <Controller
-                            control={control}
-                            name="provider"
-                            render={({ field }) => (
-                              <Select
-                                value={field.value}
-                                onValueChange={field.onChange}
-                              >
-                                <SelectTrigger
-                                  id="backup-target-provider"
-                                  className="w-full"
-                                >
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {(
-                                    Object.keys(
-                                      PROVIDER_LABEL,
-                                    ) as BackupProvider[]
-                                  ).map((provider) => (
-                                    <SelectItem key={provider} value={provider}>
-                                      <span className="flex items-center gap-2">
-                                        <BackupProviderTile
-                                          provider={provider}
-                                          label={PROVIDER_LABEL[provider]}
-                                        />
-                                        {PROVIDER_LABEL[provider]}
-                                      </span>
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            )}
-                          />
-                        ) : null}
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                          <span>{tb('destinationTest.cloudDrive')}</span>
+                          <Suspense fallback={null}>
+                            <ConnectCloudDriveDialog />
+                          </Suspense>
+                        </div>
                       </Field>
                     )
                   }
@@ -792,7 +789,7 @@ export function CreateBackupTargetDialog({
                             }}
                           />
                         </Suspense>
-                        <FieldError errors={[formState.errors.host_key]} />
+                        <FieldError>{errorMessages.host_key}</FieldError>
                       </div>
                     )
                   }
@@ -852,9 +849,9 @@ export function CreateBackupTargetDialog({
                             )}
                           </button>
                         </div>
-                        <FieldError
-                          errors={[formState.errors.secret_access_key]}
-                        />
+                        <FieldError>
+                          {errorMessages.secret_access_key}
+                        </FieldError>
                       </Field>
                     )
                   }
@@ -897,16 +894,18 @@ export function CreateBackupTargetDialog({
                 <AlertDescription>{generalError}</AlertDescription>
               </Alert>
             ) : null}
+            <DestinationTest check={check} />
             <ModalFooter>
-              <Button
-                type="submit"
-                form={formId}
-                disabled={createBackupTarget.isPending}
-              >
-                {createBackupTarget.isPending
-                  ? tb('createDialog.connecting')
-                  : tb('createDialog.connectBucket')}
-              </Button>
+              <DestinationActions
+                check={check}
+                ready={draftRequest !== null}
+                onTest={runTest}
+                saving={createBackupTarget.isPending}
+                saveLabel={tb('createDialog.connectBucket')}
+                savingLabel={tb('createDialog.connecting')}
+                onSaveAnyway={() => void handleSubmit(createTarget)()}
+                formId={formId}
+              />
             </ModalFooter>
           </form>
         )}

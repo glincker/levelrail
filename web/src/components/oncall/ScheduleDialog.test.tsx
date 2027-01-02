@@ -72,6 +72,21 @@ describe('ScheduleDialog', () => {
     expect(postedBody(fetchMock)).toMatchObject({ handoff: 'daily' })
   })
 
+  it('defaults the start date to today in the browser zone', async () => {
+    vi.stubEnv('TZ', 'America/New_York')
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-03-10T02:00:00Z'))
+    const fetchMock = stubFetch()
+    renderDialog()
+    vi.useRealTimers()
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled()
+    })
+    expect(postedBody(fetchMock)).toMatchObject({ start_date: '2026-03-09' })
+    vi.unstubAllEnvs()
+  })
+
   it('shows the preset values prefilled under Customize', () => {
     renderDialog()
     fireEvent.click(screen.getByRole('radio', { name: /Weekly, Friday/ }))

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { LoadError } from '@/components/LoadError'
 import {
   Select,
   SelectContent,
@@ -30,14 +31,25 @@ import type {
   WidgetType,
 } from '@/types/dashboards'
 
-function useTargetNames(kind: TargetKind | undefined): string[] {
+function useTargets(kind: TargetKind | undefined) {
   const apps = useAppListOptional()
   const nodes = useNodeListOptional()
   const dbs = useDatabases()
-  if (kind === 'app') return (apps.data ?? []).map((a) => a.name)
-  if (kind === 'node') return (nodes.data ?? []).map((n) => n.name)
-  if (kind === 'database') return (dbs.data ?? []).map((d) => d.name)
-  return []
+  const query =
+    kind === 'app'
+      ? apps
+      : kind === 'node'
+        ? nodes
+        : kind === 'database'
+          ? dbs
+          : undefined
+  return {
+    names: (query?.data ?? []).map((item) => item.name),
+    empty: query?.data?.length === 0,
+    failed: query !== undefined && query.isError && query.data === undefined,
+    error: query?.error,
+    retry: () => void query?.refetch(),
+  }
 }
 
 /** Picks a widget type, what it reads from, and a metric or log filter where that applies. */
@@ -68,7 +80,8 @@ export function AddWidgetDialog({
   const [chart, setChart] = useState('line')
   const [linkTitle, setLinkTitle] = useState('')
   const [linkUrl, setLinkUrl] = useState('')
-  const names = useTargetNames(kind)
+  const targets = useTargets(kind)
+  const { names } = targets
   const needsTarget = kind !== undefined
   useDefaultChoice(
     'widgetTarget',
@@ -197,6 +210,14 @@ export function AddWidgetDialog({
                   ))}
                 </SelectContent>
               </Select>
+              {targets.empty ? (
+                <p className="text-xs text-muted-foreground">
+                  {t('add.noTargets')}
+                </p>
+              ) : null}
+              {targets.failed ? (
+                <LoadError error={targets.error} onRetry={targets.retry} />
+              ) : null}
             </div>
           ) : null}
           {type === 'saved_query' && name !== '' ? (

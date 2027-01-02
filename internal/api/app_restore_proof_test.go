@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/recoveryproof"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -110,5 +111,31 @@ func TestRestoreProofLocalOnlyIsNotNever(t *testing.T) {
 	got = rollUpRestoreProof("a", res, 168)
 	if got.State != proofNever || got.LocalOnly || got.Total != 1 {
 		t.Fatalf("mixed roll up = %+v", got)
+	}
+}
+
+func TestApplyAppProofLeavesUnmeasuredEmpty(t *testing.T) {
+	now := time.Date(2026, 12, 12, 12, 0, 0, 0, time.UTC)
+	at := now.Add(-time.Hour).Format(time.RFC3339)
+	rec := recoveryproof.Records{
+		Backups: []store.BackupHistory{{ID: "bh_1", ResourceKind: store.BackupResourceKindDatabase, DatabaseName: "db", Status: store.BackupStatusSucceeded, StartedAt: at}},
+		Drills: []store.BackupDrill{{ID: "bkd_1", BackupHistoryID: "bh_1", ResourceKind: store.BackupResourceKindDatabase, DatabaseName: "db",
+			Status: store.DrillStatusPassed, RestoreOK: true, DurationMS: 4200, StartedAt: at, FinishedAt: at}},
+	}
+	out := restoreProofResponse{App: "a", State: proofNever, Resources: []restoreProofResource{
+		{Kind: store.BackupResourceKindDatabase, Name: "db", State: proofProven},
+		{Kind: store.BackupResourceKindVolume, Name: "data", State: proofNever},
+	}}
+	components := []recoveryproof.Resource{{Kind: store.BackupResourceKindDatabase, Name: "db"}, {Kind: store.BackupResourceKindVolume, App: "a", Name: "data"}}
+	applyAppProof(&out, recoveryproof.EvaluateApp("a", components, rec, recoveryproof.DefaultThresholds(), now))
+	db, vol := out.Resources[0], out.Resources[1]
+	if db.RecoveryMS != 4200 || db.DataWindowSeconds == nil || *db.DataWindowSeconds != 3600 {
+		t.Fatalf("drilled resource = %+v", db)
+	}
+	if vol.RecoveryMS != 0 || vol.DataWindowSeconds != nil {
+		t.Fatalf("undrilled resource = %+v", vol)
+	}
+	if out.RecoveryMS != 0 || out.DataWindowSeconds != nil || out.State != proofNever {
+		t.Fatalf("roll up = %+v", out)
 	}
 }

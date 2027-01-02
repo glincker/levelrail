@@ -91,6 +91,7 @@ describe('PreviewEnvironmentsCard', () => {
   let postPRComments: boolean
   let gitSourceConnected: boolean
   let staleFixture: boolean
+  let previewsFail: boolean
   let ephemeralDatabasesFixture: unknown[]
   let gatedFlag: boolean | undefined
   let gateFixture: { gate_basic_auth: boolean; gate_password_set: boolean }
@@ -100,6 +101,7 @@ describe('PreviewEnvironmentsCard', () => {
     postPRComments = false
     gitSourceConnected = true
     staleFixture = false
+    previewsFail = false
     ephemeralDatabasesFixture = []
     gatedFlag = undefined
     gateFixture = { gate_basic_auth: true, gate_password_set: true }
@@ -140,6 +142,9 @@ describe('PreviewEnvironmentsCard', () => {
         )
       }
       if (url === '/api/v1/apps/demo-app/previews' && method === 'GET') {
+        if (previewsFail) {
+          return Promise.resolve(fakeJsonResponse({ error: 'boom' }, 500))
+        }
         return Promise.resolve(
           fakeJsonResponse(
             previewEnabled
@@ -420,5 +425,11 @@ describe('PreviewEnvironmentsCard', () => {
     gateFixture = { gate_basic_auth: true, gate_password_set: false }
     renderCard()
     expect(await screen.findByText('Gate needs a password')).toBeInTheDocument()
+  })
+  it('reports a failed preview list instead of an empty one', async () => {
+    previewEnabled = true
+    previewsFail = true
+    renderCard()
+    expect(await screen.findByTestId('api-error-alert')).toBeInTheDocument()
   })
 })

@@ -81,7 +81,7 @@ func setupAgentMesh(ctx context.Context, nodeID string, logger *slog.Logger) (*m
 	if linkOpt != nil {
 		opts = append(opts, linkOpt)
 	}
-	device, err := network.NewDevice(ctx, network.SystemProbe{}, opts...)
+	device, err := network.NewLazyDevice(ctx, network.SystemProbe{}, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("bring up mesh device: %w", err)
 	}

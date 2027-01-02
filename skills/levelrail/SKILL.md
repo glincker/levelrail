@@ -77,7 +77,7 @@ Triggers (another pipeline, an alert, cron), notify steps and project variables 
 | --- | --- |
 | Import a `.env` file, preview first | `levelrail-cli apps env import <app> --file <file> --dry-run` |
 | Set secrets without shell history | `levelrail-cli apps secrets set <app> --env-file <file>` |
-| Read secrets live from AWS or Azure | `levelrail-cli secrets provider add <name> --type aws_parameter_store` (also `aws_secrets_manager`, `azure_key_vault`), then set a value to `awsps://`, `awssm://` or `azkv://` |
+| Read secrets live from a cloud secret manager | `levelrail-cli secrets provider add <name> --type aws_parameter_store` (also `aws_secrets_manager`, `azure_key_vault`, `gcp_secret_manager`, `scaleway_secret_manager`, `phase`), then set a value to `awsps://`, `awssm://`, `azkv://`, `gcpsm://`, `scwsm://` or `phase://` |
 
 ### Nodes
 

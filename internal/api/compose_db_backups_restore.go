@@ -11,6 +11,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -140,6 +141,10 @@ func (rt *Router) handleRestoreComposeDBBackup(w http.ResponseWriter, r *http.Re
 		defer composeRestoreInFlight.Delete(flightKey)
 		defer release()
 		defer clearBusy()
+		defer safego.RecoverThen("compose db restore", func() {
+			rt.failComposeBackupRun(safetyID)
+			rt.auditComposeDBRestore(path, actorType, actorID, actorName, map[string]string{"app": app, "service": service, "run": run.ID, "safety_run": safetyID, "outcome": "failed"}, http.StatusInternalServerError)
+		})
 		ctx, cancel := context.WithTimeout(context.Background(), timeout)
 		defer cancel()
 		err := rt.composeDBRestoreRunner.RunComposeServiceRestore(ctx, safetyID, app, service, det.engine, run)

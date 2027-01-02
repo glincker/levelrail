@@ -135,6 +135,9 @@ func printNodeProvidersTable(out io.Writer, providers []nodeProviderResource) {
 		if p.LastTestedAt != nil {
 			tested = p.LastTestedAt.Format("2006-01-02 15:04")
 		}
+		if p.LastTestOK != nil && !*p.LastTestOK {
+			tested += " failed"
+		}
 		source := p.Source
 		if source == "" {
 			source = "builtin"
@@ -146,6 +149,11 @@ func printNodeProvidersTable(out io.Writer, providers []nodeProviderResource) {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", p.Provider, source, installed, status, p.Method, strings.Join(p.Methods, ","), p.ConnectedBy, tested)
 	}
 	_ = tw.Flush()
+	for _, p := range providers {
+		if p.LastTestOK != nil && !*p.LastTestOK {
+			_, _ = fmt.Fprintf(out, "%s: connection test failed: %s\n", p.Provider, orDash(p.LastTestDetail))
+		}
+	}
 }
 
 func runNodesProvidersSetCredential(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), verifyDefault bool) int {

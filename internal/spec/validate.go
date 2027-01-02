@@ -199,6 +199,9 @@ func (svc *Service) validate(name string) error {
 	if err := svc.LoadBalancer.Validate(); err != nil {
 		return fmt.Errorf("spec: service %q: %w", name, err)
 	}
+	if err := svc.validateUpstream(name); err != nil {
+		return err
+	}
 	if err := svc.Budget.Validate(name); err != nil {
 		return err
 	}
@@ -300,7 +303,7 @@ func (svc *Service) validateBuild(name string) error {
 	if err := svc.Build.validateBuildTarget(name); err != nil {
 		return err
 	}
-	if len(svc.Entrypoint) > 0 && svc.Entrypoint[0] == "" {
+	if len(svc.Entrypoint) > 1 && svc.Entrypoint[0] == "" {
 		return fmt.Errorf("spec: service %q: entrypoint must start with a program", name)
 	}
 	if err := svc.Build.validateBuildSecrets(name); err != nil {

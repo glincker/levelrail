@@ -212,6 +212,14 @@
     "webhookSilentDetail": "Adicione o webhook no provedor git com os valores da página de origem ou registre-o novamente.",
     "lbBackendDownTitle": "Um backend de {{name}} está fora do ar",
     "redisMemoryTitle": "{{name}} está perto do limite de memória",
+    "reclaimOomTitle": "{{name}} foi encerrado por falta de memória desde a redução do limite",
+    "reclaimOomDetail": "Reverter no cartão de memória recuperável restaura o limite anterior.",
+    "sandboxExpiringTitle": "O sandbox {{name}} expira em breve",
+    "sandboxExpiringDetail": "Expira em {{at}}. Os dados são removidos nesse momento. Estenda-o para continuar.",
+    "webhookExpiringTitle": "Webhooks aguardando {{name}}: {{count}}",
+    "webhookExpiringDetail": "O mais antigo é descartado em {{at}}. Reenvie antes disso os que precisar.",
+    "paramsStagedTitle": "As alterações de parâmetros de {{name}} nunca foram aplicadas",
+    "paramsStagedDetail": "Preparadas em {{date}}. Aplique ou descarte.",
     "backupPausedTitle": "Os backups de {{name}} estão pausados",
     "backupPausedNever": "Pausado e sem nenhum backup bem-sucedido registrado. Retome o agendamento.",
     "backupPausedSince": "Último backup bem-sucedido: {{date}}. Retome o agendamento.",
@@ -327,7 +335,14 @@
     "cleared": "Resolvido",
     "lasted": "Durou {{time}}",
     "silencedBy": "Silenciado por {{who}}",
-    "sendFailed": "Mensagem não entregue: {{error}}"
+    "sendFailed": "Mensagem não entregue: {{error}}",
+    "loadMore": "Carregar mais",
+    "csv": {
+      "title": "Título",
+      "opened": "Aberto",
+      "cleared": "Resolvido",
+      "silencedBy": "Silenciado por"
+    }
   },
   "delivery": {
     "title": "Avisos do servidor",

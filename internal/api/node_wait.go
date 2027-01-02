@@ -84,14 +84,16 @@ func (rt *Router) newNodeWait(ctx context.Context, n *store.Node) deploy.NodeWai
 }
 
 // saveNodeWait stores a deploy that waits for n. The newest waiting deploy of an app replaces older ones.
-func (rt *Router) saveNodeWait(ctx context.Context, name, image string, hr deploy.HeldRequest, n *store.Node, note string) (string, deploy.NodeWait, error) {
-	wait := rt.newNodeWait(ctx, n)
-	hr, err := rt.sealHeldBuildArgs(name, hr)
-	if err != nil {
-		return "", wait, err
+// warning is set when the deploy waits but its message was not kept.
+func (rt *Router) saveNodeWait(ctx context.Context, name, image string, hr deploy.HeldRequest, n *store.Node, note string) (id string, wait deploy.NodeWait, warning string, err error) {
+	wait = rt.newNodeWait(ctx, n)
+	if hr, err = rt.sealHeldBuildArgs(name, hr); err != nil {
+		return "", wait, "", err
 	}
-	id, err := deploy.HoldForNode(ctx, rt.deploySafety, name, image, hr.Origin, hr, wait, note)
-	return id, wait, err
+	if id, err = deploy.HoldForNode(ctx, rt.deploySafety, name, image, hr.Origin, hr, wait, note); err != nil {
+		return "", wait, "", err
+	}
+	return id, wait, rt.recordDeployMessage(ctx, name, id), nil
 }
 
 // holdIfNodeOffline parks an automatic git deploy while the app's server is offline. A server that cannot be
@@ -109,12 +111,13 @@ func (rt *Router) holdIfNodeOffline(ctx context.Context, name string, hr deploy.
 	if actor, ok := gitDeployActorFrom(ctx); ok {
 		hr.RequestedByType, hr.RequestedBy, hr.RequestedByName = actor.Type, actor.ID, actor.Name
 	}
-	id, wait, err := rt.saveNodeWait(ctx, name, image, hr, n, "")
+	id, wait, warning, err := rt.saveNodeWait(ctx, name, image, hr, n, "")
 	if err != nil {
 		rt.logger.Error("api: hold deploy for offline server failed", slog.String("name", name), slog.String("error", err.Error()))
 		return true, serverCheckFailedPrefix + " the deploy could not be held until it is back\n"
 	}
-	return true, fmt.Sprintf("held: server %s is offline, deploy %s will run when it is back (until %s)\n", n.Name, id, wait.ExpiresAt.Format(time.RFC3339))
+	msg := fmt.Sprintf("held: server %s is offline, deploy %s will run when it is back (until %s)", n.Name, id, wait.ExpiresAt.Format(time.RFC3339))
+	return true, joinWarnings(msg, warning) + "\n"
 }
 
 // holdDeployForNode answers an image deploy whose server is offline: nothing changes until it is back.
@@ -129,7 +132,7 @@ func (rt *Router) holdDeployForNode(w http.ResponseWriter, r *http.Request, svc 
 		writeError(w, status, msg)
 		return
 	}
-	id, wait, err := rt.saveNodeWait(ctx, svc.Name, req.Image, deploy.HeldRequest{
+	id, wait, warning, err := rt.saveNodeWait(ctx, svc.Name, req.Image, deploy.HeldRequest{
 		Kind: deploy.HeldKindImage, Image: req.Image, Pull: req.Pull, ReleaseID: req.releaseID, HookHash: req.hookHash,
 		Origin: store.DeployAttemptSourceImage, RequestedByType: actorType, RequestedBy: actorID, RequestedByName: actorName,
 	}, n, lintNote)
@@ -140,7 +143,7 @@ func (rt *Router) holdDeployForNode(w http.ResponseWriter, r *http.Request, svc 
 	res := toAppResource(svc)
 	rt.attachSecretPolicy(ctx, &res, svc)
 	writeJSON(w, http.StatusAccepted, deployTriggerResult{
-		appResource: &res, DeployID: id, Warning: req.imageWarning,
+		appResource: &res, DeployID: id, Warning: joinWarnings(req.imageWarning, warning),
 		WaitingForNode: &nodeWaitResource{Node: wait.NodeName, ExpiresAt: wait.ExpiresAt},
 	})
 }
@@ -181,13 +184,13 @@ func (rt *Router) holdBuildForNode(w http.ResponseWriter, r *http.Request, svc s
 	if req.Build.Type != spec.BuildImage {
 		hr.Branch = req.Ref
 	}
-	id, wait, err := rt.saveNodeWait(ctx, svc.Name, buildReq.ImageRepo+":"+buildReq.CommitSHA, hr, n, "")
+	id, wait, warning, err := rt.saveNodeWait(ctx, svc.Name, buildReq.ImageRepo+":"+buildReq.CommitSHA, hr, n, "")
 	if err != nil {
 		rt.internalError(w, "api: hold build for offline server failed", err, slog.String("name", svc.Name))
 		return nil, true
 	}
 	return &triggerBuildResponse{
-		ID: id, Status: store.DeployAttemptStatusHeld, WaitReason: nodeWaitReason(wait),
+		ID: id, Status: store.DeployAttemptStatusHeld, WaitReason: nodeWaitReason(wait), Warning: warning,
 		WaitingForNode: &nodeWaitResource{Node: wait.NodeName, ExpiresAt: wait.ExpiresAt},
 	}, true
 }

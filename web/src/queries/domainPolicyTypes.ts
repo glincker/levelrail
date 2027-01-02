@@ -65,6 +65,13 @@ export interface Forwarder {
   timeout_seconds?: number
 }
 
+export interface ForwarderTestResult {
+  ok: boolean
+  message: string
+  url?: string
+  host?: string
+}
+
 export interface ForwardersSpec {
   rules: Forwarder[]
 }
@@ -184,6 +191,7 @@ export interface PreviewResult {
   steps: PreviewStep[]
   hops?: PreviewHops[]
   errors?: FieldError[]
+  warnings?: string[]
 }
 
 export interface GeoStatus {

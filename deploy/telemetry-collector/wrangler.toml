@@ -1,0 +1,17 @@
+name = "levelrail-telemetry"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+MAX_BODY_BYTES = "512"
+RATE_PER_MINUTE = "10"
+MAX_NEW_IDS_PER_DAY = "500"
+
+# Keep request logs off so source addresses are not retained.
+[observability]
+enabled = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "levelrail-telemetry"
+database_id = "REPLACE_AFTER_CREATE"

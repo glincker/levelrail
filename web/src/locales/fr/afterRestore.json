@@ -40,5 +40,6 @@
   "databases_one": "{{count}} base de données",
   "databases_other": "{{count}} bases de données",
   "unreachable_one": "{{count}} serveur n'a pas répondu, ses conteneurs ne sont pas listés. Reconnectez-le ou retirez-le d'abord.",
-  "unreachable_other": "{{count}} serveurs n'ont pas répondu, leurs conteneurs ne sont pas listés. Reconnectez-les ou retirez-les d'abord."
+  "unreachable_other": "{{count}} serveurs n'ont pas répondu, leurs conteneurs ne sont pas listés. Reconnectez-les ou retirez-les d'abord.",
+  "loadError": "Impossible de lire ce que la restauration a laissé"
 }

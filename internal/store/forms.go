@@ -88,19 +88,24 @@ func scanForm(scan func(dest ...any) error) (Form, error) {
 	return f, nil
 }
 
-// CreateForm inserts f, returning ErrFormExists when the app already has that name.
+// CreateForm inserts f, returning ErrFormExists when the app already has that
+// name and ErrServiceNotFound when the app does not exist.
 func (db *DB) CreateForm(ctx context.Context, f Form) error {
 	channels, err := json.Marshal(nonNilStrings(f.NotifyChannelIDs))
 	if err != nil {
 		return fmt.Errorf("store: create form %q: %w", f.Name, err)
 	}
-	_, err = db.ExecContext(ctx, `INSERT INTO forms (`+formColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		f.ID, f.AppName, f.Name, f.RedirectURL, f.HoneypotField, string(channels), f.IPSalt, f.CreatedAt.UTC().Format(time.RFC3339Nano), schemaOrEmpty(f.Schema))
+	res, err := db.ExecContext(ctx, `INSERT INTO forms (`+formColumns+`) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
+		WHERE EXISTS (SELECT 1 FROM desired_services WHERE name = ?)`,
+		f.ID, f.AppName, f.Name, f.RedirectURL, f.HoneypotField, string(channels), f.IPSalt, f.CreatedAt.UTC().Format(time.RFC3339Nano), schemaOrEmpty(f.Schema), f.AppName)
 	if err != nil {
 		if strings.Contains(err.Error(), "UNIQUE") {
 			return ErrFormExists
 		}
 		return fmt.Errorf("store: create form %q: %w", f.Name, err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrServiceNotFound
 	}
 	return nil
 }
@@ -178,14 +183,6 @@ func (db *DB) DeleteForm(ctx context.Context, id string) error {
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return ErrFormNotFound
-	}
-	return nil
-}
-
-// DeleteAppForms removes every form of an app and its submissions.
-func (db *DB) DeleteAppForms(ctx context.Context, app string) error {
-	if _, err := db.ExecContext(ctx, `DELETE FROM forms WHERE app_name = ?`, app); err != nil {
-		return fmt.Errorf("store: delete forms for %q: %w", app, err)
 	}
 	return nil
 }

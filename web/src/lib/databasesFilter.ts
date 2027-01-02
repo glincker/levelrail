@@ -107,7 +107,14 @@ export function filterDatabases(
 ): DatabaseListEntry[] {
   return dbs.filter(
     (db) =>
-      matchesText(f.q, db.name, db.engine) &&
+      matchesText(
+        f.q,
+        db.name,
+        db.engine,
+        db.version,
+        db.external?.host ?? '',
+        db.external ? `${db.external.host}:${String(db.external.port)}` : '',
+      ) &&
       (f.engines.length === 0 || f.engines.includes(db.engine)) &&
       (f.location === null || databaseLocation(db) === f.location) &&
       (f.status === null || databaseStatusBucket(db) === f.status) &&

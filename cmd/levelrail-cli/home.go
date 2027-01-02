@@ -6,6 +6,7 @@ import (
 	"io"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/attention"
 	"github.com/glincker/levelrail/internal/clistyle"
 )
@@ -19,7 +20,7 @@ func runHome(prog string, stdout, stderr io.Writer, lookupEnv func(string) (stri
 	printLogo(stderr, lookupEnv, clistyle.LogoState{Context: clistyle.CtxHelp})
 	p := func(format string, a ...any) { _, _ = fmt.Fprintf(stdout, format, a...) }
 	st := collectStatus(prog, "", "", "", true, lookupEnv)
-	p("%-10s %s (profile %s)\n", "Server", st.APIURL, st.Profile)
+	p("%-10s %s (profile %s)\n", "Server", apiclient.ShownURL(st.APIURL), st.Profile)
 	p("%-10s %s tui (apps, databases, deploys and logs, full screen)\n", "Browse", prog)
 	if !st.Verified {
 		who := "not verified"

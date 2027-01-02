@@ -178,16 +178,34 @@ func ciGateRef(ctx context.Context, gs store.GitSource, tag string) string {
 // recordCIGateSkip adds a failed attempt to the deploy history, which also
 // fires the app's deploy notification channels.
 func (rt *Router) recordCIGateSkip(ctx context.Context, name, sha, reason, source string) {
+	rt.recordUndeployedCommit(ctx, name, sha, "skipped by CI gate: "+reason, source)
+}
+
+// recordUndeployedCommit adds a failed attempt for a deploy that was refused before it had one.
+func (rt *Router) recordUndeployedCommit(ctx context.Context, name, sha, reason, source string) {
+	if rt.deployAttempts == nil {
+		return
+	}
+	ctx = context.WithoutCancel(ctx)
 	existing, err := rt.apps.GetDesiredService(ctx, name)
 	if err != nil {
-		rt.logger.Warn("api: ci gate: record skip failed", slog.String("name", name), slog.String("error", err.Error()))
+		if errors.Is(err, store.ErrServiceNotFound) {
+			if _, merr := rt.composeMembers(ctx, name); errors.Is(merr, store.ErrServiceNotFound) {
+				rt.logger.Warn("api: record refused deploy: app not found", slog.String("name", name))
+				return
+			}
+		}
+		// A compose app has no service row, and an unreadable one must still show the refusal.
+		if id, ok := rt.saveComposeAttempt(ctx, name, sha, source); ok {
+			rt.finishComposeAttempt(ctx, id, store.DeployAttemptStatusFailed, reason)
+		}
 		return
 	}
 	if st, _ := rt.checkFinalImageRepo(ctx, name, rt.ownImageRepo(ctx, name, existing.Image), false); st != 0 {
 		// Recorded without the repo so the history still shows the skip and its reason.
-		rt.logger.Warn("api: ci gate: image repo check failed, skip recorded without repo", slog.String("name", name), slog.Int("status", st))
+		rt.logger.Warn("api: record refused deploy: image repo check failed, recorded without repo", slog.String("name", name), slog.Int("status", st))
 		_, _, finish, _ := rt.beginBuildDeployAttempt(ctx, deploy.Request{ServiceName: name, CommitSHA: sha}, *existing, source, "")
-		finish(errors.New("skipped by CI gate: " + reason + " (image repo unavailable)"))
+		finish(errors.New(reason + " (image repo unavailable)"))
 		return
 	}
 	_, _, finish, _ := rt.beginBuildDeployAttempt(ctx, deploy.Request{
@@ -195,7 +213,7 @@ func (rt *Router) recordCIGateSkip(ctx context.Context, name, sha, reason, sourc
 		CommitSHA:   sha,
 		ImageRepo:   rt.ownImageRepo(ctx, name, existing.Image),
 	}, *existing, source, "")
-	finish(errors.New("skipped by CI gate: " + reason))
+	finish(errors.New(reason))
 }
 
 // recordCIGateSuperseded notes a wait that a newer push replaced as an info row.
@@ -649,9 +667,12 @@ func (rt *Router) startGatedBranchDeploy(ctx context.Context, name string, gs st
 				}
 				return
 			}
-			queued, _, release := rt.queueIfBusy(c, name, gs, hr, name+":"+sha)
+			handled, _, msg, release := rt.queueIfBusy(c, name, gs, hr, name+":"+sha)
 			defer release()
-			if queued {
+			if handled {
+				if holdCheckFailed(msg) {
+					rt.recordCIGateSkip(c, name, sha, gatedRefusalReason(msg), source)
+				}
 				return
 			}
 			status, msg := rt.deployFromGitSourceAs(withStartRelease(c, release), name, gs, sha, sha, rt.nextOrder(c, name, sha, "", time.Time{}), source)
@@ -695,7 +716,7 @@ func (rt *Router) startGatedPush(ctx context.Context, name string, gs store.GitS
 // headRollback returns what restores the poller's previous head after a shutdown
 // interruption, so the next poll gates the push again; nil when no poller covers the ref.
 func (rt *Router) headRollback(name string, gs store.GitSource, ref, after, prevHead string) func() {
-	if rt.gitRel == nil || prevHead == "" || gateRef(ref) != gateRef(gs.Branch) {
+	if rt.gitRel == nil || prevHead == "" || prevHead == after || !gitPollerFollows(gs) || gateRef(ref) != gateRef(gs.Branch) {
 		return nil
 	}
 	return func() { rt.rollbackHead(context.Background(), name, after, prevHead) }
@@ -736,26 +757,32 @@ func (rt *Router) tagPinner(name string, gs store.GitSource, tag string, pinned 
 // passed, so a freeze or approval requirement that began during the wait applies.
 func (rt *Router) deployGatedPush(ctx context.Context, name string, gs store.GitSource, ev webhook.PushEvent, prevHead string) {
 	if status, msg, handled := rt.admitGitPush(ctx, name, ev); handled {
-		if holdCheckFailed(msg) {
-			// Record the attempt before restoring the head, so a poll in between never sees a pending commit and drops it.
-			rt.recordCIGateSkip(ctx, name, ev.After, gatedRefusalReason(msg), store.DeployAttemptSourceWebhook)
-			if undo := rt.headRollback(name, gs, ev.Ref, ev.After, prevHead); undo != nil {
-				undo()
-			}
-		}
 		if status >= http.StatusBadRequest {
+			rt.deferGatedPush(ctx, name, gs, ev, prevHead, msg)
 			rt.logger.Warn("api: ci gate: gated push not admitted", slog.String("name", name), slog.Int("status", status), slog.String("message", msg))
 		}
 		return
 	}
-	queued, _, release := rt.queueIfBusy(ctx, name, gs, deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ev.After, CommitLabel: ev.After, CommitSHA: ev.After, Before: ev.Before, CommitAt: ev.HeadCommitAt, Branch: strings.TrimPrefix(ev.Ref, "refs/heads/")}, name+":"+ev.After)
+	handled, status, msg, release := rt.queueIfBusy(ctx, name, gs, deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ev.After, CommitLabel: ev.After, CommitSHA: ev.After, Before: ev.Before, CommitAt: ev.HeadCommitAt, Branch: strings.TrimPrefix(ev.Ref, "refs/heads/")}, name+":"+ev.After)
 	defer release()
-	if queued {
+	if handled {
+		if status >= http.StatusBadRequest {
+			rt.deferGatedPush(ctx, name, gs, ev, prevHead, msg)
+		}
 		return
 	}
-	status, msg := rt.deployFromGitSource(withStartRelease(ctx, release), name, gs, ev.After, ev.After, rt.nextOrder(ctx, name, ev.After, ev.Before, ev.HeadCommitAt))
+	status, msg = rt.deployFromGitSource(withStartRelease(ctx, release), name, gs, ev.After, ev.After, rt.nextOrder(ctx, name, ev.After, ev.Before, ev.HeadCommitAt))
 	if status >= http.StatusBadRequest {
 		rt.logger.Warn("api: ci gate: gated deploy failed", slog.String("name", name), slog.Int("status", status), slog.String("message", msg))
+	}
+}
+
+// deferGatedPush records why a gated push did not start and leaves its commit to the poller.
+func (rt *Router) deferGatedPush(ctx context.Context, name string, gs store.GitSource, ev webhook.PushEvent, prevHead, msg string) {
+	// Record the attempt before restoring the head, so a poll in between never sees a pending commit and drops it.
+	rt.recordCIGateSkip(ctx, name, ev.After, gatedRefusalReason(msg), store.DeployAttemptSourceWebhook)
+	if undo := rt.headRollback(name, gs, ev.Ref, ev.After, prevHead); undo != nil {
+		undo()
 	}
 }
 
@@ -780,5 +807,14 @@ func gatedRefusalReason(msg string) string {
 	if strings.HasPrefix(msg, serverCheckFailedPrefix) {
 		return "the app's server could not be checked"
 	}
-	return "deploys are locked by an emergency lock"
+	if strings.HasPrefix(msg, orderCheckFailedPrefix) {
+		return "the deploy history could not be read"
+	}
+	if strings.HasPrefix(msg, queueFailedPrefix) {
+		return "the deploy could not be queued behind the running one"
+	}
+	if strings.HasPrefix(msg, emergencyLockRefusal) {
+		return "deploys are locked by an emergency lock"
+	}
+	return "the deploy could not be started, push again or deploy it by hand"
 }

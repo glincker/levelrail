@@ -4,6 +4,7 @@
 
 import { apiRequest } from '../lib/apiRequest'
 import { downloadText } from '../lib/sqlConsole/export'
+import { downloadContent } from '../lib/download'
 
 const SCHEMA =
   'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'
@@ -103,18 +104,11 @@ export async function downloadApiCollection(
     { fallbackMessage: 'read API document failed' },
   )
   const collection = buildCollection(app, baseUrl, doc.operations ?? [])
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(collection, null, 2) + '\n'], {
-      type: 'application/json',
-    }),
+  downloadContent(
+    `${app}-api-collection.json`,
+    JSON.stringify(collection, null, 2) + '\n',
+    'application/json',
   )
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `${app}-api-collection.json`
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  URL.revokeObjectURL(url)
   return { count: collection.item.length, truncated: doc.truncated }
 }
 

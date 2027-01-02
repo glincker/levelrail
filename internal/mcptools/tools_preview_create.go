@@ -9,8 +9,8 @@ import (
 )
 
 type createPreviewInput struct {
-	Name    string            `json:"name" jsonschema:"app name"`
-	PR      int               `json:"pr_number" jsonschema:"pull request number"`
+	Name    string            `json:"name"`
+	PR      int               `json:"pr_number"`
 	Image   string            `json:"image,omitempty" jsonschema:"built image"`
 	Images  map[string]string `json:"images,omitempty" jsonschema:"image per service, for a compose app"`
 	Branch  string            `json:"branch,omitempty"`
@@ -29,7 +29,7 @@ func registerPreviewCreateTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: a96be69063f4
 	addTool(server, &mcp.Tool{
 		Name:        "create_preview",
-		Description: "Deploy built images as a pull request preview. Needs confirm equal to the app name.",
+		Description: "Deploy built images as a pull request preview. Confirm equals the app name.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in createPreviewInput) (*mcp.CallToolResult, createPreviewOutput, error) {
 		if err := checkPreviewAction("create_preview", previewActionInput{Name: in.Name, PR: in.PR, Confirm: in.Confirm}); err != nil {
 			return nil, createPreviewOutput{}, err

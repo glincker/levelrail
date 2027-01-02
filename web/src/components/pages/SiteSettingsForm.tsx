@@ -367,7 +367,7 @@ function SettingsFields({
       </SettingRow>
       <PasswordRow name={name} protectedNow={data.protected} />
       {update.isError ? (
-        <Alert variant="destructive" role="alert" className="rounded-none">
+        <Alert variant="destructive" role="alert">
           <AlertDescription>{update.error.message}</AlertDescription>
         </Alert>
       ) : null}

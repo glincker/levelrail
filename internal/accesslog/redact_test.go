@@ -16,6 +16,12 @@ func TestRedactSecretPath(t *testing.T) {
 		"/api/v1/hooks/stacks/web/sync":         "/api/v1/hooks/stacks/web/sync",
 		"/api/v1/hooks/wake":                    "/api/v1/hooks/wake",
 		"/api/v1/apps/web":                      "/api/v1/apps/web",
+		"/api/v1/team-invites/s3cret":           "/api/v1/team-invites/redacted",
+		"/api/v1/team-invites/accept":           "/api/v1/team-invites/accept",
+		"/api/v1/heartbeat/s3cret":              "/api/v1/heartbeat/redacted",
+		"/api/v1/heartbeat/s3cret/fail":         "/api/v1/heartbeat/redacted/fail",
+		"/api/v1/auth/session-links/s3/consume": "/api/v1/auth/session-links/redacted/consume",
+		"/api/v1/auth/session-links/preview":    "/api/v1/auth/session-links/preview",
 	} {
 		if got := RedactSecretPath(in); got != want {
 			t.Errorf("RedactSecretPath(%q) = %q, want %q", in, got, want)

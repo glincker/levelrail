@@ -198,6 +198,10 @@ export function DomainEditor({
                       <Field orientation="horizontal">
                         <div className="flex-1">
                           <Input
+                            autoCapitalize="off"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            inputMode="url"
                             {...register(`domains.${index}.value`, {
                               onBlur: (e: FocusEvent<HTMLInputElement>) => {
                                 const next = normalizeDomainInput(

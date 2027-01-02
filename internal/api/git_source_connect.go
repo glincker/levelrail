@@ -277,6 +277,8 @@ func (rt *Router) isStaticSiteApp(ctx context.Context, name string) bool {
 
 type gitSourceDeployRequest struct {
 	Branch string `json:"branch,omitempty"`
+	// Message says why, kept as the deploy's note.
+	Message string `json:"message,omitempty"`
 	freezeOverride
 }
 
@@ -311,6 +313,8 @@ type gitSourceDeployResponse struct {
 	App     string `json:"app"`
 	Branch  string `json:"branch"`
 	Started bool   `json:"started"`
+	// Warning says the deploy message was not kept.
+	Warning string `json:"warning,omitempty"`
 }
 
 // handleGitSourceDeploy handles POST /api/v1/apps/{name}/git-source/deploy:
@@ -362,6 +366,17 @@ func (rt *Router) handleGitSourceDeploy(w http.ResponseWriter, r *http.Request) 
 	if branch == "" {
 		branch = gs.Branch
 	}
+	// A CI-gated deploy creates its record later, so its message cannot be carried.
+	warning := ""
+	if gs.WaitForCI && strings.TrimSpace(req.Message) != "" {
+		warning = deployMessageDropped
+	} else {
+		var msgOK bool
+		if r, msgOK = rt.withDeployMessage(w, r, req.Message); !msgOK {
+			return
+		}
+		ctx = r.Context()
+	}
 	// The busy check and the mark are one step; a refusal below drops the mark
 	// so a 409 never leaves a freeze override entry for a deploy that never ran.
 	release, ok := rt.markGitSourceDeployStarting(ctx, name)
@@ -391,7 +406,7 @@ func (rt *Router) handleGitSourceDeploy(w http.ResponseWriter, r *http.Request) 
 		}
 	}()
 	rt.logger.Info("api: git source deploy started", slog.String("name", name), slog.String("branch", branch))
-	writeJSON(w, http.StatusAccepted, gitSourceDeployResponse{App: name, Branch: branch, Started: true})
+	writeJSON(w, http.StatusAccepted, gitSourceDeployResponse{App: name, Branch: branch, Started: true, Warning: warning})
 }
 
 // refuseMissingBranch fails the deploy request when the remote answers without the branch.

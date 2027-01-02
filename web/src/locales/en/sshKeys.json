@@ -25,5 +25,6 @@
   "added": "SSH key added.",
   "removed": "SSH key removed.",
   "copy": "Copy fingerprint",
-  "copied": "Fingerprint copied."
+  "copied": "Fingerprint copied.",
+  "copyFingerprint": "Copy fingerprint of {{name}}"
 }

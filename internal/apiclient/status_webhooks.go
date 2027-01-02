@@ -12,6 +12,7 @@ type StatusWebhook struct {
 	URL                 string    `json:"url"`
 	Label               string    `json:"label"`
 	Events              []string  `json:"events"`
+	PageID              string    `json:"page_id,omitempty"`
 	Paused              bool      `json:"paused"`
 	PausedReason        string    `json:"paused_reason,omitempty"`
 	ConsecutiveFailures int       `json:"consecutive_failures"`

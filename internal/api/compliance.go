@@ -80,7 +80,11 @@ func (c complianceUserRemover) RemoveUser(ctx context.Context, userID, actorID s
 	if n <= 1 {
 		return errors.New("cannot remove the last remaining user")
 	}
-	if target, gerr := rt.auth.GetUserByID(ctx, userID); gerr == nil && slices.Contains(target.Abilities, AbilityRoot) {
+	target, gerr := rt.auth.GetUserByID(ctx, userID)
+	if gerr != nil && !errors.Is(gerr, store.ErrUserNotFound) {
+		return fmt.Errorf("load user: %w", gerr)
+	}
+	if gerr == nil && slices.Contains(target.Abilities, AbilityRoot) {
 		covered, cerr := rt.anotherRootCanSignIn(ctx, userID)
 		if cerr != nil {
 			return cerr
@@ -235,7 +239,11 @@ func (rt *Router) handleCreateAccessReview(w http.ResponseWriter, r *http.Reques
 		rt.writeComplianceError(w, "create access review", err)
 		return
 	}
-	items, _ := rt.compliance.Store().ListAccessReviewItems(r.Context(), c.ID)
+	items, err := rt.compliance.Store().ListAccessReviewItems(r.Context(), c.ID)
+	if err != nil {
+		rt.writeComplianceError(w, "list access review items", err)
+		return
+	}
 	writeJSON(w, http.StatusCreated, campaignResource(c, items))
 }
 

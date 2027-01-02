@@ -16,10 +16,12 @@ import type {
   FeatureFlagRequest,
 } from '../types/featureFlags'
 import { appKeys } from './apps'
+import { batchState, useAppNames } from './appFanOut'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
 
 export const featureFlagKeys = {
+  fleet: [...appKeys.all, 'fleet', 'flags'] as const,
   all: (appName: string) => [...appKeys.detail(appName), 'flags'] as const,
   list: (appName: string) => [...featureFlagKeys.all(appName), 'list'] as const,
 }
@@ -103,6 +105,7 @@ export function useCreateFeatureFlag(appName: string) {
       void queryClient.invalidateQueries({
         queryKey: featureFlagKeys.list(appName),
       })
+      void queryClient.invalidateQueries({ queryKey: featureFlagKeys.fleet })
     },
   })
 }
@@ -127,6 +130,7 @@ export function useUpdateFeatureFlag(appName: string) {
       void queryClient.invalidateQueries({
         queryKey: featureFlagKeys.list(appName),
       })
+      void queryClient.invalidateQueries({ queryKey: featureFlagKeys.fleet })
     },
   })
 }
@@ -156,6 +160,44 @@ export function useDeleteFeatureFlag(appName: string) {
       void queryClient.invalidateQueries({
         queryKey: featureFlagKeys.list(appName),
       })
+      void queryClient.invalidateQueries({ queryKey: featureFlagKeys.fleet })
     },
   })
+}
+
+export interface FleetFlag {
+  key: string
+  apps: { app: string; flag: FeatureFlag }[]
+}
+
+async function fetchFleetFeatureFlags(
+  signal?: AbortSignal,
+): Promise<Record<string, FeatureFlag[]>> {
+  const body = await apiRequest<{ apps: Record<string, FeatureFlag[]> }>(
+    '/api/v1/apps-feature-flags',
+    { fallbackMessage: 'fetch feature flags failed', signal },
+  )
+  return body.apps
+}
+
+export function useFleetFeatureFlags() {
+  const { apps, names } = useAppNames()
+  const fleet = useQuery({
+    queryKey: featureFlagKeys.fleet,
+    queryFn: ({ signal }) => fetchFleetFeatureFlags(signal),
+    retry: false,
+    staleTime: 60_000,
+  })
+  const byKey = new Map<string, FleetFlag>()
+  for (const [app, appFlags] of Object.entries(fleet.data ?? {}).sort(
+    ([a], [b]) => a.localeCompare(b),
+  )) {
+    for (const flag of appFlags) {
+      const entry = byKey.get(flag.key) ?? { key: flag.key, apps: [] }
+      entry.apps.push({ app, flag })
+      byKey.set(flag.key, entry)
+    }
+  }
+  const flags = [...byKey.values()].sort((a, b) => a.key.localeCompare(b.key))
+  return { apps, flags, state: batchState(fleet, names.length) }
 }

@@ -1,0 +1,42 @@
+{
+  "title": "Confiabilidade",
+  "description": "Disponibilidade, implantações, reinícios por falha, alertas e provas de restauração de cada aplicativo.",
+  "days_one": "{{count}} dia",
+  "days_other": "{{count}} dias",
+  "print": "Imprimir",
+  "period": "De {{from}} a {{to}} (UTC)",
+  "notMonitored": "Fora da página de status",
+  "atLeast": "Pelo menos {{count}}",
+  "oom": "{{count}} sem memória",
+  "empty": {
+    "title": "Nenhum aplicativo para o relatório",
+    "description": "Implante um aplicativo e os números dele aparecem aqui."
+  },
+  "tiles": {
+    "uptime": "Disponibilidade",
+    "deploySuccess": "Implantações com sucesso",
+    "restarts": "Reinícios por falha",
+    "alerts": "Alertas",
+    "restores": "Restaurações comprovadas"
+  },
+  "charts": {
+    "deploys": "Implantações por dia",
+    "succeeded": "Com sucesso",
+    "failed": "Com falha",
+    "incidents": "Reinícios e alertas por dia",
+    "uptimeByApp": "Disponibilidade por aplicativo",
+    "restoreProofs": "Provas de restauração"
+  },
+  "state": {
+    "proven": "Comprovada",
+    "stale": "Desatualizada",
+    "never": "Nunca testada",
+    "failing": "Falhando",
+    "none": "Sem dados para restaurar"
+  },
+  "columns": {
+    "app": "Aplicativo",
+    "deploys": "Implantações",
+    "restore": "Prova de restauração"
+  }
+}

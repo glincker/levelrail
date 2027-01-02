@@ -16,13 +16,18 @@ func runAppsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	environmentFlag := fs.String("environment", "", "only apps in this environment (name or id)")
 	var tags repeatedFlag
 	fs.Var(&tags, "tag", "only apps carrying this tag; repeat to require every one")
+	anyTagFlag := fs.Bool("any-tag", false, "with repeated --tag, keep apps carrying any one of them")
 	startingTokenFlag := fs.String("starting-token", "", "resume from the next_token a previous --max-items call printed, to fetch the next page")
 	lo := registerListOpts(fs)
+	q := fs.String("q", "", "only apps whose name or image contains this text; with --max-items or --starting-token only the fetched page is searched")
+	matching := func(apps []appResource) []appResource {
+		return filterItems(apps, *q != "", func(a appResource) bool { return matchesText(*q, a.Name, a.Image) })
+	}
 	showEnvFlag := fs.Bool("show-env", false, "include plain env values in json, yaml and ndjson output (omitted by default so a list does not leak them)")
 	previewsFlag := fs.Bool("previews", false, "show pull request previews in the table; json, yaml and ndjson always include them")
 	allProfilesP := registerAllProfiles(fs)
 	wo := registerWatch(fs, lookupEnv)
-	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps list [flags]\n\nLists every app the caller's token can read. --json always prints a bare\narray. With --max-items or --starting-token, next_token and total_count go\nto stderr as \"next_token=N total_count=M\", so a script can page through a\nlarge fleet without the stdout shape changing. JSON rows carry app_kind and\npreview.state (none, queued, rendering, ready or failed), and summary with restarts and, for\ndatabases, db_size_bytes when the node answered in time; the table omits them.\nThe table also hides pull request previews unless --previews is set.\n\nFlags:\n", prog))
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s apps list [flags]\n\nLists every app the caller's token can read. --json always prints a bare\narray. With --max-items or --starting-token, next_token and total_count go\nto stderr as \"next_token=N total_count=M\", so a script can page through a\nlarge fleet without the stdout shape changing. JSON rows carry app_kind and\npreview.state (none, queued, rendering, ready or failed), and summary with restarts and, for\ndatabases, db_size_bytes when the node answered in time; the table omits them.\nThe table also hides pull request previews unless --previews is set.\n--q filters on this side; while paging it searches only the fetched page.\n\nFlags:\n", prog))
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -35,11 +40,11 @@ func runAppsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 				return reportError(stdout, stderr, jsonOut, newValidationError("apps list: --all-profiles cannot be combined with --max-items or --starting-token"))
 			}
 			results, err := runAcrossProfiles(prog, lookupEnv, func(c *Client) (any, error) {
-				apps, err := c.ListAppsFiltered(context.Background(), apiclient.AppListQuery{Environment: *environmentFlag, Tags: tags})
+				apps, err := c.ListAppsFiltered(context.Background(), apiclient.AppListQuery{Environment: *environmentFlag, Tags: tags, AnyTag: *anyTagFlag})
 				if err != nil {
 					return nil, err
 				}
-				apps = applyListOpts(apps, lo)
+				apps = applyListOpts(matching(apps), lo)
 				fillPreviewState(apps)
 				return structuredApps(apps, *showEnvFlag), nil
 			})
@@ -58,11 +63,11 @@ func runAppsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	return wo.run(stdout, jsonOut, func() int {
 
 		if *maxItemsFlag == 0 && *startingTokenFlag == "" {
-			apps, err := client.ListAppsFiltered(context.Background(), apiclient.AppListQuery{Environment: *environmentFlag, Tags: tags})
+			apps, err := client.ListAppsFiltered(context.Background(), apiclient.AppListQuery{Environment: *environmentFlag, Tags: tags, AnyTag: *anyTagFlag})
 			if err != nil {
 				return reportError(stdout, stderr, jsonOut, fmt.Errorf("list apps: %w", err))
 			}
-			apps = applyListOpts(apps, lo)
+			apps = applyListOpts(matching(apps), lo)
 			fillPreviewState(apps)
 			return writeResult(stdout, stderr, of, structuredApps(apps, *showEnvFlag), func() { printFoldedAppsTable(stdout, apps, *previewsFlag) })
 		}
@@ -80,11 +85,11 @@ func runAppsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			offset = n
 		}
 
-		page, err := client.ListAppsPage(context.Background(), apiclient.ListAppsOptions{Limit: *maxItemsFlag, Offset: offset, Environment: *environmentFlag, Tags: tags})
+		page, err := client.ListAppsPage(context.Background(), apiclient.ListAppsOptions{Limit: *maxItemsFlag, Offset: offset, Environment: *environmentFlag, Tags: tags, AnyTag: *anyTagFlag})
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list apps: %w", err))
 		}
-		page.Items = applyListOpts(page.Items, lo)
+		page.Items = applyListOpts(matching(page.Items), lo)
 		fillPreviewState(page.Items)
 		nextToken := ""
 		if page.NextOffset > 0 {

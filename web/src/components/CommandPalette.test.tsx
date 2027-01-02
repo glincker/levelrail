@@ -181,6 +181,60 @@ afterEach(() => {
 })
 
 describe('CommandPalette', () => {
+  it('allows Escape to dismiss the idle Canvas palette', () => {
+    canvasShell = true
+    renderPalette()
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('does not toggle the palette repeatedly when holding Ctrl+K', () => {
+    renderPalette()
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true, repeat: true })
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('does not confirm a restart with a held or modified Enter', async () => {
+    searchHits = [
+      hit({
+        kind: 'action',
+        title: 'Restart api',
+        ref: 'action:app.restart:api',
+        app_name: 'api',
+        href: '/apps/api?action=restart',
+        action: { id: 'app.restart', ability: 'deploy', confirm: true },
+      }),
+    ]
+    const user = userEvent.setup()
+    renderPalette()
+    const field = screen.getByRole('combobox')
+    await user.type(field, 'restart api')
+    await screen.findByRole('option', { name: /Restart api/ })
+    await user.keyboard('{Enter}')
+    fireEvent.keyDown(field, { key: 'Enter', repeat: true })
+    fireEvent.keyDown(field, { key: 'Enter', ctrlKey: true })
+    expect(restartApp).not.toHaveBeenCalled()
+    expect(screen.getByRole('alert')).toHaveTextContent('Restart api?')
+    fireEvent.keyDown(field, { key: 'ArrowDown' })
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('leaves Shift+Tab available for reverse keyboard navigation', async () => {
+    const open = vi.fn()
+    vi.stubGlobal('open', open)
+    searchHits = [
+      hit({ kind: 'database', title: 'main-db', href: '/databases/main-db' }),
+    ]
+    const user = userEvent.setup()
+    renderPalette()
+    const field = screen.getByRole('combobox')
+    await user.type(field, 'main')
+    await screen.findByRole('option', { name: /main-db/ })
+    fireEvent.keyDown(field, { key: 'Tab', shiftKey: true })
+    expect(open).not.toHaveBeenCalled()
+    expect(onOpenChange).not.toHaveBeenCalledWith(false)
+  })
+
   it('sends the current page as context and drops it from its chip', async () => {
     const user = userEvent.setup()
     pathname = '/apps/blog/logs'

@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io"
 	"net/url"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -1000,6 +1001,16 @@ func stackIdemKey(flagVal string, lookup func(string) (string, bool), op string,
 		return ""
 	}
 	return hex.EncodeToString(b[:])
+}
+
+// printReplayNotice says that nothing new was started.
+func printReplayNotice() {
+	_, _ = fmt.Fprintln(os.Stderr, "note: an earlier identical request in this run already did this; the result shown is from that request and nothing new was started")
+}
+
+// replayRouteKey keys a restore or retry call that set no key of its own.
+func replayRouteKey(path string, payload []byte) string {
+	return stackIdemKey("", os.LookupEnv, path, string(payload))
 }
 
 // stackRequestDigest covers every flag in the request. Files have their own digest.

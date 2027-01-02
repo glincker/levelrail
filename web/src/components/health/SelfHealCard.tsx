@@ -1,13 +1,24 @@
 import { useTranslation } from 'react-i18next'
+import { isHiddenError } from '@/lib/attentionIncomplete'
+import { LoadError } from '@/components/LoadError'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { useSelfHeal, useSetSelfHeal } from '../../queries/selfHeal'
 
 /** Inherit, on or off switch for the reconciler's automatic repairs. */
 export function SelfHealCard({ app }: Readonly<{ app: string }>) {
   const { t } = useTranslation('settingsKit')
-  const { data } = useSelfHeal(app)
+  const { data, error, refetch } = useSelfHeal(app)
   const set = useSetSelfHeal(app)
-  if (!data) return null
+  if (!data) {
+    if (!error || isHiddenError(error)) return null
+    return (
+      <LoadError
+        title={t('healthPage.selfHeal.title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   return (
     <section
       aria-labelledby="health-self-heal"

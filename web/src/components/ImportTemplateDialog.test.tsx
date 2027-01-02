@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { createInstance } from 'i18next'
 import templates from '../locales/en/templates.json'
+import common from '../locales/en/common.json'
 import { ImportTemplateDialog } from './ImportTemplateDialog'
+import { oversizedFile, unreadableFile } from '../test/badFiles'
 
 function setup() {
   const fetchMock = vi.fn().mockResolvedValue(
@@ -17,7 +19,7 @@ function setup() {
   const i18n = createInstance()
   void i18n.use(initReactI18next).init({
     lng: 'en',
-    resources: { en: { templates } },
+    resources: { en: { templates, common } },
     defaultNS: 'templates',
   })
   render(
@@ -58,6 +60,24 @@ describe('ImportTemplateDialog', () => {
     await user.click(screen.getByRole('button', { name: /import compose/i }))
     const box = await screen.findByLabelText(/^compose file$/i)
     expect((box as HTMLTextAreaElement).value).toBe('services:')
+  })
+
+  it('keeps the compose text and says why a file was not loaded', async () => {
+    const user = userEvent.setup()
+    setup()
+    await user.click(screen.getByRole('button', { name: /import compose/i }))
+    const box = screen.getByLabelText(/^compose file$/i)
+    await user.type(box, 'services:')
+    for (const [file, message] of [
+      [oversizedFile('big.yml'), /larger than|too large/i],
+      [unreadableFile('gone.yml'), 'gone.yml could not be read.'],
+    ] as const) {
+      fireEvent.change(screen.getByLabelText('Load a compose file'), {
+        target: { files: [file] },
+      })
+      await screen.findByText(message)
+      expect(box).toHaveValue('services:')
+    }
   })
 
   it('blocks a lower-case variable name', async () => {

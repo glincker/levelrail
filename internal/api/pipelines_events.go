@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/pipeline"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/webhook"
 )
@@ -27,7 +28,7 @@ func (rt *Router) firePipelinePushEvent(ctx context.Context, app string, push we
 		return
 	}
 	if rt.pipelineSync != nil && strings.HasPrefix(push.Ref, "refs/heads/") {
-		go rt.syncThenTriggerPush(context.WithoutCancel(ctx), app, push)
+		safego.Go("pipeline push sync", func() { rt.syncThenTriggerPush(context.WithoutCancel(ctx), app, push) })
 		return
 	}
 	rt.triggerPipelinePush(ctx, app, push)

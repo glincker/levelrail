@@ -1,8 +1,8 @@
 import { queryOptions } from '@tanstack/react-query'
 import { useApiMutation } from './useApiMutation'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
 import type { CIProvider } from '../lib/ciProviders'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 export interface StackTrust {
   id: string
@@ -37,31 +37,14 @@ export const stackTrustKeys = {
   list: (name: string) => ['stacks', 'oidc-trusts', name] as const,
 }
 
-async function send(
-  url: string,
-  init: RequestInit | undefined,
-  what: string,
-): Promise<Response> {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${String(res.status)}`),
-    )
-  }
-  return res
-}
-
 export function stackTrustsQueryOptions(name: string) {
   return queryOptions({
     queryKey: stackTrustKeys.list(name),
     queryFn: async ({ signal }) => {
-      const res = await send(
+      const body = await apiRequest<{ trusts?: StackTrust[] | null }>(
         base(name),
-        { signal: readSignal(signal) },
-        'list stack trusts',
+        { signal, fallbackMessage: 'list stack trusts failed' },
       )
-      const body = (await res.json()) as { trusts?: StackTrust[] | null }
       return body.trusts ?? []
     },
   })
@@ -71,16 +54,11 @@ export function useAddStackTrust(name: string) {
   return useApiMutation<StackTrust, StackTrustInput, ApiError>({
     meta: { errorToast: false },
     fn: async (input) => {
-      const res = await send(
-        base(name),
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(input),
-        },
-        'add stack trust',
-      )
-      return (await res.json()) as StackTrust
+      return apiRequest<StackTrust>(base(name), {
+        method: 'POST',
+        body: input,
+        fallbackMessage: 'add stack trust failed',
+      })
     },
     invalidate: [stackTrustKeys.list(name)],
   })
@@ -90,11 +68,10 @@ export function useRemoveStackTrust(name: string) {
   return useApiMutation<void, string, ApiError>({
     meta: { errorToast: false },
     fn: async (id) => {
-      await send(
-        `${base(name)}/${encodeURIComponent(id)}`,
-        { method: 'DELETE' },
-        'remove stack trust',
-      )
+      await apiRequest(`${base(name)}/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        fallbackMessage: 'remove stack trust failed',
+      })
     },
     invalidate: [stackTrustKeys.list(name)],
   })

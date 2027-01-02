@@ -390,7 +390,7 @@ func (s renameSettings) limiting(next *renameSettings) []string {
 	add("firewall or rate limit rules", s.waf.WAFEnabled || s.waf.RateLimitEnabled, func() bool {
 		a, b := s.waf, next.waf
 		a.Domain, b.Domain = "", ""
-		return a == b
+		return reflect.DeepEqual(a, b)
 	})
 	geo := s.policy.Geo
 	add("country rules", geo != nil && geo.Mode != renameGeoOff,

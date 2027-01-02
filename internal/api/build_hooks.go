@@ -28,6 +28,10 @@ type BuildHookStore interface {
 	RecordBuildHookTrigger(ctx context.Context, id, result string, at time.Time) error
 	RecordBuildHookResult(ctx context.Context, id, result string) error
 	RecordBuildHookRefusal(ctx context.Context, id, result string, at time.Time) error
+	RecordBuildHookRequest(ctx context.Context, r store.BuildHookRequest, keep int) error
+	SetBuildHookRequestOutcome(ctx context.Context, id, ref, sha, result string) error
+	ListBuildHookRequests(ctx context.Context, hookID string) ([]store.BuildHookRequest, error)
+	GetBuildHookRequest(ctx context.Context, hookID, id string) (store.BuildHookRequest, error)
 }
 
 const (

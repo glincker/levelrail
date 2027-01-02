@@ -129,6 +129,8 @@ export function createResources(op: Bind) {
       getDeployFreeze: op("handleGetDeployFreeze"),
       /** Get Deploy Gate Requires `read`. GET /api/v1/apps/{name}/deploys/{deployId}/gate */
       getDeployGate: op("handleGetDeployGate"),
+      /** Says whether errors, latency, CPU or memory got worse after one deploy. Requires `read`. GET /api/v1/apps/{name}/deploys/{deployId}/impact */
+      getDeployImpact: op("handleGetDeployImpact"),
       /** Deploy phases (deploy_phases.go): stages with status, timing and ETA, derived from stored trace rows and th... Requires `read`. GET /api/v1/deployments/{id}/phases */
       getDeployPhases: op("handleGetDeployPhases"),
       /** Says which statements of the app's databases got new or slower since a deploy. Requires `read:sensitive`. GET /api/v1/apps/{name}/deploys/{deployId}/queries */
@@ -295,6 +297,8 @@ export function createResources(op: Bind) {
       appVisitors: op("handleAppVisitors"),
       /** Serves the same summary as handleAppVisitors as a CSV download. Requires `read`. GET /api/v1/apps/{name}/visitors/export */
       appVisitorsExport: op("handleAppVisitorsExport"),
+      /** Repeating visit times of one app; it wakes nothing. Requires `read`. GET /api/v1/apps/{name}/wake-ahead */
+      appWakeAhead: op("handleAppWakeAhead"),
       /** Apply Alert Template Requires `write`. POST /api/v1/apps/{name}/alerts/apply-template */
       applyAlertTemplate: op("handleApplyAlertTemplate"),
       /** Writes the env change through the normal app update. Requires `write:sensitive`. POST /api/v1/apps/{name}/allow-host */
@@ -323,6 +327,8 @@ export function createResources(op: Bind) {
       applyPredeploySuggestion: op("handleApplyPredeploySuggestion"),
       /** Apply Recommended Shield Requires `deploy`. POST /api/v1/apps/{name}/shield/recommended */
       applyRecommendedShield: op("handleApplyRecommendedShield"),
+      /** Set an app's memory limit from the reclaim report; optional margin_percent. Requires `write`. POST /api/v1/apps/{name}/reclaim-limit */
+      applySqueezeLimit: op("handleApplySqueezeLimit"),
       /** Applies changed template values, or previews the diff with dry_run. Requires `deploy`. POST /api/v1/apps/{name}/template-reconfigure */
       applyTemplateReconfigure: op("handleApplyTemplateReconfigure"),
       /** Apply Template Upgrade Requires `deploy`. POST /api/v1/apps/{name}/template-upgrade */
@@ -501,7 +507,7 @@ export function createResources(op: Bind) {
       createDomainAPIKey: op("handleCreateDomainAPIKey"),
       /** Opens a repository issue from an error group, so it sends data out. Requires `write:sensitive`. POST /api/v1/apps/{name}/errors/{fingerprint}/issue */
       createErrorIssue: op("handleCreateErrorIssue"),
-      /** Feature flags: CRUD at AbilityWrite/AbilityRead. Requires `write`. POST /api/v1/apps/{name}/flags */
+      /** Creates a feature flag for one app. Requires `write`. POST /api/v1/apps/{name}/flags */
       createFeatureFlag: op("handleCreateFeatureFlag"),
       /** Create Form Requires `deploy`. POST /api/v1/apps/{name}/forms */
       createForm: op("handleCreateForm"),
@@ -529,6 +535,8 @@ export function createResources(op: Bind) {
       createScheduledTaskPostapiv1appsnamescheduledtasks: op("CreateScheduledTaskPostapiv1appsnamescheduledtasks"),
       /** Creating a link lets its holder write those secrets, so it needs the ability that writing them needs. Requires `write:sensitive`. POST /api/v1/apps/{name}/secret-requests */
       createSecretRequest: op("handleCreateSecretRequest"),
+      /** Creates a webhook inbox address for an app. Requires `write:sensitive`. POST /api/v1/apps/{name}/inbox */
+      createWebhookInboxHook: op("handleCreateWebhookInboxHook"),
       /** Handles POST .../pipeline-runs/{id}/approvals/{approval}. Requires `deploy`. POST /api/v1/apps/{name}/pipeline-runs/{id}/approvals/{approval} */
       decidePipelineApproval: op("handleDecidePipelineApproval"),
       /** Handles POST .../pipeline-runs/{id}/hold: an approver releases or rejects a run held for approval, such as... Requires `deploy`. POST /api/v1/apps/{name}/pipeline-runs/{id}/hold */
@@ -643,6 +651,8 @@ export function createResources(op: Bind) {
       deleteVolumeBackup: op("handleDeleteVolumeBackup"),
       /** Delete Volume File Requires `write`. DELETE /api/v1/apps/{name}/volumes/{volume}/files/content */
       deleteVolumeFile: op("handleDeleteVolumeFile"),
+      /** Removes a webhook inbox address. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/inbox/{id} */
+      deleteWebhookInboxHook: op("handleDeleteWebhookInboxHook"),
       /** Downloads, verifies and deploys the source now, as the caller. Requires `deploy`. POST /api/v1/apps/{name}/archive-source/deploy */
       deployArchiveSource: op("handleDeployArchiveSource"),
       /** Compose ingestion (apps_compose.go): fans a compose.yaml's services: out into one store.App plus its member... Requires `deploy`. POST /api/v1/apps/{name}/compose */
@@ -765,6 +775,8 @@ export function createResources(op: Bind) {
       getAppCDN: op("handleGetAppCDN"),
       /** App-level cache view, purge across the app's domains, purge history and the one-click static assets preset;... Requires `read`. GET /api/v1/apps/{name}/cache */
       getAppCache: op("handleGetAppCache"),
+      /** Verdict only on the last config change: read, never reverts. Requires `read`. GET /api/v1/apps/{name}/change-guard */
+      getAppChangeGuard: op("handleGetAppChangeGuard"),
       /** Connection budget (app_connection_budget.go): read only, it warns and never blocks a scale. Requires `read`. GET /api/v1/apps/{name}/connection-budget */
       getAppConnectionBudget: op("handleGetAppConnectionBudget"),
       /** Runtime file names (uploads, session files) can carry user data, so the same tier as the volume file browser. Requires `read:sensitive`. GET /api/v1/apps/{name}/container-changes */
@@ -785,6 +797,8 @@ export function createResources(op: Bind) {
       getAppExpiry: op("handleGetAppExpiry"),
       /** Get App Exposure Requires `read`. GET /api/v1/apps/{name}/exposure */
       getAppExposure: op("handleGetAppExposure"),
+      /** When the latest release of an app first answered a request. Requires `read`. GET /api/v1/apps/{name}/first-answer */
+      getAppFirstAnswer: op("handleGetAppFirstAnswer"),
       /** Answers GET /api/v1/apps/{name}/follow. Requires `read`. GET /api/v1/apps/{name}/follow */
       getAppFollow: op("handleGetAppFollow"),
       /** Get App Game Status Requires `read`. GET /api/v1/apps/{name}/game-status */
@@ -831,6 +845,8 @@ export function createResources(op: Bind) {
       getAppSchedule: op("handleGetAppSchedule"),
       /** Returns an app's self-heal override and what it resolves to. Requires `read`. GET /api/v1/apps/{name}/health/self-heal */
       getAppSelfHeal: op("handleGetAppSelfHeal"),
+      /** What was recorded as changing since the app last worked, oldest first. Requires `read`. GET /api/v1/apps/{name}/since-healthy */
+      getAppSinceHealthy: op("handleGetAppSinceHealthy"),
       /** Get App Sleep Requires `read`. GET /api/v1/apps/{name}/sleep */
       getAppSleep: op("handleGetAppSleep"),
       /** Returns the apps and databases this app waits for, with their state. Requires `read`. GET /api/v1/apps/{name}/start-after */
@@ -887,6 +903,8 @@ export function createResources(op: Bind) {
       getCommitSigning: op("handleGetCommitSigning"),
       /** Mail the pusher when their deploy fails. Requires `read`. GET /api/v1/apps/{name}/committer-notify */
       getCommitterNotify: op("handleGetCommitterNotify"),
+      /** Returns the saved port choices of a compose stack. Requires `read`. GET /api/v1/apps/{name}/compose/choices */
+      getComposeChoices: op("handleGetComposeChoices"),
       /** Progress of the latest stack move. Requires `root`. GET /api/v1/apps/{name}/compose/move */
       getComposeMove: op("handleGetComposeMove"),
       /** Git push deploy remote (git_push_remote.go): token management for the beta push remote, GET=Read, everythin... Requires `read`. GET /api/v1/apps/{name}/compose-profiles */
@@ -1107,6 +1125,8 @@ export function createResources(op: Bind) {
       getVolumeRestoreVerification: op("handleGetVolumeRestoreVerification"),
       /** The preview shows manifest lines; opening the pull request writes to the repository. Requires `read:sensitive`. GET /api/v1/apps/{name}/vuln-fixes */
       getVulnFixes: op("handleGetVulnFixes"),
+      /** Shows one stored webhook with its content. Requires `read:sensitive`. GET /api/v1/apps/{name}/inbox/{id}/deliveries/{delivery} */
+      getWebhookInboxDelivery: op("handleGetWebhookInboxDelivery"),
       /** App overview bundle: fixed reads for one app, each replayed as the caller with its own gates. Requires `read`. GET /api/v1/apps/{name}/bundle */
       getapiv1appsnamebundle: op("Getapiv1appsnamebundle"),
       /** GET /api/v1/apps/{name}/notes Requires `read`. GET /api/v1/apps/{name}/notes */
@@ -1217,6 +1237,8 @@ export function createResources(op: Bind) {
       listBoundEnv: op("handleListBoundEnv"),
       /** Branch deploys: a stable per-branch deployment (branch_deploys.go), separate from per pull request previews. Requires `read`. GET /api/v1/apps/{name}/branch-deploys */
       listBranchDeploys: op("handleListBranchDeploys"),
+      /** Lists the recent calls to one deploy hook, newest first, with the outcome of each. Requires `read`. GET /api/v1/apps/{name}/build-hooks/{id}/requests */
+      listBuildHookRequests: op("handleListBuildHookRequests"),
       /** List Build Hooks Requires `read`. GET /api/v1/apps/{name}/build-hooks */
       listBuildHooks: op("handleListBuildHooks"),
       /** List CI Trusts Requires `read`. GET /api/v1/apps/{name}/ci/trusts */
@@ -1359,6 +1381,10 @@ export function createResources(op: Bind) {
       listVolumeRestoreHistory: op("handleListVolumeRestoreHistory"),
       /** Recent webhook deliveries (webhook_deliveries.go): real visibility into what a git provider actually sent,... Requires `read`. GET /api/v1/apps/{name}/webhook-deliveries */
       listWebhookDeliveries: op("handleListWebhookDeliveries"),
+      /** Lists the stored webhooks of an inbox address. Requires `read`. GET /api/v1/apps/{name}/inbox/{id}/deliveries */
+      listWebhookInboxDeliveries: op("handleListWebhookInboxDeliveries"),
+      /** Lists the webhook inbox addresses of an app. Requires `read`. GET /api/v1/apps/{name}/inbox */
+      listWebhookInboxHooks: op("handleListWebhookInboxHooks"),
       /** Live app log tail over SSE, where ?tail limits the backfilled lines (positive number, capped at 200). Requires `read`. GET /api/v1/apps/{name}/logs/stream */
       liveLogStream: op("handleLiveLogStream"),
       /** Load Balancer Check Requires `write`. POST /api/v1/apps/{name}/loadbalancer/check */
@@ -1555,6 +1581,8 @@ export function createResources(op: Bind) {
       replayPipelineWebhookDelivery: op("handleReplayPipelineWebhookDelivery"),
       /** Replay Webhook Delivery Requires `deploy`. POST /api/v1/apps/{name}/webhook-deliveries/{id}/replay */
       replayWebhookDelivery: op("handleReplayWebhookDelivery"),
+      /** Sends one stored webhook to the app again. Requires `deploy`. POST /api/v1/apps/{name}/inbox/{id}/deliveries/{delivery}/replay */
+      replayWebhookInboxDelivery: op("handleReplayWebhookInboxDelivery"),
       /** Opens a pull request with one reviewed file change, using only the app's own git connection. Requires `write:sensitive`. POST /api/v1/apps/{name}/repo-fix/pull-request */
       repoFixOpenPR: op("handleRepoFixOpenPR"),
       /** Shows the exact file change that would fix a failed build, without writing anything. Requires `read:sensitive`. GET /api/v1/apps/{name}/repo-fix */
@@ -1613,6 +1641,8 @@ export function createResources(op: Bind) {
       revealSecret: op("handleRevealSecret"),
       /** Revert App Requires `write`. POST /api/v1/apps/{name}/revert */
       revertApp: op("handleRevertApp"),
+      /** Restore the memory limit the app had before the reclaim limit. Requires `write`. DELETE /api/v1/apps/{name}/reclaim-limit */
+      revertSqueezeLimit: op("handleRevertSqueezeLimit"),
       /** Takes a device away; the app is recreated without it. Requires `root`. DELETE /api/v1/apps/{name}/devices */
       revokeAppDevice: op("handleRevokeAppDevice"),
       /** Handles DELETE .../auth-gate/sessions: every visitor signed in to domain through the built-in provider sign... Requires `root`. DELETE /api/v1/apps/{name}/domains/{domain}/auth-gate/sessions */
@@ -1655,6 +1685,8 @@ export function createResources(op: Bind) {
       runAnalysisReport: op("handleRunAnalysisReport"),
       /** Runs a saved command in the app container. Requires `deploy`. POST /api/v1/apps/{name}/commands/{command}/run */
       runAppCommand: op("handleRunAppCommand"),
+      /** Runs an accepted request again on the same branch and commit, filed under the caller. Requires `deploy`. POST /api/v1/apps/{name}/build-hooks/{id}/requests/{request}/run */
+      runBuildHookRequest: op("handleRunBuildHookRequest"),
       /** Check the running app's start page now and file the result under its deploy. Requires `deploy`. POST /api/v1/apps/{name}/page-check/run */
       runPageCheck: op("handleRunPageCheck"),
       /** Run Pipeline Sync Requires `write`. POST /api/v1/apps/{name}/pipeline-sync */
@@ -1773,6 +1805,8 @@ export function createResources(op: Bind) {
       setCanaryWeight: op("handleSetCanaryWeight"),
       /** Set Cancel Superseded Requires `deploy`. PUT /api/v1/apps/{name}/cancel-superseded */
       setCancelSuperseded: op("handleSetCancelSuperseded"),
+      /** Deploy tier at the door; a choice that opens a port is authorized again inside. Requires `deploy`. PUT /api/v1/apps/{name}/compose/choices */
+      setComposeChoices: op("handleSetComposeChoices"),
       /** Handles PUT .../compose-db-services/{service}/backup-schedule. Requires `write:sensitive`. PUT /api/v1/apps/{name}/compose-db-services/{service}/backup-schedule */
       setComposeDBBackupSchedule: op("handleSetComposeDBBackupSchedule"),
       /** Replaces the override of one stack service. Requires `write`. PUT /api/v1/apps/{name}/compose/services/{service}/override */
@@ -1969,8 +2003,12 @@ export function createResources(op: Bind) {
       testAppEmail: op("handleTestAppEmail"),
       /** Sends one test event into the app's project. Requires `write:sensitive`. POST /api/v1/apps/{name}/tracking/{id}/test */
       testAppTracking: op("handleTestAppTracking"),
+      /** One request to an external rule's target before saving it; nothing is stored. Requires `deploy`. POST /api/v1/apps/{name}/domains/{domain}/forwarders/test */
+      testDomainForwarder: op("handleTestDomainForwarder"),
       /** Test Static Routes Requires `read`. POST /api/v1/apps/{name}/static-routes/test */
       testStaticRoutes: op("handleTestStaticRoutes"),
+      /** Signs a sample and sends it to the app. Requires `deploy`. POST /api/v1/apps/{name}/inbox/{id}/test */
+      testWebhookInboxHook: op("handleTestWebhookInboxHook"),
       /** Trigger Build Requires `deploy`. POST /api/v1/apps/{name}/builds */
       triggerBuild: op("handleTriggerBuild"),
       /** Handles POST .../compose-db-services/{service}/backups. Requires `write:sensitive`. POST /api/v1/apps/{name}/compose-db-services/{service}/backups */
@@ -2013,6 +2051,8 @@ export function createResources(op: Bind) {
       updateScheduledTask: op("handleUpdateScheduledTask"),
       /** Update Scheduled Task Requires `root`. PUT /api/v1/apps/{name}/scheduled-tasks/{id} */
       updateScheduledTaskPutapiv1appsnamescheduledtasksid: op("UpdateScheduledTaskPutapiv1appsnamescheduledtasksid"),
+      /** Changes a webhook inbox address. Requires `write:sensitive`. PUT /api/v1/apps/{name}/inbox/{id} */
+      updateWebhookInboxHook: op("handleUpdateWebhookInboxHook"),
       /** Stores a gzip tar of the caller's directory for a later build. Requires `deploy`. POST /api/v1/apps/{name}/uploads */
       uploadSource: op("handleUploadSource"),
       /** Rotate webhook secret (git_sources.go): mints a fresh secret without touching repo_url/branch/build config,... Requires `deploy`. POST /api/v1/apps/{name}/git-source/validate */
@@ -2251,6 +2291,8 @@ export function createResources(op: Bind) {
       nodeAgentUpdateControlPostapiv1nodesidagentupdateoverride: op("NodeAgentUpdateControlPostapiv1nodesidagentupdateoverride"),
       /** Node Allocations Requires `root`. GET /api/v1/nodes/allocations */
       nodeAllocations: op("handleNodeAllocations"),
+      /** Per-app usage is AbilityRead: the handler keeps only apps the caller may read. Requires `read`. GET /api/v1/nodes/{id}/app-usage */
+      nodeAppUsage: op("handleNodeAppUsage"),
       /** Powers on or power cycles the machine; confirm must equal the node name, step-up required. Requires `root`. POST /api/v1/nodes/{id}/bmc/power */
       nodeBMCPower: op("handleNodeBMCPower"),
       /** Rough disk/memory exhaustion projection (node_capacity_forecast.go), a read-and-suggest layer over the same... Requires `root`. GET /api/v1/nodes/{id}/capacity-forecast */

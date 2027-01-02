@@ -54,7 +54,10 @@
     "title": "Or move something you already have",
     "move": "Move here",
     "moveLabel": "Move {{name}} here",
-    "kind": { "app": "App", "database": "Database" }
+    "kind": {
+      "app": "App",
+      "database": "Database"
+    }
   },
   "deleteImpact": {
     "description": "Apps and databases keep running and become project-less. The settings below are removed with the project. This cannot be undone from here.",

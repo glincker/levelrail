@@ -9,6 +9,8 @@ import { toast } from '@/components/ui/toast'
 import { LoadError } from '../LoadError'
 import type { Tone } from '@/components/kit/tone'
 import { formatDateTime } from '@/lib/formatDate'
+import { formatAge } from '@/lib/format'
+import { formatDuration } from '@/lib/goDuration'
 import {
   useRestoreProof,
   useRunAppDrill,
@@ -35,7 +37,16 @@ const WATCH_MS = Number(import.meta.env.VITE_RESTORE_PROOF_WATCH_MS) || 600_000
 
 /** RestoreProofCard shows when the app's data was last restored in a drill. */
 export function RestoreProofCard({ appName }: { appName: string }) {
-  const { t } = useTranslation('restoreProof')
+  const { t, i18n } = useTranslation('restoreProof')
+  const recoveryTime = (ms?: number) => {
+    if (!ms) return t('notMeasured')
+    return ms < 1000 ? `${ms} ms` : formatDuration(ms, i18n.language)
+  }
+  const dataWindow = (seconds?: number) => {
+    if (seconds === undefined) return t('notMeasured')
+    // The formatter prints nothing for a zero duration.
+    return formatDuration(Math.max(seconds, 1) * 1000, i18n.language)
+  }
   const [watching, setWatching] = useState(false)
   const proof = useRestoreProof(appName, watching)
   const run = useRunAppDrill(appName)
@@ -133,6 +144,17 @@ export function RestoreProofCard({ appName }: { appName: string }) {
               })
             : t('summaryNone', { proven: data.proven, total: data.total })}
         </p>
+        <p className="text-sm text-muted-foreground">
+          {t(
+            data.recovery_basis === 'sum_of_separate_restores'
+              ? 'appRecoverySum'
+              : 'appRecovery',
+            { value: recoveryTime(data.recovery_ms) },
+          )}{' '}
+          {t('appDataWindow', {
+            value: dataWindow(data.data_window_seconds),
+          })}
+        </p>
         <ul className="space-y-1 text-xs text-muted-foreground">
           {data.resources.map((r) => (
             <li
@@ -146,6 +168,19 @@ export function RestoreProofCard({ appName }: { appName: string }) {
               {r.last_passed_at ? (
                 <span>{formatDateTime(r.last_passed_at)}</span>
               ) : null}
+              <span>
+                {r.recovery_ms
+                  ? t('recovery', {
+                      value: recoveryTime(r.recovery_ms),
+                      age: formatAge(r.recovery_at),
+                    })
+                  : t('recoveryNone')}
+              </span>
+              <span>
+                {t('dataWindow', {
+                  value: dataWindow(r.data_window_seconds),
+                })}
+              </span>
             </li>
           ))}
         </ul>

@@ -1278,3 +1278,9 @@ func WithBackupProtection(p BackupProtection, st BackupProtectionStore) Option {
 		rt.backupProtectionStore = st
 	}
 }
+
+// WithUpgradeRehearser enables the database upgrade rehearsal routes.
+// Without it they return 501.
+func WithUpgradeRehearser(u UpgradeRehearser) Option {
+	return func(rt *Router) { rt.upgradeRehearsals = u }
+}

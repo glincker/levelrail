@@ -288,6 +288,16 @@ func main() {
 		return
 	}
 
+	if len(os.Args) > 1 && os.Args[1] == "telemetry" {
+		ctx, stop := interruptible()
+		defer stop()
+		if err := runTelemetry(ctx, os.Args[2:], dataDirFromEnv(), os.Stdout, openStore); err != nil {
+			logger.Error("telemetry failed", slog.String("error", err.Error()))
+			os.Exit(1)
+		}
+		return
+	}
+
 	if len(os.Args) > 1 && os.Args[1] == containerUpgradeCommand {
 		if err := runContainerUpgrade(context.Background(), os.Args[2:], dataDirFromEnv(), logger); err != nil {
 			logger.Error("container upgrade failed", slog.String("error", err.Error()))

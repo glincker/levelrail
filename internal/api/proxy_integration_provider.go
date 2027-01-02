@@ -81,7 +81,15 @@ func resolveProxyProvider(det proxyroutes.Detection, want string) (proxyroutes.P
 // manualProxySnippet renders every routed domain for a provider that is
 // applied by hand. Nothing is written anywhere.
 func (rt *Router) manualProxySnippet(ctx context.Context, deps *proxyIntegrationDeps, prov proxyroutes.Provider, det proxyroutes.Detection) (string, *proxyConflict, error) {
-	plan, err := deps.syncer.PlanFor(ctx, store.ProxyIntegrationSettings{UpstreamHost: det.UpstreamHost}, prov)
+	saved, err := deps.store.GetProxyIntegrationSettings(ctx)
+	if err != nil {
+		return "", nil, err
+	}
+	upstream := saved.UpstreamHost
+	if upstream == "" {
+		upstream = det.UpstreamHost
+	}
+	plan, err := deps.syncer.PlanFor(ctx, store.ProxyIntegrationSettings{UpstreamHost: upstream}, prov)
 	if err != nil {
 		return "", nil, err
 	}

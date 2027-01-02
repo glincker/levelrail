@@ -71,7 +71,8 @@
     "noParameters": "Es wurden keine Parameter gesetzt.",
     "payload": "Webhook-Body",
     "rerun": "Wiederholung",
-    "payloadValue": "{{size}} ({{type}}), für Jobs als PIPELINE_WEBHOOK_PAYLOAD verfügbar, wird nie ausgeführt"
+    "payloadValue": "{{size}} ({{type}}), für Jobs als PIPELINE_WEBHOOK_PAYLOAD verfügbar, wird nie ausgeführt",
+    "copyCommit": "Commit-SHA kopieren"
   },
   "report": {
     "reported": "An {{provider}} gemeldet",
@@ -367,6 +368,8 @@
     "body": "Zeigt Lauf- und Jobstatus ohne Anmeldung. Keine Logs, Secrets oder Aktionen. Er läuft ab.",
     "create": "Link erstellen",
     "creating": "Wird erstellt...",
+    "revokeTitle": "Alle Statuslinks widerrufen?",
+    "revokeBody": "Überall, wo ein Statuslink eingebettet ist, funktioniert er nicht mehr.",
     "revoke": "Alle Links widerrufen",
     "revoked": "Widerrufene Links: {{count}}",
     "url": "URL des Statuslinks",
@@ -661,7 +664,8 @@
     "started": "Gestartet",
     "duration": "Dauer",
     "forge": "Forge-Status",
-    "empty": "Noch keine Läufe."
+    "empty": "Noch keine Läufe.",
+    "loadMore": "Mehr laden"
   },
   "syncBar": {
     "connect": "Verbinden Sie ein Git-Repository, um Pipelines mit Ihrem Pipeline-Verzeichnis synchron zu halten.",

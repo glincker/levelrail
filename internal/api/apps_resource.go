@@ -238,6 +238,9 @@ type appResource struct {
 	Command []string `json:"command,omitempty"`
 	// Entrypoint overrides the image's ENTRYPOINT; omitted on PUT keeps the stored one, [] clears it.
 	Entrypoint []string `json:"entrypoint,omitempty"`
+	// User and WorkingDir override the image's USER and WORKDIR; omitted on PUT keeps the stored one, "" clears it.
+	User       string `json:"user,omitempty"`
+	WorkingDir string `json:"working_dir,omitempty"`
 	// PullPolicy is store.PullPolicyAlways to force a fresh image pull on
 	// every deploy, or empty for the default pull-if-absent behavior.
 	// Response-only, same reason Command above is: set through a compose
@@ -350,6 +353,8 @@ func toAppResourceRaw(svc store.DesiredService) appResource {
 		BindMounts:          toAppBindMountResources(svc),
 		Command:             svc.Command,
 		Entrypoint:          svc.Entrypoint,
+		User:                svc.User,
+		WorkingDir:          svc.WorkingDir,
 		PullPolicy:          svc.PullPolicy,
 		DependsOn:           svc.DependsOn,
 	}
@@ -375,6 +380,8 @@ func (a appResource) toDesiredService() store.DesiredService {
 		Labels:           a.Labels,
 		Command:          a.Command,
 		Entrypoint:       a.Entrypoint,
+		User:             a.User,
+		WorkingDir:       a.WorkingDir,
 		PublishedPorts:   a.PublishedPorts,
 		Tolerations:      tj,
 		Affinity:         aj,

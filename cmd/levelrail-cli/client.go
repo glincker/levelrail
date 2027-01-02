@@ -346,6 +346,7 @@ type (
 	httpsStatusResource                = apiclient.HTTPSStatusResource
 	imageAutoUpdateResource            = apiclient.ImageAutoUpdateResource
 	buildHookResource                  = apiclient.BuildHookResource
+	buildHookRequestResource           = apiclient.BuildHookRequestResource
 	appSleepResource                   = apiclient.AppSleepResource
 	canaryResource                     = apiclient.CanaryResource
 	enableHTTPSRequest                 = apiclient.EnableHTTPSRequest
@@ -404,7 +405,7 @@ func NewClient(baseURL, token string, extra ...apiclient.Option) *Client {
 			otherServerAt = baseURL
 		}
 	}
-	base := []apiclient.Option{apiclient.WithUserAgent(cliUserAgent()), apiclient.WithRetry(applyRetriesOverride(retryPolicyFromEnv(os.LookupEnv))), apiclient.WithTimeout(requestTimeout), apiclient.WithEnvContractWarning(printEnvContractWarning), apiclient.WithServerVersion(learnServerVersion)}
+	base := []apiclient.Option{apiclient.WithUserAgent(cliUserAgent()), apiclient.WithRetry(applyRetriesOverride(retryPolicyFromEnv(os.LookupEnv))), apiclient.WithTimeout(requestTimeout), apiclient.WithEnvContractWarning(printEnvContractWarning), apiclient.WithServerVersion(learnServerVersion), apiclient.WithReplayKeys(replayRouteKey, printReplayNotice)}
 	if dryRunRequested {
 		base = append(base, apiclient.WithDryRun())
 	}
@@ -456,6 +457,6 @@ func hintIfNotLevelrail(baseURL string, rt http.RoundTripper, stderr io.Writer) 
 		// Desktop mode refuses this way, and the error itself says what to do.
 		return false
 	}
-	_, _ = fmt.Fprintf(stderr, "hint: %s answers but is not a Levelrail API; set %s to your control plane URL\n", baseURL, envLevelrailAPIURL)
+	_, _ = fmt.Fprintf(stderr, "hint: %s answers but is not a Levelrail API; set %s to your control plane URL\n", apiclient.ShownURL(baseURL), envLevelrailAPIURL)
 	return true
 }

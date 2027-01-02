@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render as rtlRender, screen } from '@testing-library/react'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
@@ -7,6 +7,11 @@ import templatesEn from '../../locales/en/templates.json'
 import { TemplateServices } from './TemplateServices'
 import { TemplateTrustBadges } from './TemplateTrustBadges'
 import type { ComposePreviewService } from '../../types/compose'
+
+// The account and image-ref gates are covered by TryInSandbox's own tests.
+vi.mock('@/components/sandboxEntry/TryInSandbox', () => ({
+  TryInSandbox: ({ image }: { image: string }) => <button>try {image}</button>,
+}))
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
@@ -44,6 +49,13 @@ describe('TemplateServices', () => {
     expect(screen.getByText('you provide')).toBeInTheDocument()
     expect(screen.queryByText('info')).not.toBeInTheDocument()
     expect(screen.getByText('data')).toBeInTheDocument()
+  })
+
+  it('offers each service image to a sandbox', () => {
+    render(<TemplateServices services={services} />)
+    expect(
+      screen.getByRole('button', { name: 'try ghcr.io/acme/web:1.2' }),
+    ).toBeInTheDocument()
   })
 })
 

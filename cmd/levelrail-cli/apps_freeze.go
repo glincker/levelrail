@@ -20,6 +20,8 @@ type deployExtraFlags struct {
 	overridePolicy bool
 	policyReason   string
 	policyCodes    string
+	// message is bound by "apps deploy" only.
+	message string
 }
 
 func (d *deployExtraFlags) register(fs *flag.FlagSet) {
@@ -33,7 +35,7 @@ func (d *deployExtraFlags) register(fs *flag.FlagSet) {
 }
 
 func (d deployExtraFlags) request(image string, confirm bool) apiclient.DeployTriggerRequest {
-	return apiclient.DeployTriggerRequest{Image: image, Confirm: confirm, Pull: d.pull, OverrideFreeze: d.overrideFreeze, OverrideReason: d.overrideReason, QueueWhileOffline: d.queueOffline, OverridePolicy: d.overridePolicy, OverridePolicyReason: d.policyReason, OverridePolicyCodes: splitCSV(d.policyCodes)}
+	return apiclient.DeployTriggerRequest{Message: d.message, Image: image, Confirm: confirm, Pull: d.pull, OverrideFreeze: d.overrideFreeze, OverrideReason: d.overrideReason, QueueWhileOffline: d.queueOffline, OverridePolicy: d.overridePolicy, OverridePolicyReason: d.policyReason, OverridePolicyCodes: splitCSV(d.policyCodes)}
 }
 
 // unpinnedImage drops a trailing "@digest" for display and re-resolution.

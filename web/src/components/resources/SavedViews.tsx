@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { BookmarkGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { LoadError } from '@/components/LoadError'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Popover,
   PopoverContent,
@@ -30,7 +32,7 @@ export function SavedViews({
   onApply: (q: ConsoleQuery) => void
 }) {
   const { t } = useTranslation('resources')
-  const { data: views } = useConsoleViews()
+  const { data: views, error, isError, refetch } = useConsoleViews()
   const save = useSaveConsoleView()
   const remove = useDeleteConsoleView()
   const [name, setName] = useState('')
@@ -81,11 +83,15 @@ export function SavedViews({
           {t('views.button')}
         </PopoverTrigger>
         <PopoverContent align="end" className="w-72 space-y-3">
-          {(views ?? []).length === 0 ? (
+          {isError && !views ? (
+            <LoadError error={error} onRetry={() => void refetch()} />
+          ) : !views ? (
+            <Skeleton className="h-8 w-full" />
+          ) : views.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t('views.empty')}</p>
           ) : (
             <ul aria-label={t('views.label')} className="space-y-1">
-              {(views ?? []).map((v) => (
+              {views.map((v) => (
                 <li key={v.id} className="flex items-center gap-1">
                   <Button
                     type="button"

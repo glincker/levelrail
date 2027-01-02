@@ -31,7 +31,8 @@ type AccessPolicyStore interface {
 	TouchSessionActivity(ctx context.Context, sessionID, userID string, now time.Time) error
 	SetSessionMethod(ctx context.Context, sessionID, userID, method string, now time.Time) error
 	SetSessionRemembered(ctx context.Context, sessionID, userID string, now time.Time) error
-	CountSessionsOlderThan(ctx context.Context, now time.Time, normal, remembered time.Duration) (int, error)
+	ClearSessionRemembered(ctx context.Context, sessionID string) error
+	CountSessionsPastLimits(ctx context.Context, now time.Time, normal, remembered store.SessionCutoffs) (int, error)
 	TeamMemberRole(ctx context.Context, teamID, userID string) (string, error)
 }
 

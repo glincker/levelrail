@@ -649,6 +649,16 @@
       "dokkuAppPlaceholder": "所有应用"
     },
     "exit": {
+      "memory": {
+        "fits": "应用可以放入可用内存",
+        "does_not_fit": "应用内存上限超过了可用内存",
+        "unknown": "无法判断应用能否放得下",
+        "limits": "应用内存上限: {{limit}}，待迁移应用: {{apps}}。",
+        "available": "本服务器当前可用: {{available}}。",
+        "noLimit": "未设置内存上限的应用: {{number}}。",
+        "databases": "未计入的数据库: {{number}}。",
+        "caveat": "仅测量控制平面服务器。旧平台在本服务器上占用的内存会在停用后释放。"
+      },
       "title": "退出报告",
       "help": "每个资源会变成什么，哪些仍需要你处理，DNS 切换顺序以及切换清单。只读。",
       "show": "显示退出报告",

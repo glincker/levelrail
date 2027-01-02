@@ -117,6 +117,7 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 
 	// Feature flags: CRUD at AbilityWrite/AbilityRead. Evaluate is a flat AbilityRead route an app
 	// calls at runtime with a read-only token.
+	mux.HandleFunc("GET /api/v1/apps-feature-flags", rt.requireAbility(AbilityRead, rt.handleFleetFeatureFlags))
 	mux.HandleFunc("POST /api/v1/apps/{name}/flags", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleCreateFeatureFlag))
 	mux.HandleFunc("GET /api/v1/apps/{name}/flags", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListFeatureFlags))
 	mux.HandleFunc("GET /api/v1/apps/{name}/flags/{id}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetFeatureFlag))

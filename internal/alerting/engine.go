@@ -179,8 +179,7 @@ type Engine struct {
 	// watchTracker remembers which watches a firing query_watch rule already announced.
 	watchTracker *budgetTracker
 
-	// certServed and servedTracker back cert_served_mismatch, deduplicated per host.
-	certServed    CertServedSource
+	// servedTracker deduplicates cert_served_mismatch per host.
 	servedTracker *budgetTracker
 
 	noise *NoiseControl
@@ -350,9 +349,6 @@ func (e *Engine) SetQueryWatches(src QueryWatchSource) {
 	e.queryWatches = src
 	e.watchTracker = newBudgetTracker()
 }
-
-// SetCertServed replaces the served certificate check source, the process-wide holder by default.
-func (e *Engine) SetCertServed(src CertServedSource) { e.certServed = src }
 
 // SetCleanup enables kind=cleanup_failing rules.
 func (e *Engine) SetCleanup(src CleanupSource) { e.cleanup = src }
@@ -932,14 +928,10 @@ func (e *Engine) Tick(ctx context.Context) error {
 				continue
 			}
 		case KindCertServedMismatch:
-			src := e.certServed
-			if src == nil {
-				src = DefaultCertServedHealth()
-			}
 			if e.servedTracker == nil {
 				e.servedTracker = newBudgetTracker()
 			}
-			next, backupMissingNoticeText, servedHosts, err = EvaluateCertServed(ctx, src, r, now)
+			next, backupMissingNoticeText, servedHosts, err = EvaluateCertServed(ctx, DefaultCertServedHealth(), r, now)
 			if err != nil {
 				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
 				continue

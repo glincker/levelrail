@@ -14,16 +14,19 @@ import (
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
-const mailBackupUsageLines = `  %[1]s mail backup run [--app name] [--wait]   back up, verify and encrypt the mail server now
+const mailBackupUsageLines = `  %[1]s mail backup run [--app name] [--wait [--timeout D]]   back up, verify and encrypt the mail server now
   %[1]s mail backup list [--app name]           list backups with size, mox version and verified state
   %[1]s mail backup verify <id> [--app name]    check a backup decrypts and matches its checksum (dry-run restore)
-  %[1]s mail backup restore <id> [--app name] [--confirm <id>]   dry run, or with --confirm <id> restore for real (asks your password)
+  %[1]s mail backup restore <id> [--app name] [--confirm <id>] [--timeout D]   dry run, or with --confirm <id> restore for real (asks your password)
   %[1]s mail backup schedule show [--app name]  show the backup schedule, next and last run
   %[1]s mail backup schedule set [--enable|--disable] [--cron EXPR] [--keep N] [--app name]   change only what you pass
   %[1]s mail storage show [--app name]          show the backup destination
   %[1]s mail storage set --kind local|s3 [--bucket B --access-key-id K --secret-env VAR --endpoint URL --region R --path-style] [--app name]
   %[1]s mail storage test [--app name]          run the destination check again (put, get, list, delete)
 `
+
+// mailJobWaitTimeout is how long --wait and a real restore follow a mail job.
+const mailJobWaitTimeout = time.Hour
 
 // runMailBackup handles "mail backup run|list|verify|restore|schedule".
 func runMailBackup(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -37,6 +40,7 @@ func runMailBackup(prog string, args []string, stdout, stderr io.Writer, lookupE
 	}
 	var app, confirm string
 	var wait bool
+	var timeout time.Duration
 	want := 0
 	if sub == "verify" || sub == "restore" {
 		want = 1
@@ -47,8 +51,10 @@ func runMailBackup(prog string, args []string, stdout, stderr io.Writer, lookupE
 		switch sub {
 		case "run":
 			fs.BoolVar(&wait, "wait", false, "wait until the backup job finishes")
+			fs.DurationVar(&timeout, "timeout", mailJobWaitTimeout, "with --wait, stop waiting after this long")
 		case "restore":
 			fs.StringVar(&confirm, "confirm", "", "the backup id again, to restore for real; without it this is a dry run")
+			fs.DurationVar(&timeout, "timeout", mailJobWaitTimeout, "stop waiting for the restore after this long")
 		}
 	})
 	if !ok {
@@ -62,7 +68,7 @@ func runMailBackup(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return c.fail(fmt.Errorf("mail backup run: %w", err))
 		}
 		if wait {
-			if job, err = waitMailJob(ctx, c.client, app, job.ID); err != nil {
+			if job, err = waitMailJob(ctx, c.client, app, job.ID, timeout); err != nil {
 				return c.fail(err)
 			}
 		}
@@ -94,7 +100,7 @@ func runMailBackup(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return c.fail(fmt.Errorf("mail backup restore %s: %w", id, err))
 		}
 		if res.Job != nil {
-			job, err := waitMailJob(ctx, c.client, app, res.Job.ID)
+			job, err := waitMailJob(ctx, c.client, app, res.Job.ID, timeout)
 			if err != nil {
 				return c.fail(err)
 			}
@@ -106,7 +112,8 @@ func runMailBackup(prog string, args []string, stdout, stderr io.Writer, lookupE
 	return exitUsage
 }
 
-func waitMailJob(ctx context.Context, client *apiclient.Client, app, id string) (apiclient.MailBackupJob, error) {
+func waitMailJob(ctx context.Context, client *apiclient.Client, app, id string, timeout time.Duration) (apiclient.MailBackupJob, error) {
+	deadline := time.Now().Add(timeout)
 	for {
 		res, err := client.MailBackups(ctx, app)
 		if err != nil {
@@ -120,6 +127,9 @@ func waitMailJob(ctx context.Context, client *apiclient.Client, app, id string) 
 				return *res.Job, fmt.Errorf("mail %s failed at %s: %s", res.Job.Kind, res.Job.Step, res.Job.Error)
 			}
 			return *res.Job, nil
+		}
+		if time.Now().After(deadline) {
+			return *res.Job, fmt.Errorf("mail job %s is still running after %s; it keeps running, check it with: %s mail backup list", id, timeout, cliProg)
 		}
 		time.Sleep(2 * time.Second)
 	}

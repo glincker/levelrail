@@ -75,9 +75,9 @@ func waitForNodeOnboarding(ctx context.Context, client *apiclient.Client, name s
 func printOnboarding(out io.Writer, ob apiclient.NodeOnboarding) {
 	d := ob.Domain
 	if ob.Detected != nil && ob.Detected.Source != "" {
-		_, _ = fmt.Fprintf(out, "detected: provider=%s region=%s zone=%s (from %s)\n", dash(ob.Detected.Provider), dash(ob.Detected.Region), dash(ob.Detected.Zone), ob.Detected.Source)
+		_, _ = fmt.Fprintf(out, "detected: provider=%s region=%s zone=%s (from %s)\n", orDash(ob.Detected.Provider), orDash(ob.Detected.Region), orDash(ob.Detected.Zone), ob.Detected.Source)
 	}
-	_, _ = fmt.Fprintf(out, "labels:   provider=%s region=%s zone=%s\n", dash(d.Provider), dash(d.Region), dash(d.Zone))
+	_, _ = fmt.Fprintf(out, "labels:   provider=%s region=%s zone=%s\n", orDash(d.Provider), orDash(d.Region), orDash(d.Zone))
 	printHostFacts(out, ob)
 	_, _ = fmt.Fprintln(out)
 	if len(ob.Checks) == 0 {
@@ -107,7 +107,7 @@ func printHostFacts(out io.Writer, ob apiclient.NodeOnboarding) {
 		_, _ = fmt.Fprintf(out, "host:     %s %s (%s, self-reported)\n", p.Kind, p.Version, p.Confidence)
 	}
 	if c := ob.DockerCapabilities; c != nil {
-		_, _ = fmt.Fprintf(out, "docker:   cpu_quota=%t pids_limit=%t cgroup=%s driver=%s root=%s\n", c.CPUQuota, c.PidsLimit, dash(c.CgroupVersion), dash(c.StorageDriver), dash(c.RootDir))
+		_, _ = fmt.Fprintf(out, "docker:   cpu_quota=%t pids_limit=%t cgroup=%s driver=%s root=%s\n", c.CPUQuota, c.PidsLimit, orDash(c.CgroupVersion), orDash(c.StorageDriver), orDash(c.RootDir))
 		switch {
 		case c.CPUQuota:
 		case c.NoCPUShares:

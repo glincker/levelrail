@@ -6,6 +6,8 @@ import (
 	"flag"
 	"fmt"
 	"io"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func agentsSessionUsage(prog string) string {
@@ -13,7 +15,8 @@ func agentsSessionUsage(prog string) string {
 	return fmt.Sprintf(`  %[1]s agents session <id> [--limit N] [--json]
 
 session lists what an agent changed, grouped into sittings, newest first, and what reversing
-each change would take: exact, restore point or none. It changes nothing.
+each change would take: exact, restore point or none. It then prints the commands in the order
+to run them and why the other changes are left alone. It changes nothing.
 `, prog)
 }
 
@@ -50,13 +53,35 @@ func runAgentsSession(prog string, args []string, stdout, stderr io.Writer, look
 			_, _ = fmt.Fprintf(stdout, "\n%s to %s\n", s.StartedAt, s.EndedAt)
 			for _, step := range s.Steps {
 				_, _ = fmt.Fprintf(stdout, "  %s %s  [%s]\n", step.Method, step.Path, step.Reversal)
-				if step.Command != "" {
-					_, _ = fmt.Fprintf(stdout, "      %s %s\n", prog, step.Command)
-				}
 			}
+			printUndoOrder(stdout, prog, s)
 		}
 		if plan.Truncated {
 			_, _ = fmt.Fprintln(stdout, "\nolder entries were not read: raise --limit")
 		}
 	})
+}
+
+func printUndoOrder(w io.Writer, prog string, s apiclient.AgentSitting) {
+	known := func(i int) bool { return i >= 0 && i < len(s.Steps) }
+	if len(s.Order) > 0 {
+		_, _ = fmt.Fprintln(w, "  undo order:")
+	}
+	for n, a := range s.Order {
+		if !known(a.Step) {
+			continue
+		}
+		_, _ = fmt.Fprintf(w, "    %d. %s %s\n", n+1, prog, s.Steps[a.Step].Command)
+		if len(a.Covers) > 1 {
+			_, _ = fmt.Fprintf(w, "       also reverses %d other change(s)\n", len(a.Covers)-1)
+		}
+	}
+	if len(s.Blocked) > 0 {
+		_, _ = fmt.Fprintln(w, "  not reversed:")
+	}
+	for _, b := range s.Blocked {
+		if known(b.Step) {
+			_, _ = fmt.Fprintf(w, "    %s %s: %s\n", s.Steps[b.Step].Method, s.Steps[b.Step].Path, b.Reason)
+		}
+	}
 }

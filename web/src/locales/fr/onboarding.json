@@ -466,7 +466,8 @@
   "git": {
     "noDomain": "La plupart des hébergeurs vous renvoient ici après la connexion : il faut d’abord un domaine public. Un jeton fonctionne sans.",
     "toAddress": "Définir un domaine",
-    "needsDomain": "Nécessite d’abord un domaine public."
+    "needsDomain": "Nécessite d’abord un domaine public.",
+    "accountsError": "Impossible de lire vos comptes Git"
   },
   "notifications": {
     "connected": "Connectés",

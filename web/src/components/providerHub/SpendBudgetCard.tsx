@@ -5,6 +5,7 @@ import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { LoadError } from '@/components/LoadError'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Progress } from '@/components/ui/progress'
@@ -247,6 +248,12 @@ export function SpendBudgetCard({ hub }: { hub: ProviderHub }) {
         <p className="text-xs text-muted-foreground">
           {t('shown', { budget: budgetName(shown) })}
         </p>
+      ) : null}
+      {budgets.isError && unloaded ? (
+        <LoadError
+          error={budgets.error}
+          onRetry={() => void budgets.refetch()}
+        />
       ) : null}
       <form
         onSubmit={submit}

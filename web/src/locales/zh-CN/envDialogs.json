@@ -122,7 +122,6 @@
     "upload": "上传 .env 文件",
     "content": "粘贴 .env 内容",
     "noPairs": "在 {{name}} 中未找到 key=value 键值对。",
-    "readError": "无法读取 {{name}}。",
     "preview": "导入预览",
     "key": "键",
     "value": "值",

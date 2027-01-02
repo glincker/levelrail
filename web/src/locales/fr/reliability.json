@@ -1,0 +1,42 @@
+{
+  "title": "Fiabilité",
+  "description": "Disponibilité, déploiements, redémarrages après plantage, alertes et preuves de restauration de chaque application.",
+  "days_one": "{{count}} jour",
+  "days_other": "{{count}} jours",
+  "print": "Imprimer",
+  "period": "Du {{from}} au {{to}} (UTC)",
+  "notMonitored": "Absente de la page de statut",
+  "atLeast": "Au moins {{count}}",
+  "oom": "{{count}} par manque de mémoire",
+  "empty": {
+    "title": "Aucune application à inclure",
+    "description": "Déployez une application et ses chiffres apparaîtront ici."
+  },
+  "tiles": {
+    "uptime": "Disponibilité",
+    "deploySuccess": "Déploiements réussis",
+    "restarts": "Redémarrages après plantage",
+    "alerts": "Alertes",
+    "restores": "Restaurations prouvées"
+  },
+  "charts": {
+    "deploys": "Déploiements par jour",
+    "succeeded": "Réussis",
+    "failed": "Échoués",
+    "incidents": "Redémarrages et alertes par jour",
+    "uptimeByApp": "Disponibilité par application",
+    "restoreProofs": "Preuves de restauration"
+  },
+  "state": {
+    "proven": "Prouvée",
+    "stale": "Périmée",
+    "never": "Jamais testée",
+    "failing": "En échec",
+    "none": "Aucune donnée à restaurer"
+  },
+  "columns": {
+    "app": "Application",
+    "deploys": "Déploiements",
+    "restore": "Preuve de restauration"
+  }
+}

@@ -38,3 +38,20 @@ func TestDeployPinSurvivesJanitorUntilUnpinned(t *testing.T) {
 		t.Fatalf("after unpin prunable = %+v, %v, want both", got, err)
 	}
 }
+
+func TestListPinnedDeploysForServices(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	for service, id := range map[string]string{"web": "w1", "api": "a1", "other": "o1"} {
+		if err := db.PinDeploy(ctx, service, id, "tester"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := db.ListPinnedDeploysForServices(ctx, []string{"web", "api", "none"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 || !got["web"]["w1"] || !got["api"]["a1"] {
+		t.Fatalf("pinned = %+v", got)
+	}
+}

@@ -177,11 +177,11 @@ func FetchInstanceInfo(ctx context.Context, hc *http.Client, baseURL string) (*I
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(baseURL, "/")+instancePath, nil) //nolint:gosec // operator-supplied API target
 	if err != nil {
-		return nil, fmt.Errorf("build instance request: %w", err)
+		return nil, fmt.Errorf("build instance request: %w", shownURLError(err))
 	}
 	resp, err := hc.Do(req) //nolint:gosec // same target as above
 	if err != nil {
-		return nil, fmt.Errorf("read server identity from %s: %w", baseURL, err)
+		return nil, fmt.Errorf("read server identity from %s: %w", ShownURL(baseURL), shownURLError(err))
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode == http.StatusNotFound {
@@ -189,9 +189,9 @@ func FetchInstanceInfo(ctx context.Context, hc *http.Client, baseURL string) (*I
 	}
 	if resp.StatusCode != http.StatusOK {
 		if desktopModeRefusal(resp) {
-			return nil, fmt.Errorf("read server identity from %s: status %d: %w", baseURL, resp.StatusCode, ErrDesktopModeHost)
+			return nil, fmt.Errorf("read server identity from %s: status %d: %w", ShownURL(baseURL), resp.StatusCode, ErrDesktopModeHost)
 		}
-		return nil, fmt.Errorf("read server identity from %s: status %d", baseURL, resp.StatusCode)
+		return nil, fmt.Errorf("read server identity from %s: status %d", ShownURL(baseURL), resp.StatusCode)
 	}
 	var info InstanceInfo
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<16)).Decode(&info); err != nil || info.InstanceID == "" {

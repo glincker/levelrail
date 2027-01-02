@@ -6,13 +6,17 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net/http"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
+	awshttp "github.com/aws/aws-sdk-go-v2/aws/transport/http"
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
+
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 // s3AbortTimeout bounds removing the parts of a failed upload.
@@ -106,9 +110,26 @@ func newS3Client(ctx context.Context, dest Destination) (*s3.Client, error) {
 	}
 
 	return s3.NewFromConfig(cfg, func(o *s3.Options) {
+		o.HTTPClient = savedTargetHTTPClient(cfg.HTTPClient)
 		if dest.Endpoint != "" {
 			o.BaseEndpoint = aws.String(dest.Endpoint)
 			o.UsePathStyle = true
 		}
 	}), nil
+}
+
+// savedTargetHTTPClient puts the egress guard under the SDK's client: private and
+// loopback stay reachable, metadata, link-local and unspecified never are. No env
+// proxy, which would hide the dialled address, as for the other guarded clients.
+func savedTargetHTTPClient(configured aws.HTTPClient) aws.HTTPClient {
+	base, ok := configured.(*awshttp.BuildableClient)
+	if !ok {
+		base = awshttp.NewBuildableClient()
+	}
+	dialer := base.GetDialer()
+	dialer.Control = checkDialControl(true)
+	return base.WithTransportOptions(func(tr *http.Transport) {
+		tr.Proxy = nil
+		tr.DialContext = netguard.LiveDial(dialer)
+	})
 }

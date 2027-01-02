@@ -18,6 +18,8 @@ import {
 } from '../../components/ModelRow'
 import { GhostPreview } from '../../components/GhostPreview'
 import { EmptyState } from '../../components/ui/empty-state'
+import { Input } from '../../components/ui/input'
+import { filterByName } from '../../lib/filterByName'
 import { PageHeader } from '../../components/shell/PageHeader'
 import { useGpuNodes, useModels } from '../../queries/models'
 import type { CreateModelResponse } from '../../types/models'
@@ -100,7 +102,8 @@ function ModelList({
   const { t } = useTranslation('models')
   const { data, isPending, isError, error, refetch } = useModels()
   const parentRef = useRef<HTMLDivElement>(null)
-  const models = data ?? []
+  const [search, setSearch] = useState('')
+  const models = filterByName(data ?? [], search)
 
   const virtualizer = useVirtualizer({
     count: models.length,
@@ -122,7 +125,7 @@ function ModelList({
   if (isError) {
     return <LoadError error={error} onRetry={() => void refetch()} />
   }
-  if (models.length === 0) {
+  if ((data ?? []).length === 0) {
     return (
       <GhostPreview sample={<SampleRows />} className="min-h-72">
         <EmptyState
@@ -136,32 +139,51 @@ function ModelList({
     )
   }
   return (
-    <div
-      ref={parentRef}
-      className="max-h-[60vh] overflow-auto rounded-lg border border-border bg-card"
-    >
-      <ListHeader />
-      <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
-        {virtualizer.getVirtualItems().map((row) => {
-          const model = models[row.index]
-          if (!model) return null
-          return (
-            <div
-              key={row.key}
-              data-index={row.index}
-              ref={virtualizer.measureElement}
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width: '100%',
-                transform: `translateY(${row.start}px)`,
-              }}
-            >
-              <ModelRow model={model} />
-            </div>
-          )
-        })}
+    <div className="space-y-3">
+      <Input
+        type="search"
+        className="max-w-xs"
+        value={search}
+        onChange={(e) => {
+          setSearch(e.target.value)
+        }}
+        aria-label={t('list.search')}
+        placeholder={t('list.search')}
+      />
+      {models.length === 0 ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {t('list.noMatch', { term: search.trim() })}
+        </p>
+      ) : null}
+      <div
+        ref={parentRef}
+        className="max-h-[60vh] overflow-auto rounded-lg border border-border bg-card"
+      >
+        <ListHeader />
+        <div
+          style={{ height: virtualizer.getTotalSize(), position: 'relative' }}
+        >
+          {virtualizer.getVirtualItems().map((row) => {
+            const model = models[row.index]
+            if (!model) return null
+            return (
+              <div
+                key={row.key}
+                data-index={row.index}
+                ref={virtualizer.measureElement}
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  transform: `translateY(${row.start}px)`,
+                }}
+              >
+                <ModelRow model={model} />
+              </div>
+            )
+          })}
+        </div>
       </div>
     </div>
   )

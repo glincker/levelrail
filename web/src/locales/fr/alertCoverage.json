@@ -1,0 +1,39 @@
+{
+  "tab": "Couverture",
+  "title": "Serai-je prévenu ?",
+  "description": "Qui est prévenu quand une application ou une base de données tombe en panne.",
+  "loading": "Chargement de la couverture des alertes",
+  "loadFailed": "Impossible de charger la couverture des alertes",
+  "empty": "Aucune application ni base de données pour l'instant.",
+  "resource": "Ressource",
+  "enable": "Activer",
+  "enableFor": "Activer les alertes {{failure}} pour {{name}}",
+  "allCovered": "Chaque panne atteint quelqu'un.",
+  "gaps": "Personne n'est prévenu : {{silent}} muettes, {{off}} désactivées.",
+  "onlyGaps": "Lacunes seulement",
+  "sendTo": "Envoyer à",
+  "addChannel": "Ajoutez un canal de notification pour activer les alertes",
+  "note": "Les silences et les fenêtres de maintenance ne sont pas pris en compte. Activer une alerte de base de données couvre toutes les bases.",
+  "state": {
+    "covered": "Couverte",
+    "silent": "Muette",
+    "off": "Désactivée"
+  },
+  "type": {
+    "app": "Application",
+    "database": "Base de données"
+  },
+  "failure": {
+    "down": "Hors service",
+    "crash_loop": "Boucle de redémarrage",
+    "deploy_failed": "Déploiement échoué",
+    "backup_failed": "Sauvegarde échouée",
+    "disk": "Disque"
+  },
+  "reason": {
+    "unsupported": "Sans objet",
+    "no_volume": "Aucun volume",
+    "no_schedule": "Aucune planification de sauvegarde",
+    "defaults_off": "Les alertes par défaut sont désactivées"
+  }
+}

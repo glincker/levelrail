@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 )
 
 // ErrInvalidLogSearch marks a log search expression that cannot be run.
@@ -188,4 +189,68 @@ func compileLogSearch(query string) (string, error) {
 		return "", searchErr("no search term")
 	}
 	return strings.Join(out, " "), nil
+}
+
+// LogLevelUnknown counts lines that carry no detectable level.
+const LogLevelUnknown = "unknown"
+
+// LogVolumeBucket is one time slice of a log volume histogram.
+type LogVolumeBucket struct {
+	Start  time.Time
+	Total  int
+	Levels map[string]int
+}
+
+// LogVolume counts lines per time bucket and level.
+type LogVolume struct {
+	Step    time.Duration
+	Buckets []LogVolumeBucket
+}
+
+var logVolumeSteps = []time.Duration{
+	time.Second, 5 * time.Second, 10 * time.Second, 30 * time.Second,
+	time.Minute, 5 * time.Minute, 10 * time.Minute, 15 * time.Minute, 30 * time.Minute,
+	time.Hour, 3 * time.Hour, 6 * time.Hour, 12 * time.Hour, 24 * time.Hour,
+}
+
+// LogVolumeStep picks the smallest round bucket size that covers window in at most maxBuckets.
+func LogVolumeStep(window time.Duration, maxBuckets int) time.Duration {
+	if maxBuckets < 1 {
+		maxBuckets = 1
+	}
+	need := func(step time.Duration) int64 { return int64((window + step - 1) / step) }
+	for _, step := range logVolumeSteps {
+		if need(step) <= int64(maxBuckets) {
+			return step
+		}
+	}
+	day := 24 * time.Hour
+	days := (need(day) + int64(maxBuckets) - 1) / int64(maxBuckets)
+	return time.Duration(days) * day
+}
+
+// NewLogVolume lays out empty buckets covering from to to.
+func NewLogVolume(from, to time.Time, maxBuckets int) *LogVolume {
+	window := to.Sub(from)
+	v := &LogVolume{Step: LogVolumeStep(window, maxBuckets)}
+	for start := from; start.Before(to); start = start.Add(v.Step) {
+		v.Buckets = append(v.Buckets, LogVolumeBucket{Start: start, Levels: map[string]int{}})
+	}
+	return v
+}
+
+// Add counts one line; a line outside the window is ignored.
+func (v *LogVolume) Add(e LogEntry) {
+	if len(v.Buckets) == 0 || e.Timestamp.Before(v.Buckets[0].Start) {
+		return
+	}
+	i := int(e.Timestamp.Sub(v.Buckets[0].Start) / v.Step)
+	// The window end is inclusive, so a line exactly on it lands in the last bucket.
+	i = min(i, len(v.Buckets)-1)
+	level := ClassifyLevel(e)
+	if level == "" {
+		level = LogLevelUnknown
+	}
+	v.Buckets[i].Total++
+	v.Buckets[i].Levels[level]++
 }

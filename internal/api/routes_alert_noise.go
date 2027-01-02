@@ -49,6 +49,10 @@ func (rt *Router) registerAlertNoiseRoutes(mux *http.ServeMux) {
 }
 
 func (rt *Router) registerAlertRoutingRoutes(mux *http.ServeMux) {
+	// Uptime, deploys, restarts, alerts and restore proofs of each readable app.
+	mux.HandleFunc("GET /api/v1/reliability-report", rt.requireAbility(AbilityRead, rt.handleReliabilityReport))
+	// Which failures of each readable app and database reach someone.
+	mux.HandleFunc("GET /api/v1/alert-coverage", rt.requireAbility(AbilityRead, rt.handleAlertCoverage))
 	mux.HandleFunc("GET /api/v1/alert-routes", rt.requireAbility(AbilityRead, rt.handleListAlertRoutes))
 	mux.HandleFunc("POST /api/v1/alert-routes", rt.requireAbility(AbilityWrite, rt.handleCreateAlertRoute))
 	mux.HandleFunc("GET /api/v1/alert-routes/preview", rt.requireAbility(AbilityRead, rt.handlePreviewAlertRoutes))

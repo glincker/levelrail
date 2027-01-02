@@ -2,6 +2,7 @@
 // import preview and manifest template installs (internal/api/routes_compose.go).
 
 import {
+  keepPreviousData,
   queryOptions,
   useMutation,
   useQuery,
@@ -19,6 +20,7 @@ import type {
   TemplateInstallPlan,
   TemplateProtection,
 } from '../types/compose'
+import type { PortChoice } from '../types/composeChoices'
 import { pollMs } from '../lib/pollTier'
 import { readSignal } from '../lib/apiRequest'
 import { throwIfHeld } from '../lib/heldAction'
@@ -28,6 +30,7 @@ export const composeKeys = {
   stack: (appId: string) => [...composeKeys.all, 'stack', appId] as const,
   revisions: (appId: string) =>
     [...composeKeys.all, 'revisions', appId] as const,
+  choices: (appId: string) => [...composeKeys.all, 'choices', appId] as const,
   preview: (body: string, profiles: string) =>
     [...composeKeys.all, 'preview', profiles, body] as const,
 }
@@ -44,6 +47,17 @@ async function request<T>(
   const body = (await res.json()) as T
   throwIfHeld(res.status, body)
   return body
+}
+
+// Choices travel beside the YAML in a JSON envelope.
+export function composeBody(yaml: string, choices: PortChoice[] = []) {
+  const envelope = choices.length > 0
+  return {
+    headers: {
+      'Content-Type': envelope ? 'application/json' : 'text/yaml',
+    },
+    body: envelope ? JSON.stringify({ compose_yaml: yaml, choices }) : yaml,
+  }
 }
 
 const appPath = (appId: string) =>
@@ -104,6 +118,7 @@ export function useComposePreview(
   body: string,
   profiles: string[],
   app?: string,
+  choices: PortChoice[] = [],
 ) {
   const joined = profiles.join(',')
   const params = new URLSearchParams()
@@ -111,21 +126,56 @@ export function useComposePreview(
   if (app) params.set('app', app)
   const query = params.toString()
   return useQuery({
-    queryKey: [...composeKeys.preview(body, joined), app ?? ''],
+    queryKey: [
+      ...composeKeys.preview(body, joined),
+      app ?? '',
+      JSON.stringify(choices),
+    ],
     queryFn: ({ signal }) =>
       request<ComposePreview>(
         `/api/v1/compose/preview${query ? `?${query}` : ''}`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'text/yaml' },
-          body,
+          ...composeBody(body, choices),
           signal,
         },
         'preview compose failed',
       ),
     enabled: body.trim().length > 0,
+    // Keeps the port rows mounted while an answer is being checked.
+    placeholderData: keepPreviousData,
     staleTime: 30_000,
   })
+}
+
+export function useComposeChoices(appId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: composeKeys.choices(appId),
+    queryFn: async ({ signal }) =>
+      (
+        await request<{ choices: PortChoice[] | null }>(
+          `${appPath(appId)}/choices`,
+          { signal: readSignal(signal) },
+          'load port choices failed',
+        )
+      ).choices ?? [],
+    enabled,
+  })
+}
+
+// Saving redeploys the latest revision with the new answers.
+export function useSetComposeChoices(appId: string) {
+  return useStackMutation((choices: PortChoice[]) =>
+    request<ComposeDeployResponse>(
+      `${appPath(appId)}/choices`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ choices }),
+      },
+      'save port choices failed',
+    ),
+  )
 }
 
 function useStackMutation<TVars, TResult>(

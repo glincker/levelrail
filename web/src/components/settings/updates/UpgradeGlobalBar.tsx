@@ -81,10 +81,10 @@ export function UpgradeGlobalBar() {
   return (
     <div
       className={cn(
-        'sticky top-0 z-30 border-b px-4 py-2 text-sm',
+        'sticky top-2 z-30 mx-3 mt-2 rounded-xl border bg-card px-3 py-2 text-sm shadow-card md:mx-6',
         amber
-          ? 'border-tone-warning-border bg-tone-warning-soft text-tone-warning'
-          : 'border-tone-info-border bg-tone-info-soft',
+          ? 'border-tone-warning-border text-tone-warning'
+          : 'border-tone-info-border',
         reconnecting && motion && 'upg-breathe',
       )}
     >

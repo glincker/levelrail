@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"io"
@@ -41,7 +42,7 @@ func savePipelinesToProject(c *pipelineCmd, client *Client, pos []string, nameOv
 			return reportError(c.stdout, c.stderr, jsonOut, newValidationError("%s is not a valid pipeline", f))
 		}
 		stem := strings.TrimSuffix(filepath.Base(f), filepath.Ext(f))
-		p, err := client.SaveProjectPipeline(ctx, pos[0], firstNonEmptyString(nameOverride, def.Name, stem), string(data))
+		p, err := client.SaveProjectPipeline(ctx, pos[0], cmp.Or(nameOverride, def.Name, stem), string(data))
 		if err != nil {
 			return reportError(c.stdout, c.stderr, jsonOut, fmt.Errorf("save project pipeline: %w", err))
 		}

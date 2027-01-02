@@ -5,9 +5,12 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/secrets"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -147,6 +150,7 @@ func TestClonePreview(t *testing.T) {
 	if err := db.SaveDesiredService(t.Context(), store.DesiredService{
 		Name: "web", Image: "img:1", Port: 80, Domains: []string{"web.example.com"},
 		SecretEnv: []store.SecretEnvRef{{Name: "K"}},
+		Runtime:   &spec.RuntimeOptions{Networks: []spec.ServiceNetwork{{Name: "lan", Subnet: "10.99.1.0/24"}}},
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -161,5 +165,8 @@ func TestClonePreview(t *testing.T) {
 	}
 	if len(p.WillCopy) == 0 || len(p.WillNotCopy) == 0 || !reflect.DeepEqual(p.SecretNames, []string{"K"}) {
 		t.Errorf("preview = %+v", p)
+	}
+	if !slices.ContainsFunc(p.WillNotCopy, func(v string) bool { return strings.Contains(v, "subnets") }) {
+		t.Errorf("will_not_copy = %v, want the dropped subnet named", p.WillNotCopy)
 	}
 }

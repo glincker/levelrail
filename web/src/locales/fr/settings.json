@@ -1099,7 +1099,9 @@
       "confirmTitle": "Restaurer {{name}} ?",
       "confirmDescription": "L'instantané est vérifié à nouveau avant d'être préparé, puis appliqué au prochain démarrage, avant l'ouverture de la base de données.",
       "consequenceKept": "Le fichier de base de données actuel est conservé à côté, il n'est pas supprimé.",
-      "consequenceRestart": "Les modifications faites après la prise de l'instantané n'y figurent pas."
+      "consequenceRestart": "Les modifications faites après la prise de l'instantané n'y figurent pas.",
+      "restartTitle": "Redémarrer et appliquer {{name}} ?",
+      "restartBody": "Le plan de contrôle redémarre maintenant et remplace la base de données par cet instantané."
     },
     "guard": {
       "title": "Protection de la réconciliation",
@@ -1555,15 +1557,13 @@
     "table": {
       "label": "Cibles de sauvegarde",
       "name": "Nom",
-      "provider": "Fournisseur",
       "bucket": "Compartiment",
-      "region": "Région / point de terminaison",
       "connected": "Connecté",
       "test": "Tester la connexion",
       "testing": "Test...",
       "testOk": "« {{name}} » connecté avec succès.",
       "testFailed": "« {{name}} » n'a pas pu se connecter.",
-      "encryption": "Chiffrement des exports",
+      "protection": "Protection",
       "drill": "Exercice de restauration",
       "drilling": "Exercice en cours...",
       "drillOk": "\"{{name}}\" a réussi l'exercice de restauration.",
@@ -1572,7 +1572,7 @@
       "drillDeleteAllowedTitle": "\"{{name}}\" : ces identifiants peuvent effacer des sauvegardes",
       "drillDeleteDenied": "L'échantillon de test n'a pas pu être supprimé, ces identifiants ne peuvent donc peut-être pas effacer de sauvegardes.",
       "storage": "Stockage",
-      "incremental": "Sauvegardes de volumes"
+      "actions": "Actions"
     },
     "encryption": {
       "on": "Chiffré",
@@ -1915,7 +1915,9 @@
       "revokedOthers_many": "{{count}} autres sessions terminées",
       "networks_many": "{{count}} réseaux",
       "showAll": "Afficher les {{total}} sessions",
-      "showFewer": "Afficher moins"
+      "showFewer": "Afficher moins",
+      "kept": "Connexion conservée",
+      "until": "Connecté jusqu’au {{date}}"
     },
     "tokens": {
       "title": "Mes tokens d'API",
@@ -3686,11 +3688,15 @@
     },
     "backdrop": {
       "title": "Arrière-plan",
-      "description": "Marque ajoute une légère teinte de couleur derrière l'application. Uni garde le fond entièrement sombre ou clair.",
+      "description": "Choisissez un fond pour le style verre. Le style sobre conserve un fond uni.",
       "branded": "Aux couleurs de la marque",
       "brandedHint": "Voile de couleur doux",
       "plain": "Uni",
-      "plainHint": "Sans voile, fond uni"
+      "plainHint": "Sans voile, fond uni",
+      "horizon": "Horizon",
+      "horizonHint": "Couleur en bas",
+      "bloom": "Halo",
+      "bloomHint": "Lumière douce en haut"
     },
     "radius": {
       "title": "Arrondi des coins",
@@ -3824,7 +3830,12 @@
     "tenantId": "ID du locataire",
     "errVaultName": "Saisissez un nom de coffre de clés de 3 à 24 lettres, chiffres ou tirets.",
     "errAzureCreds": "Saisissez l’ID du locataire, l’ID client et le secret client (les ID ne peuvent contenir ni deux-points ni espaces).",
-    "azureHint": "Les identifiants sont en écriture seule. Laissez les trois champs vides pour conserver ceux enregistrés. Forme de la référence :"
+    "azureHint": "Les identifiants sont en écriture seule. Laissez les trois champs vides pour conserver ceux enregistrés. Forme de la référence :",
+    "projectId": "ID du projet",
+    "appId": "ID de l'application",
+    "gcpKey": "Clé de compte de service (JSON)",
+    "errProjectId": "Saisissez l'ID du projet.",
+    "errScalewayRegion": "Saisissez une région, par exemple fr-par."
   },
   "secretBackend": {
     "warningsTitle": "Avertissements de connexion"
@@ -4011,6 +4022,7 @@
     "imported": "Importée. C'est maintenant votre photo.",
     "paste": "Coller",
     "useGravatar": "Utiliser mon Gravatar",
+    "gravatarNeedsHttps": "Gravatar nécessite HTTPS. Ouvrez ce tableau de bord en https pour l’utiliser.",
     "gravatarShort": "Utilisez l'image liée à votre e-mail.",
     "gravatarStop": "Désactiver Gravatar",
     "gravatarTip": "Fonctionnement de Gravatar",
@@ -4211,6 +4223,9 @@
     "testFirst": "Tester la connexion avant d’enregistrer (écrit puis supprime un objet de test)",
     "connecting": "Connexion...",
     "connect": "Connecter",
+    "test": "Tester la connexion",
+    "testing": "Test en cours...",
+    "testPassed": "La connexion fonctionne. Rien n’est encore enregistré.",
     "cancel": "Annuler"
   },
   "githubCard": {

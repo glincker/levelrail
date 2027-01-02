@@ -244,6 +244,7 @@
     "probeError": "Keine Antwort: {{error}}"
   },
   "adopt": {
+    "unreadable": "Container, die nicht gelesen werden konnten und nicht aufgeführt sind: {{n}}. Das Serverprotokoll nennt sie.",
     "loadError": "Container des Hosts konnten nicht gelesen werden",
     "intro": "Nur lesende Vorschau der Container auf diesem Server, die hier nicht verwaltet werden. Nichts wird geändert. Ausgelassene verwaltete Container: {{n}}.",
     "rescan": "Erneut prüfen",

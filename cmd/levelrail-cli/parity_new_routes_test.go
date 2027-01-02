@@ -23,7 +23,9 @@ func TestNewRouteVerbsCallTheirRoutes(t *testing.T) {
 			_, _ = io.WriteString(w, `{"production":{"image":"a"},"preview":{"image":"b"},"variables":[{"name":"KEY","preview":"plain"}]}`)
 		case strings.HasSuffix(p, "/events"):
 			_, _ = io.WriteString(w, `{"state":"ok","events":[{"kind":"reboot"}]}`)
-		case r.Method == http.MethodGet && (strings.HasSuffix(p, "/guest-links") || strings.HasSuffix(p, "/grants") || p == "/api/v1/compose"):
+		case r.Method == http.MethodGet && p == "/api/v1/compose":
+			_, _ = io.WriteString(w, `{"stacks":[]}`)
+		case r.Method == http.MethodGet && (strings.HasSuffix(p, "/guest-links") || strings.HasSuffix(p, "/grants")):
 			_, _ = io.WriteString(w, `[]`)
 		default:
 			_, _ = io.WriteString(w, `{"id":"x","url":"https://example.test/l","seq":7,"hourly":0.5}`)

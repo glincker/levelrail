@@ -95,6 +95,8 @@ func ValidateCredential(typ, token string) error {
 		_, err = ParseAWSCredentials(token)
 	case TypeAzureKV:
 		_, err = ParseAzureCredentials(token)
+	case TypeGCPSM:
+		_, err = ParseGCPCredentials(token)
 	}
 	return err
 }

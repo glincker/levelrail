@@ -180,6 +180,7 @@
     "gateway": "Passerelle",
     "address": "Adresse fixe",
     "aliases": "Alias",
+    "detached": "non connecté",
     "blocked": "Version bloquée : {{reason}}",
     "status": {
       "applied": "Appliqué",

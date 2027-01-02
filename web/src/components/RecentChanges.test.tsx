@@ -46,4 +46,28 @@ describe('RecentChanges', () => {
       expect(container).toBeEmptyDOMElement()
     })
   })
+
+  it('says when it cannot tell whether the last change broke the app', async () => {
+    const changes = { changes: [], total: 0, window_seconds: 1800 }
+    const guard = {
+      revision: 4,
+      verdict: 'cannot_tell',
+      final: true,
+      message: 'too little traffic',
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify(url.endsWith('/change-guard') ? guard : changes),
+          ),
+        ),
+      ),
+    )
+    renderChanges()
+    expect(await screen.findByTestId('change-guard')).toHaveTextContent(
+      'Cannot tell whether config change 4 broke this app.',
+    )
+  })
 })

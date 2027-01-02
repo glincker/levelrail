@@ -69,7 +69,7 @@ func exportNetworks(services []store.DesiredService) map[string]map[string]any {
 }
 
 func exportServiceBody(appName, serviceKey string, d store.DesiredService) map[string]any {
-	body := map[string]any{"image": d.Image}
+	body := map[string]any{"image": strings.ReplaceAll(d.Image, "$", "$$")}
 	if d.Port > 0 {
 		body["ports"] = []string{strconv.Itoa(d.Port)}
 	}
@@ -77,7 +77,7 @@ func exportServiceBody(appName, serviceKey string, d store.DesiredService) map[s
 		body["environment"] = env
 	}
 	if len(d.Labels) > 0 {
-		body["labels"] = d.Labels
+		body["labels"] = escapeValues(d.Labels)
 	}
 	if len(d.Command) > 0 {
 		body["command"] = escapeEntries(d.Command)
@@ -86,10 +86,10 @@ func exportServiceBody(appName, serviceKey string, d store.DesiredService) map[s
 		body["entrypoint"] = escapeEntries(d.Entrypoint)
 	}
 	if d.User != "" {
-		body["user"] = d.User
+		body["user"] = escapeValue(d.User)
 	}
 	if d.WorkingDir != "" {
-		body["working_dir"] = d.WorkingDir
+		body["working_dir"] = escapeValue(d.WorkingDir)
 	}
 	for k, v := range d.Runtime.ComposeKeys() {
 		body[k] = v
@@ -120,7 +120,7 @@ func exportEnv(d store.DesiredService) map[string]string {
 	}
 	out := make(map[string]string, n)
 	for k, v := range d.Env {
-		out[k] = v
+		out[k] = escapeValue(v)
 	}
 	for _, ref := range d.SecretEnv {
 		out[ref.Name] = secretPlaceholder(ref.Name)
@@ -200,6 +200,20 @@ func exportGPUDevice(g store.ServiceGPU) map[string]any {
 		dev["count"] = "all"
 	}
 	return dev
+}
+
+// escapeValues re-applies the "$$" escape so exported labels import unchanged.
+func escapeValues(in map[string]string) map[string]string {
+	out := make(map[string]string, len(in))
+	for k, v := range in {
+		out[k] = strings.ReplaceAll(v, "$", "$$")
+	}
+	return out
+}
+
+// escapeValue is escapeEntries for a single scalar.
+func escapeValue(v string) string {
+	return escapeEntries([]string{v})[0]
 }
 
 // escapeEntries re-applies Compose's "$$" escape so an exported argv resolves

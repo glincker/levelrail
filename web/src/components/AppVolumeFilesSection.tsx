@@ -1,4 +1,4 @@
-import { NativeSelect } from '@/components/ui/native-select'
+import { OptionSelect } from '@/components/ui/option-select'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Suspense, lazy, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -271,7 +271,7 @@ function FilesBrowser({
       {replacing ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-2 rounded-lg border border-tone-warning-border bg-tone-warning-soft p-3 text-sm"
+          className="flex flex-wrap items-center gap-2 rounded-xl border border-tone-warning-border bg-tone-warning-soft p-3 text-sm"
         >
           <span className="min-w-0 flex-1 break-all">
             {replacing.clashes.length === 1
@@ -458,18 +458,12 @@ export function AppVolumeFilesSection({
       <CardHeader>
         <CardTitle>{t('volumeFiles.title')}</CardTitle>
         {list.length > 1 ? (
-          <NativeSelect
+          <OptionSelect
             aria-label={t('volumeFiles.volume')}
-            className="w-fit"
             value={current.name}
-            onChange={(e) => setPicked(e.target.value)}
-          >
-            {list.map((v) => (
-              <option key={v.name} value={v.name}>
-                {v.name}
-              </option>
-            ))}
-          </NativeSelect>
+            onChange={setPicked}
+            options={list.map((v) => ({ value: v.name, label: v.name }))}
+          />
         ) : null}
       </CardHeader>
       <CardContent>

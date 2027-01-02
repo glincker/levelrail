@@ -443,7 +443,7 @@ func runMCPInstall(prog string, args []string, stdout, stderr io.Writer, lookupE
 
 func mcpInstallPrint(res mcpInstallResult, stdout, stderr io.Writer, jsonOut bool) int {
 	if jsonOut {
-		return mcpWriteJSON(stdout, stderr, res)
+		return printJSONOrFail(stdout, stderr, res)
 	}
 	if res.Written {
 		_, _ = fmt.Fprintf(stdout, "Wrote %s\n", res.ConfigPath)

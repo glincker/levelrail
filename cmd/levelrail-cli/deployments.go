@@ -99,7 +99,7 @@ func shortSHA(s string) string {
 	if len(s) > 7 {
 		return s[:7]
 	}
-	return dashIfEmpty(s)
+	return orDash(s)
 }
 
 func formatDurationMS(ms *int64) string {
@@ -107,6 +107,24 @@ func formatDurationMS(ms *int64) string {
 		return "-"
 	}
 	return (time.Duration(*ms) * time.Millisecond).Round(100 * time.Millisecond).String()
+}
+
+// deploymentFailureReason is one line on why a deployment did not ship, empty when it did not fail.
+func deploymentFailureReason(d apiclient.DeploymentResource) string {
+	if d.Status != "failed" && d.Status != "refused" {
+		return ""
+	}
+	why := ""
+	switch {
+	case d.Failure != nil && d.Failure.Cause != "":
+		why = d.Failure.Cause
+	case d.ErrorSummary != nil && *d.ErrorSummary != "":
+		why = *d.ErrorSummary
+	default:
+		why = d.Reason
+	}
+	// Flatten first: sanitizing drops newlines and would join words.
+	return errorCell(sanitizeServerText(flattenCell(why)))
 }
 
 func printDeploymentsTable(out io.Writer, list apiclient.DeploymentList) {
@@ -122,9 +140,15 @@ func printDeploymentsTable(out io.Writer, list apiclient.DeploymentList) {
 			status += " (live)"
 		}
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", d.ID, d.App, status, d.Trigger,
-			dashIfEmpty(d.Environment), shortSHA(d.CommitSHA), dashIfEmpty(d.Branch), formatDurationMS(d.DurationMS), d.StartedAt.Format(time.RFC3339))
+			orDash(d.Environment), shortSHA(d.CommitSHA), orDash(d.Branch), formatDurationMS(d.DurationMS), d.StartedAt.Format(time.RFC3339))
 	}
 	_ = tw.Flush()
+	// Below the table so a long reason never widens the columns.
+	for _, d := range list.Items {
+		if why := deploymentFailureReason(d); why != "" {
+			_, _ = fmt.Fprintf(out, "why %s: %s\n", d.ID, why)
+		}
+	}
 	if list.NextCursor != "" {
 		_, _ = fmt.Fprintf(out, "more: rerun with --cursor %s\n", list.NextCursor)
 	}
@@ -213,6 +237,9 @@ func runDeploymentsWatch(prog string, args []string, stdout, stderr io.Writer, l
 		detail := ""
 		if ev.Step != nil {
 			detail = " " + ev.Step.Name + " " + ev.Step.Status
+		}
+		if why := deploymentFailureReason(d); why != "" {
+			detail += " reason: " + why
 		}
 		_, err := fmt.Fprintf(stdout, "%s  %-8s %s %s (%s)%s\n", time.Now().Format(time.RFC3339), ev.Type, d.App, d.ID, d.Status, detail)
 		return err

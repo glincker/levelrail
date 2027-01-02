@@ -12,7 +12,7 @@ import (
 type setBackupScheduleInput struct {
 	Name     string `json:"name" jsonschema:"database name"`
 	Schedule string `json:"schedule" jsonschema:"cron"`
-	TargetID string `json:"target_id,omitempty" jsonschema:"optional when only one exists"`
+	TargetID string `json:"target_id,omitempty" jsonschema:"optional if only one"`
 }
 
 type backupPausedInput struct {

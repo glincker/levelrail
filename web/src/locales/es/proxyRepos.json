@@ -1,0 +1,80 @@
+{
+  "title": "Repositorios de proxy",
+  "intro": "Comprueba la configuración de proxy guardada en Git. Aquí no se cambia el tráfico activo ni se escribe en el repositorio.",
+  "connect": "Conectar repositorio",
+  "cancel": "Cancelar",
+  "publicRepo": "Repositorio público, sin conexión",
+  "loading": "Cargando",
+  "empty": "Aún no hay ningún repositorio conectado.",
+  "checkNow": "Comprobar ahora",
+  "checking": "Comprobando",
+  "history": "Historial",
+  "noHistory": "Aún no hay comprobaciones.",
+  "lastChecked": "Última comprobación {{time}}",
+  "disconnect": "Desconectar",
+  "disconnectTitle": "¿Desconectar {{name}}?",
+  "disconnectRemoves": "Elimina el vínculo con {{url}} y su historial de comprobaciones.",
+  "disconnectKeeps": "El repositorio Git y el proxy en ejecución no se tocan.",
+  "verdict": {
+    "passed": "Correcto",
+    "failed": "Con errores",
+    "could_not_check": "No se pudo comprobar",
+    "none": "Sin comprobar"
+  },
+  "explain": {
+    "passed": "El proxy aceptó la configuración del último commit.",
+    "failed": "El último commit tiene un problema que impediría al proxy cargarlo de forma segura.",
+    "could_not_check": "La comprobación no terminó, así que este commit aún no es ni bueno ni malo.",
+    "fetchFailed": "La última descarga falló. Revisa la dirección, la rama y la conexión Git.",
+    "none": "Este repositorio todavía no se ha comprobado.",
+    "branch_not_found": "La rama no existe en este repositorio.",
+    "access_denied": "El repositorio rechazó las credenciales. Revisa la conexión Git.",
+    "repository_not_found": "No se encontró ningún repositorio en esta dirección.",
+    "credential_unavailable": "No se pudo usar la conexión Git. Vuelve a conectarla y comprueba de nuevo."
+  },
+  "field": {
+    "name": "Nombre",
+    "repo_url": "Dirección del repositorio (https)",
+    "branch": "Rama",
+    "path": "Carpeta o archivo",
+    "engine": "Motor de proxy",
+    "connection": "Conexión Git"
+  },
+  "next": "Siguiente",
+  "back": "Atrás",
+  "done": "Listo",
+  "connectAndCheck": "Conectar y comprobar",
+  "connectedButNotChecked": "El repositorio está conectado. Usa Comprobar ahora para reintentarlo.",
+  "copyForPr": "Copiar para el PR",
+  "rawOutput": "Salida de la comprobación",
+  "emptyHint": "Conecta un repositorio y cada commit nuevo se comprueba antes de que alguien dependa de él.",
+  "step": {
+    "source": "Paso {{current}} de {{total}}: dónde está la configuración",
+    "target": "Paso {{current}} de {{total}}: qué comprobar",
+    "result": "Paso {{current}} de {{total}}: primera comprobación"
+  },
+  "hint": {
+    "name": "Minúsculas, números y guiones.",
+    "path": "Déjalo vacío para todo el repositorio.",
+    "connection": "Solo se muestran las conexiones de este host.",
+    "noConnection": "Ninguna conexión git coincide con este host, así que el repositorio debe ser público."
+  },
+  "engine": {
+    "nginx": "Lo carga el propio nginx.",
+    "haproxy": "Lo carga el propio HAProxy.",
+    "traefik": "Solo lectura. Todavía no puede marcarse como superado."
+  },
+  "invalid": {
+    "name": "Usa minúsculas, números y guiones.",
+    "nameTaken": "Ya hay un repositorio conectado con este nombre.",
+    "repo_url": "Usa una dirección https sin usuario, contraseña ni consulta.",
+    "branch": "Este nombre de rama no está permitido.",
+    "path": "Usa una ruta dentro del repositorio."
+  },
+  "trigger": {
+    "manual": "Manual",
+    "webhook": "Push",
+    "interval": "Programada"
+  },
+  "standIns": "Comprobado con direcciones de sustitución, estos nombres no se resolvieron: {{names}}"
+}

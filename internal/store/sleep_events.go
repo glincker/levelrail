@@ -30,6 +30,8 @@ const (
 	SleepReasonCapped      = "capped"
 	// SleepReasonStack marks a service woken because another service of its app was.
 	SleepReasonStack = "stack"
+	// SleepReasonPredicted marks a wake made ahead of an expected visit.
+	SleepReasonPredicted = "predicted"
 
 	SleepResourceApp      = "app"
 	SleepResourceDatabase = "database"

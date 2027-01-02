@@ -11,6 +11,7 @@ import { useCreateMonitor } from '../../queries/monitors'
 import { useSetRuntimeSetting } from '../../queries/runtimeSettings'
 import type { Monitor } from '../../types/monitor'
 import { INTERVAL_SECONDS, TIMEOUT_MS } from '../domains/DomainUptimeCard'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 function hostOf(url: string): string {
   try {
@@ -31,6 +32,7 @@ function WatchAll({ monitors }: { monitors: Monitor[] }) {
   const { t } = useTranslation('healthFix')
   const { data } = useQuery(domainsQueryOptions())
   const create = useCreateMonitor()
+  const toUrl = useDomainUrl()
   const saveSetting = useSetRuntimeSetting()
   const { can } = useAbilities()
   const [watchNew, setWatchNew] = useState(false)
@@ -61,7 +63,7 @@ function WatchAll({ monitors }: { monitors: Monitor[] }) {
         await create.mutateAsync({
           name: host,
           kind: 'http',
-          url: `https://${host}`,
+          url: toUrl(host),
           interval_seconds: INTERVAL_SECONDS,
           timeout_ms: TIMEOUT_MS,
         })

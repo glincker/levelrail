@@ -2,12 +2,10 @@ import { useState } from 'react'
 import { GoLiveLink } from '../golive/GoLiveBadge'
 import { useTranslation } from 'react-i18next'
 import {
-  CheckGlassIcon,
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
   CircleMinusGlassIcon,
   CircleXGlassIcon,
-  CopyGlassIcon,
   RefreshCwGlassIcon,
   WrenchGlassIcon,
   type UiIcon,
@@ -22,7 +20,7 @@ import {
 } from '@/components/ui/collapsible'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
-import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
+import { CopyButton } from '@/components/ui/copy-button'
 import {
   useApplyDiagnoseAction,
   useDomainDiagnosis,
@@ -37,7 +35,7 @@ import { fixSummary } from './fixSummary'
 import { HttpsFixCheck } from '../certificates/HttpsFixCheck'
 
 const STATE_ICON: Record<DiagnoseState, { icon: UiIcon; className: string }> = {
-  pass: { icon: CircleCheckGlassIcon, className: 'text-emerald-600' },
+  pass: { icon: CircleCheckGlassIcon, className: 'text-tone-success' },
   warn: { icon: CircleAlertGlassIcon, className: 'text-tone-warning' },
   fail: { icon: CircleXGlassIcon, className: 'text-destructive' },
   skipped: { icon: CircleMinusGlassIcon, className: 'text-muted-foreground' },
@@ -74,37 +72,44 @@ function sortProblems(checks: DiagnoseCheck[]): DiagnoseCheck[] {
 
 function RecordRow({ record }: { record: DiagnoseRecord }) {
   const { t } = useTranslation('domains')
-  const { copied, copy } = useCopyToClipboard()
   return (
-    <li className="flex items-center gap-2 rounded-md bg-muted/40 px-2 py-1.5 font-mono text-xs">
-      <span className="w-12 shrink-0 font-semibold">{record.type}</span>
-      <span className="min-w-0 flex-1 break-all">{record.name}</span>
-      <span className="min-w-0 flex-1 break-all">{record.value}</span>
-      <Button
-        type="button"
-        size="icon-xs"
-        variant="ghost"
-        aria-label={t('diagnose.copyRecord', {
-          type: record.type,
-          name: record.name,
-        })}
-        onClick={() => {
-          copy(`${record.name} ${record.type} ${record.value}`)
-        }}
-      >
-        {copied ? (
-          <CheckGlassIcon size="1.4em" />
-        ) : (
-          <CopyGlassIcon size="1.4em" />
-        )}
-      </Button>
+    <li className="@container/record rounded-inner border border-border bg-muted/40 p-2">
+      <div className="flex items-start gap-2">
+        <dl className="grid min-w-0 flex-1 gap-2 text-xs @md/record:grid-cols-[auto_1fr_1fr]">
+          <div>
+            <dt className="text-muted-foreground">
+              {t('serverAddress.recordType')}
+            </dt>
+            <dd className="font-mono font-semibold">{record.type}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">
+              {t('serverAddress.recordName')}
+            </dt>
+            <dd className="font-mono wrap-anywhere">{record.name}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">
+              {t('serverAddress.recordValue')}
+            </dt>
+            <dd className="font-mono wrap-anywhere">{record.value}</dd>
+          </div>
+        </dl>
+        <CopyButton
+          variant="ghost"
+          aria-label={t('diagnose.copyRecord', {
+            type: record.type,
+            name: record.name,
+          })}
+          value={`${record.name} ${record.type} ${record.value}`}
+        />
+      </div>
     </li>
   )
 }
 
 function CliFallback({ command }: { command: string }) {
   const { t } = useTranslation('domains')
-  const { copied, copy } = useCopyToClipboard()
   return (
     <Collapsible>
       <CollapsibleTrigger
@@ -114,25 +119,15 @@ function CliFallback({ command }: { command: string }) {
         {t('diagnose.fromTerminal')}
       </CollapsibleTrigger>
       <CollapsiblePanel>
-        <div className="mt-1 flex items-center gap-2 rounded-md bg-muted px-2 py-1">
-          <code className="min-w-0 flex-1 font-mono text-xs break-all">
+        <div className="mt-1 flex items-start gap-2 rounded-inner border border-glinr-code-border bg-glinr-code-bg p-2 text-glinr-code-fg">
+          <code className="min-w-0 flex-1 py-1 font-mono text-xs wrap-anywhere">
             {command}
           </code>
-          <Button
-            type="button"
-            size="icon-xs"
+          <CopyButton
             variant="ghost"
             aria-label={t('diagnose.copyCommand')}
-            onClick={() => {
-              copy(command)
-            }}
-          >
-            {copied ? (
-              <CheckGlassIcon size="1.4em" />
-            ) : (
-              <CopyGlassIcon size="1.4em" />
-            )}
-          </Button>
+            value={command}
+          />
         </div>
       </CollapsiblePanel>
     </Collapsible>
@@ -174,8 +169,15 @@ function FixBlock({
   const steps = canApply ? [] : (fix.steps ?? [])
   const terminal = fix.cli_hint ?? fix.cli
   return (
-    <div className="mt-2 space-y-2 border-l-2 border-border pl-3">
+    <div className="mt-2 space-y-2 border-l-2 border-border pl-3 wrap-anywhere">
       <p className="text-sm">{fixSummary(fix, t('diagnose.addAtProvider'))}</p>
+      {fix.records && fix.records.length > 0 ? (
+        <ul className="space-y-1">
+          {fix.records.map((r) => (
+            <RecordRow key={`${r.type}-${r.name}-${r.value}`} record={r} />
+          ))}
+        </ul>
+      ) : null}
       <div className="flex flex-wrap items-center gap-2">
         {canApply ? (
           <Button
@@ -226,13 +228,6 @@ function FixBlock({
           {t('diagnose.recheck')}
         </Button>
       </div>
-      {fix.records && fix.records.length > 0 ? (
-        <ul className="space-y-1">
-          {fix.records.map((r) => (
-            <RecordRow key={`${r.type}-${r.name}-${r.value}`} record={r} />
-          ))}
-        </ul>
-      ) : null}
       {steps.length > 0 ? (
         <div className="space-y-1">
           <p className="text-xs font-medium text-muted-foreground">
@@ -270,7 +265,7 @@ function CheckRow({
             {check.id === 'dns.proxied' && check.state !== 'pass' ? (
               <BrandIcon name="cloudflare" className="size-4" />
             ) : null}
-            <span>{check.title}</span>
+            <span className="min-w-0 wrap-anywhere">{check.title}</span>
             <span className="sr-only">{check.state}</span>
           </p>
           {check.cause && needsAttention(check) ? (
@@ -281,11 +276,13 @@ function CheckRow({
               {check.detail}
             </p>
           ) : null}
-          {check.evidence && check.evidence.length > 0 ? (
-            <Evidence lines={check.evidence} />
-          ) : null}
           {check.fix && needsAttention(check) ? (
             <FixBlock fix={check.fix} onApplied={onApplied} />
+          ) : null}
+          {check.evidence && check.evidence.length > 0 ? (
+            <div className="mt-2">
+              <Evidence lines={check.evidence} />
+            </div>
           ) : null}
         </div>
       </div>
@@ -419,8 +416,10 @@ export function DomainDiagnosePanel({ domain }: { domain: string }) {
           {t('diagnose.recheck')}
         </Button>
       </div>
-      <TlsVersionsRow domain={domain} />
-      <HttpsFixCheck domain={domain} />
+      <div className="flex flex-wrap items-start gap-2 [&>*]:min-w-0">
+        <TlsVersionsRow domain={domain} />
+        <HttpsFixCheck domain={domain} />
+      </div>
       {report?.go_live ? <GoLiveLink href={report.go_live} /> : null}
 
       {report?.propagation ? (

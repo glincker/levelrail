@@ -30,3 +30,17 @@ func TestParseEnvFileReportNamesRejectedLines(t *testing.T) {
 		t.Fatalf("vars=%d report=%+v", len(vars), rep)
 	}
 }
+
+func TestParseEnvFileReportKeepsLinesAfterAnOverLongOne(t *testing.T) {
+	long := strings.Repeat("s", 1024*1024+1)
+	vars, rep := ParseEnvFileReport("A=1\nBIG="+long+"\nB=2\n", ".env")
+	if len(vars) != 2 || vars[0].Key != "A" || vars[1].Key != "B" {
+		t.Fatalf("vars=%d", len(vars))
+	}
+	if len(rep.Rejected) != 1 || rep.Rejected[0].Key != "BIG" || rep.Rejected[0].Code != "line_too_long" || strings.Contains(rep.Rejected[0].Reason, "sss") {
+		t.Fatalf("rejected=%d", len(rep.Rejected))
+	}
+	if _, rep := ParseEnvFileReport(long, ".env"); len(rep.Rejected) != 1 || rep.Rejected[0].Key != "" {
+		t.Fatal("a line with no name must not be echoed")
+	}
+}

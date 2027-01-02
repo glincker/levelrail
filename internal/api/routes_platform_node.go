@@ -118,6 +118,8 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	// boundary and nil-telemetry 501 shape as every route above, and the
 	// same query-param contract as GET /apps/{name}/metrics above it.
 	mux.HandleFunc("GET /api/v1/nodes/{id}/metrics", rt.requireAbility(AbilityRoot, rt.handleQueryNodeMetrics))
+	// Per-app usage is AbilityRead: the handler keeps only apps the caller may read.
+	mux.HandleFunc("GET /api/v1/nodes/{id}/app-usage", rt.requireAbility(AbilityRead, rt.handleNodeAppUsage))
 	rt.registerHostIORoutes(mux)
 	rt.registerKernelEventRoutes(mux)
 	rt.registerDiskHealthRoutes(mux)

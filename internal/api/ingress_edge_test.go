@@ -177,6 +177,30 @@ func TestAppIngressLimits(t *testing.T) {
 	}
 }
 
+func TestAppUpstreamOptions(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: "web", Image: "nginx:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	path := "/api/v1/apps/web/ingress-limits"
+	for _, body := range []string{`{"upstream_protocol":"grpc"}`, `{"max_in_flight":-1}`} {
+		if rec := edgeDo(t, rt, cookie, http.MethodPut, path, body, nil); rec.Code != http.StatusBadRequest {
+			t.Errorf("%s = %d, want 400", body, rec.Code)
+		}
+	}
+	edgeDo(t, rt, cookie, http.MethodPut, path, `{"max_body_bytes":2097152}`, nil)
+	var res appIngressLimitsResource
+	rec := edgeDo(t, rt, cookie, http.MethodPut, path, `{"upstream_protocol":"h2c","max_in_flight":8}`, nil)
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &res) != nil || res.UpstreamProtocol != "h2c" || res.MaxInFlight != 8 || res.MaxBodyBytes == nil {
+		t.Fatalf("set = %d %s, want h2c, 8 and the body cap kept", rec.Code, rec.Body)
+	}
+	rec = edgeDo(t, rt, cookie, http.MethodPut, path, `{"upstream_protocol":"http","max_in_flight":0}`, nil)
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &res) != nil || res.UpstreamProtocol != "http" || res.MaxInFlight != 0 {
+		t.Fatalf("reset = %d %s", rec.Code, rec.Body)
+	}
+}
+
 func TestIngressEdgePutYieldsToSavedSetting(t *testing.T) {
 	rt, db := newTestRouter(t)
 	cookie := loginTestSession(t, rt, db)

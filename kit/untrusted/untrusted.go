@@ -132,8 +132,30 @@ func replaceSchemeValues(re *regexp.Regexp, s, repl string) string {
 // Redact masks obvious secrets: private keys, bearer tokens, well known
 // token shapes, credentials in URLs, and values of secret-looking keys.
 func Redact(s string) string {
-	s = kvSecret.ReplaceAllString(RedactTokens(s), "${1}"+Redacted)
-	return kvPass.ReplaceAllString(s, "${1}"+Redacted)
+	return kvPass.ReplaceAllString(redactAssignments(RedactTokens(s)), "${1}"+Redacted)
+}
+
+// proseKey is a word kvSecret reads as an "auth" key inside text like "unauthorized: authentication required".
+var proseKey = regexp.MustCompile(`(?i)^authori[sz]ed?\s*:`)
+
+// redactAssignments masks kvSecret values. A prose key is skipped alone, so a real secret right after it is still found.
+func redactAssignments(s string) string {
+	var b strings.Builder
+	for {
+		m := kvSecret.FindStringSubmatchIndex(s)
+		if m == nil {
+			b.WriteString(s)
+			return b.String()
+		}
+		if p := proseKey.FindStringIndex(s[m[2]:m[3]]); p != nil {
+			b.WriteString(s[:m[2]+p[1]])
+			s = s[m[2]+p[1]:]
+			continue
+		}
+		b.WriteString(s[:m[3]])
+		b.WriteString(Redacted)
+		s = s[m[1]:]
+	}
 }
 
 // RedactTokens masks private keys, bearer tokens, token-shaped strings and URL

@@ -43,20 +43,8 @@ func backupPlanOptionsFromEnv(ctx context.Context, enable bool, lookupEnv func(s
 	return dokployextras.NewBackupOptions(ctx, enable, cliImportPolicy(lookupEnv), lookupEnv)
 }
 
-func shQuote(s string) string {
-	return dokployextras.ShQuote(s)
-}
-
-func importName(raw string) (string, bool) {
-	return dokployextras.ImportName(raw)
-}
-
 func backupTargetFingerprint(provider, endpoint, bucket, region string) string {
 	return dokployextras.TargetFingerprint(provider, endpoint, bucket, region)
-}
-
-func fingerprintOf(t backupTargetResource) string {
-	return dokployextras.FingerprintOf(t)
 }
 
 func planDokployBackups(disc *platformimport.Discovery, o backupPlanOptions) *backupImport {

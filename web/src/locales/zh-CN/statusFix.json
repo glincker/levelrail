@@ -220,5 +220,51 @@
     "title": "发送 {{name}} 缺失的日志行?",
     "description_other": "将向 {{host}} 发送 {{count}} 行。部分行可能会重复到达。",
     "descriptionNoHost_other": "将向日志接收端发送 {{count}} 行。部分行可能会重复到达。"
+  },
+  "pipelineSync": {
+    "button": "重新同步",
+    "label": "重新同步 {{name}} 的流水线"
+  },
+  "bucketExpiry": {
+    "button": "立即执行过期清理",
+    "label": "立即执行 {{name}} 的过期清理",
+    "title": "现在执行 {{name}} 的过期清理？",
+    "description": "早于过期规则的对象将被删除，且无法撤销。"
+  },
+  "functionQueue": {
+    "button": "重试",
+    "label": "重试 {{name}} 失败的调用",
+    "queued_other": "已将 {{count}} 个调用重新加入队列"
+  },
+  "approval": {
+    "approve": "批准",
+    "reject": "拒绝",
+    "approveLabel": "批准 {{name}} 的第 {{number}} 次运行",
+    "rejectLabel": "拒绝 {{name}} 的第 {{number}} 次运行",
+    "approveTitle": "批准 {{pipeline}} 的第 {{number}} 次运行？",
+    "rejectTitle": "拒绝 {{pipeline}} 的第 {{number}} 次运行？",
+    "approveBody": "{{name}} 的运行将通过此关卡继续。",
+    "rejectBody": "{{name}} 的运行将在此关卡停止。",
+    "approved": "已批准",
+    "rejected": "已拒绝"
+  },
+  "mail": {
+    "button": "重试",
+    "label": "重试 {{name}} 滞留的邮件",
+    "sent_other": "已重新发送 {{count}} 封邮件"
+  },
+  "drainCredential": {
+    "button": "更新凭据",
+    "label": "更新 {{name}} 的日志转发凭据",
+    "title": "更新 {{name}} 的日志转发凭据",
+    "destination": "类型 {{type}}，目标 {{target}}",
+    "header": "请求头 {{name}}",
+    "user": "用户 {{name}}",
+    "replaces": "已存储的凭据将被替换，且无法显示。其他设置保持不变。",
+    "field": "新凭据",
+    "none": "此日志转发没有已存储的凭据。请在应用的“集成”标签页中修改设置。",
+    "changed": "打开此窗口后日志转发设置已更改。请检查后重新保存。",
+    "save": "保存凭据",
+    "saved": "凭据已保存"
   }
 }

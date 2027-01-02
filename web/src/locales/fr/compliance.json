@@ -11,6 +11,8 @@
     "description": "Une revue liste chaque utilisateur, appartenance à une équipe, token d'API et autorisation d'environnement avec la date de dernière activité. Marquez chaque ligne à conserver ou à révoquer. Les révocations s'appliquent quand vous terminez la revue et sont inscrites dans le journal d'audit.",
     "name": "Nom (facultatif)",
     "dueDays": "Échéance en jours",
+    "dueDaysError": "Saisissez un nombre entier de jours, au moins 1.",
+    "repeatDaysError": "Saisissez un nombre entier de jours, ou 0 pour à la demande.",
     "repeatDays": "Répéter tous les jours (0 pour à la demande)",
     "start": "Démarrer la revue",
     "empty": "Aucune revue d'accès pour l'instant. Démarrez-en une pour consigner qui a encore besoin d'un accès.",

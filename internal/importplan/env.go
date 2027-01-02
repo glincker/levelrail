@@ -1,7 +1,6 @@
 package importplan
 
 import (
-	"bufio"
 	"regexp"
 	"sort"
 	"strings"
@@ -45,6 +44,8 @@ func newEnvVar(key, value, source string) EnvVar {
 	return v
 }
 
+const maxEnvLineBytes = 1024 * 1024
+
 // ParseEnvFile parses KEY=VALUE lines (comments, `export`, quotes handled).
 // Values are treated as data only and are never interpolated.
 func ParseEnvFile(text, source string) []EnvVar {
@@ -59,16 +60,22 @@ func ParseEnvFileReport(text, source string) ([]EnvVar, envrules.Report) {
 	var vars []EnvVar
 	set := map[string]string{}
 	var bad []envrules.Rejection
-	sc := bufio.NewScanner(strings.NewReader(text))
-	sc.Buffer(make([]byte, 64*1024), 1024*1024)
-	for sc.Scan() {
-		line := strings.TrimSpace(sc.Text())
+	for _, raw := range strings.Split(text, "\n") {
+		line := strings.TrimSpace(raw)
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
 		line = strings.TrimSpace(strings.TrimPrefix(line, "export "))
 		k, v, ok := strings.Cut(line, "=")
 		k = strings.TrimSpace(k)
+		if len(raw) > maxEnvLineBytes {
+			// Only a well-formed name is echoed; anything else may be value bytes.
+			if !ok || !envKeyRe.MatchString(k) || len(k) > 256 {
+				k = ""
+			}
+			bad = append(bad, envrules.Rejection{Key: k, Code: "line_too_long", Reason: "line is longer than 1 MiB"})
+			continue
+		}
 		if !ok {
 			bad = append(bad, envrules.Rejection{Key: k, Code: "not_assignment", Reason: "line is not KEY=VALUE"})
 			continue

@@ -118,7 +118,9 @@
     "source": "触发方式",
     "duration": "时长",
     "error": "错误",
-    "openLogs": "打开部署日志"
+    "openLogs": "打开部署日志",
+    "copyImage": "复制镜像",
+    "copyCommit": "复制提交 SHA"
   },
   "dashboard": {
     "title": "指标",
@@ -127,6 +129,8 @@
     "hint": "选择图表以调查该时刻。选择标记以查看部署详情。"
   },
   "range": {
+    "invalidTime": "请输入有效的本地日期和时间。",
+    "invalidOrder": "结束时间必须晚于开始时间。",
     "from": "从",
     "to": "到",
     "apply": "应用范围"
@@ -624,7 +628,8 @@
     "tooltip": "备注：{{text}}（{{author}}，{{time}}）",
     "byline": "{{author}}，{{time}}",
     "delete": "删除",
-    "deleteNote": "删除备注：{{text}}"
+    "deleteNote": "删除备注：{{text}}",
+    "deleted": "已删除备注"
   },
   "levelChips": {
     "filter": "按日志级别筛选",

@@ -393,12 +393,9 @@
     "destination": "目标位置",
     "addDestination": "添加另一个目标位置",
     "schedule": "计划与保留",
-    "choice": {
-      "daily": "每天 03:00",
-      "sixHours": "每 6 小时",
-      "weekly": "每周，周日 03:00"
-    },
     "cron": "Cron 计划",
+    "cronInvalid": "这不是有效的 cron 计划：请使用 5 个字段，例如 0 3 * * *。",
+    "fixToContinue": "请先修正计划时间或备份保留数量。",
     "retain": "保留的备份数",
     "includeScratch_one": "同时保护 {{count}} 个临时资源（预览和金丝雀）",
     "includeScratch_other": "同时保护 {{count}} 个临时资源（预览和金丝雀）",
@@ -451,9 +448,6 @@
   },
   "firstRun": {
     "title": "设置备份",
-    "description": "连接一个安全的地方来保存备份，之后每个数据库和应用卷都可以从那里受到保护。",
-    "descriptionWithResources_one": "有 {{count}} 个资源没有备份。请连接一个安全的地方来保存它们，然后一步保护全部。",
-    "descriptionWithResources_other": "有 {{count}} 个资源没有备份。请连接一个安全的地方来保存它们，然后一步保护全部。",
     "step": {
       "destination": {
         "title": "添加目标位置",
@@ -839,7 +833,8 @@
     "checkDomain": "检查域名",
     "restoring": "{{count}} 项恢复中",
     "failedCount": "{{count}} 项失败",
-    "allDone": "全部完成"
+    "allDone": "全部完成",
+    "runAgain": "再次运行（将所有项目恢复为新副本）"
   },
   "readiness": {
     "title": "今天能恢复吗？",
@@ -1075,9 +1070,25 @@
       "label": "本地目录",
       "caption": "在此服务器上"
     },
-    "more": {
-      "label": "更多提供商",
-      "caption": "SFTP、NAS、其他 S3"
+    "custom": {
+      "label": "S3 兼容",
+      "caption": "MinIO、B2、Spaces 等"
+    },
+    "azure": {
+      "label": "Azure Blob",
+      "caption": "存储账户"
+    },
+    "webdav": {
+      "label": "WebDAV",
+      "caption": "Nextcloud 等"
+    },
+    "sftp": {
+      "label": "SFTP",
+      "caption": "任意 SSH 服务器"
+    },
+    "share": {
+      "label": "NAS 共享",
+      "caption": "NFS 或 SMB"
     }
   },
   "restoreCompare": {
@@ -1314,5 +1325,77 @@
     "verification": "验证",
     "deletedTarget": "已删除的目标",
     "title": "备份"
+  },
+  "destinationTest": {
+    "testing": "正在测试目标...",
+    "stale": "信息已更改，请重新测试。",
+    "passed": "一切正常（{{ms}} 毫秒）。测试文件已删除。",
+    "failed": "测试失败。",
+    "steps": {
+      "reach": "连接服务器",
+      "sign_in": "登录",
+      "write": "写入测试文件",
+      "read_back": "读回",
+      "delete": "删除"
+    },
+    "status": {
+      "ok": "通过",
+      "failed": "失败",
+      "skipped": "未执行"
+    },
+    "test": "测试",
+    "saveAnyway": "仍然保存",
+    "needPass": "修复失败项后重新测试，或将其保存为不可用。",
+    "needTest": "保存前请先测试目标。",
+    "savedBroken": "{{name}} 已保存，并标记为不可用。",
+    "cloudDrive": "使用 Google Drive、Dropbox 或 OneDrive？",
+    "otherTypes": "其他目标类型",
+    "reason": {
+      "untestable": "此服务器无法测试这种类型的目标。",
+      "address_private": "该地址位于私有或保留网络，已被拒绝。如果它属于你，请开启 {{setting}}；元数据和链路本地地址仍会被拒绝。",
+      "host_key_mismatch": "服务器提供的主机密钥与固定的不一致。请重新扫描并核对指纹。",
+      "tls_untrusted": "服务器的 TLS 证书不受信任。",
+      "not_allowed_write": "密钥已接受，但无权在此写入文件。",
+      "not_allowed_read_back": "密钥已接受，但无权在此读取文件。",
+      "not_allowed_delete": "密钥已接受，但无权在此删除文件。",
+      "sign_in_refused": "登录被拒绝：请检查用户名或访问密钥以及密钥值。",
+      "region_wrong": "请求被拒绝，通常是因为存储桶位于另一个区域。",
+      "bucket_missing": "此处不存在该存储桶或容器：请检查名称。",
+      "not_storage_api": "该地址没有返回写入的内容：请确认它是存储 API 而不是网页控制台。",
+      "host_not_found": "找不到该主机名。",
+      "no_answer": "该地址没有响应：请检查主机和端口。",
+      "folder_unwritable": "文件夹不存在，或服务器无法写入。",
+      "share_mount": "无法挂载网络共享：请检查共享。",
+      "folder_missing": "服务器上不存在该文件夹。",
+      "refused_write": "目标拒绝写入测试文件。",
+      "refused_read_back": "目标拒绝读回测试文件。",
+      "refused_delete": "目标拒绝删除测试文件。"
+    }
+  },
+  "loss": {
+    "question": "最多能丢失多少数据？",
+    "day": {
+      "title": "一天",
+      "detail": "每晚备份一次"
+    },
+    "hour": {
+      "title": "一小时",
+      "detail": "每小时备份一次"
+    },
+    "minutes": {
+      "title": "几分钟",
+      "detail": "每晚基础备份加变更日志"
+    },
+    "engine": {
+      "wal": "Postgres 可以传送预写日志 (WAL)，因此可恢复到某个时间点。首次 03:00 基础备份后生效，可能会重启数据库。",
+      "binlog": "此数据库可以传送二进制日志 (binlog)，因此可恢复到某个时间点。首次 03:00 基础备份后生效，可能会重启数据库。",
+      "oplog": "MongoDB 可以传送 oplog，因此可恢复到某个时间点。开启时会重启数据库。",
+      "snapshot": "此引擎只能做快照：恢复只能回到上一次备份，无法做到只丢几分钟。",
+      "mixed": "这里只设置备份。分钟级恢复需在每个数据库上单独开启，且仅支持 Postgres、MySQL、MariaDB 和 MongoDB。"
+    },
+    "blocked": {
+      "remoteNode": "分钟级恢复要求数据库位于控制平面所在服务器。",
+      "needsS3": "分钟级恢复需要 S3 兼容的目标。"
+    }
   }
 }

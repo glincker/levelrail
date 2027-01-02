@@ -1,6 +1,5 @@
 {
   "title": "Mail",
-  "description": "Votre propre serveur de messagerie : boîtes aux lettres, DNS, sauvegardes.",
   "eyebrow": "Expérimental",
   "install": {
     "title": "Installer un serveur de messagerie",
@@ -123,7 +122,6 @@
   },
   "mailboxes": {
     "title": "Boîtes aux lettres",
-    "failed": "La requête de messagerie a échoué.",
     "noUser": "Aucun",
     "needsWrite": "Nécessite la capacité write:sensitive.",
     "needsRoot": "Seul un utilisateur root peut faire cela.",
@@ -236,8 +234,6 @@
     "next": "Prochaine sauvegarde {{when}}",
     "off": "Aucune planification de sauvegarde",
     "loading": "Chargement de la planification...",
-    "loadFailed": "Impossible de charger la planification",
-    "saveFailed": "Impossible d’enregistrer la planification",
     "last": {
       "running": "Sauvegarde planifiée en cours depuis {{when}}",
       "succeeded": "Dernière sauvegarde planifiée réussie, {{when}}",
@@ -255,7 +251,6 @@
     "usage": "{{used}} utilisés sur {{cap}}",
     "usageLabel": "Espace de sauvegarde utilisé",
     "notEncrypted": "Les sauvegardes sont désactivées tant que le serveur n'a pas de clé de chiffrement, car elles contiendraient du courrier non chiffré.",
-    "failed": "Échec de la sauvegarde",
     "jobFailed": "Le dernier job a échoué : {{error}}",
     "verified": "Vérifiée",
     "unverified": "Non vérifiée",
@@ -409,16 +404,12 @@
     "details": "Détails",
     "hideDetails": "Masquer les détails",
     "chips": {
-      "dns": "DNS {{pass}}/{{total}}",
-      "dnsNone": "DNS : pas encore contrôlé",
       "backup": "Sauvegarde {{when}}",
       "backupNone": "Aucune sauvegarde",
       "queue": "{{count}} en file"
     },
     "statsLabel": "La messagerie en un coup d'œil",
-    "backupOpen": "Ouvrir les sauvegardes",
-    "checkDns": "Contrôler le DNS",
-    "checkFailed": "Échec du contrôle DNS"
+    "backupOpen": "Ouvrir les sauvegardes"
   },
   "mbx": {
     "search": "Rechercher des boîtes aux lettres",
@@ -477,7 +468,6 @@
   "applied": {
     "title": "Enregistrements DNS ajoutés par Levelrail pour {{domain}}",
     "loading": "Chargement des enregistrements...",
-    "failed": "Impossible de charger les enregistrements : {{message}}",
     "none": "Levelrail n'a ajouté aucun enregistrement pour ce domaine.",
     "by": "{{when}} par {{actor}} chez {{provider}}"
   }

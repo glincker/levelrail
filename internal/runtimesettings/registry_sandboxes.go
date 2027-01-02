@@ -7,6 +7,7 @@ const (
 	KeySandboxesMaxActivePerUser   = "sandboxes.max_active_per_user"
 	KeySandboxesMaxActiveTotal     = "sandboxes.max_active_total"
 	KeySandboxesSweepIntervalSecs  = "sandboxes.sweep_interval_seconds"
+	KeySandboxesExpiryWarnSeconds  = "sandboxes.expiry_warn_seconds"
 	sandboxesSweepCeilingSeconds   = 24 * 3600
 	sandboxesMaxTTLCeilingSeconds  = 30 * 24 * 3600
 	sandboxesMaxActiveCeilingCount = 10000
@@ -43,5 +44,11 @@ func init() {
 		Env: "APP_SANDBOXES_SWEEP_INTERVAL_SECONDS", Apply: ApplyLive, CheckValue: intRangeCheck(5, sandboxesSweepCeilingSeconds),
 		Title:       "Sandboxes: expiry sweep interval",
 		Description: "How often in seconds the control plane removes expired sandboxes, from 5 to 86400. Applies from the next pass.",
+	})
+	Register(Definition{
+		Key: KeySandboxesExpiryWarnSeconds, Category: CategoryDeploys, Kind: KindInt, Default: "3600",
+		Env: "APP_SANDBOXES_EXPIRY_WARN_SECONDS", Apply: ApplyLive, CheckValue: intRangeCheck(0, sandboxesMaxTTLCeilingSeconds),
+		Title:       "Sandboxes: expiry warning",
+		Description: "A sandbox that expires within this many seconds is listed under needs attention, from 0 to 2592000. 0 turns it off.",
 	})
 }

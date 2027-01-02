@@ -1,0 +1,11 @@
+{
+  "title": "Volume des journaux",
+  "hint": "Faites glisser ou cliquez sur les barres pour choisir la période",
+  "errors": "Erreurs",
+  "warnings": "Avertissements",
+  "other": "Autres",
+  "bucketLabel": "{{time}} : lignes {{total}}, erreurs {{errors}}, avertissements {{warnings}}",
+  "tableCaption": "Lignes de journal par tranche horaire",
+  "time": "Heure",
+  "total": "Total"
+}

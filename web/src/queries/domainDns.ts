@@ -2,8 +2,9 @@
 // mail domain candidates (mail_dns_onboard.go) and the app plan/apply, which
 // use the committed go-live plan and run routes (go_live_handlers.go).
 
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
 import type { MailPlan, MailPlanChange } from './mailDns'
+import { apiRequest } from '@/lib/apiRequest'
 
 export interface DnsDetection {
   domain: string
@@ -54,15 +55,8 @@ export interface DnsApplyResult {
   records?: AppliedRecord[]
 }
 
-async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(path, { signal })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `dns request failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
+function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  return apiRequest<T>(path, { signal, fallbackMessage: 'dns request failed' })
 }
 
 export const detectDnsProvider = (domain: string, signal?: AbortSignal) =>
@@ -100,24 +94,17 @@ interface GoLiveResult {
 const GO_LIVE_HASH = 'go-live'
 const DEFAULT_TTL = 300
 
-async function postJson<T>(
+function postJson<T>(
   path: string,
   body: unknown,
   signal?: AbortSignal,
 ): Promise<T> {
-  const res = await fetch(path, {
+  return apiRequest<T>(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body,
     signal,
+    fallbackMessage: 'dns request failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `dns request failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
 }
 
 function goLivePlan(

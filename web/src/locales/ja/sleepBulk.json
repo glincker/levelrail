@@ -40,7 +40,7 @@
   },
   "candidates": {
     "title": "アイドル時にスリープ",
-    "intro": "スリープできるアプリと、スリープが有効なのにできないアプリ。",
+    "intro": "使われていないときに停止するアプリを選びます。メモリが解放され、次のリクエストで起動します。",
     "could": "スリープ可能",
     "blocked": "スリープ不可",
     "error": "候補を読み込めませんでした: {{message}}",
@@ -61,6 +61,19 @@
       "dependency_of_other_apps": "他のサービスが依存しているため、それらの稼働中は起きたままです。",
       "stateful_image": "データベースのようです。停止すると接続が切れる可能性があります。",
       "last_wake_failed": "前回の起動に失敗しました。"
-    }
+    },
+    "selectAll": "すべて選択",
+    "select": "{{name}} を選択",
+    "idleAfter": "スリープまで",
+    "minutes": "{{count}} 分",
+    "turnOn": "スリープを有効化 ({{count}})",
+    "turnOnBody": "各アプリは {{minutes}} 分間リクエストがないと停止し、次のリクエストで起動します。",
+    "turnOnConfirm": "有効にする",
+    "sharedNote": "すべてに該当:",
+    "settings": "設定",
+    "showAll": "{{count}} 件すべて表示",
+    "showFewer": "折りたたむ",
+    "enabled": "{{count}} 件でアイドル時のスリープを有効にしました。",
+    "failed": "{{name}}: {{message}}"
   }
 }

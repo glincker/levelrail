@@ -124,13 +124,24 @@ export function usePipeline(app: string, name: string) {
   })
 }
 
-export function usePipelineRuns(app: string, pipeline?: string) {
+export const PIPELINE_RUNS_PAGE = 50
+
+export function usePipelineRuns(
+  app: string,
+  pipeline?: string,
+  limit: number = PIPELINE_RUNS_PAGE,
+) {
   const suffix = pipeline ? `&pipeline=${encodeURIComponent(pipeline)}` : ''
-  return useQuery({
-    queryKey: pipelineKeys.runs(app, pipeline),
+  return useQuery<PipelineRun[]>({
+    queryKey:
+      limit === PIPELINE_RUNS_PAGE
+        ? pipelineKeys.runs(app, pipeline)
+        : [...pipelineKeys.runs(app, pipeline), limit],
+    placeholderData: (previous, last) =>
+      last?.queryKey.includes(app) ? previous : undefined,
     queryFn: ({ signal }) =>
       requestJson<PipelineRun[]>(
-        `${base(app)}/pipeline-runs?limit=50${suffix}`,
+        `${base(app)}/pipeline-runs?limit=${limit}${suffix}`,
         'fetch pipeline runs',
         { signal: readSignal(signal) },
       ),

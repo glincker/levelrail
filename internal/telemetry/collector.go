@@ -112,6 +112,12 @@ func (c *Collector) SetReplicaSeriesCap(fn func() int) { c.replicaCapFn = fn }
 // SetStatsLimits makes each tick read its parallelism and per call deadline from fn. Call before Run.
 func (c *Collector) SetStatsLimits(fn func() (int, time.Duration)) { c.statsLimitsFn = fn }
 
+// Per app usage series names the collector writes.
+const (
+	MetricCPUPercent       = "cpu_percent"
+	MetricMemoryUsageBytes = "memory_usage_bytes"
+)
+
 const (
 	envStatsConcurrency     = "APP_METRICS_STATS_CONCURRENCY"
 	envStatsTimeout         = "APP_METRICS_STATS_TIMEOUT"
@@ -299,12 +305,12 @@ func (a *statsAgg) add(s docker.ContainerStats, haveCPU bool) {
 func (a *statsAgg) samples(id string, at time.Time, skipCounters bool) []Sample {
 	n := float64(a.n)
 	out := []Sample{
-		{ResourceID: id, Metric: "memory_usage_bytes", Timestamp: at, Value: a.mem / n},
+		{ResourceID: id, Metric: MetricMemoryUsageBytes, Timestamp: at, Value: a.mem / n},
 		{ResourceID: id, Metric: "memory_limit_bytes", Timestamp: at, Value: a.memLimit},
 	}
 	// No previous reading means unknown CPU, which must not be stored as 0.
 	if a.cpuN > 0 {
-		out = append(out, Sample{ResourceID: id, Metric: "cpu_percent", Timestamp: at, Value: a.cpu / float64(a.cpuN)})
+		out = append(out, Sample{ResourceID: id, Metric: MetricCPUPercent, Timestamp: at, Value: a.cpu / float64(a.cpuN)})
 	}
 	if skipCounters {
 		return out
@@ -403,8 +409,8 @@ func (c *Collector) Run(ctx context.Context, targetsFunc func(context.Context) (
 // exact strings, so a rename here is a breaking change to both.
 func sampleValues(resourceID string, at time.Time, stats docker.ContainerStats) []Sample {
 	return []Sample{
-		{ResourceID: resourceID, Metric: "cpu_percent", Timestamp: at, Value: stats.CPUPercent},
-		{ResourceID: resourceID, Metric: "memory_usage_bytes", Timestamp: at, Value: float64(stats.MemoryUsageBytes)},
+		{ResourceID: resourceID, Metric: MetricCPUPercent, Timestamp: at, Value: stats.CPUPercent},
+		{ResourceID: resourceID, Metric: MetricMemoryUsageBytes, Timestamp: at, Value: float64(stats.MemoryUsageBytes)},
 		{ResourceID: resourceID, Metric: "memory_limit_bytes", Timestamp: at, Value: float64(stats.MemoryLimitBytes)},
 		{ResourceID: resourceID, Metric: "network_rx_bytes", Timestamp: at, Value: float64(stats.NetworkRxBytes)},
 		{ResourceID: resourceID, Metric: "network_tx_bytes", Timestamp: at, Value: float64(stats.NetworkTxBytes)},

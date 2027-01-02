@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { formatSize } from '../lib/format'
 import type { PipelineRun } from '../types/pipelines'
 import { PipelineUpstream } from './PipelineUpstream'
+import { CopyButton } from '@/components/ui/copy-button'
 
 export function PipelineRunMeta({ run }: { run: PipelineRun }) {
   const { t } = useTranslation('pipelines')
@@ -38,6 +39,12 @@ export function PipelineRunMeta({ run }: { run: PipelineRun }) {
             <dt className="text-muted-foreground">{t('meta.commit')}</dt>
             <dd className="font-mono text-xs text-foreground">
               {run.commit_sha.slice(0, 12)}
+              <CopyButton
+                value={run.commit_sha}
+                variant="ghost"
+                className="ml-1"
+                aria-label={t('meta.copyCommit')}
+              />
             </dd>
           </>
         ) : null}

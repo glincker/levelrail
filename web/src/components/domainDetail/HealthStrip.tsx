@@ -122,9 +122,17 @@ export function NeedsAttention({
         {failing.map((item) => (
           <li key={item.key} className="dd-attention-row">
             <StateDot state={item.state} />
-            <span className="min-w-0 flex-[1_1_14rem]">
-              {item.check?.message}
-            </span>
+            <div className="min-w-0 flex-[1_1_14rem]">
+              <p className="font-medium">
+                {t(`issue.${item.check?.id}.title`, {
+                  host: detail.hostname,
+                  defaultValue: item.check?.message,
+                })}
+              </p>
+              <p className="text-muted-foreground">
+                {t(`issue.${item.check?.id}.hint`, { defaultValue: '' })}
+              </p>
+            </div>
             <FixButton item={item} detail={detail} />
           </li>
         ))}

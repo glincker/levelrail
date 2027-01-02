@@ -4,6 +4,7 @@
 // compose.yaml document, not JSON, so this intentionally does not
 // reuse createApp's JSON.stringify pattern.
 
+import type { PortChoice } from '../types/composeChoices'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { AppDetail } from '../types/appDetail'
 import { ApiError, readErrorMessage } from '../lib/apiError'
@@ -61,6 +62,7 @@ export async function deployCompose(
   variables?: Record<string, string>,
   createOnly?: boolean,
   projectId?: string,
+  choices?: PortChoice[],
 ): Promise<ComposeDeployResponse> {
   const params = new URLSearchParams()
   if (nodeId) params.set('node_id', nodeId)
@@ -73,7 +75,9 @@ export async function deployCompose(
   const query = params.size > 0 ? `?${params.toString()}` : ''
   // Prompted secrets and variables travel beside the YAML in a JSON envelope.
   const hasEnvelope =
-    Object.keys(env ?? {}).length > 0 || Object.keys(variables ?? {}).length > 0
+    Object.keys(env ?? {}).length > 0 ||
+    Object.keys(variables ?? {}).length > 0 ||
+    (choices?.length ?? 0) > 0
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(name)}/compose${query}`,
     {
@@ -82,7 +86,12 @@ export async function deployCompose(
         'Content-Type': hasEnvelope ? 'application/json' : 'text/yaml',
       },
       body: hasEnvelope
-        ? JSON.stringify({ compose_yaml: composeYaml, env, variables })
+        ? JSON.stringify({
+            compose_yaml: composeYaml,
+            env,
+            variables,
+            choices: choices?.length ? choices : undefined,
+          })
         : composeYaml,
     },
   )
@@ -128,6 +137,7 @@ export function useDeployCompose() {
       variables,
       createOnly,
       projectId,
+      choices,
     }: {
       name: string
       composeYaml: string
@@ -137,6 +147,7 @@ export function useDeployCompose() {
       variables?: Record<string, string>
       createOnly?: boolean
       projectId?: string
+      choices?: PortChoice[]
     }) =>
       deployCompose(
         name,
@@ -147,6 +158,7 @@ export function useDeployCompose() {
         variables,
         createOnly,
         projectId,
+        choices,
       ),
     onSuccess: (result) => {
       for (const service of result.services) {

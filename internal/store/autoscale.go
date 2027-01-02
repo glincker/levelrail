@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"time"
 
 	"github.com/glincker/levelrail/internal/autoscale"
@@ -18,6 +19,8 @@ const (
 	autoscaleActor      = "autoscaler"
 )
 
+var errAutoscaleSchedules = errors.New("decode schedules")
+
 func scanAutoscalePolicy(sc interface{ Scan(...any) error }) (autoscale.Policy, error) {
 	var p autoscale.Policy
 	var schedules string
@@ -28,7 +31,8 @@ func scanAutoscalePolicy(sc interface{ Scan(...any) error }) (autoscale.Policy, 
 	}
 	if schedules != "" {
 		if err := json.Unmarshal([]byte(schedules), &p.Schedules); err != nil {
-			return p, fmt.Errorf("decode schedules: %w", err)
+			p.Schedules = nil
+			return p, fmt.Errorf("%w: %w", errAutoscaleSchedules, err)
 		}
 	}
 	return p, nil
@@ -46,7 +50,8 @@ func parseAutoscaleTime(s string) time.Time {
 	return t
 }
 
-// ListAutoscalePolicies returns every app autoscale policy.
+// ListAutoscalePolicies returns every app autoscale policy. One with undecodable
+// schedules is listed without them and marked SchedulesUnreadable.
 func (db *DB) ListAutoscalePolicies(ctx context.Context) ([]autoscale.Policy, error) {
 	rows, err := db.QueryContext(ctx, `SELECT `+autoscaleColumns+` FROM app_autoscale ORDER BY app_name`)
 	if err != nil {
@@ -56,6 +61,10 @@ func (db *DB) ListAutoscalePolicies(ctx context.Context) ([]autoscale.Policy, er
 	var out []autoscale.Policy
 	for rows.Next() {
 		p, err := scanAutoscalePolicy(rows)
+		if errors.Is(err, errAutoscaleSchedules) {
+			slog.Warn("store: unreadable autoscale schedules", slog.String("name", p.App), slog.Any("error", err))
+			p.SchedulesUnreadable, err = true, nil
+		}
 		if err != nil {
 			return nil, fmt.Errorf("store: scan autoscale policy: %w", err)
 		}

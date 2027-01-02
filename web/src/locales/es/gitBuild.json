@@ -132,7 +132,10 @@
     "source": "Revisar la configuración del origen",
     "freeSpace": "Liberar espacio en disco",
     "snapshotSettings": "Abrir los ajustes de instantáneas",
-    "retry": "Reintentar el despliegue"
+    "imageSigning": "Revisar la política de firma de imágenes",
+    "retry": "Reintentar el despliegue",
+    "raiseMemory": "Subir la memoria a {{value}} y desplegar de nuevo",
+    "raisingMemory": "Subiendo"
   },
   "fromCache": {
     "action": "Desplegar desde la caché",

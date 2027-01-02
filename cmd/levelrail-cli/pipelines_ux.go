@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"io"
@@ -42,7 +43,7 @@ func runPipelinesTemplates(prog string, args []string, stdout, stderr io.Writer,
 		}
 	}
 	if *create != "" {
-		name := firstNonEmptyString(*pname, mustDefName(tpl.YAML), tpl.ID)
+		name := cmp.Or(*pname, mustDefName(tpl.YAML), tpl.ID)
 		saved, err := client.CreatePipeline(context.Background(), *create, apiclient.PipelineSaveRequest{Name: name, YAML: tpl.YAML})
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("create pipeline %q on app %q: %w", name, *create, err))

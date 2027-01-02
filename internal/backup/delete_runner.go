@@ -1,6 +1,7 @@
 package backup
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"log/slog"
@@ -43,12 +44,7 @@ type DeleteRunner struct {
 	Logger     *slog.Logger
 }
 
-func (d *DeleteRunner) log() *slog.Logger {
-	if d.Logger != nil {
-		return d.Logger
-	}
-	return slog.Default()
-}
+func (d *DeleteRunner) log() *slog.Logger { return cmp.Or(d.Logger, slog.Default()) }
 
 // DeleteBackup removes historyID's backup_history row and best-effort
 // deletes the stored object behind it first. A target that no longer

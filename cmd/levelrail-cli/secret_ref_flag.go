@@ -2,7 +2,8 @@ package main
 
 import (
 	"fmt"
-	"sort"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/secretsource"
@@ -14,7 +15,7 @@ type secretRefFlag map[string]appVaultEnvRef
 
 func (m secretRefFlag) String() string {
 	pairs := make([]string, 0, len(m))
-	for _, k := range sortedRefKeys(m) {
+	for _, k := range slices.Sorted(maps.Keys(m)) {
 		v := m[k]
 		pairs = append(pairs, k+"="+secretsource.Ref{Conn: v.Conn, Path: v.Path, Key: v.Key, Version: v.Version}.String())
 	}
@@ -36,13 +37,4 @@ func (m secretRefFlag) Set(s string) error {
 	}
 	m[name] = appVaultEnvRef{Conn: parsed.Conn, Path: parsed.Path, Key: parsed.Key, Version: parsed.Version}
 	return nil
-}
-
-func sortedRefKeys(m map[string]appVaultEnvRef) []string {
-	keys := make([]string, 0, len(m))
-	for k := range m {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	return keys
 }

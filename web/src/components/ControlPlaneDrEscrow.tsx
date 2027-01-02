@@ -14,15 +14,7 @@ import {
   type ControlPlaneDr,
   type ControlPlaneEscrowBundle,
 } from '../queries/controlPlaneDr'
-
-function saveTextFile(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  a.click()
-  URL.revokeObjectURL(url)
-}
+import { downloadContent } from '../lib/download'
 
 export function ControlPlaneDrEscrow({ status }: { status: ControlPlaneDr }) {
   const [open, setOpen] = useState(false)
@@ -167,11 +159,11 @@ export function ControlPlaneDrEscrow({ status }: { status: ControlPlaneDr }) {
                       { recipients: override, upload },
                       {
                         onSuccess: (b) => {
-                          saveTextFile(
+                          downloadContent(
                             `escrow-${b.created_at.slice(0, 10)}.age`,
                             b.armored,
                           )
-                          saveTextFile(
+                          downloadContent(
                             `escrow-${b.created_at.slice(0, 10)}.instructions.txt`,
                             b.instructions,
                           )

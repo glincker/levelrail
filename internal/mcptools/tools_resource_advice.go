@@ -13,7 +13,7 @@ const resourceAdviceTool = "resource_advice"
 func registerResourceAdviceTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        resourceAdviceTool,
-		Description: "Beta resource advisor findings (limits, memory growth, idle apps, engine tuning, disk and memory pressure) with evidence and action.",
+		Description: "Beta advice on limits, memory growth, idle apps and pressure, with evidence.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in resourceAdviceInput) (*mcp.CallToolResult, apiclient.AdvisorFindings, error) {
 		out, err := client.ListAdvisorFindings(ctx, apiclient.AdvisorFindingQuery{Resource: in.Resource, Severity: in.Severity})
 		if err != nil {
@@ -24,6 +24,6 @@ func registerResourceAdviceTools(server *mcp.Server, client *apiclient.Client) {
 }
 
 type resourceAdviceInput struct {
-	Resource string `json:"resource,omitempty" jsonschema:"only this resource, as app:NAME, database:NAME or node:ID"`
+	Resource string `json:"resource,omitempty" jsonschema:"app:NAME, database:NAME or node:ID"`
 	Severity string `json:"severity,omitempty" jsonschema:"minimum severity: info, suggest or warn"`
 }

@@ -14,7 +14,7 @@ const secretsConnectionJSONUsage = "print the result as JSON to stdout and nothi
 func secretsConnectionUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s secrets connection list [flags]
-  %[1]s secrets connection create NAME --type vault|doppler|infisical|onepassword|aws_secrets_manager|aws_parameter_store|azure_key_vault [config flags] (--credential-file PATH|- | --credential-ref NS/KEY)
+  %[1]s secrets connection create NAME --type vault|doppler|infisical|onepassword|aws_secrets_manager|aws_parameter_store|azure_key_vault|gcp_secret_manager|scaleway_secret_manager|phase [config flags] (--credential-file PATH|- | --credential-ref NS/KEY)
   %[1]s secrets connection update NAME [config flags] [--credential-file PATH|- | --credential-ref NS/KEY]
   %[1]s secrets connection update NAME --allow-prefix PATH --allow-env ENV [--clear-allow-lists]
   %[1]s secrets connection delete NAME [flags]
@@ -83,17 +83,17 @@ func runSecretsConnectionWrite(prog, verb string, args []string, stdout, stderr 
 	fs.Var(&allowPrefixes, "allow-prefix", "secret path prefix a non root user may reference (repeatable)")
 	fs.Var(&allowEnvs, "allow-env", "environment name a non root user may use this connection in (repeatable)")
 	fs.BoolVar(&clearAllow, "clear-allow-lists", false, "remove the prefix and environment allow lists")
-	fs.StringVar(&req.Type, "type", "", "connection type: vault, doppler, infisical, onepassword, aws_secrets_manager, aws_parameter_store or azure_key_vault")
+	fs.StringVar(&req.Type, "type", "", "connection type: vault, doppler, infisical, onepassword, aws_secrets_manager, aws_parameter_store, azure_key_vault, gcp_secret_manager, scaleway_secret_manager or phase")
 	fs.StringVar(&req.Config.Address, "address", "", "Vault or OpenBao address")
 	fs.StringVar(&req.Config.Namespace, "namespace", "", "Vault namespace")
 	fs.StringVar(&req.Config.Mount, "mount", "", "Vault KV v2 mount (default secret)")
 	fs.StringVar(&req.Config.AuthMethod, "auth-method", "", "Vault auth method: token or approle")
 	fs.StringVar(&req.Config.RoleID, "role-id", "", "Vault AppRole role ID")
-	fs.StringVar(&req.Config.Project, "project", "", "Doppler project, Infisical workspace ID or default 1Password vault")
-	fs.StringVar(&req.Config.Environment, "environment", "", "Doppler config or Infisical environment slug")
-	fs.StringVar(&req.Config.Path, "path", "", "Infisical folder limit")
-	fs.StringVar(&req.Config.BaseURL, "base-url", "", "self-hosted Infisical URL or 1Password Connect URL")
-	fs.StringVar(&req.Config.Region, "region", "", "AWS region for aws_secrets_manager and aws_parameter_store")
+	fs.StringVar(&req.Config.Project, "project", "", "Doppler project, Infisical workspace ID, default 1Password vault, Azure vault name, Google or Scaleway project ID, or Phase app ID")
+	fs.StringVar(&req.Config.Environment, "environment", "", "Doppler config, Infisical environment slug or Phase environment")
+	fs.StringVar(&req.Config.Path, "path", "", "Infisical, Scaleway or Phase folder limit")
+	fs.StringVar(&req.Config.BaseURL, "base-url", "", "self-hosted Infisical or Phase URL, or 1Password Connect URL")
+	fs.StringVar(&req.Config.Region, "region", "", "AWS region for the aws types, or Scaleway region such as fr-par")
 	fs.StringVar(&req.CredentialRef, "credential-ref", "", "use an existing stored secret as the credential, as NAMESPACE/KEY")
 	fs.StringVar(&credFile, "credential-file", "", "file holding the credential, or - for stdin; omit to keep the stored one on update")
 	fs.Usage = func() {

@@ -181,6 +181,7 @@ func toDeploySpecProbe(p *spec.Probe) *apiclient.DeploySpecServiceProbe {
 		return nil
 	}
 	return &apiclient.DeploySpecServiceProbe{
+		Port:            p.Port,
 		Path:            p.Path,
 		Scheme:          p.Scheme,
 		Host:            p.Host,

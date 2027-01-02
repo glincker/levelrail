@@ -25,6 +25,7 @@ var interruptedRunTables = []struct{ table, message, settle string }{
 	{"pitr_restore_history", RunInterruptedMessage, `UPDATE pitr_restore_history SET status = 'failed', error = ?, finished_at = ? WHERE status = 'running' AND error NOT LIKE '` + PITRCloneNotePrefix + `%'`},
 	{"base_backup_history", RunInterruptedMessage, `UPDATE base_backup_history SET status = 'failed', error = ?, finished_at = ? WHERE status = 'running'`},
 	{"backup_drills", RunInterruptedMessage, `UPDATE backup_drills SET status = 'failed', error = ?, finished_at = ? WHERE status = 'running'`},
+	{"backup_verification", RunInterruptedMessage, `UPDATE backup_verification SET status = 'failed', error = ?, finished_at = ? WHERE status = 'running'`},
 }
 
 // RecoverInterruptedRuns fails restores, backups and drills a previous process left running and returns how many
@@ -57,5 +58,21 @@ func (db *DB) RecoverInterruptedRuns(ctx context.Context, now time.Time) (map[st
 			settled[t.table] += n
 		}
 	}
+	if err := db.settleSnapshotRestores(ctx, settled); err != nil {
+		errs = append(errs, err)
+	}
 	return settled, errors.Join(errs...)
+}
+
+// settleSnapshotRestores is separate because a snapshot keeps its restore outcome in its own columns.
+func (db *DB) settleSnapshotRestores(ctx context.Context, settled map[string]int64) error {
+	res, err := db.ExecContext(ctx, `UPDATE deploy_db_snapshots SET restore_status = ?, restore_error = ? WHERE restore_status = ?`,
+		PredeployRestoreFailed, RunInterruptedMessage, PredeployRestoreRunning)
+	if err != nil {
+		return fmt.Errorf("store: settle interrupted deploy_db_snapshots: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n > 0 {
+		settled["deploy_db_snapshots"] += n
+	}
+	return nil
 }

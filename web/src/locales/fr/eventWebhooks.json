@@ -57,7 +57,8 @@
     "deleteDescription": "Son journal de livraison et son secret de signature sont supprimés. L'envoi des événements s'arrête immédiatement.",
     "deleteConfirm": "Supprimer le webhook",
     "deleting": "Suppression",
-    "lastError": "La dernière livraison a échoué : {{message}}"
+    "lastError": "La dernière livraison a échoué : {{message}}",
+    "copyUrl": "Copier l’URL de {{name}}"
   },
   "deliveries": {
     "loading": "Chargement des livraisons",

@@ -3,7 +3,6 @@ package store
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -131,35 +130,9 @@ func (db *DB) ListAppTerminalRecordings(ctx context.Context, app, incarnation st
 		app, incarnation, limit)
 }
 
-// ListTerminalRecordingApps returns the name of every app with a recording, deleted apps included.
-func (db *DB) ListTerminalRecordingApps(ctx context.Context) ([]string, error) {
-	rows, err := db.QueryContext(ctx, `SELECT DISTINCT app_name FROM terminal_recordings ORDER BY app_name`)
-	if err != nil {
-		return nil, fmt.Errorf("store: list terminal recording apps: %w", err)
-	}
-	defer func() { _ = rows.Close() }()
-	var out []string
-	for rows.Next() {
-		var name string
-		if err := rows.Scan(&name); err != nil {
-			return nil, fmt.Errorf("store: scan terminal recording app: %w", err)
-		}
-		out = append(out, name)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("store: list terminal recording apps: %w", err)
-	}
-	return out, nil
-}
-
-// ListTerminalRecordings returns the recordings of the named apps, deleted ones included, newest first.
-func (db *DB) ListTerminalRecordings(ctx context.Context, apps []string, limit int) ([]TerminalRecording, error) {
-	encoded, err := json.Marshal(apps)
-	if err != nil {
-		return nil, fmt.Errorf("store: encode terminal recording apps: %w", err)
-	}
-	return db.queryTerminalRecordings(ctx, `SELECT `+terminalRecordingColumns+` FROM terminal_recordings
-		WHERE app_name IN (SELECT value FROM json_each(?)) ORDER BY started_at DESC LIMIT ?`, string(encoded), limit)
+// ListTerminalRecordings returns every recording, deleted apps included, newest first.
+func (db *DB) ListTerminalRecordings(ctx context.Context, limit, offset int) ([]TerminalRecording, error) {
+	return db.queryTerminalRecordings(ctx, `SELECT `+terminalRecordingColumns+` FROM terminal_recordings ORDER BY started_at DESC, id DESC LIMIT ? OFFSET ?`, limit, offset)
 }
 
 func (db *DB) queryTerminalRecordings(ctx context.Context, query string, args ...any) ([]TerminalRecording, error) {
@@ -361,7 +334,7 @@ func (db *DB) evictTerminalRecording(ctx context.Context, r TerminalRecording, a
 
 // rotateTerminalRecordingKeysTx rewraps every recording key inside the master key rotation.
 func rotateTerminalRecordingKeysTx(ctx context.Context, tx *sql.Tx, rewrap func(name string, wrapped []byte) ([]byte, error)) error {
-	rows, err := tx.QueryContext(ctx, `SELECT id, wrapped_key FROM terminal_recordings`)
+	rows, err := tx.QueryContext(ctx, `SELECT id, wrapped_key FROM terminal_recordings WHERE length(wrapped_key) > 0`)
 	if err != nil {
 		return fmt.Errorf("store: rotate terminal recording keys: list: %w", err)
 	}

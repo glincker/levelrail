@@ -10,7 +10,15 @@
 export type CloudProvider = 'gdrive' | 'dropbox' | 'onedrive'
 
 export type BackupProvider =
-  'aws' | 'r2' | 'custom' | 'azure' | 'local' | 'webdav' | 'sftp' | 'share' | CloudProvider
+  | 'aws'
+  | 'r2'
+  | 'custom'
+  | 'azure'
+  | 'local'
+  | 'webdav'
+  | 'sftp'
+  | 'share'
+  | CloudProvider
 
 export const BACKUP_PROVIDERS: BackupProvider[] = [
   'aws',

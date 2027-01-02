@@ -5,21 +5,32 @@ import {
   ShieldAlertGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
-import { useComposePreview } from '../queries/composeStack'
-import { useDebouncedValue } from '../hooks/useDebouncedValue'
-import type { ComposePreviewService } from '../types/compose'
+import { useComposeCheck } from '../hooks/useComposeCheck'
+import type { ComposeFinding, ComposePreviewService } from '../types/compose'
+import type { PortChoice } from '../types/composeChoices'
+import { ComposeCheckReport } from './ComposeCheckReport'
+import { UndeclaredNetworkFix } from './UndeclaredNetworkFix'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
-const PREVIEW_DEBOUNCE_MS = 600
-
 // Server-side parse of the pasted file, so the wizard shows exactly what
 // the deploy path will accept: services, volumes, env kinds, every error.
-export function ComposePreviewPanel({ composeYaml }: { composeYaml: string }) {
+export function ComposePreviewPanel({
+  composeYaml,
+  app,
+  choices,
+  onChoicesChange,
+  onComposeChange,
+}: {
+  composeYaml: string
+  app?: string
+  choices: PortChoice[]
+  onChoicesChange: (choices: PortChoice[]) => void
+  onComposeChange: (yaml: string) => void
+}) {
   const { t } = useTranslation('compose')
-  const body = useDebouncedValue(composeYaml, PREVIEW_DEBOUNCE_MS)
-  const preview = useComposePreview(body, [])
+  const { body, preview } = useComposeCheck(composeYaml, choices, app)
 
   if (!body.trim()) return null
   if (preview.isPending) {
@@ -46,22 +57,24 @@ export function ComposePreviewPanel({ composeYaml }: { composeYaml: string }) {
       className="space-y-3 rounded-lg border border-border p-3"
       aria-label={t('preview.title')}
     >
-      <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-        {data.valid ? (
-          <CircleCheckGlassIcon
-            className="size-5 text-green-600 dark:text-green-400"
-            aria-hidden="true"
-          />
-        ) : (
-          <TriangleAlertGlassIcon
-            className="size-6 text-destructive"
-            aria-hidden="true"
-          />
-        )}
-        {data.valid
-          ? t('preview.valid', { count: data.services.length })
-          : t('preview.invalid')}
-      </div>
+      {data.valid && data.verdict === 'blocked' ? null : (
+        <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+          {data.valid ? (
+            <CircleCheckGlassIcon
+              className="size-5 text-green-600 dark:text-green-400"
+              aria-hidden="true"
+            />
+          ) : (
+            <TriangleAlertGlassIcon
+              className="size-6 text-destructive"
+              aria-hidden="true"
+            />
+          )}
+          {data.valid
+            ? t('preview.valid', { count: data.services.length })
+            : t('preview.invalid')}
+        </div>
+      )}
       {data.errors?.length ? (
         <ul className="list-disc space-y-1 pl-5 text-xs text-destructive">
           {data.errors.map((e) => (
@@ -71,6 +84,17 @@ export function ComposePreviewPanel({ composeYaml }: { composeYaml: string }) {
             </li>
           ))}
         </ul>
+      ) : null}
+      <UndeclaredNetworkFix
+        messages={[
+          ...(data.errors ?? []),
+          ...(data.notices ?? []).map((n) => n.message),
+        ]}
+        yaml={composeYaml}
+        onChange={onComposeChange}
+      />
+      {data.findings?.length ? (
+        <DoctorFindings findings={data.findings} />
       ) : null}
       {data.needs_root ? (
         <Alert>
@@ -102,12 +126,61 @@ export function ComposePreviewPanel({ composeYaml }: { composeYaml: string }) {
           })}
         </p>
       ) : null}
+      <ComposeCheckReport
+        data={data}
+        choices={choices}
+        onChoicesChange={onChoicesChange}
+      />
       <ul className="space-y-2">
         {data.services.map((svc) => (
           <PreviewServiceRow key={svc.key} svc={svc} />
         ))}
       </ul>
     </section>
+  )
+}
+
+function DoctorFindings({ findings }: { findings: ComposeFinding[] }) {
+  const { t } = useTranslation('compose')
+  return (
+    <div className="space-y-2">
+      <h4 className="text-xs font-medium text-foreground">
+        {t('preview.doctor.title')}
+      </h4>
+      <ul className="space-y-2">
+        {findings.map((f) => (
+          <li
+            key={`${f.code}:${f.service ?? ''}:${f.message}`}
+            className="space-y-1 rounded-md bg-muted/40 p-2 text-xs"
+          >
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant={f.blocking ? 'warning' : 'muted'}>{f.code}</Badge>
+              {f.service ? (
+                <span className="font-medium text-foreground">{f.service}</span>
+              ) : null}
+              {f.blocking ? (
+                <span className="text-destructive">
+                  {t('preview.doctor.blocking')}
+                </span>
+              ) : null}
+            </div>
+            <p className="text-muted-foreground">{f.message}</p>
+            {f.fixes?.length ? (
+              <div className="flex flex-wrap items-center gap-1 text-muted-foreground">
+                <span>{t('preview.doctor.fixes')}:</span>
+                {f.fixes.map((fix) => (
+                  <Badge key={fix.id} variant="outline">
+                    {t(`preview.doctor.fix.${fix.id}`, {
+                      defaultValue: fix.label,
+                    })}
+                  </Badge>
+                ))}
+              </div>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

@@ -59,7 +59,7 @@ func TestTerminalRecordingAccess(t *testing.T) {
 	close(fake.sess.out)
 	var id string
 	waitForCondition(t, func() bool {
-		rows, err := db.ListTerminalRecordings(ctx, []string{"web"}, 10)
+		rows, err := db.ListTerminalRecordings(ctx, 10, 0)
 		if err != nil || len(rows) != 1 || rows[0].State != store.TerminalRecordingComplete {
 			return false
 		}
@@ -106,12 +106,29 @@ func TestTerminalRecordingAccess(t *testing.T) {
 	if got := call(http.MethodGet, replay, "admin"); got.Code != http.StatusNotFound {
 		t.Errorf("recreated app reads old recording: %d", got.Code)
 	}
+	// The old app is gone, so a caller with a deny policy gets none of its recording.
+	if err := db.SavePolicy(ctx, store.Policy{ID: "pol_deny", Name: "deny-other", Document: `{"Statement":[{"Effect":"Deny","Action":["*"],"Resource":["app:other"]}]}`}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.AttachPolicy(ctx, "att_deny", "pol_deny", store.PrincipalTypeToken, "admin"); err != nil {
+		t.Fatal(err)
+	}
+	if got := call(http.MethodGet, "/api/v1/terminal-recordings", "admin"); got.Code != http.StatusOK || strings.Contains(got.Body.String(), id) {
+		t.Errorf("restricted list = %d: %s", got.Code, got.Body.String())
+	}
+	if got := call(http.MethodDelete, remove, "admin"); got.Code != http.StatusNotFound {
+		t.Errorf("restricted delete = %d, want 404", got.Code)
+	}
+	if err := db.DeletePolicy(ctx, "pol_deny"); err != nil {
+		t.Fatal(err)
+	}
 	if got := call(http.MethodDelete, remove, "admin"); got.Code != http.StatusNoContent {
 		t.Errorf("delete = %d: %s", got.Code, got.Body.String())
 	}
 }
 
 func TestTerminalRecordingServerRoutesHonourAppDeny(t *testing.T) {
+	t.Parallel()
 	rt, _ := newTerminalTestRouter(t, newFakeTTYAppRuntime())
 	db, ok := rt.apps.(*store.DB)
 	if !ok {
@@ -119,9 +136,17 @@ func TestTerminalRecordingServerRoutesHonourAppDeny(t *testing.T) {
 	}
 	rt.WithTerminalRecording(termrec.New(db, recordingKeys{}, recordingOn{}, secretmask.New(), discardLogger()))
 	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "live", Image: "levelrail/web:1", Port: 3001}); err != nil {
+		t.Fatal(err)
+	}
+	live, err := db.GetDesiredService(ctx, "live")
+	if err != nil {
+		t.Fatal(err)
+	}
 	// "gone" and "gone-denied" have no app row, like recordings of a deleted app.
-	for _, app := range []string{"web", "gone", "gone-denied"} {
-		if err := db.CreateTerminalRecording(ctx, store.TerminalRecording{ID: "rec-" + app, AppName: app, WrappedKey: []byte("wrapped"), StartedAt: time.Now()}); err != nil {
+	incarnations := map[string]string{"live": live.Incarnation}
+	for _, app := range []string{"web", "live", "gone", "gone-denied"} {
+		if err := db.CreateTerminalRecording(ctx, store.TerminalRecording{ID: "rec-" + app, AppName: app, Incarnation: incarnations[app], WrappedKey: []byte("wrapped"), StartedAt: time.Now()}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -152,7 +177,7 @@ func TestTerminalRecordingServerRoutesHonourAppDeny(t *testing.T) {
 		return rec.Body.String()
 	}
 
-	if body := list("limited"); strings.Contains(body, `"rec-web"`) || strings.Contains(body, `"rec-gone-denied"`) || !strings.Contains(body, `"rec-gone"`) {
+	if body := list("limited"); strings.Contains(body, `"rec-web"`) || strings.Contains(body, `"rec-gone-denied"`) || strings.Contains(body, `"rec-gone"`) || !strings.Contains(body, `"rec-live"`) {
 		t.Errorf("list for the denied caller = %s", body)
 	}
 	// The request id differs on every call, so it is left out of the comparison.
@@ -161,21 +186,24 @@ func TestTerminalRecordingServerRoutesHonourAppDeny(t *testing.T) {
 		return body
 	}
 	missing := answer(call(http.MethodDelete, "/api/v1/terminal-recordings/nope", "limited"))
-	for _, id := range []string{"rec-web", "rec-gone-denied"} {
+	for _, id := range []string{"rec-web", "rec-gone", "rec-gone-denied"} {
 		got := call(http.MethodDelete, "/api/v1/terminal-recordings/"+id, "limited")
 		if got.Code != http.StatusNotFound || answer(got) != missing {
 			t.Errorf("denied delete of %s = %d %s, want the unknown id answer %s", id, got.Code, got.Body.String(), missing)
 		}
 	}
-	if got := call(http.MethodDelete, "/api/v1/terminal-recordings/rec-gone", "limited"); got.Code != http.StatusNoContent {
+	if got := call(http.MethodDelete, "/api/v1/terminal-recordings/rec-live", "limited"); got.Code != http.StatusNoContent {
 		t.Errorf("allowed delete = %d: %s", got.Code, got.Body.String())
 	}
-	if body := list("admin"); !strings.Contains(body, `"rec-web"`) || !strings.Contains(body, `"rec-gone-denied"`) || strings.Contains(body, `"rec-gone"`) {
+	if body := list("admin"); !strings.Contains(body, `"rec-web"`) || !strings.Contains(body, `"rec-gone-denied"`) || !strings.Contains(body, `"rec-gone"`) || strings.Contains(body, `"rec-live"`) {
 		t.Errorf("list for the undenied caller = %s", body)
+	}
+	if got := call(http.MethodDelete, "/api/v1/terminal-recordings/rec-gone", "admin"); got.Code != http.StatusNoContent {
+		t.Errorf("undenied delete of a deleted app recording = %d: %s", got.Code, got.Body.String())
 	}
 
 	// Newer recordings the caller cannot see must not push the visible one past the limit.
-	if err := db.CreateTerminalRecording(ctx, store.TerminalRecording{ID: "rec-gone", AppName: "gone", WrappedKey: []byte("wrapped"), StartedAt: time.Now()}); err != nil {
+	if err := db.CreateTerminalRecording(ctx, store.TerminalRecording{ID: "rec-live", AppName: "live", Incarnation: live.Incarnation, WrappedKey: []byte("wrapped"), StartedAt: time.Now()}); err != nil {
 		t.Fatal(err)
 	}
 	for i := range terminalRecordingListLimit {
@@ -183,7 +211,52 @@ func TestTerminalRecordingServerRoutesHonourAppDeny(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if body := list("limited"); strings.Contains(body, `"rec-web`) || !strings.Contains(body, `"rec-gone"`) {
+	if body := list("limited"); strings.Contains(body, `"rec-web`) || !strings.Contains(body, `"rec-live"`) {
 		t.Errorf("list for the denied caller past the limit = %s", body)
+	}
+}
+
+func TestTerminalRecordingListFiltersBeforeTheLimit(t *testing.T) {
+	t.Parallel()
+	rt, _ := newTerminalTestRouter(t, newFakeTTYAppRuntime())
+	db, ok := rt.apps.(*store.DB)
+	if !ok {
+		t.Fatal("test router is not backed by *store.DB")
+	}
+	rt.WithTerminalRecording(termrec.New(db, recordingKeys{}, recordingOn{}, secretmask.New(), discardLogger()))
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "other", Image: "levelrail/web:1", Port: 3001}); err != nil {
+		t.Fatal(err)
+	}
+	add := func(id, app string, at time.Time) {
+		svc, err := db.GetDesiredService(ctx, app)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := db.CreateTerminalRecording(ctx, store.TerminalRecording{ID: id, AppName: app, Incarnation: svc.Incarnation,
+			WrappedKey: []byte("wrapped"), StartedAt: at, State: store.TerminalRecordingComplete}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	start := time.Now().Add(-time.Hour)
+	add("rec_mine", "web", start)
+	for i := range terminalRecordingListLimit {
+		add(fmt.Sprintf("rec_other_%d", i), "other", start.Add(time.Duration(i+1)*time.Second))
+	}
+	if err := db.SaveAPIToken(ctx, store.APIToken{ID: "admin", Name: "admin", TokenHash: hashToken("tok-admin"), Abilities: []string{AbilityRoot}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SavePolicy(ctx, store.Policy{ID: "pol_deny", Name: "deny-other", Document: `{"Statement":[{"Effect":"Deny","Action":["*"],"Resource":["app:other"]}]}`}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.AttachPolicy(ctx, "att_deny", "pol_deny", store.PrincipalTypeToken, "admin"); err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/terminal-recordings", nil)
+	req.Header.Set("Authorization", "Bearer tok-admin")
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, req)
+	if body := rec.Body.String(); rec.Code != http.StatusOK || !strings.Contains(body, "rec_mine") || strings.Contains(body, "rec_other_") {
+		t.Fatalf("restricted list = %d: %.300s", rec.Code, body)
 	}
 }

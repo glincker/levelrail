@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
 import { LoadError } from '@/components/LoadError'
-import { ApiError, readErrorMessage } from '../../lib/apiError'
+import { apiRequest } from '../../lib/apiRequest'
 
 // Renders nothing unless this template can run on a database that already exists.
 export function ExistingDatabasePicker({
@@ -19,17 +19,11 @@ export function ExistingDatabasePicker({
     queryKey: ['existingDatabases', templateId],
     retry: false,
     queryFn: async ({ signal }) => {
-      const res = await fetch(
+      const body = await apiRequest<{ databases?: string[] }>(
         `/api/v1/service-templates/${encodeURIComponent(templateId)}/existing-databases`,
-        { signal },
+        { signal, fallbackMessage: 'fetch databases failed' },
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `fetch databases failed: ${res.status}`),
-        )
-      }
-      return ((await res.json()) as { databases?: string[] }).databases ?? []
+      return body.databases ?? []
     },
   })
   if (options.isError) {

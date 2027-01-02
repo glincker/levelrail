@@ -423,7 +423,8 @@
     "actions": "Actions for {{name}}",
     "healthLabel": "{{name}} status: {{status}}",
     "healthPressure": "Under load",
-    "worker": "Worker"
+    "worker": "Worker",
+    "copyAddress": "Copy address of {{name}}"
   },
   "cordon": {
     "trigger": "Cordon",
@@ -452,7 +453,9 @@
     "blockedTitle": "\"{{name}}\" still runs workloads",
     "blockedDescription": "Drain the server first. These apps and databases are placed on it.",
     "blockedList": "Workloads on this server",
-    "drainFirst": "Drain first"
+    "drainFirst": "Drain first",
+    "forceWarning": "Spread cleanup is still pending on this node. Forcing drops those entries, so containers may be left behind on it.",
+    "forceConfirm": "Force delete"
   },
   "sshVerify": {
     "verifyButton": "Verify server",
@@ -1152,7 +1155,9 @@
         "draining": "Draining",
         "offline": "Offline"
       }
-    }
+    },
+    "recentFailed_one": "{{count}} recent failure",
+    "recentFailed_other": "{{count}} recent failures"
   },
   "installAgent": {
     "title": "Run builds and apps on another machine",
@@ -1381,12 +1386,10 @@
     "fallback": "The provision failed."
   },
   "empty": {
-    "title": "Connect your first server",
     "body": "Link a machine, a cloud account or a cluster and place apps on it.",
     "connect": "Connect",
     "riderLabel": "Connect {{brand}}",
     "sceneLabel": "Orbit of server types you can connect",
-    "add": "Add server",
     "cloudLink": "Connect a cloud",
     "tilesLabel": "Ways to connect a server",
     "tile": {
@@ -1466,7 +1469,8 @@
       },
       "script": "First boot script",
       "scriptNone": "None",
-      "scriptHint": "A saved bootstrap script that runs once on the new server."
+      "scriptHint": "A saved bootstrap script that runs once on the new server.",
+      "scriptError": "Could not load saved scripts"
     },
     "ssh": {
       "title": "Connecting over SSH",
@@ -1627,5 +1631,56 @@
         "several": "This has several Host blocks, paste one."
       }
     }
+  },
+  "offlineHelp": {
+    "title": "This node is offline",
+    "lastSeen": "Last seen {{time}}.",
+    "lastSeenUnknown": "No last seen time is recorded.",
+    "body": "Check that the server is on and can reach this control plane, then read the agent log. If the agent's identity is lost, get a new join command."
+  },
+  "serverUsage": {
+    "title": "Who is using this server",
+    "memory": "Memory",
+    "cpu": "CPU",
+    "other": "Other apps",
+    "empty": "No app usage recorded in the last 24 hours.",
+    "biggestUnlimited": "{{app}} uses the most memory: {{used}}, with no limit.",
+    "biggestLimited": "{{app}} uses the most memory: {{used}} of its {{limit}} limit.",
+    "setLimit": "Set a limit",
+    "changeLimit": "Change limit"
+  },
+  "diskMap": {
+    "title": "Disk by app",
+    "empty": "Nothing using disk yet.",
+    "split": "Images {{images}}, volumes {{volumes}}, logs {{logs}}",
+    "reclaimImages": "Remove old images ({{size}})",
+    "trimLogs": "Trim logs",
+    "buildCache": "Build cache",
+    "reclaim": "Reclaim",
+    "cancel": "Cancel",
+    "confirmTitle": "Reclaim space for {{name}}?",
+    "confirm": {
+      "images": "Removes unused images of this app and frees about {{size}}.",
+      "logs": "Deletes older log lines over the budget. They cannot be restored.",
+      "build_cache": "Clears about {{size}} of build cache and also removes unused images."
+    },
+    "done": "Space reclaimed for {{name}}",
+    "partial": "Could not measure: {{parts}}.",
+    "volumesLink": "Manage volumes",
+    "parts": {
+      "images": "images",
+      "volumes": "volumes",
+      "logs": "logs",
+      "build_cache": "build cache"
+    }
+  },
+  "temporaryBoxes": {
+    "title": "Temporary boxes",
+    "count_one": "{{count}} running",
+    "count_other": "{{count}} running",
+    "paused_one": "{{count}} paused",
+    "paused_other": "{{count}} paused",
+    "expiry": "Nearest expiry {{when}}",
+    "open": "Open sandboxes"
   }
 }

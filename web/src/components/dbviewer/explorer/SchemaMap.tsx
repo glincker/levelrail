@@ -28,6 +28,7 @@ import {
 } from '../../../lib/schemaMapLayout'
 import { classifyExplorerError } from '../../../lib/explorerError'
 import { ExplorerLoading, ExplorerReadError } from './ExplorerStates'
+import { downloadContent } from '../../../lib/download'
 
 const MAX_TABLES = Number(import.meta.env.VITE_SCHEMA_MAP_MAX_TABLES) || 40
 const MIN_ZOOM = 0.2
@@ -225,14 +226,11 @@ export default function SchemaMap({
     const svg = buildSchemaSvg(layout, tables, edges, (n) =>
       t('viewer.schemaMap.more', { count: n }),
     )
-    const url = URL.createObjectURL(
-      new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }),
+    downloadContent(
+      `${databaseName}-schema-map.svg`,
+      svg,
+      'image/svg+xml;charset=utf-8',
     )
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `${databaseName}-schema-map.svg`
-    a.click()
-    URL.revokeObjectURL(url)
   }
 
   if (full.isLoading) return <ExplorerLoading />

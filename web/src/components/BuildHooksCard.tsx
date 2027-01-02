@@ -2,6 +2,7 @@ import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  ClockGlassIcon,
   CopyGlassIcon,
   LinkGlassIcon,
   RefreshCwGlassIcon,
@@ -23,6 +24,7 @@ import {
   splitCidrs,
   type BuildHook,
 } from '../queries/buildHooks'
+import { BuildHookRequests } from './BuildHookRequests'
 import { formatDateTime } from '@/lib/formatDate'
 import { serverUrl, useServerBase } from '../lib/serverAddress'
 
@@ -44,6 +46,7 @@ export function BuildHooksCard({ appName }: { appName: string }) {
   const [editAllowAny, setEditAllowAny] = useState(false)
   const [revealed, setRevealed] = useState<BuildHook | null>(null)
   const [confirming, setConfirming] = useState('')
+  const [history, setHistory] = useState('')
 
   function fail(error: Error) {
     toast.add({
@@ -119,7 +122,7 @@ export function BuildHooksCard({ appName }: { appName: string }) {
       </CardHeader>
       <CardContent className="space-y-3">
         {revealed && revealedUrl ? (
-          <div className="space-y-1 rounded-md border border-tone-warning-border bg-tone-warning-soft px-3 py-2">
+          <div className="space-y-1 rounded-xl border border-tone-warning-border bg-tone-warning-soft px-3 py-2">
             <p className="text-xs font-medium text-tone-warning">
               {t('buildHooks.shownOnce', { name: revealed.name })}
             </p>
@@ -192,6 +195,18 @@ export function BuildHooksCard({ appName }: { appName: string }) {
                   ) : null}
                 </div>
                 <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    aria-expanded={history === hook.id}
+                    onClick={() =>
+                      setHistory(history === hook.id ? '' : hook.id)
+                    }
+                  >
+                    <ClockGlassIcon className="size-5" />
+                    {t('buildHooks.history.button')}
+                  </Button>
                   <Button
                     type="button"
                     size="sm"
@@ -286,6 +301,9 @@ export function BuildHooksCard({ appName }: { appName: string }) {
                       {t('buildHooks.cancel')}
                     </Button>
                   </form>
+                ) : null}
+                {history === hook.id ? (
+                  <BuildHookRequests appName={appName} hookId={hook.id} />
                 ) : null}
               </li>
             ))}

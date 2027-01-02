@@ -17,8 +17,8 @@ import type {
 import { appKeys } from './apps'
 import { deployAttemptKeys } from './deployAttempts'
 import { deploymentKeys } from './deployments'
-import { ApiError, readErrorMessage } from '../lib/apiError'
-import { readSignal } from '../lib/apiRequest'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '@/lib/apiRequest'
 
 export const supplyChainKeys = {
   settings: (appName: string) =>
@@ -48,38 +48,14 @@ function deploymentUrl(
   return `/api/v1/apps/${encodeURIComponent(appName)}/deployments/${encodeURIComponent(deploymentId)}/${leaf}`
 }
 
-async function request<T>(
-  url: string,
-  init: RequestInit | undefined,
-  what: string,
-): Promise<T> {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
-}
-
-function jsonInit(method: string, body?: unknown): RequestInit {
-  return {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  }
-}
-
 export function supplyChainSettingsQueryOptions(appName: string) {
   return queryOptions({
     queryKey: supplyChainKeys.settings(appName),
     queryFn: ({ signal }) =>
-      request<SupplyChainSettings>(
-        appUrl(appName),
-        { signal: readSignal(signal) },
-        'fetch supply chain settings',
-      ),
+      apiRequest<SupplyChainSettings>(appUrl(appName), {
+        signal,
+        fallbackMessage: 'fetch supply chain settings failed',
+      }),
     retry: false,
     staleTime: SETTINGS_STALE_MS,
   })
@@ -97,11 +73,10 @@ export function useSbom(
   return useQuery({
     queryKey: supplyChainKeys.sbom(appName, deploymentId),
     queryFn: ({ signal }) =>
-      request<SbomSummary>(
-        deploymentUrl(appName, deploymentId, 'sbom'),
-        { signal: readSignal(signal) },
-        'fetch sbom',
-      ),
+      apiRequest<SbomSummary>(deploymentUrl(appName, deploymentId, 'sbom'), {
+        signal,
+        fallbackMessage: 'fetch sbom failed',
+      }),
     enabled,
     retry: false,
   })
@@ -115,10 +90,9 @@ export function useVulnerabilities(
   return useQuery({
     queryKey: supplyChainKeys.vulns(appName, deploymentId),
     queryFn: ({ signal }) =>
-      request<VulnReport>(
+      apiRequest<VulnReport>(
         deploymentUrl(appName, deploymentId, 'vulnerabilities'),
-        { signal: readSignal(signal) },
-        'fetch vulnerabilities',
+        { signal, fallbackMessage: 'fetch vulnerabilities failed' },
       ),
     enabled,
     retry: false,
@@ -129,11 +103,11 @@ export function useSetSupplyChain(appName: string) {
   const queryClient = useQueryClient()
   return useMutation<SupplyChainSettings, ApiError, SupplyChainSettingsInput>({
     mutationFn: (input) =>
-      request<SupplyChainSettings>(
-        appUrl(appName),
-        jsonInit('PUT', input),
-        'save supply chain settings',
-      ),
+      apiRequest<SupplyChainSettings>(appUrl(appName), {
+        method: 'PUT',
+        body: input,
+        fallbackMessage: 'save supply chain settings failed',
+      }),
     onSuccess: (settings) => {
       queryClient.setQueryData(supplyChainKeys.settings(appName), settings)
     },
@@ -144,11 +118,11 @@ export function useOverrideScanGate(appName: string) {
   const queryClient = useQueryClient()
   return useMutation<SupplyChainSettings, ApiError, string>({
     mutationFn: (reason) =>
-      request<SupplyChainSettings>(
-        appUrl(appName, '/override'),
-        jsonInit('POST', { reason }),
-        'arm scan gate override',
-      ),
+      apiRequest<SupplyChainSettings>(appUrl(appName, '/override'), {
+        method: 'POST',
+        body: { reason },
+        fallbackMessage: 'arm scan gate override failed',
+      }),
     onSuccess: (settings) => {
       queryClient.setQueryData(supplyChainKeys.settings(appName), settings)
     },
@@ -159,11 +133,10 @@ export function useScanDeployment(appName: string, deploymentId: string) {
   const queryClient = useQueryClient()
   return useMutation<VulnReport, ApiError, void>({
     mutationFn: () =>
-      request<VulnReport>(
-        deploymentUrl(appName, deploymentId, 'scan'),
-        jsonInit('POST'),
-        'scan deployment',
-      ),
+      apiRequest<VulnReport>(deploymentUrl(appName, deploymentId, 'scan'), {
+        method: 'POST',
+        fallbackMessage: 'scan deployment failed',
+      }),
     onSuccess: (report) => {
       queryClient.setQueryData(
         supplyChainKeys.vulns(appName, deploymentId),

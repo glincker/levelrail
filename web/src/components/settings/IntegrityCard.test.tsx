@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
@@ -10,6 +11,12 @@ import { IntegrityCard } from './IntegrityCard'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@/hooks/useIsRoot', () => ({ useIsRoot: () => true }))
+
+const restart = vi.fn()
+vi.mock('../../queries/systemRestart', () => ({
+  useRestartControlPlane: () => ({ mutate: restart, isPending: false }),
+  useSystemRestartInfo: () => ({ data: { supported: true } }),
+}))
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
@@ -98,5 +105,36 @@ describe('IntegrityCard', () => {
       ),
     ).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy()
+  })
+
+  it('restarts only after confirming', async () => {
+    renderWith({
+      status: {
+        healthy: true,
+        mode: 'quick',
+        checked_at: '2026-10-19T10:00:00Z',
+        checks: 1,
+        failures: 0,
+        last_full_at: '0001-01-01T00:00:00Z',
+      },
+      pending: {
+        name: 'snap.db',
+        sha256: 'x',
+        schema_version: 7,
+        staged_at: '2026-10-19T10:01:00Z',
+      },
+      candidates: [],
+    })
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Restart now' }),
+    )
+    expect(restart).not.toHaveBeenCalled()
+    expect(screen.getByText('Restart and apply snap.db?')).toBeTruthy()
+    await userEvent.click(
+      screen
+        .getAllByRole('button', { name: 'Restart now' })
+        .at(-1) as HTMLElement,
+    )
+    expect(restart).toHaveBeenCalledTimes(1)
   })
 })

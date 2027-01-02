@@ -45,6 +45,8 @@ type outageReportResource struct {
 	AppsNotBack   []string               `json:"apps_not_back"`
 	MissedTasks   []outageTaskResource   `json:"missed_tasks"`
 	MissedBackups []outageBackupResource `json:"missed_backups"`
+	// AppsUnknown means the saved app list is unreadable, so AppsNotBack proves nothing.
+	AppsUnknown bool `json:"apps_unknown,omitempty"`
 }
 
 type outageListResource struct {
@@ -143,6 +145,7 @@ func (rt *Router) handleGetOutage(w http.ResponseWriter, r *http.Request) {
 	var before []string
 	if err := json.Unmarshal([]byte(o.RunningBefore), &before); err != nil {
 		rt.logger.Warn("api: outages: unreadable app list", slog.String("error", err.Error()))
+		res.AppsUnknown = true
 	}
 	running, err := rt.outageRunningApps(r.Context())
 	if err != nil {

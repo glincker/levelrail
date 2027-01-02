@@ -46,6 +46,31 @@ func (db *DB) DeleteProbeResults(ctx context.Context, app string) error {
 	return nil
 }
 
+// ListAppProbeResults returns one app's newest limit results, oldest first.
+func (db *DB) ListAppProbeResults(ctx context.Context, app string, limit int) ([]ProbeResult, error) {
+	rows, err := db.QueryContext(ctx, `SELECT app_name, at, kind, target, outcome, reason, latency_ms, restart_skipped
+		FROM (SELECT * FROM app_probe_results WHERE app_name = ? ORDER BY at DESC, id DESC LIMIT ?)
+		ORDER BY at, id`, app, limit)
+	if err != nil {
+		return nil, fmt.Errorf("store: list probe results for %q: %w", app, err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []ProbeResult
+	for rows.Next() {
+		var p ProbeResult
+		var at int64
+		if err := rows.Scan(&p.App, &at, &p.Kind, &p.Target, &p.Outcome, &p.Reason, &p.LatencyMS, &p.RestartSkipped); err != nil {
+			return nil, fmt.Errorf("store: scan probe result: %w", err)
+		}
+		p.At = time.Unix(0, at).UTC()
+		out = append(out, p)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: list probe results for %q: %w", app, err)
+	}
+	return out, nil
+}
+
 // ListProbeResults returns each app's newest perApp results, oldest first.
 func (db *DB) ListProbeResults(ctx context.Context, perApp int) ([]ProbeResult, error) {
 	rows, err := db.QueryContext(ctx, `SELECT app_name, at, kind, target, outcome, reason, latency_ms, restart_skipped

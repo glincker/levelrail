@@ -81,7 +81,20 @@
     "healthcheck": "Health check: {{command}}",
     "build": "build a partir do código-fonte (sem suporte aqui, use um deploy via git)",
     "loadFailed": "Não foi possível verificar o arquivo: {{message}}",
-    "sourceLine": "Linha {{line}} do seu arquivo:"
+    "sourceLine": "Linha {{line}} do seu arquivo:",
+    "doctor": {
+      "title": "Diagnóstico do Compose",
+      "blocking": "impede o deploy",
+      "fixes": "Opções de correção",
+      "fix": {
+        "use_image": "Usar uma imagem pronta",
+        "deploy_from_git": "Fazer deploy de um repositório git para construir a imagem",
+        "add_image": "Adicionar uma imagem",
+        "use_named_volume": "Usar um volume nomeado",
+        "remove_mount": "Remover a montagem",
+        "remove_key": "Remover a configuração"
+      }
+    }
   },
   "install": {
     "title": "Instalar",
@@ -272,7 +285,8 @@
     "nameTaken": {
       "message": "{{name}} já existe com {{services}} serviço(s). O deploy os substitui por este arquivo.",
       "use": "Usar {{name}}",
-      "update": "Atualizar stack"
+      "update": "Atualizar stack",
+      "blocked": "{{name}} já existe com {{services}} serviço(s). Escolha outro nome."
     }
   },
   "upload": {
@@ -399,7 +413,6 @@
   "fields": {
     "nameRequired": "O nome é obrigatório",
     "bodyRequired": "O conteúdo do compose.yaml é obrigatório",
-    "readFailed": "Não foi possível ler o arquivo. Cole o YAML diretamente.",
     "replicas": "{{count}} réplicas",
     "alwaysPulls": "sempre baixa a mais recente",
     "view": "Ver",
@@ -420,8 +433,59 @@
     "insert": "Inserir no compose.yaml",
     "absolute": "Os dois caminhos devem ser absolutos (começar com “/”)."
   },
+  "networkFix": {
+    "declare": "Declarar a rede {{name}}",
+    "hint": "Adiciona a rede na chave networks de nível superior. Revise o arquivo e implante."
+  },
   "pullPolicy": {
     "before": "Para forçar o download da imagem a cada implantação de um serviço (útil para uma tag mutável como :latest), adicione",
     "after": "sob esse serviço no compose.yaml abaixo."
+  },
+  "choices": {
+    "open": "Escolhas de portas",
+    "title": "Escolhas de portas",
+    "description": "Como cada porta é acessada agora. Salvar reimplanta a revisão mais recente.",
+    "noneSaved": "Nenhuma porta publicada ou roteada.",
+    "unsavedTitle": "Portas sem escolha salva",
+    "unsavedHint": "As portas ignoradas aparecem aqui. Use a configuração do arquivo para restaurar uma e salve.",
+    "restore": "Usar como no arquivo",
+    "restoreFor": "Usar {{port}} como no arquivo",
+    "save": "Salvar e reimplantar",
+    "saved": "Escolhas de portas salvas",
+    "saveHint": "Portas não alteradas continuam como estão.",
+    "modeLabel": "Como acessar {{port}}",
+    "hostPortLabel": "Porta do host para {{port}}",
+    "bindLabel": "Quem pode acessar {{port}}",
+    "domainLabel": "Domínio para {{port}}",
+    "domainPlaceholder": "app.example.com (opcional)",
+    "mode": {
+      "file": "Como no arquivo",
+      "domain": "Domínio",
+      "keep": "Manter a porta",
+      "skip": "Ignorar"
+    },
+    "bind": {
+      "private": "Privado",
+      "public": "Público"
+    },
+    "suggested": "Sugestão: {{mode}}",
+    "useSuggestion": "Usar sugestão",
+    "useSuggestionFor": "Usar sugestão para {{port}}",
+    "publicTitle": "Abrir esta porta para a internet?",
+    "publicDescription": "Qualquer pessoa que alcance este servidor poderá se conectar a {{port}}.",
+    "publicConfirm": "Tornar público",
+    "verdict": {
+      "ok": "Pronto para implantar",
+      "choice": "Algumas coisas precisam da sua escolha",
+      "blocked": "Bloqueado, corrija antes de implantar"
+    },
+    "status": {
+      "choice": "Precisa da sua escolha",
+      "blocked": "Bloqueado"
+    },
+    "itemsLabel": "Itens para verificar",
+    "portsLabel": "Portas",
+    "nextSteps": "Próximos passos",
+    "clear": "Limpar minhas escolhas"
   }
 }

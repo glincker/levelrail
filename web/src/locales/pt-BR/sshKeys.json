@@ -25,5 +25,6 @@
   "added": "Chave SSH adicionada.",
   "removed": "Chave SSH removida.",
   "copy": "Copiar impressão digital",
-  "copied": "Impressão digital copiada."
+  "copied": "Impressão digital copiada.",
+  "copyFingerprint": "Copiar a impressão digital de {{name}}"
 }

@@ -19,6 +19,8 @@ type ProxyIntegrationStore interface {
 	UpdateProxyIntegrationSettings(ctx context.Context, s store.ProxyIntegrationSettings) error
 	ListProxyRouteStatus(ctx context.Context) ([]store.ProxyRouteStatus, error)
 	SaveProxyRouteVerification(ctx context.Context, s store.ProxyRouteStatus) error
+	ProxyInUse(ctx context.Context) (store.ProxyInUse, error)
+	SetProxyInUse(ctx context.Context, p store.ProxyInUse) error
 }
 
 // proxyIntegrationDeps is set by SetProxyIntegration; nil syncer means the
@@ -40,13 +42,16 @@ type proxyIntegrationDeps struct {
 	// proxyLogs returns recent proxy container output; nil when Docker is out of reach.
 	proxyLogs func(ctx context.Context, container string) (string, error)
 	// retryCert nudges the proxy into re-attempting a certificate request.
-	retryCert func(ctx context.Context, domain string) error
+	retryCert func(ctx context.Context, domain string, cooldown time.Duration) error
 	// routeRetryInterval spaces re-probes while the proxy has no route yet; tests shrink it.
 	routeRetryInterval time.Duration
 	// setupMu makes setup one at a time so two clicks cannot interleave.
 	setupMu sync.Mutex
 	// marker proves delivery to the built-in ingress; nil proves nothing.
 	marker *proxyroutes.Marker
+	// checks rate limits outbound checks of user supplied proxy addresses.
+	checksOnce sync.Once
+	checks     *apiRateLimiter
 }
 
 // SetProxyRouteCheck lets verification prove that a proxy route reaches the
@@ -143,6 +148,8 @@ type proxyIntegrationResource struct {
 	// Provider is the selected provider kind; Providers is the picker list.
 	Provider  string                  `json:"provider"`
 	Providers []proxyProviderResource `json:"providers"`
+	// InUse is the hand configured proxy that last passed a check.
+	InUse *proxyInUseResource `json:"in_use,omitempty"`
 }
 
 // Step ids and states of the contract.
@@ -221,6 +228,13 @@ func (rt *Router) buildProxyIntegration(ctx context.Context, deps *proxyIntegrat
 	res.Steps = rt.proxySteps(ctx, det, ingress, plan, res.Domains)
 	res.Provider = selectedProxyProvider(plan.Settings)
 	res.Providers = proxyProviders(det, plan.Settings)
+	if !plan.Settings.Enabled() {
+		inUse, err := deps.store.ProxyInUse(ctx)
+		if err != nil {
+			return proxyIntegrationResource{}, err
+		}
+		applyProxyInUse(&res, inUse)
+	}
 	return res, nil
 }
 

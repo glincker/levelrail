@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/glincker/levelrail/internal/humanfmt"
 	"github.com/glincker/levelrail/internal/netclient"
 	"io"
 	"net/http"
@@ -293,15 +294,7 @@ func (p *HTTPProber) runPull(dial, ref string, st *pullState) {
 
 func pullDetail(ref string, l pullLine) string {
 	if l.Total > 0 {
-		return fmt.Sprintf("downloading %s: %d%% (%s of %s)", ref, l.Completed*100/l.Total, humanBytes(l.Completed), humanBytes(l.Total))
+		return fmt.Sprintf("downloading %s: %d%% (%s of %s)", ref, l.Completed*100/l.Total, humanfmt.Bytes(l.Completed), humanfmt.Bytes(l.Total))
 	}
 	return fmt.Sprintf("downloading %s: %s", ref, l.Status)
-}
-
-func humanBytes(n int64) string {
-	const gb, mb = 1 << 30, 1 << 20
-	if n >= gb {
-		return fmt.Sprintf("%.1f GB", float64(n)/gb)
-	}
-	return fmt.Sprintf("%d MB", n/mb)
 }

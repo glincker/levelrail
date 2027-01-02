@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import dnsEn from '../../locales/en/dns.json'
+import commonEn from '../../locales/en/common.json'
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
@@ -11,7 +12,7 @@ void testI18n.use(initReactI18next).init({
   fallbackLng: 'en',
   ns: ['dns'],
   defaultNS: 'dns',
-  resources: { en: { dns: dnsEn } },
+  resources: { en: { dns: dnsEn, common: commonEn } },
   interpolation: { escapeValue: false },
 })
 

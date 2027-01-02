@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { apiRequest } from '@/lib/apiRequest'
 
 const POLL_2000_MS = 2000
 
@@ -87,22 +87,11 @@ export const imageKeepKeys = {
   job: () => ['image-keep-job'] as const,
 }
 
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `request failed: ${String(res.status)}`),
-    )
-  }
-  return (await res.json()) as T
-}
-
 function post<T>(path: string, body: unknown): Promise<T> {
-  return call<T>(path, {
+  return apiRequest<T>(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: body,
+    fallbackMessage: 'request failed',
   })
 }
 
@@ -111,7 +100,10 @@ export function useUpstreamImages() {
     queryKey: imageKeepKeys.upstream(),
     retry: false,
     queryFn: ({ signal }) =>
-      call<UpstreamReport>('/api/v1/images/upstream', { signal }),
+      apiRequest<UpstreamReport>('/api/v1/images/upstream', {
+        signal,
+        fallbackMessage: 'request failed',
+      }),
   })
 }
 
@@ -120,9 +112,9 @@ export function useKeptImages() {
     queryKey: imageKeepKeys.kept(),
     retry: false,
     queryFn: async ({ signal }) => {
-      const body = await call<{ images: KeptImage[] | null }>(
+      const body = await apiRequest<{ images: KeptImage[] | null }>(
         '/api/v1/images/keep',
-        { signal },
+        { signal, fallbackMessage: 'request failed' },
       )
       return body.images ?? []
     },
@@ -165,7 +157,10 @@ export function useKeepJob(started: boolean) {
     refetchInterval: (q) =>
       q.state.data?.state === 'running' ? POLL_2000_MS : false,
     queryFn: ({ signal }) =>
-      call<KeepPlan>('/api/v1/images/keep/job', { signal }),
+      apiRequest<KeepPlan>('/api/v1/images/keep/job', {
+        signal,
+        fallbackMessage: 'request failed',
+      }),
   })
   const done = started && job.data?.state === 'done'
   useEffect(() => {
@@ -182,9 +177,9 @@ export function useRemovalPlan(id: string) {
     retry: false,
     gcTime: 0,
     queryFn: ({ signal }) =>
-      call<KeptRemoval>(
+      apiRequest<KeptRemoval>(
         `/api/v1/images/keep/${encodeURIComponent(id)}?dry_run=true`,
-        { method: 'DELETE', signal },
+        { method: 'DELETE', signal, fallbackMessage: 'request failed' },
       ),
   })
 }
@@ -194,9 +189,9 @@ export function useRemoveKeptImage() {
     meta: { errorToast: false },
     invalidate: [imageKeepKeys.upstream(), imageKeepKeys.kept()],
     fn: ({ id, planHash }) =>
-      call<KeptRemoval>(
+      apiRequest<KeptRemoval>(
         `/api/v1/images/keep/${encodeURIComponent(id)}?plan_hash=${encodeURIComponent(planHash)}`,
-        { method: 'DELETE' },
+        { method: 'DELETE', fallbackMessage: 'request failed' },
       ),
   })
 }

@@ -102,9 +102,28 @@ export function DomainDnsFix({
   if (!available) return <>{fallback}</>
   if (done) {
     return (
-      <p role="status" className="text-sm text-muted-foreground">
-        {t(recheck.exhausted ? 'fix.slow' : 'fix.done')}
-      </p>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {recheck.exhausted ? null : (
+          <span
+            aria-hidden="true"
+            className="size-2 shrink-0 animate-pulse rounded-full bg-muted-foreground motion-reduce:animate-none"
+          />
+        )}
+        <p role="status" className="text-sm text-muted-foreground">
+          {t(recheck.exhausted ? 'fix.slow' : 'fix.done')}
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="xs"
+          onClick={() => {
+            recheck.restart()
+            void refresh()
+          }}
+        >
+          {t('fix.checkNow')}
+        </Button>
+      </div>
     )
   }
   if (planQ.isLoading || preview.isLoading) {

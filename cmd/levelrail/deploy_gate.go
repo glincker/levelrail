@@ -13,6 +13,7 @@ import (
 	"github.com/glincker/levelrail/internal/deploysmoke"
 	"github.com/glincker/levelrail/internal/deploywatch"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/instantundo"
 	"github.com/glincker/levelrail/internal/meshpath"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -47,6 +48,7 @@ func (g deployGate) appOptions(db *store.DB) []application.Option {
 		application.WithStabilityGate(g.defaults, db),
 		application.WithGateRecorder(db),
 		application.WithDrainTracker(g.drain),
+		application.WithInstantUndo(instantundo.ConfigFromEnv(os.LookupEnv)),
 	}
 	if g.pinner != nil {
 		opts = append(opts, application.WithRollbackPinner(g.pinner))

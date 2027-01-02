@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -88,7 +89,10 @@ func TestStepUpGrant_ScopeSessionAndExpiry(t *testing.T) {
 	}
 
 	t.Run("expired grant", func(t *testing.T) {
-		g := newStepUpGrants()
+		g := newStepUpGrants(func(token string) (string, bool) {
+			sid, ok := map[string]string{"tok": "s1", "tok-rotated": "s1", "tok2": "s2"}[token]
+			return sid, ok
+		})
 		g.issue("tok", "u1", stepUpActionReveal, "web", stepUpMethodPassword, time.Minute, time.Now().Add(-2*time.Minute))
 		if _, ok := g.check("tok", "u1", stepUpActionReveal, "web", time.Now()); ok {
 			t.Fatal("expired grant accepted")
@@ -98,7 +102,13 @@ func TestStepUpGrant_ScopeSessionAndExpiry(t *testing.T) {
 			t.Fatal("grant accepted for a different user")
 		}
 		if _, ok := g.check("tok2", "u1", stepUpActionReveal, "web", time.Now()); ok {
-			t.Fatal("grant replayed from another session token")
+			t.Fatal("grant replayed from another session")
+		}
+		if _, ok := g.check("tok-rotated", "u1", stepUpActionReveal, "web", time.Now()); !ok {
+			t.Fatal("grant lost when the same session changed its token")
+		}
+		if _, ok := g.check("revoked", "u1", stepUpActionReveal, "web", time.Now()); ok {
+			t.Fatal("grant accepted for a token naming no session")
 		}
 	})
 
@@ -175,6 +185,37 @@ func TestEnvSettings_LooseningNeedsStepUp(t *testing.T) {
 	}
 	f.do(t, f.cookie, http.MethodPut, "/api/v1/apps/web/env/settings", `{"sensitive_overrides":{"API_SECRET":false}}`, http.StatusForbidden)
 	assertNoSecretValues(t, "app after refused loosening", f.do(t, f.cookie, http.MethodGet, "/api/v1/apps/web", "", http.StatusOK).Body.String())
+}
+
+func TestEnvSettings_LooseningAbsentKeyNeedsStepUp(t *testing.T) {
+	const path = "/api/v1/apps/web/env/settings"
+	tests := []struct {
+		name, body string
+		before     map[string]bool
+		want       int
+	}{
+		{"new false", `{"LATER":false}`, nil, http.StatusForbidden},
+		{"true to false", `{"LATER":false}`, map[string]bool{"LATER": true}, http.StatusForbidden},
+		{"drop true", `{"LATER":null}`, map[string]bool{"LATER": true}, http.StatusForbidden},
+		{"new true", `{"LATER":true}`, nil, http.StatusOK},
+		{"unchanged false", `{"LATER":false}`, map[string]bool{"LATER": false}, http.StatusOK},
+		{"drop false", `{"LATER":null}`, map[string]bool{"LATER": false}, http.StatusOK},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newEnvFixture(t)
+			seedEnvSettings(t, f.db, "web", tt.before, false)
+			rec := f.do(t, f.cookie, http.MethodPut, path, `{"sensitive_overrides":`+tt.body+`}`, tt.want)
+			if tt.want == http.StatusOK {
+				return
+			}
+			if errorCode(t, rec) != errCodeStepUpRequired {
+				t.Fatalf("code = %q, want %q", errorCode(t, rec), errCodeStepUpRequired)
+			}
+			wantEnvSettings(t, f.db, "web", tt.before, false)
+			f.do(t, f.cookie, http.MethodPut, path, `{"sensitive_overrides":`+tt.body+`,"step_up":{"password":"`+testAdminPassword+`"}}`, http.StatusOK)
+		})
+	}
 }
 
 func TestReveal_APITokens(t *testing.T) {
@@ -255,4 +296,61 @@ func TestStepUp_PasswordOver72BytesIs400(t *testing.T) {
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("status = %d, want 400", rec.Code)
 	}
+}
+
+// rendezvousEnvSettings holds a settings read of web until a second one arrives or a short wait ends.
+type rendezvousEnvSettings struct {
+	appEnvSettingsStore
+	reads chan struct{}
+}
+
+func (s rendezvousEnvSettings) GetAppEnvSettings(ctx context.Context, name string) (store.AppEnvSettings, error) {
+	cur, err := s.appEnvSettingsStore.GetAppEnvSettings(ctx, name)
+	if name != "web" {
+		return cur, err
+	}
+	select {
+	case s.reads <- struct{}{}:
+	case <-s.reads:
+	case <-time.After(200 * time.Millisecond):
+	}
+	return cur, err
+}
+
+func TestEnvSettings_ConcurrentOverridesBothSurvive(t *testing.T) {
+	f := newEnvFixture(t)
+	f.rt.envProtect.settings = rendezvousEnvSettings{f.rt.envProtect.settings, make(chan struct{})}
+	keys := []string{"PORT", "QUARTER_V1"}
+	codes := make([]int, len(keys))
+	var wg sync.WaitGroup
+	for i, key := range keys {
+		req := authedRequest(t, f.cookie, http.MethodPut, "/api/v1/apps/web/env/settings", `{"sensitive_overrides":{"`+key+`":true}}`)
+		wg.Go(func() { codes[i] = f.serve(req).Code })
+	}
+	wg.Wait()
+	got, err := f.db.GetAppEnvSettings(t.Context(), "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, key := range keys {
+		if codes[i] != http.StatusOK || !got.SensitiveOverrides[key] {
+			t.Errorf("%s: status %d, saved overrides %v, want 200 and the key kept", key, codes[i], got.SensitiveOverrides)
+		}
+	}
+}
+
+func TestProtectPromotedEnv_ConcurrentOverrideSurvives(t *testing.T) {
+	f := newEnvFixture(t)
+	f.rt.envProtect.settings = rendezvousEnvSettings{f.rt.envProtect.settings, make(chan struct{})}
+	req := authedRequest(t, f.cookie, http.MethodPut, "/api/v1/apps/web/env/settings", `{"sensitive_overrides":{"PORT":true}}`)
+	var code int
+	var err error
+	var wg sync.WaitGroup
+	wg.Go(func() { code = f.serve(req).Code })
+	wg.Go(func() { err = f.rt.protectPromotedEnv(t.Context(), "other", "web", []string{"NEW"}, []string{"NEW"}) })
+	wg.Wait()
+	if code != http.StatusOK || err != nil {
+		t.Fatalf("settings change = %d, promotion = %v", code, err)
+	}
+	wantEnvSettings(t, f.db, "web", map[string]bool{"PORT": true, "NEW": true}, false)
 }

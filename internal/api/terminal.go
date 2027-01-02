@@ -258,6 +258,7 @@ func (rt *Router) pumpTerminalOutput(ctx context.Context, conn *websocket.Conn, 
 // pumpTerminalInput forwards the browser's frames to the PTY: binary
 // frames are keystrokes, text frames are control messages.
 func (rt *Router) pumpTerminalInput(ctx context.Context, conn *websocket.Conn, sess docker.ExecSession, activity *terminalActivity, name string) {
+	shellGone := false
 	for {
 		kind, data, err := conn.Read(ctx)
 		if err != nil {
@@ -268,8 +269,13 @@ func (rt *Router) pumpTerminalInput(ctx context.Context, conn *websocket.Conn, s
 			rt.applyTerminalControl(ctx, sess, data, name)
 			continue
 		}
+		// A failed write means the shell ended. Returning would cancel the session and lose the
+		// exit frame, so keep reading and let the output side report how it ended.
+		if shellGone {
+			continue
+		}
 		if _, err := sess.Write(data); err != nil {
-			return
+			shellGone = true
 		}
 	}
 }

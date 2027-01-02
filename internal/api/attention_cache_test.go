@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -141,5 +142,77 @@ func TestDomainOwners_RouteHeadsMatchFullRows(t *testing.T) {
 	}
 	if !reflect.DeepEqual(pick(full), pick(heads)) {
 		t.Fatalf("heads differ from full rows:\n%+v\n%+v", pick(full), pick(heads))
+	}
+}
+
+type failingDatabaseList struct {
+	DatabaseStore
+	calls atomic.Int32
+}
+
+func (f *failingDatabaseList) ListDesiredDatabases(context.Context) ([]store.DesiredDatabase, error) {
+	f.calls.Add(1)
+	return nil, errors.New("store down")
+}
+
+func feedIncomplete(t *testing.T, rt *Router, req *http.Request) bool {
+	t.Helper()
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("feed status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	var out attentionFeedResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
+		t.Fatal(err)
+	}
+	return out.Incomplete
+}
+
+func TestAttentionFeed_FailedReadMarksIncompleteOnCacheHitToo(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	// A stale advisor cache starts a background refresh that lists databases at any later moment.
+	rt.advisor.mu.Lock()
+	rt.advisor.at = time.Now()
+	rt.advisor.mu.Unlock()
+	feed := func() bool {
+		return feedIncomplete(t, rt, authedRequest(t, cookie, http.MethodGet, "/api/v1/attention/feed", ""))
+	}
+	if feed() {
+		t.Fatal("a feed with every source read must not be incomplete")
+	}
+	waitAdvisorRefresh()
+
+	setAttentionCache(t, rt, 60)
+	failing := &failingDatabaseList{DatabaseStore: rt.databases}
+	rt.databases = failing
+	if !feed() {
+		t.Fatal("a failed database read must mark the feed incomplete")
+	}
+	waitAdvisorRefresh()
+	reads := failing.calls.Load()
+	if !feed() {
+		t.Fatal("the cached answer lost the incomplete flag")
+	}
+	if got := failing.calls.Load(); got != reads {
+		t.Fatalf("database reads = %d after the second call, want %d from the cache", got, reads)
+	}
+}
+
+type failingBackupHistory struct{ BackupHistoryStore }
+
+func (failingBackupHistory) ListBackupHistory(context.Context, string, int, *time.Time) ([]store.BackupHistory, error) {
+	return nil, errors.New("store down")
+}
+
+func TestAttentionBackupItems_FailedHistoryReadIsCounted(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	rt.backupHistory = failingBackupHistory{rt.backupHistory}
+	before := rt.attentionReadFailures.Load()
+	rt.backupVerifyFailedItem(t.Context(), "db")
+	rt.backupOverdueItem(t.Context(), store.DesiredDatabase{Name: "db", BackupSchedule: "0 0 * * *"}, time.Hour, time.Now())
+	if got := rt.attentionReadFailures.Load() - before; got != 2 {
+		t.Fatalf("counted failures = %d, want 2", got)
 	}
 }

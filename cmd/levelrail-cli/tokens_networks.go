@@ -63,7 +63,7 @@ func runTokensNetworks(prog string, args []string, stdout, stderr io.Writer, loo
 		}
 	case "set":
 		var err error
-		if networks, err = normalizeNetworkArgs(rest, envIntDefault(lookupEnv, envTokenNetworksMax, defaultTokenNetworksMax)); err != nil {
+		if networks, err = normalizeNetworkArgs(rest, envInt(lookupEnv, envTokenNetworksMax, defaultTokenNetworksMax)); err != nil {
 			return reportError(stdout, stderr, jsonOut, err)
 		}
 	}

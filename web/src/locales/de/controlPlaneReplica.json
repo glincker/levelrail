@@ -50,6 +50,8 @@
     "enable": "Verschlüsselte externe Sicherungen aktivieren",
     "destination": "Sicherungsziel",
     "noDestination": "Noch kein Speicherziel. Fügen Sie zuerst einen S3-kompatiblen Bucket hinzu.",
+    "destinationsFailed": "Speicherziele konnten nicht geladen werden.",
+    "destinationsLoading": "Speicherziele werden geladen...",
     "openStorage": "Einstellungen, Speicher öffnen",
     "addStorage": "Speicher hinzufügen",
     "recipients": "Empfänger (öffentliche age-Schlüssel, einer pro Zeile)",

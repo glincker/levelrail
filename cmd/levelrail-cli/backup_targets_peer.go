@@ -82,9 +82,5 @@ func runBackupTargetsPeer(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("backup-targets peer %s: %w", sub, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, result, human); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, result, human)
 }

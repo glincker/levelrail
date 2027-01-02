@@ -7,6 +7,7 @@
 // at all), not a real zero reading.
 export interface AppResourceUsage {
   name: string
+  kind?: 'app' | 'database'
   cpu_percent?: number
   memory_usage_bytes?: number
   memory_limit_bytes?: number

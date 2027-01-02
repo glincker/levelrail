@@ -79,7 +79,7 @@ func runDNSHealthChecks(prog string, args []string, stdout, stderr io.Writer, lo
 				if target == "" {
 					target = h.IPAddress
 				}
-				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%s\n", h.ID, h.Type, target, h.Port, dashIfEmpty(h.ResourcePath))
+				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%s\n", h.ID, h.Type, target, h.Port, orDash(h.ResourcePath))
 			}
 			_ = tw.Flush()
 		})

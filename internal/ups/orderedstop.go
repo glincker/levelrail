@@ -202,7 +202,7 @@ func (s *Stopper) RestoreStep(ctx context.Context, wait time.Duration) (bool, er
 		if r.Stage != held[0].Stage {
 			break
 		}
-		if err := s.Workloads.SetSuspended(ctx, r.Ref, false); errors.Is(err, store.ErrDatabaseUpgradeActive) || errors.Is(err, store.ErrStartHeldByVolumeWork) {
+		if err := s.Workloads.SetSuspended(ctx, r.Ref, false); errors.Is(err, store.ErrDatabaseUpgradeActive) || errors.Is(err, store.ErrDatabaseRestoreHeld) || errors.Is(err, store.ErrStartHeldByVolumeWork) {
 			// Holding the row would block every later stage. If the upgrade or the volume work does not
 			// start it when it settles, it stays stopped until someone starts it by hand.
 			slog.Warn("ups: not started, other work holds it; start it by hand if it is still stopped afterwards", slog.String("resource", r.Ref.String()), slog.String("reason", err.Error()))

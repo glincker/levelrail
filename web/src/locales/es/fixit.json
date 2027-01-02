@@ -223,7 +223,8 @@
     "connecting": "Conectando...",
     "done": "Base de datos conectada.",
     "freeSpace": "Liberar espacio en disco",
-    "packageRegistries": "Abrir registros de paquetes"
+    "packageRegistries": "Abrir registros de paquetes",
+    "editCompose": "Editar el archivo compose"
   },
   "cta": {
     "channels": {

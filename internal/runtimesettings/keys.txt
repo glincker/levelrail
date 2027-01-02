@@ -102,6 +102,7 @@ alerts.default_5xx_min_requests
 alerts.default_5xx_percent
 alerts.default_crashloop_restarts
 alerts.defaults_enabled
+alerts.delivery_retry_cooldown
 alerts.deploy_outcome_timeout_seconds
 alerts.digest_schedule
 alerts.duration_regression_baseline
@@ -207,6 +208,7 @@ attention.sample_seconds
 audit.anchor_webhook_secret
 audit.anchor_webhook_url
 audit.verify_interval_minutes
+auth.account_mail_hourly_limit
 auth.engine_rate_limit_per_email
 auth.engine_rate_limit_per_ip
 auth.login_link_enabled
@@ -267,6 +269,7 @@ backup.restore_probe_timeout_seconds
 backup.retention_notice_above
 backup.retention_notice_days
 backup.run_window
+backup.s3_allow_private_networks
 backup.sftp_allow_private_networks
 backup.sftp_connect_timeout
 backup.sftp_idle_timeout
@@ -289,6 +292,7 @@ backup.storage_check_max_objects
 backup.storage_check_time_limit
 backup.storage_clean_max_items
 backup.storage_orphan_min_age
+backup.target_check_per_minute
 backup.target_probe_interval
 backup.upload_kb_per_sec
 backup.volume_report_max_files
@@ -467,6 +471,16 @@ charts.note_max_offset_days
 charts.notes_max_per_app
 chat.command_apps
 chat.command_deploys
+ci_runners.cpus
+ci_runners.enabled
+ci_runners.image
+ci_runners.label
+ci_runners.max
+ci_runners.memory_mb
+ci_runners.node
+ci_runners.pids
+ci_runners.repositories
+ci_runners.timeout
 cleanup.enabled
 cleanup.failing_floor
 cleanup.failing_window
@@ -748,8 +762,10 @@ databases.migration_lint_concurrency
 databases.migration_lint_max_bytes
 databases.migration_lint_max_findings
 databases.migration_lint_mode
+databases.oom_score_adj
 databases.params_max_connections
 databases.params_max_memory_mb
+databases.params_staged_warn_days
 databases.password_command_timeout_seconds
 databases.pooler_default
 databases.pooler_image
@@ -777,6 +793,7 @@ databases.stats_long_query_seconds
 databases.stats_max_databases
 databases.stats_size_interval_seconds
 databases.stats_timeout_seconds
+databases.upgrade_rehearsal_data_expansion
 databases.viewer_cache_seconds
 databases.volume_chown_timeout
 db.compact_min_free_percent
@@ -814,6 +831,7 @@ deploy.image_growth_warn_percent
 deploy.inline_source_keep
 deploy.inline_source_max_bytes
 deploy.inline_source_max_files
+deploy.instant_undo
 deploy.log_search_attempts
 deploy.log_search_matches
 deploy.log_search_timeout
@@ -837,6 +855,10 @@ deploy.watch_window
 deploy_candidate.default_ttl_seconds
 deploy_candidate.max_ttl_seconds
 deploy_candidate.sweep_interval_seconds
+deploy_impact.min_cpu_point_increase
+deploy_impact.min_memory_increase_mib
+deploy_impact.resource_ratio_percent
+deploy_impact.window
 deployments.summary_cache_seconds
 deploys.auto_retry
 deploys.auto_retry_backoff_seconds
@@ -914,6 +936,7 @@ dns.query_log_size
 dns.rate_limit_burst
 dns.rate_limit_qps
 dns.verify_provider_on_save
+docker.helper_remove_timeout_seconds
 docker.log_read_idle_seconds
 docker.log_read_max_seconds
 docker.log_reader_max_age_minutes
@@ -1047,6 +1070,8 @@ git.github_shared_app_slug
 git.github_shared_client_id
 git.gitlab_deployments
 git.gitlab_deployments_connections
+git.history_read_attempts
+git.history_read_delay
 git.lfs_hosts
 git.oauth_refresh_enabled
 git.oauth_refresh_failure_grace
@@ -1192,6 +1217,7 @@ ingress.cloudflare_ips_refresh
 ingress.cloudflare_ips_timeout
 ingress.dns01_all_hosts
 ingress.fallback_certs
+ingress.forwarder_tests_per_minute
 ingress.geoip_database
 ingress.internal_suffixes
 ingress.issue_for_wildcard_dns_hosts
@@ -1209,6 +1235,11 @@ ingress.trusted_proxy_preset
 ingress.unmatched_mode
 ingress.unmatched_redirect_url
 ingress.wellknown_max_bytes
+instabox.calls_per_minute
+instabox.default_ttl_secs
+instabox.max_boxes
+instabox.max_concurrent_execs
+instabox.snapshot_prompt_secs
 janitor.node_images_budget_gb
 janitor.node_images_budget_overrides
 janitor.remote_execute
@@ -1478,6 +1509,8 @@ otlp.ingest_max_records
 otlp.ingest_requests_per_min
 outage.interval
 outage.min_gap
+outage.notify_channels
+outage.notify_settle
 outage.probe_targets
 pages.analytics_retention_days
 pages.build_log_max_bytes
@@ -1668,6 +1701,21 @@ proxmox.address_lookups
 proxmox.backup_stale_after
 proxmox.backup_task_limit
 proxmox.timeout
+proxy.cert_retry_cooldown_seconds
+proxy.check_cpu_millis
+proxy.check_image_haproxy
+proxy.check_image_nginx
+proxy.check_memory_mb
+proxy.check_timeout_seconds
+proxy.checks_per_minute
+proxy.releases_keep
+proxy.repo_delivery_memory_days
+proxy.repo_interval_seconds
+proxy.repo_max_backoff_seconds
+proxy.repo_max_files
+proxy.repo_max_kb
+proxy.repo_max_parallel_checks
+proxy.repo_min_check_gap_seconds
 quota.default_max_apps
 quota.default_max_cpu
 quota.default_max_databases
@@ -1744,6 +1792,7 @@ retention.restore_history_days
 retention.revoked_token_days
 retention.run_history_days
 retention.status_incident_days
+retention.team_activity_days
 retention.usage_cost_days
 retention.used_link_days
 retention.webhook_delivery_days
@@ -1767,6 +1816,7 @@ runtime.tmpfs_max_bytes
 runtime.ulimit_bytes_max
 runtime.ulimit_count_max
 sandboxes.default_ttl_seconds
+sandboxes.expiry_warn_seconds
 sandboxes.max_active_per_user
 sandboxes.max_active_total
 sandboxes.max_ttl_seconds
@@ -1845,6 +1895,7 @@ sessions.idle_timeout
 sessions.max_lifetime
 sessions.max_per_user
 sessions.remember_days
+sessions.remember_idle
 setup.https_issuing_window_minutes
 setup.token_ttl
 sharing.deploy_logs_enabled
@@ -1912,6 +1963,8 @@ stacks.sync_sparse_watch_ms
 stacks.sync_tick_seconds
 stacks.sync_webhook_max_body_kb
 status_page.email_subscriptions
+status_page.max_pages
+status_page.response_chart
 status_page.subscribe_cooldown_minutes
 status_page.subscribe_per_hour
 status_page.subscriber_confirm_hours
@@ -1976,6 +2029,8 @@ telemetry.disk_budget_enforce
 telemetry.disk_budget_floor_mb
 telemetry.disk_budget_mb
 telemetry.disk_budget_warn_days
+telemetry.install_ping
+telemetry.install_ping_url
 telemetry.log_budget_mb
 telemetry.log_budget_warn_pct
 telemetry.log_search_all_max_apps
@@ -1983,6 +2038,7 @@ telemetry.log_search_all_max_rows
 telemetry.log_search_all_max_window
 telemetry.log_search_export_max_bytes
 telemetry.log_search_export_max_rows
+telemetry.log_volume_max_buckets
 telemetry.logs_retention
 telemetry.metrics_retention
 telemetry.retention_batch_pause
@@ -2103,6 +2159,7 @@ updates.fallback_mirrors
 updates.fallback_mirrors_max
 updates.fallback_release_base_url
 updates.offered_channels
+updates.release_notify_channels
 updates.restore_points_disk_share_pct
 updates.restore_points_keep
 updates.restore_points_max_mb
@@ -2144,5 +2201,22 @@ volumes.transfer_spool_dir
 volumes.transfer_timeout
 volumes.usage_alert_percent
 volumes.usage_sample_interval
+wake_ahead.enabled
+wake_ahead.lead
+wake_ahead.min_share
 webhook_deliveries.log_keep
+webhook_inbox.app_max_pending
+webhook_inbox.app_max_pending_bytes
+webhook_inbox.delivered_retention
+webhook_inbox.delivery_timeout
+webhook_inbox.enabled
+webhook_inbox.expiry_warn
+webhook_inbox.global_max_bytes
+webhook_inbox.max_body_bytes
+webhook_inbox.max_header_bytes
+webhook_inbox.pending_retention
+webhook_inbox.rate_per_hook_per_minute
+webhook_inbox.rate_per_ip_per_minute
+webhook_inbox.signature_tolerance
+webhook_inbox.wake_enabled
 webhooks.rejected_attention_after

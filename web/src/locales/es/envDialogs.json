@@ -132,7 +132,6 @@
     "upload": "Subir archivo .env",
     "content": "Pegar contenido .env",
     "noPairs": "No se encontraron pares clave=valor en {{name}}.",
-    "readError": "No se pudo leer {{name}}.",
     "preview": "Vista previa de importación",
     "key": "Clave",
     "value": "Valor",

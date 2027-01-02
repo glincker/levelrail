@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/cronexpr"
 )
@@ -462,6 +463,7 @@ func (rt *Router) handleTriggerBaseBackup(w http.ResponseWriter, r *http.Request
 	containerName := databaseContainerName(name)
 	go func() { //nolint:gosec // deliberately not r.Context(): see handleTriggerBackup's own identical reasoning, backups.go
 		defer endRun()
+		defer safego.RecoverThen("base backup run", func() { rt.failBaseBackupRun(name, historyID) })
 		if err := rt.baseBackupRunner.RunBaseBackup(context.Background(), historyID, name, containerName, req.TargetID); err != nil {
 			rt.logger.Error("api: base backup run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("database", name))
 		}
@@ -595,6 +597,7 @@ func (rt *Router) handleTriggerPITRRestore(w http.ResponseWriter, r *http.Reques
 	go func() { //nolint:gosec // deliberately not r.Context(): see handleTriggerRestore's own identical reasoning, restore.go
 		defer unlock()
 		defer clearBusy()
+		defer safego.RecoverThen("pitr restore", func() { rt.failPITRRestoreRun(name, historyID) })
 		if err := rt.pitrRestoreRunner.RunPITRRestore(runCtx, historyID, name, containerName, dataVolumeName, req.BaseBackupID, target); err != nil {
 			rt.logger.Error("api: pitr restore run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("database", name))
 		}

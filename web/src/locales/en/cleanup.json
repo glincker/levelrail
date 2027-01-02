@@ -321,7 +321,8 @@
     "reclaimable": "About {{size}} of unused Docker data can be reclaimed.",
     "risk": "Builds and deploys may fail if it runs out.",
     "seeUsage": "See what uses disk",
-    "dismiss": "Dismiss for now"
+    "dismiss": "Dismiss for now",
+    "meter": "{{percent}}% of disk used"
   },
   "diskBudget": {
     "title": "Free space down to the budget",

@@ -82,7 +82,12 @@
     "sleep": "Veille en cas d'inactivité",
     "startAfter": "Démarrer après",
     "identity": "Identité de charge de travail",
-    "devices": "Périphériques"
+    "webhookInbox": "Boîte de réception des webhooks",
+    "devices": "Périphériques",
+    "startCommand": "Commande de démarrage",
+    "publishedPorts": "Ports publiés",
+    "dnsNames": "Noms DNS internes",
+    "processUser": "Utilisateur du processus"
   },
   "chips": {
     "on": "Activé",
@@ -254,7 +259,8 @@
       "retry": "Prochaine tentative dans {{seconds}} s",
       "deploy": "Le dernier déploiement a échoué",
       "log": "Erreur dans les journaux",
-      "condition": "Pas prête"
+      "condition": "Pas prête",
+      "createFailedNext": "Corrigez cette cause, puis redémarrez l’application."
     },
     "history": {
       "title": "Historique des redémarrages",

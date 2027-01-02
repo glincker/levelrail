@@ -11,7 +11,7 @@ out="${3:?usage: build-npm-packages.sh <tag> <dist-dir> <out-dir>}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 version="${tag#v}"
 # Shared across all nine packages so npm search and scanners see one story.
-keywords='"keywords": ["levelrail", "deploy", "paas", "self-hosted", "cli", "docker", "nextjs", "coolify-alternative", "vercel-alternative", "mcp", "devops"],'
+keywords='"keywords": ["levelrail", "deploy", "paas", "self-hosted", "cli", "docker", "nextjs", "coolify-alternative", "vercel-alternative", "mcp", "devops", "heroku-alternative", "netlify-alternative", "open-source"],'
 
 platforms="linux:amd64:linux:x64 linux:arm64:linux:arm64 darwin:amd64:darwin:x64 darwin:arm64:darwin:arm64 windows:amd64:win32:x64 windows:arm64:win32:arm64"
 
@@ -105,7 +105,7 @@ cat >"$main/package.json" <<EOF
 {
   "name": "levelrail-cli",
   "version": "${version}",
-  "description": "Command line client for Levelrail, a self-hosted deployment platform",
+  "description": "Command line client for Levelrail, the open source self-hosted PaaS",
   "license": "Apache-2.0",
   "repository": { "type": "git", "url": "git+https://github.com/glincker/levelrail.git", "directory": "deploy/packaging/npm" },
   "homepage": "https://levelrail.com",
@@ -134,7 +134,7 @@ forwarder() {
 {
   "name": "${name}",
   "version": "${version}",
-  "description": "Command line client for Levelrail, a self-hosted deployment platform (forwards to levelrail-cli)",
+  "description": "Command line client for Levelrail, the open source self-hosted PaaS (forwards to levelrail-cli)",
   "license": "Apache-2.0",
   "repository": { "type": "git", "url": "git+https://github.com/glincker/levelrail.git", "directory": "deploy/packaging/npm/forwarders" },
   "homepage": "https://levelrail.com",

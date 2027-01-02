@@ -53,8 +53,9 @@ async function request(
   return (await res.json()) as OplogCapture
 }
 
-export function useOplogCapture(database: string) {
+export function useOplogCapture(database: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: oplogCaptureKeys.detail(database),
     queryFn: ({ signal }) => request(database, { signal: readSignal(signal) }),
     refetchInterval: (query) =>

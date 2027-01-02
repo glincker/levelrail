@@ -81,6 +81,6 @@ func printFollowedEntry(w io.Writer, of outputFlags, e auditLogEntryResource) er
 	if of.Format == outputJSON || of.Format == outputNDJSON {
 		return writeJSONLine(w, e)
 	}
-	_, err := fmt.Fprintf(w, "%s  %s  %s (%s)  %s  %s  %s  %d\n", e.ID, e.CreatedAt, e.ActorName, e.ActorType, dashIfEmpty(e.AgentName), e.Method, e.Path, e.StatusCode)
+	_, err := fmt.Fprintf(w, "%s  %s  %s (%s)  %s  %s  %s  %d\n", e.ID, e.CreatedAt, e.ActorName, e.ActorType, orDash(e.AgentName), e.Method, e.Path, e.StatusCode)
 	return err
 }

@@ -16,6 +16,7 @@ function show(host: string) {
   const qc = new QueryClient()
   qc.setQueryData(ingressSettingsKeys.all, {
     apps_base_domain: 'apps.example.com',
+    public_https_port: 8443,
   })
   return render(
     <QueryClientProvider client={qc}>
@@ -31,5 +32,8 @@ describe('AppUrlSource', () => {
     first.unmount()
     show('shop.example.org')
     expect(screen.getByText('urlSource.own')).toBeTruthy()
+    expect(
+      screen.getByRole('link', { name: 'shop.example.org' }),
+    ).toHaveAttribute('href', 'https://shop.example.org:8443')
   })
 })

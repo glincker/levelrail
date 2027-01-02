@@ -632,5 +632,71 @@
     "following": "Following",
     "title": "Followed apps",
     "enablePush": "Turn on browser push under Settings, Notification channels to get deploy notices."
+  },
+  "sinceVisit": {
+    "title": "Since your last visit",
+    "deploys": "Deploys",
+    "failures": "Failures",
+    "restarts": "Restarts",
+    "rollbacks": "Rollbacks",
+    "alerts": "Alerts",
+    "action": {
+      "logs": "See what failed",
+      "deploys": "Open deploys",
+      "alerts": "Open alerts"
+    },
+    "row": {
+      "failed": "Deploy of {{name}} failed",
+      "deployed": "{{name}} was deployed",
+      "restarted": "{{name}} was restarted",
+      "rolledBack": "{{name}} was rolled back",
+      "alert": "Alert: {{name}}"
+    }
+  },
+  "fixSafe": {
+    "button": "Fix all safe ({{count}})",
+    "title": "Fix all safe problems",
+    "description": "These run one at a time. Nothing is restarted or redeployed.",
+    "confirm": "Run {{count}} actions",
+    "pending": "Running",
+    "close": "Close",
+    "change": {
+      "backup-now": "Back up {{name}} now",
+      "drill-now": "Restore the latest backup of {{name}} into a scratch copy",
+      "run-task": "Run the failing scheduled task of {{name}} once"
+    },
+    "state": {
+      "waiting": "Waiting",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "slow": "Still running",
+      "busy": "Already running"
+    },
+    "copyNote": "Copy retries need a password, so run those from their own row."
+  },
+  "swimlane": {
+    "title": "Fleet health",
+    "windowLabel": "Time window",
+    "window": {
+      "day": "24 hours",
+      "week": "7 days"
+    },
+    "status": {
+      "up": "Up",
+      "degraded": "Degraded",
+      "down": "Down",
+      "stopped": "Stopped",
+      "unknown": "No data"
+    },
+    "segment": "{{name}}: {{status}}, {{from}} to {{to}}",
+    "marker": {
+      "deploy": "Deploy of {{name}}, {{at}}",
+      "deploy_failed": "Failed deploy of {{name}}, {{at}}",
+      "alert": "Alert {{label}} on {{name}}, {{at}}"
+    },
+    "note": "Up means no alert or restart was recorded.",
+    "truncated_one": "Showing the first {{count}} app.",
+    "truncated_other": "Showing the first {{count}} apps."
   }
 }

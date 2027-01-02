@@ -2,13 +2,11 @@ import { Suspense, lazy, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useRouter } from '@tanstack/react-router'
 import { CircleAlertGlassIcon, XGlassIcon } from '@thesvg/ui-react'
-import {
-  Alert,
-  AlertAction,
-  AlertDescription,
-  AlertTitle,
-} from '@/components/ui/alert'
+import { FillBar } from '@/components/kit/FillBar'
+import { TONE } from '@/components/kit/tone'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 import { assessDiskPressure } from '../lib/diskPressure'
 import { formatBytes } from '../lib/format'
 import { useDiskFloors } from '../queries/diskFloors'
@@ -75,68 +73,115 @@ export function DiskPressureBanner({
     return null
   }
 
+  const tone = pressure.level === 'critical' ? 'danger' : 'warning'
+  const usedPercent = Math.round(100 - pressure.freePercent)
+  const dismissLabel = t('pressure.dismiss', {
+    defaultValue: 'Dismiss for now',
+  })
+
   return (
-    <Alert
-      variant={pressure.level === 'critical' ? 'destructive' : 'default'}
-      className="rounded-none border-x-0 border-t-0"
+    <Card
+      role="alert"
+      size="sm"
+      className={cn(
+        'mb-4 shrink-0 rounded-xl ring-0 border',
+        TONE[tone].border,
+      )}
     >
-      <CircleAlertGlassIcon className="text-tone-danger" size="1.4em" />
-      <AlertTitle>
-        {pressure.level === 'critical'
-          ? t('pressure.critical', { defaultValue: 'Disk almost full' })
-          : t('pressure.low', { defaultValue: 'Disk space is getting low' })}
-      </AlertTitle>
-      <AlertDescription>
-        {t('pressure.free', {
-          defaultValue: '{{size}} free ({{percent}}%) on the data volume.',
-          size: formatBytes(pressure.freeBytes),
-          percent: pressure.freePercent.toFixed(1),
-        })}{' '}
-        {pressure.reclaimableBytes > 0
-          ? `${t('pressure.reclaimable', {
-              defaultValue:
-                'About {{size}} of unused Docker data can be reclaimed.',
-              size: formatBytes(pressure.reclaimableBytes),
-            })} `
-          : ''}
-        {t('pressure.risk', {
-          defaultValue: 'Builds and deploys may fail if it runs out.',
-        })}
-        <DiskForecastLine canLink={Boolean(router)} />
-        <span className="mt-2 block">
-          {diskFix ? (
-            <FixAction fix={diskFix} />
-          ) : (
-            <Suspense fallback={null}>
-              <CleanUpDockerDialog />
-            </Suspense>
+      <CardContent className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className={cn(
+            'flex size-8 shrink-0 items-center justify-center rounded-full',
+            TONE[tone].soft,
+            TONE[tone].text,
           )}
-          {router && !onStoragePage ? (
-            <Link
-              to="/storage"
-              className="ml-3 font-medium underline underline-offset-4"
-            >
-              {t('pressure.seeUsage', { defaultValue: 'See what uses disk' })}
-            </Link>
-          ) : null}
+        >
+          <CircleAlertGlassIcon className="size-4.5" />
         </span>
-      </AlertDescription>
-      <AlertAction>
+        {/* A fix panel is too wide to sit beside the text, so it stays below. */}
+        <div
+          className={cn(
+            'flex min-w-0 flex-1 flex-col gap-3',
+            !diskFix && 'sm:flex-row sm:items-center',
+          )}
+        >
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <p className="font-medium">
+              {pressure.level === 'critical'
+                ? t('pressure.critical', { defaultValue: 'Disk almost full' })
+                : t('pressure.low', {
+                    defaultValue: 'Disk space is getting low',
+                  })}
+            </p>
+            <p className="text-muted-foreground wrap-anywhere">
+              {t('pressure.free', {
+                defaultValue:
+                  '{{size}} free ({{percent}}%) on the data volume.',
+                size: formatBytes(pressure.freeBytes),
+                percent: pressure.freePercent.toFixed(1),
+              })}{' '}
+              {pressure.reclaimableBytes > 0
+                ? `${t('pressure.reclaimable', {
+                    defaultValue:
+                      'About {{size}} of unused Docker data can be reclaimed.',
+                    size: formatBytes(pressure.reclaimableBytes),
+                  })} `
+                : ''}
+              {t('pressure.risk', {
+                defaultValue: 'Builds and deploys may fail if it runs out.',
+              })}
+              <DiskForecastLine canLink={Boolean(router)} />
+            </p>
+            <FillBar
+              value={usedPercent}
+              tone={tone}
+              label={t('pressure.meter', {
+                defaultValue: '{{percent}}% of disk used',
+                percent: usedPercent,
+              })}
+              className="max-w-md"
+            />
+          </div>
+          <div
+            className={cn(
+              'flex flex-wrap items-center gap-3',
+              diskFix ? '' : 'sm:shrink-0 sm:justify-end',
+            )}
+          >
+            {diskFix ? (
+              <div className="w-full">
+                <FixAction fix={diskFix} compact />
+              </div>
+            ) : (
+              <Suspense fallback={null}>
+                <CleanUpDockerDialog />
+              </Suspense>
+            )}
+            {router && !onStoragePage ? (
+              <Link
+                to="/storage"
+                className="font-medium underline underline-offset-4"
+              >
+                {t('pressure.seeUsage', { defaultValue: 'See what uses disk' })}
+              </Link>
+            ) : null}
+          </div>
+        </div>
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label={t('pressure.dismiss', {
-            defaultValue: 'Dismiss for now',
-          })}
-          title={t('pressure.dismiss', { defaultValue: 'Dismiss for now' })}
+          className="shrink-0"
+          aria-label={dismissLabel}
+          title={dismissLabel}
           onClick={() => {
             setDismissedLevel(pressure.level)
           }}
         >
-          <XGlassIcon size="1.4em" />
+          <XGlassIcon size="1.4em" aria-hidden="true" />
         </Button>
-      </AlertAction>
-    </Alert>
+      </CardContent>
+    </Card>
   )
 }

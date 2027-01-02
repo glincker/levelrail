@@ -10,7 +10,6 @@
   },
   "header": "First line holds the column names",
   "emptyNull": "Empty cells become NULL",
-  "unreadable": "The file could not be read.",
   "preview": "First rows of the file",
   "fills": "Table column for {{column}}",
   "skip": "Skip",

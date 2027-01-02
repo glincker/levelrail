@@ -1,6 +1,12 @@
 package docker
 
-import "context"
+import (
+	"context"
+	"errors"
+)
+
+// ErrCannotPrePull marks a node that cannot pull on request, so a caller goes on without the pre-pull.
+var ErrCannotPrePull = errors.New("this node cannot pre-pull an image")
 
 // ImagePuller pulls an image onto the node's own image store ahead of use.
 type ImagePuller interface {

@@ -7,11 +7,13 @@ package preflight
 import (
 	"context"
 	"os"
-	"strconv"
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/envnum"
+	"github.com/glincker/levelrail/internal/envread"
 	"github.com/glincker/levelrail/internal/policy"
+	"github.com/glincker/levelrail/internal/willitfit"
 )
 
 // Status is one check's outcome.
@@ -95,6 +97,9 @@ type Env struct {
 	// ImageVolumes lists the VOLUME paths of a locally present image, never pulling.
 	ImageVolumes func(ctx context.Context, ref string) ([]string, error)
 	GPUFit       func(ctx context.Context, nodeID string) error
+	// ServerFit is the target server without the app under check; nil skips the check.
+	ServerFit     func(ctx context.Context, nodeID string) (willitfit.Server, error)
+	FitThresholds willitfit.Thresholds
 	// NodeBlocked is why the node refuses new builds and deploys, "" when it does not.
 	NodeBlocked func(ctx context.Context, nodeID string) string
 	// HideHostNumbers keeps each check's status but leaves the node's disk and memory figures out of its message.
@@ -131,11 +136,11 @@ const (
 // LimitsFromEnv reads the thresholds, falling back to defaults.
 func LimitsFromEnv() Limits {
 	return Limits{
-		Timeout:        envDuration(envTimeout, defaultTimeout),
+		Timeout:        envread.Duration(envTimeout, defaultTimeout),
 		MinMemoryBytes: envInt(envMinMemory, defaultMinMemory),
 		DiskFactor:     envFloat(envDiskFactor, defaultDiskFactor),
 		MinFreeDisk:    envInt(envMinFreeDisk, defaultMinFreeDisk),
-		ImageCacheTTL:  envDuration(envImageCacheTTL, defaultImageCacheTTL),
+		ImageCacheTTL:  envread.Duration(envImageCacheTTL, defaultImageCacheTTL),
 	}
 }
 
@@ -155,25 +160,12 @@ func (l Limits) withDefaults() Limits {
 	return l
 }
 
-func envDuration(key string, def time.Duration) time.Duration {
-	if d, err := time.ParseDuration(os.Getenv(key)); err == nil && d > 0 {
-		return d
-	}
-	return def
-}
-
 func envInt(key string, def int64) int64 {
-	if n, err := strconv.ParseInt(os.Getenv(key), 10, 64); err == nil && n > 0 {
-		return n
-	}
-	return def
+	return envnum.Int64Pos(os.Getenv(key), def)
 }
 
 func envFloat(key string, def float64) float64 {
-	if f, err := strconv.ParseFloat(os.Getenv(key), 64); err == nil && f > 0 {
-		return f
-	}
-	return def
+	return envnum.FloatPos(os.Getenv(key), def)
 }
 
 type checkFunc func(ctx context.Context) []Check
@@ -189,6 +181,7 @@ func Run(ctx context.Context, req Request, env Env) Report {
 		func(c context.Context) []Check { return checkHostPort(c, req, env) },
 		func(c context.Context) []Check { return checkImageAndDisk(c, req, env) },
 		func(c context.Context) []Check { return checkMemory(c, req, env) },
+		func(c context.Context) []Check { return checkServerFit(c, req, env) },
 		func(c context.Context) []Check { return checkGit(c, req, env) },
 		func(_ context.Context) []Check { return checkEnv(req) },
 		func(_ context.Context) []Check { return checkMounts(req) },

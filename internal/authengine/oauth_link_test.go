@@ -97,3 +97,42 @@ func TestRefuseEmailLink(t *testing.T) {
 		t.Errorf("code = %q", flow.code)
 	}
 }
+
+func TestEmailTrusted(t *testing.T) {
+	const provider, email = store.OAuthProviderOIDC, "dev@example.com"
+	passed := func(verified bool) *oauthFlow {
+		f := &oauthFlow{}
+		f.record(OAuthIdentityFacts{Provider: provider, ProviderUserID: "sub", Email: "Dev@Example.com", EmailVerified: verified})
+		f.identify(provider, "sub")
+		return f
+	}
+	refused := passed(true)
+	refused.fail(OAuthErrDomainNotAllowed)
+	ungated := &oauthFlow{}
+	ungated.record(OAuthIdentityFacts{Provider: provider, ProviderUserID: "sub", Email: email, EmailVerified: true})
+	cases := []struct {
+		name            string
+		flow            *oauthFlow
+		provider, email string
+		want            bool
+	}{
+		{"verified and gate passed", passed(true), provider, email, true},
+		{"provider did not verify the email", passed(false), provider, email, false},
+		{"gate refused the sign-in", refused, provider, email, false},
+		{"gate never passed", ungated, provider, email, false},
+		{"another address", passed(true), provider, "other@example.com", false},
+		{"another provider", passed(true), store.OAuthProviderGoogle, email, false},
+		{"outside a platform sign-in", nil, provider, email, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := context.Background()
+			if tc.flow != nil {
+				ctx = context.WithValue(ctx, flowKey{}, tc.flow)
+			}
+			if got, err := emailTrusted(ctx, tc.provider, tc.email); err != nil || got != tc.want {
+				t.Errorf("emailTrusted = %v, %v, want %v", got, err, tc.want)
+			}
+		})
+	}
+}

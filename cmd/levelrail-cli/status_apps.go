@@ -41,7 +41,9 @@ type statusAppRow struct {
 	LastDeploy *statusAppDeploy `json:"last_deploy,omitempty"`
 	URL        string           `json:"url,omitempty"`
 	URLs       []string         `json:"urls"`
-	Error      string           `json:"error,omitempty"`
+	// InstantUndo is set for a single named app only.
+	InstantUndo *apiclient.InstantUndoStatus `json:"instant_undo,omitempty"`
+	Error       string                       `json:"error,omitempty"`
 	// NextCommand is set when the app or its last deploy failed.
 	NextCommand string `json:"next_command,omitempty"`
 }
@@ -96,6 +98,7 @@ func collectStatusApp(ctx context.Context, client *Client, name string) (statusA
 		return statusAppRow{}, fmt.Errorf("get app %q: %w", name, err)
 	}
 	r := newStatusAppRow(app, domainURLBuilder(ctx, client))
+	r.InstantUndo = app.InstantUndo
 	list, err := client.ListDeployments(ctx, apiclient.DeploymentListOptions{App: name, Limit: statusAppDeployScan})
 	if err != nil {
 		r.Error = "deploys unavailable (" + statusReason(err) + ")"
@@ -217,7 +220,7 @@ func printStatusApp(w io.Writer, st clistyle.Styler, prog string, r statusAppRow
 	p("Health", health)
 	running := shortSHA(r.Commit)
 	if r.Commit == "" {
-		running = "no commit recorded, image " + asciiName(dashIfEmpty(r.Image), 2*statusWidth)
+		running = "no commit recorded, image " + asciiName(orDash(r.Image), 2*statusWidth)
 	} else if r.Branch != "" {
 		running += " on " + asciiName(r.Branch, statusWidth)
 	}
@@ -236,6 +239,9 @@ func printStatusApp(w io.Writer, st clistyle.Styler, prog string, r statusAppRow
 		last = st.Muted(r.Error)
 	}
 	p("Last deploy", last)
+	if line := instantUndoLine(r.InstantUndo); line != "" {
+		p("Instant undo", line)
+	}
 	if len(r.URLs) == 0 {
 		p("URL", "none")
 	}
@@ -262,7 +268,7 @@ func printStatusApps(w io.Writer, st clistyle.Styler, prog string, rows []status
 		if r.Error != "" {
 			last = r.Error
 		}
-		table.add(appStateMark(r.State), asciiName(r.App, statusWidth), asciiName(r.Health, statusNameWidth), shortSHA(r.Commit), last, dashIfEmpty(r.URL))
+		table.add(appStateMark(r.State), asciiName(r.App, statusWidth), asciiName(r.Health, statusNameWidth), shortSHA(r.Commit), last, orDash(r.URL))
 	}
 	table.render(w, st, clistyle.UnicodeOK(clistyle.Lookup(rawLookupEnv)))
 	for _, r := range rows {

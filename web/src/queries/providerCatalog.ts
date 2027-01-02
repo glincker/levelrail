@@ -12,6 +12,7 @@ import {
   type ProviderCatalogEntry,
 } from '../lib/nodeProviders/catalog'
 import { readSignal } from '../lib/apiRequest'
+import { SLOW_STALE_MS } from '../lib/queryStale'
 
 // Literal keys keep this module free of the heavier query modules it only invalidates.
 const NODE_PROVIDERS_KEY = ['node-providers'] as const
@@ -38,6 +39,7 @@ export function useProviderCatalog(enabled = true) {
   return useQuery<ProviderCatalogEntry[]>({
     enabled,
     queryKey: providerCatalogKey,
+    staleTime: SLOW_STALE_MS,
     queryFn: async ({ signal }) => {
       const res = await fetch('/api/v1/node-providers', {
         signal: readSignal(signal),

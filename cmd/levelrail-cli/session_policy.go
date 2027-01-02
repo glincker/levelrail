@@ -21,7 +21,8 @@ func sessionPolicyUsage(prog string) string {
   %[1]s session-policy clear <team-id>              remove a team's policy
   %[1]s session-policy effective                    show the policy that applies to you and your address
   %[1]s session-policy instance                     show the limits that apply to everyone
-  %[1]s session-policy instance-set [--max-age 24h] [--idle 8h|off] [--remember-days N] [--max-sessions N] [--notice 5m] [--yes]
+  %[1]s session-policy instance-set [--max-age 24h] [--idle 8h|off] [--remember-days N] [--remember-idle 168h|off]
+                                                    [--max-sessions N] [--notice 5m] [--yes]
                                                     change them; omitted values stay, team policies can only tighten them
   %[1]s session-policy sign-out-everyone --yes      end every dashboard session (API tokens keep working)
 
@@ -163,7 +164,7 @@ func sessionCapLabel(n int, onLimit string) string {
 }
 
 func (c cliCtx) runInstanceSessionPolicySet(args []string) int {
-	var maxAge, idle, notice string
+	var maxAge, idle, rememberIdle, notice string
 	var remember, maxSessions int
 	var yes bool
 	return c.runAPI("session-policy instance-set", "session-policy instance-set [limit flags] [flags]", args,
@@ -171,6 +172,7 @@ func (c cliCtx) runInstanceSessionPolicySet(args []string) int {
 			fs.StringVar(&maxAge, "max-age", "", "longest a session lasts after sign-in, 15m to 2160h")
 			fs.StringVar(&idle, "idle", "", "sign out after this long unused, 5m to 2160h, or off")
 			fs.IntVar(&remember, "remember-days", 0, "days a session lasts with Keep me signed in, 0 to 90, 0 hides the choice")
+			fs.StringVar(&rememberIdle, "remember-idle", "", "sign a kept session out after this long unused, 5m to 2160h, or off")
 			fs.IntVar(&maxSessions, "max-sessions", 0, "sessions one person can hold, the oldest is signed out over it, 0 for no limit")
 			fs.StringVar(&notice, "notice", "", "warn this long before a session ends, 1m to 1h")
 			fs.BoolVar(&yes, "yes", false, "accept longer sessions, or ending sessions that are live now")
@@ -189,6 +191,11 @@ func (c cliCtx) runInstanceSessionPolicySet(args []string) int {
 					req.IdleTimeout = &idle
 				case "remember-days":
 					req.RememberDays = &remember
+				case "remember-idle":
+					if rememberIdle == "off" {
+						rememberIdle = ""
+					}
+					req.RememberIdle = &rememberIdle
 				case "max-sessions":
 					req.MaxSessions = &maxSessions
 				case "notice":
@@ -199,7 +206,7 @@ func (c cliCtx) runInstanceSessionPolicySet(args []string) int {
 				changed = true
 			})
 			if !changed {
-				return nil, nil, errors.New("nothing to change: pass at least one of --max-age, --idle, --remember-days, --max-sessions, --notice")
+				return nil, nil, errors.New("nothing to change: pass at least one of --max-age, --idle, --remember-days, --remember-idle, --max-sessions, --notice")
 			}
 			p, err := cl.SetInstanceSessionPolicy(ctx, req)
 			var apiErr *apiclient.APIError
@@ -232,7 +239,7 @@ func (c cliCtx) printInstanceSessionPolicy(p apiclient.InstanceSessionPolicy) fu
 	return func() {
 		remember, perPerson := "off", "no limit"
 		if p.RememberDays > 0 {
-			remember = fmt.Sprintf("%d days", p.RememberDays)
+			remember = fmt.Sprintf("%d days, idle timeout %s", p.RememberDays, orOff(p.RememberIdle))
 		}
 		if p.MaxSessions > 0 {
 			perPerson = fmt.Sprintf("%d (evict_oldest)", p.MaxSessions)

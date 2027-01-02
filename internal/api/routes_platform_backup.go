@@ -18,6 +18,12 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	// Restore test: newest backup into a throwaway container, result kept in the drill history.
 	mux.HandleFunc("POST /api/v1/databases/{name}/restore-test", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleStartDatabaseRestoreTest))
 	mux.HandleFunc("GET /api/v1/databases/{name}/restore-test", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleGetDatabaseRestoreTest))
+	// Rehearse a major upgrade on a throwaway copy of the newest backup; the database is not touched.
+	mux.HandleFunc("POST /api/v1/databases/{name}/upgrade-rehearsal", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleStartUpgradeRehearsal(rt.upgradeRehearsals)))
+	// Latest upgrade rehearsal of a database since the control plane started.
+	mux.HandleFunc("GET /api/v1/databases/{name}/upgrade-rehearsal", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleGetUpgradeRehearsal(rt.upgradeRehearsals)))
+	// Stop a running upgrade rehearsal and destroy its copy.
+	mux.HandleFunc("DELETE /api/v1/databases/{name}/upgrade-rehearsal", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleCancelUpgradeRehearsal(rt.upgradeRehearsals)))
 	// Restore drill cadence of one database.
 	mux.HandleFunc("GET /api/v1/databases/{name}/drill-schedule", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleGetDatabaseDrillSchedule))
 	// Set the unattended restore drill cadence of one database.

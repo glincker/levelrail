@@ -1,0 +1,97 @@
+{
+  "title": "Webhook-Eingang",
+  "description": "Signierte Webhooks für diese App annehmen, speichern und erneut senden.",
+  "empty": {
+    "title": "Noch keine Eingangs-Hooks",
+    "turnOn": "Der Eingang ist standardmäßig aus. Ein Instanzadministrator muss zuerst die Einstellung webhook_inbox.enabled aktivieren.",
+    "url": "Absender müssen die Eingangs-URL verwenden, die beim Erstellen eines Hooks angezeigt wird, nicht die Adresse der App.",
+    "openSetting": "Einstellung öffnen"
+  },
+  "mode": {
+    "github": "GitHub-Signatur",
+    "timestamped": "Signatur mit Zeitstempel",
+    "stripe": "Stripe-Signatur",
+    "slack": "Slack-Signatur",
+    "gitlab": "GitLab-Signaturtoken",
+    "standard-webhooks": "Standard Webhooks"
+  },
+  "disabled": "Deaktiviert",
+  "disable": "Deaktivieren",
+  "enable": "Aktivieren",
+  "delete": "Löschen",
+  "cancel": "Abbrechen",
+  "failed": "Änderung am Eingang fehlgeschlagen",
+  "deleteTitle": "{{name}} löschen?",
+  "deleteDescription": "Die URL funktioniert nicht mehr und gespeicherte Webhooks werden entfernt.",
+  "replayTitle": "Diesen Webhook erneut senden?",
+  "replayDescription": "{{app}} erhält ihn erneut und führt die Aktion möglicherweise noch einmal aus.",
+  "create": {
+    "open": "Neuer Eingangs-Hook",
+    "title": "Neuer Eingangs-Hook",
+    "subtitle": "Jeder Hook erhält eine eigene URL und ein eigenes Signaturgeheimnis.",
+    "name": "Name",
+    "nameHint": "Kleinbuchstaben, Ziffern und Bindestriche",
+    "mode": "Signaturtyp",
+    "targetPath": "Pfad in der App",
+    "secret": "Signaturgeheimnis",
+    "secretHint": "Den erzeugten Wert behalten oder den des Absenders einfügen. Stripe, Slack und GitLab geben eigene aus. Stripe zeigt ihn erst nach dem Hinzufügen der URL: zuerst einen Platzhalter eintragen und danach ändern.",
+    "submit": "Hook erstellen"
+  },
+  "created": {
+    "title": "Jetzt kopieren",
+    "subtitle": "Sie werden nur einmal angezeigt. Absender müssen diese Eingangs-URL verwenden.",
+    "url": "Eingangs-URL",
+    "secret": "Signaturgeheimnis",
+    "copy": "{{what}} kopieren",
+    "done": "Fertig"
+  },
+  "deliveries": {
+    "show": "Zustellungen",
+    "empty": "Noch keine Webhooks empfangen.",
+    "attempts": "Versuche: {{count}}",
+    "view": "Ansehen",
+    "replay": "Erneut senden",
+    "sent": "Webhook an die App gesendet",
+    "replayFailed": "Erneutes Senden fehlgeschlagen"
+  },
+  "payload": {
+    "title": "Gespeicherter Webhook",
+    "subtitle": "Sensible Werte sind maskiert.",
+    "binary": "Binärinhalt, nicht angezeigt."
+  },
+  "secret": {
+    "change": "Geheimnis ändern",
+    "title": "Neues Geheimnis für {{name}}",
+    "subtitle": "Das alte Geheimnis gilt sofort nicht mehr.",
+    "submit": "Geheimnis speichern"
+  },
+  "status": {
+    "pending": "Ausstehend",
+    "delivered": "Zugestellt"
+  },
+  "refusal": {
+    "line": "Zuletzt abgelehnt: {{reason}}. Anzahl: {{count}}, {{when}}.",
+    "reason": {
+      "bad_signature": "ungültige Signatur",
+      "headers_too_large": "Header zu groß",
+      "body_too_large": "Inhalt zu groß",
+      "rate_limited": "zu viele Anfragen",
+      "inbox_full": "Eingang voll",
+      "server_full": "Serverspeicher voll",
+      "secret_unavailable": "Signaturgeheimnis nicht verfügbar"
+    }
+  },
+  "path": {
+    "change": "Pfad bearbeiten",
+    "title": "Pfad für {{name}}",
+    "subtitle": "Wiederholungen und Testsendungen verwenden diesen Pfad.",
+    "submit": "Pfad speichern"
+  },
+  "test": {
+    "send": "Test senden",
+    "title": "Test an {{name}} senden?",
+    "description": "{{app}} erhält ein signiertes Beispiel und reagiert möglicherweise darauf.",
+    "ok": "Die App antwortete mit {{code}}",
+    "failed": "Testsendung fehlgeschlagen"
+  }
+}

@@ -136,6 +136,7 @@ func readFileString(path string) (string, error) {
 func domainsPoliciesUsageLines(prog string) string {
 	return fmt.Sprintf(`  %[1]s domains headers <verb> <app> <domain>      request and response header rules and presets
   %[1]s domains forwarders <verb> <app> <domain>   path rules that forward to another app, a URL, or redirect
+  %[1]s domains explain <app> <domain> [--path /]  why a request goes where it does
   %[1]s domains geo <verb> <app> <domain>          allow or deny visitors by country
   %[1]s domains shield <verb> <app> <domain>       per-client rate, concurrency, body size and bad bot limits, under-attack mode
   %[1]s domains cache <verb> <app> <domain>        ingress response cache rules, purge and stats

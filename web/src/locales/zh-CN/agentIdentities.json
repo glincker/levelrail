@@ -153,6 +153,19 @@
       "exact": "精确撤销",
       "restorePoint": "还原点",
       "none": "无法撤销"
+    },
+    "order": "按此顺序执行",
+    "covered": "已包含在上面的第 {{position}} 步中",
+    "blocked": {
+      "incomplete_history": "不撤销：之后的更改列表不完整",
+      "unknown_resource": "不撤销：无法得知此步骤更改了什么",
+      "unknown_time": "不撤销：更改顺序未知",
+      "later_change": "不撤销：之后其他人或后续会话又更改了该资源",
+      "unmatched_change": "不撤销：有一项之后的更改无法对应到资源",
+      "irreversible": "不撤销：没有可用于撤销的记录",
+      "no_start_state": "不撤销：会话开始前的状态没有还原点",
+      "reused": "不撤销：资源在删除后又被更改",
+      "deleted": "不撤销：资源已删除，无法找回"
     }
   },
   "timeline": {

@@ -9,14 +9,8 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+import { TableCell, TableRow } from '@/components/ui/table'
+import { WindowedTable } from '@/components/ui/windowed-table'
 import { useIsRoot } from '@/hooks/useIsRoot'
 import { saveCsvText } from '@/lib/csvExport'
 import {
@@ -140,83 +134,73 @@ export function NetworkRegisterPage() {
           </div>
           <Card className="overflow-x-auto">
             <h2 className="px-4 pt-3 font-semibold">{t('addresses')}</h2>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('col.address')}</TableHead>
-                  <TableHead>{t('col.scope')}</TableHead>
-                  <TableHead>{t('col.source')}</TableHead>
-                  <TableHead>{t('col.owner')}</TableHead>
+            <WindowedTable
+              columns={[
+                t('col.address'),
+                t('col.scope'),
+                t('col.source'),
+                t('col.owner'),
+              ]}
+              rows={shown.addresses}
+              rowHeight={48}
+              renderRow={(a) => (
+                <TableRow key={a.address}>
+                  <TableCell className="font-mono">
+                    {a.address}{' '}
+                    {a.conflict && (
+                      <Badge variant="destructive">{t('conflict')}</Badge>
+                    )}
+                  </TableCell>
+                  <TableCell>{t(`scope.${a.scope}`)}</TableCell>
+                  <TableCell>
+                    {a.sources.map((s) => t(`source.${s}`)).join(', ')}
+                  </TableCell>
+                  <TableCell>
+                    <Owners row={a} />
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {shown.addresses.map((a) => (
-                  <TableRow key={a.address}>
-                    <TableCell className="font-mono">
-                      {a.address}{' '}
-                      {a.conflict && (
-                        <Badge variant="destructive">{t('conflict')}</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell>{t(`scope.${a.scope}`)}</TableCell>
-                    <TableCell>
-                      {a.sources.map((s) => t(`source.${s}`)).join(', ')}
-                    </TableCell>
-                    <TableCell>
-                      <Owners row={a} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+              )}
+            />
           </Card>
           <Card className="overflow-x-auto">
             <h2 className="px-4 pt-3 font-semibold">{t('ports')}</h2>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('col.server')}</TableHead>
-                  <TableHead>{t('col.port')}</TableHead>
-                  <TableHead>{t('col.app')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {shown.ports.map((p) => (
-                  <TableRow
-                    key={`${p.server}/${p.port}/${p.protocol}/${p.app}`}
-                  >
-                    <TableCell>
-                      {p.server_id ? (
-                        <Link
-                          to="/nodes/$id"
-                          params={{ id: p.server_id }}
-                          className={LINK}
-                        >
-                          {p.server || t('thisServer')}
-                        </Link>
-                      ) : (
-                        p.server || t('thisServer')
-                      )}
-                    </TableCell>
-                    <TableCell className="font-mono">
-                      {p.port}/{p.protocol}{' '}
-                      {p.conflict && (
-                        <Badge variant="destructive">{t('conflict')}</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell>
+            <WindowedTable
+              columns={[t('col.server'), t('col.port'), t('col.app')]}
+              rows={shown.ports}
+              rowHeight={48}
+              renderRow={(p) => (
+                <TableRow key={`${p.server}/${p.port}/${p.protocol}/${p.app}`}>
+                  <TableCell>
+                    {p.server_id ? (
                       <Link
-                        to="/apps/$name"
-                        params={{ name: p.app }}
+                        to="/nodes/$id"
+                        params={{ id: p.server_id }}
                         className={LINK}
                       >
-                        {p.app}
+                        {p.server || t('thisServer')}
                       </Link>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                    ) : (
+                      p.server || t('thisServer')
+                    )}
+                  </TableCell>
+                  <TableCell className="font-mono">
+                    {p.port}/{p.protocol}{' '}
+                    {p.conflict && (
+                      <Badge variant="destructive">{t('conflict')}</Badge>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <Link
+                      to="/apps/$name"
+                      params={{ name: p.app }}
+                      className={LINK}
+                    >
+                      {p.app}
+                    </Link>
+                  </TableCell>
+                </TableRow>
+              )}
+            />
           </Card>
         </div>
       )}

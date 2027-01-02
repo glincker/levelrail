@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { LoadError } from '../LoadError'
 import { cn } from '@/lib/utils'
 import { matchResources } from '../../queries/iamBuilder'
 import type { IamResources, ResourceMatch } from '../../queries/iamBuilder'
@@ -195,11 +196,13 @@ export function ResourcePicker({
                   {label}
                 </code>
                 <p className="text-xs text-muted-foreground">
-                  {match.isPending && strings.length > 0
-                    ? t('builder.resources.matchChecking')
-                    : apps + dbs + sites === 0
-                      ? t('builder.resources.matchNone')
-                      : `${t('builder.resources.matchApps', { count: apps })}, ${t('builder.resources.matchDatabases', { count: dbs })}${sites > 0 ? `, ${t('builder.resources.matchStaticSites', { count: sites })}` : ''}`}
+                  {match.isError && match.data === undefined
+                    ? null
+                    : match.isPending && strings.length > 0
+                      ? t('builder.resources.matchChecking')
+                      : apps + dbs + sites === 0
+                        ? t('builder.resources.matchNone')
+                        : `${t('builder.resources.matchApps', { count: apps })}, ${t('builder.resources.matchDatabases', { count: dbs })}${sites > 0 ? `, ${t('builder.resources.matchStaticSites', { count: sites })}` : ''}`}
                   {sel.kind === 'project'
                     ? `. ${t('builder.resources.projectNote', { count: sel.environmentIds.length })}`
                     : ''}
@@ -222,6 +225,9 @@ export function ResourcePicker({
           )
         })}
       </ul>
+      {match.isError && match.data === undefined ? (
+        <LoadError error={match.error} onRetry={() => void match.refetch()} />
+      ) : null}
       <div className="flex flex-wrap items-center gap-2">
         <Select
           value={kind}

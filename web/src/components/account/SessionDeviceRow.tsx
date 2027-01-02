@@ -36,9 +36,9 @@ export function SessionDeviceRow({
   onRevoke: (done: () => void) => void
 }) {
   const { t } = useTranslation('settings')
-  const { t: ts } = useTranslation('security')
   const marks = deviceMarks(session.browser)
   const tone = lastSeenTone(session.last_seen_at, now)
+  const until = session.ends_at || session.expires_at
   return (
     <li className="flex items-center gap-3 py-3">
       <span className="relative flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
@@ -80,6 +80,9 @@ export function SessionDeviceRow({
               {t('accountPage.sessions.canApprove')}
             </Badge>
           ) : null}
+          {session.remembered ? (
+            <Badge variant="muted">{t('accountPage.sessions.kept')}</Badge>
+          ) : null}
           {session.binding?.mismatch ? (
             <Badge
               variant="warning"
@@ -111,10 +114,10 @@ export function SessionDeviceRow({
             {t('accountPage.sessions.signedInAt')}{' '}
             <RelativeTime at={session.created_at} />
           </span>
-          {session.expires_at ? (
-            <span>
-              {ts('sessions.expires')} <RelativeTime at={session.expires_at} />
-            </span>
+          {until ? (
+            <time dateTime={new Date(until).toISOString()}>
+              {t('accountPage.sessions.until', { date: formatAbsolute(until) })}
+            </time>
           ) : null}
         </p>
       </div>

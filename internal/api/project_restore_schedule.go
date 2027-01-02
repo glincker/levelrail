@@ -423,6 +423,7 @@ func (rt *Router) restoreScheduleAttentionItems(r *http.Request, abilities []str
 	}
 	may, err := rt.authorizeRefPredicate(r, AbilityRead)
 	if err != nil {
+		rt.logger.Warn("api: attention feed: project visibility failed", slog.String("error", err.Error()))
 		return nil
 	}
 	var items []attention.Item
@@ -432,6 +433,7 @@ func (rt *Router) restoreScheduleAttentionItems(r *http.Request, abilities []str
 		}
 		points, err := rt.projectRestorePoints.ListProjectRestorePoints(r.Context(), id)
 		if err != nil {
+			rt.logger.Warn("api: attention feed: list restore points failed", slog.String("project", id), slog.String("error", err.Error()))
 			continue
 		}
 		last, ok := latestScheduledPoint(points)

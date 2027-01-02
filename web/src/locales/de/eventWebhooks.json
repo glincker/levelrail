@@ -57,7 +57,8 @@
     "deleteDescription": "Sein Zustellungsprotokoll und das Signatur-Secret werden entfernt. Ereignisse werden sofort nicht mehr gesendet.",
     "deleteConfirm": "Webhook löschen",
     "deleting": "Wird gelöscht",
-    "lastError": "Letzte Zustellung fehlgeschlagen: {{message}}"
+    "lastError": "Letzte Zustellung fehlgeschlagen: {{message}}",
+    "copyUrl": "URL von {{name}} kopieren"
   },
   "deliveries": {
     "loading": "Zustellungen werden geladen",

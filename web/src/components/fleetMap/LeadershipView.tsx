@@ -152,7 +152,7 @@ export function LeadershipView({
           )}
         </Panel>
         <Panel title={t('lead.changes')}>
-          {deploys.isPending ? (
+          {deploys.isPending || moves.isPending ? (
             <p className="text-sm text-muted-foreground">
               {t('lead.changesLoading')}
             </p>
@@ -161,6 +161,12 @@ export function LeadershipView({
               title={t('lead.changesError')}
               error={deploys.error}
               onRetry={() => void deploys.refetch()}
+            />
+          ) : moves.isError && !moves.data ? (
+            <LoadError
+              title={t('lead.changesError')}
+              error={moves.error}
+              onRetry={() => void moves.refetch()}
             />
           ) : changes.length === 0 ? (
             <p className="text-sm text-muted-foreground">

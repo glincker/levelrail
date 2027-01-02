@@ -212,9 +212,16 @@ func (s *Service) startWorker(parent context.Context, d store.ExportDestination)
 	if isTraceKind(d.Kind) && s.d.Spans == nil {
 		return nil, errors.New("span stream is not available on this control plane")
 	}
+	// Without the stored cursor the worker would resend everything, so do not start it.
+	prev, err := s.d.Store.GetExportStatus(parent, d.ID)
+	if err != nil {
+		if snd.close != nil {
+			snd.close()
+		}
+		return nil, fmt.Errorf("read export status: %w", err)
+	}
 	ctx, cancel := context.WithCancel(parent)
 	dv := newDeliverer(s.d.Config)
-	prev, _ := s.d.Store.GetExportStatus(ctx, d.ID)
 	dv.st.sent.Store(prev.SentTotal)
 	dv.st.dropped.Store(prev.DroppedTotal)
 	dv.st.failures.Store(prev.FailuresTotal)

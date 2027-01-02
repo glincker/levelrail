@@ -118,6 +118,7 @@ func sqlRunMayHaveStarted(err error) bool {
 
 func waitForSQLRun(ctx context.Context, prog string, c dbAccessCall, run apiclient.SQLRun, poll time.Duration) int {
 	name, id := c.rest[0], c.rest[1]
+	guard := newPollGuard()
 	for run.Status == sqlRunRunning {
 		select {
 		case <-ctx.Done():
@@ -131,8 +132,12 @@ func waitForSQLRun(ctx context.Context, prog string, c dbAccessCall, run apiclie
 			continue
 		}
 		if err != nil {
-			return c.fail(fmt.Errorf("run %s started, but reading its result failed: %w", run.ID, err))
+			if err = guard.failed(err); err != nil {
+				return c.fail(fmt.Errorf("run %s started, but reading its result failed: %w", run.ID, err))
+			}
+			continue
 		}
+		guard.ok()
 		found := false
 		for _, r := range runs {
 			if r.ID == run.ID {

@@ -19,6 +19,7 @@ type LoadBalancerSummary struct {
 	LastCheck         *time.Time `json:"last_check,omitempty"`
 	ConfigUpdatedAt   string     `json:"config_updated_at"`
 	ActiveHealthCheck bool       `json:"active_health_check"`
+	Error             string     `json:"error,omitempty"`
 }
 
 // LoadBalancerList is GET /api/v1/loadbalancers' body.

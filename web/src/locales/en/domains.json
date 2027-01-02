@@ -714,6 +714,7 @@
     "containerPlaceholder": "Choose a running container",
     "containerPort": "Container port",
     "noContainers": "No running containers found.",
+    "candidatesFailed": "Could not load containers, apps and ports.",
     "preview": "Preview",
     "previewEmpty": "Pick a target to see where traffic goes.",
     "advanced": "Advanced options",
@@ -1295,6 +1296,8 @@
     "burstHelp": "Requests allowed in a single second beyond the sustained rate above. Leave at 0 for a strict cap.",
     "save": "Save",
     "saving": "Saving...",
+    "turnOffTitle": "Turn off protection for {{domain}}?",
+    "turnOffBody": "The WAF and rate limit stop applying to this live domain.",
     "turnOff": "Turn off",
     "removing": "Removing..."
   },
@@ -1929,6 +1932,8 @@
     "saving": "Saving...",
     "save": "Save",
     "removing": "Removing...",
+    "removeTitle": "Remove the redirect for {{domain}}?",
+    "removeBody": "Visitors will reach the container again, and the target URL {{url}} is not kept.",
     "remove": "Remove redirect"
   },
   "basicAuthUi": {

@@ -19,5 +19,12 @@
   "summaryNone": "完全な実証はまだありません。{{total}} 件中 {{proven}} 件が実証済みです。",
   "localOnly": "復元テストにはリモートのバックアップ先が必要です。ここで接続し、このアプリのバックアップ先に選んでください。",
   "noBackup": "復元テストには少なくとも1つのバックアップが必要です。バックアップページから今すぐ作成してください。",
-  "openBackups": "バックアップを開く"
+  "openBackups": "バックアップを開く",
+  "notMeasured": "未計測",
+  "recovery": "{{value}}で復元（計測: {{age}}）",
+  "recoveryNone": "復元時間: 未計測",
+  "dataWindow": "データの幅: {{value}}",
+  "appRecovery": "アプリの復元時間: {{value}}。",
+  "appRecoverySum": "アプリの復元時間: {{value}}（個別の復元の合計）。",
+  "appDataWindow": "アプリのデータの幅: {{value}}。"
 }

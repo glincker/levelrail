@@ -1,3 +1,5 @@
+import { LoadError } from '@/components/LoadError'
+import { isHiddenError } from '@/lib/attentionIncomplete'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { useIngressDns01, useSetIngressDns01 } from '../queries/ingressDns01'
@@ -11,8 +13,19 @@ import { toast } from '@/components/ui/toast'
 // card's Save form.
 export function IngressDns01Switch() {
   const { t } = useTranslation('dns01')
-  const { data } = useIngressDns01()
+  const { data, error, refetch } = useIngressDns01()
   const setDns01 = useSetIngressDns01()
+  if (error && !data && !isHiddenError(error)) {
+    return (
+      <section className="rounded-lg border border-border p-4">
+        <LoadError
+          title={t('label')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
+      </section>
+    )
+  }
   if (!data) return null
 
   // An already-on switch stays usable so it can always be turned off.

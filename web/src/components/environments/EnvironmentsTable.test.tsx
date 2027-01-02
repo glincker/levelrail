@@ -1,7 +1,25 @@
+import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { EnvironmentsTable } from './EnvironmentsTable'
 import { env, renderWithProviders } from './environmentsTestUtils'
+
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    to,
+    search,
+    children,
+    ...rest
+  }: {
+    to: string
+    search?: { env?: string }
+    children?: ReactNode
+  }) => (
+    <a href={`${to}?env=${search?.env ?? ''}`} {...rest}>
+      {children}
+    </a>
+  ),
+}))
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -28,6 +46,14 @@ describe('EnvironmentsTable', () => {
     ).toBeInTheDocument()
     expect(screen.getAllByText('Built in')).toHaveLength(2)
     expect(screen.getByText('3')).toBeInTheDocument()
+  })
+
+  it('links a non-zero app count to the filtered apps list', () => {
+    renderWithProviders(<EnvironmentsTable environments={rows} />)
+    expect(
+      screen.getByRole('link', { name: 'Show apps in Production (3)' }),
+    ).toHaveAttribute('href', '/apps?env=Production')
+    expect(screen.queryByRole('link', { name: /Sandbox/ })).toBeNull()
   })
 
   it('does not let a built-in environment be deleted, but a custom one can be', () => {

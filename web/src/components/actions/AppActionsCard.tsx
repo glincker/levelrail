@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useAlertRules } from '../../queries/alerts'
 import { auditLogKeys, fetchAuditLog } from '../../queries/auditLog'
 import { deploymentKeys, deployLogsPath } from '../../queries/deployments'
-import { ApiError, readErrorMessage } from '../../lib/apiError'
+import { apiRequest } from '../../lib/apiRequest'
 import { actorKind, appChanges, deployProgress } from '../../lib/appActions'
 import { pollMs, topicPollMs } from '../../lib/pollTier'
 import type { Deployment, DeploymentListPage } from '../../types/deployment'
@@ -23,16 +23,11 @@ async function fetchRecentDeploys(
   signal?: AbortSignal,
 ): Promise<Deployment[]> {
   const params = new URLSearchParams({ app, limit: String(DEPLOYS_SHOWN) })
-  const res = await fetch(`/api/v1/deployments?${params.toString()}`, {
-    signal,
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `list deployments failed: ${res.status}`),
-    )
-  }
-  return ((await res.json()) as DeploymentListPage).items
+  const page = await apiRequest<DeploymentListPage>(
+    `/api/v1/deployments?${params.toString()}`,
+    { signal, fallbackMessage: 'list deployments failed' },
+  )
+  return page.items
 }
 
 const when = (iso: string) => formatDateTime(new Date(iso))

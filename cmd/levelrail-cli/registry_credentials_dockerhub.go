@@ -42,11 +42,7 @@ func runRegistryCredentialsHub(prog, sub string, args []string, stdout, stderr i
 		}
 		result, render = st, func() { printDockerHubStatus(stdout, st) }
 	}
-	if err := renderResult(stdout, of.Format, of.Query, result, render); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, result, render)
 }
 
 func printDockerHubLimits(out io.Writer, l *apiclient.DockerHubLimitsResource) {

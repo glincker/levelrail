@@ -25,9 +25,6 @@ func (c *Controller) builtForOtherHome(desired *store.DesiredDatabase) bool {
 // checkHome re-reads placement right before a create, because a move or a stop may have cleaned
 // this node while the pass was still working. A read error leaves the decision to the next pass.
 func (c *Controller) checkHome(ctx context.Context) error {
-	if c.homeNode == nil {
-		return nil
-	}
 	now, err := c.store.GetDesiredDatabase(ctx, c.dbName)
 	if err != nil || now == nil {
 		return nil //nolint:nilerr // an unreadable row must not block a create the pass already decided on

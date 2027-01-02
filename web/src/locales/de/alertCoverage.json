@@ -1,0 +1,39 @@
+{
+  "tab": "Abdeckung",
+  "title": "Erfahre ich davon?",
+  "description": "Wer benachrichtigt wird, wenn eine App oder Datenbank ausfällt.",
+  "loading": "Alarmabdeckung wird geladen",
+  "loadFailed": "Alarmabdeckung konnte nicht geladen werden",
+  "empty": "Noch keine Apps oder Datenbanken.",
+  "resource": "Ressource",
+  "enable": "Aktivieren",
+  "enableFor": "Alarm {{failure}} für {{name}} aktivieren",
+  "allCovered": "Jeder Ausfall erreicht jemanden.",
+  "gaps": "Niemand wird informiert: {{silent}} stumm, {{off}} aus.",
+  "onlyGaps": "Nur Lücken",
+  "sendTo": "Senden an",
+  "addChannel": "Benachrichtigungskanal hinzufügen, um Alarme zu aktivieren",
+  "note": "Stummschaltungen und Wartungsfenster werden nicht berücksichtigt. Ein Datenbankalarm gilt für alle Datenbanken.",
+  "state": {
+    "covered": "Abgedeckt",
+    "silent": "Stumm",
+    "off": "Aus"
+  },
+  "type": {
+    "app": "App",
+    "database": "Datenbank"
+  },
+  "failure": {
+    "down": "Ausgefallen",
+    "crash_loop": "Absturzschleife",
+    "deploy_failed": "Deployment fehlgeschlagen",
+    "backup_failed": "Backup fehlgeschlagen",
+    "disk": "Speicherplatz"
+  },
+  "reason": {
+    "unsupported": "Nicht zutreffend",
+    "no_volume": "Kein Volume",
+    "no_schedule": "Kein Backup-Zeitplan",
+    "defaults_off": "Standardalarme sind deaktiviert"
+  }
+}

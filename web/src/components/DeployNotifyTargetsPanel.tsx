@@ -13,6 +13,7 @@ import { DeleteDeployNotifyTargetDialog } from './DeleteDeployNotifyTargetDialog
 import { useDeployNotifyTargets } from '../queries/deployNotify'
 import type { DeployNotifyTarget } from '../types/deployNotify'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { LoadError } from './LoadError'
 
 const ChannelTestButton = lazy(() => import('./ChannelTestButton'))
 
@@ -41,7 +42,8 @@ function maskNotifyUrl(url: string): string {
 export function DeployNotifyTargetsPanel({ appName }: { appName: string }) {
   const { t } = useTranslation(['alertUi', 'common'])
   const ta = useUntypedNamespaceT('alertSetup')
-  const { data, isLoading, error } = useDeployNotifyTargets(appName)
+  const { data, isLoading, isLoadingError, error, refetch } =
+    useDeployNotifyTargets(appName)
   const targets = data ?? []
   const columns = useMemo<ResponsiveColumn<DeployNotifyTarget>[]>(
     () => [
@@ -101,8 +103,8 @@ export function DeployNotifyTargetsPanel({ appName }: { appName: string }) {
       <div className="mt-3">
         {isLoading ? (
           <TableSkeleton columnCount={4} rowCount={3} />
-        ) : error ? (
-          <p className="text-sm text-destructive">{error.message}</p>
+        ) : isLoadingError ? (
+          <LoadError error={error} onRetry={() => void refetch()} />
         ) : targets.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {t('deployTarget.empty')}

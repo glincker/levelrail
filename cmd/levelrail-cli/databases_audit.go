@@ -12,15 +12,6 @@ import (
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
-func databasesAuditUsage(prog string) string {
-	return fmt.Sprintf(`Usage:
-  %[1]s databases audit <database> [--principal ID] [--action db:read|db:query|db:write|db:export] [--outcome O] [--since 24h|RFC3339] [--limit N] [--cursor C] [flags]
-
-Lists the explorer statement audit of one database, newest first. Rows carry a
-statement fingerprint, never raw values. Needs root (db:admin).
-`, prog)
-}
-
 func runDatabasesAudit(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var q apiclient.DatabaseAuditQuery
 	var since string

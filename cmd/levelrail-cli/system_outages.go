@@ -16,7 +16,7 @@ func runSystemOutages(prog string, args []string, stdout, stderr io.Writer, look
 	id := fs.String("id", "", "show the report of one outage")
 	runMissed := fs.Bool("run-missed", false, "with --id: run every missed job and backup; lists them unless --yes")
 	yes := fs.Bool("yes", false, "with --run-missed: run instead of listing")
-	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s system outages [flags]\n\nLists reboots, restarts and uplink losses, and what did not come back.\n\nFlags:\n", prog))
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s system outages [flags]\n\nLists reboots, restarts and uplink losses, and what did not come back.\nTo be told after a reboot or restart, set the runtime setting outage.notify_channels.\n\nFlags:\n", prog))
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -75,11 +75,7 @@ func runSystemOutages(prog string, args []string, stdout, stderr io.Writer, look
 			}
 		}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, res, text); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, res, text)
 }
 
 type missedJobResult struct {

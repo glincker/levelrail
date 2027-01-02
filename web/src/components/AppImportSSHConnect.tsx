@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useTextFilePick } from '../hooks/useTextFilePick'
 import {
   FingerprintPatternGlassIcon,
   PlugGlassIcon,
@@ -63,6 +64,7 @@ export function AppImportSSHConnect({
   const [priv, setPriv] = useState(false)
   const [loopback, setLoopback] = useState(false)
   const [advanced, setAdvanced] = useState(false)
+  const keyPick = useTextFilePick()
   const hostKeys = useSSHHostKeys()
   const test = useSSHTest()
   const create = useCreateAppImportSession()
@@ -142,8 +144,9 @@ export function AppImportSSHConnect({
     create.mutate(source, { onSuccess: (s) => done(s.id) })
   }
 
-  function onKeyFile(file: File | undefined) {
-    void file?.text().then(setKey)
+  async function onKeyFile(file: File | undefined) {
+    const text = await keyPick.read(file)
+    if (text !== null) setKey(text)
   }
 
   const result: SSHProbeResult | undefined = test.data
@@ -234,8 +237,13 @@ export function AppImportSSHConnect({
         <Input
           type="file"
           aria-label={t('appImport.ssh.keyFile')}
-          onChange={(e) => onKeyFile(e.target.files?.[0])}
+          onChange={(e) => void onKeyFile(e.target.files?.[0])}
         />
+        {keyPick.error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {keyPick.error}
+          </p>
+        ) : null}
         <p className="text-xs text-muted-foreground">
           {t('appImport.ssh.keyHelp')}
         </p>

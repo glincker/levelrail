@@ -83,3 +83,36 @@ func TestPlanOpsTools(t *testing.T) {
 		})
 	}
 }
+
+func TestPlan_UnreadableFreezeStateBlocks(t *testing.T) {
+	s := newTestSession(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch p := r.URL.Path; {
+		case strings.HasSuffix(p, "/deploy-freeze"):
+			w.WriteHeader(http.StatusInternalServerError)
+			_, _ = w.Write([]byte(`{"error":"store down"}`))
+		case strings.HasSuffix(p, "/deploys/ok"):
+			_ = json.NewEncoder(w).Encode(apiclient.DeployAttemptResource{ID: "ok", Image: "acme/web:0", Status: "succeeded"})
+		default:
+			_ = json.NewEncoder(w).Encode(apiclient.AppResource{Name: "web", Image: "acme/web:1"})
+		}
+	})
+	tests := []struct {
+		name string
+		tool string
+		args map[string]any
+		want []string
+	}{
+		{"deploy", "deploy_app", map[string]any{"name": "web", "image": "acme/web:2"}, []string{freezeUnknownBlocker}},
+		{"rollback", "rollback_app_to_deploy", map[string]any{"name": "web", "deploy_id": "ok"}, []string{freezeUnknownBlocker}},
+		{"rollback with override", "rollback_app_to_deploy", map[string]any{"name": "web", "deploy_id": "ok", "override_freeze": true, "override_reason": "known good"}, nil},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := callPlan(t, s, tc.tool, tc.args)
+			if got.Blocked != (len(tc.want) > 0) || !slices.Equal(got.Blockers, tc.want) {
+				t.Fatalf("blocked = %v blockers = %v, want %v", got.Blocked, got.Blockers, tc.want)
+			}
+		})
+	}
+}

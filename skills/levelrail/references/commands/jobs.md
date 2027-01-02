@@ -30,7 +30,7 @@ Usage:
   levelrail-cli jobs logs <app> <job> [--run RUN_ID]
   levelrail-cli jobs enable <app> <job>
   levelrail-cli jobs disable <app> <job>
-  levelrail-cli jobs delete <app> <job>
+  levelrail-cli jobs delete <app> <job> [--yes]
   levelrail-cli jobs health [--app NAME]
   levelrail-cli jobs tune <app>/<job> [--yes] [--run] [--dry-run]
 

@@ -222,7 +222,8 @@
     "connecting": "接続中...",
     "done": "データベースを接続しました。",
     "freeSpace": "ディスク容量を空ける",
-    "packageRegistries": "パッケージレジストリを開く"
+    "packageRegistries": "パッケージレジストリを開く",
+    "editCompose": "compose ファイルを編集"
   },
   "cta": {
     "channels": {

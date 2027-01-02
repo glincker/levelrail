@@ -7,6 +7,8 @@ import nodesEn from '../../locales/en/nodes.json'
 import deploysEn from '../../locales/en/deploys.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
 import { BuildersSection } from './BuildersSection'
+import { BuilderCardView } from './BuilderCardView'
+import type { Builder } from '../../queries/builders'
 
 vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<typeof import('@tanstack/react-router')>()),
@@ -112,4 +114,17 @@ describe('BuildersSection', () => {
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Add builder' })).toBeNull()
   })
+})
+
+it('warns about a builder that keeps failing', () => {
+  render(
+    <I18nextProvider i18n={i18n}>
+      <ul>
+        <BuilderCardView
+          builder={{ ...BUILDER, recent_failed: 3 } as unknown as Builder}
+        />
+      </ul>
+    </I18nextProvider>,
+  )
+  expect(screen.getByText('3 recent failures')).toBeTruthy()
 })

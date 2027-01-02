@@ -57,7 +57,8 @@
     "deleteDescription": "Seu log de entregas e o segredo de assinatura são removidos. Os eventos deixam de ser enviados imediatamente.",
     "deleteConfirm": "Excluir webhook",
     "deleting": "Excluindo",
-    "lastError": "A última entrega falhou: {{message}}"
+    "lastError": "A última entrega falhou: {{message}}",
+    "copyUrl": "Copiar a URL de {{name}}"
   },
   "deliveries": {
     "loading": "Carregando entregas",

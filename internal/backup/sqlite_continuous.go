@@ -1,6 +1,7 @@
 package backup
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -381,9 +382,4 @@ func (s *SqliteContinuous) close() {
 	}
 }
 
-func (s *SqliteContinuous) log() *slog.Logger {
-	if s.Logger != nil {
-		return s.Logger
-	}
-	return slog.Default()
-}
+func (s *SqliteContinuous) log() *slog.Logger { return cmp.Or(s.Logger, slog.Default()) }

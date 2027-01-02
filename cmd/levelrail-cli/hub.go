@@ -88,16 +88,9 @@ func printHub(stdout io.Writer, h apiclient.Hub) {
 
 func hubRunLabel(r apiclient.HubRun) string {
 	if r.Name != "" {
-		return r.Name + " " + hubShortID(r.ID)
+		return r.Name + " " + shortID(r.ID)
 	}
-	return hubShortID(r.ID)
-}
-
-func hubShortID(id string) string {
-	if len(id) > 12 {
-		return id[:12]
-	}
-	return id
+	return shortID(r.ID)
 }
 
 // hubCache folds the stage cache states into hit/total stages that report one.

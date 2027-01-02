@@ -655,6 +655,16 @@
       "dokkuAppPlaceholder": "Todas las apps"
     },
     "exit": {
+      "memory": {
+        "fits": "Las apps caben en la memoria disponible",
+        "does_not_fit": "Los límites de memoria de las apps superan la memoria disponible",
+        "unknown": "No se sabe si las apps caben",
+        "limits": "Límites de memoria de las apps: {{limit}}, apps a migrar: {{apps}}.",
+        "available": "Disponible ahora en este servidor: {{available}}.",
+        "noLimit": "Apps sin límite de memoria: {{number}}.",
+        "databases": "Bases de datos no contadas: {{number}}.",
+        "caveat": "Solo se mide el servidor del plano de control. La memoria que usa la plataforma anterior en este servidor se libera al retirarla."
+      },
       "title": "Informe de salida",
       "help": "En qué se convierte cada recurso, qué sigue necesitándote, el orden del cambio de DNS y la lista de verificación del cambio de producción. Solo lectura.",
       "show": "Mostrar el informe de salida",

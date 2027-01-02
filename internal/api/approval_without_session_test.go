@@ -118,10 +118,53 @@ func TestApprovalWithoutSession_ReadErrorUsesLastGood(t *testing.T) {
 				h.rt.approvalModeMemo().remember(tt.last)
 			}
 			h.rt.security = unreadablePolicyStore{h.rt.security}
-			if got := h.rt.holdWithoutLiveSession(context.Background(), h.user.ID); got != tt.want {
+			if got := h.rt.holdWithoutLiveSession(context.Background(), nil, h.user.ID); got != tt.want {
 				t.Fatalf("hold = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+type unreadableUserSettingsStore struct{ SecurityStore }
+
+func (unreadableUserSettingsStore) GetUserSecuritySettings(context.Context, string) (store.UserSecuritySettings, error) {
+	return store.UserSecuritySettings{}, errors.New("store down")
+}
+
+func TestApprovalWithoutSession_SettingReadError(t *testing.T) {
+	unreadable := map[string]func(SecurityStore) SecurityStore{
+		"account setting": func(s SecurityStore) SecurityStore { return unreadableUserSettingsStore{s} },
+		"platform mode":   func(s SecurityStore) SecurityStore { return unreadablePolicyStore{s} },
+	}
+	for name, wrap := range unreadable {
+		for _, withToken := range []bool{true, false} {
+			t.Run(name+", own approve token "+strconv.FormatBool(withToken), func(t *testing.T) {
+				// Approval off, so the setup login leaves no unchecked sign-in audit row.
+				h := newCodeHarness(t, false)
+				ctx := context.Background()
+				var admin string
+				for admin = range h.rt.adminIDs(ctx) {
+					break
+				}
+				if admin == "" {
+					t.Fatal("no admin account")
+				}
+				if withToken {
+					h.mintToken(loginTestSession(t, h.rt, h.db), `{"name":"approver","abilities":["`+AbilitySignInApprove+`"],"expires_in_days":7}`)
+				}
+				h.rt.approvalModeMemo().remember("")
+				h.rt.security = wrap(h.rt.security)
+				if got := h.rt.holdWithoutLiveSession(ctx, nil, admin); got != withToken {
+					t.Fatalf("hold = %v, want %v", got, withToken)
+				}
+				if got := containsAction(h.auditActions(), store.AuditActionNewDeviceNoCheck); got == withToken {
+					t.Fatalf("unchecked sign-in audited = %v, want %v", got, !withToken)
+				}
+				if h.rt.holdWithoutLiveSession(ctx, nil, h.user.ID) {
+					t.Fatal("an account that cannot approve its own sign-in must not be locked out")
+				}
+			})
+		}
 	}
 }
 

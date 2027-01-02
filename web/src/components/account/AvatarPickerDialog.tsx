@@ -101,6 +101,8 @@ export function AvatarPickerDialog({
   const importUrl = useImportMyAvatar()
   const savePrefs = useSavePreferences()
   const gravatarOn = useQuery(preferencesQueryOptions()).data?.gravatar ?? false
+  // Gravatar hashes the email with crypto.subtle, which plain HTTP lacks.
+  const insecure = window.isSecureContext === false
   const hasPhoto = useQuery(sessionQueryOptions()).data?.has_avatar === true
   const [legacyStyle] = useSelfAvatarStyle(username)
   const [tab, setTab] = useState<Tab>('upload')
@@ -539,8 +541,14 @@ export function AvatarPickerDialog({
                     {t('avatarPicker.gravatarNote')}
                   </InfoTip>
                 </p>
+                {insecure ? (
+                  <p className="text-sm text-muted-foreground">
+                    {t('avatarPicker.gravatarNeedsHttps')}
+                  </p>
+                ) : null}
                 <Button
                   type="button"
+                  disabled={insecure && !gravatarOn}
                   loading={savePrefs.isPending}
                   variant={gravatarOn ? 'outline' : 'default'}
                   onClick={() => savePrefs.mutate({ gravatar: !gravatarOn })}

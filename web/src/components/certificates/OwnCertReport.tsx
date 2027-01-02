@@ -121,7 +121,7 @@ export function OwnCertReport({
   /** Set when the pasted chain ends in a self signed certificate. */
   hasRoot?: boolean
 }) {
-  const { t, i18n } = useTranslation('ownCerts')
+  const { t } = useTranslation('ownCerts')
   const { report, impact } = result
   const errors = report.errors ?? []
   const warnings = report.warnings ?? []
@@ -210,7 +210,7 @@ export function OwnCertReport({
                   ? t('expired')
                   : t('daysLeft', { count: report.days_left })
               }
-              date={formatDay(report.not_after, i18n.language)}
+              date={formatDay(report.not_after)}
             />
           </div>
         </div>

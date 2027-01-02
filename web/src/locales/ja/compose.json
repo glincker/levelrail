@@ -81,7 +81,20 @@
     "healthcheck": "ヘルスチェック: {{command}}",
     "build": "ソースからビルド(ここでは非対応です。Gitデプロイを使ってください)",
     "loadFailed": "ファイルを確認できませんでした: {{message}}",
-    "sourceLine": "ファイルの{{line}}行目:"
+    "sourceLine": "ファイルの{{line}}行目:",
+    "doctor": {
+      "title": "Compose 診断",
+      "blocking": "デプロイできません",
+      "fixes": "対処方法",
+      "fix": {
+        "use_image": "ビルド済みイメージを使う",
+        "deploy_from_git": "git リポジトリからデプロイしてイメージをビルドする",
+        "add_image": "イメージを追加する",
+        "use_named_volume": "名前付きボリュームを使う",
+        "remove_mount": "マウントを削除する",
+        "remove_key": "設定を削除する"
+      }
+    }
   },
   "install": {
     "title": "インストール",
@@ -268,7 +281,8 @@
     "nameTaken": {
       "message": "{{name}} は {{services}} 個のサービスを持つスタックとして既に存在します。デプロイするとこのファイルの内容に置き換わります。",
       "use": "{{name}} を使う",
-      "update": "スタックを更新"
+      "update": "スタックを更新",
+      "blocked": "{{name}} は {{services}} 個のサービスを持つスタックとして既に存在します。別の名前を指定してください。"
     }
   },
   "upload": {
@@ -395,7 +409,6 @@
   "fields": {
     "nameRequired": "名前は必須です",
     "bodyRequired": "compose.yaml の本文は必須です",
-    "readFailed": "ファイルを読み込めませんでした。代わりに YAML を直接貼り付けてください。",
     "replicas": "{{count}} レプリカ",
     "alwaysPulls": "常に最新を取得",
     "view": "表示",
@@ -416,8 +429,59 @@
     "insert": "compose.yaml に挿入",
     "absolute": "両方のパスは絶対パス（「/」で始まる）にする必要があります。"
   },
+  "networkFix": {
+    "declare": "ネットワーク {{name}} を宣言",
+    "hint": "最上位の networks キーにネットワークを追加します。ファイルを確認してからデプロイしてください。"
+  },
   "pullPolicy": {
     "before": "サービスのデプロイのたびにイメージを必ず取得し直すには（:latest のような可変タグに便利）、次を追加します:",
     "after": "（下の compose.yaml の該当サービスの下）。"
+  },
+  "choices": {
+    "open": "ポートの設定",
+    "title": "ポートの設定",
+    "description": "各ポートの現在の接続方法です。保存すると最新のリビジョンが再デプロイされます。",
+    "noneSaved": "公開またはルーティングされているポートはありません。",
+    "unsavedTitle": "保存された選択がないポート",
+    "unsavedHint": "スキップしたポートはここに表示されます。ファイルの設定を使って元に戻し、保存してください。",
+    "restore": "ファイルの設定を使う",
+    "restoreFor": "{{port}} にファイルの設定を使う",
+    "save": "保存して再デプロイ",
+    "saved": "ポート設定を保存しました",
+    "saveHint": "変更していないポートは現状のままです。",
+    "modeLabel": "{{port}} への接続方法",
+    "hostPortLabel": "{{port}} のホストポート",
+    "bindLabel": "{{port}} に接続できる範囲",
+    "domainLabel": "{{port}} のドメイン",
+    "domainPlaceholder": "app.example.com (任意)",
+    "mode": {
+      "file": "ファイルのとおり",
+      "domain": "ドメイン",
+      "keep": "ポートを維持",
+      "skip": "スキップ"
+    },
+    "bind": {
+      "private": "非公開",
+      "public": "公開"
+    },
+    "suggested": "おすすめ: {{mode}}",
+    "useSuggestion": "おすすめを使う",
+    "useSuggestionFor": "{{port}} におすすめを使う",
+    "publicTitle": "このポートをインターネットに公開しますか？",
+    "publicDescription": "このサーバーに到達できる人は誰でも {{port}} に接続できます。",
+    "publicConfirm": "公開する",
+    "verdict": {
+      "ok": "デプロイできます",
+      "choice": "選択が必要な項目があります",
+      "blocked": "ブロックされています。デプロイ前に修正してください"
+    },
+    "status": {
+      "choice": "選択が必要",
+      "blocked": "ブロック"
+    },
+    "itemsLabel": "確認する項目",
+    "portsLabel": "ポート",
+    "nextSteps": "次の手順",
+    "clear": "選択を取り消す"
   }
 }

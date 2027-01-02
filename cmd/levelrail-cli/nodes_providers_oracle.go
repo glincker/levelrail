@@ -4,27 +4,20 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"os"
 	"strings"
 	"text/tabwriter"
 )
 
 // The PEM comes from a file or stdin only, so it never lands in shell history or the process list.
 func readOraclePrivateKey(keyFile string, stdin io.Reader) (string, error) {
-	var data []byte
-	var err error
-	switch keyFile {
-	case "":
+	if keyFile == "" {
 		return "", newValidationError("--key-file is required for oracle: a PEM private key path, or - to read it from stdin")
-	case "-":
-		data, err = io.ReadAll(stdin)
-	default:
-		data, err = os.ReadFile(keyFile) //nolint:gosec // the operator names their own key file
 	}
+	data, err := readSecretPath(keyFile, stdin, true)
 	if err != nil {
 		return "", newValidationError("read oracle private key: %v", err)
 	}
-	pem := strings.TrimSpace(string(data))
+	pem := strings.TrimSpace(data)
 	if !strings.Contains(pem, "PRIVATE KEY") {
 		return "", newValidationError("the oracle private key is not a PEM private key")
 	}
@@ -67,11 +60,7 @@ func runNodesProvidersCatalog(prog string, args []string, stdout, stderr io.Writ
 		}
 		result, render = list, func() { printNodeProviderRegions(stdout, list) }
 	}
-	if err := renderResult(stdout, of.Format, of.Query, result, render); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, result, render)
 }
 
 func printNodeProviderRegions(out io.Writer, regions []nodeProviderRegionResource) {

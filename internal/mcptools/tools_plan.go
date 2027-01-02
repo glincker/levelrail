@@ -41,7 +41,7 @@ type PlanResult struct {
 }
 
 type planChangeInput struct {
-	Tool      string         `json:"tool" jsonschema:"the mutating tool to plan, e.g. deploy_app, set_app_env, set_app_domains"`
+	Tool      string         `json:"tool" jsonschema:"tool to plan, e.g. deploy_app"`
 	Arguments map[string]any `json:"arguments,omitempty" jsonschema:"the arguments you would pass to that tool"`
 }
 
@@ -95,7 +95,7 @@ func PlannableTools() []string {
 func registerPlanTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "plan_change",
-		Description: "Dry run of a mutating tool call: before and after, freeze or approval blocks, resulting image. Never executes.",
+		Description: "Dry run of a mutating tool: before/after, blocks, resulting image. Never executes.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in planChangeInput) (*mcp.CallToolResult, PlanResult, error) {
 		res, err := planCall(ctx, client, in.Tool, in.Arguments)
 		if err != nil {
@@ -232,7 +232,7 @@ func planSetAppDomains(ctx context.Context, c *apiclient.Client, raw json.RawMes
 	if err != nil {
 		return PlanResult{}, fmt.Errorf("get app %q: %w", in.Name, err)
 	}
-	if slices.Equal(sortedCopy(app.Domains), sortedCopy(in.Domains)) {
+	if slices.Equal(slices.Sorted(slices.Values(app.Domains)), slices.Sorted(slices.Values(in.Domains))) {
 		return PlanResult{Summary: in.Name + " already has exactly these domains: no change"}, nil
 	}
 	return PlanResult{
@@ -242,11 +242,8 @@ func planSetAppDomains(ctx context.Context, c *apiclient.Client, raw json.RawMes
 	}, nil
 }
 
-func sortedCopy(in []string) []string {
-	out := slices.Clone(in)
-	sort.Strings(out)
-	return out
-}
+// freezeUnknownBlocker is reported when the freeze state cannot be read, so a plan never looks clear by omission.
+const freezeUnknownBlocker = "freeze state unknown: the deploy freeze could not be read, so the deploy may be held"
 
 func planDeployApp(ctx context.Context, c *apiclient.Client, raw json.RawMessage) (PlanResult, error) {
 	var in deployAppInput
@@ -269,7 +266,9 @@ func planDeployApp(ctx context.Context, c *apiclient.Client, raw json.RawMessage
 		{Field: "image", Before: app.Image, After: in.Image},
 		{Field: "image_digest", Before: emptyAs(app.ImageDigest, "unknown"), After: digest},
 	}
-	if freeze, ferr := c.GetDeployFreeze(ctx, in.Name); ferr == nil && freeze.Status.Frozen {
+	if freeze, ferr := c.GetDeployFreeze(ctx, in.Name); ferr != nil {
+		res.Blockers = append(res.Blockers, freezeUnknownBlocker)
+	} else if freeze.Status.Frozen {
 		msg := "a deploy freeze window is active"
 		if freeze.Status.Reason != "" {
 			msg += ": " + freeze.Status.Reason

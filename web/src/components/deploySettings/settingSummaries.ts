@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/formatDate'
 import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useAppDevices } from '../../queries/appDevices'
@@ -5,6 +6,7 @@ import { useAppExpiry } from '../../queries/appExpiry'
 import { useAppRestartSchedule } from '../../queries/appRestartSchedule'
 import { useAppWorkloadIdentity } from '../../queries/appWorkloadIdentity'
 import { useAppStartAfter } from '../../queries/appStartAfter'
+import { webhookInboxQueryOptions } from '../../queries/webhookInbox'
 import { appRolloutQueryOptions } from '../../queries/appRollout'
 import { appScheduleQueryOptions } from '../../queries/appSchedule'
 import { autoRollbackQueryOptions } from '../../queries/autoRollback'
@@ -26,6 +28,7 @@ import { previewStatusQueryOptions } from '../../queries/preview'
 import { secretScanSettingsQueryOptions } from '../../queries/secretScan'
 import { supplyChainSettingsQueryOptions } from '../../queries/supplyChain'
 import type { AppDetail } from '../../types/appDetail'
+import { formatPublishedPort } from '../../types/publishedPort'
 import type { SettingValues } from '../../lib/settingCommands'
 import type { Tone } from '../kit/tone'
 import type { SettingValueChip } from '../settingsKit/SettingIndexRow'
@@ -50,7 +53,7 @@ export function useSettingSummaries(
   appName: string,
   app: AppDetail,
 ): SettingSummaries {
-  const { t, i18n } = useTranslation('settingsKit')
+  const { t } = useTranslation('settingsKit')
   // A failed read (older server, no permission) says so instead of guessing.
   const quiet = { retry: false } as const
 
@@ -77,6 +80,7 @@ export function useSettingSummaries(
   const restart = useAppRestartSchedule(appName)
   const startAfter = useAppStartAfter(appName)
   const devices = useAppDevices(appName)
+  const inbox = useQuery({ ...webhookInboxQueryOptions(appName), ...quiet })
   const identity = useAppWorkloadIdentity(appName)
   const scheduled = useQuery(appScheduleQueryOptions(appName))
   const superseded = useQuery({
@@ -124,7 +128,7 @@ export function useSettingSummaries(
     Boolean,
   ).length
   const date = (iso: string) =>
-    new Date(iso).toLocaleDateString(i18n.language, {
+    formatDate(iso, {
       month: 'short',
       day: 'numeric',
     })
@@ -161,6 +165,27 @@ export function useSettingSummaries(
             port: app.port,
           })
         : summary('warning', t('chips.notSet'), false),
+    startCommand:
+      app.entrypoint?.length || app.command?.length
+        ? summary('info', t('chips.custom'), true)
+        : off(t('chips.default')),
+    publishedPorts: app.published_ports?.length
+      ? summary(
+          'info',
+          app.published_ports.map(formatPublishedPort).join(', '),
+          true,
+        )
+      : off(t('chips.none')),
+    dnsNames: app.dns_names?.length
+      ? summary('info', app.dns_names.join(', '), true)
+      : off(t('chips.none')),
+    processUser:
+      app.user || app.working_dir
+        ? summary('info', app.user || app.working_dir || '', true, {
+            user: app.user,
+            workingDir: app.working_dir,
+          })
+        : off(t('chips.default')),
     registryLogin: app.registry_credential
       ? summary('info', app.registry_credential, true, {
           credential: app.registry_credential,
@@ -288,6 +313,11 @@ export function useSettingSummaries(
         true,
       )
     }),
+    webhookInbox: read(inbox, (list) =>
+      list.some((h) => h.enabled)
+        ? summary('info', list.map((h) => h.name).join(', '), true)
+        : off(),
+    ),
     devices: read(devices, (d) =>
       d.devices.length > 0
         ? summary('info', d.devices.map((e) => e.path).join(', '), true)

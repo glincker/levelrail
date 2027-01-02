@@ -161,6 +161,20 @@ export function useDeleteDatabaseUser(name: string) {
   })
 }
 
+/** Drops an app login together with the database it owns. */
+export function useDeleteAppLogin(name: string) {
+  const invalidate = useInvalidateAccess(name)
+  return useMutation<void, ApiError, string>({
+    mutationFn: (login) =>
+      request(
+        `${base(name)}/app-logins/${encodeURIComponent(login)}?confirm=${encodeURIComponent(login)}`,
+        { method: 'DELETE' },
+        'delete app database',
+      ),
+    onSuccess: invalidate,
+  })
+}
+
 export function useIssueTemp(name: string) {
   const invalidate = useInvalidateAccess(name)
   return useMutation<

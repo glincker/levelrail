@@ -17,6 +17,7 @@ import {
 } from '../../queries/oncall'
 import type { UserResource } from '../../queries/users'
 import { validateSchedule } from '@/lib/oncallValidate'
+import { browserTimeZone, toLocalInputValue } from '@/lib/zonedTime'
 import { ONCALL_PRESETS, matchOnCallPreset } from '@/lib/oncallPresets'
 import { PresetCards } from '../schedule/PresetCards'
 import { RecommendFirstShell } from '../schedule/RecommendFirstShell'
@@ -33,14 +34,6 @@ const WEEKDAY_KEYS = [
   'weekdays.5',
   'weekdays.6',
 ] as const
-
-function browserZone(): string {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-  } catch {
-    return 'UTC'
-  }
-}
 
 export function ScheduleDialog({
   open,
@@ -61,14 +54,18 @@ export function ScheduleDialog({
   const [name, setName] = useState(
     schedule?.name ?? tx('oncallDialog.defaultName'),
   )
-  const [timezone, setTimezone] = useState(schedule?.timezone ?? browserZone())
+  const [timezone, setTimezone] = useState(
+    schedule?.timezone ?? browserTimeZone(),
+  )
   const [handoff, setHandoff] = useState<OnCallHandoff>(
     schedule?.handoff ?? 'weekly',
   )
   const [weekday, setWeekday] = useState(schedule?.handoff_weekday ?? 1)
   const [time, setTime] = useState(schedule?.handoff_time ?? '09:00')
   const [start, setStart] = useState(
-    schedule?.start_date ?? new Date().toISOString().slice(0, 10),
+    () =>
+      schedule?.start_date ??
+      toLocalInputValue(Date.now(), browserTimeZone()).slice(0, 10),
   )
   const [enabled, setEnabled] = useState(schedule?.enabled ?? true)
   const [members, setMembers] = useState<string[]>(

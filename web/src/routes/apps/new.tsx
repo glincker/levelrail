@@ -22,6 +22,10 @@ import {
   parseNewAppView,
   type SetNewAppView,
 } from '../../lib/newAppView'
+import {
+  NewAppReleaseProvider,
+  useNewAppGuard,
+} from '../../hooks/useNewAppGuard'
 
 const DeployButtonBuilder = lazy(
   () => import('../../components/newapp/DeployButtonBuilder'),
@@ -67,6 +71,7 @@ function NewAppPage() {
   const [linkOpen, setLinkOpen] = useState(false)
   const [bulkOpen, setBulkOpen] = useState(false)
   const [slot, setSlot] = useState<HTMLDivElement | null>(null)
+  const guard = useNewAppGuard()
 
   if (prefill.active && prefill.template !== undefined) {
     return (
@@ -142,12 +147,17 @@ function NewAppPage() {
         </div>
       ) : null}
       <NodeTargetChip target={target} />
-      <NewAppWizard
-        connectSlot={slot}
-        nodeId={target.status === 'ready' ? target.node.id : undefined}
-        placementPending={target.status === 'loading'}
-        {...(prefill.active ? {} : { view, onView: setView })}
-      />
+      <NewAppReleaseProvider value={guard.release}>
+        <div onChangeCapture={guard.markDirty}>
+          <NewAppWizard
+            connectSlot={slot}
+            nodeId={target.status === 'ready' ? target.node.id : undefined}
+            placementPending={target.status === 'loading'}
+            {...(prefill.active ? {} : { view, onView: setView })}
+          />
+        </div>
+      </NewAppReleaseProvider>
+      {guard.node}
       {linkOpen && !prefill.active ? (
         <DeployLinkDialog open onOpenChange={setLinkOpen} />
       ) : null}

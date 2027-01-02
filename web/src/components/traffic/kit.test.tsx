@@ -305,6 +305,37 @@ describe('ResolverAnswers', () => {
     const button = screen.getByRole('button', { name: 'Checking...' })
     expect(button).toBeDisabled()
     expect(screen.getByText('No resolver has answered yet.')).toBeVisible()
+    expect(
+      screen.getByText('Select "Check again" to ask the resolvers now.'),
+    ).toBeVisible()
+  })
+
+  it('keeps the last check time while checking again', () => {
+    renderTraffic(
+      <ResolverAnswers
+        resolvers={[]}
+        expected={expected}
+        checkedAt={new Date(Date.now() - 14_000).toISOString()}
+        onRecheck={() => {}}
+        checking
+      />,
+    )
+    expect(screen.getByText(/Last checked 1\d s ago/)).toBeInTheDocument()
+  })
+
+  it('retains the previous check time during a refresh', () => {
+    renderTraffic(
+      <ResolverAnswers
+        resolvers={[{ name: 'Quad9', error: 'timeout' }]}
+        expected={expected}
+        checkedAt={new Date(Date.now() - 14000).toISOString()}
+        checking
+        onRecheck={() => {}}
+      />,
+    )
+    expect(screen.getByText(/Last checked 1\d s ago/)).toBeVisible()
+    expect(screen.getByRole('status')).toHaveTextContent('Checking...')
+    expect(screen.getByText('timeout')).toBeVisible()
   })
 
   it('calls onRecheck', async () => {

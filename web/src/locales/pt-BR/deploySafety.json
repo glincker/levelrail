@@ -133,7 +133,9 @@
     "title": "Alvos de rollback fixados",
     "empty": "Nenhuma versão fixada ainda. Uma versão é fixada quando recebe tráfego.",
     "emptyTitle": "Nenhuma versão fixada",
-    "live": "No ar"
+    "live": "No ar",
+    "unavailable": "Rollback indisponível",
+    "copyImage": "Copiar imagem {{image}}"
   },
   "rollbackImage": {
     "protected": "Protegida",

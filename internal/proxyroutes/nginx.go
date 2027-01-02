@@ -5,8 +5,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -157,7 +159,8 @@ func (nginxProvider) Render(ns Namespace, r Route) ([]byte, error) {
 		}
 	}
 	certDir := strings.TrimSuffix(r.CertDir, "/")
-	conn := "$" + string(ns) + "_connection"
+	// nginx variable names take no hyphen.
+	conn := "$" + strings.ReplaceAll(string(ns), "-", "_") + "_connection"
 	var b bytes.Buffer
 	fmt.Fprintf(&b, "%s\n# Do not edit: rewritten on every reconcile. Remove the domain instead.\n", ns.Header())
 	fmt.Fprintf(&b, "server {\n\tlisten 80;\n\tlisten [::]:80;\n\tserver_name %s;\n", d)
@@ -186,9 +189,66 @@ func (nginxProvider) Validate(ctx context.Context, ex Exec, container string) er
 	return nil
 }
 
+// envReloadTimeout bounds the wait for nginx to start new workers.
+const envReloadTimeout = "APP_PROXY_RELOAD_TIMEOUT"
+
+const (
+	defaultReloadTimeout = 10 * time.Second
+	reloadPollGap        = 100 * time.Millisecond
+)
+
+// nginxWorkersScript prints the PID of every nginx worker. It reads /proc
+// because the official image has no ps.
+const nginxWorkersScript = `for f in /proc/[0-9]*/cmdline; do case "$(tr '\0' ' ' < "$f")" in "nginx: worker process"*) p=${f#/proc/}; echo "${p%/cmdline}";; esac; done 2>/dev/null; true`
+
+// Reload signals nginx and waits for a new worker. The signal's exit code
+// says nothing about whether the master accepted the configuration: a
+// failed reload keeps the old workers serving.
 func (nginxProvider) Reload(ctx context.Context, ex Exec, container string) error {
+	timeout := durationEnv(envReloadTimeout, defaultReloadTimeout)
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	before, listErr := nginxWorkers(ctx, ex, container)
 	if _, err := ex.Exec(ctx, container, []string{"nginx", "-s", "reload"}); err != nil {
 		return fmt.Errorf("nginx reload failed: %w", err)
 	}
-	return nil
+	// A container whose workers cannot be listed leaves only the exit code.
+	if listErr != nil || len(before) == 0 {
+		return nil
+	}
+	for {
+		now, err := nginxWorkers(ctx, ex, container)
+		if err == nil {
+			for pid := range now {
+				if !before[pid] {
+					return nil
+				}
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return fmt.Errorf("nginx reload did not take effect within %s: no new worker started, check the proxy's error log", timeout)
+		case <-time.After(reloadPollGap):
+		}
+	}
+}
+
+func nginxWorkers(ctx context.Context, ex Exec, container string) (map[string]bool, error) {
+	out, err := ex.Exec(ctx, container, []string{"sh", "-c", nginxWorkersScript})
+	if err != nil {
+		return nil, fmt.Errorf("list nginx workers: %w", err)
+	}
+	pids := map[string]bool{}
+	for _, pid := range strings.Fields(out) {
+		pids[pid] = true
+	}
+	return pids, nil
+}
+
+// durationEnv reads a positive duration from name, or def.
+func durationEnv(name string, def time.Duration) time.Duration {
+	if d, err := time.ParseDuration(os.Getenv(name)); err == nil && d > 0 {
+		return d
+	}
+	return def
 }

@@ -34,7 +34,6 @@
     "emptyAction": "Feed-Einstellungen öffnen",
     "noTrust": "Dieser Build hat keine Signaturschlüssel für Ankündigungen, daher kann kein Hinweis angezeigt werden.",
     "stale": "Der letzte verifizierte Feed ist abgelaufen. Es wird nichts Neueres angezeigt.",
-    "lastError": "Problem beim letzten Abruf: {{message}}",
     "notices": "Hinweise",
     "newsletter": "Newsletter",
     "newsletterHint": "Eine ruhige Liste, die nie im Banner oder in der Aufmerksamkeitsliste erscheint.",
@@ -52,7 +51,20 @@
     "snoozed": "Zurückgestellt bis {{date}}",
     "locked": "Bleibt, bis das Update installiert ist",
     "upgrade": "Updates öffnen",
-    "actionFailed": "Das hat nicht funktioniert. Versuchen Sie es erneut."
+    "actionFailed": "Das hat nicht funktioniert. Versuchen Sie es erneut.",
+    "fetchError": {
+      "fetch_failed": "Der Ankündigungs-Feed ist nicht erreichbar. Es wird später erneut versucht.",
+      "fetch_status": "Der Server des Ankündigungs-Feeds liefert den Feed derzeit nicht aus. Es wird später erneut versucht.",
+      "bad_signature": "Der Ankündigungs-Feed konnte nicht verifiziert werden, daher wird nichts daraus angezeigt.",
+      "no_trusted_signature": "Der Ankündigungs-Feed konnte nicht verifiziert werden, daher wird nichts daraus angezeigt.",
+      "replay": "Der Ankündigungs-Feed konnte nicht verifiziert werden, daher wird nichts daraus angezeigt.",
+      "sequence_jump": "Der Ankündigungs-Feed konnte nicht verifiziert werden, daher wird nichts daraus angezeigt.",
+      "feed_expired": "Der Ankündigungs-Feed konnte nicht verifiziert werden, daher wird nichts daraus angezeigt.",
+      "too_large": "Der Ankündigungs-Feed konnte nicht gelesen werden, daher wird nichts daraus angezeigt.",
+      "bad_schema": "Der Ankündigungs-Feed konnte nicht gelesen werden, daher wird nichts daraus angezeigt.",
+      "bad_json": "Der Ankündigungs-Feed konnte nicht gelesen werden, daher wird nichts daraus angezeigt.",
+      "not_https": "Die Adresse des Ankündigungs-Feeds muss mit https beginnen."
+    }
   },
   "card": {
     "title": "Ankündigungen",

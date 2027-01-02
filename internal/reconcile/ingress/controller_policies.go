@@ -4,8 +4,11 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net"
+	"net/netip"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -31,7 +34,24 @@ const (
 // record changed to a private address is still caught within a minute.
 type targetCache struct {
 	mu      sync.Mutex
-	entries map[string]cachedTarget
+	entries map[targetKey]cachedTarget
+}
+
+// targetKey carries the guard's rules: an answer given under one guard says
+// nothing about a stricter one.
+type targetKey struct {
+	url                         string
+	allowPrivate, allowLoopback bool
+	own                         string
+}
+
+func newTargetKey(guard trafficpolicy.EgressGuard, rawURL string) targetKey {
+	own := slices.Clone(guard.Own)
+	slices.SortFunc(own, netip.Addr.Compare)
+	return targetKey{
+		url: rawURL, allowPrivate: guard.AllowPrivate, allowLoopback: guard.AllowLoopback,
+		own: fmt.Sprint(slices.Compact(own)),
+	}
 }
 
 type cachedTarget struct {
@@ -41,8 +61,9 @@ type cachedTarget struct {
 }
 
 func (tc *targetCache) resolve(ctx context.Context, guard trafficpolicy.EgressGuard, resolver trafficpolicy.Resolver, rawURL string, now time.Time) (trafficpolicy.ResolvedTarget, error) {
+	key := newTargetKey(guard, rawURL)
 	tc.mu.Lock()
-	if e, ok := tc.entries[rawURL]; ok && now.Before(e.expires) {
+	if e, ok := tc.entries[key]; ok && now.Before(e.expires) {
 		tc.mu.Unlock()
 		return e.target, e.err
 	}
@@ -52,9 +73,11 @@ func (tc *targetCache) resolve(ctx context.Context, guard trafficpolicy.EgressGu
 	t, err := guard.CheckTarget(rctx, resolver, rawURL)
 	tc.mu.Lock()
 	if tc.entries == nil {
-		tc.entries = map[string]cachedTarget{}
+		tc.entries = map[targetKey]cachedTarget{}
 	}
-	tc.entries[rawURL] = cachedTarget{target: t, err: err, expires: now.Add(targetCacheTTL)}
+	// A changed guard leaves its old keys behind, so drop what expired.
+	maps.DeleteFunc(tc.entries, func(_ targetKey, e cachedTarget) bool { return !now.Before(e.expires) })
+	tc.entries[key] = cachedTarget{target: t, err: err, expires: now.Add(targetCacheTTL)}
 	tc.mu.Unlock()
 	return t, err
 }
@@ -113,7 +136,7 @@ func (c *Controller) applyTrafficPolicies(ctx context.Context, routes []ingress.
 		byoCert[cert.Host] = true
 	}
 	limits := trafficpolicy.LimitsFromEnv(os.Getenv)
-	guard := trafficpolicy.EgressGuardFromEnv(os.Getenv)
+	guard := trafficpolicy.EgressGuardFromEnv(os.Getenv, c.ownHosts(ctx)...)
 	geoActive := ingress.DefaultGeoResolver().Status().Active
 	now := time.Now()
 
@@ -164,6 +187,26 @@ func (c *Controller) applyTrafficPolicies(ctx context.Context, routes []ingress.
 		routes[i].Policy = rp
 	}
 	return routes, nil
+}
+
+// serverAddressStore is implemented by stores that keep a saved server address.
+type serverAddressStore interface {
+	GetServerAddressOverride(ctx context.Context) (store.ServerAddressOverride, error)
+}
+
+// ownHosts are the advertised addresses of this server, which a container's
+// interfaces do not show.
+func (c *Controller) ownHosts(ctx context.Context) []string {
+	hosts := []string{c.publicHost}
+	if st, ok := c.store.(serverAddressStore); ok {
+		o, err := st.GetServerAddressOverride(ctx)
+		if err != nil {
+			c.logger.WarnContext(ctx, "ingress: read server address override", slog.String("error", err.Error()))
+			return hosts
+		}
+		hosts = append(hosts, o.IPv4, o.IPv6)
+	}
+	return hosts
 }
 
 // appOwners is implemented by stores that know every app's team and project.

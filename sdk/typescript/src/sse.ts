@@ -10,11 +10,16 @@ export async function* parseSse(body: ReadableStream<Uint8Array>): AsyncGenerato
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let buf = "";
+  let heldCr = false;
   try {
     for (;;) {
       const { value, done } = await reader.read();
       if (done) break;
-      buf += decoder.decode(value, { stream: true }).replace(/\r\n?/g, "\n");
+      let text: string = (heldCr ? "\r" : "") + decoder.decode(value, { stream: true });
+      // A trailing "\r" may be the first half of a CRLF split across chunks.
+      heldCr = text.endsWith("\r");
+      if (heldCr) text = text.slice(0, -1);
+      buf += text.replace(/\r\n?/g, "\n");
       let idx: number;
       while ((idx = buf.indexOf("\n\n")) >= 0) {
         const ev = parseBlock(buf.slice(0, idx));
@@ -22,6 +27,7 @@ export async function* parseSse(body: ReadableStream<Uint8Array>): AsyncGenerato
         if (ev) yield ev;
       }
     }
+    if (heldCr) buf += "\n";
     const tail = parseBlock(buf);
     if (tail) yield tail;
   } finally {

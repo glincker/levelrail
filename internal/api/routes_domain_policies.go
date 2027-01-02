@@ -18,6 +18,8 @@ func (rt *Router) registerDomainPolicyRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/domains/{domain}/forwarders", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDomainPolicy(trafficpolicy.KindForwarders)))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/domains/{domain}/forwarders", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetDomainPolicy(trafficpolicy.KindForwarders)))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/domains/{domain}/forwarders", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleDeleteDomainPolicy(trafficpolicy.KindForwarders)))
+	// One request to an external rule's target before saving it; nothing is stored.
+	mux.HandleFunc("POST /api/v1/apps/{name}/domains/{domain}/forwarders/test", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleTestDomainForwarder))
 	// Country allow or deny list.
 	mux.HandleFunc("GET /api/v1/apps/{name}/domains/{domain}/geo", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDomainPolicy(trafficpolicy.KindGeo)))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/domains/{domain}/geo", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetDomainPolicy(trafficpolicy.KindGeo)))

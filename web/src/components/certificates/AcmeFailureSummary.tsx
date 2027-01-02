@@ -39,7 +39,7 @@ export function AcmeFailureSummary({
   return (
     <div
       role="alert"
-      className="space-y-1.5 rounded-md border border-tone-danger-border bg-tone-danger-soft px-3 py-2 text-xs"
+      className="space-y-1.5 rounded-xl border border-tone-danger-border bg-tone-danger-soft px-3 py-2 text-xs"
     >
       <p className="text-tone-danger">{sentence}</p>
       <div className="flex flex-wrap items-center justify-between gap-2">

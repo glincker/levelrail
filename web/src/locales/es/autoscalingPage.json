@@ -1,0 +1,15 @@
+{
+  "title": "Autoescalado",
+  "description": "Aplicaciones con autoescalado, primero las que están al máximo.",
+  "retry": "Reintentar",
+  "checking_one": "Aún se comprueba {{count}} aplicación.",
+  "checking_other": "Aún se comprueban {{count}} aplicaciones.",
+  "failedApps_one": "No se pudo leer {{count}} aplicación.",
+  "failedApps_other": "No se pudieron leer {{count}} aplicaciones.",
+  "atMaximum": "Al máximo",
+  "replicas": "{{current}} réplicas (de {{min}} a {{max}})",
+  "lastScale": "Último escalado: {{time}}",
+  "neverScaled": "Nunca se ha escalado",
+  "emptyTitle": "Ninguna aplicación autoescala",
+  "emptyDescription": "Actívalo en la página de recursos de una aplicación."
+}

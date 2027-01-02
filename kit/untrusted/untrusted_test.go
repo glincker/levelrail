@@ -47,6 +47,11 @@ func TestSanitizeHostileStrings(t *testing.T) {
 		{"url creds", "postgres://admin:hunter2secret@db:5432/app", []string{"hunter2secret"}, []string{"postgres://admin:"}},
 		{"kv password", "DB_PASSWORD=hunter2secret next", []string{"hunter2secret"}, []string{"DB_PASSWORD="}},
 		{"json api key", `{"api_key": "sk-live-value"}`, []string{"sk-live-value"}, nil},
+		{"registry auth required", "unauthorized: authentication required", nil, []string{"unauthorized: authentication required"}},
+		{"registry bad login", "Error: unauthorized: incorrect username or password", nil, []string{"Error: unauthorized: incorrect username or password"}},
+		{"failed to authorize", "failed to authorize: failed to fetch", nil, []string{"failed to authorize: failed to fetch"}},
+		{"secret after unauthorized", "unauthorized: token=abc123 next", []string{"abc123"}, []string{"unauthorized: token=", "next"}},
+		{"auth keys", "AUTH_TOKEN=abc123 x_auth=def456 auth: ghi789 AUTHORIZED_TOKEN=jkl012", []string{"abc123", "def456", "ghi789", "jkl012"}, []string{"AUTH_TOKEN=", "x_auth="}},
 		{"obfuscated secret", "pass" + zwsp + "word=hunter2secret", []string{"hunter2secret"}, nil},
 	}
 	for _, tt := range tests {

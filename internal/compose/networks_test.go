@@ -2,6 +2,7 @@ package compose
 
 import (
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -154,5 +155,30 @@ func TestNetworks_Refused(t *testing.T) {
 				t.Errorf("ToDesiredServices() error = %v, want %q", err, tt.want)
 			}
 		})
+	}
+}
+
+func TestNetworks_ReplicaFixedAddressFailsValidate(t *testing.T) {
+	const doc = "services:\n  web:\n    image: web:1\n    scale: ${N}\n    networks:\n      lan:\n        ipv4_address: 172.28.5.10\nnetworks:\n  lan:\n    ipam:\n      config:\n        - subnet: 172.28.5.0/24\n"
+	for n, refused := range map[string]bool{"1": false, "2": true} {
+		f, err := Parse([]byte(doc))
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.InterpVars = map[string]string{"N": n}
+		if err := f.Validate(); (err != nil) != refused {
+			t.Errorf("N=%s: Validate() error = %v, want refused %v", n, err, refused)
+		}
+	}
+}
+
+func TestExtraHosts_EqualsForm(t *testing.T) {
+	f, err := Parse([]byte("services:\n  web:\n    image: x\n    extra_hosts: [\"h=10.0.0.1\", \"g=::1\", \"k:10.0.0.2\"]\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"h:10.0.0.1", "g:::1", "k:10.0.0.2"}
+	if got := []string(f.Services["web"].ExtraHosts); !slices.Equal(got, want) {
+		t.Fatalf("ExtraHosts = %q, want %q", got, want)
 	}
 }

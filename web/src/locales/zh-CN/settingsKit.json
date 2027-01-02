@@ -81,7 +81,12 @@
     "sleep": "空闲时休眠",
     "startAfter": "启动顺序",
     "identity": "工作负载身份",
-    "devices": "设备"
+    "webhookInbox": "Webhook 收件箱",
+    "devices": "设备",
+    "startCommand": "启动命令",
+    "publishedPorts": "发布端口",
+    "dnsNames": "内部 DNS 名称",
+    "processUser": "进程用户"
   },
   "chips": {
     "on": "开启",
@@ -247,7 +252,8 @@
       "retry": "{{seconds}} 秒后重试",
       "deploy": "最近一次部署失败",
       "log": "日志中有错误",
-      "condition": "未就绪"
+      "condition": "未就绪",
+      "createFailedNext": "修复此原因，然后重启应用。"
     },
     "history": {
       "title": "重启历史",

@@ -64,7 +64,13 @@ func TestUpDeploysComposeFolder(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "My Shop")
 	writeTree(t, dir, map[string]string{"compose.yaml": "services:\n  web:\n    image: nginx\n", ".env": "TOKEN=fake-value\n"})
 	var paths, names []string
+	var previews int
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/compose/preview" {
+			previews++
+			_, _ = io.WriteString(w, `{"valid":true,"services":[]}`)
+			return
+		}
 		paths = append(paths, r.URL.Path)
 		_, names = uploadedNames(t, r)
 		w.Header().Set("Content-Type", "application/x-ndjson")
@@ -78,11 +84,11 @@ func TestUpDeploysComposeFolder(t *testing.T) {
 	}
 
 	for _, flags := range [][]string{{"--port", "80"}, {"--watch"}, {"--with", "redis"}} {
-		if code, _, errOut := up(flags...); code == exitOK || !strings.Contains(errOut, flags[0]) || len(paths) != 0 {
+		if code, _, errOut := up(flags...); code == exitOK || !strings.Contains(errOut, flags[0]) || len(paths) != 0 || previews != 0 {
 			t.Fatalf("%v: code=%d stderr=%q requests=%v, want a refusal naming the flag", flags, code, errOut, paths)
 		}
 	}
-	if code, out, errOut := up("--dry-run"); code != exitOK || !strings.Contains(out, "compose.yaml") || len(paths) != 0 {
+	if code, out, errOut := up("--dry-run"); code != exitOK || !strings.Contains(out, "compose.yaml") || len(paths) != 0 || previews != 1 {
 		t.Fatalf("dry run: code=%d stdout=%q stderr=%q requests=%v", code, out, errOut, paths)
 	}
 	code, out, errOut := up("--no-wait")

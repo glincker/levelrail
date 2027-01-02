@@ -34,7 +34,6 @@
     "emptyAction": "Open feed settings",
     "noTrust": "This build has no announcement signing keys, so no notice can be shown.",
     "stale": "The last verified feed has expired. Showing nothing newer than it.",
-    "lastError": "Last fetch problem: {{message}}",
     "notices": "Notices",
     "newsletter": "Newsletter",
     "newsletterHint": "A quiet list, never shown in the banner or the attention list.",
@@ -52,7 +51,20 @@
     "snoozed": "Snoozed until {{date}}",
     "locked": "Stays until the update is installed",
     "upgrade": "Open Updates",
-    "actionFailed": "That did not work. Try again."
+    "actionFailed": "That did not work. Try again.",
+    "fetchError": {
+      "fetch_failed": "Could not reach the announcement feed. It will be tried again later.",
+      "fetch_status": "The announcement feed server is not serving the feed right now. It will be tried again later.",
+      "bad_signature": "The announcement feed could not be verified, so nothing from it is shown.",
+      "no_trusted_signature": "The announcement feed could not be verified, so nothing from it is shown.",
+      "replay": "The announcement feed could not be verified, so nothing from it is shown.",
+      "sequence_jump": "The announcement feed could not be verified, so nothing from it is shown.",
+      "feed_expired": "The announcement feed could not be verified, so nothing from it is shown.",
+      "too_large": "The announcement feed could not be read, so nothing from it is shown.",
+      "bad_schema": "The announcement feed could not be read, so nothing from it is shown.",
+      "bad_json": "The announcement feed could not be read, so nothing from it is shown.",
+      "not_https": "The announcement feed address must start with https."
+    }
   },
   "card": {
     "title": "Announcements",

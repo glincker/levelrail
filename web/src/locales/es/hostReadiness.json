@@ -1,0 +1,12 @@
+{
+  "title": "Preparación del host",
+  "description": "Ajustes del kernel, sincronización del reloj y fin de soporte del sistema operativo de este host.",
+  "summary": "Advertencias: {{warnings}} de {{total}} comprobaciones",
+  "attention_one": "{{count}} advertencia",
+  "attention_other": "{{count}} advertencias",
+  "status": {
+    "ok": "Correcto",
+    "warn": "Advertencia",
+    "unknown": "Desconocido"
+  }
+}

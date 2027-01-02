@@ -17,6 +17,7 @@ export type FailureLabelKey =
   | 'source'
   | 'freeSpace'
   | 'snapshotSettings'
+  | 'imageSigning'
 
 export interface FailureAction {
   href: string
@@ -64,6 +65,8 @@ const TARGETS: Record<string, FailureTarget> = {
   build_config_error: BUILD_SETTINGS,
   dependency_install_failed: DEPLOY_LOG,
   compile_error: DEPLOY_LOG,
+  build_step_failed: DEPLOY_LOG,
+  build_engine_unsupported: BUILD_SETTINGS,
   lockfile_out_of_sync: DEPLOY_LOG,
   build_out_of_memory: RAISE_BUILD_LIMIT,
   build_timeout: RAISE_BUILD_LIMIT,
@@ -75,6 +78,12 @@ const TARGETS: Record<string, FailureTarget> = {
   disk_full: FREE_SPACE,
   image_corrupt: FREE_SPACE,
   docker_unreachable: NODES,
+  node_out_of_room: NODES,
+  // The policy is per project and only the app is known here.
+  image_signature_invalid: {
+    path: () => '/projects',
+    labelKey: 'imageSigning',
+  },
   port_not_listening: {
     path: (a) => `${app(a)}/health`,
     labelKey: 'health',
@@ -119,6 +128,7 @@ const TARGETS: Record<string, FailureTarget> = {
   },
   git_host_unreachable: SOURCE,
   source_not_cached: SOURCE,
+  source_fetch_failed: SOURCE,
 }
 
 /** failureActionFor returns the deep link that fixes a failure code, never null for a known app. */

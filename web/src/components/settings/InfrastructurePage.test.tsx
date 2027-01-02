@@ -6,6 +6,7 @@ import commonEn from '../../locales/en/common.json'
 import settingsEn from '../../locales/en/settings.json'
 import settingsIacEn from '../../locales/en/settingsIac.json'
 import { InfrastructurePage } from './InfrastructurePage'
+import { oversizedFile, unreadableFile } from '../../test/badFiles'
 
 void i18next.use(initReactI18next).init({
   lng: 'en',
@@ -74,6 +75,20 @@ describe('InfrastructurePage', () => {
     expect(
       screen.getAllByRole('button', { name: 'Upload files' }),
     ).toHaveLength(1)
+  })
+
+  it('says which upload could not be read and adds nothing', async () => {
+    planState.error = null
+    render(<InfrastructurePage />)
+    fireEvent.change(screen.getByLabelText('Upload files'), {
+      target: {
+        files: [oversizedFile('big.yaml'), unreadableFile('gone.yaml')],
+      },
+    })
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('big.yaml is too large to read here.')
+    expect(alert).toHaveTextContent('gone.yaml could not be read.')
+    expect(screen.getByTestId('page-banner-full')).toBeTruthy()
   })
 
   it('goes compact once YAML is pasted', () => {

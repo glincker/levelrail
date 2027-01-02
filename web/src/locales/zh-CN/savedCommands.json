@@ -19,5 +19,9 @@
   "role": {
     "root": "需要完全访问权限",
     "deploy": "需要部署权限"
-  }
+  },
+  "copy": "复制命令 {{name}}",
+  "duplicate": "创建副本",
+  "duplicateName": "创建 {{name}} 的副本",
+  "removed": "已移除 {{name}}"
 }

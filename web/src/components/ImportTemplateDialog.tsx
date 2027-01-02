@@ -18,6 +18,7 @@ import {
   parseVariables,
   slugifyTemplateId,
 } from '../lib/importTemplate'
+import { useTextFilePick } from '../hooks/useTextFilePick'
 
 const schema = z.object({
   id: z.string().trim().regex(TEMPLATE_ID_RE, 'idInvalid'),
@@ -48,6 +49,7 @@ export function ImportTemplateDialog() {
   const [open, setOpen] = useState(false)
   const [fileError, setFileError] = useState(false)
   const importTemplate = useImportCustomTemplate()
+  const picker = useTextFilePick()
   const { register, handleSubmit, formState, reset, setValue } =
     useForm<FormValues>({
       resolver: zodResolver(schema),
@@ -60,6 +62,7 @@ export function ImportTemplateDialog() {
     if (!next) {
       importTemplate.reset()
       setFileError(false)
+      picker.setError(null)
     }
   }
 
@@ -67,10 +70,16 @@ export function ImportTemplateDialog() {
     if (!file) return
     if (file.size > importTemplateMaxBytes()) {
       setFileError(true)
+      picker.setError(null)
       return
     }
     setFileError(false)
-    setValue('compose', await file.text(), { shouldValidate: true })
+    const text = await picker.read(file, importTemplateMaxBytes())
+    if (text !== null)
+      setValue('compose', text, {
+        shouldDirty: true,
+        shouldValidate: true,
+      })
   }
 
   const onSubmit = handleSubmit((values) => {
@@ -130,6 +139,7 @@ export function ImportTemplateDialog() {
         open={open}
         onOpenChange={handleOpenChange}
         size="md"
+        keepOpenOnOutsidePress={formState.isDirty}
         title={t('importTemplate.title')}
         subtitle={t('importTemplate.description')}
         focusBody
@@ -195,6 +205,11 @@ export function ImportTemplateDialog() {
               {fileError ? (
                 <p role="alert" className="text-sm text-destructive">
                   {t('importTemplate.tooLarge')}
+                </p>
+              ) : null}
+              {picker.error ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {picker.error}
                 </p>
               ) : null}
             </Field>

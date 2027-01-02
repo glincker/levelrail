@@ -994,5 +994,10 @@
     },
     "count_one": "1 thing to fix",
     "count_other": "{{count}} things to fix"
+  },
+  "releaseNotify": {
+    "title": "New release notifications",
+    "description": "Send one message for each new release.",
+    "noChannels": "No server wide notification channels yet."
   }
 }

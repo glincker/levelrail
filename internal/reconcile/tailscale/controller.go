@@ -12,13 +12,13 @@ import (
 	"fmt"
 	"os"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/envnum"
 	"github.com/glincker/levelrail/internal/reconcile"
 	appspec "github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -444,15 +444,9 @@ func failed(reason string, err error) (reconcile.Result, error) {
 }
 
 func envDuration(name string, fallback time.Duration) time.Duration {
-	if d, err := time.ParseDuration(strings.TrimSpace(os.Getenv(name))); err == nil && d > 0 {
-		return d
-	}
-	return fallback
+	return envnum.DurationPos(strings.TrimSpace(os.Getenv(name)), fallback)
 }
 
 func envInt(name string, fallback int) int {
-	if n, err := strconv.Atoi(strings.TrimSpace(os.Getenv(name))); err == nil && n > 0 {
-		return n
-	}
-	return fallback
+	return envnum.IntPos(strings.TrimSpace(os.Getenv(name)), fallback)
 }

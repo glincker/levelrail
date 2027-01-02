@@ -171,9 +171,9 @@ func renderBuildersTable(w io.Writer, rows []apiclient.BuilderResource) {
 		return
 	}
 	tw := tabwriter.NewWriter(termWriter(w), 0, 4, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "NAME\tSTATUS\tTIER\tPLATFORM\tBUILDS\tLAST SEEN\tAVG BUILD")
+	_, _ = fmt.Fprintln(tw, "NAME\tSTATUS\tTIER\tPLATFORM\tBUILDS\tFAILED\tLAST SEEN\tAVG BUILD")
 	for _, b := range rows {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d/%d\t%s\t%s\n", b.Name, b.Status, b.Tier, fmtPlatform(b), b.ActiveBuilds, b.SlotsTotal, fmtSeen(b.LastSeenAt), fmtBuildMS(b.AvgBuildMS))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d/%d\t%d\t%s\t%s\n", b.Name, b.Status, b.Tier, fmtPlatform(b), b.ActiveBuilds, b.SlotsTotal, b.RecentFailed, fmtSeen(b.LastSeenAt), fmtBuildMS(b.AvgBuildMS))
 	}
 	_ = tw.Flush()
 }

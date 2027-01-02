@@ -5,9 +5,8 @@
 // webhook requests, and re-running one against its stored payload.
 
 import {
-  keepPreviousData,
+  useInfiniteQuery,
   useMutation,
-  useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
 import type {
@@ -23,16 +22,15 @@ export const webhookDeliveryKeys = {
     [...appKeys.detail(appName), 'webhook-deliveries'] as const,
 }
 
-// The server's own default page and its ceiling.
+// The server's own default page.
 export const DELIVERY_PAGE = 50
-export const DELIVERY_MAX = 200
 
 export async function fetchWebhookDeliveries(
   appName: string,
-  limit: number = DELIVERY_PAGE,
+  before: string = '',
   signal?: AbortSignal,
 ): Promise<WebhookDelivery[]> {
-  const query = limit === DELIVERY_PAGE ? '' : `?limit=${limit}`
+  const query = before === '' ? '' : `?before=${encodeURIComponent(before)}`
   const body = await apiRequest<WebhookDelivery[] | null>(
     `/api/v1/apps/${encodeURIComponent(appName)}/webhook-deliveries${query}`,
     { fallbackMessage: 'fetch webhook deliveries failed', signal },
@@ -40,15 +38,14 @@ export async function fetchWebhookDeliveries(
   return body ?? []
 }
 
-export function useWebhookDeliveries(
-  appName: string,
-  limit: number = DELIVERY_PAGE,
-) {
-  const base = webhookDeliveryKeys.list(appName)
-  return useQuery({
-    queryKey: limit === DELIVERY_PAGE ? base : [...base, limit],
-    queryFn: ({ signal }) => fetchWebhookDeliveries(appName, limit, signal),
-    placeholderData: keepPreviousData,
+export function useWebhookDeliveries(appName: string) {
+  return useInfiniteQuery({
+    queryKey: webhookDeliveryKeys.list(appName),
+    queryFn: ({ pageParam, signal }) =>
+      fetchWebhookDeliveries(appName, pageParam, signal),
+    initialPageParam: '',
+    getNextPageParam: (last) =>
+      last.length === DELIVERY_PAGE ? last.at(-1)?.received_at : undefined,
   })
 }
 

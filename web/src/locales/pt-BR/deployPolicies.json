@@ -90,7 +90,7 @@
     },
     "require_rehearsal": {
       "title": "Exigir uma restauração ensaiada",
-      "hint": "Apps vinculados a um banco de dados gerenciado precisam que a simulação de restauração mais recente tenha passado dentro da janela. Para ensaiar agora, execute levelrail-cli apps rehearse <app> --from-backup. Deixe as horas vazias para usar o padrão do servidor.",
+      "hint": "Apps vinculados a um banco de dados gerenciado precisam que a simulação de restauração mais recente tenha passado dentro da janela. Para ensaiar agora, use o cartão “Ensaiar a migração” na página do app ou o botão de ensaio em um deploy bloqueado. Deixe as horas vazias para usar o padrão do servidor.",
       "placeholder": "168"
     },
     "require_error_budget": {

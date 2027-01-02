@@ -239,7 +239,7 @@ func printImportPlan(out io.Writer, p apiclient.ImportPlan) {
 		if s.Port > 0 {
 			port = fmt.Sprint(s.Port)
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", s.Name, s.Build, dash(s.Image), port, s.BuildReason)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", s.Name, s.Build, orDash(s.Image), port, s.BuildReason)
 	}
 	_ = tw.Flush()
 	for _, s := range p.Services {
@@ -265,13 +265,6 @@ func printImportPlan(out io.Writer, p apiclient.ImportPlan) {
 	if len(p.MissingRequiredEnv) > 0 {
 		_, _ = fmt.Fprintf(out, "\nrequired env with no value: %s\n", strings.Join(p.MissingRequiredEnv, ", "))
 	}
-}
-
-func dash(s string) string {
-	if s == "" {
-		return "-"
-	}
-	return s
 }
 
 func envStatus(e apiclient.ImportEnvVar) string {
@@ -305,9 +298,9 @@ func deployImportPlan(ctx context.Context, c *Client, p apiclient.ImportPlan, su
 	name := p.SuggestedName
 	switch p.Deploy {
 	case "compose":
-		res, err := c.DeployCompose(ctx, name, []byte(p.ComposeYAML))
+		res, err := c.CreateCompose(ctx, name, []byte(p.ComposeYAML), "")
 		if err != nil {
-			return fmt.Errorf("deploy compose as app %q: %w", name, err)
+			return fmt.Errorf("deploy compose as app %q: %w", name, createOnlyError(err, name))
 		}
 		return renderImportResult(stdout, stderr, of, res, func() { printComposeDeployResultHuman(stdout, res) })
 	case "app", "build":

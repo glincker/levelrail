@@ -150,6 +150,42 @@ func TestOAuthExistingIdentitySignsIn(t *testing.T) {
 	}
 }
 
+// A linked account that never verified its address keeps its password and two-factor codes when the provider signs it in.
+func TestOAuthLinkedSignInKeepsLocalCredentials(t *testing.T) {
+	h := newOAuthHarness(t, modeLibrary)
+	h.enable("oidc", "")
+	ctx := context.Background()
+	const email = "linked@example.test"
+	owner := storeUserForTest(t, h.db, email)
+	engineID, err := h.rt.libSessions.SyncUser(ctx, toLibUser(owner))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := h.eng.LinkOAuthIdentity(ctx, owner.ID, "oidc", "sub-existing"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.db.Exec(`INSERT OR REPLACE INTO theauth_user_passwords (user_id, password_hash) VALUES (?, 'kept')`, engineID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.db.Exec(`INSERT INTO theauth_totp_secrets (user_id, secret_enc, confirmed_at, created_at, updated_at) VALUES (?, x'01', 1, 1, 1)`, engineID); err != nil {
+		t.Fatal(err)
+	}
+	rec := h.signIn("oidc", fakeIdentity{Sub: "sub-existing", Email: email, Verified: true})
+	if got := oauthResult(rec); got != "/oauth/complete" {
+		t.Fatalf("location = %q, want /oauth/complete", got)
+	}
+	if got, _ := h.sessionUser(rec); got != owner.ID {
+		t.Errorf("session user = %q, want a usable session for %q", got, owner.ID)
+	}
+	var kept int
+	if err := h.db.QueryRow(`SELECT COUNT(*) FROM theauth_user_passwords p JOIN theauth_totp_secrets s ON s.user_id = p.user_id WHERE p.user_id = ? AND p.password_hash = 'kept'`, engineID).Scan(&kept); err != nil {
+		t.Fatal(err)
+	}
+	if kept != 1 {
+		t.Error("provider sign-in removed the password or the two-factor secret")
+	}
+}
+
 func countUsers(t *testing.T, h *oauthHarness) int {
 	t.Helper()
 	var n int

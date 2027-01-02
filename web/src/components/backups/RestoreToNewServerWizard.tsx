@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { SetupLink } from '@/components/SetupLink'
+import { LoadError } from '@/components/LoadError'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
@@ -104,6 +106,13 @@ export function RestoreToNewServerWizard({
     )
   }
 
+  // The server plan does not skip restored items, so the button says so.
+  function runAgain() {
+    saveRestoreRun(null)
+    restore.reset()
+    review()
+  }
+
   const summary =
     running > 0
       ? t('newServer.restoring', { count: running })
@@ -174,6 +183,15 @@ export function RestoreToNewServerWizard({
               >
                 {t('newServer.checkDomain')}
               </Button>
+              {failed > 0 && running === 0 ? (
+                <Button
+                  variant="outline"
+                  disabled={restore.isPending}
+                  onClick={runAgain}
+                >
+                  {t('newServer.runAgain')}
+                </Button>
+              ) : null}
               <Button
                 onClick={() => {
                   close(false)
@@ -214,7 +232,14 @@ export function RestoreToNewServerWizard({
           </Field>
           <Field>
             <FieldLabel>{t('newServer.node')}</FieldLabel>
-            {nodeList.length === 0 ? (
+            {nodes.isLoadingError ? (
+              <LoadError
+                error={nodes.error}
+                onRetry={() => void nodes.refetch()}
+              />
+            ) : nodes.isPending ? (
+              <Skeleton className="h-9 w-full" />
+            ) : nodeList.length === 0 ? (
               <FieldHint>{t('newServer.noNodes')}</FieldHint>
             ) : (
               <Select
@@ -301,6 +326,11 @@ export function RestoreToNewServerWizard({
           {step === 'review' && restorable.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {t('newServer.nothingRestorable')}
+            </p>
+          ) : null}
+          {step === 'progress' && restore.isError ? (
+            <p role="alert" className="text-sm text-destructive">
+              {t('newServer.planFailed', { error: restore.error.message })}
             </p>
           ) : null}
           {step === 'review' && restore.isError ? (

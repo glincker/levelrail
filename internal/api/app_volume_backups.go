@@ -10,6 +10,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/cronexpr"
 )
@@ -113,6 +114,7 @@ func (rt *Router) handleTriggerVolumeBackup(w http.ResponseWriter, r *http.Reque
 		runCtx = backup.WithoutUserExcludes(runCtx)
 	}
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled the moment this handler returns, the same reasoning handleTriggerBackup's own goroutine gives
+		defer safego.RecoverThen("volume backup run", func() { rt.failBackupRun(historyID) })
 		if err := rt.serviceVolumeBackupRunner.RunVolumeBackup(runCtx, historyID, serviceName, volumeName, dockerVolumeName, req.TargetID, cfg.SqlitePath); err != nil {
 			rt.logger.Error("api: volume backup run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("service", serviceName), slog.String("volume", volumeName))
 		}
@@ -252,6 +254,8 @@ type setVolumeBackupScheduleRequest struct {
 	Timezone *string `json:"timezone,omitempty"`
 	// Continuous left out keeps the current setting; it needs SqlitePath.
 	Continuous *bool `json:"continuous,omitempty"`
+	// KeepRetention leaves a zero retain as sent, so "keep all" is not replaced by the default.
+	KeepRetention bool `json:"keep_retention,omitempty"`
 }
 
 // handleSetVolumeBackupSchedule validates the cron and retention synchronously before writing state.
@@ -267,7 +271,7 @@ func (rt *Router) handleSetVolumeBackupSchedule(w http.ResponseWriter, r *http.R
 	if !decodeReq(w, r, &req) {
 		return
 	}
-	if req.Retain == 0 && !keepsStoredRetention(r.Context()) {
+	if req.Retain == 0 && !req.KeepRetention && !keepsStoredRetention(r.Context()) {
 		req.Retain = rt.tunableInt(r.Context(), runtimesettings.KeyBackupsScheduleRetainDefault, "APP_BACKUP_SCHEDULE_RETAIN_DEFAULT", 0)
 	}
 	if !validateBackupScheduleRequest(w, req.TargetID, req.Schedule, req.Retain, req.RetainDays) {

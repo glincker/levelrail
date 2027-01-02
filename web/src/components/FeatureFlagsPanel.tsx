@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FlagGlassIcon } from '@thesvg/ui-react'
 import {
@@ -116,8 +116,15 @@ function RolloutInput({
   const updateFlag = useUpdateFeatureFlag(appName)
   const [value, setValue] = useState(String(flag.rollout_percentage))
   const { t } = useTranslation('common')
+  const [empty, setEmpty] = useState(false)
+  const errId = useId()
 
   function commit() {
+    // An empty box is not 0%: saving it would switch the flag off for everyone.
+    if (value.trim() === '') {
+      setEmpty(true)
+      return
+    }
     const parsed = Math.min(100, Math.max(0, Number(value) || 0))
     setValue(String(parsed))
     if (parsed === flag.rollout_percentage) {
@@ -143,7 +150,7 @@ function RolloutInput({
   }
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex flex-wrap items-center gap-1">
       <Input
         type="number"
         min={0}
@@ -153,10 +160,20 @@ function RolloutInput({
         value={value}
         disabled={updateFlag.isPending}
         aria-label={t('flagsUi.rolloutFor', { name: flag.name })}
-        onChange={(e) => setValue(e.target.value)}
+        aria-invalid={empty || undefined}
+        aria-describedby={empty ? errId : undefined}
+        onChange={(e) => {
+          setValue(e.target.value)
+          setEmpty(false)
+        }}
         onBlur={commit}
       />
       <span className="text-xs text-muted-foreground">%</span>
+      {empty ? (
+        <p id={errId} role="alert" className="text-xs text-destructive">
+          {t('flagsUi.rolloutEmpty')}
+        </p>
+      ) : null}
     </div>
   )
 }

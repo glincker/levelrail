@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net"
 	"net/http"
 	"sort"
@@ -163,15 +164,21 @@ func (rt *Router) ctWatchRecordState(ctx context.Context, findings []ctWatchFind
 	st.checked = checked
 	st.findings = findings
 	if st.notified == nil {
-		st.notified = map[string]bool{}
+		seen := map[string]bool{}
 		if hr, ok := rt.inbox.(ctHistoryReader); ok {
-			rows, _ := hr.ListHistory(context.WithoutCancel(ctx), alerting.HistoryFilter{RuleID: ctWatchRuleID, Limit: ctNotifiedSeedLimit})
+			rows, herr := hr.ListHistory(context.WithoutCancel(ctx), alerting.HistoryFilter{RuleID: ctWatchRuleID, Limit: ctNotifiedSeedLimit})
+			if herr != nil {
+				// Stay unseeded and send nothing, so the next run retries instead of repeating old notices.
+				rt.logger.Warn("api: ct watch: read past notifications failed", slog.String("error", herr.Error()))
+				return nil
+			}
 			for _, e := range rows {
 				if k, ok := strings.CutPrefix(e.ResourceID, "ct:"); ok {
-					st.notified[k] = true
+					seen[k] = true
 				}
 			}
 		}
+		st.notified = seen
 	}
 	_, canRecord := rt.inbox.(noticeHistoryWriter)
 	var notices []alerting.HistoryEntry

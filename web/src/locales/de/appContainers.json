@@ -172,6 +172,7 @@
     "gateway": "Gateway",
     "address": "Feste Adresse",
     "aliases": "Aliasnamen",
+    "detached": "nicht verbunden",
     "blocked": "Release blockiert: {{reason}}",
     "status": {
       "applied": "Angewendet",

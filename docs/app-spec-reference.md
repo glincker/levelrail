@@ -191,7 +191,7 @@ Exactly one of `name` or `hostPath` must be set:
 
 ### `Probe`
 
-A probe is an HTTP(S) request (set `path`), a command run inside the container (set `exec`), or a TCP connect to the service port (set `tcp: true`). Set exactly one.
+A probe is an HTTP(S) request (set `path`), a command run inside the container (set `exec`), or a TCP connect (set `tcp: true`). Set exactly one. HTTP and TCP probes use the service `port` unless the probe sets its own `port`.
 
 | Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -203,7 +203,8 @@ A probe is an HTTP(S) request (set `path`), a command run inside the container (
 | `follow_redirects` | boolean | no | follow | `false` judges a 3xx response itself against `expected_status` instead of following it. Left unset, redirects are followed (up to `APP_PROBE_MAX_REDIRECTS`, default 10), which is how probes behaved before this field existed. A redirect is followed only on the probed host and port, never from `https` to `http`. A health path that redirects anywhere else, including the app's public domain, fails the probe. |
 | `expected_status` | string, integer, or list | no | `200-299` | Accepted status codes: a code (`204`), a range (`200-399`), a comma-separated string (`"200,301-302"`), or a list (`[200, "301-302"]`). |
 | `exec` | string or list | one of `path`/`exec` | none | A string runs through `/bin/sh -c`; a list runs as argv (for images with no shell). Exit code 0 means healthy. Runs through the Docker Engine API, bounded by `timeout`; its output (capped at `APP_PROBE_EXEC_OUTPUT_BYTES`, default 512) shows up in the failure reason. A command that hangs past `timeout` is reported as failed, but Docker has no API to kill an exec'd process, so it keeps running inside the container. |
-| `tcp` | boolean | one of `path`/`exec`/`tcp` | `false` | Healthy when a TCP connection to the service `port` opens. Needs a `port`, and cannot be combined with `path` or `exec`. |
+| `tcp` | boolean | one of `path`/`exec`/`tcp` | `false` | Healthy when a TCP connection to the probed port opens. Needs a service `port`, and cannot be combined with `path` or `exec`. |
+| `port` | integer | no | service `port` | Container port an HTTP or TCP probe connects to, for example a metrics or admin listener. 1 to 65535, not valid with `exec`. The app must listen on `0.0.0.0`. The port is published on the host loopback (or the mesh address on a remote mesh server) only for the probe, and no public traffic is routed to it. It is published only when the service has a `port`. |
 | `interval` | string | no | `2s` (`APP_PROBE_DEFAULT_INTERVAL`) | Duration string matching `^[0-9]+(ms\|s\|m\|h)$`, for example `5s`. |
 | `timeout` | string | no | `2s` (`APP_PROBE_DEFAULT_TIMEOUT`) | Same duration pattern as `interval`. |
 | `failures` | integer | no | none | Minimum 1 if set. |
@@ -222,6 +223,7 @@ health:
       X-Forwarded-Proto: https
     follow_redirects: false
     expected_status: 200-399   # a login redirect counts as up
+    port: 9090                 # health listener separate from the app port
   liveness:
     exec: pg_isready -U app    # or [pg_isready, -U, app]
     timeout: 5s

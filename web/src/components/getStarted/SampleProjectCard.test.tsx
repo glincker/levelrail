@@ -12,6 +12,10 @@ function stubServer(appProject: string) {
     if (url === '/api/v1/projects') {
       return respond([{ id: 'p1', name: SAMPLE_PROJECT.project }])
     }
+    if (url === '/api/v1/apps') return respond([{ name: SAMPLE_PROJECT.app }])
+    if (url === '/api/v1/databases') {
+      return respond([{ name: SAMPLE_PROJECT.database }])
+    }
     if (url.startsWith('/api/v1/apps/')) {
       return respond({
         name: SAMPLE_PROJECT.app,

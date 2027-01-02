@@ -297,7 +297,9 @@ func (c *Client) chownVolume(ctx context.Context, volumeName string, uid, gid in
 		return fmt.Errorf("create chown helper for volume %q: %w", volumeName, err)
 	}
 	defer func() {
-		_, _ = c.cli.ContainerRemove(context.Background(), resp.ID, dockerclient.ContainerRemoveOptions{Force: true})
+		rmCtx, cancel := DetachedContext(ctx)
+		defer cancel()
+		_, _ = c.cli.ContainerRemove(rmCtx, resp.ID, dockerclient.ContainerRemoveOptions{Force: true})
 	}()
 	if _, err := c.cli.ContainerStart(ctx, resp.ID, dockerclient.ContainerStartOptions{}); err != nil {
 		return fmt.Errorf("start chown helper for volume %q: %w", volumeName, err)

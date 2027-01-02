@@ -4,6 +4,8 @@ import { RestoreGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { LoadError } from '@/components/LoadError'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Field, FieldLabel } from '@/components/ui/field'
 import {
   Select,
@@ -55,6 +57,8 @@ function RunRow({ run }: { run: LogArchiveRun }) {
   )
 }
 
+const RUNS_SHOWN = 8
+
 // Manual "dump now" for a time range plus the recent run history.
 export function LogArchiveDumpAndRuns({
   appName,
@@ -65,6 +69,7 @@ export function LogArchiveDumpAndRuns({
   destinations: StorageDestination[]
   defaultTarget: string
 }) {
+  const [showAll, setShowAll] = useState(false)
   const { t } = useTranslation('storage')
   const [target, setTarget] = useState(defaultTarget)
   const [from, setFrom] = useState(() =>
@@ -163,12 +168,31 @@ export function LogArchiveDumpAndRuns({
           {dump.error.message}
         </p>
       ) : null}
-      {runs.data && runs.data.length > 0 ? (
-        <ul aria-label={t('archiveRuns.recent')}>
-          {runs.data.slice(0, 8).map((r) => (
-            <RunRow key={r.id} run={r} />
-          ))}
-        </ul>
+      {runs.isError && !runs.data ? (
+        <LoadError error={runs.error} onRetry={() => void runs.refetch()} />
+      ) : !runs.data ? (
+        <Skeleton className="h-10 w-full" />
+      ) : runs.data.length > 0 ? (
+        <>
+          <ul aria-label={t('archiveRuns.recent')}>
+            {(showAll ? runs.data : runs.data.slice(0, RUNS_SHOWN)).map((r) => (
+              <RunRow key={r.id} run={r} />
+            ))}
+          </ul>
+          {runs.data.length > RUNS_SHOWN ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              aria-expanded={showAll}
+              onClick={() => setShowAll((v) => !v)}
+            >
+              {showAll
+                ? t('archiveRuns.showFewer')
+                : t('archiveRuns.showAll', { n: runs.data.length })}
+            </Button>
+          ) : null}
+        </>
       ) : (
         <p className="text-sm text-muted-foreground">{t('archiveRuns.none')}</p>
       )}

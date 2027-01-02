@@ -1,12 +1,12 @@
 ---
 title: "Privacy and data handling: what Levelrail stores and sends"
-description: "Where your data lives with Levelrail: secrets, metrics and logs stay on your own servers and the product sends no usage telemetry."
+description: "Where your data lives with Levelrail: secrets, metrics and logs stay on your own servers and the only usage report is an opt-out anonymous install ping with no endpoint built in."
 "og:url": "https://docs.levelrail.com/privacy"
 ---
 
 **Your data stays on your servers**
 
-Levelrail is self-hosted. Secrets, metrics and logs live on infrastructure you control, and the platform does not report usage to us.
+Levelrail is self-hosted. Secrets, metrics and logs live on infrastructure you control, and the platform reports no usage to us unless an [anonymous install ping](/install-ping) endpoint is set.
 
 [Read the security overview](/security) | [Review the source](https://github.com/glincker/levelrail)
 
@@ -19,8 +19,8 @@ Levelrail is self-hosted. Secrets, metrics and logs live on infrastructure you c
   <Card title="Metrics and logs stay node-local">
     Each node keeps its own time series and log store. The control plane queries nodes on demand instead of shipping telemetry to a central service or a third party.
   </Card>
-  <Card title="No usage telemetry">
-    A search of the Go source for analytics, usage reporting and crash reporting libraries finds none. The code is open, so you can check it yourself.
+  <Card title="No usage analytics">
+    No analytics or crash reporting libraries. The one report is the [anonymous install ping](/install-ping), which has no endpoint built in.
   </Card>
 </CardGroup>
 
@@ -40,7 +40,7 @@ AI is a read and suggest layer on top of the API and is never in the reconciliat
 
 ## This website
 
-The product itself sends no usage telemetry. The website at levelrail.com is separate: it loads PostHog for site analytics, and you can opt out at [levelrail.com/privacy](https://levelrail.com/privacy/). Like any web host, whoever serves the files can see ordinary server logs.
+The product sends only the [anonymous install ping](/install-ping), and only when an endpoint is set. The website at levelrail.com is separate: it loads PostHog for site analytics, and you can opt out at [levelrail.com/privacy](https://levelrail.com/privacy/). Like any web host, whoever serves the files can see ordinary server logs.
 
 This page describes how the software behaves, based on the source at the time of writing, and is not a legal contract. For a vulnerability report, follow the project's security policy on GitHub.
 
@@ -48,7 +48,7 @@ This page describes how the software behaves, based on the source at the time of
 
 <AccordionGroup>
   <Accordion title="Does Levelrail send telemetry to GLINCKER?">
-    No. The software has no usage reporting. Its metrics collector is node-local and exists to power your own dashboards and alerts.
+    Not by default. The [anonymous install ping](/install-ping) has no endpoint built in, so nothing is sent until one is set. Its metrics collector is node-local and exists to power your own dashboards and alerts.
   </Accordion>
   <Accordion title="Does it phone home?">
     The only built-in lookup is the release check against GitHub's releases API, which runs periodically only if you opt in and when you open the Updates page. Nothing else in the source calls a host operated by the project.

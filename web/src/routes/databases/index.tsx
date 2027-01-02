@@ -1,4 +1,11 @@
-import { lazy, Suspense, useMemo, useState, type KeyboardEvent } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useMemo,
+  useState,
+  type KeyboardEvent,
+} from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -6,6 +13,7 @@ import { usePageTitle } from '../../hooks/usePageTitle'
 import { RecentlyDeletedCard } from '../../components/apps/RecentlyDeletedCard'
 import { Checkbox } from '@/components/ui/checkbox'
 import { cn } from '@/lib/utils'
+import { LoadMore } from '@/components/ui/load-more'
 import { ViewToggle } from '../../components/apps/AppsStatusChips'
 import { FilterChips, type ActiveFilter } from '../../components/FilterChips'
 import { ListKeyboardHint } from '../../components/ListKeyboardHint'
@@ -75,6 +83,8 @@ function isTyping(target: EventTarget): boolean {
   )
 }
 
+const ROWS_PER_PAGE = 100
+
 function DatabaseListPage() {
   useEnvironmentScope()
   const { t } = useTranslation('databases')
@@ -109,9 +119,14 @@ function DatabaseListPage() {
     () => filterDatabases(labelled, filters),
     [labelled, filters],
   )
+  const [limit, setLimit] = useState(ROWS_PER_PAGE)
+  const visible = useMemo(() => shown.slice(0, limit), [shown, limit])
+  const loadMore = useCallback(() => {
+    setLimit((n) => n + ROWS_PER_PAGE)
+  }, [])
   const selectedRows = useMemo(
-    () => shown.filter((db) => selected.includes(db.name)),
-    [shown, selected],
+    () => visible.filter((db) => selected.includes(db.name)),
+    [visible, selected],
   )
 
   if (databases.length === 0) {
@@ -207,9 +222,10 @@ function DatabaseListPage() {
         ]
       : []),
   ]
-  const allSelected = shown.length > 0 && selectedRows.length === shown.length
+  const allSelected =
+    visible.length > 0 && selectedRows.length === visible.length
   const toggleAll = (on: boolean) => {
-    setSelected(on ? shown.map((db) => db.name) : [])
+    setSelected(on ? visible.map((db) => db.name) : [])
   }
   // Mod+A inside the list selects every shown row, like a file manager.
   const onListKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -313,13 +329,13 @@ function DatabaseListPage() {
                 indeterminate={selectedRows.length > 0 && !allSelected}
                 onCheckedChange={toggleAll}
               />
-              {t('bulk.selectAll', { count: shown.length })}
+              {t('bulk.selectAll', { count: visible.length })}
             </label>
             {cards ? (
-              <DatabaseCards databases={shown} />
+              <DatabaseCards databases={visible} />
             ) : (
               <DatabasesTable
-                databases={shown}
+                databases={visible}
                 selected={selected}
                 onSelectAll={toggleAll}
                 onSelect={(name, checked) => {
@@ -329,6 +345,12 @@ function DatabaseListPage() {
                 }}
               />
             )}
+            <LoadMore
+              loaded={visible.length}
+              total={shown.length}
+              loading={false}
+              onLoadMore={loadMore}
+            />
           </div>
         )}
       </div>

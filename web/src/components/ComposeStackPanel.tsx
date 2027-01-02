@@ -43,6 +43,7 @@ import {
 } from '@/components/ui/responsive-table'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { useDomainUrl } from './overview/useAppUrl'
 
 const ComposeServiceShell = lazy(() =>
   import('./ComposeServiceShell').then((m) => ({
@@ -56,6 +57,11 @@ const ReconfigureDialog = lazy(() =>
   })),
 )
 
+const ComposeChoicesDialog = lazy(() =>
+  import('./ComposeChoicesDialog').then((m) => ({
+    default: m.ComposeChoicesDialog,
+  })),
+)
 const ComposeMoveDialog = lazy(() =>
   import('./ComposeMoveDialog').then((m) => ({
     default: m.ComposeMoveDialog,
@@ -114,6 +120,7 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
     member: string
     service: string
   } | null>(null)
+  const toUrl = useDomainUrl()
   const columns = useMemo<ResponsiveColumn<ComposeStackService>[]>(
     () => [
       {
@@ -132,7 +139,7 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
             {svc.domains?.map((domain) => (
               <a
                 key={domain}
-                href={`https://${domain}`}
+                href={toUrl(domain)}
                 target="_blank"
                 rel="noreferrer"
                 className="block text-xs break-all text-muted-foreground hover:underline"
@@ -200,7 +207,7 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
         ),
       },
     ],
-    [t],
+    [t, toUrl],
   )
 
   if (!appId || stack.isPending) return null
@@ -324,6 +331,7 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
             services={data.services}
           />
           <Suspense fallback={null}>
+            <ComposeChoicesDialog appId={data.app_id} />
             <ComposeCloneDialog appId={data.app_id} />
             <ComposeMoveDialog appId={data.app_id} />
             {data.template_id ? (

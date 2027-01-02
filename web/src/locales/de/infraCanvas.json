@@ -421,7 +421,8 @@
     "renameLabel": "Neuer Name für Ansicht {{name}}",
     "renameSave": "Name speichern",
     "applied": "Zu Ansicht {{name}} gewechselt",
-    "failed": "Gespeicherte Ansichten konnten nicht aktualisiert werden."
+    "failed": "Gespeicherte Ansichten konnten nicht aktualisiert werden.",
+    "deleted": "Ansicht gelöscht"
   },
   "quick": {
     "title": "Schnellaktionen für {{name}}",

@@ -1,0 +1,30 @@
+{
+  "title": "Ensaio de atualização",
+  "description": "Restaura o backup mais recente em uma cópia temporária, atualiza essa cópia e depois a remove. Este banco de dados não é alterado.",
+  "versionLabel": "Versão de destino",
+  "start": "Iniciar ensaio",
+  "starting": "Iniciando...",
+  "cancel": "Cancelar ensaio",
+  "rootOnly": "Somente um usuário root pode iniciar ou cancelar um ensaio.",
+  "empty": "Nenhum ensaio foi executado desde que o servidor iniciou.",
+  "status": {
+    "running": "Em execução",
+    "passed": "Aprovado",
+    "failed": "Falhou",
+    "refused": "Não iniciado"
+  },
+  "failedStep": "Falhou em: {{step}}",
+  "step": {
+    "create_copy": "criação da cópia",
+    "restore_backup": "restauração do backup",
+    "upgrade": "atualização da cópia",
+    "verify": "verificação da cópia",
+    "cleanup": "remoção da cópia"
+  },
+  "duration": {
+    "restore": "A restauração levou {{value}}",
+    "upgrade": "A atualização levou {{value}}",
+    "total": "Tempo total {{value}}"
+  },
+  "leftBehind": "A cópia {{copy}} pode ainda existir: {{error}}"
+}

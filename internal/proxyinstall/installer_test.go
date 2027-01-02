@@ -2,6 +2,7 @@ package proxyinstall
 
 import (
 	"context"
+	"errors"
 	"os"
 	"strings"
 	"testing"
@@ -14,6 +15,16 @@ type fakeDocker struct {
 	locals  []docker.LocalContainer
 	created []docker.ContainerSpec
 	started []string
+	pulled  []string
+	onPull  func() error
+}
+
+func (f *fakeDocker) EnsureImageID(_ context.Context, ref string) (string, bool, error) {
+	f.pulled = append(f.pulled, ref)
+	if f.onPull != nil {
+		return "", false, f.onPull()
+	}
+	return "sha256:1", true, nil
 }
 
 func (f *fakeDocker) InspectByName(context.Context, string) (*docker.ContainerState, error) {
@@ -150,6 +161,33 @@ func TestPlanRefusals(t *testing.T) {
 				if len(fd.created) != 0 {
 					t.Fatal("refused apply created a container")
 				}
+			}
+		})
+	}
+}
+
+func TestPullImage(t *testing.T) {
+	ours := []docker.LocalContainer{{Name: "acme-traefik", Labels: map[string]string{"acme." + LabelManaged: "acme"}}}
+	for _, tc := range []struct {
+		name    string
+		fd      *fakeDocker
+		holder  string
+		pulls   int
+		wantErr string
+	}{
+		{name: "missing container", fd: &fakeDocker{}, pulls: 1},
+		{name: "pull fails", fd: &fakeDocker{onPull: func() error { return errors.New("no such tag") }}, pulls: 1, wantErr: "no such tag"},
+		{name: "port taken", fd: &fakeDocker{}, holder: "the container web", wantErr: "port 80"},
+		{name: "already installed", fd: &fakeDocker{state: &docker.ContainerState{ID: "id1"}, locals: ours}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := &Installer{Docker: tc.fd, PortHolder: func(context.Context, int) string { return tc.holder }}
+			err := in.PullImage(context.Background(), baseInput())
+			if (tc.wantErr == "") != (err == nil) || (err != nil && !strings.Contains(err.Error(), tc.wantErr)) {
+				t.Errorf("err = %v, want %q", err, tc.wantErr)
+			}
+			if len(tc.fd.pulled) != tc.pulls || len(tc.fd.created) != 0 {
+				t.Errorf("pulled %v created %v", tc.fd.pulled, tc.fd.created)
 			}
 		})
 	}

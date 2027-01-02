@@ -422,7 +422,8 @@
     "renameLabel": "Nouveau nom de la vue {{name}}",
     "renameSave": "Enregistrer le nom",
     "applied": "Vue {{name}} affichée",
-    "failed": "Impossible de mettre à jour les vues enregistrées."
+    "failed": "Impossible de mettre à jour les vues enregistrées.",
+    "deleted": "Vue supprimée"
   },
   "quick": {
     "title": "Actions rapides pour {{name}}",

@@ -65,18 +65,12 @@ func providerModeIDs(modes []apiclient.NodeProviderCredentialMode) string {
 
 // readFieldFile reads a JSON object of field values from a file or stdin (-), never from argv.
 func readFieldFile(path string, stdin io.Reader) (map[string]string, error) {
-	var data []byte
-	var err error
-	if path == "-" {
-		data, err = io.ReadAll(stdin)
-	} else {
-		data, err = os.ReadFile(path) //nolint:gosec // the operator names their own credential file
-	}
+	data, err := readSecretPath(path, stdin, true)
 	if err != nil {
 		return nil, newValidationError("read --field-file: %v", err)
 	}
 	out := map[string]string{}
-	if err := json.Unmarshal(data, &out); err != nil {
+	if err := json.Unmarshal([]byte(data), &out); err != nil {
 		return nil, newValidationError("--field-file must be a JSON object of string values")
 	}
 	return out, nil

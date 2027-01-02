@@ -50,11 +50,7 @@ func (c teamsCmd) finish(stdout, stderr io.Writer, data any, err error, table fu
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonOut, err)
 	}
-	if err := renderResult(stdout, c.of.Format, c.of.Query, data, table); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, c.of, data, table)
 }
 
 func teamsUsage(prog string) string {

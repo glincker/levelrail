@@ -423,7 +423,8 @@
     "actions": "Aktionen für {{name}}",
     "healthLabel": "Zustand von {{name}}: {{status}}",
     "healthPressure": "Unter Last",
-    "worker": "Worker"
+    "worker": "Worker",
+    "copyAddress": "Adresse von {{name}} kopieren"
   },
   "cordon": {
     "trigger": "Sperren",
@@ -452,7 +453,9 @@
     "blockedTitle": "Auf \"{{name}}\" laufen noch Workloads",
     "blockedDescription": "Leeren Sie zuerst den Server. Diese Apps und Datenbanken liegen darauf.",
     "blockedList": "Workloads auf diesem Server",
-    "drainFirst": "Zuerst leeren"
+    "drainFirst": "Zuerst leeren",
+    "forceWarning": "Für diesen Knoten steht noch eine Spread-Bereinigung aus. Das Erzwingen verwirft diese Einträge, sodass Container auf dem Knoten zurückbleiben können.",
+    "forceConfirm": "Löschen erzwingen"
   },
   "sshVerify": {
     "verifyButton": "Server verifizieren",
@@ -1152,7 +1155,9 @@
         "draining": "Wird geleert",
         "offline": "Offline"
       }
-    }
+    },
+    "recentFailed_one": "{{count}} Fehler zuletzt",
+    "recentFailed_other": "{{count}} Fehler zuletzt"
   },
   "installAgent": {
     "title": "Builds und Apps auf einem anderen Rechner ausführen",
@@ -1381,12 +1386,10 @@
     "fallback": "Die Bereitstellung ist fehlgeschlagen."
   },
   "empty": {
-    "title": "Ersten Server verbinden",
     "body": "Verbinde eine Maschine, ein Cloud-Konto oder einen Cluster und platziere Apps darauf.",
     "connect": "Verbinden",
     "riderLabel": "{{brand}} verbinden",
     "sceneLabel": "Umlaufbahn der Servertypen, die du verbinden kannst",
-    "add": "Server hinzufügen",
     "cloudLink": "Cloud verbinden",
     "tilesLabel": "Möglichkeiten, einen Server zu verbinden",
     "tile": {
@@ -1466,7 +1469,8 @@
       },
       "script": "Skript für den ersten Start",
       "scriptNone": "Keines",
-      "scriptHint": "Ein gespeichertes Bootstrap-Skript, das einmal auf dem neuen Server läuft."
+      "scriptHint": "Ein gespeichertes Bootstrap-Skript, das einmal auf dem neuen Server läuft.",
+      "scriptError": "Gespeicherte Skripte konnten nicht geladen werden"
     },
     "ssh": {
       "title": "SSH-Verbindung wird aufgebaut",
@@ -1627,5 +1631,56 @@
         "several": "Es gibt mehrere Host-Blöcke, bitte nur einen einfügen."
       }
     }
+  },
+  "offlineHelp": {
+    "title": "Dieser Knoten ist offline",
+    "lastSeen": "Zuletzt gesehen: {{time}}.",
+    "lastSeenUnknown": "Es ist kein letzter Kontakt erfasst.",
+    "body": "Prüfen Sie, ob der Server läuft und diese Steuerungsebene erreicht, und lesen Sie dann das Agent-Protokoll. Ist die Identität des Agents verloren, holen Sie sich einen neuen Beitrittsbefehl."
+  },
+  "serverUsage": {
+    "title": "Wer nutzt diesen Server",
+    "memory": "Arbeitsspeicher",
+    "cpu": "CPU",
+    "other": "Andere Apps",
+    "empty": "Keine App-Nutzung in den letzten 24 Stunden.",
+    "biggestUnlimited": "{{app}} belegt am meisten Speicher: {{used}}, ohne Limit.",
+    "biggestLimited": "{{app}} belegt am meisten Speicher: {{used}} von {{limit}} Limit.",
+    "setLimit": "Limit setzen",
+    "changeLimit": "Limit ändern"
+  },
+  "diskMap": {
+    "title": "Speicherplatz je App",
+    "empty": "Noch belegt nichts Speicherplatz.",
+    "split": "Images {{images}}, Volumes {{volumes}}, Logs {{logs}}",
+    "reclaimImages": "Alte Images entfernen ({{size}})",
+    "trimLogs": "Logs kürzen",
+    "buildCache": "Build-Cache",
+    "reclaim": "Freigeben",
+    "cancel": "Abbrechen",
+    "confirmTitle": "Speicherplatz für {{name}} freigeben?",
+    "confirm": {
+      "images": "Entfernt ungenutzte Images dieser App und gibt etwa {{size}} frei.",
+      "logs": "Löscht ältere Logzeilen über dem Budget. Sie lassen sich nicht wiederherstellen.",
+      "build_cache": "Leert etwa {{size}} Build-Cache und entfernt auch ungenutzte Images."
+    },
+    "done": "Speicherplatz für {{name}} freigegeben",
+    "partial": "Nicht messbar: {{parts}}.",
+    "volumesLink": "Volumes verwalten",
+    "parts": {
+      "images": "Images",
+      "volumes": "Volumes",
+      "logs": "Logs",
+      "build_cache": "Build-Cache"
+    }
+  },
+  "temporaryBoxes": {
+    "title": "Temporäre Boxen",
+    "count_one": "{{count}} läuft",
+    "count_other": "{{count}} laufen",
+    "paused_one": "{{count}} pausiert",
+    "paused_other": "{{count}} pausiert",
+    "expiry": "Nächster Ablauf {{when}}",
+    "open": "Sandboxes öffnen"
   }
 }

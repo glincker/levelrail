@@ -223,7 +223,8 @@
     "connecting": "Connecting...",
     "done": "Database connected.",
     "freeSpace": "Free up disk space",
-    "packageRegistries": "Open Package registries"
+    "packageRegistries": "Open Package registries",
+    "editCompose": "Edit compose file"
   },
   "cta": {
     "channels": {

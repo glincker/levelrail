@@ -162,6 +162,13 @@ describe('DomainDiagnosePanel', () => {
     expect(
       screen.getByRole('button', { name: 'Create the record' }),
     ).toBeEnabled()
+    expect(
+      screen
+        .getByText('lr.example.net')
+        .compareDocumentPosition(
+          screen.getByRole('button', { name: 'Create the record' }),
+        ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
     expect(screen.getByText('Waiting for DNS')).toBeInTheDocument()
     expect(screen.getByText(/Checking again in about 30s/)).toBeInTheDocument()
     expect(screen.queryByText(/diagnose shop.example.com --fix/)).toBeNull()
@@ -176,6 +183,26 @@ describe('DomainDiagnosePanel', () => {
       screen.getByRole('button', { name: 'Show 1 other checks' }),
     )
     expect(screen.getByText('Port 80 answers')).toBeInTheDocument()
+  })
+
+  it('lets the user inspect and copy a record before applying the fix', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal(
+      'fetch',
+      stubStream(sse([resolveFail], report({ checks: [resolveFail] }))),
+    )
+    renderPanel()
+    const copy = await screen.findByRole('button', {
+      name: 'Copy the CNAME record for shop.example.com',
+    })
+    const apply = screen.getByRole('button', { name: 'Create the record' })
+    expect(
+      copy.compareDocumentPosition(apply) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    await user.click(copy)
+    expect(await navigator.clipboard.readText()).toBe(
+      'shop.example.com CNAME lr.example.net',
+    )
   })
 
   it('creates the record then re-checks', async () => {

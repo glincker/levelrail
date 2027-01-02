@@ -49,6 +49,8 @@ type attentionFixFlags struct {
 	// ask allows a y/N prompt in place of the --yes refusal.
 	ask    bool
 	target string
+	// tokenFile holds a new log drain credential; empty prompts on a terminal.
+	tokenFile string
 	// noDelete is set by --all: a fix that deletes data needs its own id.
 	noDelete bool
 	// expect is what the shown plan said for this item; a run that differs is refused.
@@ -82,6 +84,7 @@ func attentionFixCommand(prog string, stderr io.Writer) apiCmd {
 			fs.BoolVar(&f.dryRun, "dry-run", false, "show what would happen and change nothing")
 			fs.BoolVar(&f.yes, "yes", false, "confirm a fix that deletes, restarts or replaces something")
 			fs.StringVar(&f.target, "target", "", "backup target id (default: the only configured target)")
+			fs.StringVar(&f.tokenFile, "token-file", "", "file with the new log drain credential, - for stdin (default: hidden prompt)")
 		},
 		run: func(ctx context.Context, c *Client, args []string) (any, func(io.Writer), error) {
 			f.ask = humanOutput(flags)
@@ -121,6 +124,8 @@ func attentionFixItem(ctx context.Context, c *Client, prog string, stderr io.Wri
 		return attentionRaiseLogBudget(ctx, c, prog, stderr, it, f)
 	case attention.KindLogDrainMissed:
 		return attentionResendLogs(ctx, c, prog, stderr, it, f)
+	case kindLogDrainFailing:
+		return attentionReplaceDrainToken(ctx, c, prog, stderr, it, f)
 	case attention.KindMaintenanceLong:
 		return attentionEndMaintenance(ctx, c, prog, stderr, it, f)
 	case attention.KindBaseImageRebuild:
@@ -181,6 +186,36 @@ func attentionFixItem(ctx context.Context, c *Client, prog string, stderr io.Wri
 		return attentionRunSleepSchedule(ctx, c, prog, stderr, it, f)
 	case attention.KindErrorsAfterDeploy:
 		return attentionRollbackErrors(ctx, c, prog, stderr, it, f)
+	case attention.KindWebhookSilent:
+		return attentionRegisterWebhook(ctx, c, prog, stderr, it, f)
+	case attention.KindForcedStop:
+		return attentionFixStops(ctx, c, prog, stderr, it, f)
+	case attention.KindLogArchiveFailing:
+		return attentionDumpLogs(ctx, c, stderr, it, f)
+	case attention.KindImageGone:
+		return attentionKeepImage(ctx, c, stderr, it, f)
+	case attention.KindScheduleFailing:
+		return attentionRunSchedule(ctx, c, stderr, it, f)
+	case attention.KindSQLScheduleFailing:
+		return attentionRunSQLSchedule(ctx, c, prog, stderr, it, f)
+	case attention.KindPipelineSyncFailing:
+		return attentionSyncPipelines(ctx, c, stderr, it, f)
+	case attention.KindBucketExpiryFailing:
+		return attentionSweepBucket(ctx, c, stderr, it, f)
+	case attention.KindBackupVerifyFailed:
+		return attentionVerifyBackup(ctx, c, prog, stderr, it, f)
+	case "backup_recovery_rehearsal":
+		return attentionRehearse(ctx, c, prog, stderr, it, f)
+	case attention.KindSelfUpgradeFailed:
+		return attentionRetryUpgrade(ctx, c, stderr, it, f)
+	case attention.KindDatabaseCollation:
+		return attentionRebuildIndexes(ctx, c, prog, stderr, it, f)
+	case attention.KindDatabaseCopyBroken:
+		return attentionRecreateCopy(ctx, c, prog, stderr, it, f)
+	case attention.KindResourceAdvice:
+		return attentionApplyAdvice(ctx, c, prog, stderr, it, f)
+	default:
+		return attentionFixParity(ctx, c, prog, stderr, it, f)
 	}
 	return noAttentionFix(it, it.Command)
 }

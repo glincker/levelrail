@@ -1,9 +1,9 @@
 // Compose projects in a folder on the server (internal/api/adopt_folders.go).
 // Only env names are returned, never values.
 
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { AdoptNote } from './adoptDiscovery'
 import { useApiMutation } from './useApiMutation'
+import { apiRequest } from '@/lib/apiRequest'
 
 export interface AdoptFolderVolume {
   service: string
@@ -44,18 +44,12 @@ export interface AdoptFolderResult {
   }[]
 }
 
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, { credentials: 'same-origin', ...init })
-  if (!res.ok)
-    throw new ApiError(res.status, await readErrorMessage(res, res.statusText))
-  return (await res.json()) as T
-}
-
 export function useScanFolder() {
   return useApiMutation({
     fn: (path: string) =>
-      request<AdoptFolderScan>(
+      apiRequest<AdoptFolderScan>(
         `/api/v1/migration/adopt/folders?${new URLSearchParams({ path })}`,
+        { fallbackMessage: 'adopt folders request failed' },
       ),
     invalidate: [],
   })
@@ -64,10 +58,10 @@ export function useScanFolder() {
 export function useMoveFolderProject() {
   return useApiMutation({
     fn: (input: { path: string; project: string; name: string }) =>
-      request<AdoptFolderResult>('/api/v1/migration/adopt/folders/apply', {
+      apiRequest<AdoptFolderResult>('/api/v1/migration/adopt/folders/apply', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...input, confirm: true }),
+        body: { ...input, confirm: true },
+        fallbackMessage: 'adopt folders request failed',
       }),
     invalidate: [['apps']],
   })

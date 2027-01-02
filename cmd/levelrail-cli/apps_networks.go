@@ -37,6 +37,10 @@ func printAppNetworksHuman(out io.Writer, networks apiclient.AppNetworks) {
 	for _, n := range networks.Networks {
 		joined := make([]string, 0, len(n.Attachments))
 		for _, a := range n.Attachments {
+			if a.Detached {
+				joined = append(joined, a.Container+" (not joined)")
+				continue
+			}
 			joined = append(joined, a.Container+"="+a.IP)
 		}
 		_, _ = fmt.Fprintf(out, "%-20s  %-8s  %-18s  %-15s  %-20s  %s\n", n.Name, n.Status,

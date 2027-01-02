@@ -1,4 +1,16 @@
 {
+  "feedback": {
+    "loading": "Wird geladen…",
+    "retry": "Erneut versuchen",
+    "noTargets": "Keine passenden Ziele verfügbar.",
+    "targetsError": "Ziele konnten nicht geladen werden.",
+    "amountError": "Gib einen positiven Betrag ein.",
+    "thresholdsError": "Gib positive ganze Prozentwerte durch Kommas getrennt ein.",
+    "total": "Gesamt",
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "monthError": "Wähle den aktuellen oder einen früheren Monat."
+  },
   "title": "Kostenübersicht",
   "description": "Sehen Sie, wohin die Ausgaben im Zeitverlauf fließen, was in diesem Monat zu erwarten ist und welche Budgets gefährdet sind. Die Zahlen beruhen auf Ihren eigenen Preisen.",
   "error": "Kosten konnten nicht geladen werden: {{message}}",
@@ -188,6 +200,7 @@
     "setPrices": "Preise festlegen"
   },
   "monthly": {
+    "compare": "Mit {{month}} vergleichen",
     "title": "Monthly by project",
     "month": "Month",
     "csv": "Download CSV",

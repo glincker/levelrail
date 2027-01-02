@@ -37,5 +37,6 @@
   "moveEnded": "恢复操作终止了 {{name}} 向另一台服务器的迁移。它没有处于停止状态。",
   "apps_other": "{{count}} 个应用",
   "databases_other": "{{count}} 个数据库",
-  "unreachable_other": "{{count}} 台服务器没有响应，其容器未列出。请先重新连接或移除。"
+  "unreachable_other": "{{count}} 台服务器没有响应，其容器未列出。请先重新连接或移除。",
+  "loadError": "无法读取恢复后遗留的内容"
 }

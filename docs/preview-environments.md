@@ -335,6 +335,20 @@ A command is a line at the start of a pull request comment, outside code fences,
 
 The commenter must have `write` or `admin` permission on the repository, (on GitLab, the Developer role or higher), checked against the provider for each command and refused if the lookup fails. Comments from bots and GitHub Apps are ignored, each comment id runs once, and per-pull-request and per-user rate limits apply (`APP_PR_COMMENT_COMMANDS_PER_PR_PER_MINUTE`, `APP_PR_COMMENT_COMMANDS_PER_USER_PER_MINUTE`). The commands work on GitHub, and in beta on GitLab, Gitea, Forgejo, Bitbucket Cloud and Bitbucket Data Center (see [Pull request comment commands](/pr-comment-commands) for the webhook trigger and permission Bitbucket needs). There is no `/destroy` or `/deploy` command: teardown stays with closing the pull request or the CLI. Built and tested, not proven on a real host.
 
+## Replay live traffic against a preview
+
+Start a request capture on the app, then choose **Replay live traffic** on a preview, or run `levelrail-cli apps previews replay <app> <pr>`. Recently captured GET and HEAD requests go to the live app and to the preview without visitor credentials. Writes are never replayed.
+
+The result is a verdict with its numbers, such as "12 replayed, 1 differ, of 40 eligible":
+
+| Verdict | Meaning |
+| --- | --- |
+| same | Every compared request had the same status, content type and JSON shape |
+| different | At least one request differed, or the preview did not answer it |
+| inconclusive | Nothing was proved, for example no request was eligible, the live app did not answer, or both sides refused |
+
+The report holds paths, statuses, timings and JSON key paths, never bodies, headers or query strings. Slower responses are counted but do not change the verdict. The CLI exits 1 unless the verdict is same. The runtime settings `deploy.preview_replay_max_requests`, `deploy.rehearsal_ignore_keys`, `deploy.rehearsal_slow_percent` and `deploy.rehearsal_slow_floor_ms` control the run.
+
 ## Not yet
 
 - **Migration step with `shared`, `app.yaml` databases or a `fresh` database of another engine.** `migrate_command` works with the `none` and `seed` strategies, and with `fresh` on PostgreSQL, MySQL and MariaDB. With the others the preview fails with a message saying so.

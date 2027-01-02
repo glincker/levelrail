@@ -128,7 +128,8 @@ func TestDeployAppWithoutWaitDoesNotPoll(t *testing.T) {
 	var polled bool
 	session := newTestSession(t, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		if r.Method == http.MethodGet {
+		// The dashboard address read builds web_url; it is not polling.
+		if r.Method == http.MethodGet && r.URL.Path != "/api/v1/settings/dashboard-url" {
 			polled = true
 		}
 		_, _ = w.Write([]byte(`{"name":"web"}`))
@@ -224,5 +225,33 @@ func TestWaitForDeployRidesOutFailedReads(t *testing.T) {
 				t.Fatalf("got %+v, want %s", got, tc.want)
 			}
 		})
+	}
+}
+
+func TestDeployAppSendsMessageAndLinksTheDashboard(t *testing.T) {
+	t.Setenv(EnvWaitInterval, "1")
+	var sent apiclient.DeployTriggerRequest
+	session := newTestSession(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.URL.Path == "/api/v1/settings/dashboard-url":
+			_, _ = w.Write([]byte(`{"effective_url":"https://dash.example.com"}`))
+		case r.Method == http.MethodPost:
+			_ = json.NewDecoder(r.Body).Decode(&sent)
+			_, _ = w.Write([]byte(`{"name":"web","deploy_id":"dep_1"}`))
+		default:
+			_ = json.NewEncoder(w).Encode(apiclient.DeployAttemptResource{ID: "dep_1", ServiceName: "web", Status: "succeeded", Outcome: "healthy"})
+		}
+	})
+	args := map[string]any{"name": "web", "image": "nginx:1", "message": "fix checkout", "wait": true}
+	result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "deploy_app", Arguments: args})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got deployAppOutput
+	decodeStructured(t, result, &got)
+	const want = "https://dash.example.com/deployments?d=dep_1"
+	if sent.Message != "fix checkout" || got.WebURL != want || got.Wait == nil || got.Wait.WebURL != want {
+		t.Fatalf("sent %q, got %+v", sent.Message, got)
 	}
 }

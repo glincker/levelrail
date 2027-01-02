@@ -390,7 +390,7 @@ func addedEnvNames(req appResource, cur store.DesiredService) []string {
 // runs; an empty and an unset value count as the same.
 func runtimeFieldsChanged(next store.DesiredService, secretEnv []string, secretSent bool, cur store.DesiredService) bool {
 	pairs := [][2]any{
-		{next.Command, cur.Command}, {next.Entrypoint, cur.Entrypoint}, {next.Env, cur.Env}, {next.Port, cur.Port}, {next.HostPort, cur.HostPort},
+		{next.Command, cur.Command}, {next.Entrypoint, cur.Entrypoint}, {next.User, cur.User}, {next.WorkingDir, cur.WorkingDir}, {next.Env, cur.Env}, {next.Port, cur.Port}, {next.HostPort, cur.HostPort},
 		{next.BindAddress, cur.BindAddress}, {next.PublishedPorts, cur.PublishedPorts}, {next.Health, cur.Health},
 		{next.Resources, cur.Resources}, {next.Hooks, cur.Hooks},
 	}

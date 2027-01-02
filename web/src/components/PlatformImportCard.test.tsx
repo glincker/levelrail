@@ -4,6 +4,9 @@ import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AllI18n } from '../test/allI18n'
 import { PlatformImportCard } from './PlatformImportCard'
+import { ImportPasteField } from './PlatformImportSourceFields'
+import { importSource } from '../lib/platformImportSources'
+import { oversizedFile, unreadableFile } from '../test/badFiles'
 import type { PlatformImportReport } from '../queries/platformImport'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -81,6 +84,28 @@ afterEach(() => {
 })
 
 describe('PlatformImportCard', () => {
+  it('leaves the snapshot alone when a file cannot be read', async () => {
+    const onChange = vi.fn()
+    render(
+      <AllI18n>
+        <ImportPasteField
+          source={importSource('nomad')}
+          value=""
+          onChange={onChange}
+        />
+      </AllI18n>,
+    )
+    const input = screen.getByLabelText('Or choose a file')
+    for (const [file, message] of [
+      [oversizedFile('big.json'), 'big.json is too large to read here.'],
+      [unreadableFile('gone.json'), 'gone.json could not be read.'],
+    ] as const) {
+      fireEvent.change(input, { target: { files: [file] } })
+      await screen.findByText(message)
+    }
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
   it('uses a password field for the token', () => {
     renderCard()
     expect(screen.getByLabelText('API token')).toHaveAttribute(

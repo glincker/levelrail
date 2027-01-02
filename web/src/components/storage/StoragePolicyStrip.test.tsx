@@ -8,7 +8,11 @@ import policyEn from '../../locales/en/storagePolicy.json'
 import { TooltipProvider } from '../ui/tooltip'
 import { StoragePolicyStrip } from './StoragePolicyStrip'
 
-const state = vi.hoisted(() => ({ admin: true, saveSetting: vi.fn() }))
+const state = vi.hoisted(() => ({
+  admin: true,
+  pending: false,
+  saveSetting: vi.fn(),
+}))
 
 vi.mock('../../hooks/useAbilities', () => ({
   useAbilities: () => ({
@@ -32,7 +36,7 @@ vi.mock('../../queries/storagePolicy', () => ({
     ],
   }),
   useSaveStorageSetting: () => ({
-    isPending: false,
+    isPending: state.pending,
     save: state.saveSetting,
   }),
   useSaveCleanupPolicy: () => ({ isPending: false, save: vi.fn() }),
@@ -60,6 +64,7 @@ function view() {
 describe('StoragePolicyStrip', () => {
   beforeEach(() => {
     state.admin = true
+    state.pending = false
     state.saveSetting.mockReset().mockResolvedValue({})
   })
 
@@ -82,6 +87,18 @@ describe('StoragePolicyStrip', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }))
     expect(state.saveSetting).toHaveBeenCalledWith('disk.low_free_mb', 4096)
     expect(await screen.findByText('Applied')).toBeInTheDocument()
+  })
+
+  it('ignores Enter while a save is pending', async () => {
+    state.pending = true
+    const user = userEvent.setup()
+    view()
+    await user.click(screen.getByRole('button', { name: /Low disk warning/ }))
+    await user.type(
+      screen.getByRole('textbox', { name: 'Warn below' }),
+      '{Enter}{Enter}',
+    )
+    expect(state.saveSetting).not.toHaveBeenCalled()
   })
 
   it('shows the server message when a save is rejected', async () => {

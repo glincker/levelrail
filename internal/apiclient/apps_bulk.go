@@ -76,6 +76,7 @@ type AppListQuery struct {
 	Q, Project, Environment string
 	Tags                    []string
 	Limit, Offset           int
+	AnyTag                  bool // match any of Tags instead of all
 }
 
 func (q AppListQuery) values() url.Values {
@@ -91,6 +92,9 @@ func (q AppListQuery) values() url.Values {
 	}
 	for _, t := range q.Tags {
 		v.Add("tag", t)
+	}
+	if q.AnyTag {
+		v.Set("tag_match", "any")
 	}
 	if q.Limit > 0 {
 		v.Set("limit", strconv.Itoa(q.Limit))

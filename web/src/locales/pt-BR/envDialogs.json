@@ -132,7 +132,6 @@
     "upload": "Enviar arquivo .env",
     "content": "Colar conteúdo .env",
     "noPairs": "Nenhum par chave=valor encontrado em {{name}}.",
-    "readError": "Não foi possível ler {{name}}.",
     "preview": "Prévia da importação",
     "key": "Chave",
     "value": "Valor",

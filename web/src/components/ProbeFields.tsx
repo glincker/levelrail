@@ -140,14 +140,22 @@ export function ProbeFields({
   const timingKind = fieldPrefix === 'readiness' ? 'readiness' : 'liveness'
 
   const describe = (probe: ServiceProbe) => {
-    if (probe.tcp) return td('probeForm.tcpSummary')
+    if (probe.tcp) {
+      return probe.port
+        ? td('probeForm.tcpSummaryPort', { port: probe.port })
+        : td('probeForm.tcpSummary')
+    }
     if (probe.exec?.length) return `exec ${execToCommand(probe.exec)}`
-    return td('probeForm.httpSummary', {
-      scheme: (probe.scheme ?? 'http').toUpperCase(),
-      path: probe.path,
-      status: probe.expected_status ?? '200-299',
-      interpolation: { escapeValue: false },
-    })
+    return td(
+      probe.port ? 'probeForm.httpSummaryPort' : 'probeForm.httpSummary',
+      {
+        port: probe.port,
+        scheme: (probe.scheme ?? 'http').toUpperCase(),
+        path: probe.path,
+        status: probe.expected_status ?? '200-299',
+        interpolation: { escapeValue: false },
+      },
+    )
   }
   const currentSummary = currentProbe
     ? td('probeForm.currently', {
@@ -341,6 +349,7 @@ export function ProbeFields({
             register={register}
             formState={formState}
             useExec={value.useExec || value.useTcp}
+            showPort={!value.useExec}
             https={value.https}
             timing={value}
           />
@@ -360,6 +369,7 @@ function AdvancedFields({
   register,
   formState,
   useExec,
+  showPort,
   https,
   timing,
 }: Pick<
@@ -367,6 +377,7 @@ function AdvancedFields({
   'fieldPrefix' | 'control' | 'register' | 'formState'
 > & {
   useExec: boolean
+  showPort: boolean
   https: boolean
   timing: ProbeFormValues
 }) {
@@ -395,6 +406,20 @@ function AdvancedFields({
       </CollapsibleTrigger>
       <CollapsiblePanel>
         <FieldGroup className="gap-2 rounded-md border border-border/60 p-2.5">
+          {showPort ? (
+            <Field>
+              <FieldLabel htmlFor={`${fieldPrefix}-port`}>
+                {td('probeForm.port')}
+              </FieldLabel>
+              <Input
+                id={`${fieldPrefix}-port`}
+                {...register(`${fieldPrefix}.port`)}
+                inputMode="numeric"
+              />
+              <FieldDescription>{td('probeForm.portHelp')}</FieldDescription>
+              <FieldError errors={[errors?.port]} />
+            </Field>
+          ) : null}
           {!useExec ? (
             <>
               <ToggleField

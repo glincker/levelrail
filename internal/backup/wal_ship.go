@@ -207,7 +207,7 @@ func (f *WALFetcher) Fetch(ctx context.Context, dest Destination, databaseName, 
 	if err != nil {
 		return 0, fmt.Errorf("open wal volume %q: %w", walVolume, err)
 	}
-	defer func() { _ = f.Runtime.Remove(context.Background(), id, true) }()
+	defer func() { _ = docker.RemoveDetached(context.Background(), f.Runtime, id) }()
 
 	fetched := 0
 	for _, o := range remoteObjs {

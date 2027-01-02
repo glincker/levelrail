@@ -192,6 +192,8 @@
           }
         },
         "loadbalancer": { "description": "Load balancing, health and timeout settings across replicas.", "$ref": "#/$defs/loadbalancer" },
+        "upstreamProtocol": { "description": "How the ingress reaches this service: http, or h2c for gRPC without TLS.", "enum": ["http", "h2c"] },
+        "maxInFlight": { "description": "Requests in flight allowed per replica; past it the ingress answers 503.", "type": "integer", "minimum": 1, "maximum": 1000000 },
         "budget": { "description": "Egress and cost limits with an action when crossed.", "$ref": "#/$defs/budget" },
         "autoscale": { "description": "Autoscaling of replicas on a metric target.", "$ref": "#/$defs/autoscale" },
         "images": {
@@ -646,6 +648,7 @@
       "additionalProperties": false,
       "properties": {
         "path": { "description": "HTTP path to request.", "type": "string", "minLength": 1 },
+        "port": { "description": "Container port HTTP and TCP probes use instead of the service port.", "type": "integer", "minimum": 1, "maximum": 65535 },
         "scheme": { "description": "http or https.", "enum": ["http", "https"] },
         "host": { "description": "Host header sent with the request.", "type": "string", "pattern": "^[^/\\s]+$" },
         "headers": {

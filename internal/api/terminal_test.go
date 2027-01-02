@@ -261,6 +261,48 @@ func TestHandleAppTerminal_ShellExitReportsExitCode(t *testing.T) {
 	}
 }
 
+type brokenInputSession struct {
+	docker.ExecSession
+	wrote chan struct{}
+}
+
+func (s brokenInputSession) Write([]byte) (int, error) {
+	s.wrote <- struct{}{}
+	return 0, io.ErrClosedPipe
+}
+
+func TestPumpTerminalInput_WriteFailureKeepsReading(t *testing.T) {
+	sess := brokenInputSession{wrote: make(chan struct{}, 4)}
+	done := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		conn, err := websocket.Accept(w, r, nil)
+		if err != nil {
+			return
+		}
+		defer func() { _ = conn.CloseNow() }()
+		(&Router{}).pumpTerminalInput(r.Context(), conn, sess, newTerminalActivity(), "web")
+		close(done)
+	}))
+	t.Cleanup(server.Close)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	conn, _, err := websocket.Dial(ctx, "ws"+strings.TrimPrefix(server.URL, "http"), nil)
+	if err != nil {
+		t.Fatalf("Dial() error = %v", err)
+	}
+	if err := conn.Write(ctx, websocket.MessageBinary, []byte("x")); err != nil {
+		t.Fatalf("Write() error = %v", err)
+	}
+	<-sess.wrote
+	select {
+	case <-done:
+		t.Fatal("a failed shell write ended the input pump, which cancels the session before the exit frame")
+	case <-time.After(100 * time.Millisecond):
+	}
+	_ = conn.CloseNow()
+	<-done
+}
+
 // TestHandleAppTerminal_NotSupportedOnNode proves a node whose runtime
 // has no PTY support is refused before any upgrade, rather than silently
 // handed a non-interactive exec.

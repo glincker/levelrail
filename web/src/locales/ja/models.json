@@ -419,7 +419,9 @@
       "placement": "配置先",
       "status": "状態",
       "detail": "詳細"
-    }
+    },
+    "search": "名前でモデルを検索",
+    "noMatch": "「{{term}}」に一致するモデルはありません。"
   },
   "row": {
     "loaded": "読み込み済み",

@@ -1,11 +1,19 @@
 import { useState } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import en from '../../locales/en/canvas.json'
+import common from '../../locales/en/common.json'
+import { oversizedFile, unreadableFile } from '../../test/badFiles'
 import { withComposeGhosts } from '../../lib/canvasComposeGhosts'
 import type { ComposePreview } from '../../types/compose'
 import {
@@ -28,7 +36,7 @@ void i18n.use(initReactI18next).init({
   lng: 'en',
   ns: ['canvas'],
   defaultNS: 'canvas',
-  resources: { en: { canvas: en } },
+  resources: { en: { canvas: en, common } },
   interpolation: { escapeValue: false },
 })
 
@@ -144,6 +152,22 @@ describe('CanvasCompose', () => {
       ),
     )
     expect(screen.getByText('web:ghost')).toBeTruthy()
+  })
+
+  it('keeps the yaml and says why a file was not loaded', async () => {
+    view()
+    const box = screen.getByLabelText('Compose file')
+    fireEvent.change(box, { target: { value: 'kept' } })
+    for (const [file, message] of [
+      [oversizedFile('big.yaml'), /That file is over \d+ KB/],
+      [unreadableFile('gone.yaml'), 'gone.yaml could not be read.'],
+    ] as const) {
+      fireEvent.change(screen.getByLabelText('Compose file upload'), {
+        target: { files: [file] },
+      })
+      await screen.findByText(message)
+      expect(box).toHaveValue('kept')
+    }
   })
 
   it('cancel removes the ghosts', async () => {

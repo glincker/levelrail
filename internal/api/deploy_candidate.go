@@ -565,6 +565,10 @@ func (rt *Router) runCandidate(ctx context.Context, c store.DeployCandidate, ima
 	if err := ins.InsertSuspendedDesiredService(ctx, first); err != nil {
 		return fmt.Errorf("save copy: %w", err)
 	}
+	// Both callers remove the copy when this fails.
+	if err := rt.copyEnvSettings(ctx, c.AppName, c.ServiceName); err != nil {
+		return err
+	}
 	fresh, err := rt.apps.GetDesiredService(ctx, c.ServiceName)
 	if err != nil {
 		return fmt.Errorf("load copy: %w", err)

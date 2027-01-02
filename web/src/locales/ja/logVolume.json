@@ -1,0 +1,11 @@
+{
+  "title": "ログ量",
+  "hint": "バーをドラッグまたはクリックして期間を指定",
+  "errors": "エラー",
+  "warnings": "警告",
+  "other": "その他",
+  "bucketLabel": "{{time}}: {{total}} 行、エラー {{errors}}、警告 {{warnings}}",
+  "tableCaption": "時間帯ごとのログ行数",
+  "time": "時刻",
+  "total": "合計"
+}

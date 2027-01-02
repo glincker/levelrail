@@ -1,5 +1,6 @@
 {
   "connect": {
+    "planFailed": "変更内容を確認できませんでした",
     "title": "Gitソースを接続",
     "intro": "アプリを作り直さずに、リポジトリを接続します。プロバイダーのリポジトリを選ぶか、公開URLを貼り付け、ビルドを確認してから、リンクするか、すぐにデプロイします。",
     "planTitle": "変更される内容",
@@ -57,7 +58,8 @@
     "rowsMissingName_other": "{{rows}}行目にサービス名がありません。",
     "disconnectTitle": "Git ソースの接続を解除しますか？",
     "disconnectBody": "{{app}} の保存済みトークン、Webhook シークレット、ソース設定が削除され、プッシュしてもデプロイされなくなります。",
-    "disconnectConfirm": "接続を解除"
+    "disconnectConfirm": "接続を解除",
+    "disconnectRemoveWebhook": "Git プロバイダーの Webhook も削除する"
   },
   "triggers": {
     "push": {
@@ -380,7 +382,6 @@
     "payloadEmpty": "(空)",
     "rejectedHint": "署名が一致しないため、何も実行されませんでした。上で Webhook シークレットを再生成し、新しい値を Git ホストに貼り付けてください。",
     "fixAtProvider": "開く",
-    "showMore": "以前の分を表示",
     "testHint": "テストや再送はプロバイダーの Webhook 設定で行います。GitHub App 接続の場合、配信は GitHub 上の GitHub App 設定の Advanced に表示されます。",
     "outcome": {
       "started": "デプロイ開始",
@@ -405,7 +406,8 @@
     "stripLabel": "最近の結果（古い順）",
     "stripSummary": "失敗: {{total}} 件中 {{failed}} 件（古い順）",
     "stripOk": "成功、{{time}}",
-    "stripFailed": "失敗、{{time}}"
+    "stripFailed": "失敗、{{time}}",
+    "loadOlder": "さらに古いものを読み込む"
   },
   "testGate": {
     "action": "デプロイ前にテストを実行",

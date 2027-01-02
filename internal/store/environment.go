@@ -200,6 +200,9 @@ func (db *DB) DeleteEnvironment(ctx context.Context, id string) error {
 	if n == 0 {
 		return ErrEnvironmentNotFound
 	}
+	if err := deleteServiceSecretsTx(ctx, tx, EnvironmentEnvSecretsKey(id)); err != nil {
+		return err
+	}
 	// The cascade dropped the environment's domain sets; release their claims.
 	for _, name := range owners {
 		if err := resyncServiceDomainClaims(ctx, tx, name); err != nil {

@@ -11,6 +11,7 @@ import (
 // /api/v1/registry-credentials.
 func runRegistryCredentialsList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "registry-credentials list", "print registry credentials as a JSON array to stdout and nothing else", stderr)
+	q := fs.String("q", "", "only credentials whose name, host or username contains this text")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, registryCredentialsListUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -25,11 +26,11 @@ func runRegistryCredentialsList(prog string, args []string, stdout, stderr io.Wr
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list registry credentials: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, creds, func() { printRegistryCredentialsTable(stdout, creds) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	creds = filterItems(creds, *q != "", func(c registryCredentialResource) bool {
+		return matchesText(*q, c.Name, c.RegistryHost, c.Username)
+	})
+
+	return renderOrFail(stdout, stderr, of, creds, func() { printRegistryCredentialsTable(stdout, creds) })
 }
 
 func printRegistryCredentialsTable(out io.Writer, creds []registryCredentialResource) {
@@ -38,9 +39,9 @@ func printRegistryCredentialsTable(out io.Writer, creds []registryCredentialReso
 		return
 	}
 	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "ID\tNAME\tREGISTRY HOST\tUSERNAME\tCREATED")
+	_, _ = fmt.Fprintln(tw, "ID\tNAME\tREGISTRY HOST\tUSERNAME\tCREATED\tEXPIRES")
 	for _, c := range creds {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", c.ID, c.Name, c.RegistryHost, c.Username, c.CreatedAt)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", c.ID, c.Name, c.RegistryHost, c.Username, c.CreatedAt, registryExpiry(c))
 	}
 	_ = tw.Flush()
 	for _, c := range creds {
@@ -50,6 +51,21 @@ func printRegistryCredentialsTable(out io.Writer, creds []registryCredentialReso
 	}
 }
 
+// registryExpiry is the EXPIRES cell, marked when the server says the credential is expired or close to it.
+func registryExpiry(c registryCredentialResource) string {
+	if c.ExpiresAt == nil {
+		return "-"
+	}
+	day := c.ExpiresAt.UTC().Format("2006-01-02")
+	switch c.ExpiryStatus {
+	case "expired":
+		return day + " (EXPIRED)"
+	case "expiring_soon":
+		return day + " (expiring soon)"
+	}
+	return day
+}
+
 func registryCredentialsListUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s registry-credentials list [flags]
@@ -57,6 +73,7 @@ func registryCredentialsListUsage(prog string) string {
 Lists every connected registry credential. Passwords are never included.
 
 Flags:
+  --q string               only credentials whose name, host or username contains this text
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

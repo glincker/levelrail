@@ -9,7 +9,9 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 )
 
 type contractFixture struct {
@@ -105,5 +107,23 @@ func TestContractIdempotencyKeyReplay(t *testing.T) {
 }
 
 func TestContractRetryAfter429(t *testing.T) {
-	t.Skip("the Go SDK does not retry 429 responses; the caller owns the retry loop")
+	var calls atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if calls.Add(1)%2 == 1 {
+			w.Header().Set("Retry-After", "1")
+			w.WriteHeader(http.StatusTooManyRequests)
+			return
+		}
+		_, _ = w.Write([]byte(`{"name":"web"}`))
+	}))
+	defer srv.Close()
+	c, start := New(srv.URL, "tok"), time.Now()
+	if _, err := c.GetApp(context.Background(), "web"); err != nil || calls.Load() != 2 || time.Since(start) < time.Second {
+		t.Fatalf("read: calls %d after %s, %v", calls.Load(), time.Since(start), err)
+	}
+	_, err := c.Invoke(context.Background(), "handleCreateApp", nil, nil, map[string]string{"name": "web"}, nil)
+	var apiErr *APIError
+	if !errors.As(err, &apiErr) || apiErr.RetryAfter != time.Second || calls.Load() != 3 {
+		t.Fatalf("a write must be sent once: calls %d, %v", calls.Load(), err)
+	}
 }

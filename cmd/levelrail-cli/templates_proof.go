@@ -55,7 +55,7 @@ func printProofTable(w io.Writer, items []apiclient.ServiceTemplateListItem) {
 		if t.ImageBytes > 0 {
 			size = fmt.Sprintf("%.0f MB", float64(t.ImageBytes)/1e6)
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", t.ID, t.ProofStatus, dashIfEmpty(t.PassedAt), age, size, dashIfEmpty(t.FailReason))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", t.ID, t.ProofStatus, orDash(t.PassedAt), age, size, orDash(t.FailReason))
 	}
 	_ = tw.Flush()
 }

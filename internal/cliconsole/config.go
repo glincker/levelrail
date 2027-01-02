@@ -6,9 +6,10 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"strconv"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Environment knobs. APP_CLI_CONSOLE=off wins over the Settings switch.
@@ -58,19 +59,11 @@ func LoadConfig() Config {
 }
 
 func envDuration(name string, def time.Duration) time.Duration {
-	d, err := time.ParseDuration(strings.TrimSpace(os.Getenv(name)))
-	if err != nil || d <= 0 {
-		return def
-	}
-	return d
+	return envnum.DurationPos(strings.TrimSpace(os.Getenv(name)), def)
 }
 
 func envInt(name string, def int) int {
-	n, err := strconv.Atoi(strings.TrimSpace(os.Getenv(name)))
-	if err != nil || n <= 0 {
-		return def
-	}
-	return n
+	return envnum.IntPos(strings.TrimSpace(os.Getenv(name)), def)
 }
 
 func envString(name, def string) string {

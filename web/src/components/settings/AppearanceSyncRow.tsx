@@ -14,10 +14,12 @@ import {
   syncLineKey,
   type SyncLineKey,
 } from '@/lib/appearanceSync'
+import { downloadContent } from '@/lib/download'
 import {
   appearanceSync,
   useAppearanceSyncState,
 } from '@/queries/appearanceSync'
+import { useTextFilePick } from '../../hooks/useTextFilePick'
 
 const TICK_MS = 30_000
 
@@ -39,20 +41,10 @@ function useNow(active: boolean): number {
   return now
 }
 
-function download(text: string) {
-  const url = URL.createObjectURL(
-    new Blob([text], { type: 'application/json' }),
-  )
-  const a = document.createElement('a')
-  a.href = url
-  a.download = 'levelrail-appearance.json'
-  a.click()
-  URL.revokeObjectURL(url)
-}
-
 export function AppearanceSyncRow() {
   const { t, i18n } = useTranslation('settings')
   const state = useAppearanceSyncState()
+  const picker = useTextFilePick()
   const fileRef = useRef<HTMLInputElement>(null)
   const [importMsg, setImportMsg] = useState<string | null>(null)
   const now = useNow(state.status === 'synced')
@@ -73,8 +65,9 @@ export function AppearanceSyncRow() {
   }
 
   const onFile = async (file: File | undefined) => {
-    if (!file) return
-    const parsed = parseImport(await file.text())
+    const text = await picker.read(file)
+    if (text === null) return
+    const parsed = parseImport(text)
     if (!parsed) {
       setImportMsg(t('appearancePage.sync.importBad'))
       return
@@ -96,7 +89,7 @@ export function AppearanceSyncRow() {
           aria-live="polite"
           className="truncate text-xs text-muted-foreground"
         >
-          {importMsg ?? line}
+          {picker.error ?? importMsg ?? line}
         </span>
       </div>
       <Switch
@@ -109,7 +102,13 @@ export function AppearanceSyncRow() {
           type="button"
           size="sm"
           variant="outline"
-          onClick={() => download(exportAppearanceJSON())}
+          onClick={() =>
+            downloadContent(
+              'levelrail-appearance.json',
+              exportAppearanceJSON(),
+              'application/json',
+            )
+          }
         >
           <DownloadGlassIcon size="1.4em" aria-hidden="true" />
           {t('appearancePage.sync.export')}

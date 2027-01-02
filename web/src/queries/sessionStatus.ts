@@ -63,3 +63,18 @@ export function useExtendSession() {
     },
   })
 }
+
+/** Turns "Keep me signed in" on or off for this session. Turning it on may answer step_up_required. */
+export function useRememberSession() {
+  const queryClient = useQueryClient()
+  return async (remember: boolean): Promise<void> => {
+    const status = await ssoRequest<SessionStatus>(
+      '/api/v1/auth/session/remember',
+      'POST',
+      { remember },
+    )
+    queryClient.setQueryData(KEY, status)
+    await queryClient.invalidateQueries({ queryKey: ['security'] })
+    await queryClient.invalidateQueries({ queryKey: ['session-policy'] })
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Feature flags",
+  "description": "Consulta qué flags están activos en cada aplicación.",
+  "retry": "Reintentar",
+  "checking_one": "Aún se comprueba {{count}} aplicación.",
+  "checking_other": "Aún se comprueban {{count}} aplicaciones.",
+  "failedApps_one": "No se pudo leer {{count}} aplicación.",
+  "failedApps_other": "No se pudieron leer {{count}} aplicaciones.",
+  "search": "Buscar por clave",
+  "noMatch": "Ningún flag coincide con la búsqueda.",
+  "on": "Activo, {{percent}} %",
+  "off": "Inactivo",
+  "emptyTitle": "Sin feature flags",
+  "emptyDescription": "Crea un flag en la página de una aplicación."
+}

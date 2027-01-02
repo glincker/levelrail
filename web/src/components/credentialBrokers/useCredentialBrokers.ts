@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../../lib/apiError'
+import { apiRequest } from '../../lib/apiRequest'
 import { useApiMutation } from '../../queries/useApiMutation'
 
 // Matches brokerResource in internal/api/apps_credential_brokers.go; it names the secret, never a value.
@@ -17,23 +17,21 @@ export const credentialBrokerKeys = {
   list: (app: string) => ['credential-brokers', app] as const,
 }
 
-async function fail(res: Response, what: string): Promise<never> {
-  throw new ApiError(
-    res.status,
-    await readErrorMessage(res, `${what} failed: ${String(res.status)}`),
-  )
-}
+const request = <T>(
+  url: string,
+  what: string,
+  options?: { method?: string; body?: unknown },
+) => apiRequest<T>(url, { ...options, fallbackMessage: `${what} failed` })
 
 export function useCredentialBrokers(app: string) {
   return useQuery({
     queryKey: credentialBrokerKeys.list(app),
     retry: false,
     queryFn: async (): Promise<BrokerRoute[]> => {
-      const res = await fetch(
+      const body = await request<{ routes?: BrokerRoute[] }>(
         `/api/v1/apps/${encodeURIComponent(app)}/credential-brokers`,
+        'fetch credential brokers',
       )
-      if (!res.ok) return fail(res, 'fetch credential brokers')
-      const body = (await res.json()) as { routes?: BrokerRoute[] }
       return body.routes ?? []
     },
   })
@@ -44,16 +42,11 @@ export function useSetCredentialBroker(app: string) {
     meta: { errorToast: false },
     invalidate: [credentialBrokerKeys.list(app)],
     fn: async (route) => {
-      const res = await fetch(
+      return request<BrokerRoute>(
         `/api/v1/apps/${encodeURIComponent(app)}/credential-brokers`,
-        {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(route),
-        },
+        'save credential broker',
+        { method: 'PUT', body: route },
       )
-      if (!res.ok) return fail(res, 'save credential broker')
-      return (await res.json()) as BrokerRoute
     },
   })
 }
@@ -63,11 +56,11 @@ export function useDeleteCredentialBroker(app: string) {
     meta: { errorToast: false },
     invalidate: [credentialBrokerKeys.list(app)],
     fn: async (route) => {
-      const res = await fetch(
+      await request(
         `/api/v1/apps/${encodeURIComponent(app)}/credential-brokers/${encodeURIComponent(route)}`,
+        'remove credential broker',
         { method: 'DELETE' },
       )
-      if (!res.ok) return fail(res, 'remove credential broker')
     },
   })
 }

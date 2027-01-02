@@ -68,13 +68,14 @@ function composeImages(file: string): Map<string, string> {
   const images = new Map<string, string>()
   let inServices = false
   let indent = 0
+  let keyIndent = 0
   let service = ''
   for (const line of file.split('\n')) {
     const body = line.trimStart()
     if (body === '' || body.startsWith('#')) continue
     const depth = line.length - body.length
     if (depth === 0) {
-      inServices = /^services:\s*(#.*)?$/.test(body)
+      inServices = /^["']?services["']?:\s*(#.*)?$/.test(body)
       indent = 0
       continue
     }
@@ -82,8 +83,13 @@ function composeImages(file: string): Map<string, string> {
     indent ||= depth
     if (depth === indent) {
       service = body.split(':')[0]?.replace(/["']/g, '') ?? ''
-    } else {
-      const image = /^image:\s*["']?([^"'\s#]+)/.exec(body)?.[1]
+      keyIndent = 0
+      continue
+    }
+    keyIndent ||= depth
+    // Only the service's own key: a deeper `image:` is a label, variable or extension.
+    if (depth === keyIndent) {
+      const image = /^["']?image["']?:\s*["']?([^"'\s#]+)/.exec(body)?.[1]
       if (image) images.set(service, image)
     }
   }

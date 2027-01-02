@@ -151,11 +151,7 @@ func runExternalApps(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("external-apps %s: %w", sub, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, data, show); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, data, show)
 }
 
 func externalAppCall(ctx context.Context, client *apiclient.Client, sub, name, project string) (apiclient.ExternalApp, error) {

@@ -50,7 +50,7 @@ export function GitRepoCard({
     >
       <SelectedMark selected={selected} />
       <span className="flex w-full items-center gap-1.5 text-sm font-medium text-foreground">
-        <span className="truncate">
+        <span className="min-w-0 break-all">
           <span className="text-muted-foreground">{owner}</span>
           {name}
         </span>

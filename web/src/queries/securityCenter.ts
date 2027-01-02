@@ -98,6 +98,9 @@ export interface SessionEntry {
   created_at: string
   last_seen_at: string
   expires_at: string
+  remembered?: boolean
+  // When the session ends however busy it is; expires_at can slide with use.
+  ends_at?: string
   current: boolean
   // Used recently enough to approve a new browser.
   can_approve: boolean

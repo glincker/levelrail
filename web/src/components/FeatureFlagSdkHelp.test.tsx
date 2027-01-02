@@ -12,9 +12,7 @@ vi.mock('@/components/HelpLink', () => ({
 describe('FeatureFlagSdkHelp', () => {
   it('shows this server and only a token placeholder', async () => {
     const { container } = await renderInRouter(<FeatureFlagSdkHelp />)
-    await userEvent.click(
-      screen.getByRole('button', { name: /openfeature/i }),
-    )
+    await userEvent.click(screen.getByRole('button', { name: /openfeature/i }))
     expect(screen.getByText(window.location.origin)).toBeInTheDocument()
     expect(
       screen.getByText('Authorization: Bearer <token>'),

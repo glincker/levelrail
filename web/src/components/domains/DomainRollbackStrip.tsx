@@ -1,5 +1,5 @@
 import { LoadError } from '@/components/LoadError'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
@@ -10,22 +10,10 @@ import {
   type DomainChange,
   type RollbackResult,
 } from '../../queries/domainChanges'
+import { useNow } from '../../hooks/useNow'
 
 const MINUTE_MS = 60_000
 const MINUTES_PER_HOUR = 60
-
-function useNow(): number {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setNow(Date.now())
-    }, MINUTE_MS)
-    return () => {
-      window.clearInterval(id)
-    }
-  }, [])
-  return now
-}
 
 function RollbackOutcome({ result }: { result: RollbackResult }) {
   const { t } = useTranslation('domains')
@@ -50,7 +38,7 @@ function RollbackOutcome({ result }: { result: RollbackResult }) {
 // Shows the newest change that can still be undone, with how long is left.
 export function DomainRollbackStrip({ domain }: { domain: string }) {
   const { t } = useTranslation('domains')
-  const now = useNow()
+  const now = useNow(MINUTE_MS)
   const changesQuery = useQuery(domainChangesQueryOptions(domain))
   const { data } = changesQuery
   const rollback = useRollbackDomainChange(domain)

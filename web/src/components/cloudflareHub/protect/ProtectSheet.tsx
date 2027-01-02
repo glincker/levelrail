@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/badge'
@@ -34,6 +34,7 @@ import { useHubStepUp } from '../../../hooks/useHubStepUp'
 import { protectMessage } from './protectErrors'
 import { CopyChip } from '../CopyChip'
 import { ConfirmButton } from './PostureCard'
+import { useNow } from '../../../hooks/useNow'
 
 const BREAK_GLASS = 'levelrail-cli cloudflare protect rollback'
 const TICK_MS = 1_000
@@ -54,12 +55,7 @@ function parsePrincipal(raw: string): Principal | null {
 }
 
 function useCountdown(expiresAt: string | null): number | null {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    if (!expiresAt) return undefined
-    const id = window.setInterval(() => setNow(Date.now()), TICK_MS)
-    return () => window.clearInterval(id)
-  }, [expiresAt])
+  const now = useNow(TICK_MS, expiresAt !== null)
   if (!expiresAt) return null
   return Math.max(0, Math.floor((Date.parse(expiresAt) - now) / 1000))
 }

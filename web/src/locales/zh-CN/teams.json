@@ -99,7 +99,15 @@
   },
   "events": {
     "title": "团队审计记录",
-    "empty": "尚无成员变更记录。"
+    "empty": "尚无成员变更记录。",
+    "loadMore": "加载更多",
+    "csv": {
+      "time": "时间",
+      "actor": "操作者",
+      "action": "操作",
+      "subject": "对象",
+      "detail": "详情"
+    }
   },
   "switcher": {
     "allTeams": "所有团队",
@@ -209,7 +217,9 @@
     "save": "保存默认值",
     "clear": "清除默认值",
     "saved": "环境默认值已保存",
-    "cleared": "环境默认值已清除"
+    "cleared": "环境默认值已清除",
+    "clearTitle": "清除默认值？",
+    "clearConsequence": "此环境中的新应用将不再继承这些限制和请求值。"
   },
   "manage": {
     "title": "团队设置",

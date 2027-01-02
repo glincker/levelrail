@@ -23,6 +23,7 @@
     "deployCommit": "Desplegar el commit {{sha}}",
     "redeploy": "Volver a desplegar",
     "branch": "Rama",
+    "message": "Motivo de este despliegue (opcional)",
     "branchOther": "No es la rama conectada. Los despliegues por push siguen a {{branch}}.",
     "noMessage": "Sin mensaje de commit",
     "refresh": "Actualizar los commits",

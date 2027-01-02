@@ -82,7 +82,7 @@ func (e *ExportStream) Bytes() int64 { return e.n }
 // Close ends the stream and removes the helper container.
 func (e *ExportStream) Close() error {
 	err := e.rc.Close()
-	if rmErr := e.rt.Remove(context.Background(), e.id, true); rmErr != nil && err == nil {
+	if rmErr := docker.RemoveDetached(context.Background(), e.rt, e.id); rmErr != nil && err == nil {
 		err = rmErr
 	}
 	return err
@@ -145,7 +145,7 @@ func (t *VolumeTransfer) helper(ctx context.Context, volume, prefix string, read
 		return "", fmt.Errorf("create helper container: %w", err)
 	}
 	if err := t.Runtime.Start(ctx, id); err != nil {
-		_ = t.Runtime.Remove(context.Background(), id, true)
+		_ = docker.RemoveDetached(context.Background(), t.Runtime, id)
 		return "", fmt.Errorf("start helper container: %w", err)
 	}
 	return id, nil
@@ -159,7 +159,7 @@ func (t *VolumeTransfer) Export(ctx context.Context, volume string, maxBytes int
 	}
 	rc, err := t.Runtime.Exec(ctx, id, []string{"tar", "-czf", "-", "-C", volumeMountPath, "."})
 	if err != nil {
-		_ = t.Runtime.Remove(context.Background(), id, true)
+		_ = docker.RemoveDetached(context.Background(), t.Runtime, id)
 		return nil, fmt.Errorf("backup: export volume %q: %w", volume, err)
 	}
 	return &ExportStream{rc: rc, rt: t.Runtime, id: id, remaining: maxBytes}, nil
@@ -224,7 +224,7 @@ func (t *VolumeTransfer) Import(ctx context.Context, volume string, archive io.R
 	if err != nil {
 		return TransferStats{}, fmt.Errorf("backup: import into volume %q: %w", volume, err)
 	}
-	defer func() { _ = t.Runtime.Remove(context.Background(), id, true) }()
+	defer func() { _ = docker.RemoveDetached(context.Background(), t.Runtime, id) }()
 
 	out, err := t.execOutput(ctx, id, []string{"sh", "-c", "ls -A " + volumeMountPath + " | head -n 1"})
 	if err != nil {

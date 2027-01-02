@@ -10,7 +10,6 @@
   },
   "header": "A primeira linha contém os nomes das colunas",
   "emptyNull": "Células vazias viram NULL",
-  "unreadable": "Não foi possível ler o arquivo.",
   "preview": "Primeiras linhas do arquivo",
   "fills": "Coluna da tabela para {{column}}",
   "skip": "Ignorar",

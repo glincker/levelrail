@@ -31,6 +31,7 @@ import {
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { isDockerHubHost } from '../lib/dockerHubHost'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { formatCount } from '@/lib/format'
 
 const DockerHubTagBrowser = lazy(() =>
   import('./registry/DockerHubTagBrowser').then((m) => ({
@@ -395,7 +396,7 @@ function DockerHubSearchFields({
                 ) : null}
                 <span className="text-xs text-muted-foreground">
                   {t('picker.stars', {
-                    n: repo.star_count.toLocaleString(),
+                    n: formatCount(repo.star_count),
                   })}
                 </span>
               </button>

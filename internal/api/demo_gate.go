@@ -40,6 +40,12 @@ var demoWriteAllowlist = []string{
 // party, or credential material. Read elevation makes root-only GETs visible
 // to the visitor, so each of these is closed explicitly.
 var demoReadDenylist = []string{
+	// Sandbox provider reads: box logs can hold credentials.
+	"/api/v1/sandbox/accounts/{id}/plan",
+	"/api/v1/sandbox/accounts/{id}/boxes",
+	"/api/v1/sandbox/accounts/{id}/templates",
+	"/api/v1/sandbox/accounts/{id}/snapshots",
+	"/api/v1/sandbox/accounts/{id}/boxes/{box}/logs",
 	// Shell, PTY and host provisioning.
 	"/api/v1/apps/{name}/terminal",
 	"/api/v1/apps/{name}/debug-copies",

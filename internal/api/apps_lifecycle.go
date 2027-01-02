@@ -132,8 +132,13 @@ func (rt *Router) restartService(ctx context.Context, name string) error {
 	if err := rt.restartRequested(ctx, name, false); err != nil {
 		return err
 	}
-	// Own attempt row, like a rollback: the rollout outcome lands on it
-	// instead of the deploy being restarted.
+	rt.recordRestartAttempt(ctx, name)
+	return nil
+}
+
+// recordRestartAttempt gives a restart its own attempt row, like a rollback:
+// the rollout outcome lands on it instead of the deploy being restarted.
+func (rt *Router) recordRestartAttempt(ctx context.Context, name string) {
 	if svc, err := rt.apps.GetDesiredService(ctx, name); err == nil {
 		if rt.offlineOrUnknown(ctx, *svc) {
 			rt.recordPendingAttempt(ctx, *svc, svc.Image, store.DeployAttemptSourceRestart)
@@ -141,7 +146,6 @@ func (rt *Router) restartService(ctx context.Context, name string) error {
 			rt.recordInstantDeployAttempt(ctx, *svc, svc.Image, store.DeployAttemptSourceRestart)
 		}
 	}
-	return nil
 }
 
 // handleStopApp handles POST /api/v1/apps/{name}/stop: sets Suspended,

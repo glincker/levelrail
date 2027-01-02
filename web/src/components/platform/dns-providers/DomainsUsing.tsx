@@ -3,7 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { LoadError } from '@/components/LoadError'
+import { Skeleton } from '@/components/ui/skeleton'
 import { DnsHostTile } from '@/components/dns/DnsHostChip'
+import { ApiError } from '@/lib/apiError'
 import { normalizeDomain, providerLabel } from '@/components/dns/dnsSetup'
 import { dnsZonesQueryOptions } from '@/queries/dns'
 import { domainsQueryOptions } from '@/queries/domains'
@@ -25,6 +28,13 @@ export function DomainsUsing({
   const { t } = useTranslation('dnsProviders')
   const zones = useQuery(dnsZonesQueryOptions())
   const doms = useQuery(domainsQueryOptions())
+  // 403 means zones are admin only, which the zones list already says calmly.
+  const failed = [zones, doms].filter(
+    (r) =>
+      r.isError &&
+      !r.data &&
+      !(r.error instanceof ApiError && r.error.status === 403),
+  )
   const names = useMemo(() => {
     const all = [
       ...(zones.data?.zones ?? []).map((z) => z.name),
@@ -56,7 +66,17 @@ export function DomainsUsing({
           </span>
         ) : null}
       </div>
-      {visible.length === 0 ? (
+      {failed.length > 0 ? (
+        <LoadError
+          error={failed[0]?.error}
+          onRetry={() => failed.forEach((r) => void r.refetch())}
+        />
+      ) : null}
+      {visible.length === 0 && failed.length > 0 ? null : visible.length ===
+          0 &&
+        (zones.isPending || doms.isPending) ? (
+        <Skeleton className="h-16 w-full" />
+      ) : visible.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {q ? t('noMatch') : t('domains.none')}
         </p>

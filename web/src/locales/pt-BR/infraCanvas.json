@@ -422,7 +422,8 @@
     "renameLabel": "Novo nome da visão {{name}}",
     "renameSave": "Salvar nome",
     "applied": "Alternou para a visão {{name}}",
-    "failed": "Não foi possível atualizar as visões salvas."
+    "failed": "Não foi possível atualizar as visões salvas.",
+    "deleted": "Visualização excluída"
   },
   "quick": {
     "title": "Ações rápidas de {{name}}",

@@ -330,10 +330,10 @@ func (r *MySQLPITRRunner) startToolsContainer(ctx context.Context) (string, func
 		return "", nil, fmt.Errorf("create binlog tools container from %q: %w", r.toolsImage(), err)
 	}
 	if err := r.Runtime.Start(ctx, id); err != nil {
-		_ = r.Runtime.Remove(context.Background(), id, true)
+		_ = docker.RemoveDetached(context.Background(), r.Runtime, id)
 		return "", nil, fmt.Errorf("start binlog tools container: %w", err)
 	}
-	return id, func() { _ = r.Runtime.Remove(context.Background(), id, true) }, nil
+	return id, func() { _ = docker.RemoveDetached(context.Background(), r.Runtime, id) }, nil
 }
 
 // EnvMySQLToolsImage names the image whose mysqlbinlog reads a MySQL point-in-time

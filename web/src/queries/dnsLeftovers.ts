@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
 import { readSignal } from '../lib/apiRequest'
+import { downloadBlob } from '../lib/download'
 
 export interface DnsLeftover {
   name: string
@@ -60,13 +61,7 @@ async function saveZoneBackup(zone: string): Promise<void> {
       await readErrorMessage(res, `request failed: ${res.status}`),
     )
   }
-  const href = URL.createObjectURL(await res.blob())
-  const link = document.createElement('a')
-  link.href = href
-  link.download = `${zone}-before-delete.json`
-  link.click()
-  // Revoking at once can cancel the download in some browsers.
-  setTimeout(() => URL.revokeObjectURL(href), 60_000)
+  downloadBlob(`${zone}-before-delete.json`, await res.blob(), 60_000)
 }
 
 export function useDnsLeftovers(zone: string) {

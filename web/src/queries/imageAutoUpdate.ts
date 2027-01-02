@@ -9,8 +9,8 @@ import {
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { updateCenterKey } from './updateCenter'
-import { ApiError, readErrorMessage } from '../lib/apiError'
-import { apiRequest, readSignal } from '../lib/apiRequest'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 
 export interface ImageAutoUpdate {
   enabled: boolean
@@ -48,32 +48,14 @@ function url(appName: string, suffix = '') {
   return `/api/v1/apps/${encodeURIComponent(appName)}/auto-update${suffix}`
 }
 
-async function request(
-  appName: string,
-  init: RequestInit | undefined,
-  suffix: string,
-  failure: string,
-): Promise<ImageAutoUpdate> {
-  const res = await fetch(url(appName, suffix), init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${failure}: ${res.status}`),
-    )
-  }
-  return (await res.json()) as ImageAutoUpdate
-}
-
 export function imageAutoUpdateQueryOptions(appName: string) {
   return queryOptions({
     queryKey: imageAutoUpdateKeys.detail(appName),
     queryFn: ({ signal }) =>
-      request(
-        appName,
-        { signal: readSignal(signal) },
-        '',
-        'fetch image auto-update failed',
-      ),
+      apiRequest<ImageAutoUpdate>(url(appName, ''), {
+        signal,
+        fallbackMessage: 'fetch image auto-update failed',
+      }),
   })
 }
 
@@ -85,16 +67,11 @@ export function useSetImageAutoUpdate(appName: string) {
   const queryClient = useQueryClient()
   return useMutation<ImageAutoUpdate, ApiError, ImageAutoUpdateInput>({
     mutationFn: (input) =>
-      request(
-        appName,
-        {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(input),
-        },
-        '',
-        'set image auto-update failed',
-      ),
+      apiRequest<ImageAutoUpdate>(url(appName, ''), {
+        method: 'PUT',
+        body: input,
+        fallbackMessage: 'set image auto-update failed',
+      }),
     onSuccess: (result) => {
       queryClient.setQueryData(imageAutoUpdateKeys.detail(appName), result)
     },
@@ -106,11 +83,9 @@ export function useCheckImageUpdate(appName: string) {
   return useMutation<ImageAutoUpdate, ApiError, { apply: boolean }>({
     // Without apply the server only reports; apply=true is the explicit deploy.
     mutationFn: ({ apply }) =>
-      request(
-        appName,
-        { method: 'POST' },
-        apply ? '/check?apply=true' : '/check',
-        'image update check failed',
+      apiRequest<ImageAutoUpdate>(
+        url(appName, apply ? '/check?apply=true' : '/check'),
+        { method: 'POST', fallbackMessage: 'image update check failed' },
       ),
     onSuccess: (result) => {
       queryClient.setQueryData(imageAutoUpdateKeys.detail(appName), result)

@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 
 // Re-renders on an interval so countdowns tick; paused while the tab is
 // hidden so a background tab does no work.
-export function useNow(intervalMs = 1000): number {
+export function useNow(intervalMs = 1000, active = true): number {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
+    if (!active) return
     const tick = () => {
       if (document.visibilityState === 'visible') {
         setNow(Date.now())
@@ -16,6 +17,6 @@ export function useNow(intervalMs = 1000): number {
       window.clearInterval(id)
       document.removeEventListener('visibilitychange', tick)
     }
-  }, [intervalMs])
+  }, [intervalMs, active])
   return now
 }

@@ -101,6 +101,24 @@ func TestHandleGetNetworkProxy_RemotePlacementIsUnreachable(t *testing.T) {
 	}
 }
 
+func TestHandleGetNetworkProxy_ResolvesMeshPathOncePerNode(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	paths := &countingMeshPaths{}
+	rt.SetMeshPaths(paths)
+	saveServiceOnNode(t, db, "web", "node-2", []string{"a.example.com", "b.example.com"})
+	saveServiceOnNode(t, db, "api", "node-2", []string{"c.example.com"})
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/network/proxy", ""))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusOK, rec.Body.String())
+	}
+	if got := paths.calls.Load(); got != 1 {
+		t.Errorf("mesh path lookups = %d, want 1", got)
+	}
+}
+
 func TestHandleGetNetworkProxy_RequiresAuth(t *testing.T) {
 	rt, _ := newTestRouter(t)
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/network/proxy", nil)

@@ -65,7 +65,9 @@ func TestProxyIntegrationNginxSetup(t *testing.T) {
 	if res.Provider != proxyroutes.KindNginx || res.Settings.Integration != store.ProxyIntegrationNginxFile || res.Settings.Container != "coolify-proxy" {
 		t.Errorf("provider = %q settings = %+v", res.Provider, res.Settings)
 	}
-	if !reflect.DeepEqual(ex.calls, []string{"nginx -t", "nginx -s reload"}) {
+	// Workers are listed before the reload, so a reload that starts none is caught.
+	listWorkers := `sh -c for f in /proc/[0-9]*/cmdline; do case "$(tr '\0' ' ' < "$f")" in "nginx: worker process"*) p=${f#/proc/}; echo "${p%/cmdline}";; esac; done 2>/dev/null; true`
+	if !reflect.DeepEqual(ex.calls, []string{"nginx -t", listWorkers, "nginx -s reload"}) {
 		t.Errorf("exec calls = %v", ex.calls)
 	}
 	if got, err := os.ReadFile(file); err != nil || !strings.Contains(string(got), "proxy_pass http://host.docker.internal:8088;") { //nolint:gosec // test temp dir
@@ -148,4 +150,25 @@ func contains(list []string, s string) bool {
 		}
 	}
 	return false
+}
+
+func TestProxyIntegrationManualSnippetUsesSavedUpstream(t *testing.T) {
+	env := newProxyTestEnv(t)
+	env.det.Kind = "caddy"
+	s, err := env.db.GetProxyIntegrationSettings(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.UpstreamHost = "10.0.0.9"
+	if err := env.db.UpdateProxyIntegrationSettings(context.Background(), s); err != nil {
+		t.Fatal(err)
+	}
+	code, body := env.do(t, http.MethodPost, "/api/v1/system/proxy-integration/setup", `{"confirm":true}`)
+	var res proxySetupResponse
+	if err := json.Unmarshal(body, &res); err != nil || code != http.StatusOK {
+		t.Fatalf("got %d %s", code, body)
+	}
+	if !strings.Contains(res.Snippet, "reverse_proxy 10.0.0.9:8088") {
+		t.Errorf("snippet ignored the saved upstream host: %s", res.Snippet)
+	}
 }

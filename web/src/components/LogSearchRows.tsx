@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { LogLevelGutter } from './LogLevelChips'
 import { bucketOf } from '../lib/logLevels'
@@ -40,6 +40,11 @@ export function LogSearchRows({
     overscan: 20,
   })
 
+  useEffect(() => {
+    if (scrollEl && selected !== null)
+      virtualizer.scrollToIndex(selected, { align: 'auto' })
+  }, [scrollEl, selected, virtualizer])
+
   return (
     <div
       ref={setScrollEl}
@@ -68,7 +73,8 @@ export function LogSearchRows({
                 onSelect(virtualRow.index)
               }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
                   onSelect(virtualRow.index)
                 }
               }}
@@ -80,7 +86,7 @@ export function LogSearchRows({
                 height: wrap ? undefined : ROW_HEIGHT_PX,
                 transform: `translateY(${virtualRow.start}px)`,
               }}
-              className={`flex cursor-pointer gap-2 pr-3 hover:bg-glinr-code-line-highlight ${
+              className={`flex cursor-pointer gap-2 pr-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset hover:bg-glinr-code-line-highlight ${
                 wrap ? 'items-start' : 'items-baseline truncate'
               } ${isSelected ? 'bg-glinr-code-selection' : ''}`}
             >
@@ -88,7 +94,7 @@ export function LogSearchRows({
                 level={entry.level}
                 bucket={bucketOf(entry.level)}
               />
-              <span className="shrink-0 text-glinr-code-log-timestamp">
+              <span className="shrink-0 text-glinr-code-log-timestamp tabular-nums">
                 {formatTime(new Date(entry.timestamp))}
               </span>
               <span
@@ -121,7 +127,7 @@ export function LogSearchRows({
               <span
                 className={`${
                   wrap
-                    ? 'break-words whitespace-pre-wrap'
+                    ? 'min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap'
                     : 'truncate whitespace-pre'
                 } ${TONE_CLASS[tone]}`}
               >

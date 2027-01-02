@@ -64,6 +64,22 @@ describe('DatabasesPage', () => {
     expect(screen.queryByTestId('databases-table')).toBeNull()
   })
 
+  it('keeps the first-run artwork in the banner and asks for placement before engine', () => {
+    render(
+      <Providers>
+        <DatabasesPage databases={[]} />
+      </Providers>,
+    )
+    const banner = screen.getByTestId('page-banner-full')
+    expect(banner.querySelector('img[alt=""]')).toBeTruthy()
+    expect(screen.queryByText(databasesEn.banner.whatFor)).toBeNull()
+    const headings = screen.getAllByRole('heading', { level: 2 })
+    expect(headings.slice(0, 2).map((h) => h.textContent)).toEqual([
+      databasesEn.where.title,
+      databasesEn.banner.pickEngine,
+    ])
+  })
+
   it('shows a compact banner above the table when databases exist', () => {
     render(
       <Providers>

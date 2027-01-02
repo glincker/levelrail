@@ -1,15 +1,17 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"os/signal"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -375,7 +377,7 @@ func savePipelineFile(ctx context.Context, client *Client, app, path, nameOverri
 		return apiclient.PipelineResource{}, newValidationError("%s is not a valid pipeline", path)
 	}
 	stem := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
-	pname := firstNonEmptyString(nameOverride, def.Name, stem)
+	pname := cmp.Or(nameOverride, def.Name, stem)
 	req := apiclient.PipelineSaveRequest{Name: pname, YAML: string(data)}
 	saved, err := client.UpdatePipeline(ctx, app, pname, req)
 	if err != nil && isNotFound(err) {
@@ -385,15 +387,6 @@ func savePipelineFile(ctx context.Context, client *Client, app, path, nameOverri
 		return apiclient.PipelineResource{}, fmt.Errorf("save pipeline %q: %w", pname, err)
 	}
 	return saved, nil
-}
-
-func firstNonEmptyString(vals ...string) string {
-	for _, v := range vals {
-		if v != "" {
-			return v
-		}
-	}
-	return ""
 }
 
 func isHeldForApproval(err error) bool {
@@ -588,7 +581,7 @@ func printPipelineRun(out io.Writer, r apiclient.PipelineRunResource) {
 	if r.CostMicros > 0 {
 		_, _ = fmt.Fprintf(out, "  est. cost: %s (%.1f compute min)\n", formatCostMicros(r.CostMicros), float64(r.ComputeSeconds)/60)
 	}
-	for _, k := range sortedKeys(r.Inputs) {
+	for _, k := range slices.Sorted(maps.Keys(r.Inputs)) {
 		_, _ = fmt.Fprintf(out, "  param %s=%s\n", k, r.Inputs[k])
 	}
 	if r.Report != nil {
@@ -606,7 +599,7 @@ func printPipelineRun(out io.Writer, r apiclient.PipelineRunResource) {
 		printTestReport(out, j.TestReport)
 	}
 	for _, a := range r.Approvals {
-		state := firstNonEmptyString(a.Decision, "pending")
+		state := cmp.Or(a.Decision, "pending")
 		_, _ = fmt.Fprintf(out, "  approval %d (%s, needs %s): %s\n", a.ID, a.Job, a.RequiredAbility, state)
 	}
 }
@@ -694,13 +687,4 @@ func countPositionals(args []string) int {
 		}
 	}
 	return n
-}
-
-func sortedKeys(m map[string]string) []string {
-	keys := make([]string, 0, len(m))
-	for k := range m {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	return keys
 }

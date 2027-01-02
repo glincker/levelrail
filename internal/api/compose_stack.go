@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
@@ -48,8 +49,12 @@ type composeDeployOpts struct {
 	templateID string
 	// repoPath is the repository file a git deploy read.
 	repoPath string
-	// createOnly refuses a name that already has services, so a paste never replaces a stack.
+	// createOnly refuses a taken stack or service name, so a paste never replaces anything.
 	createOnly bool
+	// replacePlain is set when the caller confirmed that the stack replaces a plain app of the same name.
+	replacePlain bool
+	// protectFrom maps a new member to the app whose variable protection it takes over.
+	protectFrom map[string]string
 	// projectID scopes the policy gate for services a first deploy adds.
 	projectID string
 	// interpEnv is the install form's env, counted as the app env on a first deploy.
@@ -72,6 +77,9 @@ type composeDeployOpts struct {
 	baseRevision int
 	// dropUngrantedCaps lets a rollback drop a Review or Elevated cap_add the current policy no longer grants.
 	dropUngrantedCaps bool
+	// choices are the port answers sent with this deploy; choicesApproved marks a replayed hold.
+	choices         []compose.PortChoice
+	choicesApproved bool
 	// capGate sees the caps this deploy would newly add, under the app lock and computed
 	// from the translated services; it writes the refusal and returns false to stop.
 	capGate func(added []string) bool
@@ -395,6 +403,9 @@ func (rt *Router) handleRedeployCompose(w http.ResponseWriter, r *http.Request) 
 		if err := rt.restartRequested(r.Context(), s.Name, s.Suspended); err != nil {
 			rt.internalError(w, "api: compose: redeploy service failed", err, slog.String("service", s.Name))
 			return
+		}
+		if !s.Suspended {
+			rt.recordRestartAttempt(r.Context(), s.Name)
 		}
 		restarted = append(restarted, s.Name)
 	}

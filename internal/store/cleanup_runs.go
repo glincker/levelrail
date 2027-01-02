@@ -63,11 +63,11 @@ func (db *DB) ListCleanupRuns(ctx context.Context, f CleanupRunFilter) ([]Cleanu
 	}
 	if !f.Since.IsZero() {
 		where = append(where, "started_at >= ?")
-		args = append(args, f.Since.UTC().Format(time.RFC3339Nano))
+		args = append(args, f.Since.UTC().Format(appEventTimeFormat))
 	}
 	if !f.Until.IsZero() {
 		where = append(where, "started_at < ?")
-		args = append(args, f.Until.UTC().Format(time.RFC3339Nano))
+		args = append(args, f.Until.UTC().Format(appEventTimeFormat))
 	}
 	if f.DryRun != nil {
 		where = append(where, "dry_run = ?")

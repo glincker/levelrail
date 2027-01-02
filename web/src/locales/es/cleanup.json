@@ -321,7 +321,8 @@
     "reclaimable": "Se pueden recuperar unos {{size}} de datos de Docker sin usar.",
     "risk": "Las compilaciones y los despliegues pueden fallar si se agota.",
     "seeUsage": "Ver qué ocupa el disco",
-    "dismiss": "Ocultar por ahora"
+    "dismiss": "Ocultar por ahora",
+    "meter": "{{percent}} % del disco usado"
   },
   "diskBudget": {
     "title": "Liberar espacio hasta el presupuesto",

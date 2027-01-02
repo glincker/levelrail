@@ -16,6 +16,7 @@ import (
 func appsErrorsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps errors list <app> [--status open|resolved|ignored] [--since 24h] [--limit N] [flags]
+  %[1]s apps errors issues <app> [flags]                  repository issues already opened from errors
   %[1]s apps errors get <app> <fingerprint> [flags]       the issue and its latest event's stack trace
   %[1]s apps errors why <app> <fingerprint> [--markdown] [flags]   the deploy and commits that likely caused it
   %[1]s apps errors resolve <app> <fingerprint> [flags]   a later event reopens it as a regression
@@ -48,6 +49,8 @@ func runAppsErrors(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return runErrorsSourceMaps(prog, args[1:], stdout, stderr, lookupEnv)
 	case "issue":
 		return runErrorsIssue(prog, args[1:], stdout, stderr, lookupEnv)
+	case "issues":
+		return runErrorsIssues(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list":
 		return runErrorsList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "get":

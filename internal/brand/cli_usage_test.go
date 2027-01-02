@@ -19,7 +19,7 @@ var serverCommands = map[string]bool{
 	"access-policy-reset": true, "emergency-unlock": true, "restore-db": true, "wrap-master-key": true,
 	"restore-snapshot": true, "restore": true, "enable-https": true, "self-upgrade": true, "rollback": true,
 	"restore-point": true, "security": true, "version": true, "retain": true, "upgrade-note": true,
-	"migrate-check": true, "demo": true, "plugin-egress": true, "healthcheck": true,
+	"migrate-check": true, "demo": true, "plugin-egress": true, "healthcheck": true, "telemetry": true,
 }
 
 // Phrases where the words after the product name are prose or data, not a command.

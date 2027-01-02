@@ -16,7 +16,7 @@ Recommended memory: about 2048 MiB.
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
 | `backend` | `ghcr.io/rybbit-io/rybbit-backend:v2.10.0` | none | none |
-| `clickhouse` | `clickhouse:26.3.62.3` | none | `clickhouse-data -&#62; /var/lib/clickhouse` |
+| `clickhouse` | `clickhouse:26.3.77.6` | none | `clickhouse-data -&#62; /var/lib/clickhouse` |
 | `client` | `ghcr.io/rybbit-io/rybbit-client:v2.10.0` | none | none |
 | `postgres` | `postgres:17.12-alpine` | none | `postgres-data -&#62; /var/lib/postgresql/data` |
 | `proxy` | `caddy:2.11.9-alpine` | 80 | none |
@@ -91,9 +91,9 @@ See the [service template catalog](/templates-and-registry) for how templates wo
 ## More Analytics templates
 
 - [Ackee](/self-host/ackee)
-- [Dagster](/self-host/dagster)
 - [EmbyStat](/self-host/embystat)
 - [GoatCounter](/self-host/goatcounter)
 - [Liwan](/self-host/liwan)
+- [Matomo](/self-host/matomo)
 
 All templates are listed in the [self-host gallery](/self-host).

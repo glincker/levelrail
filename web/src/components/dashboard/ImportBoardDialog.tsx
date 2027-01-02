@@ -9,6 +9,7 @@ import {
   previewDashboardImport,
   previewDashboardUrl,
 } from '@/queries/customDashboards'
+import { useTextFilePick } from '../../hooks/useTextFilePick'
 import type { DashboardDoc } from '@/types/dashboards'
 
 const PREVIEW_DEBOUNCE_MS = 300
@@ -36,6 +37,7 @@ export function ImportBoardDialog({
   const [address, setAddress] = useState('')
   const [fetched, setFetched] = useState<Preview>({ state: 'idle' })
   const [fetching, setFetching] = useState(false)
+  const picker = useTextFilePick()
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -119,11 +121,18 @@ export function ImportBoardDialog({
             aria-label={t('manage.importFile')}
             onChange={(e) => {
               const f = e.target.files?.[0]
-              if (f) void f.text().then(setText)
+              void picker.read(f).then((next) => {
+                if (next !== null) setText(next)
+              })
               e.target.value = ''
             }}
           />
         </div>
+        {picker.error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {picker.error}
+          </p>
+        ) : null}
         {onImportUrl ? (
           <div className="flex items-center gap-2">
             <Input

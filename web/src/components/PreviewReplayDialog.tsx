@@ -55,12 +55,32 @@ export function PreviewReplayDialog({
         ) : null}
         {replay.data ? (
           <div className="space-y-2">
-            <p className="text-sm font-medium" role="status">
-              {t('replayLive.summary', {
-                differs: replay.data.differs,
-                total: replay.data.items.length,
-              })}
-            </p>
+            <div role="status">
+              <p
+                className={
+                  replay.data.verdict === 'different'
+                    ? 'text-sm font-medium text-destructive'
+                    : 'text-sm font-medium'
+                }
+              >
+                {t(`replayLive.verdict.${replay.data.verdict}`)}
+              </p>
+              <p className="text-sm">
+                {t('replayLive.summary', {
+                  replayed: replay.data.counts.replayed,
+                  differs: replay.data.counts.differs,
+                  eligible: replay.data.counts.eligible,
+                })}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {t('replayLive.coverage', {
+                  captured: replay.data.counts.captured,
+                  compared: replay.data.counts.compared,
+                  refused: replay.data.counts.refused,
+                  slower: replay.data.counts.slower,
+                })}
+              </p>
+            </div>
             <ul className="divide-y text-sm">
               {replay.data.items.map((item, i) => (
                 <li key={i} className="space-y-0.5 py-2">
@@ -81,6 +101,16 @@ export function PreviewReplayDialog({
                       previewMs: Math.round(item.preview.duration_ms),
                     })}
                   </p>
+                  {item.reasons?.map((reason) => (
+                    <p key={reason} className="text-xs text-destructive">
+                      {t(`replayLive.reason.${reason}`)}
+                    </p>
+                  ))}
+                  {!item.compared ? (
+                    <p className="text-xs text-muted-foreground">
+                      {t('replayLive.notCompared')}
+                    </p>
+                  ) : null}
                   {[
                     ...(item.shape_added ?? []).map((k) => `+ ${k}`),
                     ...(item.shape_removed ?? []).map((k) => `- ${k}`),

@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isHiddenError } from '@/lib/attentionIncomplete'
+import { LoadError } from '@/components/LoadError'
 import { useQuery } from '@tanstack/react-query'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -14,11 +16,20 @@ import {
 
 export function DatabaseParamsCard({ database }: { database: string }) {
   const { t } = useTranslation('databases')
-  const { data } = useQuery(databaseParamsQuery(database))
+  const { data, error, refetch } = useQuery(databaseParamsQuery(database))
   const action = useDatabaseParamsAction(database)
   const [edits, setEdits] = useState<Record<string, string>>({})
   const [confirming, setConfirming] = useState(false)
 
+  if (!data && error && !isHiddenError(error)) {
+    return (
+      <LoadError
+        title={t('params.title')}
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   if (!data?.supported) return null
 
   const change = buildChange(data.params, edits)

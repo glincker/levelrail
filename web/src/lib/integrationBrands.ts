@@ -71,6 +71,9 @@ export const INTEGRATION_GLYPHS: Record<
     aws_secrets_manager: b('aws'),
     aws_parameter_store: b('aws'),
     azure_key_vault: b('azure'),
+    gcp_secret_manager: b('google-cloud'),
+    scaleway_secret_manager: b('scaleway'),
+    phase: u('server'),
   },
   dns: {
     cloudflare: b('cloudflare'),

@@ -225,6 +225,7 @@ type Driver struct {
 	adminListen         string
 	snapshotFingerprint string
 	snapStatus          SnapshotStatus
+	snapshotEdge        *EdgeSources
 }
 
 // New builds a Driver. A nil logger falls back to slog.Default(), matching
@@ -261,6 +262,7 @@ func (d *Driver) Apply(ctx context.Context, cfg *Config) error {
 	unchanged := d.lastApplied != nil && bytes.Equal(d.lastApplied, payload)
 	d.mu.Unlock()
 	if unchanged {
+		d.refreshSnapshotEdge(payload)
 		return nil
 	}
 

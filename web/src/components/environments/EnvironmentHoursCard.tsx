@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
+import { ConfirmAction } from '@/components/ui/confirm-action'
 import {
   Card,
   CardContent,
@@ -99,16 +100,26 @@ function HoursForm({
           {current ? t('hours.update') : t('hours.save')}
         </Button>
         {current ? (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={pending}
-            onClick={() => {
-              remove.mutate(current.id)
+          <ConfirmAction
+            trigger={(openConfirm) => (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={pending}
+                onClick={openConfirm}
+              >
+                {t('hours.remove')}
+              </Button>
+            )}
+            title={t('hours.removeTitle')}
+            consequences={[t('hours.removeConsequence')]}
+            confirmLabel={t('hours.remove')}
+            pending={remove.isPending}
+            error={remove.error?.message}
+            onConfirm={(close) => {
+              remove.mutate(current.id, { onSuccess: close })
             }}
-          >
-            {t('hours.remove')}
-          </Button>
+          />
         ) : null}
       </div>
       {error ? (

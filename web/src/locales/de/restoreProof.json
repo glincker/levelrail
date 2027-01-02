@@ -19,5 +19,12 @@
   "summaryNone": "Noch kein vollständiger Nachweis, {{proven}} von {{total}} Ressourcen nachgewiesen.",
   "localOnly": "Wiederherstellungstests brauchen ein externes Backup-Ziel. Verbinden Sie hier eines und wählen Sie es dann für die Backups dieser App.",
   "noBackup": "Für einen Restore-Test wird mindestens ein Backup benötigt. Erstellen Sie jetzt eines auf der Backup-Seite.",
-  "openBackups": "Backups öffnen"
+  "openBackups": "Backups öffnen",
+  "notMeasured": "nicht gemessen",
+  "recovery": "Wiederhergestellt in {{value}}, gemessen {{age}}",
+  "recoveryNone": "Wiederherstellungszeit: nicht gemessen",
+  "dataWindow": "Datenfenster: {{value}}",
+  "appRecovery": "Wiederherstellungszeit der App: {{value}}.",
+  "appRecoverySum": "Wiederherstellungszeit der App: {{value}} (aus einzelnen Wiederherstellungen addiert).",
+  "appDataWindow": "Datenfenster der App: {{value}}."
 }

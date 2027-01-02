@@ -42,7 +42,7 @@ export function TrialAppBanner({ app }: { app: TrialApp }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-tone-accent-border bg-tone-accent-soft p-3 text-tone-accent sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-2 rounded-xl border border-tone-accent-border bg-tone-accent-soft p-3 text-tone-accent sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-2">
         <FlaskConicalGlassIcon
           className="mt-0.5 size-5 shrink-0"

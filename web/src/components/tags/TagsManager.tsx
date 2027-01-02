@@ -16,6 +16,8 @@ import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
+import { ListFilterInput } from '@/components/ListFilterInput'
+import { useListFilter } from '@/components/useListFilter'
 import {
   Table,
   TableBody,
@@ -252,6 +254,7 @@ export function TagsManager() {
   const { can } = useAbilities()
   const canWrite = can('write')
   const tags = useQuery({ ...tagsQueryOptions(), retry: false })
+  const filter = useListFilter(tags.data ?? [], (tag) => tag.name)
 
   return (
     <PageTemplate
@@ -275,6 +278,13 @@ export function TagsManager() {
             description={t('empty.description')}
           />
         )}
+        {filter.filterable && (
+          <ListFilterInput
+            value={filter.query}
+            onChange={filter.setQuery}
+            matched={filter.shown.length}
+          />
+        )}
         {tags.isSuccess && tags.data.length > 0 && (
           <Table aria-label={t('table.label')}>
             <TableHeader>
@@ -291,7 +301,7 @@ export function TagsManager() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {tags.data.map((tag) => (
+              {filter.shown.map((tag) => (
                 <TagRow key={tag.id} tag={tag} canWrite={canWrite} />
               ))}
             </TableBody>

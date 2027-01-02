@@ -131,3 +131,22 @@ func TestLoadBalancerList_RespectsIAMDeny(t *testing.T) {
 		t.Fatalf("items = %+v, want only staging-web", res.Items)
 	}
 }
+
+func TestLoadBalancerList_UnreadableRowIsFlagged(t *testing.T) {
+	rt, db, cookie := newLBRouter(t, loadbalancer.NewRegistry(), nil)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "broken", Image: "img:v1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetServiceLoadBalancer(ctx, "broken", `{"algorithm":5}`); err != nil {
+		t.Fatal(err)
+	}
+	rec := lbDo(t, rt, cookie, http.MethodGet, "/api/v1/loadbalancers", "")
+	var res loadBalancerListResponse
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &res) != nil {
+		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
+	}
+	if len(res.Items) != 1 || res.Items[0].App != "broken" || res.Items[0].Error == "" {
+		t.Fatalf("items = %+v, want one flagged row", res.Items)
+	}
+}

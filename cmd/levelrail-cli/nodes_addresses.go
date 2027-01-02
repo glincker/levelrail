@@ -55,7 +55,7 @@ func printNetworkRegister(out io.Writer, reg apiclient.NetworkRegister) {
 	}
 	_, _ = fmt.Fprintln(tw, "\nSERVER\tPORT\tAPP\tCONFLICT")
 	for _, p := range reg.Ports {
-		_, _ = fmt.Fprintf(tw, "%s\t%d/%s\t%s\t%t\n", dashIfEmpty(p.Server), p.Port, p.Protocol, p.App, p.Conflict)
+		_, _ = fmt.Fprintf(tw, "%s\t%d/%s\t%s\t%t\n", orDash(p.Server), p.Port, p.Protocol, p.App, p.Conflict)
 	}
 	_ = tw.Flush()
 }

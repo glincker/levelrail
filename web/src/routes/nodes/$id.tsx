@@ -19,12 +19,15 @@ import {
   useNodeHealth,
   useSetNodeWorkloads,
 } from '../../queries/nodes'
+import { AppUsageCard } from '../../components/serverUsage/AppUsageCard'
+import { DiskMap } from '../../components/serverUsage/DiskMap'
 import { ConditionsPanel } from '../../components/ConditionsPanel'
 import { NodeDetailHeader } from '../../components/nodes/NodeDetailHeader'
 import { NodeStatusCard } from '../../components/nodes/NodeStatusCard'
 import { NodeAgentCard } from '../../components/NodeAgentCard'
 import { NodePlatformCard } from '../../components/nodes/NodePlatformCard'
 import { NodeNeverConnectedAlert } from '../../components/NodeNeverConnected'
+import { NodeOfflineHelp } from '../../components/nodes/NodeOfflineHelp'
 import { NodeAlertStatusCard } from '../../components/NodeAlertStatusCard'
 import { HostIoCharts } from '../../components/nodes/HostIoCharts'
 import { KernelEvents } from '../../components/nodes/KernelEvents'
@@ -175,6 +178,8 @@ function RecordedNodePage() {
       <NodeMaintenanceNotice nodeId={id} />
       <NodeStatusCard node={node} />
       <ServerSectionLinks />
+      <AppUsageCard nodeId={id} />
+      {node.is_local ? <DiskMap /> : null}
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
@@ -308,6 +313,7 @@ function RecordedNodePage() {
       </Card>
 
       <NodeNeverConnectedAlert node={node} />
+      <NodeOfflineHelp node={node} />
       <NodePlatformCard node={node} />
       <AssetRecordCard kind="server" id={id} />
       <NodeAlertStatusCard nodeId={id} />

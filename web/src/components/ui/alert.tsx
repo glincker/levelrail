@@ -4,20 +4,20 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const alertVariants = cva(
-  "group/alert relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
+  'group/alert relative grid w-full content-start gap-0.5 rounded-xl border bg-card px-3 py-3 text-left text-sm text-card-foreground has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 has-data-[slot=alert-action]:grid-cols-[1fr] has-data-[slot=alert-action]:sm:grid-cols-[1fr_auto] has-data-[slot=alert-action]:sm:gap-x-3 has-[>svg]:has-data-[slot=alert-action]:grid-cols-[auto_1fr] has-[>svg]:has-data-[slot=alert-action]:sm:grid-cols-[auto_1fr_auto] not-has-data-[slot=alert-title]:*:data-[slot=alert-description]:row-span-2 not-has-data-[slot=alert-title]:*:data-[slot=alert-description]:self-center *:[svg]:row-span-2 *:[svg]:size-8! *:[svg]:self-start *:[svg]:rounded-full *:[svg]:p-1.75',
   {
     variants: {
       variant: {
-        default: 'bg-card text-card-foreground',
-        info: 'border-tone-info-border bg-tone-info-soft text-foreground *:[svg]:text-tone-info',
+        default: '*:[svg]:bg-muted *:[svg]:text-foreground',
+        info: 'border-tone-info-border *:[svg]:bg-tone-info-soft *:[svg]:text-tone-info',
         success:
-          'border-tone-success-border bg-tone-success-soft text-foreground *:[svg]:text-tone-success',
+          'border-tone-success-border *:[svg]:bg-tone-success-soft *:[svg]:text-tone-success',
         warning:
-          'border-tone-warning-border bg-tone-warning-soft text-foreground *:[svg]:text-tone-warning',
+          'border-tone-warning-border *:[svg]:bg-tone-warning-soft *:[svg]:text-tone-warning',
         danger:
-          'border-tone-danger-border bg-tone-danger-soft text-foreground *:[svg]:text-tone-danger',
+          'border-tone-danger-border *:[svg]:bg-tone-danger-soft *:[svg]:text-tone-danger',
         destructive:
-          'bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current',
+          'border-tone-danger-border *:[svg]:bg-tone-danger-soft *:[svg]:text-tone-danger',
       },
     },
     defaultVariants: {
@@ -62,7 +62,7 @@ function AlertDescription({
     <div
       data-slot="alert-description"
       className={cn(
-        'min-w-0 text-sm text-balance wrap-anywhere text-muted-foregroundmd:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4',
+        'min-w-0 text-sm text-balance wrap-anywhere text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4',
         className,
       )}
       {...props}
@@ -74,7 +74,10 @@ function AlertAction({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="alert-action"
-      className={cn('absolute top-2 right-2', className)}
+      className={cn(
+        'col-start-1 mt-2 flex flex-wrap items-center gap-2 group-has-[>svg]/alert:col-start-2 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:self-center sm:justify-self-end sm:group-has-[>svg]/alert:col-start-3',
+        className,
+      )}
       {...props}
     />
   )

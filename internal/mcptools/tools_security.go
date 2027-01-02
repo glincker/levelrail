@@ -72,7 +72,7 @@ func registerSecurityTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_export_destinations",
-		Description: "Data export destinations with delivery health and whether each is behind. Root only.",
+		Description: "Data export destinations, delivery health and lag. Root only.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, exportDestinationsOutput, error) {
 		list, err := client.ListExportDestinations(ctx)
 		if err != nil {

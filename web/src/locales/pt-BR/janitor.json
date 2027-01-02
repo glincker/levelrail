@@ -99,7 +99,9 @@
     "empty": "Nenhum volume em quarentena.",
     "ready": "Pronto para excluir",
     "until": "Pode ser excluído {{date}}",
-    "deleteOff": "A exclusão automática está desativada"
+    "deleteOff": "A exclusão automática está desativada",
+    "showAll": "Mostrar tudo ({{n}})",
+    "showFewer": "Mostrar menos"
   },
   "policy": {
     "title": "Política",

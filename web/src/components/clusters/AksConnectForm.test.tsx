@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import clustersEn from '../../locales/en/clusters.json'
 import commonEn from '../../locales/en/common.json'
 import { ConnectClusterForm } from './ConnectClusterForm'
+import { oversizedFile, unreadableFile } from '../../test/badFiles'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@tanstack/react-router', () => ({
@@ -70,6 +71,22 @@ afterEach(() => {
 })
 
 describe('AksConnectForm', () => {
+  it('keeps the CA field and says why a file was not loaded', async () => {
+    const user = userEvent.setup()
+    renderForm()
+    await user.click(screen.getByRole('radio', { name: 'Azure AKS' }))
+    await user.type(screen.getByLabelText('CA certificate'), 'PEM')
+    const input = screen.getByLabelText('CA certificate file')
+    for (const [file, message] of [
+      [oversizedFile('big.crt'), 'big.crt is too large to read here.'],
+      [unreadableFile('gone.crt'), 'gone.crt could not be read.'],
+    ] as const) {
+      fireEvent.change(input, { target: { files: [file] } })
+      await screen.findByText(message)
+      expect(screen.getByLabelText('CA certificate')).toHaveValue('PEM')
+    }
+  })
+
   it('validates the host and ids before anything is sent', async () => {
     const user = userEvent.setup()
     renderForm()

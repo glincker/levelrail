@@ -1,0 +1,52 @@
+{
+  "title": "E-Mail heute",
+  "path": "Weg einer Nachricht",
+  "domains": "DNS je Domain",
+  "showWhy": "Ursache anzeigen",
+  "verdict": {
+    "down": "Der Mailserver läuft nicht",
+    "unknown": "Status der Warteschlange nicht verfügbar",
+    "stuck": "In der Warteschlange blockiert: {{total}}",
+    "blocked": "Ausgehender Port 25 ist blockiert",
+    "clear": "Keine E-Mail hängt in der Warteschlange"
+  },
+  "step": {
+    "dns": "DNS",
+    "port25": "Port 25 ausgehend",
+    "certificate": "Zertifikat",
+    "inbox": "Posteingang"
+  },
+  "state": {
+    "ok": "Funktioniert",
+    "bad": "Muss behoben werden",
+    "unknown": "Nicht geprüft"
+  },
+  "fix": {
+    "dns": "DNS beheben",
+    "port25": "Jetzt prüfen",
+    "checking": "Wird geprüft",
+    "certificate": "Zertifikat beheben",
+    "inbox": "Postfach hinzufügen"
+  },
+  "dns": {
+    "checking": "Wird geprüft",
+    "ok": "DNS ok",
+    "problems": "Probleme: {{total}}",
+    "unknown": "Nicht geprüft",
+    "open": "Öffnen",
+    "openFor": "DNS für {{domain}} öffnen",
+    "recheck": "Erneut prüfen",
+    "recheckFor": "DNS für {{domain}} erneut prüfen",
+    "more": "Weitere Domains: {{total}}"
+  },
+  "test": {
+    "to": "Test senden an",
+    "placeholder": "you@example.com",
+    "send": "Test senden",
+    "setUp": "Plattform-E-Mail einrichten, um einen Test zu senden",
+    "needsRoot": "Nur ein Root-Benutzer kann einen Test senden",
+    "invalid": "Vollständige E-Mail-Adresse eingeben",
+    "lastOk": "Letzter Test hat {{to}} erreicht",
+    "lastFail": "Letzter Test an {{to}} fehlgeschlagen: {{message}}"
+  }
+}

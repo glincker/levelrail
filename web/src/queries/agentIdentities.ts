@@ -2,7 +2,6 @@
 // Every change is session only, so no token can create or approve an agent.
 
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
 import type { Ability } from '../types/token'
 import { tokenKeys } from './tokens'
@@ -78,23 +77,12 @@ export const agentIdentityKeys = {
   all: ['agent-identities'] as const,
 }
 
-async function send<T>(path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`/api/v1/agents${path}`, {
+function send<T>(path: string, body?: unknown): Promise<T> {
+  return apiRequest<T>(`/api/v1/agents${path}`, {
     method: 'POST',
-    ...(body === undefined
-      ? {}
-      : {
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        }),
+    body,
+    fallbackMessage: 'agent request failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `agent request failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
 }
 
 export async function fetchAgentIdentities(

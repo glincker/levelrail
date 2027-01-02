@@ -1,4 +1,5 @@
-import { Suspense, useState } from 'react'
+import { formatDateTime } from '@/lib/formatDate'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TerminalGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -10,7 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { formatDateTime } from '@/lib/formatDate'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { ApiError } from '../../lib/apiError'
 import {
@@ -19,7 +20,11 @@ import {
   type TerminalRecordingList,
 } from '../../queries/terminalRecordings'
 import { LoadError } from '../LoadError'
-import { TerminalReplay } from './TerminalReplay'
+
+// xterm loads only when someone opens a replay.
+const TerminalReplay = lazy(() =>
+  import('./TerminalReplay').then((m) => ({ default: m.TerminalReplay })),
+)
 
 // Renders nothing for callers who may not replay, or when there is nothing to show.
 export function TerminalRecordings({ name }: { name: string }) {
@@ -129,7 +134,11 @@ function RecordingsCard({
                   ) : null}
                 </span>
               </div>
-              {open === r.id ? <TerminalReplay name={name} id={r.id} /> : null}
+              {open === r.id ? (
+                <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+                  <TerminalReplay name={name} id={r.id} />
+                </Suspense>
+              ) : null}
             </li>
           ))}
         </ul>

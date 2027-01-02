@@ -16,7 +16,7 @@ func runWhoamiAccess(client *apiclient.Client, stdout, stderr io.Writer, jsonOut
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("whoami --access: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, access, func() {
+	return renderOrFail(stdout, stderr, of, access, func() {
 		_, _ = fmt.Fprintf(stdout, "name:       %s (%s)\n", access.Name, access.Kind)
 		_, _ = fmt.Fprintf(stdout, "tier:       %s\n", access.Tier)
 		_, _ = fmt.Fprintf(stdout, "abilities:  %s\n", strings.Join(access.Abilities, ", "))
@@ -37,9 +37,5 @@ func runWhoamiAccess(client *apiclient.Client, stdout, stderr io.Writer, jsonOut
 			}
 			_, _ = fmt.Fprintf(stdout, "  cannot  %s: %s\n", c.Key, c.Reason)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

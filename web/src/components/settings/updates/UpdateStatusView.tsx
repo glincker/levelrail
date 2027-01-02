@@ -167,12 +167,15 @@ export function UpdateStatusView({
               </div>
               <h2
                 key={headline}
-                className="upg-fade text-xl font-semibold text-balance"
+                className="upg-fade text-xl font-semibold text-balance break-words"
               >
                 {headline}
               </h2>
               {phase === 'checkFailed' ? (
-                <p role="alert" className="max-w-prose text-destructive">
+                <p
+                  role="alert"
+                  className="max-w-prose break-words text-destructive"
+                >
                   {t('status.checkFailedBody', {
                     message: errorMessage ?? '',
                   })}

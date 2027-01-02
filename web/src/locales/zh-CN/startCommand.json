@@ -1,0 +1,23 @@
+{
+  "title": "启动命令",
+  "tip": "每行一个参数，按原样传递，不经过 shell。",
+  "imageDefault": "使用镜像默认值。",
+  "programRequired": "程序名不能为空。",
+  "save": "保存",
+  "saving": "正在保存",
+  "saved": "启动命令已保存。",
+  "entrypoint": {
+    "title": "入口点",
+    "help": "启动容器的程序。",
+    "argument": "入口点参数 {{n}}",
+    "remove": "删除入口点参数 {{n}}",
+    "add": "添加入口点参数"
+  },
+  "command": {
+    "title": "命令",
+    "help": "传给入口点的参数，或程序本身。",
+    "argument": "命令参数 {{n}}",
+    "remove": "删除命令参数 {{n}}",
+    "add": "添加命令参数"
+  }
+}

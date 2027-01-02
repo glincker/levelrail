@@ -33,7 +33,7 @@ func CopyVolumeIntoEmpty(ctx context.Context, rt docker.Runtime, from, to string
 	if err != nil {
 		return fmt.Errorf("create copy helper: %w", err)
 	}
-	defer func() { _ = rt.Remove(context.Background(), id, true) }()
+	defer func() { _ = docker.RemoveDetached(context.Background(), rt, id) }()
 	if err := rt.Start(ctx, id); err != nil {
 		return fmt.Errorf("start copy helper: %w", err)
 	}

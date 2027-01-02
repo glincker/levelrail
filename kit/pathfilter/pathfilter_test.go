@@ -89,3 +89,17 @@ func TestValidate(t *testing.T) {
 		}
 	}
 }
+
+func TestCleanRepoPath(t *testing.T) {
+	for in, want := range map[string]string{"": "", ".": "", "a/b": "a/b", "./a//b/": "a/b", ".github/x": ".github/x"} {
+		got, err := CleanRepoPath(in)
+		if err != nil || got != want {
+			t.Errorf("CleanRepoPath(%q) = %q, %v; want %q", in, got, err, want)
+		}
+	}
+	for _, in := range []string{"/etc", "..", "a/../b", "a\\b", "a\x00b", ".git", ".git/config", "./.git/config"} {
+		if got, err := CleanRepoPath(in); err == nil {
+			t.Errorf("CleanRepoPath(%q) = %q, want an error", in, got)
+		}
+	}
+}

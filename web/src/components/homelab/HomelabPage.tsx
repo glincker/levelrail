@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { PageBanner } from '../PageBanner'
 import { OutageReport } from './OutageReport'
+import { NoticeChannelsCard } from '@/components/NoticeChannelsCard'
 import { SnmpPanel } from './SnmpPanel'
 import { ProxmoxCard } from './ProxmoxCard'
 import { StatusShape } from '../kit/StatusShape'
@@ -93,7 +94,7 @@ function Shelf({
 }
 
 export function HomelabPage() {
-  const { t } = useTranslation('homelab')
+  const { t } = useTranslation(['homelab', 'outages'])
   const lab = useHomelab()
   // null is closed, an empty id is a new device.
   const [editing, setEditing] = useState<string | null>(null)
@@ -261,6 +262,12 @@ export function HomelabPage() {
 
       <SnmpPanel devices={devices} />
       <OutageReport />
+      <NoticeChannelsCard
+        settingKey="outage.notify_channels"
+        title={t('notify.title', { ns: 'outages' })}
+        description={t('notify.description', { ns: 'outages' })}
+        noChannels={t('notify.noChannels', { ns: 'outages' })}
+      />
       <ProxmoxCard />
 
       <DeviceConfigBackups />

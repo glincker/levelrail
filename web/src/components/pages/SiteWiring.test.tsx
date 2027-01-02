@@ -7,6 +7,7 @@ const h: {
   submissions: unknown[]
   routes: unknown
   settings: unknown
+  submissionsError?: boolean
 } = vi.hoisted(() => ({
   domains: [],
   submissions: [],
@@ -48,7 +49,10 @@ vi.mock('../../queries/pagesHook', () => ({
   useSiteHook: () => ({ data: { enabled: true } }),
 }))
 vi.mock('../../queries/pagesSubmissions', () => ({
-  useSiteSubmissions: () => ({ data: h.submissions }),
+  useSiteSubmissions: () =>
+    h.submissionsError
+      ? { data: undefined, isError: true, refetch: vi.fn() }
+      : { data: h.submissions },
 }))
 vi.mock('../../queries/pagesSites', () => ({
   usePagesSiteDetail: () => ({ data: undefined }),
@@ -125,5 +129,15 @@ describe('SiteWiring', () => {
     expect(
       screen.getByText('overview.wiring.tokensActive:{"count":1}'),
     ).toBeTruthy()
+  })
+
+  it('says forms could not load instead of claiming there are none', () => {
+    h.domains = []
+    h.submissionsError = true
+    window.localStorage.clear()
+    render(<SiteWiring name="docs" onOpenTab={vi.fn()} />)
+    expect(screen.getByText('overview.wiring.formsFailed')).toBeTruthy()
+    expect(screen.queryByText('overview.wiring.noForms')).toBeNull()
+    h.submissionsError = false
   })
 })

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LoadError } from '@/components/LoadError'
 import { RocketGlassIcon, SearchGlassIcon } from '@thesvg/ui-react'
 import type { DeployAttempt } from '../types/deployAttempt'
 import type { ReconcileCondition } from '../types/deploy'
@@ -26,6 +27,7 @@ import {
   type DeployKindFilter,
 } from '../lib/deployHistorySummary'
 import { useRollbackTargets } from '../queries/deployGate'
+import { RollbackUnavailable } from './RollbackUnavailable'
 import { ProtectedEnvironmentNotice } from './ProtectedEnvironmentNotice'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -75,6 +77,10 @@ export function DeployAttemptsList({
     cursor: string | null
   } | null>(null)
   const [loadingOlder, setLoadingOlder] = useState(false)
+  const [olderError, setOlderError] = useState<{
+    base: string | undefined
+    error: unknown
+  } | null>(null)
   const older =
     olderState !== null && olderState.base === baseId
       ? olderState
@@ -86,6 +92,7 @@ export function DeployAttemptsList({
   const loadOlder = () => {
     if (!older.cursor || loadingOlder) return
     setLoadingOlder(true)
+    setOlderError(null)
     fetchDeployAttemptsPage(appName, older.cursor)
       .then((page) => {
         setOlderState({
@@ -94,7 +101,9 @@ export function DeployAttemptsList({
           cursor: page.next,
         })
       })
-      .catch(() => undefined)
+      .catch((error: unknown) => {
+        setOlderError({ base: baseId, error })
+      })
       .finally(() => {
         setLoadingOlder(false)
       })
@@ -117,7 +126,8 @@ export function DeployAttemptsList({
   const { t } = useTranslation('common')
   const { data: app } = useApp(appName)
   const toUrl = useDomainUrl()
-  const { data: rollbackTargets } = useRollbackTargets(appName)
+  const targetsQuery = useRollbackTargets(appName)
+  const rollbackTargets = targetsQuery.data
   const primaryDomain = app?.domains?.[0]
   const visitUrl = primaryDomain ? toUrl(primaryDomain) : undefined
   const protectedEnv = useProtectedEnvironment(app)
@@ -228,6 +238,9 @@ export function DeployAttemptsList({
           onRollbackLastGood={rollback}
           rollbackBlocked={rollbackBlocked}
         />
+        {targetsQuery.isError && !rollbackTargets ? (
+          <RollbackUnavailable onRetry={() => void targetsQuery.refetch()} />
+        ) : null}
         <DeployBisectPanel
           appName={appName}
           attempts={attempts}
@@ -271,7 +284,15 @@ export function DeployAttemptsList({
             {matching.map((a) => rowFor(a))}
           </ul>
         )}
-        {older.cursor ? (
+        {older.cursor && olderError && olderError.base === baseId ? (
+          <div className="pt-4">
+            <LoadError
+              title={t('deployHistory.loadOlderFailed')}
+              error={olderError.error}
+              onRetry={loadOlder}
+            />
+          </div>
+        ) : older.cursor ? (
           <div className="flex justify-center pt-4">
             <Button
               size="sm"

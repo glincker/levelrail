@@ -17,7 +17,7 @@ func (s *Service) SetWindows(w WindowSource) { s.windows = w }
 
 // withWindows lists each window as scheduled maintenance. Only the title and
 // message are public: the scope target (an app or project name) is not.
-func (s *Service) withWindows(ctx context.Context, v View, now time.Time, window time.Duration) View {
+func (s *Service) withWindows(ctx context.Context, v View, now time.Time, window time.Duration, allScopeOnly bool) View {
 	if s.windows == nil {
 		return v
 	}
@@ -28,6 +28,9 @@ func (s *Service) withWindows(ctx context.Context, v View, now time.Time, window
 	}
 	allActive := false
 	for _, w := range ws {
+		if allScopeOnly && w.Scope != store.MaintenanceScopeAll {
+			continue
+		}
 		end := w.EndsAt
 		status := StatusScheduled
 		switch {

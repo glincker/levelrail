@@ -25,5 +25,6 @@
   "added": "SSH 密钥已添加。",
   "removed": "SSH 密钥已移除。",
   "copy": "复制指纹",
-  "copied": "指纹已复制。"
+  "copied": "指纹已复制。",
+  "copyFingerprint": "复制 {{name}} 的指纹"
 }

@@ -25,7 +25,7 @@ export function SetPrimaryDomainPrompt() {
 
   function handleSave() {
     const trimmed = domain.trim()
-    if (trimmed === '') {
+    if (trimmed === '' || update.isPending) {
       return
     }
     update.mutate(

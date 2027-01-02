@@ -77,3 +77,24 @@ func TestRun_AppsDeployWaitingForNode(t *testing.T) {
 		})
 	}
 }
+
+func TestRun_AppsDeploySourceWaitingForNodeShowsTheWarning(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method == http.MethodPost {
+			w.WriteHeader(http.StatusAccepted)
+			_, _ = w.Write([]byte(`{"id":"dep_9","status":"held","warning":"message not saved","waiting_for_node":{"node":"worker-b","expires_at":"2026-01-04T00:00:00Z"}}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"repo_url":"https://example.com/web.git","branch":"main","build_type":"dockerfile"}`))
+	}))
+	defer srv.Close()
+	var stdout, stderr bytes.Buffer
+	args := []string{"apps", "deploy", "web", "--commit", "abc1234", "--message", "fix checkout", "--api-url", srv.URL}
+	if got := run("levelrail-cli-test", args, &stdout, &stderr, envMap()); got != exitOK {
+		t.Fatalf("exit = %d, stderr = %q", got, stderr.String())
+	}
+	if !strings.Contains(stderr.String(), "warning: message not saved") || !strings.Contains(stdout.String(), "worker-b") {
+		t.Errorf("stdout = %q stderr = %q, want the wait and the warning", stdout.String(), stderr.String())
+	}
+}

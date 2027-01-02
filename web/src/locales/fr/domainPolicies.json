@@ -144,7 +144,9 @@
   "forwarders": {
     "title": "Redirecteurs de chemin",
     "help": "La première règle correspondante l'emporte. Les requêtes qu'aucune règle ne retient vont vers {{app}}.",
+    "helpDirect": "La première règle correspondante l'emporte. Les requêtes qu'aucune règle ne retient vont vers la destination de la route.",
     "empty": "Aucun redirecteur. Chaque requête va vers l'app de ce domaine.",
+    "emptyDirect": "Aucune règle de chemin. Chaque requête va vers la destination de la route.",
     "ruleLabel": "Redirecteur {{n}}",
     "matchKind": "Correspondance",
     "prefix": "Préfixe de chemin",
@@ -172,6 +174,11 @@
     "timeout": "Délai d'expiration (s)",
     "stripPrefix": "Retirer le préfixe correspondant",
     "websocket": "Laisser passer les mises à niveau WebSocket",
+    "test": "Tester la cible",
+    "testing": "Test en cours…",
+    "shadowed": "Cette règle ne s'exécute jamais : le redirecteur {{n}} prend toutes les requêtes auxquelles elle correspond.",
+    "shadowedSame": "Cette règle ne s'exécute jamais : elle correspond aux mêmes requêtes que le redirecteur {{n}}. Supprimez l'une des deux.",
+    "moveAbove": "Placer avant le redirecteur {{n}}",
     "add": "Ajouter un redirecteur",
     "headers": {
       "name": "En-tête",

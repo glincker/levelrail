@@ -5,8 +5,10 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import type { DbQueryWatch } from '../../types/databaseViewer'
 import { QueryWatchControl } from './QueryWatchControl'
 
+const save = vi.hoisted(() => vi.fn())
+
 vi.mock('../../queries/databaseViewer', () => ({
-  useWatchQuery: () => ({ mutate: vi.fn(), isPending: false }),
+  useWatchQuery: () => ({ mutate: save, isPending: false }),
   useUnwatchQuery: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 
@@ -60,5 +62,24 @@ describe('QueryWatchControl', () => {
     })
     rerender(view({ ...saved, interval: '45m', state: 'firing' }))
     expect(screen.getAllByRole('textbox')[0]!).toHaveValue('2h')
+  })
+
+  it('shows a field error for an empty threshold and saves nothing', () => {
+    render(view(saved))
+    fireEvent.click(screen.getAllByRole('button')[0]!)
+    fireEvent.change(screen.getByRole('spinbutton'), {
+      target: { value: '' },
+    })
+    fireEvent.click(
+      screen.getByRole('button', { name: 'viewer.console.watch.save' }),
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'viewer.console.watch.thresholdError',
+    )
+    expect(screen.getByRole('spinbutton')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+    expect(save).not.toHaveBeenCalled()
   })
 })

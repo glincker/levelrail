@@ -649,6 +649,7 @@
       "more": "+{{count}} más",
       "forms": "Formularios",
       "noForms": "Todavía no hay envíos de formularios.",
+      "formsFailed": "No se pudieron cargar los envíos de formularios.",
       "addForm": "Añadir un formulario",
       "submissions": "Envíos: {{count}}",
       "routes": "Rutas y reglas",

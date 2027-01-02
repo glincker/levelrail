@@ -401,9 +401,9 @@ export function FixAction({
         pending={apply.isPending}
         error={apply.isError ? apply.error.message : null}
         tone={deletes ? 'destructive' : 'default'}
-          onConfirm={() => {
-            run(true)
-          }}
+        onConfirm={() => {
+          run(true)
+        }}
       />
     </div>
   )

@@ -27,6 +27,7 @@ func runAuditLog(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	fs.IntVar(&limitFlag, "limit", 0, "max entries to return (default: server default)")
 	fs.StringVar(&beforeFlag, "before", "", "only show entries created before this RFC3339 timestamp (page backward using the TIME column of a prior run)")
 	fs.StringVar(&pathFlag, "path", "", "only show entries for this exact request path")
+	pathUnderFlag := fs.String("path-under", "", "only show entries for this request path and everything below it")
 	fs.StringVar(&methodFlag, "method", "", "only show entries for this exact HTTP method")
 	fs.StringVar(&clientKindFlag, "client-kind", "", `only show entries from this caller surface: "cli", "dashboard", "mcp", or "api"`)
 	fs.StringVar(&searchFlag, "search", "", "case-insensitive substring match across actor, ability, method, path and remote address")
@@ -94,7 +95,7 @@ func runAuditLog(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	opts := listAuditLogOptions{Limit: limitFlag, Before: beforeFlag, Path: pathFlag, Method: methodFlag, ClientKind: clientKindFlag, Search: searchFlag, FailedOnly: failedFlag, Agent: agentFlag, Resource: resourceFlag, Actions: actionsFlag, Since: sinceTS, Until: untilFlag, Actor: actorFlag}
+	opts := listAuditLogOptions{Limit: limitFlag, Before: beforeFlag, Path: pathFlag, PathUnder: *pathUnderFlag, Method: methodFlag, ClientKind: clientKindFlag, Search: searchFlag, FailedOnly: failedFlag, Agent: agentFlag, Resource: resourceFlag, Actions: actionsFlag, Since: sinceTS, Until: untilFlag, Actor: actorFlag}
 
 	if formatFlag == "csv" {
 		return runAuditLogExportCSV(context.Background(), client, opts, outputFileFlag, stdout, stderr, of)
@@ -114,11 +115,7 @@ func runAuditLog(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list audit log: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, entries, func() { printAuditLogTable(stdout, entries) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, entries, func() { printAuditLogTable(stdout, entries) })
 }
 
 // runAuditLogExportCSV downloads the CSV export and writes it to
@@ -141,13 +138,9 @@ func runAuditLogExportCSV(ctx context.Context, client *Client, opts listAuditLog
 	if err := os.WriteFile(outputPath, data, 0o600); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("write %s: %w", outputPath, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, map[string]string{"file": outputPath}, func() {
+	return renderOrFail(stdout, stderr, of, map[string]string{"file": outputPath}, func() {
 		_, _ = fmt.Fprintf(stdout, "wrote %s\n", outputPath)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // printAuditLogTable prints a compact, aligned table of audit log
@@ -161,7 +154,7 @@ func printAuditLogTable(out io.Writer, entries []auditLogEntryResource) {
 	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tTIME\tACTOR\tAGENT\tCLIENT\tABILITY\tMETHOD\tPATH\tSTATUS")
 	for _, e := range entries {
-		agent := dashIfEmpty(e.AgentName)
+		agent := orDash(e.AgentName)
 		if e.AgentClient != "" {
 			agent += " via " + e.AgentClient
 		}
@@ -188,6 +181,7 @@ Flags:
   --interval duration      poll interval with --follow (default 5s)
   --before string          only show entries created before this RFC3339 timestamp
   --path string             only show entries for this exact request path
+  --path-under string       only show entries for this request path and everything below it
   --method string          only show entries for this exact HTTP method
   --client-kind string    only show entries from this caller surface: "cli", "dashboard", "mcp", or "api"
   --search string          case-insensitive substring match across actor, ability, method, path and remote address

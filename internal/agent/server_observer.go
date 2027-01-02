@@ -41,6 +41,8 @@ type SessionDial struct {
 	ServerName string
 	// LocalIP is the address of this end of the connection.
 	LocalIP string
+	// RemoteIP is the address the agent connects from.
+	RemoteIP string
 }
 
 // SessionDials says for every connected node which address its live session was opened to.
@@ -68,6 +70,7 @@ func dialOf(ctx context.Context) SessionDial {
 	if !ok {
 		return d
 	}
+	d.RemoteIP = peerIP(ctx)
 	if info, ok := p.AuthInfo.(credentials.TLSInfo); ok {
 		d.ServerName = info.State.ServerName
 	}

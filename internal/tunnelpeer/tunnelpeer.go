@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Header carries the visitor address Cloudflare saw.
@@ -185,8 +187,5 @@ func Visitor(ctx context.Context, remoteAddr string, headerValues []string) (net
 }
 
 func envDuration(name string, fallback time.Duration) time.Duration {
-	if d, err := time.ParseDuration(strings.TrimSpace(os.Getenv(name))); err == nil && d >= 0 {
-		return d
-	}
-	return fallback
+	return envnum.DurationNonNeg(strings.TrimSpace(os.Getenv(name)), fallback)
 }

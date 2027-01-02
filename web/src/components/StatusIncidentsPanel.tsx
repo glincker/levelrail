@@ -25,6 +25,7 @@ import {
   usePostStatusUpdate,
   useStatusComponents,
   useStatusIncidents,
+  useStatusSubPages,
   type IncidentImpact,
   type IncidentKind,
   type StatusIncident,
@@ -56,6 +57,17 @@ function CreateIncidentForm() {
   const [status, setStatus] = useState('')
   const { data: components } = useStatusComponents()
   const create = useCreateStatusIncident()
+  const { data: pages } = useStatusSubPages()
+  // The title and messages show on every page a picked component is on.
+  const spansPages =
+    new Set(
+      picked.map(
+        (id) =>
+          (Array.isArray(pages) ? pages : []).find((p) =>
+            p.component_ids?.includes(id),
+          )?.id ?? '',
+      ),
+    ).size > 1
   const silence = useCreateSilence()
   const [mute, setMute] = useState(true)
   // An empty app list would silence everything, so only picked apps are muted.
@@ -245,6 +257,11 @@ function CreateIncidentForm() {
             </label>
           ))}
         </fieldset>
+      ) : null}
+      {spansPages ? (
+        <p role="status" className="text-sm text-tone-warning">
+          {t('incidents.spansPages')}
+        </p>
       ) : null}
       {create.isError ? (
         <p role="alert" className="text-sm text-destructive">

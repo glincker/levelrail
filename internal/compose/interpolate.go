@@ -26,10 +26,7 @@ func unescapeDollar(s string) string {
 // stays as written (the container shell may own it) and is warned about.
 // Messages carry names only, never values.
 func interpolateValue(s string, vars map[string]string, warn func(string)) (string, error) {
-	if len(s) > maxInterpolatedLen {
-		return "", fmt.Errorf("value is longer than the %d byte interpolation limit", maxInterpolatedLen)
-	}
-	return interpolateDepth(s, vars, warn, 0, "")
+	return interpolation{vars: vars, warn: warn}.run(s)
 }
 
 // Caps keep a hostile compose body from pinning a core or the stack: each
@@ -39,10 +36,60 @@ const (
 	maxInterpolatedLen    = 64 << 10
 )
 
-func interpolateDepth(s string, vars map[string]string, warn func(string), depth int, parent string) (string, error) {
-	if depth > maxInterpolationDepth {
-		return "", fmt.Errorf("variable %s: ${...} nesting is deeper than the limit of %d", parent, maxInterpolationDepth)
+// interpolation is one pass over one compose value.
+type interpolation struct {
+	vars map[string]string
+	warn func(string)
+	// used is told every variable the pass reads and whether its value was written out.
+	used func(name string, wrote bool)
+	// keepBare is for command and entrypoint, where a bare $NAME belongs to the
+	// container shell and a filled value would be re-parsed by it.
+	keepBare bool
+}
+
+func (in interpolation) run(s string) (string, error) {
+	switch {
+	case len(s) > maxInterpolatedLen:
+		return "", fmt.Errorf("value is longer than the %d byte interpolation limit", maxInterpolatedLen)
+	// A NUL would collide with dollarSentinel and can hide a reference.
+	case strings.ContainsRune(s, 0):
+		return "", fmt.Errorf("value contains a NUL byte")
+	// Untaken branches count too, so nothing past the limit is ever accepted.
+	case nestingDepth(s) > maxInterpolationDepth:
+		return "", fmt.Errorf("${...} nesting is deeper than the limit of %d", maxInterpolationDepth)
 	}
+	return in.expand(s)
+}
+
+func nestingDepth(s string) int {
+	depth, deepest := 0, 0
+	for i := 0; i < len(s); i++ {
+		switch {
+		case s[i] == '}' && depth > 0:
+			depth--
+		case s[i] != '$' || i+1 >= len(s):
+		case s[i+1] == '$':
+			i++
+		case s[i+1] == '{':
+			depth++
+			deepest = max(deepest, depth)
+			i++
+		}
+	}
+	return deepest
+}
+
+// lookup reads name for the operator text rest, which decides whether a set value is written out.
+func (in interpolation) lookup(name, rest string) (string, bool) {
+	val, set := in.vars[name]
+	if in.used != nil {
+		op := strings.TrimPrefix(rest, ":")
+		in.used(name, val != "" && (rest == "" || op != "" && (op[0] == '-' || op[0] == '?')))
+	}
+	return val, set
+}
+
+func (in interpolation) expand(s string) (string, error) {
 	if !strings.Contains(s, "$") {
 		return s, nil
 	}
@@ -59,8 +106,22 @@ func interpolateDepth(s string, vars map[string]string, warn func(string), depth
 			continue
 		}
 		if s[i+1] != '{' {
-			b.WriteByte(s[i])
-			i++
+			name := bareVarName(s[i+1:])
+			if name == "" || in.keepBare {
+				b.WriteByte(s[i])
+				i++
+				continue
+			}
+			out, set := in.lookup(name, "")
+			if !set {
+				// No warning, so strict mode accepts it: a bare name usually belongs to the container shell.
+				out = s[i : i+1+len(name)]
+			}
+			b.WriteString(out)
+			if b.Len() > maxInterpolatedLen {
+				return "", fmt.Errorf("variable %s: expanded value is longer than the %d byte limit", name, maxInterpolatedLen)
+			}
+			i += 1 + len(name)
 			continue
 		}
 		end, ok := closingBrace(s, i+2)
@@ -75,7 +136,7 @@ func interpolateDepth(s string, vars map[string]string, warn func(string), depth
 			i += cut + 1
 			continue
 		}
-		out, err := expandVar(name, rest, vars, warn, depth)
+		out, err := in.variable(name, rest)
 		if err != nil {
 			return "", err
 		}
@@ -119,14 +180,24 @@ func splitVarName(body string) (name, rest string) {
 	return body[:n], body[n:]
 }
 
-func expandVar(name, rest string, vars map[string]string, warn func(string), depth int) (string, error) {
-	val, set := vars[name]
+// bareVarName is the NAME of a $NAME reference starting s, "" when s holds
+// none or a SERVICE_ token the magic-var pass owns.
+func bareVarName(s string) string {
+	name, _ := splitVarName(s)
+	if strings.HasPrefix(name, "SERVICE_") {
+		return ""
+	}
+	return name
+}
+
+func (in interpolation) variable(name, rest string) (string, error) {
+	val, set := in.lookup(name, rest)
 	nonEmpty := set && val != ""
 	if rest == "" {
 		if set {
 			return val, nil
 		}
-		warn(fmt.Sprintf(unsetVarFormat, name))
+		in.warn(fmt.Sprintf(unsetVarFormat, name))
 		return "${" + name + "}", nil
 	}
 	op, arg := rest[:1], rest[1:]
@@ -143,10 +214,10 @@ func expandVar(name, rest string, vars map[string]string, warn func(string), dep
 		if present {
 			return val, nil
 		}
-		return interpolateDepth(arg, vars, warn, depth+1, name)
+		return in.expand(arg)
 	case "+":
 		if present {
-			return interpolateDepth(arg, vars, warn, depth+1, name)
+			return in.expand(arg)
 		}
 		return "", nil
 	case "?":
@@ -162,7 +233,7 @@ func expandVar(name, rest string, vars map[string]string, warn func(string), dep
 	return "${" + name + rest + "}", nil
 }
 
-// VarRefs lists the variables ${...} forms in s read, nested defaults included, in order and
+// VarRefs lists the variables the $NAME and ${...} forms in s read, nested defaults included, in order and
 // without repeats. SERVICE_ tokens and "$$" escapes are not variables.
 func VarRefs(s string) []string {
 	return varRefs(s, nil, 0)
@@ -177,8 +248,15 @@ func varRefs(s string, out []string, depth int) []string {
 		case s[i] == '$' && s[i+1] == '$':
 			i += 2
 			continue
-		case s[i] != '$' || s[i+1] != '{':
+		case s[i] != '$':
 			i++
+			continue
+		case s[i+1] != '{':
+			name := bareVarName(s[i+1:])
+			if name != "" && !slices.Contains(out, name) {
+				out = append(out, name)
+			}
+			i += 1 + len(name)
 			continue
 		}
 		end, ok := closingBrace(s, i+2)

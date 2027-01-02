@@ -9,7 +9,7 @@ export type DatabaseUserKind = 'user' | 'temp' | 'platform' | 'system'
 export interface DatabaseUser {
   name: string
   kind: DatabaseUserKind
-  preset?: AccessPreset
+  preset?: AccessPreset | 'app_database'
   can_login: boolean
   superuser: boolean
   create_db: boolean

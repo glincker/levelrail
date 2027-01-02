@@ -285,7 +285,7 @@ func (s *Restic) start(ctx context.Context, rt docker.Runtime, cfg resticConfig,
 }
 
 func (s *resticSession) close() {
-	_ = s.rt.Remove(context.Background(), s.id, true)
+	_ = docker.RemoveDetached(context.Background(), s.rt, s.id)
 	if s.release != nil {
 		s.release()
 	}

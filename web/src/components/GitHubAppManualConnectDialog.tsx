@@ -203,7 +203,7 @@ export function ManualConnectDialog({
             {t('githubManualDialog.privateKeyHint')}
           </FieldDescription>
         </Field>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field>
             <FieldLabel htmlFor="gh-installation-id">
               {t('githubManualDialog.installationId')}

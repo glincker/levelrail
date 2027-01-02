@@ -102,7 +102,7 @@ func (r *ContainerRestorer) waitEngineReady(ctx context.Context, engine, contain
 	}
 	deadline := time.Now().Add(timeout)
 	for {
-		err := r.drainExec(ctx, containerName, cmd)
+		err := drainExec(ctx, r.Runtime, containerName, cmd)
 		if err == nil {
 			return nil
 		}
@@ -302,10 +302,10 @@ func (r *ContainerRestorer) restoreRedisLike(ctx context.Context, engine, contai
 		return wrap("write snapshot", err)
 	}
 	verify := []string{"sh", "-c", redisVerifyCmd, "sh", strconv.FormatInt(sent.n, 10)}
-	if err := r.drainExec(ctx, containerName, verify); err != nil {
+	if err := drainExec(ctx, r.Runtime, containerName, verify); err != nil {
 		return wrap("verify snapshot", err)
 	}
-	if err := r.drainExec(ctx, containerName, installCmd); err != nil {
+	if err := drainExec(ctx, r.Runtime, containerName, installCmd); err != nil {
 		return wrap("install snapshot", err)
 	}
 	if err := r.restartForRestore(ctx, engine, containerName); err != nil {
@@ -377,7 +377,7 @@ func (r *ContainerRestorer) restoreNATS(ctx context.Context, containerName strin
 	}
 	if err != nil {
 		// A cut off archive must not be swapped in by a later restart.
-		_ = r.drainExec(ctx, containerName, natsDiscardRestoreCmd)
+		_ = drainExec(ctx, r.Runtime, containerName, natsDiscardRestoreCmd)
 		return fmt.Errorf("backup: restore nats container %q: unpack: %w", containerName, err)
 	}
 	return r.restartForRestore(ctx, "nats", containerName)
@@ -390,8 +390,8 @@ var redisRestoreWriteCmd = []string{"sh", "-c", "cat > " + redisStagedDump}
 
 // drainExec runs cmd via Exec and discards its output, surfacing only
 // whether it failed.
-func (r *ContainerRestorer) drainExec(ctx context.Context, containerName string, cmd []string) error {
-	rc, err := r.Runtime.Exec(ctx, containerName, cmd)
+func drainExec(ctx context.Context, rt Runtime, containerName string, cmd []string) error {
+	rc, err := rt.Exec(ctx, containerName, cmd)
 	if err != nil {
 		return err
 	}

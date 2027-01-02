@@ -1,0 +1,12 @@
+{
+  "title": "Host readiness",
+  "description": "Kernel settings, clock sync and OS support date of this host.",
+  "summary": "Warnings: {{warnings}} of {{total}} checks",
+  "attention_one": "{{count}} warning",
+  "attention_other": "{{count}} warnings",
+  "status": {
+    "ok": "Pass",
+    "warn": "Warning",
+    "unknown": "Unknown"
+  }
+}

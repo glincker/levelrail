@@ -1,5 +1,5 @@
-import { lazy, Suspense, useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { lazy, Suspense } from 'react'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CoinsGlassIcon } from '@thesvg/ui-react'
 import { LoadError } from '@/components/LoadError'
@@ -11,21 +11,37 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CostBreakdown, CostMovers } from '../components/costs/CostBreakdown'
 import { CostBudgetsPanel } from '../components/costs/CostBudgetsPanel'
-import { CostForecastCard } from '../components/costs/CostForecastCard'
 import { CostServers } from '../components/costs/CostServers'
 import { CostMonthlyTable } from '../components/costs/CostMonthlyTable'
-import { CostAnomaliesCard } from '../components/costs/CostAnomaliesCard'
 import { CostIdleApps } from '../components/costs/CostIdleApps'
-import { CostTrendChart } from '../components/costs/CostTrendChart'
 import { useCostExplore } from '../queries/costExplorer'
 import { formatDeltaPct, formatMoney } from '../lib/usageFormat'
-import type {
-  CostExploreParams,
-  CostGranularity,
-  CostGroupBy,
-  CostPeriod,
-} from '../types/costExplorer'
+import {
+  COST_GRANULARITIES,
+  COST_GROUPS,
+  COST_MONTH_CHOICES,
+  COST_PERIODS,
+  DEFAULT_COST_VIEW,
+  parseCostSearch,
+  type CostSearch,
+} from '../lib/costSearch'
+import type { CostExploreParams } from '../types/costExplorer'
 
+const CostForecastCard = lazy(() =>
+  import('../components/costs/CostForecastCard').then((m) => ({
+    default: m.CostForecastCard,
+  })),
+)
+const CostAnomaliesCard = lazy(() =>
+  import('../components/costs/CostAnomaliesCard').then((m) => ({
+    default: m.CostAnomaliesCard,
+  })),
+)
+const CostTrendChart = lazy(() =>
+  import('../components/costs/CostTrendChart').then((m) => ({
+    default: m.CostTrendChart,
+  })),
+)
 const AppCapsCard = lazy(() =>
   import('../components/costs/AppCapsCard').then((m) => ({
     default: m.AppCapsCard,
@@ -33,13 +49,11 @@ const AppCapsCard = lazy(() =>
 )
 
 export const Route = createFileRoute('/costs')({
+  validateSearch: parseCostSearch,
   component: CostsPage,
   pendingComponent: CostsSkeleton,
 })
 
-const GROUPS: CostGroupBy[] = ['app', 'project', 'tag', 'node', 'kind']
-const PERIODS: CostPeriod[] = ['mtd', '30d', 'last_month']
-const MONTH_CHOICES = [3, 6, 12]
 const FORECAST_PARAMS: CostExploreParams = {
   groupBy: 'kind',
   granularity: 'daily',
@@ -89,10 +103,20 @@ function ToggleGroup<T extends string | number>({
 
 function CostsPage() {
   const { t } = useTranslation('costs')
-  const [groupBy, setGroupBy] = useState<CostGroupBy>('app')
-  const [granularity, setGranularity] = useState<CostGranularity>('daily')
-  const [period, setPeriod] = useState<CostPeriod>('mtd')
-  const [months, setMonths] = useState(6)
+  const {
+    group: groupBy,
+    granularity,
+    period,
+    months,
+  } = { ...DEFAULT_COST_VIEW, ...Route.useSearch() }
+  const navigate = Route.useNavigate()
+  const setView = (patch: CostSearch) => {
+    void navigate({
+      search: (prev) => ({ ...prev, ...patch }),
+      replace: true,
+      resetScroll: false,
+    })
+  }
   const explore = useCostExplore({ groupBy, granularity, period, months })
   const forecast = useCostExplore(FORECAST_PARAMS)
   const data = explore.data
@@ -115,32 +139,32 @@ function CostsPage() {
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <ToggleGroup
           label={t('groupBy.label')}
-          options={GROUPS}
+          options={COST_GROUPS}
           value={groupBy}
-          onChange={setGroupBy}
+          onChange={(group) => setView({ group })}
           render={(g) => t(`groupBy.${g}`)}
         />
         <ToggleGroup
           label={t('granularity.label')}
-          options={['daily', 'monthly'] as CostGranularity[]}
+          options={COST_GRANULARITIES}
           value={granularity}
-          onChange={setGranularity}
+          onChange={(next) => setView({ granularity: next })}
           render={(g) => t(`granularity.${g}`)}
         />
         {granularity === 'daily' ? (
           <ToggleGroup
             label={t('period.label')}
-            options={PERIODS}
+            options={COST_PERIODS}
             value={period}
-            onChange={setPeriod}
+            onChange={(next) => setView({ period: next })}
             render={(p) => t(`period.${p}`)}
           />
         ) : (
           <ToggleGroup
             label={t('months.label')}
-            options={MONTH_CHOICES}
+            options={COST_MONTH_CHOICES}
             value={months}
-            onChange={setMonths}
+            onChange={(next) => setView({ months: next })}
             render={(m) => t('months.count', { count: m })}
           />
         )}
@@ -178,7 +202,7 @@ function CostsPage() {
               title={t('empty.notConfiguredTitle')}
               description={t('empty.notConfiguredDescription')}
               action={
-                <Button render={<a href="/usage" />}>
+                <Button render={<Link to="/usage" />}>
                   {t('empty.configure')}
                 </Button>
               }
@@ -198,9 +222,17 @@ function CostsPage() {
               </p>
             </CardContent>
           </Card>
-          <CostTrendChart data={data} />
+          <Suspense fallback={<Skeleton className="h-64 w-full rounded-lg" />}>
+            <CostTrendChart data={data} />
+          </Suspense>
           <div className="grid gap-4 lg:grid-cols-2">
-            {forecast.data ? <CostForecastCard data={forecast.data} /> : null}
+            {forecast.data ? (
+              <Suspense
+                fallback={<Skeleton className="h-64 w-full rounded-lg" />}
+              >
+                <CostForecastCard data={forecast.data} />
+              </Suspense>
+            ) : null}
             <CostMovers data={data} />
           </div>
           <CostBreakdown data={data} />
@@ -211,7 +243,9 @@ function CostsPage() {
         <AppCapsCard />
       </Suspense>
       <CostMonthlyTable />
-      <CostAnomaliesCard />
+      <Suspense fallback={null}>
+        <CostAnomaliesCard />
+      </Suspense>
       <CostIdleApps />
       <CostBudgetsPanel />
     </PageTemplate>

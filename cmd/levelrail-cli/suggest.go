@@ -270,12 +270,6 @@ func verbCandidates(path []string) []string {
 	return names
 }
 
-// unknownVerbHint is the shared next-step text for a mistyped verb: a
-// did-you-mean line when something is close, then where to look next.
-func unknownVerbHint(prog string, path []string, got string) string {
-	return unknownVerbHintOpt(prog, path, got, true)
-}
-
 func unknownVerbHintOpt(prog string, path []string, got string, prefix bool) string {
 	var b strings.Builder
 	if m := closestMatchesOpt(verbCandidates(path), got, prefix); len(m) > 0 {

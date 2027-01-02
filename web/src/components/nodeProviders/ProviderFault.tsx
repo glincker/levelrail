@@ -20,7 +20,7 @@ function FaultNotice({
   const body = (
     <div
       role="alert"
-      className="flex min-w-0 items-center gap-2 rounded-lg border border-tone-warning-border bg-tone-warning-soft p-3 text-sm"
+      className="flex min-w-0 items-center gap-2 rounded-xl border border-tone-warning-border bg-tone-warning-soft p-3 text-sm"
     >
       <TriangleAlertGlassIcon
         size="1.4em"

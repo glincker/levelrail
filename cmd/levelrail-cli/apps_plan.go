@@ -29,7 +29,7 @@ func runAppsPlan(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 
 func printRepoPlanView(out io.Writer, p apiclient.RepoPlanView) {
 	line := func(format string, v ...any) { _, _ = fmt.Fprintf(out, format+"\n", v...) }
-	line("Stack:      %s %s (%s confidence)", dash(p.Stack.Runtime), dash(p.Stack.Framework), p.Stack.Confidence)
+	line("Stack:      %s %s (%s confidence)", orDash(p.Stack.Runtime), orDash(p.Stack.Framework), p.Stack.Confidence)
 	for _, e := range p.Stack.Evidence {
 		line("  - [%s] %s", e.Signal, e.Detail)
 	}

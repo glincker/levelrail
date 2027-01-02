@@ -62,13 +62,13 @@ func ScanSecretLiterals(data []byte, file string, lim StrictLimits, match Secret
 	return out.orNil()
 }
 
-// literalLooksSecret checks only the literal text: a ${VAR} part arrives from
+// literalLooksSecret checks only the literal text: a $VAR or ${VAR} part arrives from
 // the declared env map, so only the value shape of the rest is judged.
 func literalLooksSecret(key, value string, match SecretMatcher) bool {
-	if !strings.Contains(value, "${") {
-		return match(key, strings.ReplaceAll(value, "$$", "$"))
-	}
 	rest := stripInterpolations(value)
+	if rest == strings.ReplaceAll(value, "$$", "$") {
+		return match(key, rest)
+	}
 	if strings.TrimSpace(rest) == "" {
 		return false
 	}
@@ -87,6 +87,12 @@ func stripInterpolations(s string) string {
 			end, _ := closingBrace(s, i+2)
 			i = end + 1
 			continue
+		}
+		if s[i] == '$' {
+			if name, _ := splitVarName(s[i+1:]); name != "" {
+				i += 1 + len(name)
+				continue
+			}
 		}
 		b.WriteByte(s[i])
 		i++
@@ -185,8 +191,8 @@ func scalars(n *yaml.Node) []*yaml.Node {
 	return out
 }
 
-// InterpolateDeclared expands ${VAR} forms in one value from env only. The
-// host environment is never read. An unset plain ${VAR} is compose_var_missing.
+// InterpolateDeclared expands $VAR and ${VAR} forms in one value from env only. The
+// host environment is never read. An unset ${VAR} is compose_var_missing, an unset $VAR stays as written.
 func InterpolateDeclared(value string, env map[string]string) (string, error) {
 	var missing []string
 	out, err := interpolateValue(value, env, func(w string) {
@@ -221,7 +227,7 @@ func CheckDeclaredVars(data []byte, file string, lim StrictLimits, env map[strin
 			return
 		}
 		seen[n] = true
-		if n.Kind == yaml.ScalarNode && strings.Contains(n.Value, "${") {
+		if n.Kind == yaml.ScalarNode && strings.Contains(n.Value, "$") {
 			if _, err := InterpolateDeclared(n.Value, env); err != nil {
 				var se *StrictError
 				if errors.As(err, &se) {

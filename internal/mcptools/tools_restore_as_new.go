@@ -17,16 +17,16 @@ type restoreDatabaseAsNewInput struct {
 	Name     string `json:"name" jsonschema:"source database, never written"`
 	BackupID string `json:"backup_id" jsonschema:"a succeeded backup of it"`
 	NewName  string `json:"new_name" jsonschema:"name of the database to create"`
-	Confirm  string `json:"confirm" jsonschema:"must equal name; empty with dry_run"`
+	Confirm  string `json:"confirm" jsonschema:"equals name; empty with dry_run"`
 	DryRun   bool   `json:"dry_run,omitempty" jsonschema:"only show the plan"`
 }
 
 type restoreVolumeAsNewInput struct {
-	Name     string `json:"name" jsonschema:"app name"`
+	Name     string `json:"name" jsonschema:"app"`
 	Volume   string `json:"volume" jsonschema:"source volume, never written"`
 	BackupID string `json:"backup_id" jsonschema:"a succeeded backup of it"`
 	NewName  string `json:"new_name,omitempty" jsonschema:"new volume name, generated when empty"`
-	Confirm  string `json:"confirm" jsonschema:"must equal name; empty with dry_run"`
+	Confirm  string `json:"confirm" jsonschema:"equals name; empty with dry_run"`
 	DryRun   bool   `json:"dry_run,omitempty" jsonschema:"only show the plan"`
 }
 
@@ -67,7 +67,7 @@ func planRestoreAsNew(out *restoreAsNewOutput, backups []apiclient.BackupHistory
 func registerRestoreAsNewTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "restore_database_as_new",
-		Description: "Restore a backup into a new database, source untouched. dry_run shows the plan and earlier restores. Needs confirm = name.",
+		Description: "Restore a backup into a new database. dry_run shows the plan. Needs confirm=name.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in restoreDatabaseAsNewInput) (*mcp.CallToolResult, restoreAsNewOutput, error) {
 		out := restoreAsNewOutput{DryRun: in.DryRun, Source: in.Name, BackupID: in.BackupID, NewName: in.NewName}
 		if strings.TrimSpace(in.NewName) == "" {
@@ -103,7 +103,7 @@ func registerRestoreAsNewTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "restore_volume_as_new",
-		Description: "Restore a volume backup into a new volume, source untouched. dry_run shows the plan and earlier restores. Needs confirm = name.",
+		Description: "Restore a volume backup into a new volume. dry_run shows the plan. Needs confirm=name.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in restoreVolumeAsNewInput) (*mcp.CallToolResult, restoreAsNewOutput, error) {
 		out := restoreAsNewOutput{DryRun: in.DryRun, Source: in.Name + "/" + in.Volume, BackupID: in.BackupID, NewName: in.NewName}
 		if in.DryRun {

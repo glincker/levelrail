@@ -1,7 +1,6 @@
 import { queryOptions, useQueryClient } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
-import { methodSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 export type AppFollow = {
   app: string
@@ -9,12 +8,16 @@ export type AppFollow = {
   push_ready: boolean
 }
 
-async function send<T>(url: string, method = 'GET', signal?: AbortSignal) {
-  const res = await fetch(url, { method, signal: methodSignal(method, signal) })
-  if (!res.ok) {
-    throw new ApiError(res.status, await readErrorMessage(res, res.statusText))
-  }
-  return (await res.json()) as T
+function send<T>(
+  url: string,
+  method = 'GET',
+  signal?: AbortSignal,
+): Promise<T> {
+  return apiRequest<T>(url, {
+    method,
+    signal,
+    fallbackMessage: 'follow request failed',
+  })
 }
 
 const followUrl = (app: string) =>

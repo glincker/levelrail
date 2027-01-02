@@ -7,7 +7,6 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest, readSignal } from '../lib/apiRequest'
-import { saveBlobAs } from '../lib/visitorsExport'
 
 export type VolumeFileEntry = {
   name: string
@@ -71,17 +70,23 @@ export function volumeFileDownloadURL(
   return `${base(app, volume)}/content?path=${encodeURIComponent(path)}`
 }
 
-// Fetched rather than linked, so a refusal (the size caps) can be shown.
+// Probed first so a refusal (the size caps) can be shown, then the browser streams it to disk.
 export function useDownloadVolumeFolder(app: string, volume: string) {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: async (path: string) => {
-      const res = await fetch(
-        `${volumeFileDownloadURL(app, volume, path)}&archive=tar.gz`,
-      )
+      const url = `${volumeFileDownloadURL(app, volume, path)}&archive=tar.gz`
+      const probe = new AbortController()
+      const res = await fetch(url, { signal: probe.signal })
       if (!res.ok) return fail(res, 'download folder')
+      probe.abort()
       const name = path.split('/').filter(Boolean).at(-1) ?? volume
-      saveBlobAs(await res.blob(), `${name}.tar.gz`)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${name}.tar.gz`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
     },
   })
 }

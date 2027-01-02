@@ -150,9 +150,7 @@ describe('BudgetsPanel', () => {
       ),
     )
     renderWith(<BudgetsPanel />)
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Could not load usage',
-    )
+    expect(await screen.findByRole('alert')).toHaveTextContent('boom')
     expect(screen.queryByText(en.budgets.empty)).toBeNull()
   })
 })

@@ -12,6 +12,7 @@ import (
 	"github.com/glincker/levelrail/internal/diskguard"
 	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/scheduledtask"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -146,6 +147,11 @@ func (rt *Router) Backup(ctx context.Context, database, targetID, label string, 
 	// Detached like the API trigger: stopping the wait must not leave a half written backup row.
 	started = true
 	go func() {
+		defer safego.RecoverThen("pipeline backup", func() {
+			endRun()
+			rt.failBackupRun(id)
+			done <- errors.New(panicRunMessage)
+		})
 		err := rt.backupRunner.RunBackup(context.WithoutCancel(ctx), id, database, db.Engine, databaseContainerName(database), targetID)
 		endRun()
 		if err != nil {

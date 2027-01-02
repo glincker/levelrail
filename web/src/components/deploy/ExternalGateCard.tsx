@@ -4,7 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
-import { ApiError, readErrorMessage } from '@/lib/apiError'
+import { ApiError } from '@/lib/apiError'
+import { apiRequest } from '@/lib/apiRequest'
 import { formatDateTime } from '@/lib/formatDate'
 
 interface Gate {
@@ -28,20 +29,12 @@ interface Draft {
   on_timeout: string
 }
 
-async function request(path: string, method = 'GET', body?: unknown) {
-  const res = await fetch(path, {
+const request = (path: string, method?: string, body?: unknown) =>
+  apiRequest<Gate | null>(path, {
     method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
+    body,
+    fallbackMessage: 'deploy gate failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `deploy gate failed: ${res.status}`),
-    )
-  }
-  return res.status === 204 ? null : ((await res.json()) as Gate)
-}
 
 export function ExternalGateCard({ appName }: { appName: string }) {
   const t = useUntypedNamespaceT('deployGate')

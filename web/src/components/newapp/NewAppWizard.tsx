@@ -34,6 +34,7 @@ import { SourceStep } from './SourceStep'
 import { CopyViewLink } from './CopyViewLink'
 import { FindingsStep } from './FindingsStep'
 import { ReviewStep } from './ReviewStep'
+import { useReleaseNewAppGuard } from '../../hooks/useNewAppGuard'
 
 type StepId = 'source' | 'findings' | 'review'
 const STEPS: StepId[] = ['source', 'findings', 'review']
@@ -95,6 +96,7 @@ export function NewAppWizard({
 } = {}) {
   const { t } = useTranslation('newApp')
   const navigate = useNavigate()
+  const releaseGuard = useReleaseNewAppGuard()
   const queryClient = useQueryClient()
   // A link-provided source starts fresh; a stale draft must not win over it.
   const [draft] = useState(() => (initial ? null : loadImportDraft()))
@@ -158,6 +160,7 @@ export function NewAppWizard({
         onCreated(result.appName)
         return
       }
+      releaseGuard()
       void navigate({
         to: '/apps/$name/deploys/$deployId/logs',
         params: { name: result.appName, deployId: result.deployId },

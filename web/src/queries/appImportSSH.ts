@@ -2,8 +2,8 @@
 // key only travels in request bodies, never the query cache.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
-import { readSignal } from '../lib/apiRequest'
+import { ApiError } from '../lib/apiError'
+import { apiRequest } from '@/lib/apiRequest'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_2000_MS = 2000
@@ -91,35 +91,25 @@ export interface VolumeCopy {
 const base = '/api/v1/migration/apps'
 const enc = encodeURIComponent
 
-async function send<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `request failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
-}
-
-function post(body: unknown): RequestInit {
-  return {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  }
-}
-
 export function useSSHHostKeys() {
   return useMutation<SSHProbeResult, ApiError, SSHProbeBody>({
     mutationFn: (body) =>
-      send<SSHProbeResult>(`${base}/ssh/host-keys`, post(body)),
+      apiRequest<SSHProbeResult>(`${base}/ssh/host-keys`, {
+        method: 'POST',
+        body: body,
+        fallbackMessage: 'request failed',
+      }),
   })
 }
 
 export function useSSHTest() {
   return useMutation<SSHProbeResult, ApiError, SSHProbeBody>({
-    mutationFn: (body) => send<SSHProbeResult>(`${base}/ssh/test`, post(body)),
+    mutationFn: (body) =>
+      apiRequest<SSHProbeResult>(`${base}/ssh/test`, {
+        method: 'POST',
+        body: body,
+        fallbackMessage: 'request failed',
+      }),
   })
 }
 
@@ -131,8 +121,9 @@ export function useVolumeCopy(id: string, enabled: boolean) {
     queryKey: copyKey(id),
     enabled,
     queryFn: ({ signal }) =>
-      send<VolumeCopy>(`${base}/sessions/${enc(id)}/volumes/copy`, {
-        signal: readSignal(signal),
+      apiRequest<VolumeCopy>(`${base}/sessions/${enc(id)}/volumes/copy`, {
+        signal,
+        fallbackMessage: 'request failed',
       }),
     refetchInterval: (q) => (q.state.data?.running ? POLL_2000_MS : false),
   })
@@ -142,10 +133,11 @@ export function useStartVolumeCopy() {
   const qc = useQueryClient()
   return useMutation<VolumeCopy, ApiError, { id: string; items?: string[] }>({
     mutationFn: ({ id, items }) =>
-      send<VolumeCopy>(
-        `${base}/sessions/${enc(id)}/volumes/copy`,
-        post({ items }),
-      ),
+      apiRequest<VolumeCopy>(`${base}/sessions/${enc(id)}/volumes/copy`, {
+        method: 'POST',
+        body: { items },
+        fallbackMessage: 'request failed',
+      }),
     onSuccess: (v, vars) => {
       qc.setQueryData(copyKey(vars.id), v)
       void qc.invalidateQueries({

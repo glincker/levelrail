@@ -248,7 +248,10 @@ func runAgentsSkills(prog string, args []string, stdout, stderr io.Writer, looku
 	force := flags.Bool("force", false, "overwrite files that differ")
 	dryRun := flags.Bool("dry-run", false, "show what would change")
 	jsonOut := flags.Bool("json", false, "print the result as JSON")
-	rest, client := args[1:], "claude-code"
+	rest, client := args, "claude-code"
+	if len(rest) > 0 {
+		rest = rest[1:]
+	}
 	if len(rest) > 0 && !strings.HasPrefix(rest[0], "-") {
 		client, rest = rest[0], rest[1:]
 	}
@@ -268,7 +271,7 @@ func runAgentsSkills(prog string, args []string, stdout, stderr io.Writer, looku
 	}
 	if sub == "list" {
 		if *jsonOut {
-			return mcpWriteJSON(stdout, stderr, names)
+			return printJSONOrFail(stdout, stderr, names)
 		}
 		_, _ = fmt.Fprintln(stdout, strings.Join(names, "\n"))
 		return exitOK
@@ -311,7 +314,7 @@ func runAgentsSkills(prog string, args []string, stdout, stderr io.Writer, looku
 		code = exitValidation
 	}
 	if *jsonOut {
-		if c := mcpWriteJSON(stdout, stderr, res); c != exitOK {
+		if c := printJSONOrFail(stdout, stderr, res); c != exitOK {
 			return c
 		}
 		return code

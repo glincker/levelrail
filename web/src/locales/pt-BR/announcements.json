@@ -34,7 +34,6 @@
     "emptyAction": "Abrir configurações do feed",
     "noTrust": "Este build não tem chaves de assinatura de anúncios, então nenhum aviso pode ser exibido.",
     "stale": "O último feed verificado expirou. Nada mais novo que ele está sendo exibido.",
-    "lastError": "Último problema na busca: {{message}}",
     "notices": "Avisos",
     "newsletter": "Newsletter",
     "newsletterHint": "Uma lista discreta, nunca exibida no banner nem na lista de atenção.",
@@ -52,7 +51,20 @@
     "snoozed": "Adiado até {{date}}",
     "locked": "Permanece até a atualização ser instalada",
     "upgrade": "Abrir atualizações",
-    "actionFailed": "Não funcionou. Tente novamente."
+    "actionFailed": "Não funcionou. Tente novamente.",
+    "fetchError": {
+      "fetch_failed": "Não foi possível acessar o feed de anúncios. Uma nova tentativa será feita mais tarde.",
+      "fetch_status": "O servidor do feed de anúncios não está entregando o feed no momento. Uma nova tentativa será feita mais tarde.",
+      "bad_signature": "Não foi possível verificar o feed de anúncios, então nada dele é exibido.",
+      "no_trusted_signature": "Não foi possível verificar o feed de anúncios, então nada dele é exibido.",
+      "replay": "Não foi possível verificar o feed de anúncios, então nada dele é exibido.",
+      "sequence_jump": "Não foi possível verificar o feed de anúncios, então nada dele é exibido.",
+      "feed_expired": "Não foi possível verificar o feed de anúncios, então nada dele é exibido.",
+      "too_large": "Não foi possível ler o feed de anúncios, então nada dele é exibido.",
+      "bad_schema": "Não foi possível ler o feed de anúncios, então nada dele é exibido.",
+      "bad_json": "Não foi possível ler o feed de anúncios, então nada dele é exibido.",
+      "not_https": "O endereço do feed de anúncios deve começar com https."
+    }
   },
   "card": {
     "title": "Anúncios",

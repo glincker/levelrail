@@ -33,8 +33,7 @@ var pageFuncs = template.FuncMap{
 		}
 		return fmt.Sprintf("%s: %.2f%% (%s)", d.Date, *d.Uptime, statusLabel(d.Status))
 	},
-	"stamp":   func(t time.Time) string { return t.UTC().Format("2006-01-02 15:04 UTC") },
-	"histURL": histURL,
+	"stamp": func(t time.Time) string { return t.UTC().Format("2006-01-02 15:04 UTC") },
 }
 
 func statusLabel(s string) string {
@@ -95,8 +94,11 @@ type rssGUID struct {
 
 // RenderRSS renders incidents and maintenance as an RSS 2.0 feed with
 // plain-text descriptions. baseURL is the page's own origin, e.g. "https://status.example.com".
-func RenderRSS(v View, baseURL string) ([]byte, error) {
-	feed := rssFeed{Version: "2.0", Channel: rssChannel{Title: v.Title, Link: baseURL + PagePath, Description: v.StatusText}}
+func RenderRSS(v View, baseURL string) ([]byte, error) { return RenderRSSAt(PagePath, v, baseURL) }
+
+// RenderRSSAt is RenderRSS for the page served under base.
+func RenderRSSAt(base string, v View, baseURL string) ([]byte, error) {
+	feed := rssFeed{Version: "2.0", Channel: rssChannel{Title: v.Title, Link: baseURL + base, Description: v.StatusText}}
 	for _, group := range [][]IncidentView{v.Incidents, v.Maintenance} {
 		for _, i := range group {
 			feed.Channel.Items = append(feed.Channel.Items, rssItem{

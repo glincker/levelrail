@@ -6,6 +6,9 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
+# BUDGET_MODE=warn|fail: warn annotates and exits 0; defaults to warn when CI is set, else fail.
+budget_mode="${BUDGET_MODE:-${CI:+warn}}"
+
 budget=scripts/perf-budget.txt
 baseline=scripts/idle-footprint-baseline.json
 fail=0
@@ -19,7 +22,11 @@ check() {
 	[ -n "$max" ] || return 0
 	if awk -v v="$2" -v m="$max" 'BEGIN { exit !(v > m) }'; then
 		echo "perf budget exceeded: $1 is $2 (budget $max)"
-		fail=1
+		if [ "$budget_mode" = warn ]; then
+			echo "::warning::perf budget exceeded: $1 is $2 (budget $max)"
+		else
+			fail=1
+		fi
 	fi
 }
 

@@ -48,8 +48,9 @@ import {
   type MetricsSearch,
 } from '../lib/observabilitySearch'
 import type { ResolvedTimeRange, TimeRangeKey } from '../lib/timeRange'
-import { formatDateTime } from '@/lib/formatDate'
+import { formatDateTime, formatTime } from '@/lib/formatDate'
 import { pollMs } from '../lib/pollTier'
+import { setVisibleInterval } from '../lib/pageVisibility'
 
 // Per-app metrics dashboard over GET /api/v1/apps/{name}/metrics and
 // /requests. The URL search params (range, compare, selected time) define
@@ -314,12 +315,10 @@ export function MetricsDashboard({
     !(search.range === 'custom' && search.from && search.to) && !search.at
   useEffect(() => {
     if (!live) return
-    const id = setInterval(() => {
-      if (document.visibilityState !== 'hidden') setRefreshNonce((n) => n + 1)
-    }, pollMs('steady'))
-    return () => {
-      clearInterval(id)
-    }
+    return setVisibleInterval(
+      () => setRefreshNonce((n) => n + 1),
+      pollMs('steady'),
+    )
   }, [live])
   const compare = search.compare === true
   const sleepSince = useAppSleepSince(appName)
@@ -395,7 +394,7 @@ export function MetricsDashboard({
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
             {t('dashboard.summary', {
-              time: range.to.toLocaleTimeString(),
+              time: formatTime(range.to),
               deploys: deployMarkerList.length,
             })}{' '}
             {restartCount !== null
@@ -437,6 +436,7 @@ export function MetricsDashboard({
       </div>
       <div className="mt-3">
         <CustomRangePicker
+          key={JSON.stringify([search.range, search.from, search.to])}
           from={range.from}
           to={range.to}
           onApply={(from, to) => {

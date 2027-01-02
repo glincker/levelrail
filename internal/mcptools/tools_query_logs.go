@@ -11,19 +11,19 @@ import (
 )
 
 type queryLogsInput struct {
-	App      string `json:"app" jsonschema:"the app's name"`
-	DeployID string `json:"deploy_id,omitempty" jsonschema:"only lines from this deploy attempt's window (from list_deploy_attempts)"`
-	Level    string `json:"level,omitempty" jsonschema:"minimum level: trace, debug, info, warn, error or fatal; unleveled lines are excluded"`
-	Since    string `json:"since,omitempty" jsonschema:"start of the window: a duration like 30m or an RFC3339 time; default 1h"`
-	Until    string `json:"until,omitempty" jsonschema:"end of the window: a duration ago or an RFC3339 time; default now"`
+	App      string `json:"app"`
+	DeployID string `json:"deploy_id,omitempty" jsonschema:"only this attempt's time window"`
+	Level    string `json:"level,omitempty" jsonschema:"minimum level: trace to fatal"`
+	Since    string `json:"since,omitempty" jsonschema:"start: ago or RFC3339; default 1h"`
+	Until    string `json:"until,omitempty" jsonschema:"end: ago or RFC3339; default now"`
 	Text     string `json:"text,omitempty" jsonschema:"only lines containing this phrase"`
-	MaxLines int    `json:"max_lines,omitempty" jsonschema:"most recent lines to return, default 100; output is also capped in bytes"`
+	MaxLines int    `json:"max_lines,omitempty" jsonschema:"newest lines, default 100, byte capped"`
 }
 
 func registerQueryLogsTool(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "query_logs",
-		Description: "Search an app's logs by level, time window, deploy and text: capped newest matches plus counts. Prefer over get_app_logs.",
+		Description: "Search app logs by level, time, deploy, text. Prefer over get_app_logs.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in queryLogsInput) (*mcp.CallToolResult, apiclient.LogExcerpt, error) {
 		ex, err := client.QueryLogsCompact(ctx, apiclient.LogQuery{
 			App: in.App, Deploy: in.DeployID, Level: in.Level, Since: in.Since, Until: in.Until, Text: in.Text, MaxLines: in.MaxLines,

@@ -1,0 +1,16 @@
+{
+  "title": "プラットフォームが行ったこと（直近7日間）",
+  "notMeasured": "未計測",
+  "atLeast": "{{value}} 以上",
+  "gibHours": "{{value}} GiB時間",
+  "idleSleeps": "アイドルによるスリープ",
+  "asleep": "スリープ時間",
+  "memory": "スリープ中に解放されたメモリ",
+  "wakes": "オンデマンドの起動",
+  "wakeTime": "起動時間（p95）",
+  "unhealthyRestarts": "ヘルスチェック失敗後の再起動",
+  "stoppedRestarts": "停止したコンテナの再起動",
+  "rollbacks": "自動ロールバック",
+  "proven": "復元で確認されたバックアップ",
+  "requests": "起動時に処理されたリクエスト"
+}

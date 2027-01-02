@@ -222,7 +222,7 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if rt.deployNeedsApproval(r.Context(), res.env) {
-		snapshot, err := promoteEnvSnapshot(res.source, res.target, req.IncludeEnv)
+		snapshot, err := rt.promoteEnvSnapshot(r.Context(), res.source, res.target, req.IncludeEnv)
 		if err != nil {
 			rt.internalError(w, "api: promote app: snapshot env failed", err, slog.String("name", name))
 			return
@@ -294,12 +294,18 @@ func (rt *Router) applyPromotion(ctx context.Context, res promoteResolution, rel
 	if err := rt.blockNodeDeploy(ctx, target, image, store.DeployAttemptSourcePromote); err != nil {
 		return store.DesiredService{}, err
 	}
+	var added []string
 	if includeEnv {
-		applyPromoteEnv(&target, res.source, buildPromoteDiff(res.source, res.target))
+		d := buildPromoteDiff(res.source, res.target)
+		applyPromoteEnv(&target, res.source, d)
+		added = d.EnvAdded
 	}
 	// Same registry check the approval path runs; inconclusive checks pass.
 	if rt.verifyPromotionDigest(ctx, image) != nil {
 		return store.DesiredService{}, errPromoteImageGone
+	}
+	if err := rt.protectPromotedEnv(ctx, res.source.Name, target.Name, added, nil); err != nil {
+		return store.DesiredService{}, err
 	}
 	undo := func() {}
 	if rel != nil {

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { EmptyArt } from '@/components/ui/empty-art'
 import { cn } from '@/lib/utils'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { useRegisterPageTitle } from './shell/pageTitleStore'
@@ -14,6 +15,7 @@ function namespaceOf(key: string): string {
 
 export function PageBanner({
   icon,
+  art: artSrc,
   titleKey,
   titleText,
   descriptionKey,
@@ -23,6 +25,8 @@ export function PageBanner({
   className,
 }: {
   icon?: ReactNode
+  /** Static artwork replaces the large icon on first-run banners. */
+  art?: string
   titleKey: string
   titleText?: string
   descriptionKey: string
@@ -42,10 +46,11 @@ export function PageBanner({
   useRegisterPageTitle(title)
   const compact = size === 'compact'
   // Art is reserved for the hero size; compact is a plain title row.
-  const art = !compact && Boolean(icon)
+  const showHeroArt = !compact && artSrc
+  const showIcon = !compact && !showHeroArt && Boolean(icon)
 
   // The icon keeps its true shape: depth comes from a rim light, contact and cast shadows and a floor shadow, never a perspective warp.
-  const iconArt = art ? (
+  const iconArt = showIcon ? (
     <div
       aria-hidden="true"
       className={cn(
@@ -72,17 +77,25 @@ export function PageBanner({
         compact
           ? 'rounded-xl bg-card shadow-(--glinr-elev-1)'
           : 'rounded-2xl border border-border bg-card sm:flex-nowrap sm:items-center',
+        showHeroArt && 'sm:flex-wrap',
         className,
       )}
     >
-      {iconArt}
+      {showHeroArt ? (
+        <div aria-hidden="true" className="hidden shrink-0 pl-3 sm:block">
+          <EmptyArt src={artSrc} className="size-24" />
+        </div>
+      ) : (
+        iconArt
+      )}
       <div
         className={cn(
           'z-10 flex min-w-0 flex-1 gap-x-3',
           compact
             ? 'min-h-16 flex-wrap items-center px-4 py-2.5'
             : 'min-h-20 flex-col justify-center gap-y-1 px-5 py-4',
-          art && 'sm:pl-24',
+          showIcon && 'sm:pl-24',
+          showHeroArt && 'sm:basis-80 sm:pl-2',
         )}
       >
         <div
@@ -116,7 +129,12 @@ export function PageBanner({
           </div>
         </div>
         {compact ? null : (
-          <p className="line-clamp-2 max-w-prose text-sm text-muted-foreground">
+          <p
+            className={cn(
+              'max-w-prose text-sm text-muted-foreground',
+              !showHeroArt && 'line-clamp-2',
+            )}
+          >
             {description}
           </p>
         )}
@@ -125,6 +143,7 @@ export function PageBanner({
         <div
           className={cn(
             'z-10 flex shrink-0 flex-wrap items-center gap-2 px-4 pb-4 sm:ml-auto sm:justify-end sm:self-center sm:px-5 sm:py-4',
+            showHeroArt && 'min-w-0 max-w-full sm:pt-0 lg:pt-4',
           )}
         >
           {action}

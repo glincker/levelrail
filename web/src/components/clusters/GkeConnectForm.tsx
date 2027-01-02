@@ -1,9 +1,11 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useTextFilePick } from '../../hooks/useTextFilePick'
 import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Field, FieldError } from '@/components/ui/field'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import { BetaBadge } from './BetaBadge'
@@ -69,6 +71,8 @@ export function GkeConnectForm({
 }>) {
   const { t } = useTranslation('clusters')
   const connect = useConnectCluster()
+  const caPick = useTextFilePick()
+  const keyPick = useTextFilePick()
   const caFileRef = useRef<HTMLInputElement>(null)
   const keyFileRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState('')
@@ -95,11 +99,13 @@ export function GkeConnectForm({
     !connect.isPending
 
   async function readCa(file: File | undefined) {
-    if (file) setCa(await file.text())
+    const text = await caPick.read(file)
+    if (text !== null) setCa(text)
   }
 
   async function readKey(file: File | undefined) {
-    if (file) setKey(await file.text())
+    const text = await keyPick.read(file)
+    if (text !== null) setKey(text)
   }
 
   function submit(e: FormEvent) {
@@ -157,7 +163,7 @@ export function GkeConnectForm({
       </div>
 
       <div className="grid gap-3 md:grid-cols-3">
-        <div className="flex flex-col gap-1">
+        <Field className="gap-1">
           <Label htmlFor="gke-name">{t('connect.name')}</Label>
           <Input
             id="gke-name"
@@ -170,9 +176,11 @@ export function GkeConnectForm({
             }}
           />
           {taken ? (
-            <p className="text-xs text-destructive">{t('connect.nameTaken')}</p>
+            <FieldError className="text-xs">
+              {t('connect.nameTaken')}
+            </FieldError>
           ) : null}
-        </div>
+        </Field>
         <div className="flex flex-col gap-1 md:col-span-2">
           <Label htmlFor="gke-server">{t('gke.server')}</Label>
           <Input
@@ -235,6 +243,11 @@ export function GkeConnectForm({
             setCa(e.target.value)
           }}
         />
+        {caPick.error ? (
+          <p role="alert" className="text-xs text-destructive">
+            {caPick.error}
+          </p>
+        ) : null}
         <p className="text-xs text-muted-foreground">{t('gke.caHint')}</p>
       </div>
 
@@ -276,6 +289,11 @@ export function GkeConnectForm({
             setKey(e.target.value)
           }}
         />
+        {keyPick.error ? (
+          <p role="alert" className="text-xs text-destructive">
+            {keyPick.error}
+          </p>
+        ) : null}
         {keyBad ? (
           <p role="status" className="text-xs text-destructive">
             {t('gke.keyInvalid')}

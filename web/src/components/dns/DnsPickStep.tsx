@@ -101,7 +101,7 @@ export function DnsPickStep({
       )}
       {adding ? (
         <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
-          <div className="min-w-0 flex-1 space-y-1">
+          <div className="max-w-md min-w-0 flex-1 space-y-1">
             <Label htmlFor="dns-new-domain" className="text-xs">
               {t('pick.addLabel')}
             </Label>

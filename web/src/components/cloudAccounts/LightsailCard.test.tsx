@@ -24,6 +24,7 @@ vi.mock('../../queries/cloudLightsail', () => ({
   }),
   useAwsLightsailAction: () => ({
     mutate,
+    reset: vi.fn(),
     isPending: false,
     isError: false,
     error: null,
@@ -51,7 +52,17 @@ describe('LightsailCard', () => {
     await userEvent.click(
       screen.getByRole('button', { name: 'services.lightsail.stop' }),
     )
-    expect(mutate).toHaveBeenCalledWith({ kind: 'stop', name: 'web' })
+    expect(mutate).not.toHaveBeenCalled()
+    await userEvent.click(
+      screen
+        .getAllByRole('button', { name: 'services.lightsail.stop' })
+        .at(-1) as HTMLElement,
+    )
+    expect(mutate).toHaveBeenCalledWith(
+      { kind: 'stop', name: 'web' },
+      expect.anything(),
+    )
+    await userEvent.keyboard('{Escape}')
     expect(
       screen.queryByRole('button', { name: 'services.lightsail.delete' }),
     ).toBeNull()

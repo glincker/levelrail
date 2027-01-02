@@ -21,7 +21,7 @@ func TestWithWindowsListsMaintenanceWithoutTarget(t *testing.T) {
 			StartsAt: now.Add(time.Hour), EndsAt: now.Add(2 * time.Hour), Message: "details"},
 		{ID: "mw_2", Title: "Now", Scope: store.MaintenanceScopeAll, StartsAt: now.Add(-time.Hour), EndsAt: now.Add(time.Hour)},
 	}}
-	v := s.withWindows(context.Background(), View{Components: []ComponentView{{Name: "web", Status: Operational}}}, now, recentWindow)
+	v := s.withWindows(context.Background(), View{Components: []ComponentView{{Name: "web", Status: Operational}}}, now, recentWindow, false)
 
 	if len(v.Maintenance) != 2 {
 		t.Fatalf("maintenance = %d entries, want 2", len(v.Maintenance))
@@ -50,7 +50,7 @@ func TestWithWindowsOngoingLifecycle(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			s := &Service{windows: fakeWindows{tt.w}}
-			v := s.withWindows(context.Background(), View{}, now, recentWindow)
+			v := s.withWindows(context.Background(), View{}, now, recentWindow, false)
 			if len(v.Maintenance) != 1 {
 				t.Fatalf("entries = %d", len(v.Maintenance))
 			}
@@ -59,5 +59,17 @@ func TestWithWindowsOngoingLifecycle(t *testing.T) {
 				t.Fatalf("entry = %+v", m)
 			}
 		})
+	}
+}
+
+func TestWithWindowsExtraPageShowsInstanceWideOnly(t *testing.T) {
+	now := time.Date(2026, 10, 14, 12, 0, 0, 0, time.UTC)
+	s := &Service{windows: fakeWindows{
+		{ID: "mw_1", Title: "App only", Scope: store.MaintenanceScopeApp, Target: "secret-app", StartsAt: now, EndsAt: now.Add(time.Hour)},
+		{ID: "mw_2", Title: "Everything", Scope: store.MaintenanceScopeAll, StartsAt: now, EndsAt: now.Add(time.Hour)},
+	}}
+	v := s.withWindows(context.Background(), View{}, now, recentWindow, true)
+	if len(v.Maintenance) != 1 || v.Maintenance[0].ID != "mw_2" {
+		t.Fatalf("maintenance = %+v", v.Maintenance)
 	}
 }

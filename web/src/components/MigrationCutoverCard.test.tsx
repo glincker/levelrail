@@ -84,7 +84,7 @@ describe('MigrationCutoverCard', () => {
     )
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/v1/migration/cutover?target_ip=203.0.113.10',
-      undefined,
+      expect.anything(),
     )
     expect(
       screen.getByText('Set A app.example.com to 203.0.113.10 (TTL 300)'),

@@ -1,0 +1,30 @@
+{
+  "title": "アップグレードのリハーサル",
+  "description": "最新のバックアップを一時コピーに復元し、そのコピーをアップグレードしてから削除します。このデータベースには影響しません。",
+  "versionLabel": "移行先バージョン",
+  "start": "リハーサルを開始",
+  "starting": "開始中...",
+  "cancel": "リハーサルを中止",
+  "rootOnly": "リハーサルの開始と中止はrootユーザーのみ可能です。",
+  "empty": "サーバー起動後、リハーサルはまだ実行されていません。",
+  "status": {
+    "running": "実行中",
+    "passed": "成功",
+    "failed": "失敗",
+    "refused": "未開始"
+  },
+  "failedStep": "失敗した工程: {{step}}",
+  "step": {
+    "create_copy": "コピーの作成",
+    "restore_backup": "バックアップの復元",
+    "upgrade": "コピーのアップグレード",
+    "verify": "コピーの確認",
+    "cleanup": "コピーの削除"
+  },
+  "duration": {
+    "restore": "復元時間 {{value}}",
+    "upgrade": "アップグレード時間 {{value}}",
+    "total": "合計時間 {{value}}"
+  },
+  "leftBehind": "コピー {{copy}} が残っている可能性があります: {{error}}"
+}

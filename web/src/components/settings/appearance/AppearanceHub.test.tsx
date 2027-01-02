@@ -48,3 +48,20 @@ describe('AppearanceHub', () => {
     ).toBeTruthy()
   })
 })
+
+describe('theme keyboard navigation', () => {
+  it('moves focus with Home and End and leaves browser shortcuts alone', () => {
+    setup()
+    const dark = screen.getByRole('radio', { name: /^Dark/ })
+    fireEvent.keyDown(dark, { key: 'ArrowLeft', altKey: true })
+    expect(dark).toHaveAttribute('aria-checked', 'true')
+    fireEvent.keyDown(dark, { key: 'End' })
+    const oled = screen.getByRole('radio', { name: /^OLED/ })
+    expect(oled).toHaveFocus()
+    expect(oled).toHaveAttribute('aria-checked', 'true')
+    fireEvent.keyDown(oled, { key: 'Home' })
+    const system = screen.getByRole('radio', { name: /^System/ })
+    expect(system).toHaveFocus()
+    expect(system).toHaveAttribute('aria-checked', 'true')
+  })
+})

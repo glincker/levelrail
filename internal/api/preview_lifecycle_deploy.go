@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -306,6 +307,7 @@ func (rt *Router) seedPreviewFromPlan(ctx context.Context, source string, db sto
 	go func() { //nolint:gosec // outlives the webhook request: the restore waits for the new database to come up
 		seedCtx, cancel := context.WithTimeout(context.Background(), seedTimeout)
 		defer cancel()
+		defer safego.RecoverThen("preview seed restore", func() { rt.markSeedFailed(db.ID, errors.New(panicRunMessage)) })
 		if err := rt.cloneRestoreRunner.RunCloneRestore(seedCtx, historyID, source, db.DatabaseName, backupID, engine, container, controller); err != nil {
 			rt.logger.Error("api: preview seed restore failed", slog.String("error", err.Error()), slog.String("database", db.DatabaseName), slog.String("seed", source))
 			rt.markSeedFailed(db.ID, err)

@@ -61,13 +61,30 @@ type putEnvSettingsRequest struct {
 	StepUp             *stepUpProof     `json:"step_up,omitempty"`
 }
 
-// loosenedKeys lists variables that would stop being masked under next.
+// loosenedKeys lists variables that would stop being masked under next. A key that is empty or not in env
+// has no value to judge yet, so clearing its protection counts: a value promoted in later would arrive unmasked.
 func loosenedKeys(env map[string]string, prev, next map[string]bool) []string {
 	var out []string
 	for k, v := range env {
 		before, _ := envredact.Value(k, v, prev)
 		after, _ := envredact.Value(k, v, next)
 		if before == envredact.Placeholder && after != envredact.Placeholder {
+			out = append(out, k)
+		}
+	}
+	for k, sensitive := range prev {
+		if env[k] != "" || !sensitive {
+			continue
+		}
+		if _, kept := next[k]; !kept {
+			out = append(out, k)
+		}
+	}
+	for k, sensitive := range next {
+		if env[k] != "" || sensitive {
+			continue
+		}
+		if was, had := prev[k]; !had || was {
 			out = append(out, k)
 		}
 	}
@@ -87,6 +104,9 @@ func (rt *Router) handlePutEnvSettings(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	// Held from read to save, so a concurrent change to another key is not lost.
+	defer lockAppName(name)()
+	defer lockEnvSettings(name)()
 	if rt.refuseIfProtected(w, r, name) {
 		return
 	}

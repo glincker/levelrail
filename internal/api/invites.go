@@ -488,6 +488,10 @@ func (rt *Router) handleAcceptInvite(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Checked before the claim so a refusal does not spend the link.
+	if msg := rt.passwordProblem(r.Context(), "password", req.Password, inv.Email); msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
 	taken, err := rt.emailHasAccount(r.Context(), inv.Email)
 	if err != nil {
 		rt.internalError(w, "api: accept invite: look up user failed", err)

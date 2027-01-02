@@ -16,6 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { CopyButton } from '@/components/ui/copy-button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
@@ -115,6 +116,12 @@ export function EventWebhookCard({ webhook }: { webhook: EventWebhook }) {
         </CardTitle>
         <CardDescription className="break-all">
           {webhook.url}
+          <CopyButton
+            value={webhook.url}
+            variant="ghost"
+            className="mx-1 align-middle"
+            aria-label={t('card.copyUrl', { name: webhook.name })}
+          />
           {' · '}
           {webhook.events.length === 0
             ? t('card.allEvents')

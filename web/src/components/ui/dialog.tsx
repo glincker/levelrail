@@ -3,6 +3,7 @@
 import '@/styles/material.css'
 import * as React from 'react'
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
+import { useTranslation } from 'react-i18next'
 import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '@/lib/utils'
@@ -101,6 +102,7 @@ function DialogContent({
     /** Glass is the default; pass false for a solid surface. */
     glass?: boolean
   }) {
+  const { t } = useTranslation('common')
   // Direct header and footer stay outside the scroller; nested ones (in a form) stick within it.
   const items = React.Children.toArray(children)
   const isA = (node: React.ReactNode, type: React.ElementType) =>
@@ -141,7 +143,9 @@ function DialogContent({
               render={<CornerButton data-tab="close" />}
             >
               <XGlassIcon size="1.2em" />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">
+                {t('sheet.close', { defaultValue: 'Close' })}
+              </span>
             </DialogPrimitive.Close>
           </CornerTab>
         )}
@@ -171,6 +175,7 @@ function DialogFooter({
 }: React.ComponentProps<'div'> & {
   showCloseButton?: boolean
 }) {
+  const { t } = useTranslation('common')
   return (
     <div
       data-slot="dialog-footer"
@@ -183,7 +188,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close render={<Button variant="outline" />}>
-          Close
+          {t('sheet.close', { defaultValue: 'Close' })}
         </DialogPrimitive.Close>
       )}
     </div>

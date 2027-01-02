@@ -1,0 +1,26 @@
+{
+  "title": "Ports publiés",
+  "tip": "Ports supplémentaires de l’hôte pour le trafic TCP ou UDP sans passer par le proxy.",
+  "interface": "Adresse d’écoute",
+  "interfaceHint": "Où les ports écoutent, sauf si un port définit la sienne.",
+  "ip": "Adresse IP",
+  "empty": "Aucun port supplémentaire publié.",
+  "host": "Port hôte",
+  "container": "Port du conteneur",
+  "hostLabel": "Port hôte {{n}}",
+  "containerLabel": "Port du conteneur {{n}}",
+  "protocolLabel": "Protocole {{n}}",
+  "remove": "Retirer le port {{n}}",
+  "add": "Ajouter un port",
+  "save": "Enregistrer les ports",
+  "saving": "Enregistrement",
+  "saved": "Ports enregistrés.",
+  "portRange": "Saisissez un port entre 1 et 65535.",
+  "duplicate": "Ce port hôte avec ce protocole est déjà listé.",
+  "ipRequired": "Saisissez une adresse IP.",
+  "bind": {
+    "private": "Privée",
+    "public": "Publique",
+    "custom": "IP précise"
+  }
+}

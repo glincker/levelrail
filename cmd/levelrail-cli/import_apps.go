@@ -272,11 +272,7 @@ func runImportAppsSession(ctx context.Context, client *Client, f importAppsFlags
 
 func printAppImportView(stdout, stderr io.Writer, jsonOut bool, v apiclient.AppImportView, title string) int {
 	if jsonOut {
-		if err := writeJSONValue(stdout, v); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitNetwork
-		}
-		return exitOK
+		return printJSONOrFail(stdout, stderr, v)
 	}
 	_, _ = fmt.Fprintf(stdout, "%s: %s\n\n", title, v.Platform)
 	tw := tabwriter.NewWriter(termWriter(stdout), 0, 4, 2, ' ', 0)
@@ -454,7 +450,7 @@ func runImportAppsTest(ctx context.Context, client *Client, f importAppsFlags, r
 		code = exitCheckFailed
 	}
 	if f.jsonOut {
-		if c := emitJSON(stdout, stderr, res); c != exitOK {
+		if c := printJSONOrFail(stdout, stderr, res); c != exitOK {
 			return c
 		}
 		return code

@@ -43,6 +43,7 @@ import { CacheWarningNote } from '../../../../../components/CacheWarningNote'
 import { DeployNewErrorTypes } from '../../../../../components/DeployNewErrorTypes'
 import { ApiChangesCard } from '../../../../../components/deployChanges/ApiChangesCard'
 import { PageCheckCard } from '../../../../../components/deployChanges/PageCheckCard'
+import { DeployImpactCard } from '../../../../../components/deployChanges/DeployImpactCard'
 import { SlowRoutesCard } from '../../../../../components/deployChanges/SlowRoutesCard'
 import { DeployQuickLinks } from '../../../../../components/DeployQuickLinks'
 import { SecretScanSection } from '../../../../../components/SecretScanSection'
@@ -473,6 +474,7 @@ function DeployLogsPage() {
       <DeployNewErrorTypes appName={name} startedAt={attempt.started_at} />
       {attempt.status === 'succeeded' ? (
         <>
+          <DeployImpactCard appName={name} deployId={deployId} />
           <SlowRoutesCard appName={name} deployId={deployId} />
           <ApiChangesCard
             appName={name}

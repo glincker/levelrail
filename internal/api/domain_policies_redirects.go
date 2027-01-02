@@ -209,7 +209,9 @@ func (rt *Router) canonicalState(ctx context.Context, svc *store.DesiredService,
 	st := canonicalState{Counterpart: twin, Preset: trafficpolicy.PresetServeBoth}
 	st.CounterpartAttached = slices.Contains(svc.Domains, twin)
 	if !st.CounterpartAttached {
-		if owner := rt.domainOwner(ctx, twin); owner != "" {
+		if owner, err := rt.domainOwner(ctx, twin); err != nil {
+			rt.logger.Warn("api: canonical hint owner check failed", slog.String("domain", twin), slog.String("error", err.Error()))
+		} else if owner != "" {
 			st.AttachedElsewhere = visibleAppLabel(canSee, owner, owner)
 		}
 		st.DNSHint = dnsHintFor(domain, twin)
@@ -232,17 +234,17 @@ func dnsHintFor(domain, twin string) string {
 	return fmt.Sprintf("Point %s (A and AAAA records) at the same addresses as %s; a CNAME is not allowed at the zone apex.", twin, domain)
 }
 
-func (rt *Router) domainOwner(ctx context.Context, domain string) string {
+func (rt *Router) domainOwner(ctx context.Context, domain string) (string, error) {
 	services, err := rt.apps.ListDesiredServices(ctx)
 	if err != nil {
-		return ""
+		return "", fmt.Errorf("list apps: %w", err)
 	}
 	for _, svc := range services {
 		if slices.Contains(svc.Domains, domain) {
-			return svc.Name
+			return svc.Name, nil
 		}
 	}
-	return ""
+	return "", nil
 }
 
 func (rt *Router) handleGetDomainRedirects(w http.ResponseWriter, r *http.Request) {
@@ -409,7 +411,12 @@ func (rt *Router) ensureCounterpart(w http.ResponseWriter, r *http.Request, app,
 		writeError(w, http.StatusConflict, fmt.Sprintf("%s is only in an environment's domains; add %s to that environment first", domain, twin))
 		return errCanonicalConflict
 	}
-	if owner := rt.domainOwner(ctx, twin); owner != "" {
+	owner, err := rt.domainOwner(ctx, twin)
+	if err != nil {
+		rt.internalError(w, "api: canonical owner check failed", err, slog.String("domain", twin))
+		return err
+	}
+	if owner != "" {
 		writeError(w, http.StatusConflict, fmt.Sprintf("%s belongs to %s; remove it there first", twin, visibleAppLabel(rt.appCanSee(r), owner, "app "+owner)))
 		return errCanonicalConflict
 	}

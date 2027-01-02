@@ -12,6 +12,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/healthpreset"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/kit/probe"
 )
 
@@ -85,12 +86,13 @@ type probeFlags struct {
 	which, path, exec, scheme, host, followRedirects, expectedStatus, preset string
 	interval, timeout, readyTimeout                                          string
 	tlsSkipVerify, tcp                                                       bool
-	failures                                                                 int
+	failures, port                                                           int
 }
 
 func (f *probeFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&f.which, "probe", "", "which probe to set: readiness, liveness or startup (required)")
 	fs.BoolVar(&f.tcp, "tcp", false, "healthy when a TCP connection to the service port opens, instead of --path or --exec")
+	fs.IntVar(&f.port, "port", 0, "container port an HTTP or TCP check dials (default the app port)")
 	fs.StringVar(&f.path, "path", "", "HTTP path to request, e.g. /healthz")
 	fs.StringVar(&f.exec, "exec", "", "command run inside the container through /bin/sh -c; exit 0 means healthy")
 	fs.StringVar(&f.scheme, "scheme", "", "http (default) or https")
@@ -136,6 +138,7 @@ func (f probeFlags) toProbe() (serviceProbe, error) {
 		return serviceProbe{}, fmt.Errorf("--timeout: %w", err)
 	}
 	p := serviceProbe{
+		Port: f.port,
 		Path: path, Scheme: f.scheme, Host: f.host, TLSSkipVerify: f.tlsSkipVerify, TCP: f.tcp,
 		ExpectedStatus: f.expectedStatus, Interval: interval.Nanoseconds(), Timeout: timeout.Nanoseconds(), Failures: failures,
 	}
@@ -154,6 +157,9 @@ func (f probeFlags) toProbe() (serviceProbe, error) {
 		ExpectedStatus: p.ExpectedStatus, Exec: p.Exec, TCP: p.TCP, Interval: interval, Timeout: timeout,
 	}
 	if err := cfg.Validate(); err != nil {
+		return serviceProbe{}, err
+	}
+	if err := spec.ValidateProbePort(p.Port, len(p.Exec) > 0); err != nil {
 		return serviceProbe{}, err
 	}
 	return p, nil
@@ -287,7 +293,7 @@ func printHealthDiscoveryTable(out io.Writer, result healthDiscoveryResponse) {
 		if a.Success {
 			status = "ok"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%dms\t%s\n", a.Path, status, a.LatencyMs, dashIfEmpty(a.Error))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%dms\t%s\n", a.Path, status, a.LatencyMs, orDash(a.Error))
 	}
 	_ = tw.Flush()
 	if result.Found != "" {
@@ -322,7 +328,11 @@ func printProbeHuman(out io.Writer, label string, p *serviceProbe) {
 func describeProbe(p serviceProbe) string {
 	var b strings.Builder
 	if p.TCP {
-		b.WriteString("tcp connect to the service port")
+		if p.Port > 0 {
+			fmt.Fprintf(&b, "tcp connect to port %d", p.Port)
+		} else {
+			b.WriteString("tcp connect to the service port")
+		}
 	} else if len(p.Exec) > 0 {
 		b.WriteString("exec " + probe.DescribeCommand(p.Exec))
 	} else {
@@ -336,6 +346,9 @@ func describeProbe(p serviceProbe) string {
 		}
 		fmt.Fprintf(&b, "GET %s://%s%s", scheme, host, p.Path)
 		opts := []string{"expect " + defaultString(p.ExpectedStatus, probe.DefaultExpectedStatus)}
+		if p.Port > 0 {
+			opts = append(opts, "port "+strconv.Itoa(p.Port))
+		}
 		if p.FollowRedirects != nil && !*p.FollowRedirects {
 			opts = append(opts, "redirects not followed")
 		}

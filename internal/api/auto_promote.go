@@ -252,7 +252,13 @@ func (rt *Router) evaluateAutoPromote(ctx context.Context, st autoPromoteStore, 
 		return ev, err
 	}
 	f.Healthy, f.RemainingSeconds = ev.soak.Healthy, ev.soak.RemainingSeconds
-	f.DeployRunning = rt.hasRunningDeployAttempt(ctx, s.AppName) || rt.hasRunningDeployAttempt(ctx, s.TargetApp)
+	for _, app := range []string{s.AppName, s.TargetApp} {
+		running, err := rt.runningDeployAttempt(ctx, app)
+		if err != nil {
+			return ev, fmt.Errorf("check running deploy: %w", err)
+		}
+		f.DeployRunning = f.DeployRunning || running
+	}
 	blockers, err := rt.promoteBlockers(ctx, res.source)
 	if err != nil {
 		return ev, err
@@ -368,7 +374,7 @@ func (rt *Router) executeAutoPromote(ctx context.Context, st autoPromoteStore, s
 // holdAutoPromotion files the normal approval, attributed to whoever enabled
 // the switch; they and everyone behind the release cannot approve it.
 func (rt *Router) holdAutoPromotion(ctx context.Context, s store.AppAutoPromote, ev autoPromoteEval, people []string) (string, error) {
-	snapshot, err := promoteEnvSnapshot(ev.res.source, ev.res.target, false)
+	snapshot, err := rt.promoteEnvSnapshot(ctx, ev.res.source, ev.res.target, false)
 	if err != nil {
 		return "", fmt.Errorf("snapshot env: %w", err)
 	}

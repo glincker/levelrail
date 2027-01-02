@@ -35,6 +35,7 @@ export interface InstanceDraft {
   idle: number
   lifetime: number
   remember: number
+  rememberIdle: number
   sessions: number
   notice: number
 }
@@ -70,14 +71,17 @@ export const INSTANCE_PROFILES: Record<ProfileId, InstanceDraft> = {
   relaxed: {
     idle: DAY,
     lifetime: 7 * DAY,
-    remember: 30 * DAY,
+    remember: 90 * DAY,
+    rememberIdle: 30 * DAY,
     sessions: 0,
     notice: 5 * MINUTE,
   },
+  // The server's defaults.
   balanced: {
     idle: 8 * HOUR,
     lifetime: DAY,
-    remember: 0,
+    remember: 30 * DAY,
+    rememberIdle: 7 * DAY,
     sessions: 0,
     notice: 5 * MINUTE,
   },
@@ -85,6 +89,7 @@ export const INSTANCE_PROFILES: Record<ProfileId, InstanceDraft> = {
     idle: 30 * MINUTE,
     lifetime: 8 * HOUR,
     remember: 0,
+    rememberIdle: 7 * DAY,
     sessions: 3,
     notice: 5 * MINUTE,
   },
@@ -101,6 +106,16 @@ export function matchProfile<T extends object>(
         ([key, value]) => draft[key as keyof T] === value,
       ),
     ) ?? null
+  )
+}
+
+export function matchInstanceProfile(draft: InstanceDraft): ProfileId | null {
+  // With keeping off, its idle limit changes nothing.
+  return matchProfile(
+    INSTANCE_PROFILES,
+    draft.remember === 0
+      ? { ...draft, rememberIdle: INSTANCE_PROFILES.strict.rememberIdle }
+      : draft,
   )
 }
 
@@ -141,6 +156,7 @@ export function instanceDraftOf(p: InstanceSessionPolicy): InstanceDraft {
     idle: ms(p.idle_timeout),
     lifetime: ms(p.max_lifetime),
     remember: p.remember_days * DAY,
+    rememberIdle: ms(p.remember_idle ?? ''),
     sessions: p.max_concurrent_sessions,
     notice: ms(p.expiry_notice),
   }
@@ -151,6 +167,10 @@ export function instanceInputOf(d: InstanceDraft): InstanceSessionPolicyInput {
     idle_timeout: toGo(d.idle),
     max_lifetime: toGo(d.lifetime),
     remember_days: Math.round(d.remember / DAY),
+    // An unfinished value in the hidden field must not be saved as "no limit".
+    ...(Number.isNaN(d.rememberIdle)
+      ? {}
+      : { remember_idle: toGo(d.rememberIdle) }),
     max_concurrent_sessions: d.sessions,
     expiry_notice: toGo(d.notice),
   }

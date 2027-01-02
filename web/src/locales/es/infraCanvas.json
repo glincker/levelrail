@@ -421,7 +421,8 @@
     "renameLabel": "Nuevo nombre de la vista {{name}}",
     "renameSave": "Guardar nombre",
     "applied": "Cambiado a la vista {{name}}",
-    "failed": "No se pudieron actualizar las vistas guardadas."
+    "failed": "No se pudieron actualizar las vistas guardadas.",
+    "deleted": "Vista eliminada"
   },
   "quick": {
     "title": "Acciones rápidas de {{name}}",

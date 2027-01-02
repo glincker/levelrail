@@ -31,3 +31,24 @@ func TestReconfigureKeepsHandEdits(t *testing.T) {
 		t.Fatalf("changes = %+v", changes)
 	}
 }
+
+func TestReconfigureDomainDefaultSurvivesOperatorValue(t *testing.T) {
+	m := Manifest{
+		ID:      "x",
+		Env:     []EnvPrompt{{Key: "PUBLIC_URL", Default: "http://localhost:8000"}},
+		Compose: "services:\n  x:\n    image: x:1\n    environment:\n      PUBLIC_URL: ${SERVICE_URL_X:-${PUBLIC_URL}}\n",
+	}
+	installed, err := m.Render(InstallInput{Env: map[string]string{"PUBLIC_URL": "https://a.example.com"}}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for value, want := range map[string]string{
+		"https://b.example.com": "PUBLIC_URL: https://b.example.com",
+		"http://localhost:8000": "PUBLIC_URL: ${SERVICE_URL_X:-http://localhost:8000}",
+	} {
+		body, _, kept, err := m.Reconfigure([]byte(installed), map[string]string{"PUBLIC_URL": value}, nil)
+		if err != nil || len(kept) != 0 || !strings.Contains(string(body), want) {
+			t.Errorf("Reconfigure(%q) = %q, %v, %v; want %q", value, body, kept, err, want)
+		}
+	}
+}

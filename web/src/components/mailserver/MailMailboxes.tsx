@@ -1,4 +1,4 @@
-import { NativeSelect } from '@/components/ui/native-select'
+import { MailSelect } from './mailPanelUi'
 import { useCallback, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -21,6 +21,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ApiError } from '@/lib/apiError'
+import { useErrorText } from '@/lib/errorText'
 import { useCanWriteSensitive } from '../../hooks/useCanWriteSensitive'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { useStepUpGate } from '../../hooks/useStepUpGate'
@@ -86,16 +87,15 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
     password: string
   } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const errorText = useErrorText()
   const onError = useCallback(
     (e: unknown) =>
       setError(
         e instanceof ApiError && e.status === 403
           ? t('mbx.actionForbidden')
-          : e instanceof Error
-            ? e.message
-            : t('mailboxes.failed'),
+          : errorText(e).message,
       ),
-    [t],
+    [t, errorText],
   )
   const gate = useStepUpGate(onError)
 
@@ -222,18 +222,13 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
             placeholder={t('mbx.add.hint')}
           />
           {choices.length > 1 ? (
-            <NativeSelect
+            <MailSelect
               aria-label={t('mbx.add.domainLabel')}
               className="min-w-40"
               value={chosen}
-              onChange={(e) => setDomain(e.target.value)}
-            >
-              {choices.map((d) => (
-                <option key={d} value={d}>
-                  @{d}
-                </option>
-              ))}
-            </NativeSelect>
+              onChange={setDomain}
+              options={choices.map((d) => ({ value: d, label: `@${d}` }))}
+            />
           ) : (
             <Badge
               variant="muted"
@@ -245,19 +240,16 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
             </Badge>
           )}
           {manyUsers ? (
-            <NativeSelect
+            <MailSelect
               aria-label={t('mbx.add.user')}
               className="w-40"
               value={linked}
-              onChange={(e) => setLinked(e.target.value)}
-            >
-              <option value="">{t('mailboxes.form.noUser')}</option>
-              {users?.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.email}
-                </option>
-              ))}
-            </NativeSelect>
+              onChange={setLinked}
+              options={[
+                { value: '', label: t('mailboxes.form.noUser') },
+                ...(users ?? []).map((u) => ({ value: u.id, label: u.email })),
+              ]}
+            />
           ) : null}
           <span className="ml-auto flex items-center gap-1" title={writeWhy}>
             <Button
@@ -330,16 +322,15 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
                 onChange={(e) => setQ(e.target.value)}
               />
             </div>
-            <NativeSelect
+            <MailSelect
               aria-label={t('mbx.filter')}
-
               value={filter}
-              onChange={(e) => setFilter(e.target.value as Filter)}
-            >
-              <option value="all">{t('mbx.all')}</option>
-              <option value="active">{t('mbx.active')}</option>
-              <option value="suspended">{t('mbx.suspended')}</option>
-            </NativeSelect>
+              onChange={(v) => setFilter(v as Filter)}
+              options={(['all', 'active', 'suspended'] as const).map((v) => ({
+                value: v,
+                label: t(`mbx.${v}`),
+              }))}
+            />
           </div>
           {shown.length === 0 ? (
             <p className="py-4 text-center text-sm text-muted-foreground">
@@ -353,13 +344,13 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
               {shown.map((m) => (
                 <li
                   key={m.address}
-                  className="group flex items-center gap-2 px-2 py-1.5 hover:bg-muted/50"
+                  className="group flex flex-wrap items-center gap-1 px-2 py-1 hover:bg-muted/50"
                 >
                   <button
                     type="button"
                     onClick={() => setOpen(m.address)}
                     aria-label={t('mbx.details') + ': ' + m.address}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-md px-1 py-1 text-left focus-visible:outline-2 focus-visible:outline-ring"
+                    className="flex min-w-52 flex-1 items-center gap-3 rounded-md px-1 text-left focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     <span
                       aria-hidden="true"
@@ -382,6 +373,26 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
                     </span>
                     {chips(m)}
                   </button>
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    disabled={!canWrite}
+                    title={writeWhy}
+                    aria-label={`${t('mailboxes.reset')}: ${m.address}`}
+                    onClick={() => void reset(m)}
+                  >
+                    {t('mailboxes.reset')}
+                  </Button>
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    disabled={!canWrite}
+                    title={writeWhy}
+                    aria-label={`${t(m.suspended ? 'mailboxes.resume' : 'mailboxes.suspend')}: ${m.address}`}
+                    onClick={() => void toggle(m)}
+                  >
+                    {t(m.suspended ? 'mailboxes.resume' : 'mailboxes.suspend')}
+                  </Button>
                   <DropdownMenu>
                     <DropdownMenuTrigger
                       render={
@@ -397,20 +408,6 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => setOpen(m.address)}>
                         {t('mbx.details')}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        disabled={!canWrite}
-                        onClick={() => void reset(m)}
-                      >
-                        {t('mailboxes.reset')}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        disabled={!canWrite}
-                        onClick={() => void toggle(m)}
-                      >
-                        {m.suspended
-                          ? t('mailboxes.resume')
-                          : t('mailboxes.suspend')}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         disabled={!isRoot}

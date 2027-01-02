@@ -191,17 +191,10 @@ func runBuildsList(prog string, args []string, stdout, stderr io.Writer, lookupE
 			if b.QueuePosition > 0 {
 				st = fmt.Sprintf("queued #%d", b.QueuePosition)
 			}
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", b.ID, b.App, st, buildDuration(b), buildCache(b), buildDelta(b), buildNodeLabel(b.Node), buildOrDash(b.Platform))
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", b.ID, b.App, st, buildDuration(b), buildCache(b), buildDelta(b), buildNodeLabel(b.Node), orDash(b.Platform))
 		}
 		_ = tw.Flush()
 	})
-}
-
-func buildOrDash(s string) string {
-	if s == "" {
-		return "-"
-	}
-	return s
 }
 
 func runBuildsShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -226,7 +219,7 @@ func runBuildsShow(prog string, args []string, stdout, stderr io.Writer, lookupE
 		if driver != "" {
 			_, _ = fmt.Fprintf(stdout, "driver %s\n", driver)
 		}
-		_, _ = fmt.Fprintf(stdout, "duration %s, cache hit %s, image %s, node %s, platform %s\n", buildDuration(b), buildCache(b), buildDelta(b), buildNodeLabel(b.Node), buildOrDash(b.Platform))
+		_, _ = fmt.Fprintf(stdout, "duration %s, cache hit %s, image %s, node %s, platform %s\n", buildDuration(b), buildCache(b), buildDelta(b), buildNodeLabel(b.Node), orDash(b.Platform))
 		_, _ = fmt.Fprintf(stdout, "logs: %s apps deploys logs %s %s\n", prog, b.App, b.ID)
 		if b.Error != "" {
 			_, _ = fmt.Fprintf(stdout, "error: %s\n", b.Error)
@@ -403,7 +396,7 @@ func runBuildsCacheQuota(prog string, args []string, stdout, stderr io.Writer, l
 			if r.Partial {
 				note = "stopped early"
 			}
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d\t%d\t%s\n", r.App, r.Trigger, r.At.Local().Format(time.DateTime), humanBytes(r.FreedBytes), r.RemovedCount, r.SkippedInUse, buildOrDash(note))
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d\t%d\t%s\n", r.App, r.Trigger, r.At.Local().Format(time.DateTime), humanBytes(r.FreedBytes), r.RemovedCount, r.SkippedInUse, orDash(note))
 		}
 		_ = tw.Flush()
 	})

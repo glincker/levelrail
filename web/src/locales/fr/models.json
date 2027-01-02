@@ -425,7 +425,9 @@
       "placement": "Emplacement",
       "status": "État",
       "detail": "Détail"
-    }
+    },
+    "search": "Rechercher un modèle par nom",
+    "noMatch": "Aucun modèle ne correspond à « {{term}} »."
   },
   "row": {
     "loaded": "Chargé",

@@ -7,6 +7,7 @@ import {
   InfoGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
 import { hrefForTarget } from '@/components/shell/notifications'
 import { WebhookSecretHost } from '@/components/status/actions/RotateWebhookAction'
 import type { AttentionSeverity } from '@/lib/attention'
@@ -54,9 +55,22 @@ export function AttentionWidget() {
 
 function AttentionList() {
   const { t } = useTranslation('dashboards')
-  const { items, isLoading } = useAttentionItems()
+  const { t: td } = useTranslation('dashboard')
+  const { t: tc } = useTranslation('common')
+  const { items, isLoading, incomplete, refresh } = useAttentionItems()
   if (isLoading) return <WidgetSkeleton />
+  const partial = incomplete ? (
+    <div className="flex flex-wrap items-center gap-2">
+      <p role="alert" className="text-sm text-tone-warning">
+        {td('strip.unchecked')}
+      </p>
+      <Button type="button" size="sm" variant="outline" onClick={refresh}>
+        {tc('routeError.unreachable.retry')}
+      </Button>
+    </div>
+  ) : null
   if (items.length === 0) {
+    if (partial) return partial
     return (
       <p className="flex items-center gap-2 text-sm text-tone-success">
         <CircleCheckGlassIcon aria-hidden="true" className="size-5" />
@@ -66,6 +80,7 @@ function AttentionList() {
   }
   return (
     <div className="space-y-2">
+      {partial}
       <ul className="space-y-1.5 text-sm">
         {items.slice(0, MAX_ITEMS).map((i) => {
           const { Icon, cls, row } = SEVERITY[i.severity]

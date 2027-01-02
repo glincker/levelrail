@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 )
@@ -101,4 +102,18 @@ func (db *DB) ListVolumeCloneRestoresPage(ctx context.Context, sourceServiceName
 		return nil, fmt.Errorf("store: iterate volume clone restore rows: %w", err)
 	}
 	return out, nil
+}
+
+// GetVolumeCloneRestore reads one row by id.
+func (db *DB) GetVolumeCloneRestore(ctx context.Context, id string) (VolumeCloneRestore, error) {
+	var h VolumeCloneRestore
+	err := db.QueryRowContext(ctx, `SELECT id, source_service_name, source_volume_name, new_volume_name, backup_history_id, status, error, started_at, finished_at FROM volume_clone_restores WHERE id = ?`, id).
+		Scan(&h.ID, &h.SourceServiceName, &h.SourceVolumeName, &h.NewVolumeName, &h.BackupHistoryID, &h.Status, &h.Error, &h.StartedAt, &h.FinishedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return h, ErrVolumeCloneRestoreNotFound
+	}
+	if err != nil {
+		return VolumeCloneRestore{}, fmt.Errorf("store: get volume_clone_restores %q: %w", id, err)
+	}
+	return h, nil
 }

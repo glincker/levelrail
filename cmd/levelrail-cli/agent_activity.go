@@ -78,7 +78,7 @@ func runAgentActivity(prog string, args []string, stdout, stderr io.Writer, look
 			if e.ApprovalID != "" {
 				approval = e.ApprovalDecision + " " + e.ApprovalID
 			}
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%d\t%s\n", e.CreatedAt, who, dashIfEmpty(e.ClientKind), e.Method, e.Path, e.StatusCode, approval)
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%d\t%s\n", e.CreatedAt, who, orDash(e.ClientKind), e.Method, e.Path, e.StatusCode, approval)
 		}
 		_ = tw.Flush()
 	})
@@ -97,7 +97,7 @@ func runAgentReport(client *Client, days int, stdout, stderr io.Writer, jsonOut 
 		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "AGENT\tCHANGES\tHELD\tREFUSED\tFAILED\tUNDONE\tTOUCHED")
 		for _, a := range report.Agents {
-			_, _ = fmt.Fprintf(tw, "%s\t%d\t%d\t%d\t%d\t%d\t%s\n", a.Agent, a.Changes, a.Held, a.Refused, a.Failed, a.Undone, dashIfEmpty(strings.Join(a.Targets, ", ")))
+			_, _ = fmt.Fprintf(tw, "%s\t%d\t%d\t%d\t%d\t%d\t%s\n", a.Agent, a.Changes, a.Held, a.Refused, a.Failed, a.Undone, orDash(strings.Join(a.Targets, ", ")))
 		}
 		_ = tw.Flush()
 		if report.Truncated {

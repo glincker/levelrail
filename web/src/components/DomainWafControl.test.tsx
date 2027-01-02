@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DomainWafControl } from './DomainWafControl'
@@ -154,6 +154,40 @@ describe('DomainWafControl', () => {
       expect(body.waf_mode).toBe('detect')
       expect(body.rate_limit_rps).toBe(0)
     })
+  })
+})
+
+describe('turning off', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('asks first and sends nothing until confirmed', async () => {
+    const fetchMock = vi.fn<
+      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
+    >(() =>
+      Promise.resolve(
+        fakeJsonResponse({
+          domain: 'app.example.com',
+          waf_enabled: true,
+          waf_mode: 'block',
+          rate_limit_enabled: false,
+          rate_limit_rps: 0,
+          rate_limit_burst: 0,
+        }),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    renderControl()
+    const removed = () =>
+      fetchMock.mock.calls.filter(([, init]) => init?.method === 'DELETE')
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Edit' }))
+    await user.click(screen.getByRole('button', { name: 'Turn off' }))
+    const dialog = screen.getByRole('dialog')
+    expect(removed()).toHaveLength(0)
+    await user.click(within(dialog).getByRole('button', { name: 'Turn off' }))
+    await waitFor(() => expect(removed()).toHaveLength(1))
   })
 })
 

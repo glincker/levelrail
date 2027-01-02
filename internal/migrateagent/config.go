@@ -2,8 +2,9 @@ package migrateagent
 
 import (
 	"os"
-	"strconv"
 	"time"
+
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 // Config holds the env-tunable limits of the migration agent.
@@ -35,10 +36,7 @@ const (
 func clamp(d, lo, hi time.Duration) time.Duration { return min(max(d, lo), hi) }
 
 func envDuration(key string, def time.Duration) time.Duration {
-	if d, err := time.ParseDuration(os.Getenv(key)); err == nil && d > 0 {
-		return d
-	}
-	return def
+	return envnum.DurationPos(os.Getenv(key), def)
 }
 
 // ConfigFromEnv reads APP_MIGRATION_ENROLL_RATE, APP_MIGRATION_ENROLL_WINDOW,
@@ -46,10 +44,7 @@ func envDuration(key string, def time.Duration) time.Duration {
 // APP_MIGRATION_REQUEST_TIMEOUT and APP_DOCKER_VOLUMES_DIR, clamping the
 // durations so a typo can neither disable expiry nor make tokens unusable.
 func envInt(key string, def int) int {
-	if n, err := strconv.Atoi(os.Getenv(key)); err == nil && n > 0 {
-		return n
-	}
-	return def
+	return envnum.IntPos(os.Getenv(key), def)
 }
 
 // ConfigFromEnv reads the agent settings from APP_* environment variables.

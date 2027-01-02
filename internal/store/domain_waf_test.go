@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"reflect"
 	"testing"
 )
 
@@ -33,7 +34,7 @@ func TestDomainWAF_SetGetClear_RoundTrips(t *testing.T) {
 		t.Fatal("found = false, want true after SetDomainWAF")
 	}
 	want := DomainWAF{Domain: "app.example.com", WAFEnabled: true, WAFMode: DomainWAFModeBlock, RateLimitRPS: 10, RateLimitBurst: 20}
-	if got != want {
+	if !reflect.DeepEqual(got, want) {
 		t.Errorf("GetDomainWAF() = %+v, want %+v", got, want)
 	}
 
@@ -49,7 +50,7 @@ func TestDomainWAF_SetGetClear_RoundTrips(t *testing.T) {
 		t.Fatal("found = false, want true after second SetDomainWAF")
 	}
 	want = DomainWAF{Domain: "app.example.com", WAFEnabled: false, WAFMode: DomainWAFModeDetect, RateLimitRPS: 0, RateLimitBurst: 0}
-	if got != want {
+	if !reflect.DeepEqual(got, want) {
 		t.Errorf("GetDomainWAF() (after update) = %+v, want %+v", got, want)
 	}
 
@@ -119,5 +120,30 @@ func TestListDomainWAF_OrderedByDomain(t *testing.T) {
 	}
 	if len(got) != 2 || got[0].Domain != "alpha.example.com" || got[1].Domain != "zeta.example.com" {
 		t.Errorf("ListDomainWAF() = %+v, want alpha then zeta", got)
+	}
+}
+
+func TestListDomainWAF_UnreadableExclusionsApplyEveryRule(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	domains := []string{"a.example.com", "b.example.com"}
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "img:v1", Port: 80, Domains: domains}); err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range domains {
+		if err := db.SetDomainWAF(ctx, d, true, DomainWAFModeBlock, 0, 0); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE domain_waf SET excluded_rule_ids = 'bad' WHERE domain = 'a.example.com'`); err != nil {
+		t.Fatal(err)
+	}
+	got, err := db.ListDomainWAF(ctx)
+	if err != nil || len(got) != 2 || len(got[0].ExcludedRuleIDs) != 0 || !got[0].WAFEnabled {
+		t.Fatalf("ListDomainWAF() = %+v, %v", got, err)
+	}
+	one, found, err := db.GetDomainWAF(ctx, "a.example.com")
+	if err != nil || !found || len(one.ExcludedRuleIDs) != 0 || !one.WAFEnabled {
+		t.Fatalf("GetDomainWAF() = %+v, %v, %v", one, found, err)
 	}
 }

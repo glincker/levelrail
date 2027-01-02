@@ -1,5 +1,6 @@
 // tag: 70ff6af62ac8
 
+import { LoadError } from './LoadError'
 import { cloneElement, lazy, Suspense, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { SectionTitle } from '@/components/ui/typography'
@@ -196,7 +197,7 @@ export function CreateResourceWizard({
   const searchRef = useRef<HTMLInputElement>(null)
   // Optional convenience, see useDatabaseEnginesOptional's own doc
   // comment: a slow/failed fetch just means step 1 shows the fixed
-  // options without any database cards yet, never a blocked dialog.
+  // options and a retry line, never a blocked dialog.
   const engineList = useDatabaseEnginesOptional()
   const engines = engineList.data ?? []
   const isFixedOption = (value: string): value is FixedWizardOption =>
@@ -466,6 +467,12 @@ export function CreateResourceWizard({
                   <SectionTitle as="h3">
                     {t('wizard.tabDatabases')}
                   </SectionTitle>
+                ) : null}
+                {engineList.isError && engineList.data === undefined ? (
+                  <LoadError
+                    error={engineList.error}
+                    onRetry={() => void engineList.refetch()}
+                  />
                 ) : null}
                 <DatabasePicker
                   entries={pickerEntries}

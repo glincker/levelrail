@@ -47,6 +47,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesNotes(prog, rest, stdout, stderr, lookupEnv)
 	case "list":
 		return runDatabasesList(prog, rest, stdout, stderr, lookupEnv)
+	case "open":
+		return runDashboardOpen(prog, "databases", "database name", rest, stdout, stderr, lookupEnv)
 	case "get":
 		return runDatabasesGet(prog, rest, stdout, stderr, lookupEnv)
 	case "delete":
@@ -199,6 +201,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesSetResources(prog, rest, stdout, stderr, lookupEnv)
 	case "set-version":
 		return runDatabasesSetVersion(prog, rest, stdout, stderr, lookupEnv)
+	case "upgrade-rehearsal":
+		return runDatabasesUpgradeRehearsal(prog, rest, stdout, stderr, lookupEnv)
 	case "major-upgrade":
 		return runDatabasesMajorUpgrade(prog, rest, stdout, stderr, lookupEnv)
 	case "major-upgrades":
@@ -269,6 +273,7 @@ func databasesUsage(prog string) string {
   %[1]s databases import-hosted <name> (--from-env VAR | --from-stdin) [--writes-frozen] [--allow-large] [--create-missing-roles] [--dry-run] [flags]  copy a hosted Postgres (Heroku) into this database
   %[1]s databases list [flags]         list databases
   %[1]s databases get <name> [flags]   show one database
+  %[1]s databases open <name> [--print]   open its dashboard page
   %[1]s databases status <name> [flags]   show a database's current reconcile conditions
   %[1]s databases provision-stream <name> [flags]   follow a new database's provisioning live
   %[1]s databases delete <name> [flags]  stop and remove a database, keep its data volume (--force if apps use it)
@@ -303,7 +308,7 @@ func databasesUsage(prog string) string {
   %[1]s databases public-access set <name> [flags]    expose a database on a host port
   %[1]s databases public-access clear <name> [flags]  return a database to internal-network-only
   %[1]s databases credentials <name> [flags]  print the owner password (owner only, audited)
-  %[1]s databases users list|create|rotate|disable|enable|delete <name> ...  manage database logins
+  %[1]s databases users list|create|rotate|disable|enable|delete|app-login-create|app-login-delete <name> ...  manage database logins
   %[1]s databases rotate-password <name> [--link-copies] [--leave-copies] [--dry-run|--status|--every-days N] [flags]  rotate the owner password, restart linked apps
   %[1]s databases access temp|list|revoke|who|grant <name> ...  temporary credentials and who can access
   %[1]s databases network show|allow|deny|make-private|scope|tls <name> ...  reachability, allowed sources, scope, TLS
@@ -326,6 +331,7 @@ func databasesUsage(prog string) string {
   %[1]s databases set-resources <name> [--memory 512Mi] [--cpu 0.5] [flags]  apply memory/CPU limits
   %[1]s databases set-version <name> <version> [flags]  minor or patch image change, same data
   %[1]s databases major-upgrade <name> --version V [flags]  guarded Postgres, MySQL or MariaDB major upgrade with rollback snapshot
+  %[1]s databases upgrade-rehearsal <name> [--version V | --cancel]  rehearse a major upgrade on a throwaway copy
   %[1]s databases major-upgrades <name> [flags]  list a database's major upgrade attempts
   %[1]s databases collation check|fix|stop <name> [flags]   Find and rebuild text indexes after the image's base system changed
   %[1]s databases extensions list|enable|disable <name> [ext] [flags]  PostgreSQL extensions (vector, postgis, pg_trgm)

@@ -1,31 +1,36 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { DemoInstallState } from '@/components/demo/DemoInstallState'
 import { isDemoFinalError } from '@/lib/apiError'
-import { Display } from '@/components/ui/typography'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { UploadGlassIcon } from '@thesvg/ui-react'
+import {
+  ArchiveGlassIcon,
+  ClockGlassIcon,
+  ServerGlassIcon,
+  ShieldCheckGlassIcon,
+  UploadGlassIcon,
+} from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Button } from '@/components/ui/button'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { LoadError } from '@/components/LoadError'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { BackupsEmptyState } from '../../components/empty/BackupsEmptyState'
+import { Skeleton } from '@/components/ui/skeleton'
 import { PageBanner } from '../../components/PageBanner'
 import { HelpLink } from '../../components/HelpLink'
 import { LazyBackupsDiagram } from '../../components/banners/LazyDiagrams'
-import { Skeleton } from '@/components/ui/skeleton'
-import { useBackupCoverage } from '../../queries/backupCoverage'
-import { CoverageList } from '../../components/backups/CoverageList'
+import { useBackupCoverageDays } from '../../queries/backupCoverage'
+import {
+  parseBackupTab,
+  TODAY_ANCHORS,
+  type BackupTab,
+} from '../../components/backups/backupTabs'
 import { restorableApps } from '../../components/backups/coverageHelpers'
-import { RestoreProofStrip } from '../../components/backups/RestoreProofStrip'
-import { DrillTimeline } from '../../components/backups/DrillTimeline'
 import { NotBackedUpCard } from '../../components/backups/NotBackedUpCard'
 import { FirstRunSetup } from '../../components/backups/FirstRunSetup'
+import backupsArt from '@/brand-assets/backups.webp'
 import { OrphanedDataPanel } from '../../components/backups/OrphanedDataPanel'
 import { OfflineDriveCard } from '../../components/backups/OfflineDriveCard'
-import { RecentActivity } from '../../components/backups/RecentActivity'
-import { SameDiskBanner } from '../../components/backups/SameDiskBanner'
-import { StorageSafetyCard } from '../../components/backups/StorageSafetyCard'
+import { TodayTab } from '../../components/backups/today/TodayTab'
 
 const RestoreToNewServerWizard = lazy(() =>
   import('../../components/backups/RestoreToNewServerWizard').then((m) => ({
@@ -37,18 +42,27 @@ const ProtectAllDialog = lazy(() =>
     default: m.ProtectAllDialog,
   })),
 )
-const ReadinessSection = lazy(() =>
-  import('../../components/backups/ReadinessSection').then((m) => ({
-    default: m.ReadinessSection,
+const DestinationsTab = lazy(() =>
+  import('../../components/backups/DestinationsTab').then((m) => ({
+    default: m.DestinationsTab,
   })),
 )
-const CopyPlacesSection = lazy(() =>
-  import('../../components/backups/CopyPlacesSection').then((m) => ({
-    default: m.CopyPlacesSection,
+const HistoryTab = lazy(() =>
+  import('../../components/backups/HistoryTab').then((m) => ({
+    default: m.HistoryTab,
+  })),
+)
+const SettingsTab = lazy(() =>
+  import('../../components/backups/SettingsTab').then((m) => ({
+    default: m.SettingsTab,
   })),
 )
 
 export const Route = createFileRoute('/backups/')({
+  validateSearch: (search: Record<string, unknown>): { tab?: BackupTab } => {
+    const tab = parseBackupTab(search.tab)
+    return tab && tab !== 'today' ? { tab } : {}
+  },
   component: BackupsPage,
 })
 
@@ -60,9 +74,48 @@ export function shouldPromptForBackupTarget(
   return !targetsLoading && targetCount === 0
 }
 
+const TABS = [
+  ['today', ShieldCheckGlassIcon],
+  ['destinations', ServerGlassIcon],
+  ['history', ClockGlassIcon],
+  ['settings', ArchiveGlassIcon],
+] as const
+
+function useBackupTab() {
+  const search: { tab?: unknown } = useSearch({ strict: false })
+  const navigate = useNavigate()
+  const tab = parseBackupTab(search.tab) ?? 'today'
+  const setTab = (next: BackupTab) => {
+    void navigate({
+      to: '/backups',
+      search: next === 'today' ? {} : { tab: next },
+    })
+  }
+  // Anchor links from other tabs point at content that lives on Today.
+  useEffect(() => {
+    const onHash = () => {
+      const id = window.location.hash.slice(1)
+      if (TODAY_ANCHORS.some((a) => a === id)) {
+        void navigate({ to: '/backups', search: {}, hash: id })
+      }
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => {
+      window.removeEventListener('hashchange', onHash)
+    }
+  }, [navigate])
+  return { tab, setTab }
+}
+
 function BackupsPage() {
-  const { t } = useTranslation(['backups', 'backupOffServer', 'backupOrphans'])
-  const coverage = useBackupCoverage()
+  const { t } = useTranslation([
+    'backups',
+    'backupOffServer',
+    'backupOrphans',
+    'backupsToday',
+  ])
+  const coverage = useBackupCoverageDays()
+  const { tab, setTab } = useBackupTab()
   const [protectOpen, setProtectOpen] = useState(false)
   // Stays mounted once opened so the close animation runs.
   const [protectSeen, setProtectSeen] = useState(false)
@@ -71,44 +124,63 @@ function BackupsPage() {
   const [restoreSeen, setRestoreSeen] = useState(false)
   if (restoreOpen && !restoreSeen) setRestoreSeen(true)
   const data = coverage.data
-  const hasTargets = (data?.targets.length ?? 0) > 0
-  const isEmpty =
-    data !== undefined && (!hasTargets || data.resources.length === 0)
-  const size = isEmpty ? 'hero' : 'compact'
+  const firstRun = data !== undefined && data.targets.length === 0
+  const apps = restorableApps(data?.resources ?? [])
+  const protect = () => {
+    setProtectOpen(true)
+  }
+
+  const actions = (
+    <>
+      <HelpLink path="/backups-and-storage" label={t('page.helpLabel')} />
+      {apps.length > 0 ? (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            setRestoreOpen(true)
+          }}
+        >
+          {t('newServer.open')}
+        </Button>
+      ) : null}
+    </>
+  )
 
   return (
     <PageTemplate
       title={t('page.title')}
       description={t('page.description')}
+      actions={firstRun ? undefined : actions}
       banner={
-        <PageBanner
-          icon={<UploadGlassIcon size="1.4em" />}
-          titleKey="backups:page.title"
-          descriptionKey={
-            isEmpty ? 'backups:banner.description' : 'backups:page.description'
-          }
-          action={
-            <>
-              <HelpLink
-                path="/backups-and-storage"
-                label={t('page.helpLabel')}
-              />
-              {restorableApps(data?.resources ?? []).length > 0 ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    setRestoreOpen(true)
-                  }}
-                >
-                  {t('newServer.open')}
-                </Button>
-              ) : null}
-            </>
-          }
-          illustration={<LazyBackupsDiagram size={size} />}
-          size={size}
-        />
+        firstRun ? (
+          <PageBanner
+            icon={<UploadGlassIcon size="1.4em" />}
+            titleKey="backups:page.title"
+            descriptionKey="backups:banner.description"
+            action={actions}
+            illustration={<LazyBackupsDiagram size="hero" />}
+            art={backupsArt}
+            size="hero"
+          />
+        ) : undefined
+      }
+      tabs={
+        data && !firstRun ? (
+          <SegmentedControl
+            aria-label={t('backupsToday:tabs.label')}
+            value={tab}
+            onValueChange={setTab}
+            className="max-sm:w-full max-sm:[&_label]:px-1 max-sm:[&_label]:text-xs"
+            options={TABS.map(([value, Icon]) => ({
+              value,
+              label: t(`backupsToday:tabs.${value}`),
+              icon: (
+                <Icon className="size-4 max-sm:hidden" aria-hidden="true" />
+              ),
+            }))}
+          />
+        ) : undefined
       }
     >
       {coverage.isError && isDemoFinalError(coverage.error) ? (
@@ -123,92 +195,37 @@ function BackupsPage() {
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-40 w-full" />
         </div>
-      ) : data.targets.length === 0 ? (
+      ) : firstRun && tab !== 'destinations' ? (
         <>
-          <Display as="h2" size="section" id="readiness-title">
-            {t('readiness.title')}
-          </Display>
-          <FirstRunSetup unprotected={data.summary.total} />
-          <NotBackedUpCard
-            coverage={data}
-            onProtectAll={() => {
-              setProtectOpen(true)
-            }}
-          />
+          <FirstRunSetup />
+          <NotBackedUpCard coverage={data} onProtectAll={protect} />
+          <OfflineDriveCard />
+          <OrphanedDataPanel />
         </>
+      ) : tab === 'today' ? (
+        <TodayTab
+          data={data}
+          onNeedTarget={protect}
+          onSettings={() => {
+            setTab('settings')
+          }}
+        />
       ) : (
-        <>
-          {isEmpty ? null : (
-            <RestoreProofStrip
-              rows={data.resources}
-              summary={data.summary}
-              onProtect={() => {
-                setProtectOpen(true)
-              }}
-            />
-          )}
-          <SameDiskBanner targets={data.targets} sameDisk={data.same_disk} />
-          <NotBackedUpCard
-            coverage={data}
-            onProtectAll={() => {
-              setProtectOpen(true)
-            }}
-          />
-          {data.repository_problems?.map((problem) => (
-            <Alert key={problem.target_id} variant="destructive">
-              <AlertDescription>
-                {t('repositoryCheckFailed', {
-                  name:
-                    data.targets.find(
-                      (target) => target.id === problem.target_id,
-                    )?.name ?? problem.target_id,
-                  error: problem.error,
-                })}
-              </AlertDescription>
-            </Alert>
-          ))}
-          {data.resources.length === 0 ? (
-            <BackupsEmptyState total={data.resources.length} />
+        <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+          {tab === 'destinations' ? <DestinationsTab data={data} /> : null}
+          {tab === 'history' ? (
+            <HistoryTab data={data} onProtect={protect} />
           ) : null}
-          {isEmpty ? null : (
-            <Suspense fallback={<Skeleton className="h-24 w-full" />}>
-              <CopyPlacesSection rows={data.resources} targets={data.targets} />
-            </Suspense>
-          )}
-          {/* The palette links here, so the anchor exists before anything is backed up. */}
-          {isEmpty ? (
-            <Display as="h2" size="section" id="readiness-title">
-              {t('readiness.title')}
-            </Display>
-          ) : (
-            <Suspense fallback={<Skeleton className="h-24 w-full" />}>
-              <ReadinessSection />
-            </Suspense>
-          )}
-          {isEmpty ? null : (
-            <CoverageList
-              rows={data.resources}
-              targets={data.targets}
-              onNeedTarget={() => {
-                setProtectOpen(true)
-              }}
-            />
-          )}
-          <div className="grid gap-4 md:grid-cols-2">
-            <StorageSafetyCard encryption={data.encryption} />
-            <DrillTimeline />
-          </div>
-        </>
+          {tab === 'settings' ? (
+            <SettingsTab data={data} onProtectAll={protect} />
+          ) : null}
+        </Suspense>
       )}
-
-      <OfflineDriveCard />
-      <OrphanedDataPanel />
-      {data && data.targets.length > 0 ? <RecentActivity /> : null}
 
       {data && restoreSeen ? (
         <Suspense fallback={null}>
           <RestoreToNewServerWizard
-            apps={restorableApps(data.resources)}
+            apps={apps}
             open={restoreOpen}
             onOpenChange={setRestoreOpen}
           />

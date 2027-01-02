@@ -93,7 +93,11 @@ describe('NodeListView', () => {
     render(
       <NodeListView nodes={[]} total={0} usageByNodeId={none} counts={none} />,
     )
-    expect(screen.getByText('Connect your first server')).toBeTruthy()
+    expect(
+      screen.getByRole('group', {
+        name: 'Orbit of server types you can connect',
+      }),
+    ).toBeTruthy()
     expect(screen.queryByTestId('nodes-table')).toBeNull()
   })
 

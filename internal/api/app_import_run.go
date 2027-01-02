@@ -400,33 +400,18 @@ func (rt *Router) handleRollbackAppImport(w http.ResponseWriter, r *http.Request
 
 func (rt *Router) rollbackAppImportItem(ctx context.Context, sessionID string, it store.AppImportItem) string {
 	name := it.TargetName
-	svc, err := rt.apps.GetDesiredService(ctx, name)
+	// The delete also clears the app's secrets and git source under the name lock; nothing is wiped after it.
+	_, err := rt.deleteAppGuarded(ctx, name, func(cur store.DesiredService) error {
+		if cur.Labels[platformimport.LabelSession] != sessionID {
+			return errors.New("this app was not created by this import")
+		}
+		return nil
+	})
 	if errors.Is(err, store.ErrServiceNotFound) {
 		return "the app was already gone"
 	}
 	if err != nil {
-		return "left untouched: could not load the app: " + err.Error()
-	}
-	if svc.Labels[platformimport.LabelSession] != sessionID {
-		return "left untouched: this app was not created by this import"
-	}
-	if _, err := rt.deleteApp(ctx, name); err != nil {
 		return "left untouched: " + err.Error()
-	}
-	if rt.secrets != nil {
-		if err := rt.secrets.DeleteAll(ctx, name); err != nil {
-			rt.logger.Warn("api: app import: remove secrets failed", slog.String("error", err.Error()), slog.String("app", name))
-		}
-	}
-	if rt.gitSources != nil {
-		if err := rt.gitSources.DeleteGitSource(ctx, name); err != nil && !errors.Is(err, store.ErrGitSourceNotFound) {
-			rt.logger.Warn("api: app import: remove git source failed", slog.String("error", err.Error()), slog.String("app", name))
-		}
-	}
-	if rt.secrets != nil {
-		if err := rt.secrets.DeleteAll(ctx, store.GitSourceSecretsKey(name)); err != nil {
-			rt.logger.Warn("api: app import: remove git secrets failed", slog.String("error", err.Error()), slog.String("app", name))
-		}
 	}
 	if len(it.Volumes) > 0 {
 		return "the app was removed; its volumes were kept on disk, delete them by hand once you no longer need the data"

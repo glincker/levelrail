@@ -24,6 +24,14 @@ describe('toProbe / toProbeFieldValues', () => {
     expect(toProbeFieldValues({ path: '/healthz' }).followRedirects).toBe(true)
   })
 
+  it('round trips a separate check port and drops it for a command', () => {
+    const values = toProbeFieldValues({ path: '/healthz', port: 9090 })
+    expect(toProbe(values)?.port).toBe(9090)
+    expect(
+      toProbe({ ...values, useExec: true, execCommand: 'true' })?.port,
+    ).toBeUndefined()
+  })
+
   it('edits a non-shell argv as its joined words', () => {
     const values = toProbeFieldValues({ path: '', exec: ['redis-cli', 'ping'] })
     expect(values.useExec).toBe(true)

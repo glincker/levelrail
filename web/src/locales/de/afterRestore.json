@@ -40,5 +40,6 @@
   "databases_one": "{{count}} Datenbank",
   "databases_other": "{{count}} Datenbanken",
   "unreachable_one": "{{count}} Server hat nicht geantwortet, seine Container fehlen in der Liste. Verbinde oder entferne ihn zuerst.",
-  "unreachable_other": "{{count}} Server haben nicht geantwortet, ihre Container fehlen in der Liste. Verbinde oder entferne sie zuerst."
+  "unreachable_other": "{{count}} Server haben nicht geantwortet, ihre Container fehlen in der Liste. Verbinde oder entferne sie zuerst.",
+  "loadError": "Was die Wiederherstellung zurückhält, konnte nicht gelesen werden"
 }

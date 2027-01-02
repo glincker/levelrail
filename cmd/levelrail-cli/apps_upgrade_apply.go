@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -55,27 +56,33 @@ func runAppsUpgrade(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("upgrade app %q: %w", name, err))
 	}
+	var waitErr error
 	if !*noWait {
-		run = followTemplateUpgrade(ctx, client, name, run, *interval, *waitMax)
+		run, waitErr = followTemplateUpgrade(ctx, client, name, run, *interval, *waitMax)
+		var ended *waitEndedError
+		if waitErr != nil && !errors.As(waitErr, &ended) {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("follow upgrade of app %q: %w", name, waitErr))
+		}
 	}
 	code := writeResult(stdout, stderr, of, run, func() { printTemplateUpgradeRun(stdout, run) })
+	if waitErr != nil {
+		check := prog + " api /api/v1/apps/" + apiclient.PathEscape(name) + "/template-upgrade/run"
+		_, _ = fmt.Fprintf(stderr, "%s: upgrade of app %q: %v\n", prog, name, withResume(waitErr, check))
+		return exitDeployTimeout
+	}
 	if code == exitOK && run.State != "succeeded" && run.State != "watching" {
 		return exitDeployFailed
 	}
 	return code
 }
 
-func followTemplateUpgrade(ctx context.Context, client *Client, name string, run apiclient.TemplateUpgradeRun, every, limit time.Duration) apiclient.TemplateUpgradeRun {
-	deadline := time.Now().Add(limit)
-	for run.State == "watching" && time.Now().Before(deadline) {
-		time.Sleep(every)
-		next, err := client.GetTemplateUpgradeRun(ctx, name)
-		if err != nil {
-			continue
-		}
-		run = next
-	}
-	return run
+// followTemplateUpgrade returns the last run read; a waitEndedError means it was still unfinished.
+func followTemplateUpgrade(ctx context.Context, client *Client, name string, run apiclient.TemplateUpgradeRun, every, limit time.Duration) (apiclient.TemplateUpgradeRun, error) {
+	return pollUntil(ctx, limit, every, run,
+		func(ctx context.Context) (apiclient.TemplateUpgradeRun, error) {
+			return client.GetTemplateUpgradeRun(ctx, name)
+		},
+		func(r apiclient.TemplateUpgradeRun) bool { return r.State != "watching" })
 }
 
 func printTemplateUpgradeRun(out io.Writer, r apiclient.TemplateUpgradeRun) {

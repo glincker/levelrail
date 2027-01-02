@@ -334,7 +334,12 @@ export const ROUTE_ENTRIES: RouteEntry[] = [
     <RestoreGlassIcon size="1.4em" />,
     '/deploy-timeline',
   ),
-  nav('nav-releases', 'Releases', <RocketGlassIcon size="1.4em" />, '/releases'),
+  nav(
+    'nav-releases',
+    'Releases',
+    <RocketGlassIcon size="1.4em" />,
+    '/releases',
+  ),
   nav(
     'nav-deploy-calendar',
     'Deploy calendar',
@@ -606,6 +611,11 @@ const EXTRA_PAGES: readonly {
   {
     id: 'hubs-digitalocean',
     to: '/hubs/digitalocean',
+    icon: <ServerGlassIcon size="1.4em" />,
+  },
+  {
+    id: 'hubs-instabox',
+    to: '/hubs/instabox',
     icon: <ServerGlassIcon size="1.4em" />,
   },
 ]

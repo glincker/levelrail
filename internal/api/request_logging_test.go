@@ -246,6 +246,7 @@ func TestLoggablePathRedactsNonCanonicalHookPaths(t *testing.T) {
 		"/api/v1/hooks/deploy/./docs/s3cret",
 		"/api/v1/hooks/pipeline//docs/s3cret",
 		"/api/v1/hooks/image-update/./docs/s3cret",
+		"/api/v1/hooks/inbox/./docs/s3cret",
 	} {
 		if got := loggablePath(in); strings.Contains(got, "s3cret") {
 			t.Errorf("loggablePath(%q) = %q leaks the secret", in, got)

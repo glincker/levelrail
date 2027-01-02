@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 719 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 753 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -99,6 +99,7 @@ description: The 719 runtime settings in the Deploys area, with defaults, ranges
 | `backup.sftp_max_depth` | `8` | Deepest folder level a recursive SFTP listing walks. Between 1 and 64. | int; value must be between 1 and 64; seed `APP_BACKUP_SFTP_MAX_DEPTH` |
 | `backup.sftp_max_entries` | `20000` | Most directory entries one recursive SFTP listing may read. Between 100 and 1000000. | int; value must be between 100 and 1000000; seed `APP_BACKUP_SFTP_MAX_ENTRIES` |
 | `backup.sftp_scan_per_minute` | `10` | Most SFTP host key scans one caller may start per minute. Between 1 and 600. | int; value must be between 1 and 600; seed `APP_BACKUP_SFTP_SCAN_PER_MINUTE` |
+| `backup.target_check_per_minute` | `10` | Most unsaved backup destination tests one caller may start per minute. Between 1 and 600. | int; value must be between 1 and 600; seed `APP_BACKUP_TARGET_CHECK_PER_MINUTE` |
 | `backup.webdav_header_timeout` | `30s` | How long a WebDAV server may take to start answering, from 1s to 10m. | duration; value must be a duration between 1s and 10m0s; seed `APP_BACKUP_WEBDAV_HEADER_TIMEOUT` |
 | `backup.webdav_idle_timeout` | `1m` | Longest stall between body reads before a WebDAV transfer is cancelled, from 1s to 1h. | duration; value must be a duration between 1s and 1h0m0s; seed `APP_BACKUP_WEBDAV_IDLE_TIMEOUT` |
 | `backup.webdav_max_depth` | `8` | Deepest folder level a recursive WebDAV listing walks. Between 1 and 64. | int; value must be between 1 and 64; seed `APP_BACKUP_WEBDAV_MAX_DEPTH` |
@@ -385,8 +386,10 @@ description: The 719 runtime settings in the Deploys area, with defaults, ranges
 | `databases.migration_lint_max_bytes` | `262144` | Largest SQL text in bytes the lint endpoint accepts, from 1024 to 1048576. | int; value must be between 1024 and 1048576; seed `APP_MIGRATION_LINT_MAX_BYTES` |
 | `databases.migration_lint_max_findings` | `200` | Most findings one check returns or writes to a hook run, from 1 to 1000. | int; value must be between 1 and 1000; seed `APP_MIGRATION_LINT_MAX_FINDINGS` |
 | `databases.migration_lint_mode` | `warn` | What happens when SQL written inline in a pre-deploy command (psql -c, mysql -e) can destroy data or lock a table. off skips the check, warn notes it on the deploy and runs it anyway, block refuses to run it. A release that served before is never blocked: its recorded command runs again and a different one is skipped. If the saved value cannot be read, risky commands are refused. SQL in files or migration tools is not visible. Weakening it asks for confirmation. | string; one of off, warn, block; seed `APP_MIGRATION_LINT_MODE` |
+| `databases.oom_score_adj` | `-400` | How strongly the kernel avoids killing database containers when memory runs out, from -899 to 0. Lower is safer for the database and 0 turns it off. Applies when a database container is next created. | int; value must be between -899 and 0; seed `APP_DATABASE_OOM_SCORE_ADJ` |
 | `databases.params_max_connections` | `5000` | Highest max_connections, maxclients or maxConns a managed database may be tuned to, from 10 to 1000000. Applies to the next staged change. | int; value must be between 10 and 1000000; seed `APP_DB_PARAMS_MAX_CONNECTIONS` |
 | `databases.params_max_memory_mb` | `4096` | Highest memory size parameter, in MB, for a managed database with no memory limit, from 64 to 1048576. A database with a memory limit is capped at 75 percent of it instead. Applies when the database next restarts or a change is applied. | int; value must be between 64 and 1048576; seed `APP_DB_PARAMS_MAX_MEMORY_MB` |
+| `databases.params_staged_warn_days` | `7` | A staged parameter change not applied after this many days is listed under needs attention, from 0 to 365. 0 turns it off. | int; value must be between 0 and 365; seed `APP_DB_PARAMS_STAGED_WARN_DAYS` |
 | `databases.pooler_default` | `off` | When on, new Postgres databases get the connection pooler enabled at creation. Existing databases never change. Apps that rely on session features through the pooled url (prepared statements, SET, temp tables) should use direct_url. | string; one of off, on; seed `APP_DATABASES_POOLER_DEFAULT` |
 | `databases.pooler_image` | `edoburu/pgbouncer:v1.26.1-p0` | The pinned image tag or digest the connection pooler runs. It must speak the pgbouncer env contract. Applies to poolers created or reconciled after the change. | string; must pin a version tag or digest, not latest; seed `APP_PG_POOLER_IMAGE` |
 | `databases.promote_execute` | `false` | When on, an operator can run a recorded replica promotion request. When off, a request is only recorded. | bool; any valid bool |
@@ -440,6 +443,7 @@ description: The 719 runtime settings in the Deploys area, with defaults, ranges
 | `deploy.inline_source_keep` | `10` | How many distinct pasted Dockerfiles each app keeps for redeploys; the hourly sweep deletes older ones unless a queued, held or running deploy still needs them. Between 1 and 1000. A change applies to the next sweep. | int; value must be between 1 and 1000; seed `APP_INLINE_SOURCE_KEEP` |
 | `deploy.inline_source_max_bytes` | `262144` | Largest pasted Dockerfile plus extra context files, in bytes, accepted by a deploy without a git repository; a bigger one is refused with HTTP 413. Between 1 KiB and 8 MiB, and never more than the API request body limit. A change applies to the next deploy. Weakening it asks for confirmation. | int; value must be between 1024 and 8388608; seed `APP_INLINE_SOURCE_MAX_BYTES` |
 | `deploy.inline_source_max_files` | `20` | How many extra context files may be sent next to a pasted Dockerfile; more are refused with HTTP 413. 0 allows the Dockerfile alone. A change applies to the next deploy. Weakening it asks for confirmation. | int; value must be between 0 and 200; seed `APP_INLINE_SOURCE_MAX_FILES` |
+| `deploy.instant_undo` | `false` | Keeps the previous release container stopped instead of removing it, so rolling back to it only has to start it. Apps with writable volumes, fixed host ports, sidecars, a database or a pre-deploy hook are left out, and a changed config or secret recreates the container. Off by default. | bool; any valid bool; seed `APP_INSTANT_UNDO_ENABLED` |
 | `deploy.log_search_attempts` | `50` | How many of the newest deploys of an app one log search reads, from 1 to 500. | int; value must be between 1 and 500; seed `APP_DEPLOY_LOG_SEARCH_ATTEMPTS` |
 | `deploy.log_search_matches` | `100` | Most matching lines one log search returns, from 1 to 1000. | int; value must be between 1 and 1000; seed `APP_DEPLOY_LOG_SEARCH_MATCHES` |
 | `deploy.log_search_timeout` | `5s` | How long one log search may run before it returns what it has, from 1s to 1m. | duration; value must be a duration between 1s and 1m0s; seed `APP_DEPLOY_LOG_SEARCH_TIMEOUT` |
@@ -462,6 +466,9 @@ description: The 719 runtime settings in the Deploys area, with defaults, ranges
 | `deploy.procfile_default_port` | `8080` | The port given to the web process of an app deployed from a Procfile, since a Procfile cannot declare one, from 1 to 65535. The next deploy uses a changed value; apps already deployed keep their port. | int; value must be between 1 and 65535; seed `APP_DEPLOY_PROCFILE_DEFAULT_PORT` |
 | `deploy.publish_lock_notice_hours` | `0` | Hours a held build waits before Status mentions it. 0 shows it at once. | int; value must be between 0 and 720; seed `APP_PUBLISH_LOCK_NOTICE_HOURS` |
 | `deploy.receipt_approval_window` | `15m` | How long before a deploy started an approval may have been decided for the receipt to name it as the approval that released that deploy, from 1m to 24h. A longer window can name an approval meant for an earlier deploy. The next receipt uses a changed value. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_DEPLOY_RECEIPT_APPROVAL_WINDOW` |
+| `deploy.rehearsal_ignore_keys` | empty | JSON key names, or paths starting with $, left out when a rehearsal compares response shapes. | string_list; colon separated list; seed `APP_DEPLOY_REHEARSAL_IGNORE_KEYS` |
+| `deploy.rehearsal_slow_floor_ms` | `100` | Extra milliseconds a response must also take before a rehearsal calls it slower. | int; value must be between 0 and 60000; seed `APP_DEPLOY_REHEARSAL_SLOW_FLOOR_MS` |
+| `deploy.rehearsal_slow_percent` | `200` | A new release is slower when it takes this percent of the old response time or more. | int; value must be between 101 and 10000; seed `APP_DEPLOY_REHEARSAL_SLOW_PERCENT` |
 | `deploy.remove_anonymous_volumes` | `true` | When a container is replaced by a redeploy or removed with its app, also delete the unnamed volumes Docker created for the image's VOLUME lines (docker rm -v). Named volumes, including every volume you attach to an app, are never removed. Turn off to keep them. | bool; any valid bool; seed `APP_DEPLOY_REMOVE_ANONYMOUS_VOLUMES` |
 | `deploy.restart_schedule_failure_backoff` | `15m0s` | Wait before retrying a scheduled restart that failed, doubled per consecutive failure up to 24h, and never later than the next regular run. Between 1m and 24h. | duration; value must be between 1m0s and 24h0m0s; seed `APP_RESTART_SCHEDULE_FAILURE_BACKOFF` |
 | `deploy.restart_schedule_max_per_sweep` | `5` | Most apps one control plane restarts in one scheduled restart sweep. The rest wait for the next sweep. | int; value must be between 1 and 100; seed `APP_RESTART_SCHEDULE_MAX_PER_SWEEP` |
@@ -507,6 +514,12 @@ description: The 719 runtime settings in the Deploys area, with defaults, ranges
 | --- | --- | --- | --- |
 | `device_config.fetch_timeout` | `1m` | How long one router or switch configuration export may take, from 1s to 10m. | duration; value must be a duration between 1s and 10m0s; seed `APP_DEVICE_CONFIG_FETCH_TIMEOUT` |
 | `device_config.max_bytes` | `4194304` | Largest router or switch configuration that is stored. Between 64 KiB and 32 MiB. | int; value must be between 65536 and 33554432; seed `APP_DEVICE_CONFIG_MAX_BYTES` |
+
+## docker
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `docker.helper_remove_timeout_seconds` | `30` | Longest the removal of a backup, restore, pipeline or reconcile helper container may take, from 1 to 600 seconds. | int; value must be between 1 and 600; seed `LEVELRAIL_HELPER_REMOVE_TIMEOUT_SECONDS` |
 
 ## downloads
 
@@ -660,6 +673,16 @@ description: The 719 runtime settings in the Deploys area, with defaults, ranges
 | `images.upload_timeout` | `30m` | Longest one upload may take, including loading an image archive. It applies to image, source, file and import uploads. | duration; value must be a duration between 1m0s and 6h0m0s; seed `APP_IMAGE_UPLOAD_TIMEOUT` |
 | `images.upstream_check_gap` | `10m` | Check now skips images checked more recently than this, so registry rate limits are not used up. | duration; any valid duration |
 | `images.upstream_check_interval` | `24h` | How often each registry is asked whether the exact image an app runs still exists. 0 turns the check off. | duration; any valid duration |
+
+## instabox
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `instabox.calls_per_minute` | `60` | Sandbox requests sent on to InstaBox per minute for one account, from 1 to 600. More are refused until the minute passes. | int; value must be between 1 and 600; seed `APP_INSTABOX_CALLS_PER_MINUTE` |
+| `instabox.default_ttl_secs` | `3600` | Seconds after which InstaBox deletes a box created here when no lifetime is given, from 60 to 86400. Every box gets a lifetime. | int; value must be between 60 and 86400; seed `APP_INSTABOX_DEFAULT_TTL_SECS` |
+| `instabox.max_boxes` | `3` | Most boxes created here that may exist at once on one InstaBox account, from 1 to 50. Guards spend. | int; value must be between 1 and 50; seed `APP_INSTABOX_MAX_BOXES` |
+| `instabox.max_concurrent_execs` | `4` | Most commands that may run at the same time on one InstaBox account, from 1 to 32. More are refused. | int; value must be between 1 and 32; seed `APP_INSTABOX_MAX_CONCURRENT_EXECS` |
+| `instabox.snapshot_prompt_secs` | `600` | Seconds before a box is deleted at which the dashboard offers to save a snapshot, from 60 to 86400. | int; value must be between 60 and 86400; seed `APP_INSTABOX_SNAPSHOT_PROMPT_SECS` |
 
 ## jobs
 
@@ -830,6 +853,26 @@ description: The 719 runtime settings in the Deploys area, with defaults, ranges
 | `projects.import_max_concurrent` | `2` | How many project imports one caller may run at once, from 1 to 16. Further requests get HTTP 429 until one finishes. A change applies at once. | int; value must be between 1 and 16; seed `APP_PROJECT_IMPORT_MAX_CONCURRENT` |
 | `projects.import_max_concurrent_global` | `8` | How many project imports may run at once across every caller, from 1 to 256. Further requests get HTTP 429 until one finishes. A change applies at once. | int; value must be between 1 and 256; seed `APP_PROJECT_IMPORT_MAX_CONCURRENT_GLOBAL` |
 
+## proxy
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `proxy.cert_retry_cooldown_seconds` | `300` | Shortest gap in seconds between two certificate retries of one domain through the managed proxy, from 10 to 86400. The next retry uses a changed value. | int; value must be between 10 and 86400; seed `APP_PROXY_CERT_RETRY_COOLDOWN_SECONDS` |
+| `proxy.check_cpu_millis` | `1000` | CPU limit of the checker container in thousandths of a core, from 100 to 8000. The next check uses a changed value. | int; value must be between 100 and 8000; seed `APP_PROXY_CHECK_CPU_MILLIS` |
+| `proxy.check_image_haproxy` | `haproxy:3.0-alpine` | Image that runs haproxy -c on a configuration repository. Use the tag or digest of the HAProxy that serves the configuration. The next check uses a changed value. | string; any valid string; seed `APP_PROXY_CHECK_IMAGE_HAPROXY` |
+| `proxy.check_image_nginx` | `nginx:1.27-alpine` | Image that runs nginx -t on a configuration repository. Use the tag or digest of the nginx that serves the configuration. The next check uses a changed value. | string; any valid string; seed `APP_PROXY_CHECK_IMAGE_NGINX` |
+| `proxy.check_memory_mb` | `256` | Memory limit in MB of the checker container, from 64 to 4096. The next check uses a changed value. | int; value must be between 64 and 4096; seed `APP_PROXY_CHECK_MEMORY_MB` |
+| `proxy.check_timeout_seconds` | `60` | Seconds one configuration check may run in its container, from 5 to 600. The next check uses a changed value. | int; value must be between 5 and 600; seed `APP_PROXY_CHECK_TIMEOUT_SECONDS` |
+| `proxy.checks_per_minute` | `10` | Most times per minute the server dials a proxy address to check that requests reach it, from 1 to 120. Over the limit the check answers 429. The next check uses a changed value. | int; value must be between 1 and 120; seed `APP_PROXY_CHECKS_PER_MINUTE` |
+| `proxy.releases_keep` | `50` | Releases kept per proxy repository, from 1 to 1000. The next check uses a changed value. | int; value must be between 1 and 1000; seed `APP_PROXY_RELEASES_KEEP` |
+| `proxy.repo_delivery_memory_days` | `7` | Days a proxy repository webhook delivery is remembered so a replay is ignored, from 1 to 90. The next delivery uses a changed value. | int; value must be between 1 and 90; seed `APP_PROXY_REPO_DELIVERY_MEMORY_DAYS` |
+| `proxy.repo_interval_seconds` | `300` | Seconds between two automatic checks of a proxy configuration repository, from 60 to 86400. The next tick uses a changed value. | int; value must be between 60 and 86400; seed `APP_PROXY_REPO_INTERVAL` |
+| `proxy.repo_max_backoff_seconds` | `3600` | Longest wait in seconds between automatic checks of a proxy repository that cannot be fetched, from 60 to 86400. The wait doubles after each failure and is never shorter than the check interval. The next check uses a changed value. | int; value must be between 60 and 86400; seed `APP_PROXY_REPO_MAX_BACKOFF_SECONDS` |
+| `proxy.repo_max_files` | `200` | Most files read under the path of a proxy repository, from 1 to 2000. The next check uses a changed value. | int; value must be between 1 and 2000; seed `APP_PROXY_REPO_MAX_FILES` |
+| `proxy.repo_max_kb` | `2048` | Largest total size in KB of the files read under the path of a proxy repository, from 1 to 16384. The next check uses a changed value. | int; value must be between 1 and 16384; seed `APP_PROXY_REPO_MAX_KB` |
+| `proxy.repo_max_parallel_checks` | `2` | Most proxy repository checks running at once, from 1 to 16. The next check uses a changed value. | int; value must be between 1 and 16; seed `APP_PROXY_REPO_MAX_PARALLEL_CHECKS` |
+| `proxy.repo_min_check_gap_seconds` | `10` | Shortest gap in seconds between two manual or webhook checks of one proxy repository, from 1 to 3600. The next check uses a changed value. | int; value must be between 1 and 3600; seed `APP_PROXY_REPO_MIN_CHECK_GAP_SECONDS` |
+
 ## quota
 
 | Key | Default | Description | Type, range, seed |
@@ -907,6 +950,7 @@ description: The 719 runtime settings in the Deploys area, with defaults, ranges
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `sandboxes.default_ttl_seconds` | `28800` | Lifetime in seconds a new sandbox gets when the request names none. Capped by the maximum lifetime. | int; value must be between 60 and 2592000; seed `APP_SANDBOXES_DEFAULT_TTL_SECONDS` |
+| `sandboxes.expiry_warn_seconds` | `3600` | A sandbox that expires within this many seconds is listed under needs attention, from 0 to 2592000. 0 turns it off. | int; value must be between 0 and 2592000; seed `APP_SANDBOXES_EXPIRY_WARN_SECONDS` |
 | `sandboxes.max_active_per_user` | `5` | How many live sandboxes one user or token may own, from 0 to 10000. 0 means no per user limit. | int; value must be between 0 and 10000; seed `APP_SANDBOXES_MAX_ACTIVE_PER_USER` |
 | `sandboxes.max_active_total` | `50` | How many live sandboxes the control plane keeps at once, from 0 to 10000. 0 means no limit. | int; value must be between 0 and 10000; seed `APP_SANDBOXES_MAX_ACTIVE_TOTAL` |
 | `sandboxes.max_ttl_seconds` | `604800` | Longest lifetime in seconds a sandbox may have from now, at creation and on every extend, from 60 to 2592000. | int; value must be between 60 and 2592000; seed `APP_SANDBOXES_MAX_TTL_SECONDS` |
@@ -1101,3 +1145,18 @@ description: The 719 runtime settings in the Deploys area, with defaults, ranges
 | `volumes.transfer_max_concurrent` | `1` | How many volume imports this control plane stages at once, from 1 to 16. A further import is refused with HTTP 429 until one finishes. A change applies to the next import. | int; value must be between 1 and 16; seed `APP_VOLUMES_TRANSFER_MAX_CONCURRENT` |
 | `volumes.transfer_spool_dir` | `volume-transfer` | Folder name under the data directory where an import archive is staged while it is checked. A plain name, no slashes. Leftover files in it are removed when the control plane starts. A change applies to the next import. | string; any valid string; seed `APP_VOLUMES_TRANSFER_SPOOL_DIR` |
 | `volumes.transfer_timeout` | `30m` | How long one volume export or import may run before it is cancelled, from 1m to 24h. A change applies to the next transfer. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_VOLUMES_TRANSFER_TIMEOUT` |
+
+## wake_ahead
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `wake_ahead.enabled` | `false` | On, an app that went to sleep because it was idle is woken shortly before a time it has been visited repeatedly. Apps stopped, suspended or put to sleep by a person or a schedule stay down. Early wakes nobody uses pause it for that app. | bool; any valid bool; seed `APP_WAKE_AHEAD` |
+| `wake_ahead.lead` | `2m` | How long before the expected visit time the app is woken, from 1m to 1h. | duration; value must be a duration between 1m0s and 1h0m0s; seed `APP_WAKE_AHEAD_LEAD` |
+| `wake_ahead.min_share` | `0.8` | Share of recorded days or weeks that must have had a visit at that time, above 0.5 and at most 1. | string; "-1" is not a number above 0.5 and at most 1; seed `APP_WAKE_AHEAD_MIN_SHARE` |
+
+## webhook_inbox
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `webhook_inbox.expiry_warn` | `48h` | An app is listed under needs attention when its oldest waiting webhook is dropped within this time. 0 turns it off. | duration; any valid duration; seed `APP_WEBHOOK_INBOX_EXPIRY_WARN` |
+| `webhook_inbox.wake_enabled` | `false` | Let a replay wake a sleeping app. Off refuses the replay while the app sleeps. | bool; any valid bool; seed `APP_WEBHOOK_INBOX_WAKE_ENABLED` |

@@ -224,12 +224,14 @@ func deleteFunction(ctx context.Context, client *Client, prog, name string, of o
 	} else {
 		printRemovedRoutes(stderr, prog, name, routes.Routes)
 	}
-	if res.Pending {
-		_, _ = fmt.Fprintf(stdout, "function %q deleted, but its containers are not removed yet (%s); teardown retries automatically\n", name, res.Error)
-		return exitOK
-	}
-	_, _ = fmt.Fprintf(stdout, "function %q deleted\n", name)
-	return exitOK
+	payload := map[string]any{"deleted": true, "teardown_pending": res.Pending}
+	return writeResult(stdout, stderr, of, payload, func() {
+		if res.Pending {
+			_, _ = fmt.Fprintf(stdout, "function %q deleted, but its containers are not removed yet (%s); teardown retries automatically\n", name, res.Error)
+			return
+		}
+		_, _ = fmt.Fprintf(stdout, "function %q deleted\n", name)
+	})
 }
 
 // printRemovedRoutes names what an undo of the function delete does not bring back.

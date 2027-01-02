@@ -513,13 +513,13 @@ func TestGitPollerDisabledByEnv(t *testing.T) {
 	head.Store("sha1")
 	rt, _, _ := newPollRouter(t, &head)
 	t.Setenv("APP_GIT_POLL_ENABLED", "false")
-	// The idle tick is a quarter of the interval, so the default would wait over a minute.
+	// The off poller rechecks at a quarter of the interval, with a 1 s floor.
 	t.Setenv("APP_GIT_POLL_INTERVAL", "50ms")
 	lookups := countBranchLookups(rt)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	rt.RunGitPoller(ctx)
-	time.Sleep(100 * time.Millisecond)
+	time.Sleep(1200 * time.Millisecond)
 	if got := lookups.Load(); got != 0 {
 		t.Fatalf("a disabled poller looked up %d heads", got)
 	}

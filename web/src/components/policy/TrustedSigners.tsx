@@ -110,8 +110,13 @@ export function TrustedSigners({ disabled }: { disabled: boolean }) {
           setRemoving(null)
         }}
       />
-      <div className="flex flex-wrap items-start gap-2">
+      <div
+        role="group"
+        aria-label={t('trusted.title')}
+        className="flex flex-wrap items-start gap-2"
+      >
         <Button
+          aria-pressed={mode === 'key'}
           variant={mode === 'key' ? 'secondary' : 'outline'}
           size="sm"
           onClick={() => {
@@ -121,6 +126,7 @@ export function TrustedSigners({ disabled }: { disabled: boolean }) {
           {t('trusted.kind.key')}
         </Button>
         <Button
+          aria-pressed={mode === 'keyless'}
           variant={mode === 'keyless' ? 'secondary' : 'outline'}
           size="sm"
           onClick={() => {

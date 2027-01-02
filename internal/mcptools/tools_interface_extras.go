@@ -56,7 +56,7 @@ func registerInterfaceExtraTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "simulate_placement",
-		Description: "Dry run, root token. Where count apps would land, or with zone or node, what losing it does.",
+		Description: "Dry run, root token: where count apps land, or what losing a zone or node does.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in simulateInput) (*mcp.CallToolResult, simulateOutput, error) {
 		if in.Zone != "" || in.Node != "" {
 			out, err := client.SimulateFailure(ctx, in.Zone, in.Node)

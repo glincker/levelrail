@@ -16,6 +16,7 @@ import (
 	"github.com/glincker/levelrail/internal/lazyre"
 	"github.com/glincker/levelrail/internal/previewnames"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -534,6 +535,11 @@ func (rt *Router) copySandboxGitCredentials(ctx context.Context, from, to string
 // buildSandboxApps builds the ref for each git-backed clone in the background and records building, ready or failed.
 func (rt *Router) buildSandboxApps(ctx context.Context, st sandboxStore, id string, apps []string, ref string) {
 	go func() {
+		defer safego.RecoverThen("sandbox build", func() {
+			if err := st.SetSandboxStatus(context.Background(), id, sandboxStatusFailed); err != nil && !errors.Is(err, store.ErrSandboxNotFound) {
+				rt.logger.Warn("api: sandbox status update failed", slog.String("id", id), slog.String("error", err.Error()))
+			}
+		})
 		final := sandboxStatusReady
 		for _, app := range apps {
 			if err := rt.buildSandboxApp(ctx, app, ref); err != nil {

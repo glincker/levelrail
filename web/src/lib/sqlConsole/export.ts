@@ -1,3 +1,5 @@
+import { downloadContent } from '../download'
+
 // Client-side CSV and JSON export of a result page. Cells arrive as
 // strings (or null) from the API; numbers and bigints are accepted too.
 
@@ -59,14 +61,5 @@ export function toJson(columns: string[], rows: ExportCell[][]): string {
 }
 
 export function downloadText(filename: string, mime: string, text: string) {
-  const url = URL.createObjectURL(
-    new Blob([text], { type: `${mime};charset=utf-8` }),
-  )
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  URL.revokeObjectURL(url)
+  downloadContent(filename, text, `${mime};charset=utf-8`)
 }

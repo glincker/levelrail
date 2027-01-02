@@ -552,6 +552,7 @@
     "copyId": "Copier l'ID",
     "rollbackPrevious": "Revenir en arrière",
     "rollbackPreviousWhy": "Servir de nouveau {{image}}.",
+    "instantUndoReady": "Annulation instantanée prête",
     "reason": "Motif : {{reason}}",
     "status": {
       "done": "Terminé",

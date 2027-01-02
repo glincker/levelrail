@@ -11,6 +11,7 @@ import {
 import { DurationChips } from './DurationChips'
 import {
   DAY,
+  formatSpan,
   HOUR,
   IDLE_RANGE,
   inRange,
@@ -18,7 +19,7 @@ import {
   instanceDraftOf,
   instanceInputOf,
   LIFETIME_RANGE,
-  matchProfile,
+  matchInstanceProfile,
   MINUTE,
   NOTICE_RANGE,
   REMEMBER_RANGE,
@@ -31,6 +32,7 @@ import { usePolicySentence } from './usePolicySentence'
 const LIFETIME_PRESETS = [8 * HOUR, DAY, 7 * DAY, 30 * DAY]
 const IDLE_PRESETS = [30 * MINUTE, HOUR, 8 * HOUR, DAY]
 const REMEMBER_PRESETS = [7 * DAY, 30 * DAY, 90 * DAY]
+const KEPT_IDLE_PRESETS = [DAY, 7 * DAY, 30 * DAY]
 const NOTICE_PRESETS = [2 * MINUTE, 5 * MINUTE, 15 * MINUTE]
 
 /** The limits for everyone: how long a session lasts, and when it ends early. */
@@ -45,6 +47,9 @@ export function InstanceLimitsForm({
   const [draft, setDraft] = useState(saved)
   const [conflict, setConflict] = useState<SessionLimitConflict | null>(null)
   const sentence = usePolicySentence()
+  const [details, setDetails] = useState(
+    () => matchInstanceProfile(saved) === null,
+  )
   const set = (patch: Partial<InstanceDraft>) =>
     setDraft((d) => ({ ...d, ...patch }))
   const rememberShort = draft.remember > 0 && draft.remember <= draft.lifetime
@@ -53,6 +58,7 @@ export function InstanceLimitsForm({
     inRange(draft.lifetime, LIFETIME_RANGE) &&
     inRange(draft.remember, REMEMBER_RANGE, true) &&
     inRange(draft.notice, NOTICE_RANGE) &&
+    (draft.remember === 0 || inRange(draft.rememberIdle, IDLE_RANGE, true)) &&
     !rememberShort
   const changed = JSON.stringify(draft) !== JSON.stringify(saved)
   const days = new Intl.NumberFormat(i18n.language, {
@@ -63,6 +69,11 @@ export function InstanceLimitsForm({
   const summary = [
     sentence(draft),
     draft.remember > 0 ? t('policy.sentence.remember', { days }) : '',
+    draft.remember > 0 && draft.rememberIdle > 0
+      ? t('policy.sentence.rememberIdle', {
+          idle: formatSpan(draft.rememberIdle, i18n.language),
+        })
+      : '',
     draft.sessions > 0
       ? t('policy.sentence.sessions', { max: draft.sessions })
       : '',
@@ -92,7 +103,8 @@ export function InstanceLimitsForm({
       }}
     >
       <ProfileCards
-        value={matchProfile(INSTANCE_PROFILES, draft)}
+        legend={t('policy.instance.question')}
+        value={matchInstanceProfile(draft)}
         onSelect={(id) => setDraft(INSTANCE_PROFILES[id])}
         results={{
           relaxed: t('policy.profile.instanceRelaxed'),
@@ -100,8 +112,15 @@ export function InstanceLimitsForm({
           strict: t('policy.profile.instanceStrict'),
         }}
       />
-      <div className="@container/limits">
-        <div className="grid gap-5 @3xl/limits:grid-cols-2">
+      <details
+        className="@container/limits"
+        open={details || !valid}
+        onToggle={(e) => setDetails(e.currentTarget.open)}
+      >
+        <summary className="cursor-pointer text-sm font-medium">
+          {t('policy.instance.details')}
+        </summary>
+        <div className="mt-4 grid gap-5 @3xl/limits:grid-cols-2">
           <DurationChips
             label={t('policy.instance.lifetime')}
             info={t('policy.instance.lifetimeInfo')}
@@ -136,6 +155,17 @@ export function InstanceLimitsForm({
               </p>
             ) : null}
           </div>
+          {draft.remember > 0 ? (
+            <DurationChips
+              label={t('policy.instance.rememberIdle')}
+              info={t('policy.instance.rememberIdleInfo')}
+              value={draft.rememberIdle}
+              onChange={(value) => set({ rememberIdle: value })}
+              presets={KEPT_IDLE_PRESETS}
+              range={IDLE_RANGE}
+              offLabel={t('policy.form.off')}
+            />
+          ) : null}
           <SessionCap
             value={draft.sessions}
             onChange={(value) => set({ sessions: value })}
@@ -150,7 +180,7 @@ export function InstanceLimitsForm({
             units={['minutes']}
           />
         </div>
-      </div>
+      </details>
       {save.error ? (
         <p role="alert" className="text-sm text-tone-danger">
           {save.error.message}

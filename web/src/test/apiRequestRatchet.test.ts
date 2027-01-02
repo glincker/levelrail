@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 // New query code uses apiRequest. Lower this as blocks are converted, never raise it.
-const BASELINE = 824
+const BASELINE = 782
 
 const sources = import.meta.glob<string>(
   ['../queries/**/*.{ts,tsx}', '!../queries/**/*.test.{ts,tsx}'],

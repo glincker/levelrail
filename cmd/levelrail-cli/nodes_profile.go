@@ -15,7 +15,7 @@ func runNodesProfileCopy(prog string, args []string, stdout, stderr io.Writer, l
 	to := fs.String("to", "", "comma separated target server ids or names")
 	sections := fs.String("sections", "", "comma separated: labels,thresholds,guardrails,patch_safety (default all)")
 	apply := fs.Bool("apply", false, "apply the changes, without it only a preview is shown")
-	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s nodes apply-settings <source-node-id> --to id1,id2 [--sections labels] [--apply] [flags]\n\nFlags:\n", prog))
+	setUsage(fs, stderr, fmt.Sprintf("Usage:\n  %s nodes apply-settings <source-node-id> --to id1,id2 [--sections labels] [--apply] [flags]\n\nExits 1 when a target server reports an error.\n\nFlags:\n", prog))
 	if len(args) == 0 || args[0] == "" || args[0][0] == '-' {
 		if fs.Parse(args) == nil {
 			fs.Usage()
@@ -42,7 +42,7 @@ func runNodesProfileCopy(prog string, args []string, stdout, stderr io.Writer, l
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	return writeResult(stdout, stderr, of, res, func() {
+	code := writeResult(stdout, stderr, of, res, func() {
 		for _, t := range res.Targets {
 			state := "preview"
 			if t.Applied {
@@ -60,4 +60,10 @@ func runNodesProfileCopy(prog string, args []string, stdout, stderr io.Writer, l
 			}
 		}
 	})
+	for _, t := range res.Targets {
+		if code == exitOK && t.Error != "" {
+			return exitCheckFailed
+		}
+	}
+	return code
 }

@@ -49,7 +49,10 @@ func (rt *Router) pipelineApprovalAttentionItems(r *http.Request, abilities []st
 			number := strconv.Itoa(row.Number)
 			it := feedItem(attention.Warning, attention.KindPipelineApproval, row.ID,
 				"Run "+number+" of "+row.PipelineName+" is paused until someone approves it.",
-				map[string]string{"name": row.AppName, "pipeline": row.PipelineName, "number": number})
+				map[string]string{
+					"name": row.AppName, "pipeline": row.PipelineName, "number": number,
+					"run": row.ID, "approval": strconv.FormatInt(g.ID, 10),
+				})
 			it.Title = "Pipeline approval waiting for " + row.AppName
 			it.Action = "Open the run and approve or reject it."
 			it.Link = "/apps/" + url.PathEscape(row.AppName) + "/pipelines/runs/" + url.PathEscape(row.ID)

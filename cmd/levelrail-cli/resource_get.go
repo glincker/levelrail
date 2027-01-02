@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"flag"
 	"fmt"
@@ -131,7 +132,7 @@ func writeResourceTable(w io.Writer, kind resourceKind, items []apiclient.V2Obje
 	tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, strings.Join(columnsFor(kind, wide), "\t"))
 	for _, o := range items {
-		row := []string{o.Metadata.Name, dash(o.Metadata.Namespace), objectStatus(o), objectAge(o)}
+		row := []string{o.Metadata.Name, orDash(o.Metadata.Namespace), objectStatus(o), objectAge(o)}
 		if wide {
 			row = append(row, wideCells(kind, o)...)
 		}
@@ -141,14 +142,14 @@ func writeResourceTable(w io.Writer, kind resourceKind, items []apiclient.V2Obje
 }
 
 func wideCells(kind resourceKind, o apiclient.V2Object) []string {
-	lbl, ver := labelString(o.Metadata.Labels), dash(o.Metadata.ResourceVersion)
+	lbl, ver := labelString(o.Metadata.Labels), orDash(o.Metadata.ResourceVersion)
 	switch kind.Path {
 	case "apps":
-		return []string{dash(str(o.Spec["image"])), dash(str(o.Spec["port"])), dash(joinAny(o.Spec["domains"])), lbl, ver}
+		return []string{orDash(str(o.Spec["image"])), orDash(str(o.Spec["port"])), orDash(joinAny(o.Spec["domains"])), lbl, ver}
 	case "databases":
-		return []string{dash(str(o.Spec["engine"])), dash(str(o.Spec["version"])), dash(firstNonEmpty(str(o.Spec["node_id"]), str(o.Spec["node"]))), lbl}
+		return []string{orDash(str(o.Spec["engine"])), orDash(str(o.Spec["version"])), orDash(cmp.Or(str(o.Spec["node_id"]), str(o.Spec["node"]))), lbl}
 	default:
-		return []string{dash(str(o.Spec["provider"])), dash(str(o.Spec["region"])), lbl, ver}
+		return []string{orDash(str(o.Spec["provider"])), orDash(str(o.Spec["region"])), lbl, ver}
 	}
 }
 
@@ -158,7 +159,7 @@ func objectStatus(o apiclient.V2Object) string {
 			return s
 		}
 	}
-	return dash(firstNonEmpty(str(o.Spec["status"]), str(o.Spec["state"])))
+	return orDash(cmp.Or(str(o.Spec["status"]), str(o.Spec["state"])))
 }
 
 func objectAge(o apiclient.V2Object) string {
@@ -202,15 +203,6 @@ func joinAny(v any) string {
 		parts = append(parts, str(e))
 	}
 	return strings.Join(parts, ",")
-}
-
-func firstNonEmpty(vals ...string) string {
-	for _, v := range vals {
-		if v != "" {
-			return v
-		}
-	}
-	return ""
 }
 
 type describeResult struct {
@@ -257,7 +249,7 @@ func runDescribe(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 func printDescribe(w io.Writer, kind resourceKind, res describeResult) {
 	o := res.Object
 	_, _ = fmt.Fprintf(w, "Name:        %s\nKind:        %s\nProject:     %s\nStatus:      %s\nLabels:      %s\nVersion:     %s\nCreated:     %s\n",
-		o.Metadata.Name, kind.Singular, dash(o.Metadata.Namespace), objectStatus(o), labelString(o.Metadata.Labels), dash(o.Metadata.ResourceVersion), dash(o.Metadata.CreationTimestamp))
+		o.Metadata.Name, kind.Singular, orDash(o.Metadata.Namespace), objectStatus(o), labelString(o.Metadata.Labels), orDash(o.Metadata.ResourceVersion), orDash(o.Metadata.CreationTimestamp))
 	if len(o.Metadata.Annotations) > 0 {
 		_, _ = fmt.Fprintf(w, "Annotations: %s\n", labelString(o.Metadata.Annotations))
 	}
@@ -280,7 +272,7 @@ func printDescribe(w io.Writer, kind resourceKind, res describeResult) {
 		_, _ = fmt.Fprintln(tw, "  TYPE\tSTATUS\tREASON\tMESSAGE")
 		for _, c := range conds {
 			m, _ := c.(map[string]any)
-			_, _ = fmt.Fprintf(tw, "  %s\t%s\t%s\t%s\n", str(m["type"]), str(m["status"]), dash(str(m["reason"])), dash(str(m["message"])))
+			_, _ = fmt.Fprintf(tw, "  %s\t%s\t%s\t%s\n", str(m["type"]), str(m["status"]), orDash(str(m["reason"])), orDash(str(m["message"])))
 		}
 		_ = tw.Flush()
 	}
@@ -289,7 +281,7 @@ func printDescribe(w io.Writer, kind resourceKind, res describeResult) {
 		tw := tabwriter.NewWriter(termWriter(w), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "  AT\tKIND\tSTATUS\tMESSAGE")
 		for _, e := range res.Events {
-			_, _ = fmt.Fprintf(tw, "  %s\t%s\t%s\t%s\n", e.At, e.Kind, dash(e.Status), e.Title)
+			_, _ = fmt.Fprintf(tw, "  %s\t%s\t%s\t%s\n", e.At, e.Kind, orDash(e.Status), e.Title)
 		}
 		_ = tw.Flush()
 	}

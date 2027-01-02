@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CopyGlassIcon,
@@ -11,6 +10,7 @@ import { MASKED_VALUE, needsRetype, type EnvRow } from '../../lib/envRows'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { useNow } from '../../hooks/useNow'
 
 export interface EnvVarValueProps {
   row: EnvRow
@@ -25,15 +25,7 @@ export interface EnvVarValueProps {
 
 function Countdown({ until }: { until: number }) {
   const { t } = useTranslation('envEditor')
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setNow(Date.now())
-    }, 1000)
-    return () => {
-      window.clearInterval(id)
-    }
-  }, [])
+  const now = useNow()
   const seconds = Math.max(0, Math.ceil((until - now) / 1000))
   return (
     <span className="text-xs text-muted-foreground tabular-nums">
@@ -83,6 +75,9 @@ export function EnvVarValue({
     return (
       <div className="grid min-w-0 grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-2">
         <Input
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
           aria-label={`${t('value.vaultPath')} ${row.key}`}
           placeholder={t('value.vaultPath')}
           className="font-mono"
@@ -92,6 +87,9 @@ export function EnvVarValue({
           }}
         />
         <Input
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
           aria-label={`${t('value.vaultKey')} ${row.key}`}
           placeholder={t('value.vaultKey')}
           className="font-mono"
@@ -115,6 +113,8 @@ export function EnvVarValue({
     return (
       <div className="flex min-w-0 flex-wrap items-center gap-1">
         <Input
+          autoCapitalize="off"
+          autoCorrect="off"
           aria-label={`${t('columns.value')} ${row.key}`}
           aria-invalid={retype || undefined}
           aria-describedby={retype ? `retype-${row.id}` : undefined}

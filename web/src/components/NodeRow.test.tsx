@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DatabasesI18n } from '../test/databasesI18n'
@@ -25,6 +25,9 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
     ),
   }
 })
+
+const copyText = vi.hoisted(() => vi.fn(() => Promise.resolve()))
+vi.mock('@/lib/clipboard', () => ({ copyText }))
 
 function makeNode(over: Partial<NodeResource> = {}): NodeResource {
   return {
@@ -98,5 +101,21 @@ describe('NodeRow', () => {
     expect(
       screen.getByRole('button', { name: 'Actions for edge-1' }),
     ).toBeInTheDocument()
+  })
+})
+
+describe('NodeRow address copy', () => {
+  it('copies the address, and offers nothing without one', () => {
+    renderRow(makeNode({ address: '10.0.0.7' }))
+    const [button] = screen.getAllByRole('button', {
+      name: 'Copy address of edge-1',
+    })
+    fireEvent.click(button!)
+    expect(copyText).toHaveBeenCalledWith('10.0.0.7', expect.any(Function))
+    cleanup()
+    renderRow(makeNode())
+    expect(
+      screen.queryByRole('button', { name: 'Copy address of edge-1' }),
+    ).toBeNull()
   })
 })

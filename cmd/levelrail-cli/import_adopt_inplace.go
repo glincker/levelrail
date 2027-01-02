@@ -32,7 +32,7 @@ func runAdoptInPlace(prog string, args []string, stdout, stderr io.Writer, looku
 			return reportError(stdout, stderr, *jsonOut, fmt.Errorf("adopt export: %w", err))
 		}
 		if *jsonOut {
-			return emitJSON(stdout, stderr, exp)
+			return printJSONOrFail(stdout, stderr, exp)
 		}
 		if err := os.MkdirAll(*out, 0o750); err != nil {
 			return reportError(stdout, stderr, *jsonOut, err)
@@ -51,7 +51,7 @@ func runAdoptInPlace(prog string, args []string, stdout, stderr io.Writer, looku
 		return reportError(stdout, stderr, *jsonOut, fmt.Errorf("adopt in place: %w", err))
 	}
 	if *jsonOut {
-		return emitJSON(stdout, stderr, res)
+		return printJSONOrFail(stdout, stderr, res)
 	}
 	for _, r := range res.Plan.Records {
 		_, _ = fmt.Fprintf(stdout, "%-32s containers=%d\n", r.Name, len(r.Containers))

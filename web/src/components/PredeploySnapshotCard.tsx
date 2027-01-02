@@ -16,6 +16,7 @@ import {
 } from '../queries/predeploySnapshot'
 import { useBackupTargetsOptional } from '../queries/backupTargets'
 import { PREDEPLOY_MODES, type PredeployMode } from '../types/predeploySnapshot'
+import { LoadError } from './LoadError'
 
 // Sentinel for "no explicit target": the API treats an empty target_id as the only configured one.
 const AUTO_TARGET = '__auto__'
@@ -134,6 +135,14 @@ export function PredeploySnapshotCard({ appName }: { appName: string }) {
                   ))}
                 </SelectContent>
               </Select>
+            ) : null}
+            {mode !== 'off' && targets.isLoadingError ? (
+              <div className="w-full">
+                <LoadError
+                  error={targets.error}
+                  onRetry={() => void targets.refetch()}
+                />
+              </div>
             ) : null}
           </div>
         )}

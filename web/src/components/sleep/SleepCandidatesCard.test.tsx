@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   expectCallOnlyAfterConfirm,
@@ -65,7 +66,32 @@ describe('SleepCandidatesCard', () => {
     }))
     await renderInRouter(<SleepCandidatesCard />)
     expect(await screen.findByText(/No domain is attached/)).toBeTruthy()
-    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+  })
+
+  it('turns sleep on for the ticked apps only after the confirm', async () => {
+    const app = (name: string, warning_codes: string[] = []) => ({
+      name,
+      enabled: false,
+      sleeping: false,
+      eligible: true,
+      blocker_codes: [],
+      warning_codes,
+    })
+    const mock = stubApi(() => ({
+      apps: [app('api'), app('worker', ['no_domain'])],
+    }))
+    await renderInRouter(<SleepCandidatesCard />)
+    await userEvent.click(
+      await screen.findByRole('checkbox', { name: 'Select all' }),
+    )
+    // The app no request can wake is left for the user to tick.
+    await expectCallOnlyAfterConfirm(
+      screen.getByRole('button', { name: 'Turn on sleep (1)' }),
+      'Turn on',
+      writes(mock),
+      'PUT /api/v1/apps/api/sleep',
+    )
   })
 
   it('runs a known fix only after the confirm', async () => {

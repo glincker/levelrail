@@ -25,5 +25,6 @@
   "added": "Clé SSH ajoutée.",
   "removed": "Clé SSH supprimée.",
   "copy": "Copier l’empreinte",
-  "copied": "Empreinte copiée."
+  "copied": "Empreinte copiée.",
+  "copyFingerprint": "Copier l’empreinte de {{name}}"
 }

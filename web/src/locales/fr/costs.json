@@ -1,4 +1,16 @@
 {
+  "feedback": {
+    "loading": "Chargement…",
+    "retry": "Réessayer",
+    "noTargets": "Aucune cible disponible.",
+    "targetsError": "Impossible de charger les cibles.",
+    "amountError": "Saisissez un montant positif.",
+    "thresholdsError": "Saisissez des pourcentages entiers positifs séparés par des virgules.",
+    "total": "Total",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "monthError": "Choisissez le mois en cours ou un mois antérieur."
+  },
   "title": "Explorateur de coûts",
   "description": "Voyez où partent les dépenses au fil du temps, ce qu'elles devraient atteindre ce mois-ci et quels budgets sont menacés. Les chiffres utilisent vos propres prix.",
   "error": "Impossible de charger les coûts : {{message}}",
@@ -189,6 +201,7 @@
     "setPrices": "Définir les prix"
   },
   "monthly": {
+    "compare": "Comparer avec {{month}}",
     "title": "Monthly by project",
     "month": "Month",
     "csv": "Download CSV",

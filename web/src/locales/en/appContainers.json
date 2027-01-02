@@ -172,6 +172,7 @@
     "gateway": "Gateway",
     "address": "Fixed address",
     "aliases": "Aliases",
+    "detached": "not joined",
     "blocked": "Release blocked: {{reason}}",
     "status": {
       "applied": "Applied",

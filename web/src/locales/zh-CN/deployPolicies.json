@@ -90,7 +90,7 @@
     },
     "require_rehearsal": {
       "title": "要求已演练的恢复",
-      "hint": "关联了托管数据库的应用，其最近一次恢复演练必须在时间窗口内通过。立即演练：levelrail-cli apps rehearse <app> --from-backup。留空小时数则使用服务器默认值。",
+      "hint": "关联了托管数据库的应用，其最近一次恢复演练必须在时间窗口内通过。立即演练：使用应用页面上的“预演迁移”卡片，或被阻止部署上的演练按钮。留空小时数则使用服务器默认值。",
       "placeholder": "168"
     },
     "require_error_budget": {

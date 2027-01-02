@@ -60,14 +60,17 @@ function RelatedLinksInner({ className }: { className?: string }) {
   )
 }
 
+// Pages rendered outside a router (tests, previews) simply have no links.
+function RouterGate({ className }: { className?: string }) {
+  const router = useRouter({ warn: false })
+  return router ? <RelatedLinksInner className={className} /> : null
+}
+
 /** RelatedLinks renders the cross-links for the current route, or nothing when the map has none. */
 export function RelatedLinks({ className }: { className?: string }) {
-  // Pages rendered outside a router (tests, previews) simply have no links.
-  const router = useRouter({ warn: false })
-  if (!router) return null
   return (
     <QuietBoundary>
-      <RelatedLinksInner className={className} />
+      <RouterGate className={className} />
     </QuietBoundary>
   )
 }

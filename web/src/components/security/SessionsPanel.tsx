@@ -30,6 +30,8 @@ import {
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
 import { toast } from '@/components/ui/toast'
+import { Skeleton } from '@/components/ui/skeleton'
+import { LoadError } from '@/components/LoadError'
 import { ConfirmAction } from '@/components/ui/confirm-action'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { userListQueryOptions } from '../../queries/users'
@@ -383,7 +385,9 @@ export function SessionsPanel() {
   const { t } = useTranslation('security')
   const isRoot = useIsRoot()
   const [userId, setUserId] = useState(SELF)
-  const { data, error } = useQuery(securitySessionsQueryOptions(userId))
+  const { data, error, isPending, refetch } = useQuery(
+    securitySessionsQueryOptions(userId),
+  )
   return (
     <div className="space-y-6">
       <Card>
@@ -400,8 +404,9 @@ export function SessionsPanel() {
           {isRoot ? (
             <AccountPicker value={userId} onChange={setUserId} />
           ) : null}
+          {isPending ? <Skeleton className="h-24 w-full" /> : null}
           {error ? (
-            <p className="text-sm text-destructive">{error.message}</p>
+            <LoadError error={error} onRetry={() => void refetch()} />
           ) : null}
           {data ? <SessionsTable data={data} userId={userId} /> : null}
         </CardContent>

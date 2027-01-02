@@ -99,6 +99,7 @@
       "account_email_change_requested": "E-Mail-Änderung angefordert",
       "account_email_changed": "E-Mail-Adresse geändert",
       "account_session_extended": "Sitzung verlängert",
+      "account_session_remember_changed": "„Angemeldet bleiben“ geändert",
       "account_deleted": "Konto gelöscht",
       "step_up_verified": "Identität erneut bestätigt",
       "step_up_failed": "Identitätsprüfung fehlgeschlagen",

@@ -180,6 +180,7 @@
     "gateway": "Gateway",
     "address": "Endereço fixo",
     "aliases": "Aliases",
+    "detached": "não conectado",
     "blocked": "Versão bloqueada: {{reason}}",
     "status": {
       "applied": "Aplicada",

@@ -208,6 +208,7 @@ type StatusPageSettings struct {
 	// ConfirmDashboardRisk is write only: see PutStatusPage's refusal.
 	ConfirmDashboardRisk bool   `json:"confirm_dashboard_risk,omitempty"`
 	PublicPath           string `json:"public_path,omitempty"`
+	PasswordProtected    bool   `json:"has_password,omitempty"`
 }
 
 // StatusComponent mirrors internal/api's statusComponentResource.

@@ -29,6 +29,8 @@ import type {
 } from '../types/registryCredential'
 import { formatDate, formatDateTime } from '@/lib/formatDate'
 import { LoadError } from './LoadError'
+import { ListFilterInput } from './ListFilterInput'
+import { useListFilter } from './useListFilter'
 
 // Mirrors settings/general.tsx's certStatusMeta for the same three-state
 // signal (alerting.CertExpiryStatus), reused server-side for this
@@ -164,6 +166,10 @@ export function RegistryCredentialTable({
   action?: ReactNode
 }) {
   const { t } = useTranslation('settings')
+  const filter = useListFilter(
+    credentials,
+    (cred) => `${cred.name} ${cred.registry_host} ${cred.username}`,
+  )
 
   if (credentials.length === 0) {
     return (
@@ -233,22 +239,31 @@ export function RegistryCredentialTable({
   ]
 
   return (
-    <ResponsiveTable
-      rows={credentials}
-      columns={columns}
-      getRowId={(cred) => cred.id}
-      ariaLabel={t('registryPage.table.label')}
-      renderActions={(cred) => (
-        <div className="flex flex-wrap justify-end gap-2">
-          <BrowseRegistryCredentialDialog credential={cred} />
-          <TestButton credential={cred} />
-          {/* Preset logins are minted and renewed by the server. */}
-          {cred.preset ? null : (
-            <UpdateRegistryCredentialDialog credential={cred} />
-          )}
-          <DeleteRegistryCredentialDialog credential={cred} />
-        </div>
-      )}
-    />
+    <div className="space-y-2">
+      {filter.filterable ? (
+        <ListFilterInput
+          value={filter.query}
+          onChange={filter.setQuery}
+          matched={filter.shown.length}
+        />
+      ) : null}
+      <ResponsiveTable
+        rows={filter.shown}
+        columns={columns}
+        getRowId={(cred) => cred.id}
+        ariaLabel={t('registryPage.table.label')}
+        renderActions={(cred) => (
+          <div className="flex flex-wrap justify-end gap-2">
+            <BrowseRegistryCredentialDialog credential={cred} />
+            <TestButton credential={cred} />
+            {/* Preset logins are minted and renewed by the server. */}
+            {cred.preset ? null : (
+              <UpdateRegistryCredentialDialog credential={cred} />
+            )}
+            <DeleteRegistryCredentialDialog credential={cred} />
+          </div>
+        )}
+      />
+    </div>
   )
 }

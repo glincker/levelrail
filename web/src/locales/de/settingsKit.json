@@ -81,7 +81,12 @@
     "sleep": "Ruhezustand bei Leerlauf",
     "startAfter": "Start nach",
     "identity": "Workload-Identität",
-    "devices": "Geräte"
+    "webhookInbox": "Webhook-Eingang",
+    "devices": "Geräte",
+    "startCommand": "Startbefehl",
+    "publishedPorts": "Veröffentlichte Ports",
+    "dnsNames": "Interne DNS-Namen",
+    "processUser": "Benutzer und Arbeitsverzeichnis"
   },
   "chips": {
     "on": "An",
@@ -247,7 +252,8 @@
       "retry": "Nächster Versuch in {{seconds}} s",
       "deploy": "Letztes Deployment fehlgeschlagen",
       "log": "Fehler in den Logs",
-      "condition": "Nicht bereit"
+      "condition": "Nicht bereit",
+      "createFailedNext": "Beheben Sie diese Ursache und starten Sie die App dann neu."
     },
     "history": {
       "title": "Neustartverlauf",

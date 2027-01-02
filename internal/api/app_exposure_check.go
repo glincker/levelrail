@@ -143,8 +143,8 @@ func (rt *Router) observedHostPort(ctx context.Context, svc *store.DesiredServic
 	if err != nil || st == nil || !st.Running {
 		return 0, false
 	}
-	if len(st.Ports) > 0 {
-		return st.Ports[0].HostPort, true
+	if b, ok := application.AppBinding(st.Ports, svc); ok {
+		return b.HostPort, true
 	}
 	return 0, true
 }

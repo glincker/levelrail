@@ -10,6 +10,15 @@ import (
 	"github.com/glincker/levelrail/internal/spec"
 )
 
+// FileExposure is what a compose file itself asked for at the last save. It is never applied.
+type FileExposure struct {
+	Port           int             `json:"port,omitempty"`
+	PublishedPorts []PublishedPort `json:"published_ports,omitempty"`
+	Domain         string          `json:"domain,omitempty"`
+	// Declared is every port the file declares, by container port and protocol only.
+	Declared []PublishedPort `json:"declared,omitempty"`
+}
+
 // DesiredService is what the application controller reconciles running
 // containers against: an already-resolved image plus what it needs to
 // run. See the migration comment in migrations/0002_desired_services.sql
@@ -51,8 +60,10 @@ type DesiredService struct {
 	// PublishedPorts are extra ports bound straight on the host, beside the
 	// routed Port; today only UDP, which the HTTP proxy cannot carry.
 	PublishedPorts []PublishedPort
-	Domains        []string
-	Env            map[string]string
+	// FileExposure is the diff base for a compose redeploy; a save with nil keeps the stored one.
+	FileExposure *FileExposure `json:"-"`
+	Domains      []string
+	Env          map[string]string
 	// Command overrides the image's own default CMD
 	// (internal/docker.ContainerSpec.Command), nil/empty meaning the
 	// image's own default. Populated from a compose service's command:

@@ -40,7 +40,7 @@
   },
   "candidates": {
     "title": "Suspender en inactividad",
-    "intro": "Aplicaciones que podrían dormir y aplicaciones con suspensión activa que no pueden.",
+    "intro": "Elija las apps que deben detenerse cuando nadie las usa. Liberan memoria y despiertan con la siguiente solicitud.",
     "could": "Podría dormir",
     "blocked": "No puede dormir",
     "error": "No se pudieron cargar las candidatas: {{message}}",
@@ -61,6 +61,19 @@
       "dependency_of_other_apps": "Otros servicios dependen de ella; seguirá activa mientras lo estén.",
       "stateful_image": "Parece una base de datos. Detenerla puede cortar conexiones abiertas.",
       "last_wake_failed": "El último despertar falló."
-    }
+    },
+    "selectAll": "Seleccionar todo",
+    "select": "Seleccionar {{name}}",
+    "idleAfter": "Dormir tras",
+    "minutes": "{{count}} min",
+    "turnOn": "Activar suspensión ({{count}})",
+    "turnOnBody": "Cada app se detiene tras {{minutes}} minutos sin solicitudes y despierta con la siguiente.",
+    "turnOnConfirm": "Activar",
+    "sharedNote": "Se aplica a todas:",
+    "settings": "Ajustes",
+    "showAll": "Mostrar las {{count}}",
+    "showFewer": "Mostrar menos",
+    "enabled": "Suspensión por inactividad activada en {{count}}.",
+    "failed": "{{name}}: {{message}}"
   }
 }

@@ -48,6 +48,7 @@ import { ManagedDatabaseField } from './ManagedDatabaseOption'
 import { TemplateHoldField, TemplateMailField } from './TemplateSetupOptions'
 import { TemplateInstallBlock } from './TemplateInstallBlock'
 import { HostWarnings } from './HostWarnings'
+import { FirstAnswerStatus } from './FirstAnswerStatus'
 import { TemplateHardwareNotice } from './TemplateHardwareNotice'
 import { NodePicker } from '../NodePicker'
 import { NodeTargetChip } from '../NodeTargetChip'
@@ -176,6 +177,10 @@ export function TemplateDeployForm({
   const [attempted, setAttempted] = useState(false)
   const [reviewOpen, setReviewOpen] = useState(false)
   const [allowMismatch, setAllowMismatch] = useState(false)
+  const [installed, setInstalled] = useState<{
+    name: string
+    since: string
+  } | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const reviewed = grantsToReview(capabilities)
 
@@ -226,6 +231,7 @@ export function TemplateDeployForm({
 
   const runInstall = () => {
     setReviewOpen(false)
+    const since = new Date().toISOString()
     install.mutate(
       {
         ...buildInstallPayload(values),
@@ -247,11 +253,12 @@ export function TemplateDeployForm({
               toast.add({ title: notice.message, type: 'warning' })
             }
           }
+          const first = landingService(res)
+          // A web app keeps the form open until its first answer is shown.
+          const asks = !!first && (!!first.port || !!first.domains?.length)
+          if (first && asks) setInstalled({ name: first.name, since })
           // Host warnings stay on screen until the user moves on.
-          const first = res.host_warnings?.length
-            ? undefined
-            : landingService(res)
-          if (first) {
+          if (first && !asks && !res.host_warnings?.length) {
             void navigate({
               to: '/apps/$name/services',
               params: { name: first.name },
@@ -569,6 +576,14 @@ export function TemplateDeployForm({
         <HostWarnings warnings={hostWarnings} onContinue={openApp} />
       ) : null}
 
+      {installed ? (
+        <FirstAnswerStatus
+          name={installed.name}
+          since={installed.since}
+          onOpen={hostWarnings.length ? undefined : openApp}
+        />
+      ) : null}
+
       <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
         <p
           className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground"
@@ -581,6 +596,7 @@ export function TemplateDeployForm({
           disabled={
             install.isPending ||
             target.status === 'loading' ||
+            installed !== null ||
             hostWarnings.length > 0
           }
         >

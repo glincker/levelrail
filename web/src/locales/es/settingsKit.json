@@ -82,7 +82,12 @@
     "sleep": "Suspender sin actividad",
     "startAfter": "Iniciar después de",
     "identity": "Identidad de carga de trabajo",
-    "devices": "Dispositivos"
+    "webhookInbox": "Bandeja de webhooks",
+    "devices": "Dispositivos",
+    "startCommand": "Comando de inicio",
+    "publishedPorts": "Puertos publicados",
+    "dnsNames": "Nombres DNS internos",
+    "processUser": "Usuario del proceso"
   },
   "chips": {
     "on": "Activado",
@@ -254,7 +259,8 @@
       "retry": "Próximo reintento en {{seconds}} s",
       "deploy": "El último despliegue falló",
       "log": "Error en los registros",
-      "condition": "No está lista"
+      "condition": "No está lista",
+      "createFailedNext": "Corrija esta causa y reinicie la aplicación."
     },
     "history": {
       "title": "Historial de reinicios",

@@ -57,7 +57,8 @@
     "deleteDescription": "Its delivery log and signing secret are removed. Events stop being sent immediately.",
     "deleteConfirm": "Delete webhook",
     "deleting": "Deleting",
-    "lastError": "Last delivery failed: {{message}}"
+    "lastError": "Last delivery failed: {{message}}",
+    "copyUrl": "Copy URL of {{name}}"
   },
   "deliveries": {
     "loading": "Loading deliveries",

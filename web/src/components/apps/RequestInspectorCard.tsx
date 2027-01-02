@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -32,6 +32,7 @@ import type {
 import { RequestDetailSheet } from './RequestDetailSheet'
 import { RequestStatusBadge } from './RequestStatusBadge'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { useNow } from '../../hooks/useNow'
 
 // Choices only; the server enforces its own maximum. 0 is the configured default.
 const DURATIONS = [0, 5, 30, 60] as const
@@ -43,16 +44,7 @@ function useSecondsLeft(
   active: boolean,
   fetchedAt: number,
 ) {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    if (!active) return
-    const id = window.setInterval(() => {
-      setNow(Date.now())
-    }, 1000)
-    return () => {
-      window.clearInterval(id)
-    }
-  }, [active])
+  const now = useNow(1000, active)
   if (!active || !expiresAt) return 0
   // The tick can lag a fresh response, so never count from before it arrived.
   const from = Math.max(now, fetchedAt)

@@ -56,3 +56,21 @@ func TestCommitBuildArgFollowsSystemEnvSetting(t *testing.T) {
 		t.Fatalf("off: got %v", got)
 	}
 }
+
+func TestBuildServicePassesCommitBuildArg(t *testing.T) {
+	const sha = "0123456789abcdef0123456789abcdef01234567"
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "Dockerfile"), []byte("FROM node\nARG LEVELRAIL_GIT_COMMIT\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	builder := &fakeBuilder{result: &build.Result{Tag: "stack-web:" + sha}}
+	_, err := New(builder, nil).BuildService(context.Background(), Request{
+		ServiceName: "stack-web", Service: dockerfileService(), SourceDir: dir, CommitSHA: sha, ImageRepo: "stack-web",
+	}, nil)
+	if err != nil {
+		t.Fatalf("BuildService() error = %v", err)
+	}
+	if got := builder.lastReq.BuildArgs[buildArgGitCommit]; got != sha {
+		t.Errorf("commit build arg = %q, want %q", got, sha)
+	}
+}

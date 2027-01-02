@@ -1,0 +1,16 @@
+{
+  "title": "キュー",
+  "description": "全アプリのワーカーキュー。失敗が多い順です。",
+  "retry": "再試行",
+  "checking_one": "{{count}} 件のアプリを確認中です。",
+  "checking_other": "{{count}} 件のアプリを確認中です。",
+  "failedApps_one": "{{count}} 件のアプリを読み込めませんでした。",
+  "failedApps_other": "{{count}} 件のアプリを読み込めませんでした。",
+  "unreadable_one": "{{count}} 件のデータベースを読み取れませんでした。",
+  "unreadable_other": "{{count}} 件のデータベースを読み取れませんでした。",
+  "unknown": "不明",
+  "failed": "失敗: {{value}}",
+  "depth": "待機: {{value}}",
+  "emptyTitle": "キューはありません",
+  "emptyDescription": "表示できるキューを持つアプリはありません。"
+}

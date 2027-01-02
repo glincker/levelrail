@@ -21,7 +21,7 @@ type encryptionKeyStatusOutput struct {
 func registerEncryptionKeyTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_encryption_key_status",
-		Description: "Key ages (master and per app), max age policy, last rotate-all run and fixes. No key material.",
+		Description: "Master and app key ages, max age, last rotate-all and fixes. No key material.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ encryptionKeyStatusInput) (*mcp.CallToolResult, encryptionKeyStatusOutput, error) {
 		st, err := client.GetEncryptionKeys(ctx)
 		if err != nil {

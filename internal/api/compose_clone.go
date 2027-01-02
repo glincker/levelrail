@@ -52,6 +52,8 @@ type composeCloneSource struct {
 	members []store.DesiredService
 	domain  func(string) string
 	plan    compose.ClonePlan
+	// made is the target of each service the clone created, the only ones a rollback removes.
+	made map[string]string
 }
 
 // loadComposeClone validates the request and plans it; it writes its own error on false.
@@ -104,18 +106,14 @@ func (rt *Router) loadComposeClone(w http.ResponseWriter, r *http.Request, appID
 	return out, true
 }
 
+// composeCloneNameTaken only reads: the preview runs it with no lock held.
 func (rt *Router) composeCloneNameTaken(ctx context.Context, name string) (bool, error) {
-	if err := rt.appNameFree(ctx, name); errors.Is(err, errAppNameTaken) {
+	if err := rt.appNameCheck(ctx, name); errors.Is(err, errAppNameTaken) {
 		return true, nil
 	} else if err != nil {
 		return false, err
 	}
-	if _, err := rt.apps.GetDesiredService(ctx, name); err == nil {
-		return true, nil
-	} else if !errors.Is(err, store.ErrServiceNotFound) {
-		return false, fmt.Errorf("load %q: %w", name, err)
-	}
-	return rt.stackNameTaken(ctx, name)
+	return rt.staticSiteExists(ctx, name)
 }
 
 // handlePreviewComposeClone handles GET /api/v1/apps/{name}/compose/clone/preview; it writes nothing.
@@ -190,6 +188,9 @@ func (rt *Router) handleCloneComposeStack(w http.ResponseWriter, r *http.Request
 	mu := composeGitLock(req.NewName)
 	mu.Lock()
 	defer mu.Unlock()
+	// Held from the name check until the carried secrets are kept or dropped, so no app can take the name in between.
+	unlockName := lockAppName(req.NewName)
+	defer unlockName()
 	src, ok := rt.loadComposeClone(w, r, appID, req)
 	if !ok {
 		return
@@ -210,6 +211,13 @@ func (rt *Router) handleCloneComposeStack(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusConflict, err.Error())
 		return
 	}
+	if err := rt.appNameFree(r.Context(), req.NewName); errors.Is(err, errAppNameTaken) {
+		writeError(w, http.StatusConflict, msgNameUnavailable)
+		return
+	} else if err != nil {
+		rt.internalError(w, "api: compose clone: clear new name failed", err, slog.String("new_name", req.NewName))
+		return
+	}
 	variables := map[string]string{}
 	if req.CopySecrets {
 		saved, err := rt.loadComposeVariables(r.Context(), appID, src.rev.Revision)
@@ -219,19 +227,33 @@ func (rt *Router) handleCloneComposeStack(w http.ResponseWriter, r *http.Request
 		}
 		maps.Copy(variables, saved)
 		if err := rt.copyComposeGeneratedSecrets(r.Context(), appID, req.NewName); err != nil {
+			rt.dropComposeCloneSecrets(r.Context(), req.NewName)
 			rt.internalError(w, "api: compose clone: copy generated secrets failed", err, slog.String("app", appID))
 			return
 		}
 	}
 	maps.Copy(variables, req.Variables)
+	protectFrom := make(map[string]string, len(src.members))
+	for _, m := range src.members {
+		protectFrom[req.NewName+strings.TrimPrefix(m.Name, appID)] = m.Name
+	}
 	resp, ok := rt.deployComposeBody(w, r, req.NewName, body, composeDeployOpts{
 		profiles: src.rev.Profiles, source: store.ComposeRevisionSourceAPI, templateID: src.rev.TemplateID,
-		dropUngrantedCaps: src.rev.TemplateID != "", variables: variables, createOnly: true, suspended: req.CopyData,
+		dropUngrantedCaps: src.rev.TemplateID != "", variables: variables, createOnly: true, suspended: req.CopyData, nameLocked: true, protectFrom: protectFrom,
+		policyOverride: policyOverrideFromQuery(r),
 	})
 	if !ok {
 		rt.dropComposeCloneSecrets(r.Context(), req.NewName)
 		return
 	}
+	made, err := rt.composeCloneTargets(r.Context(), req.NewName)
+	if err != nil {
+		rt.internalError(w, "api: compose clone: identify the new stack failed, it was kept", err, slog.String("new_name", req.NewName))
+		return
+	}
+	src.made = made
+	// A failed finish rolls back through the delete path, which takes this lock.
+	unlockName()
 	if !rt.finishComposeClone(w, r, appID, req, src) {
 		return
 	}
@@ -263,7 +285,8 @@ func (rt *Router) copyComposeGeneratedSecrets(ctx context.Context, from, to stri
 	return nil
 }
 
-// dropComposeCloneSecrets removes what was carried for a deploy that was refused. The name was free under the lock.
+// dropComposeCloneSecrets removes what was carried for a deploy that was refused. The caller holds the name lock;
+// a name that is in use again keeps its secrets.
 func (rt *Router) dropComposeCloneSecrets(ctx context.Context, name string) {
 	if rt.secrets == nil || secrets.AppNamespace(name) != nil {
 		return
@@ -271,22 +294,81 @@ func (rt *Router) dropComposeCloneSecrets(ctx context.Context, name string) {
 	if members, err := rt.appGroups.ListServicesByApp(ctx, name); err != nil || len(members) > 0 {
 		return
 	}
+	if taken, err := rt.anyServiceExists(ctx, []string{name}); err != nil || taken {
+		return
+	}
 	if err := rt.secrets.DeleteAll(context.WithoutCancel(ctx), name); err != nil {
 		rt.logger.Error("api: compose clone: drop carried secrets failed", slog.String("error", err.Error()), slog.String("new_name", name))
 	}
 }
 
+// protectComposeClone copies every member's env protection before any other value is carried.
+func (rt *Router) protectComposeClone(ctx context.Context, appID, newName string, members []store.DesiredService) error {
+	for _, m := range members {
+		name := newName + strings.TrimPrefix(m.Name, appID)
+		if _, err := rt.apps.GetDesiredService(ctx, name); errors.Is(err, store.ErrServiceNotFound) {
+			continue
+		} else if err != nil {
+			return fmt.Errorf("load %q: %w", name, err)
+		}
+		if err := rt.copyEnvSettings(ctx, m.Name, name); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// composeCloneTargets identifies every service of a stack just created. The caller holds its name lock.
+func (rt *Router) composeCloneTargets(reqCtx context.Context, newName string) (map[string]string, error) {
+	ctx := context.WithoutCancel(reqCtx)
+	created, err := rt.appGroups.ListServicesByApp(ctx, newName)
+	if err != nil {
+		return nil, fmt.Errorf("list services of %q: %w", newName, err)
+	}
+	made := make(map[string]string, len(created))
+	for _, svc := range created {
+		if made[svc.Name], err = rt.deleteTarget(ctx, svc); err != nil {
+			return nil, err
+		}
+	}
+	return made, nil
+}
+
+// rollbackComposeClone removes the services in made, the ones this request created. Cleanup outlives a canceled request.
+func (rt *Router) rollbackComposeClone(reqCtx context.Context, newName string, made map[string]string) {
+	ctx := context.WithoutCancel(reqCtx)
+	created, err := rt.appGroups.ListServicesByApp(ctx, newName)
+	if err != nil {
+		rt.logger.Error("api: compose clone: roll back failed", slog.String("error", err.Error()), slog.String("new_name", newName))
+		return
+	}
+	for _, svc := range created {
+		rt.rollbackCloneOf(ctx, svc.Name, newName, made[svc.Name])
+	}
+	unlock := lockAppName(newName)
+	rt.dropComposeCloneSecrets(ctx, newName)
+	unlock()
+	rt.nudgeReconciler()
+}
+
 // finishComposeClone carries per-app secrets and env, then the data, and only then starts the copy.
 func (rt *Router) finishComposeClone(w http.ResponseWriter, r *http.Request, appID string, req composeCloneRequest, src composeCloneSource) bool {
 	ctx, members := r.Context(), src.members
+	// Only valid before any data is copied: it removes the whole new stack.
 	fail := func(step, service string, err error) bool {
-		rt.internalError(w, "api: compose clone: "+step+" failed after the stack was created", err, slog.String("service", service))
+		rt.rollbackComposeClone(ctx, req.NewName, src.made)
+		rt.internalError(w, "api: compose clone: "+step+" failed, the new stack was rolled back", err, slog.String("service", service))
 		return false
+	}
+	if err := rt.protectComposeClone(ctx, appID, req.NewName, members); err != nil {
+		return fail("copying variable protection", req.NewName, err)
 	}
 	base, err := composeBaseEnv(src.rev.Compose)
 	if err != nil {
 		return fail("reading the compose file", appID, err)
 	}
+	type clonedMember struct{ source, clone store.DesiredService }
+	var copies []clonedMember
 	for _, m := range members {
 		name := req.NewName + strings.TrimPrefix(m.Name, appID)
 		clone, err := rt.apps.GetDesiredService(ctx, name)
@@ -303,7 +385,6 @@ func (rt *Router) finishComposeClone(w http.ResponseWriter, r *http.Request, app
 			if err := rt.applyCloneExtras(ctx, m, cloneAppRequest{NewName: name, CopySecrets: true}); err != nil {
 				return fail("copying secrets", name, err)
 			}
-			rt.copyEnvSettings(ctx, m.Name, name)
 			rt.copyVariableNotes(ctx, m.Name, name)
 		}
 		if req.RelinkDatabases {
@@ -311,18 +392,23 @@ func (rt *Router) finishComposeClone(w http.ResponseWriter, r *http.Request, app
 				return fail("connecting databases", name, err)
 			}
 		}
-		if req.CopyData && !rt.copyComposeCloneData(w, r, m, *clone) {
-			return false
-		}
+		copies = append(copies, clonedMember{source: m, clone: *clone})
 	}
 	if !req.CopyData {
 		rt.nudgeReconciler()
 		return true
 	}
+	// Every setting is in place first, so a failure from here on keeps the stopped stack and its data.
+	for _, c := range copies {
+		if !rt.copyComposeCloneData(w, r, c.source, c.clone) {
+			return false
+		}
+	}
 	for _, m := range members {
 		name := req.NewName + strings.TrimPrefix(m.Name, appID)
 		if err := rt.apps.UpdateServiceSuspended(ctx, name, m.Suspended); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
-			return fail("starting", name, err)
+			rt.internalError(w, "api: compose clone: starting failed after the data was copied", err, slog.String("service", name))
+			return false
 		}
 	}
 	rt.nudgeReconciler()

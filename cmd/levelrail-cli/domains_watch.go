@@ -46,9 +46,13 @@ func printDomainWatches(out io.Writer, rows []apiclient.DomainWatch) {
 		return
 	}
 	tw := tabwriter.NewWriter(termWriter(out), 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "DOMAIN\tAPP\tSTATE\tCHECKS\tSINCE")
+	_, _ = fmt.Fprintln(tw, "DOMAIN\tAPP\tSTATE\tCHECKS\tSINCE\tNEXT")
 	for _, r := range rows {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%s\n", r.Domain, r.App, r.State, r.Attempts, r.Since.Format(time.RFC3339))
+		next := "-"
+		if !r.Stopped && !r.NextCheck.IsZero() {
+			next = r.NextCheck.Format(time.RFC3339)
+		}
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%s\t%s\n", r.Domain, r.App, r.State, r.Attempts, r.Since.Format(time.RFC3339), next)
 	}
 	_ = tw.Flush()
 }

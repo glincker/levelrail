@@ -1,0 +1,80 @@
+{
+  "title": "Proxy repositories",
+  "intro": "Check proxy configuration kept in Git. Nothing here changes live traffic or writes to the repository.",
+  "connect": "Connect repository",
+  "cancel": "Cancel",
+  "publicRepo": "Public repository, no connection",
+  "loading": "Loading",
+  "empty": "No repository connected yet.",
+  "checkNow": "Check now",
+  "checking": "Checking",
+  "history": "History",
+  "noHistory": "No checks recorded yet.",
+  "lastChecked": "Last checked {{time}}",
+  "disconnect": "Disconnect",
+  "disconnectTitle": "Disconnect {{name}}?",
+  "disconnectRemoves": "Removes the link to {{url}} and its check history.",
+  "disconnectKeeps": "The Git repository and the running proxy are not touched.",
+  "verdict": {
+    "passed": "Passed",
+    "failed": "Failed",
+    "could_not_check": "Could not check",
+    "none": "Not checked"
+  },
+  "explain": {
+    "passed": "The proxy accepted the configuration of the latest commit.",
+    "failed": "The latest commit has a problem that would stop the proxy from loading it safely.",
+    "could_not_check": "The check did not finish, so this commit is neither good nor bad yet.",
+    "fetchFailed": "The last fetch failed. Check the address, branch and git connection.",
+    "none": "This repository has not been checked yet.",
+    "branch_not_found": "The branch does not exist in this repository.",
+    "access_denied": "The repository refused the credentials. Check the git connection.",
+    "repository_not_found": "No repository was found at this address.",
+    "credential_unavailable": "The git connection could not be used. Reconnect it and check again."
+  },
+  "field": {
+    "name": "Name",
+    "repo_url": "Repository address (https)",
+    "branch": "Branch",
+    "path": "Folder or file",
+    "engine": "Proxy engine",
+    "connection": "Git connection"
+  },
+  "next": "Next",
+  "back": "Back",
+  "done": "Done",
+  "connectAndCheck": "Connect and check",
+  "connectedButNotChecked": "The repository is connected. Use Check now to try again.",
+  "copyForPr": "Copy for PR",
+  "rawOutput": "Checker output",
+  "emptyHint": "Connect a repository and each new commit is checked before anyone relies on it.",
+  "step": {
+    "source": "Step {{current}} of {{total}}: where is the configuration",
+    "target": "Step {{current}} of {{total}}: what to check",
+    "result": "Step {{current}} of {{total}}: first check"
+  },
+  "hint": {
+    "name": "Lower case letters, digits and dashes.",
+    "path": "Leave empty for the whole repository.",
+    "connection": "Only connections for this host are listed.",
+    "noConnection": "No git connection matches this host, so the repository has to be public."
+  },
+  "engine": {
+    "nginx": "Loaded by nginx itself.",
+    "haproxy": "Loaded by HAProxy itself.",
+    "traefik": "Read only. It cannot be marked as passed yet."
+  },
+  "invalid": {
+    "name": "Use lower case letters, digits and dashes.",
+    "nameTaken": "A repository with this name is already connected.",
+    "repo_url": "Use an https address without a user name, password or query.",
+    "branch": "This branch name is not allowed.",
+    "path": "Use a path inside the repository."
+  },
+  "trigger": {
+    "manual": "Manual",
+    "webhook": "Push",
+    "interval": "Scheduled"
+  },
+  "standIns": "Checked with stand-in addresses, these names were not resolved: {{names}}"
+}

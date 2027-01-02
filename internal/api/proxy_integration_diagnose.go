@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/proxyroutes"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -143,7 +144,8 @@ func (rt *Router) retryProxyCert(ctx context.Context, deps *proxyIntegrationDeps
 	if deps.retryCert == nil {
 		return proxyroutes.ErrRetryUnsupported
 	}
-	return deps.retryCert(ctx, domain)
+	cooldown := time.Duration(rt.proxyRepoInt(ctx, runtimesettings.KeyProxyCertRetryCooldownSecs, 300)) * time.Second
+	return deps.retryCert(ctx, domain, cooldown)
 }
 
 // latest returns the later of two times.

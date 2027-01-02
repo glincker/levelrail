@@ -11,7 +11,7 @@ import (
 func registerPreviewTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_preview_environments",
-		Description: "An app's pull-request previews: PR, branch, commit, domain, status, stale flag, preview databases.",
+		Description: "An app's PR previews: PR, branch, commit, domain, status, stale, databases.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, []apiclient.PreviewEnvironmentResource, error) {
 		previews, err := client.ListPreviewEnvironments(ctx, in.Name)
 		if err != nil {
@@ -22,7 +22,7 @@ func registerPreviewTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "sweep_stale_preview_environments",
-		Description: "Tear down stale preview environments across all apps whose pull-request-closed webhook never arrived; returns the count.",
+		Description: "Remove stale previews whose PR-closed webhook never arrived; returns the count.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, apiclient.SweepPreviewEnvironmentsResult, error) {
 		result, err := client.SweepPreviewEnvironments(ctx)
 		if err != nil {

@@ -1,3 +1,5 @@
+import { LoadError } from '@/components/LoadError'
+import { isHiddenError } from '@/lib/attentionIncomplete'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -13,8 +15,19 @@ const GROUPS = ['added', 'removed', 'changed'] as const
 
 export default function NodeBaselineCard({ nodeId }: { nodeId: string }) {
   const { t } = useTranslation('nodes')
-  const { data } = useNodeBaseline(nodeId)
+  const { data, error, refetch } = useNodeBaseline(nodeId)
   const accept = useAcceptNodeBaseline(nodeId)
+  if (error && !data && !isHiddenError(error)) {
+    return (
+      <section className="rounded-lg border border-border p-4">
+        <LoadError
+          title={t('baseline.title')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
+      </section>
+    )
+  }
   if (!data) return null
   const note = (s: NodeBaselineSection, item: string) => {
     const d = s.details?.find((x) => x.item === item)

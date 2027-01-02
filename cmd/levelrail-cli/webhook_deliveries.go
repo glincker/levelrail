@@ -72,7 +72,7 @@ func runWebhookDeliveriesList(prog string, args []string, stdout, stderr io.Writ
 		tw := tabwriter.NewWriter(termWriter(stdout), 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tEVENT\tATTEMPT\tHTTP\tMS\tWHEN\tERROR")
 		for _, d := range rows {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%d\t%d\t%s\t%s\n", d.ID, d.Event, d.Attempt, d.StatusCode, d.DurationMS, d.CreatedAt, dash(d.Error))
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%d\t%d\t%s\t%s\n", d.ID, d.Event, d.Attempt, d.StatusCode, d.DurationMS, d.CreatedAt, orDash(d.Error))
 		}
 		_ = tw.Flush()
 	})
@@ -89,7 +89,7 @@ func runWebhookDeliveriesShow(prog string, args []string, stdout, stderr io.Writ
 	}
 	return c.render(d, func() {
 		_, _ = fmt.Fprintf(stdout, "id:       %s\ntarget:   %s (%s)\nevent:    %s\nattempt:  %d\nhttp:     %d\nduration: %d ms\nerror:    %s\npayload:  %d bytes, sha256 %s\nwhen:     %s\n",
-			d.ID, d.TargetID, d.Kind, d.Event, d.Attempt, d.StatusCode, d.DurationMS, dash(d.Error), d.PayloadBytes, d.PayloadSHA256, d.CreatedAt)
+			d.ID, d.TargetID, d.Kind, d.Event, d.Attempt, d.StatusCode, d.DurationMS, orDash(d.Error), d.PayloadBytes, d.PayloadSHA256, d.CreatedAt)
 	})
 }
 

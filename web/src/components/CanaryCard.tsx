@@ -30,22 +30,45 @@ interface StagedForm {
 
 type CanarySource = Pick<CanaryStartBody, 'image' | 'ref'>
 
+type Problem = 'share' | 'setShare' | 'stages' | 'maxError' | 'maxP95'
+
+const stageParts = (stages: string) =>
+  stages
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean)
+
+const isShare = (text: string, min: number) =>
+  /^\d+$/.test(text.trim()) && Number(text) >= min && Number(text) <= 99
+
+// Says what would otherwise be dropped or sent as 0; ordering is the server's check.
+function startProblem(weight: string, form: StagedForm): Problem | null {
+  if (form.stages.trim() === '') return isShare(weight, 1) ? null : 'share'
+  const parts = stageParts(form.stages)
+  if (
+    parts.length === 0 ||
+    !parts.every((p) => /^\d+$/.test(p) && Number(p) >= 1 && Number(p) <= 100)
+  )
+    return 'stages'
+  const error = form.maxErrorPoints.trim()
+  if (error && !(Number(error) > 0 && Number(error) <= 100)) return 'maxError'
+  const p95 = form.maxP95Ratio.trim()
+  if (p95 && !(Number(p95) > 1)) return 'maxP95'
+  return null
+}
+
 function startBody(
   source: CanarySource,
   weight: string,
   form: StagedForm,
 ): CanaryStartBody {
-  const stages = form.stages
-    .split(',')
-    .map((part) => Number(part.trim()))
-    .filter((n) => Number.isFinite(n) && n > 0)
+  const stages = stageParts(form.stages).map(Number)
   if (stages.length === 0) return { ...source, weight: Number(weight) }
   const body: CanaryStartBody = { ...source, stages }
   if (form.interval.trim()) body.interval = form.interval.trim()
-  if (Number(form.maxErrorPoints) > 0)
+  if (form.maxErrorPoints.trim())
     body.max_error_rate = Number(form.maxErrorPoints) / 100
-  if (Number(form.maxP95Ratio) > 1)
-    body.max_p95_ratio = Number(form.maxP95Ratio)
+  if (form.maxP95Ratio.trim()) body.max_p95_ratio = Number(form.maxP95Ratio)
   return body
 }
 
@@ -111,6 +134,7 @@ function CanaryControls({
     maxP95Ratio: '',
   })
   const isStaged = staged.stages.trim() !== ''
+  const [problem, setProblem] = useState<Problem | null>(null)
 
   const nodeFullToast = useNodeFullToast()
   const busy =
@@ -163,7 +187,10 @@ function CanaryControls({
                   min={0}
                   max={99}
                   value={weight}
-                  onChange={(e) => setWeightInput(e.target.value)}
+                  onChange={(e) => {
+                    setWeightInput(e.target.value)
+                    setProblem(null)
+                  }}
                   className="w-24"
                 />
               </label>
@@ -172,14 +199,23 @@ function CanaryControls({
                 size="sm"
                 variant="outline"
                 disabled={busy}
-                onClick={() =>
+                onClick={() => {
+                  if (!isShare(weight, 0)) {
+                    setProblem('setShare')
+                    return
+                  }
                   run(setWeight, Number(weight), t('canary.toast.weightSet'))
-                }
+                }}
               >
                 {t('canary.setWeight')}
               </Button>
             </div>
           )}
+          {problem ? (
+            <p role="alert" className="text-xs text-destructive">
+              {t(`canary.invalid.${problem}`)}
+            </p>
+          ) : null}
           <div className="flex gap-2 border-t border-border pt-3">
             <Button
               type="button"
@@ -229,9 +265,14 @@ function CanaryControls({
         </>
       ) : (
         <form
+          noValidate
+          onChange={() => setProblem(null)}
           className="flex flex-wrap items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault()
+            const found = startProblem(weight, staged)
+            setProblem(found)
+            if (found) return
             run(
               start,
               startBody(
@@ -261,6 +302,7 @@ function CanaryControls({
                 variant="outline"
                 aria-pressed={!isStaged && weight === String(w)}
                 onClick={() => {
+                  setProblem(null)
                   setWeightInput(String(w))
                   setStaged({ ...staged, stages: '' })
                 }}
@@ -273,7 +315,10 @@ function CanaryControls({
               size="xs"
               variant="outline"
               aria-pressed={staged.stages === QUICK_STAGES}
-              onClick={() => setStaged({ ...staged, stages: QUICK_STAGES })}
+              onClick={() => {
+                setProblem(null)
+                setStaged({ ...staged, stages: QUICK_STAGES })
+              }}
             >
               {t('canary.quickStaged', { stages: QUICK_STAGES })}
             </Button>
@@ -356,6 +401,11 @@ function CanaryControls({
           <Button type="submit" size="sm" disabled={busy || !source}>
             {fromGit ? t('canary.buildAndStart') : t('canary.start')}
           </Button>
+          {problem ? (
+            <p role="alert" className="w-full text-xs text-destructive">
+              {t(`canary.invalid.${problem}`)}
+            </p>
+          ) : null}
           <p className="w-full text-xs text-muted-foreground">
             {isStaged
               ? t('canary.summaryStaged', { stages: staged.stages })

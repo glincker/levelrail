@@ -120,7 +120,16 @@ func (db *DB) ListAllBuildRunsBefore(ctx context.Context, limit int, before stri
 	if limit <= 0 || limit > buildRunsListMaxRows {
 		limit = buildRunsListMaxRows
 	}
-	return db.queryBuildRuns(ctx, `WHERE started_at < ? ORDER BY id DESC LIMIT ?`, before, limit)
+	return db.queryBuildRuns(ctx, `WHERE started_at < ? ORDER BY id DESC LIMIT ?`, fixedStamp(before), limit)
+}
+
+// fixedStamp rewrites any RFC3339 stamp to the stored fixed width, so text comparison is time order.
+func fixedStamp(s string) string {
+	t, err := time.Parse(time.RFC3339Nano, s)
+	if err != nil {
+		return s
+	}
+	return t.UTC().Format(appEventTimeFormat)
 }
 
 func (db *DB) queryBuildRuns(ctx context.Context, clause string, args ...any) ([]BuildRun, error) {

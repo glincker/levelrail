@@ -308,7 +308,8 @@
     "reclaimable": "可回收约 {{size}} 未使用的 Docker 数据。",
     "risk": "空间耗尽后，构建和部署可能会失败。",
     "seeUsage": "查看磁盘占用",
-    "dismiss": "暂时忽略"
+    "dismiss": "暂时忽略",
+    "meter": "磁盘已使用 {{percent}}%"
   },
   "diskBudget": {
     "title": "释放空间至预算",

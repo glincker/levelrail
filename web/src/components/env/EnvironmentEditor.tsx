@@ -30,6 +30,8 @@ import { useEnvNotes } from '../../queries/envNotes'
 import { useEnvEditorState } from '../../hooks/useEnvEditorState'
 import { useUnsavedGuard } from '../../hooks/useUnsavedGuard'
 import { envFileTooLarge, useEnvFileDrop } from '../../hooks/useEnvFileDrop'
+import { readTextFile } from '../../lib/readTextFile'
+import { importTemplateMaxBytes } from '../../lib/importTemplate'
 import { parseEnvBlock, parseEnvReport, repeatedKeys } from '../../lib/envParse'
 import { EnvTextWarnings } from './EnvTextWarnings'
 import { useRevealedValues } from '../../hooks/useRevealedValues'
@@ -74,6 +76,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Textarea } from '@/components/ui/textarea'
 import { toast, toastAction } from '@/components/ui/toast'
+import { downloadContent } from '@/lib/download'
 
 const RenameVariableDialog = lazy(() => import('./RenameVariableDialog'))
 const EnvNoteDialog = lazy(() => import('./EnvNoteDialog'))
@@ -83,18 +86,6 @@ const VaultRefDialog = lazy(() => import('./VaultRefDialog'))
 const REVEAL_KEYS = ['auth.secret_reveal'] as const
 
 const FILTER_AFTER = 8
-
-function download(name: string, text: string, json: boolean) {
-  const blob = new Blob([text], {
-    type: json ? 'application/json' : 'text/plain',
-  })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  a.click()
-  URL.revokeObjectURL(url)
-}
 
 export interface EnvFocusRequest {
   key: string
@@ -111,6 +102,7 @@ export function EnvironmentEditor({
   request?: EnvFocusRequest | null
 }) {
   const { t } = useTranslation('envEditor')
+  const { t: tCommon } = useTranslation('common')
   const { t: tc } = useTranslation('envContract')
   const { t: ta } = useTranslation('appSetup')
   const state = useEnvEditorState(app)
@@ -267,7 +259,11 @@ export function EnvironmentEditor({
   const runExport = (format: ExportFormat, full: boolean) => {
     const file = `${app.name}${format === 'json' ? '.env.json' : '.env'}`
     const run = async () => {
-      download(file, await exportEnv(app.name, format, full), format === 'json')
+      downloadContent(
+        file,
+        await exportEnv(app.name, format, full),
+        format === 'json' ? 'application/json' : 'text/plain',
+      )
     }
     if (!full) {
       run().catch(showError)
@@ -339,7 +335,15 @@ export function EnvironmentEditor({
       toast.add({ title: t('drop.tooLarge'), type: 'error' })
       return
     }
-    void file.text().then((text) => {
+    void readTextFile(file, importTemplateMaxBytes()).then((result) => {
+      if (!result.ok) {
+        toast.add({
+          title: tCommon(`fileRead.${result.reason}`, { name: file.name }),
+          type: 'error',
+        })
+        return
+      }
+      const { text } = result
       if (parseEnvBlock(text).length === 0) {
         toast.add({ title: t('drop.noVariables'), type: 'error' })
         return

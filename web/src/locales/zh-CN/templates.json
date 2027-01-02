@@ -606,5 +606,11 @@
     "saving": "保存中...",
     "save": "保存模板",
     "needValue_other": "{{count}} 个环境变量需要填写值"
+  },
+  "firstAnswer": {
+    "waiting": "正在等待首次响应",
+    "answered": "{{seconds}} 秒后在 {{path}} 响应",
+    "gaveUp": "仍无响应: {{reason}}",
+    "noReason": "应用未及时响应"
   }
 }

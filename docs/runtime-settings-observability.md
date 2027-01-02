@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 625 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 639 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -68,6 +68,7 @@ description: The 625 runtime settings in the Observability area, with defaults, 
 | `alerts.default_5xx_percent` | `5` | Percent of 5xx responses over the request window that fires the default error rate alert for any app, from 1 to 100. | int; value must be between 1 and 100; seed `APP_ALERTS_DEFAULT_5XX_PERCENT` |
 | `alerts.default_crashloop_restarts` | `3` | Restarts of one app inside ten minutes that fire the default crash loop alert, from 2 to 50. | int; value must be between 2 and 50; seed `APP_ALERTS_DEFAULT_CRASHLOOP_RESTARTS` |
 | `alerts.defaults_enabled` | `true` | Master switch for the built-in alert rules (crash loop, disk, certificate expiry, 5xx rate, failed backups). Turning it off disables them; rules you deleted are never re-added. | bool; any valid bool; seed `APP_ALERTS_DEFAULTS_ENABLED` |
+| `alerts.delivery_retry_cooldown` | `30s` | Shortest time before one failed delivery can be retried again, so a stuck button or script cannot flood a channel. An earlier retry gets 429 with Retry-After. | duration; value must be a duration between 1s and 1h0m0s; seed `APP_ALERTS_DELIVERY_RETRY_COOLDOWN` |
 | `alerts.deploy_outcome_timeout_seconds` | `60` | How many seconds sending one deploy result to its notification channels may take, from 5 to 600. | int; value must be between 5 and 600 |
 | `alerts.digest_schedule` | `off` | Send one weekly summary mail to the admin (apps, deploys, restarts, certificates, backups, disk). Off, or a day and UTC hour such as mon@08. Needs email configured. | string; use off or &lt;day>@&lt;hour>, for example mon@08; seed `APP_ALERTS_DIGEST_SCHEDULE` |
 | `alerts.duration_regression_baseline` | `10` | How many succeeded builds or deploys before the newest ones set an app's usual p50 for the duration regression alert. An app needs recent plus this many runs before it is checked. | int; value must be between 1 and 100 |
@@ -356,6 +357,7 @@ description: The 625 runtime settings in the Observability area, with defaults, 
 | `databases.stats_max_databases` | `20` | How many logical databases per Postgres server get a size series and counter row, from 1 to 200. A saved change applies on the next sample. | int; value must be between 1 and 200; seed `APP_DB_STATS_MAX_DATABASES` |
 | `databases.stats_size_interval_seconds` | `900` | Seconds between database size scans, from 60 to 86400. Samples in between repeat the last measured sizes. A saved change applies on the next sample. | int; value must be between 60 and 86400; seed `APP_DB_STATS_SIZE_INTERVAL_SECONDS` |
 | `databases.stats_timeout_seconds` | `10` | Seconds one statistics query may run inside a database container before it is cancelled, from 1 to 120. A saved change applies on the next sample. | int; value must be between 1 and 120; seed `APP_DB_STATS_TIMEOUT_SECONDS` |
+| `databases.upgrade_rehearsal_data_expansion` | `5` | How many times larger than its newest backup a database's data is assumed to be when checking disk space for a rehearsal, from 1 to 100. | int; value must be between 1 and 100; seed `APP_UPGRADE_REHEARSAL_DATA_EXPANSION` |
 | `databases.viewer_cache_seconds` | `5` | How long the collection overview and schema outline are reused before the database is asked again, 0 turns the cache off. | int; value must be between 0 and 3600; seed `APP_DB_VIEWER_CACHE_SECONDS` |
 
 ## db
@@ -378,6 +380,15 @@ description: The 625 runtime settings in the Observability area, with defaults, 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `deploy.explain_log_lines` | `8` | How many trailing log lines the failed-deploy explanation quotes, from 1 to 200. The next explanation uses a changed value. | int; value must be between 1 and 200; seed `APP_DEPLOY_EXPLAIN_LOG_LINES` |
+
+## deploy_impact
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `deploy_impact.min_cpu_point_increase` | `10` | Average CPU must rise by at least this many percentage points to count. | int; value must be between 0 and 10000; seed `APP_DEPLOY_IMPACT_MIN_CPU_POINT_INCREASE` |
+| `deploy_impact.min_memory_increase_mib` | `64` | Average memory must rise by at least this many MiB to count. | int; value must be between 0 and 1048576; seed `APP_DEPLOY_IMPACT_MIN_MEMORY_INCREASE_MIB` |
+| `deploy_impact.resource_ratio_percent` | `150` | CPU or memory must reach this percent of its earlier average to count as worse. 150 means half as much again. | int; value must be between 101 and 10000; seed `APP_DEPLOY_IMPACT_RESOURCE_RATIO_PERCENT` |
+| `deploy_impact.window` | `15m` | How long before and after a deploy are compared. It should be longer than bad_release.settle. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_DEPLOY_IMPACT_WINDOW` |
 
 ## deployments
 
@@ -765,6 +776,8 @@ description: The 625 runtime settings in the Observability area, with defaults, 
 | --- | --- | --- | --- |
 | `outage.interval` | `1m` | How often the heartbeat is written and the uplink tested. | duration; value must be a duration between 10s and 1h0m0s; seed `APP_OUTAGE_INTERVAL` |
 | `outage.min_gap` | `3m` | Shorter gaps, such as a quick restart, are not recorded. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_OUTAGE_MIN_GAP` |
+| `outage.notify_channels` | empty | Comma separated ids of server wide notification channels told after a server reboot or control plane restart. Empty sends nothing. | string; any valid string; seed `APP_OUTAGE_NOTIFY_CHANNELS` |
+| `outage.notify_settle` | `5m` | How long apps get to come back before the notice lists the ones that did not. | duration; value must be a duration between 1m0s and 1h0m0s; seed `APP_OUTAGE_NOTIFY_SETTLE` |
 | `outage.probe_targets` | empty | Comma separated host:port addresses, for example 1.1.1.1:443. The uplink is down when none answers. Empty turns the uplink watch off. | string; any valid string; seed `APP_OUTAGE_PROBE_TARGETS` |
 
 ## pages
@@ -895,6 +908,8 @@ description: The 625 runtime settings in the Observability area, with defaults, 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `status_page.email_subscriptions` | `false` | Lets visitors subscribe to the public status page by email for incident open and resolve mail. Off by default; the form also needs a configured mail provider. | bool; any valid bool; seed `APP_STATUS_EMAIL_SUBSCRIPTIONS` |
+| `status_page.max_pages` | `20` | The most extra status pages that can be created besides the default one. | int; any valid int; seed `APP_STATUS_PAGES_MAX` |
+| `status_page.response_chart` | `false` | Shows a response time chart for each app component on the public status page, from stored health probe results. Off by default; only the component display name is published. | bool; any valid bool; seed `APP_STATUS_RESPONSE_CHART` |
 | `status_page.subscribe_cooldown_minutes` | `10` | Minutes before the same pending address gets another confirmation mail. From 1 to 1440. | int; value must be between 1 and 1440; seed `APP_STATUS_SUBSCRIBE_COOLDOWN_MINUTES` |
 | `status_page.subscribe_per_hour` | `5` | Most subscribe form submissions one client address may make per hour. From 1 to 1000. | int; value must be between 1 and 1000; seed `APP_STATUS_SUBSCRIBE_PER_HOUR` |
 | `status_page.subscriber_confirm_hours` | `48` | Hours a status page subscription confirmation link stays valid. From 1 to 720. | int; value must be between 1 and 720; seed `APP_STATUS_SUBSCRIBER_CONFIRM_HOURS` |
@@ -951,6 +966,8 @@ description: The 625 runtime settings in the Observability area, with defaults, 
 | `telemetry.disk_budget_floor_mb` | `64` | MiB of metrics, logs, traces, errors and request data the budget never trims below, from 0 to 1048576. The next sweep uses a changed value. | int; value must be between 0 and 1048576; seed `APP_TELEMETRY_DISK_BUDGET_FLOOR_MB` |
 | `telemetry.disk_budget_mb` | `-1` | Total size in MiB of stored metrics, logs, traces, errors and request data: -1 sizes it from the data disk, 0 turns the budget off, otherwise 64 to 10485760. The next sweep uses a changed value. | int; value must be an integer; seed `APP_TELEMETRY_DISK_BUDGET_MB` |
 | `telemetry.disk_budget_warn_days` | `7` | The doctor warns when the budget fills within this many days, from 0 (never) to 365. The next sweep uses a changed value. | int; value must be between 0 and 365; seed `APP_TELEMETRY_DISK_BUDGET_WARN_DAYS` |
+| `telemetry.install_ping` | `true` | Send a daily ping with a random instance id, version, OS, architecture and install method. Nothing is sent while the ping URL is empty. DO_NOT_TRACK=1 and LEVELRAIL_TELEMETRY=off also turn it off. | bool; any valid bool; seed `APP_TELEMETRY_INSTALL_PING` |
+| `telemetry.install_ping_url` | empty | HTTPS endpoint that receives the anonymous install ping. Empty sends nothing. | string; value must be an https URL without credentials; seed `LEVELRAIL_TELEMETRY_URL` |
 | `telemetry.log_budget_mb` | `1024` | Stored log size in MiB each app may use before the sweep trims its oldest lines; the default is 1024, 0 means unlimited, otherwise 16 to 10485760. A per-app budget overrides it. | int; value must be 0 (unlimited) or between 16 and 10485760 MiB; seed `APP_LOG_BUDGET_MB` |
 | `telemetry.log_budget_warn_pct` | `90` | Share of an app's log budget, in percent (50 to 99), at which an attention item warns before the sweep starts trimming its oldest lines. | int; value must be between 50 and 99; seed `APP_LOG_BUDGET_WARN_PCT` |
 | `telemetry.log_search_all_max_apps` | `200` | Apps one cross-app log search may scan, from 1 to 5000; the rest are reported as skipped. | int; value must be between 1 and 5000; seed `APP_LOG_SEARCH_ALL_MAX_APPS` |
@@ -958,6 +975,7 @@ description: The 625 runtime settings in the Observability area, with defaults, 
 | `telemetry.log_search_all_max_window` | `168h` | Longest time range one cross-app log search may cover, from 1m to 2160h. | duration; value must be a duration between 1m0s and 2160h0m0s; seed `APP_LOG_SEARCH_ALL_MAX_WINDOW` |
 | `telemetry.log_search_export_max_bytes` | `10485760` | Largest cross-app log export file in bytes, from 1024 to 104857600; older lines are left out past it. | int; value must be between 1024 and 104857600; seed `APP_LOG_SEARCH_EXPORT_MAX_BYTES` |
 | `telemetry.log_search_export_max_rows` | `10000` | Newest matching lines one cross-app log export holds, from 1 to 200000; the file is marked truncated past it. | int; value must be between 1 and 200000; seed `APP_LOG_SEARCH_EXPORT_MAX_ROWS` |
+| `telemetry.log_volume_max_buckets` | `120` | Most time buckets one log volume histogram returns, from 10 to 1000. | int; value must be between 10 and 1000; seed `APP_LOG_VOLUME_MAX_BUCKETS` |
 | `telemetry.logs_retention` | `360h` | How long stored app logs, traces and error events are kept before the hourly sweep deletes them, from 1h to 8760h; the next sweep uses a changed value. | duration; value must be a duration between 1h0m0s and 8760h0m0s; seed `APP_LOGS_RETENTION` |
 | `telemetry.metrics_retention` | `360h` | How long raw container metric samples are kept before the prune job deletes them, from 1h to 8760h; older data stays available in the coarser rollup tiers. It must exceed the raw query range plus one minute and stay shorter than the 1 minute tier retention. | duration; value must be a duration between 1h0m0s and 8760h0m0s; seed `APP_METRICS_RETENTION` |
 | `telemetry.retention_batch_pause` | `50ms` | How long a retention sweep waits between delete batches so readers get the database, from 0s to 10s. | duration; value must be a duration between 0s and 10s; seed `APP_RETENTION_BATCH_PAUSE` |
@@ -1014,6 +1032,12 @@ description: The 625 runtime settings in the Observability area, with defaults, 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `ui.outbound_utm` | `true` | When on, the dashboard adds utm_source, utm_medium and utm_campaign to links that leave for third party sites, such as template homepages, docs and upstream projects, so project maintainers can see where visits come from. Turn it off to send plain links. Only the dashboard reads this value; links are never rewritten on the server. | bool; any valid bool; seed `APP_UI_OUTBOUND_UTM` |
+
+## updates
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `updates.release_notify_channels` | empty | Comma separated ids of server wide notification channels told once about each new release. Setting it also turns the periodic release check on. Empty sends nothing. | string; any valid string; seed `APP_UPDATES_RELEASE_NOTIFY_CHANNELS` |
 
 ## vitals
 

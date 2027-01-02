@@ -9,6 +9,8 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
+import { Skeleton } from '@/components/ui/skeleton'
+import { LoadError } from '@/components/LoadError'
 import { useOrganizationListOptional } from '../../queries/organizations'
 import { useProjectListOptional } from '../../queries/projects'
 import {
@@ -191,7 +193,7 @@ function AddBudget() {
 // Monthly project and team budgets with where each one stands.
 export function BudgetsPanel() {
   const { t } = useTranslation('usage')
-  const { data, error } = useUsageBudgets()
+  const { data, error, isPending, refetch } = useUsageBudgets()
   const budgets = data?.budgets ?? []
   return (
     <Card>
@@ -202,10 +204,10 @@ export function BudgetsPanel() {
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
-        {error && !data ? (
-          <p className="text-sm text-destructive" role="alert">
-            {t('error', { message: error.message })}
-          </p>
+        {isPending ? (
+          <Skeleton className="h-10 w-full" />
+        ) : error && !data ? (
+          <LoadError error={error} onRetry={() => void refetch()} />
         ) : budgets.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('budgets.empty')}</p>
         ) : (

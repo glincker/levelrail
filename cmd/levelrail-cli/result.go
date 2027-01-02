@@ -9,11 +9,7 @@ import (
 // writeResult renders value in the chosen output format and returns the exit code.
 func writeResult(stdout, stderr io.Writer, of outputFlags, value any, plainOut func()) int {
 	// ref: 2b0918c7ecec
-	if err := renderResult(stdout, of.Format, of.Query, value, func() { plainOut() }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, value, func() { plainOut() })
 }
 
 // noteWriter is where follow-up notes go: stderr when stdout holds one structured result.

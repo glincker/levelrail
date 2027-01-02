@@ -25,7 +25,7 @@ function ServerBlock({
   return (
     <section aria-label={name} className="space-y-1">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h5 className="text-sm font-medium">{name}</h5>
+        <h5 className="text-sm font-medium wrap-anywhere">{name}</h5>
         <span className="text-sm text-muted-foreground tabular-nums">
           {formatMoney(price ?? 0, currency)}
         </span>
@@ -45,12 +45,12 @@ function ServerBlock({
           <tbody className="divide-y">
             {apps.map((a) => (
               <tr key={`${a.kind}-${a.name}`}>
-                <td className="py-1.5">
+                <td className="py-1.5 pr-3 wrap-anywhere">
                   {a.kind === 'app' ? (
                     <Link
                       to="/apps/$name"
                       params={{ name: a.name }}
-                      className="hover:underline"
+                      className="rounded-sm underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {a.name}
                     </Link>
@@ -58,7 +58,7 @@ function ServerBlock({
                     a.name
                   )}
                 </td>
-                <td className="py-1.5 text-right tabular-nums">
+                <td className="py-1.5 text-right whitespace-nowrap tabular-nums">
                   {a.share === null
                     ? null
                     : `${formatMoney(a.share, currency)}${
@@ -83,7 +83,7 @@ function ServerBlock({
                 <td className="py-1.5 italic text-muted-foreground">
                   {t('servers.idle')}
                 </td>
-                <td className="py-1.5 text-right tabular-nums">
+                <td className="py-1.5 text-right whitespace-nowrap tabular-nums">
                   {formatMoney(server.idle_share, currency)}
                 </td>
                 {hasSaving ? <td /> : null}

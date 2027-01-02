@@ -70,7 +70,7 @@ func (db *DB) ListDeploymentBriefsScoped(ctx context.Context, since time.Time, v
 	} else {
 		where += " AND " + old
 	}
-	args = append(args, since.UTC().Format(time.RFC3339Nano))
+	args = append(args, since.UTC().Format(appEventTimeFormat))
 	rows, err := db.QueryContext(ctx, `SELECT d.status, COALESCE(d.error, ''), d.rollout_state, d.started_at, d.finished_at, d.service_name, d.image, d.source, d.reason `+briefFromSQL+where, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list deployment briefs: %w", err)
@@ -206,7 +206,7 @@ func (db *DB) succeededChains(ctx context.Context, from string, visibleApps []st
 	} else {
 		where += " AND " + cond
 	}
-	args = append(args, from)
+	args = append(args, fixedStamp(from))
 	rows, err := db.QueryContext(ctx, `SELECT d.service_name, d.started_at, d.image, d.source, d.reason `+briefFromSQL+where+` ORDER BY d.service_name, d.started_at`, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list succeeded deployments: %w", err)

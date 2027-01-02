@@ -239,19 +239,10 @@ func (rt *Router) tearDownScope(r *http.Request, scope cascadeScope, cleanupKind
 		resp.DeletedApps = append(resp.DeletedApps, app.Name)
 	}
 	for _, d := range rt.childrenFirst(ctx, scope.databases) {
-		if outside := rt.databaseUsersOutside(ctx, d.Name, inScope); len(outside) > 0 {
-			resp.Failed = append(resp.Failed, cascadeFailure{Kind: "database", Name: d.Name, Error: "still used by apps outside this scope: " + strings.Join(outside, ", ")})
+		if err := rt.cascadeDeleteDatabase(ctx, d, inScope); err != nil {
+			resp.Failed = append(resp.Failed, cascadeFailure{Kind: "database", Name: d.Name, Error: err.Error()})
 			continue
 		}
-		if err := rt.databases.DeleteDesiredDatabase(ctx, d.Name); err != nil && (!errors.Is(err, store.ErrDatabaseNotFound) || rt.databaseStillExists(ctx, d.Name)) {
-			msg := err.Error()
-			if isBranchBlock(err) {
-				msg = branchBlockMessage(err)
-			}
-			resp.Failed = append(resp.Failed, cascadeFailure{Kind: "database", Name: d.Name, Error: msg})
-			continue
-		}
-		rt.teardownDatabaseContainer(d.Name, d.NodeID)
 		resp.DeletedDatabases = append(resp.DeletedDatabases, d.Name)
 	}
 	rt.nudgeReconciler()
@@ -261,6 +252,37 @@ func (rt *Router) tearDownScope(r *http.Request, scope cascadeScope, cleanupKind
 		resp.Status = cascadeStatusPartial
 	}
 	return resp
+}
+
+// cascadeDeleteDatabase deletes one database of the scope under its name lock, so a
+// same-name create can neither be deleted here nor lose its credentials to the erase.
+func (rt *Router) cascadeDeleteDatabase(ctx context.Context, d store.DesiredDatabase, inScope map[string]bool) error {
+	defer lockAppName(d.Name)()
+	cur, err := rt.databases.GetDesiredDatabase(ctx, d.Name)
+	if errors.Is(err, store.ErrDatabaseNotFound) {
+		// Another delete finished first and owns the cleanup.
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("load database: %w", err)
+	}
+	if cur.InstanceID != d.InstanceID {
+		return errors.New("the database was replaced while deleting, try again")
+	}
+	if outside := rt.databaseUsersOutside(ctx, d.Name, inScope); len(outside) > 0 {
+		return errors.New("still used by apps outside this scope: " + strings.Join(outside, ", "))
+	}
+	if err := rt.databases.DeleteDesiredDatabase(ctx, d.Name); err != nil && (!errors.Is(err, store.ErrDatabaseNotFound) || rt.databaseStillExists(ctx, d.Name)) {
+		if isBranchBlock(err) {
+			return errors.New(branchBlockMessage(err))
+		}
+		return err
+	}
+	if err := rt.eraseDatabaseCredentials(context.WithoutCancel(ctx), d.Name); err != nil {
+		rt.logger.Error("api: cascade delete: erase credentials failed", slog.String("error", err.Error()), slog.String("name", d.Name))
+	}
+	rt.teardownDatabaseContainer(d.Name, cur.NodeID)
+	return nil
 }
 
 // cascadeAppBlock returns why a direct delete of svc would be refused (app

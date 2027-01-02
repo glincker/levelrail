@@ -12,6 +12,9 @@ export interface GitAccountsState {
   accounts: GitAccount[]
   isLoading: boolean
   isError: boolean
+  // Set when any source failed to load, so some accounts may be missing.
+  readError: Error | null
+  refetch: () => void
   lastSyncAt?: string
   githubAddUrl?: string
 }
@@ -51,6 +54,15 @@ export function useGitAccounts(): GitAccountsState {
     accounts,
     isLoading: providers.isLoading || connections.isLoading,
     isError: providers.isError && connections.isError,
+    readError:
+      (providers.isLoadingError ? providers.error : null) ??
+      (connections.isLoadingError ? connections.error : null) ??
+      (installations.isLoadingError ? installations.error : null),
+    refetch: () => {
+      void providers.refetch()
+      void connections.refetch()
+      if (githubConnected) void installations.refetch()
+    },
     lastSyncAt: probe.data?.cached_at,
     githubAddUrl: installations.data?.add_org_url,
   }

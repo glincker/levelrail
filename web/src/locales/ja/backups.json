@@ -410,12 +410,9 @@
     "destination": "保存先",
     "addDestination": "別の保存先を追加",
     "schedule": "スケジュールと保持",
-    "choice": {
-      "daily": "毎日 03:00",
-      "sixHours": "6時間ごと",
-      "weekly": "毎週日曜 03:00"
-    },
     "cron": "cronスケジュール",
+    "cronInvalid": "cron 形式のスケジュールではありません。0 3 * * * のように 5 つのフィールドで指定してください。",
+    "fixToContinue": "続行するには、スケジュールまたは保持するバックアップ数を修正してください。",
     "retain": "保持するバックアップ数",
     "includeScratch_one": "一時的なリソース{{count}}件(プレビューとカナリア)も保護する",
     "includeScratch_other": "一時的なリソース{{count}}件(プレビューとカナリア)も保護する",
@@ -468,9 +465,6 @@
   },
   "firstRun": {
     "title": "バックアップを設定",
-    "description": "バックアップを安全に保管できる場所を接続すると、すべてのデータベースとアプリのボリュームを、そこから保護できます。",
-    "descriptionWithResources_one": "{{count}}件のリソースに、バックアップがありません。保管できる安全な場所を接続し、1ステップですべてを保護しましょう。",
-    "descriptionWithResources_other": "{{count}}件のリソースに、バックアップがありません。保管できる安全な場所を接続し、1ステップですべてを保護しましょう。",
     "step": {
       "destination": {
         "title": "保存先を追加",
@@ -856,7 +850,8 @@
     "checkDomain": "ドメインを確認",
     "restoring": "{{count}} 件を復元中",
     "failedCount": "{{count}} 件が失敗",
-    "allDone": "すべて完了"
+    "allDone": "すべて完了",
+    "runAgain": "もう一度実行（すべての項目を新しいコピーとして復元）"
   },
   "readiness": {
     "title": "今日、復旧できますか",
@@ -1075,9 +1070,25 @@
       "label": "ローカルディレクトリ",
       "caption": "このサーバー上"
     },
-    "more": {
-      "label": "その他のプロバイダー",
-      "caption": "SFTP、NAS、その他の S3"
+    "custom": {
+      "label": "S3 互換",
+      "caption": "MinIO、B2、Spaces など"
+    },
+    "azure": {
+      "label": "Azure Blob",
+      "caption": "ストレージアカウント"
+    },
+    "webdav": {
+      "label": "WebDAV",
+      "caption": "Nextcloud など"
+    },
+    "sftp": {
+      "label": "SFTP",
+      "caption": "任意の SSH サーバー"
+    },
+    "share": {
+      "label": "NAS 共有",
+      "caption": "NFS または SMB"
     }
   },
   "restoreCompare": {
@@ -1314,5 +1325,77 @@
     "verification": "検証",
     "deletedTarget": "削除済みの保存先",
     "title": "バックアップ"
+  },
+  "destinationTest": {
+    "testing": "保存先をテストしています...",
+    "stale": "入力内容が変わりました。もう一度テストしてください。",
+    "passed": "すべて正常です ({{ms}} ms)。テストファイルは削除されました。",
+    "failed": "テストに失敗しました。",
+    "steps": {
+      "reach": "サーバーに接続",
+      "sign_in": "サインイン",
+      "write": "テストファイルを書き込み",
+      "read_back": "読み戻し",
+      "delete": "削除"
+    },
+    "status": {
+      "ok": "成功",
+      "failed": "失敗",
+      "skipped": "未実行"
+    },
+    "test": "テスト",
+    "saveAnyway": "このまま保存",
+    "needPass": "失敗した項目を直して再テストするか、動作しない保存先として保存してください。",
+    "needTest": "保存する前に保存先をテストしてください。",
+    "savedBroken": "{{name}} は動作しない保存先として保存されました。",
+    "cloudDrive": "Google Drive、Dropbox、OneDrive をお使いですか?",
+    "otherTypes": "その他の保存先",
+    "reason": {
+      "untestable": "このサーバーではこの種類の保存先をテストできません。",
+      "address_private": "そのアドレスはプライベートまたは予約済みネットワークにあるため拒否されました。ご自身のものなら {{setting}} を有効にしてください。メタデータとリンクローカルのアドレスは引き続き拒否されます。",
+      "host_key_mismatch": "サーバーが固定済みとは異なるホストキーを提示しました。再スキャンしてフィンガープリントを確認してください。",
+      "tls_untrusted": "サーバーの TLS 証明書は信頼されていません。",
+      "not_allowed_write": "キーは受け付けられましたが、ここへのファイル書き込みは許可されていません。",
+      "not_allowed_read_back": "キーは受け付けられましたが、ここからのファイル読み取りは許可されていません。",
+      "not_allowed_delete": "キーは受け付けられましたが、ここのファイル削除は許可されていません。",
+      "sign_in_refused": "サインインが拒否されました。ユーザー名かアクセスキーとシークレットを確認してください。",
+      "region_wrong": "リクエストが拒否されました。多くの場合、バケットが別のリージョンにあります。",
+      "bucket_missing": "そのバケットまたはコンテナはここにありません。名前を確認してください。",
+      "not_storage_api": "書き込んだ内容が返されませんでした。Web コンソールではなくストレージ API のアドレスか確認してください。",
+      "host_not_found": "そのホスト名が見つかりません。",
+      "no_answer": "そのアドレスから応答がありません。ホストとポートを確認してください。",
+      "folder_unwritable": "フォルダーがないか、サーバーが書き込めません。",
+      "share_mount": "ネットワーク共有をマウントできませんでした。共有を確認してください。",
+      "folder_missing": "そのフォルダーはサーバーにありません。",
+      "refused_write": "保存先がテストファイルの書き込みを拒否しました。",
+      "refused_read_back": "保存先がテストファイルの読み戻しを拒否しました。",
+      "refused_delete": "保存先がテストファイルの削除を拒否しました。"
+    }
+  },
+  "loss": {
+    "question": "どれだけのデータ損失を許容できますか？",
+    "day": {
+      "title": "1 日分",
+      "detail": "毎晩 1 回バックアップ"
+    },
+    "hour": {
+      "title": "1 時間分",
+      "detail": "1 時間ごとにバックアップ"
+    },
+    "minutes": {
+      "title": "数分",
+      "detail": "毎晩のベースと変更ログ"
+    },
+    "engine": {
+      "wal": "Postgres は先行書き込みログ (WAL) を送れるため、特定の時点に復元できます。最初の 03:00 のベースバックアップ後に有効になり、データベースが再起動することがあります。",
+      "binlog": "このデータベースはバイナリログ (binlog) を送れるため、特定の時点に復元できます。最初の 03:00 のベースバックアップ後に有効になり、データベースが再起動することがあります。",
+      "oplog": "MongoDB は oplog を送れるため、特定の時点に復元できます。有効にするとデータベースが再起動します。",
+      "snapshot": "このエンジンはスナップショットのみです。復元すると直近のバックアップに戻るため、数分にはできません。",
+      "mixed": "ここではバックアップのみを設定します。分単位の復元はデータベースごとに有効にし、Postgres、MySQL、MariaDB、MongoDB のみ対応します。"
+    },
+    "blocked": {
+      "remoteNode": "分単位にはデータベースがコントロールプレーンのサーバーにある必要があります。",
+      "needsS3": "分単位には S3 互換の保存先が必要です。"
+    }
   }
 }

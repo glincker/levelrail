@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/formatDate'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon, CircleCheckGlassIcon } from '@thesvg/ui-react'
@@ -40,7 +41,7 @@ export function UpgradeResultCard({
   const params = {
     from: attempt.from_version,
     to: attempt.to_version,
-    time: Number.isNaN(time.getTime()) ? '' : time.toLocaleString(),
+    time: formatDateTime(time),
     reason: attempt.error || attempt.failed_step,
   }
   const warnings = attempt.steps.flatMap((s) => s.warnings ?? [])

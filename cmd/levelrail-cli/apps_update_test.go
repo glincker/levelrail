@@ -63,3 +63,22 @@ func TestAppsRegistryCredentialFlag(t *testing.T) {
 		t.Fatalf("a git build must refuse the flag before creating anything: exit %d, sent %v", code, got)
 	}
 }
+
+func TestAppsUpdateUserAndWorkingDir(t *testing.T) {
+	var got map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = map[string]any{}
+		_ = json.NewDecoder(r.Body).Decode(&got)
+		_, _ = w.Write([]byte(`{"name":"web","image":"nginx"}`))
+	}))
+	defer srv.Close()
+
+	runCLIExpectOK(t, []string{"apps", "update", "web", "--user", "1000:1000", "--working-dir", "/app", "--api-url", srv.URL})
+	if got["user"] != "1000:1000" || got["working_dir"] != "/app" || len(got) != 2 {
+		t.Fatalf("PUT sent %v", got)
+	}
+	runCLIExpectOK(t, []string{"apps", "update", "web", "--user", "", "--api-url", srv.URL})
+	if v, ok := got["user"]; !ok || v != "" || len(got) != 1 {
+		t.Fatalf("clear sent %v", got)
+	}
+}

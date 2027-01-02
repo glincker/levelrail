@@ -1,0 +1,310 @@
+{
+  "title": "代理",
+  "retry": "重试",
+  "cancel": "取消",
+  "stats": {
+    "domains": "域名",
+    "targets": "目标",
+    "problems": "问题"
+  },
+  "provider": {
+    "embedded": "内置代理",
+    "traefik": "Traefik",
+    "nginx": "nginx",
+    "caddy": "Caddy",
+    "haproxy": "HAProxy"
+  },
+  "map": {
+    "label": "流量图：互联网经 {{proxy}} 到 {{count}} 个目标，其中 {{problems}} 个有问题",
+    "internet": "互联网",
+    "ports": "端口 80 和 443",
+    "problem": "有问题",
+    "external": "外部站点",
+    "domains": "域名：{{count}}",
+    "empty": "还没有目标",
+    "more": "另有 {{count}} 个",
+    "app": "应用"
+  },
+  "trace": {
+    "title": "追踪请求",
+    "method": "方法",
+    "url": "网址",
+    "run": "追踪",
+    "invalid": "请输入主机名或网址，例如 app.example.com/path。",
+    "noRoute": "没有路由响应 {{host}}。",
+    "failed": "服务器无法解释这个请求。",
+    "running": "追踪中...",
+    "stage": {
+      "host": "主机",
+      "shield": "防护",
+      "redirects": "重定向",
+      "geo": "国家限制",
+      "headers": "请求头",
+      "cache": "缓存",
+      "forwarders": "转发"
+    },
+    "result": {
+      "target": "到达",
+      "redirect": "重定向到",
+      "stopped": "在代理处停止"
+    },
+    "try": "试试",
+    "request": "请求",
+    "matched": "匹配的域名",
+    "copy": "用 CLI 执行同样的追踪",
+    "state": {
+      "pass": "通过",
+      "guard": "可能拦截",
+      "redirect": "重定向",
+      "block": "在此停止"
+    },
+    "clear": "清除"
+  },
+  "actions": {
+    "route": {
+      "title": "添加路由",
+      "text": "把主机名指向端口、地址或应用。"
+    },
+    "domain": {
+      "title": "添加域名",
+      "text": "借助 DNS 指引把主机名指向这里。"
+    },
+    "certs": {
+      "title": "证书",
+      "text": "查看到期时间并上传自己的证书。"
+    }
+  },
+  "dialog": {
+    "route": "把新的主机名指向端口、地址、网址或应用。",
+    "added": "已添加 {{domain}}"
+  },
+  "routes": {
+    "label": "按域名查看路由",
+    "domain": "域名",
+    "target": "目标",
+    "state": "状态",
+    "certificate": "证书",
+    "emptyTitle": "还没有路由",
+    "emptyText": "添加域名后，这里会显示它的目标和状态。",
+    "type": {
+      "app": "应用",
+      "standalone": "直连",
+      "dashboard": "控制台"
+    },
+    "health": {
+      "ok": "可达",
+      "problem": "有问题",
+      "unknown": "未检查"
+    },
+    "tls": {
+      "healthy": "有效",
+      "expiring_soon": "即将到期",
+      "expired": "已过期",
+      "none": "无信息"
+    },
+    "add": "添加路由",
+    "expires": "{{date}} 到期",
+    "search": "搜索路由",
+    "filter": "筛选路由",
+    "all": "全部（{{count}}）",
+    "onlyProblems": "问题（{{count}}）",
+    "noMatch": "没有匹配的路由。",
+    "actionsFor": "{{domain}} 的操作",
+    "menu": {
+      "open": "打开",
+      "test": "追踪请求",
+      "check": "诊断",
+      "edit": "编辑",
+      "paths": "路径规则",
+      "logs": "查看请求",
+      "retry": "重试证书",
+      "renew": "续期证书",
+      "cli": "复制 CLI 命令",
+      "remove": "移除"
+    }
+  },
+  "software": {
+    "title": "前置代理",
+    "preview": "显示改动",
+    "verify": "验证路由",
+    "verified": "有响应的域名：{{live}}/{{count}}",
+    "verifyFailed": "无法验证路由",
+    "builtinText": "Levelrail 将重新使用端口 80 和 443，并停止写入这些设置。",
+    "old": {
+      "provider": "当前代理",
+      "directory": "当前路由目录"
+    },
+    "loadFailed": "无法读取代理设置。",
+    "unavailable": "此服务器尚不支持代理设置。请升级 Levelrail。"
+  },
+  "problems": {
+    "title": "需要处理",
+    "none": "所有路由看起来都可达。",
+    "unchecked": "未发现问题。尚未检查：{{total}}。",
+    "expired": "证书已过期。",
+    "unreachable": "代理无法连接到此应用。",
+    "expiring": "证书即将到期",
+    "more": "另有 {{count}} 项"
+  },
+  "hero": {
+    "nothing": "尚未转发任何流量。"
+  },
+  "steps": {
+    "label": "设置第一条路由",
+    "domain": {
+      "title": "添加主机名",
+      "text": "选择要访问的应用、端口或网站。"
+    },
+    "dns": {
+      "title": "将 DNS 指向这里",
+      "text": "在 DNS 服务商处创建记录。"
+    },
+    "trace": {
+      "title": "追踪请求",
+      "text": "查看它经过哪些规则以及到达何处。"
+    }
+  },
+  "inFront": {
+    "active": "使用中",
+    "does": {
+      "embedded": "Levelrail 自行处理流量和证书，无需安装任何东西。",
+      "traefik": "Levelrail 安装 Traefik，并让其路由与你的域名保持同步。",
+      "nginx": "Levelrail 会为您的域名写入 nginx 站点配置。请先自行启动 nginx。",
+      "caddy": "由你运行 Caddy。Levelrail 提供配置并检查是否生效。",
+      "haproxy": "由你运行 HAProxy。Levelrail 提供配置并检查是否生效。"
+    },
+    "setupTitle": "设置 {{proxy}}",
+    "inUse": "当前使用：{{proxy}}",
+    "switchBack": "切换回内置 Caddy",
+    "progress": "进度",
+    "step": {
+      "preview": "预览更改",
+      "apply": "应用",
+      "verify": "验证",
+      "detect": "检测"
+    },
+    "change": "更改"
+  },
+  "cli": {
+    "title": "{{domain}} 的 CLI 命令"
+  },
+  "renew": {
+    "title": "续期 {{domain}} 的证书",
+    "text": "Levelrail 将向证书颁发机构申请新证书。",
+    "started": "已请求续期。签发后状态会更新。"
+  },
+  "close": "关闭",
+  "retryCert": {
+    "title": "重试 {{domain}} 的证书",
+    "text": "Levelrail 通过代理检查该域名并重新申请证书。",
+    "done": "已发送重试。请在代理状态中查看结果。"
+  },
+  "remove": {
+    "title": "移除 {{domain}}",
+    "appText": "这会将主机名从 {{app}} 解绑。应用继续运行。",
+    "standaloneText": "这会删除到 {{target}} 的路由，目标本身不受影响。",
+    "type": "类型",
+    "changed": "此路由在打开后已发生变化。请关闭后重新检查。",
+    "done": "已移除 {{domain}}。"
+  },
+  "edit": {
+    "current": "当前目标：{{target}}。保存后将替换。",
+    "title": "编辑 {{domain}}",
+    "onDomainPage": "此路由属于 {{app}}，请在其域名页面编辑。",
+    "open": "打开域名页面"
+  },
+  "add": {
+    "title": "添加路由",
+    "subtitle": "将主机名指向应用、服务器端口或外部 URL。",
+    "step": {
+      "address": "地址",
+      "destination": "目标",
+      "check": "检查并保存"
+    },
+    "domain": "主机名",
+    "dns": "在 DNS 服务商处为该主机名添加指向本服务器的 A（或 AAAA）记录。下方检查读取实时 DNS 结果。",
+    "back": "上一步",
+    "next": "下一步",
+    "save": "保存路由",
+    "saved": "已保存 {{domain}}。",
+    "openDomain": "打开域名页面",
+    "checking": "正在检查目标...",
+    "checkFailed": "检查无法运行。请返回后重试。",
+    "checked": "已通过：{{domain}} 指向 {{url}}",
+    "https": "HTTPS 已启用：DNS 指向此处后 Levelrail 会申请证书。",
+    "noTest": "仅检查目标是否允许且格式正确，不会向其发送请求。",
+    "confirm": "仍然保存："
+  },
+  "logs": {
+    "appsOnly": "仅记录应用路由。直连路由和控制台路由的流量不会显示在这里。",
+    "title": "最近请求",
+    "allDomains": "所有主机名",
+    "refresh": "刷新",
+    "failed": "无法读取请求。",
+    "empty": "尚无请求记录。"
+  },
+  "flow": {
+    "change": "更换",
+    "back": "返回",
+    "again": "重新检查",
+    "pass": "可通过 HTTPS 访问",
+    "fail": "无响应",
+    "noDomain": "请先添加域名:{{proxy}} 至少需要一个域名才能路由。",
+    "errors": {
+      "required": "请填写此项。",
+      "absolute": "请输入以 / 开头的绝对路径。",
+      "dir": "路径中不能包含空格或 ..",
+      "host": "请输入不带 http:// 的主机名或地址。",
+      "address": "请输入主机或主机:端口，不要带 http://。"
+    },
+    "manual": {
+      "step": {
+        "where": "运行位置",
+        "config": "配置",
+        "verify": "检查"
+      },
+      "show": "显示配置",
+      "check": "立即检查",
+      "waiting": "正在等待配置",
+      "where": "{{proxy}} 运行在哪里?",
+      "place": {
+        "this": "本服务器",
+        "other": "其他服务器",
+        "unsure": "不确定"
+      },
+      "address": "本 Levelrail 服务器的地址",
+      "addressHint": "以另一台服务器访问它的方式填写。它会替换配置中的本地地址。",
+      "configLabel": "代理配置",
+      "file": "将以下内容添加到 {{proxy}} 的配置文件:",
+      "pathLabel": "配置文件路径",
+      "reload": "然后重新加载:",
+      "reloadLabel": "重新加载命令",
+      "usual": "这些是常见位置。Levelrail 无法看到代理的文件。",
+      "empty": "服务器没有返回这些域名的配置。",
+      "limit": "通过 {{proxy}} 为你的某个域名发送一次请求，并检查它是否到达 Levelrail。不会读取 {{proxy}} 的配置。",
+      "trustProxy": {
+        "change": "设置“由前置代理终止 TLS”：当前关闭，操作后开启。之后本服务器不再申请证书。这会关闭本服务器上所有域名的自动 HTTPS 以及 HTTP 到 HTTPS 的重定向。",
+        "button": "为所有域名关闭 HTTPS 并重新检查"
+      },
+      "noUpstream": {
+        "title": "暂无配置",
+        "body": "在 {{proxy}} 拥有可访问本服务器的地址之前，Levelrail 无法生成 {{proxy}} 配置。服务器返回："
+      },
+      "proxyAddress": "你的 {{proxy}} 地址",
+      "proxyAddressHint": "此服务器访问它所用的主机或主机:端口。默认端口为 443。",
+      "checkThrough": "通过 {{proxy}} 检查",
+      "passed": "检查通过，已保存为使用中",
+      "failed": "尚不可用"
+    },
+    "managed": {
+      "found": "已找到 {{proxy}}。写入之前请先查看变更。",
+      "reviewFirst": "应用前请先显示变更。"
+    },
+    "builtin": {
+      "already": "内置代理已在使用,不会有任何变化。",
+      "advanced": "内置代理设置"
+    },
+    "failFix": "解决方法：将此域名的 DNS 指向代理，添加配置，重新加载代理，然后再次检查。",
+    "failFixManaged": "解决方法：将此域名的 DNS 指向代理，然后重新检查。代理会自行读取路由文件。"
+  }
+}

@@ -1,6 +1,11 @@
 package main
 
 import (
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -52,5 +57,47 @@ func TestAttentionRaiseLogBudget(t *testing.T) {
 	}
 	if _, _, err := attentionFixItem(t.Context(), c, "cli", &errOut, it, attentionFixFlags{yes: true}); err != nil || !wrote() {
 		t.Fatalf("with --yes: err %v seen %v", err, seen)
+	}
+}
+
+func TestAttentionReplaceDrainToken(t *testing.T) {
+	var body string
+	status := http.StatusOK
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPut {
+			b, _ := io.ReadAll(r.Body)
+			body = string(b)
+			w.WriteHeader(status)
+		}
+		_, _ = w.Write([]byte(`{"app_name":"web","type":"splunk","target":"https://hec.example","enabled":true,"token_set":true}`))
+	}))
+	defer srv.Close()
+	file := filepath.Join(t.TempDir(), "token")
+	if err := os.WriteFile(file, []byte("s3cret\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	it := attention.Item{ID: "log_drain_failing:web", Kind: kindLogDrainFailing, Params: map[string]string{"app": "web"}}
+	c := apiclient.NewClient(srv.URL, "t")
+	var errOut strings.Builder
+
+	if _, _, err := attentionFixItem(t.Context(), c, "cli", &errOut, it, attentionFixFlags{tokenFile: file}); err == nil || body != "" {
+		t.Fatalf("without --yes: err %v body sent %t", err, body != "")
+	}
+	f := attentionFixFlags{yes: true, tokenFile: file}
+	if _, _, err := attentionFixItem(t.Context(), c, "cli", &errOut, it, f); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"token":"s3cret"`, `"expected_type":"splunk"`, `"expected_target":"https://hec.example"`} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("body missing %s", want)
+		}
+	}
+	if strings.Contains(errOut.String(), "s3cret") {
+		t.Fatal("credential was printed")
+	}
+	status = http.StatusConflict
+	_, _, err := attentionFixItem(t.Context(), c, "cli", &errOut, it, f)
+	if err == nil || !strings.Contains(err.Error(), "re-run") || strings.Contains(err.Error(), "s3cret") {
+		t.Fatalf("conflict err = %v", err)
 	}
 }

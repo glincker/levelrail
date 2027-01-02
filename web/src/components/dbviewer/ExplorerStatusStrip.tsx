@@ -20,6 +20,7 @@ import {
 } from '../../queries/databaseViewer'
 import { StatementActivityDrawer } from './StatementActivityDrawer'
 import { WriteUnlockDialog } from './WriteUnlockDialog'
+import { useNow } from '../../hooks/useNow'
 
 function formatLeft(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000))
@@ -63,7 +64,6 @@ export function ExplorerStatusStrip({
       probe.error instanceof ApiError &&
       (probe.error.status === 403 || probe.error.status === 404)
     )
-  const [now, setNow] = useState(() => Date.now())
   const lastUntil = useRef<number | null>(null)
   const running = summarizeDatabaseStatus(conditions).variant !== 'destructive'
   const failed = stopped || !running || caps.isError
@@ -75,15 +75,7 @@ export function ExplorerStatusStrip({
       ? t('viaNode', { node: database.node_name ?? database.node_id ?? '' })
       : t('direct')
 
-  useEffect(() => {
-    if (!write.until) return
-    const id = window.setInterval(() => {
-      setNow(Date.now())
-    }, 1000)
-    return () => {
-      window.clearInterval(id)
-    }
-  }, [write.until])
+  const now = useNow(1000, Boolean(write.until))
 
   // Only a lapsed window toasts; a manual Lock now clears lastUntil first.
   useEffect(() => {

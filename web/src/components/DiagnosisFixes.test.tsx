@@ -71,6 +71,14 @@ const diagnosis: Diagnosis = {
       ],
     },
     {
+      code: 'NETWORK_REFUSED',
+      title: 'A declared network was refused',
+      explanation: 'The node refused a network.',
+      confidence: 'high',
+      evidence: [],
+      fixes: [],
+    },
+    {
       code: 'BUILD_OUT_OF_DISK',
       title: 'No space left on device',
       explanation: 'The disk is full.',
@@ -115,6 +123,13 @@ function previewButton(index: number): HTMLElement {
 }
 
 describe('DiagnosisFixes', () => {
+  it('links a refused network to the compose file editor', () => {
+    const { container } = render(<DiagnosisFixes appName="web" />)
+    expect(
+      container.querySelector('a[href="/apps/$name/services"]'),
+    ).toBeTruthy()
+  })
+
   it('lists recent changes and marks the flagged one', () => {
     render(<DiagnosisFixes appName="web" />)
     expect(screen.getByText('Environment changed')).toBeTruthy()
@@ -160,8 +175,8 @@ describe('DiagnosisFixes', () => {
       database: 'main',
       envVar: 'DATABASE_URL',
     })
-    expect(screen.getByRole('link').getAttribute('href')).toBe(
-      '/settings/cleanup',
-    )
+    expect(
+      screen.getAllByRole('link').map((l) => l.getAttribute('href')),
+    ).toContain('/settings/cleanup')
   })
 })

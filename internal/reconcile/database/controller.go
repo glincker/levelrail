@@ -227,6 +227,7 @@ func ClickHouseIdent(name string) string {
 // volume-backed container.
 type Controller struct {
 	chownTimeout    func() time.Duration
+	oomScore        func() int
 	dbName          string
 	homeNode        *string // nil means unchecked, see WithHomeNode
 	store           Store
@@ -679,20 +680,8 @@ func (c *Controller) RemoveContainer(ctx context.Context) error {
 	if err := c.removePooler(ctx); err != nil {
 		return err
 	}
-	target := containerName(c.dbName)
-	state, err := c.runtime.InspectByName(ctx, target)
-	if err != nil {
-		return fmt.Errorf("database/%s: inspect %q: %w", c.dbName, target, err)
-	}
-	if state != nil {
-		if state.Running {
-			if err := c.runtime.Stop(ctx, state.ID, defaultStopTimeout); err != nil {
-				return fmt.Errorf("database/%s: stop %q: %w", c.dbName, target, err)
-			}
-		}
-		if err := c.runtime.Remove(ctx, state.ID, true); err != nil {
-			return fmt.Errorf("database/%s: remove %q: %w", c.dbName, target, err)
-		}
+	if err := c.removeContainers(ctx); err != nil {
+		return fmt.Errorf("database/%s: %w", c.dbName, err)
 	}
 	return nil
 }
@@ -748,6 +737,9 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 	if res, stop, err := c.fenceGate(ctx, desired, state); stop {
 		return res, err
 	}
+	if state, err = c.recoverParked(ctx, state, desired.Engine, tlsMaterial); err != nil {
+		return notReady("ReplaceFailed", err), fmt.Errorf("database/%s: recover the previous container: %w", c.dbName, err)
+	}
 
 	if dataPath != "" {
 		c.prov.Start(dbprovision.StepCreateVolume, volName)
@@ -792,6 +784,8 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		Command: command,
 		Volumes: []docker.VolumeMount{{Name: volName, ContainerPath: dataPath}},
 		Labels:  map[string]string{pitrLabelKey: pitrLabelValue(captureLabel)},
+		// Not compared against running containers, so changing it never recreates one.
+		OomScoreAdj: c.oomScoreAdj(),
 	}
 	if dataPath == "" {
 		// No persistence (Memcached): no data volume to create or mount.
@@ -888,15 +882,22 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 
 	// An image swap can change who must read the key, so it is rewritten before the replacement starts.
 	// An agent with unknown labels cannot say who owns the key, so it is rewritten too.
-	reissueCerts := func() error {
+	reissued := false
+	reissueCerts := certSwap{issue: func() error {
 		if tlsMaterial == nil || (labelsKnown && state.Labels[tlsCertLabelKey] == spec.Labels[tlsCertLabelKey]) {
 			return nil
 		}
+		reissued = true
 		if err := c.provisionCerts(ctx, c.dbName, desired.Engine, desired.Version, tlsMaterial); err != nil {
 			return &certsError{err}
 		}
 		return nil
-	}
+	}, undo: func() error {
+		if !reissued {
+			return nil
+		}
+		return c.writeCerts(context.WithoutCancel(ctx), c.dbName, certOwnerOf(desired.Engine, state), tlsMaterial)
+	}}
 
 	justDeployed := false
 	switch {
@@ -951,14 +952,14 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		justDeployed = true
 
 	case labelsKnown && tlsMaterial == nil && c.tlsDisabled && state.Labels[tlsCertLabelKey] != "":
-		if err := c.replaceContainer(ctx, state, spec); err != nil {
+		if err := c.replaceContainer(ctx, state, spec, certSwap{}); err != nil {
 			return replaceFailure(c.dbName, err)
 		}
 		justDeployed = true
 
 	case labelsKnown && spec.Labels[redisAccessLabelKey] != state.Labels[redisAccessLabelKey]:
 		// TLS mode or password changed: both live in the command line.
-		if err := c.replaceContainer(ctx, state, spec); err != nil {
+		if err := c.replaceContainer(ctx, state, spec, certSwap{}); err != nil {
 			return replaceFailure(c.dbName, err)
 		}
 		justDeployed = true
@@ -970,14 +971,14 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		// the wal-archive volume mounted (or unmounted) and its command
 		// rebuilt with (or without) archive_mode, neither of which can be
 		// applied to a running container in place.
-		if err := c.replaceContainer(ctx, state, spec); err != nil {
+		if err := c.replaceContainer(ctx, state, spec, certSwap{}); err != nil {
 			return replaceFailure(c.dbName, err)
 		}
 		justDeployed = true
 
 	case labelsKnown && spec.Labels[engineParamsLabelKey] != state.Labels[engineParamsLabelKey]:
 		// A newly applied tuning set; staging alone never changes this label.
-		if err := c.replaceContainer(ctx, state, spec); err != nil {
+		if err := c.replaceContainer(ctx, state, spec, certSwap{}); err != nil {
 			return replaceFailure(c.dbName, err)
 		}
 		justDeployed = true
@@ -987,7 +988,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		(tlsMaterial != nil || c.tlsDisabled || state.Labels[tlsCertLabelKey] == ""):
 		// Start command or env layout changed (boot script, memory flag):
 		// neither can be applied to a running container in place.
-		if err := c.replaceContainer(ctx, state, spec); err != nil {
+		if err := c.replaceContainer(ctx, state, spec, certSwap{}); err != nil {
 			return replaceFailure(c.dbName, err)
 		}
 		justDeployed = true
@@ -1002,7 +1003,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		// comment), so there is nothing meaningful to diff against desired
 		// here; the stopped cases below use the public-bind label, or for
 		// a container without one, a start that fails on a taken port.
-		if err := c.replaceContainer(ctx, state, spec); err != nil {
+		if err := c.replaceContainer(ctx, state, spec, certSwap{}); err != nil {
 			return replaceFailure(c.dbName, err)
 		}
 		justDeployed = true
@@ -1010,14 +1011,14 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 	case !outdated && state.Running && onDefaultBridge(state) && len(spec.Ports) > 0:
 		// Published ports follow the create-time gateway network, so a
 		// container with ports is recreated rather than moved live.
-		if err := c.replaceContainer(ctx, state, spec); err != nil {
+		if err := c.replaceContainer(ctx, state, spec, certSwap{}); err != nil {
 			return replaceFailure(c.dbName, err)
 		}
 		justDeployed = true
 
 	case labelsKnown && !state.Running && state.Labels[publicBindLabelKey] != "" && state.Labels[publicBindLabelKey] != spec.Labels[publicBindLabelKey]:
 		// A stopped container reports no ports, and one that cannot bind its old port never starts again.
-		if err := c.replaceContainer(ctx, state, spec); err != nil {
+		if err := c.replaceContainer(ctx, state, spec, certSwap{}); err != nil {
 			return replaceFailure(c.dbName, err)
 		}
 		justDeployed = true
@@ -1027,11 +1028,12 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 			return res, nil
 		}
 		if err := c.startFenced(ctx, state.ID); err != nil {
-			if !labelsKnown || state.Labels[publicBindLabelKey] != "" || !portTaken(err) {
+			// A container left over from a refused OOM score never starts, so it is rebuilt.
+			if !oomScoreRefused(spec, err) && (!labelsKnown || state.Labels[publicBindLabelKey] != "" || !portTaken(err)) {
 				return notReady("StartFailed", err), fmt.Errorf("database/%s: restart %q: %w", c.dbName, target, err)
 			}
 			// An unlabelled container may hold an old port, so rebuild it with the current one.
-			if err := c.replaceContainer(ctx, state, spec); err != nil {
+			if err := c.replaceContainer(ctx, state, spec, certSwap{}); err != nil {
 				return replaceFailure(c.dbName, err)
 			}
 		}
@@ -1054,6 +1056,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 			return notReady("VanishedAfterStart", nil), fmt.Errorf("database/%s: %q not running immediately after starting it", c.dbName, target)
 		}
 	}
+	c.shared.clearReplace(c.dbName)
 	if err := c.syncRestartPolicy(ctx, state, desired.NodeID); err != nil {
 		return notReady(reasonFenceUnknown, err), fmt.Errorf("database/%s: %w", c.dbName, err)
 	}
@@ -1096,12 +1099,34 @@ func (c *Controller) ensureWALArchiveWritable(ctx context.Context, target string
 // after Create already succeeded, so reconcileEngine can report the
 // half-succeeded case under its own condition reason instead of the
 // plain create-failure one.
-type startAfterCreateError struct{ err error }
+type startAfterCreateError struct {
+	id  string
+	err error
+}
 
 func (e *startAfterCreateError) Error() string { return e.err.Error() }
 func (e *startAfterCreateError) Unwrap() error { return e.err }
 
+// createAndStart retries without the OOM score when the runtime refuses it, so a replace cannot leave the database down.
 func (c *Controller) createAndStart(ctx context.Context, spec docker.ContainerSpec) error {
+	err := c.createAndStartOnce(ctx, spec)
+	if !oomScoreRefused(spec, err) {
+		return err
+	}
+	var startErr *startAfterCreateError
+	if errors.As(err, &startErr) {
+		if rerr := c.runtime.Remove(ctx, startErr.id, true); rerr != nil {
+			return errors.Join(err, fmt.Errorf("remove %q to retry without the OOM score: %w", spec.Name, rerr))
+		}
+	}
+	oomRefusedLog.Do(func() {
+		slog.Warn("database: the container runtime refused the OOM score, creating without it", slog.String("container", spec.Name), slog.String("env", EnvOomScoreAdj), slog.String("error", err.Error()))
+	})
+	spec.OomScoreAdj = 0
+	return c.createAndStartOnce(ctx, spec)
+}
+
+func (c *Controller) createAndStartOnce(ctx context.Context, spec docker.ContainerSpec) error {
 	c.prov.Start(dbprovision.StepCreateContainer, spec.Name)
 	if spec.Network != nil {
 		if _, err := c.runtime.EnsureNetwork(ctx, spec.Network.Name); err != nil {
@@ -1126,43 +1151,36 @@ func (c *Controller) createAndStart(ctx context.Context, spec docker.ContainerSp
 	c.prov.Done(dbprovision.StepCreateContainer, spec.Name)
 	c.prov.Start(dbprovision.StepStart, spec.Name)
 	if err := c.startFenced(ctx, id); err != nil {
-		return &startAfterCreateError{fmt.Errorf("start %q after create: %w", spec.Name, err)}
+		return &startAfterCreateError{id: id, err: fmt.Errorf("start %q after create: %w", spec.Name, err)}
 	}
 	c.prov.Done(dbprovision.StepStart, spec.Name)
 	return nil
 }
 
-// replaceContainer stops and removes an existing container whose image
-// no longer matches desired state, then creates and starts the
-// replacement. Strictly sequential (stop and remove complete before
-// create begins) so the data volume is never mounted by two containers
-// at once.
-// prepare runs once the replace is allowed, while the old container is still in place.
-func (c *Controller) replaceContainer(ctx context.Context, old *docker.ContainerState, spec docker.ContainerSpec, prepare ...func() error) error {
-	if err := c.requireVolume(ctx, dataVolumeName(c.dbName), spec); err != nil {
-		return err
+// pullBeforeReplace fails a replace while the old container still serves. A node
+// that cannot pull on request is not blocked.
+func (c *Controller) pullBeforeReplace(ctx context.Context, spec docker.ContainerSpec) error {
+	p, ok := c.runtime.(docker.ImagePuller)
+	if !ok {
+		return nil
 	}
-	if err := c.shared.guard(c.dbName).allow(c.clock()); err != nil {
-		return err
+	row, err := c.store.GetDesiredDatabase(ctx, c.dbName)
+	if err != nil || row == nil {
+		return errors.Join(errors.New("read desired state before pull"), err)
 	}
-	for _, fn := range prepare {
-		if err := fn(); err != nil {
-			return err
-		}
+	before := *row
+	if err := p.PullImage(ctx, spec.Image, spec.RegistryAuth); err != nil && !errors.Is(err, docker.ErrCannotPrePull) {
+		return fmt.Errorf("pull %q before replace: %w", spec.Image, err)
 	}
-	if old.Running {
-		grace := defaultStopTimeout
-		if spec.StopTimeoutSeconds != nil {
-			grace = time.Duration(*spec.StopTimeoutSeconds) * time.Second
-		}
-		if err := c.runtime.Stop(ctx, old.ID, grace); err != nil {
-			return fmt.Errorf("stop %q before replace: %w", old.Name, err)
-		}
+	// A pull can take minutes, and the spec was built from the earlier state.
+	after, err := c.store.GetDesiredDatabase(ctx, c.dbName)
+	if err != nil || after == nil {
+		return errors.Join(errors.New("read desired state after pull"), err)
 	}
-	if err := c.runtime.Remove(ctx, old.ID, true); err != nil {
-		return fmt.Errorf("remove %q before replace: %w", old.Name, err)
+	if !reflect.DeepEqual(before, *after) {
+		return fmt.Errorf("desired state changed during the pull: %w", errPlacedElsewhere)
 	}
-	return c.createAndStart(ctx, spec)
+	return nil
 }
 
 // portsMatch reports whether observed (a running container's actual

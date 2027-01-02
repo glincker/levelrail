@@ -132,7 +132,10 @@
     "source": "Verificar as configurações da origem",
     "freeSpace": "Liberar espaço em disco",
     "snapshotSettings": "Abrir as configurações de snapshot",
-    "retry": "Tentar o deploy novamente"
+    "imageSigning": "Revisar a política de assinatura de imagens",
+    "retry": "Tentar o deploy novamente",
+    "raiseMemory": "Aumentar a memória para {{value}} e implantar novamente",
+    "raisingMemory": "Aumentando"
   },
   "fromCache": {
     "action": "Fazer deploy a partir do cache",

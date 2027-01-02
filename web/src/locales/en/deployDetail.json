@@ -548,6 +548,7 @@
     "copyId": "Copy ID",
     "rollbackPrevious": "Roll back",
     "rollbackPreviousWhy": "Serve {{image}} again.",
+    "instantUndoReady": "instant undo ready",
     "reason": "Reason: {{reason}}",
     "status": {
       "done": "Done",

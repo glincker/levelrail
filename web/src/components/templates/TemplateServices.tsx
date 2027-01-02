@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { KeyGlassIcon, PlugGlassIcon, ServerGlassIcon } from '@thesvg/ui-react'
 import { AppLogo } from '@/components/apps/AppMetaChips'
+import { TryInSandbox } from '@/components/sandboxEntry/TryInSandbox'
 import { Badge } from '@/components/ui/badge'
 import { envKind, imagePin } from '../../lib/templateTrust'
 import type { EnvKind } from '../../lib/templateTrust'
@@ -75,6 +76,11 @@ export function TemplateServices({
                   text={s.image}
                   className="mt-1 truncate font-mono text-xs text-muted-foreground"
                 />
+              ) : null}
+              {s.image ? (
+                <div className="mt-1.5 empty:hidden">
+                  <TryInSandbox image={s.image} />
+                </div>
               ) : null}
               {volumes.length > 0 ? (
                 <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">

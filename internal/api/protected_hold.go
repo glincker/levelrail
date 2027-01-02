@@ -19,6 +19,7 @@ import (
 	"github.com/go-git/go-git/v5/plumbing/object"
 	"github.com/go-git/go-git/v5/storage/memory"
 
+	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/sourcecache"
@@ -127,8 +128,16 @@ func (rt *Router) composeProtectedGate(w http.ResponseWriter, r *http.Request, n
 		writeError(w, http.StatusServiceUnavailable, "the variables could not be encrypted for approval, set them in the app's env and deploy without them")
 		return false
 	}
+	var choices json.RawMessage
+	if len(opts.choices) > 0 {
+		if choices, err = json.Marshal(opts.choices); err != nil {
+			rt.internalError(w, "api: hold compose: encode port choices failed", err, slog.String("name", name))
+			return false
+		}
+	}
 	hr := deploy.HeldRequest{
-		Kind: deploy.HeldKindCompose, Compose: string(body), ComposeSource: opts.source, TemplateID: opts.templateID,
+		PortChoices: choices,
+		Kind:        deploy.HeldKindCompose, Compose: string(body), ComposeSource: opts.source, TemplateID: opts.templateID,
 		Profiles: opts.profiles, CapGrants: opts.capGrants, DropUngrantedCaps: opts.dropUngrantedCaps, AllowBindMounts: bindMounts,
 		ComposeVariablesSealed: sealed,
 	}
@@ -259,6 +268,39 @@ func (rt *Router) openHeldBuildArgs(app string, req deploy.HeldRequest) (deploy.
 	return req, nil
 }
 
+func heldPortChoices(raw json.RawMessage) ([]compose.PortChoice, error) {
+	var out []compose.PortChoice
+	if len(raw) > 0 {
+		if err := json.Unmarshal(raw, &out); err != nil {
+			return nil, fmt.Errorf("decode held port choices: %w", err)
+		}
+	}
+	return out, nil
+}
+
+// portChoiceSummary says in one line each what held port choices would do.
+func portChoiceSummary(raw json.RawMessage) []string {
+	choices, err := heldPortChoices(raw)
+	if err != nil {
+		return []string{"port choices that could not be read"}
+	}
+	out := make([]string, 0, len(choices))
+	for _, c := range choices {
+		line := fmt.Sprintf("%s %d/%s %s", c.Service, c.ContainerPort, c.Protocol, c.Mode)
+		if c.HostPort != 0 {
+			line += fmt.Sprintf(" host port %d", c.HostPort)
+		}
+		if c.Bind != "" {
+			line += " " + c.Bind
+		}
+		if c.Domain != "" {
+			line += " " + c.Domain
+		}
+		out = append(out, line)
+	}
+	return out
+}
+
 // replayHeldCompose deploys an approved compose hold exactly as it was held.
 func (rt *Router) replayHeldCompose(ctx context.Context, name, attemptID string, req deploy.HeldRequest) error {
 	held, err := rt.openHeldVariables(name, req.ComposeVariablesSealed)
@@ -266,6 +308,10 @@ func (rt *Router) replayHeldCompose(ctx context.Context, name, attemptID string,
 		return fmt.Errorf("open held compose variables: %w", err)
 	}
 	variables, saved := splitHeldComposeVariables(held)
+	choices, err := heldPortChoices(req.PortChoices)
+	if err != nil {
+		return err
+	}
 	if err := rt.cancels.Commit(attemptID); err != nil {
 		return err
 	}
@@ -274,7 +320,7 @@ func (rt *Router) replayHeldCompose(ctx context.Context, name, attemptID string,
 	_, ok := rt.lockedComposeDeploy(rec, hreq, name, []byte(req.Compose), composeDeployOpts{
 		profiles: req.Profiles, source: req.ComposeSource, templateID: req.TemplateID, capGrants: req.CapGrants,
 		dropUngrantedCaps: req.DropUngrantedCaps, actor: "approval:" + attemptID, approved: true, allowBindMounts: req.AllowBindMounts,
-		variables: variables, saved: saved,
+		variables: variables, saved: saved, choices: choices, choicesApproved: true,
 	})
 	if !ok {
 		return errors.New("compose deploy refused: " + importErrorText(rec.Body.Bytes()))
@@ -283,6 +329,8 @@ func (rt *Router) replayHeldCompose(ctx context.Context, name, attemptID string,
 	return nil
 }
 
+const protectionUnreadableMessage = "deferred: environment protection could not be checked, retry later\n"
+
 // holdIfProtected parks an automatic deploy for approval before any build
 // starts. handled is false when the environment is not protected, so callers
 // proceed exactly as before.
@@ -290,7 +338,7 @@ func (rt *Router) holdIfProtected(ctx context.Context, name string, hr deploy.He
 	env, protected, err := rt.protectedEnvironmentOf(ctx, name)
 	if err != nil {
 		rt.logger.Error("api: check environment protection failed", slog.String("name", name), slog.String("error", err.Error()))
-		return true, http.StatusServiceUnavailable, "deferred: environment protection could not be checked, retry later\n"
+		return true, http.StatusServiceUnavailable, protectionUnreadableMessage
 	}
 	if !protected {
 		return false, 0, ""
@@ -338,6 +386,9 @@ func (rt *Router) holdResolvedProtected(ctx context.Context, env store.Environme
 	}
 	if len(hr.Profiles) > 0 {
 		what += " with profiles " + strings.Join(hr.Profiles, ", ")
+	}
+	if summary := portChoiceSummary(hr.PortChoices); len(summary) > 0 {
+		what += " with port choices " + strings.Join(summary, ", ")
 	}
 	return id, http.StatusAccepted, fmt.Sprintf("held: environment %q %s, %s awaits approval %s\n", env.Name, state, what, id)
 }
@@ -407,11 +458,11 @@ func (rt *Router) pinBranchSHA(ctx context.Context, name, branch string) (string
 	}
 	token, err := rt.resolveGitSourceDeployToken(ctx, name)
 	if err != nil {
-		return "", fmt.Errorf("resolve deploy token: %w", err)
+		return "", errors.New(gitErrorText(fmt.Errorf("resolve deploy token: %w", err), gs.RepoURL, ""))
 	}
 	sha, err := rt.resolveBranchSHA(rt.gitAuthCtx(ctx, name, gs.RepoURL), gs.RepoURL, branch, token)
 	if err != nil {
-		return "", fmt.Errorf("resolve latest commit: %w", err)
+		return "", errors.New(gitErrorText(fmt.Errorf("resolve latest commit: %w", err), gs.RepoURL, token))
 	}
 	return sha, nil
 }

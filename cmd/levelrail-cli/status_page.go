@@ -26,6 +26,8 @@ func runStatusPage(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return dispatchSub(prog, "status-page", statusPageUsage, top, args, stdout, stderr, lookupEnv)
 		case "components", "component":
 			return dispatchSub(prog, "status-page components", statusPageUsage, compSubs, args[1:], stdout, stderr, lookupEnv)
+		case "pages", "page":
+			return dispatchSub(prog, "status-page pages", statusPageUsage, statusSubPageSubs(), args[1:], stdout, stderr, lookupEnv)
 		case "domain":
 			return dispatchSub(prog, "status-page domain", statusPageUsage, statusDomainSubs(), args[1:], stdout, stderr, lookupEnv)
 		case "group", "groups":
@@ -58,6 +60,12 @@ func statusPageUsage(prog string) string {
   %[1]s status-page preview
   %[1]s status-page uptime-report [--month YYYY-MM]
   %[1]s status-page badge <component> [--window 30d|90d] [--format md|html]
+  %[1]s status-page pages list
+  %[1]s status-page pages add --slug SLUG [--title T] [--enable] [--password-stdin]
+  %[1]s status-page pages set <id|slug> [--enable|--disable] [--title T] [--description D] [--slug SLUG] [--accent #RRGGBB] [--logo-url URL]
+                        [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]] [--password-stdin|--remove-password]
+  %[1]s status-page pages components <id|slug> --component ID_OR_NAME...|--none
+  %[1]s status-page pages delete <id|slug>
   %[1]s status-page webhooks deliveries <id>
   %[1]s status-page webhooks missed <id>
   %[1]s status-page webhooks resend <id> [--failed] [--latest|--skip] [--yes]
@@ -81,7 +89,7 @@ func statusPageUsage(prog string) string {
   %[1]s status-page templates update <id|name> [--name N] [--title T] [--status S] [--impact I] [--body TEXT]
   %[1]s status-page templates delete <id|name>
   %[1]s status-page webhooks list
-  %[1]s status-page webhooks add --url HTTPS_URL [--label NAME] [--event TYPE]...
+  %[1]s status-page webhooks add --url HTTPS_URL [--label NAME] [--event TYPE]... [--page ID_OR_SLUG]
   %[1]s status-page webhooks rotate|pause|resume|delete|test <id>
 
 The public page is off until "set --enable". Only the public component

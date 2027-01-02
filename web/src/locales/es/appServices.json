@@ -96,5 +96,6 @@
   "skeleton": {
     "title": "Servicios",
     "deploy": "Desplegar varios servicios"
-  }
+  },
+  "replicasInvalid": "Introduce un número entero, 1 o más."
 }

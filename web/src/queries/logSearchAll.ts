@@ -25,6 +25,7 @@ export interface AllLogSearchParams {
   sources: string[]
   fromIso: string
   toIso: string
+  apps?: string[]
 }
 
 export type LogExportFormat = 'csv' | 'ndjson' | 'text'
@@ -34,6 +35,7 @@ function searchParams(p: AllLogSearchParams): URLSearchParams {
   if (p.q) qs.set('q', p.q)
   if (p.level) qs.set('level', p.level)
   for (const src of p.sources) qs.append('source', src)
+  for (const app of p.apps ?? []) qs.append('app', app)
   return qs
 }
 
@@ -134,6 +136,32 @@ export function useAllLogSearch(p: AllLogSearchParams | null) {
     queryFn: ({ signal }) => fetchAllLogs(p as AllLogSearchParams, signal),
     enabled: p !== null,
     // A fleet-wide scan of a fixed window: tab focus must not rerun it or reshuffle results.
+    refetchOnWindowFocus: false,
+  })
+}
+
+export interface LogVolumeBucket {
+  start: string
+  total: number
+  levels: Record<string, number>
+}
+
+export interface LogVolumeResponse {
+  from: string
+  to: string
+  bucket_seconds: number
+  total: number
+  buckets: LogVolumeBucket[]
+}
+
+export function useLogVolume(p: AllLogSearchParams) {
+  return useQuery({
+    queryKey: ['logs', 'volume', p],
+    queryFn: ({ signal }) =>
+      apiRequest<LogVolumeResponse>(
+        `/api/v1/logs/volume?${searchParams(p).toString()}`,
+        { fallbackMessage: 'load log volume failed', signal },
+      ),
     refetchOnWindowFocus: false,
   })
 }

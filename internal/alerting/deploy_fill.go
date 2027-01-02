@@ -35,7 +35,7 @@ func (d *DeployDispatcher) fill(ctx context.Context, resourceID string, ev *Depl
 		return
 	}
 	if ev.AttemptID != "" {
-		attempts, err := d.facts.ListDeployAttempts(ctx, app)
+		attempts, err := store.AttemptHistory(ctx, d.facts, app)
 		if err != nil {
 			d.logger.Warn("alerting: deploy notification attempt lookup failed",
 				slog.String("resource_id", resourceID), slog.String("error", err.Error()))

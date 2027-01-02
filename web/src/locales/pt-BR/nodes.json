@@ -427,7 +427,8 @@
     "actions": "Ações para {{name}}",
     "healthLabel": "Estado de {{name}}: {{status}}",
     "healthPressure": "Sob carga",
-    "worker": "Worker"
+    "worker": "Worker",
+    "copyAddress": "Copiar o endereço de {{name}}"
   },
   "cordon": {
     "trigger": "Isolar (cordon)",
@@ -456,7 +457,9 @@
     "blockedTitle": "\"{{name}}\" ainda executa cargas",
     "blockedDescription": "Drene o servidor primeiro. Estes apps e bancos de dados estão nele.",
     "blockedList": "Cargas neste servidor",
-    "drainFirst": "Drenar primeiro"
+    "drainFirst": "Drenar primeiro",
+    "forceWarning": "Ainda há limpeza de distribuição pendente neste nó. Forçar descarta esses registros e contêineres podem ficar nele.",
+    "forceConfirm": "Forçar exclusão"
   },
   "sshVerify": {
     "verifyButton": "Verificar servidor",
@@ -1167,7 +1170,10 @@
         "draining": "Drenando",
         "offline": "Offline"
       }
-    }
+    },
+    "recentFailed_one": "{{count}} falha recente",
+    "recentFailed_many": "{{count}} falhas recentes",
+    "recentFailed_other": "{{count}} falhas recentes"
   },
   "installAgent": {
     "title": "Execute builds e apps em outra máquina",
@@ -1396,12 +1402,10 @@
     "fallback": "O provisionamento falhou."
   },
   "empty": {
-    "title": "Conecte seu primeiro servidor",
     "body": "Conecte uma máquina, uma conta de nuvem ou um cluster e coloque apps nele.",
     "connect": "Conectar",
     "riderLabel": "Conectar {{brand}}",
     "sceneLabel": "Órbita dos tipos de servidor que você pode conectar",
-    "add": "Adicionar servidor",
     "cloudLink": "Conectar uma nuvem",
     "tilesLabel": "Formas de conectar um servidor",
     "tile": {
@@ -1481,7 +1485,8 @@
       },
       "script": "Script de primeira inicialização",
       "scriptNone": "Nenhum",
-      "scriptHint": "Um script de bootstrap salvo que roda uma vez no novo servidor."
+      "scriptHint": "Um script de bootstrap salvo que roda uma vez no novo servidor.",
+      "scriptError": "Não foi possível carregar os scripts salvos"
     },
     "ssh": {
       "title": "Conectando por SSH",
@@ -1642,5 +1647,58 @@
         "several": "Há vários blocos Host, cole apenas um."
       }
     }
+  },
+  "offlineHelp": {
+    "title": "Este nó está offline",
+    "lastSeen": "Visto pela última vez: {{time}}.",
+    "lastSeenUnknown": "Não há registro do último contato.",
+    "body": "Verifique se o servidor está ligado e alcança este plano de controle, depois leia o log do agente. Se a identidade do agente foi perdida, gere um novo comando de entrada."
+  },
+  "serverUsage": {
+    "title": "Quem está usando este servidor",
+    "memory": "Memória",
+    "cpu": "CPU",
+    "other": "Outros apps",
+    "empty": "Nenhum uso de apps nas últimas 24 horas.",
+    "biggestUnlimited": "{{app}} usa mais memória: {{used}}, sem limite.",
+    "biggestLimited": "{{app}} usa mais memória: {{used}} do limite de {{limit}}.",
+    "setLimit": "Definir um limite",
+    "changeLimit": "Alterar limite"
+  },
+  "diskMap": {
+    "title": "Disco por app",
+    "empty": "Nada usa disco ainda.",
+    "split": "Imagens {{images}}, volumes {{volumes}}, logs {{logs}}",
+    "reclaimImages": "Remover imagens antigas ({{size}})",
+    "trimLogs": "Reduzir logs",
+    "buildCache": "Cache de build",
+    "reclaim": "Liberar",
+    "cancel": "Cancelar",
+    "confirmTitle": "Liberar espaço de {{name}}?",
+    "confirm": {
+      "images": "Remove as imagens sem uso deste app e libera cerca de {{size}}.",
+      "logs": "Apaga linhas de log antigas acima do orçamento. Não é possível restaurar.",
+      "build_cache": "Limpa cerca de {{size}} de cache de build e também remove imagens sem uso."
+    },
+    "done": "Espaço liberado para {{name}}",
+    "partial": "Não foi possível medir: {{parts}}.",
+    "volumesLink": "Gerenciar volumes",
+    "parts": {
+      "images": "imagens",
+      "volumes": "volumes",
+      "logs": "logs",
+      "build_cache": "cache de build"
+    }
+  },
+  "temporaryBoxes": {
+    "title": "Caixas temporárias",
+    "count_one": "{{count}} em execução",
+    "count_many": "{{count}} em execução",
+    "count_other": "{{count}} em execução",
+    "paused_one": "{{count}} em pausa",
+    "paused_many": "{{count}} em pausa",
+    "paused_other": "{{count}} em pausa",
+    "expiry": "Próxima expiração {{when}}",
+    "open": "Abrir sandboxes"
   }
 }

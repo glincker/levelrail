@@ -1,0 +1,7 @@
+{
+  "failed": "Impossible de vérifier la cible",
+  "unchecked": "Pas encore vérifiée",
+  "ok": "Joignable",
+  "down": "Injoignable",
+  "checkNow": "Vérifier maintenant"
+}

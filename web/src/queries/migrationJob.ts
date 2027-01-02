@@ -4,9 +4,9 @@
 
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { ApiError } from '../lib/apiError'
 import { appImportKeys, type AppImportSource } from './appImport'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 const base = '/api/v1/migration/apps'
 const enc = encodeURIComponent
@@ -93,25 +93,6 @@ export interface DomainProbe {
   ok: boolean
 }
 
-async function send<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `request failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
-}
-
-function post(body: unknown): RequestInit {
-  return {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  }
-}
-
 export const migrationJobKeys = {
   retire: (id: string) => ['migration', 'apps', 'retire', id] as const,
 }
@@ -119,7 +100,11 @@ export const migrationJobKeys = {
 export function useMigrationSourceTest() {
   return useMutation<MigrationSourceTest, ApiError, AppImportSource>({
     mutationFn: (source) =>
-      send<MigrationSourceTest>(`${base}/test`, post(source)),
+      apiRequest<MigrationSourceTest>(`${base}/test`, {
+        method: 'POST',
+        body: source,
+        fallbackMessage: 'request failed',
+      }),
   })
 }
 
@@ -151,11 +136,15 @@ export function useProbeDomain() {
     { id: string; domain: string; kind?: 'dns' | 'http'; targetIp?: string }
   >({
     mutationFn: ({ id, domain, kind, targetIp }) =>
-      send<DomainProbe>(
+      apiRequest<DomainProbe>(
         `${base}/sessions/${enc(id)}/probe${
           targetIp ? `?target_ip=${enc(targetIp)}` : ''
         }`,
-        post({ domain, kind }),
+        {
+          method: 'POST',
+          body: { domain, kind },
+          fallbackMessage: 'request failed',
+        },
       ),
   })
 }
@@ -165,12 +154,14 @@ export function useRetireReport(id: string, acknowledged: string[]) {
     queryKey: migrationJobKeys.retire(id),
     queryFn: ({ signal }) =>
       acknowledged.length > 0
-        ? send<RetireReport>(
-            `${base}/sessions/${enc(id)}/retire`,
-            post({ probe: false, acknowledged }),
-          )
-        : send<RetireReport>(`${base}/sessions/${enc(id)}/retire`, {
-            signal: readSignal(signal),
+        ? apiRequest<RetireReport>(`${base}/sessions/${enc(id)}/retire`, {
+            method: 'POST',
+            body: { probe: false, acknowledged },
+            fallbackMessage: 'request failed',
+          })
+        : apiRequest<RetireReport>(`${base}/sessions/${enc(id)}/retire`, {
+            signal,
+            fallbackMessage: 'request failed',
           }),
   })
 }
@@ -188,11 +179,15 @@ export function useRunRetire() {
     }
   >({
     mutationFn: ({ id, probe, acknowledged, targetIp }) =>
-      send<RetireReport>(
+      apiRequest<RetireReport>(
         `${base}/sessions/${enc(id)}/retire${
           targetIp ? `?target_ip=${enc(targetIp)}` : ''
         }`,
-        post({ probe, acknowledged }),
+        {
+          method: 'POST',
+          body: { probe, acknowledged },
+          fallbackMessage: 'request failed',
+        },
       ),
     onSuccess: (report, v) => {
       qc.setQueryData(migrationJobKeys.retire(v.id), report)

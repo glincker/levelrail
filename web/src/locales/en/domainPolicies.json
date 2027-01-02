@@ -143,7 +143,9 @@
   "forwarders": {
     "title": "Path forwarders",
     "help": "The first matching rule wins. Requests no rule matches go to {{app}}.",
+    "helpDirect": "The first matching rule wins. Requests no rule matches go to the route target.",
     "empty": "No forwarders. Every request goes to this domain's app.",
+    "emptyDirect": "No path rules. Every request goes to the route target.",
     "ruleLabel": "Forwarder {{n}}",
     "matchKind": "Match",
     "prefix": "Path prefix",
@@ -171,6 +173,11 @@
     "timeout": "Timeout (s)",
     "stripPrefix": "Strip the matched prefix",
     "websocket": "Pass WebSocket upgrades",
+    "test": "Test target",
+    "testing": "Testing…",
+    "shadowed": "This rule never runs: forwarder {{n}} takes every request it matches.",
+    "shadowedSame": "This rule never runs: it matches the same requests as forwarder {{n}}. Remove one of the two.",
+    "moveAbove": "Move above forwarder {{n}}",
     "add": "Add forwarder",
     "headers": {
       "name": "Header",

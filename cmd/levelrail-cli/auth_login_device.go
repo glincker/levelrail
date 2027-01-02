@@ -70,7 +70,7 @@ func runDeviceLogin(prog, apiURLFlag, profileFlag, clientNameFlag, access string
 	_, _ = fmt.Fprintf(stderr, "To finish logging in, open:\n\n  %s\n\nand confirm this code matches: %s\nThe approval page must show the same server fingerprint as printed above.\n\nThe code expires in %d minutes. Waiting for approval...\n", approvalURL, started.UserCode, (started.ExpiresIn+59)/60)
 	if wantOpen(o.openMode, o.interactive, lookupEnv) {
 		if !linkIsOnServer(approvalURL, apiURL) {
-			_, _ = fmt.Fprintf(stderr, "The link is not on %s, so it was not opened. Check it before you open it yourself.\n", apiURL)
+			_, _ = fmt.Fprintf(stderr, "The link is not on %s, so it was not opened. Check it before you open it yourself.\n", apiclient.ShownURL(apiURL))
 		} else if err := openBrowserFunc(ctx, approvalURL); err != nil {
 			_, _ = fmt.Fprintf(stderr, "Could not open a browser (%v); open the link above yourself.\n", err)
 		}
@@ -84,7 +84,7 @@ func runDeviceLogin(prog, apiURLFlag, profileFlag, clientNameFlag, access string
 
 	granted, err := pollDeviceAuthUntilGranted(ctx, client, started.DeviceCode, interval, timeout, devicePollSleep)
 	if errors.Is(err, errDeviceCodeExpired) {
-		err = fmt.Errorf("%w, run: %s auth login --device --api-url %s --profile %s", errDeviceCodeExpired, prog, apiURL, profile)
+		err = fmt.Errorf("%w, run: %s auth login --device --api-url %s --profile %s", errDeviceCodeExpired, prog, apiclient.ShownURL(apiURL), profile)
 	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
@@ -104,7 +104,7 @@ func runDeviceLogin(prog, apiURLFlag, profileFlag, clientNameFlag, access string
 	if !printToken {
 		shown.Token = ""
 	}
-	if err := renderResult(stdout, of.Format, of.Query, shown, func() {
+	return renderOrFail(stdout, stderr, of, shown, func() {
 		dir, _ := configDir(prog)
 		_, _ = fmt.Fprintln(stdout, "device login approved")
 		printDashboardAddress(stdout, apiURL, granted.Token)
@@ -112,11 +112,7 @@ func runDeviceLogin(prog, apiURLFlag, profileFlag, clientNameFlag, access string
 		if printToken {
 			_, _ = fmt.Fprintf(stdout, "token value (shown once, not recoverable again): %s\n", granted.Token)
 		}
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }
 
 // linkIsOnServer reports whether link is a web page on the host at apiURL, never downgraded from https.

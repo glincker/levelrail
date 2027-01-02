@@ -274,3 +274,31 @@ func TestPrimaryAddrSkipsUDPBinding(t *testing.T) {
 		t.Fatalf("PrimaryAddr = %q %v, want the tcp binding", got, err)
 	}
 }
+
+type lightHistoryStore struct{ historyStore }
+
+func (*lightHistoryStore) ListDeployAttempts(context.Context, string) ([]store.DeployAttempt, error) {
+	return nil, errors.New("full history read")
+}
+
+func (l *lightHistoryStore) ListDeployAttemptsLightByService(_ context.Context, names []string) (map[string][]store.DeployAttempt, error) {
+	return map[string][]store.DeployAttempt{names[0]: l.attempts}, nil
+}
+
+func TestReviveLastReady_ReadsLightHistory(t *testing.T) {
+	desired := &store.DesiredService{Name: "web", Image: "app:v3", Port: 80}
+	name := ContainerName("web", NameImage(store.DesiredService{Name: "web", Image: "app:v2", Port: 80}), "")
+	rt := newFakeRuntime(8080)
+	rt.createErr = errors.New("boom")
+	rt.seed(name, false)
+	rt.containers[name].Image = "app:v2"
+	st := &lightHistoryStore{historyStore{
+		fakeStore: fakeStore{svc: desired},
+		attempts:  []store.DeployAttempt{{ID: "d2", Image: "app:v2", Status: store.DeployAttemptStatusSucceeded}},
+	}}
+	c := New("web", st, rt, WithRestartBackoff(NewRestartBackoff(time.Hour, time.Hour, time.Hour)))
+	_, _ = c.Reconcile(context.Background())
+	if !rt.containers[name].Running {
+		t.Error("last ready release not restarted from light history")
+	}
+}

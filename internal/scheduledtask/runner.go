@@ -29,6 +29,7 @@ import (
 	"github.com/glincker/levelrail/internal/envredact"
 	"github.com/glincker/levelrail/internal/jobhealth"
 	"github.com/glincker/levelrail/internal/reconcile/application"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/secretmask"
 	appspec "github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -139,6 +140,8 @@ type Runner struct {
 	Timeout time.Duration
 	// Sleep waits between retries; nil uses a context-aware timer.
 	Sleep func(ctx context.Context, d time.Duration) error
+	// Shutdown ends retry waits that run on a detached context; nil never ends them.
+	Shutdown context.Context
 
 	mu       sync.Mutex
 	inFlight map[string]*inFlightRun
@@ -203,11 +206,11 @@ func (r *Runner) Start(ctx context.Context, task store.ScheduledTask, trigger st
 		}
 		trig.RunID = id
 	}
-	go func() {
+	safego.Go("scheduled task on demand", func() {
 		if err := r.RunTrigger(ctx, task, trig); err != nil {
 			r.log().Warn("scheduledtask: on-demand run failed", slog.String("task_id", task.ID), slog.String("error", err.Error()))
 		}
-	}()
+	})
 	return trig.RunID, nil
 }
 
@@ -445,7 +448,7 @@ func (r *Runner) execute(runCtx context.Context, task store.ScheduledTask, runID
 	var res result
 	var history []string
 	for attempt := 1; ; attempt++ {
-		res = r.attempt(runCtx, task, runID)
+		res = r.attemptRecovered(runCtx, task, runID)
 		res.attempts = attempt
 		if res.status == store.ScheduledTaskStatusSuccess || res.refused || !retryable(res.status) || attempt > retries || runCtx.Err() != nil {
 			break
@@ -467,6 +470,14 @@ func (r *Runner) execute(runCtx context.Context, task store.ScheduledTask, runID
 		res.message = strings.Join(history, "; ")
 	}
 	return res
+}
+
+// attemptRecovered turns a panic into a failed, unretried attempt so the run is still recorded.
+func (r *Runner) attemptRecovered(runCtx context.Context, task store.ScheduledTask, runID string) (res result) {
+	defer safego.RecoverThen("scheduled task run", func() {
+		res = result{status: store.ScheduledTaskStatusFailed, message: "the run stopped unexpectedly, see the control plane log", refused: true}
+	})
+	return r.attempt(runCtx, task, runID)
 }
 
 func (r *Runner) backoff(task store.ScheduledTask, attempt int) time.Duration {
@@ -572,6 +583,7 @@ func (r *Runner) attemptExec(execCtx, runCtx context.Context, task store.Schedul
 
 	done := make(chan error, 1)
 	go func() {
+		defer safego.RecoverThen("scheduled task output", func() { done <- errors.New("reading output stopped unexpectedly") })
 		_, readErr := io.Copy(capped, rc)
 		done <- readErr
 	}()

@@ -158,11 +158,7 @@ runs:
 }
 
 func finishChaos(stdout, stderr io.Writer, of outputFlags, data any, table func()) int {
-	if err := renderResult(stdout, of.Format, of.Query, data, table); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, data, table)
 }
 
 func writeDiskTable(w io.Writer, d apiclient.DiskResilience) {

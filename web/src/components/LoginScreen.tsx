@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Trans, useTranslation } from 'react-i18next'
-import { FlaskConicalGlassIcon, LogOutGlassIcon } from '@thesvg/ui-react'
+import { FlaskConicalGlassIcon } from '@thesvg/ui-react'
 import { devModeQueryOptions } from '../queries/devMode'
 import {
   setupStatusQueryOptions,
@@ -24,6 +24,8 @@ import { OAuthErrorBanner } from './OAuthErrorBanner'
 import { SsoAutoRedirect } from './SsoAutoRedirect'
 import { SignInFlow } from './SignInFlow'
 import { SessionLinkPanel } from './SessionLinkPanel'
+import { SessionEndedNotice } from './signin/SessionEndedNotice'
+import type { SessionEndReason } from '../lib/sessionEndReason'
 import { ReturnContextNotice } from './signin/ReturnContextNotice'
 import { InsecureConnectionBanner } from './InsecureConnectionBanner'
 import { LoginShell } from './LoginShell'
@@ -70,6 +72,7 @@ export function LoginScreen({
   onDismissLoginLink,
   resumeApprovalId,
   sessionEnded = false,
+  endReason,
   passwordMode = false,
 }: {
   setup?: string
@@ -80,6 +83,7 @@ export function LoginScreen({
   onDismissLoginLink?: () => void
   resumeApprovalId?: string
   sessionEnded?: boolean
+  endReason?: SessionEndReason
   passwordMode?: boolean
 }) {
   const { t } = useTranslation('common')
@@ -216,12 +220,7 @@ export function LoginScreen({
         passwordMode={passwordMode}
         sessionEnded={sessionEnded}
       />
-      {sessionEnded ? (
-        <Alert role="status">
-          <LogOutGlassIcon size="1.4em" />
-          <AlertDescription>{t('sessionEnded.notice')}</AlertDescription>
-        </Alert>
-      ) : null}
+      {sessionEnded ? <SessionEndedNotice reason={endReason} /> : null}
 
       {isRegister ? (
         <div className="space-y-1">

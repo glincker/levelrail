@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defaultLayerState } from '../../lib/canvasLayers'
 import { InfraCanvasViewsMenu } from './InfraCanvasViewsMenu'
+import { Toaster } from '@/components/ui/toast'
 
 const canDeploy = vi.hoisted(() => ({ value: true }))
 vi.mock('../../hooks/useCanDeploy', () => ({
@@ -34,15 +35,18 @@ function mount(readOnly: boolean, onApply = vi.fn()) {
     ),
   )
   renderWithQueryI18n(
-    <InfraCanvasViewsMenu
-      projectId="p1"
-      readOnly={readOnly}
-      layers={defaultLayerState()}
-      mapMode="edit"
-      usageMode="off"
-      getCamera={() => ({ x: 0, y: 0, scale: 1 })}
-      onApply={onApply}
-    />,
+    <>
+      <InfraCanvasViewsMenu
+        projectId="p1"
+        readOnly={readOnly}
+        layers={defaultLayerState()}
+        mapMode="edit"
+        usageMode="off"
+        getCamera={() => ({ x: 0, y: 0, scale: 1 })}
+        onApply={onApply}
+      />
+      <Toaster />
+    </>,
   )
   return onApply
 }
@@ -63,6 +67,18 @@ describe('InfraCanvasViewsMenu', () => {
     expect(onApply).toHaveBeenCalledWith(onCall)
     await user.keyboard('{Alt>}{1}{/Alt}')
     expect(onApply).toHaveBeenCalledTimes(2)
+  })
+
+  it('sends no delete when a view deletion is undone', async () => {
+    const user = userEvent.setup()
+    mount(false)
+    await user.click(screen.getByRole('button', { name: 'Views' }))
+    await user.click(
+      await screen.findByRole('button', { name: 'Delete view On call' }),
+    )
+    await user.click(await screen.findByRole('button', { name: 'Undo' }))
+    const calls = vi.mocked(fetch).mock.calls
+    expect(calls.some(([, init]) => init?.method === 'DELETE')).toBe(false)
   })
 
   it('hides save controls when the user cannot write the project', async () => {

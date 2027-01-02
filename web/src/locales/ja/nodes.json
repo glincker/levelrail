@@ -417,7 +417,8 @@
     "actions": "{{name}}の操作",
     "healthLabel": "{{name}} の状態: {{status}}",
     "healthPressure": "高負荷",
-    "worker": "ワーカー"
+    "worker": "ワーカー",
+    "copyAddress": "{{name}} のアドレスをコピー"
   },
   "cordon": {
     "trigger": "隔離",
@@ -446,7 +447,9 @@
     "blockedTitle": "\"{{name}}\" ではまだワークロードが実行中です",
     "blockedDescription": "先にサーバーをドレインしてください。次のアプリとデータベースが配置されています。",
     "blockedList": "このサーバー上のワークロード",
-    "drainFirst": "先にドレイン"
+    "drainFirst": "先にドレイン",
+    "forceWarning": "このノードには分散配置のクリーンアップが残っています。強制するとその記録が破棄され、ノードにコンテナが残る可能性があります。",
+    "forceConfirm": "強制削除"
   },
   "sshVerify": {
     "verifyButton": "サーバーを検証",
@@ -1135,7 +1138,8 @@
         "draining": "ドレイン中",
         "offline": "オフライン"
       }
-    }
+    },
+    "recentFailed_other": "最近の失敗 {{count}} 件"
   },
   "installAgent": {
     "title": "別のマシンでビルドとアプリを実行する",
@@ -1363,12 +1367,10 @@
     "fallback": "プロビジョニングに失敗しました。"
   },
   "empty": {
-    "title": "最初のサーバーを接続",
     "body": "マシン、クラウドアカウント、クラスターを接続して、アプリを配置します。",
     "connect": "接続",
     "riderLabel": "{{brand}} を接続",
     "sceneLabel": "接続できるサーバーの種類の軌道",
-    "add": "サーバーを追加",
     "cloudLink": "クラウドを接続",
     "tilesLabel": "サーバーの接続方法",
     "tile": {
@@ -1448,7 +1450,8 @@
       },
       "script": "初回起動スクリプト",
       "scriptNone": "なし",
-      "scriptHint": "保存済みのブートストラップスクリプトを新しいサーバーで一度実行します。"
+      "scriptHint": "保存済みのブートストラップスクリプトを新しいサーバーで一度実行します。",
+      "scriptError": "保存済みスクリプトを読み込めませんでした"
     },
     "ssh": {
       "title": "SSH で接続中",
@@ -1609,5 +1612,54 @@
         "several": "Host ブロックが複数あります。1 つだけ貼り付けてください。"
       }
     }
+  },
+  "offlineHelp": {
+    "title": "このノードはオフラインです",
+    "lastSeen": "最終確認: {{time}}。",
+    "lastSeenUnknown": "最終確認時刻の記録はありません。",
+    "body": "サーバーが起動していてこのコントロールプレーンに接続できることを確認してから、エージェントのログを読んでください。エージェントの ID が失われた場合は、新しい参加コマンドを取得してください。"
+  },
+  "serverUsage": {
+    "title": "このサーバーの利用状況",
+    "memory": "メモリ",
+    "cpu": "CPU",
+    "other": "その他のアプリ",
+    "empty": "過去24時間のアプリ使用データはありません。",
+    "biggestUnlimited": "{{app}} が最も多くメモリを使っています: {{used}}（上限なし）。",
+    "biggestLimited": "{{app}} が最も多くメモリを使っています: 上限 {{limit}} のうち {{used}}。",
+    "setLimit": "上限を設定",
+    "changeLimit": "上限を変更"
+  },
+  "diskMap": {
+    "title": "アプリ別ディスク使用量",
+    "empty": "ディスクを使っているものはまだありません。",
+    "split": "イメージ {{images}}、ボリューム {{volumes}}、ログ {{logs}}",
+    "reclaimImages": "古いイメージを削除（{{size}}）",
+    "trimLogs": "ログを削減",
+    "buildCache": "ビルドキャッシュ",
+    "reclaim": "解放",
+    "cancel": "キャンセル",
+    "confirmTitle": "{{name}} の容量を解放しますか？",
+    "confirm": {
+      "images": "このアプリの未使用イメージを削除し、約 {{size}} を解放します。",
+      "logs": "予算を超えた古いログ行を削除します。元に戻せません。",
+      "build_cache": "約 {{size}} のビルドキャッシュを消去し、未使用のイメージも削除します。"
+    },
+    "done": "{{name}} の容量を解放しました",
+    "partial": "測定できませんでした: {{parts}}。",
+    "volumesLink": "ボリュームを管理",
+    "parts": {
+      "images": "イメージ",
+      "volumes": "ボリューム",
+      "logs": "ログ",
+      "build_cache": "ビルドキャッシュ"
+    }
+  },
+  "temporaryBoxes": {
+    "title": "一時ボックス",
+    "count_other": "実行中 {{count}} 件",
+    "paused_other": "一時停止中 {{count}} 件",
+    "expiry": "次の期限: {{when}}",
+    "open": "サンドボックスを開く"
   }
 }

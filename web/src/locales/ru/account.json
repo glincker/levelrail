@@ -99,6 +99,7 @@
       "account_email_change_requested": "Запрошена смена email",
       "account_email_changed": "Email изменён",
       "account_session_extended": "Сеанс продлён",
+      "account_session_remember_changed": "Изменено сохранение входа",
       "account_deleted": "Аккаунт удалён",
       "step_up_verified": "Личность подтверждена повторно",
       "step_up_failed": "Проверка личности не пройдена",

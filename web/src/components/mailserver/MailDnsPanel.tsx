@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { DomainDnsSetup } from '@/components/dns/DomainDnsSetup'
 import { Card } from '@/components/ui/card'
+import { LoadError } from '@/components/LoadError'
 import { formatDateTime } from '@/lib/formatDate'
 import {
   mailDnsAppliedKey,
@@ -30,7 +31,7 @@ export function MailDnsPanel({
   const [picked, setPicked] = useState('')
   const domain = picked || defaults?.domain || ''
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <DomainDnsSetup
         kind="mail"
         defaults={defaults}
@@ -52,18 +53,16 @@ export function MailDnsPanel({
 
 function AppliedRecords({ domain }: { domain: string }) {
   const { t } = useTranslation('mailServer')
-  const { data, error, isPending } = useMailDnsApplied(domain)
+  const { data, error, isPending, refetch } = useMailDnsApplied(domain)
   const entries = data?.entries ?? []
   return (
-    <Card className="space-y-2 p-4 text-sm">
+    <Card className="space-y-1.5 p-3 text-sm">
       <h3 className="font-semibold">{t('applied.title', { domain })}</h3>
       {isPending ? (
         <p className="text-muted-foreground">{t('applied.loading')}</p>
       ) : null}
       {error ? (
-        <p role="alert" className="break-words text-destructive">
-          {t('applied.failed', { message: error.message })}
-        </p>
+        <LoadError error={error} onRetry={() => void refetch()} />
       ) : null}
       {data && entries.length === 0 ? (
         <p className="text-muted-foreground">{t('applied.none')}</p>

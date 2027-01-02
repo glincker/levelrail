@@ -66,6 +66,7 @@ export interface AdvisorFinding {
   snoozed_until?: string
   appliable: boolean
   can_apply: boolean
+  can_sleep?: boolean
   monthly_saving_usd?: number
   saving_provider?: string
 }

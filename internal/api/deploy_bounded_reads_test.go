@@ -67,7 +67,7 @@ func TestSmallDeployLookupsStopEarly(t *testing.T) {
 	if got, want := rt.currentDeployID(ctx, "web", time.Now()), fmt.Sprintf("dep_%04d", n-1); got != want {
 		t.Fatalf("current deploy = %q want %q", got, want)
 	}
-	if got := rt.commitDeployState(ctx, "web", "abc"); got != "deployed" {
+	if got, err := rt.commitDeployState(ctx, "web", "abc"); err != nil || got != "deployed" {
 		t.Fatalf("duplicate older than a page = %q", got)
 	}
 	good, ok := rt.lastGoodAttempt(ctx, store.DeployAttempt{ID: "cur", ServiceName: "web", StartedAt: time.Now()})

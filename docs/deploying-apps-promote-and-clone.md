@@ -104,9 +104,9 @@ The `apps` array is optional. Omit it for auto-suggested names and no domains, o
 
 <AccordionGroup>
 
-<Accordion title="Some apps were created and others were not">
+<Accordion title="The clone failed partway">
 
-The environment exists. Check `levelrail-cli apps list`, finish the rest by hand, or delete the partial environment with `levelrail-cli apps environments delete ENV_ID` and retry.
+A failed clone removes the apps it created, their secrets and the new environment, so you can fix the cause and retry with the same names. If a removal fails, the server logs it and keeps the environment: delete the leftover apps, then run `levelrail-cli apps environments delete ENV_ID`.
 
 </Accordion>
 

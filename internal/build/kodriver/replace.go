@@ -63,6 +63,10 @@ func replaceOutsideContext(ctxDir string) error {
 			return fmt.Errorf("%w: go.mod replace %q points outside the build context", build.ErrDriverUnsupported, target)
 		}
 	}
+	// Fail closed: a replace past an unreadable line was never checked.
+	if err := sc.Err(); err != nil {
+		return fmt.Errorf("ko: read go.mod: %w", err)
+	}
 	return nil
 }
 

@@ -44,6 +44,8 @@ const (
 	stepWebhook   = "webhook"
 	stepUndone    = "undone"
 	stepPaused    = "paused"
+	stepRuntime   = "runtime"
+	stepTags      = "tags"
 )
 
 const (
@@ -56,7 +58,7 @@ const (
 )
 
 var (
-	journalSteps         = []string{stepCreated, stepGitSource, stepNode, stepIngress, stepPreviews, stepSecrets, stepFiles, stepWebhook, stepUndone, stepPaused}
+	journalSteps         = []string{stepCreated, stepGitSource, stepNode, stepIngress, stepPreviews, stepSecrets, stepFiles, stepRuntime, stepTags, stepWebhook, stepUndone, stepPaused}
 	journalStates        = []string{stateDone, stateFailed, stateSkipped, statePending, stateReview, stateUnknown}
 	journalSources       = []string{"coolify", "dokploy"}
 	journalKinds         = []string{journalKindApp, journalKindBackupTarget, journalKindBackupSchedule, journalKindChannel}
@@ -148,7 +150,7 @@ func originOf(raw string) string {
 }
 
 func journalMaxBytes(lookupEnv func(string) (string, bool)) int64 {
-	return int64(envIntDefault(lookupEnv, journalMaxBytesEnv, journalMaxBytesDflt))
+	return int64(envInt(lookupEnv, journalMaxBytesEnv, journalMaxBytesDflt))
 }
 
 func defaultJournalPath(prog, source string, now time.Time) (string, error) {

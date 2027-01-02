@@ -9,6 +9,7 @@ import type {
   ConnectionCatalogResponse,
   ConnectionListResponse,
 } from '../types/connections'
+import { CATALOG_STALE_MS } from '../lib/queryStale'
 
 export const connectionKeys = {
   all: ['connections'] as const,
@@ -57,6 +58,7 @@ export function connectionsQueryOptions() {
 export function connectionCatalogQueryOptions() {
   return queryOptions({
     queryKey: connectionKeys.catalog(),
+    staleTime: CATALOG_STALE_MS,
     queryFn: ({ signal }) => fetchConnectionCatalog(signal),
   })
 }

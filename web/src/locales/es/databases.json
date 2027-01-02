@@ -588,6 +588,7 @@
         "toggle": "Vigilar y avisar",
         "every": "Cada",
         "when": "Avisar cuando la primera celda sea",
+        "thresholdError": "Introduzca un número.",
         "threshold": "Número",
         "save": "Empezar a vigilar",
         "stop": "Dejar de vigilar",
@@ -1400,12 +1401,11 @@
       "connect": "Conectar un destino"
     },
     "schedule": {
-      "label": "¿Con qué frecuencia?",
-      "daily": "Todos los días a las 03:00",
-      "weekly": "Todos los domingos a las 03:00",
       "custom": "Programación personalizada",
       "cronLabel": "Expresión cron",
-      "cronHint": "Cinco campos: minuto, hora, día del mes, mes, día de la semana."
+      "cronHint": "Cinco campos: minuto, hora, día del mes, mes, día de la semana.",
+      "size": "Unos {{size}} por copia, según la última.",
+      "sizeUnknown": "El tamaño se conocerá tras la primera ejecución."
     },
     "retention": {
       "label": "Cuántas copias conservar",
@@ -1414,8 +1414,12 @@
     "run": {
       "progress": "Ejecutando la primera copia. Puede tardar unos minutos en bases de datos grandes.",
       "done": "La primera copia terminó ({{size}}). Tu programación está activa.",
-      "failed": "La primera copia falló: {{error}}"
+      "failed": "La primera copia falló: {{error}}",
+      "pointInTimePending": "La recuperación a un momento dado se activa cuando termine esta copia. Mantén esta pestaña abierta hasta entonces.",
+      "backupMissing": "la primera copia ya no aparece en la lista, así que su estado se desconoce",
+      "pointInTimeFailed": "Las copias quedaron programadas, pero no se activó la recuperación a un momento concreto: {{error}}"
     },
+    "pointInTimeTitle": "¿Activar la recuperación a un momento dado para {{name}}?",
     "drill": {
       "none": "Simulacro de restauración: aún no se ejecuta. Un simulacro demuestra que una copia realmente se puede restaurar.",
       "running": "Simulacro de restauración: ejecutándose ahora.",
@@ -1946,6 +1950,12 @@
     "noBase": "aún sin copia base",
     "baseBackups": "Copias base",
     "restoreHeading": "Restaurar a un momento dado"
+  },
+  "pitrTimeline": {
+    "title": "Cronología de recuperación",
+    "legend": "El tramo sombreado se puede restaurar; el discontinuo no. Las marcas son copias base y las rojas fallaron.",
+    "pick": "Momento a restaurar",
+    "restore": "Restaurar a este momento"
   },
   "createForm": {
     "nameRequired": "El nombre es obligatorio",

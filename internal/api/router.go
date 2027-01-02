@@ -95,6 +95,7 @@ import (
 	"github.com/glincker/levelrail/internal/hostpressure"
 	"github.com/glincker/levelrail/internal/imagesig"
 	"github.com/glincker/levelrail/internal/imageupdate"
+	"github.com/glincker/levelrail/internal/instantundo"
 	"github.com/glincker/levelrail/internal/nas/synology"
 	"github.com/glincker/levelrail/internal/nodefailure"
 	"github.com/glincker/levelrail/internal/nodeinsight"
@@ -105,6 +106,7 @@ import (
 	"github.com/glincker/levelrail/internal/repolist"
 	"github.com/glincker/levelrail/internal/rollbackref"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/sandbox"
 	"github.com/glincker/levelrail/internal/schedulescan"
 	"github.com/glincker/levelrail/internal/search"
 	"github.com/glincker/levelrail/internal/secrets"
@@ -155,6 +157,7 @@ import (
 	"github.com/glincker/levelrail/internal/email"
 	"github.com/glincker/levelrail/internal/email/maildns"
 	"github.com/glincker/levelrail/internal/exposure"
+	"github.com/glincker/levelrail/internal/ghrunner"
 	"github.com/glincker/levelrail/internal/giteaapp"
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/gitlabapp"
@@ -872,6 +875,7 @@ type Router struct {
 	functionKick                 func()
 	functionQueue                FunctionQueueControl // nil: queue status and actions return 501
 	functionWebhookLimit         *apiRateLimiter
+	hookInbox                    webhookInboxState
 	appSleep                     AppSleepStore           // always set, sleep-when-idle settings
 	dataImports                  DataImportStore         // always set, live data copy status
 	migrationHub                 MigrationHubStore       // always set, server migration hub sessions
@@ -950,6 +954,7 @@ type Router struct {
 	repoCache                    *repolist.Cache          // always set: per-connection repository list cache behind every git repo picker
 	backupProtection             BackupProtection         // nil is valid: backup health, drill, policy and restore-to routes return 501
 	backupProtectionStore        BackupProtectionStore    // nil is valid, same as backupProtection above
+	upgradeRehearsals            UpgradeRehearser         // nil is valid: upgrade rehearsal routes return 501
 	runCancels                   RunCanceler              // nil is valid: the backup, restore and drill cancel routes return 501
 	cutover                      cutoverService           // in-memory cutover workers, zero value is ready
 	takeover                     takeoverService          // port takeover test seams, zero value is ready
@@ -990,6 +995,7 @@ type Router struct {
 	route53DNSSecrets            Route53DNSSecrets                                          // nil is valid: PUT/DELETE /api/v1/settings/route53-dns return 501, same shape as cloudflareDNSSecrets above
 	cloudflareInventory          cloudflarehub.InventoryStore                               // nil is valid: the inventory routes return 501
 	cloudflareHub                CloudflareHubService                                       // nil is valid: /api/v1/cloudflare returns 501 and the DNS fallback is off
+	sandboxHub                   *sandbox.Service                                           // nil is valid: /api/v1/sandbox returns 501
 	hetznerHub                   HetznerHubService                                          // nil is valid: /api/v1/hetzner returns 501
 	awsHub                       AWSHubService                                              // nil is valid: /api/v1/aws returns 501
 	digitalOceanHub              DigitalOceanHubService                                     // nil is valid: /api/v1/digitalocean returns 501
@@ -1089,18 +1095,23 @@ type Router struct {
 	certReset                    certResetGate
 	doctorHTTPSPort              int                  // 0 means "use defaultDoctorHTTPSPort (443)", set via WithDoctorIngressPorts
 	webhookBodies                webhookBodySeen      // recent signed webhook bodies, replay guard
+	ciRunners                    ghrunner.Pool        // single use CI runner jobs, zero value is ready
+	ciRunnersRecovery            ciRunnerRecovery     // see ci_runners_recover.go
 	lanDNS                       lanDNSState          // see lan_dns.go
 	lanNames                     lanNamesState        // see lan_names.go
 	ddnsMgr                      *ddns.Manager        // nil serves 501 on /settings/ddns
 	heartbeatSvc                 *heartbeat.Service   // nil serves 501 on /settings/heartbeat
 	jobPings                     *heartbeat.JobPinger // nil rejects per-job heartbeat URLs
 	monitorsMu                   sync.RWMutex
-	monitors                     MonitorService           // nil is valid: monitor routes return 404 (monitors setting off)
-	parkedRetention              parkedRetentionState     // last retention run, for the dry run's next_run
-	appSummaryCache              summaryCache             // live restarts and db size for the apps list
-	announcementsState           announcementsHolder      // lazily built poller for the signed announcement feed
-	addonsState                  addonsHolder             // lazily built add-on store, rebuilt when its limits change
-	runtimeSettings              *runtimesettings.Service // nil only in unit tests of other packages; nil serves env then default
+	monitors                     MonitorService            // nil is valid: monitor routes return 404 (monitors setting off)
+	parkedRetention              parkedRetentionState      // last retention run, for the dry run's next_run
+	appSummaryCache              summaryCache              // live restarts and db size for the apps list
+	announcementsState           announcementsHolder       // lazily built poller for the signed announcement feed
+	addonsState                  addonsHolder              // lazily built add-on store, rebuilt when its limits change
+	runtimeSettings              *runtimesettings.Service  // nil only in unit tests of other packages; nil serves env then default
+	accountMail                  accountMailState          // zero value works
+	undoTracker                  *application.DrainTracker // nil leaves instant_undo off the app read
+	undoConfig                   instantundo.Config
 	pipelineProg                 pipelineProgress
 	containerChanges             singleflight.Group // one diff per container at a time
 	unsaved                      unsavedState       // cached checks and keep runs; zero value works

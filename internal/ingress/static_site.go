@@ -14,6 +14,7 @@ import (
 	"github.com/caddyserver/caddy/v2"
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
 
+	"github.com/glincker/levelrail/internal/envread"
 	"github.com/glincker/levelrail/internal/staticroutes"
 )
 
@@ -112,7 +113,7 @@ func NewStaticEncodeHandler() EncodeHandler {
 		Handler:   "encode",
 		Encodings: map[string]struct{}{"zstd": {}, "gzip": {}},
 		Prefer:    []string{"zstd", "gzip"},
-		MinLength: envInt(EnvStaticCompressMinLength, defaultStaticCompressMinBytes),
+		MinLength: envread.Int(EnvStaticCompressMinLength, defaultStaticCompressMinBytes),
 	}
 }
 
@@ -137,7 +138,7 @@ func (m *staticSiteModule) Provision(caddy.Context) error {
 		return fmt.Errorf("open static root %q: %w", m.Root, err)
 	}
 	m.root = root
-	m.maxAge = envInt(EnvStaticAssetMaxAge, defaultStaticAssetMaxAge)
+	m.maxAge = envread.Int(EnvStaticAssetMaxAge, defaultStaticAssetMaxAge)
 	m.precompressed = staticPrecompressedOrder()
 	return nil
 }

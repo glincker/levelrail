@@ -8,14 +8,10 @@ import {
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { CodeBlock } from '@/components/ui/code-block'
+import { downloadContent } from '../../lib/download'
 
 function downloadYaml(compose: string, filename: string) {
-  const url = URL.createObjectURL(new Blob([compose], { type: 'text/yaml' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadContent(filename, compose, 'text/yaml')
 }
 
 /** Read-only preview of the compose file the template deploys, with copy and download. */

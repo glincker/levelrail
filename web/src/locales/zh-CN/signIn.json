@@ -345,8 +345,9 @@
     "continue": "继续",
     "signingInAs": "以 <name>{{name}}</name> 登录",
     "notYou": "不是你?",
-    "remember": "保持登录",
-    "rememberHint": "持续 {{days}}。仅在信任的设备上使用。",
+    "remember": "在此设备上保持登录",
+    "rememberHint": "最长 {{days}}。在共用电脑上请关闭。",
+    "rememberHintIdle": "最长 {{days}}，闲置 {{idle}} 后结束。在共用电脑上请关闭。",
     "change": "更改"
   },
   "otherWays": {

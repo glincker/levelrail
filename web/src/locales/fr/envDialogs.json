@@ -132,7 +132,6 @@
     "upload": "Importer un fichier .env",
     "content": "Coller le contenu .env",
     "noPairs": "Aucune paire clé=valeur trouvée dans {{name}}.",
-    "readError": "Impossible de lire {{name}}.",
     "preview": "Aperçu de l’import",
     "key": "Clé",
     "value": "Valeur",

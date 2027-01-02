@@ -42,8 +42,8 @@ func (f *cloneFakeRuntime) Create(_ context.Context, s docker.ContainerSpec) (st
 }
 func (f *cloneFakeRuntime) Start(context.Context, string) error        { return nil }
 func (f *cloneFakeRuntime) Remove(context.Context, string, bool) error { return nil }
-func (f *cloneFakeRuntime) InspectByName(context.Context, string) (*docker.ContainerState, error) {
-	if f.running && !f.suspends["copy"] {
+func (f *cloneFakeRuntime) InspectByName(_ context.Context, name string) (*docker.ContainerState, error) {
+	if f.running && !strings.HasSuffix(name, ".prev") && !f.suspends["copy"] {
 		return &docker.ContainerState{Running: true}, nil
 	}
 	return nil, nil
@@ -62,6 +62,7 @@ type cloneFakeStore struct {
 	status   string
 	resolved bool
 	note     string
+	finished string
 }
 
 func (s *cloneFakeStore) GetBaseBackupHistory(context.Context, string) (store.BaseBackupHistory, error) {
@@ -81,9 +82,12 @@ func (s *cloneFakeStore) NotePITRRestoreHistory(_ context.Context, _, note strin
 func (s *cloneFakeStore) ListRunningPITRRestoreHistory(context.Context) ([]store.PITRRestoreHistory, error) {
 	return []store.PITRRestoreHistory{{ID: "h", Error: s.note}, {ID: "inplace"}}, nil
 }
-func (s *cloneFakeStore) FinishPITRRestoreHistory(_ context.Context, _, status, _, _ string) error {
-	s.status = status
+func (s *cloneFakeStore) FinishPITRRestoreHistory(_ context.Context, _, status, note, _ string) error {
+	s.status, s.finished = status, note
 	return nil
+}
+func (s *cloneFakeStore) ListPITRRestoreHistory(context.Context, string) ([]store.PITRRestoreHistory, error) {
+	return nil, nil
 }
 func (s *cloneFakeStore) UpdateDatabaseSuspended(_ context.Context, n string, v bool) error {
 	if n != "copy" {
@@ -146,8 +150,8 @@ func TestPostgresPITRClone(t *testing.T) {
 					}
 				}
 			}
-			if tc.wantStatus == store.BackupStatusSucceeded && (!st.resolved || rt.suspends["copy"]) {
-				t.Errorf("resolved = %v, suspended = %v", st.resolved, rt.suspends["copy"])
+			if tc.wantStatus == store.BackupStatusSucceeded && (!st.resolved || rt.suspends["copy"] || st.finished != cloneNote("copy", cloneDone)) {
+				t.Errorf("resolved = %v, suspended = %v, note = %q", st.resolved, rt.suspends["copy"], st.finished)
 			}
 		})
 	}

@@ -48,7 +48,7 @@ func (s *ContainerSqliteSnapshotter) Snapshot(ctx context.Context, volumeName, r
 
 	rc, err := s.Runtime.Exec(ctx, id, cmd)
 	if err != nil {
-		_ = s.Runtime.Remove(context.Background(), id, true)
+		_ = docker.RemoveDetached(context.Background(), s.Runtime, id)
 		return nil, fmt.Errorf("backup: snapshot sqlite volume %q: %w", volumeName, err)
 	}
 	return &removeContainerOnClose{ReadCloser: rc, runtime: s.Runtime, containerID: id}, nil

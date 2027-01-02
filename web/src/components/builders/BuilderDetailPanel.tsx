@@ -172,6 +172,11 @@ function Panel({ id }: Readonly<{ id: string }>) {
         <Badge variant="muted">
           {t(`builderTrust.tier.${b.tier}`, { defaultValue: b.tier })}
         </Badge>
+        {b.recent_failed > 0 ? (
+          <Badge variant="warning">
+            {t('builders.recentFailed', { count: b.recent_failed })}
+          </Badge>
+        ) : null}
         {b.agent_version ? (
           <span className="text-xs text-muted-foreground">
             {t('builders.detail.agent', { value: b.agent_version })}

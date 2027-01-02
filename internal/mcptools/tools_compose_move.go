@@ -10,12 +10,12 @@ import (
 )
 
 type composeMovePlanInput struct {
-	Name   string `json:"name" jsonschema:"compose app name"`
+	Name   string `json:"name" jsonschema:"compose app"`
 	NodeID string `json:"node_id" jsonschema:"target node id"`
 }
 
 type composeMoveStartInput struct {
-	Name    string `json:"name" jsonschema:"compose app name"`
+	Name    string `json:"name" jsonschema:"compose app"`
 	NodeID  string `json:"node_id" jsonschema:"target node id"`
 	Confirm bool   `json:"confirm" jsonschema:"must be true; plan_compose_move first"`
 }

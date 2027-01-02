@@ -18,12 +18,15 @@ func deployFromInline(prog string, client *Client, name string, f sourceDeployFl
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	req := buildTriggerRequest{Build: buildTriggerRequestBuild{Type: "dockerfile"}, InlineSource: &src}
+	req := buildTriggerRequest{Build: buildTriggerRequestBuild{Type: "dockerfile"}, InlineSource: &src, Message: f.message}
 	result, err := client.TriggerBuild(context.Background(), name, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy app %q from an inline Dockerfile: %w", name, err))
 	}
-	return accepted(waiter, stdout, stderr, of, result, result.ID, func() {
+	printDeployWarning(stderr, result.Warning)
+	linked := linkedBuild{BuildTriggerResponse: result, WebURL: deployLink(client, name, result.ID)}
+	return accepted(waiter, stdout, stderr, of, linked, result.ID, func() {
+		defer printDashboardLink(stdout, linked.WebURL)
 		_, _ = fmt.Fprintf(stdout, "deploying app %q from an inline Dockerfile with %d context files, deploy attempt %q (follow with \"%s apps deploys logs %s %s\")\n", name, len(src.Files), result.ID, prog, name, result.ID)
 	})
 }

@@ -15,7 +15,13 @@ function prefersReducedMotion(): boolean {
 
 function hashId(): string | null {
   const raw = window.location.hash.replace(/^#/, '')
-  return raw ? decodeURIComponent(raw) : null
+  if (!raw) return null
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    // A hand-typed "%" is not an escape; use the text as it is.
+    return raw
+  }
 }
 
 const SETTLE_MS = 5000

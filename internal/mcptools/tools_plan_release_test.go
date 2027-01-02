@@ -10,6 +10,7 @@ func TestPlanReleaseTools(t *testing.T) {
 	replies := map[string]string{
 		"/api/v1/apps/web":                         `{"name":"web","image":"a:2"}`,
 		"/api/v1/apps/web/deploys/d1":              `{"id":"d1","image":"a:1","status":"succeeded"}`,
+		"/api/v1/apps/web/deploy-freeze":           `{"frozen":false}`,
 		"/api/v1/apps/web/canary":                  `{"active":true,"image":"a:3","weight":10}`,
 		"/api/v1/apps/web/loadbalancer":            `{"configured":false}`,
 		"/api/v1/apps/web/scheduled-tasks/t1":      `{"id":"t1","command":["./prune"],"last_run_status":"succeeded"}`,

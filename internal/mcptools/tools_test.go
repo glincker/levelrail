@@ -144,6 +144,10 @@ func TestGetApp(t *testing.T) {
 func TestDeployApp(t *testing.T) {
 	var gotBody map[string]string
 	session := newTestSession(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/settings/dashboard-url" {
+			http.NotFound(w, r)
+			return
+		}
 		if r.Method != http.MethodPost || r.URL.Path != "/api/v1/apps/web/deploys" {
 			t.Errorf("request = %s %s, want POST /api/v1/apps/web/deploys", r.Method, r.URL.Path)
 		}

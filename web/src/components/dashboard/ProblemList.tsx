@@ -8,6 +8,7 @@ import type { Problem } from '../../lib/dashboardProblems'
 import { appSampleQueryOptions } from '../../queries/appPages'
 import { unsnoozeNow } from '../shell/snoozeStore'
 import { ProblemRow } from './ProblemRow'
+import { FixSafeProblems } from './FixSafeProblems'
 import { RecoveryChip } from './RecoveryChip'
 import { RECOVERY_ID } from './useRailProblems'
 import { useSuggestionRunner } from './useSuggestionRunner'
@@ -56,6 +57,7 @@ export default function ProblemList({
         )}
       </ul>
       <div className="flex flex-wrap items-center gap-1 border-t border-border pt-2">
+        <FixSafeProblems problems={problems} />
         <Button
           size="sm"
           variant="ghost"

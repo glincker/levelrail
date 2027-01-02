@@ -11,7 +11,7 @@ import (
 func registerBackupTargetTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_backup_targets",
-		Description: "List connected S3-compatible backup destinations: name, provider, endpoint, region, bucket. No credentials.",
+		Description: "S3 backup destinations: name, provider, endpoint, region, bucket. No credentials.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.BackupTargetResource, error) {
 		targets, err := client.ListBackupTargets(ctx)
 		if err != nil {
@@ -39,5 +39,5 @@ type backupTargetIDInput struct {
 // shape: the underlying REST endpoint returns 204 No Content, so there is
 // no apiclient resource type to reuse here.
 type backupTargetTestResult struct {
-	OK bool `json:"ok" jsonschema:"true when the connection check succeeded"`
+	OK bool `json:"ok"`
 }

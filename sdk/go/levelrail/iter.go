@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"iter"
+	"math"
 	"strings"
 )
 
@@ -69,7 +70,12 @@ func ReadSSE(r io.Reader) iter.Seq2[SSEEvent, error] {
 func ReadSSEMax(r io.Reader, maxFrame int) iter.Seq2[SSEEvent, error] {
 	return func(yield func(SSEEvent, error) bool) {
 		sc := bufio.NewScanner(r)
-		sc.Buffer(make([]byte, 0, 64*1024), 1<<20)
+		// Room for a full frame's line plus its CRLF terminator.
+		lineCap := math.MaxInt
+		if maxFrame > 0 && maxFrame < math.MaxInt-2 {
+			lineCap = maxFrame + 2
+		}
+		sc.Buffer(make([]byte, 0, min(64*1024, lineCap)), lineCap)
 		var ev SSEEvent
 		var data []string
 		size := 0
@@ -109,6 +115,9 @@ func ReadSSEMax(r io.Reader, maxFrame int) iter.Seq2[SSEEvent, error] {
 			}
 		}
 		if err := sc.Err(); err != nil {
+			if errors.Is(err, bufio.ErrTooLong) {
+				err = ErrFrameTooLarge
+			}
 			yield(SSEEvent{}, err)
 			return
 		}

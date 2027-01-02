@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"io"
+	"os"
+	"strconv"
 	"sync/atomic"
 	"time"
 
@@ -16,7 +18,18 @@ var ErrLogReadTimeout = errors.New("docker: log read timed out")
 const (
 	defaultLogReadIdle = 30 * time.Second
 	defaultLogReadMax  = 5 * time.Minute
+	defaultLogMaxLine  = 1 << 20
 )
+
+// EnvLogMaxLine is the longest log line kept, in bytes; the rest of a longer one is dropped.
+const EnvLogMaxLine = "APP_LOG_MAX_LINE_BYTES"
+
+func logMaxLine() int {
+	if n, err := strconv.Atoi(os.Getenv(EnvLogMaxLine)); err == nil && n > 0 {
+		return n
+	}
+	return defaultLogMaxLine
+}
 
 // LogReadLimits bounds non-follow log reads; zero fields take the defaults.
 type LogReadLimits struct{ Idle, Max time.Duration }

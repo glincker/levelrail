@@ -186,14 +186,10 @@ func runAppsGitSourceSet(prog string, args []string, stdout, stderr io.Writer, l
 	// Machine output is one document, so it is printed after the deploy ends.
 	deferred := waiting && !w.human()
 	render := func(value any) int {
-		if err := renderResult(stdout, of.Format, of.Query, value, func() {
+		return renderOrFail(stdout, stderr, of, value, func() {
 			printGitSourceHuman(stdout, gs)
 			printWebhookSecretNotice(stdout, prog, name, gs.WebhookSecret, withheld)
-		}); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
+		})
 	}
 	if !deferred {
 		if code := render(gs); code != exitOK {

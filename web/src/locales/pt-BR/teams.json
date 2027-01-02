@@ -103,7 +103,15 @@
   },
   "events": {
     "title": "Trilha de auditoria da equipe",
-    "empty": "Nenhuma alteração de membros registrada ainda."
+    "empty": "Nenhuma alteração de membros registrada ainda.",
+    "loadMore": "Carregar mais",
+    "csv": {
+      "time": "Horário",
+      "actor": "Autor",
+      "action": "Ação",
+      "subject": "Objeto",
+      "detail": "Detalhe"
+    }
   },
   "switcher": {
     "allTeams": "Todas as equipes",
@@ -213,7 +221,9 @@
     "save": "Salvar padrões",
     "clear": "Limpar padrões",
     "saved": "Padrões do ambiente salvos",
-    "cleared": "Padrões do ambiente limpos"
+    "cleared": "Padrões do ambiente limpos",
+    "clearTitle": "Limpar os padrões?",
+    "clearConsequence": "Novos apps neste ambiente deixam de herdar esses limites e solicitações."
   },
   "manage": {
     "title": "Configurações da equipe",

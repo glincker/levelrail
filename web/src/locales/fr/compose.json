@@ -81,7 +81,20 @@
     "healthcheck": "Health check : {{command}}",
     "build": "build depuis les sources (non pris en charge ici, utilisez un déploiement git)",
     "loadFailed": "Impossible de vérifier le fichier : {{message}}",
-    "sourceLine": "Ligne {{line}} de votre fichier :"
+    "sourceLine": "Ligne {{line}} de votre fichier :",
+    "doctor": {
+      "title": "Diagnostic Compose",
+      "blocking": "bloque le déploiement",
+      "fixes": "Corrections possibles",
+      "fix": {
+        "use_image": "Utiliser une image déjà construite",
+        "deploy_from_git": "Déployer depuis un dépôt git pour construire l’image",
+        "add_image": "Ajouter une image",
+        "use_named_volume": "Utiliser un volume nommé",
+        "remove_mount": "Supprimer le montage",
+        "remove_key": "Supprimer le réglage"
+      }
+    }
   },
   "install": {
     "title": "Installer",
@@ -272,7 +285,8 @@
     "nameTaken": {
       "message": "{{name}} existe déjà avec {{services}} service(s). Le déploiement les remplace par ce fichier.",
       "use": "Utiliser {{name}}",
-      "update": "Mettre à jour la pile"
+      "update": "Mettre à jour la pile",
+      "blocked": "{{name}} existe déjà avec {{services}} service(s). Choisissez un autre nom."
     }
   },
   "upload": {
@@ -399,7 +413,6 @@
   "fields": {
     "nameRequired": "Le nom est obligatoire",
     "bodyRequired": "Le contenu de compose.yaml est obligatoire",
-    "readFailed": "Impossible de lire ce fichier. Collez plutôt le YAML directement.",
     "replicas": "{{count}} répliques",
     "alwaysPulls": "télécharge toujours la dernière",
     "view": "Voir",
@@ -420,8 +433,59 @@
     "insert": "Insérer dans compose.yaml",
     "absolute": "Les deux chemins doivent être absolus (commencer par « / »)."
   },
+  "networkFix": {
+    "declare": "Déclarer le réseau {{name}}",
+    "hint": "Ajoute le réseau sous la clé networks de premier niveau. Vérifiez le fichier, puis déployez."
+  },
   "pullPolicy": {
     "before": "Pour forcer un nouveau téléchargement de l’image à chaque déploiement d’un service (utile pour un tag modifiable comme :latest), ajoutez",
     "after": "sous ce service dans le compose.yaml ci-dessous."
+  },
+  "choices": {
+    "open": "Choix des ports",
+    "title": "Choix des ports",
+    "description": "La façon d'atteindre chaque port actuellement. L'enregistrement redéploie la dernière révision.",
+    "noneSaved": "Aucun port publié ni routé.",
+    "unsavedTitle": "Ports sans choix enregistré",
+    "unsavedHint": "Les ports ignorés figurent ici. Reprenez le réglage du fichier pour en rétablir un, puis enregistrez.",
+    "restore": "Comme dans le fichier",
+    "restoreFor": "Utiliser {{port}} comme dans le fichier",
+    "save": "Enregistrer et redéployer",
+    "saved": "Choix des ports enregistrés",
+    "saveHint": "Les ports non modifiés restent en l’état.",
+    "modeLabel": "Comment atteindre {{port}}",
+    "hostPortLabel": "Port hôte pour {{port}}",
+    "bindLabel": "Qui peut atteindre {{port}}",
+    "domainLabel": "Domaine pour {{port}}",
+    "domainPlaceholder": "app.example.com (facultatif)",
+    "mode": {
+      "file": "Comme dans le fichier",
+      "domain": "Domaine",
+      "keep": "Garder le port",
+      "skip": "Ignorer"
+    },
+    "bind": {
+      "private": "Privé",
+      "public": "Public"
+    },
+    "suggested": "Suggestion : {{mode}}",
+    "useSuggestion": "Utiliser la suggestion",
+    "useSuggestionFor": "Utiliser la suggestion pour {{port}}",
+    "publicTitle": "Ouvrir ce port sur internet ?",
+    "publicDescription": "Toute personne pouvant atteindre ce serveur pourra se connecter à {{port}}.",
+    "publicConfirm": "Rendre public",
+    "verdict": {
+      "ok": "Prêt à déployer",
+      "choice": "Certains points demandent votre choix",
+      "blocked": "Bloqué, à corriger avant de déployer"
+    },
+    "status": {
+      "choice": "Choix requis",
+      "blocked": "Bloqué"
+    },
+    "itemsLabel": "Points à vérifier",
+    "portsLabel": "Ports",
+    "nextSteps": "Étapes suivantes",
+    "clear": "Effacer mes choix"
   }
 }

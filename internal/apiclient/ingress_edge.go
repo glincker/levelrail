@@ -59,6 +59,8 @@ type EdgeSettingsUpdate struct {
 type AppIngressLimits struct {
 	MaxBodyBytes         *int64 `json:"max_body_bytes"`
 	InstanceMaxBodyBytes int64  `json:"instance_max_body_bytes"`
+	UpstreamProtocol     string `json:"upstream_protocol"`
+	MaxInFlight          int    `json:"max_in_flight"`
 }
 
 // UploadLimitHint is GET /api/v1/apps/{name}/ingress-limits/upload-hint.
@@ -104,6 +106,17 @@ func (c *Client) SetAppIngressLimits(ctx context.Context, app string, maxBodyByt
 	body := struct {
 		MaxBodyBytes *int64 `json:"max_body_bytes"`
 	}{maxBodyBytes}
+	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(app)+"/ingress-limits", body, &out)
+	return out, err
+}
+
+// SetAppUpstream changes the upstream protocol and request cap, leaving the body cap; nil keeps a value.
+func (c *Client) SetAppUpstream(ctx context.Context, app string, protocol *string, maxInFlight *int) (AppIngressLimits, error) {
+	var out AppIngressLimits
+	body := struct {
+		UpstreamProtocol *string `json:"upstream_protocol,omitempty"`
+		MaxInFlight      *int    `json:"max_in_flight,omitempty"`
+	}{protocol, maxInFlight}
 	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(app)+"/ingress-limits", body, &out)
 	return out, err
 }

@@ -42,6 +42,7 @@ type domainFeatures struct {
 	// maintenanceSettings carries each maintenance host's page settings.
 	maintenanceSettings map[string]store.DomainMaintenance
 	loginGated          map[string]store.AppLoginGate
+	upstream            map[string]store.AppUpstreamOptions
 }
 
 type standalonePlan struct {
@@ -126,9 +127,29 @@ func (c *Controller) standaloneRoutes(ctx context.Context, services []store.Desi
 			opts := up
 			routes[i].Upstream = &opts
 		}
+		applyTargetAppOptions(routes, d.Target, up.TLS, byName, f.upstream)
 		plan.routes = append(plan.routes, routes...)
 	}
 	return plan, nil
+}
+
+// applyTargetAppOptions gives an app target its cap, and its protocol on the app's own port without TLS.
+func applyTargetAppOptions(routes []ingress.ProxyRoute, target string, tls bool, services map[string]*store.DesiredService, options map[string]store.AppUpstreamOptions) {
+	t, err := standalone.ParseTarget(target)
+	if err != nil || t.Kind != standalone.KindApp {
+		return
+	}
+	o, ok := options[t.App]
+	svc := services[t.App]
+	if !ok || svc == nil {
+		return
+	}
+	for i := range routes {
+		routes[i].MaxInFlight = o.MaxInFlight
+		if !tls && (t.Port == 0 || t.Port == svc.Port) {
+			routes[i].UpstreamProtocol = o.Protocol
+		}
+	}
 }
 
 // standaloneUpstream resolves where d's traffic goes this pass.

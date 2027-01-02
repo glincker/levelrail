@@ -7,7 +7,10 @@ import {
   IDLE_RANGE,
   inRange,
   INSTANCE_PROFILES,
+  instanceDraftOf,
+  instanceInputOf,
   LIFETIME_RANGE,
+  matchInstanceProfile,
   matchProfile,
   MINUTE,
   NOTICE_RANGE,
@@ -29,6 +32,7 @@ describe('session policy model', () => {
       expect(inRange(all.idle, IDLE_RANGE, true)).toBe(true)
       expect(inRange(all.lifetime, LIFETIME_RANGE)).toBe(true)
       expect(inRange(all.remember, REMEMBER_RANGE, true)).toBe(true)
+      expect(inRange(all.rememberIdle, IDLE_RANGE, true)).toBe(true)
       expect(inRange(all.notice, NOTICE_RANGE)).toBe(true)
       expect(all.remember === 0 || all.remember > all.lifetime).toBe(true)
     }
@@ -38,6 +42,23 @@ describe('session policy model', () => {
     const draft = teamDraftOf()
     expect(matchProfile(TEAM_PROFILES, draft)).toBe('balanced')
     expect(matchProfile(TEAM_PROFILES, { ...draft, sessions: 4 })).toBeNull()
+  })
+
+  it('calls the server defaults Balanced', () => {
+    const draft = instanceDraftOf({
+      max_lifetime: '24h0m0s',
+      idle_timeout: '8h0m0s',
+      remember_days: 30,
+      remember_idle: '168h0m0s',
+      max_concurrent_sessions: 0,
+      expiry_notice: '5m0s',
+      sources: {},
+      live_sessions: 0,
+      live_people: 0,
+    })
+    expect(matchInstanceProfile(draft)).toBe('balanced')
+    expect(instanceInputOf(draft).remember_idle).toBe('168h')
+    expect(matchInstanceProfile({ ...draft, rememberIdle: 0 })).toBeNull()
   })
 
   it('writes durations the server parses and reads as people say them', () => {

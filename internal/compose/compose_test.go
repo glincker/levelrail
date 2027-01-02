@@ -435,8 +435,8 @@ services:
 	if env["FOO"] != "bar" {
 		t.Errorf("env[FOO] = %q, want bar", env["FOO"])
 	}
-	if v, ok := env["BARE_KEY"]; !ok || v != "" {
-		t.Errorf("env[BARE_KEY] = %q, ok=%v, want empty string, ok=true", v, ok)
+	if v, ok := env["BARE_KEY"]; ok {
+		t.Errorf("env[BARE_KEY] = %q, want it left out until a variable sets it", v)
 	}
 }
 
@@ -507,17 +507,25 @@ func TestParse_Entrypoint(t *testing.T) {
 			yaml: "",
 			want: nil,
 		},
+		{
+			name: "empty string clears",
+			yaml: "entrypoint: ''",
+			want: []string{""},
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			doc := "services:\n  web:\n    image: nginx:1.27\n"
+			doc := "services:\n  web:\n    image: nginx:1.27\n    command: ''\n"
 			if tt.yaml != "" {
 				doc += "    " + tt.yaml + "\n"
 			}
 			f, err := Parse([]byte(doc))
 			if err != nil {
 				t.Fatalf("Parse() error = %v", err)
+			}
+			if cmd := f.Services["web"].Command; cmd != nil {
+				t.Fatalf("Command = %q, want unset", cmd)
 			}
 			got := []string(f.Services["web"].Entrypoint)
 			if len(got) != len(tt.want) {

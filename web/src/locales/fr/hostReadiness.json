@@ -1,0 +1,12 @@
+{
+  "title": "Préparation de l'hôte",
+  "description": "Réglages du noyau, synchronisation de l'horloge et fin de support du système d'exploitation de cet hôte.",
+  "summary": "Avertissements : {{warnings}} sur {{total}} contrôles",
+  "attention_one": "{{count}} avertissement",
+  "attention_other": "{{count}} avertissements",
+  "status": {
+    "ok": "Réussi",
+    "warn": "Avertissement",
+    "unknown": "Inconnu"
+  }
+}

@@ -17,6 +17,13 @@ export interface RestoreProofResource {
   last_drill_at?: string
   last_drill_status?: string
   latest_backup_id?: string
+  recovery_ms?: number
+  recovery_at?: string
+  recovery_source?: string
+  recovery_stale?: boolean
+  data_window_seconds?: number
+  data_backup_at?: string
+  data_stale?: boolean
 }
 
 export interface RestoreProof {
@@ -27,6 +34,9 @@ export interface RestoreProof {
   last_proven_at?: string
   interval_hours: number
   local_only?: boolean
+  recovery_ms?: number
+  recovery_basis?: 'measured' | 'sum_of_separate_restores'
+  data_window_seconds?: number
   resources: RestoreProofResource[]
 }
 

@@ -15,7 +15,7 @@ import (
 func registerLogDrainTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_app_log_drain",
-		Description: "An app's external log drain, if any: sink type, target, enabled. Additive to the node-local log store.",
+		Description: "An app's external log drain, if any.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, apiclient.LogDrainResource, error) {
 		drain, err := client.GetLogDrain(ctx, in.Name)
 		if err != nil {

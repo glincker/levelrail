@@ -52,6 +52,14 @@ func backupNotFoundError(id string) error {
 	return &apiclient.APIError{StatusCode: http.StatusNotFound, Message: fmt.Sprintf("backup %q not found", id)}
 }
 
+func volumeRestoreNext(prog, app, volume, backupID string, acceptExcluded bool) waitNext {
+	retry := fmt.Sprintf("%s app-volume-backups restore %s %s --backup %s", prog, app, volume, backupID)
+	if acceptExcluded {
+		retry += " --accept-excluded"
+	}
+	return waitNext{history: fmt.Sprintf("%s app-volume-backups restores %s %s", prog, app, volume), retry: retry}
+}
+
 // The typed value is "app/volume", since a volume has no global name the way a database does.
 func resolveVolumeRestoreConfirmation(appName, volumeName, confirmFlag string, stdin io.Reader, stderr io.Writer) error {
 	target := appName + "/" + volumeName
@@ -154,7 +162,7 @@ func runAppVolumeBackupsRestore(prog string, args []string, stdout, stderr io.Wr
 			func(r apiclient.RestoreHistoryResource) listedAttempt { return listedAttempt{r.ID, r.Status, r.Error} },
 			func(ctx context.Context) ([]apiclient.RestoreHistoryResource, error) {
 				return client.ListVolumeRestores(ctx, name, volume)
-			})
+			}, volumeRestoreNext(prog, name, volume, backupID, *acceptExcluded))
 	}
 
 	return writeResult(stdout, stderr, of, started, func() {

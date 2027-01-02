@@ -144,7 +144,7 @@ func (c *Controller) chownVolume(ctx context.Context, volName string) error {
 	if err != nil {
 		return err
 	}
-	defer func() { _ = c.runtime.Remove(context.Background(), id, true) }()
+	defer func() { _ = docker.RemoveDetached(context.Background(), c.runtime, id) }()
 	tick := time.NewTicker(chownPollInterval)
 	defer tick.Stop()
 	for {

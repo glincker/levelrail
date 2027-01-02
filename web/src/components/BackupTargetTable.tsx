@@ -2,7 +2,6 @@ import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon, UploadGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import {
@@ -170,6 +169,50 @@ export function BackupTargetTable({
     )
   }
 
+  const actions = (target: BackupTarget) => (
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      <EnableDumpEncryptionButton target={target} />
+      <IncrementalToggleButton target={target} />
+      <SetOwnKeysButton
+        target={target}
+        onSaved={() => {
+          check(target.id)
+        }}
+      />
+      <UseSavedKeyButton
+        target={target}
+        onSaved={() => {
+          check(target.id)
+        }}
+      />
+      <BackupProbeButton
+        target={target}
+        onPassed={() => {
+          check(target.id)
+        }}
+        onFailed={() => {
+          recheck(target.id)
+        }}
+      />
+      <DrillButton
+        target={target}
+        onReport={(report) =>
+          setReports((prev) => ({ ...prev, [target.id]: report }))
+        }
+      />
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => setStorageFor(target)}
+      >
+        {t('backupTargetsPage.table.storage')}
+      </Button>
+      <CloudTargetActions target={target} />
+      <DeleteBackupTargetDialog target={target} />
+    </div>
+  )
+
   const columns: ResponsiveColumn<BackupTarget>[] = [
     {
       id: 'name',
@@ -178,60 +221,46 @@ export function BackupTargetTable({
       cell: (target) => (
         <div className="flex min-w-0 flex-col items-start gap-1">
           <span className="font-medium text-foreground">{target.name}</span>
+          <span className="flex items-center gap-2 text-xs text-muted-foreground">
+            <BackupProviderTile
+              provider={target.provider}
+              endpoint={target.endpoint}
+              label={labelOf(PROVIDER_LABEL, target.provider)}
+              size="sm"
+            />
+            {labelOf(PROVIDER_LABEL, target.provider)}
+          </span>
           <BorrowedKeyBadge target={target} targets={targets} />
           <TargetHealthBadge targetId={target.id} />
         </div>
       ),
     },
     {
-      id: 'provider',
-      header: t('backupTargetsPage.table.provider'),
-      priority: 2,
-      cell: (target) => (
-        <Badge variant="outline" className="gap-1.5">
-          <BackupProviderTile
-            provider={target.provider}
-            endpoint={target.endpoint}
-            label={labelOf(PROVIDER_LABEL, target.provider)}
-          />
-          {labelOf(PROVIDER_LABEL, target.provider)}
-        </Badge>
-      ),
-    },
-    {
       id: 'bucket',
       header: t('backupTargetsPage.table.bucket'),
+      priority: 2,
       cell: (target) => (
-        <span className="text-muted-foreground">{target.bucket}</span>
+        <div className="flex flex-col gap-0.5 text-muted-foreground">
+          <span className="break-all">{target.bucket}</span>
+          {target.region ? (
+            <span className="text-xs">{target.region}</span>
+          ) : null}
+          {target.endpoint ? (
+            <span className="text-xs break-all">{target.endpoint}</span>
+          ) : null}
+        </div>
       ),
     },
     {
-      id: 'encryption',
-      header: t('backupTargetsPage.table.encryption'),
+      id: 'protection',
+      header: t('backupTargetsPage.table.protection'),
       priority: 2,
-      cell: (target) => <DumpEncryptionBadge target={target} />,
-    },
-    {
-      id: 'incremental',
-      header: t('backupTargetsPage.table.incremental'),
-      priority: 2,
-      cell: (target) => <IncrementalBadge target={target} />,
-    },
-    {
-      id: 'location',
-      header: t('backupTargetsPage.table.region'),
-      priority: 3,
-      cell: (target) =>
-        target.region || target.endpoint ? (
-          <div className="flex flex-col gap-0.5 text-muted-foreground">
-            {target.region ? <span>{target.region}</span> : null}
-            {target.endpoint ? (
-              <span className="text-xs break-all">{target.endpoint}</span>
-            ) : null}
-          </div>
-        ) : (
-          <span className="text-muted-foreground">-</span>
-        ),
+      cell: (target) => (
+        <div className="flex flex-col items-start gap-1">
+          <DumpEncryptionBadge target={target} />
+          <IncrementalBadge target={target} />
+        </div>
+      ),
     },
     {
       id: 'lastWritten',
@@ -242,12 +271,21 @@ export function BackupTargetTable({
     {
       id: 'connected',
       header: t('backupTargetsPage.table.connected'),
-      priority: 3,
+      priority: 4,
       cell: (target) => (
         <span className="text-muted-foreground">
           {formatDate(target.created_at)}
         </span>
       ),
+    },
+    {
+      id: 'actions',
+      header: (
+        <span className="sr-only">{t('backupTargetsPage.table.actions')}</span>
+      ),
+      cardLabel: '',
+      width: 'w-[22rem]',
+      cell: actions,
     },
   ]
 
@@ -259,49 +297,6 @@ export function BackupTargetTable({
       columns={columns}
       getRowId={(target) => target.id}
       ariaLabel={t('backupTargetsPage.table.label')}
-      renderActions={(target) => (
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <EnableDumpEncryptionButton target={target} />
-          <IncrementalToggleButton target={target} />
-          <SetOwnKeysButton
-            target={target}
-            onSaved={() => {
-              check(target.id)
-            }}
-          />
-          <UseSavedKeyButton
-            target={target}
-            onSaved={() => {
-              check(target.id)
-            }}
-          />
-          <BackupProbeButton
-            target={target}
-            onPassed={() => {
-              check(target.id)
-            }}
-            onFailed={() => {
-              recheck(target.id)
-            }}
-          />
-          <DrillButton
-            target={target}
-            onReport={(report) =>
-              setReports((prev) => ({ ...prev, [target.id]: report }))
-            }
-          />
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setStorageFor(target)}
-          >
-            {t('backupTargetsPage.table.storage')}
-          </Button>
-          <CloudTargetActions target={target} />
-          <DeleteBackupTargetDialog target={target} />
-        </div>
-      )}
     />
   )
 

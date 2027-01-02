@@ -10,7 +10,6 @@
   },
   "header": "Erste Zeile enthält die Spaltennamen",
   "emptyNull": "Leere Zellen werden NULL",
-  "unreadable": "Die Datei konnte nicht gelesen werden.",
   "preview": "Erste Zeilen der Datei",
   "fills": "Tabellenspalte für {{column}}",
   "skip": "Überspringen",

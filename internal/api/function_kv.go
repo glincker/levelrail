@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"maps"
 	"net/http"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -123,6 +124,23 @@ func clampTTL(seconds int) time.Duration {
 		seconds = ceiling
 	}
 	return time.Duration(seconds) * time.Second
+}
+
+// kvTTLParam reads ttl in seconds; absent means none, anything unreadable is refused.
+func kvTTLParam(rawQuery string) (int, bool) {
+	q, err := url.ParseQuery(rawQuery)
+	if err != nil {
+		return 0, false
+	}
+	vals, present := q["ttl"]
+	if !present {
+		return 0, true
+	}
+	if len(vals) != 1 {
+		return 0, false
+	}
+	n, err := strconv.Atoi(vals[0])
+	return n, err == nil && n >= 0
 }
 
 // handleListFunctionKV handles GET /api/v1/functions/{name}/kv: keys with truncated previews and namespace usage.
@@ -350,7 +368,11 @@ func (rt *Router) handleFunctionKVEntry(w http.ResponseWriter, r *http.Request) 
 			writeError(w, http.StatusRequestEntityTooLarge, "value is larger than the value size limit")
 			return
 		}
-		ttl, _ := strconv.Atoi(r.URL.Query().Get("ttl"))
+		ttl, ok := kvTTLParam(r.URL.RawQuery)
+		if !ok {
+			writeError(w, http.StatusBadRequest, "ttl must be a whole number of seconds, 0 or more")
+			return
+		}
 		if err := kv.PutFunctionKV(r.Context(), ns, key, body, clampTTL(ttl), cfg.KVLimits, now); err != nil {
 			rt.writeKVError(w, ns, err)
 			return

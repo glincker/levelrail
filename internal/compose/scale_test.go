@@ -15,7 +15,7 @@ func TestToDesiredServicesScale(t *testing.T) {
 		{name: "scale alone", body: "    scale: 3\n", want: 3},
 		{name: "quoted scale", body: "    scale: \"2\"\n", want: 2},
 		{name: "default from interpolation", body: "    scale: ${N:-4}\n", want: 4},
-		{name: "zero defers to store default", body: "    scale: 0\n"},
+		{name: "zero is refused", body: "    scale: 0\n", wantErr: true},
 		{name: "matching deploy.replicas", body: "    scale: 2\n    deploy:\n      replicas: 2\n", want: 2},
 		{name: "conflicting deploy.replicas", body: "    scale: 2\n    deploy:\n      replicas: 3\n", wantErr: true},
 		{name: "negative", body: "    scale: -1\n", wantErr: true},

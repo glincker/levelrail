@@ -1,4 +1,4 @@
-import { lazy, Suspense, useId, useState } from 'react'
+import { lazy, Suspense, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeftRightGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -16,25 +16,15 @@ import {
 } from '@/components/ui/collapsible'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { toast } from '@/components/ui/toast'
 import { useIsRoot } from '@/hooks/useIsRoot'
-import { ApiError } from '../lib/apiError'
+import { useProxyProviderForm } from '../hooks/useProxyProviderForm'
 import {
   useProxyIntegration,
-  useSetupProxyIntegration,
-  useUpdateProxySettings,
-  type ProxyIntegration,
   type ProxyProvider,
-  type ProxyProviderKind,
-  type ProxySettings,
-  type ProxySetupResult,
 } from '../queries/proxyIntegration'
 import { ProxyAsCode } from './proxy/ProxyAsCode'
 import { ProxyDetectedFacts } from './proxy/ProxyDetectedFacts'
-import {
-  ProxyProviderResult,
-  type ProxyFailure,
-} from './proxy/ProxyProviderResult'
+import { ProxyProviderResult } from './proxy/ProxyProviderResult'
 import { ProxyProviderPicker } from './proxy/ProxyProviderPicker'
 import { ProxySteps } from './proxy/ProxySteps'
 import { isAbsoluteDir, manualDefaults } from '../lib/proxyManualFields'
@@ -49,14 +39,6 @@ const FALLBACK_PROVIDERS: ProxyProvider[] = [
   { kind: 'caddy', mode: 'manual', detected: false, selected: false },
   { kind: 'haproxy', mode: 'manual', detected: false, selected: false },
 ]
-
-// The saved provider wins; while none is saved, the detected proxy is the
-// useful starting point.
-function defaultChoice(data: ProxyIntegration): ProxyProviderKind {
-  if (data.provider && data.provider !== 'embedded') return data.provider
-  const found = (data.providers ?? []).find((p) => p.detected)
-  return found?.kind ?? 'embedded'
-}
 
 function QuietNote({ children }: { children: React.ReactNode }) {
   return <p className="px-1 text-xs text-muted-foreground">{children}</p>
@@ -104,13 +86,7 @@ export function ProxyProviderCard() {
   const { data, isLoading, isError, isFetching, refetch, restartPolling } =
     useProxyIntegration()
   const isRoot = useIsRoot()
-  const setup = useSetupProxyIntegration()
-  const update = useUpdateProxySettings()
-  const [choice, setChoice] = useState<ProxyProviderKind | null>(null)
-  const [dir, setDir] = useState<string | null>(null)
-  const [certDir, setCertDir] = useState('')
-  const [result, setResult] = useState<ProxySetupResult | null>(null)
-  const [failure, setFailure] = useState<ProxyFailure | null>(null)
+  const form = useProxyProviderForm({ refetch, restartPolling })
 
   if (isLoading) return null
   if (isError) {
@@ -133,99 +109,24 @@ export function ProxyProviderCard() {
   }
 
   const providers = data.providers ?? FALLBACK_PROVIDERS
-  const selected = choice ?? defaultChoice(data)
+  const selected = form.selectedFor(data)
   const current = providers.find((p) => p.kind === selected)
   const managed = current?.mode === 'managed'
   const manual = current?.mode === 'manual'
   const embedded = selected === 'embedded'
   const missingProxy = !embedded && data.detected.kind !== selected && managed
-  const pending = setup.isPending || update.isPending
+  const { setup, dir, setDir, certDir, setCertDir, pending, recheck } = form
   const showDir = managed && !data.detected.dynamic_dir && !missingProxy
   const dirValue = dir ?? manualDefaults(selected).dynamic_dir
   const showCertDir = selected === 'nginx' && !data.detected.cert_dir
 
-  const run = (confirm: boolean) => {
-    setup.mutate(
-      {
-        confirm,
-        provider: selected,
-        dynamic_dir: (showDir ? dirValue : (dir ?? '')).trim() || undefined,
-        cert_dir: certDir.trim() || undefined,
-      },
-      {
-        onSuccess: (res) => {
-          setResult(res)
-          setFailure(null)
-          if (confirm && !res.manual) {
-            restartPolling()
-            toast.add({ title: t('proxyPicker.applyDone'), type: 'success' })
-          }
-        },
-        onError: (error) => {
-          setResult(null)
-          setFailure({
-            message: error.message,
-            status: error instanceof ApiError ? error.status : 0,
-            applying: confirm,
-          })
-          toast.add({
-            title: confirm
-              ? t('proxyPicker.applyFailed')
-              : t('proxyPicker.dryRunFailed'),
-            type: 'error',
-          })
-        },
-      },
+  const run = (confirm: boolean) =>
+    form.run(
+      confirm,
+      selected,
+      (showDir ? dirValue : (dir ?? '')).trim() || undefined,
     )
-  }
-
-  const switchToEmbedded = () => {
-    update.mutate(
-      { ...data.settings, integration: 'off' },
-      {
-        onSuccess: () => {
-          setChoice('embedded')
-          restartPolling()
-          toast.add({ title: t('proxyPicker.embeddedDone'), type: 'success' })
-        },
-        onError: (error) => {
-          toast.add({
-            title: t('proxyPicker.embeddedFailed'),
-            description: error.message,
-            type: 'error',
-          })
-        },
-      },
-    )
-  }
-
-  const saveManual = (settings: ProxySettings) => {
-    update.mutate(settings, {
-      onSuccess: () => {
-        void refetch()
-        restartPolling()
-        toast.add({ title: t('proxyMissing.manual.saved'), type: 'success' })
-      },
-      onError: (error) => {
-        toast.add({
-          title: t('proxyMissing.manual.saveFailed'),
-          description: error.message,
-          type: 'error',
-        })
-      },
-    })
-  }
-
-  const recheck = () => {
-    void refetch()
-    restartPolling()
-  }
-
-  const choose = (kind: ProxyProviderKind) => {
-    setChoice(kind)
-    setResult(null)
-    setFailure(null)
-  }
+  const switchToEmbedded = () => form.switchToEmbedded(data.settings)
 
   const proxyName = t(`proxyPicker.provider.${selected}`)
   return (
@@ -241,7 +142,7 @@ export function ProxyProviderCard() {
         <ProxyProviderPicker
           providers={providers}
           value={selected}
-          onChange={choose}
+          onChange={form.choose}
         />
         <p className="text-sm text-muted-foreground">
           {embedded
@@ -273,7 +174,7 @@ export function ProxyProviderCard() {
                 setDir(plan.route_dir)
                 recheck()
               }}
-              onSaveManual={saveManual}
+              onSaveManual={form.saveManual}
               onRecheck={recheck}
             />
           </Suspense>
@@ -299,7 +200,7 @@ export function ProxyProviderCard() {
             onChange={setCertDir}
           />
         ) : null}
-        <ProxyProviderResult result={result} failure={failure} />
+        <ProxyProviderResult result={form.result} failure={form.failure} />
         <ProxyAsCode data={data} />
         <div className="flex flex-wrap items-center gap-2">
           {embedded ? (

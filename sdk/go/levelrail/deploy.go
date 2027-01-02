@@ -20,6 +20,9 @@ const (
 	DefaultDeployPoll    = 2 * time.Second
 	DefaultDeployTimeout = 10 * time.Minute
 	DefaultFollowQuiet   = 2 * time.Second
+
+	// followErrorGrace bounds how long a follow rides out failed reads in a row.
+	followErrorGrace = 2 * time.Minute
 )
 
 // DeployFailure says why a deploy did not become healthy.
@@ -73,11 +76,20 @@ type DeployTimeoutError struct {
 	App    string
 	Deploy Deploy
 	After  time.Duration
+	// LastErr is set when the newest read failed.
+	LastErr error
 }
 
 func (e *DeployTimeoutError) Error() string {
-	return fmt.Sprintf("levelrail: deploy %s of %q still unfinished after %s", e.Deploy.ID, e.App, e.After)
+	msg := fmt.Sprintf("levelrail: deploy %s of %q still unfinished after %s", e.Deploy.ID, e.App, e.After)
+	if e.LastErr != nil {
+		msg += ", last read failed: " + e.LastErr.Error()
+	}
+	return msg
 }
+
+// Unwrap returns the last read error, if any.
+func (e *DeployTimeoutError) Unwrap() error { return e.LastErr }
 
 // WaitOptions bounds WaitForDeploy. Zero values use the defaults.
 type WaitOptions struct {
@@ -109,28 +121,40 @@ func (c *Client) WaitForDeploy(ctx context.Context, app, deployID string, o Wait
 	defer cancel()
 	last := Deploy{ID: deployID}
 	timedOut := func() bool { return ctx.Err() == nil && errors.Is(wctx.Err(), context.DeadlineExceeded) }
+	var readErr error
+	timeout := func() error {
+		return &DeployTimeoutError{App: app, Deploy: last, After: o.Timeout, LastErr: readErr}
+	}
 	for {
+		delay := o.Interval
 		d, err := c.GetDeploy(wctx, app, last.ID)
-		if err != nil {
-			if timedOut() {
-				return last, &DeployTimeoutError{App: app, Deploy: last, After: o.Timeout}
+		switch {
+		case err == nil:
+			last, readErr = d, nil
+			if d.Done() {
+				if d.Outcome != OutcomeHealthy {
+					return d, &DeployError{App: app, Deploy: d}
+				}
+				return d, nil
 			}
+		case timedOut():
+			return last, timeout()
+		case ctx.Err() != nil || !isTransient(err):
 			return last, err
-		}
-		last = d
-		if d.Done() {
-			if d.Outcome != OutcomeHealthy {
-				return d, &DeployError{App: app, Deploy: d}
+		default:
+			readErr = err
+			var apiErr *APIError
+			if errors.As(err, &apiErr) {
+				delay = max(delay, apiErr.RetryAfter)
 			}
-			return d, nil
 		}
 		select {
 		case <-wctx.Done():
 			if timedOut() {
-				return last, &DeployTimeoutError{App: app, Deploy: last, After: o.Timeout}
+				return last, timeout()
 			}
 			return last, ctx.Err()
-		case <-time.After(o.Interval):
+		case <-time.After(delay):
 		}
 	}
 }
@@ -197,6 +221,7 @@ func (c *Client) FollowDeployLog(ctx context.Context, app, deployID string, o Fo
 		tick := time.NewTicker(o.Interval)
 		defer tick.Stop()
 		done, lastLine := d.Done(), time.Now()
+		var failingSince time.Time
 		for {
 			var quiet <-chan time.Time
 			if done {
@@ -222,9 +247,16 @@ func (c *Client) FollowDeployLog(ctx context.Context, app, deployID string, o Fo
 				}
 				cur, err := c.GetDeploy(ctx, app, d.ID)
 				if err != nil {
-					yield(LogLine{}, err)
-					return
+					if failingSince.IsZero() {
+						failingSince = time.Now()
+					}
+					if ctx.Err() != nil || !isTransient(err) || time.Since(failingSince) > followErrorGrace {
+						yield(LogLine{}, err)
+						return
+					}
+					continue
 				}
+				failingSince = time.Time{}
 				if done = cur.Done(); done {
 					lastLine = time.Now()
 				}

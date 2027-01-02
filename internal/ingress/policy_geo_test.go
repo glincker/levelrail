@@ -182,3 +182,49 @@ func TestGeoModule(t *testing.T) {
 		t.Error("Provision() accepted an invalid exempt entry")
 	}
 }
+
+func TestGeoModuleWithRequiredSource(t *testing.T) {
+	t.Cleanup(func() {
+		RequireGeoSource(false)
+		SetDefaultGeoResolver(NewGeoResolver(func(string) string { return "" }))
+	})
+	db := writeTestMMDB(t, netip.MustParsePrefix("81.2.69.0/24"), "GB")
+	next := caddyhttp.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) error {
+		w.WriteHeader(http.StatusOK)
+		return nil
+	})
+	rule := trafficpolicy.Geo{Mode: trafficpolicy.GeoDeny, Countries: []string{"RU"}, Action: trafficpolicy.GeoActionBlock, Exempt: []string{"203.0.113.50"}}
+	none := map[string]string{}
+	tests := []struct {
+		name     string
+		env      map[string]string
+		required bool
+		client   string
+		status   int
+	}{
+		{"no source", none, true, "203.0.113.9", 503},
+		{"database does not load", map[string]string{EnvGeoIPDB: "/nonexistent.mmdb"}, true, "203.0.113.9", 503},
+		{"header source nobody may send", map[string]string{EnvGeoIPSource: GeoSourceHeader}, true, "203.0.113.9", 503},
+		{"private client", none, true, "10.0.0.8", 200},
+		{"exempt client", none, true, "203.0.113.50", 200},
+		{"working database misses", map[string]string{EnvGeoIPDB: db}, true, "8.8.8.8", 200},
+		{"not required", none, false, "203.0.113.9", 200},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			SetDefaultGeoResolver(NewGeoResolver(func(k string) string { return tt.env[k] }))
+			RequireGeoSource(tt.required)
+			m := &geoModule{Rule: rule}
+			if err := m.Provision(caddyCtx()); err != nil {
+				t.Fatal(err)
+			}
+			rec := httptest.NewRecorder()
+			if err := m.ServeHTTP(rec, geoRequest("127.0.0.1:1", tt.client, true, nil), next); err != nil {
+				t.Fatal(err)
+			}
+			if rec.Code != tt.status {
+				t.Fatalf("status = %d, want %d", rec.Code, tt.status)
+			}
+		})
+	}
+}

@@ -1,0 +1,26 @@
+{
+  "title": "Portas publicadas",
+  "tip": "Portas extras do host para tráfego TCP ou UDP fora do proxy.",
+  "interface": "Endereço de escuta",
+  "interfaceHint": "Onde as portas escutam, a menos que uma defina o próprio.",
+  "ip": "Endereço IP",
+  "empty": "Nenhuma porta extra publicada.",
+  "host": "Porta do host",
+  "container": "Porta do contêiner",
+  "hostLabel": "Porta do host {{n}}",
+  "containerLabel": "Porta do contêiner {{n}}",
+  "protocolLabel": "Protocolo {{n}}",
+  "remove": "Remover porta {{n}}",
+  "add": "Adicionar porta",
+  "save": "Salvar portas",
+  "saving": "Salvando",
+  "saved": "Portas salvas.",
+  "portRange": "Digite uma porta de 1 a 65535.",
+  "duplicate": "Esta porta do host com este protocolo já está na lista.",
+  "ipRequired": "Digite um endereço IP.",
+  "bind": {
+    "private": "Privado",
+    "public": "Público",
+    "custom": "IP específico"
+  }
+}

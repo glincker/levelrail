@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AppDetail } from '../../types/appDetail'
+import type { DeployAttempt } from '../../types/deployAttempt'
 import { HeroFacts, TrafficRetry } from './HeroFacts'
 import type { ResourceReading } from './useResourceReading'
 
@@ -59,6 +60,25 @@ describe('HeroFacts', () => {
     expect(screen.getByText('heroFacts.never')).toBeInTheDocument()
     expect(screen.getByText('heroFacts.running')).toBeInTheDocument()
     expect(screen.getByText('heroFacts.noReading')).toBeInTheDocument()
+  })
+
+  it('does not call a deploy succeeded while it is still rolling out', () => {
+    const latest = {
+      status: 'succeeded',
+      outcome: 'in_progress',
+      started_at: '2027-01-01T00:00:00Z',
+    } as DeployAttempt
+    render(
+      <HeroFacts
+        app={app}
+        latest={latest}
+        reading={reading}
+        showResources={false}
+        showRequests={false}
+      />,
+    )
+    expect(screen.getByText('state.rollingOut')).toBeInTheDocument()
+    expect(screen.queryByText('state.succeeded')).toBeNull()
   })
 
   it('offers a retry when traffic cannot be read', () => {

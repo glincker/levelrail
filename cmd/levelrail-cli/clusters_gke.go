@@ -29,7 +29,7 @@ func buildGKERequest(name string, f gkeFlags) (apiclient.ConnectK8sClusterReques
 	if f.server == "" || f.caFile == "" || f.keyFile == "" {
 		return apiclient.ConnectK8sClusterRequest{}, newValidationError("--gke needs --server, --ca-file and --gcp-key-file")
 	}
-	key, err := readSecretFileOrStdin(f.keyFile)
+	key, err := readSecretBlockOrStdin(f.keyFile)
 	if err != nil {
 		return apiclient.ConnectK8sClusterRequest{}, newValidationError("%v", err)
 	}
@@ -53,11 +53,7 @@ func runClustersConnectGKE(prog, name string, f gkeFlags, a apiFlagVals, stdout,
 	if err != nil {
 		return reportError(stdout, stderr, a.jsonOut, fmt.Errorf("connect cluster %q: %w", name, err))
 	}
-	if err := renderResult(stdout, a.of.Format, a.of.Query, res, func() {
+	return renderOrFail(stdout, stderr, a.of, res, func() {
 		printClustersTable(stdout, []apiclient.K8sClusterResource{res})
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	})
 }

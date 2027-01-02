@@ -207,4 +207,52 @@ describe('BuildHooksCard', () => {
       })
     })
   })
+
+  it('shows request history and runs only an accepted one again', async () => {
+    fetchMock.mockImplementation(
+      (input: RequestInfo | URL, init?: RequestInit) => {
+        if (init?.method === 'POST') {
+          return Promise.resolve(json({ id: 'bhr_3' }, 202))
+        }
+        const url = input instanceof Request ? input.url : input.toString()
+        if (url.endsWith('/requests')) {
+          return Promise.resolve(
+            json([
+              {
+                id: 'bhr_2',
+                received_at: '2026-10-03T10:00:00Z',
+                outcome: 'refused',
+                reason: 'rate limited',
+              },
+              {
+                id: 'bhr_1',
+                received_at: '2026-10-02T10:00:00Z',
+                outcome: 'accepted',
+                ref: 'main',
+                result: 'deployed',
+              },
+            ]),
+          )
+        }
+        return Promise.resolve(json([existing]))
+      },
+    )
+    const user = userEvent.setup()
+    renderCard()
+    await user.click(await screen.findByRole('button', { name: 'History' }))
+    expect(await screen.findByText(/rate limited/)).toBeInTheDocument()
+    const buttons = screen.getAllByRole('button', { name: 'Run again' })
+    expect(buttons).toHaveLength(1)
+    const [run] = buttons
+    if (!run) throw new Error('run again button missing')
+    await user.click(run)
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.some(
+          ([url]) =>
+            url === '/api/v1/apps/demo-app/build-hooks/bh_1/requests/bhr_1/run',
+        ),
+      ).toBe(true),
+    )
+  })
 })

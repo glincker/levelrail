@@ -107,7 +107,7 @@ func sameProbe(a, b *store.ServiceProbe) bool {
 		return a == b
 	}
 	follow := func(p *bool) bool { return p == nil || *p }
-	return a.Path == b.Path && a.Scheme == b.Scheme && a.Host == b.Host && maps.Equal(a.Headers, b.Headers) && a.TLSSkipVerify == b.TLSSkipVerify &&
+	return a.Port == b.Port && a.Path == b.Path && a.Scheme == b.Scheme && a.Host == b.Host && maps.Equal(a.Headers, b.Headers) && a.TLSSkipVerify == b.TLSSkipVerify &&
 		follow(a.FollowRedirects) == follow(b.FollowRedirects) && a.ExpectedStatus == b.ExpectedStatus &&
 		slices.Equal(a.Exec, b.Exec) && a.TCP == b.TCP && a.Interval == b.Interval && a.Timeout == b.Timeout &&
 		a.Failures == b.Failures && a.Platform == b.Platform

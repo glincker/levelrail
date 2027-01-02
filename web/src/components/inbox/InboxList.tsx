@@ -256,7 +256,9 @@ function EntryRow({
             <span className="relative shrink-0">
               <InboxRowLogo entry={e} image={image} engine={engine} />
               <span
-                aria-hidden="true"
+                role="img"
+                aria-label={t(`severity.${e.severity}`)}
+                title={t(`severity.${e.severity}`)}
                 className={cn(
                   'absolute -top-0.5 -right-0.5 size-2 rounded-full ring-2 ring-background',
                   e.read ? 'bg-muted-foreground/30' : SEVERITY_DOT[e.severity],

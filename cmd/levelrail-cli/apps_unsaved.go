@@ -253,7 +253,7 @@ func printUnsavedFleet(out io.Writer, prog string, f apiclient.UnsavedDataFleet)
 		if it.Code != "" {
 			result += " (" + strings.ReplaceAll(it.Code, "_", " ") + ")"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\n", sanitizeServerText(it.App), sanitizeServerText(result), it.Folders, size, dashIfEmpty(it.CheckedAt))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\n", sanitizeServerText(it.App), sanitizeServerText(result), it.Folders, size, orDash(it.CheckedAt))
 	}
 	_ = tw.Flush()
 	_, _ = fmt.Fprintf(out, "%d with files the next deploy deletes, %d not checked in full\n", f.Found, f.NotChecked)
@@ -294,7 +294,7 @@ func printUnsavedFolders(out io.Writer, folders []apiclient.UnsavedFolder) {
 		if f.Blocked != "" {
 			note = "no volume possible: " + strings.ReplaceAll(f.Blocked, "_", " ")
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\t%s\n", sanitizeServerText(f.Path), strings.ReplaceAll(sanitizeServerText(f.Reason), "_", " "), f.Files, unsavedSize(f.Bytes, f.AtLeast), dashIfEmpty(f.LastWrite), dashIfEmpty(note))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\t%s\n", sanitizeServerText(f.Path), strings.ReplaceAll(sanitizeServerText(f.Reason), "_", " "), f.Files, unsavedSize(f.Bytes, f.AtLeast), orDash(f.LastWrite), orDash(note))
 	}
 	_ = tw.Flush()
 }

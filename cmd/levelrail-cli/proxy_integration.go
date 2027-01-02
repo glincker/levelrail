@@ -57,6 +57,41 @@ func runProxyIntegration(prog, sub string, args []string, stdout, stderr io.Writ
 	})
 }
 
+// runProxyCheck handles "proxy check"; a check that fails exits non-zero.
+func runProxyCheck(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "proxy check", "print the result as JSON to stdout and nothing else", stderr)
+	var req apiclient.ProxyCheckRequest
+	fs.StringVar(&req.Provider, "provider", "", "traefik, nginx, caddy or haproxy")
+	fs.StringVar(&req.Address, "address", "", "your proxy's host or host:port (default port 443)")
+	fs.StringVar(&req.Domain, "domain", "", "app domain to ask for (default: the first routed one)")
+	fs.Usage = func() { _, _ = fmt.Fprint(stderr, proxyUsage(prog)); fs.PrintDefaults() }
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	res, err := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv).CheckProxyIntegration(context.Background(), req)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("proxy check: %w", err))
+	}
+	code := writeResult(stdout, stderr, of, res, func() {
+		state := "in use"
+		if !res.OK {
+			state = "not working (" + res.Code + ")"
+		}
+		_, _ = fmt.Fprintf(stdout, "%s: %s\n", state, res.Message)
+		if res.Warning != "" {
+			_, _ = fmt.Fprintf(stdout, "warning: %s\n", res.Warning)
+		}
+		if res.Code == "redirect_loop" {
+			_, _ = fmt.Fprintf(stdout, "fix: %s settings ingress set --tls-terminated-upstream\n(tls_terminated_upstream: false -> true; this server then stops requesting certificates)\n", prog)
+		}
+	})
+	if code == exitOK && !res.OK {
+		return exitCheckFailed
+	}
+	return code
+}
+
 // printProxyRoutes prints one line per managed route, using only fields the
 // server already reports, so nothing here is guessed from the proxy.
 func printProxyRoutes(out io.Writer, r apiclient.ProxyIntegration) {

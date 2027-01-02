@@ -1,3 +1,4 @@
+import { formatTime } from '@/lib/formatDate'
 import { LoadError } from '@/components/LoadError'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -43,6 +44,7 @@ import { DatabaseGrowthCard } from './DatabaseGrowthCard'
 import { StatCards } from './StatCards'
 import { useMonitoringSeries } from './useMonitoringSeries'
 import type { ResolvedTimeRange } from '../../../lib/timeRange'
+import { setVisibleInterval } from '../../../lib/pageVisibility'
 
 const MonitoringCharts = lazy(() => import('./MonitoringCharts'))
 const LiveActivityCard = lazy(() => import('../activity/LiveActivityCard'))
@@ -77,16 +79,13 @@ export function DatabaseMonitoringPage({
     [rangeKey, custom, nonce],
   )
 
-  // Auto refresh follows the repo's active poll tier; react-query already
-  // pauses on hidden tabs, and a custom window is fixed so it never ticks.
+  // Auto refresh follows the repo's active poll tier and skips hidden tabs;
+  // a custom window is fixed so it never ticks.
   useEffect(() => {
     if (!auto || rangeKey === 'custom') return
-    const id = window.setInterval(() => {
+    return setVisibleInterval(() => {
       setNonce((n) => n + 1)
     }, pollMs('active'))
-    return () => {
-      window.clearInterval(id)
-    }
   }, [auto, rangeKey])
 
   const hasDisk = engineHasBackups(db.engine)
@@ -161,7 +160,7 @@ export function DatabaseMonitoringPage({
     <section className="flex flex-col gap-3" aria-label={t('title')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">
-          {t('asOf', { time: range.to.toLocaleTimeString() })}
+          {t('asOf', { time: formatTime(range.to) })}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <SegmentedControl<MonitoringRangeKey>

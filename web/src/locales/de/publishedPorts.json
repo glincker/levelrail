@@ -1,0 +1,26 @@
+{
+  "title": "Veröffentlichte Ports",
+  "tip": "Zusätzliche Host-Ports für TCP- oder UDP-Verkehr am Proxy vorbei.",
+  "interface": "Bind-Adresse",
+  "interfaceHint": "Hier lauschen die Ports, sofern ein Port nichts Eigenes setzt.",
+  "ip": "IP-Adresse",
+  "empty": "Keine zusätzlichen Ports veröffentlicht.",
+  "host": "Host-Port",
+  "container": "Container-Port",
+  "hostLabel": "Host-Port {{n}}",
+  "containerLabel": "Container-Port {{n}}",
+  "protocolLabel": "Protokoll {{n}}",
+  "remove": "Port {{n}} entfernen",
+  "add": "Port hinzufügen",
+  "save": "Ports speichern",
+  "saving": "Wird gespeichert",
+  "saved": "Ports gespeichert.",
+  "portRange": "Gib einen Port von 1 bis 65535 ein.",
+  "duplicate": "Dieser Host-Port mit Protokoll ist schon eingetragen.",
+  "ipRequired": "Gib eine IP-Adresse ein.",
+  "bind": {
+    "private": "Privat",
+    "public": "Öffentlich",
+    "custom": "Bestimmte IP"
+  }
+}

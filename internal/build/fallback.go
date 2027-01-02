@@ -13,7 +13,6 @@ import (
 	"sync"
 	"time"
 
-	cerrdefs "github.com/containerd/errdefs"
 	bkclient "github.com/moby/buildkit/client"
 	"github.com/moby/moby/api/pkg/stdcopy"
 	dockerclient "github.com/moby/moby/client"
@@ -278,18 +277,3 @@ func (c *stdioConn) RemoteAddr() net.Addr             { return stdioAddr{} }
 func (c *stdioConn) SetDeadline(time.Time) error      { return nil }
 func (c *stdioConn) SetReadDeadline(time.Time) error  { return nil }
 func (c *stdioConn) SetWriteDeadline(time.Time) error { return nil }
-
-// RemoveManagedBuilder deletes the managed builder container and its cache
-// volume, for tests and operator cleanup.
-func RemoveManagedBuilder(ctx context.Context, docker *dockerclient.Client) error {
-	_, err := docker.ContainerRemove(ctx, buildkitd.ContainerName, dockerclient.ContainerRemoveOptions{Force: true})
-	if err != nil && !isNotFound(err) {
-		return err
-	}
-	if _, err := docker.VolumeRemove(ctx, buildkitd.VolumeName, dockerclient.VolumeRemoveOptions{Force: true}); err != nil && !isNotFound(err) {
-		return err
-	}
-	return nil
-}
-
-func isNotFound(err error) bool { return cerrdefs.IsNotFound(err) }

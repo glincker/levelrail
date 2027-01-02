@@ -6,10 +6,9 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { stackKeys } from './stacks'
 import { useApiMutation } from './useApiMutation'
-import { readSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 export interface StackSyncConfig {
   repo_url: string
@@ -56,30 +55,14 @@ export const stackSyncKeys = {
 
 const base = (name: string) => `/api/v1/stacks/${encodeURIComponent(name)}/sync`
 
-async function request<T>(
-  url: string,
-  init: RequestInit | undefined,
-  what: string,
-): Promise<T> {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${String(res.status)}`),
-    )
-  }
-  return (await res.json().catch(() => ({}))) as T
-}
-
 export function stackSyncQueryOptions(name: string) {
   return queryOptions({
     queryKey: stackSyncKeys.detail(name),
     queryFn: ({ signal }) =>
-      request<StackSyncInfo>(
-        base(name),
-        { signal: readSignal(signal) },
-        'load stack sync',
-      ),
+      apiRequest<StackSyncInfo>(base(name), {
+        signal,
+        fallbackMessage: 'load stack sync failed',
+      }),
     retry: false,
   })
 }
@@ -89,20 +72,16 @@ export function usePutStackSync(name: string) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (cfg: StackSyncConfig) =>
-      request<StackSyncInfo>(
-        base(name),
-        {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            ...cfg,
-            apply: cfg.apply,
-            prune: cfg.prune,
-            deploy: cfg.deploy,
-          }),
+      apiRequest<StackSyncInfo>(base(name), {
+        method: 'PUT',
+        body: {
+          ...cfg,
+          apply: cfg.apply,
+          prune: cfg.prune,
+          deploy: cfg.deploy,
         },
-        'save stack sync',
-      ),
+        fallbackMessage: 'save stack sync failed',
+      }),
     onSuccess: (info) => {
       qc.setQueryData(stackSyncKeys.detail(name), info)
     },
@@ -112,11 +91,10 @@ export function usePutStackSync(name: string) {
 export function useRefreshStackSync(name: string) {
   return useApiMutation({
     fn: () =>
-      request<StackSyncStatus>(
-        `${base(name)}/refresh`,
-        { method: 'POST' },
-        'refresh stack sync',
-      ),
+      apiRequest<StackSyncStatus>(`${base(name)}/refresh`, {
+        method: 'POST',
+        fallbackMessage: 'refresh stack sync failed',
+      }),
     invalidate: [stackSyncKeys.detail(name)],
   })
 }
@@ -128,15 +106,11 @@ export function useApplyHeldStackSync(name: string) {
     { apply_commit: string; plan_hash: string }
   >({
     fn: (held) =>
-      request<StackSyncStatus>(
-        `${base(name)}/refresh`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(held),
-        },
-        'apply held commit',
-      ),
+      apiRequest<StackSyncStatus>(`${base(name)}/refresh`, {
+        method: 'POST',
+        body: held,
+        fallbackMessage: 'apply held commit failed',
+      }),
     invalidate: [stackSyncKeys.detail(name), stackKeys.all],
     invalidateOnError: [stackSyncKeys.detail(name)],
   })
@@ -148,11 +122,10 @@ export function useRotateStackSyncSecret(name: string) {
   return useMutation({
     gcTime: 0,
     mutationFn: () =>
-      request<StackSyncSecret>(
-        `${base(name)}/webhook-secret/rotate`,
-        { method: 'POST' },
-        'rotate webhook secret',
-      ),
+      apiRequest<StackSyncSecret>(`${base(name)}/webhook-secret/rotate`, {
+        method: 'POST',
+        fallbackMessage: 'rotate webhook secret failed',
+      }),
     onSuccess: () =>
       qc.invalidateQueries({ queryKey: stackSyncKeys.detail(name) }),
   })
@@ -167,11 +140,10 @@ export interface GitSourceOption {
 export const gitSourceOptionsQueryOptions = queryOptions({
   queryKey: [...stackKeys.all, 'sync', 'git-source-options'] as const,
   queryFn: ({ signal }) =>
-    request<GitSourceOption[]>(
-      '/api/v1/apps/git-sources',
-      { signal: readSignal(signal) },
-      'load git connections',
-    ),
+    apiRequest<GitSourceOption[]>('/api/v1/apps/git-sources', {
+      signal,
+      fallbackMessage: 'load git connections failed',
+    }),
   retry: false,
 })
 

@@ -376,9 +376,14 @@ func (p *Plan) planApp(platform Platform, a App, o PlanOptions, taken map[string
 		switch {
 		case v.Name != "" && v.ContainerPath != "":
 			plan.Volumes = append(plan.Volumes, VolumePlan{Name: SanitizeName(v.Name), ContainerPath: v.ContainerPath, ReadOnly: v.ReadOnly})
+			if v.HostPath != "" {
+				attention("host folder "+v.HostPath+" becomes a named volume at "+v.ContainerPath, "copy the data from "+v.HostPath+" into the new volume")
+			}
 		case v.HostPath != "" && v.ContainerPath != "":
 			plan.Volumes = append(plan.Volumes, VolumePlan{HostPath: v.HostPath, ContainerPath: v.ContainerPath, ReadOnly: v.ReadOnly})
 			attention("bind mount "+v.HostPath+" needs the same path on this host and the root ability to save", "copy the data to "+v.HostPath+" on the target node")
+		default:
+			attention("a volume ("+v.Name+v.HostPath+" at "+v.ContainerPath+") was not imported: the source gave no usable name or mount path", "attach the storage by hand before starting")
 		}
 	}
 	if len(plan.Volumes) > 0 {

@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 	"text/tabwriter"
 
@@ -51,7 +52,7 @@ func exportDestinationsUsage(prog string) string {
   %[1]s export destinations test <id> [flags]            send one probe and report the result
   %[1]s export destinations status <id> [flags]          show delivery state: last success, error, queue depth
   %[1]s export destinations enable|disable <id> [flags]  pause or resume delivery
-  %[1]s export destinations delete <id> [flags]          remove a destination and its stored secrets
+  %[1]s export destinations delete <id> [--yes] [flags]  remove a destination and its stored secrets
   %[1]s export audit [--from T] [--to T] [--format ndjson|csv] [flags]   download the audit log
 
 Kinds: logs_http, logs_loki, logs_otlp, logs_syslog, logs_newrelic, logs_datadog, logs_axiom,
@@ -86,7 +87,7 @@ func printExportTable(out io.Writer, dests []apiclient.ExportDestinationResource
 			circuit = "open"
 		}
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%t\t%d\t%d\t%d\t%s\t%s\t%s\n", d.ID, d.Name, d.Kind, d.Enabled,
-			d.Status.SentTotal, d.Status.DroppedTotal, d.Status.QueueDepth, circuit, dash(d.Status.LastSuccessAt), dash(d.Status.LastError))
+			d.Status.SentTotal, d.Status.DroppedTotal, d.Status.QueueDepth, circuit, orDash(d.Status.LastSuccessAt), orDash(d.Status.LastError))
 	}
 	_ = tw.Flush()
 }
@@ -264,7 +265,7 @@ func runExportDestStatus(prog string, args []string, stdout, stderr io.Writer, l
 	return c.render(d, func() {
 		s := d.Status
 		_, _ = fmt.Fprintf(stdout, "%s (%s, %s)\n  enabled:       %t\n  last success:  %s\n  last error:    %s\n  sent:          %d\n  dropped:       %d\n  failures:      %d\n  queue depth:   %d\n  circuit open:  %t\n",
-			d.Name, d.ID, d.Kind, d.Enabled, dash(s.LastSuccessAt), dash(strings.TrimSpace(s.LastError)), s.SentTotal, s.DroppedTotal, s.FailuresTotal, s.QueueDepth, s.CircuitOpen)
+			d.Name, d.ID, d.Kind, d.Enabled, orDash(s.LastSuccessAt), orDash(strings.TrimSpace(s.LastError)), s.SentTotal, s.DroppedTotal, s.FailuresTotal, s.QueueDepth, s.CircuitOpen)
 		if s.CursorAt != "" {
 			_, _ = fmt.Fprintf(stdout, "  audit cursor:  %s\n", s.CursorAt)
 		}
@@ -285,9 +286,20 @@ func runExportDestToggle(prog, verb string, args []string, stdout, stderr io.Wri
 }
 
 func runExportDestDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	c, id, code, ok := exportIDCall(prog, "export destinations delete", args, stdout, stderr, lookupEnv)
+	var yes bool
+	usage := fmt.Sprintf("Usage:\n  %s export destinations delete <id> [--yes] [flags]\n%s", prog, commonFlagsHelp)
+	c, code, ok := parseCLICall(prog, "export destinations delete", usage, args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		fs.BoolVar(&yes, "yes", false, "delete without asking for confirmation")
+	})
 	if !ok {
 		return code
+	}
+	id, ok := requireOneArg(c.fs, stderr, prog, "export destinations delete", "export destination id")
+	if !ok {
+		return exitUsage
+	}
+	if err := confirmOnTerminal(os.Stdin, stderr, fmt.Sprintf("Delete export destination %q", id), yes); err != nil {
+		return c.fail(err)
 	}
 	if err := c.client.DeleteExportDestination(context.Background(), id); err != nil {
 		return c.fail(fmt.Errorf("delete export destination %q: %w", id, err))

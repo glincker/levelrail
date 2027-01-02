@@ -108,12 +108,17 @@ function ZoneFailure({ zones }: { zones: ZoneSummary[] }) {
       <p className="text-xs text-muted-foreground">
         {t('zones.whatIf.failureHint')}
       </p>
-      <div className="flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-label={t('zones.whatIf.failureHint')}
+        className="flex flex-wrap gap-2"
+      >
         {named.map((z) => (
           <Button
             key={z.zone}
             type="button"
             size="sm"
+            aria-pressed={zone === z.zone}
             variant={zone === z.zone ? 'default' : 'outline'}
             onClick={() => setZone(z.zone)}
           >

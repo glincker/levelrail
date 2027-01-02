@@ -185,6 +185,8 @@ System endpoints for:
 | GET | `/api/v1/system/prune/plan` | AbilityRoot | handleSystemPrunePlan |
 | GET | `/api/v1/system/host-facts` | AbilityRoot | handleGetHostFacts |
 | GET | `/api/v1/system/disk/folders` | AbilityRoot | handleGetDiskFolders |
+| GET | `/api/v1/system/disk/map` | AbilityRead | handleDiskMap |
+| POST | `/api/v1/system/proxy-integration/check` | AbilityRoot | handleCheckProxyIntegration |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
@@ -454,6 +456,7 @@ Endpoints for:
 | DELETE | `/api/v1/settings/push-subscriptions` | Session | handleDeletePushSubscriptionByEndpoint |
 | POST | `/api/v1/auth/oauth/{provider}/link/start` | Session | handleOAuthLinkBegin |
 | GET | `/api/v1/auth/linked-accounts` | Public | handleListLinkedAccounts |
+| POST | `/api/v1/auth/session/remember` | Session | handleRememberSession |
 | GET | `/api/v1/auth/2fa` | Session |  |
 | POST | `/api/v1/auth/2fa/setup` | Session |  |
 | POST | `/api/v1/auth/2fa/confirm` | Session |  |
@@ -1227,6 +1230,25 @@ Endpoints for:
 | GET | `/api/v1/apps/{name}/terminal-recordings` | AbilityRoot | handleListAppTerminalRecordings |
 | GET | `/api/v1/apps/{name}/terminal-recordings/{id}` | AbilityRoot | handleGetTerminalRecording |
 | GET | `/api/v1/apps/{name}/networks` | AbilityRead | handleListAppNetworks |
+| GET | `/api/v1/apps/{name}/compose/choices` | AbilityRead | handleGetComposeChoices |
+| PUT | `/api/v1/apps/{name}/compose/choices` | AbilityDeploy | handleSetComposeChoices |
+| GET | `/api/v1/apps/{name}/deploys/{deployId}/impact` | AbilityRead | handleGetDeployImpact |
+| GET | `/api/v1/apps/{name}/build-hooks/{id}/requests` | AbilityRead | handleListBuildHookRequests |
+| POST | `/api/v1/apps/{name}/build-hooks/{id}/requests/{request}/run` | AbilityDeploy | handleRunBuildHookRequest |
+| GET | `/api/v1/apps/{name}/change-guard` | AbilityRead | handleGetAppChangeGuard |
+| POST | `/api/v1/apps/{name}/reclaim-limit` | AbilityWrite | handleApplySqueezeLimit |
+| DELETE | `/api/v1/apps/{name}/reclaim-limit` | AbilityWrite | handleRevertSqueezeLimit |
+| GET | `/api/v1/apps/{name}/wake-ahead` | AbilityRead | handleAppWakeAhead |
+| GET | `/api/v1/apps/{name}/first-answer` | AbilityRead | handleGetAppFirstAnswer |
+| GET | `/api/v1/apps/{name}/since-healthy` | AbilityRead | handleGetAppSinceHealthy |
+| GET | `/api/v1/apps/{name}/inbox` | AbilityRead | handleListWebhookInboxHooks |
+| POST | `/api/v1/apps/{name}/inbox` | AbilityWriteSensitive | handleCreateWebhookInboxHook |
+| PUT | `/api/v1/apps/{name}/inbox/{id}` | AbilityWriteSensitive | handleUpdateWebhookInboxHook |
+| DELETE | `/api/v1/apps/{name}/inbox/{id}` | AbilityWriteSensitive | handleDeleteWebhookInboxHook |
+| GET | `/api/v1/apps/{name}/inbox/{id}/deliveries` | AbilityRead | handleListWebhookInboxDeliveries |
+| GET | `/api/v1/apps/{name}/inbox/{id}/deliveries/{delivery}` | AbilityReadSensitive | handleGetWebhookInboxDelivery |
+| POST | `/api/v1/apps/{name}/inbox/{id}/deliveries/{delivery}/replay` | AbilityDeploy | handleReplayWebhookInboxDelivery |
+| POST | `/api/v1/apps/{name}/inbox/{id}/test` | AbilityDeploy | handleTestWebhookInboxHook |
 | GET | `/api/v1/apps/{name}/bundle` | AbilityRead |  |
 | GET | `/api/v1/apps/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/apps/{name}/notes` | AbilityWrite |  |
@@ -1572,6 +1594,9 @@ Endpoints for:
 | GET | `/api/v1/databases/{name}/ask` | AbilityReadSensitive | handleGetDatabaseAsk |
 | PUT | `/api/v1/databases/{name}/ask` | AbilityRoot | handlePutDatabaseAsk |
 | POST | `/api/v1/databases/{name}/ask` | AbilityReadSensitive | handleDatabaseAsk |
+| POST | `/api/v1/databases/{name}/upgrade-rehearsal` | AbilityRoot | handleStartUpgradeRehearsal |
+| GET | `/api/v1/databases/{name}/upgrade-rehearsal` | AbilityRead | handleGetUpgradeRehearsal |
+| DELETE | `/api/v1/databases/{name}/upgrade-rehearsal` | AbilityRoot | handleCancelUpgradeRehearsal |
 | GET | `/api/v1/databases/{name}/notes` | AbilityRead |  |
 | PUT | `/api/v1/databases/{name}/notes` | AbilityWrite |  |
 
@@ -1886,6 +1911,7 @@ Endpoints for:
 | PUT | `/api/v1/nodes/{id}/transfer` | AbilityRoot | handleSetNodeTransfer |
 | GET | `/api/v1/nodes/{id}/baseline` | AbilityRoot | handleGetNodeBaseline |
 | POST | `/api/v1/nodes/{id}/baseline/accept` | AbilityRoot | handleAcceptNodeBaseline |
+| GET | `/api/v1/nodes/{id}/app-usage` | AbilityRead | handleNodeAppUsage |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 
@@ -2055,6 +2081,7 @@ Endpoints for:
 | DELETE | `/api/v1/apps/{name}/domains/{domain}/api-keys/{id}` | AbilityRoot | handleRevokeDomainAPIKey |
 | POST | `/api/v1/apps/{name}/domains/{domain}/api-keys/{id}/rotate` | AbilityRoot | handleRotateDomainAPIKey |
 | GET | `/api/v1/apps/{name}/domains/{domain}/api-keys/{id}/usage` | AbilityRead | handleDomainAPIKeyUsage |
+| POST | `/api/v1/apps/{name}/domains/{domain}/forwarders/test` | AbilityDeploy | handleTestDomainForwarder |
 
 </Accordion>
 
@@ -2194,6 +2221,7 @@ Endpoints for:
 | POST | `/api/v1/domains/{domain}/firewall-fix` | AbilityRoot | handleDomainFirewallApply |
 | GET | `/api/v1/domains/{domain}/https-check` | AbilityRead | handleDomainHTTPSCheck |
 | GET | `/api/v1/domains/tls-report` | AbilityRead | handleDomainTLSReport |
+| POST | `/api/v1/backup-targets/check` | AbilityWriteSensitive | handleCheckBackupTarget |
 
 ## Built-in Container Registry
 
@@ -4094,9 +4122,57 @@ Routes that do not fit an existing group.
 | GET | `/api/v1/inventory/export` | AbilityRead | handleExportInventory |
 | GET | `/api/v1/terminal-recordings` | AbilityRoot | handleListTerminalRecordings |
 | DELETE | `/api/v1/terminal-recordings/{id}` | AbilityRoot | handleDeleteTerminalRecording |
+| GET | `/api/v1/logs/volume` | AbilityRead | handleLogVolume |
+| GET | `/api/v1/status-page/pages` | AbilityRead | handleListStatusPages |
+| POST | `/api/v1/status-page/pages` | AbilityWrite | handleCreateStatusPage |
+| PUT | `/api/v1/status-page/pages/{id}` | AbilityWrite | handleUpdateStatusPage |
+| DELETE | `/api/v1/status-page/pages/{id}` | AbilityWrite | handleDeleteStatusPage |
+| PUT | `/api/v1/status-page/pages/{id}/components` | AbilityWrite | handleSetStatusPageComponents |
+| GET | `/api/v1/apps-autoscale` | AbilityRead | handleFleetAutoscale |
+| GET | `/api/v1/apps-form-submissions` | AbilityRead | handleFleetFormSubmissions |
+| GET | `/api/v1/apps-feature-flags` | AbilityRead | handleFleetFeatureFlags |
+| GET | `/api/v1/alert-coverage` | AbilityRead | handleAlertCoverage |
+| GET | `/api/v1/reliability-report` | AbilityRead | handleReliabilityReport |
+| GET | `/api/v1/fleet/health` | AbilityRead | handleFleetHealth |
+| GET | `/api/v1/proxy-repos` | AbilityRoot | handleListProxyRepos |
+| POST | `/api/v1/proxy-repos` | AbilityRoot | handleCreateProxyRepo |
+| GET | `/api/v1/proxy-repos/{name}` | AbilityRoot | handleGetProxyRepo |
+| DELETE | `/api/v1/proxy-repos/{name}` | AbilityRoot | handleDeleteProxyRepo |
+| POST | `/api/v1/proxy-repos/{name}/check` | AbilityRoot | handleCheckProxyRepo |
+| GET | `/api/v1/proxy-repos/{name}/releases` | AbilityRoot | handleListProxyReleases |
+| POST | `/api/v1/proxy-repos/{name}/webhook-secret/rotate` | AbilityRoot | handleRotateProxyRepoWebhookSecret |
+| POST | `/api/v1/hooks/proxy-repos/{name}` | Public | handleProxyRepoWebhook |
+| GET | `/api/v1/sleep/reclaimable` | AbilityRead | handleSqueezeReport |
+| GET | `/api/v1/platform-receipt` | AbilityRead | handleGetPlatformReceipt |
+| GET | `/api/v1/sandbox/accounts` | AbilityRoot | handleListSandboxAccounts |
+| POST | `/api/v1/sandbox/accounts` | AbilityRoot | handleAddSandboxAccount |
+| DELETE | `/api/v1/sandbox/accounts/{id}` | AbilityRoot | handleRemoveSandboxAccount |
+| GET | `/api/v1/sandbox/accounts/{id}/plan` | AbilityRoot | handleGetSandboxPlan |
+| GET | `/api/v1/sandbox/accounts/{id}/boxes` | AbilityRoot | handleListSandboxBoxes |
+| POST | `/api/v1/sandbox/accounts/{id}/boxes` | AbilityRoot | handleCreateSandboxBox |
+| GET | `/api/v1/sandbox/accounts/{id}/templates` | AbilityRoot | handleListSandboxTemplates |
+| POST | `/api/v1/sandbox/accounts/{id}/boxes/{box}/pause` | AbilityRoot | handlePauseSandboxBox |
+| POST | `/api/v1/sandbox/accounts/{id}/boxes/{box}/resume` | AbilityRoot | handleResumeSandboxBox |
+| POST | `/api/v1/sandbox/accounts/{id}/boxes/{box}/fork` | AbilityRoot | handleForkSandboxBox |
+| POST | `/api/v1/sandbox/accounts/{id}/boxes/{box}/snapshots` | AbilityRoot | handleSaveSandboxSnapshot |
+| GET | `/api/v1/sandbox/accounts/{id}/snapshots` | AbilityRoot | handleListSandboxSnapshots |
+| DELETE | `/api/v1/sandbox/accounts/{id}/snapshots/{snapshot}` | AbilityRoot | handleDeleteSandboxSnapshot |
+| GET | `/api/v1/sandbox/accounts/{id}/boxes/{box}/logs` | AbilityRoot | handleSandboxBoxLogs |
+| POST | `/api/v1/sandbox/accounts/{id}/boxes/{box}/exec` | AbilityRoot | handleExecSandboxBox |
+| POST | `/api/v1/sandbox/accounts/{id}/boxes/{box}/ports` | AbilityRoot | handleExposeSandboxPort |
+| DELETE | `/api/v1/sandbox/accounts/{id}/boxes/{box}/ports/{port}` | AbilityRoot | handleCloseSandboxPort |
+| DELETE | `/api/v1/sandbox/accounts/{id}/boxes/{box}` | AbilityRoot | handleDeleteSandboxBox |
+| POST | `/api/v1/hooks/inbox/{id}/{token}` | Public | handleWebhookInboxIntake |
 | POST | `/mcp` | Public |  |
 | GET | `/api/v1/home/bundle` | AbilityRead |  |
 | GET | `/api/v1/shell/live` | AbilityRead |  |
+| GET | `/public/status/p/{slug}` | Public |  |
+| GET | `/public/status/p/{slug}/status.json` | Public |  |
+| GET | `/public/status/p/{slug}/status.rss` | Public |  |
+| GET | `/public/status/p/{slug}/status.atom` | Public |  |
+| GET | `/public/status/p/{slug}/history` | Public |  |
+| GET | `/public/status/p/{slug}/incidents/{id}` | Public |  |
+| GET | `/public/status/p/{slug}/badge.svg` | Public |  |
 
 ## See also
 

@@ -76,7 +76,7 @@ func takeoverPlanCmd(ctx context.Context, c *apiclient.Client, f importTakeoverF
 		return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("takeover plan: %w", err))
 	}
 	if f.jsonOut {
-		return emitJSON(stdout, stderr, st)
+		return printJSONOrFail(stdout, stderr, st)
 	}
 	printTakeoverPlan(stdout, st.Plan)
 	if st.Plan.Verdict == "blocked" {
@@ -92,7 +92,7 @@ func takeoverRunCmd(ctx context.Context, c *apiclient.Client, f importTakeoverFl
 			return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("takeover dry run: %w", err))
 		}
 		if f.jsonOut {
-			return emitJSON(stdout, stderr, res)
+			return printJSONOrFail(stdout, stderr, res)
 		}
 		if res.Plan != nil {
 			printTakeoverPlan(stdout, *res.Plan)
@@ -217,7 +217,7 @@ func printTakeoverPlan(w io.Writer, p apiclient.TakeoverPlan) {
 
 func printTakeoverRun(stdout, stderr io.Writer, jsonOut bool, r apiclient.TakeoverRun) int {
 	if jsonOut {
-		code := emitJSON(stdout, stderr, r)
+		code := printJSONOrFail(stdout, stderr, r)
 		if code == exitOK && r.State == "failed" {
 			return exitValidation
 		}

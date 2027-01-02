@@ -140,7 +140,7 @@ func mailDNSPlanCommand(prog string, s apiclient.MailDNSFix) string {
 
 func parseQueueIDFlag(raw string) ([]int64, error) {
 	var out []int64
-	for _, s := range splitList(raw) {
+	for _, s := range splitCSV(raw) {
 		n, err := strconv.ParseInt(s, 10, 64)
 		if err != nil {
 			return nil, fmt.Errorf("--ids: %q is not a queue id", s)

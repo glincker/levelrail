@@ -205,6 +205,7 @@ func (rt *Router) rotateToken(w http.ResponseWriter, r *http.Request, callerID s
 			return
 		}
 	}
+	rt.mailAccountChange(ctx, old.OwnerUserID, accountEventTokenCreated)
 	rt.EmitEvent(eventTokenRotated, map[string]any{"token_id": id, "replacement_id": fresh.ID, "name": old.Name})
 	_ = rt.tokenStateUpdate(ctx, tokenStateNotices, func(m map[string]int64) { delete(m, id) })
 	writeJSON(w, http.StatusCreated, rotateTokenResponse{

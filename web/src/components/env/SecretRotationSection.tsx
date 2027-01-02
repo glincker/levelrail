@@ -11,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { ConfirmAction } from '@/components/ui/confirm-action'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { toast } from '@/components/ui/toast'
@@ -304,25 +305,35 @@ export function SecretRotationSection({ appName }: { appName: string }) {
                       </Button>
                     ) : null}
                     {policy ? (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        disabled={remove.isPending}
-                        onClick={() => {
+                      <ConfirmAction
+                        trigger={(openConfirm) => (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={openConfirm}
+                          >
+                            {t('actions.remove')}
+                          </Button>
+                        )}
+                        title={t('remove.title', { key })}
+                        consequences={[t('remove.consequence')]}
+                        confirmLabel={t('actions.remove')}
+                        pending={remove.isPending}
+                        onConfirm={(close) => {
                           remove.mutate(key, {
-                            onSuccess: () =>
+                            onSuccess: () => {
+                              close()
                               toast.add({
                                 title: t('toast.removed', { key }),
                                 type: 'success',
-                              }),
+                              })
+                            },
                             onError: (e) =>
                               toast.add({ title: e.message, type: 'error' }),
                           })
                         }}
-                      >
-                        {t('actions.remove')}
-                      </Button>
+                      />
                     ) : null}
                   </div>
                 </li>

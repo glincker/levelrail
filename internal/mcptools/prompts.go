@@ -126,15 +126,15 @@ func checkArg(a promptArg, v string) error {
 	switch a.kind {
 	case argApp:
 		if !appNamePattern().MatchString(v) {
-			return fmt.Errorf("not a valid app name")
+			return fmt.Errorf("not a valid app name, use a name from list_apps")
 		}
 	case argDeployID:
 		if v != "latest" && !deployIDPattern().MatchString(v) {
-			return fmt.Errorf("not a valid deploy id")
+			return fmt.Errorf("not a valid deploy id, use an id from the app's deploy list or latest")
 		}
 	case argImage:
 		if !imagePattern().MatchString(v) {
-			return fmt.Errorf("not a valid image reference")
+			return fmt.Errorf("not a valid image reference, use registry/name:tag or name@sha256:digest")
 		}
 	case argEnum:
 		for _, e := range a.enum {
@@ -261,13 +261,9 @@ func promptCompletionValues(ctx context.Context, client *apiclient.Client, promp
 }
 
 func appNames(ctx context.Context, client *apiclient.Client, prefix string) []string {
-	apps, err := client.ListApps(ctx)
+	names, err := listAppNames(ctx, client)
 	if err != nil {
 		return nil
-	}
-	names := make([]string, 0, len(apps))
-	for _, a := range apps {
-		names = append(names, a.Name)
 	}
 	sort.Strings(names)
 	return filterPrefix(names, prefix)

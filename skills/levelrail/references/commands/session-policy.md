@@ -15,7 +15,8 @@ Usage:
   levelrail-cli session-policy clear <team-id>              remove a team's policy
   levelrail-cli session-policy effective                    show the policy that applies to you and your address
   levelrail-cli session-policy instance                     show the limits that apply to everyone
-  levelrail-cli session-policy instance-set [--max-age 24h] [--idle 8h|off] [--remember-days N] [--max-sessions N] [--notice 5m] [--yes]
+  levelrail-cli session-policy instance-set [--max-age 24h] [--idle 8h|off] [--remember-days N] [--remember-idle 168h|off]
+                                                    [--max-sessions N] [--notice 5m] [--yes]
                                                     change them; omitted values stay, team policies can only tighten them
   levelrail-cli session-policy sign-out-everyone --yes      end every dashboard session (API tokens keep working)
 

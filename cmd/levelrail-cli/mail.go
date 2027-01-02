@@ -77,9 +77,9 @@ func (m *mailFlags) register(fs *flag.FlagSet, apply bool) {
 
 func (m *mailFlags) finish(domain string) error {
 	m.req.Domain = domain
-	m.req.SPFIncludes = splitList(m.spfIncludes)
-	m.req.ReplaceExisting = splitList(m.replace)
-	m.req.Only = splitList(m.only)
+	m.req.SPFIncludes = splitCSV(m.spfIncludes)
+	m.req.ReplaceExisting = splitCSV(m.replace)
+	m.req.Only = splitCSV(m.only)
 	if m.only != "" && len(m.req.Only) == 0 {
 		return errors.New("--only names no record kind")
 	}

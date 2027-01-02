@@ -12,7 +12,9 @@
     "client": "MCP-Client",
     "localTitle": "Lokales MCP",
     "localBody": "{{binary}} läuft auf Ihrem Computer und braucht keinen Serverspeicher. Nichts zu aktivieren. Setzen Sie das Token in APP_API_TOKEN.",
-    "localLabel": "Lokale MCP-Konfiguration"
+    "localLabel": "Lokale MCP-Konfiguration",
+    "install": "Zu {{client}} hinzufügen",
+    "installNote": "Das lokale Programm muss installiert sein. Der Link enthält kein Token."
   },
   "steps": {
     "login": "Melden Sie sich selbst an. Dieses Token hat Ihre Rechte, geben Sie dem Agenten daher unten ein eigenes.",

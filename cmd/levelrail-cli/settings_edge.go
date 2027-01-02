@@ -198,12 +198,14 @@ func runIngressLimits(prog string, args []string, stdout, stderr io.Writer, look
 		}
 	}
 	if len(args) == 0 || (args[0] != "show" && args[0] != "set" && args[0] != "clear") {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s ingress-limits show APP [flags]\n  %[1]s ingress-limits set APP --max-body SIZE [flags]\n  %[1]s ingress-limits clear APP [flags]\n  %[1]s ingress-limits upload-hint APP [flags]\n\nPer-app request body cap, replacing the instance value for that app's domains.\nHeader size and timeouts are instance wide: see \"%[1]s settings edge\".\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s ingress-limits show APP [flags]\n  %[1]s ingress-limits set APP [--max-body SIZE] [--protocol h2c] [--max-in-flight N] [flags]\n  %[1]s ingress-limits clear APP [flags]\n  %[1]s ingress-limits upload-hint APP [flags]\n\nPer-app request body cap, replacing the instance value for that app's domains.\nHeader size and timeouts are instance wide: see \"%[1]s settings edge\".\n", prog)
 		return exitUsage
 	}
 	verb := args[0]
 	fs, tokenP, apiP, profileP, jsonP, outP, queryP := apiFlagSet(prog, "ingress-limits "+verb, "print the result as JSON to stdout and nothing else", stderr)
 	maxBody := fs.String("max-body", "", "request body cap such as 100MiB (set)")
+	protocol := fs.String("protocol", "", "how the app is reached: http or h2c (set)")
+	maxInFlight := fs.Int("max-in-flight", -1, "requests in flight per replica, 0 for no cap (set)")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args[1:], apiFlagPtrs{tokenP, apiP, profileP, jsonP, outP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -220,18 +222,35 @@ func runIngressLimits(prog string, args []string, stdout, stderr io.Writer, look
 	var err error
 	switch verb {
 	case "set":
-		if *maxBody == "" {
-			_, _ = fmt.Fprintf(stderr, "usage: %s ingress-limits set APP --max-body SIZE\n", prog)
+		if *maxBody == "" && *protocol == "" && *maxInFlight < 0 {
+			_, _ = fmt.Fprintf(stderr, "usage: %s ingress-limits set APP [--max-body SIZE] [--protocol http|h2c] [--max-in-flight N]\n", prog)
 			return exitUsage
 		}
-		n, perr := spendcap.ParseBytes(*maxBody)
-		if perr != nil || n <= 0 {
-			_, _ = fmt.Fprintf(stderr, "invalid --max-body %q, want a positive size such as 100MiB\n", *maxBody)
-			return exitUsage
+		if *maxBody != "" {
+			n, perr := spendcap.ParseBytes(*maxBody)
+			if perr != nil || n <= 0 {
+				_, _ = fmt.Fprintf(stderr, "invalid --max-body %q, want a positive size such as 100MiB\n", *maxBody)
+				return exitUsage
+			}
+			res, err = client.SetAppIngressLimits(ctx, app, &n)
 		}
-		res, err = client.SetAppIngressLimits(ctx, app, &n)
+		if err == nil && (*protocol != "" || *maxInFlight >= 0) {
+			var p *string
+			if *protocol != "" {
+				p = protocol
+			}
+			var m *int
+			if *maxInFlight >= 0 {
+				m = maxInFlight
+			}
+			res, err = client.SetAppUpstream(ctx, app, p, m)
+		}
 	case "clear":
 		res, err = client.SetAppIngressLimits(ctx, app, nil)
+		if err == nil && (res.UpstreamProtocol == "h2c" || res.MaxInFlight > 0) {
+			plain, none := "http", 0
+			res, err = client.SetAppUpstream(ctx, app, &plain, &none)
+		}
 	default:
 		res, err = client.GetAppIngressLimits(ctx, app)
 	}
@@ -239,6 +258,9 @@ func runIngressLimits(prog string, args []string, stdout, stderr io.Writer, look
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("ingress limits %s: %w", verb, err))
 	}
 	return writeResult(stdout, stderr, of, res, func() {
+		if res.UpstreamProtocol == "h2c" || res.MaxInFlight > 0 {
+			_, _ = fmt.Fprintf(stdout, "%s: upstream %s, max in flight per replica %d\n", app, res.UpstreamProtocol, res.MaxInFlight)
+		}
 		if res.MaxBodyBytes == nil {
 			_, _ = fmt.Fprintf(stdout, "%s: no override, using the instance body cap of %s\n", app, formatEdgeBytes(res.InstanceMaxBodyBytes))
 			return

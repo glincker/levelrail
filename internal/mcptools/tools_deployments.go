@@ -10,10 +10,10 @@ import (
 )
 
 type listDeploymentsInput struct {
-	Status      string `json:"status,omitempty" jsonschema:"comma-separated: building, ready, failed, canceled, rolled_back, superseded, held"`
+	Status      string `json:"status,omitempty" jsonschema:"building, ready, failed, canceled, rolled_back, superseded, held"`
 	App         string `json:"app,omitempty" jsonschema:"only this app"`
 	Branch      string `json:"branch,omitempty" jsonschema:"only this branch"`
-	Trigger     string `json:"trigger,omitempty" jsonschema:"comma-separated: git push, manual, rollback, api, preview"`
+	Trigger     string `json:"trigger,omitempty" jsonschema:"git push, manual, rollback, api, preview"`
 	Environment string `json:"environment,omitempty" jsonschema:"environment name or id"`
 	Since       string `json:"since,omitempty" jsonschema:"RFC3339 or duration ago (24h, 7d)"`
 	Until       string `json:"until,omitempty" jsonschema:"RFC3339 or duration ago"`
@@ -26,7 +26,7 @@ type listDeploymentsInput struct {
 }
 
 type deploymentsSummaryInput struct {
-	Window string `json:"window,omitempty" jsonschema:"counting window such as 24h or 7d, at most 30d; default 24h"`
+	Window string `json:"window,omitempty" jsonschema:"window, e.g. 7d, max 30d; default 24h"`
 }
 
 func splitList(s string) []string {
@@ -42,7 +42,7 @@ func splitList(s string) []string {
 func registerDeploymentTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_deployments",
-		Description: "List deployments across readable apps, newest first; filter by status, app, branch, trigger, environment, time, text, live or PR.",
+		Description: "List deployments across readable apps, newest first, with filters.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listDeploymentsInput) (*mcp.CallToolResult, apiclient.DeploymentList, error) {
 		opts := apiclient.DeploymentListOptions{
 			Statuses: splitList(in.Status), Triggers: splitList(in.Trigger), App: in.App, Branch: in.Branch,
@@ -61,7 +61,7 @@ func registerDeploymentTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "deployments_summary",
-		Description: "Deployments per day: counts by status, attention, 24h failure rate, median and p95 duration.",
+		Description: "Daily deploys by status, attention, 24h failure rate, median and p95 duration.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deploymentsSummaryInput) (*mcp.CallToolResult, apiclient.DeploymentSummary, error) {
 		s, err := client.GetDeploymentsSummary(ctx, in.Window)
 		if err != nil {

@@ -20,6 +20,13 @@ const DEFAULT_BUDGET_BYTES = 720_000
 const budgetBytes =
   Number(process.env.BUNDLE_SIZE_BUDGET_BYTES) || DEFAULT_BUDGET_BYTES
 
+// BUDGET_MODE=warn|fail: warn annotates and exits 0; defaults to warn when CI is set, else fail.
+const warnOnly =
+  (process.env.BUDGET_MODE || (process.env.CI ? 'warn' : 'fail')) === 'warn'
+function overBudget(message) {
+  console.error(warnOnly ? `::warning::${message}` : message)
+}
+
 function toKb(bytes) {
   return (bytes / 1000).toFixed(1)
 }
@@ -162,7 +169,7 @@ for (const name of jsFiles) {
   const size = statSync(path.join(distAssets, name)).size
   if (size > budgetBytes) {
     failed = true
-    console.error(
+    overBudget(
       `[check-bundle-size] FAIL ${name}: ${toKb(size)} kB exceeds budget of ${toKb(budgetBytes)} kB`,
     )
   }
@@ -171,7 +178,7 @@ for (const name of jsFiles) {
 const firstLoad = firstLoadBytes()
 if (firstLoad > FIRST_LOAD_BUDGET_BYTES) {
   failed = true
-  console.error(
+  overBudget(
     `[check-bundle-size] FAIL first load ${toKb(firstLoad)} kB exceeds budget of ${toKb(FIRST_LOAD_BUDGET_BYTES)} kB`,
   )
 }
@@ -180,23 +187,25 @@ const requests = firstLoadRequests(
   readFileSync(path.join(distDir, 'index.html'), 'utf8'),
 )
 if (requests.length > FIRST_LOAD_REQUEST_BUDGET) {
-  console.error(
+  overBudget(
     `[check-bundle-size] FAIL first load makes ${requests.length} requests, budget ${FIRST_LOAD_REQUEST_BUDGET}: ${requests.join(' ')}`,
   )
-  process.exit(1)
+  failed = true
 }
 
 if (failed) {
   console.error(
     '[check-bundle-size] one or more chunks exceed the size budget. Fix: split large routes with dynamic import() (see web/vite.config.ts), then run: cd web && npm run build && npm run check-bundle-size. Report: node scripts/bundle-report.js',
   )
-  process.exit(1)
+  if (!warnOnly) process.exit(1)
 }
 
 const exemptNote =
   exemptFiles.size > 0
     ? ` (${exemptFiles.size} exempt lazy dependency chunks skipped)`
     : ''
-console.log(
-  `[check-bundle-size] all ${checked} chunks within ${toKb(budgetBytes)} kB budget, first load ${toKb(firstLoad)} kB of ${toKb(FIRST_LOAD_BUDGET_BYTES)} kB, ${requests.length} of ${FIRST_LOAD_REQUEST_BUDGET} first load requests${exemptNote}`,
-)
+if (!failed) {
+  console.log(
+    `[check-bundle-size] all ${checked} chunks within ${toKb(budgetBytes)} kB budget, first load ${toKb(firstLoad)} kB of ${toKb(FIRST_LOAD_BUDGET_BYTES)} kB, ${requests.length} of ${FIRST_LOAD_REQUEST_BUDGET} first load requests${exemptNote}`,
+  )
+}

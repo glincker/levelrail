@@ -1135,6 +1135,10 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list app body limits: %w", err)
 	}
+	upstreamOpts, err := c.appUpstreamOptions(ctx)
+	if err != nil {
+		return notReady("StoreError", err), fmt.Errorf("ingress: list app upstream options: %w", err)
+	}
 	lbConfigs, err := c.loadBalancerConfigs(ctx)
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list load balancers: %w", err)
@@ -1322,7 +1326,8 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		}
 
 		_, balancedApp := lbConfigs[svc.Name]
-		stable := stableOn && sleepRows.enabled[svc.Name] && !balancedApp && len(gatedMaintenance) == 0 && len(activeHosts) > 0 &&
+		_, tunedUpstream := upstreamOpts[svc.Name]
+		stable := stableOn && sleepRows.enabled[svc.Name] && !balancedApp && !tunedUpstream && len(gatedMaintenance) == 0 && len(activeHosts) > 0 &&
 			(canaries[svc.Name].release.ServiceName == "" || canaries[svc.Name].release.Weight <= 0)
 		// A stable app keeps both chains in its config, so sleep and wake only change the live map.
 		stableBoth := func(dial string, asleep bool) {
@@ -1477,13 +1482,23 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		routes = append(routes, svcRoutes...)
 	}
 
+	// claimedHosts names the app behind each route so far; standalone domains come after.
+	for i := range routes {
+		if len(routes[i].Hosts) == 0 {
+			continue
+		}
+		if o, ok := upstreamOpts[claimedHosts[routes[i].Hosts[0]]]; ok {
+			routes[i].UpstreamProtocol, routes[i].MaxInFlight = o.Protocol, o.MaxInFlight
+		}
+	}
+
 	gatedApps, err := c.loginGatedApps(ctx)
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list login gated apps: %w", err)
 	}
 	standalonePlan, err := c.standaloneRoutes(ctx, services, readyByService, claimedHosts, domainFeatures{
-		loginGated: gatedApps,
-		auth:       authByDomain, maintenance: maintenanceByDomain, redirects: redirectByDomain,
+		loginGated: gatedApps, upstream: upstreamOpts,
+		auth: authByDomain, maintenance: maintenanceByDomain, redirects: redirectByDomain,
 		waf: wafByDomain, errorPages: errorPagesByDomain, hidden: hiddenByDomain,
 		maintenanceSettings: maintenanceSettings,
 	})
@@ -1792,7 +1807,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 
 	if c.servedHosts != nil {
 		if err := c.servedHosts.ReplaceServedHosts(ctx, ingress.ServedHosts(cfg)); err != nil {
-			slog.Warn("ingress: record served hosts failed", slog.String("error", err.Error()))
+			c.logger.Warn("ingress: record served hosts failed", slog.String("error", err.Error()))
 		}
 	}
 
@@ -2545,6 +2560,8 @@ func domainWAFConfig(row store.DomainWAF) *ingress.WAFConfig {
 		Blocking:       row.WAFMode == store.DomainWAFModeBlock,
 		RateLimitRPS:   row.RateLimitRPS,
 		RateLimitBurst: row.RateLimitBurst,
+
+		ExcludedRuleIDs: row.ExcludedRuleIDs,
 	}
 }
 

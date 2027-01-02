@@ -190,6 +190,14 @@
     "webhookSilentDetail": "请使用来源页面上的值在 git 提供商处添加 webhook，或重新注册。",
     "lbBackendDownTitle": "{{name}} 的一个后端已停止",
     "redisMemoryTitle": "{{name}} 接近内存上限",
+    "reclaimOomTitle": "{{name}} 在调低内存上限后因内存不足被终止",
+    "reclaimOomDetail": "在可回收内存卡片中撤销即可恢复之前的上限。",
+    "sandboxExpiringTitle": "沙箱 {{name}} 即将过期",
+    "sandboxExpiringDetail": "将于 {{at}} 过期，届时其数据会被删除。如需继续使用请延长。",
+    "webhookExpiringTitle": "{{name}} 等待中的 Webhook：{{count}}",
+    "webhookExpiringDetail": "最早的一条将于 {{at}} 被丢弃。请在此之前重放需要的内容。",
+    "paramsStagedTitle": "{{name}} 的参数更改尚未应用",
+    "paramsStagedDetail": "暂存于 {{date}}。请应用或放弃。",
     "backupPausedTitle": "{{name}} 的备份已暂停",
     "backupPausedNever": "已暂停，且没有任何成功备份的记录。请恢复计划。",
     "backupPausedSince": "上次成功备份时间为 {{date}}。请恢复计划。",
@@ -299,7 +307,14 @@
     "cleared": "已解除",
     "lasted": "持续 {{time}}",
     "silencedBy": "由 {{who}} 静音",
-    "sendFailed": "消息未送达：{{error}}"
+    "sendFailed": "消息未送达：{{error}}",
+    "loadMore": "加载更多",
+    "csv": {
+      "title": "标题",
+      "opened": "开启时间",
+      "cleared": "解除时间",
+      "silencedBy": "静音人"
+    }
   },
   "delivery": {
     "title": "服务器警告",

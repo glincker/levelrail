@@ -114,6 +114,33 @@ func TestImageAppsRollbackPinsPerService(t *testing.T) {
 	}
 }
 
+func TestImageAppsPinnedDeploysPerService(t *testing.T) {
+	rt, db := newTestRouter(t)
+	ctx := context.Background()
+	for _, name := range []string{"web", "api"} {
+		seedApp(t, db, name)
+		a := store.DeployAttempt{ID: "dep_" + name, ServiceName: name, Image: "img:v1", Source: store.DeployAttemptSourceImage, Status: store.DeployAttemptStatusSucceeded, StartedAt: time.Now()}
+		if err := db.SaveDeployAttempt(ctx, a); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.PinDeploy(ctx, "web", "dep_web", "tester"); err != nil {
+		t.Fatal(err)
+	}
+	apps, err := rt.loadImageApps(ctx, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(apps) != 2 {
+		t.Fatalf("apps = %+v", apps)
+	}
+	for _, a := range apps {
+		if len(a.Attempts) != 1 || a.Attempts[0].Pinned != (a.Name == "web") {
+			t.Errorf("%s attempts = %+v", a.Name, a.Attempts)
+		}
+	}
+}
+
 func TestListComposeStacksSameAsPerStackRead(t *testing.T) {
 	rt, db := newTestRouter(t)
 	cookie := loginTestSession(t, rt, db)

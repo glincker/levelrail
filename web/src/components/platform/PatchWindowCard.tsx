@@ -1,3 +1,4 @@
+import { formatCalendarDate } from '@/lib/formatDate'
 import { ApiError } from '@/lib/apiError'
 import { LoadError } from '@/components/LoadError'
 import { useState } from 'react'
@@ -83,13 +84,13 @@ function WindowForm({
   pending: boolean
   onSave: (next: PatchWindow) => void
 }) {
-  const { t, i18n } = useTranslation('hostFixes')
+  const { t } = useTranslation('hostFixes')
   const [days, setDays] = useState(initial.enabled ? initial.weekdays : [0])
   const [hour, setHour] = useState(initial.enabled ? initial.start_hour : 3)
   const [reboot, setReboot] = useState(initial.reboot)
   // 4 January 2026 is a Sunday.
   const dayName = (d: number) =>
-    new Date(2026, 0, 4 + d).toLocaleDateString(i18n.language, {
+    formatCalendarDate(new Date(2026, 0, 4 + d), {
       weekday: 'short',
     })
   const body = (enabled: boolean): PatchWindow => ({

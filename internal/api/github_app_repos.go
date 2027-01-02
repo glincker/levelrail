@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net/http"
 	"strconv"
 	"strings"
@@ -70,12 +71,12 @@ func (rt *Router) mintGitHubAppInstallationToken(ctx context.Context) (instanceU
 		return "", "", fmt.Errorf("sign github app jwt: %w", err)
 	}
 
-	tok, err := rt.githubAppClient.MintInstallationToken(ctx, instanceURL, appJWT, *conn.InstallationID)
+	tok, err := rt.mintGitHubAppAccountToken(ctx, instanceURL, appJWT, *conn.InstallationID)
 	if err != nil {
 		return "", "", rt.gitConnRecordFailure(ctx, gitProviderGitHub, gitProviderGitHub, fmt.Errorf("mint github app installation token: %w", err), true)
 	}
-	secretmask.AddOwned(githubMintMaskOwner(*conn.InstallationID), tok.Token)
-	return instanceURL, tok.Token, nil
+	secretmask.AddOwned(githubMintMaskOwner(*conn.InstallationID), tok)
+	return instanceURL, tok, nil
 }
 
 // mintGitHubAppInstallationTokenForOwner resolves which installation
@@ -118,12 +119,12 @@ func (rt *Router) mintGitHubAppInstallationTokenForOwner(ctx context.Context, ow
 	if err != nil {
 		return "", "", fmt.Errorf("sign github app jwt: %w", err)
 	}
-	tok, err := rt.githubAppClient.MintInstallationToken(ctx, instanceURL, appJWT, matched.InstallationID)
+	tok, err := rt.mintGitHubAppAccountToken(ctx, instanceURL, appJWT, matched.InstallationID)
 	if err != nil {
 		return "", "", rt.gitConnRecordFailure(ctx, gitProviderGitHub, gitProviderGitHub, fmt.Errorf("mint github app installation token: %w", err), true)
 	}
-	secretmask.AddOwned(githubMintMaskOwner(matched.InstallationID), tok.Token)
-	return instanceURL, tok.Token, nil
+	secretmask.AddOwned(githubMintMaskOwner(matched.InstallationID), tok)
+	return instanceURL, tok, nil
 }
 
 // cloneTokenPermissions is the least a clone needs; GitHub treats anything
@@ -131,7 +132,7 @@ func (rt *Router) mintGitHubAppInstallationTokenForOwner(ctx context.Context, ow
 var cloneTokenPermissions = map[string]string{"contents": "read", "metadata": "read"}
 
 type cloneTokenRequest struct {
-	Repositories []string          `json:"repositories"`
+	Repositories []string          `json:"repositories,omitempty"`
 	Permissions  map[string]string `json:"permissions"`
 }
 
@@ -179,7 +180,7 @@ func (rt *Router) githubAppInstallationFor(ctx context.Context, ownerLogin strin
 
 // mintGitHubAppCloneToken mints an installation token limited to the one
 // repository and to contents:read plus metadata:read, for cloning only.
-// Callers that list repos or manage the installation keep the broad token.
+// Callers that list repos or manage the installation use the account token.
 func (rt *Router) mintGitHubAppCloneToken(ctx context.Context, owner, repo string) (string, error) {
 	return rt.mintGitHubAppRepoToken(ctx, owner, repo, cloneTokenPermissions)
 }
@@ -201,33 +202,62 @@ func (rt *Router) mintGitHubAppRepoToken(ctx context.Context, owner, repo string
 		secretmask.AddOwned(githubMintMaskOwner(installationID), tok.Token)
 		return tok.Token, nil
 	}
-	body, err := json.Marshal(cloneTokenRequest{Repositories: []string{repo}, Permissions: perms})
+	token, err := postGitHubAccessToken(ctx, client, instanceURL, appJWT, installationID,
+		cloneTokenRequest{Repositories: []string{repo}, Permissions: perms})
 	if err != nil {
-		return "", fmt.Errorf("encode clone token request: %w", err)
+		return "", rt.gitConnRecordFailure(ctx, gitProviderGitHub, gitProviderGitHub, fmt.Errorf("mint github app clone token: %w", err), true)
+	}
+	secretmask.AddOwned(githubMintMaskOwner(installationID), token)
+	return token, nil
+}
+
+// mintGitHubAppAccountToken mints a token for every repository of the installation, without
+// Administration: only the runner registration needs that, and it asks for it by name.
+func (rt *Router) mintGitHubAppAccountToken(ctx context.Context, instanceURL, appJWT string, installationID int64) (string, error) {
+	client, ok := rt.githubAppClient.(*githubapp.Client)
+	if ok {
+		info, err := client.GetInstallation(ctx, instanceURL, appJWT, installationID)
+		if err != nil {
+			return "", fmt.Errorf("read installation permissions: %w", err)
+		}
+		if _, admin := info.Permissions["administration"]; admin {
+			perms := maps.Clone(info.Permissions)
+			delete(perms, "administration")
+			// An empty map would be read as "everything granted".
+			perms["metadata"] = "read"
+			return postGitHubAccessToken(ctx, client, instanceURL, appJWT, installationID, cloneTokenRequest{Permissions: perms})
+		}
+	}
+	tok, err := rt.githubAppClient.MintInstallationToken(ctx, instanceURL, appJWT, installationID)
+	return tok.Token, err
+}
+
+func postGitHubAccessToken(ctx context.Context, client *githubapp.Client, instanceURL, appJWT string, installationID int64, scope cloneTokenRequest) (string, error) {
+	body, err := json.Marshal(scope)
+	if err != nil {
+		return "", fmt.Errorf("encode token request: %w", err)
 	}
 	path := "/app/installations/" + strconv.FormatInt(installationID, 10) + "/access_tokens"
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, client.APIBaseURL(instanceURL)+path, bytes.NewReader(body))
 	if err != nil {
-		return "", fmt.Errorf("build clone token request: %w", err)
+		return "", fmt.Errorf("build token request: %w", err)
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
 	req.Header.Set("Authorization", "Bearer "+appJWT)
-	hc := client.HTTP
-	if hc == nil {
-		return "", errors.New("mint github app clone token: github client has no http client")
+	if client.HTTP == nil {
+		return "", errors.New("github client has no http client")
 	}
 	var out struct {
 		Token string `json:"token"`
 	}
-	if err := gitprovider.Execute(hc, req, "api", "github", "POST "+path, &out); err != nil {
-		return "", rt.gitConnRecordFailure(ctx, gitProviderGitHub, gitProviderGitHub, fmt.Errorf("mint github app clone token: %w", err), true)
+	if err := gitprovider.Execute(client.HTTP, req, "api", "github", "POST "+path, &out); err != nil {
+		return "", err
 	}
 	if out.Token == "" {
-		return "", errors.New("mint github app clone token: empty token in response")
+		return "", errors.New("empty token in response")
 	}
-	secretmask.AddOwned(githubMintMaskOwner(installationID), out.Token)
 	return out.Token, nil
 }
 

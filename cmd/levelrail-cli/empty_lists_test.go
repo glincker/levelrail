@@ -21,6 +21,10 @@ func TestEmptyListsNameTheCommandThatFillsThem(t *testing.T) {
 			_, _ = w.Write([]byte(`{"functions":[]}`))
 			return
 		}
+		if r.URL.Path == "/api/v1/compose" {
+			_, _ = w.Write([]byte(`{"stacks":[]}`))
+			return
+		}
 		_, _ = w.Write([]byte(`[]`))
 	}))
 	t.Cleanup(srv.Close)

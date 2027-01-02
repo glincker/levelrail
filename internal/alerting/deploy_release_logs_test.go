@@ -55,3 +55,37 @@ func TestAttachLogsQuotesOnlyTheFailingRelease(t *testing.T) {
 		})
 	}
 }
+
+type lightFacts struct {
+	releaseFacts
+	t *testing.T
+}
+
+func (f lightFacts) ListDeployAttempts(context.Context, string) ([]store.DeployAttempt, error) {
+	f.t.Error("full history read")
+	return nil, nil
+}
+
+func (f lightFacts) ListDeployAttemptsLightByService(context.Context, []string) (map[string][]store.DeployAttempt, error) {
+	return map[string][]store.DeployAttempt{"web": {{ID: "dep_1", Author: "Ana"}}}, nil
+}
+
+func (f lightFacts) GetDeployAttempt(context.Context, string) (*store.DeployAttempt, error) {
+	return &store.DeployAttempt{ID: "dep_1", ServiceName: "web", StartedAt: f.started}, nil
+}
+
+func TestDeployMessageUsesLightReads(t *testing.T) {
+	started := time.Now()
+	d := &DeployDispatcher{logger: slog.Default(), facts: lightFacts{releaseFacts{started}, t}}
+	ev := DeployOutcome{AttemptID: "dep_1"}
+	d.fill(t.Context(), "service:web", &ev)
+	if ev.Author != "Ana" {
+		t.Errorf("author = %q", ev.Author)
+	}
+	if got, err := d.attemptStart(t.Context(), "web", "dep_1"); err != nil || !got.Equal(started) {
+		t.Errorf("start = %v, %v", got, err)
+	}
+	if got, err := d.attemptStart(t.Context(), "other", "dep_1"); err != nil || !got.IsZero() {
+		t.Errorf("another app's attempt start = %v, %v", got, err)
+	}
+}

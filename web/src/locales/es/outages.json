@@ -15,5 +15,13 @@
     "reboot": "El servidor se reinició",
     "restart": "Levelrail estuvo caído",
     "uplink": "La conexión a internet estuvo caída"
+  },
+  "restart": "Reiniciar",
+  "restartApp": "Reiniciar {{name}}",
+  "appsUnknown": "No se pudo leer la lista de aplicaciones, así que no se sabe si todas volvieron.",
+  "notify": {
+    "title": "Avisar tras un reinicio",
+    "description": "Enviar un mensaje con el tiempo de inactividad y las apps que no volvieron.",
+    "noChannels": "Todavía no hay canales de notificación para todo el servidor."
   }
 }

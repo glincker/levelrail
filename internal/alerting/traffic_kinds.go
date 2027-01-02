@@ -36,12 +36,6 @@ const (
 	DefaultDomainNotResolvingWindow = 30 * time.Minute
 )
 
-// IsTrafficKind reports whether k is one of the traffic kinds above.
-func IsTrafficKind(k Kind) bool {
-	return k == KindCertExpiring || k == KindCertRenewalStalled || k == KindDomainNotResolving ||
-		k == KindDomainTrafficDrop || k == KindParkedDomainCertExpiry || k == KindDomainRegistrationExpiry
-}
-
 // DomainListSource lists every configured domain. *store.DB satisfies it.
 type DomainListSource interface {
 	ListServiceDomains(ctx context.Context) ([]store.ServiceDomain, error)

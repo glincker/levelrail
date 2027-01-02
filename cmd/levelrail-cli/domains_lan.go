@@ -56,10 +56,10 @@ func runLANDomainStatus(prog string, args []string, stdout, stderr io.Writer, lo
 }
 
 func printLANDomainStatus(out io.Writer, st apiclient.LANDomainStatus) {
-	_, _ = fmt.Fprintf(out, "domain:       %s\n", dashIfEmpty(st.Domain))
-	_, _ = fmt.Fprintf(out, "address:      %s\n", dashIfEmpty(st.Address))
+	_, _ = fmt.Fprintf(out, "domain:       %s\n", orDash(st.Domain))
+	_, _ = fmt.Fprintf(out, "address:      %s\n", orDash(st.Address))
 	if st.Enabled {
-		_, _ = fmt.Fprintf(out, "zone:         %s (%s)\n", dashIfEmpty(st.Zone), dashIfEmpty(st.Provider))
+		_, _ = fmt.Fprintf(out, "zone:         %s (%s)\n", orDash(st.Zone), orDash(st.Provider))
 		_, _ = fmt.Fprintf(out, "wildcard:     %v %s\n", st.WildcardRecord, st.RecordValue)
 		_, _ = fmt.Fprintf(out, "certificate:  %s\n", st.Certificate)
 	}

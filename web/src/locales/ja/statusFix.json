@@ -220,5 +220,51 @@
     "title": "{{name}} の未送信の行を送りますか?",
     "description_other": "{{count}} 行を {{host}} に送信します。一部の行は重複して届くことがあります。",
     "descriptionNoHost_other": "{{count}} 行をログドレインに送信します。一部の行は重複して届くことがあります。"
+  },
+  "pipelineSync": {
+    "button": "再同期",
+    "label": "{{name}} のパイプラインを再同期"
+  },
+  "bucketExpiry": {
+    "button": "今すぐ期限切れ処理",
+    "label": "{{name}} の期限切れ処理を今すぐ実行",
+    "title": "{{name}} の期限切れ処理を今すぐ実行しますか？",
+    "description": "期限切れルールより古いオブジェクトは削除されます。元に戻せません。"
+  },
+  "functionQueue": {
+    "button": "再試行",
+    "label": "{{name}} の失敗した呼び出しを再試行",
+    "queued_other": "{{count}} 件の呼び出しを再びキューに入れました"
+  },
+  "approval": {
+    "approve": "承認",
+    "reject": "却下",
+    "approveLabel": "{{name}} の実行 {{number}} を承認",
+    "rejectLabel": "{{name}} の実行 {{number}} を却下",
+    "approveTitle": "{{pipeline}} の実行 {{number}} を承認しますか？",
+    "rejectTitle": "{{pipeline}} の実行 {{number}} を却下しますか？",
+    "approveBody": "{{name}} の実行はこのゲートから先に進みます。",
+    "rejectBody": "{{name}} の実行はこのゲートで停止します。",
+    "approved": "承認しました",
+    "rejected": "却下しました"
+  },
+  "mail": {
+    "button": "再試行",
+    "label": "{{name}} の滞留メールを再試行",
+    "sent_other": "{{count}} 件のメールを再送しました"
+  },
+  "drainCredential": {
+    "button": "認証情報を更新",
+    "label": "{{name}} のログドレインの認証情報を更新",
+    "title": "{{name}} のログドレインの認証情報を更新",
+    "destination": "種類 {{type}}、送信先 {{target}}",
+    "header": "ヘッダー {{name}}",
+    "user": "ユーザー {{name}}",
+    "replaces": "保存済みの認証情報は置き換えられ、表示できません。ほかの設定は変わりません。",
+    "field": "新しい認証情報",
+    "none": "このドレインには保存済みの認証情報がありません。アプリの連携タブで設定を変更してください。",
+    "changed": "開いた後にドレインの設定が変更されました。内容を確認して、もう一度保存してください。",
+    "save": "認証情報を保存",
+    "saved": "認証情報を保存しました"
   }
 }

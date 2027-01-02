@@ -66,7 +66,7 @@
 /* Backdrop wash: static gradient on the body, the shell layers above it go transparent. */
 html:not([data-look='restrained']) body {
   background-color: var(--background);
-  background-image: var(--glinr-mesh);
+  background-image: var(--app-backdrop, var(--glinr-mesh));
   background-repeat: no-repeat;
   background-attachment: fixed;
   background-size: 100% 100vh;
@@ -76,11 +76,66 @@ html:not([data-look='restrained']) [data-slot='sidebar-inset'] {
   background-color: transparent;
   box-shadow: none;
 }
-html:not([data-look='restrained'])[data-backdrop='plain'] body {
+[data-backdrop-sample] {
+  --app-backdrop: var(--glinr-mesh);
+  background-image: var(--app-backdrop);
+}
+html[data-backdrop='plain'],
+[data-backdrop-sample='plain'] {
+  --app-backdrop: none;
+}
+html[data-backdrop='horizon'],
+[data-backdrop-sample='horizon'] {
+  --app-backdrop:
+    radial-gradient(
+      ellipse 85% 46% at 30% 108%,
+      color-mix(
+        in oklab,
+        var(--state-accent, var(--glinr-accent-solid)) 24%,
+        transparent
+      ),
+      transparent 90%
+    ),
+    linear-gradient(
+      to top,
+      color-mix(
+        in oklab,
+        var(--state-accent, var(--glinr-accent-solid)) 7%,
+        transparent
+      ),
+      transparent 55%
+    );
+}
+html[data-backdrop='bloom'],
+[data-backdrop-sample='bloom'] {
+  --app-backdrop:
+    radial-gradient(
+      ellipse 55% 66% at 94% 0%,
+      color-mix(
+        in oklab,
+        var(--state-accent, var(--glinr-accent-solid)) 21%,
+        transparent
+      ),
+      transparent 80%
+    ),
+    radial-gradient(
+      ellipse 40% 55% at 0% 22%,
+      color-mix(
+        in oklab,
+        var(--state-accent, var(--glinr-accent-solid)) 10%,
+        transparent
+      ),
+      transparent 85%
+    );
+}
+html[data-contrast='on'] body {
   background-image: none;
 }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  html:not([data-look='restrained']) body {
+@media (forced-colors: active),
+  (prefers-reduced-transparency: reduce),
+  (prefers-contrast: more) {
+  html:not([data-look='restrained']) body,
+  [data-backdrop-sample] {
     background-image: none;
   }
 }

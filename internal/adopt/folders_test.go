@@ -157,3 +157,22 @@ func TestOpenInsideRefusesSwappedPaths(t *testing.T) {
 		}
 	}
 }
+
+func TestFolderSkipsProfiledServices(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "shop", "compose.yaml"), "services:\n  web:\n    image: alpine:3.20\n  debug:\n    image: alpine:3.20\n    profiles: [dev]\n")
+	scan, err := ScanFolder(root, FolderLimitsFromEnv())
+	if err != nil || len(scan.Projects) != 1 {
+		t.Fatalf("scan: %v %+v", err, scan)
+	}
+	p := scan.Projects[0]
+	if len(p.Services) != 1 || p.Services[0].Name != "web" {
+		t.Fatalf("services: %+v", p.Services)
+	}
+	for _, n := range p.Warnings {
+		if n.Code == "profile_skipped" && n.Subject == "debug" {
+			return
+		}
+	}
+	t.Fatalf("skipped service not named: %+v", p.Warnings)
+}

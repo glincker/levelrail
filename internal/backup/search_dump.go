@@ -115,7 +115,7 @@ func (d *ContainerDumper) createSearchArtifact(ctx context.Context, engine, cont
 		dir := l.VolumePath + "/.backup-snapshot"
 		tarPath := l.VolumePath + "/.backup-snapshot.tar"
 		cleanup := d.execCleanup(containerName, []string{"rm", "-rf", dir, tarPath})
-		if err := d.drain(ctx, containerName, []string{"rm", "-rf", dir, tarPath}); err != nil {
+		if err := drainExec(ctx, d.Runtime, containerName, []string{"rm", "-rf", dir, tarPath}); err != nil {
 			return "", cleanup, fmt.Errorf("clear previous snapshot: %w", err)
 		}
 		var res struct {
@@ -134,7 +134,7 @@ func (d *ContainerDumper) createSearchArtifact(ctx context.Context, engine, cont
 			return "", cleanup, errors.New("engine reported the snapshot as unsuccessful")
 		}
 		pack := []string{"sh", "-c", `set -e; [ -n "$(ls -A "$0")" ] || { echo "snapshot directory is empty" >&2; exit 1; }; tar -C "$0" -cf "$1" .`, dir, tarPath}
-		if err := d.drain(ctx, containerName, pack); err != nil {
+		if err := drainExec(ctx, d.Runtime, containerName, pack); err != nil {
 			return "", cleanup, fmt.Errorf("pack snapshot: %w", err)
 		}
 		return tarPath, cleanup, nil
@@ -269,7 +269,7 @@ func (d *ContainerDumper) execCleanup(containerName string, cmd []string) func()
 	return func() {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
-		_ = d.drain(ctx, containerName, cmd)
+		_ = drainExec(ctx, d.Runtime, containerName, cmd)
 	}
 }
 

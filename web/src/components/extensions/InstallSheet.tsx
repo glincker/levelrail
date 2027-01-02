@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils'
 import { ProviderModalHeader } from '@/components/nodeProviders/ProviderModalHeader'
 import { useInstallJob, useStartInstallJob } from '@/queries/providerCatalog'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { formatCount } from '@/lib/format'
 
 const MB = 1_000_000
 // Lets the finished step list register before the sheet hands back to the wizard.
@@ -32,11 +33,15 @@ const READY_HOLD_MS = 900
 
 function formatSize(bytes: number, locale: string): string {
   if (bytes <= 0) return ''
-  return new Intl.NumberFormat(locale, {
-    style: 'unit',
-    unit: 'megabyte',
-    maximumFractionDigits: bytes < 10 * MB ? 1 : 0,
-  }).format(bytes / MB)
+  return formatCount(
+    bytes / MB,
+    {
+      style: 'unit',
+      unit: 'megabyte',
+      maximumFractionDigits: bytes < 10 * MB ? 1 : 0,
+    },
+    locale,
+  )
 }
 
 function Fact({ label, value }: { label: string; value: string }) {

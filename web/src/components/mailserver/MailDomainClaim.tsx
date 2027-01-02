@@ -1,9 +1,9 @@
-import { NativeSelect } from '@/components/ui/native-select'
 import { useCallback, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useErrorText } from '@/lib/errorText'
 import { useStepUpGate } from '../../hooks/useStepUpGate'
 import {
   claimMailDomain,
@@ -14,7 +14,7 @@ import {
 import type { TeamResource } from '../../queries/teams'
 import { useMailStatus } from '../../queries/mailStatus'
 import { StepUpDialog } from '../env/StepUpDialog'
-import { Reason } from './mailPanelUi'
+import { Reason, MailSelect } from './mailPanelUi'
 
 interface Props {
   domains: MailDomain[]
@@ -30,10 +30,10 @@ export function MailDomainClaim({ domains, teams, isRoot }: Props) {
   const [domain, setDomain] = useState('')
   const [team, setTeam] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const errorText = useErrorText()
   const onError = useCallback(
-    (e: unknown) =>
-      setError(e instanceof Error ? e.message : t('mailboxes.failed')),
-    [t],
+    (e: unknown) => setError(errorText(e).message),
+    [errorText],
   )
   const gate = useStepUpGate(onError)
   const value = domain || prefill
@@ -69,18 +69,12 @@ export function MailDomainClaim({ domains, teams, isRoot }: Props) {
           <Label htmlFor="claim-team" className="text-xs">
             {t('domains.team')}
           </Label>
-          <NativeSelect
+          <MailSelect
             id="claim-team"
-
             value={teamId}
-            onChange={(e) => setTeam(e.target.value)}
-          >
-            {teams.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.name}
-              </option>
-            ))}
-          </NativeSelect>
+            onChange={setTeam}
+            options={teams.map((x) => ({ value: x.id, label: x.name }))}
+          />
         </div>
         <Reason why={isRoot ? undefined : t('mailboxes.needsRoot')}>
           <Button

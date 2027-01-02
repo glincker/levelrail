@@ -15,6 +15,7 @@ import {
 } from '../../queries/appLoadBalancer'
 import { shellQuote } from './shellQuote'
 import { TOKEN_CLASS, tokenize } from './highlight'
+import { downloadContent } from '../../lib/download'
 
 const FORMATS: {
   value: LoadBalancerExportFormat
@@ -49,12 +50,7 @@ const FORMATS: {
 ]
 
 function download(filename: string, body: string) {
-  const url = URL.createObjectURL(new Blob([body], { type: 'text/plain' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  link.click()
-  URL.revokeObjectURL(url)
+  downloadContent(filename, body)
 }
 
 function Preview({

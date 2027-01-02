@@ -65,18 +65,18 @@ func runPreviewDomainStatus(prog string, args []string, stdout, stderr io.Writer
 }
 
 func printPreviewDomainStatus(out io.Writer, st apiclient.PreviewDomainStatus) {
-	_, _ = fmt.Fprintf(out, "domain:       %s\n", dashIfEmpty(st.Domain))
+	_, _ = fmt.Fprintf(out, "domain:       %s\n", orDash(st.Domain))
 	_, _ = fmt.Fprintf(out, "enabled:      %v\n", st.Enabled)
 	if st.Enabled {
 		_, _ = fmt.Fprintf(out, "zone found:   %v\n", st.ZoneFound)
 		if st.Zone != "" {
-			_, _ = fmt.Fprintf(out, "zone:         %s (%s)\n", st.Zone, dashIfEmpty(st.Provider))
+			_, _ = fmt.Fprintf(out, "zone:         %s (%s)\n", st.Zone, orDash(st.Provider))
 		}
 		_, _ = fmt.Fprintf(out, "wildcard:     %v %s\n", st.WildcardRecord, st.RecordValue)
 		_, _ = fmt.Fprintf(out, "certificate:  %s\n", st.Certificate)
 	}
 	if st.PrivateTarget {
-		_, _ = fmt.Fprintf(out, "warning:      the wildcard points at a private address (mode: %s); previews work only on that network\n", dashIfEmpty(st.PrivateIPMode))
+		_, _ = fmt.Fprintf(out, "warning:      the wildcard points at a private address (mode: %s); previews work only on that network\n", orDash(st.PrivateIPMode))
 	}
 	for _, a := range st.NextActions {
 		_, _ = fmt.Fprintf(out, "next:         %s\n", a)

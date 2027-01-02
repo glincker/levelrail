@@ -2,11 +2,13 @@ package alerting
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // ReleaseContainers lists containers so a failed deploy notification quotes only its own release.
@@ -28,17 +30,11 @@ func (d *DeployDispatcher) releaseRuntimeLines(ctx context.Context, resourceID, 
 	if !ok || d.runtime == nil || d.containers == nil || d.facts == nil || attemptID == "" {
 		return nil
 	}
-	attempts, err := d.facts.ListDeployAttempts(ctx, app)
+	started, err := d.attemptStart(ctx, app, attemptID)
 	if err != nil {
 		d.logger.Warn("alerting: deploy notification attempt lookup failed",
 			slog.String("resource_id", resourceID), slog.String("error", err.Error()))
 		return nil
-	}
-	var started time.Time
-	for _, a := range attempts {
-		if a.ID == attemptID {
-			started = a.StartedAt
-		}
 	}
 	if started.IsZero() {
 		return nil
@@ -72,6 +68,32 @@ func (d *DeployDispatcher) releaseRuntimeLines(ctx context.Context, resourceID, 
 		}
 	}
 	return lines
+}
+
+// attemptStart is when app's attempt attemptID started, zero when app has no such attempt.
+func (d *DeployDispatcher) attemptStart(ctx context.Context, app, attemptID string) (time.Time, error) {
+	if one, ok := d.facts.(interface {
+		GetDeployAttempt(ctx context.Context, id string) (*store.DeployAttempt, error)
+	}); ok {
+		got, err := one.GetDeployAttempt(ctx, attemptID)
+		if errors.Is(err, store.ErrDeployAttemptNotFound) {
+			return time.Time{}, nil
+		}
+		if err != nil || got.ServiceName != app {
+			return time.Time{}, err
+		}
+		return got.StartedAt, nil
+	}
+	attempts, err := d.facts.ListDeployAttempts(ctx, app)
+	if err != nil {
+		return time.Time{}, err
+	}
+	for _, a := range attempts {
+		if a.ID == attemptID {
+			return a.StartedAt, nil
+		}
+	}
+	return time.Time{}, nil
 }
 
 // containerOwned matches either a short or a full container id.

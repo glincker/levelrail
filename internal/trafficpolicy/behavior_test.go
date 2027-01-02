@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/netip"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -61,6 +62,7 @@ func TestEgressGuard(t *testing.T) {
 		"mixed.example.org":  {netip.MustParseAddr("93.184.216.34"), netip.MustParseAddr("10.0.0.5")},
 		"meta.example.org":   {netip.MustParseAddr("169.254.169.254")},
 	}
+	own := []netip.Addr{netip.MustParseAddr("198.51.100.7"), netip.MustParseAddr("10.9.9.9")}
 	tests := []struct {
 		name  string
 		guard EgressGuard
@@ -80,6 +82,22 @@ func TestEgressGuard(t *testing.T) {
 		{"any private record refuses", EgressGuard{}, "https://mixed.example.org", false, ""},
 		{"ipv6 link local refused", EgressGuard{AllowPrivate: true}, "http://[fe80::1]", false, ""},
 		{"unspecified refused", EgressGuard{AllowPrivate: true, AllowLoopback: true}, "http://0.0.0.0", false, ""},
+		{"zone refused", EgressGuard{AllowPrivate: true, AllowLoopback: true}, "http://[fe80::1%25eth0]:8080", false, ""},
+		{"zone on a private address refused", EgressGuard{AllowPrivate: true}, "http://[fd00:ec2::254%252]", false, ""},
+		{"nat64 private refused", EgressGuard{}, "http://[64:ff9b::a00:5]", false, ""},
+		{"nat64 private allowed", EgressGuard{AllowPrivate: true}, "http://[64:ff9b::a00:5]", true, "[64:ff9b::a00:5]:80"},
+		{"nat64 metadata refused", EgressGuard{AllowPrivate: true}, "http://[64:ff9b::a9fe:a9fe]", false, ""},
+		{"nat64 public allowed", EgressGuard{}, "http://[64:ff9b::5db8:d822]", true, "[64:ff9b::5db8:d822]:80"},
+		{"6to4 private refused", EgressGuard{}, "http://[2002:a00:5::1]", false, ""},
+		{"6to4 public allowed", EgressGuard{}, "http://[2002:5db8:d822::1]", true, "[2002:5db8:d822::1]:80"},
+		{"local nat64 refused", EgressGuard{AllowPrivate: true}, "http://[64:ff9b:1::1]", false, ""},
+		{"teredo refused", EgressGuard{AllowPrivate: true}, "http://[2001::1]", false, ""},
+		{"other 2001 address allowed", EgressGuard{}, "http://[2001:4860:4860::8888]", true, "[2001:4860:4860::8888]:80"},
+		{"own address refused", EgressGuard{Own: own}, "http://198.51.100.7:9100", false, ""},
+		{"own address refused when private is allowed", EgressGuard{AllowPrivate: true, Own: own}, "http://10.9.9.9:9100", false, ""},
+		{"own address inside nat64 refused", EgressGuard{Own: own}, "http://[64:ff9b::c633:6407]", false, ""},
+		{"own address allowed with loopback", EgressGuard{AllowLoopback: true, Own: own}, "http://198.51.100.7:9100", true, "198.51.100.7:9100"},
+		{"neighbour of own address allowed", EgressGuard{Own: own}, "http://198.51.100.8", true, "198.51.100.8:80"},
 		{"unresolvable", EgressGuard{}, "https://nope.example.org", false, ""},
 	}
 	for _, tt := range tests {
@@ -93,10 +111,12 @@ func TestEgressGuard(t *testing.T) {
 			}
 		})
 	}
+	useOwnNames(t, fakeResolver{})
 	g := EgressGuardFromEnv(func(k string) string {
 		return map[string]string{EnvForwardAllowPrivate: "true"}[k]
-	})
-	if !g.AllowPrivate || g.AllowLoopback {
+	}, "198.51.100.7", "", "panel.example.org")
+	loopback := netip.MustParseAddr("127.0.0.1") // on every host, so it proves the interfaces were read
+	if !g.AllowPrivate || g.AllowLoopback || !slices.Contains(g.Own, own[0]) || !slices.Contains(g.Own, loopback) {
 		t.Fatalf("EgressGuardFromEnv() = %+v", g)
 	}
 }
@@ -121,12 +141,12 @@ func TestExplain(t *testing.T) {
 		contains     []string
 	}{
 		{"GET", "/api/users", "proxied to app api as /v2/users", []string{"RU are stopped", "X-Env", "not cached"}},
-		{"GET", "/apix", "this domain's app", nil},
-		{"GET", "/assets/a.css", "this domain's app", []string{"cache rule 1"}},
+		{"GET", "/apix", "proxied to the route's target", nil},
+		{"GET", "/assets/a.css", "proxied to the route's target", []string{"cache rule 1"}},
 		{"GET", "/old", "302 redirect to https://x.org", nil},
 		{"GET", "/docs/", "308 redirect to /docs", nil},
 		{"OPTIONS", "/api/x", "preflight", nil},
-		{"POST", "/assets/a.css", "this domain's app", []string{"only GET and HEAD"}},
+		{"POST", "/assets/a.css", "proxied to the route's target", []string{"only GET and HEAD"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.method+" "+tt.path, func(t *testing.T) {

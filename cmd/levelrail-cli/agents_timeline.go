@@ -102,7 +102,7 @@ func runAgentsTimeline(prog string, args []string, stdout, stderr io.Writer, loo
 			if e.Undo != nil {
 				undo = e.Undo.Method + " " + e.Undo.Path
 			}
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%s\t%s\n", e.CreatedAt, e.Method, e.Path, e.StatusCode, dashIfEmpty(e.Risk), undo)
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%s\t%s\n", e.CreatedAt, e.Method, e.Path, e.StatusCode, orDash(e.Risk), undo)
 		}
 		_ = tw.Flush()
 	})

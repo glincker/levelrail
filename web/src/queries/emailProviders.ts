@@ -8,9 +8,8 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { emailSettingsKeys, type EmailBackend } from './emailSettings'
-import { methodSignal } from '../lib/apiRequest'
+import { apiRequest } from '@/lib/apiRequest'
 
 export const emailProvidersKey = ['email-settings', 'providers'] as const
 
@@ -56,30 +55,18 @@ export interface EmailProvider {
 
 const BASE = '/api/v1/settings/email/providers'
 
-async function request<T>(
+function request<T>(
   method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   path: string,
   body?: unknown,
   signal?: AbortSignal,
 ): Promise<T> {
-  const res = await fetch(path, {
+  return apiRequest<T>(path, {
     method,
-    headers:
-      body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal: methodSignal(method, signal),
+    body,
+    signal,
+    fallbackMessage: 'email provider request failed',
   })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `email provider request failed: ${res.status}`,
-      ),
-    )
-  }
-  if (res.status === 204) return undefined as T
-  return (await res.json()) as T
 }
 
 export function emailProvidersQueryOptions() {

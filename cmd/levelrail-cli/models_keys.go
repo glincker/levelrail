@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"strings"
 	"text/tabwriter"
 	"time"
 
@@ -77,7 +76,7 @@ func printModelKeysTable(out io.Writer, keys []apiclient.ModelKeyResource) {
 	_, _ = fmt.Fprintln(tw, "ID\tNAME\tPREFIX\tSTATUS\tRPM\tTPM\tTPD\tPARALLEL\tEXPIRES\tLAST USED\tCREATED BY")
 	for _, k := range keys {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", k.ID, k.Name, k.KeyPrefix, k.Status,
-			fmtLimit(k.RPM), fmtLimit(k.TPM), fmtLimit(k.TPD), fmtLimit(k.MaxParallel), fmtKeyTime(k.ExpiresAt), fmtKeyTime(k.LastUsedAt), dash(k.CreatedBy))
+			fmtLimit(k.RPM), fmtLimit(k.TPM), fmtLimit(k.TPD), fmtLimit(k.MaxParallel), fmtKeyTime(k.ExpiresAt), fmtKeyTime(k.LastUsedAt), orDash(k.CreatedBy))
 	}
 	_ = tw.Flush()
 }
@@ -107,7 +106,7 @@ func runModelsKeysCreate(prog string, args []string, stdout, stderr io.Writer, l
 		t := time.Now().Add(expires).UTC()
 		req.ExpiresAt = &t
 	}
-	req.AllowPaths, req.AllowModels = splitList(paths), splitList(allowModels)
+	req.AllowPaths, req.AllowModels = splitCSV(paths), splitCSV(allowModels)
 	created, err := client.CreateModelKey(context.Background(), model, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create key for model %q: %w", model, err))
@@ -115,16 +114,6 @@ func runModelsKeysCreate(prog string, args []string, stdout, stderr io.Writer, l
 	return writeResult(stdout, stderr, of, created, func() {
 		_, _ = fmt.Fprintf(stdout, "key %s (%s)\napi key: %s\nSave it now, it is not shown again.\n", created.Name, created.ID, created.APIKey)
 	})
-}
-
-func splitList(s string) []string {
-	var out []string
-	for _, p := range strings.Split(s, ",") {
-		if p = strings.TrimSpace(p); p != "" {
-			out = append(out, p)
-		}
-	}
-	return out
 }
 
 func runModelsKeysRevoke(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

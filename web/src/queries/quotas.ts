@@ -1,7 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
-import { methodSignal } from '../lib/apiRequest'
+import { methodRequest } from '@/lib/apiRequest'
 
 export type QuotaScope = 'team' | 'project' | 'environment'
 
@@ -60,33 +59,16 @@ export const quotaKeys = {
 const quotaPath = (scope: QuotaScope, id: string) =>
   `/api/v1/${scope}s/${encodeURIComponent(id)}/quota`
 
-async function request<T>(
-  method: string,
-  path: string,
-  body?: unknown,
-  signal?: AbortSignal,
-): Promise<T> {
-  const res = await fetch(path, {
-    method,
-    headers:
-      body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal: methodSignal(method, signal),
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${method} ${path} failed: ${res.status}`),
-    )
-  }
-  return (await res.json()) as T
-}
-
 export function quotaQueryOptions(scope: QuotaScope, id: string) {
   return queryOptions({
     queryKey: quotaKeys.one(scope, id),
     queryFn: ({ signal }) =>
-      request<QuotaResource>('GET', quotaPath(scope, id), undefined, signal),
+      methodRequest<QuotaResource>(
+        'GET',
+        quotaPath(scope, id),
+        undefined,
+        signal,
+      ),
     enabled: id !== '',
   })
 }
@@ -94,14 +76,14 @@ export function quotaQueryOptions(scope: QuotaScope, id: string) {
 export function useSetQuota(scope: QuotaScope, id: string) {
   return useApiMutation({
     fn: (limits: QuotaLimits) =>
-      request<QuotaResource>('PUT', quotaPath(scope, id), limits),
+      methodRequest<QuotaResource>('PUT', quotaPath(scope, id), limits),
     invalidate: [quotaKeys.all],
   })
 }
 
 export function useClearQuota(scope: QuotaScope, id: string) {
   return useApiMutation({
-    fn: () => request<QuotaResource>('DELETE', quotaPath(scope, id)),
+    fn: () => methodRequest<QuotaResource>('DELETE', quotaPath(scope, id)),
     invalidate: [quotaKeys.all],
   })
 }

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/envnum"
 )
 
 const (
@@ -19,12 +20,8 @@ const (
 )
 
 func envDurationOr(lookupEnv func(string) (string, bool), key string, def time.Duration) time.Duration {
-	if v, ok := lookupEnv(key); ok {
-		if d, err := time.ParseDuration(v); err == nil && d > 0 {
-			return d
-		}
-	}
-	return def
+	v, _ := lookupEnv(key)
+	return envnum.DurationPos(v, def)
 }
 
 func provisionMark(status string) string {

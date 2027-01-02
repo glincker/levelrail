@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import {
   BookmarkGlassIcon,
   PencilGlassIcon,
@@ -12,7 +13,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { toast } from '@/components/ui/toast'
+import { toast, useUndoable } from '@/components/ui/toast'
 import { useCanDeploy } from '../../hooks/useCanDeploy'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { LAYER_IDS, type LayerState } from '../../lib/canvasLayers'
@@ -68,10 +69,17 @@ export function InfraCanvasViewsMenu({
   const [renaming, setRenaming] = useState<string | null>(null)
   const [renameDraft, setRenameDraft] = useState('')
   const [note, setNote] = useState('')
-  const viewsRef = useRef(views)
+  const { t: tc } = useTranslation('common')
+  const undoable = useUndoable()
+  const [hidden, setHidden] = useState<string[]>([])
+  const shownViews = views.filter((v) => !hidden.includes(v.id))
+  const viewsRef = useRef(shownViews)
+  // The delete commits later, so it must send the hash current at that time.
+  const removeRef = useRef(muts.remove.mutate)
   const applyRef = useRef(onApply)
   useEffect(() => {
-    viewsRef.current = views
+    viewsRef.current = shownViews
+    removeRef.current = muts.remove.mutate
     applyRef.current = onApply
   })
 
@@ -94,6 +102,21 @@ export function InfraCanvasViewsMenu({
     // apply only reads refs and stable setters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const unhide = (id: string) => setHidden((h) => h.filter((x) => x !== id))
+  const removeLater = (id: string) => {
+    setHidden((h) => [...h, id])
+    undoable({
+      title: t('views.deleted'),
+      undoLabel: tc('undo.action'),
+      onCommit: () =>
+        removeRef.current(id, {
+          onSettled: () => unhide(id),
+          onError: fail,
+        }),
+      onUndo: () => unhide(id),
+    })
+  }
 
   const placeholder = t('views.defaultName', { n: views.length + 1 })
   const fail = (err: unknown) =>
@@ -158,13 +181,13 @@ export function InfraCanvasViewsMenu({
         className="w-72 gap-2 p-3"
       >
         <div className="text-sm font-medium">{t('views.list')}</div>
-        {views.length === 0 ? (
+        {shownViews.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {t(readOnly ? 'views.emptyReadOnly' : 'views.empty')}
           </p>
         ) : (
           <ul aria-label={t('views.list')} className="flex flex-col gap-1">
-            {views.map((v, i) => (
+            {shownViews.map((v, i) => (
               <li key={v.id} className="flex items-center gap-1">
                 {renaming === v.id ? (
                   <form className="flex flex-1 gap-1" onSubmit={commitRename}>
@@ -236,9 +259,7 @@ export function InfraCanvasViewsMenu({
                           variant="ghost"
                           size="icon-sm"
                           aria-label={t('views.delete', { name: v.name })}
-                          onClick={() =>
-                            muts.remove.mutate(v.id, { onError: fail })
-                          }
+                          onClick={() => removeLater(v.id)}
                         >
                           <TrashGlassIcon
                             className="size-4"

@@ -11,6 +11,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/datamigrate"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -155,6 +156,7 @@ func (rt *Router) handleCopyDatabaseData(w http.ResponseWriter, r *http.Request)
 func (rt *Router) runDataCopy(c *datamigrate.Copier, t datamigrate.Target, src datamigrate.Source, timeout time.Duration) {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
+	defer safego.RecoverThen("database data copy", func() { rt.failPanickedImport(t.Name) })
 	v, err := c.Copy(ctx, t, src)
 	status, reason := store.DataImportVerified, ""
 	if err != nil {
@@ -168,6 +170,15 @@ func (rt *Router) runDataCopy(c *datamigrate.Copier, t datamigrate.Target, src d
 	defer finishCancel()
 	if ferr := rt.dataImports.FinishDatabaseDataImport(finishCtx, t.Name, status, reason, v.Checked, v.Mismatched, string(detail), time.Now()); ferr != nil {
 		rt.logger.Error("api: record database data copy outcome failed", slog.String("error", ferr.Error()), slog.String("database", t.Name))
+	}
+}
+
+// failPanickedImport releases the claim of a copy that panicked, so it can be run again.
+func (rt *Router) failPanickedImport(name string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err := rt.dataImports.FinishDatabaseDataImport(ctx, name, store.DataImportFailed, "the copy stopped unexpectedly, see the control plane log", 0, 0, "{}", time.Now()); err != nil {
+		rt.logger.Error("api: record database data copy outcome failed", slog.String("error", err.Error()), slog.String("database", name))
 	}
 }
 

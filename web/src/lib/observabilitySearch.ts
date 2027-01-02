@@ -179,6 +179,8 @@ export interface DatabaseLogsSearch {
   tab?: 'live' | 'search'
   q?: string
   range?: TimeRangeKey
+  from?: string
+  to?: string
 }
 
 export function parseDatabaseLogsSearch(
@@ -194,6 +196,12 @@ export function parseDatabaseLogsSearch(
   }
   if (typeof raw.range === 'string' && PRESET_KEYS.has(raw.range)) {
     out.range = raw.range as TimeRangeKey
+  }
+  const from = isoOrUndefined(raw.from)
+  const to = isoOrUndefined(raw.to)
+  if (from && to) {
+    out.from = from
+    out.to = to
   }
   return out
 }

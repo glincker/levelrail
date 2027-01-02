@@ -11,6 +11,7 @@ import {
 } from '@/lib/fleetStats'
 import { useAppsMetrics } from '@/queries/appsMetrics'
 import { BigStat, Muted, WidgetSkeleton } from './parts'
+import { formatCount } from '@/lib/format'
 
 /** Requests, error share and p95 across all apps, from the batch metrics read. */
 export function FleetTrafficWidget() {
@@ -56,7 +57,7 @@ export function FleetTrafficWidget() {
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex flex-wrap gap-x-6 gap-y-2">
         <BigStat
-          value={requests.toLocaleString()}
+          value={formatCount(requests)}
           label={t('fleet.traffic.requests')}
         />
         <BigStat

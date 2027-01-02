@@ -285,7 +285,14 @@
     "quickShare": "Teste {{weight}}%",
     "quickStaged": "Em etapas {{stages}}",
     "summaryShare": "Envia {{weight}}% das requisições à nova versão. Você a promove.",
-    "summaryStaged": "Avança por {{stages}}% e reverte se erros ou latência subirem."
+    "summaryStaged": "Avança por {{stages}}% e reverte se erros ou latência subirem.",
+    "invalid": {
+      "share": "A parcela de tráfego deve ser um número inteiro de 1 a 99.",
+      "setShare": "A parcela de tráfego deve ser um número inteiro de 0 a 99.",
+      "stages": "As etapas devem ser números inteiros de 1 a 100, separados por vírgulas.",
+      "maxError": "O aumento máximo de erros deve ser maior que 0 e no máximo 100, ou ficar vazio.",
+      "maxP95": "A razão máxima de p95 deve ser maior que 1, ou ficar vazia."
+    }
   },
   "templateUpgrade": {
     "badge": "Atualização de template disponível",
@@ -626,6 +633,16 @@
       "copyFailed": "Não foi possível copiar para a área de transferência.",
       "allowSaved": "Lista de permissões salva."
     },
+    "history": {
+      "button": "Histórico",
+      "title": "Solicitações recentes",
+      "empty": "Nenhuma solicitação registrada ainda.",
+      "accepted": "Aceita",
+      "refused": "Recusada",
+      "runAgain": "Executar novamente",
+      "running": "Executando novamente.",
+      "loadError": "Não foi possível carregar as solicitações."
+    },
     "suggestLabel": "Nomes sugeridos",
     "suggest": {
       "cms": "publicar-cms",
@@ -857,7 +874,8 @@
     "file": "Arquivo Compose: {{path}}",
     "profiles": "Perfis: {{names}}",
     "change": "Os perfis mudam de {{before}} para {{after}}",
-    "none": "nenhum"
+    "none": "nenhum",
+    "ports": "Escolhas de portas a aplicar:"
   },
   "approvalBanner": {
     "approved": "Aprovado: {{app}} agora aponta para {{image}}.",
@@ -1287,6 +1305,10 @@
     "expectedStatus": "Status esperado",
     "expectedStatusHelp": "Códigos ou intervalos, ex.: 200-399 ou 200,204.",
     "hostHeader": "Cabeçalho Host",
+    "port": "Porta do health check",
+    "portHelp": "Somente se a verificação escutar em uma porta diferente da do app. Vazio usa a porta do app.",
+    "tcpSummaryPort": "Conexão TCP na porta {{port}}",
+    "httpSummaryPort": "{{scheme}} {{path}} na porta {{port}}, espera {{status}}",
     "interval": "Intervalo (segundos)",
     "timeout": "Tempo limite (segundos)",
     "failures": "Limite de falhas",

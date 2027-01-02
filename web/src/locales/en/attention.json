@@ -203,6 +203,14 @@
     "webhookSilentDetail": "Add the webhook on the git provider with the values from the source page, or register it again.",
     "lbBackendDownTitle": "A backend of {{name}} is down",
     "redisMemoryTitle": "{{name}} is close to its memory limit",
+    "reclaimOomTitle": "{{name}} was OOM killed since its limit was lowered",
+    "reclaimOomDetail": "Revert on the Reclaimable memory card restores the limit it had before.",
+    "sandboxExpiringTitle": "Sandbox {{name}} expires soon",
+    "sandboxExpiringDetail": "Expires {{at}}. Its data is removed then. Extend it to keep working.",
+    "webhookExpiringTitle": "Webhooks waiting for {{name}}: {{count}}",
+    "webhookExpiringDetail": "The oldest is dropped at {{at}}. Replay the ones you need before then.",
+    "paramsStagedTitle": "Parameter changes of {{name}} were never applied",
+    "paramsStagedDetail": "Staged on {{date}}. Apply or discard them.",
     "backupPausedTitle": "Backups of {{name}} are paused",
     "backupPausedNever": "Paused and no successful backup is on record. Resume the schedule.",
     "backupPausedSince": "Last successful backup {{date}}. Resume the schedule.",
@@ -315,7 +323,14 @@
     "cleared": "Cleared",
     "lasted": "Lasted {{time}}",
     "silencedBy": "Silenced by {{who}}",
-    "sendFailed": "Message not delivered: {{error}}"
+    "sendFailed": "Message not delivered: {{error}}",
+    "loadMore": "Load more",
+    "csv": {
+      "title": "Title",
+      "opened": "Opened",
+      "cleared": "Cleared",
+      "silencedBy": "Silenced by"
+    }
   },
   "delivery": {
     "title": "Server warnings",

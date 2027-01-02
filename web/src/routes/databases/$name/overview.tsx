@@ -78,6 +78,11 @@ const DatabaseSleepCard = lazy(() =>
     default: m.DatabaseSleepCard,
   })),
 )
+const UpgradeRehearsalPanel = lazy(() =>
+  import('../../../components/databases/UpgradeRehearsalPanel').then((m) => ({
+    default: m.UpgradeRehearsalPanel,
+  })),
+)
 import { PageToc, type TocItem } from '@/components/PageToc'
 import { useCachedProvision } from '../../../queries/databaseProvision'
 import { useTranslation } from 'react-i18next'
@@ -294,8 +299,11 @@ function OverviewSection() {
       </div>
 
       {database.engine === 'postgres' ? (
-        <div id="upgrade" className="scroll-mt-20">
+        <div id="upgrade" className="scroll-mt-20 space-y-6">
           <MajorUpgradeCard database={database} />
+          <Suspense fallback={null}>
+            <UpgradeRehearsalPanel name={database.name} />
+          </Suspense>
         </div>
       ) : null}
 

@@ -1,0 +1,97 @@
+{
+  "title": "Caixa de entrada de webhooks",
+  "description": "Aceite webhooks assinados para este app, guarde-os e envie de novo.",
+  "empty": {
+    "title": "Nenhum hook de entrada ainda",
+    "turnOn": "A caixa de entrada vem desativada. Um administrador da instância precisa ativar antes a configuração webhook_inbox.enabled.",
+    "url": "Os remetentes devem usar a URL de entrada recebida ao criar um hook, não o endereço do app.",
+    "openSetting": "Abrir configuração"
+  },
+  "mode": {
+    "github": "Assinatura do GitHub",
+    "timestamped": "Assinatura com carimbo de data",
+    "stripe": "Assinatura do Stripe",
+    "slack": "Assinatura do Slack",
+    "gitlab": "Token de assinatura do GitLab",
+    "standard-webhooks": "Standard Webhooks"
+  },
+  "disabled": "Desativado",
+  "disable": "Desativar",
+  "enable": "Ativar",
+  "delete": "Excluir",
+  "cancel": "Cancelar",
+  "failed": "Falha ao alterar a caixa de entrada",
+  "deleteTitle": "Excluir {{name}}?",
+  "deleteDescription": "A URL deixa de funcionar e os webhooks guardados são removidos.",
+  "replayTitle": "Enviar este webhook de novo?",
+  "replayDescription": "{{app}} o recebe de novo e pode repetir o que fez na primeira vez.",
+  "create": {
+    "open": "Novo hook de entrada",
+    "title": "Novo hook de entrada",
+    "subtitle": "Cada hook tem sua própria URL e segredo de assinatura.",
+    "name": "Nome",
+    "nameHint": "Letras minúsculas, dígitos e hifens",
+    "mode": "Tipo de assinatura",
+    "targetPath": "Caminho no app",
+    "secret": "Segredo de assinatura",
+    "secretHint": "Mantenha o valor gerado ou cole o do remetente. Stripe, Slack e GitLab emitem o próprio. O Stripe o mostra depois que você adiciona a URL: informe um valor provisório e troque depois.",
+    "submit": "Criar hook"
+  },
+  "created": {
+    "title": "Copie agora",
+    "subtitle": "São exibidos uma só vez. Os remetentes devem usar esta URL.",
+    "url": "URL de entrada",
+    "secret": "Segredo de assinatura",
+    "copy": "Copiar {{what}}",
+    "done": "Concluído"
+  },
+  "deliveries": {
+    "show": "Entregas",
+    "empty": "Nenhum webhook recebido ainda.",
+    "attempts": "Tentativas: {{count}}",
+    "view": "Ver",
+    "replay": "Reenviar",
+    "sent": "Webhook enviado ao app",
+    "replayFailed": "Falha ao reenviar"
+  },
+  "payload": {
+    "title": "Webhook guardado",
+    "subtitle": "Valores sensíveis são mascarados.",
+    "binary": "Conteúdo binário, não exibido."
+  },
+  "secret": {
+    "change": "Alterar segredo",
+    "title": "Novo segredo para {{name}}",
+    "subtitle": "O segredo antigo deixa de valer imediatamente.",
+    "submit": "Salvar segredo"
+  },
+  "status": {
+    "pending": "Pendente",
+    "delivered": "Entregue"
+  },
+  "refusal": {
+    "line": "Última recusa: {{reason}}. Vezes: {{count}}, {{when}}.",
+    "reason": {
+      "bad_signature": "assinatura inválida",
+      "headers_too_large": "cabeçalhos grandes demais",
+      "body_too_large": "corpo grande demais",
+      "rate_limited": "solicitações demais",
+      "inbox_full": "caixa de entrada cheia",
+      "server_full": "armazenamento do servidor cheio",
+      "secret_unavailable": "segredo de assinatura indisponível"
+    }
+  },
+  "path": {
+    "change": "Editar caminho",
+    "title": "Caminho de {{name}}",
+    "subtitle": "Reenvios e testes usam este caminho.",
+    "submit": "Salvar caminho"
+  },
+  "test": {
+    "send": "Enviar teste",
+    "title": "Enviar um teste para {{name}}?",
+    "description": "{{app}} recebe um exemplo assinado e pode agir com base nele.",
+    "ok": "O app respondeu {{code}}",
+    "failed": "Falha no envio de teste"
+  }
+}

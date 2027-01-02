@@ -117,6 +117,8 @@ type appUndoMarks struct {
 	FunctionRoutes []parkedFunctionRoute `json:"function_routes,omitempty"`
 	// Sleep holds the sleep and function mode settings, which the delete drops with the app.
 	Sleep *store.AppSleep `json:"sleep,omitempty"`
+	// EnvSettings holds the variable protection, whose row cascades with the app.
+	EnvSettings *store.AppEnvSettings `json:"env_settings,omitempty"`
 }
 
 // appUndoSnapshot is the snapshot of a deleted app; the store clears undo.remove_dns by name after a restore.
@@ -250,10 +252,12 @@ func (rt *Router) restoreNeedsAttentionItems(r *http.Request, abilities []string
 	ctx := r.Context()
 	apps, err := rt.serviceLabelHeads(ctx)
 	if err != nil {
+		rt.logger.Warn("api: attention feed: list app labels failed", slog.String("error", err.Error()))
 		return nil
 	}
 	canSee, err := rt.appVisibilityFilter(r)
 	if err != nil {
+		rt.logger.Warn("api: attention feed: app visibility failed", slog.String("error", err.Error()))
 		return nil
 	}
 	var items []attention.Item

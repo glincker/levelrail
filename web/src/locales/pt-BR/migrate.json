@@ -244,6 +244,7 @@
     "probeError": "Sem resposta: {{error}}"
   },
   "adopt": {
+    "unreadable": "Contêineres que não puderam ser lidos e não estão na lista: {{n}}. O log do servidor os identifica.",
     "loadError": "Não foi possível ler os contêineres do host",
     "intro": "Prévia somente leitura dos contêineres deste servidor que não são gerenciados aqui. Nada é alterado. Contêineres gerenciados omitidos: {{n}}.",
     "rescan": "Analisar novamente",

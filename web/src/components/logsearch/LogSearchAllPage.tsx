@@ -6,6 +6,7 @@ import { PageHeader } from '../shell/PageHeader'
 import { Input } from '../ui/input'
 import { NativeSelect } from '../ui/native-select'
 import { EmptyState } from '../ui/empty-state'
+import { LoadError } from '../LoadError'
 import {
   useAllLogSearch,
   type AllLogSearchParams,
@@ -19,6 +20,7 @@ import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { formatDateTime } from '@/lib/formatDate'
 import { SearchResultActions } from './SearchResultActions'
 import { ScopedAlerts } from './ScopedAlerts'
+import { LogVolumeChart } from './LogVolumeChart'
 import { LogsAroundLink } from '../LogsAroundLink'
 import { SavedRemoveConfirm, type SavedItem } from '../SavedRemoveConfirm'
 
@@ -103,6 +105,18 @@ export function LogSearchAllPage() {
     })
     window.history.replaceState(null, '', `?${next.toString()}`)
     setSubmitted(searchParams(nq, nl, nr, ns))
+  }
+  const zoom = (fromIso: string, toIso: string) => {
+    if (!submitted) return
+    const next = new URLSearchParams({
+      q: submitted.q,
+      level: submitted.level,
+      source: submitted.sources[0] ?? 'app',
+      from: fromIso,
+      to: toIso,
+    })
+    window.history.replaceState(null, '', `?${next.toString()}`)
+    setSubmitted({ ...submitted, fromIso, toIso })
   }
   const global = (saved.data ?? []).filter((s) => !s.app)
 
@@ -254,6 +268,10 @@ export function LogSearchAllPage() {
             ) : null}
           </div>
 
+          {submitted ? (
+            <LogVolumeChart params={submitted} onSelect={zoom} />
+          ) : null}
+
           {result.isFetching ? (
             <div
               aria-hidden="true"
@@ -268,13 +286,13 @@ export function LogSearchAllPage() {
             </div>
           ) : null}
           {result.isError ? (
-            <EmptyState
-              className="rounded-none border-0 px-(--card-spacing)"
-              kind="error"
-              icon={<SearchGlassIcon className="size-6" />}
-              title={t('errorTitle')}
-              description={result.error.message}
-            />
+            <div className="px-(--card-spacing)">
+              <LoadError
+                title={t('errorTitle')}
+                error={result.error}
+                onRetry={() => void result.refetch()}
+              />
+            </div>
           ) : null}
           {submitted && result.data && !result.isFetching ? (
             result.data.entries.length === 0 ? (

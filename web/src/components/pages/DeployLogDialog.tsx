@@ -10,6 +10,7 @@ import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { pagesDeployLogQueryOptions } from '../../queries/pagesDeployLog'
 import { logTone, type LogTone } from '../../lib/logTone'
 import DeployFailHint from './DeployFailHint'
+import { downloadContent } from '../../lib/download'
 
 const TONE_CLASS: Record<LogTone, string> = {
   error: 'text-destructive',
@@ -45,12 +46,7 @@ export default function DeployLogDialog({
   }, [data?.running, lines.length])
 
   const download = () => {
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `${name}-${deployId}.log`
-    a.click()
-    URL.revokeObjectURL(url)
+    downloadContent(`${name}-${deployId}.log`, text)
   }
 
   return (

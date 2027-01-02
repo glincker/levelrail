@@ -233,11 +233,7 @@ func runAppsDeploysCompare(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("compare deploys for app %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, cmp, func() { printDeployCompareHuman(stdout, cmp) }); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, cmp, func() { printDeployCompareHuman(stdout, cmp) })
 }
 
 // Always prints the not-tracked note, so terminal output matches the JSON and web views.

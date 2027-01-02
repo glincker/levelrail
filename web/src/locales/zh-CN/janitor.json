@@ -95,7 +95,9 @@
     "empty": "隔离区中没有卷。",
     "ready": "可以删除",
     "until": "{{date}} 起可删除",
-    "deleteOff": "自动删除已关闭"
+    "deleteOff": "自动删除已关闭",
+    "showAll": "显示全部（{{n}}）",
+    "showFewer": "收起"
   },
   "policy": {
     "title": "策略",

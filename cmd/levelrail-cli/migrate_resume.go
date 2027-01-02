@@ -13,7 +13,7 @@ import (
 	"github.com/glincker/levelrail/internal/migrationgate"
 )
 
-const resumeFollowEvery = 2 * time.Second
+var resumeFollowEvery = 2 * time.Second
 
 // hasResumeFlag reports whether args ask to resume a migration job.
 func hasResumeFlag(args []string) bool {
@@ -97,7 +97,7 @@ func runMigrateResume(prog string, args []string, stdin io.Reader, stdout, stder
 		return runResumeRetire(ctx, prog, client, job, f, stdout, stderr)
 	}
 	if f.jsonOut {
-		return emitJSON(stdout, stderr, job)
+		return printJSONOrFail(stdout, stderr, job)
 	}
 	printMigrationJob(stdout, prog, job)
 	return exitOK
@@ -161,6 +161,7 @@ func reconnectJob(ctx context.Context, prog string, client *Client, job apiclien
 func followJob(ctx context.Context, client *Client, job apiclient.MigrationJob, f resumeFlags, stdout io.Writer) (apiclient.MigrationJob, error) {
 	deadline := time.Now().Add(f.wait)
 	last := ""
+	guard := newPollGuard()
 	for {
 		if job.Revision != last && !f.jsonOut {
 			_, _ = fmt.Fprintf(stdout, "%s: %d/%d done, %d failed, %s\n", job.ID, job.Done, job.Total, job.Failed, job.Phase)
@@ -177,10 +178,15 @@ func followJob(ctx context.Context, client *Client, job apiclient.MigrationJob, 
 			return job, ctx.Err()
 		case <-time.After(resumeFollowEvery):
 		}
-		var err error
-		if job, err = client.MigrationJob(ctx, job.ID); err != nil {
-			return job, fmt.Errorf("follow migration job: %w", err)
+		next, err := client.MigrationJob(ctx, job.ID)
+		if err != nil {
+			if err = guard.failed(err); err != nil {
+				return job, fmt.Errorf("follow migration job: %w", err)
+			}
+			continue
 		}
+		guard.ok()
+		job = next
 	}
 }
 
@@ -194,7 +200,7 @@ func runResumeRetire(ctx context.Context, prog string, client *Client, job apicl
 		code = exitCheckFailed
 	}
 	if f.jsonOut {
-		if c := emitJSON(stdout, stderr, rep); c != exitOK {
+		if c := printJSONOrFail(stdout, stderr, rep); c != exitOK {
 			return c
 		}
 		return code

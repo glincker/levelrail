@@ -31,11 +31,7 @@ func runSecurityHost(prog string, args []string, stdout, stderr io.Writer, looku
 	if plan {
 		render = func() { printHostPlan(stdout, h) }
 	}
-	if err := renderResult(stdout, of.Format, of.Query, h, render); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, h, render)
 }
 
 const hostUnavailable = "Server checks are not available on this install."

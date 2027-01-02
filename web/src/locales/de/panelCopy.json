@@ -6,7 +6,8 @@
     "network": "Netzwerk",
     "disk": "Datenträger",
     "inOut": "{{rx}} ein / {{tx}} aus",
-    "readWritten": "{{read}} gelesen / {{written}} geschrieben"
+    "readWritten": "{{read}} gelesen / {{written}} geschrieben",
+    "database": "Datenbank"
   },
   "stage": {
     "title": "Schnellnavigation",
@@ -57,7 +58,9 @@
     "delete": "Diese Sitzung löschen",
     "newChat": "Neuer Chat",
     "emptyTitle": "Frag zu deiner Plattform",
-    "emptyDescription": "Logs, Metriken, Deployment-Verlauf und Crashloop-Diagnose werden automatisch gelesen. Alles, was den Zustand ändert (Deployment, Rollback, Neustart), wartet immer auf deine Freigabe."
+    "emptyDescription": "Logs, Metriken, Deployment-Verlauf und Crashloop-Diagnose werden automatisch gelesen. Alles, was den Zustand ändert (Deployment, Rollback, Neustart), wartet immer auf deine Freigabe.",
+    "deleteTitle": "Diesen Chat löschen?",
+    "deleteBody": "Die gesamte Unterhaltung wird entfernt. Dies kann nicht rückgängig gemacht werden."
   },
   "env": {
     "notFound": "Umgebung im Projekt „{{name}}“ nicht gefunden.",

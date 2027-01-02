@@ -422,7 +422,9 @@
       "placement": "Placement",
       "status": "Status",
       "detail": "Detail"
-    }
+    },
+    "search": "Search models by name",
+    "noMatch": "No model matches \"{{term}}\"."
   },
   "row": {
     "loaded": "Loaded",

@@ -63,9 +63,6 @@ func LoadAppFallbackResolver(ctx context.Context, src any, publicHost, app strin
 	return r
 }
 
-// OptedOut reports whether app has no automatic hostname by choice.
-func (r FallbackResolver) OptedOut(app string) bool { return r.optOut[app] }
-
 func loadProviderChoices(ctx context.Context, src any, publicHost string) FallbackResolver {
 	ps, ok := src.(ProviderSource)
 	if !ok {

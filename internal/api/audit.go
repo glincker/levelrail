@@ -161,6 +161,7 @@ var sensitiveContentReadPath = regexp.MustCompile(`^/api/v1/(` +
 	`|apps/[^/]+/pipeline-runs/[^/]+/logs(/stream)?` +
 	`|projects/[^/]+/scoped-pipeline-runs/[^/]+/logs(/stream)?` +
 	`|apps/[^/]+/env/export` +
+	`|apps/[^/]+/inbox/[^/]+/deliveries/[^/]+` +
 	`|dashboards/[^/]+/export` +
 	`|dns/zones/[^/]+/records/export` +
 	`|export` +
@@ -590,8 +591,7 @@ func mcpTagRowAllowed(tokenID string) bool {
 	return w.count <= limit
 }
 
-// auditRequestPath keeps one-time codes out of stored audit paths.
+// auditRequestPath keeps one-time codes and path tokens out of stored audit paths.
 func auditRequestPath(path string) string {
-	redacted, _ := redactAgentSignInCode(path)
-	return redacted
+	return loggablePath(path)
 }

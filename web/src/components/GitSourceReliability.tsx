@@ -18,6 +18,7 @@ import type { GitSourceResource } from '../types/gitSource'
 import { FixAction } from './fixit/FixAction'
 import { GitRepairSection } from './git/GitRepairSection'
 import { GitAutoDeployToggle } from './GitAutoDeployToggle'
+import { setVisibleInterval } from '../lib/pageVisibility'
 
 function when(iso?: string): string {
   return formatDateTime(iso)
@@ -79,12 +80,11 @@ export function GitSourceReliability({
 
   useEffect(() => {
     if (!registering) return
-    const id = setInterval(() => {
+    return setVisibleInterval(() => {
       void queryClient.invalidateQueries({
         queryKey: gitSourceKeys.detail(appName),
       })
     }, REGISTERING_REFRESH_MS)
-    return () => clearInterval(id)
   }, [registering, queryClient, appName])
 
   return (

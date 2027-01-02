@@ -12,15 +12,10 @@ import type { DatabaseListEntry } from '../types/databaseDetail'
 import { ConnectDatabaseDialog } from './ConnectDatabaseDialog'
 import { ConnectHostedDialog } from './ConnectHostedDialog'
 import { CreateDatabaseDialog } from './CreateDatabaseDialog'
+import databasesArt from '@/brand-assets/databases.webp'
 import { DatabasesEnginePicker } from './DatabasesEnginePicker'
 import { DatabasesTable } from './DatabasesTable'
 import { PageBanner, type PageBannerSize } from './PageBanner'
-
-const DatabasesDiagram = lazy(() =>
-  import('./banners/DatabasesDiagram').then((m) => ({
-    default: m.DatabasesDiagram,
-  })),
-)
 
 const SchemaCompareButton = lazy(() =>
   import('./databases/home/SchemaCompareButton').then((m) => ({
@@ -31,7 +26,7 @@ const SchemaCompareButton = lazy(() =>
 function noop() {}
 
 const DESCRIPTION_KEY = {
-  banner: 'databases:banner.description',
+  banner: 'databases:picker.databaseDescription',
   list: 'databases:list.description',
 } as const
 
@@ -66,11 +61,7 @@ export function DatabasesShell({
             <CreateDatabaseDialog />
           </>
         }
-        illustration={
-          <Suspense fallback={null}>
-            <DatabasesDiagram size={size} />
-          </Suspense>
-        }
+        art={empty ? databasesArt : undefined}
         size={size}
       />
       {children}

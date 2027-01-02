@@ -53,7 +53,6 @@ import { pinEntryFor } from '@/lib/paletteBubbleLayout'
 import { usePaletteBubbleLayout } from '../hooks/usePaletteBubbleLayout'
 import { usePaletteLanguage } from '../hooks/usePaletteLanguage'
 import { SaveSearchButton, SaveSearchForm } from './paletteSaveSearch'
-import { TruncatedText } from '@/components/ui/TruncatedText'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // Below this width the preview pane drops out and the list is the only column.
@@ -84,7 +83,7 @@ export function CommandPalette({
     [onOpenChange],
   )
 
-  const [activeIndex, setActiveIndex] = React.useState(0)
+  const [requestedIndex, setActiveIndex] = React.useState(0)
   const [recentKeys, setRecentKeys] = React.useState<string[]>(loadRecentKeys)
   const [recentSearches, setRecentSearches] =
     React.useState<string[]>(loadRecentSearches)
@@ -164,11 +163,16 @@ export function CommandPalette({
     [entries],
   )
 
+  // Async results can shrink while the user has a later match highlighted.
+  const activeIndex = results[requestedIndex] ? requestedIndex : 0
+  if (activeIndex !== requestedIndex) setActiveIndex(activeIndex)
+
   React.useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.isComposing || e.altKey) return
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        setOpen(!open)
+        if (!e.repeat) setOpen(!open)
       }
     }
     window.addEventListener('keydown', handleKeyDown)
@@ -195,6 +199,7 @@ export function CommandPalette({
 
   React.useEffect(() => {
     if (open) {
+      composing.current = false
       const id = window.setTimeout(() => inputRef.current?.focus(), 0)
       return () => window.clearTimeout(id)
     }
@@ -214,6 +219,7 @@ export function CommandPalette({
 
   const clearAll = React.useCallback(() => {
     ps.reset()
+    setActiveIndex(0)
     setPending(null)
     setSaving(false)
     setPanelForced(false)
@@ -314,17 +320,16 @@ export function CommandPalette({
   // On the Canvas shell the idle list is the page actions, so show it without a keypress.
   const shell = useShellMode()
   const onCanvas = shell.available && shell.mode === 'canvas'
-  // Escape peels these off; recents alone do not count, or it could never close.
+  // Only user-opened layers can be peeled away. Canvas context survives Escape.
   const layered =
     panelForced ||
-    hasNodeActions ||
-    onCanvas ||
     step !== null ||
     pending !== null ||
     saving ||
     ps.text !== '' ||
     ps.chips.length > 0
-  const panelOpen = layered || recentKeys.length > 0
+  const panelOpen =
+    layered || hasNodeActions || onCanvas || recentKeys.length > 0
   // Keep the panel mounted until its exit animation ends so it slides away instead of vanishing.
   const [exited, setExited] = React.useState(true)
   if (panelOpen && exited) setExited(false)
@@ -339,6 +344,22 @@ export function CommandPalette({
 
   function handleInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (composing.current || e.nativeEvent.isComposing) return
+    // Holding Enter must never count as a second confirmation.
+    if (e.key === 'Enter' && e.repeat) {
+      e.preventDefault()
+      return
+    }
+    if (pending && e.key === 'Enter') {
+      e.preventDefault()
+      if (!e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+        select(pending, true)
+      }
+      return
+    }
+    if (pending && (e.key === 'Tab' || e.altKey)) return
+    if (pending && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      setPending(null)
+    }
     const item = results[activeIndex]
     const count = results.length
     const digit = /^Digit([1-9])$/.exec(e.code)
@@ -401,20 +422,20 @@ export function CommandPalette({
       if ((e.metaKey || e.ctrlKey) && item?.secondary) {
         item.secondary()
         close()
-      } else if (pending) select(pending, true)
-      else if (item) select(item)
+      } else if (item) select(item)
     } else if (e.key === 'Tab') {
       if (!panelOpen && !e.shiftKey) {
         e.preventDefault()
         setPanelForced(true)
         setActiveIndex(0)
-      } else if (item?.secondary) {
+      } else if (panelOpen && !e.shiftKey && item?.secondary) {
         e.preventDefault()
         item.secondary()
         close()
       }
     } else if (e.key === 'Backspace' && ps.text === '' && lastChip) {
       e.preventDefault()
+      setPending(null)
       ps.popChip()
     } else if (e.key === 'Escape') {
       e.preventDefault()
@@ -533,6 +554,7 @@ export function CommandPalette({
                     aria-label={t('clearInput')}
                     onClick={() => {
                       ps.setInput('')
+                      setPending(null)
                       setActiveIndex(0)
                       inputRef.current?.focus()
                     }}
@@ -557,6 +579,7 @@ export function CommandPalette({
                   onPick={(kind, prefix) => {
                     recordModeUse(kind)
                     ps.setInput(prefix)
+                    setPending(null)
                     setActiveIndex(0)
                     inputRef.current?.focus()
                   }}
@@ -611,14 +634,12 @@ export function CommandPalette({
               {pending ? (
                 <div
                   role="alert"
-                  className="flex items-center gap-2 border-b border-border bg-muted/50 px-3 py-2"
+                  className="flex flex-wrap items-center justify-end gap-2 border-b border-border bg-muted/50 px-3 py-2"
                 >
-                  <div className="min-w-0 flex-1">
-                    <TruncatedText
-                      as="p"
-                      text={t('confirm.title', { action: pending.label })}
-                      className="truncate font-medium"
-                    />
+                  <div className="min-w-0 flex-1 basis-56">
+                    <p className="font-medium wrap-anywhere">
+                      {t('confirm.title', { action: pending.label })}
+                    </p>
                     <p className="text-xs text-muted-foreground">
                       {t('confirm.description')}
                     </p>
@@ -626,11 +647,20 @@ export function CommandPalette({
                   <Button
                     size="sm"
                     variant="ghost"
-                    onClick={() => setPending(null)}
+                    onClick={() => {
+                      setPending(null)
+                      inputRef.current?.focus()
+                    }}
                   >
                     {t('confirm.cancel')}
                   </Button>
-                  <Button size="sm" onClick={() => select(pending, true)}>
+                  <Button
+                    size="sm"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && e.repeat) e.preventDefault()
+                    }}
+                    onClick={() => select(pending, true)}
+                  >
                     {t('confirm.run')}
                   </Button>
                 </div>

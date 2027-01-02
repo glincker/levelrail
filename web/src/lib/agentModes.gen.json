@@ -1,44 +1,44 @@
 {
   "agent-core": {
     "tools": 15,
-    "tokens": 2300,
+    "tokens": 1900,
     "allTools": 15,
-    "allTokens": 2300
+    "allTokens": 1900
   },
   "coding": {
     "tools": 19,
-    "tokens": 2700,
+    "tokens": 2300,
     "allTools": 19,
-    "allTokens": 2700
+    "allTokens": 2300
   },
   "full": {
     "tools": 21,
-    "tokens": 2800,
-    "allTools": 407,
-    "allTokens": 47800
+    "tokens": 2400,
+    "allTools": 431,
+    "allTokens": 46000
   },
   "incident": {
-    "tools": 20,
-    "tokens": 2700,
-    "allTools": 20,
-    "allTokens": 2700
+    "tools": 21,
+    "tokens": 2500,
+    "allTools": 21,
+    "allTokens": 2500
   },
   "read-only": {
     "tools": 15,
-    "tokens": 1800,
-    "allTools": 299,
-    "allTokens": 31900
+    "tokens": 1500,
+    "allTools": 311,
+    "allTokens": 30000
   },
   "review": {
     "tools": 18,
-    "tokens": 2400,
+    "tokens": 2000,
     "allTools": 18,
-    "allTokens": 2400
+    "allTokens": 2000
   },
   "standard": {
     "tools": 19,
-    "tokens": 2500,
-    "allTools": 377,
-    "allTokens": 43500
+    "tokens": 2200,
+    "allTools": 401,
+    "allTokens": 42200
   }
 }

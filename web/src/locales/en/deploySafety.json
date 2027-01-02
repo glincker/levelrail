@@ -132,7 +132,9 @@
     "title": "Pinned rollback targets",
     "empty": "No pinned releases yet. A release is pinned when it takes traffic.",
     "emptyTitle": "No pinned releases",
-    "live": "Live"
+    "live": "Live",
+    "unavailable": "Rollback unavailable",
+    "copyImage": "Copy image {{image}}"
   },
   "rollbackImage": {
     "protected": "Protected",

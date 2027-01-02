@@ -145,3 +145,13 @@ func TestOneShot_OnUpdateSeesFinalSnapshotLast(t *testing.T) {
 		t.Fatalf("last persisted snapshot = %+v", last)
 	}
 }
+
+func TestOneShot_PanickedAttemptCountsAsFailed(t *testing.T) {
+	var mu sync.Mutex
+	var delays []time.Duration
+	snap := noSleepJob(&delays, &mu).Run(context.Background(), OneShotSpec{Completions: 1, Parallelism: 1},
+		func(context.Context, int, int) AttemptOutcome { panic("boom") })
+	if snap.State != OneShotFailed || snap.FailedAttempts != 1 {
+		t.Fatalf("snapshot = %+v, want one failed attempt", snap)
+	}
+}

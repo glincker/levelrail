@@ -253,7 +253,11 @@ func (rt *Router) handleCreateSiteDeployToken(w http.ResponseWriter, r *http.Req
 	}
 	req := createTokenRequest{Name: "pages:" + site + ":" + label, Abilities: []string{AbilityRead, AbilityDeploy}}
 	scope := &store.APITokenScope{Site: &store.APITokenSiteScope{SiteName: site}}
-	rt.libraryCreateToken(w, r, req, agentIdentity{}, ownerID, expiresAt, scope)
+	rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
+	rt.libraryCreateToken(rec, r, req, agentIdentity{}, ownerID, expiresAt, scope)
+	if rec.status == http.StatusCreated {
+		rt.mailAccountChange(r.Context(), ownerID, accountEventTokenCreated)
+	}
 }
 
 // handleListSiteDeployTokens handles GET /api/v1/static-sites/{name}/deploy-tokens.

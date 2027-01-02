@@ -28,6 +28,7 @@ const maxNamedHeldBack = 5
 type composeFolder struct {
 	dir, file, envFile string
 	dryRun, yes        bool
+	policy             composePolicyFlags
 }
 
 // composeFolderPlan is the --dry-run --json shape.
@@ -38,15 +39,14 @@ type composeFolderPlan struct {
 	Bytes       int64    `json:"bytes"`
 	Files       []string `json:"files"`
 	HeldBack    []string `json:"held_back,omitempty"`
+	// Preview is the server's check of the compose file.
+	Preview *apiclient.ComposePreview `json:"preview,omitempty"`
 }
 
 // validate refuses flags a folder deploy cannot honor, so nothing is sent before the user knows.
 func (f composeFolder) validate(profiles []string, node string) error {
 	// ref: 6ad852d4b33e
 	if f.dir == "" {
-		if f.dryRun {
-			return newValidationError("--dry-run lists the files of a folder deploy, add --dir (to check a single file use \"compose preview\")")
-		}
 		return nil
 	}
 	if len(profiles) > 0 || node != "" {
@@ -99,7 +99,7 @@ func (f composeFolder) run(prog string, cmd composeCmd, wf *stackWaitFlags, vari
 	fail := func(err error) (apiclient.ComposeStackDeploy, int, bool) {
 		return apiclient.ComposeStackDeploy{}, reportError(stdout, stderr, cmd.json, err), true
 	}
-	ctx, app := context.Background(), cmd.args[0]
+	ctx, app := f.policy.context(context.Background()), cmd.args[0]
 	maxBytes, err := uploadMaxBytes(lookupEnv)
 	if err != nil {
 		return fail(err)
@@ -123,11 +123,29 @@ func (f composeFolder) run(prog string, cmd composeCmd, wf *stackWaitFlags, vari
 		for _, e := range plan.Files {
 			out.Files = append(out.Files, e.Path)
 		}
-		return res, renderCompose(stdout, stderr, cmd, out, func() {
+		data, err := os.ReadFile(filepath.Join(plan.Root, filepath.FromSlash(composePath))) //nolint:gosec // a file the scan listed inside --dir
+		if err != nil {
+			return fail(fmt.Errorf("read %s: %w", composePath, err))
+		}
+		preview, err := cmd.client.PreviewCompose(context.Background(), data, nil, app, nil)
+		if err != nil {
+			_, _ = fmt.Fprintf(stderr, "  no preview from the server: %v\n", err)
+		} else {
+			out.Preview = &preview
+		}
+		code = renderCompose(stdout, stderr, cmd, out, func() {
 			for _, p := range out.Files {
 				_, _ = fmt.Fprintln(stdout, p)
 			}
-		}), true
+			for _, e := range preview.Errors {
+				_, _ = fmt.Fprintf(stdout, "error: %s\n", e)
+			}
+			printComposeVerdict(stdout, preview)
+		})
+		if code == exitOK && out.Preview != nil && (!preview.Valid || preview.Verdict == "blocked") {
+			code = exitValidation
+		}
+		return res, code, true
 	}
 	if !cmd.json && !f.yes && !ciMode && isTerminal(stdinSource) && !confirmUp(stdinSource, stderr) {
 		_, _ = fmt.Fprintln(stderr, "cancelled, nothing uploaded")

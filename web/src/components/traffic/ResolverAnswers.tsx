@@ -1,4 +1,3 @@
-import { EmptyState } from '@/components/ui/empty-state'
 import { useTranslation } from 'react-i18next'
 import {
   CircleAlertGlassIcon,
@@ -26,8 +25,8 @@ const MATCH_ICON: Record<ResolverMatch, UiIcon> = {
 }
 
 const MATCH_TONE: Record<ResolverMatch, string> = {
-  matches: 'text-green-700 dark:text-green-300',
-  different: 'text-amber-800 dark:text-amber-300',
+  matches: 'text-tone-success',
+  different: 'text-tone-warning',
   noAnswer: 'text-muted-foreground',
 }
 
@@ -54,14 +53,29 @@ export function ResolverAnswers({
 
   return (
     <div className={cn('space-y-2', className)}>
-      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-        <p aria-live="polite">
-          {checking
-            ? t('resolvers.checking')
-            : ageLabel
-              ? t('resolvers.lastChecked', { age: ageLabel })
-              : null}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <div className="space-y-1">
+          {resolvers.length === 0 ? (
+            <div className="space-y-1">
+              <p className="flex items-center gap-2 text-sm text-foreground">
+                <InboxGlassIcon
+                  aria-hidden="true"
+                  className="size-5 shrink-0"
+                />
+                {t('resolvers.empty')}
+              </p>
+              <p>{t('resolvers.emptyHint')}</p>
+            </div>
+          ) : null}
+          {ageLabel ? (
+            <p className="tabular-nums">
+              {t('resolvers.lastChecked', { age: ageLabel })}
+            </p>
+          ) : null}
+          <span className="sr-only" role="status">
+            {checking ? t('resolvers.checking') : null}
+          </span>
+        </div>
         <Button
           type="button"
           variant="outline"
@@ -79,13 +93,7 @@ export function ResolverAnswers({
           {checking ? t('resolvers.checking') : t('resolvers.recheck')}
         </Button>
       </div>
-      {resolvers.length === 0 ? (
-        <EmptyState
-          compact
-          icon={<InboxGlassIcon className="size-5" />}
-          title={t('resolvers.empty')}
-        />
-      ) : (
+      {resolvers.length === 0 ? null : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">{t('resolvers.caption')}</caption>
@@ -107,18 +115,24 @@ export function ResolverAnswers({
                 const match = resolverMatch(r, expected)
                 const MatchIcon = MATCH_ICON[match]
                 return (
-                  <tr key={r.name} className="border-t border-border">
-                    <th scope="row" className="py-1.5 pr-3 font-medium">
+                  <tr key={r.name} className="border-t border-border align-top">
+                    <th
+                      scope="row"
+                      className="py-1.5 pr-3 font-medium wrap-anywhere"
+                    >
                       {r.name}
                     </th>
-                    <td className="py-1.5 pr-3 font-mono text-[13px] break-all">
+                    <td className="py-1.5 pr-3 font-mono text-xs wrap-anywhere whitespace-pre-line">
                       {r.addresses && r.addresses.length > 0
-                        ? r.addresses.join(', ')
+                        ? r.addresses.join('\n')
                         : (r.error ?? t('resolvers.noAnswer'))}
                     </td>
                     <td className={cn('py-1.5', MATCH_TONE[match])}>
-                      <span className="inline-flex items-center gap-1">
-                        <MatchIcon aria-hidden="true" className="size-5" />
+                      <span className="inline-flex items-start gap-1">
+                        <MatchIcon
+                          aria-hidden="true"
+                          className="size-5 shrink-0"
+                        />
                         {t(`resolvers.${match}`)}
                       </span>
                     </td>

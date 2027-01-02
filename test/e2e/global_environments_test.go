@@ -66,7 +66,7 @@ func TestGlobalEnvironments_Live_GrantedUserCannotSeeOtherEnvironment(t *testing
 		t.Fatalf("create role: status = %d, body = %s", status, body)
 	}
 	roleID := decodeField(t, body, "id")
-	const email, password = "e2e-genv-guest@example.com", "e2e-genv-guest-correct-horse" //nolint:gosec // test fixture credential, not a real secret
+	const email, password = "e2e-genv-guest@example.com", "maple-kettle-correct-horse" //nolint:gosec // test fixture credential, not a real secret
 	status, body = requestJSON(t, admin, http.MethodPost, server.URL+"/api/v1/auth/users",
 		`{"email":"`+email+`","password":"`+password+`","role_id":"`+roleID+`"}`)
 	if status != http.StatusCreated {

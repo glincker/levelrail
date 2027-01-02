@@ -59,9 +59,10 @@ func secretNames(secrets map[string]string) []string {
 // ciRunVars name the run id of each CI, in the order they are tried.
 var ciRunVars = []struct{ env, attemptEnv, prefix string }{
 	{"GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "gh:"},
-	{"CI_PIPELINE_ID", "", "ci:"},
-	{"CIRCLE_WORKFLOW_ID", "", "circle:"},
-	{"BUILDKITE_BUILD_ID", "", "buildkite:"},
+	// A retried job keeps the run id, so its own id tells the retry apart.
+	{"CI_PIPELINE_ID", "CI_JOB_ID", "ci:"},
+	{"CIRCLE_WORKFLOW_ID", "CIRCLE_BUILD_NUM", "circle:"},
+	{"BUILDKITE_BUILD_ID", "BUILDKITE_JOB_ID", "buildkite:"},
 	{"BUILD_TAG", "", "jenkins:"},
 }
 

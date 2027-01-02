@@ -1,0 +1,39 @@
+{
+  "tab": "覆盖情况",
+  "title": "我会收到通知吗？",
+  "description": "应用或数据库出故障时会通知谁。",
+  "loading": "正在加载告警覆盖情况",
+  "loadFailed": "无法加载告警覆盖情况",
+  "empty": "还没有应用或数据库。",
+  "resource": "资源",
+  "enable": "启用",
+  "enableFor": "为 {{name}} 启用{{failure}}告警",
+  "allCovered": "每种故障都会通知到人。",
+  "gaps": "无人知晓：{{silent}} 项无接收方，{{off}} 项未启用。",
+  "onlyGaps": "仅看缺口",
+  "sendTo": "发送到",
+  "addChannel": "添加通知渠道后才能启用告警",
+  "note": "未计入静默和维护窗口。启用数据库告警会覆盖所有数据库。",
+  "state": {
+    "covered": "已覆盖",
+    "silent": "无接收方",
+    "off": "未启用"
+  },
+  "type": {
+    "app": "应用",
+    "database": "数据库"
+  },
+  "failure": {
+    "down": "宕机",
+    "crash_loop": "崩溃循环",
+    "deploy_failed": "部署失败",
+    "backup_failed": "备份失败",
+    "disk": "磁盘"
+  },
+  "reason": {
+    "unsupported": "不适用",
+    "no_volume": "没有卷",
+    "no_schedule": "没有备份计划",
+    "defaults_off": "默认告警已关闭"
+  }
+}

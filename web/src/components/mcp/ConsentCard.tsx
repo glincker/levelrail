@@ -202,7 +202,7 @@ function ConsentBody({
         <div
           className={
             sensitive
-              ? 'space-y-1 rounded-lg border border-tone-warning bg-tone-warning-soft p-3 text-sm'
+              ? 'space-y-1 rounded-xl border border-tone-warning bg-tone-warning-soft p-3 text-sm'
               : 'space-y-1 rounded-lg border border-border p-3 text-sm'
           }
         >

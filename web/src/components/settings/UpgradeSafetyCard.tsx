@@ -48,7 +48,7 @@ export function UpgradeSafetyError({
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-tone-danger-border bg-tone-danger-soft p-3 text-sm"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-tone-danger-border bg-tone-danger-soft p-3 text-sm"
     >
       <CircleAlertGlassIcon aria-hidden className="size-5 text-tone-danger" />
       <span className="min-w-0 flex-1">

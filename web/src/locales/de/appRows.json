@@ -181,6 +181,7 @@
     "choose": "Symbol für {{name}} wählen",
     "label": "App-Symbol"
   },
+  "deployWarning": "Deploy-Warnung",
   "imageUnverified": "Image nicht geprüft",
   "statusChips": {
     "filter": "Nach Status filtern",

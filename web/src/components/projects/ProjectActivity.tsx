@@ -32,6 +32,7 @@ import {
   fetchAppChanges,
   type AppChange,
 } from '../../queries/appChanges'
+import { limitAppRead } from '../../queries/appFanOut'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Env seeds the window and page size; the API caps the window at 24h.
@@ -66,7 +67,8 @@ export function ProjectActivity({ apps }: Readonly<{ apps: string[] }>) {
   const results = useQueries({
     queries: apps.map((app) => ({
       queryKey: appChangesKeys.one(app, '', WINDOW),
-      queryFn: ({ signal }) => fetchAppChanges(app, '', WINDOW, signal),
+      queryFn: ({ signal }) =>
+        limitAppRead(() => fetchAppChanges(app, '', WINDOW, signal), signal),
       retry: false,
       staleTime: pollMs('steady'),
     })),

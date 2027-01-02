@@ -10,7 +10,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { toast, useUndoable } from '@/components/ui/toast'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { apiRequest } from '../lib/apiRequest'
 import {
   sanitizeViewFilter,
   type SavedView,
@@ -19,22 +19,6 @@ import {
 } from '../lib/savedViews'
 import { migrateLocalAppViews } from '../lib/migrateLocalAppViews'
 import { ClipReveal } from '@/components/ui/ClipReveal'
-
-async function viewsRequest<T>(
-  url: string,
-  init: RequestInit | undefined,
-  what: string,
-): Promise<T> {
-  const res = await fetch(url, init)
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${res.status}`),
-    )
-  }
-  if (res.status === 204) return undefined as T
-  return (await res.json()) as T
-}
 
 const viewsKey = (list: SavedViewList) => ['saved-views', list] as const
 
@@ -55,11 +39,10 @@ export function SavedViewsMenu({
   const views = useQuery({
     queryKey: viewsKey(list),
     queryFn: ({ signal }) =>
-      viewsRequest<{ views: SavedView[] }>(
-        `/api/v1/saved-views?list=${list}`,
-        { signal },
-        'list saved views',
-      ).then((r) => r.views),
+      apiRequest<{ views: SavedView[] }>(`/api/v1/saved-views?list=${list}`, {
+        signal,
+        fallbackMessage: 'list saved views failed',
+      }).then((r) => r.views),
     staleTime: 30_000,
   })
   const invalidate = () => qc.invalidateQueries({ queryKey: viewsKey(list) })
@@ -70,24 +53,19 @@ export function SavedViewsMenu({
       filter: ViewFilter
       shared: 'private' | 'team'
     }) =>
-      viewsRequest<SavedView>(
-        '/api/v1/saved-views',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        },
-        'save view',
-      ),
+      apiRequest<SavedView>('/api/v1/saved-views', {
+        method: 'POST',
+        body,
+        fallbackMessage: 'save view failed',
+      }),
     onSuccess: invalidate,
   })
   const remove = useMutation({
     mutationFn: (id: string) =>
-      viewsRequest<undefined>(
-        `/api/v1/saved-views/${encodeURIComponent(id)}`,
-        { method: 'DELETE' },
-        'delete view',
-      ),
+      apiRequest<undefined>(`/api/v1/saved-views/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        fallbackMessage: 'delete view failed',
+      }),
     onSuccess: invalidate,
   })
 
@@ -103,15 +81,11 @@ export function SavedViewsMenu({
         .map((v) => [v.name, sanitizeViewFilter(list, v.filter)]),
     )
     migrateLocalAppViews(existing, (draft) =>
-      viewsRequest<SavedView>(
-        '/api/v1/saved-views',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...draft, list, shared: 'private' }),
-        },
-        'migrate view',
-      ),
+      apiRequest<SavedView>('/api/v1/saved-views', {
+        method: 'POST',
+        body: { ...draft, list, shared: 'private' },
+        fallbackMessage: 'migrate view failed',
+      }),
     )
       .then((moved) => {
         if (moved > 0) void qc.invalidateQueries({ queryKey: viewsKey(list) })

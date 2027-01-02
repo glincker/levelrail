@@ -64,7 +64,7 @@ func runLANDNSStatus(prog string, args []string, stdout, stderr io.Writer, looku
 			_, _ = fmt.Fprintln(stdout, "no local DNS server is connected")
 			return
 		}
-		_, _ = fmt.Fprintf(stdout, "server:   %s (%s)\nzone:     %s\naddress:  %s\n", st.URL, st.Kind, st.Zone, dashIfEmpty(st.EffectiveAddress))
+		_, _ = fmt.Fprintf(stdout, "server:   %s (%s)\nzone:     %s\naddress:  %s\n", st.URL, st.Kind, st.Zone, orDash(st.EffectiveAddress))
 		for _, r := range st.Records {
 			_, _ = fmt.Fprintf(stdout, "name:     %s -> %s\n", r.Name, r.Value)
 		}

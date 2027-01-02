@@ -22,18 +22,20 @@ export function ProfileCards({
   value,
   onSelect,
   results,
+  legend,
 }: {
   value: ProfileId | null
   onSelect: (id: ProfileId) => void
   /** One plain line per profile: what people will notice. */
   results: Record<ProfileId, string>
+  legend?: string
 }) {
   const { t } = useTranslation('sso')
   const name = useId()
   return (
     <fieldset className="@container/profiles">
       <legend className="mb-2 text-sm font-medium">
-        {t('policy.form.start')}
+        {legend ?? t('policy.form.start')}
       </legend>
       <div className="grid gap-2 @xl/profiles:grid-cols-3">
         {PROFILE_IDS.map((id) => (

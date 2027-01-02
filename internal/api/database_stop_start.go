@@ -222,6 +222,9 @@ func (rt *Router) handleStartDatabase(w http.ResponseWriter, r *http.Request) {
 	} else if errors.Is(err, store.ErrDatabaseUpgradeActive) {
 		writeError(w, http.StatusConflict, databaseUpgradingMessage)
 		return
+	} else if errors.Is(err, store.ErrDatabaseRestoreHeld) {
+		writeError(w, http.StatusConflict, err.Error())
+		return
 	} else if err != nil {
 		rt.logger.Error("api: start database failed", slog.String("error", err.Error()), slog.String("name", name))
 		writeError(w, http.StatusInternalServerError, "internal error")
@@ -235,9 +238,14 @@ func (rt *Router) handleStartDatabase(w http.ResponseWriter, r *http.Request) {
 	rt.reloadAndWriteDatabase(w, r, name, "start database")
 }
 
-// databaseConditionWriter records a condition outside a reconcile pass.
-type databaseConditionWriter interface {
+// conditionWriter records a condition outside a reconcile pass.
+type conditionWriter interface {
 	UpsertConditions(ctx context.Context, controllerName string, conditions []reconcile.Condition) error
+}
+
+// storeCondition is the one way handlers write a condition, redacted like those the engine stores.
+func storeCondition(ctx context.Context, w conditionWriter, controllerName string, cond reconcile.Condition) error {
+	return w.UpsertConditions(ctx, controllerName, reconcile.RedactConditions([]reconcile.Condition{cond}))
 }
 
 // handleRestartDatabase replaces a running database's container.
@@ -294,10 +302,10 @@ func (rt *Router) handleRestartDatabase(w http.ResponseWriter, r *http.Request) 
 		}
 	}
 	// The stored Ready belongs to the old container, so a waiter must not see it.
-	if cw, ok := rt.deploys.(databaseConditionWriter); ok {
-		if err := cw.UpsertConditions(ctx, databaseControllerName(name), []reconcile.Condition{{
+	if cw, ok := rt.deploys.(conditionWriter); ok {
+		if err := storeCondition(ctx, cw, databaseControllerName(name), reconcile.Condition{
 			Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionUnknown, Reason: "Restarting",
-		}}); err != nil {
+		}); err != nil {
 			rt.logger.Warn("api: record database restart condition failed", slog.String("name", name), slog.String("error", err.Error()))
 		}
 	}

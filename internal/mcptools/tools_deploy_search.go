@@ -10,7 +10,7 @@ import (
 )
 
 type findDeploysInput struct {
-	Ref string `json:"ref" jsonschema:"commit SHA, #PR number, branch or commit message text"`
+	Ref string `json:"ref" jsonschema:"SHA, #PR, branch or message text"`
 	App string `json:"app,omitempty" jsonschema:"only this app"`
 }
 
@@ -18,7 +18,7 @@ func registerDeploySearchTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: b97ed05867ad
 	addTool(server, &mcp.Tool{
 		Name:        "find_deploy",
-		Description: "Where a commit, pull request or branch is live: per app and environment state, and environments still missing it.",
+		Description: "Where a commit, PR or branch is live or missing, per app and environment.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in findDeploysInput) (*mcp.CallToolResult, apiclient.DeployFindResult, error) {
 		res, err := client.FindDeploys(ctx, in.Ref, in.App)
 		if err != nil {

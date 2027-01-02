@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { LoadError } from '@/components/LoadError'
+import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { usePITRStatus } from '../queries/pitr'
@@ -186,6 +188,7 @@ export function MajorUpgradeCard({ database }: { database: DatabaseResource }) {
             variant="destructive"
             disabled={
               start.isPending ||
+              !history.data ||
               running ||
               pitrOn ||
               version.trim() === '' ||
@@ -244,7 +247,14 @@ export function MajorUpgradeCard({ database }: { database: DatabaseResource }) {
         <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight)">
           {t('majorUpgrade.history')}
         </h3>
-        {history.data && history.data.length > 0 ? (
+        {history.isError && !history.data ? (
+          <LoadError
+            error={history.error}
+            onRetry={() => void history.refetch()}
+          />
+        ) : !history.data ? (
+          <Skeleton className="h-10 w-full" />
+        ) : history.data.length > 0 ? (
           <ul className="text-sm">
             {history.data.map((u) => (
               <HistoryRow key={u.id} upgrade={u} name={name} />

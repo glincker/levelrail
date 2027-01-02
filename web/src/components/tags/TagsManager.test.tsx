@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import commonEn from '../../locales/en/common.json'
 import tagsEn from '../../locales/en/tags.json'
+import listFilterEn from '../../locales/en/listFilter.json'
 import { TagsManager } from './TagsManager'
 
 const abilities = vi.hoisted(() => ({ write: true }))
@@ -37,9 +38,11 @@ const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['common', 'tags'],
+  ns: ['common', 'tags', 'listFilter'],
   defaultNS: 'common',
-  resources: { en: { common: commonEn, tags: tagsEn } },
+  resources: {
+    en: { common: commonEn, tags: tagsEn, listFilter: listFilterEn },
+  },
   interpolation: { escapeValue: false },
 })
 
@@ -150,5 +153,15 @@ describe('TagsManager', () => {
     expect(link.getAttribute('href')).toBe('/apps/web')
     expect(screen.queryByRole('button', { name: 'Rename env:prod' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Delete env:prod' })).toBeNull()
+  })
+
+  it('filters tags by name', async () => {
+    renderPage()
+    await userEvent.type(
+      await screen.findByRole('searchbox', { name: 'Filter the list' }),
+      'team',
+    )
+    expect(screen.getByText('team:web')).toBeTruthy()
+    expect(screen.queryByText('env:prod')).toBeNull()
   })
 })

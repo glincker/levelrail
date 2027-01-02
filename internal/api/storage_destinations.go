@@ -126,6 +126,8 @@ type storageDestinationRequest struct {
 	UseConnection string `json:"use_connection,omitempty"`
 	// Verify runs the put/get/delete probe before saving and rejects a failing destination.
 	Verify bool `json:"verify,omitempty"`
+	// CheckOnly runs that probe and returns its steps without saving (create only).
+	CheckOnly bool `json:"check_only,omitempty"`
 
 	// Kind is "s3" (default) or "agent". An agent destination needs NodeID and Directory, no credentials.
 	Kind       string `json:"kind,omitempty"`
@@ -298,6 +300,18 @@ func (rt *Router) handleCreateStorageDestination(w http.ResponseWriter, r *http.
 	if !decodeReq(w, r, &req) {
 		return
 	}
+	if req.CheckOnly && req.Kind == storageKindAgent {
+		writeError(w, http.StatusBadRequest, "check_only is for S3-compatible destinations")
+		return
+	}
+	// Any request that probes is limited, before validation, which already resolves the host name.
+	if (req.CheckOnly || req.Verify) && !rt.allowTargetCheck(r) {
+		writeError(w, http.StatusTooManyRequests, "too many destination tests, try again in a minute")
+		return
+	}
+	if req.CheckOnly {
+		setAuditDetail(w, map[string]string{"preset": req.Preset, "check_only": "true"})
+	}
 	if req.Kind == storageKindAgent {
 		rt.createAgentStorageDestination(w, r, d, req)
 		return
@@ -318,7 +332,7 @@ func (rt *Router) handleCreateStorageDestination(w http.ResponseWriter, r *http.
 		return
 	}
 	preset, _ := objectstore.PresetByID(req.Preset)
-	if req.Verify {
+	if req.Verify || req.CheckOnly {
 		probeReq := req
 		if req.UseConnection != "" {
 			t := store.BackupTarget{Provider: preset.Provider, Endpoint: res.Endpoint, Region: res.Region, Bucket: req.Bucket}
@@ -332,7 +346,12 @@ func (rt *Router) handleCreateStorageDestination(w http.ResponseWriter, r *http.
 				return
 			}
 		}
-		if probe := suggestPathStyle(verifyStorageRequest(r.Context(), probeReq, res, pathStyle), res.Endpoint, pathStyle); !probe.OK {
+		probe := suggestPathStyle(verifyStorageRequest(r.Context(), probeReq, res, pathStyle), res.Endpoint, pathStyle)
+		if req.CheckOnly {
+			writeJSON(w, http.StatusOK, probe)
+			return
+		}
+		if !probe.OK {
 			writeError(w, http.StatusBadRequest, "connection test failed ("+probe.Reason+"): "+probe.Message)
 			return
 		}
@@ -440,6 +459,10 @@ func (rt *Router) handleUpdateStorageDestination(w http.ResponseWriter, r *http.
 	}
 	if req.UseConnection != "" {
 		writeError(w, http.StatusBadRequest, "use_connection applies only when a destination is added")
+		return
+	}
+	if req.CheckOnly {
+		writeError(w, http.StatusBadRequest, "check_only applies only when a destination is added")
 		return
 	}
 	if !rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusBadRequest, "unknown node_id"), nodeRef(strings.TrimSpace(req.NodeID))) {

@@ -348,6 +348,9 @@ func (p *Pipeline) saveDesired(ctx context.Context, req Request, desired store.D
 	if errors.Is(err, store.ErrDesiredImageRefused) {
 		err = errors.Join(err, p.setGateBlocked(ctx, req, true))
 	}
+	if err == nil && req.AfterSave != nil {
+		err = req.AfterSave(ctx, desired.Name)
+	}
 	return false, err
 }
 

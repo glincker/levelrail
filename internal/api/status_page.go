@@ -47,6 +47,13 @@ type StatusPageStore interface {
 	ListStatusIncidentUpdates(ctx context.Context) ([]store.StatusIncidentUpdate, error)
 	ListPublicStatusIncidentUpdates(ctx context.Context) ([]store.StatusIncidentUpdate, error)
 	GetPublicStatusIncident(ctx context.Context, id string) (store.StatusIncident, error)
+	ListStatusPages(ctx context.Context) ([]store.StatusSubPage, error)
+	GetStatusPage(ctx context.Context, id string) (store.StatusSubPage, error)
+	GetStatusPageBySlug(ctx context.Context, slug string) (store.StatusSubPage, error)
+	SaveStatusPage(ctx context.Context, p store.StatusSubPage) error
+	DeleteStatusPage(ctx context.Context, id string) error
+	StatusComponentPages(ctx context.Context) (map[string]string, error)
+	SetStatusPageComponents(ctx context.Context, pageID string, componentIDs []string) error
 }
 
 // StatusPageViewer builds the public view. *statuspage.Service satisfies it.
@@ -54,6 +61,7 @@ type StatusPageViewer interface {
 	View(ctx context.Context) (statuspage.View, error)
 	PreviewView(ctx context.Context) (statuspage.View, error)
 	History(ctx context.Context) (statuspage.View, error)
+	PageView(ctx context.Context, p store.StatusSubPage, history bool) (statuspage.View, error)
 	Enabled(ctx context.Context) (bool, error)
 	Invalidate()
 }
@@ -176,6 +184,8 @@ type statusSettingsResource struct {
 	NoIndex      bool   `json:"noindex"`
 	PoweredBy    bool   `json:"powered_by"`
 	PublicPath   string `json:"public_path"`
+	// PasswordProtected reports that a password is set; the hash is never returned.
+	PasswordProtected bool `json:"has_password"`
 }
 
 // statusSettingsRequest uses pointers for the branding fields so a client
@@ -191,6 +201,8 @@ type statusSettingsRequest struct {
 	Website      *string `json:"website"`
 	NoIndex      *bool   `json:"noindex"`
 	PoweredBy    *bool   `json:"powered_by"`
+	// Password sets the public page password; empty removes it, omitted keeps it.
+	Password *string `json:"password"`
 	// ConfirmDashboardRisk accepts that the host may be an unseen tunnel or proxy name.
 	ConfirmDashboardRisk bool `json:"confirm_dashboard_risk"`
 }
@@ -228,6 +240,23 @@ func validateStatusBranding(ctx context.Context, s *store.StatusPageSettings, t 
 	return ""
 }
 
+// validateStatusBrandingPatch trims and checks only the branding fields a request sends. It may
+// resolve DNS, so call it before taking saveMu.
+func validateStatusBrandingPatch(ctx context.Context, accent, logoURL, about, website *string) string {
+	var s store.StatusPageSettings
+	fields := []struct{ req, dst *string }{{accent, &s.Accent}, {logoURL, &s.LogoURL}, {about, &s.About}, {website, &s.Website}}
+	for _, f := range fields {
+		setIf(f.dst, f.req)
+	}
+	msg := validateStatusBranding(ctx, &s, statuspage.TuningFromEnv())
+	for _, f := range fields {
+		if f.req != nil {
+			*f.req = *f.dst
+		}
+	}
+	return msg
+}
+
 func (rt *Router) handleGetStatusPage(w http.ResponseWriter, r *http.Request) {
 	if !rt.statusPageReady(w) {
 		return
@@ -239,7 +268,8 @@ func (rt *Router) handleGetStatusPage(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, statusSettingsResource{Enabled: s.Enabled, Title: s.Title, Description: s.Description,
 		CustomDomain: s.CustomDomain, Accent: s.Accent, LogoURL: s.LogoURL, About: s.About, Website: s.Website,
-		NoIndex: s.NoIndex, PoweredBy: s.PoweredBy, PublicPath: statuspage.PagePath})
+		NoIndex: s.NoIndex, PoweredBy: s.PoweredBy, PublicPath: statuspage.PagePath,
+		PasswordProtected: s.PasswordHash != ""})
 }
 
 func (rt *Router) handlePutStatusPage(w http.ResponseWriter, r *http.Request) {
@@ -264,6 +294,12 @@ func (rt *Router) handlePutStatusPage(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, domainErr.Error())
 		return
 	}
+	if msg := validateStatusBrandingPatch(r.Context(), req.Accent, req.LogoURL, req.About, req.Website); msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
+	rt.statusHost.saveMu.Lock()
+	defer rt.statusHost.saveMu.Unlock()
 	next, err := rt.statusPage.GetStatusPageSettings(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: save status page settings: load failed", err)
@@ -290,8 +326,7 @@ func (rt *Router) handlePutStatusPage(w http.ResponseWriter, r *http.Request) {
 	setIf(&next.Website, req.Website)
 	setIf(&next.NoIndex, req.NoIndex)
 	setIf(&next.PoweredBy, req.PoweredBy)
-	if msg := validateStatusBranding(r.Context(), &next, statuspage.TuningFromEnv()); msg != "" {
-		writeError(w, http.StatusBadRequest, msg)
+	if !rt.applyStatusPassword(w, &next.PasswordHash, req.Password) {
 		return
 	}
 	if err = rt.statusPage.SaveStatusPageSettings(r.Context(), next); err != nil {
@@ -301,6 +336,27 @@ func (rt *Router) handlePutStatusPage(w http.ResponseWriter, r *http.Request) {
 	rt.statusView.Invalidate()
 	rt.statusHost.invalidate()
 	rt.handleGetStatusPage(w, r)
+}
+
+// applyStatusPassword changes *hash as the request asks: nil keeps it, empty
+// removes it. It reports false after writing the error response.
+func (rt *Router) applyStatusPassword(w http.ResponseWriter, hash, password *string) bool {
+	switch {
+	case password == nil:
+	case *password == "":
+		*hash = ""
+	case len(*password) < statusPasswordMin || len(*password) > statusPasswordMax:
+		writeError(w, http.StatusBadRequest, "password must be 8 to 72 characters")
+		return false
+	default:
+		hashed, err := hashPassword(*password)
+		if err != nil {
+			rt.internalError(w, "api: save status page password: hash failed", err)
+			return false
+		}
+		*hash = string(hashed)
+	}
+	return true
 }
 
 func (rt *Router) handleStatusPagePreview(w http.ResponseWriter, r *http.Request) {

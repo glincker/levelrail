@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/envredact"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -203,7 +204,12 @@ func (rt *Router) buildProjectClonePlan(r *http.Request, src store.Project, req 
 	}
 	suffix := rt.clonePlaceholderSuffix(ctx)
 	for i := range svcs {
-		app, clone := cloneService(svcs[i], rename, req.Include, suffix, plan)
+		protected, err := rt.carriedEnvSettings(ctx, svcs[i].Name)
+		if err != nil {
+			rt.logger.Warn("api: clone project: read env settings failed", slog.String("error", err.Error()))
+			return nil, http.StatusInternalServerError, "internal error"
+		}
+		app, clone := cloneService(svcs[i], protected, rename, req.Include, suffix, plan)
 		// Registry credentials and vault refs resolve to secrets: only a sensitive reader of the source keeps them.
 		if req.Include.Settings {
 			deniedSecret, derr := rt.firstDeniedRef(r, AbilityReadSensitive, []resourceRef{appRef(svcs[i].Name)})
@@ -315,8 +321,9 @@ func firstFreeName(want, sep string, used func(string) bool) string {
 }
 
 // cloneService builds the new desired service and records, on the plan,
-// every secret key that needs a value and every item left behind.
-func cloneService(src store.DesiredService, rename map[string]string, inc projectCloneInclude, suffix string, plan *projectClonePlan) (projectCloneApp, store.DesiredService) {
+// every secret key that needs a value and every item left behind. protected is
+// the source's variable protection, nil when it has none.
+func cloneService(src store.DesiredService, protected *store.AppEnvSettings, rename map[string]string, inc projectCloneInclude, suffix string, plan *projectClonePlan) (projectCloneApp, store.DesiredService) {
 	name := rename[src.Name]
 	// Kind marks a build-only repository and must survive both clone paths.
 	out := store.DesiredService{Name: name, Image: src.Image, Port: src.Port, Kind: src.Kind}
@@ -328,6 +335,7 @@ func cloneService(src store.DesiredService, rename map[string]string, inc projec
 		out.ProjectID, out.EnvironmentID = "", ""
 		out.HostPort, out.PublishedPorts = nil, nil
 		out.BindAddress = cloneBind(src.BindAddress)
+		out.Runtime = cloneRuntime(src.Runtime)
 		out.PreviewEnvOverrides, out.NextCache, out.NextImageCache = nil, "", ""
 		out.AppID, out.Incarnation, out.MaintenanceHold = "", "", ""
 		out.IsTrial = false
@@ -371,6 +379,9 @@ func cloneService(src store.DesiredService, rename map[string]string, inc projec
 	if src.HostPort != nil || len(src.PublishedPorts) > 0 {
 		skip("host ports", "would collide with the source app")
 	}
+	if inc.Settings && src.Runtime != nil && slices.ContainsFunc(src.Runtime.Networks, func(n spec.ServiceNetwork) bool { return n.Subnet != "" }) {
+		skip("network addresses", "fixed subnets and addresses would collide with the source app")
+	}
 	secrets := map[string]bool{}
 	for _, s := range src.SecretEnv {
 		secrets[s.Name] = true
@@ -382,7 +393,7 @@ func cloneService(src store.DesiredService, rename map[string]string, inc projec
 	for k, v := range src.Env {
 		switch {
 		case !inc.EnvVars:
-		case envredact.SensitiveName(k) || envredact.SensitiveValue(k, v):
+		case envredact.SensitiveName(k) || envredact.SensitiveValue(k, v) || (protected != nil && protected.SensitiveOverrides[k]):
 			if !secrets[k] {
 				out.SecretEnv = append(out.SecretEnv, store.SecretEnvRef{Name: k})
 				secrets[k] = true

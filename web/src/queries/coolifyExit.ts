@@ -29,6 +29,15 @@ export interface ExitWave {
   apps: { name: string; domains?: string[] }[]
 }
 
+export interface ExitMemory {
+  verdict: 'fits' | 'does_not_fit' | 'unknown'
+  limit_bytes: number
+  apps: number
+  apps_without_limit: number
+  databases: number
+  available_bytes?: number
+}
+
 export interface CoolifyExitReport {
   mode: 'dry-run' | 'verify'
   rows: ExitRow[]
@@ -37,6 +46,7 @@ export interface CoolifyExitReport {
   checklist: ExitStep[]
   notes?: string[]
   ready_to_retire: boolean
+  memory?: ExitMemory
 }
 
 export const coolifyExitKeys = {

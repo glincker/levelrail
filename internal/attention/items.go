@@ -144,6 +144,9 @@ var kindInfos = map[string]kindInfo{
 	KindScheduleFailing:         {"Scheduled work on %s is failing", "Open the app, fix the cause and run it again", linkApps, true},
 	KindSleepScheduleFailing:    {"Sleep schedule %s is failing", "Open the schedule, fix the reason and run it again", "/apps", false},
 	KindBucketWebhookFailing:    {"Webhook deliveries of bucket %s are failing", "Fix the receiver, then resend the failed deliveries of the webhook", "/storage", false},
+	KindBucketExpiryFailing:     {"Expiry rules of bucket %s are failing", "Open the bucket's expiry rules, fix the cause and check them with a dry run", "/storage", false},
+	KindPipelineSyncFailing:     {"Pipeline file sync of %s is failing", "Fix the pipeline file or the repository access, then sync again", linkApps, true},
+	KindDDNSFailing:             {"Dynamic DNS updates are failing", "Check the DNS provider credentials and the last error", "/settings/platform/ingress#dynamic-dns", false},
 	KindAutoPromoteFailed:       {"Auto promote of %s failed", "Open the app, read the reason and promote again", linkApps, true},
 	KindRestoreFailed:           {"Restore of %s failed", "Open the history, read the error and restore again", linkStatus, false},
 	KindMoveFailed:              {"Move of %s failed", "Check where it runs and move it again", linkApps, true},
@@ -173,6 +176,10 @@ var kindInfos = map[string]kindInfo{
 	KindMonitorPaused:           {"Monitor %s is paused", "Resume the monitor or delete it", linkStatus, false},
 	KindMonitorBlocked:          {"Monitor %s resolves only to private addresses", "Allow private networks on the control plane, or monitor a public name", linkStatus, false},
 	KindTaskDisabled:            {"A scheduled task of %s is turned off", "Open the task and enable it, or delete it", linkApps, true},
+	KindReclaimLimitOOM:         {"%s was OOM killed since its limit was lowered", "Open Servers and revert it on the Reclaimable memory card", linkNodes, false},
+	KindSandboxExpiring:         {"Sandbox %s expires soon", "Open Sandboxes and extend it", "/sandboxes", false},
+	KindWebhookInboxExpiring:    {"Webhooks waiting for %s are about to be dropped", "Open the webhook inbox and replay them", linkApps, true},
+	KindDBParamsStaged:          {"Parameter changes of %s were never applied", "Open the parameters card, then apply or discard them", linkDBs, true},
 }
 
 // newItem builds an item with its stable id, one-line title, next action and
@@ -333,6 +340,15 @@ func commandFor(it Item) string {
 		if it.Params["bucket_id"] != "" && it.Params["webhook_id"] != "" {
 			args = with("attention fix", it.ID)
 		}
+	case KindBucketExpiryFailing:
+		args = "storage buckets list"
+		if it.Params["bucket_id"] != "" {
+			args = with("storage buckets lifecycle get", it.Params["bucket_id"])
+		}
+	case KindPipelineSyncFailing:
+		args = with("pipelines sync", it.Subject)
+	case KindDDNSFailing:
+		args = "settings ddns status"
 	case KindAutoPromoteFailed:
 		args = with("apps auto-promote", it.Subject)
 	case "deploy", "doctor", "disk", KindBackupOverdue, KindRestoreDrillFailed, KindScheduledTaskFailing,
@@ -352,6 +368,17 @@ func commandFor(it Item) string {
 		args = with("backup-targets test", it.Subject)
 	case KindRedisMemory:
 		args = with("databases redis-usage", it.Subject)
+	case KindReclaimLimitOOM:
+		args = with("apps reclaim-limit revert", it.Subject)
+	case KindSandboxExpiring:
+		args = with("sandboxes get", it.Subject)
+		if s := it.Params["extend_seconds"]; s != "" {
+			args = with("sandboxes extend", it.Subject) + with(" --ttl", s)
+		}
+	case KindWebhookInboxExpiring:
+		args = with("apps inbox list", it.Subject)
+	case KindDBParamsStaged:
+		args = with("databases params show", it.Subject)
 	case "app":
 		args = with("apps diagnose", it.Subject)
 	case KindErrorsAfterDeploy:

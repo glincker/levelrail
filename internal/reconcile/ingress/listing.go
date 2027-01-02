@@ -89,7 +89,7 @@ func (c *Controller) deployAttempts(ctx context.Context, serviceName string) ([]
 			return attempts, true
 		}
 	}
-	attempts, err := l.ListDeployAttempts(ctx, serviceName)
+	attempts, err := store.AttemptHistory(ctx, l, serviceName)
 	if err != nil {
 		c.logger.WarnContext(ctx, "ingress: list deploy attempts failed",
 			slog.String("service", serviceName), slog.String("error", err.Error()))

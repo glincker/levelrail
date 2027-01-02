@@ -2,8 +2,10 @@ package deployurls
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"log/slog"
+	"slices"
 	"strconv"
 	"testing"
 	"time"
@@ -20,6 +22,7 @@ type fakeStore struct {
 	hold     map[string]bool
 	asleep   map[string]bool
 	saves    []string
+	pages    int
 }
 
 func newFake() *fakeStore {
@@ -90,8 +93,34 @@ func (f *fakeStore) DeleteAppSleepIfOrphan(ctx context.Context, name string) err
 	return f.DeleteAppSleep(ctx, name)
 }
 
-func (f *fakeStore) ListDeployAttempts(_ context.Context, name string) ([]store.DeployAttempt, error) {
-	return f.attempts[name], nil
+// ListDeployAttemptsPage mirrors the real store: newest first, no snapshots.
+func (f *fakeStore) ListDeployAttemptsPage(_ context.Context, name string, after *store.DeployAttemptKey, limit int) ([]store.DeployAttempt, error) {
+	f.pages++
+	all := slices.Clone(f.attempts[name])
+	slices.SortStableFunc(all, func(a, b store.DeployAttempt) int { return b.StartedAt.Compare(a.StartedAt) })
+	var out []store.DeployAttempt
+	for _, a := range all {
+		if len(out) == limit {
+			break
+		}
+		if after != nil && store.KeyOf(a).StartedAt >= after.StartedAt {
+			continue
+		}
+		a.Snapshot = store.DeployAttempt{}.Snapshot
+		out = append(out, a)
+	}
+	return out, nil
+}
+
+func (f *fakeStore) GetDeployAttempt(_ context.Context, id string) (*store.DeployAttempt, error) {
+	for _, list := range f.attempts {
+		for _, a := range list {
+			if a.ID == id {
+				return &a, nil
+			}
+		}
+	}
+	return nil, store.ErrDeployAttemptNotFound
 }
 
 func (f *fakeStore) ListRollbackPins(_ context.Context, name string) ([]store.RollbackPin, error) {
@@ -613,5 +642,38 @@ func TestSyncNeverServedDeployGetsNoCopy(t *testing.T) {
 	}
 	if _, ok := f.rows["web-depkaa9"]; ok || len(f.rows) != 1 {
 		t.Fatalf("rows = %+v, want only the copy of the deploy that served", f.rows)
+	}
+}
+
+func TestPlanNewestPages(t *testing.T) {
+	app := store.DesiredService{Name: "web", Image: "web:old0000"}
+	long := make([]store.DeployAttempt, 0, 3*attemptPage)
+	for i := range 3 * attemptPage {
+		long = append(long, attempt(i, store.DeployAttemptStatusSucceeded, fmt.Sprintf("%07d", i)))
+	}
+	oldLive := []store.DeployAttempt{attempt(0, store.DeployAttemptStatusSucceeded, "old0000")}
+	for i := 1; i <= 2*attemptPage; i++ {
+		oldLive = append(oldLive, attempt(i, store.DeployAttemptStatusFailed, "fff0000"))
+	}
+	for _, tc := range []struct {
+		name            string
+		history         []store.DeployAttempt
+		pages, wantedIn int
+	}{
+		{"long history reads one page", long, 1, 3},
+		{"old live release is still found", oldLive, 3, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFake()
+			f.attempts["web"] = tc.history
+			s := &Syncer{Store: f, Config: Config{Keep: 3}}
+			got, err := s.planNewest(context.Background(), app, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if f.pages != tc.pages || len(got) != tc.wantedIn {
+				t.Fatalf("pages = %d, wanted = %d, want %d and %d", f.pages, len(got), tc.pages, tc.wantedIn)
+			}
+		})
 	}
 }

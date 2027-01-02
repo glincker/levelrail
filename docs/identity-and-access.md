@@ -564,7 +564,7 @@ Break-glass: if you are stuck waiting for an approval no one can give, approve f
 
 <Accordion title="Sign-in audit event names">
 
-Every step writes one audit row with a stable action, never the code: `login_code.requested`, `login_code.delivered` (email at send time, dashboard or CLI at each reveal), `login_code.redeemed`, `login_code.failed`, `login_code.locked`, `login_code.expired`, `new_device.requested`, `new_device.approved`, `new_device.denied`, `new_device.expired`, `new_device.superseded`, `new_device.first_login_trusted`, `new_device.trust_revoked` and `new_device.approver_tokens_revoked`.
+Every step writes one audit row with a stable action, never the code: `login_code.requested`, `login_code.delivered` (email at send time, dashboard or CLI at each reveal), `login_code.redeemed`, `login_code.failed`, `login_code.locked`, `login_code.expired`, `new_device.requested`, `new_device.approved`, `new_device.denied`, `new_device.expired`, `new_device.superseded`, `new_device.approval_unchecked` (the account's approval setting could not be read and the sign-in was let through), `new_device.first_login_trusted`, `new_device.trust_revoked` and `new_device.approver_tokens_revoked`.
 
 The security center adds its own `security.*` events, listed in [Security center](/security-center#audit-events). Requests from someone who is not signed in are recorded with the actor `Sign-in` and the target user id when the account exists.
 

@@ -15,13 +15,13 @@ type iacFileInput struct {
 }
 
 type planApplyInput struct {
-	Files           []iacFileInput `json:"files" jsonschema:"resource YAML files (Project, Environment, Tag, Database, App, Domain, LoadBalancer, Pipeline, AlertRule); secrets by secretRef only"`
-	Source          string         `json:"source,omitempty" jsonschema:"name of this apply source; apps it creates carry a managed-by tag. Required for prune"`
+	Files           []iacFileInput `json:"files" jsonschema:"resource YAML; secretRef only"`
+	Source          string         `json:"source,omitempty" jsonschema:"apply source name, required for prune"`
 	Project         string         `json:"project,omitempty" jsonschema:"only the documents belonging to this project"`
-	Prune           bool           `json:"prune,omitempty" jsonschema:"delete apps this source created that the files no longer declare"`
-	NoDeploy        bool           `json:"no_deploy,omitempty" jsonschema:"do not restart running apps to apply env changes"`
+	Prune           bool           `json:"prune,omitempty" jsonschema:"delete this source's undeclared apps"`
+	NoDeploy        bool           `json:"no_deploy,omitempty" jsonschema:"skip restarting running apps"`
 	ContinueOnErr   bool           `json:"continue_on_error,omitempty" jsonschema:"keep applying after an item fails"`
-	ExpectedPlanSHA string         `json:"expected_plan_hash,omitempty" jsonschema:"the hash from plan_apply; apply only proceeds if live state still matches it"`
+	ExpectedPlanSHA string         `json:"expected_plan_hash,omitempty" jsonschema:"hash from plan_apply; refuses drift"`
 }
 
 func (in planApplyInput) request() apiclient.IaCRequest {
@@ -36,7 +36,7 @@ func (in planApplyInput) request() apiclient.IaCRequest {
 func registerIaCTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "plan_apply",
-		Description: "Dry run of resource files: validation and a plan (create, update diff, delete) against live state. Env values hidden.",
+		Description: "Validate resource files and plan create, update, delete against live. Env values hidden.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in planApplyInput) (*mcp.CallToolResult, iac.Plan, error) {
 		plan, err := client.PlanIaC(ctx, in.request())
 		if err != nil {
@@ -47,7 +47,7 @@ func registerIaCTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "apply_resources",
-		Description: "Apply resource files in dependency order as the caller. expected_plan_hash from plan_apply refuses drift. prune deletes undeclared apps.",
+		Description: "Apply resource files in order. expected_plan_hash refuses drift; prune deletes others.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in planApplyInput) (*mcp.CallToolResult, iac.ApplyResult, error) {
 		res, err := client.ApplyIaC(ctx, in.request())
 		if err != nil {

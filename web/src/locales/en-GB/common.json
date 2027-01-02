@@ -104,5 +104,11 @@
   },
   "loader": {
     "label": "Loading"
+  },
+  "fileRead": {
+    "tooLarge": "{{name}} is too large to read here.",
+    "binary": "{{name}} is not a text file.",
+    "unreadable": "{{name}} could not be read.",
+    "ignored": "Not used: {{names}}."
   }
 }

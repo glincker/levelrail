@@ -35,7 +35,7 @@ func registerSqliteMoveTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: fae5b1ab6dd5
 	addTool(server, &mcp.Tool{
 		Name:        "preview_sqlite_move",
-		Description: "State of an app's SQLite to Postgres move, the volume's database files, or the plan for one file.",
+		Description: "SQLite to Postgres move state, database files, or a plan for one file.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in sqliteMovePlanInput) (*mcp.CallToolResult, sqliteMovePlanOutput, error) {
 		var out sqliteMovePlanOutput
 		var err error
@@ -58,7 +58,7 @@ func registerSqliteMoveTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "run_sqlite_move",
-		Description: "Rehearse, switch or undo a SQLite to Postgres move. Writes during a switch are lost. Poll preview_sqlite_move.",
+		Description: "Rehearse, switch or undo SQLite to Postgres. Switch-time writes are lost.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in sqliteMoveRunInput) (*mcp.CallToolResult, apiclient.SqliteMove, error) {
 		if in.Action != "rehearse" && in.Action != "switch" && in.Action != "undo" {
 			return nil, apiclient.SqliteMove{}, fmt.Errorf("action must be rehearse, switch or undo")

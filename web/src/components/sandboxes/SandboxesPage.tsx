@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { FlaskConicalGlassIcon } from '@thesvg/ui-react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
@@ -25,24 +25,12 @@ import {
   type Sandbox,
 } from '../../queries/sandboxes'
 import { CreateSandboxDialog } from './CreateSandboxDialog'
+import { useNow } from '../../hooks/useNow'
 
 const COUNTDOWN_TICK_MS = 30_000
 const SECONDS_PER_HOUR = 3600
 const MS_PER_MINUTE = 60_000
 const VISIBLE_APPS = 3
-
-function useNow(): number {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setNow(Date.now())
-    }, COUNTDOWN_TICK_MS)
-    return () => {
-      window.clearInterval(id)
-    }
-  }, [])
-  return now
-}
 
 // Whole minutes left, never negative; the label picks days, hours or minutes.
 function remainingMinutes(expiresAt: string, now: number): number {
@@ -260,7 +248,7 @@ export function SandboxesPage() {
   const t = useUntypedNamespaceT('sandboxes')
   const { data, isPending, isError, error } = useSandboxes()
   const canWrite = useCanDeploy()
-  const now = useNow()
+  const now = useNow(COUNTDOWN_TICK_MS)
   const [extending, setExtending] = useState<Sandbox | null>(null)
   const [deleting, setDeleting] = useState<Sandbox | null>(null)
   const [query, setQuery] = useState('')

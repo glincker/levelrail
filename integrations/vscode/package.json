@@ -1,7 +1,7 @@
 {
   "name": "levelrail-vscode",
   "displayName": "Levelrail",
-  "description": "Apps, env vars, deploys, rollback and previews from the editor.",
+  "description": "Levelrail in VS Code: apps, env vars, deploys, rollback and previews on your self-hosted PaaS.",
   "version": "0.2.0",
   "private": true,
   "license": "Apache-2.0",

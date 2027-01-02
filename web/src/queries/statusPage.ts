@@ -19,6 +19,9 @@ export interface StatusPageSettings {
   powered_by?: boolean
   public_path?: string
   confirm_dashboard_risk?: boolean
+  has_password?: boolean
+  /** Write only: empty removes the page password. */
+  password?: string
 }
 
 export interface StatusGroup {
@@ -93,6 +96,7 @@ export const statusPageKeys = {
   incidents: () => [...statusPageKeys.all, 'incidents'] as const,
   preview: () => [...statusPageKeys.all, 'preview'] as const,
   templates: () => [...statusPageKeys.all, 'templates'] as const,
+  pages: () => [...statusPageKeys.all, 'pages'] as const,
 }
 
 async function request<T>(
@@ -205,6 +209,63 @@ export function useDeleteStatusComponent() {
       `/components/${encodeURIComponent(id)}`,
       'delete component',
       send('DELETE'),
+    ),
+  )
+}
+
+export interface StatusSubPage {
+  id: string
+  slug: string
+  enabled: boolean
+  title: string
+  has_password?: boolean
+  public_path: string
+  component_ids: string[] | null
+}
+
+export function useStatusSubPages() {
+  return useQuery({
+    queryKey: statusPageKeys.pages(),
+    queryFn: ({ signal }) =>
+      request<StatusSubPage[]>('/pages', 'list status pages', {
+        signal: readSignal(signal),
+      }),
+  })
+}
+
+export function useCreateStatusSubPage() {
+  return useStatusMutation((p: { slug: string; title: string }) =>
+    request<StatusSubPage>('/pages', 'create status page', send('POST', p)),
+  )
+}
+
+export function useUpdateStatusSubPage() {
+  return useStatusMutation(
+    ({ id, ...patch }: { id: string; enabled?: boolean; password?: string }) =>
+      request<StatusSubPage>(
+        `/pages/${encodeURIComponent(id)}`,
+        'save status page',
+        send('PUT', patch),
+      ),
+  )
+}
+
+export function useDeleteStatusSubPage() {
+  return useStatusMutation((id: string) =>
+    request<void>(
+      `/pages/${encodeURIComponent(id)}`,
+      'delete status page',
+      send('DELETE'),
+    ),
+  )
+}
+
+export function useSetStatusSubPageComponents() {
+  return useStatusMutation((p: { id: string; componentIds: string[] }) =>
+    request<StatusSubPage>(
+      `/pages/${encodeURIComponent(p.id)}/components`,
+      'move components',
+      send('PUT', { component_ids: p.componentIds }),
     ),
   )
 }
@@ -328,6 +389,7 @@ export interface StatusWebhook {
   url: string
   label: string
   events: string[]
+  page_id?: string
   paused: boolean
   paused_reason?: string
   consecutive_failures: number
@@ -384,7 +446,7 @@ export function useStatusWebhookDeliveries(id: string, enabled: boolean) {
 
 export function useCreateStatusWebhook() {
   return useStatusMutation(
-    (w: { url: string; label: string; events: string[] }) =>
+    (w: { url: string; label: string; events: string[]; page_id?: string }) =>
       request<StatusWebhook>('/webhooks', 'add webhook', send('POST', w)),
   )
 }

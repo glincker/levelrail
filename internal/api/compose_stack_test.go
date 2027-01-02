@@ -456,3 +456,26 @@ func TestComposeRedeployRefusedMemberRestartsNothing(t *testing.T) {
 		})
 	}
 }
+
+func TestComposeRedeploy_CreateFailedLandsOnARestartAttempt(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	ctx := context.Background()
+	composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/stack/compose", stackV1, http.StatusOK)
+	composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/stack/compose/redeploy", `{"service":"web"}`, http.StatusAccepted)
+
+	web, err := db.GetDesiredService(ctx, "stack-web")
+	if err != nil {
+		t.Fatalf("GetDesiredService() error = %v", err)
+	}
+	if err := db.RecordRolloutFailure(ctx, web.Name, web.Image, "CreateFailed"); err != nil {
+		t.Fatalf("RecordRolloutFailure() error = %v", err)
+	}
+	latest, err := rt.latestDeployAttempt(ctx, web.Name)
+	if err != nil || latest == nil {
+		t.Fatalf("latestDeployAttempt() = %v, %v", latest, err)
+	}
+	if latest.Source != store.DeployAttemptSourceRestart || latest.Status != store.DeployAttemptStatusFailed {
+		t.Errorf("newest attempt = source %q status %q, want a failed restart", latest.Source, latest.Status)
+	}
+}

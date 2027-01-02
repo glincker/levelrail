@@ -652,6 +652,7 @@
       "more": "+{{count}} more",
       "forms": "Forms",
       "noForms": "No form posts yet.",
+      "formsFailed": "Could not load form posts.",
       "addForm": "Add a form",
       "submissions": "Submissions: {{count}}",
       "routes": "Routes and rules",

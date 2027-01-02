@@ -83,11 +83,7 @@ func runHostConfig(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", name, err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, result, human); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, result, human)
 }
 
 func hostConfigUsage(prog string) string {

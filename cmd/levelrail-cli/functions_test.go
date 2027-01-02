@@ -253,3 +253,27 @@ func TestRun_FunctionsDeleteKeepsRoutesUntilTheAppIsGone(t *testing.T) {
 		})
 	}
 }
+
+func TestRun_FunctionsDeleteJSONIsParseable(t *testing.T) {
+	for name, pending := range map[string]bool{"removed": false, "teardown pending": true} {
+		api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if pending && r.Method == http.MethodDelete && r.URL.Path != "/api/v1/functions/fn/route" {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusAccepted)
+				_, _ = io.WriteString(w, `{"status":"teardown_pending","error":"node offline"}`)
+				return
+			}
+			w.WriteHeader(http.StatusNoContent)
+		}))
+		var stdout, stderr bytes.Buffer
+		code := run("levelrail-cli-test", []string{"functions", "delete", "fn", "--json", "--token", "t", "--api-url", api.URL}, &stdout, &stderr, envMap())
+		api.Close()
+		var got struct {
+			Deleted bool `json:"deleted"`
+			Pending bool `json:"teardown_pending"`
+		}
+		if err := json.Unmarshal(stdout.Bytes(), &got); err != nil || code != exitOK || !got.Deleted || got.Pending != pending {
+			t.Errorf("%s: delete = %d %q %q (%v)", name, code, stdout.String(), stderr.String(), err)
+		}
+	}
+}

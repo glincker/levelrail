@@ -90,6 +90,7 @@
     "unknown": "Es konnte nicht geprüft werden, wer eine E-Mail erhält."
   },
   "incidents": {
+    "spansPages": "Diese Komponenten liegen auf verschiedenen Statusseiten. Titel und Meldungen erscheinen auf jeder dieser Seiten.",
     "past": "Frühere Ankündigungen ({{total}})",
     "window": "Zeitfenster: {{start}} bis {{end}}",
     "affectedList": "Betroffen: {{names}}",
@@ -189,9 +190,15 @@
     "confirmed": "Bestätigt",
     "confirmTitle": "{{email}} entfernen?",
     "confirmBody": "Diese Adresse erhält keine Vorfall-Mails mehr.",
-    "confirmAction": "Entfernen"
+    "confirmAction": "Entfernen",
+    "exportShown": "Angezeigte exportieren",
+    "email": "E-Mail",
+    "status": "Status"
   },
   "webhooks": {
+    "page": "Statusseite",
+    "mainPage": "Hauptseite",
+    "onPage": "Seite: {{title}}",
     "active": "Aktiv",
     "add": "Webhook hinzufügen",
     "allEvents": "Alle Ereignisse",
@@ -419,5 +426,36 @@
     "deleteWarn": "Veröffentlichte Meldungen bleiben unverändert.",
     "status": "Startstatus: {{status}}",
     "empty": "Formular ausfüllen, benennen und zur Wiederverwendung speichern."
+  },
+  "password": {
+    "label": "Seitenpasswort",
+    "on": "Besucher müssen ein Passwort eingeben. Geben Sie ein neues ein, um es zu ändern.",
+    "off": "Jeder mit dem Link kann die Seite lesen. 8 bis 72 Zeichen.",
+    "set": "Passwort festlegen",
+    "remove": "Passwort entfernen",
+    "saved": "Passwort gespeichert.",
+    "removed": "Passwort entfernt.",
+    "tooLong": "Das Passwort ist länger als 72 Bytes. Umlaute und nicht lateinische Buchstaben zählen mehrfach.",
+    "plainHttp": "Diese Seite nutzt unverschlüsseltes HTTP, das Passwort ist also unterwegs lesbar."
+  },
+  "subPages": {
+    "releaseTitle": "{{name}} auf die Hauptseite verschieben?",
+    "releaseBody": "Die Komponente verlässt {{title}}. Ihre früheren Störungen werden auf der Hauptstatusseite sichtbar.",
+    "releaseConfirm": "Auf die Hauptseite verschieben",
+    "heading": "Weitere Statusseiten",
+    "intro": "Jede zusätzliche Seite hat eine eigene Adresse und zeigt nur die Komponenten, die du dorthin verschiebst. Sie hat keine E-Mail-Abos und keine eigene Domain.",
+    "slug": "Adressname",
+    "slugHint": "Kleinbuchstaben, Ziffern und Bindestriche.",
+    "title": "Titel",
+    "add": "Seite hinzufügen",
+    "empty": "Noch keine weiteren Seiten.",
+    "published": "Veröffentlicht",
+    "components": "Komponenten auf {{title}}",
+    "elsewhere": "auf einer anderen Seite",
+    "noComponents": "Fügen Sie zuerst Komponenten hinzu.",
+    "delete": "{{title}} löschen",
+    "deleteTitle": "Statusseite löschen",
+    "deleteBody": "{{title}} löschen? Die öffentliche Adresse funktioniert dann nicht mehr.",
+    "deleteBlocked": "Entfernen Sie zuerst die Häkchen bei den Komponenten, damit ihr Verlauf nicht auf die Hauptseite wandert."
   }
 }

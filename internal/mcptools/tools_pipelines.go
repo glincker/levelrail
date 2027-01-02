@@ -14,11 +14,11 @@ const explainLogTail = 60
 type listPipelineRunsInput struct {
 	Name     string `json:"name" jsonschema:"app name, @instance or @project:<id>"`
 	Pipeline string `json:"pipeline,omitempty" jsonschema:"only runs of this pipeline name"`
-	Limit    int    `json:"limit,omitempty" jsonschema:"maximum runs to return, newest first (default 20)"`
+	Limit    int    `json:"limit,omitempty" jsonschema:"max runs, newest first (default 20)"`
 }
 
 type pipelineRunInput struct {
-	Name  string `json:"name" jsonschema:"the app's name"`
+	Name  string `json:"name" jsonschema:"app"`
 	RunID string `json:"run_id" jsonschema:"the pipeline run id"`
 }
 
@@ -48,7 +48,7 @@ func registerPipelineTools(server *mcp.Server, client *apiclient.Client) {
 	registerPipelineOverviewTools(server, client)
 	addTool(server, &mcp.Tool{
 		Name:        "list_pipeline_runs",
-		Description: "List CI/CD pipeline runs of an app or shared scope, newest first. @ names also list its pipelines.",
+		Description: "CI/CD pipeline runs of an app or shared scope, newest first. @ names list pipelines.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listPipelineRunsInput) (*mcp.CallToolResult, pipelineRunsOutput, error) {
 		runs, err := client.ListPipelineRuns(ctx, in.Name, in.Pipeline, in.Limit)
 		if err != nil {
@@ -70,7 +70,7 @@ func registerPipelineTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "explain_pipeline_run",
-		Description: "Explain a pipeline run: status, first failed job and step with exit code and output, pending approval gates, skipped jobs.",
+		Description: "Pipeline run status, first failed step with exit code and output, gates, skips.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pipelineRunInput) (*mcp.CallToolResult, pipelineRunExplanation, error) {
 		run, err := client.GetPipelineRun(ctx, in.Name, in.RunID)
 		if err != nil {

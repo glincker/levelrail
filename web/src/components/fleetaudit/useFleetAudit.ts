@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, readErrorMessage } from '../../lib/apiError'
+import { apiRequest } from '../../lib/apiRequest'
 
 export interface FleetPortRow {
   app: string
@@ -22,20 +22,8 @@ export interface StartOrderResource {
   stages: string[][]
 }
 
-async function getJson<T>(
-  url: string,
-  what: string,
-  signal?: AbortSignal,
-): Promise<T> {
-  const res = await fetch(url, { signal })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `${what} failed: ${String(res.status)}`),
-    )
-  }
-  return (await res.json()) as T
-}
+const getJson = <T>(url: string, what: string, signal?: AbortSignal) =>
+  apiRequest<T>(url, { signal, fallbackMessage: `${what} failed` })
 
 export function useFleetAudit() {
   return useQuery({

@@ -1,3 +1,5 @@
+import { LoadError } from '@/components/LoadError'
+import { isHiddenError } from '@/lib/attentionIncomplete'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -86,8 +88,19 @@ function FormatDialog({
 // Empty disks of one server that can be formatted and mounted; hidden when there are none.
 export function AddDiskCard({ nodeId }: Readonly<{ nodeId: string }>) {
   const { t } = useTranslation('addDisk')
-  const { data } = useHostDisks(nodeId)
+  const { data, error, refetch } = useHostDisks(nodeId)
   const [picked, setPicked] = useState<string | null>(null)
+  if (error && !data && !isHiddenError(error)) {
+    return (
+      <section className="rounded-lg border border-border p-4">
+        <LoadError
+          title={t('title')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
+      </section>
+    )
+  }
   const empty = data?.supported ? data.disks.filter((d) => d.empty) : []
   if (empty.length === 0 && picked === null) return null
 

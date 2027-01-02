@@ -117,7 +117,11 @@ export function OverviewHero({
               className="flex flex-wrap items-center justify-between gap-2"
             >
               <div className="flex min-w-0 items-center gap-x-3">
-                <Display as="h1" size="page" className="truncate">
+                <Display
+                  as="h1"
+                  size="page"
+                  className="line-clamp-2 min-w-0 wrap-anywhere"
+                >
                   {app.name}
                 </Display>
                 <StatusPill

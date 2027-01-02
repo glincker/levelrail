@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/footprint"
+	"github.com/glincker/levelrail/internal/safego"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/cronexpr"
 	"github.com/glincker/levelrail/kit/ticker"
@@ -369,6 +370,7 @@ func (s *Scheduler) launch(ctx context.Context, task store.ScheduledTask, trig T
 	s.wg.Add(1)
 	go func() {
 		defer s.wg.Done()
+		defer safego.Recover("scheduled task launch")
 		if err := s.Runner.RunTrigger(runCtx, task, trig); err != nil {
 			s.log().Warn("scheduledtask: run failed", slog.String("task_id", task.ID),
 				slog.String("run_id", id), slog.String("error", err.Error()))

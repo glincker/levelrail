@@ -61,6 +61,14 @@
       "nothingToFree": "Nichts zu entfernen"
     }
   },
+  "places": {
+    "title": "Speicherorte",
+    "manage": "Verwalten",
+    "add": "Speicher hinzufügen",
+    "empty": "Noch kein Speicher hinzugefügt. Füge einen Bucket für Backups und Log-Archive hinzu.",
+    "overQuota": "Kontingent überschritten",
+    "more": "{{count}} weitere"
+  },
   "actions": {
     "terminal": "In einem Terminal ausführen",
     "review": "Bereinigung prüfen"
@@ -137,7 +145,9 @@
     "starting": "Wird gestartet...",
     "dumpNow": "Jetzt exportieren",
     "recent": "Letzte Archivierungsläufe",
-    "none": "Noch keine Archivierungsläufe."
+    "none": "Noch keine Archivierungsläufe.",
+    "showAll": "Alle anzeigen ({{n}})",
+    "showFewer": "Weniger anzeigen"
   },
   "archivePolicy": {
     "saved": "Log-Archivrichtlinie gespeichert.",

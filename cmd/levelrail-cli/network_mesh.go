@@ -138,7 +138,7 @@ func printMeshSettings(out io.Writer, s apiclient.MeshSettings) {
 	if s.Effective {
 		state = "on"
 	}
-	_, _ = fmt.Fprintf(out, "mesh:        %s (configured %s, from %s)\n", state, meshOnOff(s.Configured), s.Source)
+	_, _ = fmt.Fprintf(out, "mesh:        %s (configured %s, from %s)\n", state, onOffWord(s.Configured), s.Source)
 	if s.RestartRequired {
 		_, _ = fmt.Fprintf(out, "restart:     required to apply: %s\n", s.RestartHint)
 	}
@@ -155,11 +155,4 @@ func printMeshSettings(out io.Writer, s apiclient.MeshSettings) {
 			_, _ = fmt.Fprintf(out, "       fix: %s\n", c.Hint)
 		}
 	}
-}
-
-func meshOnOff(b bool) string {
-	if b {
-		return "on"
-	}
-	return "off"
 }

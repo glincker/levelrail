@@ -6,6 +6,7 @@ package pathfilter
 import (
 	"errors"
 	"fmt"
+	"path"
 	"strings"
 )
 
@@ -254,4 +255,22 @@ func expandBraces(g string) []string {
 		out = append(out, expandBraces(g[:start]+p+g[end+1:])...)
 	}
 	return out
+}
+
+// CleanRepoPath returns the slash path under a repository root; "" is the root.
+// Absolute paths, parent segments and anything inside .git are refused.
+func CleanRepoPath(p string) (string, error) {
+	if strings.ContainsAny(p, "\\\x00") || strings.HasPrefix(p, "/") {
+		return "", errors.New("path must be relative to the repository root")
+	}
+	for _, seg := range strings.Split(p, "/") {
+		if seg == ".." {
+			return "", errors.New("path must not hold a parent segment")
+		}
+	}
+	c := path.Clean("/" + p)[1:]
+	if strings.HasPrefix(c, ".git/") || c == ".git" {
+		return "", errors.New("path must not point into .git")
+	}
+	return c, nil
 }

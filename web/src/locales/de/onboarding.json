@@ -466,7 +466,8 @@
   "git": {
     "noDomain": "Die meisten Anbieter leiten Sie nach der Anmeldung hierher zurück, daher braucht der Server zuerst eine öffentliche Domain. Ein Token funktioniert auch ohne.",
     "toAddress": "Domain festlegen",
-    "needsDomain": "Braucht zuerst eine öffentliche Domain."
+    "needsDomain": "Braucht zuerst eine öffentliche Domain.",
+    "accountsError": "Ihre Git-Konten konnten nicht gelesen werden"
   },
   "notifications": {
     "connected": "Verbunden",

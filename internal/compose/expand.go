@@ -108,7 +108,7 @@ func toSpecService(f *File, key string, csvc Service, composeDir string, cfg *ex
 	if domain != "" {
 		s.Domains = []string{domain}
 	}
-	main, published, err := splitPorts(csvc.Ports, csvc.PublishedTCP)
+	ports, err := servicePorts(csvc)
 	if err != nil {
 		return spec.Service{}, nil, fmt.Errorf("compose: service %q: %w", key, err)
 	}
@@ -116,8 +116,10 @@ func toSpecService(f *File, key string, csvc Service, composeDir string, cfg *ex
 	if err != nil {
 		return spec.Service{}, nil, fmt.Errorf("compose: service %q: %w", key, err)
 	}
-	s.Port = main
-	s.PublishedPorts = published
+	s.Port = ports.main
+	s.HostPort = ports.hostPort
+	s.BindAddress = ports.bind
+	s.PublishedPorts = ports.published
 	if len(env) > 0 {
 		s.Env = make(map[string]spec.EnvVar, len(env))
 		for k, v := range env {
@@ -133,7 +135,7 @@ func toSpecService(f *File, key string, csvc Service, composeDir string, cfg *ex
 		s.Volumes = append(s.Volumes, spec.Volume{Name: v.Name, Path: v.ContainerPath})
 	}
 
-	health, warning, err := resolveServiceHealth(key, csvc.Healthcheck, csvc.PlatformProbe, main)
+	health, warning, err := resolveServiceHealth(key, csvc.Healthcheck, csvc.PlatformProbe, ports.main)
 	if err != nil {
 		return spec.Service{}, nil, err
 	}

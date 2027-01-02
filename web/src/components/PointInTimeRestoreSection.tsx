@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmAction } from '@/components/ui/confirm-action'
 import { InfoGlassIcon } from '@thesvg/ui-react'
@@ -10,6 +10,7 @@ import { formatDate } from '../lib/format'
 import { PITRBinlogCopy } from './PITRBinlogCopy'
 import { BaseBackupScheduleField } from './BaseBackupScheduleField'
 import { WalShipStatusItem } from './WalShipStatusItem'
+import { RecoveryTimeline } from './databases/RecoveryTimeline'
 import {
   BaseBackupHistoryTableView,
   PITRRestoreHistoryTableView,
@@ -228,6 +229,9 @@ function EnabledPITRContent({
 
   const { t } = useTranslation('databases')
   const pitrWindow = status.data
+  // Each pick remounts the dialog, which reads the time when it opens.
+  const [picked, setPicked] = useState<{ at: string; n: number } | null>(null)
+  const dialogTime = picked?.at ?? restoreAt
   // An empty list means no restore mode exists; absent means an older server.
   const restoreUnavailable = pitrWindow?.restore_modes?.length === 0
   const succeededBackups = (baseBackups.data ?? []).filter(
@@ -269,6 +273,18 @@ function EnabledPITRContent({
         <WalShipStatusItem ship={pitrWindow?.wal_ship} />
       </dl>
 
+      {pitrWindow ? (
+        <RecoveryTimeline
+          status={pitrWindow}
+          backups={baseBackups.data ?? []}
+          onPick={
+            restoreUnavailable
+              ? undefined
+              : (at) => setPicked((p) => ({ at, n: (p?.n ?? 0) + 1 }))
+          }
+        />
+      ) : null}
+
       <BaseBackupScheduleField
         key={pitrWindow?.base_backup_schedule ?? ''}
         databaseName={databaseName}
@@ -303,6 +319,8 @@ function EnabledPITRContent({
           ) : NEW_DATABASE_ENGINES.has(engine) ? (
             <Suspense fallback={null}>
               <PITRRestoreIntoNewDialog
+                key={picked?.n ?? 0}
+                restoreAt={dialogTime}
                 databaseName={databaseName}
                 engine={engine}
                 pitrWindow={pitrWindow}
@@ -312,8 +330,9 @@ function EnabledPITRContent({
           ) : (
             <Suspense fallback={null}>
               <PITRPostgresRestoreDialog
+                key={picked?.n ?? 0}
                 databaseName={databaseName}
-                restoreAt={restoreAt}
+                restoreAt={dialogTime}
                 pitrWindow={pitrWindow}
                 succeededBackups={succeededBackups}
               />

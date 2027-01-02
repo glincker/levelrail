@@ -142,7 +142,9 @@
   "forwarders": {
     "title": "路径转发器",
     "help": "第一条匹配的规则生效。没有规则匹配的请求会发送到 {{app}}。",
+    "helpDirect": "第一条匹配的规则生效。没有规则匹配的请求会发送到路由的目标。",
     "empty": "没有转发器。所有请求都发送到此域名的应用。",
+    "emptyDirect": "没有路径规则。所有请求都发送到路由的目标。",
     "ruleLabel": "转发器 {{n}}",
     "matchKind": "匹配",
     "prefix": "路径前缀",
@@ -170,6 +172,11 @@
     "timeout": "超时（秒）",
     "stripPrefix": "去除匹配的前缀",
     "websocket": "透传 WebSocket 升级",
+    "test": "测试目标",
+    "testing": "测试中…",
+    "shadowed": "此规则永远不会执行：它匹配的请求全部由转发器 {{n}} 处理。",
+    "shadowedSame": "此规则永远不会执行：它与转发器 {{n}} 匹配相同的请求。请删除其中一个。",
+    "moveAbove": "移到转发器 {{n}} 之前",
     "add": "添加转发器",
     "headers": {
       "name": "请求头",

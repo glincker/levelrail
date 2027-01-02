@@ -25,6 +25,10 @@ export type GlobalTo =
   | '/fleet'
   | '/map'
   | '/sandboxes'
+  | '/queues'
+  | '/forms'
+  | '/feature-flags'
+  | '/autoscaling'
   | '/oncall'
   | '/storage'
   | '/builds'
@@ -48,10 +52,12 @@ export type GlobalTo =
   | '/resource-advisor'
   | '/usage'
   | '/costs'
+  | '/reliability'
   | '/resources'
   | '/network'
   | '/network/proxy'
   | '/network/private'
+  | '/network/proxy-repos'
   | '/network/service-map'
   | '/cdn'
   | '/domains'
@@ -165,6 +171,7 @@ export const DOMAIN_GROUP_PATHS = [
 export const TRAFFIC_GROUP_PATHS = [
   '/network/proxy',
   '/network/private',
+  '/network/proxy-repos',
   '/network/service-map',
   '/loadbalancers',
   '/cdn',
@@ -221,7 +228,7 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         label: 'Alerts',
         to: '/alerts',
         icon: glass('Bell'),
-        alsoActive: ['/incidents', '/recover', '/errors'],
+        alsoActive: ['/incidents', '/recover', '/errors', '/reliability'],
       },
       {
         id: 'query',
@@ -428,12 +435,19 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
     '/network/private',
     glass('Lock'),
   ),
+  folded(
+    'proxy-repos',
+    'Proxy repositories',
+    '/network/proxy-repos',
+    glass('GitBranch'),
+  ),
   folded('node-addresses', 'Addresses', '/nodes/addresses', glass('Server')),
   folded('node-assets', 'Assets', '/nodes/assets', glass('Server')),
   folded('node-inventory', 'Inventory', '/nodes/inventory', glass('Server')),
   folded('service-map', 'Service map', '/network/service-map', glass('Share2')),
   folded('incidents', 'Incidents', '/incidents', glass('Activity')),
   folded('recover', 'Outage recovery', '/recover', glass('Activity')),
+  folded('reliability', 'Reliability', '/reliability', glass('Activity')),
   folded('errors', 'Errors', '/errors', glass('Bug')),
   folded('status', 'Status', '/status', glass('Activity')),
   folded(
@@ -473,6 +487,10 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
   folded('fleet-map', 'Fleet map', '/map', glass('Globe'), {
     feature: 'canvas',
   }),
+  folded('queues', 'Queues', '/queues', glass('Layers')),
+  folded('forms', 'Form submissions', '/forms', glass('Inbox')),
+  folded('feature-flags', 'Feature flags', '/feature-flags', glass('Flag')),
+  folded('autoscaling', 'Autoscaling', '/autoscaling', glass('ChartLine')),
   folded('sandboxes', 'Sandboxes', '/sandboxes', glass('FlaskConical')),
   folded('oncall', 'On-call', '/oncall', glass('Bell')),
   folded('dns', 'DNS', '/dns', glass('List'), {

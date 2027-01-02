@@ -1,0 +1,26 @@
+{
+  "title": "Qué cambió desde la última vez que funcionó",
+  "basis": {
+    "health_record": "Cambios desde la última vez que estuvo en buen estado, {{at}}.",
+    "last_successful_deploy": "El estado no se registra, así que la lista empieza en el último despliegue correcto, {{at}}.",
+    "not_recorded": "No hay registro de un momento en buen estado ni de un despliegue correcto, así que se muestran todos los cambios registrados."
+  },
+  "empty": "No hay cambios registrados.",
+  "times_one": "{{count}} vez",
+  "times_many": "{{count}} veces",
+  "times_other": "{{count}} veces",
+  "note": {
+    "not_recorded": "{{source}}: sin registro.",
+    "trimmed": "{{source}}: el historial no llega tan atrás.",
+    "not_permitted": "{{source}}: oculto en todo o en parte por tus permisos."
+  },
+  "source": {
+    "deploys": "Despliegues",
+    "app_events": "Eventos de la app",
+    "env_changes": "Cambios de variables",
+    "restarts": "Reinicios",
+    "database_changes": "Cambios en bases de datos",
+    "domain_audit": "Cambios de dominios",
+    "entries": "Entradas"
+  }
+}

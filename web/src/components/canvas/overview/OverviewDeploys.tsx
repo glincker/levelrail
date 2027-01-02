@@ -7,7 +7,7 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 import { formatAge } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { fetchDeploymentPage } from '../../../queries/deployments'
-import { ApiError, readErrorMessage } from '../../../lib/apiError'
+import { apiRequest } from '../../../lib/apiRequest'
 import { EMPTY_FILTERS } from '../../../lib/deploymentFilters'
 import type {
   DeploymentStatus,
@@ -28,20 +28,15 @@ const TONES: Partial<Record<DeploymentStatus, Tone>> = {
   held: 'warning',
 }
 
-async function fetchSummary(
+function fetchSummary(
   project: string,
   signal?: AbortSignal,
 ): Promise<DeploymentsSummary> {
   const params = new URLSearchParams({ project })
-  const res = await fetch(`/api/v1/deployments/summary?${params.toString()}`, {
+  return apiRequest(`/api/v1/deployments/summary?${params.toString()}`, {
     signal,
+    fallbackMessage: 'deployments summary failed',
   })
-  if (!res.ok)
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `deployments summary failed: ${res.status}`),
-    )
-  return (await res.json()) as DeploymentsSummary
 }
 
 // Daily deploy bars; failures are drawn at the base of each bar.

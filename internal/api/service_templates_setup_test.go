@@ -258,6 +258,11 @@ func (failingProjectMove) UpdateServiceProject(context.Context, string, string) 
 	return errors.New("project column unavailable")
 }
 
+// DeleteDesiredService fails too, so the rollback of the failed deploy has to leave the service in place.
+func (failingProjectMove) DeleteDesiredService(context.Context, string) error {
+	return errors.New("database is locked")
+}
+
 func TestDeployCompose_KeepsTheHoldOfASavedService(t *testing.T) {
 	rt, db, cookie := newSetupFixture(t, true)
 	ctx := context.Background()

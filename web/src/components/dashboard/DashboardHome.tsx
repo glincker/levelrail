@@ -21,6 +21,8 @@ import { FleetKpis } from './FleetKpis'
 import { ModeCard } from '../mode/ModeCard'
 import { NextSteps } from './NextSteps'
 import { RecentActivity } from './RecentActivity'
+import { SinceLastVisitCard } from './SinceLastVisitCard'
+import { readLastHomeVisit, writeLastHomeVisit } from '../../lib/lastHomeVisit'
 import { AppsPanel } from './AppsPanel'
 import { PhoneStatusList } from './PhoneStatusList'
 import { CopyRetryDialog } from './CopyRetryDialog'
@@ -38,6 +40,9 @@ const BringExistingCard = lazy(() =>
 const QuickstartCard = lazy(() => import('./QuickstartCard'))
 const SleepSummaryCard = lazy(() => import('./SleepSummaryCard'))
 const RecoveryCard = lazy(() => import('./RecoveryCard'))
+const FleetHealthSwimlane = lazy(
+  () => import('../fleetHealth/FleetHealthSwimlane'),
+)
 
 const FirstDeploy = lazy(() =>
   import('../getStarted/FirstDeploy').then((m) => ({
@@ -198,6 +203,10 @@ function StartView({
   const refocus = useRefocus()
   const [moreOpen, setMoreOpen] = useState(false)
   useEnvironmentScope()
+  const [lastVisit] = useState(readLastHomeVisit)
+  useEffect(() => {
+    writeLastHomeVisit()
+  }, [])
 
   const widgets: Record<WidgetId, ReactNode> = {
     attention: <NextSteps />,
@@ -210,7 +219,7 @@ function StartView({
       </>
     ),
     activity: sample ? (
-      <RecentActivity sample={sample} />
+      <RecentActivity sample={sample} since={lastVisit} />
     ) : (
       <SectionPending shape="list" />
     ),
@@ -338,8 +347,12 @@ function StartView({
           <BringExistingCard />
         </Suspense>
         <UpdateCard />
+        <SinceLastVisitCard since={lastVisit} />
       </div>
       {grid(rest, true, lead.length)}
+      <Suspense fallback={null}>
+        <FleetHealthSwimlane />
+      </Suspense>
       <RecommendationsLine showSetup={false} />
       {editing && cards.hidden.length > 0 ? (
         <div className="flex flex-wrap gap-2">

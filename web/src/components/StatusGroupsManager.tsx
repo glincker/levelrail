@@ -11,6 +11,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
+import { LoadError } from '@/components/LoadError'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   STATUS_LIMITS,
   reorderGroups,
@@ -118,7 +120,7 @@ function GroupRow({
 
 export function StatusGroupsManager() {
   const { t } = useTranslation('statusPage')
-  const { data } = useStatusGroups()
+  const { data, error, isError, refetch } = useStatusGroups()
   const create = useCreateStatusGroup()
   const update = useUpdateStatusGroup()
   const del = useDeleteStatusGroup()
@@ -137,7 +139,7 @@ export function StatusGroupsManager() {
         onSubmit={(e) => {
           e.preventDefault()
           const trimmed = name.trim()
-          if (!trimmed || atLimit) return
+          if (!data || !trimmed || atLimit) return
           create.mutate(
             { name: trimmed, position: groups.length },
             {
@@ -161,7 +163,7 @@ export function StatusGroupsManager() {
         <Button
           type="submit"
           size="sm"
-          disabled={create.isPending || name.trim() === '' || atLimit}
+          disabled={!data || create.isPending || name.trim() === '' || atLimit}
         >
           <CirclePlusGlassIcon className="size-5" aria-hidden="true" />
           {t('groups.add')}
@@ -177,7 +179,11 @@ export function StatusGroupsManager() {
           {create.error.message}
         </p>
       ) : null}
-      {groups.length === 0 ? (
+      {isError && !data ? (
+        <LoadError error={error} onRetry={() => void refetch()} />
+      ) : !data ? (
+        <Skeleton className="h-16 w-full" />
+      ) : groups.length === 0 ? (
         <EmptyState
           kind="first-run"
           icon={<LayersGlassIcon className="size-5" aria-hidden="true" />}

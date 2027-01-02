@@ -54,7 +54,10 @@
     "title": "Oder Vorhandenes hierher verschieben",
     "move": "Hierher verschieben",
     "moveLabel": "{{name}} hierher verschieben",
-    "kind": { "app": "App", "database": "Datenbank" }
+    "kind": {
+      "app": "App",
+      "database": "Datenbank"
+    }
   },
   "deleteImpact": {
     "description": "Apps und Datenbanken laufen weiter und gehören dann zu keinem Projekt. Die folgenden Einstellungen werden mit dem Projekt entfernt. Das lässt sich hier nicht rückgängig machen.",

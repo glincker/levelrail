@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useErrorText } from '@/lib/errorText'
 import {
   CheckGlassIcon,
   CopyGlassIcon,
@@ -69,13 +70,14 @@ export function MailMailboxSheet({
   const [error, setError] = useState<string | null>(null)
   const writeWhy = canWrite ? undefined : t('mailboxes.needsWrite')
 
+  const errorText = useErrorText()
   const run = async (fn: () => Promise<unknown>) => {
     setError(null)
     try {
       await fn()
       void invalidate()
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('mailboxes.failed'))
+      setError(errorText(e).message)
     }
   }
   const submit = (e: FormEvent) => {

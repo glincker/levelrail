@@ -74,11 +74,7 @@ func runSSHHostKey(prog string, target hostKeyTarget, args []string, stdout, std
 }
 
 func renderHostKey(stdout, stderr io.Writer, of outputFlags, res apiclient.NodeSSHHostKey, text func()) int {
-	if err := renderResult(stdout, of.Format, of.Query, res, text); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	return renderOrFail(stdout, stderr, of, res, text)
 }
 
 func nodesHostKeyUsage(prog string) string {

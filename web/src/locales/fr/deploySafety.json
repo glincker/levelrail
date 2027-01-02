@@ -133,7 +133,9 @@
     "title": "Cibles de rollback épinglées",
     "empty": "Aucune version épinglée pour l'instant. Une version est épinglée lorsqu'elle reçoit le trafic.",
     "emptyTitle": "Aucune version épinglée",
-    "live": "En ligne"
+    "live": "En ligne",
+    "unavailable": "Retour arrière indisponible",
+    "copyImage": "Copier l’image {{image}}"
   },
   "rollbackImage": {
     "protected": "Protégée",

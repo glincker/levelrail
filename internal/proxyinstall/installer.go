@@ -22,6 +22,7 @@ type Docker interface {
 	Create(ctx context.Context, spec docker.ContainerSpec) (string, error)
 	Start(ctx context.Context, id string) error
 	ListLocalContainers(ctx context.Context) ([]docker.LocalContainer, error)
+	EnsureImageID(ctx context.Context, ref string) (id string, pulled bool, err error)
 }
 
 // Installer plans and applies the install. Every host fact is injected.
@@ -123,6 +124,29 @@ func (in *Installer) portRefusal(ctx context.Context) *Refusal {
 		if holder := in.PortHolder(ctx, port); holder != "" {
 			return &Refusal{Code: CodePortBusy, Message: fmt.Sprintf("port %d is already in use on this server by %s. Stop that first (nothing was changed), or use It runs somewhere else.", port, holder)}
 		}
+	}
+	return nil
+}
+
+// PullImage fetches the image Apply would start, so the slow download can run
+// before any lock is taken. It does nothing when the container exists.
+func (in *Installer) PullImage(ctx context.Context, input Input) error {
+	p, err := in.Plan(ctx, input)
+	if err != nil {
+		return err
+	}
+	if p.Refusal != nil {
+		return p.Refusal
+	}
+	st, err := in.Docker.InspectByName(ctx, p.Container)
+	if err != nil {
+		return fmt.Errorf("proxyinstall: inspect %s: %w", p.Container, err)
+	}
+	if st != nil {
+		return nil
+	}
+	if _, _, err := in.Docker.EnsureImageID(ctx, p.Image); err != nil {
+		return fmt.Errorf("proxyinstall: pull %s: %w", p.Image, err)
 	}
 	return nil
 }

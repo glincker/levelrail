@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/ghrunner"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/webhook"
 )
@@ -90,11 +91,14 @@ func (rt *Router) handleGitHubAppWebhook(w http.ResponseWriter, r *http.Request)
 	}
 }
 
-// processGitHubAppWebhook runs on a signature-verified body and handles only
-// check rerequests; every other event is acknowledged and dropped.
+// processGitHubAppWebhook runs on a signature-verified body and handles check
+// rerequests and workflow jobs; every other event is acknowledged and dropped.
 func (rt *Router) processGitHubAppWebhook(ctx context.Context, conn store.GitHubAppConnection, body []byte, header http.Header) (status int, message string) {
 	if isGitHubPingEvent(header) {
 		return http.StatusOK, "ping event acknowledged\n"
+	}
+	if header.Get(webhook.HeaderGitHubEvent) == ghrunner.Event {
+		return rt.processWorkflowJob(ctx, conn, body)
 	}
 	if !webhook.IsCheckEvent(header) {
 		return http.StatusOK, "ignored: event not handled\n"

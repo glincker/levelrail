@@ -137,6 +137,8 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainsLANNames(prog, args[1:], stdout, stderr, lookupEnv)
 	case "headers":
 		return runDomainsHeaders(prog, args[1:], stdout, stderr, lookupEnv)
+	case "explain":
+		return runDomainsExplain(prog, args[1:], stdout, stderr, lookupEnv)
 	case "forwarders":
 		return runDomainsForwarders(prog, args[1:], stdout, stderr, lookupEnv)
 	case "geo":

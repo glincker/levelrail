@@ -1,3 +1,5 @@
+import { LoadError } from '@/components/LoadError'
+import { isHiddenError } from '@/lib/attentionIncomplete'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -14,9 +16,20 @@ interface Pending {
 // Processes that look hijacked, with stop and network cut for their container. Hidden when clean.
 export function ThreatCard({ nodeId }: Readonly<{ nodeId: string }>) {
   const { t } = useTranslation('threats')
-  const { data } = useNodeThreats(nodeId)
+  const { data, error, refetch } = useNodeThreats(nodeId)
   const act = useThreatAction(nodeId)
   const [pending, setPending] = useState<Pending | null>(null)
+  if (error && !data && !isHiddenError(error)) {
+    return (
+      <section className="rounded-lg border border-border p-4">
+        <LoadError
+          title={t('title')}
+          error={error}
+          onRetry={() => void refetch()}
+        />
+      </section>
+    )
+  }
   if (!data?.threats.length) return null
 
   return (

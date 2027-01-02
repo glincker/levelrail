@@ -224,5 +224,55 @@
     "descriptionNoHost_one": "Se enviará {{count}} línea al destino de logs. Algunas líneas pueden llegar dos veces.",
     "descriptionNoHost_many": "Se enviarán {{count}} líneas al destino de logs. Algunas líneas pueden llegar dos veces.",
     "descriptionNoHost_other": "Se enviarán {{count}} líneas al destino de logs. Algunas líneas pueden llegar dos veces."
+  },
+  "pipelineSync": {
+    "button": "Sincronizar de nuevo",
+    "label": "Sincronizar de nuevo los pipelines de {{name}}"
+  },
+  "bucketExpiry": {
+    "button": "Ejecutar caducidad ahora",
+    "label": "Ejecutar ahora la caducidad de {{name}}",
+    "title": "¿Ejecutar ahora la caducidad de {{name}}?",
+    "description": "Se eliminarán los objetos más antiguos que la regla de caducidad. No se puede deshacer."
+  },
+  "functionQueue": {
+    "button": "Reintentar",
+    "label": "Reintentar las llamadas fallidas de {{name}}",
+    "queued_one": "{{count}} llamada puesta en cola de nuevo",
+    "queued_many": "{{count}} llamadas puestas en cola de nuevo",
+    "queued_other": "{{count}} llamadas puestas en cola de nuevo"
+  },
+  "approval": {
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "approveLabel": "Aprobar la ejecución {{number}} de {{name}}",
+    "rejectLabel": "Rechazar la ejecución {{number}} de {{name}}",
+    "approveTitle": "¿Aprobar la ejecución {{number}} de {{pipeline}}?",
+    "rejectTitle": "¿Rechazar la ejecución {{number}} de {{pipeline}}?",
+    "approveBody": "La ejecución de {{name}} continúa después de este control.",
+    "rejectBody": "La ejecución de {{name}} se detiene en este control.",
+    "approved": "Aprobada",
+    "rejected": "Rechazada"
+  },
+  "mail": {
+    "button": "Reintentar",
+    "label": "Reintentar el correo atascado de {{name}}",
+    "sent_one": "{{count}} mensaje enviado de nuevo",
+    "sent_many": "{{count}} mensajes enviados de nuevo",
+    "sent_other": "{{count}} mensajes enviados de nuevo"
+  },
+  "drainCredential": {
+    "button": "Actualizar credencial",
+    "label": "Actualizar la credencial del drenaje de registros de {{name}}",
+    "title": "Actualizar la credencial del drenaje de registros de {{name}}",
+    "destination": "Tipo {{type}}, destino {{target}}",
+    "header": "Cabecera {{name}}",
+    "user": "Usuario {{name}}",
+    "replaces": "La credencial guardada se sustituye y no se puede mostrar. Los demás ajustes se mantienen.",
+    "field": "Nueva credencial",
+    "none": "Este drenaje no tiene ninguna credencial guardada. Cambia sus ajustes en la pestaña Integraciones de la app.",
+    "changed": "Los ajustes del drenaje cambiaron desde que abriste esto. Revísalos y guarda de nuevo.",
+    "save": "Guardar credencial",
+    "saved": "Credencial guardada"
   }
 }

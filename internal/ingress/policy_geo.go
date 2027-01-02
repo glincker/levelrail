@@ -61,6 +61,15 @@ func (m *geoModule) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddy
 	trusted, _ := caddyhttp.GetVar(r.Context(), caddyhttp.TrustedProxyVarKey).(bool)
 	res := DefaultGeoResolver()
 	country, _ := res.Country(client, r.Header.Get(res.HeaderName()), trusted)
+	if country == "" && geoSourceRequired.Load() && !res.usable() {
+		strict := m.Rule
+		strict.Unknown = trafficpolicy.GeoUnknownBlock
+		if strict.Decide(client, "", m.exempt).Blocked {
+			w.Header().Set("Cache-Control", "no-store")
+			http.Error(w, "This site is temporarily unavailable.", http.StatusServiceUnavailable)
+			return nil
+		}
+	}
 	if d := m.Rule.Decide(client, country, m.exempt); !d.Blocked {
 		return next.ServeHTTP(w, r)
 	}

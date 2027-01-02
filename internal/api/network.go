@@ -107,7 +107,9 @@ func (rt *Router) handleGetAppNetwork(w http.ResponseWriter, r *http.Request) {
 	}
 	if targetUp {
 		resp.Running = true
-		resp.HostPort = state.Ports[0].HostPort
+		if b, ok := application.AppBinding(state.Ports, svc); ok {
+			resp.HostPort = b.HostPort
+		}
 		writeJSON(w, http.StatusOK, resp)
 		return
 	}

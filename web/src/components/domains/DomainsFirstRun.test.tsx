@@ -26,4 +26,14 @@ describe('DomainsFirstRun CLI help', () => {
     expect(container.textContent).toContain('domains add web app.example.com')
     expect(container.querySelector('details')).toBeNull()
   })
+
+  it('sets the current step apart from finished steps', () => {
+    const { container } = render(
+      <DomainsFirstRun appCount={1} domainCount={0} httpsOff onAdd={vi.fn()} />,
+    )
+    const current = container.querySelector('[aria-current="step"] h2')
+    expect(current?.className).toContain('font-semibold')
+    const first = container.querySelector('li h2')
+    expect(first?.className).toContain('text-muted-foreground')
+  })
 })

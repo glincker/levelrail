@@ -231,25 +231,22 @@ describe('ProvisioningView', () => {
     'review_config',
     'grant_capabilities',
     'reset_volume',
-  ] as const)(
-    'shows %s as advice with one plain retry',
-    async (id) => {
-      const onFix = vi.fn()
-      render(
-        <ProvisioningView
-          name="main"
-          attempt={crashed(id, 'Do the thing', id === 'reset_volume')}
-          onFix={onFix}
-        />,
-      )
-      expect(screen.getByText('Do the thing')).toBeTruthy()
-      expect(screen.queryByRole('button', { name: 'Do the thing' })).toBeNull()
-      await userEvent.click(
-        screen.getByRole('button', { name: 'provision.retry' }),
-      )
-      expect(onFix).toHaveBeenCalledWith('retry', false)
-    },
-  )
+  ] as const)('shows %s as advice with one plain retry', async (id) => {
+    const onFix = vi.fn()
+    render(
+      <ProvisioningView
+        name="main"
+        attempt={crashed(id, 'Do the thing', id === 'reset_volume')}
+        onFix={onFix}
+      />,
+    )
+    expect(screen.getByText('Do the thing')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Do the thing' })).toBeNull()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'provision.retry' }),
+    )
+    expect(onFix).toHaveBeenCalledWith('retry', false)
+  })
 
   it('links free disk space to the storage page', () => {
     render(

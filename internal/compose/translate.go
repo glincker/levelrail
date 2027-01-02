@@ -99,16 +99,20 @@ func ToDesiredServices(appName string, f *File) (services []store.DesiredService
 		if err != nil {
 			return nil, nil, fmt.Errorf("service %q: %w", key, err)
 		}
-		if replicas > 1 && d.Runtime.HasStaticAddress() {
-			return nil, nil, fmt.Errorf("service %q: ipv4_address cannot be combined with more than one replica", key)
-		}
 		d.Replicas = replicas
-		main, published, err := splitPorts(svc.Ports, svc.PublishedTCP)
+		if written, ok := unresolvedPort(svc.Ports); ok && svc.chosen == nil {
+			return nil, nil, fmt.Errorf("service %q: ports: %q needs a variable that is not set, add it or a default such as ${PORT:-8080}", key, written)
+		}
+		ports, err := servicePorts(svc)
 		if err != nil {
 			return nil, nil, fmt.Errorf("service %q: %w", key, err)
 		}
-		d.Port = main
-		d.PublishedPorts = published
+		d.Port = ports.main
+		d.PublishedPorts = ports.published
+		if ports.hostPort != 0 {
+			d.HostPort = &ports.hostPort
+		}
+		d.BindAddress = ports.bind
 		if domain := f.Domains[key]; domain != "" {
 			d.Domains = []string{domain}
 		}
@@ -146,7 +150,7 @@ func ToDesiredServices(appName string, f *File) (services []store.DesiredService
 			d.Volumes = append(d.Volumes, sv)
 		}
 
-		health, warning, err := resolveServiceHealth(key, svc.Healthcheck, svc.PlatformProbe, main)
+		health, warning, err := resolveServiceHealth(key, svc.Healthcheck, svc.PlatformProbe, ports.main)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -185,6 +189,10 @@ func splitPorts(ports []Port, publishTCP []int) (int, []spec.PublishedPort, erro
 		listed[cp] = true
 	}
 	for _, p := range ports {
+		// Still waiting for its variable.
+		if p.ContainerPort == 0 {
+			continue
+		}
 		if p.Protocol != spec.PortProtocolUDP {
 			if listed[p.ContainerPort] {
 				if p.HostPort == 0 {

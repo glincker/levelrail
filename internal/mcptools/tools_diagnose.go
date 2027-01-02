@@ -11,7 +11,7 @@ import (
 func registerDiagnosticTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "diagnose_app_failure",
-		Description: "Why an app's deploy failed or it crashloops: typed causes (WRONG_PORT, OOM_KILLED), evidence, fixes. proposal: one safe change and its undo. deploy_id: past attempt.",
+		Description: "Why a deploy failed or an app crashloops: causes, evidence, fixes, one undoable proposal.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in diagnoseAppInput) (*mcp.CallToolResult, diagnoseAppOutput, error) {
 		result, err := client.DiagnoseApp(ctx, in.Name, in.DeployID)
 		if err != nil {
@@ -38,11 +38,11 @@ type diagnoseAppOutput struct {
 }
 
 type preflightAppInput struct {
-	Name        string   `json:"name" jsonschema:"the app's name"`
-	RequiredEnv []string `json:"required_env,omitempty" jsonschema:"env var names that must be set for the app to start"`
+	Name        string   `json:"name"`
+	RequiredEnv []string `json:"required_env,omitempty" jsonschema:"env vars required to start"`
 }
 
 type diagnoseAppInput struct {
-	Name     string `json:"name" jsonschema:"the app's name"`
-	DeployID string `json:"deploy_id,omitempty" jsonschema:"diagnose this specific past deploy attempt instead of the app's newest one"`
+	Name     string `json:"name"`
+	DeployID string `json:"deploy_id,omitempty" jsonschema:"past attempt to diagnose"`
 }

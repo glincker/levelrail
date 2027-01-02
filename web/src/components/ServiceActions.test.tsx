@@ -89,6 +89,24 @@ describe('ServiceActions', () => {
     )
   })
 
+  it('sends nothing for an empty or zero replica count', async () => {
+    const calls = mockFetch(200)
+    renderIt()
+    expect(
+      screen.getByRole('button', { name: 'Decrease replicas for shop-web' }),
+    ).toBeDisabled()
+    const box = screen.getByRole('spinbutton', { name: 'Replicas shop-web' })
+    for (const value of ['', '0']) {
+      await userEvent.clear(box)
+      if (value) await userEvent.type(box, value)
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Enter a whole number, 1 or more.',
+      )
+      expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled()
+    }
+    expect(calls.some((c) => c.method === 'PUT')).toBe(false)
+  })
+
   it('restarts only after confirm', async () => {
     const calls = mockFetch(200)
     renderIt()

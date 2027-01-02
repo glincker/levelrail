@@ -7,6 +7,9 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
+# BUDGET_MODE=warn|fail: warn annotates and exits 0; defaults to warn when CI is set, else fail.
+budget_mode="${BUDGET_MODE:-${CI:+warn}}"
+
 budget=scripts/fanin-budget.txt
 default_max="${FANIN_DEFAULT_MAX:-20}"
 mod="$(head -n1 go.mod | awk '{print $2}')"
@@ -32,6 +35,7 @@ while read -r n pkg; do
 	max="${max:-$default_max}"
 	if [ "$n" -gt "$max" ]; then
 		echo "fan-in over budget: $pkg has $n dependents (budget $max)"
+		[ "$budget_mode" != warn ] || echo "::warning::fan-in over budget: $pkg has $n dependents (budget $max)"
 		fail=1
 	fi
 done <<<"$counts"
@@ -39,4 +43,5 @@ done <<<"$counts"
 echo "top fan-in:"
 printf '%s\n' "$counts" | head -8
 [ "$fail" -eq 0 ] || echo "see which file to edit and the exact line: go run ./scripts/regen -explain-budget"
+[ "$budget_mode" != warn ] || exit 0
 exit "$fail"

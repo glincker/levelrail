@@ -76,6 +76,7 @@ export const probeSchema = z
     intervalSeconds: z.string().trim(),
     timeoutSeconds: z.string().trim(),
     failures: z.string().trim(),
+    port: z.string().trim(),
   })
   .superRefine((data, ctx) => {
     if (!data.enabled) return
@@ -112,6 +113,12 @@ export const probeSchema = z
         const err = statusSetError(data.expectedStatus)
         if (err) issue('expectedStatus', err)
       }
+    }
+    if (
+      !data.useExec &&
+      (positiveNumberIssue(data.port, true) || Number(data.port) > 65535)
+    ) {
+      issue('port', 'Port must be a whole number from 1 to 65535')
     }
     if (positiveNumberIssue(data.intervalSeconds, false)) {
       issue('intervalSeconds', 'Interval must be a positive number of seconds')
@@ -166,6 +173,7 @@ export function toProbeFieldValues(
     timeoutSeconds: secondsField(probe?.timeout),
     failures:
       probe?.failures && probe.failures > 0 ? String(probe.failures) : '',
+    port: probe?.port ? String(probe.port) : '',
   }
 }
 
@@ -215,6 +223,7 @@ export function toProbe(
             : {}),
         }
   if (same?.platform && (kind !== 'exec' || keptExec)) probe.platform = true
+  if (kind !== 'exec' && values.port !== '') probe.port = Number(values.port)
   if (values.intervalSeconds !== '') {
     probe.interval = Math.round(Number(values.intervalSeconds) * NS_PER_SECOND)
   }
@@ -228,9 +237,14 @@ export function toProbe(
 
 // Short human summary of a saved probe for the card's "Currently:" line.
 export function describeProbe(probe: ServiceProbe): string {
-  if (probe.tcp) return 'TCP connect to the service port'
+  if (probe.tcp) {
+    return probe.port
+      ? `TCP connect to port ${probe.port}`
+      : 'TCP connect to the service port'
+  }
   if (probe.exec?.length) return `exec ${execToCommand(probe.exec)}`
   const scheme = probe.scheme ?? 'http'
   const status = probe.expected_status ?? '200-299'
-  return `${scheme.toUpperCase()} ${probe.path}, expects ${status}`
+  const port = probe.port ? ` on port ${probe.port}` : ''
+  return `${scheme.toUpperCase()} ${probe.path}${port}, expects ${status}`
 }

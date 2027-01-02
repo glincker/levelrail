@@ -4,7 +4,7 @@ import fs from 'node:fs'
 
 const kindLabel = { generated: 'Generated at deploy', required: 'You must provide', preset: 'Preset in the template' }
 const templates = JSON.parse(fs.readFileSync('scripts/gen-template-gallery/catalog-index.json', 'utf8')).templates
-const esc = (s) => String(s).replace(/\|/g, '\\|').replace(/[<>{}]/g, (c) => `&#${c.charCodeAt(0)};`)
+const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/[<>{}]/g, (c) => `&#${c.charCodeAt(0)};`)
 // Hand-written sections live in scripts/docs-fragments/<template id>.md and are
 // inserted before the deploy section, so regeneration keeps them.
 const fragment = (id) => {
@@ -132,7 +132,7 @@ All templates are listed in the [self-host gallery](/self-host).
 const cats = [...byCat.keys()].sort()
 const index = `---
 title: "Self-host gallery"
-description: Browse self-hostable open-source apps you can deploy with Levelrail templates, with the services, ports, volumes and environment variables for each.
+description: Browse self-hosted open source apps you can deploy with Levelrail templates, with the services, ports, volumes and environment variables for each.
 "og:url": "https://docs.levelrail.com/self-host"
 ---
 

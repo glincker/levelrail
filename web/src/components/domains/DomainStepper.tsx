@@ -249,7 +249,7 @@ function CheckStep({
           </Button>
         ) : null}
       </div>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+      <dl className="grid grid-cols-1 gap-x-3 gap-y-1 text-xs sm:grid-cols-[auto_1fr]">
         <dt className="text-muted-foreground">{t('stepper.check.expected')}</dt>
         <dd className="font-mono break-all">
           {expected || t('stepper.check.none')}

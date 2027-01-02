@@ -13,6 +13,7 @@ import { SetupStepHint } from '@/components/getStarted/SetupStepHint'
 import { NotifyPrefsCard } from '../../components/NotifyPrefsCard'
 import { HeartbeatCard } from '../../components/settings/HeartbeatCard'
 import { DeliveryCard } from '../../components/attention/DeliveryCard'
+import { NoticeChannelsCard } from '../../components/NoticeChannelsCard'
 import { showHeartbeat } from '../../lib/settingsPageState'
 import { SettingsPageTitle } from '../../components/settings/SettingsPageTitle'
 import { SettingsPanelGrid } from '../../components/settingsKit/settingsPage'
@@ -28,7 +29,12 @@ export const Route = createFileRoute('/settings/notification-channels')({
 })
 
 function NotificationChannelsPage() {
-  const { t } = useTranslation(['settings', 'settingsSections'])
+  const { t } = useTranslation([
+    'settings',
+    'settingsSections',
+    'outages',
+    'updates',
+  ])
   const { data: channels } = useSuspenseQuery(
     notificationChannelListQueryOptions(),
   )
@@ -86,6 +92,18 @@ function NotificationChannelsPage() {
           </SettingsSection>
           <NotifyPrefsCard />
           <DeliveryCard />
+          <NoticeChannelsCard
+            settingKey="outage.notify_channels"
+            title={t('notify.title', { ns: 'outages' })}
+            description={t('notify.description', { ns: 'outages' })}
+            noChannels={t('notify.noChannels', { ns: 'outages' })}
+          />
+          <NoticeChannelsCard
+            settingKey="updates.release_notify_channels"
+            title={t('releaseNotify.title', { ns: 'updates' })}
+            description={t('releaseNotify.description', { ns: 'updates' })}
+            noChannels={t('releaseNotify.noChannels', { ns: 'updates' })}
+          />
           {showHeartbeat(channels.length) ? (
             <SettingsSection
               id="heartbeat"

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ReplicaPicker } from './ReplicaPicker'
-import { AppTerminal } from '../../AppTerminal'
+import { LazyAppTerminal } from '../../LazyAppTerminal'
 import { ExecPanel } from '../../ExecPanel'
 import { RunCommandCard } from '../../RunCommandCard'
 import { ExecAccessCard } from '../../ExecAccessCard'
@@ -29,7 +29,7 @@ export function ExecTab({
           <ReplicaPicker name={name} value={replica} onChange={setReplica} />
         ) : null}
         {/* Keyed so a change never carries a session or output across replicas. */}
-        <AppTerminal
+        <LazyAppTerminal
           key={`terminal-${replica}`}
           name={name}
           replica={replica}

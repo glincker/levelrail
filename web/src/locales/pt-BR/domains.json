@@ -714,6 +714,7 @@
     "containerPlaceholder": "Escolha um container em execução",
     "containerPort": "Porta do container",
     "noContainers": "Nenhum container em execução encontrado.",
+    "candidatesFailed": "Não foi possível carregar os containers, apps e portas.",
     "preview": "Prévia",
     "previewEmpty": "Escolha um destino para ver para onde o tráfego vai.",
     "advanced": "Opções avançadas",
@@ -1297,6 +1298,8 @@
     "burstHelp": "Requisições permitidas em um único segundo além da taxa sustentada acima. Deixe em 0 para um limite rígido.",
     "save": "Salvar",
     "saving": "Salvando...",
+    "turnOffTitle": "Desativar a proteção de {{domain}}?",
+    "turnOffBody": "O WAF e o limite de requisições deixam de valer para este domínio ativo.",
     "turnOff": "Desligar",
     "removing": "Removendo..."
   },
@@ -1932,6 +1935,8 @@
     "saving": "Salvando...",
     "save": "Salvar",
     "removing": "Removendo...",
+    "removeTitle": "Remover o redirecionamento de {{domain}}?",
+    "removeBody": "Os visitantes voltarão a chegar ao contêiner e o URL de destino {{url}} não é mantido.",
     "remove": "Remover redirecionamento"
   },
   "basicAuthUi": {

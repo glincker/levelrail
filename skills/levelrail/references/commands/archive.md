@@ -14,7 +14,7 @@ Usage:
   levelrail-cli archive browse <id> --table T [flags]    read rows from a bundle without restoring it
   levelrail-cli archive verify <id> [flags]              check hash and restore into a scratch database (exit 1 if not ok)
   levelrail-cli archive download <id> [--out FILE]       save a bundle (zstd compressed NDJSON)
-  levelrail-cli archive delete <id> [flags]              delete one bundle
+  levelrail-cli archive delete <id> [--yes] [flags]      delete one bundle
   levelrail-cli archive policy [--enabled=BOOL] [--audit-days N] [--deploy-days N] [--pipeline-days N] [--keep-days N]
 
 Kinds: audit, deploys, pipelines. Bundles hold no secret values.

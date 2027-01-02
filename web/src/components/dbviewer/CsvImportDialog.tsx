@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { NativeSelect } from '@/components/ui/native-select'
 import { toast } from '@/components/ui/toast'
+import { useTextFilePick } from '../../hooks/useTextFilePick'
 import { CSV_DELIMITERS, guessDelimiter } from '../../lib/csvDelimiter'
 import {
   useCsvImport,
@@ -20,6 +21,10 @@ const DELIMITER_KEY: Record<string, string> = {
   '\t': 'delimiter.tab',
   '|': 'delimiter.pipe',
 }
+
+// Matches the server's default APP_DB_CSV_IMPORT_MAX_BYTES.
+const CSV_MAX_BYTES =
+  Number(import.meta.env.VITE_CSV_IMPORT_MAX_BYTES) || 5 * 1048576
 
 export interface CsvImportDialogProps {
   databaseName: string
@@ -40,7 +45,7 @@ export function CsvImportDialog({
   const apply = useCsvImport(databaseName, schema, table)
   const [options, setOptions] = useState<CsvImportOptions | null>(null)
   const [plan, setPlan] = useState<CsvImportResult | null>(null)
-  const [unreadable, setUnreadable] = useState(false)
+  const picker = useTextFilePick()
   const busy = review.isPending || apply.isPending
   const mapping = options?.columns ?? {}
   const matched = Object.values(mapping).filter((to) => to !== '').length
@@ -63,19 +68,14 @@ export function CsvImportDialog({
   }
 
   async function pick(file: File | undefined) {
-    if (!file) return
-    setUnreadable(false)
-    try {
-      const csv = await file.text()
-      check({
-        csv,
-        delimiter: guessDelimiter(csv),
-        no_header: options?.no_header ?? false,
-        empty_text: options?.empty_text ?? false,
-      })
-    } catch {
-      setUnreadable(true)
-    }
+    const csv = await picker.read(file, CSV_MAX_BYTES)
+    if (csv === null) return
+    check({
+      csv,
+      delimiter: guessDelimiter(csv),
+      no_header: options?.no_header ?? false,
+      empty_text: options?.empty_text ?? false,
+    })
   }
 
   function match(from: string, to: string) {
@@ -179,9 +179,9 @@ export function CsvImportDialog({
             </label>
           </div>
         ) : null}
-        {unreadable || error ? (
+        {picker.error || error ? (
           <p role="alert" className="text-sm wrap-anywhere text-destructive">
-            {error ? error.message : t('unreadable')}
+            {error ? error.message : picker.error}
           </p>
         ) : null}
         {plan ? (

@@ -321,6 +321,20 @@ An app with no traffic, or fewer than `APP_SLO_MIN_REQUESTS` requests in a tier'
 
 On the app's Alerts section, each `slo_burn` rule has a card: the error budget remaining for the window, a status (healthy, burning, paging, or no traffic) and the burn rate of each alert tier, computed from the app's ingress request metrics exactly as the rule evaluates them (`GET /api/v1/apps/{name}/slo-preview`, `levelrail-cli apps alerts slo`).
 
+## Reboot, restart and new release notices
+
+Both are off until you choose channels. Only enabled server wide channels receive them.
+
+- Reboot or restart: one message once the server or control plane is back, with the downtime and the apps that did not come back. It waits `outage.notify_settle` (default 5m) so apps have time to start. Internet uplink losses are not sent.
+- New release: one message for each new release. Choosing a channel also turns the periodic release check on.
+
+Pick channels on the Homelab page (reboot or restart) and under Settings, Updates (new release), or from the CLI with channel ids:
+
+```bash
+levelrail-cli settings runtime set outage.notify_channels <channel-id>
+levelrail-cli settings runtime set updates.release_notify_channels <channel-id>,<channel-id>
+```
+
 ## Default certificate expiry alerts
 
 The seeded `Certificate expires within N days` rules (14, 7, 3 and 1 days) are tuned to stay quiet:
@@ -438,7 +452,7 @@ Both run synchronously with a 10-second timeout. Only the existing-channel varia
 
 **Delivery history.** `GET /api/v1/notification-channels/{id}/deliveries` lists every recorded send for a channel, newest first: test sends plus real deploy-outcome and alert-rule dispatches. Cursor pagination via `?before` (RFC3339 timestamp), default 50 rows, capped at 200.
 
-**Retry a failed delivery.** Each failed row in the delivery history has a **Retry** button, also available as `POST /api/v1/notification-channels/{id}/deliveries/{delivery}/retry`. A retried test sends the test again. The original message of any other delivery is not stored, so the channel instead gets a short notice saying which kind of notification did not reach it, and to check the dashboard. Alerts held by quiet hours or the rate limit were never sent and cannot be retried.
+**Retry a failed delivery.** Each failed row in the delivery history has a **Retry** button, also available as `POST /api/v1/notification-channels/{id}/deliveries/{delivery}/retry`. A retried test sends the test again. The original message of any other delivery is not stored, so the channel instead gets a short notice saying which kind of notification did not reach it, and to check the dashboard. Alerts held by quiet hours or the rate limit were never sent and cannot be retried. The same delivery can be retried once every 30 seconds (`alerts.delivery_retry_cooldown`); an earlier retry answers 429 with `Retry-After`.
 
 From the CLI, list a channel's deliveries, then retry a failed one by its ID (needs the `write` ability):
 

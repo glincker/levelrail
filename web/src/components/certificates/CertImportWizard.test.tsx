@@ -4,10 +4,56 @@ import { describe, expect, it, vi } from 'vitest'
 import { AllI18n } from '../../test/allI18n'
 import { CertImportWizard } from './CertImportWizard'
 import { makeFixtures } from './certImportFixtures.test-helpers'
+import { oversizedFile, unreadableFile } from '../../test/badFiles'
 
 const f = makeFixtures()
 
 describe('CertImportWizard', () => {
+  it('names the files it could not read and stays on the picker', async () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AllI18n>
+          <CertImportWizard open onOpenChange={vi.fn()} />
+        </AllI18n>
+      </QueryClientProvider>,
+    )
+    fireEvent.change(screen.getByLabelText('Choose files'), {
+      target: {
+        files: [oversizedFile('big.pem'), unreadableFile('gone.key')],
+      },
+    })
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('big.pem is too large to read here.')
+    expect(alert).toHaveTextContent('gone.key could not be read.')
+    expect(screen.getByLabelText('Choose files')).toBeTruthy()
+  })
+
+  it('says when a dropped folder cannot be read', async () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AllI18n>
+          <CertImportWizard open onOpenChange={vi.fn()} />
+        </AllI18n>
+      </QueryClientProvider>,
+    )
+    const entry = {
+      name: 'certs',
+      isFile: true,
+      file: (_ok: FileCallback, fail: ErrorCallback) => {
+        fail(new DOMException('read failed'))
+      },
+    }
+    fireEvent.drop(screen.getByText('Choose files'), {
+      dataTransfer: {
+        items: [{ webkitGetAsEntry: () => entry }],
+        files: [new File([], 'certs')],
+      },
+    })
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'certs could not be read.',
+    )
+  })
+
   it('shows a proposal and imports only the paired certificate', async () => {
     const calls: string[] = []
     vi.stubGlobal(

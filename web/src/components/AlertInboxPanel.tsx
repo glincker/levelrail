@@ -110,8 +110,8 @@ export function AlertInboxPanel() {
         <EmptyState
           compact
           icon={<CheckGlassIcon className="size-6" />}
-          title={t('empty.title')}
-          description={t('empty.body')}
+          title={t(unreadOnly ? 'empty.unreadTitle' : 'empty.title')}
+          description={t(unreadOnly ? 'empty.unreadBody' : 'empty.body')}
         />
       ) : (
         <ul className="divide-y rounded-lg border">
@@ -147,9 +147,11 @@ function InboxRow({ item, onRead }: { item: InboxItem; onRead: () => void }) {
   const entry = buildInboxEntries({ alerts: [item], t })[0]
   const firing = entry && !entry.resolved ? entry : null
   return (
-    <li className="flex items-start gap-3 px-3 py-2.5">
+    <li className="flex flex-wrap items-start gap-3 px-3 py-2.5">
       <span
-        aria-hidden="true"
+        role="img"
+        aria-label={t(`severity.${item.severity ?? 'warning'}`)}
+        title={t(`severity.${item.severity ?? 'warning'}`)}
         className={cn(
           'mt-1.5 size-2 shrink-0 rounded-full',
           item.read
@@ -157,10 +159,10 @@ function InboxRow({ item, onRead }: { item: InboxItem; onRead: () => void }) {
             : (SEVERITY_DOT[item.severity ?? 'warning'] ?? 'bg-amber-500'),
         )}
       />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-48">
         <p
           className={cn(
-            'line-clamp-2 text-sm break-words',
+            'text-sm break-words',
             item.read ? 'text-muted-foreground' : 'font-medium',
           )}
         >

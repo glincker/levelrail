@@ -76,5 +76,6 @@ func (rt *Router) handleResetUserTwoFactor(w http.ResponseWriter, r *http.Reques
 	rt.retireSignInRequests(r.Context(), r, id, userTwoFactorResetRevokeNote)
 	rt.revokeSignInApproveTokens(r.Context(), r, id, userTwoFactorResetRevokeNote)
 	rt.recordAuthAudit(r, actorID, accountEvent2FAResetByAdmin, http.StatusNoContent, map[string]string{"target_user_id": id})
+	rt.mailAccountChange(r.Context(), id, accountEvent2FAResetByAdmin)
 	w.WriteHeader(http.StatusNoContent)
 }

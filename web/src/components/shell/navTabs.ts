@@ -36,6 +36,7 @@ export type NavTabId =
   | 'imageScanning'
   | 'incidents'
   | 'recover'
+  | 'reliability'
   | 'keys'
   | 'loadBalancers'
   | 'mail'
@@ -46,6 +47,7 @@ export type NavTabId =
   | 'projects'
   | 'providers'
   | 'proxy'
+  | 'proxyRepos'
   | 'registry'
   | 'resources'
   | 'security'
@@ -129,6 +131,7 @@ export const NAV_TAB_GROUPS: readonly NavTabGroup[] = [
     id: 'traffic',
     tabs: [
       { id: 'proxy', to: at('proxy') },
+      { id: 'proxyRepos', to: at('proxy-repos') },
       { id: 'privateNetworks', to: at('private-networks') },
       {
         id: 'loadBalancers',
@@ -145,6 +148,7 @@ export const NAV_TAB_GROUPS: readonly NavTabGroup[] = [
       { id: 'alerts', to: at('alerts') },
       { id: 'incidents', to: at('incidents') },
       { id: 'recover', to: at('recover') },
+      { id: 'reliability', to: '/reliability' },
       { id: 'status', to: at('status') },
       { id: 'channels', to: at('settings-notification-channels') },
     ],

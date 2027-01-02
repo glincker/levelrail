@@ -64,6 +64,14 @@
       "nothingToFree": "Rien à supprimer"
     }
   },
+  "places": {
+    "title": "Emplacements de stockage",
+    "manage": "Gérer",
+    "add": "Ajouter un stockage",
+    "empty": "Aucun stockage ajouté. Ajoutez un bucket pour les sauvegardes et les archives de journaux.",
+    "overQuota": "Quota dépassé",
+    "more": "{{count}} de plus"
+  },
   "actions": {
     "terminal": "Exécuter dans un terminal",
     "review": "Examiner le nettoyage"
@@ -141,7 +149,9 @@
     "starting": "Démarrage...",
     "dumpNow": "Exporter maintenant",
     "recent": "Archivages récents",
-    "none": "Aucun archivage pour l’instant."
+    "none": "Aucun archivage pour l’instant.",
+    "showAll": "Tout afficher ({{n}})",
+    "showFewer": "Afficher moins"
   },
   "archivePolicy": {
     "saved": "Politique d’archivage des journaux enregistrée.",

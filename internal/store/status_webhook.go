@@ -25,7 +25,9 @@ const (
 // StatusWebhook is one signed webhook subscriber of the status page. SecretPlain
 // is empty while the signing secret is sealed in the secrets manager.
 type StatusWebhook struct {
-	ID                  string
+	ID string
+	// PageID is the extra status page whose events are sent; empty is the default page.
+	PageID              string
 	URL                 string
 	Label               string
 	Events              []string
@@ -60,7 +62,7 @@ var (
 	ErrStatusWebhookLimit    = errors.New("store: status webhook limit reached")
 )
 
-const statusWebhookColumns = `SELECT id, url, label, events, secret_plain, sealed, paused, paused_reason, consecutive_failures, created_at, updated_at FROM status_webhooks`
+const statusWebhookColumns = `SELECT id, url, label, events, secret_plain, sealed, paused, paused_reason, consecutive_failures, created_at, updated_at, page_id FROM status_webhooks`
 
 func scanStatusWebhook(scan func(dest ...any) error) (StatusWebhook, error) {
 	var (
@@ -69,7 +71,7 @@ func scanStatusWebhook(scan func(dest ...any) error) (StatusWebhook, error) {
 		sealed, paused int
 		created, upd   string
 	)
-	if err := scan(&w.ID, &w.URL, &w.Label, &events, &w.SecretPlain, &sealed, &paused, &w.PausedReason, &w.ConsecutiveFailures, &created, &upd); err != nil {
+	if err := scan(&w.ID, &w.URL, &w.Label, &events, &w.SecretPlain, &sealed, &paused, &w.PausedReason, &w.ConsecutiveFailures, &created, &upd, &w.PageID); err != nil {
 		return StatusWebhook{}, err
 	}
 	if events != "" {
@@ -101,8 +103,8 @@ func (db *DB) CreateStatusWebhook(ctx context.Context, w StatusWebhook, limit in
 		return ErrStatusWebhookLimit
 	}
 	now := statusTime(time.Now())
-	if _, err := tx.ExecContext(ctx, `INSERT INTO status_webhooks (id, url, label, events, secret_plain, sealed, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		w.ID, w.URL, w.Label, strings.Join(w.Events, ","), w.SecretPlain, boolInt(w.Sealed), now, now); err != nil {
+	if _, err := tx.ExecContext(ctx, `INSERT INTO status_webhooks (id, url, label, events, secret_plain, sealed, created_at, updated_at, page_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		w.ID, w.URL, w.Label, strings.Join(w.Events, ","), w.SecretPlain, boolInt(w.Sealed), now, now, w.PageID); err != nil {
 		return fmt.Errorf("store: insert status webhook: %w", err)
 	}
 	return tx.Commit()

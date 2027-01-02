@@ -10,6 +10,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
+import { batchState, useAppNames } from './appFanOut'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
 import type { FormSchema } from '../lib/formSnippet'
@@ -69,6 +70,7 @@ export interface FormSettingsInput {
 const PAGE_SIZE = 50
 
 export const formKeys = {
+  fleet: [...appKeys.all, 'fleet', 'form-submissions'] as const,
   all: (app: string) => [...appKeys.detail(app), 'forms'] as const,
   list: (app: string) => [...appKeys.detail(app), 'forms'] as const,
   inbox: (app: string, form: string, q: string, spam: SpamFilter) =>
@@ -276,4 +278,35 @@ export function exportUrl(
   if (s) p.set('spam', s)
   const qs = p.toString()
   return `${formsBase(app, form)}/export${qs ? `?${qs}` : ''}`
+}
+
+export interface FleetSubmission extends FormSubmission {
+  app: string
+  form: string
+}
+
+const FLEET_LIMIT = 200
+
+// Submissions are personal data: nothing here stays cached after the page closes.
+const FLEET_CACHE = { retry: false, gcTime: 0, staleTime: 60_000 } as const
+
+// Newest first across every app, spam left out.
+export function useFleetSubmissions() {
+  const { apps, names } = useAppNames()
+  const fleet = useQuery({
+    ...FLEET_CACHE,
+    queryKey: formKeys.fleet,
+    queryFn: ({ signal }) =>
+      apiRequest<{ submissions: FleetSubmission[]; denied: boolean }>(
+        `/api/v1/apps-form-submissions?limit=${FLEET_LIMIT}`,
+        { fallbackMessage: 'fetch submissions failed', signal },
+      ),
+  })
+  return {
+    apps,
+    submissions: fleet.data?.submissions ?? [],
+    // The form list is readable without sensitive read, the entries are not.
+    denied: fleet.data?.denied ?? false,
+    state: batchState(fleet, names.length),
+  }
 }

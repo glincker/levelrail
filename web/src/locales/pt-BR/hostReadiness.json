@@ -1,0 +1,12 @@
+{
+  "title": "Prontidão do host",
+  "description": "Configurações do kernel, sincronização do relógio e fim do suporte do sistema operacional deste host.",
+  "summary": "Avisos: {{warnings}} de {{total}} verificações",
+  "attention_one": "{{count}} aviso",
+  "attention_other": "{{count}} avisos",
+  "status": {
+    "ok": "Aprovado",
+    "warn": "Aviso",
+    "unknown": "Desconhecido"
+  }
+}

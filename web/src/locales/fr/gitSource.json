@@ -1,5 +1,6 @@
 {
   "connect": {
+    "planFailed": "Impossible de vérifier ce qui change",
     "title": "Connecter une source Git",
     "intro": "Rattachez un dépôt à cette app sans la recréer. Choisissez un dépôt du fournisseur ou collez une URL publique, vérifiez le build, puis liez-le ou déployez tout de suite.",
     "planTitle": "Ce qui change",
@@ -67,7 +68,8 @@
     "rowsMissingName_many": "Les lignes {{rows}} n'ont pas de nom de service.",
     "disconnectTitle": "Déconnecter la source Git ?",
     "disconnectBody": "Le jeton enregistré, le secret du webhook et les réglages de source de {{app}} sont supprimés, et les push ne déploient plus.",
-    "disconnectConfirm": "Déconnecter la source"
+    "disconnectConfirm": "Déconnecter la source",
+    "disconnectRemoveWebhook": "Supprimer aussi le webhook chez le fournisseur Git"
   },
   "triggers": {
     "push": {
@@ -390,7 +392,6 @@
     "payloadEmpty": "(vide)",
     "rejectedHint": "La signature ne correspond pas, rien n'a été exécuté. Renouvelez le secret du webhook ci-dessus et collez le nouveau chez votre hébergeur Git.",
     "fixAtProvider": "Ouvrir là-bas",
-    "showMore": "Afficher les précédentes",
     "testHint": "Pour tester ou renvoyer, ouvrez les réglages de webhooks du fournisseur. Avec une connexion GitHub App, les livraisons sont sur GitHub, dans les réglages Advanced de la GitHub App.",
     "outcome": {
       "started": "Déploiement lancé",
@@ -415,7 +416,8 @@
     "stripLabel": "Résultats récents, du plus ancien au plus récent",
     "stripSummary": "Échecs : {{failed}} sur {{total}}, du plus ancien au plus récent",
     "stripOk": "Réussie, {{time}}",
-    "stripFailed": "Échouée, {{time}}"
+    "stripFailed": "Échouée, {{time}}",
+    "loadOlder": "Charger les plus anciennes"
   },
   "testGate": {
     "action": "Lancer les tests avant les déploiements",

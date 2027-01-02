@@ -8,6 +8,7 @@ import { StatusLabel } from './AppRow'
 import { ManagedByStackTag } from './stacks/ManagedByStackNotice'
 import { PlacementLabel } from './PlacementLabel'
 import { EngineMark } from './EngineMark'
+import { ConnectDrawer } from './databases/ConnectDrawer'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Same anatomy as APP_LIST_GRID: avatar, name with status beneath, then
@@ -79,6 +80,12 @@ export function DatabaseRow({ database }: { database: DatabaseListEntry }) {
             </Badge>
           ) : null}
           <ManagedByStackTag stack={database.managed_by_stack} />
+          {database.provision_state ? null : (
+            // Above the row-wide link.
+            <span className="relative z-10">
+              <ConnectDrawer database={database} />
+            </span>
+          )}
           <TruncatedText
             as="span"
             text={engineLabel(database)}

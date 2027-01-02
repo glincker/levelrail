@@ -76,6 +76,37 @@ func TestHandleStartDatabase_Success(t *testing.T) {
 	}
 }
 
+// A restore cut off after the wipe leaves an empty or partial volume that must not be started.
+func TestHandleStartDatabase_HeldByRestore(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	ctx := context.Background()
+	for _, err := range []error{
+		db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: "16"}),
+		db.UpdateDatabaseSuspended(ctx, "main", true),
+		db.StartPITRRestoreHistory(ctx, store.PITRRestoreHistory{ID: "p1", DatabaseName: "main", StartedAt: "2027-01-01T10:00:00Z"}),
+		db.HoldPITRRestore(ctx, "p1", "db-main-data", "db-main-data-safety-1"),
+		db.FinishPITRRestoreHistory(ctx, "p1", store.BackupStatusFailed, "restart", "2027-01-01T10:01:00Z"),
+	} {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/databases/main/start", ""))
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "db-main-data-safety-1") {
+		t.Errorf("start = %d %s, want 409 naming the copy", rec.Code, rec.Body.String())
+	}
+	_, resp := dbBulkCall(t, rt, cookie, `{"action":"start","names":["main"]}`)
+	if dbBulkStatuses(resp)["main"] != bulkStatusSkipped || !strings.Contains(resp.Results[0].Message, "db-main-data-safety-1") {
+		t.Errorf("bulk start = %+v, want skipped naming the copy", resp.Results)
+	}
+	if !isSuspended(t, db, "main") {
+		t.Error("the database was started on incomplete data")
+	}
+}
+
 func TestHandleStartDatabase_UnknownDatabase_NotFound(t *testing.T) {
 	t.Parallel()
 	rt, db := newTestRouter(t)

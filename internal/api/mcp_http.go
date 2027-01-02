@@ -44,6 +44,7 @@ const (
 type mcpHTTP struct {
 	rt           *Router
 	inner        http.Handler
+	routes       *http.ServeMux
 	limit        *apiRateLimiter
 	oauthLimit   *apiRateLimiter
 	authzLimit   *apiRateLimiter
@@ -120,6 +121,12 @@ func (m *mcpHTTP) serve(w http.ResponseWriter, r *http.Request) {
 	rec, status, msg := m.authenticate(r.Context(), token)
 	if rec == nil {
 		if status == http.StatusUnauthorized {
+			// A per address budget on top, since a new made up token gets its own bucket.
+			if allowed, retry := m.rt.failedAuth().allow("mcp:" + clientIP(r)); !allowed {
+				m.rt.noteFailedAuthThrottled(r.Context(), r)
+				writeRateLimited(w, retry)
+				return
+			}
 			if m.rt.failedBearerThrottled(r.Context(), w, r, token) {
 				return
 			}
@@ -141,7 +148,7 @@ func (m *mcpHTTP) serve(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	client := apiclient.NewClient(mcpHTTPInternalHost, token,
 		apiclient.WithUserAgent("levelrail-mcp/"+version.Version),
-		apiclient.WithTransport(&mcpInprocTransport{inner: m.inner, origin: r, maxResponse: m.maxResponse, timeout: m.callTimeout, audience: audience}))
+		apiclient.WithTransport(&mcpInprocTransport{inner: m.inner, origin: r, maxResponse: m.maxResponse, timeout: m.callTimeout, audience: audience, routes: m.routes}))
 	server, _ := mcptools.NewServerWithOptions(client, mcptools.Options{
 		Mode: mcptools.ModeReadOnly,
 		AuditSink: func(_ context.Context, c mcptools.AuditCall) {
@@ -151,7 +158,10 @@ func (m *mcpHTTP) serve(w http.ResponseWriter, r *http.Request) {
 	m.rt.logger.Debug("api: mcp-http server built", slog.Duration("took", time.Since(start)))
 
 	h := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return server },
-		&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true})
+		&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true,
+			// A proxy on this host dials loopback with the public Host, which the SDK would refuse.
+			// DNS rebinding is already stopped above by the Origin check and the bearer token.
+			DisableLocalhostProtection: true})
 	h.ServeHTTP(w, r)
 }
 
@@ -242,13 +252,16 @@ type mcpInprocTransport struct {
 	maxResponse int64
 	timeout     time.Duration
 	audience    string
+	// routes names the pattern of a request, to refuse writes that no ability gate would see.
+	routes *http.ServeMux
 }
 
 func (t *mcpInprocTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	ctx, cancel := context.WithTimeout(req.Context(), t.timeout)
 	defer cancel()
 	// The audience travels in the context, which an outside caller cannot set.
-	in := req.Clone(withMCPAudience(ctx, t.audience))
+	// The base enforces read-only itself and never relies on which tools are listed.
+	in := req.Clone(withReadOnlyLimit(withMCPAudience(ctx, t.audience)))
 	in.URL = &url.URL{Path: req.URL.Path, RawPath: req.URL.RawPath, RawQuery: req.URL.RawQuery}
 	in.RequestURI = in.URL.RequestURI()
 	in.Host = t.origin.Host
@@ -265,7 +278,11 @@ func (t *mcpInprocTransport) RoundTrip(req *http.Request) (*http.Response, error
 		in.Header.Set(AgentClientHeader, mcpHTTPAgentClient)
 	}
 	rec := &mcpBufferedResponse{header: http.Header{}, status: http.StatusOK, limit: t.maxResponse}
-	t.inner.ServeHTTP(rec, in)
+	if t.mayDispatch(in) {
+		t.inner.ServeHTTP(rec, in)
+	} else {
+		writeError(rec, http.StatusForbidden, "this connection is read only")
+	}
 	if rec.overflow {
 		return nil, errors.New("tool response exceeded the remote MCP size limit")
 	}
@@ -274,6 +291,20 @@ func (t *mcpInprocTransport) RoundTrip(req *http.Request) (*http.Response, error
 		Header: rec.header, Body: io.NopCloser(bytes.NewReader(rec.buf.Bytes())),
 		ContentLength: int64(rec.buf.Len()), Request: req,
 	}, nil
+}
+
+func (t *mcpInprocTransport) mayDispatch(r *http.Request) bool {
+	if r.Method == http.MethodGet || r.Method == http.MethodHead {
+		return true
+	}
+	if t.routes == nil {
+		return false
+	}
+	probe := r.Clone(r.Context())
+	probe.Body = http.NoBody
+	_, probe.Pattern = t.routes.Handler(probe)
+	_, listed := readOnlyPlanRoutes[probe.Pattern]
+	return listed
 }
 
 // mcpBufferedResponse buffers a handler's reply up to limit bytes.

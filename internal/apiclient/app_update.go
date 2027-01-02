@@ -29,6 +29,8 @@ func (c *Client) UpdateApp(ctx context.Context, name string, app AppResource) (A
 type AppFieldsUpdate struct {
 	Icon               *string `json:"icon,omitempty"`
 	RegistryCredential *string `json:"registry_credential,omitempty"`
+	User               *string `json:"user,omitempty"`
+	WorkingDir         *string `json:"working_dir,omitempty"`
 	// Resources replaces the whole block, so send the current one with the change applied.
 	Resources *ServiceResources `json:"resources,omitempty"`
 }

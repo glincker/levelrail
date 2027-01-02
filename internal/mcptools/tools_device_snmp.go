@@ -16,7 +16,7 @@ func registerDeviceSNMPTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: b0bff8b6495a
 	addTool(server, &mcp.Tool{
 		Name:        "get_network_device_snmp",
-		Description: "Uptime, interfaces, printer supplies and temperatures of a switch, router or printer over SNMP. Read only.",
+		Description: "SNMP uptime, interfaces, supplies and temperatures of a network device. Read-only.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deviceSNMPInput) (*mcp.CallToolResult, apiclient.DeviceSNMPReport, error) {
 		r, err := client.GetDeviceSNMP(ctx, in.DeviceID)
 		if err != nil {

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { CommonI18n } from '../../test/commonI18n'
+import { AllI18n } from '../../test/allI18n'
 import { SessionDeviceRow } from './SessionDeviceRow'
 import type { SessionEntry } from '../../queries/securityCenter'
 
@@ -18,7 +18,7 @@ const base: SessionEntry = {
 
 function renderRow(s: SessionEntry) {
   return render(
-    <CommonI18n>
+    <AllI18n>
       <ul>
         <SessionDeviceRow
           session={s}
@@ -27,7 +27,7 @@ function renderRow(s: SessionEntry) {
           onRevoke={vi.fn()}
         />
       </ul>
-    </CommonI18n>,
+    </AllI18n>,
   )
 }
 
@@ -44,6 +44,18 @@ describe('SessionDeviceRow', () => {
     expect(
       container.querySelector('time[datetime="2026-10-22T10:00:00.000Z"]'),
     ).not.toBeNull()
+  })
+
+  it('marks a kept session and shows its hard end date', () => {
+    const { container } = renderRow({
+      ...base,
+      remembered: true,
+      ends_at: '2026-11-14T10:00:00Z',
+    })
+    expect(screen.getByText('Kept signed in')).toBeInTheDocument()
+    expect(
+      container.querySelector('time[datetime="2026-11-14T10:00:00.000Z"]'),
+    ).toHaveTextContent('Signed in until')
   })
 
   it('offers no sign out for the current session', () => {

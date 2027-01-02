@@ -125,6 +125,8 @@
     "lastSwept": "Dernière exécution {{when}}"
   },
   "expiry": {
+    "lastRan": "Dernière exécution {{when}}",
+    "lastError": "La dernière exécution a échoué : {{error}}",
     "title": "Règles d'expiration",
     "hint": "Les règles s'appliquent au prochain passage planifié. Prévisualisez avant d'enregistrer.",
     "prefix": "Préfixe de dossier",

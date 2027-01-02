@@ -107,6 +107,7 @@ func DefaultRuleSpecs(cfg DefaultsConfig) []DefaultRuleSpec {
 		{"node-offline", "Node offline", KindNodeOffline, SeverityCritical},
 		{"mesh-link-down", "Private link between servers is down", KindMeshLinkDown, SeverityWarning},
 		{"node-disk-space", "Node disk space critical", KindNodeDiskSpace, SeverityCritical},
+		{"node-memory", "A server is running out of memory", KindNodeMemory, SeverityWarning},
 		{"email-delivery-failing", "Outbound email is failing", KindEmailDeliveryFailing, SeverityWarning},
 		{"database-query-watch", "A watched database query condition holds", KindQueryWatch, SeverityWarning},
 		{"cleanup-failing", "Data cleanup is failing", KindCleanupFailing, SeverityWarning},
@@ -220,9 +221,15 @@ func (db *DB) seedOne(ctx context.Context, spec DefaultRuleSpec) error {
 	return nil
 }
 
-// coveredByOperator keeps an upgrade quiet: a host CPU default starts off when the operator already watches node CPU.
+// coveredByOperator keeps an upgrade quiet: a node default starts off when the operator already watches that signal.
 func (db *DB) coveredByOperator(ctx context.Context, r Rule) (bool, error) {
-	if r.Kind != KindCPUPressure || r.Metric != CPUSignalHostBusy {
+	var own Kind
+	switch {
+	case r.Kind == KindCPUPressure && r.Metric == CPUSignalHostBusy:
+		own = KindNodeCPU
+	case r.Kind == KindNodeMemory:
+		own = KindNodeMemory
+	default:
 		return false, nil
 	}
 	all, err := db.ListEnabledRules(ctx)
@@ -230,7 +237,7 @@ func (db *DB) coveredByOperator(ctx context.Context, r Rule) (bool, error) {
 		return false, err
 	}
 	for _, have := range all {
-		if have.Kind == KindNodeCPU || have.Kind == KindNodeResourceUsage {
+		if have.Kind == own || have.Kind == KindNodeResourceUsage {
 			return true, nil
 		}
 	}

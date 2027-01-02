@@ -12,6 +12,7 @@ import { toast } from '@/components/ui/toast'
 import { exportDnsZoneUrl, useImportDnsRecords } from '../../queries/dns'
 import type { DnsPlanResult } from '../../types/dns'
 import { PlanView } from './PlanView'
+import { useTextFilePick } from '../../hooks/useTextFilePick'
 
 function guessFormat(text: string): 'json' | 'bind' {
   const s = text.trimStart()
@@ -30,6 +31,7 @@ export function ImportExportDialog({
 }) {
   const { t } = useTranslation('dns')
   const importer = useImportDnsRecords(zone)
+  const picker = useTextFilePick()
   const [content, setContent] = useState('')
   const [replace, setReplace] = useState(false)
   const [confirm, setConfirm] = useState('')
@@ -60,8 +62,9 @@ export function ImportExportDialog({
   }
 
   async function loadFile(file: File | undefined) {
-    if (!file) return
-    setContent(await file.text())
+    const text = await picker.read(file)
+    if (text === null) return
+    setContent(text)
     setPlan(null)
   }
 
@@ -96,6 +99,11 @@ export function ImportExportDialog({
                 accept=".zone,.txt,.json,.db"
                 onChange={(e) => void loadFile(e.target.files?.[0])}
               />
+              {picker.error ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {picker.error}
+                </p>
+              ) : null}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="dns-import-content">{t('import.paste')}</Label>

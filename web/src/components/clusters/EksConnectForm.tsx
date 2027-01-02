@@ -1,9 +1,11 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useTextFilePick } from '../../hooks/useTextFilePick'
 import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Field, FieldError } from '@/components/ui/field'
 import { SecretInput } from '@/components/ui/secret-input'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
@@ -47,6 +49,7 @@ export function EksConnectForm({
 }>) {
   const { t } = useTranslation('clusters')
   const connect = useConnectCluster()
+  const caPick = useTextFilePick()
   const fileRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState('')
   const [nameTouched, setNameTouched] = useState(false)
@@ -86,8 +89,8 @@ export function EksConnectForm({
   }
 
   async function readFile(file: File | undefined) {
-    if (!file) return
-    setCa(await file.text())
+    const text = await caPick.read(file)
+    if (text !== null) setCa(text)
   }
 
   function submit(e: FormEvent) {
@@ -154,7 +157,7 @@ export function EksConnectForm({
       </div>
 
       <div className="grid gap-3 md:grid-cols-4">
-        <div className="flex flex-col gap-1">
+        <Field className="gap-1">
           <Label htmlFor="eks-name">{t('connect.name')}</Label>
           <Input
             id="eks-name"
@@ -167,9 +170,11 @@ export function EksConnectForm({
             }}
           />
           {taken ? (
-            <p className="text-xs text-destructive">{t('connect.nameTaken')}</p>
+            <FieldError className="text-xs">
+              {t('connect.nameTaken')}
+            </FieldError>
           ) : null}
-        </div>
+        </Field>
         <div className="flex flex-col gap-1">
           <Label htmlFor="eks-region">{t('eks.region')}</Label>
           <Input
@@ -265,6 +270,11 @@ export function EksConnectForm({
             setCa(e.target.value)
           }}
         />
+        {caPick.error ? (
+          <p role="alert" className="text-xs text-destructive">
+            {caPick.error}
+          </p>
+        ) : null}
         <p className="text-xs text-muted-foreground">{t('eks.caHint')}</p>
       </div>
 

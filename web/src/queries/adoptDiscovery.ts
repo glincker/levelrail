@@ -53,6 +53,7 @@ export interface AdoptCandidate {
 export interface AdoptReport {
   candidates: AdoptCandidate[]
   managed_excluded: number
+  unreadable?: number
 }
 
 async function fetchAdoptReport(signal?: AbortSignal): Promise<AdoptReport> {

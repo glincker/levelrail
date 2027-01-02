@@ -636,7 +636,9 @@ func (c *CoolifySource) readDetails(ctx context.Context, app *App) {
 		app.Notes = append(app.Notes, Note{Reason: "some variables came back empty; the token may lack the read:sensitive ability", Manual: "re-run with a token that has read:sensitive or set those values by hand"})
 	}
 	var st coolifyStorages
-	if err := c.r.get(ctx, base+"/storages", nil, &st); err == nil {
+	if err := c.r.get(ctx, base+"/storages", nil, &st); err != nil {
+		app.Notes = append(app.Notes, Note{Area: "volume", Reason: "the app's storages could not be read, so no volume or file mount was imported", Manual: "check Persistent Storage in Coolify and recreate them before starting"})
+	} else {
 		for _, p := range st.Persistent {
 			app.Volumes = append(app.Volumes, Volume{Name: p.Name, HostPath: p.HostPath, ContainerPath: p.MountPath, SizeBytes: p.SizeBytes})
 		}
@@ -882,7 +884,7 @@ func buildPlanNotes(a coolifyApp, b BuildSettings) []Note {
 		plan("planned: pre or post deployment commands are recorded as deploy hooks", "check the deploy hooks in the app settings")
 	}
 	if tags := ParseSourceTags(a.Tags); len(tags) > 0 {
-		plan("planned: source tags "+strings.Join(tags, ", ")+" have no tag field here", "group the apps in one project or name them with a shared prefix")
+		plan("planned: source tags "+strings.Join(tags, ", ")+" are not attached by this import", "attach each with the app tag command or on the app page")
 	}
 	if extra := extraPorts(a.PortsExposes); extra != "" {
 		notes = append(notes, Note{Area: "network", Reason: "only the first exposed port is routed, extra ports " + extra + " are not imported", Manual: "publish each extra port in the app's port settings"})

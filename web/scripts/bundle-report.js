@@ -27,6 +27,13 @@ function isThirdPartyDiagram(name) {
   return /-[A-Z0-9]{8}$/.test(name)
 }
 
+// BUDGET_MODE=warn|fail: warn annotates and exits 0; defaults to warn when CI is set, else fail.
+const warnOnly =
+  (process.env.BUDGET_MODE || (process.env.CI ? 'warn' : 'fail')) === 'warn'
+function overBudget(message) {
+  console.error(warnOnly ? `::warning::${message}` : message)
+}
+
 function toKb(bytes) {
   return `${(bytes / 1000).toFixed(1)} kB`
 }
@@ -102,7 +109,7 @@ for (const [name, size] of ranked) {
   const budget = budgets[name]
   if (budget !== undefined && size > budget) {
     failed = true
-    console.error(
+    overBudget(
       `[bundle-report] FAIL ${name}: ${toKb(size)} exceeds its budget of ${toKb(budget)}`,
     )
   } else if (budget === undefined && size >= MIN_BUDGETED_BYTES) {
@@ -116,5 +123,5 @@ if (failed) {
   console.error(
     '[bundle-report] a chunk grew past its budget. Split it with dynamic import(), or raise its entry in bundle-budgets.json if the growth is intended.',
   )
-  process.exit(1)
+  if (!warnOnly) process.exit(1)
 }

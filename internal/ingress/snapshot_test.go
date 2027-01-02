@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"net/netip"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -205,5 +207,52 @@ func TestRefreshHopMarkerReplacesStaleValue(t *testing.T) {
 	plain := []byte(`{"a":1}`)
 	if string(refreshHopMarker(plain)) != string(plain) {
 		t.Error("config without a marker must be unchanged")
+	}
+}
+
+func TestDriverSnapshotCarriesEdgeSources(t *testing.T) {
+	orig := loadConfig
+	resetEdge := func() { (&EdgeSources{}).publish() }
+	t.Cleanup(func() { loadConfig = orig; resetEdge() })
+	var atLoad *EdgeSources
+	loadConfig = func([]byte, bool) error { atLoad = currentEdgeSources(); return nil }
+
+	db := writeTestMMDB(t, netip.MustParsePrefix("81.2.69.0/24"), "GB")
+	want := &EdgeSources{GeoDatabase: db, GeoDatabaseSaved: true, TrustedProxies: []string{"10.1.0.0/16"}, BotAgents: []string{"badbot"}}
+	store := newTestSnapshot(t)
+	cfg := &Config{Admin: &AdminConfig{Listen: "127.0.0.1:2999"}, Apps: Apps{}}
+	first := New(nil)
+	first.SetSnapshot(store, "bound")
+	resetEdge()
+	if err := first.Apply(context.Background(), cfg); err != nil {
+		t.Fatal(err)
+	}
+	// Only the settings change: the routes are the same, the snapshot must still follow.
+	want.publish()
+	if err := first.Apply(context.Background(), cfg); err != nil {
+		t.Fatal(err)
+	}
+
+	resetEdge()
+	second := New(nil)
+	second.SetSnapshot(store, "bound")
+	if ok, err := second.RestoreSnapshot(context.Background()); err != nil || !ok {
+		t.Fatalf("RestoreSnapshot = %v, %v", ok, err)
+	}
+	if !reflect.DeepEqual(atLoad, want) {
+		t.Fatalf("in force when the routes loaded = %+v, want %+v", atLoad, want)
+	}
+
+	// A snapshot from an earlier version has no such values and leaves the current ones alone.
+	data, err := store.Load("bound")
+	if err != nil {
+		t.Fatal(err)
+	}
+	data.Edge = nil
+	mustSave(t, store, data)
+	third := New(nil)
+	third.SetSnapshot(store, "bound")
+	if ok, err := third.RestoreSnapshot(context.Background()); err != nil || !ok || !reflect.DeepEqual(atLoad, want) {
+		t.Fatalf("older snapshot: ok=%v err=%v in force=%+v", ok, err, atLoad)
 	}
 }

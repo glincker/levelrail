@@ -71,6 +71,21 @@ describe('FeatureFlagsPanel targeting', () => {
     ).toBeInTheDocument()
   })
 
+  it('does not save an emptied rollout box as 0', async () => {
+    const user = userEvent.setup()
+    const fetchMock = renderPanel()
+    await user.clear(
+      await screen.findByLabelText('Rollout percentage for New checkout'),
+    )
+    await user.tab()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Nothing was saved.',
+    )
+    expect(fetchMock.mock.calls.some(([, i]) => i?.method === 'PUT')).toBe(
+      false,
+    )
+  })
+
   it('leaves untouched environments and rules out of a save', async () => {
     const user = userEvent.setup()
     const fetchMock = renderPanel()

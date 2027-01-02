@@ -29,6 +29,14 @@ func PublishTrustedProxies(entries []string) {
 	resolvedTrusted.Store(&resolvedList{entries: append([]string(nil), entries...), prefixes: p})
 }
 
+// publishedTrustedProxies is the list last published, nil when readers use the env seed.
+func publishedTrustedProxies() []string {
+	if l := resolvedTrusted.Load(); l != nil {
+		return append([]string{}, l.entries...)
+	}
+	return nil
+}
+
 // TrustedProxyPrefixes returns the published list, else the env seed.
 func TrustedProxyPrefixes() []netip.Prefix {
 	if l := resolvedTrusted.Load(); l != nil {

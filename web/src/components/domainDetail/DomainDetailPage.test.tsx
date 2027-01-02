@@ -11,6 +11,9 @@ import en from '../../locales/en/domainDetail.json'
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children?: ReactNode }) => <a href="/x">{children}</a>,
+  Navigate: ({ search }: { search: { app: string } }) => (
+    <p>navigate:{search.app}</p>
+  ),
 }))
 vi.mock('../cloudflareHub/zonePicker/ZoneFavicon', () => ({
   ZoneFavicon: () => null,
@@ -74,11 +77,20 @@ function base(over: Partial<DomainDetail> = {}): DomainDetail {
   }
 }
 
-function mount(payload: unknown, status = 200, tab?: 'dns') {
+function mount(
+  payload: unknown,
+  status = 200,
+  tab?: 'dns',
+  routes: { domain: string }[] = [],
+) {
   vi.stubGlobal(
     'fetch',
-    vi.fn(() =>
-      Promise.resolve(new Response(JSON.stringify(payload), { status })),
+    vi.fn((url: string) =>
+      Promise.resolve(
+        url === '/api/v1/domains/standalone'
+          ? new Response(JSON.stringify(routes))
+          : new Response(JSON.stringify(payload), { status }),
+      ),
     ),
   )
   const qc = new QueryClient({ defaultOptions: { queries: { retryDelay: 1 } } })
@@ -91,7 +103,10 @@ function mount(payload: unknown, status = 200, tab?: 'dns') {
   )
 }
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 describe('DomainDetailPage', () => {
   it('hides Cloudflare sections for null or missing keys and shows the pending chip', async () => {
@@ -119,7 +134,7 @@ describe('DomainDetailPage', () => {
       }),
     )
     await screen.findByText('Needs attention (1)')
-    expect(screen.getByText('DNS drifted')).toBeTruthy()
+    expect(screen.getByText('DNS records have changed')).toBeTruthy()
   })
 
   it('folds repeated DNS names into one expandable group', async () => {
@@ -166,6 +181,23 @@ describe('DomainDetailPage', () => {
     mount({ error: 'domain_not_found', pending: true }, 404)
     await new Promise((r) => setTimeout(r, 30))
     expect(screen.queryByText(/was not found/)).toBeNull()
+  })
+
+  it('ends in not found when a pending 404 never resolves', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    mount({ error: 'domain_not_found', pending: true }, 404)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(
+      await screen.findByText('shop.example.com was not found'),
+    ).toBeTruthy()
+    expect(screen.getByRole('button')).toBeTruthy()
+  })
+
+  it('sends a direct route host to its route page', async () => {
+    mount({ error: 'domain_not_found', pending: true }, 404, undefined, [
+      { domain: 'Shop.Example.com' },
+    ])
+    expect(await screen.findByText('navigate:_standalone')).toBeTruthy()
   })
 
   it('shows a calm not found state for a final 404', async () => {
