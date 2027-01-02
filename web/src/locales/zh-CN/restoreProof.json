@@ -1,30 +1,30 @@
 {
-  "title": "最近验证的恢复",
+  "title": "Last proven restore",
   "state": {
-    "proven": "已验证",
-    "stale": "已过期",
-    "failing": "失败",
-    "never": "未验证",
-    "none": "无数据",
-    "not_applicable": "不适用"
+    "proven": "Proven",
+    "stale": "Out of date",
+    "failing": "Failing",
+    "never": "Not proven",
+    "none": "No data",
+    "not_applicable": "Not applicable"
   },
   "kind": {
-    "volume": "卷",
-    "database": "数据库"
+    "volume": "Volume",
+    "database": "Database"
   },
-  "run": "运行演练",
-  "started": "已启动 {{count}} 个恢复演练。结果会显示在这里。",
-  "startFailed": "无法启动恢复演练。",
-  "summary": "最近验证的恢复:{{date}},{{total}} 个资源中的 {{proven}} 个。",
-  "summaryNone": "尚无完整验证,{{total}} 个资源中已验证 {{proven}} 个。",
-  "localOnly": "恢复演练需要远程备份目标。请在此连接一个，然后为该应用的备份选择它。",
-  "noBackup": "恢复演练至少需要一个备份。请在备份页面立即备份。",
-  "openBackups": "打开备份",
-  "notMeasured": "未测量",
-  "recovery": "恢复耗时 {{value}}，测量于 {{age}}",
-  "recoveryNone": "恢复时间：未测量",
-  "dataWindow": "数据窗口：{{value}}",
-  "appRecovery": "应用恢复时间：{{value}}。",
-  "appRecoverySum": "应用恢复时间：{{value}}（由多次单独恢复相加）。",
-  "appDataWindow": "应用数据窗口：{{value}}。"
+  "run": "Run drill",
+  "started": "Started {{count}} restore drill(s). Results appear here.",
+  "startFailed": "Could not start the restore drill.",
+  "summary": "Last proven restore: {{date}}, {{proven}} of {{total}} resources.",
+  "summaryNone": "No full proof yet, {{proven}} of {{total}} resources proven.",
+  "localOnly": "Restore drills need a remote backup target. Connect one here, then choose it for this app's backups.",
+  "noBackup": "A drill needs at least one backup. Back up now from the backups page.",
+  "openBackups": "Open backups",
+  "notMeasured": "not measured",
+  "recovery": "Restored in {{value}}, timed {{age}}",
+  "recoveryNone": "Restore time: not measured",
+  "dataWindow": "Data window: {{value}}",
+  "appRecovery": "App restore time: {{value}}.",
+  "appRecoverySum": "App restore time: {{value}} (added up from separate restores).",
+  "appDataWindow": "App data window: {{value}}."
 }
