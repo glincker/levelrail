@@ -1,406 +1,406 @@
 {
-  "title": "Настройки среды выполнения",
-  "description": "Защиты включены по умолчанию. Меняйте их здесь, через CLI или API: сохранённое значение приоритетнее окружения, а окружение приоритетнее значения по умолчанию.",
-  "loadError": "Не удалось загрузить настройки рантайма: {{message}}",
-  "retry": "Повторить",
+  "title": "Runtime settings",
+  "description": "Protections ship on by default. Change them here, from the CLI or the API; a saved value wins over the environment, which wins over the default.",
+  "loadError": "Could not load runtime settings: {{message}}",
+  "retry": "Try again",
   "empty": {
-    "title": "Настроек рантайма не зарегистрировано",
-    "body": "В этой сборке здесь пока нечего настраивать. Перезагрузите страницу после обновления панели управления."
+    "title": "No runtime settings registered",
+    "body": "This build has nothing to configure here yet. Reload after updating the control plane."
   },
-  "readOnly": "Менять эти настройки может только администратор. Текущие значения вы по-прежнему видите.",
+  "readOnly": "Only an administrator can change these settings. You can still see the current values.",
   "categories": {
-    "security": "Безопасность",
-    "networking": "Сеть",
-    "deploys": "Деплои",
-    "observability": "Наблюдаемость",
-    "experimental": "Экспериментальное",
-    "retention": "Хранение данных"
+    "security": "Security",
+    "networking": "Networking",
+    "deploys": "Deploys",
+    "observability": "Observability",
+    "experimental": "Experimental",
+    "retention": "Data retention"
   },
   "source": {
-    "default": "По умолчанию",
-    "env": "Задано окружением",
-    "saved": "Сохранено"
+    "default": "Default",
+    "env": "Set by environment",
+    "saved": "Saved"
   },
   "badges": {
-    "restart": "Нужен перезапуск",
-    "weakens": "Ослабляет безопасность",
-    "security": "Настройка безопасности"
+    "restart": "Restart required",
+    "weakens": "Weakens security",
+    "security": "Security setting"
   },
   "options": {
-    "open": "Открыто (без ограничений)",
-    "none": "Нет (у шагов RUN нет сети)",
-    "block-private": "Блокировать частные диапазоны (пока не применяется)",
-    "read_only": "Только чтение",
-    "read_write": "Чтение и запись"
+    "open": "Open (no restriction)",
+    "none": "None (RUN steps have no network)",
+    "block-private": "Block private ranges (not enforceable yet)",
+    "read_only": "Read only",
+    "read_write": "Read and write"
   },
   "items": {
     "buildNetwork": {
-      "title": "Сеть сборки",
-      "description": "Сеть для шагов RUN в сборке: open, none или block-private (зарезервировано: сборки завершаются ошибкой, пока это нельзя применить). Читается при каждой сборке."
+      "title": "Build network",
+      "description": "Network for RUN steps of a build: open, none, or block-private (reserved: builds fail until it can be enforced). Read on every build."
     },
     "placementScoreMode": {
-      "title": "Режим оценки размещения",
-      "description": "Как новые нагрузки выбирают узел: spread оставляет максимум запаса на каждом узле, binpack заполняет самый загруженный узел, на который ещё помещается. Читается при каждом размещении."
+      "title": "Placement score mode",
+      "description": "How new workloads pick a node: spread keeps the most headroom free on each node, binpack fills the fullest node that still fits. Read on every placement."
     },
     "mcpDefaultTokenScope": {
-      "title": "Область токена по умолчанию",
-      "description": "Область для нового токена, созданного без явных возможностей: read_only или read_write. Существующие токены сохраняют свою область."
+      "title": "Default token scope",
+      "description": "Scope for a new token created without explicit abilities: read_only or read_write. Existing tokens keep their scope."
     },
     "lowFreeMb": {
-      "title": "Порог малого места на диске",
-      "description": "Свободное место в МиБ на томе данных или Docker, ниже которого защита диска выдаёт предупреждение и оповещение о малом месте (от 64 до 1048576). Критический порог ограничивается этим значением, если он выше."
+      "title": "Low disk threshold",
+      "description": "Free space in MiB on the data or Docker volume below which the disk guard raises a low-disk warning and alert (64 to 1048576). Critical is clamped to this value when it is higher."
     },
     "criticalFreeMb": {
-      "title": "Критический порог места на диске",
-      "description": "Свободное место в МиБ, ниже которого сборки, загрузки образов и резервные копии отклоняются, а резерв диска освобождается (от 16 до 1048576). Значение выше порога малого места считается равным ему."
+      "title": "Critical disk threshold",
+      "description": "Free space in MiB below which builds, image pulls and backups are refused and the disk reserve is released (16 to 1048576). A value above the low threshold is treated as equal to it."
     },
     "reserveMb": {
-      "title": "Размер резерва диска",
-      "description": "Размер в МиБ файла-заглушки в каталоге данных, чтобы SQLite мог завершить коммит при заполнении диска. Он освобождается ниже критического порога (от 0 до 4096, 0 отключает резерв)."
+      "title": "Disk reserve size",
+      "description": "Size in MiB of the placeholder file kept in the data dir so SQLite can still commit when the disk fills; it is released below the critical threshold (0 to 4096, 0 turns the reserve off)."
     },
     "metricsRetention": {
-      "title": "Хранение сырых метрик",
-      "description": "Как долго хранятся сырые замеры метрик контейнеров, прежде чем задача очистки их удалит, от 1h до 8760h. Более старые данные остаются в более грубых агрегатах."
+      "title": "Raw metrics retention",
+      "description": "How long raw container metric samples are kept before the prune job deletes them, from 1h to 8760h; older data stays available in the coarser rollup tiers."
     },
     "logsRetention": {
-      "title": "Хранение логов, трейсов и ошибок",
-      "description": "Как долго хранятся сохранённые логи приложений, трейсы и события ошибок, прежде чем почасовая очистка их удалит, от 1h до 8760h. Следующая очистка использует изменённое значение."
+      "title": "Log, trace and error retention",
+      "description": "How long stored app logs, traces and error events are kept before the hourly sweep deletes them, from 1h to 8760h; the next sweep uses a changed value."
     },
     "logBudgetMb": {
-      "title": "Бюджет логов на приложение по умолчанию",
-      "description": "Объём сохранённых логов в МиБ, который может занять каждое приложение, прежде чем очистка обрежет его самые старые строки. 0 значит без ограничения, иначе от 16 до 10485760. Бюджет приложения переопределяет это значение."
+      "title": "Default log budget per app",
+      "description": "Stored log size in MiB each app may use before the sweep trims its oldest lines; the default is 1024, 0 means unlimited, otherwise 16 to 10485760. A per-app budget overrides it."
     },
     "rawRetention": {
-      "title": "Хранение сырых результатов монитора",
-      "description": "Как долго хранится каждый результат проверки монитора доступности, прежде чем задача очистки его удалит, от 1h до 8760h. Почасовые агрегаты хранятся в своём окне."
+      "title": "Monitor raw result retention",
+      "description": "How long each uptime monitor check result is kept before the prune job deletes it, from 1h to 8760h; hourly rollups are kept on their own window."
     },
     "webhookReplayProtection": {
-      "title": "Защита вебхуков от повтора",
-      "description": "Игнорировать подписанное тело git-вебхука, которое уже было доставлено в окне защиты от повтора."
+      "title": "Webhook replay protection",
+      "description": "Ignore a signed git webhook body that was already delivered within the replay window."
     },
     "webhookReplayWindow": {
-      "title": "Окно защиты вебхуков от повтора",
-      "description": "Как долго запоминается идентичное подписанное тело вебхука."
+      "title": "Webhook replay window",
+      "description": "How long an identical signed webhook body is remembered."
     },
     "auditSensitiveReads": {
-      "title": "Аудит чтения чувствительных данных",
-      "description": "Записывать запись аудита при чтении логов, экспорте env и другом чтении чувствительных данных."
+      "title": "Audit sensitive reads",
+      "description": "Record an audit entry when logs, env exports and other sensitive data are read."
     },
     "bindBlockCredentialDirs": {
-      "title": "Блокировать каталоги с учётными данными в bind mount",
-      "description": "Отклонять bind mount каталогов .ssh, .aws, .kube и похожих каталогов с учётными данными."
+      "title": "Block credential directories in bind mounts",
+      "description": "Refuse bind mounts of .ssh, .aws, .kube and similar credential directories."
     },
     "bindAllowedRoots": {
-      "title": "Разрешённые корни bind mount",
-      "description": "Если список не пуст, bind mount должны находиться внутри одного из этих каталогов."
+      "title": "Allowed bind-mount roots",
+      "description": "When not empty, bind mounts must sit inside one of these directories."
     },
     "statusTimeout": {
-      "title": "Таймаут пинга статуса игры",
-      "description": "Сколько пинг статуса игрового сервера ждёт ответа игрового порта, прежде чем сообщить, что он офлайн. Значения меньше 200ms повышаются до 200ms."
+      "title": "Game status ping timeout",
+      "description": "How long the game server status ping waits for a game port to answer before reporting it offline. Values under 200ms are raised to 200ms."
     },
     "statusCache": {
-      "title": "Время кеша статуса игры",
-      "description": "Как долго один ответ о статусе игрового сервера используется повторно, чтобы множество панелей и вызовов CLI пинговали игровой порт не чаще одного раза за это время. 0s отключает кеш."
+      "title": "Game status cache time",
+      "description": "How long one game server status answer is reused, so many dashboards and CLI calls ping a game port at most once in this time. 0s turns the cache off."
     },
     "trustLoopbackForwardedHeaders": {
-      "title": "Доверять forwarded-заголовкам с loopback",
-      "description": "Верить X-Forwarded-For, когда запрос приходит с этого хоста. Выключите, если ничто локальное не проксирует на панель управления."
+      "title": "Trust forwarded headers from loopback",
+      "description": "Believe X-Forwarded-For when the request arrives from this host. Turn off when nothing local proxies to the control plane."
     },
     "caSwitchRetryBase": {
-      "title": "Задержка повтора смены CA",
-      "description": "Первое ожидание перед повтором смены центра сертификации, которая не загрузилась. При каждой неудаче оно удваивается вплоть до максимума."
+      "title": "CA switch retry delay",
+      "description": "First wait before retrying a certificate authority switch that failed to load; it doubles on each failure up to the maximum."
     },
     "caSwitchRetryMax": {
-      "title": "Максимальная задержка повтора смены CA",
-      "description": "Верхняя граница ожидания между повторами неудачной смены центра сертификации."
+      "title": "CA switch maximum retry delay",
+      "description": "Upper bound on the wait between retries of a failed certificate authority switch."
     },
     "sessionTtl": {
-      "title": "Срок жизни сессии десктопного приложения",
-      "description": "Как долго остаётся действительной сессия панели, выданная десктопному приложению, прежде чем ему придётся снова обменять токен."
+      "title": "Desktop app session lifetime",
+      "description": "How long a dashboard session issued to the desktop app stays valid before it must exchange its token again."
     },
     "revokedTokenDays": {
-      "title": "Удалять отозванные API-токены через",
-      "description": "Дней, в течение которых отозванный API-токен остаётся в списке, прежде чем очистка его удалит. 0 хранит их всегда."
+      "title": "Delete revoked API tokens after",
+      "description": "Days a revoked API token stays listed before the cleanup removes it. 0 keeps them forever."
     },
     "expiredTokenDays": {
-      "title": "Удалять истёкшие API-токены через",
-      "description": "Дней, в течение которых истёкший API-токен остаётся в списке, прежде чем очистка его удалит. 0 хранит их всегда."
+      "title": "Delete expired API tokens after",
+      "description": "Days an expired API token stays listed before the cleanup removes it. 0 keeps them forever."
     },
     "jobMaxAttempts": {
-      "title": "Попытки пинга задачи",
-      "description": "Сколько раз пробуется heartbeat-пинг отдельной задачи, прежде чем от него откажутся."
+      "title": "Job ping attempts",
+      "description": "How many times a per-job heartbeat ping is tried before it is given up."
     },
     "jobBackoffBase": {
-      "title": "Задержка повтора пинга задачи",
-      "description": "Первое ожидание перед повтором неудавшегося пинга задачи. При каждом повторе оно удваивается вплоть до максимума."
+      "title": "Job ping retry delay",
+      "description": "First wait before retrying a failed job ping; it doubles on each retry up to the maximum."
     },
     "jobBackoffMax": {
-      "title": "Максимальная задержка повтора пинга задачи",
-      "description": "Верхняя граница ожидания между повторами пинга задачи."
+      "title": "Job ping maximum retry delay",
+      "description": "Upper bound on the wait between job ping retries."
     },
     "jobQueue": {
-      "title": "Размер очереди пингов задач",
-      "description": "Сколько пингов задач может ждать отправки, прежде чем новые будут отбрасываться. Изменение применяется сразу."
+      "title": "Job ping queue size",
+      "description": "How many job pings may wait to be sent before new ones are dropped. A change applies at once."
     },
     "rateLimitReadRpm": {
-      "title": "Лимит частоты чтения API",
-      "description": "Запросов чтения в минуту для каждого API-токена, вошедшего пользователя или адреса клиента. Запросы сверх бюджета получают HTTP 429 с заголовком Retry-After. Минимум 60, чтобы панель продолжала работать. Изменение применяется сразу и сохраняет текущий бюджет каждого вызывающего. Лимит нельзя отключить: значение окружения 0 или ниже минимума повышается до минимума (в старых релизах 0 означал отключение)."
+      "title": "API read rate limit",
+      "description": "Read requests per minute allowed for each API token, signed-in user or client address. Requests over the budget get HTTP 429 with a Retry-After header. Minimum 60 so the dashboard keeps working; a change applies at once and keeps each caller's current budget. A limit cannot be switched off: an environment value of 0 or below the minimum is raised to the minimum (older releases treated 0 as off)."
     },
     "rateLimitWriteRpm": {
-      "title": "Лимит частоты записи API",
-      "description": "Запросов записи и деплоя в минуту для каждого API-токена, вошедшего пользователя или адреса клиента. Запросы сверх бюджета получают HTTP 429 с заголовком Retry-After. Минимум 20, чтобы оператор не мог заблокировать сам себя. Изменение применяется сразу. Лимит нельзя отключить: значение окружения 0 или ниже минимума повышается до минимума (в старых релизах 0 означал отключение)."
+      "title": "API write rate limit",
+      "description": "Write and deploy requests per minute allowed for each API token, signed-in user or client address. Requests over the budget get HTTP 429 with a Retry-After header. Minimum 20 so an operator cannot lock themselves out; a change applies at once. A limit cannot be switched off: an environment value of 0 or below the minimum is raised to the minimum (older releases treated 0 as off)."
     },
     "rateLimitRedeemRpm": {
-      "title": "Лимит частоты сброса пароля и принятия приглашений",
-      "description": "Запросов сброса пароля и принятия приглашения в минуту с одного адреса клиента. Запросы сверх бюджета получают HTTP 429. Минимум 3. Изменение применяется сразу. Лимит нельзя отключить: значение окружения 0 или ниже минимума повышается до минимума (в старых релизах 0 означал отключение)."
+      "title": "Password reset and invite redeem rate limit",
+      "description": "Password reset and invite accept requests per minute allowed from one client address. Requests over the budget get HTTP 429. Minimum 3; a change applies at once. A limit cannot be switched off: an environment value of 0 or below the minimum is raised to the minimum (older releases treated 0 as off)."
     },
     "engineRateLimitPerIp": {
-      "title": "Лимит частоты входа на адрес",
-      "description": "Запросов с учётными данными (вход, сброс пароля, MFA) в минуту с одного адреса клиента, после чего он получает HTTP 429. Это замедляет credential stuffing. Лимит нельзя отключить, минимум 10, чтобы администратор мог войти. Значение окружения ниже 10 повышается до 10. Нужен перезапуск, потому что бюджет хранит библиотека аутентификации."
+      "title": "Sign-in rate limit per address",
+      "description": "Credential requests (sign in, password reset, MFA) per minute allowed from one client address before it gets HTTP 429. This slows credential stuffing; it cannot be turned off and the minimum is 10 so an admin can still sign in. An environment value below 10 is raised to 10. Needs a restart because the auth library holds the budget."
     },
     "engineRateLimitPerEmail": {
-      "title": "Лимит частоты входа на учётную запись",
-      "description": "Запросов с учётными данными в минуту для одного имени учётной записи с любого адреса, после чего она получает HTTP 429. Это замедляет целевой подбор паролей. Лимит нельзя отключить, минимум 10, чтобы владелец мог войти. Значение окружения ниже 10 повышается до 10. Нужен перезапуск, потому что бюджет хранит библиотека аутентификации."
+      "title": "Sign-in rate limit per account",
+      "description": "Credential requests per minute allowed for one account name from any address before it gets HTTP 429. This slows targeted password guessing; it cannot be turned off and the minimum is 10 so the owner can still sign in. An environment value below 10 is raised to 10. Needs a restart because the auth library holds the budget."
     },
     "maxBodyBytes": {
-      "title": "Лимит тела запроса API",
-      "description": "Наибольшее тело JSON-запроса в байтах, которое API читает до запуска любого обработчика. Более крупное тело обрезается, а запрос завершается ошибкой HTTP 413. У загрузок исходников, git push и загрузок ассетов свои лимиты. От 1 МиБ до 1 ГиБ. Изменение применяется со следующего запроса."
+      "title": "API request body limit",
+      "description": "Largest JSON request body in bytes the API reads before any handler runs; a bigger body is cut off and the request fails with HTTP 413. Source uploads, git pushes and asset uploads have their own limits. Between 1 MiB and 1 GiB; a change applies to the next request."
     },
     "uploadMaxBytes": {
-      "title": "Лимит размера загрузки ассета",
-      "description": "Наибольший размер одного объекта ассета в байтах при прямой или presigned-загрузке. Более крупная загрузка отклоняется с HTTP 413. От 1 МиБ до 1 ТиБ. Прямые загрузки не подпадают под лимит тела запроса API и подчиняются только этому. Изменение применяется со следующей загрузки."
+      "title": "Asset upload size limit",
+      "description": "Largest single asset object in bytes accepted by a direct or presigned upload; a bigger upload is refused with HTTP 413. Between 1 MiB and 1 TiB; direct uploads are exempt from the API request body limit and obey only this one. A change applies to the next upload."
     },
     "maxConcurrent": {
-      "title": "Параллельные деплои",
-      "description": "Сколько деплоев может выполняться одновременно по всем приложениям. Остальные ждут в очереди и стартуют, когда один завершится. 0 значит без ограничения. Изменение применяется при следующем решении очереди."
+      "title": "Concurrent deploys",
+      "description": "How many deploys may run at once across all apps; extra deploys wait in the queue and start when one finishes. 0 means no limit. A change applies to the next queue decision."
     },
     "dependsOnTimeout": {
-      "title": "Ожидание зависимостей Compose",
-      "description": "Как долго сервис Compose ждёт, пока зависимость из depends_on запустится, пройдёт проверку работоспособности или завершится с кодом 0, прежде чем деплой упадёт с указанием этой зависимости, от 5s до 1h. Изменение применяется при следующем проходе реконсилера."
+      "title": "Compose dependency wait",
+      "description": "How long a compose service waits for a depends_on dependency to start, pass its health check or exit 0 before the deploy fails naming that dependency, from 5s to 1h; a change applies on the next reconcile pass."
     },
     "interval": {
-      "title": "Интервал очистки",
-      "description": "Как часто плановая очистка проверяет каждый тип данных. Минимум 15 минут."
+      "title": "Cleanup interval",
+      "description": "How often the scheduled cleanup checks every data type. The minimum is 15 minutes."
     },
     "enabled": {
-      "title": "Запускать очистку по расписанию",
-      "description": "Полностью отключить плановую очистку. Ручная очистка продолжает работать."
+      "title": "Run cleanup on a schedule",
+      "description": "Turn the scheduled cleanup off entirely. Manual cleanups still work."
     },
     "memoryLimitMb": {
-      "title": "Лимит памяти сборки",
-      "description": "Память в МиБ, которую может использовать одна сборка (от 256 до 1048576). 0 значит авто: 60 процентов памяти хоста, не меньше 512 и всегда с резервом для панели управления (формулу настраивают APP_BUILD_MEMORY_PERCENT и APP_BUILD_MEMORY_RESERVE_MB). Лимит также ограничивает swap, а сборки Node получают соответствующий --max-old-space-size. Изменение применяется со следующей сборки, запущенные сборки сохраняют свой лимит. Сохранённое значение для приложения или глобальное из лимитов сборки по-прежнему приоритетнее."
+      "title": "Build memory limit",
+      "description": "Memory in MiB one build may use (256 to 1048576). 0 means auto: 60 percent of the host memory, at least 512 and always leaving a reserve for the control plane (APP_BUILD_MEMORY_PERCENT and APP_BUILD_MEMORY_RESERVE_MB tune the formula). The cap also limits swap, and Node builds get a matching --max-old-space-size. A change applies to the next build; running builds keep their limit. A saved per-app or global value from build limits still wins."
     },
     "auditLogDays": {
-      "title": "Хранить записи журнала аудита",
-      "description": "Дней, в течение которых хранится запись журнала аудита, прежде чем очистка её удалит. Записи о входе и политиках следуют своему, более длинному окну. 0 хранит всё."
+      "title": "Keep audit log entries for",
+      "description": "Days an audit log entry is kept before the cleanup removes it. Sign-in and policy entries follow their own, longer window. 0 keeps everything."
     },
     "auditSecurityDays": {
-      "title": "Хранить записи аудита безопасности",
-      "description": "Дней хранения записей аудита о входе, повышении доступа, токенах и политиках. Никогда не короче общего окна. 0 хранит их всегда."
+      "title": "Keep security audit entries for",
+      "description": "Days sign-in, step-up, token and policy audit entries are kept. Never shorter than the general window. 0 keeps them forever."
     },
     "emailLogDays": {
-      "title": "Хранить журнал доставки почты",
-      "description": "Дней хранения строки журнала доставки почты. 0 хранит их всегда."
+      "title": "Keep the email delivery log for",
+      "description": "Days an email delivery log row is kept. 0 keeps them forever."
     },
     "webhookDeliveryDays": {
-      "title": "Хранить входящие доставки вебхуков",
-      "description": "Дней хранения полученной доставки git-вебхука для разбора проблем. 0 хранит их всегда."
+      "title": "Keep inbound webhook deliveries for",
+      "description": "Days a received git webhook delivery is kept for troubleshooting. 0 keeps them forever."
     },
     "eventWebhookDays": {
-      "title": "Хранить доставки вебхуков событий",
-      "description": "Дней хранения завершённой исходящей доставки вебхука событий. 0 хранит их всегда."
+      "title": "Keep event webhook deliveries for",
+      "description": "Days a finished outbound event webhook delivery is kept. 0 keeps them forever."
     },
     "alertHistoryDays": {
-      "title": "Хранить историю оповещений",
-      "description": "Дней хранения записи истории оповещений. 0 хранит их всегда."
+      "title": "Keep alert history for",
+      "description": "Days an alert history entry is kept. 0 keeps them forever."
     },
     "containersRestartPolicy": {
-      "title": "Политика перезапуска контейнеров",
-      "description": "Политика перезапуска Docker для долгоживущих контейнеров приложений, чтобы приложения возвращались после перезагрузки хоста или перезапуска Docker. Применяется к контейнерам, созданным при следующем деплое или пересоздании. Существующие контейнеры сохраняют старую политику."
+      "title": "Container restart policy",
+      "description": "Docker restart policy for long-running app containers, so apps come back after a host reboot or Docker restart. Applies to containers created on the next deploy or recreate; existing containers keep their old policy."
     },
     "buildReuseUnchanged": {
-      "title": "Повторно использовать образ для неизменённого коммита",
-      "description": "При повторном деплое того же коммита с теми же настройками сборки используется образ, уже собранный на этом узле, вместо новой сборки. Сборки без кэша, с секретами и с аттестацией всегда выполняются заново. Следующий деплой использует изменённое значение."
+      "title": "Reuse the image for an unchanged commit",
+      "description": "Redeploying the same commit with the same build settings reuses the image already built on this node instead of rebuilding. A no-cache build, a build with secrets and an attested build always rebuild. The next deploy uses a changed value."
     },
     "buildRunnerMinDisk": {
-      "title": "Минимум свободного диска для раннера сборки",
-      "description": "Узел сборки, сообщающий меньше этого числа МиБ свободного диска, пропускается для новых сборок и отображается в панели раннеров как пропущенный. 0 отключает проверку. Следующая сборка использует изменённое значение."
+      "title": "Build runner minimum free disk",
+      "description": "A build node reporting less free disk than this many MiB is skipped for new builds and shown as skipped on the Runners panel. 0 turns the gate off. The next build uses a changed value."
     },
     "backupLocalRoot": {
-      "title": "Локальный корень резервных копий",
-      "description": "Абсолютный каталог на панели управления, ограничивающий локальные цели резервного копирования. Пусто: backups/ в каталоге данных. Следующая резервная копия или восстановление используют изменённое значение. Пути целей остаются относительными к нему и не могут выйти за его пределы."
+      "title": "Local backup root",
+      "description": "Absolute directory on the control plane that confines local backup targets. Empty uses backups/ under the data directory. The next backup or restore uses a changed value; target paths stay relative to it and cannot leave it."
     },
     "outboundTimeout": {
-      "title": "Таймаут исходящих запросов",
-      "description": "Сколько может длиться исходящий HTTP-запрос панели управления (метаданные облака, проверки моделей, проверки обновлений), прежде чем он будет отменён. Следующий запрос использует изменённое значение."
+      "title": "Outbound request timeout",
+      "description": "How long an outbound HTTP request from the control plane (cloud metadata, model probes, upgrade checks) may take before it is cancelled. The next request uses a changed value."
     },
     "bootRechecks": {
-      "title": "Задержки перепроверок при загрузке",
-      "description": "Смещения после старта через двоеточие (например 3s:10s), когда панель управления запускает дополнительные проходы реконсилера, чтобы маршруты исправлялись, если Docker публикует порты с опозданием после перезагрузки хоста. Каждое смещение не меньше 1s. Читается при старте."
+      "title": "Boot recheck delays",
+      "description": "Offsets after start, colon separated (for example 3s:10s), at which the control plane runs extra reconcile passes so routes are fixed when Docker publishes ports late after a host reboot. Each offset is at least 1s. Read at start."
     },
     "bootEventRecheck": {
-      "title": "Перепроверка при загрузке после первого события",
-      "description": "Через сколько после первого события Docker панель управления запускает ещё один проход реконсилера, от 1s до 1h. Читается при старте."
+      "title": "Boot recheck after first event",
+      "description": "How long after the first Docker event the control plane runs one more reconcile pass, from 1s to 1h. Read at start."
     },
     "bootDeferredStages": {
-      "title": "Откладывать некритичные этапы запуска",
-      "description": "Запускать heartbeat, динамический DNS, мониторы и историю диска после поднятия HTTP-слушателя, чтобы панель отвечала раньше. GET /readyz перечисляет этапы, которые ещё ожидают. Читается при старте."
+      "title": "Defer non critical startup stages",
+      "description": "Start heartbeat, dynamic DNS, monitors and disk history after the HTTP listener is up so the dashboard answers sooner. GET /readyz lists the stages still pending. Read at start."
     },
     "metricsScrapeEnabled": {
-      "title": "Эндпоинт сбора Prometheus",
-      "description": "Отдавать метрики приложений, баз данных и узлов в текстовом формате Prometheus по /metrics для токена на чтение. Когда выключено, эндпоинт отвечает 404."
+      "title": "Prometheus scrape endpoint",
+      "description": "Serve app, database and node metrics in Prometheus text format at /metrics for a read token. When off, the endpoint answers 404."
     },
     "envApplyOnSet": {
-      "title": "Применять изменения env при установке",
-      "description": "Когда включено, env set и env import перезапускают приложение, чтобы новые значения попали в работающий контейнер, как при флаге --apply. Передайте --no-apply, чтобы оставить одно изменение отложенным. По умолчанию выключено. Изменение применяется со следующей команды."
+      "title": "Apply env changes on set",
+      "description": "When on, env set and env import restart the app so the new values reach the running container, as if --apply was passed. Pass --no-apply to keep one change pending. Off by default; a change applies to the next command."
     },
     "maxReplicasPerService": {
-      "title": "Лимит реплик на сервис",
-      "description": "Наибольшее число реплик, которое API принимает для одного сервиса при создании, обновлении или масштабировании приложения. Большее число отклоняется с HTTP 400. От 1 до 1000. Изменение применяется со следующего запроса, работающие приложения сохраняют своё число."
+      "title": "Replica cap per service",
+      "description": "Largest replica count the API accepts for one service when an app is created, updated or scaled; a bigger count is refused with HTTP 400. Between 1 and 1000; a change applies to the next request, running apps keep their count."
     },
     "containersInspectTimeout": {
-      "title": "Таймаут inspect контейнеров",
-      "description": "Как долго представление контейнеров приложения ждёт живой inspect узла (здоровье, перезапуски, сети, монтирования), от 1s до 2m. По истечении представление всё равно отвечает, а эти поля помечаются как недоступные. Следующий запрос использует изменённое значение."
+      "title": "Container inspect timeout",
+      "description": "How long the app containers view waits for a node's live inspect (health, restarts, networks, mounts), from 1s to 2m. When it runs out the view still answers, with those fields marked unavailable. The next request uses a changed value."
     }
   },
+  "units": {
+    "bytes": "bytes",
+    "mb": "MB",
+    "kbPerSec": "KB/s",
+    "percent": "%",
+    "seconds": "seconds",
+    "minutes": "minutes",
+    "hours": "hours",
+    "days": "days",
+    "perMinute": "per minute",
+    "perHour": "per hour"
+  },
   "row": {
-    "defaultHint": "По умолчанию: {{value}}",
-    "envClamped": "Задано {{raw}} через {{env}}, приведено к допустимому диапазону: {{value}}",
-    "updatedBy": "Сохранил {{actor}}",
-    "on": "Вкл",
-    "off": "Выкл",
-    "listLabel": "{{title}}, по одной записи на строку",
-    "save": "Сохранить",
-    "saving": "Сохранение",
-    "reset": "Сбросить по умолчанию",
-    "resetting": "Сброс",
-    "invalid": "Введите целое число.",
-    "envCopy": "Скопировать {{env}}",
-    "envHint": "Переменная окружения: {{env}}",
+    "defaultHint": "Default: {{value}}",
+    "envClamped": "Set to {{raw}} by {{env}}, adjusted to the allowed range: {{value}}",
+    "updatedBy": "Saved by {{actor}}",
+    "on": "On",
+    "off": "Off",
+    "listLabel": "{{title}}, one entry per line",
+    "save": "Save",
+    "saving": "Saving",
+    "reset": "Reset to default",
+    "resetting": "Resetting",
+    "invalid": "Enter a whole number.",
+    "envCopy": "Copy {{env}}",
+    "envHint": "Environment variable: {{env}}",
     "moreInfo": "More about {{title}}"
   },
   "toast": {
-    "saved": "{{title}}: сохранено.",
-    "reset": "{{title}}: возвращено значение по умолчанию.",
-    "saveError": "Не удалось сохранить {{title}}: {{message}}",
-    "resetError": "Не удалось сбросить {{title}}: {{message}}"
+    "saved": "{{title}} saved.",
+    "reset": "{{title}} is back to its default.",
+    "saveError": "Could not save {{title}}: {{message}}",
+    "resetError": "Could not reset {{title}}: {{message}}"
   },
   "restart": {
-    "title_one": "Нужен перезапуск, чтобы применить {{count}} изменение",
-    "title_few": "Нужен перезапуск, чтобы применить {{count}} изменения",
-    "title_many": "Нужен перезапуск, чтобы применить {{count}} изменений",
-    "title_other": "Нужен перезапуск, чтобы применить {{count}} изменения",
-    "body": "Сохранённые значения настроек с перезапуском вступят в силу при следующем запуске панели управления. Работающие приложения продолжают обслуживать трафик.",
-    "now": "Перезапустить сейчас",
-    "confirmTitle": "Перезапустить панель управления?",
-    "confirmBody": "Панель и API ненадолго станут недоступны. Работающие приложения продолжают обслуживать трафик.",
-    "unsupported": "Эта установка не умеет перезапускаться сама. Перезапустите процесс панели управления самостоятельно, затем проверьте снова.",
-    "recheck": "Проверить снова",
-    "error": "Не удалось перезапустить: {{message}}"
+    "body": "Saved values for restart settings take effect the next time the control plane starts. Running apps keep serving.",
+    "now": "Restart now",
+    "confirmTitle": "Restart the control plane?",
+    "confirmBody": "The dashboard and API are unavailable for a short moment. Running apps keep serving traffic.",
+    "unsupported": "This install cannot restart itself. Restart the control plane process yourself, then check again.",
+    "recheck": "Check again",
+    "error": "Could not restart: {{message}}",
+    "title_one": "A restart is needed to apply {{count}} change",
+    "title_few": "A restart is needed to apply {{count}} changes",
+    "title_many": "A restart is needed to apply {{count}} changes",
+    "title_other": "A restart is needed to apply {{count}} changes"
   },
   "confirm": {
     "turnOn": {
-      "title": "Включить «{{title}}»?",
-      "body": "Параметр «{{title}}» по умолчанию выключен, так как открывает эту установку шире. Включение записывается в журнал аудита с вашим именем.",
-      "consequence": "Доступ остаётся открытым, пока вы не выключите параметр.",
-      "action": "Включить"
+      "title": "Turn on {{title}}?",
+      "body": "{{title}} is off by default because it opens this install to more. Turning it on is recorded in the audit log with your name.",
+      "consequence": "It stays open until you turn it off.",
+      "action": "Turn on"
     },
-    "title": "Ослабить эту защиту?",
-    "body": "{{title}} защищает эту установку. Изменение записывается в журнал аудита с вашим именем.",
-    "consequence": "Всё, что на неё полагалось, останется уязвимым, пока вы не включите её снова.",
-    "action": "Ослабить защиту",
-    "cancel": "Оставить защиту"
+    "title": "Lower this protection?",
+    "body": "{{title}} protects this install. Changing it is recorded in the audit log with your name.",
+    "consequence": "Anything that relied on it is exposed until you turn it back on.",
+    "action": "Lower protection",
+    "cancel": "Keep protection"
   },
   "onboarding": {
-    "title": "Проверьте настройки безопасности по умолчанию",
-    "intro": "Эти защиты включены по умолчанию. Оставьте их как есть или измените любую из них сейчас. Позже к ним можно вернуться в разделе «Настройки».",
-    "safeDefault": "Безопасное значение по умолчанию: {{value}}",
-    "ack": "Всё в порядке",
-    "acking": "Сохранение",
-    "ackError": "Не удалось сохранить вашу проверку: {{message}}",
-    "openSettings": "Открыть все настройки безопасности"
+    "title": "Review your security defaults",
+    "intro": "These protections are on by default. Leave them as they are, or change any of them now. You can revisit them later in Settings.",
+    "safeDefault": "Safe default: {{value}}",
+    "ack": "Looks good",
+    "acking": "Saving",
+    "ackError": "Could not save your review: {{message}}",
+    "openSettings": "Open all security settings"
   },
   "values": {
-    "true": "Вкл",
-    "false": "Выкл",
-    "empty": "нет"
+    "true": "On",
+    "false": "Off",
+    "empty": "none"
   },
   "retention": {
-    "never": "Не удалять никогда",
-    "days_one": "{{count}} день",
-    "days_few": "{{count}} дня",
-    "days_many": "{{count}} дней",
-    "days_other": "{{count}} дня",
-    "year": "1 год",
-    "hours_one": "{{count}} час",
-    "hours_few": "{{count}} часа",
-    "hours_many": "{{count}} часов",
-    "hours_other": "{{count}} часа"
+    "never": "Never delete",
+    "year": "1 year",
+    "days_one": "{{count}} day",
+    "days_few": "{{count}} days",
+    "days_many": "{{count}} days",
+    "days_other": "{{count}} days",
+    "hours_one": "{{count}} hour",
+    "hours_few": "{{count}} hours",
+    "hours_many": "{{count}} hours",
+    "hours_other": "{{count}} hours"
   },
   "overview": {
-    "title": "Хранение данных",
-    "intro": "Как долго хранится каждый вид истории. Окна токенов меняются здесь и в разделе «Настройки», «API-токены», остальные задаются переменной окружения или на своей странице.",
-    "open": "Открыть",
-    "policy": "Задано политикой очистки",
+    "title": "Data retention",
+    "intro": "How long each kind of history is kept. Token windows change here and in Settings, API tokens; the rest are set by environment variable or by their own page.",
+    "open": "Open",
+    "policy": "Set by the cleanup policy",
     "items": {
-      "revokedTokens": "Отозванные API-токены",
-      "expiredTokens": "Истёкшие API-токены",
-      "auditLog": "Журнал аудита",
-      "emailLog": "Журнал почты",
-      "eventWebhooks": "Доставки вебхуков событий",
-      "webhookDeliveries": "Доставки вебхуков Git",
-      "alertHistory": "История оповещений",
-      "inboxArchive": "Архивные элементы входящих",
-      "deployAttempts": "Старые попытки деплоя",
-      "metricsAndLogs": "Метрики и логи",
-      "pipelineArtifacts": "Артефакты пайплайнов"
+      "revokedTokens": "Revoked API tokens",
+      "expiredTokens": "Expired API tokens",
+      "auditLog": "Audit log",
+      "emailLog": "Email log",
+      "eventWebhooks": "Event webhook deliveries",
+      "webhookDeliveries": "Git webhook deliveries",
+      "alertHistory": "Alert history",
+      "inboxArchive": "Archived inbox items",
+      "deployAttempts": "Old deploy attempts",
+      "metricsAndLogs": "Metrics and logs",
+      "pipelineArtifacts": "Pipeline artifacts"
     }
   },
   "toolbar": {
-    "searchLabel": "Поиск настроек",
-    "searchPlaceholder": "Поиск настроек",
-    "changedOnly": "Изменено от значения по умолчанию",
-    "clear": "Сбросить фильтры",
-    "count": "{{shown}} из {{total}}",
-    "jumpLabel": "Перейти к категории",
-    "noMatchTitle": "Подходящих настроек нет",
-    "noMatchBody": "Попробуйте более короткий запрос или сбросьте фильтры, чтобы увидеть все настройки.",
-    "allCategories": "Все категории",
-    "weakerOnly": "Слабее значения по умолчанию ({{n}})"
+    "searchLabel": "Search settings",
+    "searchPlaceholder": "Search settings",
+    "changedOnly": "Changed from default",
+    "clear": "Clear filters",
+    "count": "{{shown}} of {{total}}",
+    "jumpLabel": "Jump to a category",
+    "noMatchTitle": "No settings match",
+    "noMatchBody": "Try a shorter search, or clear the filters to see every setting.",
+    "allCategories": "All categories",
+    "weakerOnly": "Weaker than default ({{n}})"
   },
   "prometheus": {
-    "title": "Сбор Prometheus",
-    "description": "Создайте токен только для чтения и направьте Prometheus на /metrics.",
-    "toggle": "Эндпоинт сбора метрик",
-    "create": "Создать токен для сбора",
-    "creating": "Создание...",
-    "tokenOnce": "Скопируйте этот токен сейчас. Он показывается один раз, позже его получить нельзя.",
-    "tokenLabel": "Токен для сбора",
-    "configLabel": "Задача сбора",
-    "dismiss": "Готово, скрыть токен",
-    "error": "Не удалось создать токен: {{message}}",
-    "saveError": "Не удалось сохранить: {{message}}"
+    "title": "Prometheus scrape",
+    "description": "Create a read-only token and point Prometheus at /metrics.",
+    "toggle": "Metrics scrape endpoint",
+    "create": "Create scrape token",
+    "creating": "Creating...",
+    "tokenOnce": "Copy this token now. It is shown once and cannot be retrieved later.",
+    "tokenLabel": "Scrape token",
+    "configLabel": "Scrape job",
+    "dismiss": "Done, hide token",
+    "error": "Could not create the token: {{message}}",
+    "saveError": "Could not save: {{message}}"
   },
   "category": {
-    "weaker": "Ослаблено: {{count}}",
-    "settings_one": "Настроек: {{count}}",
-    "settings_few": "Настроек: {{count}}",
-    "settings_many": "Настроек: {{count}}",
-    "settings_other": "Настроек: {{count}}",
-    "show": "Показать настройки",
-    "hide": "Скрыть настройки",
-    "changed": "изменено: {{n}}"
-  },
-  "units": {
-    "bytes": "байты",
-    "mb": "МБ",
-    "kbPerSec": "КБ/с",
-    "percent": "%",
-    "seconds": "секунды",
-    "minutes": "минуты",
-    "hours": "часы",
-    "days": "дни",
-    "perMinute": "в минуту",
-    "perHour": "в час"
+    "weaker": "{{count}} weakened",
+    "show": "Show settings",
+    "hide": "Hide settings",
+    "changed": "{{n}} changed",
+    "settings_one": "{{count}} setting",
+    "settings_few": "{{count}} settings",
+    "settings_many": "{{count}} settings",
+    "settings_other": "{{count}} settings"
   }
 }
