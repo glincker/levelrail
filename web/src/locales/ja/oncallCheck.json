@@ -1,31 +1,31 @@
 {
-  "title": "通知は誰かに届きますか",
+  "title": "Will a page reach someone?",
   "verdict": {
-    "reaches": "誰かに届きます",
-    "late": "遅れて届きます",
-    "nobody": "誰にも届きません"
+    "reaches": "Reaches someone",
+    "late": "Reaches someone late",
+    "nobody": "Reaches nobody"
   },
-  "span": "{{from}} から {{until}}: {{verdict}}",
+  "span": "{{from}} to {{until}}: {{verdict}}",
   "issue": {
-    "empty_rotation": "ローテーションに誰もいません。",
-    "no_steps": "スケジュールにエスカレーション手順がありません。",
-    "no_next": "手順 {{step}}: 1人だけのローテーションには次の担当者がいません。",
-    "person_removed": "手順 {{step}}: {{name}} はユーザー一覧にありません。",
-    "person_unknown": "手順 {{step}}: {{name}} はユーザー一覧にありません。つづりを確認してください。",
-    "no_channel": "手順 {{step}}: チャンネルが設定されていません。",
-    "channel_missing": "手順 {{step}}: チャンネルは削除されています。",
-    "channel_disabled": "手順 {{step}}: チャンネル {{channel}} は無効です。",
-    "channel_failing": "手順 {{step}}: チャンネル {{channel}} の直近の配信は失敗しました。"
+    "empty_rotation": "Nobody is in the rotation.",
+    "no_steps": "The schedule has no escalation steps.",
+    "no_next": "Step {{step}}: there is no next person in a rotation of one.",
+    "person_removed": "Step {{step}}: {{name}} is not in the user list.",
+    "person_unknown": "Step {{step}}: {{name}} is not in the user list. Check the spelling.",
+    "no_channel": "Step {{step}}: no channel is set.",
+    "channel_missing": "Step {{step}}: the channel was deleted.",
+    "channel_disabled": "Step {{step}}: channel {{channel}} is disabled.",
+    "channel_failing": "Step {{step}}: the last deliveries of channel {{channel}} failed."
   },
-  "test": "テストを送信",
-  "testSent": "テストを送信しました",
-  "cover": "代理を設定",
-  "coverTitle": "{{name}} の代理",
-  "coverPlan": "{{from}} から {{until}} の当番は {{current}} です。選んだ人がこの時間を引き継ぎます。",
-  "noOne": "なし",
-  "person": "担当者",
-  "noChannelFor": "{{name}} に届くチャンネルがありません。先にスケジュールの既定チャンネルを設定してください。",
-  "cancel": "キャンセル",
-  "covering": "追加中...",
-  "covered": "代理を追加しました"
+  "test": "Send test",
+  "testSent": "Test sent",
+  "cover": "Cover",
+  "coverTitle": "Cover {{name}}",
+  "coverPlan": "From {{from}} until {{until}}, {{current}} is on call. The person you pick takes over for that time.",
+  "noOne": "nobody",
+  "person": "Person",
+  "noChannelFor": "No channel would reach {{name}}. Set a default channel on the schedule first.",
+  "cancel": "Cancel",
+  "covering": "Adding...",
+  "covered": "Override added"
 }
