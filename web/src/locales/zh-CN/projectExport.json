@@ -1,29 +1,29 @@
 {
-  "trigger": "导出",
-  "title": "导出项目",
-  "description": "把此项目带走。你会得到仅用 Docker 即可运行的普通文件。",
-  "includes": "你会得到 docker-compose.yml、带占位符的 .env.example、卷列表和 README。",
-  "gaps": "不会带走：固定的主机端口、钩子、标签、探针、镜像仓库登录信息以及部分资源限制。README 会列出适用于此项目的内容。",
+  "trigger": "Export",
+  "title": "Export project",
+  "description": "Take this project with you. You get plain files that run with Docker alone.",
+  "includes": "You get a docker-compose.yml, an .env.example with placeholders, a volumes list and a README.",
+  "gaps": "Not carried over: the pinned host port, hooks, labels, probes, registry logins, and some resource limits. The README lists what applies to this project.",
   "secrets": {
-    "title": "包含密钥值",
-    "description": "添加包含真实密钥的 .env 文件。默认关闭。",
-    "warning": "压缩包将以明文保存有效密钥。请存放在私密位置，用完后删除。此操作会记录在审计日志中。"
+    "title": "Include secret values",
+    "description": "Adds a .env file with real secrets. Off by default.",
+    "warning": "The archive will hold live secrets in plain text. Store it somewhere private and delete it when done. This action is recorded in the audit log."
   },
-  "download": "下载",
-  "downloading": "准备中...",
-  "done": "导出已下载。",
-  "cancel": "关闭",
-  "stepUp": "导出 {{app}} 的密钥值需要重新确认。",
+  "download": "Download",
+  "downloading": "Preparing...",
+  "done": "Export downloaded.",
+  "cancel": "Close",
+  "stepUp": "Exporting secret values of {{app}} needs a fresh confirmation.",
   "archive": {
-    "hint": "要迁移到另一个 Levelrail 吗？下载项目归档并在目标端导入。归档不包含机密值和卷数据。",
-    "download": "下载 .lrx"
+    "hint": "Moving to another Levelrail? Download a project archive to import there. It carries no secret values or volume data.",
+    "download": "Download .lrx"
   },
   "cli": {
-    "summary": "使用 CLI",
-    "hint": "将相同的文件写入一个文件夹。",
-    "show": "显示 CLI 命令"
+    "summary": "Use the CLI",
+    "hint": "Writes the same files to a folder.",
+    "show": "Show CLI command"
   },
   "errors": {
-    "stepUpExhausted": "确认未能解锁导出。请重试。"
+    "stepUpExhausted": "Confirmation did not unlock the export. Try again."
   }
 }
