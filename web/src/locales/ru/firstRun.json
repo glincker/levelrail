@@ -1,7 +1,7 @@
 {
   "more": {
-    "show": "Подробнее",
-    "hide": "Свернуть",
-    "label": "Подробнее о начале работы"
+    "show": "More",
+    "hide": "Less",
+    "label": "More about getting started"
   }
 }
