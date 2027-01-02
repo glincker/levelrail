@@ -8,18 +8,18 @@
     "done": "Memory raised to {{size}} MiB, redeploying"
   },
   "watch": {
+    "description": "An HTTPS monitor is added for each:",
+    "confirm": "Add monitors",
+    "pending": "Adding",
+    "auto": "Watch new domains",
+    "autoFailed": "Monitors added, but watching new domains could not be turned on: {{message}}",
+    "failed": "Stopped at {{name}}: {{message}}",
+    "previews": "Skipped (preview): {{names}}",
     "button_one": "Watch {{count}} domain",
     "button_other": "Watch {{count}} domains",
     "title_one": "Watch {{count}} domain?",
     "title_other": "Watch {{count}} domains?",
-    "description": "An HTTPS monitor is added for each:",
-    "confirm": "Add monitors",
-    "pending": "Adding",
     "done_one": "{{count}} monitor added",
-    "done_other": "{{count}} monitors added",
-    "auto": "Watch new domains",
-    "autoFailed": "Monitors added, but watching new domains could not be turned on: {{message}}",
-    "failed": "Stopped at {{name}}: {{message}}",
-    "previews": "Skipped (preview): {{names}}"
+    "done_other": "{{count}} monitors added"
   }
 }
