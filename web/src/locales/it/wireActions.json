@@ -1,0 +1,34 @@
+{
+  "start": {
+    "button": "Start",
+    "label": "Start {{name}}",
+    "started": "Start requested"
+  },
+  "deploy": {
+    "button": "Deploy now",
+    "label": "Deploy {{name}} now",
+    "started": "Deploy started",
+    "confirmTitle": "Deploy {{name}} now?",
+    "confirmBody": "Ships {{image}}, the image the schedule missed."
+  },
+  "open": {
+    "restore": "Open restore",
+    "move": "Open app",
+    "drive": "Open backups",
+    "address": "Open homelab",
+    "approval": "Open projects",
+    "tokens": "Open tokens",
+    "label": "{{action}}: {{name}}",
+    "smoke": "Read checks",
+    "stack": "Open revision",
+    "publishLock": "Review publish lock",
+    "reboot": "Open server",
+    "security": "Open security",
+    "repo": "Open source",
+    "target": "Open backup targets",
+    "disk": "Grow disk",
+    "scale": "Open scaling",
+    "promote": "Open app",
+    "mail": "Open mail"
+  }
+}
