@@ -1,0 +1,18 @@
+{
+  "title": "What changed on the page",
+  "loading": "Loading pictures",
+  "failed": "The pictures could not be compared.",
+  "retry": "Try again",
+  "changed": "Page changed: {{percent}}%",
+  "unchanged": "No visible change",
+  "before": "Before",
+  "after": "After",
+  "view": "Picture view",
+  "slider": "Slider",
+  "sideBySide": "Side by side",
+  "sliderAlt": "The page before and after this deploy, split by a divider",
+  "divider": "Move the divider between before and after",
+  "hint": "Compared as small thumbnails, so this finds layout breaks, not single pixels. Marked areas differ.",
+  "noPicture": "At least one of these deploys has no picture, so there is nothing to compare.",
+  "notComparable": "These pictures show different kinds of content or different paths, so they are not compared."
+}
