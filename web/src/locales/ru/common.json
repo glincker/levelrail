@@ -37,7 +37,7 @@
     "dismiss": "Закрыть"
   },
   "deployHistory": {
-    "loadOlderFailed": "Не удалось загрузить более ранние развертывания",
+    "loadOlderFailed": "Could not load older deploys",
     "note": "Заметка",
     "filters": {
       "search": "Поиск по сообщению, коммиту, автору",
@@ -126,7 +126,7 @@
     "title": "История развёртываний",
     "emptyTitle": "Развёртываний пока нет",
     "emptyHint": "Разверните существующий тег образа или соберите новый из git-источника.",
-    "copyCommit": "Скопировать SHA коммита"
+    "copyCommit": "Copy commit SHA"
   },
   "actions": {
     "copy": "Копировать",
@@ -198,8 +198,6 @@
     "expandJson": "Развернуть JSON",
     "collapseJson": "Свернуть JSON",
     "step": {
-      "matches_many": "{{count}} совпадений",
-      "matches_few": "{{count}} совпадения",
       "matches_one": "{{count}} совпадение",
       "matches_other": "{{count}} совпадения",
       "status": {
@@ -233,10 +231,10 @@
   },
   "sessionEnded": {
     "notice": "Вы вышли, потому что сессия завершилась, например после обновления или перезапуска. Войдите снова, чтобы продолжить. API-токены это не затрагивает.",
-    "idle": "Вы вышли из системы, потому что этот браузер некоторое время не использовался.",
-    "lifetime": "Вы вышли из системы, потому что вход достиг максимального срока.",
-    "evicted": "Вы вышли из системы, потому что вход в аккаунт был выполнен в слишком многих местах.",
-    "moved": "Вы вышли из системы, потому что изменился браузер или сеть."
+    "idle": "You were signed out because this browser was not used for a while.",
+    "lifetime": "You were signed out because this sign-in reached its maximum time.",
+    "evicted": "You were signed out because your account was signed in at too many places.",
+    "moved": "You were signed out because your browser or network changed."
   },
   "loadMore": {
     "showing": "Показано {{loaded}} из {{total}}",
@@ -245,13 +243,13 @@
     "moreAvailable": "Загружено: {{count}}, есть ещё"
   },
   "appsList": {
-    "showPreviews": "Показать превью ({{total}})",
-    "hidePreviews": "Скрыть превью",
     "quick": {
       "open": "Открыть {{domain}}",
       "redeploy": "Развернуть {{name}} заново",
       "logs": "Логи {{name}}"
     },
+    "showPreviews": "Показать превью ({{total}})",
+    "hidePreviews": "Скрыть превью",
     "title": "Приложения",
     "tableLabel": "Приложения",
     "colName": "Название",
@@ -262,18 +260,14 @@
     "colErrors": "Ошибки",
     "colDeployed": "Развернуто",
     "colCost": "Расходы за месяц",
-    "colMemory": "Память",
+    "colMemory": "Memory",
     "colTls": "TLS",
     "tlsNone": "Нет домена",
     "tlsNoCert": "Сертификата пока нет",
     "selectApp": "Выбрать {{name}}",
     "count_one": "{{count}} приложение",
-    "count_few": "{{count}} приложения",
-    "count_many": "{{count}} приложений",
     "count_other": "{{count}} приложения",
     "count_filtered_one": "{{count}} из {{total}} приложения",
-    "count_filtered_few": "{{count}} из {{total}} приложений",
-    "count_filtered_many": "{{count}} из {{total}} приложений",
     "count_filtered_other": "{{count}} из {{total}} приложений",
     "selectAll": "Выбрать все",
     "deselectAll": "Снять выбор",
@@ -302,6 +296,7 @@
     "noMatchTitle": "Подходящих приложений нет",
     "noMatchBody": "Ни одно приложение не подходит под текущие статус и поиск. Сбросьте фильтры, чтобы увидеть все ({{total}}).",
     "clearFilters": "Сбросить фильтры",
+    "moreActions": "Другие действия",
     "errorBody": "Не удалось загрузить список приложений. {{message}}",
     "retry": "Повторить",
     "banner": {
@@ -313,8 +308,7 @@
         "browser": "браузер"
       }
     },
-    "noTraffic": "Нет трафика",
-    "moreActions": "Другие действия"
+    "noTraffic": "Нет трафика"
   },
   "appAnalysis": {
     "confidence": "Уверенность: {{level}}",
@@ -336,14 +330,10 @@
       "metric": "Метрика",
       "trend": "Тренд",
       "anomalies_one": "{{count}} аномалия",
-      "anomalies_few": "{{count}} аномалии",
-      "anomalies_many": "{{count}} аномалий",
       "anomalies_other": "{{count}} аномалии",
       "sizingChange": "{{current}} в {{suggested}}",
       "logLevel": "{{level}}: строк {{lines}}, групп {{groups}}",
       "restarts_one": "{{count}} перезапуск",
-      "restarts_few": "{{count}} перезапуска",
-      "restarts_many": "{{count}} перезапусков",
       "restarts_other": "{{count}} перезапуска",
       "dimension": {
         "memory": "Память",
@@ -422,16 +412,10 @@
     "typePrompt": "Введите {{value}} для подтверждения",
     "impactLead": "Вы потеряете: {{items}}.",
     "impactVolumes_one": "{{count}} том",
-    "impactVolumes_few": "{{count}} тома",
-    "impactVolumes_many": "{{count}} томов",
     "impactVolumes_other": "{{count}} тома",
     "impactDomains_one": "{{count}} домен",
-    "impactDomains_few": "{{count}} домена",
-    "impactDomains_many": "{{count}} доменов",
     "impactDomains_other": "{{count}} домена",
     "impactBackups_one": "резервные копии сохранятся: {{count}} день",
-    "impactBackups_few": "резервные копии сохранятся: {{count}} дня",
-    "impactBackups_many": "резервные копии сохранятся: {{count}} дней",
     "impactBackups_other": "резервные копии сохранятся: {{count}} дня"
   },
   "deleteApp": {
@@ -552,9 +536,9 @@
   },
   "shell": {
     "deploying": {
-      "label": "Сейчас развертывается: {{count}}",
-      "title": "Сейчас развертывается",
-      "scope": "Все проекты и окружения"
+      "label": "Deploying now: {{count}}",
+      "title": "Deploying now",
+      "scope": "All projects and environments"
     },
     "versionStatus": {
       "healthy": "Актуальная версия",
@@ -601,8 +585,6 @@
         "security": "Разделы безопасности"
       },
       "tab": {
-        "updates": "Обновления",
-        "buildServer": "Сервер сборки",
         "apps": "Приложения",
         "projects": "Проекты",
         "templates": "Шаблоны",
@@ -610,6 +592,8 @@
         "variables": "Переменные",
         "sources": "Источники",
         "gitWriteback": "Запись в Git",
+        "updates": "Обновления",
+        "buildServer": "Сервер сборки",
         "pipelines": "Пайплайны",
         "approvals": "Подтверждения",
         "databases": "Базы данных",
@@ -629,7 +613,7 @@
         "firewall": "Файервол",
         "nodes": "Серверы",
         "privateNetworks": "Приватная сеть",
-        "proxyRepos": "Репозитории прокси",
+        "proxyRepos": "Proxy repositories",
         "topology": "Топология",
         "certificates": "Сертификаты",
         "channels": "Каналы",
@@ -641,7 +625,7 @@
         "credentials": "Учетные данные",
         "usage": "Использование",
         "costs": "Затраты",
-        "reliability": "Надежность",
+        "reliability": "Reliability",
         "advisor": "Советник по ресурсам",
         "resources": "Ресурсы",
         "security": "Центр безопасности",
@@ -682,8 +666,6 @@
     "status": {
       "ok": "Все в порядке",
       "issues_one": "{{count}} проблема",
-      "issues_few": "{{count}} проблемы",
-      "issues_many": "{{count}} проблем",
       "issues_other": "{{count}} проблемы",
       "triggerLabel": "Статус платформы: {{label}}",
       "title": "Статус платформы",
@@ -749,9 +731,6 @@
       "hubs": "Хабы"
     },
     "nav": {
-      "sandboxes": "Песочницы",
-      "update-center": "Центр обновлений",
-      "build-server": "Сервер сборки",
       "launch": "Запуск",
       "dashboard": "Панель",
       "incidents": "Инциденты",
@@ -760,6 +739,9 @@
       "apps": "Приложения",
       "deployments": "Деплои",
       "schedules": "Расписания",
+      "fleet": "Парк",
+      "fleet-map": "Карта флота",
+      "oncall": "Дежурства",
       "projects": "Проекты",
       "template-sources": "Источники шаблонов",
       "templates": "Шаблоны",
@@ -775,7 +757,7 @@
       "loadbalancers": "Балансировщики",
       "firewall": "Файервол",
       "private-networks": "Приватная сеть",
-      "proxy-repos": "Репозитории прокси",
+      "proxy-repos": "Proxy repositories",
       "nodes": "Серверы",
       "clusters": "Kubernetes",
       "network": "Топология",
@@ -789,6 +771,8 @@
       "node-providers": "Облачные провайдеры",
       "iam-policies": "Политики IAM",
       "models": "Модели ИИ",
+      "update-center": "Центр обновлений",
+      "build-server": "Сервер сборки",
       "pipelines": "Пайплайны",
       "approvals": "Подтверждения деплоя",
       "inbox": "Входящие",
@@ -802,13 +786,11 @@
       "pages": "Pages",
       "storage": "Хранилище",
       "assets": "Ресурсы",
+      "sandboxes": "Песочницы",
       "mail": "Почта",
       "resource-advisor": "Советник по ресурсам",
       "usage": "Использование и затраты",
       "resources": "Ресурсы",
-      "fleet": "Парк",
-      "fleet-map": "Карта флота",
-      "oncall": "Дежурства",
       "security": "Безопасность",
       "console": "Консоль",
       "integrations": "Интеграции",
@@ -832,10 +814,10 @@
       "git-writeback": "Запись обратно в Git",
       "scanning": "Сканирование образов",
       "bootstrap": "Скрипты начальной настройки",
-      "queues": "Очереди",
-      "forms": "Заявки из форм",
-      "feature-flags": "Флаги функций",
-      "autoscaling": "Автомасштабирование"
+      "queues": "Queues",
+      "forms": "Form submissions",
+      "feature-flags": "Feature flags",
+      "autoscaling": "Autoscaling"
     },
     "quickNav": {
       "label": "Быстрая навигация (удерживайте L)"
@@ -865,8 +847,6 @@
       "docs": "Документация",
       "allNormal": "Всё работает",
       "issues_one": "{{count}} проблема требует внимания",
-      "issues_few": "{{count}} проблемы требуют внимания",
-      "issues_many": "{{count}} проблем требуют внимания",
       "issues_other": "{{count}} проблемы требуют внимания",
       "settings": "Настройки",
       "customize": "Настроить боковую панель"
@@ -880,8 +860,6 @@
       "diskFull": "Диск почти заполнен.",
       "diskFullDetail": "Диск почти заполнен, {{detail}}.",
       "more_one": "Ещё {{count}}",
-      "more_few": "Ещё {{count}}",
-      "more_many": "Ещё {{count}}",
       "more_other": "Ещё {{count}}",
       "region": "Уведомления",
       "details": "Подробнее",
@@ -1284,8 +1262,6 @@
   "pages": {
     "title": "Pages",
     "count_one": "{{count}} страница",
-    "count_few": "{{count}} страницы",
-    "count_many": "{{count}} страниц",
     "count_other": "{{count}} страницы",
     "noDomain": "нет домена"
   },
@@ -1376,15 +1352,15 @@
       "imageRetention": "Удаляет старые образы приложения, оставляя выбранное количество.",
       "appExpiry": "Останавливает приложение в выбранную дату и удаляет после отсрочки.",
       "restartSchedule": "Перезапускает приложение по cron или через интервал.",
-      "ciTemplates": "Выдаёт готовый файл пайплайна для вашей системы CI.",
       "startAfter": "Ждёт запуска других приложений или баз данных перед стартом этого приложения.",
       "identity": "Выдаёт приложению подписанные токены для подтверждения в AWS, GCP, Azure или Vault.",
-      "webhookInbox": "Хранит подписанные вебхуки приложения для повторной отправки.",
+      "webhookInbox": "Keeps signed webhooks for this app so you can send them again.",
       "devices": "Даёт приложению USB-радиомодуль, камеру или узел рендеринга GPU.",
-      "startCommand": "Заменяет программу и аргументы, которые образ запускает при старте.",
-      "publishedPorts": "Публикует дополнительные TCP или UDP порты на сервере и задает, где они слушают.",
-      "dnsNames": "Дает приложению дополнительные имена, которые другие приложения разрешают в частной сети.",
-      "processUser": "Задаёт пользователя и каталог запуска процесса."
+      "ciTemplates": "Выдаёт готовый файл пайплайна для вашей системы CI.",
+      "startCommand": "Replaces the program and arguments the image runs on start.",
+      "publishedPorts": "Publishes extra TCP or UDP ports on the server and sets where they listen.",
+      "dnsNames": "Gives this app extra names that other apps can resolve on the private network.",
+      "processUser": "Sets who the process runs as and where it starts."
     }
   },
   "cardSkeleton": {
@@ -1426,8 +1402,6 @@
       "description": "Необязательные метки для группировки приложения с его базой данных и кешем. Как они работают, не меняется.",
       "compactDescription": "Метки, группирующие связанные приложения и базы данных.",
       "count_one": "{{count}} проект",
-      "count_few": "{{count}} проекта",
-      "count_many": "{{count}} проектов",
       "count_other": "{{count}} проекта",
       "diagram": {
         "project": "проект",
@@ -1436,6 +1410,16 @@
     }
   },
   "projectsPage": {
+    "create": {
+      "trigger": "Новый проект",
+      "title": "Новый проект",
+      "description": "Имя для группировки связанных приложений и баз данных. Только для организации, работа не меняется.",
+      "nameLabel": "Имя",
+      "namePlaceholder": "напр. my-saas",
+      "submit": "Создать проект",
+      "pending": "Создание...",
+      "created": "Проект «{{name}}» создан."
+    },
     "list": {
       "name": "Название",
       "created": "Создан",
@@ -1464,16 +1448,6 @@
       "clone": "Clone",
       "delete": "Delete",
       "created": "Created {{when}}"
-    },
-    "create": {
-      "trigger": "Новый проект",
-      "title": "Новый проект",
-      "description": "Имя для группировки связанных приложений и баз данных. Только для организации, работа не меняется.",
-      "nameLabel": "Имя",
-      "namePlaceholder": "напр. my-saas",
-      "submit": "Создать проект",
-      "pending": "Создание...",
-      "created": "Проект «{{name}}» создан."
     }
   },
   "apiError": {
@@ -1522,10 +1496,7 @@
       },
       "env": {
         "rename": "Переименуйте ключ, используя буквы, цифры и подчёркивания, и повторите.",
-        "pick_one": "Храните ключ либо как обычную переменную, либо как секрет.",
-        "pick_few": "Храните ключ либо как обычную переменную, либо как секрет.",
-        "pick_many": "Храните ключ либо как обычную переменную, либо как секрет.",
-        "pick_other": "Храните ключ либо как обычную переменную, либо как секрет."
+        "pick_one": "Храните ключ либо как обычную переменную, либо как секрет."
       },
       "services": {
         "rename": "Используйте в имени сервиса строчные буквы, цифры и дефисы."
@@ -1552,6 +1523,7 @@
     "copied": "Скопировано",
     "generic": "На сервере произошла ошибка. Повторите.",
     "toastTitle": "Не получилось",
+    "whatThisMeans": "Что это значит:",
     "friendly": {
       "generic": {
         "action": "Повторите и укажите ID запроса, если ошибка повторяется.",
@@ -1677,8 +1649,7 @@
         "message": "Этот token ограничен определёнными сетями, а запрос пришёл с другого адреса.",
         "action": "Используйте token из разрешённой сети или попросите владельца изменить разрешённые сети в Настройки, Token."
       }
-    },
-    "whatThisMeans": "Что это значит:"
+    }
   },
   "notFound": {
     "requested": "Запрошено: {{name}}",
@@ -1753,8 +1724,6 @@
   },
   "formErrorSummary": {
     "title_one": "{{count}} поле требует внимания",
-    "title_few": "{{count}} поля требуют внимания",
-    "title_many": "{{count}} полей требуют внимания",
     "title_other": "{{count}} поля требуют внимания",
     "name": "Название",
     "engine": "Движок",
@@ -1789,8 +1758,6 @@
     "viewLogs": "Открыть логи",
     "starting": "Запуск «{{name}}».",
     "savedWaiting_one": "{{name}} запущено, {{count}} сохранённое изменение ещё ждёт развёртывания.",
-    "savedWaiting_few": "{{name}} запущено, сохранённых изменений, ожидающих развёртывания: {{count}}.",
-    "savedWaiting_many": "{{name}} запущено, сохранённых изменений, ожидающих развёртывания: {{count}}.",
     "savedWaiting_other": "{{name}} запущено, сохранённых изменений, ожидающих развёртывания: {{count}}.",
     "deployNow": "Развернуть"
   },
@@ -2088,9 +2055,7 @@
     "changed_other": "{{count}} изменения",
     "save": "Сохранить",
     "saving": "Сохранение...",
-    "discard": "Отменить изменения",
-    "changed_few": "{{count}} изменения",
-    "changed_many": "{{count}} изменений"
+    "discard": "Отменить изменения"
   },
   "undo": {
     "action": "Вернуть",
@@ -2161,7 +2126,7 @@
       "aws": "Экземпляры EC2, группы безопасности, VPC и зоны Route 53, только чтение.",
       "hetzner": "Облачные серверы, брандмауэры, тома и IP с планом перед действием.",
       "digitalocean": "Droplet, домены и записи DNS, тома, брандмауэры, балансировщики и Kubernetes, с планом изменений.",
-      "instabox": "Временные машины для команд и предпросмотра (бета)"
+      "instabox": "Short-lived boxes for commands and previews (beta)"
     },
     "degraded": "Работает с ошибками",
     "connect": "Подключить",
@@ -2449,12 +2414,8 @@
   "scheduleRetention": {
     "all": "хранятся все резервные копии",
     "last_one": "хранится последняя {{count}} резервная копия",
-    "last_few": "хранятся последние {{count}} резервные копии",
-    "last_many": "хранятся последние {{count}} резервных копий",
     "last_other": "хранятся последние {{count}} резервных копий",
     "older_one": "удаляются копии старше {{count}} дня",
-    "older_few": "удаляются копии старше {{count}} дней",
-    "older_many": "удаляются копии старше {{count}} дней",
     "older_other": "удаляются копии старше {{count}} дней"
   },
   "flagsUi": {
@@ -2491,7 +2452,7 @@
     "saving": "Сохранение...",
     "creating": "Создание...",
     "saveChanges": "Сохранить изменения",
-    "rolloutEmpty": "Введите процент от 0 до 100. Ничего не сохранено."
+    "rolloutEmpty": "Enter a percentage from 0 to 100. Nothing was saved."
   },
   "importEnv": {
     "variable": "Переменная",
@@ -2533,16 +2494,16 @@
     "databases": "Базы данных"
   },
   "uiKit": {
-    "exportEnv": "Экспортировать .env",
-    "suggestions": "Предложения",
-    "comboSelect": "Выберите...",
-    "comboSearch": "Поиск...",
-    "comboEmpty": "Ничего не найдено."
+    "exportEnv": "Export .env",
+    "suggestions": "Suggestions",
+    "comboSelect": "Select...",
+    "comboSearch": "Search...",
+    "comboEmpty": "No results."
   },
   "fileRead": {
-    "tooLarge": "Файл {{name}} слишком большой для чтения здесь.",
-    "binary": "Файл {{name}} не является текстовым.",
-    "unreadable": "Не удалось прочитать файл {{name}}.",
-    "ignored": "Не использованы: {{names}}."
+    "tooLarge": "{{name}} is too large to read here.",
+    "binary": "{{name}} is not a text file.",
+    "unreadable": "{{name}} could not be read.",
+    "ignored": "Not used: {{names}}."
   }
 }
