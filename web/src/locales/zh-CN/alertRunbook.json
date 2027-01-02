@@ -1,8 +1,8 @@
 {
-  "label": "运行手册",
-  "fieldLabel": "运行手册链接或备注",
+  "label": "Runbook",
+  "fieldLabel": "Runbook link or note",
   "fieldPlaceholder": "https://wiki.example.com/runbooks/high-cpu",
-  "fieldHint": "会显示在通知和收件箱条目中，方便响应人员知道该怎么做。",
-  "tooLong": "运行手册最多 {{max}} 个字符。",
-  "open": "打开运行手册"
+  "fieldHint": "Shown in the notification and the Inbox item so the responder knows what to do.",
+  "tooLong": "The runbook can be at most {{max}} characters.",
+  "open": "Open runbook"
 }
