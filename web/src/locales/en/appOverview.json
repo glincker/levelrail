@@ -51,10 +51,10 @@
     "visitorsInfo": "Unique visitors in the selected range, counted again after each privacy reset. Data may be partial for new sites.",
     "deploy": "Last deploy",
     "size": "Size",
-    "files_one": "{{count}} file",
-    "files_other": "{{count}} files",
     "addDomain": "Add domain",
-    "errorsNone": "Share of 4xx and 5xx responses once the site has served requests."
+    "errorsNone": "Share of 4xx and 5xx responses once the site has served requests.",
+    "files_one": "{{count}} file",
+    "files_other": "{{count}} files"
   },
   "staticLine": {
     "details": "Deploy details",
@@ -143,11 +143,11 @@
     "node": "Node",
     "registry": "Registry",
     "dependsOn": "Depends on",
-    "replicas_one": "{{count}} replica",
-    "replicas_other": "{{count}} replicas",
     "buildGit": "Git build",
     "buildImage": "Image",
-    "connected": "Connected"
+    "connected": "Connected",
+    "replicas_one": "{{count}} replica",
+    "replicas_other": "{{count}} replicas"
   },
   "deploys": {
     "title": "Deployments",
@@ -240,8 +240,6 @@
         "address": "Address",
         "port": "Port",
         "duration": "Open for",
-        "minutes_one": "{{count}} minute",
-        "minutes_other": "{{count}} minutes",
         "restartNote": "The app restarts to apply this, and again when it closes.",
         "restarting": "Restarting. The code unlocks once the app answers.",
         "warning": "Plain HTTP, not encrypted. Anyone on this network can open the app, and so can others if your router or cloud forwards the port.",
@@ -259,6 +257,8 @@
           "unrestricted_off": "This server cannot limit access to your network. A root user can allow opening without that limit in the runtime settings.",
           "firewall_unenforceable": "Access cannot be limited to your network on this server: ufw does not filter Docker ports."
         },
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes",
         "hours_one": "{{count}} hour",
         "hours_other": "{{count}} hours"
       }
