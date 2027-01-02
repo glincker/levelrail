@@ -1,0 +1,111 @@
+{
+  "dockerDegraded": {
+    "message": "Docker is not responding. Deploys and containers are paused.",
+    "recheck": "Re-check now",
+    "rechecking": "Checking...",
+    "details": "Docker health",
+    "dismiss": "Dismiss until Docker recovers",
+    "guide": "Troubleshooting guide"
+  },
+  "dockerHealth": {
+    "title": "Docker engine",
+    "recheck": "Re-check",
+    "freeSpace": "Free space",
+    "summary": "Docker {{version}} on {{platform}}. {{reclaimable}} of {{total}} can be reclaimed.",
+    "status": {
+      "ok": "OK",
+      "warn": "Needs attention",
+      "fail": "Failing",
+      "unknown": "Unknown"
+    }
+  },
+  "policy": {
+    "title": "Signature policy",
+    "validate": "Validate",
+    "validating": "Validating...",
+    "refLabel": "Image reference to test",
+    "refPlaceholder": "Optional: repo@sha256:... to verify one image",
+    "error": "Could not validate the signature policy.",
+    "valid": "The signature policy is working.",
+    "invalid": "The signature policy needs attention.",
+    "fingerprint": "Key {{value}}.",
+    "sample": {
+      "verified": "The sample image is signed by your key.",
+      "unsigned": "The sample image has no signature.",
+      "failed": "The sample image failed verification.",
+      "not_configured": "No public key is configured.",
+      "no_registry_digest": "The sample has no registry digest to verify."
+    },
+    "issues": {
+      "key_unreadable": "The public key file could not be read, so signature checks are off. Fix the key path and restart.",
+      "enforce_without_key": "Enforcement is requested but there is no usable key, so nothing is enforced. Set a valid public key file.",
+      "key_without_enforcement": "A key is loaded but enforcement is off, so unsigned images can still be promoted.",
+      "sample_failed": "The sample image did not verify against your key."
+    }
+  },
+  "signatures": {
+    "enforce": "Promotions require a valid image signature.",
+    "off": "Signature checks run on request."
+  },
+  "retention": {
+    "title": "Image retention",
+    "description": "How many recent deploy images this app keeps for rollback. The cleanup removes older ones on its next run.",
+    "keepLabel": "Images to keep",
+    "hint": "0 follows the global setting, otherwise {{min}} or more.",
+    "preview": "Preview removals",
+    "save": "Save",
+    "saved": "Image retention saved",
+    "saveFailed": "Could not save image retention",
+    "protected": "This app is in the protected environment {{env}}, so it keeps at least {{global}} images.",
+    "alwaysKept": "The running image, rollback pins, the previous successful release, images shared with other apps and images a queued or held deploy needs are always kept.",
+    "source": {
+      "app": "Keeps the newest {{count}} deploy images (set on this app).",
+      "app_default": "Keeps the newest {{count}} deploy images (the default for apps).",
+      "global": "Keeps the newest {{count}} deploy images (the global setting, {{global}})."
+    },
+    "wouldRemove_zero": "The next cleanup would remove {{count}} images, freeing {{size}}.",
+    "wouldRemove_one": "The next cleanup would remove {{count}} image, freeing {{size}}.",
+    "wouldRemove_two": "The next cleanup would remove {{count}} images, freeing {{size}}.",
+    "wouldRemove_few": "The next cleanup would remove {{count}} images, freeing {{size}}.",
+    "wouldRemove_many": "The next cleanup would remove {{count}} images, freeing {{size}}.",
+    "wouldRemove_other": "The next cleanup would remove {{count}} images, freeing {{size}}."
+  },
+  "dockerProblem": {
+    "meaning": "Deploys and containers are paused until Docker answers again.",
+    "causesTitle": "Likely causes",
+    "cause": {
+      "stopped": "Docker Desktop or the docker service is stopped or stuck.",
+      "disk": "The disk is full.",
+      "socket": "The socket path is wrong."
+    },
+    "checkLabel": "Check Docker from a terminal",
+    "details": "Technical details",
+    "reason": {
+      "timeout": "Docker did not answer in time (it may be stuck).",
+      "notRunning": "Docker is not running.",
+      "other": "Docker returned an error."
+    },
+    "title": "Docker is not responding",
+    "expand": "Show details",
+    "collapse": "Hide details"
+  },
+  "lost": {
+    "title": "Lost images",
+    "checkNow": "Check now",
+    "checking": "Checking...",
+    "loadError": "Could not load the image check.",
+    "retry": "Retry",
+    "none": "No images are missing.",
+    "neverChecked": "Images have not been checked yet.",
+    "since": "Missing since {{when}}",
+    "open": "Rebuild or roll back",
+    "openFor": "Open the deploys of {{app}}",
+    "more": "Show {{count}} more",
+    "summary_zero": "{{count}} images are no longer on the server. Open each app to rebuild or roll back.",
+    "summary_one": "{{count}} image is no longer on the server. Open the app to rebuild or roll back.",
+    "summary_two": "{{count}} images are no longer on the server. Open each app to rebuild or roll back.",
+    "summary_few": "{{count}} images are no longer on the server. Open each app to rebuild or roll back.",
+    "summary_many": "{{count}} images are no longer on the server. Open each app to rebuild or roll back.",
+    "summary_other": "{{count}} images are no longer on the server. Open each app to rebuild or roll back."
+  }
+}
