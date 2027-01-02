@@ -1,6 +1,6 @@
 {
-  "menu": "下载 Compose 文件",
-  "done": "Compose 文件已下载",
-  "hint": "不包含机密值。",
-  "failed": "无法导出应用"
+  "menu": "Download Compose files",
+  "done": "Compose files downloaded",
+  "hint": "Secret values are not included.",
+  "failed": "Could not export the app"
 }
