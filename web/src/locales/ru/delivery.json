@@ -1,112 +1,112 @@
 {
-  "title": "Доставка",
+  "title": "Delivery",
   "category": {
-    "deploys": "Деплои",
-    "builds": "Сборки",
-    "statuses": "Статусы",
-    "previews": "Превью",
-    "integrations": "Интеграции",
-    "other": "Прочее"
+    "deploys": "Deploys",
+    "builds": "Builds",
+    "statuses": "Statuses",
+    "previews": "Previews",
+    "integrations": "Integrations",
+    "other": "Other"
   },
   "status": {
-    "succeeded": "Успешно",
-    "failed": "Ошибка",
-    "in_progress": "Выполняется",
-    "pending": "В ожидании",
-    "info": "Инфо",
-    "unknown": "Неизвестно"
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "in_progress": "In progress",
+    "pending": "Pending",
+    "info": "Info",
+    "unknown": "Unknown"
   },
   "health": {
-    "ok": "Исправно",
-    "degraded": "Деградация",
-    "needs_reconnect": "Нужно переподключить",
-    "expired": "Истекло",
-    "unknown": "Неизвестно"
+    "ok": "Healthy",
+    "degraded": "Degraded",
+    "needs_reconnect": "Needs reconnect",
+    "expired": "Expired",
+    "unknown": "Unknown"
   },
   "filters": {
-    "kind": "Фильтр по типу",
-    "status": "Статус",
-    "search": "Поиск по хронике",
-    "searchPlaceholder": "Поиск по заголовку или деталям",
+    "kind": "Filter by kind",
+    "status": "Status",
+    "search": "Search the timeline",
+    "searchPlaceholder": "Search title or detail",
     "statusOption": {
-      "all": "Все статусы",
-      "failed": "Ошибка",
-      "in_progress": "Выполняется",
-      "succeeded": "Успешно"
+      "all": "All statuses",
+      "failed": "Failed",
+      "in_progress": "In progress",
+      "succeeded": "Succeeded"
     }
   },
   "row": {
-    "openPreview": "Открыть превью",
-    "openRun": "Открыть запуск",
-    "openLink": "Открыть ссылку",
-    "openIntegrations": "Открыть интеграции",
-    "postFailed": "Не удалось отправить статус в forge",
-    "noErrorDetail": "Подробности ошибки не записаны."
+    "openPreview": "Open preview",
+    "openRun": "Open run",
+    "openLink": "Open link",
+    "openIntegrations": "Open Integrations",
+    "postFailed": "Post to the forge failed",
+    "noErrorDetail": "No error detail was recorded."
   },
   "header": {
-    "label": "Сводка по доставке",
-    "source": "Источник",
-    "reporting": "Отчеты о статусе",
-    "lastDeploy": "Последний деплой",
-    "none": "Не подключено",
-    "postFailing": "Отправка статуса коммита завершается ошибкой. Forge может показывать устаревшее состояние.",
-    "inherited": "Унаследовано от {{org}}",
-    "overrides": "Переопределяет значение {{org}} по умолчанию",
-    "change": "Изменить",
-    "bind": "Привязать",
-    "unbind": "Отвязать",
-    "bindOther": "Привязать подключение",
-    "other": "Другие привязки"
+    "label": "Delivery summary",
+    "source": "Source",
+    "reporting": "Status reporting",
+    "lastDeploy": "Last deploy",
+    "none": "None connected",
+    "postFailing": "Posting commit status is failing. The forge may show a stale state.",
+    "inherited": "Inherited from {{org}}",
+    "overrides": "Overrides {{org}} default",
+    "change": "Change",
+    "bind": "Bind",
+    "unbind": "Unbind",
+    "bindOther": "Bind a connection",
+    "other": "Other bindings"
   },
   "day": {
-    "today": "Сегодня",
-    "yesterday": "Вчера",
-    "unknown": "Дата неизвестна"
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "unknown": "Unknown date"
   },
-  "loadMore": "Загрузить еще",
-  "retry": "Повторить",
+  "loadMore": "Load more",
+  "retry": "Retry",
   "empty": {
-    "title": "Активности доставки пока нет",
-    "description": "Здесь появятся деплои, статусы forge, превью и изменения подключений для этого приложения."
+    "title": "No delivery activity yet",
+    "description": "Deploys, forge statuses, previews and connection changes for this app show up here."
   },
   "noMatch": {
-    "title": "Нет совпадений с этими фильтрами",
-    "description": "Попробуйте другой тип, статус или запрос.",
-    "clear": "Сбросить фильтры"
+    "title": "Nothing matches these filters",
+    "description": "Try a different kind, status or search.",
+    "clear": "Clear filters"
   },
   "bind": {
-    "title": "Привязать {{name}}",
-    "titleGeneric": "Привязать подключение",
-    "description": "Выберите роль, которую выполняет это подключение. Сервер проверит область и правила.",
-    "confirm": "Привязать",
-    "binding": "Привязка",
-    "toast": "{{name}} привязано к {{app}}",
-    "app": "Приложение",
-    "appPlaceholder": "Выберите приложение",
-    "connection": "Подключение",
-    "connectionPlaceholder": "Выберите подключение",
-    "noConnections": "Нет подключений для этой роли",
-    "role": "Роль",
+    "title": "Bind {{name}}",
+    "titleGeneric": "Bind a connection",
+    "description": "Choose the role this connection fills. The server checks scope and rules.",
+    "confirm": "Bind",
+    "binding": "Binding",
+    "toast": "{{name}} bound to {{app}}",
+    "app": "App",
+    "appPlaceholder": "Choose an app",
+    "connection": "Connection",
+    "connectionPlaceholder": "Choose a connection",
+    "noConnections": "No connection can fill this role",
+    "role": "Role",
     "roles": {
-      "source": "Источник",
-      "deploy_report": "Отчеты о деплое",
-      "registry_pull": "Загрузка из реестра",
-      "notify": "Уведомления",
-      "secrets": "Секреты",
+      "source": "Source",
+      "deploy_report": "Deploy reporting",
+      "registry_pull": "Registry pull",
+      "notify": "Notifications",
+      "secrets": "Secrets",
       "dns": "DNS"
     },
-    "rules": "Правила (необязательно)",
-    "rulesHint": "JSON-объект, проверяется на соответствие роли.",
-    "rulesInvalid": "Правила должны быть JSON-объектом."
+    "rules": "Rules (optional)",
+    "rulesHint": "A JSON object, checked against the role.",
+    "rulesInvalid": "Rules must be a JSON object."
   },
   "unbind": {
-    "title": "Отвязать {{name}}",
-    "description": "Приложение перестанет использовать это подключение для роли. Само подключение останется.",
-    "confirm": "Отвязать",
-    "unbinding": "Отвязка",
-    "toast": "{{name}} отвязано от {{app}}",
-    "binding": "Привязка",
-    "pick": "Выберите привязку",
-    "noneForApp": "У этого приложения нет такой привязки"
+    "title": "Unbind {{name}}",
+    "description": "The app stops using this connection for the role. The connection itself stays.",
+    "confirm": "Unbind",
+    "unbinding": "Unbinding",
+    "toast": "{{name}} unbound from {{app}}",
+    "binding": "Binding",
+    "pick": "Choose a binding",
+    "noneForApp": "This app has no binding for it"
   }
 }
