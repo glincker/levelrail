@@ -1,78 +1,78 @@
 {
   "stage": {
-    "build": "ビルド",
-    "rollout": "ロールアウト",
-    "readiness": "準備状態",
-    "healthCheck": "ヘルスチェック",
-    "cutover": "切り替え",
-    "cleanup": "クリーンアップ"
+    "build": "Build",
+    "rollout": "Roll out",
+    "readiness": "Readiness",
+    "healthCheck": "Health check",
+    "cutover": "Cutover",
+    "cleanup": "Cleanup"
   },
   "detail": {
-    "prebuilt": "ビルド済みイメージを使用したため、ビルドは実行されませんでした。",
-    "buildFailed": "ロールアウトを開始する前にビルドが失敗しました。",
-    "notTracked": "過去の試行は追跡されません。調整ステータスはアプリの現在の状態のみを示します。",
-    "neverHealthy": "新しいコンテナはヘルスチェックに合格しませんでした。"
+    "prebuilt": "Using a pre-built image, no build step ran.",
+    "buildFailed": "The build failed before a roll out could start.",
+    "notTracked": "Not tracked for past attempts: reconcile status only reflects the app's current state.",
+    "neverHealthy": "The new container never passed its health check."
   },
   "hints": {
     "npm-registry-auth": {
-      "title": "パッケージレジストリが認証情報を拒否しました",
-      "hint": "レジストリ認証情報の設定のパッケージレジストリでログインを追加または更新してから、再デプロイしてください。"
+      "title": "Package registry rejected credentials",
+      "hint": "Add or update the login under Package registries in the registry credentials settings, then redeploy."
     },
     "npm-dependency-not-found": {
-      "title": "依存関係を解決できませんでした",
-      "hint": "package.json のパッケージ名とバージョン、およびプライベートレジストリに到達できることを確認してください。"
+      "title": "A dependency could not be resolved",
+      "hint": "Confirm the package name/version in package.json and that any private registry is reachable."
     },
     "pip-dependency-not-found": {
-      "title": "Python の依存関係を解決できませんでした",
-      "hint": "パッケージ名とバージョン指定、および設定されたインデックス URL に到達できることを確認してください。"
+      "title": "A Python dependency could not be resolved",
+      "hint": "Confirm the package name/version pin and that the configured index URL is reachable."
     },
     "node-heap-oom": {
-      "title": "ビルドがメモリ不足になりました",
-      "hint": "ビルドプロセスが利用可能なメモリを使い切りました。ビルドノードのメモリを増やすか、メモリを多く使う手順を減らしてください。"
+      "title": "Build ran out of memory",
+      "hint": "The build process exhausted available memory. Increase the build node memory or trim a memory-heavy step."
     },
     "go-runtime-oom": {
-      "title": "ビルドがメモリ不足になりました",
-      "hint": "Go のビルドがメモリを使い切りました。ビルドノードのメモリを増やしてください。"
+      "title": "Build ran out of memory",
+      "hint": "The Go build process exhausted available memory. Increase the build node memory."
     },
     "disk-space": {
-      "title": "ビルドノードのディスク容量が不足しています",
-      "hint": "ビルドノードの空き容量を確保するか、ビルドキャッシュやコンテキストを小さくしてください。"
+      "title": "Build node ran out of disk space",
+      "hint": "Free disk space on the build node, or reduce build cache/context size."
     },
     "registry-auth": {
-      "title": "コンテナレジストリが認証情報を拒否しました",
-      "hint": "このアプリのレジストリ認証情報と、トークンに pull 権限（push には書き込み権限）があることを確認してください。"
+      "title": "Container registry rejected credentials",
+      "hint": "Check the registry credential attached to this app and that its token has pull (and, for pushes, write) access."
     },
     "image-not-found": {
-      "title": "イメージまたはタグが見つかりません",
-      "hint": "レジストリにイメージ名とタグが存在することを確認してください（FROM 行の誤字、または push されていないタグ）。"
+      "title": "Image or tag not found",
+      "hint": "Confirm the image name and tag exist in the registry (a typo in a FROM line or a tag that was never pushed)."
     },
     "dockerfile-path": {
-      "title": "Dockerfile またはビルドコンテキストが見つかりません",
-      "hint": "app.yaml の Dockerfile パスとビルドコンテキストを確認してください（パスはリポジトリのルートからの相対パス）。"
+      "title": "Dockerfile or build context not found",
+      "hint": "Check the Dockerfile path and build context directory in app.yaml (paths are relative to the repo root)."
     },
     "oom-killed": {
-      "title": "メモリ不足でコンテナが強制終了されました",
-      "hint": "app.yaml のメモリ上限（resources.memory）を上げるか、起動時のメモリ使用量を減らしてください。"
+      "title": "Container was killed for running out of memory",
+      "hint": "Raise the memory limit in app.yaml (resources.memory) or reduce the process memory use at startup."
     },
     "missing-env-var": {
-      "title": "必須の環境変数がありません",
-      "hint": "Environment ページで変数を追加する（または app.yaml で必須に指定する）してから、再デプロイしてください。"
+      "title": "A required environment variable is missing",
+      "hint": "Add the variable on the Environment page (or mark it required in app.yaml), then redeploy."
     },
     "port-mismatch": {
-      "title": "ポートが一致しません",
-      "hint": "アプリが app.yaml で指定したポートを（127.0.0.1 ではなく 0.0.0.0 で）待ち受け、他に使用しているものがないことを確認してください。"
+      "title": "Port mismatch",
+      "hint": "Make sure the app listens on the port declared in app.yaml (and on 0.0.0.0, not 127.0.0.1), and that nothing else binds it."
     },
     "health-check-timeout": {
-      "title": "ヘルスチェックに一度も合格しませんでした",
-      "hint": "起動直後に readiness パスが 2xx を返すことを確認し、起動が遅い場合はタイムアウトを延ばしてください。"
+      "title": "Health check never passed",
+      "hint": "Check that the readiness path returns 2xx quickly after start, and raise the timeout if the app boots slowly."
     },
     "dependency-install": {
-      "title": "依存関係のインストールに失敗しました",
-      "hint": "lockfile とパッケージのバージョン、ビルドノードがパッケージレジストリに到達できることを確認してください。"
+      "title": "Dependency install failed",
+      "hint": "Check the lockfile and package versions, and that the build node can reach the package registry."
     },
     "permission-denied": {
-      "title": "ビルド手順で権限エラーが発生しました",
-      "hint": "ファイルの所有者と権限、Dockerfile の USER 命令を確認してください。"
+      "title": "A build step hit a permission error",
+      "hint": "Check file ownership/permissions and any USER instruction in the Dockerfile."
     }
   }
 }
