@@ -1,10 +1,10 @@
 {
-  "title": "Syslog 受信",
-  "description": "ルーターや NAS などの LAN 機器のログ。",
-  "keywords": "syslog ルーター nas ログ",
-  "on": "受信中",
-  "off": "オフ",
-  "counts": "受信 {{received}} 行、許可外の送信元 {{refused}} 行、制限超過 {{limited}} 行",
-  "search": "機器のログを検索",
-  "show": "直近 1 時間を表示"
+  "title": "Syslog receiver",
+  "description": "Logs from routers, NAS boxes and other LAN devices.",
+  "keywords": "syslog router nas logs",
+  "on": "Listening",
+  "off": "Off",
+  "counts": "{{received}} lines received, {{refused}} from sources not allowed, {{limited}} over the rate limit",
+  "search": "Search device logs",
+  "show": "Show last hour"
 }
