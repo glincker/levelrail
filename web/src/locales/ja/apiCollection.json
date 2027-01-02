@@ -1,7 +1,7 @@
 {
-  "menu": "API コレクションをダウンロード",
-  "done_other": "{{count}} 件のリクエストを含むコレクションをダウンロードしました",
-  "hint": "トークンやサンプル値は含まれません。認証情報は API クライアントで設定してください。",
-  "truncated": "保存された API ドキュメントが途中で切れているため、一部の操作がありません。",
-  "failed": "API コレクションをダウンロードできませんでした"
+  "menu": "Download API collection",
+  "hint": "It holds no token or example values. Set credentials in your API client.",
+  "truncated": "The stored API document was cut off, so some operations are missing.",
+  "failed": "Could not download the API collection",
+  "done_other": "Collection downloaded with {{count}} requests"
 }
