@@ -1,7 +1,7 @@
 {
-  "urlTitle": "公開リポジトリのURL",
+  "urlTitle": "Public repository URL",
   "connect": {
-    "title": "プライベートリポジトリやプッシュ時のデプロイが必要ですか?",
-    "reason": "Gitプロバイダーを接続すると、リポジトリを一覧から選び、プッシュのたびに再デプロイできます。上記の操作はプロバイダーなしでも使えます。"
+    "title": "Need private repositories or deploy on push?",
+    "reason": "A Git provider lets you pick from your repositories and redeploy on every push. Everything above works without one."
   }
 }
