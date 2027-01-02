@@ -1,29 +1,29 @@
 {
   "skippedBackup": {
-    "title": "Плановое резервное копирование не запускалось",
-    "now": "Создать копию сейчас",
-    "started": "Копирование запущено"
+    "title": "Scheduled backup was not attempted",
+    "now": "Back up now",
+    "started": "Backup started"
   },
   "reveal": {
-    "show": "Показать пароль",
-    "hide": "Скрыть пароль",
-    "hint": "Пока пароль показан, он входит в копируемые строки. Через 30 секунд он скрывается.",
-    "failed": "Не удалось показать пароль"
+    "show": "Show password",
+    "hide": "Hide password",
+    "hint": "The copied strings include the password while it is shown. It hides after 30 seconds.",
+    "failed": "Could not show the password"
   },
   "row": {
-    "logs": "Журналы",
-    "backups": "Резервные копии и восстановление",
-    "connectApp": "Подключить к приложению"
+    "logs": "Logs",
+    "backups": "Backups and restore",
+    "connectApp": "Connect to an app"
   },
   "backup": {
-    "failed": "Последняя резервная копия не удалась",
-    "done": "Копия создана",
-    "none": "Копий пока нет"
+    "failed": "Last backup failed",
+    "done": "Backed up",
+    "none": "No backup yet"
   },
   "header": {
-    "dataSize": "Размер данных",
-    "logs": "Журналы",
-    "lastFailed": "Последняя попытка не удалась",
-    "openBackups": "Открыть копии"
+    "dataSize": "Data size",
+    "logs": "Logs",
+    "lastFailed": "Last attempt failed",
+    "openBackups": "Open backups"
   }
 }
