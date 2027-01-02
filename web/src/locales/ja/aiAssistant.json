@@ -1,49 +1,49 @@
 {
   "toolCall": {
-    "noArguments": "引数なし。",
-    "rejected": "拒否済み",
-    "checked": "確認済み",
-    "approved": "承認済み",
-    "confirmationRequired": "確認が必要です",
-    "approve": "承認",
-    "reject": "拒否",
-    "actingAs": "{{user}}として実行",
-    "actingAsWithAbility": "{{user}}として{{abilities}}で実行"
+    "noArguments": "No arguments.",
+    "rejected": "Rejected",
+    "checked": "Checked",
+    "approved": "Approved",
+    "confirmationRequired": "Confirmation required",
+    "approve": "Approve",
+    "reject": "Reject",
+    "actingAs": "Acting as {{user}}",
+    "actingAsWithAbility": "Acting as {{user}} with {{abilities}}"
   },
   "page": {
-    "title": "AI アシスタント",
-    "description": "ログ、メトリクス、デプロイ履歴を読み取ります。デプロイ、ロールバック、再起動の前には必ず確認します。",
-    "noProvider": "AI プロバイダーが未設定です",
-    "noProviderBody": "設定で自分の API キーを追加するとチャットを始められます。",
-    "configure": "AI アシスタントを設定"
+    "title": "AI assistant",
+    "description": "Reads logs, metrics and deploy history. Always asks before deploying, rolling back or restarting anything.",
+    "noProvider": "No AI provider configured",
+    "noProviderBody": "Add your own API key in Settings to start chatting.",
+    "configure": "Configure AI assistant"
   },
   "off": {
-    "title": "AI アシスタントはオフです",
+    "title": "The AI assistant is off",
     "points": {
-      "reads": "アプリ、ログ、メトリクス、デプロイ履歴を読み取り、問題の原因を説明します。",
-      "confirms": "何かを変更する前に確認を求めます。",
-      "key": "モデルプロバイダーのキーは自分で用意します。"
+      "reads": "It reads your apps, logs, metrics and deploy history to explain what went wrong.",
+      "confirms": "It asks for your confirmation before anything changes.",
+      "key": "You bring your own model provider key."
     },
-    "askAdmin": "管理者に有効化を依頼してください。",
-    "enable": "アシスタントを有効にする",
-    "enabling": "有効化しています",
-    "enabled": "AI アシスタントを有効にしました",
-    "error": "有効にできませんでした: {{message}}",
-    "agents": "自分の AI ツールを接続する"
+    "askAdmin": "Ask an administrator to turn it on.",
+    "enable": "Turn on the assistant",
+    "enabling": "Turning on",
+    "enabled": "AI assistant turned on",
+    "error": "Could not turn it on: {{message}}",
+    "agents": "Connect your own AI tool instead"
   },
   "sandboxEnv": {
-    "label": "環境変数の上書き",
-    "hint": "1行に1つの KEY=VALUE。コピーした設定の上に適用され、再表示されません。",
-    "invalid": "{{line}} 行目は KEY=VALUE の形式にしてください。"
+    "label": "Environment overrides",
+    "hint": "One KEY=VALUE per line. Applied on top of the copied settings, and never shown again.",
+    "invalid": "Line {{line}} must be KEY=VALUE."
   },
   "modelGpu": {
-    "legend": "GPUを指定",
-    "hint": "何も選ばなければ台数で割り当てます。",
-    "option": "GPU {{index}}、{{name}}、空き {{free}}"
+    "legend": "Specific GPUs",
+    "hint": "Leave all unchecked to choose by count.",
+    "option": "GPU {{index}}, {{name}}, {{free}} free"
   },
   "composer": {
-    "placeholder": "ログ、メトリクス、デプロイ履歴について質問...",
-    "label": "メッセージ",
-    "send": "送信"
+    "placeholder": "Ask about logs, metrics, deploy history...",
+    "label": "Message",
+    "send": "Send"
   }
 }
