@@ -1,75 +1,74 @@
 {
   "progress": {
-    "label": "Progreso de la instalación",
+    "label": "Install progress",
     "steps": {
-      "downloading": "Descargar la ficha",
-      "verifying": "Verificar la firma",
-      "installing": "Instalar el paquete",
-      "starting": "Iniciar el plugin"
+      "downloading": "Download the listing",
+      "verifying": "Verify the signature",
+      "installing": "Install the package",
+      "starting": "Start the plugin"
     },
     "states": {
-      "pending": "En espera",
-      "running": "En curso",
-      "done": "Hecho",
-      "failed": "Falló",
-      "skipped": "Omitido"
+      "pending": "Waiting",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "skipped": "Skipped"
     },
-    "failed": "Falló en: {{step}}",
-    "failedPlain": "La instalación falló",
-    "restored": "La versión {{version}} está de nuevo en su sitio.",
-    "undoFailed": "No se pudo deshacer todo. El mensaje de arriba indica qué está guardado ahora.",
-    "unchanged": "La versión instalada no se ha modificado.",
-    "undone": "No ha quedado nada.",
-    "lost": "No se pudo leer el progreso: {{message}}. Recarga la página para ver qué versión está instalada.",
-    "background": "Cerrar esta ventana no detiene el trabajo.",
+    "failed": "Failed at: {{step}}",
+    "failedPlain": "The install failed",
+    "restored": "Version {{version}} is back in place.",
+    "undoFailed": "Not everything could be undone. The message above says what is stored now.",
+    "unchanged": "The installed version was not changed.",
+    "undone": "Nothing was left behind.",
+    "lost": "Could not read the progress: {{message}}. Reload the page to see which version is installed.",
+    "background": "Closing this window does not stop the job.",
     "next": {
-      "downloading": "Comprueba que el plano de control llega a la fuente, pulsa Volver a comprobar e inténtalo de nuevo.",
-      "verifying": "Pulsa Volver a comprobar en el mercado y revisa la ficha otra vez.",
-      "installing": "Revisa las claves de editores de confianza en esta página e inténtalo de nuevo.",
-      "starting": "Envía el error anterior al editor antes de volver a probar esta versión."
+      "downloading": "Check that the control plane can reach the source, press Re-check, then try again.",
+      "verifying": "Press Re-check on the marketplace and review the listing again.",
+      "installing": "Check the trusted publisher keys on this page, then try again.",
+      "starting": "Send the error above to the publisher before you try this version again."
     }
   },
   "card": {
-    "title_one": "{{count}} actualización de plugin",
-    "title_many": "{{count}} de actualizaciones de plugins",
-    "title_other": "{{count}} actualizaciones de plugins",
-    "version": "De {{from}} a {{to}}",
-    "noChangelog": "El editor no incluyó notas de cambios.",
-    "newAbilities": "Permisos nuevos",
-    "newHosts": "Hosts nuevos",
-    "removedAbilities": "Ya no pide",
-    "removedHosts": "Hosts que ya no usa",
-    "same": "No pide nada nuevo.",
-    "previewFailed": "No se pudo comprobar qué cambia: {{message}}",
-    "review": "Revisar actualización",
-    "updateAll": "Actualizar todo",
-    "loadFailed": "No se pudo buscar actualizaciones de plugins: {{message}}",
-    "retry": "Reintentar",
-    "results": "Resultados",
+    "version": "{{from}} to {{to}}",
+    "noChangelog": "The publisher gave no change notes.",
+    "newAbilities": "New abilities",
+    "newHosts": "New hosts",
+    "removedAbilities": "No longer asks for",
+    "removedHosts": "Hosts no longer used",
+    "same": "Asks for nothing new.",
+    "previewFailed": "Could not check what changes: {{message}}",
+    "review": "Review update",
+    "updateAll": "Update all",
+    "loadFailed": "Could not check for plugin updates: {{message}}",
+    "retry": "Retry",
+    "results": "Results",
     "outcome": {
-      "updated": "Actualizado a {{version}}",
-      "failed": "Falló",
-      "skipped": "Omitido"
-    }
+      "updated": "Updated to {{version}}",
+      "failed": "Failed",
+      "skipped": "Skipped"
+    },
+    "title_one": "{{count}} plugin update",
+    "title_other": "{{count}} plugin updates"
   },
   "dialog": {
-    "skip": "Omitir",
-    "next": "Siguiente",
-    "close": "Cerrar",
-    "changed": "La ficha cambió después de abrirla. Revísala de nuevo antes de confirmar.",
-    "removedAccess": "Eliminado: {{items}}",
-    "approveUpdate": "Aprobar y actualizar",
-    "position": "Actualización {{current}} de {{total}}",
-    "retryHint": "Inténtalo de nuevo."
+    "skip": "Skip",
+    "next": "Next",
+    "close": "Close",
+    "changed": "The listing changed after you opened it. Review it again before you confirm.",
+    "removedAccess": "Removed: {{items}}",
+    "approveUpdate": "Approve and update",
+    "position": "Update {{current}} of {{total}}",
+    "retryHint": "Try again."
   },
   "tab": {
-    "publisher": "Editor",
-    "allPublishers": "Todos los editores"
+    "publisher": "Publisher",
+    "allPublishers": "All publishers"
   },
   "leftovers": {
-    "action": "Eliminar restos",
-    "confirm": "¿Eliminar los archivos y contenedores que dejó la instalación fallida de {{name}}?",
-    "removed": "Eliminado: {{items}}",
-    "none": "No quedaba nada que eliminar."
+    "action": "Remove leftovers",
+    "confirm": "Remove the files and containers left by the failed install of {{name}}?",
+    "removed": "Removed: {{items}}",
+    "none": "Nothing was left to remove."
   }
 }
