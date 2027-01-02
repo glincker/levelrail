@@ -1,0 +1,28 @@
+{
+  "cardDescription": "Servers being set up over SSH, and installs that failed.",
+  "status": {
+    "connecting": "Connecting",
+    "detecting": "Checking the server",
+    "installing": "Installing",
+    "enrolling": "Waiting to join",
+    "failed": "Failed"
+  },
+  "reason": "Reason: {{reason}}",
+  "log": "Install log",
+  "tryAgain": "Try again",
+  "dismiss": "Dismiss",
+  "remove": "Remove",
+  "loadError": "Could not load SSH installs: {{message}}",
+  "hostKey": {
+    "title": "The server host key changed",
+    "body": "The server offered a different key than the one saved. Check the new fingerprint on the server before you accept it.",
+    "pinned": "Saved",
+    "offered": "Offered",
+    "confirm": "I verified the new fingerprint",
+    "accept": "Accept new key",
+    "stepUp": "Confirm your identity to accept the new host key."
+  },
+  "cardTitle_one": "{{count}} SSH install",
+  "cardTitle_few": "{{count}} SSH installs",
+  "cardTitle_other": "{{count}} SSH installs"
+}
