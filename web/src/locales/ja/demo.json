@@ -5,43 +5,43 @@
     "star": "Star",
     "starLabel": "Star Levelrail on GitHub",
     "starCount": "Star Levelrail on GitHub, {{count}} stars",
-    "install": "インストール",
-    "copied": "コピーしました",
+    "install": "Install",
+    "copied": "Copied",
     "github": "GitHub",
-    "docs": "ドキュメント"
+    "docs": "Docs"
   },
   "readOnly": {
-    "tooltip": "デモでは読み取り専用です。実際に試すには、{{brand}} をインストールしてください。",
+    "tooltip": "Read-only in the demo. Install {{brand}} to try this for real.",
     "toast": "Read-only demo: this action is not available here",
     "installAction": "Install it"
   },
   "login": {
-    "title": "デモを体験",
-    "description": "読み取り専用の訪問者としてサインインし、サンプルデータが入ったインスタンスを見て回れます。行った操作は保存されません。",
-    "button": "デモを体験",
-    "pending": "デモを開始中",
-    "humanCheckFailed": "人間の確認に失敗しました。ページを再読み込みして、もう一度お試しください。",
-    "rateLimited": "お使いのネットワークからのデモセッションが多すぎます。1分待ってから、もう一度お試しください。",
-    "failed": "デモを開始できませんでした。しばらくしてから、もう一度お試しください。",
-    "credentials": "または、{{username}} と {{password}} でサインインしてください。"
+    "title": "Explore the demo",
+    "description": "Sign in as a read-only visitor to look around a seeded instance. Nothing you do is saved.",
+    "button": "Explore the demo",
+    "pending": "Starting the demo",
+    "humanCheckFailed": "Human verification failed. Reload the page and try again.",
+    "rateLimited": "Too many demo sessions from your network. Wait a minute and try again.",
+    "failed": "Could not start the demo. Try again in a moment.",
+    "credentials": "Or sign in with {{username}} and {{password}}."
   },
   "unavailable": {
-    "title": "デモでは利用できません",
-    "generic": "この機能は実際のホストを必要とするため、デモではオフになっています。",
-    "installHint": "ご自身のサーバーに {{brand}} をインストールすると使用できます。",
-    "install": "インストール方法を見る"
+    "title": "Not available in the demo",
+    "generic": "This feature needs a real host, so it is switched off in the demo.",
+    "installHint": "Install {{brand}} on your own server to use it.",
+    "install": "See how to install"
   },
   "empty": {
-    "title": "デモでは何もありません",
-    "description": "この領域は、デモデータでは意図的に空になっています。実際のインスタンスでは、{{brand}} を使用するにつれて内容が増えていきます。"
+    "title": "Nothing here in the demo",
+    "description": "This area is intentionally empty in the demo data. On a real instance it fills in as you use {{brand}}."
   },
   "tour": {
     "launcher": "Take the 2 minute tour",
-    "step": "ステップ {{current}} / {{total}}",
-    "next": "次へ",
-    "back": "戻る",
-    "done": "完了",
-    "skip": "ツアーをスキップ",
+    "step": "Step {{current}} of {{total}}",
+    "next": "Next",
+    "back": "Back",
+    "done": "Done",
+    "skip": "Skip tour",
     "apps": {
       "title": "Apps",
       "body": "See every app, its deploys and one-click rollbacks."
@@ -74,89 +74,88 @@
     }
   },
   "installState": {
+    "title": "Available when you install",
     "description": "This feature needs a real server, so the demo shows it as a preview only. Install {{brand}} on your own host to use it with your apps.",
-    "install": "Install {{brand}}",
-    "title": "Available when you install"
+    "install": "Install {{brand}}"
   },
   "sample": {
-    "badge": "サンプル",
-    "back": "戻る",
-    "close": "閉じる",
+    "badge": "Sample",
+    "back": "Back",
+    "close": "Close",
     "chat": {
-      "hint": "アシスタントの回答例を示す定型の返信です。インストールすると、ご自身のモデルを接続してアプリについて質問できます。",
-      "empty": "質問を選ぶと回答例が表示されます。",
+      "hint": "Canned replies to show how the assistant answers. Install to connect your own model and ask about your apps.",
+      "empty": "Pick a question to see a sample answer.",
       "prompts": {
-        "crashloop": "アプリが再起動を繰り返すのはなぜですか？",
-        "slow": "応答が遅くなったのはなぜですか？",
-        "rollback": "直前のデプロイをロールバックする"
+        "crashloop": "Why is my app restarting?",
+        "slow": "Why did responses get slow?",
+        "rollback": "Roll back the last deploy"
       },
       "replies": {
-        "crashloop": "サンプル回答：直近200行のログとコンテナの終了コードを確認しました。必須の変数がないため、プロセスは起動直後にコード1で終了しています。アプリの環境に変数を設定して再デプロイしてください。",
-        "slow": "サンプル回答：直近1時間のCPU、メモリ、リクエストレイテンシを比較しました。メモリが上限に近づくとレイテンシが上がっています。メモリ上限を引き上げるか、レプリカを追加すると改善するはずです。",
-        "rollback": "サンプル回答：直前の正常なデプロイへのロールバックを提案し、変更前にあなたの承認を待ちます。変更には必ず確認が必要です。"
+        "crashloop": "Sample reply: I read the last 200 log lines and the container exit codes. The process exits with code 1 right after start because a required variable is missing. Set it in the app environment and redeploy.",
+        "slow": "Sample reply: I compared CPU, memory and request latency for the last hour. Latency rises with memory use near the limit. Raising the memory limit or adding a replica should help.",
+        "rollback": "Sample reply: I would propose a rollback to the previous healthy deploy and wait for your approval before changing anything. Changes always need your confirmation."
       }
     },
     "terminal": {
-      "hint": "シェルセッションのサンプルです。インストールすると、ご自身のコンテナ内で実際のターミナルを開けます。",
-      "label": "ターミナルのサンプル記録"
+      "hint": "A sample shell session. Install to open a real terminal inside your own containers.",
+      "label": "Sample terminal transcript"
     },
     "database": {
-      "hint": "クエリと結果のサンプルです。インストールすると、ご自身のデータベースでSQLを実行できます。",
-      "queryLabel": "SQLクエリのサンプル",
-      "resultLabel": "クエリ結果のサンプル",
-      "rowCount_one": "{{count}}行（サンプル）",
-      "rowCount_other": "{{count}}行（サンプル）"
+      "hint": "A sample query and result. Install to run SQL against your own databases.",
+      "queryLabel": "Sample SQL query",
+      "resultLabel": "Sample query result",
+      "rowCount_other": "{{count}} rows (sample)"
     },
     "app": {
-      "hint": "サンプルの結果です。何も作成されていません。インストールすると、このアプリを実際にデプロイできます。",
-      "created": "サンプル：{{name}}を作成してデプロイしました",
-      "url": "サンプルURL：",
-      "logLabel": "ビルドログのサンプル"
+      "hint": "A sample result. Nothing was created. Install to deploy this app for real.",
+      "created": "Sample: {{name}} was created and deployed",
+      "url": "Sample URL:",
+      "logLabel": "Sample build log"
     },
     "db": {
-      "hint": "サンプルの結果です。データベースは作成されていません。インストールすると、ご自身のサーバーに作成できます。",
-      "created": "サンプル：データベース{{name}}を作成しました",
-      "status": "ステータス",
-      "running": "実行中（サンプル）",
-      "connectionLabel": "接続文字列のサンプル",
-      "masked": "パスワードはマスクされています。実際のデータベースでは、そのデータベース自身の接続文字列が表示されます。"
+      "hint": "A sample result. No database was created. Install to create one on your own server.",
+      "created": "Sample: database {{name}} was created",
+      "status": "Status",
+      "running": "Running (sample)",
+      "connectionLabel": "Sample connection string",
+      "masked": "The password is masked. A real database shows its own connection string."
     },
     "env": {
-      "hint": "サンプルのプレビューです。何も保存されていません。インストールすると、ご自身のアプリの環境を管理できます。",
-      "saved": "サンプル：変数を保存しました",
-      "added": "追加",
-      "changed": "変更",
-      "removed": "削除",
-      "noChanges": "キーの変更はありません。",
-      "redeploy": "新しい値を反映するため、ここで再デプロイが始まります（サンプル）。"
+      "hint": "A sample preview. Nothing was saved. Install to manage the environment of your own apps.",
+      "saved": "Sample: variables saved",
+      "added": "Added",
+      "changed": "Changed",
+      "removed": "Removed",
+      "noChanges": "No key changes.",
+      "redeploy": "A redeploy would start now to apply the new values (sample)."
     },
     "scale": {
-      "hint": "サンプルのプレビューです。アプリは変更されません。インストールすると、ご自身のアプリをスケールできます。",
-      "target": "変更後のレプリカ数",
-      "preview": "スケール変更をプレビュー",
-      "change": "レプリカ：{{from}}から{{to}}へ（サンプル）",
+      "hint": "A sample preview. The app is not changed. Install to scale your own apps.",
+      "target": "Replicas after",
+      "preview": "Preview scale change",
+      "change": "Replicas: {{from}} to {{to}} (sample)",
       "steps": {
-        "start": "新しいレプリカを起動する",
-        "health": "ヘルスチェックの成功を待つ",
-        "route": "新しいレプリカにトラフィックを向ける",
-        "done": "余分なレプリカを停止して完了する"
+        "start": "Start the new replicas",
+        "health": "Wait for health checks to pass",
+        "route": "Route traffic to the new replicas",
+        "done": "Retire surplus replicas and finish"
       }
     },
     "dns": {
-      "hint": "サンプルの結果です。DNSの照会は実行されていません。インストールすると、ご自身のドメインを確認できます。",
-      "domain": "ドメイン",
-      "check": "DNSを確認",
-      "resultLabel": "DNS確認結果のサンプル",
-      "type": "タイプ",
-      "host": "ホスト",
-      "value": "向き先",
-      "state": "状態",
-      "verified": "確認済み（サンプル）",
-      "pending": "DNS待ち（サンプル）"
+      "hint": "A sample result. No DNS lookup ran. Install to check your own domains.",
+      "domain": "Domain",
+      "check": "Check DNS",
+      "resultLabel": "Sample DNS check result",
+      "type": "Type",
+      "host": "Host",
+      "value": "Points to",
+      "state": "State",
+      "verified": "Verified (sample)",
+      "pending": "Waiting for DNS (sample)"
     },
     "logs": {
-      "hint": "このアプリにはデモ内のログがありません。以下は、実行中のアプリが出力する内容のサンプルです。",
-      "label": "アプリログのサンプル"
+      "hint": "This app has no logs in the demo. These lines are a sample of what a running app prints.",
+      "label": "Sample app logs"
     }
   }
 }
