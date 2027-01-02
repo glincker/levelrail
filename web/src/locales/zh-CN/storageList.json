@@ -1,70 +1,73 @@
 {
   "layers": {
-    "button": "层",
-    "open": "显示 {{name}} 的层",
-    "title": "{{name}} 的层",
-    "total": "共 {{size}}，按大小排序",
-    "loading": "正在加载层",
-    "error": "无法加载层。",
-    "empty": "此镜像未报告任何层。",
-    "unknownStep": "未记录构建步骤"
+    "button": "Layers",
+    "open": "Show layers of {{name}}",
+    "title": "Layers of {{name}}",
+    "total": "{{size}} in total, largest first",
+    "loading": "Loading layers",
+    "error": "Could not load the layers.",
+    "empty": "This image reports no layers.",
+    "unknownStep": "Build step not recorded"
   },
-  "viewLabel": "列表分组方式",
-  "view": { "type": "按类型", "app": "按应用" },
-  "search": "按名称或 ID 搜索",
-  "searchLabel": "搜索项目",
-  "clearFilter": "显示所有类别",
-  "filterActive": "仅显示{{category}}",
+  "viewLabel": "Group the list",
+  "view": {
+    "type": "By type",
+    "app": "By app"
+  },
+  "search": "Search by name or id",
+  "searchLabel": "Search items",
+  "clearFilter": "Show all categories",
+  "filterActive": "Showing {{category}} only",
   "category": {
-    "appData": "应用数据",
-    "images": "镜像",
-    "buildCache": "构建缓存",
-    "containersLogs": "容器与日志",
-    "other": "其他"
+    "appData": "App data",
+    "images": "Images",
+    "buildCache": "Build cache",
+    "containersLogs": "Containers and logs",
+    "other": "Other"
   },
   "kind": {
-    "image": "镜像",
-    "volume": "卷",
-    "container": "已停止的容器",
-    "buildCache": "构建缓存"
+    "image": "Images",
+    "volume": "Volumes",
+    "container": "Stopped containers",
+    "buildCache": "Build cache"
   },
   "kindOne": {
-    "image": "镜像",
-    "volume": "卷",
-    "container": "容器",
-    "buildCache": "构建缓存"
+    "image": "Image",
+    "volume": "Volume",
+    "container": "Container",
+    "buildCache": "Build cache"
   },
   "cols": {
-    "name": "名称",
-    "size": "大小",
-    "app": "所属应用",
-    "type": "类型",
-    "reason": "原因"
+    "name": "Name",
+    "size": "Size",
+    "app": "Owner app",
+    "type": "Type",
+    "reason": "Reason"
   },
-  "sortBy": "按{{column}}排序",
-  "noApp": "无应用",
-  "sizeUnknown": "未统计",
+  "sortBy": "Sort by {{column}}",
+  "noApp": "No app",
+  "sizeUnknown": "Not measured",
   "group": {
-    "total": "共 {{size}}",
-    "count_other": "{{count}} 个{{kind}}",
-    "lastDeployed": "上次部署"
+    "total": "{{size}} in total",
+    "lastDeployed": "Last deployed",
+    "count_other": "{{count}} {{kind}}"
   },
   "reason": {
-    "none": "无",
-    "orphaned": "孤立：没有应用拥有此卷",
-    "inUse": "使用中",
-    "inUseBy": "被 {{app}} 使用",
-    "unused": "未使用",
-    "stopped": "已停止的容器",
-    "databaseProtected": "存放数据库，绝不删除",
-    "buildCache": "下次构建时重新生成"
+    "none": "None",
+    "orphaned": "Orphaned: no app owns this volume",
+    "inUse": "In use",
+    "inUseBy": "In use by {{app}}",
+    "unused": "Not in use",
+    "stopped": "Stopped container",
+    "databaseProtected": "Holds a database, never removed",
+    "buildCache": "Rebuilt on the next build"
   },
-  "protected": "受保护",
-  "loading": "正在读取磁盘上的内容",
-  "error": "无法读取存储清单。",
-  "retry": "重试",
-  "empty": "这里没有可显示的内容。",
-  "emptyFiltered": "没有匹配的项目。",
-  "unsupportedTitle": "暂不支持此节点",
-  "unsupportedFallback": "Levelrail 暂时无法列出此节点上的项目。这里不会有任何改动。"
+  "protected": "Protected",
+  "loading": "Reading what is on disk",
+  "error": "Could not read the storage inventory.",
+  "retry": "Try again",
+  "empty": "Nothing to show here.",
+  "emptyFiltered": "No items match.",
+  "unsupportedTitle": "This node is not supported yet",
+  "unsupportedFallback": "Levelrail cannot list items on this node yet. Nothing here is changed."
 }
