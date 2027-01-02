@@ -1,0 +1,39 @@
+{
+  "tab": "Coverage",
+  "title": "Will I hear about it?",
+  "description": "Who is told when an app or database fails.",
+  "loading": "Loading alert coverage",
+  "loadFailed": "Could not load alert coverage",
+  "empty": "No apps or databases yet.",
+  "resource": "Resource",
+  "enable": "Enable",
+  "enableFor": "Enable {{failure}} alerts for {{name}}",
+  "allCovered": "Every failure reaches someone.",
+  "gaps": "Nobody is told: {{silent}} silent, {{off}} off.",
+  "onlyGaps": "Only gaps",
+  "sendTo": "Send to",
+  "addChannel": "Add a notification channel to enable alerts",
+  "note": "Silences and maintenance windows are not counted. Enabling a database alert covers every database.",
+  "state": {
+    "covered": "Covered",
+    "silent": "Silent",
+    "off": "Off"
+  },
+  "type": {
+    "app": "App",
+    "database": "Database"
+  },
+  "failure": {
+    "down": "Down",
+    "crash_loop": "Crash loop",
+    "deploy_failed": "Deploy failed",
+    "backup_failed": "Backup failed",
+    "disk": "Disk"
+  },
+  "reason": {
+    "unsupported": "Does not apply",
+    "no_volume": "No volume",
+    "no_schedule": "No backup schedule",
+    "defaults_off": "Default alerts are turned off"
+  }
+}
