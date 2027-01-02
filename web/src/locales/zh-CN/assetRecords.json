@@ -1,46 +1,45 @@
 {
-  "title": "资产记录",
-  "add": "添加详情",
-  "edit": "编辑",
-  "save": "保存",
-  "cancel": "取消",
-  "empty": "尚未记录序列号、保修、机架和负责人。",
-  "allRecords": "全部记录",
-  "export": "导出 CSV",
-  "import": "导入 CSV",
+  "title": "Asset record",
+  "add": "Add details",
+  "edit": "Edit",
+  "save": "Save",
+  "cancel": "Cancel",
+  "empty": "Serial number, warranty, rack and owner are not recorded.",
+  "allRecords": "All records",
+  "export": "Export CSV",
+  "import": "Import CSV",
   "warranty": {
-    "ended": "保修已于 {{date}} 到期",
-    "ending": "保修将于 {{date}} 到期"
+    "ended": "Warranty ended on {{date}}",
+    "ending": "Warranty ends on {{date}}"
   },
   "field": {
-    "serial": "序列号",
-    "purchased_on": "购买日期",
-    "warranty_until": "保修截止",
-    "rack": "机架或位置",
-    "owner": "负责人",
-    "cost": "费用"
+    "serial": "Serial number",
+    "purchased_on": "Purchased",
+    "warranty_until": "Warranty until",
+    "rack": "Rack or location",
+    "owner": "Owner",
+    "cost": "Cost"
   },
   "list": {
-    "title": "资产记录",
-    "description": "每台服务器和设备的保修、负责人和位置。",
-    "inventory": "服务器清单",
-    "rootOnly": "只有拥有 root 权限的管理员可以查看资产记录。",
-    "filter": "按名称、序列号、负责人或位置筛选",
-    "name": "名称",
+    "title": "Asset records",
+    "description": "Warranty, owner and location of every server and device.",
+    "inventory": "Server inventory",
+    "rootOnly": "Only an admin with root access can see asset records.",
+    "filter": "Filter by name, serial, owner or location",
+    "name": "Name",
     "kind": {
-      "server": "服务器",
-      "device": "网络设备"
+      "server": "Server",
+      "device": "Network device"
     },
     "chip": {
-      "all": "全部",
-      "ended": "已过保",
-      "ending": "即将过保",
-      "ok": "在保",
-      "empty": "无日期"
+      "all": "All",
+      "ended": "Ended",
+      "ending": "Ending soon",
+      "ok": "Covered",
+      "empty": "No date"
     },
-    "none": "还没有服务器或设备。",
-    "noMatch": "没有匹配项。",
-    "imported_one": "已导入 {{count}} 条记录。",
-    "imported_other": "已导入 {{count}} 条记录。"
+    "none": "No servers or devices yet.",
+    "noMatch": "Nothing matches.",
+    "imported_other": "Imported {{count}} records."
   }
 }
