@@ -92,8 +92,6 @@
     "degraded": "Connected, but visitors cannot get through",
     "error": "Connector is not running",
     "off": "Off",
-    "failing_one": "{{count}} route cannot reach its service",
-    "failing_other": "{{count}} routes cannot reach their service",
     "turnOn": "Turn on",
     "open": "Open",
     "fix": "Fix routes",
@@ -104,7 +102,9 @@
     "retry": "Retry",
     "dockerDown": "Docker is not reachable on this server.",
     "stalled": "No connection yet. Check the token and Docker.",
-    "detail": "Details"
+    "detail": "Details",
+    "failing_one": "{{count}} route cannot reach its service",
+    "failing_other": "{{count}} routes cannot reach their service"
   },
   "routes": {
     "title": "Routes",
