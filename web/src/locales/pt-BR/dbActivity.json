@@ -1,65 +1,65 @@
 {
-  "title": "Atividade ao vivo",
-  "unsupported": "A atividade ao vivo está disponível apenas para Postgres, MySQL e MariaDB.",
-  "noAccess": "Você precisa de acesso de consulta a este banco de dados para ver as sessões.",
-  "error": "Não foi possível ler as sessões: {{message}}",
+  "title": "Live activity",
+  "unsupported": "Live activity is available for Postgres, MySQL and MariaDB only.",
+  "noAccess": "You need query access to this database to see its sessions.",
+  "error": "Could not read the sessions: {{message}}",
   "diagnosis": {
-    "blocked": "A sessão {{pid}} ({{app}}, {{age}}) está bloqueando outras. Sessões esperando atrás dela: {{count}}.",
-    "idle_transaction": "A sessão {{pid}} ({{app}}) mantém uma transação aberta há {{age}} sem fazer nada.",
-    "connections": "{{percent}}% das conexões estão em uso. {{app}} ocupa {{connections}}.",
-    "unknown": "Não se sabe se há algo bloqueado, porque nem todas as esperas por bloqueio puderam ser lidas."
+    "blocked": "Session {{pid}} ({{app}}, {{age}}) is blocking others. Sessions waiting behind it: {{count}}.",
+    "idle_transaction": "Session {{pid}} ({{app}}) has held a transaction open for {{age}} without doing work.",
+    "connections": "{{percent}}% of connections are in use. {{app}} holds {{connections}}.",
+    "unknown": "It is unknown whether anything is blocked, because not every lock wait could be read."
   },
-  "poolerHint": "Um pooler de conexões reduziria o número de conexões.",
+  "poolerHint": "A connection pooler would reduce the number of connections.",
   "blindSpot": {
-    "row": "As esperas por bloqueio de linha não foram lidas: {{cause}}.",
-    "metadata": "As esperas por bloqueio de metadados de tabela não foram lidas: {{cause}}."
+    "row": "Row lock waits were not read: {{cause}}.",
+    "metadata": "Table metadata lock waits were not read: {{cause}}."
   },
   "cause": {
-    "no_grant": "este login não tem permissão para lê-las",
-    "timeout": "a consulta demorou demais",
-    "unsupported": "este servidor não as publica",
-    "disabled": "o registro de bloqueios está desativado no servidor",
-    "failed": "a consulta falhou"
+    "no_grant": "this login has no right to read them",
+    "timeout": "the query took too long",
+    "unsupported": "this server does not publish them",
+    "disabled": "the server has lock reporting turned off",
+    "failed": "the query failed"
   },
-  "missingGrants": "Permissões ausentes: {{grants}}",
-  "blocking": "Quem bloqueia quem",
-  "sessions": "Sessões",
-  "connections": "Conexões: {{used}} de {{max}}",
-  "empty": "Nenhuma sessão.",
-  "showMore": "Mostrar mais",
-  "truncated": "A lista de sessões foi cortada no limite configurado. As que bloqueiam aparecem primeiro.",
-  "byApp": "Conexões por aplicativo",
-  "unknownBlocker": "Um bloqueio sem sessão, como uma transação preparada.",
-  "cancel": "Cancelar",
-  "end": "Encerrar",
+  "missingGrants": "Missing rights: {{grants}}",
+  "blocking": "Who blocks whom",
+  "sessions": "Sessions",
+  "connections": "Connections: {{used}} of {{max}}",
+  "empty": "No sessions.",
+  "showMore": "Show more",
+  "truncated": "The session list is cut at the configured limit. Blockers are listed first.",
+  "byApp": "Connections by app",
+  "unknownBlocker": "A blocker with no session, such as a prepared transaction.",
+  "cancel": "Cancel",
+  "end": "End",
   "confirm": {
     "cancel": {
-      "title": "Cancelar a instrução da sessão {{pid}}?",
-      "body": "A instrução em execução de {{app}} é interrompida. A conexão continua aberta."
+      "title": "Cancel the statement of session {{pid}}?",
+      "body": "The running statement of {{app}} stops. The connection stays open."
     },
     "end": {
-      "title": "Encerrar a sessão {{pid}}?",
-      "body": "A conexão de {{app}} é fechada e a transação é revertida. Uma reversão grande pode demorar muito."
+      "title": "End session {{pid}}?",
+      "body": "The connection of {{app}} closes and its transaction is rolled back. A large rollback can take a long time."
     }
   },
-  "blockingAgain": "{{app}} voltou a bloquear.",
-  "rollingBack": "Revertendo",
+  "blockingAgain": "{{app}} is blocking again.",
+  "rollingBack": "Rolling back",
   "protected": {
-    "replication": "Replicação",
-    "backup": "Backup do Levelrail",
-    "maintenance": "Manutenção",
+    "replication": "Replication",
+    "backup": "Levelrail backup",
+    "maintenance": "Maintenance",
     "levelrail": "Levelrail"
   },
-  "viewBackups": "Ver backups",
+  "viewBackups": "View backups",
   "timeouts": {
-    "set": "Definir tempos limite de sessão",
-    "undo": "Desfazer tempos limite",
-    "title": "Alterar tempos limite de sessão",
-    "restart": "Aplicar reinicia o banco de dados e fecha todas as conexões.",
-    "apply": "Aplicar e reiniciar",
-    "default": "padrão",
-    "change": "{{old}} para {{next}}",
-    "otherStaged": "Há outras alterações de parâmetros pendentes. Aplique ou descarte primeiro na página de configurações.",
-    "optional": "Definir também {{name}} como {{value}} ms. Isso cancela toda instrução mais longa, incluindo migrações, criação de índices e relatórios."
+    "set": "Set session timeouts",
+    "undo": "Undo timeouts",
+    "title": "Change session timeouts",
+    "restart": "Applying restarts the database and closes every connection.",
+    "apply": "Apply and restart",
+    "default": "default",
+    "change": "{{old}} to {{next}}",
+    "otherStaged": "Other parameter changes are waiting. Apply or discard them on the Settings page first.",
+    "optional": "Also set {{name}} to {{value}} ms. It cancels every longer statement, including migrations, index builds and reports."
   }
 }
