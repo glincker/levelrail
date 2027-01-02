@@ -84,11 +84,11 @@
     "before": "Before",
     "after": "After",
     "changed": "Changed",
-    "showUnchanged_one": "Show {{count}} unchanged",
-    "showUnchanged_other": "Show {{count}} unchanged",
     "hideUnchanged": "Hide unchanged",
     "empty": "Nothing changes.",
-    "none": "none"
+    "none": "none",
+    "showUnchanged_one": "Show {{count}} unchanged",
+    "showUnchanged_other": "Show {{count}} unchanged"
   },
   "resolvers": {
     "caption": "What each resolver answered",
@@ -109,15 +109,9 @@
     "label": "Certificate",
     "none": "Issued automatically once DNS points here.",
     "issuing": "Getting your certificate.",
-    "healthy_one": "Let's Encrypt, expires {{date}} (in {{count}} day). Renews by itself.",
-    "healthy_other": "Let's Encrypt, expires {{date}} (in {{count}} days). Renews by itself.",
-    "expiring_one": "Expires {{date}} (in {{count}} day) and is not renewing healthily.",
-    "expiring_other": "Expires {{date}} (in {{count}} days) and is not renewing healthily.",
     "expired": "Expired {{date}}.",
     "stalled": "Renewal stalled.",
     "internal": "Private certificate, trusted after you enable HTTPS.",
-    "custom_one": "Your own certificate, expires {{date}} (in {{count}} day).",
-    "custom_other": "Your own certificate, expires {{date}} (in {{count}} days).",
     "customExpired": "Your own certificate, expired {{date}}.",
     "renew": "Renew now",
     "useOwn": "Use my own certificate",
@@ -129,7 +123,13 @@
       "fix_caa": "A CAA record blocks Let's Encrypt. Add a CAA record that allows letsencrypt.org.",
       "other_proxy": "Another proxy on this server answered the certificate check. Let that proxy terminate TLS, or give this server ports 80 and 443.",
       "check_logs": "Let's Encrypt could not issue a certificate. Check the ingress logs."
-    }
+    },
+    "healthy_one": "Let's Encrypt, expires {{date}} (in {{count}} day). Renews by itself.",
+    "healthy_other": "Let's Encrypt, expires {{date}} (in {{count}} days). Renews by itself.",
+    "expiring_one": "Expires {{date}} (in {{count}} day) and is not renewing healthily.",
+    "expiring_other": "Expires {{date}} (in {{count}} days) and is not renewing healthily.",
+    "custom_one": "Your own certificate, expires {{date}} (in {{count}} day).",
+    "custom_other": "Your own certificate, expires {{date}} (in {{count}} days)."
   },
   "progress": {
     "title": "Setting up {{domain}}",
