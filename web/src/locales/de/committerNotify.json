@@ -1,5 +1,5 @@
 {
-  "label": "E-Mail an den Pusher, wenn sein Deployment fehlschlägt",
-  "hint": "Wird nur gesendet, wenn die Commit-Adresse zu einem Levelrail-Benutzer gehört.",
-  "failed": "Die Einstellung konnte nicht geladen oder gespeichert werden."
+  "label": "Email the pusher when their deploy fails",
+  "hint": "Sent only when the commit address belongs to a Levelrail user.",
+  "failed": "Could not load or save this setting."
 }
