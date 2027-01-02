@@ -58,14 +58,14 @@
     "clearAll": "Clear all filters",
     "showing": "Showing {{shown}} of {{total}}",
     "emptyTitle": "Nothing matches these filters",
-    "emptyBody_one": "Your {{count}} item is still here. Remove a filter or clear them all.",
-    "emptyBody_other": "All {{count}} items are still here. Remove a filter or clear them all.",
     "status": "Status: {{value}}",
     "search": "Search: {{value}}",
     "tag": "Tag: {{value}}",
     "environment": "Environment: {{value}}",
     "engine": "Engine: {{value}}",
-    "labels": "Labels: {{value}}"
+    "labels": "Labels: {{value}}",
+    "emptyBody_one": "Your {{count}} item is still here. Remove a filter or clear them all.",
+    "emptyBody_other": "All {{count}} items are still here. Remove a filter or clear them all."
   },
   "listKeys": {
     "title": "Keyboard shortcuts",
