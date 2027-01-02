@@ -1,28 +1,28 @@
 {
-  "title": "Где хранятся копии",
-  "hint": "Сервер с данными и все места, где лежит последняя резервная копия.",
-  "dataOn": "Данные на",
-  "copiesLabel": "Резервные копии",
-  "unknownServer": "Сервер неизвестен",
-  "unknownTarget": "Неизвестное хранилище",
-  "noCopyYet": "Резервной копии пока нет",
-  "showAll": "Показать все ({{total}})",
-  "showLess": "Свернуть",
+  "title": "Where your copies live",
+  "hint": "The server holding the data, then every place its newest backup is.",
+  "dataOn": "Data on",
+  "copiesLabel": "Backup copies",
+  "unknownServer": "Server unknown",
+  "unknownTarget": "Unknown destination",
+  "noCopyYet": "No backup copy yet",
+  "showAll": "Show all {{total}}",
+  "showLess": "Show fewer",
   "site": {
-    "same": "Тот же сервер",
-    "otherServer": "Другой сервер",
-    "offsite": "Вне площадки",
-    "unknown": "Место неизвестно"
+    "same": "Same server",
+    "otherServer": "Another server",
+    "offsite": "Off site",
+    "unknown": "Location unknown"
   },
   "status": {
-    "pending": "Ожидает",
-    "copying": "Копируется",
-    "failed": "Ошибка"
+    "pending": "Waiting",
+    "copying": "Copying",
+    "failed": "Failed"
   },
   "exposure": {
-    "noCopy": "Нет копии",
-    "onlyHere": "Только на этом сервере",
-    "onlyOne": "Только одна копия",
-    "several": "2 места или больше"
+    "noCopy": "No copy",
+    "onlyHere": "Only on this server",
+    "onlyOne": "Only one copy",
+    "several": "2 or more places"
   }
 }
