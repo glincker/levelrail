@@ -1,34 +1,34 @@
 {
   "common": {
-    "cancel": "Отмена"
+    "cancel": "Cancel"
   },
   "grid": {
-    "label": "Виджеты панели",
-    "controls": "Управление: {{title}}",
-    "moveEarlier": "Сдвинуть {{title}} раньше",
-    "moveLater": "Сдвинуть {{title}} позже",
-    "size": "Задать размер {{size}} для {{title}}",
-    "remove": "Удалить {{title}}"
+    "label": "Dashboard widgets",
+    "controls": "Controls for {{title}}",
+    "moveEarlier": "Move {{title}} earlier",
+    "moveLater": "Move {{title}} later",
+    "size": "Make {{title}} size {{size}}",
+    "remove": "Remove {{title}}"
   },
   "widget": {
     "type": {
-      "metric_chart": "График метрики",
-      "request_percentiles": "Задержка запросов",
-      "error_rate": "Доля ошибок",
-      "log_tail": "Хвост лога",
-      "deploy_timeline": "Хронология деплоев",
-      "resource_counts": "Количество ресурсов",
-      "cost": "Стоимость по тегам",
-      "alert_status": "Статус оповещений",
-      "node_capacity": "Ресурсы узла",
-      "link": "Ссылка",
-      "fleet_health": "Состояние парка",
-      "fleet_traffic": "Трафик парка",
-      "top_apps": "Топ приложений",
-      "deploy_activity": "Активность деплоев",
-      "fleet_capacity": "Ресурсы парка",
-      "fleet_map": "Карта парка",
-      "attention": "Требует внимания",
+      "metric_chart": "Metric chart",
+      "request_percentiles": "Request latency",
+      "error_rate": "Error rate",
+      "log_tail": "Log tail",
+      "deploy_timeline": "Deploy timeline",
+      "resource_counts": "Resource counts",
+      "cost": "Cost by tag",
+      "alert_status": "Alert status",
+      "node_capacity": "Node capacity",
+      "link": "Link",
+      "fleet_health": "Fleet health",
+      "fleet_traffic": "Fleet traffic",
+      "top_apps": "Top apps",
+      "deploy_activity": "Deploy activity",
+      "fleet_capacity": "Fleet capacity",
+      "fleet_map": "Fleet map",
+      "attention": "Needs attention",
       "cluster_health": "Cluster health",
       "cluster_nodes": "Cluster nodes",
       "cluster_workloads": "Workloads by state",
@@ -38,109 +38,109 @@
       "security_summary": "Security posture",
       "slo_summary": "Uptime and SLO",
       "cloud_summary": "Cloud accounts",
-      "security_findings": "Находки по критичности",
-      "certs_expiring": "Истекающие сертификаты",
-      "backup_runs": "Последние запуски бэкапа",
-      "cloud_resources": "Облачные ресурсы",
-      "saved_query": "График сохраненного запроса",
-      "quiet_apps": "Тихие приложения",
-      "up_next": "Далее"
+      "security_findings": "Findings by severity",
+      "certs_expiring": "Expiring certificates",
+      "backup_runs": "Recent backup runs",
+      "cloud_resources": "Cloud resources",
+      "saved_query": "Saved query chart",
+      "quiet_apps": "Quiet apps",
+      "up_next": "Up next"
     },
-    "noTraffic": "В последнем окне запросов не было.",
-    "p95": "задержка p95",
-    "reqPerSec": "запросов в секунду",
-    "errorShare": "доля ответов 4xx и 5xx",
-    "noLogs": "В этом диапазоне нет строк лога.",
-    "noDeploys": "Недавних деплоев нет.",
+    "noTraffic": "No requests in the last window.",
+    "p95": "p95 latency",
+    "reqPerSec": "requests per second",
+    "errorShare": "4xx and 5xx share of requests",
+    "noLogs": "No log lines in this range.",
+    "noDeploys": "No recent deploys.",
     "count": {
-      "app": "Приложения",
-      "database": "Базы данных",
-      "node": "Узлы",
-      "domain": "Домены"
+      "app": "Apps",
+      "database": "Databases",
+      "node": "Nodes",
+      "domain": "Domains"
     },
-    "noCost": "Данных о стоимости пока нет. Задайте цены в разделе «Использование и стоимость», чтобы видеть расходы по тегам.",
-    "scopedCost": "Расходы за этот месяц в выбранной области",
-    "untagged": "Без тега",
-    "rulesEnabled": "правил оповещений включено",
-    "noRules": "У этого приложения пока нет правил оповещений.",
-    "unknown": "Неизвестно",
+    "noCost": "No cost data yet. Set prices in Usage and cost to see spend by tag.",
+    "scopedCost": "Spend this month in the selected scope",
+    "untagged": "Untagged",
+    "rulesEnabled": "alert rules enabled",
+    "noRules": "This app has no alert rules yet.",
+    "unknown": "Unknown",
     "capacity": {
-      "disk": "Занято на диске",
-      "memory": "Занято памяти"
+      "disk": "Disk used",
+      "memory": "Memory used"
     }
   },
   "metric": {
     "cpu_percent": "CPU",
-    "memory_usage_bytes": "Память",
-    "network_rx_bytes": "Сеть, входящий",
-    "network_tx_bytes": "Сеть, исходящий",
-    "disk_read_bytes": "Чтение с диска",
-    "disk_write_bytes": "Запись на диск",
-    "disk_used_bytes": "Занято на диске",
-    "container_restart_count": "Перезапуски"
+    "memory_usage_bytes": "Memory",
+    "network_rx_bytes": "Network in",
+    "network_tx_bytes": "Network out",
+    "disk_read_bytes": "Disk read",
+    "disk_write_bytes": "Disk write",
+    "disk_used_bytes": "Disk used",
+    "container_restart_count": "Restarts"
   },
   "kind": {
-    "app": "Приложение",
-    "database": "База данных",
-    "node": "Узел"
+    "app": "App",
+    "database": "Database",
+    "node": "Node"
   },
   "range": {
-    "15m": "Последние 15 минут",
-    "1h": "Последний час",
-    "6h": "Последние 6 часов",
-    "24h": "Последние 24 часа",
-    "7d": "Последние 7 дней",
-    "30d": "Последние 30 дней"
+    "15m": "Last 15 minutes",
+    "1h": "Last hour",
+    "6h": "Last 6 hours",
+    "24h": "Last 24 hours",
+    "7d": "Last 7 days",
+    "30d": "Last 30 days"
   },
   "refresh": {
-    "0": "Вручную",
-    "15": "Каждые 15 секунд",
-    "30": "Каждые 30 секунд",
-    "60": "Каждую минуту",
-    "300": "Каждые 5 минут"
+    "0": "Manual",
+    "15": "Every 15 seconds",
+    "30": "Every 30 seconds",
+    "60": "Every minute",
+    "300": "Every 5 minutes"
   },
   "toolbar": {
-    "range": "Период времени",
-    "refresh": "Автообновление",
-    "refreshNow": "Обновить",
-    "addWidget": "Добавить виджет",
-    "shared": "Доступна всем",
-    "project": "Проект",
-    "noProject": "Без проекта",
-    "isDefault": "По умолчанию для проекта",
-    "save": "Сохранить изменения",
-    "done": "Завершить редактирование"
+    "range": "Time range",
+    "refresh": "Auto refresh",
+    "refreshNow": "Refresh",
+    "addWidget": "Add widget",
+    "shared": "Shared with everyone",
+    "project": "Project",
+    "noProject": "No project",
+    "isDefault": "Default for the project",
+    "save": "Save changes",
+    "done": "Done editing"
   },
   "add": {
-    "title": "Добавить виджет",
-    "description": "Выберите, что показывать и откуда брать данные.",
-    "type": "Виджет",
-    "kind": "Источник данных",
-    "target": "Ресурс",
-    "targetPlaceholder": "Выберите ресурс",
-    "metric": "Метрика",
-    "query": "Фильтр логов",
-    "queryPlaceholder": "Текст для поиска, необязательно",
-    "submit": "Добавить виджет",
-    "linkTitle": "Название",
-    "linkTitlePlaceholder": "Ранбук",
-    "linkUrl": "Адрес",
-    "noTargets": "Ресурсов этого типа пока нет."
+    "title": "Add a widget",
+    "description": "Pick what to show and what it reads from.",
+    "type": "Widget",
+    "kind": "Reads from",
+    "target": "Resource",
+    "targetPlaceholder": "Choose a resource",
+    "metric": "Metric",
+    "query": "Log filter",
+    "queryPlaceholder": "Text to search for, optional",
+    "submit": "Add widget",
+    "linkTitle": "Title",
+    "linkTitlePlaceholder": "Runbook",
+    "linkUrl": "Address",
+    "noTargets": "Nothing of this kind exists yet."
   },
   "template": {
-    "label": "Готовые панели",
-    "pickApp": "Приложение для {{name}}",
+    "label": "Starter dashboards",
+    "pickApp": "App for {{name}}",
     "app-health": {
-      "name": "Состояние приложения",
-      "description": "CPU, память, задержка, ошибки, оповещения, деплои и логи одного приложения."
+      "name": "App health",
+      "description": "CPU, memory, latency, errors, alerts, deploys and logs for one app."
     },
     "fleet-overview": {
-      "name": "Обзор парка",
-      "description": "Сколько приложений, баз данных, узлов и доменов у вас работает."
+      "name": "Fleet overview",
+      "description": "How many apps, databases, nodes and domains you run."
     },
     "cost": {
-      "name": "Стоимость",
-      "description": "Расходы с начала месяца по тегам рядом с потреблением ресурсов."
+      "name": "Cost",
+      "description": "Month to date spend by tag next to the resource use behind it."
     },
     "needs": "Connect {{source}} to use this",
     "suggest": "Add the {{name}} dashboard",
@@ -168,145 +168,145 @@
     },
     "aws": {
       "name": "Amazon Web Services",
-      "description": "Ваши аккаунты AWS, их состояние и ресурсы в них."
+      "description": "Your AWS accounts, their status and the resources they hold."
     },
     "azure": {
       "name": "Azure",
-      "description": "Ваши аккаунты Azure, их состояние и ресурсы в них."
+      "description": "Your Azure accounts, their status and the resources they hold."
     },
     "gcp": {
       "name": "Google Cloud",
-      "description": "Ваши аккаунты Google Cloud, их состояние и ресурсы в них."
+      "description": "Your Google Cloud accounts, their status and the resources they hold."
     },
     "operations": {
-      "name": "Эксплуатация",
-      "description": "Состояние, что требует внимания, трафик и самые активные приложения."
+      "name": "Operations",
+      "description": "Health, what needs attention, traffic and the busiest apps."
     },
     "leadership": {
-      "name": "Для руководства",
-      "description": "Понятная сводка: состояние, серверы, деплои, резервные копии и риск нехватки ресурсов."
+      "name": "Leadership",
+      "description": "A plain summary of health, servers, deploys, backups and capacity risk."
     },
     "capacity": {
-      "name": "Ресурсы",
-      "description": "Запас CPU, памяти и диска и самые ресурсоемкие приложения."
+      "name": "Capacity",
+      "description": "CPU, memory and disk headroom and the apps using the most."
     },
-    "contents": "Виджеты в {{name}}",
-    "copyView": "Копия этого вида",
-    "noApps": "У вас пока нет приложений.",
-    "goToApps": "Перейти к приложениям"
+    "contents": "Widgets in {{name}}",
+    "copyView": "Copy of this view",
+    "noApps": "You have no apps yet.",
+    "goToApps": "Go to apps"
   },
   "empty": {
-    "widgetsTitle": "Эта панель пуста",
-    "widgetsBody": "Включите редактирование и добавьте виджет, чтобы начать."
+    "widgetsTitle": "This dashboard is empty",
+    "widgetsBody": "Turn on Edit and add a widget to get started."
   },
   "toast": {
-    "saved": "Панель сохранена",
-    "saveFailed": "Не удалось сохранить панель",
-    "imported": "Импортировано: {{name}}",
-    "importFailed": "Не удалось импортировать панель",
-    "deleted": "Панель удалена",
-    "deleteFailed": "Не удалось удалить панель",
-    "created": "Создано: {{name}}",
-    "createFailed": "Не удалось создать панель",
+    "saved": "Dashboard saved",
+    "saveFailed": "Could not save the dashboard",
+    "imported": "Imported {{name}}",
+    "importFailed": "Could not import the dashboard",
+    "deleted": "Dashboard deleted",
+    "deleteFailed": "Could not delete the dashboard",
+    "created": "Created {{name}}",
+    "createFailed": "Could not create the dashboard",
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
     "quiet": {
-      "empty_one": "Нет тихих приложений за последний {{count}} день.",
-      "empty_few": "Нет тихих приложений за последние {{count}} дня.",
-      "empty_many": "Нет тихих приложений за последние {{count}} дней.",
-      "empty_other": "Нет тихих приложений за последние {{count}} дней.",
-      "unknown": "Трафик неизвестен",
-      "never": "Не развертывалось",
-      "more": "Еще {{count}}",
-      "select": "Выбрать {{name}}",
-      "selectAll": "Выбрать все",
-      "clear": "Снять выбор",
-      "frees": "Освободит около {{size}} памяти",
-      "undo": "Отменить",
-      "sleep_one": "Усыпить {{count}} приложение",
-      "sleep_few": "Усыпить {{count}} приложения",
-      "sleep_many": "Усыпить {{count}} приложений",
-      "sleep_other": "Усыпить {{count}} приложений",
-      "slept_one": "Усыплено {{count}} приложение.",
-      "slept_few": "Усыплено {{count}} приложения.",
-      "slept_many": "Усыплено приложений: {{count}}.",
-      "slept_other": "Усыплено приложений: {{count}}.",
-      "woke_one": "Разбужено {{count}} приложение.",
-      "woke_few": "Разбужено {{count}} приложения.",
-      "woke_many": "Разбужено приложений: {{count}}.",
-      "woke_other": "Разбужено приложений: {{count}}."
+      "unknown": "Traffic unknown",
+      "never": "Never deployed",
+      "more": "{{count}} more",
+      "select": "Select {{name}}",
+      "selectAll": "Select all",
+      "clear": "Clear",
+      "frees": "Frees about {{size}} of memory",
+      "undo": "Undo",
+      "empty_one": "No quiet apps in the last {{count}} day.",
+      "empty_few": "No quiet apps in the last {{count}} days.",
+      "empty_many": "No quiet apps in the last {{count}} days.",
+      "empty_other": "No quiet apps in the last {{count}} days.",
+      "sleep_one": "Sleep {{count}} app",
+      "sleep_few": "Sleep {{count}} apps",
+      "sleep_many": "Sleep {{count}} apps",
+      "sleep_other": "Sleep {{count}} apps",
+      "slept_one": "Put {{count}} app to sleep.",
+      "slept_few": "Put {{count}} apps to sleep.",
+      "slept_many": "Put {{count}} apps to sleep.",
+      "slept_other": "Put {{count}} apps to sleep.",
+      "woke_one": "Woke {{count}} app.",
+      "woke_few": "Woke {{count}} apps.",
+      "woke_many": "Woke {{count}} apps.",
+      "woke_other": "Woke {{count}} apps."
     },
     "upNext": {
-      "empty": "Ничего не запланировано."
+      "empty": "Nothing is scheduled."
     },
     "map": {
-      "online": "Серверы в сети: {{online}} из {{total}}",
-      "workloads": "Приложения и базы данных: {{total}}",
-      "more": "Ещё серверов: {{total}}",
-      "open": "Открыть карту парка",
-      "empty": "Пока нет серверов.",
-      "noAccess": "Ваша роль не позволяет видеть серверы.",
-      "server": "Сервер {{index}}"
+      "online": "Servers online: {{online}} of {{total}}",
+      "workloads": "Apps and databases: {{total}}",
+      "more": "More servers: {{total}}",
+      "open": "Open fleet map",
+      "empty": "No servers to show yet.",
+      "noAccess": "Your role cannot see servers.",
+      "server": "Server {{index}}"
     },
-    "loadFailed": "Не удалось загрузить эти данные.",
+    "loadFailed": "Could not load this data.",
     "health": {
-      "empty": "Приложений пока нет.",
-      "barLabel": "Работает: {{running}}, сбоит: {{failing}}, остановлено: {{stopped}}",
-      "running": "Работают",
-      "failing": "Сбоят",
-      "stopped": "Остановлены",
-      "nodesOnline": "Серверов онлайн"
+      "empty": "No apps yet.",
+      "barLabel": "{{running}} running, {{failing}} failing, {{stopped}} stopped",
+      "running": "Running",
+      "failing": "Failing",
+      "stopped": "Stopped",
+      "nodesOnline": "Servers online"
     },
     "traffic": {
-      "notConfigured": "Телеметрия не настроена.",
-      "empty": "За последний час запросов не было.",
-      "requests": "Запросы за последний час",
-      "errors": "Ошибки 5xx",
-      "tooFew": "Слишком мало запросов",
-      "p95": "задержка p95",
-      "spark": "Запросов в секунду по всем приложениям",
-      "emptyHint": "Трафик появится, когда у приложения будет домен и пойдут запросы.",
-      "emptyAction": "Управлять доменами"
+      "notConfigured": "Telemetry is not configured.",
+      "empty": "No requests in the last hour.",
+      "requests": "Requests, last hour",
+      "errors": "5xx errors",
+      "tooFew": "Too few requests",
+      "p95": "p95 latency",
+      "spark": "Requests per second across all apps",
+      "emptyHint": "Traffic shows up once an app has a domain and gets requests.",
+      "emptyAction": "Manage domains"
     },
     "top": {
-      "sortBy": "Сортировать по",
+      "sortBy": "Sort by",
       "cpu": "CPU",
-      "memory": "Памяти",
-      "requests": "Запросам",
-      "empty": "Пока нечего ранжировать."
+      "memory": "Memory",
+      "requests": "Requests",
+      "empty": "Nothing to rank yet."
     },
     "deploys": {
-      "empty": "Завершенных деплоев пока нет.",
-      "summary": "За 24 часа: {{day}}, за 7 дней: {{week}} (успешно: {{ok}}, с ошибкой: {{failed}})",
-      "succeeded": "Успешно",
-      "failed": "С ошибкой",
-      "sampled": "По {{count}} приложениям, которым нужно больше всего внимания."
+      "empty": "No finished deploys yet.",
+      "summary": "{{day}} in 24 hours, {{week}} in 7 days ({{ok}} succeeded, {{failed}} failed)",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "sampled": "Based on the {{count}} apps most in need of a look."
     },
     "capacity": {
-      "unavailable": "Данные о ресурсах недоступны.",
-      "empty": "Ни один узел пока не сообщает о ресурсах.",
+      "unavailable": "Capacity is not available.",
+      "empty": "No node reports capacity yet.",
       "cpu": "CPU",
-      "memory": "Память",
-      "disk": "Диск"
+      "memory": "Memory",
+      "disk": "Disk"
     },
     "attention": {
-      "clear": "Все в порядке. Ничего не требует внимания.",
-      "critical": "Критично",
-      "warning": "Предупреждение",
-      "info": "Уведомление",
-      "viewAll": "Открыть статус",
-      "more": "Еще {{count}} в разделе «Статус»",
+      "clear": "All clear. Nothing needs attention.",
+      "critical": "Critical",
+      "warning": "Warning",
+      "info": "Notice",
+      "viewAll": "Open status",
+      "more": "{{count}} more on Status",
       "plain": {
-        "refused": "Не удалось подключиться.",
-        "timeout": "Ответ занял слишком много времени.",
-        "image": "Не удалось загрузить образ.",
-        "memory": "Не хватило памяти.",
-        "permission": "Нет прав на это действие.",
-        "disk": "Диск заполнен.",
-        "exit": "Остановлено с ошибкой.",
-        "nameTaken": "Это имя уже занято другим контейнером.",
-        "portTaken": "Порт уже используется."
+        "refused": "Could not connect to it.",
+        "timeout": "It took too long to respond.",
+        "image": "The image could not be downloaded.",
+        "memory": "It ran out of memory.",
+        "permission": "It was not allowed to do that.",
+        "disk": "The disk is full.",
+        "exit": "It stopped with an error.",
+        "nameTaken": "Another container already has its name.",
+        "portTaken": "The port is already in use."
       }
     }
   },
@@ -387,49 +387,49 @@
       }
     },
     "cloudResources": {
-      "empty": "Облачные аккаунты не подключены.",
-      "volumes": "Томов: {{count}}",
-      "snapshots": "Снимков: {{count}}",
-      "rds": "Баз данных: {{count}}",
-      "cache": "Кешей: {{count}}",
-      "idle": "Простаивает: {{count}}",
-      "resourceGroups": "Групп ресурсов: {{count}}",
-      "machines": "Машин: {{count}}",
-      "running": "Работает: {{count}}",
-      "disks": "Дисков: {{count}}",
-      "databases": "Серверов БД: {{count}}",
-      "unsupported": "Для этого провайдера подсчёт ресурсов пока недоступен.",
-      "unreachable": "Не удалось прочитать аккаунт.",
-      "truncated": "Показаны только первые аккаунты.",
-      "regions": "{{count}} регионов",
-      "regionFailed": "Не удалось прочитать {{region}}"
+      "empty": "No cloud accounts connected.",
+      "volumes": "{{count}} volumes",
+      "snapshots": "{{count}} snapshots",
+      "rds": "{{count}} databases",
+      "cache": "{{count}} caches",
+      "idle": "{{count}} idle",
+      "resourceGroups": "{{count}} resource groups",
+      "machines": "{{count}} machines",
+      "running": "{{count}} running",
+      "disks": "{{count}} disks",
+      "databases": "{{count}} database servers",
+      "unsupported": "Resource counts are not available for this provider yet.",
+      "unreachable": "Account could not be read.",
+      "truncated": "Only the first accounts are listed.",
+      "regions": "{{count}} regions",
+      "regionFailed": "{{region}} could not be read"
     },
     "findings": {
-      "empty": "Пока нет приложений со сканированием релиза.",
-      "clean": "Открытых находок нет.",
-      "secrets": "секретов: {{count}}",
-      "row": "критичных {{critical}}, высоких {{high}}, секретов {{secrets}}",
-      "truncated": "Подсчёт охватывает только первые приложения."
+      "empty": "No apps with a release scan yet.",
+      "clean": "No open findings.",
+      "secrets": "{{count}} secrets",
+      "row": "{{critical}} critical, {{high}} high, {{secrets}} secrets",
+      "truncated": "Counts cover the first apps only."
     },
     "certs": {
-      "none": "В ближайшие {{count}} дн. сертификаты не истекают.",
-      "label": "Истекают в течение {{count}} дн.",
-      "daysLeft": "осталось {{count}} дн."
+      "none": "No certificates expire in the next {{count}} days.",
+      "label": "Expiring in {{count}} days",
+      "daysLeft": "{{count}} days left"
     },
     "runs": {
-      "empty": "Запусков бэкапа пока нет.",
-      "succeeded": "успешно: {{count}}",
-      "failed": "с ошибкой: {{count}}",
-      "restore": "Тесты восстановления: {{passed}} из {{total}} пройдено",
+      "empty": "No backup runs yet.",
+      "succeeded": "{{count}} succeeded",
+      "failed": "{{count}} failed",
+      "restore": "Restore tests {{passed}} of {{total}} passed",
       "status": {
-        "ok": "Успешно",
-        "warn": "Выполняется",
-        "fault": "Ошибка"
+        "ok": "Succeeded",
+        "warn": "Running",
+        "fault": "Failed"
       }
     }
   },
   "markers": {
-    "deploy": "Деплой: {{title}}, {{time}}",
-    "change": "Изменение: {{title}}, {{time}}"
+    "deploy": "Deploy: {{title}} at {{time}}",
+    "change": "Change: {{title}} at {{time}}"
   }
 }
