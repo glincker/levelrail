@@ -10,8 +10,6 @@
   "notReported": "Has not reported yet",
   "empty": "No servers yet.",
   "noMatch": "No server matches this filter.",
-  "eolWarning_one": "{{count}} server runs a release that is out of support or close to it.",
-  "eolWarning_other": "{{count}} servers run a release that is out of support or close to it.",
   "support": {
     "supported": "Supported until {{date}}",
     "ending": "Support ends {{date}}",
@@ -28,5 +26,7 @@
     "docker": "Docker",
     "addresses": "Addresses"
   },
-  "assets": "Asset records"
+  "assets": "Asset records",
+  "eolWarning_one": "{{count}} server runs a release that is out of support or close to it.",
+  "eolWarning_other": "{{count}} servers run a release that is out of support or close to it."
 }
