@@ -21,8 +21,6 @@
   },
   "draft": {
     "title": "Draft",
-    "count_one": "{{count}} pending change",
-    "count_other": "{{count}} pending changes",
     "remove": "Remove from draft: {{label}}",
     "review": "Review changes",
     "discard": "Discard draft",
@@ -47,7 +45,9 @@
       "routed": "Routed here",
       "restarted": "Restarted",
       "redeployed": "Redeployed"
-    }
+    },
+    "count_one": "{{count}} pending change",
+    "count_other": "{{count}} pending changes"
   },
   "appForm": {
     "title": "Add an app",
@@ -373,10 +373,6 @@
     "bucket": "{{time}}: {{state}}",
     "uptime": "{{percent}}% up",
     "noData": "No probe data yet",
-    "summary_one": "Up {{percent}} percent in the last 24 hours, {{count}} incident",
-    "summary_other": "Up {{percent}} percent in the last 24 hours, {{count}} incidents",
-    "summaryDown_one": "{{count}} incident, {{minutes}} min down in 24 h",
-    "summaryDown_other": "{{count}} incidents, {{minutes}} min down in 24 h",
     "noIncidents": "No incidents in 24 h",
     "summaryNone": "No health data in the last 24 hours",
     "state": {
@@ -385,7 +381,11 @@
       "down": "Down",
       "deploying": "Deploying",
       "unknown": "Unknown"
-    }
+    },
+    "summary_one": "Up {{percent}} percent in the last 24 hours, {{count}} incident",
+    "summary_other": "Up {{percent}} percent in the last 24 hours, {{count}} incidents",
+    "summaryDown_one": "{{count}} incident, {{minutes}} min down in 24 h",
+    "summaryDown_other": "{{count}} incidents, {{minutes}} min down in 24 h"
   },
   "compose": {
     "open": "Paste compose",
@@ -404,8 +404,6 @@
     "previewing": "Reading...",
     "cancel": "Cancel",
     "reviewLabel": "Compose review",
-    "reviewTitle_one": "{{count}} service from your compose file",
-    "reviewTitle_other": "{{count}} services from your compose file",
     "notCreated": "Not created yet",
     "create": "Create",
     "creating": "Creating...",
@@ -415,7 +413,9 @@
     "created": "Stack created",
     "nameTaken": "A stack named {{name}} exists. Pick a new name.",
     "newName": "New stack name",
-    "fileFailed": "Created, but some services could not be filed under this project."
+    "fileFailed": "Created, but some services could not be filed under this project.",
+    "reviewTitle_one": "{{count}} service from your compose file",
+    "reviewTitle_other": "{{count}} services from your compose file"
   },
   "template": {
     "open": "From a template",
@@ -640,12 +640,6 @@
       "today_one": "{{shown}} deploy today",
       "today_other": "{{shown}} deploys today"
     },
-    "chart_one": "{{count}} deploys in the last {{days}} days, {{failed}} failed",
-    "chart_other": "{{count}} deploys in the last {{days}} days, {{failed}} failed",
-    "chartDay_one": "{{date}}: {{count}} deploys, {{failed}} failed",
-    "chartDay_other": "{{date}}: {{count}} deploys, {{failed}} failed",
-    "chartSummary_one": "{{count}} deploy in {{days}} days",
-    "chartSummary_other": "{{count}} deploys in {{days}} days",
     "openMap": "Open map",
     "mapEmpty": "No apps yet",
     "view": {
@@ -681,7 +675,13 @@
       "rolled_back": "Rolled back",
       "superseded": "Superseded",
       "refused": "Refused"
-    }
+    },
+    "chart_one": "{{count}} deploys in the last {{days}} days, {{failed}} failed",
+    "chart_other": "{{count}} deploys in the last {{days}} days, {{failed}} failed",
+    "chartDay_one": "{{date}}: {{count}} deploys, {{failed}} failed",
+    "chartDay_other": "{{date}}: {{count}} deploys, {{failed}} failed",
+    "chartSummary_one": "{{count}} deploy in {{days}} days",
+    "chartSummary_other": "{{count}} deploys in {{days}} days"
   },
   "overview": {
     "headline": {
