@@ -1,0 +1,82 @@
+{
+  "planLabel": "Plan in execution order",
+  "kind": {
+    "app": "App",
+    "database": "Database"
+  },
+  "step": "step {{wave}}",
+  "status": {
+    "ready": "Ready",
+    "done": "Done",
+    "skipped": "Skipped",
+    "blocked": "Blocked",
+    "denied": "Not allowed",
+    "not_found": "Not found",
+    "failed": "Failed"
+  },
+  "usedBy": "Used by {{names}}",
+  "summary": "{{done}} of {{total}} done",
+  "checking": "Checking what would happen...",
+  "working": "Working...",
+  "close": "Close",
+  "cancel": "Cancel",
+  "sleep": {
+    "button": "Sleep",
+    "title": "Sleep plan",
+    "resultsTitle": "Sleep results",
+    "description": "Dry run. Nothing changes until you confirm. Apps go to sleep before databases.",
+    "confirm_one": "Sleep {{count}} item",
+    "confirm_two": "Sleep {{count}} items",
+    "confirm_other": "Sleep {{count}} items"
+  },
+  "wake": {
+    "button": "Wake",
+    "title": "Wake plan",
+    "resultsTitle": "Wake results",
+    "description": "Dry run. Nothing changes until you confirm. Databases wake before apps. Anything stopped by hand stays stopped.",
+    "confirm_one": "Wake {{count}} item",
+    "confirm_two": "Wake {{count}} items",
+    "confirm_other": "Wake {{count}} items"
+  },
+  "candidates": {
+    "title": "Sleep when idle",
+    "intro": "Pick the apps that should stop when nothing uses them. They free memory and wake on the next request.",
+    "could": "Could sleep",
+    "blocked": "Cannot sleep",
+    "error": "Could not load sleep candidates: {{message}}",
+    "open": "Sleep settings",
+    "loading": "Checking why...",
+    "confirmTitle": "Apply \"{{label}}\" to {{name}}?",
+    "confirmBody": "This sends the request below. It changes how the app runs.",
+    "apply": "Apply fix",
+    "applied": "Fix applied to {{name}}",
+    "unknownFix": "This fix cannot be run from here. Open the sleep settings.",
+    "more": "More not shown: {{count}}",
+    "warnings": {
+      "no_domain": "No domain is attached, so a request cannot wake it.",
+      "direct_traffic_only": "Direct port or TCP connections may be missed.",
+      "background_work_invisible": "Jobs and workers with no network traffic can be stopped mid run.",
+      "trial_deployment": "A trial app may be removed soon, so sleeping saves little.",
+      "multiple_replicas": "All replicas stop together, so the first request after sleep is slower.",
+      "dependency_of_other_apps": "Other services depend on it, so it stays awake while they are.",
+      "stateful_image": "This looks like a database. Stopping it can drop open connections.",
+      "last_wake_failed": "The last wake failed."
+    },
+    "selectAll": "Select all",
+    "select": "Select {{name}}",
+    "idleAfter": "Sleep after",
+    "minutes": "{{count}} min",
+    "turnOn": "Turn on sleep ({{count}})",
+    "turnOnBody": "Each app stops after {{minutes}} minutes with no requests, and wakes on the next one.",
+    "turnOnConfirm": "Turn on",
+    "sharedNote": "Applies to all of these:",
+    "settings": "Settings",
+    "showAll": "Show all {{count}}",
+    "showFewer": "Show fewer",
+    "enabled": "Sleep when idle is on for {{count}}.",
+    "failed": "{{name}}: {{message}}"
+  },
+  "hiddenDependents_one": "Also used by {{count}} app you cannot view",
+  "hiddenDependents_two": "Also used by {{count}} apps you cannot view",
+  "hiddenDependents_other": "Also used by {{count}} apps you cannot view"
+}
