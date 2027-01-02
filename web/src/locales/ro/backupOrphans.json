@@ -1,0 +1,44 @@
+{
+  "orphans": {
+    "title": "Orphaned data",
+    "description": "Data kept after its database or app was deleted. Deleting a database never removes its data by itself, so nothing here is removed until you reclaim it. The data of a deleted database stays locked while the database can still be restored.",
+    "empty": "No orphaned data. Every volume belongs to a database or app that still exists.",
+    "loadFailed": "Could not list orphaned data: {{error}}",
+    "large": "Orphaned data uses {{size}}. Review it and reclaim what you no longer need.",
+    "role": {
+      "data": "Data volume",
+      "certificates": "Certificates",
+      "wal archive": "WAL archive",
+      "volume": "Volume"
+    },
+    "kind": {
+      "database": "Database",
+      "volume": "App volume",
+      "app": "App"
+    },
+    "sizeUnknown": "size unknown",
+    "noBackup": "No backup",
+    "inspect": "Inspect",
+    "reclaim": "Reclaim",
+    "volume": "Volume",
+    "belongedTo": "Belonged to",
+    "created": "Created",
+    "lastBackup": "Last backup",
+    "noBackupDetail": "No backup of this data exists",
+    "confirmTitle": "Reclaim the data of \"{{name}}\"?",
+    "confirmDescription": "The volume is deleted from this server. This cannot be undone.",
+    "confirmNoBackup": "No backup of this data exists. It will be gone for good.",
+    "confirmAction": "Delete this data",
+    "reclaiming": "Deleting...",
+    "reclaimed": "Reclaimed {{size}}",
+    "age_one": "{{count}} day old",
+    "age_few": "{{count}} days old",
+    "age_other": "{{count}} days old",
+    "hasBackup_one": "{{count}} backup",
+    "hasBackup_few": "{{count}} backups",
+    "hasBackup_other": "{{count}} backups",
+    "confirmHasBackup_one": "{{count}} backup of it stays in your destination.",
+    "confirmHasBackup_few": "{{count}} backups of it stay in your destination.",
+    "confirmHasBackup_other": "{{count}} backups of it stay in your destination."
+  }
+}
