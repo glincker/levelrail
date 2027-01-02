@@ -1,0 +1,1047 @@
+{
+  "notes": {
+    "title": "Release notes",
+    "alert": {
+      "note": "Note",
+      "tip": "Tip",
+      "important": "Important",
+      "warning": "Warning",
+      "caution": "Caution"
+    }
+  },
+  "copy": {
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "preflight": {
+    "localCommand": "Run this on this Mac",
+    "local": {
+      "mac_vm": "Update in the Mac app, or run this in Terminal.",
+      "local_dev": "Update the CLI on this Mac."
+    },
+    "cardTitle": "Upgrade preflight",
+    "cardDescription": "Read-only checks before you upgrade.",
+    "running": "Running preflight checks...",
+    "unavailable": "Preflight checks are unavailable right now.",
+    "checksLabel": "Upgrade preflight checks",
+    "blocked": "Upgrade blocked: fix the failing checks first.",
+    "blockersLabel": "Blockers, in the order to clear them",
+    "verdictGo": "Go: ready to upgrade.",
+    "upgradeCommand": "Run this on the server (never runs automatically)",
+    "rollbackCommand": "To roll back the database after a bad upgrade",
+    "status": {
+      "ok": "Pass",
+      "warn": "Warning",
+      "fail": "Blocked",
+      "unknown": "Unknown",
+      "pending": "Waiting",
+      "skipped": "Not applicable"
+    },
+    "waiting": "This release is still being published. Nothing is wrong with your server. Check again in a few minutes.",
+    "recheckAll": "Re-check",
+    "protects": "Protects: {{what}}",
+    "fix": {
+      "backupNow": "Back up now",
+      "backingUp": "Backing up...",
+      "recheck": "Re-check",
+      "rechecking": "Re-checking...",
+      "openRollback": "Go to Roll back"
+    },
+    "retry": "Try again",
+    "freeDisk": "Free up disk space",
+    "verdictNoGo_zero": "No go: {{count}} blockers to clear first.",
+    "verdictNoGo_one": "No go: {{count}} blocker to clear first.",
+    "verdictNoGo_two": "No go: {{count}} blockers to clear first.",
+    "verdictNoGo_few": "No go: {{count}} blockers to clear first.",
+    "verdictNoGo_many": "No go: {{count}} blockers to clear first.",
+    "verdictNoGo_other": "No go: {{count}} blockers to clear first."
+  },
+  "history": {
+    "olderSummary": "Show older releases ({{count}})",
+    "olderWhy": "These releases support an older database format than yours, so they are not offered as upgrades. Going back to one means restoring a backup, which loses data written since.",
+    "title": "Release history and rollback",
+    "description": "The last five releases. Pick one to preview what returning to it would do. Nothing is applied from this page. A rollback runs on the server so the control plane never replaces itself.",
+    "viewLabel": "Show",
+    "view": {
+      "stable": "Stable",
+      "beta": "Beta",
+      "all": "Stable and beta"
+    },
+    "loading": "Loading recent releases...",
+    "loadError": "Could not load release history: {{message}}",
+    "retry": "Try again",
+    "empty": "No releases found for this channel.",
+    "emptyHint": "Switch to another channel above, or check that this host can reach github.com.",
+    "githubUnreachable": "GitHub could not be reached. Showing cached releases and the binaries kept on this host.",
+    "currentSchema": "Database schema version {{version}}",
+    "currentSchemaUnknown": "Database schema version could not be read",
+    "running": "Running",
+    "retained": "Kept on this host",
+    "retainedHelp": "Instant and works offline",
+    "notRetained": "Downloaded when you roll back",
+    "noBinary": "No binary for this platform",
+    "binarySize": "{{size}} MB",
+    "unsigned": "Unsigned",
+    "channel": {
+      "stable": "Stable",
+      "beta": "Beta"
+    },
+    "schema": "Schema {{version}}",
+    "schemaUnknown": "Schema unknown",
+    "verdict": {
+      "binary_only": "Safe: binary only",
+      "forward": "Newer schema: migrates forward",
+      "restore_required": "Needs a backup restore",
+      "unknown": "Compatibility unknown"
+    },
+    "preview": "Preview rollback",
+    "previewRunning": "This is the running release",
+    "previewFor": "Preview rollback to {{version}}"
+  },
+  "plan": {
+    "title": "Rollback to {{version}}",
+    "description": "A read-only preview. Nothing has changed.",
+    "loading": "Checking this release against your database...",
+    "loadError": "Could not build the rollback plan: {{message}}",
+    "close": "Close",
+    "summary": "Running {{from}}, database schema {{schema}}.",
+    "target": "{{version}} supports schema {{schema}}.",
+    "targetUnknown": "{{version}} does not publish a schema version.",
+    "downtime": "Estimated downtime: about {{seconds}} seconds while the service restarts.",
+    "blocked": "Blocked: fix the failing checks below before rolling back.",
+    "stepsTitle": "What will happen",
+    "checksTitle": "Preflight checks",
+    "changesTitle": "What you give up between {{target}} and {{current}}",
+    "noChanges": "No release notes are available for the releases in between.",
+    "verdict": {
+      "binary_only": "Safe. The database schema matches, so only the program is replaced. Your data is untouched.",
+      "forward": "This release is newer than your database and migrates it forward when it starts. That is an upgrade, not a rollback.",
+      "restore_required": "A binary-only rollback is not possible. This release is older than your database schema and would refuse to start. The only way back is to restore a database backup, which permanently loses everything written after it.",
+      "unknown": "This release does not publish its database schema version, so compatibility cannot be confirmed. An older program refuses to start on a newer schema without touching data, and the previous release is restored automatically if that happens."
+    },
+    "step": {
+      "backup": "Take a fresh backup of the control plane database",
+      "fetch": "Download the release and verify its checksum and signature",
+      "verify": "Re-check the retained binary against its recorded checksum",
+      "stop": "Stop the control plane (apps keep running)",
+      "restore_backup": "Replace the database with the backup you choose",
+      "swap_binary": "Replace the program with {{version}}",
+      "start": "Start the control plane",
+      "verify_health": "Wait for health and readiness checks to pass",
+      "auto_recover": "If it does not become healthy, put the previous release back automatically"
+    },
+    "warning": {
+      "data_loss": "Data written after the chosen backup is lost for good.",
+      "unknown_schema": "Schema compatibility is unknown.",
+      "forward_migration": "The database will be migrated forward.",
+      "no_compatible_backup": "No local backup is old enough for this release, so you can't roll back to it from here.",
+      "dev_build": "This is a development build, so the running binary cannot be kept for rollback."
+    },
+    "dataLoss": {
+      "title": "This loses data",
+      "body": "Restoring replaces the database with a backup. Anything written after the backup is lost, including deploys, settings changes and audit entries. The current database is kept beside it as a copy, and a fresh backup is taken first.",
+      "since": "Everything after {{time}} would be lost.",
+      "backupsTitle": "Backups on this host",
+      "backupRow": "{{name}} taken {{time}}, schema {{schema}}",
+      "compatible": "Compatible",
+      "incompatible": "Too new for this release",
+      "noneCompatible": "No backup on this host is compatible with {{version}}."
+    },
+    "recheck": "Re-check",
+    "rechecking": "Checking...",
+    "commands": {
+      "fetch": "1. Stage the verified release on the server",
+      "apply": "2. Roll back on the server (you will be asked to type {{version}})",
+      "restore": "Roll back and restore the backup on the server"
+    },
+    "backupHint": "Backups older than a day are flagged above. A fresh backup is also taken automatically before anything changes.",
+    "oneClick": {
+      "button": "Roll back now",
+      "unavailable": "This rollback cannot be applied from the dashboard: {{reason}}",
+      "confirmTitle": "Roll back to {{version}}?",
+      "confirmBody": "The control plane takes a backup, swaps the program and restarts. Apps keep running. If the old release does not become healthy, the current one is restored automatically.",
+      "confirm": "Roll back",
+      "pending": "Starting...",
+      "started": "Rollback to {{version}} started. The dashboard reconnects when the control plane is back."
+    }
+  },
+  "smoke": {
+    "title": "Post-upgrade smoke check",
+    "run": "Run smoke check",
+    "running": "Checking...",
+    "error": "Smoke check could not run: {{message}}",
+    "item": {
+      "apps": "Apps are up",
+      "domains": "Domains resolve",
+      "certificates": "Certificates are valid",
+      "backups": "Backups are current"
+    },
+    "status": {
+      "pass": "pass",
+      "warn": "warning",
+      "fail": "fail",
+      "skipped": "skipped"
+    }
+  },
+  "verify": {
+    "title": "Verify after an upgrade or rollback",
+    "description": "Runs the control plane's own health checks and reports the result. Run it once the service is back.",
+    "run": "Run verification",
+    "running": "Verifying...",
+    "pass": "Healthy: every check passed.",
+    "passWarn": "Healthy, with warnings to review.",
+    "fail": "Not healthy: {{count}} check failed.",
+    "failPlural": "Not healthy: {{count}} checks failed.",
+    "error": "Verification could not run: {{message}}",
+    "checkedAt": "Checked {{time}}"
+  },
+  "upgradeHistory": {
+    "title": "Upgrade history",
+    "description": "Versions this control plane has run. Acknowledge each change.",
+    "loading": "Loading upgrade history...",
+    "loadError": "Could not load upgrade history: {{message}}",
+    "empty": "No upgrades recorded yet",
+    "emptyHint": "A row is added whenever the control plane starts on a different version.",
+    "acknowledge": "Acknowledge",
+    "acknowledgedToast": "Upgrade acknowledged.",
+    "ackedBy": "Acknowledged by {{who}} on {{when}}.",
+    "kind": {
+      "installed": "Installed",
+      "adopted": "History starts here",
+      "upgraded": "Upgraded",
+      "rolled_back": "Rolled back",
+      "rebuilt": "Rebuilt",
+      "development": "Development build",
+      "changed": "Version changed"
+    },
+    "initiator": "By {{who}} using {{method}}.",
+    "initiatorUnknownShort": "an operator",
+    "schemaUnknown": "Database schema change not recorded",
+    "schemaMoved": "The database schema changed. Returning to the previous version needs a database restore, which loses data written since.",
+    "backup": "Backup: {{name}}",
+    "noBackup": "No backup recorded",
+    "health": {
+      "booted": "Started and migrated cleanly",
+      "unknown": "Health not recorded"
+    },
+    "releasePage": "Release page",
+    "noReleasePage": "Development build: no release page",
+    "compare": "Compare changes",
+    "rollbackTo": "Roll back to {{version}}",
+    "notes": "Release notes at the time",
+    "notesPending": "Release notes are being fetched",
+    "notesUnavailable": "Release notes were not available at the time",
+    "agents": {
+      "title": "Node agent versions",
+      "first": "first report"
+    },
+    "howTitle": "How this works",
+    "howBody": "Every start on a different version is recorded, however it was installed, so nothing upgrades silently. Acknowledge a change once you have seen it.",
+    "lastRecorded": "Last recorded {{when}}",
+    "loadingLabel": "Loading upgrade history",
+    "ackAria": "Acknowledge {{version}}",
+    "acknowledged": "Acknowledged",
+    "ackAnnounce": "Upgrade to {{version}} acknowledged",
+    "showAll": "Show all {{count}}",
+    "showLess": "Show latest {{count}}",
+    "details": "Details for {{version}}",
+    "viaShort": "{{who}} via {{method}}",
+    "byShort": "by {{who}}",
+    "unknownShort": "Unknown initiator",
+    "schemaChip": "Schema {{before}} to {{after}}",
+    "backupOk": "Backup recorded",
+    "backupMissing": "No backup, schema changed",
+    "backupNone": "No backup",
+    "list": "Upgrade history",
+    "backupDownload": "Download pre-upgrade backup",
+    "backupPruned": "Backup {{name}} is no longer kept.",
+    "detailsShort": "Details",
+    "pendingTitle_zero": "{{count}} changes to review",
+    "pendingTitle_one": "{{count}} change to review",
+    "pendingTitle_two": "{{count}} changes to review",
+    "pendingTitle_few": "{{count}} changes to review",
+    "pendingTitle_many": "{{count}} changes to review",
+    "pendingTitle_other": "{{count}} changes to review",
+    "pendingBanner_zero": "{{count}} changes to review",
+    "pendingBanner_one": "{{count}} change to review",
+    "pendingBanner_two": "{{count}} changes to review",
+    "pendingBanner_few": "{{count}} changes to review",
+    "pendingBanner_many": "{{count}} changes to review",
+    "pendingBanner_other": "{{count}} changes to review"
+  },
+  "restorePoints": {
+    "title": "Restore points",
+    "description": "A restore point (database copy, program and service file) is taken automatically before every upgrade. Restoring puts back the program, and the database only if the running one was already changed by a newer release.",
+    "empty": "No restore points yet. One is taken automatically before the next upgrade.",
+    "size": "{{mb}} MB",
+    "withData": "Also restores the database",
+    "binaryOnly": "Program only",
+    "restore": "Restore",
+    "pending": "Restoring...",
+    "confirmTitle": "Restore {{version}}?",
+    "confirmWithData": "The program and the database go back to how they were at {{time}}. Everything saved since then is discarded. The replaced database is kept on the host.",
+    "confirmBinaryOnly": "The program goes back to the earlier release. The database is already compatible, so no saved changes are lost.",
+    "started": "Restoring {{version}} on the host. The result appears in the upgrade attempts above.",
+    "summary": "Taken automatically before every upgrade"
+  },
+  "selfUpgrade": {
+    "dbRestored": "The database was restored from the snapshot. {{minutes}} minutes of changes made since the snapshot were rolled back.",
+    "dbKept": "The database was already compatible with the previous release, so no changes were lost.",
+    "title": "Upgrade this server",
+    "description": "Downloads the release, checks its checksum and signature, backs up the database, tries the migrations on a copy, swaps the program and restarts. If the new release is not healthy in time, the previous program and data come back automatically.",
+    "loading": "Preparing the upgrade plan...",
+    "noPlan": "No upgrade plan is available right now. The latest release could not be fetched.",
+    "target": "Upgrade from {{current}} to {{target}}",
+    "notesMissingTitle": "Breaking changes unknown",
+    "notesMissing": "The release notes could not be fetched, so breaking changes can't be checked from here. Read them first, then run the host command shown below.",
+    "breakingTitle": "Breaking changes between these versions",
+    "safety": "A snapshot of the database and the current program are kept first. A bad release is rolled back automatically. Data written to the control plane during the health window of a failed upgrade is not kept.",
+    "apply": "Upgrade to {{version}}",
+    "starting": "Starting...",
+    "started": "The upgrade is running on the host. This page reconnects when the control plane restarts.",
+    "hostOnly": "This host cannot run the upgrade from the dashboard: {{reason}}.",
+    "hostCommand": "Run on the server as root",
+    "attemptsTitle": "Upgrade attempts",
+    "noAttempts": "No upgrades have run on this server yet.",
+    "by": "by {{who}}",
+    "rolledBackNote": "The previous release {{version}} is running again and its data was restored.",
+    "outcome": {
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "rolled_back": "Rolled back",
+      "refused": "Refused",
+      "failed": "Failed"
+    },
+    "step": {
+      "guard": "Check the request",
+      "download": "Download",
+      "verify_checksum": "Verify checksum",
+      "verify_signature": "Verify signature",
+      "probe_binary": "Probe the new program",
+      "backup": "Back up",
+      "migration_check": "Dry-run migrations",
+      "stop": "Stop",
+      "swap": "Swap program",
+      "start": "Start",
+      "health": "Health check",
+      "rollback": "Roll back"
+    },
+    "notPinned": "This server verifies release signatures. After the next upgrade checks the signature, this install only accepts signed releases.",
+    "pinned": "Signed releases only, pinned since {{version}}. An unsigned release is refused.",
+    "noAttemptsHint": "Each attempt, whether you start it here or on a schedule, shows up here with every step it took.",
+    "to": "to",
+    "unknownActor": "unknown",
+    "version": {
+      "unknown": "unknown",
+      "dev_zero": "dev build, {{commits}} commits after {{base}} ({{sha}})",
+      "dev_one": "dev build, {{commits}} commit after {{base}} ({{sha}})",
+      "dev_two": "dev build, {{commits}} commits after {{base}} ({{sha}})",
+      "dev_few": "dev build, {{commits}} commits after {{base}} ({{sha}})",
+      "dev_many": "dev build, {{commits}} commits after {{base}} ({{sha}})",
+      "dev_other": "dev build, {{commits}} commits after {{base}} ({{sha}})"
+    },
+    "summary": {
+      "current": "Current version",
+      "lastOk": "Last successful upgrade",
+      "never": "Never",
+      "failed": "Failed in the last 30 days"
+    },
+    "failure": {
+      "title": "What went wrong",
+      "cause": {
+        "disk_full": "The server ran out of disk space.",
+        "network": "The release could not be downloaded.",
+        "checksum_mismatch": "The downloaded file did not match its checksum.",
+        "signature_invalid": "The release signature could not be verified, so it was refused.",
+        "binary_unusable": "The new program did not pass its start-up probe.",
+        "backup_failed": "The pre-upgrade backup could not be taken.",
+        "migration_incompatible": "The database migration dry run failed.",
+        "service_control": "The service could not be stopped or started.",
+        "swap_failed": "The new program could not be put in place.",
+        "not_healthy": "The new release did not become healthy.",
+        "guard_refused": "The upgrade was refused before it started.",
+        "unknown": "The step failed for a reason this page doesn't recognize.",
+        "restore_check_failed": "The test restore of the pre-upgrade backup failed. Nothing was changed. The same check usually fails again, so update without it only if you accept that risk."
+      },
+      "fix": "Free up disk space",
+      "retry": "Retry",
+      "rollback": "Roll back",
+      "fixed": "Cleanup finished. You can retry now.",
+      "stillFailing": "Cleanup ran but the problem is still there.",
+      "started": "Started on the host. Follow it in the timeline.",
+      "cliSummary": "Fix via CLI",
+      "cliHint": "Run on a machine logged in to this server:",
+      "skipCheck": "Update without the restore check",
+      "rollbackTitle": "Roll back to {{version}}?",
+      "rollbackBody": "This restores the program and database from the restore point taken before this upgrade. Changes made since then are lost.",
+      "skipCheckTitle": "Update without the restore check?",
+      "skipCheckBody": "The backup is still taken, but it is not test-restored first. If the upgrade has to be rolled back and that backup turns out to be bad, changes to your data could be lost."
+    },
+    "showOlder_zero": "Show {{count}} older attempts",
+    "showOlder_one": "Show {{count}} older attempt",
+    "showOlder_two": "Show {{count}} older attempts",
+    "showOlder_few": "Show {{count}} older attempts",
+    "showOlder_many": "Show {{count}} older attempts",
+    "showOlder_other": "Show {{count}} older attempts"
+  },
+  "readiness": {
+    "title": "Server readiness",
+    "description": "Who holds ports 80 and 443, Docker version and isolation, exposed Docker API, disk, memory, firewall and DNS, plus the install mode this server needs.",
+    "domainLabel": "Domain you will use (optional)",
+    "recheck": "Check again",
+    "checking": "Checking...",
+    "checksLabel": "Server readiness checks",
+    "failed": "The readiness check could not run: {{message}}",
+    "nextStep": "Next step",
+    "status": {
+      "pass": "Ready",
+      "warn": "Look",
+      "fail": "Fix",
+      "info": "Info"
+    },
+    "mode": {
+      "own_ports": "Recommended: install with its own ports 80 and 443",
+      "behind_proxy": "Recommended: install behind your existing proxy"
+    }
+  },
+  "channel": {
+    "description": "Which release stream to compare against and, if enabled, check in the background. Checking never applies an update by itself.",
+    "autoCheckHelp": "This only controls whether the control plane checks periodically and shows a notice when a newer release is available. A release is applied only when you start or schedule an upgrade, or when automatic upgrades below are on."
+  },
+  "upgradeNow": {
+    "button": "Upgrade to {{version}} now",
+    "fixFirst": "Fix the blocked checks above to enable the upgrade.",
+    "waitingTitle": "Waiting for the release to finish publishing",
+    "hero": {
+      "aheadReleaseTitle": "Your data is newer than the latest release",
+      "aheadReleaseBody": "You are running {{current}} (schema {{schema}}). The latest published release, {{latest}}, is older than your data, so there is nothing to upgrade to. The next release that includes your data format will be offered automatically.",
+      "aheadReleaseBodyNoSchema": "You are running {{current}}. The latest published release, {{latest}}, is older than your data, so there is nothing to upgrade to. The next release that includes your data format will be offered automatically.",
+      "aheadTitle": "You are running a development build",
+      "aheadBody": "You are running a development build (schema {{schema}}). The latest release, {{latest}}, is older than your data, so there is nothing to upgrade to. The next release that includes your data format will be offered automatically.",
+      "aheadBodyNoSchema": "You are running a development build. The latest release, {{latest}}, is older than your data, so there is nothing to upgrade to. The next release that includes your data format will be offered automatically.",
+      "checkAgain": "Check again",
+      "checking": "Checking...",
+      "notes": "View release notes",
+      "rollback": "Roll back to {{version}}",
+      "rollbackNone": "Roll back",
+      "rollbackNoneWhy": "No restore point for an older version exists on this host yet.",
+      "planTitle": "Upgrade plan",
+      "planFromTo": "{{from}} to {{to}}",
+      "planMigrationsUnknown": "Database migrations: not reported by the release",
+      "planRestorePoint": "A restore point is taken first, so the previous version and its data can come back.",
+      "planVerify": "The new release has {{seconds}} seconds to prove it is healthy before it is kept.",
+      "planMigrations_zero": "{{count}} database migrations to apply",
+      "planMigrations_one": "1 database migration to apply",
+      "planMigrations_two": "{{count}} database migrations to apply",
+      "planMigrations_few": "{{count}} database migrations to apply",
+      "planMigrations_many": "{{count}} database migrations to apply",
+      "planMigrations_other": "{{count}} database migrations to apply"
+    },
+    "confirmTitle": "Upgrade to {{version}}",
+    "confirmDescription": "This server will go from {{current}} to {{target}}. Your apps keep running.",
+    "willBackup": "A backup of the control plane database is taken and kept before anything changes.",
+    "willRestart": "The control plane restarts once. This page reconnects by itself.",
+    "willRollback": "If the new release is not healthy in time, the previous program and its data come back automatically.",
+    "confirm": "Upgrade now",
+    "progressTitle": "Upgrading to {{version}}",
+    "reconnect": "The control plane restarts during the upgrade. This page keeps checking and reloads once the new release answers.",
+    "done": "Upgraded to {{version}}",
+    "blockedTitle_zero": "{{count}} checks need attention before you can upgrade",
+    "blockedTitle_one": "1 check needs attention before you can upgrade",
+    "blockedTitle_two": "{{count}} checks need attention before you can upgrade",
+    "blockedTitle_few": "{{count}} checks need attention before you can upgrade",
+    "blockedTitle_many": "{{count}} checks need attention before you can upgrade",
+    "blockedTitle_other": "{{count}} checks need attention before you can upgrade"
+  },
+  "progress": {
+    "running": "Upgrading to {{version}}",
+    "elapsed": "Elapsed {{time}}",
+    "waiting": "Starting the upgrade on the host...",
+    "reconnecting": "The control plane is restarting. Reconnecting can take up to two minutes.",
+    "log": "Live log",
+    "successBody": "This server now runs {{version}}.",
+    "releaseNotes": "Read the release notes",
+    "failedAt": "Stopped at: {{step}}",
+    "rolledBack": "The previous release {{version}} is running again and its data was restored.",
+    "untouched": "Nothing was changed. {{version}} is still running.",
+    "nextAction": "Fix the cause above, then upgrade again from this page or run the command shown on the host.",
+    "dismiss": "Dismiss",
+    "end": {
+      "succeeded": "Upgraded to {{version}}",
+      "rolled_back": "Upgrade to {{version}} was rolled back",
+      "refused": "Upgrade to {{version}} was refused",
+      "failed": "Upgrade to {{version}} failed"
+    },
+    "retry": "Retry upgrade",
+    "rollBack": "Roll back"
+  },
+  "schedule": {
+    "button": "Schedule upgrade",
+    "dialogTitle": "Schedule the upgrade to {{version}}",
+    "dialogDescription": "The checks run again at the scheduled time. If any fails, nothing is applied, you are alerted, and it retries until the grace period ends.",
+    "whenLabel": "When",
+    "whenAt": "At a specific time",
+    "whenWindow": "In the next maintenance window",
+    "atLabel": "Date and time (server time zone: {{timezone}})",
+    "windowNext": "The next window opens {{time}} ({{timezone}}).",
+    "noWindow": "No maintenance window is configured. Set one under Automatic upgrades, or pick a time.",
+    "majorAck": "I understand this is a major version jump and may not be reversible without a restore.",
+    "firesNote": "Only a root session or token can schedule or cancel. Every change is written to the audit log.",
+    "cancel": "Cancel",
+    "submit": "Schedule upgrade",
+    "reschedule": "Reschedule",
+    "saving": "Saving...",
+    "cancelSchedule": "Cancel schedule",
+    "bannerTitle": "Upgrade to {{version}} scheduled for {{time}} ({{timezone}})",
+    "automatic": "Scheduled by automatic upgrades",
+    "blockedReason": "Not applied yet: {{reason}}. Retrying until {{until}}.",
+    "state": {
+      "pending": "Scheduled",
+      "blocked": "Held",
+      "running": "Running",
+      "applied": "Applied",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "missed": "Missed"
+    }
+  },
+  "auto": {
+    "title": "Automatic upgrades",
+    "description": "Off by default. When on, the control plane schedules new releases into your maintenance window and applies them with the same checks, backup and rollback as a manual upgrade.",
+    "loading": "Loading the automatic upgrade policy...",
+    "unavailable": "The automatic upgrade policy is available to root sessions and tokens.",
+    "modeLabel": "Automatic upgrades",
+    "modeHelp": "Releases with breaking changes that need your acknowledgement, and major version jumps, are never applied automatically.",
+    "mode": {
+      "off": "Off (upgrade only when I start or schedule it)",
+      "patch": "Patch releases only (same minor version)",
+      "any": "Any new release on the configured channel"
+    },
+    "notice": {
+      "off": "Automatic upgrades are off. This control plane upgrades only when you start or schedule an upgrade.",
+      "patch": "Automatic upgrades are on for patch releases. New patch releases are applied inside your maintenance window after the minimum release age.",
+      "any": "Automatic upgrades are on for any new release on the channel. Releases are applied inside your maintenance window after the minimum release age.",
+      "paused": "Automatic upgrades are paused. Nothing is applied automatically until you resume."
+    },
+    "windowLabel": "Maintenance window",
+    "preset": {
+      "nightly": "Every night at 03:00",
+      "weekly": "Sundays at 03:00",
+      "weekdays": "Weekdays at 02:00",
+      "custom": "Custom cron"
+    },
+    "cronLabel": "Cron (start of window)",
+    "durationLabel": "Window length (minutes)",
+    "timezoneLabel": "Time zone",
+    "minAgeLabel": "Minimum release age (days)",
+    "minAgeHelp": "Wait this many days after a release is published, so others catch early regressions first.",
+    "notifyLabel": "Notify",
+    "notifyHelp": "Where scheduled, held and failed upgrade notices go. With none selected, every enabled channel is used.",
+    "pauseLabel": "Pause automatic upgrades",
+    "nextWindow": "Next window: {{time}} ({{timezone}}).",
+    "decision": "Latest decision for {{version}}: {{decision}}",
+    "save": "Save",
+    "saved": "Automatic upgrade policy saved."
+  },
+  "channels": {
+    "label": "Channel",
+    "active": "Release channel",
+    "stable": {
+      "label": "Stable (recommended)",
+      "description": "Signed releases that are ready for everyday use."
+    },
+    "beta": {
+      "label": "Beta (pre-release)",
+      "description": "Signed pre-releases with new features, a little earlier than stable."
+    },
+    "edge": {
+      "label": "Edge (latest main, unstable)",
+      "description": "A container image of the newest commit on main. Not signed, can break, container installs only."
+    }
+  },
+  "version": {
+    "running": "Running version",
+    "latest": "A new version is available: {{version}}",
+    "latestEdge": "A newer edge build is available: {{version}}",
+    "upToDate": "You're on the latest version.",
+    "upToDateEdge": "You're on the latest edge build.",
+    "edgeHostBinary": "Edge is a container image channel. This control plane runs as a host binary, so it can't follow edge.",
+    "none": "No releases published yet.",
+    "viewRelease": "View release",
+    "image": "Image: {{image}}"
+  },
+  "edge": {
+    "title": "Edge is a container image",
+    "intro": "Edge builds are container images, not signed binaries, so there is no release or checksum to verify.",
+    "pull": "Pull the image",
+    "recreate": "Recreate the container",
+    "compose": "Or pin it in your compose file",
+    "binaryTitle": "Edge cannot be installed on this host",
+    "binaryBody": "Edge builds cannot be installed on a host binary. Switch to a channel that ships signed binaries.",
+    "switchTo": "Switch to {{channel}}",
+    "switched": "Channel switched to {{channel}}.",
+    "commit": "Commit {{commit}}"
+  },
+  "page": {
+    "title": "Updates",
+    "description": "Current version, release channel and available releases.",
+    "errorTitle": "Could not load update settings",
+    "errorBody": "The updates page could not load: {{message}}. Your server keeps running. Try again in a moment.",
+    "retry": "Try again"
+  },
+  "status": {
+    "state": {
+      "upToDate": "Up to date",
+      "available": "Update available",
+      "scheduled": "Upgrade scheduled",
+      "checkFailed": "Check failed",
+      "noReleases": "No releases",
+      "hostBinary": "Not followable",
+      "idle": "Ready",
+      "checking": "Checking",
+      "downloading": "Downloading",
+      "backingUp": "Backing up",
+      "restarting": "Restarting",
+      "verifying": "Verifying",
+      "done": "Done",
+      "failed": "Failed",
+      "rolledBack": "Rolled back"
+    },
+    "lastChecked": "Last checked {{time}}",
+    "neverChecked": "Not checked yet",
+    "checkNow": "Check now",
+    "checking": "Checking...",
+    "checked": "Checked for updates.",
+    "checkFailedTitle": "Could not check for updates",
+    "checkFailedBody": "The release source could not be reached: {{message}}. Your server is unaffected. Check that this host can reach github.com, then try again.",
+    "viewNotes": "View release notes",
+    "delta": "{{from}} to {{to}}",
+    "githubRepo": "Open the GitHub repository",
+    "bannerAlt": "Brand banner"
+  },
+  "changes": {
+    "title": "What changes if you upgrade",
+    "versionLabel": "Version",
+    "releasedLabel": "Released",
+    "safetyTitle": "What happens",
+    "migrations": {
+      "title": "Database migrations",
+      "none": "No database migrations",
+      "item": "Migration {{version}}: {{name}}",
+      "showAll": "Show all {{count}}",
+      "showLess": "Show fewer",
+      "test": "Test migrations on a copy",
+      "testing": "Testing on a copy...",
+      "retry": "Test again",
+      "successTitle": "Migrations applied cleanly",
+      "success": "All {{count}} migrations applied cleanly to a copy. Nothing changed on this server.",
+      "successTime": "Took {{seconds}} s.",
+      "failTitle": "A migration failed on the copy",
+      "failed": "Migration {{version}} ({{name}}) failed: {{error}}",
+      "failedUnknown": "A migration failed: {{error}}",
+      "failHint": "Updating now is blocked or risky. Your data on this server was not touched.",
+      "viewFailing": "View the failing migration",
+      "busy": "Another test is already running. Try again in a moment.",
+      "noSpace": "Not enough free disk space to test on a copy.",
+      "error": "The test could not run: {{error}}",
+      "count_zero": "{{count}} database migrations will run",
+      "count_one": "{{count}} database migration will run",
+      "count_two": "{{count}} database migrations will run",
+      "count_few": "{{count}} database migrations will run",
+      "count_many": "{{count}} database migrations will run",
+      "count_other": "{{count}} database migrations will run"
+    }
+  },
+  "settings": {
+    "channelDescription": "Which release stream this server follows.",
+    "backgroundTitle": "Background checks",
+    "backgroundDescription": "Look for new releases on a schedule and show a notice.",
+    "backgroundLabel": "Check for updates in the background",
+    "save": "Save",
+    "saved": "Update settings saved.",
+    "unsaved": "You have unsaved changes."
+  },
+  "pipeline": {
+    "phase": {
+      "prepare": "Prepare",
+      "validate": "Validate",
+      "protect": "Protect",
+      "switch": "Switch",
+      "confirm": "Confirm",
+      "other": "Other"
+    },
+    "state": {
+      "ok": "Done",
+      "running": "Running",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "pending": "Waiting"
+    },
+    "reconnecting": "Restarting the control plane, reconnecting...",
+    "rolledBack": "Rolled back to {{version}}. Your data is intact.",
+    "to": "to",
+    "totalTime": "Total {{time}}",
+    "backupAt": "Backup: {{name}}",
+    "reload": "Reload",
+    "bar": {
+      "title": "Upgrading to {{version}}",
+      "view": "View progress",
+      "reconnecting": "Restarting the control plane, reconnecting..."
+    }
+  },
+  "stepper": {
+    "label": "Upgrade steps",
+    "step": {
+      "download": "Download",
+      "backup": "Back up",
+      "restart": "Restart",
+      "verify": "Verify"
+    },
+    "status": {
+      "done": "done",
+      "current": "in progress",
+      "upcoming": "not started"
+    }
+  },
+  "cli": {
+    "summary": "Fix via CLI"
+  },
+  "result": {
+    "succeeded": "Upgraded from {{from}} to {{to}} at {{time}}, verification passed",
+    "succeededUnverified": "Upgraded from {{from}} to {{to}} at {{time}}, verification did not complete",
+    "failed": "Upgrade to {{to}} did not complete: {{reason}}",
+    "rolledBack": "Upgrade to {{to}} was rolled back to {{from}}. Your data is intact.",
+    "details": "View attempt details",
+    "hideDetails": "Hide attempt details",
+    "notes": "Release notes",
+    "dismiss": "Dismiss",
+    "running": "An upgrade to {{to}} is already running (attempt {{id}}).",
+    "runningLink": "View the running attempt",
+    "disabledRunning": "Upgrading to {{to}}, step {{n}} of {{total}}",
+    "toast": "Upgrade to {{to}} succeeded",
+    "warnings": {
+      "title": "Some checks did not pass, and the upgrade continued",
+      "restore_check": "The test restore of the backup failed. The backup file itself is intact and was kept.",
+      "database_compatible": "The migration test could not finish, so it proved nothing. The backup was kept.",
+      "agents_reconnected": "Not every server agent was back when the check ended. They keep reconnecting by themselves.",
+      "master_key_copy": "No master key file was found to copy. The upgrade does not change the key, but make sure you have your own copy.",
+      "other": "A check did not pass."
+    },
+    "databaseRestored_zero": "Database restored from the backup, {{count}} minutes of changes lost.",
+    "databaseRestored_one": "Database restored from the backup, {{count}} minute of changes lost.",
+    "databaseRestored_two": "Database restored from the backup, {{count}} minutes of changes lost.",
+    "databaseRestored_few": "Database restored from the backup, {{count}} minutes of changes lost.",
+    "databaseRestored_many": "Database restored from the backup, {{count}} minutes of changes lost.",
+    "databaseRestored_other": "Database restored from the backup, {{count}} minutes of changes lost."
+  },
+  "control": {
+    "barLabel": "Update actions",
+    "cancel": "Cancel update",
+    "retry": "Retry",
+    "viewLogs": "View logs",
+    "more": "More actions",
+    "restartServer": "Restart server",
+    "liveLabel": "Upgrade progress",
+    "starting": "Starting",
+    "elapsed": "Elapsed {{time}}",
+    "progressLabel": "Progress of {{step}}",
+    "bytes": "{{done}} of {{total}} ({{percent}}%)",
+    "stuckTitle": "The {{step}} step looks stuck",
+    "stuckBody": "No progress for {{time}}. Your server keeps running the current version while you decide.",
+    "cancelHint": "Cancel stops the update and keeps the current version.",
+    "retryHint": "Retry starts the stuck step again.",
+    "restartHint": "Restart server restarts the control plane. Your apps keep running.",
+    "reconnecting": "Can't reach the server for status. Still trying.",
+    "retryNow": "Retry now",
+    "restartTitle": "Restart the control plane?",
+    "restartBody": "The dashboard goes offline for a short while and this page reconnects by itself. Apps keep running. An update in progress resumes after the restart.",
+    "restartConfirm": "Restart server",
+    "restarting": "Restarting. This page reconnects by itself.",
+    "cancelling": "Cancelling...",
+    "stuckShort": "Upgrade looks stuck",
+    "slow": "Taking longer than expected.",
+    "slowShort": "Taking longer than expected",
+    "updateNow": "Update now",
+    "hostSteps": "Show update steps",
+    "schedule": "Schedule",
+    "showFix": "Show how to fix"
+  },
+  "autoUpdate": {
+    "title": "Automatic updates",
+    "safety": "Checksum, signature, backup and rollback run before and after every update. A failed health check rolls back automatically.",
+    "state": "Automatic updates",
+    "stateOff": "Off",
+    "modeLabel": "Mode",
+    "mode": {
+      "off": "Off",
+      "patch": "Patch releases",
+      "any": "Any release"
+    },
+    "window": "Window (cron)",
+    "windowMinutes": "Length (min)",
+    "pause": "Pause (days)",
+    "health": "Health window (s)",
+    "channel": "Channel",
+    "save": "Save",
+    "saved": "Automatic update settings saved.",
+    "error": "Could not save: {{message}}",
+    "notice": {
+      "dismiss": "Dismiss",
+      "manage": "Manage"
+    }
+  },
+  "quick": {
+    "title": "Automatic updates",
+    "off": "Updates are never installed on their own. You choose when to update.",
+    "days": {
+      "daily": "every night",
+      "weekdays": "on weekdays",
+      "weekends": "on weekends",
+      "custom": "on your custom schedule"
+    },
+    "dayOption": {
+      "daily": "Every day",
+      "weekdays": "Weekdays",
+      "weekends": "Weekends",
+      "custom": "Custom (keep current)"
+    },
+    "paused": "Automatic updates are paused until {{date}}.",
+    "savedOn": "Automatic updates turned on.",
+    "savedOff": "Automatic updates turned off.",
+    "undo": "Undo",
+    "error": "Could not save: {{message}}",
+    "loadError": "Could not load automatic update settings.",
+    "scheduleToggle": "Schedule",
+    "scheduleSummary": "{{start}} to {{end}} {{zone}}, {{days}}",
+    "scheduleSaved": "Schedule saved.",
+    "level": {
+      "label": "What to install",
+      "patch": "Patch releases",
+      "any": "Minor and patch"
+    },
+    "start": "Start",
+    "length": "Length",
+    "hours": "{{hours}} h",
+    "daysLabel": "Days",
+    "zone": "Time zone",
+    "zoneHelp": "Server time zone is {{zone}}. Backups and safety checks still run first.",
+    "zoneInvalid": "Enter a valid time zone, for example Europe/Berlin.",
+    "channel": "Release channel",
+    "save": "Save schedule",
+    "released": "Released {{date}}",
+    "more": {
+      "checks": "Safety checks",
+      "history": "Update history",
+      "restore": "Restore points"
+    },
+    "rows": {
+      "notes": "Release notes",
+      "migrations": "Database changes",
+      "plan": "Backup and scheduling",
+      "planEmpty": "Nothing to schedule. A restore point is taken automatically when a new release is ready to install."
+    },
+    "checkOn": "Checking for new releases in the background is on. It only looks; installing is controlled by the switch above.",
+    "checkOff": "Background checks for new releases are off. Turning on automatic updates also turns them on.",
+    "onBlocked": "Automatic updates are switched on but cannot run on this server. See the status below.",
+    "checkOffActive": "Background checks for new releases are off, so no update will be found until they are turned on.",
+    "headline": {
+      "held": "{{tag}} is held: {{reason}}",
+      "review": "Review changes",
+      "installNow": "Install now",
+      "idle": "Up to date. Updates install in the nightly window, next opens {{day}} {{time}}.",
+      "now": "{{tag}} is installing now (window open until it finishes).",
+      "tonight": "{{tag}} installs tonight at {{time}} ({{eta}})",
+      "later": "{{tag}} installs {{day}} at {{time}} ({{eta}})",
+      "inMinutes": "in {{count}} min",
+      "inHours": "in {{count}} h"
+    },
+    "age": "Wait after release",
+    "ageDays_zero": "{{count}} days",
+    "ageDays_one": "{{count}} day",
+    "ageDays_two": "{{count}} days",
+    "ageDays_few": "{{count}} days",
+    "ageDays_many": "{{count}} days",
+    "ageDays_other": "{{count}} days"
+  },
+  "overview": {
+    "version": "Version",
+    "recovery": "If something goes wrong",
+    "install": {
+      "at": "Installs {{date}} ({{relative}}).",
+      "window": "Next update window: {{date}} ({{relative}}).",
+      "ageWait": "Installs {{date}} ({{relative}}), after the minimum release age ({{days}} d).",
+      "ageWaitNoWindow": "Installs on or after {{date}} ({{relative}}), after the minimum release age ({{days}} d).",
+      "off": "Automatic updates are off. Nothing installs until you update.",
+      "paused": "Automatic updates are paused. Nothing installs on its own.",
+      "held": "Not scheduled: {{reason}}"
+    }
+  },
+  "autoStatus": {
+    "state": {
+      "off": "Off",
+      "paused": "Paused",
+      "blocked": "Blocked",
+      "degraded": "Degraded",
+      "ready": "Ready"
+    },
+    "summary": {
+      "off": "Automatic updates are off, so nothing installs on its own.",
+      "paused": "Automatic updates are paused and will resume on their own.",
+      "blocked": "This server cannot replace itself: {{reason}}",
+      "degraded": "Release checks are failing, so no update can start: {{reason}}",
+      "ready": "Working. New releases install in the window below."
+    },
+    "manual": {
+      "intro": "Updates for this server are started from the host itself, not from this page.",
+      "commandToggle": "Show the command",
+      "docker": "Running in Docker? Pull a new image and recreate the container."
+    },
+    "lastCheck": "Last check",
+    "failures": "Failed checks in a row",
+    "nextTry": "Next try",
+    "lastGoodList": "Last good release list",
+    "listAge": "{{hours}} h ago",
+    "listSourceFallback": "Found on the public release pages, without release notes",
+    "unpinned": "No release signing identity is pinned on this host yet. The first update relies on the release checksum only; after it succeeds, later updates must carry the same signature.",
+    "lastResult": "Last result",
+    "result": {
+      "applied": "Updated",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "missed": "Missed",
+      "blocked": "Blocked",
+      "pending": "Waiting for the window",
+      "running": "Running"
+    }
+  },
+  "skipped": {
+    "title": "What changed since your version",
+    "loading": "Loading release notes...",
+    "none": "You are on the newest release, or the release notes could not be fetched.",
+    "breaking": "Breaking changes"
+  },
+  "hero": {
+    "runsAs": "Runs as",
+    "lastBackup": "Last backup {{time}}",
+    "install": {
+      "container": "Container",
+      "service": "System service",
+      "binary": "Binary"
+    },
+    "manager": {
+      "compose": "Docker Compose",
+      "unraid": "Unraid"
+    },
+    "host": {
+      "synology": "Synology"
+    },
+    "why": {
+      "no_socket": "Mount the Docker socket, then recreate the container.",
+      "socket_denied": "Add the socket's group id under group_add, then recreate the container.",
+      "podman": "Podman containers cannot upgrade themselves yet. Upgrade by hand.",
+      "no_container_id": "The server could not identify its own container. Upgrade by hand.",
+      "unknown_container": "Docker does not know this container. Upgrade by hand.",
+      "swarm": "This is a Swarm service. Update the service image.",
+      "kubernetes": "Kubernetes manages this server. Update the workload image.",
+      "auto_remove": "Recreate the container without --rm.",
+      "shared_network": "The container shares another container's network. Upgrade by hand.",
+      "data_not_on_volume": "Put the data directory on a volume, then recreate the container.",
+      "nested_mount": "A volume inside the data directory blocks a safe rollback.",
+      "not_root": "The server does not run as root. Upgrade from the host.",
+      "no_systemd": "This host has no systemd. Upgrade from the host.",
+      "no_systemd_run": "systemd-run is missing. Upgrade from the host.",
+      "unsupported": "{{reason}}"
+    },
+    "pinned": "The image is pinned to {{image}}. Change it in your compose file or NAS project before the next rebuild.",
+    "ready": "{{brand}} {{version}} is ready",
+    "upToDate": "{{brand}} is up to date",
+    "upToDateLine": "You run the newest release. The next one shows up here.",
+    "aheadLine": "Your data is newer than {{latest}}. The next release that fits is offered here.",
+    "fixFirst": "Fix this first: {{what}}.",
+    "hostOnly": "This server cannot update itself from here. Run the steps on the host.",
+    "manualLine": "Install it when it suits you. Your apps keep running.",
+    "pointsLabel": "What to expect"
+  },
+  "points": {
+    "safe": {
+      "title": "Safe to install",
+      "review": "Review before installing",
+      "idle": "Signature and database are checked before anything changes."
+    },
+    "restart": {
+      "title": "Short restart",
+      "timed": "About {{seconds}} s. Your apps keep running.",
+      "body": "Your apps keep running."
+    },
+    "backup": {
+      "title": "Backed up first",
+      "body": "A backup is taken before the update.",
+      "none": "No backup is set up for updates.",
+      "skipped": "You chose to skip the backup."
+    },
+    "undo": {
+      "title": "Automatic undo"
+    },
+    "blocked": {
+      "docker": "Docker is not responding",
+      "dockerVersion": "This Docker version has a known problem",
+      "disk": "There is not enough free disk space",
+      "backup": "There is no recent backup",
+      "schema": "This release is older than your data",
+      "publishing": "The release is still being published",
+      "signature": "The release signature could not be verified",
+      "work": "Work is still running on this server",
+      "notes": "The release notes are not available yet",
+      "self": "This server cannot update itself",
+      "other": "A safety check did not pass"
+    }
+  },
+  "timeline": {
+    "label": "Version timeline",
+    "available": "Available",
+    "installs": "Installs",
+    "installing": "Installing now",
+    "blocked": "Needs a fix first",
+    "here": "You are here",
+    "window": "Next update window",
+    "unscheduled": "Not scheduled",
+    "yourTime": "{{time}} your time"
+  },
+  "hostSteps": {
+    "title": "Update on the host",
+    "fix": "Let this server update itself",
+    "manual": "Update by hand",
+    "doneBody": "This page picks up the change once the host is done.",
+    "close": "Close"
+  },
+  "fix": {
+    "subtitle": "Clear these, then the update can start.",
+    "showError": "Show error",
+    "copyError": "Copy error",
+    "command": "Run on the server",
+    "notRoot": "The server is not running as root",
+    "noSocket": "The server cannot reach Docker",
+    "line": {
+      "docker": "Start it on the host.",
+      "dockerVersion": "Update Docker on the host to a newer release.",
+      "disk": "The update and its backup need more room.",
+      "backup": "The update needs a fresh one to fall back on.",
+      "schema": "Stay on your version until a newer release is out.",
+      "publishing": "This usually takes a few minutes.",
+      "signature": "Nothing installs until it is verified.",
+      "work": "A restart would cut it off.",
+      "notes": "They usually appear shortly after the release."
+    },
+    "count_zero": "{{count}} things to fix",
+    "count_one": "1 thing to fix",
+    "count_two": "{{count}} things to fix",
+    "count_few": "{{count}} things to fix",
+    "count_many": "{{count}} things to fix",
+    "count_other": "{{count}} things to fix"
+  },
+  "releaseNotify": {
+    "title": "New release notifications",
+    "description": "Send one message for each new release.",
+    "noChannels": "No server wide notification channels yet."
+  }
+}
