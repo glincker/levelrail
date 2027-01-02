@@ -298,15 +298,15 @@
     "resetError": "Could not reset {{title}}: {{message}}"
   },
   "restart": {
-    "title_one": "A restart is needed to apply {{count}} change",
-    "title_other": "A restart is needed to apply {{count}} changes",
     "body": "Saved values for restart settings take effect the next time the control plane starts. Running apps keep serving.",
     "now": "Restart now",
     "confirmTitle": "Restart the control plane?",
     "confirmBody": "The dashboard and API are unavailable for a short moment. Running apps keep serving traffic.",
     "unsupported": "This install cannot restart itself. Restart the control plane process yourself, then check again.",
     "recheck": "Check again",
-    "error": "Could not restart: {{message}}"
+    "error": "Could not restart: {{message}}",
+    "title_one": "A restart is needed to apply {{count}} change",
+    "title_other": "A restart is needed to apply {{count}} changes"
   },
   "confirm": {
     "turnOn": {
@@ -337,9 +337,9 @@
   },
   "retention": {
     "never": "Never delete",
+    "year": "1 year",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
-    "year": "1 year",
     "hours_one": "{{count}} hour",
     "hours_other": "{{count}} hours"
   },
@@ -389,10 +389,10 @@
   },
   "category": {
     "weaker": "{{count}} weakened",
-    "settings_one": "{{count}} setting",
-    "settings_other": "{{count}} settings",
     "show": "Show settings",
     "hide": "Hide settings",
-    "changed": "{{n}} changed"
+    "changed": "{{n}} changed",
+    "settings_one": "{{count}} setting",
+    "settings_other": "{{count}} settings"
   }
 }
