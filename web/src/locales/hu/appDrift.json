@@ -1,0 +1,12 @@
+{
+  "field": "Field",
+  "deployed": "Deployed",
+  "saved": "Saved",
+  "empty": "none",
+  "env": {
+    "added": "variable added",
+    "removed": "variable removed",
+    "changed": "value changed"
+  },
+  "deploy": "Open deploys"
+}
