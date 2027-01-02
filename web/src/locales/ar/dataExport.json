@@ -1,0 +1,210 @@
+{
+  "inventory": {
+    "csv": "Inventory (CSV)",
+    "md": "Inventory (Markdown)"
+  },
+  "title": "Data export",
+  "description": "Send logs, audit events and metrics to the tools you already run. Everything is opt-in, bounded in memory, and never slows a deploy.",
+  "add": "Add destination",
+  "loadError": "Could not load export destinations: {{message}}",
+  "notConfigured": "Data export is not available on this control plane.",
+  "empty": {
+    "title": "No export destinations",
+    "description": "Pick a destination to start sending logs, audit events or metrics. Everything is opt-in."
+  },
+  "scrape": {
+    "title": "Prometheus scrape endpoint",
+    "description": "Point Prometheus or Grafana Agent at this path with a read token as the bearer credential.",
+    "path": "GET /metrics",
+    "copy": "Copy scrape path"
+  },
+  "kinds": {
+    "logs_http": "Logs over HTTP (JSON lines)",
+    "logs_loki": "Logs to Loki",
+    "logs_opensearch": "Logs to OpenSearch or Elasticsearch",
+    "logs_otlp": "Logs over OTLP/HTTP",
+    "logs_syslog": "Logs to syslog (RFC 5424)",
+    "audit_webhook": "Audit log webhook",
+    "audit_s3": "Audit log to a storage bucket",
+    "audit_splunk": "Audit log to Splunk (HEC)",
+    "audit_syslog": "Audit log to syslog (RFC 5424)",
+    "audit_otlp": "Audit log over OTLP/HTTP",
+    "traces_otlp": "Traces over OTLP/HTTP",
+    "metrics_otlp": "Metrics over OTLP/HTTP",
+    "metrics_remote_write": "Metrics via Prometheus remote write",
+    "logs_newrelic": "Logs to New Relic",
+    "logs_datadog": "Logs to Datadog",
+    "logs_axiom": "Logs to Axiom",
+    "logs_betterstack": "Logs to Better Stack"
+  },
+  "levels": {
+    "any": "Every level",
+    "debug": "Debug and above",
+    "info": "Info and above",
+    "warn": "Warnings and errors",
+    "error": "Errors only"
+  },
+  "card": {
+    "enabled": "Enabled",
+    "lastSuccess": "Last success",
+    "never": "Never",
+    "lastError": "Last error",
+    "none": "None",
+    "queue": "Queue depth",
+    "sent": "Sent",
+    "dropped": "Dropped",
+    "circuitOpen": "Circuit open, retrying later",
+    "circuitClosed": "Delivering",
+    "paused": "Paused",
+    "allApps": "All apps",
+    "test": "Send test",
+    "testing": "Sending",
+    "testOk": "{{name}} accepted the test probe.",
+    "testFailed": "{{name}} failed: {{message}}",
+    "delete": "Delete",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteDescription": "Delivery stops and its stored credentials are removed. Data already delivered stays where it is.",
+    "deleteConfirm": "Delete destination",
+    "deleting": "Deleting",
+    "behind": "Behind: deliveries are failing, audit rows wait safely in the log",
+    "actions": "Actions for {{name}}"
+  },
+  "fix": {
+    "title": "Test failed",
+    "bad_token": "The collector rejected the token. Paste a valid one and test again.",
+    "tls_error": "The collector's certificate is not trusted. Install a trusted certificate, or accept this one if you control the collector.",
+    "unreachable": "The collector could not be reached. Check the address, the port and any firewall between the two.",
+    "rejected": "The collector refused the request. Check the index, source and endpoint path.",
+    "private_blocked": "This control plane blocks internal addresses. An operator can allow them with APP_EXPORT_ALLOW_PRIVATE_NETWORKS=true, then test again.",
+    "newToken": "New token",
+    "saveToken": "Save and test again",
+    "trustCert": "Accept this certificate and test again",
+    "trustWarning": "Skips certificate verification for this destination. Anyone on the path can read or alter the audit log in transit.",
+    "retest": "Test again",
+    "saving": "Saving"
+  },
+  "form": {
+    "title": "Add export destination",
+    "description": "Credentials are encrypted at rest and never shown again.",
+    "name": "Name",
+    "namePlaceholder": "e.g. production loki",
+    "kind": "Type",
+    "endpoint": "Endpoint",
+    "endpointHttp": "https://logs.example.com/ingest",
+    "endpointLoki": "https://loki.example.com:3100",
+    "endpointOpenSearch": "https://opensearch.example.com:9200",
+    "osIndex": "Index or data stream",
+    "osIndexHint": "Lowercase, for example app-logs.",
+    "osAuth": "Authentication",
+    "osAuthBasic": "Username and password",
+    "osAuthApiKey": "API key",
+    "osAuthBearer": "Bearer token",
+    "osAuthHint": "Basic sends a username and password. API key is the Elasticsearch base64 of id:key. Bearer sends a token.",
+    "osUsername": "Username (optional)",
+    "osKey": "Password, API key or token (optional)",
+    "osKeyHint": "Stored encrypted and never shown again.",
+    "endpointSyslog": "tls://logs.example.com:6514",
+    "endpointOtlp": "https://otel.example.com:4318",
+    "endpointRemoteWrite": "https://prometheus.example.com/api/v1/write",
+    "username": "Username (basic auth, optional)",
+    "remoteWriteKey": "Password or token (optional)",
+    "remoteWriteKeyHint": "Sent as basic auth with a username, as a bearer token without. Stored encrypted and never shown again.",
+    "apps": "Apps (comma separated, empty for all)",
+    "minLevel": "Minimum level",
+    "headers": "Request headers, one per line as Name: value",
+    "headersHint": "For example Authorization or X-Scope-OrgID. Stored encrypted.",
+    "hmacKey": "Signing key (optional, 16 characters or more)",
+    "hmacHint": "Each batch carries an HMAC signature header so the receiver can verify it.",
+    "storageTarget": "Storage destination",
+    "storageTargetPlaceholder": "Choose a storage destination",
+    "storageTargetNone": "No storage destination is connected yet. Add one under Storage destinations first.",
+    "prefix": "Object key prefix",
+    "interval": "Push interval (seconds)",
+    "backfill": "Include existing audit history",
+    "submit": "Create destination",
+    "submitting": "Creating",
+    "cancel": "Cancel",
+    "created": "Export destination {{name}} created.",
+    "apiKey": "API key",
+    "apiKeyHint": "Stored encrypted and never shown again. Create a key that can only ingest logs.",
+    "region": "Region",
+    "regionUs": "United States",
+    "regionEu": "Europe",
+    "site": "Datadog site",
+    "dataset": "Axiom dataset",
+    "endpointOverride": "Leave blank to use the vendor endpoint",
+    "endpointSplunk": "https://splunk.example.com:8088",
+    "endpointAuditSyslog": "udp://logs.example.com:514, tcp:// or tls://",
+    "hecToken": "HEC token",
+    "hecTokenHint": "Stored encrypted and never shown again. Use a token limited to one index.",
+    "index": "Index (optional)",
+    "source": "Source (optional)",
+    "sourceType": "Source type (optional)",
+    "facility": "Facility",
+    "appName": "App name (optional)",
+    "gzip": "Compress request bodies (gzip)",
+    "insecure": "Skip TLS certificate verification",
+    "insecureWarning": "Unsafe: the audit log can be read or altered in transit. Use only for a collector you control.",
+    "auditStreamHint": "Delivery is at least once and resumes from where it stopped. Each event carries the audit hash chain fields so the receiver can verify the log.",
+    "advanced": "Advanced",
+    "back": "Back",
+    "tenant": "Tenant ID (optional)",
+    "customize": "Customize"
+  },
+  "gallery": {
+    "hint": "Choose where to send data.",
+    "logs": "Logs",
+    "audit": "Audit log",
+    "metrics": "Metrics"
+  },
+  "presets": {
+    "label": "Export preset",
+    "allLogs": {
+      "label": "Everything",
+      "caption": "Every log line, all levels"
+    },
+    "warnings": {
+      "label": "Warnings and errors",
+      "caption": "Skips debug and info noise"
+    },
+    "errors": {
+      "label": "Errors only",
+      "caption": "Only error lines"
+    },
+    "standard": {
+      "label": "Standard",
+      "caption": "Every 60 seconds"
+    },
+    "fine": {
+      "label": "Fine",
+      "caption": "Every 15 seconds"
+    },
+    "light": {
+      "label": "Light",
+      "caption": "Every 5 minutes"
+    },
+    "live": {
+      "label": "New events",
+      "caption": "Forward events from now on"
+    },
+    "history": {
+      "label": "With history",
+      "caption": "Also send past events"
+    }
+  },
+  "savedTest": {
+    "testing": "Testing {{name}}...",
+    "failed": "Saved, but {{name}} failed its test",
+    "retry": "Test again",
+    "close": "Close"
+  },
+  "paste": {
+    "label": "Paste exporter settings",
+    "accepts": "OTEL_EXPORTER_OTLP variables or a Prometheus remote_write block",
+    "what": "{{kind}} settings",
+    "headers": "request headers",
+    "signal": "For traces or metrics, pick that destination first.",
+    "passwordFile": "The password is in a file, type it below.",
+    "several": "This names several destinations, paste one."
+  }
+}
