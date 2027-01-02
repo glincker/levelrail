@@ -1,205 +1,205 @@
 {
   "feedback": {
-    "loading": "読み込み中…",
-    "retry": "再試行",
-    "noTargets": "選択できる対象がありません。",
-    "targetsError": "対象を読み込めませんでした。",
-    "amountError": "正の金額を入力してください。",
-    "thresholdsError": "正の整数のパーセント値をカンマで区切って入力してください。",
-    "total": "合計",
-    "previousMonth": "前月",
-    "nextMonth": "翌月",
-    "monthError": "今月またはそれ以前の月を選択してください。"
+    "loading": "Loading…",
+    "retry": "Try again",
+    "noTargets": "No matching targets available.",
+    "targetsError": "Unable to load targets.",
+    "amountError": "Enter a positive amount.",
+    "thresholdsError": "Use positive whole percentages separated by commas.",
+    "total": "Total",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "monthError": "Choose a valid month up to the current month."
   },
-  "title": "コストエクスプローラー",
-  "description": "支出が時間とともにどこへ向かっているか、今月の見込み額、リスクのある予算を確認できます。金額は、あなたが設定した単価に基づきます。",
-  "error": "コストを読み込めませんでした: {{message}}",
+  "title": "Cost explorer",
+  "description": "See where spend goes over time, what it is on track to reach this month, and which budgets are at risk. Figures use your own prices.",
+  "error": "Could not load costs: {{message}}",
   "groupBy": {
-    "label": "グループ化",
-    "app": "アプリ",
-    "project": "プロジェクト",
-    "tag": "タグ",
-    "node": "ノード",
-    "kind": "リソースの種類"
+    "label": "Group by",
+    "app": "App",
+    "project": "Project",
+    "tag": "Tag",
+    "node": "Node",
+    "kind": "Resource kind"
   },
   "granularity": {
-    "label": "粒度",
-    "daily": "日次",
-    "monthly": "月次"
+    "label": "Granularity",
+    "daily": "Daily",
+    "monthly": "Monthly"
   },
   "period": {
-    "label": "期間",
-    "mtd": "今月分",
-    "30d": "過去30日間",
-    "last_month": "先月"
+    "label": "Period",
+    "mtd": "Month to date",
+    "30d": "Last 30 days",
+    "last_month": "Last month"
   },
   "months": {
-    "label": "月数",
-    "count_other": "{{count}}か月"
+    "label": "Months",
+    "count_other": "{{count}} months"
   },
   "summary": {
-    "change": "前の期間比 {{value}}",
-    "noChange": "比較できる前の期間がありません"
+    "change": "{{value}} vs previous period",
+    "noChange": "No previous period to compare"
   },
   "series": {
-    "other": "その他",
-    "unassigned": "未割り当て",
-    "untagged": "タグなし"
+    "other": "Other",
+    "unassigned": "Unassigned",
+    "untagged": "Untagged"
   },
   "kind": {
-    "app": "アプリ",
-    "database": "データベース"
+    "app": "Apps",
+    "database": "Databases"
   },
   "chart": {
-    "label": "コストの推移"
+    "label": "Cost over time"
   },
   "table": {
-    "label": "コストのランキング",
-    "name": "名前",
-    "cost": "コスト",
-    "previous": "前回",
-    "change": "変化"
+    "label": "Cost ranking",
+    "name": "Name",
+    "cost": "Cost",
+    "previous": "Previous",
+    "change": "Change"
   },
   "forecast": {
-    "title": "月末の予測",
-    "range": "{{low}}から{{high}}の間になる見込みです",
-    "hint": "直近の丸1日分のデータから予測しています。日ごとの支出にばらつきがあると、範囲が広がります。",
-    "chart": "今月の累積支出と、予測範囲",
-    "bandName": "範囲",
-    "actual": "ここまでの支出",
-    "projected": "予測",
+    "title": "Month end forecast",
+    "range": "Likely between {{low}} and {{high}}",
+    "hint": "Projected from recent full days. The range widens when daily spend is uneven.",
+    "chart": "Cumulative spend this month with the projected range",
+    "bandName": "Range",
+    "actual": "Spent so far",
+    "projected": "Projected",
     "confidence": {
-      "low": "信頼度: 低",
-      "medium": "信頼度: 中",
-      "high": "信頼度: 高"
+      "low": "Low confidence",
+      "medium": "Medium confidence",
+      "high": "High confidence"
     }
   },
   "movers": {
-    "title": "増加が大きい項目",
-    "description": "前の期間と比べて、増加が最も大きい項目です。",
-    "none": "前の期間より増えたものはありません。",
-    "up": "{{name}}は{{amount}}({{pct}})増加しました"
+    "title": "Top movers",
+    "description": "The largest increases against the previous period.",
+    "none": "Nothing grew against the previous period.",
+    "up": "{{name}} is up {{amount}} ({{pct}})"
   },
   "empty": {
-    "noData": "この期間のコストデータはまだありません。",
-    "noTelemetryTitle": "使用状況のデータはまだありません",
-    "noTelemetryDescription": "コストは、計測された使用量から算出されます。メトリクスの収集が始まると表示されます。",
-    "notConfiguredTitle": "先に単価を設定してください",
-    "notConfiguredDescription": "サーバーや単位あたりのコストをLevelrailに設定するまで、コストはゼロになります。",
-    "configure": "単価を設定"
+    "noData": "No cost data for this period yet.",
+    "noTelemetryTitle": "No usage data yet",
+    "noTelemetryDescription": "Cost is derived from measured usage. It appears once metrics are being collected.",
+    "notConfiguredTitle": "Set your prices first",
+    "notConfiguredDescription": "Costs are zero until you tell Levelrail what your servers or units cost.",
+    "configure": "Set prices"
   },
   "budgets": {
-    "title": "予算",
-    "description": "プロジェクト、タグ、アプリごとの月間上限です。しきい値ごとに1回アラートを出し、100%に達すると対象のアプリを一時停止またはスロットリングできます。",
-    "empty": "予算はまだありません。下で追加すると、支出が膨らむ前にアラートを受け取れます。",
-    "addTitle": "予算を追加",
-    "name": "名前",
-    "scope": "適用対象",
+    "title": "Budgets",
+    "description": "Monthly limits for a project, a tag or an app. Each one alerts once per threshold and can pause or throttle the apps in scope at 100%.",
+    "empty": "No budgets yet. Add one below to get alerted before spend runs away.",
+    "addTitle": "Add a budget",
+    "name": "Name",
+    "scope": "Applies to",
     "scopes": {
-      "project": "プロジェクト",
-      "tag": "タグ",
-      "app": "アプリ"
+      "project": "Project",
+      "tag": "Tag",
+      "app": "App"
     },
     "target": {
-      "project": "プロジェクト",
-      "tag": "タグ名",
-      "app": "アプリ"
+      "project": "Project",
+      "tag": "Tag name",
+      "app": "App"
     },
-    "monthly": "月額",
-    "thresholds": "アラートのしきい値(パーセント)",
-    "action": "100%に達したら",
+    "monthly": "Monthly amount",
+    "thresholds": "Alert at (percent)",
+    "action": "At 100%",
     "actions": {
-      "none": "アラートのみ",
-      "throttle": "トラフィックをスロットリング",
-      "pause": "アプリを一時停止"
+      "none": "Alert only",
+      "throttle": "Throttle traffic",
+      "pause": "Pause the apps"
     },
-    "actionHint": "スロットリングと一時停止は、予算を引き上げるか、月が替わると解除されます。何も削除されることはありません。",
-    "create": "予算を作成",
-    "created": "予算を作成しました",
-    "error": "予算を保存できませんでした: {{message}}",
-    "remove": "予算{{name}}を削除",
-    "spent": "{{budget}}のうち{{spent}}",
-    "forecast": "予測 {{mid}}({{low}}から{{high}})",
-    "thresholdsLine": "{{levels}}パーセントでアラート。最高到達値: {{reached}}",
-    "none": "なし",
+    "actionHint": "Throttle and pause are lifted when you raise the budget or the month rolls over. Nothing is ever deleted.",
+    "create": "Create budget",
+    "created": "Budget created",
+    "error": "Could not save the budget: {{message}}",
+    "remove": "Delete budget {{name}}",
+    "spent": "{{spent}} of {{budget}}",
+    "forecast": "forecast {{mid}} ({{low}} to {{high}})",
+    "thresholdsLine": "Alerts at {{levels}} percent. Highest reached: {{reached}}",
+    "none": "none",
     "state": {
-      "ok": "順調",
-      "warn": "警告",
-      "over": "予算超過",
-      "forecast": "超過の見込み"
+      "ok": "On track",
+      "warn": "Warning",
+      "over": "Over budget",
+      "forecast": "Forecast over"
     },
     "enforced": {
-      "pause": "アプリを一時停止中",
-      "throttle": "トラフィックをスロットリング中"
+      "pause": "Apps paused",
+      "throttle": "Traffic throttled"
     },
-    "deleteTitle": "予算{{name}}を削除しますか?",
-    "deleteDescription": "適用されていた一時停止やスロットリングは解除されます。支出の履歴には影響しません。",
-    "delete": "予算を削除",
-    "alertHint": "アラートは、予算しきい値のアラートルールを通して送信されます。メール、Slack、Webhookで通知を受け取るには、アラートの画面でルールを追加してください。"
+    "deleteTitle": "Delete budget {{name}}?",
+    "deleteDescription": "Any pause or throttle it applied is lifted. Spend history is not affected.",
+    "delete": "Delete budget",
+    "alertHint": "Alerts go through your budget threshold alert rule. Add one under Alerts if you want email, Slack or webhook notices."
   },
   "fix": {
-    "label": "この予算を修正",
-    "raise": "予算を{{amount}}に引き上げる",
-    "raised": "予算を{{amount}}に引き上げました",
-    "pause": "{{app}}を一時停止",
-    "pauseTitle": "{{app}}を一時停止しますか?",
-    "pauseDescription": "再び起動するまで、アプリは応答しなくなります。データは保持されます。",
-    "pauseConfirm": "アプリを一時停止",
-    "pausing": "一時停止中",
-    "rightSize": "アプリのサイズを最適化"
+    "label": "Fix this budget",
+    "raise": "Raise budget to {{amount}}",
+    "raised": "Budget raised to {{amount}}",
+    "pause": "Pause {{app}}",
+    "pauseTitle": "Pause {{app}}?",
+    "pauseDescription": "The app stops serving until you start it again. Its data is kept.",
+    "pauseConfirm": "Pause app",
+    "pausing": "Pausing",
+    "rightSize": "Right-size apps"
   },
   "appCaps": {
-    "title": "アプリごとの上限",
-    "description": "各アプリに設定した月間のエグレスとコストの上限と、現在適用されている制限です。",
-    "loadError": "アプリの上限を読み込めませんでした: {{message}}",
-    "empty": "上限が設定されているアプリはまだありません。アプリを開き、予算カードで月間上限を設定してください。",
-    "app": "アプリ",
-    "usage": "上限の{{pct}}%",
-    "ceiling": "コストの上限",
-    "ceilingLabel": "{{app}}のコスト上限",
-    "egressLabel": "{{app}}のエグレス上限(GiB)",
+    "title": "Per-app caps",
+    "description": "Monthly egress and cost caps set on each app, with what is enforced now.",
+    "loadError": "Could not load app caps: {{message}}",
+    "empty": "No app has a cap yet. Open an app and set a monthly cap on its budget card.",
+    "app": "App",
+    "usage": "{{pct}}% of cap",
+    "ceiling": "Cost ceiling",
+    "ceilingLabel": "Cost ceiling for {{app}}",
+    "egressLabel": "Egress cap in GiB for {{app}}",
     "egressPlaceholder": "GiB",
-    "set": "設定",
-    "saved": "{{app}}の上限を更新しました",
-    "saveFailed": "上限を更新できませんでした: {{message}}",
+    "set": "Set",
+    "saved": "Cap updated for {{app}}",
+    "saveFailed": "Could not update cap: {{message}}",
     "enforced": {
-      "none": "上限内",
-      "throttle": "スロットリング中",
-      "pause": "一時停止中"
+      "none": "Within cap",
+      "throttle": "Throttled",
+      "pause": "Paused"
     },
-    "blocked": "デプロイをブロック中",
-    "overridden": "上書き有効",
-    "preview": "ドライラン",
-    "override": "上書き",
-    "edit": "アプリを開く",
-    "forecast": "超過する見込み",
-    "stopped": "支出上限により停止",
-    "since": "{{when}}から",
-    "resume": "再開",
-    "resumeTitle": "{{app}} を再開しますか?",
-    "resumeWarning": "上限に達していても、アプリは起動して再び費用が発生します。",
-    "reason": "理由",
-    "resumed": "{{app}} を再開しました"
+    "blocked": "Deploys blocked",
+    "overridden": "Override active",
+    "preview": "Dry run",
+    "override": "Override",
+    "edit": "Open app",
+    "forecast": "Projected to exceed",
+    "stopped": "Stopped by spend cap",
+    "since": "since {{when}}",
+    "resume": "Resume",
+    "resumeTitle": "Resume {{app}}?",
+    "resumeWarning": "The app starts and spends again, although its cap is reached.",
+    "reason": "Reason",
+    "resumed": "{{app}} resumed"
   },
   "servers": {
     "title": "Servers",
-    "description": "各サーバーの月額をクラウドとリージョンごとに表示し、アプリの使用量で配分します。価格が不明なサーバーは別に表示し、合計に含めません。",
+    "description": "Each server's monthly price by cloud and region, shared out by what its apps use. Servers with no known price are listed apart and not counted.",
     "caption": "Apps on {{name}} and their share of its bill",
     "app": "App",
     "share": "Share",
     "saving": "Monthly saving",
     "savingValue": "Save {{amount}} a month",
     "idle": "Idle",
-    "unknownTitle": "料金不明",
-    "unknownPrice": "不明",
-    "otherCurrency": "プロバイダーの料金は {{amount}}(別の通貨)",
-    "total": "価格のあるサーバーの月額合計",
-    "noCloud": "クラウドの記録なし",
-    "noRegion": "リージョンの記録なし",
-    "setPrices": "料金を設定"
+    "unknownTitle": "Price unknown",
+    "unknownPrice": "Unknown",
+    "otherCurrency": "Provider lists {{amount}}, another currency",
+    "total": "Monthly total of priced servers",
+    "noCloud": "No cloud recorded",
+    "noRegion": "No region recorded",
+    "setPrices": "Set prices"
   },
   "monthly": {
-    "compare": "{{month}} と比較",
+    "compare": "Compare with {{month}}",
     "title": "Monthly by project",
     "month": "Month",
     "csv": "Download CSV",
@@ -210,8 +210,8 @@
     "error": "Could not load the monthly report."
   },
   "export": {
-    "label": "エクスポート",
-    "csv": "CSVをエクスポート",
-    "json": "JSONをエクスポート"
+    "label": "Export",
+    "csv": "Export CSV",
+    "json": "Export JSON"
   }
 }
