@@ -1,293 +1,292 @@
 {
   "saveStatus": {
-    "saving": "Guardando",
-    "saved": "Guardado",
-    "error": "No se pudo guardar"
+    "saving": "Saving",
+    "saved": "Saved",
+    "error": "Could not save"
   },
   "breadcrumb": {
-    "label": "Ruta de navegación"
+    "label": "Breadcrumb"
   },
   "pagination": {
-    "label": "Paginación",
-    "status": "Página {{page}} de {{count}}",
-    "previous": "Página anterior",
-    "next": "Página siguiente"
+    "label": "Pagination",
+    "status": "Page {{page}} of {{count}}",
+    "previous": "Previous page",
+    "next": "Next page"
   },
   "stepper": {
-    "decrease": "Disminuir",
-    "increase": "Aumentar"
+    "decrease": "Decrease",
+    "increase": "Increase"
   },
   "chip": {
-    "remove": "Quitar {{label}}"
+    "remove": "Remove {{label}}"
   },
   "timeRangeControls": {
-    "label": "Rango de tiempo",
-    "refresh": "Actualizar"
+    "label": "Time range",
+    "refresh": "Refresh"
   },
   "logToolbar": {
     "strip": {
-      "label": "Errores y advertencias en estas líneas",
-      "bar": "Líneas {{from}} a {{to}}: errores {{errors}}, advertencias {{warnings}}. Ir allí.",
-      "errors": "Errores {{n}}",
-      "warnings": "Advertencias {{n}}"
+      "label": "Errors and warnings in these lines",
+      "bar": "Lines {{from}} to {{to}}: errors {{errors}}, warnings {{warnings}}. Jump there.",
+      "errors": "Errors {{n}}",
+      "warnings": "Warnings {{n}}"
     },
-    "level": "Nivel de log",
+    "level": "Log level",
     "levels": {
-      "all": "Todos",
-      "errors": "Errores",
-      "warnings": "Avisos",
+      "all": "All",
+      "errors": "Errors",
+      "warnings": "Warnings",
       "info": "Info",
-      "debug": "Depuración"
+      "debug": "Debug"
     },
-    "filterPlaceholder": "Filtrar líneas, -palabra oculta",
-    "filterLabel": "Filtrar líneas de log",
-    "jumpToError": "Ir al primer error",
-    "copy": "Copiar",
-    "copied": "Copiado",
-    "copiedAnnounce": "Copiado al portapapeles",
-    "download": "Descargar",
-    "shownOf": "{{shown}} de {{total}} líneas",
-    "wrap": "Ajustar líneas",
-    "copySelection": "Copiar selección",
-    "copyAll": "Copiar todo lo visible",
-    "noErrors": "No hay errores en estas líneas",
-    "errorPosition": "{{position}} de {{total}}"
+    "filterPlaceholder": "Filter lines, -word hides",
+    "filterLabel": "Filter log lines",
+    "jumpToError": "Jump to first error",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copiedAnnounce": "Copied to clipboard",
+    "download": "Download",
+    "shownOf": "{{shown}} of {{total}} lines",
+    "wrap": "Wrap lines",
+    "copySelection": "Copy selection",
+    "copyAll": "Copy all visible",
+    "noErrors": "No errors in these lines",
+    "errorPosition": "{{position}} of {{total}}"
   },
   "filterChips": {
-    "group": "Filtros activos",
-    "clearAll": "Quitar todos los filtros",
-    "showing": "Mostrando {{shown}} de {{total}}",
-    "emptyTitle": "Nada coincide con estos filtros",
-    "emptyBody_one": "{{count}} elemento sigue aquí. Quita un filtro o quítalos todos.",
-    "emptyBody_many": "Los {{count}} elementos siguen aquí. Quita un filtro o quítalos todos.",
-    "emptyBody_other": "Los {{count}} elementos siguen aquí. Quita un filtro o quítalos todos.",
-    "status": "Estado: {{value}}",
-    "search": "Búsqueda: {{value}}",
-    "tag": "Etiqueta: {{value}}",
-    "environment": "Entorno: {{value}}",
-    "engine": "Motor: {{value}}",
-    "labels": "Etiquetas: {{value}}"
+    "group": "Active filters",
+    "clearAll": "Clear all filters",
+    "showing": "Showing {{shown}} of {{total}}",
+    "emptyTitle": "Nothing matches these filters",
+    "status": "Status: {{value}}",
+    "search": "Search: {{value}}",
+    "tag": "Tag: {{value}}",
+    "environment": "Environment: {{value}}",
+    "engine": "Engine: {{value}}",
+    "labels": "Labels: {{value}}",
+    "emptyBody_one": "Your {{count}} item is still here. Remove a filter or clear them all.",
+    "emptyBody_other": "All {{count}} items are still here. Remove a filter or clear them all."
   },
   "listKeys": {
-    "title": "Atajos de teclado",
-    "down": "fila siguiente",
-    "up": "fila anterior",
-    "select": "seleccionar fila",
-    "open": "abrir fila",
-    "filter": "ir al filtro",
-    "hint": "mostrar u ocultar esto",
-    "close": "Ocultar atajos de teclado"
+    "title": "Keyboard shortcuts",
+    "down": "next row",
+    "up": "previous row",
+    "select": "select row",
+    "open": "open row",
+    "filter": "focus the filter",
+    "hint": "show or hide this",
+    "close": "Hide keyboard shortcuts"
   },
   "guidedEmpty": {
-    "viaCli": "O hazlo desde la CLI",
-    "cliLabel": "Comando de la CLI"
+    "viaCli": "Or do it from the CLI",
+    "cliLabel": "CLI command"
   },
   "savedViews": {
-    "button": "Vistas",
-    "label": "Vistas guardadas",
-    "empty": "Aún no hay vistas guardadas.",
-    "apply": "Aplicar la vista {{name}}",
-    "delete": "Eliminar la vista {{name}}",
-    "deleted": "Vista eliminada",
-    "saved": "Vista {{name}} guardada",
-    "namePlaceholder": "Guardar los filtros actuales como",
-    "shareTeam": "Compartir con mi equipo",
-    "teamBadge": "Equipo",
-    "save": "Guardar vista"
+    "button": "Views",
+    "label": "Saved views",
+    "empty": "No saved views yet.",
+    "apply": "Apply view {{name}}",
+    "delete": "Delete view {{name}}",
+    "deleted": "View deleted",
+    "saved": "Saved view {{name}}",
+    "namePlaceholder": "Save current filters as",
+    "shareTeam": "Share with my team",
+    "teamBadge": "Team",
+    "save": "Save view"
   },
   "sidebarPrimary": "Primary",
-  "pasteField": "Pegar",
+  "pasteField": "Paste",
   "effects": {
-    "label": "Efectos visuales: {{name}}",
-    "menu": "Efectos visuales",
+    "label": "Visual effects: {{name}}",
+    "menu": "Visual effects",
     "full": {
-      "name": "Completos",
-      "hint": "Luz lenta y pasos suaves"
+      "name": "Full",
+      "hint": "Slow light and smooth steps"
     },
     "calm": {
-      "name": "Tranquilos",
-      "hint": "Imágenes fijas y fundidos cortos"
+      "name": "Calm",
+      "hint": "Still pictures, short fades"
     },
     "simple": {
-      "name": "Sencillo",
-      "hint": "Página simple, sin efectos"
+      "name": "Simple",
+      "hint": "Plain page, no effects"
     }
   },
   "appTerminal": {
-    "copyOutput": "Copiar salida",
-    "copied": "Copiado",
-    "expand": "Ampliar",
-    "shrink": "Reducir",
-    "download": "Descargar salida",
-    "title": "Terminal interactiva",
-    "description": "Un shell real dentro del contenedor en ejecución de esta app, con PTY, teclas de flecha y Ctrl-C funcionales y una terminal que se ajusta a este panel. Al cerrar la página termina el shell en el servidor.",
-    "disabled": "El acceso shell/exec está desactivado para esta app. Actívelo en la tarjeta \"Acceso shell/exec\" de arriba antes de iniciar una sesión.",
-    "idle": "Sin conexión",
-    "connecting": "Conectando",
-    "open": "Conectado",
-    "closed": "Desconectado",
-    "disconnect": "Desconectar",
-    "start": "Iniciar sesión de terminal",
-    "reconnect": "Volver a conectar",
-    "idleHint": "Inicie una sesión para abrir un shell en este contenedor. Un shell puede leer los secretos de esta app, por lo que requiere el permiso root.",
-    "region": "Terminal interactiva de {{name}}",
-    "failed": "Falló la conexión de la terminal.",
-    "ended": "Sesión terminada."
+    "copyOutput": "Copy output",
+    "copied": "Copied",
+    "expand": "Expand",
+    "shrink": "Shrink",
+    "download": "Download output",
+    "title": "Interactive terminal",
+    "description": "A real shell inside this app's running container, with a PTY, working arrow keys and Ctrl-C, and a terminal that resizes with this panel. Closing this page ends the shell on the node.",
+    "disabled": "Shell/exec access is disabled for this app. Use the \"Shell/exec access\" card above to turn it back on before starting a session.",
+    "idle": "Not connected",
+    "connecting": "Connecting",
+    "open": "Connected",
+    "closed": "Disconnected",
+    "disconnect": "Disconnect",
+    "start": "Start session",
+    "reconnect": "Reconnect",
+    "idleHint": "Start a session to open a shell in this container. A shell can read this app's secrets, so it needs the root ability.",
+    "region": "Interactive terminal for {{name}}",
+    "failed": "The terminal connection failed.",
+    "ended": "Session ended."
   },
   "execAccess": {
-    "title": "Acceso de shell/exec",
-    "enabled": "Activado",
-    "label": "Acceso de shell/exec activado",
-    "help": "Si el ejecutor de comandos puntuales y la terminal interactiva de abajo pueden llegar al contenedor de esta app. Al desactivarlo se bloquean ambos, incluso para un token o sesión con acceso total, útil para proteger una app en producción. Volver a activarlo es un paso aparte y explícito.",
-    "on": "Acceso de shell/exec activado.",
-    "off": "Acceso de shell/exec desactivado.",
-    "failed": "No se pudo cambiar el acceso de exec."
+    "title": "Shell/exec access",
+    "enabled": "Enabled",
+    "label": "Shell/exec access enabled",
+    "help": "Whether the one-off command runner and the interactive terminal below are allowed to reach this app's container at all. Turning this off blocks both even for a token or session that otherwise has full access, useful for locking down a production app. Re-enabling it is an explicit, separate step.",
+    "on": "Shell/exec access enabled.",
+    "off": "Shell/exec access disabled.",
+    "failed": "Could not update exec access."
   },
   "labelsEditor": {
-    "title": "Etiquetas personalizadas",
-    "reservedTip": "Las claves que empiezan por {{prefix}} están reservadas para la plataforma.",
-    "empty": "No hay etiquetas personalizadas.",
-    "keyPlaceholder": "clave",
-    "valuePlaceholder": "valor",
-    "keyLabel": "Clave de etiqueta",
-    "valueLabel": "Valor de etiqueta",
-    "remove": "Quitar etiqueta",
-    "add": "Añadir etiqueta",
-    "save": "Guardar etiquetas",
-    "saving": "Guardando...",
-    "saved": "Etiquetas guardadas.",
-    "keyRequired": "La clave es obligatoria",
-    "keyDuplicate": "Clave duplicada",
-    "keyReserved": "Reservada para la plataforma ({{prefix}}*)"
+    "title": "Custom labels",
+    "reservedTip": "Keys starting with {{prefix}} are reserved for the platform.",
+    "empty": "No custom labels set.",
+    "keyPlaceholder": "key",
+    "valuePlaceholder": "value",
+    "keyLabel": "Label key",
+    "valueLabel": "Label value",
+    "remove": "Remove label",
+    "add": "Add label",
+    "save": "Save labels",
+    "saving": "Saving...",
+    "saved": "Labels saved.",
+    "keyRequired": "Key is required",
+    "keyDuplicate": "Duplicate key",
+    "keyReserved": "Reserved for the platform ({{prefix}}*)"
   },
   "replicaPicker": {
-    "label": "Réplica",
-    "option": "Réplica {{n}}",
-    "optionOn": "Réplica {{n}} en {{node}}",
-    "hint": "La shell y el comando de abajo se ejecutan en esta réplica.",
+    "label": "Replica",
+    "option": "Replica {{n}}",
+    "optionOn": "Replica {{n}} on {{node}}",
+    "hint": "The shell and command below run in this replica.",
     "shell": "Shell",
-    "shellFor": "Abrir shell en {{container}}"
+    "shellFor": "Shell into {{container}}"
   },
   "execPanel": {
-    "title": "Ejecutar un comando puntual",
-    "summary": "Se ejecuta en el contenedor activo de esta app, espera a que termine (hasta 30 segundos) y muestra toda la salida y el código de salida.",
-    "noShell": "Aquí no hay tuberías, redirecciones ni comodines: escriba sh -c \"...\" si los necesita, o use la terminal de arriba.",
-    "disabled": "El acceso shell/exec está desactivado para esta app. Actívelo en la tarjeta \"Acceso shell/exec\" de arriba antes de ejecutar un comando.",
-    "quickPicks": "Atajos:",
-    "listFiles": "Listar archivos",
-    "env": "Variables de entorno",
-    "processes": "Procesos en ejecución",
-    "disk": "Uso de disco",
-    "recent": "Recientes:",
-    "command": "Comando",
-    "required": "El comando es obligatorio",
-    "run": "Ejecutar",
-    "running": "Ejecutando...",
-    "exitCode": "Código de salida",
-    "truncated": "salida truncada",
-    "empty": "(vacío)",
-    "copy": "Copiar salida",
-    "copied": "Copiado"
+    "title": "Run a one-off command",
+    "summary": "Runs inside this app's currently running container and waits for it to finish (up to 30 seconds), then shows its full output and exit code.",
+    "noShell": "No pipes, redirects, or globbing here: type sh -c \"...\" if you need any of those, or use the terminal above.",
+    "disabled": "Shell/exec access is disabled for this app. Use the \"Shell/exec access\" card above to turn it back on before running a command.",
+    "quickPicks": "Quick picks:",
+    "listFiles": "List files",
+    "env": "Environment variables",
+    "processes": "Running processes",
+    "disk": "Disk usage",
+    "recent": "Recent:",
+    "command": "Command",
+    "required": "Command is required",
+    "run": "Run",
+    "running": "Running...",
+    "exitCode": "Exit code",
+    "truncated": "output truncated",
+    "empty": "(empty)",
+    "copy": "Copy output",
+    "copied": "Copied"
   },
   "metricChart": {
-    "downloadCsv": "Descargar datos de {{title}} como CSV"
+    "downloadCsv": "Download {{title}} data as CSV"
   },
   "created": {
-    "app": "App \"{{name}}\" creada.",
-    "database": "Base de datos \"{{name}}\" creada.",
-    "autoPlaced": "Colocado automáticamente en el nodo \"{{node}}\" (reparto simple)."
+    "app": "App \"{{name}}\" created.",
+    "database": "Database \"{{name}}\" created.",
+    "autoPlaced": "Auto-placed on node \"{{node}}\" (simple spread scheduling)."
   },
   "cron": {
-    "daily": "Diario",
-    "weekly": "Semanal",
-    "custom": "Expresión cron personalizada",
-    "weekday": "Día de la semana",
-    "time": "Hora",
-    "expression": "Expresión cron"
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "custom": "Custom cron expression",
+    "weekday": "Day of week",
+    "time": "Time",
+    "expression": "Cron expression"
   },
   "attempt": {
-    "running": "En ejecución",
-    "succeeded": "Correcto",
-    "failed": "Fallido"
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed"
   },
   "preflight": {
-    "pass": "Superado",
-    "warn": "Advertencia",
-    "fail": "Fallido",
-    "empty": "Aún no hay nada que comprobar. Completa más campos y vuelve a ejecutarlo.",
-    "results": "Resultados de la comprobación previa"
+    "pass": "Passed",
+    "warn": "Warning",
+    "fail": "Failed",
+    "empty": "Nothing to check yet. Fill in more of the form and run it again.",
+    "results": "Preflight results"
   },
   "volumeBackup": {
-    "scheduleSaved": "Programación de copias guardada.",
-    "scheduleSaveFailed": "No se pudo guardar la programación de copias.",
-    "scheduleRemoved": "Programación de copias eliminada.",
-    "scheduleRemoveFailed": "No se pudo eliminar la programación de copias.",
-    "runsOn": "Se ejecuta según \"{{schedule}}\", {{retention}}.",
-    "none": "No hay copias periódicas configuradas para este volumen.",
-    "verifyStarted": "Verificación iniciada.",
-    "verifyStartedBody": "La insignia se actualiza automáticamente al terminar.",
-    "verifyFailed": "No se pudo iniciar la verificación."
+    "scheduleSaved": "Backup schedule saved.",
+    "scheduleSaveFailed": "Could not save backup schedule.",
+    "scheduleRemoved": "Backup schedule removed.",
+    "scheduleRemoveFailed": "Could not remove backup schedule.",
+    "runsOn": "Runs on schedule \"{{schedule}}\", {{retention}}.",
+    "none": "No recurring backup configured for this volume.",
+    "verifyStarted": "Verification started.",
+    "verifyStartedBody": "The badge updates automatically once it finishes.",
+    "verifyFailed": "Could not start verification."
   },
   "container": {
-    "actionsFor": "Acciones para {{name}}",
-    "stopped": "\"{{name}}\" detenido.",
-    "stop": "Detener",
-    "remove": "Eliminar",
-    "removeTitle": "¿Eliminar “{{name}}”?",
-    "removeBody": "Detiene y elimina este contenedor. Levelrail no lo administra, así que nada lo vuelve a crear. No se puede deshacer.",
-    "removed": "Contenedor \"{{name}}\" eliminado.",
-    "removing": "Eliminando...",
-    "removeButton": "Eliminar contenedor"
+    "actionsFor": "Actions for {{name}}",
+    "stopped": "Stopped \"{{name}}\".",
+    "stop": "Stop",
+    "remove": "Remove",
+    "removeTitle": "Remove “{{name}}”?",
+    "removeBody": "Stops and deletes this container. It is not managed by Levelrail, so nothing recreates it. This cannot be undone.",
+    "removed": "Removed container \"{{name}}\".",
+    "removing": "Removing...",
+    "removeButton": "Remove container"
   },
-  "cancel": "Cancelar",
+  "cancel": "Cancel",
   "appPower": {
-    "waking": "Activando \"{{name}}\".",
-    "starting": "Iniciando \"{{name}}\".",
-    "stopping": "Deteniendo \"{{name}}\".",
-    "wakingBusy": "Activando...",
-    "wakeNow": "Activar ahora",
-    "startingBusy": "Iniciando...",
-    "start": "Iniciar",
-    "stoppingBusy": "Deteniendo...",
-    "stop": "Detener"
+    "waking": "Waking \"{{name}}\".",
+    "starting": "Starting \"{{name}}\".",
+    "stopping": "Stopping \"{{name}}\".",
+    "wakingBusy": "Waking...",
+    "wakeNow": "Wake now",
+    "startingBusy": "Starting...",
+    "start": "Start",
+    "stoppingBusy": "Stopping...",
+    "stop": "Stop"
   },
   "invite": {
-    "revoke": "Revocar",
-    "title": "¿Revocar la invitación de {{email}}?",
-    "body": "El enlace de invitación deja de funcionar de inmediato. No se puede deshacer.",
-    "revoked": "Invitación de {{email}} revocada.",
-    "revoking": "Revocando...",
-    "button": "Revocar invitación"
+    "revoke": "Revoke",
+    "title": "Revoke invite for {{email}}?",
+    "body": "The invite link stops working immediately. This cannot be undone.",
+    "revoked": "Invite for {{email}} revoked.",
+    "revoking": "Revoking...",
+    "button": "Revoke invite"
   },
   "mesh": {
-    "requested": "Resincronización de malla solicitada para \"{{name}}\".",
-    "fleet": "Toda la flota se reconcilia de inmediato, no solo este nodo.",
-    "noNudger": "Este plano de control no tiene configurado un disparador de reconciliación; la flota converge en la siguiente pasada programada.",
-    "failed": "No se pudo solicitar la reincorporación a la malla de \"{{name}}\".",
-    "requesting": "Solicitando...",
-    "rejoin": "Reincorporar"
+    "requested": "Mesh resync requested for \"{{name}}\".",
+    "fleet": "The whole fleet reconciles right away, not just this node.",
+    "noNudger": "No reconcile nudger is configured on this control plane; the fleet converges on its next scheduled pass instead.",
+    "failed": "Could not request a mesh rejoin for \"{{name}}\".",
+    "requesting": "Requesting...",
+    "rejoin": "Rejoin"
   },
   "environment": {
-    "protected": "Protegido",
-    "protect": "Proteger {{name}}",
-    "unprotect": "Desproteger {{name}}",
-    "nowProtected": "El entorno \"{{name}}\" ahora está protegido.",
-    "nowUnprotected": "El entorno \"{{name}}\" ahora no está protegido.",
-    "updateFailed": "No se pudo actualizar el entorno."
+    "protected": "Protected",
+    "protect": "Protect {{name}}",
+    "unprotect": "Unprotect {{name}}",
+    "nowProtected": "Environment \"{{name}}\" is now protected.",
+    "nowUnprotected": "Environment \"{{name}}\" is now unprotected.",
+    "updateFailed": "Could not update environment."
   },
   "envDiff": {
-    "unsaved": "Cambios sin guardar",
-    "added": "Añadidas",
-    "changed": "Modificadas",
-    "removed": "Eliminadas",
-    "saved": "Variables guardadas."
+    "unsaved": "Unsaved changes",
+    "added": "Added",
+    "changed": "Changed",
+    "removed": "Removed",
+    "saved": "Variables saved."
   },
   "org": {
-    "delete": "Eliminar",
-    "title": "¿Eliminar “{{name}}”?",
-    "body": "Solo se elimina la etiqueta de organización. Sus proyectos siguen funcionando igual, pero sin organización. No se puede deshacer desde aquí.",
-    "deleted": "Organización \"{{name}}\" eliminada.",
-    "deleting": "Eliminando...",
-    "button": "Eliminar organización"
+    "delete": "Delete",
+    "title": "Delete “{{name}}”?",
+    "body": "This removes the organization label only. Any projects filed under it keep running exactly as they are, they just become organization-less again. This cannot be undone from here.",
+    "deleted": "Organization \"{{name}}\" deleted.",
+    "deleting": "Deleting...",
+    "button": "Delete organization"
   }
 }
