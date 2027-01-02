@@ -1,6 +1,6 @@
 {
-  "title": "在已合并的 pull request 上说明已上线",
-  "help": "生产部署健康后，在已合并的 pull request 及其关闭的 issue 上发表评论，回滚时会再次评论。评论在你的仓库中公开可见。",
-  "label": "更改上线时发表评论",
-  "error": "无法更改该设置。"
+  "title": "Say it is live on merged pull requests",
+  "help": "After a healthy production deploy, comments on the merged pull request and the issues it closes, and again on rollback. Comments are public on your repository.",
+  "label": "Comment when changes go live",
+  "error": "Could not change the setting."
 }
