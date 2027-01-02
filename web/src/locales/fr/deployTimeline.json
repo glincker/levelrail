@@ -1,126 +1,126 @@
 {
-  "title": "Chronologie des deploys",
-  "subtitle": "Chaque deploy de vos apps sur un même axe temporel. Les deploys en cours se mettent à jour en direct.",
+  "title": "Deploy timeline",
+  "subtitle": "Every deploy across your apps on one time axis. Running deploys update live.",
   "zoom": {
-    "label": "Plage de temps",
-    "1h": "1 heure",
-    "24h": "24 heures",
-    "7d": "7 jours"
+    "label": "Time range",
+    "1h": "1 hour",
+    "24h": "24 hours",
+    "7d": "7 days"
   },
   "filters": {
-    "label": "Filtres",
+    "label": "Filters",
     "app": "App",
-    "allApps": "Toutes les apps",
-    "project": "Projet",
-    "allProjects": "Tous les projets",
+    "allApps": "All apps",
+    "project": "Project",
+    "allProjects": "All projects",
     "node": "Node",
-    "allNodes": "Tous les nodes",
-    "status": "Statut",
-    "allStatuses": "Tous les statuts",
-    "clear": "Effacer les filtres"
+    "allNodes": "All nodes",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "clear": "Clear filters"
   },
   "status": {
-    "building": "En build",
-    "queued": "En file d'attente",
-    "ready": "Prêt",
-    "failed": "Échoué",
-    "canceled": "Annulé",
-    "held": "Suspendu",
-    "awaiting_approval": "En attente d'approbation",
-    "rolled_back": "Annulé par rollback",
-    "superseded": "Remplacé",
-    "refused": "Refusé"
+    "building": "Building",
+    "queued": "Queued",
+    "ready": "Ready",
+    "failed": "Failed",
+    "canceled": "Canceled",
+    "held": "Held",
+    "awaiting_approval": "Awaiting approval",
+    "rolled_back": "Rolled back",
+    "superseded": "Superseded",
+    "refused": "Refused"
   },
   "stream": {
-    "connecting": "Connexion",
-    "live": "En direct",
-    "reconnecting": "Reconnexion"
+    "connecting": "Connecting",
+    "live": "Live",
+    "reconnecting": "Reconnecting"
   },
   "legend": {
-    "label": "Légende",
-    "ready": "Prêt",
-    "building": "En cours",
-    "failed": "Échoué",
-    "rolledBack": "Annulé par rollback",
-    "canceled": "Annulé",
-    "alert": "Alerte déclenchée",
-    "now": "Maintenant"
+    "label": "Legend",
+    "ready": "Ready",
+    "building": "In progress",
+    "failed": "Failed",
+    "rolledBack": "Rolled back",
+    "canceled": "Canceled",
+    "alert": "Alert fired",
+    "now": "Now"
   },
   "chart": {
-    "label": "Deploys par app sur la plage de temps sélectionnée",
+    "label": "Deploys by app over the selected time range",
     "laneLabel": "{{app}}, {{count}} deploys",
-    "barLabel": "{{app}}, {{status}}, démarré {{when}}, {{duration}}. Ouvrir les détails du deploy.",
-    "axisLabel": "Axe temporel",
-    "alertLabel": "Alerte déclenchée : {{rule}}, {{when}}",
-    "clusterLabel": "{{count}} deploys rapprochés dans {{app}}. Afficher chaque deploy.",
+    "barLabel": "{{app}}, {{status}}, started {{when}}, {{duration}}. Open deploy details.",
+    "axisLabel": "Time axis",
+    "alertLabel": "Alert fired: {{rule}}, {{when}}",
+    "clusterLabel": "{{count}} deploys close together in {{app}}. Show each deploy.",
     "clusterChip": "+{{count}}",
-    "collapse": "Replier les deploys regroupés",
-    "now": "Maintenant",
-    "latest": "Dernier deploy : {{status}}",
-    "unknownProject": "Aucun projet"
+    "collapse": "Collapse grouped deploys",
+    "now": "Now",
+    "latest": "Latest deploy: {{status}}",
+    "unknownProject": "No project"
   },
   "card": {
-    "title": "Détails du deploy",
+    "title": "Deploy details",
     "commit": "Commit",
-    "noCommit": "Aucun commit",
-    "actor": "Auteur",
-    "unknownActor": "Inconnu",
-    "duration": "Durée",
-    "running": "En cours",
-    "strategy": "Stratégie",
-    "noStrategy": "Non enregistrée",
-    "trigger": "Déclencheur",
-    "environment": "Environnement",
-    "rollbackOf": "Revient à {{id}}",
-    "open": "Ouvrir le deploy"
+    "noCommit": "No commit",
+    "actor": "Actor",
+    "unknownActor": "Unknown",
+    "duration": "Duration",
+    "running": "Running",
+    "strategy": "Strategy",
+    "noStrategy": "Not recorded",
+    "trigger": "Trigger",
+    "environment": "Environment",
+    "rollbackOf": "Rolls back to {{id}}",
+    "open": "Open deploy"
   },
   "empty": {
-    "title": "Aucun deploy dans cette plage",
-    "body": "Rien n'a été deployé durant les {{range}} avec ces filtres. Essayez une plage plus longue ou effacez les filtres.",
-    "action": "Afficher 7 jours",
-    "sampleLabel": "Exemple de chronologie"
+    "title": "No deploys in this range",
+    "body": "Nothing deployed in the last {{range}} with these filters. Try a longer range or clear the filters.",
+    "action": "Show 7 days",
+    "sampleLabel": "Sample timeline"
   },
   "error": {
-    "title": "Impossible de charger la chronologie des deploys",
-    "retry": "Réessayer"
+    "title": "Could not load the deploy timeline",
+    "retry": "Try again"
   },
-  "loading": "Chargement des deploys",
+  "loading": "Loading deploys",
   "more": {
-    "label": "Charger les deploys plus anciens",
-    "loading": "Chargement",
-    "failed": "Impossible de charger plus de deploys. Réessayez."
+    "label": "Load earlier deploys",
+    "loading": "Loading",
+    "failed": "Could not load more deploys. Try again."
   },
-  "count": "{{deploys}} deploys sur {{apps}} apps",
+  "count": "{{deploys}} deploys across {{apps}} apps",
   "banner": {
-    "description": "Une chronologie de chaque deploy par app, avec les échecs et rollbacks signalés. Deployez une app et sa ligne apparaît ici."
+    "description": "A timeline of every deploy per app, with failures and rollbacks marked. Deploy an app and its lane appears here."
   },
   "revertConfig": {
-    "action": "Rétablir la config à ce point",
-    "title": "Rétablir la config à la révision {{revision}}",
-    "disclaimer": "Seuls les réglages de l'app changent : env, échelle, ressources, domaines et santé. Les données des bases et les volumes ne sont pas touchés, et les valeurs secrètes ne sont pas restaurées. Les changements d'env s'appliquent au prochain redémarrage ou déploiement.",
-    "confirm": "Rétablir",
-    "pending": "Rétablissement",
-    "none": "Rien ne diffère de la config actuelle."
+    "action": "Revert config to here",
+    "title": "Revert config to revision {{revision}}",
+    "disclaimer": "Only app settings change: env, scale, resources, domains and health. Database data and volumes are not touched, and secret values are not restored. Env changes apply on the next restart or deploy.",
+    "confirm": "Revert",
+    "pending": "Reverting",
+    "none": "Nothing differs from the current config."
   },
   "appHistory": {
-    "title": "Historique",
-    "managedBy": "Géré par la stack {{stack}}",
+    "title": "History",
+    "managedBy": "Managed by stack {{stack}}",
     "kind": {
       "deploy": "Deploy",
       "rollback": "Rollback",
-      "restart": "Redémarrage"
+      "restart": "Restart"
     },
     "status": {
-      "running": "En cours",
-      "succeeded": "Réussi",
-      "failed": "Échoué",
-      "held": "Suspendu",
-      "awaiting_approval": "En attente d'approbation",
-      "superseded": "Remplacé",
-      "queued": "En file d'attente",
-      "canceled": "Annulé",
-      "pending": "En attente",
-      "refused": "Refusé"
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "held": "Held",
+      "awaiting_approval": "Awaiting approval",
+      "superseded": "Superseded",
+      "queued": "Queued",
+      "canceled": "Canceled",
+      "pending": "Pending",
+      "refused": "Refused"
     }
   }
 }
