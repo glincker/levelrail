@@ -1,112 +1,112 @@
 {
   "card": {
-    "setAside": "Rien ne ressemble à des données, mais le prochain déploiement supprimera des fichiers modifiés classés comme démarrage, code ou système. Nombre : {{files}}. La plupart sont dans {{where}}.",
-    "title": "Fichiers que le prochain déploiement supprimera",
-    "lastCopy": "Dernière copie des fichiers du conteneur",
-    "summary": "{{app}} conserve {{size}} dans {{where}}, que le prochain déploiement ou redémarrage supprimera, car aucun volume n’y est monté.",
-    "incomplete": "Aucun fichier menacé n’a été trouvé, mais tous n’ont pas pu être examinés.",
-    "keep": "Conserver ces fichiers",
-    "refused": "Conservation impossible pour le moment : {{why}}",
-    "checkAgain": "Vérifier à nouveau",
-    "checking": "Vérification...",
-    "startAgain": "Réessayer"
+    "setAside": "Nothing looks like data, but the next deploy deletes changed files that were set aside as start-up, code or system files. Number: {{files}}. Most are in {{where}}.",
+    "title": "Files the next deploy deletes",
+    "lastCopy": "Last copy of container files",
+    "summary": "{{app}} keeps {{size}} in {{where}} that the next deploy or restart deletes, because no volume is mounted there.",
+    "incomplete": "No files at risk were found, but not every file could be looked at.",
+    "keep": "Keep these files",
+    "refused": "Cannot be kept now: {{why}}",
+    "checkAgain": "Check again",
+    "checking": "Checking...",
+    "startAgain": "Try again"
   },
   "giveUp": {
-    "button": "Démarrer sans les fichiers",
-    "title": "Démarrer l’application sans ses fichiers ?",
-    "text": "Les fichiers présents uniquement dans l’ancien conteneur sont supprimés définitivement. Copiez d’abord ce dont vous avez besoin. Les volumes contenant une copie ne sont pas supprimés."
+    "button": "Start without the files",
+    "title": "Start the app without its files?",
+    "text": "Files that exist only in the old container are deleted for good. Copy out what you need first. Volumes with a copy are not deleted."
   },
   "ended": {
-    "given_up": "L’application a été démarrée sans les fichiers de son ancien conteneur.",
-    "done": "Les fichiers sont conservés et l’application tourne avec eux.",
-    "kept_not_ready": "Les fichiers sont en sécurité sur leur volume, mais l’application n’est pas encore prête.",
-    "failed": "Les fichiers n’ont pas été conservés.",
-    "stopped": "L’application est retenue tant que ses fichiers ne sont pas en sécurité.",
-    "where": "{{path}} est sur le volume {{volume}}",
-    "backup": "Planifier la sauvegarde de ce volume"
+    "given_up": "The app was started without the files of its old container.",
+    "done": "The files are kept and the app is running with them.",
+    "kept_not_ready": "The files are safe on their volume, but the app is not ready yet.",
+    "failed": "The files were not kept.",
+    "stopped": "The app is held until its files are safe.",
+    "where": "{{path}} is on volume {{volume}}",
+    "backup": "Back this volume up on a schedule"
   },
   "note": {
-    "not_copied": "Les capacités de fichier, les attributs étendus et les bits setuid ou setgid ne sont pas copiés. Les noms, propriétaires, droits et contenus le sont.",
-    "offline": "L’application est arrêtée pendant la copie, aucune écriture n’est donc perdue. Elle redémarre juste après.",
-    "old_files": "L’ancien conteneur et ses fichiers sont supprimés dès que le volume fait partie de l’application. Le volume contient alors la seule copie.",
-    "hides_image": "Un volume masque les fichiers qu’une image plus récente fournit dans le même dossier.",
-    "pending_changes": "Modifications enregistrées pas encore actives : {{count}}. Le redémarrage les active : {{keys}}",
-    "incomplete": "Tous les fichiers n’ont pas pu être examinés : le redémarrage peut en supprimer qui ne figurent pas ici.",
-    "other_files": "Autres fichiers modifiés non conservés : {{count}}. Ils semblent liés au démarrage, au cache ou au système.",
-    "declare": "Un fichier compose ou app.yaml remplace les volumes au prochain déploiement. Ajoutez-y d’abord ces lignes, sinon les fichiers seront de nouveau exclus."
+    "not_copied": "File capabilities, extended attributes and setuid or setgid bits are not copied. Names, owners, modes and contents are.",
+    "offline": "The app is stopped while its files are copied, so no write is missed. It starts again right after.",
+    "old_files": "The old container and its files are deleted as soon as the volume is part of the app. From then on the volume holds the only copy.",
+    "hides_image": "A volume hides files that a newer image ships in the same folder.",
+    "pending_changes": "Saved changes that are not live yet: {{count}}. The restart makes them live: {{keys}}",
+    "incomplete": "Not every file could be looked at, so the restart may delete files that are not listed here.",
+    "other_files": "Other changed files that are not kept: {{count}}. They look like start-up, cache or system files.",
+    "declare": "A compose file or an app.yaml replaces the volumes at its next deploy. Add these lines to it first, or the files are left out again."
   },
   "notChecked": {
-    "other_server": "Les fichiers du conteneur n’ont pas été vérifiés : l’application tourne sur un autre serveur.",
-    "engine_unsupported": "Les fichiers du conteneur n’ont pas été vérifiés : ce moteur de conteneurs ne peut pas les lister.",
-    "static_site": "Un site statique n’a pas de conteneur propre à vérifier.",
-    "cluster": "Les fichiers du conteneur n’ont pas été vérifiés : l’application tourne sur un cluster.",
-    "not_running": "Les fichiers du conteneur n’ont pas été vérifiés : l’application n’est pas démarrée.",
-    "unreadable": "Les fichiers du conteneur n’ont pas pu être vérifiés.",
-    "waiting": "Les fichiers du conteneur n’ont pas encore été vérifiés."
+    "other_server": "Files inside the container were not checked: the app runs on another server.",
+    "engine_unsupported": "Files inside the container were not checked: this container engine cannot list them.",
+    "static_site": "A static site has no container of its own to check.",
+    "cluster": "Files inside the container were not checked: the app runs on a cluster.",
+    "not_running": "Files inside the container were not checked: the app is not running.",
+    "unreadable": "Files inside the container could not be checked.",
+    "waiting": "Files inside the container have not been checked yet."
   },
   "reason": {
-    "sqlite": "Base de données SQLite",
-    "uploads": "Fichiers envoyés",
-    "image_volume": "Dossier de données de l’image",
-    "files": "Fichiers écrits par l’application"
+    "sqlite": "SQLite database",
+    "uploads": "Uploads",
+    "image_volume": "Data folder of the image",
+    "files": "Files written by the app"
   },
   "size": {
-    "atLeast": "au moins {{size}}",
-    "folders": "{{count}} dossiers",
-    "files": "Fichiers : {{count}}",
-    "lastWrite": "dernière écriture {{when}}"
+    "atLeast": "at least {{size}}",
+    "folders": "{{count}} folders",
+    "files": "Files: {{count}}",
+    "lastWrite": "last write {{when}}"
   },
   "blocked": {
-    "root": "Aucun volume possible ici : c’est le dossier racine.",
-    "system_folder": "Aucun volume possible ici : c’est un dossier système.",
-    "symlink": "Aucun volume possible ici : c’est un lien vers un autre dossier.",
-    "contains_mount": "Aucun volume possible ici : il contient déjà un autre montage.",
-    "other": "Aucun volume possible ici.",
-    "working_dir": "Aucun volume possible ici : il figerait le code à la version actuelle. Faites écrire l’application dans un dossier à part.",
-    "code_folder": "Aucun volume possible ici : il figerait le code à la version actuelle. Faites écrire l’application dans un dossier à part.",
-    "already_mounted": "Aucun volume possible ici : il contient déjà un autre montage."
+    "root": "No volume can go here: it is the root folder.",
+    "system_folder": "No volume can go here: it is a system folder.",
+    "symlink": "No volume can go here: it is a link to another folder.",
+    "contains_mount": "No volume can go here: another mount is inside it.",
+    "other": "No volume can go here.",
+    "working_dir": "No volume can go here: it would freeze the app code at today’s version. Set the app to write to a folder of its own.",
+    "code_folder": "No volume can go here: it would freeze the app code at today’s version. Set the app to write to a folder of its own.",
+    "already_mounted": "No volume can go here: another mount is inside it."
   },
   "dialog": {
-    "title": "Conserver ces fichiers",
-    "keepFolder": "Conserver {{path}}",
-    "volume": "Nouveau volume",
-    "space": "{{need}} nécessaires, {{free}} libres",
-    "noVolumes": "Cette application n’a aucun volume pour l’instant.",
-    "volumesNow": "Volumes actuels, qui restent inchangés : {{list}}",
-    "lost": "Le redémarrage supprime définitivement les fichiers de {{where}}.",
-    "acceptLoss": "Les supprimer, je n’en ai pas besoin",
-    "readAgain": "Relire le plan",
-    "confirm": "Copier et redémarrer",
-    "close": "Fermer"
+    "title": "Keep these files",
+    "keepFolder": "Keep {{path}}",
+    "volume": "New volume",
+    "space": "Needs {{need}}, {{free}} free",
+    "noVolumes": "This app has no volume today.",
+    "volumesNow": "Volumes today, which stay as they are: {{list}}",
+    "lost": "The restart deletes the files in {{where}} for good.",
+    "acceptLoss": "Delete them, I do not need them",
+    "readAgain": "Read the plan again",
+    "confirm": "Copy and restart",
+    "close": "Close"
   },
   "step": {
-    "hold": "Préparation",
-    "stop": "Arrêt de l’application",
-    "copy": "Copie des fichiers et comparaison",
-    "save": "Ajout du volume à l’application",
-    "wait": "En attente que l’application soit prête",
-    "undo": "Annulation de la copie et redémarrage",
-    "of": "Étape {{at}} sur {{total}}"
+    "hold": "Getting ready",
+    "stop": "Stopping the app",
+    "copy": "Copying the files and comparing the copy",
+    "save": "Adding the volume to the app",
+    "wait": "Waiting until the app is ready",
+    "undo": "Undoing the copy and starting the app again",
+    "of": "Step {{at}} of {{total}}"
   },
   "deploy": {
-    "notice": "Ce déploiement supprime {{size}} que l’application conserve dans {{where}}.",
-    "keep": "Les conserver d’abord"
+    "notice": "This deploy deletes {{size}} the app keeps in {{where}}.",
+    "keep": "Keep them first"
   },
   "fleet": {
-    "title": "Applications avec des fichiers qu’un déploiement supprimerait",
-    "loading": "Chargement des fichiers menacés",
-    "loadFailed": "Impossible de charger les fichiers menacés : {{error}}",
-    "retry": "Réessayer",
-    "none": "Aucun fichier menacé trouvé dans les applications vérifiées.",
-    "checking": "Vérification des applications en cours.",
-    "folders": "Dossiers : {{count}}",
-    "open": "Ouvrir les volumes",
-    "openName": "Ouvrir les volumes de {{app}}",
-    "showMore": "Afficher {{count}} de plus",
-    "unchecked": "Pas entièrement vérifiées : {{count}}",
-    "incomplete": "Certains fichiers n’ont pas pu être examinés.",
-    "set_aside": "Des fichiers de démarrage ou système modifiés ont été mis de côté.",
-    "showAll": "Tout afficher ({{count}})",
-    "showFewer": "Afficher moins"
+    "title": "Apps with files a deploy would delete",
+    "loading": "Loading the list of files at risk",
+    "loadFailed": "Could not load the list of files at risk: {{error}}",
+    "retry": "Try again",
+    "none": "No files at risk were found in the checked apps.",
+    "checking": "Checking apps now.",
+    "folders": "Folders: {{count}}",
+    "open": "Open volumes",
+    "openName": "Open volumes of {{app}}",
+    "showMore": "Show {{count}} more",
+    "unchecked": "Not fully checked: {{count}}",
+    "incomplete": "Not every file could be looked at.",
+    "set_aside": "Changed start-up or system files were set aside.",
+    "showAll": "Show all ({{count}})",
+    "showFewer": "Show fewer"
   }
 }
