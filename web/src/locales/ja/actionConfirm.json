@@ -1,25 +1,25 @@
 {
-  "title": "操作の確認",
-  "description": "このリンクは通知から開かれました。確認するまで何も実行されません。",
-  "loading": "リンクを確認中",
-  "invalid": "このリンクは無効です。",
-  "expired": "このリンクは期限切れです。アプリを開いて操作してください。",
-  "used": "このリンクはすでに使用されています。",
-  "off": "このインストールではアクションリンクが無効になっています。",
+  "title": "Confirm action",
+  "description": "This link came from a notification. Nothing happens until you confirm.",
+  "loading": "Checking the link",
+  "invalid": "This link is not valid.",
+  "expired": "This link has expired. Open the app to act on it.",
+  "used": "This link was already used.",
+  "off": "Action links are turned off on this install.",
   "rollback": {
-    "heading": "{{app}}をロールバック",
-    "summary": "デプロイ{{deploy}}の失敗後、{{app}}の以前のリリース{{image}}を再デプロイします。",
-    "noTarget": "ロールバックできる以前のリリースはありません。",
-    "confirm": "ロールバック",
-    "done": "ロールバックを開始しました。"
+    "heading": "Roll back {{app}}",
+    "summary": "Redeploy the earlier release {{image}} for {{app}} after the failed deploy {{deploy}}.",
+    "noTarget": "There is no earlier release to roll back to.",
+    "confirm": "Roll back",
+    "done": "Rollback started."
   },
   "mute": {
-    "heading": "{{app}}のアラートをミュート",
-    "summary": "{{app}}のアラートルール{{rule}}を1時間ミュートします。",
-    "reason": "通知リンクからミュート",
-    "confirm": "1時間ミュート",
-    "done": "アラートを1時間ミュートしました。"
+    "heading": "Mute an alert for {{app}}",
+    "summary": "Silence alert rule {{rule}} on {{app}} for 1 hour.",
+    "reason": "Muted from a notification link",
+    "confirm": "Mute for 1 hour",
+    "done": "Alert muted for 1 hour."
   },
-  "cancel": "代わりにアプリを開く",
-  "failed": "操作に失敗しました: {{message}}"
+  "cancel": "Open the app instead",
+  "failed": "The action failed: {{message}}"
 }
