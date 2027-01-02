@@ -1,15 +1,15 @@
 {
-  "drop": "Remover índice",
-  "create": "Adicionar índice",
-  "confirm": "Clique novamente para aplicar",
-  "started": "Iniciado",
-  "undo": "Desfazer",
-  "history": "Alterações de índices",
-  "failed": "A alteração do índice falhou.",
+  "drop": "Drop index",
+  "create": "Add index",
+  "confirm": "Click again to apply",
+  "started": "Started",
+  "undo": "Undo",
+  "history": "Index changes",
+  "failed": "The index change failed.",
   "state": {
-    "running": "em andamento",
-    "succeeded": "concluído",
-    "failed": "falhou",
-    "undone": "desfeito"
+    "running": "running",
+    "succeeded": "done",
+    "failed": "failed",
+    "undone": "undone"
   }
 }
