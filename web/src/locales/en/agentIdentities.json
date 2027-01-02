@@ -71,14 +71,14 @@
     "client": "Client (self declared)",
     "lifetime": "Lifetime",
     "serverDefault": "Server default",
-    "days_one": "{{count}} day",
-    "days_other": "{{count}} days",
     "abilities": "Abilities",
     "abilitiesHint": "Root and secret writes are never granted to an agent.",
     "production": "Request production reach",
     "productionHint": "A second admin must approve it. It can only be requested now, at creation.",
     "submit": "Create and issue token",
-    "pending": "Creating..."
+    "pending": "Creating...",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
   },
   "issued": {
     "title": "Agent token",
@@ -93,12 +93,12 @@
     "done": "Done"
   },
   "unenrolled": {
-    "title_one": "{{count}} unenrolled agent token",
-    "title_other": "{{count}} unenrolled agent tokens",
     "description": "These older tokens carry an agent label but no identity. Create an identity, move the agent to its new token, then revoke the old one.",
     "badge": "Unenrolled",
     "enrol": "Create identity",
-    "enrolFor": "Create identity for {{name}}"
+    "enrolFor": "Create identity for {{name}}",
+    "title_one": "{{count}} unenrolled agent token",
+    "title_other": "{{count}} unenrolled agent tokens"
   },
   "signIn": {
     "title": "Approve an AI agent",
@@ -122,10 +122,10 @@
     "deny": "Deny",
     "approved": "Approved. The agent picks up its own token on its next check.",
     "denied": "Denied. The agent was told no.",
-    "waitingTitle_one": "{{count}} AI agent waiting to sign in",
-    "waitingTitle_other": "{{count}} AI agents waiting to sign in",
     "waitingDescription": "Approve only an agent you started. Ask it for the code it shows.",
-    "enterCode": "Enter a code"
+    "enterCode": "Enter a code",
+    "waitingTitle_one": "{{count}} AI agent waiting to sign in",
+    "waitingTitle_other": "{{count}} AI agents waiting to sign in"
   },
   "budget": {
     "deploys": "Deploys today: {{used}} of {{cap}}",
