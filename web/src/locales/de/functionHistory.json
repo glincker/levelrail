@@ -1,16 +1,16 @@
 {
   "versions": {
-    "rollbackTitle": "{{name}} auf {{version}} zurücksetzen?",
-    "rollbackBody": "Der Live-Traffic wechselt sofort auf diese Version.",
-    "pinTitle": "{{name}} auf {{version}} fixieren?",
-    "pinBody": "Setzt auf diese Version zurück und sperrt das Veröffentlichen. Neue Builds werden zurückgehalten, bis du entsperrst.",
-    "log": "Protokoll",
-    "logLabel": "Deploy-Protokoll für {{version}} öffnen"
+    "rollbackTitle": "Roll back {{name}} to {{version}}?",
+    "rollbackBody": "Live traffic moves to this version right away.",
+    "pinTitle": "Pin {{name}} to {{version}}?",
+    "pinBody": "Rolls back to this version and locks publishing, so new builds stay held until you unlock it.",
+    "log": "Log",
+    "logLabel": "Open the deploy log for {{version}}"
   },
   "calls": {
-    "filterLabel": "Aufrufe filtern",
-    "all": "Alle Aufrufe",
-    "errors": "Fehler ({{n}})",
-    "noErrors": "Keine fehlgeschlagenen Aufrufe im gespeicherten Verlauf."
+    "filterLabel": "Filter calls",
+    "all": "All calls",
+    "errors": "Errors ({{n}})",
+    "noErrors": "No failed calls in the kept history."
   }
 }
