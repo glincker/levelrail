@@ -1,6 +1,6 @@
 {
-  "title": "Сообщать о выпуске в слитых pull request",
-  "help": "После успешного деплоя в production оставляет комментарий в слитом pull request и закрываемых им issues, а также повторно при откате. Комментарии в вашем репозитории общедоступны.",
-  "label": "Комментировать, когда изменения выпущены",
-  "error": "Не удалось изменить настройку."
+  "title": "Say it is live on merged pull requests",
+  "help": "After a healthy production deploy, comments on the merged pull request and the issues it closes, and again on rollback. Comments are public on your repository.",
+  "label": "Comment when changes go live",
+  "error": "Could not change the setting."
 }
