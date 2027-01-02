@@ -1,7 +1,7 @@
 {
-  "button": "元に戻すためのファイル",
-  "title": "Levelrail なしで {{app}} を実行",
-  "subtitle": "検出時の状態のコンテナ用の標準 Compose ファイルです。シークレットの値は含まれません。",
-  "download": "ダウンロード",
-  "loadError": "ファイルを生成できませんでした"
+  "button": "Move-back files",
+  "title": "Run {{app}} without Levelrail",
+  "subtitle": "Plain Compose files for the containers as they were found. Secret values are not included.",
+  "download": "Download",
+  "loadError": "Could not build the files"
 }
