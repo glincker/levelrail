@@ -1,28 +1,27 @@
 {
-  "cardTitle_one": "{{count}} instalación por SSH",
-  "cardTitle_other": "{{count}} instalaciones por SSH",
-  "cardTitle_many": "{{count}} instalaciones por SSH",
-  "cardDescription": "Servidores que se están configurando por SSH e instalaciones fallidas.",
+  "cardDescription": "Servers being set up over SSH, and installs that failed.",
   "status": {
-    "connecting": "Conectando",
-    "detecting": "Comprobando el servidor",
-    "installing": "Instalando",
-    "enrolling": "Esperando a que se una",
-    "failed": "Fallida"
+    "connecting": "Connecting",
+    "detecting": "Checking the server",
+    "installing": "Installing",
+    "enrolling": "Waiting to join",
+    "failed": "Failed"
   },
-  "reason": "Motivo: {{reason}}",
-  "log": "Registro de instalación",
-  "tryAgain": "Reintentar",
-  "dismiss": "Descartar",
-  "remove": "Eliminar",
-  "loadError": "No se pudieron cargar las instalaciones por SSH: {{message}}",
+  "reason": "Reason: {{reason}}",
+  "log": "Install log",
+  "tryAgain": "Try again",
+  "dismiss": "Dismiss",
+  "remove": "Remove",
+  "loadError": "Could not load SSH installs: {{message}}",
   "hostKey": {
-    "title": "La clave de host del servidor cambió",
-    "body": "El servidor ofreció una clave distinta de la guardada. Comprueba la nueva huella en el servidor antes de aceptarla.",
-    "pinned": "Guardada",
-    "offered": "Ofrecida",
-    "confirm": "He verificado la nueva huella",
-    "accept": "Aceptar la nueva clave",
-    "stepUp": "Confirma tu identidad para aceptar la nueva clave de host."
-  }
+    "title": "The server host key changed",
+    "body": "The server offered a different key than the one saved. Check the new fingerprint on the server before you accept it.",
+    "pinned": "Saved",
+    "offered": "Offered",
+    "confirm": "I verified the new fingerprint",
+    "accept": "Accept new key",
+    "stepUp": "Confirm your identity to accept the new host key."
+  },
+  "cardTitle_one": "{{count}} SSH install",
+  "cardTitle_other": "{{count}} SSH installs"
 }
