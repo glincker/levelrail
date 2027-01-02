@@ -287,11 +287,11 @@
     "summaryShare": "Отправляет {{weight}}% запросов на новый релиз. Продвигаете вы.",
     "summaryStaged": "Проходит этапы {{stages}}% и откатывается при росте ошибок или задержки.",
     "invalid": {
-      "share": "Доля трафика должна быть целым числом от 1 до 99.",
-      "setShare": "Доля трафика должна быть целым числом от 0 до 99.",
-      "stages": "Этапы должны быть целыми числами от 1 до 100 через запятую.",
-      "maxError": "Максимальный рост ошибок должен быть больше 0 и не больше 100, или поле должно быть пустым.",
-      "maxP95": "Максимальное отношение p95 должно быть больше 1, или поле должно быть пустым."
+      "share": "Traffic share must be a whole number from 1 to 99.",
+      "setShare": "Traffic share must be a whole number from 0 to 99.",
+      "stages": "Stages must be whole numbers from 1 to 100, separated by commas.",
+      "maxError": "Max error rise must be above 0 and at most 100, or left empty.",
+      "maxP95": "Max p95 ratio must be above 1, or left empty."
     }
   },
   "templateUpgrade": {
@@ -304,12 +304,8 @@
     "restoreData": "При откате обновления восстановить и данные томов (нужен root)",
     "confirmBody": "Риск: {{risk}}. Сначала делаются снимки томов. Релиз отслеживается и автоматически откатывается при сбое или циклических перезапусках.",
     "envCount_one": "{{count}} изменение окружения",
-    "envCount_few": "{{count}} изменения окружения",
-    "envCount_many": "{{count}} изменений окружения",
     "envCount_other": "{{count}} изменения окружения",
     "volumeCount_one": "{{count}} том",
-    "volumeCount_few": "{{count}} тома",
-    "volumeCount_many": "{{count}} томов",
     "volumeCount_other": "{{count}} тома",
     "status": {
       "unchanged": "без изменений",
@@ -379,8 +375,6 @@
       "title": "Дольше всех спали за 7 дней",
       "asleep": "{{hours}} ч сна",
       "wakes_one": "{{count}} пробуждение",
-      "wakes_few": "{{count}} пробуждения",
-      "wakes_many": "{{count}} пробуждений",
       "wakes_other": "{{count}} пробуждения",
       "saved": "сэкономлено {{value}} ГиБ-часов",
       "unknown": "Экономия неизвестна"
@@ -456,8 +450,6 @@
     "turnOnBlocked": "Сначала исправьте: {{titles}}",
     "idleTitle": "Засыпать после простоя",
     "presetMinutes_one": "{{count}} минута",
-    "presetMinutes_few": "{{count}} минуты",
-    "presetMinutes_many": "{{count}} минут",
     "presetMinutes_other": "{{count}} минуты",
     "activity": {
       "lastRequest": "Последний запрос",
@@ -470,12 +462,8 @@
     },
     "countdown": {
       "minutes_one": "{{count}} мин",
-      "minutes_few": "{{count}} мин",
-      "minutes_many": "{{count}} мин",
       "minutes_other": "{{count}} мин",
       "seconds_one": "{{count}} с",
-      "seconds_few": "{{count}} с",
-      "seconds_many": "{{count}} с",
       "seconds_other": "{{count}} с"
     },
     "portWake": {
@@ -514,8 +502,6 @@
     "digestSame": "С обеих сторон одинаковый дайджест образа.",
     "noCommits": "Между этими деплоями нет коммитов.",
     "commitsCount_one": "{{count}} коммит между этими деплоями",
-    "commitsCount_few": "{{count}} коммита между этими деплоями",
-    "commitsCount_many": "{{count}} коммитов между этими деплоями",
     "commitsCount_other": "{{count}} коммита между этими деплоями",
     "generate": "Сформировать заметки о релизе",
     "generating": "Формируем...",
@@ -642,14 +628,14 @@
       "allowSaved": "Список разрешённых сохранён."
     },
     "history": {
-      "button": "История",
-      "title": "Недавние запросы",
-      "empty": "Запросы пока не записаны.",
-      "accepted": "Принят",
-      "refused": "Отклонён",
-      "runAgain": "Запустить снова",
-      "running": "Запускается снова.",
-      "loadError": "Не удалось загрузить запросы."
+      "button": "History",
+      "title": "Recent requests",
+      "empty": "No requests recorded yet.",
+      "accepted": "Accepted",
+      "refused": "Refused",
+      "runAgain": "Run again",
+      "running": "Running again.",
+      "loadError": "Could not load the requests."
     },
     "suggestLabel": "Варианты названий",
     "suggest": {
@@ -883,7 +869,7 @@
     "profiles": "Профили: {{names}}",
     "change": "Профили меняются с {{before}} на {{after}}",
     "none": "нет",
-    "ports": "Применяемые настройки портов:"
+    "ports": "Port choices to apply:"
   },
   "approvalBanner": {
     "approved": "Подтверждено: {{app}} теперь использует {{image}}.",
@@ -956,8 +942,6 @@
       "alsoPause": "Также поставить очередь на паузу",
       "stepUp": "Подтвердите пароль, чтобы отменить все сборки.",
       "done_one": "Отменена {{count}} сборка.",
-      "done_few": "Отменено {{count}} сборки.",
-      "done_many": "Отменено {{count}} сборок.",
       "done_other": "Отменено {{count}} сборки.",
       "someFailed": "Не удалось отменить: {{count}} ({{apps}})",
       "conflict": "Очередь изменилась, пока вы подтверждали. Проверьте очередь и повторите.",
@@ -1002,14 +986,10 @@
       "offline": "Не в сети"
     },
     "cores_one": "{{count}} ядро",
-    "cores_few": "{{count}} ядра",
-    "cores_many": "{{count}} ядер",
     "cores_other": "{{count}} ядра",
     "load": "Нагрузка {{load}}",
     "slots": "Слотов занято: {{used}} из {{total}} ({{percent}}%)",
     "waiting_one": "{{count}} ожидает",
-    "waiting_few": "{{count}} ожидают",
-    "waiting_many": "{{count}} ожидают",
     "waiting_other": "{{count}} ожидает",
     "capacityLabel": "Занятые слоты сборки на {{name}}",
     "labels": "Метки",
@@ -1111,8 +1091,6 @@
       "sleeping": "Спит"
     },
     "freeSlots_one": "{{count}} свободный слот",
-    "freeSlots_few": "{{count}} свободных слота",
-    "freeSlots_many": "{{count}} свободных слотов",
     "freeSlots_other": "{{count}} свободных слота",
     "listLabel": "Узлы сборки по порядку",
     "defaultNode": "Узел сборки по умолчанию",
@@ -1201,8 +1179,6 @@
     "leadTime": "Время поставки",
     "failureRate": "Доля неудачных изменений",
     "restore": "Время восстановления",
-    "samples_few": "{{count}} измерения",
-    "samples_many": "{{count}} измерений",
     "windows": {
       "7d": "7 дней",
       "30d": "30 дней",
@@ -1238,8 +1214,6 @@
   "drift": {
     "check": "Проверить дрейф",
     "badge_one": "Дрейф: {{count}} изменение",
-    "badge_few": "Дрейф: {{count}} изменения",
-    "badge_many": "Дрейф: {{count}} изменений",
     "badge_other": "Дрейф: {{count}} изменений",
     "none": "Дрейфа нет",
     "failed": "Не удалось проверить дрейф"
@@ -1263,12 +1237,8 @@
     "cancel": "Отмена",
     "close": "Закрыть",
     "done_one": "{{count}} приложение продвинуто.",
-    "done_few": "{{count}} приложения продвинуты.",
-    "done_many": "{{count}} приложений продвинуто.",
     "done_other": "{{count}} приложений продвинуто.",
     "pending_one": "{{count}} ожидает одобрения",
-    "pending_few": "{{count}} ожидают одобрения",
-    "pending_many": "{{count}} ожидают одобрения",
     "pending_other": "{{count}} ожидают одобрения",
     "batch": "Пакет {{id}}",
     "approve": "Одобрить пакет",
@@ -1280,8 +1250,6 @@
     "title": "Сборка сейчас",
     "none": "Нет выполняющихся деплоев",
     "count_one": "Выполняется деплоев: {{count}}",
-    "count_few": "Выполняется деплоев: {{count}}",
-    "count_many": "Выполняется деплоев: {{count}}",
     "count_other": "Выполняется деплоев: {{count}}",
     "progress": "Прогресс шага",
     "cancel": "Отмена",
@@ -1330,10 +1298,10 @@
     "expectedStatus": "Ожидаемый статус",
     "expectedStatusHelp": "Коды или диапазоны, например 200-399 или 200,204.",
     "hostHeader": "Заголовок Host",
-    "port": "Порт проверки работоспособности",
-    "portHelp": "Только если проверка слушает другой порт, не порт приложения. Пусто: порт приложения.",
-    "tcpSummaryPort": "TCP-подключение к порту {{port}}",
-    "httpSummaryPort": "{{scheme}} {{path}} на порту {{port}}, ожидается {{status}}",
+    "port": "Health check port",
+    "portHelp": "Only if the check listens on another port than the app. Empty uses the app port.",
+    "tcpSummaryPort": "TCP connect to port {{port}}",
+    "httpSummaryPort": "{{scheme}} {{path}} on port {{port}}, expects {{status}}",
     "interval": "Интервал (секунды)",
     "timeout": "Тайм-аут (секунды)",
     "failures": "Порог ошибок",
@@ -1536,8 +1504,6 @@
     "reasonLabel": "Причина обхода заморозки",
     "reasonPlaceholder": "Причина (записывается в деплой)",
     "applyEnv_one": "Также применить {{count}} изменение переменных окружения",
-    "applyEnv_few": "Также применить {{count}} изменения переменных окружения",
-    "applyEnv_many": "Также применить {{count}} изменений переменных окружения",
     "applyEnv_other": "Также применить {{count}} изменений переменных окружения"
   },
   "list": {
