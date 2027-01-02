@@ -1,9 +1,9 @@
 {
   "phase": {
-    "updating": "更新をインストール中",
-    "waiting-for-server": "サーバーの復帰を待っています",
-    "waiting-for-apps": "アプリを待っています"
+    "updating": "Installing updates",
+    "waiting-for-server": "Waiting for the server to come back",
+    "waiting-for-apps": "Waiting for apps"
   },
-  "alreadyDown": "この更新の前から停止していたアプリ: {{names}}",
-  "updateRemaining_other": "残り {{count}} 台のサーバーを更新"
+  "alreadyDown": "Apps already down before this update: {{names}}",
+  "updateRemaining_other": "Update the remaining {{count}} servers"
 }
