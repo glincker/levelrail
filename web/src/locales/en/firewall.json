@@ -191,9 +191,9 @@
     "noMatch": "No bans match this search.",
     "select": "Select {{ip}}",
     "selectAll": "Select all bans",
+    "liftSelected": "Lift selected",
     "selected_one": "{{count}} selected",
     "selected_other": "{{count}} selected",
-    "liftSelected": "Lift selected",
     "liftedMany_one": "{{count}} ban lifted",
     "liftedMany_other": "{{count}} bans lifted",
     "liftManyFailed_one": "{{count}} ban could not be lifted",
@@ -253,10 +253,6 @@
     "aiBots": "AI crawlers",
     "aiBotsHelp": "Crawlers that collect content for AI models. The list below is data you can edit.",
     "editList": "Edit list",
-    "customList_one": "{{count}} custom entry",
-    "customList_other": "{{count}} custom entries",
-    "shippedList_one": "Shipped list, {{count}} entry",
-    "shippedList_other": "Shipped list, {{count}} entries",
     "bans": "Automatic bans",
     "bansHelp": "Ban a client for a while after it keeps getting denied.",
     "bansDetail": "Ban a client for {{duration}} after {{strikes}} denials within {{window}}.",
@@ -265,10 +261,14 @@
     "listHelp": "One user agent substring per line, case-insensitive. Remove everything and save to go back to the shipped list.",
     "listLabel": "AI crawler user agents",
     "listReset": "Reset to shipped list",
-    "listCount_one": "{{count}} entry",
-    "listCount_other": "{{count}} entries",
     "listTooMany": "At most {{max}} entries.",
-    "verifiedNote": "The two lists match by user agent only, which a client can fake. Verified bots must also prove their address."
+    "verifiedNote": "The two lists match by user agent only, which a client can fake. Verified bots must also prove their address.",
+    "customList_one": "{{count}} custom entry",
+    "customList_other": "{{count}} custom entries",
+    "shippedList_one": "Shipped list, {{count}} entry",
+    "shippedList_other": "Shipped list, {{count}} entries",
+    "listCount_one": "{{count}} entry",
+    "listCount_other": "{{count}} entries"
   },
   "attack": {
     "title": "Danger zone",
@@ -367,13 +367,14 @@
       "recent": "Recently changed"
     },
     "barLabel": "Bulk actions",
-    "selected_one": "{{count}} selected",
-    "selected_other": "{{count}} selected",
     "enable": "Enable",
     "disable": "Disable",
     "delete": "Delete",
     "clear": "Clear",
     "noMatch": "Nothing matches this search",
+    "deleteHelp": "Traffic is no longer filtered by them. This cannot be undone.",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
     "enabledCount_one": "{{count}} entry enabled",
     "enabledCount_other": "{{count}} entries enabled",
     "disabledCount_one": "{{count}} entry disabled",
@@ -383,8 +384,7 @@
     "bulkFailed_one": "{{count}} change failed",
     "bulkFailed_other": "{{count}} changes failed",
     "deleteTitle_one": "Delete {{count}} entry?",
-    "deleteTitle_other": "Delete {{count}} entries?",
-    "deleteHelp": "Traffic is no longer filtered by them. This cannot be undone."
+    "deleteTitle_other": "Delete {{count}} entries?"
   },
   "scope": {
     "label": "Show traffic for",
@@ -433,12 +433,12 @@
   },
   "preview": {
     "run": "Preview matches",
+    "samples": "Matching requests",
+    "unsupported": "Past requests do not keep this: {{fields}}. Turn on Try it first and watch the matches instead.",
     "matched_one": "Would have matched {{count}} of the last {{scanned}} requests.",
     "matched_other": "Would have matched {{count}} of the last {{scanned}} requests.",
     "matchedOk_one": "{{count}} of them got a normal answer, so check that it is not a real visitor.",
-    "matchedOk_other": "{{count}} of them got a normal answer, so check that they are not real visitors.",
-    "samples": "Matching requests",
-    "unsupported": "Past requests do not keep this: {{fields}}. Turn on Try it first and watch the matches instead."
+    "matchedOk_other": "{{count}} of them got a normal answer, so check that they are not real visitors."
   },
   "verified": {
     "title": "Verified bots and monitors",
@@ -463,10 +463,6 @@
     "suggest": "Suggest",
     "block": "Block for a while",
     "editPaths": "Edit paths",
-    "probes_one": "{{count}} probe",
-    "probes_other": "{{count}} probes",
-    "missing_one": "{{count}} missing page",
-    "missing_other": "{{count}} missing pages",
     "blockFor": "Block {{ip}}",
     "note": "Scanner",
     "dismiss": "Dismiss",
@@ -475,6 +471,10 @@
     "emptyHelp": "A client that behaves like a scanner is listed here, with a button to block it.",
     "pathsTitle": "Probe paths",
     "pathsHelp": "One path per line. A client that asks for several of them is listed as a scanner.",
-    "pathsInvalid": "Each line starts with / and has 4 to 128 characters, at most {{max}} lines."
+    "pathsInvalid": "Each line starts with / and has 4 to 128 characters, at most {{max}} lines.",
+    "probes_one": "{{count}} probe",
+    "probes_other": "{{count}} probes",
+    "missing_one": "{{count}} missing page",
+    "missing_other": "{{count}} missing pages"
   }
 }
