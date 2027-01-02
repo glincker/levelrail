@@ -1,17 +1,17 @@
 {
-  "title": "Docker Engine の更新",
-  "subtitle": "データベースのバックアップ後、コンテナランタイムのみを更新します。",
-  "check": "確認",
-  "checking": "確認中...",
-  "current": "コンテナランタイムは最新です。",
-  "confirm": "確認のため docker と入力",
-  "start": "バックアップして更新",
-  "close": "閉じる",
-  "started": "更新を開始しました。パッチ実行で確認できます。",
-  "backingUp": "データベースをバックアップ中...",
+  "title": "Docker Engine update",
+  "subtitle": "Only the container runtime is updated, after a database backup.",
+  "check": "Check",
+  "checking": "Checking...",
+  "current": "The container runtime is up to date.",
+  "confirm": "Type docker to confirm",
+  "start": "Back up and update",
+  "close": "Close",
+  "started": "Update started. Follow it in the patch runs.",
+  "backingUp": "Backing up databases...",
   "status": {
     "ok": "OK",
-    "warn": "警告",
-    "block": "ブロック"
+    "warn": "Warning",
+    "block": "Blocked"
   }
 }
