@@ -1,12 +1,12 @@
 {
-  "title": "Serverzugänge",
-  "pending": "Die Änderung an {{name}} wird um {{time}} rückgängig gemacht, wenn du nicht bestätigst, dass du dich noch anmelden kannst.",
-  "revert": "Jetzt rückgängig machen",
-  "confirm": "Änderung behalten",
-  "admin": "Administrator",
-  "seen": "erstmals gesehen am {{date}}",
-  "lock": "Konto sperren",
-  "remove": "Schlüssel entfernen",
-  "warning": "Das ändert, wie sich {{name}} anmelden kann. Ohne Bestätigung wird es automatisch rückgängig gemacht.",
-  "failed": "Änderung fehlgeschlagen"
+  "title": "Server logins",
+  "pending": "The change to {{name}} is undone at {{time}} unless you confirm you can still log in.",
+  "revert": "Undo now",
+  "confirm": "Keep the change",
+  "admin": "admin",
+  "seen": "first seen {{date}}",
+  "lock": "Lock account",
+  "remove": "Remove key",
+  "warning": "This changes how {{name}} can log in. It is undone automatically unless you confirm.",
+  "failed": "The change failed"
 }
