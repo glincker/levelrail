@@ -1,146 +1,146 @@
 {
   "trend": {
-    "title": "构建性能",
-    "loadError": "无法加载构建统计。",
-    "empty": "尚无构建记录。下次构建后会显示统计。",
-    "emptyShort": "暂无构建",
-    "p50": "构建中位数",
-    "p95": "最慢的 5%（p95）",
-    "cacheHit": "缓存命中",
-    "failures": "失败或超时",
-    "none": "不适用",
-    "chartLabel_other": "最近 {{count}} 次构建的耗时，从旧到新",
-    "footnote_other": "基于最近 {{count}} 次构建。耗时仅统计成功的构建。",
-    "skewed_other": "有 {{count}} 次构建的耗时为负数（时钟偏差），已从耗时统计中排除。"
+    "title": "Build performance",
+    "loadError": "Could not load build stats.",
+    "empty": "No builds recorded yet. Stats appear after the next build.",
+    "emptyShort": "No builds yet",
+    "p50": "Median build",
+    "p95": "Slowest 5% (p95)",
+    "cacheHit": "Cache hits",
+    "failures": "Failed or timed out",
+    "none": "n/a",
+    "chartLabel_other": "Durations of the last {{count}} builds, oldest first",
+    "footnote_other": "Based on the last {{count}} builds. Timings count successful builds only.",
+    "skewed_other": "{{count}} builds had a negative duration (clock skew) and are left out of the timings."
   },
   "speed": {
-    "title": "加快构建",
-    "saved": "在 {{count}} 次构建中，缓存大约节省了 {{saved}}（冷构建 {{cold}}，缓存构建 {{warm}}）。",
-    "none": "没有可建议的提速项。",
-    "loadError": "无法加载构建提速建议。",
-    "fixing": "应用中...",
-    "fixed": "构建缓存已启用。",
-    "fixError": "无法应用修复",
+    "title": "Make builds faster",
+    "saved": "Cache saved about {{saved}} across {{count}} builds (cold build {{cold}}, cached build {{warm}}).",
+    "none": "No speedups to suggest.",
+    "loadError": "Could not load build speed suggestions.",
+    "fixing": "Applying...",
+    "fixed": "Build cache enabled.",
+    "fixError": "Could not apply the fix",
     "fix": {
-      "auto": "启用缓存",
-      "guided": "设置缓存"
+      "auto": "Enable cache",
+      "guided": "Set up cache"
     },
     "findings": {
       "cache_disabled": {
-        "title": "远程构建缓存已关闭",
-        "body": "已配置缓存目标，但处于停用状态，因此每次构建都从头开始。"
+        "title": "The remote build cache is turned off",
+        "body": "A cache destination is configured but disabled, so every build starts from scratch."
       },
       "cache_unconfigured": {
-        "title": "未配置远程构建缓存",
-        "body": "大多数构建步骤每次都会重新运行。请选择一个存储目标，使步骤可在多次构建和多个节点之间复用。"
+        "title": "No remote build cache is configured",
+        "body": "Most build steps run again each time. Pick a storage destination so steps are reused across builds and nodes."
       },
       "low_cache_hit": {
-        "title": "很少有构建步骤被复用",
-        "body": "请把很少变动的步骤放在 Dockerfile 的前面（先复制 lockfile 并安装依赖，再复制源代码），并为 node_modules、.git 和构建输出添加 .dockerignore，避免无关文件使层失效。"
+        "title": "Few build steps are reused",
+        "body": "Put rarely changing steps first in the Dockerfile (copy the lockfile and install dependencies before copying the source), and add a .dockerignore for node_modules, .git and build output so unrelated files do not invalidate layers."
       },
       "slower_recently": {
-        "title": "最近构建变慢了",
-        "body": "最近的构建中位数比之前慢了至少 30%。请对比最近的部署，查看是否有新依赖、更大的构建上下文，或缓存不再命中。"
+        "title": "Builds got slower recently",
+        "body": "The recent median build is at least 30% slower than the earlier one. Compare the latest deploys for new dependencies, a larger build context or a cache that stopped hitting."
       }
     }
   },
   "settings": {
-    "title": "构建性能",
-    "description": "限制构建可运行的时长、可使用的 CPU 和内存，以及同时运行的构建数量。多余的构建会在队列中等待。",
-    "loadError": "无法加载构建限制。",
-    "timeoutLabel": "构建超时（分钟）",
-    "timeoutHelp": "运行超过此时长的构建会被停止，并标记为超时。0 表示不限制。",
-    "concurrentLabel": "并发构建数",
-    "concurrentHelp": "超过此数量的构建会等待空闲名额。0 表示不限制。",
-    "defaultsNote": "默认值来自 APP_BUILD_TIMEOUT、APP_BUILD_MAX_CONCURRENT、APP_BUILD_MEMORY_MB 和 APP_BUILD_CPU_MILLIS：{{timeout}} 分钟、{{concurrent}} 个构建、{{memory}} MB、{{cpu}} 核。",
-    "overridden": "已覆盖",
-    "save": "保存限制",
-    "reset": "使用默认值",
-    "saved": "构建限制已保存。",
-    "resetDone": "构建限制已重置为默认值。",
-    "rootOnly": "只有 root 账户可以更改构建限制。",
-    "memoryLabel": "构建内存（MB）",
-    "memoryHelp": "使用内存超过此值的构建会被终止，并标记为超出内存限制。0 表示不限制。",
-    "cpuLabel": "构建 CPU（核）",
-    "cpuHelp": "限制一次构建可使用的 CPU，例如 1.5。0 表示不限制。"
+    "title": "Build performance",
+    "description": "Cap how long a build may run, how much CPU and memory it may take, and how many builds run at once. Extra builds wait in a queue.",
+    "loadError": "Could not load build limits.",
+    "timeoutLabel": "Build timeout (minutes)",
+    "timeoutHelp": "A build running longer than this is stopped and marked as timed out. 0 means no limit.",
+    "concurrentLabel": "Concurrent builds",
+    "concurrentHelp": "Builds past this number wait for a free slot. 0 means no limit.",
+    "defaultsNote": "Defaults come from APP_BUILD_TIMEOUT, APP_BUILD_MAX_CONCURRENT, APP_BUILD_MEMORY_MB and APP_BUILD_CPU_MILLIS: {{timeout}} minutes, {{concurrent}} builds, {{memory}} MB, {{cpu}} cores.",
+    "overridden": "Overridden",
+    "save": "Save limits",
+    "reset": "Use defaults",
+    "saved": "Build limits saved.",
+    "resetDone": "Build limits reset to the defaults.",
+    "rootOnly": "Only a root account can change build limits.",
+    "memoryLabel": "Build memory (MB)",
+    "memoryHelp": "A build using more than this is killed and marked as over its memory limit. 0 means no limit.",
+    "cpuLabel": "Build CPU (cores)",
+    "cpuHelp": "Caps the CPU one build can use, for example 1.5. 0 means no limit."
   },
   "limits": {
-    "title": "构建限制",
-    "description": "仅对此应用生效的上限。未设置的值沿用控制平面默认值。",
-    "loadError": "无法加载构建限制。",
-    "timeoutLabel": "超时（分钟）",
-    "memoryLabel": "内存（MB）",
-    "cpuLabel": "CPU（核）",
-    "unlimited": "无限制",
-    "globalNote": "控制平面默认值：{{timeout}} 分钟、{{memory}} MB、{{cpu}} 核。0 表示不限制。",
-    "overridden": "已覆盖",
-    "save": "保存限制",
-    "saved": "构建限制已保存。",
-    "reset": "使用默认值",
-    "resetDone": "构建限制已重置为默认值。",
-    "rootOnly": "只有 root 账户可以更改构建限制。",
+    "title": "Build limits",
+    "description": "Caps for this app only. Unset values follow the control plane defaults.",
+    "loadError": "Could not load build limits.",
+    "timeoutLabel": "Timeout (minutes)",
+    "memoryLabel": "Memory (MB)",
+    "cpuLabel": "CPU (cores)",
+    "unlimited": "No limit",
+    "globalNote": "Control plane defaults: {{timeout}} minutes, {{memory}} MB, {{cpu}} cores. 0 means no limit.",
+    "overridden": "Overridden",
+    "save": "Save limits",
+    "saved": "Build limits saved.",
+    "reset": "Use defaults",
+    "resetDone": "Build limits reset to the defaults.",
+    "rootOnly": "Only a root account can change build limits.",
     "hit": {
-      "memory_limit": "上次构建因使用超过 {{value}} MB 内存而被终止。",
-      "timeout": "上次构建在 {{value}} 分钟后被停止。"
+      "memory_limit": "The last build was killed for using more than {{value}} MB.",
+      "timeout": "The last build was stopped after {{value}} minutes."
     },
-    "raiseMemory": "将内存提高到 {{value}} MB",
-    "raiseTimeout": "将超时提高到 {{value}} 分钟",
-    "raised": "限制已提高。请重试部署。"
+    "raiseMemory": "Raise memory to {{value}} MB",
+    "raiseTimeout": "Raise timeout to {{value}} minutes",
+    "raised": "Limit raised. Retry the deploy."
   },
   "guardrails": {
-    "title": "适合您服务器的安全限制",
-    "description": "将当前生效的限制与每台构建服务器在运行应用的同时能承受的值进行比较。",
-    "loadError": "无法将限制与您的服务器进行比对。",
-    "retry": "重试",
-    "empty": "还没有构建服务器上报数据。",
-    "freeMemory": "可用于构建的空闲内存：{{value}} MB",
-    "unknownSize": "此服务器尚未上报其规格，因此无法评估其限制。",
-    "exhausted": "此处的空闲内存不足以运行一次构建。请释放内存，或在其他服务器上构建。",
-    "exhaustedLink": "打开服务器",
-    "notEnforced": "此服务器无法应用 CPU 和内存上限，因此这两项限制在此不起作用。",
-    "capsUnknown": "尚未确认此服务器会应用 CPU 和内存上限。",
-    "fix": "使用安全限制",
+    "title": "Safe limits for your servers",
+    "description": "Compares the limits in effect with what each build server can take next to its apps.",
+    "loadError": "Could not check the limits against your servers.",
+    "retry": "Try again",
+    "empty": "No build server has reported in yet.",
+    "freeMemory": "{{value}} MB free for builds",
+    "unknownSize": "This server has not reported its size, so its limits cannot be judged.",
+    "exhausted": "There is not enough free memory for one build here. Free some memory, or build on another server.",
+    "exhaustedLink": "Open servers",
+    "notEnforced": "This server cannot apply CPU and memory caps, so those two limits do nothing here.",
+    "capsUnknown": "It is not confirmed that this server applies CPU and memory caps.",
+    "fix": "Use safe limits",
     "level": {
-      "safe": "安全",
-      "custom": "自定义",
-      "danger": "不安全"
+      "safe": "Safe",
+      "custom": "Custom",
+      "danger": "Unsafe"
     },
     "col": {
-      "limit": "限制",
-      "effective": "当前生效",
-      "safe": "安全值",
-      "ceiling": "上限",
-      "current": "当前",
-      "next": "新值",
-      "server": "决定值的服务器"
+      "limit": "Limit",
+      "effective": "In effect",
+      "safe": "Safe",
+      "ceiling": "Ceiling",
+      "current": "Now",
+      "next": "New",
+      "server": "Set by server"
     },
     "field": {
-      "max_concurrent": "并发构建数",
-      "memory_mb": "每次构建的内存",
-      "cpu_millis": "每次构建的 CPU",
-      "timeout_seconds": "超时",
-      "max_wait_seconds": "最长等待时间",
-      "pressure_shed": "高负载时暂缓构建"
+      "max_concurrent": "Builds at once",
+      "memory_mb": "Memory per build",
+      "cpu_millis": "CPU per build",
+      "timeout_seconds": "Timeout",
+      "max_wait_seconds": "Longest wait",
+      "pressure_shed": "Hold builds under pressure"
     },
     "value": {
-      "none": "无限制",
-      "unknown": "未知",
-      "noRoom": "空间不足",
+      "none": "No limit",
+      "unknown": "Unknown",
+      "noRoom": "No room",
       "memory": "{{value}} MB",
-      "memoryTotal": "所有构建共 {{value}} MB",
-      "cores": "{{value}} 核",
-      "minutes": "{{value}} 分钟"
+      "memoryTotal": "{{value}} MB for all builds",
+      "cores": "{{value}} cores",
+      "minutes": "{{value}} min"
     },
     "dialog": {
-      "title": "使用安全限制",
-      "description": "这些限制适用于所有服务器，因此每项都取最低的安全值。保存后开始的构建会使用新值。",
-      "appsNote": "设有自己构建限制的应用会保留其限制。",
-      "skippedUnknown": "未计入（规格未知）：{{servers}}",
-      "skippedExhausted": "未计入（没有构建空间）：{{servers}}",
-      "notEnforced": "以下服务器不会应用 CPU 和内存上限：{{servers}}",
-      "cancel": "取消",
-      "save": "保存安全限制",
-      "saving": "正在保存..."
+      "title": "Use safe limits",
+      "description": "The limits apply to every server, so each one takes the lowest safe value. Builds that start after saving use them.",
+      "appsNote": "Apps with their own build limits keep them.",
+      "skippedUnknown": "Not counted, size unknown: {{servers}}",
+      "skippedExhausted": "Not counted, no room for a build: {{servers}}",
+      "notEnforced": "CPU and memory caps are not applied on: {{servers}}",
+      "cancel": "Cancel",
+      "save": "Save safe limits",
+      "saving": "Saving..."
     }
   }
 }
