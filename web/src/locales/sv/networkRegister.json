@@ -1,0 +1,40 @@
+{
+  "title": "IP and port register",
+  "description": "Which addresses and ports are in use, and by what.",
+  "inventory": "Server inventory",
+  "exportCsv": "Export CSV",
+  "rootOnly": "Only an admin with root access can see the IP and port register.",
+  "filter": "Filter by address, server, app or port",
+  "noConflicts": "No conflicts found.",
+  "conflict": "Conflict",
+  "addresses": "Addresses",
+  "ports": "Published ports",
+  "thisServer": "This server",
+  "col": {
+    "address": "Address",
+    "scope": "Scope",
+    "source": "Known from",
+    "owner": "Used by",
+    "server": "Server",
+    "port": "Port",
+    "app": "App"
+  },
+  "scope": {
+    "public": "Public",
+    "private": "Private",
+    "shared": "Shared (100.64/10)",
+    "loopback": "Loopback",
+    "link_local": "Link local",
+    "hostname": "Hostname"
+  },
+  "source": {
+    "server": "Server",
+    "mesh": "Mesh",
+    "gear": "Network gear",
+    "provisioned": "Cloud server",
+    "interface": "Network interface"
+  },
+  "conflictsOnly": "Conflicts only",
+  "conflicts_one": "{{count}} conflict found.",
+  "conflicts_other": "{{count}} conflicts found."
+}
