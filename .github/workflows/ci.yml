@@ -400,6 +400,8 @@ jobs:
           COVERPROFILE: coverage-${{ matrix.lane }}.out
           LANE: ${{ matrix.lane }}
           PACKAGES: ${{ matrix.packages }}
+          # Compiling the internal/api tests can outgrow 16 GB of RAM plus 8 GB of swap.
+          CI_SWAP_GB: ${{ startsWith(matrix.lane, 'api-') && '32' || '8' }}
         run: |
           read -r -a packages <<<"$PACKAGES"
           scripts/ci-mem-guard.sh scripts/ci-go-test.sh "$LANE" "${packages[@]}"
@@ -1009,7 +1011,7 @@ jobs:
   # set runs only the tests whose module graph reaches a changed file (config,
   # lockfile and setup changes force the full run), split the same way.
   web-test:
-    name: Web tests (${{ matrix.shard }}/6)
+    name: Web tests (${{ matrix.shard }}/8)
     needs: changes
     if: >-
       ${{ !cancelled() && needs.changes.result == 'success'
@@ -1021,7 +1023,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1048,9 +1050,9 @@ jobs:
         run: |
           report=(--reporter=default --reporter=github-actions --reporter=junit --outputFile.junit=junit.xml)
           if [ "$VITEST" = changed ]; then
-            npm exec --no -- vitest run --changed "$BASE" --shard=${{ matrix.shard }}/6 --passWithNoTests "${report[@]}"
+            npm exec --no -- vitest run --changed "$BASE" --shard=${{ matrix.shard }}/8 --passWithNoTests "${report[@]}"
           else
-            npm exec --no -- vitest run --shard=${{ matrix.shard }}/6 "${report[@]}"
+            npm exec --no -- vitest run --shard=${{ matrix.shard }}/8 "${report[@]}"
           fi
 
       - name: Upload test results to Codecov
