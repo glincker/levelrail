@@ -1,278 +1,274 @@
 {
   "redeploy": {
-    "button": "Redéployer",
-    "label": "Redéployer {{name}}"
+    "button": "Deploy again",
+    "label": "Deploy {{name}} again"
   },
   "queue": {
-    "button": "Reprendre",
-    "by": "Mise en pause par {{actor}}",
-    "byWithReason": "Mise en pause par {{actor}} : {{reason}}"
+    "button": "Resume",
+    "by": "Paused by {{actor}}",
+    "byWithReason": "Paused by {{actor}}: {{reason}}"
   },
   "task": {
-    "button": "Relancer",
-    "label": "Relancer la tâche de {{name}}",
-    "lastError": "Dernière erreur : {{error}}",
-    "started": "Exécution lancée"
+    "button": "Run again",
+    "label": "Run the task of {{name}} again",
+    "lastError": "Last error: {{error}}",
+    "started": "Run started"
   },
   "plugin": {
-    "button": "Redémarrer",
-    "label": "Redémarrer le plugin {{name}}"
+    "button": "Restart",
+    "label": "Restart plugin {{name}}"
   },
   "rebuild": {
-    "button": "Tout reconstruire"
+    "button": "Rebuild all"
   },
   "channel": {
-    "button": "Envoyer un test",
-    "label": "Envoyer un test à {{name}}",
-    "sent": "Test envoyé"
+    "button": "Send test",
+    "label": "Send a test to {{name}}",
+    "sent": "Test sent"
   },
   "protect": {
-    "button": "Tout protéger"
+    "button": "Protect all"
   },
   "webhook": {
-    "button": "Renvoyer les échecs",
-    "label": "Renvoyer les événements échoués de {{name}}"
+    "button": "Resend failed",
+    "label": "Resend the failed events of {{name}}"
   },
   "backup": {
-    "button": "Sauvegarder",
-    "label": "Sauvegarder {{name}} maintenant",
-    "started": "Sauvegarde lancée"
+    "button": "Back up now",
+    "label": "Back up {{name}} now",
+    "started": "Backup started"
   },
   "agent": {
-    "button": "Mettre à jour l'agent",
-    "queued": "Mise à jour mise en file",
-    "confirmTitle": "Mettre à jour cet agent ?",
-    "confirmBody": "Met en file une mise à jour pour ce serveur, même si ses mises à jour sont suspendues. Les mises à jour automatiques ne changent pas."
+    "button": "Update agent",
+    "queued": "Update queued",
+    "confirmTitle": "Update this agent?",
+    "confirmBody": "Queues one update for this server, even if updates are held for it. Automatic updates stay as they are."
   },
   "maintenance": {
-    "button": "Terminer la maintenance",
-    "label": "Terminer la maintenance de {{domain}}",
-    "confirmTitle": "Terminer la maintenance de {{domain}} ?",
-    "confirmBody": "Les visiteurs accèdent de nouveau à l'application au lieu de la page de maintenance."
+    "button": "End maintenance",
+    "label": "End maintenance on {{domain}}",
+    "confirmTitle": "End maintenance on {{domain}}?",
+    "confirmBody": "Visitors reach the app again instead of the maintenance page."
   },
   "pipeline": {
-    "button": "Relancer",
-    "label": "Relancer le pipeline {{name}}",
-    "started": "Exécution démarrée"
+    "button": "Run again",
+    "label": "Run pipeline {{name}} again",
+    "started": "Run started"
   },
   "sqlSchedule": {
-    "button": "Reprendre",
-    "label": "Reprendre la planification SQL en pause sur {{name}}"
+    "button": "Resume",
+    "label": "Resume the paused SQL schedule on {{name}}"
   },
   "statusWebhook": {
-    "button": "Reprendre",
-    "label": "Reprendre le webhook de statut {{name}}"
+    "button": "Resume",
+    "label": "Resume the status webhook {{name}}"
   },
   "patches": {
-    "button": "Appliquer les correctifs",
-    "confirmTitle": "Appliquer les correctifs de sécurité des bases de données ?",
-    "confirmBody": "Chaque base avec une nouvelle version est sauvegardée, mise à niveau et redémarrée.",
-    "reading": "{{name}} : lecture des versions",
-    "unreadable": "{{name}} : ignorée, mises à niveau illisibles : {{error}}",
-    "line": "{{name}} : {{from}} vers {{to}}",
+    "button": "Apply patches",
+    "confirmTitle": "Apply database security patches?",
+    "confirmBody": "Each database listed with a new version is backed up, upgraded and restarted.",
+    "reading": "{{name}}: reading versions",
+    "unreadable": "{{name}}: skipped, could not read upgrades: {{error}}",
+    "line": "{{name}}: {{from}} to {{to}}",
     "skip": {
-      "active": "{{name}} : ignorée, une mise à niveau est déjà en cours",
-      "blocked": "{{name}} : ignorée, bloquée : {{detail}}",
-      "none": "{{name}} : ignorée, aucun correctif de sécurité sur la version majeure actuelle"
+      "active": "{{name}}: skipped, an upgrade is already running",
+      "blocked": "{{name}}: skipped, blocked: {{detail}}",
+      "none": "{{name}}: skipped, no security patch on the current major version"
     },
-    "failed": "Mises à niveau lancées : {{started}}. Non lancées : {{names}}",
-    "started_one": "{{count}} mise à niveau lancée",
-    "started_other": "{{count}} mises à niveau lancées"
+    "failed": "Upgrades started: {{started}}. Not started: {{names}}",
+    "started_one": "{{count}} upgrade started",
+    "started_other": "{{count}} upgrades started"
   },
   "address": {
-    "button": "Corriger l'adresse",
-    "label": "Corriger l'adresse de {{name}}"
+    "button": "Fix address",
+    "label": "Fix the address of {{name}}"
   },
   "drain": {
-    "uncordon": "Réactiver",
-    "uncordonLabel": "Réactiver {{name}}",
-    "again": "Vider à nouveau",
-    "againLabel": "Vider à nouveau {{name}}",
-    "confirmTitle": "Réactiver {{name}} ?",
-    "confirmBody": "Le serveur accepte de nouveau des applications et des bases. Ce qui a déjà été déplacé reste en place."
+    "uncordon": "Uncordon",
+    "uncordonLabel": "Uncordon {{name}}",
+    "again": "Drain again",
+    "againLabel": "Drain {{name}} again",
+    "confirmTitle": "Uncordon {{name}}?",
+    "confirmBody": "The server accepts new apps and databases again. What already moved stays where it is."
   },
   "upgrade": {
-    "button": "Réessayer",
-    "label": "Réessayer la mise à niveau vers {{version}}",
-    "confirmTitle": "Réessayer la mise à niveau vers {{version}} ?",
-    "confirmBody": "Le plan de contrôle relance la mise à niveau et redémarre.",
-    "started": "Mise à niveau lancée",
-    "openUpdates": "Ouvrir les mises à jour"
+    "button": "Retry",
+    "label": "Retry the upgrade to {{version}}",
+    "confirmTitle": "Retry the upgrade to {{version}}?",
+    "confirmBody": "The control plane runs the upgrade again and restarts.",
+    "started": "Upgrade started",
+    "openUpdates": "Open Updates"
   },
   "indexes": {
-    "button": "Reconstruire les index",
-    "label": "Reconstruire les index de {{name}}"
+    "button": "Rebuild indexes",
+    "label": "Rebuild the indexes of {{name}}"
   },
   "copy": {
-    "button": "Recréer la copie",
-    "label": "Recréer la copie de lecture de {{name}}",
-    "working": "Recréation de la copie",
-    "confirmTitle": "Recréer la copie de lecture de {{name}} ?",
-    "confirmBody": "La copie est supprimée puis ajoutée sur le même serveur. Il n’y a pas de redondance tant que la nouvelle copie n’a pas rattrapé son retard.",
-    "started": "Ajout de la copie de lecture de {{name}} en cours",
-    "notRemoved": "La copie n’a pas été supprimée"
+    "button": "Recreate copy",
+    "label": "Recreate the read copy of {{name}}",
+    "working": "Recreating copy",
+    "confirmTitle": "Recreate the read copy of {{name}}?",
+    "confirmBody": "The copy is removed and added again on the same server. There is no redundancy until the new copy catches up.",
+    "started": "Read copy of {{name}} is being added",
+    "notRemoved": "The copy was not removed"
   },
   "tokens": {
-    "button": "Supprimer les expirés",
-    "confirmTitle": "Supprimer les jetons API expirés ?",
-    "confirmBody": "Ces jetons sont révoqués. Les requêtes qui les utilisent sont déjà refusées.",
-    "failed": "Supprimés : {{removed}}. Non supprimés : {{names}}",
-    "removed_one": "{{count}} jeton supprimé",
-    "removed_other": "{{count}} jetons supprimés"
+    "button": "Remove expired",
+    "confirmTitle": "Remove expired API tokens?",
+    "confirmBody": "These tokens are revoked. Requests with them are already rejected.",
+    "failed": "Removed: {{removed}}. Not removed: {{names}}",
+    "removed_one": "{{count}} token removed",
+    "removed_other": "{{count}} tokens removed"
   },
   "retryCert": {
-    "button": "Redemander",
-    "pending": "Demande en cours...",
-    "requested": "Certificat demandé."
+    "button": "Request again",
+    "pending": "Requesting...",
+    "requested": "Certificate requested."
   },
   "restoreTests": {
-    "button": "Lancer les tests de restauration",
-    "started": "Tests de restauration lancés",
-    "running": "Un test de restauration est déjà en cours",
-    "skipped": "Stockés sur ce serveur, non testables : {{names}}",
-    "partial": "{{started}} sur {{total}} lancés. {{error}}"
+    "button": "Run restore tests",
+    "started": "Restore tests started",
+    "running": "A restore test is already running",
+    "skipped": "Stored on this server, not testable: {{names}}",
+    "partial": "Started {{started}} of {{total}}. {{error}}"
   },
   "securityTxt": {
-    "button": "Prolonger d’un an",
-    "title": "Prolonger le security.txt de {{domain}} ?",
-    "description": "La ligne Expires passe au {{date}}. Rien d’autre ne change dans le fichier.",
-    "confirm": "Enregistrer la date",
-    "signed": "Ce fichier est signé avec PGP, le modifier casserait la signature. Signez une nouvelle copie et enregistrez-la sur la page du domaine.",
-    "open": "Ouvrir le domaine"
+    "button": "Extend one year",
+    "title": "Extend security.txt of {{domain}}?",
+    "description": "The Expires line changes to {{date}}. Nothing else in the file changes.",
+    "confirm": "Save new date",
+    "signed": "This file is PGP signed, so an edit would break the signature. Sign a new copy and save it on the domain page.",
+    "open": "Open the domain"
   },
   "stackSync": {
-    "button": "Revérifier Git",
-    "label": "Revérifier Git pour la stack {{name}}",
-    "confirmTitle": "Vérifier et appliquer la pile {{name}} ?",
-    "confirmBody": "L'application est désormais activée : vérifier Git applique aussi le dernier commit à la pile.",
-    "confirm": "Vérifier et appliquer"
+    "button": "Check Git again",
+    "label": "Check Git again for stack {{name}}",
+    "confirmTitle": "Check and apply stack {{name}}?",
+    "confirmBody": "Apply is now on, so checking Git also applies the latest commit to the stack.",
+    "confirm": "Check and apply"
   },
   "pluginSource": {
-    "button": "Revérifier la source",
-    "label": "Revérifier la source de plugins {{name}}"
+    "button": "Check source again",
+    "label": "Check plugin source {{name}} again"
   },
   "rollback": {
-    "button": "Revenir en arrière",
-    "label": "Revenir en arrière pour {{name}}",
-    "confirmTitle": "Revenir à {{release}} pour {{name}} ?",
-    "confirmBody": "L'application est redéployée avec {{image}}, déployée pour la première fois le {{date}}. Sa configuration enregistrée est aussi restaurée, pas seulement l'image.",
-    "started": "Retour en arrière lancé",
-    "pending": "En attente d'approbation"
+    "button": "Roll back",
+    "label": "Roll back {{name}}",
+    "confirmTitle": "Roll back {{name}} to {{release}}?",
+    "confirmBody": "The app is redeployed with {{image}}, first deployed {{date}}. Its saved config is restored too, not only the image.",
+    "started": "Rollback started",
+    "pending": "Waiting for approval"
   },
   "rotateWebhook": {
-    "button": "Renouveler le secret",
-    "label": "Renouveler le secret du webhook de {{name}}"
+    "button": "Rotate secret",
+    "label": "Rotate the webhook secret for {{name}}"
   },
   "capacity": {
-    "open": "Ouvrir le serveur",
-    "label": "Ouvrir le serveur {{name}}"
+    "open": "Open server",
+    "label": "Open server {{name}}"
   },
   "restartPending": {
-    "button": "Redémarrer pour appliquer",
-    "label": "Redémarrer {{name}} pour appliquer les changements enregistrés",
-    "started": "Redémarrage lancé"
+    "button": "Restart to apply",
+    "label": "Restart {{name}} to apply its saved changes",
+    "started": "Restart started"
   },
   "rehearsal": {
-    "button": "Lancer une répétition",
-    "started": "Répétition lancée",
-    "running": "Une répétition est déjà en cours"
+    "button": "Run rehearsal",
+    "started": "Rehearsal started",
+    "running": "A rehearsal is already running"
   },
   "unusedToken": {
-    "button": "Révoquer",
-    "label": "Révoquer le jeton inutilisé {{name}}",
-    "confirmTitle": "Révoquer le jeton {{name}} ?",
-    "confirmBody": "Le jeton {{id}} cesse de fonctionner immédiatement. Tout ce qui l'utilise encore sera refusé."
+    "button": "Revoke",
+    "label": "Revoke the unused token {{name}}",
+    "confirmTitle": "Revoke token {{name}}?",
+    "confirmBody": "Token {{id}} stops working at once. Anything still using it is rejected."
   },
   "pausedBackup": {
-    "button": "Reprendre les sauvegardes",
-    "label": "Reprendre les sauvegardes de {{name}}"
+    "button": "Resume backups",
+    "label": "Resume backups of {{name}}"
   },
   "pausedMonitor": {
-    "button": "Reprendre le moniteur",
-    "label": "Reprendre le moniteur {{name}}"
+    "button": "Resume monitor",
+    "label": "Resume monitor {{name}}"
   },
   "disabledTask": {
-    "button": "Activer la tâche",
-    "label": "Activer la tâche de {{name}}"
+    "button": "Enable task",
+    "label": "Enable the task of {{name}}"
   },
   "sleepRun": {
-    "button": "Relancer",
-    "label": "Relancer {{name}}",
-    "title": "Relancer {{name}} ?",
-    "description": "Les applications de la planification sont arrêtées maintenant. Elles restent arrêtées jusqu'à leur réveil."
+    "button": "Run again",
+    "label": "Run {{name}} again",
+    "title": "Run {{name}} again?",
+    "description": "This stops the apps in the schedule now. They stay stopped until they are woken."
   },
   "bucketResend": {
-    "button": "Renvoyer les échecs",
-    "label": "Renvoyer les livraisons en échec de {{name}}"
+    "button": "Resend failed",
+    "label": "Resend failed deliveries to {{name}}"
   },
   "logBudget": {
-    "button": "Doubler le budget",
-    "label": "Doubler le budget de journaux de {{name}}",
-    "title": "Doubler le budget de journaux de {{name}} ?",
-    "description": "Le budget passe de {{from}} Mio à {{to}} Mio. Aucun journal n’est supprimé."
+    "button": "Double the budget",
+    "label": "Double the log budget of {{name}}",
+    "title": "Double the log budget of {{name}}?",
+    "description": "The budget changes from {{from}} MiB to {{to}} MiB. No logs are trimmed."
   },
   "swap": {
-    "button": "Ajouter du swap"
+    "button": "Add swap"
   },
   "missedLogs": {
-    "button": "Envoyer les lignes manquées",
-    "label": "Envoyer les lignes manquées de {{name}}",
-    "title": "Envoyer les lignes manquées de {{name}} ?",
-    "description_one": "{{count}} ligne sera envoyée à {{host}}. Certaines lignes peuvent arriver deux fois.",
-    "description_many": "{{count}} lignes seront envoyées à {{host}}. Certaines lignes peuvent arriver deux fois.",
-    "description_other": "{{count}} lignes seront envoyées à {{host}}. Certaines lignes peuvent arriver deux fois.",
-    "descriptionNoHost_one": "{{count}} ligne sera envoyée à la destination des journaux. Certaines lignes peuvent arriver deux fois.",
-    "descriptionNoHost_many": "{{count}} lignes seront envoyées à la destination des journaux. Certaines lignes peuvent arriver deux fois.",
-    "descriptionNoHost_other": "{{count}} lignes seront envoyées à la destination des journaux. Certaines lignes peuvent arriver deux fois."
+    "button": "Send missed lines",
+    "label": "Send the missed lines of {{name}}",
+    "title": "Send the missed lines of {{name}}?",
+    "description_one": "{{count}} line will be sent to {{host}}. Some lines may arrive twice.",
+    "description_other": "{{count}} lines will be sent to {{host}}. Some lines may arrive twice.",
+    "descriptionNoHost_one": "{{count}} line will be sent to the drain. Some lines may arrive twice.",
+    "descriptionNoHost_other": "{{count}} lines will be sent to the drain. Some lines may arrive twice."
   },
   "pipelineSync": {
-    "button": "Synchroniser à nouveau",
-    "label": "Synchroniser à nouveau les pipelines de {{name}}"
+    "button": "Sync again",
+    "label": "Sync the pipelines of {{name}} again"
   },
   "bucketExpiry": {
-    "button": "Lancer l'expiration",
-    "label": "Lancer maintenant l'expiration de {{name}}",
-    "title": "Lancer maintenant l'expiration de {{name}} ?",
-    "description": "Les objets plus anciens que la règle d'expiration seront supprimés. Cette action est irréversible."
+    "button": "Run expiry now",
+    "label": "Run expiry now for {{name}}",
+    "title": "Run expiry for {{name}} now?",
+    "description": "Objects older than the expiry rule will be deleted. This cannot be undone."
   },
   "functionQueue": {
-    "button": "Réessayer",
-    "label": "Réessayer les appels échoués de {{name}}",
-    "queued_one": "{{count}} appel remis en file",
-    "queued_many": "{{count}} appels remis en file",
-    "queued_other": "{{count}} appels remis en file"
+    "button": "Retry",
+    "label": "Retry the failed calls of {{name}}",
+    "queued_one": "{{count}} call queued again",
+    "queued_other": "{{count}} calls queued again"
   },
   "approval": {
-    "approve": "Approuver",
-    "reject": "Rejeter",
-    "approveLabel": "Approuver l’exécution {{number}} de {{name}}",
-    "rejectLabel": "Rejeter l’exécution {{number}} de {{name}}",
-    "approveTitle": "Approuver l’exécution {{number}} de {{pipeline}} ?",
-    "rejectTitle": "Rejeter l’exécution {{number}} de {{pipeline}} ?",
-    "approveBody": "L’exécution de {{name}} continue après ce contrôle.",
-    "rejectBody": "L’exécution de {{name}} s’arrête à ce contrôle.",
-    "approved": "Approuvée",
-    "rejected": "Rejetée"
+    "approve": "Approve",
+    "reject": "Reject",
+    "approveLabel": "Approve run {{number}} of {{name}}",
+    "rejectLabel": "Reject run {{number}} of {{name}}",
+    "approveTitle": "Approve run {{number}} of {{pipeline}}?",
+    "rejectTitle": "Reject run {{number}} of {{pipeline}}?",
+    "approveBody": "The run of {{name}} continues past this gate.",
+    "rejectBody": "The run of {{name}} stops at this gate.",
+    "approved": "Approved",
+    "rejected": "Rejected"
   },
   "mail": {
-    "button": "Réessayer",
-    "label": "Réessayer les e-mails bloqués de {{name}}",
-    "sent_one": "{{count}} message renvoyé",
-    "sent_many": "{{count}} messages renvoyés",
-    "sent_other": "{{count}} messages renvoyés"
+    "button": "Retry",
+    "label": "Retry the stuck mail of {{name}}",
+    "sent_one": "{{count}} message sent again",
+    "sent_other": "{{count}} messages sent again"
   },
   "drainCredential": {
-    "button": "Mettre à jour le secret",
-    "label": "Mettre à jour le secret du transfert de logs de {{name}}",
-    "title": "Mettre à jour le secret du transfert de logs de {{name}}",
-    "destination": "Type {{type}}, destination {{target}}",
-    "header": "En-tête {{name}}",
-    "user": "Utilisateur {{name}}",
-    "replaces": "Le secret enregistré est remplacé et ne peut pas être affiché. Les autres réglages sont conservés.",
-    "field": "Nouveau secret",
-    "none": "Ce transfert n'a aucun secret enregistré. Modifiez ses réglages dans l'onglet Intégrations de l'application.",
-    "changed": "Les réglages du transfert ont changé depuis l'ouverture. Vérifiez-les puis enregistrez à nouveau.",
-    "save": "Enregistrer le secret",
-    "saved": "Secret enregistré"
+    "button": "Update credential",
+    "label": "Update the log drain credential of {{name}}",
+    "title": "Update the log drain credential of {{name}}",
+    "destination": "Sink {{type}}, destination {{target}}",
+    "header": "Header {{name}}",
+    "user": "User {{name}}",
+    "replaces": "The stored credential is replaced and cannot be shown. All other settings stay.",
+    "field": "New credential",
+    "none": "This drain has no stored credential. Change its settings on the Integrations tab of the app.",
+    "changed": "The drain settings changed since you opened this. Check them and save again.",
+    "save": "Save credential",
+    "saved": "Credential saved"
   }
 }
