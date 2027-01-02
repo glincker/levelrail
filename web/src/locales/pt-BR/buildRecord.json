@@ -1,9 +1,9 @@
 {
-  "builtOnSigned": "Compilado em {{runner}}, assinado",
+  "builtOnSigned": "Built on {{runner}}, signed",
   "digest": "Digest",
-  "source": "Origem",
-  "trust": "Confiança do builder",
-  "key": "Chave",
-  "signature": "Assinatura",
-  "signedAt": "Assinado"
+  "source": "Source",
+  "trust": "Builder trust",
+  "key": "Key",
+  "signature": "Signature",
+  "signedAt": "Signed"
 }
