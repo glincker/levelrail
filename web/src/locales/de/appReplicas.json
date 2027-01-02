@@ -1,14 +1,14 @@
 {
   "server": "Server",
-  "running": "{{running}} von {{desired}} laufen",
-  "short": "Nur {{running}} von {{desired}} Kopien laufen. Grund: {{reason}}",
-  "shortNoReason": "Nur {{running}} von {{desired}} Kopien laufen. Der Server hat noch keinen Grund gemeldet.",
-  "allOnOne": "Alle {{n}} Kopien laufen auf einem Server. Fällt dieser Server aus, fällt auch die App aus.",
+  "running": "{{running}} of {{desired}} running",
+  "short": "Only {{running}} of {{desired}} copies are running. Reason: {{reason}}",
+  "shortNoReason": "Only {{running}} of {{desired}} copies are running. The server has not reported why yet.",
+  "allOnOne": "All {{n}} copies run on one server. If that server goes down, the app goes down with it.",
   "lbReason": {
-    "UpstreamsDegraded": "Einige Kopien sind nicht im Pool",
-    "ServingPreviousRelease": "Vorheriges Release wird ausgeliefert",
-    "NoUpstreams": "Keine laufende Kopie erreichbar",
-    "Pending": "Noch nicht geprüft"
+    "UpstreamsDegraded": "Some copies are not in the pool",
+    "ServingPreviousRelease": "Serving the previous release",
+    "NoUpstreams": "No running copy is reachable",
+    "Pending": "Not checked yet"
   },
-  "placementLink": "Server prüfen"
+  "placementLink": "Check your servers"
 }
