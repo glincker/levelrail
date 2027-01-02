@@ -1,258 +1,251 @@
 {
-  "title": "Formulários",
-  "description": "Colete envios dos formulários HTML do seu site estático. Cada formulário recebe um endpoint público para receber os envios.",
-  "loading": "Carregando formulários",
-  "loadError": "Não foi possível carregar os formulários.",
-  "retry": "Tentar novamente",
-  "new": "Novo formulário",
+  "title": "Forms",
+  "description": "Collect submissions from the HTML forms on your static site. Each form gets a public endpoint to post to.",
+  "loading": "Loading forms",
+  "loadError": "Could not load forms.",
+  "retry": "Try again",
+  "new": "New form",
   "create": {
-    "title": "Novo formulário",
-    "description": "Escolha um nome curto. Ele passa a fazer parte do endereço do endpoint e não pode ser alterado depois.",
-    "name": "Nome do formulário",
-    "namePlaceholder": "contato",
-    "submit": "Criar formulário",
-    "submitting": "Criando"
+    "title": "New form",
+    "description": "Pick a short name. It becomes part of the endpoint address and cannot be changed later.",
+    "name": "Form name",
+    "namePlaceholder": "contact",
+    "submit": "Create form",
+    "submitting": "Creating"
   },
-  "empty": {
-    "title": "Nenhum formulário ainda",
-    "description": "Crie um formulário, desenhe os campos, cole o snippet no seu site e os envios chegam aqui.",
-    "cta": "Crie seu primeiro formulário"
-  },
-  "endpoint": "Endpoint",
-  "snippet": "Snippet HTML",
-  "copy": "Copiar",
-  "copied": "Copiado",
-  "copyFailed": "Não foi possível copiar",
-  "counts": "{{total}} envios, {{spam}} spam",
-  "settings": {
-    "title": "Configurações",
-    "redirect": "Redirecionar após o envio",
-    "redirectHint": "Os navegadores são enviados para cá após um envio. Deixe vazio para mostrar uma página simples de agradecimento.",
-    "honeypot": "Campo armadilha de spam",
-    "honeypotHint": "Um campo oculto que visitantes reais deixam vazio. Envios que o preenchem são mantidos como spam e nunca notificam você.",
-    "channels": "Notificar em novos envios",
-    "noChannels": "Nenhum canal de notificação foi configurado ainda. Adicione um em Alertas para ser avisado sobre novos envios.",
-    "save": "Salvar configurações",
-    "saving": "Salvando",
-    "saved": "Configurações do formulário salvas."
-  },
-  "delete": {
-    "button": "Excluir formulário",
-    "title": "Excluir este formulário?",
-    "description": "O endpoint deixa de aceitar envios imediatamente.",
-    "consequence": "Todos os envios armazenados deste formulário são excluídos e não podem ser recuperados.",
-    "confirm": "Excluir formulário",
-    "pending": "Excluindo"
-  },
-  "retention": "Os envios são excluídos após {{days}} dias. Apenas um hash com salt do endereço do remetente é armazenado, nunca o endereço.",
-  "inbox": {
-    "title": "Caixa de entrada",
-    "search": "Pesquisar envios",
-    "filterAll": "Todos",
-    "filterInbox": "Não é spam",
-    "filterSpam": "Spam",
-    "export": "Exportar CSV",
-    "loading": "Carregando envios",
-    "loadError": "Não foi possível carregar os envios.",
-    "emptyTitle": "Nenhum envio ainda",
-    "emptyDescription": "Envie para o endpoint acima, ou faça um teste a partir do seu site, e ele aparece aqui.",
-    "noMatchTitle": "Nada corresponde",
-    "noMatchDescription": "Tente outra pesquisa ou outro filtro.",
-    "spamBadge": "Spam",
-    "markSpam": "Marcar como spam",
-    "markNotSpam": "Não é spam",
-    "remove": "Excluir",
-    "actionFailed": "Essa alteração não foi salva.",
-    "loadMore": "Carregar mais",
-    "reason": {
-      "honeypot": "Preencheu a armadilha de spam",
-      "too_many_links": "Links demais",
-      "empty": "Sem campos",
-      "manual": "Marcado por você"
+  "recipes": {
+    "title": "Start from a recipe (optional)",
+    "contact": {
+      "title": "Contact form to email",
+      "body": "Name, email and message. Notifies your email channel."
     },
-    "testBadge": "Teste",
-    "bulk": {
-      "label": "Ações em lote",
-      "selectShown": "Selecionar tudo que aparece",
-      "select": "Selecionar o envio {{id}} de {{time}}",
-      "selected": "{{selected}} de {{shown}} exibidos selecionados.",
-      "moreNotLoaded": "Envios mais antigos não foram carregados e não estão incluídos.",
-      "deleteTitle_one": "Excluir {{count}} envio de {{form}}?",
-      "deleteTitle_many": "Excluir {{count}} envios de {{form}}?",
-      "deleteTitle_other": "Excluir {{count}} envios de {{form}}?",
-      "deleteBody": "Não é possível desfazer.",
-      "deleteConfirm_one": "Excluir {{count}} envio",
-      "deleteConfirm_many": "Excluir {{count}} envios",
-      "deleteConfirm_other": "Excluir {{count}} envios",
-      "exportFirst": "Antes, exportar esta pesquisa em CSV",
-      "title": {
-        "spam": "Marcando como spam em {{form}}",
-        "unspam": "Marcando como não spam em {{form}}",
-        "delete": "Excluindo de {{form}}"
-      },
-      "progress": "{{sent}} de {{total}} enviadas",
-      "keepOpen": "Mantenha esta página aberta até o fim.",
-      "done": {
-        "spam_one": "{{count}} envio marcado como spam.",
-        "spam_many": "{{count}} envios marcados como spam.",
-        "spam_other": "{{count}} envios marcados como spam.",
-        "unspam_one": "{{count}} envio marcado como não spam.",
-        "unspam_many": "{{count}} envios marcados como não spam.",
-        "unspam_other": "{{count}} envios marcados como não spam.",
-        "delete_one": "{{count}} envio excluído.",
-        "delete_many": "{{count}} envios excluídos.",
-        "delete_other": "{{count}} envios excluídos."
-      },
-      "gone_one": "{{count}} já não existia e não foi contado.",
-      "gone_many": "{{count}} já não existiam e não foram contados.",
-      "gone_other": "{{count}} já não existiam e não foram contados.",
-      "left_one": "{{count}} não foi confirmado.",
-      "left_many": "{{count}} não foram confirmados.",
-      "left_other": "{{count}} não foram confirmados.",
-      "stopped": {
-        "auth": "Interrompido: você saiu da conta. O restante não foi enviado.",
-        "forbidden": "Interrompido: você não tem permissão para alterar este formulário. O restante não foi enviado.",
-        "limited": "Interrompido: muitas solicitações. Aguarde e tente o restante novamente."
-      },
-      "state": {
-        "gone": "Já não existia",
-        "refused": "Recusado",
-        "unclear": "Incerto, confira a caixa de entrada",
-        "notSent": "Não enviado"
-      },
-      "item": "Envio {{id}}, {{time}}:",
-      "close": "Fechar",
-      "leaveTitle": "Parar esta operação?",
-      "leaveBody": "Solicitações ainda não enviadas não serão enviadas. A que está em andamento pode terminar.",
-      "leave": "Parar e sair",
-      "stay": "Continuar"
+    "newsletter": {
+      "title": "Newsletter signup",
+      "body": "One email field. Export the list as CSV."
+    },
+    "feedback": {
+      "title": "Feedback to Slack",
+      "body": "A message and optional email. Notifies your Slack channel."
     }
   },
-  "betaHint": "Beta: a captura de formulários funciona, mas o designer e os limites ainda estão mudando.",
-  "intro": "Sites estáticos não podem executar código de servidor. Formulários dá ao seu site um endpoint público que armazena os envios.",
-  "howItWorks": "Como funciona",
+  "empty": {
+    "title": "No forms yet",
+    "description": "Create a form, design its fields, paste the snippet into your site, and submissions land here.",
+    "cta": "Create your first form"
+  },
+  "endpoint": "Endpoint",
+  "snippet": "HTML snippet",
+  "copy": "Copy",
+  "copied": "Copied",
+  "copyFailed": "Could not copy",
+  "counts": "{{total}} submissions, {{spam}} spam",
+  "settings": {
+    "title": "Settings",
+    "redirect": "Redirect after submit",
+    "redirectHint": "Browsers are sent here after a post. Leave empty to show a plain thank-you page.",
+    "honeypot": "Spam trap field",
+    "honeypotHint": "A hidden field real visitors leave empty. Posts that fill it are kept as spam and never notify you.",
+    "channels": "Notify on new submissions",
+    "noChannels": "No notification channels are set up yet. Add one under Alerts to be told about new submissions.",
+    "save": "Save settings",
+    "saving": "Saving",
+    "saved": "Form settings saved."
+  },
+  "delete": {
+    "button": "Delete form",
+    "title": "Delete this form?",
+    "description": "The endpoint stops accepting posts right away.",
+    "consequence": "All stored submissions for this form are deleted and cannot be recovered.",
+    "confirm": "Delete form",
+    "pending": "Deleting"
+  },
+  "retention": "Submissions are deleted after {{days}} days. Only a salted hash of the sender address is stored, never the address.",
+  "inbox": {
+    "title": "Inbox",
+    "search": "Search submissions",
+    "filterAll": "All",
+    "filterInbox": "Not spam",
+    "filterSpam": "Spam",
+    "export": "Export CSV",
+    "loading": "Loading submissions",
+    "loadError": "Could not load submissions.",
+    "emptyTitle": "No submissions yet",
+    "emptyDescription": "Post to the endpoint above, or send a test from your site, and it appears here.",
+    "noMatchTitle": "Nothing matches",
+    "noMatchDescription": "Try a different search or filter.",
+    "spamBadge": "Spam",
+    "markSpam": "Mark as spam",
+    "markNotSpam": "Not spam",
+    "remove": "Delete",
+    "actionFailed": "That change did not save.",
+    "loadMore": "Load more",
+    "reason": {
+      "honeypot": "Filled the spam trap",
+      "too_many_links": "Too many links",
+      "empty": "No fields",
+      "manual": "Marked by you"
+    },
+    "testBadge": "Test",
+    "bulk": {
+      "label": "Bulk actions",
+      "selectShown": "Select all shown",
+      "select": "Select submission {{id}} from {{time}}",
+      "selected": "{{selected}} of {{shown}} shown selected.",
+      "moreNotLoaded": "Older submissions are not loaded and not included.",
+      "deleteBody": "This cannot be undone.",
+      "exportFirst": "Export CSV of this search first",
+      "title": {
+        "spam": "Marking as spam in {{form}}",
+        "unspam": "Marking as not spam in {{form}}",
+        "delete": "Deleting from {{form}}"
+      },
+      "progress": "{{sent}} of {{total}} sent",
+      "keepOpen": "Keep this page open until the run ends.",
+      "done": {
+        "spam_one": "Marked {{count}} submission as spam.",
+        "spam_other": "Marked {{count}} submissions as spam.",
+        "unspam_one": "Marked {{count}} submission as not spam.",
+        "unspam_other": "Marked {{count}} submissions as not spam.",
+        "delete_one": "Deleted {{count}} submission.",
+        "delete_other": "Deleted {{count}} submissions."
+      },
+      "stopped": {
+        "auth": "Stopped: you are signed out. The rest were not sent.",
+        "forbidden": "Stopped: you are not allowed to change this form. The rest were not sent.",
+        "limited": "Stopped: too many requests. Wait a moment, then try the rest again."
+      },
+      "state": {
+        "gone": "Already gone",
+        "refused": "Refused",
+        "unclear": "Unclear, check the inbox",
+        "notSent": "Not sent"
+      },
+      "item": "Submission {{id}}, {{time}}:",
+      "close": "Close",
+      "leaveTitle": "Stop this run?",
+      "leaveBody": "Requests not sent yet will not be sent. The one in progress may still finish.",
+      "leave": "Stop and leave",
+      "stay": "Keep running",
+      "deleteTitle_one": "Delete {{count}} submission from {{form}}?",
+      "deleteTitle_other": "Delete {{count}} submissions from {{form}}?",
+      "deleteConfirm_one": "Delete {{count}} submission",
+      "deleteConfirm_other": "Delete {{count}} submissions",
+      "gone_one": "{{count}} was already gone and is not counted.",
+      "gone_other": "{{count}} were already gone and are not counted.",
+      "left_one": "{{count}} was not confirmed.",
+      "left_other": "{{count}} were not confirmed."
+    }
+  },
+  "betaHint": "Beta: form capture works, but its designer and limits are still changing.",
+  "intro": "Static sites cannot run server code. Forms gives your site a public endpoint that stores submissions.",
+  "howItWorks": "How it works",
   "hero": {
-    "alt": "Um visitante preenche um formulário no seu site e pressiona Enviar. O envio chega ao seu endpoint do Levelrail, aparece na caixa de entrada e dispara uma notificação.",
-    "caption": "Desenhe um formulário, cole-o no seu site estático e leia os envios aqui.",
-    "site": "Seu site",
+    "alt": "A visitor fills in a form on your site and presses Send. The submission travels to your Levelrail endpoint, appears in the inbox and triggers a notification.",
+    "caption": "Design a form, paste it into your static site, and read submissions here.",
+    "site": "Your site",
     "endpoint": "Endpoint",
-    "inbox": "Caixa de entrada",
-    "notice": "Novo envio"
+    "inbox": "Inbox",
+    "notice": "New submission"
   },
   "steps": {
     "design": {
-      "title": "Desenhe seu formulário",
-      "body": "Escolha os campos, rótulos e a mensagem de sucesso."
+      "title": "Design your form",
+      "body": "Pick the fields, labels and success message."
     },
     "embed": {
-      "title": "Cole o snippet no seu site",
-      "body": "Copie o HTML ou o JavaScript para a sua página."
+      "title": "Paste the snippet into your site",
+      "body": "Copy the HTML or JavaScript into your page."
     },
     "read": {
-      "title": "Leia os envios aqui",
-      "body": "Seja avisado quando alguém enviar um."
+      "title": "Read submissions here",
+      "body": "Get notified when someone sends one."
     }
   },
   "notStatic": {
-    "title": "Formulários são para sites estáticos",
-    "description": "Este app executa seu próprio código de servidor, então ele mesmo pode tratar envios de formulário. Formulários coleta envios de apps que fazem deploy como site estático.",
-    "back": "Voltar ao app"
+    "title": "Forms are for static sites",
+    "description": "This app runs its own server code, so it can handle form posts itself. Forms collects submissions for apps that deploy as a static site.",
+    "back": "Back to the app"
   },
   "sections": {
     "design": {
       "title": "Design",
-      "help": "Escolha os campos que os visitantes preenchem e o que eles veem depois de enviar."
+      "help": "Choose the fields visitors fill in and what they see after sending."
     },
     "embed": {
-      "title": "Incorporar",
-      "help": "Copie isto para o seu site estático. Ele acompanha o seu design conforme você edita."
+      "title": "Embed",
+      "help": "Copy this into your static site. It follows your design as you edit."
     },
     "submissions": {
-      "title": "Envios",
-      "help": "Tudo o que os visitantes enviam chega aqui. Exporte como CSV quando quiser."
+      "title": "Submissions",
+      "help": "Everything visitors send lands here. Export it as CSV any time."
     },
     "settings": {
-      "title": "Configurações",
-      "help": "Para onde os visitantes vão depois, a proteção contra spam e quem é notificado."
+      "title": "Settings",
+      "help": "Where visitors go afterwards, spam protection and who gets notified."
     }
   },
   "designer": {
-    "label": "Rótulo",
-    "name": "Nome do campo",
-    "type": "Tipo",
+    "label": "Label",
+    "name": "Field name",
+    "type": "Type",
     "types": {
-      "text": "Texto",
-      "email": "E-mail",
-      "textarea": "Texto longo",
-      "select": "Lista suspensa",
-      "checkbox": "Caixa de seleção",
-      "number": "Número",
-      "url": "Endereço web",
-      "hidden": "Oculto"
+      "text": "Text",
+      "email": "Email",
+      "textarea": "Long text",
+      "select": "Dropdown",
+      "checkbox": "Checkbox",
+      "number": "Number",
+      "url": "Web address",
+      "hidden": "Hidden"
     },
     "placeholder": "Placeholder",
-    "minLength": "Comprimento mínimo",
-    "maxLength": "Comprimento máximo",
-    "options": "Opções",
-    "optionsHint": "Uma opção por linha.",
-    "default": "Valor",
-    "required": "Obrigatório",
-    "moveUp": "Mover para cima",
-    "moveDown": "Mover para baixo",
-    "remove": "Remover campo",
-    "addField": "Adicionar campo",
-    "customize": "Personalizar campos",
-    "usingDefault": "Este formulário usa os campos padrão: nome, e-mail e mensagem. Personalize-os para criar o seu próprio.",
-    "success": "Mensagem de sucesso",
-    "successDefault": "Obrigado, seu envio foi recebido.",
-    "successLabel": "Após o envio",
-    "origins": "Sites permitidos (opcional)",
-    "originsHint": "Um endereço por linha, como https://example.com. Navegadores em outros sites são recusados. Vazio permite qualquer site.",
-    "preview": "Prévia ao vivo",
-    "send": "Enviar",
-    "save": "Salvar design",
-    "saving": "Salvando",
-    "saved": "Design do formulário salvo.",
-    "reset": "Voltar aos campos padrão"
+    "minLength": "Min length",
+    "maxLength": "Max length",
+    "options": "Options",
+    "optionsHint": "One option per line.",
+    "default": "Value",
+    "required": "Required",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove field",
+    "addField": "Add field",
+    "customize": "Customize fields",
+    "usingDefault": "This form uses the default fields: name, email and message. Customize them to design your own.",
+    "success": "Success message",
+    "successDefault": "Thanks, your submission was received.",
+    "successLabel": "After sending",
+    "origins": "Allowed sites (optional)",
+    "originsHint": "One address per line, like https://example.com. Browsers on other sites are refused. Empty allows any site.",
+    "preview": "Live preview",
+    "send": "Send",
+    "save": "Save design",
+    "saving": "Saving",
+    "saved": "Form design saved.",
+    "reset": "Back to default fields"
   },
   "embed": {
     "noPublicUrl": {
-      "title": "Nenhuma URL pública definida",
-      "body": "Nenhuma URL pública está definida, então este endpoint só funciona a partir desta máquina. Os visitantes do seu site no ar não conseguem alcançá-lo.",
-      "fix": "Definir a URL pública"
+      "title": "No public URL is set",
+      "body": "No public URL is set, this endpoint only works from this machine. Visitors to your live site cannot reach it.",
+      "fix": "Set the public URL"
     },
     "variants": {
       "html": "HTML",
       "fetch": "JavaScript",
-      "minimal": "Mínimo"
+      "minimal": "Minimal"
     },
     "variantHint": {
-      "html": "Snippet HTML",
-      "fetch": "HTML com um script fetch (permanece na página)",
-      "minimal": "Marcação mínima (sem rótulos, traga seu próprio estilo)"
+      "html": "HTML snippet",
+      "fetch": "HTML with a fetch script (stays on the page)",
+      "minimal": "Minimal markup (no labels, bring your own styling)"
     }
   },
   "test": {
-    "button": "Enviar um envio de teste",
-    "sending": "Enviando",
-    "sent": "Envio de teste {{id}} armazenado",
-    "ok": "Ele está marcado como teste na caixa de entrada abaixo.",
-    "flagged": "Foi marcado como spam.",
-    "failed": "Não foi possível enviar o teste."
-  },
-  "recipes": {
-    "title": "Começar por uma receita (opcional)",
-    "contact": {
-      "title": "Formulário de contato por e-mail",
-      "body": "Nome, e-mail e mensagem. Avisa seu canal de e-mail."
-    },
-    "newsletter": {
-      "title": "Inscrição em newsletter",
-      "body": "Um campo de e-mail. Exporte a lista em CSV."
-    },
-    "feedback": {
-      "title": "Feedback para o Slack",
-      "body": "Uma mensagem e e-mail opcional. Avisa seu canal do Slack."
-    }
+    "button": "Send a test submission",
+    "sending": "Sending",
+    "sent": "Test submission {{id}} stored",
+    "ok": "It is marked as a test in the inbox below.",
+    "flagged": "It was flagged as spam.",
+    "failed": "Could not send the test."
   }
 }
