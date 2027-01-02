@@ -1,7 +1,7 @@
 {
-  "title": "上次部署后新出现",
-  "count_other": "{{count}} 行",
-  "alert": "创建告警",
-  "mute": "静音",
-  "failed": "无法静音"
+  "title": "New since the last deploy",
+  "alert": "Alert me",
+  "mute": "Mute",
+  "failed": "Could not mute",
+  "count_other": "{{count}} lines"
 }
