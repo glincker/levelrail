@@ -1,26 +1,26 @@
 {
-  "title": "Integrações",
-  "description": "Conecte este banco de dados a ferramentas de monitoramento, desenvolvimento e dados.",
-  "search": "Buscar integrações",
-  "featured": "Em destaque",
-  "empty": "Nenhuma integração corresponde à busca.",
-  "loadFailed": "Não foi possível carregar as integrações: {{error}}",
-  "configure": "Configurar",
+  "title": "Integrations",
+  "description": "Connect this database to monitoring, development and data tools.",
+  "search": "Search integrations",
+  "featured": "Featured",
+  "empty": "No integration matches your search.",
+  "loadFailed": "Could not load integrations: {{error}}",
+  "configure": "Configure",
   "docs": "Docs",
-  "docsPlanned": "Docs planejadas",
+  "docsPlanned": "Docs planned",
   "categories": {
-    "monitor": "Monitoramento",
-    "develop": "Desenvolvimento",
-    "deploy": "Implantação",
-    "query": "Consulta e BI",
-    "replicate": "Replicação"
+    "monitor": "Monitoring",
+    "develop": "Development",
+    "deploy": "Deployment",
+    "query": "Query and BI",
+    "replicate": "Replication"
   },
   "state": {
-    "connected": "Conectada",
-    "available": "Disponível",
-    "needs_setup": "Requer configuração",
-    "docs_only": "Guia",
-    "unavailable": "Indisponível",
-    "planned": "Planejada"
+    "connected": "Connected",
+    "available": "Available",
+    "needs_setup": "Needs setup",
+    "docs_only": "Guide",
+    "unavailable": "Unavailable",
+    "planned": "Planned"
   }
 }
