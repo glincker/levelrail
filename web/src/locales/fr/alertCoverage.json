@@ -1,39 +1,39 @@
 {
-  "tab": "Couverture",
-  "title": "Serai-je prévenu ?",
-  "description": "Qui est prévenu quand une application ou une base de données tombe en panne.",
-  "loading": "Chargement de la couverture des alertes",
-  "loadFailed": "Impossible de charger la couverture des alertes",
-  "empty": "Aucune application ni base de données pour l'instant.",
-  "resource": "Ressource",
-  "enable": "Activer",
-  "enableFor": "Activer les alertes {{failure}} pour {{name}}",
-  "allCovered": "Chaque panne atteint quelqu'un.",
-  "gaps": "Personne n'est prévenu : {{silent}} muettes, {{off}} désactivées.",
-  "onlyGaps": "Lacunes seulement",
-  "sendTo": "Envoyer à",
-  "addChannel": "Ajoutez un canal de notification pour activer les alertes",
-  "note": "Les silences et les fenêtres de maintenance ne sont pas pris en compte. Activer une alerte de base de données couvre toutes les bases.",
+  "tab": "Coverage",
+  "title": "Will I hear about it?",
+  "description": "Who is told when an app or database fails.",
+  "loading": "Loading alert coverage",
+  "loadFailed": "Could not load alert coverage",
+  "empty": "No apps or databases yet.",
+  "resource": "Resource",
+  "enable": "Enable",
+  "enableFor": "Enable {{failure}} alerts for {{name}}",
+  "allCovered": "Every failure reaches someone.",
+  "gaps": "Nobody is told: {{silent}} silent, {{off}} off.",
+  "onlyGaps": "Only gaps",
+  "sendTo": "Send to",
+  "addChannel": "Add a notification channel to enable alerts",
+  "note": "Silences and maintenance windows are not counted. Enabling a database alert covers every database.",
   "state": {
-    "covered": "Couverte",
-    "silent": "Muette",
-    "off": "Désactivée"
+    "covered": "Covered",
+    "silent": "Silent",
+    "off": "Off"
   },
   "type": {
-    "app": "Application",
-    "database": "Base de données"
+    "app": "App",
+    "database": "Database"
   },
   "failure": {
-    "down": "Hors service",
-    "crash_loop": "Boucle de redémarrage",
-    "deploy_failed": "Déploiement échoué",
-    "backup_failed": "Sauvegarde échouée",
-    "disk": "Disque"
+    "down": "Down",
+    "crash_loop": "Crash loop",
+    "deploy_failed": "Deploy failed",
+    "backup_failed": "Backup failed",
+    "disk": "Disk"
   },
   "reason": {
-    "unsupported": "Sans objet",
-    "no_volume": "Aucun volume",
-    "no_schedule": "Aucune planification de sauvegarde",
-    "defaults_off": "Les alertes par défaut sont désactivées"
+    "unsupported": "Does not apply",
+    "no_volume": "No volume",
+    "no_schedule": "No backup schedule",
+    "defaults_off": "Default alerts are turned off"
   }
 }
