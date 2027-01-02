@@ -1,32 +1,32 @@
 {
-  "title": "Rapport TLS",
-  "description": "Versions du protocole, chaîne et jours restants pour chaque domaine.",
-  "run": "Vérifier tous les domaines",
-  "checking": "Vérification...",
-  "attention_one": "{{count}} demande votre attention",
-  "attention_other": "{{count}} demandent votre attention",
-  "allGood": "Tout va bien",
-  "empty": "Aucun domaine à vérifier.",
-  "skipped_one": "{{count}} domaine supplémentaire non vérifié.",
-  "skipped_other": "{{count}} domaines supplémentaires non vérifiés.",
-  "chain_one": "{{count}} certificat dans la chaîne",
-  "chain_other": "{{count}} certificats dans la chaîne",
-  "daysLeft_one": "{{count}} jour restant",
-  "daysLeft_other": "{{count}} jours restants",
+  "title": "TLS report",
+  "description": "Protocol versions, chain and days left for every domain.",
+  "run": "Check all domains",
+  "checking": "Checking...",
+  "allGood": "All good",
+  "empty": "No domains to check.",
   "status": {
     "ok": "OK",
-    "warn": "Avertissement",
-    "fail": "À corriger",
-    "unknown": "Sans réponse"
+    "warn": "Warning",
+    "fail": "Fix now",
+    "unknown": "No answer"
   },
   "fix": {
-    "unreachable": "Faites pointer le DNS vers votre serveur, ouvrez le port 443, puis diagnostiquez le domaine.",
-    "expired": "Renouvelez le certificat maintenant ou importez-en un nouveau.",
-    "expires_soon": "Vérifiez que le renouvellement fonctionne ou importez un nouveau certificat.",
-    "legacy_protocol": "Désactivez TLS 1.0 et 1.1 sur ce qui répond pour ce domaine, par exemple un CDN ou un proxy.",
-    "below_policy": "L’ingress exige TLS 1.3 mais ce domaine accepte 1.2. Appliquez le même minimum au CDN ou au proxy placé devant.",
-    "no_tls13": "Activez TLS 1.3 sur ce qui répond pour ce domaine.",
-    "self_signed": "Remplacez le certificat autosigné par un certificat d’une autorité publique.",
-    "incomplete_chain": "Importez la chaîne complète, certificats intermédiaires compris."
-  }
+    "unreachable": "Point DNS at your server and open port 443, then diagnose the domain.",
+    "expired": "Renew the certificate now, or upload a new one.",
+    "expires_soon": "Check that renewal works, or upload a new certificate.",
+    "legacy_protocol": "Turn off TLS 1.0 and 1.1 on whatever answers for this domain, such as a CDN or proxy.",
+    "below_policy": "The ingress requires TLS 1.3 but this domain accepts 1.2. Set the same minimum on the CDN or proxy in front.",
+    "no_tls13": "Enable TLS 1.3 on whatever answers for this domain.",
+    "self_signed": "Replace the self signed certificate with one from a public certificate authority.",
+    "incomplete_chain": "Upload the full chain, including the intermediate certificates."
+  },
+  "attention_one": "{{count}} needs attention",
+  "attention_other": "{{count}} need attention",
+  "skipped_one": "{{count}} more domain was not checked.",
+  "skipped_other": "{{count}} more domains were not checked.",
+  "chain_one": "{{count}} certificate in chain",
+  "chain_other": "{{count}} certificates in chain",
+  "daysLeft_one": "{{count}} day left",
+  "daysLeft_other": "{{count}} days left"
 }
