@@ -1,235 +1,235 @@
 {
   "title": "Sandboxes",
   "beta": "Beta",
-  "loading": "Cargando",
-  "loadError": "No se pudo cargar",
-  "retry": "Reintentar",
-  "cancel": "Cancelar",
-  "close": "Cerrar",
+  "loading": "Loading",
+  "loadError": "Could not load",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "close": "Close",
   "connect": {
-    "title": "Conectar InstaBox",
-    "billing": "Las máquinas se ejecutan en servidores de InstaBox e InstaBox factura su coste.",
-    "name": "Nombre",
-    "apiKey": "Clave de API",
-    "getKey": "Obtén una clave de API en instabox.sh",
-    "submit": "Conectar",
-    "pending": "Conectando",
-    "keyHint": "Las claves empiezan por ibk_.",
-    "keyFormat": "No parece una clave de InstaBox. Empieza por ibk_ y no tiene espacios.",
-    "checking": "Comprobando la clave con InstaBox",
-    "factStored": "Levelrail comprueba la clave con InstaBox, la guarda cifrada y no vuelve a mostrarla.",
-    "factExpiry": "Cada máquina se elimina sola cuando termina su duración.",
-    "factScopes": "Da estos permisos a la clave:",
-    "stepKey": "Crea una clave de API",
-    "stepCard": "Añade una tarjeta",
-    "cardWhy": "InstaBox no crea máquinas para cuentas sin tarjeta.",
-    "stepPaste": "Pega la clave aquí"
+    "title": "Connect InstaBox",
+    "billing": "Boxes run on InstaBox's servers and their cost is billed by InstaBox.",
+    "name": "Name",
+    "apiKey": "API key",
+    "getKey": "Get an API key at instabox.sh",
+    "submit": "Connect",
+    "pending": "Connecting",
+    "keyHint": "Keys start with ibk_.",
+    "keyFormat": "That does not look like an InstaBox key. It starts with ibk_ and has no spaces.",
+    "checking": "Checking the key with InstaBox",
+    "factStored": "Levelrail checks the key with InstaBox, stores it encrypted and never shows it again.",
+    "factExpiry": "Every box is deleted automatically when its lifetime ends.",
+    "factScopes": "Give the key these scopes:",
+    "stepKey": "Create an API key",
+    "stepCard": "Add a card",
+    "cardWhy": "InstaBox does not create boxes for accounts without a card.",
+    "stepPaste": "Paste the key here"
   },
   "account": {
-    "select": "Cuenta",
-    "connected": "Conectado como {{name}} ({{login}})",
-    "disconnect": "Desconectar",
-    "disconnectTitle": "¿Desconectar InstaBox?",
-    "disconnectWhich": "Cuenta: {{name}} ({{login}})",
-    "disconnectBoxes": "Levelrail olvida la clave de API guardada. Elimina antes las máquinas que no necesites para que no sigan activas hasta que caduquen."
+    "select": "Account",
+    "connected": "Connected as {{name}} ({{login}})",
+    "disconnect": "Disconnect",
+    "disconnectTitle": "Disconnect InstaBox?",
+    "disconnectWhich": "Account: {{name}} ({{login}})",
+    "disconnectBoxes": "Levelrail forgets the stored API key. Delete boxes you no longer need first, so they do not keep running until they expire."
   },
-  "usage": "{{used}} de {{limit}} máquinas",
-  "unmanaged": "Creada fuera",
-  "expired": "Caducada",
+  "usage": "{{used}} of {{limit}} boxes",
+  "unmanaged": "Created elsewhere",
+  "expired": "Expired",
   "left": {
-    "hours": "quedan {{hours}} h {{minutes}} min",
-    "minutes": "quedan {{minutes}} min"
+    "hours": "{{hours}}h {{minutes}}m left",
+    "minutes": "{{minutes}}m left"
   },
   "newBox": {
-    "open": "Nueva máquina",
-    "title": "Nueva máquina",
-    "subtitle": "La máquina se elimina cuando termina su duración.",
-    "name": "Nombre",
-    "lifetime": "Duración",
+    "open": "New box",
+    "title": "New box",
+    "subtitle": "The box is removed when its lifetime ends.",
+    "name": "Name",
+    "lifetime": "Lifetime",
     "ttl": {
-      "30m": "30 minutos",
-      "1h": "1 hora",
-      "4h": "4 horas"
+      "30m": "30 minutes",
+      "1h": "1 hour",
+      "4h": "4 hours"
     },
-    "submit": "Crear máquina",
-    "pending": "Creando",
-    "nameRule": "Minúsculas, dígitos y guiones, hasta 63."
+    "submit": "Create box",
+    "pending": "Creating",
+    "nameRule": "Lowercase letters, digits and hyphens, up to 63."
   },
   "exec": {
-    "run": "Ejecutar",
-    "running": "Ejecutando",
-    "exitCode": "Código de salida {{code}}",
-    "timedOut": "Tiempo agotado",
-    "truncated": "La salida se recortó porque es demasiado larga.",
-    "stderr": "Error estándar",
-    "noOutput": "El comando no mostró nada."
+    "run": "Run",
+    "running": "Running",
+    "exitCode": "Exit code {{code}}",
+    "timedOut": "Timed out",
+    "truncated": "Output was cut because it is too long.",
+    "stderr": "Standard error",
+    "noOutput": "The command printed nothing."
   },
   "port": {
-    "range": "Introduce un puerto entre {{min}} y {{max}}.",
-    "title": "Abrir un puerto",
-    "port": "Puerto",
-    "access": "Acceso",
-    "private": "Privado",
-    "public": "Público",
-    "publicWarning": "Cualquiera en internet con el enlace puede acceder a este puerto.",
-    "submit": "Abrir",
-    "pending": "Abriendo",
-    "copy": "Copiar enlace",
-    "tokenNote": "Este enlace contiene un token de acceso. Compártelo solo con personas de confianza.",
-    "opened": "Puertos abiertos en esta pestaña",
-    "linkShownOnce": "El enlace se mostró una vez. Abre el puerto de nuevo para obtener otro.",
-    "closeAction": "Cerrar",
-    "closeLabel": "Cerrar el puerto {{port}}",
-    "closeTitle": "Cerrar puerto",
-    "closeBody": "El enlace al puerto {{port}} dejará de funcionar.",
-    "closeConfirm": "Cerrar puerto"
+    "range": "Enter a port from {{min}} to {{max}}.",
+    "title": "Open a port",
+    "port": "Port",
+    "access": "Access",
+    "private": "Private",
+    "public": "Public",
+    "publicWarning": "Anyone on the internet who has the link can reach this port.",
+    "submit": "Open",
+    "pending": "Opening",
+    "copy": "Copy link",
+    "tokenNote": "This link contains an access token. Share it only with people you trust.",
+    "opened": "Ports opened in this tab",
+    "linkShownOnce": "The link was shown once. Open the port again for a new one.",
+    "closeAction": "Close",
+    "closeLabel": "Close port {{port}}",
+    "closeTitle": "Close port",
+    "closeBody": "The link to port {{port}} stops working.",
+    "closeConfirm": "Close port"
   },
   "delete": {
-    "label": "Eliminar {{name}}",
-    "action": "Eliminar",
-    "title": "¿Eliminar esta máquina?",
-    "box": "Máquina {{name}}, estado actual {{state}}",
-    "expiry": "Si no, caducaría el {{when}}",
-    "lost": "Se pierden sus archivos y procesos en ejecución.",
-    "unmanaged": "Levelrail no creó esta máquina.",
-    "confirm": "Eliminar máquina"
+    "label": "Delete {{name}}",
+    "action": "Delete",
+    "title": "Delete this box?",
+    "box": "Box {{name}}, currently {{state}}",
+    "expiry": "It would otherwise expire on {{when}}",
+    "lost": "Its files and running processes are lost.",
+    "unmanaged": "This box was not created by Levelrail.",
+    "confirm": "Delete box"
   },
-  "stale": "Se muestra la última lista cargada. {{error}}",
+  "stale": "Showing the last loaded list. {{error}}",
   "runner": {
-    "title": "Ejecutar un comando en una máquina nueva",
-    "command": "Comando que ejecutar",
-    "run": "Ejecutar en máquina nueva",
+    "title": "Run a command in a new box",
+    "command": "Command to run",
+    "run": "Run in new box",
     "step": {
-      "create": "Creando la máquina",
-      "run": "Ejecutando el comando"
+      "create": "Creating box",
+      "run": "Running command"
     },
-    "examples": "Ejemplos",
+    "examples": "Examples",
     "example": {
-      "script": "Ejecutar un script",
-      "machine": "Ver la máquina",
-      "site": "Acceder a un sitio web"
+      "script": "Run a script",
+      "machine": "Look at the machine",
+      "site": "Reach a website"
     },
-    "keepFor": "Conservar la máquina durante"
+    "keepFor": "Keep the box for"
   },
   "useCases": {
-    "title": "Para qué servirán las sandboxes",
-    "planned": "Previsto",
+    "title": "Where sandboxes will help",
+    "planned": "Planned",
     "restore": {
-      "title": "Simulacro de restauración",
-      "body": "Restaurar una copia en una máquina desechable y comprobar que funciona."
+      "title": "Restore drill",
+      "body": "Restore a backup into a throwaway box and check that it works."
     },
     "preview": {
-      "title": "Vista previa para agentes",
-      "body": "Dar a un agente de IA una máquina para probar cambios lejos de tus servidores."
+      "title": "Agent preview",
+      "body": "Give an AI agent a box to try changes away from your servers."
     },
     "compose": {
-      "title": "Ensayo de Compose",
-      "body": "Arrancar un archivo Compose en una máquina antes de desplegarlo."
+      "title": "Compose rehearsal",
+      "body": "Start a compose file in a box before you deploy it."
     },
     "build": {
-      "title": "Máquina de compilación extra",
-      "body": "Enviar una compilación pesada a una máquina cuando tu servidor esté ocupado."
+      "title": "Extra build machine",
+      "body": "Send a heavy build to a box when your server is busy."
     }
   },
   "hero": {
-    "title": "Ejecuta comandos de forma aislada",
-    "body": "InstaBox ejecuta tu comando en una máquina aparte y la elimina cuando termina el temporizador.",
-    "key": "Tu clave de API se guarda cifrada"
+    "title": "Run commands in isolation",
+    "body": "InstaBox runs your command on a separate machine. It deletes the machine when the timer ends.",
+    "key": "Your API key is stored encrypted"
   },
   "card": {
-    "title": "InstaBox necesita una tarjeta antes de crear máquinas",
-    "body": "Tu clave funciona. Añade una tarjeta en el panel de InstaBox y vuelve a intentarlo aquí.",
-    "action": "Añadir una tarjeta",
-    "nothingRan": "Tu comando no se ejecutó.",
-    "retryRun": "Reintentar el comando",
-    "check": "Ya añadí una tarjeta, comprobar"
+    "title": "InstaBox needs a card before it creates boxes",
+    "body": "Your key works. Add a card in the InstaBox dashboard, then try again here.",
+    "action": "Add a card",
+    "nothingRan": "Your command did not run.",
+    "retryRun": "Try the command again",
+    "check": "I added a card, check again"
   },
   "target": {
-    "label": "Tus máquinas",
-    "new": "Nueva máquina",
-    "newHint": "Se crea para tu comando y se elimina al acabar su tiempo",
-    "full": "Las {{used}} de {{limit}} máquinas están en uso. Elige una de las tuyas o elimina una.",
-    "nextFree": "La próxima se elimina el {{when}}.",
-    "ended": "Esta máquina ya no existe. Su salida sigue aquí hasta que salgas de la página.",
-    "useNew": "Usar una máquina nueva",
-    "paused": "Esta máquina está en pausa. Reanúdala para ejecutar comandos.",
-    "unmanaged": "Esta máquina se creó fuera de Levelrail, así que aquí no puedes ejecutar comandos en ella."
+    "label": "Your boxes",
+    "new": "New box",
+    "newHint": "Made for your command, deleted when its time is up",
+    "full": "All {{used}} of {{limit}} boxes are in use. Pick one of your boxes, or delete one.",
+    "nextFree": "The next one is deleted at {{when}}.",
+    "ended": "This box no longer exists. Its output stays here until you leave the page.",
+    "useNew": "Use a new box",
+    "paused": "This box is paused. Resume it to run commands.",
+    "unmanaged": "This box was created outside Levelrail, so you cannot run commands in it here."
   },
   "shell": {
-    "note": "Ejecuta un comando cada vez. Los programas interactivos o de pantalla completa, como vim o top, no funcionan aquí."
+    "note": "Runs one command at a time. Full-screen and interactive programs such as vim or top do not work here."
   },
   "plan": {
-    "title": "Plan y uso",
-    "inUse": "En uso",
-    "size": "Máquina más grande",
+    "title": "Plan and usage",
+    "inUse": "In use",
+    "size": "Largest box",
     "cpu": "{{value}} vCPU",
-    "memory": "{{value}} de memoria",
-    "disk": "{{value}} de disco",
-    "spent": "Gasto de este periodo",
-    "spentUntil": "Gasto, el periodo acaba el {{when}}",
-    "credits": "Crédito restante",
-    "starts": "Inicios usados",
-    "of": "{{value}} de {{total}}",
-    "tier": "Plan {{tier}}",
-    "error": "No se pudo cargar el plan."
+    "memory": "{{value}} memory",
+    "disk": "{{value}} disk",
+    "spent": "Spent this period",
+    "spentUntil": "Spent, period ends {{when}}",
+    "credits": "Credit left",
+    "starts": "Starts used",
+    "of": "{{value}} of {{total}}",
+    "tier": "{{tier}} plan",
+    "error": "The plan could not be loaded."
   },
   "template": {
-    "label": "Plantilla",
-    "default": "Predeterminada",
-    "none": "No hay plantillas disponibles",
-    "error": "No se pudieron cargar las plantillas. Las máquinas nuevas usan la predeterminada de InstaBox.",
+    "label": "Template",
+    "default": "Default",
+    "none": "No template available",
+    "error": "Templates could not be loaded. New boxes use the InstaBox default.",
     "reason": {
-      "plan": "No incluida en tu plan",
-      "restricted": "Restringida por InstaBox",
-      "other": "No se puede iniciar ahora"
+      "plan": "Not in your plan",
+      "restricted": "Restricted by InstaBox",
+      "other": "Cannot be started now"
     }
   },
   "power": {
-    "pause": "Pausar",
-    "resume": "Reanudar",
-    "logs": "Registros",
-    "elsewhereTitle": "Esta máquina se creó fuera. ¿Continuar?",
-    "fork": "Bifurcar",
-    "snapshot": "Guardar instantánea"
+    "pause": "Pause",
+    "resume": "Resume",
+    "logs": "Logs",
+    "elsewhereTitle": "This box was made elsewhere. Continue?",
+    "fork": "Fork",
+    "snapshot": "Save snapshot"
   },
   "logs": {
-    "title": "Registros de {{name}}",
-    "subtitle": "La salida de la consola puede contener contraseñas o tokens.",
-    "console": "Consola",
-    "unavailable": "La consola no está disponible. {{reason}}",
-    "truncated": "Solo se muestra el final de la consola.",
-    "empty": "La consola está vacía.",
-    "history": "Historial de esta máquina",
-    "refresh": "Actualizar"
+    "title": "Logs of {{name}}",
+    "subtitle": "Console output may contain passwords or tokens.",
+    "console": "Console",
+    "unavailable": "The console is not available. {{reason}}",
+    "truncated": "Only the end of the console is shown.",
+    "empty": "The console is empty.",
+    "history": "What happened to this box",
+    "refresh": "Refresh"
   },
   "snapshots": {
-    "title": "Instantáneas",
-    "loadError": "No se pudieron cargar las instantáneas. {{error}}",
-    "newBox": "Nueva caja a partir de esta",
-    "delete": "Eliminar",
-    "deleteLabel": "Eliminar la instantánea {{name}}",
-    "deleteTitle": "¿Eliminar esta instantánea?",
-    "which": "Instantánea {{name}}",
-    "kept": "Las cajas creadas a partir de ella se conservan.",
-    "deleteConfirm": "Eliminar instantánea",
-    "elsewhereTitle": "¿Iniciar una box desde este snapshot?",
-    "elsewhere": "Levelrail no puede confirmar que este snapshot provenga de una box que haya creado. Sus discos pueden contener datos de otra persona."
+    "title": "Snapshots",
+    "loadError": "Snapshots could not be loaded. {{error}}",
+    "newBox": "New box from this",
+    "delete": "Delete",
+    "deleteLabel": "Delete snapshot {{name}}",
+    "deleteTitle": "Delete this snapshot?",
+    "which": "Snapshot {{name}}",
+    "kept": "Boxes made from it are kept.",
+    "deleteConfirm": "Delete snapshot",
+    "elsewhereTitle": "Start a box from this snapshot?",
+    "elsewhere": "Levelrail cannot confirm that this snapshot comes from a box it created. Its disks may hold someone else's data."
   },
   "copy": {
-    "saveTitle": "Guardar una instantánea de {{name}}",
-    "saveSubtitle": "Una instantánea conserva los discos, no la memoria.",
-    "save": "Guardar instantánea",
-    "saving": "Guardando",
-    "forkTitle": "Bifurcar {{name}}",
-    "forkSubtitle": "Copia los discos en una caja nueva que se elimina cuando termina su duración.",
-    "fork": "Bifurcar",
-    "forking": "Bifurcando",
-    "restoreTitle": "Nueva caja a partir de {{name}}",
-    "optionalName": "Nombre (opcional)",
-    "snapshotNameRule": "Letras, dígitos, '.', '_' o '-', hasta 128. Sin empezar por sn_ ni im_."
+    "saveTitle": "Save a snapshot of {{name}}",
+    "saveSubtitle": "A snapshot keeps the disks, not the memory.",
+    "save": "Save snapshot",
+    "saving": "Saving",
+    "forkTitle": "Fork {{name}}",
+    "forkSubtitle": "Copies the disks into a new box that is deleted when its lifetime ends.",
+    "fork": "Fork",
+    "forking": "Forking",
+    "restoreTitle": "New box from {{name}}",
+    "optionalName": "Name (optional)",
+    "snapshotNameRule": "Letters, digits, '.', '_' or '-', up to 128. Not starting with sn_ or im_."
   },
   "snapshotPrompt": {
-    "text": "Esta máquina se eliminará pronto. Guarda una instantánea para conservar sus discos.",
-    "action": "Crear instantánea ahora"
+    "text": "This box is deleted soon. Save a snapshot to keep its disks.",
+    "action": "Snapshot now"
   }
 }
