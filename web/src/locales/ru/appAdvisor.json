@@ -1,6 +1,6 @@
 {
-  "title": "Советник",
-  "apply": "Применить",
-  "applyLabel": "Применить: {{title}}",
-  "all": "Все советы"
+  "title": "Advisor",
+  "apply": "Apply",
+  "applyLabel": "Apply: {{title}}",
+  "all": "See all advice"
 }
