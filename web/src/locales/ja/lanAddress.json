@@ -1,12 +1,12 @@
 {
-  "title": "このサーバーのアドレスが {{from}} から {{to}} に変わりました",
+  "title": "This server moved from {{from}} to {{to}}",
   "steps": {
-    "pinned_address": "保存されている LAN アドレスが古いままです。",
-    "lan_dns": "{{count}} 件のローカル DNS レコードが古いアドレスを指しています。",
-    "lan_domain_record": "LAN ドメインのワイルドカードレコードに新しいアドレスが必要です(LAN ドメインを再設定してください)。",
-    "lan_open_sources": "ネットワーク範囲が変わったため、ネットワークに公開したアプリは古い範囲を許可したままです(開き直してください)。"
+    "pinned_address": "The saved LAN address still points at the old one.",
+    "lan_dns": "{{count}} local DNS records point at the old address.",
+    "lan_domain_record": "The LAN domain wildcard record needs the new address (set up the LAN domain again).",
+    "lan_open_sources": "The network range changed, so apps opened to your network still allow the old one (reopen them)."
   },
-  "fixed": "適用で修正されます",
-  "manual": "手動で対応",
-  "apply": "新しいアドレスを適用"
+  "fixed": "Fixed by Apply",
+  "manual": "Do by hand",
+  "apply": "Apply new address"
 }
