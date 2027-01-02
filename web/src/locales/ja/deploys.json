@@ -376,7 +376,8 @@
       "asleep": "スリープ {{hours}} 時間",
       "wakes_other": "起動 {{count}} 回",
       "saved": "{{value}} GiB 時間を節約",
-      "unknown": "節約量は不明"
+      "unknown": "節約量は不明",
+      "wakes_one": "{{count}} wake"
     },
     "title": "アイドル時にスリープ",
     "infoTipLabel": "アプリのスリープについて",
@@ -1502,7 +1503,8 @@
     "override": "凍結を無視する",
     "reasonLabel": "凍結を無視する理由",
     "reasonPlaceholder": "理由（デプロイに記録されます）",
-    "applyEnv_other": "環境変数キーの変更 {{count}} 件も適用する"
+    "applyEnv_other": "環境変数キーの変更 {{count}} 件も適用する",
+    "applyEnv_one": "Also apply the {{count}} env key change"
   },
   "list": {
     "loading": "デプロイを読み込み中",

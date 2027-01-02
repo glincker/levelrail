@@ -14,6 +14,8 @@ const ALIASES: Record<string, string> = {
   zh: 'zh-CN',
   'zh-hans': 'zh-CN',
   'zh-sg': 'zh-CN',
+  nb: 'no',
+  nn: 'no',
 }
 
 // Maps a detected browser or stored language tag onto a supported code, or returns it unchanged.
@@ -32,7 +34,7 @@ export function normalizeDetectedLanguage(raw: string): string {
     parts[0] === 'zh' &&
     parts.some((p) => ['hant', 'tw', 'hk', 'mo'].includes(p))
   )
-    return tag
+    return SUPPORTED_LANGUAGES.includes('zh-TW') ? 'zh-TW' : tag
   // Regional tags (es-MX, zh-Hans-CN) resolve to the longest supported or aliased prefix.
   for (let n = parts.length - 1; n >= 1; n--) {
     const head = parts.slice(0, n).join('-')

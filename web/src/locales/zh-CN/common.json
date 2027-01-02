@@ -863,7 +863,8 @@
       "region": "通知",
       "details": "详情",
       "detailsOf": "详情：{{title}}",
-      "stale": "实时更新已中断。上次更新于 {{n}} 秒前。"
+      "stale": "实时更新已中断。上次更新于 {{n}} 秒前。",
+      "more_one": "+{{count}} more"
     },
     "notifications": {
       "markAllRead": "全部标为已读",
@@ -1758,7 +1759,8 @@
     "viewLogs": "查看日志",
     "starting": "正在启动“{{name}}”。",
     "savedWaiting_other": "{{name}} 已启动,仍有 {{count}} 项已保存的更改等待部署。",
-    "deployNow": "部署"
+    "deployNow": "部署",
+    "savedWaiting_one": "{{name}} started, {{count}} saved change still waits for a deploy."
   },
   "resourceLabels": {
     "title": "标签",
@@ -2413,7 +2415,9 @@
   "scheduleRetention": {
     "all": "保留所有备份",
     "last_other": "保留最近 {{count}} 个备份",
-    "older_other": "删除超过 {{count}} 天的备份"
+    "older_other": "删除超过 {{count}} 天的备份",
+    "last_one": "keeping the last {{count}} backups",
+    "older_one": "deleting backups older than {{count}} days"
   },
   "flagsUi": {
     "disable": "停用 {{name}}",

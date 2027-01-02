@@ -1,6 +1,7 @@
 import type { BackendModule, ReadCallback } from 'i18next'
 import { fetchAddonNamespace } from './addons'
 import { PSEUDO_LOCALE, pseudoResource } from './pseudo'
+import { SUPPORTED_LANGUAGES } from './supported'
 
 type Loader = () => Promise<{
   load: (namespace: string) => Promise<{ default: object }>
@@ -17,6 +18,28 @@ const loaders: Record<string, Loader> = {
   ja: () => import('./loaders/ja'),
   'zh-CN': () => import('./loaders/zh-CN'),
   ru: () => import('./loaders/ru'),
+  af: () => import('./loaders/af'),
+  ar: () => import('./loaders/ar'),
+  ca: () => import('./loaders/ca'),
+  cs: () => import('./loaders/cs'),
+  da: () => import('./loaders/da'),
+  el: () => import('./loaders/el'),
+  fi: () => import('./loaders/fi'),
+  he: () => import('./loaders/he'),
+  hu: () => import('./loaders/hu'),
+  it: () => import('./loaders/it'),
+  ko: () => import('./loaders/ko'),
+  nl: () => import('./loaders/nl'),
+  no: () => import('./loaders/no'),
+  pl: () => import('./loaders/pl'),
+  'pt-PT': () => import('./loaders/pt-PT'),
+  ro: () => import('./loaders/ro'),
+  sr: () => import('./loaders/sr'),
+  sv: () => import('./loaders/sv'),
+  tr: () => import('./loaders/tr'),
+  uk: () => import('./loaders/uk'),
+  vi: () => import('./loaders/vi'),
+  'zh-TW': () => import('./loaders/zh-TW'),
 }
 
 export const LOADER_LANGUAGES = Object.keys(loaders)
@@ -28,7 +51,10 @@ function importNamespace(language: string, namespace: string) {
       .then((m) => m.load(namespace))
       .then((mod) => ({ default: pseudoResource(mod.default) as object }))
   }
-  const loader = loaders[language]
+  // A registered language with nothing delivered yet stays open to add-on packs.
+  const loader = SUPPORTED_LANGUAGES.includes(language)
+    ? loaders[language]
+    : undefined
   // No bundled loader: try an installed add-on pack (never for en, so first paint is unaffected).
   if (!loader) return fetchAddonNamespace(language, namespace)
   return loader().then((m) => m.load(namespace))

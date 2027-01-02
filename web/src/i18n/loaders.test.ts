@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { resetAddonCache } from './addons'
 import { LOADER_LANGUAGES, lazyBackend } from './lazyBackend'
-import { SUPPORTED_LANGUAGES } from './supported'
+import { REGISTERED_LANGUAGES } from './supported'
 
 const folders = readdirSync(join(__dirname, '..', 'locales'))
 const files = readdirSync(join(__dirname, 'loaders'))
@@ -11,10 +11,11 @@ const files = readdirSync(join(__dirname, 'loaders'))
   .map((f) => f.replace(/\.ts$/, ''))
 
 describe('language loaders', () => {
-  it('has a loader for every locale folder and every supported language', () => {
-    expect([...LOADER_LANGUAGES].sort()).toEqual([...folders].sort())
-    expect([...files].sort()).toEqual([...folders].sort())
-    expect([...SUPPORTED_LANGUAGES].sort()).toEqual([...folders].sort())
+  it('has a loader for every registered language and registers every locale folder', () => {
+    const registered = [...REGISTERED_LANGUAGES].sort()
+    expect([...LOADER_LANGUAGES].sort()).toEqual(registered)
+    expect([...files].sort()).toEqual(registered)
+    expect(folders.filter((f) => !registered.includes(f))).toEqual([])
   })
 })
 
