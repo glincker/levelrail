@@ -1,106 +1,105 @@
 {
-  "title": "キュー",
-  "unknown": "不明",
-  "pausedUnknown": "一時停止: 不明",
-  "addWorker": "ワーカーを追加",
-  "declare": "ワーカーを追加するには、アプリ定義ファイルの processes に記述します。",
+  "title": "Queues",
+  "unknown": "unknown",
+  "pausedUnknown": "Paused: unknown",
+  "addWorker": "Add a worker",
+  "declare": "To add a worker, declare it under processes in the app file.",
   "count": {
-    "waiting": "待機: {{value}}",
-    "active": "実行中: {{value}}",
-    "delayed": "遅延: {{value}}",
-    "failed": "失敗: {{value}}",
-    "waiting_children": "子ジョブ待ち: {{value}}",
-    "kept_completed": "保持している完了ジョブ: {{value}}",
-    "workers": "ワーカー: {{value}}",
-    "oldest": "最も古い待機: {{value}}"
+    "waiting": "Waiting: {{value}}",
+    "active": "Active: {{value}}",
+    "delayed": "Delayed: {{value}}",
+    "failed": "Failed: {{value}}",
+    "waiting_children": "Waiting on children: {{value}}",
+    "kept_completed": "Kept completed: {{value}}",
+    "workers": "Workers: {{value}}",
+    "oldest": "Oldest waiting: {{value}}"
   },
   "status": {
-    "paused": "一時停止中のため、ジョブは取得されません。",
-    "no_worker": "稼働中のワーカーがありません。",
-    "not_processing": "処理中のジョブがありません。",
-    "has_failures": "失敗したジョブがあります。"
+    "paused": "Paused, so no job is taken.",
+    "no_worker": "No worker is active.",
+    "not_processing": "No job is being worked on.",
+    "has_failures": "Some jobs have failed."
   },
   "state": {
-    "partial": "キーの一部のみ読み取ったため、キューや数値が欠けている可能性があります。",
-    "suspended": "データベースは停止中のため、キューは読み取りません。",
-    "unreachable": "データベースに接続できませんでした。",
-    "unreadable": "キューを読み取れませんでした。",
-    "no_access": "このデータベースへのアクセス権がありません。",
-    "external": "外部データベースのため、キューは読み取りません。"
+    "partial": "Only part of the keys were read, some queues or numbers may be missing.",
+    "suspended": "The database is suspended, its queues are not read.",
+    "unreachable": "The database could not be reached.",
+    "unreadable": "The queues could not be read.",
+    "no_access": "You do not have access to this database.",
+    "external": "This is an external database, its queues are not read."
   },
   "failures": {
-    "title": "{{queue}} の失敗ジョブ",
-    "none": "失敗したジョブはありません。",
-    "hidden": "失敗の詳細を表示する権限がありません。",
-    "noReason": "原因不明",
-    "meta": "試行回数: {{attempts}}、失敗日時: {{when}}"
+    "title": "Failed jobs in {{queue}}",
+    "none": "No failed jobs.",
+    "hidden": "You do not have permission to see failure details.",
+    "noReason": "Reason unknown",
+    "meta": "Attempts: {{attempts}}, failed: {{when}}"
   },
-  "failedKept_one": "失敗ジョブ {{count}} 件を保持",
-  "failedKept_other": "失敗ジョブ {{count}} 件を保持",
   "picker": {
-    "label": "キュー",
-    "choose": "キューを選択",
-    "none": "このアプリには選択できるキューがまだありません。"
+    "label": "Queue",
+    "choose": "Choose a queue",
+    "none": "This app has no queue to choose yet."
   },
   "actions": {
-    "scale": "このキューでスケール",
-    "scaleNamed": "キュー {{queue}} でスケール",
-    "scaleSaved": "スケール設定を保存しました",
-    "alert": "通知する",
-    "alertNamed": "キュー {{queue}} を通知"
+    "scale": "Scale on this queue",
+    "scaleNamed": "Scale on queue {{queue}}",
+    "scaleSaved": "Scaling saved",
+    "alert": "Alert me",
+    "alertNamed": "Alert me about queue {{queue}}"
   },
   "alert": {
     "queue_backlog": {
-      "threshold": "待機ジョブ数が超えたら",
-      "duration": "継続時間"
+      "threshold": "Waiting jobs above",
+      "duration": "For this long"
     },
     "queue_failures": {
-      "threshold": "新規失敗が超えたら",
-      "duration": "集計する期間"
+      "threshold": "New failed jobs above",
+      "duration": "Counted within"
     }
   },
   "retry": {
-    "all": "失敗分を再試行",
-    "allNamed": "{{queue}} の失敗ジョブを再試行",
-    "one": "再試行",
-    "oneNamed": "ジョブ {{id}} を再試行",
-    "titleOne": "ジョブ {{id}} を再試行",
-    "titleAll": "{{queue}} の失敗ジョブを再試行",
-    "subtitle": "下のコマンドをアプリの一時コピーで実行します。確認するまで何も実行されません。",
-    "cap": "1 回の実行で最大 {{count}} 件の失敗ジョブを再試行します。",
-    "env": "接続用の変数: {{names}}",
-    "command": "コマンド",
-    "cancel": "キャンセル",
-    "close": "閉じる",
-    "confirm": "再試行を実行",
-    "running": "再試行を実行中...",
-    "run": "実行 {{id}}",
-    "numbers": "再試行: {{retried}}。エラー: {{errors}}。残りの失敗: {{remaining}}。",
+    "all": "Retry failed",
+    "allNamed": "Retry failed jobs in {{queue}}",
+    "one": "Retry",
+    "oneNamed": "Retry job {{id}}",
+    "titleOne": "Retry job {{id}}",
+    "titleAll": "Retry failed jobs in {{queue}}",
+    "subtitle": "This runs the command below in a one-off copy of the app. Nothing runs until you confirm.",
+    "cap": "Retries at most {{count}} failed jobs in one run.",
+    "env": "Connection variables: {{names}}",
+    "command": "Command",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Run retry",
+    "running": "Retry is running...",
+    "run": "Run {{id}}",
+    "numbers": "Retried: {{retried}}. Errors: {{errors}}. Still failed: {{remaining}}.",
     "result": {
-      "done": "再試行が完了しました。",
-      "nothing_failed": "失敗ジョブはありませんでした。",
-      "library_missing": "アプリのイメージにキューライブラリがないため、何も再試行されませんでした。",
-      "job_not_found": "ジョブはもう存在しません。",
-      "job_not_failed": "ジョブはもう失敗状態ではありません。",
-      "connect_failed": "アプリがキューのデータベースに接続できませんでした。",
-      "failed": "再試行に失敗しました。",
-      "unknown": "結果なしで実行が終了しました。再試行する前に実行内容を確認してください。"
+      "done": "Retry finished.",
+      "nothing_failed": "There were no failed jobs.",
+      "library_missing": "The app image has no queue library, so nothing was retried.",
+      "job_not_found": "The job no longer exists.",
+      "job_not_failed": "The job is no longer in the failed state.",
+      "connect_failed": "The app could not connect to the queue database.",
+      "failed": "The retry failed.",
+      "unknown": "The run ended without a result. Check the run before trying again."
     }
   },
   "history": {
-    "title": "履歴",
-    "window": "期間",
+    "title": "History",
+    "window": "Time range",
     "windows": {
-      "1h": "1 時間",
-      "6h": "6 時間",
-      "24h": "24 時間",
-      "168h": "7 日間"
+      "1h": "1 hour",
+      "6h": "6 hours",
+      "24h": "24 hours",
+      "168h": "7 days"
     },
-    "empty": "まだ測定値がありません。",
-    "depth": "ジョブ数の推移",
-    "waiting": "待機中",
-    "active": "実行中",
-    "failed": "失敗",
-    "age": "最も長い待機 (秒)"
-  }
+    "empty": "No readings yet.",
+    "depth": "Jobs over time",
+    "waiting": "Waiting",
+    "active": "Active",
+    "failed": "Failed",
+    "age": "Oldest waiting (seconds)"
+  },
+  "failedKept_other": "{{count}} failed jobs kept"
 }
