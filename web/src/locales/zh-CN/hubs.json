@@ -1,45 +1,45 @@
 {
   "variables": {
     "page": {
-      "title": "变量",
-      "description": "共享变量的存放位置。这里只显示名称和数量,从不显示值。"
+      "title": "Variables",
+      "description": "Where shared variables live. Names and counts only, values are never shown here."
     },
-    "open": "打开",
+    "open": "Open",
     "count": {
-      "vars_other": "{{count}} 个变量",
-      "unknown": "正在统计"
+      "unknown": "Counting",
+      "vars_other": "{{count}} variables"
     },
     "org": {
-      "title": "组织",
+      "title": "Organizations",
       "empty": {
-        "title": "暂无组织",
-        "description": "创建组织,即可在其项目之间共享变量。"
+        "title": "No organizations",
+        "description": "Create an organization to share variables across its projects."
       }
     },
     "project": {
-      "title": "项目",
-      "environments": "每个项目页面还会列出其环境,环境有各自的变量。",
+      "title": "Projects",
+      "environments": "Each project page also lists its environments, which hold their own variables.",
       "empty": {
-        "title": "暂无项目",
-        "description": "创建项目,即可在其应用之间共享变量。"
+        "title": "No projects",
+        "description": "Create a project to share variables across its apps."
       }
     },
     "apps": {
-      "title": "应用",
-      "note": "单个应用的变量在配置的环境下编辑。",
-      "open": "打开应用"
+      "title": "Apps",
+      "note": "Variables for one app are edited under Config, Environment.",
+      "open": "Open apps"
     }
   },
   "sources": {
     "page": {
-      "title": "来源",
-      "description": "连接到此实例的 Git 提供方。"
+      "title": "Sources",
+      "description": "Git providers connected to this instance."
     },
-    "loading": "正在加载提供方",
-    "error": "无法加载 Git 提供方。",
+    "loading": "Loading providers",
+    "error": "Could not load git providers.",
     "empty": {
-      "title": "暂无 Git 提供方",
-      "description": "在设置中连接提供方,即可从仓库部署。"
+      "title": "No git providers",
+      "description": "Connect a provider in Settings to deploy from a repository."
     },
     "provider": {
       "github": "GitHub",
@@ -51,177 +51,175 @@
       "azure_devops": "Azure DevOps"
     },
     "status": {
-      "notConnected": "未连接",
-      "ok": "已连接",
-      "needs_reauthorize": "需要重新授权",
-      "revoked": "已撤销",
-      "rate_limited": "已被限流"
+      "notConnected": "Not connected",
+      "ok": "Connected",
+      "needs_reauthorize": "Needs reauthorization",
+      "revoked": "Revoked",
+      "rate_limited": "Rate limited"
     },
-    "accounts_other": "{{count}} 个账户",
-    "manage": "管理"
+    "manage": "Manage",
+    "accounts_other": "{{count}} accounts"
   },
   "providerHub": {
     "strip": {
-      "label": "服务商数据",
-      "active": "活跃的{{servers}}",
-      "burn": "每小时费用",
-      "committed": "本期已承诺",
-      "budget": "预算已用",
-      "noBudget": "无预算",
-      "perHour": "{{price}}/小时",
-      "budgetBar": "预算{{state}}"
+      "label": "Provider figures",
+      "active": "Active {{servers}}",
+      "burn": "Hourly burn",
+      "committed": "Committed this period",
+      "budget": "Budget used",
+      "noBudget": "No budget",
+      "perHour": "{{price}}/h",
+      "budgetBar": "Budget {{state}}"
     },
     "budget": {
-      "ok": "在限额内",
-      "warning": "接近限额",
-      "blocked": "已阻止"
+      "ok": "within limit",
+      "warning": "near limit",
+      "blocked": "blocked"
     },
     "serverState": {
-      "active": "活动",
-      "deleted": "已删除",
-      "unknown_outcome": "结果未知",
-      "running": "运行中",
-      "creating": "创建中",
-      "failed": "失败",
-      "released": "已释放"
+      "active": "Active",
+      "deleted": "Deleted",
+      "unknown_outcome": "Outcome unknown",
+      "running": "Running",
+      "creating": "Creating",
+      "failed": "Failed",
+      "released": "Released"
     },
     "row": {
-      "meta": "{{actor}}，{{when}}",
-      "system": "系统",
-      "counts": "计入预算",
-      "unknownOutcome": "服务商未确认该{{server}}。请检查其控制台，可能仍在计费。"
+      "meta": "{{actor}}, {{when}}",
+      "system": "system",
+      "counts": "Counts in budget",
+      "unknownOutcome": "The provider did not confirm this {{server}}. Check the provider console, it may still be billed."
     },
     "servers": {
       "title": "{{Servers}}",
-      "emptyTitle": "暂无{{servers}}",
-      "emptyBody": "添加{{server}}后，它会连同价格和预算影响显示在这里。",
-      "more": "加载更多"
+      "emptyTitle": "No {{servers}} yet",
+      "emptyBody": "Add a {{server}} and it shows up here with its price and budget impact.",
+      "more": "Load more"
     },
     "activity": {
-      "title": "活动",
-      "empty": "尚无活动。",
-      "unknown": "未知"
+      "title": "Activity",
+      "empty": "Nothing has happened yet.",
+      "unknown": "unknown"
     },
     "conn": {
-      "notConnected": "未连接",
-      "invalid": "凭据无效",
-      "ok": "已连接",
-      "unknown": "尚未验证"
+      "notConnected": "Not connected",
+      "invalid": "Credential invalid",
+      "ok": "Connected",
+      "unknown": "Not verified yet"
     },
     "menu": {
-      "label": "服务商操作",
-      "rotate": "轮换凭据",
-      "update": "更新插件",
-      "disconnect": "断开连接",
-      "uninstall": "卸载插件"
+      "label": "Provider actions",
+      "rotate": "Rotate credential",
+      "update": "Update plugin",
+      "disconnect": "Disconnect",
+      "uninstall": "Uninstall plugin"
     },
     "header": {
-      "label": "{{name}}概览",
+      "label": "{{name}} overview",
       "version": "v{{v}}",
-      "signed": "已签名",
-      "update": "有可用更新",
-      "docs": "文档",
-      "console": "控制台"
+      "signed": "Signed",
+      "update": "Update available",
+      "docs": "Docs",
+      "console": "Console"
     },
     "credential": {
-      "stored": "凭据于{{when}}验证",
-      "none": "连接凭据后才能添加{{server}}。",
-      "never": "从未"
+      "stored": "Credential verified {{when}}",
+      "none": "Connect a credential to add a {{server}}.",
+      "never": "never"
     },
-    "readOnly": "你的角色对此操作为只读。",
-    "add": "添加{{server}}",
-    "connect": "连接",
+    "readOnly": "Your role is read only for this action.",
+    "add": "Add {{server}}",
+    "connect": "Connect",
     "unavailable": {
-      "title": "中心不可用",
-      "body": "此服务器上没有该服务商的中心数据。请检查连接后重试。",
-      "back": "返回中心"
+      "title": "Hub unavailable",
+      "body": "This provider has no hub data on this server. Check the connection and try again.",
+      "back": "Back to hubs"
     },
     "index": {
-      "title": "服务商中心",
-      "spend": "{{price}}/小时",
-      "noSpend": "无支出",
-      "open": "打开"
+      "title": "Provider hubs",
+      "spend": "{{price}}/h",
+      "noSpend": "No spend",
+      "open": "Open"
     },
     "budgetCard": {
-      "label": "支出预算",
-      "title": "支出预算",
-      "edit": "编辑支出预算",
+      "label": "Spend budget",
+      "title": "Spend budget",
+      "edit": "Edit spend budget",
       "state": {
-        "ok": "在限额内",
-        "warning": "接近限额",
-        "blocked": "已锁定",
-        "none": "无预算"
+        "ok": "Within limit",
+        "warning": "Near limit",
+        "blocked": "Locked",
+        "none": "No budget"
       },
-      "counted_one": "已计入 {{count}} 台服务器",
-      "counted_other": "已计入 {{count}} 台服务器",
-      "unknown_one": "({{count}} 台结果未知)",
-      "unknown_other": "({{count}} 台结果未知)",
-      "bar": "预算已使用 {{used}}%",
-      "usage": "{{limit}} 中已用 {{used}},达到 {{warn}}% 时提醒",
-      "none": "此提供商未设置限额,服务器不受限制。",
-      "scope": "范围",
-      "scopeId": "团队或用户 ID",
+      "bar": "Budget {{used}} percent used",
+      "usage": "{{used}} of {{limit}}, warns at {{warn}} percent",
+      "none": "No limit is set for this provider. Servers are not capped.",
+      "scope": "Scope",
+      "scopeId": "Team or user id",
       "scopes": {
-        "instance": "实例",
-        "team": "团队",
-        "user": "用户"
+        "instance": "Instance",
+        "team": "Team",
+        "user": "User"
       },
-      "limit": "每月限额",
-      "currency": "币种",
-      "save": "保存限额",
-      "saving": "保存中",
-      "saved": "预算已保存。",
-      "viewerReason": "只有管理员可以更改预算。",
+      "limit": "Monthly limit",
+      "currency": "Currency",
+      "save": "Save limit",
+      "saving": "Saving",
+      "saved": "Budget saved.",
+      "viewerReason": "Only an admin can change a budget.",
       "errors": {
-        "amount": "请输入正数金额。",
-        "currency": "请使用 3 位币种代码。",
-        "scopeId": "请输入团队或用户 ID。"
+        "amount": "Enter a positive amount. ",
+        "currency": "Use a 3 letter currency code. ",
+        "scopeId": "Enter the team or user id."
       },
-      "appliesTo": "适用于",
+      "appliesTo": "Applies to",
       "targets": {
-        "provider": "此提供商",
-        "all": "所有提供商"
+        "provider": "This provider",
+        "all": "All providers"
       },
-      "enforcement": "达到上限时",
+      "enforcement": "At limit",
       "enforcements": {
-        "lock": "锁定新服务器",
-        "warn": "仅警告"
+        "lock": "Lock new servers",
+        "warn": "Warn only"
       },
-      "shown": "当前显示：{{budget}}",
-      "blocking": "正在阻止新服务器：{{budgets}}",
-      "servers": "计入此预算的服务器 ({{total}})",
-      "serverPrice": "每月 {{price}}",
-      "serversRestricted": "只有管理员能查看实例预算包含哪些服务器。",
-      "unpriced": "价格未知、未计入总额的服务器：{{total}}",
-      "pickTeam": "选择团队",
-      "pickUser": "选择用户"
+      "shown": "Showing: {{budget}}",
+      "blocking": "Blocking new servers: {{budgets}}",
+      "servers": "Servers counted against this budget ({{total}})",
+      "serverPrice": "{{price}} a month",
+      "serversRestricted": "Only an admin can see which servers make up the instance budget.",
+      "unpriced": "Servers with no known price, left out of the total: {{total}}",
+      "pickTeam": "Select a team",
+      "pickUser": "Select a user",
+      "counted_other": "{{count}} servers counted",
+      "unknown_other": "({{count}} with unknown outcome)"
     },
     "guidance": {
-      "estimate": "预计 {{hourly}}/小时,约每月 {{monthly}}",
-      "headroom": "预算余量:剩余 {{remaining}}",
-      "exceeds": "此规格将超出预算(剩余 {{remaining}})。请选择更小的规格或提高限额。",
-      "warnOver": "此规格将超出预算(剩余 {{remaining}})。该预算仅发出警告,您仍可创建。",
-      "refusedTitle": "支出预算拒绝了此服务器",
-      "openBudget": "打开提供商预算",
-      "otherScope": "此规格超出了一项不计入您服务器的预算（剩余 {{remaining}}），因此仍可创建。"
+      "estimate": "Estimated {{hourly}}/h, about {{monthly}} a month",
+      "headroom": "Budget headroom: {{remaining}} left",
+      "exceeds": "This size would exceed the budget ({{remaining}} left). Pick a smaller size or raise the limit.",
+      "warnOver": "This size goes over the budget ({{remaining}} left). The budget only warns, so you can still create it.",
+      "refusedTitle": "A spend budget refused this server",
+      "openBudget": "Open the provider budget",
+      "otherScope": "This size goes over a budget that does not count your servers ({{remaining}} left), so you can still create it."
     },
     "rowActions": {
-      "confirmGone": "确认已删除",
-      "confirmTitle": "确认“{{name}}”已不存在？",
-      "confirmBody": "将向服务商查询该服务器是否存在。仅当其不存在时才会释放预算。",
-      "consoleChecked": "我已检查服务商控制台，不存在该服务器",
-      "released": "已将“{{name}}”从预算中释放。",
-      "stillExists": "服务器“{{name}}”仍然存在，继续计入预算。销毁它即可释放预算。",
-      "destroy": "销毁",
-      "destroyTitle": "销毁“{{name}}”？",
-      "destroyBody": "此操作将永久删除服务商处的服务器并释放其预算，且无法撤销。",
-      "destroyConfirm": "销毁服务器",
-      "destroying": "正在销毁...",
-      "destroyed": "服务器“{{name}}”已销毁。",
-      "force": "即使节点仍在运行工作负载也要销毁",
-      "checking": "正在检查...",
-      "stillRemoving": "服务器“{{name}}”仍在删除中，尚未销毁。",
-      "kept": "服务器未被销毁，记录仍保留。{{reason}}"
+      "confirmGone": "Confirm gone",
+      "confirmTitle": "Confirm \"{{name}}\" is gone?",
+      "confirmBody": "The provider is asked whether this server exists. The budget is released only if it is gone.",
+      "consoleChecked": "I checked the provider console and no such server exists",
+      "released": "Released \"{{name}}\" from the budget.",
+      "stillExists": "The server \"{{name}}\" still exists, so it keeps counting. Destroy it to release the budget.",
+      "destroy": "Destroy",
+      "destroyTitle": "Destroy \"{{name}}\"?",
+      "destroyBody": "This permanently deletes the server at the provider and releases its budget. It cannot be undone.",
+      "destroyConfirm": "Destroy server",
+      "destroying": "Destroying...",
+      "destroyed": "Server \"{{name}}\" destroyed.",
+      "force": "Destroy anyway, even if the node still runs workloads",
+      "checking": "Checking...",
+      "stillRemoving": "Server \"{{name}}\" is still being removed. It is not destroyed yet.",
+      "kept": "The server was not destroyed and stays on record. {{reason}}"
     }
   }
 }
