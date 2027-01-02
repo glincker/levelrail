@@ -1,21 +1,21 @@
 {
   "cacheMiss": {
-    "title": "Pourquoi le cache a échoué",
-    "body": "La première étape non mise en cache de la phase {{stage}} était {{step}}. {{cause}}",
+    "title": "Why the cache missed",
+    "body": "The first step to miss in the {{stage}} stage was {{step}}. {{cause}}",
     "cause": {
-      "base_changed": "L'image de base a changé, toutes les étapes suivantes ont donc été reconstruites. Épinglez le digest de l'image de base pour maîtriser ce moment.",
-      "arg_changed": "Un argument de build a changé. Les étapes qui le lisent ne peuvent pas réutiliser le cache.",
-      "source_changed": "Des fichiers copiés dans l'image ont changé. Copiez d'abord uniquement ce dont l'installation a besoin, puis le reste.",
-      "copy_before_install": "Un COPY antérieur a changé avant l'installation. Copiez le lockfile et le manifeste seuls avant l'étape d'installation.",
-      "earlier_step_changed": "Une étape antérieure a changé, ce qui invalide toutes les étapes suivantes.",
-      "step_changed": "L'étape elle-même ou ses entrées ont changé."
+      "base_changed": "The base image changed, so every step after it rebuilt. Pin the base image digest to control when that happens.",
+      "arg_changed": "A build argument changed. Steps that read it cannot reuse the cache.",
+      "source_changed": "Files copied into the image changed. Copy only what an install needs first, then the rest after it.",
+      "copy_before_install": "An earlier COPY changed before the install ran. Copy the lockfile and manifest alone before the install step.",
+      "earlier_step_changed": "An earlier step changed, which invalidates every step after it.",
+      "step_changed": "The step itself or its inputs changed."
     }
   },
   "logSearch": {
-    "allTime": "Rechercher sur toute la période",
-    "backToHour": "Revenir à la dernière heure",
-    "hint": "Affichage de la dernière heure pour une première recherche rapide.",
-    "sinceDeploy": "Depuis le dernier déploiement",
-    "deploysFailed": "La liste des déploiements n’a pas pu être chargée, « Depuis le dernier déploiement » est donc indisponible : {{error}}"
+    "allTime": "Search all time",
+    "backToHour": "Back to last hour",
+    "hint": "Showing the last hour for a fast first search.",
+    "sinceDeploy": "Since last deploy",
+    "deploysFailed": "The deploy list did not load, so Since last deploy is not available: {{error}}"
   }
 }
