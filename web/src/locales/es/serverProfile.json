@@ -1,11 +1,11 @@
 {
-  "title": "Aplicar estos ajustes a otros servidores",
-  "subtitle": "Etiquetas, umbrales, límites de capacidad y copia antes de parchear. Nada cambia hasta que apliques.",
-  "choose": "Elegir servidores",
-  "preview": "Vista previa",
-  "apply": "Aplicar",
-  "close": "Cerrar",
-  "applied": "aplicado",
-  "same": "Ya son iguales.",
-  "skipped": "omitido"
+  "title": "Apply these settings to other servers",
+  "subtitle": "Labels, thresholds, capacity limits and backup before patching. Nothing changes until you apply.",
+  "choose": "Choose servers",
+  "preview": "Preview",
+  "apply": "Apply",
+  "close": "Close",
+  "applied": "applied",
+  "same": "Already the same.",
+  "skipped": "skipped"
 }
