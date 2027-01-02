@@ -1,23 +1,23 @@
 {
-  "title": "起動コマンド",
-  "tip": "1行が1つの引数です。シェルを介さずそのまま渡されます。",
-  "imageDefault": "イメージの既定値を使用します。",
-  "programRequired": "プログラム名は空にできません。",
-  "save": "保存",
-  "saving": "保存中",
-  "saved": "起動コマンドを保存しました。",
+  "title": "Start command",
+  "tip": "Each row is one argument, passed as written without a shell.",
+  "imageDefault": "Using the image default.",
+  "programRequired": "The program name cannot be empty.",
+  "save": "Save",
+  "saving": "Saving",
+  "saved": "Start command saved.",
   "entrypoint": {
-    "title": "エントリポイント",
-    "help": "コンテナを起動するプログラムです。",
-    "argument": "エントリポイント引数 {{n}}",
-    "remove": "エントリポイント引数 {{n}} を削除",
-    "add": "エントリポイント引数を追加"
+    "title": "Entrypoint",
+    "help": "The program that starts the container.",
+    "argument": "Entrypoint argument {{n}}",
+    "remove": "Remove entrypoint argument {{n}}",
+    "add": "Add entrypoint argument"
   },
   "command": {
-    "title": "コマンド",
-    "help": "エントリポイントに渡す引数、またはプログラム本体です。",
-    "argument": "コマンド引数 {{n}}",
-    "remove": "コマンド引数 {{n}} を削除",
-    "add": "コマンド引数を追加"
+    "title": "Command",
+    "help": "Arguments passed to the entrypoint, or the program itself.",
+    "argument": "Command argument {{n}}",
+    "remove": "Remove command argument {{n}}",
+    "add": "Add command argument"
   }
 }
