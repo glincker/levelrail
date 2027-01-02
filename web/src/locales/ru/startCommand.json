@@ -1,23 +1,23 @@
 {
-  "title": "Команда запуска",
-  "tip": "Каждая строка это один аргумент, он передается как есть, без оболочки.",
-  "imageDefault": "Используется значение образа по умолчанию.",
-  "programRequired": "Имя программы не может быть пустым.",
-  "save": "Сохранить",
-  "saving": "Сохранение",
-  "saved": "Команда запуска сохранена.",
+  "title": "Start command",
+  "tip": "Each row is one argument, passed as written without a shell.",
+  "imageDefault": "Using the image default.",
+  "programRequired": "The program name cannot be empty.",
+  "save": "Save",
+  "saving": "Saving",
+  "saved": "Start command saved.",
   "entrypoint": {
-    "title": "Точка входа",
-    "help": "Программа, запускающая контейнер.",
-    "argument": "Аргумент точки входа {{n}}",
-    "remove": "Удалить аргумент {{n}} точки входа",
-    "add": "Добавить аргумент точки входа"
+    "title": "Entrypoint",
+    "help": "The program that starts the container.",
+    "argument": "Entrypoint argument {{n}}",
+    "remove": "Remove entrypoint argument {{n}}",
+    "add": "Add entrypoint argument"
   },
   "command": {
-    "title": "Команда",
-    "help": "Аргументы для точки входа или сама программа.",
-    "argument": "Аргумент команды {{n}}",
-    "remove": "Удалить аргумент команды {{n}}",
-    "add": "Добавить аргумент команды"
+    "title": "Command",
+    "help": "Arguments passed to the entrypoint, or the program itself.",
+    "argument": "Command argument {{n}}",
+    "remove": "Remove command argument {{n}}",
+    "add": "Add command argument"
   }
 }
