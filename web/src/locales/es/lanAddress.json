@@ -1,12 +1,12 @@
 {
-  "title": "Este servidor pasó de {{from}} a {{to}}",
+  "title": "This server moved from {{from}} to {{to}}",
   "steps": {
-    "pinned_address": "La dirección LAN guardada aún apunta a la anterior.",
-    "lan_dns": "{{count}} registros DNS locales apuntan a la dirección anterior.",
-    "lan_domain_record": "El registro comodín del dominio LAN necesita la nueva dirección (configura de nuevo el dominio LAN).",
-    "lan_open_sources": "Cambió el rango de red, así que las apps abiertas a tu red aún permiten el anterior (vuelve a abrirlas)."
+    "pinned_address": "The saved LAN address still points at the old one.",
+    "lan_dns": "{{count}} local DNS records point at the old address.",
+    "lan_domain_record": "The LAN domain wildcard record needs the new address (set up the LAN domain again).",
+    "lan_open_sources": "The network range changed, so apps opened to your network still allow the old one (reopen them)."
   },
-  "fixed": "Se corrige al aplicar",
-  "manual": "Hazlo a mano",
-  "apply": "Aplicar la nueva dirección"
+  "fixed": "Fixed by Apply",
+  "manual": "Do by hand",
+  "apply": "Apply new address"
 }
