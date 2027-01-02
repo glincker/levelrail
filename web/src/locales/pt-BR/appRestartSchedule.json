@@ -1,26 +1,26 @@
 {
-  "title": "Reinício agendado",
-  "description": "Reinicie o app em um horário agendado para conter vazamentos lentos de memória. Usa o reinício normal, então as regras de rollout e de interrupção se aplicam. Os reinícios têm intervalo mínimo de {{min}}.",
-  "none": "Sem agendamento de reinício.",
-  "current": "Reinicia em {{schedule}} ({{zone}}). Próximo em {{next}}.",
+  "title": "Scheduled restart",
+  "description": "Restart the app on a schedule to cap slow memory leaks. It uses the normal restart, so rollout and disruption rules apply. Restarts are at least {{min}} apart.",
+  "none": "No restart schedule.",
+  "current": "Restarts on {{schedule}} ({{zone}}). Next at {{next}}.",
   "last": {
-    "started": "Última execução {{at}}: iniciada.",
-    "succeeded": "Última execução {{at}}: reiniciado.",
-    "skipped": "Última execução {{at}}: ignorada, {{reason}}.",
-    "failed": "Última execução {{at}}: falhou, nova tentativa após um intervalo."
+    "started": "Last run {{at}}: started.",
+    "succeeded": "Last run {{at}}: restarted.",
+    "skipped": "Last run {{at}}: skipped, {{reason}}.",
+    "failed": "Last run {{at}}: failed, retried after a backoff."
   },
-  "scheduleLabel": "Cron ou @every",
-  "timezoneLabel": "Fuso horário",
-  "save": "Salvar agendamento",
-  "saved": "Agendamento de reinício salvo",
-  "cleared": "Agendamento de reinício removido",
-  "failed": "Falha ao alterar o agendamento de reinício",
-  "clear": "Remover agendamento",
-  "hint": "Por exemplo 0 3 * * * ou @every 24h. Apps parados, ambientes protegidos, congelamentos e deploys em andamento são ignorados, nunca forçados.",
+  "scheduleLabel": "Cron or @every",
+  "timezoneLabel": "Time zone",
+  "save": "Save schedule",
+  "saved": "Restart schedule saved",
+  "cleared": "Restart schedule cleared",
+  "failed": "Restart schedule change failed",
+  "clear": "Clear schedule",
+  "hint": "For example 0 3 * * * or @every 24h. Stopped apps, protected environments, freezes and running deploys are skipped, never forced.",
   "presets": {
-    "label": "Predefinições",
-    "daily": "Todo dia às 03:00",
-    "weekly": "Todo domingo",
-    "halfDay": "A cada 12 horas"
+    "label": "Presets",
+    "daily": "Daily at 03:00",
+    "weekly": "Weekly on Sunday",
+    "halfDay": "Every 12 hours"
   }
 }
