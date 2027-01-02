@@ -1,17 +1,17 @@
 {
   "backup": {
-    "button": "Создать копию",
-    "label": "Создать резервную копию {{name}}"
+    "button": "Back up now",
+    "label": "Back up {{name}} now"
   },
   "drill": {
-    "button": "Повторить проверку",
-    "label": "Повторить проверку восстановления {{name}}"
+    "button": "Run drill again",
+    "label": "Run the restore drill of {{name}} again"
   },
   "task": {
-    "button": "Запустить снова",
-    "label": "Снова запустить задачу {{name}}",
-    "confirmTitle": "Запустить эту задачу снова?",
-    "confirmBody": "Задача {{name}} выполнится один раз сейчас. Она может изменить данные.",
-    "confirm": "Запустить задачу"
+    "button": "Run again",
+    "label": "Run the task of {{name}} again",
+    "confirmTitle": "Run this task again?",
+    "confirmBody": "The task of {{name}} runs once now. It may change data.",
+    "confirm": "Run task"
   }
 }
