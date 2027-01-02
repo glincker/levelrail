@@ -1,24 +1,24 @@
 {
-  "button": "Présenter",
+  "button": "Present",
   "setup": {
-    "title": "Présenter les tableaux de bord",
-    "description": "Plein écran, avec rotation des onglets choisis. Appuyez sur Échap pour quitter.",
-    "tabs": "Onglets à afficher",
-    "interval": "Changer toutes les",
-    "seconds": "{{seconds}} secondes",
-    "pickOne": "Choisissez au moins un onglet.",
-    "cancel": "Annuler",
-    "start": "Lancer la présentation"
+    "title": "Present dashboards",
+    "description": "Full screen, rotating through the tabs you pick. Press Escape to leave.",
+    "tabs": "Tabs to show",
+    "interval": "Change every",
+    "seconds": "{{seconds}} seconds",
+    "pickOne": "Pick at least one tab.",
+    "cancel": "Cancel",
+    "start": "Start presenting"
   },
   "stage": {
-    "position": "{{current}} sur {{total}}",
-    "rotating": "change toutes les {{seconds}} secondes",
-    "paused": "en pause",
-    "reducedMotion": "rotation désactivée (mouvement réduit)",
+    "position": "{{current}} of {{total}}",
+    "rotating": "changes every {{seconds}} seconds",
+    "paused": "paused",
+    "reducedMotion": "rotation off (reduced motion)",
     "pause": "Pause",
-    "previous": "Onglet précédent",
-    "next": "Onglet suivant",
-    "exit": "Quitter",
-    "empty": "Ce tableau de bord n'a aucun widget."
+    "previous": "Previous tab",
+    "next": "Next tab",
+    "exit": "Exit",
+    "empty": "This dashboard has no widgets."
   }
 }
