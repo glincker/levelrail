@@ -1,239 +1,239 @@
 {
   "channels": {
-    "label": "チャンネルの種類",
-    "more": "その他のチャンネル",
+    "label": "Channel type",
+    "more": "More channel types",
     "caption": {
-      "generic": "任意のURL",
-      "email": "アドレス",
-      "slack": "受信Webhook",
+      "generic": "Any URL",
+      "email": "An address",
+      "slack": "Incoming webhook",
       "discord": "Webhook",
-      "telegram": "ボットメッセージ",
-      "ntfy": "トピックURL",
-      "pagerduty": "ルーティングキー"
+      "telegram": "Bot message",
+      "ntfy": "Topic URL",
+      "pagerduty": "Routing key"
     }
   },
   "storage": {
-    "label": "ストレージプロバイダー",
-    "advanced": "詳細設定",
-    "more": "その他のプロバイダー",
+    "label": "Storage provider",
+    "advanced": "Advanced",
+    "more": "More providers",
     "caption": {
-      "aws": "リージョン、バケット",
-      "r2": "アカウントID",
-      "b2": "リージョンエンドポイント",
-      "minio": "セルフホスト",
-      "custom": "任意のエンドポイント",
-      "wasabi": "リージョンエンドポイント",
-      "gcs": "HMACキー",
-      "oracle": "ネームスペースエンドポイント"
+      "aws": "Region, bucket",
+      "r2": "Account ID",
+      "b2": "Region endpoint",
+      "minio": "Self-hosted",
+      "custom": "Any endpoint",
+      "wasabi": "Region endpoint",
+      "gcs": "HMAC keys",
+      "oracle": "Namespace endpoint"
     }
   },
   "tokenPresets": {
-    "label": "トークンの用途",
-    "advanced": "詳細設定",
+    "label": "Token use",
+    "advanced": "Advanced",
     "items": {
       "read": {
-        "label": "読み取り専用",
-        "caption": "アプリ、デプロイ、ログを表示"
+        "label": "Read only",
+        "caption": "View apps, deploys and logs"
       },
       "deploy": {
-        "label": "CI からデプロイ",
-        "caption": "読み取りに加えデプロイとロールバック"
+        "label": "Deploy from CI",
+        "caption": "Read plus deploys and rollbacks"
       },
       "full": {
-        "label": "フルアクセス",
-        "caption": "読み取り、書き込み、デプロイ(root なし)"
+        "label": "Full access",
+        "caption": "Read, write and deploy, no root"
       },
       "custom": {
-        "label": "カスタム",
-        "caption": "スコープをすべて自分で選択"
+        "label": "Custom",
+        "caption": "Pick every scope yourself"
       }
     }
   },
   "invite": {
-    "roleLabel": "ロール",
-    "advanced": "詳細設定",
+    "roleLabel": "Role",
+    "advanced": "Advanced",
     "roles": {
       "viewer": {
-        "label": "閲覧者",
-        "caption": "アプリ、ログ、メトリクスを表示できます"
+        "label": "Viewer",
+        "caption": "Can view apps, logs and metrics"
       },
       "operator": {
-        "label": "オペレーター",
-        "caption": "アプリのデプロイと管理ができます"
+        "label": "Operator",
+        "caption": "Can deploy and manage apps"
       },
       "admin": {
-        "label": "管理者",
-        "caption": "ユーザーとトークンを含むすべて"
+        "label": "Admin",
+        "caption": "Everything, including users and tokens"
       }
     },
-    "trigger": "メンバーを招待",
-    "subtitle": "下で選んだロールの新しいアカウントへの招待リンクを送ります。",
-    "email": "メールアドレス",
-    "emailPlaceholder": "例: teammate@example.com",
-    "send": "招待を送信",
-    "sending": "招待を送信中...",
+    "trigger": "Invite member",
+    "subtitle": "Send an invite link for a new account with the role you choose below.",
+    "email": "Email",
+    "emailPlaceholder": "e.g. teammate@example.com",
+    "send": "Send invite",
+    "sending": "Sending invite...",
     "created": {
-      "title": "招待を作成しました",
-      "copy": "リンクをコピー",
-      "done": "完了",
-      "email": "メールで送る",
-      "share": "共有",
-      "shareSubject": "招待のお知らせ",
-      "shareText": "このリンクから招待を承諾してください:",
-      "expires": "有効期限: {{when}}",
-      "localOnly": "{{host}} はプライベートネットワークのアドレスです。このネットワーク内の人だけがリンクを開けます。",
-      "plainHttp": "このリンクは暗号化されない HTTP を使用します。",
-      "setDomain": "ダッシュボードのドメインを設定",
+      "title": "Invite created",
+      "copy": "Copy link",
+      "done": "Done",
+      "email": "Email it",
+      "share": "Share",
+      "shareSubject": "Your invite",
+      "shareText": "Use this link to accept your invite:",
+      "expires": "Expires {{when}}",
+      "localOnly": "{{host}} is a private network address. Only people on that network can open this link.",
+      "plainHttp": "This link uses plain HTTP, so it is not encrypted in transit.",
+      "setDomain": "Set dashboard domain",
       "mail": {
-        "checking": "メールを送信できるか確認中...",
-        "unknown": "メール配信を確認できません。リンクを直接共有してください。",
-        "notConfigured": "メールは送信されていません（未設定）。リンクを直接共有してください。",
-        "queued": "メールは設定済みです。{{email}} への招待メールを処理中で、配信は未確認です。",
-        "sent": "{{email}} に招待メールを送信しました。",
-        "failed": "{{email}} への招待メールの送信に失敗しました。リンクを直接共有してください。",
-        "setup": "メールを設定",
-        "log": "メールログを開く",
-        "notSent": "この招待のメールは送信されていません。リンクを共有するか、今すぐメールで送信してください。",
-        "noRecord": "メールログに、この招待に関する {{email}} 宛てのメールはありません。",
-        "noAccess": "このアカウントでは {{email}} にメールが送信されたか確認できません。"
+        "checking": "Checking whether an email can be sent...",
+        "unknown": "Could not check email delivery. Share the link yourself.",
+        "notConfigured": "No email was sent: email is not set up. Share the link yourself.",
+        "queued": "Email is set up. An invite email to {{email}} was handed off; delivery is not confirmed yet.",
+        "sent": "Invite email sent to {{email}}.",
+        "failed": "The invite email to {{email}} failed. Share the link yourself.",
+        "setup": "Set up email",
+        "log": "Open email log",
+        "notSent": "No email was sent for this invite. Share the link or send it by email now.",
+        "noRecord": "The email log has no message to {{email}} for this invite.",
+        "noAccess": "This account cannot see whether an email to {{email}} was sent."
       },
-      "qr": "QR コードを表示",
-      "qrLabel": "{{email}} への招待リンクの QR コード",
-      "qrHint": "スキャンするとスマートフォンで招待を開けます。"
+      "qr": "Show QR code",
+      "qrLabel": "QR code of the invite link for {{email}}",
+      "qrHint": "Scan to open the invite on a phone."
     },
-    "createLink": "リンクを作成",
-    "creatingLink": "リンクを作成中...",
-    "linkOnly": "メールが未設定のため、共有用のリンクを作成します。",
-    "exists": "{{email}} には未承諾の招待があります。下から再送信するか取り消してください。",
+    "createLink": "Create link",
+    "creatingLink": "Creating link...",
+    "linkOnly": "Email is not set up, so you get a link to share.",
+    "exists": "{{email}} already has an open invite. Send it again or revoke it below.",
     "row": {
-      "details": "{{email}} への招待の詳細",
-      "copy": "{{email}} のリンクをコピー",
-      "linkGone": "リンクは招待の作成時にのみ表示されます。",
-      "sendNow": "メールで送信",
-      "sendAgain": "再送信",
-      "replaces": "新しいリンクが古いリンクに置き換わります。",
-      "revokeConfirm": "今すぐ取り消す"
+      "details": "Details of the invite for {{email}}",
+      "copy": "Copy link for {{email}}",
+      "linkGone": "The link was only shown when the invite was created.",
+      "sendNow": "Send by email",
+      "sendAgain": "Send again",
+      "replaces": "A new link replaces the old one.",
+      "revokeConfirm": "Revoke now"
     }
   },
   "moveNode": {
-    "reasonReady": "オンラインでワークロードを受け入れ可能",
-    "others": "ほかのノード",
-    "workloads": "{{count}} 件のワークロード",
-    "noReady": "現在、オンラインでスケジュール可能なほかのノードがありません。ノードをオンラインにするか、コードンを解除してから再試行してください。",
-    "advanced": "その他のオプション",
-    "cardsLabel": "移動先ノード",
-    "automaticCard": "自動(おすすめ)",
-    "automaticCaption": "スケジューラが最適な準備完了ノードを選びます。"
+    "reasonReady": "Online and accepting workloads",
+    "others": "Other nodes",
+    "workloads": "{{count}} workloads",
+    "noReady": "No other node is online and schedulable right now. Bring a node online or uncordon one, then try again.",
+    "advanced": "More options",
+    "cardsLabel": "Target node",
+    "automaticCard": "Automatic (recommended)",
+    "automaticCaption": "The scheduler picks the best ready node."
   },
   "registryFix": {
-    "noLogin": "{{host}} から {{image}} を取得できませんでした。このアプリにはレジストリのログインが設定されていません。",
-    "hasLogin": "ログイン {{login}} を使用していますが、{{host}} から {{image}} を取得できませんでした。",
-    "plan": "追加または選択したログインを {{app}} に設定し（現在: {{login}}）、{{image}} を再デプロイします。",
-    "none": "なし",
-    "add": "ログインを追加",
-    "use": "{{name}} を使用して再デプロイ",
-    "working": "ログインを設定して再デプロイしています...",
-    "done": "ログイン {{name}} を設定し、再デプロイを開始しました。",
-    "approval": "ログイン {{name}} を設定しました。再デプロイは承認待ちです。",
-    "changed": "表示後にアプリが変更されたため、何も設定していません。内容を確認してもう一度お試しください。",
-    "wrongHost": "ログイン {{name}} は保存しましたが、別のレジストリ用のため設定していません。",
-    "attachFailed": "ログイン {{name}} は保存しましたが、設定に失敗しました: {{error}}",
-    "redeployFailed": "ログイン {{name}} は設定しましたが、再デプロイに失敗しました: {{error}}"
+    "noLogin": "The pull of {{image}} from {{host}} failed and this app has no registry login attached.",
+    "hasLogin": "The pull of {{image}} from {{host}} failed while this app used the login {{login}}.",
+    "plan": "Adding or picking a login attaches it to {{app}} (now: {{login}}) and redeploys {{image}}.",
+    "none": "none",
+    "add": "Add login",
+    "use": "Use {{name}} and redeploy",
+    "working": "Attaching the login and redeploying...",
+    "done": "Login {{name}} attached and a redeploy started.",
+    "approval": "Login {{name}} attached. The redeploy is waiting for approval.",
+    "changed": "This app changed since these values were shown, so nothing was attached. Check them and try again.",
+    "wrongHost": "Login {{name}} is saved, but it is for another registry, so it was not attached.",
+    "attachFailed": "Login {{name}} is saved, but attaching it failed: {{error}}",
+    "redeployFailed": "Login {{name}} is attached, but the redeploy failed: {{error}}"
   },
   "deployNext": {
-    "title": "次のおすすめ操作",
+    "title": "Recommended next step",
     "logs": {
-      "why": "ビルドに失敗しました。ビルドログで失敗したステップを確認できます。",
-      "action": "ビルドログを開く"
+      "why": "The build failed, so the build log shows the failing step.",
+      "action": "Open build logs"
     },
     "rollback": {
-      "why": "正常なデプロイの後でリリースが失敗しました。{{image}} にロールバックします。",
-      "action": "{{image}} にロールバック"
+      "why": "The release failed after a healthy deploy. Roll back to {{image}}.",
+      "action": "Roll back to {{image}}"
     },
     "registry": {
-      "why": "イメージを取得できませんでした。レジストリの認証情報を確認してください。",
-      "action": "レジストリ認証情報を確認"
+      "why": "The image could not be pulled. Check the registry credential.",
+      "action": "Check registry credential"
     },
     "retry": {
-      "why": "原因はまだ不明です。デプロイを再試行してからログを確認してください。",
-      "action": "デプロイを再試行"
+      "why": "The cause is not clear yet. Retry the deploy, then read the logs.",
+      "action": "Retry deploy"
     },
     "fix": {
-      "why": "上の推定される修正を適用してから、デプロイを再試行してください。",
-      "action": "デプロイを再試行"
+      "why": "Apply the likely fix above, then retry the deploy.",
+      "action": "Retry deploy"
     },
     "port": {
-      "why": "アプリは保存されたものと異なるポートで待ち受けています。",
-      "action": "ポートを {{port}} にして再デプロイ"
+      "why": "The app listens on a different port than the one saved.",
+      "action": "Set port to {{port}} and redeploy"
     },
     "disk": {
-      "why": "サーバーのディスク容量が不足しています。未使用のDockerデータを削除してから、デプロイを再実行します。",
-      "action": "ディスクを空けて再試行",
-      "nodeAction": "そのサーバーの容量を空ける",
-      "confirmTitle": "ディスクを空けて再試行しますか？",
-      "confirmBody": "停止したコンテナー、ぶら下がりイメージ、未使用の匿名ボリューム、ビルドキャッシュを削除します。実行中のコンテナー、タグ付きイメージ、名前付きボリュームは残ります。元に戻せません。",
-      "cancel": "キャンセル",
-      "working": "クリーンアップ中..."
+      "why": "The server is out of disk space. Cleanup removes unused Docker data, then the deploy runs again.",
+      "action": "Free disk and retry",
+      "nodeAction": "Free space on that server",
+      "confirmTitle": "Free disk space and retry?",
+      "confirmBody": "Removes stopped containers, dangling images, unused anonymous volumes and build cache. Running containers, tagged images and named volumes are kept. This cannot be undone.",
+      "cancel": "Cancel",
+      "working": "Cleaning up..."
     },
     "swap": {
-      "why": "ビルドがメモリ不足になり、このサーバーにはスワップがありません。スワップファイルを追加して再ビルドすると解決する可能性があります。",
-      "action": "スワップを追加して再試行",
-      "working": "スワップを追加中..."
+      "why": "The build ran out of memory and this server has no swap. Adding a swap file then rebuilding can fix it.",
+      "action": "Add swap and retry",
+      "working": "Adding swap..."
     },
     "ratelimit": {
-      "why": "レジストリがイメージの取得を制限しています。Docker Hubのトークンでログインすると上限が上がります。",
-      "action": "Docker Hubを接続して再試行"
+      "why": "The registry is rate limiting image pulls. Sign in with a Docker Hub token to raise the limit.",
+      "action": "Connect Docker Hub and retry"
     },
     "license": {
-      "action": "期限付きで許可",
-      "why": "イメージにポリシーで拒否されたライセンスが含まれています。"
+      "action": "Allow for a limited time",
+      "why": "The image contains a license your policy refuses."
     }
   },
   "maintenanceDialog": {
-    "defaultTitle": "予定メンテナンス",
-    "formLabel": "メンテナンスを予約",
-    "when": "いつ",
+    "defaultTitle": "Scheduled maintenance",
+    "formLabel": "Schedule maintenance",
+    "when": "When",
     "presets": {
-      "tonight": "今夜",
-      "weekend": "今週末",
-      "custom": "カスタム"
+      "tonight": "Tonight",
+      "weekend": "This weekend",
+      "custom": "Custom"
     },
-    "presetTonight": "{{start}} から {{end}}、アプリは稼働し続けます",
-    "presetWeekend": "{{start}} から {{end}}、デプロイを保留します",
-    "presetCustomHint": "開始と終了を自分で選択",
-    "advanced": "カスタマイズ"
+    "presetTonight": "{{start}} to {{end}}, apps stay up",
+    "presetWeekend": "{{start}} to {{end}}, deploys held",
+    "presetCustomHint": "Pick your own start and end",
+    "advanced": "Customize"
   },
   "logAlertDialog": {
-    "alertFormLabel": "ログアラート",
-    "alertPreset": "アラートの条件",
+    "alertFormLabel": "Log alert",
+    "alertPreset": "Alert trigger",
     "presets": {
-      "burst": "急増",
-      "sustained": "継続",
-      "first": "最初の一致"
+      "burst": "Burst",
+      "sustained": "Sustained",
+      "first": "First match"
     },
-    "presetCaptionCount": "{{window}} に {{n}} 件以上の一致",
-    "presetCaptionRate": "{{window}} にわたり毎分 {{n}} 行以上",
-    "advanced": "カスタマイズ"
+    "presetCaptionCount": "{{n}} or more matches in {{window}}",
+    "presetCaptionRate": "{{n}} or more lines per minute over {{window}}",
+    "advanced": "Customize"
   },
   "oncallDialog": {
-    "defaultName": "オンコール",
-    "formLabel": "オンコールスケジュール",
-    "rotationPreset": "交代のリズム",
+    "defaultName": "On-call",
+    "formLabel": "On-call schedule",
+    "rotationPreset": "Hand-off rhythm",
     "presets": {
-      "weeklyMon": "毎週、月曜日",
-      "daily": "毎日",
-      "weeklyFri": "毎週、金曜日"
+      "weeklyMon": "Weekly, Monday",
+      "daily": "Daily",
+      "weeklyFri": "Weekly, Friday"
     },
-    "presetWeekly": "毎週{{day}}の {{time}} に交代",
-    "presetDaily": "毎日 {{time}} に交代",
-    "advanced": "カスタマイズ"
+    "presetWeekly": "Hand-off every {{day}} at {{time}}",
+    "presetDaily": "Hand-off every day at {{time}}",
+    "advanced": "Customize"
   },
   "deployCause": {
-    "pull": "レジストリがイメージの取得を拒否しました。",
-    "platform": "原因はコードではなくプラットフォーム側です: {{cause}}",
-    "credentials": "レジストリの認証情報",
-    "retry": "再試行",
-    "changes": "この失敗の前に変更された内容",
-    "likely": "考えられる原因"
+    "pull": "The registry refused the image pull.",
+    "platform": "This came from the platform, not your code: {{cause}}",
+    "credentials": "Registry credentials",
+    "retry": "Retry",
+    "changes": "What changed before this failure",
+    "likely": "Likely cause"
   }
 }
