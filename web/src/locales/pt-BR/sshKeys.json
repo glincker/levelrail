@@ -1,30 +1,30 @@
 {
-  "title": "Chaves SSH",
-  "description": "Chaves públicas salvas nesta conta. Somente a parte pública é armazenada.",
-  "empty": "Ainda não há chaves SSH.",
-  "add": "Adicionar chave",
-  "adding": "Adicionando...",
-  "cancel": "Cancelar",
-  "close": "Fechar",
-  "addTitle": "Adicionar uma chave SSH",
-  "addDescription": "Cole uma chave pública no formato authorized_keys. Uma chave privada é recusada.",
+  "title": "SSH keys",
+  "description": "Public keys saved on this account. Only the public half is stored.",
+  "empty": "No SSH keys yet.",
+  "add": "Add key",
+  "adding": "Adding...",
+  "cancel": "Cancel",
+  "close": "Close",
+  "addTitle": "Add an SSH key",
+  "addDescription": "Paste a public key in authorized_keys format. A private key is refused.",
   "fields": {
-    "name": "Nome",
-    "publicKey": "Chave pública"
+    "name": "Name",
+    "publicKey": "Public key"
   },
   "publicKeyPlaceholder": "ssh-ed25519 AAAA...",
   "columns": {
-    "name": "Nome",
-    "type": "Tipo",
-    "fingerprint": "Impressão digital"
+    "name": "Name",
+    "type": "Type",
+    "fingerprint": "Fingerprint"
   },
-  "remove": "Remover",
-  "removeTitle": "Remover esta chave?",
-  "removeDescription": "{{name}} não será mais listada. Nada é excluído dos servidores que já confiam nela.",
-  "removing": "Removendo...",
-  "added": "Chave SSH adicionada.",
-  "removed": "Chave SSH removida.",
-  "copy": "Copiar impressão digital",
-  "copied": "Impressão digital copiada.",
-  "copyFingerprint": "Copiar a impressão digital de {{name}}"
+  "remove": "Remove",
+  "removeTitle": "Remove this key?",
+  "removeDescription": "{{name}} will no longer be listed. Nothing is deleted from servers that already trust it.",
+  "removing": "Removing...",
+  "added": "SSH key added.",
+  "removed": "SSH key removed.",
+  "copy": "Copy fingerprint",
+  "copied": "Fingerprint copied.",
+  "copyFingerprint": "Copy fingerprint of {{name}}"
 }
