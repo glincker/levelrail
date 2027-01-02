@@ -26,23 +26,42 @@ jobs:
   analyze-go:
     name: analyze (go)
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Traced builds of this repo run 60 to 100 minutes.
+    timeout-minutes: 120
     permissions:
       security-events: write
       contents: read
+      pull-requests: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Main and the weekly run always scan. A PR with no Go changes skips the build.
+      - id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          go=true
+          if [ -n "$PR" ]; then
+            files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
+            grep -qE '\.go$|(^|/)go\.(mod|sum|work)$|^\.github/workflows/codeql\.yml$' <<<"$files" || go=false
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+      - if: steps.changes.outputs.go == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Go must be installed before init, or the tracer misses the build.
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+      - if: steps.changes.outputs.go == 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      - if: steps.changes.outputs.go == 'true'
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: go
           # Autobuild runs the default make target, which starves the hosted runner.
           build-mode: manual
-      - run: go build ./...
-      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      - if: steps.changes.outputs.go == 'true'
+        run: go build ./...
+      - if: steps.changes.outputs.go == 'true'
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
 
   analyze-js:
     name: analyze (javascript-typescript)
