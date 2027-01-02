@@ -1,11 +1,11 @@
 {
-  "title": "Apps sem contêineres",
-  "hint": "Lê por SSH os apps do PM2 e do systemd de um servidor antigo. Nada muda lá e os valores das variáveis nunca são exibidos.",
+  "title": "Apps running without containers",
+  "hint": "Read the PM2 and systemd apps of an old server over SSH. Nothing there changes and variable values are never shown.",
   "host": "Host",
-  "user": "Usuário SSH",
-  "fingerprint": "Impressão digital da chave do host (SHA256:...)",
-  "key": "Chave privada",
-  "scan": "Analisar servidor",
-  "scanning": "Analisando...",
-  "found": "{{count}} apps encontrados"
+  "user": "SSH user",
+  "fingerprint": "Host key fingerprint (SHA256:...)",
+  "key": "Private key",
+  "scan": "Scan server",
+  "scanning": "Scanning...",
+  "found": "{{count}} apps found"
 }
