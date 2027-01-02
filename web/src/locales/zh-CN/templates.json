@@ -1,446 +1,446 @@
 {
   "hostWarnings": {
-    "title": "已安装，但此服务器缺少某些条件",
-    "continue": "打开应用"
+    "title": "Installed, but this server is missing something",
+    "continue": "Open the app"
   },
   "prefill": {
-    "loading": "正在打开 {{slug}}",
-    "notFoundTitle": "未找到模板",
-    "notFoundDescription": "此实例中没有名为“{{slug}}”的模板。可能拼写有误，或者此版本的目录中没有它。",
-    "errorTitle": "无法打开模板",
-    "browse": "浏览模板"
+    "loading": "Opening {{slug}}",
+    "notFoundTitle": "Template not found",
+    "notFoundDescription": "This instance has no template named \"{{slug}}\". It may be misspelled or missing from this version's catalog.",
+    "errorTitle": "Could not open the template",
+    "browse": "Browse templates"
   },
   "description": {
-    "label": "设置说明"
+    "label": "Setup notes"
   },
   "verified": {
-    "badge": "已验证",
-    "hint": "通过了最近一次真实冒烟测试：它已启动，且健康检查通过。",
-    "filter": "仅已验证"
+    "badge": "Verified",
+    "hint": "Passed the last live smoke test: it started and its health check passed.",
+    "filter": "Verified only"
   },
   "detail": {
-    "back": "返回模板",
-    "ramRecommended": "建议约 {{size}} RAM",
-    "needsGpu": "需要 NVIDIA GPU",
+    "back": "Back to templates",
+    "ramRecommended": "~{{size}} RAM recommended",
+    "needsGpu": "Needs NVIDIA GPU",
     "facts": {
-      "title": "概况",
-      "images": "Docker 镜像",
-      "docs": "官方文档",
-      "docsLink": "打开文档",
-      "memory": "建议内存",
-      "ports": "暴露的端口",
-      "volumes": "卷",
-      "registryLink": "{{registry}} 上的 {{image}}"
+      "title": "Facts",
+      "images": "Docker images",
+      "docs": "Official documentation",
+      "docsLink": "Open documentation",
+      "memory": "Recommended memory",
+      "ports": "Exposed ports",
+      "volumes": "Volumes",
+      "registryLink": "{{image}} on {{registry}}"
     },
     "deployed": {
-      "title": "将部署的内容",
-      "description": "下面的每个服务都由模板的 compose 文件创建。",
-      "image": "镜像",
-      "port": "端口 {{port}}",
-      "roleMain": "主服务",
-      "roleSupport": "辅助服务",
-      "dependsOn": "在 {{names}} 之后启动",
-      "loading": "正在读取模板",
-      "unavailable": "目前无法提供此模板的服务明细。你仍然可以部署它。"
+      "title": "What gets deployed",
+      "description": "Each service below is created from the template's compose file.",
+      "image": "Image",
+      "port": "Port {{port}}",
+      "roleMain": "Main service",
+      "roleSupport": "Supporting service",
+      "dependsOn": "Starts after {{names}}",
+      "loading": "Reading the template",
+      "unavailable": "The service breakdown is not available for this template right now. You can still deploy it."
     },
     "env": {
-      "title": "环境变量",
-      "description": "仅显示名称。值在部署时设置。",
-      "required": "由你提供",
-      "generated": "为你生成",
-      "optional": "可选，有默认值"
+      "title": "Environment variables",
+      "description": "Names only. Values are set when you deploy.",
+      "required": "You provide",
+      "generated": "Generated for you",
+      "optional": "Optional, has a default"
     },
     "related": {
-      "title": "{{category}}中的更多模板"
+      "title": "More in {{category}}"
     },
     "deploy": {
-      "title": "部署此模板",
-      "now": "立即部署",
-      "deploying": "部署中...",
-      "configure": "配置并部署",
-      "trial": "以试用实例的方式部署。你可以随时在它自己的页面中停止并删除它。",
-      "configureHint": "此模板需要你提供几个值才能启动。"
+      "title": "Deploy this template",
+      "now": "Deploy now",
+      "deploying": "Deploying...",
+      "configure": "Configure and deploy",
+      "trial": "Deploys as a trial instance. You can stop and delete it any time from its own page.",
+      "configureHint": "This template needs a few values from you before it can start."
     }
   },
   "page": {
-    "title": "服务模板",
-    "description": "现成的应用和数据库。部署之前，先选一个查看你会得到什么。",
-    "new": "从模板新建"
+    "title": "Service templates",
+    "description": "Ready-made apps and databases. Pick one to see what you get before you deploy.",
+    "new": "New from a template"
   },
   "marketplace": {
     "search": {
-      "label": "搜索模板",
-      "placeholder": "按名称或描述搜索 {{count}} 个模板"
+      "label": "Search templates",
+      "placeholder": "Search {{count}} templates by name or description"
     },
     "sort": {
-      "label": "排序",
-      "relevance": "相关度",
-      "name": "名称，A 到 Z",
-      "memory": "最轻量优先"
+      "label": "Sort",
+      "relevance": "Relevance",
+      "name": "Name, A to Z",
+      "memory": "Lightest first"
     },
     "density": {
-      "label": "布局",
-      "comfortable": "卡片",
-      "compact": "列表"
+      "label": "Layout",
+      "comfortable": "Cards",
+      "compact": "List"
     },
-    "count": "{{shown}} / {{total}} 个模板",
+    "count": "{{shown}} of {{total}} templates",
     "categories": {
-      "label": "模板分类",
-      "filterLabel": "按分类筛选模板",
-      "all": "所有模板",
-      "heading": "分类"
+      "label": "Template categories",
+      "filterLabel": "Filter templates by category",
+      "all": "All templates",
+      "heading": "Categories"
     },
     "featured": {
-      "title": "入门套件",
-      "subtitle": "可直接运行的多服务栈。部署一个，然后换上你自己的镜像。",
-      "hide": "隐藏入门套件",
-      "show": "显示入门套件"
+      "title": "Starter kits",
+      "subtitle": "Working multi-service stacks. Deploy one, then swap in your own images.",
+      "hide": "Hide starter kits",
+      "show": "Show starter kits"
     },
     "newInVersion": {
-      "title": "此版本新增",
-      "subtitle": "此版本首次提供的模板。",
-      "hide": "隐藏新增模板",
-      "show": "显示新增模板"
+      "title": "New in this version",
+      "subtitle": "Templates this release ships for the first time.",
+      "hide": "Hide new templates",
+      "show": "Show new templates"
     },
     "card": {
-      "favorite": "收藏 {{name}}",
-      "recent": "最近使用",
-      "deploy": "部署",
-      "deployNeedsSetup": "部署（需要设置）",
-      "deploying": "部署中...",
-      "ram": "约 {{size}} RAM",
-      "ramLabel": "建议内存 {{size}}",
-      "services": "{{count}} 个服务",
-      "gpu": "需要 GPU",
-      "details": "查看 {{name}}",
-      "database": "需要数据库",
-      "volume": "保留数据"
+      "favorite": "Favorite {{name}}",
+      "recent": "Recent",
+      "deploy": "Deploy",
+      "deployNeedsSetup": "Deploy (needs setup)",
+      "deploying": "Deploying...",
+      "ram": "~{{size}} RAM",
+      "ramLabel": "Recommended memory {{size}}",
+      "services": "{{count}} services",
+      "gpu": "GPU required",
+      "details": "View {{name}}",
+      "database": "Needs database",
+      "volume": "Keeps data"
     },
     "empty": {
-      "title": "没有匹配的模板",
-      "filtered": "{{category}}中没有匹配“{{query}}”的内容。请尝试更短的搜索词或其他分类。",
-      "filteredNoQuery": "{{category}}中还没有模板。",
-      "clear": "清除筛选",
-      "catalogTitle": "目录为空",
-      "catalogDescription": "目前没有可用的模板。你可以从零开始创建新服务。"
+      "title": "No templates match",
+      "filtered": "Nothing in {{category}} matches \"{{query}}\". Try a shorter search or another category.",
+      "filteredNoQuery": "There are no templates in {{category}} yet.",
+      "clear": "Clear filters",
+      "catalogTitle": "The catalog is empty",
+      "catalogDescription": "No templates are available right now. You can start a new service from scratch."
     },
     "suggested": {
-      "title": "为你推荐",
-      "subtitle": "根据你使用 Levelrail 的方式"
+      "title": "Suggested for you",
+      "subtitle": "Based on how you use Levelrail"
     },
     "memory": {
-      "label": "内存",
-      "any": "任意内存",
-      "small": "最多 {{small}} RAM",
-      "medium": "最多 {{medium}} RAM",
-      "large": "超过 {{medium}} RAM"
+      "label": "Memory",
+      "any": "Any memory",
+      "small": "Up to {{small}} RAM",
+      "medium": "Up to {{medium}} RAM",
+      "large": "More than {{medium}} RAM"
     },
-    "clearAll": "清除筛选 ({{count}})",
-    "starred": "已收藏 ({{count}})",
-    "retry": "重试",
-    "savedFrom": "保存自 {{app}}"
+    "clearAll": "Clear filters ({{count}})",
+    "starred": "Starred ({{count}})",
+    "retry": "Try again",
+    "savedFrom": "Saved from {{app}}"
   },
   "requirements": {
-    "title": "此模板的需求，以及 Levelrail 会添加什么",
+    "title": "What this needs and what Levelrail adds",
     "level": {
-      "standard": "标准",
-      "review": "需审阅",
-      "elevated": "提权访问"
+      "standard": "Standard",
+      "review": "Review",
+      "elevated": "Elevated access"
     },
-    "needsTitle": "此模板的需求",
-    "needsNone": "除标准容器之外没有其他需求。",
-    "addsTitle": "Levelrail 会添加什么",
-    "showAll": "显示要求详情（{{n}}）",
-    "hideAll": "隐藏详情",
-    "services": "服务：{{services}}",
-    "elevatedWarning": "此模板请求对主机的提权访问。Levelrail 绝不会自动授予。",
-    "acknowledge": "我了解并接受上面列出的提权访问",
+    "needsTitle": "What this needs",
+    "needsNone": "Nothing beyond a standard container.",
+    "addsTitle": "What Levelrail adds",
+    "showAll": "Show requirement details ({{n}})",
+    "hideAll": "Hide details",
+    "services": "Services: {{services}}",
+    "elevatedWarning": "This template asks for elevated access to the host. Levelrail never grants it automatically.",
+    "acknowledge": "I understand and accept the elevated access listed above",
     "finding": {
-      "privileged": "以特权模式运行，这会让容器获得近乎 root 的主机访问权限",
-      "docker_socket": "挂载了 Docker socket，这等同于主机上的 root 权限",
-      "host_network": "使用主机网络，绕过应用网络和入口",
-      "host_namespace": "共享主机的进程、IPC 或用户命名空间",
-      "cap_add": "添加额外的 Linux capability",
-      "devices": "将主机设备传入容器",
-      "security_opt": "更改容器安全选项",
-      "host_mount": "挂载主机上的目录",
-      "unpinned_image": "镜像未固定到版本标签，因此重新部署可能拉取到不同的代码",
-      "published_ports": "直接在主机上发布端口",
-      "required_secrets": "必须先提供一个或多个密钥才能部署",
-      "generated_secrets": "密码和密钥在部署时生成",
-      "no_healthcheck": "没有健康检查，因此部署只根据进程是否启动来判断",
-      "persistent_data": "将数据存储在命名卷中",
-      "gpu": "预留一块 NVIDIA GPU",
-      "unparsed": "无法分析 Compose 内容。部署之前请先审阅"
+      "privileged": "Runs in privileged mode, which gives the container near-root access to the host",
+      "docker_socket": "Mounts the Docker socket, which is equivalent to root on the host",
+      "host_network": "Uses host networking and bypasses the app network and ingress",
+      "host_namespace": "Shares a host process, IPC or user namespace",
+      "cap_add": "Adds extra Linux capabilities",
+      "devices": "Passes host devices into the container",
+      "security_opt": "Changes container security options",
+      "host_mount": "Mounts a directory from the host",
+      "unpinned_image": "Image is not pinned to a version tag, so a redeploy can pull different code",
+      "published_ports": "Publishes ports directly on the host",
+      "required_secrets": "You must provide one or more secrets before it can deploy",
+      "generated_secrets": "Passwords and keys are generated at deploy time",
+      "no_healthcheck": "No health check, so a deploy is judged by the process starting",
+      "persistent_data": "Stores data in named volumes",
+      "gpu": "Reserves an NVIDIA GPU",
+      "unparsed": "The Compose body could not be analyzed. Review it before deploying"
     },
     "protection": {
-      "https_ingress": "每个域名前都有自动 HTTPS 和入口防护",
-      "secret_masking": "密钥会生成、加密存储，并在日志和界面中被遮蔽",
-      "volume_backups": "命名卷可以备份和恢复",
-      "health_gated_deploy": "部署以健康检查为门槛，通过后才切换流量",
-      "rollback": "一步回滚到上一个修订版",
-      "exposure_report": "暴露报告显示从外部可以访问到什么",
-      "firewall": "为已发布的端口管理主机防火墙规则"
+      "https_ingress": "Automatic HTTPS and an ingress shield in front of every domain",
+      "secret_masking": "Secrets are generated, stored encrypted and masked in logs and the UI",
+      "volume_backups": "Named volumes can be backed up and restored",
+      "health_gated_deploy": "Deploys are gated on the health check before traffic switches",
+      "rollback": "One-step rollback to the previous revision",
+      "exposure_report": "Exposure report shows what is reachable from outside",
+      "firewall": "Host firewall rules managed for published ports"
     }
   },
   "banner": {
-    "description": "从目录中选择，设置几个值，应用就会在你自己的服务器上运行。",
+    "description": "Pick from the catalog, set a few values and the app runs on your own server.",
     "diagram": {
-      "catalog": "目录",
-      "oneClick": "一键",
-      "server": "你的服务器"
+      "catalog": "catalog",
+      "oneClick": "one click",
+      "server": "your server"
     }
   },
   "what": {
-    "title": "你将得到什么",
-    "description_other": "{{count}} 个服务，可一起运行。",
-    "url": "网址",
-    "urlValue": "{{slug}}.<你的服务器域名>",
-    "ports": "端口",
-    "portsNone": "没有 Web 端口",
-    "resources": "内存和 CPU",
-    "memory": "约 {{size}} 内存",
-    "memoryNone": "未设置内存限制",
-    "cpu": "{{count}} 个 CPU 限制",
-    "cpuShared": "共享 CPU",
-    "volumes": "存储",
-    "volumesNone": "没有持久化存储",
-    "dependencies": "依赖项",
-    "databaseCreated": "会为你创建一个 {{engines}} 数据库",
-    "dependenciesNone": "无，独立运行",
-    "backups": "备份",
-    "backupsVolumes": "存储可以在“备份”页面进行备份和恢复",
-    "backupsNone": "没有需要备份的内容"
+    "title": "What you will get",
+    "url": "Web address",
+    "urlValue": "{{slug}}.<your server domain>",
+    "ports": "Ports",
+    "portsNone": "No web port",
+    "resources": "Memory and CPU",
+    "memory": "About {{size}} of memory",
+    "memoryNone": "No memory limit set",
+    "cpu": "{{count}} CPU limit",
+    "cpuShared": "shared CPU",
+    "volumes": "Storage",
+    "volumesNone": "No persistent storage",
+    "dependencies": "Dependencies",
+    "databaseCreated": "A {{engines}} database is created for you",
+    "dependenciesNone": "None, it runs on its own",
+    "backups": "Backups",
+    "backupsVolumes": "Storage can be backed up and restored from the Backups page",
+    "backupsNone": "Nothing to back up",
+    "description_other": "{{count}} services, ready to run together."
   },
   "form": {
-    "title": "设置并部署",
-    "descriptionRequired": "填写必填的值，然后部署。其他内容都有合理的默认值。",
-    "descriptionNone": "没有必填项。可以直接部署，也可以先调整可选设置。",
+    "title": "Set up and deploy",
+    "descriptionRequired": "Fill in the required values, then deploy. Everything else has a sensible default.",
+    "descriptionNone": "Nothing is required. Deploy now or adjust the optional settings first.",
     "generated": {
-      "title": "为你生成",
-      "placeholder": "部署时创建",
-      "reveal": "显示",
-      "hide": "隐藏",
-      "regenerate": "重新生成",
-      "hint": "加密存储，并在每次重新部署时复用。"
+      "title": "Generated for you",
+      "placeholder": "Created when you deploy",
+      "reveal": "Reveal",
+      "hide": "Hide",
+      "regenerate": "Regenerate",
+      "hint": "Stored encrypted and reused on every redeploy."
     },
     "domain": {
-      "title": "地址",
-      "auto": "自动地址",
-      "custom": "使用我自己的域名",
-      "autoHint": "你会立即获得一个可用的 HTTPS 地址。之后如有需要，可以再添加你自己的域名。",
-      "customHint": "将其 DNS 指向此服务器，即可为你设置好 HTTPS。",
-      "none": "此模板没有需要配置的网址。",
-      "label": "{{service}} 的域名（端口 {{port}}）",
+      "title": "Address",
+      "auto": "Automatic address",
+      "custom": "Use my own domain",
+      "autoHint": "You get a working HTTPS address right away. Add your own domain later if you want.",
+      "customHint": "Point its DNS at this server and HTTPS is set up for you.",
+      "none": "This template has no web address to configure.",
+      "label": "Domain for {{service}} (port {{port}})",
       "placeholder": "app.example.com",
-      "hint": "可选。留空则使用自动地址。"
+      "hint": "Optional. Leave empty to use the automatic address."
     },
     "optional": {
-      "title": "可选设置",
-      "count_other": "（{{count}} 项设置）"
+      "title": "Optional settings",
+      "count_other": "({{count}} settings)"
     },
     "name": {
-      "label": "应用名称",
-      "hint": "小写字母、数字和连字符。留空则由我们选择一个。"
+      "label": "App name",
+      "hint": "Lowercase letters, digits and dashes. Leave empty and we pick one."
     },
     "errors": {
-      "required": "{{field}}为必填项",
-      "name": "请使用小写字母、数字和连字符，并以字母开头。",
-      "domain": "请输入有效的域名，例如 app.example.com。",
-      "summary_other": "请修正 {{count}} 个字段后继续。"
+      "required": "{{field}} is required",
+      "name": "Use lowercase letters, digits and dashes, starting with a letter.",
+      "domain": "Enter a valid domain such as app.example.com.",
+      "summary_other": "Fix {{count}} fields to continue."
     },
-    "summary": "{{name}} 将以 {{app}} 的名称运行在 {{address}}。会为你生成 {{generated}} 个密钥。",
-    "summaryAuto": "一个自动地址",
-    "deploy": "部署",
-    "deploying": "部署中...",
-    "success": "已部署 {{app}}",
+    "summary": "{{name}} will run as {{app}} at {{address}}. {{generated}} secrets are generated for you.",
+    "summaryAuto": "an automatic address",
+    "deploy": "Deploy",
+    "deploying": "Deploying...",
+    "success": "Deployed {{app}}",
     "file": {
-      "secret": "密钥文件",
-      "mount": "挂载在 {{service}} 的 {{path}}",
-      "mode": "权限模式 {{mode}}"
+      "secret": "Secret file",
+      "mount": "Mounted in {{service}} at {{path}}",
+      "mode": "Mode {{mode}}"
     }
   },
   "card": {
-    "ramRecommended": "建议约 {{size}} RAM",
-    "needsGpu": "需要 NVIDIA GPU",
-    "deployNow": "立即部署",
-    "deployNowSetup": "立即部署（需要设置）",
-    "deploying": "部署中...",
-    "searchPlaceholder": "搜索模板...",
-    "searchLabel": "搜索模板",
-    "noMatch": "没有模板匹配“{{search}}”。"
+    "ramRecommended": "~{{size}} RAM recommended",
+    "needsGpu": "Needs NVIDIA GPU",
+    "deployNow": "Deploy now",
+    "deployNowSetup": "Deploy now (needs setup)",
+    "deploying": "Deploying...",
+    "searchPlaceholder": "Search templates...",
+    "searchLabel": "Search templates",
+    "noMatch": "No templates match \"{{search}}\"."
   },
   "install": {
-    "title": "将安装的内容",
-    "description_other": "将创建 {{count}} 个服务。",
-    "volumes": "卷",
-    "env": "环境变量",
+    "title": "What this installs",
+    "volumes": "Volumes",
+    "env": "Environment variables",
     "pin": {
-      "digest": "按摘要固定",
-      "tag": "版本标签",
-      "floating": "浮动标签"
+      "digest": "Pinned by digest",
+      "tag": "Version tag",
+      "floating": "Floating tag"
     },
     "envKind": {
-      "generated": "已生成",
-      "required": "由你提供",
-      "optional": "可选"
-    }
+      "generated": "generated",
+      "required": "you provide",
+      "optional": "optional"
+    },
+    "description_other": "{{count}} services will be created."
   },
   "trust": {
-    "digest_other": "{{count}} 个镜像按摘要固定",
-    "digestHint": "镜像的确切内容是固定的",
-    "tag_other": "{{count}} 个镜像使用版本标签",
-    "tagHint": "版本标签仍可能在上游被重新推送",
-    "floating_other": "{{count}} 个镜像使用浮动标签",
-    "floatingHint": "latest 标签或没有标签。镜像在两次部署之间可能发生变化"
+    "digestHint": "The exact image content is fixed",
+    "tagHint": "A version tag can still be re-pushed upstream",
+    "floatingHint": "The latest tag or no tag. The image can change between deploys",
+    "digest_other": "{{count}} images pinned by digest",
+    "tag_other": "{{count}} images on a version tag",
+    "floating_other": "{{count}} images on a floating tag"
   },
   "stackFile": {
-    "title": "以栈文件查看",
-    "preview": "此模板部署的 compose 文件预览",
-    "download": "下载",
-    "label": "模板 compose 文件"
+    "title": "View as stack file",
+    "preview": "Preview of the compose file this template deploys",
+    "download": "Download",
+    "label": "Template compose file"
   },
   "result": {
-    "title": "{{name}} 正在部署",
-    "deployFailed": "部署失败",
-    "address": "地址",
-    "addressPending": "应用运行后会显示地址。",
-    "credentials": "已生成的凭据",
-    "credentialsHint": "为此应用创建。仅在你需要时显示，之后会再次隐藏。",
-    "noCredentials": "此模板没有生成任何凭据。",
-    "reveal": "显示 {{key}}",
-    "hide": "隐藏 {{key}}",
-    "copy": "复制 {{key}}",
-    "copied": "已复制",
-    "hidesIn": "{{seconds}} 秒后隐藏",
-    "revealDenied": "显示这些值需要所有者或管理员权限，或者此应用已关闭该功能。",
-    "openEnvironment": "打开环境",
-    "nextSteps": "后续步骤",
-    "openApp": "打开应用",
-    "viewLogs": "查看日志",
-    "close": "关闭",
-    "accessDetails": "访问详情",
-    "toastDeployed": "“{{name}}”已部署",
-    "toastRunning_other": "现已运行 {{count}} 个服务。",
-    "services_other": "{{count}} 个服务正在启动",
+    "title": "{{name}} is deploying",
+    "deployFailed": "Deploy failed",
+    "address": "Address",
+    "addressPending": "The address appears once the app is running.",
+    "credentials": "Generated credentials",
+    "credentialsHint": "Created for this app. Shown only when you ask, then hidden again.",
+    "noCredentials": "This template generated no credentials.",
+    "reveal": "Reveal {{key}}",
+    "hide": "Hide {{key}}",
+    "copy": "Copy {{key}}",
+    "copied": "Copied",
+    "hidesIn": "Hides in {{seconds}}s",
+    "revealDenied": "Revealing values needs owner or admin access, or is turned off for this app.",
+    "openEnvironment": "Open Environment",
+    "nextSteps": "Next steps",
+    "openApp": "Open app",
+    "viewLogs": "View logs",
+    "close": "Close",
+    "accessDetails": "Access details",
+    "toastDeployed": "\"{{name}}\" deployed",
     "progress": {
-      "starting": "正在启动: {{total}} 个服务中 {{ready}} 个已就绪",
-      "ready": "已就绪: 所有服务正在运行",
-      "failed": "{{service}} 启动失败",
-      "failedReason": "{{service}} 启动失败: {{reason}}",
-      "logs": "查看日志"
+      "starting": "Starting: {{ready}} of {{total}} services ready",
+      "ready": "Ready: all services are running",
+      "failed": "{{service}} failed to start",
+      "failedReason": "{{service}} failed to start: {{reason}}",
+      "logs": "View logs"
     },
-    "stillDeploying": "另一个部署仍在启动，请稍后重试。"
+    "stillDeploying": "Another deploy is still starting. Try again in a moment.",
+    "toastRunning_other": "{{count}} services running now.",
+    "services_other": "{{count}} services starting"
   },
   "access": {
-    "title": "访问详情",
-    "description": "此应用的地址、生成的登录信息和设置说明。",
-    "open": "打开访问详情"
+    "title": "Access details",
+    "description": "Address, generated logins and setup notes for this app.",
+    "open": "Open access details"
   },
   "wizard": {
-    "deployedUnder_other": "已在“{{app}}”下部署 {{count}} 个服务。",
-    "created": "已创建",
-    "view": "查看",
-    "done": "完成",
-    "back": "返回模板",
-    "ramRecommended": "建议 RAM",
-    "documentation": "文档",
-    "name": "名称",
-    "namePlaceholder": "例如 my-stack",
-    "nameHint": "将此模板定义的所有服务归入同一个应用名称之下。",
-    "composeHint": "已根据模板预填。如有需要，可在部署前编辑。",
-    "deploying": "部署中...",
-    "deploy": "部署",
+    "created": "Created",
+    "view": "View",
+    "done": "Done",
+    "back": "Back to templates",
+    "ramRecommended": "RAM recommended",
+    "documentation": "Documentation",
+    "name": "Name",
+    "namePlaceholder": "e.g. my-stack",
+    "nameHint": "Groups every service this template defines under one app name.",
+    "composeHint": "Prefilled from the template. Edit it before deploying if you need to.",
+    "deploying": "Deploying...",
+    "deploy": "Deploy",
     "variables": {
-      "title": "本次安装的值",
-      "commandSecret": "{{service}} 启动命令中使用的密钥",
-      "entrypointSecret": "{{service}} 入口点中使用的密钥",
-      "generated": "安装时生成:{{names}}",
-      "missing": "部署前请填写必填值:{{keys}}"
-    }
+      "title": "Values for this install",
+      "commandSecret": "Secret used in the {{service}} start command",
+      "entrypointSecret": "Secret used in the {{service}} entrypoint",
+      "generated": "Generated on install: {{names}}",
+      "missing": "Fill in the required values before deploying: {{keys}}"
+    },
+    "deployedUnder_other": "{{count}} services deployed under \"{{app}}\"."
   },
   "facts": {
     "license": {
-      "title": "许可证：{{spdx}}",
+      "title": "License: {{spdx}}",
       "classes": {
-        "permissive": "宽松许可证",
-        "copyleft": "Copyleft 许可证",
-        "network-copyleft": "网络 Copyleft 许可证",
-        "source-available": "源码可见",
-        "proprietary": "专有"
+        "permissive": "Permissive license",
+        "copyleft": "Copyleft license",
+        "network-copyleft": "Network copyleft license",
+        "source-available": "Source available",
+        "proprietary": "Proprietary"
       }
     },
-    "verifiedOn": "已在 {{arches}} 上使用镜像标签 {{tag}} 验证",
-    "deprecated": "已弃用",
-    "yanked": "已撤回",
-    "useInstead": "请改用 {{id}}",
+    "verifiedOn": "Verified on {{arches}} with image tag {{tag}}",
+    "deprecated": "Deprecated",
+    "yanked": "Withdrawn",
+    "useInstead": "Use {{id}} instead",
     "filter": {
-      "license": "许可证类别",
-      "anyLicense": "任何许可证",
-      "arch": "架构",
-      "anyArch": "任何架构",
-      "access": "访问方式",
-      "tag": "标签",
-      "anyTag": "任意标签",
-      "anyAccess": "任意访问方式",
-      "worksOnIp": "可通过 IP 使用（无需域名）"
+      "license": "License class",
+      "anyLicense": "Any license",
+      "arch": "Architecture",
+      "anyArch": "Any architecture",
+      "access": "Reachability",
+      "tag": "Tag",
+      "anyTag": "Any tag",
+      "anyAccess": "Any reachability",
+      "worksOnIp": "Works on an IP (no domain needed)"
     },
     "needsDomain": {
-      "badge": "需要域名",
-      "hint": "只能通过域名访问，因此无法直接用于裸 IP 地址。"
+      "badge": "Needs domain",
+      "hint": "Reached only through a domain name, so it does not work on a bare IP address."
     },
-    "updatedOn": "更新于 {{date}}",
+    "updatedOn": "Updated {{date}}",
     "preview": {
-      "badge": "预览",
-      "hint": "尚未在真实引擎上测试。仍可安装，请反馈问题。"
+      "badge": "Preview",
+      "hint": "Not tested on a real engine run yet. It still installs; please report issues."
     }
   },
   "importTemplate": {
-    "button": "导入 compose",
-    "title": "导入模板",
-    "description": "粘贴或加载 compose 文件，将其保存为你自己的模板。不会部署任何内容。",
-    "idLabel": "模板 ID",
-    "nameLabel": "名称",
-    "descriptionLabel": "描述（可选）",
-    "fileLabel": "加载 compose 文件",
-    "composeLabel": "Compose 文件",
+    "button": "Import compose",
+    "title": "Import a template",
+    "description": "Paste or load a compose file to save it as your own template. Nothing is deployed.",
+    "idLabel": "Template id",
+    "nameLabel": "Name",
+    "descriptionLabel": "Description (optional)",
+    "fileLabel": "Load a compose file",
+    "composeLabel": "Compose file",
     "composePlaceholder": "services:\n  web:\n    image: nginx:1.27",
-    "variablesLabel": "变量（可选，逗号分隔）",
+    "variablesLabel": "Variables (optional, comma separated)",
     "variablesPlaceholder": "DB_PASSWORD, API_KEY",
-    "cancel": "取消",
-    "submit": "导入模板",
-    "submitting": "导入中...",
-    "tooLarge": "该文件对于模板来说太大了。",
-    "success": "已将“{{name}}”导入为模板。",
-    "idInvalid": "请使用 2 到 63 个小写字母、数字或连字符。",
-    "nameRequired": "名称为必填项。",
-    "composeRequired": "需要提供 compose 文件。",
-    "variablesInvalid": "变量必须是大写名称（UPPER_CASE）。"
+    "cancel": "Cancel",
+    "submit": "Import template",
+    "submitting": "Importing...",
+    "tooLarge": "That file is too large for a template.",
+    "success": "Imported \"{{name}}\" as a template.",
+    "idInvalid": "Use 2 to 63 lowercase letters, digits or dashes.",
+    "nameRequired": "Name is required.",
+    "composeRequired": "A compose file is required.",
+    "variablesInvalid": "Variables must be UPPER_CASE names."
   },
   "capabilities": {
-    "title": "声明的访问权限",
+    "title": "Declared access",
     "tier": {
-      "review": "需审阅",
-      "elevated": "提权",
-      "privileged": "特权"
+      "review": "Review",
+      "elevated": "Elevated",
+      "privileged": "Privileged"
     },
     "class": {
-      "cap_add": "为一个容器添加 Linux capability。",
-      "net_admin": "可以更改容器内的网络设置。",
-      "docker_api": "通过受限代理读取此主机的 Docker 容器和日志。",
+      "cap_add": "Adds Linux capabilities to one container.",
+      "net_admin": "Can change network settings inside the container.",
+      "docker_api": "Reads this host's Docker containers and logs through a scoped proxy.",
       "host_network": "Shares the host network, so its ports are not isolated.",
       "devices": "Passes a host device into the container."
     }
   },
   "deployButton": {
-    "title": "部署按钮",
-    "hint": "将此模板的一键部署按钮添加到 README 或页面。",
+    "title": "Deploy button",
+    "hint": "Add a one-click deploy button for this template to a README or a page.",
     "markdown": "Markdown",
     "html": "HTML",
-    "card": "社交卡片标签",
-    "markdownLabel": "部署按钮的 Markdown 代码片段",
-    "htmlLabel": "部署按钮的 HTML 代码片段",
-    "cardLabel": "社交卡片 meta 标签代码片段"
+    "card": "Social card tags",
+    "markdownLabel": "Markdown deploy button snippet",
+    "htmlLabel": "HTML deploy button snippet",
+    "cardLabel": "Social card meta tags snippet"
   },
   "grantReview": {
     "title": "Review the access this app gets",
@@ -482,135 +482,135 @@
     }
   },
   "managedDb": {
-    "title": "数据库",
-    "managed": "托管 {{engine}} {{version}}",
-    "bundled": "内置数据库容器",
-    "managedHint": "用托管数据库替换 {{service}} 容器，它有独立的备份、TLS 设置和升级。",
-    "bundledHint": "数据库在此堆栈内运行。这是默认方式。",
-    "nameLabel": "数据库名称",
-    "nameHint": "留空则按应用名称命名。",
-    "deploy": "使用托管数据库部署"
+    "title": "Database",
+    "managed": "Managed {{engine}} {{version}}",
+    "bundled": "Bundled database container",
+    "managedHint": "Replaces the {{service}} container with a managed database that has its own backups, TLS settings and upgrades.",
+    "bundledHint": "Runs the database inside this stack. This is the default.",
+    "nameLabel": "Database name",
+    "nameHint": "Leave empty to name it after the app.",
+    "deploy": "Deploy with managed database"
   },
   "installed": {
-    "title": "正在安装 {{name}}",
-    "open": "打开应用",
-    "dismiss": "关闭安装进度"
+    "title": "Installing {{name}}",
+    "open": "Open app",
+    "dismiss": "Dismiss install progress"
   },
   "batch": {
-    "select": "多选",
-    "pick": "选择 {{name}}",
-    "selected": "已选择：{{count}}",
-    "review": "检查并安装",
-    "showProgress": "查看进度",
-    "clear": "清除选择",
-    "title": "安装多个模板",
-    "subtitle": "模板将使用默认设置逐个安装。",
-    "install": "安装",
-    "installing": "安装中...",
-    "retry": "重试失败项",
-    "done": "完成",
-    "summary": "已安装 {{done}}/{{total}}",
+    "select": "Select several",
+    "pick": "Select {{name}}",
+    "selected": "Selected: {{count}}",
+    "review": "Review and install",
+    "showProgress": "Show progress",
+    "clear": "Clear selection",
+    "title": "Install several templates",
+    "subtitle": "Templates install one at a time with their default settings.",
+    "install": "Install",
+    "installing": "Installing...",
+    "retry": "Retry failed",
+    "done": "Done",
+    "summary": "Installed {{done}} of {{total}}",
     "state": {
-      "waiting": "等待中",
-      "installing": "安装中",
-      "done": "已安装",
-      "failed": "失败",
-      "setup": "需要配置",
-      "held": "等待审批"
+      "waiting": "Waiting",
+      "installing": "Installing",
+      "done": "Installed",
+      "failed": "Failed",
+      "setup": "Needs setup",
+      "held": "Waiting for approval"
     },
-    "setUp": "去配置",
-    "open": "打开应用"
+    "setUp": "Set up",
+    "open": "Open app"
   },
   "login": {
-    "firstVisitor": "请立即创建第一个账号，它将成为管理员。",
-    "signup": "请在注册页面创建账号。",
-    "none": "此应用没有自己的登录。",
-    "default": "使用 {{user}} 和密码 {{password}} 登录。这是项目公开的默认值，请立即修改。",
-    "file": "使用 {{user}} 登录。初始密码在容器内的 {{file}} 中。",
-    "logs": "使用 {{user}} 登录。初始密码在应用日志中。",
-    "generated": "使用 {{user}} 登录。生成的密码保存为 {{key}}。",
-    "generatedNoUser": "生成的密码保存为 {{key}}。",
-    "openEnvironment": "在环境设置中显示",
-    "checking": "正在检查谁可以打开此应用",
-    "stateUnknown": "无法检查此应用是否对访客开放。",
-    "retry": "重试",
-    "open": "对所有人开放。第一个访问者将成为管理员，请立即创建账号。",
-    "gated": "访客需先登录此安装，然后才能访问应用。",
-    "held": "设置期间已关闭。在您开放之前，只有登录此安装的人可以打开它。",
-    "bypass": "此应用的部分地址会绕过该登录。请检查访问设置。",
-    "release": "设置完成，开放应用",
-    "releaseTitle": "向访客开放此应用？",
-    "releaseDescription": "请在创建第一个管理员账号或更改默认登录信息后再执行。之后，任何知道地址的人都可以访问该应用。",
-    "releasing": "正在开放",
-    "released": "应用已对访客开放。",
-    "mailUnknown": "无法检查邮件连接。",
-    "mailConnected": "邮件通过 {{provider}} 发送。",
-    "mailMissing": "邮件未连接，应用无法发送邀请或密码重置邮件。",
-    "mailAskRoot": "邮件未连接。root 账号可以连接。",
-    "mailConnect": "连接邮件",
-    "openSetup": "打开设置页面",
-    "openLogin": "打开登录页面"
+    "firstVisitor": "Create the first account now. It becomes the administrator.",
+    "signup": "Create your account on the sign-up page.",
+    "none": "This app has no login of its own.",
+    "default": "Sign in as {{user}} with the password {{password}}. The project publishes this default, so change it right away.",
+    "file": "Sign in as {{user}}. The first password is in {{file}} inside the container.",
+    "logs": "Sign in as {{user}}. The first password is in the app's log.",
+    "generated": "Sign in as {{user}}. The generated password is stored as {{key}}.",
+    "generatedNoUser": "The generated password is stored as {{key}}.",
+    "openEnvironment": "Reveal it in the environment settings",
+    "checking": "Checking who can open this app",
+    "stateUnknown": "Could not check whether this app is open to visitors.",
+    "retry": "Try again",
+    "open": "Open to everyone. Whoever visits first becomes the administrator, so create your account now.",
+    "gated": "Visitors sign in to this installation before they reach the app.",
+    "held": "Closed for setup. Only people signed in to this installation can open it until you release it.",
+    "bypass": "Some addresses of this app skip that sign-in. Check its access settings.",
+    "release": "Setup is done, open the app",
+    "releaseTitle": "Open this app to visitors?",
+    "releaseDescription": "Do this only after you created the first administrator account or changed the default login. After that, anyone with the address can reach the app.",
+    "releasing": "Opening",
+    "released": "The app is open to visitors.",
+    "mailUnknown": "Could not check the mail connection.",
+    "mailConnected": "Mail is sent through {{provider}}.",
+    "mailMissing": "Mail is not connected, so the app cannot send invites or password resets.",
+    "mailAskRoot": "Mail is not connected. A root account can connect it.",
+    "mailConnect": "Connect mail",
+    "openSetup": "Open the setup page",
+    "openLogin": "Open the login page"
   },
   "setupOptions": {
-    "holdTitle": "设置完成之前",
-    "hold": "在设置完成之前保持应用关闭",
-    "holdHint": "最先进入的人可以接管此应用：它还没有管理员，或者其默认登录信息是公开的。在您开放应用之前，访客必须登录此安装。需要主域名。",
-    "openHint": "应用运行后立即开放。最先进入的人可以接管它。",
-    "mailTitle": "邮件",
-    "mailLoading": "正在加载邮件服务商",
-    "mailFailed": "无法检查您的邮件服务商。",
-    "mailRootOnly": "只有 root 账号可以连接邮件服务商。您可以不带邮件安装。",
-    "mailNone": "尚未连接可用的邮件服务商。",
-    "mailAdd": "在邮件设置中添加",
-    "mail": "通过 {{provider}} 发送邮件",
-    "mailHint": "填写应用自身的邮件设置，用于邀请和密码重置。密码不会显示。",
-    "mailProvider": "服务商",
-    "mailFrom": "发件人地址（可选）",
-    "mailFromHint": "留空则使用服务商的地址。"
+    "holdTitle": "Until setup is done",
+    "hold": "Keep the app closed until its setup is done",
+    "holdHint": "Whoever gets in first can take over this app: it has no administrator yet, or its default login is public. Visitors have to sign in to this installation until you release the app. Needs a primary domain.",
+    "openHint": "The app is open as soon as it runs. Whoever gets in first can take it over.",
+    "mailTitle": "Mail",
+    "mailLoading": "Loading mail providers",
+    "mailFailed": "Could not check your mail providers.",
+    "mailRootOnly": "Only a root account can connect a mail provider. You can install without mail.",
+    "mailNone": "No usable mail provider is connected yet.",
+    "mailAdd": "Add one in the email settings",
+    "mail": "Send mail through {{provider}}",
+    "mailHint": "Fills in the app's own mail settings, for invites and password resets. The password is never shown.",
+    "mailProvider": "Provider",
+    "mailFrom": "Sender address (optional)",
+    "mailFromHint": "Leave empty to use the provider's own address."
   },
-  "lastTestFailed": "上次测试失败",
+  "lastTestFailed": "Last test failed",
   "nameDialog": {
-    "title": "部署 {{name}}",
-    "invalidName": "只能使用小写字母、数字和连字符",
-    "cancel": "取消"
+    "title": "Deploy {{name}}",
+    "invalidName": "Use lowercase letters, numbers, and hyphens only",
+    "cancel": "Cancel"
   },
   "nodeFull": {
-    "freeDisk": "释放磁盘空间",
-    "scope": "清理仅针对本服务器。"
+    "freeDisk": "Free up disk space",
+    "scope": "Cleanup covers this server only."
   },
   "customDelete": {
-    "ariaLabel": "删除模板\"{{name}}\"",
-    "title": "删除“{{name}}”？",
-    "body": "从目录中移除此模板。保存此模板所用的应用以及已从此模板部署的应用均不受影响。此操作无法撤销。",
-    "toast": "模板\"{{name}}\"已删除。",
-    "cancel": "取消",
-    "pending": "删除中...",
-    "confirm": "删除"
+    "ariaLabel": "Delete template \"{{name}}\"",
+    "title": "Delete “{{name}}”?",
+    "body": "Removes this template from the catalog. The app it was saved from, and any apps already deployed from it, are unaffected. This cannot be undone.",
+    "toast": "Template \"{{name}}\" deleted.",
+    "cancel": "Cancel",
+    "pending": "Deleting...",
+    "confirm": "Delete"
   },
   "saveAs": {
-    "nameRequired": "名称为必填项",
-    "savedBody": "“{{name}}”已保存。它现在显示在模板市场的“你的模板”下，可再次部署。",
-    "noSecrets": "未捕获任何密钥值",
-    "secretHint": "密钥、数据库和 vault 中的环境变量值永远不会复制到模板中，只保存键名。部署此模板时会在启动前要求填写实际值，与需要配置的内置目录条目相同。",
-    "savedToast": "已将“{{name}}”保存为模板。",
-    "trigger": "保存为模板",
-    "savedTitle": "模板已保存",
-    "savedDesc": "“{{name}}”的当前配置现在是可复用的模板。",
-    "done": "完成",
-    "title": "将“{{name}}”保存为模板",
-    "desc": "将此应用的镜像、端口、环境变量、卷、命令、健康检查和限制捕获为一键模板，你或队友可以再次部署。密钥、数据库和 vault 中的值永远不会捕获，只保存键名。",
-    "nameLabel": "模板名称",
-    "descLabel": "描述（可选）",
-    "descPlaceholder": "说明此技术栈是什么，方便队友日后识别",
-    "cancel": "取消",
-    "saving": "保存中...",
-    "save": "保存模板",
-    "needValue_other": "{{count}} 个环境变量需要填写值"
+    "nameRequired": "Name is required",
+    "savedBody": "“{{name}}” is saved. It now appears under “Your templates” in the template marketplace, ready to deploy again.",
+    "noSecrets": "No secret values were captured",
+    "secretHint": "Secret, database, and vault-backed env values are never copied into a template, only the key name. Deploying this template will ask for a real value before it can start, the same way a built-in catalog entry that needs configuration already does.",
+    "savedToast": "Saved \"{{name}}\" as a template.",
+    "trigger": "Save as template",
+    "savedTitle": "Template saved",
+    "savedDesc": "“{{name}}”’s current configuration is now a reusable template.",
+    "done": "Done",
+    "title": "Save “{{name}}” as a template",
+    "desc": "Captures this app’s image, ports, env, volumes, command, health check, and limits as a one-click template you or a teammate can deploy again. Secret, database, and vault-backed env values are never captured, only their key names.",
+    "nameLabel": "Template name",
+    "descLabel": "Description (optional)",
+    "descPlaceholder": "What this stack is, so a teammate recognizes it later",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "save": "Save template",
+    "needValue_other": "{{count}} env vars will need a value"
   },
   "firstAnswer": {
-    "waiting": "正在等待首次响应",
-    "answered": "{{seconds}} 秒后在 {{path}} 响应",
-    "gaveUp": "仍无响应: {{reason}}",
-    "noReason": "应用未及时响应"
+    "waiting": "Waiting for the first answer",
+    "answered": "Answering at {{path}} after {{seconds}}s",
+    "gaveUp": "No answer yet: {{reason}}",
+    "noReason": "the app did not answer in time"
   }
 }
