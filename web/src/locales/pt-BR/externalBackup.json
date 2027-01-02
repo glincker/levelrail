@@ -1,4 +1,4 @@
 {
-  "nothing": "Não há volumes nomeados, então não há o que copiar. Só volumes nomeados são copiados.",
-  "skippedTitle": "Pastas do host sem backup"
+  "nothing": "No named volumes here, so there is nothing to back up. Only named volumes are copied.",
+  "skippedTitle": "Host folders not backed up"
 }
