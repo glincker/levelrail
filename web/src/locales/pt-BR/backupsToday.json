@@ -1,125 +1,125 @@
 {
   "tabs": {
-    "label": "Seções de backups",
-    "today": "Hoje",
-    "destinations": "Destinos",
-    "history": "Histórico",
-    "settings": "Configurações"
+    "label": "Backups sections",
+    "today": "Today",
+    "destinations": "Destinations",
+    "history": "History",
+    "settings": "Settings"
   },
-  "strip": "Últimos {{days}} dias: {{good}} com backup correto, {{failed}} com falha",
-  "stripDay": "{{good}} com sucesso, {{failed}} com falha",
-  "lastRun": "Último backup {{date}}",
-  "noRun": "Ainda sem backup",
+  "strip": "Last {{days}} days: {{good}} with a good backup, {{failed}} with a failure",
+  "stripDay": "{{good}} succeeded, {{failed}} failed",
+  "lastRun": "Last backup {{date}}",
+  "noRun": "No backup yet",
   "status": {
-    "failing": "Falhando",
-    "unprotected": "Sem proteção",
-    "noBackup": "Sem backup",
-    "untested": "Não testado",
-    "stale": "Prova vencida",
-    "localOnly": "Só cópia local",
-    "proven": "Comprovado"
+    "failing": "Failing",
+    "unprotected": "Not protected",
+    "noBackup": "No backup",
+    "untested": "Not tested",
+    "stale": "Proof expired",
+    "localOnly": "Local copy only",
+    "proven": "Proven"
   },
   "proof": {
-    "failing": "O último backup ou teste de restauração falhou.",
-    "unprotected": "Nada está agendado para estes dados.",
-    "noBackup": "Há um agendamento, mas nenhum backup rodou.",
-    "untested": "Há backups, mas nenhum foi restaurado em teste.",
-    "stale": "O último teste de restauração é antigo demais.",
-    "localOnly": "As cópias estão em um destino que os testes não leem.",
-    "proven": "Um teste de restauração passou recentemente."
+    "failing": "The latest backup or restore test failed.",
+    "unprotected": "Nothing is scheduled for this data.",
+    "noBackup": "A schedule exists but no backup has run.",
+    "untested": "Backups exist, but none has been restored as a test.",
+    "stale": "The last restore test is too old to count.",
+    "localOnly": "Copies stay on a target that restore tests cannot read.",
+    "proven": "A restore test passed recently."
   },
   "verdict": {
-    "heading_one": "{{proven}} de {{count}} tem restauração comprovada.",
-    "heading_other": "{{proven}} de {{count}} têm restauração comprovada.",
-    "allGood": "Nada para fazer hoje.",
+    "allGood": "Nothing needs you today.",
     "worst": {
-      "failing_one": "{{count}} está falhando.",
-      "failing_other": "{{count}} estão falhando.",
-      "unprotected_one": "{{count}} não tem agendamento.",
-      "unprotected_other": "{{count}} não têm agendamento.",
-      "noBackup_one": "{{count}} ainda não rodou.",
-      "noBackup_other": "{{count}} ainda não rodaram.",
-      "untested_one": "{{count}} nunca foi testado.",
-      "untested_other": "{{count}} nunca foram testados.",
-      "stale_one": "{{count}} precisa de um novo teste.",
-      "stale_other": "{{count}} precisam de um novo teste.",
-      "localOnly_one": "{{count}} só tem cópia local.",
-      "localOnly_other": "{{count}} só têm cópia local."
-    }
+      "failing_one": "{{count}} is failing.",
+      "failing_other": "{{count}} are failing.",
+      "unprotected_one": "{{count}} has no backup schedule.",
+      "unprotected_other": "{{count}} have no backup schedule.",
+      "noBackup_one": "{{count}} has not run yet.",
+      "noBackup_other": "{{count}} have not run yet.",
+      "untested_one": "{{count}} has never been restore tested.",
+      "untested_other": "{{count}} have never been restore tested.",
+      "stale_one": "{{count}} needs a fresh restore test.",
+      "stale_other": "{{count}} need a fresh restore test.",
+      "localOnly_one": "{{count}} has only a local copy.",
+      "localOnly_other": "{{count}} have only a local copy."
+    },
+    "heading_one": "{{proven}} of {{count}} has a proven restore.",
+    "heading_other": "{{proven}} of {{count}} have a proven restore."
   },
   "next": {
-    "title": "A seguir",
-    "none": "Nada a fazer agora.",
-    "failing": "{{name}} está falhando. Faça um novo backup.",
-    "protect": "{{name}} não tem agendamento.",
-    "backupNow": "{{name}} nunca teve backup.",
-    "test_one": "{{count}} backup não foi testado.",
-    "test_other": "{{count}} backups não foram testados.",
-    "testNow": "Testar restauração",
-    "testStarted_one": "{{count}} teste iniciado",
-    "testStarted_other": "{{count}} testes iniciados",
-    "testPartial": "Iniciados {{started}} de {{total}} testes",
-    "controlPlane": "O banco de dados do próprio Levelrail não tem backup.",
-    "sameDisk": "Todas as cópias estão no disco deste servidor.",
-    "key": "A chave de criptografia não está guardada fora do servidor.",
-    "addDestination": "Adicionar destino",
-    "openSettings": "Abrir configurações",
-    "more_one": "Mais {{count}} tarefa na lista",
-    "more_other": "Mais {{count}} tarefas na lista"
+    "title": "Do next",
+    "none": "Nothing to do right now.",
+    "failing": "{{name}} is failing. Run a new backup.",
+    "protect": "{{name}} has no schedule.",
+    "backupNow": "{{name}} has never been backed up.",
+    "testNow": "Test restores",
+    "testPartial": "Started {{started}} of {{total}} restore tests",
+    "controlPlane": "The Levelrail database itself is not backed up.",
+    "sameDisk": "Every copy is on this server's disk.",
+    "key": "The encryption key is not stored off this server.",
+    "addDestination": "Add destination",
+    "openSettings": "Open settings",
+    "test_one": "{{count}} backup has not been restore tested.",
+    "test_other": "{{count}} backups have not been restore tested.",
+    "testStarted_one": "{{count}} restore test started",
+    "testStarted_other": "{{count}} restore tests started",
+    "more_one": "{{count}} more job in the list",
+    "more_other": "{{count}} more jobs in the list"
   },
   "map": {
-    "title": "Onde estão as cópias",
-    "thisServer": "Este servidor",
-    "sameDisk": "mesmo disco",
+    "title": "Where copies live",
+    "thisServer": "This server",
+    "sameDisk": "same disk",
     "level": {
-      "locked": "Bloqueado",
-      "versioned": "Versionado"
+      "locked": "Locked",
+      "versioned": "Versioned"
     },
-    "holds_one": "{{count}} recurso",
-    "holds_other": "{{count}} recursos",
-    "manage": "Gerenciar e testar"
+    "manage": "Manage and test",
+    "holds_one": "{{count}} resource",
+    "holds_other": "{{count}} resources"
   },
   "panel": {
-    "encrypted": "Criptografado",
-    "backups": "Backups mantidos",
-    "places": "Locais das cópias",
-    "openPage": "Abrir a página do recurso",
-    "recent": "Execuções recentes",
+    "encrypted": "Encrypted",
+    "backups": "Backups kept",
+    "places": "Copy places",
+    "openPage": "Open resource page",
+    "recent": "Recent runs",
     "run": {
-      "succeeded": "Concluído",
-      "failed": "Falhou",
-      "running": "Em andamento",
-      "canceled": "Cancelado"
+      "succeeded": "Done",
+      "failed": "Failed",
+      "running": "Running",
+      "canceled": "Canceled"
     }
   },
   "restore": {
-    "open": "Restaurar",
-    "title": "Restaurar dados",
-    "what": "O que você quer recuperar?",
-    "search": "Buscar recursos",
-    "nothing": "Ainda não há backup bem-sucedido para restaurar.",
-    "change": "Alterar",
-    "when": "Restaurar a partir de",
-    "goal": "O que deve acontecer?",
+    "open": "Restore",
+    "title": "Restore data",
+    "what": "What do you want back?",
+    "search": "Search resources",
+    "nothing": "No successful backup to restore from yet.",
+    "change": "Change",
+    "when": "Restore as of",
+    "goal": "What should happen?",
     "goals": {
-      "copy": "Nova cópia",
-      "table": "Uma tabela",
-      "elsewhere": "Outro app ou servidor",
-      "replace": "Substituir"
+      "copy": "New copy",
+      "table": "One table",
+      "elsewhere": "Another app or server",
+      "replace": "Replace"
     },
     "goalHint": {
-      "copy": "Seguro: o original permanece como está",
-      "table": "Recuperar uma única tabela",
-      "elsewhere": "Restaurar em outro lugar",
-      "replace": "Sobrescrever o que existe agora"
+      "copy": "Safe: the original stays as it is",
+      "table": "Bring back a single table",
+      "elsewhere": "Restore somewhere else",
+      "replace": "Overwrite what is there now"
     },
-    "overwrites": "Isso sobrescreve os dados atuais de {{name}} com a cópia de {{date}}.",
-    "keeps": "{{name}} permanece como está. A cópia de {{date}} é restaurada ao lado.",
-    "size": "Tamanho do backup: {{size}}"
+    "overwrites": "This overwrites the current data in {{name}} with the copy from {{date}}.",
+    "keeps": "{{name}} stays as it is. The copy from {{date}} is restored next to it.",
+    "size": "Backup size: {{size}}"
   },
   "bulk": {
-    "backUp": "Fazer backup de {{count}} agora",
-    "started": "Backups iniciados: {{count}}",
-    "failed": "Não foi possível iniciar: {{names}}"
+    "backUp": "Back up {{count}} now",
+    "started": "Backups started: {{count}}",
+    "failed": "Could not start: {{names}}"
   }
 }
