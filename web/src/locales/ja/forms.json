@@ -1,244 +1,244 @@
 {
-  "title": "フォーム",
-  "description": "静的サイトのHTMLフォームから、送信内容を収集します。各フォームには、投稿先となる公開エンドポイントが割り当てられます。",
-  "loading": "フォームを読み込み中",
-  "loadError": "フォームを読み込めませんでした。",
-  "retry": "再試行",
-  "new": "新しいフォーム",
+  "title": "Forms",
+  "description": "Collect submissions from the HTML forms on your static site. Each form gets a public endpoint to post to.",
+  "loading": "Loading forms",
+  "loadError": "Could not load forms.",
+  "retry": "Try again",
+  "new": "New form",
   "create": {
-    "title": "新しいフォーム",
-    "description": "短い名前を付けてください。エンドポイントのアドレスの一部になり、後から変更できません。",
-    "name": "フォーム名",
+    "title": "New form",
+    "description": "Pick a short name. It becomes part of the endpoint address and cannot be changed later.",
+    "name": "Form name",
     "namePlaceholder": "contact",
-    "submit": "フォームを作成",
-    "submitting": "作成中"
+    "submit": "Create form",
+    "submitting": "Creating"
   },
-  "empty": {
-    "title": "フォームはまだありません",
-    "description": "フォームを作成し、フィールドを設計して、スニペットをサイトに貼り付けると、送信内容がここに届きます。",
-    "cta": "最初のフォームを作成"
-  },
-  "endpoint": "エンドポイント",
-  "snippet": "HTMLスニペット",
-  "copy": "コピー",
-  "copied": "コピーしました",
-  "copyFailed": "コピーできませんでした",
-  "counts": "送信{{total}}件、スパム{{spam}}件",
-  "settings": {
-    "title": "設定",
-    "redirect": "送信後のリダイレクト",
-    "redirectHint": "投稿後に、ブラウザーがここへ移動します。空欄にすると、シンプルなお礼のページを表示します。",
-    "honeypot": "スパムトラップのフィールド",
-    "honeypotHint": "本物の訪問者が空のままにする、非表示のフィールドです。これが入力された投稿はスパムとして保持され、通知は届きません。",
-    "channels": "新しい送信を通知",
-    "noChannels": "通知チャンネルはまだ設定されていません。アラートで追加すると、新しい送信が通知されます。",
-    "save": "設定を保存",
-    "saving": "保存中",
-    "saved": "フォームの設定を保存しました。"
-  },
-  "delete": {
-    "button": "フォームを削除",
-    "title": "このフォームを削除しますか?",
-    "description": "エンドポイントは、ただちに投稿の受け付けを停止します。",
-    "consequence": "このフォームに保存されているすべての送信内容が削除され、復元できません。",
-    "confirm": "フォームを削除",
-    "pending": "削除中"
-  },
-  "retention": "送信内容は{{days}}日後に削除されます。保存されるのは送信元アドレスのソルト付きハッシュのみで、アドレス自体は保存されません。",
-  "inbox": {
-    "title": "受信トレイ",
-    "search": "送信内容を検索",
-    "filterAll": "すべて",
-    "filterInbox": "スパム以外",
-    "filterSpam": "スパム",
-    "export": "CSVをエクスポート",
-    "loading": "送信内容を読み込み中",
-    "loadError": "送信内容を読み込めませんでした。",
-    "emptyTitle": "送信はまだありません",
-    "emptyDescription": "上のエンドポイントに投稿するか、サイトからテストを送信すると、ここに表示されます。",
-    "noMatchTitle": "一致するものはありません",
-    "noMatchDescription": "別の検索語またはフィルターをお試しください。",
-    "spamBadge": "スパム",
-    "markSpam": "スパムとしてマーク",
-    "markNotSpam": "スパムではない",
-    "remove": "削除",
-    "actionFailed": "変更を保存できませんでした。",
-    "loadMore": "さらに読み込む",
-    "reason": {
-      "honeypot": "スパムトラップに入力あり",
-      "too_many_links": "リンクが多すぎる",
-      "empty": "フィールドなし",
-      "manual": "手動でマーク"
+  "recipes": {
+    "title": "Start from a recipe (optional)",
+    "contact": {
+      "title": "Contact form to email",
+      "body": "Name, email and message. Notifies your email channel."
     },
-    "testBadge": "テスト",
-    "bulk": {
-      "label": "一括操作",
-      "selectShown": "表示中をすべて選択",
-      "select": "{{time}} の送信 {{id}} を選択",
-      "selected": "表示中の {{shown}} 件のうち {{selected}} 件を選択中。",
-      "moreNotLoaded": "古い送信は読み込まれておらず、対象外です。",
-      "deleteTitle_other": "{{form}} から {{count}} 件の送信を削除しますか?",
-      "deleteBody": "この操作は元に戻せません。",
-      "deleteConfirm_other": "{{count}} 件を削除",
-      "exportFirst": "先にこの検索結果を CSV でエクスポート",
-      "title": {
-        "spam": "{{form}} でスパムとしてマーク中",
-        "unspam": "{{form}} でスパム解除中",
-        "delete": "{{form}} から削除中"
-      },
-      "progress": "{{total}} 件中 {{sent}} 件を送信",
-      "keepOpen": "完了するまでこのページを開いたままにしてください。",
-      "done": {
-        "spam_other": "{{count}} 件をスパムとしてマークしました。",
-        "unspam_other": "{{count}} 件のスパム指定を解除しました。",
-        "delete_other": "{{count}} 件を削除しました。"
-      },
-      "gone_other": "{{count}} 件はすでに存在せず、件数に含めていません。",
-      "left_other": "{{count}} 件は確認できませんでした。",
-      "stopped": {
-        "auth": "中止しました: サインアウトされています。残りは送信していません。",
-        "forbidden": "中止しました: このフォームを変更する権限がありません。残りは送信していません。",
-        "limited": "中止しました: リクエストが多すぎます。少し待ってから残りを再試行してください。"
-      },
-      "state": {
-        "gone": "すでに存在しません",
-        "refused": "拒否されました",
-        "unclear": "不明です。受信トレイを確認してください",
-        "notSent": "未送信"
-      },
-      "item": "送信 {{id}}、{{time}}:",
-      "close": "閉じる",
-      "leaveTitle": "この処理を中止しますか?",
-      "leaveBody": "未送信のリクエストは送信されません。実行中のものは完了する場合があります。",
-      "leave": "中止して離れる",
-      "stay": "続行する"
+    "newsletter": {
+      "title": "Newsletter signup",
+      "body": "One email field. Export the list as CSV."
+    },
+    "feedback": {
+      "title": "Feedback to Slack",
+      "body": "A message and optional email. Notifies your Slack channel."
     }
   },
-  "betaHint": "ベータ: フォームの収集は動作しますが、デザイナーと上限は引き続き変更される予定です。",
-  "intro": "静的サイトではサーバーコードを実行できません。フォームは、送信内容を保存する公開エンドポイントをサイトに提供します。",
-  "howItWorks": "仕組み",
+  "empty": {
+    "title": "No forms yet",
+    "description": "Create a form, design its fields, paste the snippet into your site, and submissions land here.",
+    "cta": "Create your first form"
+  },
+  "endpoint": "Endpoint",
+  "snippet": "HTML snippet",
+  "copy": "Copy",
+  "copied": "Copied",
+  "copyFailed": "Could not copy",
+  "counts": "{{total}} submissions, {{spam}} spam",
+  "settings": {
+    "title": "Settings",
+    "redirect": "Redirect after submit",
+    "redirectHint": "Browsers are sent here after a post. Leave empty to show a plain thank-you page.",
+    "honeypot": "Spam trap field",
+    "honeypotHint": "A hidden field real visitors leave empty. Posts that fill it are kept as spam and never notify you.",
+    "channels": "Notify on new submissions",
+    "noChannels": "No notification channels are set up yet. Add one under Alerts to be told about new submissions.",
+    "save": "Save settings",
+    "saving": "Saving",
+    "saved": "Form settings saved."
+  },
+  "delete": {
+    "button": "Delete form",
+    "title": "Delete this form?",
+    "description": "The endpoint stops accepting posts right away.",
+    "consequence": "All stored submissions for this form are deleted and cannot be recovered.",
+    "confirm": "Delete form",
+    "pending": "Deleting"
+  },
+  "retention": "Submissions are deleted after {{days}} days. Only a salted hash of the sender address is stored, never the address.",
+  "inbox": {
+    "title": "Inbox",
+    "search": "Search submissions",
+    "filterAll": "All",
+    "filterInbox": "Not spam",
+    "filterSpam": "Spam",
+    "export": "Export CSV",
+    "loading": "Loading submissions",
+    "loadError": "Could not load submissions.",
+    "emptyTitle": "No submissions yet",
+    "emptyDescription": "Post to the endpoint above, or send a test from your site, and it appears here.",
+    "noMatchTitle": "Nothing matches",
+    "noMatchDescription": "Try a different search or filter.",
+    "spamBadge": "Spam",
+    "markSpam": "Mark as spam",
+    "markNotSpam": "Not spam",
+    "remove": "Delete",
+    "actionFailed": "That change did not save.",
+    "loadMore": "Load more",
+    "reason": {
+      "honeypot": "Filled the spam trap",
+      "too_many_links": "Too many links",
+      "empty": "No fields",
+      "manual": "Marked by you"
+    },
+    "testBadge": "Test",
+    "bulk": {
+      "label": "Bulk actions",
+      "selectShown": "Select all shown",
+      "select": "Select submission {{id}} from {{time}}",
+      "selected": "{{selected}} of {{shown}} shown selected.",
+      "moreNotLoaded": "Older submissions are not loaded and not included.",
+      "deleteBody": "This cannot be undone.",
+      "exportFirst": "Export CSV of this search first",
+      "title": {
+        "spam": "Marking as spam in {{form}}",
+        "unspam": "Marking as not spam in {{form}}",
+        "delete": "Deleting from {{form}}"
+      },
+      "progress": "{{sent}} of {{total}} sent",
+      "keepOpen": "Keep this page open until the run ends.",
+      "done": {
+        "spam_other": "Marked {{count}} submissions as spam.",
+        "unspam_other": "Marked {{count}} submissions as not spam.",
+        "delete_other": "Deleted {{count}} submissions."
+      },
+      "stopped": {
+        "auth": "Stopped: you are signed out. The rest were not sent.",
+        "forbidden": "Stopped: you are not allowed to change this form. The rest were not sent.",
+        "limited": "Stopped: too many requests. Wait a moment, then try the rest again."
+      },
+      "state": {
+        "gone": "Already gone",
+        "refused": "Refused",
+        "unclear": "Unclear, check the inbox",
+        "notSent": "Not sent"
+      },
+      "item": "Submission {{id}}, {{time}}:",
+      "close": "Close",
+      "leaveTitle": "Stop this run?",
+      "leaveBody": "Requests not sent yet will not be sent. The one in progress may still finish.",
+      "leave": "Stop and leave",
+      "stay": "Keep running",
+      "deleteTitle_other": "Delete {{count}} submissions from {{form}}?",
+      "deleteConfirm_other": "Delete {{count}} submissions",
+      "gone_other": "{{count}} were already gone and are not counted.",
+      "left_other": "{{count}} were not confirmed."
+    }
+  },
+  "betaHint": "Beta: form capture works, but its designer and limits are still changing.",
+  "intro": "Static sites cannot run server code. Forms gives your site a public endpoint that stores submissions.",
+  "howItWorks": "How it works",
   "hero": {
-    "alt": "訪問者がサイトのフォームに入力して「送信」を押すと、送信内容がLevelrailのエンドポイントに届き、受信トレイに表示されて、通知が発生します。",
-    "caption": "フォームを設計し、静的サイトに貼り付けて、送信内容をここで確認します。",
-    "site": "あなたのサイト",
-    "endpoint": "エンドポイント",
-    "inbox": "受信トレイ",
-    "notice": "新しい送信"
+    "alt": "A visitor fills in a form on your site and presses Send. The submission travels to your Levelrail endpoint, appears in the inbox and triggers a notification.",
+    "caption": "Design a form, paste it into your static site, and read submissions here.",
+    "site": "Your site",
+    "endpoint": "Endpoint",
+    "inbox": "Inbox",
+    "notice": "New submission"
   },
   "steps": {
     "design": {
-      "title": "フォームを設計",
-      "body": "フィールド、ラベル、完了メッセージを選びます。"
+      "title": "Design your form",
+      "body": "Pick the fields, labels and success message."
     },
     "embed": {
-      "title": "スニペットをサイトに貼り付け",
-      "body": "HTMLまたはJavaScriptをページにコピーします。"
+      "title": "Paste the snippet into your site",
+      "body": "Copy the HTML or JavaScript into your page."
     },
     "read": {
-      "title": "送信内容をここで確認",
-      "body": "誰かが送信すると、通知されます。"
+      "title": "Read submissions here",
+      "body": "Get notified when someone sends one."
     }
   },
   "notStatic": {
-    "title": "フォームは静的サイト向けです",
-    "description": "このアプリは独自のサーバーコードを実行するため、フォームの投稿を自分で処理できます。フォームは、静的サイトとしてデプロイされるアプリの送信内容を収集します。",
-    "back": "アプリに戻る"
+    "title": "Forms are for static sites",
+    "description": "This app runs its own server code, so it can handle form posts itself. Forms collects submissions for apps that deploy as a static site.",
+    "back": "Back to the app"
   },
   "sections": {
     "design": {
-      "title": "デザイン",
-      "help": "訪問者が入力するフィールドと、送信後に表示する内容を選びます。"
+      "title": "Design",
+      "help": "Choose the fields visitors fill in and what they see after sending."
     },
     "embed": {
-      "title": "埋め込み",
-      "help": "これを静的サイトにコピーします。編集に合わせて内容が更新されます。"
+      "title": "Embed",
+      "help": "Copy this into your static site. It follows your design as you edit."
     },
     "submissions": {
-      "title": "送信内容",
-      "help": "訪問者が送信したものはすべて、ここに届きます。いつでもCSVでエクスポートできます。"
+      "title": "Submissions",
+      "help": "Everything visitors send lands here. Export it as CSV any time."
     },
     "settings": {
-      "title": "設定",
-      "help": "送信後の移動先、スパム対策、通知先を設定します。"
+      "title": "Settings",
+      "help": "Where visitors go afterwards, spam protection and who gets notified."
     }
   },
   "designer": {
-    "label": "ラベル",
-    "name": "フィールド名",
-    "type": "種類",
+    "label": "Label",
+    "name": "Field name",
+    "type": "Type",
     "types": {
-      "text": "テキスト",
-      "email": "メールアドレス",
-      "textarea": "長文テキスト",
-      "select": "ドロップダウン",
-      "checkbox": "チェックボックス",
-      "number": "数値",
-      "url": "Webアドレス",
-      "hidden": "非表示"
+      "text": "Text",
+      "email": "Email",
+      "textarea": "Long text",
+      "select": "Dropdown",
+      "checkbox": "Checkbox",
+      "number": "Number",
+      "url": "Web address",
+      "hidden": "Hidden"
     },
-    "placeholder": "プレースホルダー",
-    "minLength": "最小文字数",
-    "maxLength": "最大文字数",
-    "options": "選択肢",
-    "optionsHint": "1行に1つの選択肢を入力します。",
-    "default": "値",
-    "required": "必須",
-    "moveUp": "上へ移動",
-    "moveDown": "下へ移動",
-    "remove": "フィールドを削除",
-    "addField": "フィールドを追加",
-    "customize": "フィールドをカスタマイズ",
-    "usingDefault": "このフォームは、名前、メールアドレス、メッセージの既定のフィールドを使っています。カスタマイズして、独自に設計できます。",
-    "success": "完了メッセージ",
-    "successDefault": "ありがとうございます。送信を受け付けました。",
-    "successLabel": "送信後",
-    "origins": "許可するサイト(任意)",
-    "originsHint": "1行に1つのアドレスを入力します(例: https://example.com)。ほかのサイトからのブラウザーは拒否されます。空欄の場合は、すべてのサイトを許可します。",
-    "preview": "ライブプレビュー",
-    "send": "送信",
-    "save": "デザインを保存",
-    "saving": "保存中",
-    "saved": "フォームのデザインを保存しました。",
-    "reset": "既定のフィールドに戻す"
+    "placeholder": "Placeholder",
+    "minLength": "Min length",
+    "maxLength": "Max length",
+    "options": "Options",
+    "optionsHint": "One option per line.",
+    "default": "Value",
+    "required": "Required",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove field",
+    "addField": "Add field",
+    "customize": "Customize fields",
+    "usingDefault": "This form uses the default fields: name, email and message. Customize them to design your own.",
+    "success": "Success message",
+    "successDefault": "Thanks, your submission was received.",
+    "successLabel": "After sending",
+    "origins": "Allowed sites (optional)",
+    "originsHint": "One address per line, like https://example.com. Browsers on other sites are refused. Empty allows any site.",
+    "preview": "Live preview",
+    "send": "Send",
+    "save": "Save design",
+    "saving": "Saving",
+    "saved": "Form design saved.",
+    "reset": "Back to default fields"
   },
   "embed": {
     "noPublicUrl": {
-      "title": "パブリックURLが設定されていません",
-      "body": "パブリックURLが設定されていないため、このエンドポイントはこのマシンからしか動作しません。公開サイトの訪問者は到達できません。",
-      "fix": "パブリックURLを設定"
+      "title": "No public URL is set",
+      "body": "No public URL is set, this endpoint only works from this machine. Visitors to your live site cannot reach it.",
+      "fix": "Set the public URL"
     },
     "variants": {
       "html": "HTML",
       "fetch": "JavaScript",
-      "minimal": "最小構成"
+      "minimal": "Minimal"
     },
     "variantHint": {
-      "html": "HTMLスニペット",
-      "fetch": "fetchスクリプト付きのHTML(ページ内にとどまります)",
-      "minimal": "最小限のマークアップ(ラベルなし、スタイルは自分で用意)"
+      "html": "HTML snippet",
+      "fetch": "HTML with a fetch script (stays on the page)",
+      "minimal": "Minimal markup (no labels, bring your own styling)"
     }
   },
   "test": {
-    "button": "テスト送信を行う",
-    "sending": "送信中",
-    "sent": "テスト送信{{id}}を保存しました",
-    "ok": "下の受信トレイで、テストとしてマークされています。",
-    "flagged": "スパムとして判定されました。",
-    "failed": "テストを送信できませんでした。"
-  },
-  "recipes": {
-    "title": "レシピから始める (任意)",
-    "contact": {
-      "title": "メールへのお問い合わせフォーム",
-      "body": "名前、メール、メッセージ。メールチャンネルに通知します。"
-    },
-    "newsletter": {
-      "title": "ニュースレター登録",
-      "body": "メール欄が 1 つ。リストは CSV で書き出せます。"
-    },
-    "feedback": {
-      "title": "Slack へのフィードバック",
-      "body": "メッセージと任意のメール。Slack チャンネルに通知します。"
-    }
+    "button": "Send a test submission",
+    "sending": "Sending",
+    "sent": "Test submission {{id}} stored",
+    "ok": "It is marked as a test in the inbox below.",
+    "flagged": "It was flagged as spam.",
+    "failed": "Could not send the test."
   }
 }
