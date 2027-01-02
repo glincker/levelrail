@@ -1,24 +1,24 @@
 {
   "field": {
-    "label": "允许的网络",
+    "label": "Allowed networks",
     "placeholder": "203.0.113.0/24, 2001:db8::/32",
-    "hint": "可选。用逗号分隔 CIDR 或地址。留空表示允许任何地址。",
-    "invalid": "不是有效的地址或 CIDR：{{entries}}",
-    "tooMany": "最多 {{max}} 项。"
+    "hint": "Optional. Separate CIDRs or addresses with commas. Leave empty to allow any address.",
+    "invalid": "Not a valid address or CIDR: {{entries}}",
+    "tooMany": "At most {{max}} entries."
   },
   "badge": {
-    "label": "网络：{{count}}",
-    "title": "仅可从以下地址使用：{{list}}"
+    "label": "Networks: {{count}}",
+    "title": "Only works from: {{list}}"
   },
   "edit": {
-    "button": "网络",
-    "aria": "编辑 {{name}} 的允许网络",
-    "title": "{{name}} 的允许网络",
-    "description": "此 token 仅能从这些地址使用。清空该字段即允许任何地址。",
-    "save": "保存",
-    "saving": "正在保存...",
-    "cancel": "取消",
-    "saved": "允许的网络已保存。",
-    "cleared": "已移除网络限制。"
+    "button": "Networks",
+    "aria": "Edit allowed networks for {{name}}",
+    "title": "Allowed networks for {{name}}",
+    "description": "The token only works from these addresses. Clear the field to allow any address.",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "saved": "Allowed networks saved.",
+    "cleared": "Network limit removed."
   }
 }
