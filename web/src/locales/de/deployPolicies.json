@@ -1,149 +1,149 @@
 {
-  "title": "Deploy-Richtlinien",
-  "description": "Leitplanken, die vor jedem Deploy geprüft werden, auf Organisations-, Projekt- und Umgebungsebene. Pro Regel gewinnt die spezifischste Ebene.",
-  "notConfigured": "Deploy-Richtlinien sind auf dieser Control Plane nicht verfügbar.",
-  "rootOnly": "Nur Instanz-Admins können Deploy-Richtlinien ändern. Einen Testlauf können Sie weiterhin ausführen.",
+  "title": "Deploy policies",
+  "description": "Guardrails checked before every deploy, at organization, project and environment scope. The most specific scope wins per rule.",
+  "notConfigured": "Deploy policies are not available on this control plane.",
+  "rootOnly": "Only instance admins can change deploy policies. You can still run a dry run.",
   "scope": {
-    "label": "Geltungsbereich",
-    "org": "Organisation",
-    "project": "Projekt",
-    "environment": "Umgebung",
-    "idLabel": "ID des Projekts oder der Umgebung",
+    "label": "Scope",
+    "org": "Organization",
+    "project": "Project",
+    "environment": "Environment",
+    "idLabel": "Project or environment id",
     "idPlaceholder": "proj_123",
-    "pick": "Nach Name auswählen"
+    "pick": "Choose by name"
   },
   "mode": {
-    "off": "Aus",
-    "warn": "Warnen",
-    "enforce": "Durchsetzen"
+    "off": "Off",
+    "warn": "Warn",
+    "enforce": "Enforce"
   },
-  "modeLabel": "Modus für {{rule}}",
-  "valueLabel": "Wert für {{rule}}",
+  "modeLabel": "Mode for {{rule}}",
+  "valueLabel": "Value for {{rule}}",
   "rules": {
     "allowed_registries": {
-      "title": "Erlaubte Image-Registries",
-      "hint": "Kommagetrennte Hosts, zum Beispiel ghcr.io, docker.io.",
+      "title": "Allowed image registries",
+      "hint": "Comma separated hosts, for example ghcr.io, docker.io.",
       "placeholder": "ghcr.io, docker.io"
     },
     "require_readiness_probe": {
-      "title": "Eine Readiness-Probe verlangen",
-      "hint": "Apps müssen vor dem Deploy eine Readiness-Probe definieren."
+      "title": "Require a readiness probe",
+      "hint": "Apps must define a readiness probe before they deploy."
     },
     "max_memory_mb": {
-      "title": "Speicherobergrenze (MB)",
-      "hint": "Eine App ohne Speicherlimit überschreitet die Obergrenze.",
+      "title": "Memory ceiling (MB)",
+      "hint": "An app with no memory limit exceeds the ceiling.",
       "placeholder": "2048"
     },
     "max_cpu": {
-      "title": "CPU-Obergrenze (Kerne)",
-      "hint": "Eine App ohne CPU-Limit überschreitet die Obergrenze.",
+      "title": "CPU ceiling (cores)",
+      "hint": "An app with no CPU limit exceeds the ceiling.",
       "placeholder": "2"
     },
     "forbid_privileged": {
-      "title": "Privilegierte Container verbieten",
-      "hint": "Blockiert Apps, die den privilegierten Modus anfordern."
+      "title": "Forbid privileged containers",
+      "hint": "Blocks apps that ask for privileged mode."
     },
     "forbid_host_mounts": {
-      "title": "Host-Bind-Mounts verbieten",
-      "hint": "Optionale kommagetrennte Pfadpräfixe, die erlaubt bleiben.",
+      "title": "Forbid host bind mounts",
+      "hint": "Optional comma separated path prefixes that stay allowed.",
       "placeholder": "/srv/data"
     },
     "required_labels": {
-      "title": "Erforderliche Labels",
-      "hint": "Kommagetrennte Label-Schlüssel, die jede App setzen muss.",
+      "title": "Required labels",
+      "hint": "Comma separated label keys every app must set.",
       "placeholder": "team, cost-center"
     },
     "max_replicas": {
-      "title": "Replikat-Obergrenze",
-      "hint": "Höchstzahl an Replikaten, die eine App betreiben darf.",
+      "title": "Replica ceiling",
+      "hint": "Most replicas one app may run.",
       "placeholder": "5"
     },
     "forbid_latest_tag": {
-      "title": "Das Tag latest verbieten",
-      "hint": "Blockiert Images ohne Tag oder mit dem Tag latest. Ein Digest-Pin ist erlaubt."
+      "title": "Forbid the latest tag",
+      "hint": "Blocks images with no tag or the latest tag. A digest pin passes."
     },
     "require_image_digest": {
-      "title": "Image-Digest verlangen",
-      "hint": "Images müssen als name@sha256:digest festgelegt sein."
+      "title": "Require an image digest",
+      "hint": "Images must be pinned as name@sha256:digest."
     },
     "require_resource_limits": {
-      "title": "Ressourcenlimits verlangen",
-      "hint": "Apps müssen ein Speicher- und ein CPU-Limit setzen."
+      "title": "Require resource limits",
+      "hint": "Apps must set both a memory and a CPU limit."
     },
     "require_image_signature": {
-      "title": "Signiertes Image verlangen",
-      "hint": "Nur per Digest festgelegte Images, die ein vertrauenswürdiger Signierer signiert hat, werden ausgerollt."
+      "title": "Require a signed image",
+      "hint": "Only images pinned by digest and signed by a trusted signer deploy."
     },
     "require_provenance_commit_match": {
       "title": "Require provenance to match the commit",
       "hint": "Git built images whose attestation names another commit are blocked. Images without provenance pass."
     },
     "require_recent_backup": {
-      "title": "Aktuelles Backup verlangen",
-      "hint": "Apps mit Volume oder angehängter Datenbank brauchen ein erfolgreiches Backup innerhalb des Zeitfensters. Stunden leer lassen für den Serverstandard.",
+      "title": "Require a recent backup",
+      "hint": "Apps with a volume or an attached database need a successful backup inside the window. Leave the hours empty to use the server default.",
       "placeholder": "24"
     },
     "require_proven_restore": {
-      "title": "Nachgewiesene Wiederherstellung verlangen",
-      "hint": "Apps mit Volume oder angehängter Datenbank brauchen innerhalb des Zeitfensters einen bestandenen Wiederherstellungs-Drill. Stunden leer lassen, um den Serverstandard zu nutzen.",
+      "title": "Require a proven restore",
+      "hint": "Apps with a volume or an attached database need a passed restore drill inside the window. Leave the hours empty to use the server default.",
       "placeholder": "168"
     },
     "require_rehearsal": {
-      "title": "Geprobte Wiederherstellung verlangen",
-      "hint": "Apps mit verknüpfter verwalteter Datenbank brauchen einen innerhalb des Zeitfensters bestandenen letzten Wiederherstellungs-Drill. Jetzt proben: über die Karte „Migration proben“ auf der App-Seite oder bei einem blockierten Deployment über die Schaltfläche zum Proben. Stunden leer lassen, um den Serverstandard zu nutzen.",
+      "title": "Require a rehearsed restore",
+      "hint": "Apps linked to a managed database need its newest restore drill to have passed inside the window. To rehearse now, use the Rehearse the migration card on the app page, or the Rehearse now button on a blocked deploy. Leave the hours empty to use the server default.",
       "placeholder": "168"
     },
     "require_error_budget": {
-      "title": "Fehlerbudget erforderlich",
-      "hint": "Hält Releases zurück, solange eine SLO-Alarmregel der App ihr Fehlerbudget verbraucht hat. Gib den kleinsten erlaubten Restanteil in Prozent an oder lass das Feld leer für den Serverstandard. Apps ohne SLO sind nicht betroffen.",
+      "title": "Require error budget",
+      "hint": "Holds releases while an SLO alert rule on the app has spent its error budget. Set the lowest percent that may be left, or leave empty to use the server default. Apps with no SLO are not affected.",
       "placeholder": "0"
     },
     "require_read_only_root": {
-      "title": "Schreibgeschütztes Dateisystem verlangen",
-      "hint": "Der Container kann nicht in sein Dateisystem schreiben. /tmp, /run und Volumes bleiben beschreibbar."
+      "title": "Require a read only filesystem",
+      "hint": "The container cannot write to its own filesystem. /tmp, /run and volumes stay writable."
     },
     "require_egress_policy": {
-      "title": "Egress-Richtlinie verlangen",
-      "hint": "Apps müssen ausgehenden Verkehr mit einer Zulassungsliste begrenzen."
+      "title": "Require an egress policy",
+      "hint": "Apps must limit outbound traffic with an allowlist."
     },
     "refused_licenses": {
-      "title": "Abgelehnte Lizenzen",
-      "hint": "SPDX-IDs, durch Kommas getrennt. Benötigt eine SBOM zum Image; ein Image ohne SBOM besteht die Prüfung.",
+      "title": "Refused licenses",
+      "hint": "Comma separated SPDX ids. Needs an SBOM for the image; an image without one passes.",
       "placeholder": "GPL-3.0, AGPL-3.0"
     }
   },
-  "save": "Richtlinie speichern",
-  "saved": "Richtlinie gespeichert",
-  "clear": "Geltungsbereich leeren",
-  "cleared": "Richtlinie geleert",
+  "save": "Save policy",
+  "saved": "Policy saved",
+  "clear": "Clear scope",
+  "cleared": "Policy cleared",
   "clearConfirm": {
-    "title": "Richtlinie für {{scope}} leeren?",
-    "body": "Alle für diesen Bereich gespeicherten Regeln werden entfernt. Regeln aus anderen Bereichen gelten weiter."
+    "title": "Clear the policy for {{scope}}?",
+    "body": "Every rule stored for this scope is removed. Rules from other scopes still apply."
   },
-  "dryRun": "Testlauf gegen aktuelle Apps",
-  "dryRunHint": "Zeigt die obigen Regeln in der Vorschau, ohne sie zu speichern.",
+  "dryRun": "Dry run against current apps",
+  "dryRunHint": "Previews the rules above without saving them.",
   "stored": {
-    "title": "Gespeicherte Richtlinien",
-    "empty": "Noch keine Richtlinien. Fügen Sie oben eine Regel hinzu und speichern Sie sie, oder führen Sie zuerst einen Testlauf aus, um zu sehen, was fehlschlagen würde.",
-    "edit": "Bearbeiten"
+    "title": "Saved policies",
+    "empty": "No policies yet. Add a rule above and save it, or run a dry run first to see what would fail.",
+    "edit": "Edit"
   },
   "result": {
-    "summary": "{{checked}} Apps geprüft, {{failing}} würden blockiert, {{warning}} mit Warnungen.",
-    "clean": "Jede App besteht diese Regeln.",
-    "wouldFail": "Würde blockiert",
-    "warns": "Nur Warnung",
-    "next": "Nächste Aktion"
+    "summary": "{{checked}} apps checked, {{failing}} would be blocked, {{warning}} with warnings.",
+    "clean": "Every app passes these rules.",
+    "wouldFail": "Would be blocked",
+    "warns": "Warning only",
+    "next": "Next action"
   },
   "errors": {
-    "idRequired": "Geben Sie die ID des Projekts oder der Umgebung für diesen Geltungsbereich ein.",
-    "numberRequired": "{{rule}} benötigt eine Zahl über null."
+    "idRequired": "Enter the project or environment id for this scope.",
+    "numberRequired": "{{rule}} needs a number above zero."
   },
   "signers": {
-    "link": "Vertrauenswürdige Signierer verwalten",
-    "note": "Signierer, Prüf-Timeout und Cache sind Laufzeiteinstellungen.",
+    "link": "Manage trusted signers",
+    "note": "Trusted signers, check timeout and cache are runtime settings.",
+    "noneWarning": "No trusted signer is configured, so every deploy would be refused. Add a signer first.",
     "count_one": "{{count}} trusted signer configured.",
-    "count_other": "{{count}} trusted signers configured.",
-    "noneWarning": "No trusted signer is configured, so every deploy would be refused. Add a signer first."
+    "count_other": "{{count}} trusted signers configured."
   },
   "trusted": {
     "title": "Trusted signers",
@@ -161,105 +161,105 @@
     "subjectLabel": "Exact identity",
     "subjectPlaceholder": "https://github.com/org/repo/.github/workflows/build.yml@refs/heads/main",
     "testLabel": "Image to test",
-    "confirmTitle": "Diesen vertrauenswürdigen Signierer entfernen?",
-    "confirmBody": "{{signer}}: Images, die nur von diesem Signierer signiert sind, bestehen die Prüfung nicht mehr.",
+    "confirmTitle": "Remove this trusted signer?",
+    "confirmBody": "{{signer}}: images signed only by this signer will no longer pass verification.",
     "testPlaceholder": "ghcr.io/org/app@sha256:...",
     "test": "Test image"
   },
   "history": {
-    "summary": "Letzte {{days}} Tage: {{flagged}} von {{deploys}} Bereitstellungen wären beanstandet worden.",
-    "scope": "Frühere Bereitstellungen werden nur nach Image-Regeln geprüft: Registry, latest-Tag und Digest."
+    "summary": "Past {{days}} days: {{flagged}} of {{deploys}} deploys would have been flagged.",
+    "scope": "Past deploys are judged by image rules only: registry, latest tag and digest."
   },
   "presets": {
-    "title": "Mit einer Vorlage beginnen",
-    "note": "Eine Vorlage füllt die Regeln unten und startet einen Probelauf. Erst beim Speichern ändert sich etwas.",
+    "title": "Start from a preset",
+    "note": "A preset fills the rules below and runs a dry run. Nothing changes until you save.",
     "start_safe": {
-      "title": "Sanfter Einstieg",
-      "hint": "Alles warnt, nichts wird blockiert."
+      "title": "Start safe",
+      "hint": "Everything warns, nothing is blocked."
     },
     "production": {
-      "title": "Produktion",
-      "hint": "Blockiert häufige Risiken und warnt beim Rest."
+      "title": "Production",
+      "hint": "Blocks the common risks and warns about the rest."
     },
     "strict": {
-      "title": "Streng",
-      "hint": "Blockiert die meisten Risiken. Neue Apps brauchen dann von Anfang an Limits, eine Readiness-Prüfung und eine Zulassungsliste für ausgehenden Verkehr."
+      "title": "Strict",
+      "hint": "Blocks most risks. New apps then need limits, a readiness probe and an outbound allowlist from the start."
     },
-    "confirmTitle": "Regeln durch {{name}} ersetzen?",
-    "confirmBody": "Diese Regeln ändern sich im Entwurf. Speichern bleibt ein eigener Schritt.",
-    "replace": "Entwurf ersetzen",
-    "change": "{{rule}}: {{from}} zu {{to}}"
+    "confirmTitle": "Replace the rules with {{name}}?",
+    "confirmBody": "These rules change in the draft. Saving is still a separate step.",
+    "replace": "Replace draft",
+    "change": "{{rule}}: {{from}} to {{to}}"
   },
   "compliance": {
-    "title": "Apps im Vergleich zu Ihren Regeln",
-    "project": "Nach Projekt filtern",
-    "allProjects": "Alle Projekte",
-    "failed": "Die Apps konnten nicht geprüft werden.",
-    "counts": "{{checked}} Apps geprüft, {{failing}} blockiert, {{warning}} mit Warnungen, {{excepted}} per Ausnahme erlaubt.",
-    "rootOnly": "Nur Instanzadministratoren können Ausnahmen erlauben.",
+    "title": "Apps against your rules",
+    "project": "Filter by project",
+    "allProjects": "All projects",
+    "failed": "Could not check the apps.",
+    "counts": "{{checked}} apps checked, {{failing}} blocked, {{warning}} with warnings, {{excepted}} allowed by exception.",
+    "rootOnly": "Only instance admins can allow an exception.",
     "state": {
-      "enforce": "Blockiert das nächste Deployment",
-      "warn": "Warnung",
-      "unknown": "Nicht geprüft",
-      "allowed": "Vorerst erlaubt"
+      "enforce": "Blocks the next deploy",
+      "warn": "Warning",
+      "unknown": "Not checked",
+      "allowed": "Allowed for now"
     },
-    "allowed": "Erlaubt bis {{until}} von {{who}}: {{reason}}",
-    "noFix": "Keine automatische Korrektur: {{reason}}",
-    "fix": "Beheben",
-    "fixNamed": "{{app}} beheben: {{fix}}",
-    "tick": "{{app}} für {{fix}} auswählen",
-    "probe": "Prüfung für {{app}} einrichten",
-    "allow": "Erlauben bis",
-    "allowNamed": "{{app}} ausnehmen von: {{rule}}",
-    "remove": "Ausnahme entfernen",
-    "removeTitle": "Diese Ausnahme entfernen?",
-    "removeBody": "Die Regel gilt sofort wieder.",
-    "fixTicked_one": "{{count}} ausgewählte App beheben",
-    "fixTicked_other": "{{count}} ausgewählte Apps beheben",
-    "noRules": "Keine Regel ist aktiv, daher wird nichts geprüft.",
-    "usePreset": "Beginnen Sie unten mit einer Vorlage.",
-    "none_one": "Keine offenen Befunde, geprüft gegen {{count}} Regel.",
-    "none_other": "Keine offenen Befunde, geprüft gegen {{count}} Regeln.",
-    "egress": "Ausgehenden Verkehr für {{app}} einstellen"
+    "allowed": "Allowed until {{until}} by {{who}}: {{reason}}",
+    "noFix": "No automatic fix: {{reason}}",
+    "fix": "Fix",
+    "fixNamed": "Fix {{app}}: {{fix}}",
+    "tick": "Select {{app}} for {{fix}}",
+    "probe": "Set up a probe for {{app}}",
+    "allow": "Allow until",
+    "allowNamed": "Allow {{app}} to skip: {{rule}}",
+    "remove": "Remove exception",
+    "removeTitle": "Remove this exception?",
+    "removeBody": "The rule applies again at once.",
+    "noRules": "No rules are on, so nothing is checked.",
+    "usePreset": "Start with a preset below.",
+    "egress": "Set outbound traffic for {{app}}",
+    "fixTicked_one": "Fix {{count}} ticked app",
+    "fixTicked_other": "Fix {{count}} ticked apps",
+    "none_one": "No open findings, checked against {{count}} rule.",
+    "none_other": "No open findings, checked against {{count}} rules."
   },
   "fix": {
-    "subtitle": "Prüfen Sie die Änderungen vor dem Anwenden.",
+    "subtitle": "Check what changes before applying.",
     "kind": {
-      "limits": "Ressourcenlimits setzen",
-      "read_only_root": "Dateisystem schreibschützen",
-      "pin_digest": "laufenden Image-Digest festlegen",
-      "readiness": "Readiness-Prüfung hinzufügen"
+      "limits": "set resource limits",
+      "read_only_root": "make the filesystem read only",
+      "pin_digest": "pin the running image digest",
+      "readiness": "add a readiness probe"
     },
-    "checking": "Wird geprüft...",
-    "change": "{{field}}: {{from}} zu {{to}}",
-    "unset": "nicht gesetzt",
-    "writable": "/tmp, /run und Volumes bleiben beschreibbar. Eine Absturzschleife nach dem Deployment wird zurückgerollt.",
-    "restarts": "Startet die App neu.",
-    "failed": "Fehlgeschlagen: {{message}}",
-    "applied": "Angewendet.",
-    "appliedDeploy": "Angewendet, ein Deployment wurde gestartet.",
-    "applying": "Wird angewendet...",
-    "cancel": "Abbrechen",
-    "close": "Schließen",
-    "title_one": "{{count}} App beheben",
-    "title_other": "{{count}} Apps beheben",
-    "apply_one": "Auf {{count}} App anwenden",
-    "apply_other": "Auf {{count}} Apps anwenden",
-    "someFailed_one": "{{count}} App fehlgeschlagen.",
-    "someFailed_other": "{{count}} Apps fehlgeschlagen.",
-    "changed": "Die Änderung entspricht nicht mehr Ihrer Vorschau. Prüfen Sie die neue Vorschau und wenden Sie sie dann erneut an."
+    "checking": "Checking...",
+    "change": "{{field}}: {{from}} to {{to}}",
+    "unset": "not set",
+    "writable": "/tmp and /run stay writable, as do volumes. A crash loop after the deploy is rolled back.",
+    "restarts": "Restarts the app.",
+    "failed": "Failed: {{message}}",
+    "applied": "Applied.",
+    "appliedDeploy": "Applied, a deploy was started.",
+    "applying": "Applying...",
+    "cancel": "Cancel",
+    "close": "Close",
+    "changed": "The change is no longer the one you previewed. Review the new preview, then apply again.",
+    "title_one": "Fix {{count}} app",
+    "title_other": "Fix {{count}} apps",
+    "apply_one": "Apply to {{count}} app",
+    "apply_other": "Apply to {{count}} apps",
+    "someFailed_one": "{{count}} app failed.",
+    "someFailed_other": "{{count}} apps failed."
   },
   "allow": {
-    "title": "{{app}} bis zu einem Datum erlauben",
-    "reason": "Begründung",
-    "until": "Endet am",
-    "submit": "Erlauben",
-    "days_one": "{{count}} Tag",
-    "days_other": "{{count}} Tage"
+    "title": "Allow {{app}} until a date",
+    "reason": "Reason",
+    "until": "Ends on",
+    "submit": "Allow",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
   },
   "licenseFix": {
-    "allow": "Befristet erlauben",
-    "hint": "Paket aktualisieren und neu bauen, oder",
-    "askAdmin": "Ein Administrator kann diese Regel befristet erlauben."
+    "allow": "Allow for a limited time",
+    "hint": "Upgrade the package and rebuild, or",
+    "askAdmin": "An admin can allow this rule for a limited time."
   }
 }
