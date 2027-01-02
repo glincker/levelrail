@@ -1,18 +1,18 @@
 {
-  "title": "プロセスのユーザー",
-  "tip": "イメージの USER と WORKDIR を上書きします。",
-  "imageDefault": "イメージの既定値",
-  "absolutePath": "/ で始まる絶対パスを入力してください。",
-  "rootWarning": "プロセスは root で実行され、コンテナ内で全権限を持ちます。",
-  "save": "保存",
-  "saving": "保存中",
-  "saved": "プロセスのユーザーを保存しました。",
+  "title": "Process user",
+  "tip": "Overrides the USER and WORKDIR of the image.",
+  "imageDefault": "Image default",
+  "absolutePath": "Enter an absolute path that starts with /.",
+  "rootWarning": "The process runs as root and has full rights inside the container.",
+  "save": "Save",
+  "saving": "Saving",
+  "saved": "Process user saved.",
   "user": {
-    "title": "ユーザー",
-    "help": "名前または uid。後ろに :グループ を付けられます。"
+    "title": "User",
+    "help": "Name or uid, optionally followed by :group."
   },
   "workingDir": {
-    "title": "作業ディレクトリ",
-    "help": "プロセスを開始する絶対パスです。"
+    "title": "Working directory",
+    "help": "Absolute path the process starts in."
   }
 }
