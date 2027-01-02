@@ -1,15 +1,15 @@
 {
-  "title": "Cambios recientes",
-  "window_one": "Cambios del último {{count}} minuto",
-  "window_other": "Cambios de los últimos {{count}} minutos",
-  "about": "Acerca de los cambios recientes",
-  "aboutBody": "Despliegues (con digest y autor), reversiones, cambios de configuración, dominios, escalado y balanceador, y nombres de variables o secretos. Los valores nunca se muestran.",
-  "empty": "Nada cambió en esta app en ese periodo.",
-  "more": "y {{count}} más",
+  "title": "Recent changes",
+  "about": "About recent changes",
+  "aboutBody": "Deploys (with digest and who), rollbacks, config, domain, scaling and load balancer changes, and env or secret key names. Values are never shown.",
+  "empty": "Nothing changed on this app in that window.",
+  "more": "and {{count}} more",
   "guard": {
-    "ok": "El cambio de configuración {{revision}} parece correcto.",
-    "suspect": "El cambio de configuración {{revision}} puede haber roto esta aplicación.",
-    "cannot_tell": "No se puede saber si el cambio de configuración {{revision}} rompió esta aplicación.",
-    "notFinal": "Aún no es definitivo."
-  }
+    "ok": "Config change {{revision}} looks fine.",
+    "suspect": "Config change {{revision}} may have broken this app.",
+    "cannot_tell": "Cannot tell whether config change {{revision}} broke this app.",
+    "notFinal": "Not final yet."
+  },
+  "window_one": "What changed in the last {{count}} minute",
+  "window_other": "What changed in the last {{count}} minutes"
 }
