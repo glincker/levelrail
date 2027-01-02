@@ -12,9 +12,9 @@
     "attention": "Needs attention"
   },
   "tile": {
+    "open": "Open {{provider}}",
     "zones_one": "{{count}} zone",
-    "zones_other": "{{count}} zones",
-    "open": "Open {{provider}}"
+    "zones_other": "{{count}} zones"
   },
   "providers": {
     "cloudflare": "Cloudflare",
@@ -80,8 +80,6 @@
     "credential": "Credential stored",
     "zones": "Zones listed",
     "permission": "Permissions",
-    "zonesCount_one": "{{count}} zone found",
-    "zonesCount_other": "{{count}} zones found",
     "ok": "Passed",
     "failed": "Failed",
     "heading": "Test results",
@@ -92,7 +90,9 @@
     },
     "policyHint": "Minimal IAM policy for the missing actions:",
     "copyPolicy": "Copy policy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "zonesCount_one": "{{count}} zone found",
+    "zonesCount_other": "{{count}} zones found"
   },
   "zones": {
     "heading": "Hosted zones",
