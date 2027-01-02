@@ -1,21 +1,21 @@
 {
   "stuck": {
-    "title": "Ainda aguardando o banco de dados",
-    "body": "O banco de dados pode não estar em execução ou está reiniciando sem parar. Veja os logs para o último erro e tente de novo."
+    "title": "Still waiting for the database",
+    "body": "The database may not be running, or it keeps restarting. Check its logs for the last error, then try again."
   },
-  "retry": "Tentar de novo",
-  "logs": "Abrir logs",
-  "overview": "Abrir visão geral",
-  "clearFilters": "Limpar filtros e ordenação",
+  "retry": "Retry",
+  "logs": "Open logs",
+  "overview": "Open overview",
+  "clearFilters": "Clear filters and sort",
   "deleteSaved": {
-    "title": "Excluir a instrução salva {{name}}?",
-    "body": "A instrução salva é removida e não pode ser restaurada.",
-    "watch": "O monitoramento dela também é excluído, e os alertas param.",
-    "confirm": "Excluir instrução"
+    "title": "Delete saved statement {{name}}?",
+    "body": "The saved statement is removed and cannot be restored.",
+    "watch": "Its watch is deleted too, so its alerts stop.",
+    "confirm": "Delete statement"
   },
   "clearHistory": {
-    "title": "Limpar o histórico de consultas?",
-    "body": "Todas as instruções recentes deste banco de dados são removidas.",
-    "confirm": "Limpar histórico"
+    "title": "Clear query history?",
+    "body": "All recent statements for this database are removed.",
+    "confirm": "Clear history"
   }
 }
