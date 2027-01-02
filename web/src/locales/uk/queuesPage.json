@@ -1,0 +1,22 @@
+{
+  "title": "Queues",
+  "description": "Worker queues of every app, failures first.",
+  "retry": "Retry",
+  "unknown": "unknown",
+  "failed": "Failed: {{value}}",
+  "depth": "Depth: {{value}}",
+  "emptyTitle": "No queues",
+  "emptyDescription": "No app has a queue you can see.",
+  "checking_one": "Still checking {{count}} app.",
+  "checking_few": "Still checking {{count}} apps.",
+  "checking_many": "Still checking {{count}} apps.",
+  "checking_other": "Still checking {{count}} apps.",
+  "failedApps_one": "Could not read {{count}} app.",
+  "failedApps_few": "Could not read {{count}} apps.",
+  "failedApps_many": "Could not read {{count}} apps.",
+  "failedApps_other": "Could not read {{count}} apps.",
+  "unreadable_one": "{{count}} database could not be read.",
+  "unreadable_few": "{{count}} databases could not be read.",
+  "unreadable_many": "{{count}} databases could not be read.",
+  "unreadable_other": "{{count}} databases could not be read."
+}
