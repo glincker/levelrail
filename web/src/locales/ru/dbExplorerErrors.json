@@ -1,21 +1,21 @@
 {
   "stuck": {
-    "title": "База данных все еще не отвечает",
-    "body": "База данных может быть остановлена или постоянно перезапускается. Проверьте журналы, чтобы увидеть последнюю ошибку, и повторите попытку."
+    "title": "Still waiting for the database",
+    "body": "The database may not be running, or it keeps restarting. Check its logs for the last error, then try again."
   },
-  "retry": "Повторить",
-  "logs": "Открыть журналы",
-  "overview": "Открыть обзор",
-  "clearFilters": "Сбросить фильтры и сортировку",
+  "retry": "Retry",
+  "logs": "Open logs",
+  "overview": "Open overview",
+  "clearFilters": "Clear filters and sort",
   "deleteSaved": {
-    "title": "Удалить сохраненный запрос {{name}}?",
-    "body": "Сохраненный запрос удаляется без возможности восстановления.",
-    "watch": "Его отслеживание тоже удаляется, оповещения прекратятся.",
-    "confirm": "Удалить запрос"
+    "title": "Delete saved statement {{name}}?",
+    "body": "The saved statement is removed and cannot be restored.",
+    "watch": "Its watch is deleted too, so its alerts stop.",
+    "confirm": "Delete statement"
   },
   "clearHistory": {
-    "title": "Очистить историю запросов?",
-    "body": "Все недавние запросы этой базы данных будут удалены.",
-    "confirm": "Очистить историю"
+    "title": "Clear query history?",
+    "body": "All recent statements for this database are removed.",
+    "confirm": "Clear history"
   }
 }
