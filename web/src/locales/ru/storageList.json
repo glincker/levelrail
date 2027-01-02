@@ -1,73 +1,76 @@
 {
   "layers": {
-    "button": "Слои",
-    "open": "Показать слои {{name}}",
-    "title": "Слои {{name}}",
-    "total": "Всего {{size}}, сначала крупные",
-    "loading": "Загрузка слоев",
-    "error": "Не удалось загрузить слои.",
-    "empty": "Образ не сообщает о слоях.",
-    "unknownStep": "Шаг сборки не записан"
+    "button": "Layers",
+    "open": "Show layers of {{name}}",
+    "title": "Layers of {{name}}",
+    "total": "{{size}} in total, largest first",
+    "loading": "Loading layers",
+    "error": "Could not load the layers.",
+    "empty": "This image reports no layers.",
+    "unknownStep": "Build step not recorded"
   },
-  "viewLabel": "Группировка списка",
-  "view": { "type": "По типу", "app": "По приложению" },
-  "search": "Поиск по имени или id",
-  "searchLabel": "Поиск элементов",
-  "clearFilter": "Показать все категории",
-  "filterActive": "Показана только категория: {{category}}",
+  "viewLabel": "Group the list",
+  "view": {
+    "type": "By type",
+    "app": "By app"
+  },
+  "search": "Search by name or id",
+  "searchLabel": "Search items",
+  "clearFilter": "Show all categories",
+  "filterActive": "Showing {{category}} only",
   "category": {
-    "appData": "Данные приложений",
-    "images": "Образы",
-    "buildCache": "Кэш сборки",
-    "containersLogs": "Контейнеры и логи",
-    "other": "Другое"
+    "appData": "App data",
+    "images": "Images",
+    "buildCache": "Build cache",
+    "containersLogs": "Containers and logs",
+    "other": "Other"
   },
   "kind": {
-    "image": "Образы",
-    "volume": "Тома",
-    "container": "Остановленные контейнеры",
-    "buildCache": "Кэш сборки"
+    "image": "Images",
+    "volume": "Volumes",
+    "container": "Stopped containers",
+    "buildCache": "Build cache"
   },
   "kindOne": {
-    "image": "Образ",
-    "volume": "Том",
-    "container": "Контейнер",
-    "buildCache": "Кэш сборки"
+    "image": "Image",
+    "volume": "Volume",
+    "container": "Container",
+    "buildCache": "Build cache"
   },
   "cols": {
-    "name": "Имя",
-    "size": "Размер",
-    "app": "Приложение-владелец",
-    "type": "Тип",
-    "reason": "Причина"
+    "name": "Name",
+    "size": "Size",
+    "app": "Owner app",
+    "type": "Type",
+    "reason": "Reason"
   },
-  "sortBy": "Сортировать по: {{column}}",
-  "noApp": "Нет приложения",
-  "sizeUnknown": "Не измерено",
+  "sortBy": "Sort by {{column}}",
+  "noApp": "No app",
+  "sizeUnknown": "Not measured",
   "group": {
-    "total": "Всего {{size}}",
+    "total": "{{size}} in total",
+    "lastDeployed": "Last deployed",
     "count_one": "{{count}} {{kind}}",
     "count_few": "{{count}} {{kind}}",
     "count_many": "{{count}} {{kind}}",
-    "count_other": "{{count}} {{kind}}",
-    "lastDeployed": "Последний деплой"
+    "count_other": "{{count}} {{kind}}"
   },
   "reason": {
-    "none": "Нет",
-    "orphaned": "Осиротевший: этим томом не владеет ни одно приложение",
-    "inUse": "Используется",
-    "inUseBy": "Используется приложением {{app}}",
-    "unused": "Не используется",
-    "stopped": "Остановленный контейнер",
-    "databaseProtected": "Содержит базу данных, никогда не удаляется",
-    "buildCache": "Пересоберётся при следующей сборке"
+    "none": "None",
+    "orphaned": "Orphaned: no app owns this volume",
+    "inUse": "In use",
+    "inUseBy": "In use by {{app}}",
+    "unused": "Not in use",
+    "stopped": "Stopped container",
+    "databaseProtected": "Holds a database, never removed",
+    "buildCache": "Rebuilt on the next build"
   },
-  "protected": "Защищено",
-  "loading": "Чтение содержимого диска",
-  "error": "Не удалось прочитать инвентарь хранилища.",
-  "retry": "Повторить",
-  "empty": "Здесь пока нечего показывать.",
-  "emptyFiltered": "Ничего не найдено.",
-  "unsupportedTitle": "Этот узел пока не поддерживается",
-  "unsupportedFallback": "Levelrail пока не может показать элементы на этом узле. Здесь ничего не меняется."
+  "protected": "Protected",
+  "loading": "Reading what is on disk",
+  "error": "Could not read the storage inventory.",
+  "retry": "Try again",
+  "empty": "Nothing to show here.",
+  "emptyFiltered": "No items match.",
+  "unsupportedTitle": "This node is not supported yet",
+  "unsupportedFallback": "Levelrail cannot list items on this node yet. Nothing here is changed."
 }
