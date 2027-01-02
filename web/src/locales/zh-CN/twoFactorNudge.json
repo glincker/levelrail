@@ -1,41 +1,41 @@
 {
-  "title": "使用双重验证保护你的账户",
+  "title": "Secure your account with 2FA",
   "slides": {
-    "label": "双重验证登录的工作方式",
-    "password": "仅凭被盗的密码无法登录。",
-    "phone": "手机每 30 秒显示一个新验证码。",
-    "done": "输入验证码，即可登录。",
-    "pause": "暂停动画",
-    "play": "播放动画"
+    "label": "How two-factor sign-in works",
+    "password": "A stolen password is not enough to get in.",
+    "phone": "Your phone shows a new code every 30 seconds.",
+    "done": "Enter the code and you are in.",
+    "pause": "Pause animation",
+    "play": "Play animation"
   },
   "preview": {
-    "label": "示例验证码，非真实",
-    "app": "验证器",
+    "label": "Example codes, not real",
+    "app": "Authenticator",
     "account": {
       "google": "Google",
       "github": "GitHub"
     }
   },
-  "future": "将来可能要求使用验证器应用。",
-  "remind": "1 天后提醒我",
-  "setup": "设置验证器应用",
-  "codesLow_other": "仅剩 {{count}} 个恢复代码",
-  "newCodes": "获取新代码",
+  "future": "An authenticator app may be required in the future.",
+  "remind": "Remind me in 1 day",
+  "setup": "Set up authenticator app",
+  "newCodes": "Get new codes",
   "intro": {
-    "body": "三个简单步骤，大约一分钟。",
+    "body": "Three quick steps, about a minute.",
     "app": {
-      "title": "打开验证器应用",
-      "body": "在手机上或密码管理器中打开。"
+      "title": "Open an authenticator app",
+      "body": "On your phone or in your password manager."
     },
     "scan": {
-      "title": "扫描并确认",
-      "body": "扫描二维码，然后输入显示的 6 位数字。"
+      "title": "Scan and confirm",
+      "body": "Scan a QR code, then type the 6 digits it shows."
     },
     "recovery": {
-      "title": "保存恢复代码",
-      "body": "手机丢失时可用它们登录。"
+      "title": "Save your recovery codes",
+      "body": "They get you in if you lose your phone."
     },
-    "worksWith": "支持",
-    "continue": "继续"
-  }
+    "worksWith": "Works with",
+    "continue": "Continue"
+  },
+  "codesLow_other": "{{count}} recovery codes left"
 }
