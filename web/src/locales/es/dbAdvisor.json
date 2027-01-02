@@ -1,32 +1,32 @@
 {
-  "setUpPooling": "Configurar agrupación de conexiones",
-  "title": "Hallazgos del asesor",
-  "openConsole": "Abrir en la consola",
+  "setUpPooling": "Set up connection pooling",
+  "title": "Advisor findings",
+  "openConsole": "Open in console",
   "maintenance": {
     "action": {
-      "vacuum_analyze": "Vacuum y analyze",
+      "vacuum_analyze": "Vacuum and analyze",
       "analyze": "Analyze",
-      "reindex": "Reindexar",
+      "reindex": "Reindex",
       "vacuum_full": "Vacuum full"
     },
     "state": {
-      "running": "En curso",
-      "succeeded": "Terminado",
-      "failed": "Falló",
-      "cancelled": "Cancelado"
+      "running": "Running",
+      "succeeded": "Finished",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
     },
-    "cancel": "Cancelar",
-    "failed": "La solicitud de mantenimiento falló",
-    "fullTitle": "¿Vacuum full en {{table}}?",
-    "fullWarning": "La tabla queda bloqueada para lectura y escritura hasta terminar y necesita espacio libre para una copia."
+    "cancel": "Cancel",
+    "failed": "Maintenance request failed",
+    "fullTitle": "Vacuum full on {{table}}?",
+    "fullWarning": "This locks the table against reads and writes until it finishes and needs free disk space for a copy."
   },
-  "empty": "Sin hallazgos. El asesor no ve nada que cambiar.",
-  "noAccess": "Necesitas acceso de consulta a esta base de datos para ver los hallazgos.",
-  "error": "No se pudo ejecutar el asesor: {{message}}",
-  "truncated": "Hay más hallazgos que el límite configurado.",
+  "empty": "No findings. The advisor saw nothing to change.",
+  "noAccess": "You need query access to this database to see advisor findings.",
+  "error": "Could not run the advisor: {{message}}",
+  "truncated": "More findings exist than the configured limit.",
   "severity": {
-    "info": "Información",
-    "warn": "Advertencia",
-    "critical": "Crítico"
+    "info": "Info",
+    "warn": "Warning",
+    "critical": "Critical"
   }
 }
