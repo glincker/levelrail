@@ -1,17 +1,17 @@
 {
-  "title": "バックアップされていないもの",
-  "setUp": "設定する",
-  "review": "確認する",
-  "controlPlane": "コントロールプレーンのデータ",
-  "schedule": "スケジュールを設定",
-  "addDestination": "保存先を追加",
-  "unscheduled_other": "{{count}} 件のデータベースとボリュームにバックアップ予定がありません",
+  "title": "Not backed up",
+  "setUp": "Set up",
+  "review": "Review",
+  "controlPlane": "Control plane data",
+  "schedule": "Schedule them",
+  "addDestination": "Add a destination",
   "reason": {
-    "off": "バックアップは設定済みですが無効です",
-    "not_configured": "サーバー外のバックアップがありません",
-    "same_disk": "このサーバー自身のディスクにのみ保存されています",
-    "failing": "バックアップが失敗しています",
-    "engine_unsupported": "未対応のエンジンのためバックアップできません",
-    "unmanaged": "別のツールで稼働しており、ここではバックアップされません"
-  }
+    "off": "has backups set up but switched off",
+    "not_configured": "has no off-server backup",
+    "same_disk": "is backed up only to this server's own disk",
+    "failing": "backups are failing",
+    "engine_unsupported": "cannot be backed up: engine not supported",
+    "unmanaged": "is run by another tool and not backed up here"
+  },
+  "unscheduled_other": "{{count}} databases and volumes have no backup schedule"
 }
