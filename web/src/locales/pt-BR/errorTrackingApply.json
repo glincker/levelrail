@@ -1,16 +1,16 @@
 {
-  "setAndDeploy": "Definir SENTRY_DSN e reimplantar",
-  "removeAndDeploy": "Remover SENTRY_DSN e reimplantar",
-  "confirm": "Aplicar",
-  "replace": "Substituir o SENTRY_DSN atual",
-  "cancel": "Cancelar",
-  "redeploys": "O app é reimplantado após a mudança.",
-  "failed": "Não foi possível alterar o rastreamento de erros.",
+  "setAndDeploy": "Set SENTRY_DSN and redeploy",
+  "removeAndDeploy": "Remove SENTRY_DSN and redeploy",
+  "confirm": "Apply",
+  "replace": "Replace the existing SENTRY_DSN",
+  "cancel": "Cancel",
+  "redeploys": "The app redeploys after the change.",
+  "failed": "Could not change error tracking.",
   "state": {
-    "will_add": "SENTRY_DSN será adicionado ao app.",
-    "will_update": "SENTRY_DSN receberá uma nova chave.",
-    "user_set": "O app já tem um SENTRY_DSN que aponta para outro lugar.",
-    "will_remove": "SENTRY_DSN será removido do app.",
-    "not_set": "O app não tem SENTRY_DSN. Só a chave de ingestão é removida."
+    "will_add": "SENTRY_DSN will be added to the app.",
+    "will_update": "SENTRY_DSN will get a new key.",
+    "user_set": "The app already has a SENTRY_DSN that points elsewhere.",
+    "will_remove": "SENTRY_DSN will be removed from the app.",
+    "not_set": "The app has no SENTRY_DSN. Only the ingest key is dropped."
   }
 }
