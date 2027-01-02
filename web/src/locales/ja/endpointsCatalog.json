@@ -1,8 +1,8 @@
 {
-  "title": "エンドポイント",
-  "copy": "{{name}} の URL をコピー",
-  "loadError": "エンドポイント一覧を読み込めませんでした。",
-  "empty": "エンドポイントはありません。",
-  "authNone": "トークン不要",
-  "authToken": "トークン"
+  "title": "Endpoints",
+  "copy": "Copy URL for {{name}}",
+  "loadError": "Could not load the endpoint list.",
+  "empty": "No endpoints are listed.",
+  "authNone": "No token",
+  "authToken": "Token"
 }
