@@ -1,0 +1,83 @@
+{
+  "slow": {
+    "title": "Slower routes",
+    "state": {
+      "too_few_requests": "Too few requests to compare. A route needs at least {{value}} before and after.",
+      "waiting": "Still collecting requests after the deploy.",
+      "unavailable": "Request data is not available, so routes were not compared."
+    },
+    "compared": "Routes compared: {{value}}. Too few requests: {{skipped}}.",
+    "noneFound": "No compared route got slower.",
+    "percent": "{{value}}% slower",
+    "times": "{{before}} ms to {{after}} ms.",
+    "requests": "Requests: {{before}} before, {{after}} after."
+  },
+  "api": {
+    "title": "API changes",
+    "notRead": "No API document was read for this deploy.",
+    "read": "Read it now",
+    "reading": "Reading",
+    "side": {
+      "no_document": "The app serves no API document.",
+      "unreachable": "The app could not be reached.",
+      "none": "Nothing was read."
+    },
+    "breakingCount": "Breaking: {{value}}",
+    "breaking": "Breaking",
+    "noChanges": "The API document did not change.",
+    "truncated": "The document was too large to compare in full.",
+    "kind": {
+      "endpoint_removed": "Endpoint removed",
+      "endpoint_added": "Endpoint added",
+      "required_added": "Required input added",
+      "required_removed": "Required input removed",
+      "response_removed": "Response removed",
+      "response_added": "Response added"
+    },
+    "download": "Download API document",
+    "downloading": "Downloading"
+  },
+  "page": {
+    "title": "Start page check",
+    "run": "Check now",
+    "running": "Checking",
+    "state": {
+      "none": "This deploy has no page check yet.",
+      "not_html": "The start page is not an HTML page.",
+      "unreachable": "The start page could not be reached."
+    },
+    "insecure": "Insecure http addresses on an https page: {{value}}",
+    "size": "Page and its own files: {{total}} uncompressed, of which HTML {{html}}.",
+    "partial": "Not all files were measured. External: {{external}}, skipped: {{skipped}}.",
+    "files": "Files loaded: {{value}}",
+    "notMeasured": "not measured"
+  },
+  "impact": {
+    "title": "Deploy impact",
+    "rollback": "Roll back",
+    "verdict": {
+      "worse": "Worse after this deploy:",
+      "ok": "No clear change for the worse.",
+      "not_enough_data": "Not enough data to judge this deploy."
+    },
+    "reason": {
+      "errors": "errors",
+      "latency": "latency",
+      "cpu": "CPU",
+      "memory": "memory"
+    },
+    "measure": "Measure",
+    "before": "Before",
+    "after": "After",
+    "metric": {
+      "requests": "Requests",
+      "errors": "5xx rate",
+      "p95": "p95 latency",
+      "cpu": "CPU",
+      "memory": "Memory"
+    },
+    "window": "Compares {{value}} minutes before and after the deploy.",
+    "filling": "Still collecting data after the deploy.",
+    "notMeasured": "not measured"
+  }
+}
