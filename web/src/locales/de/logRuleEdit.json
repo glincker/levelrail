@@ -1,12 +1,12 @@
 {
-  "trigger": "Bearbeiten",
-  "title": "Log-Regel bearbeiten",
-  "description": "Ändern Sie Schwellwert, Fenster oder Cooldown. Die Regel behält ihre ID und ihren Auslösezustand.",
-  "count": "Trefferzahl, die auslöst",
-  "perMinute": "Zeilen pro Minute, die auslösen",
-  "windowMinutes": "Fenster (Minuten)",
-  "cooldownMinutes": "Cooldown (Minuten)",
-  "save": "Änderungen speichern",
-  "saving": "Wird gespeichert...",
-  "updated": "Log-Regel \"{{name}}\" aktualisiert."
+  "trigger": "Edit",
+  "title": "Edit log rule",
+  "description": "Change the threshold, window or cooldown. The rule keeps its id and firing state.",
+  "count": "Match count that fires",
+  "perMinute": "Lines per minute that fires",
+  "windowMinutes": "Window (minutes)",
+  "cooldownMinutes": "Cooldown (minutes)",
+  "save": "Save changes",
+  "saving": "Saving...",
+  "updated": "Log rule \"{{name}}\" updated."
 }
