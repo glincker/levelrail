@@ -1,13 +1,13 @@
 {
-  "gitIdentitySaved": "Autor de Git guardado.",
-  "settingSaved": "{{name}} guardado.",
-  "retentionSaved": "Límites de artefactos guardados.",
-  "retentionCleared": "Ahora se usan los límites de artefactos predeterminados.",
-  "signingSaved": "Ajustes de firma de imágenes guardados.",
-  "mailScheduleSaved": "Programación de copias del correo guardada.",
-  "agentBudgetSaved": "Presupuesto del agente guardado.",
-  "ctRunDone": "Comprobación de registros de certificados terminada.",
-  "marketplaceRechecked": "Lista del mercado comprobada de nuevo.",
-  "databaseStarting": "Iniciando {{name}}.",
-  "sessionDeleted": "Sesión de chat eliminada."
+  "gitIdentitySaved": "Git author saved.",
+  "settingSaved": "{{name}} saved.",
+  "retentionSaved": "Artifact limits saved.",
+  "retentionCleared": "Now using the default artifact limits.",
+  "signingSaved": "Image signing settings saved.",
+  "mailScheduleSaved": "Mail backup schedule saved.",
+  "agentBudgetSaved": "Agent budget saved.",
+  "ctRunDone": "Certificate log check finished.",
+  "marketplaceRechecked": "Marketplace list checked again.",
+  "databaseStarting": "Starting {{name}}.",
+  "sessionDeleted": "Chat session deleted."
 }
