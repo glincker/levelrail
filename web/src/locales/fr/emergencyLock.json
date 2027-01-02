@@ -1,51 +1,51 @@
 {
   "banner": {
-    "title": "Le verrou d'urgence est actif. Les déploiements sont gelés.",
-    "action": "Vérifier et déverrouiller"
+    "title": "Emergency lock is on. Deploys are frozen.",
+    "action": "Review and unlock"
   },
-  "lockedBy": "Verrouillé par {{who}} le {{at}}.",
-  "reason": "Motif : {{reason}}",
-  "unknownActor": "un administrateur",
+  "lockedBy": "Locked by {{who}} on {{at}}.",
+  "reason": "Reason: {{reason}}",
+  "unknownActor": "an administrator",
   "card": {
-    "title": "Verrou d'urgence",
-    "description": "Gèle les déploiements et met fin d'un coup à toutes les autres sessions et aux tokens utilisateur, par exemple après une fuite d'identifiant. Les rollbacks et les redémarrages de santé continuent de fonctionner.",
-    "stateOff": "Non verrouillé.",
-    "lock": "Verrouiller cette instance",
-    "unlock": "Lever le verrou",
-    "docs": "Guide d'accès d'urgence",
-    "loadError": "Impossible de lire l'état du verrou.",
-    "resultOk": "Verrouillé. {{sessions}} autres sessions et {{tokens}} tokens terminés. {{kept}} tokens internes conservés.",
-    "resultPartial": "Verrouillé, mais tout n'a pas été terminé : {{sessionFailures}} fermetures de session et {{tokenFailures}} révocations de token ont échoué. Les déploiements sont gelés. Révoquez le reste à la main et consultez le journal d'audit.",
-    "unlockedNote": "Verrou levé. Les sessions et tokens terminés par le verrou restent révoqués. Les push refusés pendant le verrou ne sont pas rejoués, faites un nouveau push. Les déploiements mis en file avant le verrou s'exécutent maintenant."
+    "title": "Emergency lock",
+    "description": "Freeze deploys and end every other session and user token at once, for example after a leaked credential. Rollbacks and health restarts keep working.",
+    "stateOff": "Not locked.",
+    "lock": "Lock this instance",
+    "unlock": "Lift the lock",
+    "docs": "Emergency access guide",
+    "loadError": "Could not read the lock state.",
+    "resultOk": "Locked. Ended {{sessions}} other sessions and {{tokens}} tokens. Kept {{kept}} internal tokens.",
+    "resultPartial": "Locked, but not everything ended: {{sessionFailures}} session removals and {{tokenFailures}} token revocations failed. Deploys are frozen. Revoke the rest by hand and check the audit log.",
+    "unlockedNote": "Lock lifted. Sessions and tokens the lock ended stay revoked. Pushes refused during the lock are not replayed, so push again. Deploys queued before the lock run now."
   },
   "dialog": {
-    "reasonLabel": "Motif",
-    "reasonHint": "Consigné dans le journal d'audit. Jusqu'à {{max}} caractères.",
-    "reasonPlaceholder": "Fuite d'un token de deploy signalée",
+    "reasonLabel": "Reason",
+    "reasonHint": "Recorded in the audit log. Up to {{max}} characters.",
+    "reasonPlaceholder": "Leaked deploy token reported",
     "lock": {
-      "title": "Verrouiller cette instance ?",
-      "description": "À utiliser si vous soupçonnez une fuite d'identifiant ou une intrusion. L'effet est immédiat.",
-      "confirm": "Verrouiller maintenant",
-      "pending": "Verrouillage...",
-      "stepUp": "Confirmez que c'est vous pour verrouiller cette instance.",
+      "title": "Lock this instance?",
+      "description": "Use this when you suspect a leaked credential or an intruder. It takes effect at once.",
+      "confirm": "Lock now",
+      "pending": "Locking...",
+      "stepUp": "Confirm it is you to lock this instance.",
       "effects": {
-        "deploys": "Les déploiements sont gelés : nouveaux déploiements, mises à jour d'image, applications de stack et d'IaC et webhooks de push sont refusés jusqu'au déverrouillage.",
-        "keeps": "Les rollbacks et les redémarrages de santé continuent de fonctionner.",
-        "sessions": "Toutes les autres sessions sont déconnectées.",
-        "tokens": "Tous les tokens utilisateur et CI prennent fin. Les tokens éphémères du plan de contrôle lui-même sont conservés.",
-        "actor": "Cette session reste connectée."
+        "deploys": "Deploys freeze: new deploys, image updates, stack and IaC applies and push webhooks are refused until you unlock.",
+        "keeps": "Rollbacks and health restarts keep working.",
+        "sessions": "Every other session signs out.",
+        "tokens": "Every user token and CI token ends. The control plane's own short-lived tokens stay.",
+        "actor": "This session stays signed in."
       }
     },
     "unlock": {
-      "title": "Lever le verrou d'urgence ?",
-      "description": "Les déploiements refonctionnent dès la confirmation.",
-      "confirm": "Déverrouiller maintenant",
-      "pending": "Déverrouillage...",
-      "stepUp": "Confirmez que c'est vous pour lever le verrou.",
+      "title": "Lift the emergency lock?",
+      "description": "Deploys work again once you confirm.",
+      "confirm": "Unlock now",
+      "pending": "Unlocking...",
+      "stepUp": "Confirm it is you to lift the lock.",
       "effects": {
-        "deploys": "Les déploiements refonctionnent. Ceux mis en file avant le verrou s'exécutent maintenant.",
-        "revoked": "Les sessions et tokens terminés par le verrou restent révoqués.",
-        "pushes": "Les push refusés pendant le verrou ne sont pas rejoués. Faites un nouveau push."
+        "deploys": "Deploys work again. Deploys queued before the lock run now.",
+        "revoked": "Sessions and tokens the lock ended stay revoked.",
+        "pushes": "Pushes refused during the lock are not replayed. Push again."
       }
     }
   }
