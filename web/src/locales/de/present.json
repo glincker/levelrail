@@ -1,24 +1,24 @@
 {
-  "button": "Präsentieren",
+  "button": "Present",
   "setup": {
-    "title": "Dashboards präsentieren",
-    "description": "Vollbild mit Wechsel zwischen den gewählten Tabs. Mit Escape beenden.",
-    "tabs": "Anzuzeigende Tabs",
-    "interval": "Wechsel alle",
-    "seconds": "{{seconds}} Sekunden",
-    "pickOne": "Wähle mindestens einen Tab.",
-    "cancel": "Abbrechen",
-    "start": "Präsentation starten"
+    "title": "Present dashboards",
+    "description": "Full screen, rotating through the tabs you pick. Press Escape to leave.",
+    "tabs": "Tabs to show",
+    "interval": "Change every",
+    "seconds": "{{seconds}} seconds",
+    "pickOne": "Pick at least one tab.",
+    "cancel": "Cancel",
+    "start": "Start presenting"
   },
   "stage": {
-    "position": "{{current}} von {{total}}",
-    "rotating": "Wechsel alle {{seconds}} Sekunden",
-    "paused": "angehalten",
-    "reducedMotion": "Wechsel aus (reduzierte Bewegung)",
+    "position": "{{current}} of {{total}}",
+    "rotating": "changes every {{seconds}} seconds",
+    "paused": "paused",
+    "reducedMotion": "rotation off (reduced motion)",
     "pause": "Pause",
-    "previous": "Vorheriger Tab",
-    "next": "Nächster Tab",
-    "exit": "Beenden",
-    "empty": "Dieses Dashboard hat keine Widgets."
+    "previous": "Previous tab",
+    "next": "Next tab",
+    "exit": "Exit",
+    "empty": "This dashboard has no widgets."
   }
 }
