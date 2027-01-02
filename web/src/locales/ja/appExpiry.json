@@ -1,23 +1,23 @@
 {
-  "title": "有効期限",
-  "description": "一時的なアプリやデモ用のアプリ向けです。期限の {{notice}} 時間前に通知が記録され、期限になるとアプリが停止し、その {{grace}} 時間後に削除されます。ボリューム、リンクされたデータベース、保護された環境を持つアプリは、データの削除が設定されていない限り、停止されるだけです。",
-  "none": "有効期限は設定されていません。",
+  "title": "Expiry",
+  "description": "For temporary and demo apps. A notice is written {{notice}} hours before, the app is stopped at the expiry, and deleted {{grace}} hours later. Apps with volumes, linked databases or a protected environment are only stopped unless delete data is set.",
+  "none": "No expiry set.",
   "state": {
-    "none": "有効期限は設定されていません。",
-    "scheduled": "{{at}} に期限切れになります。",
-    "noticed": "{{at}} に期限切れになります。通知は監査ログにあります。",
-    "stopped": "期限切れで停止しました。解除しない限り、{{after}} 後に削除されます。",
-    "kept": "期限切れで停止し、保持されています。"
+    "none": "No expiry set.",
+    "scheduled": "Expires {{at}}.",
+    "noticed": "Expires {{at}}. The notice is in the audit log.",
+    "stopped": "Stopped at expiry. Deleted after {{after}} unless cleared.",
+    "kept": "Stopped at expiry and kept."
   },
-  "kept": "保持され、削除されません: {{reason}}。",
-  "clear": "有効期限を解除",
-  "atLabel": "有効期限",
-  "deleteData": "データも削除する",
-  "confirmLabel": "確認するには {{name}} と入力してください",
-  "save": "有効期限を保存",
-  "saved": "有効期限を保存しました",
-  "cleared": "有効期限を解除しました。保留中の削除はキャンセルされました",
-  "failed": "有効期限の変更に失敗しました",
-  "hint": "最大 {{days}} 日先まで指定できます。解除すると、保留中の削除は必ずキャンセルされます。停止したアプリは、起動するまで停止したままです。",
-  "deleteDisabled": "オペレーターにより削除は無効化されています。期限切れのアプリは停止されるだけです。"
+  "kept": "Kept, not deleted: {{reason}}.",
+  "clear": "Clear expiry",
+  "atLabel": "Expires at",
+  "deleteData": "Delete data too",
+  "confirmLabel": "Type {{name}} to confirm",
+  "save": "Save expiry",
+  "saved": "Expiry saved",
+  "cleared": "Expiry cleared, any pending delete is cancelled",
+  "failed": "Expiry change failed",
+  "hint": "Up to {{days}} days ahead. Clearing always cancels a pending delete; a stopped app stays stopped until started.",
+  "deleteDisabled": "Delete disabled by operator: expired apps are only stopped."
 }
