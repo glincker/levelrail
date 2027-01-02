@@ -1,0 +1,5 @@
+{
+  "add": "Add {{host}} to {{variable}}",
+  "applied": "Saved. Redeploy to apply.",
+  "failed": "Could not check the allowed hosts."
+}
