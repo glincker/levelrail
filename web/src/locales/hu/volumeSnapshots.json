@@ -1,0 +1,24 @@
+{
+  "title": "Instant snapshots",
+  "volume": "Volume",
+  "take": "Take snapshot",
+  "rollback": "Roll back",
+  "dialog": {
+    "title": "Roll back volume",
+    "warning": "The volume returns to this point. Later changes are lost.",
+    "inUse": "Stop these first: {{names}}",
+    "destroys": "Newer snapshots will be destroyed: {{names}}",
+    "confirm": "Type {{volume}} to confirm",
+    "done": "Rolled back.",
+    "close": "Close"
+  },
+  "prune": {
+    "open": "Clean up",
+    "title": "Clean up snapshots",
+    "warning": "Deleted snapshots and replaced data cannot be brought back.",
+    "keep": "Snapshots to keep",
+    "nothing": "Nothing to delete.",
+    "apply": "Delete",
+    "done": "Cleaned up."
+  }
+}
