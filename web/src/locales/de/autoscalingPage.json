@@ -1,15 +1,15 @@
 {
   "title": "Autoscaling",
-  "description": "Apps mit Autoscaling, am Maximum zuerst.",
-  "retry": "Erneut versuchen",
-  "checking_one": "{{count}} Abfrage läuft noch.",
-  "checking_other": "{{count}} Abfragen laufen noch.",
-  "failedApps_one": "{{count}} App konnte nicht gelesen werden.",
-  "failedApps_other": "{{count}} Apps konnten nicht gelesen werden.",
-  "atMaximum": "Am Maximum",
-  "replicas": "{{current}} Replikate ({{min}} bis {{max}})",
-  "lastScale": "Zuletzt skaliert: {{time}}",
-  "neverScaled": "Noch nie skaliert",
-  "emptyTitle": "Kein Autoscaling aktiv",
-  "emptyDescription": "Aktiviere Autoscaling auf der Ressourcenseite einer App."
+  "description": "Apps that autoscale, those at maximum first.",
+  "retry": "Retry",
+  "atMaximum": "At maximum",
+  "replicas": "{{current}} replicas ({{min}} to {{max}})",
+  "lastScale": "Last scaled {{time}}",
+  "neverScaled": "Never scaled",
+  "emptyTitle": "No app autoscales",
+  "emptyDescription": "Turn it on from the resources page of an app.",
+  "checking_one": "Still checking {{count}} app.",
+  "checking_other": "Still checking {{count}} apps.",
+  "failedApps_one": "Could not read {{count}} app.",
+  "failedApps_other": "Could not read {{count}} apps."
 }
