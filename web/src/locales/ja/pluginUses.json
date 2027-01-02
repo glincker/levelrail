@@ -1,54 +1,54 @@
 {
   "title": {
-    "disable": "{{name}} を無効にしますか?",
-    "remove": "{{name}} を削除しますか?"
+    "disable": "Disable {{name}}?",
+    "remove": "Remove {{name}}?"
   },
   "subtitle": {
-    "disable": "プラグインは停止し、承認は保持されます。",
-    "remove": "プラグインは停止し、設定、保存済みのシークレット値、承認とともに削除されます。再インストールすると空の状態から始まります。"
+    "disable": "The plugin stops and keeps its approval.",
+    "remove": "The plugin is stopped and deleted, with its settings, saved secret values and approval. Installing it again starts empty."
   },
-  "loading": "利用箇所を確認しています",
-  "none": "このプラグインの利用箇所は見つかりませんでした。",
-  "notChecked": "確認できませんでした: {{list}}",
+  "loading": "Checking what uses it",
+  "none": "Nothing found that uses this plugin.",
+  "notChecked": "Could not check: {{list}}",
   "source": {
-    "channels": "通知チャンネル",
-    "rules": "アラートルール",
-    "deploy_targets": "デプロイ通知",
-    "routes": "アラートルート",
-    "on_call": "オンコール予定",
-    "dns": "DNS 設定",
-    "servers": "サーバー",
-    "panels": "ダッシュボードパネル"
+    "channels": "notification channels",
+    "rules": "alert rules",
+    "deploy_targets": "deploy notices",
+    "routes": "alert routes",
+    "on_call": "on-call schedules",
+    "dns": "DNS setting",
+    "servers": "servers",
+    "panels": "dashboard panels"
   },
-  "channel": "チャンネル {{name}} は配信されなくなります",
-  "channelOff": "チャンネル {{name}}(オフ)",
-  "move": "別のチャンネルに移す",
-  "rule": "{{app}} のアラートルール {{name}}",
-  "deploy": "{{app}} のデプロイ通知",
-  "route": "アラートルート {{name}}",
-  "onCall": "オンコール予定 {{name}}",
-  "onCallNote": "チャンネルを移してもオンコール予定は変わりません。オンコール画面で編集してください。",
-  "deviceLogin": "サインイン承認の通知",
-  "inlineRule": "{{app}} のアラートルール {{name}} はこのプラグインで送信しています。別のチャンネルを割り当ててください。",
-  "dns": "DNS レコードはこのプラグインで書き込まれています。",
-  "useBuiltinDns": "内蔵 DNS を使う",
-  "server": "サーバー {{name}} はこのプラグインで作成されました。状態 {{status}}、最終確認 {{at}}。先に削除するか、プラグインを残してください。",
-  "openServer": "サーバーを開く",
-  "openServers": "サーバー一覧を開く",
-  "panels": "なくなるダッシュボードパネル: {{list}}",
-  "cancel": "キャンセル",
+  "channel": "Channel {{name}} stops delivering",
+  "channelOff": "Channel {{name}} (turned off)",
+  "move": "Move to another channel",
+  "rule": "Alert rule {{name}} of {{app}}",
+  "deploy": "Deploy notices of {{app}}",
+  "route": "Alert route {{name}}",
+  "onCall": "On-call schedule {{name}}",
+  "onCallNote": "Moving the channel does not change on-call schedules. Edit those in On-call.",
+  "deviceLogin": "Sign-in approval notices",
+  "inlineRule": "Alert rule {{name}} of {{app}} sends through this plugin. Give it another channel.",
+  "dns": "DNS records are written through this plugin.",
+  "useBuiltinDns": "Use built-in DNS",
+  "server": "Server {{name}} was created by this plugin, {{status}}, last confirmed {{at}}. Delete it first, or keep the plugin.",
+  "openServer": "Open server",
+  "openServers": "Open servers",
+  "panels": "Dashboard panels that go away: {{list}}",
+  "cancel": "Cancel",
   "confirm": {
-    "disable": "プラグインを無効化",
-    "remove": "プラグインを削除"
+    "disable": "Disable plugin",
+    "remove": "Remove plugin"
   },
   "anyway": {
-    "disable": "それでも無効化",
-    "remove": "それでも削除"
+    "disable": "Disable anyway",
+    "remove": "Remove anyway"
   },
   "done": {
-    "disable": "{{name}} を無効にしました",
-    "remove": "{{name}} を削除しました"
+    "disable": "{{name}} disabled",
+    "remove": "{{name}} removed"
   },
-  "unreadable": "このプラグインの利用状況を読み取れませんでした。まだ依存しているものがある可能性があります。",
-  "retry": "再試行"
+  "unreadable": "Could not read what uses this plugin, so something may still depend on it.",
+  "retry": "Try again"
 }
