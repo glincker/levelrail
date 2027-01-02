@@ -1,13 +1,13 @@
 {
-  "label": "Inspektor-Tabs",
-  "summary": "Überblick",
+  "label": "Inspector tabs",
+  "summary": "Summary",
   "tab": {
-    "overview": "Übersicht",
-    "deploys": "Deployments",
+    "overview": "Overview",
+    "deploys": "Deploys",
     "logs": "Logs",
-    "environment": "Umgebung",
+    "environment": "Environment",
     "domains": "Domains",
-    "metrics": "Metriken",
-    "deploy-settings": "Einstellungen"
+    "metrics": "Metrics",
+    "deploy-settings": "Settings"
   }
 }
