@@ -1,187 +1,187 @@
 {
   "title": "Homelab",
-  "description": "Seus servidores, NAS, rede e backups.",
-  "checking": "Verificando...",
-  "partial": "Alguns dados não foram carregados.",
+  "description": "Your servers, NAS, network and backups.",
+  "checking": "Checking...",
+  "partial": "Some data did not load.",
   "verdict": {
-    "critical": "Aja agora",
-    "warning": "Verifique",
-    "unknown": "Dados insuficientes",
-    "ok": "Tudo certo"
+    "critical": "Act now",
+    "warning": "Needs a look",
+    "unknown": "Not enough data",
+    "ok": "All good"
   },
   "counts": {
-    "critical_one": "{{count}} crítico",
-    "critical_other": "{{count}} críticos",
-    "warning_one": "{{count}} alerta",
-    "warning_other": "{{count}} alertas"
+    "critical_one": "{{count}} critical",
+    "critical_other": "{{count}} critical",
+    "warning_one": "{{count}} warning",
+    "warning_other": "{{count}} warnings"
   },
   "group": {
     "nas": "NAS",
-    "servers": "Servidores",
-    "network": "Rede"
+    "servers": "Servers",
+    "network": "Network"
   },
   "level": {
-    "ok": "Saudável",
-    "unknown": "Desconhecido",
-    "warning": "Alerta",
-    "critical": "Crítico"
+    "ok": "Healthy",
+    "unknown": "Unknown",
+    "warning": "Warning",
+    "critical": "Critical"
   },
   "add": {
-    "open": "Adicionar",
-    "server": "Adicionar servidor",
-    "nas": "Adicionar NAS",
-    "share": "Adicionar compartilhamento",
-    "target": "Adicionar destino de backup",
-    "device": "Adicionar dispositivo de rede"
+    "open": "Add",
+    "server": "Add server",
+    "nas": "Add NAS",
+    "share": "Add share",
+    "target": "Add backup target",
+    "device": "Add network device"
   },
   "problem": {
     "systemPartition": {
-      "title": "{{disk}}: falha na partição de sistema",
-      "hint": "Faça backup agora e repare ou troque o disco",
-      "fix": "Reparar NAS"
+      "title": "{{disk}}: system partition failed",
+      "hint": "Back up now, then repair or replace the drive",
+      "fix": "Repair NAS"
     },
     "disk": {
       "title": "{{disk}}: {{status}}",
-      "hint": "O disco informa uma falha",
-      "fix": "Verificar disco"
+      "hint": "The drive reports a fault",
+      "fix": "Check drive"
     },
     "volume": {
-      "title": "{{volume}} está {{percent}}% cheio",
-      "hint": "Libere espaço ou aumente a capacidade",
-      "fix": "Abrir NAS"
+      "title": "{{volume}} is {{percent}}% full",
+      "hint": "Free up space or add capacity",
+      "fix": "Open NAS"
     },
     "noRedundancy": {
-      "title": "Um disco, sem redundância",
-      "hint": "Uma falha do disco perde os dados",
-      "fix": "Adicionar destino de backup"
+      "title": "One drive, no redundancy",
+      "hint": "A drive failure loses the data",
+      "fix": "Add backup target"
     },
     "nasReported": {
-      "title": "O NAS informa uma falha",
-      "hint": "Informado pelo NAS",
-      "fix": "Abrir NAS"
+      "title": "The NAS reports a fault",
+      "hint": "Reported by the NAS",
+      "fix": "Open NAS"
     },
     "unreachable": {
-      "title": "Não foi possível ler a saúde do NAS",
-      "hint": "Verifique energia, rede e SNMP",
-      "fix": "Verificar conexão"
+      "title": "NAS health could not be read",
+      "hint": "Check power, network and SNMP",
+      "fix": "Check connection"
     },
     "notMonitored": {
-      "title": "O NAS não é monitorado",
-      "hint": "A saúde dele é desconhecida",
-      "fix": "Conectar SNMPv3"
+      "title": "NAS is not monitored",
+      "hint": "Its health is unknown",
+      "fix": "Connect SNMPv3"
     },
     "serverOffline": {
-      "title": "Servidor offline",
-      "hint": "Verifique energia e rede",
-      "fix": "Abrir servidor"
+      "title": "Server is offline",
+      "hint": "Check power and network",
+      "fix": "Open server"
     },
     "serverCordoned": {
-      "title": "O servidor não aceita novos apps",
-      "hint": "Ele está isolado",
-      "fix": "Abrir servidor"
+      "title": "Server takes no new apps",
+      "hint": "It is cordoned",
+      "fix": "Open server"
     },
     "serverPending": {
-      "title": "O servidor não terminou de entrar",
-      "hint": "Conclua a configuração",
-      "fix": "Concluir configuração"
+      "title": "Server has not finished joining",
+      "hint": "Finish the setup",
+      "fix": "Finish setup"
     },
     "deviceOffline": {
-      "title": "Dispositivo offline",
-      "hint": "Verifique energia e cabos",
-      "fix": "Abrir página de administração"
+      "title": "Device is offline",
+      "hint": "Check power and cabling",
+      "fix": "Open admin page"
     },
     "deviceCertExpired": {
-      "title": "Certificado expirou em {{date}}",
-      "hint": "Renove no dispositivo",
-      "fix": "Abrir página de administração"
+      "title": "Certificate ended on {{date}}",
+      "hint": "Renew it on the device",
+      "fix": "Open admin page"
     },
     "deviceCertExpiring": {
-      "title": "Certificado expira em {{date}}",
-      "hint": "Renove no dispositivo",
-      "fix": "Abrir página de administração"
+      "title": "Certificate ends on {{date}}",
+      "hint": "Renew it on the device",
+      "fix": "Open admin page"
     },
     "volumeState": {
       "title": "{{volume}}: {{status}}",
-      "hint": "O volume precisa de reparo",
-      "fix": "Abrir NAS"
+      "hint": "The volume needs repair",
+      "fix": "Open NAS"
     }
   },
   "server": {
     "online": "Online",
     "offline": "Offline",
-    "cordoned": "Isolado",
-    "pending": "Pendente"
+    "cordoned": "Cordoned",
+    "pending": "Pending"
   },
   "meter": {
     "cpu": "CPU",
-    "memory": "Memória",
-    "disk": "Disco"
+    "memory": "Memory",
+    "disk": "Disk"
   },
-  "certEnds": "Certificado válido até {{date}}",
-  "noData": "Sem dados",
-  "notLoaded": "Não foi possível carregar.",
+  "certEnds": "Certificate ends {{date}}",
+  "noData": "No data",
+  "notLoaded": "Could not load this.",
   "online": "Online",
   "offline": "Offline",
   "kind": {
-    "router": "Roteador",
+    "router": "Router",
     "switch": "Switch",
-    "access_point": "Ponto de acesso",
+    "access_point": "Access point",
     "iot": "IoT",
-    "other": "Outro"
+    "other": "Other"
   },
-  "noNas": "Nenhum NAS ainda.",
-  "noServers": "Nenhum servidor ainda.",
-  "allServers": "Todos os servidores",
-  "lastSeen": "Visto por último",
+  "noNas": "No NAS yet.",
+  "noServers": "No servers yet.",
+  "allServers": "All servers",
+  "lastSeen": "Last seen",
   "map": {
-    "title": "O que é copiado e para onde",
-    "sources": "Dados com backup",
-    "nowhere": "Sem backup",
-    "protected": "{{protected}} de {{total}} protegidos",
-    "last": "Último backup",
-    "empty": "Ainda não há nada para copiar.",
-    "more_one": "+{{count}} a mais",
-    "more_other": "+{{count}} a mais",
-    "protect_one": "Proteger {{count}}",
-    "protect_other": "Proteger {{count}}",
+    "title": "What backs up where",
+    "sources": "Backed up data",
+    "nowhere": "Not backed up",
+    "protected": "{{protected}} of {{total}} protected",
+    "last": "Last backup",
+    "empty": "Nothing to back up yet.",
     "state": {
-      "verified": "Restauração testada",
-      "unverified": "Restauração não testada",
-      "never_ran": "Nunca executado",
-      "failing": "O último backup falhou",
-      "unprotected": "Sem backup"
+      "verified": "Restore tested",
+      "unverified": "Restore not tested",
+      "never_ran": "Never ran",
+      "failing": "Last backup failed",
+      "unprotected": "Not backed up"
     },
     "issue": {
-      "failing": "O último backup falhou",
-      "failingNas": "Estas cópias estão em um NAS com falha",
-      "neverRan": "Alguns backups nunca foram executados",
-      "sameDisk": "Mesmo disco do servidor, não é uma cópia real",
-      "unprotected": "Sem agendamento de backup, uma falha perde estes dados",
-      "unused": "Nada é copiado para cá ainda"
+      "failing": "The last backup failed",
+      "failingNas": "These copies sit on a failing NAS",
+      "neverRan": "Some backups never ran",
+      "sameDisk": "Same disk as the server, not a real copy",
+      "unprotected": "No backup schedule, a failure loses this",
+      "unused": "Nothing is copied here yet"
     },
     "fix": {
-      "failing": "Corrigir backups",
-      "failingNas": "Adicionar segundo destino",
-      "neverRan": "Executar backups",
-      "sameDisk": "Adicionar outro destino"
-    }
+      "failing": "Fix backups",
+      "failingNas": "Add second target",
+      "neverRan": "Run backups",
+      "sameDisk": "Add another target"
+    },
+    "more_one": "+{{count}} more",
+    "more_other": "+{{count}} more",
+    "protect_one": "Protect {{count}}",
+    "protect_other": "Protect {{count}}"
   },
-  "noDevices": "Nenhum dispositivo de rede ainda.",
-  "unknown": "Ainda não verificado",
+  "noDevices": "No network devices yet.",
+  "unknown": "Not checked yet",
   "device": {
-    "addTitle": "Adicionar dispositivo de rede",
-    "editTitle": "Editar dispositivo de rede",
-    "subtitle": "O Levelrail verifica se ele responde. Nada é escaneado.",
-    "name": "Nome",
-    "address": "Endereço",
-    "addressHint": "Endereço IP ou nome de host, com :porta opcional.",
-    "kind": "Tipo",
-    "admin_url": "URL de administração (opcional)",
-    "save": "Salvar",
-    "cancel": "Cancelar",
-    "remove": "Remover",
-    "removeTitle": "Remover {{name}}?",
-    "removeBody": "Ele deixa de ser verificado. O dispositivo em si não é alterado.",
-    "edit": "Editar dispositivo"
+    "addTitle": "Add network device",
+    "editTitle": "Edit network device",
+    "subtitle": "Levelrail checks that it answers. Nothing is scanned.",
+    "name": "Name",
+    "address": "Address",
+    "addressHint": "IP address or host name, with an optional :port.",
+    "kind": "Type",
+    "admin_url": "Admin page URL (optional)",
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "removeTitle": "Remove {{name}}?",
+    "removeBody": "It is no longer checked. The device itself is not touched.",
+    "edit": "Edit device"
   }
 }
