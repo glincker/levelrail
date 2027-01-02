@@ -1,43 +1,43 @@
 {
-  "title": "Provenance du build",
-  "copyCommand": "Copier la commande de vérification",
-  "copied": "Copié",
-  "verifyHint": "Lancez ceci pour vérifier la signature et le digest de l'image :",
+  "title": "Build provenance",
+  "copyCommand": "Copy verify command",
+  "copied": "Copied",
+  "verifyHint": "Run this to check the signature and the image digest:",
   "sbom": {
-    "label": "Composants",
+    "label": "Components",
     "value": "{{formatted}}",
-    "none": "Aucun SBOM enregistré"
+    "none": "No SBOM recorded"
   },
   "attestation": {
     "label": "Attestation",
     "state": {
-      "verified": "Signée et vérifiée",
-      "unverified": "Signée, non vérifiée",
-      "missing": "Absente"
+      "verified": "Signed and verified",
+      "unverified": "Signed, not verified",
+      "missing": "Missing"
     },
-    "running": "Correspond à l'image en cours d'exécution"
+    "running": "Matches the running image"
   },
   "policy": {
-    "label": "Politique d'analyse",
-    "unknown": "Indisponible",
+    "label": "Scan policy",
+    "unknown": "Not available",
     "gate": {
-      "off": "Signaler seulement",
-      "warn": "Avertir",
-      "block_on_critical": "Bloquer si critique",
-      "block_on_high": "Bloquer si élevée ou critique"
+      "off": "Report only",
+      "warn": "Warn",
+      "block_on_critical": "Block on critical",
+      "block_on_high": "Block on high or critical"
     },
     "source": {
-      "app": "cette app",
-      "project": "son projet",
-      "instance": "la valeur par défaut de l'instance"
+      "app": "this app",
+      "project": "its project",
+      "instance": "the instance default"
     }
   },
   "project": {
-    "title": "Politique d'analyse",
-    "description": "S'applique à chaque app de ce projet qui n'a pas de politique propre.",
-    "inherit": "Hériter",
-    "off": "Désactivée",
-    "warn": "Avertir",
-    "enforce": "Imposer"
+    "title": "Scan policy",
+    "description": "Applies to every app in this project that sets no policy of its own.",
+    "inherit": "Inherit",
+    "off": "Off",
+    "warn": "Warn",
+    "enforce": "Enforce"
   }
 }
