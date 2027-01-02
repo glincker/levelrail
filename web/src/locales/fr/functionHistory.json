@@ -1,16 +1,16 @@
 {
   "versions": {
-    "rollbackTitle": "Revenir à {{version}} pour {{name}} ?",
-    "rollbackBody": "Le trafic en production passe immédiatement à cette version.",
-    "pinTitle": "Épingler {{name}} sur {{version}} ?",
-    "pinBody": "Revient à cette version et verrouille la publication : les nouveaux builds restent en attente jusqu'au déverrouillage.",
-    "log": "Journal",
-    "logLabel": "Ouvrir le journal de déploiement de {{version}}"
+    "rollbackTitle": "Roll back {{name}} to {{version}}?",
+    "rollbackBody": "Live traffic moves to this version right away.",
+    "pinTitle": "Pin {{name}} to {{version}}?",
+    "pinBody": "Rolls back to this version and locks publishing, so new builds stay held until you unlock it.",
+    "log": "Log",
+    "logLabel": "Open the deploy log for {{version}}"
   },
   "calls": {
-    "filterLabel": "Filtrer les appels",
-    "all": "Tous les appels",
-    "errors": "Erreurs ({{n}})",
-    "noErrors": "Aucun appel en échec dans l'historique conservé."
+    "filterLabel": "Filter calls",
+    "all": "All calls",
+    "errors": "Errors ({{n}})",
+    "noErrors": "No failed calls in the kept history."
   }
 }
