@@ -1,170 +1,169 @@
 {
-  "title": "アップグレード",
-  "description": "このデータベースを最新のパッチに保ちます。アップグレードの前には必ずバックアップを取り、ロールバックもできます。",
-  "loadFailed": "アップグレード情報を読み込めませんでした: {{error}}",
-  "unavailableTitle": "アップグレードは利用できません",
+  "title": "Upgrades",
+  "description": "Keep this database patched. Every upgrade takes a backup first and can be rolled back.",
+  "loadFailed": "Could not load upgrade information: {{error}}",
+  "unavailableTitle": "Upgrades are not available",
   "current": {
-    "title": "現在のバージョン",
-    "engine": "エンジン",
-    "version": "バージョン",
-    "line": "リリースライン {{line}}",
-    "floating": "このデータベースは可変のタグに従っているため、次回の再起動で正確なバージョンが変わる可能性があります。",
-    "notComparable": "このバージョンをカタログと比較できなかったため、アップグレード先は提示されません。",
-    "advisories": "このバージョンに影響する既知のセキュリティアドバイザリ",
-    "catalogUpdated": "カタログの更新日 {{date}}",
-    "blockersTitle": "アップグレードがブロックされています",
-    "manualReason": "手動でのアップグレードが必要です",
-    "backupCtaTitle": "安全にアップグレードするために、バックアップ先を設定してください",
-    "backupCtaButton": "バックアップ先を設定",
-    "serverOfflineTitle": "サーバーが接続されていません",
-    "serverOfflineBody": "このデータベースのサーバーは現在接続されていません。接続が戻るとアップグレードできます。",
-    "serverOfflineButton": "サーバーを開く"
+    "title": "Current version",
+    "engine": "Engine",
+    "version": "Version",
+    "line": "Release line {{line}}",
+    "floating": "This database follows a floating tag, so the exact version can change on the next restart.",
+    "notComparable": "This version could not be compared with the catalog, so no upgrade targets are offered.",
+    "advisories": "Known security advisories affecting this version",
+    "catalogUpdated": "Catalog updated {{date}}",
+    "blockersTitle": "Upgrades are blocked",
+    "manualReason": "Manual upgrade required",
+    "backupCtaTitle": "Set up a backup destination to enable safe upgrades",
+    "backupCtaButton": "Set up backup storage",
+    "serverOfflineTitle": "Server not connected",
+    "serverOfflineBody": "This database runs on a server that is not connected right now. Upgrades are possible again as soon as it is back.",
+    "serverOfflineButton": "Open server"
   },
   "support": {
-    "supported": "サポート対象",
-    "eol_soon": "まもなくサポート終了({{date}})",
-    "eol_soonNoDate": "まもなくサポート終了",
-    "eol": "サポート終了",
-    "unknown": "サポート状況は不明"
+    "supported": "Supported",
+    "eol_soon": "End of life soon ({{date}})",
+    "eol_soonNoDate": "End of life soon",
+    "eol": "End of life",
+    "unknown": "Support unknown"
   },
   "targets": {
-    "tableLabel": "アップグレード先",
-    "title": "利用可能なバージョン",
-    "description": "パッチとマイナーのアップグレードは、ここから実行できます。メジャーアップグレードはディスク上の形式が変わるため、保護されています。",
-    "emptyTitle": "利用可能なアップグレードはありません",
-    "empty": "カタログが把握している最新のバージョンを使っています。",
+    "tableLabel": "Upgrade targets",
+    "title": "Available versions",
+    "description": "Patch and minor upgrades can run from here. Major upgrades change the on-disk format and are guarded.",
+    "emptyTitle": "No upgrades available",
+    "empty": "You are on the newest version the catalog knows about.",
     "columns": {
-      "version": "バージョン",
-      "kind": "種類",
-      "details": "詳細",
-      "actions": "操作"
+      "version": "Version",
+      "kind": "Type",
+      "details": "Details",
+      "actions": "Actions"
     },
     "kind": {
-      "patch": "パッチ",
-      "minor": "マイナー",
-      "major": "メジャー"
+      "patch": "Patch",
+      "minor": "Minor",
+      "major": "Major"
     },
-    "security": "セキュリティ修正",
-    "automatic": "自動",
-    "eol": "サポート終了 {{date}}",
-    "upgradeNow": "今すぐアップグレード",
-    "majorHint": "メジャーアップグレードには、このボタンではなく、保護されたメジャーアップグレードの手順が必要です。"
+    "security": "Security fix",
+    "automatic": "Automatic",
+    "eol": "End of life {{date}}",
+    "upgradeNow": "Upgrade now",
+    "majorHint": "Major upgrades need the guarded major upgrade flow, not this button."
   },
   "dialog": {
-    "title": "{{name}}を{{version}}にアップグレード",
-    "description": "先にバックアップを取ります。データベースは再起動し、短時間利用できなくなります。",
-    "confirmLabel": "確認のため{{name}}と入力してください",
-    "linkedApps": "アップグレード中、次の接続中アプリの接続が切断されます: {{apps}}。",
-    "linkedUnknown": "接続中のアプリを確認できませんでした。アップグレード中、開いている接続は切断されます。",
-    "cancel": "キャンセル",
-    "confirm": "アップグレード",
-    "starting": "開始中",
-    "toast": "{{version}}へのアップグレードを開始しました",
-    "failedToast": "アップグレードを開始できませんでした"
+    "title": "Upgrade {{name}} to {{version}}",
+    "description": "A backup is taken first. The database restarts and is briefly unavailable.",
+    "confirmLabel": "Type {{name}} to confirm",
+    "linkedApps": "Connections from these linked apps drop during the upgrade: {{apps}}.",
+    "linkedUnknown": "Linked apps could not be checked. Open connections drop during the upgrade.",
+    "cancel": "Cancel",
+    "confirm": "Upgrade",
+    "starting": "Starting",
+    "toast": "Upgrade to {{version}} started",
+    "failedToast": "Could not start the upgrade"
   },
   "policy": {
-    "title": "自動アップグレード",
-    "description": "自動で適用する内容と、そのタイミングを選びます。",
-    "inheritedNote": "このデータベースは、プラットフォームの既定のポリシーを使っています。",
-    "override": "このデータベースだけ上書き",
-    "useDefault": "プラットフォームの既定値を使う",
-    "autoUpgrade": "自動で適用",
+    "title": "Automatic upgrades",
+    "description": "Choose what is applied on its own, and when.",
+    "inheritedNote": "This database uses the platform default policy.",
+    "override": "Override for this database",
+    "useDefault": "Use platform default",
+    "autoUpgrade": "Apply automatically",
     "auto": {
-      "off": "オフ(手動でアップグレード)",
-      "patch": "パッチリリースのみ",
-      "minor": "パッチとマイナーのリリース"
+      "off": "Off, upgrade manually",
+      "patch": "Patch releases only",
+      "minor": "Patch and minor releases"
     },
-    "window": "メンテナンスウィンドウ",
+    "window": "Maintenance window",
     "preset": {
-      "daily": "毎日 03:00",
-      "sundays": "毎週日曜 03:00",
-      "custom": "カスタムcron"
+      "daily": "Daily at 03:00",
+      "sundays": "Sundays at 03:00",
+      "custom": "Custom cron"
     },
-    "cron": "cron式",
-    "duration": "ウィンドウの長さ(時間)",
-    "timezone": "タイムゾーン",
-    "backupBefore": "アップグレード前にバックアップ",
-    "backupBeforeHint": "常にオンです。最新のバックアップなしでアップグレードが始まることはありません。",
-    "verifyAfter": "アップグレード後に検証",
-    "verifyAfterHint": "バックアップを一時コンテナにリストアし、開けることを確認します。",
-    "revertOnFailure": "失敗時にロールバック",
-    "revertOnFailureHint": "アップグレードに失敗した場合、自動的に前のバージョンに戻します。",
-    "notify": "通知するチャンネル",
-    "noChannels": "通知チャンネルはまだありません。",
-    "nextWindow": "次のウィンドウ",
-    "windowOpen": "メンテナンスウィンドウが現在開いています",
-    "nextTarget": "次の自動アップグレード",
-    "noNextTarget": "自動アップグレードの予定はありません。",
-    "save": "ポリシーを保存",
-    "saving": "保存中",
-    "saved": "アップグレードポリシーを保存しました",
-    "failedToast": "ポリシーを保存できませんでした"
+    "cron": "Cron expression",
+    "duration": "Window length (hours)",
+    "timezone": "Timezone",
+    "backupBefore": "Back up before upgrading",
+    "backupBeforeHint": "Always on. An upgrade never starts without a fresh backup.",
+    "verifyAfter": "Verify after upgrading",
+    "verifyAfterHint": "Restore the backup into a scratch container and check it opens.",
+    "revertOnFailure": "Roll back on failure",
+    "revertOnFailureHint": "Return to the previous version automatically if the upgrade fails.",
+    "notify": "Notify these channels",
+    "noChannels": "No notification channels exist yet.",
+    "nextWindow": "Next window",
+    "windowOpen": "A maintenance window is open now",
+    "nextTarget": "Next automatic upgrade",
+    "noNextTarget": "Nothing is queued for automatic upgrade.",
+    "save": "Save policy",
+    "saving": "Saving",
+    "saved": "Upgrade policy saved",
+    "failedToast": "Could not save the policy"
   },
   "history": {
-    "title": "アップグレード履歴",
-    "emptyTitle": "アップグレード履歴はありません",
-    "empty": "このデータベースでは、まだアップグレードが実行されていません。",
-    "active": "アップグレード実行中",
-    "from": "{{from}}から{{to}}",
-    "backup": "バックアップ {{id}}",
-    "started": "開始 {{date}}",
-    "finished": "完了 {{date}}",
+    "title": "Upgrade history",
+    "emptyTitle": "No upgrade history",
+    "empty": "No upgrades have run for this database yet.",
+    "active": "Upgrade in progress",
+    "from": "{{from}} to {{to}}",
+    "backup": "Backup {{id}}",
+    "started": "Started {{date}}",
+    "finished": "Finished {{date}}",
     "source": {
-      "auto": "自動",
-      "manual": "手動"
+      "auto": "Automatic",
+      "manual": "Manual"
     },
     "state": {
-      "pending": "保留中",
-      "backing_up": "バックアップ中",
-      "upgrading": "アップグレード中",
-      "verifying": "検証中",
-      "succeeded": "成功",
-      "reverted": "ロールバック済み",
-      "failed": "失敗"
+      "pending": "Pending",
+      "backing_up": "Backing up",
+      "upgrading": "Upgrading",
+      "verifying": "Verifying",
+      "succeeded": "Succeeded",
+      "reverted": "Rolled back",
+      "failed": "Failed"
     },
     "revert": {
-      "image": "イメージによりロールバック",
-      "volume_snapshot": "ボリュームのスナップショットからロールバック",
-      "backup_restore": "バックアップのリストアからロールバック"
+      "image": "Rolled back by image",
+      "volume_snapshot": "Rolled back from volume snapshot",
+      "backup_restore": "Rolled back from backup restore"
     },
-    "reason": "理由: {{reason}}",
-    "waitingServer": "{{date}} からサーバーを待っています。接続が戻るとアップグレードを続行します。データはそのまま残ります。"
+    "reason": "Reason: {{reason}}",
+    "waitingServer": "Waiting for the server since {{date}}. The upgrade continues when it is back, and your data stays in place."
   },
   "steps": {
     "backup": {
-      "title": "先にバックアップ",
-      "body": "最新のバックアップを取るため、いつでもこの時点のデータに戻れます。",
-      "skipped": "ポリシーによりスキップされました。安全のため、ポリシーカードでアップグレード前のバックアップをオンにしてください。"
+      "title": "Back up first",
+      "body": "A fresh backup is taken so you can always return to this exact data.",
+      "skipped": "Skipped by policy. Turn on backup before upgrade in the policy card to be safe."
     },
     "change": {
-      "title": "バージョンを変更",
-      "body": "データベースは新しいバージョンで再起動します。起動するまでのあいだ、短い停止が発生します。",
+      "title": "Change the version",
+      "body": "The database restarts on the new version. Expect a short outage while it comes up.",
       "skipped": ""
     },
     "verify": {
-      "title": "検証",
-      "body": "バックアップをリストアし、新しいバージョンにプローブして、アップグレードを確認します。",
-      "skipped": "ポリシーによりスキップされました。ご自身で確認するまで、新しいバージョンが動作する保証はありません。"
+      "title": "Verify",
+      "body": "The upgrade is checked by restoring the backup and probing the new version.",
+      "skipped": "Skipped by policy. Nothing confirms the new version works until you check."
     },
-    "majorWarning": "これはメジャーバージョンの大きな変更です。データファイルの形式が変わり、元のバージョンへその場で戻す方法はありません。続行する前に、バックアップを取ってテストし、アプリケーションが新しいバージョンに対応していることを確認してください。",
-    "rollbackAuto": "ロールバック: アップグレードに失敗した場合、前のバージョンが自動で復元されます。手動のワンクリックロールバックは提供されないため、後で戻す必要がある場合は、手順1のバックアップからリストアしてください。",
-    "rollbackManual": "ロールバック: 自動での復元はオフで、手動のワンクリックロールバックもありません。問題が起きた場合は、手順1のバックアップをリストアしてください。自動で戻すには、ポリシーカードで失敗時のロールバックをオンにしてください。"
+    "majorWarning": "This is a major version jump. Data files change format and there is no in-place way back. Take and test a backup, and check that your application supports the new version before continuing.",
+    "rollbackAuto": "Rollback: if the upgrade fails, the previous version is restored automatically. A manual one-click rollback is not offered, so restore from the step 1 backup if you need to go back later.",
+    "rollbackManual": "Rollback: automatic revert is off, and there is no manual one-click rollback. If something goes wrong, restore the step 1 backup. Turn on revert on failure in the policy card for an automatic path."
   },
   "strip": {
-    "label": "データベースのアップグレード",
-    "waiting_one": "{{count}} 件のデータベースにアップグレードがあります",
-    "waiting_other": "{{count}} 件のデータベースにアップグレードがあります",
-    "security": "セキュリティ修正",
-    "more": "さらに {{count}} 件を表示"
+    "label": "Database upgrades",
+    "security": "Security fix",
+    "more": "Show {{count}} more",
+    "waiting_other": "{{count}} databases have an upgrade waiting"
   },
   "catalog": {
-    "title": "バージョンカタログ",
-    "lastChecked": "最終確認: {{when}}",
-    "neverChecked": "未確認",
-    "remote": "インターネットからカタログの更新を取得する",
-    "remoteOn": "リモート更新はオンです",
-    "remoteOff": "リモート更新はオフです",
-    "refresh": "今すぐ更新",
-    "retry": "再試行"
+    "title": "Version catalog",
+    "lastChecked": "Last checked {{when}}",
+    "neverChecked": "Not checked yet",
+    "remote": "Fetch catalog updates from the internet",
+    "remoteOn": "Remote updates are on",
+    "remoteOff": "Remote updates are off",
+    "refresh": "Refresh now",
+    "retry": "Retry"
   }
 }
