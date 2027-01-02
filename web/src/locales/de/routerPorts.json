@@ -1,8 +1,8 @@
 {
-  "title": "Router-Ports",
-  "on": "Der Router leitet die Ports {{ports}} an {{ip}} weiter.",
-  "off": "Den Router bitten, die Ports {{ports}} an {{ip}} weiterzuleiten. Der Server wird damit aus dem Internet erreichbar.",
-  "manual": "Oder leite die TCP-Ports {{ports}} in den Router-Einstellungen ({{gateway}}) an {{ip}} weiter.",
-  "open": "Ports öffnen",
-  "close": "Ports schließen"
+  "title": "Router ports",
+  "on": "The router forwards ports {{ports}} to {{ip}}.",
+  "off": "Ask the router to forward ports {{ports}} to {{ip}}. This makes the server reachable from the internet.",
+  "manual": "Or forward TCP ports {{ports}} to {{ip}} in your router's settings ({{gateway}}).",
+  "open": "Open ports",
+  "close": "Close ports"
 }
