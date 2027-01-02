@@ -1,5 +1,5 @@
 {
-  "fullIn": "現在のペースでは約 {{days}} 日で満杯になります。",
-  "review": "クリーンアップを確認",
-  "buys": "現在の増加ペースでは、約 {{days}} 日分の余裕が増えます。"
+  "fullIn": "Full in about {{days}} days at the current rate.",
+  "review": "Review cleanup",
+  "buys": "At the current growth this buys about {{days}} more days."
 }
