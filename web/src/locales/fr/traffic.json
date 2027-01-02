@@ -1,215 +1,208 @@
 {
   "status": {
-    "loading": "Chargement du statut",
+    "loading": "Loading status",
     "label": {
-      "live": "En ligne",
-      "going_live": "Mise en ligne en cours",
-      "propagating": "Propagation",
-      "waiting_for_dns": "En attente du DNS",
-      "handled_by_proxy": "Géré par votre proxy",
-      "needs_attention": "Nécessite votre attention",
-      "expiring_soon": "Expire bientôt",
-      "paused": "En pause",
-      "not_set_up": "Non configuré"
+      "live": "Live",
+      "going_live": "Going live",
+      "propagating": "Propagating",
+      "waiting_for_dns": "Waiting for DNS",
+      "handled_by_proxy": "Handled by your proxy",
+      "needs_attention": "Needs attention",
+      "expiring_soon": "Expiring soon",
+      "paused": "Paused",
+      "not_set_up": "Not set up"
     },
     "reason": {
-      "runInProgress": "Levelrail configure ce domaine en ce moment.",
-      "maintenance": "Le mode maintenance est activé, les visiteurs voient la page de maintenance.",
-      "certExpired": "Le certificat a expiré.",
-      "renewalStalled": "Le certificat ne se renouvelle pas.",
-      "acmeFailure": "L'autorité de certification n'a pas pu émettre de certificat.",
-      "resolvesElsewhere": "Ce domaine pointe vers un autre serveur.",
-      "routeError": "La route de ce domaine n'a pas pu être écrite.",
-      "externalProxy": "Votre propre proxy sert ce domaine, Levelrail ne vérifie donc pas son certificat.",
-      "routeMissing": "Aucune route n'envoie encore le trafic de ce domaine vers une app.",
-      "unconfigured": "Rien n'est encore configuré pour ce domaine.",
-      "noCheck": "Ce domaine n'a pas encore été vérifié.",
-      "notResolving": "Ajoutez l'enregistrement ci-dessous chez votre fournisseur DNS. Cette page revérifie d'elle-même.",
-      "propagating": "L'enregistrement existe. Certains résolveurs ne l'ont pas encore vu, ce qui peut prendre jusqu'à quelques heures.",
-      "gettingCertificate": "Obtention de votre certificat.",
-      "certExpiring": "Le certificat expire bientôt et ne se renouvelle pas correctement.",
-      "live": "Ce domaine atteint votre app en HTTPS.",
-      "livePrivate": "Ce domaine atteint votre app avec un certificat privé."
+      "runInProgress": "Levelrail is setting this domain up now.",
+      "maintenance": "Maintenance mode is on, visitors see the maintenance page.",
+      "certExpired": "The certificate has expired.",
+      "renewalStalled": "The certificate is not renewing.",
+      "acmeFailure": "The certificate authority could not issue a certificate.",
+      "resolvesElsewhere": "This domain points at a different server.",
+      "routeError": "The route for this domain could not be written.",
+      "externalProxy": "Your own proxy serves this domain, so Levelrail does not check its certificate.",
+      "routeMissing": "No route sends traffic for this domain to an app yet.",
+      "unconfigured": "Nothing is set up for this domain yet.",
+      "noCheck": "This domain has not been checked yet.",
+      "notResolving": "Add the record below at your DNS provider. This page checks again by itself.",
+      "propagating": "The record exists. Some resolvers have not seen it yet, which can take up to a few hours.",
+      "gettingCertificate": "Getting your certificate.",
+      "certExpiring": "The certificate expires soon and is not renewing healthily.",
+      "live": "This domain reaches your app over HTTPS.",
+      "livePrivate": "This domain reaches your app with a private certificate."
     },
     "action": {
-      "open_site": "Ouvrir le site",
-      "view_progress": "Voir la progression",
-      "check_again": "Vérifier à nouveau",
-      "show_record": "Afficher l'enregistrement",
-      "show_proxy_setup": "Afficher la configuration du proxy",
-      "fix": "Corriger",
-      "renew": "Renouveler maintenant",
-      "turn_off": "Désactiver",
-      "set_up": "Configurer"
+      "open_site": "Open site",
+      "view_progress": "View progress",
+      "check_again": "Check again",
+      "show_record": "Show record",
+      "show_proxy_setup": "Show proxy setup",
+      "fix": "Fix it",
+      "renew": "Renew now",
+      "turn_off": "Turn off",
+      "set_up": "Set up"
     }
   },
   "age": {
     "seconds": "{{count}} s",
     "minutes": "{{count}} min",
     "hours": "{{count}} h",
-    "days": "{{count}} j"
+    "days": "{{count}} d"
   },
   "steps": {
     "state": {
-      "todo": "À faire",
-      "active": "En cours",
-      "done": "Terminée",
-      "failed": "Échec",
-      "skipped": "Ignorée"
+      "todo": "To do",
+      "active": "In progress",
+      "done": "Done",
+      "failed": "Failed",
+      "skipped": "Skipped"
     },
-    "position": "Étape {{current}} sur {{total}}, {{state}}"
+    "position": "Step {{current}} of {{total}}, {{state}}"
   },
   "copy": {
-    "copy": "Copier",
-    "copied": "Copié",
-    "copyLabel": "Copier {{label}}",
-    "fallback": "Appuyez sur Ctrl+C pour copier le texte sélectionné."
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyLabel": "Copy {{label}}",
+    "fallback": "Press Ctrl+C to copy the selected text."
   },
   "help": {
-    "why": "Pourquoi ?",
-    "learnMore": "En savoir plus"
+    "why": "Why?",
+    "learnMore": "Learn more"
   },
   "confirm": {
-    "intro": "Cela va :",
-    "cancel": "Annuler",
-    "typeToConfirm": "Saisissez {{name}} pour confirmer",
+    "intro": "This will:",
+    "cancel": "Cancel",
+    "typeToConfirm": "Type {{name}} to confirm",
     "kind": {
-      "create": "Créer",
-      "update": "Mettre à jour",
-      "delete": "Supprimer"
+      "create": "Create",
+      "update": "Update",
+      "delete": "Remove"
     }
   },
   "diff": {
-    "setting": "Paramètre",
-    "before": "Avant",
-    "after": "Après",
-    "changed": "Modifié",
-    "showUnchanged_one": "Afficher {{count}} inchangé",
-    "showUnchanged_other": "Afficher {{count}} inchangés",
-    "showUnchanged_many": "Afficher {{count}} inchangés",
-    "hideUnchanged": "Masquer les inchangés",
-    "empty": "Rien ne change.",
-    "none": "aucun"
+    "setting": "Setting",
+    "before": "Before",
+    "after": "After",
+    "changed": "Changed",
+    "hideUnchanged": "Hide unchanged",
+    "empty": "Nothing changes.",
+    "none": "none",
+    "showUnchanged_one": "Show {{count}} unchanged",
+    "showUnchanged_other": "Show {{count}} unchanged"
   },
   "resolvers": {
-    "caption": "Ce que chaque résolveur a répondu",
-    "resolver": "Résolveur",
-    "answer": "Réponse",
-    "match": "Correspondance",
-    "matches": "Correspond",
-    "different": "Différent",
-    "noAnswer": "Pas de réponse",
-    "lastChecked": "Dernière vérification il y a {{age}}",
-    "checkedJustNow": "Vérifié à l'instant",
-    "recheck": "Vérifier à nouveau",
-    "checking": "Vérification...",
-    "empty": "Aucun résolveur n'a encore répondu.",
-    "emptyHint": "Sélectionnez « Vérifier à nouveau » pour interroger les résolveurs maintenant."
+    "caption": "What each resolver answered",
+    "resolver": "Resolver",
+    "answer": "Answer",
+    "match": "Match",
+    "matches": "Matches",
+    "different": "Different",
+    "noAnswer": "No answer",
+    "lastChecked": "Last checked {{age}} ago",
+    "checkedJustNow": "Checked just now",
+    "recheck": "Check again",
+    "checking": "Checking...",
+    "empty": "No resolver has answered yet.",
+    "emptyHint": "Select \"Check again\" to ask the resolvers now."
   },
   "cert": {
-    "label": "Certificat",
-    "none": "Émis automatiquement une fois que le DNS pointe ici.",
-    "issuing": "Obtention de votre certificat.",
-    "healthy_one": "Let's Encrypt, expire le {{date}} (dans {{count}} jour). Se renouvelle automatiquement.",
-    "healthy_other": "Let's Encrypt, expire le {{date}} (dans {{count}} jours). Se renouvelle automatiquement.",
-    "healthy_many": "Let's Encrypt, expire le {{date}} (dans {{count}} jours). Se renouvelle automatiquement.",
-    "expiring_one": "Expire le {{date}} (dans {{count}} jour) et ne se renouvelle pas correctement.",
-    "expiring_other": "Expire le {{date}} (dans {{count}} jours) et ne se renouvelle pas correctement.",
-    "expiring_many": "Expire le {{date}} (dans {{count}} jours) et ne se renouvelle pas correctement.",
-    "expired": "Expiré le {{date}}.",
-    "stalled": "Renouvellement bloqué.",
-    "internal": "Certificat privé, approuvé une fois HTTPS activé.",
-    "custom_one": "Votre propre certificat, expire le {{date}} (dans {{count}} jour).",
-    "custom_other": "Votre propre certificat, expire le {{date}} (dans {{count}} jours).",
-    "custom_many": "Votre propre certificat, expire le {{date}} (dans {{count}} jours).",
-    "customExpired": "Votre propre certificat, expiré le {{date}}.",
-    "renew": "Renouveler maintenant",
-    "useOwn": "Utiliser mon propre certificat",
-    "replace": "Remplacer",
+    "label": "Certificate",
+    "none": "Issued automatically once DNS points here.",
+    "issuing": "Getting your certificate.",
+    "expired": "Expired {{date}}.",
+    "stalled": "Renewal stalled.",
+    "internal": "Private certificate, trusted after you enable HTTPS.",
+    "customExpired": "Your own certificate, expired {{date}}.",
+    "renew": "Renew now",
+    "useOwn": "Use my own certificate",
+    "replace": "Replace",
     "acme": {
-      "open_port_80": "Let's Encrypt n'a pas pu joindre le port 80 de ce serveur. Ouvrez le port 80 sur ce serveur.",
-      "fix_dns": "Let's Encrypt n'a pas trouvé ce domaine. Faites pointer son DNS vers ce serveur.",
-      "wait_rate_limit": "Let's Encrypt a suspendu l'émission pour ce domaine. Nous réessaierons plus tard.",
-      "fix_caa": "Un enregistrement CAA bloque Let's Encrypt. Ajoutez un enregistrement CAA qui autorise letsencrypt.org.",
-      "other_proxy": "Un autre proxy sur ce serveur a répondu à la vérification du certificat. Laissez ce proxy terminer le TLS, ou donnez à ce serveur les ports 80 et 443.",
-      "check_logs": "Let's Encrypt n'a pas pu émettre de certificat. Consultez les logs de l'ingress."
-    }
+      "open_port_80": "Let's Encrypt could not reach port 80 on this server. Open port 80 on this server.",
+      "fix_dns": "Let's Encrypt could not find this domain. Point its DNS at this server.",
+      "wait_rate_limit": "Let's Encrypt paused issuing for this domain. We try again later.",
+      "fix_caa": "A CAA record blocks Let's Encrypt. Add a CAA record that allows letsencrypt.org.",
+      "other_proxy": "Another proxy on this server answered the certificate check. Let that proxy terminate TLS, or give this server ports 80 and 443.",
+      "check_logs": "Let's Encrypt could not issue a certificate. Check the ingress logs."
+    },
+    "healthy_one": "Let's Encrypt, expires {{date}} (in {{count}} day). Renews by itself.",
+    "healthy_other": "Let's Encrypt, expires {{date}} (in {{count}} days). Renews by itself.",
+    "expiring_one": "Expires {{date}} (in {{count}} day) and is not renewing healthily.",
+    "expiring_other": "Expires {{date}} (in {{count}} days) and is not renewing healthily.",
+    "custom_one": "Your own certificate, expires {{date}} (in {{count}} day).",
+    "custom_other": "Your own certificate, expires {{date}} (in {{count}} days)."
   },
   "progress": {
-    "title": "Configuration de {{domain}}",
-    "done": "{{domain}} est en ligne",
-    "failed": "La configuration de {{domain}} ne s'est pas terminée",
-    "elapsed": "Écoulé : {{age}}",
-    "updated": "Mis à jour il y a {{age}}",
-    "undo": "Annuler la mise en ligne",
-    "openSite": "Ouvrir le site",
-    "openDoctor": "Ouvrir le diagnostic",
-    "retry": "Réessayer",
-    "dismiss": "Ignorer"
+    "title": "Setting up {{domain}}",
+    "done": "{{domain}} is live",
+    "failed": "Setting up {{domain}} did not finish",
+    "elapsed": "Elapsed {{age}}",
+    "updated": "Updated {{age}} ago",
+    "undo": "Undo go live",
+    "openSite": "Open site",
+    "openDoctor": "Open doctor",
+    "retry": "Retry",
+    "dismiss": "Dismiss"
   },
   "empty": {
     "domains": {
-      "title": "Ajoutez votre premier domaine",
-      "description": "Faites pointer un domaine vers une app et Levelrail configure le DNS, HTTPS et la route.",
-      "action": "Ajouter un domaine"
+      "title": "Add your first domain",
+      "description": "Point a domain at an app and Levelrail sets up DNS, HTTPS and the route.",
+      "action": "Add domain"
     },
     "noApps": {
-      "title": "Déployez d'abord une app",
-      "description": "Un domaine envoie le trafic vers une app."
+      "title": "Deploy an app first",
+      "description": "A domain sends traffic to an app."
     },
     "search": {
-      "title": "Aucun domaine ne correspond à \"{{query}}\"",
-      "action": "Effacer la recherche"
+      "title": "No domains match \"{{query}}\"",
+      "action": "Clear search"
     },
     "zones": {
-      "title": "Ajouter une zone",
-      "description": "Les zones permettent à Levelrail de créer et de corriger les enregistrements DNS pour vous."
+      "title": "Add a zone",
+      "description": "Zones let Levelrail create and fix DNS records for you."
     },
     "soon": {
-      "title": "Bientôt disponible",
-      "description": "Cette page est en cours de création et apparaîtra dans une prochaine version."
+      "title": "Arriving soon",
+      "description": "This page is being built and will show up in a later release."
     }
   },
   "nav": {
-    "traffic": "Trafic",
-    "domains": "Domaines",
+    "traffic": "Traffic",
+    "domains": "Domains",
     "dns": "DNS",
     "proxy": "Proxy",
     "apps": "Apps",
-    "domainsAttention_one": "{{count}} domaine nécessite votre attention",
-    "domainsAttention_other": "{{count}} domaines nécessitent votre attention",
-    "domainsAttention_many": "{{count}} domaines nécessitent votre attention",
-    "dnsAttention_one": "{{count}} zone non déléguée",
-    "dnsAttention_other": "{{count}} zones non déléguées",
-    "dnsAttention_many": "{{count}} zones non déléguées",
-    "proxyAttention_one": "{{count}} route avec des erreurs",
-    "proxyAttention_other": "{{count}} routes avec des erreurs",
-    "proxyAttention_many": "{{count}} routes avec des erreurs"
+    "domainsAttention_one": "{{count}} domain needs attention",
+    "domainsAttention_other": "{{count}} domains need attention",
+    "dnsAttention_one": "{{count}} zone not delegated",
+    "dnsAttention_other": "{{count}} zones not delegated",
+    "proxyAttention_one": "{{count}} route with errors",
+    "proxyAttention_other": "{{count}} routes with errors"
   },
   "palette": {
-    "addDomain": "Ajouter un domaine",
-    "verify": "Vérifier {{domain}}",
-    "doctor": "Ouvrir le diagnostic pour {{domain}}",
-    "dnsRecordsFor": "Enregistrements DNS pour {{domain}}",
-    "domainSettings": "Paramètres des domaines",
-    "checked": "{{domain}} vérifié : {{result}}",
+    "addDomain": "Add domain",
+    "verify": "Verify {{domain}}",
+    "doctor": "Open doctor for {{domain}}",
+    "dnsRecordsFor": "DNS records for {{domain}}",
+    "domainSettings": "Domains settings",
+    "checked": "{{domain}} checked: {{result}}",
     "checkResult": {
-      "connected": "Le DNS pointe ici",
-      "propagating": "propagation en cours",
-      "not_resolving": "en attente du DNS",
-      "resolves_elsewhere": "pointe vers un autre serveur",
-      "unconfigured": "non configuré"
+      "connected": "DNS points here",
+      "propagating": "propagating",
+      "not_resolving": "waiting for DNS",
+      "resolves_elsewhere": "points at another server",
+      "unconfigured": "not set up"
     }
   },
   "tab": {
-    "headers": "En-têtes",
-    "forwarding": "Redirection",
-    "access": "Accès",
+    "headers": "Headers",
+    "forwarding": "Forwarding",
+    "access": "Access",
     "cache": "Cache",
     "ports": "Ports",
-    "redirects": "Redirections",
-    "activity": "Activité",
-    "settings": "Paramètres",
-    "add": "Ajouter une zone"
+    "redirects": "Redirects",
+    "activity": "Activity",
+    "settings": "Settings",
+    "add": "Add zone"
   }
 }
