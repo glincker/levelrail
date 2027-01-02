@@ -1,927 +1,939 @@
 {
-  "targetNameUnknown": "Destino de backup",
+  "targetNameUnknown": "Backup target",
   "cloneRestore": {
-    "openDatabase": "Abrir banco de dados"
+    "openDatabase": "Open database"
   },
   "appVolumes": {
-    "title": "Backups de volumes",
+    "title": "Volume backups",
     "volume": "Volume",
-    "deletedTarget": "Destino excluído",
-    "noBackups": "Nenhum backup foi iniciado para este volume.",
-    "none": "Este app não tem volumes nomeados. Anexe um acima para fazer backup.",
-    "includeExcluded_one": "Incluir o {{count}} caminho excluído",
-    "includeExcluded_other": "Incluir os {{count}} caminhos excluídos"
+    "deletedTarget": "Deleted target",
+    "noBackups": "No backups triggered yet for this volume.",
+    "none": "This app has no named volumes. Attach one above to back it up.",
+    "includeExcluded_one": "Include the {{count}} excluded path",
+    "includeExcluded_other": "Include the {{count}} excluded paths"
   },
   "hookOutput": {
-    "summary": "Saída do hook de {{when}}"
+    "summary": "Hook output from {{when}}"
   },
   "readinessCopy": {
-    "localWindow": "Backup local mais recente: há {{window}}",
-    "copyLag": "Cópia externa atrasada: {{window}}"
+    "localWindow": "Newest local backup: {{window}} old",
+    "copyLag": "Off-server copy behind: {{window}}"
   },
   "emptyBackup": {
-    "badge": "Vazio, sem arquivos",
-    "hint": "O volume não tinha arquivos quando este backup foi feito, então não há nada para restaurar a partir dele."
+    "badge": "Empty, no files",
+    "hint": "The volume held no files when this backup ran, so there is nothing to restore from it."
   },
   "sizeDrop": {
-    "badge": "{{percent}}% menor que o normal",
-    "hint": "Muito menor que os backups anteriores. Confira se os dados ainda existem antes que os backups antigos sejam removidos."
+    "badge": "{{percent}}% smaller than usual",
+    "hint": "Much smaller than the earlier backups. Check that the data is still there before old backups are removed."
   },
   "retryFailed": {
-    "button": "Tentar novamente",
-    "started": "Backup iniciado."
+    "button": "Try again",
+    "started": "Backup started."
   },
-  "volumeRestoreNote": "O app é parado enquanto os arquivos são substituídos e depois iniciado novamente. Se a restauração falhar, os arquivos atuais são recolocados.",
+  "volumeRestoreNote": "The app is stopped while files are replaced, then started again. If the restore fails, the current files are put back.",
   "health": {
-    "title": "Saúde dos backups",
-    "description": "Todos os bancos de dados e volumes de apps com backup, agrupados por app. Um backup só conta depois que uma restauração dele for comprovada.",
-    "loadFailed": "Não foi possível carregar a saúde dos backups: {{error}}",
-    "empty": "Nenhum recurso com backup ainda. Agende ou dispare um backup na página do banco de dados ou do volume do app.",
-    "databasesGroup": "Bancos de dados",
+    "title": "Backup health",
+    "description": "Every backed up database and app volume, grouped by app. A backup only counts once a restore of it has been proven to work.",
+    "loadFailed": "Could not load backup health: {{error}}",
+    "empty": "No backed up resources yet. Schedule or trigger a backup from a database's or app volume's own page.",
+    "databasesGroup": "Databases",
     "appGroup": "App {{name}}",
     "columns": {
-      "resource": "Recurso",
-      "state": "Estado",
-      "lastBackup": "Último backup",
-      "lastRestore": "Última restauração verificada",
-      "size": "Tamanho",
-      "nextRun": "Próxima execução",
-      "actions": "Ações"
+      "resource": "Resource",
+      "state": "State",
+      "lastBackup": "Last backup",
+      "lastRestore": "Last verified restore",
+      "size": "Size",
+      "nextRun": "Next run",
+      "actions": "Actions"
     },
     "state": {
-      "healthy": "Saudável",
-      "warning": "Precisa de atenção",
-      "failing": "Falhando",
-      "unverified": "Com backup, restauração não testada",
-      "unprotected": "Sem backup"
+      "healthy": "Healthy",
+      "warning": "Needs attention",
+      "failing": "Failing",
+      "unverified": "Backed up, restore not tested",
+      "unprotected": "No backup"
     },
-    "never": "Nunca verificado",
-    "none": "Nenhum ainda",
-    "notScheduled": "Não agendado",
-    "encrypted": "Criptografado",
-    "notEncrypted": "Não criptografado",
+    "never": "Never verified",
+    "none": "None yet",
+    "notScheduled": "Not scheduled",
+    "encrypted": "Encrypted",
+    "notEncrypted": "Not encrypted",
     "backups": "{{count}} backups",
-    "restoreProven": "Restauração comprovada {{when}}",
-    "drillFailed": "O último teste falhou",
-    "runDrill": "Comprovar restauração",
-    "drillStarted": "Teste de restauração iniciado",
-    "drillStartedDescription": "Ele restaura em um recurso temporário, valida e o destrói. Os resultados aparecem no histórico de testes.",
-    "drillFailedToast": "Não foi possível iniciar o teste de restauração",
-    "restore": "Restaurar",
-    "restoreDatabase": "Opções de restauração",
-    "policy": "Política"
+    "restoreProven": "Restore proven {{when}}",
+    "drillFailed": "Last drill failed",
+    "runDrill": "Prove restore",
+    "drillStarted": "Restore drill started",
+    "drillStartedDescription": "It restores into a scratch resource, validates it and destroys it. Results appear in the drill history.",
+    "drillFailedToast": "Could not start the restore drill",
+    "restore": "Restore",
+    "restoreDatabase": "Restore options",
+    "policy": "Policy"
   },
   "encryption": {
-    "on": "Novos backups de volume são compactados e criptografados neste servidor antes do envio. Chave pública: {{key}}",
-    "off": "Novos backups de volume são compactados, mas não criptografados. Qualquer pessoa com acesso ao bucket pode lê-los.",
-    "keyHint": "Guarde uma cópia do arquivo de chave (APP_BACKUP_ENCRYPTION_KEY_FILE, por padrão backup-encryption.key no diretório de dados) fora deste servidor, ou os backups criptografados não poderão ser restaurados após um desastre.",
-    "column": "Criptografia",
-    "badge": "Criptografado"
+    "on": "New volume backups are compressed and encrypted on this server before upload. Public key: {{key}}",
+    "off": "New volume backups are compressed but not encrypted. Anyone with bucket access can read them.",
+    "keyHint": "Keep a copy of the key file (APP_BACKUP_ENCRYPTION_KEY_FILE, default backup-encryption.key in the data directory) somewhere off this server, or encrypted backups cannot be restored after a disaster.",
+    "column": "Encryption",
+    "badge": "Encrypted"
   },
   "protection": {
-    "title": "Proteção do bucket",
-    "check": "Verificar buckets",
-    "checking": "Verificando...",
-    "checkFailed": "Não foi possível sondar os buckets de backup",
-    "locked": "Object lock ativado",
-    "versioned": "Versionamento ativado",
-    "open": "Qualquer pessoa com a chave pode excluir backups",
-    "probeError": "Não foi possível inspecionar este bucket: {{error}}",
-    "target": "Destino {{id}}"
+    "title": "Bucket protection",
+    "check": "Check buckets",
+    "checking": "Checking...",
+    "checkFailed": "Could not probe the backup buckets",
+    "locked": "Object lock is on",
+    "versioned": "Versioning is on",
+    "open": "Anyone with the key can delete backups",
+    "probeError": "Could not inspect this bucket: {{error}}",
+    "target": "Target {{id}}"
   },
   "restoreWizard": {
-    "title": "Restaurar {{app}}/{{volume}}",
-    "description": "As restaurações sempre vão para um novo volume. O volume existente nunca é sobrescrito.",
-    "stepBackup": "Escolha um backup",
+    "title": "Restore {{app}}/{{volume}}",
+    "description": "Restores always go into a new volume. The existing volume is never overwritten.",
+    "stepBackup": "Choose a backup",
     "backup": "Backup",
-    "noBackups": "Não há nenhum backup bem-sucedido deste volume para restaurar.",
-    "destination": "Destino",
-    "sameApp": "Um novo volume ao lado do original",
-    "otherApp": "Um novo volume para outro app",
-    "targetApp": "Nome do app",
-    "targetAppHint": "O volume recebe um nome que faz o deploy deste app montar os dados restaurados.",
+    "noBackups": "There is no succeeded backup of this volume to restore.",
+    "destination": "Destination",
+    "sameApp": "A new volume next to the original",
+    "otherApp": "A new volume for another app",
+    "targetApp": "App name",
+    "targetAppHint": "The volume is named so that deploying this app mounts the restored data.",
     "node": "Node",
-    "sameNode": "Mesmo node do app",
-    "newName": "Nome do volume",
-    "newNameHint": "O nome deve começar com {{prefix}}, senão a restauração é recusada. Vazio gera um nome que o app não consegue montar.",
-    "summary": "Restaurar o backup {{backup}} em um novo volume {{name}} no node {{node}}.",
-    "generatedName": "um nome gerado",
-    "next": "Avançar",
-    "back": "Voltar",
-    "start": "Iniciar restauração",
-    "cancel": "Cancelar",
-    "started": "Restaurando em {{name}}",
-    "startedDescription": "Acompanhe o progresso no histórico de restaurações deste volume.",
-    "failed": "Não foi possível iniciar a restauração",
-    "checkTitle": "Restauração iniciada. Agora verifique seu app.",
-    "checkOpen": "Abra seu app e confirme que ele ainda carrega.",
-    "checkData": "Quando a restauração terminar, confirme que seus dados voltaram em {{name}}.",
-    "checkSwitch": "Aponte o app para {{name}} (a configuração de volume) e faça um novo deploy para usar os dados restaurados.",
-    "checkLink": "Abrir o app",
-    "done": "Concluído"
+    "sameNode": "Same node as the app",
+    "newName": "Volume name",
+    "newNameHint": "The name must start with {{prefix}} or the restore is refused. Empty generates a name the app cannot mount.",
+    "summary": "Restore backup {{backup}} into a new volume {{name}} on {{node}}.",
+    "generatedName": "a generated name",
+    "next": "Next",
+    "back": "Back",
+    "start": "Start restore",
+    "cancel": "Cancel",
+    "started": "Restoring into {{name}}",
+    "startedDescription": "Follow progress in the restore history of this volume.",
+    "failed": "Could not start the restore",
+    "checkTitle": "Restore started. Now check your app.",
+    "checkOpen": "Open your app and make sure it still loads.",
+    "checkData": "Once the restore finishes, confirm your data is back in {{name}}.",
+    "checkSwitch": "Point the app at {{name}} (its volume setting), then redeploy so it uses the restored data.",
+    "checkLink": "Open the app",
+    "done": "Done"
   },
   "useRestored": {
-    "title": "Usar os dados restaurados",
-    "confirm": "Usar os dados restaurados",
-    "close": "Fechar",
-    "goBack": "Voltar ao volume antigo",
-    "restoring": "Restaurando em {{name}}. Você poderá usá-lo no app assim que terminar.",
-    "restoreFailed": "A restauração falhou e o app não foi alterado. {{error}}",
-    "checking": "Verificando o app e o volume restaurado...",
-    "explain": "{{app}} vai montar o volume restaurado em {{path}} e reiniciar.",
-    "now": "Agora",
-    "after": "Depois",
-    "kept": "{{from}} é mantido, não excluído. Você pode voltar a ele.",
-    "lost": "O que foi gravado em {{from}} depois do backup não está no volume restaurado.",
-    "schedule": "O agendamento de backup é copiado para o novo volume e pausado em {{from}}. As faixas de retenção e os hooks não são copiados.",
-    "copyPaused": "O agendamento de backup de {{from}} está pausado, então os backups de {{to}} também ficam pausados. Quando o app usar {{to}}, retome-os na aba Volumes.",
-    "declared": "Aviso: um deploy posterior de um app.yaml ou arquivo compose que declara {{from}} monta o volume antigo de novo e deixa o agendamento de backup dele pausado. Renomeie para {{to}} lá primeiro.",
-    "ackDeclared": "Nenhum app.yaml ou arquivo compose ainda declara {{from}}, ou eu já o renomeei lá.",
-    "working": "Reiniciando {{app}} e aguardando até que funcione. Mantenha esta página aberta.",
-    "switched": "{{app}} agora roda com {{name}}.",
-    "unverified": "{{app}} foi configurado com {{name}} e reiniciado, mas o servidor não conseguiu mostrar qual volume os contêineres montam. Confira manualmente.",
-    "scheduleNotCopied": "O agendamento de backup de {{from}} está pausado e não foi totalmente copiado para {{to}}. Confira ou configure o agendamento de {{to}}.",
-    "pausedSchedule": "O agendamento de backup de {{volume}} continua pausado. Retome-o na aba Volumes quando o app usar esse volume.",
-    "backLater": "Para voltar depois, remova o volume restaurado nas configurações de volumes do app, adicione {{from}} em {{path}} e reinicie o app. Depois retome o agendamento de backup, se havia um.",
-    "wrongName": "O app não consegue montar este nome. Restaure de novo com um nome que comece com {{prefix}}.",
+    "title": "Use restored data",
+    "confirm": "Use restored data",
+    "close": "Close",
+    "goBack": "Go back to the old volume",
+    "restoring": "Restoring into {{name}}. You can use it in the app as soon as it finishes.",
+    "restoreFailed": "The restore failed, so the app was not changed. {{error}}",
+    "checking": "Checking the app and the restored volume...",
+    "explain": "{{app}} will mount the restored volume at {{path}} and restart.",
+    "now": "Now",
+    "after": "After",
+    "kept": "{{from}} is kept, not deleted. You can go back to it.",
+    "lost": "Anything written to {{from}} since the backup is not in the restored volume.",
+    "schedule": "The backup schedule is copied to the new volume and paused on {{from}}. Retention buckets and hooks are not copied.",
+    "copyPaused": "The backup schedule of {{from}} is paused, so backups of {{to}} are paused too. Once the app uses {{to}}, resume them on the app's Volumes tab.",
+    "declared": "Warning: a later deploy of an app.yaml or compose file that declares {{from}} mounts the old volume again and leaves its backup schedule paused. Rename it to {{to}} there first.",
+    "ackDeclared": "No app.yaml or compose file still declares {{from}}, or I renamed it there.",
+    "working": "Restarting {{app}} and waiting until it runs. Keep this page open.",
+    "switched": "{{app}} now runs on {{name}}.",
+    "unverified": "{{app}} was set to {{name}} and restarted, but the server could not show which volume its containers mount. Check it by hand.",
+    "scheduleNotCopied": "The backup schedule of {{from}} is paused and was not fully copied to {{to}}. Check or set the schedule of {{to}}.",
+    "pausedSchedule": "The backup schedule of {{volume}} is still paused. Resume it on the app's Volumes tab once the app uses that volume.",
+    "backLater": "To go back later, remove the restored volume in the app's volume settings, add {{from}} at {{path}} and restart the app. Then resume its backup schedule if it had one.",
+    "wrongName": "The app cannot mount this name. Restore again with a name that starts with {{prefix}}.",
     "refused": {
-      "name": "{{app}} não consegue montar um volume chamado {{name}}. Restaure de novo e mantenha o nome sugerido.",
-      "notAttached": "O app não usa mais este volume.",
-      "alreadyUsed": "O app já usa {{name}}.",
-      "stack": "{{app}} pertence a uma stack compose. O arquivo compose decide qual volume é montado.",
-      "managed": "{{app}} é gerenciado por um arquivo de stack. Altere o volume lá.",
-      "missing": "{{name}} não foi encontrado no servidor deste app, ou esse servidor não pôde ser verificado. O app não foi alterado.",
-      "changed": "Os volumes ou o servidor do app mudaram desde que isto foi exibido. Feche e tente de novo.",
-      "spread": "{{app}} roda em vários servidores e o volume restaurado está em apenas um deles.",
-      "stopped": "{{app}} está parado. Inicie-o e tente de novo.",
-      "oneShot": "{{app}} roda até concluir, então a troca executaria a tarefa de novo. O volume não foi alterado.",
-      "pending": "{{app}} tem alterações salvas ainda não aplicadas, então o volume não foi alterado. Aplique-as, espere o app rodar e tente de novo.",
-      "unreadable": "Você não tem acesso a uma stack à qual {{app}} pode pertencer, então o app não foi alterado. Peça a alguém com acesso.",
-      "notStarted": "O app não iniciou com {{to}}. {{detail}}",
-      "timeout": "O app não rodou com {{to}} a tempo.",
-      "undone": "{{detail}} O app voltou para {{from}}.",
-      "restartNeeded": "{{detail}} O app voltou para {{from}}, mas talvez ainda rode com {{to}}. Reinicie-o.",
-      "halfway": "{{detail}} Não foi possível recolocar {{from}}, então o app pode montar {{to}} na próxima reinicialização. Confira as configurações de volumes."
+      "name": "{{app}} cannot mount a volume named {{name}}. Restore again and keep the suggested name.",
+      "notAttached": "The app no longer uses this volume.",
+      "alreadyUsed": "The app already uses {{name}}.",
+      "stack": "{{app}} belongs to a compose stack. Its compose file decides which volume it mounts.",
+      "managed": "{{app}} is managed by a stack file. Change the volume there.",
+      "missing": "{{name}} was not found on the server this app runs on, or that server could not be checked. The app was not changed.",
+      "changed": "The app's volumes or server changed since this was shown. Close and try again.",
+      "spread": "{{app}} runs on several servers, and the restored volume is only on one of them.",
+      "stopped": "{{app}} is stopped. Start it, then try again.",
+      "oneShot": "{{app}} runs to completion, so switching would run its job again. Its volume was not changed.",
+      "pending": "{{app}} has saved changes that are not applied yet, so its volume was not changed. Apply them, wait until the app runs, then try again.",
+      "unreadable": "You may not read a stack that {{app}} could belong to, so the app was not changed. Ask someone with access to it.",
+      "notStarted": "The app did not start on {{to}}. {{detail}}",
+      "timeout": "The app did not run on {{to}} in time.",
+      "undone": "{{detail}} The app was set back to {{from}}.",
+      "restartNeeded": "{{detail}} The app was set back to {{from}} but may still run on {{to}}. Restart it.",
+      "halfway": "{{detail}} {{from}} could not be put back, so the app may mount {{to}} at its next restart. Check its volume settings."
     }
   },
   "policy": {
-    "title": "Política de backup de {{app}}/{{volume}}",
-    "description": "As contagens de retenção mantêm o backup mais recente de cada um dos últimos N dias, semanas e meses. Os hooks rodam dentro do container do app.",
-    "daily": "Manter diários",
-    "weekly": "Manter semanais",
-    "monthly": "Manter mensais",
-    "retentionHint": "0 desativa uma faixa. As contagens se combinam com os limites de manter os últimos e de idade do próprio agendamento.",
-    "preHook": "Comando antes do backup",
-    "preHookHint": "Uma saída diferente de zero faz o backup falhar, para que um volume inconsistente nunca seja arquivado.",
-    "hooksHidden": "Os comandos dos hooks estão ocultos porque alterá-los exige a permissão write:sensitive.",
-    "postHook": "Comando depois do backup",
-    "pause": "Pausar o app enquanto o arquivo é transmitido",
-    "pauseHint": "Congela todos os processos no container para que os arquivos não mudem durante o arquivamento. O app fica indisponível até o envio terminar.",
-    "save": "Salvar política",
-    "saved": "Política de backup salva",
-    "failed": "Não foi possível salvar a política de backup",
-    "loadFailed": "Não foi possível carregar a política de backup: {{error}}",
+    "title": "Backup policy for {{app}}/{{volume}}",
+    "description": "Retention counts keep the newest backup of each of the last N days, weeks and months. Hooks run inside the app container.",
+    "daily": "Keep daily",
+    "weekly": "Keep weekly",
+    "monthly": "Keep monthly",
+    "retentionHint": "0 turns a bucket off. Counts combine with the schedule's own keep-last and age limits.",
+    "preHook": "Command before backup",
+    "preHookHint": "A non-zero exit fails the backup, so an inconsistent volume is never archived.",
+    "hooksHidden": "Hook commands are hidden because changing them needs the write:sensitive ability.",
+    "postHook": "Command after backup",
+    "pause": "Pause the app while the archive streams",
+    "pauseHint": "Freezes every process in the container so files cannot change mid-archive. The app is unavailable until the upload finishes.",
+    "save": "Save policy",
+    "saved": "Backup policy saved",
+    "failed": "Could not save the backup policy",
+    "loadFailed": "Could not load the backup policy: {{error}}",
     "preview": {
       "summary": "{{count}} backups would be deleted, {{size}} freed",
       "delete": "would be deleted",
       "keep": "kept: {{why}}"
     },
-    "excludes": "Deixar fora dos backups",
-    "excludesHint": "Um caminho de pasta ou arquivo por linha, relativo ao volume. * é o único curinga. Uma restauração substitui o volume inteiro e esses arquivos somem: liste apenas o que o app consegue recriar.",
-    "excludesCheck": "Verificar tamanho",
-    "excludesChecking": "Verificando...",
-    "excludesResult": "Deixa de fora {{size}} de {{total}}",
-    "excludesNoMatch": "não corresponde a nada agora",
-    "excludesFiles": "Arquivos: {{count}}, {{size}}"
+    "excludes": "Leave out of backups",
+    "excludesHint": "One folder or file path per line, relative to the volume. * is the only wildcard. A restore replaces the whole volume, so these files are gone after it: list only what the app can rebuild.",
+    "excludesCheck": "Check size",
+    "excludesChecking": "Checking...",
+    "excludesResult": "Leaves out {{size}} of {{total}}",
+    "excludesNoMatch": "matches nothing right now",
+    "excludesFiles": "Files: {{count}}, {{size}}"
   },
   "drills": {
-    "title": "Testes de restauração",
-    "description": "Restaurações agendadas e manuais em recursos temporários. Um teste com falha dispara o alerta restore_drill_failed.",
-    "empty": "Nenhum teste foi executado ainda. Por padrão, os testes rodam automaticamente uma vez por semana.",
-    "loadFailed": "Não foi possível carregar os testes: {{error}}",
+    "title": "Restore drills",
+    "description": "Scheduled and manual restores into scratch resources. A failed drill raises the restore_drill_failed alert.",
+    "empty": "No drills have run yet. Drills run automatically once a week by default.",
+    "loadFailed": "Could not load drills: {{error}}",
     "columns": {
-      "resource": "Recurso",
-      "trigger": "Origem",
-      "result": "Resultado",
-      "checks": "Verificações",
-      "took": "Duração",
-      "started": "Início"
+      "resource": "Resource",
+      "trigger": "Trigger",
+      "result": "Result",
+      "checks": "Checks",
+      "took": "Took",
+      "started": "Started"
     },
     "status": {
-      "running": "Em execução",
-      "passed": "Aprovado",
-      "failed": "Falhou",
-      "canceled": "Cancelado",
-      "unverified": "restaurado, conteúdo não verificado"
+      "running": "Running",
+      "passed": "Passed",
+      "failed": "Failed",
+      "canceled": "Canceled",
+      "unverified": "restored, content unverified"
     },
     "trigger": {
       "manual": "Manual",
-      "scheduled": "Agendado"
+      "scheduled": "Scheduled"
     },
     "check": {
-      "object": "Objeto presente",
+      "object": "Object present",
       "checksum": "Checksum",
-      "restore": "Restaurado",
-      "content": "Conteúdo"
+      "restore": "Restored",
+      "content": "Content"
     },
-    "stage": "Falhou em {{stage}}",
-    "files": "{{count}} arquivos",
-    "tables": "{{count}} tabelas",
-    "shortDescription": "Restaurações em recursos temporários comprovam que um backup funciona.",
-    "showAll": "Mostrar todos ({{count}})",
-    "showLess": "Mostrar menos",
-    "exportCsv": "Exportar CSV",
-    "exporting": "Exportando...",
-    "exportFailed": "Não foi possível exportar os testes."
+    "stage": "Failed at {{stage}}",
+    "files": "{{count}} files",
+    "tables": "{{count}} tables",
+    "shortDescription": "Restores into scratch resources prove a backup works.",
+    "showAll": "Show all {{count}}",
+    "showLess": "Show fewer",
+    "exportCsv": "Export CSV",
+    "exporting": "Exporting...",
+    "exportFailed": "Could not export drills."
   },
   "history": {
-    "title": "Todas as tentativas de backup",
-    "description": "Todas as tentativas de todos os bancos de dados e volumes de apps, das mais recentes às mais antigas."
+    "title": "All backup attempts",
+    "description": "Every attempt across every database and app volume, newest first."
   },
   "page": {
     "title": "Backups",
-    "helpLabel": "Guia de backups e armazenamento",
-    "description": "O que está protegido, o que não está e um só lugar para corrigir.",
-    "loadFailed": "Não foi possível carregar a cobertura de backups: {{error}}",
-    "loadFailedHint": "Verifique se o servidor está acessível e tente novamente.",
-    "retry": "Tentar novamente",
-    "noResourcesTitle": "Nada para fazer backup ainda",
-    "noResourcesDescription": "Bancos de dados e volumes de apps aparecem aqui assim que você os cria.",
-    "manageTargets": "Gerenciar destinos de backup"
+    "helpLabel": "Backups and storage guide",
+    "description": "What is protected, what is not, and one place to fix it.",
+    "loadFailed": "Could not load backup coverage: {{error}}",
+    "loadFailedHint": "Check that the server is reachable, then try again.",
+    "retry": "Retry",
+    "noResourcesTitle": "Nothing to back up yet",
+    "noResourcesDescription": "Databases and app volumes show up here as soon as you create them.",
+    "manageTargets": "Manage backup targets"
   },
   "summary": {
-    "protected": "{{protected}} de {{total}} recursos protegidos",
+    "protected": "{{protected}} of {{total}} resources protected",
     "headline": {
-      "empty": "Nenhum banco de dados ou volume de app ainda.",
-      "allVerified": "Todos os recursos têm backup e uma restauração foi comprovada.",
-      "someUnprotected_one": "{{count}} recurso não tem agendamento de backup.",
-      "someUnprotected_many": "{{count}} recursos não têm agendamento de backup.",
-      "someUnprotected_other": "{{count}} recursos não têm agendamento de backup.",
-      "failing": "Os backups estão falhando em {{failing}} deles. Corrija esses primeiro.",
-      "unverified": "Há backup, mas ainda não foi comprovada uma restauração de todos os recursos."
+      "empty": "No databases or app volumes yet.",
+      "allVerified": "Every resource is backed up and a restore has been proven.",
+      "failing": "Backups are failing for {{failing}} of them. Fix those first.",
+      "unverified": "Backed up, but a restore has not been proven for every resource yet.",
+      "someUnprotected_one": "{{count}} resource has no backup schedule.",
+      "someUnprotected_other": "{{count}} resources have no backup schedule."
     },
-    "protectEverything": "Proteger tudo",
-    "lastVerified": "Última restauração verificada",
-    "nextRun": "Próxima execução",
-    "storage": "Armazenamento usado",
-    "singleCopy": "Apenas uma cópia"
+    "protectEverything": "Protect everything",
+    "lastVerified": "Last verified restore",
+    "nextRun": "Next run",
+    "storage": "Storage used",
+    "singleCopy": "Only one copy"
   },
   "coverage": {
     "filter": {
-      "all": "Todos ({{n}})",
-      "unprotected": "Sem proteção ({{n}})",
-      "noneUnprotected": "Tudo está protegido."
+      "all": "All ({{n}})",
+      "unprotected": "Not protected ({{n}})",
+      "noneUnprotected": "Everything is protected."
     },
     "state": {
-      "verified": "Protegido e verificado",
-      "unverified": "Protegido, não verificado",
-      "never_ran": "Agendado, nunca executado",
-      "failing": "Backups falhando",
-      "unprotected": "Não protegido"
+      "verified": "Protected and verified",
+      "unverified": "Protected, not verified",
+      "never_ran": "Scheduled, never ran",
+      "failing": "Backups failing",
+      "unprotected": "Not protected"
     },
-    "lastBackup": "Último backup",
-    "lastRestore": "Restauração verificada",
-    "nextRun": "Próxima execução",
-    "size": "Tamanho",
-    "copies": "Cópias",
-    "lastDrill": "Último teste",
-    "unknownPlace": "Destino desconhecido",
+    "lastBackup": "Last backup",
+    "lastRestore": "Verified restore",
+    "nextRun": "Next run",
+    "size": "Size",
+    "copies": "Copies",
+    "lastDrill": "Last drill",
+    "unknownPlace": "Unknown destination",
     "copyStatus": {
-      "pending": "{{name}}: aguardando",
-      "copying": "{{name}}: copiando",
-      "failed": "{{name}}: falha na cópia"
+      "pending": "{{name}}: waiting",
+      "copying": "{{name}}: copying",
+      "failed": "{{name}}: copy failed"
     },
     "drill": {
-      "passed": "Aprovado {{date}}",
-      "failed": "Falhou {{date}}"
+      "passed": "Passed {{date}}",
+      "failed": "Failed {{date}}"
     }
   },
   "row": {
     "kind": {
-      "database": "Banco de dados",
+      "database": "Database",
       "volume": "Volume"
     },
-    "scratch": "Temporário",
-    "protect": "Proteger",
-    "protected": "{{name}} agora está agendado",
-    "protectFailed": "Não foi possível proteger {{name}}",
-    "backupNow": "Fazer backup agora",
-    "backupStarted": "Backup de {{name}} iniciado",
-    "backupFailed": "Não foi possível iniciar um backup de {{name}}"
+    "scratch": "Scratch",
+    "protect": "Protect",
+    "protected": "{{name}} is now scheduled",
+    "protectFailed": "Could not protect {{name}}",
+    "backupNow": "Back up now",
+    "backupStarted": "Backup of {{name}} started",
+    "backupFailed": "Could not start a backup of {{name}}"
   },
   "target": {
-    "formLabel": "Conectar um destino de backup",
-    "providerLabel": "Provedor",
-    "connected": "Destino \"{{name}}\" conectado",
-    "connect": "Conectar destino",
-    "connecting": "Conectando...",
+    "formLabel": "Connect a backup destination",
+    "providerLabel": "Provider",
+    "connected": "Destination \"{{name}}\" connected",
+    "connect": "Connect destination",
+    "connecting": "Connecting...",
     "preset": {
       "r2": {
         "name": "Cloudflare R2",
-        "hint": "Sem taxas de saída"
+        "hint": "No egress fees"
       },
       "b2": {
         "name": "Backblaze B2",
-        "hint": "Armazenamento frio barato"
+        "hint": "Cheap cold storage"
       },
       "wasabi": {
         "name": "Wasabi",
-        "hint": "Preço fixo por TB"
+        "hint": "Flat per-TB pricing"
       },
       "aws": {
         "name": "AWS S3",
-        "hint": "Região e chaves"
+        "hint": "Region and keys"
       },
       "gcs": {
         "name": "Google Cloud Storage",
-        "hint": "Interoperabilidade S3, chaves HMAC"
+        "hint": "S3 interoperability, HMAC keys"
       },
       "spaces": {
         "name": "DigitalOcean Spaces",
-        "hint": "Armazenamento compatível com S3 com CDN"
+        "hint": "S3-compatible storage with a CDN"
       },
       "hetzner": {
         "name": "Hetzner Object Storage",
-        "hint": "Hospedado na UE, baixo custo"
+        "hint": "EU hosted, low cost"
       },
       "scaleway": {
         "name": "Scaleway",
-        "hint": "Armazenamento de objetos na UE"
+        "hint": "EU object storage"
       },
       "ovh": {
         "name": "OVHcloud",
-        "hint": "Compatível com S3, regiões da UE"
+        "hint": "S3 compatible, EU regions"
       },
       "vultr": {
         "name": "Vultr Object Storage",
-        "hint": "Regiões globais"
+        "hint": "Global regions"
       },
       "minio": {
         "name": "MinIO",
-        "hint": "Seu próprio servidor S3"
+        "hint": "Your own S3 server"
       },
       "local": {
-        "name": "Disco local",
-        "hint": "Mesma máquina, não é seguro"
+        "name": "Local disk",
+        "hint": "Same machine, not safe"
       }
     },
-    "fieldsUnavailable": "Não foi possível carregar os campos do formulário. Recarregue a página e tente novamente.",
-    "localRootHint": "Armazenado em {{root}}. Informe uma pasta dentro dele.",
-    "localWarning": "Backups armazenados no próprio disco desta máquina se perdem junto com ela. Eles protegem contra um deploy ruim ou uma tabela excluída, não contra um disco morto, ransomware ou um servidor excluído. Use para experimentar e depois adicione um destino externo.",
+    "fieldsUnavailable": "The form fields could not be loaded. Reload the page and try again.",
+    "localRootHint": "Stored under {{root}}. Enter a folder inside it.",
+    "localWarning": "Backups stored on this machine's own disk are lost with the machine. They protect against a bad deploy or a deleted table, not against a dead disk, ransomware or a deleted server. Use this to try things out, then add an off-site destination.",
     "field": {
-      "name": "Nome",
+      "name": "Name",
       "bucket": "Bucket",
-      "region": "Região",
+      "region": "Region",
       "endpoint": "Endpoint",
-      "accessKeyId": "ID da chave de acesso",
-      "secretAccessKey": "Chave de acesso secreta"
+      "accessKeyId": "Access key ID",
+      "secretAccessKey": "Secret access key"
     },
     "placeholder": {
-      "name": "ex.: backups-externos"
+      "name": "e.g. offsite-backups"
     },
-    "missing": "{{field}} é obrigatório.",
+    "missing": "{{field}} is required.",
     "savedKey": {
-      "label": "Chave salva",
-      "newKey": "Inserir uma nova chave",
-      "fullAccount": "Esta é uma chave completa da conta. Ela acessa todos os buckets, não apenas este.",
-      "backupOnly": "Aqui só é possível reutilizar chaves já salvas em um destino de backup.",
-      "createKey": "Criar uma chave de armazenamento"
+      "label": "Saved key",
+      "newKey": "Enter a new key",
+      "fullAccount": "This is a full account key. It reaches every bucket, not only this one.",
+      "backupOnly": "Only keys already saved with a backup destination can be reused here.",
+      "createKey": "Create a storage key"
     }
   },
   "protectAll": {
-    "title": "Proteger tudo",
-    "description": "Agende um backup para cada recurso que não tem nenhum. Nada muda até você aplicar.",
-    "destination": "Destino",
-    "addDestination": "Adicionar outro destino",
-    "schedule": "Agendamento e retenção",
-    "cron": "Agendamento cron",
-    "cronInvalid": "Isto não é um agendamento cron: use 5 campos, por exemplo 0 3 * * *.",
-    "fixToContinue": "Corrija o agendamento ou o número de backups a manter para continuar.",
-    "retain": "Backups a manter",
-    "includeScratch_one": "Proteger também {{count}} recurso temporário (previews e canários)",
-    "includeScratch_many": "Proteger também {{count}} recursos temporários (previews e canários)",
-    "includeScratch_other": "Proteger também {{count}} recursos temporários (previews e canários)",
-    "plan": "O que vai mudar",
-    "planning": "Calculando o plano...",
-    "nothingToDo": "Todos os recursos já têm um agendamento.",
+    "title": "Protect everything",
+    "description": "Schedule a backup for every resource that has none. Nothing changes until you apply.",
+    "destination": "Destination",
+    "addDestination": "Add another destination",
+    "schedule": "Schedule and retention",
+    "cron": "Cron schedule",
+    "cronInvalid": "This is not a cron schedule: use 5 fields, for example 0 3 * * *.",
+    "fixToContinue": "Fix the schedule or the number of backups to keep to continue.",
+    "retain": "Backups to keep",
+    "plan": "What will change",
+    "planning": "Working out the plan...",
+    "nothingToDo": "Every resource already has a schedule.",
     "kind": {
-      "database": "Banco de dados",
+      "database": "Database",
       "volume": "Volume"
     },
-    "cancel": "Cancelar",
-    "applying": "Aplicando...",
-    "apply_one": "Proteger {{count}} recurso",
-    "apply_many": "Proteger {{count}} recursos",
-    "apply_other": "Proteger {{count}} recursos",
-    "done_one": "{{count}} recurso agendado",
-    "done_many": "{{count}} recursos agendados",
-    "done_other": "{{count}} recursos agendados",
-    "someFailed_one": "{{count}} não pôde ser agendado.",
-    "someFailed_many": "{{count}} não puderam ser agendados.",
-    "someFailed_other": "{{count}} não puderam ser agendados.",
+    "cancel": "Cancel",
+    "applying": "Applying...",
     "controlPlane": {
-      "off": "O próprio Levelrail: a cópia fora do servidor está desligada",
-      "setUp": "Configurar"
-    }
+      "off": "Levelrail itself: off-box copy is off",
+      "setUp": "Set up"
+    },
+    "includeScratch_one": "Also protect {{count}} scratch resource (previews and canaries)",
+    "includeScratch_other": "Also protect {{count}} scratch resources (previews and canaries)",
+    "apply_one": "Protect {{count}} resource",
+    "apply_other": "Protect {{count}} resources",
+    "done_one": "{{count}} resource scheduled",
+    "done_other": "{{count}} resources scheduled",
+    "someFailed_one": "{{count}} could not be scheduled.",
+    "someFailed_other": "{{count}} could not be scheduled."
+  },
+  "sameDisk": {
+    "title": "If this server dies, backups die too.",
+    "body": "Every backup target is on this server's own disk. Connect storage somewhere else to keep a copy that survives.",
+    "connect": "Connect storage"
   },
   "safety": {
-    "title": "Criptografia e segurança do bucket",
-    "encrypted": "Criptografado",
-    "notEncrypted": "Não criptografado",
-    "copied": "Chave pública copiada",
-    "copyFailed": "Não foi possível copiar a chave pública",
-    "keyDetails": "Detalhes da chave e armazenamento externo",
-    "keyHint": "Guarde a chave privada (APP_BACKUP_ENCRYPTION_KEY_FILE, por padrão backup-encryption.key no diretório de dados) em um gerenciador de senhas ou em outra máquina. Sem ela, os backups criptografados não podem ser restaurados após um desastre.",
-    "copyKey": "Copiar chave pública",
-    "keyNotStored": "Você não confirmou que a chave privada está guardada fora deste servidor. Se este servidor for perdido, estes backups também serão.",
-    "ack": "Guardei fora deste servidor",
-    "ackFailed": "Não foi possível salvar a confirmação",
-    "later": "Lembrar mais tarde"
+    "title": "Encryption and bucket safety",
+    "encrypted": "Encrypted",
+    "notEncrypted": "Not encrypted",
+    "copied": "Public key copied",
+    "copyFailed": "Could not copy the public key",
+    "keyDetails": "Key details and off-box storage",
+    "keyHint": "Keep the private key (APP_BACKUP_ENCRYPTION_KEY_FILE, default backup-encryption.key in the data directory) in a password manager or another machine. Without it, encrypted backups cannot be restored after a disaster.",
+    "copyKey": "Copy public key",
+    "keyNotStored": "You have not confirmed that the private key is stored off this server. If this server is lost, so are these backups.",
+    "ack": "I stored it off this server",
+    "ackFailed": "Could not save the confirmation",
+    "later": "Remind me later"
   },
   "deleteData": {
-    "label": "Excluir também os dados",
-    "databaseHint": "Remove o volume de dados junto com o banco de dados. Sem isso, o volume é mantido e listado em Dados órfãos na página Backups.",
-    "appHint": "Remove os volumes do app junto com o app. Sem isso, eles são mantidos e listados em Dados órfãos na página Backups.",
-    "warning": "Os dados são destruídos e não podem ser recuperados, a menos que exista um backup.",
-    "lastBackup": "Último backup bem-sucedido: {{when}}",
-    "noBackup": "Ainda não há backup bem-sucedido.",
-    "backupNow": "Fazer backup agora",
-    "running": "Fazendo backup. A exclusão é liberada quando terminar.",
-    "succeeded": "Backup concluído.",
-    "failed": "O backup falhou.",
-    "waive": "Excluir sem este backup"
+    "label": "Also delete the data",
+    "databaseHint": "Removes the data volume with the database. Without this, the volume is kept and listed under Orphaned data on the Backups page.",
+    "appHint": "Removes the app's volumes with the app. Without this, they are kept and listed under Orphaned data on the Backups page.",
+    "warning": "The data is destroyed and cannot be recovered unless a backup exists.",
+    "lastBackup": "Last good backup: {{when}}",
+    "noBackup": "No good backup yet.",
+    "backupNow": "Back up now",
+    "running": "Backing up. Delete unlocks when it finishes.",
+    "succeeded": "Backup finished.",
+    "failed": "Backup failed.",
+    "waive": "Delete without this backup"
   },
   "firstRun": {
-    "title": "Configurar backups",
+    "title": "Set up backups",
     "step": {
       "destination": {
-        "title": "Adicione um destino",
-        "hint": "Um bucket compatível com S3"
+        "title": "Add a destination",
+        "hint": "An S3-compatible bucket"
       },
       "schedule": {
-        "title": "Escolha um agendamento",
-        "hint": "Diário é um bom padrão"
+        "title": "Pick a schedule",
+        "hint": "Daily is a sound default"
       },
       "verify": {
-        "title": "Comprove uma restauração",
-        "hint": "Um backup só conta quando é restaurado"
+        "title": "Prove a restore",
+        "hint": "A backup counts once it restores"
       }
     }
   },
   "activity": {
-    "failedOnly": "Somente falhas",
-    "noFailed": "Nenhuma execução com falha nas entradas carregadas.",
-    "sizeChange": "{{change}} em relação à anterior",
-    "title": "Atividade recente",
-    "subtitle": "Todas as tentativas, das mais recentes às mais antigas",
-    "empty": "Nenhum backup foi executado ainda.",
-    "loadFailed": "Não foi possível carregar backups mais antigos",
-    "deletedTarget": "Destino excluído",
-    "kind": "Tipo",
-    "resource": "Recurso",
+    "failedOnly": "Failed only",
+    "noFailed": "No failed run in the loaded entries.",
+    "sizeChange": "{{change}} vs previous run",
+    "title": "Recent activity",
+    "subtitle": "Every attempt, newest first",
+    "empty": "No backup has run yet.",
+    "loadFailed": "Could not load older backups",
+    "deletedTarget": "Deleted target",
+    "kind": "Kind",
+    "resource": "Resource",
     "status": "Status",
-    "target": "Destino",
-    "size": "Tamanho",
-    "started": "Início",
-    "verification": "Verificação",
-    "actions": "Ações",
-    "loading": "Carregando...",
-    "loadOlder": "Carregar backups mais antigos",
-    "showAll": "Mostrar toda a atividade",
-    "showLatest": "Mostrar apenas as recentes"
+    "target": "Target",
+    "size": "Size",
+    "started": "Started",
+    "verification": "Verification",
+    "actions": "Actions",
+    "loading": "Loading...",
+    "loadOlder": "Load older backups",
+    "showAll": "Show all activity",
+    "showLatest": "Show latest only"
   },
   "baseSchedule": {
-    "title": "Agendamento de backup base",
-    "description": "Faça backups base com o próprio cron, independente do agendamento de dump. Deixe vazio para fazer um após cada dump agendado.",
-    "cronLabel": "Expressão cron",
+    "title": "Base backup schedule",
+    "description": "Take base backups on their own cron, independent of the dump schedule. Leave empty to take one after each scheduled dump.",
+    "cronLabel": "Cron expression",
     "cronPlaceholder": "0 3 * * 0",
-    "targetLabel": "ID do destino de backup",
-    "targetPlaceholder": "Usa o destino de backup do banco de dados por padrão",
-    "save": "Salvar agendamento",
-    "saving": "Salvando...",
-    "saved": "Agendamento de backup base salvo."
+    "targetLabel": "Backup target ID",
+    "targetPlaceholder": "Defaults to the database backup target",
+    "save": "Save schedule",
+    "saving": "Saving...",
+    "saved": "Base backup schedule saved."
   },
   "tables": {
-    "restores": "Restaurações",
-    "cloneDatabases": "Bancos de dados restaurados como novos",
-    "cloneVolumes": "Volumes restaurados como novos",
-    "pipelineRuns": "Execuções do pipeline",
-    "activity": "Atividade de backup",
+    "restores": "Restores",
+    "cloneDatabases": "Databases restored as new",
+    "cloneVolumes": "Volumes restored as new",
+    "pipelineRuns": "Pipeline runs",
+    "activity": "Backup activity",
     "snapshots": "Backups",
-    "pitrBackups": "Backups base",
-    "pitrRestores": "Restaurações point-in-time"
+    "pitrBackups": "Base backups",
+    "pitrRestores": "Point-in-time restores"
   },
   "suggestion": {
-    "title": "Faça backup deste banco de dados",
-    "description": "Um destino está conectado, mas este banco de dados não tem agendamento. Sugestão: {{schedule}}, mantendo os últimos {{retain}}.",
-    "apply": "Usar a sugestão",
-    "applied": "Backups agendados",
-    "failed": "Não foi possível agendar os backups"
+    "title": "Back this database up",
+    "description": "A destination is connected, but this database has no schedule. Suggested: {{schedule}}, keeping the last {{retain}}.",
+    "apply": "Use the suggestion",
+    "applied": "Backups scheduled",
+    "failed": "Could not schedule backups"
   },
   "banner": {
-    "description": "Proteja bancos de dados e volumes com backups agendados em um armazenamento sob seu controle e depois comprove que eles restauram.",
+    "description": "Protect databases and volumes with scheduled backups to storage you control, then prove they restore.",
     "diagram": {
-      "database": "banco de dados",
-      "storage": "armazenamento",
-      "schedule": "agendamento"
+      "database": "database",
+      "storage": "storage",
+      "schedule": "schedule"
     }
   },
   "volumeGrow": {
-    "title": "Tamanho e crescimento",
+    "title": "Size and growth",
     "size": "Requested size",
     "placeholder": "20G",
-    "check": "Check free disk",
+    "check": "Check room to grow",
     "fits": "Fits on this node",
     "noFit": "Does not fit",
     "used": "Used {{value}}",
     "free": "Node free {{value}}",
     "growth": "Needs {{value}}",
-    "chart": "Tamanho do volume",
-    "usedLabel": "Usado",
-    "range": "Período",
-    "grew": "Aumentou {{value}} nesta janela",
-    "shrank": "Diminuiu {{value}} nesta janela"
+    "chart": "Volume size",
+    "usedLabel": "Used",
+    "range": "Time range",
+    "grew": "Up {{value}} in this window",
+    "shrank": "Down {{value}} in this window"
   },
   "volumeFiles": {
-    "title": "Arquivos",
+    "title": "Files",
     "volume": "Volume",
-    "up": "Subir",
-    "upload": "Enviar arquivo",
-    "loading": "Carregando arquivos",
-    "empty": "Este diretório está vazio.",
-    "emptyHint": "Os arquivos que o app grava neste volume aparecem aqui.",
-    "truncated": "Listagem truncada. Abra um subdiretório para ver o restante.",
-    "download": "Baixar {{name}}",
-    "delete": "Excluir {{name}}",
-    "confirm": "Confirmar",
-    "edit": "Editar {{name}}",
-    "editing": "Editando /{{path}}",
-    "editorLabel": "Conteúdo de {{path}}",
-    "save": "Salvar",
-    "cancel": "Cancelar",
-    "replacePrompt": "{{name}} já existe aqui. Substituir?",
-    "replace": "Substituir",
-    "replaceManyPrompt": "{{total}} destes arquivos já existem aqui. Substituí-los?",
-    "waiting": "Arquivos aguardando depois deste: {{total}}",
-    "dropHint": "Solte arquivos para enviá-los para cá",
-    "root": "Raiz do volume",
-    "filter": "Filtrar esta pasta",
-    "noMatch": "Nada nesta pasta corresponde.",
-    "newFile": "Novo arquivo",
-    "newFileDescription": "Criado nesta pasta. As pastas do caminho são criadas automaticamente.",
-    "newFilePath": "Nome ou caminho do arquivo",
-    "newFileInvalid": "Use um caminho relativo sem \"..\" que não termine em barra.",
-    "newFileCheckFailed": "Não foi possível verificar se o arquivo existe: {{error}}",
-    "continue": "Continuar",
-    "downloadFolder": "Baixar pasta",
-    "downloadFolderNamed": "Baixar a pasta {{name}}",
-    "preparingFolder": "Preparando o download...",
-    "folderTooLarge": "Os backups de volume podem salvar uma pasta deste tamanho."
+    "up": "Up",
+    "upload": "Upload file",
+    "loading": "Loading files",
+    "empty": "This directory is empty.",
+    "emptyHint": "Files the app writes to this volume appear here.",
+    "truncated": "Listing truncated. Open a subdirectory to see the rest.",
+    "download": "Download {{name}}",
+    "delete": "Delete {{name}}",
+    "confirm": "Confirm",
+    "edit": "Edit {{name}}",
+    "editing": "Editing /{{path}}",
+    "editorLabel": "Contents of {{path}}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "replacePrompt": "{{name}} already exists here. Replace it?",
+    "replace": "Replace",
+    "replaceManyPrompt": "{{total}} of these files already exist here. Replace them?",
+    "waiting": "Files waiting after this one: {{total}}",
+    "dropHint": "Drop files to upload them here",
+    "root": "Volume root",
+    "filter": "Filter this folder",
+    "noMatch": "Nothing in this folder matches.",
+    "newFile": "New file",
+    "newFileDescription": "Created in this folder. Folders in the path are made for you.",
+    "newFilePath": "File name or path",
+    "newFileInvalid": "Use a relative path without \"..\" that does not end in a slash.",
+    "newFileCheckFailed": "Could not check for an existing file: {{error}}",
+    "continue": "Continue",
+    "downloadFolder": "Download folder",
+    "downloadFolderNamed": "Download folder {{name}}",
+    "preparingFolder": "Preparing the download...",
+    "folderTooLarge": "Volume backups can save a folder of this size."
   },
   "composeDb": {
-    "title": "Backups de banco de dados",
-    "description": "Serviços de banco de dados detectados neste app compose.",
-    "loadFailed": "Não foi possível carregar os serviços de banco de dados: {{error}}",
-    "notScheduled": "Não agendado",
+    "title": "Database backups",
+    "description": "Database services detected in this compose app.",
+    "loadFailed": "Could not load database services: {{error}}",
+    "notScheduled": "Not scheduled",
     "scheduledSummary": "{{schedule}}, {{retention}}",
-    "paused": "Pausado",
-    "target": "Destino",
-    "targetPlaceholder": "Escolha um destino",
-    "enabled": "Ativado",
-    "retain": "Manter últimos",
-    "retainDays": "Idade máxima (dias)",
-    "save": "Salvar",
-    "saving": "Salvando...",
-    "remove": "Remover",
-    "removing": "Removendo...",
-    "backUpNow": "Fazer backup agora",
-    "starting": "Iniciando...",
-    "noTargets": "Nenhum destino de backup ainda.",
-    "connectTarget": "Conecte um bucket em Configurações",
-    "saved": "Agendamento de backup salvo.",
-    "saveFailed": "Não foi possível salvar o agendamento de backup.",
-    "removed": "Agendamento de backup removido.",
-    "removeFailed": "Não foi possível remover o agendamento de backup.",
-    "started": "Backup iniciado.",
-    "startFailed": "Não foi possível iniciar o backup.",
-    "removeTitle": "Remover o agendamento de backup de {{service}}?",
-    "removeDescription": "Os backups agendados param. Os backups existentes são mantidos.",
-    "runs": "Execuções recentes",
-    "runsHide": "Ocultar execuções",
-    "noRuns": "Nenhum backup ainda.",
-    "runsFailed": "Não foi possível carregar as execuções: {{error}}",
+    "paused": "Paused",
+    "target": "Target",
+    "targetPlaceholder": "Choose a target",
+    "enabled": "Enabled",
+    "retain": "Keep last",
+    "retainDays": "Max age (days)",
+    "save": "Save",
+    "saving": "Saving...",
+    "remove": "Remove",
+    "removing": "Removing...",
+    "backUpNow": "Back up now",
+    "starting": "Starting...",
+    "noTargets": "No backup targets yet.",
+    "connectTarget": "Connect a bucket in Settings",
+    "saved": "Backup schedule saved.",
+    "saveFailed": "Could not save backup schedule.",
+    "removed": "Backup schedule removed.",
+    "removeFailed": "Could not remove backup schedule.",
+    "started": "Backup started.",
+    "startFailed": "Could not start backup.",
+    "removeTitle": "Remove backup schedule for {{service}}?",
+    "removeDescription": "Scheduled backups stop. Existing backups are kept.",
+    "runs": "Recent runs",
+    "runsHide": "Hide runs",
+    "noRuns": "No backups yet.",
+    "runsFailed": "Could not load runs: {{error}}",
     "status": {
-      "running": "Em execução",
-      "succeeded": "Concluído",
-      "failed": "Falhou"
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "failed": "Failed"
     },
-    "restore": "Restaurar",
-    "restoreNeedsRoot": "Somente um administrador pode restaurar um backup de banco de dados.",
-    "restoreTitle": "Restaurar {{service}} a partir deste backup",
-    "restoreWarning": "Isso substitui o banco de dados em produção no local. Um dump de segurança dos dados atuais é feito antes e aparece no histórico de execuções.",
+    "restore": "Restore",
+    "restoreNeedsRoot": "Only an admin can restore a database backup.",
+    "restoreTitle": "Restore {{service}} from this backup",
+    "restoreWarning": "This replaces the live database in place. A safety dump of the current data is taken first and appears in run history.",
     "restoreEngine": "Engine",
-    "restoreObject": "Objeto de backup",
-    "restoreSize": "Tamanho",
-    "restoreLoading": "Verificando o backup...",
-    "restorePhraseLabel": "Digite {{phrase}} para confirmar",
-    "restoreConfirm": "Substituir banco de dados",
-    "restoreStarting": "Iniciando...",
-    "restoreCancel": "Cancelar",
-    "restoreClose": "Fechar",
-    "restoreAccepted": "Restauração iniciada. Dump de segurança: {{id}}. Ela roda em segundo plano, então confira o histórico de execuções e o log de auditoria para ver o resultado.",
-    "pause": "Pausar agendamento",
-    "resume": "Retomar agendamento",
-    "pausedToast": "Agendamento de backup pausado.",
-    "resumedToast": "Agendamento de backup retomado."
+    "restoreObject": "Backup object",
+    "restoreSize": "Size",
+    "restoreLoading": "Checking the backup...",
+    "restorePhraseLabel": "Type {{phrase}} to confirm",
+    "restoreConfirm": "Replace database",
+    "restoreStarting": "Starting...",
+    "restoreCancel": "Cancel",
+    "restoreClose": "Close",
+    "restoreAccepted": "Restore started. Safety dump: {{id}}. It runs in the background, so check run history and the audit log for the outcome.",
+    "pause": "Pause schedule",
+    "resume": "Resume schedule",
+    "pausedToast": "Backup schedule paused.",
+    "resumedToast": "Backup schedule resumed."
   },
   "sftpTarget": {
-    "host": "Servidor",
-    "path": "Diretório remoto",
-    "pathHint": "Caminhos relativos começam no diretório de login do usuário SSH. Caminhos com .. são recusados.",
-    "username": "Usuário SSH",
-    "auth": "Autenticação",
-    "authPassword": "Senha",
-    "authKey": "Chave privada",
-    "password": "Senha",
-    "privateKey": "Chave privada (formato PEM ou OpenSSH)",
-    "passphrase": "Frase secreta da chave (opcional)",
-    "hostKeyTitle": "Chave de host do servidor",
-    "hostKeyHint": "O Levelrail só se conecta a um servidor cuja chave corresponda à que você fixa aqui. Obtenha a chave e compare a impressão digital com a que o responsável pelo servidor lhe passou.",
-    "fetchKey": "Obter chave de host",
-    "fetching": "Obtendo...",
-    "keyType": "Tipo de chave",
-    "fingerprint": "Impressão digital",
-    "confirm": "Conferi esta impressão digital com o servidor"
+    "host": "Server",
+    "path": "Remote directory",
+    "pathHint": "Relative paths start in the login directory of the SSH user. Paths containing .. are refused.",
+    "username": "SSH username",
+    "auth": "Authentication",
+    "authPassword": "Password",
+    "authKey": "Private key",
+    "password": "Password",
+    "privateKey": "Private key (PEM or OpenSSH format)",
+    "passphrase": "Key passphrase (optional)",
+    "hostKeyTitle": "Server host key",
+    "hostKeyHint": "Levelrail only connects to a server whose key matches the one you pin here. Fetch the key, then compare its fingerprint with one you got from the server owner.",
+    "fetchKey": "Fetch host key",
+    "fetching": "Fetching...",
+    "keyType": "Key type",
+    "fingerprint": "Fingerprint",
+    "confirm": "I checked this fingerprint against the server"
   },
   "fields": {
     "backupTarget": {
       "name": {
-        "label": "Nome",
-        "help": "Nome exibido no painel e na CLI."
+        "label": "Name",
+        "help": "Display name shown in the dashboard and the CLI."
       },
       "provider": {
-        "label": "Provedor",
-        "help": "Onde os backups são armazenados."
+        "label": "Provider",
+        "help": "Where the backups are stored."
       },
       "s3": {
         "bucket": {
           "label": "Bucket",
-          "help": "Nome do bucket que recebe os backups."
+          "help": "Name of the bucket that receives the backups."
         },
         "region": {
-          "label": "Região",
-          "help": "Região do bucket. Provedores personalizados a exigem."
+          "label": "Region",
+          "help": "Region of the bucket. Custom providers require it."
         },
         "endpoint": {
           "label": "Endpoint",
-          "help": "URL compatível com S3. R2 e provedores personalizados a exigem."
+          "help": "S3-compatible endpoint URL. R2 and custom providers require it."
         },
         "access_key_id": {
-          "label": "ID da chave de acesso",
-          "help": "Chave de acesso das credenciais."
+          "label": "Access key ID",
+          "help": "Access key of the credentials."
         },
         "secret_access_key": {
-          "label": "Chave de acesso secreta",
-          "help": "Armazenada criptografada e nunca exibida novamente."
+          "label": "Secret access key",
+          "help": "Stored encrypted and never shown again."
         }
       },
       "custom": {
         "region": {
-          "label": "Região",
-          "help": "Região do bucket. Provedores personalizados a exigem."
+          "label": "Region",
+          "help": "Region of the bucket. Custom providers require it."
         }
       },
       "local": {
         "path": {
-          "label": "Diretório",
-          "help": "Pasta sob a raiz de backup do plano de controle."
+          "label": "Directory",
+          "help": "Folder under the backup root of the control plane."
         }
       },
       "webdav": {
         "endpoint": {
-          "label": "URL do compartilhamento",
-          "help": "Endereço https do compartilhamento WebDAV."
+          "label": "Share URL",
+          "help": "https address of the WebDAV share."
         },
         "directory": {
-          "label": "Diretório remoto",
-          "help": "Diretório do compartilhamento que recebe os backups."
+          "label": "Remote directory",
+          "help": "Directory on the share that receives the backups."
         },
         "username": {
-          "label": "Usuário",
-          "help": "Nome da conta usada para entrar."
+          "label": "Username",
+          "help": "Account name used to sign in."
         },
         "password": {
-          "label": "Senha",
-          "help": "Armazenada criptografada e nunca exibida novamente."
+          "label": "Password",
+          "help": "Stored encrypted and never shown again."
         },
         "ca_bundle": {
-          "label": "Pacote de CA",
-          "help": "Certificados PEM opcionais a confiar. Armazenados criptografados e nunca exibidos novamente."
+          "label": "CA bundle",
+          "help": "Optional PEM certificates to trust. Stored encrypted and never shown again."
         }
       },
       "sftp": {
         "endpoint": {
-          "label": "Servidor",
-          "help": "Host ou HOST:PORTA do servidor SFTP."
+          "label": "Server",
+          "help": "Host or HOST:PORT of the SFTP server."
         },
         "path": {
-          "label": "Diretório remoto",
-          "help": "Caminhos relativos começam no diretório de login. Caminhos com .. são recusados."
+          "label": "Remote directory",
+          "help": "Relative paths start in the login directory. Paths containing .. are refused."
         },
         "username": {
-          "label": "Usuário",
-          "help": "Nome da conta usada para entrar."
+          "label": "Username",
+          "help": "Account name used to sign in."
         },
         "auth": {
-          "label": "Autenticação",
-          "help": "Entre com senha ou chave privada."
+          "label": "Authentication",
+          "help": "Sign in with a password or a private key."
         },
         "password": {
-          "label": "Senha",
-          "help": "Armazenada criptografada e nunca exibida novamente."
+          "label": "Password",
+          "help": "Stored encrypted and never shown again."
         },
         "private_key": {
-          "label": "Chave privada",
-          "help": "Chave PEM ou OpenSSH. Armazenada criptografada e nunca exibida novamente."
+          "label": "Private key",
+          "help": "PEM or OpenSSH key. Stored encrypted and never shown again."
         },
         "private_key_passphrase": {
-          "label": "Frase secreta da chave",
-          "help": "Necessária só para chave criptografada. Armazenada criptografada e nunca exibida novamente."
+          "label": "Key passphrase",
+          "help": "Only needed for an encrypted key. Stored encrypted and never shown again."
         },
         "host_key": {
-          "label": "Chave do host",
-          "help": "Chave do servidor fixada. Compare a impressão digital com a do dono do servidor."
+          "label": "Host key",
+          "help": "Pinned server key. Compare its fingerprint with one from the server owner."
         }
       },
       "share": {
         "share_id": {
-          "label": "Compartilhamento de rede",
-          "help": "Compartilhamento NFS ou SMB registrado que armazena os backups."
+          "label": "Network share",
+          "help": "Registered NFS or SMB share that stores the backups."
         },
         "folder": {
-          "label": "Pasta",
-          "help": "Pasta dentro do compartilhamento. Vazio usa a raiz."
+          "label": "Folder",
+          "help": "Folder inside the share. Empty uses its root."
         }
       },
       "azure": {
         "container": {
-          "label": "Contêiner",
-          "help": "Contêiner de blobs que recebe os backups. Ele já precisa existir."
+          "label": "Container",
+          "help": "Blob container that receives the backups. It must already exist."
         },
         "account": {
-          "label": "Conta de armazenamento",
-          "help": "Nome da conta de armazenamento do Azure."
+          "label": "Storage account",
+          "help": "Name of the Azure storage account."
         },
         "key": {
-          "label": "Chave da conta",
-          "help": "Armazenada com criptografia e nunca exibida novamente."
+          "label": "Account key",
+          "help": "Stored encrypted and never shown again."
         },
         "endpoint": {
-          "label": "URL do serviço Blob",
-          "help": "Deixe em branco para usar https://ACCOUNT.blob.core.windows.net."
+          "label": "Blob service URL",
+          "help": "Leave empty for https://ACCOUNT.blob.core.windows.net."
         }
       }
     }
   },
   "restoreTest": {
-    "button": "Testar restauração",
-    "neverRun": "Último teste de restauração: nunca executado",
-    "running": "Teste de restauração em andamento",
-    "ok": "Último teste de restauração: ok {{when}}, {{seconds}} s, {{size}}",
-    "failed": "Último teste de restauração: falhou {{when}}, {{seconds}} s",
-    "canceled": "Último teste de restauração: cancelado {{when}}",
-    "startedTitle": "Teste de restauração iniciado.",
-    "startedBody": "O resultado aparece aqui quando terminar.",
-    "startFailed": "Não foi possível iniciar o teste de restauração.",
-    "unverified": "Restaurado {{when}} em {{seconds}} s ({{size}}). Conteúdo não verificado: não há contagens registradas para comparar."
-  },
-  "sameDisk": {
-    "title": "Se este servidor cair, os backups caem junto.",
-    "body": "Todos os destinos de backup estão no disco deste servidor. Conecte um armazenamento em outro lugar para manter uma cópia.",
-    "connect": "Conectar armazenamento"
+    "button": "Test restore",
+    "neverRun": "Last restore test: never run",
+    "running": "Restore test running",
+    "ok": "Last restore test: ok {{when}}, {{seconds}}s, {{size}}",
+    "failed": "Last restore test: failed {{when}}, {{seconds}}s",
+    "canceled": "Last restore test: canceled {{when}}",
+    "startedTitle": "Restore test started.",
+    "startedBody": "The result appears here once it finishes.",
+    "startFailed": "Could not start restore test.",
+    "unverified": "Restored {{when}} in {{seconds}} s ({{size}}). Content unverified: no recorded counts to compare."
   },
   "newServer": {
-    "open": "Restaurar em um novo servidor",
-    "title": "Restaurar em um novo servidor",
-    "description": "Backups mais recentes, restaurados como novas cópias. Nada é sobrescrito.",
-    "stepProgress": "Progresso",
+    "open": "Restore to a new server",
+    "title": "Restore to a new server",
+    "description": "Latest backups, restored as new copies. Nothing is overwritten.",
+    "stepProgress": "Progress",
     "app": "App",
-    "appPlaceholder": "Selecione um app",
-    "noApps": "Nenhum app com dados em backup foi encontrado.",
-    "node": "Nó",
-    "nodePlaceholder": "Selecione um nó",
-    "noNodes": "Nenhum outro nó disponível. Adicione um servidor primeiro e volte.",
+    "appPlaceholder": "Select an app",
+    "noApps": "No app with backed up data was found.",
+    "node": "Node",
+    "nodePlaceholder": "Select a node",
+    "noNodes": "No other node is available. Add a server first, then come back.",
     "nodeOffline": "{{name}} (offline)",
-    "review": "Estes itens serão restaurados em {{node}}.",
-    "reviewEmpty": "Não há nada para restaurar neste app.",
+    "review": "These items will be restored onto {{node}}.",
+    "reviewEmpty": "There is nothing to restore for this app.",
     "kind": {
       "volume": "Volume",
-      "database": "Banco de dados"
+      "database": "Database"
     },
     "status": {
-      "planned": "Pronto",
-      "started": "Restaurando",
-      "skipped": "Ignorado",
-      "failed": "Falhou",
-      "done": "Concluído"
+      "planned": "Ready",
+      "started": "Restoring",
+      "skipped": "Skipped",
+      "failed": "Failed",
+      "done": "Done"
     },
-    "asName": "restaurado como {{name}}",
-    "nothingRestorable": "Nenhum item tem um backup bem-sucedido, então não há o que iniciar.",
-    "next": "Revisar",
-    "back": "Voltar",
-    "confirm": "Restaurar agora",
-    "cancel": "Cancelar",
-    "done": "Concluído",
-    "planFailed": "Não foi possível planejar a restauração: {{error}}",
-    "startFailed": "Não foi possível iniciar a restauração: {{error}}",
-    "openApp": "Abrir o app",
-    "checkDomain": "Verificar domínio",
-    "restoring": "{{count}} restaurando",
-    "failedCount": "{{count}} com falha",
-    "allDone": "Tudo concluído",
-    "runAgain": "Executar novamente (restaura todos os itens como novas cópias)"
+    "asName": "restored as {{name}}",
+    "nothingRestorable": "No item has a succeeded backup, so there is nothing to start.",
+    "next": "Review",
+    "back": "Back",
+    "confirm": "Restore now",
+    "cancel": "Cancel",
+    "done": "Done",
+    "planFailed": "Could not plan the restore: {{error}}",
+    "startFailed": "Could not start the restore: {{error}}",
+    "openApp": "Open the app",
+    "checkDomain": "Check domain",
+    "restoring": "{{count}} restoring",
+    "failedCount": "{{count}} failed",
+    "allDone": "All done",
+    "runAgain": "Run again (restores every item as new copies)"
   },
   "readiness": {
-    "title": "Você conseguiria recuperar hoje?",
+    "title": "Could you recover today?",
     "verdict": {
-      "ready": "Pronto",
-      "at_risk": "Em risco",
-      "not_ready": "Não pronto",
-      "unknown": "Desconhecido"
+      "ready": "Ready",
+      "at_risk": "At risk",
+      "not_ready": "Not ready",
+      "unknown": "Unknown"
     },
-    "counts": "{{ready}} de {{total}} recursos estão prontos.",
-    "worstWindow": "Maior perda de dados conhecida se este servidor fosse perdido: {{window}}.",
-    "noWindow": "{{count}} sem backup que comprovadamente sobreviva a isso.",
-    "lossWindow": "Janela de perda: {{window}}",
+    "counts": "{{ready}} of {{total}} resources are ready.",
+    "worstWindow": "Worst known data loss if this server were lost: {{window}}.",
+    "noWindow": "{{count}} without a backup known to survive that.",
+    "lossWindow": "Loss window: {{window}}",
     "window": {
-      "unknown": "desconhecida",
+      "unknown": "unknown",
       "minutes": "{{count}} min",
       "hours": "{{count}} h",
-      "days": "{{count}} dias"
+      "days": "{{count}} days"
     },
-    "loadFailed": "Não foi possível carregar a prontidão de recuperação: {{error}}",
-    "showAll": "Mostrar todos os {{count}}",
-    "showFewer": "Mostrar menos",
+    "loadFailed": "Could not load recovery readiness: {{error}}",
+    "showAll": "Show all {{count}}",
+    "showFewer": "Show fewer",
     "reason": {
-      "no_backup": "Não há backup bem-sucedido para restaurar",
-      "no_schedule": "Sem agendamento de backup",
-      "attempt_failed": "A última tentativa de backup falhou",
-      "backup_time_unknown": "Não é possível ler o horário do último backup",
-      "backup_stale": "O último backup está antigo demais",
-      "drill_failed": "O último teste de restauração falhou",
-      "drill_unsupported": "Testes de restauração não rodam neste destino",
-      "never_verified": "Nenhuma restauração foi comprovada",
-      "verify_time_unknown": "Não é possível ler o horário da última restauração verificada",
-      "verify_stale": "A última restauração verificada está antiga demais",
-      "off_box_stale": "A cópia mais recente fora deste servidor está antiga demais",
-      "off_box_unknown": "Não é possível confirmar um backup fora deste servidor",
-      "no_off_box": "Nenhum backup está fora deste servidor",
-      "copy_failed": "A segunda cópia do último backup falhou",
-      "copy_lagging": "A segunda cópia está atrasada",
-      "attempt_stuck": "Um backup está em execução há tempo demais, o resultado é desconhecido",
-      "key_unconfirmed": "A chave não foi confirmada como guardada fora deste servidor",
-      "no_target": "Nenhum destino de backup utilizável",
-      "no_off_box_target": "O destino escolhido não guarda backups fora deste servidor"
+      "no_backup": "No successful backup to restore from",
+      "no_schedule": "No backup schedule",
+      "attempt_failed": "The latest backup attempt failed",
+      "backup_time_unknown": "The time of the latest backup cannot be read",
+      "backup_stale": "The latest backup is too old",
+      "drill_failed": "The last restore drill failed",
+      "drill_unsupported": "Restore drills cannot run on this target",
+      "never_verified": "No restore has been proven to work",
+      "verify_time_unknown": "The time of the last verified restore cannot be read",
+      "verify_stale": "The last verified restore is too old",
+      "off_box_stale": "The newest copy off this server is too old",
+      "off_box_unknown": "Cannot confirm a backup is stored away from this server",
+      "no_off_box": "No backup is stored away from this server",
+      "copy_failed": "The second copy of the latest backup failed",
+      "copy_lagging": "The second copy is lagging behind",
+      "attempt_stuck": "A backup has been running too long, its outcome is unknown",
+      "key_unconfirmed": "The encryption key is not confirmed as stored off this server",
+      "no_target": "No usable backup target",
+      "no_off_box_target": "The chosen target does not store backups away from this server"
     },
     "protect": {
-      "open": "Corrigir o que falta",
-      "title": "Corrigir o que falta",
-      "description": "Prévia dos agendamentos e testes de restauração. Cada um é enviado com o seu próprio acesso.",
-      "target": "Destino de backup",
-      "chooseTarget": "Escolha um destino",
-      "nothing": "Nenhum agendamento ou teste a criar.",
-      "gaps": "Isto não corrige",
-      "close": "Fechar",
-      "apply": "Aplicar plano",
+      "open": "Fix what is not ready",
+      "title": "Fix what is not ready",
+      "description": "Preview the schedules and restore drills to create. Each is sent with your own access.",
+      "target": "Backup target",
+      "chooseTarget": "Choose a target",
+      "nothing": "No schedule or drill to create.",
+      "gaps": "Not fixed by this",
+      "close": "Close",
+      "apply": "Apply plan",
       "action": {
-        "schedule": "Agendar backups",
-        "drill": "Executar teste de restauração"
+        "schedule": "Schedule backups",
+        "drill": "Run a restore drill"
       },
       "status": {
-        "planned": "Planejado",
-        "created": "Concluído",
-        "gap": "Falta um destino",
-        "denied": "Negado",
-        "failed": "Falhou",
-        "pending_approval": "Aguardando aprovação"
+        "planned": "Planned",
+        "created": "Done",
+        "gap": "Needs a target",
+        "denied": "Denied",
+        "failed": "Failed",
+        "pending_approval": "Waiting for approval"
       }
     },
-    "addTarget": "Adicionar destino de backup",
-    "useOtherTarget": "Alterar destino ou cópias",
-    "latestBackup": "Último backup:",
-    "offBoxBackup": "Última cópia fora do servidor:"
+    "addTarget": "Add backup target",
+    "useOtherTarget": "Change target or copies",
+    "latestBackup": "Latest backup:",
+    "offBoxBackup": "Latest off-server copy:"
+  },
+  "posture": {
+    "title": "Recovery posture",
+    "description": "What a disaster would cost today, measured from your backups and restore drills.",
+    "rpo": "Data at risk (RPO)",
+    "rto": "Restore time (RTO)",
+    "rpoHint": "Age of the oldest newest-backup across your resources.",
+    "rtoHint": "Longest restore drill measured.",
+    "notMeasured": "Not measured yet",
+    "targetsHint": "Set targets in settings: backups.target_rpo_hours and backups.target_rto_minutes.",
+    "loadFailed": "Could not load the recovery posture.",
+    "rowRpo": "Data is {{age}} old, target {{target}}",
+    "rowRto": "Restore takes {{time}}, target {{target}}",
+    "overTarget_one": "{{count}} resource is over its target",
+    "overTarget_other": "{{count}} resources are over their target",
+    "unprotected_one": "{{count}} resource has no backup",
+    "unprotected_other": "{{count}} resources have no backup"
   },
   "drillAssert": {
-    "label": "Verificar os dados restaurados com uma consulta",
-    "hint": "Um SELECT que retorna um único valor, somente leitura na cópia restaurada. O teste falha se a condição não for atendida. Os resultados não são armazenados.",
-    "expected": "Valor esperado",
-    "save": "Salvar verificação",
-    "saved": "Verificação salva",
-    "failed": "Não foi possível salvar a verificação",
+    "label": "Check the restored data with a query",
+    "hint": "One SELECT returning a single value, run read-only against the restored copy. The drill fails when it does not hold. Results are not stored.",
+    "expected": "Expected value",
+    "save": "Save check",
+    "saved": "Drill check saved",
+    "failed": "Could not save the drill check",
     "op": {
-      "true": "Retorna verdadeiro",
-      "equals": "É igual a",
-      "at_least": "É no mínimo"
+      "true": "Returns true",
+      "equals": "Equals",
+      "at_least": "Is at least"
     }
   },
   "drillSchedule": {
@@ -930,7 +942,7 @@
     "passed": "Last drill passed",
     "failed": "Last drill failed",
     "running": "Drill running",
-    "canceled": "Último teste cancelado",
+    "canceled": "Last drill canceled",
     "trend": "Recent restore drills, oldest first",
     "saveFailed": "Could not save the drill schedule.",
     "choice": {
@@ -939,469 +951,451 @@
       "every": "Every {{every}}"
     }
   },
-  "posture": {
-    "title": "Postura de recuperação",
-    "description": "O que um desastre custaria hoje, medido a partir dos seus backups e testes de restauração.",
-    "rpo": "Dados em risco (RPO)",
-    "rto": "Tempo de restauração (RTO)",
-    "rpoHint": "Idade do backup mais recente mais antigo entre os seus recursos.",
-    "rtoHint": "Maior teste de restauração medido.",
-    "notMeasured": "Ainda não medido",
-    "overTarget_one": "{{count}} recurso está acima da meta",
-    "overTarget_other": "{{count}} recursos estão acima da meta",
-    "unprotected_one": "{{count}} recurso não tem backup",
-    "unprotected_other": "{{count}} recursos não têm backup",
-    "targetsHint": "Defina as metas nas configurações: backups.target_rpo_hours e backups.target_rto_minutes.",
-    "loadFailed": "Não foi possível carregar a postura de recuperação.",
-    "rowRpo": "Dados com {{age}}, meta {{target}}",
-    "rowRto": "Restaurar leva {{time}}, meta {{target}}"
-  },
-  "repositoryCheckFailed": "A verificação do repositório de backup em {{name}} falhou: {{error}}",
+  "repositoryCheckFailed": "The backup repository check failed on {{name}}: {{error}}",
   "nasTarget": {
-    "title": "Configurar o NAS",
-    "otherBrand": "Outro NAS",
-    "chooseShare": "Escolha um compartilhamento",
-    "noShares": "Nenhum compartilhamento de rede registrado.",
-    "addShare": "Adicionar compartilhamento de rede",
-    "testShare": "Testar compartilhamento",
-    "shareOk": "O servidor responde na porta do compartilhamento.",
-    "smbWarning": "Repositórios restic são mais seguros em NFS ou SFTP do que em SMB. Use um usuário dedicado no NAS: a senha fica nas opções do volume do Docker.",
-    "sftpHint": "Não precisa de compartilhamento? Escolha SFTP e aponte para o NAS.",
-    "testOk": "Um arquivo de teste foi gravado em \"{{name}}\", lido e removido.",
-    "testFailed": "\"{{name}}\" foi salvo, mas o teste falhou: {{error}}",
+    "title": "NAS setup",
+    "otherBrand": "Other NAS",
+    "chooseShare": "Choose a share",
+    "noShares": "No network share is registered yet.",
+    "addShare": "Add a network share",
+    "testShare": "Test share",
+    "shareOk": "The server answers on its share port.",
+    "smbWarning": "restic repositories are safer on NFS or SFTP than on SMB. Use a dedicated NAS user: its password is stored in the Docker volume options.",
+    "sftpHint": "No share needed? Choose SFTP and point it at the NAS.",
+    "testOk": "A test file was written to \"{{name}}\", read back and removed.",
+    "testFailed": "Saved \"{{name}}\", but the test failed: {{error}}",
     "steps": {
       "synology": {
-        "one": "Painel de controle, Serviços de arquivos: ative NFS, SMB ou SFTP.",
-        "two": "Crie uma pasta compartilhada para backups e um usuário dedicado com leitura e escrita.",
-        "three": "NFS: adicione na pasta uma regra para este servidor e mapeie todos os usuários para admin."
+        "one": "Control Panel, File Services: turn on NFS, SMB or SFTP.",
+        "two": "Create a shared folder for backups and a dedicated user with read and write access.",
+        "three": "NFS: add a permission rule for this server on the folder and map all users to admin."
       },
       "truenas": {
-        "one": "Crie um dataset para os backups.",
-        "two": "Adicione um compartilhamento NFS ou SMB, ou ative o serviço SSH para SFTP.",
-        "three": "NFS: permita apenas este servidor e mapeie todos os usuários para o dono do dataset."
+        "one": "Create a dataset for the backups.",
+        "two": "Add an NFS or SMB share, or turn on the SSH service for SFTP.",
+        "three": "NFS: allow only this server and map all users to the dataset owner."
       },
       "unraid": {
-        "one": "Adicione em Shares um compartilhamento para os backups.",
-        "two": "Ative NFS ou SMB em Settings e permita este servidor na regra de exportação.",
-        "three": "Para SFTP, ative o SSH e use um usuário com acesso ao compartilhamento."
+        "one": "Add a share for the backups under Shares.",
+        "two": "Turn on NFS or SMB in Settings and allow this server in the export rule.",
+        "three": "For SFTP, turn on SSH and use a user with access to the share."
       },
       "qnap": {
-        "one": "Painel de controle, Serviços de rede e arquivos: ative NFS, SMB ou SFTP.",
-        "two": "Crie uma pasta compartilhada e um usuário dedicado.",
-        "three": "NFS: dê a este servidor leitura e escrita na pasta."
+        "one": "Control Panel, Network and File Services: turn on NFS, SMB or SFTP.",
+        "two": "Create a shared folder and a dedicated user.",
+        "three": "NFS: give this server read and write access to the folder."
       },
       "other": {
-        "one": "Exporte uma pasta por NFS ou SMB, ou ative SFTP.",
-        "two": "Dê leitura e escrita a um usuário dedicado.",
-        "three": "Registre como compartilhamento de rede e teste."
+        "one": "Export a folder over NFS or SMB, or turn on SFTP.",
+        "two": "Give a dedicated user read and write access.",
+        "three": "Register it as a network share, then test it."
       }
     },
-    "shareMounted": "O compartilhamento foi montado: caminho e login funcionam."
+    "shareMounted": "The share mounted: path and sign in work."
   },
   "sqliteCopies": {
-    "title": "Banco de dados SQLite",
-    "pathLabel": "Arquivo do banco de dados",
-    "pathHint": "Caminho dentro do volume. Os backups agendados copiam este arquivo de forma consistente.",
-    "savePath": "Salvar caminho",
-    "saved": "Salvo.",
-    "toggle": "Copiar com frequência quando mudar",
-    "toggleHint": "Também copia o banco entre os backups agendados, somente quando houver mudança.",
-    "lossWindow_one": "Uma restauração pode perder até {{count}} minuto de gravações.",
-    "lossWindow_other": "Uma restauração pode perder até {{count}} minutos de gravações.",
-    "lastCopy": "Última cópia",
-    "noCopy": "Nenhuma cópia ainda",
-    "size": "Tamanho",
-    "lastError": "A última cópia falhou: {{error}}",
-    "lossWindow_many": "Uma restauração pode perder até {{count}} minutos de gravações."
+    "title": "SQLite database",
+    "pathLabel": "Database file",
+    "pathHint": "Path inside the volume. Scheduled backups copy this file consistently.",
+    "savePath": "Save path",
+    "saved": "Saved.",
+    "toggle": "Copy often when it changes",
+    "toggleHint": "Also copies the database between scheduled backups, only when it changed.",
+    "lastCopy": "Last copy",
+    "noCopy": "No copy yet",
+    "size": "Size",
+    "lastError": "Last copy failed: {{error}}",
+    "lossWindow_one": "A restore can lose up to {{count}} minute of writes.",
+    "lossWindow_other": "A restore can lose up to {{count}} minutes of writes."
   },
   "scheduleForm": {
-    "targetsError": "Não foi possível carregar os destinos de backup, então o agendamento não pode ser exibido.",
-    "formLabel": "Agenda de backups",
-    "advanced": "Avançado",
-    "timezoneLabel": "Fuso horário",
-    "timezoneHint": "Deixe em branco para usar UTC.",
-    "scheduleLabel": "Frequência dos backups",
-    "retentionLabel": "Quantos backups manter",
+    "targetsError": "Could not load backup targets, so the schedule cannot be shown.",
+    "formLabel": "Backup schedule",
+    "advanced": "Advanced",
+    "timezoneLabel": "Time zone",
+    "timezoneHint": "Leave empty to use UTC.",
+    "scheduleLabel": "Backup frequency",
+    "retentionLabel": "How many backups to keep",
     "presets": {
       "nightly": {
-        "label": "Toda noite",
-        "caption": "Todos os dias às 03:00"
+        "label": "Nightly",
+        "caption": "Every day at 03:00"
       },
       "sixHours": {
-        "label": "A cada 6 horas",
-        "caption": "Quatro execuções por dia"
+        "label": "Every 6 hours",
+        "caption": "Four runs a day"
       },
       "weekly": {
-        "label": "Semanal",
-        "caption": "Domingo às 03:00"
+        "label": "Weekly",
+        "caption": "Sunday at 03:00"
       },
       "custom": {
-        "label": "Personalizado"
+        "label": "Custom"
       }
     },
     "retention": {
       "last7": {
-        "label": "Últimos 7",
-        "caption": "Manter os 7 mais recentes"
+        "label": "Last 7",
+        "caption": "Keep 7 newest"
       },
       "last30": {
-        "label": "Últimos 30",
-        "caption": "Manter os 30 mais recentes"
+        "label": "Last 30",
+        "caption": "Keep 30 newest"
       },
       "days30": {
-        "label": "30 dias",
-        "caption": "Apagar os mais antigos"
+        "label": "30 days",
+        "caption": "Delete older ones"
       },
       "all": {
-        "label": "Manter todos",
-        "caption": "Sem limpeza"
+        "label": "Keep all",
+        "caption": "No cleanup"
       },
-      "customCaption": "Definido em Avançado"
+      "customCaption": "Set in Advanced"
     },
-    "removeTitle": "Remover o agendamento de backup?",
-    "removeBody": "Não haverá mais backups automáticos de {{name}}. Os backups existentes são mantidos.",
-    "removeConfirm": "Remover agendamento"
+    "removeTitle": "Remove backup schedule?",
+    "removeBody": "There will be no more automatic backups for {{name}}. Existing backups are kept.",
+    "removeConfirm": "Remove schedule"
   },
   "providerPresets": {
-    "label": "Destinos comuns",
+    "label": "Common destinations",
     "aws": {
       "label": "AWS S3",
-      "caption": "Bucket e chaves"
+      "caption": "Bucket and keys"
     },
     "r2": {
       "label": "Cloudflare R2",
-      "caption": "Token de API S3"
+      "caption": "S3 API token"
     },
     "local": {
-      "label": "Diretório local",
-      "caption": "Neste servidor"
+      "label": "Local directory",
+      "caption": "On this server"
     },
     "custom": {
-      "label": "Compatível com S3",
-      "caption": "MinIO, B2, Spaces e outros"
+      "label": "S3 compatible",
+      "caption": "MinIO, B2, Spaces and more"
     },
     "azure": {
       "label": "Azure Blob",
-      "caption": "Conta de armazenamento"
+      "caption": "Storage account"
     },
     "webdav": {
       "label": "WebDAV",
-      "caption": "Nextcloud e outros"
+      "caption": "Nextcloud and others"
     },
     "sftp": {
       "label": "SFTP",
-      "caption": "Qualquer servidor SSH"
+      "caption": "Any SSH server"
     },
     "share": {
-      "label": "Compartilhamento NAS",
-      "caption": "NFS ou SMB"
+      "label": "NAS share",
+      "caption": "NFS or SMB"
     }
   },
   "restoreCompare": {
-    "title": "O que esta restauração altera",
-    "loading": "Comparando o backup com os arquivos atuais...",
-    "failed": "Não foi possível comparar os arquivos: {{error}}",
-    "retry": "Tentar novamente",
-    "delete": "Excluir",
-    "overwrite": "Sobrescrever",
-    "add": "Adicionar",
-    "same": "Os arquivos atuais já correspondem a este backup.",
-    "unchanged": "Arquivos sem alteração: {{count}}.",
-    "leftOut": "Este backup deixou {{paths}} de fora. Os arquivos atuais ali ({{count}}, {{size}}) serão excluídos e não voltarão.",
-    "acceptExcluded": "Excluir definitivamente os arquivos atuais em {{paths}}. Este backup não os contém.",
-    "incomplete": "Arquivos mudaram durante a leitura, então alguns podem faltar.",
-    "showFiles": "Mostrar arquivos",
-    "truncated": "A lista está cortada. Os totais acima estão completos.",
-    "showMore": "Mostrar mais"
+    "title": "What this restore changes",
+    "loading": "Comparing the backup with the current files...",
+    "failed": "The files could not be compared: {{error}}",
+    "retry": "Try again",
+    "delete": "Delete",
+    "overwrite": "Overwrite",
+    "add": "Add",
+    "same": "The current files already match this backup.",
+    "unchanged": "Unchanged files: {{count}}.",
+    "leftOut": "This backup left out {{paths}}. The current files there ({{count}}, {{size}}) will be deleted and not come back.",
+    "acceptExcluded": "Delete the current files in {{paths}} for good. This backup does not contain them.",
+    "incomplete": "Files changed while they were read, so this can miss some.",
+    "showFiles": "Show files",
+    "truncated": "The list is cut. The totals above are complete.",
+    "showMore": "Show more"
   },
   "cancelRun": {
-    "canceled": "Cancelado",
-    "canceling": "Cancelando...",
-    "keep": "Continuar executando",
+    "canceled": "Canceled",
+    "canceling": "Canceling...",
+    "keep": "Keep running",
     "backup": {
-      "action": "Cancelar backup",
-      "title": "Cancelar este backup?",
-      "body": "A cópia incompleta é descartada. Um app pausado é retomado e o comando pós-backup dele ainda é executado."
+      "action": "Cancel backup",
+      "title": "Cancel this backup?",
+      "body": "The unfinished copy is thrown away. A paused app is resumed and its post-backup command still runs."
     },
     "restore": {
-      "action": "Cancelar restauração",
-      "title": "Cancelar esta restauração?",
-      "body": "Só é possível até a restauração começar a substituir dados. Até lá, nada mudou. Depois disso, ela vai até o fim."
+      "action": "Cancel restore",
+      "title": "Cancel this restore?",
+      "body": "This works only until the restore starts to replace data. Until then nothing has changed. After that it runs to the end."
     },
     "drill": {
-      "action": "Cancelar teste",
-      "title": "Cancelar este teste de restauração?",
-      "body": "A cópia de teste é excluída. O backup e seus dados ativos não são alterados."
+      "action": "Cancel drill",
+      "title": "Cancel this restore drill?",
+      "body": "The test copy is deleted. The backup and your live data are not touched."
     }
   },
   "recipe": {
-    "title": "Receita de backup do {{template}}",
-    "description": "Configurações que o modelo sugere para este volume. Nada muda até você salvar.",
-    "use": "Usar receita",
-    "used": "Preenchido abaixo. Revise os comandos e salve a política.",
-    "applied": "Em uso",
-    "noAccess": "Para aplicar, é preciso a permissão write:sensitive neste app.",
-    "offer": "{{template}} tem uma receita de backup para este volume",
-    "review": "Revisar receita",
-    "include": "Aplicar a receita de backup do {{template}}",
-    "result": "Receita de backup: {{status}}.",
-    "excludes": "Deixa de fora",
-    "hooksWarning": "Estes comandos rodam dentro do contêiner do app em cada backup.",
-    "hooksKept": "Seus próprios comandos de hook continuam. Os da receita não são usados.",
-    "pause": "Pausa o app enquanto o arquivo é transmitido.",
-    "sqlite": "A pausa mantém o banco de dados SQLite consistente:",
-    "afterRestore": "Depois de uma restauração",
+    "title": "{{template}} backup recipe",
+    "description": "Settings the template suggests for this volume. Nothing changes until you save.",
+    "use": "Use recipe",
+    "used": "Filled in below. Review the commands, then save the policy.",
+    "applied": "In use",
+    "noAccess": "Applying it needs the write:sensitive ability on this app.",
+    "offer": "{{template}} has a backup recipe for this volume",
+    "review": "Review recipe",
+    "include": "Apply the {{template}} backup recipe",
+    "result": "Backup recipe: {{status}}.",
+    "excludes": "Leaves out",
+    "hooksWarning": "These commands run inside the app container at every backup.",
+    "hooksKept": "Your own hook commands stay. The recipe's commands are not used.",
+    "pause": "Pauses the app while the archive streams.",
+    "sqlite": "Pausing keeps the SQLite database consistent:",
+    "afterRestore": "After a restore",
     "kind": {
       "cache": "cache",
-      "thumbnails": "miniaturas",
-      "transcodes": "mídia convertida",
+      "thumbnails": "thumbnails",
+      "transcodes": "converted media",
       "logs": "logs"
     },
     "step": {
-      "immich_jobs": "Execute os trabalhos de miniaturas e transcodificação de vídeo para todos os itens na página de trabalhos do Immich.",
-      "nextcloud_maintenance": "Desative o modo de manutenção do Nextcloud. O backup é feito enquanto ele está ativo.",
-      "nextcloud_previews": "Verifique novamente os dados de apps do Nextcloud para que as prévias sejam geradas de novo."
+      "immich_jobs": "Run the thumbnail and video transcoding jobs for all assets on the Immich jobs page.",
+      "nextcloud_maintenance": "Turn Nextcloud maintenance mode off. The backup is taken while it is on.",
+      "nextcloud_previews": "Rescan the Nextcloud app data, so previews are built again."
     }
   },
   "errorHint": {
-    "credentials": "A chave ou o segredo de armazenamento foi recusado.",
-    "bucket": "O bucket ou contêiner não existe.",
-    "denied": "A conta de armazenamento não tem permissão para fazer isso.",
-    "disk": "Não há espaço livre suficiente em disco.",
-    "unreachable": "Não foi possível acessar o destino de backup.",
-    "link": "Verificar destinos de backup"
+    "credentials": "The storage key or secret was rejected.",
+    "bucket": "The bucket or container does not exist.",
+    "denied": "The storage account is not allowed to do this.",
+    "disk": "There is not enough free disk space.",
+    "unreachable": "The backup target could not be reached.",
+    "link": "Check backup targets"
   },
   "volumeRestore": {
-    "loadError": "Não foi possível carregar as restaurações em novos volumes: {{error}}",
-    "scheduleLoadError": "Não foi possível carregar o agendamento de backup: {{error}}",
-    "retry": "Tentar novamente",
-    "nextRun": "Próxima execução: {{when}}."
+    "loadError": "Could not load restores into new volumes: {{error}}",
+    "scheduleLoadError": "Could not load the backup schedule: {{error}}",
+    "retry": "Try again",
+    "nextRun": "Next run {{when}}."
   },
   "createdTest": {
-    "ok": "\"{{name}}\" passou no teste de conexão.",
-    "failed": "\"{{name}}\" foi salvo, mas o teste de conexão falhou: {{error}}. Use Testar no destino para tentar de novo.",
-    "backUpHere": "Fazer backup de um banco aqui"
+    "ok": "\"{{name}}\" passed the connection test.",
+    "failed": "Saved \"{{name}}\", but the connection test failed: {{error}}. Use Test on the target to try again.",
+    "backUpHere": "Back up a database here"
   },
   "scheduleWords": {
-    "use": "Usar {{cron}}",
-    "hint": "Você também pode escrever em inglês, como \"weekdays at 9:30\".",
-    "unreadable": "Não foi possível ler esse agendamento. Tente \"every 15 minutes\", \"weekdays at 9:30\" ou \"monthly on the 1st at 2am\".",
-    "monthDay": "Nem todo mês tem esse dia. Mais próximo: \"monthly on the 28th\" ou \"monthly on the 1st\".",
-    "interval": "O cron não faz isso exatamente. Mais próximo: {{choices}}."
+    "use": "Use {{cron}}",
+    "hint": "You can also type English words, such as \"weekdays at 9:30\".",
+    "unreadable": "Cannot read that schedule. Try \"every 15 minutes\", \"weekdays at 9:30\" or \"monthly on the 1st at 2am\".",
+    "monthDay": "Not every month has that day. Nearest: \"monthly on the 28th\" or \"monthly on the 1st\".",
+    "interval": "Cron cannot do that exactly. Nearest: {{choices}}."
   },
   "outcome": {
-    "base": "Fará backup de {{name}} em {{target}}, a próxima vez em {{when}} ({{zone}}).",
-    "count": "Cópias mantidas: {{retain}}.",
-    "age": "Cópias com mais dias que isto são apagadas: {{days}}.",
-    "all": "Todas as cópias são mantidas."
+    "base": "Will back up {{name}} to {{target}}, next on {{when}} ({{zone}}).",
+    "count": "Copies kept: {{retain}}.",
+    "age": "Copies older than this many days are deleted: {{days}}.",
+    "all": "Every copy is kept."
   },
   "databaseHistory": {
-    "empty": "Este banco de dados ainda não tem backups. Use \"{{action}}\" para criar o primeiro.",
-    "backUpNow": "Fazer backup agora",
-    "failedOnly": "Somente com falha ({{count}})"
+    "empty": "No backups yet for this database. Use \"{{action}}\" to take the first one.",
+    "backUpNow": "Back up now",
+    "failedOnly": "Failed only ({{count}})"
   },
   "deleteBackup": {
-    "button": "Excluir",
-    "title": "Excluir este backup?",
-    "subtitle": "Isto exclui permanentemente este backup arquivado, tanto o arquivo armazenado quanto a entrada no histórico. O restante do histórico e os agendamentos recorrentes não são afetados. Não é possível desfazer.",
-    "cancel": "Cancelar",
-    "deleting": "Excluindo...",
-    "done": "Backup excluído.",
-    "failed": "Não foi possível excluir o backup."
+    "button": "Delete",
+    "title": "Delete this backup?",
+    "subtitle": "This permanently deletes this one archived backup, both the stored file and its history entry. The rest of this backup history and any recurring schedule are untouched. This cannot be undone.",
+    "cancel": "Cancel",
+    "deleting": "Deleting...",
+    "done": "Backup deleted.",
+    "failed": "Could not delete backup."
   },
   "verification": {
-    "verify": "Verificar",
-    "started": "Verificação iniciada.",
-    "startedDescription": "O selo é atualizado automaticamente ao terminar.",
-    "failedToStart": "Não foi possível iniciar a verificação.",
-    "notVerified": "Ainda não verificado",
-    "autoVerifying": "Verificando automaticamente...",
-    "verifying": "Verificando...",
-    "failedAuto": "Falha na verificação automática",
-    "failed": "Falha na verificação",
-    "autoTitle": "Verificado automaticamente após o backup agendado",
-    "autoVerified": "Verificado automaticamente",
-    "verified": "Verificado"
+    "verify": "Verify",
+    "started": "Verification started.",
+    "startedDescription": "The badge updates automatically once it finishes.",
+    "failedToStart": "Could not start verification.",
+    "notVerified": "Not yet verified",
+    "autoVerifying": "Auto-verifying...",
+    "verifying": "Verifying...",
+    "failedAuto": "Failed auto-verification",
+    "failed": "Failed verification",
+    "autoTitle": "Verified automatically after the scheduled backup",
+    "autoVerified": "Auto-verified",
+    "verified": "Verified"
   },
   "cloneDialog": {
-    "button": "Restaurar como novo",
-    "title": "Restaurar como um novo banco de dados",
-    "subtitle": "Cria um novo banco de dados e restaura este backup nele. Os dados ativos de “{{name}}” nunca são alterados.",
-    "nameLabel": "Nome do novo banco de dados",
-    "namePlaceholder": "ex.: {{name}}-staging",
-    "cancel": "Cancelar",
-    "starting": "Iniciando...",
-    "submit": "Restaurar como novo banco de dados",
-    "started": "Restaurando o backup em \"{{name}}\".",
-    "startedDescription": "Cria e inicia o novo banco de dados e, quando ele estiver no ar, restaura o backup nele.",
-    "failed": "Não foi possível iniciar a restauração."
+    "button": "Restore as new",
+    "title": "Restore as a new database",
+    "subtitle": "Creates a brand-new database and restores this backup into it. “{{name}}”’s own live data is never touched.",
+    "nameLabel": "New database name",
+    "namePlaceholder": "e.g. {{name}}-staging",
+    "cancel": "Cancel",
+    "starting": "Starting...",
+    "submit": "Restore as new database",
+    "started": "Restoring backup into \"{{name}}\".",
+    "startedDescription": "This creates and starts the new database, then restores this backup into it once it is up.",
+    "failed": "Could not start restore."
   },
   "volumeDialog": {
-    "button": "Restaurar como novo volume",
-    "title": "Restaurar como um novo volume",
-    "subtitle": "Cria um novo volume Docker independente e restaura este backup nele. O conteúdo ativo de “{{name}}” nunca é alterado. O novo volume não é anexado a nenhum app: referencie-o pelo nome para usá-lo em outro lugar.",
-    "nameLabel": "Nome do novo volume (opcional)",
-    "startedDescription": "Cria o novo volume e depois restaura o backup nele."
+    "button": "Restore as new volume",
+    "title": "Restore as a new volume",
+    "subtitle": "Creates a brand-new, standalone Docker volume and restores this backup into it. “{{name}}”’s own live contents are never touched. The new volume is not attached to any app: reference it by name to use it elsewhere.",
+    "nameLabel": "New volume name (optional)",
+    "startedDescription": "This creates the new volume, then restores this backup into it."
   },
   "providerPicker": {
-    "label": "Provedor de armazenamento"
+    "label": "Storage provider"
   },
   "missingFields": {
-    "database": "Banco de dados",
-    "appVolume": "Volume do app",
-    "watches": "Monitora",
-    "chooseKind": "Escolha o que monitorar",
-    "noDatabases": "Ainda não há bancos de dados. Crie um primeiro na página Bancos de dados.",
-    "chooseDatabase": "Escolha um banco de dados",
+    "database": "Database",
+    "appVolume": "App volume",
+    "watches": "Watches",
+    "chooseKind": "Choose what to watch",
+    "noDatabases": "No databases yet. Create one from the Databases page first.",
+    "chooseDatabase": "Choose a database",
     "volume": "Volume",
-    "noVolumes": "Este app não tem volumes nomeados declarados em app.yaml.",
-    "chooseVolume": "Escolha um volume",
-    "grace": "Período de carência por atraso (opcional)",
-    "graceHint": "Quanto o último backup bem-sucedido pode se atrasar em relação ao agendamento antes de disparar. Deixe em branco para usar o padrão do plano de controle (6h)."
+    "noVolumes": "This app has no named volumes declared in app.yaml.",
+    "chooseVolume": "Choose a volume",
+    "grace": "Overdue grace period (optional)",
+    "graceHint": "How long the last successful backup can trail its own schedule before this fires. Leave blank to use the control plane's default (6h)."
   },
   "scheduleFields": {
-    "runsOn": "Executa no agendamento \"{{schedule}}\", {{retention}}.",
-    "none": "Nenhum backup recorrente configurado para este banco de dados.",
-    "saved": "Agendamento de backup salvo.",
-    "saveFailed": "Não foi possível salvar o agendamento de backup.",
-    "removed": "Agendamento de backup removido.",
-    "removeFailed": "Não foi possível remover o agendamento de backup.",
-    "heading": "Backups agendados",
-    "removing": "Removendo...",
-    "remove": "Remover agendamento",
-    "target": "Destino do backup",
-    "chooseTarget": "Escolha um destino de backup...",
-    "keepLast": "Manter os últimos N backups",
-    "noCountLimit": "0 significa sem limite de quantidade.",
-    "deleteOlder": "Excluir backups com mais de (dias)",
-    "noAgeLimit": "0 significa sem limite de idade. Aplica-se independentemente da quantidade acima.",
-    "saving": "Salvando...",
-    "update": "Atualizar agendamento",
-    "enable": "Ativar backups agendados"
+    "runsOn": "Runs on schedule \"{{schedule}}\", {{retention}}.",
+    "none": "No recurring backup configured for this database.",
+    "saved": "Backup schedule saved.",
+    "saveFailed": "Could not save backup schedule.",
+    "removed": "Backup schedule removed.",
+    "removeFailed": "Could not remove backup schedule.",
+    "heading": "Scheduled backups",
+    "removing": "Removing...",
+    "remove": "Remove schedule",
+    "target": "Backup target",
+    "chooseTarget": "Choose a backup target...",
+    "keepLast": "Keep last N backups",
+    "noCountLimit": "0 means no limit on count.",
+    "deleteOlder": "Delete backups older than (days)",
+    "noAgeLimit": "0 means no age limit. Applies independently of the count above.",
+    "saving": "Saving...",
+    "update": "Update schedule",
+    "enable": "Enable scheduled backups"
   },
   "restoreColumns": {
     "status": "Status",
-    "newDatabase": "Novo banco de dados",
-    "newVolume": "Novo volume",
-    "fromBackup": "Do backup",
-    "started": "Iniciado",
-    "finished": "Concluído",
-    "asNewDatabase": "Restaurado como novo banco de dados",
-    "asNewVolume": "Restaurado como novo volume"
+    "newDatabase": "New database",
+    "newVolume": "New volume",
+    "fromBackup": "From backup",
+    "started": "Started",
+    "finished": "Finished",
+    "asNewDatabase": "Restored as new database",
+    "asNewVolume": "Restored as new volume"
   },
   "createDialog": {
-    "nameRequired": "O nome é obrigatório",
-    "bucketRequired": "O bucket é obrigatório",
-    "shareRequired": "Escolha um compartilhamento de rede",
-    "accessKeyRequired": "O ID da chave de acesso é obrigatório",
-    "secretKeyRequired": "A chave de acesso secreta é obrigatória",
-    "privateKeyRequired": "A chave privada é obrigatória",
-    "hostKeyRequired": "Obtenha a chave do host e confirme a impressão digital",
-    "pathDotDot": "O caminho não pode conter ..",
-    "pathInsideRoot": "O caminho deve permanecer dentro da raiz permitida",
-    "endpointRequired": "O endpoint é obrigatório para provedores R2, personalizados e SFTP",
-    "connected": "Destino de backup \"{{name}}\" conectado.",
-    "connectBucket": "Conectar bucket",
-    "subtitle": "Um bucket compatível com S3 para usar como destino de backup dos bancos de dados gerenciados.",
-    "notConfiguredTitle": "Os destinos de backup não estão configurados neste servidor",
-    "notConfiguredBody": "O plano de controle foi iniciado sem APP_MASTER_KEY, por isso não pode criptografar nem armazenar as credenciais do bucket. Defina APP_MASTER_KEY e reinicie o plano de controle para habilitar isso.",
-    "close": "Fechar",
-    "fieldsFailed": "Não foi possível carregar os campos do formulário. Recarregue a página e tente novamente.",
-    "optional": "(opcional)",
-    "hideValue": "Ocultar valor",
-    "showValue": "Mostrar valor",
-    "connecting": "Conectando..."
+    "nameRequired": "Name is required",
+    "bucketRequired": "Bucket is required",
+    "shareRequired": "Choose a network share",
+    "accessKeyRequired": "Access key ID is required",
+    "secretKeyRequired": "Secret access key is required",
+    "privateKeyRequired": "Private key is required",
+    "hostKeyRequired": "Fetch the host key and confirm its fingerprint",
+    "pathDotDot": "Path must not contain ..",
+    "pathInsideRoot": "Path must stay inside the allowed root",
+    "endpointRequired": "Endpoint is required for R2, custom and SFTP providers",
+    "connected": "Backup target \"{{name}}\" connected.",
+    "connectBucket": "Connect bucket",
+    "subtitle": "An S3-compatible bucket to use as a backup destination for managed databases.",
+    "notConfiguredTitle": "Backup targets are not configured on this server",
+    "notConfiguredBody": "The control plane was started without APP_MASTER_KEY set, so it cannot encrypt or store bucket credentials. Set APP_MASTER_KEY and restart the control plane to enable this.",
+    "close": "Close",
+    "fieldsFailed": "The form fields could not be loaded. Reload the page and try again.",
+    "optional": "(optional)",
+    "hideValue": "Hide value",
+    "showValue": "Show value",
+    "connecting": "Connecting..."
   },
   "section": {
-    "noTargets": "Nenhum destino de backup conectado ainda.",
-    "connectBucket": "Conectar um bucket em Configurações",
-    "started": "Backup iniciado.",
-    "startedDescription": "A lista é atualizada automaticamente ao terminar.",
-    "startFailed": "Não foi possível iniciar o backup.",
-    "target": "Destino do backup",
-    "chooseTarget": "Escolha um destino de backup...",
-    "starting": "Iniciando...",
-    "download": "Baixar",
-    "loadOlderFailed": "falha ao carregar backups antigos",
+    "noTargets": "No backup targets connected yet.",
+    "connectBucket": "Connect a bucket in Settings",
+    "started": "Backup started.",
+    "startedDescription": "This list updates automatically once it finishes.",
+    "startFailed": "Could not start backup.",
+    "target": "Backup target",
+    "chooseTarget": "Choose a backup target...",
+    "starting": "Starting...",
+    "download": "Download",
+    "loadOlderFailed": "failed to load older backups",
     "status": "Status",
-    "columnTarget": "Destino",
-    "size": "Tamanho",
-    "startedAt": "Iniciado",
-    "finishedAt": "Concluído",
-    "verification": "Verificação",
-    "deletedTarget": "Destino excluído",
+    "columnTarget": "Target",
+    "size": "Size",
+    "startedAt": "Started",
+    "finishedAt": "Finished",
+    "verification": "Verification",
+    "deletedTarget": "Deleted target",
     "title": "Backups"
   },
   "destinationTest": {
-    "testing": "Testando o destino...",
-    "stale": "Os dados mudaram. Teste novamente.",
-    "passed": "Tudo funciona ({{ms}} ms). O arquivo de teste foi removido.",
-    "failed": "O teste falhou.",
+    "testing": "Testing the destination...",
+    "stale": "The details changed. Test again.",
+    "passed": "Everything works ({{ms}} ms). The test file was removed.",
+    "failed": "The test failed.",
     "steps": {
-      "reach": "Alcançar o servidor",
-      "sign_in": "Entrar",
-      "write": "Gravar um arquivo de teste",
-      "read_back": "Ler de volta",
-      "delete": "Excluir"
+      "reach": "Reach the server",
+      "sign_in": "Sign in",
+      "write": "Write a test file",
+      "read_back": "Read it back",
+      "delete": "Delete it"
     },
     "status": {
-      "ok": "ok",
-      "failed": "falhou",
-      "skipped": "não executado"
+      "ok": "passed",
+      "failed": "failed",
+      "skipped": "not run"
     },
-    "test": "Testar",
-    "saveAnyway": "Salvar mesmo assim",
-    "needPass": "Corrija a falha e teste novamente, ou salve como não funcionando.",
-    "needTest": "Teste o destino antes de salvar.",
-    "savedBroken": "{{name}} foi salvo e marcado como não funcionando.",
-    "cloudDrive": "Usa Google Drive, Dropbox ou OneDrive?",
-    "otherTypes": "Outros tipos de destino",
+    "test": "Test",
+    "saveAnyway": "Save anyway",
+    "needPass": "Fix what failed and test again, or save it as not working.",
+    "needTest": "Test the destination before saving it.",
+    "savedBroken": "{{name}} was saved, marked as not working.",
+    "cloudDrive": "Using Google Drive, Dropbox or OneDrive?",
+    "otherTypes": "Other destination types",
     "reason": {
-      "untestable": "Este tipo de destino não pode ser testado neste servidor.",
-      "address_private": "Esse endereço está numa rede privada ou reservada e é recusado. Ative {{setting}} se for seu; endereços de metadados e de ligação local continuam recusados.",
-      "host_key_mismatch": "O servidor apresentou uma chave de host diferente da fixada. Leia-a de novo e confira a impressão digital.",
-      "tls_untrusted": "O certificado TLS do servidor não é confiável.",
-      "not_allowed_write": "A chave é aceita, mas não pode gravar arquivos aqui.",
-      "not_allowed_read_back": "A chave é aceita, mas não pode ler arquivos aqui.",
-      "not_allowed_delete": "A chave é aceita, mas não pode excluir arquivos aqui.",
-      "sign_in_refused": "O acesso foi recusado: confira o usuário ou a chave de acesso e o segredo.",
-      "region_wrong": "A solicitação foi recusada, em geral porque o bucket está em outra região.",
-      "bucket_missing": "Esse bucket ou contêiner não existe aqui: confira o nome.",
-      "not_storage_api": "O endereço não devolveu o que foi gravado: confira se é a API de armazenamento e não um console web.",
-      "host_not_found": "Não foi possível encontrar esse nome de host.",
-      "no_answer": "Sem resposta desse endereço: confira o host e a porta.",
-      "folder_unwritable": "A pasta não existe ou o servidor não consegue gravar nela.",
-      "share_mount": "Não foi possível montar o compartilhamento de rede: confira o compartilhamento.",
-      "folder_missing": "Essa pasta não existe no servidor.",
-      "refused_write": "O destino recusou gravar o arquivo de teste.",
-      "refused_read_back": "O destino recusou ler o arquivo de teste.",
-      "refused_delete": "O destino recusou excluir o arquivo de teste."
+      "untestable": "This destination type cannot be tested on this server.",
+      "address_private": "That address is on a private or reserved network and is refused. Turn on {{setting}} if it is yours; metadata and link-local addresses stay refused.",
+      "host_key_mismatch": "The server presented a different host key than the pinned one. Scan it again and check the fingerprint.",
+      "tls_untrusted": "The server's TLS certificate is not trusted.",
+      "not_allowed_write": "The key is accepted but is not allowed to write files here.",
+      "not_allowed_read_back": "The key is accepted but is not allowed to read files here.",
+      "not_allowed_delete": "The key is accepted but is not allowed to delete files here.",
+      "sign_in_refused": "The sign in was refused: check the username or access key and the secret.",
+      "region_wrong": "The request was refused, usually because the bucket is in another region.",
+      "bucket_missing": "That bucket or container does not exist here: check its name.",
+      "not_storage_api": "The address did not return what was written: check it is the storage API, not a web console.",
+      "host_not_found": "That host name could not be found.",
+      "no_answer": "No answer from that address: check the host and port.",
+      "folder_unwritable": "The folder is missing or the server cannot write to it.",
+      "share_mount": "The network share could not be mounted: check the share.",
+      "folder_missing": "That folder does not exist on the server.",
+      "refused_write": "The destination refused to write the test file.",
+      "refused_read_back": "The destination refused to read back the test file.",
+      "refused_delete": "The destination refused to delete the test file."
     }
   },
   "loss": {
-    "question": "Quanto você pode perder?",
+    "question": "How much can you lose?",
     "day": {
-      "title": "Um dia",
-      "detail": "Um backup por noite"
+      "title": "A day",
+      "detail": "One backup a night"
     },
     "hour": {
-      "title": "Uma hora",
-      "detail": "Um backup por hora"
+      "title": "An hour",
+      "detail": "A backup every hour"
     },
     "minutes": {
-      "title": "Minutos",
-      "detail": "Base noturna mais o registro de mudanças"
+      "title": "Minutes",
+      "detail": "Nightly base plus the change log"
     },
     "engine": {
-      "wal": "O Postgres pode enviar o log WAL, então minutos permite restaurar a um ponto no tempo. Começa após o primeiro backup base às 03:00 e pode reiniciar o banco.",
-      "binlog": "Este banco pode enviar o log binário (binlog), então minutos permite restaurar a um ponto no tempo. Começa após o primeiro backup base às 03:00 e pode reiniciar o banco.",
-      "oplog": "O MongoDB pode enviar o oplog, então minutos permite restaurar a um ponto no tempo. Ativar reinicia o banco.",
-      "snapshot": "Este mecanismo só faz snapshots: a restauração volta ao último backup. Não é possível perder só minutos.",
-      "mixed": "Isto só agenda backups. A recuperação por minuto é ativada em cada banco, e só para Postgres, MySQL, MariaDB e MongoDB."
+      "wal": "Postgres can ship its write-ahead log (WAL), so minutes restores to a point in time. It starts after the first 03:00 base backup and may restart the database.",
+      "binlog": "This database can ship its binary log (binlog), so minutes restores to a point in time. It starts after the first 03:00 base backup and may restart the database.",
+      "oplog": "MongoDB can ship its oplog, so minutes restores to a point in time. Turning it on restarts the database.",
+      "snapshot": "This engine only takes snapshots: a restore goes back to the last backup. Minutes is not possible.",
+      "mixed": "This sets backups only. Recovery to the minute is turned on per database, and only for Postgres, MySQL, MariaDB and MongoDB."
     },
     "blocked": {
-      "remoteNode": "Minutos exige o banco no servidor do plano de controle.",
-      "needsS3": "Minutos exige um destino compatível com S3."
+      "remoteNode": "Minutes needs the database on the control plane's own server.",
+      "needsS3": "Minutes needs an S3 compatible destination."
     }
   }
 }
