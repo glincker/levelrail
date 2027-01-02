@@ -6,9 +6,9 @@
     },
     "open": "Open",
     "count": {
+      "unknown": "Counting",
       "vars_one": "{{count}} variable",
-      "vars_other": "{{count}} variables",
-      "unknown": "Counting"
+      "vars_other": "{{count}} variables"
     },
     "org": {
       "title": "Organizations",
@@ -58,9 +58,9 @@
       "revoked": "Revoked",
       "rate_limited": "Rate limited"
     },
+    "manage": "Manage",
     "accounts_one": "{{count}} account",
-    "accounts_other": "{{count}} accounts",
-    "manage": "Manage"
+    "accounts_other": "{{count}} accounts"
   },
   "providerHub": {
     "strip": {
@@ -154,10 +154,6 @@
         "blocked": "Locked",
         "none": "No budget"
       },
-      "counted_one": "{{count}} server counted",
-      "counted_other": "{{count}} servers counted",
-      "unknown_one": "({{count}} with unknown outcome)",
-      "unknown_other": "({{count}} with unknown outcome)",
       "bar": "Budget {{used}} percent used",
       "usage": "{{used}} of {{limit}}, warns at {{warn}} percent",
       "none": "No limit is set for this provider. Servers are not capped.",
@@ -196,7 +192,11 @@
       "serversRestricted": "Only an admin can see which servers make up the instance budget.",
       "unpriced": "Servers with no known price, left out of the total: {{total}}",
       "pickTeam": "Select a team",
-      "pickUser": "Select a user"
+      "pickUser": "Select a user",
+      "counted_one": "{{count}} server counted",
+      "counted_other": "{{count}} servers counted",
+      "unknown_one": "({{count}} with unknown outcome)",
+      "unknown_other": "({{count}} with unknown outcome)"
     },
     "guidance": {
       "estimate": "Estimated {{hourly}}/h, about {{monthly}} a month",
