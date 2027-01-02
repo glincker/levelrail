@@ -1,78 +1,75 @@
 {
   "envHints": {
-    "title": "环境变量",
-    "help": "此仓库记录了它需要的变量。请在首次部署前填写每一项。",
-    "scanning": "正在读取仓库的示例环境文件...",
-    "missing_one": "{{count}} 个必需变量为空。",
-    "missing_other": "{{count}} 个必需变量为空。",
-    "secretHint": "加密存储",
-    "valueLabel": "{{name}} 的值"
+    "title": "Environment variables",
+    "help": "This repository documents variables it needs. Fill each one before the first deploy.",
+    "scanning": "Reading the repository's example env file...",
+    "secretHint": "Stored encrypted",
+    "valueLabel": "Value for {{name}}",
+    "missing_other": "{{count}} required variables are empty."
   },
   "nextStep": {
-    "dismiss": "关闭此建议",
+    "dismiss": "Dismiss this suggestion",
     "app_domain": {
-      "title": "你的应用已上线。添加你自己的域名。",
-      "body": "将你拥有的主机名指向此应用，让用户可以通过域名访问。",
-      "cta": "添加域名"
+      "title": "Your app is live. Add your own domain.",
+      "body": "Point a hostname you own at this app so people reach it by name.",
+      "cta": "Add a domain"
     },
     "first_backup": {
-      "title": "开启备份",
-      "body": "先做一次首次备份，避免磁盘丢失时连同应用一起丢失。",
-      "cta": "设置备份"
+      "title": "Turn on backups",
+      "body": "Take a first backup so a lost disk does not take your apps with it.",
+      "cta": "Set up backups"
     },
     "notifications": {
-      "title": "添加监控和告警",
-      "body": "在用户发现之前，及时获知崩溃或检查失败。",
-      "cta": "设置告警"
+      "title": "Add a monitor and an alert",
+      "body": "Get told about a crash or a failing check before your users are.",
+      "cta": "Set up alerts"
     },
     "teammate": {
-      "title": "邀请团队成员",
-      "body": "为第二个人开通访问权限，这样你就不是唯一的登录者。",
-      "cta": "邀请成员"
+      "title": "Invite a teammate",
+      "body": "Give a second person access so you are not the only login.",
+      "cta": "Invite someone"
     }
   },
   "launch": {
-    "title": "你的应用已上线",
-    "body": "直接打开,或扫描二维码在手机上试用。",
-    "copy": "复制网址",
-    "copied": "已复制",
-    "share": "复制分享链接",
-    "shareText": "试试 {{name}}:",
-    "dismiss": "关闭",
-    "qrLabel": "线上网址的二维码",
-    "qrLoading": "正在加载二维码"
+    "title": "Your app is live",
+    "body": "Open it, or scan the code to try it on your phone.",
+    "copy": "Copy URL",
+    "copied": "Copied",
+    "share": "Copy share link",
+    "shareText": "Try {{name}}:",
+    "dismiss": "Dismiss",
+    "qrLabel": "QR code for the live URL",
+    "qrLoading": "Loading QR code"
   },
   "nextSteps": {
-    "title": "后续步骤",
-    "openUrl": "打开 URL",
-    "addDomain": "添加域名",
-    "turnOnAlert": "开启告警",
-    "setBackup": "设置备份",
-    "dismiss": "关闭后续步骤",
-    "alertName": "{{name}} 重启"
+    "title": "Next steps",
+    "openUrl": "Open URL",
+    "addDomain": "Add domain",
+    "turnOnAlert": "Turn on alert",
+    "setBackup": "Set backup",
+    "dismiss": "Dismiss next steps",
+    "alertName": "{{name}} restarts"
   },
   "envRows": {
-    "help": "在应用首次启动前设置所需的变量。机密值会加密存储。",
-    "add": "添加变量",
-    "paste": "粘贴 .env",
-    "pasteLabel": "粘贴 .env 内容",
-    "pasteAdd": "添加这些行",
-    "cancel": "取消",
-    "unnamed": "变量 {{row}}",
-    "nameLabel": "变量 {{row}} 的名称",
-    "secret": "机密",
-    "secretLabel": "将 {{name}} 作为机密存储",
-    "remove": "移除 {{name}}",
-    "invalidName": "请使用字母、数字、下划线、点或连字符，且不能以数字开头。",
-    "duplicate": "该名称已被使用。",
-    "secretsOff": "由于未设置主密钥，此服务器无法存储机密。请设置主密钥，或关闭“机密”。",
-    "skipped_one": "已跳过 {{count}} 行(第 {{lines}} 行)。",
-    "skipped_other": "已跳过 {{count}} 行(第 {{lines}} 行)。",
-    "repeated_one": "有 {{count}} 个名称重复设置,以最后一个值为准:{{keys}}。",
-    "repeated_other": "有 {{count}} 个名称重复设置,以最后一个值为准:{{keys}}。"
+    "help": "Set what the app needs before its first start. Secret values are stored encrypted.",
+    "add": "Add variable",
+    "paste": "Paste .env",
+    "pasteLabel": "Paste .env lines",
+    "pasteAdd": "Add lines",
+    "cancel": "Cancel",
+    "unnamed": "variable {{row}}",
+    "nameLabel": "Name of variable {{row}}",
+    "secret": "Secret",
+    "secretLabel": "Store {{name}} as a secret",
+    "remove": "Remove {{name}}",
+    "invalidName": "Use letters, numbers, underscores, dots or hyphens, not starting with a number.",
+    "duplicate": "This name is already used.",
+    "secretsOff": "This server cannot store secrets because no master key is set. Set one, or turn Secret off.",
+    "skipped_other": "{{count}} lines skipped, not KEY=value (lines {{lines}}).",
+    "repeated_other": "{{count}} names are set more than once, the last value wins: {{keys}}."
   },
   "nameCheck": {
-    "taken": "{{name}} 已安装。请换一个名称。",
-    "installsAs": "将以 {{name}} 安装。"
+    "taken": "{{name}} is already installed. Pick another name.",
+    "installsAs": "Installs as {{name}}."
   }
 }
