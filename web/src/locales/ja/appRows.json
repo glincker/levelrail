@@ -1,316 +1,315 @@
 {
   "failing": {
-    "fallback": "対応が必要です。アプリを開いて原因を確認してください。",
-    "fix": "修正",
-    "fixLabel": "{{name}}のデプロイを見る",
-    "fixLabelHealth": "{{name}}のヘルスチェックを修正",
-    "fixLabelDomains": "{{name}}のドメインを修正",
-    "fixLabelPages": "Pagesサイト{{name}}を開く"
+    "fallback": "Needs attention, open the app to see why.",
+    "fix": "Fix",
+    "fixLabel": "View deploys for {{name}}",
+    "fixLabelHealth": "Fix health checks for {{name}}",
+    "fixLabelDomains": "Fix domains for {{name}}",
+    "fixLabelPages": "Open Pages site {{name}}"
   },
   "logs": {
-    "noContainer": "このアプリには実行中のコンテナがないため、ストリームするものがありません。",
-    "deploy": "デプロイする"
+    "noContainer": "No container is running for this app, so there is nothing to stream.",
+    "deploy": "Deploy it"
   },
   "baseImageBanner": {
-    "title": "古いベースイメージを使うアプリ: {{count}}",
-    "action": "すべて再ビルド"
+    "title": "Apps on an outdated base image: {{count}}",
+    "action": "Rebuild all"
   },
   "copySettings": {
-    "open": "設定のコピー元を選択",
-    "title": "デプロイ設定をコピー",
-    "description": "使いたい設定を持つアプリを選んでください。変更前にすべての差分を表示します。コピーによってアプリが再起動やデプロイされることはありません。",
-    "resultsTitle": "デプロイ設定のコピー: 結果",
-    "summary": "コピーした設定: {{ok}}件。すべてはコピーできなかったアプリ: {{apps}}件。",
-    "source": "コピー元",
-    "pickSource": "アプリを選択",
-    "sections": "コピーする設定",
-    "reset": "コピー元がデフォルトのままの設定もリセットする",
-    "spread": "再起動を分散する時間（分）",
-    "together": "{{n}}件のアプリが同時に再起動します。分散するには分数を入力してください。",
-    "listLabel": "アプリごとの差分",
-    "inherited": "デフォルト",
-    "change": "{{before}}から{{after}}へ",
-    "unchanged": "変更なし: {{n}}件",
-    "sourceEmpty": "{{app}}で未設定のためコピーしません: {{names}}",
-    "nothing": "この選択ではコピーするものがありません。",
-    "apply": "設定をコピー ({{n}})",
-    "retry": "再試行",
+    "open": "Copy settings from",
+    "title": "Copy deploy settings",
+    "description": "Pick the app whose settings you want. Every difference is shown before anything changes, and copying restarts or deploys no app.",
+    "resultsTitle": "Copy deploy settings: results",
+    "summary": "Settings copied: {{ok}}. Apps not fully copied: {{apps}}.",
+    "source": "Copy from",
+    "pickSource": "Choose an app",
+    "sections": "Settings to copy",
+    "reset": "Also reset settings the source app leaves at the default",
+    "spread": "Spread restarts over this many minutes",
+    "together": "{{n}} apps will restart at the same time. Enter a number of minutes to spread them.",
+    "listLabel": "Differences per app",
+    "inherited": "default",
+    "change": "{{before}} to {{after}}",
+    "unchanged": "Already the same: {{n}}",
+    "sourceEmpty": "Not set on {{app}}, so not copied: {{names}}",
+    "nothing": "Nothing to copy with this choice.",
+    "apply": "Copy settings ({{n}})",
+    "retry": "Try again",
     "section": {
-      "rollout": "ロールアウト",
-      "auto_rollback": "クラッシュループ時のロールバック",
-      "slo_rollback": "SLO消費時のロールバック",
-      "deploy_safety": "デプロイの安全設定",
-      "cancel_superseded": "古いデプロイのキャンセル",
-      "restart_schedule": "再起動スケジュール",
-      "health_check": "ヘルスチェック"
+      "rollout": "Rollout",
+      "auto_rollback": "Rollback on crash loop",
+      "slo_rollback": "Rollback on SLO burn",
+      "deploy_safety": "Deploy safety",
+      "cancel_superseded": "Cancel superseded deploys",
+      "restart_schedule": "Restart schedule",
+      "health_check": "Health check"
     },
     "status": {
-      "same": "同じ",
-      "would_copy": "コピー予定",
-      "copied": "コピー済み",
-      "changed": "プレビュー後に変更あり",
-      "source_empty": "コピー元で未設定",
-      "invalid": "適用不可",
-      "protected": "保護中",
-      "denied": "拒否",
-      "not_found": "見つかりません",
-      "failed": "失敗"
+      "same": "Same",
+      "would_copy": "Will copy",
+      "copied": "Copied",
+      "changed": "Changed since preview",
+      "source_empty": "Not set on source",
+      "invalid": "Does not fit",
+      "protected": "Protected",
+      "denied": "Denied",
+      "not_found": "Not found",
+      "failed": "Failed"
     },
-    "portDiffers": "コピー元と異なるポートで待ち受けるアプリ: {{n}}。ヘルスチェックが応答するか確認してください。"
+    "portDiffers": "Apps listening on another port than the source: {{n}}. Check that the health check still answers there."
   },
   "bulkBar": {
-    "region": "一括操作",
-    "selected": "{{count}}件選択中",
-    "clear": "選択を解除",
-    "more": "その他の操作",
-    "review": "確認",
-    "readOnly": "アカウントが読み取り専用のため、一括操作は使えません。",
-    "reviewTitle": "{{count}}件のアプリを{{action}}",
-    "reviewDescription": "各アプリは、あなたの権限に照らして確認されます。操作する権限がないアプリは拒否として表示され、そのまま残ります。",
-    "resultsTitle": "{{action}}: 結果",
-    "resultsLabel": "アプリごとの結果",
-    "summary": "{{ok}}件完了、{{failed}}件は未適用",
-    "typeCount": "確認のため{{count}}と入力してください",
-    "checking": "対象を確認中",
-    "working": "処理中",
-    "cancel": "キャンセル",
-    "close": "閉じる",
-    "confirm": "{{count}}件を{{action}}",
+    "region": "Bulk actions",
+    "selected": "{{count}} selected",
+    "clear": "Clear selection",
+    "more": "More actions",
+    "review": "Review",
+    "readOnly": "Your account is read-only, so bulk actions are off.",
+    "reviewTitle": "{{action}} {{count}} apps",
+    "reviewDescription": "Each app is checked against your permissions. Apps you may not act on are listed as denied and left alone.",
+    "resultsTitle": "{{action}}: results",
+    "resultsLabel": "Per-app results",
+    "summary": "{{ok}} done, {{failed}} not applied",
+    "typeCount": "Type {{count}} to confirm",
+    "checking": "Checking targets",
+    "working": "Working",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "{{action}} {{count}}",
     "warning": {
-      "stop": "{{count}}件のアプリを、再び起動するまで停止します。",
-      "delete": "{{count}}件のアプリを完全に削除します。削除はそれぞれ監査ログに記録されます。"
+      "stop": "This stops {{count}} apps until you start them again.",
+      "delete": "This permanently deletes {{count}} apps. Each delete is recorded in the audit log."
     },
     "action": {
-      "restart": "再起動",
-      "redeploy": "再デプロイ",
-      "stop": "停止",
-      "start": "起動",
-      "add-tag": "タグを追加",
-      "remove-tag": "タグを削除",
-      "set-environment": "環境を設定",
-      "move-to-project": "プロジェクトへ移動",
-      "delete": "削除",
-      "rebuild-base-image": "ベースイメージを再ビルド",
-      "update-image": "イメージを更新"
+      "restart": "Restart",
+      "redeploy": "Redeploy",
+      "stop": "Stop",
+      "start": "Start",
+      "add-tag": "Add tag",
+      "remove-tag": "Remove tag",
+      "set-environment": "Set environment",
+      "move-to-project": "Move to project",
+      "delete": "Delete",
+      "rebuild-base-image": "Rebuild base image",
+      "update-image": "Update images"
     },
     "value": {
-      "add-tag": "タグ(keyまたはkey:value)",
-      "remove-tag": "削除するタグ",
-      "set-environment": "環境名またはID",
-      "move-to-project": "プロジェクトID"
+      "add-tag": "Tag (key or key:value)",
+      "remove-tag": "Tag to remove",
+      "set-environment": "Environment name or ID",
+      "move-to-project": "Project ID"
     },
     "status": {
-      "ok": "完了",
-      "would_apply": "適用予定",
-      "denied": "拒否",
-      "not_found": "見つかりません",
-      "skipped": "スキップ",
-      "error": "失敗"
+      "ok": "Done",
+      "would_apply": "Will apply",
+      "denied": "Denied",
+      "not_found": "Not found",
+      "skipped": "Skipped",
+      "error": "Failed"
     },
-    "force": "利用可能なレプリカの下限を下回るアプリも対象にする (保護されたアプリは引き続きスキップ)",
-    "keepFailed_one": "閉じて失敗した {{count}} 件を選択したままにする",
-    "keepFailed_other": "閉じて失敗した {{count}} 件を選択したままにする",
-    "pause": "アプリ間の待機時間 (秒)",
-    "pauseHint": "0 より大きいと 1 つずつ再起動します。長すぎる待機はサーバーが制限します。"
+    "force": "Also act on apps that would drop below their minimum available replicas (protected apps stay skipped)",
+    "pause": "Pause between apps (seconds)",
+    "pauseHint": "Above 0, apps restart one at a time. The server limits very long pauses.",
+    "keepFailed_other": "Close, keep {{count}} failed selected"
   },
-  "description": "説明: {{text}}",
+  "description": "Description: {{text}}",
   "card": {
-    "copyLink": "{{name}} のリンクをコピー",
-    "showQr": "{{name}} の QR コードを表示",
-    "showMore": "さらに表示 (残り {{count}} 件)",
-    "noPreviewYet": "プレビューはまだありません",
-    "previewQueued": "プレビューは待機中です",
-    "previewRendering": "プレビューを生成中",
-    "previewFailed": "プレビューを表示できません",
-    "noDomain": "ドメインなし",
-    "staticSite": "静的サイト",
-    "lastDeploy": "デプロイ",
-    "empty": "これらのフィルターに一致するアプリはありません。",
-    "listLabel": "アプリ",
-    "loading": "アプリを読み込み中"
+    "copyLink": "Copy link to {{name}}",
+    "showQr": "Show QR code for {{name}}",
+    "showMore": "Show more ({{count}} left)",
+    "noPreviewYet": "No preview yet",
+    "previewQueued": "Preview queued",
+    "previewRendering": "Rendering preview",
+    "previewFailed": "Preview unavailable",
+    "noDomain": "No domain",
+    "staticSite": "Static site",
+    "lastDeploy": "Deployed",
+    "empty": "No apps match these filters.",
+    "listLabel": "Apps",
+    "loading": "Loading apps"
   },
   "kind": {
     "badge": {
       "api": "API",
-      "worker": "ワーカー",
+      "worker": "Worker",
       "cron": "Cron",
-      "database": "データベース"
+      "database": "Database"
     },
-    "cardLabel": "{{name}} の {{kind}} カード",
+    "cardLabel": "{{kind}} card for {{name}}",
     "ready": {
-      "true": "準備完了",
-      "false": "未準備",
-      "unknown": "準備状態は不明"
+      "true": "Ready",
+      "false": "Not ready",
+      "unknown": "Readiness unknown"
     },
-    "neverDeployed": "未デプロイ",
-    "replicas_other": "レプリカ {{count}}",
-    "nextRun": "次回実行",
-    "lastRun": "前回実行",
-    "notScheduled": "未スケジュール",
-    "neverRan": "未実行",
-    "restarts_other": "再起動 {{count}} 回",
-    "restartsRising": "再起動回数が増えています",
-    "dbSize": "データベースサイズ {{size}}"
+    "neverDeployed": "Not deployed yet",
+    "nextRun": "Next run",
+    "lastRun": "Last run",
+    "notScheduled": "Not scheduled",
+    "neverRan": "Never ran",
+    "restartsRising": "Restart count is increasing",
+    "dbSize": "Database size {{size}}",
+    "replicas_other": "{{count}} replicas",
+    "restarts_other": "{{count}} restarts"
   },
   "group": {
-    "label": "グループ化",
-    "none": "グループなし",
-    "node": "ノード",
-    "project": "プロジェクト",
-    "environment": "環境",
-    "noneNode": "ノードなし",
-    "noneProject": "プロジェクトなし",
-    "noneEnvironment": "環境なし",
-    "count_other": "{{count}} 個のアプリ",
-    "select": "グループを選択",
-    "deselect": "グループの選択を解除"
+    "label": "Group by",
+    "none": "No grouping",
+    "node": "Node",
+    "project": "Project",
+    "environment": "Environment",
+    "noneNode": "No node",
+    "noneProject": "No project",
+    "noneEnvironment": "No environment",
+    "select": "Select group",
+    "deselect": "Deselect group",
+    "count_other": "{{count}} apps"
   },
   "status": {
-    "asleep": "スリープ中",
-    "updating": "更新中"
+    "asleep": "Asleep",
+    "updating": "Updating"
   },
   "icon": {
-    "title": "アイコン",
-    "hint": "一覧でこのアプリの横に表示されます。なしを選ぶと、イメージのロゴを使用します。",
-    "none": "なし",
-    "saved": "アイコンを保存しました",
-    "errorTitle": "アイコンを保存できませんでした",
-    "choose": "{{name}} のアイコンを選択",
-    "label": "アプリのアイコン"
+    "title": "Icon",
+    "hint": "Shown next to this app in lists. Pick none to use the logo from its image.",
+    "none": "None",
+    "saved": "Icon saved",
+    "errorTitle": "Could not save the icon",
+    "choose": "Choose the {{name}} icon",
+    "label": "App icon"
   },
-  "deployWarning": "デプロイの警告",
-  "imageUnverified": "イメージを確認できません",
+  "deployWarning": "Deploy warning",
+  "imageUnverified": "Image not verified",
   "statusChips": {
-    "filter": "ステータスで絞り込み",
-    "running": "実行中",
-    "deploying": "デプロイ中",
-    "failing": "失敗中",
-    "stopped": "停止中"
+    "filter": "Filter by status",
+    "running": "Running",
+    "deploying": "Deploying",
+    "failing": "Failing",
+    "stopped": "Stopped"
   },
   "viewToggle": {
-    "label": "表示モード",
-    "table": "テーブル表示",
-    "card": "カード表示"
+    "label": "View mode",
+    "table": "Table view",
+    "card": "Card view"
   },
   "rowActions": {
-    "trigger": "{{name}} の操作",
-    "restart": "再起動",
-    "start": "開始",
-    "stop": "停止",
-    "redeploy": "再デプロイ",
-    "viewLogs": "ログを表示",
-    "viewDeploys": "デプロイを表示",
-    "openDomain": "ドメインを開く",
-    "rollback": "ロールバック",
-    "pin": "上部に固定",
-    "unpin": "固定を解除"
+    "trigger": "Actions for {{name}}",
+    "restart": "Restart",
+    "start": "Start",
+    "stop": "Stop",
+    "redeploy": "Redeploy",
+    "viewLogs": "View logs",
+    "viewDeploys": "View deploys",
+    "openDomain": "Open domain",
+    "rollback": "Roll back",
+    "pin": "Pin to top",
+    "unpin": "Unpin"
   },
   "registryLogin": {
-    "title": "レジストリのログイン",
-    "label": "イメージの取得に使うログイン",
-    "none": "なし (匿名で取得)",
-    "hint": "次回のイメージ取得時に {{host}} で使用されます。",
-    "unlisted": "保存済みログインを読み込めませんでした。",
-    "empty": "レジストリのログインはまだ保存されていません。",
-    "manage": "レジストリのログインを管理",
-    "save": "レジストリのログインを保存",
-    "saving": "保存中...",
-    "saved": "レジストリのログインを保存しました。"
+    "title": "Registry login",
+    "label": "Pull the image with",
+    "none": "None (anonymous pull)",
+    "hint": "Used for {{host}} the next time the image is pulled.",
+    "unlisted": "Saved logins could not be loaded.",
+    "empty": "No registry logins are saved yet.",
+    "manage": "Manage registry logins",
+    "save": "Save registry login",
+    "saving": "Saving...",
+    "saved": "Registry login saved."
   },
   "healthEditor": {
-    "title": "ヘルスチェック",
-    "readinessProbe": "Readiness プローブ",
-    "livenessProbe": "Liveness プローブ",
-    "startupProbe": "Startup プローブ",
-    "sameAsReadiness": "Readiness と同じ",
-    "save": "ヘルスチェックを保存",
-    "saving": "保存中...",
-    "saved": "ヘルスチェックを保存しました。"
+    "title": "Health checks",
+    "readinessProbe": "Readiness probe",
+    "livenessProbe": "Liveness probe",
+    "startupProbe": "Startup probe",
+    "sameAsReadiness": "Same as readiness",
+    "save": "Save health checks",
+    "saving": "Saving...",
+    "saved": "Health checks saved."
   },
   "listFilter": {
-    "search": "アプリを検索",
-    "clear": "クリア"
+    "search": "Search apps",
+    "clear": "Clear"
   },
   "sort": {
-    "label": "並べ替え",
-    "name": "名前 A から Z",
-    "nameDesc": "名前 Z から A",
-    "health": "問題のあるもの順",
-    "deployed": "最終デプロイ",
-    "loadedOnly": "読み込み済みの {{count}} 件のアプリ内で並べ替えています。残りを含めるには追加で読み込んでください。"
+    "label": "Sort",
+    "name": "Name A to Z",
+    "nameDesc": "Name Z to A",
+    "health": "Problems first",
+    "deployed": "Last deploy",
+    "loadedOnly": "Sorted within the {{count}} loaded apps. Load more to include the rest."
   },
   "callout": {
-    "title_other": "{{count}} 件のアプリが失敗しています",
-    "show": "失敗中を表示"
+    "show": "Show failing",
+    "title_other": "{{count}} apps are failing"
   },
   "limits": {
-    "minMemory": "メモリは 6 MiB 以上にしてください",
-    "belowUsage": "このアプリは現在約 {{used}} を使用しているため、メモリ不足で停止する可能性があります。",
-    "minCpu": "CPU は 0.01 コア以上にしてください",
-    "cpusetOrder": "CPU の範囲は小さい番号から指定してください (例: 0-3)"
+    "minMemory": "Memory must be at least 6 MiB",
+    "belowUsage": "This app uses about {{used}} now, so it may be stopped for running out of memory.",
+    "minCpu": "CPU must be at least 0.01 cores",
+    "cpusetOrder": "Each CPU range must go from low to high, e.g. 0-3"
   },
   "sizes": {
-    "label": "サイズ",
-    "small": "小",
-    "medium": "中",
-    "large": "大",
-    "xlarge": "特大",
-    "fallback": "サイズ一覧を読み込めなかったため、組み込みのサイズを表示しています。",
-    "detected": "検出値",
-    "none": "制限なし",
-    "noneHint": "空きをすべて利用",
+    "label": "Size",
+    "small": "Small",
+    "medium": "Medium",
+    "large": "Large",
+    "xlarge": "Extra large",
+    "fallback": "Could not load the size list, showing the built-in sizes.",
+    "detected": "Detected",
+    "none": "No limit",
+    "noneHint": "Uses what is free",
     "memory": "{{memory}} MB",
-    "spec": "{{memory}} MB、CPU {{cpus}}",
-    "more": "スワップと CPU 固定",
+    "spec": "{{memory}} MB, {{cpus}} CPU",
+    "more": "Swap and CPU pinning",
     "summary": {
-      "both": "各コンテナはメモリ {{memory}} MB、CPU {{cpus}} まで使用できます。",
-      "memoryOnly": "各コンテナはメモリ {{memory}} MB まで使用できます。CPU は制限されません。",
-      "cpuOnly": "各コンテナは CPU {{cpus}} まで使用できます。メモリは制限されません。",
-      "none": "制限なし。負荷の高いコンテナはこのサーバーの全リソースを使用できます。",
-      "incomplete": "サイズを選ぶか、下に値を入力してください。"
+      "both": "Each container can use up to {{memory}} MB of memory and {{cpus}} CPU.",
+      "memoryOnly": "Each container can use up to {{memory}} MB of memory. CPU is not limited.",
+      "cpuOnly": "Each container can use up to {{cpus}} CPU. Memory is not limited.",
+      "none": "No limits. A busy container can use everything this server has.",
+      "incomplete": "Pick a size or enter a value below."
     }
   },
   "healthQuick": {
-    "label": "かんたん設定",
+    "label": "Quick setup",
     "web": {
-      "title": "Web パスを検出",
-      "hint": "実行中のアプリで一般的なパスを試します"
+      "title": "Detect a web path",
+      "hint": "Tries the usual paths on the running app"
     },
     "port": {
-      "title": "ポートの応答",
-      "hint": "ポートで待ち受けるすべてのアプリに対応"
+      "title": "Port is open",
+      "hint": "Works for any app that listens on its port"
     },
     "off": {
-      "title": "オフ",
-      "hint": "チェックを行いません"
+      "title": "Off",
+      "hint": "No checks at all"
     },
-    "detecting": "一般的なパスを試しています。数秒かかります。",
-    "failed": "パスを検出できませんでした: {{message}}",
-    "several": "複数のパスが応答しました。1 つ選んでください:",
-    "nothing": "一般的なパスは応答しませんでした。ポートのチェックを使うか、下でパスを指定してください。",
+    "detecting": "Trying the usual paths, this takes a few seconds.",
+    "failed": "Could not detect a path: {{message}}",
+    "several": "Several paths answered. Pick one:",
+    "nothing": "No usual path answered. Use the open port check, or set a custom path below.",
     "check": {
-      "port": "ポート",
-      "missing": "未設定のパス"
+      "port": "the port",
+      "missing": "a path you still need to set"
     },
     "summary": {
-      "readyOn": "準備チェック: {{check}}。新しいバージョンは合格後にのみトラフィックを受けます。",
-      "readyOff": "新しいバージョンは準備チェックなしでトラフィックを受けます。",
-      "liveOn": "稼働チェック: {{check}}。失敗が続くコンテナは再起動されます。",
-      "liveOff": "応答しないコンテナは再起動されません。"
+      "readyOn": "Ready check: {{check}}. A new version gets traffic only after it passes.",
+      "readyOff": "A new version gets traffic without a ready check.",
+      "liveOn": "Live check: {{check}}. A container that keeps failing is restarted.",
+      "liveOff": "A hung container is not restarted."
     }
   },
   "createdAddress": {
-    "title": "{{name}} にアドレスが割り当てられました",
-    "open": "開く",
-    "copy": "コピー",
-    "fixDns": "DNS を修正"
+    "title": "{{name}} has an address",
+    "open": "Open",
+    "copy": "Copy",
+    "fixDns": "Fix DNS"
   },
-  "cdnNotPurged": "CDN キャッシュを削除できませんでした",
+  "cdnNotPurged": "CDN cache not purged",
   "resume": {
-    "button": "再開",
-    "released": "解放したコンテナ: {{total}}",
-    "nothing": "保留中のコンテナはありませんでした。",
-    "fixFirst": "先に原因を修正してください。",
-    "logs": "ログを開く"
+    "button": "Resume",
+    "released": "Containers released: {{total}}",
+    "nothing": "Nothing was held back.",
+    "fixFirst": "Fix the cause first.",
+    "logs": "Open logs"
   }
 }
