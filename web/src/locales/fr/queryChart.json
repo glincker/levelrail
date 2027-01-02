@@ -1,13 +1,13 @@
 {
-  "failed": "La requête n'a pas pu s'exécuter",
-  "loading": "Chargement",
-  "noNumbers": "Le résultat ne contient aucun nombre à tracer.",
-  "savedQuery": "Requête enregistrée",
-  "noSaved": "Enregistrez d'abord une requête dans la console SQL.",
-  "chart": "Graphique",
+  "failed": "The query could not run",
+  "loading": "Loading",
+  "noNumbers": "The result has no numbers to chart.",
+  "savedQuery": "Saved query",
+  "noSaved": "Save a query in the SQL console first.",
+  "chart": "Chart",
   "style": {
-    "line": "Courbe",
-    "bar": "Barres",
-    "stat": "Nombre unique"
+    "line": "Line",
+    "bar": "Bar",
+    "stat": "Single number"
   }
 }
