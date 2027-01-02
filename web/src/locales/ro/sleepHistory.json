@@ -1,0 +1,152 @@
+{
+  "title": "Sleep history",
+  "description": "When this app went to sleep, what woke it, and how long the wake took. The last 7 days are drawn below.",
+  "loading": "Loading sleep history",
+  "loadError": "Could not load sleep history.",
+  "retry": "Try again",
+  "asleepNow": "Asleep since {{since}}",
+  "awakeNow": "Awake",
+  "timelineLabel": "Awake and asleep over the last 7 days",
+  "timelineStart": "7 days ago",
+  "timelineEnd": "Now",
+  "legend": {
+    "asleep": "Asleep",
+    "awake": "Awake"
+  },
+  "stats": {
+    "asleep7d": "Asleep, 7 days",
+    "asleep30d": "Asleep, 30 days",
+    "wakes7d": "Wakes, 7 days",
+    "sleepsPerDay": "Sleeps per day",
+    "wakeP50P95": "Wake time p50 / p95",
+    "lastSlept": "Last slept",
+    "lastWoke": "Last woke",
+    "none": "None yet"
+  },
+  "events": {
+    "title": "Events",
+    "empty": "Nothing recorded yet. Events appear here when the app sleeps or wakes.",
+    "emptyTitle": "No sleep events",
+    "kind": {
+      "slept": "Went to sleep",
+      "woke": "Woke up",
+      "enabled": "Sleep when idle turned on",
+      "disabled": "Sleep when idle turned off",
+      "wake_failed": "Wake failed",
+      "changed": "Sleep settings changed"
+    },
+    "reason": {
+      "idle_timeout": "Idle timeout",
+      "manual": "Manual",
+      "request": "Request",
+      "schedule": "Schedule",
+      "deploy": "Deploy",
+      "api": "API",
+      "port": "Traffic on a published port",
+      "stack": "With its stack"
+    },
+    "columns": {
+      "when": "When",
+      "event": "Event",
+      "reason": "Reason",
+      "measure": "Duration / latency",
+      "detail": "Detail"
+    },
+    "sleptFor": "Slept {{duration}}",
+    "readyIn": "Ready in {{duration}}",
+    "idleAfter": "After {{minutes}} min idle",
+    "fromSource": "from {{source}}",
+    "byActor": "by {{actor}}"
+  },
+  "disabled": {
+    "title": "Sleep when idle is off",
+    "body": "Turn it on to stop this app while nobody uses it and see when it slept and woke here.",
+    "action": "Turn on sleep when idle",
+    "toastError": "Could not turn on sleep when idle"
+  },
+  "badge": {
+    "title": "Asleep, wakes on the next request",
+    "asleepFor": "Asleep {{duration}}"
+  },
+  "savings": {
+    "saved7d": "Saved, 7 days",
+    "saved30d": "Saved, 30 days",
+    "asleepSince": "Asleep since",
+    "awakeSince": "Awake since",
+    "measuredUse": "Used {{size}} of memory, measured just before the last sleep",
+    "memory": "{{value}} GiB-hours of memory",
+    "cpu": "{{value}} CPU core-hours",
+    "line": "{{saved}} (asleep {{asleep}})",
+    "unknown": "Unknown (asleep {{asleep}}, no usage sample before sleep)",
+    "partial": "Measured for {{measured}} of that."
+  },
+  "overview": {
+    "title": "Sleep when idle"
+  },
+  "suggestion": {
+    "detail": "No requests for {{period}} while holding {{size}} of memory. It would stop after {{minutes}} quiet minutes and start again on the next request.",
+    "period": {
+      "day_one": "{{count}} day",
+      "day_few": "{{count}} days",
+      "day_other": "{{count}} days",
+      "hour_one": "{{count}} hour",
+      "hour_few": "{{count}} hours",
+      "hour_other": "{{count}} hours",
+      "minute_one": "{{count}} minute",
+      "minute_few": "{{count}} minutes",
+      "minute_other": "{{count}} minutes"
+    }
+  },
+  "page": {
+    "on": "On",
+    "off": "Off",
+    "heroLabel": "Sleep status",
+    "state": {
+      "asleep": "Asleep",
+      "awake": "Awake",
+      "off": "Sleep is off",
+      "blocked": "Cannot sleep yet"
+    },
+    "asleepBody": "Using no memory or CPU. The next request starts it.",
+    "awakeBody": "Stops after {{minutes}} quiet minutes and starts again on the next request.",
+    "offBody": "Stop this app while nobody uses it. The next request starts it again.",
+    "blockedBody": "Fix this first: {{titles}}",
+    "settings": "Settings",
+    "settingsHint": "Idle time, request holding, port wake and ignored paths.",
+    "cta": {
+      "error": "Could not change sleep",
+      "wakeHint": "Starts the app now instead of waiting for a request.",
+      "nowHint": "Stops the app now. The next request starts it.",
+      "turnOn": "Turn on at {{minutes}} min",
+      "turnOnHint": "The app stops after {{minutes}} minutes with no requests. You can change or turn this off any time."
+    },
+    "tiles": {
+      "unknown": "Unknown",
+      "memoryUnit": "GiB-hours",
+      "asleepFor": "asleep {{duration}}",
+      "savedInfo": "Memory measured just before sleep, times the time asleep. Nothing is estimated.",
+      "share": "Asleep, last 7 days",
+      "shareLabel": "Asleep {{percent}}% of the last 7 days",
+      "shareInfo": "Share of the last 7 days this app was stopped.",
+      "wake": "Typical wake",
+      "wakeInfo": "Median time to ready across recent wakes.",
+      "p95": "Slowest 5%: {{value}}",
+      "samples_one": "Median of the last {{count}} timed wake",
+      "samples_few": "Median of the last {{count}} timed wakes",
+      "samples_other": "Median of the last {{count}} timed wakes"
+    },
+    "idleHelp": "How long without requests before the app stops",
+    "activity": "What keeps it awake",
+    "sheetHelp": "Idle time, request holding, port wake and paths that do not count as traffic.",
+    "static": "A static site has no container, so there is nothing to put to sleep.",
+    "open": "Open Sleep tab",
+    "pointer": "Stop this app while nobody uses it, on the Sleep tab.",
+    "hold": {
+      "title": "This app cannot wake right now",
+      "changesPending": "It has saved changes, and waking it could release them without approval. Ask an administrator to start it.",
+      "expired": "It expired. Clear or extend its expiry, then start it.",
+      "moving": "It is being moved. It can wake when the move finishes.",
+      "unchecked": "Could not check whether this app may wake. Try again later."
+    }
+  }
+}
