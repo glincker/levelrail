@@ -1,0 +1,15 @@
+{
+  "room": "Room for {{count}} more",
+  "memory": "{{amount}} MB free",
+  "cpu": "{{amount}} cores free",
+  "none": "No room left",
+  "loading": "Loading quotas",
+  "error": "Quotas could not be loaded",
+  "retry": "Retry",
+  "largestFirst": "Largest reserved memory first",
+  "reached": {
+    "explain": "A quota limits what this scope can reserve. Free some or raise the limit.",
+    "teamLink": "Open team quotas",
+    "projectLink": "Open project quotas"
+  }
+}
