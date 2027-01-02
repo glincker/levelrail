@@ -1,80 +1,80 @@
 {
-  "title": "Dépôts de proxy",
-  "intro": "Vérifie la configuration de proxy conservée dans Git. Rien ici ne modifie le trafic en cours ni n'écrit dans le dépôt.",
-  "connect": "Connecter un dépôt",
-  "cancel": "Annuler",
-  "publicRepo": "Dépôt public, sans connexion",
-  "loading": "Chargement",
-  "empty": "Aucun dépôt connecté pour le moment.",
-  "checkNow": "Vérifier maintenant",
-  "checking": "Vérification",
-  "history": "Historique",
-  "noHistory": "Aucune vérification enregistrée.",
-  "lastChecked": "Dernière vérification {{time}}",
-  "disconnect": "Déconnecter",
-  "disconnectTitle": "Déconnecter {{name}} ?",
-  "disconnectRemoves": "Supprime le lien avec {{url}} et son historique de vérification.",
-  "disconnectKeeps": "Le dépôt Git et le proxy en service ne sont pas touchés.",
+  "title": "Proxy repositories",
+  "intro": "Check proxy configuration kept in Git. Nothing here changes live traffic or writes to the repository.",
+  "connect": "Connect repository",
+  "cancel": "Cancel",
+  "publicRepo": "Public repository, no connection",
+  "loading": "Loading",
+  "empty": "No repository connected yet.",
+  "checkNow": "Check now",
+  "checking": "Checking",
+  "history": "History",
+  "noHistory": "No checks recorded yet.",
+  "lastChecked": "Last checked {{time}}",
+  "disconnect": "Disconnect",
+  "disconnectTitle": "Disconnect {{name}}?",
+  "disconnectRemoves": "Removes the link to {{url}} and its check history.",
+  "disconnectKeeps": "The Git repository and the running proxy are not touched.",
   "verdict": {
-    "passed": "Réussie",
-    "failed": "Échouée",
-    "could_not_check": "Vérification impossible",
-    "none": "Non vérifié"
+    "passed": "Passed",
+    "failed": "Failed",
+    "could_not_check": "Could not check",
+    "none": "Not checked"
   },
   "explain": {
-    "passed": "Le proxy a accepté la configuration du dernier commit.",
-    "failed": "Le dernier commit présente un problème qui empêcherait le proxy de le charger sans risque.",
-    "could_not_check": "La vérification n'a pas abouti : ce commit n'est encore ni bon ni mauvais.",
-    "fetchFailed": "La dernière récupération a échoué. Vérifiez l'adresse, la branche et la connexion Git.",
-    "none": "Ce dépôt n'a pas encore été vérifié.",
-    "branch_not_found": "Cette branche n'existe pas dans ce dépôt.",
-    "access_denied": "Le dépôt a refusé les identifiants. Vérifiez la connexion Git.",
-    "repository_not_found": "Aucun dépôt trouvé à cette adresse.",
-    "credential_unavailable": "La connexion Git n'a pas pu être utilisée. Reconnectez-la et relancez la vérification."
+    "passed": "The proxy accepted the configuration of the latest commit.",
+    "failed": "The latest commit has a problem that would stop the proxy from loading it safely.",
+    "could_not_check": "The check did not finish, so this commit is neither good nor bad yet.",
+    "fetchFailed": "The last fetch failed. Check the address, branch and git connection.",
+    "none": "This repository has not been checked yet.",
+    "branch_not_found": "The branch does not exist in this repository.",
+    "access_denied": "The repository refused the credentials. Check the git connection.",
+    "repository_not_found": "No repository was found at this address.",
+    "credential_unavailable": "The git connection could not be used. Reconnect it and check again."
   },
   "field": {
-    "name": "Nom",
-    "repo_url": "Adresse du dépôt (https)",
-    "branch": "Branche",
-    "path": "Dossier ou fichier",
-    "engine": "Moteur de proxy",
-    "connection": "Connexion Git"
+    "name": "Name",
+    "repo_url": "Repository address (https)",
+    "branch": "Branch",
+    "path": "Folder or file",
+    "engine": "Proxy engine",
+    "connection": "Git connection"
   },
-  "next": "Suivant",
-  "back": "Retour",
-  "done": "Terminé",
-  "connectAndCheck": "Connecter et vérifier",
-  "connectedButNotChecked": "Le dépôt est connecté. Utilisez Vérifier maintenant pour réessayer.",
-  "copyForPr": "Copier pour la PR",
-  "rawOutput": "Sortie du vérificateur",
-  "emptyHint": "Connectez un dépôt et chaque nouveau commit est vérifié avant que quelqu’un ne s’y fie.",
+  "next": "Next",
+  "back": "Back",
+  "done": "Done",
+  "connectAndCheck": "Connect and check",
+  "connectedButNotChecked": "The repository is connected. Use Check now to try again.",
+  "copyForPr": "Copy for PR",
+  "rawOutput": "Checker output",
+  "emptyHint": "Connect a repository and each new commit is checked before anyone relies on it.",
   "step": {
-    "source": "Étape {{current}} sur {{total}} : où est la configuration",
-    "target": "Étape {{current}} sur {{total}} : quoi vérifier",
-    "result": "Étape {{current}} sur {{total}} : première vérification"
+    "source": "Step {{current}} of {{total}}: where is the configuration",
+    "target": "Step {{current}} of {{total}}: what to check",
+    "result": "Step {{current}} of {{total}}: first check"
   },
   "hint": {
-    "name": "Minuscules, chiffres et tirets.",
-    "path": "Laisser vide pour tout le dépôt.",
-    "connection": "Seules les connexions pour cet hôte sont proposées.",
-    "noConnection": "Aucune connexion git ne correspond à cet hôte, le dépôt doit donc être public."
+    "name": "Lower case letters, digits and dashes.",
+    "path": "Leave empty for the whole repository.",
+    "connection": "Only connections for this host are listed.",
+    "noConnection": "No git connection matches this host, so the repository has to be public."
   },
   "engine": {
-    "nginx": "Chargée par nginx lui-même.",
-    "haproxy": "Chargée par HAProxy lui-même.",
-    "traefik": "Lecture seule. Ne peut pas encore être déclarée réussie."
+    "nginx": "Loaded by nginx itself.",
+    "haproxy": "Loaded by HAProxy itself.",
+    "traefik": "Read only. It cannot be marked as passed yet."
   },
   "invalid": {
-    "name": "Utilisez des minuscules, des chiffres et des tirets.",
-    "nameTaken": "Un dépôt portant ce nom est déjà connecté.",
-    "repo_url": "Utilisez une adresse https sans nom d’utilisateur, mot de passe ni requête.",
-    "branch": "Ce nom de branche n’est pas autorisé.",
-    "path": "Utilisez un chemin à l’intérieur du dépôt."
+    "name": "Use lower case letters, digits and dashes.",
+    "nameTaken": "A repository with this name is already connected.",
+    "repo_url": "Use an https address without a user name, password or query.",
+    "branch": "This branch name is not allowed.",
+    "path": "Use a path inside the repository."
   },
   "trigger": {
-    "manual": "Manuel",
+    "manual": "Manual",
     "webhook": "Push",
-    "interval": "Planifié"
+    "interval": "Scheduled"
   },
-  "standIns": "Vérifié avec des adresses de remplacement, ces noms n'ont pas été résolus : {{names}}"
+  "standIns": "Checked with stand-in addresses, these names were not resolved: {{names}}"
 }
