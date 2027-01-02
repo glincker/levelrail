@@ -1,0 +1,716 @@
+{
+  "rollbackCompare": {
+    "failed": "Could not compare with that deploy",
+    "retry": "Retry"
+  },
+  "stepNav": {
+    "label": "Other deploys",
+    "older": "Older: {{ref}}",
+    "newer": "Newer: {{ref}}",
+    "target": "Going back to"
+  },
+  "imageSize": {
+    "grew": "Image grew from {{from}} to {{to}}",
+    "shrank": "Image shrank from {{from}} to {{to}}",
+    "same": "Image size unchanged at {{to}}",
+    "first": "Image size {{to}}, no earlier successful deploy to compare",
+    "previousUnknown": "Image size {{to}}, previous size unknown",
+    "unknown": "Image size unknown",
+    "overLimit": "(over the {{percent}}% warning)"
+  },
+  "receipt": {
+    "button": "Receipt (JSON)",
+    "hint": "Download the unsigned deploy receipt: commit, image digest, requester, approver and gate timeline"
+  },
+  "tabs": {
+    "build": "Build",
+    "image": "Image",
+    "rollout": "Roll out",
+    "supply": "Supply chain"
+  },
+  "state": {
+    "title": "Deploy status",
+    "now": "Right now",
+    "next": {
+      "heldNode": "It runs by itself when the server is back. Cancel it to drop it.",
+      "queued": "It starts automatically when the deploy ahead of it finishes.",
+      "held": "Release it from the deploy history, or wait for the freeze window to end.",
+      "building": "When the build succeeds, the new container starts and must pass its health check before it receives traffic.",
+      "buildingStatic": "When the build succeeds, the output is published directly. No container is started.",
+      "failed": "Open the Build tab to read the failing step, fix it, then deploy again.",
+      "rolloutFailed": "The previous version keeps serving. Check the container logs and the health path, then redeploy or roll back.",
+      "rollingOut": "Once the health check passes, traffic cuts over and the old container is removed.",
+      "staticPublished": "Nothing else to wait for. Visit the site to confirm the new files are served."
+    },
+    "label": {
+      "queued": "Queued",
+      "held": "Held",
+      "awaitingApproval": "Awaiting approval",
+      "canceled": "Canceled",
+      "superseded": "Superseded",
+      "failed": "Build failed",
+      "building": "Building",
+      "rolloutFailed": "Roll out failed",
+      "published": "Published",
+      "live": "Live",
+      "rollingOut": "Rolling out",
+      "buildDone": "Build finished"
+    },
+    "headline": {
+      "heldNode": "This deploy waits for {{node}} to come back.",
+      "queued": "This deploy is queued behind another one.",
+      "queuedWhy": "This deploy is queued: {{reason}}.",
+      "held": "This deploy is held. {{reason}}",
+      "awaitingApproval": "This deploy is waiting for approval. Approve it in the dashboard to run it.",
+      "canceled": "This deploy was canceled before it changed anything.",
+      "superseded": "A newer deploy replaced this one before it was applied.",
+      "failed": "The build failed, so nothing was rolled out.",
+      "failedWhy": "The build failed: {{error}}",
+      "building": "Building for {{elapsed}}.",
+      "rolloutFailed": "The build finished but the rollout failed.",
+      "rolloutFailedWhy": "The build finished but the rollout failed: {{reason}}",
+      "staticPublished": "Static site: published directly by the ingress, no container to health check.",
+      "live": "This deploy is serving traffic.",
+      "rollingOut": "Build finished. Waiting for the new container to pass its first health check, {{elapsed}} so far.",
+      "rollingOutNoImage": "Build finished. The rollout is waiting because no container image exists for this app yet, {{elapsed}} so far.",
+      "untracked": "The build finished. Rollout results are only tracked for the latest deploy.",
+      "untrackedImage": "A pre-built image was deployed. Rollout results are only tracked for the latest deploy."
+    },
+    "mismatch": {
+      "buildOkRolloutPending": "The build finished, but the rollout has not completed. Build status and rollout status are tracked separately, so both are true at once.",
+      "buildOkRolloutFailed": "The build succeeded, but the new container did not become healthy, so the previous version keeps serving.",
+      "staticChip": "The app status says \"{{chip}}\" because it reports container readiness. A static site has no container, so that chip does not block this deploy."
+    },
+    "stuck": {
+      "title": "This is taking longer than expected",
+      "noImage": "The rollout has run for more than {{limit}} and no image has been built for this app. The build produced nothing runnable, so there is nothing to start.",
+      "health": "The rollout has run for more than {{limit}}. The new container probably isn't answering its health check, or it keeps restarting."
+    },
+    "action": {
+      "containerLogs": "View container logs",
+      "healthPath": "Check the health path",
+      "network": "Open the Network tab",
+      "rollback": "Roll back from history",
+      "redeploy": "Check source and redeploy",
+      "buildTab": "Open the Build tab"
+    }
+  },
+  "live": {
+    "live": "Live",
+    "lastEvent": "last event {{ago}} ago",
+    "noEvents": "no events yet",
+    "reconnecting": "Reconnecting",
+    "reconnectIn": "retry in {{seconds}}s",
+    "retryNow": "Retry now",
+    "polling": "Live stream unavailable. Refreshing every 3s.",
+    "closed": "Deploy finished. Live stream closed.",
+    "connecting": "Connecting",
+    "logComplete": "Build log complete. Waiting for the app to be healthy.",
+    "running": "running {{elapsed}}",
+    "runningUsual": "running {{elapsed}}, usually about {{usual}}"
+  },
+  "build": {
+    "source": "Source",
+    "repo": "Repository",
+    "branch": "Branch",
+    "commit": "Commit",
+    "builder": "Builder",
+    "framework": "Detected framework",
+    "image": "Image",
+    "download": "Download",
+    "builderValue": {
+      "dockerfile": "Dockerfile",
+      "railpack": "Railpack",
+      "static": "Static files"
+    },
+    "empty": {
+      "noStepTitle": "This deploy had no build step",
+      "noStepBody": "A pre-built image was deployed as is, so there is no build output. The pipeline trace (digest, pull, start, health checks, cutover) appears here once the deploy starts.",
+      "notCapturedTitle": "Build output was not captured",
+      "notCapturedBody": "The build did not record any log lines. The deploy itself completed, so the Rollout tab shows what happened next.",
+      "waitingTitle": "Waiting for build output",
+      "waitingBody": "Lines appear here as soon as the builder starts writing them."
+    },
+    "detected": "Detected: {{value}}",
+    "detectedBuilder": "Override it in the build settings."
+  },
+  "trace": {
+    "step": {
+      "resolve_digest": "Check image version",
+      "registry_auth": "Registry sign-in",
+      "image_pull": "Download image",
+      "image_pull_layer": "Layer",
+      "image_inspect": "Inspect image",
+      "config_validate": "Check settings",
+      "external_gate": "External deploy gate",
+      "ensure_network": "Set up network",
+      "ensure_volume": "Set up volume",
+      "container_create": "Create container",
+      "container_start": "Start container",
+      "docker_event": "Docker event",
+      "readiness_probe": "Readiness probe",
+      "readiness_gate": "First health check",
+      "stability_gate": "Stays healthy",
+      "cutover": "Send traffic to new version",
+      "drain_old": "Stop old version",
+      "retain_image": "Keep image for rollback",
+      "compose_parse": "Read compose file",
+      "compose_plan": "Compose plan",
+      "compose_service": "Compose service",
+      "depends_on": "Order dependencies",
+      "deploy_summary": "Deploy result"
+    },
+    "group": {
+      "build": "Build",
+      "compose": "Compose",
+      "image": "Image",
+      "prepare": "Prepare",
+      "container": "Container",
+      "readiness": "Readiness",
+      "cutover": "Cutover",
+      "summary": "Result"
+    },
+    "pullProgress": "Image pull progress",
+    "folded": {
+      "image_pull_layer_zero": "{{count}} layers",
+      "image_pull_layer_one": "{{count}} layer",
+      "image_pull_layer_two": "{{count}} layers",
+      "image_pull_layer_few": "{{count}} layers",
+      "image_pull_layer_many": "{{count}} layers",
+      "image_pull_layer_other": "{{count}} layers",
+      "readiness_probe_zero": "{{count}} probe attempts",
+      "readiness_probe_one": "{{count}} probe attempt",
+      "readiness_probe_two": "{{count}} probe attempts",
+      "readiness_probe_few": "{{count}} probe attempts",
+      "readiness_probe_many": "{{count}} probe attempts",
+      "readiness_probe_other": "{{count}} probe attempts",
+      "docker_event_zero": "{{count}} daemon events",
+      "docker_event_one": "{{count}} daemon event",
+      "docker_event_two": "{{count}} daemon events",
+      "docker_event_few": "{{count}} daemon events",
+      "docker_event_many": "{{count}} daemon events",
+      "docker_event_other": "{{count}} daemon events"
+    },
+    "attempts_zero": "tried {{count}} times",
+    "attempts_one": "tried {{count}} time",
+    "attempts_two": "tried {{count}} times",
+    "attempts_few": "tried {{count}} times",
+    "attempts_many": "tried {{count}} times",
+    "attempts_other": "tried {{count}} times"
+  },
+  "rollout": {
+    "title": "Roll out timeline",
+    "counts": {
+      "title": "Rolling update progress",
+      "wave": "Wave {{wave}} of {{waves}}",
+      "ready": "Ready",
+      "updated": "Updated",
+      "unavailable": "Unavailable",
+      "surge": "Surge",
+      "policy": "Max surge {{surge}}, max unavailable {{unavailable}}, min available {{min}}"
+    },
+    "stageStatus": {
+      "pending": "Pending",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "unknown": "Not tracked"
+    },
+    "stage": {
+      "build": "Build",
+      "publish": "Publish",
+      "health-check": "Health check",
+      "cutover": "Cutover",
+      "cleanup": "Cleanup"
+    },
+    "reason": {
+      "pendingHealth": "Starts once the build has produced an image.",
+      "runningHealth": "Waiting for the new container to pass its readiness probe before it gets traffic.",
+      "runningNoImage": "Cannot start: no container image exists for this app yet.",
+      "pendingCutover": "Starts after the health check passes.",
+      "pendingCleanup": "Starts after traffic has moved to the new container.",
+      "doneBuild": "Build finished.",
+      "donePublish": "Files published directly by the ingress.",
+      "skippedBuild": "No build step ran for this deploy.",
+      "stuck": "Running longer than {{limit}}."
+    },
+    "staticNote": "Static site: published directly by the ingress, no container to health check.",
+    "started": "Started {{at}}",
+    "finished": "Finished {{at}}",
+    "duration": "Took {{duration}}",
+    "runningFor": "Running for {{duration}}",
+    "details": "Details",
+    "technical": "Technical details",
+    "gate": "Readiness gate and watch",
+    "probes": "Health probe attempts",
+    "conditionLine": "{{reason}} ({{status}}): {{message}}",
+    "noConditions": "The reconciler has not reported any status for this app yet."
+  },
+  "page": {
+    "notInHistory": "This deploy attempt is not in this app's current history.",
+    "currentChip": "Current"
+  },
+  "drawer": {
+    "whatWentWrong": "What went wrong",
+    "failedAtStep": "Failed at step: {{step}}",
+    "noErrorRecorded": "The deploy failed. No error was recorded.",
+    "lastLogLines": "Last log lines",
+    "tailFailed": "The log tail could not be loaded.",
+    "viewFullLogs": "View full logs",
+    "live": "Live",
+    "timing": "Timing",
+    "started": "Started",
+    "finished": "Finished",
+    "duration": "Duration",
+    "notFinished": "Not finished",
+    "source": "Source",
+    "trigger": "Trigger",
+    "rollbackTo": "Rollback to",
+    "restoreSection": "Database restore",
+    "restoreBefore": "Restore {{name}} to before this deploy",
+    "branch": "Branch",
+    "commit": "Commit",
+    "message": "Message",
+    "author": "Author",
+    "pullRequest": "Pull request",
+    "app": "App",
+    "image": "Image",
+    "domains": "Domains",
+    "loadingDomains": "Loading domains",
+    "noDomains": "No domains configured.",
+    "preview": "Preview",
+    "supplyChain": "Supply chain"
+  },
+  "stream": {
+    "title": "The live log stream dropped",
+    "bodyNoRetry": "Lines may be missing until it reconnects.",
+    "nextAttempt": "Next attempt {{when}}.",
+    "retryIn": "in {{seconds}}s",
+    "retryNow": "Retry now",
+    "switchToPolling": "Switch to polling",
+    "download": "Download full log"
+  },
+  "fix": {
+    "title": "Fix and redeploy",
+    "hint": "Open the setting that most likely caused this, change it, then redeploy.",
+    "link": {
+      "environment": "Edit environment variables",
+      "source": "Check build settings",
+      "deploySettings": "Check deploy settings",
+      "resources": "Adjust resources"
+    },
+    "docs": "Read the docs for this error"
+  },
+  "fixReturn": {
+    "body": "You were fixing a failed deploy ({{target}}). Redeploy to apply your changes.",
+    "redeploy": "Redeploy now",
+    "back": "Back to failed deploy",
+    "dismiss": "Dismiss",
+    "region": "Redeploy with your changes",
+    "started": "Redeploying with your changes."
+  },
+  "rebuild": {
+    "started": "Rebuild started.",
+    "startedNoCache": "Rebuild without cache started."
+  },
+  "report": {
+    "copy": "Copy as report",
+    "copied": "Report copied",
+    "failed": "Could not copy the report",
+    "stage": "Failing stage"
+  },
+  "cache": {
+    "summary": "Cache: {{cached}} of {{total}} steps reused",
+    "unknown": "Cache: unknown"
+  },
+  "rollback": {
+    "note": "Restores image {{image}}. Env vars, volumes and migrations are not reverted."
+  },
+  "phases": {
+    "label": "Build phases",
+    "all": "All",
+    "install": "Install",
+    "build": "Build",
+    "push": "Push",
+    "other": "Other",
+    "chip": "{{phase}} ({{count}})",
+    "showSteps": "Show steps",
+    "hideSteps": "Hide steps",
+    "stepsLabel": "Build steps",
+    "cached": "Cached",
+    "jump": "Jump to the first line of {{label}}",
+    "total": "{{phase}}: {{time}}",
+    "noTiming": "no timing",
+    "truncated": "Phases were detected in the first {{count}} lines only."
+  },
+  "chain": {
+    "position": "Attempt {{position}} of this chain"
+  },
+  "deployPhases": {
+    "label": "Deploy progress",
+    "phase": {
+      "upload": "Upload",
+      "install": "Install",
+      "build": "Build",
+      "export_image": "Export image",
+      "health_check": "Health check",
+      "cutover": "Cutover"
+    },
+    "status": {
+      "pending": "Waiting",
+      "running": "In progress",
+      "done": "Done",
+      "failed": "Failed",
+      "skipped": "Skipped"
+    },
+    "eta": "Usually takes about {{typical}} min, {{left}} min left",
+    "etaOver": "Usually takes about {{typical}} min, this one is taking longer",
+    "stillWorking": "Still working. No new log line for a while, which is normal during long steps.",
+    "stillWorkingExport": "Still working. Exporting the image can be quiet for several minutes, this is normal."
+  },
+  "buildReport": {
+    "title": "Build report",
+    "shared": "Shared first load",
+    "route": "Route",
+    "kind": "Type",
+    "size": "Size",
+    "firstLoad": "First load",
+    "noRoutes": "No routes found in the build output.",
+    "warnings": "Heads up",
+    "notStored": "Build logs are not stored, so there is no report for this deploy.",
+    "kinds": {
+      "static": "Static",
+      "isr": "ISR",
+      "dynamic": "Dynamic",
+      "unknown": "Unknown"
+    }
+  },
+  "failureCard": {
+    "title": "What went wrong",
+    "stage": "Failing stage",
+    "error": "Error",
+    "showLess": "Show less",
+    "showMore": "Show more"
+  },
+  "buildStages": {
+    "title": "Build stages",
+    "graphLabel": "Build stages in order",
+    "waterfallLabel": "Stage durations on one time axis",
+    "loading": "Loading build stages",
+    "error": "Build stages could not be loaded.",
+    "retry": "Retry",
+    "empty": "No build stages were recorded for this deploy.",
+    "pickHint": "Select a stage to read its log.",
+    "failedHint": "The {{stage}} stage failed. Open its log to see why.",
+    "nodeLabel": "{{stage}}, {{status}}, {{duration}}",
+    "barLabel": "{{stage}} bar, {{percent}} percent of the timeline",
+    "totals": "Wall time {{wall}}, stages total {{stages}}.",
+    "totalsRunning": "Running for {{wall}}, stages so far {{stages}}.",
+    "gap": {
+      "outside": "{{time}} passed between or outside stages.",
+      "overlap": "Stages overlapped by {{time}}."
+    },
+    "stage": {
+      "source": "Source",
+      "detect": "Detect",
+      "install": "Install",
+      "build": "Build",
+      "export": "Export",
+      "push": "Push"
+    },
+    "status": {
+      "running": "running",
+      "done": "done",
+      "failed": "failed"
+    },
+    "cache": {
+      "hit": "Cache hit",
+      "miss": "Cache miss",
+      "partial": "Cache {{cached}} of {{total}}",
+      "unknown": "Cache unknown"
+    },
+    "logTitle": "{{stage}} log",
+    "logLabel": "{{stage}} log output",
+    "logEmpty": "No output for this stage yet.",
+    "logError": "The stage log stream dropped. It reconnects on its own.",
+    "followOn": "Following",
+    "followOff": "Follow",
+    "copy": "Copy",
+    "driver": "Builder: {{driver}}",
+    "singleLabel": "Build result",
+    "noStageEvents": "This builder does not report stages."
+  },
+  "sections": {
+    "summary": "Source, build and supply chain",
+    "waterfall": "Build timings",
+    "rollout": "Rollout details",
+    "statements": "Database statements since this deploy"
+  },
+  "run": {
+    "progressLabel": "Progress by stage",
+    "elapsed": "Elapsed {{time}}",
+    "stageFilter": "Stage",
+    "allStages": "All stages",
+    "titleRunning": "Building:",
+    "titleFailed": "Failed:",
+    "doneToast": "The run finished.",
+    "failedToast": "The run failed."
+  },
+  "runActions": {
+    "cancel": "Cancel build",
+    "cancelWhy": "Stops the build in progress.",
+    "redeploy": "Redeploy",
+    "retry": "Retry",
+    "redeployWhy": "Starts a new deploy of this image.",
+    "retryWhy": "Rebuilds the latest commit on the branch, not the failed commit.",
+    "redeployOff": "Wait for the run to finish first.",
+    "rollback": "Roll back to this",
+    "rollbackWhy": "Serve this release again.",
+    "rollbackOff": "Only a finished, successful deploy that is not live can be rolled back to.",
+    "copyLink": "Copy log link",
+    "copyLinkWhy": "Copies a link to the logs.",
+    "copied": "Copied",
+    "download": "Download logs",
+    "redeployStarted": "Redeploy started.",
+    "redeployFailed": "Could not redeploy.",
+    "rollbackStarted": "Rollback triggered.",
+    "rollbackFailed": "Could not roll back."
+  },
+  "repoFix": {
+    "title": "Fix in your repository",
+    "intro": "This change to {{repo}} addresses the cause. Nothing is written until you open the pull request, and it is never merged for you.",
+    "newFile": "{{path}} (new file)",
+    "changed": "This file changed after the failed deploy. The preview shows the current version.",
+    "switchBuild": "After you merge, set the build method to Dockerfile.",
+    "open": "Open pull request",
+    "opening": "Opening...",
+    "target": "Opens a pull request into {{base}}.",
+    "defaultBranch": "the default branch",
+    "opened": "Pull request #{{number}} is open",
+    "diffLabel": "Change to {{path}}",
+    "noConnection": "A code change could fix this build, but this app has no git connection that can open a pull request.",
+    "hasSecret": "A code change could fix this build, but the file looks like it contains a credential, so it is not shown. Remove the credential first.",
+    "mergeRequest": {
+      "intro": "This change to {{repo}} addresses the cause. Nothing is written until you open the merge request, and it is never merged for you.",
+      "open": "Open merge request",
+      "target": "Opens a merge request into {{base}}.",
+      "opened": "Merge request #{{number}} is open"
+    }
+  },
+  "repair": {
+    "title": "Fix-it repair",
+    "intro": "Get typed fix proposals for this failed deploy. Nothing changes until you approve one.",
+    "start": "Start repair",
+    "close": "Close repair",
+    "attempts": "{{used}} of {{max}} attempts used",
+    "review": "Review",
+    "hide": "Hide",
+    "manual": "Advice only",
+    "approve": "Approve and redeploy",
+    "applying": "Applying...",
+    "valueFor": "Value for {{field}}",
+    "hidden": "(hidden)",
+    "confirmProtected": "Request a deploy approval if the environment is protected",
+    "overrideReason": "Reason for deploying during the freeze",
+    "status": {
+      "open": "Waiting for approval",
+      "applying": "Applying",
+      "awaiting_approval": "Waiting for deploy approval",
+      "verifying": "Verifying",
+      "fixed": "Fixed",
+      "exhausted": "Not fixed, attempt limit reached",
+      "closed": "Closed"
+    },
+    "outcome": {
+      "pending": "in progress",
+      "fixed": "fixed",
+      "still_failing": "still failing",
+      "blocked": "blocked",
+      "unverified": "not verified"
+    }
+  },
+  "share": {
+    "button": "Share link",
+    "hint": "Creates a read-only link to this deploy log that opens without an account. Secrets are masked.",
+    "ttl": "Link lifetime",
+    "create": "Create link",
+    "link": "Share link",
+    "copy": "Copy link",
+    "copyFailed": "Could not copy the link",
+    "shownOnce": "Shown once. Copy it now.",
+    "row": "Expires {{expires}}, {{views}} views",
+    "revoke": "Revoke"
+  },
+  "provenance": {
+    "line": "Built by {{builder}} from commit {{commit}}",
+    "lineNoBuilder": "Built from commit {{commit}}",
+    "mismatch": "The attested commit {{attested}} differs from the deployed commit {{deployed}}.",
+    "unsigned": "Read from the image attestation, not verified."
+  },
+  "deployRail": {
+    "stages": "Deploy stages",
+    "raw": "Raw log",
+    "steps": "Steps",
+    "stageLog": "Stage log",
+    "noLines": "No log lines.",
+    "emptyFinished": "This deploy recorded no log lines.",
+    "emptyWaiting": "Waiting for the first log line.",
+    "notStarted": "Not started yet.",
+    "notReached": "The deploy stopped before this stage.",
+    "allDeploys": "All deploys",
+    "open": "Open",
+    "compare": "Compare",
+    "copyId": "Copy ID",
+    "rollbackPrevious": "Roll back",
+    "rollbackPreviousWhy": "Serve {{image}} again.",
+    "instantUndoReady": "instant undo ready",
+    "reason": "Reason: {{reason}}",
+    "status": {
+      "done": "Done",
+      "running": "Running",
+      "failed": "Failed",
+      "warning": "Warning",
+      "skipped": "Skipped",
+      "pending": "Not started",
+      "canceled": "Canceled"
+    },
+    "result": {
+      "live": "Live",
+      "liveIn": "Live in {{time}}",
+      "published": "Published",
+      "publishedIn": "Published in {{time}}",
+      "deployed": "Deployed",
+      "deployedIn": "Deployed in {{time}}",
+      "built": "Build finished",
+      "failed": "Failed",
+      "failedAt": "Failed at {{stage}}",
+      "deploying": "Deploying...",
+      "canceled": "Canceled",
+      "superseded": "Superseded",
+      "queued": "Queued",
+      "held": "Held",
+      "approval": "Awaiting approval"
+    },
+    "skip": {
+      "cached": "already on this server",
+      "noCredential": "public image, no sign-in",
+      "other": "not needed"
+    },
+    "pace": {
+      "faster": "{{diff}} faster than the last successful deploy ({{last}})",
+      "slower": "{{diff}} slower than the last successful deploy ({{last}})",
+      "same": "About the same as the last successful deploy ({{last}})",
+      "reference": "The last successful deploy took {{last}}"
+    },
+    "fix": "Fix: {{fix}}"
+  },
+  "liveUrl": {
+    "title": "Your app is live",
+    "copy": "Copy URL",
+    "addDomain": "Add a domain"
+  },
+  "streak": {
+    "failed": "Failed {{total}} deploys in a row",
+    "sameCause": "Failed {{total}} deploys in a row with the same cause",
+    "first": "First failure: {{release}}",
+    "compare": "Compare with the last successful deploy"
+  },
+  "notify": {
+    "ask": "Notify me when it finishes",
+    "on": "You will get a notification if this tab is in the background.",
+    "blocked": "Notifications are blocked in your browser settings."
+  },
+  "pin": {
+    "pin": "Keep this release",
+    "unpin": "Stop keeping this release",
+    "badge": "Kept",
+    "hint": "Cleanup never removes this release or its image, so you can roll back to it.",
+    "error": "Could not change whether this release is kept"
+  },
+  "restart": {
+    "resumed": {
+      "title": "Resumed after a restart",
+      "body": "The control plane restarted after this deploy had cut over. The rollout was resumed and you do not need to do anything."
+    },
+    "stopped": {
+      "title": "Not resumed after a restart",
+      "body": "The control plane restarted while this deploy was running. Some of its changes may already be applied. Retry to deploy it again."
+    }
+  },
+  "rollbackData": {
+    "accept": "I accept that the older release may not work with the database.",
+    "title": "Database",
+    "checking": "Checking the database...",
+    "unreadable": "Not known whether the older release can use the database.",
+    "verdict": {
+      "breaking": "{{name}}: the old release may break",
+      "additive": "{{name}}: only additions since then, safe",
+      "none": "{{name}}: no schema change since then, safe",
+      "unknown": "{{name}}: not known"
+    },
+    "reason": "{{object}} {{path}}: {{change}}",
+    "object": {
+      "table": "table",
+      "column": "column",
+      "view": "view",
+      "index": "index",
+      "constraint": "constraint"
+    },
+    "change": {
+      "removed": "removed",
+      "changed": "changed",
+      "type_changed": "type changed",
+      "now_required": "now required",
+      "added_required": "added as required",
+      "constraint_added": "constraint added"
+    },
+    "hidden": "Names are hidden. Someone with read access to this database and to sensitive data can see them.",
+    "checked": "Schema read",
+    "neverChecked": "The schema has not been read yet.",
+    "checkNow": "Check now",
+    "checkFailed": "The check failed: {{message}}",
+    "withData": "Roll back with data",
+    "pointInTime": "Restore {{name}} to before the change",
+    "backupFirst": "Take a backup of {{name}} first: there is nothing to restore from.",
+    "markBreaking": "The database schema changed after this release and going back to it may break.",
+    "markChanged": "The database schema changed after this release.",
+    "why": {
+      "no_history": "Schema history for this database began later, so there is nothing to compare with.",
+      "external": "This is an external database, its schema is not tracked here.",
+      "gone": "This database no longer exists.",
+      "unsupported": "Schema history is not available for this engine.",
+      "stopped": "The database is stopped. Start it, then press Check now.",
+      "busy": "The schema is being read right now. Press Check now in a moment.",
+      "read_failed": "The schema could not be read. Press Check now to try again.",
+      "never_checked": "The schema was not read after the newest deploy. Press Check now.",
+      "stale": "The last schema read is old. Press Check now.",
+      "too_old": "That release is older than the schema history kept.",
+      "unlinked": "The app seems to use a database that is not linked here, so it cannot be checked.",
+      "no_access": "You cannot read this database."
+    }
+  },
+  "statements": {
+    "none": "No managed PostgreSQL database is linked to this app.",
+    "window": "Baseline {{from}}, measured to {{to}}. Statements compared: {{total}}. Minimum calls: {{min}}.",
+    "clean": "No new or slower statements.",
+    "new": "New. {{after}} ms on average, {{calls}} calls.",
+    "slower": "Slower. {{before}} ms to {{after}} ms on average, {{calls}} calls.",
+    "unknownTime": "unknown",
+    "reason": {
+      "no_access": "You do not have access to this database.",
+      "no_baseline": "There is no snapshot from before this deploy to compare with.",
+      "statements_unavailable": "Statement statistics are not available on this database.",
+      "stats_reset": "The statistics were reset since the baseline.",
+      "database_unreachable": "The database could not be reached.",
+      "unknown": "The comparison is not available."
+    }
+  },
+  "failureExtra": {
+    "rollbackTriggered": "Rollback triggered.",
+    "redeploying": "Redeploying {{image}}.",
+    "causeTitle": "Likely cause and fix",
+    "viewLogs": "View full logs",
+    "rollbackLastGood": "Roll back to last good"
+  }
+}
