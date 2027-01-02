@@ -1,4 +1,4 @@
 {
-  "review": "確認",
-  "reviewLabel": "{{name}} を確認"
+  "review": "Review",
+  "reviewLabel": "Review {{name}}"
 }
