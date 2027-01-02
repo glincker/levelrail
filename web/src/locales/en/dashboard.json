@@ -17,8 +17,6 @@
       "subtitle": "Configured limits of {{active}} running apps and databases, replicas included. {{suspended}} stopped are left out.",
       "cpu": "CPU",
       "memory": "Memory",
-      "cores_one": "core",
-      "cores_other": "cores",
       "reserved": "Reserved",
       "used": "Used now",
       "capacity": "Capacity",
@@ -49,8 +47,6 @@
       "colReserved": "Reserved",
       "colUsed": "Used",
       "pairHint": "CPU cores / memory.",
-      "unsetInGroup_one": "{{count}} without limit",
-      "unsetInGroup_other": "{{count}} without limits",
       "noProject": "No project",
       "noEnvironment": "No environment",
       "topReservers": "Top reserving resources",
@@ -58,25 +54,29 @@
       "kind": {
         "app": "App",
         "database": "Database"
-      }
+      },
+      "cores_one": "core",
+      "cores_other": "cores",
+      "unsetInGroup_one": "{{count}} without limit",
+      "unsetInGroup_other": "{{count}} without limits"
     },
     "storage": {
       "title": "Storage",
       "scope": "Volume sizes cover the control plane node. Backup sizes cover every node.",
       "databaseVolumes": "Database volumes",
       "appVolumes": "App volumes",
-      "unknownSizes_one": "{{count}} volume size unknown",
-      "unknownSizes_other": "{{count}} volume sizes unknown",
       "backups": "Backups stored",
-      "backupCount_one": "{{count}} backup",
-      "backupCount_other": "{{count}} backups",
       "total": "Total",
       "totalHint": "Volumes plus backups.",
       "largestVolumes": "Largest volumes",
       "largestBackups": "Largest backup sets",
       "noVolumes": "No volume sizes reported.",
       "notReported": "Size not reported.",
-      "noBackups": "No successful backups yet."
+      "noBackups": "No successful backups yet.",
+      "unknownSizes_one": "{{count}} volume size unknown",
+      "unknownSizes_other": "{{count}} volume sizes unknown",
+      "backupCount_one": "{{count}} backup",
+      "backupCount_other": "{{count}} backups"
     }
   },
   "status": {
@@ -136,9 +136,9 @@
       "other": "Container"
     },
     "requestTrend": "{{name}} request trend",
+    "showLess": "Show fewer",
     "viewAll_one": "View all {{count}}",
     "viewAll_other": "View all {{count}}",
-    "showLess": "Show fewer",
     "databasesLine_one": "{{count}} database",
     "databasesLine_other": "{{count}} databases",
     "serversLine_one": "{{count}} server",
@@ -158,14 +158,14 @@
     "httpsTitle": "This dashboard is on plain HTTP",
     "httpsDetail": "Passwords and sessions travel unencrypted. Turn on HTTPS in one click, no DNS needed.",
     "httpsAction": "Enable HTTPS",
-    "doctorTitle_one": "Doctor found {{count}} problem",
-    "doctorTitle_other": "Doctor found {{count}} problems",
     "doctorDetail": "Each one has a fix or a next step.",
     "doctorAction": "Open Doctor",
-    "nodesTitle_one": "{{count}} node is offline",
-    "nodesTitle_other": "{{count}} nodes are offline",
     "nodesDetail": "Apps on this server keep running, but you cannot change them, and visitors cannot reach them through the other servers.",
-    "nodesAction": "View nodes"
+    "nodesAction": "View nodes",
+    "doctorTitle_one": "Doctor found {{count}} problem",
+    "doctorTitle_other": "Doctor found {{count}} problems",
+    "nodesTitle_one": "{{count}} node is offline",
+    "nodesTitle_other": "{{count}} nodes are offline"
   },
   "nextSteps": {
     "title": "Recommended next steps",
@@ -195,6 +195,7 @@
   },
   "strip": {
     "unchecked": "Could not check everything, health is unknown",
+    "details": "Details",
     "nodeOffline_one": "Node {{names}} is offline",
     "nodeOffline_other": "{{count}} nodes offline: {{names}}",
     "nodeOfflineMoreLabel_one": "{{count}} more offline node, open nodes",
@@ -205,7 +206,6 @@
     "issues_other": "{{count}} things need attention",
     "causes_one": "{{count}} issue from {{causes}} cause",
     "causes_other": "{{count}} issues from {{causes}} root causes",
-    "details": "Details",
     "notices_one": "{{count}} notice",
     "notices_other": "{{count}} notices",
     "warnings_one": "{{count}} warning",
@@ -295,9 +295,9 @@
   },
   "snooze": {
     "label": "Snooze for a day",
+    "undo": "Undo",
     "done_one": "Snoozed for a day.",
-    "done_other": "Snoozed {{count}} items for a day.",
-    "undo": "Undo"
+    "done_other": "Snoozed {{count}} items for a day."
   },
   "tabs": {
     "label": "Dashboard views",
@@ -338,24 +338,24 @@
     "exportYaml": "Export as YAML",
     "importPaste": "Paste YAML or JSON",
     "importChoose": "Choose file",
-    "importWidgets_one": "{{count}} widget",
-    "importWidgets_other": "{{count}} widgets",
     "importRequires": "needs {{list}}",
     "importSubmit": "Import",
     "importUrl": "Or load it from an https address",
     "importUrlPlaceholder": "https://example.com/board.yaml",
     "importFetch": "Load",
-    "importHint": "Paste, choose a file or load a link."
+    "importHint": "Paste, choose a file or load a link.",
+    "importWidgets_one": "{{count}} widget",
+    "importWidgets_other": "{{count}} widgets"
   },
   "updateStrip": {
     "label": "Update available",
     "to": "to",
-    "behind_one": "{{count}} release behind",
-    "behind_other": "{{count}} releases behind",
     "security": "Includes a security fix",
     "whatsNew": "What's new",
     "update": "Update",
-    "dismiss": "Hide {{version}} until the next release"
+    "dismiss": "Hide {{version}} until the next release",
+    "behind_one": "{{count}} release behind",
+    "behind_other": "{{count}} releases behind"
   },
   "restoreDue": {
     "title": "Test a restore",
@@ -472,12 +472,12 @@
   },
   "sleepCard": {
     "title": "Sleep when idle",
-    "asleep_one": "{{sleeping}} of {{count}} asleep",
-    "asleep_other": "{{sleeping}} of {{count}} asleep",
     "freed": "{{size}} of memory freed now",
     "partial": "(measured on {{measured}} of {{total}})",
     "week": "{{duration}} of app time asleep, last 7 days",
     "view": "View sleeping apps",
+    "asleep_one": "{{sleeping}} of {{count}} asleep",
+    "asleep_other": "{{sleeping}} of {{count}} asleep",
     "suggestions_one": "{{count}} idle app to review",
     "suggestions_other": "{{count}} idle apps to review"
   },
@@ -503,9 +503,13 @@
     "eveningPlain": "Good evening",
     "latePlain": "Working late",
     "firstRun": "No apps yet. Get the first one live below.",
+    "disk": "Disk is {{percent}}% full",
+    "updatedNow": "Updated just now",
+    "namePrompt": "What should we call you?",
+    "nameSave": "Save",
+    "nameDismiss": "Not now",
     "failing_one": "{{count}} app is failing",
     "failing_other": "{{count}} apps are failing",
-    "disk": "Disk is {{percent}}% full",
     "backups_one": "{{count}} resource needs a backup check",
     "backups_other": "{{count}} resources need a backup check",
     "more_one": "and {{count}} more",
@@ -514,12 +518,8 @@
     "running_other": "{{running}} of {{count}} apps running",
     "deploys_one": "{{count}} deploy today",
     "deploys_other": "{{count}} deploys today",
-    "updatedNow": "Updated just now",
     "updatedAgo_one": "Updated {{count}} minute ago",
-    "updatedAgo_other": "Updated {{count}} minutes ago",
-    "namePrompt": "What should we call you?",
-    "nameSave": "Save",
-    "nameDismiss": "Not now"
+    "updatedAgo_other": "Updated {{count}} minutes ago"
   },
   "problems": {
     "run": {
@@ -544,24 +544,24 @@
     "details": "Details: {{title}}",
     "output": "Server output",
     "headline": {
-      "appsDiskFull_one": "Disk full: {{count}} app affected",
-      "appsDiskFull_other": "Disk full: {{count}} apps affected",
       "appStart": "{{name}} cannot start",
       "appFailing": "{{name}} is failing",
       "updateFailed": "The last update of {{name}} failed",
-      "copy_one": "A data copy failed",
-      "copy_other": "Data copies failed on {{count}} databases",
       "portTaken": "Port {{port}} is taken",
       "runtime": "Container runtime is best effort",
       "diskFull": "Disk almost full",
       "diskLow": "Disk space is low",
       "check": "{{name}} needs a look",
-      "backup_one": "{{count}} resource is not backed up",
-      "backup_other": "{{count}} resources are not backed up",
       "tokens": "Expired API tokens are still in use",
       "capacity": "{{name}} is running low on room",
       "plain": "{{name}}",
-      "generic": "{{name}} needs attention"
+      "generic": "{{name}} needs attention",
+      "appsDiskFull_one": "Disk full: {{count}} app affected",
+      "appsDiskFull_other": "Disk full: {{count}} apps affected",
+      "copy_one": "A data copy failed",
+      "copy_other": "Data copies failed on {{count}} databases",
+      "backup_one": "{{count}} resource is not backed up",
+      "backup_other": "{{count}} resources are not backed up"
     },
     "why": {
       "nameTaken": "An older container already uses its name.",
@@ -602,9 +602,9 @@
     }
   },
   "rail": {
+    "problems": "Needs you",
     "allRunning_one": "{{count}} app is running",
-    "allRunning_other": "All {{count}} apps running",
-    "problems": "Needs you"
+    "allRunning_other": "All {{count}} apps running"
   },
   "dock": {
     "label": "Dashboard actions",
