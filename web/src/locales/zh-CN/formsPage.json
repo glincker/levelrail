@@ -1,13 +1,11 @@
 {
-  "title": "表单提交",
-  "description": "所有站点的最新提交，不含垃圾信息。",
-  "retry": "重试",
-  "checking_one": "仍在检查 {{count}} 个应用。",
-  "checking_other": "仍在检查 {{count}} 个应用。",
-  "failedReads_one": "{{count}} 项读取失败。",
-  "failedReads_other": "{{count}} 项读取失败。",
-  "emptyTitle": "暂无提交",
-  "emptyDescription": "联系表单的内容会显示在这里。",
-  "deniedTitle": "没有读取条目的权限",
-  "deniedDescription": "读取提交内容需要敏感数据权限。"
+  "title": "Form submissions",
+  "description": "Newest entries from every site, spam left out.",
+  "retry": "Retry",
+  "emptyTitle": "No submissions yet",
+  "emptyDescription": "Contact form entries show up here.",
+  "deniedTitle": "No permission to read entries",
+  "deniedDescription": "Reading submissions needs permission for sensitive data.",
+  "checking_other": "Still checking {{count}} apps.",
+  "failedReads_other": "{{count}} reads failed."
 }
