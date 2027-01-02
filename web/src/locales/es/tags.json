@@ -1,49 +1,49 @@
 {
   "page": {
-    "title": "Etiquetas",
-    "description": "Etiquetas que adjuntas a las apps para agruparlas y filtrarlas."
+    "title": "Tags",
+    "description": "Labels you attach to apps to group and filter them."
   },
   "create": {
-    "label": "Nueva etiqueta",
+    "label": "New tag",
     "placeholder": "env:prod",
-    "submit": "Crear etiqueta",
-    "pending": "Creando"
+    "submit": "Create tag",
+    "pending": "Creating"
   },
   "table": {
-    "label": "Etiquetas",
-    "name": "Nombre",
+    "label": "Tags",
+    "name": "Name",
     "apps": "Apps",
-    "resources": "Recursos",
-    "created": "Creada",
-    "actions": "Acciones"
+    "resources": "Resources",
+    "created": "Created",
+    "actions": "Actions"
   },
   "row": {
-    "showApps": "Mostrar las apps con la etiqueta {{name}}",
-    "hideApps": "Ocultar las apps con la etiqueta {{name}}"
+    "showApps": "Show apps tagged {{name}}",
+    "hideApps": "Hide apps tagged {{name}}"
   },
   "rename": {
-    "action": "Renombrar {{name}}",
-    "label": "Nuevo nombre para {{name}}",
-    "save": "Guardar",
-    "cancel": "Cancelar"
+    "action": "Rename {{name}}",
+    "label": "New name for {{name}}",
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "delete": {
-    "action": "Eliminar {{name}}",
-    "title": "¿Eliminar la etiqueta {{name}}?",
-    "description": "La etiqueta se quita de todas las apps que la usan.",
-    "consequence": "Las apps siguen funcionando; solo desaparece la etiqueta.",
-    "confirm": "Eliminar etiqueta",
-    "pending": "Eliminando"
+    "action": "Delete {{name}}",
+    "title": "Delete tag {{name}}?",
+    "description": "The tag is removed from every app that uses it.",
+    "consequence": "Apps keep running; only the label goes away.",
+    "confirm": "Delete tag",
+    "pending": "Deleting"
   },
   "apps": {
-    "loading": "Cargando apps",
-    "empty": "Ninguna app usa esta etiqueta todavía.",
-    "error": "No se pudieron cargar las apps de esta etiqueta.",
-    "list": "Apps con la etiqueta {{name}}"
+    "loading": "Loading apps",
+    "empty": "No apps use this tag yet.",
+    "error": "Could not load the apps for this tag.",
+    "list": "Apps tagged {{name}}"
   },
   "empty": {
-    "title": "Aún no hay etiquetas",
-    "description": "Crea una etiqueta arriba, o añade una desde la vista general de una app, para empezar a agrupar apps."
+    "title": "No tags yet",
+    "description": "Create a tag above, or add one from an app's overview, to start grouping apps."
   },
-  "error": "No se pudieron cargar las etiquetas."
+  "error": "Could not load tags."
 }
