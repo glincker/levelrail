@@ -1,40 +1,40 @@
 {
-  "title": "Calendrier d'expiration",
-  "save": "Enregistrer",
+  "title": "Expiry calendar",
+  "save": "Save",
   "feed": {
-    "heading": "Flux de calendrier",
-    "name": "Nom du flux",
-    "namePlaceholder": "Agenda de travail",
-    "scope": "Niveau de détail",
+    "heading": "Calendar feed",
+    "name": "Feed name",
+    "namePlaceholder": "Work calendar",
+    "scope": "Feed detail",
     "scopes": {
-      "counts": "Titres seulement",
-      "names": "Avec noms d'hôte"
+      "counts": "Titles only",
+      "names": "With hostnames"
     },
     "scopeHelp": {
-      "counts": "Les événements n'indiquent que le type de certificat, sans noms.",
-      "names": "Les événements nomment chaque certificat et listent ses hôtes."
+      "counts": "Events show the kind of certificate only, no names.",
+      "names": "Events name each certificate and list its hosts."
     },
-    "create": "Créer le flux",
-    "shownOnce": "Copiez cette adresse maintenant. Elle n'est affichée qu'une fois.",
-    "url": "Adresse du flux",
-    "copy": "Copier",
-    "none": "Aucun flux pour l'instant. Créez-en un pour vous abonner depuis une application de calendrier.",
-    "lastUsed": "Utilisé {{when}}",
-    "confirmTitle": "Révoquer le flux {{name}} ?",
-    "confirmBody": "Son adresse cesse de fonctionner. Les agendas abonnés ne sont plus mis à jour, sans avertissement.",
-    "neverUsed": "Pas encore utilisé",
-    "revoke": "Révoquer le flux {{name}}"
+    "create": "Create feed",
+    "shownOnce": "Copy this address now. It is shown only once.",
+    "url": "Feed address",
+    "copy": "Copy",
+    "none": "No feeds yet. Create one to subscribe from a calendar app.",
+    "lastUsed": "Used {{when}}",
+    "confirmTitle": "Revoke feed {{name}}?",
+    "confirmBody": "Its address stops working. Every calendar subscribed to it stops updating, with no warning in the calendar.",
+    "neverUsed": "Not used yet",
+    "revoke": "Revoke feed {{name}}"
   },
   "alarms": {
-    "label": "Rappels (jours avant l'expiration)",
-    "help": "Séparés par des virgules, par exemple 14, 3."
+    "label": "Reminders (days before expiry)",
+    "help": "Comma separated, for example 14, 3."
   },
   "digest": {
-    "heading": "Résumé hebdomadaire",
-    "enabled": "Envoyer un résumé hebdomadaire",
-    "channels": "Envoyer à",
-    "noChannels": "Aucun canal de notification actif. Ajoutez-en un dans Alertes.",
-    "test": "Envoyer un résumé de test",
-    "tested": "Envoyé à {{sent}} canaux, {{failed}} en échec"
+    "heading": "Weekly digest",
+    "enabled": "Send a weekly digest",
+    "channels": "Send to",
+    "noChannels": "No enabled notification channels. Add one under Alerts.",
+    "test": "Send a test digest",
+    "tested": "Sent to {{sent}} channels, {{failed}} failed"
   }
 }
