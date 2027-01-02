@@ -1,16 +1,16 @@
 {
-  "title": "Préparez votre poste de développeur",
-  "loadError": "Impossible de charger votre configuration.",
-  "done": "Fait",
-  "todo": "À faire",
-  "install": "Installer l’outil en ligne de commande",
-  "run": "Exécutez ceci",
-  "noApps": "Aucune application n’est encore partagée avec vous. Demandez à votre administrateur.",
-  "dashboard": "Aller au tableau de bord",
+  "title": "Get set up as a developer",
+  "loadError": "Could not load your setup.",
+  "done": "Done",
+  "todo": "To do",
+  "install": "Install the command line tool",
+  "run": "Run this",
+  "noApps": "No apps are shared with you yet. Ask your administrator.",
+  "dashboard": "Go to the dashboard",
   "steps": {
-    "cli": "Connectez-vous depuis votre terminal",
-    "apps": "Trouvez vos applications",
-    "preview": "Déployez votre première prévisualisation",
-    "agent": "Connectez votre agent de code"
+    "cli": "Sign in from your terminal",
+    "apps": "Find your apps",
+    "preview": "Deploy your first preview",
+    "agent": "Connect your coding agent"
   }
 }
