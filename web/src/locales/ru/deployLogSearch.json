@@ -1,9 +1,9 @@
 {
-  "label": "Поиск по журналам деплоя",
-  "placeholder": "Искать во всех журналах деплоя",
-  "search": "Найти",
-  "none": "Совпадений нет (просмотрено деплоев: {{count}}).",
-  "found": "Найдено строк: {{count}}.",
-  "truncated": "Показаны не все результаты.",
-  "loadError": "Не удалось выполнить поиск по журналам деплоя."
+  "label": "Search deploy logs",
+  "placeholder": "Search all deploy logs",
+  "search": "Search",
+  "none": "No match in {{count}} deploys.",
+  "found": "{{count}} matching lines.",
+  "truncated": "Results were cut short.",
+  "loadError": "Deploy logs could not be searched."
 }
