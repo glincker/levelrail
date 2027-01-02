@@ -287,19 +287,19 @@
     "summaryShare": "Envía el {{weight}}% de las solicitudes a la nueva versión. Tú la promocionas.",
     "summaryStaged": "Avanza por {{stages}}% y revierte si suben los errores o la latencia.",
     "invalid": {
-      "share": "La cuota de tráfico debe ser un número entero de 1 a 99.",
-      "setShare": "La cuota de tráfico debe ser un número entero de 0 a 99.",
-      "stages": "Las etapas deben ser números enteros de 1 a 100, separados por comas.",
-      "maxError": "El aumento máximo de errores debe ser mayor que 0 y como máximo 100, o quedar vacío.",
-      "maxP95": "La relación p95 máxima debe ser mayor que 1, o quedar vacía."
+      "share": "Traffic share must be a whole number from 1 to 99.",
+      "setShare": "Traffic share must be a whole number from 0 to 99.",
+      "stages": "Stages must be whole numbers from 1 to 100, separated by commas.",
+      "maxError": "Max error rise must be above 0 and at most 100, or left empty.",
+      "maxP95": "Max p95 ratio must be above 1, or left empty."
     }
   },
   "templateUpgrade": {
     "badge": "Hay una actualización del template",
     "blocked": "requiere pasos manuales",
     "apply": "Actualizar",
-    "capabilities": "Concede capacidades de Linux adicionales: {{caps}}. Al aplicar se aceptan.",
     "applying": "Iniciando",
+    "capabilities": "Concede capacidades de Linux adicionales: {{caps}}. Al aplicar se aceptan.",
     "confirmTitle": "¿Actualizar al template actual?",
     "restoreData": "Restaurar también los datos de los volúmenes si se revierte la actualización (requiere root)",
     "confirmBody": "Riesgo: {{risk}}. Primero se hace una instantánea de los volúmenes. La versión se vigila y se revierte automáticamente si falla o se reinicia en bucle.",
@@ -628,14 +628,14 @@
       "allowSaved": "Lista de permitidos guardada."
     },
     "history": {
-      "button": "Historial",
-      "title": "Solicitudes recientes",
-      "empty": "Aún no hay solicitudes registradas.",
-      "accepted": "Aceptada",
-      "refused": "Rechazada",
-      "runAgain": "Ejecutar de nuevo",
-      "running": "Ejecutando de nuevo.",
-      "loadError": "No se pudieron cargar las solicitudes."
+      "button": "History",
+      "title": "Recent requests",
+      "empty": "No requests recorded yet.",
+      "accepted": "Accepted",
+      "refused": "Refused",
+      "runAgain": "Run again",
+      "running": "Running again.",
+      "loadError": "Could not load the requests."
     },
     "suggestLabel": "Nombres sugeridos",
     "suggest": {
@@ -869,7 +869,7 @@
     "profiles": "Perfiles: {{names}}",
     "change": "Los perfiles cambian de {{before}} a {{after}}",
     "none": "ninguno",
-    "ports": "Opciones de puertos que se aplicarán:"
+    "ports": "Port choices to apply:"
   },
   "approvalBanner": {
     "approved": "Aprobado: {{app}} ahora apunta a {{image}}.",
@@ -1091,7 +1091,6 @@
       "sleeping": "Suspendido"
     },
     "freeSlots_one": "{{count}} slot libre",
-    "freeSlots_many": "{{count}} slots libres",
     "freeSlots_other": "{{count}} slots libres",
     "listLabel": "Nodos de build en orden",
     "defaultNode": "Nodo de build predeterminado",
@@ -1299,10 +1298,10 @@
     "expectedStatus": "Estado esperado",
     "expectedStatusHelp": "Códigos o rangos, p. ej. 200-399 o 200,204.",
     "hostHeader": "Cabecera Host",
-    "port": "Puerto del health check",
-    "portHelp": "Solo si la comprobación escucha en un puerto distinto al de la app. Vacío usa el puerto de la app.",
-    "tcpSummaryPort": "Conexión TCP al puerto {{port}}",
-    "httpSummaryPort": "{{scheme}} {{path}} en el puerto {{port}}, espera {{status}}",
+    "port": "Health check port",
+    "portHelp": "Only if the check listens on another port than the app. Empty uses the app port.",
+    "tcpSummaryPort": "TCP connect to port {{port}}",
+    "httpSummaryPort": "{{scheme}} {{path}} on port {{port}}, expects {{status}}",
     "interval": "Intervalo (segundos)",
     "timeout": "Tiempo de espera (segundos)",
     "failures": "Umbral de fallos",
@@ -1505,7 +1504,6 @@
     "reasonLabel": "Motivo para omitir la congelación",
     "reasonPlaceholder": "Motivo (se registra en el despliegue)",
     "applyEnv_one": "Aplicar también {{count}} cambio de clave de entorno",
-    "applyEnv_many": "Aplicar también los {{count}} cambios de claves de entorno",
     "applyEnv_other": "Aplicar también los {{count}} cambios de claves de entorno"
   },
   "list": {
