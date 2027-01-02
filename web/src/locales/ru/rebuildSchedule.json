@@ -1,4 +1,4 @@
 {
-  "label": "Пересобирать каждую неделю (без кэша)",
-  "next": "Следующая пересборка {{when}}"
+    "label": "Rebuild every week (no cache)",
+    "next": "Next rebuild {{when}}"
 }
