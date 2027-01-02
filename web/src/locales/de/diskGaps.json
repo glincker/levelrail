@@ -1,7 +1,7 @@
 {
-  "outsideLoadFailed": "Externe Images konnten nicht geprüft werden: {{message}}",
-  "cacheLoadFailed": "Der Builder-Cache konnte nicht gelesen werden: {{message}}",
-  "retry": "Erneut versuchen",
-  "localNode": "Zurück zum Standard-Node",
-  "imageFrees": "Das Entfernen gibt etwa {{size}} frei."
+  "outsideLoadFailed": "Could not check outside images: {{message}}",
+  "cacheLoadFailed": "Could not read the builder cache: {{message}}",
+  "retry": "Retry",
+  "localNode": "Back to the default node",
+  "imageFrees": "Removing it frees about {{size}}."
 }
