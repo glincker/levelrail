@@ -1,47 +1,46 @@
 {
   "variables": {
     "page": {
-      "title": "Variáveis",
-      "description": "Onde ficam as variáveis compartilhadas. Apenas nomes e contagens, os valores nunca são mostrados aqui."
+      "title": "Variables",
+      "description": "Where shared variables live. Names and counts only, values are never shown here."
     },
-    "open": "Abrir",
+    "open": "Open",
     "count": {
-      "vars_one": "{{count}} variável",
-      "vars_many": "{{count}} variáveis",
-      "vars_other": "{{count}} variáveis",
-      "unknown": "Contando"
+      "unknown": "Counting",
+      "vars_one": "{{count}} variable",
+      "vars_other": "{{count}} variables"
     },
     "org": {
-      "title": "Organizações",
+      "title": "Organizations",
       "empty": {
-        "title": "Nenhuma organização",
-        "description": "Crie uma organização para compartilhar variáveis entre os projetos dela."
+        "title": "No organizations",
+        "description": "Create an organization to share variables across its projects."
       }
     },
     "project": {
-      "title": "Projetos",
-      "environments": "A página de cada projeto também lista os ambientes dele, que têm suas próprias variáveis.",
+      "title": "Projects",
+      "environments": "Each project page also lists its environments, which hold their own variables.",
       "empty": {
-        "title": "Nenhum projeto",
-        "description": "Crie um projeto para compartilhar variáveis entre os apps dele."
+        "title": "No projects",
+        "description": "Create a project to share variables across its apps."
       }
     },
     "apps": {
       "title": "Apps",
-      "note": "As variáveis de um app são editadas em Configuração, Ambiente.",
-      "open": "Abrir apps"
+      "note": "Variables for one app are edited under Config, Environment.",
+      "open": "Open apps"
     }
   },
   "sources": {
     "page": {
-      "title": "Origens",
-      "description": "Provedores Git conectados a esta instância."
+      "title": "Sources",
+      "description": "Git providers connected to this instance."
     },
-    "loading": "Carregando provedores",
-    "error": "Não foi possível carregar os provedores Git.",
+    "loading": "Loading providers",
+    "error": "Could not load git providers.",
     "empty": {
-      "title": "Nenhum provedor Git",
-      "description": "Conecte um provedor em Configurações para fazer deploy a partir de um repositório."
+      "title": "No git providers",
+      "description": "Connect a provider in Settings to deploy from a repository."
     },
     "provider": {
       "github": "GitHub",
@@ -53,179 +52,178 @@
       "azure_devops": "Azure DevOps"
     },
     "status": {
-      "notConnected": "Não conectado",
-      "ok": "Conectado",
-      "needs_reauthorize": "Requer nova autorização",
-      "revoked": "Revogado",
-      "rate_limited": "Limite de taxa atingido"
+      "notConnected": "Not connected",
+      "ok": "Connected",
+      "needs_reauthorize": "Needs reauthorization",
+      "revoked": "Revoked",
+      "rate_limited": "Rate limited"
     },
-    "accounts_one": "{{count}} conta",
-    "accounts_many": "{{count}} contas",
-    "accounts_other": "{{count}} contas",
-    "manage": "Gerenciar"
+    "manage": "Manage",
+    "accounts_one": "{{count}} account",
+    "accounts_other": "{{count}} accounts"
   },
   "providerHub": {
     "strip": {
-      "label": "Números do provedor",
-      "active": "{{servers}} ativos",
-      "burn": "Gasto por hora",
-      "committed": "Comprometido no período",
-      "budget": "Orçamento usado",
-      "noBudget": "Sem orçamento",
+      "label": "Provider figures",
+      "active": "Active {{servers}}",
+      "burn": "Hourly burn",
+      "committed": "Committed this period",
+      "budget": "Budget used",
+      "noBudget": "No budget",
       "perHour": "{{price}}/h",
-      "budgetBar": "Orçamento {{state}}"
+      "budgetBar": "Budget {{state}}"
     },
     "budget": {
-      "ok": "dentro do limite",
-      "warning": "perto do limite",
-      "blocked": "bloqueado"
+      "ok": "within limit",
+      "warning": "near limit",
+      "blocked": "blocked"
     },
     "serverState": {
-      "active": "Ativo",
-      "deleted": "Excluído",
-      "unknown_outcome": "Resultado desconhecido",
-      "running": "Em execução",
-      "creating": "Criando",
-      "failed": "Falhou",
-      "released": "Liberado"
+      "active": "Active",
+      "deleted": "Deleted",
+      "unknown_outcome": "Outcome unknown",
+      "running": "Running",
+      "creating": "Creating",
+      "failed": "Failed",
+      "released": "Released"
     },
     "row": {
       "meta": "{{actor}}, {{when}}",
-      "system": "sistema",
-      "counts": "Conta no orçamento",
-      "unknownOutcome": "O provedor não confirmou {{server}}. Confira o console dele, pode continuar cobrando."
+      "system": "system",
+      "counts": "Counts in budget",
+      "unknownOutcome": "The provider did not confirm this {{server}}. Check the provider console, it may still be billed."
     },
     "servers": {
       "title": "{{Servers}}",
-      "emptyTitle": "Ainda não há {{servers}}",
-      "emptyBody": "Adicione {{server}} e ele aparece aqui com preço e impacto no orçamento.",
-      "more": "Carregar mais"
+      "emptyTitle": "No {{servers}} yet",
+      "emptyBody": "Add a {{server}} and it shows up here with its price and budget impact.",
+      "more": "Load more"
     },
     "activity": {
-      "title": "Atividade",
-      "empty": "Nada aconteceu ainda.",
-      "unknown": "desconhecido"
+      "title": "Activity",
+      "empty": "Nothing has happened yet.",
+      "unknown": "unknown"
     },
     "conn": {
-      "notConnected": "Não conectado",
-      "invalid": "Credencial inválida",
-      "ok": "Conectado",
-      "unknown": "Ainda não verificado"
+      "notConnected": "Not connected",
+      "invalid": "Credential invalid",
+      "ok": "Connected",
+      "unknown": "Not verified yet"
     },
     "menu": {
-      "label": "Ações do provedor",
-      "rotate": "Rotacionar credencial",
-      "update": "Atualizar plugin",
-      "disconnect": "Desconectar",
-      "uninstall": "Desinstalar plugin"
+      "label": "Provider actions",
+      "rotate": "Rotate credential",
+      "update": "Update plugin",
+      "disconnect": "Disconnect",
+      "uninstall": "Uninstall plugin"
     },
     "header": {
-      "label": "Visão geral de {{name}}",
+      "label": "{{name}} overview",
       "version": "v{{v}}",
-      "signed": "Assinado",
-      "update": "Atualização disponível",
+      "signed": "Signed",
+      "update": "Update available",
       "docs": "Docs",
       "console": "Console"
     },
     "credential": {
-      "stored": "Credencial verificada {{when}}",
-      "none": "Conecte uma credencial para adicionar {{server}}.",
-      "never": "nunca"
+      "stored": "Credential verified {{when}}",
+      "none": "Connect a credential to add a {{server}}.",
+      "never": "never"
     },
-    "readOnly": "Seu papel é somente leitura para esta ação.",
-    "add": "Adicionar {{server}}",
-    "connect": "Conectar",
+    "readOnly": "Your role is read only for this action.",
+    "add": "Add {{server}}",
+    "connect": "Connect",
     "unavailable": {
-      "title": "Hub indisponível",
-      "body": "Este provedor não tem dados de hub neste servidor. Verifique a conexão e tente de novo.",
-      "back": "Voltar aos hubs"
+      "title": "Hub unavailable",
+      "body": "This provider has no hub data on this server. Check the connection and try again.",
+      "back": "Back to hubs"
     },
     "index": {
-      "title": "Hubs de provedores",
+      "title": "Provider hubs",
       "spend": "{{price}}/h",
-      "noSpend": "Sem gasto",
-      "open": "Abrir"
+      "noSpend": "No spend",
+      "open": "Open"
     },
     "budgetCard": {
-      "label": "Orçamento de gastos",
-      "title": "Orçamento de gastos",
-      "edit": "Editar orçamento de gastos",
+      "label": "Spend budget",
+      "title": "Spend budget",
+      "edit": "Edit spend budget",
       "state": {
-        "ok": "Dentro do limite",
-        "warning": "Perto do limite",
-        "blocked": "Bloqueado",
-        "none": "Sem orçamento"
+        "ok": "Within limit",
+        "warning": "Near limit",
+        "blocked": "Locked",
+        "none": "No budget"
       },
-      "counted_one": "{{count}} servidor contado",
-      "counted_other": "{{count}} servidor contado",
-      "unknown_one": "({{count}} com resultado desconhecido)",
-      "unknown_other": "({{count}} com resultado desconhecido)",
-      "bar": "Orçamento usado em {{used}} por cento",
-      "usage": "{{used}} de {{limit}}, avisa em {{warn}} por cento",
-      "none": "Nenhum limite definido para este provedor. Os servidores não têm teto.",
-      "scope": "Escopo",
-      "scopeId": "ID da equipe ou do usuário",
+      "bar": "Budget {{used}} percent used",
+      "usage": "{{used}} of {{limit}}, warns at {{warn}} percent",
+      "none": "No limit is set for this provider. Servers are not capped.",
+      "scope": "Scope",
+      "scopeId": "Team or user id",
       "scopes": {
-        "instance": "Instância",
-        "team": "Equipe",
-        "user": "Usuário"
+        "instance": "Instance",
+        "team": "Team",
+        "user": "User"
       },
-      "limit": "Limite mensal",
-      "currency": "Moeda",
-      "save": "Salvar limite",
-      "saving": "Salvando",
-      "saved": "Orçamento salvo.",
-      "viewerReason": "Somente um administrador pode alterar um orçamento.",
+      "limit": "Monthly limit",
+      "currency": "Currency",
+      "save": "Save limit",
+      "saving": "Saving",
+      "saved": "Budget saved.",
+      "viewerReason": "Only an admin can change a budget.",
       "errors": {
-        "amount": "Informe um valor positivo. ",
-        "currency": "Use um código de moeda de 3 letras. ",
-        "scopeId": "Informe o ID da equipe ou do usuário."
+        "amount": "Enter a positive amount. ",
+        "currency": "Use a 3 letter currency code. ",
+        "scopeId": "Enter the team or user id."
       },
-      "appliesTo": "Aplica-se a",
+      "appliesTo": "Applies to",
       "targets": {
-        "provider": "Este provedor",
-        "all": "Todos os provedores"
+        "provider": "This provider",
+        "all": "All providers"
       },
-      "enforcement": "No limite",
+      "enforcement": "At limit",
       "enforcements": {
-        "lock": "Bloquear novos servidores",
-        "warn": "Apenas avisar"
+        "lock": "Lock new servers",
+        "warn": "Warn only"
       },
-      "shown": "Exibindo: {{budget}}",
-      "blocking": "Bloqueando novos servidores: {{budgets}}",
-      "servers": "Servidores contados neste orçamento ({{total}})",
-      "serverPrice": "{{price}} por mês",
-      "serversRestricted": "Só um administrador vê quais servidores compõem o orçamento da instância.",
-      "unpriced": "Servidores sem preço conhecido, fora do total: {{total}}",
-      "pickTeam": "Selecione uma equipe",
-      "pickUser": "Selecione um usuário"
+      "shown": "Showing: {{budget}}",
+      "blocking": "Blocking new servers: {{budgets}}",
+      "servers": "Servers counted against this budget ({{total}})",
+      "serverPrice": "{{price}} a month",
+      "serversRestricted": "Only an admin can see which servers make up the instance budget.",
+      "unpriced": "Servers with no known price, left out of the total: {{total}}",
+      "pickTeam": "Select a team",
+      "pickUser": "Select a user",
+      "counted_one": "{{count}} server counted",
+      "counted_other": "{{count}} servers counted",
+      "unknown_one": "({{count}} with unknown outcome)",
+      "unknown_other": "({{count}} with unknown outcome)"
     },
     "guidance": {
-      "estimate": "Estimado {{hourly}}/h, cerca de {{monthly}} por mês",
-      "headroom": "Folga do orçamento: restam {{remaining}}",
-      "exceeds": "Este tamanho excederia o orçamento (restam {{remaining}}). Escolha um menor ou aumente o limite.",
-      "warnOver": "Este tamanho ultrapassa o orçamento (restam {{remaining}}). O orçamento apenas avisa, então você ainda pode criar.",
-      "refusedTitle": "Um orçamento de gastos recusou este servidor",
-      "openBudget": "Abrir o orçamento do provedor",
-      "otherScope": "Este tamanho ultrapassa um orçamento que não conta seus servidores (restam {{remaining}}), então você ainda pode criá-lo."
+      "estimate": "Estimated {{hourly}}/h, about {{monthly}} a month",
+      "headroom": "Budget headroom: {{remaining}} left",
+      "exceeds": "This size would exceed the budget ({{remaining}} left). Pick a smaller size or raise the limit.",
+      "warnOver": "This size goes over the budget ({{remaining}} left). The budget only warns, so you can still create it.",
+      "refusedTitle": "A spend budget refused this server",
+      "openBudget": "Open the provider budget",
+      "otherScope": "This size goes over a budget that does not count your servers ({{remaining}} left), so you can still create it."
     },
     "rowActions": {
-      "confirmGone": "Confirmar remoção",
-      "confirmTitle": "Confirmar que \"{{name}}\" não existe mais?",
-      "confirmBody": "O provedor é consultado sobre a existência deste servidor. O orçamento só é liberado se ele não existir.",
-      "consoleChecked": "Conferi o console do provedor e esse servidor não existe",
-      "released": "\"{{name}}\" foi liberado do orçamento.",
-      "stillExists": "O servidor \"{{name}}\" ainda existe e continua contando. Destrua-o para liberar o orçamento.",
-      "destroy": "Destruir",
-      "destroyTitle": "Destruir \"{{name}}\"?",
-      "destroyBody": "Isso exclui o servidor no provedor de forma permanente e libera o orçamento. Não é possível desfazer.",
-      "destroyConfirm": "Destruir servidor",
-      "destroying": "Destruindo...",
-      "destroyed": "Servidor \"{{name}}\" destruído.",
-      "force": "Destruir mesmo assim, ainda que o nó esteja executando cargas de trabalho",
-      "checking": "Verificando...",
-      "stillRemoving": "O servidor \"{{name}}\" ainda está sendo removido. Ele ainda não foi destruído.",
-      "kept": "O servidor não foi destruído e continua registrado. {{reason}}"
+      "confirmGone": "Confirm gone",
+      "confirmTitle": "Confirm \"{{name}}\" is gone?",
+      "confirmBody": "The provider is asked whether this server exists. The budget is released only if it is gone.",
+      "consoleChecked": "I checked the provider console and no such server exists",
+      "released": "Released \"{{name}}\" from the budget.",
+      "stillExists": "The server \"{{name}}\" still exists, so it keeps counting. Destroy it to release the budget.",
+      "destroy": "Destroy",
+      "destroyTitle": "Destroy \"{{name}}\"?",
+      "destroyBody": "This permanently deletes the server at the provider and releases its budget. It cannot be undone.",
+      "destroyConfirm": "Destroy server",
+      "destroying": "Destroying...",
+      "destroyed": "Server \"{{name}}\" destroyed.",
+      "force": "Destroy anyway, even if the node still runs workloads",
+      "checking": "Checking...",
+      "stillRemoving": "Server \"{{name}}\" is still being removed. It is not destroyed yet.",
+      "kept": "The server was not destroyed and stays on record. {{reason}}"
     }
   }
 }
