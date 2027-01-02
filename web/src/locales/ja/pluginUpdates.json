@@ -1,73 +1,73 @@
 {
   "progress": {
-    "label": "インストールの進行状況",
+    "label": "Install progress",
     "steps": {
-      "downloading": "掲載情報をダウンロード",
-      "verifying": "署名を検証",
-      "installing": "パッケージをインストール",
-      "starting": "プラグインを起動"
+      "downloading": "Download the listing",
+      "verifying": "Verify the signature",
+      "installing": "Install the package",
+      "starting": "Start the plugin"
     },
     "states": {
-      "pending": "待機中",
-      "running": "実行中",
-      "done": "完了",
-      "failed": "失敗",
-      "skipped": "スキップ"
+      "pending": "Waiting",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "skipped": "Skipped"
     },
-    "failed": "失敗したステップ: {{step}}",
-    "failedPlain": "インストールに失敗しました",
-    "restored": "バージョン {{version}} に戻しました。",
-    "undoFailed": "一部を元に戻せませんでした。現在保存されている内容は上のメッセージに記載されています。",
-    "unchanged": "インストール済みのバージョンは変更されていません。",
-    "undone": "残ったものはありません。",
-    "lost": "進行状況を読み取れませんでした: {{message}}。ページを再読み込みして、インストールされているバージョンを確認してください。",
-    "background": "このウィンドウを閉じてもジョブは停止しません。",
+    "failed": "Failed at: {{step}}",
+    "failedPlain": "The install failed",
+    "restored": "Version {{version}} is back in place.",
+    "undoFailed": "Not everything could be undone. The message above says what is stored now.",
+    "unchanged": "The installed version was not changed.",
+    "undone": "Nothing was left behind.",
+    "lost": "Could not read the progress: {{message}}. Reload the page to see which version is installed.",
+    "background": "Closing this window does not stop the job.",
     "next": {
-      "downloading": "コントロールプレーンがソースに接続できることを確認し、再確認を押してからもう一度お試しください。",
-      "verifying": "マーケットプレイスで再確認を押し、掲載情報をもう一度確認してください。",
-      "installing": "このページの信頼する発行者キーを確認してから、もう一度お試しください。",
-      "starting": "このバージョンを再試行する前に、上記のエラーを発行者に伝えてください。"
+      "downloading": "Check that the control plane can reach the source, press Re-check, then try again.",
+      "verifying": "Press Re-check on the marketplace and review the listing again.",
+      "installing": "Check the trusted publisher keys on this page, then try again.",
+      "starting": "Send the error above to the publisher before you try this version again."
     }
   },
   "card": {
-    "title_other": "プラグインの更新 {{count}} 件",
-    "version": "{{from}} から {{to}}",
-    "noChangelog": "発行者による変更内容の記載はありません。",
-    "newAbilities": "新しい権限",
-    "newHosts": "新しいホスト",
-    "removedAbilities": "要求されなくなった権限",
-    "removedHosts": "使われなくなったホスト",
-    "same": "新たな要求はありません。",
-    "previewFailed": "変更内容を確認できませんでした: {{message}}",
-    "review": "更新内容を確認",
-    "updateAll": "すべて更新",
-    "loadFailed": "プラグインの更新を確認できませんでした: {{message}}",
-    "retry": "再試行",
-    "results": "結果",
+    "version": "{{from}} to {{to}}",
+    "noChangelog": "The publisher gave no change notes.",
+    "newAbilities": "New abilities",
+    "newHosts": "New hosts",
+    "removedAbilities": "No longer asks for",
+    "removedHosts": "Hosts no longer used",
+    "same": "Asks for nothing new.",
+    "previewFailed": "Could not check what changes: {{message}}",
+    "review": "Review update",
+    "updateAll": "Update all",
+    "loadFailed": "Could not check for plugin updates: {{message}}",
+    "retry": "Retry",
+    "results": "Results",
     "outcome": {
-      "updated": "{{version}} に更新しました",
-      "failed": "失敗",
-      "skipped": "スキップ"
-    }
+      "updated": "Updated to {{version}}",
+      "failed": "Failed",
+      "skipped": "Skipped"
+    },
+    "title_other": "{{count}} plugin updates"
   },
   "dialog": {
-    "skip": "スキップ",
-    "next": "次へ",
-    "close": "閉じる",
-    "changed": "開いた後に掲載情報が変わりました。確定する前にもう一度確認してください。",
-    "removedAccess": "削除: {{items}}",
-    "approveUpdate": "承認して更新",
-    "position": "更新 {{current}} / {{total}}",
-    "retryHint": "もう一度お試しください。"
+    "skip": "Skip",
+    "next": "Next",
+    "close": "Close",
+    "changed": "The listing changed after you opened it. Review it again before you confirm.",
+    "removedAccess": "Removed: {{items}}",
+    "approveUpdate": "Approve and update",
+    "position": "Update {{current}} of {{total}}",
+    "retryHint": "Try again."
   },
   "tab": {
-    "publisher": "発行者",
-    "allPublishers": "すべての発行者"
+    "publisher": "Publisher",
+    "allPublishers": "All publishers"
   },
   "leftovers": {
-    "action": "残骸を削除",
-    "confirm": "{{name}} のインストール失敗で残ったファイルとコンテナを削除しますか?",
-    "removed": "削除しました: {{items}}",
-    "none": "削除するものはありませんでした。"
+    "action": "Remove leftovers",
+    "confirm": "Remove the files and containers left by the failed install of {{name}}?",
+    "removed": "Removed: {{items}}",
+    "none": "Nothing was left to remove."
   }
 }
