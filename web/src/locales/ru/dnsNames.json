@@ -1,13 +1,13 @@
 {
-  "title": "Внутренние DNS-имена",
-  "tip": "Другие приложения могут обращаться к этому по этим именам в частной сети. Бета.",
-  "empty": "Дополнительных имен нет.",
-  "name": "DNS-имя {{n}}",
-  "remove": "Удалить имя {{n}}",
-  "add": "Добавить имя",
-  "save": "Сохранить имена",
-  "saving": "Сохранение",
-  "saved": "DNS-имена сохранены.",
-  "invalid": "Используйте строчные буквы, цифры и дефисы, разделяя метки точками.",
-  "duplicate": "Это имя уже указано."
+  "title": "Internal DNS names",
+  "tip": "Other apps can reach this one by these names on the private network. Beta.",
+  "empty": "No extra names.",
+  "name": "DNS name {{n}}",
+  "remove": "Remove name {{n}}",
+  "add": "Add name",
+  "save": "Save names",
+  "saving": "Saving",
+  "saved": "DNS names saved.",
+  "invalid": "Use lowercase letters, digits and hyphens, with dots between labels.",
+  "duplicate": "This name is already listed."
 }
