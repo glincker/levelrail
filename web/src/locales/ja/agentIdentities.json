@@ -1,10 +1,10 @@
 {
   "card": {
-    "title": "エージェント ID",
-    "description": "所有者、権限、有効期限を持つ AI エージェントです。作成と変更はサインインした人だけができます。",
-    "create": "新しいエージェント",
-    "emptyTitle": "エージェント ID はまだありません",
-    "emptyDescription": "作成すると、AI エージェントに期限付きで権限を限定した専用トークンを渡せます。"
+    "title": "Agent identities",
+    "description": "AI agents with their own owner, abilities and expiry. Only a signed-in person can create or change one.",
+    "create": "New agent",
+    "emptyTitle": "No agent identities yet",
+    "emptyDescription": "Create one to give an AI agent a limited, expiring token of its own."
   },
   "client": {
     "claude-code": "Claude Code",
@@ -13,257 +13,254 @@
     "grok": "Grok",
     "vscode": "VS Code",
     "windsurf": "Windsurf",
-    "other": "その他"
+    "other": "Other"
   },
   "status": {
-    "active": "有効",
-    "suspended": "停止中",
-    "expired": "期限切れ",
-    "revoked": "失効"
+    "active": "Active",
+    "suspended": "Suspended",
+    "expired": "Expired",
+    "revoked": "Revoked"
   },
   "production": {
-    "none": "本番アクセスなし",
-    "pending": "本番アクセス申請中",
-    "approved": "本番アクセス承認済み",
-    "waiting": "所有者以外の管理者による本番アクセスの承認待ちです。",
-    "waitingOwn": "あなたが所有者のため、別の管理者の承認が必要です。"
+    "none": "No production reach",
+    "pending": "Production requested",
+    "approved": "Production approved",
+    "waiting": "Waiting for an admin other than the owner to approve production reach.",
+    "waitingOwn": "You own this agent, so a second admin has to approve production reach."
   },
   "row": {
-    "owner": "所有者: {{name}}",
-    "expires": "有効期限",
-    "lastActive": "最終利用",
-    "never": "なし",
-    "audit": "監査ログ",
-    "auditFor": "{{name}} の監査ログ",
-    "effective": "現在有効な権限: {{list}}",
-    "nothing": "なし"
+    "owner": "Owner: {{name}}",
+    "expires": "Expires",
+    "lastActive": "Last active",
+    "never": "never",
+    "audit": "Audit log",
+    "auditFor": "Audit log for {{name}}",
+    "effective": "Effective now: {{list}}",
+    "nothing": "none"
   },
   "actions": {
-    "approve": "本番アクセスを承認",
-    "newToken": "新しいトークン",
-    "suspend": "停止",
-    "resume": "再開",
-    "removeProduction": "本番アクセスを解除",
-    "revoke": "失効させる"
+    "approve": "Approve production",
+    "newToken": "New token",
+    "suspend": "Suspend",
+    "resume": "Resume",
+    "removeProduction": "Remove production reach",
+    "revoke": "Revoke"
   },
-  "resumeNote": "管理者が停止した場合は管理者だけが再開できます。それ以外は所有者だけが再開できます。",
+  "resumeNote": "If an administrator suspended this agent, only an administrator can resume it. Otherwise only the owner can.",
   "approve": {
-    "title": "\"{{name}}\" の本番アクセスを承認しますか?",
-    "consequence": "エージェントは権限の範囲で本番リソースを操作できるようになります。"
+    "title": "Approve production reach for \"{{name}}\"?",
+    "consequence": "The agent can act on production resources within its abilities."
   },
   "newToken": {
-    "title": "\"{{name}}\" の新しいトークンを発行しますか?",
-    "consequence": "このエージェントの以前のトークンはすぐに使えなくなります。"
+    "title": "Issue a new token for \"{{name}}\"?",
+    "consequence": "Earlier tokens of this agent stop working immediately."
   },
   "removeProduction": {
-    "title": "\"{{name}}\" の本番アクセスを解除しますか?",
-    "consequence": "別の管理者が再承認するまで、本番環境を操作できません。"
+    "title": "Remove production reach from \"{{name}}\"?",
+    "consequence": "The agent can no longer touch production until a second admin approves again."
   },
   "revoke": {
-    "title": "\"{{name}}\" を失効させますか?",
-    "consequence0": "すべてのトークンがすぐに使えなくなります。",
-    "consequence1": "元に戻せません。"
+    "title": "Revoke \"{{name}}\"?",
+    "consequence0": "All of its tokens stop working immediately.",
+    "consequence1": "This cannot be undone."
   },
   "create": {
-    "title": "新しいエージェント ID",
-    "description": "あなたが所有者になります。権限はあなたを超えません。",
-    "name": "名前",
-    "client": "クライアント (自己申告)",
-    "lifetime": "有効期間",
-    "serverDefault": "サーバー既定",
-    "days_one": "{{count}} 日",
-    "days_other": "{{count}} 日",
-    "abilities": "権限",
-    "abilitiesHint": "root とシークレット書き込みはエージェントに付与されません。",
-    "production": "本番アクセスを申請",
-    "productionHint": "別の管理者の承認が必要です。申請は作成時のみ可能です。",
-    "submit": "作成してトークンを発行",
-    "pending": "作成中..."
+    "title": "New agent identity",
+    "description": "You will own this agent. Its abilities can never exceed yours.",
+    "name": "Name",
+    "client": "Client (self declared)",
+    "lifetime": "Lifetime",
+    "serverDefault": "Server default",
+    "abilities": "Abilities",
+    "abilitiesHint": "Root and secret writes are never granted to an agent.",
+    "production": "Request production reach",
+    "productionHint": "A second admin must approve it. It can only be requested now, at creation.",
+    "submit": "Create and issue token",
+    "pending": "Creating...",
+    "days_other": "{{count}} days"
   },
   "issued": {
-    "title": "エージェントトークン",
-    "description": "\"{{name}}\" のトークンです。",
-    "once": "今すぐコピーしてください。表示は一度だけです。",
-    "tokenLabel": "エージェントトークン",
-    "envStep": "1. エージェントを起動するシェルで設定します",
-    "envLabel": "環境変数",
-    "connectStep": "2. 接続して確認します",
-    "connectLabel": "接続コマンド",
-    "safety": "トークンをプロンプト、チャット、リポジトリ内のファイルに貼り付けないでください。",
-    "done": "完了"
+    "title": "Agent token",
+    "description": "Token for \"{{name}}\".",
+    "once": "Copy it now. It is shown only once.",
+    "tokenLabel": "Agent token",
+    "envStep": "1. Set these in the shell that starts the agent",
+    "envLabel": "Environment variables",
+    "connectStep": "2. Then connect and check it",
+    "connectLabel": "Connect command",
+    "safety": "Do not paste the token into prompts, chat or files in a repository.",
+    "done": "Done"
   },
   "unenrolled": {
-    "title_one": "未登録のエージェントトークン {{count}} 件",
-    "title_other": "未登録のエージェントトークン {{count}} 件",
-    "description": "エージェントラベルはあるが ID のない古いトークンです。ID を作成し、新しいトークンに切り替えてから古いものを失効させてください。",
-    "badge": "未登録",
-    "enrol": "ID を作成",
-    "enrolFor": "{{name}} の ID を作成"
+    "description": "These older tokens carry an agent label but no identity. Create an identity, move the agent to its new token, then revoke the old one.",
+    "badge": "Unenrolled",
+    "enrol": "Create identity",
+    "enrolFor": "Create identity for {{name}}",
+    "title_other": "{{count}} unenrolled agent tokens"
   },
   "signIn": {
-    "title": "AI エージェントを承認",
-    "description": "エージェントが表示したコードを入力します。依頼元を確認し、許可する操作を選びます。",
-    "pageTitle": "AI エージェントのサインイン",
-    "pageDescription": "AI エージェントが自分の ID でのサインインを求めています。承認できるのはあなただけです。",
-    "code": "エージェントのコード",
-    "check": "コードを確認",
-    "agent": "エージェント",
-    "client": "クライアント",
-    "selfDeclared": "自己申告",
-    "purpose": "目的",
-    "from": "送信元",
-    "asked": "要求",
-    "askedNothing": "特になし",
-    "codeExpires": "コードの有効期限",
-    "otherNetwork": "このリクエストはあなたとは別のネットワークから来ています。自分で起動したエージェントの場合のみ承認してください。",
-    "otherNetworkShort": "別のネットワーク",
-    "ceiling": "付与できるのは自分が持つ権限だけです。root とシークレットの書き込みはエージェントに付与されません。",
-    "approve": "エージェントを承認",
-    "deny": "拒否",
-    "approved": "承認しました。エージェントは次の確認時に自分のトークンを受け取ります。",
-    "denied": "拒否しました。エージェントに通知されました。",
-    "waitingTitle_one": "{{count}} 件の AI エージェントがサインイン待ち",
-    "waitingTitle_other": "{{count}} 件の AI エージェントがサインイン待ち",
-    "waitingDescription": "自分で起動したエージェントだけを承認してください。表示されているコードを確認してください。",
-    "enterCode": "コードを入力"
+    "title": "Approve an AI agent",
+    "description": "Type the code the agent showed you. Check who asked, then choose what it may do.",
+    "pageTitle": "AI agent sign-in",
+    "pageDescription": "An AI agent asked to sign in as its own identity. Only you can approve it.",
+    "code": "Code from the agent",
+    "check": "Check code",
+    "agent": "Agent",
+    "client": "Client",
+    "selfDeclared": "self declared",
+    "purpose": "Purpose",
+    "from": "From",
+    "asked": "Asked for",
+    "askedNothing": "nothing specific",
+    "codeExpires": "Code expires",
+    "otherNetwork": "This request came from a different network than you. Approve it only if you started this agent yourself.",
+    "otherNetworkShort": "Other network",
+    "ceiling": "You can grant only abilities you hold. Root and secret writes are never granted to an agent.",
+    "approve": "Approve agent",
+    "deny": "Deny",
+    "approved": "Approved. The agent picks up its own token on its next check.",
+    "denied": "Denied. The agent was told no.",
+    "waitingDescription": "Approve only an agent you started. Ask it for the code it shows.",
+    "enterCode": "Enter a code",
+    "waitingTitle_other": "{{count}} AI agents waiting to sign in"
   },
   "budget": {
-    "deploys": "本日のデプロイ: {{used}} / {{cap}}",
-    "deletes": "本日の削除: {{used}} / {{cap}}",
-    "noCap": "上限なし",
-    "save": "上限を保存",
-    "onExceed": "上限に達したとき",
+    "deploys": "Deploys today: {{used}} of {{cap}}",
+    "deletes": "Deletes today: {{used}} of {{cap}}",
+    "noCap": "no cap",
+    "save": "Save caps",
+    "onExceed": "When a cap is hit",
     "onExceedOption": {
-      "refuse": "操作を拒否する",
-      "hold": "承認待ちにする"
+      "refuse": "Refuse the action",
+      "hold": "Hold for approval"
     },
     "onExceedHint": {
-      "refuse": "エージェントにはエラーが返され、操作は実行されません。",
-      "hold": "管理者が解除または拒否するまで、操作は承認で待機します。"
+      "refuse": "The agent gets an error and the action does not run.",
+      "hold": "The action waits in Approvals until an admin releases or denies it."
     },
-    "resets": "カウントは{{time}}にリセットされます。"
+    "resets": "Counts reset {{time}}."
   },
   "sessionPlan": {
-    "title": "取り消し計画",
-    "hint": "各作業を元に戻すために必要な操作です。区切りは推定であり、ここからは何も実行されません。",
-    "loading": "取り消し計画を読み込み中...",
-    "empty": "元に戻す変更はありません。",
-    "truncated": "最も古い作業には以前の手順が欠けている場合があります。",
+    "title": "Undo plan",
+    "hint": "What it would take to reverse each sitting. The grouping is a guess, and nothing is run from here.",
+    "loading": "Loading the undo plan...",
+    "empty": "No changes to reverse.",
+    "truncated": "The oldest sitting may be missing earlier steps.",
     "reversal": {
-      "exact": "完全に戻せる",
-      "restorePoint": "復元ポイント",
-      "none": "戻せない"
+      "exact": "Exact",
+      "restorePoint": "Restore point",
+      "none": "No way back"
     },
-    "order": "この順番で実行",
-    "covered": "上の手順 {{position}} に含まれます",
+    "order": "Run in this order",
+    "covered": "Covered by step {{position}} above",
     "blocked": {
-      "incomplete_history": "戻しません: 後の変更の一覧が不完全です",
-      "unknown_resource": "戻しません: この手順が何を変更したか不明です",
-      "unknown_time": "戻しません: 変更の順序が不明です",
-      "later_change": "戻しません: その後、他の人か後のセッションがこのリソースを変更しました",
-      "unmatched_change": "戻しません: 後の変更をリソースに対応付けられません",
-      "irreversible": "戻しません: 元に戻せる記録がありません",
-      "no_start_state": "戻しません: セッション前の状態の復元ポイントがありません",
-      "reused": "戻しません: 削除後にリソースが再び変更されました",
-      "deleted": "戻しません: リソースは削除され、復元できません"
+      "incomplete_history": "Not reversed: the list of later changes is incomplete",
+      "unknown_resource": "Not reversed: what this step changed is unknown",
+      "unknown_time": "Not reversed: the order of changes is unknown",
+      "later_change": "Not reversed: the resource was changed again afterwards, by someone else or in a later sitting",
+      "unmatched_change": "Not reversed: a later change could not be matched to a resource",
+      "irreversible": "Not reversed: nothing recorded can reverse it",
+      "no_start_state": "Not reversed: the state before the sitting has no restore point",
+      "reused": "Not reversed: the resource was changed again after being deleted",
+      "deleted": "Not reversed: the resource was deleted and cannot be brought back"
     }
   },
   "timeline": {
-    "toggle": "タイムライン",
-    "title": "{{name}}のタイムライン",
-    "rangeLabel": "期間で絞り込む",
-    "empty": "この期間にこのエージェントの記録はありません。",
-    "loading": "タイムラインを読み込み中...",
-    "loadOlder": "古いエントリを読み込む",
-    "failed": "タイムラインを読み込めませんでした。",
+    "toggle": "Timeline",
+    "title": "Timeline for {{name}}",
+    "rangeLabel": "Filter by time range",
+    "empty": "Nothing recorded for this agent in this range.",
+    "loading": "Loading timeline...",
+    "loadOlder": "Load older entries",
+    "failed": "Could not load the timeline.",
     "action": "{{method}} {{path}}",
-    "status": "ステータス {{code}}",
+    "status": "Status {{code}}",
     "risk": {
-      "deploy": "デプロイ",
-      "rollback": "ロールバック",
-      "delete": "削除",
-      "config": "設定変更"
+      "deploy": "Deploy",
+      "rollback": "Rollback",
+      "delete": "Delete",
+      "config": "Config change"
     },
     "undo": {
-      "rollback": "ロールバックする",
-      "restore": "復元する"
+      "rollback": "Roll back",
+      "restore": "Restore"
     },
-    "undoFor": "{{action}}の{{undo}}"
+    "undoFor": "{{undo}} for {{action}}"
   },
   "held": {
-    "label": "エージェント保留中",
-    "context": "{{agent}}が上限に達しました: {{reason}}",
-    "forgeAccount": "{{provider}}に書き込み、アカウント: {{connection}}",
-    "forge": "{{provider}}に書き込み",
-    "defaultAccount": "既定のアカウント"
+    "label": "Agent held",
+    "context": "{{agent}} hit its cap: {{reason}}",
+    "forgeAccount": "Writes to {{provider}} with account {{connection}}",
+    "forge": "Writes to {{provider}}",
+    "defaultAccount": "default account"
   },
   "tokensCard": {
-    "title": "エージェントトークン",
-    "description": "AIエージェントに発行されたと示されたトークンです。これを使った変更は、エージェント名で監査ログに記録されます。",
-    "agent": "エージェント",
-    "token": "トークン",
-    "abilities": "権限",
-    "lastUsed": "最終使用",
-    "never": "なし",
-    "status": "状態",
-    "emptyTitle": "エージェントトークンはまだありません",
-    "emptyBody": "プリセットのスコープで作成し、上の接続スニペットでエージェントに渡してください。"
+    "title": "Agent tokens",
+    "description": "Tokens labeled as issued to an AI agent. Every change made with one is recorded under the agent's name in the audit log.",
+    "agent": "Agent",
+    "token": "Token",
+    "abilities": "Abilities",
+    "lastUsed": "Last used",
+    "never": "Never",
+    "status": "Status",
+    "emptyTitle": "No agent tokens yet",
+    "emptyBody": "Create one with a preset scope, then give it to your agent through the connect snippet above."
   },
   "tokenDialog": {
-    "trigger": "エージェントトークンを作成",
-    "description": "1つのAIエージェント向けの、失効できる認証情報です。プリセットで範囲を決めます。",
-    "name": "エージェント名",
-    "about": "エージェント名について",
-    "aboutText": "ここと、トークンが残すすべての監査ログに表示されます。",
-    "placeholder": "例: Claude Code",
-    "scope": "範囲",
-    "submit": "トークンを作成"
+    "trigger": "Create agent token",
+    "description": "A revocable credential for one AI agent, scoped by a preset.",
+    "name": "Agent name",
+    "about": "About agent names",
+    "aboutText": "Shown here and on every audit log entry the token makes.",
+    "placeholder": "e.g. Claude Code",
+    "scope": "Scope",
+    "submit": "Create token"
   },
   "presets": {
     "observer": {
-      "label": "読み取り専用の観察者",
-      "hint": "アプリ、ログ、指標、デプロイを参照します。変更はできません。"
+      "label": "Read-only observer",
+      "hint": "Look at apps, logs, metrics and deploys. Cannot change anything."
     },
     "deployer": {
-      "label": "デプロイ担当",
-      "hint": "デプロイとロールバックの実行もできます。"
+      "label": "Deployer",
+      "hint": "Also trigger deploys and rollbacks."
     },
     "operator": {
-      "label": "全権オペレーター",
-      "hint": "設定、環境変数、シークレットの編集もできます。rootにはなりません。"
+      "label": "Full operator",
+      "hint": "Also edit config, env vars and secrets. Never root."
     }
   },
   "modes": {
-    "atStart": "開始時 {{start}}、利用可能 {{all}}",
-    "about": "約 {{tokens}}",
-    "range": "約 {{from}} から {{to}}",
+    "atStart": "{{start}} at start, {{all}} available",
+    "about": "about {{tokens}}",
+    "range": "about {{from}} to {{to}}",
     "agent-core": {
-      "label": "エージェントコア",
-      "hint": "1 つのアプリを公開してデバッグします。コンテキスト消費が最小で、既定です。"
+      "label": "Agent core",
+      "hint": "Ship and debug one app. Smallest context cost, the default."
     },
     "coding": {
-      "label": "開発",
-      "hint": "1 つのアプリをビルド、デプロイし、プレビューします。"
+      "label": "Coding",
+      "hint": "Build, deploy and preview one app."
     },
     "incident": {
-      "label": "障害対応",
-      "hint": "アプリが失敗する原因を調べ、再起動または再開します。"
+      "label": "Incident",
+      "hint": "Find why an app is failing, then restart or resume it."
     },
     "review": {
-      "label": "レビュー",
-      "hint": "読み取り専用: デプロイ、スキャン、承認を確認します。"
+      "label": "Review",
+      "hint": "Read only: check deploys, scans and approvals."
     },
     "read-only": {
-      "label": "読み取り専用",
-      "hint": "すべての読み取りツール。状態は変更しません。"
+      "label": "Read only",
+      "hint": "Every read tool, nothing that changes state."
     },
     "standard": {
-      "label": "標準",
-      "hint": "読み取りと変更のツール。破壊的なものは含みません。"
+      "label": "Standard",
+      "hint": "Read and mutating tools, no destructive ones."
     },
     "full": {
-      "label": "フル",
-      "hint": "破壊的なものを含むすべてのツール。"
+      "label": "Full",
+      "hint": "Every tool, including destructive ones."
     }
   }
 }
