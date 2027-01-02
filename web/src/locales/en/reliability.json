@@ -1,8 +1,6 @@
 {
   "title": "Reliability",
   "description": "Uptime, deploys, crash restarts, alerts and restore proofs for each app.",
-  "days_one": "{{count}} day",
-  "days_other": "{{count}} days",
   "print": "Print",
   "period": "{{from}} to {{to}} (UTC)",
   "notMonitored": "Not on status page",
@@ -38,5 +36,7 @@
     "app": "App",
     "deploys": "Deploys",
     "restore": "Restore proof"
-  }
+  },
+  "days_one": "{{count}} day",
+  "days_other": "{{count}} days"
 }
