@@ -2,8 +2,6 @@
   "row": "API keys",
   "on": "API key required",
   "off": "No API key needed",
-  "keyCount_one": "{{count}} active key",
-  "keyCount_other": "{{count}} active keys",
   "pending": "Saved, but the edge has not applied it yet.",
   "manage": "Manage",
   "close": "Hide",
@@ -44,5 +42,7 @@
   },
   "loading": "Loading keys...",
   "empty": "No keys yet.",
-  "notPositive": "Enter a positive whole number, or leave it empty."
+  "notPositive": "Enter a positive whole number, or leave it empty.",
+  "keyCount_one": "{{count}} active key",
+  "keyCount_other": "{{count}} active keys"
 }
