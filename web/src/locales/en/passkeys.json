@@ -2,14 +2,14 @@
   "card": {
     "title": "Passkeys",
     "description": "Sign in with Touch ID, Windows Hello, your phone or a security key instead of a password.",
-    "statusEnabled_one": "Passkey sign-in is on, {{count}} passkey registered",
-    "statusEnabled_other": "Passkey sign-in is on, {{count}} passkeys registered",
     "retry": "Retry",
     "add": "Add a passkey",
     "test": "Test sign-in",
     "testing": "Waiting for your passkey...",
     "testOk": "Passkey verified. Nothing else changed.",
-    "testFailedTitle": "The passkey test did not pass"
+    "testFailedTitle": "The passkey test did not pass",
+    "statusEnabled_one": "Passkey sign-in is on, {{count}} passkey registered",
+    "statusEnabled_other": "Passkey sign-in is on, {{count}} passkeys registered"
   },
   "nudge": {
     "backupTitle": "Add a second passkey as a backup",
@@ -25,8 +25,6 @@
     "added": "Added",
     "lastUsed": "Last used",
     "neverUsed": "Never used",
-    "signIns_one": "{{count}} sign-in",
-    "signIns_other": "{{count}} sign-ins",
     "transport": {
       "usb": "USB",
       "nfc": "NFC",
@@ -41,7 +39,9 @@
     "cancel": "Cancel",
     "saving": "Saving...",
     "renameFailed": "Could not rename this passkey. Try again.",
-    "remove": "Remove {{name}}"
+    "remove": "Remove {{name}}",
+    "signIns_one": "{{count}} sign-in",
+    "signIns_other": "{{count}} sign-ins"
   },
   "remove": {
     "title": "Remove this passkey?",
