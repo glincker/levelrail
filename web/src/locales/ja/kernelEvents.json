@@ -1,9 +1,9 @@
 {
-  "title": "カーネルの障害",
+  "title": "Kernel faults",
   "kind": {
-    "oom_kill": "メモリ不足による強制終了",
-    "disk_error": "ディスクエラー",
-    "read_only_remount": "ファイルシステムが読み取り専用"
+    "oom_kill": "Out of memory kill",
+    "disk_error": "Disk error",
+    "read_only_remount": "Filesystem turned read-only"
   },
-  "seen_other": "{{count}} 回検出"
+  "seen_other": "Seen {{count}} times"
 }
