@@ -1,170 +1,170 @@
 {
   "title": "Upgrades",
-  "description": "Halten Sie diese Datenbank auf dem neuesten Patch-Stand. Jedes Upgrade legt zuerst ein Backup an und lässt sich zurückrollen.",
-  "loadFailed": "Upgrade-Informationen konnten nicht geladen werden: {{error}}",
-  "unavailableTitle": "Upgrades sind nicht verfügbar",
+  "description": "Keep this database patched. Every upgrade takes a backup first and can be rolled back.",
+  "loadFailed": "Could not load upgrade information: {{error}}",
+  "unavailableTitle": "Upgrades are not available",
   "current": {
-    "title": "Aktuelle Version",
+    "title": "Current version",
     "engine": "Engine",
     "version": "Version",
-    "line": "Release-Linie {{line}}",
-    "floating": "Diese Datenbank folgt einem Floating-Tag, daher kann sich die genaue Version beim nächsten Neustart ändern.",
-    "notComparable": "Diese Version ließ sich nicht mit dem Katalog vergleichen, daher werden keine Upgrade-Ziele angeboten.",
-    "advisories": "Bekannte Sicherheitshinweise zu dieser Version",
-    "catalogUpdated": "Katalog aktualisiert {{date}}",
-    "blockersTitle": "Upgrades sind blockiert",
-    "manualReason": "Manuelles Upgrade erforderlich",
-    "backupCtaTitle": "Richten Sie ein Backup-Ziel ein, um sichere Upgrades zu ermöglichen",
-    "backupCtaButton": "Backup-Speicher einrichten",
-    "serverOfflineTitle": "Server nicht verbunden",
-    "serverOfflineBody": "Diese Datenbank läuft auf einem Server, der gerade nicht verbunden ist. Upgrades sind wieder möglich, sobald er zurück ist.",
-    "serverOfflineButton": "Server öffnen"
+    "line": "Release line {{line}}",
+    "floating": "This database follows a floating tag, so the exact version can change on the next restart.",
+    "notComparable": "This version could not be compared with the catalog, so no upgrade targets are offered.",
+    "advisories": "Known security advisories affecting this version",
+    "catalogUpdated": "Catalog updated {{date}}",
+    "blockersTitle": "Upgrades are blocked",
+    "manualReason": "Manual upgrade required",
+    "backupCtaTitle": "Set up a backup destination to enable safe upgrades",
+    "backupCtaButton": "Set up backup storage",
+    "serverOfflineTitle": "Server not connected",
+    "serverOfflineBody": "This database runs on a server that is not connected right now. Upgrades are possible again as soon as it is back.",
+    "serverOfflineButton": "Open server"
   },
   "support": {
-    "supported": "Unterstützt",
-    "eol_soon": "Support endet bald ({{date}})",
-    "eol_soonNoDate": "Support endet bald",
-    "eol": "Support beendet",
-    "unknown": "Support unbekannt"
+    "supported": "Supported",
+    "eol_soon": "End of life soon ({{date}})",
+    "eol_soonNoDate": "End of life soon",
+    "eol": "End of life",
+    "unknown": "Support unknown"
   },
   "targets": {
-    "tableLabel": "Upgrade-Ziele",
-    "title": "Verfügbare Versionen",
-    "description": "Patch- und Minor-Upgrades lassen sich von hier ausführen. Major-Upgrades ändern das Format auf dem Datenträger und sind abgesichert.",
-    "emptyTitle": "Keine Upgrades verfügbar",
-    "empty": "Sie nutzen die neueste Version, die der Katalog kennt.",
+    "tableLabel": "Upgrade targets",
+    "title": "Available versions",
+    "description": "Patch and minor upgrades can run from here. Major upgrades change the on-disk format and are guarded.",
+    "emptyTitle": "No upgrades available",
+    "empty": "You are on the newest version the catalog knows about.",
     "columns": {
       "version": "Version",
-      "kind": "Typ",
+      "kind": "Type",
       "details": "Details",
-      "actions": "Aktionen"
+      "actions": "Actions"
     },
     "kind": {
       "patch": "Patch",
       "minor": "Minor",
       "major": "Major"
     },
-    "security": "Sicherheitskorrektur",
-    "automatic": "Automatisch",
-    "eol": "Support beendet {{date}}",
-    "upgradeNow": "Jetzt upgraden",
-    "majorHint": "Major-Upgrades erfordern den abgesicherten Ablauf für Major-Upgrades, nicht diese Schaltfläche."
+    "security": "Security fix",
+    "automatic": "Automatic",
+    "eol": "End of life {{date}}",
+    "upgradeNow": "Upgrade now",
+    "majorHint": "Major upgrades need the guarded major upgrade flow, not this button."
   },
   "dialog": {
-    "title": "{{name}} auf {{version}} upgraden",
-    "description": "Zuerst wird ein Backup angelegt. Die Datenbank startet neu und ist kurzzeitig nicht verfügbar.",
-    "confirmLabel": "Geben Sie zur Bestätigung {{name}} ein",
-    "linkedApps": "Verbindungen dieser verknüpften Apps werden während des Upgrades getrennt: {{apps}}.",
-    "linkedUnknown": "Verknüpfte Apps konnten nicht geprüft werden. Offene Verbindungen werden während des Upgrades getrennt.",
-    "cancel": "Abbrechen",
-    "confirm": "Upgraden",
-    "starting": "Wird gestartet",
-    "toast": "Upgrade auf {{version}} gestartet",
-    "failedToast": "Das Upgrade konnte nicht gestartet werden"
+    "title": "Upgrade {{name}} to {{version}}",
+    "description": "A backup is taken first. The database restarts and is briefly unavailable.",
+    "confirmLabel": "Type {{name}} to confirm",
+    "linkedApps": "Connections from these linked apps drop during the upgrade: {{apps}}.",
+    "linkedUnknown": "Linked apps could not be checked. Open connections drop during the upgrade.",
+    "cancel": "Cancel",
+    "confirm": "Upgrade",
+    "starting": "Starting",
+    "toast": "Upgrade to {{version}} started",
+    "failedToast": "Could not start the upgrade"
   },
   "policy": {
-    "title": "Automatische Upgrades",
-    "description": "Legen Sie fest, was von selbst angewendet wird und wann.",
-    "inheritedNote": "Diese Datenbank verwendet die Standardrichtlinie der Plattform.",
-    "override": "Für diese Datenbank überschreiben",
-    "useDefault": "Plattformstandard verwenden",
-    "autoUpgrade": "Automatisch anwenden",
+    "title": "Automatic upgrades",
+    "description": "Choose what is applied on its own, and when.",
+    "inheritedNote": "This database uses the platform default policy.",
+    "override": "Override for this database",
+    "useDefault": "Use platform default",
+    "autoUpgrade": "Apply automatically",
     "auto": {
-      "off": "Aus, manuell upgraden",
-      "patch": "Nur Patch-Releases",
-      "minor": "Patch- und Minor-Releases"
+      "off": "Off, upgrade manually",
+      "patch": "Patch releases only",
+      "minor": "Patch and minor releases"
     },
-    "window": "Wartungsfenster",
+    "window": "Maintenance window",
     "preset": {
-      "daily": "Täglich um 03:00",
-      "sundays": "Sonntags um 03:00",
-      "custom": "Eigener Cron"
+      "daily": "Daily at 03:00",
+      "sundays": "Sundays at 03:00",
+      "custom": "Custom cron"
     },
-    "cron": "Cron-Ausdruck",
-    "duration": "Länge des Fensters (Stunden)",
-    "timezone": "Zeitzone",
-    "backupBefore": "Vor dem Upgrade sichern",
-    "backupBeforeHint": "Immer an. Ein Upgrade startet nie ohne frisches Backup.",
-    "verifyAfter": "Nach dem Upgrade verifizieren",
-    "verifyAfterHint": "Stellt das Backup in einem temporären Container wieder her und prüft, ob es sich öffnen lässt.",
-    "revertOnFailure": "Bei Fehler zurückrollen",
-    "revertOnFailureHint": "Kehrt automatisch zur vorherigen Version zurück, wenn das Upgrade fehlschlägt.",
-    "notify": "Diese Kanäle benachrichtigen",
-    "noChannels": "Es gibt noch keine Benachrichtigungskanäle.",
-    "nextWindow": "Nächstes Fenster",
-    "windowOpen": "Ein Wartungsfenster ist gerade offen",
-    "nextTarget": "Nächstes automatisches Upgrade",
-    "noNextTarget": "Es ist nichts für ein automatisches Upgrade vorgemerkt.",
-    "save": "Richtlinie speichern",
-    "saving": "Wird gespeichert",
-    "saved": "Upgrade-Richtlinie gespeichert",
-    "failedToast": "Die Richtlinie konnte nicht gespeichert werden"
+    "cron": "Cron expression",
+    "duration": "Window length (hours)",
+    "timezone": "Timezone",
+    "backupBefore": "Back up before upgrading",
+    "backupBeforeHint": "Always on. An upgrade never starts without a fresh backup.",
+    "verifyAfter": "Verify after upgrading",
+    "verifyAfterHint": "Restore the backup into a scratch container and check it opens.",
+    "revertOnFailure": "Roll back on failure",
+    "revertOnFailureHint": "Return to the previous version automatically if the upgrade fails.",
+    "notify": "Notify these channels",
+    "noChannels": "No notification channels exist yet.",
+    "nextWindow": "Next window",
+    "windowOpen": "A maintenance window is open now",
+    "nextTarget": "Next automatic upgrade",
+    "noNextTarget": "Nothing is queued for automatic upgrade.",
+    "save": "Save policy",
+    "saving": "Saving",
+    "saved": "Upgrade policy saved",
+    "failedToast": "Could not save the policy"
   },
   "history": {
-    "title": "Upgrade-Verlauf",
-    "emptyTitle": "Kein Upgrade-Verlauf",
-    "empty": "Für diese Datenbank wurden noch keine Upgrades ausgeführt.",
-    "active": "Upgrade läuft",
-    "from": "{{from}} auf {{to}}",
+    "title": "Upgrade history",
+    "emptyTitle": "No upgrade history",
+    "empty": "No upgrades have run for this database yet.",
+    "active": "Upgrade in progress",
+    "from": "{{from}} to {{to}}",
     "backup": "Backup {{id}}",
-    "started": "Gestartet {{date}}",
-    "finished": "Beendet {{date}}",
+    "started": "Started {{date}}",
+    "finished": "Finished {{date}}",
     "source": {
-      "auto": "Automatisch",
-      "manual": "Manuell"
+      "auto": "Automatic",
+      "manual": "Manual"
     },
     "state": {
-      "pending": "Ausstehend",
-      "backing_up": "Wird gesichert",
-      "upgrading": "Wird upgegradet",
-      "verifying": "Wird verifiziert",
-      "succeeded": "Erfolgreich",
-      "reverted": "Zurückgerollt",
-      "failed": "Fehlgeschlagen"
+      "pending": "Pending",
+      "backing_up": "Backing up",
+      "upgrading": "Upgrading",
+      "verifying": "Verifying",
+      "succeeded": "Succeeded",
+      "reverted": "Rolled back",
+      "failed": "Failed"
     },
     "revert": {
-      "image": "Per Image zurückgerollt",
-      "volume_snapshot": "Aus Volume-Snapshot zurückgerollt",
-      "backup_restore": "Per Backup-Wiederherstellung zurückgerollt"
+      "image": "Rolled back by image",
+      "volume_snapshot": "Rolled back from volume snapshot",
+      "backup_restore": "Rolled back from backup restore"
     },
-    "reason": "Grund: {{reason}}",
-    "waitingServer": "Wartet seit {{date}} auf den Server. Das Upgrade geht weiter, sobald er zurück ist, und deine Daten bleiben erhalten."
+    "reason": "Reason: {{reason}}",
+    "waitingServer": "Waiting for the server since {{date}}. The upgrade continues when it is back, and your data stays in place."
   },
   "steps": {
     "backup": {
-      "title": "Zuerst sichern",
-      "body": "Ein frisches Backup wird angelegt, damit Sie jederzeit zu genau diesen Daten zurückkehren können.",
-      "skipped": "Per Richtlinie übersprungen. Aktivieren Sie in der Richtlinienkarte die Sicherung vor dem Upgrade, um auf der sicheren Seite zu sein."
+      "title": "Back up first",
+      "body": "A fresh backup is taken so you can always return to this exact data.",
+      "skipped": "Skipped by policy. Turn on backup before upgrade in the policy card to be safe."
     },
     "change": {
-      "title": "Version ändern",
-      "body": "Die Datenbank startet mit der neuen Version neu. Rechnen Sie mit einem kurzen Ausfall, bis sie läuft.",
+      "title": "Change the version",
+      "body": "The database restarts on the new version. Expect a short outage while it comes up.",
       "skipped": ""
     },
     "verify": {
-      "title": "Verifizieren",
-      "body": "Das Upgrade wird geprüft, indem das Backup wiederhergestellt und die neue Version getestet wird.",
-      "skipped": "Per Richtlinie übersprungen. Nichts bestätigt, dass die neue Version funktioniert, bis Sie es prüfen."
+      "title": "Verify",
+      "body": "The upgrade is checked by restoring the backup and probing the new version.",
+      "skipped": "Skipped by policy. Nothing confirms the new version works until you check."
     },
-    "majorWarning": "Dies ist ein Sprung auf eine neue Hauptversion. Die Datendateien ändern ihr Format, und es gibt keinen Weg zurück an Ort und Stelle. Legen Sie ein Backup an und testen Sie es, und prüfen Sie, ob Ihre Anwendung die neue Version unterstützt, bevor Sie fortfahren.",
-    "rollbackAuto": "Rollback: Schlägt das Upgrade fehl, wird die vorherige Version automatisch wiederhergestellt. Ein manueller Ein-Klick-Rollback wird nicht angeboten, stellen Sie daher bei einer späteren Rückkehr das Backup aus Schritt 1 wieder her.",
-    "rollbackManual": "Rollback: Die automatische Rücknahme ist aus, und es gibt keinen manuellen Ein-Klick-Rollback. Geht etwas schief, stellen Sie das Backup aus Schritt 1 wieder her. Aktivieren Sie in der Richtlinienkarte das Zurückrollen bei Fehler für einen automatischen Weg."
+    "majorWarning": "This is a major version jump. Data files change format and there is no in-place way back. Take and test a backup, and check that your application supports the new version before continuing.",
+    "rollbackAuto": "Rollback: if the upgrade fails, the previous version is restored automatically. A manual one-click rollback is not offered, so restore from the step 1 backup if you need to go back later.",
+    "rollbackManual": "Rollback: automatic revert is off, and there is no manual one-click rollback. If something goes wrong, restore the step 1 backup. Turn on revert on failure in the policy card for an automatic path."
   },
   "strip": {
-    "label": "Datenbank-Upgrades",
-    "waiting_one": "Für {{count}} Datenbank steht ein Upgrade bereit",
-    "waiting_other": "Für {{count}} Datenbanken steht ein Upgrade bereit",
-    "security": "Sicherheitsfix",
-    "more": "{{count}} weitere anzeigen"
+    "label": "Database upgrades",
+    "security": "Security fix",
+    "more": "Show {{count}} more",
+    "waiting_one": "{{count}} database has an upgrade waiting",
+    "waiting_other": "{{count}} databases have an upgrade waiting"
   },
   "catalog": {
-    "title": "Versionskatalog",
-    "lastChecked": "Zuletzt geprüft {{when}}",
-    "neverChecked": "Noch nicht geprüft",
-    "remote": "Katalog-Updates aus dem Internet abrufen",
-    "remoteOn": "Updates aus dem Internet sind an",
-    "remoteOff": "Updates aus dem Internet sind aus",
-    "refresh": "Jetzt aktualisieren",
-    "retry": "Erneut versuchen"
+    "title": "Version catalog",
+    "lastChecked": "Last checked {{when}}",
+    "neverChecked": "Not checked yet",
+    "remote": "Fetch catalog updates from the internet",
+    "remoteOn": "Remote updates are on",
+    "remoteOff": "Remote updates are off",
+    "refresh": "Refresh now",
+    "retry": "Retry"
   }
 }
