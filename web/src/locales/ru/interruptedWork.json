@@ -1,55 +1,55 @@
 {
   "panel": {
-    "title": "Прервано перезапуском",
-    "description": "Эти приложения остановлены, пока вы не решите, что делать дальше. Само по себе ничего не запускалось и не удалялось.",
-    "decide": "Что можно сделать",
-    "decideFor": "Что можно сделать с {{app}}",
-    "notRead": "Не удалось получить список переносов и восстановлений, прерванных перезапуском."
+    "title": "Work a restart cut off",
+    "description": "These apps are stopped until you decide how to go on. Nothing was started or deleted by itself.",
+    "decide": "See what can be done",
+    "decideFor": "See what can be done for {{app}}",
+    "notRead": "Moves and restores that a restart cut off could not be listed."
   },
   "happened": {
-    "move": "Перезапуск прервал перенос {{app}} на {{to}} {{step}}. Приложение {{app}} остановлено.",
-    "restore": "Перезапуск прервал восстановление тома {{volume}} приложения {{app}}. Приложение {{app}} остановлено."
+    "move": "A restart cut off the move of {{app}} to {{to}} {{step}}. {{app}} is stopped.",
+    "restore": "A restart cut off the restore of volume {{volume}} of {{app}}. {{app}} is stopped."
   },
   "step": {
-    "copy": "во время копирования тома {{volume}}",
-    "stop": "во время остановки приложения",
-    "copied": "после копирования всех томов",
-    "other": "до его завершения"
+    "copy": "while it copied the volume {{volume}}",
+    "stop": "while the app was being stopped",
+    "copied": "after every volume was copied",
+    "other": "before it was done"
   },
   "state": {
-    "source_complete": "Файлы на {{from}} полные.",
-    "target_complete": "Файлы на {{to}} полные, и приложение уже размещено там.",
-    "placed_anew": "С тех пор приложение размещено на другом сервере. Проверьте, какие файлы там есть, прежде чем запускать его.",
-    "to_check": "Откройте, чтобы увидеть, где прежние файлы.",
-    "copy_complete": "Том может быть заполнен наполовину. Файлы до восстановления полностью сохранены в {{copy}}.",
-    "untouched": "Прерывание произошло до любых изменений, поэтому файлы такие же, как раньше.",
-    "restored_later": "Более позднее восстановление этого тома удалось, поэтому файлы полные.",
-    "copy_unverified": "Том может быть заполнен наполовину. Копия прежних файлов может быть в {{copies}}, но ничто не доказывает, что она полная, поэтому проверьте её вручную.",
-    "no_copy": "Том может быть заполнен наполовину, а копия прежних файлов не найдена.",
-    "volume_gone": "Том больше не относится к приложению.",
-    "not_checked": "Проверить файлы не удалось, потому что {{from}} не ответил. Это не значит, что файлов нет."
+    "source_complete": "Its files on {{from}} are complete.",
+    "target_complete": "Its files on {{to}} are complete, and it is already placed there.",
+    "placed_anew": "It was placed on another server since. Check there which files it has before you start it.",
+    "to_check": "Open it to see where the earlier files are.",
+    "copy_complete": "The volume may be half filled. The files from before the restore are complete on {{copy}}.",
+    "untouched": "It was cut off before it changed anything, so the files are as they were before.",
+    "restored_later": "A later restore of this volume succeeded, so the files are complete.",
+    "copy_unverified": "The volume may be half filled. A copy of the earlier files may be on {{copies}}, but nothing proves that it is complete, so look at it by hand.",
+    "no_copy": "The volume may be half filled and no copy of the earlier files was found.",
+    "volume_gone": "The volume is no longer part of the app.",
+    "not_checked": "The files could not be looked at because {{from}} did not answer. That does not mean that files are missing."
   },
-  "wasStopped": "Оно было остановлено ещё до этого.",
+  "wasStopped": "It was already stopped before that.",
   "action": {
-    "start": "Запустить {{app}} с нынешними файлами",
-    "finish": "Завершить перенос на {{to}}. Каждый том копируется заново с начала.",
-    "put_back": "Вернуть прежние файлы в том {{volume}}, затем запустить {{app}}. Копия сохраняется.",
-    "again": "Повторить восстановление тома {{volume}}, затем запустить {{app}}"
+    "start": "Start {{app}} with the files it has now",
+    "finish": "Finish the move to {{to}}. Every volume is copied again from the start.",
+    "put_back": "Put the previous files back on volume {{volume}}, then start {{app}}. The copy is kept.",
+    "again": "Run the restore of volume {{volume}} again, then start {{app}}"
   },
   "dialog": {
-    "title": "Завершить или отменить прерванное",
-    "busy": "Идёт перенос или восстановление этого приложения. Дождитесь окончания.",
-    "nothing": "По этому приложению больше нечего решать.",
-    "noAction": "Сейчас отсюда ничего сделать нельзя.",
-    "risk": "После этого могут отсутствовать файлы.",
-    "leaveStopped": "Оставить приложение остановленным",
-    "readAgain": "Проверить снова",
-    "close": "Закрыть",
-    "confirm": "Выполнить"
+    "title": "Finish or undo what was cut off",
+    "busy": "A move or restore of this app is running. Wait until it ends.",
+    "nothing": "Nothing of this app waits for a decision anymore.",
+    "noAction": "Nothing can be done from here right now.",
+    "risk": "Files may be missing afterwards.",
+    "leaveStopped": "Leave the app stopped",
+    "readAgain": "Look again",
+    "close": "Close",
+    "confirm": "Do it"
   },
   "run": {
-    "running": "Выполняется. Это окно можно закрыть.",
-    "done": "Готово.",
-    "failed": "Не получилось."
+    "running": "Working on it. You can close this window.",
+    "done": "Done.",
+    "failed": "This did not work."
   }
 }
