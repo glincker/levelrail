@@ -1,0 +1,32 @@
+{
+  "setUpPooling": "Set up connection pooling",
+  "title": "Advisor findings",
+  "openConsole": "Open in console",
+  "maintenance": {
+    "action": {
+      "vacuum_analyze": "Vacuum and analyze",
+      "analyze": "Analyze",
+      "reindex": "Reindex",
+      "vacuum_full": "Vacuum full"
+    },
+    "state": {
+      "running": "Running",
+      "succeeded": "Finished",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "cancel": "Cancel",
+    "failed": "Maintenance request failed",
+    "fullTitle": "Vacuum full on {{table}}?",
+    "fullWarning": "This locks the table against reads and writes until it finishes and needs free disk space for a copy."
+  },
+  "empty": "No findings. The advisor saw nothing to change.",
+  "noAccess": "You need query access to this database to see advisor findings.",
+  "error": "Could not run the advisor: {{message}}",
+  "truncated": "More findings exist than the configured limit.",
+  "severity": {
+    "info": "Info",
+    "warn": "Warning",
+    "critical": "Critical"
+  }
+}
