@@ -1,24 +1,24 @@
 {
   "field": {
-    "label": "Разрешённые сети",
+    "label": "Allowed networks",
     "placeholder": "203.0.113.0/24, 2001:db8::/32",
-    "hint": "Необязательно. Разделяйте CIDR или адреса запятыми. Оставьте пустым, чтобы разрешить любой адрес.",
-    "invalid": "Недопустимый адрес или CIDR: {{entries}}",
-    "tooMany": "Не более {{max}} записей."
+    "hint": "Optional. Separate CIDRs or addresses with commas. Leave empty to allow any address.",
+    "invalid": "Not a valid address or CIDR: {{entries}}",
+    "tooMany": "At most {{max}} entries."
   },
   "badge": {
-    "label": "Сети: {{count}}",
-    "title": "Работает только с: {{list}}"
+    "label": "Networks: {{count}}",
+    "title": "Only works from: {{list}}"
   },
   "edit": {
-    "button": "Сети",
-    "aria": "Изменить разрешённые сети для {{name}}",
-    "title": "Разрешённые сети для {{name}}",
-    "description": "Token работает только с этих адресов. Очистите поле, чтобы разрешить любой адрес.",
-    "save": "Сохранить",
-    "saving": "Сохранение...",
-    "cancel": "Отмена",
-    "saved": "Разрешённые сети сохранены.",
-    "cleared": "Ограничение по сети снято."
+    "button": "Networks",
+    "aria": "Edit allowed networks for {{name}}",
+    "title": "Allowed networks for {{name}}",
+    "description": "The token only works from these addresses. Clear the field to allow any address.",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "saved": "Allowed networks saved.",
+    "cleared": "Network limit removed."
   }
 }
