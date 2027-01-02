@@ -1,46 +1,46 @@
 {
-  "title": "Ficha del activo",
-  "add": "Añadir datos",
-  "edit": "Editar",
-  "save": "Guardar",
-  "cancel": "Cancelar",
-  "empty": "No hay número de serie, garantía, rack ni responsable registrados.",
-  "allRecords": "Todas las fichas",
-  "export": "Exportar CSV",
-  "import": "Importar CSV",
+  "title": "Asset record",
+  "add": "Add details",
+  "edit": "Edit",
+  "save": "Save",
+  "cancel": "Cancel",
+  "empty": "Serial number, warranty, rack and owner are not recorded.",
+  "allRecords": "All records",
+  "export": "Export CSV",
+  "import": "Import CSV",
   "warranty": {
-    "ended": "La garantía terminó el {{date}}",
-    "ending": "La garantía termina el {{date}}"
+    "ended": "Warranty ended on {{date}}",
+    "ending": "Warranty ends on {{date}}"
   },
   "field": {
-    "serial": "Número de serie",
-    "purchased_on": "Fecha de compra",
-    "warranty_until": "Garantía hasta",
-    "rack": "Rack o ubicación",
-    "owner": "Responsable",
-    "cost": "Coste"
+    "serial": "Serial number",
+    "purchased_on": "Purchased",
+    "warranty_until": "Warranty until",
+    "rack": "Rack or location",
+    "owner": "Owner",
+    "cost": "Cost"
   },
   "list": {
-    "title": "Registros de activos",
-    "description": "Garantía, responsable y ubicación de cada servidor y dispositivo.",
-    "inventory": "Inventario de servidores",
-    "rootOnly": "Solo un administrador con acceso root puede ver los registros de activos.",
-    "filter": "Filtrar por nombre, serie, responsable o ubicación",
-    "name": "Nombre",
+    "title": "Asset records",
+    "description": "Warranty, owner and location of every server and device.",
+    "inventory": "Server inventory",
+    "rootOnly": "Only an admin with root access can see asset records.",
+    "filter": "Filter by name, serial, owner or location",
+    "name": "Name",
     "kind": {
-      "server": "Servidor",
-      "device": "Dispositivo de red"
+      "server": "Server",
+      "device": "Network device"
     },
     "chip": {
-      "all": "Todos",
-      "ended": "Vencida",
-      "ending": "Vence pronto",
-      "ok": "Cubierto",
-      "empty": "Sin fecha"
+      "all": "All",
+      "ended": "Ended",
+      "ending": "Ending soon",
+      "ok": "Covered",
+      "empty": "No date"
     },
-    "none": "Todavía no hay servidores ni dispositivos.",
-    "noMatch": "Sin coincidencias.",
-    "imported_one": "{{count}} registro importado.",
-    "imported_other": "{{count}} registros importados."
+    "none": "No servers or devices yet.",
+    "noMatch": "Nothing matches.",
+    "imported_one": "Imported {{count}} record.",
+    "imported_other": "Imported {{count}} records."
   }
 }
