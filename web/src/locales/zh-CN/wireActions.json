@@ -1,34 +1,34 @@
 {
   "start": {
-    "button": "启动",
-    "label": "启动 {{name}}",
-    "started": "已请求启动"
+    "button": "Start",
+    "label": "Start {{name}}",
+    "started": "Start requested"
   },
   "deploy": {
-    "button": "立即部署",
-    "label": "立即部署 {{name}}",
-    "started": "部署已开始",
-    "confirmTitle": "立即部署 {{name}}?",
-    "confirmBody": "将发布 {{image}},即计划中错过的镜像。"
+    "button": "Deploy now",
+    "label": "Deploy {{name}} now",
+    "started": "Deploy started",
+    "confirmTitle": "Deploy {{name}} now?",
+    "confirmBody": "Ships {{image}}, the image the schedule missed."
   },
   "open": {
-    "restore": "打开恢复页面",
-    "move": "打开应用",
-    "drive": "打开备份",
-    "address": "打开家庭实验室",
-    "approval": "打开项目",
-    "tokens": "打开令牌",
-    "label": "{{action}}:{{name}}",
-    "smoke": "查看检查结果",
-    "stack": "打开修订版本",
-    "publishLock": "查看发布锁",
-    "reboot": "打开服务器",
-    "security": "打开安全中心",
-    "repo": "打开源码设置",
-    "target": "打开备份目标",
-    "disk": "扩展磁盘",
-    "scale": "打开扩缩容",
-    "promote": "打开应用",
-    "mail": "打开邮件"
+    "restore": "Open restore",
+    "move": "Open app",
+    "drive": "Open backups",
+    "address": "Open homelab",
+    "approval": "Open projects",
+    "tokens": "Open tokens",
+    "label": "{{action}}: {{name}}",
+    "smoke": "Read checks",
+    "stack": "Open revision",
+    "publishLock": "Review publish lock",
+    "reboot": "Open server",
+    "security": "Open security",
+    "repo": "Open source",
+    "target": "Open backup targets",
+    "disk": "Grow disk",
+    "scale": "Open scaling",
+    "promote": "Open app",
+    "mail": "Open mail"
   }
 }
