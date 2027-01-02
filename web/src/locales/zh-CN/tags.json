@@ -1,49 +1,49 @@
 {
   "page": {
-    "title": "标签",
-    "description": "附加到应用上的标签,用于分组和筛选。"
+    "title": "Tags",
+    "description": "Labels you attach to apps to group and filter them."
   },
   "create": {
-    "label": "新标签",
+    "label": "New tag",
     "placeholder": "env:prod",
-    "submit": "创建标签",
-    "pending": "正在创建"
+    "submit": "Create tag",
+    "pending": "Creating"
   },
   "table": {
-    "label": "标签",
-    "name": "名称",
-    "apps": "应用",
-    "resources": "资源",
-    "created": "创建时间",
-    "actions": "操作"
+    "label": "Tags",
+    "name": "Name",
+    "apps": "Apps",
+    "resources": "Resources",
+    "created": "Created",
+    "actions": "Actions"
   },
   "row": {
-    "showApps": "显示带有 {{name}} 标签的应用",
-    "hideApps": "隐藏带有 {{name}} 标签的应用"
+    "showApps": "Show apps tagged {{name}}",
+    "hideApps": "Hide apps tagged {{name}}"
   },
   "rename": {
-    "action": "重命名 {{name}}",
-    "label": "{{name}} 的新名称",
-    "save": "保存",
-    "cancel": "取消"
+    "action": "Rename {{name}}",
+    "label": "New name for {{name}}",
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "delete": {
-    "action": "删除 {{name}}",
-    "title": "删除标签 {{name}}?",
-    "description": "该标签将从所有使用它的应用中移除。",
-    "consequence": "应用会继续运行,只是标签会消失。",
-    "confirm": "删除标签",
-    "pending": "正在删除"
+    "action": "Delete {{name}}",
+    "title": "Delete tag {{name}}?",
+    "description": "The tag is removed from every app that uses it.",
+    "consequence": "Apps keep running; only the label goes away.",
+    "confirm": "Delete tag",
+    "pending": "Deleting"
   },
   "apps": {
-    "loading": "正在加载应用",
-    "empty": "尚无应用使用此标签。",
-    "error": "无法加载此标签的应用。",
-    "list": "带有 {{name}} 标签的应用"
+    "loading": "Loading apps",
+    "empty": "No apps use this tag yet.",
+    "error": "Could not load the apps for this tag.",
+    "list": "Apps tagged {{name}}"
   },
   "empty": {
-    "title": "暂无标签",
-    "description": "在上方创建标签,或从应用概览中添加,即可开始为应用分组。"
+    "title": "No tags yet",
+    "description": "Create a tag above, or add one from an app's overview, to start grouping apps."
   },
-  "error": "无法加载标签。"
+  "error": "Could not load tags."
 }
