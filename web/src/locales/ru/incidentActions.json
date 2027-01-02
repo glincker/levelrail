@@ -1,8 +1,8 @@
 {
-  "resolveTitle": "Закрыть «{{name}}»?",
-  "resolveBody": "Инцидент будет отмечен как закрытый. Если он опубликован, изменится и публичная страница статуса.",
-  "resolveConfirm": "Закрыть инцидент",
-  "postUpdate": "Отправить публичное обновление",
-  "noMatch": "Нет инцидентов, подходящих под эти фильтры.",
-  "clearFilters": "Сбросить фильтры"
+  "resolveTitle": "Resolve {{name}}?",
+  "resolveBody": "The incident is marked resolved. If it is published, the public status page changes too.",
+  "resolveConfirm": "Resolve incident",
+  "postUpdate": "Post a public update",
+  "noMatch": "No incidents match these filters.",
+  "clearFilters": "Clear filters"
 }
