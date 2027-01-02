@@ -1,49 +1,49 @@
 {
   "toolCall": {
-    "noArguments": "无参数。",
-    "rejected": "已拒绝",
-    "checked": "已检查",
-    "approved": "已批准",
-    "confirmationRequired": "需要确认",
-    "approve": "批准",
-    "reject": "拒绝",
-    "actingAs": "正在以 {{user}} 身份操作",
-    "actingAsWithAbility": "正在以 {{user}} 身份操作,权限:{{abilities}}"
+    "noArguments": "No arguments.",
+    "rejected": "Rejected",
+    "checked": "Checked",
+    "approved": "Approved",
+    "confirmationRequired": "Confirmation required",
+    "approve": "Approve",
+    "reject": "Reject",
+    "actingAs": "Acting as {{user}}",
+    "actingAsWithAbility": "Acting as {{user}} with {{abilities}}"
   },
   "page": {
-    "title": "AI 助手",
-    "description": "读取日志、指标和部署历史。部署、回滚或重启之前总会先询问。",
-    "noProvider": "尚未配置 AI 提供商",
-    "noProviderBody": "在设置中添加你自己的 API 密钥即可开始对话。",
-    "configure": "配置 AI 助手"
+    "title": "AI assistant",
+    "description": "Reads logs, metrics and deploy history. Always asks before deploying, rolling back or restarting anything.",
+    "noProvider": "No AI provider configured",
+    "noProviderBody": "Add your own API key in Settings to start chatting.",
+    "configure": "Configure AI assistant"
   },
   "off": {
-    "title": "AI 助手未开启",
+    "title": "The AI assistant is off",
     "points": {
-      "reads": "它读取应用、日志、指标和部署历史，并说明哪里出了问题。",
-      "confirms": "任何更改之前都会请你确认。",
-      "key": "模型提供商密钥由你自带。"
+      "reads": "It reads your apps, logs, metrics and deploy history to explain what went wrong.",
+      "confirms": "It asks for your confirmation before anything changes.",
+      "key": "You bring your own model provider key."
     },
-    "askAdmin": "请让管理员开启它。",
-    "enable": "开启助手",
-    "enabling": "正在开启",
-    "enabled": "AI 助手已开启",
-    "error": "无法开启：{{message}}",
-    "agents": "改为连接你自己的 AI 工具"
+    "askAdmin": "Ask an administrator to turn it on.",
+    "enable": "Turn on the assistant",
+    "enabling": "Turning on",
+    "enabled": "AI assistant turned on",
+    "error": "Could not turn it on: {{message}}",
+    "agents": "Connect your own AI tool instead"
   },
   "sandboxEnv": {
-    "label": "覆盖环境变量",
-    "hint": "每行一个 KEY=VALUE。叠加在复制的设置之上，之后不再显示。",
-    "invalid": "第 {{line}} 行必须是 KEY=VALUE。"
+    "label": "Environment overrides",
+    "hint": "One KEY=VALUE per line. Applied on top of the copied settings, and never shown again.",
+    "invalid": "Line {{line}} must be KEY=VALUE."
   },
   "modelGpu": {
-    "legend": "指定 GPU",
-    "hint": "全部不勾选则按数量分配。",
-    "option": "GPU {{index}}，{{name}}，空闲 {{free}}"
+    "legend": "Specific GPUs",
+    "hint": "Leave all unchecked to choose by count.",
+    "option": "GPU {{index}}, {{name}}, {{free}} free"
   },
   "composer": {
-    "placeholder": "询问日志、指标、部署历史...",
-    "label": "消息",
-    "send": "发送"
+    "placeholder": "Ask about logs, metrics, deploy history...",
+    "label": "Message",
+    "send": "Send"
   }
 }
