@@ -1,15 +1,15 @@
 {
-  "title": "サインイン状態の保持",
-  "toggle": "このデバイスでサインインしたままにする",
-  "askAgain": "{{date}}に再度サインインが必要になります。",
-  "askAgainIdle": "{{date}}に再度サインインが必要になります。未使用のまま{{idle}}経過した場合はそれより早くなります。",
-  "teamIdle": "チームのポリシーにより、未使用のまま{{idle}}経過するとサインアウトされます。",
-  "teamLifetime": "チームのポリシーにより、サインインから{{time}}でサインアウトされます。",
-  "host": "このサインインは {{host}} でのみ有効です。",
+  "title": "Staying signed in",
+  "toggle": "Keep me signed in on this device",
+  "askAgain": "You will be asked to sign in again on {{date}}.",
+  "askAgainIdle": "You will be asked to sign in again on {{date}}, or sooner after {{idle}} without use.",
+  "teamIdle": "Your team's policy signs you out after {{idle}} without use.",
+  "teamLifetime": "Your team's policy signs you out {{time}} after sign-in.",
+  "host": "This sign-in works only at {{host}}.",
   "confirm": {
-    "title": "このデバイスでの保持をやめますか。",
-    "body": "このセッションは通常の上限を超えている可能性があるため、オフにするとすぐにサインアウトされる場合があります。",
-    "action": "オフにする"
+    "title": "Stop keeping this device signed in?",
+    "body": "This session may be older than the normal limit, so turning this off may sign you out now.",
+    "action": "Turn off"
   },
-  "stepUp": "このデバイスでサインインしたままにするには、本人確認をしてください。"
+  "stepUp": "Confirm it is you to keep this device signed in."
 }
