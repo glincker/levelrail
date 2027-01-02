@@ -1,0 +1,40 @@
+{
+  "open": "Redirects CSV",
+  "title": "Domain redirects CSV",
+  "description": "Export the redirects of all app domains, or import a file and review it before applying. Redirects missing from the file are kept.",
+  "export": "Export CSV",
+  "exporting": "Exporting...",
+  "choose": "Choose CSV file",
+  "reading": "Reading...",
+  "blocked": "Nothing can be applied while a line has a problem.",
+  "tableLabel": "Redirect changes",
+  "line": "Line",
+  "change": "Change",
+  "domain": "Domain",
+  "target": "Target URL",
+  "status": "Status",
+  "action": {
+    "add": "Add",
+    "change": "Change",
+    "unchanged": "Unchanged"
+  },
+  "nothing": "The file matches the saved redirects. There is nothing to apply.",
+  "applying": "Applying...",
+  "applyFailed": "Line {{line}} failed after {{applied}} applied: {{message}}",
+  "needDeploy": "Applying redirects needs deploy access.",
+  "problem": {
+    "header": "The first line must be app,domain,target_url,status_code",
+    "columns": "Line {{line}}: expected 4 columns, got {{got}}",
+    "status": "Line {{line}}: status_code must be 301, 302, 307 or 308",
+    "required": "Line {{line}}: app and domain are required",
+    "target": "Line {{line}}: target_url must be an absolute http or https URL",
+    "repeated": "Line {{line}}: {{domain}} is already listed on line {{first}}",
+    "notOwned": "Line {{line}}: {{domain}} is not a domain of app {{app}}",
+    "self": "Line {{line}}: {{domain}} cannot redirect to itself",
+    "loop": "Line {{line}}: {{target}} already redirects back to {{domain}}, which would loop",
+    "tooLong": "Line {{line}}: the redirect chain from {{domain}} is too long"
+  },
+  "exported_other": "Exported {{count}} redirects",
+  "apply_other": "Apply {{count}} changes",
+  "applied_other": "Applied {{count}} redirects"
+}
