@@ -1,30 +1,30 @@
 {
   "project": {
-    "actions": "在此项目中创建",
-    "newApp": "新建应用",
-    "newDatabase": "新建数据库",
-    "template": "部署模板",
-    "moreOptions": "更多创建方式",
-    "emptyTitle": "此项目为空",
-    "emptyDescription": "在这里创建应用或数据库。项目已预先选中。"
+    "actions": "Create in this project",
+    "newApp": "New app",
+    "newDatabase": "New database",
+    "template": "Deploy a template",
+    "moreOptions": "More ways to create",
+    "emptyTitle": "This project is empty",
+    "emptyDescription": "Create an app or database here. The project is already selected."
   },
   "picker": {
-    "label": "项目",
-    "none": "无项目",
-    "failed": "已部署，但未归入项目"
+    "label": "Project",
+    "none": "No project",
+    "failed": "Deployed, but not filed under the project"
   },
   "connect": {
-    "title": "连接到 {{name}}",
-    "dismiss": "关闭",
-    "app": "从应用连接",
-    "appHint": "关联后会自动注入连接字符串",
-    "computer": "从这台电脑连接",
-    "computerHint": "隧道或公网地址，附带密码",
-    "code": "从代码连接",
-    "codeHint": "复制所用语言的代码片段"
+    "title": "Connect to {{name}}",
+    "dismiss": "Dismiss",
+    "app": "From an app",
+    "appHint": "Link it and the connection string is injected",
+    "computer": "From this computer",
+    "computerHint": "Tunnel or public address, with the password",
+    "code": "From code",
+    "codeHint": "Copy snippets for your language"
   },
   "ramFit": {
-    "fits": "{{node}} 可容纳（可用 {{free}}）",
-    "short": "{{node}} 可能容纳不下：约需 {{need}}，仅可用 {{free}}"
+    "fits": "Fits on {{node}} ({{free}} free)",
+    "short": "May not fit on {{node}}: needs about {{need}}, only {{free}} free"
   }
 }
