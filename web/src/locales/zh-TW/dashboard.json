@@ -1,0 +1,662 @@
+{
+  "statusCheck": {
+    "checked": "Checked {{time}}",
+    "refresh": "Refresh"
+  },
+  "needsAttention": {
+    "askAi": "Ask AI",
+    "review": "Review",
+    "retryCopy": "Retry the copy",
+    "openDatabase": "Open database",
+    "runAgain": "Run again",
+    "openTasks": "Open tasks"
+  },
+  "fleet": {
+    "reserved": {
+      "title": "Reserved versus used",
+      "subtitle": "Configured limits of {{active}} running apps and databases, replicas included. {{suspended}} stopped are left out.",
+      "cpu": "CPU",
+      "memory": "Memory",
+      "reserved": "Reserved",
+      "used": "Used now",
+      "capacity": "Capacity",
+      "unknown": "Not reported",
+      "cpuCapacityScope": "CPU capacity is the cores of the control plane node.",
+      "capacityPartial": "Capacity reported by {{known}} of {{total}} nodes.",
+      "reservedBar": "{{resource}} reserved",
+      "usedBar": "{{resource}} used",
+      "verdict": {
+        "overCommitted": "Promised more than this server has, by {{amount}}",
+        "idle": "Reserved but idle",
+        "headroom": "Healthy headroom",
+        "noLimits": "No limits set",
+        "unknownCapacity": "Capacity not fully reported"
+      },
+      "noLimit": {
+        "cpu_other": "{{count}} containers have no CPU limit and are not counted.",
+        "memory_other": "{{count}} containers have no memory limit and are not counted."
+      },
+      "breakdown": "Reserved by group",
+      "groupBy": "Group by",
+      "by": {
+        "project": "Project",
+        "environment": "Environment"
+      },
+      "colReserved": "Reserved",
+      "colUsed": "Used",
+      "pairHint": "CPU cores / memory.",
+      "noProject": "No project",
+      "noEnvironment": "No environment",
+      "topReservers": "Top reserving resources",
+      "noReservers": "No resource has a limit set yet.",
+      "kind": {
+        "app": "App",
+        "database": "Database"
+      },
+      "cores_other": "cores",
+      "unsetInGroup_other": "{{count}} without limits"
+    },
+    "storage": {
+      "title": "Storage",
+      "scope": "Volume sizes cover the control plane node. Backup sizes cover every node.",
+      "databaseVolumes": "Database volumes",
+      "appVolumes": "App volumes",
+      "backups": "Backups stored",
+      "total": "Total",
+      "totalHint": "Volumes plus backups.",
+      "largestVolumes": "Largest volumes",
+      "largestBackups": "Largest backup sets",
+      "noVolumes": "No volume sizes reported.",
+      "notReported": "Size not reported.",
+      "noBackups": "No successful backups yet.",
+      "unknownSizes_other": "{{count}} volume sizes unknown",
+      "backupCount_other": "{{count}} backups"
+    }
+  },
+  "status": {
+    "ok": "Everything is running",
+    "incidents_other": "{{count}} incidents"
+  },
+  "tiles": {
+    "appsRunning": "Apps running",
+    "requests": "Requests",
+    "errorRate": "Failed requests",
+    "noTraffic": "No visitors yet",
+    "deploys24h": "Updates, 24 h",
+    "gpus": "GPUs",
+    "nodesOnline": "Servers online",
+    "lastHour": "Last hour, all apps.",
+    "addDomain": "Add a domain",
+    "deployApp": "Deploy an app",
+    "idle": "Idle"
+  },
+  "resources": {
+    "title": "Resources",
+    "controlPlane": "Control plane",
+    "cpu": "CPU",
+    "memory": "Memory",
+    "disk": "Disk",
+    "cpuOfCores": "{{percent}}% of {{cores}} cores",
+    "cpuContainers": "{{percent}}% across containers",
+    "noReadings": "No host readings from this node yet.",
+    "memoryBreakdown": "Memory breakdown",
+    "segment": {
+      "levelrail": "{{brand}}",
+      "apps": "Apps",
+      "databases": "Databases",
+      "other": "Other containers",
+      "system": "System",
+      "free": "Free"
+    },
+    "segmentHelp": {
+      "levelrail": "The control plane and node agent",
+      "apps": "Containers of your deployed apps",
+      "databases": "Containers of your managed databases",
+      "other": "Running on this server but not managed by {{brand}}",
+      "system": "Kernel, page cache and other processes",
+      "free": "Memory still available"
+    },
+    "notManaged": "Not managed by {{brand}}",
+    "topConsumers": "Top consumers",
+    "sortBy": "Sort by",
+    "sort": {
+      "memory": "Memory",
+      "cpu": "CPU"
+    },
+    "kind": {
+      "app": "App",
+      "database": "Database",
+      "other": "Container"
+    },
+    "requestTrend": "{{name}} request trend",
+    "showLess": "Show fewer",
+    "viewAll_other": "View all {{count}}",
+    "databasesLine_other": "{{count}} databases",
+    "serversLine_other": "{{count}} servers"
+  },
+  "recommendations": {
+    "line_other": "{{count}} recommendations"
+  },
+  "usageDetails": {
+    "title": "Usage details"
+  },
+  "hero": {
+    "title": "Dashboard"
+  },
+  "banners": {
+    "httpsTitle": "This dashboard is on plain HTTP",
+    "httpsDetail": "Passwords and sessions travel unencrypted. Turn on HTTPS in one click, no DNS needed.",
+    "httpsAction": "Enable HTTPS",
+    "doctorDetail": "Each one has a fix or a next step.",
+    "doctorAction": "Open Doctor",
+    "nodesDetail": "Apps on this server keep running, but you cannot change them, and visitors cannot reach them through the other servers.",
+    "nodesAction": "View nodes",
+    "doctorTitle_other": "Doctor found {{count}} problems",
+    "nodesTitle_other": "{{count}} nodes are offline"
+  },
+  "nextSteps": {
+    "title": "Recommended next steps",
+    "seeAll": "Status page",
+    "continue": "Continue",
+    "setupProgress": "Setup {{percent}}% ready"
+  },
+  "deploys": {
+    "title": "Recent deploys",
+    "empty": "No deploys yet. Push to a connected repo and they show up here.",
+    "emptyScoped": "No deploys yet for the apps in this scope.",
+    "status": {
+      "succeeded": "Deployed",
+      "failed": "Failed",
+      "running": "Deploying",
+      "held": "Held",
+      "awaiting_approval": "Awaiting approval",
+      "superseded": "Superseded",
+      "queued": "Queued",
+      "canceled": "Canceled",
+      "pending": "Queued until node returns",
+      "refused": "Refused",
+      "rolled_back": "Rolled back"
+    },
+    "new": "New",
+    "connectRepo": "Connect a repository"
+  },
+  "strip": {
+    "unchecked": "Could not check everything, health is unknown",
+    "details": "Details",
+    "nodeOffline_other": "{{count}} nodes offline: {{names}}",
+    "nodeOfflineMoreLabel_other": "{{count}} more offline nodes, open nodes",
+    "ok_other": "All {{count}} apps healthy",
+    "issues_other": "{{count}} things need attention",
+    "causes_other": "{{count}} issues from {{causes}} root causes",
+    "notices_other": "{{count}} notices",
+    "warnings_other": "{{count}} warnings",
+    "showSnoozed_other": "Show {{count}} snoozed"
+  },
+  "scope": {
+    "label": "Showing {{name}}",
+    "clear": "Clear scope, show all projects",
+    "allProjects": "All projects",
+    "instanceWide": "All projects",
+    "instanceWideHint": "Instance-wide. Not filtered by the project or environment you picked."
+  },
+  "apps": {
+    "title": "Apps",
+    "search": "Search apps",
+    "none": "No apps match.",
+    "emptyScopedTitle": "No apps in {{scope}} yet",
+    "emptyScopedBody": "Deploy one here and it appears in this scope, or switch to all projects to see everything.",
+    "emptyScopedClear": "Show all projects",
+    "viewAll": "View all {{count}}",
+    "view": {
+      "grid": "Grid view",
+      "list": "List view"
+    },
+    "open": "Open {{domain}}",
+    "clearSearch": "Clear search",
+    "logs": "Logs for {{name}}"
+  },
+  "widgets": {
+    "attention": "Recommended next steps",
+    "apps": "Apps",
+    "activity": "Recent deploys",
+    "fleet": "Fleet",
+    "resources": "Resources",
+    "advisor": "Resource advisor",
+    "alerts": "Recent alerts",
+    "usage": "Usage details",
+    "sleep": "Sleep when idle"
+  },
+  "customize": {
+    "edit": "Customize",
+    "done": "Done",
+    "reset": "Reset layout",
+    "show": "Show {{name}}",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "hide": "Hide {{name}}",
+    "toMore": "Move {{name}} to More",
+    "toDashboard": "Show {{name}} on the dashboard",
+    "toMoreShort": "To More",
+    "toDashboardShort": "Show",
+    "moreCards": "More ({{count}})"
+  },
+  "newApp": {
+    "label": "New app",
+    "more": "More ways to deploy",
+    "items": {
+      "git": {
+        "title": "From a Git repo",
+        "hint": "Build and deploy on every push"
+      },
+      "image": {
+        "title": "From a Docker image",
+        "hint": "Pull a prebuilt image"
+      },
+      "template": {
+        "title": "From a template",
+        "hint": "n8n, Gitea, MinIO and more"
+      },
+      "compose": {
+        "title": "From Docker Compose",
+        "hint": "Deploy every service in a file"
+      },
+      "database": {
+        "title": "A database",
+        "hint": "Postgres, MySQL, Redis and more"
+      }
+    }
+  },
+  "copyRetry": {
+    "title": "Retry the copy into {{name}}",
+    "description": "The previous source is filled in. Enter the password again. It is never stored. If the source requires encryption, the copy retries with TLS automatically.",
+    "loading": "Loading the previous attempt...",
+    "missing": "This database has no copy to retry."
+  },
+  "snooze": {
+    "label": "Snooze for a day",
+    "undo": "Undo",
+    "done_other": "Snoozed {{count}} items for a day."
+  },
+  "tabs": {
+    "label": "Dashboard views",
+    "start": "Start",
+    "metrics": "Metrics",
+    "more": "More views",
+    "hiddenSuffix": "{{name}} (hidden)",
+    "addTitle": "New dashboard",
+    "addDescription": "Start from a ready-made dashboard, or begin with an empty one.",
+    "empty": "Blank",
+    "metricsNote": "Fleet-wide totals. Customize it to make your own copy.",
+    "customize": "Customize",
+    "emptyName": "Untitled dashboard",
+    "metricsEmptyTitle": "No metrics yet",
+    "metricsEmptyBody": "Metrics appear once your first app is running. Deploy one to see CPU, memory and traffic here.",
+    "metricsEmptyAction": "Deploy your first app",
+    "actions": "Actions for {{name}}",
+    "add": "New board",
+    "moveLeft": "Move left",
+    "moveRight": "Move right",
+    "hide": "Hide tab",
+    "emptyHint": "Start empty and add widgets."
+  },
+  "manage": {
+    "import": "Import YAML or JSON",
+    "importFile": "Dashboard file",
+    "edit": "Edit board",
+    "doneEditing": "Stop editing",
+    "rename": "Rename",
+    "renameTitle": "Rename board",
+    "name": "Name",
+    "export": "Export as JSON",
+    "delete": "Delete",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "The board is removed for everyone who can see it. Exported JSON files are not affected.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "exportYaml": "Export as YAML",
+    "importPaste": "Paste YAML or JSON",
+    "importChoose": "Choose file",
+    "importRequires": "needs {{list}}",
+    "importSubmit": "Import",
+    "importUrl": "Or load it from an https address",
+    "importUrlPlaceholder": "https://example.com/board.yaml",
+    "importFetch": "Load",
+    "importHint": "Paste, choose a file or load a link.",
+    "importWidgets_other": "{{count}} widgets"
+  },
+  "updateStrip": {
+    "label": "Update available",
+    "to": "to",
+    "security": "Includes a security fix",
+    "whatsNew": "What's new",
+    "update": "Update",
+    "dismiss": "Hide {{version}} until the next release",
+    "behind_other": "{{count}} releases behind"
+  },
+  "restoreDue": {
+    "title": "Test a restore",
+    "body": "No restore has been tested yet.",
+    "action": "Test a restore",
+    "dismiss": "Dismiss"
+  },
+  "phoneHome": {
+    "list": "Apps status",
+    "tabs": {
+      "label": "Main navigation",
+      "apps": "Apps",
+      "alerts": "Alerts",
+      "deploys": "Deploys",
+      "settings": "Settings"
+    },
+    "lastDeploy": "Deployed {{when}}",
+    "neverDeployed": "Never deployed",
+    "health": {
+      "ready": "Healthy",
+      "notReady": "Not ready",
+      "unknown": "Health unknown"
+    },
+    "restart": "Restart",
+    "redeploy": "Redeploy",
+    "rollback": "Roll back",
+    "restartTitle": "Restart {{name}}?",
+    "restartBody": "Containers restart one by one. Expect a short blip.",
+    "redeployTitle": "Redeploy {{name}}?",
+    "redeployBody": "Builds and rolls out the current image again.",
+    "rollbackTitle": "Roll back {{name}}?",
+    "rollbackBody": "Goes back to the release from {{when}}.",
+    "rollbackNone": "No earlier release to roll back to.",
+    "restarting": "Restarting \"{{name}}\".",
+    "rollingBack": "Rolling back \"{{name}}\".",
+    "rollbackWaiting": "Rolling back \"{{name}}\" is waiting for approval.",
+    "cancel": "Cancel"
+  },
+  "mode": {
+    "title": "How do you use Levelrail?",
+    "skip": "Skip",
+    "none": "Not chosen yet",
+    "current": "Current: {{mode}}",
+    "applied": "Mode applied",
+    "failed": "Could not apply the mode",
+    "applyAll": "Apply for everyone",
+    "applyMe": "Apply for me",
+    "back": "Back",
+    "diff": {
+      "reorder": "Reorders the sidebar, dashboard, settings and templates.",
+      "settings": "Sets defaults: {{keys}}",
+      "safe": "Nothing is removed and your own choices stay."
+    },
+    "modes": {
+      "server": {
+        "name": "Server",
+        "hint": "Apps and sites that people reach"
+      },
+      "home": {
+        "name": "Home lab",
+        "hint": "Media, files and tools at home"
+      },
+      "hybrid": {
+        "name": "Everything",
+        "hint": "A bit of each, nothing ranked first"
+      },
+      "computer": {
+        "name": "This computer",
+        "hint": "Building and trying things here"
+      }
+    },
+    "detected": {
+      "title": "Detected: {{mode}}",
+      "use": "Use {{mode}}",
+      "other": "Choose another",
+      "tag": "Detected",
+      "applied": "Detected: {{mode}}. Applied for you.",
+      "undo": "Undo",
+      "keep": "Keep"
+    },
+    "reason": {
+      "managed_vm": "Levelrail runs in the private virtual machine it made on this computer.",
+      "local_mode": "Levelrail runs as a local instance that only this computer can open.",
+      "kubernetes": "A Kubernetes cluster is connected.",
+      "git_sync": "Stacks are kept in sync from a Git repository.",
+      "several_public": "Several servers are connected and this one is reachable from the internet.",
+      "several_home": "Several servers are connected on a home network.",
+      "one_public": "One server with a public internet address.",
+      "one_cloud": "One server at a cloud provider.",
+      "one_home": "One server with only a home network address.",
+      "unsure": "There is not enough to tell where this runs."
+    },
+    "pickPrompt": "Pick how you use Levelrail to see what matters first.",
+    "addPack": "Add the {{name}} dashboard"
+  },
+  "quiet": {
+    "label": "Notices",
+    "details": "Details",
+    "review": "Review",
+    "copied": "Copied",
+    "autoUpdate": {
+      "title": "Automatic updates on",
+      "line": "Nightly, backup first, rolls back on failure.",
+      "dismiss": "Dismiss the automatic updates notice",
+      "window": "Window",
+      "cron": "{{cron}}, {{minutes}} min",
+      "channel": "Channel",
+      "turnOff": "Turn off",
+      "copy": "Copy command"
+    }
+  },
+  "staleData": {
+    "showing": "Could not refresh. Showing data from {{time}}."
+  },
+  "sleepCard": {
+    "title": "Sleep when idle",
+    "freed": "{{size}} of memory freed now",
+    "partial": "(measured on {{measured}} of {{total}})",
+    "week": "{{duration}} of app time asleep, last 7 days",
+    "view": "View sleeping apps",
+    "asleep_other": "{{sleeping}} of {{count}} asleep",
+    "suggestions_other": "{{count}} idle apps to review"
+  },
+  "updateCard": {
+    "label": "Update available",
+    "checking": "Checking",
+    "ready": "Ready to upgrade",
+    "warnings": "Warnings: {{count}}",
+    "blocked": "Blocked: {{reason}}",
+    "blockedGeneric": "Blocked: the update check found a problem",
+    "backupAge": "Last backup {{age}}",
+    "noBackup": "No backup yet",
+    "disabledReason": "Fix the blocker first",
+    "upgrade": "Upgrade"
+  },
+  "greeting": {
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}",
+    "late": "Working late, {{name}}",
+    "morningPlain": "Good morning",
+    "afternoonPlain": "Good afternoon",
+    "eveningPlain": "Good evening",
+    "latePlain": "Working late",
+    "firstRun": "No apps yet. Get the first one live below.",
+    "disk": "Disk is {{percent}}% full",
+    "updatedNow": "Updated just now",
+    "namePrompt": "What should we call you?",
+    "nameSave": "Save",
+    "nameDismiss": "Not now",
+    "failing_other": "{{count}} apps are failing",
+    "backups_other": "{{count}} resources need a backup check",
+    "more_other": "and {{count}} more",
+    "running_other": "{{running}} of {{count}} apps running",
+    "deploys_other": "{{count}} deploys today",
+    "updatedAgo_other": "Updated {{count}} minutes ago"
+  },
+  "problems": {
+    "run": {
+      "backupStarted": "Backup of {{name}} is running",
+      "backupDone": "Backup of {{name}} succeeded",
+      "backupFailed": "Backup of {{name}} failed: {{error}}",
+      "drillStarted": "Restore drill of {{name}} is running",
+      "drillDone": "Restore drill of {{name}} passed",
+      "drillFailed": "Restore drill of {{name}} failed: {{error}}",
+      "noTarget": "{{name}} has no backup target. Open the database and set one.",
+      "noBackup": "{{name}} has no successful backup to test yet.",
+      "slow": "Still running. Open {{name}} to follow it.",
+      "notRecorded": "The server recorded nothing for this run. Check the server logs.",
+      "taskStarted": "A task of {{name}} is running",
+      "taskDone": "The task of {{name}} succeeded",
+      "taskFailed": "The task of {{name}} failed: {{error}}"
+    },
+    "critical": "Critical",
+    "warning": "Warning",
+    "actionFor": "{{action}}: {{title}}",
+    "logs": "Open logs for {{name}}",
+    "details": "Details: {{title}}",
+    "output": "Server output",
+    "headline": {
+      "appStart": "{{name}} cannot start",
+      "appFailing": "{{name}} is failing",
+      "updateFailed": "The last update of {{name}} failed",
+      "portTaken": "Port {{port}} is taken",
+      "runtime": "Container runtime is best effort",
+      "diskFull": "Disk almost full",
+      "diskLow": "Disk space is low",
+      "check": "{{name}} needs a look",
+      "tokens": "Expired API tokens are still in use",
+      "capacity": "{{name}} is running low on room",
+      "plain": "{{name}}",
+      "generic": "{{name}} needs attention",
+      "appsDiskFull_other": "Disk full: {{count}} apps affected",
+      "copy_other": "Data copies failed on {{count}} databases",
+      "backup_other": "{{count}} resources are not backed up"
+    },
+    "why": {
+      "nameTaken": "An older container already uses its name.",
+      "portTaken": "Another program already uses the port it needs.",
+      "disk": "The disk is full.",
+      "memory": "It ran out of memory.",
+      "image": "Its image could not be downloaded.",
+      "permission": "It was not allowed to do something it needs.",
+      "refused": "It could not connect to something it needs.",
+      "timeout": "It took too long to respond.",
+      "exit": "It stopped with an error.",
+      "unknown": "It reported a problem. Details has the full output.",
+      "copy": "The data was not copied over.",
+      "port": "Another program is using it, so secure sites may not load.",
+      "runtime": "Fine for development, not for a production server.",
+      "check": "A setup check did not pass.",
+      "backup": "Nothing would bring it back if this server failed.",
+      "tokens": "A client may stop working until you replace them.",
+      "capacity": "Free disk or memory is low.",
+      "node": "The server stopped reporting in.",
+      "cert": "Visitors may see a security warning.",
+      "generic": "Details has what the server reported.",
+      "task": "A scheduled task keeps failing."
+    },
+    "action": {
+      "backupNow": "Back up now",
+      "drill": "Run drill",
+      "recreate": "Restart with a new container",
+      "restart": "Restart",
+      "rollback": "Roll back",
+      "redeploy": "Redeploy",
+      "cleanup": "Free up space",
+      "seeCheck": "See the check",
+      "backup": "Set up backups",
+      "review": "Review",
+      "retryCopy": "Retry copy",
+      "runTask": "Run again"
+    }
+  },
+  "rail": {
+    "problems": "Needs you",
+    "allRunning_other": "All {{count}} apps running"
+  },
+  "dock": {
+    "label": "Dashboard actions",
+    "git": "Git",
+    "template": "Template",
+    "compose": "Compose",
+    "more": "More options",
+    "showGuide": "Show setup guide",
+    "hideTrack": "Hide running summary",
+    "showTrack": "Show running summary",
+    "hideHero": "Hide greeting",
+    "showHero": "Show greeting"
+  },
+  "runningSummary": {
+    "label": "Running now",
+    "apps_other": "{{count}} apps running",
+    "databases_other": "{{count}} databases healthy",
+    "servers_other": "{{count}} servers online"
+  },
+  "follow": {
+    "follow": "Follow",
+    "following": "Following",
+    "title": "Followed apps",
+    "enablePush": "Turn on browser push under Settings, Notification channels to get deploy notices."
+  },
+  "sinceVisit": {
+    "title": "Since your last visit",
+    "deploys": "Deploys",
+    "failures": "Failures",
+    "restarts": "Restarts",
+    "rollbacks": "Rollbacks",
+    "alerts": "Alerts",
+    "action": {
+      "logs": "See what failed",
+      "deploys": "Open deploys",
+      "alerts": "Open alerts"
+    },
+    "row": {
+      "failed": "Deploy of {{name}} failed",
+      "deployed": "{{name}} was deployed",
+      "restarted": "{{name}} was restarted",
+      "rolledBack": "{{name}} was rolled back",
+      "alert": "Alert: {{name}}"
+    }
+  },
+  "fixSafe": {
+    "button": "Fix all safe ({{count}})",
+    "title": "Fix all safe problems",
+    "description": "These run one at a time. Nothing is restarted or redeployed.",
+    "confirm": "Run {{count}} actions",
+    "pending": "Running",
+    "close": "Close",
+    "change": {
+      "backup-now": "Back up {{name}} now",
+      "drill-now": "Restore the latest backup of {{name}} into a scratch copy",
+      "run-task": "Run the failing scheduled task of {{name}} once"
+    },
+    "state": {
+      "waiting": "Waiting",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "slow": "Still running",
+      "busy": "Already running"
+    },
+    "copyNote": "Copy retries need a password, so run those from their own row."
+  },
+  "swimlane": {
+    "title": "Fleet health",
+    "windowLabel": "Time window",
+    "window": {
+      "day": "24 hours",
+      "week": "7 days"
+    },
+    "status": {
+      "up": "Up",
+      "degraded": "Degraded",
+      "down": "Down",
+      "stopped": "Stopped",
+      "unknown": "No data"
+    },
+    "segment": "{{name}}: {{status}}, {{from}} to {{to}}",
+    "marker": {
+      "deploy": "Deploy of {{name}}, {{at}}",
+      "deploy_failed": "Failed deploy of {{name}}, {{at}}",
+      "alert": "Alert {{label}} on {{name}}, {{at}}"
+    },
+    "note": "Up means no alert or restart was recorded.",
+    "truncated_other": "Showing the first {{count}} apps."
+  }
+}
