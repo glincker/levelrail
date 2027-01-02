@@ -1,17 +1,17 @@
 {
-  "title": "Mise à jour de Docker Engine",
-  "subtitle": "Seul le moteur de conteneurs est mis à jour, après une sauvegarde des bases.",
-  "check": "Vérifier",
-  "checking": "Vérification...",
-  "current": "Le moteur de conteneurs est à jour.",
-  "confirm": "Saisissez docker pour confirmer",
-  "start": "Sauvegarder et mettre à jour",
-  "close": "Fermer",
-  "started": "Mise à jour lancée. Suivez-la dans les correctifs.",
-  "backingUp": "Sauvegarde des bases...",
+  "title": "Docker Engine update",
+  "subtitle": "Only the container runtime is updated, after a database backup.",
+  "check": "Check",
+  "checking": "Checking...",
+  "current": "The container runtime is up to date.",
+  "confirm": "Type docker to confirm",
+  "start": "Back up and update",
+  "close": "Close",
+  "started": "Update started. Follow it in the patch runs.",
+  "backingUp": "Backing up databases...",
   "status": {
     "ok": "OK",
-    "warn": "Attention",
-    "block": "Bloqué"
+    "warn": "Warning",
+    "block": "Blocked"
   }
 }
