@@ -1,29 +1,29 @@
 {
   "badge": "Plugin",
-  "install": "Instalar",
-  "enable": "Ativar",
+  "install": "Install",
+  "enable": "Enable",
   "hint": {
-    "available": "Instale este plugin de provedor para usá-lo aqui.",
-    "installed": "Instalado, mas desativado. Ative para usá-lo aqui.",
-    "enabled": "Plugin de provedor, pronto para uso."
+    "available": "Install this provider plugin to use it here.",
+    "installed": "Installed but turned off. Enable it to use it here.",
+    "enabled": "Provider plugin, ready to use."
   },
   "done": {
-    "title": "Servidor pronto",
+    "title": "Server ready",
     "online": "Online",
-    "connecting": "Conectando",
+    "connecting": "Connecting",
     "offline": "Offline",
-    "readyLine": "Ele já pode executar apps.",
-    "connectingLine": "Aguardando a conexão. Atualiza sozinho.",
-    "back": "Voltar ao mapa",
-    "open": "Abrir servidor",
-    "deploy": "Implantar neste servidor",
-    "deployWaiting": "Disponível quando estiver online.",
-    "deployingTo": "Implantando em {{name}}",
-    "untrackedTitle": "Conecte seu servidor",
-    "untrackedLine": "Execute o comando no servidor. Depois ele aparece na lista de servidores."
+    "readyLine": "It can run apps now.",
+    "connectingLine": "Waiting for it to connect. This updates on its own.",
+    "back": "Back to map",
+    "open": "Open server",
+    "deploy": "Deploy to this server",
+    "deployWaiting": "Available once it is online.",
+    "deployingTo": "Deploying to {{name}}",
+    "untrackedTitle": "Join your server",
+    "untrackedLine": "Run the command on the server. It then shows up in the server list."
   },
   "picker": {
-    "more": "Mais provedores",
-    "fewer": "Mostrar menos"
+    "more": "More providers",
+    "fewer": "Show fewer"
   }
 }
