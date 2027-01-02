@@ -1,7 +1,7 @@
 {
-  "urlTitle": "URL do repositório público",
+  "urlTitle": "Public repository URL",
   "connect": {
-    "title": "Precisa de repositórios privados ou deploy a cada push?",
-    "reason": "Um provedor Git permite escolher entre seus repositórios e refazer o deploy a cada push. Tudo acima funciona sem ele."
+    "title": "Need private repositories or deploy on push?",
+    "reason": "A Git provider lets you pick from your repositories and redeploy on every push. Everything above works without one."
   }
 }
