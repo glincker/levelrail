@@ -1,10 +1,10 @@
 {
-  "all": "Reintentar todo ({{count}})",
-  "result": "{{sent}} enviadas, {{failed}} fallidas",
-  "discardAll": "Descartar todo ({{count}})",
-  "discardTitle": "¿Descartar todas las invocaciones fallidas ({{count}})?",
-  "discardConsequence": "Se quitan de esta lista y no se pueden reintentar.",
-  "discardConfirm": "Descartar todo",
-  "discardPending": "Descartando...",
-  "discardResult": "{{discarded}} descartadas, {{failed}} fallidas"
+  "all": "Retry all ({{count}})",
+  "result": "{{sent}} sent, {{failed}} failed",
+  "discardAll": "Discard all ({{count}})",
+  "discardTitle": "Discard all dead letters ({{count}})?",
+  "discardConsequence": "They are removed from this list and cannot be retried.",
+  "discardConfirm": "Discard all",
+  "discardPending": "Discarding...",
+  "discardResult": "{{discarded}} discarded, {{failed}} failed"
 }
