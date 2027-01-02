@@ -1,49 +1,49 @@
 {
   "toolCall": {
-    "noArguments": "Без аргументов.",
-    "rejected": "Отклонено",
-    "checked": "Проверено",
-    "approved": "Одобрено",
-    "confirmationRequired": "Требуется подтверждение",
-    "approve": "Одобрить",
-    "reject": "Отклонить",
-    "actingAs": "Действует как {{user}}",
-    "actingAsWithAbility": "Действует как {{user}} с правами: {{abilities}}"
+    "noArguments": "No arguments.",
+    "rejected": "Rejected",
+    "checked": "Checked",
+    "approved": "Approved",
+    "confirmationRequired": "Confirmation required",
+    "approve": "Approve",
+    "reject": "Reject",
+    "actingAs": "Acting as {{user}}",
+    "actingAsWithAbility": "Acting as {{user}} with {{abilities}}"
   },
   "page": {
-    "title": "ИИ-ассистент",
-    "description": "Читает журналы, метрики и историю развертываний. Всегда спрашивает перед развертыванием, откатом или перезапуском.",
-    "noProvider": "Провайдер ИИ не настроен",
-    "noProviderBody": "Добавьте свой API-ключ в настройках, чтобы начать чат.",
-    "configure": "Настроить ИИ-ассистента"
+    "title": "AI assistant",
+    "description": "Reads logs, metrics and deploy history. Always asks before deploying, rolling back or restarting anything.",
+    "noProvider": "No AI provider configured",
+    "noProviderBody": "Add your own API key in Settings to start chatting.",
+    "configure": "Configure AI assistant"
   },
   "off": {
-    "title": "ИИ-ассистент выключен",
+    "title": "The AI assistant is off",
     "points": {
-      "reads": "Он читает приложения, журналы, метрики и историю развертываний и объясняет, что пошло не так.",
-      "confirms": "Перед любым изменением он просит подтверждение.",
-      "key": "Вы используете собственный ключ провайдера моделей."
+      "reads": "It reads your apps, logs, metrics and deploy history to explain what went wrong.",
+      "confirms": "It asks for your confirmation before anything changes.",
+      "key": "You bring your own model provider key."
     },
-    "askAdmin": "Попросите администратора включить его.",
-    "enable": "Включить ассистента",
-    "enabling": "Включение",
-    "enabled": "ИИ-ассистент включен",
-    "error": "Не удалось включить: {{message}}",
-    "agents": "Подключить свой ИИ-инструмент"
+    "askAdmin": "Ask an administrator to turn it on.",
+    "enable": "Turn on the assistant",
+    "enabling": "Turning on",
+    "enabled": "AI assistant turned on",
+    "error": "Could not turn it on: {{message}}",
+    "agents": "Connect your own AI tool instead"
   },
   "sandboxEnv": {
-    "label": "Переопределение переменных окружения",
-    "hint": "По одной паре KEY=VALUE в строке. Накладываются поверх скопированных настроек и больше не показываются.",
-    "invalid": "Строка {{line}} должна иметь вид KEY=VALUE."
+    "label": "Environment overrides",
+    "hint": "One KEY=VALUE per line. Applied on top of the copied settings, and never shown again.",
+    "invalid": "Line {{line}} must be KEY=VALUE."
   },
   "modelGpu": {
-    "legend": "Конкретные GPU",
-    "hint": "Ничего не отмечайте, чтобы выбрать по количеству.",
-    "option": "GPU {{index}}, {{name}}, свободно {{free}}"
+    "legend": "Specific GPUs",
+    "hint": "Leave all unchecked to choose by count.",
+    "option": "GPU {{index}}, {{name}}, {{free}} free"
   },
   "composer": {
-    "placeholder": "Спросите о логах, метриках, истории деплоев...",
-    "label": "Сообщение",
-    "send": "Отправить"
+    "placeholder": "Ask about logs, metrics, deploy history...",
+    "label": "Message",
+    "send": "Send"
   }
 }
