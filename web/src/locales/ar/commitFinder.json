@@ -1,0 +1,25 @@
+{
+  "title": "Is my commit live?",
+  "label": "Commit SHA, PR number, branch or message",
+  "placeholder": "abc1234, #42, main or a few words",
+  "search": "Find",
+  "searching": "Searching...",
+  "error": "Could not search deployments.",
+  "none": "No deployment matches that.",
+  "noEnvironment": "no environment",
+  "liveNow": "Live: {{sha}}",
+  "promote": "Promote to {{env}}",
+  "state": {
+    "live": "Live",
+    "replaced": "Replaced",
+    "not_deployed": "Not deployed here",
+    "building": "Building",
+    "failed": "Failed",
+    "held": "Held",
+    "queued": "Queued",
+    "awaiting": "Awaiting approval",
+    "canceled": "Canceled",
+    "rolled_back": "Rolled back",
+    "refused": "Refused"
+  }
+}
