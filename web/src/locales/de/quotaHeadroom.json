@@ -1,15 +1,15 @@
 {
-  "room": "Platz für {{count}} weitere",
-  "memory": "{{amount}} MB frei",
-  "cpu": "{{amount}} Kerne frei",
-  "none": "Kein Platz mehr",
-  "loading": "Kontingente werden geladen",
-  "error": "Kontingente konnten nicht geladen werden",
-  "retry": "Erneut versuchen",
-  "largestFirst": "Größte Speicherreservierung zuerst",
+  "room": "Room for {{count}} more",
+  "memory": "{{amount}} MB free",
+  "cpu": "{{amount}} cores free",
+  "none": "No room left",
+  "loading": "Loading quotas",
+  "error": "Quotas could not be loaded",
+  "retry": "Retry",
+  "largestFirst": "Largest reserved memory first",
   "reached": {
-    "explain": "Ein Kontingent begrenzt, was dieser Bereich reservieren kann. Gib etwas frei oder erhöhe das Limit.",
-    "teamLink": "Team-Kontingente öffnen",
-    "projectLink": "Projekt-Kontingente öffnen"
+    "explain": "A quota limits what this scope can reserve. Free some or raise the limit.",
+    "teamLink": "Open team quotas",
+    "projectLink": "Open project quotas"
   }
 }
