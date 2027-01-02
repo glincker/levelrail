@@ -1,8 +1,8 @@
 {
-  "resolveTitle": "Résoudre {{name}} ?",
-  "resolveBody": "L'incident sera marqué comme résolu. S'il est publié, la page de statut publique change aussi.",
-  "resolveConfirm": "Résoudre l'incident",
-  "postUpdate": "Publier une mise à jour",
-  "noMatch": "Aucun incident ne correspond à ces filtres.",
-  "clearFilters": "Effacer les filtres"
+  "resolveTitle": "Resolve {{name}}?",
+  "resolveBody": "The incident is marked resolved. If it is published, the public status page changes too.",
+  "resolveConfirm": "Resolve incident",
+  "postUpdate": "Post a public update",
+  "noMatch": "No incidents match these filters.",
+  "clearFilters": "Clear filters"
 }
