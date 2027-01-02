@@ -1,25 +1,25 @@
 {
-  "title": "Marque",
-  "description": "Nom, couleurs d’accent, logo et liens affichés par ce tableau de bord. Un champ vide utilise le fichier de marque.",
+  "title": "Brand",
+  "description": "The name, accent colors, logo and links this dashboard shows. An empty field uses the brand file.",
   "fields": {
-    "name": "Nom du produit",
-    "supportUrl": "Lien d’assistance",
-    "supportEmail": "E-mail d’assistance",
-    "docsUrl": "Lien de la documentation",
-    "discussionsUrl": "Lien de la communauté",
-    "primaryColor": "Couleur d’accent",
-    "primaryColorDark": "Couleur d’accent en mode sombre",
+    "name": "Product name",
+    "supportUrl": "Support link",
+    "supportEmail": "Support email",
+    "docsUrl": "Documentation link",
+    "discussionsUrl": "Community link",
+    "primaryColor": "Accent color",
+    "primaryColorDark": "Accent color in dark mode",
     "logoSvg": "Logo (SVG)"
   },
-  "logoHint": "Un élément <svg> simple. Les scripts sont refusés.",
-  "invalidColor": "Utilisez six chiffres hexadécimaux, par exemple #107292.",
-  "save": "Enregistrer la marque",
-  "saving": "Enregistrement...",
-  "reset": "Revenir au fichier de marque",
-  "saved": "Marque enregistrée.",
+  "logoHint": "A plain <svg> element. Scripts are refused.",
+  "invalidColor": "Use six hex digits, like #107292.",
+  "save": "Save brand",
+  "saving": "Saving...",
+  "reset": "Reset to brand file",
+  "saved": "Brand saved.",
   "resetConfirm": {
-    "title": "Réinitialiser l’image de marque ?",
-    "description": "Tous les noms, couleurs, logos et liens personnalisés sont supprimés."
+    "title": "Reset branding?",
+    "description": "Every custom name, color, logo and link is removed."
   },
-  "pickColor": "Choisir : {{field}}"
+  "pickColor": "Pick: {{field}}"
 }
