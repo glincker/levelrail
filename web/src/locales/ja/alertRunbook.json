@@ -1,8 +1,8 @@
 {
-  "label": "ランブック",
-  "fieldLabel": "ランブックのリンクまたはメモ",
+  "label": "Runbook",
+  "fieldLabel": "Runbook link or note",
   "fieldPlaceholder": "https://wiki.example.com/runbooks/high-cpu",
-  "fieldHint": "通知と受信トレイの項目に表示され、対応者が何をすべきか分かります。",
-  "tooLong": "ランブックは{{max}}文字以内で入力してください。",
-  "open": "ランブックを開く"
+  "fieldHint": "Shown in the notification and the Inbox item so the responder knows what to do.",
+  "tooLong": "The runbook can be at most {{max}} characters.",
+  "open": "Open runbook"
 }
