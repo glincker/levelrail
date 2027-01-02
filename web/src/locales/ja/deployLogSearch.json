@@ -1,9 +1,9 @@
 {
-  "label": "デプロイログを検索",
-  "placeholder": "すべてのデプロイログを検索",
-  "search": "検索",
-  "none": "{{count}} 件のデプロイに一致はありません。",
-  "found": "{{count}} 行が一致しました。",
-  "truncated": "結果は一部省略されています。",
-  "loadError": "デプロイログを検索できませんでした。"
+  "label": "Search deploy logs",
+  "placeholder": "Search all deploy logs",
+  "search": "Search",
+  "none": "No match in {{count}} deploys.",
+  "found": "{{count}} matching lines.",
+  "truncated": "Results were cut short.",
+  "loadError": "Deploy logs could not be searched."
 }
