@@ -7,14 +7,14 @@
   "change": {
     "label": "What changes",
     "fromTo": "{{from}} to {{to}}",
-    "migrations_one": "1 database migration",
-    "migrations_other": "{{count}} database migrations",
     "noMigrations": "No database migrations",
     "schema": "schema {{from}} to {{to}}",
     "schemaNote": "({{schema}})",
+    "noBreaking": "No breaking changes",
+    "migrations_one": "1 database migration",
+    "migrations_other": "{{count}} database migrations",
     "breaking_one": "1 breaking change",
-    "breaking_other": "{{count}} breaking changes",
-    "noBreaking": "No breaking changes"
+    "breaking_other": "{{count}} breaking changes"
   },
   "checks": {
     "label": "Checks",
