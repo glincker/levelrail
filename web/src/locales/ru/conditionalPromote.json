@@ -1,8 +1,8 @@
 {
-  "title": "Продвинуть позже, только если останется исправным",
-  "when": "Когда",
-  "healthy": "Исправно не менее (минут)",
-  "submit": "Запланировать",
-  "done": "Запланировано. Операция будет отменена с уведомлением, если приложение станет неисправным или будет развернуто заново.",
-  "past": "Выберите время в будущем."
+  "title": "Promote later, only if it stays healthy",
+  "when": "When",
+  "healthy": "Healthy for at least (minutes)",
+  "submit": "Schedule",
+  "done": "Scheduled. It is canceled and reported if the app turns unhealthy or is redeployed.",
+  "past": "Pick a time in the future."
 }
