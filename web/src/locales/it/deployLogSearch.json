@@ -1,0 +1,9 @@
+{
+  "label": "Search deploy logs",
+  "placeholder": "Search all deploy logs",
+  "search": "Search",
+  "none": "No match in {{count}} deploys.",
+  "found": "{{count}} matching lines.",
+  "truncated": "Results were cut short.",
+  "loadError": "Deploy logs could not be searched."
+}
