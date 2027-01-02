@@ -1,653 +1,653 @@
 {
   "page": {
-    "title": "ダッシュボードをセットアップ"
+    "title": "Set up your dashboard"
   },
   "rail": {
-    "label": "セットアップの手順",
-    "progress": "手順 {{current}} / {{total}}: {{name}}",
-    "done": "完了",
+    "label": "Setup steps",
+    "progress": "Step {{current}} of {{total}}: {{name}}",
+    "done": "done",
     "groups": {
-      "you": "あなた",
-      "server": "サーバー",
-      "app": "アプリ",
-      "finish": "完了",
-      "connect": "接続",
-      "protect": "保護",
-      "team": "その他",
-      "extras": "追加設定"
+      "you": "You",
+      "server": "Server",
+      "app": "App",
+      "finish": "Finish",
+      "connect": "Connect",
+      "protect": "Protect",
+      "team": "More",
+      "extras": "Extras"
     },
-    "open": "未設定"
+    "open": "not set up"
   },
   "steps": {
     "usage": {
-      "label": "使い方",
-      "title": "Levelrail をどう使いますか？",
-      "description": "表示の順番が変わるだけです。"
+      "label": "Usage",
+      "title": "How will you use Levelrail?",
+      "description": "This only changes what comes first."
     },
     "profile": {
-      "label": "プロフィール",
-      "title": "あなたのプロフィール",
-      "description": "チームに表示される名前と画像です。"
+      "label": "Profile",
+      "title": "Your profile",
+      "description": "How your name and picture show up for your team."
     },
     "preferences": {
-      "label": "環境設定",
-      "title": "Levelrailの表示設定",
-      "description": "変更はすぐに保存されます。"
+      "label": "Preferences",
+      "title": "How Levelrail looks for you",
+      "description": "Changes save as you make them."
     },
     "finish": {
-      "label": "完了",
-      "title": "セットアップが完了しました",
-      "description": "稼働中のものと、これから追加できるもの。"
+      "label": "Finish",
+      "title": "You are set up",
+      "description": "What is running, and what you can still add."
     },
     "server": {
-      "label": "サーバー",
-      "title": "サーバーの確認",
-      "description": "最初のアプリの前にサーバーに必要なもの。"
+      "label": "Server",
+      "title": "Server check",
+      "description": "What the server needs before the first app."
     },
     "timezone": {
-      "label": "タイムゾーン",
-      "title": "サーバーのタイムゾーンを設定",
-      "description": "更新はこのタイムゾーンの夜間にインストールされます。"
+      "label": "Time zone",
+      "title": "Set the server's time zone",
+      "description": "Updates install at night in this zone."
     },
     "address": {
-      "label": "アドレス",
-      "title": "アドレスと HTTPS",
-      "description": "アプリへのアクセス方法。"
+      "label": "Address",
+      "title": "Address and HTTPS",
+      "description": "How people reach your apps."
     },
     "signin": {
-      "label": "サインイン",
-      "title": "サインインプロバイダー",
-      "description": "チームが ID プロバイダーでサインインできるようにします。"
+      "label": "Sign-in",
+      "title": "Sign-in providers",
+      "description": "Let your team sign in with an identity provider."
     },
     "email": {
-      "label": "メール",
-      "title": "送信メール",
-      "description": "招待、再設定、アラートに使います。"
+      "label": "Email",
+      "title": "Outgoing email",
+      "description": "Used for invites, resets and alerts."
     },
     "backups": {
-      "label": "バックアップ",
-      "title": "バックアップの保存先",
-      "description": "バックアップの保管場所を選びます。"
+      "label": "Backups",
+      "title": "Backup storage",
+      "description": "Pick where your backups are kept."
     },
     "tour": {
-      "label": "ツアー",
-      "title": "かんたんツアー",
-      "description": "どこに何があるか。"
+      "label": "Tour",
+      "title": "A short tour",
+      "description": "Where to find things."
     },
     "intent": {
-      "label": "開始",
-      "title": "何を動かしますか？",
-      "description": "選んだ内容に必要なことだけを伺います。"
+      "label": "Start",
+      "title": "What do you want to run?",
+      "description": "We only ask what your choice needs."
     },
     "app": {
-      "label": "アプリ",
-      "title": "最初のアプリを公開しましょう",
-      "description": "設定は自動で検出します。デプロイを押すだけです。"
+      "label": "Your app",
+      "title": "Put your first app online",
+      "description": "We detect the settings. You press deploy."
     },
     "bring": {
-      "label": "移行",
-      "title": "すでに運用しているものを移行",
-      "description": "現在の稼働場所を選んでください。指示するまで停止や変更はしません。"
+      "label": "Move in",
+      "title": "Bring what you already host",
+      "description": "Pick where it runs today. Nothing is stopped or changed until you say so."
     },
     "extensions": {
-      "label": "拡張機能",
-      "title": "拡張機能を追加",
-      "description": "承認したらそのまま進めます。インストールは裏で続きます。"
+      "label": "Extensions",
+      "title": "Add extensions",
+      "description": "Approve one and keep going. It installs in the background."
     },
     "git": {
       "label": "Git",
-      "title": "Git ホストを接続",
-      "description": "一覧からリポジトリを選び、push のたびにデプロイできます。"
+      "title": "Connect your Git host",
+      "description": "Pick repositories from a list and deploy on every push."
     },
     "twofactor": {
-      "label": "2 要素認証",
-      "title": "アカウントを保護",
-      "description": "パスワードに加えて、スマートフォンのコードを使います。"
+      "label": "Two-factor",
+      "title": "Protect your account",
+      "description": "A code from your phone, next to your password."
     },
     "notifications": {
-      "label": "通知",
-      "title": "どこに通知しますか?",
-      "description": "チャット、メール、Webhook を接続します。"
+      "label": "Notifications",
+      "title": "Where should we reach you?",
+      "description": "Connect a chat, an email address or a webhook."
     },
     "updates": {
-      "label": "アップデート",
-      "title": "サーバーを最新に保つ",
-      "description": "新しいリリースを夜の間に自動でインストールできます。"
+      "label": "Updates",
+      "title": "Keep this server up to date",
+      "description": "New releases can install themselves while you sleep."
     },
     "invite": {
-      "label": "チーム",
-      "title": "チームを招待",
-      "description": "それぞれに必要な役割を付けて招待リンクを送ります。"
+      "label": "Team",
+      "title": "Invite your team",
+      "description": "Send an invite link with the role each person needs."
     },
     "agent": {
-      "label": "AI ツール",
-      "title": "AI ツールを接続",
-      "description": "コーディングアシスタントに専用の制限付きトークンを渡します。"
+      "label": "AI tool",
+      "title": "Connect your AI tool",
+      "description": "Give your coding assistant its own limited token."
     },
     "cli": {
-      "label": "コマンドライン",
-      "title": "ターミナルからも操作",
-      "description": "手元のパソコンからデプロイ、ログ確認、アプリ管理ができます。"
+      "label": "Command line",
+      "title": "Use your terminal too",
+      "description": "Deploy, read logs and manage apps from your own computer."
     },
     "live": {
-      "label": "公開したアプリ",
-      "title": "アプリを起動しています",
-      "description": "応答したらここから開けます。"
+      "label": "Live app",
+      "title": "Your app is on its way",
+      "description": "Where to open it once it answers."
     },
     "extras": {
-      "label": "追加設定",
-      "title": "保護と拡張",
-      "description": "すべて任意です。今必要なものを選び、残りはいつでも追加できます。"
+      "label": "Extras",
+      "title": "Protect and extend",
+      "description": "All optional. Pick what you need now and add the rest whenever you like."
     }
   },
   "footer": {
-    "back": "戻る",
-    "skip": "あとで完了する",
-    "continue": "続ける",
-    "finish": "ダッシュボードを開く",
-    "dismiss": "今後表示しない",
-    "skipStep": "後で行う",
-    "finishSetup": "セットアップを終える",
-    "backToInvite": "招待に戻る",
-    "done": "完了"
+    "back": "Back",
+    "skip": "Finish later",
+    "continue": "Continue",
+    "finish": "Open the dashboard",
+    "dismiss": "Do not show this again",
+    "skipStep": "Do this later",
+    "finishSetup": "Finish setup",
+    "backToInvite": "Back to invites",
+    "done": "Done"
   },
   "moment": {
-    "ready": "ダッシュボードの準備ができました。",
-    "line": "すでに設定済みです。ここでの作業はありません。",
-    "change": "確認または変更",
-    "summary": "セットアップを見る"
+    "ready": "The dashboard is ready for you.",
+    "line": "Already in place. Nothing to do here.",
+    "change": "Review or change",
+    "summary": "See your setup"
   },
   "profile": {
-    "name": "表示名",
-    "gravatar": "Gravatarを使用",
-    "gravatarHint": "ブラウザが gravatar.com に接続します。",
-    "nameEmpty": "チームに伝わるよう名前を入力してください。",
-    "useName": "{{name}} を使う",
-    "photoHint": "{{username}} としてサインインしています。画像をクリックすると変更できます。"
+    "name": "Display name",
+    "gravatar": "Use Gravatar",
+    "gravatarHint": "Your browser contacts gravatar.com.",
+    "nameEmpty": "Add a name so your team knows who you are.",
+    "useName": "Use {{name}}",
+    "photoHint": "You sign in as {{username}}. Click the picture to change it."
   },
   "preferences": {
-    "darkOrOled": "ダークは目にやさしい配色です。OLED は完全な黒で、有機 EL 画面の消費電力を抑えます。"
+    "darkOrOled": "Dark is easy on the eyes. OLED is true black and saves power on OLED screens."
   },
   "finish": {
-    "guide": "セットアップガイド",
-    "set": "設定済み",
-    "noApp": "まだ何も動いていません。準備ができたら最初のアプリを公開しましょう。",
-    "summary": "セットアップの状況",
-    "summaryCount": "追加設定 {{total}} 件中 {{n}} 件が完了",
-    "add": "追加",
-    "attention": "サーバーの確認が必要です",
-    "attentionLine": "設定は保存されましたが、この問題を修正するまでアプリが動作しない可能性があります。",
-    "fixServer": "確認して修正"
+    "guide": "Follow the setup guide",
+    "set": "Set up",
+    "noApp": "Nothing is running yet. Put a first app online whenever you are ready.",
+    "summary": "Your setup",
+    "summaryCount": "{{n}} of {{total}} extras set up",
+    "add": "Add",
+    "attention": "Your server needs attention",
+    "attentionLine": "Setup is saved, but apps may not run until this is fixed.",
+    "fixServer": "Review and fix"
   },
   "card": {
-    "title": "ダッシュボードをセットアップ",
-    "body": "名前、外観、言語を選択します。約5分で完了します。",
-    "start": "開始",
-    "resumeTitle": "セットアップを完了",
-    "resumeBody": "手順 {{current}} / {{total}} で中断しています。",
-    "resume": "続ける",
-    "dismiss": "今後は表示しない"
+    "title": "Set up your dashboard",
+    "body": "Pick your name, look and language. It takes about 5 minutes.",
+    "start": "Start",
+    "resumeTitle": "Finish setting up",
+    "resumeBody": "You stopped at step {{current}} of {{total}}.",
+    "resume": "Continue",
+    "dismiss": "Do not show again"
   },
   "closed": {
-    "body": "セットアップは完了しました。いつでももう一度実行できます。",
-    "restart": "セットアップを再実行",
-    "dashboard": "ダッシュボードへ移動"
+    "body": "Setup is finished. You can run it again whenever you like.",
+    "restart": "Run setup again",
+    "dashboard": "Go to the dashboard"
   },
   "unavailable": {
-    "body": "このサーバーでは、ガイド付きセットアップを利用できません。"
+    "body": "Guided setup is not available on this server."
   },
   "errors": {
-    "save": "進行状況を保存できませんでした。もう一度お試しください。",
-    "transition": "現在、その移動は許可されていません。ページを再読み込みして、もう一度お試しください。",
-    "step": "このステップを読み込めませんでした。スキップして後で設定から行ってください。",
-    "role": "アカウントの権限を確認できませんでした。",
-    "retry": "再試行"
+    "save": "Could not save your progress. Try again.",
+    "transition": "That move is not allowed right now. Reload the page and try again.",
+    "step": "This step could not load. Skip it and set it up later in Settings.",
+    "role": "Could not check your account role.",
+    "retry": "Try again"
   },
   "sample": {
-    "starting": "{{name}} を起動中...",
-    "view": "アプリを表示"
+    "starting": "Starting {{name}}...",
+    "view": "View app"
   },
   "first": {
-    "title": "最初のアプリをデプロイ",
-    "next": "次へ",
-    "back": "戻る",
-    "copy": "アドレスをコピー",
-    "copied": "アドレスをコピーしました",
-    "unknownError": "問題が発生しました",
+    "title": "Deploy your first app",
+    "next": "Next",
+    "back": "Back",
+    "copy": "Copy address",
+    "copied": "Address copied",
+    "unknownError": "Something went wrong",
     "steps": {
-      "source": "ソース",
-      "domain": "ドメイン",
-      "deploy": "デプロイ"
+      "source": "Source",
+      "domain": "Domain",
+      "deploy": "Deploy"
     },
     "source": {
-      "title": "アプリはどこから来ますか?",
-      "kind": "ソースの種類",
-      "template": "スターター",
-      "image": "Dockerイメージ",
-      "git": "Gitリポジトリ",
-      "templateHint": "約1分で起動する小さなWebサーバーです。いつでも置き換えられます。",
-      "imageLabel": "イメージ",
+      "title": "Where does your app come from?",
+      "kind": "Source type",
+      "template": "Starter",
+      "image": "Docker image",
+      "git": "Git repo",
+      "templateHint": "A small web server that runs in about a minute. Replace it any time.",
+      "imageLabel": "Image",
       "imagePlaceholder": "ghcr.io/org/app:latest",
-      "gitLabel": "公開リポジトリのURL",
+      "gitLabel": "Public repo URL",
       "gitPlaceholder": "https://github.com/org/app",
-      "port": "ポート",
-      "name": "アプリ名"
+      "port": "Port",
+      "name": "App name"
     },
     "domain": {
-      "title": "どこで公開しますか?",
-      "label": "ドメイン(任意)",
-      "placeholder": "空欄のままにするとポートのURLになります",
-      "invalid": "有効なドメインを入力してください(例: app.example.com)",
-      "generated": "このサーバーのアプリ用ドメインから生成されました。編集または削除できます。",
-      "plain": "アプリ用ドメインが設定されていないため、このサーバーのポートで開きます。",
-      "templateHint": "スターターはこのサーバーのアドレスで開きます。ドメインはアプリから後で追加できます。"
+      "title": "Where should it live?",
+      "label": "Domain (optional)",
+      "placeholder": "Leave empty for a plain port URL",
+      "invalid": "Enter a valid domain, for example app.example.com",
+      "generated": "Generated from this server's apps domain. Edit or clear it.",
+      "plain": "No apps domain is set, so it opens on this server's port.",
+      "templateHint": "The starter opens on this server's address. Add a domain later from the app."
     },
     "deploy": {
-      "title": "デプロイの準備完了",
-      "summary": "{{name}} は {{where}} で開きます。",
-      "portUrl": "このサーバーのポートURL",
-      "cta": "デプロイ",
-      "running": "デプロイ中...",
-      "retry": "再試行",
-      "failed": "デプロイを開始できませんでした: {{message}}"
+      "title": "Ready to deploy",
+      "summary": "{{name}} will open at {{where}}.",
+      "portUrl": "this server's port URL",
+      "cta": "Deploy",
+      "running": "Deploying...",
+      "retry": "Try again",
+      "failed": "Could not start the deploy: {{message}}"
     }
   },
   "server": {
-    "checking": "サーバーを確認中...",
-    "failed": "確認が時間内に応答しませんでした。もう一度お試しください。",
-    "allGood": "すべての確認に合格しました。",
-    "recheck": "再確認",
-    "free": "空き {{size}}",
-    "busy": "使用率 {{percent}}%",
-    "cores": "{{n}} コア",
-    "factsLabel": "このサーバー",
+    "checking": "Checking the server...",
+    "failed": "The check did not answer in time. Try again.",
+    "allGood": "All checks pass.",
+    "recheck": "Check again",
+    "free": "{{size}} free",
+    "busy": "{{percent}}% in use",
+    "cores": "Cores: {{n}}",
+    "factsLabel": "This server",
     "fact": {
-      "system": "システム",
-      "engine": "コンテナエンジン",
+      "system": "System",
+      "engine": "Container engine",
       "cpu": "CPU",
-      "memory": "メモリ",
-      "disk": "ディスク"
+      "memory": "Memory",
+      "disk": "Disk"
     },
-    "pass": "合格",
-    "notChecked": "未確認",
-    "toReview": "要確認: {{n}} 件",
-    "passed": "{{total}} 件中 {{passed}} 件が合格",
-    "showLess": "表示を減らす",
-    "noProblems": "修正が必要なものはありません。",
-    "empty": "サーバーから確認結果が返りませんでした。もう一度お試しください。",
-    "healthy": "対応不要: {{n}} 件",
-    "showChecks": "チェックを表示",
-    "showProblems": "確認が必要な項目をすべて表示 ({{n}})",
-    "ready": "最初のアプリの準備ができました",
-    "later": "後のステップ: {{step}}"
+    "pass": "Passed",
+    "notChecked": "Not checked",
+    "toReview": "Worth a look: {{n}}",
+    "passed": "{{passed}} of {{total}} checks pass",
+    "showLess": "Show fewer",
+    "noProblems": "Nothing needs fixing.",
+    "empty": "The server returned no checks. Try again.",
+    "healthy": "Nothing to do here: {{n}} checks",
+    "showChecks": "Show checks",
+    "showProblems": "Show everything to review ({{n}})",
+    "ready": "Ready for your first app",
+    "later": "Comes later: {{step}}"
   },
   "address": {
     "appsExample": "apps.example.com",
     "dashboardExample": "panel.example.com",
-    "lan": "ドメインなしで {{host}} からアプリを利用できます。",
-    "tunnelHint": "まだ公開されていません。トンネルを開き、http://127.0.0.1:{{port}} にアクセスしてください。",
-    "tunnelLabel": "SSHトンネルコマンド",
+    "lan": "Apps work at {{host}} without a domain.",
+    "tunnelHint": "Not public yet. Tunnel in, then open http://127.0.0.1:{{port}}.",
+    "tunnelLabel": "SSH tunnel command",
     "tunnelHost": "<server-ip>",
     "tunnelUser": "<user>",
-    "method": "ダッシュボードの公開方法",
-    "domain": "ドメイン",
+    "method": "How to publish the dashboard",
+    "domain": "Domain",
     "tunnel": "Cloudflare Tunnel",
-    "recommended": "推奨",
-    "nat": "このサーバーはルーターまたは NAT の内側にあるため、トンネルならポート転送なしで使えます。",
-    "domainHint": "各アプリに名前が付きます",
-    "free": "無料のアドレス",
-    "freeHint": "サーバーの IP から作成、DNS 設定は不要",
-    "freeBody": "HTTPS を有効にすると、この名前でダッシュボードを開けます:",
-    "tunnelPick": "ポート開放不要、ルーターの内側でも動作"
+    "recommended": "Recommended",
+    "nat": "This server is behind a router or NAT, so a tunnel works without port forwarding.",
+    "domainHint": "Every app gets a name under it",
+    "free": "Free address",
+    "freeHint": "Made from the server IP, no DNS to set",
+    "freeBody": "The dashboard is reachable at this name once HTTPS is on:",
+    "tunnelPick": "No open ports, works behind a router"
   },
   "backups": {
-    "provider": "バックアップの保存先は？",
-    "providerHint": "サーバー外の保存先なら、サーバーを失っても残ります。",
-    "place": "どのバケット？",
-    "placeHint": "バックアップ専用の空の非公開の場所を使ってください。",
-    "keys": "アクセスキーを貼り付け",
-    "keysHint": "必要な権限は、このバケットの読み取り、書き込み、削除だけです。",
-    "done": "バックアップの保存先",
-    "doneHint": "このサーバーから書き込めるか確認しましょう。",
-    "test": "アクセスを確認",
-    "testing": "確認中...",
-    "reachable": "このサーバーから利用できます。",
-    "protect": "データを保護する",
-    "unprotected": "バックアップ予定なし: {{total}} 件"
+    "provider": "Where should backups go?",
+    "providerHint": "Storage away from this server survives losing it.",
+    "place": "Which bucket?",
+    "placeHint": "Use an empty private one that only holds backups.",
+    "keys": "Paste an access key",
+    "keysHint": "It needs to read, write and delete in that bucket only.",
+    "done": "Your backup storage",
+    "doneHint": "Check that this server can write to it.",
+    "test": "Check access",
+    "testing": "Checking...",
+    "reachable": "This server can use it.",
+    "protect": "Protect my data",
+    "unprotected": "Without a backup schedule: {{total}}"
   },
   "tour": {
-    "apps": "アプリとデータベースはサイドバーにあります。",
-    "search": "Cmd または Ctrl と K で検索や移動ができます。",
-    "help": "ヘルプとドキュメントはサイドバー下部にあります。",
-    "logs": "アプリを開くと、デプロイ、ログ、メトリクスを確認できます。",
-    "templates": "テンプレートには、ブログや写真管理などの既製アプリがあります。",
-    "settings": "プロフィール、テーマ、言語は設定にあります。"
+    "apps": "Your apps and databases are in the sidebar.",
+    "search": "Press Cmd or Ctrl and K to search or jump anywhere.",
+    "help": "Help and docs are a click away in the sidebar footer.",
+    "logs": "Open an app to see its deploys, logs and metrics.",
+    "templates": "Templates hold ready made apps, from blogs to photo libraries.",
+    "settings": "Your profile, theme and language live in Settings."
   },
   "intent": {
-    "recommended": "おすすめ",
+    "recommended": "Recommended",
     "code": {
-      "title": "自分のコード",
-      "hint": "リポジトリを選ぶと、プッシュのたびに公開されます。"
+      "title": "My code",
+      "hint": "Pick a repository. Every push goes live."
     },
     "ready": {
-      "title": "すぐ使えるアプリ",
-      "hint": "サイト、写真、メディアなどをワンクリックで。"
+      "title": "A ready made app",
+      "hint": "Websites, photos, media and more in one click."
     },
     "hosted": {
-      "title": "すでに運用しているもの",
-      "hint": "ほかのプラットフォームやこのサーバーから移行します。"
+      "title": "Something I already host",
+      "hint": "Move it from another platform or this server."
     },
     "look": {
-      "title": "まずは見てみる",
-      "hint": "場所を確認して、デプロイはあとで。"
+      "title": "Just look around",
+      "hint": "See where things are. Deploy later."
     },
-    "path": "セットアップの流れ",
-    "optional": "その後は任意の追加設定"
+    "path": "Your setup, step by step",
+    "optional": "then extras you can skip"
   },
   "ready": {
-    "groupLabel": "アプリの種類",
-    "appLabel": "アプリ",
+    "groupLabel": "Kind of app",
+    "appLabel": "App",
     "group": {
-      "web": "ウェブサイト",
-      "home": "ホーム",
-      "developer": "開発"
+      "web": "Website",
+      "home": "Home",
+      "developer": "Developer"
     },
-    "sample": "サンプルページ",
+    "sample": "Sample page",
     "hint": {
-      "wordpress": "サイトとブログ",
-      "ghost": "ニュースレターと記事",
-      "umami": "プライベートなアクセス解析",
-      "jellyfin": "映画、番組、音楽",
-      "immich": "写真と動画のバックアップ",
-      "vaultwarden": "パスワード管理",
-      "n8n": "ワークフロー自動化",
-      "gitea": "自分専用の Git ホスト",
-      "uptime-kuma": "稼働監視",
-      "nginx": "約 1 分で稼働"
+      "wordpress": "Sites and blogs",
+      "ghost": "Newsletters and posts",
+      "umami": "Private web analytics",
+      "jellyfin": "Films, series and music",
+      "immich": "Photo and video backup",
+      "vaultwarden": "Password manager",
+      "n8n": "Workflow automation",
+      "gitea": "Your own git host",
+      "uptime-kuma": "Uptime checks",
+      "nginx": "Running in about a minute"
     },
-    "deploy": "{{name}} をデプロイ",
-    "deploying": "{{name}} を起動しています...",
-    "retry": "再試行",
-    "failed": "デプロイを開始できませんでした: {{message}}",
-    "configure": "{{name}} を設定",
-    "configureHint": "先にいくつかの入力が必要です。",
-    "all": "すべてのアプリを見る",
+    "deploy": "Deploy {{name}}",
+    "deploying": "Starting {{name}}...",
+    "retry": "Try again",
+    "failed": "Could not start the deploy: {{message}}",
+    "configure": "Set up {{name}}",
+    "configureHint": "It needs a few answers first.",
+    "all": "See every app",
     "fact": {
-      "memory": "推奨メモリ {{size}}",
-      "volume": "データをボリュームに保存",
-      "database": "データベースを使用",
-      "license": "ライセンス: {{name}}"
+      "memory": "{{size}} memory recommended",
+      "volume": "Keeps its data on a volume",
+      "database": "Uses a database",
+      "license": "License: {{name}}"
     }
   },
   "app": {
-    "useReady": "代わりにすぐ使えるアプリを使う",
-    "useCode": "代わりに自分のコードを使う"
+    "useReady": "Use a ready made app instead",
+    "useCode": "Use my own code instead"
   },
   "bring": {
-    "where": "アプリは今どこで動いていますか？",
-    "found": "検出: {{n}}",
+    "where": "Where do your apps run today?",
+    "found": "Found: {{n}}",
     "platform": {
-      "label": "別のプラットフォーム",
-      "hint": "アプリ、設定、ドメインを取り込みます。",
-      "title": "どのプラットフォーム？"
+      "label": "On another platform",
+      "hint": "Import apps, settings and domains.",
+      "title": "Which platform?"
     },
     "containers": {
-      "label": "このサーバーのコンテナ",
-      "hint": "動かしたまま、ここに表示します。",
-      "title": "このサーバーで実行中"
+      "label": "In containers on this server",
+      "hint": "Keep them running and see them here.",
+      "title": "Already running on this server"
     },
     "folder": {
-      "label": "Compose ファイルのフォルダー",
-      "hint": "場所を指定してプロジェクトを選びます。",
-      "title": "どのフォルダー？"
+      "label": "In a folder of Compose files",
+      "hint": "Point to it and pick the projects.",
+      "title": "Which folder?"
     }
   },
   "live": {
-    "qrLabel": "{{name}} を開く QR コード",
-    "qrHint": "スキャンしてスマートフォンで開く",
-    "gone": "{{name}} はこのサーバーにありません。",
-    "starting": "{{name}} を起動中",
-    "wait": "先に進んでも処理は続きます。状況は下部に表示されます。",
-    "ready": "あなたのサーバーで動いています。"
+    "qrLabel": "QR code that opens {{name}}",
+    "qrHint": "Scan to open it on your phone",
+    "gone": "{{name}} is no longer on this server.",
+    "starting": "Starting {{name}}",
+    "wait": "It keeps going if you continue. The footer tells you how it does.",
+    "ready": "Running on your own server."
   },
   "return": {
-    "label": "セットアップ",
-    "body": "セットアップの続きがあります。",
-    "back": "セットアップに戻る"
+    "label": "Setup",
+    "body": "Your setup is waiting.",
+    "back": "Back to setup"
   },
   "field": {
-    "clear": "クリア"
+    "clear": "Clear"
   },
   "appsDomain": {
-    "label": "アプリ用のドメイン",
-    "hint": "新しいアプリには {{example}} のような名前が付きます。",
-    "invalid": "apps.example.com のようなドメインを入力してください。",
-    "checking": "DNS を確認しています...",
-    "checkFailed": "DNS を確認できませんでした。保存はできます。",
-    "connected": "DNS はこのサーバーを指しています。",
-    "elsewhere": "DNS は別のサーバーを指しています。次のレコードに変更してください:",
-    "missing": "DNS レコードがまだありません。DNS プロバイダーで追加してください:",
-    "save": "保存",
-    "saved": "保存済み",
-    "watching": "確認は続きます。ドメインを保存して先へ進めます。",
+    "label": "Domain for your apps",
+    "hint": "Each new app gets its own name, like {{example}}.",
+    "invalid": "Enter a domain such as apps.example.com.",
+    "checking": "Checking DNS...",
+    "checkFailed": "DNS could not be checked. You can still save.",
+    "connected": "DNS points to this server.",
+    "elsewhere": "DNS points to another server. Change the record to this:",
+    "missing": "No DNS record yet. Add this at your DNS provider:",
+    "save": "Save",
+    "saved": "Saved",
+    "watching": "We keep checking. Save the domain and move on.",
     "record": {
-      "type": "タイプ",
-      "name": "名前",
-      "value": "値"
+      "type": "Type",
+      "name": "Name",
+      "value": "Value"
     },
-    "copyValue": "{{value}} をコピー"
+    "copyValue": "Copy {{value}}"
   },
   "story": {
-    "live": "{{name}} が公開されました"
+    "live": "{{name}} is live"
   },
   "extensions": {
-    "installed": "インストール済み",
-    "installing": "インストール中",
-    "add": "追加",
-    "addName": "{{name}} を追加",
-    "noneTitle": "表示できる拡張機能はまだありません",
-    "noneBody": "設定のプラグインでカタログの取得元を追加すると、ここに表示されます。",
-    "safe": "承認する前に、拡張機能がアクセスできる範囲を確認できます。"
+    "installed": "Installed",
+    "installing": "Installing",
+    "add": "Add",
+    "addName": "Add {{name}}",
+    "noneTitle": "No extensions to show yet",
+    "noneBody": "Add a catalog source under Settings, Plugins. Its extensions then show up here.",
+    "safe": "You see what an extension may access before you approve it."
   },
   "tray": {
-    "title": "バックグラウンド",
-    "app": "{{name}} をデプロイ",
-    "dns": "{{domain}} の DNS",
-    "https": "HTTPS 証明書",
-    "extension": "{{name}} をインストール",
-    "running": "{{n}} 件実行中",
-    "failed": "要確認",
+    "title": "In the background",
+    "app": "Deploy {{name}}",
+    "dns": "DNS for {{domain}}",
+    "https": "HTTPS certificate",
+    "extension": "Install {{name}}",
+    "running": "{{n}} running",
+    "failed": "Needs attention",
     "state": {
-      "running": "実行中",
-      "done": "完了",
-      "failed": "失敗"
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed"
     }
   },
   "git": {
-    "noDomain": "多くのホストはサインイン後にこのサーバーへ戻るため、先に公開ドメインが必要です。トークンならドメインは不要です。",
-    "toAddress": "ドメインを設定",
-    "needsDomain": "先に公開ドメインが必要です。",
-    "accountsError": "Git アカウントを読み取れませんでした"
+    "noDomain": "Most hosts send you back to this server after you sign in, so it needs a public domain first. A token works without one.",
+    "toAddress": "Set a domain",
+    "needsDomain": "Needs a public domain first.",
+    "accountsError": "Could not read your Git accounts"
   },
   "notifications": {
-    "connected": "接続済み",
-    "pick": "サービスを選択",
-    "test": "テスト送信",
-    "sent": "テストを送信しました。届いたか確認してください。",
-    "destination": "{{service}} を設定",
-    "guide": "{{service}} での確認方法",
-    "connect": "接続",
-    "fieldsFailed": "フォームを読み込めませんでした。",
-    "sendAll": "その他のアラートをすべて {{name}} に送る",
-    "sendingAllHere": "他の振り分け先がないアラートは {{name}} に届きます。"
+    "connected": "Connected",
+    "pick": "Pick a service",
+    "test": "Send test",
+    "sent": "Test sent. Check that it arrived.",
+    "destination": "Set up {{service}}",
+    "guide": "Where to find this in {{service}}",
+    "connect": "Connect",
+    "fieldsFailed": "The form could not be loaded.",
+    "sendAll": "Send all other alerts to {{name}}",
+    "sendingAllHere": "Alerts with no other route go to {{name}}."
   },
   "updates": {
-    "current": "実行中: {{version}}",
-    "available": "{{version}} を利用できます",
-    "lastCheck": "最終確認",
-    "neverChecked": "まだ確認していません",
-    "checkNow": "今すぐ確認",
-    "checking": "確認中...",
+    "current": "Running {{version}}",
+    "available": "{{version}} is available",
+    "lastCheck": "Last checked",
+    "neverChecked": "Not checked yet",
+    "checkNow": "Check now",
+    "checking": "Checking...",
     "levelHint": {
-      "patch": "修正のみ",
-      "any": "修正と新機能"
+      "patch": "Fixes only",
+      "any": "Fixes and new features"
     },
-    "startIn": "開始 ({{zone}})",
-    "turnOn": "自動更新を有効にする",
-    "turnOff": "無効にする",
-    "save": "変更を保存",
-    "on": "自動更新は有効です",
-    "next": "次の更新時間帯: {{when}}",
-    "backupTitle": "先にバックアップ",
-    "backupHint": "このコントロールプレーンの設定とデータを保存します。",
-    "backupNow": "今すぐバックアップ",
-    "backingUp": "バックアップ中...",
-    "backupDone": "バックアップを保存しました ({{size}})。"
+    "startIn": "Start ({{zone}})",
+    "turnOn": "Turn on automatic updates",
+    "turnOff": "Turn off",
+    "save": "Save changes",
+    "on": "Automatic updates are on",
+    "next": "Next window: {{when}}",
+    "backupTitle": "Take a backup first",
+    "backupHint": "Saves settings and data of this control plane.",
+    "backupNow": "Back up now",
+    "backingUp": "Backing up...",
+    "backupDone": "Backup saved ({{size}})."
   },
   "invite": {
-    "pending": "返答待ち",
-    "listError": "以前の招待を読み込めませんでした。"
+    "pending": "Waiting for an answer",
+    "listError": "Could not load earlier invites."
   },
   "cli": {
-    "waiting": "ターミナルを待っています",
-    "agent": "コーディングアシスタントが MCP でこのサーバーを操作できます。",
-    "toAgent": "設定する",
-    "names": "{{long}} と {{short}} のどちらも使えます。",
-    "installDocs": "CLI ガイド",
-    "agentDocs": "AI ツールのガイド"
+    "waiting": "Waiting for your terminal",
+    "agent": "Let a coding assistant work with this server over MCP.",
+    "toAgent": "Set it up",
+    "names": "{{long}} and {{short}} both work.",
+    "installDocs": "CLI guide",
+    "agentDocs": "AI tool guide"
   },
   "wizard": {
-    "back": "前の質問",
-    "progress": "質問 {{current}} / {{total}}",
-    "suggested": "おすすめ",
-    "connected": "接続済み",
-    "advanced": "詳細設定",
-    "next": "次へ",
-    "saveNext": "保存してテスト",
-    "another": "さらに追加"
+    "back": "Previous question",
+    "progress": "Question {{current}} of {{total}}",
+    "suggested": "Suggested",
+    "connected": "Connected",
+    "advanced": "Advanced",
+    "next": "Next",
+    "saveNext": "Save and test",
+    "another": "Add another"
   },
   "email": {
-    "provider": "メールの送信元サービスは？",
-    "providerHint": "お使いのサービスを選んでください。接続情報はこちらで入力します。",
-    "credential": "キーを貼り付け",
-    "sender": "差出人は？",
-    "test": "テストを自分に送信",
-    "to": "テストの送信先",
-    "change": "変更",
+    "provider": "Who sends your email?",
+    "providerHint": "Pick the service you already have. We fill in its connection details.",
+    "credential": "Paste its key",
+    "sender": "Who should it come from?",
+    "test": "Send yourself a test",
+    "to": "Send the test to",
+    "change": "Change",
     "short": {
       "ses": "Amazon SES",
       "gmail": "Google",
-      "gmailHint": "Workspace または Gmail",
-      "smtp": "その他の SMTP"
+      "gmailHint": "Workspace or Gmail",
+      "smtp": "Other SMTP"
     },
     "way": {
-      "ses": "IAM キーで API",
-      "ses_smtp": "SMTP 認証情報"
+      "ses": "API with an IAM key",
+      "ses_smtp": "SMTP credentials"
     }
   },
   "signin": {
-    "provider": "チームがすでに使っているアカウントは？",
-    "register": "{{provider}} にこのサーバーを登録",
-    "registerHint": "{{provider}} で OAuth アプリを作成し、このアドレスをコールバック URL に貼り付けます。",
-    "console": "{{provider}} を開く",
-    "registered": "キーを取得しました",
-    "keys": "{{provider}} のキーを貼り付け",
-    "turnOn": "サインインを有効にする",
-    "done": "チームが使えるサインイン方法"
+    "provider": "Which account does your team already have?",
+    "register": "Tell {{provider}} about this server",
+    "registerHint": "Create an OAuth app at {{provider}} and paste this address as its callback URL.",
+    "console": "Open {{provider}}",
+    "registered": "I have the keys",
+    "keys": "Paste the keys from {{provider}}",
+    "turnOn": "Turn on sign-in",
+    "done": "Your team can sign in with"
   },
   "agent": {
-    "tool": "どの AI ツールを使いますか？",
-    "access": "{{tool}} に何を許可しますか？",
-    "accessHint": "専用トークンを発行します。いつでも取り消せます。",
-    "copied": "トークンをコピーしました",
-    "connect": "{{tool}} に追加",
-    "connectHint": "ツールを使う環境で実行してください。最初の呼び出しをこのページが検出します。",
-    "byHand": "手動で追加する"
+    "tool": "Which AI tool do you use?",
+    "access": "What may {{tool}} do?",
+    "accessHint": "It gets its own token, which you can revoke at any time.",
+    "copied": "I copied the token",
+    "connect": "Add it to {{tool}}",
+    "connectHint": "Run this where you use the tool. This page notices the first call.",
+    "byHand": "Add it by hand instead"
   },
   "dashboardName": {
-    "label": "このダッシュボードのアドレス",
-    "email": "証明書の通知用メール",
-    "hint": "DNS がこのサーバーを指すと、証明書は自動で申請されます。"
+    "label": "Address of this dashboard",
+    "email": "Email for certificate notices",
+    "hint": "The certificate is requested on its own once DNS points here."
   },
   "move": {
-    "title": "{{host}} を確認しています",
-    "titleTunnel": "公開ホスト名を待っています",
-    "ready": "{{host}} は利用できます",
-    "arrived": "現在 {{host}} を開いています",
+    "title": "Checking {{host}}",
+    "titleTunnel": "Waiting for a public hostname",
+    "ready": "{{host}} works",
+    "arrived": "You are on {{host}}",
     "stage": {
-      "tunnel": "トンネル",
-      "route": "ホスト名",
+      "tunnel": "Tunnel",
+      "route": "Hostname",
       "dns": "DNS",
-      "certificate": "証明書",
-      "answers": "アドレスの応答"
+      "certificate": "Certificate",
+      "answers": "Address answers"
     },
     "state": {
-      "done": "完了",
-      "busy": "確認中",
-      "failed": "対処が必要",
-      "waiting": "待機中"
+      "done": "Ready",
+      "busy": "Checking",
+      "failed": "Needs a fix",
+      "waiting": "Waiting"
     },
-    "addRecord": "DNS プロバイダーでこのレコードを追加してください:",
-    "addRoute": "Cloudflare でこのトンネルに公開ホスト名を追加し、下に表示されるダッシュボードのサービス URL を指定してください。",
-    "pickRoute": "トンネルのホスト名はどれもダッシュボードにつながっていません。Cloudflare でホスト名を追加するか選び、下に表示されるダッシュボードのサービス URL を指定してください。",
+    "addRecord": "Add this record at your DNS provider:",
+    "addRoute": "In Cloudflare, add a public hostname to this tunnel and point it at the dashboard service URL below.",
+    "pickRoute": "None of the tunnel hostnames leads to the dashboard. In Cloudflare, add one or pick one and point it at the dashboard service URL below.",
     "reason": {
-      "dns_missing": "この名前の DNS レコードはまだありません。確認を続けます。",
-      "not_public": "この名前はプライベートアドレスを指すため、ここからは確認できません。",
-      "unreachable": "安全な応答がまだありません。証明書またはファイアウォールが原因の可能性があります。確認を続けます。",
-      "no_route": "トンネルにこの名前のルートがまだありません。Cloudflare で公開ホスト名を追加してください。",
-      "connector_down": "この名前で稼働中のコネクターを Cloudflare が検出できません。",
-      "origin_unreachable": "トンネルからダッシュボードに接続できません。ホスト名のサービス URL を確認してください。",
-      "other_server": "この名前で応答しているのは、このサーバーではありません。"
+      "dns_missing": "There is no DNS record for this name yet. We keep checking.",
+      "not_public": "This name leads to a private address, so it cannot be checked from here.",
+      "unreachable": "No secure answer yet. The certificate or a firewall may still be in the way. We keep checking.",
+      "no_route": "The tunnel has no route for this name yet. Add the public hostname in Cloudflare.",
+      "connector_down": "Cloudflare sees no running connector for this name.",
+      "origin_unreachable": "The tunnel cannot reach the dashboard. Check the service URL of the hostname.",
+      "other_server": "Something else answers at this name, not this server."
     },
     "failed": {
-      "save": "進行状況を保存できなかったため、移動していません。もう一度お試しください。",
-      "check": "新しいアドレスが応答しなくなりました。確認を続けます。",
-      "link": "ログインリンクを作成できませんでした。アドレスを開き、パスワードでログインしてください。"
+      "save": "Your progress could not be saved, so you stay here. Try again.",
+      "check": "The new address stopped answering. We keep checking.",
+      "link": "The sign-in link could not be made. Open the address and sign in there with your password."
     },
-    "go": "新しいアドレスで続ける",
-    "moving": "移動しています...",
-    "retry": "もう一度確認",
-    "open": "開いてログインする",
-    "stay": "このままセットアップを続け、後で移動することもできます。",
-    "signInNote": "移動先でログインを一度確認すると、このステップから再開します。ここに残ることもできます。",
-    "keep": "今後このアドレスを使う",
-    "keepHint": "リンクとログインにこのアドレスを使い、暗号化されない HTTP でのログインは無効になります。このアドレスが使えなくなった場合は、localhost への SSH トンネル経由でサーバーにログインするか、サーバーで APP_ALLOW_INSECURE_LOGIN=true を設定して再起動してください。",
-    "kept": "これがダッシュボードのアドレスです。"
+    "go": "Continue on the new address",
+    "moving": "Moving...",
+    "retry": "Check again",
+    "open": "Open and sign in there",
+    "stay": "You can continue setup here and move later.",
+    "signInNote": "You confirm the sign-in once there, then setup goes on at this step. Staying here works too.",
+    "keep": "Use this address from now on",
+    "keepHint": "Links and sign-in then use this address, and sign-in over plain HTTP is turned off. If it ever stops working, sign in on the server through an SSH tunnel to localhost, or set APP_ALLOW_INSECURE_LOGIN=true there and restart.",
+    "kept": "This is the address of your dashboard."
   },
   "zone": {
-    "label": "タイムゾーン",
-    "hour": "更新時刻",
-    "common": "よく使う",
-    "all": "すべてのタイムゾーン",
-    "search": "タイムゾーンを検索",
-    "empty": "一致するタイムゾーンがありません",
-    "now": "{{zone}} は現在 {{time}} です",
-    "preview": "更新は {{zone}} の {{time}} ごろにインストールされます(UTC {{utc}})",
-    "custom": "このサーバーはカスタムスケジュールです。時刻は設定の更新で変更してください。",
-    "off": "自動更新はオフです。オンにするとこの時刻が適用されます。",
-    "scope": "このタイムゾーンはサーバーの設定で、サインインする全員に共通です。",
-    "save": "タイムゾーンを保存",
-    "saved": "タイムゾーンを保存しました",
-    "offer": "更新は UTC {{time}} に実行されます。{{zone}} の {{time}} に変更しますか?",
-    "use": "{{zone}} を使う"
+    "label": "Time zone",
+    "hour": "Update time",
+    "common": "Common",
+    "all": "All time zones",
+    "search": "Search time zones",
+    "empty": "No time zone matches",
+    "now": "It is {{time}} in {{zone}}",
+    "preview": "Updates install around {{time}} {{zone}} ({{utc}} UTC)",
+    "custom": "This server uses a custom schedule. Change its hours in Settings, Updates.",
+    "off": "Automatic updates are off. This time applies once you turn them on.",
+    "scope": "This zone belongs to this server, so it is the same for everyone who signs in.",
+    "save": "Save time zone",
+    "saved": "Time zone saved",
+    "offer": "Updates run at {{time}} UTC. Run them at {{time}} {{zone}} instead?",
+    "use": "Use {{zone}}"
   },
   "extras": {
     "state": {
-      "done": "完了",
-      "running": "実行中",
-      "failed": "失敗",
-      "open": "未設定",
-      "checking": "確認中"
+      "done": "Done",
+      "running": "Running",
+      "failed": "Failed",
+      "open": "Not set up",
+      "checking": "Checking"
     }
   },
   "whatsNew": {
-    "title": "新機能を確認してセットアップを完了",
-    "body": "バックアップ、通知、サインインなどを、1 画面ずつ案内します。設定済みの項目は完了と表示されます。",
-    "open": "見てみる"
+    "title": "See what's new and finish your setup",
+    "body": "Backups, alerts, sign-in and more, one guided screen each. What you already set up is marked as done.",
+    "open": "Take a look"
   },
   "settings": {
-    "title": "ガイド付きセットアップ",
-    "body": "セットアップをもう一度行うか、足りない項目を追加します。",
-    "open": "開く"
+    "title": "Guided setup",
+    "body": "Go through setup again, or add what is still missing.",
+    "open": "Open"
   }
 }
