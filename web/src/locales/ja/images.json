@@ -1,69 +1,69 @@
 {
   "dockerDegraded": {
-    "message": "Dockerが応答していません。デプロイとコンテナは一時停止されています。",
-    "recheck": "再確認",
-    "rechecking": "確認中...",
-    "details": "Dockerの状態",
-    "dismiss": "Dockerが復旧するまで閉じる",
+    "message": "Docker is not responding. Deploys and containers are paused.",
+    "recheck": "Re-check now",
+    "rechecking": "Checking...",
+    "details": "Docker health",
+    "dismiss": "Dismiss until Docker recovers",
     "guide": "Troubleshooting guide"
   },
   "dockerHealth": {
-    "title": "Dockerエンジン",
-    "recheck": "再確認",
-    "freeSpace": "空き容量を確保",
-    "summary": "{{platform}} 上の Docker {{version}}。{{total}} のうち {{reclaimable}} を解放できます。",
+    "title": "Docker engine",
+    "recheck": "Re-check",
+    "freeSpace": "Free space",
+    "summary": "Docker {{version}} on {{platform}}. {{reclaimable}} of {{total}} can be reclaimed.",
     "status": {
       "ok": "OK",
-      "warn": "要対応",
-      "fail": "失敗",
-      "unknown": "不明"
+      "warn": "Needs attention",
+      "fail": "Failing",
+      "unknown": "Unknown"
     }
   },
   "policy": {
-    "title": "署名ポリシー",
-    "validate": "検証",
-    "validating": "検証中...",
-    "refLabel": "テストするイメージの参照",
-    "refPlaceholder": "任意: repo@sha256:... で1つのイメージを検証",
-    "error": "署名ポリシーを検証できませんでした。",
-    "valid": "署名ポリシーは正常に動作しています。",
-    "invalid": "署名ポリシーに対応が必要です。",
-    "fingerprint": "キー {{value}}。",
+    "title": "Signature policy",
+    "validate": "Validate",
+    "validating": "Validating...",
+    "refLabel": "Image reference to test",
+    "refPlaceholder": "Optional: repo@sha256:... to verify one image",
+    "error": "Could not validate the signature policy.",
+    "valid": "The signature policy is working.",
+    "invalid": "The signature policy needs attention.",
+    "fingerprint": "Key {{value}}.",
     "sample": {
-      "verified": "サンプルイメージはあなたのキーで署名されています。",
-      "unsigned": "サンプルイメージには署名がありません。",
-      "failed": "サンプルイメージの検証に失敗しました。",
-      "not_configured": "公開鍵が設定されていません。",
-      "no_registry_digest": "サンプルには検証するレジストリのダイジェストがありません。"
+      "verified": "The sample image is signed by your key.",
+      "unsigned": "The sample image has no signature.",
+      "failed": "The sample image failed verification.",
+      "not_configured": "No public key is configured.",
+      "no_registry_digest": "The sample has no registry digest to verify."
     },
     "issues": {
-      "key_unreadable": "公開鍵ファイルを読み取れなかったため、署名チェックはオフです。キーのパスを修正して再起動してください。",
-      "enforce_without_key": "強制が要求されていますが、使用可能なキーがないため、何も強制されません。有効な公開鍵ファイルを設定してください。",
-      "key_without_enforcement": "キーは読み込まれていますが強制がオフのため、署名のないイメージもプロモートできます。",
-      "sample_failed": "サンプルイメージは、あなたのキーに対して検証に失敗しました。"
+      "key_unreadable": "The public key file could not be read, so signature checks are off. Fix the key path and restart.",
+      "enforce_without_key": "Enforcement is requested but there is no usable key, so nothing is enforced. Set a valid public key file.",
+      "key_without_enforcement": "A key is loaded but enforcement is off, so unsigned images can still be promoted.",
+      "sample_failed": "The sample image did not verify against your key."
     }
   },
   "signatures": {
-    "enforce": "プロモートには有効なイメージ署名が必要です。",
-    "off": "署名チェックはリクエストに応じて実行されます。"
+    "enforce": "Promotions require a valid image signature.",
+    "off": "Signature checks run on request."
   },
   "retention": {
-    "title": "イメージの保持",
-    "description": "このアプリがロールバック用に保持する最近のデプロイイメージの数です。古いものは、次回のクリーンアップで削除されます。",
-    "keepLabel": "保持するイメージ数",
-    "hint": "0 はグローバル設定に従い、それ以外は {{min}} 以上を指定します。",
-    "preview": "削除対象をプレビュー",
-    "save": "保存",
-    "saved": "イメージの保持設定を保存しました",
-    "saveFailed": "イメージの保持設定を保存できませんでした",
-    "protected": "このアプリは保護された環境 {{env}} にあるため、少なくとも {{global}} 件のイメージが保持されます。",
-    "wouldRemove_other": "次回のクリーンアップで {{count}} 件のイメージが削除され、{{size}} が解放されます。",
-    "alwaysKept": "実行中のイメージ、ロールバック用に固定されたイメージ、直前に成功したリリース、他のアプリと共有しているイメージ、待機中または保留中のデプロイが必要とするイメージは、常に保持されます。",
+    "title": "Image retention",
+    "description": "How many recent deploy images this app keeps for rollback. The cleanup removes older ones on its next run.",
+    "keepLabel": "Images to keep",
+    "hint": "0 follows the global setting, otherwise {{min}} or more.",
+    "preview": "Preview removals",
+    "save": "Save",
+    "saved": "Image retention saved",
+    "saveFailed": "Could not save image retention",
+    "protected": "This app is in the protected environment {{env}}, so it keeps at least {{global}} images.",
+    "alwaysKept": "The running image, rollback pins, the previous successful release, images shared with other apps and images a queued or held deploy needs are always kept.",
     "source": {
-      "app": "最新 {{count}} 件のデプロイイメージを保持します(このアプリで設定)。",
-      "app_default": "最新 {{count}} 件のデプロイイメージを保持します(アプリのデフォルト)。",
-      "global": "最新 {{count}} 件のデプロイイメージを保持します(グローバル設定、{{global}})。"
-    }
+      "app": "Keeps the newest {{count}} deploy images (set on this app).",
+      "app_default": "Keeps the newest {{count}} deploy images (the default for apps).",
+      "global": "Keeps the newest {{count}} deploy images (the global setting, {{global}})."
+    },
+    "wouldRemove_other": "The next cleanup would remove {{count}} images, freeing {{size}}."
   },
   "dockerProblem": {
     "meaning": "Deploys and containers are paused until Docker answers again.",
@@ -85,18 +85,17 @@
     "collapse": "Hide details"
   },
   "lost": {
-    "title": "失われたイメージ",
-    "checkNow": "今すぐ確認",
-    "checking": "確認中...",
-    "loadError": "イメージの確認結果を読み込めませんでした。",
-    "retry": "再試行",
-    "summary_one": "{{count}} 件のイメージがサーバーにありません。アプリを開いて再ビルドまたはロールバックしてください。",
-    "summary_other": "{{count}} 件のイメージがサーバーにありません。各アプリを開いて再ビルドまたはロールバックしてください。",
-    "none": "不足しているイメージはありません。",
-    "neverChecked": "イメージはまだ確認されていません。",
-    "since": "{{when}} から不足",
-    "open": "再ビルドまたはロールバック",
-    "openFor": "{{app}} のデプロイを開く",
-    "more": "さらに {{count}} 件表示"
+    "title": "Lost images",
+    "checkNow": "Check now",
+    "checking": "Checking...",
+    "loadError": "Could not load the image check.",
+    "retry": "Retry",
+    "none": "No images are missing.",
+    "neverChecked": "Images have not been checked yet.",
+    "since": "Missing since {{when}}",
+    "open": "Rebuild or roll back",
+    "openFor": "Open the deploys of {{app}}",
+    "more": "Show {{count}} more",
+    "summary_other": "{{count}} images are no longer on the server. Open each app to rebuild or roll back."
   }
 }
