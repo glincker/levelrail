@@ -1,167 +1,167 @@
 {
   "breadcrumb": {
-    "settings": "Настройки",
-    "platform": "Платформа",
-    "label": "Навигационная цепочка"
+    "settings": "Settings",
+    "platform": "Platform",
+    "label": "Breadcrumb"
   },
   "overview": {
-    "title": "Платформа",
-    "description": "Где доступен этот сервер и как он получает сертификаты. Каждая плитка открывает свою страницу.",
-    "tilesLabel": "Состояние платформы",
-    "open": "Открыть",
-    "loading": "Проверка",
+    "title": "Platform",
+    "description": "Where this server is reachable and how it gets certificates. Each tile opens its own page.",
+    "tilesLabel": "Platform status",
+    "open": "Open",
+    "loading": "Checking",
     "https": {
       "title": "HTTPS",
-      "off": "HTTPS не включён",
-      "offLine": "Панель и ваши приложения работают без доверенного сертификата.",
-      "on": "HTTPS включён",
-      "onLine": "{{domain}} работает по HTTPS.",
-      "enable": "Включить HTTPS"
+      "off": "HTTPS not enabled",
+      "offLine": "The dashboard and your apps are served without a trusted certificate.",
+      "on": "HTTPS enabled",
+      "onLine": "Serving {{domain}} over HTTPS.",
+      "enable": "Enable HTTPS"
     },
     "ingress": {
       "title": "Ingress",
-      "healthy": "Ingress работает",
-      "healthyLine": "Порты 80 и 443 отвечают на {{host}}.",
-      "healthyNoHost": "Порты 80 и 443 отвечают.",
-      "attention": "Ingress требует внимания",
-      "attentionLine": "Откройте страницу, чтобы увидеть, какой порт или адрес вызывает проблему."
+      "healthy": "Ingress healthy",
+      "healthyLine": "Ports 80 and 443 answer on {{host}}.",
+      "healthyNoHost": "Ports 80 and 443 answer.",
+      "attention": "Ingress needs attention",
+      "attentionLine": "Open the page to see which port or address is the problem."
     },
     "addresses": {
-      "title": "Адреса",
-      "set": "Адрес панели задан",
+      "title": "Addresses",
+      "set": "Dashboard address set",
       "setLine": "{{url}}",
-      "unset": "Адрес панели не задан",
-      "unsetLine": "Укажите публичный адрес, по которому пользователи открывают эту панель."
+      "unset": "No dashboard address",
+      "unsetLine": "Set the public address people use to reach this dashboard."
     },
     "dns": {
-      "title": "DNS-провайдеры",
-      "connected": "DNS: подключено {{providers}}",
-      "connectedLine": "Записи и сертификаты DNS-01 могут обрабатываться автоматически.",
-      "none": "DNS-провайдер не подключён",
-      "noneLine": "Подключите провайдера, чтобы выпускать wildcard-сертификаты и создавать записи."
+      "title": "DNS providers",
+      "connected": "DNS: {{providers}} connected",
+      "connectedLine": "Records and DNS-01 certificates can be handled for you.",
+      "none": "No DNS provider connected",
+      "noneLine": "Connect one to issue wildcard certificates and create records."
     },
     "search": {
-      "label": "Поиск по настройкам",
-      "placeholder": "Поиск по настройкам платформы",
-      "hint": "Нажмите /, чтобы искать",
-      "results": "Результаты поиска по настройкам платформы",
-      "empty": "Нет настроек платформы, соответствующих «{{query}}».",
-      "count_one": "{{count}} настройка",
-      "count_few": "{{count}} настройки",
-      "count_many": "{{count}} настроек",
-      "count_other": "{{count}} настройки",
-      "go": "Открыть {{title}} на странице «{{page}}»"
+      "label": "Search settings",
+      "placeholder": "Search platform settings",
+      "hint": "Press / to search",
+      "results": "Platform settings results",
+      "empty": "No platform setting matches \"{{query}}\".",
+      "go": "Open {{title}} on the {{page}} page",
+      "count_one": "{{count}} setting",
+      "count_few": "{{count}} settings",
+      "count_many": "{{count}} settings",
+      "count_other": "{{count}} settings"
     }
   },
   "pages": {
     "https": {
       "title": "HTTPS",
-      "description": "Включите доверенный сертификат для панели и следите за состоянием сертификата каждого домена."
+      "description": "Turn on a trusted certificate for the dashboard and see how every domain's certificate is doing."
     },
     "ingress": {
       "title": "Ingress",
-      "description": "Как трафик попадает на этот сервер: прокси, его порты и руководство по работе за вашим собственным обратным прокси."
+      "description": "How traffic reaches this server: the proxy, its ports, and a guide for running behind your own reverse proxy."
     },
     "addresses": {
-      "title": "Адреса",
-      "description": "Адрес панели, базовый домен для приложений, автоматические резервные имена хостов и автоматизация DNS."
+      "title": "Addresses",
+      "description": "The dashboard address, the base domain for apps, automatic fallback hostnames and DNS automation."
     },
     "dnsProviders": {
-      "title": "DNS-провайдеры",
-      "description": "Подключите DNS-провайдера, чтобы сертификаты и записи обрабатывались автоматически."
+      "title": "DNS providers",
+      "description": "Connect a DNS provider so certificates and records are handled for you."
     }
   },
   "pageNames": {
     "https": "HTTPS",
     "ingress": "Ingress",
-    "addresses": "Адреса",
-    "dns-providers": "DNS-провайдеры"
+    "addresses": "Addresses",
+    "dns-providers": "DNS providers"
   },
   "index": {
     "enableHttps": {
-      "title": "Включить HTTPS",
-      "description": "Выпустите доверенный сертификат и открывайте панель по HTTPS."
+      "title": "Enable HTTPS",
+      "description": "Issue a trusted certificate and serve the dashboard over HTTPS."
     },
     "certificates": {
-      "title": "Сводка по сертификатам",
-      "description": "Срок действия и издатель каждого сертификата со ссылкой на центр сертификатов."
+      "title": "Certificates summary",
+      "description": "Expiry and issuer of every certificate, with a link to the certificate center."
     },
     "ingressSettings": {
-      "title": "Настройки ingress",
-      "description": "Основной домен, email для ACME и HSTS."
+      "title": "Ingress settings",
+      "description": "Primary domain, ACME email and HSTS."
     },
     "dns01": {
-      "title": "DNS-проверка для каждого хоста",
-      "description": "Использовать проверку DNS-01 для всех сертификатов, для серверов за CGNAT или с закрытым портом 80."
+      "title": "DNS challenge for every host",
+      "description": "Use the DNS-01 challenge for all certificates, for servers behind CGNAT or with port 80 closed."
     },
     "ddns": {
-      "title": "Динамический DNS",
-      "description": "Держите DNS-имя указывающим на публичный IP этого сервера."
+      "title": "Dynamic DNS",
+      "description": "Keep a DNS name pointed at this server's public IP."
     },
     "ingressEdge": {
-      "title": "Граница ingress",
-      "description": "Встроенный прокси и порты, которые он слушает."
+      "title": "Ingress edge",
+      "description": "The built-in proxy and the ports it listens on."
     },
     "ingressDomain": {
-      "title": "Адрес панели",
-      "description": "Собственный домен для этой панели."
+      "title": "Dashboard address",
+      "description": "A real domain for this dashboard."
     },
     "ingressCerts": {
-      "title": "Выпуск сертификатов",
-      "description": "Кто подписывает сертификаты ваших доменов."
+      "title": "Certificate issuing",
+      "description": "Who signs the certificates your domains serve."
     },
     "ingressVisitors": {
-      "title": "Адреса посетителей и прокси",
-      "description": "Как к этому серверу доходят реальный адрес клиента и HTTPS."
+      "title": "Visitor addresses and proxy",
+      "description": "How the real client address and HTTPS reach this server."
     },
     "ingressHeaders": {
-      "title": "Заголовки безопасности",
-      "description": "Заголовки в ответах панели."
+      "title": "Security headers",
+      "description": "Headers sent with the dashboard's responses."
     },
     "connectivity": {
-      "title": "Доступность ingress",
-      "description": "Отвечают ли порты 80 и 443 на адресе этого сервера."
+      "title": "Ingress connectivity",
+      "description": "Whether ports 80 and 443 answer on this server's address."
     },
     "reverseProxy": {
-      "title": "Руководство по обратному прокси",
-      "description": "Запуск этой платформы за вашим собственным обратным прокси."
+      "title": "Reverse proxy guide",
+      "description": "Run this platform behind your own reverse proxy."
     },
     "dashboardUrl": {
-      "title": "Адрес панели",
-      "description": "Публичный URL, который используется в ссылках, письмах и вебхуках."
+      "title": "Dashboard address",
+      "description": "The public URL used in links, emails and webhooks."
     },
     "appsBaseDomain": {
-      "title": "Базовый домен приложений",
-      "description": "Домен, на котором новые приложения получают поддомен."
+      "title": "Apps base domain",
+      "description": "The domain new apps get a subdomain on."
     },
     "fallbackDomains": {
-      "title": "Резервные домены",
-      "description": "Автоматические имена хостов для приложений, у которых ещё нет домена."
+      "title": "Fallback domains",
+      "description": "Automatic hostnames for apps that have no domain yet."
     },
     "domainAutomation": {
-      "title": "Автоматизация доменов",
-      "description": "Автоматически создавать DNS-записи для новых доменов."
+      "title": "Domain automation",
+      "description": "Create DNS records for new domains automatically."
     },
     "cloudflareDns": {
       "title": "Cloudflare DNS",
-      "description": "Токен API для DNS-записей и сертификатов DNS-01."
+      "description": "API token for DNS records and DNS-01 certificates."
     },
     "route53Dns": {
       "title": "Route 53 DNS",
-      "description": "Учётные данные AWS для записей в размещённых зонах."
+      "description": "AWS credentials for hosted zone records."
     },
     "googleCloudDns": {
       "title": "Google Cloud DNS",
-      "description": "Сервисный аккаунт для зон Cloud DNS."
+      "description": "Service account for Cloud DNS zones."
     }
   },
   "strip": {
-    "label": "Состояние платформы",
-    "httpsOff": "HTTPS не включён",
-    "httpsOn": "HTTPS включён",
-    "enable": "Включить HTTPS",
-    "address": "Адрес панели",
-    "addressUnset": "Не задан",
-    "manage": "Настройки платформы"
+    "label": "Platform status",
+    "httpsOff": "HTTPS not enabled",
+    "httpsOn": "HTTPS enabled",
+    "enable": "Enable HTTPS",
+    "address": "Dashboard address",
+    "addressUnset": "Not set",
+    "manage": "Platform settings"
   }
 }
