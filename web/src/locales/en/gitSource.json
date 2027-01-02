@@ -13,14 +13,6 @@
     },
     "keepsImage": "{{image}} keeps serving until the first build succeeds, and stays in deploy history for rollback.",
     "keepsNothingRunning": "Nothing is running yet, the first build starts the app.",
-    "keptEnv_one": "{{count}} env var kept",
-    "keptEnv_other": "{{count}} env vars kept",
-    "keptSecrets_one": "{{count}} secret kept",
-    "keptSecrets_other": "{{count}} secrets kept",
-    "keptDomains_one": "{{count}} domain kept",
-    "keptDomains_other": "{{count}} domains kept",
-    "keptVolumes_one": "{{count}} volume kept",
-    "keptVolumes_other": "{{count}} volumes kept",
     "warning": {
       "group_member": "This app is part of a group: only this service builds from the repository.",
       "replaces_git_source": "The current repository and its webhook secret are replaced.",
@@ -48,7 +40,15 @@
     "deployStarted": "Build started from {{branch}}.",
     "deployFailed": "Could not start the deploy.",
     "deployRunning": "Building. The current version serves until the build succeeds.",
-    "viewDeploy": "View deploy"
+    "viewDeploy": "View deploy",
+    "keptEnv_one": "{{count}} env var kept",
+    "keptEnv_other": "{{count}} env vars kept",
+    "keptSecrets_one": "{{count}} secret kept",
+    "keptSecrets_other": "{{count}} secrets kept",
+    "keptDomains_one": "{{count}} domain kept",
+    "keptDomains_other": "{{count}} domains kept",
+    "keptVolumes_one": "{{count}} volume kept",
+    "keptVolumes_other": "{{count}} volumes kept"
   },
   "card": {
     "title": "Git source",
@@ -59,12 +59,12 @@
     "disconnected": "Git source disconnected.",
     "disconnectFailed": "Could not disconnect git source.",
     "needService": "Add at least one service, or switch back to single service.",
-    "rowsMissingName_one": "Row {{rows}} is missing a service name.",
-    "rowsMissingName_other": "Rows {{rows}} are missing a service name.",
     "disconnectTitle": "Disconnect the git source?",
     "disconnectBody": "The stored token, webhook secret and source settings of {{app}} are removed, and pushes stop deploying.",
     "disconnectConfirm": "Disconnect source",
-    "disconnectRemoveWebhook": "Also remove the webhook at the Git provider"
+    "disconnectRemoveWebhook": "Also remove the webhook at the Git provider",
+    "rowsMissingName_one": "Row {{rows}} is missing a service name.",
+    "rowsMissingName_other": "Rows {{rows}} are missing a service name."
   },
   "triggers": {
     "push": {
