@@ -1,9 +1,9 @@
 {
-  "title": "内核故障",
+  "title": "Kernel faults",
   "kind": {
-    "oom_kill": "内存不足被终止",
-    "disk_error": "磁盘错误",
-    "read_only_remount": "文件系统变为只读"
+    "oom_kill": "Out of memory kill",
+    "disk_error": "Disk error",
+    "read_only_remount": "Filesystem turned read-only"
   },
-  "seen_other": "出现 {{count}} 次"
+  "seen_other": "Seen {{count}} times"
 }
