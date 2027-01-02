@@ -1,132 +1,132 @@
 {
-  "title": "連携",
+  "title": "Integrations",
   "channelKind": {
-    "generic": "汎用 Webhook",
-    "email": "メール",
-    "webpush": "ブラウザプッシュ"
+    "generic": "Generic webhook",
+    "email": "Email",
+    "webpush": "Browser push"
   },
-  "description": "接続済みのサービス、その状態と期限、追加先をまとめて確認します。",
-  "retry": "再試行",
-  "loadFailed": "接続を読み込めませんでした。",
+  "description": "Every connected service, its health and expiry, and where to add more.",
+  "retry": "Retry",
+  "loadFailed": "Could not load connections.",
   "connected": {
-    "title": "接続済み"
+    "title": "Connected"
   },
   "empty": {
-    "title": "まだ何も接続されていません",
-    "description": "下のカタログから Git ホスト、レジストリ、通知チャンネルを接続します。",
-    "intro": "下のカタログから Git ホスト、レジストリ、通知チャネルを接続して始めましょう。",
-    "noMatch": "この条件に合う接続はありません。"
+    "title": "Nothing connected yet",
+    "description": "Connect a git host, registry or notification channel from the catalogue below.",
+    "intro": "Connect a git host, registry or notification channel below to get started.",
+    "noMatch": "No connections match these filters."
   },
   "filters": {
-    "searchLabel": "接続を検索",
-    "searchPlaceholder": "名前、アカウント、ホストで検索",
-    "kind": "種類",
-    "scope": "スコープ",
-    "health": "状態",
-    "allKinds": "すべての種類",
-    "allScopes": "すべてのスコープ",
-    "allHealth": "すべての状態",
-    "clear": "絞り込みを解除"
+    "searchLabel": "Search connections",
+    "searchPlaceholder": "Search by name, account or host",
+    "kind": "Kind",
+    "scope": "Scope",
+    "health": "Health",
+    "allKinds": "All kinds",
+    "allScopes": "All scopes",
+    "allHealth": "Any health",
+    "clear": "Clear filters"
   },
   "kinds": {
     "git": "Git",
-    "registry": "レジストリ",
-    "notify": "通知",
-    "secret": "シークレット",
+    "registry": "Registries",
+    "notify": "Notifications",
+    "secret": "Secrets",
     "dns": "DNS",
-    "cloud": "クラウド",
-    "webhook": "Webhook"
+    "cloud": "Cloud",
+    "webhook": "Webhooks"
   },
   "scopes": {
-    "instance": "インスタンス",
-    "org": "組織",
-    "app": "アプリ"
+    "instance": "Instance",
+    "org": "Org",
+    "app": "App"
   },
   "health": {
-    "ok": "正常",
-    "degraded": "低下",
-    "needs_reconnect": "再接続が必要",
-    "expired": "期限切れ",
-    "unknown": "未確認"
+    "ok": "Healthy",
+    "degraded": "Degraded",
+    "needs_reconnect": "Needs reconnect",
+    "expired": "Expired",
+    "unknown": "Not checked"
   },
   "authMethods": {
-    "app_install": "アプリのインストール",
+    "app_install": "App install",
     "oauth": "OAuth",
-    "token": "トークン",
-    "workload_identity": "ワークロードID",
-    "url_secret": "シークレットURL"
+    "token": "Token",
+    "workload_identity": "Workload identity",
+    "url_secret": "Secret URL"
   },
   "categories": {
     "git": "Git",
-    "registry": "レジストリ",
-    "notify": "通知",
-    "secret": "シークレット",
+    "registry": "Registries",
+    "notify": "Notifications",
+    "secret": "Secrets",
     "dns": "DNS",
-    "cloud": "クラウド",
-    "webhook": "Webhook",
-    "ci": "CI ID",
-    "observability": "オブザーバビリティ",
-    "addon": "アプリのアドオン"
+    "cloud": "Cloud",
+    "webhook": "Webhooks",
+    "ci": "CI identity",
+    "observability": "Observability",
+    "addon": "App add-ons"
   },
   "methods": {
-    "one_click": "ワンクリック",
-    "guided_oauth": "ガイド付き OAuth",
-    "token": "トークン",
-    "settings_page": "設定ページ"
+    "one_click": "One click",
+    "guided_oauth": "Guided OAuth",
+    "token": "Token",
+    "settings_page": "Settings page"
   },
   "connect": {
-    "one_click": "接続",
-    "guided_oauth": "設定",
-    "token": "トークンを追加",
-    "settings_page": "開く"
+    "one_click": "Connect",
+    "guided_oauth": "Set up",
+    "token": "Add token",
+    "settings_page": "Open"
   },
   "card": {
-    "lastUsed": "{{when}}に使用",
-    "neverUsed": "未使用",
-    "default": "既定",
-    "manage": "管理",
-    "reconnect": "再接続",
-    "manageNamed": "{{name}} を管理",
-    "reconnectNamed": "{{name}} を再接続",
-    "bound_other": "バインド {{count}} 件",
-    "bind": "紐付け",
-    "unbind": "解除",
-    "bindNamed": "{{name}} を紐付ける",
-    "unbindNamed": "{{name}} の紐付けを解除",
-    "dates": "日付を設定",
-    "datesNamed": "{{name}} の日付を設定",
-    "rotateAfter": "{{date}} 以降にローテーション"
+    "lastUsed": "Used {{when}}",
+    "neverUsed": "Never used",
+    "default": "Default",
+    "manage": "Manage",
+    "reconnect": "Reconnect",
+    "manageNamed": "Manage {{name}}",
+    "reconnectNamed": "Reconnect {{name}}",
+    "bind": "Bind",
+    "unbind": "Unbind",
+    "bindNamed": "Bind {{name}}",
+    "unbindNamed": "Unbind {{name}}",
+    "dates": "Set dates",
+    "datesNamed": "Set dates for {{name}}",
+    "rotateAfter": "Rotate after {{date}}",
+    "bound_other": "{{count}} bindings"
   },
   "expiry": {
-    "expiresToday": "今日期限切れ",
-    "autoRenew": "自動更新",
-    "expiresInDays_other": "あと {{count}} 日で期限切れ",
-    "expiredDaysAgo_other": "{{count}} 日前に期限切れ"
+    "expiresToday": "Expires today",
+    "autoRenew": "auto renews",
+    "expiresInDays_other": "Expires in {{count}} days",
+    "expiredDaysAgo_other": "Expired {{count}} days ago"
   },
   "attention": {
-    "title_other": "対応が必要な接続が {{count}} 件あります"
+    "title_other": "{{count}} connections need attention"
   },
   "catalog": {
-    "title": "連携を追加",
-    "description": "各ボタンは、その接続を管理するページを開きます。",
-    "empty": "利用できる連携はありません。",
-    "loadFailed": "カタログを読み込めませんでした。",
-    "connectNamed": "{{name}} を接続"
+    "title": "Add an integration",
+    "description": "Each button opens the page that owns that connection.",
+    "empty": "No integrations are available.",
+    "loadFailed": "Could not load the catalogue.",
+    "connectNamed": "Connect {{name}}"
   },
   "wizard": {
-    "title": "連携",
-    "description": "Git ホスト、レジストリ、通知先、クラウドアカウントを接続します。"
+    "title": "Integration",
+    "description": "Connect a git host, registry, notifier or cloud account."
   },
   "infra": {
-    "title": "クラウドとインフラ",
-    "cloud": "クラウドプロバイダー",
-    "cloudAll": "クラウドプロバイダー",
-    "manage": "管理",
-    "manageNamed": "{{name}}を管理",
+    "title": "Cloud and infrastructure",
+    "cloud": "Cloud providers",
+    "cloudAll": "Cloud providers",
+    "manage": "Manage",
+    "manageNamed": "Manage {{name}}",
     "status": {
-      "connected": "接続済み",
-      "not_connected": "未接続",
-      "test_failed": "テスト失敗"
+      "connected": "Connected",
+      "not_connected": "Not connected",
+      "test_failed": "Test failed"
     },
     "providers": {
       "oracle": "Oracle Cloud",
@@ -137,108 +137,108 @@
       "digitalocean": "DigitalOcean"
     },
     "clusters": {
-      "title": "Kubernetesクラスター",
-      "off": "無効",
-      "connected_other": "{{count}}件のクラスターに接続済み"
+      "title": "Kubernetes clusters",
+      "off": "Not enabled",
+      "connected_other": "{{count}} clusters connected"
     },
     "links": {
       "git": {
         "title": "Git",
-        "hint": "GitHub、GitLabなどのホスト"
+        "hint": "GitHub, GitLab and other hosts"
       },
       "dns": {
         "title": "DNS",
-        "hint": "ゾーンを管理するプロバイダー"
+        "hint": "Providers that manage your zones"
       },
       "tunnels": {
-        "title": "トンネル",
-        "hint": "ポートを開けずにサーバーへ接続"
+        "title": "Tunnels",
+        "hint": "Reach servers without open ports"
       },
       "notifications": {
-        "title": "通知",
-        "hint": "アラートとイベントのチャネル"
+        "title": "Notifications",
+        "hint": "Channels for alerts and events"
       }
     }
   },
   "fields": {
     "logDrain": {
       "type": {
-        "label": "送信先の種類",
-        "help": "ログの送信先です。HTTPエンドポイントまたはsyslogです。"
+        "label": "Sink type",
+        "help": "Where the logs are sent: an HTTP endpoint or syslog."
       },
       "target_http": {
-        "label": "送信先URL",
-        "help": "ログストリームを受け取るHTTP URLです。"
+        "label": "Endpoint URL",
+        "help": "HTTP URL that receives the log stream."
       },
       "target_syslog": {
-        "label": "送信先",
-        "help": "network://host:port形式のsyslogアドレスです。空欄ならローカルsyslogです。"
+        "label": "Syslog address",
+        "help": "Syslog address as network://host:port. Leave empty for local syslog."
       },
       "header_name": {
-        "label": "認証ヘッダー名",
-        "help": "各バッチに付けて送る任意のヘッダー。例: Authorization、X-Api-Key。"
+        "label": "Auth header name",
+        "help": "Optional header sent with every batch, for example Authorization or X-Api-Key."
       },
       "header_value": {
-        "label": "認証ヘッダーの値",
-        "help": "暗号化して保存され、再表示されません。空欄のままにすると保存済みの値を保持します。"
+        "label": "Auth header value",
+        "help": "Stored encrypted and never shown again. Leave blank to keep the stored value."
       },
       "enabled": {
-        "label": "転送",
-        "help": "設定を残したまま転送をオンまたは一時停止します。"
+        "label": "Forwarding",
+        "help": "Turn forwarding on or pause it without losing the settings."
       },
       "target_splunk": {
-        "label": "HECエンドポイントURL",
-        "help": "Splunk HTTP Event CollectorのURLです。イベントのパスがない場合は追加されます。"
+        "label": "HEC endpoint URL",
+        "help": "Splunk HTTP Event Collector URL. The event path is added when missing."
       },
       "token": {
-        "label": "HECトークン",
-        "help": "暗号化して保存され、再表示されません。空欄のままにすると保存済みの値を保持します。"
+        "label": "HEC token",
+        "help": "Stored encrypted and never shown again. Leave blank to keep the stored value."
       },
       "index": {
-        "label": "インデックス",
-        "help": "イベントを送る任意のSplunkインデックスです。"
+        "label": "Index",
+        "help": "Optional Splunk index for the events."
       },
       "target_elasticsearch": {
-        "label": "クラスターURL",
-        "help": "ElasticsearchまたはOpenSearchのベースURLです。bulkのパスがない場合は追加されます。"
+        "label": "Cluster URL",
+        "help": "Elasticsearch or OpenSearch base URL. The bulk path is added when missing."
       },
       "username": {
-        "label": "ユーザー名",
-        "help": "Basic認証のユーザーです。空欄にすると認証情報をAPIキーとして送信します。"
+        "label": "Username",
+        "help": "Basic auth user. Leave empty to send the credential as an API key."
       },
       "credential": {
-        "label": "パスワードまたはAPIキー",
-        "help": "暗号化して保存され、再表示されません。空欄のままにすると保存済みの値を保持します。"
+        "label": "Password or API key",
+        "help": "Stored encrypted and never shown again. Leave blank to keep the stored value."
       },
       "index_elasticsearch": {
-        "label": "インデックス名",
-        "help": "インデックステンプレートに合うインデックスまたはデータストリームの名前です。{date}はUTCの日付になります。空欄なら既定値を使います。"
+        "label": "Index name",
+        "help": "Index or data stream name, matching your index template. Use {date} for the UTC day. Empty uses the default."
       }
     },
     "notificationChannel": {
       "kind": {
-        "label": "チャネルの種類",
-        "help": "アラートやデプロイ通知の送信先です。"
+        "label": "Channel type",
+        "help": "Where the alert or deploy notice is sent."
       },
       "name": {
-        "label": "名前",
-        "help": "ダッシュボードとCLIに表示される名前です。"
+        "label": "Name",
+        "help": "Display name shown in the dashboard and the CLI."
       },
       "notify_url_webhook": {
         "label": "Webhook URL",
-        "help": "送信される内容は、アプリ名、イメージ/タグ、成功または失敗、失敗時のエラーメッセージのみです。アプリについてそれ以外は送信しません。"
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "notify_url_email": {
-        "label": "通知先のメールアドレス",
-        "help": "送信される内容は、アプリ名、イメージ/タグ、成功または失敗、失敗時のエラーメッセージのみです。アプリについてそれ以外は送信しません。"
+        "label": "Notify email address",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "notify_url_ntfy": {
-        "label": "トピックURL",
-        "help": "送信される内容は、アプリ名、イメージ/タグ、成功または失敗、失敗時のエラーメッセージのみです。アプリについてそれ以外は送信しません。"
+        "label": "Topic URL",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "notify_url_gotify": {
-        "label": "メッセージ送信先URL",
-        "help": "送信される内容は、アプリ名、イメージ/タグ、成功または失敗、失敗時のエラーメッセージのみです。アプリについてそれ以外は送信しません。"
+        "label": "Message endpoint URL",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "notify_url_matrix": {
         "label": "Matrix homeserver URL",
@@ -249,251 +249,250 @@
         "help": "Server URL with the bot email and API key as user:password, plus a stream and optional topic query parameter. Percent-encode the @ in the bot email."
       },
       "pushover_user_key": {
-        "label": "Pushover ユーザーキー",
-        "help": "Pushover ダッシュボードに表示されるユーザーキーです。"
+        "label": "Pushover User Key",
+        "help": "Your user key from the Pushover dashboard."
       },
       "pushover_api_token": {
-        "label": "Pushover アプリケーションAPIトークン",
-        "help": "送信される内容は、アプリ名、イメージ/タグ、成功または失敗、失敗時のエラーメッセージのみです。アプリについてそれ以外は送信しません。"
+        "label": "Pushover Application API Token",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "pagerduty_routing_key": {
-        "label": "インテグレーション/ルーティングキー",
-        "help": "送信される内容は、アプリ名、イメージ/タグ、成功または失敗、失敗時のエラーメッセージのみです。アプリについてそれ以外は送信しません。"
+        "label": "Integration/Routing Key",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "resend_api_key": {
-        "label": "Resend APIキー",
-        "help": "メール送信の権限を持つAPIキーです。"
+        "label": "Resend API Key",
+        "help": "API key with permission to send email."
       },
       "resend_to": {
-        "label": "送信先メールアドレス",
-        "help": "アラートメールを受け取るアドレスです。"
+        "label": "Destination email address",
+        "help": "Address that receives the alert email."
       },
       "resend_from": {
-        "label": "送信元アドレス（任意）",
-        "help": "Resendで認証済みのドメインのアドレスです。空欄の場合は onboarding@resend.dev を使います。"
+        "label": "From address (optional)",
+        "help": "Sender on a domain you verified in Resend. Left blank, onboarding@resend.dev is used."
       },
       "opsgenie_api_key": {
-        "label": "Opsgenie APIキー",
-        "help": "送信される内容は、アプリ名、イメージ/タグ、成功または失敗、失敗時のエラーメッセージのみです。アプリについてそれ以外は送信しません。"
+        "label": "Opsgenie API Key",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "enabled": {
-        "label": "配信",
-        "help": "チャネルを削除せずに、通知の配信をオンまたは一時停止します。"
+        "label": "Delivery",
+        "help": "Send notifications here, or pause them without deleting the channel."
       },
       "notify_device_login": {
-        "label": "デバイスログインの通知",
-        "help": "CLIのログインが承認待ちのとき、リンクのみの通知を送ります。コードは含まれません。"
-      },
-      "notify_device_login_expired": {
-        "label": "期限切れデバイスログインの通知",
-        "help": "承認されないまま保留中のCLIログインが期限切れになったとき、リンクのみの通知を送ります。コードは含まれません。"
+        "label": "Device login alerts",
+        "help": "Link-only notice when a CLI login is waiting for approval. The code is never included."
       },
       "message_template": {
         "label": "Message text",
         "help": "Replaces the text of deploy and alert messages. Variables: {{app}}, {{author}}, {{commit}}, {{url}}, {{status}}, {{image}}, {{error}}, {{rule}}, {{resource}}, {{value}}. Leave empty for the default message."
+      },
+      "notify_device_login_expired": {
+        "label": "Expired device login alerts",
+        "help": "Link-only notice when a pending CLI login expires unapproved. The code is never included."
       }
     },
     "dnsProvider": {
       "provider": {
-        "label": "プロバイダー",
-        "help": "ドメインのレコードを管理しているDNSホストです。"
+        "label": "Provider",
+        "help": "DNS host that holds the records for your domain."
       },
       "cloudflare": {
         "token": {
-          "label": "Cloudflare APIトークン",
-          "help": "Zone:DNS:Edit 権限を持つスコープ付きAPIトークンです。グローバルAPIキーではありません。"
+          "label": "Cloudflare API token",
+          "help": "Scoped API token with Zone:DNS:Edit permission, not the global API key."
         }
       },
       "route53": {
         "access_key_id": {
-          "label": "AWS アクセスキーID",
-          "help": "ホストゾーンにアクセスできるIAMユーザーのアクセスキーIDです。"
+          "label": "AWS access key ID",
+          "help": "Access key ID of an IAM user with access to the hosted zone."
         },
         "secret_access_key": {
-          "label": "AWS シークレットアクセスキー",
-          "help": "暗号化して保存され、保存後は再表示されません。"
+          "label": "AWS secret access key",
+          "help": "Stored encrypted and never shown again."
         },
         "region": {
-          "label": "リージョン（任意）",
-          "help": "空欄の場合、AWS SDKの既定のリージョン解決順序が使われます。"
+          "label": "Region (optional)",
+          "help": "Left empty, the AWS SDK default region chain applies."
         },
         "hosted_zone_id": {
-          "label": "ホストゾーンID（任意）",
-          "help": "空欄の場合、ドメインに一致するゾーンを検索します。"
+          "label": "Hosted zone ID (optional)",
+          "help": "Left empty, the zone is found by matching the domain."
         }
       },
       "googlecloud": {
         "service_account_json": {
-          "label": "サービスアカウントのJSONキー",
-          "help": "Cloud DNSの管理者権限が必要です。保存後は再表示されません。"
+          "label": "Service account JSON key",
+          "help": "Needs Cloud DNS admin rights. Never shown again after saving."
         }
       }
     },
     "registryCredential": {
       "name": {
-        "label": "名前",
-        "help": "一覧に表示され、app.yaml から名前で参照されます。"
+        "label": "Name",
+        "help": "Shown in lists and referenced by name from app.yaml."
       },
       "registry_host": {
-        "label": "レジストリホスト",
-        "help": "レジストリのホスト名です。例: ghcr.io"
+        "label": "Registry host",
+        "help": "Hostname of the registry, for example ghcr.io."
       },
       "username": {
-        "label": "ユーザー名",
-        "help": "プライベートイメージの取得に使うアカウントです。"
+        "label": "Username",
+        "help": "Account used to pull private images."
       },
       "password": {
-        "label": "パスワード(またはアクセストークン)",
-        "help": "暗号化して保存され、再表示されません。"
+        "label": "Password (or access token)",
+        "help": "Stored encrypted and never shown again."
       },
       "expires_at": {
-        "label": "有効期限(任意)",
-        "help": "期限が分かっている場合のみ入力します。自動検出はできません。"
+        "label": "Expires (optional)",
+        "help": "Only if you already know the expiry. It cannot be detected automatically."
       }
     }
   },
   "logDrain": {
-    "advanced": "詳細設定: 認証ヘッダー (2 項目)",
+    "advanced": "Advanced: auth header (2 fields)",
     "typeSplunk": "Splunk HEC",
-    "splunkHint": "ログ行のバッチは Splunk HEC イベントとして送信されます。",
-    "typeElasticsearch": "Elasticsearch または OpenSearch",
-    "elasticsearchHint": "ログ行のバッチは bulk API で送信され、エラー時はバックオフして再試行します。",
-    "removeTitle": "ログドレインを削除しますか？",
-    "removeBody": "{{app}} のログは転送されなくなります。保存済みのトークンとヘッダー値は失われます。",
-    "removeConfirm": "ドレインを削除",
+    "splunkHint": "Each batch of log lines is sent as Splunk HEC events.",
+    "typeElasticsearch": "Elasticsearch or OpenSearch",
+    "elasticsearchHint": "Each batch of log lines is sent with the bulk API, retried with backoff on errors.",
+    "removeTitle": "Remove the log drain?",
+    "removeBody": "The logs of {{app}} stop being forwarded. The stored token and header value are lost.",
+    "removeConfirm": "Remove drain",
     "state": {
-      "ok": "配信中",
-      "failing": "失敗中",
-      "no_data": "まだ送信されていません"
+      "ok": "Delivering",
+      "failing": "Failing",
+      "no_data": "No lines sent yet"
     },
-    "lastSuccess": "最終配信 {{when}}",
-    "linesLost_one": "{{count}} 行が失われました",
-    "linesLost_other": "{{count}} 行が失われました",
-    "editSettings": "設定を編集",
-    "sentTo": "{{name}} に送信済みです",
-    "notSentTo": "{{name}} には送信されていません",
-    "sendThere": "このアプリもそこに送る",
-    "useOnOthers": "他のアプリにも使う",
-    "applyHint": "対象アプリの既存のログ転送は置き換えられます。",
-    "selectAll": "すべて選択",
-    "apply": "{{count}} 件に適用",
-    "applying": "適用中...",
-    "applyClose": "完了",
-    "applied": "{{count}} 個のアプリに設定しました。",
-    "applyFailed": "設定できなかったアプリ: {{apps}}",
-    "targetRequired": "送信先が必要です。",
-    "httpNeedsUrl": "HTTP ドレインには、ログ行を POST する URL が必要です。",
-    "saved": "ログドレインを保存しました。",
-    "paused": "ログドレインを一時停止しました。",
-    "forwarding": "{{app}} のログはこの送信先に転送されます。",
-    "configuredNotSent": "{{app}} のログはこの送信先に設定されていますが、現在は送信されていません。",
-    "saveFailed": "ログドレインを保存できませんでした。",
-    "removed": "ログドレインを削除しました。",
-    "noLonger": "{{app}} のログは外部に転送されなくなりました。",
-    "removeFailed": "ログドレインを削除できませんでした。",
-    "title": "ログドレイン",
-    "description": "上の組み込みログストアに加えて、このアプリのコンテナログを外部の HTTP エンドポイントまたは syslog サーバーに転送します。",
-    "httpWebhook": "HTTP Webhook",
+    "lastSuccess": "Last delivery {{when}}",
+    "editSettings": "Edit settings",
+    "sentTo": "Already sent to {{name}}",
+    "notSentTo": "Not sent to {{name}}",
+    "sendThere": "Send this app there too",
+    "useOnOthers": "Use it on other apps",
+    "applyHint": "This replaces any log drain those apps already have.",
+    "selectAll": "Select all",
+    "apply": "Apply to {{count}}",
+    "applying": "Applying...",
+    "applyClose": "Done",
+    "applied": "Drain set on {{count}} apps.",
+    "applyFailed": "Could not set the drain on: {{apps}}",
+    "targetRequired": "Target required.",
+    "httpNeedsUrl": "An HTTP drain needs a URL to POST log lines to.",
+    "saved": "Log drain saved.",
+    "paused": "Log drain paused.",
+    "forwarding": "{{app}}'s logs now forward to this sink.",
+    "configuredNotSent": "{{app}}'s logs are configured for, but not currently sent to, this sink.",
+    "saveFailed": "Could not save log drain.",
+    "removed": "Log drain removed.",
+    "noLonger": "{{app}}'s logs are no longer forwarded externally.",
+    "removeFailed": "Could not remove log drain.",
+    "title": "Log drain",
+    "description": "Forward this app's container logs to an external HTTP endpoint or syslog server, in addition to the built-in log store above.",
+    "httpWebhook": "HTTP webhook",
     "syslog": "Syslog",
-    "localSyslog": "ローカル syslog デーモン",
-    "updateFailed": "ログドレインを更新できませんでした。",
-    "enabledAria": "ログドレインを有効化",
-    "sinkType": "送信先の種類",
-    "endpointUrl": "エンドポイント URL",
-    "hecUrl": "HEC エンドポイント URL",
-    "clusterUrl": "クラスター URL",
-    "syslogAddress": "syslog アドレス",
-    "authHeaderName": "認証ヘッダー名",
-    "authHeaderValue": "認証ヘッダーの値",
-    "username": "ユーザー名",
-    "password": "パスワードまたは API キー",
-    "hecToken": "HEC トークン",
-    "indexName": "インデックス名",
-    "index": "インデックス",
-    "udpPlaceholder": "udp://logs.example.com:514（ローカルは空欄）",
-    "postedHint": "ログ行はバッチごとに JSON 配列としてここに POST されます。",
-    "syslogHint": "network://host:port の形式（例: udp://logs.example.com:514）。空欄の場合はこのノードのローカル syslog デーモンに書き込みます。",
-    "saving": "保存中...",
-    "update": "更新",
-    "save": "保存",
-    "removing": "削除中...",
-    "remove": "削除"
+    "localSyslog": "local syslog daemon",
+    "updateFailed": "Could not update log drain.",
+    "enabledAria": "Log drain enabled",
+    "sinkType": "Sink type",
+    "endpointUrl": "Endpoint URL",
+    "hecUrl": "HEC endpoint URL",
+    "clusterUrl": "Cluster URL",
+    "syslogAddress": "Syslog address",
+    "authHeaderName": "Auth header name",
+    "authHeaderValue": "Auth header value",
+    "username": "Username",
+    "password": "Password or API key",
+    "hecToken": "HEC token",
+    "indexName": "Index name",
+    "index": "Index",
+    "udpPlaceholder": "udp://logs.example.com:514 (blank for local)",
+    "postedHint": "Each batch of log lines is POSTed here as a JSON array.",
+    "syslogHint": "network://host:port, e.g. udp://logs.example.com:514. Leave blank to write to this node’s local syslog daemon.",
+    "saving": "Saving...",
+    "update": "Update",
+    "save": "Save",
+    "removing": "Removing...",
+    "remove": "Remove",
+    "linesLost_other": "{{count}} lines lost"
   },
   "agentListing": {
-    "title": "コーディングエージェントに追加",
-    "description": "MCPサーバーの設定をそのままコピーできます。トークンは環境変数への参照で、値は含まれません。",
-    "client": "クライアント",
-    "stdio": "ローカルサーバー (stdio)",
-    "http": "リモートエンドポイント (HTTP、mcp-http 機能が必要)",
-    "hint": "同じスニペットの出力: {{cli}} mcp print-config {{client}}"
+    "title": "Add to your coding agent",
+    "description": "Copy a ready config for the MCP server. The token is an environment variable reference, never a value.",
+    "client": "Client",
+    "stdio": "Local server (stdio)",
+    "http": "Remote endpoint (HTTP, needs the mcp-http feature)",
+    "hint": "Print the same snippet with: {{cli}} mcp print-config {{client}}"
   },
   "dates": {
-    "title": "{{name}} の日付",
-    "description": "Levelrail はこれらの日付をもとに通知します。プロバイダー側は何も変わりません。",
-    "expires": "有効期限",
-    "rotate": "ローテーション予定日",
-    "clear": "クリア",
-    "clearNamed": "{{field}} をクリア",
-    "save": "保存",
-    "cancel": "キャンセル"
+    "title": "Dates for {{name}}",
+    "description": "Levelrail reminds you by these dates. Nothing changes at the provider.",
+    "expires": "Expires on",
+    "rotate": "Rotate after",
+    "clear": "Clear",
+    "clearNamed": "Clear {{field}}",
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "browserPush": {
-    "label": "ブラウザープッシュ",
-    "enable": "ブラウザープッシュを有効化",
-    "enabling": "有効化しています...",
-    "enabled": "このブラウザーで有効です",
-    "ready": "準備完了",
-    "noKey": "このコントロールプレーンではブラウザープッシュが設定されていません(マスターキーが未設定です)。",
-    "notConfigured": "このコントロールプレーンではブラウザープッシュが設定されていません。",
-    "blocked": "ブラウザーの設定でこのサイトの通知がブロックされています。",
-    "notGranted": "通知の許可が得られませんでした。",
-    "unusable": "ブラウザーが使用できるプッシュ購読を返しませんでした。",
-    "hint": "ダッシュボードのタブを開いていないときや別の画面でも、このブラウザーに通知します。HTTPS(またはlocalhost)でのみ動作します。"
+    "label": "Browser push",
+    "enable": "Enable browser push",
+    "enabling": "Enabling...",
+    "enabled": "Enabled on this browser",
+    "ready": "Ready",
+    "noKey": "Browser push is not configured on this control plane (no master key set).",
+    "notConfigured": "Browser push is not configured on this control plane.",
+    "blocked": "Notifications are blocked for this site in your browser settings.",
+    "notGranted": "Notification permission was not granted.",
+    "unusable": "Browser did not return a usable push subscription.",
+    "hint": "Notifies this browser even when no dashboard tab is open or focused. Works only over HTTPS (or localhost)."
   },
   "pushDevices": {
-    "title": "プッシュが有効なデバイス",
-    "loading": "デバイスを読み込んでいます...",
-    "loadError": "デバイスを読み込めませんでした。",
-    "empty": "デバイスはまだありません。通知を受け取るブラウザーまたはスマートフォンでこのダッシュボードを開き、ブラウザープッシュを有効にしてください。",
-    "unknown": "不明なデバイス",
-    "added": "追加日 {{date}}",
-    "remove": "削除",
-    "removeLabel": "{{device}} を削除",
-    "confirmTitle": "このデバイスを削除しますか？",
-    "confirmBody": "{{device}} にはプッシュ通知が届かなくなります。再び追加するには、そのデバイスでブラウザープッシュを有効にしてください。",
-    "confirm": "デバイスを削除",
-    "removing": "削除しています..."
+    "title": "Devices with push enabled",
+    "loading": "Loading devices...",
+    "loadError": "Could not load devices.",
+    "empty": "No devices yet. Open this dashboard on the browser or phone that should get alerts, then enable browser push there.",
+    "unknown": "Unknown device",
+    "added": "Added {{date}}",
+    "remove": "Remove",
+    "removeLabel": "Remove {{device}}",
+    "confirmTitle": "Remove this device?",
+    "confirmBody": "{{device}} will stop getting push alerts. Enable browser push on it again to add it back.",
+    "confirm": "Remove device",
+    "removing": "Removing..."
   },
   "pushPrefs": {
-    "events": "通知する内容",
+    "events": "Notify me about",
     "event": {
-      "alert": "アラート",
-      "deploy": "デプロイ",
-      "pipeline": "パイプライン",
-      "form": "フォーム送信",
-      "server": "サーバーとセキュリティ"
+      "alert": "Alerts",
+      "deploy": "Deploys",
+      "pipeline": "Pipelines",
+      "form": "Form submissions",
+      "server": "Server and security"
     },
-    "title": "ブラウザ通知の設定",
-    "description": "あなたにのみ適用されます。デプロイの承認依頼とあなた宛ての通知は常に届きます。",
-    "severity": "通知するアラート",
+    "title": "Your browser notifications",
+    "description": "Only affects you. Deploy approvals and notices sent to you always arrive.",
+    "severity": "Alerts from",
     "level": {
-      "all": "すべて",
-      "warning": "警告以上",
-      "critical": "重大のみ"
+      "all": "All",
+      "warning": "Warning and up",
+      "critical": "Critical only"
     },
-    "projects": "通知を受け取るプロジェクト"
+    "projects": "Projects to notify me about"
   },
   "appCard": {
-    "title": "サードパーティツール",
-    "attach": "連携を追加",
-    "emptyTitle": "連携はありません",
-    "emptyDescription": "PostHog や Sentry などの厳選ツールを追加すると、デプロイ時に環境変数が自動で注入されます。",
-    "detached": "連携を解除しました。",
-    "detachedDescription": "{{name}} の環境変数は {{app}} の次回デプロイで削除されます。",
-    "detachFailed": "連携を解除できませんでした。",
-    "detachTitle": "連携を解除しますか?",
-    "detachDescription": "{{app}} は次回のコンテナ起動から {{name}} の環境変数を受け取りません。{{name}} 側は何も変わりません。",
-    "detach": "解除",
-    "detaching": "解除中..."
+    "title": "Third-party tools",
+    "attach": "Attach integration",
+    "emptyTitle": "No integrations attached",
+    "emptyDescription": "Attach PostHog, Sentry, and other curated tools to inject their env vars automatically at deploy time.",
+    "detached": "Integration detached.",
+    "detachedDescription": "{{name}}'s env vars are removed at {{app}}'s next deploy.",
+    "detachFailed": "Could not detach integration.",
+    "detachTitle": "Detach integration?",
+    "detachDescription": "{{app}} stops receiving {{name}}'s env vars at its next container start. Nothing on {{name}}'s own side is changed.",
+    "detach": "Detach",
+    "detaching": "Detaching..."
   }
 }
