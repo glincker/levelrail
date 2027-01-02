@@ -1,13 +1,13 @@
 {
-  "label": "Abas do inspetor",
-  "summary": "Resumo",
+  "label": "Inspector tabs",
+  "summary": "Summary",
   "tab": {
-    "overview": "Visão geral",
-    "deploys": "Implantações",
+    "overview": "Overview",
+    "deploys": "Deploys",
     "logs": "Logs",
-    "environment": "Ambiente",
-    "domains": "Domínios",
-    "metrics": "Métricas",
-    "deploy-settings": "Configurações"
+    "environment": "Environment",
+    "domains": "Domains",
+    "metrics": "Metrics",
+    "deploy-settings": "Settings"
   }
 }
