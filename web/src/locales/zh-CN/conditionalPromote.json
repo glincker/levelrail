@@ -1,8 +1,8 @@
 {
-  "title": "稍后提升，仅当应用保持健康",
-  "when": "时间",
-  "healthy": "至少保持健康（分钟）",
-  "submit": "计划",
-  "done": "已计划。如果应用变为不健康或被重新部署，将取消并发出报告。",
-  "past": "请选择将来的时间。"
+  "title": "Promote later, only if it stays healthy",
+  "when": "When",
+  "healthy": "Healthy for at least (minutes)",
+  "submit": "Schedule",
+  "done": "Scheduled. It is canceled and reported if the app turns unhealthy or is redeployed.",
+  "past": "Pick a time in the future."
 }
