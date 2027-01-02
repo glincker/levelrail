@@ -1,7 +1,7 @@
 {
   "nodeCert": {
-    "button": "Renovar certificado",
-    "label": "Renovar el certificado del agente de {{name}}",
-    "requested": "Renovación solicitada"
+    "button": "Renew certificate",
+    "label": "Renew the agent certificate of {{name}}",
+    "requested": "Renewal requested"
   }
 }
