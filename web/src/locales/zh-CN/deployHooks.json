@@ -1,21 +1,21 @@
 {
-  "title": "部署钩子",
-  "description": "部署时在容器内运行的 Shell 命令。部署前钩子失败会阻止切换；部署后钩子失败会被报告，但不会回滚已经健康的部署。",
+  "title": "Deploy hooks",
+  "description": "Shell commands run inside the container at deploy time. A failing pre-deploy hook blocks cutover; a failing post-deploy hook is reported but does not roll back an already-healthy deploy.",
   "pre": {
-    "label": "部署前命令",
-    "help": "在新容器接收流量之前运行。退出码非零会阻止部署。",
-    "lastRun": "上次部署前运行"
+    "label": "Pre-deploy command",
+    "help": "Runs before the new container receives traffic. A nonzero exit code blocks the deploy.",
+    "lastRun": "Last pre-deploy run"
   },
   "post": {
-    "label": "部署后命令",
-    "help": "在新容器完全上线后运行。退出码非零会被报告，但不会撤销部署。",
-    "lastRun": "上次部署后运行"
+    "label": "Post-deploy command",
+    "help": "Runs once the new container is fully live. A nonzero exit code is reported but never undoes the deploy.",
+    "lastRun": "Last post-deploy run"
   },
-  "neverRun": "{{label}}：尚未运行。",
-  "success": "成功",
-  "failed": "失败（退出码 {{code}}）",
-  "ranAt": "于 {{time}}",
-  "save": "保存部署钩子",
-  "saving": "正在保存...",
-  "saved": "部署钩子已保存。"
+  "neverRun": "{{label}}: never run yet.",
+  "success": "success",
+  "failed": "failed (exit {{code}})",
+  "ranAt": "at {{time}}",
+  "save": "Save deploy hooks",
+  "saving": "Saving...",
+  "saved": "Deploy hooks saved."
 }
