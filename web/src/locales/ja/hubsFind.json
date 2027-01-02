@@ -1,29 +1,29 @@
 {
   "variables": {
-    "search": "変数やプロジェクトを検索",
-    "gapsOnly": "不足のみ",
-    "gaps_other": "不足 {{count}} 件",
-    "unavailable": "取得できません",
-    "noMatch": "一致するものはありません。",
-    "linkTo": "{{key}} へのリンク",
-    "secret": "シークレット",
-    "fromOrg": "組織",
-    "fromProject": "プロジェクト",
-    "missing": "{{env}}: 未設定",
-    "set": "{{env}}: 設定済み",
-    "inherited": "{{env}}: 継承",
-    "addTo": "{{env}} に {{key}} を追加",
-    "value": "{{env}} の {{key}} の値",
-    "save": "保存",
-    "saving": "保存中",
-    "cancel": "キャンセル"
+    "search": "Search variables or projects",
+    "gapsOnly": "Only gaps",
+    "unavailable": "Unavailable",
+    "noMatch": "Nothing matches.",
+    "linkTo": "Link to {{key}}",
+    "secret": "Secret",
+    "fromOrg": "Organization",
+    "fromProject": "Project",
+    "missing": "{{env}}: missing",
+    "set": "{{env}}: set",
+    "inherited": "{{env}}: inherited",
+    "addTo": "Add {{key}} to {{env}}",
+    "value": "Value of {{key}} in {{env}}",
+    "save": "Save",
+    "saving": "Saving",
+    "cancel": "Cancel",
+    "gaps_other": "{{count}} gaps"
   },
   "sources": {
-    "search": "プロバイダーを検索",
-    "attentionOnly": "要対応",
-    "attention_other": "要対応 {{count}} 件",
-    "noMatch": "一致するものはありません。",
-    "connect": "接続",
-    "reconnect": "再接続"
+    "search": "Search providers",
+    "attentionOnly": "Needs attention",
+    "noMatch": "Nothing matches.",
+    "connect": "Connect",
+    "reconnect": "Reconnect",
+    "attention_other": "{{count}} need attention"
   }
 }
