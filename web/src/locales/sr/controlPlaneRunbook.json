@@ -1,0 +1,10 @@
+{
+  "title": "Recovery runbook",
+  "description": "Step by step restore guide built from this install's apps, databases and backups.",
+  "show": "Show",
+  "hide": "Hide",
+  "copy": "Copy",
+  "copied": "Copied",
+  "loading": "Building the runbook...",
+  "generated": "Generated {{when}}"
+}
