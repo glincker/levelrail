@@ -1,8 +1,8 @@
 {
-  "resolveTitle": "{{name}} を解決しますか？",
-  "resolveBody": "インシデントは解決済みになります。公開されている場合は、公開ステータスページにも反映されます。",
-  "resolveConfirm": "インシデントを解決",
-  "postUpdate": "公開アップデートを投稿",
-  "noMatch": "このフィルターに一致するインシデントはありません。",
-  "clearFilters": "フィルターを解除"
+  "resolveTitle": "Resolve {{name}}?",
+  "resolveBody": "The incident is marked resolved. If it is published, the public status page changes too.",
+  "resolveConfirm": "Resolve incident",
+  "postUpdate": "Post a public update",
+  "noMatch": "No incidents match these filters.",
+  "clearFilters": "Clear filters"
 }
