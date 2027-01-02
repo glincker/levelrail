@@ -1,144 +1,144 @@
 {
-  "title": "Интеграции",
+  "title": "Integrations",
   "channelKind": {
-    "generic": "Обычный webhook",
-    "email": "Электронная почта",
-    "webpush": "Push-уведомления браузера"
+    "generic": "Generic webhook",
+    "email": "Email",
+    "webpush": "Browser push"
   },
-  "description": "Все подключенные сервисы, их состояние и срок действия, а также где добавить новые.",
-  "retry": "Повторить",
-  "loadFailed": "Не удалось загрузить подключения.",
+  "description": "Every connected service, its health and expiry, and where to add more.",
+  "retry": "Retry",
+  "loadFailed": "Could not load connections.",
   "connected": {
-    "title": "Подключено"
+    "title": "Connected"
   },
   "empty": {
-    "title": "Пока ничего не подключено",
-    "description": "Подключите git-хост, реестр или канал уведомлений из каталога ниже.",
-    "intro": "Подключите git-хост, реестр или канал уведомлений ниже, чтобы начать.",
-    "noMatch": "Нет подключений, подходящих под эти фильтры."
+    "title": "Nothing connected yet",
+    "description": "Connect a git host, registry or notification channel from the catalogue below.",
+    "intro": "Connect a git host, registry or notification channel below to get started.",
+    "noMatch": "No connections match these filters."
   },
   "filters": {
-    "searchLabel": "Поиск подключений",
-    "searchPlaceholder": "Поиск по имени, аккаунту или хосту",
-    "kind": "Тип",
-    "scope": "Область",
-    "health": "Состояние",
-    "allKinds": "Все типы",
-    "allScopes": "Все области",
-    "allHealth": "Любое состояние",
-    "clear": "Сбросить фильтры"
+    "searchLabel": "Search connections",
+    "searchPlaceholder": "Search by name, account or host",
+    "kind": "Kind",
+    "scope": "Scope",
+    "health": "Health",
+    "allKinds": "All kinds",
+    "allScopes": "All scopes",
+    "allHealth": "Any health",
+    "clear": "Clear filters"
   },
   "kinds": {
     "git": "Git",
-    "registry": "Реестры",
-    "notify": "Уведомления",
-    "secret": "Секреты",
+    "registry": "Registries",
+    "notify": "Notifications",
+    "secret": "Secrets",
     "dns": "DNS",
-    "cloud": "Облако",
-    "webhook": "Вебхуки"
+    "cloud": "Cloud",
+    "webhook": "Webhooks"
   },
   "scopes": {
-    "instance": "Экземпляр",
-    "org": "Организация",
-    "app": "Приложение"
+    "instance": "Instance",
+    "org": "Org",
+    "app": "App"
   },
   "health": {
-    "ok": "Исправно",
-    "degraded": "Деградация",
-    "needs_reconnect": "Нужно переподключить",
-    "expired": "Истекло",
-    "unknown": "Не проверено"
+    "ok": "Healthy",
+    "degraded": "Degraded",
+    "needs_reconnect": "Needs reconnect",
+    "expired": "Expired",
+    "unknown": "Not checked"
   },
   "authMethods": {
-    "app_install": "Установка приложения",
+    "app_install": "App install",
     "oauth": "OAuth",
-    "token": "Токен",
+    "token": "Token",
     "workload_identity": "Workload identity",
-    "url_secret": "Секретный URL"
+    "url_secret": "Secret URL"
   },
   "categories": {
     "git": "Git",
-    "registry": "Реестры",
-    "notify": "Уведомления",
-    "secret": "Секреты",
+    "registry": "Registries",
+    "notify": "Notifications",
+    "secret": "Secrets",
     "dns": "DNS",
-    "cloud": "Облако",
-    "webhook": "Вебхуки",
-    "ci": "Идентичность CI",
-    "observability": "Наблюдаемость",
-    "addon": "Дополнения приложений"
+    "cloud": "Cloud",
+    "webhook": "Webhooks",
+    "ci": "CI identity",
+    "observability": "Observability",
+    "addon": "App add-ons"
   },
   "methods": {
-    "one_click": "В один клик",
-    "guided_oauth": "OAuth с помощником",
-    "token": "Токен",
-    "settings_page": "Страница настроек"
+    "one_click": "One click",
+    "guided_oauth": "Guided OAuth",
+    "token": "Token",
+    "settings_page": "Settings page"
   },
   "connect": {
-    "one_click": "Подключить",
-    "guided_oauth": "Настроить",
-    "token": "Добавить токен",
-    "settings_page": "Открыть"
+    "one_click": "Connect",
+    "guided_oauth": "Set up",
+    "token": "Add token",
+    "settings_page": "Open"
   },
   "card": {
-    "lastUsed": "Использовано {{when}}",
-    "neverUsed": "Не использовалось",
-    "default": "По умолчанию",
-    "manage": "Управление",
-    "reconnect": "Переподключить",
-    "manageNamed": "Управление {{name}}",
-    "reconnectNamed": "Переподключить {{name}}",
-    "bound_one": "{{count}} привязка",
-    "bound_few": "{{count}} привязки",
-    "bound_many": "{{count}} привязок",
-    "bound_other": "{{count}} привязки",
-    "bind": "Привязать",
-    "unbind": "Отвязать",
-    "bindNamed": "Привязать {{name}}",
-    "unbindNamed": "Отвязать {{name}}",
-    "dates": "Задать даты",
-    "datesNamed": "Задать даты для {{name}}",
-    "rotateAfter": "Сменить после {{date}}"
+    "lastUsed": "Used {{when}}",
+    "neverUsed": "Never used",
+    "default": "Default",
+    "manage": "Manage",
+    "reconnect": "Reconnect",
+    "manageNamed": "Manage {{name}}",
+    "reconnectNamed": "Reconnect {{name}}",
+    "bind": "Bind",
+    "unbind": "Unbind",
+    "bindNamed": "Bind {{name}}",
+    "unbindNamed": "Unbind {{name}}",
+    "dates": "Set dates",
+    "datesNamed": "Set dates for {{name}}",
+    "rotateAfter": "Rotate after {{date}}",
+    "bound_one": "{{count}} binding",
+    "bound_few": "{{count}} bindings",
+    "bound_many": "{{count}} bindings",
+    "bound_other": "{{count}} bindings"
   },
   "expiry": {
-    "expiresToday": "Истекает сегодня",
-    "autoRenew": "продлевается автоматически",
-    "expiresInDays_one": "Истекает через {{count}} день",
-    "expiresInDays_few": "Истекает через {{count}} дня",
-    "expiresInDays_many": "Истекает через {{count}} дней",
-    "expiresInDays_other": "Истекает через {{count}} дня",
-    "expiredDaysAgo_one": "Истекло {{count}} день назад",
-    "expiredDaysAgo_few": "Истекло {{count}} дня назад",
-    "expiredDaysAgo_many": "Истекло {{count}} дней назад",
-    "expiredDaysAgo_other": "Истекло {{count}} дня назад"
+    "expiresToday": "Expires today",
+    "autoRenew": "auto renews",
+    "expiresInDays_one": "Expires in {{count}} day",
+    "expiresInDays_few": "Expires in {{count}} days",
+    "expiresInDays_many": "Expires in {{count}} days",
+    "expiresInDays_other": "Expires in {{count}} days",
+    "expiredDaysAgo_one": "Expired {{count}} day ago",
+    "expiredDaysAgo_few": "Expired {{count}} days ago",
+    "expiredDaysAgo_many": "Expired {{count}} days ago",
+    "expiredDaysAgo_other": "Expired {{count}} days ago"
   },
   "attention": {
-    "title_one": "{{count}} подключение требует внимания",
-    "title_few": "{{count}} подключения требуют внимания",
-    "title_many": "{{count}} подключений требуют внимания",
-    "title_other": "{{count}} подключения требуют внимания"
+    "title_one": "{{count}} connection needs attention",
+    "title_few": "{{count}} connections need attention",
+    "title_many": "{{count}} connections need attention",
+    "title_other": "{{count}} connections need attention"
   },
   "catalog": {
-    "title": "Добавить интеграцию",
-    "description": "Каждая кнопка открывает страницу, которая управляет этим подключением.",
-    "empty": "Нет доступных интеграций.",
-    "loadFailed": "Не удалось загрузить каталог.",
-    "connectNamed": "Подключить {{name}}"
+    "title": "Add an integration",
+    "description": "Each button opens the page that owns that connection.",
+    "empty": "No integrations are available.",
+    "loadFailed": "Could not load the catalogue.",
+    "connectNamed": "Connect {{name}}"
   },
   "wizard": {
-    "title": "Интеграция",
-    "description": "Подключите git-хост, реестр, канал уведомлений или облачный аккаунт."
+    "title": "Integration",
+    "description": "Connect a git host, registry, notifier or cloud account."
   },
   "infra": {
-    "title": "Облако и инфраструктура",
-    "cloud": "Облачные провайдеры",
-    "cloudAll": "Облачные провайдеры",
-    "manage": "Управление",
-    "manageNamed": "Управление {{name}}",
+    "title": "Cloud and infrastructure",
+    "cloud": "Cloud providers",
+    "cloudAll": "Cloud providers",
+    "manage": "Manage",
+    "manageNamed": "Manage {{name}}",
     "status": {
-      "connected": "Подключено",
-      "not_connected": "Не подключено",
-      "test_failed": "Тест не пройден"
+      "connected": "Connected",
+      "not_connected": "Not connected",
+      "test_failed": "Test failed"
     },
     "providers": {
       "oracle": "Oracle Cloud",
@@ -149,111 +149,111 @@
       "digitalocean": "DigitalOcean"
     },
     "clusters": {
-      "title": "Кластеры Kubernetes",
-      "off": "Не включено",
-      "connected_one": "Подключен {{count}} кластер",
-      "connected_few": "Подключено {{count}} кластера",
-      "connected_many": "Подключено {{count}} кластеров",
-      "connected_other": "Подключено {{count}} кластера"
+      "title": "Kubernetes clusters",
+      "off": "Not enabled",
+      "connected_one": "{{count}} cluster connected",
+      "connected_few": "{{count}} clusters connected",
+      "connected_many": "{{count}} clusters connected",
+      "connected_other": "{{count}} clusters connected"
     },
     "links": {
       "git": {
         "title": "Git",
-        "hint": "GitHub, GitLab и другие хосты"
+        "hint": "GitHub, GitLab and other hosts"
       },
       "dns": {
         "title": "DNS",
-        "hint": "Провайдеры, управляющие вашими зонами"
+        "hint": "Providers that manage your zones"
       },
       "tunnels": {
-        "title": "Туннели",
-        "hint": "Доступ к серверам без открытых портов"
+        "title": "Tunnels",
+        "hint": "Reach servers without open ports"
       },
       "notifications": {
-        "title": "Уведомления",
-        "hint": "Каналы для оповещений и событий"
+        "title": "Notifications",
+        "hint": "Channels for alerts and events"
       }
     }
   },
   "fields": {
     "logDrain": {
       "type": {
-        "label": "Тип приемника",
-        "help": "Куда отправляются логи: на HTTP-адрес или в syslog."
+        "label": "Sink type",
+        "help": "Where the logs are sent: an HTTP endpoint or syslog."
       },
       "target_http": {
-        "label": "URL получателя",
-        "help": "HTTP URL, принимающий поток логов."
+        "label": "Endpoint URL",
+        "help": "HTTP URL that receives the log stream."
       },
       "target_syslog": {
-        "label": "Адрес syslog",
-        "help": "Адрес syslog в виде network://host:port. Оставьте пустым для локального syslog."
+        "label": "Syslog address",
+        "help": "Syslog address as network://host:port. Leave empty for local syslog."
       },
       "header_name": {
-        "label": "Имя заголовка авторизации",
-        "help": "Необязательный заголовок, отправляемый с каждой пачкой, например Authorization или X-Api-Key."
+        "label": "Auth header name",
+        "help": "Optional header sent with every batch, for example Authorization or X-Api-Key."
       },
       "header_value": {
-        "label": "Значение заголовка авторизации",
-        "help": "Хранится в зашифрованном виде и больше не показывается. Оставьте пустым, чтобы сохранить текущее значение."
+        "label": "Auth header value",
+        "help": "Stored encrypted and never shown again. Leave blank to keep the stored value."
       },
       "enabled": {
-        "label": "Пересылка",
-        "help": "Включайте пересылку или приостанавливайте ее, не теряя настройки."
+        "label": "Forwarding",
+        "help": "Turn forwarding on or pause it without losing the settings."
       },
       "target_splunk": {
-        "label": "URL конечной точки HEC",
-        "help": "URL Splunk HTTP Event Collector. Путь для событий добавляется, если его нет."
+        "label": "HEC endpoint URL",
+        "help": "Splunk HTTP Event Collector URL. The event path is added when missing."
       },
       "token": {
-        "label": "Токен HEC",
-        "help": "Хранится в зашифрованном виде и больше не показывается. Оставьте пустым, чтобы сохранить текущее значение."
+        "label": "HEC token",
+        "help": "Stored encrypted and never shown again. Leave blank to keep the stored value."
       },
       "index": {
-        "label": "Индекс",
-        "help": "Необязательный индекс Splunk для событий."
+        "label": "Index",
+        "help": "Optional Splunk index for the events."
       },
       "target_elasticsearch": {
-        "label": "URL кластера",
-        "help": "Базовый URL Elasticsearch или OpenSearch. Путь bulk добавляется, если его нет."
+        "label": "Cluster URL",
+        "help": "Elasticsearch or OpenSearch base URL. The bulk path is added when missing."
       },
       "username": {
-        "label": "Имя пользователя",
-        "help": "Пользователь для basic auth. Оставьте пустым, чтобы передавать учётные данные как API-ключ."
+        "label": "Username",
+        "help": "Basic auth user. Leave empty to send the credential as an API key."
       },
       "credential": {
-        "label": "Пароль или API-ключ",
-        "help": "Хранится в зашифрованном виде и больше не показывается. Оставьте пустым, чтобы сохранить текущее значение."
+        "label": "Password or API key",
+        "help": "Stored encrypted and never shown again. Leave blank to keep the stored value."
       },
       "index_elasticsearch": {
-        "label": "Имя индекса",
-        "help": "Имя индекса или потока данных, соответствующее шаблону индекса. Используйте {date} для даты по UTC. Если пусто, берётся значение по умолчанию."
+        "label": "Index name",
+        "help": "Index or data stream name, matching your index template. Use {date} for the UTC day. Empty uses the default."
       }
     },
     "notificationChannel": {
       "kind": {
-        "label": "Тип канала",
-        "help": "Куда отправляется оповещение или уведомление о деплое."
+        "label": "Channel type",
+        "help": "Where the alert or deploy notice is sent."
       },
       "name": {
-        "label": "Название",
-        "help": "Отображаемое имя в панели и CLI."
+        "label": "Name",
+        "help": "Display name shown in the dashboard and the CLI."
       },
       "notify_url_webhook": {
-        "label": "URL вебхука",
-        "help": "Что отправляется: имя приложения, образ и тег, успех или ошибка, а при ошибке текст ошибки. Больше ничего о вашем приложении."
+        "label": "Webhook URL",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "notify_url_email": {
-        "label": "Email для уведомлений",
-        "help": "Что отправляется: имя приложения, образ и тег, успех или ошибка, а при ошибке текст ошибки. Больше ничего о вашем приложении."
+        "label": "Notify email address",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "notify_url_ntfy": {
-        "label": "URL топика",
-        "help": "Что отправляется: имя приложения, образ и тег, успех или ошибка, а при ошибке текст ошибки. Больше ничего о вашем приложении."
+        "label": "Topic URL",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "notify_url_gotify": {
-        "label": "URL эндпоинта сообщений",
-        "help": "Что отправляется: имя приложения, образ и тег, успех или ошибка, а при ошибке текст ошибки. Больше ничего о вашем приложении."
+        "label": "Message endpoint URL",
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "notify_url_matrix": {
         "label": "Matrix homeserver URL",
@@ -265,252 +265,252 @@
       },
       "pushover_user_key": {
         "label": "Pushover User Key",
-        "help": "Ваш пользовательский ключ из панели Pushover."
+        "help": "Your user key from the Pushover dashboard."
       },
       "pushover_api_token": {
         "label": "Pushover Application API Token",
-        "help": "Что отправляется: имя приложения, образ и тег, успех или ошибка, а при ошибке текст ошибки. Больше ничего о вашем приложении."
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "pagerduty_routing_key": {
         "label": "Integration/Routing Key",
-        "help": "Что отправляется: имя приложения, образ и тег, успех или ошибка, а при ошибке текст ошибки. Больше ничего о вашем приложении."
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "resend_api_key": {
         "label": "Resend API Key",
-        "help": "API-ключ с правом отправлять email."
+        "help": "API key with permission to send email."
       },
       "resend_to": {
-        "label": "Email получателя",
-        "help": "Адрес, на который приходит письмо с оповещением."
+        "label": "Destination email address",
+        "help": "Address that receives the alert email."
       },
       "resend_from": {
-        "label": "Адрес отправителя (необязательно)",
-        "help": "Отправитель на домене, подтвержденном в Resend. Если пусто, используется onboarding@resend.dev."
+        "label": "From address (optional)",
+        "help": "Sender on a domain you verified in Resend. Left blank, onboarding@resend.dev is used."
       },
       "opsgenie_api_key": {
         "label": "Opsgenie API Key",
-        "help": "Что отправляется: имя приложения, образ и тег, успех или ошибка, а при ошибке текст ошибки. Больше ничего о вашем приложении."
+        "help": "What gets sent: app name, image/tag, success or failure, and the error message on failure. Nothing else about your app."
       },
       "enabled": {
-        "label": "Доставка",
-        "help": "Отправляйте сюда уведомления или приостанавливайте их, не удаляя канал."
+        "label": "Delivery",
+        "help": "Send notifications here, or pause them without deleting the channel."
       },
       "notify_device_login": {
-        "label": "Оповещения о входе с устройства",
-        "help": "Уведомление только со ссылкой, когда вход через CLI ждет подтверждения. Код никогда не включается."
-      },
-      "notify_device_login_expired": {
-        "label": "Оповещения об истекшем входе с устройства",
-        "help": "Уведомление только со ссылкой, когда ожидающий вход через CLI истек без подтверждения. Код никогда не включается."
+        "label": "Device login alerts",
+        "help": "Link-only notice when a CLI login is waiting for approval. The code is never included."
       },
       "message_template": {
         "label": "Message text",
         "help": "Replaces the text of deploy and alert messages. Variables: {{app}}, {{author}}, {{commit}}, {{url}}, {{status}}, {{image}}, {{error}}, {{rule}}, {{resource}}, {{value}}. Leave empty for the default message."
+      },
+      "notify_device_login_expired": {
+        "label": "Expired device login alerts",
+        "help": "Link-only notice when a pending CLI login expires unapproved. The code is never included."
       }
     },
     "dnsProvider": {
       "provider": {
-        "label": "Провайдер",
-        "help": "DNS-хост, где хранятся записи вашего домена."
+        "label": "Provider",
+        "help": "DNS host that holds the records for your domain."
       },
       "cloudflare": {
         "token": {
-          "label": "API-токен Cloudflare",
-          "help": "API-токен с ограниченной областью и правом Zone:DNS:Edit, а не глобальный API-ключ."
+          "label": "Cloudflare API token",
+          "help": "Scoped API token with Zone:DNS:Edit permission, not the global API key."
         }
       },
       "route53": {
         "access_key_id": {
           "label": "AWS access key ID",
-          "help": "Access key ID пользователя IAM с доступом к hosted zone."
+          "help": "Access key ID of an IAM user with access to the hosted zone."
         },
         "secret_access_key": {
           "label": "AWS secret access key",
-          "help": "Хранится в зашифрованном виде и больше не показывается."
+          "help": "Stored encrypted and never shown again."
         },
         "region": {
-          "label": "Регион (необязательно)",
-          "help": "Если пусто, применяется цепочка регионов AWS SDK по умолчанию."
+          "label": "Region (optional)",
+          "help": "Left empty, the AWS SDK default region chain applies."
         },
         "hosted_zone_id": {
-          "label": "ID hosted zone (необязательно)",
-          "help": "Если пусто, зона ищется по совпадению с доменом."
+          "label": "Hosted zone ID (optional)",
+          "help": "Left empty, the zone is found by matching the domain."
         }
       },
       "googlecloud": {
         "service_account_json": {
-          "label": "JSON-ключ сервисного аккаунта",
-          "help": "Нужны права администратора Cloud DNS. После сохранения больше не показывается."
+          "label": "Service account JSON key",
+          "help": "Needs Cloud DNS admin rights. Never shown again after saving."
         }
       }
     },
     "registryCredential": {
       "name": {
-        "label": "Название",
-        "help": "Показывается в списках, на него ссылаются по имени из app.yaml."
+        "label": "Name",
+        "help": "Shown in lists and referenced by name from app.yaml."
       },
       "registry_host": {
-        "label": "Хост реестра",
-        "help": "Имя хоста реестра, например ghcr.io."
+        "label": "Registry host",
+        "help": "Hostname of the registry, for example ghcr.io."
       },
       "username": {
-        "label": "Имя пользователя",
-        "help": "Аккаунт для загрузки приватных образов."
+        "label": "Username",
+        "help": "Account used to pull private images."
       },
       "password": {
-        "label": "Пароль (или токен доступа)",
-        "help": "Хранится в зашифрованном виде и больше не показывается."
+        "label": "Password (or access token)",
+        "help": "Stored encrypted and never shown again."
       },
       "expires_at": {
-        "label": "Срок действия (необязательно)",
-        "help": "Только если срок уже известен. Автоматически определить его нельзя."
+        "label": "Expires (optional)",
+        "help": "Only if you already know the expiry. It cannot be detected automatically."
       }
     }
   },
   "logDrain": {
-    "advanced": "Дополнительно: заголовок авторизации (2 поля)",
+    "advanced": "Advanced: auth header (2 fields)",
     "typeSplunk": "Splunk HEC",
-    "splunkHint": "Каждый пакет строк лога отправляется как события Splunk HEC.",
-    "typeElasticsearch": "Elasticsearch или OpenSearch",
-    "elasticsearchHint": "Каждый пакет строк лога отправляется через bulk API, при ошибках повторы идут с увеличивающейся задержкой.",
-    "removeTitle": "Удалить пересылку логов?",
-    "removeBody": "Логи приложения {{app}} перестанут пересылаться. Сохранённые токен и значение заголовка будут потеряны.",
-    "removeConfirm": "Удалить пересылку",
+    "splunkHint": "Each batch of log lines is sent as Splunk HEC events.",
+    "typeElasticsearch": "Elasticsearch or OpenSearch",
+    "elasticsearchHint": "Each batch of log lines is sent with the bulk API, retried with backoff on errors.",
+    "removeTitle": "Remove the log drain?",
+    "removeBody": "The logs of {{app}} stop being forwarded. The stored token and header value are lost.",
+    "removeConfirm": "Remove drain",
     "state": {
-      "ok": "Доставляется",
-      "failing": "Ошибка",
-      "no_data": "Строки ещё не отправлялись"
+      "ok": "Delivering",
+      "failing": "Failing",
+      "no_data": "No lines sent yet"
     },
-    "lastSuccess": "Последняя доставка {{when}}",
-    "linesLost_one": "Потеряна {{count}} строка",
-    "linesLost_few": "Потеряно {{count}} строки",
-    "linesLost_many": "Потеряно {{count}} строк",
-    "linesLost_other": "Потеряно {{count}} строки",
-    "editSettings": "Изменить настройки",
-    "sentTo": "Уже отправляется в {{name}}",
-    "notSentTo": "Не отправляется в {{name}}",
-    "sendThere": "Отправлять это приложение туда же",
-    "useOnOthers": "Применить к другим приложениям",
-    "applyHint": "Заменит уже настроенную пересылку логов этих приложений.",
-    "selectAll": "Выбрать все",
-    "apply": "Применить: {{count}}",
-    "applying": "Применение...",
-    "applyClose": "Готово",
-    "applied": "Пересылка настроена для приложений: {{count}}.",
-    "applyFailed": "Не удалось настроить для: {{apps}}",
-    "targetRequired": "Требуется адрес назначения.",
-    "httpNeedsUrl": "Для HTTP-приёмника нужен URL, на который отправлять строки логов методом POST.",
-    "saved": "Пересылка логов сохранена.",
-    "paused": "Пересылка логов приостановлена.",
-    "forwarding": "Логи {{app}} теперь пересылаются в этот приёмник.",
-    "configuredNotSent": "Логи {{app}} настроены для этого приёмника, но сейчас не отправляются.",
-    "saveFailed": "Не удалось сохранить пересылку логов.",
-    "removed": "Пересылка логов удалена.",
-    "noLonger": "Логи {{app}} больше не пересылаются наружу.",
-    "removeFailed": "Не удалось удалить пересылку логов.",
-    "title": "Пересылка логов",
-    "description": "Пересылает логи контейнера этого приложения на внешний HTTP-эндпоинт или syslog-сервер в дополнение к встроенному хранилищу выше.",
-    "httpWebhook": "HTTP-вебхук",
+    "lastSuccess": "Last delivery {{when}}",
+    "editSettings": "Edit settings",
+    "sentTo": "Already sent to {{name}}",
+    "notSentTo": "Not sent to {{name}}",
+    "sendThere": "Send this app there too",
+    "useOnOthers": "Use it on other apps",
+    "applyHint": "This replaces any log drain those apps already have.",
+    "selectAll": "Select all",
+    "apply": "Apply to {{count}}",
+    "applying": "Applying...",
+    "applyClose": "Done",
+    "applied": "Drain set on {{count}} apps.",
+    "applyFailed": "Could not set the drain on: {{apps}}",
+    "targetRequired": "Target required.",
+    "httpNeedsUrl": "An HTTP drain needs a URL to POST log lines to.",
+    "saved": "Log drain saved.",
+    "paused": "Log drain paused.",
+    "forwarding": "{{app}}'s logs now forward to this sink.",
+    "configuredNotSent": "{{app}}'s logs are configured for, but not currently sent to, this sink.",
+    "saveFailed": "Could not save log drain.",
+    "removed": "Log drain removed.",
+    "noLonger": "{{app}}'s logs are no longer forwarded externally.",
+    "removeFailed": "Could not remove log drain.",
+    "title": "Log drain",
+    "description": "Forward this app's container logs to an external HTTP endpoint or syslog server, in addition to the built-in log store above.",
+    "httpWebhook": "HTTP webhook",
     "syslog": "Syslog",
-    "localSyslog": "локальный демон syslog",
-    "updateFailed": "Не удалось обновить пересылку логов.",
-    "enabledAria": "Пересылка логов включена",
-    "sinkType": "Тип приёмника",
-    "endpointUrl": "URL эндпоинта",
-    "hecUrl": "URL эндпоинта HEC",
-    "clusterUrl": "URL кластера",
-    "syslogAddress": "Адрес syslog",
-    "authHeaderName": "Имя заголовка авторизации",
-    "authHeaderValue": "Значение заголовка авторизации",
-    "username": "Имя пользователя",
-    "password": "Пароль или API-ключ",
-    "hecToken": "Токен HEC",
-    "indexName": "Имя индекса",
-    "index": "Индекс",
-    "udpPlaceholder": "udp://logs.example.com:514 (пусто для локального)",
-    "postedHint": "Каждая пачка строк логов отправляется сюда методом POST в виде JSON-массива.",
-    "syslogHint": "network://host:port, например udp://logs.example.com:514. Оставьте пустым, чтобы писать в локальный демон syslog этого узла.",
-    "saving": "Сохранение...",
-    "update": "Обновить",
-    "save": "Сохранить",
-    "removing": "Удаление...",
-    "remove": "Удалить"
+    "localSyslog": "local syslog daemon",
+    "updateFailed": "Could not update log drain.",
+    "enabledAria": "Log drain enabled",
+    "sinkType": "Sink type",
+    "endpointUrl": "Endpoint URL",
+    "hecUrl": "HEC endpoint URL",
+    "clusterUrl": "Cluster URL",
+    "syslogAddress": "Syslog address",
+    "authHeaderName": "Auth header name",
+    "authHeaderValue": "Auth header value",
+    "username": "Username",
+    "password": "Password or API key",
+    "hecToken": "HEC token",
+    "indexName": "Index name",
+    "index": "Index",
+    "udpPlaceholder": "udp://logs.example.com:514 (blank for local)",
+    "postedHint": "Each batch of log lines is POSTed here as a JSON array.",
+    "syslogHint": "network://host:port, e.g. udp://logs.example.com:514. Leave blank to write to this node’s local syslog daemon.",
+    "saving": "Saving...",
+    "update": "Update",
+    "save": "Save",
+    "removing": "Removing...",
+    "remove": "Remove",
+    "linesLost_one": "{{count}} line lost",
+    "linesLost_few": "{{count}} lines lost",
+    "linesLost_many": "{{count}} lines lost",
+    "linesLost_other": "{{count}} lines lost"
   },
   "agentListing": {
-    "title": "Добавить в вашего кодового агента",
-    "description": "Скопируйте готовую конфигурацию MCP-сервера. Токен задан ссылкой на переменную окружения, а не значением.",
-    "client": "Клиент",
-    "stdio": "Локальный сервер (stdio)",
-    "http": "Удалённая точка (HTTP, нужна функция mcp-http)",
-    "hint": "Тот же фрагмент в терминале: {{cli}} mcp print-config {{client}}"
+    "title": "Add to your coding agent",
+    "description": "Copy a ready config for the MCP server. The token is an environment variable reference, never a value.",
+    "client": "Client",
+    "stdio": "Local server (stdio)",
+    "http": "Remote endpoint (HTTP, needs the mcp-http feature)",
+    "hint": "Print the same snippet with: {{cli}} mcp print-config {{client}}"
   },
   "dates": {
-    "title": "Даты для {{name}}",
-    "description": "Levelrail напоминает по этим датам. У провайдера ничего не меняется.",
-    "expires": "Истекает",
-    "rotate": "Сменить после",
-    "clear": "Очистить",
-    "clearNamed": "Очистить: {{field}}",
-    "save": "Сохранить",
-    "cancel": "Отмена"
+    "title": "Dates for {{name}}",
+    "description": "Levelrail reminds you by these dates. Nothing changes at the provider.",
+    "expires": "Expires on",
+    "rotate": "Rotate after",
+    "clear": "Clear",
+    "clearNamed": "Clear {{field}}",
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "browserPush": {
-    "label": "Push-уведомления браузера",
-    "enable": "Включить push-уведомления",
-    "enabling": "Включение...",
-    "enabled": "Включены в этом браузере",
-    "ready": "Готово",
-    "noKey": "Push-уведомления не настроены на этом управляющем сервере (не задан главный ключ).",
-    "notConfigured": "Push-уведомления не настроены на этом управляющем сервере.",
-    "blocked": "Уведомления для этого сайта заблокированы в настройках браузера.",
-    "notGranted": "Разрешение на уведомления не получено.",
-    "unusable": "Браузер не вернул пригодную push-подписку.",
-    "hint": "Уведомляет этот браузер, даже если вкладка панели закрыта или не активна. Работает только по HTTPS (или localhost)."
+    "label": "Browser push",
+    "enable": "Enable browser push",
+    "enabling": "Enabling...",
+    "enabled": "Enabled on this browser",
+    "ready": "Ready",
+    "noKey": "Browser push is not configured on this control plane (no master key set).",
+    "notConfigured": "Browser push is not configured on this control plane.",
+    "blocked": "Notifications are blocked for this site in your browser settings.",
+    "notGranted": "Notification permission was not granted.",
+    "unusable": "Browser did not return a usable push subscription.",
+    "hint": "Notifies this browser even when no dashboard tab is open or focused. Works only over HTTPS (or localhost)."
   },
   "pushDevices": {
-    "title": "Устройства с включёнными push-уведомлениями",
-    "loading": "Загрузка устройств...",
-    "loadError": "Не удалось загрузить устройства.",
-    "empty": "Устройств пока нет. Откройте эту панель в браузере или на телефоне, который должен получать оповещения, и включите там push-уведомления.",
-    "unknown": "Неизвестное устройство",
-    "added": "Добавлено {{date}}",
-    "remove": "Удалить",
-    "removeLabel": "Удалить {{device}}",
-    "confirmTitle": "Удалить это устройство?",
-    "confirmBody": "{{device}} перестанет получать push-уведомления. Чтобы добавить его снова, включите на нём push-уведомления.",
-    "confirm": "Удалить устройство",
-    "removing": "Удаление..."
+    "title": "Devices with push enabled",
+    "loading": "Loading devices...",
+    "loadError": "Could not load devices.",
+    "empty": "No devices yet. Open this dashboard on the browser or phone that should get alerts, then enable browser push there.",
+    "unknown": "Unknown device",
+    "added": "Added {{date}}",
+    "remove": "Remove",
+    "removeLabel": "Remove {{device}}",
+    "confirmTitle": "Remove this device?",
+    "confirmBody": "{{device}} will stop getting push alerts. Enable browser push on it again to add it back.",
+    "confirm": "Remove device",
+    "removing": "Removing..."
   },
   "pushPrefs": {
-    "events": "Уведомлять о",
+    "events": "Notify me about",
     "event": {
-      "alert": "Оповещения",
-      "deploy": "Развертывания",
-      "pipeline": "Пайплайны",
-      "form": "Отправки форм",
-      "server": "Сервер и безопасность"
+      "alert": "Alerts",
+      "deploy": "Deploys",
+      "pipeline": "Pipelines",
+      "form": "Form submissions",
+      "server": "Server and security"
     },
-    "title": "Ваши уведомления в браузере",
-    "description": "Действует только для вас. Запросы на подтверждение деплоя и адресованные вам сообщения приходят всегда.",
-    "severity": "Оповещения начиная с",
+    "title": "Your browser notifications",
+    "description": "Only affects you. Deploy approvals and notices sent to you always arrive.",
+    "severity": "Alerts from",
     "level": {
-      "all": "Все",
-      "warning": "Предупреждения и выше",
-      "critical": "Только критические"
+      "all": "All",
+      "warning": "Warning and up",
+      "critical": "Critical only"
     },
-    "projects": "Проекты, о которых уведомлять"
+    "projects": "Projects to notify me about"
   },
   "appCard": {
-    "title": "Сторонние инструменты",
-    "attach": "Подключить интеграцию",
-    "emptyTitle": "Интеграции не подключены",
-    "emptyDescription": "Подключите PostHog, Sentry и другие инструменты, чтобы их переменные окружения добавлялись при деплое.",
-    "detached": "Интеграция отключена.",
-    "detachedDescription": "Переменные {{name}} будут удалены при следующем деплое {{app}}.",
-    "detachFailed": "Не удалось отключить интеграцию.",
-    "detachTitle": "Отключить интеграцию?",
-    "detachDescription": "{{app}} перестанет получать переменные {{name}} при следующем запуске контейнера. На стороне {{name}} ничего не меняется.",
-    "detach": "Отключить",
-    "detaching": "Отключение..."
+    "title": "Third-party tools",
+    "attach": "Attach integration",
+    "emptyTitle": "No integrations attached",
+    "emptyDescription": "Attach PostHog, Sentry, and other curated tools to inject their env vars automatically at deploy time.",
+    "detached": "Integration detached.",
+    "detachedDescription": "{{name}}'s env vars are removed at {{app}}'s next deploy.",
+    "detachFailed": "Could not detach integration.",
+    "detachTitle": "Detach integration?",
+    "detachDescription": "{{app}} stops receiving {{name}}'s env vars at its next container start. Nothing on {{name}}'s own side is changed.",
+    "detach": "Detach",
+    "detaching": "Detaching..."
   }
 }
