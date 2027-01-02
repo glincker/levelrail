@@ -1,137 +1,137 @@
 {
-  "title": "Запрос",
-  "description": "Поиск по логам, запросам доступа и DNS-запросам всех приложений.",
-  "source": "Источник",
-  "run": "Выполнить запрос",
-  "loading": "Поиск...",
-  "error": "Запрос не удался. Попробуйте ещё раз.",
+  "title": "Query",
+  "description": "Search logs, access requests and DNS lookups across every app.",
+  "source": "Source",
+  "run": "Run query",
+  "loading": "Searching...",
+  "error": "The query failed. Try again.",
   "sources": {
-    "logs": "Логи",
-    "access": "Доступ",
+    "logs": "Logs",
+    "access": "Access",
     "dns": "DNS",
-    "metrics": "Метрики",
-    "traces": "Трассы",
-    "changes": "Изменения"
+    "metrics": "Metrics",
+    "traces": "Traces",
+    "changes": "Changes"
   },
   "filter": {
-    "text": "Текст поиска",
-    "app": "Приложение",
-    "anyApp": "Любое приложение",
-    "pickApp": "Выберите приложение",
-    "level": "Минимальный уровень",
-    "anyLevel": "Любой уровень",
-    "status": "Статус",
-    "rcode": "Код результата",
-    "anyRcode": "Любой результат",
-    "since": "Период",
-    "metric": "Метрика"
+    "text": "Search text",
+    "app": "App",
+    "anyApp": "Any app",
+    "pickApp": "Pick an app",
+    "level": "Minimum level",
+    "anyLevel": "Any level",
+    "status": "Status",
+    "rcode": "Result code",
+    "anyRcode": "Any result",
+    "since": "Time range",
+    "metric": "Metric"
   },
   "placeholder": {
-    "logs": "Поиск по логам всех приложений",
-    "access": "Поиск по путям запросов",
-    "dns": "Поиск имён, например api.internal"
+    "logs": "Search every app's logs",
+    "access": "Search request paths",
+    "dns": "Search names, e.g. api.internal"
   },
   "level": {
-    "warn": "Предупреждения и выше",
-    "error": "Только ошибки"
+    "warn": "Warnings and above",
+    "error": "Errors only"
   },
   "since": {
-    "15m": "Последние 15 минут",
-    "1h": "Последний час",
-    "24h": "Последние 24 часа"
+    "15m": "Last 15 minutes",
+    "1h": "Last hour",
+    "24h": "Last 24 hours"
   },
   "empty": {
-    "title": "Совпадений нет",
-    "body": "Расширьте период или ослабьте фильтры."
+    "title": "No matches",
+    "body": "Widen the time range or loosen the filters."
   },
   "idle": {
-    "title": "Выполните запрос",
-    "body": "Выберите источник, задайте фильтры и нажмите «Выполнить запрос»."
+    "title": "Run a query",
+    "body": "Pick a source, set the filters and press Run query."
   },
   "needApp": {
-    "title": "Выберите приложение для поиска",
-    "body": "Доступ, метрики, трассировки и изменения относятся к приложению. Выберите его выше, чтобы выполнить запрос."
+    "title": "Pick an app to search",
+    "body": "Access, metrics, traces and changes are per app. Choose one above to run this query."
   },
   "off": {
     "dns": {
-      "title": "Журнал DNS-запросов выключен",
-      "body": "Включите, чтобы записывать, какие имена запрашивают приложения. Настройки приватности по-прежнему действуют.",
-      "action": "Включить журнал DNS-запросов"
+      "title": "DNS query log is off",
+      "body": "Turn it on to record which names your apps look up. Privacy settings still apply.",
+      "action": "Turn on DNS query log"
     },
-    "enabling": "Включение...",
-    "error": "Не удалось включить. Проверьте права и попробуйте ещё раз.",
+    "enabling": "Turning on...",
+    "error": "Could not turn it on. Check your permissions and try again.",
     "traces": {
-      "title": "Трассировка для {{app}} выключена",
-      "body": "Включите трассировку OTLP, чтобы видеть трассы запросов этого приложения.",
-      "action": "Включить трассировку"
+      "title": "Tracing is off for {{app}}",
+      "body": "Turn on OTLP tracing to see request traces for this app.",
+      "action": "Turn on tracing"
     }
   },
   "results": {
-    "logs": "Результаты логов",
-    "access": "Результаты доступа",
-    "dns": "Результаты DNS"
+    "logs": "Log results",
+    "access": "Access results",
+    "dns": "DNS results"
   },
   "col": {
-    "time": "Время",
-    "app": "Приложение",
-    "level": "Уровень",
-    "message": "Сообщение",
-    "method": "Метод",
-    "path": "Путь",
-    "status": "Статус",
-    "duration": "Длительность",
-    "name": "Имя",
-    "type": "Тип",
-    "rcode": "Результат"
+    "time": "Time",
+    "app": "App",
+    "level": "Level",
+    "message": "Message",
+    "method": "Method",
+    "path": "Path",
+    "status": "Status",
+    "duration": "Duration",
+    "name": "Name",
+    "type": "Type",
+    "rcode": "Result"
   },
   "metric": {
     "cpu_percent": "CPU",
-    "memory_usage_bytes": "Память",
-    "network_rx_bytes": "Сеть, входящий",
-    "network_tx_bytes": "Сеть, исходящий"
+    "memory_usage_bytes": "Memory",
+    "network_rx_bytes": "Network in",
+    "network_tx_bytes": "Network out"
   },
   "alert": {
-    "create": "Создать оповещение",
-    "noMetric": "За этот период нет данных, на которых можно основать оповещение.",
-    "noLogApp": "Оповещения по логам создаются для одного приложения. Сузьте результаты до одного приложения.",
-    "logName": "Ошибки в {{app}}"
+    "create": "Create alert",
+    "noMetric": "No data in this window to base an alert on.",
+    "noLogApp": "Log alerts are per app. Narrow the results to one app to create one.",
+    "logName": "Errors in {{app}}"
   },
   "blocks": {
-    "pin": "Добавить на дашборд",
-    "metrics": "Метрики {{app}}",
-    "traces": "Трассы {{app}}",
-    "changes": "Изменения {{app}}",
-    "changesShort": "изменения",
-    "noChanges": "В этом окне нет изменений.",
-    "spans_one": "{{count}} спан",
-    "spans_few": "{{count}} спана",
-    "spans_many": "{{count}} спанов",
-    "spans_other": "{{count}} спана",
-    "errors_one": "{{count}} ошибка",
-    "errors_few": "{{count}} ошибки",
-    "errors_many": "{{count}} ошибок",
-    "errors_other": "{{count}} ошибки"
+    "pin": "Add to dashboard",
+    "metrics": "Metrics for {{app}}",
+    "traces": "Traces for {{app}}",
+    "changes": "Changes for {{app}}",
+    "changesShort": "changes",
+    "noChanges": "No changes in this window.",
+    "spans_one": "{{count}} span",
+    "spans_few": "{{count}} spans",
+    "spans_many": "{{count}} spans",
+    "spans_other": "{{count}} spans",
+    "errors_one": "{{count}} error",
+    "errors_few": "{{count}} errors",
+    "errors_many": "{{count}} errors",
+    "errors_other": "{{count}} errors"
   },
   "tray": {
-    "title": "Блоки дашборда",
-    "defaultName": "Блоки запроса",
-    "up": "Выше",
-    "down": "Ниже",
-    "remove": "Убрать блок",
-    "saveTo": "Сохранить в",
-    "newDashboard": "Новый дашборд",
-    "name": "Название дашборда",
-    "save": "Сохранить дашборд",
-    "saved": "Сохранено в ваших дашбордах.",
-    "error": "Не удалось сохранить дашборд. Попробуйте снова.",
-    "view": "Открыть дашборд"
+    "title": "Dashboard blocks",
+    "defaultName": "Query blocks",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove block",
+    "saveTo": "Save to",
+    "newDashboard": "New dashboard",
+    "name": "Dashboard name",
+    "save": "Save dashboard",
+    "saved": "Saved to your dashboards.",
+    "error": "Could not save the dashboard. Try again.",
+    "view": "View dashboard"
   },
   "saved": {
-    "title": "Сохранённые запросы",
-    "none": "Нет сохранённого запроса",
-    "name": "Название запроса",
-    "save": "Сохранить запрос",
-    "delete": "Удалить сохранённый запрос",
-    "error": "Сохранённые запросы не сработали. Попробуйте снова."
+    "title": "Saved queries",
+    "none": "No saved query",
+    "name": "Query name",
+    "save": "Save query",
+    "delete": "Delete saved query",
+    "error": "Saved queries failed. Try again."
   }
 }
