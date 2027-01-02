@@ -1,17 +1,17 @@
 {
-  "title": "Недавние изменения",
-  "window_one": "Что изменилось за {{count}} минуту",
-  "window_few": "Что изменилось за {{count}} минуты",
-  "window_many": "Что изменилось за {{count}} минут",
-  "window_other": "Что изменилось за {{count}} минуты",
-  "about": "О недавних изменениях",
-  "aboutBody": "Развертывания (с дайджестом и автором), откаты, изменения конфигурации, доменов, масштабирования и балансировщика, а также имена переменных и секретов. Значения не показываются.",
-  "empty": "За это время в приложении ничего не менялось.",
-  "more": "и еще {{count}}",
+  "title": "Recent changes",
+  "about": "About recent changes",
+  "aboutBody": "Deploys (with digest and who), rollbacks, config, domain, scaling and load balancer changes, and env or secret key names. Values are never shown.",
+  "empty": "Nothing changed on this app in that window.",
+  "more": "and {{count}} more",
   "guard": {
-    "ok": "Изменение конфигурации {{revision}} выглядит нормально.",
-    "suspect": "Изменение конфигурации {{revision}} могло нарушить работу приложения.",
-    "cannot_tell": "Нельзя определить, нарушило ли изменение конфигурации {{revision}} работу приложения.",
-    "notFinal": "Результат ещё не окончательный."
-  }
+    "ok": "Config change {{revision}} looks fine.",
+    "suspect": "Config change {{revision}} may have broken this app.",
+    "cannot_tell": "Cannot tell whether config change {{revision}} broke this app.",
+    "notFinal": "Not final yet."
+  },
+  "window_one": "What changed in the last {{count}} minute",
+  "window_few": "What changed in the last {{count}} minutes",
+  "window_many": "What changed in the last {{count}} minutes",
+  "window_other": "What changed in the last {{count}} minutes"
 }
