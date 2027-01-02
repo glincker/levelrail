@@ -1,6 +1,6 @@
 {
-  "label": "Imagem",
-  "grew": "A imagem cresceu {{delta}}, {{percent}}% ou mais",
-  "chartLabel": "Tamanho da imagem nos últimos {{count}} deploys",
-  "loadError": "Não foi possível carregar o histórico de tamanho da imagem."
+  "label": "Image",
+  "grew": "Image grew by {{delta}}, {{percent}}% or more",
+  "chartLabel": "Image size of the last {{count}} deploys",
+  "loadError": "Image size history could not be loaded."
 }
