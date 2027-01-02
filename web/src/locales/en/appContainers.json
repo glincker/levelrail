@@ -1,7 +1,5 @@
 {
   "title": "Containers",
-  "count_one": "{{count}} replica",
-  "count_other": "{{count}} replicas",
   "loading": "Loading containers",
   "forbidden": "You do not have permission to inspect this app's containers.",
   "error": "Could not load containers: {{message}}",
@@ -14,8 +12,6 @@
   "none": "None",
   "copyId": "Copy container id",
   "copied": "Copied",
-  "restarts_one": "{{count}} restart",
-  "restarts_other": "{{count}} restarts",
   "uptime": "Up {{duration}}",
   "node": "Node",
   "fields": {
@@ -83,18 +79,6 @@
     "nothingBody": "Memory, volumes, restored files and the host are not checked, so this does not rule out a break-in.",
     "restart": "Restart to replace containers",
     "truncated": "List truncated",
-    "flagged_one": "{{count}} flagged change",
-    "flagged_other": "{{count}} flagged changes",
-    "total_one": "{{count}} changed path",
-    "total_other": "{{count}} changed paths",
-    "noise_one": "{{count}} routine, name hidden",
-    "noise_other": "{{count}} routine, names hidden",
-    "unchecked_one": "{{count}} not checked",
-    "unchecked_other": "{{count}} not checked",
-    "omitted_one": "{{count}} not listed",
-    "omitted_other": "{{count}} not listed",
-    "other_one": "{{count}} other change",
-    "other_other": "{{count}} other changes",
     "kind": {
       "added": "Added",
       "modified": "Modified",
@@ -110,7 +94,19 @@
       "system_library": "System library",
       "credential_file": "Accounts or SSH access",
       "scheduled_job": "Scheduled job"
-    }
+    },
+    "flagged_one": "{{count}} flagged change",
+    "flagged_other": "{{count}} flagged changes",
+    "total_one": "{{count}} changed path",
+    "total_other": "{{count}} changed paths",
+    "noise_one": "{{count}} routine, name hidden",
+    "noise_other": "{{count}} routine, names hidden",
+    "unchecked_one": "{{count}} not checked",
+    "unchecked_other": "{{count}} not checked",
+    "omitted_one": "{{count}} not listed",
+    "omitted_other": "{{count}} not listed",
+    "other_one": "{{count}} other change",
+    "other_other": "{{count}} other changes"
   },
   "helpers": {
     "title": "Init steps and sidecars",
@@ -180,5 +176,9 @@
       "blocked": "Blocked",
       "unknown": "Unknown"
     }
-  }
+  },
+  "count_one": "{{count}} replica",
+  "count_other": "{{count}} replicas",
+  "restarts_one": "{{count}} restart",
+  "restarts_other": "{{count}} restarts"
 }
