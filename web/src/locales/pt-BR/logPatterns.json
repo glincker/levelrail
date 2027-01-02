@@ -1,9 +1,8 @@
 {
-  "title": "Novo desde o último deploy",
-  "count_one": "{{count}} linha",
-  "count_other": "{{count}} linhas",
-  "alert": "Criar alerta",
-  "mute": "Silenciar",
-  "failed": "Não foi possível silenciar",
-  "count_many": "{{count}} linhas"
+  "title": "New since the last deploy",
+  "alert": "Alert me",
+  "mute": "Mute",
+  "failed": "Could not mute",
+  "count_one": "{{count}} line",
+  "count_other": "{{count}} lines"
 }
