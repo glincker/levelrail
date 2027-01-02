@@ -50,8 +50,6 @@
     },
     "allowAdd": "Add",
     "allowRemove": "Remove {{label}}",
-    "liveSessions_one": "{{count}} visitor signed in",
-    "liveSessions_other": "{{count}} visitors signed in",
     "revokeSessions": "Sign out all visitors",
     "revoking": "Signing out...",
     "revoked": "Signed out {{count}} visitors.",
@@ -88,7 +86,9 @@
     },
     "removeTitle": "Remove the sign-in gate from {{domain}}?",
     "removeBody": "{{domain}} becomes public: visitors no longer have to sign in through this gate.",
-    "removeConfirm": "Make public"
+    "removeConfirm": "Make public",
+    "liveSessions_one": "{{count}} visitor signed in",
+    "liveSessions_other": "{{count}} visitors signed in"
   },
   "wizard": {
     "open": "Guided setup",
@@ -271,12 +271,12 @@
     "httpsOff": "Off"
   },
   "next": {
-    "attentionTitle_one": "{{count}} domain needs attention",
-    "attentionTitle_other": "{{count}} domains need attention",
     "attentionBody": "A certificate, redirect or routing problem was found.",
     "show": "Show them",
     "httpsTitle": "Turn on HTTPS",
-    "dashboardTitle": "Give the dashboard its own domain"
+    "dashboardTitle": "Give the dashboard its own domain",
+    "attentionTitle_one": "{{count}} domain needs attention",
+    "attentionTitle_other": "{{count}} domains need attention"
   },
   "page": {
     "title": "Domains",
@@ -284,8 +284,6 @@
     "helpLabel": "Domains and ingress guide",
     "railLabel": "Server access",
     "add": "Add domain",
-    "count_one": "{{count}} domain",
-    "count_other": "{{count}} domains",
     "search": "Filter domains",
     "tableLabel": "Domains",
     "noMatch": "No domain matches \"{{query}}\"",
@@ -336,11 +334,7 @@
       "renewsAuto": "Renews automatically",
       "renewsProxy": "Renews automatically via your proxy",
       "renewsManual": "Uploaded certificate: renew it before it expires",
-      "daysLeft_one": "{{count}} day left",
-      "daysLeft_other": "{{count}} days left",
       "expiresToday": "Expires today",
-      "expiredAgo_one": "Expired {{count}} day ago",
-      "expiredAgo_other": "Expired {{count}} days ago",
       "fallback": "Untrusted certificate",
       "fallbackHint": "Browsers will warn: a public certificate could not be issued and a temporary local one is in use. Renew the certificate once DNS points here.",
       "expiryLine": "{{date}}, {{days}}",
@@ -348,7 +342,11 @@
       "renewLabel": "Renew certificate for {{domain}}",
       "renewTitle": "Renew the certificate for {{domain}}?",
       "renewConsequence": "The stored certificate is removed and a new one requested. HTTPS can fail briefly until it is issued.",
-      "renewRequested": "Renewal requested for {{domain}}"
+      "renewRequested": "Renewal requested for {{domain}}",
+      "daysLeft_one": "{{count}} day left",
+      "daysLeft_other": "{{count}} days left",
+      "expiredAgo_one": "Expired {{count}} day ago",
+      "expiredAgo_other": "Expired {{count}} days ago"
     },
     "visibility": {
       "toggle": "Allow search engines to index {{domain}}",
@@ -400,8 +398,6 @@
       "domains": "Domains",
       "domainsPlaceholder": "app.example.com\nwww.example.com",
       "domainsHint": "One per line, or separated by commas.",
-      "ready_one": "{{count}} domain ready to add",
-      "ready_other": "{{count}} domains ready to add",
       "errors": {
         "invalid": "Not a valid hostname",
         "duplicate": "Duplicate",
@@ -410,8 +406,6 @@
         "empty": "Enter at least one domain",
         "appRequired": "Choose an app"
       },
-      "submit_one": "Add {{count}} domain",
-      "submit_other": "Add {{count}} domains",
       "submitting": "Adding...",
       "noApps": "No apps yet. Deploy an app, then add domains to it.",
       "resultsTitle": "Going live",
@@ -424,7 +418,11 @@
       "showRecord": "Show record",
       "hideRecord": "Hide record",
       "done": "Done",
-      "summary": "{{ok}} added, {{failed}} not added."
+      "summary": "{{ok}} added, {{failed}} not added.",
+      "ready_one": "{{count}} domain ready to add",
+      "ready_other": "{{count}} domains ready to add",
+      "submit_one": "Add {{count}} domain",
+      "submit_other": "Add {{count}} domains"
     },
     "fix": {
       "useAcme": "Use automatic certificate",
@@ -474,7 +472,9 @@
         "text": "Held back by a safety rule",
         "action": "See why"
       }
-    }
+    },
+    "count_one": "{{count}} domain",
+    "count_other": "{{count}} domains"
   },
   "ingressUpstream": {
     "bannerTitle": "HTTPS is handled by your proxy",
@@ -604,8 +604,6 @@
     "noProviderAction": "Connect Cloudflare, Route53 or Google Cloud DNS below.",
     "backfillHelp": "Apps that already exist keep their address. Give the ones without a domain a {{base}} address:",
     "backfillPreview": "Preview existing apps",
-    "backfillApply_one": "Apply to {{count}} app",
-    "backfillApply_other": "Apply to {{count}} apps",
     "backfillNone": "Every app already has a domain.",
     "wildcardHelp": "Point every {{base}} address at this server with one wildcard record:",
     "wildcardPreview": "Preview wildcard record",
@@ -619,7 +617,9 @@
     "iamHint": "IAM actions needed: {{actions}}",
     "copyIam": "Copy IAM actions",
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "backfillApply_one": "Apply to {{count}} app",
+    "backfillApply_other": "Apply to {{count}} apps"
   },
   "automation": {
     "title": "Domain automation",
@@ -820,8 +820,6 @@
     "options": "Page and schedule",
     "hideOptions": "Hide",
     "ends": "Ends {{date}}",
-    "bypassCount_one": "{{count}} address bypasses the page",
-    "bypassCount_other": "{{count}} addresses bypass the page",
     "healthOpen": "Uptime probes on the readiness path still reach the app",
     "saved": "Maintenance settings saved",
     "form": {
@@ -845,7 +843,9 @@
       "maxHoursUntil": "Not needed: the end time above already ends maintenance."
     },
     "autoOffAt": "Switches off on its own at {{date}}",
-    "noAutoOff": "No automatic end, it stays on until you end it"
+    "noAutoOff": "No automatic end, it stays on until you end it",
+    "bypassCount_one": "{{count}} address bypasses the page",
+    "bypassCount_other": "{{count}} addresses bypass the page"
   },
   "shieldRecommended": {
     "title": "Abuse protection",
@@ -903,8 +903,6 @@
   "diagnose": {
     "title": "Diagnose {{domain}}",
     "description": "Checks DNS, ports, the certificate and the last certificate error, and gives each problem a fix.",
-    "running_one": "Checking... {{count}} result so far",
-    "running_other": "Checking... {{count}} results so far",
     "status": {
       "healthy": "Everything checks out.",
       "warnings": "It works, with things worth fixing.",
@@ -922,8 +920,6 @@
     "applied": "{{label}}: done. Checking again.",
     "fromTerminal": "From a terminal",
     "copyCommand": "Copy the command",
-    "evidence_one": "Evidence ({{count}} line)",
-    "evidence_other": "Evidence ({{count}} lines)",
     "steps": "Steps",
     "open": "Open {{label}}",
     "copyRecord": "Copy the {{type}} record for {{name}}",
@@ -940,7 +936,11 @@
       "chain": "Served: {{subject}}, issued by {{issuer}}, expires {{date}}",
       "failed": "TLS check failed: {{message}}"
     },
-    "addAtProvider": "Add this record at your DNS provider."
+    "addAtProvider": "Add this record at your DNS provider.",
+    "running_one": "Checking... {{count}} result so far",
+    "running_other": "Checking... {{count}} results so far",
+    "evidence_one": "Evidence ({{count}} line)",
+    "evidence_other": "Evidence ({{count}} lines)"
   },
   "appLimits": {
     "title": "Request size cap",
@@ -951,13 +951,13 @@
     "save": "Save cap",
     "reset": "Use server value",
     "saved": "Request size cap saved.",
+    "raise": "Raise limit to {{size}} MiB",
+    "refusedDomain": "The limit on {{domain}} refused them. Raise it in that domain's settings.",
+    "refusedCeiling": "This is already the largest size the server allows.",
     "refused_one": "Uploads over {{size}} MiB were refused {{count}} time in the last {{hours}} hours.",
     "refused_other": "Uploads over {{size}} MiB were refused {{count}} times in the last {{hours}} hours.",
     "refusedAtLeast_one": "Uploads over {{size}} MiB were refused at least {{count}} time in the last {{hours}} hours.",
-    "refusedAtLeast_other": "Uploads over {{size}} MiB were refused at least {{count}} times in the last {{hours}} hours.",
-    "raise": "Raise limit to {{size}} MiB",
-    "refusedDomain": "The limit on {{domain}} refused them. Raise it in that domain's settings.",
-    "refusedCeiling": "This is already the largest size the server allows."
+    "refusedAtLeast_other": "Uploads over {{size}} MiB were refused at least {{count}} times in the last {{hours}} hours."
   },
   "editor": {
     "title": "Domains",
@@ -984,10 +984,10 @@
     "saveReport": {
       "dns": "DNS record: {{state}}",
       "envSkipped": "Domain env was not updated for {{names}}: you may not deploy them.",
-      "envHidden_one": "Domain env was not updated for {{count}} other service you cannot see.",
-      "envHidden_other": "Domain env was not updated for {{count}} other services you cannot see.",
       "dnsRecord": "{{domain}} does not point here yet. Add this record: {{type}} {{name}} with value {{value}}.",
-      "port": "{{domain}}: the app seems to listen on {{port}}, the saved port is {{saved}}."
+      "port": "{{domain}}: the app seems to listen on {{port}}, the saved port is {{saved}}.",
+      "envHidden_one": "Domain env was not updated for {{count}} other service you cannot see.",
+      "envHidden_other": "Domain env was not updated for {{count}} other services you cannot see."
     }
   },
   "stepper": {
@@ -1303,8 +1303,6 @@
   },
   "bulk": {
     "barLabel": "Bulk actions",
-    "selected_one": "{{count}} selected",
-    "selected_other": "{{count}} selected",
     "clear": "Clear",
     "selectAll": "Select all filtered domains",
     "select": "Select",
@@ -1358,10 +1356,12 @@
       "okBody": "Done"
     },
     "summary": "{{ok}} done, {{failed}} failed, {{waiting}} need confirmation",
-    "confirmThese_one": "Confirm this {{count}}",
-    "confirmThese_other": "Confirm these {{count}}",
     "cancel": "Cancel",
-    "done": "Close"
+    "done": "Close",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "confirmThese_one": "Confirm this {{count}}",
+    "confirmThese_other": "Confirm these {{count}}"
   },
   "retention": {
     "title": "Auto cleanup",
@@ -1375,28 +1375,28 @@
     "previewTitle": "Preview auto cleanup",
     "previewBody": "See which parked domains a retention period would delete.",
     "daysLabel": "Retention period",
-    "days_one": "{{count}} day",
-    "days_other": "{{count}} days",
     "custom": "Custom",
     "customLabel": "Custom number of days",
     "estimate": "Estimate from the parked list. The exact list is shown once cleanup is on.",
     "exact": "Exact list from the server for the saved setting.",
-    "dueNow_one": "{{count}} domain would be deleted now.",
-    "dueNow_other": "{{count}} domains would be deleted now.",
-    "age_one": "parked {{count}} day ago",
-    "age_other": "parked {{count}} days ago",
     "batchNote": "Each hourly run deletes at most {{limit}}, oldest first. The rest follow in later runs.",
-    "confirmTitle_one": "Delete parked domains after {{count}} day?",
-    "confirmTitle_other": "Delete parked domains after {{count}} days?",
     "confirmBody": "{{due}} due now, {{first}} deleted in the first run (batch limit {{limit}}).",
     "consequenceDns": "Only the parked registration is deleted. DNS records and certificates are not touched.",
     "consequenceBatch": "At most {{limit}} domains are deleted per hourly run, oldest first.",
     "offTitle": "Turn off auto cleanup?",
     "offBody": "Parked domains will be kept until you delete them. Nothing is deleted by turning this off.",
-    "savedOn_one": "Auto cleanup on: {{count}} day",
-    "savedOn_other": "Auto cleanup on: {{count}} days",
     "savedOff": "Auto cleanup off",
-    "saveFailed": "Could not save the setting"
+    "saveFailed": "Could not save the setting",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "dueNow_one": "{{count}} domain would be deleted now.",
+    "dueNow_other": "{{count}} domains would be deleted now.",
+    "age_one": "parked {{count}} day ago",
+    "age_other": "parked {{count}} days ago",
+    "confirmTitle_one": "Delete parked domains after {{count}} day?",
+    "confirmTitle_other": "Delete parked domains after {{count}} days?",
+    "savedOn_one": "Auto cleanup on: {{count}} day",
+    "savedOn_other": "Auto cleanup on: {{count}} days"
   },
   "reachability": {
     "title": "Reachability",
@@ -1448,17 +1448,17 @@
     "confirmTitle": "Roll back this DNS change?",
     "confirm": "Roll back",
     "pending": "Rolling back...",
-    "minutesLeft_one": "Can be rolled back for {{count}} more minute",
-    "minutesLeft_other": "Can be rolled back for {{count}} more minutes",
-    "hoursLeft_one": "Can be rolled back for {{count}} more hour",
-    "hoursLeft_other": "Can be rolled back for {{count}} more hours",
     "closed": "Rollback window closed",
     "undone": "Already rolled back",
     "consequenceRemove": "Records this change added are removed.",
     "consequenceRestore": "Records this change replaced get their old value back.",
     "consequenceSkip": "Records edited since are left alone.",
     "outcomes": "Rollback results",
-    "skipped": "Changed since, left alone"
+    "skipped": "Changed since, left alone",
+    "minutesLeft_one": "Can be rolled back for {{count}} more minute",
+    "minutesLeft_other": "Can be rolled back for {{count}} more minutes",
+    "hoursLeft_one": "Can be rolled back for {{count}} more hour",
+    "hoursLeft_other": "Can be rolled back for {{count}} more hours"
   },
   "firstRun": {
     "label": "First steps",
@@ -1793,8 +1793,6 @@
     "urlSaved": "Dashboard URL saved."
   },
   "fixAll": {
-    "button_one": "Fix {{count}} broken domain",
-    "button_other": "Fix {{count}} broken domains",
     "title": "Fix broken domains",
     "group": {
       "create": "New records",
@@ -1813,6 +1811,8 @@
       "changed": "Changed, not written. Reopen to review."
     },
     "summary": "{{done}} done, {{failed}} failed",
+    "button_one": "Fix {{count}} broken domain",
+    "button_other": "Fix {{count}} broken domains",
     "confirm_one": "Write {{count}} record",
     "confirm_other": "Write {{count}} records"
   },
@@ -1827,8 +1827,6 @@
   "wellKnown": {
     "row": "Public files",
     "none": "No public files",
-    "served_one": "{{count}} file served",
-    "served_other": "{{count}} files served",
     "expired": "security.txt expired",
     "add": "Add file",
     "manage": "Manage files",
@@ -1838,7 +1836,9 @@
     "publicNote": "Anyone can read this file, even when the domain has sign-in or maintenance on.",
     "save": "Save file",
     "remove": "Remove file",
-    "removed": "{{file}} removed"
+    "removed": "{{file}} removed",
+    "served_one": "{{count}} file served",
+    "served_other": "{{count}} files served"
   },
   "dnsHint": {
     "label": "DNS status",
@@ -1856,11 +1856,7 @@
   },
   "expiry": {
     "today": "Today",
-    "days_one": "{{count}} day",
-    "days_other": "{{count}} days",
     "label": "Certificate expiry over {{days}} days",
-    "summary_one": "Certificate expiry: {{count}} certificate, {{expiring}} expiring or expired",
-    "summary_other": "Certificate expiry: {{count}} certificates, {{expiring}} expiring or expired",
     "mark": {
       "ok_one": "{{domain}}: {{count}} day left",
       "ok_other": "{{domain}}: {{count}} days left",
@@ -1870,7 +1866,11 @@
       "expired_other": "{{domain}}: expired {{count}} days ago"
     },
     "group": "{{count}} certificates, {{expired}} expired, {{expiring}} expiring soon",
-    "more": "and {{count}} more"
+    "more": "and {{count}} more",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "summary_one": "Certificate expiry: {{count}} certificate, {{expiring}} expiring or expired",
+    "summary_other": "Certificate expiry: {{count}} certificates, {{expiring}} expiring or expired"
   },
   "clientCert": {
     "row": "Client certificate",
@@ -1902,8 +1902,6 @@
     "copied": "Copied"
   },
   "errorPageControl": {
-    "customPages_one": "{{count}} custom error page",
-    "customPages_other": "{{count}} custom error pages",
     "none": "No custom error pages",
     "manage": "Manage",
     "add": "Add error page",
@@ -1914,7 +1912,9 @@
     "html": "Custom HTML",
     "htmlHint": "Served with the same status code, replacing whatever the backend (or Caddy itself, if the container is unreachable) would otherwise return.",
     "saving": "Saving...",
-    "save": "Save"
+    "save": "Save",
+    "customPages_one": "{{count}} custom error page",
+    "customPages_other": "{{count}} custom error pages"
   },
   "redirectControl": {
     "redirectingTo": "Redirecting to {{url}}",
