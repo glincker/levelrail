@@ -1,26 +1,25 @@
 {
-  "title": "Qué cambió desde la última vez que funcionó",
+  "title": "What changed since it last worked",
   "basis": {
-    "health_record": "Cambios desde la última vez que estuvo en buen estado, {{at}}.",
-    "last_successful_deploy": "El estado no se registra, así que la lista empieza en el último despliegue correcto, {{at}}.",
-    "not_recorded": "No hay registro de un momento en buen estado ni de un despliegue correcto, así que se muestran todos los cambios registrados."
+    "health_record": "Changes since it was last healthy, {{at}}.",
+    "last_successful_deploy": "Health is not recorded, so this starts at the last successful deploy, {{at}}.",
+    "not_recorded": "No healthy time or successful deploy is recorded, so all recorded changes are shown."
   },
-  "empty": "No hay cambios registrados.",
-  "times_one": "{{count}} vez",
-  "times_many": "{{count}} veces",
-  "times_other": "{{count}} veces",
+  "empty": "No changes recorded.",
   "note": {
-    "not_recorded": "{{source}}: sin registro.",
-    "trimmed": "{{source}}: el historial no llega tan atrás.",
-    "not_permitted": "{{source}}: oculto en todo o en parte por tus permisos."
+    "not_recorded": "{{source}}: not recorded.",
+    "trimmed": "{{source}}: history does not reach back that far.",
+    "not_permitted": "{{source}}: some or all hidden by your permissions."
   },
   "source": {
-    "deploys": "Despliegues",
-    "app_events": "Eventos de la app",
-    "env_changes": "Cambios de variables",
-    "restarts": "Reinicios",
-    "database_changes": "Cambios en bases de datos",
-    "domain_audit": "Cambios de dominios",
-    "entries": "Entradas"
-  }
+    "deploys": "Deploys",
+    "app_events": "App events",
+    "env_changes": "Env changes",
+    "restarts": "Restarts",
+    "database_changes": "Database changes",
+    "domain_audit": "Domain changes",
+    "entries": "Entries"
+  },
+  "times_one": "{{count}} time",
+  "times_other": "{{count}} times"
 }
