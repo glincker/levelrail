@@ -84,10 +84,10 @@
     "rerun": "Rerun of {{id}}"
   },
   "logs": {
-    "summary_one": "Build output, {{count}} line",
-    "summary_other": "Build output, {{count}} lines",
     "region": "Build output lines",
-    "dropped": "{{count}} earlier lines were left out to keep the replay small."
+    "dropped": "{{count}} earlier lines were left out to keep the replay small.",
+    "summary_one": "Build output, {{count}} line",
+    "summary_other": "Build output, {{count}} lines"
   },
   "impact": {
     "gap": "Cutover gap {{ms}} ms: {{failed}} failed, {{queued}} queued requests",
