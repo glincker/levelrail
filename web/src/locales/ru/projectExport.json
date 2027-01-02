@@ -1,29 +1,29 @@
 {
-  "trigger": "Экспорт",
-  "title": "Экспорт проекта",
-  "description": "Заберите проект с собой. Вы получите обычные файлы, которые запускаются только с Docker.",
-  "includes": "В архиве: docker-compose.yml, .env.example с заглушками, список томов и README.",
-  "gaps": "Не переносятся: закрепленный порт хоста, хуки, метки, пробы, входы в реестры и часть лимитов ресурсов. В README указано, что относится к этому проекту.",
+  "trigger": "Export",
+  "title": "Export project",
+  "description": "Take this project with you. You get plain files that run with Docker alone.",
+  "includes": "You get a docker-compose.yml, an .env.example with placeholders, a volumes list and a README.",
+  "gaps": "Not carried over: the pinned host port, hooks, labels, probes, registry logins, and some resource limits. The README lists what applies to this project.",
   "secrets": {
-    "title": "Включить значения секретов",
-    "description": "Добавляет файл .env с настоящими секретами. По умолчанию выключено.",
-    "warning": "В архиве будут действующие секреты в открытом виде. Храните его в закрытом месте и удалите после использования. Действие записывается в журнал аудита."
+    "title": "Include secret values",
+    "description": "Adds a .env file with real secrets. Off by default.",
+    "warning": "The archive will hold live secrets in plain text. Store it somewhere private and delete it when done. This action is recorded in the audit log."
   },
-  "download": "Скачать",
-  "downloading": "Подготовка...",
-  "done": "Экспорт скачан.",
-  "cancel": "Закрыть",
-  "stepUp": "Для экспорта значений секретов {{app}} нужно повторное подтверждение.",
+  "download": "Download",
+  "downloading": "Preparing...",
+  "done": "Export downloaded.",
+  "cancel": "Close",
+  "stepUp": "Exporting secret values of {{app}} needs a fresh confirmation.",
   "archive": {
-    "hint": "Переезжаете на другой Levelrail? Скачайте архив проекта, чтобы импортировать его там. В нем нет секретных значений и данных томов.",
-    "download": "Скачать .lrx"
+    "hint": "Moving to another Levelrail? Download a project archive to import there. It carries no secret values or volume data.",
+    "download": "Download .lrx"
   },
   "cli": {
-    "summary": "Через CLI",
-    "hint": "Записывает те же файлы в папку.",
-    "show": "Показать CLI-команду"
+    "summary": "Use the CLI",
+    "hint": "Writes the same files to a folder.",
+    "show": "Show CLI command"
   },
   "errors": {
-    "stepUpExhausted": "Подтверждение не разблокировало экспорт. Попробуйте еще раз."
+    "stepUpExhausted": "Confirmation did not unlock the export. Try again."
   }
 }
