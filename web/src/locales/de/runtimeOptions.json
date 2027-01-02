@@ -1,79 +1,79 @@
 {
-  "service": "Dienst",
-  "title": "Laufzeitoptionen für {{service}}",
-  "description": "Container-Optionen, die dieser Dienst setzen darf. Alles andere, etwa zusätzliche Capabilities oder Geräte, bleibt unzugänglich.",
+  "service": "Service",
+  "title": "Runtime options for {{service}}",
+  "description": "Container options this service may set. Everything else, such as extra capabilities or devices, stays out of reach.",
   "tmpfs": {
-    "label": "Tmpfs-Mounts",
-    "hint": "Einer pro Zeile, /pfad:size=64m. Bis zu {{max}}."
+    "label": "Tmpfs mounts",
+    "hint": "One per line, /path:size=64m. Up to {{max}}."
   },
   "ulimits": {
     "label": "Ulimits",
-    "hint": "Eines pro Zeile, name=soft:hard. Bis zu {{max}} von {{names}}."
+    "hint": "One per line, name=soft:hard. Up to {{max}} of {{names}}."
   },
   "extraHosts": {
-    "label": "Zusätzliche Hosts",
-    "hint": "Einer pro Zeile, hostname:ip. Bis zu {{max}}."
+    "label": "Extra hosts",
+    "hint": "One per line, hostname:ip. Up to {{max}}."
   },
   "dns": {
-    "label": "DNS-Server",
-    "hint": "Eine IP pro Zeile. Bis zu {{max}}."
+    "label": "DNS servers",
+    "hint": "One IP per line. Up to {{max}}."
   },
   "sysctls": {
     "label": "Sysctls",
-    "hint": "Eines pro Zeile, key=value. Erlaubt: {{names}}."
+    "hint": "One per line, key=value. Allowed: {{names}}."
   },
   "stopTimeout": {
-    "label": "Stopp-Timeout (s)",
-    "hint": "Bis zu {{max}}."
+    "label": "Stop timeout (s)",
+    "hint": "Up to {{max}}."
   },
   "pids": {
-    "label": "Prozesslimit",
-    "hint": "Bis zu {{max}}."
+    "label": "Process limit",
+    "hint": "Up to {{max}}."
   },
   "init": {
-    "label": "Init-Prozess",
-    "hint": "Einen minimalen Init als PID 1 ausführen."
-  },
-  "badUlimit": "Verwenden Sie in jeder Zeile name=soft oder name=soft:hard.",
-  "badSysctl": "Verwenden Sie in jeder Zeile key=value.",
-  "save": "Speichern",
-  "saving": "Speichern",
-  "saved": "Laufzeitoptionen gespeichert",
-  "recreates": "Beim Speichern wird der Container neu erstellt.",
-  "readOnly": "Zum Ändern der Laufzeitoptionen benötigen Sie die Berechtigung für sensible Schreibzugriffe.",
-  "overlap": {
-    "label": "Bei einem Redeploy",
-    "default": "Instanzstandard verwenden",
-    "stop": "Alten Container zuerst stoppen (sicher für Datenbanken, kurze Lücke)",
-    "keep": "Alten weiterlaufen lassen, bis der neue bereit ist (keine Lücke)",
-    "instanceDefault": "Instanzstandard: {{value}}",
-    "stopShort": "zuerst stoppen",
-    "keepShort": "weiterlaufen lassen",
-    "hint": "Gilt ab dem nächsten Deploy. Nur relevant bei einer einzelnen Kopie mit beschreibbarem Volume.",
-    "warning": "Nur für Apps, die ihre Daten teilen können. Nie für eine Datenbank oder einen Message Broker: Zwei Kopien auf einem Volume können es beschädigen."
-  },
-  "cpuShares": {
-    "hint": "Relatives Gewicht, 2 bis 1024.",
-    "label": "CPU-Anteile"
-  },
-  "localOnly": "Stoppsignal, TTY, Logs, Speicherreservierung und CPU-Anteile gelten nur auf dem Control-Plane-Server.",
-  "logging": {
-    "defaultDriver": "Standardtreiber",
-    "hint": "Rotation für den Log-Treiber.",
-    "label": "Container-Logs",
-    "maxFiles": "Max. Dateien",
-    "maxSize": "Max. Größe"
-  },
-  "memory": {
-    "hint": "Ein weiches Minimum, z. B. 128m.",
-    "label": "Speicherreservierung"
+    "label": "Init process",
+    "hint": "Run a minimal init as PID 1."
   },
   "stopSignal": {
-    "hint": "Zum Beispiel SIGINT. Leer verwendet den Standard des Images.",
-    "label": "Stoppsignal"
+    "label": "Stop signal",
+    "hint": "Such as SIGINT. Empty uses the image default."
+  },
+  "memory": {
+    "label": "Memory reservation",
+    "hint": "A soft minimum such as 128m."
+  },
+  "cpuShares": {
+    "label": "CPU shares",
+    "hint": "Relative weight, 2 to 1024."
+  },
+  "logging": {
+    "label": "Container logs",
+    "hint": "Rotation for the log driver.",
+    "defaultDriver": "Default driver",
+    "maxSize": "Max size",
+    "maxFiles": "Max files"
   },
   "tty": {
-    "label": "Terminal zuweisen (TTY)"
+    "label": "Allocate a terminal (TTY)"
   },
-  "notApplied": "Diese App läuft auf einem anderen Server, der diese Optionen noch nicht erhält: {{keys}}."
+  "localOnly": "Stop signal, TTY, logs, memory reservation and CPU shares apply on the control plane server only.",
+  "badUlimit": "Use name=soft or name=soft:hard on each line.",
+  "badSysctl": "Use key=value on each line.",
+  "save": "Save",
+  "saving": "Saving",
+  "saved": "Runtime options saved",
+  "recreates": "Saving recreates the container.",
+  "readOnly": "You need the sensitive write ability to change runtime options.",
+  "overlap": {
+    "label": "During a redeploy",
+    "default": "Follow the instance default",
+    "stop": "Stop the old container first (safe for databases, short gap)",
+    "keep": "Keep the old one running until the new one is ready (no gap)",
+    "instanceDefault": "instance default: {{value}}",
+    "stopShort": "stop first",
+    "keepShort": "keep running",
+    "hint": "Applies from the next deploy. It only matters for a single copy with a writable volume.",
+    "warning": "Only for apps that can share their data. Never use this for a database or message broker: two copies writing to one volume can corrupt it."
+  },
+  "notApplied": "This app runs on another server, which does not receive these options yet: {{keys}}."
 }
