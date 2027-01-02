@@ -1,8 +1,8 @@
 {
-  "edit": "Budgets bearbeiten",
-  "memory": "Speicherbudget (MiB)",
-  "cpu": "CPU-Budget (Millicores)",
-  "save": "Speichern",
-  "cancel": "Abbrechen",
-  "note": "0 bedeutet kein Budget."
+  "edit": "Edit budgets",
+  "memory": "Memory budget (MiB)",
+  "cpu": "CPU budget (millicores)",
+  "save": "Save",
+  "cancel": "Cancel",
+  "note": "0 means no budget."
 }
