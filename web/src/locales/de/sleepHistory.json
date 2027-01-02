@@ -1,148 +1,148 @@
 {
-  "title": "Ruhezustand-Verlauf",
-  "description": "Wann diese App in den Ruhezustand ging, was sie geweckt hat und wie lange das Aufwachen dauerte. Unten sind die letzten 7 Tage dargestellt.",
-  "loading": "Ruhezustand-Verlauf wird geladen",
-  "loadError": "Der Ruhezustand-Verlauf konnte nicht geladen werden.",
-  "retry": "Erneut versuchen",
-  "asleepNow": "Im Ruhezustand seit {{since}}",
-  "awakeNow": "Wach",
-  "timelineLabel": "Wach und im Ruhezustand in den letzten 7 Tagen",
-  "timelineStart": "Vor 7 Tagen",
-  "timelineEnd": "Jetzt",
+  "title": "Sleep history",
+  "description": "When this app went to sleep, what woke it, and how long the wake took. The last 7 days are drawn below.",
+  "loading": "Loading sleep history",
+  "loadError": "Could not load sleep history.",
+  "retry": "Try again",
+  "asleepNow": "Asleep since {{since}}",
+  "awakeNow": "Awake",
+  "timelineLabel": "Awake and asleep over the last 7 days",
+  "timelineStart": "7 days ago",
+  "timelineEnd": "Now",
   "legend": {
-    "asleep": "Im Ruhezustand",
-    "awake": "Wach"
+    "asleep": "Asleep",
+    "awake": "Awake"
   },
   "stats": {
-    "asleep7d": "Ruhezustand, 7 Tage",
-    "asleep30d": "Ruhezustand, 30 Tage",
-    "wakes7d": "Aufwachen, 7 Tage",
-    "sleepsPerDay": "Ruhezustände pro Tag",
-    "wakeP50P95": "Aufwachzeit p50 / p95",
-    "lastSlept": "Zuletzt eingeschlafen",
-    "lastWoke": "Zuletzt aufgewacht",
-    "none": "Noch keine"
+    "asleep7d": "Asleep, 7 days",
+    "asleep30d": "Asleep, 30 days",
+    "wakes7d": "Wakes, 7 days",
+    "sleepsPerDay": "Sleeps per day",
+    "wakeP50P95": "Wake time p50 / p95",
+    "lastSlept": "Last slept",
+    "lastWoke": "Last woke",
+    "none": "None yet"
   },
   "events": {
-    "title": "Ereignisse",
-    "empty": "Noch nichts aufgezeichnet. Ereignisse erscheinen hier, wenn die App in den Ruhezustand geht oder aufwacht.",
-    "emptyTitle": "Keine Ruhezustand-Ereignisse",
+    "title": "Events",
+    "empty": "Nothing recorded yet. Events appear here when the app sleeps or wakes.",
+    "emptyTitle": "No sleep events",
     "kind": {
-      "slept": "In den Ruhezustand gegangen",
-      "woke": "Aufgewacht",
-      "enabled": "Ruhezustand bei Leerlauf eingeschaltet",
-      "disabled": "Ruhezustand bei Leerlauf ausgeschaltet",
-      "wake_failed": "Aufwachen fehlgeschlagen",
-      "changed": "Schlafeinstellungen geändert"
+      "slept": "Went to sleep",
+      "woke": "Woke up",
+      "enabled": "Sleep when idle turned on",
+      "disabled": "Sleep when idle turned off",
+      "wake_failed": "Wake failed",
+      "changed": "Sleep settings changed"
     },
     "reason": {
-      "idle_timeout": "Leerlauf-Timeout",
-      "manual": "Manuell",
-      "request": "Anfrage",
-      "schedule": "Zeitplan",
+      "idle_timeout": "Idle timeout",
+      "manual": "Manual",
+      "request": "Request",
+      "schedule": "Schedule",
       "deploy": "Deploy",
       "api": "API",
-      "port": "Traffic auf einem veröffentlichten Port",
-      "stack": "Zusammen mit seinem Stack"
+      "port": "Traffic on a published port",
+      "stack": "With its stack"
     },
     "columns": {
-      "when": "Wann",
-      "event": "Ereignis",
-      "reason": "Grund",
-      "measure": "Dauer / Latenz",
+      "when": "When",
+      "event": "Event",
+      "reason": "Reason",
+      "measure": "Duration / latency",
       "detail": "Detail"
     },
-    "sleptFor": "{{duration}} im Ruhezustand",
-    "readyIn": "Bereit nach {{duration}}",
-    "idleAfter": "Nach {{minutes}} Min. Leerlauf",
-    "fromSource": "von {{source}}",
-    "byActor": "von {{actor}}"
+    "sleptFor": "Slept {{duration}}",
+    "readyIn": "Ready in {{duration}}",
+    "idleAfter": "After {{minutes}} min idle",
+    "fromSource": "from {{source}}",
+    "byActor": "by {{actor}}"
   },
   "disabled": {
-    "title": "Ruhezustand bei Leerlauf ist aus",
-    "body": "Schalten Sie ihn ein, um diese App zu stoppen, solange sie niemand nutzt, und hier zu sehen, wann sie schlief und aufwachte.",
-    "action": "Ruhezustand bei Leerlauf einschalten",
-    "toastError": "Ruhezustand bei Leerlauf konnte nicht eingeschaltet werden"
+    "title": "Sleep when idle is off",
+    "body": "Turn it on to stop this app while nobody uses it and see when it slept and woke here.",
+    "action": "Turn on sleep when idle",
+    "toastError": "Could not turn on sleep when idle"
   },
   "badge": {
-    "title": "Im Ruhezustand, wacht bei der nächsten Anfrage auf",
-    "asleepFor": "{{duration}} im Ruhezustand"
+    "title": "Asleep, wakes on the next request",
+    "asleepFor": "Asleep {{duration}}"
   },
   "savings": {
-    "saved7d": "Gespart, 7 Tage",
-    "saved30d": "Gespart, 30 Tage",
-    "asleepSince": "Schläft seit",
-    "awakeSince": "Wach seit",
-    "measuredUse": "{{size}} Arbeitsspeicher belegt, gemessen kurz vor dem letzten Schlaf",
-    "memory": "{{value}} GiB-Stunden Arbeitsspeicher",
-    "cpu": "{{value}} CPU-Kernstunden",
-    "line": "{{saved}} ({{asleep}} geschlafen)",
-    "unknown": "Unbekannt ({{asleep}} geschlafen, keine Messung vor dem Schlaf)",
-    "partial": "Davon {{measured}} gemessen."
+    "saved7d": "Saved, 7 days",
+    "saved30d": "Saved, 30 days",
+    "asleepSince": "Asleep since",
+    "awakeSince": "Awake since",
+    "measuredUse": "Used {{size}} of memory, measured just before the last sleep",
+    "memory": "{{value}} GiB-hours of memory",
+    "cpu": "{{value}} CPU core-hours",
+    "line": "{{saved}} (asleep {{asleep}})",
+    "unknown": "Unknown (asleep {{asleep}}, no usage sample before sleep)",
+    "partial": "Measured for {{measured}} of that."
   },
   "overview": {
-    "title": "Schlafen bei Inaktivität"
+    "title": "Sleep when idle"
   },
   "suggestion": {
-    "detail": "Seit {{period}} keine Anfragen, dabei {{size}} Arbeitsspeicher belegt. Die App würde nach {{minutes}} ruhigen Minuten stoppen und bei der nächsten Anfrage wieder starten.",
+    "detail": "No requests for {{period}} while holding {{size}} of memory. It would stop after {{minutes}} quiet minutes and start again on the next request.",
     "period": {
-      "day_one": "{{count}} Tag",
-      "day_other": "{{count}} Tagen",
-      "hour_one": "{{count}} Stunde",
-      "hour_other": "{{count}} Stunden",
-      "minute_one": "{{count}} Minute",
-      "minute_other": "{{count}} Minuten"
+      "day_one": "{{count}} day",
+      "day_other": "{{count}} days",
+      "hour_one": "{{count}} hour",
+      "hour_other": "{{count}} hours",
+      "minute_one": "{{count}} minute",
+      "minute_other": "{{count}} minutes"
     }
   },
   "page": {
-    "on": "An",
-    "off": "Aus",
-    "heroLabel": "Ruhezustand",
+    "on": "On",
+    "off": "Off",
+    "heroLabel": "Sleep status",
     "state": {
-      "asleep": "Schläft",
-      "awake": "Wach",
-      "off": "Ruhezustand ist aus",
-      "blocked": "Kann noch nicht ruhen"
+      "asleep": "Asleep",
+      "awake": "Awake",
+      "off": "Sleep is off",
+      "blocked": "Cannot sleep yet"
     },
-    "asleepBody": "Belegt weder Speicher noch CPU. Die nächste Anfrage startet die App.",
-    "awakeBody": "Stoppt nach {{minutes}} ruhigen Minuten und startet bei der nächsten Anfrage wieder.",
-    "offBody": "Diese App stoppen, solange niemand sie nutzt. Die nächste Anfrage startet sie wieder.",
-    "blockedBody": "Zuerst beheben: {{titles}}",
-    "settings": "Einstellungen",
-    "settingsHint": "Leerlaufzeit, Anfragen halten, Port-Wecken und ignorierte Pfade.",
+    "asleepBody": "Using no memory or CPU. The next request starts it.",
+    "awakeBody": "Stops after {{minutes}} quiet minutes and starts again on the next request.",
+    "offBody": "Stop this app while nobody uses it. The next request starts it again.",
+    "blockedBody": "Fix this first: {{titles}}",
+    "settings": "Settings",
+    "settingsHint": "Idle time, request holding, port wake and ignored paths.",
     "cta": {
-      "error": "Ruhezustand konnte nicht geändert werden",
-      "wakeHint": "Startet die App jetzt, ohne auf eine Anfrage zu warten.",
-      "nowHint": "Stoppt die App jetzt. Die nächste Anfrage startet sie.",
-      "turnOn": "Nach {{minutes}} Min. einschalten",
-      "turnOnHint": "Die App stoppt nach {{minutes}} Minuten ohne Anfragen. Sie können das jederzeit ändern oder ausschalten."
+      "error": "Could not change sleep",
+      "wakeHint": "Starts the app now instead of waiting for a request.",
+      "nowHint": "Stops the app now. The next request starts it.",
+      "turnOn": "Turn on at {{minutes}} min",
+      "turnOnHint": "The app stops after {{minutes}} minutes with no requests. You can change or turn this off any time."
     },
     "tiles": {
-      "unknown": "Unbekannt",
-      "memoryUnit": "GiB-Stunden",
-      "asleepFor": "{{duration}} geschlafen",
-      "savedInfo": "Kurz vor dem Ruhezustand gemessener Speicher mal Schlafzeit. Nichts ist geschätzt.",
-      "share": "Schlafzeit, letzte 7 Tage",
-      "shareLabel": "{{percent}}% der letzten 7 Tage geschlafen",
-      "shareInfo": "Anteil der letzten 7 Tage, in dem die App gestoppt war.",
-      "wake": "Typisches Aufwecken",
-      "wakeInfo": "Median bis zur Bereitschaft bei den letzten Weckvorgängen.",
-      "p95": "Langsamste 5%: {{value}}",
-      "samples_one": "Median des letzten {{count}} gemessenen Aufwachens",
-      "samples_other": "Median der letzten {{count}} gemessenen Aufwachvorgänge"
+      "unknown": "Unknown",
+      "memoryUnit": "GiB-hours",
+      "asleepFor": "asleep {{duration}}",
+      "savedInfo": "Memory measured just before sleep, times the time asleep. Nothing is estimated.",
+      "share": "Asleep, last 7 days",
+      "shareLabel": "Asleep {{percent}}% of the last 7 days",
+      "shareInfo": "Share of the last 7 days this app was stopped.",
+      "wake": "Typical wake",
+      "wakeInfo": "Median time to ready across recent wakes.",
+      "p95": "Slowest 5%: {{value}}",
+      "samples_one": "Median of the last {{count}} timed wake",
+      "samples_other": "Median of the last {{count}} timed wakes"
     },
-    "idleHelp": "Wie lange ohne Anfragen, bis die App stoppt",
-    "activity": "Was sie wach hält",
-    "sheetHelp": "Leerlaufzeit, Anfragen halten, Port-Wecken und Pfade, die nicht als Traffic zählen.",
-    "static": "Eine statische Seite hat keinen Container, es gibt also nichts schlafen zu legen.",
-    "open": "Tab Ruhezustand öffnen",
-    "pointer": "Diese App stoppen, solange niemand sie nutzt, im Tab Ruhezustand.",
+    "idleHelp": "How long without requests before the app stops",
+    "activity": "What keeps it awake",
+    "sheetHelp": "Idle time, request holding, port wake and paths that do not count as traffic.",
+    "static": "A static site has no container, so there is nothing to put to sleep.",
+    "open": "Open Sleep tab",
+    "pointer": "Stop this app while nobody uses it, on the Sleep tab.",
     "hold": {
-      "title": "Diese App kann gerade nicht aufwachen",
-      "changesPending": "Sie hat gespeicherte Änderungen, die beim Aufwachen ohne Genehmigung freigegeben werden könnten. Bitte einen Administrator, sie zu starten.",
-      "expired": "Sie ist abgelaufen. Entferne oder verlängere das Ablaufdatum und starte sie dann.",
-      "moving": "Sie wird gerade verschoben und kann danach wieder aufwachen.",
-      "unchecked": "Es konnte nicht geprüft werden, ob diese App aufwachen darf. Versuche es später erneut."
+      "title": "This app cannot wake right now",
+      "changesPending": "It has saved changes, and waking it could release them without approval. Ask an administrator to start it.",
+      "expired": "It expired. Clear or extend its expiry, then start it.",
+      "moving": "It is being moved. It can wake when the move finishes.",
+      "unchecked": "Could not check whether this app may wake. Try again later."
     }
   }
 }
