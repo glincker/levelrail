@@ -1,28 +1,27 @@
 {
-  "cardTitle_one": "{{count}} instalação por SSH",
-  "cardTitle_other": "{{count}} instalações por SSH",
-  "cardTitle_many": "{{count}} instalações por SSH",
-  "cardDescription": "Servidores sendo configurados por SSH e instalações que falharam.",
+  "cardDescription": "Servers being set up over SSH, and installs that failed.",
   "status": {
-    "connecting": "Conectando",
-    "detecting": "Verificando o servidor",
-    "installing": "Instalando",
-    "enrolling": "Aguardando entrada",
-    "failed": "Falhou"
+    "connecting": "Connecting",
+    "detecting": "Checking the server",
+    "installing": "Installing",
+    "enrolling": "Waiting to join",
+    "failed": "Failed"
   },
-  "reason": "Motivo: {{reason}}",
-  "log": "Log da instalação",
-  "tryAgain": "Tentar novamente",
-  "dismiss": "Dispensar",
-  "remove": "Remover",
-  "loadError": "Não foi possível carregar as instalações por SSH: {{message}}",
+  "reason": "Reason: {{reason}}",
+  "log": "Install log",
+  "tryAgain": "Try again",
+  "dismiss": "Dismiss",
+  "remove": "Remove",
+  "loadError": "Could not load SSH installs: {{message}}",
   "hostKey": {
-    "title": "A chave de host do servidor mudou",
-    "body": "O servidor apresentou uma chave diferente da salva. Verifique a nova impressão digital no servidor antes de aceitá-la.",
-    "pinned": "Salva",
-    "offered": "Apresentada",
-    "confirm": "Verifiquei a nova impressão digital",
-    "accept": "Aceitar a nova chave",
-    "stepUp": "Confirme sua identidade para aceitar a nova chave de host."
-  }
+    "title": "The server host key changed",
+    "body": "The server offered a different key than the one saved. Check the new fingerprint on the server before you accept it.",
+    "pinned": "Saved",
+    "offered": "Offered",
+    "confirm": "I verified the new fingerprint",
+    "accept": "Accept new key",
+    "stepUp": "Confirm your identity to accept the new host key."
+  },
+  "cardTitle_one": "{{count}} SSH install",
+  "cardTitle_other": "{{count}} SSH installs"
 }
