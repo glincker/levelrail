@@ -1,25 +1,25 @@
 {
-  "title": "Noch nicht aktiv",
-  "open": "Öffnen",
-  "openApp": "App {{name}} öffnen",
-  "loadFailed": "Abweichungen konnten nicht geprüft werden.",
+  "title": "Not live yet",
+  "open": "Open",
+  "openApp": "Open app {{name}}",
+  "loadFailed": "Could not check for drift.",
   "reason": {
-    "env_pending": "Gespeicherte Variablen weichen vom laufenden Container ab.",
-    "secret_pending": "Ein Secret wurde nach dem Start des Containers geändert.",
-    "config_pending": "Gespeicherte Einstellungen weichen vom laufenden Container ab.",
-    "route_missing": "Der Proxy hat keine Routendatei für diese Domain.",
-    "route_stale": "Die Routendatei des Proxys weicht von den gespeicherten Einstellungen ab.",
-    "route_error": "Die Proxy-Route kann nicht geschrieben oder gelesen werden.",
-    "check_failed": "Dies konnte nicht geprüft werden und gilt daher nicht als synchron."
+    "env_pending": "Saved variables differ from the running container.",
+    "secret_pending": "A secret changed after the container started.",
+    "config_pending": "Saved settings differ from the running container.",
+    "route_missing": "The proxy has no route file for this domain.",
+    "route_stale": "The proxy route file differs from the saved settings.",
+    "route_error": "The proxy route cannot be written or read.",
+    "check_failed": "This could not be checked, so it is not known to be in sync."
   },
   "apply": {
-    "label": "Änderungen anwenden",
-    "title": "Änderungen auf {{name}} anwenden?",
-    "consequence": "Der Container der App wird neu erstellt."
+    "label": "Apply changes",
+    "title": "Apply changes to {{name}}?",
+    "consequence": "The app's container is recreated."
   },
   "syncRoutes": {
-    "label": "Routen synchronisieren",
-    "title": "Proxy-Routen synchronisieren?",
-    "consequence": "Alle verwalteten Routendateien werden aus den gespeicherten Einstellungen neu geschrieben."
+    "label": "Sync routes",
+    "title": "Sync proxy routes?",
+    "consequence": "All managed proxy route files are rewritten from the saved settings."
   }
 }
