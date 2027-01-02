@@ -1,6 +1,6 @@
 {
-  "title": "必需检查",
-  "loading": "正在加载检查...",
-  "empty": "目前还没有流水线报告拉取请求状态。",
-  "hint": "在分支保护中将这些设为必需,拉取请求就会等待 CI。"
+  "title": "Required checks",
+  "loading": "Loading checks...",
+  "empty": "No pipeline reports a pull request status yet.",
+  "hint": "Mark these as required in branch protection so a pull request waits for CI."
 }
