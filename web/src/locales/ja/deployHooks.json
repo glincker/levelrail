@@ -1,21 +1,21 @@
 {
-  "title": "デプロイフック",
-  "description": "デプロイ時にコンテナ内で実行されるシェルコマンドです。デプロイ前フックが失敗すると切り替えは行われません。デプロイ後フックの失敗は通知されますが、正常に稼働しているデプロイは戻されません。",
+  "title": "Deploy hooks",
+  "description": "Shell commands run inside the container at deploy time. A failing pre-deploy hook blocks cutover; a failing post-deploy hook is reported but does not roll back an already-healthy deploy.",
   "pre": {
-    "label": "デプロイ前コマンド",
-    "help": "新しいコンテナがトラフィックを受ける前に実行されます。終了コードが0以外の場合はデプロイを中止します。",
-    "lastRun": "前回のデプロイ前実行"
+    "label": "Pre-deploy command",
+    "help": "Runs before the new container receives traffic. A nonzero exit code blocks the deploy.",
+    "lastRun": "Last pre-deploy run"
   },
   "post": {
-    "label": "デプロイ後コマンド",
-    "help": "新しいコンテナが完全に稼働した後に実行されます。終了コードが0以外でも通知されるだけで、デプロイは取り消されません。",
-    "lastRun": "前回のデプロイ後実行"
+    "label": "Post-deploy command",
+    "help": "Runs once the new container is fully live. A nonzero exit code is reported but never undoes the deploy.",
+    "lastRun": "Last post-deploy run"
   },
-  "neverRun": "{{label}}: まだ実行されていません。",
-  "success": "成功",
-  "failed": "失敗 (終了コード {{code}})",
-  "ranAt": "{{time}}",
-  "save": "デプロイフックを保存",
-  "saving": "保存中...",
-  "saved": "デプロイフックを保存しました。"
+  "neverRun": "{{label}}: never run yet.",
+  "success": "success",
+  "failed": "failed (exit {{code}})",
+  "ranAt": "at {{time}}",
+  "save": "Save deploy hooks",
+  "saving": "Saving...",
+  "saved": "Deploy hooks saved."
 }
