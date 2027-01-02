@@ -88,15 +88,15 @@
     "reconnect": "Reconnect",
     "manageNamed": "Manage {{name}}",
     "reconnectNamed": "Reconnect {{name}}",
-    "bound_one": "{{count}} binding",
-    "bound_other": "{{count}} bindings",
     "bind": "Bind",
     "unbind": "Unbind",
     "bindNamed": "Bind {{name}}",
     "unbindNamed": "Unbind {{name}}",
     "dates": "Set dates",
     "datesNamed": "Set dates for {{name}}",
-    "rotateAfter": "Rotate after {{date}}"
+    "rotateAfter": "Rotate after {{date}}",
+    "bound_one": "{{count}} binding",
+    "bound_other": "{{count}} bindings"
   },
   "expiry": {
     "expiresToday": "Expires today",
@@ -372,8 +372,6 @@
       "no_data": "No lines sent yet"
     },
     "lastSuccess": "Last delivery {{when}}",
-    "linesLost_one": "{{count}} line lost",
-    "linesLost_other": "{{count}} lines lost",
     "editSettings": "Edit settings",
     "sentTo": "Already sent to {{name}}",
     "notSentTo": "Not sent to {{name}}",
@@ -422,7 +420,9 @@
     "update": "Update",
     "save": "Save",
     "removing": "Removing...",
-    "remove": "Remove"
+    "remove": "Remove",
+    "linesLost_one": "{{count}} line lost",
+    "linesLost_other": "{{count}} lines lost"
   },
   "agentListing": {
     "title": "Add to your coding agent",
