@@ -1,256 +1,256 @@
 {
   "removeScoped": {
-    "title": "删除 {{key}}？",
-    "previewBody": "将从预览覆盖中删除 {{key}}。新的预览将使用继承的值。",
-    "branchBody": "将删除匹配 {{branch}} 的分支上的 {{key}}。由这些分支创建的预览将使用继承的值。机密值无法恢复。",
-    "prBody": "将从 PR #{{number}} 的预览中删除 {{key}}，下次部署时生效。机密值无法恢复。",
-    "confirm": "删除变量"
+    "title": "Remove {{key}}?",
+    "previewBody": "{{key}} is removed from preview overrides. New previews use the inherited value.",
+    "branchBody": "{{key}} is removed for branches matching {{branch}}. Previews created from them use the inherited value. A secret value cannot be recovered.",
+    "prBody": "{{key}} is removed from the preview of PR #{{number}} and applies on the next deploy. A secret value cannot be recovered.",
+    "confirm": "Remove variable"
   },
-  "title": "环境变量",
-  "description": "你的应用在启动时读取的变量。敏感值在所有位置都会保持遮蔽；显示某个值需要你确认身份，并会记录在审计日志中。",
-  "guide": "密钥指南",
+  "title": "Environment",
+  "description": "Variables your app reads at start. Sensitive values stay masked everywhere; revealing one asks you to confirm it's you and is recorded in the audit log.",
+  "guide": "Secrets guide",
   "columns": {
-    "key": "键",
-    "value": "值",
-    "type": "类型",
-    "scope": "作用域",
-    "actions": "操作"
+    "key": "Key",
+    "value": "Value",
+    "type": "Type",
+    "scope": "Scope",
+    "actions": "Actions"
   },
   "types": {
-    "plain": "明文",
-    "secret": "密钥",
+    "plain": "Plain",
+    "secret": "Secret",
     "vault": "Vault"
   },
   "scope": {
-    "own": "自有值",
-    "inherited": "来自{{tier}}",
-    "overrides": "覆盖{{tier}}",
+    "own": "Own value",
+    "inherited": "From {{tier}}",
+    "overrides": "Overrides {{tier}}",
     "tiers": {
-      "organization": "组织",
-      "project": "项目",
-      "environment": "环境"
+      "organization": "organization",
+      "project": "project",
+      "environment": "environment"
     }
   },
   "value": {
-    "masked": "已隐藏的值",
-    "secretStored": "已加密存储",
-    "secretNew": "新值",
-    "empty": "空",
-    "vaultPath": "Vault 路径",
-    "vaultKey": "字段",
-    "hidesIn": "{{seconds}} 秒后隐藏",
-    "replacePlaceholder": "新值",
-    "valuePlaceholder": "值",
-    "retype": "请重新输入值",
-    "retypeBlocked": "查看更改前，请重新输入值或将其移除：{{keys}}。"
+    "masked": "Hidden value",
+    "secretStored": "Encrypted, stored",
+    "secretNew": "New value",
+    "empty": "Empty",
+    "vaultPath": "Vault path",
+    "vaultKey": "Field",
+    "hidesIn": "Hides in {{seconds}}s",
+    "replacePlaceholder": "New value",
+    "valuePlaceholder": "Value",
+    "retype": "Type the value again",
+    "retypeBlocked": "Before review, type the value again or remove it: {{keys}}."
   },
   "sensitive": {
-    "badge": "敏感",
-    "convertHint": "看起来像以明文存储的凭据"
+    "badge": "Sensitive",
+    "convertHint": "Looks like a credential stored as plain text"
   },
   "actions": {
-    "reveal": "显示",
-    "hide": "隐藏",
-    "copy": "复制",
-    "copied": "已复制到剪贴板",
-    "replace": "替换",
-    "cancelReplace": "保留当前值",
-    "remove": "移除",
-    "undoRemove": "撤销移除",
-    "override": "覆盖",
-    "rowMenu": "{{key}} 的操作",
-    "markSensitive": "标记为敏感",
-    "markPlain": "向读者显示值",
-    "useAutomatic": "使用自动检测",
-    "convert": "转换为密钥",
-    "rename": "重命名"
+    "reveal": "Reveal",
+    "hide": "Hide",
+    "copy": "Copy",
+    "copied": "Copied to clipboard",
+    "replace": "Replace",
+    "cancelReplace": "Keep current",
+    "remove": "Remove",
+    "undoRemove": "Undo remove",
+    "override": "Override",
+    "rowMenu": "Actions for {{key}}",
+    "markSensitive": "Mark as sensitive",
+    "markPlain": "Show value to readers",
+    "useAutomatic": "Use automatic detection",
+    "convert": "Convert to secret",
+    "rename": "Rename"
   },
   "drop": {
-    "hint": "将环境变量文件拖到此卡片上，即可在保存前检查其中的变量。",
-    "release": "松开即可检查此文件中的变量。",
-    "tooLarge": "该文件过大，无法导入。",
-    "noVariables": "该文件中未找到变量。"
+    "hint": "Drag an env file onto this card to review its variables before saving.",
+    "release": "Release to review the variables in this file.",
+    "tooLarge": "That file is too large to import.",
+    "noVariables": "No variables found in that file."
   },
   "toolbar": {
-    "add": "添加变量",
-    "bulk": "以 .env 编辑",
-    "table": "以表格编辑",
-    "import": "导入 .env 文件",
-    "export": "导出",
-    "exportMasked": "导出（值已遮蔽）",
-    "exportFull": "导出所有值（.env）",
-    "exportFullJson": "导出所有值（JSON）",
-    "review": "审阅更改",
-    "discard": "丢弃",
-    "protection": "保护"
+    "add": "Add variable",
+    "bulk": "Edit as .env",
+    "table": "Edit as table",
+    "import": "Import .env file",
+    "export": "Export",
+    "exportMasked": "Export with values masked",
+    "exportFull": "Export all values (.env)",
+    "exportFullJson": "Export all values (JSON)",
+    "review": "Review changes",
+    "discard": "Discard",
+    "protection": "Protection"
   },
   "add": {
-    "keyLabel": "新变量名称",
-    "valueLabel": "新变量的值",
-    "typeLabel": "变量类型",
-    "suggestSecret": "此名称看起来很敏感。请将其存为密钥，使该值静态加密。",
-    "add": "添加",
-    "cancel": "取消",
-    "duplicate": "{{key}} 已存在",
-    "invalidKey": "请使用字母、数字和下划线，且不能以数字开头",
-    "secretsOff": "密钥需要控制平面上有主密钥"
+    "keyLabel": "New variable name",
+    "valueLabel": "New variable value",
+    "typeLabel": "Variable type",
+    "suggestSecret": "This name looks sensitive. Store it as a Secret so the value is encrypted at rest.",
+    "add": "Add",
+    "cancel": "Cancel",
+    "duplicate": "{{key}} already exists",
+    "invalidKey": "Use letters, digits and underscores, not starting with a digit",
+    "secretsOff": "Secrets need a master key on the control plane"
   },
   "bulk": {
-    "label": "以 .env 文本表示的变量，每行一个 KEY=value",
-    "hint": "已遮蔽的值（••••••••）会保留已存储的内容。删除一行即可移除变量。Vault 变量请在表格中编辑。",
-    "apply": "应用到表格"
+    "label": "Variables as .env text, one KEY=value per line",
+    "hint": "Masked values (••••••••) keep what is stored. Delete a line to remove a variable. Vault variables are edited in the table.",
+    "apply": "Apply to table"
   },
   "review": {
-    "title": "审阅更改",
-    "description": "在你确认之前不会保存任何内容。敏感值绝不会显示在这里。",
-    "added": "已添加",
-    "changed": "已更改",
-    "removed": "已移除",
-    "hiddenValue": "值已隐藏",
-    "none": "没有需要保存的更改。",
-    "save": "保存更改",
-    "saving": "保存中...",
-    "back": "返回编辑",
-    "rebuildNeeded": "以下键需要重新构建，仅重启不够：{{keys}}",
+    "title": "Review changes",
+    "description": "Nothing is saved until you confirm. Sensitive values are never shown here.",
+    "added": "Added",
+    "changed": "Changed",
+    "removed": "Removed",
+    "hiddenValue": "value hidden",
+    "none": "No changes to save.",
+    "save": "Save changes",
+    "saving": "Saving...",
+    "back": "Back to editing",
+    "rebuildNeeded": "These keys need a rebuild, not only a restart: {{keys}}",
     "scan": {
-      "title": "这些值看起来像凭据",
-      "description": "任何能读取此应用的人都能看到明文变量。请将它们存为密钥，使其保持加密。",
-      "finding": "{{key}}：{{rule}}",
-      "makeSecret": "存为密钥"
+      "title": "These values look like credentials",
+      "description": "Plain variables are visible to anyone who can read this app. Store them as Secrets so they stay encrypted.",
+      "finding": "{{key}}: {{rule}}",
+      "makeSecret": "Store as secrets"
     }
   },
-  "saved": "环境变量已保存。",
+  "saved": "Environment saved.",
   "redeploy": {
-    "title": "需要重新部署",
-    "description": "运行中的容器仍使用旧值。请重启应用以应用新值。",
-    "restart": "立即重启",
-    "restarting": "正在重启 {{name}}。"
+    "title": "Redeploy needed",
+    "description": "The running container still has the old values. Restart the app to apply them.",
+    "restart": "Restart now",
+    "restarting": "Restarting {{name}}."
   },
   "inherited": {
-    "title": "继承的变量",
-    "description": "在组织、项目或环境上设置的变量。覆盖其中一个，可让此应用使用自己的值。"
+    "title": "Inherited variables",
+    "description": "Set on the organization, project or environment. Override one to give this app its own value."
   },
   "empty": {
-    "title": "还没有变量",
-    "description": "添加变量或导入 .env 文件。看起来像凭据的值会被自动遮蔽。"
+    "title": "No variables yet",
+    "description": "Add a variable or import a .env file. Values that look like credentials are masked automatically."
   },
   "stepUp": {
-    "title": "确认是你本人",
-    "descriptionReveal": "在 {{app}} 上显示 {{key}} 会记录在审计日志中。{{minutes}} 分钟内不会再次询问。",
-    "descriptionExport": "导出 {{app}} 的所有值会记录在审计日志中。",
-    "descriptionManage": "在 {{app}} 上让值可见或显示密钥，需要重新确认。",
-    "password": "密码",
-    "code": "验证器代码",
-    "codeHint": "你的账户使用双重验证，因此请同时输入 6 位代码。",
-    "confirm": "确认",
-    "confirming": "检查中...",
-    "passkey": "使用通行密钥",
-    "or": "或",
-    "invalid": "密码或代码不正确。",
-    "locked": "尝试次数过多。请等待几分钟后重试。",
-    "noMethods": "此账户没有可用于确认的密码或通行密钥。请先在账户设置中设置密码。"
+    "title": "Confirm it's you",
+    "descriptionReveal": "Revealing {{key}} on {{app}} is recorded in the audit log. You won't be asked again for {{minutes}} minutes.",
+    "descriptionExport": "Exporting every value of {{app}} is recorded in the audit log.",
+    "descriptionManage": "Making values visible or revealing secrets on {{app}} needs a fresh confirmation.",
+    "password": "Password",
+    "code": "Authenticator code",
+    "codeHint": "Your account uses two-factor authentication, so enter the 6 digit code too.",
+    "confirm": "Confirm",
+    "confirming": "Checking...",
+    "passkey": "Use a passkey",
+    "or": "or",
+    "invalid": "That password or code is not correct.",
+    "locked": "Too many attempts. Wait a few minutes and try again.",
+    "noMethods": "This account has no password or passkey to confirm with. Set a password in your account settings first."
   },
   "policy": {
-    "disabledTitle": "在此服务器上，密钥值为只写",
-    "disabledBody": "服务器以 APP_SECRET_REVEAL=disabled 运行，因此任何人都无法读回已存储的值。管理员可以将其设置为 step_up，以允许经确认的显示。",
-    "allowTitle": "无需确认即可显示已开启",
-    "allowBody": "APP_SECRET_REVEAL=allow 让任何拥有 read:sensitive 的人无需密码即可查看值。除单管理员的实验环境外，请使用 step_up。",
-    "writeOnlyTitle": "此应用的密钥为只写",
-    "writeOnlyBody": "应用所有者已锁定显示和完整导出。你仍然可以替换值。",
-    "writeOnlyToggle": "此应用的密钥为只写",
-    "writeOnlyToggleHint": "阻止显示和完整导出此应用的所有值。关闭它需要你确认身份。",
-    "invalidTitle": "无法识别显示策略",
-    "invalidBody": "APP_SECRET_REVEAL 的值未知，因此在修复之前，显示功能保持关闭。"
+    "disabledTitle": "Secret values are write-only on this server",
+    "disabledBody": "The server runs with APP_SECRET_REVEAL=disabled, so no one can read a stored value back. An administrator can set it to step_up to allow confirmed reveals.",
+    "allowTitle": "Reveal without confirmation is on",
+    "allowBody": "APP_SECRET_REVEAL=allow lets anyone with read:sensitive see values without a password. Use step_up outside a single admin lab.",
+    "writeOnlyTitle": "Secrets are write-only for this app",
+    "writeOnlyBody": "The app owner locked reveals and full exports. You can still replace values.",
+    "writeOnlyToggle": "Secrets are write-only for this app",
+    "writeOnlyToggleHint": "Blocks every reveal and full export of this app's values. Turning it off asks you to confirm it's you.",
+    "invalidTitle": "Reveal policy is not recognized",
+    "invalidBody": "APP_SECRET_REVEAL has an unknown value, so reveals stay off until it is fixed."
   },
   "convert": {
-    "title": "将 {{key}} 转换为密钥？",
-    "description": "该值会移入服务器上的加密存储，并从明文变量中移除。它绝不会经过你的浏览器。",
-    "consequence": "在你重启或重新部署之前，运行中的应用仍保留旧变量。",
-    "confirm": "转换",
-    "pending": "转换中...",
-    "done": "{{key}} 现已成为密钥。"
+    "title": "Convert {{key}} to a secret?",
+    "description": "The value moves into encrypted storage on the server and is removed from plain variables. It never passes through your browser.",
+    "consequence": "The running app keeps the old variable until you restart or redeploy.",
+    "confirm": "Convert",
+    "pending": "Converting...",
+    "done": "{{key}} is now a secret."
   },
   "rename": {
-    "title": "重命名 {{key}}",
-    "description": "该值保持不变，并在服务器上移动。它绝不会显示。",
-    "label": "新名称",
-    "consequence": "在你重启或重新部署之前，运行中的应用仍使用旧名称。请更新读取它的代码。",
-    "cancel": "取消",
-    "confirm": "重命名",
-    "pending": "重命名中...",
-    "done": "{{from}} 现已改为 {{to}}。",
-    "locked": "此密钥已锁定。仍要重命名吗？它会保留其值并保持锁定。",
-    "confirmLocked": "重命名已锁定的密钥"
+    "title": "Rename {{key}}",
+    "description": "The value stays as it is and is moved on the server. It is never shown.",
+    "label": "New name",
+    "consequence": "The running app keeps the old name until you restart or redeploy. Update the code that reads it.",
+    "cancel": "Cancel",
+    "confirm": "Rename",
+    "pending": "Renaming...",
+    "done": "{{from}} is now {{to}}.",
+    "locked": "This secret is locked. Rename it anyway? It keeps its value and stays locked.",
+    "confirmLocked": "Rename locked secret"
   },
   "errors": {
-    "revealDisabled": "此服务器已关闭显示功能。",
-    "writeOnly": "此应用的密钥为只写。",
-    "importFailed": "无法读取该文件。"
+    "revealDisabled": "Reveal is turned off on this server.",
+    "writeOnly": "This app's secrets are write-only.",
+    "importFailed": "Could not read that file."
   },
   "advanced": {
-    "title": "预览、分支和环境对比",
-    "description": "仅供预览部署和按分支构建使用的值，以及与其他环境的对比。",
-    "counts": "预览覆盖：{{preview}}。分支覆盖：{{branch}}。",
-    "show": "查看覆盖",
-    "hide": "收起覆盖"
+    "title": "Preview, branch and environment comparison",
+    "description": "Values used only by preview deployments and per-branch builds, plus a comparison with other environments.",
+    "counts": "Preview overrides: {{preview}}. Branch overrides: {{branch}}.",
+    "show": "Show overrides",
+    "hide": "Hide overrides"
   },
   "runLocally": {
-    "title": "在本地运行",
-    "description": "使用此应用的变量在您的电脑上运行命令。请将 npm run dev 替换为您自己的命令。",
-    "withDatabases": "使用此应用的变量在您的电脑上运行命令，并在命令结束前为每个关联的数据库打开一个本地端口。请将 npm run dev 替换为您自己的命令。",
-    "secrets": "不包含密钥值。先用 levelrail-cli env run --enable-secrets 启用一次，再添加 --include-secrets。系统会要求输入密码，且不会向磁盘写入任何内容。"
+    "title": "Run locally",
+    "description": "Runs a command on your computer with this app's variables. Replace npm run dev with your own command.",
+    "withDatabases": "Runs a command on your computer with this app's variables and opens a local port to each linked database until it ends. Replace npm run dev with your own command.",
+    "secrets": "Secret values are left out. Turn them on once with levelrail-cli env run --enable-secrets, then add --include-secrets. You are asked for your password and nothing is written to disk."
   },
   "bound": {
-    "title": "已连接的资源",
-    "description": "容器启动时根据数据库链接和存储桶绑定注入的变量。在此只读；请在数据库或存储桶上更改。",
-    "key": "键",
-    "source": "来源",
-    "value": "值",
-    "database": "数据库 {{name}}（{{field}}）",
-    "bucket": "存储桶 {{name}}",
-    "masked": "已遮蔽",
-    "loadFailed": "无法加载已连接的资源。",
-    "retry": "重试"
+    "title": "Connected resources",
+    "description": "Variables injected at container start from database links and bucket bindings. Read only here; change them on the database or bucket.",
+    "key": "Key",
+    "source": "Source",
+    "value": "Value",
+    "database": "Database {{name}} ({{field}})",
+    "bucket": "Bucket {{name}}",
+    "masked": "Masked",
+    "loadFailed": "Could not load connected resources.",
+    "retry": "Retry"
   },
   "health": {
-    "title": "变量健康状况",
-    "description": "在此应用的变量中发现的问题，以及哪些变量被添加、更改或移除。绝不会记录值。",
-    "recheck": "重新检查",
-    "loading": "正在检查变量...",
-    "clean": "未发现问题。",
-    "loadFailed": "无法检查变量。请重新检查以重试。",
-    "fixed": "已修复 {{key}}",
-    "historyTitle": "最近的更改",
-    "historyEmpty": "尚无更改记录。从现在起的编辑会显示在这里。",
-    "byActor": "由 {{actor}}",
+    "title": "Variable health",
+    "description": "Problems found in this app's variables, and which variables were added, changed or removed. Values are never recorded.",
+    "recheck": "Re-check",
+    "loading": "Checking variables...",
+    "clean": "No problems found.",
+    "loadFailed": "Could not check the variables. Re-check to try again.",
+    "fixed": "Fixed {{key}}",
+    "historyTitle": "Recent changes",
+    "historyEmpty": "No changes recorded yet. Edits from now on appear here.",
+    "byActor": "by {{actor}}",
     "kinds": {
-      "empty_value": "值为空。请移除它，或为它设置值。",
-      "shadowed": "同名的密钥或数据库绑定优先，因此这个明文值永远不会被使用。",
-      "case_duplicate": "仅大小写不同的名称：{{detail}}。大多数程序会将它们视为不同的变量。",
-      "missing_secret": "必需的密钥还没有值。请在密钥部分设置它。",
-      "dangling_database": "绑定到数据库 {{detail}}，但它已不存在。"
+      "empty_value": "Empty value. Remove it or give it a value.",
+      "shadowed": "A secret or database binding with the same name wins, so this plain value is never used.",
+      "case_duplicate": "Names that differ only by case: {{detail}}. Most programs treat these as different variables.",
+      "missing_secret": "A required secret has no value yet. Set it in the secrets section.",
+      "dangling_database": "Bound to database {{detail}}, which no longer exists."
     },
     "fixes": {
-      "remove_key": "移除变量",
-      "remove_database_ref": "移除绑定",
-      "set_secret": "在上方设置值",
-      "rename": "重命名其中一个"
+      "remove_key": "Remove variable",
+      "remove_database_ref": "Remove binding",
+      "set_secret": "Set a value above",
+      "rename": "Rename one of them"
     },
     "actions": {
-      "added": "已添加",
-      "changed": "已更改",
-      "removed": "已移除"
+      "added": "Added",
+      "changed": "Changed",
+      "removed": "Removed"
     }
   },
   "buildTime": {
-    "badge": "构建时",
-    "tooltip": "已固化在构建中。更改它需要重新构建。",
-    "noticeTitle": "需要重新构建",
-    "noticeDescription": "{{keys}} 已固化在构建中。请重新构建应用以应用此更改。",
-    "rebuild": "立即重新构建",
-    "started": "正在从源码重新构建“{{name}}”。",
-    "view": "查看构建",
-    "noGitSource": "未连接 git 来源。请在项目文件夹中运行 {{cliName}} deploy 来应用此更改，或者在构建镜像的地方重新构建，因为该值已固化在镜像中。"
+    "badge": "Build time",
+    "tooltip": "Baked into the build. Changing it needs a rebuild.",
+    "noticeTitle": "Rebuild needed",
+    "noticeDescription": "{{keys}} is baked into the build. Rebuild the app to apply the change.",
+    "rebuild": "Rebuild now",
+    "started": "Rebuilding \"{{name}}\" from source.",
+    "view": "View build",
+    "noGitSource": "No git source is connected. Run {{cliName}} deploy from your project folder to apply this change, or rebuild the image where it is built, because the value is baked into the image."
   },
   "conflict": {
     "title": "The environment changed while you were editing",
@@ -265,186 +265,186 @@
     "restartNeeded": "Restart needed for the running app to pick this up."
   },
   "revisions": {
-    "title": "历史版本",
-    "version": "版本 {{rev}}",
-    "count_other": "{{count}} 个变量",
-    "restore": "恢复",
-    "restoreVersion": "恢复版本 {{rev}}",
-    "restoring": "正在恢复...",
-    "restored": "已恢复版本 {{rev}}",
-    "confirmTitle": "恢复版本 {{rev}}？",
-    "confirmBody": "普通变量会被替换为此保存的版本，应用会自动获取。历史记录会保留。",
-    "comparing": "正在比较...",
-    "same": "与最新版本的变量相同。",
-    "hidden": "在你确认是本人之前，已更改的值会隐藏。",
-    "showChanged": "显示已更改的名称",
-    "unreadable": "无法读取已保存的值，因此不列出已更改的名称。",
-    "stepUp": "确认是你本人后，才能比较 {{app}} 的已保存值。",
+    "title": "Earlier versions",
+    "version": "Version {{rev}}",
+    "restore": "Restore",
+    "restoreVersion": "Restore version {{rev}}",
+    "restoring": "Restoring...",
+    "restored": "Restored version {{rev}}",
+    "confirmTitle": "Restore version {{rev}}?",
+    "confirmBody": "The plain variables are replaced with this saved set and the app picks them up. History is kept.",
+    "comparing": "Comparing...",
+    "same": "Same variables as the latest version.",
+    "hidden": "Changed values are hidden until you confirm it is you.",
+    "showChanged": "Show changed names",
+    "unreadable": "Saved values could not be read, so changed names are not listed.",
+    "stepUp": "Confirm it is you to compare saved values of {{app}}.",
     "diff": {
-      "added": "已添加",
-      "removed": "已删除",
-      "changed": "已更改"
-    }
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Changed"
+    },
+    "count_other": "{{count}} variables"
   },
   "previewExclude": {
-    "label": "不加入预览",
-    "exclude": "排除",
-    "excluded": "{{key}} 不会加入新的预览",
-    "included": "{{key}} 会复制到新的预览",
-    "hint": "适用于此后创建的预览环境。移除某个名称即可重新复制。",
-    "current": "当前已排除：",
-    "none": "所有变量都会复制到新的预览环境。"
+    "label": "Keep out of previews",
+    "exclude": "Keep out",
+    "excluded": "{{key}} stays out of new previews",
+    "included": "{{key}} is copied to new previews",
+    "hint": "Applies to previews created from now on. Remove a name to copy it again.",
+    "current": "Kept out now:",
+    "none": "Every variable is copied to new previews."
   },
   "quickAdd": {
-    "label": "快速添加",
-    "chip": "添加键 {{key}}"
+    "label": "Quick add",
+    "chip": "Add key {{key}}"
   },
   "filter": {
-    "label": "按名称筛选",
-    "none": "没有变量名包含“{{query}}”。"
+    "label": "Filter by name",
+    "none": "No variable name contains \"{{query}}\"."
   },
   "note": {
-    "add": "添加备注",
-    "edit": "编辑备注",
-    "title": "{{key}} 的备注",
-    "label": "备注",
-    "placeholder": "用途以及从哪里获取",
-    "hint": "所有能查看此应用的人都能看到备注。请勿在此填写变量值。清空文本即可删除备注。",
-    "save": "保存备注",
-    "saving": "正在保存...",
-    "cancel": "取消"
+    "add": "Add note",
+    "edit": "Edit note",
+    "title": "Note on {{key}}",
+    "label": "Note",
+    "placeholder": "What it is and where to get it",
+    "hint": "Everyone who can see this app can read the note. Do not put the value here. Clear the text to remove the note.",
+    "save": "Save note",
+    "saving": "Saving...",
+    "cancel": "Cancel"
   },
   "requireRef": {
-    "title": "此环境要求使用密钥引用",
-    "make": "设为密钥",
-    "makeFor": "将 {{key}} 设为密钥"
+    "title": "This environment requires secret references",
+    "make": "Make secret",
+    "makeFor": "Make {{key}} a secret"
   },
   "codeScan": {
-    "title": "代码读取的变量",
-    "description": "将仓库与此应用现有的内容进行比较。",
-    "scan": "扫描代码",
-    "scanning": "正在扫描...",
-    "clean": "代码与应用一致。",
-    "truncated": "仓库过大，无法完整扫描，因此不列出未使用的变量。",
-    "missing": "未设置",
-    "unused": "未使用",
-    "value": "{{key}} 的值",
-    "add": "添加",
-    "remove": "移除"
+    "title": "Variables your code reads",
+    "description": "Compare the repository with what this app has.",
+    "scan": "Scan the code",
+    "scanning": "Scanning...",
+    "clean": "The code and the app agree.",
+    "truncated": "The repository is too large to scan fully, unused variables are not listed.",
+    "missing": "not set",
+    "unused": "not used",
+    "value": "Value for {{key}}",
+    "add": "Add",
+    "remove": "Remove"
   },
   "appRefs": {
-    "title": "指向另一个应用",
-    "name": "变量名",
-    "target": "选择应用地址",
-    "add": "添加"
+    "title": "Point at another app",
+    "name": "Variable name",
+    "target": "Pick an app address",
+    "add": "Add"
   },
   "cli": {
-    "title": "变量的 CLI 命令",
-    "export": "导出到文件",
-    "import": "导入文件",
-    "edit": "在编辑器中修改",
-    "history": "查看变更历史"
+    "title": "CLI commands for variables",
+    "export": "Export to a file",
+    "import": "Import a file",
+    "edit": "Edit in your editor",
+    "history": "See change history"
   },
   "check": {
-    "quotes": "引号会成为值的一部分。",
-    "whitespace": "开头或结尾的空格或换行会成为值的一部分。",
-    "localhost": "在容器内，这指向应用自身。请使用另一个服务的地址，或关联托管数据库。",
-    "port": "应用配置的端口是 {{port}}，此 PORT 不一致。",
-    "placeholder": "看起来是尚未填写的占位符。",
-    "clean": "清理",
-    "url_unencoded": "此 URL 中的密码需要进行百分号编码。",
-    "encode": "编码 URL"
+    "quotes": "Quotes are part of the value.",
+    "whitespace": "Leading or trailing spaces or newlines are part of the value.",
+    "localhost": "Inside the container this is the app itself. Use the other service's address, or link a managed database.",
+    "port": "The app is configured for port {{port}}, so this PORT does not match.",
+    "placeholder": "This looks like a placeholder that was not filled in.",
+    "clean": "Clean up",
+    "url_unencoded": "The password in this URL needs percent-encoding.",
+    "encode": "Encode URL"
   },
   "delivery": {
-    "label": "交付方式",
-    "env": "环境变量",
-    "file": "文件",
-    "path": "文件路径:",
-    "variable": "除非您自行设置，否则 {{variable}} 保存此路径。",
-    "nextDeployFile": "从下次部署或重启起，{{key}} 不再出现在环境变量中。应用必须读取该文件。",
-    "nextDeployEnv": "从下次部署或重启起，{{key}} 重新作为环境变量提供。",
-    "requirements": "如果服务器没有可写的用于密钥文件的 tmpfs、应用运行在远程服务器上，或 Docker 以 rootless 模式运行或使用用户命名空间，部署将失败。部署错误会说明原因。",
-    "docs": "了解以文件交付的密钥"
+    "label": "Deliver as",
+    "env": "Environment variable",
+    "file": "File",
+    "path": "File path:",
+    "variable": "{{variable}} holds this path, unless you set it yourself.",
+    "nextDeployFile": "From the next deploy or restart, {{key}} is no longer in the environment. The app must read the file.",
+    "nextDeployEnv": "From the next deploy or restart, {{key}} is an environment variable again.",
+    "requirements": "The deploy fails if the server has no writable tmpfs for secret files, the app runs on a remote server, or Docker is rootless or uses user namespaces. The deploy error names the cause.",
+    "docs": "About secrets delivered as files"
   },
   "warning": {
-    "title": "已保存，但有警告",
-    "loopback_host": "回环地址。{{message}}",
-    "placeholder": "看起来是占位符，将按原样保存。",
-    "quoted": "值带有引号，引号会作为值的一部分保存。",
-    "url_unencoded": "此 URL 中的密码需要进行百分号编码。"
+    "title": "Saved with warnings",
+    "loopback_host": "Loopback address. {{message}}",
+    "placeholder": "This looks like a placeholder. It is stored as is.",
+    "quoted": "Wrapped in quotes. They are stored as part of the value.",
+    "url_unencoded": "The password in this URL needs percent-encoding."
   },
   "lock": {
-    "badge": "已锁定",
-    "lock": "锁定",
-    "unlock": "解锁",
-    "confirmTitle": "解锁 {{key}}?",
-    "confirmDescription": "解锁后无需额外确认即可替换或删除。",
-    "confirm": "解锁密钥",
-    "pending": "正在解锁..."
+    "badge": "Locked",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "confirmTitle": "Unlock {{key}}?",
+    "confirmDescription": "It can then be replaced or deleted without an extra confirmation.",
+    "confirm": "Unlock secret",
+    "pending": "Unlocking..."
   },
   "vaultRef": {
-    "open": "来自 Vault",
-    "saveFirst": "请先保存或放弃更改",
-    "title": "来自 Vault 的变量",
-    "description": "应用启动时从 Vault 读取该值。这里只保存路径和字段。",
-    "name": "变量名",
-    "checking": "正在检查 Vault 连接...",
-    "notConnected": "Vault 尚未连接。",
-    "connect": "连接 Vault",
-    "saving": "正在添加...",
-    "done": "{{key}} 现在从 Vault 读取。",
-    "removeTitle": "移除 {{key}} 的 Vault 引用?",
-    "removeDescription": "重启或重新部署后,应用将不再获得此变量。Vault 中的内容不变。",
-    "removeConfirm": "移除引用",
-    "removing": "正在移除..."
+    "open": "From Vault",
+    "saveFirst": "Save or discard your changes first",
+    "title": "Variable from Vault",
+    "description": "The value is read from Vault when the app starts. Only the path and field are stored here.",
+    "name": "Variable name",
+    "checking": "Checking the Vault connection...",
+    "notConnected": "Vault is not connected.",
+    "connect": "Connect Vault",
+    "saving": "Adding...",
+    "done": "{{key}} now reads from Vault.",
+    "removeTitle": "Remove the Vault reference for {{key}}?",
+    "removeDescription": "The app no longer gets this variable after a restart or redeploy. Nothing changes in Vault.",
+    "removeConfirm": "Remove reference",
+    "removing": "Removing..."
   },
   "overrideForm": {
-    "envVar": "环境变量",
-    "value": "值",
-    "save": "保存",
-    "saving": "正在保存...",
-    "keyRequired": "键为必填项",
-    "valueRequired": "值为必填项"
+    "envVar": "Env var",
+    "value": "Value",
+    "save": "Save",
+    "saving": "Saving...",
+    "keyRequired": "Key is required",
+    "valueRequired": "Value is required"
   },
   "branchOverrides": {
-    "title": "分支环境变量覆盖",
-    "description": "仅当从匹配下列模式（精确分支名，或 <code>release/*</code> 这类 Shell 通配符）的分支创建预览时替换某个环境变量的值，优先于应用自身的变量和未限定范围的预览覆盖。不会影响应用正在运行的部署，不匹配的分支照常继承。",
-    "hidden": "已隐藏",
-    "removeAria": "删除 {{branch}} 的 {{key}}",
-    "pattern": "分支或模式",
-    "patternRequired": "分支模式为必填项",
-    "valuePlaceholder": "分支专用值",
-    "secret": "加密存储（密钥）；保存后不再显示",
-    "saved": "分支覆盖已保存。"
+    "title": "Branch env overrides",
+    "description": "Replaces one env var's value only when a preview is created from a branch matching a pattern below (an exact branch name, or a shell glob like <code>release/*</code>), winning over both this app's own env and any unscoped preview env override. Never touches this app's own running deploy, and a non-matching branch inherits normally.",
+    "hidden": "hidden",
+    "removeAria": "Remove {{key}} for {{branch}}",
+    "pattern": "Branch or pattern",
+    "patternRequired": "Branch pattern is required",
+    "valuePlaceholder": "branch-specific value",
+    "secret": "Store encrypted (secret); never shown again once saved",
+    "saved": "Branch env override saved."
   },
   "previewOverrides": {
-    "title": "预览环境变量覆盖",
-    "description": "仅在为拉取请求创建预览环境时替换某个环境变量的值，不会影响应用正在运行的部署。其他环境变量照常继承。",
-    "removeAria": "删除 {{key}}",
-    "value": "仅预览使用的值",
-    "saved": "预览覆盖已保存。"
+    "title": "Preview env overrides",
+    "description": "Replaces one env var's value only when a preview environment is created for a pull request, never touching this app's own running deploy. Every other env var still inherits normally.",
+    "removeAria": "Remove {{key}}",
+    "value": "Preview-only value",
+    "saved": "Preview env override saved."
   },
   "sharedChanged": {
-    "message": "这些变量在您打开后已发生变化。请重新加载后再保存。",
-    "reload": "重新加载"
+    "message": "These variables changed since you opened them. Reload, then save again.",
+    "reload": "Reload"
   },
   "form": {
-    "variableName": "变量名称",
-    "variableValue": "变量值",
-    "valuePlaceholder": "值",
-    "removeVariable": "删除变量",
-    "inherited": "继承自共享层级，不属于此应用自身的变量",
-    "addVariable": "添加变量",
-    "sharedAria": "引用共享变量",
-    "sharedPlaceholder": "引用共享变量...",
-    "sharedSecret": "，机密",
-    "save": "保存变量"
+    "variableName": "Variable name",
+    "variableValue": "Variable value",
+    "valuePlaceholder": "value",
+    "removeVariable": "Remove variable",
+    "inherited": "Inherited from a shared tier, not part of this app's own variables",
+    "addVariable": "Add variable",
+    "sharedAria": "Reference a shared variable",
+    "sharedPlaceholder": "Reference shared variable...",
+    "sharedSecret": ", secret",
+    "save": "Save variables"
   },
   "shared": {
-    "title": "共享环境变量",
-    "empty": "未设置共享环境变量。",
-    "organization": "此组织下的每个项目以及这些项目中的每个应用都会继承。声明相同键的项目或应用会覆盖此处的值。",
-    "project": "此项目下的每个应用都会继承，并覆盖所属组织的共享环境变量。声明相同键的环境或应用会覆盖此处的值。",
-    "environment": "标记为此环境的每个应用都会继承，并覆盖所属项目的共享环境变量。声明相同键的应用会覆盖此处的值。"
+    "title": "Shared env vars",
+    "empty": "No shared env vars set.",
+    "organization": "Inherited by every project filed under this organization, and by extension every app in those projects. A project or app declaring the same key overrides the value set here.",
+    "project": "Inherited by every app filed under this project, overriding the owning organization's own shared env vars. An environment or app declaring the same key overrides the value set here.",
+    "environment": "Inherited by every app tagged with this environment, overriding the owning project's own shared env vars. An app declaring the same key overrides the value set here."
   }
 }
