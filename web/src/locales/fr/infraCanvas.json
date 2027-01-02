@@ -1,20 +1,20 @@
 {
-  "title": "{{name}} : Infrastructure",
-  "description": "Faites glisser, déplacez et zoomez pour voir comment les apps, bases de données, domaines, load balancers, volumes et nodes de ce projet sont reliés. Les positions sont mémorisées dans ce navigateur.",
-  "canvasLabel": "Canevas d'infrastructure avec {{count}} ressources. Sélectionnez une ressource et utilisez les flèches du clavier pour la déplacer.",
+  "title": "{{name}}: Infrastructure",
+  "description": "Drag, pan and zoom how this project's apps, databases, domains, load balancers, volumes and nodes connect. Positions are remembered in this browser.",
+  "canvasLabel": "Infrastructure canvas with {{count}} resources. Focus a resource and use arrow keys to move it.",
   "empty": {
-    "title": "Rien n'est encore rattaché à ce projet",
-    "description": "Affectez une app ou une base de données à ce projet pour voir ici leurs relations.",
-    "action": "Retour au projet"
+    "title": "Nothing filed under this project yet",
+    "description": "Assign an app or database to this project to see how they relate here.",
+    "action": "Back to project"
   },
   "error": {
-    "title": "Impossible de charger le graphe d'infrastructure"
+    "title": "Could not load the infrastructure graph"
   },
   "kind": {
     "app": "App",
-    "database": "Base de données",
+    "database": "Database",
     "volume": "Volume",
-    "domain": "Domaine",
+    "domain": "Domain",
     "load_balancer": "Load balancer",
     "node": "Node",
     "ingress": "Ingress",
@@ -22,108 +22,108 @@
     "pipeline": "Pipeline"
   },
   "edge": {
-    "database_binding": "Connexion à la base de données",
-    "depends_on": "Dépend de",
-    "volume_attachment": "Rattachement de volume",
-    "egress_allow": "Règle d'autorisation de sortie",
-    "routing": "Routage",
-    "load_balances": "Répartit le trafic vers",
-    "placed_on": "S'exécute sur",
-    "runs_for": "Exécuté pour"
+    "database_binding": "Database connection",
+    "depends_on": "Depends on",
+    "volume_attachment": "Volume attachment",
+    "egress_allow": "Egress allow-rule",
+    "routing": "Routing",
+    "load_balances": "Balances traffic to",
+    "placed_on": "Runs on",
+    "runs_for": "Runs for"
   },
   "status": {
-    "healthy": "Sain",
-    "deploying": "Déploiement en cours",
-    "failed": "Échec",
-    "idle": "Aucun statut",
-    "asleep": "En veille",
-    "draft": "Brouillon, pas encore appliqué",
+    "healthy": "Healthy",
+    "deploying": "Deploying",
+    "failed": "Failed",
+    "idle": "No status",
+    "asleep": "Asleep",
+    "draft": "Draft, not applied yet",
+    "ghost": "Not created yet",
     "cert": {
-      "healthy": "Certificat valide",
-      "expiring_soon": "Certificat bientôt expiré",
-      "expired": "Certificat expiré",
-      "no_certificate": "Aucun certificat"
+      "healthy": "Certificate valid",
+      "expiring_soon": "Certificate expiring",
+      "expired": "Certificate expired",
+      "no_certificate": "No certificate"
     },
-    "lastRun": "Dernière exécution : {{result}}",
-    "ghost": "Pas encore créé"
+    "lastRun": "Last run: {{result}}"
   },
   "toolbar": {
-    "label": "Commandes du canevas",
-    "zoomIn": "Zoom avant",
-    "zoomOut": "Zoom arrière",
-    "fit": "Ajuster à la vue",
-    "resetLayout": "Réinitialiser la disposition",
+    "label": "Canvas controls",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to view",
+    "resetLayout": "Reset layout",
     "infra": "Infra",
-    "hidden_one": "{{count}} autre hors de la vue",
-    "hidden_other": "{{count}} autres hors de la vue",
     "zoomBar": "Zoom",
-    "zoomReset": "Remettre le zoom à 100 pour cent",
-    "zoomPercent": "{{percent}} %",
-    "fullscreen": "Plein écran",
-    "exitFullscreen": "Quitter le plein écran",
-    "layoutLocalOnly": "Les dispositions enregistrées sont désactivées pour ce compte. Les positions restent dans ce navigateur.",
-    "layoutSaveFailed": "Disposition non enregistrée dans votre compte. Réinitialisez-la et réessayez."
+    "zoomReset": "Reset zoom to 100 percent",
+    "zoomPercent": "{{percent}}%",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "layoutLocalOnly": "Saved layouts are off for this account. Positions stay in this browser.",
+    "layoutSaveFailed": "Layout not saved to your account. Use Reset layout and try again.",
+    "hidden_one": "{{count}} more outside the view",
+    "hidden_other": "{{count}} more outside the view"
   },
   "tray": {
-    "label": "Volumes montés par {{name}}",
-    "more": "+{{count}} de plus"
+    "label": "Volumes mounted by {{name}}",
+    "more": "+{{count}} more"
   },
   "copy": {
-    "url": "Copier l'URL de {{name}}",
-    "done": "URL de {{name}} copiée"
+    "url": "Copy URL for {{name}}",
+    "done": "Copied URL for {{name}}"
   },
   "badge": {
-    "list": "Domaines de ce service",
-    "label": "{{name}}, certificat : {{cert}}{{port}}. Ouvrir les détails",
+    "list": "Domains on this service",
+    "label": "{{name}}, certificate: {{cert}}{{port}}. Open details",
     "cert": {
-      "valid": "Valide",
-      "expiring": "Expire bientôt",
-      "failed": "Expiré ou en échec",
-      "none": "Aucun certificat"
+      "valid": "Valid",
+      "expiring": "Expiring soon",
+      "failed": "Expired or failed",
+      "none": "No certificate"
     },
-    "more": "+{{count}} de plus",
-    "popOut": "Détacher",
-    "dockBack": "Rattacher"
+    "more": "+{{count}} more",
+    "popOut": "Pop out",
+    "dockBack": "Dock back"
   },
   "dock": {
-    "label": "{{name}}, base de données rattachée sous {{app}}, {{status}}"
+    "label": "{{name}}, database docked under {{app}}, {{status}}"
   },
   "dependents": {
-    "title": "Ce qui tombe avec",
-    "none": "Rien de visible n'en dépend.",
-    "scope": "Uniquement ce que vous pouvez voir.",
-    "direct": "En a besoin directement",
-    "indirect": "En a besoin via une autre app"
+    "title": "What goes down with this",
+    "none": "Nothing you can see depends on this.",
+    "scope": "Only what you can see.",
+    "direct": "Needs it directly",
+    "indirect": "Needs it through another app"
   },
   "panel": {
-    "label": "Détails de {{name}}",
-    "close": "Fermer les détails",
-    "connections": "Connexions",
-    "noConnections": "Rien n'est encore relié à cette ressource.",
-    "actions": "Actions rapides",
-    "manage": "Mettre à l'échelle et redémarrer",
-    "overview": "Ouvrir la vue d'ensemble",
-    "logs": "Voir les logs",
-    "deploys": "Déploiements et rollback",
-    "domains": "Gérer les domaines",
-    "metrics": "Voir les métriques"
+    "label": "Details for {{name}}",
+    "close": "Close details",
+    "connections": "Connections",
+    "noConnections": "Nothing is connected to this resource yet.",
+    "actions": "Quick actions",
+    "manage": "Scale and restart",
+    "overview": "Open overview",
+    "logs": "View logs",
+    "deploys": "Deploys and rollback",
+    "domains": "Manage domains",
+    "metrics": "View metrics"
   },
-  "legend": "Légende",
+  "legend": "Legend",
   "export": {
-    "trigger": "Exporter",
-    "copy": "Copier {{format}}",
-    "download": "Télécharger {{format}}",
-    "copyAll": "Copier {{format}}, tous les projets",
-    "downloadAll": "Télécharger {{format}}, tous les projets",
-    "copied": "Topologie copiée.",
-    "failed": "Impossible d'exporter la topologie."
+    "trigger": "Export",
+    "copy": "Copy {{format}}",
+    "download": "Download {{format}}",
+    "copyAll": "Copy {{format}}, all projects",
+    "downloadAll": "Download {{format}}, all projects",
+    "copied": "Topology copied.",
+    "failed": "Could not export the topology."
   },
-  "connectHandle": "Faites glisser vers une base de données pour connecter {{name}}",
+  "connectHandle": "Drag to a database to connect {{name}}",
   "band": {
-    "edge": "Périphérie",
+    "edge": "Edge",
     "service": "Services",
-    "data": "Données",
-    "host": "Hôtes"
+    "data": "Data",
+    "host": "Hosts"
   },
   "facts": {
     "appKind": {
@@ -131,322 +131,321 @@
       "api": "API",
       "worker": "Worker",
       "cron": "Cron",
-      "database": "Base de données",
-      "static": "Statique"
+      "database": "Database",
+      "static": "Static"
     },
-    "replicas": "Réplicas : {{count}}",
+    "replicas": "Replicas: {{count}}",
     "build": "Build {{time}}",
-    "noBackups": "Aucune sauvegarde",
-    "backups": "Sauvegardes {{schedule}}",
+    "noBackups": "No backups",
+    "backups": "Backups {{schedule}}",
     "volume": "Volume {{name}}",
-    "routesTo": "Redirige vers {{name}}",
-    "rate": "{{rate}} req./s",
-    "backupsDaily": "Sauvegardes chaque jour {{time}}",
-    "backupsDays": "Sauvegardes {{days}} {{time}}",
+    "routesTo": "Routes to {{name}}",
+    "rate": "{{rate}} req/s",
+    "backupsDaily": "Backups daily {{time}}",
+    "backupsDays": "Backups {{days}} {{time}}",
     "certSource": {
-      "own": "Certificat propre",
+      "own": "Own certificate",
       "acme": "ACME",
-      "internal": "AC interne",
+      "internal": "Internal CA",
       "proxy": "Proxy"
     },
-    "daysLeft_one": "{{count}} jour restant",
-    "daysLeft_other": "{{count}} jours restants",
-    "nextRun": "Prochaine {{time}}",
-    "lastRunAt": "Dernière exécution {{time}}"
+    "nextRun": "Next {{time}}",
+    "lastRunAt": "Last run {{time}}",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left"
   },
   "menu": {
-    "label": "Actions pour {{name}}",
-    "open": "Ouvrir",
-    "logs": "Journaux",
-    "deploy": "Déployer",
-    "restart": "Redémarrer",
-    "settings": "Paramètres",
-    "restarted": "Redémarrage de {{name}}",
-    "restartFailed": "Échec du redémarrage",
-    "logsAtFailure": "Logs au moment de l'échec",
-    "peekLogs": "Aperçu des logs",
-    "quick": "Actions rapides"
+    "label": "Actions for {{name}}",
+    "open": "Open",
+    "logs": "Logs",
+    "deploy": "Deploy",
+    "restart": "Restart",
+    "settings": "Settings",
+    "restarted": "Restarting {{name}}",
+    "restartFailed": "Restart failed",
+    "logsAtFailure": "Open logs at failure",
+    "peekLogs": "Peek logs",
+    "quick": "Quick actions"
   },
   "minimap": {
-    "label": "Vue d’ensemble du canevas",
-    "toggle": "Afficher la carte"
+    "label": "Canvas overview",
+    "toggle": "Show overview map"
   },
   "inspector": {
-    "move": "Déplacer le panneau",
-    "moveHint": "Faites glisser l’en-tête ou utilisez les flèches",
-    "pin": "Épingler le panneau",
-    "dock": "Ancrer à droite",
-    "expand": "Élargir le panneau",
-    "narrow": "Réduire le panneau"
+    "move": "Move panel",
+    "moveHint": "Drag the header or use the arrow keys",
+    "pin": "Pin panel",
+    "dock": "Dock to the right",
+    "expand": "Widen panel",
+    "narrow": "Narrow panel"
   },
   "create": {
-    "button": "Créer",
-    "add": "Ajouter au canevas",
-    "domain": "Router un domaine",
-    "domainDrag": "Glisser sur une app",
-    "domainFor": "Ou choisir une app"
+    "button": "Create",
+    "add": "Add to the canvas",
+    "domain": "Route a domain",
+    "domainDrag": "Drag onto an app",
+    "domainFor": "Or pick an app"
   },
   "mini": {
-    "label": "Navigation rapide",
-    "dashboard": "Tableau de bord",
-    "projects": "Projets",
+    "label": "Quick navigation",
+    "dashboard": "Dashboard",
+    "projects": "Projects",
     "apps": "Apps",
-    "databases": "Bases de données"
+    "databases": "Databases"
   },
-  "hint": "Cliquez sur une boîte pour les détails. Clic droit pour les actions. Maintenez Ctrl ou Cmd et faites défiler pour zoomer.",
+  "hint": "Click a box for details. Right click for actions. Hold Ctrl or Cmd and scroll to zoom.",
   "stages": {
-    "label": "Étapes du déploiement",
+    "label": "Deploy steps",
     "build": "Build",
-    "health": "Vérification",
-    "live": "En ligne",
+    "health": "Health check",
+    "live": "Live",
     "status": {
-      "pending": "en attente",
-      "running": "en cours",
-      "done": "terminé",
-      "failed": "échoué",
-      "skipped": "ignoré"
+      "pending": "waiting",
+      "running": "in progress",
+      "done": "done",
+      "failed": "failed",
+      "skipped": "skipped"
     },
-    "failed": "Le dernier déploiement a échoué",
-    "rollback": "Revenir",
-    "confirmRollback": "Confirmer le retour",
-    "rolledBack": "Retour arrière de {{name}}",
-    "rollbackFailed": "Le retour arrière a échoué",
-    "pendingApproval": "Approbation en attente",
-    "viewApproval": "Voir l'approbation",
-    "noPermission": "Vous n'avez pas la permission de déployer",
-    "rollingBack": "Retour en arrière en cours",
-    "retryRollback": "Réessayer le retour en arrière",
-    "lastGood": "Dernier bon déploiement {{time}}"
+    "failed": "Last deploy failed",
+    "rollback": "Roll back",
+    "confirmRollback": "Confirm roll back",
+    "rolledBack": "Rolling back {{name}}",
+    "rollbackFailed": "Roll back failed",
+    "pendingApproval": "Pending approval",
+    "viewApproval": "View approval",
+    "noPermission": "You do not have permission to deploy",
+    "rollingBack": "Rolling back",
+    "retryRollback": "Retry roll back",
+    "lastGood": "Last good deploy {{time}}"
   },
   "flows": {
-    "cancel": "Annuler",
-    "connectTitle": "Connecter {{app}} à {{target}}",
-    "envAdded": "Variable ajoutée à {{app}}",
-    "masked": "Valeur masquée",
-    "envInvalid": "Lettres, chiffres et tirets bas, sans commencer par un chiffre.",
-    "connectReview": "Appliquer ouvre la revue avec le plan.",
-    "connectDraft": "Ajoute la connexion au brouillon.",
-    "apply": "Appliquer",
-    "addToDraft": "Ajouter au brouillon",
-    "domainTitle": "Router un domaine vers {{app}}",
-    "moveDomainTitle": "Déplacer le domaine vers {{app}}",
-    "host": "Nom d'hôte",
-    "hostInvalid": "Saisissez un nom d'hôte complet, comme app.example.com.",
-    "moveHint": "Le retire de {{from}}, puis le route vers {{to}}.",
-    "route": "Router",
-    "domainAdded": "{{host}} route maintenant vers {{app}}",
-    "domainFailed": "Impossible de router le domaine"
+    "cancel": "Cancel",
+    "connectTitle": "Connect {{app}} to {{target}}",
+    "envAdded": "Variable added to {{app}}",
+    "masked": "Value hidden",
+    "envInvalid": "Use letters, numbers and underscores, not starting with a number.",
+    "connectReview": "Apply opens the review with the plan.",
+    "connectDraft": "Adds the connection to the draft.",
+    "apply": "Apply",
+    "addToDraft": "Add to draft",
+    "domainTitle": "Route a domain to {{app}}",
+    "moveDomainTitle": "Move domain to {{app}}",
+    "host": "Hostname",
+    "hostInvalid": "Enter a full hostname, like app.example.com.",
+    "moveHint": "Removes it from {{from}}, then routes it to {{to}}.",
+    "route": "Route",
+    "domainAdded": "{{host}} now routes to {{app}}",
+    "domainFailed": "Could not route the domain"
   },
   "mapMode": {
-    "label": "Mode de la carte",
-    "edit": "Modifier",
-    "locked": "Verrouillé",
-    "wall": "Mur",
-    "editHint": "Modifier : changer la carte",
-    "lockedHint": "Verrouillé : lecture seule",
-    "wallHint": "Mur : affichage plein écran",
-    "readOnly": "Votre rôle ne peut pas modifier cette carte"
+    "label": "Map mode",
+    "edit": "Edit",
+    "locked": "Locked",
+    "wall": "Wall",
+    "editHint": "Edit: change the map",
+    "lockedHint": "Locked: view only",
+    "wallHint": "Wall: full screen display",
+    "readOnly": "Your role cannot edit this map"
   },
   "wall": {
-    "healthy": "{{healthy}} sur {{total}} en bonne santé",
-    "failing": "En échec : {{names}}",
-    "exit": "Quitter le mur"
+    "healthy": "{{healthy}} of {{total}} healthy",
+    "failing": "Failing: {{names}}",
+    "exit": "Exit wall"
   },
   "group": {
-    "members_one": "{{count}} membre",
-    "members_many": "{{count}} membres",
-    "members_other": "{{count}} membres",
-    "collapse": "Replier le groupe {{name}}",
-    "expand": "Déplier le groupe {{name}}, {{members}}, {{status}}"
+    "collapse": "Collapse group {{name}}",
+    "expand": "Expand group {{name}}, {{members}}, {{status}}",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members"
   },
   "focus": {
-    "open": "Ouvrir",
-    "panel": "{{name}} au premier plan",
-    "popover": "Aperçu de {{name}}"
+    "open": "Open",
+    "panel": "Focused {{name}}",
+    "popover": "Quick view of {{name}}"
   },
   "usage": {
-    "title": "Colorer par",
+    "title": "Tint by",
     "mode": {
-      "off": "Désactivé",
+      "off": "Off",
       "cpu": "CPU",
-      "memory": "Mémoire",
-      "cost": "Coût",
-      "errors": "Erreurs",
-      "backups": "Sauvegardes"
+      "memory": "Memory",
+      "cost": "Cost",
+      "errors": "Errors",
+      "backups": "Backups"
     },
     "legend": {
-      "warn": "{{percent}} % ou plus",
-      "critical": "{{percent}} % ou plus, critique"
+      "warn": "{{percent}}% or more",
+      "critical": "{{percent}}% or more, critical"
     },
     "level": {
-      "warn": "usage élevé",
-      "critical": "usage critique"
+      "warn": "high usage",
+      "critical": "critical usage"
     },
     "lensLevel": {
       "cost": {
-        "warn": "coût élevé",
-        "critical": "coût très élevé"
+        "warn": "high cost",
+        "critical": "very high cost"
       },
       "errors": {
-        "warn": "quelques erreurs serveur",
-        "critical": "nombreuses erreurs serveur"
+        "warn": "some server errors",
+        "critical": "many server errors"
       },
       "backups": {
-        "ok": "sauvegarde à jour",
-        "warn": "sauvegarde absente ou en retard",
-        "critical": "échec de la sauvegarde"
+        "ok": "backup is current",
+        "warn": "backup missing or late",
+        "critical": "backup failed"
       }
     },
     "lensLegend": {
       "cost": {
-        "warn": "{{percent}} % ou plus des dépenses du mois",
-        "critical": "{{percent}} % ou plus des dépenses du mois"
+        "warn": "{{percent}}% or more of spend this month",
+        "critical": "{{percent}}% or more of spend this month"
       },
       "errors": {
-        "warn": "{{percent}} % ou plus des requêtes échouent",
-        "critical": "{{percent}} % ou plus des requêtes échouent"
+        "warn": "{{percent}}% or more requests fail",
+        "critical": "{{percent}}% or more requests fail"
       },
       "backups": {
-        "ok": "Sauvegarde à jour",
-        "warn": "Sauvegarde absente ou en retard",
-        "critical": "Échec de la sauvegarde"
+        "ok": "Backup is current",
+        "warn": "Backup missing or late",
+        "critical": "Backup failed"
       }
     },
-    "untinted": "Sans couleur : sous le seuil ou aucune donnée"
+    "untinted": "Untinted: below the threshold or no data"
   },
   "layers": {
-    "title": "Calques",
+    "title": "Layers",
     "kind": {
-      "data": "Bases de données et volumes",
-      "domains": "Domaines et certificats",
-      "network": "Réseau",
-      "jobs": "Tâches",
+      "data": "Databases and volumes",
+      "domains": "Domains and certificates",
+      "network": "Network",
+      "jobs": "Jobs",
       "pipelines": "Pipelines",
-      "hosts": "Hôtes"
+      "hosts": "Hosts"
     },
-    "showEmpty": "Afficher les vides",
-    "latency": "Latence des requêtes",
-    "chip_one": "{{count}} masqué",
-    "chip_other": "{{count}} masqués",
-    "chipFailing_one": "{{count}} masqué, {{failing}} en échec",
-    "chipFailing_other": "{{count}} masqués, {{failing}} en échec",
-    "chipAction": "{{label}}. Les afficher",
-    "buttonHidden": "Calques, {{hidden}} masqués",
-    "buttonHiddenFailing": "Calques, {{hidden}} masqués, {{failing}} en échec",
-    "showAll": "Tout afficher"
+    "showEmpty": "Show empty",
+    "latency": "Request latency",
+    "chipAction": "{{label}}. Show them",
+    "buttonHidden": "Layers, {{hidden}} hidden",
+    "buttonHiddenFailing": "Layers, {{hidden}} hidden, {{failing}} failing",
+    "showAll": "Show all",
+    "chip_one": "{{count}} hidden",
+    "chip_other": "{{count}} hidden",
+    "chipFailing_one": "{{count}} hidden, {{failing}} failing",
+    "chipFailing_other": "{{count}} hidden, {{failing}} failing"
   },
   "latency": {
     "pill": "p95 {{ms}} ms",
-    "pillErr": "p95 {{ms}} ms, {{percent}} % d'erreurs",
+    "pillErr": "p95 {{ms}} ms, {{percent}}% err",
     "pillMedian": "p50 {{p50}} ms / p95 {{ms}} ms",
-    "pillMedianErr": "p50 {{p50}} ms / p95 {{ms}} ms, {{percent}} % d'erreurs",
+    "pillMedianErr": "p50 {{p50}} ms / p95 {{ms}} ms, {{percent}}% err",
     "level": {
-      "warn": "lent",
-      "critical": "très lent"
+      "warn": "slow",
+      "critical": "very slow"
     }
   },
   "announce": {
-    "failed": "En échec : {{names}}",
-    "recovered": "Rétabli : {{names}}",
-    "more_one": "{{names}} et {{count}} autre",
-    "more_other": "{{names}} et {{count}} autres"
+    "failed": "Failed: {{names}}",
+    "recovered": "Recovered: {{names}}",
+    "more_one": "{{names}} and {{count}} more",
+    "more_other": "{{names}} and {{count}} more"
   },
   "find": {
-    "label": "Rechercher un noeud",
-    "placeholder": "Rechercher un noeud",
-    "count": "{{current}} sur {{total}}",
-    "none": "Aucun résultat"
+    "label": "Find a node",
+    "placeholder": "Find a node",
+    "count": "{{current}} of {{total}}",
+    "none": "No match"
   },
   "alerts": {
-    "firing_one": "{{count}} alerte active sur {{name}}, ouvrir les alertes",
-    "firing_other": "{{count}} alertes actives sur {{name}}, ouvrir les alertes"
+    "firing_one": "{{count}} firing alert on {{name}}, open alerts",
+    "firing_other": "{{count}} firing alerts on {{name}}, open alerts"
   },
   "pressure": {
-    "label": "Pression des ressources sur {{name}}",
-    "disk": "Disque {{value}}",
-    "memory": "Mémoire {{value}}",
-    "heartbeat": "Vu {{value}}",
-    "diskTip": "Le disque est plein à {{value}}.",
-    "memoryTip": "La mémoire est utilisée à {{value}}.",
-    "heartbeatTip": "Aucun battement depuis {{at}} ({{age}}).",
-    "setup": "{{label}}, configurer une alerte",
-    "setupHint": "Sélectionnez pour configurer une alerte."
+    "label": "Resource pressure on {{name}}",
+    "disk": "Disk {{value}}",
+    "memory": "Memory {{value}}",
+    "heartbeat": "Seen {{value}}",
+    "diskTip": "Disk is {{value}} full.",
+    "memoryTip": "Memory is {{value}} used.",
+    "heartbeatTip": "No heartbeat since {{at}} ({{age}}).",
+    "setup": "{{label}}, set up an alert",
+    "setupHint": "Select to set up an alert."
   },
   "backup": {
-    "age": "Sauvegarde {{age}}",
-    "none": "Aucune sauvegarde",
-    "failed": "Sauvegarde échouée",
-    "open": "{{name}} : {{detail}}, ouvrir les sauvegardes",
-    "tipLast": "Dernière sauvegarde {{time}}",
-    "tipSchedule": "Planification {{schedule}}",
-    "tipNoSchedule": "Aucune planification",
-    "tipResult": "Dernier résultat : {{result}}",
-    "resultOk": "réussie",
-    "resultFailed": "échouée",
-    "tipVerified": "Restauration vérifiée {{time}}",
-    "tipNotVerified": "Restauration non vérifiée"
+    "age": "Backup {{age}}",
+    "none": "No backups",
+    "failed": "Backup failed",
+    "open": "{{name}}: {{detail}}, open backups",
+    "tipLast": "Last backup {{time}}",
+    "tipSchedule": "Schedule {{schedule}}",
+    "tipNoSchedule": "No schedule",
+    "tipResult": "Last result: {{result}}",
+    "resultOk": "succeeded",
+    "resultFailed": "failed",
+    "tipVerified": "Restore verified {{time}}",
+    "tipNotVerified": "Restore not verified"
   },
   "peek": {
-    "title": "Logs : {{name}}",
-    "label": "Logs en direct de {{name}}",
-    "follow": "Suivre",
-    "close": "Fermer l'aperçu des logs",
-    "lines": "Dernières lignes de log",
-    "waiting": "En attente de sortie",
-    "openFull": "Ouvrir tous les logs",
-    "failed": "Impossible d'ouvrir le flux de logs"
+    "title": "Logs: {{name}}",
+    "label": "Live logs for {{name}}",
+    "follow": "Follow",
+    "close": "Close log peek",
+    "lines": "Last log lines",
+    "waiting": "Waiting for output",
+    "openFull": "Open full logs",
+    "failed": "Could not open the log stream"
   },
   "saveTemplate": {
-    "trigger": "Enregistrer comme modèle",
-    "title": "Enregistrer ce projet comme modèle",
-    "description": "Les applications, images, ports, noms de volumes et variables d'environnement en clair sont conservés. Les valeurs secrètes, domaines et données ne sont jamais copiés.",
-    "name": "Nom du modèle",
-    "nameRequired": "Saisissez un nom",
-    "submit": "Enregistrer le modèle",
-    "saving": "Enregistrement...",
-    "cancel": "Annuler",
-    "saved": "\"{{name}}\" a été enregistré comme modèle.",
-    "view": "Ouvrir les modèles"
+    "trigger": "Save as template",
+    "title": "Save this project as a template",
+    "description": "Apps, images, ports, volume names and plain env vars are kept. Secret values, domains and data are never copied.",
+    "name": "Template name",
+    "nameRequired": "Enter a name",
+    "submit": "Save template",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "saved": "Saved \"{{name}}\" as a template.",
+    "view": "Open templates"
   },
   "views": {
-    "title": "Vues",
-    "list": "Vues enregistrées",
-    "empty": "Aucune vue enregistrée. Enregistrez la caméra et les calques actuels pour y revenir.",
-    "emptyReadOnly": "Aucune vue enregistrée.",
-    "nameLabel": "Nom de la vue",
-    "save": "Enregistrer la vue",
-    "defaultName": "Vue {{n}}",
-    "switchTo": "Passer à la vue {{name}}",
-    "rename": "Renommer la vue {{name}}",
-    "delete": "Supprimer la vue {{name}}",
-    "renameLabel": "Nouveau nom de la vue {{name}}",
-    "renameSave": "Enregistrer le nom",
-    "applied": "Vue {{name}} affichée",
-    "failed": "Impossible de mettre à jour les vues enregistrées.",
-    "deleted": "Vue supprimée"
+    "title": "Views",
+    "list": "Saved views",
+    "empty": "No saved views yet. Save the current camera and layers to jump back to it.",
+    "emptyReadOnly": "No saved views yet.",
+    "nameLabel": "View name",
+    "save": "Save view",
+    "defaultName": "View {{n}}",
+    "switchTo": "Switch to view {{name}}",
+    "rename": "Rename view {{name}}",
+    "delete": "Delete view {{name}}",
+    "renameLabel": "New name for view {{name}}",
+    "renameSave": "Save name",
+    "applied": "Switched to view {{name}}",
+    "failed": "Could not update saved views.",
+    "deleted": "View deleted"
   },
   "quick": {
-    "title": "Actions rapides pour {{name}}",
-    "description": "Journaux, redémarrer, revenir en arrière ou copier l'URL.",
-    "logs": "Journaux",
-    "scale": "Mettre à l'échelle",
-    "restart": "Redémarrer",
-    "rollback": "Revenir en arrière",
-    "noRollback": "Aucune version précédente disponible",
-    "copyUrl": "Copier l'URL",
-    "copied": "URL copiée",
-    "copyFailed": "Impossible de copier l'URL",
-    "restartTitle": "Redémarrer {{name}} ?",
-    "restartDescription": "L'app redémarre avec sa version actuelle.",
-    "restartPending": "Redémarrage",
-    "restartConsequence": "L'app est brièvement indisponible pendant le redémarrage.",
-    "redeploy": "Redéployer",
-    "queueRestart": "Redémarrer (ajouté au brouillon pour relecture)",
-    "queueRedeploy": "Redéployer (ajouté au brouillon pour relecture)",
-    "queued": "{{action}} : en attente dans le brouillon"
+    "title": "Quick actions for {{name}}",
+    "description": "Logs, restart, roll back or copy the URL.",
+    "logs": "Logs",
+    "scale": "Scale",
+    "restart": "Restart",
+    "rollback": "Roll back",
+    "noRollback": "No earlier release to roll back to",
+    "copyUrl": "Copy URL",
+    "copied": "URL copied",
+    "copyFailed": "Could not copy the URL",
+    "restartTitle": "Restart {{name}}?",
+    "restartDescription": "The app restarts with its current release.",
+    "restartPending": "Restarting",
+    "restartConsequence": "The app is briefly unavailable while it restarts.",
+    "redeploy": "Redeploy",
+    "queueRestart": "Restart (adds to the draft for review)",
+    "queueRedeploy": "Redeploy (adds to the draft for review)",
+    "queued": "{{action}}: queued in the draft"
   },
   "incident": {
-    "open_one": "{{count}} incident ouvert sur {{name}}, ouvrir l'incident",
-    "open_other": "{{count}} incidents ouverts sur {{name}}, ouvrir le dernier"
+    "open_one": "{{count}} open incident on {{name}}, open the incident",
+    "open_other": "{{count}} open incidents on {{name}}, open the latest"
   }
 }
