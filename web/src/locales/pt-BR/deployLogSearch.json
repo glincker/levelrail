@@ -1,9 +1,9 @@
 {
-  "label": "Buscar nos logs de deploy",
-  "placeholder": "Buscar em todos os logs de deploy",
-  "search": "Buscar",
-  "none": "Nenhum resultado em {{count}} deploys.",
-  "found": "{{count}} linhas encontradas.",
-  "truncated": "Os resultados foram cortados.",
-  "loadError": "Não foi possível buscar nos logs de deploy."
+  "label": "Search deploy logs",
+  "placeholder": "Search all deploy logs",
+  "search": "Search",
+  "none": "No match in {{count}} deploys.",
+  "found": "{{count}} matching lines.",
+  "truncated": "Results were cut short.",
+  "loadError": "Deploy logs could not be searched."
 }
