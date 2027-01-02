@@ -1,13 +1,13 @@
 {
-  "title": "外部デプロイゲート",
-  "help": "デプロイを公開する前に、独自のチェックに毎回問い合わせます。リクエストはHMAC-SHA256で署名されます。ロールバックが保留されることはありません。",
-  "url": "ゲートのURL",
-  "timeout": "タイムアウト (秒)",
-  "onTimeout": "ゲートが応答しない場合",
-  "fail": "デプロイをブロック",
-  "pass": "通過させる",
-  "save": "保存",
-  "remove": "削除",
-  "secret": "署名シークレット（表示は今回のみ）:",
-  "runs": "最近の応答"
+  "title": "External deploy gate",
+  "help": "Ask your own check before every deploy goes live. The request is signed with HMAC-SHA256. Rollbacks are never held.",
+  "url": "Gate URL",
+  "timeout": "Timeout (seconds)",
+  "onTimeout": "If the gate does not answer",
+  "fail": "Block the deploy",
+  "pass": "Let it through",
+  "save": "Save",
+  "remove": "Remove",
+  "secret": "Signing secret, shown only now:",
+  "runs": "Recent answers"
 }
