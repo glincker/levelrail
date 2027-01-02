@@ -1,7 +1,5 @@
 {
   "title": "Schedules",
-  "description_one": "Everything due in the next day.",
-  "description_other": "Everything due in the next {{count}} days.",
   "error": "Could not load schedules.",
   "retry": "Retry",
   "emptyTitle": "Nothing scheduled",
@@ -108,5 +106,7 @@
     },
     "showOlder": "Show older jobs",
     "runAgain": "Run again"
-  }
+  },
+  "description_one": "Everything due in the next day.",
+  "description_other": "Everything due in the next {{count}} days."
 }
