@@ -1,39 +1,39 @@
 {
-  "title": "IP 与端口登记表",
-  "description": "哪些地址和端口正在使用，被谁使用。",
-  "inventory": "服务器清单",
-  "exportCsv": "导出 CSV",
-  "rootOnly": "只有拥有 root 权限的管理员可以查看 IP 与端口登记表。",
-  "filter": "按地址、服务器、应用或端口筛选",
-  "conflicts_other": "发现 {{count}} 处冲突。",
-  "noConflicts": "未发现冲突。",
-  "conflict": "冲突",
-  "addresses": "地址",
-  "ports": "已发布端口",
-  "thisServer": "本服务器",
+  "title": "IP and port register",
+  "description": "Which addresses and ports are in use, and by what.",
+  "inventory": "Server inventory",
+  "exportCsv": "Export CSV",
+  "rootOnly": "Only an admin with root access can see the IP and port register.",
+  "filter": "Filter by address, server, app or port",
+  "noConflicts": "No conflicts found.",
+  "conflict": "Conflict",
+  "addresses": "Addresses",
+  "ports": "Published ports",
+  "thisServer": "This server",
   "col": {
-    "address": "地址",
-    "scope": "范围",
-    "source": "来源",
-    "owner": "使用者",
-    "server": "服务器",
-    "port": "端口",
-    "app": "应用"
+    "address": "Address",
+    "scope": "Scope",
+    "source": "Known from",
+    "owner": "Used by",
+    "server": "Server",
+    "port": "Port",
+    "app": "App"
   },
   "scope": {
-    "public": "公网",
-    "private": "内网",
-    "shared": "共享 (100.64/10)",
-    "loopback": "环回",
-    "link_local": "链路本地",
-    "hostname": "主机名"
+    "public": "Public",
+    "private": "Private",
+    "shared": "Shared (100.64/10)",
+    "loopback": "Loopback",
+    "link_local": "Link local",
+    "hostname": "Hostname"
   },
   "source": {
-    "server": "服务器",
-    "mesh": "组网",
-    "gear": "网络设备",
-    "provisioned": "云服务器",
-    "interface": "网络接口"
+    "server": "Server",
+    "mesh": "Mesh",
+    "gear": "Network gear",
+    "provisioned": "Cloud server",
+    "interface": "Network interface"
   },
-  "conflictsOnly": "仅看冲突"
+  "conflictsOnly": "Conflicts only",
+  "conflicts_other": "{{count}} conflicts found."
 }
