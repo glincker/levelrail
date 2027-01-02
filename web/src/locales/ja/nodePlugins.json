@@ -1,29 +1,29 @@
 {
-  "badge": "プラグイン",
-  "install": "インストール",
-  "enable": "有効化",
+  "badge": "Plugin",
+  "install": "Install",
+  "enable": "Enable",
   "hint": {
-    "available": "このプロバイダープラグインをインストールすると、ここで使えます。",
-    "installed": "インストール済みですが無効です。有効にするとここで使えます。",
-    "enabled": "プロバイダープラグイン、利用可能です。"
+    "available": "Install this provider plugin to use it here.",
+    "installed": "Installed but turned off. Enable it to use it here.",
+    "enabled": "Provider plugin, ready to use."
   },
   "done": {
-    "title": "サーバーの準備完了",
-    "online": "オンライン",
-    "connecting": "接続中",
-    "offline": "オフライン",
-    "readyLine": "アプリを実行できます。",
-    "connectingLine": "接続を待っています。自動で更新されます。",
-    "back": "マップに戻る",
-    "open": "サーバーを開く",
-    "deploy": "このサーバーにデプロイ",
-    "deployWaiting": "オンラインになると使えます。",
-    "deployingTo": "デプロイ先: {{name}}",
-    "untrackedTitle": "サーバーを接続する",
-    "untrackedLine": "サーバーでコマンドを実行してください。実行後、サーバー一覧に表示されます。"
+    "title": "Server ready",
+    "online": "Online",
+    "connecting": "Connecting",
+    "offline": "Offline",
+    "readyLine": "It can run apps now.",
+    "connectingLine": "Waiting for it to connect. This updates on its own.",
+    "back": "Back to map",
+    "open": "Open server",
+    "deploy": "Deploy to this server",
+    "deployWaiting": "Available once it is online.",
+    "deployingTo": "Deploying to {{name}}",
+    "untrackedTitle": "Join your server",
+    "untrackedLine": "Run the command on the server. It then shows up in the server list."
   },
   "picker": {
-    "more": "その他のプロバイダー",
-    "fewer": "表示を減らす"
+    "more": "More providers",
+    "fewer": "Show fewer"
   }
 }
