@@ -1,170 +1,169 @@
 {
-  "title": "升级",
-  "description": "让此数据库保持补丁最新。每次升级都会先做备份，并且可以回滚。",
-  "loadFailed": "无法加载升级信息：{{error}}",
-  "unavailableTitle": "无法升级",
+  "title": "Upgrades",
+  "description": "Keep this database patched. Every upgrade takes a backup first and can be rolled back.",
+  "loadFailed": "Could not load upgrade information: {{error}}",
+  "unavailableTitle": "Upgrades are not available",
   "current": {
-    "title": "当前版本",
-    "engine": "引擎",
-    "version": "版本",
-    "line": "发布线 {{line}}",
-    "floating": "此数据库使用浮动标签，因此下次重启时确切版本可能会改变。",
-    "notComparable": "无法将此版本与目录进行比较，因此不提供升级目标。",
-    "advisories": "影响此版本的已知安全公告",
-    "catalogUpdated": "目录更新于 {{date}}",
-    "blockersTitle": "升级已被阻止",
-    "manualReason": "需要手动升级",
-    "backupCtaTitle": "设置备份目标以启用安全升级",
-    "backupCtaButton": "设置备份存储",
-    "serverOfflineTitle": "服务器未连接",
-    "serverOfflineBody": "此数据库所在的服务器当前未连接。服务器恢复后即可再次升级。",
-    "serverOfflineButton": "打开服务器"
+    "title": "Current version",
+    "engine": "Engine",
+    "version": "Version",
+    "line": "Release line {{line}}",
+    "floating": "This database follows a floating tag, so the exact version can change on the next restart.",
+    "notComparable": "This version could not be compared with the catalog, so no upgrade targets are offered.",
+    "advisories": "Known security advisories affecting this version",
+    "catalogUpdated": "Catalog updated {{date}}",
+    "blockersTitle": "Upgrades are blocked",
+    "manualReason": "Manual upgrade required",
+    "backupCtaTitle": "Set up a backup destination to enable safe upgrades",
+    "backupCtaButton": "Set up backup storage",
+    "serverOfflineTitle": "Server not connected",
+    "serverOfflineBody": "This database runs on a server that is not connected right now. Upgrades are possible again as soon as it is back.",
+    "serverOfflineButton": "Open server"
   },
   "support": {
-    "supported": "受支持",
-    "eol_soon": "即将终止支持（{{date}}）",
-    "eol_soonNoDate": "即将终止支持",
-    "eol": "已终止支持",
-    "unknown": "支持状态未知"
+    "supported": "Supported",
+    "eol_soon": "End of life soon ({{date}})",
+    "eol_soonNoDate": "End of life soon",
+    "eol": "End of life",
+    "unknown": "Support unknown"
   },
   "targets": {
-    "tableLabel": "升级目标",
-    "title": "可用版本",
-    "description": "补丁和小版本升级可以在这里运行。大版本升级会改变磁盘上的格式，受到保护。",
-    "emptyTitle": "没有可用的升级",
-    "empty": "你已经在使用目录所知的最新版本。",
+    "tableLabel": "Upgrade targets",
+    "title": "Available versions",
+    "description": "Patch and minor upgrades can run from here. Major upgrades change the on-disk format and are guarded.",
+    "emptyTitle": "No upgrades available",
+    "empty": "You are on the newest version the catalog knows about.",
     "columns": {
-      "version": "版本",
-      "kind": "类型",
-      "details": "详情",
-      "actions": "操作"
+      "version": "Version",
+      "kind": "Type",
+      "details": "Details",
+      "actions": "Actions"
     },
     "kind": {
-      "patch": "补丁",
-      "minor": "小版本",
-      "major": "大版本"
+      "patch": "Patch",
+      "minor": "Minor",
+      "major": "Major"
     },
-    "security": "安全修复",
-    "automatic": "自动",
-    "eol": "终止支持于 {{date}}",
-    "upgradeNow": "立即升级",
-    "majorHint": "大版本升级需要使用受保护的大版本升级流程，而不是此按钮。"
+    "security": "Security fix",
+    "automatic": "Automatic",
+    "eol": "End of life {{date}}",
+    "upgradeNow": "Upgrade now",
+    "majorHint": "Major upgrades need the guarded major upgrade flow, not this button."
   },
   "dialog": {
-    "title": "将 {{name}} 升级到 {{version}}",
-    "description": "会先进行备份。数据库会重启，并短暂不可用。",
-    "confirmLabel": "输入 {{name}} 以确认",
-    "linkedApps": "升级期间，以下关联应用的连接将断开：{{apps}}。",
-    "linkedUnknown": "无法检查关联应用。升级期间现有连接将断开。",
-    "cancel": "取消",
-    "confirm": "升级",
-    "starting": "启动中",
-    "toast": "已开始升级到 {{version}}",
-    "failedToast": "无法开始升级"
+    "title": "Upgrade {{name}} to {{version}}",
+    "description": "A backup is taken first. The database restarts and is briefly unavailable.",
+    "confirmLabel": "Type {{name}} to confirm",
+    "linkedApps": "Connections from these linked apps drop during the upgrade: {{apps}}.",
+    "linkedUnknown": "Linked apps could not be checked. Open connections drop during the upgrade.",
+    "cancel": "Cancel",
+    "confirm": "Upgrade",
+    "starting": "Starting",
+    "toast": "Upgrade to {{version}} started",
+    "failedToast": "Could not start the upgrade"
   },
   "policy": {
-    "title": "自动升级",
-    "description": "选择自动应用什么，以及何时应用。",
-    "inheritedNote": "此数据库使用平台默认策略。",
-    "override": "为此数据库覆盖",
-    "useDefault": "使用平台默认值",
-    "autoUpgrade": "自动应用",
+    "title": "Automatic upgrades",
+    "description": "Choose what is applied on its own, and when.",
+    "inheritedNote": "This database uses the platform default policy.",
+    "override": "Override for this database",
+    "useDefault": "Use platform default",
+    "autoUpgrade": "Apply automatically",
     "auto": {
-      "off": "关闭，手动升级",
-      "patch": "仅补丁版本",
-      "minor": "补丁和小版本"
+      "off": "Off, upgrade manually",
+      "patch": "Patch releases only",
+      "minor": "Patch and minor releases"
     },
-    "window": "维护窗口",
+    "window": "Maintenance window",
     "preset": {
-      "daily": "每天 03:00",
-      "sundays": "每周日 03:00",
-      "custom": "自定义 cron"
+      "daily": "Daily at 03:00",
+      "sundays": "Sundays at 03:00",
+      "custom": "Custom cron"
     },
-    "cron": "Cron 表达式",
-    "duration": "窗口时长（小时）",
-    "timezone": "时区",
-    "backupBefore": "升级前备份",
-    "backupBeforeHint": "始终开启。没有最新备份时，升级绝不会开始。",
-    "verifyAfter": "升级后验证",
-    "verifyAfterHint": "将备份恢复到临时容器，并检查它能否打开。",
-    "revertOnFailure": "失败时回滚",
-    "revertOnFailureHint": "如果升级失败，自动返回到之前的版本。",
-    "notify": "通知这些渠道",
-    "noChannels": "还没有通知渠道。",
-    "nextWindow": "下一个窗口",
-    "windowOpen": "维护窗口现已开启",
-    "nextTarget": "下一次自动升级",
-    "noNextTarget": "没有排队等待自动升级的内容。",
-    "save": "保存策略",
-    "saving": "保存中",
-    "saved": "升级策略已保存",
-    "failedToast": "无法保存策略"
+    "cron": "Cron expression",
+    "duration": "Window length (hours)",
+    "timezone": "Timezone",
+    "backupBefore": "Back up before upgrading",
+    "backupBeforeHint": "Always on. An upgrade never starts without a fresh backup.",
+    "verifyAfter": "Verify after upgrading",
+    "verifyAfterHint": "Restore the backup into a scratch container and check it opens.",
+    "revertOnFailure": "Roll back on failure",
+    "revertOnFailureHint": "Return to the previous version automatically if the upgrade fails.",
+    "notify": "Notify these channels",
+    "noChannels": "No notification channels exist yet.",
+    "nextWindow": "Next window",
+    "windowOpen": "A maintenance window is open now",
+    "nextTarget": "Next automatic upgrade",
+    "noNextTarget": "Nothing is queued for automatic upgrade.",
+    "save": "Save policy",
+    "saving": "Saving",
+    "saved": "Upgrade policy saved",
+    "failedToast": "Could not save the policy"
   },
   "history": {
-    "title": "升级历史",
-    "emptyTitle": "没有升级历史",
-    "empty": "此数据库尚未运行过任何升级。",
-    "active": "升级进行中",
-    "from": "{{from}} 到 {{to}}",
-    "backup": "备份 {{id}}",
-    "started": "开始于 {{date}}",
-    "finished": "完成于 {{date}}",
+    "title": "Upgrade history",
+    "emptyTitle": "No upgrade history",
+    "empty": "No upgrades have run for this database yet.",
+    "active": "Upgrade in progress",
+    "from": "{{from}} to {{to}}",
+    "backup": "Backup {{id}}",
+    "started": "Started {{date}}",
+    "finished": "Finished {{date}}",
     "source": {
-      "auto": "自动",
-      "manual": "手动"
+      "auto": "Automatic",
+      "manual": "Manual"
     },
     "state": {
-      "pending": "待处理",
-      "backing_up": "备份中",
-      "upgrading": "升级中",
-      "verifying": "验证中",
-      "succeeded": "成功",
-      "reverted": "已回滚",
-      "failed": "失败"
+      "pending": "Pending",
+      "backing_up": "Backing up",
+      "upgrading": "Upgrading",
+      "verifying": "Verifying",
+      "succeeded": "Succeeded",
+      "reverted": "Rolled back",
+      "failed": "Failed"
     },
     "revert": {
-      "image": "通过镜像回滚",
-      "volume_snapshot": "通过卷快照回滚",
-      "backup_restore": "通过备份恢复回滚"
+      "image": "Rolled back by image",
+      "volume_snapshot": "Rolled back from volume snapshot",
+      "backup_restore": "Rolled back from backup restore"
     },
-    "reason": "原因：{{reason}}",
-    "waitingServer": "自 {{date}} 起等待服务器。服务器恢复后升级会继续，您的数据会保留。"
+    "reason": "Reason: {{reason}}",
+    "waitingServer": "Waiting for the server since {{date}}. The upgrade continues when it is back, and your data stays in place."
   },
   "steps": {
     "backup": {
-      "title": "先备份",
-      "body": "会先做一次最新备份，让你始终可以回到这份确切的数据。",
-      "skipped": "已被策略跳过。为安全起见，请在策略卡片中开启升级前备份。"
+      "title": "Back up first",
+      "body": "A fresh backup is taken so you can always return to this exact data.",
+      "skipped": "Skipped by policy. Turn on backup before upgrade in the policy card to be safe."
     },
     "change": {
-      "title": "更改版本",
-      "body": "数据库将在新版本上重启。启动期间会有短暂中断。",
+      "title": "Change the version",
+      "body": "The database restarts on the new version. Expect a short outage while it comes up.",
       "skipped": ""
     },
     "verify": {
-      "title": "验证",
-      "body": "通过恢复备份并探测新版本来检查此次升级。",
-      "skipped": "已被策略跳过。在你自行检查之前，没有任何内容能确认新版本可以正常工作。"
+      "title": "Verify",
+      "body": "The upgrade is checked by restoring the backup and probing the new version.",
+      "skipped": "Skipped by policy. Nothing confirms the new version works until you check."
     },
-    "majorWarning": "这是大版本跳跃。数据文件会改变格式，并且无法原地回退。请在继续之前做好备份并测试，同时确认你的应用支持新版本。",
-    "rollbackAuto": "回滚：如果升级失败，会自动恢复到之前的版本。不提供手动一键回滚，因此如果之后需要回退，请从第 1 步的备份中恢复。",
-    "rollbackManual": "回滚：自动回退已关闭，也没有手动一键回滚。如果出现问题，请恢复第 1 步的备份。如需自动回退路径，请在策略卡片中开启失败时回滚。"
+    "majorWarning": "This is a major version jump. Data files change format and there is no in-place way back. Take and test a backup, and check that your application supports the new version before continuing.",
+    "rollbackAuto": "Rollback: if the upgrade fails, the previous version is restored automatically. A manual one-click rollback is not offered, so restore from the step 1 backup if you need to go back later.",
+    "rollbackManual": "Rollback: automatic revert is off, and there is no manual one-click rollback. If something goes wrong, restore the step 1 backup. Turn on revert on failure in the policy card for an automatic path."
   },
   "strip": {
-    "label": "数据库升级",
-    "waiting_one": "{{count}} 个数据库有可用升级",
-    "waiting_other": "{{count}} 个数据库有可用升级",
-    "security": "安全修复",
-    "more": "再显示 {{count}} 个"
+    "label": "Database upgrades",
+    "security": "Security fix",
+    "more": "Show {{count}} more",
+    "waiting_other": "{{count}} databases have an upgrade waiting"
   },
   "catalog": {
-    "title": "版本目录",
-    "lastChecked": "上次检查：{{when}}",
-    "neverChecked": "尚未检查",
-    "remote": "从互联网获取目录更新",
-    "remoteOn": "远程更新已开启",
-    "remoteOff": "远程更新已关闭",
-    "refresh": "立即刷新",
-    "retry": "重试"
+    "title": "Version catalog",
+    "lastChecked": "Last checked {{when}}",
+    "neverChecked": "Not checked yet",
+    "remote": "Fetch catalog updates from the internet",
+    "remoteOn": "Remote updates are on",
+    "remoteOff": "Remote updates are off",
+    "refresh": "Refresh now",
+    "retry": "Retry"
   }
 }
