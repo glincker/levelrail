@@ -1,0 +1,10 @@
+{
+  "action": {
+    "restart": "Restart",
+    "move": "Move to project"
+  },
+  "description": "Each database gets its own request, one at a time. Ones that cannot take this action are skipped.",
+  "projectLabel": "Project",
+  "projectChoose": "Choose a project",
+  "projectNone": "No project"
+}
