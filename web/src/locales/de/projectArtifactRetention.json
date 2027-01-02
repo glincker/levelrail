@@ -1,10 +1,10 @@
 {
-  "title": "Aufbewahrte Pipeline-Artefakte",
-  "description": "Die Bereinigung entfernt Pipeline-Artefakte älterer Läufe jenseits dieser Grenzen. 0 bedeutet keine Grenze.",
-  "keepRuns": "Neueste Läufe behalten",
-  "keepDays": "Tage behalten",
-  "save": "Speichern",
-  "clear": "Standard verwenden",
-  "own": "Dieses Projekt nutzt eigene Grenzen.",
-  "inherited": "Es gelten die globalen Standardwerte: {{runs}} Läufe, {{days}} Tage (0 bedeutet keine Grenze)."
+  "title": "Pipeline artifacts kept",
+  "description": "Cleanup removes pipeline artifacts of older runs beyond these limits. 0 means no limit on that axis.",
+  "keepRuns": "Newest runs to keep",
+  "keepDays": "Days to keep",
+  "save": "Save",
+  "clear": "Use defaults",
+  "own": "This project uses its own limits.",
+  "inherited": "Using the global defaults: {{runs}} runs, {{days}} days (0 means no limit)."
 }
