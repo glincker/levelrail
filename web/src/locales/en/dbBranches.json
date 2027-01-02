@@ -67,12 +67,6 @@
     "description": "What {{branch}} changes compared with {{against}}.",
     "against": "Compare with",
     "parent": "Parent",
-    "added_one": "{{count}} added",
-    "added_other": "{{count}} added",
-    "removed_one": "{{count}} removed",
-    "removed_other": "{{count}} removed",
-    "changed_one": "{{count}} changed",
-    "changed_other": "{{count}} changed",
     "none": "No schema differences",
     "loadFailed": "Could not load the schema diff: {{error}}",
     "truncated": "The schema was cut at the object limit, so this diff is partial. Raise the limit in runtime settings to see everything.",
@@ -94,14 +88,18 @@
       "view": "view",
       "sequence": "sequence",
       "enum": "enum type"
-    }
+    },
+    "added_one": "{{count}} added",
+    "added_other": "{{count}} added",
+    "removed_one": "{{count}} removed",
+    "removed_other": "{{count}} removed",
+    "changed_one": "{{count}} changed",
+    "changed_other": "{{count}} changed"
   },
   "masking": {
     "title": "Masking rules",
     "description": "Columns rewritten in anonymized branches and preview copies. The source data is not changed.",
     "updated": "Version {{version}}, saved {{date}}.",
-    "count_one": "{{count}} column masked",
-    "count_other": "{{count}} columns masked",
     "empty": "No columns are masked. Add a rule to allow anonymized branches.",
     "table": "table",
     "column": "column",
@@ -130,7 +128,9 @@
     "confirmBody": "This removes or changes a saved rule, so new copies may expose data that was masked before.",
     "loadFailed": "Could not load masking rules: {{error}}",
     "onBranch": "This is a branch. Set masking rules on the source database {{root}}.",
-    "unsupported": "Masking is available for Postgres only, not {{engine}}."
+    "unsupported": "Masking is available for Postgres only, not {{engine}}.",
+    "count_one": "{{count}} column masked",
+    "count_other": "{{count}} columns masked"
   },
   "refresh": {
     "open": "Refresh",
