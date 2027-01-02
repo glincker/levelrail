@@ -1,21 +1,21 @@
 {
-  "title": "Hooks de despliegue",
-  "description": "Comandos de shell que se ejecutan dentro del contenedor al desplegar. Un hook previo que falla bloquea el cambio; un hook posterior que falla se notifica, pero no revierte un despliegue que ya está sano.",
+  "title": "Deploy hooks",
+  "description": "Shell commands run inside the container at deploy time. A failing pre-deploy hook blocks cutover; a failing post-deploy hook is reported but does not roll back an already-healthy deploy.",
   "pre": {
-    "label": "Comando previo al despliegue",
-    "help": "Se ejecuta antes de que el nuevo contenedor reciba tráfico. Un código de salida distinto de cero bloquea el despliegue.",
-    "lastRun": "Última ejecución previa al despliegue"
+    "label": "Pre-deploy command",
+    "help": "Runs before the new container receives traffic. A nonzero exit code blocks the deploy.",
+    "lastRun": "Last pre-deploy run"
   },
   "post": {
-    "label": "Comando posterior al despliegue",
-    "help": "Se ejecuta cuando el nuevo contenedor está totalmente activo. Un código de salida distinto de cero se notifica, pero nunca deshace el despliegue.",
-    "lastRun": "Última ejecución posterior al despliegue"
+    "label": "Post-deploy command",
+    "help": "Runs once the new container is fully live. A nonzero exit code is reported but never undoes the deploy.",
+    "lastRun": "Last post-deploy run"
   },
-  "neverRun": "{{label}}: aún no se ha ejecutado.",
-  "success": "correcto",
-  "failed": "falló (salida {{code}})",
-  "ranAt": "a las {{time}}",
-  "save": "Guardar hooks de despliegue",
-  "saving": "Guardando...",
-  "saved": "Hooks de despliegue guardados."
+  "neverRun": "{{label}}: never run yet.",
+  "success": "success",
+  "failed": "failed (exit {{code}})",
+  "ranAt": "at {{time}}",
+  "save": "Save deploy hooks",
+  "saving": "Saving...",
+  "saved": "Deploy hooks saved."
 }
