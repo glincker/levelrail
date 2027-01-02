@@ -1,43 +1,43 @@
 {
   "confirmRemove": {
-    "title": "Supprimer le flux sur le port {{port}} ?",
-    "body": "Les connexions au port {{port}} de l'hôte s'arrêtent et l'application redémarre.",
-    "confirm": "Supprimer le flux"
+    "title": "Remove the stream on port {{port}}?",
+    "body": "Connections to host port {{port}} stop, and the app restarts.",
+    "confirm": "Remove stream"
   },
-  "tableLabel": "Ports redirigés",
+  "tableLabel": "Forwarded ports",
   "page": {
     "title": "Streams",
-    "description": "Redirigez un port de l'hôte vers l'un des ports de conteneur de cette app, en TCP brut. L'UDP, la terminaison TLS et les listes d'accès ne sont pas encore pris en charge.",
-    "pendingNote": "Un stream ajouté à une app en cours d'exécution prend effet à son prochain redémarrage, qui a lieu automatiquement."
+    "description": "Forward a host port to one of this app's container ports, as raw TCP. UDP, TLS termination, and access lists are not supported yet.",
+    "pendingNote": "A stream added to a running app takes effect on its next restart, which happens automatically."
   },
   "table": {
-    "hostPort": "Port de l'hôte",
-    "containerPort": "Port du conteneur",
-    "protocol": "Protocole",
-    "created": "Ajouté",
+    "hostPort": "Host port",
+    "containerPort": "Container port",
+    "protocol": "Protocol",
+    "created": "Added",
     "actions": "Actions"
   },
   "empty": {
-    "title": "Aucun stream configuré",
-    "description": "Ajoutez un stream pour rediriger un port de l'hôte vers l'un des ports de conteneur de cette app."
+    "title": "No streams configured",
+    "description": "Add a stream to forward a host port to one of this app's container ports."
   },
   "add": {
-    "trigger": "Ajouter un stream",
-    "hostPortLabel": "Port de l'hôte",
+    "trigger": "Add stream",
+    "hostPortLabel": "Host port",
     "hostPortPlaceholder": "15432",
-    "containerPortLabel": "Port du conteneur",
+    "containerPortLabel": "Container port",
     "containerPortPlaceholder": "5432",
-    "protocolLabel": "Protocole",
-    "submit": "Ajouter le stream",
-    "submitting": "Ajout..."
+    "protocolLabel": "Protocol",
+    "submit": "Add stream",
+    "submitting": "Adding..."
   },
   "remove": {
-    "trigger": "Supprimer",
-    "removing": "Suppression..."
+    "trigger": "Remove",
+    "removing": "Removing..."
   },
   "toast": {
-    "created": "Stream sur le port d'hôte {{hostPort}} créé.",
-    "removed": "Stream supprimé.",
-    "errorTitle": "Impossible d'enregistrer ce stream."
+    "created": "Stream on host port {{hostPort}} created.",
+    "removed": "Stream removed.",
+    "errorTitle": "Could not save this stream."
   }
 }
