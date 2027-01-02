@@ -1,48 +1,48 @@
 {
-  "change": "Cambiar",
-  "changeLabel": "Cambiar {{title}}",
+  "change": "Change",
+  "changeLabel": "Change {{title}}",
   "dialog": {
-    "retry": "Reintentar",
-    "done": "Listo"
+    "retry": "Try again",
+    "done": "Done"
   },
   "titles": {
-    "disk": "límites de espacio en disco",
-    "logs": "presupuestos de registros",
-    "localBackups": "límites de copias locales",
-    "sshPorts": "puertos SSH",
-    "geoip": "la base de datos GeoIP",
-    "bots": "la lista de bots",
-    "secretReveal": "mostrar secretos",
-    "advisories": "la fuente de avisos de seguridad",
-    "exportPrivate": "exportaciones a redes privadas",
-    "importPrivate": "importaciones desde redes privadas",
-    "trustedProxies": "proxies de confianza"
+    "disk": "disk space limits",
+    "logs": "log budgets",
+    "localBackups": "local backup limits",
+    "sshPorts": "SSH ports",
+    "geoip": "the GeoIP database",
+    "bots": "the bot list",
+    "secretReveal": "secret reveal",
+    "advisories": "the advisory feed",
+    "exportPrivate": "private network exports",
+    "importPrivate": "private network imports",
+    "trustedProxies": "trusted proxies"
   },
   "mesh": {
-    "off": "Los servidores no se comunican en privado, así que una app no puede usar una base de datos de otro servidor.",
-    "pinned": "{{envVar}} en el servidor lo mantiene desactivado. Quítala allí para activarlo aquí."
+    "off": "Servers cannot reach each other privately, so an app cannot use a database on another server.",
+    "pinned": "{{envVar}} on the server keeps this off. Remove it there to turn it on here."
   },
   "session": {
-    "title": "Tus sesiones",
-    "hint": "Consulta todos los navegadores conectados y cierra la sesión de cualquiera.",
-    "manage": "Gestionar sesiones"
+    "title": "Your sessions",
+    "hint": "See every signed-in browser and sign any of them out.",
+    "manage": "Manage sessions"
   },
   "login": {
-    "secondFactorHint": "Un código o una passkey detiene a quien solo tiene tu contraseña.",
-    "on": "Activado",
-    "off": "Desactivado",
-    "setUpTwoFactor": "Configurar dos factores",
-    "manageTwoFactor": "Gestionar dos factores",
-    "addPasskey": "Añadir una passkey",
-    "managePasskeys": "Gestionar passkeys",
-    "manageProviders": "Gestionar proveedores"
+    "secondFactorHint": "A code or passkey stops someone who only has your password.",
+    "on": "On",
+    "off": "Off",
+    "setUpTwoFactor": "Set up two-factor",
+    "manageTwoFactor": "Manage two-factor",
+    "addPasskey": "Add a passkey",
+    "managePasskeys": "Manage passkeys",
+    "manageProviders": "Manage providers"
   },
   "preview": {
-    "run": "Previsualizar ahora",
-    "running": "Comprobando...",
-    "result": "Se podrían liberar {{size}}"
+    "run": "Preview now",
+    "running": "Checking...",
+    "result": "{{size}} could be freed"
   },
   "trustedProxies": {
-    "managed": "Se guarda como ajuste en vivo. Usa Cambiar para editar la lista."
+    "managed": "Kept as a live setting. Use Change to edit the list."
   }
 }
