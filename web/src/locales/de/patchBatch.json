@@ -1,10 +1,10 @@
 {
   "phase": {
-    "updating": "Updates werden installiert",
-    "waiting-for-server": "Warten, bis der Server wieder erreichbar ist",
-    "waiting-for-apps": "Warten auf Apps"
+    "updating": "Installing updates",
+    "waiting-for-server": "Waiting for the server to come back",
+    "waiting-for-apps": "Waiting for apps"
   },
-  "alreadyDown": "Schon vor diesem Update ausgefallene Apps: {{names}}",
-  "updateRemaining_one": "Verbleibenden Server aktualisieren",
-  "updateRemaining_other": "Verbleibende {{count}} Server aktualisieren"
+  "alreadyDown": "Apps already down before this update: {{names}}",
+  "updateRemaining_one": "Update the remaining server",
+  "updateRemaining_other": "Update the remaining {{count}} servers"
 }
