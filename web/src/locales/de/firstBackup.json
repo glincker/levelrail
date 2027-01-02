@@ -1,9 +1,9 @@
 {
-  "intro": "Geplant. Die erste Sicherung läuft nach Zeitplan, oder starten Sie sie jetzt.",
-  "runNow": "Jetzt sichern",
-  "starting": "Wird gestartet...",
-  "started": "Sicherung gestartet",
-  "waiting": "Noch nicht gestartet",
-  "retry": "Fehlgeschlagene wiederholen",
-  "close": "Fertig"
+  "intro": "Scheduled. The first backup runs on the schedule, or start it now.",
+  "runNow": "Back up now",
+  "starting": "Starting...",
+  "started": "Backup started",
+  "waiting": "Not started yet",
+  "retry": "Retry failed",
+  "close": "Done"
 }
