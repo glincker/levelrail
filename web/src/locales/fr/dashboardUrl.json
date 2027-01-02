@@ -1,9 +1,9 @@
 {
-  "title": "URL du tableau de bord",
-  "description": "Adresse à laquelle les opérateurs accèdent au tableau de bord. Indiquez une adresse https (par exemple le domaine principal ci-dessus) pour empêcher la connexion en HTTP non chiffré.",
-  "label": "URL publique du tableau de bord",
-  "help": "Enregistrez une URL https depuis un onglet déjà ouvert sur cette URL, pour prouver qu’elle fonctionne. En cas de panne : définissez APP_ALLOW_INSECURE_LOGIN=true sur le plan de contrôle et redémarrez-le.",
-  "save": "Enregistrer",
-  "saving": "Enregistrement...",
-  "saved": "URL du tableau de bord enregistrée."
+  "title": "Dashboard URL",
+  "description": "Where operators reach this dashboard. Set it to an https address (for example the primary domain above) to stop sign-in over plain HTTP.",
+  "label": "Public dashboard URL",
+  "help": "Save an https URL from a browser tab already open on that URL, so it is proven to work. Recovery if it breaks: set APP_ALLOW_INSECURE_LOGIN=true on the control plane and restart it.",
+  "save": "Save",
+  "saving": "Saving...",
+  "saved": "Dashboard URL saved."
 }
