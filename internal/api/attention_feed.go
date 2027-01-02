@@ -217,10 +217,10 @@ func (rt *Router) computeAttentionItems(r *http.Request, abilities []string, now
 		has.when(func(r *http.Request) []attention.Item { return rt.pipelineSyncAttentionItems(r, abilities) }, "pipeline_sync"),
 		func(r *http.Request) []attention.Item { return rt.ddnsAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.restoreFailedAttentionItems(r, abilities, has, now) },
-		func(r *http.Request) []attention.Item { return rt.reclaimLimitAttentionItems(r, abilities) },
-		func(r *http.Request) []attention.Item { return rt.sandboxExpiryAttentionItems(r, abilities, now) },
-		func(r *http.Request) []attention.Item { return rt.webhookInboxAttentionItems(r, abilities, now) },
-		func(r *http.Request) []attention.Item { return rt.stagedParamsAttentionItems(r, abilities, now) },
+		has.when(func(r *http.Request) []attention.Item { return rt.reclaimLimitAttentionItems(r, abilities) }, "squeeze_limits"),
+		has.when(func(r *http.Request) []attention.Item { return rt.sandboxExpiryAttentionItems(r, abilities, now) }, "sandboxes"),
+		has.when(func(r *http.Request) []attention.Item { return rt.webhookInboxAttentionItems(r, abilities, now) }, "webhook_inbox_deliveries"),
+		has.when(func(r *http.Request) []attention.Item { return rt.stagedParamsAttentionItems(r, abilities, now) }, "desired_databases"),
 	}
 	limit := rt.bulkLimit(r.Context(), runtimesettings.KeyDashboardCloudConcurrency)
 	return gatherAttention(r, limit, sources)
